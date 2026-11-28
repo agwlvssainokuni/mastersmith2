@@ -9,7 +9,7 @@
 - **Start Date**: 2026-11-14T11:05:53Z
 - **Question Id**: 75356b2e
 - **State Version**: 8
-- **Active Agent**: aidlc-pipeline-deploy-agent
+- **Active Agent**: aidlc-aws-platform-agent
 - **Worktree Path**:
 - **Bolt Refs**:
 - **Practices Affirmed Timestamp**: 2026-11-14T13:22:55Z
@@ -35,8 +35,8 @@
 
 ## Execution Plan Summary
 - **Total Stages**: 22
-- **Completed**: 17
-- **In Progress**: deployment-pipeline
+- **Completed**: 18
+- **In Progress**: environment-provisioning
 
 ## Runtime State
 - **Revision Count**: 4
@@ -157,8 +157,8 @@
 - [x] ci-pipeline — EXECUTE
 
 ### OPERATION PHASE
-- [-] deployment-pipeline — EXECUTE
-- [ ] environment-provisioning — EXECUTE
+- [x] deployment-pipeline — EXECUTE
+- [-] environment-provisioning — EXECUTE
 - [ ] deployment-execution — EXECUTE
 - [ ] observability-setup — SKIP
 - [ ] incident-response — SKIP
@@ -167,14 +167,14 @@
 
 ## Current Status
 - **Lifecycle Phase**: OPERATION
-- **Current Stage**: deployment-pipeline
-- **Next Stage**: environment-provisioning
+- **Current Stage**: environment-provisioning
+- **Next Stage**: deployment-execution
 - **Status**: Running
-- **Last Updated**: 2026-11-28T13:28:27Z
+- **Last Updated**: 2026-11-28T13:40:05Z
 
 - **Construction Autonomy Mode**: gated
 
 ## Session Resume Point
-- **Last Completed Stage**: ci-pipeline
-- **Next Action**: Execute Deployment Pipeline
+- **Last Completed Stage**: deployment-pipeline
+- **Next Action**: Execute Environment Provisioning
 - **Pending Artifacts**: none
