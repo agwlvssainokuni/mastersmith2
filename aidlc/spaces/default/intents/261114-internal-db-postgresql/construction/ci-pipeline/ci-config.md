@@ -40,5 +40,6 @@
 
 - `.github/workflows/ci.yml`・`.github/dependabot.yml`・`docs/verification.md`
 - `aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/build-and-test/build-and-test-summary.md`・`test-results.md`
+- 各単位の `code-summary.md`: `aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/u1-internal-db-platform/code-generation/code-summary.md`（手動の入力 `internal_db_postgres` と手順を足した変更）・`u2-portable-sql/code-generation/code-summary.md`・`u3-postgres-behaviour-tests/code-generation/code-summary.md`（PostgreSQL の結合テストの時間の表）・`u4-local-runtime-docs/code-generation/code-summary.md`（`dependabot.yml` のコメントの変更）
 - `aidlc/spaces/default/memory/team.md`（Way of Working・Deployment・Testing Posture）・`project.md`（Deployment）
 - GitHub Actions の run 46083425595・46136704335・46144375850（`gh run view`）

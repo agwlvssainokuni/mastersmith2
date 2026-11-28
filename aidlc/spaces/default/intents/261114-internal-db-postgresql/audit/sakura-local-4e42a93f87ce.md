@@ -16944,3 +16944,417 @@
 **Context**: verification > phase-check-construction.md
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T12:47:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 53955277
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-config.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T12:47:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 53955277
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-config.md
+**Duration ms**: 87
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T12:47:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: cd9b6f7b
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/quality-gates.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T12:47:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: cd9b6f7b
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/quality-gates.md
+**Duration ms**: 74
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T12:47:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 89089471
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-pipeline-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T12:47:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 89089471
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-pipeline-questions.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T12:47:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: adbfa29e
+**Sensor ID**: upstream-coverage
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-config.md
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-11-28T12:47:21Z
+**Event**: SENSOR_FAILED
+**Fire id**: adbfa29e
+**Sensor ID**: upstream-coverage
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-config.md
+**Detail path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/.aidlc-engine/sensors/ci-pipeline/upstream-coverage-adbfa29e.md
+**Findings count**: 1
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T12:47:29Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-config.md
+**Context**: construction > ci-pipeline > ci-config.md
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T12:47:38Z
+**Event**: SENSOR_FIRED
+**Fire id**: b00d895a
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-config.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T12:47:38Z
+**Event**: SENSOR_PASSED
+**Fire id**: b00d895a
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-config.md
+**Duration ms**: 80
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T12:47:38Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8b7b5161
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/quality-gates.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T12:47:38Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8b7b5161
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/quality-gates.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T12:47:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: 00ef4807
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-pipeline-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T12:47:39Z
+**Event**: SENSOR_PASSED
+**Fire id**: 00ef4807
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-pipeline-questions.md
+**Duration ms**: 74
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-11-28T12:47:39Z
+**Event**: SENSOR_FIRED
+**Fire id**: e6f9195e
+**Sensor ID**: upstream-coverage
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-config.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-11-28T12:47:39Z
+**Event**: SENSOR_PASSED
+**Fire id**: e6f9195e
+**Sensor ID**: upstream-coverage
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-config.md
+**Duration ms**: 74
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-11-28T12:47:41Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: ci-pipeline
+**Next Stage**: deployment-pipeline
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-config.md=passed; required-sections@aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/quality-gates.md=passed; required-sections@aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-pipeline-questions.md=passed; upstream-coverage@aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-config.md=passed
+**Open Decisions**: 0
+**Question Id**: 8a3b7885
+**Question Type**: gate
+**Question Chat**: a32714cb-9b3a-496d-aeb0-d98ef3a13c6b
+**Question Shows**: sha256:ac1b5e4e1c9eee2ed0a86868806a20c4247c62d09d22f967be276333064df738
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:28:12Z
+**Event**: HUMAN_TURN
+**Session**: a32714cb-9b3a-496d-aeb0-d98ef3a13c6b
+**Origin**: person
+**Source**: typed
+**Message Id**: 59ef6183
+**Open Questions**: 8a3b7885
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/ci-pipeline/ci-pipeline-questions.md","entries":{"決まっていること（質問にしない）":"d0033e3564e0a331","質問":"209a808d1e2102a5"}}
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-11-28T13:28:27Z
+**Event**: GATE_APPROVED
+**Stage**: ci-pipeline
+**User Input**: Approve
+**Person Reply**: 積む (Recommended)\npushしました\n実行する (Recommended)\n1
+**Message Id**: 59ef6183
+**Message Ids**: 97100440,e593ea59,808f2269,59ef6183
+**Brief Digest**: none
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-11-28T13:28:27Z
+**Event**: STAGE_COMPLETED
+**Stage**: ci-pipeline
+**Validation Basis**: {"graphContract":"sha256:cf50c8b2fb3ea7495a9efd09328d978da763aab327fc8fe6b39fae75cdadfcd5","inputs":[{"artifact":"build-and-test-summary","contentHash":"sha256:45a96baf63724a1741b24aa6a716b7448fdaa7654e29964b62cda4d586b742d7","instanceCount":1,"presentCount":1,"producer":"build-and-test","required":true,"structureHash":"sha256:4af888c5c9189721579a761dbf88e4f9df3ffa42f1bef5725d0b4613633c3056"},{"artifact":"build-test-results","contentHash":"sha256:0522f36e48ebe9844ea0b27fcd503f3f3379b08c11dc0bae0220f7207b3b7f84","instanceCount":1,"presentCount":1,"producer":"build-and-test","required":true,"structureHash":"sha256:bc9fa77afd6d76e43253aed7a5e53998c7fe7822e5317b6599470a9ce663d4a8"},{"artifact":"code-summary","contentHash":"sha256:b9133f465e421ecf0da3bd4d6938f94b9a7eff034cb40e593ebff6f9bb4de111","instanceCount":4,"presentCount":4,"producer":"code-generation","required":true,"structureHash":"sha256:fb38bc6c1056b456613e3c73580b7a629f5be358bbec5e78993ae1524c89aa47"}],"outputs":[{"artifact":"ci-config","contentHash":"sha256:c109e05c55c3eb5592361ce24be1a77aae98fd3131fbd513dba84ab0715cbe2e","instanceCount":1,"presentCount":1,"producer":"ci-pipeline","required":true,"structureHash":"sha256:07e6f92dd9602bedcacb7b511b695bbdee2652b1768c24a3a6a52a7b2fcefe02"},{"artifact":"ci-pipeline-questions","contentHash":"sha256:061507e9cc560fa15566f40f51062ff3911d6c796c8b2920d8f523419aef32a0","instanceCount":1,"presentCount":1,"producer":"ci-pipeline","required":true,"structureHash":"sha256:b6649bde483cc457705d8b705719171d3201aecbbe0fb1afb5dd3dd7c954ae76"},{"artifact":"quality-gates","contentHash":"sha256:940d4f82f0d06141b1b4b865231cad56dde2ef477cb1036d2d18e5687b79dfe7","instanceCount":1,"presentCount":1,"producer":"ci-pipeline","required":true,"structureHash":"sha256:fea0470f363a56b4c5f95f2eb16b05d8fc462b3ac2ae607e0643494d5b56eb45"}],"projectType":"brownfield","schema":3}
+**Details**: Stage CI Pipeline approved by gate
+**Tokens In**: 54
+**Tokens Out**: 19109
+**Cache Read**: 15890860
+**Cache Write**: 673392
+**Cost USD**: 4.47
+**By Model**: sonnet-5-5=4.47
+**By Agent**: main=4.47
+**Tokens By Model**: sonnet-5-5=54/19.1k/15.9M/673.4k
+**Tokens By Agent**: main=54/19.1k/15.9M/673.4k
+
+---
+
+## Phase Completion
+**Timestamp**: 2026-11-28T13:28:27Z
+**Event**: PHASE_COMPLETED
+**From phase**: construction
+**To phase**: operation
+**Stages completed**: 17
+
+---
+
+## Phase Verification
+**Timestamp**: 2026-11-28T13:28:27Z
+**Event**: PHASE_VERIFIED
+**Phase boundary**: construction → operation
+
+---
+
+## Phase Start
+**Timestamp**: 2026-11-28T13:28:27Z
+**Event**: PHASE_STARTED
+**Phase**: operation
+**Scope**: classic
+
+---
+
+## Stage Start
+**Timestamp**: 2026-11-28T13:28:27Z
+**Event**: STAGE_STARTED
+**Stage**: deployment-pipeline
+**Agent**: aidlc-pipeline-deploy-agent
+**Answer Mode**: guide (reused from practices-discovery)
+
+---
+
+## Memory Empty
+**Timestamp**: 2026-11-28T13:28:27Z
+**Event**: MEMORY_EMPTY
+**Stage**: ci-pipeline
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-28T13:31:25Z
+**Event**: HUMAN_TURN
+**Session**: a32714cb-9b3a-496d-aeb0-d98ef3a13c6b
+**Origin**: person
+**Source**: picker
+**Picked**: ["A: 取り込んでから配備 (Recommended)","A: 別の compose プロジェクトで使い捨て (Recommended)","A: AI が使い捨ての資格情報で確かめる (Recommended)"]
+**Message Id**: ff4cc476
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:31:25Z
+**Event**: QUESTION_REPLIED
+**Session**: a32714cb-9b3a-496d-aeb0-d98ef3a13c6b
+**Question**: Q1. 配備する版のとり込み。前の Intent のとおり、配備の前に develop を main へ fast-forward で取り込み、main の先頭を配備する版にしますか。main は develop より 69 コミット遅れています。小さな異を起こさないよう、取り込む前にこちらからは実行せず、取り込む操作と push はあなたの承認と操作で行います。推奨は A です。理由は、team.md の「main はリリース版の置き場」と、前の Intent の手順にそろうためです。
+**Reply**: A: 取り込んでから配備 (Recommended)
+**Options**: ["A: 取り込んでから配備 (Recommended)","B: develop の先頭をそのまま配備"]
+**Recommended**: ["A: 取り込んでから配備"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:31:26Z
+**Event**: QUESTION_REPLIED
+**Session**: a32714cb-9b3a-496d-aeb0-d98ef3a13c6b
+**Question**: Q2. PostgreSQL の内部DB を相手にした起動確認・スモークテスト・バックアップと戻しの練習を、どこで行いますか。推奨は A です。理由は、あなたの手元のアプリと H2 のデータに触れず、team.md の「使い捨ての PostgreSQL の内部DB を相手に」という決まりに沿うためです。
+**Reply**: A: 別の compose プロジェクトで使い捨て (Recommended)
+**Options**: ["A: 別の compose プロジェクトで使い捨て (Recommended)","B: 今の mastersmith プロジェクトを一時的に PostgreSQL に切り替える"]
+**Recommended**: ["A: 別の compose プロジェクトで使い捨て"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-11-28T13:31:26Z
+**Event**: QUESTION_REPLIED
+**Session**: a32714cb-9b3a-496d-aeb0-d98ef3a13c6b
+**Question**: Q3. Q2 の使い捨ての確かめでのログイン（スモークテスト）を誰が行いますか。使い捨ての初期管理者の資格情報は、確かめのために乱数で作り、終わったら消します（あなたの実際のパスワードではありません）。推奨は A です。理由は、使い捨ての資格情報なので project.md の「あなたのパスワードを AI が扱わない」に触れず、AI が API でログイン・監査・件数を自動で確かめられるためです。
+**Reply**: A: AI が使い捨ての資格情報で確かめる (Recommended)
+**Options**: ["A: AI が使い捨ての資格情報で確かめる (Recommended)","B: 依頼者がブラウザで行う"]
+**Recommended**: ["A: AI が使い捨ての資格情報で確かめる"]
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-11-28T13:31:31Z
+**Event**: DECISION_RECORDED
+**Stage**: deployment-pipeline
+**Decision**: Q1: merge develop into main before deploying; Q2: where to run the PostgreSQL internal-DB checks; Q3: who logs in for the PostgreSQL smoke test
+**Options**: Q1 A|B; Q2 A|B; Q3 A|B
+**Message Id**: ff4cc476
+**Question Id**: 47993238
+**Question Type**: stage-question
+**Question Chat**: a32714cb-9b3a-496d-aeb0-d98ef3a13c6b
+**Question Shows**: sha256:06d5d23a0b1c2c0d89ef9d30501b6b4f245511e901a24315c5318566ae2e62cd
+
+---
+
+## Question Answered
+**Timestamp**: 2026-11-28T13:31:32Z
+**Event**: QUESTION_ANSWERED
+**Stage**: deployment-pipeline
+**Details**: Q1: A; Q2: A; Q3: A
+**Message Id**: ff4cc476
+**Person Reply**: A: 取り込んでから配備 (Recommended)\nA: 別の compose プロジェクトで使い捨て (Recommended)\nA: AI が使い捨ての資格情報で確かめる (Recommended)
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-28T13:32:06Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-pipeline-deploy-agent
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T13:33:38Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261114-internal-db-postgresql/operation/deployment-pipeline/deployment-pipeline-questions.md
+**Context**: operation > deployment-pipeline > deployment-pipeline-questions.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T13:34:33Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261114-internal-db-postgresql/operation/deployment-pipeline/cd-config.md
+**Context**: operation > deployment-pipeline > cd-config.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-28T13:34:37Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261114-internal-db-postgresql/operation/deployment-pipeline/cd-config.md
+**Context**: operation > deployment-pipeline > cd-config.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T13:35:30Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261114-internal-db-postgresql/operation/deployment-pipeline/deployment-strategy.md
+**Context**: operation > deployment-pipeline > deployment-strategy.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-28T13:35:59Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261114-internal-db-postgresql/operation/deployment-pipeline/rollback-runbook.md
+**Context**: operation > deployment-pipeline > rollback-runbook.md
+
+---
+
+## Host Turn
+**Timestamp**: 2026-11-28T13:36:12Z
+**Event**: HOST_TURN
+**Session**: a32714cb-9b3a-496d-aeb0-d98ef3a13c6b
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-28T13:36:12Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-pipeline-deploy-agent
+**Agent ID**: a676a8d6b5cadcbcd
+
+---
