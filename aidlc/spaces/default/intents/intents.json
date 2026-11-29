@@ -186,7 +186,7 @@
     "slug": "internal-db-postgresql",
     "dirName": "261114-internal-db-postgresql",
     "scope": "classic",
-    "status": "in-flight",
+    "status": "complete",
     "request": "75356b2e"
   }
 ]
