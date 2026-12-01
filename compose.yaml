@@ -156,7 +156,7 @@ services:
   # docker image inspect で本来の Entrypoint と Cmd を確かめて合わせる。
   # 見本のスキーマと読み取りだけのアカウントは、初めて起動したときに docker/targetdb/<種類>/ の SQL と台本で作る。
   targetdb-postgres:
-    image: postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
+    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     profiles: [targetdb-postgres]
     env_file:
       - path: .env.targetdb
@@ -188,7 +188,7 @@ services:
   # アプリが使う接続先・利用者・パスワード（.env の MASTERSMITH_DB_URL・MASTERSMITH_DB_USERNAME・MASTERSMITH_DB_PASSWORD）は、同じ値にそろえる。
   # healthcheck の -h 127.0.0.1 は、公式イメージの初回の初期化の間（unix ソケットだけで待つ一時のサーバー）を健全と誤って判定しないため。
   internal-db-postgres:
-    image: postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
+    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     profiles: [internal-db-postgres]
     environment:
       POSTGRES_USER: ${MASTERSMITH_INTERNAL_DB_POSTGRES_USER:-}
