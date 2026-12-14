@@ -17,6 +17,7 @@ package cherry.mastersmith.role.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.text.UnicodeText;
 import java.util.List;
 import java.util.Locale;
 import net.jqwik.api.Arbitraries;
@@ -67,22 +68,22 @@ class RoleNameKeyPropertyTest {
         if (RoleName.parse(raw) instanceof RoleNameValidation.Valid(RoleName name)) {
             String value = name.value();
             assertThat(value).isNotEmpty();
-            assertThat(RoleName.isWhiteSpace(value.codePointAt(0))).isFalse();
-            assertThat(RoleName.isWhiteSpace(value.codePointBefore(value.length())))
+            assertThat(UnicodeText.isWhiteSpace(value.codePointAt(0))).isFalse();
+            assertThat(UnicodeText.isWhiteSpace(value.codePointBefore(value.length())))
                     .isFalse();
             assertThat(value.codePointCount(0, value.length())).isBetween(1, RoleName.MAX_CODE_POINTS);
-            assertThat(value.codePoints().noneMatch(RoleName::isControl)).isTrue();
+            assertThat(value.codePoints().noneMatch(UnicodeText::isNameControl)).isTrue();
         }
     }
 
     @Property
     @Label("a name is accepted exactly when the trimmed value is non-empty, at most 64 code points and has no control")
     void acceptanceMatchesTheRules(@ForAll("anyNames") String raw) {
-        String trimmed = RoleName.strip(raw);
+        String trimmed = UnicodeText.strip(raw);
         boolean expected = !trimmed.isEmpty()
                 && trimmed.codePointCount(0, trimmed.length()) <= RoleName.MAX_CODE_POINTS
-                && trimmed.codePoints().noneMatch(RoleName::isControl)
-                && !trimmed.codePoints().allMatch(RoleName::isInvisible);
+                && trimmed.codePoints().noneMatch(UnicodeText::isNameControl)
+                && !trimmed.codePoints().allMatch(UnicodeText::isInvisible);
 
         assertThat(RoleName.parse(raw) instanceof RoleNameValidation.Valid).isEqualTo(expected);
     }
