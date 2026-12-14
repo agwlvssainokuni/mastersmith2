@@ -44,7 +44,8 @@ final class MysqlFamilyTestDatabase extends TargetDbTestDatabase {
 
     private final JdbcDatabaseContainer<?> container;
 
-    MysqlFamilyTestDatabase(DatabaseProduct product) {
+    MysqlFamilyTestDatabase(DatabaseProduct product, boolean shared) {
+        super(shared);
         this.product = product;
         this.container = product == DatabaseProduct.MYSQL
                 ? new MySQLContainer(TargetDbImages.mysql()).withPassword(adminPassword)

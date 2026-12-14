@@ -69,6 +69,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
  *
  * <p>アプリを起動し（内部DB は組み込みの H2）、読み取りの権限だけのアカウントでコンテナの対象DB を読む。誤ったパスワード・
  * 応答しない先はアプリを別に起動して確かめ、止めた DB は最後にコンテナを止めて確かめる。
+ *
+ * <p>コンテナを止めるため、ほかのクラスと共有するコンテナではなく、このクラスだけのコンテナ（{@link TargetDbTestDatabase#dedicated}）を
+ * 使う。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -79,7 +82,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @ExtendWith({OutputCaptureExtension.class, ContainerRuntimeCheck.class})
 abstract class AbstractTargetSchemaReaderIT {
 
-    private final TargetDbTestDatabase database = TargetDbTestDatabase.of(product());
+    /** 最後のテストでコンテナを止めるため、このクラスだけのコンテナにする。 */
+    private final TargetDbTestDatabase database = TargetDbTestDatabase.dedicated(product());
 
     private final String schema = TargetDbTestDatabase.uniqueName("Sales_");
 

@@ -72,6 +72,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
  *
  * <p>アプリは読み取りだけのアカウントで対象DB を読む。対象DB のサーバーのタイムゾーンは、PostgreSQL は夏時間のある地域
  * （America/New_York）、MySQL・MariaDB は {@code -05:00} にする（名前のタイムゾーンの表を持たないため）。テストの JVM は Asia/Tokyo。
+ * サーバーのタイムゾーンは種類ごとに共有するコンテナ全体に効くため、クラスの終わりに元へ戻す（PostgreSQL は DB の設定を消し、
+ * MySQL・MariaDB は変える前に読んだ {@code @@GLOBAL.time_zone} に戻す）。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 // 拡張の登録の順は、ログの取り込み（OutputCaptureExtension）を先、コンテナの実行環境の確かめ（ContainerRuntimeCheck）を後にする
@@ -87,6 +89,12 @@ abstract class AbstractBusinessDataReadIT {
     private final String reader = TargetDbTestDatabase.uniqueName("reader_");
 
     private final String readerPassword = TestDatabase.randomSecret();
+
+    /** 変える前のサーバーのタイムゾーン（MySQL・MariaDB。クラスの終わりに戻す。変えていなければ null）。 */
+    private String originalGlobalTimeZone;
+
+    /** PostgreSQL の DB のタイムゾーンを変えたか（クラスの終わりに戻す）。 */
+    private boolean databaseTimeZoneChanged;
 
     private BusinessDataTestApp app;
 
@@ -108,9 +116,15 @@ abstract class AbstractBusinessDataReadIT {
         database.start();
         database.createSchema(schema);
         if (postgres()) {
+            databaseTimeZoneChanged = true;
             database.execute("ALTER DATABASE " + database.q(database.connectDatabase(schema))
                     + " SET timezone TO 'America/New_York'");
         } else {
+            String current = database.queryForString("SELECT @@GLOBAL.time_zone");
+            if (!current.matches("[A-Za-z0-9:+\\-/_]+")) {
+                throw new IllegalStateException("サーバーのタイムゾーンの値が想定の形ではありません");
+            }
+            originalGlobalTimeZone = current;
             database.execute("SET GLOBAL time_zone = '-05:00'");
         }
         BusinessDataReadTables tables = new BusinessDataReadTables(database, schema);
@@ -143,7 +157,21 @@ abstract class AbstractBusinessDataReadIT {
             database.dropAccount(reader);
             database.dropSchema(schema);
         } finally {
-            database.stop();
+            try {
+                restoreServerTimeZone();
+            } finally {
+                database.stop();
+            }
+        }
+    }
+
+    /** 共有のコンテナのタイムゾーンを、このクラスが変える前に戻す。 */
+    private void restoreServerTimeZone() {
+        if (databaseTimeZoneChanged) {
+            database.execute("ALTER DATABASE " + database.q(database.connectDatabase(schema)) + " RESET timezone");
+        }
+        if (originalGlobalTimeZone != null) {
+            database.execute("SET GLOBAL time_zone = '" + originalGlobalTimeZone + "'");
         }
     }
 

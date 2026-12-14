@@ -39,8 +39,12 @@ final class PostgresTestDatabase extends TargetDbTestDatabase {
 
     private static final int PORT = 5432;
 
-    private final PostgreSQLContainer container =
-            new PostgreSQLContainer(TargetDbImages.postgres()).withPassword(adminPassword);
+    private final PostgreSQLContainer container;
+
+    PostgresTestDatabase(boolean shared) {
+        super(shared);
+        this.container = new PostgreSQLContainer(TargetDbImages.postgres()).withPassword(adminPassword);
+    }
 
     @Override
     public DatabaseProduct product() {

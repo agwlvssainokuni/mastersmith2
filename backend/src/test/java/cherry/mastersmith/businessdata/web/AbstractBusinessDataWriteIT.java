@@ -75,7 +75,9 @@ import org.junit.jupiter.api.io.TempDir;
  *
  * <p>競合（D1）は、トリガーで番号を出す形と、管理者の接続で行を排他して書き込みのアカウントの待ちの上限（PostgreSQL は
  * {@code lock_timeout}、MySQL・MariaDB は {@code innodb_lock_wait_timeout}。どちらも 2 秒）を切らせる形で起こす。MariaDB の本物の
- * デッドロックが全体を巻き戻す振る舞いは、分類の部品の単体テストで確かめる（計画の前提）。
+ * デッドロックが全体を巻き戻す振る舞いは、分類の部品の単体テストで確かめる（計画の前提）。MySQL・MariaDB の
+ * {@code innodb_lock_wait_timeout} はサーバー全体の設定で、種類ごとに共有するコンテナに効くため、変える前の値を読んでクラスの終わりに
+ * 戻す（PostgreSQL はこのクラスだけの書き込みのアカウントに設定し、アカウントごと消す）。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @ExtendWith(ContainerRuntimeCheck.class)
@@ -93,6 +95,9 @@ abstract class AbstractBusinessDataWriteIT {
     private final String writer = TargetDbTestDatabase.uniqueName("writer_");
 
     private final String writerPassword = TestDatabase.randomSecret();
+
+    /** 変える前の {@code innodb_lock_wait_timeout}（MySQL・MariaDB。クラスの終わりに戻す。変えていなければ null）。 */
+    private String originalLockWaitTimeout;
 
     private BusinessDataWriteTables tables;
 
@@ -124,6 +129,7 @@ abstract class AbstractBusinessDataWriteIT {
         if (postgres()) {
             database.execute("ALTER ROLE " + database.q(writer) + " SET lock_timeout = '2s'");
         } else {
+            originalLockWaitTimeout = database.queryForString("SELECT @@GLOBAL.innodb_lock_wait_timeout");
             database.execute("SET GLOBAL innodb_lock_wait_timeout = 2");
         }
         app = BusinessDataTestApp.start(
@@ -155,7 +161,15 @@ abstract class AbstractBusinessDataWriteIT {
             database.dropAccount(reader);
             database.dropSchema(schema);
         } finally {
-            database.stop();
+            try {
+                if (originalLockWaitTimeout != null) {
+                    // 共有のコンテナの設定を、このクラスが変える前に戻す（値は数字だけ）。
+                    database.execute(
+                            "SET GLOBAL innodb_lock_wait_timeout = " + Long.parseLong(originalLockWaitTimeout));
+                }
+            } finally {
+                database.stop();
+            }
         }
     }
 
