@@ -15,18 +15,22 @@
  */
 
 /*
- * グループの一覧（S6）と名前・削除の Modal の配置（Intent 261004-role-menu の U6 の D5・D6・D31、mockups の S6・10a）。
+ * グループとロールの管理の画面（groupadmin・roleadmin）の一覧・詳細と名前・削除の Modal の配置（Intent 261004-role-menu の
+ * U6 の D5・D6・D31、mockups の S3・S6・10a）。2つの機能が同じ見た目を持つため、ここに1つにまとめ、それぞれの機能の class の
+ * 接頭辞（groupadmin-・roleadmin-）の両方を同じ規則で当てる（要素に付く class の名前は機能ごとのまま）。
  * make-you-chic-ui のトークン（CSS の変数）だけを使い、Table の中の class は上書きしない。表は包む要素の中で横に動き、
  * 画面全体の横のスクロールを出さない（min-width: 0・overflow-wrap: anywhere）。
  */
-.groupadmin-page {
+.groupadmin-page,
+.roleadmin-page {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
 }
 
-.groupadmin-page-header {
+.groupadmin-page-header,
+.roleadmin-page-header {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
@@ -35,90 +39,108 @@
   min-width: 0;
 }
 
-.groupadmin-heading {
+.groupadmin-heading,
+.roleadmin-heading {
   margin: 0;
   font-size: var(--font-size-xl);
   overflow-wrap: anywhere;
 }
 
-.groupadmin-notice:empty {
+.groupadmin-notice:empty,
+.roleadmin-notice:empty {
   display: none;
 }
 
 .groupadmin-load-error,
-.groupadmin-empty {
+.groupadmin-empty,
+.roleadmin-load-error,
+.roleadmin-empty {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 
-.groupadmin-list {
+.groupadmin-list,
+.roleadmin-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
 }
 
-.groupadmin-list-heading {
+.groupadmin-list-heading,
+.roleadmin-list-heading {
   margin: 0;
   font-size: var(--font-size-lg);
 }
 
 .groupadmin-status,
-.groupadmin-empty-text {
+.groupadmin-empty-text,
+.roleadmin-status,
+.roleadmin-empty-text {
   margin: 0;
 }
 
-.groupadmin-table {
+.groupadmin-table,
+.roleadmin-table {
   min-width: 0;
 }
 
-.groupadmin-row-actions {
+.groupadmin-row-actions,
+.roleadmin-row-actions {
   display: inline-flex;
   flex-wrap: wrap;
   gap: var(--space-2);
   align-items: center;
 }
 
-.groupadmin-link {
+.groupadmin-link,
+.roleadmin-link {
   /* リンクの文字は文字用の色（--color-primary は WCAG AA に届かない組がある。DSL の画面と同じ） */
   color: var(--color-primary-subtle-text);
   overflow-wrap: anywhere;
 }
 
-.groupadmin-wrap {
+.groupadmin-wrap,
+.roleadmin-wrap {
   overflow-wrap: anywhere;
 }
 
-.groupadmin-nowrap {
+.groupadmin-nowrap,
+.roleadmin-nowrap {
   white-space: nowrap;
 }
 
-.groupadmin-dialog {
+.groupadmin-dialog,
+.roleadmin-dialog {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
 }
 
-.groupadmin-dialog-text {
+.groupadmin-dialog-text,
+.roleadmin-dialog-text {
   margin: 0;
   overflow-wrap: anywhere;
 }
 
-.groupadmin-dialog-slow {
+.groupadmin-dialog-slow,
+.roleadmin-dialog-slow {
   margin: 0;
   font-size: var(--font-size-sm);
 }
 
-.groupadmin-dialog-actions {
+.groupadmin-dialog-actions,
+.roleadmin-dialog-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
   justify-content: flex-end;
 }
 
-.groupadmin-visually-hidden {
+.groupadmin-visually-hidden,
+.roleadmin-visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;

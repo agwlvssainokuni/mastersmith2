@@ -29,7 +29,7 @@ import { roleAssignmentsPath, roleDetailPath, ROLE_LIST_PATH } from './paths'
 import { PermissionPanel } from './PermissionPanel'
 import { parseRoleId, useRole } from './useRole'
 import { useFeatureText } from '../../shared/i18n/useFeatureText'
-import './RoleListPage.css'
+import '../../shared/named-admin/NamedAdmin.css'
 
 export interface RoleDetailPageProps {
   /** API の関数の集まり（テストで差し替える） */

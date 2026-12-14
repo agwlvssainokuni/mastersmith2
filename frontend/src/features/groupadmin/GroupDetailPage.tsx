@@ -30,7 +30,7 @@ import { MemberTable } from './MemberTable'
 import { GROUP_LIST_PATH, roleAssignmentsPath } from './paths'
 import { parseGroupId, useGroupDetail } from './useGroupDetail'
 import { useFeatureText } from '../../shared/i18n/useFeatureText'
-import './GroupListPage.css'
+import '../../shared/named-admin/NamedAdmin.css'
 import './GroupDetailPage.css'
 
 export interface GroupDetailPageProps {
