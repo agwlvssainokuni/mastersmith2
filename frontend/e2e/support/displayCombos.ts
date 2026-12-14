@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 // 実際のブラウザの検査の組（U4 の NFR 設計 logical-components.md 5.2・5.3、NFR7.3・NFR7.5）。
-// (a) テーマ × 文字の大きさ（blue、既定の幅）、(b) ブランドカラー × テーマ（md、既定の幅）、(c) (a) と同じ6組を
-// 375px × 812px で、合わせて 20 組。B5 の画面も同じ組と切り替え方を使う。
+// (a) テーマ × 文字の大きさ（blue、既定の幅）、(b) blue 以外のブランドカラー × テーマ（md、既定の幅。blue の md は (a) と
+// 同じ組のため除く）、(c) (a) と同じ6組を 375px × 812px で、合わせて 18 組。B5 の画面も同じ組と切り替え方を使う。
 // 切り替えは本物の道を通す: テーマ・文字の大きさは読み込みの前に U4 の鍵へ置き（写しの鍵の書き直し）、
 // ブランドカラーは GET /api/appearance の答えを見本の形で差し替える。<html> の属性を直接書き換えない。
 import { expect, type Page } from '@playwright/test'
@@ -35,10 +35,11 @@ export interface DisplayCombo {
 
 const THEMES = ['light', 'dark'] as const
 const SIZES = ['sm', 'md', 'lg'] as const
-const BRANDS = ['blue', 'green', 'purple', 'orange'] as const
+/** (b) のブランドカラー（blue の md は (a) の組と同じため除く） */
+const OTHER_BRANDS = ['green', 'purple', 'orange'] as const
 const NARROW = { width: 375, height: 812 }
 
-/** 20 組の一覧 */
+/** 18 組の一覧 */
 export const DISPLAY_COMBOS: readonly DisplayCombo[] = [
   ...THEMES.flatMap((theme) =>
     SIZES.map((fontSize) => ({
@@ -48,7 +49,7 @@ export const DISPLAY_COMBOS: readonly DisplayCombo[] = [
       brandColor: 'blue' as const,
     })),
   ),
-  ...BRANDS.flatMap((brandColor) =>
+  ...OTHER_BRANDS.flatMap((brandColor) =>
     THEMES.map((theme) => ({
       name: `(b) ${brandColor} ${theme} md`,
       theme,
@@ -68,7 +69,7 @@ export const DISPLAY_COMBOS: readonly DisplayCombo[] = [
 ]
 
 /**
- * 360px の幅の悪い側の組（dark・lg・blue）。20 組の外に置き、招待（060）と利用者の管理（120）の画面で 360px の横のはみ出しと
+ * 360px の幅の悪い側の組（dark・lg・blue）。18 組の外に置き、招待（060）と利用者の管理（120）の画面で 360px の横のはみ出しと
  * 開いたメニューの収まりを確かめるために足す（Intent 261015-deps-ui-carryover の FR12.1 の K2・dsl-v2 R-04）。
  */
 export const WORST_360_COMBO: DisplayCombo = {

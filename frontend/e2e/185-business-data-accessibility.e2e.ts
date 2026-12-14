@@ -680,7 +680,7 @@ test.describe('185 business data accessibility on the built WAR', () => {
     })
   }
 
-  // 時刻の状態（Intent 261102-timezone-ui-polish の U4）。20 組（375px の組を含む）のすべてで、既存の組のテストとは別に流す。
+  // 時刻の状態（Intent 261102-timezone-ui-polish の U4）。18 組（375px の組を含む）のすべてで、既存の組のテストとは別に流す。
   for (const combo of DISPLAY_COMBOS) {
     test(`business data time ${combo.name}`, async ({ page }) => {
       // 12 の状態ごとに axe を流し、状態ごとに画面を読み込み直すため、既定の 30 秒を超える（既存の組のテストと同じ上限）。

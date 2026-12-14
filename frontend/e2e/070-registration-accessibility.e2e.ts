@@ -17,7 +17,7 @@
 // ビルドした WAR で、登録の完了の画面（U6）の表示の設定の組ごとのアクセシビリティと横のはみ出しを確かめる
 // （Intent 260925-user-management の U6。NFR7.3・NFR7.5・NFR9.5、NFR 設計の security-design.md 5節）。
 // - 流れの E2E ではないため、team.md の「機能の Intent ごとに代表の流れを1本まで」に数えない（NFR9.11）。
-// - 組ごとに1つのテスト（20 組）。ログインしない。登録の完了の画面はログインの前の画面のため、組のテーマと文字の大きさは
+// - 組ごとに1つのテスト（18 組）。ログインしない。登録の完了の画面はログインの前の画面のため、組のテーマと文字の大きさは
 //   U4 の切り替え方（初めのスクリプトで U4 の鍵を置く、support/displayCombos.ts の prepareCombo）で当てる。
 // - 状態は2つ: ready（確かめの API POST /api/registration/verify だけを見本 VERIFY_SAMPLE の 200 に差し替えて出すフォーム）と、
 //   unavailable（差し替えずにフラグメントの無い /register を開いたときの使えないリンクの表示）。

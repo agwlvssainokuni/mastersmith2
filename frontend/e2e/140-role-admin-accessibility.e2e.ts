@@ -18,7 +18,7 @@
 // （Intent 261004-role-menu の U6、計画 9.1、tech-stack-decisions.md NFR4.4・NFR4.5、performance-design.md 4節、
 // cicd-pipeline.md 7節）。
 // - 流れの E2E ではないため、team.md の「機能の Intent ごとに代表の流れを1本まで」に数えない（流れは 150）。
-// - 組ごとに1つのテスト（support/displayCombos.ts の 20 組）で、S3 の一覧・開いた Dropdown・名前の誤りの Modal、S4 の保存の
+// - 組ごとに1つのテスト（support/displayCombos.ts の 18 組）で、S3 の一覧・開いた Dropdown・名前の誤りの Modal、S4 の保存の
 //   誤り（BUSY）・未保存の確かめ・今の DSL に無い印、S5 の候補の Modal（利用停止・割り当て済み）・外すときの確かめ（D19）、
 //   S6 の詳細とメンバーの外しの Alert（D20）、S7 の結果の行を開いた状態と誤りの一覧、S9 の Modal を順に作り、axe の違反 0 件・
 //   REQUIRED_RULES が流れた・画面全体の横のはみ出しなし・開いた Dropdown と Modal が表示の中に収まることを確かめる。

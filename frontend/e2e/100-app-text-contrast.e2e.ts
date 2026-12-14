@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ビルドした WAR で、アプリ独自の CSS の文字（make-you-chic-ui の部品の外）のコントラストを、表示の設定の 20 組ごとに実際の
+// ビルドした WAR で、アプリ独自の CSS の文字（make-you-chic-ui の部品の外）のコントラストを、表示の設定の 18 組ごとに実際の
 // ブラウザ（axe）で確かめる（Intent 260928-quality-followup の FR2・NFR1。計画の Step 12、Q3: A・Q4: A）。
 // - 流れの E2E ではないため、team.md の「機能の Intent ごとに代表の流れを1本まで」に数えない。
 // - 対象は3つの状態: 見つからない画面の「ホームへ」のリンク（.page-link）、DSL の管理の画面の投入の欄の JSON Schema の

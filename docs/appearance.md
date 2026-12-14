@@ -46,7 +46,7 @@ make-you-chic-ui は、文字の色を背景に合わせて出し分けます（
 | `orange` | `#ea580c` | 濃い灰 `#111827` | 4.98:1 | 満たす |
 
 - アバターの頭文字は `--color-primary-subtle-text`（ライトは brand-700、ダークは brand-400）、項目の誤りの文字は `--color-danger-text`（ライトは `#dc2626`、ダークは `#f87171`。ダークの背景 `#0b0f19` に対して 6.92:1）です。
-- アプリ独自の CSS の文字も、同じ文字用の色を使います（100 の検査で 20 組を確かめます）。
+- アプリ独自の CSS の文字も、同じ文字用の色を使います（100 の検査で 18 組を確かめます）。
   - プリファレンスの画面の選択のまとまりの誤り（`.preferences-choice-error`、サーバーが返したときだけ出ます）: `--color-danger-text`。
   - DSL の管理の画面の JSON Schema のリンク（`.dsl-link`）と、見つからない画面の「ホームへ」のリンク（`.page-link`）: `--color-primary-subtle-text`（計算で、ライトは 6.83:1 以上、ダークは 5.56:1 以上）。
 - 選ばれたタブの文字は `--color-primary-emphasis-text`（ライトは brand-700、ダークは brand-400）で描きます。下線は `--color-primary` のままです（文字ではないため、文字のコントラストの対象外）。
