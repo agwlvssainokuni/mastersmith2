@@ -55,6 +55,7 @@ import cherry.mastersmith.role.domain.PermissionSnapshot;
 import cherry.mastersmith.role.domain.PermissionTarget;
 import cherry.mastersmith.role.domain.PermissionValues;
 import cherry.mastersmith.role.domain.WorkRoleRef;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import cherry.mastersmith.targetdb.domain.TargetWriteFailure;
 import cherry.mastersmith.targetdb.domain.TargetWriteStage;
 import java.time.Clock;
@@ -327,8 +328,8 @@ class BusinessDataWriteServiceTest {
     @Test
     @DisplayName("a constraint violation goes back to the savepoint and inspects on the same lending")
     void violationIsInspected() {
-        ports.executor.insertResult = new RowInsertResult.Failed(
-                new RowWriteFailure(RowWriteFailureReason.REFERENCE_NOT_FOUND, RowWriteStage.WRITE, "23503", 0, "E"));
+        ports.executor.insertResult = new RowInsertResult.Failed(new RowWriteFailure(
+                RowWriteFailureReason.REFERENCE_NOT_FOUND, RowWriteStage.WRITE, new SqlDiagnosis("23503", 0, "E")));
         ports.executor.inspectResult = new RowInspectResult.Inspected(Optional.of("note"));
 
         assertThat(create("item", Map.of("note", "x")))
@@ -343,8 +344,8 @@ class BusinessDataWriteServiceTest {
 
         ports.events.clear();
         ports.executor.inspectResult = new RowInspectResult.Inspected(Optional.empty());
-        ports.executor.insertResult = new RowInsertResult.Failed(
-                new RowWriteFailure(RowWriteFailureReason.DUPLICATE, RowWriteStage.WRITE, "23505", 0, "E"));
+        ports.executor.insertResult = new RowInsertResult.Failed(new RowWriteFailure(
+                RowWriteFailureReason.DUPLICATE, RowWriteStage.WRITE, new SqlDiagnosis("23505", 0, "E")));
         assertThat(create("item", Map.of("note", "x")))
                 .isEqualTo(new WriteResult.Rejected(
                         WriteRejection.DUPLICATE_VALUE,
@@ -354,20 +355,20 @@ class BusinessDataWriteServiceTest {
     @Test
     @DisplayName("a failed inspection is SAVE_REJECTED, or UNAVAILABLE when the connection stopped (D4)")
     void inspectionFailures() {
-        ports.executor.insertResult = new RowInsertResult.Failed(
-                new RowWriteFailure(RowWriteFailureReason.DUPLICATE, RowWriteStage.WRITE, "23505", 0, "E"));
-        ports.executor.inspectResult = new RowInspectResult.Failed(
-                new RowWriteFailure(RowWriteFailureReason.REJECTED, RowWriteStage.INSPECT, "42601", 0, "E"));
+        ports.executor.insertResult = new RowInsertResult.Failed(new RowWriteFailure(
+                RowWriteFailureReason.DUPLICATE, RowWriteStage.WRITE, new SqlDiagnosis("23505", 0, "E")));
+        ports.executor.inspectResult = new RowInspectResult.Failed(new RowWriteFailure(
+                RowWriteFailureReason.REJECTED, RowWriteStage.INSPECT, new SqlDiagnosis("42601", 0, "E")));
         assertThat(create("item", Map.of("name", "x")))
                 .isEqualTo(WriteResult.Rejected.of(WriteRejection.SAVE_REJECTED));
 
         ports.writeAccess.mode = FakeBusinessDataPorts.WriteMode.INSPECT_FAILS;
         ports.writeAccess.failure = new TargetWriteFailure(
-                TargetWriteStage.ROLLBACK_TO_SAVEPOINT, "08006", 0, "java.sql.SQLException", true);
+                TargetWriteStage.ROLLBACK_TO_SAVEPOINT, new SqlDiagnosis("08006", 0, "java.sql.SQLException"), true);
         assertThat(create("item", Map.of("name", "x")))
                 .isEqualTo(WriteResult.Rejected.of(WriteRejection.TARGET_DB_UNAVAILABLE));
-        ports.writeAccess.failure =
-                new TargetWriteFailure(TargetWriteStage.ROLLBACK, "42000", 1305, "java.sql.SQLException", false);
+        ports.writeAccess.failure = new TargetWriteFailure(
+                TargetWriteStage.ROLLBACK, new SqlDiagnosis("42000", 1305, "java.sql.SQLException"), false);
         assertThat(create("item", Map.of("name", "x")))
                 .isEqualTo(WriteResult.Rejected.of(WriteRejection.SAVE_REJECTED));
     }
@@ -381,8 +382,8 @@ class BusinessDataWriteServiceTest {
         assertThat(onlyEvent().result()).isEqualTo(BusinessDataAuditResult.UNKNOWN);
 
         ports.events.clear();
-        ports.writeAccess.failure =
-                new TargetWriteFailure(TargetWriteStage.COMMIT, "23503", 0, "java.sql.SQLException", false);
+        ports.writeAccess.failure = new TargetWriteFailure(
+                TargetWriteStage.COMMIT, new SqlDiagnosis("23503", 0, "java.sql.SQLException"), false);
         assertThat(update(Map.of("note", "x"))).isEqualTo(WriteResult.Rejected.of(WriteRejection.SAVE_REJECTED));
         assertThat(onlyEvent().result()).isEqualTo(BusinessDataAuditResult.FAILURE);
     }
@@ -410,8 +411,8 @@ class BusinessDataWriteServiceTest {
     @Test
     @DisplayName("a conflict rolls back as UNAVAILABLE and logs the CONFLICT reason (D1)")
     void conflict() {
-        ports.executor.updateResult = new RowChangeResult.Failed(
-                new RowWriteFailure(RowWriteFailureReason.CONFLICT, RowWriteStage.WRITE, "40P01", 0, "E"));
+        ports.executor.updateResult = new RowChangeResult.Failed(new RowWriteFailure(
+                RowWriteFailureReason.CONFLICT, RowWriteStage.WRITE, new SqlDiagnosis("40P01", 0, "E")));
 
         try (LogEvents logs = LogEvents.capture(BusinessDataWriteService.class)) {
             assertThat(update(Map.of("note", "x")))
@@ -424,8 +425,8 @@ class BusinessDataWriteServiceTest {
     @Test
     @DisplayName("a NOT NULL violation of a create is NOT_EDITABLE_NOT_NULL without a column")
     void notNull() {
-        ports.executor.insertResult = new RowInsertResult.Failed(
-                new RowWriteFailure(RowWriteFailureReason.NOT_NULL, RowWriteStage.WRITE, "23502", 0, "E"));
+        ports.executor.insertResult = new RowInsertResult.Failed(new RowWriteFailure(
+                RowWriteFailureReason.NOT_NULL, RowWriteStage.WRITE, new SqlDiagnosis("23502", 0, "E")));
 
         assertThat(create("item", Map.of()))
                 .isEqualTo(new WriteResult.Rejected(
@@ -436,15 +437,15 @@ class BusinessDataWriteServiceTest {
     @Test
     @DisplayName("unexpected failures throw without a message and are not audited")
     void unexpectedFailures() {
-        ports.executor.insertResult = new RowInsertResult.Failed(
-                new RowWriteFailure(RowWriteFailureReason.UNEXPECTED, RowWriteStage.READ_RESULT, null, null, "E"));
+        ports.executor.insertResult = new RowInsertResult.Failed(new RowWriteFailure(
+                RowWriteFailureReason.UNEXPECTED, RowWriteStage.READ_RESULT, new SqlDiagnosis(null, null, "E")));
         assertThatThrownBy(() -> create("item", Map.of()))
                 .isInstanceOf(BusinessDataUnexpectedException.class)
                 .hasMessage(null);
 
         ports.writeAccess.mode = FakeBusinessDataPorts.WriteMode.FAILED;
-        ports.writeAccess.failure =
-                new TargetWriteFailure(TargetWriteStage.WORK, null, null, "NumberFormatException", false);
+        ports.writeAccess.failure = new TargetWriteFailure(
+                TargetWriteStage.WORK, new SqlDiagnosis(null, null, "NumberFormatException"), false);
         assertThatThrownBy(() -> create("item", Map.of())).isInstanceOf(BusinessDataUnexpectedException.class);
         assertThat(ports.events).isEmpty();
     }

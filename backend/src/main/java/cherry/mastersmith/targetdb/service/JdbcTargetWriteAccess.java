@@ -18,6 +18,7 @@ package cherry.mastersmith.targetdb.service;
 import cherry.mastersmith.targetdb.config.TargetDbWriteSettings;
 import cherry.mastersmith.targetdb.config.TargetWriteDataSourceConfig;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import cherry.mastersmith.targetdb.domain.SqlFailures;
 import cherry.mastersmith.targetdb.domain.TargetWriteFailure;
 import cherry.mastersmith.targetdb.domain.TargetWriteOutcome;
@@ -175,7 +176,9 @@ public class JdbcTargetWriteAccess implements TargetWriteAccess {
         if (lease.savepoint == null) {
             result = answer.onFailure()
                     .apply(new TargetWriteFailure(
-                            TargetWriteStage.ROLLBACK_TO_SAVEPOINT, null, null, "IllegalStateException", false));
+                            TargetWriteStage.ROLLBACK_TO_SAVEPOINT,
+                            new SqlDiagnosis(null, null, "IllegalStateException"),
+                            false));
         } else {
             try {
                 status.rollbackToSavepoint(lease.savepoint);
@@ -191,9 +194,7 @@ public class JdbcTargetWriteAccess implements TargetWriteAccess {
                 result = answer.onFailure()
                         .apply(new TargetWriteFailure(
                                 TargetWriteStage.INSPECT,
-                                null,
-                                null,
-                                e.getClass().getSimpleName(),
+                                new SqlDiagnosis(null, null, e.getClass().getSimpleName()),
                                 false));
             }
         }
@@ -211,17 +212,14 @@ public class JdbcTargetWriteAccess implements TargetWriteAccess {
                 // 処理の例外の後の巻き戻しも失敗した。
                 evict(lease.connection);
             }
-            return new TargetWriteOutcome.Failed<>(
-                    new TargetWriteFailure(TargetWriteStage.WORK, null, null, unexpected.exceptionClass(), false));
+            return new TargetWriteOutcome.Failed<>(new TargetWriteFailure(
+                    TargetWriteStage.WORK, new SqlDiagnosis(null, null, unexpected.exceptionClass()), false));
         }
         if (!lease.started || lease.step == null) {
             // トランザクションを始められない（接続を借りられない・READ COMMITTED を付けられない）。書き込みの文は送っていない。
             evict(lease.connection);
             SQLException sql = SqlFailures.firstSql(e);
-            return new TargetWriteOutcome.Unavailable<>(
-                    sql == null ? null : sql.getSQLState(),
-                    sql == null ? null : sql.getErrorCode(),
-                    (sql == null ? e : sql).getClass().getName());
+            return new TargetWriteOutcome.Unavailable<>(SqlDiagnosis.of(sql, e));
         }
         // 管理者が返した後に捨てる（W12）。
         evict(lease.connection);
@@ -242,12 +240,7 @@ public class JdbcTargetWriteAccess implements TargetWriteAccess {
      */
     static TargetWriteFailure failure(TargetWriteStage stage, Throwable e) {
         SQLException sql = SqlFailures.firstSql(e);
-        return new TargetWriteFailure(
-                stage,
-                sql == null ? null : sql.getSQLState(),
-                sql == null ? null : sql.getErrorCode(),
-                (sql == null ? e : sql).getClass().getName(),
-                interrupted(e));
+        return new TargetWriteFailure(stage, SqlDiagnosis.of(sql, e), interrupted(e));
     }
 
     /** 時間切れ・通信の断絶か（{@code JdbcTargetSchemaReader#classify} とそろえる）。 */

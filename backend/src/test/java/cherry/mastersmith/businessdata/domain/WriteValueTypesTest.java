@@ -18,6 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -141,8 +142,8 @@ class WriteValueTypesTest {
     @Test
     @DisplayName("failures, foreign keys and validations keep only codes and counts")
     void failuresAndForeignKeys() {
-        RowWriteFailure failure =
-                new RowWriteFailure(RowWriteFailureReason.DUPLICATE, RowWriteStage.WRITE, "23505", 0, "E");
+        RowWriteFailure failure = new RowWriteFailure(
+                RowWriteFailureReason.DUPLICATE, RowWriteStage.WRITE, new SqlDiagnosis("23505", 0, "E"));
         ForeignKeyRef key = new ForeignKeyRef(List.of("a"), "ref", List.of("id"), java.util.Set.of("id"));
 
         assertThat(failure.reason()).isEqualTo(RowWriteFailureReason.DUPLICATE);

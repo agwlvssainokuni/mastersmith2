@@ -15,7 +15,9 @@
  */
 package cherry.mastersmith.businessdata.service;
 
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import java.io.Serial;
+import java.util.Objects;
 
 /**
  * 業務データの読み取りの想定外の失敗（500。logical-components.md の L3）。行の値・JDBC の例外の文を含みうるため、メッセージも原因も
@@ -30,51 +32,31 @@ public final class BusinessDataUnexpectedException extends RuntimeException {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    /** SQLState（無ければ null）。 */
-    private final String sqlState;
-
-    /** 業者のエラーの番号（無ければ null）。 */
-    private final Integer vendorCode;
-
-    /** 元の例外のクラスの名前（無ければ null）。 */
-    private final String exceptionClass;
+    /** 値を含まない手がかり（無ければ {@link SqlDiagnosis#NONE}）。 */
+    private final SqlDiagnosis diagnosis;
 
     /** 作る（手がかりを持たない）。 */
     public BusinessDataUnexpectedException() {
-        this(null, null, null);
+        this(SqlDiagnosis.NONE);
     }
 
-    private BusinessDataUnexpectedException(String sqlState, Integer vendorCode, String exceptionClass) {
+    private BusinessDataUnexpectedException(SqlDiagnosis diagnosis) {
         super(null, null, false, true);
-        this.sqlState = sqlState;
-        this.vendorCode = vendorCode;
-        this.exceptionClass = exceptionClass;
+        this.diagnosis = Objects.requireNonNull(diagnosis, "diagnosis は必須です");
     }
 
     /**
      * 値を含まない手がかりを持つものを作る（メッセージも原因も持たない）。
      *
-     * @param sqlState SQLState（無ければ null）
-     * @param vendorCode 業者のエラーの番号（無ければ null）
-     * @param exceptionClass 元の例外のクラスの名前（無ければ null）
+     * @param diagnosis 手がかり（SQLState・業者のエラーの番号・元の例外のクラスの名前。無いものは null）
      * @return 例外
      */
-    static BusinessDataUnexpectedException withDiagnosis(String sqlState, Integer vendorCode, String exceptionClass) {
-        return new BusinessDataUnexpectedException(sqlState, vendorCode, exceptionClass);
+    static BusinessDataUnexpectedException withDiagnosis(SqlDiagnosis diagnosis) {
+        return new BusinessDataUnexpectedException(diagnosis);
     }
 
-    /** SQLState（無ければ null）。 */
-    String sqlState() {
-        return sqlState;
-    }
-
-    /** 業者のエラーの番号（無ければ null）。 */
-    Integer vendorCode() {
-        return vendorCode;
-    }
-
-    /** 元の例外のクラスの名前（無ければ null）。 */
-    String exceptionClass() {
-        return exceptionClass;
+    /** 値を含まない手がかり（無ければ {@link SqlDiagnosis#NONE}）。 */
+    SqlDiagnosis diagnosis() {
+        return diagnosis;
     }
 }

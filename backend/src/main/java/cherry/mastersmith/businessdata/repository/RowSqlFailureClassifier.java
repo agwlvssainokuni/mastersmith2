@@ -22,6 +22,7 @@ import cherry.mastersmith.businessdata.domain.RowWriteFailure;
 import cherry.mastersmith.businessdata.domain.RowWriteFailureReason;
 import cherry.mastersmith.businessdata.domain.RowWriteStage;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import cherry.mastersmith.targetdb.domain.SqlFailures;
 import java.sql.SQLException;
 import java.util.Objects;
@@ -99,14 +100,11 @@ public final class RowSqlFailureClassifier {
         Objects.requireNonNull(stage, "stage は必須です");
         Objects.requireNonNull(failure, "failure は必須です");
         SQLException sql = SqlFailures.firstSql(failure);
-        String sqlState = sql == null ? null : sql.getSQLState();
-        Integer vendorCode = sql == null ? null : sql.getErrorCode();
+        SqlDiagnosis diagnosis = SqlDiagnosis.of(sql, failure);
         return new RowWriteFailure(
-                writeReason(product, stage, deleting, failure, sql, sqlState, vendorCode),
+                writeReason(product, stage, deleting, failure, sql, diagnosis.sqlState(), diagnosis.vendorCode()),
                 stage,
-                sqlState,
-                vendorCode,
-                (sql == null ? failure : sql).getClass().getName());
+                diagnosis);
     }
 
     private static RowWriteFailureReason writeReason(
@@ -203,14 +201,10 @@ public final class RowSqlFailureClassifier {
         Objects.requireNonNull(stage, "stage は必須です");
         Objects.requireNonNull(failure, "failure は必須です");
         SQLException sql = failure instanceof SQLException e ? e : null;
-        String sqlState = sql == null ? null : sql.getSQLState();
-        Integer vendorCode = sql == null ? null : sql.getErrorCode();
+        // JDBC の例外のときは sql と failure が同じものなので、クラスの名前は常に failure のもの。
+        SqlDiagnosis diagnosis = SqlDiagnosis.of(sql, failure);
         return new RowQueryFailure(
-                reason(stage, failure, sqlState, vendorCode),
-                stage,
-                sqlState,
-                vendorCode,
-                failure.getClass().getName());
+                reason(stage, failure, diagnosis.sqlState(), diagnosis.vendorCode()), stage, diagnosis);
     }
 
     private static RowQueryFailureReason reason(

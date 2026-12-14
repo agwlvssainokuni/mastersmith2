@@ -23,18 +23,16 @@ import java.util.Objects;
  * 入力の値が入りうるため）。
  *
  * @param stage 失敗した段
- * @param sqlState SQLState（無ければ null）
- * @param vendorCode 業者のエラーの番号（無ければ null）
- * @param exceptionClass 例外のクラスの名前
+ * @param diagnosis 手がかり（SQLState・業者のエラーの番号・例外のクラスの名前。例外のクラスの名前は必須）
  * @param interrupted 時間切れ・通信の断絶（{@code SQLTimeoutException}・{@code SocketTimeoutException}・57014・70100・類 08）なら
  *     true
  */
-public record TargetWriteFailure(
-        TargetWriteStage stage, String sqlState, Integer vendorCode, String exceptionClass, boolean interrupted) {
+public record TargetWriteFailure(TargetWriteStage stage, SqlDiagnosis diagnosis, boolean interrupted) {
 
     /** 必須の値を確かめる。 */
     public TargetWriteFailure {
         Objects.requireNonNull(stage, "stage は必須です");
-        Objects.requireNonNull(exceptionClass, "exceptionClass は必須です");
+        Objects.requireNonNull(diagnosis, "diagnosis は必須です");
+        Objects.requireNonNull(diagnosis.exceptionClass(), "exceptionClass は必須です");
     }
 }

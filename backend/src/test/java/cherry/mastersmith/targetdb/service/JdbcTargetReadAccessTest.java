@@ -35,6 +35,7 @@ import cherry.mastersmith.targetdb.config.TargetDbProperties;
 import cherry.mastersmith.targetdb.config.TargetDbSettings;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
 import cherry.mastersmith.targetdb.domain.ReadPurpose;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import cherry.mastersmith.targetdb.domain.TargetReadOutcome;
 import cherry.mastersmith.targetdb.domain.TargetReadSession;
 import cherry.mastersmith.targetdb.domain.TargetReadUnexpectedException;
@@ -113,7 +114,7 @@ class JdbcTargetReadAccessTest {
 
         assertThat(outcome)
                 .isEqualTo(new TargetReadOutcome.Unavailable<String>(
-                        "08001", 0, "java.sql.SQLTransientConnectionException"));
+                        new SqlDiagnosis("08001", 0, "java.sql.SQLTransientConnectionException")));
         assertThat(outcome.toString()).doesNotContain(HOST);
     }
 
@@ -212,7 +213,7 @@ class JdbcTargetReadAccessTest {
         doThrow(new SQLException("x", "08S01", 0)).when(connection).setNetworkTimeout(any(Executor.class), anyInt());
 
         assertThat(access.withRead(ReadPurpose.LIST, session -> fail()))
-                .isEqualTo(new TargetReadOutcome.Unavailable<>("08S01", 0, "java.sql.SQLException"));
+                .isEqualTo(new TargetReadOutcome.Unavailable<>(new SqlDiagnosis("08S01", 0, "java.sql.SQLException")));
         verify(dataSource).evictConnection(connection);
         verify(connection).close();
     }

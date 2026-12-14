@@ -22,6 +22,7 @@ import cherry.mastersmith.businessdata.domain.ReferenceWritePolicy.RequiredDecis
 import cherry.mastersmith.businessdata.domain.RequiredReferenceState.BodyState;
 import cherry.mastersmith.businessdata.repository.ColumnValueCodec;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Stream;
@@ -48,7 +49,7 @@ class ReferenceWritePolicyTest {
     }
 
     private static ReferenceReadFailure failure(ReferenceFailureReason reason) {
-        return new ReferenceReadFailure(reason, "57014", 0, "java.sql.SQLTimeoutException", false);
+        return new ReferenceReadFailure(reason, new SqlDiagnosis("57014", 0, "java.sql.SQLTimeoutException"), false);
     }
 
     private static BusinessDataFieldError error(String column, BusinessDataFieldErrorReason reason) {

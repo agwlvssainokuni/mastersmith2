@@ -23,6 +23,7 @@ import cherry.mastersmith.targetdb.config.TargetDbProperties;
 import cherry.mastersmith.targetdb.config.TargetDbSettings;
 import cherry.mastersmith.targetdb.config.TargetDbWriteSettings;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import cherry.mastersmith.targetdb.domain.TargetWriteFailure;
 import cherry.mastersmith.targetdb.domain.TargetWriteOutcome;
 import cherry.mastersmith.targetdb.domain.TargetWriteSession;
@@ -237,7 +238,8 @@ class JdbcTargetWriteAccessTest {
                             inspecting -> {
                                 throw new IllegalArgumentException(VALUE_IN_MESSAGE);
                             },
-                            failure -> failure.stage() + ":" + failure.exceptionClass());
+                            failure ->
+                                    failure.stage() + ":" + failure.diagnosis().exceptionClass());
                 });
 
         assertThat(outcome).isEqualTo(new TargetWriteOutcome.Done<>("INSPECT:IllegalArgumentException"));
@@ -299,8 +301,8 @@ class JdbcTargetWriteAccessTest {
         });
 
         assertThat(outcome)
-                .isEqualTo(new TargetWriteOutcome.Failed<>(
-                        new TargetWriteFailure(TargetWriteStage.COMMIT, "08006", 0, "java.sql.SQLException", true)));
+                .isEqualTo(new TargetWriteOutcome.Failed<>(new TargetWriteFailure(
+                        TargetWriteStage.COMMIT, new SqlDiagnosis("08006", 0, "java.sql.SQLException"), true)));
         assertThat(outcome.toString()).doesNotContain(VALUE_IN_MESSAGE);
         await().atMost(Duration.ofSeconds(5))
                 .untilAsserted(() -> assertThat(dataSource.getHikariPoolMXBean().getTotalConnections())
@@ -357,8 +359,8 @@ class JdbcTargetWriteAccessTest {
                 });
 
         assertThat(outcome)
-                .isEqualTo(new TargetWriteOutcome.Failed<>(
-                        new TargetWriteFailure(TargetWriteStage.WORK, null, null, "NumberFormatException", false)));
+                .isEqualTo(new TargetWriteOutcome.Failed<>(new TargetWriteFailure(
+                        TargetWriteStage.WORK, new SqlDiagnosis(null, null, "NumberFormatException"), false)));
         assertThat(outcome.toString()).doesNotContain(VALUE_IN_MESSAGE);
         assertThat(countFromAnotherConnection()).isZero();
     }

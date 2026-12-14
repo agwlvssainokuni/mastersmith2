@@ -40,6 +40,7 @@ import cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture;
 import cherry.mastersmith.businessdata.testsupport.FakeBusinessDataPorts;
 import cherry.mastersmith.common.testsupport.LogEvents;
 import cherry.mastersmith.role.domain.PermissionSnapshot;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -188,8 +189,8 @@ class BusinessDataReadServiceTest {
     })
     @DisplayName("failures of the row SQL are turned into their codes with one warning of keys only")
     void failures(RowQueryFailureReason reason, ReadRejection expected) {
-        ports.executor.searchResult = new RowSearchResult.Failed(
-                new RowQueryFailure(reason, RowQueryStage.EXECUTE, "57014", 0, "org.postgresql.util.PSQLException"));
+        ports.executor.searchResult = new RowSearchResult.Failed(new RowQueryFailure(
+                reason, RowQueryStage.EXECUTE, new SqlDiagnosis("57014", 0, "org.postgresql.util.PSQLException")));
 
         try (LogEvents events = LogEvents.capture(BusinessDataReadService.class)) {
             ReadRejected result =
@@ -206,7 +207,9 @@ class BusinessDataReadServiceTest {
     @DisplayName("an unexpected failure is thrown without message or cause after one warning")
     void unexpected() {
         ports.executor.detailResult = new RowDetailResult.Failed(new RowQueryFailure(
-                RowQueryFailureReason.UNEXPECTED, RowQueryStage.EXECUTE, "42000", 1064, "java.sql.SQLException"));
+                RowQueryFailureReason.UNEXPECTED,
+                RowQueryStage.EXECUTE,
+                new SqlDiagnosis("42000", 1064, "java.sql.SQLException")));
 
         try (LogEvents events = LogEvents.capture(BusinessDataReadService.class)) {
             assertThatThrownBy(() ->

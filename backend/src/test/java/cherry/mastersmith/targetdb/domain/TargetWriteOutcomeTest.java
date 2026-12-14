@@ -38,16 +38,16 @@ class TargetWriteOutcomeTest {
     @Test
     @DisplayName("a failure keeps the stage, the codes and the class name and requires the stage and class")
     void failureKeepsCodesOnly() {
-        TargetWriteFailure failure =
-                new TargetWriteFailure(TargetWriteStage.COMMIT, "08006", 0, "java.sql.SQLException", true);
+        TargetWriteFailure failure = new TargetWriteFailure(
+                TargetWriteStage.COMMIT, new SqlDiagnosis("08006", 0, "java.sql.SQLException"), true);
 
         assertThat(new TargetWriteOutcome.Failed<>(failure).failure()).isEqualTo(failure);
         assertThat(failure.toString())
-                .isEqualTo("TargetWriteFailure[stage=COMMIT, sqlState=08006, vendorCode=0,"
-                        + " exceptionClass=java.sql.SQLException, interrupted=true]");
-        assertThatThrownBy(() -> new TargetWriteFailure(null, null, null, "x", false))
+                .isEqualTo("TargetWriteFailure[stage=COMMIT, diagnosis=SqlDiagnosis[sqlState=08006, vendorCode=0,"
+                        + " exceptionClass=java.sql.SQLException], interrupted=true]");
+        assertThatThrownBy(() -> new TargetWriteFailure(null, new SqlDiagnosis(null, null, "x"), false))
                 .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new TargetWriteFailure(TargetWriteStage.WORK, null, null, null, false))
+        assertThatThrownBy(() -> new TargetWriteFailure(TargetWriteStage.WORK, SqlDiagnosis.NONE, false))
                 .isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> new TargetWriteOutcome.Failed<>(null)).isInstanceOf(NullPointerException.class);
     }

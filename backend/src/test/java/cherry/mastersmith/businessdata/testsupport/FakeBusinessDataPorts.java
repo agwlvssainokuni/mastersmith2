@@ -36,6 +36,7 @@ import cherry.mastersmith.role.domain.WorkRoleRef;
 import cherry.mastersmith.role.service.EffectivePermissionResolver;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
 import cherry.mastersmith.targetdb.domain.ReadPurpose;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import cherry.mastersmith.targetdb.domain.TargetReadOutcome;
 import cherry.mastersmith.targetdb.domain.TargetReadSession;
 import cherry.mastersmith.targetdb.domain.TargetWriteFailure;
@@ -110,8 +111,8 @@ public final class FakeBusinessDataPorts {
         public Optional<DatabaseProduct> product = Optional.of(DatabaseProduct.POSTGRESQL);
 
         /** FAILED・INSPECT_FAILS で返す失敗。 */
-        public TargetWriteFailure failure =
-                new TargetWriteFailure(TargetWriteStage.COMMIT, "08006", 0, "java.sql.SQLException", true);
+        public TargetWriteFailure failure = new TargetWriteFailure(
+                TargetWriteStage.COMMIT, new SqlDiagnosis("08006", 0, "java.sql.SQLException"), true);
 
         /** 処理の答えの種類。 */
         public final List<String> answers = new ArrayList<>();
@@ -121,7 +122,8 @@ public final class FakeBusinessDataPorts {
             calls.add("withWrite");
             return switch (mode) {
                 case NOT_CONFIGURED -> new TargetWriteOutcome.NotConfigured<>();
-                case UNAVAILABLE -> new TargetWriteOutcome.Unavailable<>("08001", 0, "java.sql.SQLException");
+                case UNAVAILABLE ->
+                    new TargetWriteOutcome.Unavailable<>(new SqlDiagnosis("08001", 0, "java.sql.SQLException"));
                 case FAILED -> {
                     answers.add(work.apply(session()).toString());
                     yield new TargetWriteOutcome.Failed<>(failure);
@@ -200,7 +202,8 @@ public final class FakeBusinessDataPorts {
             calls.add("withRead:" + purpose);
             return switch (mode) {
                 case NOT_CONFIGURED -> new TargetReadOutcome.NotConfigured<>();
-                case UNAVAILABLE -> new TargetReadOutcome.Unavailable<>("08001", 0, "java.sql.SQLException");
+                case UNAVAILABLE ->
+                    new TargetReadOutcome.Unavailable<>(new SqlDiagnosis("08001", 0, "java.sql.SQLException"));
                 case DONE ->
                     new TargetReadOutcome.Done<>(work.apply(new TargetReadSession(
                             product.orElse(DatabaseProduct.POSTGRESQL), Mockito.mock(Connection.class), 5)));

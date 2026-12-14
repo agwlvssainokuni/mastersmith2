@@ -60,6 +60,7 @@ import cherry.mastersmith.role.domain.PermissionSnapshot;
 import cherry.mastersmith.role.domain.PermissionTarget;
 import cherry.mastersmith.role.domain.PermissionValues;
 import cherry.mastersmith.role.domain.WorkRoleRef;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import cherry.mastersmith.targetdb.domain.TargetReadSession;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -419,9 +420,7 @@ class ReferenceLookupTest {
         ports.executor.referenceResults.add(new RowSearchResult.Failed(new RowQueryFailure(
                 RowQueryFailureReason.TIMEOUT,
                 RowQueryStage.EXECUTE,
-                "57014",
-                0,
-                "org.postgresql.util.PSQLException")));
+                new SqlDiagnosis("57014", 0, "org.postgresql.util.PSQLException"))));
 
         try (LogEvents events = LogEvents.capture(ReferenceLookup.class)) {
             ReferenceLookup.DefinitionReferences result =
@@ -507,12 +506,16 @@ class ReferenceLookupTest {
     @DisplayName("a mismatch maps to MISMATCH and an unexpected failure is the unexpected 500")
     void mismatchAndUnexpected() {
         ports.executor.referenceResults.add(new RowSearchResult.Failed(new RowQueryFailure(
-                RowQueryFailureReason.READ_CONVERSION, RowQueryStage.READ, null, null, "java.time.DateTimeException")));
+                RowQueryFailureReason.READ_CONVERSION,
+                RowQueryStage.READ,
+                new SqlDiagnosis(null, null, "java.time.DateTimeException"))));
         assertThat(lookup.definitionReferences(source(), DefinitionPurpose.CREATE))
                 .isEqualTo(new ReferenceLookup.DefinitionReferences.Failed(ReferenceFailureReason.MISMATCH));
 
         ports.executor.referenceResults.add(new RowSearchResult.Failed(new RowQueryFailure(
-                RowQueryFailureReason.UNEXPECTED, RowQueryStage.BIND, null, null, "java.lang.IllegalStateException")));
+                RowQueryFailureReason.UNEXPECTED,
+                RowQueryStage.BIND,
+                new SqlDiagnosis(null, null, "java.lang.IllegalStateException"))));
         assertThatThrownBy(() -> lookup.definitionReferences(source(), DefinitionPurpose.CREATE))
                 .isInstanceOf(BusinessDataUnexpectedException.class);
     }
@@ -550,8 +553,8 @@ class ReferenceLookupTest {
                         RowQueryFailureReason.MISMATCH,
                                 cherry.mastersmith.businessdata.domain.ReadRejection.TARGET_DB_MISMATCH)
                 .entrySet()) {
-            ports.executor.referenceResults.add(new RowSearchResult.Failed(
-                    new RowQueryFailure(entry.getKey(), RowQueryStage.EXECUTE, null, null, "java.sql.SQLException")));
+            ports.executor.referenceResults.add(new RowSearchResult.Failed(new RowQueryFailure(
+                    entry.getKey(), RowQueryStage.EXECUTE, new SqlDiagnosis(null, null, "java.sql.SQLException"))));
             assertThat(service.definition(1L, query, DefinitionPurpose.CREATE))
                     .isEqualTo(ReadRejected.of(entry.getValue()));
         }
@@ -596,8 +599,8 @@ class ReferenceLookupTest {
     }
 
     private static RowSearchResult failed(RowQueryFailureReason reason) {
-        return new RowSearchResult.Failed(
-                new RowQueryFailure(reason, RowQueryStage.EXECUTE, "57014", 0, "org.postgresql.util.PSQLException"));
+        return new RowSearchResult.Failed(new RowQueryFailure(
+                reason, RowQueryStage.EXECUTE, new SqlDiagnosis("57014", 0, "org.postgresql.util.PSQLException")));
     }
 
     @Test
@@ -836,7 +839,7 @@ class ReferenceLookupTest {
             assertThat(lookup.check(source(), "dept_code", new ReferenceValue("abc"), session))
                     .isInstanceOfSatisfying(ReferenceCheckResult.Failed.class, f -> {
                         assertThat(f.failure().reason()).isEqualTo(ReferenceFailureReason.TIMEOUT);
-                        assertThat(f.failure().sqlState()).isEqualTo("57014");
+                        assertThat(f.failure().diagnosis().sqlState()).isEqualTo("57014");
                         assertThat(f.failure().budgetExceeded()).isFalse();
                     });
             assertThat(events.list()).as("check は WARN を出さない（写す U2 が出す）").isEmpty();

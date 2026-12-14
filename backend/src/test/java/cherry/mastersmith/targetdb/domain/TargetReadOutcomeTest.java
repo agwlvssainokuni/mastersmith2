@@ -58,8 +58,13 @@ class TargetReadOutcomeTest {
                 .map(RecordComponent::getName)
                 .toList();
 
-        assertThat(names).containsExactly("sqlState", "vendorCode", "exceptionClass");
-        assertThat(new TargetReadOutcome.Unavailable<String>("08001", 0, "java.sql.SQLException").toString())
+        assertThat(names).containsExactly("diagnosis");
+        assertThat(Arrays.stream(SqlDiagnosis.class.getRecordComponents())
+                        .map(RecordComponent::getName)
+                        .toList())
+                .containsExactly("sqlState", "vendorCode", "exceptionClass");
+        assertThat(new TargetReadOutcome.Unavailable<String>(new SqlDiagnosis("08001", 0, "java.sql.SQLException"))
+                        .toString())
                 .contains("08001")
                 .contains("java.sql.SQLException");
     }

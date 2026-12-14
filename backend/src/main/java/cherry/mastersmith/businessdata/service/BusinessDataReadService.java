@@ -31,6 +31,7 @@ import cherry.mastersmith.businessdata.repository.RowDetailResult;
 import cherry.mastersmith.businessdata.repository.RowSearchResult;
 import cherry.mastersmith.businessdata.repository.RowSqlExecutor;
 import cherry.mastersmith.targetdb.domain.ReadPurpose;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import cherry.mastersmith.targetdb.domain.TargetReadOutcome;
 import cherry.mastersmith.targetdb.service.TargetReadAccess;
 import java.util.List;
@@ -139,14 +140,9 @@ public class BusinessDataReadService {
                 session -> executor.search(session, view, valid.conditions(), valid.page(), Optional.empty()));
         return switch (outcome) {
             case TargetReadOutcome.NotConfigured<RowSearchResult> notConfigured ->
-                unavailable(ReadPurpose.LIST, "NOT_CONFIGURED", null, null, null);
+                unavailable(ReadPurpose.LIST, "NOT_CONFIGURED", SqlDiagnosis.NONE);
             case TargetReadOutcome.Unavailable<RowSearchResult> unavailable ->
-                unavailable(
-                        ReadPurpose.LIST,
-                        "UNAVAILABLE",
-                        unavailable.sqlState(),
-                        unavailable.vendorCode(),
-                        unavailable.exceptionClass());
+                unavailable(ReadPurpose.LIST, "UNAVAILABLE", unavailable.diagnosis());
             case TargetReadOutcome.Done<RowSearchResult> done ->
                 switch (done.value()) {
                     case RowSearchResult.Page page ->
@@ -187,14 +183,9 @@ public class BusinessDataReadService {
                 readAccess.withRead(ReadPurpose.DETAIL, session -> executor.detail(session, view, valid.key()));
         return switch (outcome) {
             case TargetReadOutcome.NotConfigured<RowDetailResult> notConfigured ->
-                unavailable(ReadPurpose.DETAIL, "NOT_CONFIGURED", null, null, null);
+                unavailable(ReadPurpose.DETAIL, "NOT_CONFIGURED", SqlDiagnosis.NONE);
             case TargetReadOutcome.Unavailable<RowDetailResult> unavailable ->
-                unavailable(
-                        ReadPurpose.DETAIL,
-                        "UNAVAILABLE",
-                        unavailable.sqlState(),
-                        unavailable.vendorCode(),
-                        unavailable.exceptionClass());
+                unavailable(ReadPurpose.DETAIL, "UNAVAILABLE", unavailable.diagnosis());
             case TargetReadOutcome.Done<RowDetailResult> done ->
                 switch (done.value()) {
                     case RowDetailResult.Found found -> new RowReadResult.Found(view, found.row(), changed);
@@ -210,15 +201,14 @@ public class BusinessDataReadService {
     }
 
     /** 接続を借りられない・設定が無い（503 UNAVAILABLE）。 */
-    private static ReadRejected unavailable(
-            ReadPurpose purpose, String reason, String sqlState, Integer vendorCode, String exceptionClass) {
-        warn(purpose, reason, sqlState, vendorCode, exceptionClass);
+    private static ReadRejected unavailable(ReadPurpose purpose, String reason, SqlDiagnosis diagnosis) {
+        warn(purpose, reason, diagnosis);
         return ReadRejected.of(ReadRejection.TARGET_DB_UNAVAILABLE);
     }
 
     /** 行の SQL の失敗を code に変える（BR1.8・BR8.5・BR8.6、D1: A）。 */
     private static ReadRejected failure(ReadPurpose purpose, RowQueryFailure failure, boolean changed) {
-        warn(purpose, failure.reason().name(), failure.sqlState(), failure.vendorCode(), failure.exceptionClass());
+        warn(purpose, failure.reason().name(), failure.diagnosis());
         ReadRejection rejection = switch (failure.reason()) {
             case TIMEOUT -> ReadRejection.TARGET_DB_TIMEOUT;
             case UNAVAILABLE -> ReadRejection.TARGET_DB_UNAVAILABLE;
@@ -230,14 +220,9 @@ public class BusinessDataReadService {
         return new ReadRejected(rejection, List.of(), rejection == ReadRejection.VALIDATION_FAILED && changed);
     }
 
-    private static void warn(
-            ReadPurpose purpose, String reason, String sqlState, Integer vendorCode, String exceptionClass) {
-        LOGGER.atWarn()
-                .addKeyValue("purpose", purpose)
-                .addKeyValue("reason", reason)
-                .addKeyValue("sqlState", sqlState)
-                .addKeyValue("vendorCode", vendorCode)
-                .addKeyValue("exceptionClass", exceptionClass)
+    private static void warn(ReadPurpose purpose, String reason, SqlDiagnosis diagnosis) {
+        diagnosis
+                .addTo(LOGGER.atWarn().addKeyValue("purpose", purpose).addKeyValue("reason", reason))
                 .log("対象DB の業務データを読めませんでした");
     }
 }

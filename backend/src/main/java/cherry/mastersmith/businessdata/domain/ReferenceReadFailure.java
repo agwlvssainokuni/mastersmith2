@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.businessdata.domain;
 
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import java.util.Objects;
 
 /**
@@ -26,27 +27,22 @@ import java.util.Objects;
  * 依頼者の決定でこの名前にした。U2 もこの名前を使う）。
  *
  * @param reason 理由
- * @param sqlState SQLState（無ければ null）
- * @param vendorCode 業者のエラーの番号（無ければ null）
- * @param exceptionClass 例外のクラスの名前（{@code budgetExceeded} が偽のとき必須、真のとき null）
+ * @param diagnosis 手がかり（SQLState・業者のエラーの番号・例外のクラスの名前。例外のクラスの名前は {@code budgetExceeded} が偽のとき
+ *     必須、真のとき null）
  * @param budgetExceeded 全体の上限で流さずに止めたときだけ真（そのとき理由は {@link ReferenceFailureReason#TIMEOUT}）
  */
-public record ReferenceReadFailure(
-        ReferenceFailureReason reason,
-        String sqlState,
-        Integer vendorCode,
-        String exceptionClass,
-        boolean budgetExceeded) {
+public record ReferenceReadFailure(ReferenceFailureReason reason, SqlDiagnosis diagnosis, boolean budgetExceeded) {
 
     /** 理由が必須で、全体の上限の止めと例外のクラスの名前の組が食い違わないことを確かめる。 */
     public ReferenceReadFailure {
         Objects.requireNonNull(reason, "reason は必須です");
+        Objects.requireNonNull(diagnosis, "diagnosis は必須です");
         if (budgetExceeded) {
-            if (reason != ReferenceFailureReason.TIMEOUT || exceptionClass != null) {
+            if (reason != ReferenceFailureReason.TIMEOUT || diagnosis.exceptionClass() != null) {
                 throw new IllegalArgumentException("全体の上限の止めは TIMEOUT で、例外のクラスの名前を持ちません");
             }
         } else {
-            Objects.requireNonNull(exceptionClass, "exceptionClass は必須です");
+            Objects.requireNonNull(diagnosis.exceptionClass(), "exceptionClass は必須です");
         }
     }
 
@@ -66,8 +62,7 @@ public record ReferenceReadFailure(
             case INVALID_VALUE, UNEXPECTED ->
                 throw new IllegalArgumentException("参照先の読み取りの失敗に写さない理由です: " + failure.reason());
         };
-        return new ReferenceReadFailure(
-                reason, failure.sqlState(), failure.vendorCode(), failure.exceptionClass(), false);
+        return new ReferenceReadFailure(reason, failure.diagnosis(), false);
     }
 
     /**
@@ -76,6 +71,6 @@ public record ReferenceReadFailure(
      * @return 失敗の値（{@code TIMEOUT}・{@code budgetExceeded} が真）
      */
     public static ReferenceReadFailure ofBudgetExceeded() {
-        return new ReferenceReadFailure(ReferenceFailureReason.TIMEOUT, null, null, null, true);
+        return new ReferenceReadFailure(ReferenceFailureReason.TIMEOUT, SqlDiagnosis.NONE, true);
     }
 }

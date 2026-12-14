@@ -19,6 +19,7 @@ import cherry.mastersmith.targetdb.config.TargetDataSourceConfig;
 import cherry.mastersmith.targetdb.config.TargetDbSettings;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
 import cherry.mastersmith.targetdb.domain.ReadPurpose;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import cherry.mastersmith.targetdb.domain.TargetReadOutcome;
 import cherry.mastersmith.targetdb.domain.TargetReadSession;
 import cherry.mastersmith.targetdb.domain.TargetReadUnexpectedException;
@@ -103,7 +104,8 @@ public class JdbcTargetReadAccess implements TargetReadAccess {
         } catch (SQLException e) {
             return unavailable(e);
         } catch (RuntimeException e) {
-            return new TargetReadOutcome.Unavailable<>(null, null, e.getClass().getName());
+            return new TargetReadOutcome.Unavailable<>(
+                    new SqlDiagnosis(null, null, e.getClass().getName()));
         }
         Integer original = null;
         try {
@@ -185,8 +187,7 @@ public class JdbcTargetReadAccess implements TargetReadAccess {
     }
 
     private static <T> TargetReadOutcome<T> unavailable(SQLException e) {
-        return new TargetReadOutcome.Unavailable<>(
-                e.getSQLState(), e.getErrorCode(), e.getClass().getName());
+        return new TargetReadOutcome.Unavailable<>(SqlDiagnosis.of(e, e));
     }
 
     private static int toMillis(Duration duration) {

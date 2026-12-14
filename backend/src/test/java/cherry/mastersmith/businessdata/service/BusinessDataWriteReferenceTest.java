@@ -63,6 +63,7 @@ import cherry.mastersmith.role.domain.PermissionSnapshot;
 import cherry.mastersmith.role.domain.PermissionTarget;
 import cherry.mastersmith.role.domain.PermissionValues;
 import cherry.mastersmith.role.domain.WorkRoleRef;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -249,8 +250,8 @@ class BusinessDataWriteReferenceTest {
     }
 
     private static RowSearchResult failed(RowQueryFailureReason reason) {
-        return new RowSearchResult.Failed(
-                new RowQueryFailure(reason, RowQueryStage.EXECUTE, "57014", 0, "org.postgresql.util.PSQLException"));
+        return new RowSearchResult.Failed(new RowQueryFailure(
+                reason, RowQueryStage.EXECUTE, new SqlDiagnosis("57014", 0, "org.postgresql.util.PSQLException")));
     }
 
     /** 更新前の行（本文の参照のカラムの値を持つ形）。 */
@@ -624,7 +625,9 @@ class BusinessDataWriteReferenceTest {
 
         try (LogEvents logs = LogEvents.capture(BusinessDataWriteService.class)) {
             ports.executor.detailResult = new RowDetailResult.Failed(new RowQueryFailure(
-                    RowQueryFailureReason.UNAVAILABLE, RowQueryStage.EXECUTE, "08006", 0, "java.sql.SQLException"));
+                    RowQueryFailureReason.UNAVAILABLE,
+                    RowQueryStage.EXECUTE,
+                    new SqlDiagnosis("08006", 0, "java.sql.SQLException")));
             WriteResult unavailable = update(body("team_id", "7"));
 
             assertThat(rejected(unavailable).rejection()).isEqualTo(WriteRejection.TARGET_DB_UNAVAILABLE);
@@ -643,9 +646,7 @@ class BusinessDataWriteReferenceTest {
         ports.executor.detailResult = new RowDetailResult.Failed(new RowQueryFailure(
                 RowQueryFailureReason.UNEXPECTED,
                 RowQueryStage.EXECUTE,
-                null,
-                null,
-                "java.lang.IllegalStateException"));
+                new SqlDiagnosis(null, null, "java.lang.IllegalStateException")));
 
         try (LogEvents logs = LogEvents.capture(BusinessDataWriteService.class)) {
             assertThatThrownBy(() -> update(body("team_id", "7"))).isInstanceOf(BusinessDataUnexpectedException.class);
@@ -662,8 +663,8 @@ class BusinessDataWriteReferenceTest {
 
     /** 写さない理由の失敗（SQLState・業者の番号・例外のクラスの名前を T-F2 と違う値にして、写したことを見分ける）。 */
     private static RowSearchResult unmapped(RowQueryFailureReason reason) {
-        return new RowSearchResult.Failed(
-                new RowQueryFailure(reason, RowQueryStage.READ, "22P02", 7, "org.postgresql.util.PSQLException"));
+        return new RowSearchResult.Failed(new RowQueryFailure(
+                reason, RowQueryStage.READ, new SqlDiagnosis("22P02", 7, "org.postgresql.util.PSQLException")));
     }
 
     /** ⑩ の想定外の後に、500 の例外がメッセージも原因も持たず、書き込みの口も監査の出来事も無いことを確かめる。 */

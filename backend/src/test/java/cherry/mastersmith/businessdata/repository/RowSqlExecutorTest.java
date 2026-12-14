@@ -324,7 +324,7 @@ class RowSqlExecutorTest {
                 session(DatabaseProduct.POSTGRESQL), VIEW, CONDITIONS, new PageRequest(1, 20, null), Optional.empty());
         assertThat(((RowSearchResult.Failed) bind).failure()).satisfies(f -> {
             assertThat(f.reason()).isEqualTo(RowQueryFailureReason.UNEXPECTED);
-            assertThat(f.exceptionClass()).isEqualTo("java.lang.IllegalStateException");
+            assertThat(f.diagnosis().exceptionClass()).isEqualTo("java.lang.IllegalStateException");
         });
     }
 
@@ -361,7 +361,7 @@ class RowSqlExecutorTest {
         assertThat(result).isInstanceOfSatisfying(RowDetailResult.Failed.class, failed -> {
             assertThat(failed.failure().reason()).isEqualTo(RowQueryFailureReason.READ_CONVERSION);
             assertThat(failed.failure().stage()).isEqualTo(RowQueryStage.READ);
-            assertThat(failed.failure().exceptionClass()).isEqualTo("java.lang.NumberFormatException");
+            assertThat(failed.failure().diagnosis().exceptionClass()).isEqualTo("java.lang.NumberFormatException");
         });
     }
 
@@ -467,7 +467,7 @@ class RowSqlExecutorTest {
 
         assertThat(five).isInstanceOfSatisfying(RowDetailResult.Failed.class, failed -> {
             assertThat(failed.failure().reason()).isEqualTo(RowQueryFailureReason.READ_CONVERSION);
-            assertThat(failed.failure().exceptionClass()).isEqualTo("java.lang.IllegalStateException");
+            assertThat(failed.failure().diagnosis().exceptionClass()).isEqualTo("java.lang.IllegalStateException");
             assertThat(failed.toString()).doesNotContain("5");
         });
     }
