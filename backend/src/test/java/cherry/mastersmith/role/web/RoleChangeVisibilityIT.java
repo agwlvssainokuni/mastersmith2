@@ -18,9 +18,8 @@ package cherry.mastersmith.role.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.group.testsupport.GroupApi;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
@@ -36,21 +35,15 @@ import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.repository.UserRepository;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
@@ -60,24 +53,13 @@ import org.springframework.transaction.PlatformTransactionManager;
  * <p>変更の前にログインして出したアクセストークンのまま、割り当て・外し・切り替え・権限の保存・グループのメンバーの外しの直後の次の要求で、
  * 解決の口・自分の権限の API・作業ロールの API の結果が変わることを確かめる（トークンや画面の値を使わず、要求ごとに内部DB から求める）。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import(AuthApiTestConfig.class)
+@AuthApiSpringBootTest
 class RoleChangeVisibilityIT {
 
     private static final PermissionTarget HR_EMPLOYEE = PermissionTarget.table("HR", "EMPLOYEE");
 
     @Autowired
     EffectivePermissionResolver resolver;
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

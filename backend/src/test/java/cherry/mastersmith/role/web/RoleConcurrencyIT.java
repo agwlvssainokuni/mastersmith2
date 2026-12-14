@@ -22,9 +22,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import cherry.mastersmith.audit.testsupport.AuditWriteReorderBarrierConfig;
 import cherry.mastersmith.audit.testsupport.AuditWriteReorderBarrierConfig.AuditWriteReorderBarrier;
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.role.domain.RoleOperation;
 import cherry.mastersmith.role.testsupport.RoleActors;
@@ -38,7 +37,6 @@ import cherry.mastersmith.role.testsupport.TestRoleBarrier.Point;
 import cherry.mastersmith.role.testsupport.TestRoleBarrier.Signal;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -49,14 +47,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
@@ -65,19 +59,9 @@ import org.springframework.transaction.PlatformTransactionManager;
  * 口（{@link TestRoleBarrier}）で作り、合否は経過の時間ではなく状態コード・最後の値・監査の行で決める。後の側が先の側の確定を 3 秒以内に
  * 見られなかったときの {@code ROLE_BUSY} も負けの code として受け入れる（4.2 の注）。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AuthApiTestConfig.class, TestRoleBarrier.Config.class, AuditWriteReorderBarrierConfig.class})
+@AuthApiSpringBootTest
+@Import({TestRoleBarrier.Config.class, AuditWriteReorderBarrierConfig.class})
 class RoleConcurrencyIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

@@ -20,46 +20,34 @@ import static org.assertj.core.api.Assertions.assertThat;
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.useradmin.testsupport.UserAdminApi;
 import cherry.mastersmith.useradmin.testsupport.UserAdminFixtures;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 管理者による氏名と言語の変更の API（{@code PUT /api/admin/users/{userId}/profile}、契約 C3、BR2.7・BR5.1〜BR5.4・BR7.1、NFR1.1・
  * NFR1.3・NFR1.5・NFR8.1）の結合テスト。team.md の必須のテスト（管理の API の認可、要求の改ざん）を含む。
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@InternalDbSpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(AuthApiTestConfig.class)
 class UserAdminProfileApiIT {
 
     private static final String COLUMNS = "SELECT email, display_name, language, theme, font_size, password_hash,"
             + " admin_flag, suspended, created_at FROM users WHERE user_id = ?";
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

@@ -18,9 +18,8 @@ package cherry.mastersmith.group.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.group.testsupport.GroupActors;
 import cherry.mastersmith.group.testsupport.GroupActors.Actor;
 import cherry.mastersmith.group.testsupport.GroupApi;
@@ -29,40 +28,25 @@ import cherry.mastersmith.group.testsupport.TestGroupBarrier;
 import cherry.mastersmith.group.testsupport.TestGroupDeletionGuard;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * グループの管理の7つの口（契約 C6、BR1〜BR4・BR7・BR10、AC2.1.1〜AC2.1.4・AC2.1.7・AC2.1.8・AC2.1.13）の結合テスト。成功の応答の
  * 形、業務の拒否の code、入力の誤りの {@code fieldErrors}、Problem Details の形を確かめる。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AuthApiTestConfig.class, TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
+@AuthApiSpringBootTest
+@Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
 class GroupAdminApiIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

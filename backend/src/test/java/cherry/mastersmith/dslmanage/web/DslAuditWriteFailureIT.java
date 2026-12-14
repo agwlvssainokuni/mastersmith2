@@ -20,45 +20,29 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
-import cherry.mastersmith.access.testsupport.AdminAccessTestConfig;
+import cherry.mastersmith.access.testsupport.AdminAccessSpringBootTest;
 import cherry.mastersmith.access.testsupport.AdminTestUsers;
 import cherry.mastersmith.audit.service.AuditEventListener;
 import cherry.mastersmith.audit.testsupport.FailingAuditEventRepositoryConfig;
 import cherry.mastersmith.audit.testsupport.FailingAuditEventRepositoryConfig.FailingAuditEventRepository;
 import cherry.mastersmith.audit.testsupport.FailingAuditEventRepositoryConfig.Mode;
 import cherry.mastersmith.common.testsupport.LogEvents;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dsl.domain.ActiveDsl;
 import cherry.mastersmith.dsl.service.ActiveDslModelProvider;
 import cherry.mastersmith.dslmanage.testsupport.DslApi;
 import cherry.mastersmith.dslmanage.testsupport.DslYaml;
 import cherry.mastersmith.user.service.UserAccountService;
-import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /** 監査の書き込みに失敗しても DSL の操作は成功し、アプリのログに1件出ること（AC6.3.3、NFR8.5、BR7.3）の結合テスト。 */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AdminAccessTestConfig.class, FailingAuditEventRepositoryConfig.class})
+@AdminAccessSpringBootTest
+@Import(FailingAuditEventRepositoryConfig.class)
 class DslAuditWriteFailureIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

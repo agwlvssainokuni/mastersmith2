@@ -17,6 +17,7 @@ package cherry.mastersmith.audit.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.access.testsupport.AdminAccessSpringBootTest;
 import cherry.mastersmith.access.testsupport.AdminAccessTestConfig;
 import cherry.mastersmith.access.testsupport.AdminTestUsers;
 import cherry.mastersmith.access.web.AdminCheckController;
@@ -24,39 +25,21 @@ import cherry.mastersmith.audit.testsupport.AuditRows;
 import cherry.mastersmith.auth.testsupport.AuthTestTokens;
 import cherry.mastersmith.auth.testsupport.MutableClock;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /** アクセス拒否の出来事から監査イベントまでの結合テスト（FR9.1、FR9.2、BR1.1〜BR1.3、NFR9.1、`security-design.md` 6章）。 */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import(AdminAccessTestConfig.class)
+@AdminAccessSpringBootTest
 class AuditAccessDeniedIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

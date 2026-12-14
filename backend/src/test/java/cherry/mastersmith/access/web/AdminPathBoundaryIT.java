@@ -17,43 +17,25 @@ package cherry.mastersmith.access.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.access.testsupport.AdminAccessTestConfig;
+import cherry.mastersmith.access.testsupport.AdminAccessSpringBootTest;
 import cherry.mastersmith.access.testsupport.AdminTestUsers;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.LogEvents;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /** パスの境界と、正規化されていないパスの拒否の結合テスト（BR1.6、BR6.1、NFR3.3、NFR3.6、NFR10.3、NFR10.4）。 */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import(AdminAccessTestConfig.class)
+@AdminAccessSpringBootTest
 class AdminPathBoundaryIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

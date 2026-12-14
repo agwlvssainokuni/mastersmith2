@@ -18,9 +18,8 @@ package cherry.mastersmith.navigation.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.navigation.testsupport.NavigationActors;
 import cherry.mastersmith.navigation.testsupport.NavigationDslFixture;
@@ -38,7 +37,6 @@ import io.opentelemetry.sdk.trace.ReadWriteSpan;
 import io.opentelemetry.sdk.trace.ReadableSpan;
 import io.opentelemetry.sdk.trace.SpanProcessor;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -46,9 +44,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -56,8 +52,6 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
@@ -68,10 +62,8 @@ import org.springframework.transaction.PlatformTransactionManager;
  * 監査の行が増えないことを確かめる。正しくない {@code %} の並びは受け入れた制約のため対象にしない（{@code observability-design.md} の
  * 3節）。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AuthApiTestConfig.class, NavigationQueryExposureIT.SpanCollector.class})
+@AuthApiSpringBootTest
+@Import(NavigationQueryExposureIT.SpanCollector.class)
 @ExtendWith(OutputCaptureExtension.class)
 class NavigationQueryExposureIT {
 
@@ -126,14 +118,6 @@ class NavigationQueryExposureIT {
                 }
             };
         }
-    }
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
     }
 
     @LocalServerPort

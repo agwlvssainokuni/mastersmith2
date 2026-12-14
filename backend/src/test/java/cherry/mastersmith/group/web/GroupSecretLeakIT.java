@@ -18,10 +18,9 @@ package cherry.mastersmith.group.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.group.testsupport.GroupActors;
 import cherry.mastersmith.group.testsupport.GroupActors.Actor;
 import cherry.mastersmith.group.testsupport.GroupApi;
@@ -30,24 +29,19 @@ import cherry.mastersmith.group.testsupport.TestGroupBarrier;
 import cherry.mastersmith.group.testsupport.TestGroupDeletionGuard;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.logging.LogLevel;
 import org.springframework.boot.logging.LoggingSystem;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
@@ -55,22 +49,12 @@ import org.springframework.transaction.PlatformTransactionManager;
  * 呼び出しの追跡（TRACE）を有効にして詳細を読み、メンバーを足し外ししても、メンバーのメールアドレス・氏名がアプリのログに出ないこと、
  * 応答にパスワードのハッシュ値などが無いことを確かめる（既存の {@code *SecretLeakIT} と同じ形）。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AuthApiTestConfig.class, TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
+@AuthApiSpringBootTest
+@Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
 @ExtendWith(OutputCaptureExtension.class)
 class GroupSecretLeakIT {
 
     private static final String ROOT_LOGGER = "cherry.mastersmith";
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

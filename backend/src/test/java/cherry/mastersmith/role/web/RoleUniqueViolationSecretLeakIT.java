@@ -18,9 +18,8 @@ package cherry.mastersmith.role.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.role.domain.RoleOperation;
 import cherry.mastersmith.role.testsupport.RoleActors;
@@ -33,7 +32,6 @@ import cherry.mastersmith.role.testsupport.TestRoleBarrier.Gate;
 import cherry.mastersmith.role.testsupport.TestRoleBarrier.Point;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -43,18 +41,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.logging.LogLevel;
 import org.springframework.boot.logging.LoggingSystem;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
@@ -64,10 +58,8 @@ import org.springframework.transaction.PlatformTransactionManager;
  * 確かめる（group の {@code GroupUniqueViolationSecretLeakIT} と同じ形）。ロールの名前は個人に関する値として扱わないため、TRACE の引数に
  * 名前が出ることは確かめの対象にしない。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AuthApiTestConfig.class, TestRoleBarrier.Config.class})
+@AuthApiSpringBootTest
+@Import(TestRoleBarrier.Config.class)
 @ExtendWith(OutputCaptureExtension.class)
 class RoleUniqueViolationSecretLeakIT {
 
@@ -83,14 +75,6 @@ class RoleUniqueViolationSecretLeakIT {
 
     @Autowired
     LoggingSystem loggingSystem;
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

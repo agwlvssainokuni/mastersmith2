@@ -21,6 +21,7 @@ import cherry.mastersmith.access.domain.AccessDeniedReason;
 import cherry.mastersmith.access.domain.AccessEventType;
 import cherry.mastersmith.access.domain.AccessResult;
 import cherry.mastersmith.access.domain.AdminAccessDeniedEvent;
+import cherry.mastersmith.access.testsupport.AdminAccessSpringBootTest;
 import cherry.mastersmith.access.testsupport.AdminAccessTestConfig;
 import cherry.mastersmith.access.testsupport.AdminTestUsers;
 import cherry.mastersmith.access.testsupport.CapturedAccessDeniedEvents;
@@ -29,40 +30,22 @@ import cherry.mastersmith.auth.testsupport.AuthTestTokens;
 import cherry.mastersmith.auth.testsupport.MutableClock;
 import cherry.mastersmith.auth.testsupport.TestUserSuspension;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** アクセス拒否の出来事の結合テスト（FR9.1、BR3.1〜BR3.6、NFR10.1、NFR10.2）。 */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import(AdminAccessTestConfig.class)
+@AdminAccessSpringBootTest
 class AccessDeniedEventsIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

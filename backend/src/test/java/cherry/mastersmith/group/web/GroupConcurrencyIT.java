@@ -18,9 +18,8 @@ package cherry.mastersmith.group.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.group.domain.GroupOperation;
 import cherry.mastersmith.group.testsupport.GroupActors;
 import cherry.mastersmith.group.testsupport.GroupActors.Actor;
@@ -33,7 +32,6 @@ import cherry.mastersmith.group.testsupport.TestGroupBarrier.Signal;
 import cherry.mastersmith.group.testsupport.TestGroupDeletionGuard;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -43,14 +41,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
@@ -62,19 +56,9 @@ import org.springframework.transaction.PlatformTransactionManager;
  * 確定することがある）。どちらの順でも期待（最新の状態での判定）は同じで合否は決定的だが、「後の側が排他の待ちを通った」ことまでは保証
  * しない。待つ経路の確かめは #6（先の側を放さずに行の上限切れまで待たせる）が受け持つ（NFR 設計の読み直しの R-02 の残り）。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AuthApiTestConfig.class, TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
+@AuthApiSpringBootTest
+@Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
 class GroupConcurrencyIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

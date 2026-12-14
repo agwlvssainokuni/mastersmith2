@@ -18,14 +18,13 @@ package cherry.mastersmith.dslmanage.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.dslmanage.domain.DslAppliedRef;
 import cherry.mastersmith.dslmanage.domain.DslContent;
 import cherry.mastersmith.dslmanage.domain.DslPreviewRef;
 import cherry.mastersmith.dslmanage.domain.DslSource;
 import cherry.mastersmith.dslmanage.testsupport.RecordingStatementInspector;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
@@ -37,18 +36,14 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** U4 の保存（V5・V6 の移行、プレビューと適用の履歴の DB アクセス）の結合テスト（組み込みの H2）。 */
-@SpringBootTest(
+@InternalDbSpringBootTest(
         properties = "spring.jpa.properties.hibernate.session_factory.statement_inspector="
                 + "cherry.mastersmith.dslmanage.testsupport.RecordingStatementInspector")
 class DslManageRepositoryIT {
@@ -61,14 +56,6 @@ class DslManageRepositoryIT {
 
     /** 10MB（10,485,760 バイト）。 */
     private static final int TEN_MB = 10 * 1024 * 1024;
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     JdbcTemplate jdbc;

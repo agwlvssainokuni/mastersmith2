@@ -18,9 +18,8 @@ package cherry.mastersmith.group.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.group.domain.GroupOperation;
 import cherry.mastersmith.group.testsupport.GroupActors;
 import cherry.mastersmith.group.testsupport.GroupActors.Actor;
@@ -32,7 +31,6 @@ import cherry.mastersmith.group.testsupport.TestGroupBarrier.Point;
 import cherry.mastersmith.group.testsupport.TestGroupDeletionGuard;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -43,14 +41,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
@@ -61,19 +55,9 @@ import org.springframework.transaction.PlatformTransactionManager;
  * 未確定のまま放さずに、後の側を名前の鍵の待ちの H2 の上限（約 2 秒）で切らせる形で作る。合否は経過の時間に頼らず、409 と code・
  * 状態が変わらないことで決める（監査の行は {@code GroupConflictAuditIT}）。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AuthApiTestConfig.class, TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
+@AuthApiSpringBootTest
+@Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
 class GroupNameConflictIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

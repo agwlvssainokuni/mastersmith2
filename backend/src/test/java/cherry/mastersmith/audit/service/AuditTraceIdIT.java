@@ -19,14 +19,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.audit.testsupport.AuditRows;
 import cherry.mastersmith.auth.testsupport.AuthApi;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
 import java.net.http.HttpRequest;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -34,27 +32,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import tools.jackson.databind.json.JsonMapper;
 
 /** 監査イベントとアプリのログのトレースIDが一致することの結合テスト（FR10.2、BR2.4、NFR10.4）。 */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+@AuthApiSpringBootTest(
         properties = {
-            "mastersmith.auth.password.bcrypt-cost=4",
             // メソッドの呼び出しの追跡（U1）で、記録の処理のログを同じ要求のトレースIDつきで出す。
             "logging.level.cherry.mastersmith.audit=TRACE"
         })
-@Import(AuthApiTestConfig.class)
 @ExtendWith(OutputCaptureExtension.class)
 class AuditTraceIdIT {
 
@@ -63,14 +53,6 @@ class AuditTraceIdIT {
     private static final String TRACE_ID = "4bf92f3577b34da6a3ce929d0e0e4736";
 
     private static final String PARENT_SPAN_ID = "00f067aa0ba902b7";
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

@@ -26,25 +26,20 @@ import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
 import cherry.mastersmith.auth.testsupport.TestLoginAttemptBarrier;
 import cherry.mastersmith.common.error.domain.BusinessException;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.user.domain.Password;
 import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.useradmin.testsupport.UserAdminFixtures;
-import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
@@ -55,21 +50,13 @@ import org.springframework.transaction.PlatformTransactionManager;
  * ならないことを確かめる。重なりは待ち合わせの口（{@link TestLoginAttemptBarrier}）で1つ目を行の排他の直後に止めて作り、時刻は注入した
  * 時計（{@code AuthApiTestConfig} の {@code MutableClock}）で動かす。
  */
-@SpringBootTest(properties = "mastersmith.auth.password.bcrypt-cost=4")
+@InternalDbSpringBootTest(properties = InternalDbSpringBootTest.FAST_BCRYPT)
 @Import({AuthApiTestConfig.class, TestLoginAttemptBarrier.Config.class})
 class ResetLoginConcurrencyIT {
 
     private static final RequestOrigin ORIGIN = new RequestOrigin("192.0.2.90", "IT", null);
 
     private static final ClientInfo CLIENT = new ClientInfo("127.0.0.1", "IT", null);
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     UserAdminService service;

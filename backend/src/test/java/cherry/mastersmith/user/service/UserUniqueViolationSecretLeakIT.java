@@ -17,13 +17,13 @@ package cherry.mastersmith.user.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.domain.FontSize;
 import cherry.mastersmith.user.domain.Language;
 import cherry.mastersmith.user.domain.Password;
 import cherry.mastersmith.user.domain.Theme;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -37,17 +37,13 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.logging.LogLevel;
 import org.springframework.boot.logging.LoggingSystem;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 同じメールアドレスの利用者の作成が重なり、一意の制約（{@code uk_users_email}）の違反が起きても、重なったメールアドレスと H2 の
@@ -57,7 +53,7 @@ import org.springframework.test.context.DynamicPropertySource;
  * 文脈の中で、既定の INFO の場合と {@code cherry.mastersmith} のロガーを TRACE にした場合の両方で確かめる。業務処理と Hibernate は
  * 差し替えない（漏えいは Hibernate の既定のログで起きるため）。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 @Import(UserCreationIT.BarrierConfig.class)
 @ExtendWith(OutputCaptureExtension.class)
 class UserUniqueViolationSecretLeakIT {
@@ -66,14 +62,6 @@ class UserUniqueViolationSecretLeakIT {
 
     /** H2 の違反の文の目印（一意の制約の索引の名前）。 */
     private static final String VIOLATION_MARKER = "PUBLIC.UK_USERS_EMAIL";
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     UserAccountService service;

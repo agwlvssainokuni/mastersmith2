@@ -18,46 +18,35 @@ package cherry.mastersmith.user.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.testsupport.AuthApi;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.MeApi;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 表示のタイムゾーンの保存で、拒否された値（目印つき）と氏名がログ・応答に出ないことの結合テスト（Intent 261102-timezone-ui-polish の
  * U2、SD2・SD3、NFR2.3.3）。{@code cherry.mastersmith} のロガーを TRACE にしてメソッドの呼び出しの追跡を有効にしたうえで確かめる。
  * 400 のログは WARN 以下で、同じ要求について 1 回だけ出ることも確かめる。
  */
-@SpringBootTest(
+@InternalDbSpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = {"mastersmith.auth.password.bcrypt-cost=4", "logging.level.cherry.mastersmith=TRACE"})
+        properties = {InternalDbSpringBootTest.FAST_BCRYPT, "logging.level.cherry.mastersmith=TRACE"})
 @ExtendWith(OutputCaptureExtension.class)
 class PreferencesSecretLeakIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

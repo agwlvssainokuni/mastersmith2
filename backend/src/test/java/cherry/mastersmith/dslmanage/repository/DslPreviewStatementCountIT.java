@@ -17,42 +17,29 @@ package cherry.mastersmith.dslmanage.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.StatementCounter;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dslmanage.domain.DslPreviewRef;
 import cherry.mastersmith.dslmanage.domain.DslSource;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** プレビューを置く文の数の確かめ（Intent 261114-internal-db-postgresql の U2、NFR1.2・NFR7。計画の Step 7）。 */
-@SpringBootTest
+@InternalDbSpringBootTest
 @Import(StatementCounter.Config.class)
 class DslPreviewStatementCountIT {
 
     private static final String HASH = "c".repeat(64);
 
     private static final Instant T0 = Instant.parse("2026-09-24T01:00:00Z");
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     DslPreviewRepository previews;

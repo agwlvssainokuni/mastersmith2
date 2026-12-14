@@ -18,13 +18,13 @@ package cherry.mastersmith.user.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.testsupport.AuthApi;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.MeApi;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -32,15 +32,12 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 自分の設定の API で、パスワード・ハッシュ・トークン・メールアドレスが漏れないことの結合テスト（NFR2.1〜NFR2.3、BR7.4・BR8.4、
@@ -50,19 +47,11 @@ import org.springframework.test.context.DynamicPropertySource;
  * 監査の行・応答を確かめる（確かめる範囲は U2 が足すログ・応答・監査の行。前準備のログインのログは範囲の外。計画の unit-test-instructions
  * 5節）。値は ASCII の乱数にして、JSON の書き方に左右されずに探せるようにする。
  */
-@SpringBootTest(
+@InternalDbSpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = {"mastersmith.auth.password.bcrypt-cost=4", "logging.level.cherry.mastersmith=TRACE"})
+        properties = {InternalDbSpringBootTest.FAST_BCRYPT, "logging.level.cherry.mastersmith=TRACE"})
 @ExtendWith(OutputCaptureExtension.class)
 class MeSecretLeakIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

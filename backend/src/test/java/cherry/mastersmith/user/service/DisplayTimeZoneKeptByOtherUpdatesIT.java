@@ -17,11 +17,10 @@ package cherry.mastersmith.user.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.user.domain.DisplayTimeZoneInput;
 import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -32,12 +31,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -45,20 +40,12 @@ import org.springframework.transaction.support.TransactionTemplate;
  * こと、同じ利用者の 2 つの保存が重なっても保存後の 5 項目が片方の要求の値でそろうことの結合テスト（Intent 261102-timezone-ui-polish
  * の U2、BR2.3・BR2.9・BR2.10、NFR4.1.5）。組み込みの H2。
  */
-@SpringBootTest(properties = "mastersmith.auth.password.bcrypt-cost=4")
+@InternalDbSpringBootTest(properties = InternalDbSpringBootTest.FAST_BCRYPT)
 class DisplayTimeZoneKeptByOtherUpdatesIT {
 
     private static final String ORIGINAL = "元のパスワード-0000001";
 
     private static final String CHANGED = "変えたパスワード-0000002";
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     UserAccountService userAccountService;

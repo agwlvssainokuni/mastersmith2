@@ -21,25 +21,21 @@ import cherry.mastersmith.auth.testsupport.AuthApi;
 import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
 import cherry.mastersmith.auth.testsupport.SqlStatementCounter;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.MeApi;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * ログインと更新の応答の広げ（契約 C3、BR6.1、NFR6.5、{@code performance-design.md} 4節）の結合テスト。
@@ -47,24 +43,14 @@ import org.springframework.test.context.DynamicPropertySource;
  * <p>4つの値は既存の利用者の読み取りの値から写すため、内部DB への問い合わせは増えない。ログインと更新の処理が発行する SQL の種類と数を
  * 数え、利用者の表の読み取りが1回だけで、ほかの表の問い合わせの形も変わらないことを確かめる。
  */
-@SpringBootTest(
+@InternalDbSpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = {
-            "spring.jpa.properties.hibernate.session_factory.statement_inspector="
-                    + "cherry.mastersmith.auth.testsupport.SqlStatementCounter"
-        })
+        properties = "spring.jpa.properties.hibernate.session_factory.statement_inspector="
+                + "cherry.mastersmith.auth.testsupport.SqlStatementCounter")
 @Import(AuthApiTestConfig.class)
 class LoginResponsePreferencesIT {
 
     private static final String PASSWORD = "正しいパスワード-1234";
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

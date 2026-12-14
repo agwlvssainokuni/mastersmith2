@@ -18,17 +18,15 @@ package cherry.mastersmith.dslmanage.web;
 import static cherry.mastersmith.dslmanage.testsupport.DslYaml.column;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.access.testsupport.AdminAccessTestConfig;
+import cherry.mastersmith.access.testsupport.AdminAccessSpringBootTest;
 import cherry.mastersmith.access.testsupport.AdminTestUsers;
 import cherry.mastersmith.audit.testsupport.AuditRows;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.dslmanage.testsupport.DslApi;
 import cherry.mastersmith.dslmanage.testsupport.DslAuditRows;
 import cherry.mastersmith.dslmanage.testsupport.DslYaml;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -36,16 +34,11 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * DSL の管理の API のアクセス制御の一括の確かめ（Intent 260923-dsl-schema-loader の U5、BR8.1・BR8.1a・BR8.2、
@@ -55,19 +48,8 @@ import org.springframework.test.context.DynamicPropertySource;
  * <p>組み込みの H2 で起動し、対象DB は設定しない。そのためスキーマの読み込みの管理者の結果は、401・403 ではなく、設定が無いときの
  * 503 {@code TARGET_DB_UNCONFIGURED} で確かめる。画面でサイドバーの項目を隠すことは、この確かめの代わりにしない。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import(AdminAccessTestConfig.class)
+@AdminAccessSpringBootTest
 class DslAccessControlIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

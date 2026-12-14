@@ -17,23 +17,18 @@ package cherry.mastersmith.role.store;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.StatementCounter;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.repository.UserRepository;
-import java.nio.file.Path;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -42,19 +37,11 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p>行が既にあるときは更新の 1 文、行が無い最初の 1 回は更新と挿入の 2 文で、どちらも接続は同じトランザクションの 1 本だけ。存在しない
  * 利用者への外部キーの違反が、これまでと同じ区分（{@link RoleStoreOutcome.Referenced}）で届くことも確かめる（R-02 (2)）。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 @Import(StatementCounter.Config.class)
 class WorkRoleSelectionStatementCountIT {
 
     private static final Instant NOW = Instant.parse("2026-10-08T07:00:00Z");
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     RoleStore store;

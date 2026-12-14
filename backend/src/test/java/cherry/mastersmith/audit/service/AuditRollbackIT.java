@@ -20,34 +20,26 @@ import static org.assertj.core.api.Assertions.assertThat;
 import cherry.mastersmith.audit.testsupport.AuditRows;
 import cherry.mastersmith.auth.domain.AuthenticationEvent;
 import cherry.mastersmith.auth.testsupport.AuthApi;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
-import java.nio.file.Path;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /** 元の操作が取り消された場合に記録しないことの結合テスト（BR1.4、NFR10.2）。 */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AuthApiTestConfig.class, AuditRollbackIT.RollbackConfig.class})
+@AuthApiSpringBootTest
+@Import(AuditRollbackIT.RollbackConfig.class)
 class AuditRollbackIT {
 
     private static final String PASSWORD = "正しいパスワード-1234";
@@ -93,14 +85,6 @@ class AuditRollbackIT {
         public RollbackTrigger rollbackTrigger() {
             return new RollbackTrigger();
         }
-    }
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
     }
 
     @LocalServerPort

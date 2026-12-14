@@ -23,26 +23,21 @@ import cherry.mastersmith.auth.service.LoginCommand;
 import cherry.mastersmith.auth.service.LoginService;
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.user.domain.Password;
 import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.useradmin.domain.AdminOperation;
 import cherry.mastersmith.useradmin.testsupport.TestUserAdminBarrier;
 import cherry.mastersmith.useradmin.testsupport.UserAdminFixtures;
-import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
@@ -53,19 +48,11 @@ import org.springframework.transaction.PlatformTransactionManager;
  * 排他・リフレッシュトークンの追記）が、利用者の行の排他を待たずに通ることを確かめる。決めた側の動作（M8 B の隙）として、止める前に
  * 確定したログインのトークンは、止める操作の確定でまとめて無効になることも固定する。
  */
-@SpringBootTest(properties = "mastersmith.auth.password.bcrypt-cost=4")
+@InternalDbSpringBootTest(properties = InternalDbSpringBootTest.FAST_BCRYPT)
 @Import({AuthApiTestConfig.class, TestUserAdminBarrier.Config.class})
 class SuspendWhileLoginIT {
 
     private static final RequestOrigin ORIGIN = new RequestOrigin("192.0.2.91", "IT", null);
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     UserAdminService service;

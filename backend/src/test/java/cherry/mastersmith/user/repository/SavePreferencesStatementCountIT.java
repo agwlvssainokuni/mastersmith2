@@ -17,26 +17,21 @@ package cherry.mastersmith.user.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.StatementCounter;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.domain.FontSize;
 import cherry.mastersmith.user.domain.Language;
 import cherry.mastersmith.user.domain.Preferences;
 import cherry.mastersmith.user.domain.Theme;
 import cherry.mastersmith.user.domain.User;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -44,19 +39,11 @@ import org.springframework.transaction.support.TransactionTemplate;
  * {@code savePreferences} の JDBC の生成キーでの 1 文の確かめ（Intent 261114-internal-db-postgresql の U2、NFR1.1・BR1.x。計画の Step 7）。
  * 流れた文の本数と、接続を借りた回数を数え、先に変更したエンティティが更新の前に送られること（R-02 (1)）も確かめる。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 @Import(StatementCounter.Config.class)
 class SavePreferencesStatementCountIT {
 
     private static final Preferences CHANGED = new Preferences("山田 花子", Language.EN, Theme.DARK, FontSize.LG);
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     UserRepository repository;

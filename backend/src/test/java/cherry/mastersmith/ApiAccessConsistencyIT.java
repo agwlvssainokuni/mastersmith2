@@ -23,16 +23,15 @@ import cherry.mastersmith.common.testsupport.ApiAccessRules;
 import cherry.mastersmith.common.testsupport.ApiAccessSubjects;
 import cherry.mastersmith.common.testsupport.ApiAccessSubjects.Subject;
 import cherry.mastersmith.common.testsupport.ApiEndpointCounts;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.PublicApiInventory;
 import cherry.mastersmith.common.testsupport.PublicApiInventory.Diff;
 import cherry.mastersmith.common.testsupport.PublicApiInventory.PublicApiEntry;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import java.lang.reflect.Method;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -44,7 +43,6 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,8 +50,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.security.web.access.WebInvocationPrivilegeEvaluator;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
@@ -69,7 +65,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  *
  * <p>起動の形は {@code ApiDefaultAccessIT} と同じ（計画 D-2。クラスごとに一時の内部DB を設定するため、起動の文脈は使い回されない）。
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@InternalDbSpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ApiAccessConsistencyIT {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ApiAccessConsistencyIT.class);
@@ -80,14 +76,6 @@ class ApiAccessConsistencyIT {
     private static final JavaClasses PRODUCTION_CLASSES = new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
             .importPackages("cherry.mastersmith");
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     WebInvocationPrivilegeEvaluator evaluator;

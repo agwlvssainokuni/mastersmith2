@@ -17,7 +17,7 @@ package cherry.mastersmith.audit.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.access.testsupport.AdminAccessTestConfig;
+import cherry.mastersmith.access.testsupport.AdminAccessSpringBootTest;
 import cherry.mastersmith.access.testsupport.AdminTestUsers;
 import cherry.mastersmith.access.web.AdminCheckController;
 import cherry.mastersmith.audit.testsupport.AuditRows;
@@ -27,52 +27,36 @@ import cherry.mastersmith.audit.testsupport.FailingAuditEventRepositoryConfig.Mo
 import cherry.mastersmith.auth.testsupport.AuthApi;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.group.testsupport.GroupApi;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 監査イベントの行とアプリのログに秘密情報が出ないことの結合テスト（BR2.3、NFR3.1、team.md の必須のテスト）。Intent 261004-role-menu の
  * U3 で、V10 の3列（detail を含む）とグループの操作の後の行の確かめを足した（NFR1.7）。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+@AdminAccessSpringBootTest(
         properties = {
-            "mastersmith.auth.password.bcrypt-cost=4",
             // 記録の処理の引数・戻り値まで出す状態にして、それでも秘密情報が出ないことを確かめる。
             "logging.level.cherry.mastersmith.audit=TRACE"
         })
-@Import({AdminAccessTestConfig.class, FailingAuditEventRepositoryConfig.class})
+@Import(FailingAuditEventRepositoryConfig.class)
 @ExtendWith(OutputCaptureExtension.class)
 class AuditSecretLeakIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

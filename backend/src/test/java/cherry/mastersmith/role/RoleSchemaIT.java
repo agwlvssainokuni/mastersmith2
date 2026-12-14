@@ -18,7 +18,7 @@ package cherry.mastersmith.role;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.domain.GroupRoleAssignment;
 import cherry.mastersmith.role.domain.GroupRoleAssignmentId;
@@ -35,7 +35,6 @@ import cherry.mastersmith.role.domain.UserRoleAssignmentId;
 import cherry.mastersmith.role.domain.WorkRoleSelection;
 import cherry.mastersmith.user.repository.UserRepository;
 import jakarta.persistence.EntityManager;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -43,13 +42,9 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -60,18 +55,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  * エンティティ名 {@code Role}・{@code PermissionSetting}・{@code UserRoleAssignment}・{@code GroupRoleAssignment}・
  * {@code WorkRoleSelection} が予約語に当たらないこと）、{@code users.admin_flag} が残ることを確かめる。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class RoleSchemaIT {
 
     private static final Instant NOW = Instant.parse("2026-10-08T05:00:00Z");
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     JdbcTemplate jdbc;

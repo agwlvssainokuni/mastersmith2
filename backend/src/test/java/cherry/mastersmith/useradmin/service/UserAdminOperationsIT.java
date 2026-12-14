@@ -25,13 +25,12 @@ import cherry.mastersmith.auth.service.LoginService;
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.service.RevokeAllResult;
 import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.user.domain.Password;
 import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.useradmin.domain.RejectionReason;
 import cherry.mastersmith.useradmin.testsupport.UserAdminFixtures;
-import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
@@ -39,16 +38,12 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -61,21 +56,13 @@ import org.springframework.transaction.annotation.Transactional;
  * 管理者 C にして業務処理を直接呼ぶ。内部DB はクラスで共有するため、各テストの初めに既存の管理者の印をすべて外し、そのテストで作った
  * 管理者だけを数える。
  */
-@SpringBootTest(properties = "mastersmith.auth.password.bcrypt-cost=4")
+@InternalDbSpringBootTest(properties = InternalDbSpringBootTest.FAST_BCRYPT)
 @Import({AuthApiTestConfig.class, UserAdminOperationsIT.FailingRevocationConfig.class})
 class UserAdminOperationsIT {
 
     private static final RequestOrigin ORIGIN = new RequestOrigin("192.0.2.70", "IT", null);
 
     private static final Instant FAR_FUTURE = Instant.parse("2999-01-01T00:00:00Z");
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     UserAdminService service;

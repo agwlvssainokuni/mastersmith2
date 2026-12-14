@@ -17,29 +17,24 @@ package cherry.mastersmith.dsl.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.logging.LogLevel;
 import org.springframework.boot.logging.LoggingSystem;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 上限つきの安全な YAML の読み込みの口を TRACE で呼んでも、入力の本文と結果の木の中身がアプリのログに出ないことの結合テスト
  * （U2 dsl-v2 の BR6.5、NFR1.11、NFR 設計の 4.1）。{@code TraceAspect} が引数と戻り値を文字列にして TRACE のログに出すため、本物の
  * Spring の部品（追跡の対象の層の {@code dsl.service}）で確かめる。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 @ExtendWith(OutputCaptureExtension.class)
 class SafeYamlReaderSecretLeakIT {
 
@@ -48,14 +43,6 @@ class SafeYamlReaderSecretLeakIT {
     private static final String MARKER = "LEAK_MARKER_7f3a";
 
     private static final SafeYamlLimits LIMITS = new SafeYamlLimits(1024, 10, 0, 1000, 1024);
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     SafeYamlReader reader;
