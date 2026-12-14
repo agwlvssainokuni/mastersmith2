@@ -27,6 +27,7 @@ import cherry.mastersmith.invitation.service.InviteCommand;
 import cherry.mastersmith.invitation.service.InviteResult;
 import cherry.mastersmith.invitation.service.ListResult;
 import cherry.mastersmith.invitation.service.ResendResult;
+import cherry.mastersmith.user.domain.FieldErrors;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.List;

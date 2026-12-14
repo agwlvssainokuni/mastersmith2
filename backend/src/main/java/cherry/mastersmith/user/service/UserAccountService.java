@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.user.service;
 
+import cherry.mastersmith.common.persistence.ConstraintViolations;
 import cherry.mastersmith.common.persistence.RowLockAttempt;
 import cherry.mastersmith.user.domain.DisplayName;
 import cherry.mastersmith.user.domain.EmailAddress;
@@ -38,11 +39,9 @@ import java.time.Clock;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
@@ -520,13 +519,7 @@ public class UserAccountService {
 
     /** 一意の制約 uk_users_email に当たった誤りかを返す（ほかの制約の誤りは想定外として呼び出し元へ伝える）。 */
     private static boolean isEmailUniqueViolation(DataIntegrityViolationException e) {
-        for (Throwable cause = e; cause != null; cause = cause.getCause()) {
-            if (cause instanceof ConstraintViolationException violation) {
-                String name = violation.getConstraintName();
-                return name != null && name.toUpperCase(Locale.ROOT).contains(EMAIL_UNIQUE_CONSTRAINT);
-            }
-        }
-        return false;
+        return ConstraintViolations.firstViolationMentions(e, EMAIL_UNIQUE_CONSTRAINT);
     }
 
     private static UserSummary toSummary(User user) {

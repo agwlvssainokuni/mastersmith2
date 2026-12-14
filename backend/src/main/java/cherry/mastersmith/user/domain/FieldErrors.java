@@ -13,33 +13,33 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package cherry.mastersmith.invitation.web;
+package cherry.mastersmith.user.domain;
 
 import cherry.mastersmith.common.error.domain.BusinessException;
 import cherry.mastersmith.common.error.domain.CommonProblemTypes;
-import cherry.mastersmith.user.domain.FieldError;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * 入力の誤りを、項目ごとの誤り（{@code fieldErrors}）を載せた業務エラーにする（{@code security-design.md} 6節。U2 の
- * {@code MeController} と同じ形。{@code invitation} は {@code user.web} に依存しないため、ここに同じ形の小さな組み立てを置く）。
+ * 入力の誤りを、項目ごとの誤り（{@code fieldErrors}）を載せた業務エラー（400 {@code VALIDATION_FAILED}）にする。項目の名前と
+ * 理由だけを載せ、入れた値を載せない（{@code security-design.md} 6節、NFR2.3）。自分の設定・招待・利用者の管理・グループと
+ * ロールの管理の画面入出力の層が使う。
  */
-final class FieldErrors {
+public final class FieldErrors {
 
     /** 項目ごとの誤りを載せる追加の項目の名前。 */
-    static final String FIELD_ERRORS = "fieldErrors";
+    public static final String FIELD_ERRORS = "fieldErrors";
 
     private FieldErrors() {}
 
     /**
-     * 入力の誤りの業務エラーを作る（項目の名前と理由だけを載せ、入れた値を載せない）。
+     * 入力の誤りの業務エラーを作る。
      *
-     * @param errors 項目ごとの誤り
+     * @param errors 項目ごとの誤り（並びのまま載せる）
      * @return 業務エラー（400 {@code VALIDATION_FAILED}）
      */
-    static BusinessException validationFailed(List<FieldError> errors) {
+    public static BusinessException validationFailed(List<FieldError> errors) {
         List<Map<String, String>> fieldErrors = errors.stream()
                 .map(error -> {
                     Map<String, String> item = new LinkedHashMap<>();
@@ -49,5 +49,16 @@ final class FieldErrors {
                 })
                 .toList();
         return new BusinessException(CommonProblemTypes.VALIDATION_FAILED, null, Map.of(FIELD_ERRORS, fieldErrors));
+    }
+
+    /**
+     * 1つの項目の誤りの業務エラーを作る。
+     *
+     * @param field 項目の名前
+     * @param reason 理由
+     * @return 業務エラー（400 {@code VALIDATION_FAILED}）
+     */
+    public static BusinessException validationFailed(String field, FieldErrorReason reason) {
+        return validationFailed(List.of(new FieldError(field, reason)));
     }
 }
