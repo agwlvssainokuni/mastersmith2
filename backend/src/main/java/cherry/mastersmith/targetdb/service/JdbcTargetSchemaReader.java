@@ -18,6 +18,7 @@ package cherry.mastersmith.targetdb.service;
 import cherry.mastersmith.targetdb.config.TargetDataSourceConfig;
 import cherry.mastersmith.targetdb.config.TargetDbSettings;
 import cherry.mastersmith.targetdb.domain.ReadPurpose;
+import cherry.mastersmith.targetdb.domain.SqlFailures;
 import cherry.mastersmith.targetdb.domain.TargetSchemaResult;
 import cherry.mastersmith.targetdb.domain.UnavailableReason;
 import cherry.mastersmith.targetdb.repository.SchemaQueries;
@@ -47,9 +48,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class JdbcTargetSchemaReader implements TargetSchemaReader {
-
-    /** PostgreSQL の、問い合わせの取り消し（待ちの上限による打ち切りを含む）の SQLState。 */
-    static final String QUERY_CANCELED = "57014";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(JdbcTargetSchemaReader.class);
 
@@ -106,7 +104,7 @@ public class JdbcTargetSchemaReader implements TargetSchemaReader {
      * 失敗を TIMEOUT と CONNECTION_FAILED に分ける。例外の文言は読まない。
      *
      * <ul>
-     *   <li>TIMEOUT: 問い合わせの打ち切り（{@link SQLTimeoutException}、SQLState {@value #QUERY_CANCELED}）、通信の待ちの
+     *   <li>TIMEOUT: 問い合わせの打ち切り（{@link SQLTimeoutException}、SQLState {@value SqlFailures#QUERY_CANCELED}）、通信の待ちの
      *       打ち切り（原因に {@link SocketTimeoutException}。ドライバーが接続の途中で相手の応答を待ちきれずに
      *       失敗したもの）、接続の待ちの打ち切り（プールが待ちの上限まで接続を作れず、その間に接続の失敗も起きていない＝相手が
      *       応答しない）。
@@ -122,7 +120,7 @@ public class JdbcTargetSchemaReader implements TargetSchemaReader {
             if (cause instanceof SQLTimeoutException || cause instanceof SocketTimeoutException) {
                 return UnavailableReason.TIMEOUT;
             }
-            if (cause instanceof SQLException sql && QUERY_CANCELED.equals(sql.getSQLState())) {
+            if (cause instanceof SQLException sql && SqlFailures.QUERY_CANCELED.equals(sql.getSQLState())) {
                 return UnavailableReason.TIMEOUT;
             }
         }
