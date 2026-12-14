@@ -44,19 +44,9 @@
 //   日時の文字の欄（dateTimeInputKind）は DateTimeField。確かめは欄を離れたとき・保存の押下・2択の選択のときだけで、
 //   夏時間で2回ある時刻は、作成の欄と更新で変えた欄に2択を出す（D21・D22）。文字を書き換えると2択の選択を解く。
 //   案内の今の時差は、画面を開いたときに1回だけ取った今の時刻（now。テストで差し替える）で決める。
-import {
-  Alert,
-  Button,
-  Checkbox,
-  FormField,
-  Modal,
-  RadioGroup,
-  Select,
-  Switch,
-  Textarea,
-  TextInput,
-  useToast,
-} from 'make-you-chic-ui'
+// - 分けたもの: 入力の起点の作り直しの判定は reconcileForm（描く途中で結果をその場で状態に反映する）、保存の流れは
+//   useFormSubmit、入力の部品は FieldInput、「保存済みかもしれません」の確かめは MaybeSavedModal。
+import { Alert, Button, useToast } from 'make-you-chic-ui'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
@@ -69,45 +59,24 @@ import { LeaveConfirmDialog } from '../../shared/unsaved-guard/LeaveConfirmDialo
 import { useUnsavedGuard } from '../../shared/unsaved-guard/useUnsavedGuard'
 import type { OverlapChoice } from '../../shared/format/timeZone'
 import { getDefinition } from './businessDataApi'
-import { putRowKey } from './businessDataStore'
-import type {
-  BusinessFieldError,
-  BusinessProblem,
-  CellValue,
-  ColumnDefinition,
-  RowValues,
-  TableDefinition,
-} from './businessDataTypes'
+import type { BusinessFieldError, CellValue, ColumnDefinition } from './businessDataTypes'
 import { BusinessDataProblemView } from './BusinessDataProblemView'
 import { DateTimeField } from './DateTimeField'
+import { FieldInput } from './FieldInput'
 import {
   dateTimeInputKind,
   diffForm,
   hasFormChanges,
-  initialInputs,
-  isBooleanInput,
-  isEditable,
   resolveFormDateTime,
-  resolveFormDateTimes,
-  type FormInputs,
   type FormMode,
   type FormTime,
 } from './formDiff'
-import { effectiveMaxLength, isRequiredInput, validateForm, validateValue } from './formValidation'
-import {
-  fieldErrorMessageKey,
-  needsDefinitionReload,
-  readProblemMessageKey,
-  referenceErrorKey,
-  writeProblemKind,
-  writeProblemMessageKey,
-} from './problemMessage'
+import { isRequiredInput, validateValue } from './formValidation'
+import { MaybeSavedModal } from './MaybeSavedModal'
+import { fieldErrorMessageKey, readProblemMessageKey, referenceErrorKey } from './problemMessage'
+import { reconcileForm, type FormState, type TopNotice } from './reconcileForm'
 import { ReferenceColumnField } from './references/ReferenceColumnField'
-import {
-  chooseFieldKind,
-  isBlockedRequired,
-  lockedReferenceColumns,
-} from './references/referenceField'
+import { chooseFieldKind, lockedReferenceColumns } from './references/referenceField'
 import { useReferenceLabels, type LabelItem } from './references/useReferenceLabels'
 import {
   dateTimeErrorReason,
@@ -117,6 +86,7 @@ import {
 import { rowLabelParts, rowLabelText } from './rowLabel'
 import { useForbiddenFollowUp, useTableRefFromSearch, useWorkRoleKey } from './tableHookSupport'
 import { localizedName, useValueTexts } from './tablesText'
+import { useFormSubmit, type FieldErrors } from './useFormSubmit'
 import { useRowDetail } from './useRowDetail'
 import { useRowWrite, type RowWriteApi } from './useRowWrite'
 import { useScreenPresence } from './useScreenPresence'
@@ -135,22 +105,6 @@ function readRowToken(state: unknown): unknown {
   return typeof state === 'object' && state !== null && 'rowToken' in state
     ? (state as { rowToken: unknown }).rowToken
     : undefined
-}
-
-/** フォームの入力の状態 */
-interface FormState {
-  /** 起点にした定義の識別（F6 で起点を作り直す） */
-  definitionKey: string
-  initial: FormInputs
-  current: FormInputs
-  /** 入力を変えるたびに 1 進む（未保存の確かめの版の数） */
-  version: number
-  /** フォームを開いたときに固定した表示のタイムゾーン（時点を表す型が無いフォームは null。D12） */
-  timeZone: string | null
-  /** 日時の欄ごとの夏時間の2択の選択（D21） */
-  overlapChoices: Readonly<Record<string, OverlapChoice | null>>
-  /** 日時の欄ごとの最後の確かめの結果（欄を離れたとき・保存の押下・2択の選択。2択の出し入れに使う） */
-  checks: Readonly<Record<string, DateTimeResolution>>
 }
 
 /** 2択を出すときの2つの時差（2回ある時刻の確かめの結果のときだけ） */
@@ -179,30 +133,6 @@ function withoutKey<T>(
 
 /** 今の時刻を返す（既定。テストで差し替える） */
 const systemNow = (): Date => new Date()
-
-/** カラムごとの誤り（サーバーの誤りは DSL の文を持つことがある） */
-type FieldErrors = Readonly<Record<string, BusinessFieldError>>
-
-/** フォームの上に出す知らせ */
-interface TopNotice {
-  /** 文言の鍵（複数） */
-  keys: readonly string[]
-  /** 一覧へ戻る入口を添えるか */
-  backToList: boolean
-}
-
-function definitionKeyOf(definition: TableDefinition): string {
-  return JSON.stringify([definition.definitionId.dslHash, definition.definitionId.workRoleId])
-}
-
-/** そのフォームで入力にするカラムか（作成・更新の可否と、更新では省略した値でないこと） */
-function editableColumns(
-  definition: TableDefinition,
-  mode: FormMode,
-  truncated: readonly string[],
-): ColumnDefinition[] {
-  return definition.detailColumns.filter((column) => isEditable(column, mode, truncated))
-}
 
 export interface BusinessDataFormPageProps {
   /** 作成か更新か（無ければ道で決める） */
@@ -248,8 +178,6 @@ export function BusinessDataFormPage({
   const [form, setForm] = useState<FormState | null>(null)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [notice, setNotice] = useState<TopNotice | null>(null)
-  const [unknown, setUnknown] = useState(false)
-  const [maybeOpen, setMaybeOpen] = useState(false)
   const [forbidden, setForbidden] = useState(false)
   const [summaryFocus, setSummaryFocus] = useState(0)
   const [switchPrompt, setSwitchPrompt] = useState<((allowed: boolean) => void) | null>(null)
@@ -286,58 +214,18 @@ export function BusinessDataFormPage({
   const timeZoneReady = !needsTimeZone || time.timeZone !== null
   const ready = definition !== null && (mode === 'create' || row !== null) && timeZoneReady
   if (ready && definition !== null) {
-    const key = definitionKeyOf(definition)
-    if (form === null) {
-      const fixed = needsTimeZone ? time.timeZone : null
-      const initial = initialInputs(
-        definition.detailColumns,
-        mode,
-        row?.values ?? {},
-        truncated,
-        fixed,
-      )
-      setForm({
-        definitionKey: key,
-        initial,
-        current: initial,
-        version: 0,
-        timeZone: fixed,
-        overlapChoices: {},
-        checks: {},
-      })
-    } else if (form.definitionKey !== key) {
-      // 開いたときに固定したタイムゾーンを使い続ける（固定が無いフォームに時点の型が増えたときだけ今の値で固定する）
-      const fixed = form.timeZone ?? (needsTimeZone ? time.timeZone : null)
-      const initial = initialInputs(
-        definition.detailColumns,
-        mode,
-        row?.values ?? {},
-        truncated,
-        fixed,
-      )
-      const current: Record<string, string> = { ...initial }
-      // 入力不可の参照の項目に変わったカラムの入力も捨てる（D35）
-      const nowLocked = lockedReferenceColumns(definition.detailColumns, mode, truncated)
-      let discarded = false
-      for (const [column, value] of Object.entries(form.current)) {
-        if (Object.hasOwn(initial, column) && !nowLocked.has(column)) {
-          current[column] = value
-        } else if (value !== form.initial[column]) {
-          discarded = true
-        }
-      }
-      setForm({
-        definitionKey: key,
-        initial,
-        current,
-        version: form.version + 1,
-        timeZone: fixed,
-        overlapChoices: form.overlapChoices,
-        checks: {},
-      })
-      setNotice(
-        discarded ? { keys: ['tables.form.definitionChangedDiscard'], backToList: false } : null,
-      )
+    const next = reconcileForm(form, {
+      definition,
+      mode,
+      rowValues: row?.values ?? {},
+      truncated,
+      timeZone: needsTimeZone ? time.timeZone : null,
+    })
+    if (next.kind === 'open') {
+      setForm(next.form)
+    } else if (next.kind === 'rebase') {
+      setForm(next.form)
+      setNotice(next.notice)
     }
   }
 
@@ -523,195 +411,36 @@ export function BusinessDataFormPage({
     [form, mode, truncated, locked, formTime],
   )
 
-  /** 保存されていない結果を画面に出す */
-  const showNotSaved = useCallback(
-    (problem: BusinessProblem) => {
-      if (definition === null) {
-        return
-      }
-      const kind = writeProblemKind(problem)
-      if (kind === 'forbidden') {
-        markClean()
-        unregisterSwitchRef.current()
-        setForbidden(true)
-        followUp()
-        return
-      }
-      if (kind === 'definition-changed' || needsDefinitionReload(problem, definition)) {
-        onDefinitionStale()
-      }
-      const editable = new Set(editableColumns(definition, mode, truncated).map((c) => c.column))
-      const nextErrors: Record<string, BusinessFieldError> = {}
-      const topKeys: string[] = []
-      for (const error of problem.fieldErrors) {
-        if (error.field !== '' && editable.has(error.field)) {
-          nextErrors[error.field] = error
-        } else {
-          topKeys.push(fieldErrorMessageKey(error.reason))
-        }
-      }
-      const hasFieldErrors = Object.keys(nextErrors).length > 0
-      if (topKeys.length === 0 && !hasFieldErrors) {
-        topKeys.push(writeProblemMessageKey(kind, 'save'))
-      } else if (kind === 'unavailable' || kind === 'payload-too-large') {
-        topKeys.unshift(writeProblemMessageKey(kind, 'save'))
-      }
-      setFieldErrors(nextErrors)
-      setNotice({
-        keys: topKeys,
-        backToList:
-          kind === 'row-not-found' ||
-          kind === 'table-not-found' ||
-          kind === 'dsl-not-applied' ||
-          kind === 'mismatch' ||
-          kind === 'not-unique' ||
-          kind === 'write-not-configured',
-      })
-      if (hasFieldErrors) {
-        setSummaryFocus((value) => value + 1)
-      }
-    },
-    [definition, mode, truncated, markClean, followUp, onDefinitionStale],
-  )
-
-  const send = useCallback(
-    (values: RowValues) => {
-      if (definition === null || ref === null) {
-        return
-      }
-      const pending =
-        mode === 'create'
-          ? write.create(definition.definitionId, values)
-          : row === null
-            ? undefined
-            : write.update(definition.definitionId, row.key, values)
-      if (pending === undefined) {
-        return
-      }
-      const stillHere = beginPresence()
-      void pending.then((outcome) => {
-        // 送った後に画面を離れていたら（サイドバー・戻る・作業ロールの切り替え）、移動・履歴の書き換え・Toast を行わない
-        // （コードのレビューの R-01）。サーバーでは保存は済んでいるかもしれないが、利用者を引き戻さない。
-        if (!stillHere()) {
-          return
-        }
-        if (outcome.kind === 'saved') {
-          // 自分の保存の成功の移動を未保存の確かめが止めないよう、移る前に「変更なし」にする（D24・D25）。
-          markClean()
-          unregisterSwitchRef.current()
-          if (mode === 'create') {
-            if (outcome.key !== null) {
-              const rowToken = putRowKey(outcome.key, roleId)
-              void navigate(detailPath, { replace: true, state: { rowToken } })
-            } else {
-              void navigate(listPath, { replace: true })
-            }
-            toast.show({ message: t('tables.toast.created'), variant: 'success' })
-          } else {
-            void navigate(detailPath, { replace: true, state: { rowToken: token } })
-            toast.show({ message: t('tables.toast.updated'), variant: 'success' })
-          }
-          return
-        }
-        if (outcome.kind === 'unknown') {
-          setUnknown(true)
-          setFieldErrors({})
-          setNotice(null)
-          return
-        }
-        setUnknown(false)
-        showNotSaved(outcome.problem)
-      })
-    },
-    [
-      definition,
-      ref,
-      mode,
-      write,
-      row,
-      markClean,
-      roleId,
-      navigate,
-      detailPath,
-      listPath,
-      toast,
-      t,
-      token,
-      showNotSaved,
-      beginPresence,
-    ],
-  )
-
-  const save = useCallback(() => {
-    if (form === null || definition === null) {
-      return
-    }
-    // 日時の欄は送る対象（作成は空でない欄、更新は変えた欄）だけを確かめ、2択の出し入れにも使う（D18〜D22）
-    const dateTimes = resolveFormDateTimes(
-      columns,
-      mode,
-      form.initial,
-      form.current,
-      truncated,
-      locked,
-      formTime,
-    )
-    if (Object.keys(dateTimes).length > 0) {
-      setForm((previous) =>
-        previous === null
-          ? previous
-          : { ...previous, checks: { ...previous.checks, ...dateTimes } },
-      )
-    }
-    // 確かめた欄の結果を使い回し、保存の押下での変換を欄ごとに1回にする（performance-design.md 2.2、NFR2.1.4）
-    const values = diffForm(
-      columns,
-      mode,
-      form.initial,
-      form.current,
-      truncated,
-      locked,
-      formTime,
-      dateTimes,
-    )
-    if (Object.keys(values).length === 0 && Object.keys(dateTimes).length === 0) {
-      return
-    }
-    const errors: Record<string, string> = {
-      ...validateForm(columns, mode, values, truncated, locked, dateTimes),
-    }
-    // 作成の必須の入力不可の参照の項目は、送らずに D13 の文の誤りにする（送信の前に示す）
-    for (const column of columns) {
-      if (isBlockedRequired(column, mode, truncated)) {
-        errors[column.column] = 'REQUIRED'
-      }
-    }
-    const entries = Object.entries(errors)
-    if (entries.length > 0) {
-      setFieldErrors(
-        Object.fromEntries(entries.map(([column, reason]) => [column, { field: column, reason }])),
-      )
-      setNotice(null)
-      setSummaryFocus((value) => value + 1)
-      return
-    }
-    setFieldErrors({})
-    if (unknown) {
-      setMaybeOpen(true)
-      return
-    }
-    setNotice(null)
-    send(values)
-  }, [form, definition, columns, mode, truncated, locked, unknown, send, formTime])
-
-  const sendAgain = useCallback(() => {
-    setMaybeOpen(false)
-    if (form === null) {
-      return
-    }
-    setNotice(null)
-    send(diffForm(columns, mode, form.initial, form.current, truncated, locked, formTime))
-  }, [form, columns, mode, truncated, locked, send, formTime])
+  // 保存の流れ（送る本文・検証・送信・結果の扱い。D20〜D25・D3・D4・F6・R-01）
+  const { unknown, maybeOpen, save, sendAgain, setMaybeOpen } = useFormSubmit({
+    form,
+    setForm,
+    definition,
+    ref,
+    mode,
+    row,
+    truncated,
+    columns,
+    locked,
+    formTime,
+    token,
+    roleId,
+    listPath,
+    detailPath,
+    write,
+    markClean,
+    unregisterSwitchRef,
+    followUp,
+    onDefinitionStale,
+    beginPresence,
+    setFieldErrors,
+    setNotice,
+    setSummaryFocus,
+    setForbidden,
+    navigate,
+    toast,
+    t,
+  })
 
   const stay = useCallback(() => {
     if (guard.blocked) {
@@ -1086,162 +815,5 @@ export function BusinessDataFormPage({
         />
       )}
     </section>
-  )
-}
-
-interface FieldInputProps {
-  column: ColumnDefinition
-  index: number
-  name: string
-  mode: FormMode
-  value: string
-  error: string | undefined
-  disabled: boolean
-  onChange: (value: string) => void
-  onBlur: () => void
-}
-
-/** 入力の部品1つ（formPart に従う。6.2） */
-function FieldInput({
-  column,
-  index,
-  name,
-  mode,
-  value,
-  error,
-  disabled,
-  onChange,
-  onBlur,
-}: FieldInputProps) {
-  const { t } = useTranslation()
-  const language = useDisplayLanguage()
-  const required = column.required === true
-  const label = required ? `${name} ${t('tables.form.required')}` : name
-  const hints: string[] = []
-  const wide = column.valueType === 'BIG_INTEGER' || column.valueType === 'DECIMAL'
-  if (column.valueType === 'STRING' && column.formPart !== 'password') {
-    hints.push(t('tables.form.maxLength', { count: effectiveMaxLength(column) }))
-    if (mode === 'update' && !required) {
-      hints.push(t('tables.form.emptyStringHint'))
-    }
-  }
-  if (column.formPart === 'date') {
-    hints.push(t('tables.form.dateHint'))
-  }
-  if (wide) {
-    hints.push(t('tables.form.numberHint'))
-  }
-  if (column.formPart === 'password' && mode === 'update') {
-    hints.push(t('tables.form.passwordHint'))
-  }
-  const helperText = hints.length === 0 ? undefined : hints.join(' ')
-  const common = {
-    disabled,
-    onBlur,
-    'aria-required': required ? true : undefined,
-    autoComplete: column.formPart === 'password' ? 'new-password' : 'off',
-  }
-  const choices = (column.choices ?? []).map((choice) => ({
-    value: choice.value,
-    label: localizedName(choice.label, language, choice.value),
-  }))
-  let input: React.JSX.Element
-  if (isBooleanInput(column)) {
-    const Component = column.formPart === 'switch' ? Switch : Checkbox
-    input = (
-      <Component
-        checked={value === 'true'}
-        onChange={(checked: boolean) => onChange(checked ? 'true' : 'false')}
-        disabled={disabled}
-        onBlur={onBlur}
-        aria-required={required ? true : undefined}
-      />
-    )
-  } else if (column.formPart === 'radio') {
-    input = (
-      <RadioGroup
-        name={`tables-form-r${index}`}
-        options={choices}
-        value={value}
-        onChange={onChange}
-        disabled={disabled}
-        legend={<span className="tables-visually-hidden">{label}</span>}
-      />
-    )
-  } else if (column.formPart === 'select') {
-    const options =
-      required && value !== ''
-        ? choices
-        : [{ value: '', label: t('tables.form.unselected') }, ...choices]
-    input = <Select {...common} options={options} value={value} onChange={onChange} />
-  } else if (column.formPart === 'textarea') {
-    input = <Textarea {...common} value={value} onChange={onChange} rows={4} />
-  } else {
-    let type = 'text'
-    if (column.formPart === 'password') {
-      type = 'password'
-    } else if (column.formPart === 'date') {
-      type = 'date'
-    } else if (column.formPart === 'number' && !wide) {
-      type = 'number'
-    }
-    input = (
-      <TextInput
-        {...common}
-        type={type}
-        inputMode={wide ? 'decimal' : undefined}
-        value={value}
-        onChange={onChange}
-      />
-    )
-  }
-  return (
-    <FormField label={label} error={error} helperText={helperText}>
-      {input}
-    </FormField>
-  )
-}
-
-/** 「保存済みかもしれません」の確かめ（D4: A。はじめのフォーカスは「やめる」） */
-function MaybeSavedModal({
-  create,
-  onCancel,
-  onConfirm,
-}: {
-  create: boolean
-  onCancel: () => void
-  onConfirm: () => void
-}) {
-  const { t } = useTranslation()
-  const cancelRef = useRef<HTMLButtonElement>(null)
-  return (
-    <Modal
-      open
-      role="alertdialog"
-      title={t('tables.write.maybeSavedTitle')}
-      onClose={onCancel}
-      initialFocusRef={cancelRef}
-      closeLabel={t('tables.write.cancel')}
-      closeOnBackdropClick={false}
-    >
-      <div className="tables-dialog" data-testid="tables-maybe-saved">
-        <p className="tables-text">
-          {create ? t('tables.write.maybeSavedCreateBody') : t('tables.write.maybeSavedBody')}
-        </p>
-        <div className="tables-dialog-actions">
-          <Button
-            ref={cancelRef}
-            variant="secondary"
-            onClick={onCancel}
-            data-testid="tables-maybe-saved-cancel"
-          >
-            {t('tables.write.cancel')}
-          </Button>
-          <Button variant="primary" onClick={onConfirm} data-testid="tables-maybe-saved-send">
-            {t('tables.write.sendAgain')}
-          </Button>
-        </div>
-      </div>
-    </Modal>
   )
 }
