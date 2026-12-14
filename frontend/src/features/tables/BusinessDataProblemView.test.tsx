@@ -17,14 +17,10 @@
 // S6 開けない・つながらないときの表示のテスト（Intent 261016-business-data-views の U3 の L7、D6・F8、機能設計の 6.1）。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { ACCOUNTING, SALES } from '../../app/testing/frameTestSupport'
-import {
-  fakeProvider,
-  renderWithProviders,
-  resetDisplayTestState,
-} from '../../app/testing/renderWithProviders'
+import { fakeProvider, renderWithProviders } from '../../app/testing/renderWithProviders'
 import { WorkRoleSwitcher } from '../../app/work-role/WorkRoleSwitcher'
 import {
   BusinessDataProblemView,
@@ -32,8 +28,6 @@ import {
 } from './BusinessDataProblemView'
 import { registration } from './registration'
 import { ONE_ROLE, tableFrame } from './testing/tableProviders'
-
-afterEach(() => resetDisplayTestState())
 
 function renderView(props: BusinessDataProblemViewProps, roles = [ONE_ROLE]) {
   const frame = tableFrame(roles)

@@ -14,14 +14,9 @@
  * limitations under the License.
  */
 // OS の配色の購読のテスト（D4・W11）。
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { getPrefersDark, subscribePrefersDark } from './colorScheme'
 import { installFakeColorScheme } from './testing/fakeColorScheme'
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
 describe('colorScheme', () => {
   it('reads the current OS color scheme', () => {
     const os = installFakeColorScheme(true)

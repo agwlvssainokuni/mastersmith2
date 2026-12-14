@@ -20,11 +20,7 @@ import { act, waitFor } from '@testing-library/react'
 import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { deferred, SALES } from '../../app/testing/frameTestSupport'
-import {
-  fakeProvider,
-  renderWithProviders,
-  resetDisplayTestState,
-} from '../../app/testing/renderWithProviders'
+import { fakeProvider, renderWithProviders } from '../../app/testing/renderWithProviders'
 import type { SearchRowsRequest } from './businessDataApi'
 import { parseRowPage } from './businessDataParse'
 import { clearBusinessDataStore, readTableEntry } from './businessDataStore'
@@ -44,7 +40,6 @@ vi.mock('../../shared/format/timeZone', async (importOriginal) => {
 beforeEach(() => clearBusinessDataStore())
 afterEach(() => {
   clearBusinessDataStore()
-  resetDisplayTestState()
 })
 
 function page(codes: string[], overrides: Record<string, unknown> = {}): RowPage {

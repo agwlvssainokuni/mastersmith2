@@ -32,6 +32,7 @@ import { DslAdminPage } from './DslAdminPage'
 import { registration } from './registration'
 import { errorItems, historyOf, previewOf, previewRef, statusOf } from './testing/fixtures'
 import { renderDsl } from './testing/renderDsl'
+import { deferred } from '../../shared/testing/deferred'
 
 /** Problem Details の失敗（ApiClient と同じ形の値） */
 async function failure(status: number, body: Record<string, unknown> = {}): Promise<never> {
@@ -41,14 +42,6 @@ async function failure(status: number, body: Record<string, unknown> = {}): Prom
       headers: { 'Content-Type': 'application/problem+json' },
     }),
   )
-}
-
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  const promise = new Promise<T>((res) => {
-    resolve = res
-  })
-  return { promise, resolve }
 }
 
 function fakeApi(overrides: Partial<DslApi> = {}) {

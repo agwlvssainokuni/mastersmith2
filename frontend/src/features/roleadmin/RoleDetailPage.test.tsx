@@ -22,12 +22,12 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { App } from '../../app/App'
 import { resolvedAppearance } from '../../app/display-settings/appearanceLoad'
 import type { FeatureRegistration } from '../../app/registry/types'
-import { resetDisplayTestState, stubBrowserLanguages } from '../../app/testing/renderWithProviders'
+import { stubBrowserLanguages } from '../../app/testing/renderWithProviders'
 import type { RoleAdminApi } from './api/roleAdminApi'
 import { registration } from './registration'
 import { RoleDetailPage } from './RoleDetailPage'
@@ -102,11 +102,6 @@ function renderDetail(api: RoleAdminApi, route = '/admin/roles/7') {
 describe('RoleDetailPage', () => {
   beforeEach(() => {
     holder.api = readyApi()
-  })
-
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
   })
 
   it('shows the role heading, the back link and the permissions tab on /admin/roles/:roleId', async () => {

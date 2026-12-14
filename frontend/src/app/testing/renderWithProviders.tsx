@@ -23,13 +23,8 @@ import { ThemeProvider } from 'make-you-chic-ui'
 import type { ReactElement, ReactNode } from 'react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { vi } from 'vitest'
-import { resetApiClient } from '../../shared/api-client/apiClient'
 import { AdminForbiddenProvider } from '../admin-forbidden/AdminForbiddenProvider'
-import {
-  resetAppearanceLoad,
-  resolvedAppearance,
-  type AppearanceResult,
-} from '../display-settings/appearanceLoad'
+import { resolvedAppearance, type AppearanceResult } from '../display-settings/appearanceLoad'
 import {
   DisplaySettingsProvider,
   useDisplaySettings,
@@ -41,7 +36,6 @@ import type {
   DisplayTimeZoneState,
 } from '../display-settings/DisplayTimeZoneProvider'
 import { I18nProvider } from '../i18n/I18nProvider'
-import { resetLoginHandoff } from '../login-handoff/loginHandoff'
 import { LoginStateGate } from '../login-state/LoginStateGate'
 import { FeatureRegistryProvider } from '../registry/FeatureRegistryContext'
 import type {
@@ -70,23 +64,8 @@ export interface RenderOptions {
   }
 }
 
-/**
- * 表示の設定まわりのモジュールの状態とブラウザの保存・<html> の属性を初めに戻す
- * （表示の設定の置き場・受け渡し・見た目の設定の約束・ApiClient の登録）。テストの前後で呼ぶ。
- */
-export function resetDisplayTestState(): void {
-  resetDisplaySettings()
-  resetLoginHandoff()
-  resetAppearanceLoad()
-  resetApiClient()
-  localStorage.clear()
-  sessionStorage.clear()
-  const html = document.documentElement
-  for (const name of ['data-theme', 'data-font-size', 'data-brand', 'data-font-family']) {
-    html.removeAttribute(name)
-  }
-  html.removeAttribute('lang')
-}
+/** 表示の設定まわりの状態を初めに戻す（共通の準備がテストの後ごとに呼ぶ。テストの前に呼ぶ所のために出す）。 */
+export { resetDisplayTestState } from './resetDisplayTestState'
 
 /** ブラウザの希望言語を差し替える。 */
 export function stubBrowserLanguages(languages: readonly string[]): void {

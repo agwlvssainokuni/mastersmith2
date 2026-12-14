@@ -18,13 +18,10 @@
 // Q1: A）。開いた直後は説明文（role="alert"・aria-invalid なし）、保存を押した後は誤り（aria-invalid と誤りの id）。
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../../app/testing/renderWithProviders'
 import { renderReference } from '../testing/renderReference'
 import { ReadonlyReferenceField, type ReadonlyReferenceFieldProps } from './ReadonlyReferenceField'
-
-afterEach(() => resetDisplayTestState())
 
 const PERMISSION = '参照先を読む権限がないため変更できません'
 const TOO_MANY =

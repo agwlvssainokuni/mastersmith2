@@ -17,16 +17,11 @@
 // ホームのカードの並びのテスト（Intent 261102-timezone-ui-polish の U5、D21）。
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
-import { renderWithProviders, resetDisplayTestState } from '../testing/renderWithProviders'
+import { renderWithProviders } from '../testing/renderWithProviders'
 import { HomeCardList } from './HomeCardList'
 import type { HomeCardModel } from './homeCards'
-
-afterEach(() => {
-  resetDisplayTestState()
-})
-
 const CARDS: HomeCardModel[] = [
   { id: 'biz:0', label: '受注', icon: 'table', path: '/tables?schema=S&table=ORDER' },
   { id: 'biz:1', label: '集計', icon: 'view', path: '/tables?schema=S&table=V' },

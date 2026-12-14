@@ -19,10 +19,9 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useRef, useState } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { deferred, type Deferred } from '../../../app/testing/frameTestSupport'
-import { resetDisplayTestState } from '../../../app/testing/renderWithProviders'
 import type {
   PickerInfo,
   ReferenceCondition,
@@ -38,8 +37,6 @@ import {
   pickerRow,
 } from '../testing/referenceSamples'
 import { LookupPickerDialog, type LookupPickerDialogProps } from './LookupPickerDialog'
-
-afterEach(() => resetDisplayTestState())
 
 interface SearchCall {
   conditions: readonly ReferenceCondition[]

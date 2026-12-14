@@ -18,9 +18,8 @@
 // D16〜D19、AC2.2.2・AC2.2.7〜AC2.2.9・AC2.2.15・AC2.2.16、計画 2.3 の A11）。API は差し替える。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { AssignmentPanel } from './AssignmentPanel'
 import {
   apiError,
@@ -61,11 +60,6 @@ async function renderPanel(api: FakeRoleAdminApi, onMissing = vi.fn()) {
 }
 
 describe('AssignmentPanel', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('lists users with their sources in text and offers removal only for direct assignments', async () => {
     await renderPanel(panelApi())
     const mixed = screen.getByTestId('roleadmin-assigned-user-21')

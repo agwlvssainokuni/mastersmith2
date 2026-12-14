@@ -16,9 +16,9 @@
 //
 // 行えない操作の理由の表示のテスト（Intent 261016-business-data-views の U3 の L7、D13、AC3.2.1〜AC3.2.5・AC3.3.9）。
 import { screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
-import { renderWithProviders, resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { renderWithProviders } from '../../app/testing/renderWithProviders'
 import { registration } from './registration'
 import {
   canWriteWhenConfigured,
@@ -27,8 +27,6 @@ import {
 } from './RestrictionNotice'
 import { wireColumn } from './testing/businessDataSamples'
 import { sampleDefinition } from './testing/sampleDefinition'
-
-afterEach(() => resetDisplayTestState())
 
 const NO_KEY = 'このテーブルは行を1件に決められないため、詳細・更新・削除はできません。'
 

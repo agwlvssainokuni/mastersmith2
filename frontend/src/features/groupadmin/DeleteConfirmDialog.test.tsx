@@ -18,9 +18,8 @@
 // やめると送らない、送信中は閉じない、BUSY の文言を Modal の中に出す、名前は文字のまま出す。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { DeleteConfirmDialog, type DeleteConfirmDialogProps } from './DeleteConfirmDialog'
 import { LONG_GROUP_NAME, SCRIPT_NAME } from './testing/fixtures'
 import { renderGroupAdmin } from './testing/renderGroupAdmin'
@@ -43,11 +42,6 @@ async function renderDialog(props: Partial<DeleteConfirmDialogProps> = {}) {
 }
 
 describe('DeleteConfirmDialog', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('is an alertdialog with the confirmation text and the first focus on cancel', async () => {
     await renderDialog()
     expect(screen.getByRole('alertdialog')).toHaveAccessibleName('グループを削除する')

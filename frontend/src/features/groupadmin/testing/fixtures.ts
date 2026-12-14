@@ -22,6 +22,10 @@ import { vi, type Mock } from 'vitest'
 import type { ApiError } from '../../../shared/api-client/apiError'
 import type { GroupAdminApi } from '../api/groupAdminApi'
 import type { GroupDetail, GroupPage, GroupRow, Member } from '../api/types'
+// 失敗の値と画面に出てはいけない目印は共通の部品を使う（読み込み元を変えずに済むよう、ここから出し直す）
+export { apiError, DETAIL_MARKER } from '../../../shared/testing/apiResponses'
+// 解決を手で決める約束は共通の部品を使う（読み込み元を変えずに済むよう、ここから出し直す）
+export { deferred, type Deferred } from '../../../shared/testing/deferred'
 
 /** 64 文字のグループの名前 */
 export const LONG_GROUP_NAME = 'あ'.repeat(64)
@@ -37,9 +41,6 @@ export const SYMBOL_NAME = '営業 & "経理" \'総務\''
 
 /** 書式文字（U+200B）を含む名前（サーバーの規則で受け付ける） */
 export const ZERO_WIDTH_NAME = '営業\u200B部'
-
-/** 画面に出てはいけない目印（応答の detail・title に入れる） */
-export const DETAIL_MARKER = 'group-admin-detail-marker'
 
 /** グループの一覧の1行 */
 export function groupRowOf(overrides: Partial<GroupRow> = {}): GroupRow {
@@ -76,41 +77,8 @@ export function groupPageOf(items: GroupRow[], overrides: Partial<GroupPage> = {
   return { items, page: 1, size: 20, total: items.length, ...overrides }
 }
 
-/** 失敗の値（detail と title に目印を入れる。画面に出てはいけない） */
-export function apiError(
-  status: number,
-  code?: string,
-  extra: Readonly<Record<string, unknown>> = {},
-): ApiError {
-  const error: ApiError =
-    code !== undefined ? { kind: 'response', status, code } : { kind: 'response', status }
-  Object.defineProperty(error, 'problem', {
-    value: { status, code, detail: DETAIL_MARKER, title: DETAIL_MARKER, ...extra },
-    enumerable: false,
-  })
-  return error
-}
-
 /** 通信の失敗 */
 export const NETWORK_ERROR: ApiError = { kind: 'network' }
-
-/** 答えを外から返す約束 */
-export interface Deferred<T> {
-  promise: Promise<T>
-  resolve: (value: T) => void
-  reject: (error: unknown) => void
-}
-
-/** 答えを外から返す約束を作る。 */
-export function deferred<T>(): Deferred<T> {
-  let resolve!: (value: T) => void
-  let reject!: (error: unknown) => void
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return { promise, resolve, reject }
-}
 
 /** 差し替えた API（各関数は vi.fn。呼ばれると失敗する既定を持ち、テストが必要な関数だけ答えを決める） */
 export type FakeGroupAdminApi = { [K in keyof GroupAdminApi]: Mock<GroupAdminApi[K]> }

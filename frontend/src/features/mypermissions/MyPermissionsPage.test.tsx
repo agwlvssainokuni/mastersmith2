@@ -20,15 +20,11 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ToastProvider } from 'make-you-chic-ui'
 import { useState } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { useDisplaySettings } from '../../app/display-settings/DisplaySettingsProvider'
 import { ACCOUNTING, fakeWorkRoleApi, SALES } from '../../app/testing/frameTestSupport'
-import {
-  fakeProvider,
-  renderWithProviders,
-  resetDisplayTestState,
-} from '../../app/testing/renderWithProviders'
+import { fakeProvider, renderWithProviders } from '../../app/testing/renderWithProviders'
 import { WorkRoleProvider } from '../../app/work-role/WorkRoleProvider'
 import { WorkRoleSwitcher } from '../../app/work-role/WorkRoleSwitcher'
 import type { WorkRoleState } from '../../app/work-role/workRoleApi'
@@ -36,12 +32,6 @@ import type { MyPermissionNode, MyPermissionNodes } from './myPermissionsApi'
 import { MyPermissionsPage } from './MyPermissionsPage'
 import { registration } from './registration'
 import type { MyPermissionsApi } from './useMyPermissions'
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-  resetDisplayTestState()
-})
-
 function item(extra: Partial<MyPermissionNode>): MyPermissionNode {
   return {
     schemaName: 'SALES',

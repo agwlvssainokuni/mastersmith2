@@ -26,6 +26,13 @@
 // 後に走ると、react-dom が window を読んで「window is not defined」の処理されない誤りになり、すべてのテストが通っても
 // Vitest が失敗にするため（Intent 261029-reference-lookup-cleanup の CI Pipeline、run 41264314230）。
 // 包むのは本物の時計だけで、偽の時計（vi.useFakeTimers）はこの包みの上に重なり、vi.useRealTimers でこの包みに戻る。
+//
+// テストごとの後片付けは、ここで1か所にまとめる（各テストのファイルで繰り返さない）。順は、描画の片付け → 表示の設定まわりの
+// 状態（表示の設定の置き場・受け渡し・見た目の設定の約束・ApiClient の登録・ブラウザの保存・<html> の属性）を初めに戻す →
+// 差し替え（vi.spyOn）を戻す → 差し替えた大域の値（vi.stubGlobal の fetch・matchMedia など）を戻す → 残った時計を取り消す。
+// 各ファイルの afterEach はこれより先に走る（Vitest の既定の sequence.hooks: 'stack'）。
+// 表示の設定まわりの状態は jsdom の環境だけで戻す（node の環境のテストには localStorage・document が無い）。node の環境では
+// その部品を読まないよう、jsdom の環境のときだけ読み込む。
 import '@testing-library/jest-dom/vitest'
 import { afterEach, beforeEach, expect, vi } from 'vitest'
 import { configureAxe } from 'vitest-axe'
@@ -100,6 +107,12 @@ function trackPendingTimers(target: Window): PendingTimers {
   }
 }
 
+/** 表示の設定まわりの状態を初めに戻す（node の環境では何もしない） */
+const resetDisplayTestState: () => void =
+  typeof window === 'undefined'
+    ? () => {}
+    : (await import('./src/app/testing/resetDisplayTestState')).resetDisplayTestState
+
 // 包むのは jsdom の環境だけ（node の環境のテスト（@vitest-environment node）には、片付けで消える window が無い）
 const pendingTimers: PendingTimers =
   typeof window === 'undefined' ? { forget() {}, cancelAll() {} } : trackPendingTimers(window)
@@ -111,6 +124,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  resetDisplayTestState()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   pendingTimers.cancelAll()
 })

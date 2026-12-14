@@ -15,18 +15,14 @@
  */
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { StandaloneLayout } from '../layout/StandaloneLayout'
 import { BusinessNavigationProvider } from '../navigation/BusinessNavigationProvider'
 import type { NavigationResponse } from '../navigation/navigationApi'
 import type { FeatureRegistration } from '../registry/types'
 import { deferred, fakeNavigationLoad, fakeWorkRoleApi, SALES } from '../testing/frameTestSupport'
-import {
-  fakeProvider,
-  renderWithProviders,
-  resetDisplayTestState,
-} from '../testing/renderWithProviders'
+import { fakeProvider, renderWithProviders } from '../testing/renderWithProviders'
 import { WorkRoleProvider } from '../work-role/WorkRoleProvider'
 import type { WorkRoleState } from '../work-role/workRoleApi'
 import { HomePage } from './HomePage'
@@ -60,10 +56,6 @@ describe('HomePage', () => {
 })
 
 describe('HomePage notices (Intent 261004-role-menu U7 D19)', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-  })
-
   const myPermissions: FeatureRegistration = {
     featureId: 'mypermissions',
     routes: [{ path: '/me/permissions', screen: () => null, layout: 'SHELL', access: 'LOGGED_IN' }],
@@ -164,10 +156,6 @@ describe('HomePage notices (Intent 261004-role-menu U7 D19)', () => {
 })
 
 describe('HomePage entrance cards (Intent 261102-timezone-ui-polish U5 D14〜D21)', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-  })
-
   const WITH_ROLE: WorkRoleState = { roles: [SALES], current: SALES }
   const NO_ROLE: WorkRoleState = { roles: [], current: null }
 

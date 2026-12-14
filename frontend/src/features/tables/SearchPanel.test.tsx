@@ -18,9 +18,9 @@
 // U3-NFR5.9・5.10、計画 4.3 の R-06）。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { renderWithProviders, resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { renderWithProviders } from '../../app/testing/renderWithProviders'
 import type { BusinessFieldError, SearchField, SearchInputs } from './businessDataTypes'
 import { registration } from './registration'
 import { EMPTY_SEARCH_INPUT } from './searchConditions'
@@ -29,8 +29,6 @@ import { wireColumn } from './testing/businessDataSamples'
 import { parseColumnDefinition } from './businessDataParse'
 import { JA_TEXTS } from './testing/valueTexts'
 import type { FieldTimeZone } from './useTablesTimeZone'
-
-afterEach(() => resetDisplayTestState())
 
 function field(column: string, ja: string, overrides: Partial<SearchField> = {}): SearchField {
   return {

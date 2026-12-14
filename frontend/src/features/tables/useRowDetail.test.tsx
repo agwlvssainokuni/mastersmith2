@@ -19,11 +19,7 @@ import { act, waitFor } from '@testing-library/react'
 import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SALES } from '../../app/testing/frameTestSupport'
-import {
-  fakeProvider,
-  renderWithProviders,
-  resetDisplayTestState,
-} from '../../app/testing/renderWithProviders'
+import { fakeProvider, renderWithProviders } from '../../app/testing/renderWithProviders'
 import { parseRowDetail } from './businessDataParse'
 import { clearBusinessDataStore, putRowKey } from './businessDataStore'
 import type { RowDetail } from './businessDataTypes'
@@ -35,7 +31,6 @@ import { useRowDetail, type GetRowFn, type RowDetailState } from './useRowDetail
 beforeEach(() => clearBusinessDataStore())
 afterEach(() => {
   clearBusinessDataStore()
-  resetDisplayTestState()
 })
 
 function detail(code: string, overrides: Record<string, unknown> = {}): RowDetail {

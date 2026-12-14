@@ -19,14 +19,13 @@
 // testing/renderInvitation.tsx と同じ形）。ログイン状態の提供元（管理者・テーマと文字の大きさ・言語）を渡せ、
 // 骨組みの ShellLayout の中に描く選択（S6 と上の帯の確かめ）を持つ（計画 8節の D-6・D-7）。
 import type { RenderResult } from '@testing-library/react'
-import { ModalStackProvider, ToastProvider } from 'make-you-chic-ui'
 import type { ReactElement } from 'react'
 import type { PartialDisplaySettings } from '../../../app/display-settings/displaySettingsTypes'
-import { ShellLayout } from '../../../app/layout/ShellLayout'
 import type { FeatureRegistration, LoginStateProvider } from '../../../app/registry/types'
-import { fakeProvider, renderWithProviders } from '../../../app/testing/renderWithProviders'
+import { fakeProvider } from '../../../app/testing/renderWithProviders'
 import { userAdminMessages } from '../messages'
 import { USER_ADMIN_PATH } from '../registration'
+import { renderFeature } from '../../../app/testing/renderFeature'
 
 /** 文言だけを持つ登録 */
 export const userAdminMessagesRegistration: FeatureRegistration = {
@@ -66,16 +65,11 @@ export function renderUserAdmin(
   } = options
   const provider =
     options.provider ?? (preferences !== undefined ? adminProvider(preferences) : undefined)
-  const content = withShell ? <ShellLayout>{ui}</ShellLayout> : ui
-  return renderWithProviders(
-    <ToastProvider>
-      <ModalStackProvider>{content}</ModalStackProvider>
-    </ToastProvider>,
-    {
-      route: USER_ADMIN_PATH,
-      registrations,
-      languages,
-      provider,
-    },
-  )
+  return renderFeature(ui, {
+    route: USER_ADMIN_PATH,
+    registrations,
+    languages,
+    provider,
+    withShell,
+  })
 }

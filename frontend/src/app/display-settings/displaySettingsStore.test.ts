@@ -51,7 +51,6 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   localStorage.clear()
   resetDisplaySettings()
   resetApiClient()

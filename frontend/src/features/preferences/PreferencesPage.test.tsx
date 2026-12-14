@@ -91,9 +91,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   resetAuthSession()
-  resetDisplayTestState()
 })
 
 /** jsdom が axe の色の検査で出す知らせを除いた console の呼び出し */
@@ -151,7 +149,7 @@ async function menuButton(name: string | RegExp) {
 
 describe('PreferencesPage loading (W2・W3)', () => {
   it('shows loading with aria-busy until the values arrive, and sends GET once (NFR6.4)', async () => {
-    const answer = deferred()
+    const answer = deferred<Response>()
     const server = start({ get: [answer.promise] })
     const loading = await screen.findByTestId('preferences-loading')
     expect(loading).toHaveAttribute('aria-busy', 'true')
@@ -468,7 +466,7 @@ describe('PreferencesPage saving (W7・W8)', () => {
 describe('PreferencesPage while saving (D10・NFR6.5)', () => {
   it('sends PUT once, shows the saving state and ignores changes', async () => {
     const user = userEvent.setup()
-    const answer = deferred()
+    const answer = deferred<Response>()
     const server = start({ put: [answer.promise] })
     await formReady()
     await user.click(radio('ダーク'))
@@ -493,8 +491,8 @@ describe('PreferencesPage while saving (D10・NFR6.5)', () => {
 
   it('applies a 200 that arrives after leaving, without a toast, and drops a failure', async () => {
     const user = userEvent.setup()
-    const success = deferred()
-    const failure = deferred()
+    const success = deferred<Response>()
+    const failure = deferred<Response>()
     const saved = { ...NAMED_PREFERENCES, theme: 'dark' as const }
     start({
       get: [jsonResponse(200, NAMED_PREFERENCES), jsonResponse(200, saved)],
@@ -532,7 +530,7 @@ describe('PreferencesPage while saving (D10・NFR6.5)', () => {
 describe('PreferencesPage when the login state is renewed during a preview (10節の (f)、決定 4)', () => {
   it('shows no toast for a 200 that arrives the moment the next screen is placed in the DOM, before any effect cleanup', async () => {
     const user = userEvent.setup()
-    const success = deferred()
+    const success = deferred<Response>()
     const saved = { ...NAMED_PREFERENCES, theme: 'dark' as const }
     start({ put: [success.promise] })
     await formReady()
@@ -705,7 +703,7 @@ describe('PreferencesPage display time zone (BR2.15〜BR2.18)', () => {
 
   it('disables the select while saving', async () => {
     const user = userEvent.setup()
-    const answer = deferred()
+    const answer = deferred<Response>()
     installFakeServer({
       [REFRESH_PATH]: [sessionResponse(NAMED_PREFERENCES)],
       [GET]: [jsonResponse(200, NAMED_PREFERENCES)],

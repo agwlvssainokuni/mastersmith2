@@ -15,7 +15,7 @@
  */
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { useEffect, useLayoutEffect, type ReactNode } from 'react'
 import {
@@ -580,11 +580,6 @@ describe('ShellLayout with the business menu (Intent 261004-role-menu U7)', () =
 
   const toggle = (id: string) => screen.getByTestId(`sidebar-toggle-biz:${id}`)
   const LEVEL_IDS = ['0', '0.0', '0.0.0', '0.0.0.0']
-
-  afterEach(() => {
-    resetDisplayTestState()
-  })
-
   it('orders the home, business and admin sections and shows no admin section to non-admins', async () => {
     const { view } = renderShell()
     const nav = await screen.findByRole('navigation', { name: 'メインメニュー' })
@@ -937,11 +932,6 @@ describe('ShellLayout with the business menu (Intent 261004-role-menu U7)', () =
         },
       }
     }
-
-    afterEach(() => {
-      vi.unstubAllGlobals()
-    })
-
     const header = () => screen.getByTestId('app-shell').querySelector('header')
     const content = () => screen.getByTestId('app-shell-content')
 

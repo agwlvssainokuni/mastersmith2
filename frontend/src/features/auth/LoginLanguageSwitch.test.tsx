@@ -42,8 +42,6 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
-  resetDisplayTestState()
   resetAuthSession()
 })
 

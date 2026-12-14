@@ -50,7 +50,6 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  vi.restoreAllMocks()
   window.localStorage.clear()
   window.sessionStorage.clear()
 })

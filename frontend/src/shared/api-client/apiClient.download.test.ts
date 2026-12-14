@@ -16,25 +16,15 @@
 //
 // ApiClient の拡張のテスト（DSL の管理画面の BR2.4・BR2.6、NFR3.10）。
 // fetch を差し替えて、エラーに Problem Details の本文が付くことと、ダウンロードの受け取りを確かめる。
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { apiDownload, apiRequest, registerAuthHandlers, resetApiClient } from './apiClient'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { apiDownload, apiRequest } from './apiClient'
 import type { ApiResponseError } from './apiError'
+import { installApiFetchMock, type FetchMock } from '../testing/fakeFetch'
 
-let fetchMock: ReturnType<typeof vi.fn>
+let fetchMock: FetchMock
 
 beforeEach(() => {
-  resetApiClient()
-  fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
-  registerAuthHandlers({
-    getAccessToken: () => 'access-token',
-    refresh: () => Promise.resolve(false),
-    onUnauthenticated: () => {},
-  })
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
+  fetchMock = installApiFetchMock()
 })
 
 describe('apiClient problem details and download', () => {

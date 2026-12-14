@@ -17,14 +17,11 @@
 // LOOKUP の項目のテスト（Intent 261029-reference-lookup-cleanup の U3、D16〜D20、AC2.2.3・AC2.2.7・AC2.3.1〜AC2.3.3、R-02）。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../../app/testing/renderWithProviders'
 import { renderReference } from '../testing/renderReference'
 import { SAMPLE_PICKER, SAMPLE_SOURCE, XSS_SAMPLES, pickerRow } from '../testing/referenceSamples'
 import { LookupField, type LookupFieldProps } from './LookupField'
-
-afterEach(() => resetDisplayTestState())
 
 function renderField(overrides: Partial<LookupFieldProps> = {}) {
   const props: LookupFieldProps = {

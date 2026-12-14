@@ -19,9 +19,8 @@
 // 済み・相手がいない候補は押せず理由を文字で示す、足した後も開いたまま、グループはページ送り。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { CandidateDialog, type Candidate, type CandidateDialogProps } from './CandidateDialog'
 import { renderRoleAdmin } from './testing/renderRoleAdmin'
 
@@ -57,11 +56,6 @@ async function renderDialog(props: Partial<CandidateDialogProps> = {}) {
 }
 
 describe('CandidateDialog', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('searches only on submit (Enter), announcing the result count', async () => {
     const user = userEvent.setup()
     const { search } = await renderDialog()

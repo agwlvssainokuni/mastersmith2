@@ -20,7 +20,6 @@ import { act, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import type { RolePage } from './api/types'
 import { RoleListPage } from './RoleListPage'
 import {
@@ -58,9 +57,7 @@ async function openMenu(user: UserEvent, name: string) {
 describe('RoleListPage', () => {
   afterEach(() => {
     configure({ reactStrictMode: false })
-    resetDisplayTestState()
     vi.useRealTimers()
-    vi.restoreAllMocks()
   })
 
   it('names the row actions with the visible label without extra list requests', async () => {

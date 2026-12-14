@@ -19,9 +19,8 @@
 // サーバーの拒否の文言の置き場、送信中の扱いを確かめる。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { RoleNameDialog, type RoleNameDialogProps } from './RoleNameDialog'
 import { LONG_ROLE_NAME, ZERO_WIDTH_NAME } from './testing/fixtures'
 import { renderRoleAdmin } from './testing/renderRoleAdmin'
@@ -48,11 +47,6 @@ function nameInput(): HTMLInputElement {
 }
 
 describe('RoleNameDialog', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('sends a name of exactly 64 code points, counting a surrogate pair as one', async () => {
     const user = userEvent.setup()
     const { onSubmit } = await renderDialog()

@@ -20,8 +20,7 @@
 // （401・403・200 は role・group のサーバー側のテストが確かめる）。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AssignmentPanel } from './AssignmentPanel'
 import { PermissionPanel } from './PermissionPanel'
 import { registration } from './registration'
@@ -194,11 +193,6 @@ const ASSIGNMENT_ROWS: Row[] = [
 describe('roleadmin 403 table', () => {
   beforeEach(() => {
     recorded.paths = []
-  })
-
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
   })
 
   it.each(LIST_ROWS)('$name passes the 403 with $path once', async (row) => {

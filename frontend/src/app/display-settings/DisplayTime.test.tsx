@@ -15,15 +15,11 @@
  */
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import * as timeZone from '../../shared/format/timeZone'
 import { deferred } from '../testing/frameTestSupport'
-import {
-  fakeProvider,
-  renderWithProviders,
-  resetDisplayTestState,
-} from '../testing/renderWithProviders'
+import { fakeProvider, renderWithProviders } from '../testing/renderWithProviders'
 import { DisplayTime, TimeValue, useDisplayTimeText } from './DisplayTime'
 import { DisplayTimeZoneErrorBar } from './DisplayTimeZoneErrorBar'
 import {
@@ -31,12 +27,6 @@ import {
   useDisplayTimeZoneActions,
   type DisplayTimeZoneActions,
 } from './DisplayTimeZoneProvider'
-
-afterEach(() => {
-  resetDisplayTestState()
-  vi.restoreAllMocks()
-})
-
 const ISO = '2026-09-24T01:15:30Z'
 
 describe('DisplayTime', () => {

@@ -17,9 +17,8 @@
 // REFERENCE の選択のテスト（Intent 261029-reference-lookup-cleanup の U3、D6〜D9、AC1.1.1〜AC1.1.10、R-02）。
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../../app/testing/renderWithProviders'
 import type { ColumnDefinition, ReferenceOption } from '../businessDataTypes'
 import { renderReference } from '../testing/renderReference'
 import {
@@ -29,8 +28,6 @@ import {
   referenceField,
 } from '../testing/referenceSamples'
 import { ReferenceSelectField, type ReferenceSelectFieldProps } from './ReferenceSelectField'
-
-afterEach(() => resetDisplayTestState())
 
 function column(
   options: readonly ReferenceOption[] = SAMPLE_OPTIONS,

@@ -20,23 +20,14 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ToastProvider } from 'make-you-chic-ui'
 import { useEffect } from 'react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { FeatureRegistration } from '../registry/types'
 import { ACCOUNTING, deferred, fakeWorkRoleApi, SALES } from '../testing/frameTestSupport'
-import {
-  fakeProvider,
-  renderWithProviders,
-  resetDisplayTestState,
-} from '../testing/renderWithProviders'
+import { fakeProvider, renderWithProviders } from '../testing/renderWithProviders'
 import { useWorkRole, WorkRoleProvider } from './WorkRoleProvider'
 import { WorkRoleSwitcher } from './WorkRoleSwitcher'
 import type { WorkRoleState } from './workRoleApi'
-
-afterEach(() => {
-  resetDisplayTestState()
-})
-
 const LONG = 'あ'.repeat(40)
 const TWO: WorkRoleState = { roles: [SALES, ACCOUNTING], current: SALES }
 

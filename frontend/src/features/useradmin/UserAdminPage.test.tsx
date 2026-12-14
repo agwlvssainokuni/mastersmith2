@@ -31,8 +31,9 @@ import type { UserAdminApi } from './api/userAdminApi'
 import { registration } from './registration'
 import { pageOf, rowsOf, sampleRows, selfRow, userOf } from './testing/fixtures'
 import { adminProvider, renderUserAdmin } from './testing/renderUserAdmin'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { UserAdminPage } from './UserAdminPage'
+import { deferred } from '../../shared/testing/deferred'
+import { apiError, DETAIL_MARKER } from '../../shared/testing/apiResponses'
 
 const recorded = vi.hoisted(() => ({ paths: [] as string[] }))
 
@@ -53,38 +54,6 @@ vi.mock('../../app/admin-forbidden/AdminForbiddenProvider', async (importOrigina
 
 /** 2026-10-03 10:00 +09:00 */
 const NOW = new Date('2026-10-03T01:00:00Z')
-
-interface Deferred<T> {
-  promise: Promise<T>
-  resolve: (value: T) => void
-  reject: (error: unknown) => void
-}
-
-function deferred<T>(): Deferred<T> {
-  let resolve!: (value: T) => void
-  let reject!: (error: unknown) => void
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return { promise, resolve, reject }
-}
-
-/** 失敗の値（detail と title に目印を入れる。画面に出てはいけない） */
-function apiError(status: number, code?: string, extra: Record<string, unknown> = {}): ApiError {
-  const error: ApiError = code ? { kind: 'response', status, code } : { kind: 'response', status }
-  Object.defineProperty(error, 'problem', {
-    value: {
-      status,
-      code,
-      detail: 'user-admin-detail-marker',
-      title: 'user-admin-detail-marker',
-      ...extra,
-    },
-    enumerable: false,
-  })
-  return error
-}
 
 const NETWORK: ApiError = { kind: 'network' }
 
@@ -182,8 +151,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
-  vi.restoreAllMocks()
-  resetDisplayTestState()
 })
 
 describe('UserAdminPage states', () => {
@@ -283,7 +250,7 @@ describe('UserAdminPage states', () => {
     await user.click(screen.getByRole('button', { name: 'もう一度読み込む' }))
     await rowsShown()
     await waitFor(() => expect(heading()).toHaveFocus())
-    expect(document.body.textContent).not.toContain('user-admin-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
   })
 
   it('treats a 400 of the first load and a 400 without a code as a load error', async () => {
@@ -674,7 +641,7 @@ describe('UserAdminPage operation results', () => {
     await user.click(screen.getByRole('button', { name: '利用を止める' }))
     await waitFor(() => expect(failureAlert()).toHaveTextContent(text))
     await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(2))
-    expect(document.body.textContent).not.toContain('user-admin-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
   })
 
   it('shows the general message for an unknown code, a 400 without a code, a 5xx and a network failure', async () => {
@@ -695,7 +662,7 @@ describe('UserAdminPage operation results', () => {
       await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(index + 2))
       await rowsShown()
     }
-    expect(document.body.textContent).not.toContain('user-admin-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
   })
 
   it('removes the notice with the close button but not with a reload', async () => {
@@ -840,7 +807,7 @@ describe('UserAdminPage profile', () => {
     expect(name).toHaveValue('佐藤 花子子')
     expect(name).not.toHaveAttribute('aria-invalid')
     expect(screen.getByRole('button', { name: '保存' })).toBeEnabled()
-    expect(document.body.textContent).not.toContain('user-admin-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
     await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(2))
   })
 })
@@ -1121,11 +1088,6 @@ describe('UserAdminPage privacy, language and accessibility', () => {
 })
 
 describe('UserAdminPage roles of a user', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('opens the roles of the row from "view roles" and returns focus to the row actions on close', async () => {
     const user = userEvent.setup()
     const fake = fakeApi(pageOf({ items: [TARGET] }))

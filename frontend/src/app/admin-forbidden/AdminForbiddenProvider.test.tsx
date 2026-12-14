@@ -28,8 +28,7 @@ import {
   resetDisplayTestState,
 } from '../testing/renderWithProviders'
 import { useAdminForbidden, useIsAdminForbiddenHere } from './AdminForbiddenProvider'
-
-const DETAIL_MARKER = 'admin-forbidden-detail-marker'
+import { DETAIL_MARKER } from '../../shared/testing/apiResponses'
 
 /** 管理の API の 403・ACCESS_DENIED（problem の detail に目印を持つ） */
 function forbiddenError(): unknown {
@@ -120,8 +119,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
-  vi.restoreAllMocks()
-  resetDisplayTestState()
 })
 
 describe('AdminForbiddenProvider', () => {

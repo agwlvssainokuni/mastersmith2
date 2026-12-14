@@ -19,13 +19,12 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useMemo, useState, type ReactNode } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { DisplayTimeZoneState } from '../../app/display-settings/DisplayTimeZoneProvider'
 import { DisplayTimeZoneTestProvider } from '../../app/display-settings/testing/DisplayTimeZoneTestProvider'
 import { ACCOUNTING, SALES } from '../../app/testing/frameTestSupport'
 import type { WorkRoleState } from '../../app/work-role/workRoleApi'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import * as timeZoneModule from '../../shared/format/timeZone'
 import { BUSINESS_DATA_PATHS } from './businessDataApi'
 import { clearBusinessDataStore, putRowKey } from './businessDataStore'
@@ -171,11 +170,6 @@ function renderEdit(
 
 beforeEach(() => {
   clearBusinessDataStore()
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-  resetDisplayTestState()
 })
 
 describe('BusinessDataFormPage create', () => {

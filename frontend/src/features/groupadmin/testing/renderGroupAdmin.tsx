@@ -18,13 +18,12 @@
 // 文言を登録した骨組みの Provider と make-you-chic-ui の Modal の Provider の中に部品を描く（既存の renderWithProviders、
 // MemoryRouter）。グループの画面は useBlocker を使わないため data router の描き方は持たない。
 import type { RenderResult } from '@testing-library/react'
-import { ModalStackProvider, ToastProvider } from 'make-you-chic-ui'
 import type { ReactElement } from 'react'
-import { ShellLayout } from '../../../app/layout/ShellLayout'
 import type { FeatureRegistration, LoginStateProvider } from '../../../app/registry/types'
-import { fakeProvider, renderWithProviders } from '../../../app/testing/renderWithProviders'
+import { fakeProvider } from '../../../app/testing/renderWithProviders'
 import { groupAdminMessages } from '../messages'
 import { GROUP_LIST_PATH } from '../paths'
+import { renderFeature } from '../../../app/testing/renderFeature'
 
 /** 文言だけを持つ登録 */
 export const groupAdminMessagesRegistration: FeatureRegistration = {
@@ -63,11 +62,5 @@ export function renderGroupAdmin(
     provider = adminProvider(),
     withShell = false,
   } = options
-  const content = withShell ? <ShellLayout>{ui}</ShellLayout> : ui
-  return renderWithProviders(
-    <ToastProvider>
-      <ModalStackProvider>{content}</ModalStackProvider>
-    </ToastProvider>,
-    { route, registrations, languages, provider },
-  )
+  return renderFeature(ui, { route, registrations, languages, provider, withShell })
 }

@@ -19,9 +19,8 @@
 // 名前は文字として描く、busy で押せない、カラムの読み込みの状態を確かめる。
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { applyChange, EMPTY_DRAFT, type PermissionDraft } from './permissionDraft'
 import { PermissionTable, type PermissionTableProps } from './PermissionTable'
 import { columnNodeOf, explicitOf, nodeOf, SCRIPT_NAME, tableNodeOf } from './testing/fixtures'
@@ -49,11 +48,6 @@ async function renderTable(props: Partial<PermissionTableProps> = {}) {
 }
 
 describe('PermissionTable', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('names each select after its target and reports a change with the field and value', async () => {
     const user = userEvent.setup()
     const { onChange } = await renderTable()

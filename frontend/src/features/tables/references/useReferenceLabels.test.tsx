@@ -17,15 +17,13 @@
 // ラベルの1件読みの同時の数と世代のテスト（Intent 261029-reference-lookup-cleanup の U3、D18、performance-design.md 2.1 の
 // 確かめ (1)〜(6)、R-01・R-05）。答えは手で解く Promise で返し、時計・sleep に頼らない。
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { deferred, type Deferred } from '../../../app/testing/frameTestSupport'
 import { getReferenceLabel } from '../businessDataApi'
 import type { ReferenceLabel, ReferenceSource } from '../businessDataTypes'
 import { jsonResponse } from '../testing/businessDataSamples'
 import { SAMPLE_SOURCE, wireLabel } from '../testing/referenceSamples'
 import { LABEL_READ_CONCURRENCY, useReferenceLabels, type LabelItem } from './useReferenceLabels'
-
-afterEach(() => vi.unstubAllGlobals())
 
 interface Call {
   value: string

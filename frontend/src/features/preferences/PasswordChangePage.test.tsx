@@ -65,9 +65,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   resetAuthSession()
-  resetDisplayTestState()
 })
 
 function consoleCalls(): unknown[][] {
@@ -269,7 +267,7 @@ describe('PasswordChangePage', () => {
 
   it('sends POST once while sending and shows the sending state (NFR6.5)', async () => {
     const user = userEvent.setup()
-    const answer = deferred()
+    const answer = deferred<Response>()
     const server = await start([answer.promise])
     await fill(user, [CURRENT, NEW, NEW])
     await user.click(submit())
@@ -290,7 +288,7 @@ describe('PasswordChangePage', () => {
 
   it('drops the answer when the screen is left while sending', async () => {
     const user = userEvent.setup()
-    const answer = deferred()
+    const answer = deferred<Response>()
     const server = await start([answer.promise])
     await fill(user, [CURRENT, NEW, NEW])
     await user.click(submit())
@@ -312,7 +310,7 @@ describe('PasswordChangePage', () => {
 
   it('drops the answer that arrives the moment the next screen is placed in the DOM, before any effect cleanup', async () => {
     const user = userEvent.setup()
-    const answer = deferred()
+    const answer = deferred<Response>()
     await start([answer.promise])
     await fill(user, [CURRENT, NEW, NEW])
     await user.click(submit())

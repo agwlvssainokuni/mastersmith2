@@ -18,9 +18,8 @@
 // 3.2・4.3・7節・8.1、D10〜D15、NFR1.4）。useBlocker を使うため data router で描き、API は差し替える。
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import type { PermissionNode } from './api/types'
 import { PermissionPanel } from './PermissionPanel'
 import {
@@ -84,11 +83,6 @@ async function selectTable(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('PermissionPanel', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('opens and selects the only schema, and loads its tables with the schema as a query value', async () => {
     const api = panelApi()
     renderPanel(api)

@@ -19,9 +19,9 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { renderWithProviders, resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { renderWithProviders } from '../../app/testing/renderWithProviders'
 import type { OverlapChoice } from '../../shared/format/timeZone'
 import {
   DateTimeField,
@@ -31,8 +31,6 @@ import {
 } from './DateTimeField'
 import { registration } from './registration'
 import type { FieldTimeZone } from './useTablesTimeZone'
-
-afterEach(() => resetDisplayTestState())
 
 const TOKYO: FieldTimeZone = { status: 'ready', timeZone: 'Asia/Tokyo' }
 const NEW_YORK: FieldTimeZone = { status: 'ready', timeZone: 'America/New_York' }

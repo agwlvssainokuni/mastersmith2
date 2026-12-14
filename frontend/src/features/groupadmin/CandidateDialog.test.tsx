@@ -19,9 +19,8 @@
 // 理由を文字で示す、足した後も開いたまま、読み込みの失敗を伝える。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { CandidateDialog, type Candidate, type CandidateDialogProps } from './CandidateDialog'
 import { renderGroupAdmin } from './testing/renderGroupAdmin'
 
@@ -54,11 +53,6 @@ async function renderDialog(props: Partial<CandidateDialogProps> = {}) {
 }
 
 describe('groupadmin CandidateDialog', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('searches only on Enter, trimmed, and announces the count', async () => {
     const user = userEvent.setup()
     const { search } = await renderDialog()

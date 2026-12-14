@@ -18,9 +18,8 @@
 // フォーカスは「やめる」・やめると送らない・送信中は閉じず2回目を送らない・待ちの案内を確かめる。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { ApplyConfirmDialog, type ApplyConfirmDialogProps } from './ApplyConfirmDialog'
 import { renderRoleTransfer } from './testing/fixtures'
 
@@ -43,11 +42,6 @@ async function renderDialog(props: Partial<ApplyConfirmDialogProps> = {}) {
 }
 
 describe('ApplyConfirmDialog', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('states the counts and puts the first focus on cancel', async () => {
     await renderDialog()
     expect(screen.getByRole('alertdialog', { name: '適用する' })).toHaveTextContent(

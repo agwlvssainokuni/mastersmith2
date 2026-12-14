@@ -16,8 +16,8 @@
 //
 // 業務データの読み取りと書き込みの API のテスト（Intent 261016-business-data-views の U3 の L1、計画 Step 5・27、U3-NFR1.9・4.23・4.24）。
 // fetch を差し替えて ApiClient（apiRequest）を通す。
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { registerAuthHandlers, resetApiClient } from '../../shared/api-client/apiClient'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { resetApiClient } from '../../shared/api-client/apiClient'
 import { utf8ByteLength } from '../../shared/validation/codePoints'
 import {
   BUSINESS_DATA_PATHS,
@@ -42,22 +42,15 @@ import {
   wireRow,
 } from './testing/businessDataSamples'
 import { SAMPLE_SOURCE, pickerRow, wireLabel, wireRowsPage } from './testing/referenceSamples'
+import { installApiFetchMock, type FetchMock } from '../../shared/testing/fakeFetch'
 
-let fetchMock: ReturnType<typeof vi.fn>
+let fetchMock: FetchMock
 
 beforeEach(() => {
-  resetApiClient()
-  fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
-  registerAuthHandlers({
-    getAccessToken: () => 'access-token',
-    refresh: () => Promise.resolve(false),
-    onUnauthenticated: () => {},
-  })
+  fetchMock = installApiFetchMock()
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   resetApiClient()
 })
 

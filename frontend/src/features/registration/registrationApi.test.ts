@@ -31,6 +31,7 @@ import {
   verifyRegistration,
   type CompleteRegistrationRequest,
 } from './registrationApi'
+import { jsonResponse, problemResponse } from '../../shared/testing/apiResponses'
 
 const TOKEN = 'registration-test-token-value'
 
@@ -50,23 +51,8 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   resetApiClient()
 })
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
-
-function problem(status: number, code: string | undefined): Response {
-  return new Response(
-    JSON.stringify({ status, code, detail: 'server-detail-marker', title: 'marker' }),
-    { status, headers: { 'Content-Type': 'application/problem+json' } },
-  )
-}
 
 function call(index = 0): { path: string; init: RequestInit; headers: Headers } {
   const [path, init] = fetchMock.mock.calls[index] as [string, RequestInit]
@@ -99,7 +85,7 @@ describe('registrationApi', () => {
   })
 
   it('sends the token only in the body of the verify request, without an access token', async () => {
-    fetchMock.mockResolvedValue(json(200, { email: 'hanako@example.test', language: 'ja' }))
+    fetchMock.mockResolvedValue(jsonResponse(200, { email: 'hanako@example.test', language: 'ja' }))
 
     await verifyRegistration(TOKEN)
 
@@ -116,7 +102,7 @@ describe('registrationApi', () => {
 
   it('returns only the email and language of the invitation', async () => {
     fetchMock.mockResolvedValue(
-      json(200, { email: 'hanako@example.test', language: 'en', extra: 'dropped' }),
+      jsonResponse(200, { email: 'hanako@example.test', language: 'en', extra: 'dropped' }),
     )
 
     await expect(verifyRegistration(TOKEN)).resolves.toEqual({
@@ -126,11 +112,13 @@ describe('registrationApi', () => {
   })
 
   it('treats a malformed verify body as a network failure', async () => {
-    fetchMock.mockResolvedValueOnce(json(200, { email: 'hanako@example.test', language: 'fr' }))
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, { email: 'hanako@example.test', language: 'fr' }),
+    )
     expect(await failure(verifyRegistration(TOKEN))).toEqual({ kind: 'network' })
-    fetchMock.mockResolvedValueOnce(json(200, { email: 7, language: 'ja' }))
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { email: 7, language: 'ja' }))
     expect(await failure(verifyRegistration(TOKEN))).toEqual({ kind: 'network' })
-    fetchMock.mockResolvedValueOnce(json(200, ['hanako@example.test', 'ja']))
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, ['hanako@example.test', 'ja']))
     expect(await failure(verifyRegistration(TOKEN))).toEqual({ kind: 'network' })
     fetchMock.mockResolvedValueOnce(new Response('not json', { status: 200 }))
     expect(await failure(verifyRegistration(TOKEN))).toEqual({ kind: 'network' })
@@ -152,19 +140,19 @@ describe('registrationApi', () => {
   })
 
   it('passes the status and code of a failure as they are', async () => {
-    fetchMock.mockResolvedValueOnce(problem(404, 'REGISTRATION_LINK_INVALID'))
+    fetchMock.mockResolvedValueOnce(problemResponse(404, 'REGISTRATION_LINK_INVALID'))
     expect(await failure(verifyRegistration(TOKEN))).toEqual({
       kind: 'response',
       status: 404,
       code: 'REGISTRATION_LINK_INVALID',
     })
-    fetchMock.mockResolvedValueOnce(problem(400, 'VALIDATION_FAILED'))
+    fetchMock.mockResolvedValueOnce(problemResponse(400, 'VALIDATION_FAILED'))
     expect(await failure(completeRegistration(request))).toEqual({
       kind: 'response',
       status: 400,
       code: 'VALIDATION_FAILED',
     })
-    fetchMock.mockResolvedValueOnce(problem(500, undefined))
+    fetchMock.mockResolvedValueOnce(problemResponse(500, undefined))
     expect(await failure(completeRegistration(request))).toEqual({ kind: 'response', status: 500 })
   })
 
@@ -175,7 +163,7 @@ describe('registrationApi', () => {
       refresh,
       onUnauthenticated: () => {},
     })
-    fetchMock.mockResolvedValueOnce(problem(401, 'AUTHENTICATION_REQUIRED'))
+    fetchMock.mockResolvedValueOnce(problemResponse(401, 'AUTHENTICATION_REQUIRED'))
     expect(await failure(verifyRegistration(TOKEN))).toMatchObject({ status: 401 })
     expect(refresh).not.toHaveBeenCalled()
     expect(fetchMock).toHaveBeenCalledTimes(1)

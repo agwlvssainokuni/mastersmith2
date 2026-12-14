@@ -18,9 +18,8 @@
 // 押せない形・空のとき・記号の氏名が文字のまま出ることを確かめる。
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import type { Member } from './api/types'
 import { MemberTable } from './MemberTable'
 import { memberOf, SCRIPT_NAME } from './testing/fixtures'
@@ -36,11 +35,6 @@ async function renderTable(members: Member[], removingId: number | null = null, 
 }
 
 describe('MemberTable', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('lists name, email and the suspended mark, and removes the chosen member', async () => {
     const user = userEvent.setup()
     const suspended = memberOf({ userId: 22, displayName: '佐藤 花子', suspended: true })

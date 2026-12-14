@@ -22,11 +22,7 @@ import { StrictMode, useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { NAV_EXPANDED_STORAGE_KEY } from '../../app/navigation/navExpansion'
-import {
-  fakeProvider,
-  renderWithProviders,
-  resetDisplayTestState,
-} from '../../app/testing/renderWithProviders'
+import { fakeProvider, renderWithProviders } from '../../app/testing/renderWithProviders'
 import { LogoutPage } from './LogoutPage'
 import { consumeLogoutIntent, markLogoutIntent, peekLogoutIntent } from './logoutIntent'
 import { registration } from './registration'
@@ -45,7 +41,6 @@ beforeEach(() => {
 
 afterEach(() => {
   consumeLogoutIntent()
-  resetDisplayTestState()
 })
 
 function renderLogout() {

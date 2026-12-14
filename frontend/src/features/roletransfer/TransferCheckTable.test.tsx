@@ -19,9 +19,8 @@
 // 確かめる。
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import type { TransferCheck } from './api/types'
 import { changeOf, checkOf, planOf, renderRoleTransfer, SCRIPT_NAME } from './testing/fixtures'
 import { TransferCheckTable } from './TransferCheckTable'
@@ -33,11 +32,6 @@ async function renderTable(check: TransferCheck = checkOf()) {
 }
 
 describe('TransferCheckTable', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('lists each role with its action and counts', async () => {
     await renderTable()
     const table = screen.getByRole('table', { name: 'ロールごとの変わる点' })

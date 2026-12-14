@@ -17,7 +17,7 @@
 // 登録の完了の画面の登録と文言のテスト（functional-spec.md の W1・7節、NFR6.3・NFR8.1）。
 import { screen } from '@testing-library/react'
 import { Suspense, type ComponentType } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { baseMessageKeys } from '../../app/i18n/i18n'
 import { selectAdminSidebarItems } from '../../app/navigation/navigationItems'
 import { validateRegistrations } from '../../app/registry/validateRegistrations'
@@ -30,10 +30,6 @@ import { renderRegistration } from './testing/renderRegistration'
 
 beforeEach(() => {
   resetDisplayTestState()
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
 })
 
 describe('registration feature', () => {

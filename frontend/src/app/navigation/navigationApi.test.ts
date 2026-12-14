@@ -15,34 +15,21 @@
  */
 //
 // 業務のメニューの API の関数のテスト（Intent 261004-role-menu の U7 の L2、D3、NFR1.4）。
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { registerAuthHandlers, resetApiClient } from '../../shared/api-client/apiClient'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { resetApiClient } from '../../shared/api-client/apiClient'
 import { getNavigation, NAVIGATION_API, parseNavigation } from './navigationApi'
+import { installApiFetchMock, type FetchMock } from '../../shared/testing/fakeFetch'
+import { jsonResponse } from '../../shared/testing/apiResponses'
 
-let fetchMock: ReturnType<typeof vi.fn>
+let fetchMock: FetchMock
 
 beforeEach(() => {
-  resetApiClient()
-  fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
-  registerAuthHandlers({
-    getAccessToken: () => 'access-token',
-    refresh: () => Promise.resolve(false),
-    onUnauthenticated: () => {},
-  })
+  fetchMock = installApiFetchMock()
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   resetApiClient()
 })
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
 
 function call(index = 0): { path: string; init: RequestInit } {
   const [path, init] = fetchMock.mock.calls[index] as [string, RequestInit]
@@ -63,7 +50,7 @@ const leafNode = {
 describe('navigationApi', () => {
   it('reads the menu without parameters and copies only the known fields', async () => {
     fetchMock.mockResolvedValueOnce(
-      json(200, {
+      jsonResponse(200, {
         items: [
           {
             id: '0',
@@ -100,7 +87,7 @@ describe('navigationApi', () => {
 
   it('reads an empty menu with each empty reason', async () => {
     for (const emptyReason of ['NOT_CONFIGURED', 'NOTHING_VISIBLE']) {
-      fetchMock.mockResolvedValueOnce(json(200, { items: [], emptyReason }))
+      fetchMock.mockResolvedValueOnce(jsonResponse(200, { items: [], emptyReason }))
       expect(await getNavigation()).toEqual({ items: [], emptyReason })
     }
   })
@@ -127,13 +114,13 @@ describe('navigationApi', () => {
     ]
     for (const body of broken) {
       expect(parseNavigation(body)).toBeUndefined()
-      fetchMock.mockResolvedValueOnce(json(200, body))
+      fetchMock.mockResolvedValueOnce(jsonResponse(200, body))
       await expect(getNavigation()).rejects.toEqual(NETWORK)
     }
   })
 
   it('passes a failed response as the API error', async () => {
-    fetchMock.mockResolvedValueOnce(json(500, { status: 500, code: 'INTERNAL_ERROR' }))
+    fetchMock.mockResolvedValueOnce(jsonResponse(500, { status: 500, code: 'INTERNAL_ERROR' }))
     await expect(getNavigation()).rejects.toMatchObject({ kind: 'response', status: 500 })
     fetchMock.mockRejectedValueOnce(new TypeError('offline'))
     await expect(getNavigation()).rejects.toEqual(NETWORK)

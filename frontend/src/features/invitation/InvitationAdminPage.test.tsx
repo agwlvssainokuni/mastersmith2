@@ -31,41 +31,11 @@ import { InvitationAdminPage } from './InvitationAdminPage'
 import { registration } from './registration'
 import { invitationOf, pageOf, rowsOf, sampleRows, unavailablePageOf } from './testing/fixtures'
 import { renderInvitation } from './testing/renderInvitation'
+import { deferred } from '../../shared/testing/deferred'
+import { apiError, DETAIL_MARKER } from '../../shared/testing/apiResponses'
 
 /** 漏えいの確かめの1件（すべての流れを操作する）だけの上限。設定全体の既定は 5 秒のまま（FR3.2）。 */
 const LEAK_CHECK_TIMEOUT_MS = 15_000
-
-interface Deferred<T> {
-  promise: Promise<T>
-  resolve: (value: T) => void
-  reject: (error: unknown) => void
-}
-
-function deferred<T>(): Deferred<T> {
-  let resolve!: (value: T) => void
-  let reject!: (error: unknown) => void
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return { promise, resolve, reject }
-}
-
-/** 失敗の値（detail と title に目印を入れる。画面に出てはいけない） */
-function apiError(status: number, code?: string, extra: Record<string, unknown> = {}): ApiError {
-  const error: ApiError = code ? { kind: 'response', status, code } : { kind: 'response', status }
-  Object.defineProperty(error, 'problem', {
-    value: {
-      status,
-      code,
-      detail: 'server-detail-marker',
-      title: 'server-detail-marker',
-      ...extra,
-    },
-    enumerable: false,
-  })
-  return error
-}
 
 const NETWORK: ApiError = { kind: 'network' }
 
@@ -123,7 +93,7 @@ async function expectForbiddenView(): Promise<void> {
   expect(screen.queryByTestId('invitation-invite-dialog-alert')).toBeNull()
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(screen.queryByRole('alertdialog')).toBeNull()
-  expect(document.body.textContent).not.toContain('server-detail-marker')
+  expect(document.body.textContent).not.toContain(DETAIL_MARKER)
 }
 
 async function rowsShown(): Promise<void> {
@@ -266,7 +236,7 @@ describe('InvitationAdminPage loading', () => {
     const failed = await screen.findByTestId('invitation-list-failed')
     expect(failed).toHaveTextContent('招待中の人を読み込めませんでした。')
     expect(failed).toHaveTextContent('操作を受け付けられませんでした')
-    expect(document.body.textContent).not.toContain('server-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
     expect(screen.getByRole('button', { name: '招待する' })).toBeDisabled()
     await user.click(screen.getByRole('button', { name: 'もう一度読み込む' }))
     await rowsShown()
@@ -377,7 +347,7 @@ describe('InvitationAdminPage inviting', () => {
       await within(dialog).findByText('このメールアドレスの利用者はすでに登録されています。'),
     ).toBeVisible()
     expect(email).toHaveFocus()
-    expect(document.body.textContent).not.toContain('server-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
   })
 
   it('moves from the pending notice to the row on its page and highlights it', async () => {
@@ -494,7 +464,7 @@ describe('InvitationAdminPage inviting', () => {
       )
     }
     expect(screen.getByLabelText('メールアドレス（必須）')).toHaveValue('new@example.test')
-    expect(document.body.textContent).not.toContain('server-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
     expect(fake.list).toHaveBeenCalledTimes(1)
   })
 })
@@ -550,7 +520,7 @@ describe('InvitationAdminPage resending and revoking', () => {
     await waitFor(() => expect(failureAlert()).toHaveTextContent('この招待は見つかりません。'))
     await waitFor(() => expect(heading()).toHaveFocus())
     expect(fake.list).toHaveBeenCalledTimes(2)
-    expect(document.body.textContent).not.toContain('server-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
   })
 
   it('reloads after a 503, shows the reasons and focuses the address cell of the row', async () => {
@@ -591,7 +561,7 @@ describe('InvitationAdminPage resending and revoking', () => {
       expect(screen.getAllByTestId('invitation-failure-alert')).toHaveLength(1)
     }
     expect(fake.list).toHaveBeenCalledTimes(1)
-    expect(document.body.textContent).not.toContain('server-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
   })
 
   it('revokes after confirming, reloads, and focuses the heading or the empty message', async () => {

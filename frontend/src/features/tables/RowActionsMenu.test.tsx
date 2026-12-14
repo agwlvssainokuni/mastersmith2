@@ -17,14 +17,12 @@
 // 行の「操作」のテスト（Intent 261016-business-data-views の U3 の L7、D9、AC4.1.1、U3-NFR4.21・5.7）。
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { renderWithProviders, resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { renderWithProviders } from '../../app/testing/renderWithProviders'
 import { registration } from './registration'
 import type { Operation } from './businessDataTypes'
 import { RowActionsMenu, rowActionItems } from './RowActionsMenu'
-
-afterEach(() => resetDisplayTestState())
 
 function renderMenu(props: { busy?: boolean; operations?: Operation[] } = {}) {
   const onSelect = vi.fn()

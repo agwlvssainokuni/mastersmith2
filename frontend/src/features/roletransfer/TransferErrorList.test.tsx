@@ -18,9 +18,8 @@
 // フォーカス、無い値は「—」、path は点の形のまま、reason は画面の言語の文言で知らない値は汎用、サーバーの文言を出さない、
 // 横に動く表の領域にフォーカスと名前があることを確かめる。
 import { screen, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import type { TransferErrorItem } from './api/types'
 import { renderRoleTransfer } from './testing/fixtures'
 import { TransferErrorList } from './TransferErrorList'
@@ -37,11 +36,6 @@ async function renderList(errors: TransferErrorItem[] = ERRORS) {
 }
 
 describe('TransferErrorList', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('focuses the count alert when shown', async () => {
     await renderList()
     const alert = screen.getByTestId('roletransfer-errors-alert')

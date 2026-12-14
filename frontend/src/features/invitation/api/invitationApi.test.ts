@@ -17,8 +17,7 @@
 // invitationApi のテスト（frontend-components.md の 5節、security-design.md の 1節・3.3〜3.5、NFR1.1・NFR9.1）。
 // fetch を差し替えて、要求の形と応答の読み取りを確かめる。ApiClient の中（トークン・401 の更新・Accept-Language）は
 // 既存と U4 のテストが確かめるため、ここでは見ない。
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { registerAuthHandlers, resetApiClient } from '../../../shared/api-client/apiClient'
+import { beforeEach, describe, expect, it } from 'vitest'
 import type { ApiError } from '../../../shared/api-client/apiError'
 import {
   cancelInvitation,
@@ -28,37 +27,14 @@ import {
   readUnavailableReasons,
   resendInvitation,
 } from './invitationApi'
+import { installApiFetchMock, type FetchMock } from '../../../shared/testing/fakeFetch'
+import { jsonResponse, problemResponse } from '../../../shared/testing/apiResponses'
 
-let fetchMock: ReturnType<typeof vi.fn>
+let fetchMock: FetchMock
 
 beforeEach(() => {
-  resetApiClient()
-  fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
-  registerAuthHandlers({
-    getAccessToken: () => 'access-token',
-    refresh: () => Promise.resolve(false),
-    onUnauthenticated: () => {},
-  })
+  fetchMock = installApiFetchMock()
 })
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
-
-function problem(status: number, body: Record<string, unknown>): Response {
-  return new Response(JSON.stringify({ status, detail: 'server-detail-marker', ...body }), {
-    status,
-    headers: { 'Content-Type': 'application/problem+json' },
-  })
-}
 
 function call(index = 0): { path: string; init: RequestInit; headers: Headers } {
   const [path, init] = fetchMock.mock.calls[index] as [string, RequestInit]
@@ -97,9 +73,9 @@ async function failure(promise: Promise<unknown>): Promise<ApiError> {
 describe('invitationApi requests', () => {
   it('sends the four requests with the right method, path and body', async () => {
     fetchMock
-      .mockResolvedValueOnce(json(200, pageBody))
-      .mockResolvedValueOnce(json(201, row))
-      .mockResolvedValueOnce(json(200, row))
+      .mockResolvedValueOnce(jsonResponse(200, pageBody))
+      .mockResolvedValueOnce(jsonResponse(201, row))
+      .mockResolvedValueOnce(jsonResponse(200, row))
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
 
     await listInvitations(3)
@@ -125,7 +101,7 @@ describe('invitationApi requests', () => {
   })
 
   it('sends only the email and the language even when more fields are given', async () => {
-    fetchMock.mockResolvedValueOnce(json(201, row))
+    fetchMock.mockResolvedValueOnce(jsonResponse(201, row))
     const request = { email: 'a@example.test', language: 'ja', token: 'x' } as const
     await createInvitation(request)
     expect(Object.keys(JSON.parse(call().init.body as string))).toEqual(['email', 'language'])
@@ -140,9 +116,9 @@ describe('invitationApi success bodies', () => {
       url: 'http://leak-check.example.test/register#token=x',
     }
     fetchMock
-      .mockResolvedValueOnce(json(200, { ...pageBody, items: [leaky], extra: 'x' }))
-      .mockResolvedValueOnce(json(201, leaky))
-      .mockResolvedValueOnce(json(200, leaky))
+      .mockResolvedValueOnce(jsonResponse(200, { ...pageBody, items: [leaky], extra: 'x' }))
+      .mockResolvedValueOnce(jsonResponse(201, leaky))
+      .mockResolvedValueOnce(jsonResponse(200, leaky))
 
     const page = await listInvitations(1)
     const created = await createInvitation({ email: row.email, language: 'ja' })
@@ -158,7 +134,7 @@ describe('invitationApi success bodies', () => {
 
   it('treats an unknown send result as FAILED and drops unknown reasons', async () => {
     fetchMock.mockResolvedValueOnce(
-      json(200, {
+      jsonResponse(200, {
         ...pageBody,
         items: [{ ...row, sendResult: 'QUEUED' }],
         invitationEnabled: false,
@@ -173,10 +149,12 @@ describe('invitationApi success bodies', () => {
   it('treats an unreadable or malformed 200 or 201 body as a network failure', async () => {
     fetchMock
       .mockResolvedValueOnce(new Response('not json', { status: 200 }))
-      .mockResolvedValueOnce(json(200, { ...pageBody, total: 'many' }))
-      .mockResolvedValueOnce(json(200, { ...pageBody, items: [{ ...row, invitationId: '7' }] }))
-      .mockResolvedValueOnce(json(201, { ...row, language: 'fr' }))
-      .mockResolvedValueOnce(json(200, [row]))
+      .mockResolvedValueOnce(jsonResponse(200, { ...pageBody, total: 'many' }))
+      .mockResolvedValueOnce(
+        jsonResponse(200, { ...pageBody, items: [{ ...row, invitationId: '7' }] }),
+      )
+      .mockResolvedValueOnce(jsonResponse(201, { ...row, language: 'fr' }))
+      .mockResolvedValueOnce(jsonResponse(200, [row]))
       .mockResolvedValueOnce(new Response(null, { status: 200 }))
 
     await expect(listInvitations(1)).rejects.toEqual({ kind: 'network' })
@@ -198,11 +176,13 @@ describe('invitationApi success bodies', () => {
 describe('invitationApi failures', () => {
   it('passes the kind, status and code of a failure through as they are', async () => {
     fetchMock
-      .mockResolvedValueOnce(problem(400, { code: 'VALIDATION_FAILED' }))
-      .mockResolvedValueOnce(problem(404, { code: 'INVITATION_NOT_FOUND' }))
-      .mockResolvedValueOnce(problem(409, { code: 'INVITATION_EMAIL_REGISTERED' }))
-      .mockResolvedValueOnce(problem(503, { code: 'INVITATION_NOT_CONFIGURED' }))
-      .mockResolvedValueOnce(problem(500, { code: 'INTERNAL_ERROR' }))
+      .mockResolvedValueOnce(problemResponse(400, undefined, { code: 'VALIDATION_FAILED' }))
+      .mockResolvedValueOnce(problemResponse(404, undefined, { code: 'INVITATION_NOT_FOUND' }))
+      .mockResolvedValueOnce(
+        problemResponse(409, undefined, { code: 'INVITATION_EMAIL_REGISTERED' }),
+      )
+      .mockResolvedValueOnce(problemResponse(503, undefined, { code: 'INVITATION_NOT_CONFIGURED' }))
+      .mockResolvedValueOnce(problemResponse(500, undefined, { code: 'INTERNAL_ERROR' }))
       .mockRejectedValueOnce(new TypeError('Failed to fetch'))
 
     expect(await failure(listInvitations(0))).toEqual({
@@ -244,7 +224,7 @@ describe('invitationApi failures', () => {
     ]
     const results = []
     for (const body of bodies) {
-      fetchMock.mockResolvedValueOnce(problem(409, body))
+      fetchMock.mockResolvedValueOnce(problemResponse(409, undefined, body))
       results.push(
         readPendingProblem(
           await failure(createInvitation({ email: 'a@example.test', language: 'ja' })),
@@ -275,7 +255,7 @@ describe('invitationApi failures', () => {
     ]
     const results = []
     for (const body of bodies) {
-      fetchMock.mockResolvedValueOnce(problem(503, body))
+      fetchMock.mockResolvedValueOnce(problemResponse(503, undefined, body))
       results.push(readUnavailableReasons(await failure(resendInvitation(1))))
     }
     expect(results).toEqual([

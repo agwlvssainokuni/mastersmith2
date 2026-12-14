@@ -19,11 +19,10 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState, type ReactNode } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { DisplayTimeZoneTestProvider } from '../../app/display-settings/testing/DisplayTimeZoneTestProvider'
 import { ACCOUNTING, SALES } from '../../app/testing/frameTestSupport'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { BUSINESS_DATA_PATHS } from './businessDataApi'
 import { clearBusinessDataStore, saveListState } from './businessDataStore'
 import {
@@ -41,9 +40,7 @@ const ROUTE = '/tables?schema=shop&table=item&item=0.1'
 
 beforeEach(() => clearBusinessDataStore())
 afterEach(() => {
-  vi.unstubAllGlobals()
   clearBusinessDataStore()
-  resetDisplayTestState()
 })
 
 /** 定義・一覧・詳細を答える（一覧は page ごとに行を作る） */

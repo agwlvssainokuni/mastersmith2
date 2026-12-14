@@ -17,16 +17,12 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { apiRequest } from '../../shared/api-client/apiClient'
 import { useAdminForbidden } from '../admin-forbidden/AdminForbiddenProvider'
 import type { FeatureRegistration, LoginState, LoginStateProvider } from '../registry/types'
-import {
-  fakeProvider,
-  renderWithProviders,
-  resetDisplayTestState,
-} from '../testing/renderWithProviders'
+import { fakeProvider, renderWithProviders } from '../testing/renderWithProviders'
 import { AppRouter } from './AppRouter'
 
 function ItemScreen() {
@@ -119,11 +115,6 @@ describe('AppRouter', () => {
   })
 
   describe('admin forbidden (U4)', () => {
-    afterEach(() => {
-      vi.unstubAllGlobals()
-      resetDisplayTestState()
-    })
-
     /** 開いたときに管理の API を呼ぶ管理の画面 */
     function CallingAdminScreen() {
       useEffect(() => {

@@ -20,8 +20,7 @@
 // - 操作の後に console が呼ばれず、ブラウザの保存に書かれず、window.location に検索の文字が入らない。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { describe, expect, it, vi } from 'vitest'
 import { AssignmentPanel } from './AssignmentPanel'
 import { PermissionPanel } from './PermissionPanel'
 import { RoleListPage } from './RoleListPage'
@@ -52,11 +51,6 @@ function expectEnglishOnly(names: readonly string[]): void {
 }
 
 describe('roleadmin in English and without leaks', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('shows the role list, its pager, menu and dialogs in English', async () => {
     const user = userEvent.setup()
     const api = fakeRoleAdminApi()

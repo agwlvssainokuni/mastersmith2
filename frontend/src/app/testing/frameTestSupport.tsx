@@ -21,6 +21,9 @@ import { useNavigate } from 'react-router'
 import type { WorkRoleState } from '../work-role/workRoleApi'
 import type { NavigationResponse } from '../navigation/navigationApi'
 import type { LoginState, LoginStateProvider } from '../registry/types'
+// 解決を手で決める約束は共通の部品を使う（読み込み元を変えずに済むよう、ここから出し直す）
+import type { Deferred } from '../../shared/testing/deferred'
+export { deferred, type Deferred } from '../../shared/testing/deferred'
 
 /** 状態を差し替えて知らせる偽の提供元 */
 export function switchableProvider(initial: LoginState): {
@@ -51,23 +54,6 @@ export function switchableProvider(initial: LoginState): {
     },
     notify,
   }
-}
-
-/** 解決を手で決める約束 */
-export interface Deferred<T> {
-  promise: Promise<T>
-  resolve: (value: T) => void
-  reject: (reason: unknown) => void
-}
-
-export function deferred<T>(): Deferred<T> {
-  let resolve!: (value: T) => void
-  let reject!: (reason: unknown) => void
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return { promise, resolve, reject }
 }
 
 /** 押すと道を変えるボタン */

@@ -16,7 +16,7 @@
 import { render, screen } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { loadSvgTool, type SvgSafetyModule } from '../../svgFixtures'
 import { APP_ICON_PATHS, AppIcon } from './AppIcon'
@@ -25,10 +25,6 @@ let svgTool: SvgSafetyModule
 
 beforeAll(async () => {
   svgTool = await loadSvgTool()
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 const PUBLIC_APP_ICON = resolve(import.meta.dirname, '../../../public/app-icon.svg')

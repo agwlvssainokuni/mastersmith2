@@ -23,15 +23,9 @@ import {
   resolvedAppearance,
   startAppearanceLoad,
 } from './appearanceLoad'
+import { jsonResponse } from '../../shared/testing/apiResponses'
 
 let fetchMock: ReturnType<typeof vi.fn>
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
 
 beforeEach(() => {
   resetApiClient()
@@ -41,14 +35,13 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   resetApiClient()
   resetAppearanceLoad()
 })
 
 describe('startAppearanceLoad', () => {
   it('sends the request only once even when called twice', async () => {
-    fetchMock.mockResolvedValue(json(200, { brandColor: 'green', fontFamily: 'serif' }))
+    fetchMock.mockResolvedValue(jsonResponse(200, { brandColor: 'green', fontFamily: 'serif' }))
 
     const first = startAppearanceLoad()
     const second = startAppearanceLoad()
@@ -65,7 +58,7 @@ describe('startAppearanceLoad', () => {
       refresh: () => Promise.resolve(true),
       onUnauthenticated: () => undefined,
     })
-    fetchMock.mockResolvedValue(json(200, { brandColor: 'blue', fontFamily: 'sans' }))
+    fetchMock.mockResolvedValue(jsonResponse(200, { brandColor: 'blue', fontFamily: 'sans' }))
 
     await startAppearanceLoad()
 
@@ -74,13 +67,13 @@ describe('startAppearanceLoad', () => {
   })
 
   it('applies only the allowed items', async () => {
-    fetchMock.mockResolvedValue(json(200, { brandColor: 'red', fontFamily: 'serif', x: 1 }))
+    fetchMock.mockResolvedValue(jsonResponse(200, { brandColor: 'red', fontFamily: 'serif', x: 1 }))
 
     await expect(startAppearanceLoad()).resolves.toEqual({ fontFamily: 'serif' })
   })
 
   it('applies nothing for a server error, a network failure or a body that is not JSON', async () => {
-    fetchMock.mockResolvedValueOnce(json(500, { brandColor: 'green' }))
+    fetchMock.mockResolvedValueOnce(jsonResponse(500, { brandColor: 'green' }))
     await expect(startAppearanceLoad()).resolves.toEqual(NO_APPEARANCE)
 
     resetAppearanceLoad()
@@ -93,16 +86,16 @@ describe('startAppearanceLoad', () => {
   })
 
   it('never ends with an exception for a body of the wrong shape', async () => {
-    fetchMock.mockResolvedValueOnce(json(200, [{ brandColor: 'blue' }]))
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, [{ brandColor: 'blue' }]))
     await expect(startAppearanceLoad()).resolves.toEqual({})
 
     resetAppearanceLoad()
-    fetchMock.mockResolvedValueOnce(json(200, null))
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, null))
     await expect(startAppearanceLoad()).resolves.toEqual({})
   })
 
   it('tells whether the answer has already come', async () => {
-    fetchMock.mockResolvedValue(json(200, { brandColor: 'orange' }))
+    fetchMock.mockResolvedValue(jsonResponse(200, { brandColor: 'orange' }))
     const load = startAppearanceLoad()
     expect(peekAppearance(load)).toBeUndefined()
 

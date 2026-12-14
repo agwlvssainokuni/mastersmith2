@@ -58,9 +58,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   resetAuthSession()
-  resetDisplayTestState()
 })
 
 describe('preferences feature registration', () => {

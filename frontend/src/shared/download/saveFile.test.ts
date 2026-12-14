@@ -15,13 +15,8 @@
  */
 //
 // ファイルの保存のテスト（NFR3.10）。一時的な URL を作り、保存の後すぐに捨てることを確かめる。
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { saveFile } from './saveFile'
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
 describe('saveFile', () => {
   it('saves the bytes through a temporary URL and revokes it right away', () => {
     const createObjectURL = vi.fn(() => 'blob:temporary')

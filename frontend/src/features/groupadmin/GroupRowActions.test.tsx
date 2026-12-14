@@ -19,9 +19,8 @@
 // 行の操作の名前は見える文字で始める「操作: 〔名前〕」（Intent 261016-business-data-views の U4 の D1〜D4、U4-NFR5.5・6.1）。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { GroupRowActions } from './GroupRowActions'
 import { LONG_GROUP_NAME, groupRowOf } from './testing/fixtures'
 import { renderGroupAdmin } from './testing/renderGroupAdmin'
@@ -36,11 +35,6 @@ async function renderActions(busy = false, name = '営業部') {
 }
 
 describe('GroupRowActions', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('links "open" to the group detail with the group name in its accessible name', async () => {
     await renderActions()
     const link = screen.getByRole('link', { name: '営業部を開く' })

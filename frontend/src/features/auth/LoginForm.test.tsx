@@ -17,7 +17,7 @@
 // ログインのフォームのテスト（BR8.2、BR8.8、NFR4.3、NFR8.1）。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { handOffToLogin, takeLoginHandoff } from '../../app/login-handoff/loginHandoff'
 import { renderWithProviders, resetDisplayTestState } from '../../app/testing/renderWithProviders'
@@ -47,10 +47,6 @@ function render(languages: readonly string[] = ['ja-JP']) {
 beforeEach(() => {
   resetAuthSession()
   resetApiClient()
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 describe('LoginForm', () => {
@@ -172,10 +168,6 @@ describe('LoginForm', () => {
     const EMAIL = 'display-leak-check@example.com'
 
     beforeEach(() => {
-      resetDisplayTestState()
-    })
-
-    afterEach(() => {
       resetDisplayTestState()
     })
 

@@ -31,7 +31,6 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  vi.restoreAllMocks()
   sessionStorage.clear()
 })
 

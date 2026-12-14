@@ -20,8 +20,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { describe, expect, it, vi } from 'vitest'
 import { GroupDetailPage } from './GroupDetailPage'
 import { GroupListPage } from './GroupListPage'
 import {
@@ -47,11 +46,6 @@ function expectEnglishOnly(names: readonly string[]): void {
 }
 
 describe('groupadmin in English and without leaks', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('shows the group list, pager, menu and dialogs in English', async () => {
     const user = userEvent.setup()
     const api = fakeGroupAdminApi()

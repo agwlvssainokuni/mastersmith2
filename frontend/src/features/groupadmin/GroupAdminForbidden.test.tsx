@@ -20,8 +20,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { GroupDetailPage } from './GroupDetailPage'
 import { GroupListPage } from './GroupListPage'
 import { registration } from './registration'
@@ -151,11 +150,6 @@ const ROWS: Row[] = [
 describe('groupadmin 403 table', () => {
   beforeEach(() => {
     recorded.paths = []
-  })
-
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
   })
 
   it.each(ROWS)('$name passes the 403 with $path once', async (row) => {

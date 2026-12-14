@@ -175,9 +175,7 @@ afterEach(() => {
   const text = calls.map((args) => args.map(String).join(' ')).join('\n')
   const secrets = [TEST_TOKEN, PASSWORD, EMAIL].filter((secret) => text.includes(secret))
   expect(calls, `console was called (secrets in the arguments: ${secrets.length})`).toHaveLength(0)
-  vi.unstubAllGlobals()
   resetAuthSession()
-  resetDisplayTestState()
 })
 
 describe('RegistrationPage opening', () => {
@@ -200,7 +198,7 @@ describe('RegistrationPage opening', () => {
   })
 
   it('shows the checking status in the screen language before the invitation is known', async () => {
-    const pending = deferred()
+    const pending = deferred<Response>()
     installFakeServer({ [VERIFY]: [pending.promise] })
     renderPage({ languages: ['en-US'] })
 
@@ -257,13 +255,23 @@ describe('RegistrationPage token', () => {
 describe('RegistrationPage verification failures', () => {
   it('shows the same unavailable display for 404 whatever the detail says (NFR3.1)', async () => {
     const expired = installFakeServer({
-      [VERIFY]: [problemResponse(404, 'REGISTRATION_LINK_INVALID', 'expired-marker')],
+      [VERIFY]: [
+        problemResponse(404, 'REGISTRATION_LINK_INVALID', {
+          detail: 'expired-marker',
+          title: 'expired-marker',
+        }),
+      ],
     })
     const first = renderPage()
     const firstText = (await screen.findByTestId('registration-unavailable')).textContent
     first.unmount()
     installFakeServer({
-      [VERIFY]: [problemResponse(404, 'REGISTRATION_LINK_INVALID', 'used-marker')],
+      [VERIFY]: [
+        problemResponse(404, 'REGISTRATION_LINK_INVALID', {
+          detail: 'used-marker',
+          title: 'used-marker',
+        }),
+      ],
     })
     renderPage()
     const secondText = (await screen.findByTestId('registration-unavailable')).textContent
@@ -502,7 +510,7 @@ describe('RegistrationPage validation on the screen', () => {
 describe('RegistrationPage submitting', () => {
   it('sends the completion once while busy, keeping focus and the body (NFR9.4)', async () => {
     const user = userEvent.setup()
-    const pending = deferred()
+    const pending = deferred<Response>()
     server.answer(COMPLETE, pending.promise)
     renderPage()
     await findForm()
@@ -666,7 +674,7 @@ describe('RegistrationPage leaving', () => {
   })
 
   it('ignores an answer that arrives after leaving', async () => {
-    const pending = deferred()
+    const pending = deferred<Response>()
     server = installFakeServer({ [VERIFY]: [pending.promise] })
     const { unmount } = renderPage()
     await screen.findByRole('status')

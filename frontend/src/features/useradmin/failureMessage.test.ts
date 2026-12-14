@@ -19,15 +19,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ApiError } from '../../shared/api-client/apiError'
 import { failureMessageKey, knownCode, USER_ADMIN_ERROR_CODES } from './failureMessage'
-
-function apiError(status: number, code?: string): ApiError {
-  const error: ApiError = code ? { kind: 'response', status, code } : { kind: 'response', status }
-  Object.defineProperty(error, 'problem', {
-    value: { status, code, detail: 'user-admin-detail-marker', title: 'user-admin-detail-marker' },
-    enumerable: false,
-  })
-  return error
-}
+import { apiError } from '../../shared/testing/apiResponses'
 
 const NETWORK: ApiError = { kind: 'network' }
 

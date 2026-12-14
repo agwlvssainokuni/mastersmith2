@@ -18,9 +18,8 @@
 // AC1.4.1〜AC1.4.7・AC1.5.1〜AC1.5.8、U3-NFR2.11・4.2・7.9）。一覧から行を開いて詳細へ移る。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { BUSINESS_DATA_PATHS } from './businessDataApi'
 import { clearBusinessDataStore } from './businessDataStore'
 import {
@@ -83,9 +82,7 @@ async function openRow() {
 
 beforeEach(() => clearBusinessDataStore())
 afterEach(() => {
-  vi.unstubAllGlobals()
   clearBusinessDataStore()
-  resetDisplayTestState()
 })
 
 describe('BusinessDataDetailPage', () => {

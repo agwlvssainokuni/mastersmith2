@@ -18,12 +18,10 @@
 // 文言を登録した骨組みの Provider と、make-you-chic-ui の Toast・Modal の Provider の中に部品を描画する
 // （DSL の testing/renderDsl.tsx と同じ形）。画面の言語はブラウザの希望言語で決める（既定は ja）。
 import type { RenderResult } from '@testing-library/react'
-import { ModalStackProvider, ToastProvider } from 'make-you-chic-ui'
 import type { ReactElement } from 'react'
-import { ShellLayout } from '../../../app/layout/ShellLayout'
 import type { FeatureRegistration, LoginStateProvider } from '../../../app/registry/types'
-import { renderWithProviders } from '../../../app/testing/renderWithProviders'
 import { invitationMessages } from '../messages'
+import { renderFeature } from '../../../app/testing/renderFeature'
 
 /** 文言だけを持つ登録 */
 export const invitationMessagesRegistration: FeatureRegistration = {
@@ -51,16 +49,11 @@ export function renderInvitation(
   options: RenderInvitationOptions = {},
 ): RenderResult {
   const { withShell = false, provider, registrations = [invitationMessagesRegistration] } = options
-  const content = withShell ? <ShellLayout>{ui}</ShellLayout> : ui
-  return renderWithProviders(
-    <ToastProvider>
-      <ModalStackProvider>{content}</ModalStackProvider>
-    </ToastProvider>,
-    {
-      route: '/admin/invitations',
-      registrations,
-      languages,
-      provider,
-    },
-  )
+  return renderFeature(ui, {
+    route: '/admin/invitations',
+    registrations,
+    languages,
+    provider,
+    withShell,
+  })
 }

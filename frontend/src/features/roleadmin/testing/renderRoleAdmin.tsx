@@ -31,17 +31,13 @@ import {
 } from '../../../app/display-settings/DisplaySettingsProvider'
 import { resetDisplaySettings } from '../../../app/display-settings/displaySettingsStore'
 import { I18nProvider } from '../../../app/i18n/I18nProvider'
-import { ShellLayout } from '../../../app/layout/ShellLayout'
 import { LoginStateGate } from '../../../app/login-state/LoginStateGate'
 import { FeatureRegistryProvider } from '../../../app/registry/FeatureRegistryContext'
 import type { FeatureRegistration, LoginStateProvider } from '../../../app/registry/types'
-import {
-  fakeProvider,
-  renderWithProviders,
-  stubBrowserLanguages,
-} from '../../../app/testing/renderWithProviders'
+import { fakeProvider, stubBrowserLanguages } from '../../../app/testing/renderWithProviders'
 import { roleAdminMessages } from '../messages'
 import { ROLE_LIST_PATH } from '../paths'
+import { renderFeature } from '../../../app/testing/renderFeature'
 
 /** 文言だけを持つ登録 */
 export const roleAdminMessagesRegistration: FeatureRegistration = {
@@ -80,13 +76,7 @@ export function renderRoleAdmin(
     provider = adminProvider(),
     withShell = false,
   } = options
-  const content = withShell ? <ShellLayout>{ui}</ShellLayout> : ui
-  return renderWithProviders(
-    <ToastProvider>
-      <ModalStackProvider>{content}</ModalStackProvider>
-    </ToastProvider>,
-    { route, registrations, languages, provider },
-  )
+  return renderFeature(ui, { route, registrations, languages, provider, withShell })
 }
 
 /** 今の画面の URL（道の移動の確かめ） */

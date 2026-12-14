@@ -32,6 +32,7 @@ import {
   savePreferences,
   type Preferences,
 } from './preferencesApi'
+import { jsonResponse, problemResponse } from '../../shared/testing/apiResponses'
 
 const PREFS: Preferences = {
   displayName: '山田 花子',
@@ -41,20 +42,6 @@ const PREFS: Preferences = {
   displayTimeZone: null,
 }
 const REFRESH_PATH = '/api/auth/session/refresh'
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
-
-function problem(status: number, code: string, extra: Record<string, unknown> = {}): Response {
-  return new Response(JSON.stringify({ status, code, detail: 'server-detail-marker', ...extra }), {
-    status,
-    headers: { 'Content-Type': 'application/problem+json' },
-  })
-}
 
 interface Sent {
   path: string
@@ -100,12 +87,15 @@ beforeEach(() => {
 
 afterEach(() => {
   resetApiClient()
-  vi.unstubAllGlobals()
 })
 
 describe('preferencesApi', () => {
   it('sends GET, PUT with only the five values and POST with only the three passwords', async () => {
-    const sent = stubFetch(json(200, PREFS), json(200, PREFS), new Response(null, { status: 204 }))
+    const sent = stubFetch(
+      jsonResponse(200, PREFS),
+      jsonResponse(200, PREFS),
+      new Response(null, { status: 204 }),
+    )
     await getPreferences()
     await savePreferences({ ...PREFS, email: 'x@example.test' } as Preferences)
     await changePassword({
@@ -135,9 +125,9 @@ describe('preferencesApi', () => {
   })
 
   it('returns only the five values of a successful answer', async () => {
-    stubFetch(json(200, { ...PREFS, email: 'leak@example.test', admin: true }))
+    stubFetch(jsonResponse(200, { ...PREFS, email: 'leak@example.test', admin: true }))
     await expect(getPreferences()).resolves.toEqual(PREFS)
-    stubFetch(json(200, { ...PREFS, displayName: '佐藤 花子', theme: 'dark', extra: 1 }))
+    stubFetch(jsonResponse(200, { ...PREFS, displayName: '佐藤 花子', theme: 'dark', extra: 1 }))
     await expect(savePreferences(PREFS)).resolves.toEqual({
       ...PREFS,
       displayName: '佐藤 花子',
@@ -161,7 +151,7 @@ describe('preferencesApi', () => {
       null,
     ]
     for (const body of broken) {
-      stubFetch(json(200, body))
+      stubFetch(jsonResponse(200, body))
       expect(await rejection(getPreferences())).toBeInstanceOf(PreferencesShapeError)
     }
     stubFetch(new Response('not json', { status: 200 }))
@@ -170,11 +160,11 @@ describe('preferencesApi', () => {
 
   it('reads and sends a saved zone name, and null as unset', async () => {
     const saved: Preferences = { ...PREFS, displayTimeZone: 'Asia/Kolkata' }
-    const sent = stubFetch(json(200, saved), json(200, saved))
+    const sent = stubFetch(jsonResponse(200, saved), jsonResponse(200, saved))
     await expect(getPreferences()).resolves.toEqual(saved)
     await expect(savePreferences(saved)).resolves.toEqual(saved)
     expect(JSON.parse(String(sent[1]?.init.body))).toEqual(saved)
-    stubFetch(json(200, { ...PREFS, displayTimeZone: 'a'.repeat(64) }))
+    stubFetch(jsonResponse(200, { ...PREFS, displayTimeZone: 'a'.repeat(64) }))
     await expect(getPreferences()).resolves.toMatchObject({ displayTimeZone: 'a'.repeat(64) })
   })
 
@@ -191,12 +181,12 @@ describe('preferencesApi', () => {
 
   it('passes 400 errors with the code and the problem as they are', async () => {
     const fieldErrors = [{ field: 'displayName', reason: 'TOO_LONG' }]
-    stubFetch(problem(400, 'VALIDATION_FAILED', { fieldErrors }))
+    stubFetch(problemResponse(400, 'VALIDATION_FAILED', { fieldErrors }))
     const validation = (await rejection(savePreferences(PREFS))) as ApiError
     expect(validation).toMatchObject({ kind: 'response', status: 400, code: 'VALIDATION_FAILED' })
     expect(validation.kind === 'response' && validation.problem?.fieldErrors).toEqual(fieldErrors)
 
-    stubFetch(problem(400, 'PASSWORD_CURRENT_MISMATCH'))
+    stubFetch(problemResponse(400, 'PASSWORD_CURRENT_MISMATCH'))
     const mismatch = await rejection(
       changePassword({ currentPassword: 'x', newPassword: 'y', newPasswordConfirmation: 'y' }),
     )
@@ -204,14 +194,17 @@ describe('preferencesApi', () => {
   })
 
   it('passes 500 and network failures as ApiError', async () => {
-    stubFetch(problem(500, 'INTERNAL_ERROR'))
+    stubFetch(problemResponse(500, 'INTERNAL_ERROR'))
     expect(await rejection(getPreferences())).toMatchObject({ kind: 'response', status: 500 })
     stubFetch(new Error('offline'))
     expect(await rejection(getPreferences())).toEqual({ kind: 'network' })
   })
 
   it('refreshes once on 401 AUTHENTICATION_REQUIRED and sends the request again', async () => {
-    const sent = stubFetch(problem(401, 'AUTHENTICATION_REQUIRED'), json(200, PREFS))
+    const sent = stubFetch(
+      problemResponse(401, 'AUTHENTICATION_REQUIRED'),
+      jsonResponse(200, PREFS),
+    )
     await expect(getPreferences()).resolves.toEqual(PREFS)
     expect(refresh).toHaveBeenCalledTimes(1)
     expect(sent.map((s) => s.path)).toEqual([ME_PREFERENCES_PATH, ME_PREFERENCES_PATH])
@@ -219,7 +212,7 @@ describe('preferencesApi', () => {
   })
 
   it('does not refresh the tokens for 400 PASSWORD_CURRENT_MISMATCH (NFR9.3)', async () => {
-    const sent = stubFetch(problem(400, 'PASSWORD_CURRENT_MISMATCH'))
+    const sent = stubFetch(problemResponse(400, 'PASSWORD_CURRENT_MISMATCH'))
     await rejection(
       changePassword({ currentPassword: 'x', newPassword: 'y', newPasswordConfirmation: 'y' }),
     )

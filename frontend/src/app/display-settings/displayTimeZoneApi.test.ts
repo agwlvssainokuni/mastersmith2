@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiRequest } from '../../shared/api-client/apiClient'
 import {
   DisplayTimeZoneShapeError,
@@ -30,10 +30,6 @@ function respond(body: unknown): void {
 describe('fetchDisplayTimeZone', () => {
   beforeEach(() => {
     vi.mocked(apiRequest).mockReset()
-  })
-
-  afterEach(() => {
-    vi.restoreAllMocks()
   })
 
   it('reads only displayTimeZone from GET /api/me/preferences', async () => {

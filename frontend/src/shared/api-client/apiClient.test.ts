@@ -16,7 +16,7 @@
 //
 // ApiClient のテスト（BR8.5）。fetch を差し替えて、トークンの付与と 401 での更新・送り直しを確かめる。
 import fc from 'fast-check'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   apiDownload,
   apiFetch,
@@ -57,10 +57,6 @@ beforeEach(() => {
     refresh,
     onUnauthenticated,
   })
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
 })
 
 function headerOf(call: number): string | null {

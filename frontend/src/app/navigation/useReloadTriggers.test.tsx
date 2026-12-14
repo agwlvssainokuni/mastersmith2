@@ -19,15 +19,10 @@ import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { NavigateButton, switchableProvider } from '../testing/frameTestSupport'
-import { renderWithProviders, resetDisplayTestState } from '../testing/renderWithProviders'
+import { renderWithProviders } from '../testing/renderWithProviders'
 import { useReloadTriggers } from './useReloadTriggers'
-
-afterEach(() => {
-  resetDisplayTestState()
-})
-
 function Probe({ onTrigger }: { onTrigger: () => void }) {
   const [extra, setExtra] = useState(0)
   const navigate = useNavigate()
