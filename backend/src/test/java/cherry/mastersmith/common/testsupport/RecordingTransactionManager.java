@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package cherry.mastersmith.useradmin.testsupport;
+package cherry.mastersmith.common.testsupport;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +28,10 @@ import org.springframework.transaction.support.SimpleTransactionStatus;
  * ことを確かめる。
  *
  * <p>本物と同じく、印の付いた状態で確定を求められたら巻き戻しとして数える（例外は投げない）。DB には触れない。
+ *
+ * <p>数えた値を確かめないテストでも、{@code TransactionTemplate} に渡す何もしないトランザクションの管理として使う（もとは
+ * {@code useradmin/testsupport} に置いていた。ほかの機能の単体テストの、{@code SimpleTransactionStatus} を返すだけのモックを
+ * これに置き換えた）。トランザクションの同期（{@code TransactionSynchronizationManager}）は動かさない。
  */
 public final class RecordingTransactionManager implements PlatformTransactionManager {
 

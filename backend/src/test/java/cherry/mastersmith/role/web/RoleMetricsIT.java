@@ -107,7 +107,7 @@ class RoleMetricsIT {
         api.clear(
                 admin.token(),
                 roleId,
-                RoleApi.json(Map.of("targets", List.of(Map.of("schemaName", "SALES", "tableName", "GONE")))));
+                HttpTestClient.toJson(Map.of("targets", List.of(Map.of("schemaName", "SALES", "tableName", "GONE")))));
         api.delete(admin.token(), roleId);
         long assigned = ((Number) HttpTestClient.json(api.create(admin.token(), RoleFixtures.uniqueName("指標 割り当て")))
                         .get("roleId"))

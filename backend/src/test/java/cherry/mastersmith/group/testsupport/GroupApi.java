@@ -19,7 +19,6 @@ import cherry.mastersmith.common.testsupport.HttpTestClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.Map;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * グループの管理の API の要求を組み立てる手伝い（Intent 261004-role-menu の U3）。ID は文字列でも受け、整数でない値の確かめにも使う。
@@ -30,8 +29,6 @@ public final class GroupApi {
     /** グループの管理の API の道。 */
     public static final String PATH = "/api/admin/groups";
 
-    private static final JsonMapper MAPPER = JsonMapper.builder().build();
-
     private final HttpTestClient client;
 
     /**
@@ -41,16 +38,6 @@ public final class GroupApi {
      */
     public GroupApi(int port) {
         this.client = new HttpTestClient(port);
-    }
-
-    /**
-     * 本文の JSON を作る。
-     *
-     * @param body 項目
-     * @return JSON
-     */
-    public static String json(Map<String, Object> body) {
-        return MAPPER.writeValueAsString(body);
     }
 
     /**
@@ -73,7 +60,7 @@ public final class GroupApi {
      * @return 応答
      */
     public HttpResponse<String> create(String token, String name) {
-        return createJson(token, json(Map.of("name", name)));
+        return createJson(token, HttpTestClient.toJson(Map.of("name", name)));
     }
 
     /**
@@ -111,7 +98,7 @@ public final class GroupApi {
      * @return 応答
      */
     public HttpResponse<String> rename(String token, Object groupId, String name) {
-        return renameJson(token, groupId, json(Map.of("name", name)));
+        return renameJson(token, groupId, HttpTestClient.toJson(Map.of("name", name)));
     }
 
     /**
@@ -149,7 +136,7 @@ public final class GroupApi {
      * @return 応答
      */
     public HttpResponse<String> addMember(String token, Object groupId, long userId) {
-        return addMemberJson(token, groupId, json(Map.of("userId", userId)));
+        return addMemberJson(token, groupId, HttpTestClient.toJson(Map.of("userId", userId)));
     }
 
     /**

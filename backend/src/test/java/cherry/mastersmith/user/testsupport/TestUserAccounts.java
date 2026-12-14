@@ -37,7 +37,7 @@ public final class TestUserAccounts {
     private TestUserAccounts() {}
 
     /**
-     * 利用者を作り、利用者 ID を返す。
+     * 利用者を作り、利用者 ID を返す（氏名は {@link #DISPLAY_NAME}）。
      *
      * @param service 利用者の作成の業務処理
      * @param email メールアドレス
@@ -47,11 +47,28 @@ public final class TestUserAccounts {
      * @throws IllegalStateException 同じメールアドレスの利用者がすでにいるとき
      */
     public static long create(UserAccountService service, String email, String password, boolean admin) {
-        CreateUserResult result = service.createUser(new NewUser(
-                email, DISPLAY_NAME, new Password(password), Language.JA, Theme.SYSTEM, FontSize.MD, admin));
+        return create(service, email, DISPLAY_NAME, password, admin);
+    }
+
+    /**
+     * 氏名を指定して利用者を作り、利用者 ID を返す（{@code role/testsupport/RoleActors}・
+     * {@code useradmin/testsupport/UserAdminFixtures} が使う）。
+     *
+     * @param service 利用者の作成の業務処理
+     * @param email メールアドレス
+     * @param displayName 氏名（見本の値）
+     * @param password パスワード（作成時の規則に合う値）
+     * @param admin 管理者か
+     * @return 作った利用者の ID
+     * @throws IllegalStateException 作れなかったとき（同じメールアドレスの利用者がすでにいるときなど。結果の種類を書く）
+     */
+    public static long create(
+            UserAccountService service, String email, String displayName, String password, boolean admin) {
+        CreateUserResult result = service.createUser(
+                new NewUser(email, displayName, new Password(password), Language.JA, Theme.SYSTEM, FontSize.MD, admin));
         if (result instanceof CreateUserResult.Created created) {
             return created.userId();
         }
-        throw new IllegalStateException("同じメールアドレスの利用者がすでにいます");
+        throw new IllegalStateException("利用者を作れませんでした: " + result.getClass().getSimpleName());
     }
 }

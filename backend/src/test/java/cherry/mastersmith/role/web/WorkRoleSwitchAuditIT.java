@@ -19,7 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
-import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.testsupport.RoleActors;
@@ -87,11 +86,6 @@ class WorkRoleSwitchAuditIT {
         groups = new GroupFixtures(users, jdbc);
         admin = actors.admin();
         RoleDslFixture.install(holder, RoleDslFixture.sample());
-    }
-
-    private static void assertCode(HttpResponse<String> response, int status, String code) {
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
-        assertThat(HttpTestClient.json(response)).containsEntry("code", code);
     }
 
     @SuppressWarnings("unchecked")

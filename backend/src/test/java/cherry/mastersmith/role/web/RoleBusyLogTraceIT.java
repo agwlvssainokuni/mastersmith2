@@ -21,13 +21,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.common.testsupport.CommittableWrite;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.common.testsupport.RowLockHolder;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
-import cherry.mastersmith.group.testsupport.UncommittedWrite;
 import cherry.mastersmith.role.service.RoleTransferSlot;
 import cherry.mastersmith.role.testsupport.RoleActors;
 import cherry.mastersmith.role.testsupport.RoleActors.Actor;
@@ -143,7 +143,7 @@ class RoleBusyLogTraceIT {
                     rowRole,
                     saveBody("SALES", null, List.of(entry("SALES", null, null, "READ", null, null)))));
         }
-        try (UncommittedWrite held = UncommittedWrite.hold(
+        try (CommittableWrite held = CommittableWrite.hold(
                 url,
                 "INSERT INTO roles (name, name_key, created_at, updated_at) VALUES (?, ?, ?, ?)",
                 keyName,

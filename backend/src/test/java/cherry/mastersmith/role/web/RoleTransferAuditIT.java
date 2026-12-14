@@ -19,7 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
-import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.role.domain.MainPermission;
 import cherry.mastersmith.role.domain.PermissionTarget;
@@ -83,15 +82,6 @@ class RoleTransferAuditIT {
         fixtures = new RoleFixtures(jdbc);
         admin = new RoleActors(userAccountService, revocationService, transactionManager, port).admin();
         RoleDslFixture.install(holder, RoleDslFixture.sample());
-    }
-
-    private static Map<String, Object> json(HttpResponse<String> response) {
-        return HttpTestClient.json(response);
-    }
-
-    private static void assertCode(HttpResponse<String> response, int status, String code) {
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
-        assertThat(json(response)).containsEntry("code", code);
     }
 
     private List<Map<String, Object>> transferRows() {

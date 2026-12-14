@@ -19,7 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
-import cherry.mastersmith.common.testsupport.HttpTestClient;
+import cherry.mastersmith.common.testsupport.OperationGateBarrier.Gate;
+import cherry.mastersmith.common.testsupport.OperationGateBarrier.Point;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.role.domain.MainPermission;
 import cherry.mastersmith.role.domain.PermissionTarget;
@@ -32,8 +33,6 @@ import cherry.mastersmith.role.testsupport.RoleApi;
 import cherry.mastersmith.role.testsupport.RoleDslFixture;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.role.testsupport.TestRoleBarrier;
-import cherry.mastersmith.role.testsupport.TestRoleBarrier.Gate;
-import cherry.mastersmith.role.testsupport.TestRoleBarrier.Point;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
 import java.util.Map;
@@ -93,15 +92,6 @@ class RoleTransferTomcatSwallowIT {
         fixtures = new RoleFixtures(jdbc);
         admin = new RoleActors(userAccountService, revocationService, transactionManager, port).admin();
         RoleDslFixture.install(holder, RoleDslFixture.sample());
-    }
-
-    private static Map<String, Object> json(HttpResponse<String> response) {
-        return HttpTestClient.json(response);
-    }
-
-    private static void assertCode(HttpResponse<String> response, int status, String code) {
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
-        assertThat(json(response)).containsEntry("code", code);
     }
 
     private static final int LIMIT = 5_242_880;

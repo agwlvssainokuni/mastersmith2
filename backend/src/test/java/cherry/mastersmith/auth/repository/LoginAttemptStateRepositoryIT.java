@@ -18,10 +18,10 @@ package cherry.mastersmith.auth.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.domain.LoginAttemptState;
-import cherry.mastersmith.auth.testsupport.H2SessionWaits;
 import cherry.mastersmith.auth.testsupport.SqlStatementCounter;
 import cherry.mastersmith.common.persistence.RowLockAttempt;
 import cherry.mastersmith.common.persistence.RowLockUnavailableException;
+import cherry.mastersmith.common.testsupport.H2SessionWaits;
 import cherry.mastersmith.common.testsupport.RowLockHolder;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import java.nio.file.Path;

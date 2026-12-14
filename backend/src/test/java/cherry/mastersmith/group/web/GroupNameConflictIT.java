@@ -15,20 +15,21 @@
  */
 package cherry.mastersmith.group.web;
 
+import static cherry.mastersmith.common.testsupport.ProblemAssertions.assertCode;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
+import cherry.mastersmith.common.testsupport.OperationGateBarrier.Gate;
+import cherry.mastersmith.common.testsupport.OperationGateBarrier.Point;
 import cherry.mastersmith.group.domain.GroupOperation;
-import cherry.mastersmith.group.testsupport.GroupActors;
-import cherry.mastersmith.group.testsupport.GroupActors.Actor;
 import cherry.mastersmith.group.testsupport.GroupApi;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.group.testsupport.TestGroupBarrier;
-import cherry.mastersmith.group.testsupport.TestGroupBarrier.Gate;
-import cherry.mastersmith.group.testsupport.TestGroupBarrier.Point;
 import cherry.mastersmith.group.testsupport.TestGroupDeletionGuard;
+import cherry.mastersmith.role.testsupport.RoleActors;
+import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
 import java.util.Locale;
@@ -86,7 +87,7 @@ class GroupNameConflictIT {
     @BeforeEach
     void setUp() {
         api = new GroupApi(port);
-        admin = new GroupActors(userAccountService, revocationService, transactionManager, port).admin();
+        admin = new RoleActors(userAccountService, revocationService, transactionManager, port).admin();
     }
 
     @AfterEach
@@ -118,11 +119,6 @@ class GroupNameConflictIT {
     private long group(String name) {
         HttpResponse<String> created = api.create(admin.token(), name);
         return ((Number) HttpTestClient.json(created).get("groupId")).longValue();
-    }
-
-    private static void assertCode(HttpResponse<String> response, int status, String code) {
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
-        assertThat(HttpTestClient.json(response)).containsEntry("code", code);
     }
 
     @Test

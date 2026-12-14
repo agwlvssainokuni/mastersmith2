@@ -15,10 +15,10 @@
  */
 package cherry.mastersmith.role.web;
 
+import static cherry.mastersmith.common.testsupport.LogEvents.keyValues;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.spi.ILoggingEvent;
 import cherry.mastersmith.audit.service.AuditEventListener;
 import cherry.mastersmith.audit.testsupport.FailingAuditEventRepositoryConfig;
 import cherry.mastersmith.audit.testsupport.FailingAuditEventRepositoryConfig.FailingAuditEventRepository;
@@ -35,14 +35,10 @@ import cherry.mastersmith.role.testsupport.RoleDslFixture;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.slf4j.event.KeyValuePair;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
@@ -90,13 +86,6 @@ class RoleAuditWriteFailureIT {
         fixtures = new RoleFixtures(jdbc);
         admin = new RoleActors(userAccountService, revocationService, transactionManager, port).admin();
         RoleDslFixture.install(holder, RoleDslFixture.sample());
-    }
-
-    private static Map<String, String> keyValues(ILoggingEvent event) {
-        List<KeyValuePair> pairs = event.getKeyValuePairs();
-        return pairs == null
-                ? Map.of()
-                : pairs.stream().collect(Collectors.toMap(pair -> pair.key, pair -> String.valueOf(pair.value)));
     }
 
     @ParameterizedTest

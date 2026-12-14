@@ -15,16 +15,13 @@
  */
 package cherry.mastersmith.targetdb.testsupport;
 
+import cherry.mastersmith.common.testsupport.ContainerRuntimeRequirement;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
-import org.opentest4j.TestAbortedException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.testcontainers.DockerClientFactory;
 
 /**
  * 対象DB のコンテナを使うテストのクラスの前に、コンテナの実行環境（Docker）に届くかを確かめる JUnit 5 の拡張（NFR12.3、
- * team.md の Way of Working）。
+ * team.md の Way of Working）。判定の仕組みは {@link ContainerRuntimeRequirement} に置き、ここでは対象DB のテストの文を渡す。
  *
  * <ul>
  *   <li>届く: そのまま進む。
@@ -41,15 +38,16 @@ public class ContainerRuntimeCheck implements BeforeAllCallback {
     public static final String SKIP_MESSAGE = "コンテナの実行環境が無いため対象DB のテストを飛ばした。この状態では統合しない（colima を起動してやり直す）";
 
     /** 飛ばさずに失敗させることを求めるシステムプロパティの名前（{@code -PitTests} のとき Gradle が渡す）。 */
-    public static final String REQUIRE_PROPERTY = "mastersmith.requireContainerRuntime";
+    public static final String REQUIRE_PROPERTY = ContainerRuntimeRequirement.REQUIRE_PROPERTY;
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(ContainerRuntimeCheck.class);
+    private static final ContainerRuntimeRequirement REQUIREMENT = new ContainerRuntimeRequirement(
+            ContainerRuntimeCheck.class,
+            SKIP_MESSAGE,
+            "CI と -PitTests で絞った結合テストではコンテナの実行環境が必要です。対象DB のテストを飛ばさずに失敗させます");
 
     @Override
     public void beforeAll(ExtensionContext context) {
-        decide(
-                DockerClientFactory.instance().isDockerAvailable(),
-                requiresContainerRuntime(System.getenv("CI"), System.getProperty(REQUIRE_PROPERTY)));
+        REQUIREMENT.check();
     }
 
     /**
@@ -60,7 +58,7 @@ public class ContainerRuntimeCheck implements BeforeAllCallback {
      * @return どちらかが {@code true}（大文字と小文字を問わない）なら {@code true}
      */
     static boolean requiresContainerRuntime(String ciEnv, String requireProperty) {
-        return "true".equalsIgnoreCase(ciEnv) || "true".equalsIgnoreCase(requireProperty);
+        return ContainerRuntimeRequirement.requiresContainerRuntime(ciEnv, requireProperty);
     }
 
     /**
@@ -70,14 +68,6 @@ public class ContainerRuntimeCheck implements BeforeAllCallback {
      * @param ci コンテナの実行環境を必ず求めるか（CI、または {@code -PitTests} で絞った結合テスト）
      */
     static void decide(boolean dockerAvailable, boolean ci) {
-        if (dockerAvailable) {
-            return;
-        }
-        if (ci) {
-            throw new IllegalStateException("CI と -PitTests で絞った結合テストではコンテナの実行環境が必要です。対象DB のテストを飛ばさずに失敗させます");
-        }
-        LOGGER.warn(SKIP_MESSAGE);
-        System.err.println("警告: " + SKIP_MESSAGE);
-        throw new TestAbortedException(SKIP_MESSAGE);
+        REQUIREMENT.decide(dockerAvailable, ci);
     }
 }

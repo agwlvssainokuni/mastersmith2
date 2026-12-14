@@ -117,7 +117,7 @@ class UserAdminMassAssignmentIT {
         body.put("fontSize", "lg");
         body.putAll(forbiddenFields());
 
-        HttpResponse<String> response = me.putPreferencesRaw(member, UserAdminApi.json(body));
+        HttpResponse<String> response = me.putPreferencesRaw(member, HttpTestClient.toJson(body));
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(HttpTestClient.json(response)).doesNotContainKeys("admin", "adminFlag", "suspended");
@@ -141,7 +141,7 @@ class UserAdminMassAssignmentIT {
         HttpResponse<String> response = client.send(client.request(MeApi.PASSWORD)
                 .header("Authorization", "Bearer " + member)
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(UserAdminApi.json(body)))
+                .POST(HttpRequest.BodyPublishers.ofString(HttpTestClient.toJson(body)))
                 .build());
 
         assertThat(response.statusCode()).isEqualTo(204);
@@ -160,7 +160,7 @@ class UserAdminMassAssignmentIT {
         body.put("fontSize", "md");
         body.putAll(forbiddenFields());
 
-        assertThat(me.putPreferencesRaw(member, UserAdminApi.json(body)).statusCode())
+        assertThat(me.putPreferencesRaw(member, HttpTestClient.toJson(body)).statusCode())
                 .isEqualTo(200);
 
         assertUnchanged(lockBefore);

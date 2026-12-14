@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.invitation.web;
 
+import static cherry.mastersmith.common.testsupport.HttpTestClient.json;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.access.testsupport.AdminTestUsers;
@@ -22,7 +23,6 @@ import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
 import cherry.mastersmith.auth.testsupport.MutableClock;
 import cherry.mastersmith.auth.testsupport.TestUserSuspension;
-import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.invitation.domain.InvitationProblemTypes;
 import cherry.mastersmith.invitation.testsupport.InvitationApi;
 import cherry.mastersmith.invitation.testsupport.InvitationApps;
@@ -111,10 +111,6 @@ class InvitationAdminApiIT {
 
     private static String email() {
         return "invitee-" + UUID.randomUUID() + "@example.com";
-    }
-
-    private static Map<String, Object> json(HttpResponse<String> response) {
-        return HttpTestClient.json(response);
     }
 
     private long invitedId(HttpResponse<String> response) {

@@ -122,7 +122,7 @@ class RoleSecretLeakIT {
                     api.clear(
                             admin.token(),
                             existing,
-                            RoleApi.json(
+                            HttpTestClient.toJson(
                                     Map.of("targets", List.of(Map.of("schemaName", "SALES", "tableName", MARKER))))),
                     api.list(admin.token(), ""),
                     api.detail(admin.token(), roleId),

@@ -18,10 +18,10 @@ package cherry.mastersmith.role.store;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.qos.logback.classic.Level;
+import cherry.mastersmith.common.testsupport.CommittableWrite;
 import cherry.mastersmith.common.testsupport.LogEvents;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
-import cherry.mastersmith.group.testsupport.UncommittedWrite;
 import cherry.mastersmith.role.domain.Role;
 import cherry.mastersmith.role.service.RoleFirstStep;
 import cherry.mastersmith.role.service.RoleStoreTransactions;
@@ -154,7 +154,7 @@ class RoleStoreKeyGuardIT {
 
         RoleStoreOutcome<?> outcome;
         try (LogEvents logs = LogEvents.capture(RoleStore.class);
-                UncommittedWrite held = UncommittedWrite.hold(
+                CommittableWrite held = CommittableWrite.hold(
                         TestDatabase.url(tempDir),
                         "INSERT INTO user_role_assignments (role_id, user_id, assigned_at) VALUES (?, ?, ?)",
                         roleId,
@@ -183,7 +183,7 @@ class RoleStoreKeyGuardIT {
 
         RoleStoreOutcome<?> outcome;
         try (LogEvents logs = LogEvents.capture(RoleStore.class);
-                UncommittedWrite held = UncommittedWrite.hold(
+                CommittableWrite held = CommittableWrite.hold(
                         TestDatabase.url(tempDir),
                         "INSERT INTO work_role_selections (user_id, role_id, updated_at) VALUES (?, ?, ?)",
                         userId,

@@ -15,13 +15,13 @@
  */
 package cherry.mastersmith.useradmin.web;
 
+import static cherry.mastersmith.common.testsupport.HttpTestClient.json;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApi;
 import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.auth.testsupport.MutableClock;
-import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.MeApi;
 import cherry.mastersmith.useradmin.testsupport.UserAdminApi;
@@ -108,10 +108,6 @@ class UserAdminOperationsApiIT {
     private int userAdminEvents() {
         Integer count = jdbc.queryForObject(USER_ADMIN_EVENTS, Integer.class);
         return count == null ? 0 : count;
-    }
-
-    private static Map<String, Object> json(HttpResponse<String> response) {
-        return HttpTestClient.json(response);
     }
 
     private static void assertCode(HttpResponse<String> response, int status, String code) {

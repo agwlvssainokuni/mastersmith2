@@ -20,13 +20,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.group.testsupport.GroupActors;
-import cherry.mastersmith.group.testsupport.GroupActors.Actor;
 import cherry.mastersmith.group.testsupport.GroupApi;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.group.testsupport.TestGroupBarrier;
 import cherry.mastersmith.group.testsupport.TestGroupDeletionGuard;
 import cherry.mastersmith.role.testsupport.RoleActors;
+import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.repository.UserRepository;
 import cherry.mastersmith.user.service.UserAccountService;
@@ -105,7 +104,7 @@ class GroupAdminAuthorizationApiIT {
 
     private GroupApi api;
 
-    private GroupActors actors;
+    private RoleActors actors;
 
     private GroupFixtures fixtures;
 
@@ -116,7 +115,7 @@ class GroupAdminAuthorizationApiIT {
     @BeforeEach
     void setUp() {
         api = new GroupApi(port);
-        actors = new GroupActors(userAccountService, revocationService, transactionManager, port);
+        actors = new RoleActors(userAccountService, revocationService, transactionManager, port);
         fixtures = new GroupFixtures(users, jdbc);
         roleActors = new RoleActors(userAccountService, revocationService, transactionManager, port);
         roleFixtures = new RoleFixtures(jdbc);

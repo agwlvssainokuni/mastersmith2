@@ -15,6 +15,8 @@
  */
 package cherry.mastersmith.role.web;
 
+import static cherry.mastersmith.common.testsupport.HttpTestClient.json;
+import static cherry.mastersmith.common.testsupport.ProblemAssertions.assertCode;
 import static cherry.mastersmith.role.testsupport.RoleApi.entry;
 import static cherry.mastersmith.role.testsupport.RoleApi.saveBody;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -91,10 +93,6 @@ class RolePermissionApiIT {
         RoleDslFixture.install(holder, RoleDslFixture.sample());
     }
 
-    private static Map<String, Object> json(HttpResponse<String> response) {
-        return HttpTestClient.json(response);
-    }
-
     @SuppressWarnings("unchecked")
     private static List<Map<String, Object>> items(HttpResponse<String> response) {
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
@@ -104,11 +102,6 @@ class RolePermissionApiIT {
     @SuppressWarnings("unchecked")
     private static Map<String, Object> explicit(Map<String, Object> node) {
         return (Map<String, Object>) node.get("explicit");
-    }
-
-    private static void assertCode(HttpResponse<String> response, int status, String code) {
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
-        assertThat(json(response)).containsEntry("code", code);
     }
 
     private int auditRows(String eventType, String result) {
@@ -290,11 +283,12 @@ class RolePermissionApiIT {
                         saveBody("SALES", "GONE", List.of(entry("SALES", "GONE", null, "FULL", null, null)))),
                 409,
                 "PERMISSION_TARGET_NOT_IN_DSL");
-        String target =
-                RoleApi.json(Map.of("targets", List.of(Map.of("schemaName", "SALES", "tableName", "ORDER_LINE"))));
+        String target = HttpTestClient.toJson(
+                Map.of("targets", List.of(Map.of("schemaName", "SALES", "tableName", "ORDER_LINE"))));
         HttpResponse<String> inDsl = api.clear(admin.token(), roleId, target);
         assertCode(inDsl, 400, "VALIDATION_FAILED");
-        String gone = RoleApi.json(Map.of("targets", List.of(Map.of("schemaName", "SALES", "tableName", "GONE"))));
+        String gone =
+                HttpTestClient.toJson(Map.of("targets", List.of(Map.of("schemaName", "SALES", "tableName", "GONE"))));
         assertThat(api.clear(admin.token(), roleId, gone).statusCode()).isEqualTo(204);
         assertThat(fixtures.settingRows(roleId)).isZero();
         assertCode(api.clear(admin.token(), roleId, gone), 409, "ROLE_NO_CHANGE");

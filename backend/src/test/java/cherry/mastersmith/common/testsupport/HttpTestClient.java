@@ -101,4 +101,14 @@ public final class HttpTestClient {
     public static Map<String, Object> json(HttpResponse<String> response) {
         return MAPPER.readValue(response.body(), new TypeReference<Map<String, Object>>() {});
     }
+
+    /**
+     * 要求の本文の JSON を作る（もとは機能ごとの API の手伝いに、同じ設定の {@code JsonMapper} を写していたもの）。
+     *
+     * @param body 本文にする値（項目の対応表など）
+     * @return JSON の文字列
+     */
+    public static String toJson(Object body) {
+        return MAPPER.writeValueAsString(body);
+    }
 }

@@ -23,10 +23,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import cherry.mastersmith.common.testsupport.RecordingTransactionManager;
 import cherry.mastersmith.group.service.DeletionDecision;
 import cherry.mastersmith.role.repository.AssignmentCount;
 import cherry.mastersmith.role.repository.RoleAssignmentRepository;
-import cherry.mastersmith.useradmin.testsupport.RecordingTransactionManager;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;

@@ -15,12 +15,12 @@
  */
 package cherry.mastersmith.useradmin.web;
 
+import static cherry.mastersmith.common.testsupport.HttpTestClient.json;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
 import cherry.mastersmith.auth.testsupport.MutableClock;
-import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.domain.SearchText;
 import cherry.mastersmith.user.service.UserAccountService;
@@ -121,10 +121,6 @@ class UserAdminListApiIT {
         adminEmail = "admin-" + UserAdminFixtures.marker() + "@example.com";
         adminId = fixtures.create(adminEmail, "管理 太郎", true);
         admin = fixtures.login(adminEmail);
-    }
-
-    private static Map<String, Object> json(HttpResponse<String> response) {
-        return HttpTestClient.json(response);
     }
 
     @SuppressWarnings("unchecked")

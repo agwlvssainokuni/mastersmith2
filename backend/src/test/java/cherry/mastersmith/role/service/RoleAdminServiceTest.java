@@ -28,6 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import cherry.mastersmith.common.testsupport.RecordingTransactionManager;
 import cherry.mastersmith.dsl.domain.ActiveDsl;
 import cherry.mastersmith.dsl.service.ActiveDslModelProvider;
 import cherry.mastersmith.role.domain.MainPermission;
@@ -53,7 +54,6 @@ import cherry.mastersmith.role.store.RoleStoreOutcome;
 import cherry.mastersmith.role.testsupport.RoleDslFixture;
 import cherry.mastersmith.user.domain.FieldErrorReason;
 import cherry.mastersmith.user.domain.RequestOrigin;
-import cherry.mastersmith.useradmin.testsupport.RecordingTransactionManager;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;

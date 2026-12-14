@@ -15,21 +15,16 @@
  */
 package cherry.mastersmith.businessdata.testsupport;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Proxy;
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.util.concurrent.atomic.AtomicBoolean;
+import cherry.mastersmith.common.testsupport.ConnectionTrackingDataSource;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.sql.DataSource;
-import org.springframework.jdbc.datasource.DelegatingDataSource;
 
 /**
  * 接続を借りた回数・同時に借りた数の最大と、借りたときに相手の DataSource が借りていた数の最大を数えるテストだけの包み（Step 18、
  * 既存の {@code navigation/testsupport/ConnectionCountingDataSource} と同じ形を、内部DB と対象DB の2つの組で使う）。本番のコードは
- * 変えない。
+ * 変えない。包みの仕組みは {@link ConnectionTrackingDataSource} に置く。
  */
-public final class CountingDataSource extends DelegatingDataSource {
+public final class CountingDataSource extends ConnectionTrackingDataSource {
 
     private final AtomicInteger inUse = new AtomicInteger();
 
@@ -104,16 +99,7 @@ public final class CountingDataSource extends DelegatingDataSource {
     }
 
     @Override
-    public Connection getConnection() throws SQLException {
-        return track(super.getConnection());
-    }
-
-    @Override
-    public Connection getConnection(String username, String password) throws SQLException {
-        return track(super.getConnection(username, password));
-    }
-
-    private Connection track(Connection connection) {
+    protected Runnable borrowed() {
         borrows.incrementAndGet();
         int now = inUse.incrementAndGet();
         peak.accumulateAndGet(now, Math::max);
@@ -121,17 +107,6 @@ public final class CountingDataSource extends DelegatingDataSource {
         if (other != null) {
             peerInUseAtBorrow.accumulateAndGet(other.inUse(), Math::max);
         }
-        AtomicBoolean closed = new AtomicBoolean();
-        return (Connection) Proxy.newProxyInstance(
-                Connection.class.getClassLoader(), new Class<?>[] {Connection.class}, (proxy, method, args) -> {
-                    if (method.getName().equals("close") && closed.compareAndSet(false, true)) {
-                        inUse.decrementAndGet();
-                    }
-                    try {
-                        return method.invoke(connection, args);
-                    } catch (InvocationTargetException e) {
-                        throw e.getCause();
-                    }
-                });
+        return inUse::decrementAndGet;
     }
 }

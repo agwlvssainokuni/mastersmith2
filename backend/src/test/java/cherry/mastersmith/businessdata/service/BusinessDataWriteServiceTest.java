@@ -17,11 +17,11 @@ package cherry.mastersmith.businessdata.service;
 
 import static cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture.column;
 import static cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture.table;
+import static cherry.mastersmith.common.testsupport.LogEvents.keyValueObjects;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.spi.ILoggingEvent;
 import cherry.mastersmith.businessdata.domain.BusinessDataAuditReason;
 import cherry.mastersmith.businessdata.domain.BusinessDataAuditResult;
 import cherry.mastersmith.businessdata.domain.BusinessDataChangedEvent;
@@ -61,7 +61,6 @@ import cherry.mastersmith.targetdb.domain.TargetWriteStage;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -162,14 +161,6 @@ class BusinessDataWriteServiceTest {
     private BusinessDataChangedEvent onlyEvent() {
         assertThat(ports.events).hasSize(1);
         return (BusinessDataChangedEvent) ports.events.getFirst();
-    }
-
-    private static Map<String, Object> keyValues(ILoggingEvent event) {
-        Map<String, Object> values = new HashMap<>();
-        if (event.getKeyValuePairs() != null) {
-            event.getKeyValuePairs().forEach(pair -> values.put(pair.key, pair.value));
-        }
-        return values;
     }
 
     @Test
@@ -398,7 +389,7 @@ class BusinessDataWriteServiceTest {
             assertThat(logs.list()).singleElement().satisfies(event -> {
                 assertThat(event.getLevel()).isEqualTo(Level.WARN);
                 assertThat(event.getThrowableProxy()).isNull();
-                assertThat(keyValues(event))
+                assertThat(keyValueObjects(event))
                         .containsOnlyKeys("purpose", "stage", "reason", "sqlState", "vendorCode", "exceptionClass")
                         .containsEntry("purpose", "WRITE")
                         .containsEntry("stage", RowWriteStage.BORROW)
@@ -417,7 +408,7 @@ class BusinessDataWriteServiceTest {
         try (LogEvents logs = LogEvents.capture(BusinessDataWriteService.class)) {
             assertThat(update(Map.of("note", "x")))
                     .isEqualTo(WriteResult.Rejected.of(WriteRejection.TARGET_DB_UNAVAILABLE));
-            assertThat(keyValues(logs.list().getFirst())).containsEntry("reason", "CONFLICT");
+            assertThat(keyValueObjects(logs.list().getFirst())).containsEntry("reason", "CONFLICT");
         }
         assertThat(ports.writeAccess.answers).containsExactly("Rollback");
     }

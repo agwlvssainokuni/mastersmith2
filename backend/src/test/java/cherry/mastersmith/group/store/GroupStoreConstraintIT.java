@@ -18,13 +18,13 @@ package cherry.mastersmith.group.store;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.qos.logback.classic.Level;
+import cherry.mastersmith.common.testsupport.CommittableWrite;
 import cherry.mastersmith.common.testsupport.LogEvents;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.group.domain.Group;
 import cherry.mastersmith.group.domain.GroupName;
 import cherry.mastersmith.group.domain.GroupNameValidation;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
-import cherry.mastersmith.group.testsupport.UncommittedWrite;
 import cherry.mastersmith.user.repository.UserRepository;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -118,7 +118,7 @@ class GroupStoreConstraintIT {
 
         StoreOutcome<Void> outcome;
         try (LogEvents logs = LogEvents.capture(GroupStore.class);
-                UncommittedWrite held = UncommittedWrite.hold(
+                CommittableWrite held = CommittableWrite.hold(
                         TestDatabase.url(tempDir),
                         "INSERT INTO group_members (group_id, user_id, added_at) VALUES (?, ?, ?)",
                         groupId,

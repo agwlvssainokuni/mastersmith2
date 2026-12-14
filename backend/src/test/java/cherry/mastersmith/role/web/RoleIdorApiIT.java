@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.role.web;
 
+import static cherry.mastersmith.common.testsupport.ProblemAssertions.assertCode;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
@@ -108,7 +109,7 @@ class RoleIdorApiIT {
         long roleId = fixtures.role(RoleFixtures.uniqueName("IDOR"));
         fixtures.setting(roleId, PermissionTarget.schema("SALES"), MainPermission.READ);
         String save = RoleApi.saveBody("SALES", null, List.of(RoleApi.entry("SALES", null, null, "FULL", null, null)));
-        String clear = RoleApi.json(Map.of("targets", List.of(Map.of("schemaName", "OLD"))));
+        String clear = HttpTestClient.toJson(Map.of("targets", List.of(Map.of("schemaName", "OLD"))));
         Map<String, Object> before = state();
 
         for (long missing : new long[] {Long.MAX_VALUE, 0L, -1L}) {
@@ -188,10 +189,5 @@ class RoleIdorApiIT {
         state.put("groups", jdbc.queryForList("SELECT * FROM group_role_assignments ORDER BY role_id, group_id"));
         state.put("selections", jdbc.queryForList("SELECT * FROM work_role_selections ORDER BY user_id"));
         return state;
-    }
-
-    private static void assertCode(HttpResponse<String> response, int status, String code) {
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
-        assertThat(HttpTestClient.json(response)).containsEntry("code", code);
     }
 }

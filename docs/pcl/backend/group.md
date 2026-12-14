@@ -36,7 +36,7 @@
 | `backend/src/test/java/cherry/mastersmith/group/web/GroupSecretLeakIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/group/web/GroupAdminMetricsIT.java` | [IT] |
 
-`testsupport/`（`GroupActors`・`GroupApi`・`GroupFixtures`・`TestGroupBarrier`・`TestGroupDeletionGuard`・`UncommittedWrite`・`ConnectionHoldRecorder`）はテストの部品のため表にしない。
+`testsupport/`（`GroupApi`・`GroupFixtures`・`TestGroupBarrier`・`TestGroupDeletionGuard`・`ConnectionHoldRecorder`）はテストの部品のため表にしない。
 
 ## 表の目次
 

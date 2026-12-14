@@ -58,8 +58,8 @@ class PgTestBoundaryArchitectureTest {
 
     /** H2 向けの既存のテストの部品（PostgreSQL のテストは依存しない）。 */
     private static final Set<String> H2_ONLY_HELPERS = Set.of(
-            "cherry.mastersmith.auth.testsupport.H2SessionWaits",
-            "cherry.mastersmith.common.testsupport.H2BlockedSessions",
+            "cherry.mastersmith.common.testsupport.H2SessionWaits",
+            "cherry.mastersmith.common.testsupport.RowLockWaitBarrier",
             "cherry.mastersmith.role.testsupport.RoleFixtures",
             "cherry.mastersmith.role.testsupport.FailingSettingTrigger",
             "cherry.mastersmith.useradmin.testsupport.UserAdminFixtures",

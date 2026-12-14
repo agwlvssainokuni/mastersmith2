@@ -20,12 +20,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.group.testsupport.GroupActors;
-import cherry.mastersmith.group.testsupport.GroupActors.Actor;
 import cherry.mastersmith.group.testsupport.GroupApi;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.group.testsupport.TestGroupBarrier;
 import cherry.mastersmith.group.testsupport.TestGroupDeletionGuard;
+import cherry.mastersmith.role.testsupport.RoleActors;
+import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.user.service.UserAccountService;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
@@ -65,7 +65,7 @@ class GroupAdminMetricsIT {
     @DisplayName("requests of the seven endpoints are recorded under the path templates without ids")
     void uriTemplates() {
         GroupApi api = new GroupApi(port);
-        GroupActors actors = new GroupActors(userAccountService, revocationService, transactionManager, port);
+        RoleActors actors = new RoleActors(userAccountService, revocationService, transactionManager, port);
         Actor admin = actors.admin();
         Actor user = actors.user("見本 指標");
         long groupId = ((Number) HttpTestClient.json(api.create(admin.token(), GroupFixtures.uniqueName("指標")))

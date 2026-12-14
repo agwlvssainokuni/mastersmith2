@@ -15,15 +15,13 @@
  */
 package cherry.mastersmith.internaldb.testsupport;
 
+import cherry.mastersmith.common.testsupport.ContainerRuntimeRequirement;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
-import org.opentest4j.TestAbortedException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.testcontainers.DockerClientFactory;
 
 /**
- * 内部DB の PostgreSQL の結合テストのクラスの前に、コンテナの実行環境（Docker）に届くかを確かめる JUnit 5 の拡張（BR6.4）。
+ * 内部DB の PostgreSQL の結合テストのクラスの前に、コンテナの実行環境（Docker）に届くかを確かめる JUnit 5 の拡張（BR6.4）。判定の
+ * 仕組みは {@link ContainerRuntimeRequirement} に置き、ここでは内部DB の PostgreSQL のテストの文を渡す。
  *
  * <ul>
  *   <li>届く: そのまま進む。
@@ -37,15 +35,16 @@ public class InternalDbPostgresRuntimeCheck implements BeforeAllCallback {
     public static final String SKIP_MESSAGE = "コンテナの実行環境が無いため内部DB の PostgreSQL のテストを飛ばした。この状態では統合しない（colima を起動してやり直す）";
 
     /** 飛ばさずに失敗させることを求めるシステムプロパティの名前。 */
-    public static final String REQUIRE_PROPERTY = "mastersmith.requireContainerRuntime";
+    public static final String REQUIRE_PROPERTY = ContainerRuntimeRequirement.REQUIRE_PROPERTY;
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(InternalDbPostgresRuntimeCheck.class);
+    private static final ContainerRuntimeRequirement REQUIREMENT = new ContainerRuntimeRequirement(
+            InternalDbPostgresRuntimeCheck.class,
+            SKIP_MESSAGE,
+            "CI ではコンテナの実行環境が必要です。内部DB の PostgreSQL のテストを飛ばさずに失敗させます");
 
     @Override
     public void beforeAll(ExtensionContext context) {
-        decide(
-                DockerClientFactory.instance().isDockerAvailable(),
-                requiresContainerRuntime(System.getenv("CI"), System.getProperty(REQUIRE_PROPERTY)));
+        REQUIREMENT.check();
     }
 
     /**
@@ -56,7 +55,7 @@ public class InternalDbPostgresRuntimeCheck implements BeforeAllCallback {
      * @return どちらかが {@code true}（大文字と小文字を問わない）なら {@code true}
      */
     static boolean requiresContainerRuntime(String ciEnv, String requireProperty) {
-        return "true".equalsIgnoreCase(ciEnv) || "true".equalsIgnoreCase(requireProperty);
+        return ContainerRuntimeRequirement.requiresContainerRuntime(ciEnv, requireProperty);
     }
 
     /**
@@ -66,14 +65,6 @@ public class InternalDbPostgresRuntimeCheck implements BeforeAllCallback {
      * @param required コンテナの実行環境を必ず求めるか
      */
     static void decide(boolean dockerAvailable, boolean required) {
-        if (dockerAvailable) {
-            return;
-        }
-        if (required) {
-            throw new IllegalStateException("CI ではコンテナの実行環境が必要です。内部DB の PostgreSQL のテストを飛ばさずに失敗させます");
-        }
-        LOGGER.warn(SKIP_MESSAGE);
-        System.err.println("警告: " + SKIP_MESSAGE);
-        throw new TestAbortedException(SKIP_MESSAGE);
+        REQUIREMENT.decide(dockerAvailable, required);
     }
 }

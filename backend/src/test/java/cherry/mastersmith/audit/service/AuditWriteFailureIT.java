@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.audit.service;
 
+import static cherry.mastersmith.common.testsupport.LogEvents.keyValues;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.qos.logback.classic.Level;
@@ -34,13 +35,11 @@ import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.slf4j.event.KeyValuePair;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
@@ -80,13 +79,6 @@ class AuditWriteFailureIT {
         users = new AdminTestUsers(userAccountService, port);
         repository.mode(Mode.NONE);
         repository.takeSaveCalls();
-    }
-
-    private static Map<String, Object> keyValues(ILoggingEvent event) {
-        List<KeyValuePair> pairs = event.getKeyValuePairs();
-        return pairs == null
-                ? Map.of()
-                : pairs.stream().collect(Collectors.toMap(pair -> pair.key, pair -> String.valueOf(pair.value)));
     }
 
     /** 応答を比べられる形にする（要求ごとに変わるトレースIDだけを除く）。 */

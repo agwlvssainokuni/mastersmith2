@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.user.service;
 
+import static cherry.mastersmith.common.testsupport.LogEvents.keyValues;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -38,15 +39,12 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
-import org.slf4j.event.KeyValuePair;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataAccessResourceFailureException;
 
@@ -62,12 +60,6 @@ class InitialAdminInitializerTest {
 
     private static String render(ILoggingEvent event) {
         return event.getFormattedMessage() + " " + event.getKeyValuePairs();
-    }
-
-    /** ログのキー・値をキーの名前で引けるようにする。 */
-    private static Map<String, Object> keyValues(ILoggingEvent event) {
-        List<KeyValuePair> pairs = event.getKeyValuePairs() == null ? List.of() : event.getKeyValuePairs();
-        return pairs.stream().collect(Collectors.toMap(pair -> pair.key, pair -> String.valueOf(pair.value)));
     }
 
     /**

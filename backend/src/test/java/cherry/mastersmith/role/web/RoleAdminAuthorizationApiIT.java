@@ -209,7 +209,8 @@ class RoleAdminAuthorizationApiIT {
                 api.clear(
                         token,
                         roleId,
-                        RoleApi.json(Map.of("targets", List.of(Map.of("schemaName", "SALES", "tableName", "GONE")))));
+                        HttpTestClient.toJson(
+                                Map.of("targets", List.of(Map.of("schemaName", "SALES", "tableName", "GONE")))));
             case ASSIGNMENTS -> api.assignments(token, roleId);
             case ASSIGN_USER -> api.assignUser(token, roleId, freeUser);
             case ASSIGN_GROUP -> api.assignGroup(token, roleId, freeGroup);

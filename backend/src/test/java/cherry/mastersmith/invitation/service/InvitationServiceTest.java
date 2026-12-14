@@ -28,6 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import cherry.mastersmith.common.testsupport.RecordingTransactionManager;
 import cherry.mastersmith.common.web.MastersmithWebProperties;
 import cherry.mastersmith.invitation.domain.Invitation;
 import cherry.mastersmith.invitation.domain.InvitationCancelledEvent;
@@ -64,7 +65,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.SimpleTransactionStatus;
 import org.springframework.util.unit.DataSize;
 
 /**
@@ -99,8 +99,7 @@ class InvitationServiceTest {
                         Duration.ofHours(24), Duration.ofDays(90), new InvitationProperties.Cleanup("-")),
                 new MastersmithWebProperties(baseUrl, false, DataSize.ofMegabytes(1)),
                 sender);
-        PlatformTransactionManager manager = mock(PlatformTransactionManager.class);
-        when(manager.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
+        PlatformTransactionManager manager = new RecordingTransactionManager();
         return new InvitationService(
                 repository,
                 users,

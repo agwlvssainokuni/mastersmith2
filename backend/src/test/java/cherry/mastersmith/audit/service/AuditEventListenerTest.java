@@ -15,6 +15,8 @@
  */
 package cherry.mastersmith.audit.service;
 
+import static cherry.mastersmith.common.testsupport.LogEvents.keyValueObjects;
+import static cherry.mastersmith.common.testsupport.LogEvents.keyValues;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
@@ -54,8 +56,6 @@ import cherry.mastersmith.useradmin.domain.AdminOperation;
 import cherry.mastersmith.useradmin.domain.UserAdminAuditEvent;
 import cherry.mastersmith.useradmin.domain.UserAdminAuditFailure;
 import java.time.Instant;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.LongSupplier;
@@ -63,7 +63,6 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.slf4j.event.KeyValuePair;
 
 /** 受け取りと記録の単体テスト（BR1.1〜BR1.3、BR3.1、BR3.2、NFR10.1、NFR10.3）。 */
 class AuditEventListenerTest {
@@ -99,23 +98,6 @@ class AuditEventListenerTest {
 
     private static AdminAccessDeniedEvent accessDenied() {
         return AdminAccessDeniedEvent.of(OCCURRED_AT, AccessDeniedReason.NOT_ADMIN, EMAIL, "/api/admin/check", CLIENT);
-    }
-
-    /** 文字列にせずに値のまま並べる（列挙の型まで確かめるため。値は null でもよい）。 */
-    private static Map<String, Object> rawKeyValues(ILoggingEvent event) {
-        Map<String, Object> values = new HashMap<>();
-        List<KeyValuePair> pairs = event.getKeyValuePairs();
-        if (pairs != null) {
-            pairs.forEach(pair -> values.put(pair.key, pair.value));
-        }
-        return values;
-    }
-
-    private static Map<String, Object> keyValues(ILoggingEvent event) {
-        List<KeyValuePair> pairs = event.getKeyValuePairs();
-        return pairs == null
-                ? Map.of()
-                : pairs.stream().collect(Collectors.toMap(pair -> pair.key, pair -> String.valueOf(pair.value)));
     }
 
     private AuditEvent captureRecorded() {
@@ -181,7 +163,7 @@ class AuditEventListenerTest {
             listener().onAdminAccessDeniedEvent(accessDenied());
 
             assertThat(logs.list()).hasSize(1);
-            Map<String, Object> fields = keyValues(logs.list().getFirst());
+            Map<String, String> fields = keyValues(logs.list().getFirst());
             assertThat(fields)
                     .containsEntry("auditEventType", "ACCESS_DENIED")
                     .containsEntry("result", "FAILURE")
@@ -345,7 +327,7 @@ class AuditEventListenerTest {
             ILoggingEvent error = logs.list().getFirst();
             assertThat(error.getLevel()).isEqualTo(Level.ERROR);
             assertThat(error.getMessage()).isEqualTo(AuditEventListener.FAILURE_MESSAGE);
-            Map<String, Object> fields = keyValues(error);
+            Map<String, String> fields = keyValues(error);
             assertThat(fields)
                     .containsEntry("auditEventType", "PASSWORD_CHANGED")
                     .containsEntry("result", "SUCCESS")
@@ -598,7 +580,7 @@ class AuditEventListenerTest {
             assertThat(logs.list())
                     .hasSize(2)
                     .allSatisfy(logged -> assertThat(logged.getLevel()).isEqualTo(Level.ERROR));
-            Map<String, Object> fields = keyValues(logs.list().getFirst());
+            Map<String, String> fields = keyValues(logs.list().getFirst());
             assertThat(fields)
                     .containsEntry("auditEventType", "USER_ADMIN_GRANTED")
                     .containsEntry("actorUserId", "3")
@@ -663,7 +645,7 @@ class AuditEventListenerTest {
             assertThat(logs.list()).singleElement().satisfies(error -> {
                 assertThat(error.getLevel()).isEqualTo(Level.ERROR);
                 assertThat(error.getMessage()).isEqualTo(AuditEventListener.FAILURE_MESSAGE);
-                Map<String, Object> values = rawKeyValues(error);
+                Map<String, Object> values = keyValueObjects(error);
                 assertThat(values.get("auditEventType")).isEqualTo(AuditEventType.USER_SUSPENDED);
                 assertThat(values.get("result")).isEqualTo(AuditResult.FAILURE);
                 assertThat(values.get("failureReason")).isEqualTo(AuditFailureReason.LAST_ACTIVE_ADMIN);
@@ -691,7 +673,7 @@ class AuditEventListenerTest {
             assertThatCode(() -> listener().onUserAdminAuditEvent(event)).doesNotThrowAnyException();
 
             assertThat(logs.list()).singleElement().satisfies(error -> {
-                Map<String, Object> values = rawKeyValues(error);
+                Map<String, Object> values = keyValueObjects(error);
                 assertThat(values.get("auditEventType")).isEqualTo(AuditEventType.LOGIN_FAILURES_RESET);
                 assertThat(values.get("result")).isEqualTo(AuditResult.SUCCESS);
                 assertThat(values).containsEntry("failureReason", null);

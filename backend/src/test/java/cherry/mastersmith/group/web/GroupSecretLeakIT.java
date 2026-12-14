@@ -21,12 +21,12 @@ import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
-import cherry.mastersmith.group.testsupport.GroupActors;
-import cherry.mastersmith.group.testsupport.GroupActors.Actor;
 import cherry.mastersmith.group.testsupport.GroupApi;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.group.testsupport.TestGroupBarrier;
 import cherry.mastersmith.group.testsupport.TestGroupDeletionGuard;
+import cherry.mastersmith.role.testsupport.RoleActors;
+import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
 import java.util.List;
@@ -78,7 +78,7 @@ class GroupSecretLeakIT {
     @DisplayName("with TRACE, reading the detail and adding and removing members leak no member email or display name")
     void noPersonalValuesInTheLog(CapturedOutput output) {
         GroupApi api = new GroupApi(port);
-        GroupActors actors = new GroupActors(userAccountService, revocationService, transactionManager, port);
+        RoleActors actors = new RoleActors(userAccountService, revocationService, transactionManager, port);
         Actor admin = actors.admin();
         Actor taro = actors.user("漏えい 確かめ 太郎");
         Actor hanako = actors.user("漏えい 確かめ 花子");
@@ -114,7 +114,7 @@ class GroupSecretLeakIT {
                 taro.email().toUpperCase(Locale.ROOT),
                 "漏えい 確かめ 太郎",
                 "漏えい 確かめ 花子",
-                GroupActors.PASSWORD);
+                RoleActors.PASSWORD);
         for (HttpResponse<String> response : responses) {
             assertThat(response.body())
                     .doesNotContain("$2a$")

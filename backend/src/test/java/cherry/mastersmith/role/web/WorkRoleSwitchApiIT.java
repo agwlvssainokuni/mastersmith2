@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.role.web;
 
+import static cherry.mastersmith.common.testsupport.ProblemAssertions.assertCode;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
@@ -87,11 +88,6 @@ class WorkRoleSwitchApiIT {
         groups = new GroupFixtures(users, jdbc);
         admin = actors.admin();
         RoleDslFixture.install(holder, RoleDslFixture.sample());
-    }
-
-    private static void assertCode(HttpResponse<String> response, int status, String code) {
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
-        assertThat(HttpTestClient.json(response)).containsEntry("code", code);
     }
 
     @SuppressWarnings("unchecked")

@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.audit.service;
 
+import static cherry.mastersmith.common.testsupport.LogEvents.keyValues;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.qos.logback.classic.Level;
@@ -31,14 +32,11 @@ import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.slf4j.event.KeyValuePair;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
@@ -97,18 +95,11 @@ class UserAdminAuditWriteFailureIT {
         return jdbc.queryForObject("SELECT email FROM users WHERE user_id = ?", String.class, userId);
     }
 
-    private static Map<String, Object> keyValues(ILoggingEvent event) {
-        List<KeyValuePair> pairs = event.getKeyValuePairs();
-        return pairs == null
-                ? Map.of()
-                : pairs.stream().collect(Collectors.toMap(pair -> pair.key, pair -> String.valueOf(pair.value)));
-    }
-
     private void assertOneErrorWithoutPersonalValues(LogEvents logs, long target, String operation, String result) {
         assertThat(logs.list()).hasSize(1);
         ILoggingEvent error = logs.list().getFirst();
         assertThat(error.getLevel()).isEqualTo(Level.ERROR);
-        Map<String, Object> fields = keyValues(error);
+        Map<String, String> fields = keyValues(error);
         assertThat(fields)
                 .containsEntry("auditEventType", operation)
                 .containsEntry("result", result)

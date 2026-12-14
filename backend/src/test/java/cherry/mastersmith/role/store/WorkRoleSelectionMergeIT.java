@@ -18,7 +18,7 @@ package cherry.mastersmith.role.store;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.common.testsupport.CommittableWrite;
-import cherry.mastersmith.common.testsupport.H2BlockedSessions;
+import cherry.mastersmith.common.testsupport.H2SessionWaits;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
@@ -135,7 +135,7 @@ class WorkRoleSelectionMergeIT {
                 earlierRole,
                 AT)) {
             Future<RoleStoreOutcome<Void>> later = executor.submit(() -> saveInTransaction(userId, laterRole));
-            H2BlockedSessions.awaitBlocked(TestDatabase.url(tempDir), AWAIT);
+            H2SessionWaits.awaitAnyBlocked(TestDatabase.url(tempDir), AWAIT);
             earlier.commit();
             outcome = later.get(AWAIT.toSeconds(), TimeUnit.SECONDS);
         }
@@ -165,7 +165,7 @@ class WorkRoleSelectionMergeIT {
                 earlierRole,
                 userId)) {
             Future<RoleStoreOutcome<Void>> later = executor.submit(() -> saveInTransaction(userId, laterRole));
-            H2BlockedSessions.awaitBlocked(TestDatabase.url(tempDir), AWAIT);
+            H2SessionWaits.awaitAnyBlocked(TestDatabase.url(tempDir), AWAIT);
             earlier.commit();
             outcome = later.get(AWAIT.toSeconds(), TimeUnit.SECONDS);
         }

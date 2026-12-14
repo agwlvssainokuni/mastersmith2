@@ -26,6 +26,7 @@ import static org.mockito.Mockito.when;
 
 import ch.qos.logback.classic.Level;
 import cherry.mastersmith.common.testsupport.LogEvents;
+import cherry.mastersmith.common.testsupport.RecordingTransactionManager;
 import cherry.mastersmith.common.web.MastersmithWebProperties;
 import cherry.mastersmith.invitation.repository.InvitationRepository;
 import cherry.mastersmith.mail.service.MailSender;
@@ -37,7 +38,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.SimpleTransactionStatus;
 import org.springframework.util.unit.DataSize;
 
 /** 招待の定期の削除の単体テスト（BR11.1、NFR9.10）。 */
@@ -51,8 +51,7 @@ class InvitationCleanupJobTest {
 
     @BeforeEach
     void setUp() {
-        PlatformTransactionManager manager = mock(PlatformTransactionManager.class);
-        when(manager.getTransaction(any())).thenAnswer(invocation -> new SimpleTransactionStatus());
+        PlatformTransactionManager manager = new RecordingTransactionManager();
         InvitationSettings settings = new InvitationSettings(
                 new InvitationProperties(
                         Duration.ofHours(24), Duration.ofDays(90), new InvitationProperties.Cleanup("-")),

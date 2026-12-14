@@ -88,11 +88,6 @@ class RoleSelfOperationIT {
         RoleDslFixture.install(holder, RoleDslFixture.sample());
     }
 
-    private static void assertCode(HttpResponse<String> response, int status, String code) {
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
-        assertThat(HttpTestClient.json(response)).containsEntry("code", code);
-    }
-
     @SuppressWarnings("unchecked")
     private static List<Map<String, Object>> jsonList(HttpResponse<String> response) {
         return tools.jackson.databind.json.JsonMapper.shared().readValue(response.body(), List.class);

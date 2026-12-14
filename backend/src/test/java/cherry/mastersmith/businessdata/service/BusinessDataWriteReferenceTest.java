@@ -17,6 +17,7 @@ package cherry.mastersmith.businessdata.service;
 
 import static cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture.column;
 import static cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture.table;
+import static cherry.mastersmith.common.testsupport.LogEvents.keyValueObjects;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
@@ -65,7 +66,6 @@ import cherry.mastersmith.role.domain.PermissionValues;
 import cherry.mastersmith.role.domain.WorkRoleRef;
 import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -290,12 +290,6 @@ class BusinessDataWriteReferenceTest {
 
     private static BusinessDataFieldError error(String column, BusinessDataFieldErrorReason reason) {
         return new BusinessDataFieldError(column, reason);
-    }
-
-    private static Map<String, Object> keyValues(ILoggingEvent event) {
-        Map<String, Object> values = new HashMap<>();
-        event.getKeyValuePairs().forEach(pair -> values.put(pair.key, pair.value));
-        return values;
     }
 
     @Test
@@ -545,7 +539,7 @@ class BusinessDataWriteReferenceTest {
                                 "vendorCode",
                                 "exceptionClass",
                                 "budgetExceeded");
-                Map<String, Object> keys = keyValues(event);
+                Map<String, Object> keys = keyValueObjects(event);
                 assertThat(keys.get("purpose")).isEqualTo("REFERENCE");
                 assertThat(String.valueOf(keys.get("stage"))).isEqualTo("CHECK");
                 assertThat(String.valueOf(keys.get("reason"))).isEqualTo("TIMEOUT");
@@ -577,8 +571,8 @@ class BusinessDataWriteReferenceTest {
 
             assertThat(rejected(result).rejection()).isEqualTo(WriteRejection.TARGET_DB_TIMEOUT);
             assertThat(logs.list()).singleElement().satisfies(event -> {
-                assertThat(keyValues(event).get("budgetExceeded")).isEqualTo(true);
-                assertThat(keyValues(event)).doesNotContainKeys("sqlState", "vendorCode", "exceptionClass");
+                assertThat(keyValueObjects(event).get("budgetExceeded")).isEqualTo(true);
+                assertThat(keyValueObjects(event)).doesNotContainKeys("sqlState", "vendorCode", "exceptionClass");
             });
         }
         assertThat(specKinds()).as("残り 0.7 秒で3つ目の check を流さない").hasSize(3);
@@ -598,8 +592,8 @@ class BusinessDataWriteReferenceTest {
 
             assertThat(rejected(result).rejection()).isEqualTo(WriteRejection.TARGET_DB_UNAVAILABLE);
             assertThat(logs.list()).singleElement().satisfies(event -> {
-                assertThat(String.valueOf(keyValues(event).get("stage"))).isEqualTo("BORROW");
-                assertThat(keyValues(event)).containsKey("sqlState");
+                assertThat(String.valueOf(keyValueObjects(event).get("stage"))).isEqualTo("BORROW");
+                assertThat(keyValueObjects(event)).containsKey("sqlState");
             });
         }
         ports.readAccess.mode = FakeBusinessDataPorts.Mode.NOT_CONFIGURED;
@@ -609,7 +603,7 @@ class BusinessDataWriteReferenceTest {
             assertThat(rejected(result).rejection()).isEqualTo(WriteRejection.TARGET_DB_UNAVAILABLE);
             assertThat(logs.list())
                     .singleElement()
-                    .satisfies(event -> assertThat(keyValues(event).keySet())
+                    .satisfies(event -> assertThat(keyValueObjects(event).keySet())
                             .containsExactlyInAnyOrder("purpose", "stage", "reason", "budgetExceeded"));
         }
         assertThat(writes()).isZero();
@@ -633,9 +627,9 @@ class BusinessDataWriteReferenceTest {
             assertThat(rejected(unavailable).rejection()).isEqualTo(WriteRejection.TARGET_DB_UNAVAILABLE);
             assertThat(logs.list())
                     .singleElement()
-                    .satisfies(
-                            event -> assertThat(String.valueOf(keyValues(event).get("stage")))
-                                    .isEqualTo("PREVIOUS_ROW"));
+                    .satisfies(event -> assertThat(
+                                    String.valueOf(keyValueObjects(event).get("stage")))
+                            .isEqualTo("PREVIOUS_ROW"));
         }
         assertThat(rejected(mismatch).rejection()).isEqualTo(WriteRejection.TARGET_DB_MISMATCH);
     }
@@ -651,7 +645,7 @@ class BusinessDataWriteReferenceTest {
         try (LogEvents logs = LogEvents.capture(BusinessDataWriteService.class)) {
             assertThatThrownBy(() -> update(body("team_id", "7"))).isInstanceOf(BusinessDataUnexpectedException.class);
             assertThat(logs.list()).singleElement().satisfies(event -> {
-                Map<String, Object> keys = keyValues(event);
+                Map<String, Object> keys = keyValueObjects(event);
                 assertThat(String.valueOf(keys.get("stage"))).isEqualTo("PREVIOUS_ROW");
                 assertThat(String.valueOf(keys.get("reason"))).isEqualTo("UNEXPECTED");
                 assertThat(keys.get("exceptionClass")).isEqualTo("java.lang.IllegalStateException");
@@ -690,7 +684,7 @@ class BusinessDataWriteReferenceTest {
                     .extracting(p -> p.key)
                     .containsExactly("purpose", "stage", "reason", "budgetExceeded");
         }
-        Map<String, Object> keys = keyValues(event);
+        Map<String, Object> keys = keyValueObjects(event);
         assertThat(keys.get("purpose")).isEqualTo("REFERENCE");
         assertThat(String.valueOf(keys.get("stage"))).isEqualTo(stage);
         assertThat(String.valueOf(keys.get("reason"))).isEqualTo("UNEXPECTED");

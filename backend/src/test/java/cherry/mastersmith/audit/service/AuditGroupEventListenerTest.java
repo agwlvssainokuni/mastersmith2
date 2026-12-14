@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.audit.service;
 
+import static cherry.mastersmith.common.testsupport.LogEvents.keyValueObjects;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
@@ -26,7 +27,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.spi.ILoggingEvent;
 import cherry.mastersmith.audit.domain.AuditEvent;
 import cherry.mastersmith.audit.domain.AuditEventType;
 import cherry.mastersmith.audit.domain.AuditFailureReason;
@@ -39,8 +39,6 @@ import cherry.mastersmith.group.domain.GroupOperation;
 import cherry.mastersmith.user.domain.RequestOrigin;
 import java.lang.reflect.Method;
 import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.function.LongSupplier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -62,14 +60,6 @@ class AuditGroupEventListenerTest {
     private AuditEventListener listener() {
         when(nanoTime.getAsLong()).thenReturn(0L, 1_000_000L);
         return new AuditEventListener(recorder, nanoTime);
-    }
-
-    private static Map<String, Object> keyValues(ILoggingEvent event) {
-        Map<String, Object> values = new HashMap<>();
-        if (event.getKeyValuePairs() != null) {
-            event.getKeyValuePairs().forEach(pair -> values.put(pair.key, pair.value));
-        }
-        return values;
     }
 
     @Test
@@ -125,7 +115,7 @@ class AuditGroupEventListenerTest {
 
             assertThat(logs.list()).singleElement().satisfies(error -> {
                 assertThat(error.getLevel()).isEqualTo(Level.ERROR);
-                assertThat(keyValues(error))
+                assertThat(keyValueObjects(error))
                         .containsEntry("auditEventType", AuditEventType.GROUP_MEMBER_ADDED)
                         .containsEntry("result", AuditResult.SUCCESS)
                         .containsEntry("actorUserId", 1L)
@@ -156,7 +146,7 @@ class AuditGroupEventListenerTest {
 
             assertThat(logs.list())
                     .singleElement()
-                    .satisfies(error -> assertThat(keyValues(error))
+                    .satisfies(error -> assertThat(keyValueObjects(error))
                             .containsEntry("failureReason", AuditFailureReason.GROUP_NAME_DUPLICATE)
                             .doesNotContainKeys("targetGroupId", "targetRoleId", "targetUserId")
                             .containsEntry("detail", "{\"name\":\"Sales\"}"));
@@ -172,7 +162,7 @@ class AuditGroupEventListenerTest {
             verify(recorder, never()).record(any());
             assertThat(logs.list()).singleElement().satisfies(error -> {
                 assertThat(error.getLevel()).isEqualTo(Level.ERROR);
-                assertThat(keyValues(error))
+                assertThat(keyValueObjects(error))
                         .containsEntry("actorUserId", null)
                         .containsEntry("auditEventType", null)
                         .doesNotContainKeys("targetGroupId", "targetRoleId", "targetUserId", "detail");
@@ -200,7 +190,7 @@ class AuditGroupEventListenerTest {
             verify(recorder, never()).record(any());
             assertThat(logs.list()).singleElement().satisfies(error -> {
                 assertThat(error.getLevel()).isEqualTo(Level.ERROR);
-                assertThat(keyValues(error))
+                assertThat(keyValueObjects(error))
                         .containsEntry("auditEventType", AuditEventType.GROUP_MEMBER_REMOVED)
                         .containsEntry("result", AuditResult.SUCCESS)
                         .containsEntry("actorUserId", 1L)
@@ -208,7 +198,8 @@ class AuditGroupEventListenerTest {
                         .containsEntry("targetGroupId", 70L)
                         .containsEntry("exceptionType", IllegalArgumentException.class.getName())
                         .doesNotContainKey("targetRoleId");
-                assertThat((String) keyValues(error).get("detail")).hasSizeGreaterThan(AuditEvent.MAX_DETAIL_LENGTH);
+                assertThat((String) keyValueObjects(error).get("detail"))
+                        .hasSizeGreaterThan(AuditEvent.MAX_DETAIL_LENGTH);
             });
         }
     }
@@ -233,7 +224,7 @@ class AuditGroupEventListenerTest {
             verify(recorder, never()).record(any());
             assertThat(logs.list())
                     .singleElement()
-                    .satisfies(error -> assertThat(keyValues(error))
+                    .satisfies(error -> assertThat(keyValueObjects(error))
                             .containsEntry("auditEventType", AuditEventType.GROUP_DELETED)
                             .containsEntry("result", AuditResult.FAILURE)
                             .containsEntry("failureReason", AuditFailureReason.GROUP_IN_USE)

@@ -13,25 +13,38 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package cherry.mastersmith.auth.testsupport;
+package cherry.mastersmith.common.testsupport;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Duration;
 import java.util.Objects;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.BooleanSupplier;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 組み込みの H2 で、ある文が実行中のまま（行の排他の確定を待っている）であることを、上限の時間つきで確かめるテストの手伝い。
+ * 組み込みの H2 で、ある文が実行中のまま（行の排他の確定を待っている）であることや、別の接続の待ち（排他の待ち）が始まったことを、
+ * 上限の時間つきで確かめるテストの手伝い。
  *
- * <p>H2 のセッションの一覧（{@code INFORMATION_SCHEMA.SESSIONS}）の実行中の文（{@code EXECUTING_STATEMENT}）を、別の接続から
- * 見回す。実時刻の sleep に頼らず、{@link Thread#onSpinWait()} で見回す。消した V8 の移行のテストにあった待ちの確かめ（文の
- * 絞り込み・接続・上限の時間が固定）を、引数で渡す形に書き直したもの。
+ * <p>H2 のセッションの一覧（{@code INFORMATION_SCHEMA.SESSIONS}）の実行中の文（{@code EXECUTING_STATEMENT}）と待ちの相手
+ * （{@code BLOCKER_ID}）を見回す。合否は経過の時間ではなく、文が実行中になったか・待ちに入ったかで決める。
  *
- * <p>接続の資格情報は、テストの内部DB の既定（利用者 {@code sa}、パスワードは空）を使う。
+ * <ul>
+ *   <li>{@link #awaitExecuting}・{@link #awaitBlocked(String, String, Duration, BooleanSupplier)}: 別の接続から、絞り込みに合う文を
+ *       {@link Thread#onSpinWait()} で見回す（消した V8 の移行のテストにあった待ちの確かめを、引数で渡す形に書き直したもの。もとは
+ *       {@code auth/testsupport} に置いていた）
+ *   <li>{@link #awaitAnyBlocked(String, Duration)}: 待ちに入った接続が 1 本以上あることを、短い一定の間隔で見回す（Intent
+ *       261114-internal-db-postgresql の U2。もとは {@code common/testsupport/H2BlockedSessions} の {@code awaitBlocked}）
+ *   <li>{@link #otherSessionExecuting(JdbcTemplate, String)}: アプリの DataSource から、自分以外のセッションで絞り込みに合う文が
+ *       実行中かを1回だけ調べる（機能ごとの待ち合わせの口が使う。{@link RowLockWaitBarrier}）
+ * </ul>
+ *
+ * <p>URL を受け取る口の接続の資格情報は、テストの内部DB の既定（利用者 {@code sa}、パスワードは空）を使う。
  */
 public final class H2SessionWaits {
 
@@ -47,7 +60,66 @@ public final class H2SessionWaits {
     private static final String BLOCKED = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SESSIONS"
             + " WHERE LOWER(EXECUTING_STATEMENT) LIKE LOWER(?) AND BLOCKER_ID IS NOT NULL";
 
+    /** 待ちに入った接続の数を数える問い合わせ。 */
+    private static final String COUNT_BLOCKED =
+            "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SESSIONS WHERE BLOCKER_ID IS NOT NULL";
+
+    /** 自分以外のセッションで、絞り込みに合う文が実行中の数を数える問い合わせ。 */
+    private static final String OTHER_EXECUTING =
+            "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SESSIONS WHERE LOWER(EXECUTING_STATEMENT) LIKE ?"
+                    + " AND SESSION_ID <> SESSION_ID()";
+
+    /** {@link #awaitAnyBlocked(String, Duration)} で調べる間隔。 */
+    private static final Duration POLL_INTERVAL = Duration.ofMillis(10);
+
     private H2SessionWaits() {}
+
+    /**
+     * 待ちに入った接続が現れるまで、上限つきで待つ（文は絞り込まない）。
+     *
+     * <p>待つのは「待ちに入った接続が 1 本以上ある」ことだけで、上限を超えても入らなければ {@link AssertionError} にする。調べる
+     * 間隔は短い一定の時間で、合否は経過の時間ではなく、待ちに入ったかで決める。
+     *
+     * @param url 接続の URL（{@code TestDatabase.url(dir)} の値）
+     * @param limit 待つ上限
+     * @throws SQLException 調べられなかったとき
+     * @throws AssertionError 上限までに待ちに入った接続が現れなかったとき
+     */
+    public static void awaitAnyBlocked(String url, Duration limit) throws SQLException {
+        Objects.requireNonNull(url, "url");
+        Objects.requireNonNull(limit, "limit");
+        long deadline = System.nanoTime() + limit.toNanos();
+        try (Connection connection = DriverManager.getConnection(url, USER, PASSWORD);
+                Statement statement = connection.createStatement()) {
+            while (true) {
+                try (ResultSet rows = statement.executeQuery(COUNT_BLOCKED)) {
+                    rows.next();
+                    if (rows.getInt(1) > 0) {
+                        return;
+                    }
+                }
+                if (System.nanoTime() - deadline > 0) {
+                    throw new AssertionError("待ちに入った接続が上限の時間までに現れなかった: " + limit);
+                }
+                LockSupport.parkNanos(POLL_INTERVAL.toNanos());
+            }
+        }
+    }
+
+    /**
+     * 自分以外のセッションで、絞り込みに合う文が実行中かを1回だけ調べる（待たない）。
+     *
+     * <p>絞り込みは引数で渡す（文の中に書くと、この問い合わせ自身の文が絞り込みに当たってしまうため）。自分のセッションは除く
+     * （Intent 260930-user-admin の B4 で直した）。
+     *
+     * @param jdbc 内部DB（アプリの DataSource）
+     * @param statementPattern 実行中の文の絞り込み（{@code LIKE} の型。小文字で書く）
+     * @return 1 件以上あれば真
+     */
+    public static boolean otherSessionExecuting(JdbcTemplate jdbc, String statementPattern) {
+        Integer count = jdbc.queryForObject(OTHER_EXECUTING, Integer.class, statementPattern);
+        return count != null && count > 0;
+    }
 
     /**
      * 絞り込みに合う文が実行中になるまで、上限の時間つきで待つ。

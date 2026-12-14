@@ -22,6 +22,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
+import cherry.mastersmith.common.testsupport.OperationGateBarrier.Gate;
+import cherry.mastersmith.common.testsupport.OperationGateBarrier.Point;
 import cherry.mastersmith.common.testsupport.RowLockHolder;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
@@ -36,8 +38,6 @@ import cherry.mastersmith.role.testsupport.RoleApi;
 import cherry.mastersmith.role.testsupport.RoleDslFixture;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.role.testsupport.TestRoleBarrier;
-import cherry.mastersmith.role.testsupport.TestRoleBarrier.Gate;
-import cherry.mastersmith.role.testsupport.TestRoleBarrier.Point;
 import cherry.mastersmith.user.repository.UserRepository;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
@@ -157,7 +157,7 @@ class RoleConnectionUsageIT {
                         () -> api.clear(
                                 admin.token(),
                                 roleId,
-                                RoleApi.json(Map.of(
+                                HttpTestClient.toJson(Map.of(
                                         "targets", List.of(Map.of("schemaName", "SALES", "tableName", "GONE"))))),
                         204))
                 .isEqualTo(2);

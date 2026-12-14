@@ -23,8 +23,10 @@ import java.util.Objects;
 
 /**
  * 別の接続で書き込みを未確定のまま持ち、好きな時に確定できるテストの手伝い（Intent 261114-internal-db-postgresql の U2。後から来た側が
- * 先の側の確定を待ってから進む形を、待ち合わせで確実に作るため）。{@code group/testsupport/UncommittedWrite} は確定の口を持たない
- * ため、既存の部品は書き換えずに別に置く。{@link #close()} は、確定していなければ巻き戻して放す。
+ * 先の側の確定を待ってから進む形を、待ち合わせで確実に作るため）。{@link #close()} は、確定していなければ巻き戻して放す。
+ *
+ * <p>確定せずに閉じれば、先の側を放さずに後の側を H2 の上限で切らせる形（{@code reliability-design.md} 4.2 の #7）にも使える。もとは
+ * その形だけの {@code group/testsupport/UncommittedWrite} を別に置いていたが、このクラスの一部と同じだったため1つにした。
  */
 public final class CommittableWrite implements AutoCloseable {
 

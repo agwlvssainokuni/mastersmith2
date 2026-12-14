@@ -17,10 +17,10 @@ package cherry.mastersmith.role.testsupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.testsupport.OperationGateBarrier.Gate;
+import cherry.mastersmith.common.testsupport.OperationGateBarrier.Point;
+import cherry.mastersmith.common.testsupport.OperationGateBarrier.Signal;
 import cherry.mastersmith.role.domain.RoleOperation;
-import cherry.mastersmith.role.testsupport.TestRoleBarrier.Gate;
-import cherry.mastersmith.role.testsupport.TestRoleBarrier.Point;
-import cherry.mastersmith.role.testsupport.TestRoleBarrier.Signal;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

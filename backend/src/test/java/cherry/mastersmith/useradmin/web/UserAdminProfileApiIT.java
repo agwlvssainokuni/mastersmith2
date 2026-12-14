@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.useradmin.web;
 
+import static cherry.mastersmith.common.testsupport.HttpTestClient.json;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
@@ -92,10 +93,6 @@ class UserAdminProfileApiIT {
     private int auditCount() {
         Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM audit_events", Integer.class);
         return count == null ? 0 : count;
-    }
-
-    private static Map<String, Object> json(HttpResponse<String> response) {
-        return HttpTestClient.json(response);
     }
 
     private static Map<String, Object> without(Map<String, Object> row, String... keys) {
@@ -223,7 +220,7 @@ class UserAdminProfileApiIT {
         body.put("consecutiveFailures", 0);
         body.put("userId", adminId);
 
-        HttpResponse<String> response = api.putProfileJson(admin, String.valueOf(userId), UserAdminApi.json(body));
+        HttpResponse<String> response = api.putProfileJson(admin, String.valueOf(userId), HttpTestClient.toJson(body));
 
         assertThat(response.statusCode()).isEqualTo(204);
         Map<String, Object> after = row(userId);

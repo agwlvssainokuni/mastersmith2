@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import cherry.mastersmith.common.persistence.RowLockFailures;
 import cherry.mastersmith.common.testsupport.CommittableWrite;
-import cherry.mastersmith.common.testsupport.H2BlockedSessions;
+import cherry.mastersmith.common.testsupport.H2SessionWaits;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dslmanage.domain.DslPreviewRef;
 import cherry.mastersmith.dslmanage.domain.DslSource;
@@ -122,7 +122,7 @@ class DslPreviewPlaceConcurrencyIT {
                 HASH_EARLIER,
                 OffsetDateTime.ofInstant(T0, ZoneOffset.UTC))) {
             Future<Integer> placing = executor.submit(() -> place(later, "version: 2 # later\n", HASH_LATER));
-            H2BlockedSessions.awaitBlocked(TestDatabase.url(tempDir), AWAIT);
+            H2SessionWaits.awaitAnyBlocked(TestDatabase.url(tempDir), AWAIT);
             held.commit();
             written = placing.get(AWAIT.toSeconds(), TimeUnit.SECONDS);
         }

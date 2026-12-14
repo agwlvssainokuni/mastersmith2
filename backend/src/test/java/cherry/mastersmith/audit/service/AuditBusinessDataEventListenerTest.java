@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.audit.service;
 
+import static cherry.mastersmith.common.testsupport.LogEvents.keyValueObjects;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
@@ -26,7 +27,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.spi.ILoggingEvent;
 import cherry.mastersmith.audit.domain.AuditEvent;
 import cherry.mastersmith.audit.domain.AuditEventFactory;
 import cherry.mastersmith.audit.domain.AuditEventType;
@@ -41,7 +41,6 @@ import cherry.mastersmith.common.testsupport.LogEvents;
 import java.lang.reflect.Method;
 import java.time.Instant;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.function.LongSupplier;
 import org.junit.jupiter.api.DisplayName;
@@ -83,14 +82,6 @@ class AuditBusinessDataEventListenerTest {
                 AuditDetailBuilder.build(Map.of("id", KEY_VALUE)),
                 NOW,
                 ORIGIN);
-    }
-
-    private static Map<String, Object> keyValues(ILoggingEvent event) {
-        Map<String, Object> values = new HashMap<>();
-        if (event.getKeyValuePairs() != null) {
-            event.getKeyValuePairs().forEach(pair -> values.put(pair.key, pair.value));
-        }
-        return values;
     }
 
     @Test
@@ -146,7 +137,7 @@ class AuditBusinessDataEventListenerTest {
             assertThat(logs.list()).singleElement().satisfies(error -> {
                 assertThat(error.getLevel()).isEqualTo(Level.ERROR);
                 assertThat(error.getThrowableProxy()).as("原因を載せない").isNull();
-                assertThat(keyValues(error))
+                assertThat(keyValueObjects(error))
                         .containsEntry("auditEventType", AuditEventType.BUSINESS_ROW_UPDATED)
                         .containsEntry("result", AuditResult.SUCCESS)
                         .containsEntry("actorUserId", 3L)
@@ -157,7 +148,7 @@ class AuditBusinessDataEventListenerTest {
                         .containsEntry("keyTruncated", false)
                         .containsEntry("exceptionType", IllegalStateException.class.getName())
                         .doesNotContainKey("detail");
-                assertThat(error.getFormattedMessage() + keyValues(error)).doesNotContain(KEY_VALUE);
+                assertThat(error.getFormattedMessage() + keyValueObjects(error)).doesNotContain(KEY_VALUE);
             });
         }
     }

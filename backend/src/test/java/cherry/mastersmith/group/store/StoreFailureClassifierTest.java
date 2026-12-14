@@ -15,18 +15,17 @@
  */
 package cherry.mastersmith.group.store;
 
+import static cherry.mastersmith.common.testsupport.LogEvents.keyValues;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.spi.ILoggingEvent;
 import cherry.mastersmith.common.testsupport.LogEvents;
 import cherry.mastersmith.group.store.StoreFailureClassifier.Kind;
 import jakarta.persistence.LockTimeoutException;
 import jakarta.persistence.PersistenceException;
 import java.sql.SQLException;
 import java.util.Map;
-import java.util.stream.Collectors;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -177,13 +176,6 @@ class StoreFailureClassifierTest {
                 assertThat(warn.getFormattedMessage()).doesNotContain(ROW_VALUE);
             });
         }
-    }
-
-    private static Map<String, String> keyValues(ILoggingEvent event) {
-        return event.getKeyValuePairs() == null
-                ? Map.of()
-                : event.getKeyValuePairs().stream()
-                        .collect(Collectors.toMap(pair -> pair.key, pair -> String.valueOf(pair.value)));
     }
 
     @Test
