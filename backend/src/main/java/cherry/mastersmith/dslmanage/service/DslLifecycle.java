@@ -43,6 +43,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.LongFunction;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -177,8 +179,7 @@ public class DslLifecycle {
      * @throws BusinessException 検証を通らない（422 {@code DSL_INVALID}。誤りの先頭100件と総数を持つ。保存しない）
      */
     public PreviewView submit(byte[] yamlBytes, DslSource source, DslRequestContext context) {
-        long start = metrics.start();
-        try {
+        return metered(DslOperation.SUBMIT, source, start -> {
             switch (dslReader.read(yamlBytes)) {
                 case DslReadResult.Invalid invalid -> {
                     String dslHash = dslReader.hash(yamlBytes);
@@ -193,12 +194,7 @@ public class DslLifecycle {
                     return view;
                 }
             }
-        } catch (BusinessException e) {
-            throw e;
-        } catch (RuntimeException e) {
-            metrics.record(DslOperation.SUBMIT, DslOutcome.FAILED, start, null, source);
-            throw e;
-        }
+        });
     }
 
     /**
@@ -214,8 +210,7 @@ public class DslLifecycle {
      *     {@code DSL_INVALID}。誤りの先頭100件と総数を持つ）。どちらもプレビューは変わらない
      */
     public PreviewView restore(UUID revisionId, DslRequestContext context) {
-        long start = metrics.start();
-        try {
+        return metered(DslOperation.RESTORE, DslSource.RESTORE, start -> {
             Optional<DslContent<DslAppliedRef>> found = store.findRevisionContent(revisionId);
             if (found.isEmpty()) {
                 metrics.record(DslOperation.RESTORE, DslOutcome.REJECTED, start, null, DslSource.RESTORE);
@@ -239,12 +234,7 @@ public class DslLifecycle {
                     return view;
                 }
             }
-        } catch (BusinessException e) {
-            throw e;
-        } catch (RuntimeException e) {
-            metrics.record(DslOperation.RESTORE, DslOutcome.FAILED, start, null, DslSource.RESTORE);
-            throw e;
-        }
+        });
     }
 
     /**
@@ -285,10 +275,7 @@ public class DslLifecycle {
         } else {
             DslContent<DslPreviewRef> content = store.findPreviewContent().orElseThrow(DslLifecycle::previewNotFound);
             ref = content.ref();
-            model = switch (dslReader.read(content.yamlBytes())) {
-                case DslReadResult.Valid valid -> valid.model();
-                case DslReadResult.Invalid invalid -> throw invalid(invalid.errors(), context);
-            };
+            model = readOrInvalid(content.yamlBytes(), context);
             cache.put(ref.previewId(), model);
         }
         return analysis.analyze(ref, user(ref.placedByUserId()), model, context.language(), true);
@@ -329,30 +316,15 @@ public class DslLifecycle {
      */
     public DslStatus apply(UUID previewId, DslRequestContext context) {
         long start = metrics.start();
-        DslModel checked;
-        try {
-            checked = checkBeforeApply(previewId, context);
-        } catch (BusinessException e) {
-            metrics.record(DslOperation.APPLY, DslOutcome.REJECTED, start, null, null);
-            throw e;
-        } catch (RuntimeException e) {
-            metrics.record(DslOperation.APPLY, DslOutcome.FAILED, start, null, null);
-            throw e;
-        }
-        DslAppliedRef applied;
-        try {
-            applied = store.apply(previewId, context.actorUserId(), clock.instant(), properties.historyLimit());
-        } catch (BusinessException e) {
-            metrics.record(DslOperation.APPLY, DslOutcome.REJECTED, start, null, null);
-            throw e;
-        } catch (ConcurrencyFailureException e) {
-            // 同時の適用で、プレビューの行の削除が相手の確定と競ったとき（巻き戻し済み）。
-            metrics.record(DslOperation.APPLY, DslOutcome.REJECTED, start, null, null);
-            throw new BusinessException(DslProblemTypes.DSL_PREVIEW_CHANGED);
-        } catch (RuntimeException e) {
-            metrics.record(DslOperation.APPLY, DslOutcome.FAILED, start, null, null);
-            throw e;
-        }
+        DslModel checked = rejectedOrFailed(start, () -> checkBeforeApply(previewId, context));
+        DslAppliedRef applied = rejectedOrFailed(start, () -> {
+            try {
+                return store.apply(previewId, context.actorUserId(), clock.instant(), properties.historyLimit());
+            } catch (ConcurrencyFailureException e) {
+                // 同時の適用で、プレビューの行の削除が相手の確定と競ったとき（巻き戻し済み）。
+                throw new BusinessException(DslProblemTypes.DSL_PREVIEW_CHANGED);
+            }
+        });
         // ここから先は確定の後（BR4.6）。事前に確かめたモデルを使い、履歴の本文を読み直さない（計画の D-4）。
         DslModel model = checked != null
                 ? checked
@@ -383,10 +355,7 @@ public class DslLifecycle {
         if (content.isEmpty() || !content.get().ref().previewId().equals(previewId)) {
             return null;
         }
-        return switch (dslReader.read(content.get().yamlBytes())) {
-            case DslReadResult.Valid valid -> valid.model();
-            case DslReadResult.Invalid invalid -> throw invalid(invalid.errors(), context);
-        };
+        return readOrInvalid(content.get().yamlBytes(), context);
     }
 
     /**
@@ -453,6 +422,64 @@ public class DslLifecycle {
         cache.put(ref.previewId(), model);
         publish(type, context, ref.dslHash(), source, null);
         return analysis.analyze(ref, user(context.actorUserId()), model, context.language(), false);
+    }
+
+    /**
+     * 投入・戻しの指標の共通の枠。業務の例外はそのまま投げ直し（成功・拒否の記録は本体が行う）、想定外の失敗だけを
+     * {@link DslOutcome#FAILED}（識別なし）として記録してから投げ直す。
+     *
+     * @param <T> 結果の型
+     * @param operation 操作
+     * @param source 出どころ（指標に載せる）
+     * @param body 本体（計測の始まりを受け取る）
+     * @return 本体の結果
+     */
+    private <T> T metered(DslOperation operation, DslSource source, LongFunction<T> body) {
+        long start = metrics.start();
+        try {
+            return body.apply(start);
+        } catch (BusinessException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            metrics.record(operation, DslOutcome.FAILED, start, null, source);
+            throw e;
+        }
+    }
+
+    /**
+     * 適用の確定までの手順を行い、失敗を指標に記録してから投げ直す。業務の例外は {@link DslOutcome#REJECTED}、想定外の失敗は
+     * {@link DslOutcome#FAILED} とする（どちらも識別・出どころなし）。
+     *
+     * @param <T> 結果の型
+     * @param start 計測の始まり
+     * @param step 手順
+     * @return 手順の結果
+     */
+    private <T> T rejectedOrFailed(long start, Supplier<T> step) {
+        try {
+            return step.get();
+        } catch (BusinessException e) {
+            metrics.record(DslOperation.APPLY, DslOutcome.REJECTED, start, null, null);
+            throw e;
+        } catch (RuntimeException e) {
+            metrics.record(DslOperation.APPLY, DslOutcome.FAILED, start, null, null);
+            throw e;
+        }
+    }
+
+    /**
+     * 保存した本文を今の検証で読む。通らなければ誤りの一覧の 422 {@code DSL_INVALID} にする。
+     *
+     * @param yamlBytes 本文
+     * @param context 要求の文脈
+     * @return モデル
+     * @throws BusinessException 今の検証を通らない（422 {@code DSL_INVALID}）
+     */
+    private DslModel readOrInvalid(byte[] yamlBytes, DslRequestContext context) {
+        return switch (dslReader.read(yamlBytes)) {
+            case DslReadResult.Valid valid -> valid.model();
+            case DslReadResult.Invalid invalid -> throw invalid(invalid.errors(), context);
+        };
     }
 
     /** U3 が作った本文（または確かめずに確定した版の本文）を読む。検証を通らないのは想定外の失敗。 */
