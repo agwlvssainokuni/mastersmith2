@@ -29,7 +29,7 @@ import type { GroupRow } from './api/types'
 import { DeleteConfirmDialog } from './DeleteConfirmDialog'
 import { GroupNameDialog } from './GroupNameDialog'
 import { GroupRowActions } from './GroupRowActions'
-import { useGroupAdminText } from './useGroupAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import { useGroupList } from './useGroupList'
 import './GroupListPage.css'
 
@@ -40,7 +40,7 @@ export interface GroupListPageProps {
 
 /** S6 グループの一覧 */
 export function GroupListPage({ api = groupAdminApi }: GroupListPageProps) {
-  const t = useGroupAdminText()
+  const t = useFeatureText()
   const reportForbidden = useAdminForbidden()
   const state = useGroupList({ api, t, reportForbidden })
   const headingId = useId()

@@ -31,7 +31,7 @@ import { DeleteConfirmDialog } from './DeleteConfirmDialog'
 import { roleAssignmentsPath } from './paths'
 import { RoleNameDialog } from './RoleNameDialog'
 import { RoleRowActions } from './RoleRowActions'
-import { useRoleAdminText } from './useRoleAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import { useRoleList } from './useRoleList'
 import './RoleListPage.css'
 
@@ -42,7 +42,7 @@ export interface RoleListPageProps {
 
 /** S3 ロールの一覧 */
 export function RoleListPage({ api = roleAdminApi }: RoleListPageProps) {
-  const t = useRoleAdminText()
+  const t = useFeatureText()
   const reportForbidden = useAdminForbidden()
   const state = useRoleList({ api, t, reportForbidden })
   const headingId = useId()

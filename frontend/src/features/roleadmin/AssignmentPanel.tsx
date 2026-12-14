@@ -24,7 +24,7 @@ import { useAdminForbidden } from '../../app/admin-forbidden/AdminForbiddenProvi
 import { roleAdminApi, type RoleAdminApi } from './api/roleAdminApi'
 import type { AssignedUser, AssignmentSource } from './api/types'
 import { CandidateDialog } from './CandidateDialog'
-import { useRoleAdminText, type RoleAdminText } from './useRoleAdminText'
+import { useFeatureText, type FeatureText } from '../../shared/i18n/useFeatureText'
 import { useRoleAssignments, type RemovalConfirm } from './useRoleAssignments'
 import './AssignmentPanel.css'
 
@@ -40,7 +40,7 @@ export interface AssignmentPanelProps {
 }
 
 /** 出どころの文字（「直接・グループ 営業部」） */
-export function sourcesText(sources: readonly AssignmentSource[], t: RoleAdminText): string {
+export function sourcesText(sources: readonly AssignmentSource[], t: FeatureText): string {
   return sources
     .map((source) =>
       source.kind === 'DIRECT'
@@ -64,7 +64,7 @@ function RemovalConfirmDialog({
   onConfirm: () => void
   onCancel: () => void
 }) {
-  const t = useRoleAdminText()
+  const t = useFeatureText()
   const cancelRef = useRef<HTMLButtonElement>(null)
   return (
     <Modal
@@ -103,7 +103,7 @@ export function AssignmentPanel({
   api = roleAdminApi,
   onMissing,
 }: AssignmentPanelProps) {
-  const t = useRoleAdminText()
+  const t = useFeatureText()
   const reportForbidden = useAdminForbidden()
   const state = useRoleAssignments({ api, roleId, roleName, reportForbidden, onMissing })
   const addUserRef = useRef<HTMLButtonElement>(null)

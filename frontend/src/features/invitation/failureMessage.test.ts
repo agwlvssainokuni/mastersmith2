@@ -18,7 +18,7 @@
 // `detail`・`title` は見ない。
 import { describe, expect, it } from 'vitest'
 import type { ApiError } from '../../shared/api-client/apiError'
-import { failureMessageKey, failureStatus, generalFailureKey, knownCode } from './failureMessage'
+import { failureMessageKey, generalFailureKey, knownCode } from './failureMessage'
 
 function response(status: number, code?: string, detail?: string): ApiError {
   const error: ApiError = code ? { kind: 'response', status, code } : { kind: 'response', status }
@@ -69,7 +69,6 @@ describe('failureMessage', () => {
   it('uses the general network message when no response came', () => {
     expect(failureMessageKey({ kind: 'network' })).toBe('invitation.errorGeneral.network')
     expect(failureMessageKey(new Error('boom'))).toBe('invitation.errorGeneral.network')
-    expect(failureStatus({ kind: 'network' })).toBeUndefined()
   })
 
   it('does not let the detail or title change the key', () => {

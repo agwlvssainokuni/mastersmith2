@@ -21,7 +21,7 @@
 // sendResult の知らない値は FAILED、unavailableReasons の知らない値は捨てる）。読めない・形が違う本文は通信の失敗とする。
 // 取り消しの 204 は本文を読まない。応答の値をコンソール・ブラウザの保存に出さない。
 import { apiRequest } from '../../../shared/api-client/apiClient'
-import { networkError, type ApiError } from '../../../shared/api-client/apiError'
+import { type ApiError } from '../../../shared/api-client/apiError'
 import { knownReasons } from '../unavailable'
 import {
   INVITATION_LANGUAGES,
@@ -34,6 +34,7 @@ import {
   type SendResult,
   type UnavailableReason,
 } from './types'
+import { isInteger, isObject, type Json, readBody } from '../../../shared/api-client/json'
 
 /** 招待の管理の API の根 */
 export const INVITATION_API_ROOT = '/api/admin/invitations'
@@ -46,20 +47,6 @@ export function resendPath(invitationId: number): string {
 /** 取り消しの API のパス */
 export function cancelPath(invitationId: number): string {
   return `${INVITATION_API_ROOT}/${encodeURIComponent(String(invitationId))}/cancel`
-}
-
-type Json = Readonly<Record<string, unknown>>
-
-function isObject(value: unknown): value is Json {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value)
-}
-
-function malformed(): ApiError {
-  return networkError()
 }
 
 /** 応答の1行を、決まった項目だけの値にする。形が違えば undefined。 */
@@ -129,21 +116,6 @@ function toInvitationPage(value: unknown): InvitationPage | undefined {
     invitationEnabled,
     unavailableReasons: knownReasons(unavailableReasons),
   }
-}
-
-/** 本文を JSON として読み、形を確かめる。読めない・形が違えば通信の失敗として投げる。 */
-async function readBody<T>(response: Response, convert: (value: unknown) => T | undefined) {
-  let body: unknown
-  try {
-    body = await response.json()
-  } catch {
-    throw malformed()
-  }
-  const converted = convert(body)
-  if (converted === undefined) {
-    throw malformed()
-  }
-  return converted
 }
 
 /** 招待中の一覧の1ページを読む（GET /api/admin/invitations?page=n）。 */

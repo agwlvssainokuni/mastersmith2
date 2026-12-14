@@ -29,7 +29,7 @@ import { Button, Dropdown, type MenuItem } from 'make-you-chic-ui'
 import { rowActionsName } from '../../shared/row-actions/rowActionsName'
 import type { AdminUser } from './api/types'
 import { rowActions, type RowActionKind } from './rowActions'
-import { useUserAdminText } from './useUserAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 
 export interface UserRowActionsProps {
   /** 対象の行 */
@@ -44,7 +44,7 @@ export interface UserRowActionsProps {
 
 /** 行の「操作」 */
 export function UserRowActions({ user, busy, onSelect, containerRef }: UserRowActionsProps) {
-  const t = useUserAdminText()
+  const t = useFeatureText()
   const rowLabel = t('useradmin.actions.row', { name: user.displayName, email: user.email })
   const baseName = rowActionsName(t('useradmin.actions.button'), rowLabel)
   const name = busy ? `${baseName}${t('useradmin.actions.busySuffix')}` : baseName

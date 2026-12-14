@@ -18,7 +18,7 @@
 // functional-spec.md 5節、L3、NFR1.8）。応答の code と状態コードだけを見て、サーバーの detail・title は読まない。
 // 知らない code・code の無い応答・通信の失敗は汎用の文言にする。403 ACCESS_DENIED は画面の側が先に扱う。
 // GROUP_IN_USE の数は Problem Details の追加の項目 members・assignedRoles を整数のときだけ読む（D9）。
-import type { ApiError } from '../../shared/api-client/apiError'
+import { codeMatcher } from '../../shared/api-client/apiError'
 
 /** 画面が扱う code */
 export const GROUP_ADMIN_ERROR_CODES = [
@@ -37,25 +37,12 @@ export type GroupAdminErrorCode = (typeof GROUP_ADMIN_ERROR_CODES)[number]
 /** 失敗の場面（GROUP_NO_CHANGE・VALIDATION_FAILED の文言が場面で変わる） */
 export type GroupAdminScene = 'name' | 'delete' | 'addMember' | 'removeMember'
 
-const KNOWN_CODES: ReadonlySet<string> = new Set(GROUP_ADMIN_ERROR_CODES)
-
 /** 汎用の失敗の文言の鍵（D3） */
 export const GENERAL_FAILURE_KEY = 'groupadmin.error.general'
 
 /** 失敗の code（画面が扱うものだけ。ほかは undefined） */
-export function knownCode(error: unknown): GroupAdminErrorCode | undefined {
-  const apiError = error as ApiError | undefined
-  if (
-    typeof apiError === 'object' &&
-    apiError !== null &&
-    apiError.kind === 'response' &&
-    typeof apiError.code === 'string' &&
-    KNOWN_CODES.has(apiError.code)
-  ) {
-    return apiError.code as GroupAdminErrorCode
-  }
-  return undefined
-}
+export const knownCode: (error: unknown) => GroupAdminErrorCode | undefined =
+  codeMatcher(GROUP_ADMIN_ERROR_CODES)
 
 const NO_CHANGE_KEYS: Readonly<Record<GroupAdminScene, string>> = {
   name: 'groupadmin.name.noChange',

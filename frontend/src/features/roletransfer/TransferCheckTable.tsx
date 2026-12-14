@@ -25,7 +25,7 @@ import { Button } from 'make-you-chic-ui'
 import { Fragment, useId, useState } from 'react'
 import type { TransferCheck, TransferChange, TransferRolePlan, TransferValues } from './api/types'
 import { changePageRange } from './changePaging'
-import { useRoleTransferText, type RoleTransferText } from './useRoleTransferText'
+import { useFeatureText, type FeatureText } from '../../shared/i18n/useFeatureText'
 import './RoleTransferPage.css'
 
 export interface TransferCheckTableProps {
@@ -40,7 +40,7 @@ export function targetText(change: TransferChange): string {
 }
 
 /** 前・後の値の文字 */
-export function valuesText(values: TransferValues, t: RoleTransferText): string {
+export function valuesText(values: TransferValues, t: FeatureText): string {
   const aux = (value: boolean | null) =>
     value === null
       ? t('roletransfer.value.unset')
@@ -54,7 +54,7 @@ export function valuesText(values: TransferValues, t: RoleTransferText): string 
 
 /** 開いた行の変わる点（100 件ずつ） */
 function ChangeRows({ plan, id }: { plan: TransferRolePlan; id: string }) {
-  const t = useRoleTransferText()
+  const t = useFeatureText()
   const [page, setPage] = useState(1)
   const range = changePageRange(page, plan.changes.length)
   const shown = plan.changes.slice(range.start, range.end)
@@ -134,7 +134,7 @@ function ChangeRows({ plan, id }: { plan: TransferRolePlan; id: string }) {
 
 /** 確かめの結果の表 */
 export function TransferCheckTable({ check }: TransferCheckTableProps) {
-  const t = useRoleTransferText()
+  const t = useFeatureText()
   const idPrefix = useId()
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set())
   const cleared = check.roles

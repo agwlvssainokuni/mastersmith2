@@ -14,9 +14,8 @@
  * limitations under the License.
  */
 //
-// 受け取ったファイルをブラウザに保存させる（Intent 261004-role-menu の U6 の D22、frontend-components.md の 5節）。
-// DSL の画面の saveFile と同じ形（機能どうしの import の禁止のため複製）。バイト列から一時的な URL を作り、保存の後すぐに
-// 捨てる。トークンは URL に入れない（受け取りは ApiClient が済ませている）。
+// 受け取ったファイルをブラウザに保存させる（DSL の管理の NFR3.10、権限の受け渡しの D22）。バイト列から一時的な URL を作り、
+// 保存の後すぐに捨てる。トークンは URL に入れない（受け取りは ApiClient が済ませている）。
 
 /** ファイルを保存させる。 */
 export function saveFile(blob: Blob, fileName: string): void {

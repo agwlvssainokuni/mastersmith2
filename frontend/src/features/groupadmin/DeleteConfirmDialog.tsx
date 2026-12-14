@@ -20,7 +20,7 @@
 // groupadmin にも同じ形を持つ（機能どうしの import の禁止）。
 import { Alert, Button, Modal } from 'make-you-chic-ui'
 import { useRef, type RefObject } from 'react'
-import { useGroupAdminText } from './useGroupAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './GroupListPage.css'
 
 export interface DeleteConfirmDialogProps {
@@ -48,7 +48,7 @@ export function DeleteConfirmDialog({
   onCancel,
   finalFocusRef,
 }: DeleteConfirmDialogProps) {
-  const t = useGroupAdminText()
+  const t = useFeatureText()
   const cancelRef = useRef<HTMLButtonElement>(null)
 
   function handleClose(): void {

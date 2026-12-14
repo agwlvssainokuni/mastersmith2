@@ -24,6 +24,7 @@
 // - Modal を閉じた後の読み直しは、Modal が閉じ終わる（背景の inert が外れ、開いた所へフォーカスが戻る）のを待ってから
 //   始める（shared/modal/afterModalClosed。読み直しの後に当てるフォーカスを Modal の戻しが上書きしないため）。
 // - 応答・要求の値をコンソールとブラウザの保存に出さない（D3）。
+import { responseStatus } from '../../shared/api-client/apiError'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { runAfterModalClosed } from '../../shared/modal/afterModalClosed'
 import {
@@ -35,8 +36,8 @@ import {
 import { roleListPath, rolePath, ROLE_ADMIN_API_ROOT, type RoleAdminApi } from './api/roleAdminApi'
 import type { RolePage, RoleRow } from './api/types'
 import { failureMessageKey, inUseCounts, knownCode } from './failureMessage'
-import { createLatestLoad } from './latestLoad'
-import type { RoleAdminText } from './useRoleAdminText'
+import { createLatestLoad } from '../../shared/latest-load/latestLoad'
+import type { FeatureText } from '../../shared/i18n/useFeatureText'
 import { useSlowNotice } from '../../shared/slow-notice/useSlowNotice'
 
 /** 一覧の画面の状態（4.1） */
@@ -67,7 +68,7 @@ export interface UseRoleListOptions {
   /** API の関数の集まり（テストで差し替える） */
   api: RoleAdminApi
   /** 文言を引く関数 */
-  t: RoleAdminText
+  t: FeatureText
   /** 管理の画面の 403 を骨組みに渡す口（useAdminForbidden） */
   reportForbidden: (error: unknown, apiPath: string) => boolean
 }
@@ -80,16 +81,6 @@ interface LoadOptions {
 
 /** 未認証の状態コード（ApiClient とログインの状態に任せる） */
 const UNAUTHORIZED = 401
-
-function statusOf(error: unknown): number | undefined {
-  const value = error as { kind?: unknown; status?: unknown } | null | undefined
-  return typeof value === 'object' &&
-    value !== null &&
-    value.kind === 'response' &&
-    typeof value.status === 'number'
-    ? value.status
-    : undefined
-}
 
 /** 一覧の画面の状態を導く（4.1）。 */
 export function roleListViewOf(
@@ -152,7 +143,7 @@ export function useRoleList({ api, t, reportForbidden }: UseRoleListOptions) {
 
   /** 401・403 を扱ったら true（呼び出し元は何もしない）。 */
   const handledCommonly = useCallback((error: unknown, apiPath: string): boolean => {
-    if (statusOf(error) === UNAUTHORIZED) {
+    if (responseStatus(error) === UNAUTHORIZED) {
       setDialog({ kind: 'none' })
       return true
     }

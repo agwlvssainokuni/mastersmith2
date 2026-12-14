@@ -22,6 +22,7 @@
 // - 応答・要求の値をコンソール・ブラウザの保存に出さない。
 import { apiRequest } from '../../shared/api-client/apiClient'
 import { networkError } from '../../shared/api-client/apiError'
+import { isObject } from '../../shared/api-client/json'
 
 /** 自分の作業ロールの API の道 */
 export const WORK_ROLE_API = '/api/me/work-role'
@@ -36,10 +37,6 @@ export interface WorkRoleRef {
 export interface WorkRoleState {
   roles: readonly WorkRoleRef[]
   current: WorkRoleRef | null
-}
-
-function isObject(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function parseRef(value: unknown): WorkRoleRef | undefined {

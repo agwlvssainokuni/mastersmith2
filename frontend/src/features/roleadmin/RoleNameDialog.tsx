@@ -26,7 +26,7 @@ import {
   remainingAdminNameLength,
   validateAdminName,
 } from '../../shared/validation/validateAdminName'
-import { useRoleAdminText } from './useRoleAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './RoleListPage.css'
 
 export interface RoleNameDialogProps {
@@ -64,7 +64,7 @@ export function RoleNameDialog({
   onCancel,
   finalFocusRef,
 }: RoleNameDialogProps) {
-  const t = useRoleAdminText()
+  const t = useFeatureText()
   const inputRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState(initialName)
   const [touched, setTouched] = useState(false)

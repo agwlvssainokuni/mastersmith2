@@ -28,7 +28,7 @@ import { TransferErrorList } from './TransferErrorList'
 import { TransferFilePicker } from './TransferFilePicker'
 import { MAX_TRANSFER_MIB } from './transferLimits'
 import { useRoleTransfer } from './useRoleTransfer'
-import { useRoleTransferText } from './useRoleTransferText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './RoleTransferPage.css'
 
 export interface RoleTransferPageProps {
@@ -38,7 +38,7 @@ export interface RoleTransferPageProps {
 
 /** S7 権限の受け渡し */
 export function RoleTransferPage({ api = roleTransferApi }: RoleTransferPageProps) {
-  const t = useRoleTransferText()
+  const t = useFeatureText()
   const reportForbidden = useAdminForbidden()
   const state = useRoleTransfer({ api, reportForbidden })
   const applyRef = useRef<HTMLButtonElement>(null)

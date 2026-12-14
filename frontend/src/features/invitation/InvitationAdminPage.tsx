@@ -28,7 +28,7 @@ import { InvitationList } from './InvitationList'
 import { InvitationUnavailableAlert } from './InvitationUnavailableAlert'
 import { InviteDialog } from './InviteDialog'
 import { useInvitationAdmin } from './useInvitationAdmin'
-import { useInvitationText } from './useInvitationText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './InvitationAdminPage.css'
 
 export interface InvitationAdminPageProps {
@@ -38,7 +38,7 @@ export interface InvitationAdminPageProps {
 
 /** 招待の管理の画面 */
 export function InvitationAdminPage({ api = invitationApi }: InvitationAdminPageProps) {
-  const t = useInvitationText()
+  const t = useFeatureText()
   const { language } = useDisplaySettings()
   const state = useInvitationAdmin(api, t, language)
   const invitationEnabled = state.list?.invitationEnabled ?? false

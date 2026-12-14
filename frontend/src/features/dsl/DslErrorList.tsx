@@ -22,7 +22,7 @@
 import { Icon } from 'make-you-chic-ui'
 import { useEffect, useRef } from 'react'
 import type { DslErrorItem, DslErrorKind, DslErrorReport } from './api/types'
-import { useDslText } from './useDslText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './DslCommon.css'
 import './DslErrorList.css'
 
@@ -54,7 +54,7 @@ export function DslErrorList({
   report,
   'data-testid': testId = 'dsl-error-list',
 }: DslErrorListProps) {
-  const t = useDslText()
+  const t = useFeatureText()
   const alertRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {

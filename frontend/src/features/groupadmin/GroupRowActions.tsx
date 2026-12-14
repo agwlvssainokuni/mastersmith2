@@ -26,7 +26,7 @@ import { Link } from 'react-router'
 import { rowActionsName } from '../../shared/row-actions/rowActionsName'
 import type { GroupRow } from './api/types'
 import { groupDetailPath } from './paths'
-import { useGroupAdminText } from './useGroupAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './GroupListPage.css'
 
 /** 行の Dropdown の項目 */
@@ -45,7 +45,7 @@ export interface GroupRowActionsProps {
 
 /** グループの一覧の行の操作 */
 export function GroupRowActions({ group, busy, onSelect, containerRef }: GroupRowActionsProps) {
-  const t = useGroupAdminText()
+  const t = useFeatureText()
   const baseName = rowActionsName(t('groupadmin.actions.button'), group.name)
   const name = busy ? `${baseName}${t('groupadmin.actions.busySuffix')}` : baseName
   const items: MenuItem[] = (['rename', 'delete'] as const).map((action) => ({

@@ -26,7 +26,7 @@ import {
   remainingAdminNameLength,
   validateAdminName,
 } from '../../shared/validation/validateAdminName'
-import { useGroupAdminText } from './useGroupAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './GroupListPage.css'
 
 export interface GroupNameDialogProps {
@@ -64,7 +64,7 @@ export function GroupNameDialog({
   onCancel,
   finalFocusRef,
 }: GroupNameDialogProps) {
-  const t = useGroupAdminText()
+  const t = useFeatureText()
   const inputRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState(initialName)
   const [touched, setTouched] = useState(false)

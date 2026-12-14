@@ -22,7 +22,7 @@
 import { DisplayTimeZoneErrorBar } from '../../app/display-settings/DisplayTimeZoneErrorBar'
 import { Alert } from 'make-you-chic-ui'
 import { dslApi, type DslApi } from './api/dslApi'
-import { saveFile } from './api/saveFile'
+import { saveFile } from '../../shared/download/saveFile'
 import type { DslFile } from './api/types'
 import { DslConfirmDialog } from './DslConfirmDialog'
 import { DslErrorList } from './DslErrorList'
@@ -32,7 +32,7 @@ import { DslStatusPanel } from './DslStatusPanel'
 import { DslSubmitForm } from './DslSubmitForm'
 import { DslTabs } from './DslTabs'
 import { useDslAdmin } from './useDslAdmin'
-import { useDslText } from './useDslText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './DslCommon.css'
 import './DslAdminPage.css'
 
@@ -44,8 +44,13 @@ export interface DslAdminPageProps {
 }
 
 /** DSL の管理画面 */
-export function DslAdminPage({ api = dslApi, save = saveFile }: DslAdminPageProps) {
-  const t = useDslText()
+/** DSL のファイルをブラウザに保存させる。 */
+function saveDslFile(file: DslFile): void {
+  saveFile(file.blob, file.fileName)
+}
+
+export function DslAdminPage({ api = dslApi, save = saveDslFile }: DslAdminPageProps) {
+  const t = useFeatureText()
   const state = useDslAdmin(api, save, t)
   const busy = state.busy !== null
 

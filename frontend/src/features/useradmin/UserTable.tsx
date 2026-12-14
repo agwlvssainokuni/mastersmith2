@@ -30,7 +30,7 @@ import { useMessages } from '../../app/i18n/I18nProvider'
 import { PAGE_SIZE, type PagerDirection } from '../../shared/paging/paging'
 import type { AdminUser } from './api/types'
 import { lockedUntilInZone, todayIn } from './lockedUntilInZone'
-import { useUserAdminText } from './useUserAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './UserTable.css'
 
 export interface UserTableProps {
@@ -73,7 +73,7 @@ export function UserTable({
   now,
   renderActions,
 }: UserTableProps) {
-  const t = useUserAdminText()
+  const t = useFeatureText()
   const none = t('useradmin.none')
   const zone = useDisplayTimeZone()
   const base = useMessages()

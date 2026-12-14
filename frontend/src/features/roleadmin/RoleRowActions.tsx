@@ -25,7 +25,7 @@ import { Link } from 'react-router'
 import { rowActionsName } from '../../shared/row-actions/rowActionsName'
 import type { RoleRow } from './api/types'
 import { roleDetailPath } from './paths'
-import { useRoleAdminText } from './useRoleAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './RoleListPage.css'
 
 /** 行の Dropdown の項目 */
@@ -44,7 +44,7 @@ export interface RoleRowActionsProps {
 
 /** ロールの一覧の行の操作 */
 export function RoleRowActions({ role, busy, onSelect, containerRef }: RoleRowActionsProps) {
-  const t = useRoleAdminText()
+  const t = useFeatureText()
   const baseName = rowActionsName(t('roleadmin.actions.button'), role.name)
   const name = busy ? `${baseName}${t('roleadmin.actions.busySuffix')}` : baseName
   const items: MenuItem[] = (['rename', 'delete'] as const).map((action) => ({

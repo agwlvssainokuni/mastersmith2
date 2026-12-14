@@ -32,7 +32,7 @@ import {
 } from 'react'
 import { pageCount, PAGE_SIZE } from '../../shared/paging/paging'
 import { checkSearchInput } from '../../shared/validation/searchText'
-import { useRoleAdminText } from './useRoleAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './AssignmentPanel.css'
 
 /** 候補の1件 */
@@ -96,7 +96,7 @@ export function CandidateDialog({
   onClose,
   finalFocusRef,
 }: CandidateDialogProps) {
-  const t = useRoleAdminText()
+  const t = useFeatureText()
   const inputRef = useRef<HTMLInputElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const idPrefix = useId()

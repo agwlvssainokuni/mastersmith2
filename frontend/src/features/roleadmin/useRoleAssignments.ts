@@ -21,13 +21,14 @@
 // - 利用者の直接の割り当てを外すとき（Should の D19）、その利用者のロールを読み、出どころが直接だけなら確かめを出す。
 //   読めなければ条件だけの文言で確かめる。グループ経由で残るなら確かめずに外す。
 // - 拒否は code と状態だけで文言を選ぶ。403 は骨組みに渡し、ROLE_NOT_FOUND は onMissing（D32）。
+import { responseStatus } from '../../shared/api-client/apiError'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { runAfterModalClosed } from '../../shared/modal/afterModalClosed'
 import { rolePath, userRolesPath, type RoleAdminApi } from './api/roleAdminApi'
 import type { AssignedGroup, AssignedUser, RoleAssignments } from './api/types'
 import type { AddResult, Candidate, CandidatePage } from './CandidateDialog'
 import { failureMessageKey, knownCode } from './failureMessage'
-import { createLatestLoad } from './latestLoad'
+import { createLatestLoad } from '../../shared/latest-load/latestLoad'
 import { removalImpact } from './removalImpact'
 import { useSlowNotice } from '../../shared/slow-notice/useSlowNotice'
 
@@ -55,13 +56,6 @@ export interface UseRoleAssignmentsOptions {
   roleName: string
   reportForbidden: (error: unknown, apiPath: string) => boolean
   onMissing: () => void
-}
-
-function statusOf(error: unknown): number | undefined {
-  const value = error as { kind?: unknown; status?: unknown } | null | undefined
-  return typeof value === 'object' && value !== null && value.kind === 'response'
-    ? (value.status as number | undefined)
-    : undefined
 }
 
 /** S5 の状態と操作 */
@@ -104,7 +98,7 @@ export function useRoleAssignments({
 
   /** 401・403・ROLE_NOT_FOUND を扱ったら true。 */
   const handledCommonly = useCallback((error: unknown, apiPath: string): boolean => {
-    if (statusOf(error) === 401) {
+    if (responseStatus(error) === 401) {
       setPicker('none')
       setConfirm(null)
       return true

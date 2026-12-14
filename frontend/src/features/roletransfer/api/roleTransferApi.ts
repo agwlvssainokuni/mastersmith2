@@ -24,7 +24,6 @@
 //   （行・列・場所は null がありうる。計画 2.3 の A15）。
 // - 指紋・本文・結果は呼び出し側の画面の状態にだけ持ち、ブラウザの保存・コンソールに出さない。
 import { apiDownload, apiRequest } from '../../../shared/api-client/apiClient'
-import { networkError } from '../../../shared/api-client/apiError'
 import { safeFileName } from '../safeFileName'
 import {
   TRANSFER_ACTIONS,
@@ -42,6 +41,16 @@ import {
   type TransferTarget,
   type TransferValues,
 } from './types'
+import {
+  isInteger,
+  isNullableBoolean,
+  isNullableString,
+  isObject,
+  mapAll,
+  oneOf,
+  readJson,
+  required,
+} from '../../../shared/api-client/json'
 
 /** 権限の受け渡しの API の根 */
 export const ROLE_TRANSFER_API_ROOT = '/api/admin/role-transfer'
@@ -63,58 +72,6 @@ export const EXCEEDS_HEADER = 'X-Role-Transfer-Exceeds-Import-Limit'
 
 /** 本文の型 */
 export const YAML_CONTENT_TYPE = 'application/yaml'
-
-type Json = Readonly<Record<string, unknown>>
-
-function isObject(value: unknown): value is Json {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value)
-}
-
-function isNullableString(value: unknown): value is string | null {
-  return value === null || typeof value === 'string'
-}
-
-function isNullableBoolean(value: unknown): value is boolean | null {
-  return value === null || typeof value === 'boolean'
-}
-
-function oneOf<T extends string>(values: readonly T[], value: unknown): value is T {
-  return typeof value === 'string' && (values as readonly string[]).includes(value)
-}
-
-async function readJson(response: Response): Promise<unknown> {
-  try {
-    return (await response.json()) as unknown
-  } catch {
-    throw networkError()
-  }
-}
-
-function required<T>(value: T | undefined): T {
-  if (value === undefined) {
-    throw networkError()
-  }
-  return value
-}
-
-function mapAll<T>(value: unknown, convert: (item: unknown) => T | undefined): T[] | undefined {
-  if (!Array.isArray(value)) {
-    return undefined
-  }
-  const result: T[] = []
-  for (const item of value as unknown[]) {
-    const converted = convert(item)
-    if (converted === undefined) {
-      return undefined
-    }
-    result.push(converted)
-  }
-  return result
-}
 
 function toTarget(value: unknown): TransferTarget | undefined {
   if (!isObject(value)) {

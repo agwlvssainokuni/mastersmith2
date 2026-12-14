@@ -112,3 +112,35 @@ export async function toApiError(response: Response): Promise<ApiResponseError> 
   attachProblem(error, await readProblem(response))
   return error
 }
+
+/** 失敗がエラー応答なら、その状態コード（通信の失敗・応答でない値は undefined）。 */
+export function responseStatus(error: unknown): number | undefined {
+  if (typeof error !== 'object' || error === null) {
+    return undefined
+  }
+  const candidate = error as { kind?: unknown; status?: unknown }
+  return candidate.kind === 'response' && typeof candidate.status === 'number'
+    ? candidate.status
+    : undefined
+}
+
+/**
+ * 画面が扱う code の一覧から、失敗の code を選ぶ関数を作る。エラー応答の code が一覧にあればその code、
+ * ほか（知らない code・code の無い応答・通信の失敗・応答でない値）は undefined。
+ */
+export function codeMatcher<C extends string>(
+  codes: readonly C[],
+): (error: unknown) => C | undefined {
+  const known: ReadonlySet<string> = new Set(codes)
+  return (error) => {
+    if (typeof error !== 'object' || error === null) {
+      return undefined
+    }
+    const candidate = error as { kind?: unknown; code?: unknown }
+    return candidate.kind === 'response' &&
+      typeof candidate.code === 'string' &&
+      known.has(candidate.code)
+      ? (candidate.code as C)
+      : undefined
+  }
+}

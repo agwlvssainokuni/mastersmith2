@@ -19,7 +19,7 @@
 // 「やめる」では何も送らない。送信中は閉じず、5 秒を過ぎたら待ちの案内を出す。
 import { Button, Modal } from 'make-you-chic-ui'
 import { useRef, type RefObject } from 'react'
-import { useRoleTransferText } from './useRoleTransferText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './RoleTransferPage.css'
 
 export interface ApplyConfirmDialogProps {
@@ -47,7 +47,7 @@ export function ApplyConfirmDialog({
   onCancel,
   finalFocusRef,
 }: ApplyConfirmDialogProps) {
-  const t = useRoleTransferText()
+  const t = useFeatureText()
   const cancelRef = useRef<HTMLButtonElement>(null)
   function handleClose(): void {
     if (!submitting) {

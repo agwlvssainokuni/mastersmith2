@@ -18,7 +18,7 @@
 // 左右の矢印でタブを移り、Tab でパネルへ入る。選ばれているタブは画面（DslAdminPage）が持つ。
 import { Tabs } from 'make-you-chic-ui'
 import type { ReactNode } from 'react'
-import { useDslText } from './useDslText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 
 /** タブ */
 export type DslTab = 'preview' | 'submit' | 'history'
@@ -35,7 +35,7 @@ export interface DslTabsProps {
 
 /** プレビュー・投入・履歴のタブ */
 export function DslTabs({ selected, onSelect, panels }: DslTabsProps) {
-  const t = useDslText()
+  const t = useFeatureText()
   return (
     <div data-testid="dsl-tabs">
       <Tabs

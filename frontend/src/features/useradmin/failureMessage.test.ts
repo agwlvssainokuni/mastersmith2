@@ -18,12 +18,7 @@
 // 計画 9節の Q-C）。detail・title に目印を入れても鍵が変わらない（読まない）ことも確かめる。
 import { describe, expect, it } from 'vitest'
 import type { ApiError } from '../../shared/api-client/apiError'
-import {
-  failureMessageKey,
-  failureStatus,
-  knownCode,
-  USER_ADMIN_ERROR_CODES,
-} from './failureMessage'
+import { failureMessageKey, knownCode, USER_ADMIN_ERROR_CODES } from './failureMessage'
 
 function apiError(status: number, code?: string): ApiError {
   const error: ApiError = code ? { kind: 'response', status, code } : { kind: 'response', status }
@@ -94,7 +89,6 @@ describe('failureMessageKey', () => {
     const error = apiError(409, 'USER_ADMIN_LAST_ADMIN')
     expect(failureMessageKey(error, 'operation')).not.toContain('marker')
     expect(knownCode(error)).toBe('USER_ADMIN_LAST_ADMIN')
-    expect(failureStatus(error)).toBe(409)
   })
 
   it('knows only the listed codes and tolerates values that are not errors', () => {
@@ -102,8 +96,6 @@ describe('failureMessageKey', () => {
     expect(knownCode(apiError(403, 'ACCESS_DENIED'))).toBeUndefined()
     expect(knownCode(undefined)).toBeUndefined()
     expect(knownCode(new Error('boom'))).toBeUndefined()
-    expect(failureStatus(NETWORK)).toBeUndefined()
-    expect(failureStatus(null)).toBeUndefined()
     expect(failureMessageKey(new Error('boom'), 'operation')).toBe('useradmin.error.general')
   })
 

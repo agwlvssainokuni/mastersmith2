@@ -23,7 +23,7 @@ import type { DslStatus, DslUser } from './api/types'
 import { DslHash } from './DslHash'
 import { DisplayTime } from '../../app/display-settings/DisplayTime'
 import type { LoadState } from './loadState'
-import { useDslText, type DslText } from './useDslText'
+import { useFeatureText, type FeatureText } from '../../shared/i18n/useFeatureText'
 import './DslCommon.css'
 import './DslStatusPanel.css'
 
@@ -47,7 +47,7 @@ export interface DslStatusPanelProps {
   onRetry: () => void
 }
 
-function userName(user: DslUser, t: DslText): string {
+function userName(user: DslUser, t: FeatureText): string {
   return user.email ?? t('dsl.user.unknown')
 }
 
@@ -60,7 +60,7 @@ export function DslStatusPanel({
   onReadSchema,
   onRetry,
 }: DslStatusPanelProps) {
-  const t = useDslText()
+  const t = useFeatureText()
 
   return (
     <Card className="dsl-status" data-testid="dsl-status-panel">

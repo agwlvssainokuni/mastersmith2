@@ -35,7 +35,7 @@ import { UserRolesDialog } from './UserRolesDialog'
 import { UserSearchBox } from './UserSearchBox'
 import { UserTable } from './UserTable'
 import { useUserAdmin } from './useUserAdmin'
-import { useUserAdminText } from './useUserAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './UserAdminPage.css'
 
 export interface UserAdminPageProps {
@@ -51,7 +51,7 @@ function currentTime(): Date {
 
 /** 利用者の管理の画面 */
 export function UserAdminPage({ api = userAdminApi, now = currentTime }: UserAdminPageProps) {
-  const t = useUserAdminText()
+  const t = useFeatureText()
   const reportForbidden = useAdminForbidden()
   const applyOwnProfile = useApplyOwnProfile()
   const state = useUserAdmin({ api, t, reportForbidden, applyOwnProfile })

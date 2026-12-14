@@ -29,7 +29,7 @@ import { GroupNameDialog } from './GroupNameDialog'
 import { MemberTable } from './MemberTable'
 import { GROUP_LIST_PATH, roleAssignmentsPath } from './paths'
 import { parseGroupId, useGroupDetail } from './useGroupDetail'
-import { useGroupAdminText } from './useGroupAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './GroupListPage.css'
 import './GroupDetailPage.css'
 
@@ -40,7 +40,7 @@ export interface GroupDetailPageProps {
 
 /** S6 グループの詳細 */
 export function GroupDetailPage({ api = groupAdminApi }: GroupDetailPageProps) {
-  const t = useGroupAdminText()
+  const t = useFeatureText()
   const params = useParams()
   const reportForbidden = useAdminForbidden()
   const groupId = parseGroupId(params.groupId)

@@ -21,7 +21,7 @@
 import { useId } from 'react'
 import type { FileInfo } from './useRoleTransfer'
 import { MAX_TRANSFER_MIB } from './transferLimits'
-import { useRoleTransferText } from './useRoleTransferText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './RoleTransferPage.css'
 
 export interface TransferFilePickerProps {
@@ -42,7 +42,7 @@ export function TransferFilePicker({
   disabled,
   onSelect,
 }: TransferFilePickerProps) {
-  const t = useRoleTransferText()
+  const t = useFeatureText()
   const inputId = useId()
   const statusId = useId()
   return (

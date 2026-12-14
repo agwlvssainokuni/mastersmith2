@@ -22,7 +22,7 @@
 // 入力欄は HTML の maxLength で止めない（前後の空白を除いて数えるため、機能設計 10節の (a)）。
 import { Button, FormField, TextInput } from 'make-you-chic-ui'
 import { useId, type FormEvent, type MouseEvent } from 'react'
-import { useUserAdminText } from './useUserAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './UserSearchBox.css'
 
 export interface UserSearchBoxProps {
@@ -46,7 +46,7 @@ export function UserSearchBox({
   onSearch,
   onClear,
 }: UserSearchBoxProps) {
-  const t = useUserAdminText()
+  const t = useFeatureText()
   const descriptionId = useId()
   const errorId = useId()
 

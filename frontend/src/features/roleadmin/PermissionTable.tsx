@@ -26,7 +26,7 @@ import { MAIN_VALUES, type Explicit, type PermissionNode } from './api/types'
 import { draftExplicit, targetKey, type PermissionDraft } from './permissionDraft'
 import { effectiveLabel, formatEffectiveLabel, type InheritedNames } from './permissionLabels'
 import type { ColumnsState, ExplicitField } from './useRolePermissions'
-import { useRoleAdminText, type RoleAdminText } from './useRoleAdminText'
+import { useFeatureText, type FeatureText } from '../../shared/i18n/useFeatureText'
 import './PermissionPanel.css'
 
 export interface PermissionTableProps {
@@ -52,14 +52,14 @@ export interface PermissionTableProps {
 
 const UNSET = ''
 
-function mainOptions(t: RoleAdminText): SelectOption[] {
+function mainOptions(t: FeatureText): SelectOption[] {
   return [
     { value: UNSET, label: t('roleadmin.option.unset') },
     ...MAIN_VALUES.map((value) => ({ value, label: value })),
   ]
 }
 
-function auxOptions(t: RoleAdminText): SelectOption[] {
+function auxOptions(t: FeatureText): SelectOption[] {
   return [
     { value: UNSET, label: t('roleadmin.option.unset') },
     { value: 'true', label: t('roleadmin.option.allow') },
@@ -96,7 +96,7 @@ export function PermissionTable({
   onRetryColumns,
   headingRef,
 }: PermissionTableProps) {
-  const t = useRoleAdminText()
+  const t = useFeatureText()
   const isTable = node.tableName !== null
   const columnNames: InheritedNames = isTable ? { ...names, table: node.displayName } : names
 

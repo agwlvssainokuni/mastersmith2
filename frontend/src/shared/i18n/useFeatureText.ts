@@ -14,25 +14,25 @@
  * limitations under the License.
  */
 //
-// 文言の鍵から、値を埋めた文言を引く（functional-spec.md の 7節・W8 の 3、frontend-components.md の 3.4、NFR8.3）。
-// 招待の useInvitationText の形に、3つ目の引数の言語を足したもの。言語を渡したときは i18next の lng の指定で引く
-// （自分の言語を直した直後の Toast を、送った言語で出すため。機能設計の承認の場の R-02）。
-// 埋める値（氏名・メールアドレスなど）は文言として解釈されず、表示は React の文字として描く（HTML として解釈しない）。
+// 文言の鍵から、値を埋めた文言を引く（DSL の管理・招待・利用者の管理・グループとロールの管理・権限の受け渡しの画面で使う）。
+// 埋める値（テーブル名・氏名・メールアドレス・件数など）は文言として解釈されない（i18next の既定で、埋めた値の中の入れ子の
+// 指定は展開しない）。表示は React の文字として描き、HTML として解釈しない。
+// 言語を渡したときは i18next の lng の指定で引く（利用者の管理で、自分の言語を直した直後の Toast を送った言語で出すため。
+// 利用者の管理の機能設計の承認の場の R-02）。
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { UserLanguage } from './api/types'
 
 /** 文言の鍵と埋める値（と言語）から文言を返す関数 */
-export type UserAdminText = (
+export type FeatureText = (
   key: string,
   values?: Readonly<Record<string, string | number>>,
-  language?: UserLanguage,
+  language?: string,
 ) => string
 
-/** 利用者の管理の画面の文言を引く関数を返す。 */
-export function useUserAdminText(): UserAdminText {
+/** 画面の文言を引く関数を返す。 */
+export function useFeatureText(): FeatureText {
   const { t } = useTranslation()
-  return useCallback<UserAdminText>(
+  return useCallback<FeatureText>(
     (key, values, language) => {
       if (language !== undefined) {
         return t(key, { ...values, lng: language })

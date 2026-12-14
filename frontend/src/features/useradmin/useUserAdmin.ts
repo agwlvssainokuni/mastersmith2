@@ -47,7 +47,8 @@ import {
   type UserAdminApi,
   type UserAdminOperation,
 } from './api/userAdminApi'
-import { failureMessageKey, failureStatus, knownCode } from './failureMessage'
+import { responseStatus } from '../../shared/api-client/apiError'
+import { failureMessageKey, knownCode } from './failureMessage'
 import type { FocusTarget } from './focusTarget'
 import {
   checkProfileName,
@@ -58,7 +59,7 @@ import {
   type ProfileField,
 } from './profileInput'
 import { rowActions, type ConfirmActionKind, type RowActionKind } from './rowActions'
-import type { UserAdminText } from './useUserAdminText'
+import type { FeatureText } from '../../shared/i18n/useFeatureText'
 
 /** 一覧の読み込みの状態 */
 export type UserAdminLoadState = 'loading' | 'reloading' | 'loaded' | 'failed'
@@ -102,7 +103,7 @@ export interface UseUserAdminOptions {
   /** API の関数の集まり（テストで差し替える） */
   api: UserAdminApi
   /** 文言を引く関数（Toast と読み上げに使う） */
-  t: UserAdminText
+  t: FeatureText
   /** 管理の画面の 403 を骨組みに渡す口（U4 の useAdminForbidden、C4） */
   reportForbidden: (error: unknown, apiPath: string) => boolean
   /** 自分の氏名と言語を当てる口（U4 の useApplyOwnProfile、C4） */
@@ -243,7 +244,7 @@ export function useUserAdmin({ api, t, reportForbidden, applyOwnProfile }: UseUs
    */
   const handledCommonly = useCallback(
     (error: unknown, apiPath: string): boolean => {
-      if (failureStatus(error) === UNAUTHORIZED) {
+      if (responseStatus(error) === UNAUTHORIZED) {
         closeDialogsOnUnauthorized()
         return true
       }
@@ -563,7 +564,7 @@ export function useUserAdmin({ api, t, reportForbidden, applyOwnProfile }: UseUs
         return
       }
       const code = knownCode(error)
-      if (code === 'VALIDATION_FAILED' && failureStatus(error) === 400) {
+      if (code === 'VALIDATION_FAILED' && responseStatus(error) === 400) {
         const fieldErrors = serverFieldErrors(error)
         const bound = Object.keys(fieldErrors).length > 0
         setEdit((state) =>

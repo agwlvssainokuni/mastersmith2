@@ -23,7 +23,7 @@
 import { Button, Modal } from 'make-you-chic-ui'
 import { useRef, type RefObject } from 'react'
 import type { ConfirmState } from './useUserAdmin'
-import { useUserAdminText } from './useUserAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './EditProfileDialog.css'
 
 export interface ConfirmActionDialogProps {
@@ -51,7 +51,7 @@ export function ConfirmActionDialog({
   onCancel,
   finalFocusRef,
 }: ConfirmActionDialogProps) {
-  const t = useUserAdminText()
+  const t = useFeatureText()
   const cancelRef = useRef<HTMLButtonElement>(null)
 
   if (state === null) {

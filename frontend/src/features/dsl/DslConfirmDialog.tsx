@@ -24,7 +24,7 @@ import { useEffect, useRef } from 'react'
 import type { PreviewRef } from './api/types'
 import type { ChangeCounts } from './diffCounts'
 import { DisplayTime } from '../../app/display-settings/DisplayTime'
-import { useDslText } from './useDslText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './DslConfirmDialog.css'
 
 /** 置き換えを起こす操作 */
@@ -60,7 +60,7 @@ const REPLACE_BODY: Record<ReplaceOperation, string> = {
 
 /** 確かめる表示 */
 export function DslConfirmDialog({ confirm, onConfirm, onCancel }: DslConfirmDialogProps) {
-  const t = useDslText()
+  const t = useFeatureText()
   const cancelRef = useRef<HTMLButtonElement>(null)
   const pressedOnBackdrop = useRef(false)
   const open = confirm !== null
@@ -178,7 +178,7 @@ interface PreviewFactsProps {
 
 /** 今のプレビューの出どころ・置いた人・日時 */
 function PreviewFacts({ label, preview }: PreviewFactsProps) {
-  const t = useDslText()
+  const t = useFeatureText()
   return (
     <dl className="dsl-confirm-facts" data-testid="dsl-confirm-preview">
       <div>

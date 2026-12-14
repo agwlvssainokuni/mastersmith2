@@ -24,7 +24,7 @@ import { Button, FormField, Modal, TextInput } from 'make-you-chic-ui'
 import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { PAGE_SIZE } from '../../shared/paging/paging'
 import { checkSearchInput } from '../../shared/validation/searchText'
-import { useGroupAdminText } from './useGroupAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './GroupDetailPage.css'
 
 /** 候補の1件 */
@@ -70,7 +70,7 @@ export function CandidateDialog({
   onClose,
   finalFocusRef,
 }: CandidateDialogProps) {
-  const t = useGroupAdminText()
+  const t = useFeatureText()
   const inputRef = useRef<HTMLInputElement>(null)
   const idPrefix = useId()
   const [input, setInput] = useState('')

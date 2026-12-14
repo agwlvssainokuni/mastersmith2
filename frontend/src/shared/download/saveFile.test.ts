@@ -35,7 +35,7 @@ describe('saveFile', () => {
     })
     const blob = new Blob(['version: 2\n'])
 
-    saveFile({ blob, fileName: 'dsl-preview-8b02d4aaaaaa.yaml' })
+    saveFile(blob, 'dsl-preview-8b02d4aaaaaa.yaml')
 
     expect(createObjectURL).toHaveBeenCalledWith(blob)
     expect(click).toHaveBeenCalledTimes(1)
@@ -50,7 +50,7 @@ describe('saveFile', () => {
       throw new Error('blocked')
     })
 
-    expect(() => saveFile({ blob: new Blob(['a']), fileName: 'a.yaml' })).toThrow('blocked')
+    expect(() => saveFile(new Blob(['a']), 'a.yaml')).toThrow('blocked')
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:temporary')
     expect(document.querySelector('a[download]')).toBeNull()
   })
