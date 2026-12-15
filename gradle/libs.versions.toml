@@ -45,9 +45,9 @@ snakeyaml = "2.7"
 # 外す時期: Spring Boot の管理の Jackson が 3.2 系以上になったとき。
 networknt-json-schema-validator = "3.0.9"
 # メールのテンプレートの描画（Intent 260925-user-management の U1）。自前の Mustache のエンジン java-mustache-processor の版。
-# 実体は Git サブモジュール vendor/java-mustache-processor（タグ 0.1.1、コミット d61ba6d）を composite build で組んだもので置き換える
+# 実体は Git サブモジュール vendor/java-mustache-processor（タグ 0.1.2、コミット ee07279）を composite build で組んだもので置き換える
 # （settings.gradle.kts）。サブモジュールの固定先を更新するときは、この版も合わせて見直す。
-cherry-mustache = "0.1.1"
+cherry-mustache = "0.1.2"
 # テスト用の SMTP の受け手（U1）。JVM の中で起動し、STARTTLS・SMTPS・認証・宛先の拒否を作れる。Apache License 2.0。
 subethasmtp = "7.2.2"
 
