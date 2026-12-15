@@ -30,9 +30,12 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -105,10 +108,35 @@ class UserAdminMassAssignmentIT {
                 .isEqualTo(403);
     }
 
-    @Test
-    @DisplayName(
-            "PUT /api/me/preferences with extra flag, suspension and failure fields stays 200 and changes none of them")
-    void preferences() {
+    /**
+     * 表示の設定の保存に余分な項目を足す表の1行（ロックの状態の行の組）。
+     *
+     * @param name 行の名前
+     * @param failures 失敗の数
+     * @param lockMinutes ロックの残りの分（ロックしていなければ null）
+     */
+    record LockRow(String name, int failures, Integer lockMinutes) {
+
+        @Override
+        public String toString() {
+            return name;
+        }
+    }
+
+    static Stream<LockRow> lockRows() {
+        return Stream.of(
+                new LockRow("three failures without a lock", 3, null), new LockRow("locked with five failures", 5, 15));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("lockRows")
+    @DisplayName("PUT /api/me/preferences with extra flag, suspension and failure fields stays 200 and changes none of"
+            + " them, and a locked member cannot clear the lock")
+    void preferences(LockRow lockRow) {
+        if (lockRow.lockMinutes() != null) {
+            fixtures.lockState(
+                    memberId, lockRow.failures(), clock.instant().plus(Duration.ofMinutes(lockRow.lockMinutes())));
+        }
         Map<String, Object> lockBefore = fixtures.lockColumns(memberId);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("displayName", "一般 改ざん後");
@@ -125,6 +153,7 @@ class UserAdminMassAssignmentIT {
                 .containsEntry("DISPLAY_NAME", "一般 改ざん後")
                 .containsEntry("LANGUAGE", "en");
         assertUnchanged(lockBefore);
+        assertThat(fixtures.lockColumns(memberId)).containsEntry("CONSECUTIVE_FAILURES", lockRow.failures());
     }
 
     @Test
@@ -146,24 +175,5 @@ class UserAdminMassAssignmentIT {
 
         assertThat(response.statusCode()).isEqualTo(204);
         assertUnchanged(lockBefore);
-    }
-
-    @Test
-    @DisplayName("a locked member cannot clear the lock through the preferences body")
-    void lockedMemberCannotUnlockThemself() {
-        fixtures.lockState(memberId, 5, clock.instant().plus(Duration.ofMinutes(15)));
-        Map<String, Object> lockBefore = fixtures.lockColumns(memberId);
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("displayName", "一般 改ざん");
-        body.put("language", "ja");
-        body.put("theme", "system");
-        body.put("fontSize", "md");
-        body.putAll(forbiddenFields());
-
-        assertThat(me.putPreferencesRaw(member, HttpTestClient.toJson(body)).statusCode())
-                .isEqualTo(200);
-
-        assertUnchanged(lockBefore);
-        assertThat(fixtures.lockColumns(memberId)).containsEntry("CONSECUTIVE_FAILURES", 5);
     }
 }

@@ -21,7 +21,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { apiRequest } from '../../shared/api-client/apiClient'
 import { useAdminForbidden } from '../admin-forbidden/AdminForbiddenProvider'
-import type { FeatureRegistration, LoginState, LoginStateProvider } from '../registry/types'
+import type { FeatureRegistration } from '../registry/types'
+import { switchableProvider } from '../testing/frameTestSupport'
 import { fakeProvider, renderWithProviders } from '../testing/renderWithProviders'
 import { AppRouter } from './AppRouter'
 
@@ -154,32 +155,6 @@ describe('AppRouter', () => {
           },
         ],
         messages: { ja: { 'manage.nav': '管理の入口' }, en: { 'manage.nav': 'Admin area' } },
-      }
-    }
-
-    /** 状態を差し替えて知らせる偽物の提供元 */
-    function switchableProvider(initial: LoginState): {
-      provider: LoginStateProvider
-      set: (next: LoginState) => void
-    } {
-      let state = initial
-      const listeners = new Set<() => void>()
-      return {
-        provider: {
-          getLoginState: () => state,
-          subscribe: (listener) => {
-            listeners.add(listener)
-            return () => {
-              listeners.delete(listener)
-            }
-          },
-        },
-        set: (next) => {
-          state = next
-          for (const listener of listeners) {
-            listener()
-          }
-        },
       }
     }
 

@@ -40,6 +40,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -99,10 +100,12 @@ class MePasswordApiIT {
         return jdbc.queryForObject("SELECT COUNT(*) FROM audit_events", Integer.class);
     }
 
-    @Test
-    @DisplayName("a member changes the password with 204, then logs in only with the new password (AC5.1.1)")
-    void changes() {
-        AdminTestUsers.TestUser member = users.createNonAdmin();
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"member", "admin"})
+    @DisplayName(
+            "a member or an admin changes the password with 204, then logs in only with the new password (AC5.1.1)")
+    void changes(String role) {
+        AdminTestUsers.TestUser member = "admin".equals(role) ? users.createAdmin() : users.createNonAdmin();
         String token = users.accessToken(member);
 
         HttpResponse<String> response = me.changePassword(token, AdminTestUsers.PASSWORD, NEW_PASSWORD, NEW_PASSWORD);
@@ -286,16 +289,6 @@ class MePasswordApiIT {
                         "title", CommonProblemTypes.VALIDATION_FAILED.title().en());
         assertThat(mismatchJa.get("detail")).isNotEqualTo(mismatchEn.get("detail"));
         assertThat(invalidJa.get("detail")).isNotEqualTo(invalidEn.get("detail"));
-    }
-
-    @Test
-    @DisplayName("an admin can change the password as well")
-    void adminCanChange() {
-        AdminTestUsers.TestUser admin = users.createAdmin();
-
-        assertThat(me.changePassword(users.accessToken(admin), AdminTestUsers.PASSWORD, NEW_PASSWORD, NEW_PASSWORD)
-                        .statusCode())
-                .isEqualTo(204);
     }
 
     private boolean suspended(long userId) {

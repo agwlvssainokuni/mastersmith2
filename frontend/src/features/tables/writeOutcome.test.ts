@@ -50,14 +50,13 @@ describe('classifyWriteFailure', () => {
     },
   )
 
+  // 表に無い code の 500・400 の例は置かない。状態コードに依らず、503 の確定の段の時間切れと同じ分岐（code が表に無い）を通る。
   it.each([
     ['a network failure', networkError()],
     ['503 timeout of the commit step', responseError(503, 'BUSINESS_TARGET_DB_TIMEOUT')],
     ['503 without a code', responseError(503)],
-    ['500', responseError(500, 'INTERNAL_ERROR')],
     ['401 after the refresh failed', responseError(401, 'AUTHENTICATION_REQUIRED')],
     ['a known code with an unexpected status', responseError(500, 'BUSINESS_SAVE_REJECTED')],
-    ['400 with an unlisted code', responseError(400, 'MALFORMED_REQUEST')],
     ['a value that is not an API error', new Error('x')],
   ])('treats %s as unknown', (_name, error) => {
     expect(classifyWriteFailure(error)).toEqual({ kind: 'unknown' })

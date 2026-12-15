@@ -4,7 +4,7 @@
 
 招待のメールのリンク（フラグメントにトークン）から開く、ログイン前の公開の画面です。`RegistrationPage.test.tsx` は、`afterEach` で「console が呼ばれていない（jsdom の `Not implemented` を除く）」ことを全テストで確かめます。この確かめは各表の OU に「console の呼び出しなし」として載せます。
 
-テストの部品 `testing/fixtures.ts` は、`frontend/src/features/preferences/testing/fixtures.ts` とほぼ同じ形です（偽のサーバー `installFakeServer`・`deferred`・`problemResponse`・`DETAIL_MARKER` など）。違いは、preferences の側が答えの鍵に `"<METHOD> <path>"` を使えること、`validationFailed`・`sessionResponse` を持つこと、`problemResponse` の3つ目の引数が detail ではなく足す項目であることです。機能どうしで読み込まない決まりのため複製していますが、`src/shared/` のテストの部品へ寄せる余地があります（テストの条件の重複ではなく、部品の重複です）。
+テストの部品 `testing/fixtures.ts` は、偽のサーバー `installFakeServer`・`deferred`・`problemResponse`・`DETAIL_MARKER` などを共通の部品（`frontend/src/shared/testing/`）から出し直します（`frontend/src/features/preferences/testing/fixtures.ts` も同じ）。段4で、`failureKind.test.ts` の中の失敗の値の組み立ての写しを共通の `apiError` に、`registrationApi.test.ts` の fetch の差し替えとログイン中の認証の手段の登録の写しを共通の `installApiFetchMock` に置き換えました（テストの条件は変えていません）。
 
 ## 対象のテストのファイル
 
@@ -42,12 +42,16 @@
 ## 重複候補の要約
 
 - 全体で 13 枚の表・124 列（重複を消す前は 127 列）。重複が疑われる列の組は 16 組（うち同じ層で消す候補は 3 組、ほかはまとめる候補）。段3で、消す候補の3組（`verifyFailureKind` の C10・C11、`completeFailureKind` の C10）をすべて消した。
+- 段4（重複をまとめる）の結果（まとめた・残したの理由は各表の変換メモに書いた）:
+  - まとめた: テストの条件のまとめは無し。テストのファイルの中の補助の写しを、既にある共通の補助に置き換えた（`failureKind.test.ts` の `response` → `src/shared/testing/apiResponses.ts` の `apiError`、`registrationApi.test.ts` の準備 → `src/shared/testing/fakeFetch.ts` の `installApiFetchMock`。列とケースの数は変えない）。
+  - 残した（まとめない）: 各表の変換メモの 17 か所。多くは、別の層（部品・純粋な関数・API の包みと画面）の表との重なり、性質ベースの例の列、列を消す・代表に絞る案（段4で消すもの（依頼で個別に挙げたもの）ではない）。
+  - 辞書を引くだけの英語の確かめと、axe を別の it で何度も呼ぶものは、同じファイルの中に並んでいなかった（どのファイルも1件か、1つの it の中）。
 - 目立つもの:
   - `failureKind#does not change the result by the detail, title or type of the problem` の最初の確かめ（404 `REGISTRATION_LINK_INVALID` に detail あり → unavailable）は、`sends 404 REGISTRATION_LINK_INVALID to unavailable` と結果が同じ。detail を変えても結果が変わらないことが狙いのため、detail の違う2件を並べる最後の確かめ（completeFailureKind の C11）だけで足りる。同じ層・ほぼ同じ組で、消す候補。→ 消した（同じ it の目印を足した3つの確かめ）。
-  - `registrationApi#sends the token only in the body of the verify request, without an access token` と `RegistrationPage#sends the token only in the body and removes the fragment ...` は、どちらも「トークンは本文だけ、パスに出さない」を確かめる。画面の側はフラグメントを消す置き換えも見るため残し、API の側は Authorization・Accept-Language の付け方の根拠として残す。まとめる候補（本文とパスの確かめを片方に寄せる）。
-  - `RegistrationForm#shows the busy submit button and read-only fields while submitting` と `RegistrationPage#sends the completion once while busy ...` は、送信中のボタンの `aria-disabled`・`aria-busy`・フォーカスの保持・欄の読み取り専用を両方で確かめる。画面の側は二重送信が1回になることを足して見るため、部品の側の重なる確かめはまとめる候補。
-  - `RegistrationStatus#shows the load failure as an alert with the reload button` ＋ `calls onReload ...` と、`RegistrationPage#shows the load failure for %s and verifies again ...` は、読み込めないの表示と再読み込みのボタンを部品と画面で重ねて確かめる。画面の側は同じトークンで確かめ直すことを足すため、部品の側の2件は1件にまとめる候補。
-  - `formProblems#returns the message key of a single problem`（短いパスワード）と `RegistrationPage#does not send for 11 code points ...` は、同じ入力の境界を純粋な関数と画面で重ねる。画面の側は送らない・フォーカス・値の保持を足して見るため、層の違う価値がある。まとめる候補にとどめる。
+  - `registrationApi#sends the token only in the body of the verify request, without an access token` と `RegistrationPage#sends the token only in the body and removes the fragment ...` は、どちらも「トークンは本文だけ、パスに出さない」を確かめる。画面の側はフラグメントを消す置き換えも見るため残し、API の側は Authorization・Accept-Language の付け方の根拠として残す。まとめる候補（本文とパスの確かめを片方に寄せる）。 → 残した（まとめない）: 別の層（部品・純粋な関数・API の包みと画面）の表との重なりで、同じファイルの同じ形のテストではない。
+  - `RegistrationForm#shows the busy submit button and read-only fields while submitting` と `RegistrationPage#sends the completion once while busy ...` は、送信中のボタンの `aria-disabled`・`aria-busy`・フォーカスの保持・欄の読み取り専用を両方で確かめる。画面の側は二重送信が1回になることを足して見るため、部品の側の重なる確かめはまとめる候補。 → 残した（まとめない）: 別の層（部品・純粋な関数・API の包みと画面）の表との重なりで、同じファイルの同じ形のテストではない。
+  - `RegistrationStatus#shows the load failure as an alert with the reload button` ＋ `calls onReload ...` と、`RegistrationPage#shows the load failure for %s and verifies again ...` は、読み込めないの表示と再読み込みのボタンを部品と画面で重ねて確かめる。画面の側は同じトークンで確かめ直すことを足すため、部品の側の2件は1件にまとめる候補。 → 残した（まとめない）: 別の層（部品・純粋な関数・API の包みと画面）の表との重なりで、同じファイルの同じ形のテストではない。部品の側の2件を1件にするとケースの数が減る。
+  - `formProblems#returns the message key of a single problem`（短いパスワード）と `RegistrationPage#does not send for 11 code points ...` は、同じ入力の境界を純粋な関数と画面で重ねる。画面の側は送らない・フォーカス・値の保持を足して見るため、層の違う価値がある。まとめる候補にとどめる。 → 残した（まとめない）: 別の層（部品・純粋な関数・API の包みと画面）の表との重なりで、同じファイルの同じ形のテストではない。
 
 ## 表
 
@@ -87,7 +91,7 @@
 - C05: `registration feature#loads the screen lazily and names the languages in their own language on an English screen` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05 の「言語の選択肢をそれぞれの言語の名前で出す」は、`RegistrationForm#draws the three choices as named fieldsets with lang only on the language options`（表 10 の C05）と重なる。C05 は遅延読み込みの確かめが主で、言語の名前は付けたしの確かめのため、まとめる候補。
+- 重複候補: C05 の「言語の選択肢をそれぞれの言語の名前で出す」は、`RegistrationForm#draws the three choices as named fieldsets with lang only on the language options`（表 10 の C05）と重なる。C05 は遅延読み込みの確かめが主で、言語の名前は付けたしの確かめのため、まとめる候補。 → 残した（まとめない）: 別のファイル（`RegistrationForm`）の表との重なり。
 - C04 の OU-4.3（有効期限の長さを書かない）は、`RegistrationUnavailable#does not show the token, an email address or the length of validity`（表 8 の C03）と同じ狙いを、文言の一覧と描いた表示の両方で見る。層（文言の定義と描画）が違うため、重複とはしない。
 
 ### フラグメントからトークンを取り出す（`readRegistrationToken`）
@@ -126,7 +130,7 @@
 - C13: `readRegistrationToken#restores any non-empty value encoded with encodeURIComponent` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05 は C13（性質ベース）に含まれる（`+`・`=`・`&` を含む値は任意の文字列の一例）。性質ベースのテストは決まりで必要なため残し、C05 は読みやすい代表例として残す価値もある。まとめる候補にとどめる。
+- 重複候補: C05 は C13（性質ベース）に含まれる（`+`・`=`・`&` を含む値は任意の文字列の一例）。性質ベースのテストは決まりで必要なため残し、C05 は読みやすい代表例として残す価値もある。まとめる候補にとどめる。 → 残した（まとめない）: 性質ベースのテストの例の列。1件減らすとケースの数が減る。
 - 画面の側の空のトークン・トークンなし（表 11 の C04〜C06）は、この関数の C06・C08・C10 と同じ入力の形を画面の経路で見る（API を呼ばないことが主の確かめ）。
 
 ### 確かめの失敗の振り分け（`verifyFailureKind`）
@@ -223,7 +227,7 @@
 - C07〜C09: `checkRegistrationForm#uses only keys that have ja and en messages` [UI]（3つの入力の鍵をまとめて確かめるため、OU-2.1 は3列に付けた）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: なし（同じ層の中では）。画面の側の入力の検査（表 12 の C03〜C09）と、C02・C03・C04 の入力の形が重なる。画面の側は送らない・フォーカス・値の保持・表示の文言を足して見るため、層の違う価値がある（まとめる候補）。
+- 重複候補: なし（同じ層の中では）。画面の側の入力の検査（表 12 の C03〜C09）と、C02・C03・C04 の入力の形が重なる。画面の側は送らない・フォーカス・値の保持・表示の文言を足して見るため、層の違う価値がある（まとめる候補）。 → 残した（まとめない）: 別の層（部品・純粋な関数・API の包みと画面）の表との重なりで、同じファイルの同じ形のテストではない。
 - 73 バイトの上限は C06 で「最初の欄がパスワード」だけを見ていて、出る鍵（長すぎる）は確かめていない。[要確認: パスワードが長すぎるの鍵が `registration.password.tooLong` などで返ること。画面の側の表 12 の C04 が文言で確かめている]
 - C09 の確かめ（73 文字）が出す鍵の中身は、C07〜C09 の OU-2.1 でしか見ていない。
 
@@ -275,7 +279,7 @@
 - C11・C12: `registrationApi#does not refresh the token on 401 and reports a network failure as it is` [UI]（2つの入力を列に分けた）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 の OU-2.1・OU-2.3 は、`RegistrationPage#sends the token only in the body and removes the fragment ...`（表 11 の C03）と重なる。画面の側はフラグメントを消す置き換えを見るのが主。まとめる候補。
+- 重複候補: C02 の OU-2.1・OU-2.3 は、`RegistrationPage#sends the token only in the body and removes the fragment ...`（表 11 の C03）と重なる。画面の側はフラグメントを消す置き換えを見るのが主。まとめる候補。 → 残した（まとめない）: 別の層（部品・純粋な関数・API の包みと画面）の表との重なりで、同じファイルの同じ形のテストではない。
 - C02 の OU-2.4（Authorization を付けない）は、`RegistrationPage#shows the notice without verifying, and verifies once after logging out`（表 11 の C12）でも確かめる。画面の側はログアウトの後の確かめの文脈のため、価値は別。
 
 ### 確かめ中・読み込めないの表示（`RegistrationStatus`）
@@ -308,9 +312,9 @@
 - C06: `RegistrationStatus#has no accessibility violations in both kinds` [UI]（2つの種類を続けて見るため1列にした）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と C03 は同じ入力（読み込めない・日本語）で、C03 は押す操作を足しただけ。C02 の確かめ（alert とボタンの存在）は C03 の前提にもなるため、1件にまとめる候補。
+- 重複候補: C02 と C03 は同じ入力（読み込めない・日本語）で、C03 は押す操作を足しただけ。C02 の確かめ（alert とボタンの存在）は C03 の前提にもなるため、1件にまとめる候補。 → 残した（まとめない）: 確かめる OU が違う2つの it（表示と、押すと onReload を呼ぶ）で、1つにするとケースの数が減る。
 - C02・C03 は `RegistrationPage#shows the load failure for %s and verifies again with the same token`（表 11 の C08〜C10）とも重なる。画面の側は同じトークンで確かめ直すことを足して見る。
-- C04 は `RegistrationPage#shows the checking status in the screen language before the invitation is known`（表 11 の C02）と重なる（英語の確かめ中の文言）。画面の側は招待の言語に切り替わる流れを見るため、まとめる候補。
+- C04 は `RegistrationPage#shows the checking status in the screen language before the invitation is known`（表 11 の C02）と重なる（英語の確かめ中の文言）。画面の側は招待の言語に切り替わる流れを見るため、まとめる候補。 → 残した（まとめない）: 別の層（部品・純粋な関数・API の包みと画面）の表との重なりで、同じファイルの同じ形のテストではない。
 - C06 はアクセシビリティの確かめ（部品ごとに1件の決まり）のため、残す。
 
 ### 使えないリンクの表示（`RegistrationUnavailable`）
@@ -342,7 +346,7 @@
 - C05: `RegistrationUnavailable#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 の「理由によらず同じ」は、部品が理由を受け取らないため部品の側では言い切れず、`RegistrationPage#shows the same unavailable display for 404 whatever the detail says`（表 11 の C07）が detail の違う2件を比べて裏付ける。C01 と表 11 の C07 は表示の存在とフォームを出さないことで重なる。まとめる候補。
+- 重複候補: C01 の「理由によらず同じ」は、部品が理由を受け取らないため部品の側では言い切れず、`RegistrationPage#shows the same unavailable display for 404 whatever the detail says`（表 11 の C07）が detail の違う2件を比べて裏付ける。C01 と表 11 の C07 は表示の存在とフォームを出さないことで重なる。まとめる候補。 → 残した（まとめない）: 別の層（部品・純粋な関数・API の包みと画面）の表との重なりで、同じファイルの同じ形のテストではない。
 - C02 のリンクの `href` は、表 11 の C07 でも確かめる。
 
 ### ログイン中の案内（`RegistrationLoggedInNotice`）
@@ -434,10 +438,10 @@
 - C13: `RegistrationForm#has no accessibility violations with errors and a failure notice` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 は `RegistrationPage#sends the completion once while busy, keeping focus and the body`（表 12 の C13）と OU-5.1・OU-5.2・OU-5.3 が重なる。画面の側は要求が1回になることと送る本文を足すため、部品の側の確かめを減らしてまとめる候補。
+- 重複候補: C06 は `RegistrationPage#sends the completion once while busy, keeping focus and the body`（表 12 の C13）と OU-5.1・OU-5.2・OU-5.3 が重なる。画面の側は要求が1回になることと送る本文を足すため、部品の側の確かめを減らしてまとめる候補。 → 残した（まとめない）: 別の層（部品・純粋な関数・API の包みと画面）の表との重なりで、同じファイルの同じ形のテストではない。
 - C07 は `RegistrationPage#keeps the values after 400, moves focus to the notice ...`（表 13 の C03）と、C08 は表 13 の C05〜C07 と、知らせの文言の確かめで重なる。画面の側は失敗の振り分けと値の保持を足して見る。
 - C12（失敗の知らせへのフォーカス）は、表 13 の C03 の「知らせにフォーカスが移る」と重なる。
-- C05 の言語の `lang` 属性は、表 1 の C05 と表 12 の C02（`日本語` に lang=ja）でも確かめる。3か所で重なるため、まとめる候補。
+- C05 の言語の `lang` 属性は、表 1 の C05 と表 12 の C02（`日本語` に lang=ja）でも確かめる。3か所で重なるため、まとめる候補。 → 残した（まとめない）: 3か所は別のファイル（登録・フォーム・画面）で、同じファイルの同じ形のテストではない。
 
 ## 登録の完了の画面（`RegistrationPage`）
 
@@ -509,8 +513,8 @@
 - C14: `RegistrationPage while logged in#goes back to home without verifying` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C11（404 と別の code）は、`verifyFailureKind#sends 404 with another code or without a code to loadFailed`（表 3 の C02）を画面の経路で確かめる。C09・C10 と同じ OU のため、振り分けは純粋な関数に任せ、画面の側は C09（応答の失敗）と C10（通信の失敗）の2件に絞る余地がある（まとめる候補）。
-- C03 は `registrationApi`（表 6 の C02）と OU-2.1 が重なる（まとめる候補。表 6 を参照）。
+- 重複候補: C11（404 と別の code）は、`verifyFailureKind#sends 404 with another code or without a code to loadFailed`（表 3 の C02）を画面の経路で確かめる。C09・C10 と同じ OU のため、振り分けは純粋な関数に任せ、画面の側は C09（応答の失敗）と C10（通信の失敗）の2件に絞る余地がある（まとめる候補）。 → 残した（まとめない）: C09〜C11 は既に1つの it.each。絞るのは列を消す案で、段4の対象外。
+- C03 は `registrationApi`（表 6 の C02）と OU-2.1 が重なる（まとめる候補。表 6 を参照）。 → 残した（まとめない）: 別の層（部品・純粋な関数・API の包みと画面）の表との重なりで、同じファイルの同じ形のテストではない。
 - C08 は `RegistrationUnavailable`（表 8 の C01・C02）と表示の存在・リンクで重なる（表 8 を参照）。
 - C02 は `RegistrationStatus`（表 7 の C04）と英語の確かめ中の文言で重なる（表 7 を参照）。
 - C04〜C06 の入力の形は `readRegistrationToken`（表 2 の C06・C08・C10）と同じ。画面の側は要求を送らないことが主の確かめのため、価値は別。
@@ -568,7 +572,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C13 は `RegistrationForm`（表 10 の C06）と送信中の表示で重なる（表 10 を参照）。
-- C03〜C09 は `checkRegistrationForm`（表 5）と入力の形で重なる（C03 と表 5 の C03、C07 と表 5 の C04、C09 と表 5 の C02）。画面の側は送らないこと・フォーカス・値の保持を足すため、まとめる候補にとどめる。C03 と C05（コードポイントで数える）、C04（バイトで数える）は境界の確かめとして層をまたいで残す価値がある。
+- C03〜C09 は `checkRegistrationForm`（表 5）と入力の形で重なる（C03 と表 5 の C03、C07 と表 5 の C04、C09 と表 5 の C02）。画面の側は送らないこと・フォーカス・値の保持を足すため、まとめる候補にとどめる。C03 と C05（コードポイントで数える）、C04（バイトで数える）は境界の確かめとして層をまたいで残す価値がある。 → 残した（まとめない）: C03〜C09 は既に1つの it.each。別の層（純粋な関数）の表との重なり。
 - C10〜C12 の境界の値（12 コードポイント・72 バイト・絵文字 12 個・氏名 254）は、純粋な関数の表 5 には無く、画面の側でだけ確かめている。
 
 ### 登録の完了の画面（`RegistrationPage`）（完了・離れる・アクセシビリティ）
@@ -625,7 +629,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02 の受け渡しの値は、C01 の「メールアドレスの欄に入れておく」と一部重なる。C02 は「メールアドレスだけ」を言い切る唯一の根拠のため残す。
-- C05〜C07 は同じ OU（submitFailed）を3つの入力で確かめる。振り分けは `completeFailureKind`（表 4 の C07・C08）が網羅しているため、画面の側は応答の失敗1件と通信の失敗1件に絞る余地がある（まとめる候補）。
+- C05〜C07 は同じ OU（submitFailed）を3つの入力で確かめる。振り分けは `completeFailureKind`（表 4 の C07・C08）が網羅しているため、画面の側は応答の失敗1件と通信の失敗1件に絞る余地がある（まとめる候補）。 → 残した（まとめない）: C05〜C07 は既に1つの it.each。絞るのは列を消す案で、段4の対象外。
 - C03 は `RegistrationForm`（表 10 の C07・C12）と知らせの文言とフォーカスで重なる（表 10 を参照）。
 - C08 の中で完了が 404 の後に使えないリンクを押す流れは、C04 と前半が重なるが、確かめる狙い（離れた後の見せ方の戻し）が違う。
 - C10 は画面ごとのアクセシビリティの確かめのため、残す。

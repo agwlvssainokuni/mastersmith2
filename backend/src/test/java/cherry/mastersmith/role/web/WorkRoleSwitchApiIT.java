@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -44,7 +45,10 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 自分の作業ロールの読み取りと切り替えの API（契約 C8、FS の 2.10、BR7.1〜BR7.8、AC4.1.1〜AC4.1.6・AC4.1.11〜AC4.1.16・AC4.1.21、計画の
- * 8.3）の結合テスト。
+ * 8.3）の結合テスト。切り替えの監査の線引きは組 {@link Audit}。
+ *
+ * <p>段4（テストの見直し）で、同じ文脈（{@link AuthApiSpringBootTest}）と同じ準備（ロールの API・主体・行の手伝い・見本の DSL）を
+ * それぞれ起こしていた {@code WorkRoleSwitchAuditIT} を、組 {@link Audit}（{@link Nested}）としてまとめた。テストの数と確かめはもとのまま。
  */
 @AuthApiSpringBootTest
 class WorkRoleSwitchApiIT {
@@ -218,5 +222,60 @@ class WorkRoleSwitchApiIT {
         assertThat(api.switchWorkRoleJson(member.token(), "{\"roleId\":\"abc\"}")
                         .statusCode())
                 .isEqualTo(400);
+    }
+
+    /**
+     * 作業ロールの切り替えの監査の線引き（もとの {@code WorkRoleSwitchAuditIT}。BR7.6・BR11.3・BR11.4、AC4.1.13・AC4.1.15・AC4.1.21、
+     * 計画の 8.3）。保存がすでに選んだロールを指すときは行が増えず、読み替え中に有効な作業ロールと同じロールを選ぶと1行増えて
+     * {@code storedBeforeRoleId} が書く前の保存になる。読み替えだけでは行が増えない。
+     */
+    @Nested
+    @DisplayName("audit")
+    class Audit {
+
+        private List<Map<String, Object>> switchRows(long userId) {
+            return jdbc.queryForList(
+                    "SELECT result, target_role_id, detail FROM audit_events WHERE event_type = 'WORK_ROLE_SWITCHED'"
+                            + " AND target_user_id = ? ORDER BY audit_event_id",
+                    userId);
+        }
+
+        @Test
+        @DisplayName("switching to the stored role adds no row, and reading the work role adds no row")
+        void sameStoredRole() {
+            long roleId = fixtures.role(RoleFixtures.uniqueName("同じ保存"));
+            Actor member = actors.member();
+            fixtures.assignUser(roleId, member.userId());
+            fixtures.selectWorkRole(member.userId(), roleId);
+
+            assertThat(api.switchWorkRole(member.token(), roleId).statusCode()).isEqualTo(204);
+            assertThat(api.workRole(member.token()).statusCode()).isEqualTo(200);
+
+            assertThat(switchRows(member.userId())).isEmpty();
+        }
+
+        @Test
+        @DisplayName("choosing the effective role while reinterpreted adds one row with the stored role before writing")
+        void reinterpretedChoice() {
+            String firstName = RoleFixtures.uniqueName("読み替え 一");
+            long first = fixtures.role(firstName);
+            long unassigned = fixtures.role(RoleFixtures.uniqueName("読み替え 外"));
+            Actor member = actors.member();
+            fixtures.assignUser(first, member.userId());
+            fixtures.selectWorkRole(member.userId(), unassigned);
+
+            api.workRole(member.token());
+            assertThat(switchRows(member.userId())).as("読み替えだけでは残さない").isEmpty();
+
+            assertThat(api.switchWorkRole(member.token(), first).statusCode()).isEqualTo(204);
+
+            assertThat(switchRows(member.userId())).singleElement().satisfies(row -> {
+                assertThat(row).containsEntry("RESULT", "SUCCESS").containsEntry("TARGET_ROLE_ID", first);
+                assertThat(row.get("DETAIL"))
+                        .isEqualTo("{\"fromRoleId\":" + first + ",\"fromRoleName\":\"" + firstName
+                                + "\",\"toRoleName\":\"" + firstName + "\",\"storedBeforeRoleId\":" + unassigned + "}");
+            });
+            assertThat(fixtures.storedWorkRole(member.userId())).isEqualTo(first);
+        }
     }
 }

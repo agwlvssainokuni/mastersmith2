@@ -88,32 +88,37 @@ describe('DslMenuTree', () => {
     expect(screen.getByTestId('dsl-menu-node-0.0').textContent).not.toMatch(/[（）]/)
   })
 
-  it('keeps a label that looks like HTML as text', () => {
-    const nodes: MenuNode[] = [
-      {
+  // 名前（ラベル）の側と、スキーマとテーブルの名前の組の側の、別の差し込みの場所で、HTML に見える文字を文字のまま出す。
+  it.each([
+    {
+      place: 'a label',
+      node: {
         label: { ja: '<script>alert(1)</script>', en: 'x' },
         table: { schema: 's', name: 't' },
         children: [],
       },
-    ]
-    const { container } = renderDsl(<DslMenuTree nodes={nodes} />)
-
-    expect(screen.getByText('<script>alert(1)</script>')).toBeInTheDocument()
-    expect(container.querySelector('script')).toBeNull()
-  })
-
-  it('shows the pair of schema and table names as text even with HTML-like characters', () => {
-    const nodes: MenuNode[] = [
-      {
+      expectText: () => {
+        expect(screen.getByText('<script>alert(1)</script>')).toBeInTheDocument()
+      },
+      tags: 'script',
+    },
+    {
+      place: 'the pair of schema and table names',
+      node: {
         label: { ja: 'X', en: 'X' },
         table: { schema: `<b>"s"</b>`, name: `a&b'<i>` },
         children: [],
       },
-    ]
-    const { container } = renderDsl(<DslMenuTree nodes={nodes} />)
+      expectText: () => {
+        expect(screen.getByTestId('dsl-menu-node-0')).toHaveTextContent(`X（<b>"s"</b>.a&b'<i>）`)
+      },
+      tags: 'b, i',
+    },
+  ])('keeps $place that looks like HTML as text', ({ node, expectText, tags }) => {
+    const { container } = renderDsl(<DslMenuTree nodes={[node]} />)
 
-    expect(screen.getByTestId('dsl-menu-node-0')).toHaveTextContent(`X（<b>"s"</b>.a&b'<i>）`)
-    expect(container.querySelector('b, i')).toBeNull()
+    expectText()
+    expect(container.querySelector(tags)).toBeNull()
   })
 
   it('tells that there is no menu', () => {

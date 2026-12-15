@@ -32,7 +32,9 @@ import cherry.mastersmith.role.testsupport.RoleActors;
 import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -41,6 +43,7 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -49,12 +52,15 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * 同じ名前の同時の作成と、同じ名前への同時の変更（{@code reliability-design.md} 4.2 の #2〜#4、捨ての試しの T1・T2、BR1.4・BR5.2・
- * BR5.5・BR5.7、NFR3.1・NFR3.3・NFR3.4）の結合テスト。
+ * 同じ名前の同時の作成と、同じ名前への同時の変更（{@code reliability-design.md} 4.2 の #2〜#4、捨ての試しの T1・T2・T5、BR1.4・
+ * BR5.2・BR5.5・BR5.7・BR8.2・BR8.3、NFR3.1・NFR3.3・NFR3.4）の結合テスト。
  *
- * <p>違反は先の側を確定させてから後の側を書かせる「待たない違反」（後の側は書く前の判定の後で止める）、上限切れは先の側を書いた後の
- * 未確定のまま放さずに、後の側を名前の鍵の待ちの H2 の上限（約 2 秒）で切らせる形で作る。合否は経過の時間に頼らず、409 と code・
- * 状態が変わらないことで決める（監査の行は {@code GroupConflictAuditIT}）。
+ * <p>違反は先の側を確定させてから後の側を書かせる「待たない違反」（後の側は書く前の判定の後で止める。{@link #violation}）、上限切れは
+ * 先の側を書いた後の未確定のまま放さずに、後の側を名前の鍵の待ちの H2 の上限（約 2 秒）で切らせる形（{@link #keyTimeout}）で作る。
+ * 合否は経過の時間に頼らず、409 と code・状態が変わらないこと（このクラスの直下）と、監査の行（{@link Audit}）で決める。
+ *
+ * <p>段4（テストの見直し）で、同じ文脈と同じ準備で同じ重なりを起こしていた {@code GroupConflictAuditIT} を、組 {@link Audit}（{@link
+ * Nested}）としてまとめ、重なりの起こし方を2つの補助に寄せた。テストの数と確かめはもとのまま。
  */
 @AuthApiSpringBootTest
 @Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
@@ -96,10 +102,6 @@ class GroupNameConflictIT {
         executor.shutdownNow();
     }
 
-    private CompletableFuture<HttpResponse<String>> async(Supplier<HttpResponse<String>> call) {
-        return CompletableFuture.supplyAsync(call, executor);
-    }
-
     private static HttpResponse<String> result(CompletableFuture<HttpResponse<String>> future) throws Exception {
         return future.get(TestGroupBarrier.WAIT_LIMIT.toSeconds(), TimeUnit.SECONDS);
     }
@@ -121,21 +123,99 @@ class GroupNameConflictIT {
         return ((Number) HttpTestClient.json(created).get("groupId")).longValue();
     }
 
+    private long lastAuditId() {
+        return jdbc.queryForObject("SELECT COALESCE(MAX(audit_event_id), 0) FROM audit_events", Long.class);
+    }
+
+    /**
+     * 待たない違反（#2・#4）の結果。
+     *
+     * @param earlier 先に確定させた側の応答
+     * @param later 書く前の判定の後で止めた側の応答
+     * @param auditBefore 重なりを起こす前の監査の行の番号の最大
+     */
+    private record Race(HttpResponse<String> earlier, HttpResponse<String> later, long auditBefore) {}
+
+    /**
+     * 後の側を書く前の判定の後（{@code AFTER_CHECK}）で止め、その間に先の側を確定させてから後の側を放す。
+     *
+     * @param operation 止める操作
+     * @param name 重なる名前（鍵は小文字にした名前）
+     * @param later 止める側の要求（別のスレッドで送る）
+     * @param earlier 先に確定させる側の要求
+     * @return 結果
+     */
+    private Race violation(
+            GroupOperation operation,
+            String name,
+            Supplier<HttpResponse<String>> later,
+            Supplier<HttpResponse<String>> earlier)
+            throws Exception {
+        Gate gate = barrier.hold(Point.AFTER_CHECK, operation, key(name));
+        long before = lastAuditId();
+        CompletableFuture<HttpResponse<String>> b = CompletableFuture.supplyAsync(later, executor);
+        gate.awaitArrival();
+        HttpResponse<String> a = earlier.get();
+        gate.release();
+        return new Race(a, result(b), before);
+    }
+
+    /**
+     * 名前の鍵の待ちの上限切れ（#3・#4）の結果。
+     *
+     * @param busy 待って上限で切れた側の応答
+     * @param firstDoneWhileHeld 上限で切れた時点で、先の側の要求が終わっていたか
+     * @param auditAfterBusy 上限で切れた時点（先の側を放す前）の監査の行の番号の最大
+     * @param first 先の側の応答（放した後）
+     * @param auditBefore 重なりを起こす前の監査の行の番号の最大
+     */
+    private record Timeout(
+            HttpResponse<String> busy,
+            boolean firstDoneWhileHeld,
+            long auditAfterBusy,
+            HttpResponse<String> first,
+            long auditBefore) {}
+
+    /**
+     * 先の側を書いた後（{@code AFTER_WRITE}）で未確定のまま止め、その間に後の側を名前の鍵の待ちの上限で切らせてから先の側を放す。
+     *
+     * @param operation 止める操作
+     * @param name 重なる名前（鍵は小文字にした名前）
+     * @param first 止める先の側の要求（別のスレッドで送る）
+     * @param second 待たされる後の側の要求
+     * @return 結果
+     */
+    private Timeout keyTimeout(
+            GroupOperation operation,
+            String name,
+            Supplier<HttpResponse<String>> first,
+            Supplier<HttpResponse<String>> second)
+            throws Exception {
+        Gate gate = barrier.hold(Point.AFTER_WRITE, operation, key(name));
+        long before = lastAuditId();
+        CompletableFuture<HttpResponse<String>> a = CompletableFuture.supplyAsync(first, executor);
+        gate.awaitArrival();
+        HttpResponse<String> busy = second.get();
+        boolean firstDone = a.isDone();
+        long afterBusy = lastAuditId();
+        gate.release();
+        return new Timeout(busy, firstDone, afterBusy, result(a), before);
+    }
+
     @Test
     @DisplayName(
             "#2 a creation that checked before the other committed hits the unique violation: 409 duplicate, one group")
     void createViolationWithoutWaiting() throws Exception {
         String name = GroupFixtures.uniqueName("Sales");
-        Gate later = barrier.hold(Point.AFTER_CHECK, GroupOperation.CREATE, key(name));
 
-        CompletableFuture<HttpResponse<String>> b =
-                async(() -> api.create(admin.token(), name.toUpperCase(Locale.ROOT)));
-        later.awaitArrival();
-        HttpResponse<String> a = api.create(admin.token(), name);
-        later.release();
+        Race race = violation(
+                GroupOperation.CREATE,
+                name,
+                () -> api.create(admin.token(), name.toUpperCase(Locale.ROOT)),
+                () -> api.create(admin.token(), name));
 
-        assertThat(a.statusCode()).isEqualTo(201);
-        assertCode(result(b), 409, "GROUP_NAME_DUPLICATE");
+        assertThat(race.earlier().statusCode()).isEqualTo(201);
+        assertCode(race.later(), 409, "GROUP_NAME_DUPLICATE");
         assertThat(groupsWithKey(name)).isEqualTo(1);
     }
 
@@ -144,16 +224,16 @@ class GroupNameConflictIT {
             "#3 a creation that waits on an uncommitted same key past the limit is GROUP_BUSY, the first one is created")
     void createKeyTimeout() throws Exception {
         String name = GroupFixtures.uniqueName("Busy");
-        Gate first = barrier.hold(Point.AFTER_WRITE, GroupOperation.CREATE, key(name));
 
-        CompletableFuture<HttpResponse<String>> a = async(() -> api.create(admin.token(), name));
-        first.awaitArrival();
-        HttpResponse<String> b = api.create(admin.token(), name.toUpperCase(Locale.ROOT));
-        assertThat(a).as("先の側は放すまで終わらない").isNotDone();
-        first.release();
+        Timeout timeout = keyTimeout(
+                GroupOperation.CREATE,
+                name,
+                () -> api.create(admin.token(), name),
+                () -> api.create(admin.token(), name.toUpperCase(Locale.ROOT)));
 
-        assertCode(b, 409, "GROUP_BUSY");
-        assertThat(result(a).statusCode()).isEqualTo(201);
+        assertThat(timeout.firstDoneWhileHeld()).as("先の側は放すまで終わらない").isFalse();
+        assertCode(timeout.busy(), 409, "GROUP_BUSY");
+        assertThat(timeout.first().statusCode()).isEqualTo(201);
         assertThat(groupsWithKey(name)).isEqualTo(1);
     }
 
@@ -164,15 +244,15 @@ class GroupNameConflictIT {
         String g2Name = GroupFixtures.uniqueName("改名 二");
         long g2 = group(g2Name);
         String target = GroupFixtures.uniqueName("改名 先");
-        Gate later = barrier.hold(Point.AFTER_CHECK, GroupOperation.RENAME, key(target));
 
-        CompletableFuture<HttpResponse<String>> b = async(() -> api.rename(admin.token(), g2, target));
-        later.awaitArrival();
-        HttpResponse<String> a = api.rename(admin.token(), g1, target);
-        later.release();
+        Race race = violation(
+                GroupOperation.RENAME,
+                target,
+                () -> api.rename(admin.token(), g2, target),
+                () -> api.rename(admin.token(), g1, target));
 
-        assertThat(a.statusCode()).isEqualTo(204);
-        assertCode(result(b), 409, "GROUP_NAME_DUPLICATE");
+        assertThat(race.earlier().statusCode()).isEqualTo(204);
+        assertCode(race.later(), 409, "GROUP_NAME_DUPLICATE");
         assertThat(nameOf(g1)).isEqualTo(target);
         assertThat(nameOf(g2)).isEqualTo(g2Name);
     }
@@ -184,16 +264,111 @@ class GroupNameConflictIT {
         String g2Name = GroupFixtures.uniqueName("待ち 二");
         long g2 = group(g2Name);
         String target = GroupFixtures.uniqueName("待ち 先");
-        Gate first = barrier.hold(Point.AFTER_WRITE, GroupOperation.RENAME, key(target));
 
-        CompletableFuture<HttpResponse<String>> a = async(() -> api.rename(admin.token(), g1, target));
-        first.awaitArrival();
-        HttpResponse<String> b = api.rename(admin.token(), g2, target);
-        first.release();
+        Timeout timeout = keyTimeout(
+                GroupOperation.RENAME,
+                target,
+                () -> api.rename(admin.token(), g1, target),
+                () -> api.rename(admin.token(), g2, target));
 
-        assertCode(b, 409, "GROUP_BUSY");
-        assertThat(result(a).statusCode()).isEqualTo(204);
+        assertCode(timeout.busy(), 409, "GROUP_BUSY");
+        assertThat(timeout.first().statusCode()).isEqualTo(204);
         assertThat(nameOf(g1)).isEqualTo(target);
         assertThat(nameOf(g2)).isEqualTo(g2Name);
+    }
+
+    /**
+     * 違反を業務の拒否に読み替えたときの監査（もとの {@code GroupConflictAuditIT}。BR5.7・BR8.2・BR8.3、NFR3.4、捨ての試しの T5）。違反で
+     * 負けた側は 500 にならず、巻き戻した後の2つ目のトランザクションの失敗の出来事で監査に FAILURE がちょうど1行残り、待ちの上限切れ
+     * （{@code GROUP_BUSY}）は監査に残らないことを、監査の行を読んで確かめる。
+     */
+    @Nested
+    @DisplayName("audit")
+    class Audit {
+
+        private List<Map<String, Object>> auditSince(long after) {
+            return jdbc.queryForList(
+                    "SELECT event_type, result, failure_reason, actor_user_id, target_group_id, target_user_id, detail"
+                            + " FROM audit_events WHERE audit_event_id > ? ORDER BY audit_event_id",
+                    after);
+        }
+
+        @Test
+        @DisplayName("a creation that loses on the unique violation is 409 and leaves exactly one FAILURE row")
+        void createViolationIsAuditedOnce() throws Exception {
+            String name = GroupFixtures.uniqueName("監査 作成");
+
+            Race race = violation(
+                    GroupOperation.CREATE,
+                    name,
+                    () -> api.create(admin.token(), name),
+                    () -> api.create(admin.token(), name));
+
+            assertThat(race.earlier().statusCode()).isEqualTo(201);
+            HttpResponse<String> lost = race.later();
+            assertThat(lost.statusCode()).isEqualTo(409);
+            assertThat(HttpTestClient.json(lost)).containsEntry("code", "GROUP_NAME_DUPLICATE");
+            List<Map<String, Object>> rows = auditSince(race.auditBefore());
+            assertThat(rows).extracting(row -> row.get("RESULT")).containsExactlyInAnyOrder("SUCCESS", "FAILURE");
+            Map<String, Object> failure = rows.stream()
+                    .filter(row -> "FAILURE".equals(row.get("RESULT")))
+                    .findFirst()
+                    .orElseThrow();
+            assertThat(failure)
+                    .containsEntry("EVENT_TYPE", "GROUP_CREATED")
+                    .containsEntry("FAILURE_REASON", "GROUP_NAME_DUPLICATE")
+                    .containsEntry("ACTOR_USER_ID", admin.userId())
+                    .containsEntry("TARGET_GROUP_ID", null)
+                    .containsEntry("DETAIL", "{\"name\":\"" + name + "\"}");
+        }
+
+        @Test
+        @DisplayName(
+                "a rename that loses on the unique violation leaves one FAILURE row with the before and after names")
+        void renameViolationIsAuditedOnce() throws Exception {
+            long g1 = group(GroupFixtures.uniqueName("監査 一"));
+            String g2Name = GroupFixtures.uniqueName("監査 二");
+            long g2 = group(g2Name);
+            String target = GroupFixtures.uniqueName("監査 先");
+
+            Race race = violation(
+                    GroupOperation.RENAME,
+                    target,
+                    () -> api.rename(admin.token(), g2, target),
+                    () -> api.rename(admin.token(), g1, target));
+
+            assertThat(race.earlier().statusCode()).isEqualTo(204);
+            assertThat(race.later().statusCode()).isEqualTo(409);
+            List<Map<String, Object>> failures = auditSince(race.auditBefore()).stream()
+                    .filter(row -> "FAILURE".equals(row.get("RESULT")))
+                    .toList();
+            assertThat(failures).hasSize(1);
+            assertThat(failures.getFirst())
+                    .containsEntry("EVENT_TYPE", "GROUP_RENAMED")
+                    .containsEntry("FAILURE_REASON", "GROUP_NAME_DUPLICATE")
+                    .containsEntry("TARGET_GROUP_ID", g2)
+                    .containsEntry("DETAIL", "{\"before\":\"" + g2Name + "\",\"after\":\"" + target + "\"}");
+        }
+
+        @Test
+        @DisplayName("a creation that times out on the key is GROUP_BUSY and leaves no audit row of its own")
+        void busyIsNotAudited() throws Exception {
+            String name = GroupFixtures.uniqueName("監査 待ち");
+
+            Timeout timeout = keyTimeout(
+                    GroupOperation.CREATE,
+                    name,
+                    () -> api.create(admin.token(), name),
+                    () -> api.create(admin.token(), name));
+
+            HttpResponse<String> busy = timeout.busy();
+            assertThat(busy.statusCode()).isEqualTo(409);
+            assertThat(HttpTestClient.json(busy)).containsEntry("code", "GROUP_BUSY");
+            assertThat(timeout.auditAfterBusy()).as("BUSY の時点で監査の行は増えていない").isEqualTo(timeout.auditBefore());
+            assertThat(timeout.first().statusCode()).isEqualTo(201);
+            assertThat(auditSince(timeout.auditBefore()))
+                    .singleElement()
+                    .satisfies(row -> assertThat(row).containsEntry("RESULT", "SUCCESS"));
+        }
     }
 }

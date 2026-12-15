@@ -7,6 +7,7 @@
 | `backend/src/test/java/cherry/mastersmith/businessdata/BusinessDataBoundaryArchitectureTest.java` | [Arch] |
 | `backend/src/test/java/cherry/mastersmith/businessdata/service/TableAccessResolverTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/businessdata/service/BusinessDataProblemTypeCatalogTest.java` | [Unit] |
+| `backend/src/test/java/cherry/mastersmith/ProblemTypeCatalogsTest.java` | [Unit]（段4で作った、機能をまたぐ問題の種類の表。もとの `BusinessDataProblemTypeCatalogTest` の3つのテストをまとめた。businessdata の行だけをこの PCL に置く） |
 | `backend/src/test/java/cherry/mastersmith/businessdata/service/BusinessDataReadServiceTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/businessdata/service/BusinessDataWriteServiceTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/businessdata/service/ReferenceLookupTest.java` | [Unit] |
@@ -29,18 +30,20 @@
 
 ## 重複候補の要約
 
-重複が疑われる列の組は 16 組（うち同じ層で完全に同じか、片方が他方に含まれるもの 7 組、入口や経路が違い「まとめる候補」止まりのもの 9 組）。段3で、同じ層の 7 組のうち 4 組を消し（1 組は繰り返しを1回にした）、3 組を残した。
+重複が疑われる列の組は 16 組（うち同じ層で完全に同じか、片方が他方に含まれるもの 7 組、入口や経路が違い「まとめる候補」止まりのもの 9 組）。段3で、同じ層の 7 組のうち 4 組を消し（1 組は繰り返しを1回にした）、3 組を残した。段4で、問題の種類の表の3つのテスト（文言・共通の code を重ねない・ドメインの一覧と同じ）を、機能をまたいで同じ形の確かめとしてルートのパッケージの `ProblemTypeCatalogsTest` の businessdata の行にまとめた（列は消していない。表の変換メモを参照）。
 
 段3の扱い:
 - 消した: `BusinessDataProblemTypeCatalogTest#referencesAddNoCode`（`#codesAndStatuses` に含まれる。意図はコメントに移した）。
 - 消した（繰り返しを1回にした）: `TableAccessResolverTest#namesOutsideTheDsl` の改行を含むテーブル名と null の名前の確かめを、別のメソッド `#lineBreakAndMissingNames` に分けた。
 - 消した: `ReferenceLookupTest#readServiceMapsFailures` の VIEW の部分（`#viewReadsNothing` と同じ枝）。
 - 消した: `ReferenceLookupTest#searchDeniedCasesReadNothing` の中の、READ の参照元カラムの2つの入力のうち REFERENCE の `ro_ref` の検索（LOOKUP の `team_pick` を READ にした方が決まりを見分ける）。
-- 残した: `BusinessDataReadServiceTest#definitionChanged`（繋がらない口の場合）と `#unavailable`。後者は前者の確かめ（古い ID で定義の変化を立てない）を含まない。段4でまとめる候補。
-- 残した: `BusinessDataBoundaryArchitectureTest#onlyRowSqlExecutorCreatesStatements`（後半の規則）と `#statementsOnlyInTheAllowedOwners`、`#noTransactionsOnTheReadSide` と `#noTransactionsOnTheWriteSide`。機能の境界テストの規則で、`ArchitectureTest` の規則に含まれるものではないため（まとめる候補）。
-- まとめる候補のまま: `ReferenceLookupTest#labelValueTypeByStatus` と `#boundariesAndDuplicates`（200 行と 201 行の同じ入力で、別の確認事項を見る）。
+- 残した: `BusinessDataReadServiceTest#definitionChanged`（繋がらない口の場合）と `#unavailable`。後者は前者の確かめ（古い ID で定義の変化を立てない）を含まない。段4でまとめる候補。段4でも残した（まとめない）。IN（定義の識別が古いか、無いか）と OU（定義の変化の印か、503 と WARN か）が別の2つのテストで、どちらも他方に含まれない。データだけが違う同じ形のテストではない。
+- 残した: `BusinessDataBoundaryArchitectureTest#onlyRowSqlExecutorCreatesStatements`（後半の規則）と `#statementsOnlyInTheAllowedOwners`、`#noTransactionsOnTheReadSide` と `#noTransactionsOnTheWriteSide`。機能の境界テストの規則で、`ArchitectureTest` の規則に含まれるものではないため（まとめる候補）。段4でも残した（まとめない）。段4では構造の検査（ArchUnit）に手を付けない。
+- 残した（まとめない）: `ReferenceLookupTest#labelValueTypeByStatus` と `#boundariesAndDuplicates`（200 行と 201 行の同じ入力で、別の確認事項を見る）。段4の理由: 3つ目の参照先の行（ラベルの型と、重なる値）と確認事項が違い、どちらも他方に含まれない。1つにすると流れるケースの数が減る。
 
 DSL なし・無いテーブル・NONE のテーブル、読み取りの口の状態（設定なし・繋がらない）、200・201 行の境目は、`TableAccessResolver`・`BusinessDataReadService`・`BusinessDataWriteService`・`ReferenceLookup` の入口ごとに繰り返し確かめている。入口ごとの写し替えの違いを見るため、消す候補ではなく、共通の部品の確かめを1か所に寄せる「まとめる候補」とした。
+
+段4の扱い: 「まとめる候補」はすべて残した（まとめない）。入口ごとの確かめは入口が違い、どちらも他方に含まれない（データだけが違う同じ形のテストではない）。同じ入力で別の確認事項を見るテストは、1つにすると流れるケースの数が減る。構造の検査（ArchUnit）は段4では手を付けない。理由は各表の変換メモに「段4の理由」として書いた。
 
 ---
 
@@ -88,8 +91,8 @@ DSL なし・無いテーブル・NONE のテーブル、読み取りの口の�
 - C12: 同上（後半の audit の規則） [Arch]
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04 と C05。許す一覧のうち `businessdata` の中にあるのは `RowSqlExecutor` だけのため、C05（アプリ全体の規則）を `businessdata` に当てた結果は C04 と同じになる。C03（呼び出し元が7つちょうど）は C04 の空振り防止として別の価値がある。C04 を C05 にまとめる候補（段3では残した。どちらも機能の境界テストの規則で、`ArchitectureTest` の規則に含まれるものではないため）。
-- 重複候補: C08 と C09。web・domain・repository の3つのパッケージについては同じ規則を2回確かめている（違いは service のクラスだけ）。1つの規則の対象に3つの service のクラスを並べてまとめる候補。
+- 残した（まとめない）: C04 と C05。許す一覧のうち `businessdata` の中にあるのは `RowSqlExecutor` だけのため、C05（アプリ全体の規則）を `businessdata` に当てた結果は C04 と同じになる。C03（呼び出し元が7つちょうど）は C04 の空振り防止として別の価値がある。C04 を C05 にまとめる候補（段3では残した。どちらも機能の境界テストの規則で、`ArchitectureTest` の規則に含まれるものではないため）。段4の理由: 段4では構造の検査（ArchUnit）に手を付けない。
+- 残した（まとめない）: C08 と C09。web・domain・repository の3つのパッケージについては同じ規則を2回確かめている（違いは service のクラスだけ）。1つの規則の対象に3つの service のクラスを並べてまとめる候補。段4の理由: 段4では構造の検査（ArchUnit）に手を付けない。
 - C03 の一覧は本体の変更（文を作るメソッドの追加）で書き換えが要る。意図した見える変更の仕組み。
 
 ---
@@ -159,7 +162,7 @@ DSL なし・無いテーブル・NONE のテーブル、読み取りの口の�
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C13・C14 の繰り返し。`namesOutsideTheDsl` の7組の中で毎回（計7回）同じ確かめをしていたため、別のメソッド `lineBreakAndMissingNames` に分けて1回にした（列は残し、確かめの回数を 14 回から 2 回にした。テストの件数は1件増える）。
-- 重複候補: C06（無いテーブル）と C19（`referenceView` の無いテーブル）、C07 と C20（別のスキーマ）、C14 と C21（null）、C05 と C22（DSL が無い）、C16 と C18（NONE）は、入口が `resolve` と `referenceView` で違うため重複ではない（同じ照合の決まりを2つの口で確かめている）。照合の部品が共通なら、片方の口を代表にまとめる候補。[要確認: 2つの口が同じ照合の処理を通るか]
+- 残した（まとめない）: C06（無いテーブル）と C19（`referenceView` の無いテーブル）、C07 と C20（別のスキーマ）、C14 と C21（null）、C05 と C22（DSL が無い）、C16 と C18（NONE）は、入口が `resolve` と `referenceView` で違うため重複ではない（同じ照合の決まりを2つの口で確かめている）。照合の部品が共通なら、片方の口を代表にまとめる候補。[要確認: 2つの口が同じ照合の処理を通るか] 段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 
 ---
 
@@ -169,30 +172,34 @@ DSL なし・無いテーブル・NONE のテーブル、読み取りの口の�
 | 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | IN | IN-1 | **[対象]** | | | | | | |
-| IN | IN-1.1 | └ 一覧 `problemTypes()` の全件 | ◯ | ◯ | ◯ | ◯ | ◯ | |
+| IN | IN-1.1 | └ 一覧 `problemTypes()` の全件 | ◯ | ◯ | ◯ | | ◯ | |
 | IN | IN-1.2 | └ `BUSINESS_ROW_OPERATION_NOT_ALLOWED` の定数 | | | | | | ◯ |
+| IN | IN-1.3 | └ ドメインの `BusinessDataProblemTypes.all()` の全件 | | | | ◯ | | |
+| IN | IN-1.4 | └ 共通とすべての機能のカタログを並べた登録簿（アプリの起動時と同じ一覧） | | ◯ | | | | |
 | OU | OU-1 | **[code と状態コード]** | | | | | | |
 | OU | OU-1.1 | └ 読み取りの8つ（404 が3つ・409 が3つ・503 が2つ）と書き込みの5つ（409）の code と状態コードの組がちょうど一致 | ◯ | | | | | |
-| OU | OU-1.3 | └ 共通の code（`ACCESS_DENIED`・`VALIDATION_FAILED`）を重ねて定義しない | | ◯ | | | | |
+| OU | OU-1.3 | └ 共通の code（`ACCESS_DENIED`・`VALIDATION_FAILED` を含む）とほかの機能の code・slug を重ねて定義しない（登録簿が例外にならず、各種類を code と slug で引ける） | | ◯ | | | | |
 | OU | OU-1.4 | └ code と slug が重ならない | | | ◯ | | | |
 | OU | OU-2 | **[文言]** | | | | | | |
 | OU | OU-2.1 | └ 題と説明が日本語・英語とも空でない | | | | ◯ | | |
+| OU | OU-2.2 | └ `BUSINESS_ROW_OPERATION_NOT_ALLOWED` のほかは解決の手引き（resolution）を日英で持ち、どの文言にも値の差し込みの印（`{`・`%s`・`@`）が無い | | | | ◯ | | |
 | OU | OU-3 | **[ドメインの一覧との関係]** | | | | | | |
 | OU | OU-3.1 | └ ドメインの `BusinessDataProblemTypes.all()` と同じ順・同じ要素 | | | | | ◯ | |
 | OU | OU-3.2 | └ 解決の手引き（resolution）が null | | | | | | ◯ |
 
 ### 2. 列とテストの対応表
 - C01: `BusinessDataProblemTypeCatalogTest#codesAndStatuses` [Unit]
-- C02: `BusinessDataProblemTypeCatalogTest#noCommonCodes` [Unit]
+- C02: `ProblemTypeCatalogsTest#registryCollectsItWithEveryOtherCatalog`（businessdata） [Unit]
 - C03: `BusinessDataProblemTypeCatalogTest#noDuplicates` [Unit]
-- C04: `BusinessDataProblemTypeCatalogTest#texts` [Unit]
-- C05: `BusinessDataProblemTypeCatalogTest#sameAsTheDomainList`（一覧） [Unit]
-- C06: 同上（`BUSINESS_ROW_OPERATION_NOT_ALLOWED` の resolution） [Unit]
+- C04: `ProblemTypeCatalogsTest#textsInBothLanguages`（businessdata） [Unit]
+- C05: `ProblemTypeCatalogsTest#catalogReturnsTheDefinitions`（businessdata） [Unit]
+- C06: `ProblemTypeCatalogsTest#textsInBothLanguages`（businessdata。resolution を持たない種類として渡す `BUSINESS_ROW_OPERATION_NOT_ALLOWED` の resolution） [Unit] — C04 と同じ行
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C07（`referencesAddNoCode`。件数13と状態コードごとの数。残す側は C01）。C01 の `Collectors.toMap`（code が重なると例外）と `containsExactlyInAnyOrderEntriesOf`（13組ちょうど）が成り立てば、C07 も必ず成り立つ。「参照で code を足さない」という意図は、C01 のコメントに移した。
-- 重複候補: C03 の code の重なりは、C01 の `Collectors.toMap`（重なると例外）でも捕まる。slug の重なりは C03 だけのため、C03 は slug の確かめに絞れる（まとめる候補）。
-- C02 の `"VALIDATION_FAILED"` と `CommonProblemTypes.VALIDATION_FAILED.code()` は同じ値を2回並べている可能性がある。[要確認: 共通の code の値が文字列と同じか]
+- 残した（まとめない）: C03 の code の重なりは、C01 の `Collectors.toMap`（重なると例外）でも捕まる。slug の重なりは C03 だけのため、C03 は slug の確かめに絞れる（まとめる候補）。段4の理由: 表明を外して絞る形で、確かめる中身が減るため、共通の決まりのまとめ方に当たらない。
+- C02 の `"VALIDATION_FAILED"` と `CommonProblemTypes.VALIDATION_FAILED.code()` は同じ値を2回並べている可能性がある。[要確認: 共通の code の値が文字列と同じか] 段4で、C02 は名前を並べる形から、共通とすべての機能の一覧を集めた登録簿が例外にならない形に変わり、この要確認は無くなった。
+- まとめた: 段4で、機能ごとに同じ形だった C02（共通の code を重ねない）・C04（文言）・C05（ドメインの一覧と同じ）と C06（resolution が null）を、ルートのパッケージの `ProblemTypeCatalogsTest` の3つの表（`@ParameterizedTest`。access・auth・businessdata・group・role・user・useradmin の一覧を引数の組にした）の businessdata の行にまとめた。C04 と C06 は同じ行（文言の表）で、解決の手引きを持たない種類を引数の組に入れて確かめる。C04 には、ほかの機能が持っていた確かめ（ほかの種類の resolution の日英・値の差し込みの印が無い（OU-2.2））が加わり、C02 は共通の2つの code の名前を並べる形から、アプリの起動時と同じすべての一覧を集めた登録簿で確かめる形になった。流れるケースの数は変わらない（3つのテストが3つの表の行になった）。code と状態コードの組（C01）と、業務データの一覧の中の重なり（C03）は `BusinessDataProblemTypeCatalogTest` に残した。
 
 ---
 
@@ -276,7 +283,7 @@ DSL なし・無いテーブル・NONE のテーブル、読み取りの口の�
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した: C10 と C12。どちらも検索で読み取りの口に繋がらず TARGET_DB_UNAVAILABLE になるが、C10 は古い定義の ID で `definitionChanged` が false になることを、C12 は ID なしでログを確かめる。C12 は C10 の確かめを含まないため、消すには C10 の確かめを C12 に足す（まとめる）ことが要る。段4で扱う。
-- 重複候補: C04 と C09。どちらも検索の型の誤りで VALIDATION_FAILED。C09 は古い ID と項目の誤りの中身を見るため C04 を含む。C04 は「判定の順」の表の最後の段として意味があるため、まとめる候補止まり。
+- 残した（まとめない）: C04 と C09。どちらも検索の型の誤りで VALIDATION_FAILED。C09 は古い ID と項目の誤りの中身を見るため C04 を含む。C04 は「判定の順」の表の最後の段として意味があるため、まとめる候補止まり。段4の理由: C04 は判定の順の表の最後の段として意味があり、C09 とは IN が違う。1つにすると流れるケースの数が減る。
 - 重複候補: C01・C02・C03 は `TableAccessResolver` の表の C05・C06・C16 と同じ判定（DSL なし・無いテーブル・NONE）を業務処理の層から確かめる。こちらは「対象DB に触れない」を加えて確かめるため価値はある。
 - 重複候補: C14（行の SQL の失敗 UNAVAILABLE）と C12（口に繋がらない）は結果が同じ 503 だが入力の経路が違うため重複ではない。
 - C21 は `service.get` を同じ入力で2回呼び、2回目の結果の見え方で期待の値を組んでいる。見え方の中身そのものは確かめていない。
@@ -333,7 +340,7 @@ DSL なし・無いテーブル・NONE のテーブル、読み取りの口の�
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C04 と C05 は入力が違う（古い ID と ID なし）ため重複ではない。
-- 重複候補: C01〜C03 は `BusinessDataReadService` の表の C01〜C03（読み取りの側）と同じ判定を書き込みの側で確かめる。入口が違うため重複ではないが、共通の判定（`TableAccessResolver`）を通るため、`TableAccessResolver` の表の C05・C06・C16 も含めて3か所で同じ決まりを見ている。業務処理の層の側は「対象DB に触れない・監査しない」を足すため価値がある。まとめる候補止まり。
+- 残した（まとめない）: C01〜C03 は `BusinessDataReadService` の表の C01〜C03（読み取りの側）と同じ判定を書き込みの側で確かめる。入口が違うため重複ではないが、共通の判定（`TableAccessResolver`）を通るため、`TableAccessResolver` の表の C05・C06・C16 も含めて3か所で同じ決まりを見ている。業務処理の層の側は「対象DB に触れない・監査しない」を足すため価値がある。まとめる候補止まり。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - C09 は主権限 READ で主キーが NONE のため、ROW_OPERATION_NOT_ALLOWED が ACCESS_DENIED より先に出ることを確かめている。C13（READ の更新で主キーは見える）と対になる。
 - C10 では OU-2.1（口を借りない）は確かめていない。
 
@@ -503,8 +510,8 @@ DSL なし・無いテーブル・NONE のテーブル、読み取りの口の�
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C15（`readServiceMapsFailures` の VIEW の部分。残す側は C01 と C19）。VIEW で読まないのは `ReferenceLookup#definitionReferences` の `!purpose.readsReferences()` の枝で、C01 が同じ枝を通り、読まないことと項目なしを確かめる。`BusinessDataReadService#definition` は目的で分けずに `Read` を `Found` に写すだけで、その枝は C19（UPDATE）が通る。読み取りの業務処理の表の C07・C08 も定義の VIEW を確かめる。テストの説明から「VIEW は前のまま」を外した。
-- 重複候補: C03 と C06。どちらも 200 行と 201 行の境目を同じ入力で用意している。C03 はラベルの値の型、C06 は件数と TOO_MANY を見る。1つのテストにまとめる候補。
-- 重複候補: C14 と C04・C19 は結果の文字列に値を出さないことを3か所で確かめている。C14 を残し、ほかの2か所の文字列の確かめを外すまとめる候補（決まりの漏えいの確かめのため、消す候補にはしない）。
+- 残した（まとめない）: C03 と C06。どちらも 200 行と 201 行の境目を同じ入力で用意している。C03 はラベルの値の型、C06 は件数と TOO_MANY を見る。1つのテストにまとめる候補。段4の理由: 同じ入力で別の確認事項を見る2つのテストで、どちらも他方に含まれない。1つのメソッドにすると流れるケースの数が減る。
+- 残した（まとめない）: C14 と C04・C19 は結果の文字列に値を出さないことを3か所で確かめている。C14 を残し、ほかの2か所の文字列の確かめを外すまとめる候補（決まりの漏えいの確かめのため、消す候補にはしない）。段4の理由: 漏えいの決まりの確かめで、文字列の確かめを外すと確かめる中身が減る。
 - 重複候補: C10・C11 と `BusinessDataReadService` の表の C11・C12 は、同じ口の状態（設定なし・繋がらない）を、参照の読みと行の検索の別の経路で確かめる。経路が違うため重複ではない。
 - C07 と C16 は同じ TIMEOUT の入力だが、C16 は写し替えた後の code を見るため層の役割が違う。
 
@@ -587,7 +594,7 @@ DSL なし・無いテーブル・NONE のテーブル、読み取りの口の�
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C07（orders の READ の参照元カラムで検索。残す側は C11）。どちらも `locateForApi` の「参照元カラムが FULL でない」の枝で Denied になる。C07 の参照元カラムは REFERENCE のため、FULL の判定が無くても「検索は LOOKUP だけ」で Denied になり、READ の決まりを見分けられない。LOOKUP のカラムを写しで READ にした C11 を残した。
-- 重複候補: C28（`search` の設定なし）と C27（`label` の繋がらない）は口の状態が違う。`definitionReferences` の表の C10・C11 と合わせると、口の状態の写し替えを入口ごとに確かめている。写し替えが共通の処理ならまとめる候補。[要確認: 写し替えが共通か]
+- 残した（まとめない）: C28（`search` の設定なし）と C27（`label` の繋がらない）は口の状態が違う。`definitionReferences` の表の C10・C11 と合わせると、口の状態の写し替えを入口ごとに確かめている。写し替えが共通の処理ならまとめる候補。[要確認: 写し替えが共通か] 段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - 重複候補: C13・C14（DSL なし）は `TableAccessResolver` の DSL なしと同じ判定を参照の口で確かめ、404 でなく Denied に写すことを見る。写し替えの違いを見るため価値がある。
 - C06 と C24 は NONE の参照先を `search` と `label` で確かめる（入口が違う）。
 
@@ -658,7 +665,7 @@ DSL なし・無いテーブル・NONE のテーブル、読み取りの口の�
 - C18・C19: `ReferenceLookupTest#accessOfReadsNothing` [Unit]
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C14・C15（`countState` の 200・201 行）と `definitionReferences` の表の C03・C06（200・201 行）は同じ境目を別の口で確かめる。上限の判定が共通の部品なら、境目の確かめは1か所にまとめる候補。[要確認: 境目の判定が共通の部品か]
+- 残した（まとめない）: C14・C15（`countState` の 200・201 行）と `definitionReferences` の表の C03・C06（200・201 行）は同じ境目を別の口で確かめる。上限の判定が共通の部品なら、境目の確かめは1か所にまとめる候補。[要確認: 境目の判定が共通の部品か] 段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - 重複候補: C02・C12・C19 は NONE の参照先を3つの口で確かめる。口ごとの写し替えの違いがあるため、消す候補にはしない。
 - C08 は 201 行目を比べないことを確かめる（`check` の上限の境目）。
 
@@ -785,7 +792,7 @@ DSL なし・無いテーブル・NONE のテーブル、読み取りの口の�
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 同じ層で完全に同じ IN・OU の組は見つからなかった。近いのは C25 と C29（どちらも前の行の読みの想定外。C25 は段 PREVIOUS_ROW、C29 は段の分からない例外で段 UNKNOWN）で、入力の経路が違う。
-- 重複候補: C19（check の TIMEOUT と打ち切り）・C20（予算切れ）は `ReferenceLookup` の定義の参照の表の C07・C08 と同じ形（失敗で残りを流さない・予算切れで TIMEOUT・budgetExceeded の印）を、保存の前の段で確かめる。口が違い、時間の上限の値（5・5・4 と 5・5）も違うため重複ではないが、予算の計算が共通の部品なら、境目の確かめを1か所にまとめる候補。[要確認: 予算の計算の部品が共通か]
+- 残した（まとめない）: C19（check の TIMEOUT と打ち切り）・C20（予算切れ）は `ReferenceLookup` の定義の参照の表の C07・C08 と同じ形（失敗で残りを流さない・予算切れで TIMEOUT・budgetExceeded の印）を、保存の前の段で確かめる。口が違い、時間の上限の値（5・5・4 と 5・5）も違うため重複ではないが、予算の計算が共通の部品なら、境目の確かめを1か所にまとめる候補。[要確認: 予算の計算の部品が共通か] 段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - 重複候補: C21・C22 と `ReferenceLookup` の定義の参照の表の C10・C11、`BusinessDataReadService` の表の C11・C12 は、読み取りの口の状態（繋がらない・設定なし）を3つの入口で確かめる。書き込みの側では段 BORROW のログのキーの違いを見るため価値がある。
 - 重複候補: C17・C18（前の行が無い・複数）は `BusinessDataWriteService` の書き込みの結果の表の C02・C03（更新・削除の行数 0・2）と結果の code と監査の理由が同じだが、前の行の読みと書き込みの行数という別の経路。
 - C08・C10・C12・C13・C15 は拒否の code（`rejection()`）を確かめず、項目の誤りだけを見る。

@@ -17,22 +17,25 @@
 // 画面と API の組の 403 の表のテスト（Intent 261004-role-menu の U6 の D2、NFR1.1、security-design.md 1節）。読み込みと
 // 各操作の API が 403 ACCESS_DENIED を返すと、useAdminForbidden に要求の道を添えて1回渡し、画面は独自の文言を出さない。
 // 骨組みの ShellLayout の中では権限なしの表示に置き換わる。判定の正はサーバー（group のサーバー側のテストが確かめる）。
-import { screen, waitFor, within } from '@testing-library/react'
+// 一覧の側（読み込み・作成・名前の変更・削除と骨組みの中の置き換え）は roleadmin と同じ形のため、共通のテスト
+// （itPassesNamedAdminListForbidden・itReplacesNamedAdminListWithForbiddenView）で流し、詳細の側はここで確かめる。
+import { screen, waitFor } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { GroupDetailPage } from './GroupDetailPage'
-import { GroupListPage } from './GroupListPage'
-import { registration } from './registration'
+import {
+  itPassesNamedAdminListForbidden,
+  itReplacesNamedAdminListWithForbiddenView,
+} from '../../shared/named-admin/testing/namedAdminListTests'
 import {
   apiError,
   DETAIL_MARKER,
   detailOf,
   fakeGroupAdminApi,
-  groupPageOf,
-  groupRowOf,
   type FakeGroupAdminApi,
 } from './testing/fixtures'
+import { GROUP_ADMIN_PROFILE } from './testing/groupAdminProfile'
 import { renderGroupAdmin } from './testing/renderGroupAdmin'
 
 const recorded = vi.hoisted(() => ({ paths: [] as string[] }))
@@ -56,7 +59,6 @@ const FORBIDDEN = apiError(403, 'ACCESS_DENIED')
 
 function readyApi(): FakeGroupAdminApi {
   const api = fakeGroupAdminApi()
-  api.listGroups.mockResolvedValue(groupPageOf([groupRowOf()]))
   api.getGroup.mockResolvedValue(detailOf())
   api.getGroupRoles.mockResolvedValue([])
   api.searchUsers.mockResolvedValue([
@@ -67,56 +69,20 @@ function readyApi(): FakeGroupAdminApi {
 
 interface Row {
   name: string
-  screen: 'list' | 'detail'
   path: string
   arrange: (api: FakeGroupAdminApi) => void
   act: (user: UserEvent) => Promise<void>
 }
 
-async function openRowMenu(user: UserEvent, item: string) {
-  await user.click(await screen.findByRole('button', { name: '操作: 営業部' }))
-  await user.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: item }))
-}
-
-const ROWS: Row[] = [
-  {
-    name: 'S6 list',
-    screen: 'list',
-    path: '/api/admin/groups?page=1',
-    arrange: (api) => api.listGroups.mockRejectedValue(FORBIDDEN),
-    act: async () => {},
-  },
-  {
-    name: 'S6 create',
-    screen: 'list',
-    path: '/api/admin/groups',
-    arrange: (api) => api.createGroup.mockRejectedValue(FORBIDDEN),
-    act: async (user) => {
-      await user.click(await screen.findByTestId('groupadmin-create'))
-      await user.type(await screen.findByTestId('groupadmin-name-input'), '総務部')
-      await user.click(screen.getByTestId('groupadmin-name-submit'))
-    },
-  },
-  {
-    name: 'S6 delete',
-    screen: 'list',
-    path: '/api/admin/groups/1',
-    arrange: (api) => api.deleteGroup.mockRejectedValue(FORBIDDEN),
-    act: async (user) => {
-      await openRowMenu(user, '削除')
-      await user.click(await screen.findByTestId('groupadmin-delete-submit'))
-    },
-  },
+const DETAIL_ROWS: Row[] = [
   {
     name: 'S6 detail',
-    screen: 'detail',
     path: '/api/admin/groups/3',
     arrange: (api) => api.getGroup.mockRejectedValue(FORBIDDEN),
     act: async () => {},
   },
   {
     name: 'S6 rename',
-    screen: 'detail',
     path: '/api/admin/groups/3',
     arrange: (api) => api.renameGroup.mockRejectedValue(FORBIDDEN),
     act: async (user) => {
@@ -127,7 +93,6 @@ const ROWS: Row[] = [
   },
   {
     name: 'S6 add member',
-    screen: 'detail',
     path: '/api/admin/groups/3/members',
     arrange: (api) => api.addMember.mockRejectedValue(FORBIDDEN),
     act: async (user) => {
@@ -138,7 +103,6 @@ const ROWS: Row[] = [
   },
   {
     name: 'S6 remove member',
-    screen: 'detail',
     path: '/api/admin/groups/3/members/21',
     arrange: (api) => api.removeMember.mockRejectedValue(FORBIDDEN),
     act: async (user) => {
@@ -152,20 +116,18 @@ describe('groupadmin 403 table', () => {
     recorded.paths = []
   })
 
-  it.each(ROWS)('$name passes the 403 with $path once', async (row) => {
+  itPassesNamedAdminListForbidden(GROUP_ADMIN_PROFILE, () => recorded.paths)
+
+  it.each(DETAIL_ROWS)('$name passes the 403 with $path once', async (row) => {
     const user = userEvent.setup()
     const api = readyApi()
     row.arrange(api)
-    if (row.screen === 'list') {
-      renderGroupAdmin(<GroupListPage api={api} />)
-    } else {
-      renderGroupAdmin(
-        <Routes>
-          <Route path="/admin/groups/:groupId" element={<GroupDetailPage api={api} />} />
-        </Routes>,
-        { route: '/admin/groups/3' },
-      )
-    }
+    renderGroupAdmin(
+      <Routes>
+        <Route path="/admin/groups/:groupId" element={<GroupDetailPage api={api} />} />
+      </Routes>,
+      { route: '/admin/groups/3' },
+    )
     await row.act(user)
     await waitFor(() => expect(recorded.paths).toContain(row.path))
     expect(recorded.paths.filter((path) => path === row.path)).toHaveLength(1)
@@ -174,15 +136,5 @@ describe('groupadmin 403 table', () => {
     expect(document.body).not.toHaveTextContent(DETAIL_MARKER)
   })
 
-  it('replaces the list screen with the forbidden view inside the shell', async () => {
-    const api = readyApi()
-    api.listGroups.mockRejectedValue(FORBIDDEN)
-    renderGroupAdmin(<GroupListPage api={api} />, {
-      withShell: true,
-      registrations: [registration],
-      route: '/admin/groups',
-    })
-    expect(await screen.findByTestId('admin-forbidden-view')).toBeInTheDocument()
-    expect(screen.getByTestId('admin-forbidden-heading')).toHaveTextContent('グループ')
-  })
+  itReplacesNamedAdminListWithForbiddenView(GROUP_ADMIN_PROFILE)
 })

@@ -20,14 +20,13 @@ import static cherry.mastersmith.role.testsupport.RoleApi.saveBody;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
+import cherry.mastersmith.common.testsupport.ConnectionHoldRecorder;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.OperationGateBarrier.Gate;
 import cherry.mastersmith.common.testsupport.OperationGateBarrier.Point;
 import cherry.mastersmith.common.testsupport.RowLockHolder;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
-import cherry.mastersmith.group.testsupport.ConnectionHoldRecorder;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.domain.MainPermission;
 import cherry.mastersmith.role.domain.PermissionTarget;
@@ -41,35 +40,32 @@ import cherry.mastersmith.role.testsupport.TestRoleBarrier;
 import cherry.mastersmith.user.repository.UserRepository;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 1つの要求が同時に持つ内部DB の接続の数（{@code scalability-design.md} 2.1・2.2、NFR2.7・NFR2.11、計画の D-9）の結合テスト（B4 の経路）。
  * 見積もりは書き込み（成功・業務の拒否・違反の読み替え）が 2 本（操作と確定の後の監査）、読み取りと {@code ROLE_BUSY} が 1 本で、3 本以上は
- * 見積もりの誤りとする。group の {@link ConnectionHoldRecorder} を使い回す。
+ * 見積もりの誤りとする。group と同じ {@link ConnectionHoldRecorder} を使う。
+ *
+ * <p>段4（テストの見直し）で、group の {@code GroupConnectionUsageIT} と写していた準備（起動の決まり文句と内部DB の一時ディレクトリ・
+ * 要求を1つ送って最大を返す補助）を、{@link AuthApiSpringBootTest} と {@link ConnectionHoldRecorder#held} に寄せた。行を持つ別の接続は、
+ * 文脈の内部DB の接続先（{@code spring.datasource.url}）で開く。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AuthApiTestConfig.class, TestRoleBarrier.Config.class, ConnectionHoldRecorder.Config.class})
+@AuthApiSpringBootTest
+@Import({TestRoleBarrier.Config.class, ConnectionHoldRecorder.Config.class})
 class RoleConnectionUsageIT {
 
     @Autowired
@@ -78,13 +74,8 @@ class RoleConnectionUsageIT {
     @Autowired
     TestRoleBarrier barrier;
 
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
+    @Value("${spring.datasource.url}")
+    String databaseUrl;
 
     @LocalServerPort
     int port;
@@ -126,14 +117,6 @@ class RoleConnectionUsageIT {
         barrier.reset();
     }
 
-    /** 要求を1つ送り、その間にどのスレッドも同時に持った接続の数の最大を返す。 */
-    private int held(Supplier<HttpResponse<String>> call, int expectedStatus) {
-        recorder.reset();
-        HttpResponse<String> response = call.get();
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(expectedStatus);
-        return recorder.maxHeldByOneThread();
-    }
-
     @Test
     @DisplayName("successful writes hold at most two connections and reads hold one")
     void successAndReads() {
@@ -142,18 +125,18 @@ class RoleConnectionUsageIT {
                 .longValue();
         fixtures.setting(roleId, PermissionTarget.table("SALES", "GONE"), MainPermission.READ);
 
-        assertThat(held(() -> api.create(admin.token(), RoleFixtures.uniqueName("接続")), 201))
+        assertThat(recorder.held(() -> api.create(admin.token(), RoleFixtures.uniqueName("接続")), 201))
                 .isEqualTo(2);
-        assertThat(held(() -> api.rename(admin.token(), roleId, RoleFixtures.uniqueName("接続 改名")), 204))
+        assertThat(recorder.held(() -> api.rename(admin.token(), roleId, RoleFixtures.uniqueName("接続 改名")), 204))
                 .isEqualTo(2);
-        assertThat(held(
+        assertThat(recorder.held(
                         () -> api.save(
                                 admin.token(),
                                 roleId,
                                 saveBody("SALES", null, List.of(entry("SALES", null, null, "READ", null, null)))),
                         204))
                 .isEqualTo(2);
-        assertThat(held(
+        assertThat(recorder.held(
                         () -> api.clear(
                                 admin.token(),
                                 roleId,
@@ -161,12 +144,12 @@ class RoleConnectionUsageIT {
                                         "targets", List.of(Map.of("schemaName", "SALES", "tableName", "GONE"))))),
                         204))
                 .isEqualTo(2);
-        assertThat(held(() -> api.list(admin.token(), ""), 200)).isEqualTo(1);
-        assertThat(held(() -> api.detail(admin.token(), roleId), 200)).isEqualTo(1);
-        assertThat(held(() -> api.schemas(admin.token(), roleId), 200)).isEqualTo(1);
-        assertThat(held(() -> api.columns(admin.token(), roleId, "SALES", "ORDER_LINE"), 200))
+        assertThat(recorder.held(() -> api.list(admin.token(), ""), 200)).isEqualTo(1);
+        assertThat(recorder.held(() -> api.detail(admin.token(), roleId), 200)).isEqualTo(1);
+        assertThat(recorder.held(() -> api.schemas(admin.token(), roleId), 200)).isEqualTo(1);
+        assertThat(recorder.held(() -> api.columns(admin.token(), roleId, "SALES", "ORDER_LINE"), 200))
                 .isEqualTo(1);
-        assertThat(held(() -> api.delete(admin.token(), roleId), 204)).isEqualTo(2);
+        assertThat(recorder.held(() -> api.delete(admin.token(), roleId), 204)).isEqualTo(2);
     }
 
     @Test
@@ -175,13 +158,17 @@ class RoleConnectionUsageIT {
         String name = RoleFixtures.uniqueName("接続 拒否");
         long roleId = fixtures.role(name);
 
-        assertThat(held(() -> api.rename(admin.token(), roleId, name), 409)).isEqualTo(2);
-        assertThat(held(() -> api.delete(admin.token(), Long.MAX_VALUE), 404)).isEqualTo(2);
-        assertThat(held(() -> api.detail(admin.token(), Long.MAX_VALUE), 404)).isEqualTo(1);
-        try (RowLockHolder holder = RowLockHolder.hold(
-                TestDatabase.url(tempDir), "SELECT role_id FROM roles WHERE role_id = ? FOR UPDATE", roleId)) {
+        assertThat(recorder.held(() -> api.rename(admin.token(), roleId, name), 409))
+                .isEqualTo(2);
+        assertThat(recorder.held(() -> api.delete(admin.token(), Long.MAX_VALUE), 404))
+                .isEqualTo(2);
+        assertThat(recorder.held(() -> api.detail(admin.token(), Long.MAX_VALUE), 404))
+                .isEqualTo(1);
+        try (RowLockHolder holder =
+                RowLockHolder.hold(databaseUrl, "SELECT role_id FROM roles WHERE role_id = ? FOR UPDATE", roleId)) {
             assertThat(holder.lockedRows()).isEqualTo(1);
-            assertThat(held(() -> api.delete(admin.token(), roleId), 409)).isEqualTo(1);
+            assertThat(recorder.held(() -> api.delete(admin.token(), roleId), 409))
+                    .isEqualTo(1);
         }
     }
 
@@ -214,28 +201,30 @@ class RoleConnectionUsageIT {
         long groupId = new GroupFixtures(users, jdbc).group(GroupFixtures.uniqueName("接続"));
         fixtures.assignUser(other, member.userId());
 
-        assertThat(held(() -> api.assignUser(admin.token(), roleId, member.userId()), 204))
+        assertThat(recorder.held(() -> api.assignUser(admin.token(), roleId, member.userId()), 204))
                 .isEqualTo(2);
-        assertThat(held(() -> api.assignGroup(admin.token(), roleId, groupId), 204))
+        assertThat(recorder.held(() -> api.assignGroup(admin.token(), roleId, groupId), 204))
                 .isEqualTo(2);
-        assertThat(held(() -> api.assignUser(admin.token(), roleId, member.userId()), 409))
+        assertThat(recorder.held(() -> api.assignUser(admin.token(), roleId, member.userId()), 409))
                 .as("拒否")
                 .isEqualTo(2);
-        assertThat(held(() -> api.switchWorkRole(member.token(), roleId), 204))
+        assertThat(recorder.held(() -> api.switchWorkRole(member.token(), roleId), 204))
                 .as("書く切り替え")
                 .isEqualTo(2);
-        assertThat(held(() -> api.switchWorkRole(member.token(), roleId), 204))
+        assertThat(recorder.held(() -> api.switchWorkRole(member.token(), roleId), 204))
                 .as("書かない切り替え")
                 .isEqualTo(1);
-        assertThat(held(() -> api.assignments(admin.token(), roleId), 200)).isEqualTo(1);
-        assertThat(held(() -> api.userRoles(admin.token(), member.userId()), 200))
+        assertThat(recorder.held(() -> api.assignments(admin.token(), roleId), 200))
                 .isEqualTo(1);
-        assertThat(held(() -> api.groupRoles(admin.token(), groupId), 200)).isEqualTo(1);
-        assertThat(held(() -> api.workRole(member.token()), 200)).isEqualTo(1);
-        assertThat(held(() -> api.mySchemas(member.token()), 200)).isEqualTo(1);
-        assertThat(held(() -> api.unassignGroup(admin.token(), roleId, groupId), 204))
+        assertThat(recorder.held(() -> api.userRoles(admin.token(), member.userId()), 200))
+                .isEqualTo(1);
+        assertThat(recorder.held(() -> api.groupRoles(admin.token(), groupId), 200))
+                .isEqualTo(1);
+        assertThat(recorder.held(() -> api.workRole(member.token()), 200)).isEqualTo(1);
+        assertThat(recorder.held(() -> api.mySchemas(member.token()), 200)).isEqualTo(1);
+        assertThat(recorder.held(() -> api.unassignGroup(admin.token(), roleId, groupId), 204))
                 .isEqualTo(2);
-        assertThat(held(() -> api.unassignUser(admin.token(), roleId, member.userId()), 204))
+        assertThat(recorder.held(() -> api.unassignUser(admin.token(), roleId, member.userId()), 204))
                 .isEqualTo(2);
     }
 
@@ -246,10 +235,11 @@ class RoleConnectionUsageIT {
                 + "\":\n    schemas:\n      SALES: {main: READ}\n";
         String fingerprint = RoleApi.fingerprintOf(api.check(admin.token(), yaml));
 
-        assertThat(held(() -> api.check(admin.token(), yaml), 200)).isEqualTo(1);
-        assertThat(held(() -> api.export(admin.token()), 200)).isEqualTo(1);
-        assertThat(held(() -> api.apply(admin.token(), yaml, fingerprint), 200)).isEqualTo(2);
-        assertThat(held(() -> api.apply(admin.token(), yaml, "d".repeat(64)), 409))
+        assertThat(recorder.held(() -> api.check(admin.token(), yaml), 200)).isEqualTo(1);
+        assertThat(recorder.held(() -> api.export(admin.token()), 200)).isEqualTo(1);
+        assertThat(recorder.held(() -> api.apply(admin.token(), yaml, fingerprint), 200))
+                .isEqualTo(2);
+        assertThat(recorder.held(() -> api.apply(admin.token(), yaml, "d".repeat(64)), 409))
                 .as("業務の拒否（2つ目のトランザクションで失敗の監査）")
                 .isEqualTo(2);
     }

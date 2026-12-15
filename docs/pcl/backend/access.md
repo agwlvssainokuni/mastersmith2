@@ -12,9 +12,7 @@
 | `backend/src/test/java/cherry/mastersmith/access/domain/AdminAccessDeniedEventTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/access/domain/AdminPathsTest.java` | [Unit]・[Prop] |
 | `backend/src/test/java/cherry/mastersmith/access/service/AccessDeniedEventPublisherTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/access/service/AccessProblemTypeCatalogTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AccessDeniedEventsIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/access/web/AccessProblemTypesIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AccessRequestRejectedHandlerTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AccessSecretLeakIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AdminAccessDeniedHandlerTest.java` | [Unit] |
@@ -23,6 +21,8 @@
 | `backend/src/test/java/cherry/mastersmith/access/web/AdminAuthorizationManagerTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AdminPathBoundaryIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/access/web/ApiDefaultAccessIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/ProblemTypeCatalogsTest.java` | [Unit]（段4で作った、機能をまたぐ問題の種類の表。もとの `AccessProblemTypeCatalogTest` と `AccessProblemTypesTest` の2つのテストをまとめた。access の行だけをこの PCL に置く） |
+| `backend/src/test/java/cherry/mastersmith/common/error/web/ProblemTypePageIT.java` | [IT]（段4で、もとの `AccessProblemTypesIT` を表 `#featureProblemTypesArePublished` にまとめた。access の行だけをこの PCL に置く） |
 
 ## 表の目次
 
@@ -41,13 +41,13 @@
 
 ## 重複候補の要約
 
-この PCL 全体（12 枚の表・107 列）で、変換メモに「重複候補」として挙げた組は 34 件です。段3（重複を消す）で、下の 2.〜4. の組と `AdminPathsTest#adminOnlyPaths` の `/api/admin/nothing` の回を消しました（合わせて 8 列を外し、2 列の一部を消しました）。目立つものは次のとおりです。
+この PCL 全体（12 枚の表・107 列）で、変換メモに「重複候補」として挙げた組は 34 件です。段3（重複を消す）で、下の 2.〜4. の組と `AdminPathsTest#adminOnlyPaths` の `/api/admin/nothing` の回を消しました（合わせて 8 列を外し、2 列の一部を消しました）。段4（重複をまとめる）で、`AccessDeniedEventsIT` の認証を通らないトークンの4つのテスト（形の壊れた値・別の鍵・alg none・内部DB にいない利用者）を、データ（トークンと理由）だけが違う同じ形のため1つの表（`#badTokenProducesAnEvent`、`@EnumSource` の4つの行）にした。流れるケースの数は変わらない。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（日英の文言・一覧が定義をそのまま返すこと・登録簿に重ならずに集まること）を、ルートのパッケージの `ProblemTypeCatalogsTest`（機能ごとの一覧を引数の組にした表）の access の行にまとめ、説明ページの IT（もとの `AccessProblemTypesIT`）を `ProblemTypePageIT#featureProblemTypesArePublished`（common）の表の行にまとめた（列は消していない）。ほかのまとめる候補は、同じ準備で別の確認事項を見る組・層が違う組・片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）のため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
 
 1. 残した: 同じクラスの中の二重の規則（いちばんはっきりした重複）: `AccessBoundaryArchitectureTest#noUserDependency` は `#allowedDependencies` の禁止の一覧（`user..` を含む）と同じ規則。消してよい ArchUnit の規則は全体の `ArchitectureTest` の規則に完全に含まれるものに限るため（同じクラスの中の重なりは当たらない）、残した。
 2. 消した: `AccessDeniedReasonTest#otherFailuresMap`・`#noReasonForSuspension` と、`#expiredProducesNoReason`・`#suspendedProducesNoReason` の値を渡す段（残す側は `#everyTokenFailureReasonIsCovered`（全理由の引数化）と `#reasonsMatchTheAuditLog`）。例外を渡す段は残した。
 3. 消した: `AdminAccessIT#directCallsAreJudgedTheSameWay`（残す側は `#checkApiByRole` の一般の利用者で 403。テストの呼び出しはもともと画面を通さず、入口の制御に Accept で分かれる経路は無い）。
 4. 消した: `AccessProblemTypeCatalogTest#offersBothProblemTypes`（残す側は `#sameAsHolder` と `AccessProblemTypesTest#codesAndStatuses`）と `AdminAuthorizationManagerTest#administratorIsGranted`（残す側は `#decisionUsesOnlyThePrincipal`）。
-5. 同じ準備で観点だけを分けたテストの群: `AccessRequestRejectedHandlerTest` の6つ、`AdminAccessDeniedHandlerTest` の3つ、`AccessDeniedEventPublisherTest` の3つ（まとめる候補）。
+5. 同じ準備で観点だけを分けたテストの群: `AccessRequestRejectedHandlerTest` の6つ、`AdminAccessDeniedHandlerTest` の3つ、`AccessDeniedEventPublisherTest` の3つ（まとめる候補）。 段4でも残した（まとめない）: 同じ準備で別の確認事項を見るテストの群で、1つのメソッドにすると流れるケースの数が減る。
 6. 3層で重なる確認: 「出来事の受け手の失敗で応答が変わらない」（`AccessDeniedEventPublisherTest`・ハンドラーと入口の単体テスト・`AccessDeniedEventsIT#aFailingListenerDoesNotChangeTheResponse`）。
 
 ## 表
@@ -72,28 +72,29 @@
 | OU | OU-1.2 | └ 説明ページの応答が 200 で、code と status が定義どおり |   |   |   |   |   |   | ◯ | ◯ |
 | OU | OU-2 | **[文言]** |   |   |   |   |   |   |   |   |
 | OU | OU-2.1 | └ すべての種類が日英の title・description・resolution を持つ |   | ◯ |   |   |   |   |   |   |
+| OU | OU-2.4 | └ どの文言にも値の差し込みの印（`{`・`%s`・`@`）が無い |   | ◯ |   |   |   |   |   |   |
 | OU | OU-2.2 | └ title・description にパス（/api/）を含めない |   |   | ◯ |   |   |   |   |   |
 | OU | OU-2.3 | └ 説明ページの title が日英の決まった文言で、日本語の description にパスが無く、英語に resolution がある |   |   |   |   |   |   | ◯ | ◯ |
 | OU | OU-3 | **[slug・カタログ]** |   |   |   |   |   |   |   |   |
 | OU | OU-3.1 | └ slug が code に従う（access-denied・request-rejected） |   |   |   | ◯ |   |   |   |   |
-| OU | OU-3.2 | └ code が共通と認証の種類と重ならない |   |   |   |   | ◯ |   |   |   |
+| OU | OU-3.2 | └ code・slug が共通とほかのすべての機能の種類と重ならず（すべての一覧を集めた登録簿が例外にならない）、登録簿で code と slug（code の小文字とハイフン）で引ける |   |   |   |   | ◯ |   |   |   |
 | OU | OU-3.4 | └ カタログが AccessProblemTypes.all() と同じ定義を返す |   |   |   |   |   | ◯ |   |   |
 
 #### 2. 列とテストの対応表
 - C01: `AccessProblemTypesTest#codesAndStatuses` [Unit]
-- C02: `AccessProblemTypesTest#bilingual` [Unit]
+- C02: `ProblemTypeCatalogsTest#textsInBothLanguages`（access） [Unit]
 - C03: `AccessProblemTypesTest#noInternalDetails` [Unit]
 - C04: `AccessProblemTypesTest#slugs` [Unit]
-- C05: `AccessProblemTypesTest#noClashWithOtherUnits` [Unit]
-- C07: `AccessProblemTypeCatalogTest#sameAsHolder` [Unit]
-- C08: `AccessProblemTypesIT#published`（access-denied） [IT]
-- C09: `AccessProblemTypesIT#published`（request-rejected） [IT]
+- C05: `ProblemTypeCatalogsTest#registryCollectsItWithEveryOtherCatalog`（access） [Unit]
+- C07: `ProblemTypeCatalogsTest#catalogReturnsTheDefinitions`（access） [Unit]
+- C08: `ProblemTypePageIT#featureProblemTypesArePublished`（access-denied） [IT]
+- C09: `ProblemTypePageIT#featureProblemTypesArePublished`（request-rejected） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C06（`AccessProblemTypeCatalogTest#offersBothProblemTypes`）と、それだけが ◯ を持っていた行 OU-3.3（カタログが2種類の code を決まった順で返す）（残す側は C07 と C01）。本体のカタログは `AccessProblemTypes.all()` をそのまま返し、C07 がカタログと all() の同じ定義を、C01 が all() の code の並びを確かめるため、2つで言い切れる。
 - 重複候補: C01（Unit）と C08・C09（IT）は code と状態コードが重なる。C03（パスを含めない）と C08・C09 の description の確かめも重なる。IT は説明ページの配線と実際の文言を見るため価値がある。
-- 重複候補: C04 の slug は C08・C09（slug で引ける）からも裏付けられる。まとめる候補。
-- auth.md の AuthProblemTypes の表と同じ形。機能ごとのカタログは決まりで必要。
+- 残した（まとめない）: C04 の slug は C08・C09（slug で引ける）からも裏付けられる。まとめる候補。 段4の理由: C04 は access の2つの slug の値を書いて確かめるテストで、段4の後は C05（code の小文字とハイフンで引ける）にも含まれるが、片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- まとめた: auth.md の AuthProblemTypes の表と同じ形。機能ごとのカタログは決まりで必要。段4で、機能ごとに同じ形だった C02（日英の文言）・C05（ほかの一覧と重ならない）・C07（一覧が定義をそのまま返す）を、ルートのパッケージの `ProblemTypeCatalogsTest` の3つの表（`@ParameterizedTest`。access・auth・businessdata・group・role・user・useradmin の一覧を引数の組にした）の access の行にまとめた。C02 には、ほかの機能が持っていた「値の差し込みの印が無い」の確かめ（OU-2.4）が加わり、C05 は共通と認証の一覧だけでなく、アプリの起動時と同じすべての一覧を集めた登録簿で確かめる形になった。C08・C09 は、同じ起動の構成で auth の4行を確かめていたクラスとあわせて、`ProblemTypePageIT`（common）の表 `#featureProblemTypesArePublished` の行にまとめた（文脈の起動が3回から1回になった。確かめの中身は変えていない）。流れるケースの数は変わらない。code と状態コードの組（C01）・パスを含めない決まり（C03）・slug の値（C04）は access に固有の確かめとして残した。
 
 
 ### AccessDeniedReason（拒否の理由への写し）
@@ -250,8 +251,8 @@
 - C05: `AccessDeniedEventPublisherTest#successWritesNoWarning` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02・C03・C04 は同じ IN（受け手が例外）で OU を分けて確かめる。同じ準備の3つのテストのため、1つにまとめる候補（観点は残す）。C01 と C05 も同じ IN で、まとめる候補。
-- 重複候補: C02 と `AdminAccessDeniedHandlerTest#listenerFailureDoesNotChangeTheResponse`・`AdminAuthenticationEntryPointTest#responseIsWrittenEvenWhenAListenerFails`（別の表）は、本物の発行役を通して同じ「例外を伝えない」を確かめる。呼び出し側の応答が変わらないことの確認として価値があり、まとめる候補にとどめる。
+- 残した（まとめない）: C02・C03・C04 は同じ IN（受け手が例外）で OU を分けて確かめる。同じ準備の3つのテストのため、1つにまとめる候補（観点は残す）。C01 と C05 も同じ IN で、まとめる候補。 段4の理由: 同じ準備で別の確認事項を見るテストで、どちらも他方に含まれない。1つのメソッドにすると流れるケースの数が減る。
+- 残した（まとめない）: C02 と `AdminAccessDeniedHandlerTest#listenerFailureDoesNotChangeTheResponse`・`AdminAuthenticationEntryPointTest#responseIsWrittenEvenWhenAListenerFails`（別の表）は、本物の発行役を通して同じ「例外を伝えない」を確かめる。呼び出し側の応答が変わらないことの確認として価値があり、まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 
 ### 管理者の判定（AdminAuthorizationManager・管理の API の 401・403・204）
 
@@ -309,7 +310,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C01（`AdminAuthorizationManagerTest#administratorIsGranted`）（残す側は C07）。同じ IN（管理者の印を持つ検証済みの利用者）で、C07 が同じ許可（OU-1.1）に加えて権限の一覧を使わないことも確かめる。
-- 重複候補: C08・C09・C10（AdminAccessIT#checkApiByRole）は、401・403・200（204）の権限の表で決まりで必要。C10 と C15（同じ管理者で 204）は同じ組で、C15 は問い合わせの数を足す。同じ層のためまとめる候補。
+- 残した（まとめない）: C08・C09・C10（AdminAccessIT#checkApiByRole）は、401・403・200（204）の権限の表で決まりで必要。C10 と C15（同じ管理者で 204）は同じ組で、C15 は問い合わせの数を足す。同じ層のためまとめる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。 権限の表（C08〜C10）は決まりで要るため全部残す。
 - 消した: C11（`AdminAccessIT#directCallsAreJudgedTheSameWay`）と、それだけが ◯ を持っていた行 IN-4・IN-4.1（残す側は C09）。テストの呼び出しはもともと画面を通さない直接の要求で、1回目は C09 と同じ要求。2回目は Accept の見出しを足すだけで、本体の入口の制御（認可の判定と 403 の応答）に Accept で分かれる経路は無い。一般の利用者の 403 は C09（決まりの 401・403・200 の表）で残る。
 - 重複候補: C02（Unit）と C09（IT）は層が違う同じ組。IT は DB の印を毎回読む配線（C14）まで見るため価値がある。
 - 重複候補: C16・C17（管理の根）は `AdminPathsTest#adminOnlyPaths`（Unit の C03・C04）と同じ道の判定で、IT は実際の Spring Security の規則を通す。価値がある。
@@ -358,9 +359,9 @@
 - C09: `AccessDeniedEventsIT#aFailingListenerDoesNotChangeTheResponse`（403 の部分） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01・C02・C05 は同じ IN（一般の利用者・管理だけの道・受け手は成功）で、確かめる OU を分けている。同じ準備のため、1つにまとめる候補（観点は残す）。
-- 重複候補: C02（Unit）と C08（IT）は出来事の項目の同じ組。IT は送り元・追跡の ID を実際の要求から取ることを見るため価値がある。Unit 側はまとめる候補。
-- 重複候補: C06（Unit）と C09（IT）は「受け手の失敗で応答が変わらない」の同じ組で層が違う。さらに `AccessDeniedEventPublisherTest#listenerFailureIsNotPropagated` とも重なる（3層）。まとめる候補。
+- 残した（まとめない）: C01・C02・C05 は同じ IN（一般の利用者・管理だけの道・受け手は成功）で、確かめる OU を分けている。同じ準備のため、1つにまとめる候補（観点は残す）。 段4の理由: 同じ準備で別の確認事項を見るテストで、どちらも他方に含まれない。1つのメソッドにすると流れるケースの数が減る。
+- 残した（まとめない）: C02（Unit）と C08（IT）は出来事の項目の同じ組。IT は送り元・追跡の ID を実際の要求から取ることを見るため価値がある。Unit 側はまとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 残した（まとめない）: C06（Unit）と C09（IT）は「受け手の失敗で応答が変わらない」の同じ組で層が違う。さらに `AccessDeniedEventPublisherTest#listenerFailureIsNotPropagated` とも重なる（3層）。まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 
 
 ### AdminAuthenticationEntryPoint（管理の API の 401 と拒否の出来事）
@@ -409,18 +410,18 @@
 - C06: `AdminAuthenticationEntryPointTest#responseIsWrittenEvenWhenAListenerFails` [Unit]
 - C07: `AdminAuthenticationEntryPointTest#eventIsPublishedBeforeTheResponse` [Unit]
 - C08: `AccessDeniedEventsIT#missingTokenProducesAnEvent` [IT]
-- C09: `AccessDeniedEventsIT#malformedTokenProducesAnEvent` [IT]
-- C10: `AccessDeniedEventsIT#tamperedTokenProducesAnEvent` [IT]
-- C11: `AccessDeniedEventsIT#algNoneProducesAnEvent` [IT]
-- C12: `AccessDeniedEventsIT#unknownUserProducesAnEvent` [IT]
+- C09: `AccessDeniedEventsIT#badTokenProducesAnEvent（MALFORMED）` [IT]
+- C10: `AccessDeniedEventsIT#badTokenProducesAnEvent（OTHER_KEY）` [IT]
+- C11: `AccessDeniedEventsIT#badTokenProducesAnEvent（ALG_NONE）` [IT]
+- C12: `AccessDeniedEventsIT#badTokenProducesAnEvent（UNKNOWN_USER）` [IT]
 - C13: `AccessDeniedEventsIT#expiredTokenProducesNoEvent` [IT]
 - C14: `AccessDeniedEventsIT#suspendedUserProducesNoEvent` [IT]
 - C15: `AccessDeniedEventsIT#otherAreaProducesNoEvent` [IT] — トークンなしと壊れた値の2つの要求を1列にした
 - C16: `AccessDeniedEventsIT#aFailingListenerDoesNotChangeTheResponse`（401 の部分） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C10（書き換え）と C11（alg none）は同じ OU（TOKEN_INVALID の出来事）。どちらも auth の検証で TOKEN_INVALID に写る点は `AccessTokenServiceTest`（auth の表）で確かめ済みで、access の側は写しだけを見る。同じ層だが認証の失敗の場合として決まりで必要なため、引数化でまとめる候補にとどめる。
-- 重複候補: C08〜C12（IT の理由ごとの出来事）は `AccessDeniedReasonTest`（理由の写しの表）と C01・C04（Unit）と同じ写しを確かめる。IT は実際のフィルターの並びで管理の道の 401 に出来事が付くことを見るため価値があり、Unit の理由ごとの網羅とは役目が違う。まとめる候補にとどめる。
+- まとめた: C10（書き換え）と C11（alg none）は同じ OU（TOKEN_INVALID の出来事）で、トークンの作り方だけが違う同じ形のテストだった。段4で、同じ形の C09（形の壊れた値）・C12（内部DB にいない利用者）とあわせて1つの表（`AccessDeniedEventsIT#badTokenProducesAnEvent`、`@EnumSource` の4つの行。行ごとにトークンと出来事の理由を決める）にした。4つの行はどれも管理者を作ってから出来事の受け取りを空にする（もとの C09・C12 は管理者を作らなかったが、作っても出来事は出ない）。認証の失敗の場合の行は全部残した。
+- 残した（まとめない）: C08〜C12（IT の理由ごとの出来事）は `AccessDeniedReasonTest`（理由の写しの表）と C01・C04（Unit）と同じ写しを確かめる。IT は実際のフィルターの並びで管理の道の 401 に出来事が付くことを見るため価値があり、Unit の理由ごとの網羅とは役目が違う。まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C02（Unit）と C13（IT）は期限切れで出来事を出さない同じ組。C14 の停止中も同じ OU で、理由の写しの表の C02 と3層で重なる。
 - 重複候補: C06（Unit）と C16（IT）は「受け手の失敗で応答が変わらない」の同じ組で層が違う。
 - 出来事が監査の行になることは audit の側のテストで確かめる [要確認: audit の IT が ACCESS_DENIED の行の項目を見ているか]。
@@ -471,9 +472,9 @@
 - C13: `AdminPathBoundaryIT#encodedSeparatorIsRejected` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C06 は同じ IN（`..;` の道）で OU を分けた6つのテスト。同じ準備のため1つにまとめる候補（観点は残す）。C01 と C06 は「書き手を1回呼ぶ」の確認が重なる。
-- 重複候補: C02（Unit）と C11（IT）は4つの見出しの同じ組。IT は実際の応答の値と no-store まで見るため価値がある。Unit 側はまとめる候補。
-- 重複候補: C04・C05（Unit）と C12（IT）はログの同じ組。IT は追跡の ID が応答と同じことを足す。Unit 側はまとめる候補。拒否の道がログに出ないことは AccessSecretLeakIT（別の表）でも見る（3つ目）。
+- 残した（まとめない）: C01〜C06 は同じ IN（`..;` の道）で OU を分けた6つのテスト。同じ準備のため1つにまとめる候補（観点は残す）。C01 と C06 は「書き手を1回呼ぶ」の確認が重なる。 段4の理由: 同じ準備で別の確認事項を見るテストで、どちらも他方に含まれない。1つのメソッドにすると流れるケースの数が減る。
+- 残した（まとめない）: C02（Unit）と C11（IT）は4つの見出しの同じ組。IT は実際の応答の値と no-store まで見るため価値がある。Unit 側はまとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 残した（まとめない）: C04・C05（Unit）と C12（IT）はログの同じ組。IT は追跡の ID が応答と同じことを足す。Unit 側はまとめる候補。拒否の道がログに出ないことは AccessSecretLeakIT（別の表）でも見る（3つ目）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C07〜C10 は道の形だけが違い、同じ OU（同じ層の引数化）。形ごとに拒否の仕組みが違いうるため残す。
 
 
@@ -506,7 +507,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 引数の道ごとに列を分けず、同じ観点の道をまとめた（README の「引数の組ごとに列を分ける」より、同じ IN・OU の列が並ぶのを避けた）。
 - 重複候補: C03 の「ログインなしで 401」は、`AdminAccessIT#checkApiByRole`（管理者の判定の表 C08）と同じ OU で道が違う。`/api/test-fixture/number` は AccessDeniedEventsIT#otherAreaProducesNoEvent（拒否の出来事の表 C15）でも 401 を見る。
-- 重複候補: C01 の説明ページの公開は、AuthProblemTypesIT・AccessProblemTypesIT（問題の種類の表）がログインなしで 200 を受けることからも裏付けられる。まとめる候補。
+- 残した（まとめない）: C01 の説明ページの公開は、`ProblemTypePageIT#featureProblemTypesArePublished`（段4でもとの AuthProblemTypesIT・AccessProblemTypesIT をまとめた問題の種類の表）がログインなしで 200 を受けることからも裏付けられる。まとめる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C04 の画面の公開は `AdminPathBoundaryIT#upperCasePathIsNotAdminOnly`（画面の配信で 200）と重なる。
 
 
@@ -561,9 +562,7 @@
 | `backend/src/test/java/cherry/mastersmith/access/domain/AdminAccessDeniedEventTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/access/domain/AdminPathsTest.java` | [Unit]・[Prop] |
 | `backend/src/test/java/cherry/mastersmith/access/service/AccessDeniedEventPublisherTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/access/service/AccessProblemTypeCatalogTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AccessDeniedEventsIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/access/web/AccessProblemTypesIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AccessRequestRejectedHandlerTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AccessSecretLeakIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AdminAccessDeniedHandlerTest.java` | [Unit] |

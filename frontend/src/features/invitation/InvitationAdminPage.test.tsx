@@ -20,7 +20,7 @@
 // 権限が無い（403・ACCESS_DENIED）の確かめだけは、画面を骨組みの ShellLayout の中に本物の登録と管理者の提供元で描き、
 // S6 に置き換わることを確かめる（U4 の FC 6.2・R-03、AC2.2.1・AC2.2.4）。code の無い 403 は今までどおり一般の文言。
 import { act, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it, onTestFailed, vi, type Mock } from 'vitest'
 import { axe } from 'vitest-axe'
 import { fakeProvider } from '../../app/testing/renderWithProviders'
@@ -791,41 +791,39 @@ describe('InvitationAdminPage unauthenticated and leaving', () => {
 })
 
 describe('InvitationAdminPage admin forbidden (U4)', () => {
-  it('shows the forbidden view when the list answers 403 ACCESS_DENIED', async () => {
-    const fake = fakeApi()
-    fake.list.mockRejectedValueOnce(apiError(403, 'ACCESS_DENIED'))
-    renderInShell(fake)
-
-    await expectForbiddenView()
-    expect(fake.list).toHaveBeenCalledTimes(1)
-  })
-
-  it('closes the invite dialog and shows the forbidden view when inviting answers 403', async () => {
+  // 読み込みと操作ごとに、403 ACCESS_DENIED を返す API の関数と、そこまでの操作だけが違う。どれも一覧を読み直さない。
+  it.each([
+    { when: 'the list answers', method: 'list' as const, act: async () => {} },
+    {
+      when: 'inviting answers (closing the invite dialog)',
+      method: 'create' as const,
+      act: async (user: UserEvent) => {
+        await rowsShown()
+        await user.click(screen.getByRole('button', { name: '招待する' }))
+        const dialog = screen.getByRole('dialog')
+        await user.type(screen.getByLabelText('メールアドレス（必須）'), 'new@example.test')
+        await user.click(within(dialog).getByRole('button', { name: '招待する' }))
+      },
+    },
+    {
+      when: 'resending answers (without reloading)',
+      method: 'resend' as const,
+      act: async (user: UserEvent) => {
+        await rowsShown()
+        await user.click(
+          screen.getByRole('button', { name: 'hanako@example.test への招待を送り直す' }),
+        )
+      },
+    },
+  ])('shows the forbidden view when $when 403 ACCESS_DENIED', async ({ method, act }) => {
     const user = userEvent.setup()
     const fake = fakeApi()
-    fake.create.mockRejectedValueOnce(apiError(403, 'ACCESS_DENIED'))
+    fake[method].mockRejectedValueOnce(apiError(403, 'ACCESS_DENIED'))
     renderInShell(fake)
-    await rowsShown()
-    await user.click(screen.getByRole('button', { name: '招待する' }))
-    const dialog = screen.getByRole('dialog')
-    await user.type(screen.getByLabelText('メールアドレス（必須）'), 'new@example.test')
-    await user.click(within(dialog).getByRole('button', { name: '招待する' }))
+    await act(user)
 
     await expectForbiddenView()
-    expect(fake.create).toHaveBeenCalledTimes(1)
-    expect(fake.list).toHaveBeenCalledTimes(1)
-  })
-
-  it('shows the forbidden view without reloading when resending answers 403', async () => {
-    const user = userEvent.setup()
-    const fake = fakeApi()
-    fake.resend.mockRejectedValueOnce(apiError(403, 'ACCESS_DENIED'))
-    renderInShell(fake)
-    await rowsShown()
-    await user.click(screen.getByRole('button', { name: 'hanako@example.test への招待を送り直す' }))
-
-    await expectForbiddenView()
-    expect(fake.resend).toHaveBeenCalledTimes(1)
+    expect(fake[method]).toHaveBeenCalledTimes(1)
     expect(fake.list).toHaveBeenCalledTimes(1)
   })
 })

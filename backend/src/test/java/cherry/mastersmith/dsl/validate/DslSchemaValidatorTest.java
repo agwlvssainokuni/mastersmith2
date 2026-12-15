@@ -41,12 +41,6 @@ class DslSchemaValidatorTest {
     }
 
     @Test
-    @DisplayName("the valid sample passes the bundled schema")
-    void validSamplePasses() {
-        assertThat(validate(validYaml())).isEmpty();
-    }
-
-    @Test
     @DisplayName(
             "unsigned integer type names such as 'int unsigned' pass the schema and the sample without them is unchanged")
     void unsignedTypeNamesPass() {

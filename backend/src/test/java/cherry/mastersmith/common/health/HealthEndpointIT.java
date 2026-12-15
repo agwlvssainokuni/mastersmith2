@@ -42,7 +42,7 @@ import org.springframework.test.context.bean.override.convention.TestBean;
  * <p>アプリを起動し、ログインせずに {@code /actuator/health} を呼ぶ。内部DBが応答しない場合は、ヘルスの確認が使う接続だけを
  * 問い合わせが止まる偽のものに差し替えたコンテキストで確かめる（起動時の Flyway は本物の H2 を使う）。
  *
- * <p>ヘルスの応答の Cache-Control（no-store だけ）は {@code SecurityHeadersIT#headersOnEveryResponse} が確かめる。
+ * <p>ヘルスの応答の Cache-Control（no-store だけ）は {@code ExposureIT.SecurityHeaders#headersOnEveryResponse}（config）が確かめる。
  */
 @InternalDbSpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class HealthEndpointIT {

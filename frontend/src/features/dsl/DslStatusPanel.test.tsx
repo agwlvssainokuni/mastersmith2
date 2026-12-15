@@ -111,15 +111,6 @@ describe('DslStatusPanel', () => {
     expect(button).toHaveAttribute('aria-busy', 'true')
   })
 
-  it('shows English text without translating the IDs', () => {
-    renderPanel({}, ['en-US'])
-
-    const region = screen.getByRole('region', { name: 'Current state' })
-    expect(within(region).getByTestId('dsl-status-applied')).toHaveTextContent('3f9a1c000000…')
-    expect(within(region).getByTestId('dsl-status-preview')).toHaveTextContent('Upload')
-    expect(screen.getByRole('button', { name: 'Load schema' })).toBeInTheDocument()
-  })
-
   it('shows a warning without a close button when the applied DSL cannot be read, and keeps the applied row', () => {
     renderPanel({ status: statusOf({ appliedUnreadable: true }) })
 
@@ -140,18 +131,6 @@ describe('DslStatusPanel', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('shows the warning in English', () => {
-    renderPanel({ status: statusOf({ appliedUnreadable: true }) }, ['en-US'])
-
-    expect(screen.getByRole('alert')).toHaveTextContent('The applied DSL is not in use')
-  })
-
-  it('has no accessibility violations with the unreadable warning', async () => {
-    const { container } = renderPanel({ status: statusOf({ appliedUnreadable: true }) })
-
-    expect(await axe(container)).toHaveNoViolations()
-  })
-
   it('warns with the count and the depth limit when menu items were pruned at startup (FR3.2)', () => {
     renderPanel({ status: statusOf({ prunedMenuItems: 3 }) })
 
@@ -164,24 +143,55 @@ describe('DslStatusPanel', () => {
     expect(screen.getByTestId('dsl-status-applied')).toHaveTextContent('3f9a1c000000…')
   })
 
-  it('shows the pruned warning in English', () => {
-    renderPanel({ status: statusOf({ prunedMenuItems: 1 }) }, ['en-US'])
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Part of the menu of the applied DSL is not shown',
-    )
-    expect(screen.getByTestId('dsl-status-pruned')).toHaveTextContent(
-      '1 menu items deeper than the depth limit (5 levels) were dropped',
-    )
+  // 辞書を引くだけの英語の確かめ（今の状態・ボタン、読めない警告、落とした項目の警告）。ID は訳さない。
+  it.each([
+    {
+      name: 'the state and the button without translating the IDs',
+      overrides: {},
+      expectEnglish: () => {
+        const region = screen.getByRole('region', { name: 'Current state' })
+        expect(within(region).getByTestId('dsl-status-applied')).toHaveTextContent('3f9a1c000000…')
+        expect(within(region).getByTestId('dsl-status-preview')).toHaveTextContent('Upload')
+        expect(screen.getByRole('button', { name: 'Load schema' })).toBeInTheDocument()
+      },
+    },
+    {
+      name: 'the unreadable warning',
+      overrides: { status: statusOf({ appliedUnreadable: true }) },
+      expectEnglish: () => {
+        expect(screen.getByRole('alert')).toHaveTextContent('The applied DSL is not in use')
+      },
+    },
+    {
+      name: 'the pruned warning',
+      overrides: { status: statusOf({ prunedMenuItems: 1 }) },
+      expectEnglish: () => {
+        expect(screen.getByRole('alert')).toHaveTextContent(
+          'Part of the menu of the applied DSL is not shown',
+        )
+        expect(screen.getByTestId('dsl-status-pruned')).toHaveTextContent(
+          '1 menu items deeper than the depth limit (5 levels) were dropped',
+        )
+      },
+    },
+  ])('shows $name in English', ({ overrides, expectEnglish }) => {
+    renderPanel(overrides, ['en-US'])
+
+    expectEnglish()
   })
 
-  it('has no accessibility violations with the pruned warning', async () => {
-    const { container } = renderPanel({ status: statusOf({ prunedMenuItems: 2 }) })
-
-    expect(await axe(container)).toHaveNoViolations()
-  })
-
-  it('has no accessibility violations', async () => {
-    const { container } = renderPanel()
+  it.each([
+    {
+      state: 'with the unreadable warning',
+      overrides: { status: statusOf({ appliedUnreadable: true }) },
+    },
+    {
+      state: 'with the pruned warning',
+      overrides: { status: statusOf({ prunedMenuItems: 2 }) },
+    },
+    { state: 'in the default state', overrides: {} },
+  ])('has no accessibility violations $state', async ({ overrides }) => {
+    const { container } = renderPanel(overrides)
 
     expect(await axe(container)).toHaveNoViolations()
   })

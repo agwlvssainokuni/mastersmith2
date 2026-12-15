@@ -18,33 +18,30 @@ import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { StandaloneLayout } from './StandaloneLayout'
 
+/** 見出しを1つ子に持つ単独のレイアウトを描く */
+function renderLayout() {
+  return render(
+    <StandaloneLayout>
+      <h1>中身</h1>
+    </StandaloneLayout>,
+  )
+}
+
 describe('StandaloneLayout', () => {
   it('shows its children in the main landmark', () => {
-    render(
-      <StandaloneLayout>
-        <h1>中身</h1>
-      </StandaloneLayout>,
-    )
+    renderLayout()
     expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { name: '中身' }))
   })
 
   it('has no sidebar or topbar', () => {
-    render(
-      <StandaloneLayout>
-        <h1>中身</h1>
-      </StandaloneLayout>,
-    )
+    renderLayout()
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
     expect(screen.queryByRole('banner')).not.toBeInTheDocument()
     expect(screen.queryByTestId('app-shell')).not.toBeInTheDocument()
   })
 
   it('has no accessibility violations', async () => {
-    const { container } = render(
-      <StandaloneLayout>
-        <h1>中身</h1>
-      </StandaloneLayout>,
-    )
+    const { container } = renderLayout()
     expect(await axe(container)).toHaveNoViolations()
   })
 })

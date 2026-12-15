@@ -15,8 +15,8 @@
  */
 //
 // 写しの関数を通した定義の見本（テストからだけ使う）。
-import { parseTableDefinition } from '../businessDataParse'
-import type { TableDefinition } from '../businessDataTypes'
+import { parseColumnDefinition, parseTableDefinition } from '../businessDataParse'
+import type { ColumnDefinition, SearchField, TableDefinition } from '../businessDataTypes'
 import { SAMPLE_REF, wireColumn, wireDefinition, type WireObject } from './businessDataSamples'
 import { wireBlocked, wireLookup, wireReference } from './referenceSamples'
 
@@ -27,6 +27,36 @@ export function sampleDefinition(overrides: WireObject = {}): TableDefinition {
     throw new Error('the sample definition does not pass the parser')
   }
   return parsed
+}
+
+/** 作成・更新で文字の欄として入力できる、写した後のカラムの見本（形が崩れていれば例外） */
+export function editableColumn(name: string, overrides: WireObject = {}): ColumnDefinition {
+  const parsed = parseColumnDefinition(
+    wireColumn(name, {
+      editableOnCreate: true,
+      editableOnUpdate: true,
+      formPart: 'text',
+      ...overrides,
+    }),
+  )
+  if (parsed === undefined) {
+    throw new Error('the sample column does not pass the parser')
+  }
+  return parsed
+}
+
+/** 写した後の検索の項目の見本（完全一致・文字・既定の値なし・開いた状態） */
+export function searchField(column: string, overrides: Partial<SearchField> = {}): SearchField {
+  return {
+    column,
+    displayName: { ja: column, en: column },
+    operator: 'EQUALS',
+    valueType: 'STRING',
+    defaultValue: null,
+    collapsed: false,
+    options: [],
+    ...overrides,
+  }
 }
 
 /**

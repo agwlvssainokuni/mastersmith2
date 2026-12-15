@@ -34,6 +34,7 @@ import cherry.mastersmith.targetdb.domain.TargetTable;
 import cherry.mastersmith.targetdb.domain.UnavailableReason;
 import cherry.mastersmith.targetdb.testsupport.ContainerRuntimeCheck;
 import cherry.mastersmith.targetdb.testsupport.SilentServer;
+import cherry.mastersmith.targetdb.testsupport.TargetDbAppLog;
 import cherry.mastersmith.targetdb.testsupport.TargetDbTestDatabase;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
@@ -155,24 +156,6 @@ abstract class AbstractTargetSchemaReaderIT {
         return context.getBean(TargetSchemaReader.class);
     }
 
-    /**
-     * アプリのログ（1行1件の JSON）だけを取り出す。テストの道具（Testcontainers・Docker の部品）のログは、コンテナの接続先を
-     * 出すため除く。
-     */
-    private static String appLog(CapturedOutput output) {
-        StringBuilder log = new StringBuilder();
-        for (Map<String, Object> record : JsonLogRecords.parse(output.getAll())) {
-            String logger = String.valueOf(record.get("logger"));
-            if (logger.startsWith("tc.")
-                    || logger.startsWith("org.testcontainers")
-                    || logger.startsWith("com.github.dockerjava")) {
-                continue;
-            }
-            log.append(record).append('\n');
-        }
-        return log.toString();
-    }
-
     /** 結果とアプリのログに、接続先・ユーザー名・パスワード・例外が無いことを確かめる。 */
     private static void assertNoConnectionInfo(
             TargetSchemaResult result, CapturedOutput output, int port, String user, String password) {
@@ -180,7 +163,7 @@ abstract class AbstractTargetSchemaReaderIT {
                 .doesNotContain(user)
                 .doesNotContain(password)
                 .doesNotContain(":" + port);
-        String log = appLog(output);
+        String log = TargetDbAppLog.of(output);
         assertThat(log).as("アプリのログが捕まえられている").contains(JdbcTargetSchemaReader.class.getName());
         JsonLogRecords.assertContainsNoSecret(log, "127.0.0.1:" + port, "localhost:" + port, user, password);
         assertThat(targetDbRecords(output))
@@ -290,7 +273,7 @@ abstract class AbstractTargetSchemaReaderIT {
 
         assertThat(result).isEqualTo(TargetSchemaResult.unavailable(UnavailableReason.CONNECTION_FAILED));
         assertNoConnectionInfo(result, output, database.port(), reader, wrong);
-        assertThat(appLog(output)).doesNotContain(authenticationFailureText());
+        assertThat(TargetDbAppLog.of(output)).doesNotContain(authenticationFailureText());
         assertThat(readerWarnings(output))
                 .singleElement()
                 .satisfies(record -> assertThat(record)

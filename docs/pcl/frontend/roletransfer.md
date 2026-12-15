@@ -42,6 +42,10 @@
 ## 重複候補の要約
 
 - 全体で 13 枚の表・119 列（重複を消す前は 120 列）。重複が疑われる列の組は 14 組（ほとんどが、純粋な関数・状態・画面の層をまたいで同じ条件を確かめる組）。段3で消したのは `failureMessage` の C04（同じ層で C09 に含まれる）の1列。状態（`useRoleTransfer`）と画面（`RoleTransferPage`）の層をまたぐ組は、状態の層が段階や内部の値（`fileInfo`・`confirmOpen` など）を直に確かめ、上限を超えたファイルでは画面で押せない確かめの操作を状態の側だけが呼んで守りを確かめるなど、確かめる道が違うため残した。
+- 段4（重複をまとめる）の結果（まとめた・残したの理由は各表の変換メモに書いた）:
+  - まとめた: テストの条件のまとめは無し。テストのファイルの中の失敗の値の組み立ての写し（`failureMessage.test.ts` の `responseError`、`api/roleTransferApi.test.ts` の `invalid` の中身）を、既にある共通の補助 `src/shared/testing/apiResponses.ts` の `apiError` に置き換えた（列とケースの数は変えない）。
+  - 残した（まとめない）: 各表の変換メモの 11 か所。多くは、別の層（純粋な関数・状態・部品と画面）の表との重なり、権限ごとの 403 の確かめ、機能をまたぐまとめ、ケースの数が変わる・減る案。
+  - 辞書を引くだけの英語の確かめと、axe を別の it で何度も呼ぶものは、同じファイルの中に並んでいなかった（英語の確かめは `RoleTransferForbidden` の1件、axe はどのファイルも1件）。
 - 目立つもの:
   - 上限の境界（5,242,880 バイトは通し、1 バイト超えは送らない）を `transferLimits#sends a file of exactly the limit ...`・`useRoleTransfer#accepts a file of exactly 5,242,880 bytes ...`・`RoleTransferPage#refuses a file over the limit without sending it` の3層で確かめる。1 バイト超えで送らない組は、状態の層と画面の層で IN・OU が同じ。
   - STALE の扱い（ファイルの選択を残し、結果を消す）を `useRoleTransfer#keeps the file selection on STALE ...` と `RoleTransferPage#keeps the file selection on STALE ...` が同じ組で確かめる。画面は文言と押せるボタンを足すだけ。
@@ -88,7 +92,7 @@
 - C08: `roletransfer registration#has every message in Japanese and English with the same placeholders and no markup` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 機能の中では無し。道の判定（C02〜C04）・サイドバー（C05〜C07）・文言の検査は、roleadmin・groupadmin の登録のテストと同じ形で、機能をまたいで `describe.each` にまとめる余地がある（`docs/pcl/frontend/roleadmin.md` の「groupadmin との対応」も参照）。
+- 重複候補: 機能の中では無し。道の判定（C02〜C04）・サイドバー（C05〜C07）・文言の検査は、roleadmin・groupadmin の登録のテストと同じ形で、機能をまたいで `describe.each` にまとめる余地がある（`docs/pcl/frontend/roleadmin.md` の「groupadmin との対応」も参照）。 → 残した（まとめない）: 機能をまたぐまとめ（roleadmin・groupadmin の登録のテスト）は、同じファイルの中のまとめではなく、ほかの担当の受け持ちにかかる。
 - 決まりで必要な権限ごとの判定（管理者・管理者でない・未ログイン）に当たるため、まとめても3つの状態は残す。
 
 ### ファイルの上限（`transferLimits`）
@@ -148,8 +152,8 @@
 - どのメソッドも独立した入力を並べているため、入力ごとに列を分けた。
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C03 は `roleTransferApi` の C01・C02（書き出しの応答の名前）と同じ入力の形。API の層はヘッダーを読む配線の確かめを足すため、価値は別（「まとめる候補」までにとどまらない）。
-- C03〜C11 は OU が同じで、`it.each` の表にまとめられる（列は減らない）。
+- 重複候補: C01 と C03 は `roleTransferApi` の C01・C02（書き出しの応答の名前）と同じ入力の形。API の層はヘッダーを読む配線の確かめを足すため、価値は別（「まとめる候補」までにとどまらない）。 → 残した（まとめない）: 別の層（API の包み）の表との重なり。
+- C03〜C11 は OU が同じで、`it.each` の表にまとめられる（列は減らない）。 → 残した（まとめない）: 3つの it に入力を2〜4件ずつ並べた短い形で、ケースの数を変えずに it.each の3行にすると、入力の配列の分だけ行が増えて長くなる（試すと 17 行が 25 行になった）。
 
 ### 変わる点のページ送り（`changePaging`）
 
@@ -186,7 +190,7 @@
 - C09: `changePaging#covers all the changes without overlap (property)` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C05 の組は C09 の性質に含まれる（範囲の性質）。性質ベースのテストは決まりで入れるものため残し、例のテストは境界（C02・C03・C06〜C08）に絞る余地がある。
+- 重複候補: C01〜C05 の組は C09 の性質に含まれる（範囲の性質）。性質ベースのテストは決まりで入れるものため残し、例のテストは境界（C02・C03・C06〜C08）に絞る余地がある。 → 残した（まとめない）: 性質ベースのテストの例の列。絞るのは列を消す案で、段4の対象外。
 - 重複候補: 150 件の2ページ目（C08 の近く）は、`TransferCheckTable` の C03（150 件を 100 件と 50 件で見せる）で画面の層からも確かめる。画面の層はボタンの押せなさも確かめるため、価値は別。
 
 ### 誤りの理由の文言の鍵（`reasonMessage`）
@@ -261,7 +265,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C04（`ROLE_BUSY`。残す側は C09）。`failureMessageKey` は problem の detail・title を読まず、C09 が同じ `ROLE_BUSY` の分岐を通って同じ鍵を確かめる。
 - 重複候補: C01・C02・C04（段3で消した。今は C09）・C07・C08 は `useRoleTransfer`・`RoleTransferPage` の列で同じ code を状態・文言として確かめる。鍵を選ぶ層と、文言を出す層で価値は別。
-- 文言の鍵の表（code ごとの写し）は roleadmin の `failureMessage` と形が同じで、機能をまたいで `describe.each` にまとめる余地がある。
+- 文言の鍵の表（code ごとの写し）は roleadmin の `failureMessage` と形が同じで、機能をまたいで `describe.each` にまとめる余地がある。 → 残した（まとめない）: 関数は機能ごとで、機能をまたぐまとめはほかの担当（roleadmin）の受け持ちにかかる。
 
 ### 権限の受け渡しの API（`roleTransferApi`）
 
@@ -388,11 +392,11 @@
 - C16: `useRoleTransfer#ignores answers after leaving the screen` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と `RoleTransferPage` の C10 は、IN（1 バイト超え）と OU（確かめを送らない）が同じ。画面の層は警告の表示とボタンの押せなさを足すため、どちらかに寄せるなら画面の層を残す。
+- 重複候補: C02 と `RoleTransferPage` の C10 は、IN（1 バイト超え）と OU（確かめを送らない）が同じ。画面の層は警告の表示とボタンの押せなさを足すため、どちらかに寄せるなら画面の層を残す。 → 残した（まとめない）: 別の層（純粋な関数・状態・部品と画面）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C09 と `RoleTransferPage` の C05 は同じ組（STALE で結果を消し、選択を残す）。
 - 重複候補: C08 と `RoleTransferPage` の C03 は同じ組（変わる点なしで適用できない）。
 - 重複候補: C03 と `RoleTransferPage` の C04 は、確かめた本文と指紋を適用で送り、結果を忘れることを共有する。C03 は2回目の適用を送らないこと、C04 はやめると送らないことを足す。
-- 重複候補: C13 と `RoleTransferPage` の C13・C14（403 の表）は、確かめ・書き出しの 403 を道を添えて渡す組を共有する。権限ごとの 403 の確かめのため「まとめる候補」。
+- 重複候補: C13 と `RoleTransferPage` の C13・C14（403 の表）は、確かめ・書き出しの 403 を道を添えて渡す組を共有する。権限ごとの 403 の確かめのため「まとめる候補」。 → 残した（まとめない）: 権限ごとの 403 の確かめのため中身を減らさない。状態と画面の別の層の確かめ。
 - C13 は `APPLY_PATH` の値も確かめるが、適用の 403 は流していない（適用の 403 は `RoleTransferPage` の C15 が受け持つ）。
 
 ### ファイルの選択（`TransferFilePicker`）
@@ -497,8 +501,8 @@
 - C05: `TransferErrorList#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と `RoleTransferPage` の C06 は、どちらも誤りの一覧の警告にフォーカスが移ることを確かめる。画面の層はサーバーの文言を出さないことを足すため、どちらかに寄せるなら画面の層を残す。
-- C01〜C03 は IN が同じで OU だけが違う。1つにまとめられる。
+- 重複候補: C01 と `RoleTransferPage` の C06 は、どちらも誤りの一覧の警告にフォーカスが移ることを確かめる。画面の層はサーバーの文言を出さないことを足すため、どちらかに寄せるなら画面の層を残す。 → 残した（まとめない）: 別の層（純粋な関数・状態・部品と画面）の表との重なりで、同じファイルの同じ形のテストではない。
+- C01〜C03 は IN が同じで OU だけが違う。1つにまとめられる。 → 残した（まとめない）: OU が違う3つの it で、1つにするとケースの数が減る。
 
 ### 適用の確かめ（`ApplyConfirmDialog`）
 
@@ -603,7 +607,7 @@
 - C17: `roletransfer 403 table and English#shows the screen, the result table and the error list in English without leaking` [UI]（`RoleTransferForbidden.test.tsx`）— 英語の結果の表・誤りの一覧の一連を1列にした
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C10 と `useRoleTransfer` の C02（1 バイト超えで送らない）。C05 と `useRoleTransfer` の C09（STALE）。C03 と `useRoleTransfer` の C08（変わる点なし）。C04 と `useRoleTransfer` の C03・`ApplyConfirmDialog` の C02。C06 と `TransferErrorList` の C01。いずれも状態・部品の層と画面の層で同じ組を確かめる。画面の層は配線（ボタンの押せなさ・文言）を足すため、寄せるなら状態の層の側を絞る。
-- 重複候補: C13・C14 と `useRoleTransfer` の C13（403 の道を添える）。権限ごとの 403 の確かめのため「まとめる候補」。
+- 重複候補: C10 と `useRoleTransfer` の C02（1 バイト超えで送らない）。C05 と `useRoleTransfer` の C09（STALE）。C03 と `useRoleTransfer` の C08（変わる点なし）。C04 と `useRoleTransfer` の C03・`ApplyConfirmDialog` の C02。C06 と `TransferErrorList` の C01。いずれも状態・部品の層と画面の層で同じ組を確かめる。画面の層は配線（ボタンの押せなさ・文言）を足すため、寄せるなら状態の層の側を絞る。 → 残した（まとめない）: 別の層（純粋な関数・状態・部品と画面）の表との重なりで、同じファイルの同じ形のテストではない。
+- 重複候補: C13・C14 と `useRoleTransfer` の C13（403 の道を添える）。権限ごとの 403 の確かめのため「まとめる候補」。 → 残した（まとめない）: 権限ごとの 403 の確かめのため中身を減らさない。状態と画面の別の層の確かめ。
 - 重複候補: C07〜C09 の文言は `failureMessage` の C02・C08・C09（元は C04。段3で消した）の鍵を画面の層で確かめるもの。サーバーの文言を出さない確かめ（OU-2.6）があるため、価値は別。
 - C17 は英語の表示と漏えい（console・ブラウザの保存）を1つにまとめた確かめ。漏えいの確かめは決まりに当たるため、分けても消さない。

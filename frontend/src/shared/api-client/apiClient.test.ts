@@ -26,20 +26,14 @@ import {
   registerLanguageResolver,
   resetApiClient,
 } from './apiClient'
-
-function jsonResponse(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/problem+json' },
-  })
-}
+import { problemJsonResponse } from '../testing/apiResponses'
 
 function unauthorized(): Response {
-  return jsonResponse(401, { code: 'AUTHENTICATION_REQUIRED' })
+  return problemJsonResponse({ code: 'AUTHENTICATION_REQUIRED' }, 401)
 }
 
 function ok(): Response {
-  return jsonResponse(200, { ok: true })
+  return problemJsonResponse({ ok: true }, 200)
 }
 
 const refresh = vi.fn<() => Promise<boolean>>()
@@ -121,9 +115,9 @@ describe('apiClient', () => {
   })
 
   it('does not refresh on a 401 with another code or on a 403', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse(401, { code: 'REFRESH_FAILED' }))
+    fetchMock.mockResolvedValueOnce(problemJsonResponse({ code: 'REFRESH_FAILED' }, 401))
     await apiFetch('/api/items')
-    fetchMock.mockResolvedValueOnce(jsonResponse(403, { code: 'ACCESS_DENIED' }))
+    fetchMock.mockResolvedValueOnce(problemJsonResponse({ code: 'ACCESS_DENIED' }, 403))
     await apiFetch('/api/items')
 
     expect(refresh).not.toHaveBeenCalled()

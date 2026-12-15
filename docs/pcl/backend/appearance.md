@@ -18,7 +18,7 @@
 
 ## 表の目次
 
-1. AppearanceProperties（見た目の設定の値の結び付け）（6 列）
+1. AppearanceProperties（見た目の設定の値の結び付け）（5 列）
 2. AppearanceResolver（空・許される値）（20 列）
 3. AppearanceResolver（許されない値・ロケール・名前と既定）（18 列）
 4. AppearanceService・起動したアプリ（見た目の設定の起動時の解決と警告のログ）（11 列）
@@ -29,44 +29,44 @@
 
 - 全体で 6 枚の表・77 列（段3で 13 列を消した。前は 90 列）。重複が疑われる列の組は 12 組だった。
 - 段3（重複を消す）で消したもの: `AppearancePropertiesTest#anyStringIsBound` の引数の5つ、`AppearanceResolverTest` の許される値の表の引数の3つ（`everyBrandColorPasses`・`everyFontFamilyPasses` と同じ文字）と `#itemsAreJudgedSeparately`（3つの呼び出しが、同じクラスのほかの列と同じ文字・同じ結果）、`AppearanceApiIT#healthStaysUnchanged`（`HealthEndpointIT#upWithoutDetails` と同じ組）、`AppearanceSecurityContributorTest#duplicateOrderIsRejected`（`SecurityExtensionValidatorTest#duplicateOrderFails` と同じ分岐）。まとめる候補（`AppearanceServiceTest` の同じ入力の3つなど）は段4で扱うため残した。
+- 段4（重複をまとめる）で、`AppearancePropertiesTest#anyStringIsBound`（許されない値 red の1つ）を消した（段4の依頼で個別に挙げたもの。残す側は同じクラスの `#bindsBothItemsAsStrings`。1 列を外し、今は 6 枚の表・76 列）。まとめる候補（`AppearanceServiceTest` の同じ入力の3つ、単体と IT の組、認証の失敗の表と `ApiAccessConsistencyIT`）は、同じ入力で別の確認事項を見るテスト（1つのメソッドにすると流れるケースの数が減る）か、層が違う組か、決まりで要る認証の失敗の確かめのため、各表の変換メモに「残した（まとめない）」と理由を書いた。
 - いちばんはっきりしたもの: 許されない値（red と mono）で既定に戻り項目ごとに1回警告することを、`AppearanceServiceTest#twoDisallowedValuesWarnTwice`・`#resolvesOnlyOnce`・`AppearanceStartupIT#disallowedValuesWarnOncePerItem` の3つが確かめる。単体の2つは同じ層で、`#resolvesOnlyOnce` が `#twoDisallowedValuesWarnTwice` の件数の確かめを含む（キーと値の中身だけが違う）。
 - 値の判定は `AppearanceResolverTest` の値の表（空・大文字と小文字の揺れ・許されない値）が、同じクラスの性質ベースのテスト3本に包まれる。性質ベースのテストは消す候補にしないため、値の表の列が消す候補（例の明示の役があるため弱い）。
 - `AppearanceServiceTest#defaultsWithoutSetting`（null）と `#blankValuesDoNotWarn`（空白）は、`AppearanceResolverTest#missingOrBlankTakesDefault` の同じ値と同じ結果を、警告のログまで含めて見る（層は同じ単体、対象のクラスが違う）。
-- `AppearanceApiIT#anonymousAnswerCarriesTheCommonHeaders` は `SecurityHeadersIT`（config.md）と同じヘッダーの組を、別の道で見る（道ごとの確かめのため重複は弱い）。`#healthStaysUnchanged` は `HealthEndpointIT#upWithoutDetails`（common.md）と同じ IN・OU の組（段3で消した）。
+- `AppearanceApiIT#anonymousAnswerCarriesTheCommonHeaders` は `ExposureIT.SecurityHeaders`（config.md。段4で、もとの `SecurityHeadersIT` を組にまとめた）と同じヘッダーの組を、別の道で見る（道ごとの確かめのため重複は弱い）。`#healthStaysUnchanged` は `HealthEndpointIT#upWithoutDetails`（common.md）と同じ IN・OU の組（段3で消した）。
 
 ## 表
 
 ### AppearanceProperties（見た目の設定の値の結び付け）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C10 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[設定の元]** |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 設定の名前の値 | ◯ | ◯ | ◯ | ◯ |  |  |
-| IN | IN-1.2 | └ 環境変数の名前の値 |  |  |  |  | ◯ |  |
-| IN | IN-1.3 | └ 設定の型のクラス（注釈） |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[値]** |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 前後に空白のある許される値と許される値 | ◯ |  |  |  |  |  |
-| IN | IN-2.2 | └ 無い |  | ◯ |  |  |  |  |
-| IN | IN-2.3 | └ 空 |  |  | ◯ |  |  |  |
-| IN | IN-2.4 | └ 許されない文字列（red の1個） |  |  |  | ◯ |  |  |
-| IN | IN-2.5 | └ 許される値（環境変数） |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[結び付け]** |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 設定した文字列のまま（前後の空白も残す） | ◯ |  |  | ◯ | ◯ |  |
-| OU | OU-1.2 | └ null で、失敗しない |  | ◯ |  |  |  |  |
-| OU | OU-1.3 | └ null か空で、失敗しない |  |  | ◯ |  |  |  |
-| OU | OU-1.4 | └ 起動を止めうる検証（@Validated）を持たない |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C10 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[設定の元]** |  |  |  |  |  |
+| IN | IN-1.1 | └ 設定の名前の値 | ◯ | ◯ | ◯ |  |  |
+| IN | IN-1.2 | └ 環境変数の名前の値 |  |  |  | ◯ |  |
+| IN | IN-1.3 | └ 設定の型のクラス（注釈） |  |  |  |  | ◯ |
+| IN | IN-2 | **[値]** |  |  |  |  |  |
+| IN | IN-2.1 | └ 前後に空白のある許される値と許される値 | ◯ |  |  |  |  |
+| IN | IN-2.2 | └ 無い |  | ◯ |  |  |  |
+| IN | IN-2.3 | └ 空 |  |  | ◯ |  |  |
+| IN | IN-2.5 | └ 許される値（環境変数） |  |  |  | ◯ |  |
+| OU | OU-1 | **[結び付け]** |  |  |  |  |  |
+| OU | OU-1.1 | └ 設定した文字列のまま（前後の空白も残す） | ◯ |  |  | ◯ |  |
+| OU | OU-1.2 | └ null で、失敗しない |  | ◯ |  |  |  |
+| OU | OU-1.3 | └ null か空で、失敗しない |  |  | ◯ |  |  |
+| OU | OU-1.4 | └ 起動を止めうる検証（@Validated）を持たない |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `AppearancePropertiesTest#bindsBothItemsAsStrings` [Unit]
 - C02: `AppearancePropertiesTest#missingItemsAreNull` [Unit]
 - C03: `AppearancePropertiesTest#emptyItemsAreNullOrEmpty` [Unit]
-- C04: `AppearancePropertiesTest#anyStringIsBound`（red） [Unit]
 - C10: `AppearancePropertiesTest#bindsFromEnvironmentVariableNames` [Unit]
 - C11: `AppearancePropertiesTest#hasNoValidation` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した: C05〜C09（`anyStringIsBound` の mono・blue-ish・全角・HTML の特別な文字・漏れの目印）（残す側は C04）。設定の型は処理を持たない record で、Binder は文字列を中身を見ずにそのまま結び付けるため、どの値も同じ経路で同じ結果になる。漏れの目印の値がログに出ないことは `AppearanceStartupIT#configuredStringsDoNotLeak` が自分で設定して確かめるため、この列とは独立している。
+- 消した: C04（`anyStringIsBound` の red）と、それだけが ◯ を持っていた行 IN-2.4（許されない文字列（red の1個））（残す側は C01）。段4の依頼で、ほかのテストに含まれるかを確かめるよう個別に挙げられたもの。設定の型 `AppearanceProperties` は処理（コンストラクターの中の確かめ）を持たない record で、Spring Boot の Binder は2つの項目の文字列を中身を見ずにそのまま結び付ける。C01 は同じ2つの設定の名前に、許される値に前後の空白と大文字を混ぜた文字と許される値を渡し、同じ経路で、前後の空白も含めて設定した文字列のまま結び付くこと（C04 の OU-1.1 と同じ確認事項）を確かめるため、C04 を含む（値が許されるかどうかは Binder の経路を変えない。許されるかの判定は AppearanceResolver の表が受け持つ）。許されない値で起動が止まらないことは C11 と `AppearanceStartupIT`（起動時の解決の表）が確かめる。
+- 消した（段3）: C05〜C09（`anyStringIsBound` の mono・blue-ish・全角・HTML の特別な文字・漏れの目印）（残す側は C04）。設定の型は処理を持たない record で、Binder は文字列を中身を見ずにそのまま結び付けるため、どの値も同じ経路で同じ結果になる。漏れの目印の値がログに出ないことは `AppearanceStartupIT#configuredStringsDoNotLeak` が自分で設定して確かめるため、この列とは独立している。
 - 起動したアプリで許されない値でも起動が止まらないことは `AppearanceStartupIT`（起動時の解決の表）が確かめる（C11 の結果の確かめ）。
 
 
@@ -222,8 +222,8 @@
 - C11: `AppearanceStartupIT#allowedValuesArePassedOn` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C08 は C03・C05・C06 の組（2回の警告・キーと値・値の非表示・くり返しても増えない）を IT で一度に見る。IT は JSON のログと起動の引数の結び付けを確かめるため価値がある。単体の C03・C05・C06 は同じ入力（両方許されない）を3つに分けており、1つにまとめられる（まとめる候補）。
-- C03 と C05 は同じ入力（漏れの目印つきの許されない値）で、OU だけが違う（同じ層。まとめる候補）。C05 と C09 は設定した値の非表示を単体と IT で見る（秘密の扱いに近い確かめのため、まとめる候補）。
+- 残した（まとめない）: C08 は C03・C05・C06 の組（2回の警告・キーと値・値の非表示・くり返しても増えない）を IT で一度に見る。IT は JSON のログと起動の引数の結び付けを確かめるため価値がある。単体の C03・C05・C06 は同じ入力（両方許されない）を3つに分けており、1つにまとめられる（まとめる候補）。 段4の理由: C03・C05・C06 は同じ入力で別の確認事項（警告の数・値の非表示・くり返しの解決）を見るテストで、どれも他方に含まれず、1つのメソッドにすると流れるケースの数が減る。データだけが違う同じ形のテストでもない。C08 は層が違う（IT）。
+- 残した（まとめない）: C03 と C05 は同じ入力（漏れの目印つきの許されない値）で、OU だけが違う（同じ層。まとめる候補）。C05 と C09 は設定した値の非表示を単体と IT で見る（秘密の扱いに近い確かめのため、まとめる候補）。 段4の理由: C03 と C05 は同じ入力で別の確認事項を見るテストで、1つのメソッドにすると流れるケースの数が減る。C05 と C09 は層が違い（単体と、起動の引数から JSON のログまでを見る IT）、どちらも他方に含まれない。
 - C01（null）と C10（空）、C02 と C11 は単体と IT で近い組（値の形が少し違う）。IT は起動の引数からの結び付けと応答を見るため価値がある。
 - C01・C07 は `AppearanceResolverTest#missingOrBlankTakesDefault` の null・空白の列と同じ値（ここは警告のログまで見る）。
 
@@ -289,8 +289,8 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C21（`AppearanceApiIT#healthStaysUnchanged`）（残す側は `HealthEndpointIT#upWithoutDetails`（common.md のヘルスチェックの表の C09））。どちらもアプリ全体（この機能の公開の決まりを含む）を起動し、ログインなしの /actuator/health が 200 で本文が status UP だけであることを見る。
 - C01 と `AppearanceStartupIT#noSettingWarnsNothing`（起動時の解決の表の C10）は、どちらも空の設定で 200・blue・sans を見る（IT 同士。起動時の表の方は警告のログも見る）。C01 は Content-Type と項目の数も見るため、重複は部分的。
-- C02 と C03 は同じ方法（POST）でトークンの有無が違う。C07〜C11・C13・C14・C16・C17 は認証の失敗の確かめで、決まりで必要なため消す候補にしない（API ごとの 401 の表は `ApiAccessConsistencyIT` にもある。まとめる候補）。
-- C18 は `SecurityHeadersIT#headersOnEveryResponse`（config.md）と同じヘッダーの組を、この道で見る（道ごとの確かめのため重複は弱い）。
+- 残した（まとめない）: C02 と C03 は同じ方法（POST）でトークンの有無が違う。C07〜C11・C13・C14・C16・C17 は認証の失敗の確かめで、決まりで必要なため消す候補にしない（API ごとの 401 の表は `ApiAccessConsistencyIT` にもある。まとめる候補）。 段4の理由: 認証の失敗の確かめは決まりで要り（中身は全部残す）、`ApiAccessConsistencyIT`（architecture.md）は判定の部品だけで全部の口を見る別の入口のテストで、起動の文脈も違う（見た目の設定を空にした構成）ため、1つのクラスにしても起動は減らない。
+- C18 は `ExposureIT.SecurityHeaders#headersOnEveryResponse`（config.md。段4で、もとの `SecurityHeadersIT` を組にまとめた）と同じヘッダーの組を、この道で見る（道ごとの確かめのため重複は弱い）。
 
 
 ### AppearanceSecurityContributor（公開の決まりの順）

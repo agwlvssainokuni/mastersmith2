@@ -16,352 +16,516 @@
 package cherry.mastersmith.businessdata.web;
 
 import static cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture.column;
+import static cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture.table;
 import static cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture.tableWithForeignKeys;
 import static cherry.mastersmith.businessdata.testsupport.BusinessDataSampleSchema.ITEM;
+import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.WS_MM;
+import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.W_NUM;
+import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.W_SLOW;
+import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.W_TGT;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.businessdata.testsupport.BusinessDataSampleSchema;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataTestApp;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataTestApp.Target;
+import cherry.mastersmith.businessdata.testsupport.CountingDataSource;
+import cherry.mastersmith.businessdata.testsupport.CountingDataSourceConfig;
+import cherry.mastersmith.businessdata.testsupport.ReferenceTables;
 import cherry.mastersmith.businessdata.testsupport.StallingRelay;
+import cherry.mastersmith.businessdata.testsupport.StatementLog;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.dsl.domain.DslForeignKey;
-import cherry.mastersmith.dsl.domain.DslModel;
-import cherry.mastersmith.role.domain.MainPermission;
-import cherry.mastersmith.role.domain.PermissionTarget;
-import cherry.mastersmith.role.domain.PermissionValues;
+import cherry.mastersmith.dsl.domain.DslTable;
 import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
-import cherry.mastersmith.targetdb.testsupport.ContainerRuntimeCheck;
 import cherry.mastersmith.targetdb.testsupport.SilentServer;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Supplier;
-import org.junit.jupiter.api.AfterAll;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.boot.test.system.CapturedOutput;
-import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 書き込みで対象DB とうまくいかないときの時間と code（Intent 261016-business-data-views の U2、計画の Step 21、BR6.4・BR10.1、D3・D4・
- * D7: A、NFR 設計のレビューの R-05・R-07、reliability-design.md の 5節）。
+ * 作成・更新で、対象DB とうまくいかないとき（つないだ後に止まる・応答しない・接続を拒む・保存前の参照の確かめが遅い・DSL と食い違う）の
+ * 時間と code と、保存されないこと（確定の段では保存されたか分からないこと）を確かめる結合テスト。時間の確かめは、上限に対する上限の
+ * 側だけを見る（「これより長くかからない」）。どの応答にも、接続先・ユーザー名・例外の文が無い。
+ *
+ * <p>段4（テストの見直し）で、同じ見本のスキーマ・同じ形のアプリを DB の種類ごとに起こしていた時間切れの4クラスを、読みの
+ * {@link BusinessDataReadTimeoutIT} と書きのこのクラスの2クラスの組（{@link Nested}）にまとめた。1つのクラスにまとめると、結合テストを
+ * 並べて流すとき（{@code -PitForks}）に、クラスを受け持った1つの JVM に時間が偏る（ほかの JVM が先に終わって待つ）ため、読みと書きの
+ * 2つに分けた。見本のスキーマの準備と、応答しない対象DB・接続を拒む番号へ向けたアプリは、親の {@link AbstractBusinessDataTimeoutIT}
+ * が起こす。DB の種類ごとに見本のスキーマを1つ作って2つの組の表・ビューを置き、接続を拒む番号へ向けたアプリを2つの組で、応答しない
+ * 対象DB へ向けたアプリを {@link Writes} で使う。組ごとに起動の設定が違うアプリ（中継を通すアプリ・接続を数えるアプリ）は、その組で
+ * 起こす。
  *
  * <ul>
- *   <li>応答しない対象DB（{@link SilentServer}）・接続を拒む番号: 借りる段の 503 {@code BUSINESS_TARGET_DB_UNAVAILABLE}
- *   <li>つないだ後に止まる（{@link StallingRelay}、3種類すべて）
- *       <ul>
- *         <li>書き込みの文の段: 503 {@code BUSINESS_TARGET_DB_UNAVAILABLE}（保存されない。D3）
- *         <li>確定の段: 503 {@code BUSINESS_TARGET_DB_TIMEOUT}（保存されたか分からない。監査は {@code UNKNOWN}）
- *         <li>違反の後のセーブポイントへの戻しの段: 503 {@code BUSINESS_TARGET_DB_UNAVAILABLE}（保存されない。D4）
- *       </ul>
- *       どれも 25 秒以内に返り、止めを解いた後の次の要求は通る
+ *   <li>{@link Writes}（段4の前の、作成だけを確かめていた {@code BusinessDataWriteTimeoutIT}）: 作成（Intent
+ *       261016-business-data-views の U2、計画の Step 21、BR6.4・BR10.1、D3・D4・D7: A、NFR 設計のレビューの R-05・R-07、
+ *       reliability-design.md の 5節）
+ *   <li>{@link ReferenceWrites}（もとの {@code ReferenceWriteTimeoutIT}）: 保存前の参照の確かめ（Intent 261029-reference-lookup-cleanup の
+ *       U2、計画の Step 10、reliability-design.md 2節・6節の T-T1・T-F1・T-F2、NFR3.24〜NFR3.26、AC3.1.8・AC3.5.3）
  * </ul>
  *
- * <p>止める位置: PostgreSQL と MariaDB は平文の通信のため、文の文字（{@code INSERT INTO}・{@code ROLLBACK TO SAVEPOINT}、MariaDB の
- * 確定は問い合わせの種類の 1 バイトを付けた {@code COMMIT}）で止める。PostgreSQL のドライバーは確定の文を名前つきで準備して文字を送らない
- * ため、確定は INSERT の次のまとまりで止める（{@link StallingRelay#armAfter(String)}）。MySQL は既定で TLS のため、手元の確かめ（DB の general_log と中継のまとまりの大きさ）で、1回の作成が「分離の水準の読み・READ
- * COMMITTED・autocommit=0・SAVEPOINT・INSERT・COMMIT・autocommit=1・REPEATABLE READ」の8つの 40 バイト以上のまとまりになると分かった
- * （Connector/J 9.7）。書き込みの文は4つ、確定と違反の後の戻しは5つを通した次で止める（U2 の generation-notes.md）。止めた位置は
- * {@link StallingRelay#stallReport()} を表明の説明に残す（U1 のレビューの R-05）。どの応答とログにも、接続先・ユーザー名・パスワード・
- * 例外の文・入れた値が無い。時間は上限の側だけを見る（実測の時間は generation-notes.md に DB ごとに記録する。NFR 設計のレビューの R-07）。
+ * <p>ログの取り込みはクラス全体に1つで、ログを見るテストはクラスの始めからのログ（ほかの組のテストのログを含む）を見る。
  */
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
-// 拡張の登録の順は、ログの取り込みを先、コンテナの実行環境の確かめを後にする（ExtensionOrderArchitectureTest）。
-@ExtendWith({OutputCaptureExtension.class, ContainerRuntimeCheck.class})
-class BusinessDataWriteTimeoutIT {
+class BusinessDataWriteTimeoutIT extends AbstractBusinessDataTimeoutIT {
 
-    /** 外部キーで {@code item} を指す表（違反の後の確かめの段で止めるため）。 */
+    /** 外部キーで {@code item} を指す表（{@link Writes} の違反の後の確かめの段で止めるため）。 */
     private static final String CHILD = "child";
 
-    /** 入れる値（漏えいの確かめに使う架空の値）。 */
-    private static final String VALUE = "書き込み架空-5309";
+    /** 参照元（{@link ReferenceWrites}。r1 → 小さな参照先、a → 眠るビュー、r3 → 整数の参照先。DSL の並びはこの順）。 */
+    private static final String WS_THREE = "ws_three";
 
-    /** 止める段。 */
-    enum Stage {
-        WRITE,
-        COMMIT,
-        INSPECT
-    }
-
-    /** DB の種類ごとの環境。 */
-    private record Env(
-            BusinessDataSampleSchema sample,
-            StallingRelay relay,
-            BusinessDataTestApp app,
-            Actor member,
-            Map<String, Object> definitionId) {}
-
-    private final Map<DatabaseProduct, Env> envs = new EnumMap<>(DatabaseProduct.class);
-
-    private final List<AutoCloseable> closeables = new ArrayList<>();
-
-    private final AtomicInteger nextId = new AtomicInteger(1000);
-
-    private Path dir;
-
-    @BeforeAll
-    void start(@TempDir Path tempDir) {
-        dir = tempDir;
-        for (DatabaseProduct product : DatabaseProduct.values()) {
-            envs.put(product, env(product));
-        }
-    }
-
-    @AfterAll
-    void stop() throws Exception {
-        for (int i = closeables.size() - 1; i >= 0; i--) {
-            closeables.get(i).close();
-        }
-    }
-
-    private static DslModel model(BusinessDataSampleSchema sample, DatabaseProduct product) {
-        String integer = product == DatabaseProduct.POSTGRESQL ? "int4" : "int";
-        return sample.model(tableWithForeignKeys(
+    /** 2つの組の表・ビューを足し、その DSL のテーブルを返す（見本の {@code other} は ghost のカラムつきで置き換える）。 */
+    @Override
+    DslTable[] prepare(BusinessDataSampleSchema sample) {
+        // Writes
+        sample.addObjects("CREATE TABLE %s" + CHILD
+                + " (id INTEGER NOT NULL PRIMARY KEY, item_id INTEGER NULL REFERENCES %s" + ITEM + " (id))");
+        // ReferenceWrites（書き込みの組と、眠るビュー・食い違いの参照元）
+        ReferenceTables tables = new ReferenceTables(sample);
+        tables.createWrite();
+        tables.createFailing();
+        sample.addObjects("CREATE TABLE %s" + WS_THREE
+                + " (id INTEGER NOT NULL PRIMARY KEY, r1 VARCHAR(40) NULL, a VARCHAR(40) NULL, r3 BIGINT NULL)");
+        String integer = integerType(sample);
+        String bigint = sample.database().product() == DatabaseProduct.POSTGRESQL ? "int8" : "bigint";
+        List<DslTable> extra = new ArrayList<>();
+        // Writes
+        extra.add(tableWithForeignKeys(
                 CHILD,
                 List.of("id"),
                 List.of(new DslForeignKey(List.of("item_id"), ITEM, List.of("id"))),
                 column("id").dbType(integer).build(),
                 column("item_id").dbType(integer).build()));
+        // ReferenceWrites（書き込みの組・眠るビュー・食い違いの参照元・ghost つきの other）
+        extra.addAll(List.of(tables.failingTables()));
+        extra.add(table(
+                WS_THREE,
+                false,
+                List.of("id"),
+                column("id").dbType(integer).build(),
+                ref("r1", "varchar", W_TGT, "v", "l"),
+                ref("a", "varchar", W_SLOW, "v", "l"),
+                ref("r3", bigint, W_NUM, "v", "l")));
+        return extra.toArray(DslTable[]::new);
     }
 
-    private static Map<PermissionTarget, PermissionValues> settings(BusinessDataSampleSchema sample) {
-        Map<PermissionTarget, PermissionValues> settings = new LinkedHashMap<>();
-        settings.put(PermissionTarget.schema(sample.schema()), new PermissionValues(MainPermission.FULL, true, true));
-        return settings;
-    }
+    /**
+     * 作成で対象DB とうまくいかないとき（段4の前の、作成だけを確かめていた {@code BusinessDataWriteTimeoutIT}）。
+     *
+     * <ul>
+     *   <li>応答しない対象DB（{@link SilentServer}）・接続を拒む番号: 借りる段の 503 {@code BUSINESS_TARGET_DB_UNAVAILABLE}
+     *   <li>つないだ後に止まる（{@link StallingRelay}、3種類すべて）
+     *       <ul>
+     *         <li>書き込みの文の段: 503 {@code BUSINESS_TARGET_DB_UNAVAILABLE}（保存されない。D3）
+     *         <li>確定の段: 503 {@code BUSINESS_TARGET_DB_TIMEOUT}（保存されたか分からない。監査は {@code UNKNOWN}）
+     *         <li>違反の後のセーブポイントへの戻しの段: 503 {@code BUSINESS_TARGET_DB_UNAVAILABLE}（保存されない。D4）
+     *       </ul>
+     *       どれも 25 秒以内に返り、止めを解いた後の次の要求は通る
+     * </ul>
+     *
+     * <p>止める位置: PostgreSQL と MariaDB は平文の通信のため、文の文字（{@code INSERT INTO}・{@code ROLLBACK TO SAVEPOINT}、MariaDB の
+     * 確定は問い合わせの種類の 1 バイトを付けた {@code COMMIT}）で止める。PostgreSQL のドライバーは確定の文を名前つきで準備して文字を
+     * 送らないため、確定は INSERT の次のまとまりで止める（{@link StallingRelay#armAfter(String)}）。MySQL は既定で TLS のため、手元の
+     * 確かめ（DB の general_log と中継のまとまりの大きさ）で、1回の作成が「分離の水準の読み・READ COMMITTED・autocommit=0・SAVEPOINT・
+     * INSERT・COMMIT・autocommit=1・REPEATABLE READ」の8つの 40 バイト以上のまとまりになると分かった（Connector/J 9.7）。書き込みの文は
+     * 4つ、確定と違反の後の戻しは5つを通した次で止める（U2 の generation-notes.md）。止めた位置は {@link StallingRelay#stallReport()} を
+     * 表明の説明に残す（U1 のレビューの R-05）。どの応答とログにも、接続先・ユーザー名・パスワード・例外の文・入れた値が無い。時間は
+     * 上限の側だけを見る（実測の時間は generation-notes.md に DB ごとに記録する。NFR 設計のレビューの R-07）。
+     */
+    @Nested
+    @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+    @DisplayName("create")
+    class Writes {
 
-    private Env env(DatabaseProduct product) {
-        BusinessDataSampleSchema sample = new BusinessDataSampleSchema(product);
-        sample.start();
-        closeables.add(sample::stop);
-        sample.addObjects("CREATE TABLE %s" + CHILD
-                + " (id INTEGER NOT NULL PRIMARY KEY, item_id INTEGER NULL REFERENCES %s" + ITEM + " (id))");
-        Target direct = sample.target();
-        StallingRelay relay = StallingRelay.start(direct.host(), direct.port());
-        closeables.add(relay);
-        BusinessDataTestApp app = BusinessDataTestApp.start(
-                dir.resolve(product.name() + "-relay"),
-                new Target(
-                        product,
-                        "127.0.0.1",
-                        relay.port(),
-                        direct.database(),
-                        direct.schema(),
-                        direct.user(),
-                        direct.password()),
-                sample.writer(),
-                new Class<?>[0]);
-        closeables.add(app);
-        app.installDsl(model(sample, product));
-        Actor member = app.reader(settings(sample));
-        return new Env(sample, relay, app, member, app.definitionId(member.token(), sample.schema(), ITEM));
-    }
+        /** 入れる値（漏えいの確かめに使う架空の値）。 */
+        private static final String VALUE = "書き込み架空-5309";
 
-    private record Timed(HttpResponse<String> response, Duration elapsed) {}
-
-    private static Timed timed(Supplier<HttpResponse<String>> call) {
-        long start = System.nanoTime();
-        HttpResponse<String> response = call.get();
-        return new Timed(response, Duration.ofNanos(System.nanoTime() - start));
-    }
-
-    private HttpResponse<String> create(Env env, String table, Map<String, String> values) {
-        Map<String, Object> body = env.sample().body(table);
-        body.put("definitionId", env.definitionId());
-        body.put("values", values);
-        return env.app().post(BusinessDataPaths.ROWS, env.member().token(), body);
-    }
-
-    private HttpResponse<String> createItem(Env env, String id) {
-        return create(env, ITEM, Map.of("id", id, "name", VALUE));
-    }
-
-    private static void assertProblem(Timed timed, int status, String code, Duration within, Target target) {
-        assertThat(timed.response().statusCode()).as(timed.response().body()).isEqualTo(status);
-        assertThat(HttpTestClient.json(timed.response())).containsEntry("code", code);
-        assertThat(timed.elapsed()).as("上限の側だけを見る").isLessThan(within);
-        assertNoSecrets(timed.response().body(), target);
-    }
-
-    private static void assertNoSecrets(String text, Target target) {
-        assertThat(text)
-                .doesNotContain(target.user())
-                .doesNotContain(target.password())
-                .doesNotContain(":" + target.port())
-                .doesNotContain("jdbc:mysql")
-                .doesNotContain("jdbc:mariadb")
-                .doesNotContain("jdbc:postgresql")
-                .doesNotContain(VALUE);
-    }
-
-    /** 段ごとに止める位置を置く（PostgreSQL・MariaDB は文の文字、MySQL は通すまとまりの数）。 */
-    private static void arm(Env env, DatabaseProduct product, Stage stage) {
-        if (product == DatabaseProduct.MYSQL) {
-            env.relay()
-                    .armAfterLargeChunks(
-                            switch (stage) {
-                                case WRITE -> 4;
-                                case COMMIT, INSPECT -> 5;
-                            });
-            return;
+        /** 止める段。 */
+        enum Stage {
+            WRITE,
+            COMMIT,
+            INSPECT
         }
-        switch (stage) {
-            case WRITE -> env.relay().arm("INSERT INTO");
-            // PostgreSQL のドライバーは COMMIT を名前つきで準備して文の文字を送らないため、INSERT の次のまとまりで止める。MariaDB は
-            // READ COMMITTED の文字に当たらないよう、問い合わせの種類の 1 バイト（0x03）を付けた COMMIT で止める。
-            case COMMIT -> {
-                if (product == DatabaseProduct.POSTGRESQL) {
-                    env.relay().armAfter("INSERT INTO");
-                } else {
-                    env.relay().arm("\u0003COMMIT");
-                }
+
+        /** 書き込む先（アプリ・利用者・定義の識別）。 */
+        private record Client(BusinessDataTestApp app, Actor member, Map<String, Object> definitionId) {
+
+            static Client of(BusinessDataTestApp app, BusinessDataSampleSchema sample) {
+                Actor member = app.reader(schemaFull(sample));
+                return new Client(app, member, app.definitionId(member.token(), sample.schema(), ITEM));
             }
-            case INSPECT -> env.relay().arm("ROLLBACK TO SAVEPOINT");
         }
-    }
 
-    private Map<String, Object> lastAudit(Env env) {
-        return env.app()
-                .bean(JdbcTemplate.class)
-                .queryForMap("SELECT event_type, result, failure_reason FROM audit_events"
-                        + " WHERE event_type LIKE 'BUSINESS_%' ORDER BY audit_event_id DESC LIMIT 1");
-    }
+        /** 中継を通して書くアプリ（DB の種類ごと）。 */
+        private record Relayed(StallingRelay relay, Client client) {}
 
-    @ParameterizedTest(name = "{0}")
-    @EnumSource(DatabaseProduct.class)
-    @DisplayName("stalls in the write, commit and post-violation stages are 503 within 25 seconds and then recover")
-    void stallAfterConnecting(DatabaseProduct product, CapturedOutput output) {
-        Env env = envs.get(product);
-        Target target = env.sample().target();
-        Map<Stage, Duration> elapsed = new EnumMap<>(Stage.class);
-        for (Stage stage : Stage.values()) {
-            String warmId = Integer.toString(nextId.getAndIncrement());
-            assertThat(createItem(env, warmId).statusCode())
-                    .as("中継を通して書ける（プールに接続ができる）")
-                    .isEqualTo(201);
-            String id = Integer.toString(nextId.getAndIncrement());
-            arm(env, product, stage);
+        private final Map<DatabaseProduct, Relayed> relayed = new EnumMap<>(DatabaseProduct.class);
 
-            Timed stalled = timed(() -> stage == Stage.INSPECT
-                    ? create(env, CHILD, Map.of("id", id, "item_id", "999999"))
-                    : createItem(env, id));
-            String report = env.relay().stallReport();
-            int stalledConnections = env.relay().stalledCount();
-            // 次の要求の監査を数えないよう、止めた要求の監査を先に読む。
-            Map<String, Object> audit = lastAudit(env);
-            env.relay().release();
-            Timed next = timed(() -> createItem(env, Integer.toString(nextId.getAndIncrement())));
+        private final AtomicInteger nextId = new AtomicInteger(1000);
 
-            assertThat(stalledConnections).as(stage + " " + report).isEqualTo(1);
+        @BeforeAll
+        void startRelays() {
+            for (DatabaseProduct product : DatabaseProduct.values()) {
+                Env env = envs.get(product);
+                BusinessDataSampleSchema sample = env.sample();
+                Target direct = sample.target();
+                StallingRelay relay = StallingRelay.start(direct.host(), direct.port());
+                closeables.add(relay);
+                BusinessDataTestApp app = BusinessDataTestApp.start(
+                        dir.resolve(product.name() + "-write-relay"),
+                        at(direct, "127.0.0.1", relay.port()),
+                        sample.writer(),
+                        new Class<?>[0]);
+                closeables.add(app);
+                app.installDsl(env.model());
+                relayed.put(product, new Relayed(relay, Client.of(app, sample)));
+            }
+        }
+
+        private static HttpResponse<String> create(
+                Client client, BusinessDataSampleSchema sample, String table, Map<String, String> values) {
+            Map<String, Object> body = sample.body(table);
+            body.put("definitionId", client.definitionId());
+            body.put("values", values);
+            return client.app().post(BusinessDataPaths.ROWS, client.member().token(), body);
+        }
+
+        private static HttpResponse<String> createItem(Client client, BusinessDataSampleSchema sample, String id) {
+            return create(client, sample, ITEM, Map.of("id", id, "name", VALUE));
+        }
+
+        private static void assertWriteProblem(Timed timed, int status, String code, Duration within, Target target) {
+            assertThat(timed.response().statusCode())
+                    .as(timed.response().body())
+                    .isEqualTo(status);
+            assertThat(HttpTestClient.json(timed.response())).containsEntry("code", code);
+            assertThat(timed.elapsed()).as("上限の側だけを見る").isLessThan(within);
+            assertNoSecrets(timed.response().body(), target);
+        }
+
+        private static void assertNoSecrets(String text, Target target) {
+            assertThat(text)
+                    .doesNotContain(target.user())
+                    .doesNotContain(target.password())
+                    .doesNotContain(":" + target.port())
+                    .doesNotContain("jdbc:mysql")
+                    .doesNotContain("jdbc:mariadb")
+                    .doesNotContain("jdbc:postgresql")
+                    .doesNotContain(VALUE);
+        }
+
+        /** 段ごとに止める位置を置く（PostgreSQL・MariaDB は文の文字、MySQL は通すまとまりの数）。 */
+        private static void arm(StallingRelay relay, DatabaseProduct product, Stage stage) {
+            if (product == DatabaseProduct.MYSQL) {
+                relay.armAfterLargeChunks(
+                        switch (stage) {
+                            case WRITE -> 4;
+                            case COMMIT, INSPECT -> 5;
+                        });
+                return;
+            }
             switch (stage) {
-                case WRITE, INSPECT ->
-                    assertProblem(stalled, 503, "BUSINESS_TARGET_DB_UNAVAILABLE", Duration.ofSeconds(25), target);
+                case WRITE -> relay.arm("INSERT INTO");
+                // PostgreSQL のドライバーは COMMIT を名前つきで準備して文の文字を送らないため、INSERT の次のまとまりで止める。
+                // MariaDB は READ COMMITTED の文字に当たらないよう、問い合わせの種類の 1 バイト（0x03）を付けた COMMIT で止める。
                 case COMMIT -> {
-                    assertProblem(stalled, 503, "BUSINESS_TARGET_DB_TIMEOUT", Duration.ofSeconds(25), target);
-                    assertThat(audit)
-                            .as("確定の段は保存されたか分からない")
-                            .containsEntry("EVENT_TYPE", "BUSINESS_ROW_CREATED")
-                            .containsEntry("RESULT", "UNKNOWN")
-                            .containsEntry("FAILURE_REASON", "BUSINESS_TARGET_DB_TIMEOUT");
+                    if (product == DatabaseProduct.POSTGRESQL) {
+                        relay.armAfter("INSERT INTO");
+                    } else {
+                        relay.arm("\u0003COMMIT");
+                    }
                 }
+                case INSPECT -> relay.arm("ROLLBACK TO SAVEPOINT");
             }
-            if (stage != Stage.COMMIT) {
-                assertThat(env.sample().count(stage == Stage.INSPECT ? CHILD : ITEM, "id = " + id))
-                        .as("保存されていない（" + stage + "）")
-                        .isZero();
-            }
-            assertThat(next.response().statusCode())
-                    .as(stage + " の後: " + next.response().body())
-                    .isEqualTo(201);
-            assertThat(next.elapsed()).as("壊れた接続はプールが捨て、次はすぐ書ける").isLessThan(Duration.ofSeconds(5));
-            elapsed.put(stage, stalled.elapsed());
         }
-        // 実測の時間（generation-notes.md に DB ごとに写す）。
-        System.out.println("BusinessDataWriteTimeoutIT " + product + " elapsed=" + elapsed);
-        // アプリのログだけを見る（Testcontainers の準備のログには、テストの DB の接続先が出る）。
-        String appLogs = JsonLogRecords.parse(output.getAll()).stream()
-                .filter(r -> !String.valueOf(r.get("logger")).startsWith("tc.")
-                        && !String.valueOf(r.get("logger")).startsWith("org.testcontainers"))
-                .toList()
-                .toString();
-        assertNoSecrets(appLogs, target);
-        assertThat(appLogs)
-                .doesNotContain(":" + env.relay().port())
-                .doesNotContain("jdbc:" + product.name().toLowerCase(java.util.Locale.ROOT));
-    }
 
-    @Test
-    @DisplayName("a silent target and a refused port are 503 UNAVAILABLE at the borrow stage without writing")
-    void unavailableTargets() {
-        Env env = envs.get(DatabaseProduct.POSTGRESQL);
-        Target base = env.sample().target();
-        DslModel model = model(env.sample(), DatabaseProduct.POSTGRESQL);
-        try (SilentServer silent = SilentServer.start()) {
-            BusinessDataTestApp silentApp = BusinessDataTestApp.start(
-                    dir.resolve("silent"),
-                    new Target(
-                            base.product(),
-                            "127.0.0.1",
-                            silent.port(),
-                            base.database(),
-                            base.schema(),
-                            base.user(),
-                            base.password()),
-                    env.sample().writer(),
-                    new Class<?>[0]);
-            closeables.add(silentApp);
-            silentApp.installDsl(model);
-            Actor member = silentApp.reader(settings(env.sample()));
-            Env silentEnv = new Env(
-                    env.sample(),
-                    env.relay(),
-                    silentApp,
-                    member,
-                    silentApp.definitionId(member.token(), base.schema(), ITEM));
-            assertProblem(
-                    timed(() -> createItem(silentEnv, "8001")),
+        private static Map<String, Object> lastAudit(BusinessDataTestApp app) {
+            return app.bean(JdbcTemplate.class)
+                    .queryForMap("SELECT event_type, result, failure_reason FROM audit_events"
+                            + " WHERE event_type LIKE 'BUSINESS_%' ORDER BY audit_event_id DESC LIMIT 1");
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @EnumSource(DatabaseProduct.class)
+        @DisplayName("stalls in the write, commit and post-violation stages are 503 within 25 seconds and then recover")
+        void stallAfterConnecting(DatabaseProduct product, CapturedOutput output) {
+            BusinessDataSampleSchema sample = envs.get(product).sample();
+            Relayed r = relayed.get(product);
+            Client client = r.client();
+            Target target = sample.target();
+            Map<Stage, Duration> elapsed = new EnumMap<>(Stage.class);
+            for (Stage stage : Stage.values()) {
+                String warmId = Integer.toString(nextId.getAndIncrement());
+                assertThat(createItem(client, sample, warmId).statusCode())
+                        .as("中継を通して書ける（プールに接続ができる）")
+                        .isEqualTo(201);
+                String id = Integer.toString(nextId.getAndIncrement());
+                arm(r.relay(), product, stage);
+
+                Timed stalled = timed(() -> stage == Stage.INSPECT
+                        ? create(client, sample, CHILD, Map.of("id", id, "item_id", "999999"))
+                        : createItem(client, sample, id));
+                String report = r.relay().stallReport();
+                int stalledConnections = r.relay().stalledCount();
+                // 次の要求の監査を数えないよう、止めた要求の監査を先に読む。
+                Map<String, Object> audit = lastAudit(client.app());
+                r.relay().release();
+                Timed next = timed(() -> createItem(client, sample, Integer.toString(nextId.getAndIncrement())));
+
+                assertThat(stalledConnections).as(stage + " " + report).isEqualTo(1);
+                switch (stage) {
+                    case WRITE, INSPECT ->
+                        assertWriteProblem(
+                                stalled, 503, "BUSINESS_TARGET_DB_UNAVAILABLE", Duration.ofSeconds(25), target);
+                    case COMMIT -> {
+                        assertWriteProblem(stalled, 503, "BUSINESS_TARGET_DB_TIMEOUT", Duration.ofSeconds(25), target);
+                        assertThat(audit)
+                                .as("確定の段は保存されたか分からない")
+                                .containsEntry("EVENT_TYPE", "BUSINESS_ROW_CREATED")
+                                .containsEntry("RESULT", "UNKNOWN")
+                                .containsEntry("FAILURE_REASON", "BUSINESS_TARGET_DB_TIMEOUT");
+                    }
+                }
+                if (stage != Stage.COMMIT) {
+                    assertThat(sample.count(stage == Stage.INSPECT ? CHILD : ITEM, "id = " + id))
+                            .as("保存されていない（" + stage + "）")
+                            .isZero();
+                }
+                assertThat(next.response().statusCode())
+                        .as(stage + " の後: " + next.response().body())
+                        .isEqualTo(201);
+                assertThat(next.elapsed()).as("壊れた接続はプールが捨て、次はすぐ書ける").isLessThan(Duration.ofSeconds(5));
+                elapsed.put(stage, stalled.elapsed());
+            }
+            // 実測の時間（generation-notes.md に DB ごとに写す）。
+            System.out.println("BusinessDataWriteTimeoutIT.Writes " + product + " elapsed=" + elapsed);
+            // アプリのログだけを見る（Testcontainers の準備のログには、テストの DB の接続先が出る）。
+            String appLogs = JsonLogRecords.parse(output.getAll()).stream()
+                    .filter(rec -> !String.valueOf(rec.get("logger")).startsWith("tc.")
+                            && !String.valueOf(rec.get("logger")).startsWith("org.testcontainers"))
+                    .toList()
+                    .toString();
+            assertNoSecrets(appLogs, target);
+            assertThat(appLogs)
+                    .doesNotContain(":" + r.relay().port())
+                    .doesNotContain("jdbc:" + product.name().toLowerCase(Locale.ROOT));
+        }
+
+        @Test
+        @DisplayName("a silent target and a refused port are 503 UNAVAILABLE at the borrow stage without writing")
+        void unavailableTargets() {
+            BusinessDataSampleSchema sample =
+                    envs.get(DatabaseProduct.POSTGRESQL).sample();
+            Target base = sample.target();
+            Client silentClient = Client.of(silentApp, sample);
+            assertWriteProblem(
+                    timed(() -> createItem(silentClient, sample, "8001")),
                     503,
                     "BUSINESS_TARGET_DB_UNAVAILABLE",
                     Duration.ofSeconds(8),
                     base);
+            Client refusedClient = Client.of(refusedApp, sample);
+            assertWriteProblem(
+                    timed(() -> createItem(refusedClient, sample, "8002")),
+                    503,
+                    "BUSINESS_TARGET_DB_UNAVAILABLE",
+                    Duration.ofSeconds(8),
+                    base);
+            assertThat(sample.count(ITEM, "id IN (8001, 8002)")).isZero();
         }
-        BusinessDataTestApp refusedApp = BusinessDataTestApp.start(
-                dir.resolve("refused"),
-                new Target(
-                        base.product(), base.host(), 1, base.database(), base.schema(), base.user(), base.password()),
-                env.sample().writer(),
-                new Class<?>[0]);
-        closeables.add(refusedApp);
-        refusedApp.installDsl(model);
-        Actor member = refusedApp.reader(settings(env.sample()));
-        Env refused = new Env(
-                env.sample(),
-                env.relay(),
-                refusedApp,
-                member,
-                refusedApp.definitionId(member.token(), base.schema(), ITEM));
-        assertProblem(
-                timed(() -> createItem(refused, "8002")),
-                503,
-                "BUSINESS_TARGET_DB_UNAVAILABLE",
-                Duration.ofSeconds(8),
-                base);
-        assertThat(env.sample().count(ITEM, "id IN (8001, 8002)")).isZero();
+    }
+
+    /**
+     * 保存前の参照の確かめの時間切れ・失敗（もとの {@code ReferenceWriteTimeoutIT}）。
+     *
+     * <ul>
+     *   <li>T-T1: 眠る関数を含むビューを参照先にした作成・更新は、文の上限で 503 {@code BUSINESS_TARGET_DB_TIMEOUT}（保存しない・
+     *       書き込みを借りない）。U1 のコードのレビュー（Minor）のとおり、応答しない対象DB は借りる段で止まるため TIMEOUT の確かめには
+     *       使わない
+     *   <li>T-F1: 接続を拒む番号へ向けた対象DB は 503 {@code BUSINESS_TARGET_DB_UNAVAILABLE}（借りる段で決まり DB の種類に依らないため、
+     *       段4で PostgreSQL だけにした）、DSL にあり対象DB に無いカラムは 409 {@code BUSINESS_TARGET_DB_MISMATCH}（3種類の DB）
+     *   <li>T-F2: 参照 3 つの2つ目が時間切れなら、3つ目の問い合わせを流さない（MySQL・MariaDB は一般ログで確かめる）
+     * </ul>
+     *
+     * <p>どれも応答に接続先・ユーザー名・例外の文が無い。
+     */
+    @Nested
+    @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+    @DisplayName("checking references before saving")
+    class ReferenceWrites {
+
+        /** 書き込むアプリ（接続を数える）と利用者（DB の種類ごと）。 */
+        private record Counted(BusinessDataTestApp app, Actor member) {}
+
+        private final Map<DatabaseProduct, Counted> counted = new EnumMap<>(DatabaseProduct.class);
+
+        private final AtomicInteger ids = new AtomicInteger(4_000);
+
+        @BeforeAll
+        void startCountingApps() {
+            for (DatabaseProduct product : DatabaseProduct.values()) {
+                Env env = envs.get(product);
+                BusinessDataSampleSchema sample = env.sample();
+                BusinessDataTestApp app = BusinessDataTestApp.start(
+                        dir.resolve(product.name() + "-counting"), sample.target(), sample.writer(), new Class<?>[] {
+                            CountingDataSourceConfig.class
+                        });
+                closeables.add(app);
+                app.installDsl(env.model());
+                counted.put(product, new Counted(app, app.reader(new ReferenceTables(sample).writeSettings(Map.of()))));
+            }
+        }
+
+        private static Map<String, Object> body(
+                BusinessDataTestApp app, Actor actor, BusinessDataSampleSchema sample, String table) {
+            Map<String, Object> body = sample.body(table);
+            body.put("definitionId", app.definitionId(actor.token(), sample.schema(), table));
+            return body;
+        }
+
+        private static Map<String, String> values(String... pairs) {
+            Map<String, String> values = new LinkedHashMap<>();
+            for (int i = 0; i < pairs.length; i += 2) {
+                values.put(pairs[i], pairs[i + 1]);
+            }
+            return values;
+        }
+
+        private static void assertReferenceProblem(
+                HttpResponse<String> response, int status, String code, BusinessDataSampleSchema sample) {
+            assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
+            assertThat(HttpTestClient.json(response))
+                    .containsEntry("code", code)
+                    .doesNotContainKey("fieldErrors");
+            Target target = sample.target();
+            assertThat(response.body())
+                    .doesNotContain("Exception")
+                    .doesNotContain(target.host() + ":" + target.port())
+                    .doesNotContain(target.user())
+                    .doesNotContain(sample.writer().user())
+                    .doesNotContain("jdbc:");
+        }
+
+        private static CountingDataSource writes(BusinessDataTestApp app) {
+            return (CountingDataSource) app.bean("targetWriteDataSource", DataSource.class);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @EnumSource(DatabaseProduct.class)
+        @DisplayName("T-T1: a statement timeout while checking is 503 TIMEOUT for create and update and saves nothing")
+        void timeoutSavesNothing(DatabaseProduct product) {
+            BusinessDataSampleSchema sample = envs.get(product).sample();
+            Counted c = counted.get(product);
+            String id = Integer.toString(ids.incrementAndGet());
+            writes(c.app()).reset();
+            Map<String, Object> create = body(c.app(), c.member(), sample, WS_THREE);
+            create.put("values", values("id", id, "a", "x"));
+
+            assertReferenceProblem(
+                    c.app().post(BusinessDataPaths.ROWS, c.member().token(), create),
+                    503,
+                    "BUSINESS_TARGET_DB_TIMEOUT",
+                    sample);
+            assertThat(sample.count(WS_THREE, "id = " + id)).isZero();
+
+            String base = Integer.toString(ids.incrementAndGet());
+            sample.addObjects("INSERT INTO %s" + WS_THREE + " (id, a) VALUES (" + base + ", 'old')");
+            Map<String, Object> update = body(c.app(), c.member(), sample, WS_THREE);
+            update.put("key", Map.of("id", base));
+            update.put("values", values("a", "new"));
+            assertReferenceProblem(
+                    c.app().patch(BusinessDataPaths.ROWS, c.member().token(), update),
+                    503,
+                    "BUSINESS_TARGET_DB_TIMEOUT",
+                    sample);
+            assertThat(sample.count(WS_THREE, "id = " + base + " AND a = 'old'"))
+                    .isEqualTo(1);
+            assertThat(writes(c.app()).borrows()).as("書き込みを借りない").isZero();
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @EnumSource(DatabaseProduct.class)
+        @DisplayName("T-F2: a timeout of the second check stops before the third statement")
+        void timeoutStopsTheRest(DatabaseProduct product) {
+            BusinessDataSampleSchema sample = envs.get(product).sample();
+            Counted c = counted.get(product);
+            String id = Integer.toString(ids.incrementAndGet());
+            Map<String, Object> create = body(c.app(), c.member(), sample, WS_THREE);
+            create.put("values", values("id", id, "r1", "V1", "a", "x", "r3", "7"));
+            StatementLog log = product == DatabaseProduct.POSTGRESQL ? null : new StatementLog(sample.database());
+            try {
+                String mark = log == null ? null : log.mark();
+
+                assertReferenceProblem(
+                        c.app().post(BusinessDataPaths.ROWS, c.member().token(), create),
+                        503,
+                        "BUSINESS_TARGET_DB_TIMEOUT",
+                        sample);
+
+                if (log != null) {
+                    List<String> queries = log.queriesSince(mark, sample.reader());
+                    assertThat(queries).as("1つ目と2つ目は流れた").anyMatch(q -> q.contains(W_TGT));
+                    assertThat(queries).anyMatch(q -> q.contains(W_SLOW));
+                    assertThat(queries).as("3つ目は流れない").noneMatch(q -> q.contains(W_NUM));
+                }
+            } finally {
+                if (log != null) {
+                    log.close();
+                }
+            }
+            assertThat(sample.count(WS_THREE, "id = " + id)).isZero();
+        }
+
+        /** 接続を拒む番号への接続の失敗は、対象DB を借りる段で決まり（{@code JdbcTargetReadAccess}）、DB の種類に依らないため PostgreSQL だけで流す。 */
+        @Test
+        @DisplayName("T-F1: a refused connection is 503 UNAVAILABLE")
+        void refusedConnection() {
+            BusinessDataSampleSchema sample =
+                    envs.get(DatabaseProduct.POSTGRESQL).sample();
+            Actor member = refusedApp.reader(new ReferenceTables(sample).writeSettings(Map.of()));
+            Map<String, Object> refused = body(refusedApp, member, sample, WS_THREE);
+            refused.put("values", values("id", Integer.toString(ids.incrementAndGet()), "r1", "V1"));
+
+            assertReferenceProblem(
+                    refusedApp.post(BusinessDataPaths.ROWS, member.token(), refused),
+                    503,
+                    "BUSINESS_TARGET_DB_UNAVAILABLE",
+                    sample);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @EnumSource(DatabaseProduct.class)
+        @DisplayName("T-F1: a missing column is 409 MISMATCH")
+        void mismatch(DatabaseProduct product) {
+            BusinessDataSampleSchema sample = envs.get(product).sample();
+            Counted c = counted.get(product);
+            String id = Integer.toString(ids.incrementAndGet());
+            Map<String, Object> mismatch = body(c.app(), c.member(), sample, WS_MM);
+            mismatch.put("values", values("id", id, "m", "見本"));
+
+            assertReferenceProblem(
+                    c.app().post(BusinessDataPaths.ROWS, c.member().token(), mismatch),
+                    409,
+                    "BUSINESS_TARGET_DB_MISMATCH",
+                    sample);
+            assertThat(sample.count(WS_MM, "id = " + id)).isZero();
+        }
     }
 }

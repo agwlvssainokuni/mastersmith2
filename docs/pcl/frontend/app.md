@@ -147,9 +147,14 @@
   7. `work-role/WorkRoleSwitcher.test.tsx` の `WorkRoleSwitcher with a switch guard (D25a)#switches when the guard allows it` と `work-role/WorkRoleProvider.test.tsx` の `WorkRoleProvider switch guard (D25a)#switches when the guard leaves`（部品の側の価値は配線だけで、同じ部品の `#switches with the keyboard…` がより広く確かめる）。→ 消した（前者）。
   8. `display-settings/displaySettingsStore.test.ts` の `#binds saved preferences to the login state, saves them and drops stale ones`（古い結び付きを捨てる）と `applyOwnProfileFor (U4)#is dropped on the next login state so that the server values come back`。同じ `discardStaleBindings` の同じ結果。→ 消した（後者）。
   9. `login-state/LoginStateGate.test.tsx` の `#passes the state of the provider to its children` と `#keeps a provider without display settings working as before`（`normalizeLoginState` の直の呼び出し）。→ 消した（後者）。
-  10. `i18n/I18nProvider.test.tsx` の `#has the display theme and font size texts in both languages`。名前と違い英語の1キーを引くだけで、`#shows English text for the English language` と同じ形（英語だけの辞書の引き）。→ 段4で扱うため残した。
-- アクセシビリティの確かめが部品ごとに1件を超えるもの（決まりで必要なため「まとめる候補」）: `ShellLayout`（6件）、`HomePage`（3件）、`DisplayTime`（1つの it で3つの状態）、`WorkRoleSwitcher`（1つの it で2回）。
-- 英語だけの辞書の引き（まとめる候補）: `I18nProvider`・`messages` の英語の値の確かめと、部品ごとの英語の確かめ（`NotFoundPage`・`AdminForbiddenView`・`LoginLayout`・`HomePage`・`WorkRoleSwitcher`・`DisplayTime`・`ShellLayout` の7か所）。ja・en のキーの一致は `messages#has the same set of keys in Japanese and English` が守る。
+  10. `i18n/I18nProvider.test.tsx` の `#has the display theme and font size texts in both languages`。名前と違い英語の1キーを引くだけで、`#shows English text for the English language` と同じ形（英語だけの辞書の引き）。→ 段4で扱うため残した。→ 段4: `I18nProvider#shows %s` の it.each の1行にまとめ、名前を中身に合わせた（`the display theme text in English`）。
+- 段4（重複をまとめる）の結果（まとめた・残したの理由は各表の変換メモに書いた）:
+  - 消した列は無い。テストの件数は 489 のまま（`it.each` の1行を1件と数える）。
+  - まとめた: アクセシビリティの確かめ（`ShellLayout` の5件、`HomePage` の3件）を部品ごとに1つの it.each に、`I18nProvider` の辞書を引く3件を1つの it.each にした。
+  - 描く準備・補助の写しをまとめた（確かめは変えない）: `StandaloneLayout` の3つの it の描画（→ `renderLayout`）、`HomePage` の2つの `renderHome`（→ ファイルの先頭の1つと `renderCards`）、`ShellLayout` の業務のメニューのない描画の8か所（→ `renderPlainShell`）、`ShellLayout`・`AppRouter` の中の `switchableProvider` の写し（→ `src/app/testing/frameTestSupport.tsx` の `switchableProvider`）。
+  - 残した（まとめない）候補: 各表の変換メモの 63 か所（まとめた: 5 か所）。多くは、別の層・別の関数の表との重なり、性質ベースの例の列、列を減らす案（段4 で消すもの（依頼で個別に挙げたもの）ではない）。
+- アクセシビリティの確かめが部品ごとに1件を超えるもの（決まりで必要なため「まとめる候補」）: `ShellLayout`（6件）、`HomePage`（3件）、`DisplayTime`（1つの it で3つの状態）、`WorkRoleSwitcher`（1つの it で2回）。→ 段4: `ShellLayout` は5件を1つの it.each の5行に（今のページの印の流れの途中の1件は残した）、`HomePage` は3件を1つの it.each の3行にまとめた。`DisplayTime`・`WorkRoleSwitcher` は既に1つの it にまとまっているため残した。
+- 英語だけの辞書の引き（まとめる候補）: `I18nProvider`・`messages` の英語の値の確かめと、部品ごとの英語の確かめ（`NotFoundPage`・`AdminForbiddenView`・`LoginLayout`・`HomePage`・`WorkRoleSwitcher`・`DisplayTime`・`ShellLayout` の7か所）。ja・en のキーの一致は `messages#has the same set of keys in Japanese and English` が守る。→ 段4: `I18nProvider` の英語・日本語・表示のテーマの3件を1つの it.each にまとめた。`messages` と7つの部品は、ファイルに英語だけの確かめが1件しか無い（`HomePage` は2件だが、描く準備（ホームだけ・作業ロールとカード）と確かめる要素が違う）ため、同じファイルの中でまとめる相手が無く残した。
 - 層をまたぐ重なりが多い対象: 道の振り分け（`decideRoute`・`AppRouter`・data router）、表示の設定（`decideScreenSettings`・`displaySettingsStore`・`DisplaySettingsProvider`）、見た目の設定（`parseAppearance`・`appearanceLoad`・`DisplaySettingsProvider`）、サイドバー（`buildNavSections`・`ShellLayout`）。下の層の表で網羅し、上の層は配線の確かめに絞る候補。
 - 主な要確認: `WorkRoleSwitcher` と `ShellLayout` の body の axe が規則を絞り `color-contrast` などを外している点と `project.md` の Forbidden の関係。`buildNavSections` の性質7が詳細・作成・更新の道で例のテストと食い違いうる点。`DisplayTime#reads as plain render without a provider placed by the test helper` が対象を描かない点。名前と確かめの食い違い（`AppRouter`・`HomePage`・`DisplayTimeZoneProvider`・`WorkRoleSwitcher`・`ShellLayout` など）。
 
@@ -188,7 +193,7 @@
 - C06: `App#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02・C03 の登録の検査は「登録の検査（`validateRegistrations`・`loadRegistrations`）」の表と同じ入力の組を App の描画の層で確かめる。App の側は起動の誤りの画面への配線を見るため価値あり（まとめる候補にもしない）。
+- 重複候補: C02・C03 の登録の検査は「登録の検査（`validateRegistrations`・`loadRegistrations`）」の表と同じ入力の組を App の描画の層で確かめる。App の側は起動の誤りの画面への配線を見るため価値あり（まとめる候補にもしない）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - C03 と C05 は同じ入力（壊れたファイル）で、C05 は表示の設定の反映だけを足す。OU が重ならないため重複ではない。
 
 ### 単独のレイアウト（`StandaloneLayout`）
@@ -209,8 +214,8 @@
 - C03: `StandaloneLayout#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 3つの it が同じ描画の準備を繰り返す（準備のまとめる候補。条件の重複ではない）。
-- `LoginLayout#has no accessibility violations` が `StandaloneLayout` で包んで axe を流すため、この表の C03 と検査の範囲が一部重なる。部品ごとに1件の決まりのため、まとめる候補にとどめる。
+- 重複候補: 3つの it が同じ描画の準備を繰り返す（準備のまとめる候補。条件の重複ではない）。→ まとめた: 描く準備をファイルの中の補助 `renderLayout` にした（3つの it と確かめは変えない）。
+- `LoginLayout#has no accessibility violations` が `StandaloneLayout` で包んで axe を流すため、この表の C03 と検査の範囲が一部重なる。部品ごとに1件の決まりのため、まとめる候補にとどめる。→ 残した（まとめない）: 別の部品（`LoginLayout`）の検査で、どちらも部品ごとに1件。
 
 ### ログインのレイアウト（`LoginLayout`）
 
@@ -249,8 +254,8 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C02 の名前の文字の確かめ（`toHaveTextContent` の1行。残す側は C01）。C02 はアイコンが名前の直前にあることと支援技術から隠すことだけを確かめる。
-- C03 は英語の見出しを1つ引くだけの確かめ。言語の切り替えは `I18nProvider` の表で確かめるため、英語の見出しの文言の確かめとしては薄い（まとめる候補）。
-- C05 と C07 は同じ入力（何も渡さない）で、OU が別（本体が空・右上が無い）。1つの it にまとめられる（まとめる候補）。
+- C03 は英語の見出しを1つ引くだけの確かめ。言語の切り替えは `I18nProvider` の表で確かめるため、英語の見出しの文言の確かめとしては薄い（まとめる候補）。 → 残した（まとめない）: ファイルに英語だけの確かめが1件しか無く、同じファイルにまとめる相手が無い（ファイルをまたいではまとめない）。
+- C05 と C07 は同じ入力（何も渡さない）で、OU が別（本体が空・右上が無い）。1つの it にまとめられる（まとめる候補）。 → 残した（まとめない）: 確かめる OU が違う2つの it で、1つにするとケースの数が減る。
 
 ### 文言の提供（`I18nProvider`）
 
@@ -276,19 +281,19 @@
 | OU | OU-2.2 | └ axe の違反なし |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `I18nProvider#shows English text for the English language` [UI]
-- C02: `I18nProvider#shows Japanese text for the Japanese language` [UI]
+- C01: `I18nProvider#shows %s`（English text for the English language） [UI] — 段4で C02・C06 と it.each の3行にした
+- C02: 同上（Japanese text for the Japanese language） [UI]
 - C03: `I18nProvider#switches the text in the same render when the language changes` [UI] — 切り替えの前後の流れを1列にした
 - C04: `I18nProvider#does not change the lang attribute of the document by itself` [UI]
 - C05: `I18nProvider#looks up feature messages by key` [UI]
-- C06: `I18nProvider#has the display theme and font size texts in both languages` [UI] — 名前は「両方の言語」だが英語の1キーだけを確かめる
+- C06: 同上（the display theme text in English） [UI] — 段4で名前を中身に合わせ、言語 en を返すことの確かめも足した（元は `#has the display theme and font size texts in both languages`）
 - C07: `I18nProvider#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 は英語の1キーを引くだけで、C01 と同じ IN・OU の形（en・土台の文言のキー → 英語の文言）。両方の言語にキーがあることは `messages#has the same set of keys in Japanese and English` と `has no empty text` が確かめるため、C06 は消す候補（英語だけの辞書の引き）。
-- 重複候補: C05 は `messages#resolves flat keys containing dots and feature messages in both languages` と同じ組（機能の文言の ja を引く）。Provider の側は React の文脈を通す価値があるため、まとめる候補。
+- 重複候補: C06 は英語の1キーを引くだけで、C01 と同じ IN・OU の形（en・土台の文言のキー → 英語の文言）。両方の言語にキーがあることは `messages#has the same set of keys in Japanese and English` と `has no empty text` が確かめるため、C06 は消す候補（英語だけの辞書の引き）。→ まとめた: C01・C02・C06 を `I18nProvider#shows %s` の it.each の3行（言語・キー・文言だけが違う）にした。
+- 重複候補: C05 は `messages#resolves flat keys containing dots and feature messages in both languages` と同じ組（機能の文言の ja を引く）。Provider の側は React の文脈を通す価値があるため、まとめる候補。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C03 の後半（en で見つからない画面の見出し）は `messages` の表の C05 の最後の確かめと同じ辞書の引き。
-- C06 の名前と中身が食い違う（font size の文言を確かめていない）。[要確認: 名前に合わせて確かめを足すか、名前を直すか]
+- C06 の名前と中身が食い違っていた（font size の文言を確かめていない）。→ 段4で名前を中身に合わせて直した（`shows the display theme text in English`）。
 
 ### 土台の文言（`messages`・`createI18n`）
 
@@ -356,7 +361,7 @@
 - C11: `resolveLanguage#always returns ja or en and picks the first matching entry for any list` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C09 は C11（性質ベース）に含まれる（C11 の候補に en-US・ja-JP・fr などが入っている）。性質ベースは決まりで必要なため、例の側をまとめる候補。C10（頭の文字だけ同じ）は C11 の参照の実装（`-` で区切った先頭）と同じ規則で、ランダムな文字列では出にくいため残す。
+- 重複候補: C01〜C09 は C11（性質ベース）に含まれる（C11 の候補に en-US・ja-JP・fr などが入っている）。性質ベースは決まりで必要なため、例の側をまとめる候補。C10（頭の文字だけ同じ）は C11 の参照の実装（`-` で区切った先頭）と同じ規則で、ランダムな文字列では出にくいため残す。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 重複候補: C01・C02 は C03・C04・C08・C09 と同じ OU で、入力の分類（単独の言語）が違う。
 - `decideScreenSettings` の表の C02（英語のブラウザ → en）と `DisplaySettingsProvider` の表（ログインの前後）の C02 が、この関数を使う側で同じ入力を確かめる。
 
@@ -385,7 +390,7 @@
 - C06: `loginHandoff#puts the email address neither in the URL nor in the browser storage` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03 は C02 の後に読みを1回足しただけで、C02 の OU を含む。C02 は C03 に含まれるため、まとめる候補。
+- 重複候補: C03 は C02 の後に読みを1回足しただけで、C02 の OU を含む。C02 は C03 に含まれるため、まとめる候補。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
 - C06 は個人に関する値を外に出さない確かめ（NFR2.1）で、決まりで必要。
 
 ## 機能の登録（registry）
@@ -413,7 +418,7 @@
 - C04: `loadRegistrations#fails when the export is not a registration object` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03 は `App#stops starting when a registration file has no registration export`（App の表の C03）と同じ入力の形（`registration` を出さないファイル → ファイルの道を名指す）。App の側は起動の誤りの画面への配線を確かめるため、層の役割は別（まとめる候補にとどめる）。
+- 重複候補: C03 は `App#stops starting when a registration file has no registration export`（App の表の C03）と同じ入力の形（`registration` を出さないファイル → ファイルの道を名指す）。App の側は起動の誤りの画面への配線を確かめるため、層の役割は別（まとめる候補にとどめる）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 
 ### 登録の検査（`validateRegistrations`）（基本）
 
@@ -452,7 +457,7 @@
 - C09: `validateRegistrations#always rejects a set of registrations containing one duplicated screen URL` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03 と C09 はどちらも「道の重なり → 拒否」。C09 は性質ベースで、ランダムな道の組と「重なりが無ければ通る」側も見る（決まりで必要な性質ベースのテストのため、C03 は持ち主の名指しの確かめとして残し、まとめる候補）。
+- 重複候補: C03 と C09 はどちらも「道の重なり → 拒否」。C09 は性質ベースで、ランダムな道の組と「重なりが無ければ通る」側も見る（決まりで必要な性質ベースのテストのため、C03 は持ち主の名指しの確かめとして残し、まとめる候補）。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 重複候補: C04 の featureId の重複は `App#stops starting and names the problem when registrations are duplicated` と同じ問題の文（層は描画の配線の確かめで別）。
 - 土台の文言と重なる機能の文言の拒否は、`messages#rejects feature message keys that collide with the base messages` だけが確かめる（この表に列が無い）。
 
@@ -495,7 +500,7 @@
 - C09〜C12: `…#rejects a beforeNavigate that is not a function`（文字列・数値・null・空のオブジェクト） [UI] — for の繰り返しを値ごとに列に分けた
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C07 はどちらも path の項目と action の項目を混ぜた正しい登録で問題なし（C07 は beforeNavigate を足す）。C07 が C01 の入力をほぼ含むため、C01 のホームへの path の確かめを C07 に寄せればまとめられる（まとめる候補）。
+- 重複候補: C01 と C07 はどちらも path の項目と action の項目を混ぜた正しい登録で問題なし（C07 は beforeNavigate を足す）。C07 が C01 の入力をほぼ含むため、C01 のホームへの path の確かめを C07 に寄せればまとめられる（まとめる候補）。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 重複候補: C09〜C12 は同じ OU の境界値の繰り返しで、意図した列挙（消す候補ではない）。
 
 ### 登録の検査（`validateRegistrations`）（サイドバーの区画とアイコン）
@@ -530,7 +535,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C08 `…#accepts the sidebar items registered today in the ADMIN section, each with its own icon`（残す側は `realRegistrations` の表の C02・C03）。3項目が ADMIN の区画にあることは C02 の6項目の一覧、アイコンは C03 が含む。3つの登録が検査を通ることは `features/useradmin/registration.test.tsx#passes the checks of the application shell together with the other features`（auth・dsl・invitation・useradmin を土台の文言の鍵とともに検査）が含む。
-- 重複候補: C04 の「24 件」は、`allowedNavIcons` の表の C02（ファイルと `ALLOWED_ICONS` の一致）と組で数を縛る。件数の固定はどちらか1か所でよい（まとめる候補）。
+- 重複候補: C04 の「24 件」は、`allowedNavIcons` の表の C02（ファイルと `ALLOWED_ICONS` の一致）と組で数を縛る。件数の固定はどちらか1か所でよい（まとめる候補）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - C04 と「業務のメニューのアイコン（`navIcon`）」の表の許す名前の確かめも近い（`navIcon` の表を参照）。
 
 ### 業務のメニューの許すアイコンの一覧（`allowedNavIcons`）
@@ -623,7 +628,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C03 `decideRoute#sends logged-out users to the registered login screen` の2つ目の確かめ（ADMIN の画面。残す側は C07）。同じ値の同じ呼び出しで、C07 は ADMIN の画面を名指しする。
-- 重複候補: C05 と C11 は同じ IN（登録なし・`/`）。C11 は描画の層でシェルを出さないことまで見るため価値あり。さらに `App#starts with U1 alone and shows only the login layout`（App の表の C01）とも同じ IN・OU（App → AppRouter の配線の分だけ違う）。App の C01 と AppRouter の C11 はまとめる候補。
+- 重複候補: C05 と C11 は同じ IN（登録なし・`/`）。C11 は描画の層でシェルを出さないことまで見るため価値あり。さらに `App#starts with U1 alone and shows only the login layout`（App の表の C01）とも同じ IN・OU（App → AppRouter の配線の分だけ違う）。App の C01 と AppRouter の C11 はまとめる候補。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C02 と C12 は同じ組（描画の層は場所の移動と単独のレイアウトまで見る）。
 - C12 の名前は ADMIN の画面も送ると読めるが、ADMIN の画面は開いていない。[要確認: ADMIN の画面の描画の層の確かめを足すか、名前を直すか]
 
@@ -684,9 +689,9 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C08 `decideRoute#shows not found for the abolished /admin path ...` の3つ目の確かめ（残す側は C02）。ログイン済みの判定はログインの画面の登録を見ず（`toLogin` はログインしていないときだけ呼ぶ）、同じ ADMIN の分岐の ADMIN_FORBIDDEN。C02 は `toEqual` で道の登録まで比べる。
-- 重複候補: C11・C18 と、「`AppRouter`（管理の権限が無いとき・ログアウトの印）」の表の C01・C02 は、同じ IN（管理者でない利用者が登録した管理の画面を開く）で、OU の「権限が無い表示を出し、管理の画面を出さない」が重なる。C18 は data router の入口、C11 は `AppRouter` の入口の確かめ。`AppRouter` の側の3列（C11 とその表の C01・C02）は、OU を1つの it にまとめる候補。
-- 重複候補: C10・C15・C16 は同じ IN（ログイン済み・`/`）→ ホーム。層は関数・`AppRouter`・data router。C16 は「data router に差し替えても App の中の振り分けが変わらない」の見張りで価値あり。C15 と C16 はまとめる候補。
-- 重複候補: C09・C14・C17 は未登録の道 → 見つからない。C15・C16 と同じ理由で、C14 と C17 はまとめる候補。
+- 重複候補: C11・C18 と、「`AppRouter`（管理の権限が無いとき・ログアウトの印）」の表の C01・C02 は、同じ IN（管理者でない利用者が登録した管理の画面を開く）で、OU の「権限が無い表示を出し、管理の画面を出さない」が重なる。C18 は data router の入口、C11 は `AppRouter` の入口の確かめ。`AppRouter` の側の3列（C11 とその表の C01・C02）は、OU を1つの it にまとめる候補。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
+- 重複候補: C10・C15・C16 は同じ IN（ログイン済み・`/`）→ ホーム。層は関数・`AppRouter`・data router。C16 は「data router に差し替えても App の中の振り分けが変わらない」の見張りで価値あり。C15 と C16 はまとめる候補。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
+- 重複候補: C09・C14・C17 は未登録の道 → 見つからない。C15・C16 と同じ理由で、C14 と C17 はまとめる候補。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - C16・C17 は既定の状態（管理者）で描く。[要確認: 見つからない画面の確かめを管理者で行う意図があるか]
 
 ### `AppRouter`（管理の権限が無いとき・ログアウトの印）
@@ -822,7 +827,7 @@
 - C01: `HomePage#shows the heading and a short description in Japanese` [UI]
 - C02: `HomePage#shows English text for an English browser` [UI]
 - C03: `HomePage#has exactly one top-level heading` [UI]
-- C04: `HomePage#has no accessibility violations` [UI]
+- C04: `HomePage accessibility#has no accessibility violations%s`（名前の足しなし。単独のレイアウトの中のホーム） [UI] — 段4で C12・「入口のカード」の C09 と it.each の3行にした
 - C05: `HomePage notices (Intent 261004-role-menu U7 D19)#shows no notice while loading or when there is a menu` [UI] — 名前は「メニューがあるとき」も含むが、確かめるのは読み込みの途中だけ
 - C06: `HomePage notices#tells that no business menu is set up` [UI]
 - C07: `HomePage notices#tells that no role is assigned when there is no work role` [UI]
@@ -830,15 +835,15 @@
 - C09: `HomePage notices#tells a load failure and reloads the menu and the work role with Try again` [UI] — 一連の流れのため1列
 - C10: `HomePage notices#adds the link to my permissions only when that screen is registered`（登録なし） [UI]
 - C11: 同上（登録あり） [UI]
-- C12: `HomePage notices#has no accessibility violations with the failure notice` [UI]
+- C12: `HomePage accessibility#has no accessibility violations%s`（with the failure notice） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 と C10 は同じ IN（NOT_CONFIGURED・登録なし）。C10 は案内の文言を確かめず、リンクの無いことだけを見るため、C06 に足してまとめる候補。
-- 重複候補: C05 は「入口のカード」の表の C05（読み込みの途中・管理者）と同じく「案内を出さない」を確かめる（管理者かどうかだけ違う）。まとめる候補。
+- 重複候補: C06 と C10 は同じ IN（NOT_CONFIGURED・登録なし）。C10 は案内の文言を確かめず、リンクの無いことだけを見るため、C06 に足してまとめる候補。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
+- 重複候補: C05 は「入口のカード」の表の C05（読み込みの途中・管理者）と同じく「案内を出さない」を確かめる（管理者かどうかだけ違う）。まとめる候補。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 重複候補: C06・C09 の案内の文言は「入口のカード」の表の C06・C07 でも確かめる（管理のカードを残す点が足される）。案内の文言の確かめはこの表に寄せ、そちらは管理のカードの確かめに絞る候補。
-- アクセシビリティの確かめが、この部品だけで3件（C04・C12・「入口のカード」の C09）ある。部品ごとに1件の決まりを超える分は、状態ごとの描画の違い（失敗の案内・カード）を見る価値はあるが、まとめる候補。
+- アクセシビリティの確かめが、この部品だけで3件（C04・C12・「入口のカード」の C09）ある。部品ごとに1件の決まりを超える分は、状態ごとの描画の違い（失敗の案内・カード）を見る価値はあるが、まとめる候補。→ まとめた: `HomePage accessibility#has no accessibility violations%s` の it.each の3行（見出しと案内・読み込みの失敗の案内・入口のカード）。部品ごとの検査を1か所にし、行は状態ごとに残した。
 - C05 の名前の「メニューがあるとき」は確かめていない。[要確認]
-- 描画の準備（`renderHome`）が、この describe と「入口のカード」の describe で別々にほぼ同じ形で書かれている（準備のまとめる候補）。
+- 描画の準備（`renderHome`）が、この describe と「入口のカード」の describe で別々にほぼ同じ形で書かれている（準備のまとめる候補）。→ まとめた: ファイルの先頭の `renderHome`（業務のメニュー・作業ロール・管理者か・言語・登録を受ける）1つにし、「入口のカード」は管理のカードの登録を足す `renderCards` から呼ぶ。作業ロール・自分の権限の登録・管理のカードの登録の見本もファイルの先頭の1か所にした（確かめは変えない）。
 
 ### ホームの画面（`HomePage`）（入口のカード）
 
@@ -890,12 +895,12 @@
 - C06: `…#shows the notice instead of the business heading when there is nothing to show, keeping the admin cards` [UI]
 - C07: `…#shows the failure notice without a work role line, and keeps the admin cards` [UI] — 名前の「作業ロールの行が無い」は確かめていない
 - C08: `…#renders hostile labels as text and does not call any new API` [UI]
-- C09: `…#has no accessibility violations with the cards` [UI]
+- C09: `HomePage accessibility#has no accessibility violations%s`（with the cards） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C08 のマークアップを含む名前の確かめは、`HomeCard` の表の C02 と同じ IN・OU（文字として出し、script・img を作らない）。部品の側で確かめているため、この画面の側はリンクの数と API の回数だけに絞る候補（まとめる候補）。さらに `buildHomeCards` の表の C11（名前を文字列のまま保つ）とも同じ入力。
+- 重複候補: C08 のマークアップを含む名前の確かめは、`HomeCard` の表の C02 と同じ IN・OU（文字として出し、script・img を作らない）。部品の側で確かめているため、この画面の側はリンクの数と API の回数だけに絞る候補（まとめる候補）。さらに `buildHomeCards` の表の C11（名前を文字列のまま保つ）とも同じ入力。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C03 は `buildHomeCards` の表の C13（管理者でない → 管理のカードなし）と同じ組を描画の層で確かめる。描画の層は区画の見出しごと消えることを見るため価値あり。
-- 重複候補: C05・C06・C07 の「管理の区画を出す」は、`buildHomeCards` の表の C15〜C17（業務のメニューの状態に関わらず管理のカード）と同じ組。描画の層の確かめとしては C05〜C07 の1つで足りる（まとめる候補）。
+- 重複候補: C05・C06・C07 の「管理の区画を出す」は、`buildHomeCards` の表の C15〜C17（業務のメニューの状態に関わらず管理のカード）と同じ組。描画の層の確かめとしては C05〜C07 の1つで足りる（まとめる候補）。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
 - C09 はこの部品の3件目の axe（上の表のメモを参照）。`HomeCardList`・`HomeCard` にもそれぞれ axe があり、カードの部分は重なる。
 - C05・C07 の名前と確かめの食い違い。[要確認: 作業ロールの行の有無を確かめるか、名前を直すか]
 
@@ -964,8 +969,8 @@
 - C21: `buildHomeCards admin cards#does not make a card for a path outside the application` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C12・C13・C14 は C19（性質ベース）と同じ性質（管理者でなければ空、管理者なら order の順）を例で確かめる。性質ベースは決まりで必要なため消さないが、例の側の C13・C14 は C19 に含まれる（まとめる候補）。
-- 重複候補: C21 は C20 に含まれる（ランダムな登録に外の道を含む）。例の側は外の道の種類を名指すため価値あり（まとめる候補）。
+- 重複候補: C12・C13・C14 は C19（性質ベース）と同じ性質（管理者でなければ空、管理者なら order の順）を例で確かめる。性質ベースは決まりで必要なため消さないが、例の側の C13・C14 は C19 に含まれる（まとめる候補）。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
+- 重複候補: C21 は C20 に含まれる（ランダムな登録に外の道を含む）。例の側は外の道の種類を名指すため価値あり（まとめる候補）。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 残した: C08・C09 の言語の名前の選び方は、`buildNavSections` の表の C09・C10 と同じ共通の関数（`resolveNavLabel`）を通る。ただし C08・C09 は `buildHomeCards` が表示の言語をその関数に渡す配線を確かめる唯一の列で、呼ぶ側の経路が違うため消さない。
 - C11 は `HomeCard`・`HomePage` の入口のカードの表のマークアップを含む名前の確かめと同じ入力（層が違う）。
 
@@ -1032,7 +1037,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - C02 は名前で「Enter で開く」とうたうが、確かめるのはリンクの `href` だけで、移った先は確かめていない。[要確認]
-- `HomePage`（入口のカード）の C01 が、同じく見出しの付いた並びとリンクの順を確かめる（描画の層は同じ）。まとめる候補。
+- `HomePage`（入口のカード）の C01 が、同じく見出しの付いた並びとリンクの順を確かめる（描画の層は同じ）。まとめる候補。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 
 ## 管理の権限が無いとき（admin-forbidden）
 
@@ -1062,7 +1067,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C02 `forbiddenHeadingKey#finds ADMIN items whatever the login state is`（残す側は C01）。関数はログインの状態を受け取らず、同じ「合う項目の鍵を返す」分岐。
-- 重複候補: C04 は C07（性質ベース）に含まれる。性質ベースは決まりで必要なため、例の C04 をまとめる候補。
+- 重複候補: C04 は C07（性質ベース）に含まれる。性質ベースは決まりで必要なため、例の C04 をまとめる候補。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - C06 の共通の見出しは、`AdminForbiddenView` の表の C03（項目の無い URL で共通の見出し）と同じ組を描画の層で確かめる。
 
 ### 権限が無いときの表示（`AdminForbiddenView`）
@@ -1098,7 +1103,7 @@
 - C07: `AdminForbiddenView#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C04 は同じ IN（日本語・項目のある URL）で、案内の文と見出しの名前を両方で確かめる。C04 の role と表示の名前の確かめだけを残して、文言の確かめは C01 にまとめる候補。
+- 重複候補: C01 と C04 は同じ IN（日本語・項目のある URL）で、案内の文と見出しの名前を両方で確かめる。C04 の role と表示の名前の確かめだけを残して、文言の確かめは C01 にまとめる候補。 → 残した（まとめない）: 確かめる OU が違う2つの it で、1つにするとケースの数が減る。
 - 重複候補: C02 は英語だけの辞書の引き。`messages` の表の C04 が同じキー（ホームへのリンクの英語）を `createI18n` で引く。部品の側の英語の配線の確かめは1件で足りるため、`messages` の側の英語の引きを消す候補。
 - 重複候補: C06 は `AdminForbiddenProvider` の表の C16（console に何も書かない）と同じ OU。Provider の側は失敗の詳細を画面に出さない確かめを兼ねる。部品が別のため重複とはしない。
 - 重複候補: C05 の焦点の確かめは「`AppRouter`（管理の権限が無いとき・ログアウトの印）」の表の C03（見出しに焦点）と重なる。
@@ -1158,9 +1163,9 @@
 - C16: `AdminForbiddenProvider#shows no detail of the failure and writes nothing to the console` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C13 は同じ IN（403 を1回）と同じ OU（権限が無い・読み直し1回）。違いは読み直しが終わっていないことだけで、C13 は「終わる前に表示が変わる」を確かめる。C01 の読み直しは即座に終わる偽物のため、C01 は C13 に含まれる（まとめる候補）。
-- 重複候補: C01 と C14 も同じ OU（C14 は時間を進めても増えないことを足す）。C14 が C01 を含む（まとめる候補）。
-- 重複候補: C02 も C01 を含む（同じ URL の2回目・3回目で増えないことを足す）。C01・C13・C14・C02 の4列は、OU-1.1 と OU-2.1 を同じ形で確かめる（まとめる候補）。
+- 重複候補: C01 と C13 は同じ IN（403 を1回）と同じ OU（権限が無い・読み直し1回）。違いは読み直しが終わっていないことだけで、C13 は「終わる前に表示が変わる」を確かめる。C01 の読み直しは即座に終わる偽物のため、C01 は C13 に含まれる（まとめる候補）。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
+- 重複候補: C01 と C14 も同じ OU（C14 は時間を進めても増えないことを足す）。C14 が C01 を含む（まとめる候補）。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
+- 重複候補: C02 も C01 を含む（同じ URL の2回目・3回目で増えないことを足す）。C01・C13・C14・C02 の4列は、OU-1.1 と OU-2.1 を同じ形で確かめる（まとめる候補）。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
 - C16 と `AdminForbiddenView` の表の C06 の関係は、そちらのメモを参照。
 
 ## ログインの状態（login-state）
@@ -1229,7 +1234,7 @@
 - C11: `LoginStateGate login scope notification#does not notify when the state changes without a login switch` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03 と C07 は同じ IN（ログインしていないが admin が true）と同じ OU（管理者でない扱い）を、Gate の描画と `normalizeLoginState` の直の呼び出しで確かめる。C07 は名前と表示の設定を落とすことまで見る。Gate の側は非同期の答えの配線を見るため、まとめる候補。さらに `decideRoute` の表（ログインしていない）の C09（admin=true でもログインしていない扱い）とも同じ入力の考え方（層が違う）。
+- 重複候補: C03 と C07 は同じ IN（ログインしていないが admin が true）と同じ OU（管理者でない扱い）を、Gate の描画と `normalizeLoginState` の直の呼び出しで確かめる。C07 は名前と表示の設定を落とすことまで見る。Gate の側は非同期の答えの配線を見るため、まとめる候補。さらに `decideRoute` の表（ログインしていない）の C09（admin=true でもログインしていない扱い）とも同じ入力の考え方（層が違う）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 消した: C08 `LoginStateGate#keeps a provider without display settings working as before`（残す側は C02）。Gate は最初の答えを `normalizeLoginState` に通して渡すため、C02 が同じ入力（表示の設定なし）で同じ分岐を通る。
 - C01 と C09 は同じ描画の準備（準備の重複。axe は部品ごとに1件の決まりのため残す）。
 
@@ -1308,7 +1313,7 @@
 - C05〜C13: `workRoleApi#treats a broken body as a network failure`（壊れた本文8つと JSON でない本文） [UI] — for の繰り返しを本文ごとに列に分けた。C05〜C12 は `parseWorkRole` と `getWorkRole` の両方を、C13 は `getWorkRole` だけを確かめる
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05〜C12 は1つの値で `parseWorkRole`（直の呼び出し）と `getWorkRole`（ApiClient を通す）の両方を確かめる。形の確かめの網羅は `parseWorkRole` の側で足り、`getWorkRole` の側は代表の1つでよい（同じ層での重なり。まとめる候補）。
+- 重複候補: C05〜C12 は1つの値で `parseWorkRole`（直の呼び出し）と `getWorkRole`（ApiClient を通す）の両方を確かめる。形の確かめの網羅は `parseWorkRole` の側で足り、`getWorkRole` の側は代表の1つでよい（同じ層での重なり。まとめる候補）。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
 - C04 は「詳細（detail）を落とす」ことを `toEqual` の完全一致で確かめる。
 
 ### 作業ロールの状態（`WorkRoleProvider`）
@@ -1438,10 +1443,10 @@
 - C13: `WorkRoleSwitcher with a switch guard (D25a)#stays on the role and returns the focus to the trigger when the guard refuses` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04 は `WorkRoleProvider` の表の C06 と同じ IN・OU（今のロール → 送らない）。部品の側は toast を出さないことも見るため価値あり（まとめる候補）。
+- 重複候補: C04 は `WorkRoleProvider` の表の C06 と同じ IN・OU（今のロール → 送らない）。部品の側は toast を出さないことも見るため価値あり（まとめる候補）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 消した: C14 `WorkRoleSwitcher with a switch guard (D25a)#switches when the guard allows it`（残す側は C05 と `WorkRoleProvider` の表の C15）。確かめを呼ぶのは Provider の `switchTo` で、許したときは確かめの無いときと同じ送りの分岐に進む。部品は `switched` の結果で同じ toast を出す（C05）。
 - 重複候補: C11 は英語だけの辞書の引き（ボタンの名前と選べない項目の英語）。ja・en のキーの一致は文言のテストが確かめるため、部品の英語の配線の確かめとして1件で足りる（残す）。
-- C12 は1つの it の中で axe を2回流す（部品の container と、メニューを描く body）。部品ごとに1件の決まりの中で、メニューが body の直下に描かれるための2回目と読める（まとめる候補にとどめる）。
+- C12 は1つの it の中で axe を2回流す（部品の container と、メニューを描く body）。部品ごとに1件の決まりの中で、メニューが body の直下に描かれるための2回目と読める（まとめる候補にとどめる）。 → 残した（まとめない）: 1つの it の中で、部品の container と body の直下のメニューを別の規則で検査する（`runOnly` の絞り込みには手を付けない）。部品ごとに既に1か所。
 - [要確認: C12 の2回目の axe は `runOnly` で規則を絞り、`color-contrast`・`link-in-text-block` を外している。`project.md` の Forbidden（「アクセシビリティの検査の規則を外して（`disableRules`・規則の絞り込み…）axe の違反を通さない」）との関係。テストの注記はコントラストを実際のブラウザの E2E で確かめるとしている]
 - C10 は名前で「登録したときだけ」とうたうが、登録しないときのリンクの無いことは確かめていない（`HomePage` の表の C10 は両方を確かめる）。[要確認]
 
@@ -1494,7 +1499,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C05 `resolveItemIcon#treats an icon of list as unspecified (D13)`（残す側は C04）。同じ入力（list・VIEW・移れる）の同じ呼び出し。
-- 重複候補: C03・C04・C09〜C15 は C17（性質ベース）に含まれる。C01・C02 は C18 に含まれる。性質ベースは決まりで必要なため、例の側をまとめる候補（ただし C12・C13 のスクリプトの URL・外部の URL は C17 の入力の範囲に無いため残す）。
+- 重複候補: C03・C04・C09〜C15 は C17（性質ベース）に含まれる。C01・C02 は C18 に含まれる。性質ベースは決まりで必要なため、例の側をまとめる候補（ただし C12・C13 のスクリプトの URL・外部の URL は C17 の入力の範囲に無いため残す）。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - C09〜C15 の空の名前（C10）は、C08（空・種類なし → list）と対になる確かめ。
 
 ### カードの移り先の道（`firstNavigablePath`）
@@ -1531,7 +1536,7 @@
 - C09: `firstNavigablePath properties#never visits more items than the tree has` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C05 は C07（性質ベース）に含まれ、C02 は C08 にも含まれる。性質ベースは決まりで必要なため、例の側をまとめる候補。
+- 重複候補: C01〜C05 は C07（性質ベース）に含まれ、C02 は C08 にも含まれる。性質ベースは決まりで必要なため、例の側をまとめる候補。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 重複候補: C03 は `buildHomeCards` の表の C01（フォルダは最初の移れる子孫の道）と同じ入力の形を、使う側で確かめる（層は同じ）。
 - C06 の道の形の確かめは `toTablePlaceholderPath` の表と重なる（そちらを参照）。
 
@@ -1568,7 +1573,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02 と C04 は同じ OU（管理の項目が空）で、入力が管理者でない・ログインしていないの違い。`buildNavSections` の表の管理の区画の確かめ（管理者でない・ログインしていない）とも重なる（そちらを参照）。
-- 重複候補: C05 と C06 はどちらも order の昇順の並べ替え。C06 が path の項目を足した形で C05 を含むため、C05 はまとめる候補。
+- 重複候補: C05 と C06 はどちらも order の昇順の並べ替え。C06 が path の項目を足した形で C05 を含むため、C05 はまとめる候補。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
 
 ### 業務データの道の組み立てと読み取り（`tablePlaceholderPath`）
 
@@ -1622,7 +1627,7 @@
 - C14: 同上（受け付けない6つ） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 と C12 は同じ性質（ランダムな名前で道がアプリの中にとどまり、読み戻すと同じ名前）。C12 は `toTablePath` の4つの画面に広げたもので、一覧の画面では `toTablePath('list', …)` が C06 の `toTablePlaceholderPath` と同じ道になる（C11 の最後の確かめ）。性質ベースは決まりで必要なため、C06 を C12 にまとめる候補。
+- 重複候補: C06 と C12 は同じ性質（ランダムな名前で道がアプリの中にとどまり、読み戻すと同じ名前）。C12 は `toTablePath` の4つの画面に広げたもので、一覧の画面では `toTablePath('list', …)` が C06 の `toTablePlaceholderPath` と同じ道になる（C11 の最後の確かめ）。性質ベースは決まりで必要なため、C06 を C12 にまとめる候補。 → 残した（まとめない）: どちらも性質ベースのテスト（決まりで必要）で、対象の関数が違う（`toTablePlaceholderPath`・`toTablePath`）。
 - 重複候補: C05 は C06 に含まれるが、名指しの13の名前（スクリプトの URL など）は C06 のランダムな文字列では出にくいため残す価値あり。
 - 消した: C01 `toTablePlaceholderPath#builds the path with schema, table and item in the query`（残す側は C11）。`toTablePlaceholderPath` は `toTablePath('list', …)` をそのまま呼ぶだけで、C11 が同じ入力で同じ道を確かめ、最後の確かめで2つの関数の道が同じことも見る。
 - `firstNavigablePath` の表の C06 も、この関数の道の形（`/tables?` で始まる）を使う側で確かめる。
@@ -1753,7 +1758,7 @@
 - C14: `navigationApi tableKind#reads an item without tableKind as null (an old response)` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05 は、`workRoleApi` の表の C05〜C12 と同じく、1つの本文で `parseNavigation` と `getNavigation` の両方を確かめる（同じ層の重なり。まとめる候補）。
+- 重複候補: C05 は、`workRoleApi` の表の C05〜C12 と同じく、1つの本文で `parseNavigation` と `getNavigation` の両方を確かめる（同じ層の重なり。まとめる候補）。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 重複候補: C14 と C10 は同じ OU（tableKind が null）で、入力が「項目なし」と「null」。古い応答との互換の確かめのため重複ではない。
 - C07 の通信の例外は ApiClient の確かめと重なりうる。[要確認: ApiClient の側に同じ確かめがあるか（この PCL の範囲外の `shared/` のテスト）]
 
@@ -1802,7 +1807,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C05 と C07 は同じ OU（読み直しが失敗しても前の木を保つ）。C07 は切り替えの後でも同じ作業ロールなら保つ、という C06 との境目の確かめで、入力が違うため重複ではない。
-- 重複候補: C08・C09・C10 は、`WorkRoleProvider` の表の C05・C04・C13 と同じ形の確かめ（最初の失敗・古い答え・ログアウト）を別の状態に対して行う。共通の読み込みの仕組みがあるなら、片方へまとめる候補。[要確認: 2つの Provider が読み込みの状態の仕組みを共有しているか]
+- 重複候補: C08・C09・C10 は、`WorkRoleProvider` の表の C05・C04・C13 と同じ形の確かめ（最初の失敗・古い答え・ログアウト）を別の状態に対して行う。共通の読み込みの仕組みがあるなら、片方へまとめる候補。[要確認: 2つの Provider が読み込みの状態の仕組みを共有しているか] → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C03 の道の移動による読み直しは、`useReloadTriggers` の表の C03 と同じきっかけ（使う側の層）。
 - C10 の開閉の記録の消去は、`navExpansion` の表の C06（消す）を使う側で確かめる。
 
@@ -1878,11 +1883,11 @@
 - C19: `buildNavSections properties#6. shows the admin section only to admins, and the business section regardless of admin` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C11 と C12 はどちらも業務の項目のアイコンの決め方を、`resolveItemIcon` を通して確かめる。C17（性質ベース）が「業務の項目のアイコンは `resolveItemIcon` と同じ」を確かめ、`resolveItemIcon` の表がその決め方を網羅するため、C11・C12 は配線の確かめとして1つにまとめる候補（C11 は C12 の後にできた古い形の確かめと読める）。
-- 重複候補: C06 は C14（親子の形と順）と C18（子も道も無い項目を落とす）に含まれる。性質ベースは決まりで必要なため、例の C06 をまとめる候補（businessIds の確かめは C06 だけ）。
+- 重複候補: C11 と C12 はどちらも業務の項目のアイコンの決め方を、`resolveItemIcon` を通して確かめる。C17（性質ベース）が「業務の項目のアイコンは `resolveItemIcon` と同じ」を確かめ、`resolveItemIcon` の表がその決め方を網羅するため、C11・C12 は配線の確かめとして1つにまとめる候補（C11 は C12 の後にできた古い形の確かめと読める）。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
+- 重複候補: C06 は C14（親子の形と順）と C18（子も道も無い項目を落とす）に含まれる。性質ベースは決まりで必要なため、例の C06 をまとめる候補（businessIds の確かめは C06 だけ）。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 重複候補: C03 は C19 に含まれ、`navigationItems` の表の C02（管理者でない → 管理の項目なし）とも同じ組。
 - 残した: C09・C10 の名前の選び方は、`buildHomeCards` の表の C08・C09 と同じ共通の関数（`resolveNavLabel`）を通る。C09・C10 は「名前なし」までの順をすべて見る側で、呼ぶ側の経路も違うため消さない。
-- 重複候補: C13 は「実際の登録（`realRegistrations`）」の表の C03 とアイコンの組が同じ（実際の登録を使わず、同じアイコンの並びを作って確かめる）。登録の値が変わると食い違うため、まとめる候補。
+- 重複候補: C13 は「実際の登録（`realRegistrations`）」の表の C03 とアイコンの組が同じ（実際の登録を使わず、同じアイコンの並びを作って確かめる）。登録の値が変わると食い違うため、まとめる候補。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 
 ### サイドバーの区画（`buildNavSections`）（今の項目）
 
@@ -1929,7 +1934,7 @@
 - C18: `buildNavSections properties#7. chooses the item named by item, otherwise the first in pre-order for the table` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C07〜C12 は C18（性質ベース）に含まれる。性質ベースは決まりで必要なため、例の側をまとめる候補。
+- 重複候補: C07〜C12 は C18（性質ベース）に含まれる。性質ベースは決まりで必要なため、例の側をまとめる候補。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 重複候補: C08 と C09 は同じ OU（最初の項目と祖先）で、入力が「item が木に無い」と「item なし」。別の入力の分類のため残す。
 - [要確認: C18 の性質7は「`/tables` 以外の道では業務の項目は今の項目にならない」と確かめるが、場所の生成に `/tables/row`・`/tables/new`・`/tables/edit` を含む。C13〜C15 は詳細・作成・更新の道でも業務の項目を今の項目にすると確かめるため、ランダムな名前が木のテーブルに当たった場合は2つの確かめが食い違いうる（場所の生成の名前は4文字までのランダムな文字のため、当たる見込みは小さい）]
 
@@ -1958,7 +1963,7 @@
 - C07: `buildNavSections#still navigates for a plain primary-button click with every modifier off` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C07 は同じ OU（既定の動きを止めて画面の中で移る）。C07 は修飾を明示に off にし、ホームの項目で確かめる。C01 は修飾の項目を持たない事象で業務の項目を押す。どちらも「修飾なしの主のボタン」の場合で、同じ層の近い重なり（まとめる候補）。
+- 重複候補: C01 と C07 は同じ OU（既定の動きを止めて画面の中で移る）。C07 は修飾を明示に off にし、ホームの項目で確かめる。C01 は修飾の項目を持たない事象で業務の項目を押す。どちらも「修飾なしの主のボタン」の場合で、同じ層の近い重なり（まとめる候補）。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
 
 ## 表示の設定（display-settings）
 
@@ -2275,7 +2280,7 @@
 - C06: `parseStoredDisplaySettings#never throws and only accepts allowed values for any string (property)` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01・C03・C04・C05 は C06（性質ベース）に含まれる。性質ベースは決まりで必要なため、例の側をまとめる候補。
+- 重複候補: C01・C03・C04・C05 は C06（性質ベース）に含まれる。性質ベースは決まりで必要なため、例の側をまとめる候補。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 重複候補: C01 の壊れた値は、`browserStorage` の表の C07（壊れた保存の写しの書き直し）が使う側で確かめる。
 
 ### テーマの解き方（`resolveTheme`）
@@ -2364,7 +2369,7 @@
 - C10: `decideScreenSettings#always decides the screen language as ja or en (property)` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C10 は C09 の「必ず許す値」に含まれる（C09 も言語が許す値であることを確かめる）。C10 はログインの前に絞り、保存とブラウザの言語だけを変える。同じ層の性質の重なりのため、C10 は C09 にまとめる候補。
+- 重複候補: C10 は C09 の「必ず許す値」に含まれる（C09 も言語が許す値であることを確かめる）。C10 はログインの前に絞り、保存とブラウザの言語だけを変える。同じ層の性質の重なりのため、C10 は C09 にまとめる候補。 → 残した（まとめない）: どちらも性質ベースのテスト（決まりで必要）で、C10 はログインの前に絞った別の入力の範囲を見る。
 - 重複候補: C02 の英語のブラウザ → en は、`resolveLanguage` の表（ブラウザの言語の選び方）を使う側の確かめ。
 - `DisplaySettingsProvider` の表が、この関数の決め方を描画の層で確かめる（そちらを参照）。
 
@@ -2391,8 +2396,8 @@
 - C06: `parseAppearance#applies nothing for a body of the wrong shape` [UI] — 6つの値で同じ OU を繰り返すため1列
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02・C05 は `appearanceLoad` の表の C03（許さない色と知らない項目 → 許す項目だけ）と同じ入力の値の組。読み取りの側は fetch を通す配線を見るため価値はあるが、形の確かめの網羅はこの表で足りる（`appearanceLoad` の C03 はまとめる候補）。
-- 重複候補: C06 は `appearanceLoad` の表の C07・C08（配列・null → 空）と同じ入力（まとめる候補）。
+- 重複候補: C02・C05 は `appearanceLoad` の表の C03（許さない色と知らない項目 → 許す項目だけ）と同じ入力の値の組。読み取りの側は fetch を通す配線を見るため価値はあるが、形の確かめの網羅はこの表で足りる（`appearanceLoad` の C03 はまとめる候補）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
+- 重複候補: C06 は `appearanceLoad` の表の C07・C08（配列・null → 空）と同じ入力（まとめる候補）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 
 ### 時刻の表示（`DisplayTime`・`TimeValue`・`useDisplayTimeText`）
 
@@ -2444,9 +2449,9 @@
 - C15: `DisplayTime cost#formats 10,000 times in 500 ms (0.05 ms each on average)` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C09〜C11 は1つの it の中で axe を3回流す。部品ごとに1件の決まりを超える分は、状態ごとの描画の違いを見る価値があるが、まとめる候補。さらに `DisplayTimeZoneErrorBar` の表の C04 も別の部品の axe（部品が別のため決まりの内）。
+- 重複候補: C09〜C11 は1つの it の中で axe を3回流す。部品ごとに1件の決まりを超える分は、状態ごとの描画の違いを見る価値があるが、まとめる候補。さらに `DisplayTimeZoneErrorBar` の表の C04 も別の部品の axe（部品が別のため決まりの内）。 → 残した（まとめない）: 既に1つの it の中で3つの状態を回している（部品ごとに1か所）。行に分けるとケースの数が変わるだけで、短くならない。
 - 消した: C04 の「数＋1回以下」の確かめ（残す側は同じ it の「ちょうど3回」）。
-- 重複候補: C13 は `DisplayTimeZoneProvider` の表の C05（解釈できない保存 → ブラウザの名前）と `decideDisplayTimeZone` の表の C03 と同じ入力の考え方を、描画の層で確かめる（3つの層の重なり。描画の層は時差の文字まで見るため価値あり。Provider の C05 をまとめる候補）。
+- 重複候補: C13 は `DisplayTimeZoneProvider` の表の C05（解釈できない保存 → ブラウザの名前）と `decideDisplayTimeZone` の表の C03 と同じ入力の考え方を、描画の層で確かめる（3つの層の重なり。描画の層は時差の文字まで見るため価値あり。Provider の C05 をまとめる候補）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C12 の後半（保存の名前を知らせると切り替わる）は `DisplayTimeZoneProvider` の表の C11 と同じ操作（描画の層で時差の文字の変化を見る）。
 - 消した: C14（`#reads as plain render without a provider placed by the test helper`）は対象（`DisplayTime`・Provider）を描かず、`<p>` を描けることだけを確かめていて、何も確かめていなかったため消した（段3）。
 - C06 は英語だけの辞書の引き（読み込み中の注記の英語）。部品の英語の配線の確かめとして1件（残す）。
@@ -2535,7 +2540,7 @@
 - C16: `DisplayTimeZoneProvider#never writes the value to the browser storage, the URL or the console` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03・C04・C05 は `decideDisplayTimeZone` の表の C01・C02・C03 と同じ決め方（saved・browser・saved-unresolvable）を、Provider の層で確かめる。Provider の側は読み取りの配線と状態の移り変わりを見るため価値あり（まとめる候補）。
+- 重複候補: C03・C04・C05 は `decideDisplayTimeZone` の表の C01・C02・C03 と同じ決め方（saved・browser・saved-unresolvable）を、Provider の層で確かめる。Provider の側は読み取りの配線と状態の移り変わりを見るため価値あり（まとめる候補）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C06 と C07 は失敗の値の種類だけが違う（意図した列挙）。
 - 重複候補: C10 は `WorkRoleProvider`・`BusinessNavigationProvider` の表の「古い答えを捨てる」と同じ形の確かめ（対象が別のため重複ではない）。
 - C11 の名前の後半と C15 の名前の「移動」は確かめていない。[要確認: 名前を直すか、確かめを足すか]
@@ -2566,7 +2571,7 @@
 - C06: `DisplaySettingsProvider gate and appearance#sends the appearance and the restore requests together and the appearance only once` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03〜C05 は `appearanceLoad` の表の C03・C05 と `parseAppearance` の表の C02 と同じ入力（許さない色・通信の失敗）を、`<html>` の属性への当て方まで含めて確かめる。描画の層は前の値を保つことを見るため価値あり（3つの層の重なり。`appearanceLoad` の C03 をまとめる候補）。
+- 重複候補: C03〜C05 は `appearanceLoad` の表の C03・C05 と `parseAppearance` の表の C02 と同じ入力（許さない色・通信の失敗）を、`<html>` の属性への当て方まで含めて確かめる。描画の層は前の値を保つことを見るため価値あり（3つの層の重なり。`appearanceLoad` の C03 をまとめる候補）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C06 の「見た目の設定は1回だけ」は `appearanceLoad` の表の C01（2回呼んでも要求は1回）を App の起動で確かめる（StrictMode の二度の描画への備えの確かめで価値あり）。
 
 ### 表示の設定の土台（`DisplaySettingsProvider`）（ログインの前後）
@@ -2598,7 +2603,7 @@
 - C06: `…#follows the OS color scheme while the theme is system, also in a preview, and ignores it otherwise` [UI] — 一連の流れのため1列
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 は `decideScreenSettings` の表の C02 と同じ入力（保存なし・英語のブラウザ・OS が dark）と同じ設定（en・system・md・dark）。描画の層は `data-theme` への当て方を足すため価値あり（まとめる候補）。
+- 重複候補: C02 は `decideScreenSettings` の表の C02 と同じ入力（保存なし・英語のブラウザ・OS が dark）と同じ設定（en・system・md・dark）。描画の層は `data-theme` への当て方を足すため価値あり（まとめる候補）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C01 は `decideScreenSettings` の表の C01 と同じ考え方（ログインの前は保存の値）。C03・C04 は同じ表の C03（ログインの後は利用者の設定）と同じ考え方。
 - 重複候補: C06 の OS の配色の購読は `colorScheme` の表の C03・C04 を使う側で確かめる。
 - C01 の英語の文言の確かめ（`Home`）は、`I18nProvider` の表の C01 と同じ英語の辞書の引き（表示の設定の土台を通す配線の確かめとして残す）。
@@ -2638,8 +2643,8 @@
 - C08: `…#refuses to be used outside the provider` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と「自分のプロフィールの反映」の表の C01 は同じ OU（文言・`lang`・要求の言語・名前が一度に変わる）を、入口（`applyUserPreferences` と `useApplyOwnProfile`）を変えて確かめる。要求の言語（Accept-Language）の確かめは `displaySettingsStore` の表の C14 にもある（3か所。まとめる候補）。
-- 重複候補: C06 は `browserStorage` の表の C02（3つの項目だけ・トークンなし）と、「自分のプロフィールの反映」の表の C08（名前なし）と重なる。描画の層はログインの流れ全体を通すため価値あり（まとめる候補。個人に関する値を出さない確かめのため消さない）。
+- 重複候補: C01 と「自分のプロフィールの反映」の表の C01 は同じ OU（文言・`lang`・要求の言語・名前が一度に変わる）を、入口（`applyUserPreferences` と `useApplyOwnProfile`）を変えて確かめる。要求の言語（Accept-Language）の確かめは `displaySettingsStore` の表の C14 にもある（3か所。まとめる候補）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
+- 重複候補: C06 は `browserStorage` の表の C02（3つの項目だけ・トークンなし）と、「自分のプロフィールの反映」の表の C08（名前なし）と重なる。描画の層はログインの流れ全体を通すため価値あり（まとめる候補。個人に関する値を出さない確かめのため消さない）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C07 は `browserStorage` の表の C10 を使う側で確かめる。
 - 重複候補: C02 の見本の扱いは `displaySettingsStore` の表の C06・C07・C09 と同じ考え方（置き場と描画の層）。
 
@@ -2678,9 +2683,9 @@
 - C08: `…#keeps the name out of every browser storage key` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 は `displaySettingsStore` の表の C16（ほかのタブの値を保ち、言語だけを書く）と同じ入力・同じ OU を描画の層で確かめる。描画の層は `<html>` の属性まで見るため価値あり（まとめる候補）。
+- 重複候補: C02 は `displaySettingsStore` の表の C16（ほかのタブの値を保ち、言語だけを書く）と同じ入力・同じ OU を描画の層で確かめる。描画の層は `<html>` の属性まで見るため価値あり（まとめる候補）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C03 は `displaySettingsStore` の表の C17（言語の見本だけを消し、テーマの見本を残す）と同じ考え方。
-- 重複候補: C08 は「契約 C9 の関数」の表の C06 と同じ OU（保存に名前が無い）。C06 が C08 の入口を含まないため、入口ごとの確かめとしてまとめる候補。
+- 重複候補: C08 は「契約 C9 の関数」の表の C06 と同じ OU（保存に名前が無い）。C06 が C08 の入口を含まないため、入口ごとの確かめとしてまとめる候補。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - C05 は管理者の印を書き換えない確かめで、権限に関わるため残す。
 
 ### アプリのシェル（`ShellLayout`）（ロゴ・サイドバー・利用者のメニュー）
@@ -2735,21 +2740,21 @@
 - C09: 同上（修飾なしの最後の押し） [UI] — 1つの it の5つの押し方を列に分けた
 - C10: `ShellLayout#shows the display name and runs the chosen user menu action` [UI]
 - C11: `ShellLayout#uses English labels for an English browser` [UI]
-- C12: `ShellLayout#has no accessibility violations` [UI]
+- C12: `ShellLayout accessibility#has no accessibility violations%s`（名前の足しなし。閉じたシェル） [UI] — 段4で C15・C20・「業務のメニュー」の C28・「作業ロールの切り替えの置き場」の C04 と it.each の5行にした
 - C13: `ShellLayout#shows the name of the user, not the email address, in the user menu` [UI]
 - C14: `ShellLayout#shows the new name right after the preferences are saved` [UI]
-- C15: `ShellLayout#has no accessibility violations while showing the name` [UI]
+- C15: `ShellLayout accessibility#has no accessibility violations%s`（while showing the name） [UI]
 - C16: `ShellLayout > user menu items with a path (U7)#renders a path item as a link menu item and moves without reloading on a click` [UI]
 - C17・C18: `ShellLayout > user menu items with a path (U7)#moves with Enter and with Space from the keyboard`（Enter・Space） [UI] — for の繰り返しを鍵ごとに列に分けた
 - C19: `ShellLayout > user menu items with a path (U7)#keeps the logout item as a button that runs its action` [UI]
-- C20: `ShellLayout > user menu items with a path (U7)#has no accessibility violations with the menu open` [UI]
+- C20: `ShellLayout accessibility#has no accessibility violations%s`（with the menu open） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: アクセシビリティの確かめが、この部品だけで6件ある（この表の C12・C15・C20、「業務のメニュー」の表の C25（今のページを含む印の中で axe）・C28、「作業ロールの切り替えの置き場」の表の C04）。部品ごとに1件の決まりを超える分は、描画の状態（名前・開いたメニュー・5段の木・狭い幅）ごとの違いを見る価値はあるが、まとめる候補。とくに C12 と C15 はどちらも閉じた状態のシェルで、違いは表示の設定（en・dark・lg）と名前だけ（C15 は C12 にまとめる候補）。
-- 重複候補: C02・C03 は「業務のメニュー」の表の C01・C02 と同じ確かめ（区画の順・管理者でない人に管理の区画なし）を、業務のメニューの有無だけを変えて行う。`buildNavSections` の表（区画と項目）の C02・C03 とも同じ組（描画の層）。まとめる候補。
-- 重複候補: C04〜C09 は `buildNavSections` の表（項目を押したとき）の C01〜C07 と同じ組（修飾付きはブラウザに任せる）を描画の層で確かめる。描画の層は実際の click の出来事を通すため価値あり（Alt は関数の側だけ）。まとめる候補。
-- 重複候補: C11 は「業務のメニュー」の表の C06（メニューの名前 Main menu・業務の見出し）と C18 と英語の確かめが重なる（英語だけの辞書の引き。1件にまとめる候補）。
-- 重複候補: C10・C19 はどちらも action の項目（ログアウト）を1回呼ぶ。C19 は path の項目と並べたときにボタンのままであることを足す（C10 は C19 にまとめる候補）。
+- 重複候補: アクセシビリティの確かめが、この部品だけで6件ある（この表の C12・C15・C20、「業務のメニュー」の表の C25（今のページを含む印の中で axe）・C28、「作業ロールの切り替えの置き場」の表の C04）。部品ごとに1件の決まりを超える分は、描画の状態（名前・開いたメニュー・5段の木・狭い幅）ごとの違いを見る価値はあるが、まとめる候補。とくに C12 と C15 はどちらも閉じた状態のシェルで、違いは表示の設定（en・dark・lg）と名前だけ（C15 は C12 にまとめる候補）。 → まとめた: C12・C15・C20・「業務のメニュー」の C28・「作業ロールの切り替えの置き場」の C04 を `ShellLayout accessibility#has no accessibility violations%s` の it.each の5行（閉じたシェル・名前と表示の設定・開いた利用者のメニュー・5 段の木・狭い幅）にした。行は状態ごとに残し、C20 の `runOnly` の絞り込みはそのまま行に持たせた。C25 は今のページを含む印を確かめる流れの途中の検査のため、その it に残した。
+- 重複候補: C02・C03 は「業務のメニュー」の表の C01・C02 と同じ確かめ（区画の順・管理者でない人に管理の区画なし）を、業務のメニューの有無だけを変えて行う。`buildNavSections` の表（区画と項目）の C02・C03 とも同じ組（描画の層）。まとめる候補。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
+- 重複候補: C04〜C09 は `buildNavSections` の表（項目を押したとき）の C01〜C07 と同じ組（修飾付きはブラウザに任せる）を描画の層で確かめる。描画の層は実際の click の出来事を通すため価値あり（Alt は関数の側だけ）。まとめる候補。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
+- 重複候補: C11 は「業務のメニュー」の表の C06（メニューの名前 Main menu・業務の見出し）と C18 と英語の確かめが重なる（英語だけの辞書の引き。1件にまとめる候補）。 → 残した（まとめない）: 英語だけを確かめる it はこのファイルに1件（「ロゴ・サイドバー・利用者のメニュー」の表の C11）だけで、ほかの英語の確かめは日本語と英語を並べて見る it の後半。英語の半分を取り出すと描く準備が増え、短くならない。
+- 重複候補: C10・C19 はどちらも action の項目（ログアウト）を1回呼ぶ。C19 は path の項目と並べたときにボタンのままであることを足す（C10 は C19 にまとめる候補）。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 重複候補: C14 は `DisplaySettingsProvider` の表（契約 C9 の関数）の C01（名前が一度に変わる）をシェルの側で確かめる。
 - C13 は個人に関する値（メールアドレス）を出さない確かめ（決まりで必要）。
 - [要確認: C20 の axe は `runOnly` で規則を絞り、`color-contrast`・`link-in-text-block` を外している（`WorkRoleSwitcher` の表の C12 と同じ形）。`project.md` の Forbidden（規則を外して axe の違反を通さない）との関係。テストの注記は、メニューが body の直下に描かれるため、実際のブラウザの検査と同じ規則にそろえたとしている]
@@ -2781,7 +2786,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C03 と C04 は同じ OU（管理のメニューが消える）で、管理者でなくなる経路（トークンの更新・ログインし直し）が違う。経路ごとの確かめのため残す。C02 も同じ OU を、403 の後の読み直しの経路で確かめる。
-- 重複候補: C01 は「`AppRouter`（管理の権限が無いとき・ログアウトの印）」の表の C03（API の 403 → 見出しに焦点・同じシェル）と同じ入力（管理の API の 403 を知らせる）。`AppRouter` の側は焦点とシェルの同一性まで見る（まとめる候補）。
+- 重複候補: C01 は「`AppRouter`（管理の権限が無いとき・ログアウトの印）」の表の C03（API の 403 → 見出しに焦点・同じシェル）と同じ入力（管理の API の 403 を知らせる）。`AppRouter` の側は焦点とシェルの同一性まで見る（まとめる候補）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C05 は `AdminForbiddenProvider` の表の C07（URL が変わると権限が無い扱いを外す）を描画の層で確かめる。
 - C02 の読み直しの回数は `AdminForbiddenProvider` の表の C01 と同じ OU（描画の層）。
 
@@ -2875,18 +2880,18 @@
 - C25: `…#marks a collapsed top-level group that contains the current page (FR2.3)`（日本語・axe を含む） [UI]
 - C26: 同上（英語） [UI]
 - C27: `…#does not mark a collapsed group when the current page is outside it (FR2.3)` [UI]
-- C28: `…#has no accessibility violations with five open levels, long names and the current leaf` [UI]
+- C28: `ShellLayout accessibility#has no accessibility violations%s`（with five open levels, long names and the current leaf） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01・C02 は「ロゴ・サイドバー・利用者のメニュー」の表の C02・C03 と同じ確かめ（そちらのメモを参照）。
 - 重複候補: C03・C04 は `buildNavSections` の表（区画と項目）の C04・C05（業務の区画なし）を描画の層で確かめる。
-- 重複候補: C08 と C11 はどちらも「末端の道を直に開く → 祖先が開き末端が今のページ」。C11 は木が後から届く点を足す。C08 は item 付き・すべての段・title の確かめを足す。近い重なり（まとめる候補）。
+- 重複候補: C08 と C11 はどちらも「末端の道を直に開く → 祖先が開き末端が今のページ」。C11 は木が後から届く点を足す。C08 は item 付き・すべての段・title の確かめを足す。近い重なり（まとめる候補）。 → 残した（まとめない）: 確かめる OU が違う2つの it で、1つにするとケースの数が減る。
 - 重複候補: C09 は `buildNavSections` の表（区画と項目）の C11・C12 と、`resolveItemIcon` の表のアイコンの決め方を描画の層で確かめる。マークアップを含む名前は `HomeCard` の表の C02 と同じ考え方。
 - 重複候補: C10・C13 の開閉の保存は `navExpansion` の表の C01（ID だけ保存）・C07（木に無い ID を落とす）を使う側で確かめる。
 - 重複候補: C14・C15 は `BusinessNavigationProvider` の表の C04・C06 を描画の層で確かめる（描画の層は見える項目で確かめるため価値あり）。
 - 重複候補: C16 は `DataRouterBlocker` の表の C04（ログアウトの印を1回立てる）と同じ OU（beforeNavigate を1回呼ぶ）。C04 は未保存の変更の見張りと組み合わせる。
-- 重複候補: C06・C18・C20・C23・C26 と「ロゴ・サイドバー・利用者のメニュー」の表の C11 は、どれも英語の文言の確かめ。部品ごとの英語の配線は1件で足りるが、それぞれ別の文言（開閉・折り畳み・頭文字・印）を見るため、英語だけの辞書の引きとしてまとめる候補（文言の組は `messages` の ja・en のキーの一致で守られる）。
-- 重複候補: C19 と C21 はどちらも2語の名前の頭文字（C21 は見えるアバターとの一致を足す）。C19 の英語の列（C20）と C21 は同じ名前で、C21 が C20 を含む（C20 はまとめる候補）。
+- 重複候補: C06・C18・C20・C23・C26 と「ロゴ・サイドバー・利用者のメニュー」の表の C11 は、どれも英語の文言の確かめ。部品ごとの英語の配線は1件で足りるが、それぞれ別の文言（開閉・折り畳み・頭文字・印）を見るため、英語だけの辞書の引きとしてまとめる候補（文言の組は `messages` の ja・en のキーの一致で守られる）。 → 残した（まとめない）: 英語だけを確かめる it はこのファイルに1件（「ロゴ・サイドバー・利用者のメニュー」の表の C11）だけで、ほかの英語の確かめは日本語と英語を並べて見る it の後半。英語の半分を取り出すと描く準備が増え、短くならない。
+- 重複候補: C19 と C21 はどちらも2語の名前の頭文字（C21 は見えるアバターとの一致を足す）。C19 の英語の列（C20）と C21 は同じ名前で、C21 が C20 を含む（C20 はまとめる候補）。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
 - C25 は1つの it の中で axe を流す（この部品の axe の一部。「ロゴ・サイドバー・利用者のメニュー」の表のメモを参照）。
 - C24 の名前と確かめの食い違い。[要確認: 名前を直すか]
 
@@ -2909,7 +2914,7 @@
 - C01: `ShellLayout with the business menu > work role switcher placement by width (G2: A)#puts the switcher in the topbar on a wide screen` [UI]
 - C02: `…#moves the switcher to the top of the content area below 768px and keeps its name` [UI]
 - C03: `…#follows a change of the width` [UI] — 一連の流れのため1列
-- C04: `…#has no accessibility violations with the switcher in the content area` [UI]
+- C04: `ShellLayout accessibility#has no accessibility violations%s`（with the switcher in the content area） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02 の切り替えの一覧を開く確かめは、`WorkRoleSwitcher` の表の C03 と同じ（置き場を変えても使える配線の確かめとして残す）。

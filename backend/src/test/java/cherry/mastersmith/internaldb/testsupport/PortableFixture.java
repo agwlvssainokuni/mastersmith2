@@ -724,7 +724,13 @@ public final class PortableFixture {
         }
     }
 
-    private static byte[] sha256(byte[] value) {
+    /**
+     * バイト列の SHA-256 を返す（段4で、{@code PgBinaryRoundTripIT} にあった同じ写しを共通にした）。
+     *
+     * @param value バイト列
+     * @return SHA-256
+     */
+    public static byte[] sha256(byte[] value) {
         try {
             return MessageDigest.getInstance("SHA-256").digest(value);
         } catch (NoSuchAlgorithmException e) {

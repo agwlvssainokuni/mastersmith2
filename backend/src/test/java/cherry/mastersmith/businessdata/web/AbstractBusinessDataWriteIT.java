@@ -708,14 +708,25 @@ abstract class AbstractBusinessDataWriteIT {
     // ── 識別子と値 ──
 
     @Test
-    @DisplayName(
-            "quotes, semicolons, dashes, backquotes and newlines in values are stored as text and in names are refused")
+    @DisplayName("quotes, semicolons, dashes, backquotes and newlines in values are stored as text")
     void injection() {
         String id = id(ok(create(ITEM, values("name", TRICKY_VALUE, "note", "x' OR '1'='1")), 201));
 
         assertThat(tables.row(ITEM, "id = " + id))
                 .containsEntry("name", TRICKY_VALUE)
                 .containsEntry("note", "x' OR '1'='1");
+        assertThat(tables.count(PARENT, null)).as("表は消えていない").isPositive();
+    }
+
+    /**
+     * 表とカラムの名前は、書き込みの口を呼ぶ前に適用中の DSL の名前と照らして決まり（{@code TableAccessResolver} の解決と
+     * {@code WriteRequestValidator} の確かめ）、製品に依らないため PostgreSQL だけで流す（段4で {@link #injection()} から分けた）。
+     */
+    @Test
+    @DisplayName("quotes, semicolons, dashes, backquotes and newlines in table and column names are refused")
+    void injectionInNames() {
+        assumeTrue(postgres(), "製品に依らないため PostgreSQL だけで流す");
+
         Map<String, Object> badTable = body(ITEM + "; DROP TABLE " + PARENT + " --");
         badTable.put("values", values("name", "x"));
         problem(app.post(BusinessDataPaths.ROWS, member.token(), badTable), 404, "BUSINESS_TABLE_NOT_FOUND");

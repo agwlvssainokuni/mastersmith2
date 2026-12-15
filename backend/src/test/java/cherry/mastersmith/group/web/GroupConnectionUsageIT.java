@@ -18,14 +18,13 @@ package cherry.mastersmith.group.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
+import cherry.mastersmith.common.testsupport.ConnectionHoldRecorder;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.OperationGateBarrier.Gate;
 import cherry.mastersmith.common.testsupport.OperationGateBarrier.Point;
 import cherry.mastersmith.common.testsupport.RowLockHolder;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.group.domain.GroupOperation;
-import cherry.mastersmith.group.testsupport.ConnectionHoldRecorder;
 import cherry.mastersmith.group.testsupport.GroupApi;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.group.testsupport.TestGroupBarrier;
@@ -34,22 +33,17 @@ import cherry.mastersmith.role.testsupport.RoleActors;
 import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
@@ -59,25 +53,17 @@ import org.springframework.transaction.PlatformTransactionManager;
  *
  * <p>接続を貸す部品をテストだけで包み（{@link ConnectionHoldRecorder}）、スレッドごとの同時の本数の最大を記録する。確定の後の監査は同じ
  * スレッドで2本目を借りるため、途中で止めなくても最大に表れる（計画の D-9 の「監査の途中で止めて数える」を、決定的な最大の記録で代えた）。
+ *
+ * <p>段4（テストの見直し）で、role の {@code RoleConnectionUsageIT} と写していた準備（起動の決まり文句と内部DB の一時ディレクトリ・
+ * 要求を1つ送って最大を返す補助）を、{@link AuthApiSpringBootTest} と {@link ConnectionHoldRecorder#held} に寄せた。行を持つ別の接続は、
+ * 文脈の内部DB の接続先（{@code spring.datasource.url}）で開く。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({
-    AuthApiTestConfig.class,
-    TestGroupBarrier.Config.class,
-    TestGroupDeletionGuard.Config.class,
-    ConnectionHoldRecorder.Config.class
-})
+@AuthApiSpringBootTest
+@Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class, ConnectionHoldRecorder.Config.class})
 class GroupConnectionUsageIT {
 
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
+    @Value("${spring.datasource.url}")
+    String databaseUrl;
 
     @LocalServerPort
     int port;
@@ -115,14 +101,6 @@ class GroupConnectionUsageIT {
         barrier.reset();
     }
 
-    /** 要求を1つ送り、その間にどのスレッドも同時に持った接続の数の最大を返す。 */
-    private int held(Supplier<HttpResponse<String>> call, int expectedStatus) {
-        recorder.reset();
-        HttpResponse<String> response = call.get();
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(expectedStatus);
-        return recorder.maxHeldByOneThread();
-    }
-
     private long group(String name) {
         return ((Number) HttpTestClient.json(api.create(admin.token(), name)).get("groupId")).longValue();
     }
@@ -133,17 +111,17 @@ class GroupConnectionUsageIT {
         String name = GroupFixtures.uniqueName("接続");
         Actor user = actors.user("見本 接続");
 
-        assertThat(held(() -> api.create(admin.token(), name), 201)).isEqualTo(2);
+        assertThat(recorder.held(() -> api.create(admin.token(), name), 201)).isEqualTo(2);
         long groupId = group(GroupFixtures.uniqueName("接続 対象"));
-        assertThat(held(() -> api.rename(admin.token(), groupId, GroupFixtures.uniqueName("接続 改名")), 204))
+        assertThat(recorder.held(() -> api.rename(admin.token(), groupId, GroupFixtures.uniqueName("接続 改名")), 204))
                 .isEqualTo(2);
-        assertThat(held(() -> api.addMember(admin.token(), groupId, user.userId()), 204))
+        assertThat(recorder.held(() -> api.addMember(admin.token(), groupId, user.userId()), 204))
                 .isEqualTo(2);
-        assertThat(held(() -> api.list(admin.token(), ""), 200)).isEqualTo(1);
-        assertThat(held(() -> api.detail(admin.token(), groupId), 200)).isEqualTo(1);
-        assertThat(held(() -> api.removeMember(admin.token(), groupId, user.userId()), 204))
+        assertThat(recorder.held(() -> api.list(admin.token(), ""), 200)).isEqualTo(1);
+        assertThat(recorder.held(() -> api.detail(admin.token(), groupId), 200)).isEqualTo(1);
+        assertThat(recorder.held(() -> api.removeMember(admin.token(), groupId, user.userId()), 204))
                 .isEqualTo(2);
-        assertThat(held(() -> api.delete(admin.token(), groupId), 204)).isEqualTo(2);
+        assertThat(recorder.held(() -> api.delete(admin.token(), groupId), 204)).isEqualTo(2);
     }
 
     @Test
@@ -152,12 +130,15 @@ class GroupConnectionUsageIT {
         String name = GroupFixtures.uniqueName("接続 拒否");
         long groupId = group(name);
 
-        assertThat(held(() -> api.rename(admin.token(), groupId, name), 409)).isEqualTo(2);
-        assertThat(held(() -> api.detail(admin.token(), Long.MAX_VALUE), 404)).isEqualTo(1);
-        try (RowLockHolder holder = RowLockHolder.hold(
-                TestDatabase.url(tempDir), "SELECT group_id FROM groups WHERE group_id = ? FOR UPDATE", groupId)) {
+        assertThat(recorder.held(() -> api.rename(admin.token(), groupId, name), 409))
+                .isEqualTo(2);
+        assertThat(recorder.held(() -> api.detail(admin.token(), Long.MAX_VALUE), 404))
+                .isEqualTo(1);
+        try (RowLockHolder holder =
+                RowLockHolder.hold(databaseUrl, "SELECT group_id FROM groups WHERE group_id = ? FOR UPDATE", groupId)) {
             assertThat(holder.lockedRows()).isEqualTo(1);
-            assertThat(held(() -> api.delete(admin.token(), groupId), 409)).isEqualTo(1);
+            assertThat(recorder.held(() -> api.delete(admin.token(), groupId), 409))
+                    .isEqualTo(1);
         }
     }
 

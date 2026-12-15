@@ -17,6 +17,7 @@
 // AuthSession のテスト（BR8.3、BR8.4、BR8.6）。認証の API の呼び出しを差し替えて状態の移り変わりを確かめる。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetApiClient } from '../../shared/api-client/apiClient'
+import { problemJsonResponse } from '../../shared/testing/apiResponses'
 import type { TokenResult } from './authApi'
 import {
   getAccessToken,
@@ -139,12 +140,9 @@ describe('authSession', () => {
     initializeAuthSession()
     await login('user@example.com', 'パスワード')
 
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ code: 'AUTHENTICATION_REQUIRED' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/problem+json' },
-      }),
-    )
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(problemJsonResponse({ code: 'AUTHENTICATION_REQUIRED' }, 401))
     vi.stubGlobal('fetch', fetchMock)
     const { apiFetch } = await import('../../shared/api-client/apiClient')
     await apiFetch('/api/items')

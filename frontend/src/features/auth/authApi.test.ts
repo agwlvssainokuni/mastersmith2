@@ -25,7 +25,7 @@ import {
   requestRefresh,
 } from './authApi'
 import { installApiFetchMock, type FetchMock } from '../../shared/testing/fakeFetch'
-import { jsonResponse } from '../../shared/testing/apiResponses'
+import { jsonResponse, noContent } from '../../shared/testing/apiResponses'
 
 const tokenResult = {
   accessToken: 'access-token',
@@ -68,7 +68,7 @@ describe('authApi', () => {
   })
 
   it('posts to the logout path', async () => {
-    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+    fetchMock.mockResolvedValueOnce(noContent())
 
     await requestLogout()
 

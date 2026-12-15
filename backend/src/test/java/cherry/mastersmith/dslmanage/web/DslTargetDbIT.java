@@ -20,7 +20,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.MastersmithApplication;
 import cherry.mastersmith.access.testsupport.AdminTestUsers;
-import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dslmanage.testsupport.DslApi;
 import cherry.mastersmith.dslmanage.testsupport.DslAuditRows;
@@ -28,6 +27,7 @@ import cherry.mastersmith.dslmanage.testsupport.DslYaml;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
 import cherry.mastersmith.targetdb.testsupport.ContainerRuntimeCheck;
 import cherry.mastersmith.targetdb.testsupport.SilentServer;
+import cherry.mastersmith.targetdb.testsupport.TargetDbAppLog;
 import cherry.mastersmith.targetdb.testsupport.TargetDbFixture;
 import cherry.mastersmith.targetdb.testsupport.TargetDbTestDatabase;
 import cherry.mastersmith.user.service.UserAccountService;
@@ -140,21 +140,6 @@ class DslTargetDbIT {
         return new DslApi(port(context), users.accessToken(users.createAdmin()));
     }
 
-    /** アプリのログだけを取り出す（テストの道具のログは、コンテナの接続先を出すため除く）。 */
-    private static String appLog(CapturedOutput output) {
-        StringBuilder log = new StringBuilder();
-        for (Map<String, Object> record : JsonLogRecords.parse(output.getAll())) {
-            String logger = String.valueOf(record.get("logger"));
-            if (logger.startsWith("tc.")
-                    || logger.startsWith("org.testcontainers")
-                    || logger.startsWith("com.github.dockerjava")) {
-                continue;
-            }
-            log.append(record).append('\n');
-        }
-        return log.toString();
-    }
-
     private void assertNoConnectionInfo(String text, int port) {
         assertThat(text)
                 .doesNotContain(reader)
@@ -221,7 +206,7 @@ class DslTargetDbIT {
         assertThat(row.dslHash()).isEqualTo(preview.get("dslHash"));
         int port = database.port();
         assertNoConnectionInfo(generated.body() + shown.body() + yaml + row.all(), port);
-        assertNoConnectionInfo(appLog(output), port);
+        assertNoConnectionInfo(TargetDbAppLog.of(output), port);
         assertThat(yaml)
                 .as("the schema name of the setting is written, the database item of PostgreSQL is not (BR4.3)")
                 .contains("schemas:\n  " + schema + ":\n")
@@ -318,7 +303,7 @@ class DslTargetDbIT {
             assertThat(otherApi.get("/history").statusCode()).isEqualTo(200);
             otherApi.submitOk(DslYaml.dsl().table("u", column("c")).bytes());
             assertThat(otherApi.discard().statusCode()).isEqualTo(204);
-            assertNoConnectionInfo(generated.body() + shown.body() + appLog(output), silent.port());
+            assertNoConnectionInfo(generated.body() + shown.body() + TargetDbAppLog.of(output), silent.port());
         }
     }
 

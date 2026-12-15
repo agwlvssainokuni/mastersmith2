@@ -23,6 +23,7 @@ import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.repository.UserRepository;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -34,8 +35,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * 作業ロールの保存の文の数の確かめ（Intent 261114-internal-db-postgresql の U2、NFR1.2・NFR7。計画の Step 7）。
  *
- * <p>行が既にあるときは更新の 1 文、行が無い最初の 1 回は更新と挿入の 2 文で、どちらも接続は同じトランザクションの 1 本だけ。存在しない
- * 利用者への外部キーの違反が、これまでと同じ区分（{@link RoleStoreOutcome.Referenced}）で届くことも確かめる（R-02 (2)）。
+ * <p>行が既にあるときは更新の 1 文、行が無い最初の 1 回は更新と挿入の 2 文で、どちらも接続は同じトランザクションの 1 本だけ。2回目の
+ * 保存の後は行が1件で、後の側のロールと更新の時刻が残る（段4で、同じ確かめをしていた {@code RoleStoreKeyGuardIT#saveSelection} を
+ * ここへまとめた）。存在しない利用者への外部キーの違反が、これまでと同じ区分（{@link RoleStoreOutcome.Referenced}）で届くことも確かめる
+ * （R-02 (2)）。
  */
 @InternalDbSpringBootTest
 @Import(StatementCounter.Config.class)
@@ -95,9 +98,14 @@ class WorkRoleSelectionStatementCountIT {
         assertThat(counter.statements()).as("later save statements").isEqualTo(1);
         assertThat(counter.connections()).as("later save connections").isEqualTo(1);
 
-        assertThat(jdbc.queryForObject(
-                        "SELECT role_id FROM work_role_selections WHERE user_id = ?", Long.class, userId))
-                .isEqualTo(second);
+        assertThat(jdbc.queryForList("SELECT role_id, updated_at FROM work_role_selections WHERE user_id = ?", userId))
+                .as("行は1件で、後の側の値（ロール・更新の時刻）が残る")
+                .singleElement()
+                .satisfies(row -> {
+                    assertThat(row).containsEntry("ROLE_ID", second);
+                    assertThat(((OffsetDateTime) row.get("UPDATED_AT")).toInstant())
+                            .isEqualTo(NOW.plusSeconds(5));
+                });
     }
 
     @Test

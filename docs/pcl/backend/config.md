@@ -7,14 +7,12 @@
 | ファイル | 層 |
 |---|---|
 | `config/DataSourcePoolIT.java` | IT |
-| `config/ExposureIT.java` | IT |
+| `config/ExposureIT.java` | IT（段4で、もとの `SecurityHeadersIT`・`StaticIconAssetsIT` を組 `SecurityHeaders`・`StaticIconAssets` に、本文の上限の確かめを組 `RequestBodyLimit` にまとめた。`@Nested`） |
 | `config/H2CompactThreadsTest.java` | Unit |
 | `config/H2CompactionByPoolSuspensionIT.java` | IT |
 | `config/H2DefragOnCloseTest.java` | Unit（本物の H2 のファイルの DB を使う） |
 | `config/HikariJmxSettingsTest.java` | Unit |
 | `config/SecurityExtensionIT.java` | IT |
-| `config/SecurityHeadersIT.java` | IT |
-| `config/StaticIconAssetsIT.java` | IT |
 
 パスは `backend/src/test/java/cherry/mastersmith/` からの相対です。
 
@@ -31,9 +29,10 @@
 
 - 全体で 6 枚の表・41 列（段3で 8 列を消した。前は 49 列）。重複が疑われる列の組は 10 組だった。
 - 段3（重複を消す）で消したもの: `H2DefragOnCloseTest#defaultUrlSetsDefragAlways` と `HikariJmxSettingsTest#poolNameAndDefragAlways`（`application.yaml` の既定の接続先の `DEFRAG_ALWAYS=TRUE` は `DatabasePersistenceIT#defaultDatasourceIsEmbeddedFileDatabase`（common.md）が全体の一致で、プールの名前は `DataSourcePoolIT#defaultMaximumPoolSizeIs30` が起動したアプリで確かめる）、`ExposureIT#payloadTooLargeWithContentLength`（`SecurityHeadersIT#headersOnPayloadTooLarge` が同じ要求を送る）、`SecurityHeadersIT#noSessionCookie`（同じクラスの `headersOnEveryResponse` が同じ道で Set-Cookie の無いことを確かめる）。
-- 残したもの: 本文の上限の 413 の IT（分割の送信・上限ちょうど・ヘッダーつきの Content-Length）は、`RequestSizeLimitFilterTest`（common.md）と同じ組だが、上限の値（1MiB）の結び付けとフィルターの登録を確かめるため残した（まとめる候補）。
-- セキュリティの決まりの差し込み口の起動の失敗（順の重なり・既定のアクセスの2つ）は、`SecurityExtensionValidatorTest`（common.md）と `SecurityExtensionIT` の2組が同じ組。IT は Spring の部品を集める配線の確かめのため、まとめる候補。
-- `X-Content-Type-Options`・`Cache-Control` の確かめは `SecurityHeadersIT` と `StaticIconAssetsIT` で重なる（対象の道が違うため、重複は弱い）。
+- 残したもの: 本文の上限の 413 の IT（分割の送信・上限ちょうど・ヘッダーつきの Content-Length）は、`RequestSizeLimitFilterTest`（common.md）と同じ組だが、上限の値（1MiB）の結び付けとフィルターの登録を確かめるため残した（まとめる候補）。段4でも残した（まとめない）: 層が違い（単体と、Tomcat と Spring の配線を通す IT）、どちらも他方に含まれない。config のパッケージは、単体だけでは通らない部品（結合テストでだけ通る）があり、分岐の余裕も小さいため、結合テストを消す・絞る形はとらなかった。
+- 段4（重複をまとめる）で、同じ起動の構成（公開の試しの API あり）の3つのクラス（`ExposureIT`・`SecurityHeadersIT`・`StaticIconAssetsIT`）を `ExposureIT` の1つにし、応答のヘッダーとアイコンの素材の確かめを組（`@Nested`）にした（文脈の起動が3回から1回になった）。上限を超えた本文の 413 の2つ（もとの `SecurityHeadersIT#headersOnPayloadTooLarge`（Content-Length つき）と `ExposureIT#payloadTooLargeChunked`（分割の送信））は、送り方だけが違う同じ形のため、組 `RequestBodyLimit` の1つの表（`#payloadTooLarge`、`@MethodSource` の2つの行）にし、分割の送信の行にもセキュリティのヘッダーと no-store の確かめが加わった。流れるケースの数は変わらない（列は消していない）。ほかのまとめる候補は、層が違う組・片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）のため、各表の変換メモに「残した（まとめない）」と理由を書いた。
+- セキュリティの決まりの差し込み口の起動の失敗（順の重なり・既定のアクセスの2つ）は、`SecurityExtensionValidatorTest`（common.md）と `SecurityExtensionIT` の2組が同じ組。IT は Spring の部品を集める配線の確かめのため、まとめる候補。段4でも残した（まとめない）: 層が違い、どちらも他方に含まれない（表の変換メモを参照）。
+- `X-Content-Type-Options`・`Cache-Control` の確かめは `SecurityHeadersIT` と `StaticIconAssetsIT`（段4の後は `ExposureIT` の組 `SecurityHeaders`・`StaticIconAssets`）で重なる（対象の道が違うため、重複は弱い）。
 
 ## 表
 
@@ -74,9 +73,9 @@
 - C06: `ExposureIT#noH2Console` [IT]
 - C07: `ExposureIT#screenUrlsReturnIndex` [IT]
 - C08: `ExposureIT#unknownApiIsNotIndex` [IT]
-- C09: `StaticIconAssetsIT#faviconIcoIsServedAsImage` [IT]
-- C10: `StaticIconAssetsIT#faviconSvgIsServedAsSvg` [IT]
-- C11: `StaticIconAssetsIT#missingAssetFallsBackToIndexHtml` [IT]
+- C09: `ExposureIT.StaticIconAssets#faviconIcoIsServedAsImage` [IT]
+- C10: `ExposureIT.StaticIconAssets#faviconSvgIsServedAsSvg` [IT]
+- C11: `ExposureIT.StaticIconAssets#missingAssetFallsBackToIndexHtml` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C09 と C10 は、C10 が C09 の確かめ（`assertServedAsImage`）をすべて含み、Content-Type の種類だけを足す。対象のファイルが違う（ico と svg）ため重複ではない。
@@ -96,16 +95,17 @@
 | OU | OU-1 | **[応答]** |  |  |  |
 | OU | OU-1.1 | └ 413 PAYLOAD_TOO_LARGE | ◯ |  | ◯ |
 | OU | OU-1.2 | └ 413 でない（上限の確かめを通る） |  | ◯ |  |
-| OU | OU-1.3 | └ セキュリティのヘッダーと Cache-Control の no-store を持つ |  |  | ◯ |
+| OU | OU-1.3 | └ セキュリティのヘッダーと Cache-Control の no-store を持つ | ◯ |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C02: `ExposureIT#payloadTooLargeChunked` [IT]
-- C03: `ExposureIT#bodyAtLimitAccepted` [IT]
-- C04: `SecurityHeadersIT#headersOnPayloadTooLarge` [IT]
+- C02: `ExposureIT.RequestBodyLimit#payloadTooLarge`（chunked） [IT]
+- C03: `ExposureIT.RequestBodyLimit#bodyAtLimitAccepted` [IT]
+- C04: `ExposureIT.RequestBodyLimit#payloadTooLarge`（with Content-Length） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C01（`ExposureIT#payloadTooLargeWithContentLength`）（残す側は C04）。同じ起動の構成（公開の試しの API あり）で、同じ要求（ログインなしの /api/anything へ Content-Length つきの上限＋1 の POST）を送り、C04 は 413・code に加えてヘッダーも確かめる。
-- C04・C02・C03 は `RequestSizeLimitFilterTest#contentLengthOverLimitRejected`・`#chunkedOverLimitRejected`・`#contentLengthAtLimitPasses`（common.md の本文の上限の表の C02・C04・C01）と同じ組。IT は上限の値（1MiB）の結び付けとフィルターの登録を確かめるため価値がある（まとめる候補）。
+- 残した（まとめない）: C04・C02・C03 は `RequestSizeLimitFilterTest#contentLengthOverLimitRejected`・`#chunkedOverLimitRejected`・`#contentLengthAtLimitPasses`（common.md の本文の上限の表の C02・C04・C01）と同じ組。IT は上限の値（1MiB）の結び付けとフィルターの登録を確かめるため価値がある（まとめる候補）。 段4の理由: 層が違い（単体と、Tomcat と Spring の配線を通す IT）、どちらも他方に含まれない。config のパッケージは結合テストでだけ通る部品を持つため、IT の側を消す・絞る形はとらなかった。
+- まとめた: 段4で、C04（もとの `SecurityHeadersIT#headersOnPayloadTooLarge`。Content-Length つき）と C02（もとの `ExposureIT#payloadTooLargeChunked`。分割の送信）を、送り方だけが違う同じ形のため1つの表（`ExposureIT.RequestBodyLimit#payloadTooLarge`、`@MethodSource` の2つの行）にした。C02 の行にも、C04 が見ていたセキュリティのヘッダーと no-store の確かめ（OU-1.3）が加わった。C03（上限ちょうど）は結果が違う（413 でない）ため、同じ組の別のテストとして残した。
 
 
 ### 応答のセキュリティのヘッダーとセッション
@@ -130,16 +130,16 @@
 | OU | OU-1.6 | └ Cache-Control が public・1年・immutable だけ |  |  |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
-- C01: `SecurityHeadersIT#headersOnEveryResponse`（説明ページ） [IT]
-- C02: `SecurityHeadersIT#headersOnEveryResponse`（API のエラー応答） [IT]
-- C03: `SecurityHeadersIT#headersOnEveryResponse`（画面の入口） [IT]
-- C04: `SecurityHeadersIT#headersOnEveryResponse`（画面の道） [IT]
-- C05: `SecurityHeadersIT#headersOnEveryResponse`（ヘルス） [IT]
-- C06: `SecurityHeadersIT#headersOnEveryResponse`（画面のファイル） [IT]
-- C07: `SecurityHeadersIT#headersOnPayloadTooLarge` [IT]
+- C01: `ExposureIT.SecurityHeaders#headersOnEveryResponse`（説明ページ） [IT]
+- C02: `ExposureIT.SecurityHeaders#headersOnEveryResponse`（API のエラー応答） [IT]
+- C03: `ExposureIT.SecurityHeaders#headersOnEveryResponse`（画面の入口） [IT]
+- C04: `ExposureIT.SecurityHeaders#headersOnEveryResponse`（画面の道） [IT]
+- C05: `ExposureIT.SecurityHeaders#headersOnEveryResponse`（ヘルス） [IT]
+- C06: `ExposureIT.SecurityHeaders#headersOnEveryResponse`（画面のファイル） [IT]
+- C07: `ExposureIT.RequestBodyLimit#payloadTooLarge`（with Content-Length） [IT] — 本文の上限の表の C04 と同じ行
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した: C08〜C11（`SecurityHeadersIT#noSessionCookie`）（残す側は C03・C02・C05・C01）。同じ道に同じ GET を送り、`assertSecurityHeaders` が Set-Cookie の無いことも確かめる（`noSessionCookie` は名前は「くり返しの要求」だが、道ごとに1回ずつしか送っていなかった）。
+- 消した（段3）: C08〜C11（`SecurityHeadersIT#noSessionCookie`）（残す側は C03・C02・C05・C01）。同じ道に同じ GET を送り、`assertSecurityHeaders` が Set-Cookie の無いことも確かめる（`noSessionCookie` は名前は「くり返しの要求」だが、道ごとに1回ずつしか送っていなかった）。
 - C05 の Cache-Control は `HealthEndpointIT#noStore`（common.md）と同じ組だった。段3で `noStore` を消した（C05 は同じ要求で no-store だけであることを見るため、`noStore` の `contains` を含む）。C01・C02・C03・C04・C06 の Cache-Control は `CacheControlFilterTest`（common.md）と同じ組を IT で見る（フィルターの登録の確かめの価値がある）。
 - C01 の CSP は `ProblemTypePageIT#cspPresent`（common.md の説明ページの表の C17・C18）と同じ道。ここは決まった値の全体を見るため、`cspPresent` は C01 に包まれる（`cspPresent` は消す候補。ただし HTML を求める Accept の場合は C01 に無い）。段3では残した（HTML を求める Accept の場合は C01 に無く、common.md の側の変換メモに [要確認] があり、説明ページの道は common.error.service の登録簿を通るため）。
 
@@ -179,7 +179,7 @@
 - C08: `SecurityExtensionIT#twoDefaultAccessesFail` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C07 は `SecurityExtensionValidatorTest#duplicateOrderFails`（common.md の C02）、C08 は `#twoDefaultAccessesFail`（common.md の C06）と同じ組。IT は Spring の部品を集めて起動を止める配線を確かめるため価値がある。名指しの文言の確かめは単体に任せてまとめられる（まとめる候補）。
+- 残した（まとめない）: C07 は `SecurityExtensionValidatorTest#duplicateOrderFails`（common.md の C02）、C08 は `#twoDefaultAccessesFail`（common.md の C06）と同じ組。IT は Spring の部品を集めて起動を止める配線を確かめるため価値がある。名指しの文言の確かめは単体に任せてまとめられる（まとめる候補）。 段4の理由: 層が違い、IT の名指しの文言の確かめを外して絞る形は確かめる中身が減る（共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではない）ため。
 - C01〜C03 は認証の失敗（401）の確かめのため、消す候補にしない。API ごとの 401 の表は `ApiAccessConsistencyIT`（architecture.md）が受け持つ。
 - C05・C06 の 200 は `HealthEndpointIT`・`ProblemTypePageIT`（common.md）でも見るが、ここは決まりを足した構成での順の確かめのため、別の価値がある。
 
@@ -217,7 +217,7 @@
 - C07: `HikariJmxSettingsTest#testFixtureCanBeSwitchedOff` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した: C05（`HikariJmxSettingsTest#poolNameAndDefragAlways` のプールの名前の部分。DEFRAG_ALWAYS の部分は下の詰め直しの表で消した）（残す側は C01）。テストの設定はプールの名前を上書きしないため、C01 の起動した後の名前は application.yaml の値そのもの。C01 と C03 はどちらも既定の上限 30 を見る（C03 は実際に借りる）。C03 が C01 の上限の確かめを包む（まとめる候補）。
+- 消した: C05（`HikariJmxSettingsTest#poolNameAndDefragAlways` のプールの名前の部分。DEFRAG_ALWAYS の部分は下の詰め直しの表で消した）（残す側は C01）。テストの設定はプールの名前を上書きしないため、C01 の起動した後の名前は application.yaml の値そのもの。C01 と C03 はどちらも既定の上限 30 を見る（C03 は実際に借りる）。C03 が C01 の上限の確かめを包む（まとめる候補）。段4でも残した（まとめない）: C01 はプールの名前と待ちの上限も見るため C03 に含まれず、C01 の上限の確かめだけを外して絞る形は確かめる中身が減る（共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではない）。
 - `FilterExceptionErrorLogIT`（common.md）はプールを1本にして尽きた場合を確かめる（設定を変える側の確かめのため、ここの組とは重ならない）。
 
 

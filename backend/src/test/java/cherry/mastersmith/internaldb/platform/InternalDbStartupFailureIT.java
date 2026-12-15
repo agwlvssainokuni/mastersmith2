@@ -17,7 +17,6 @@ package cherry.mastersmith.internaldb.platform;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.internaldb.testsupport.InternalDbStartupProbe;
 import java.util.List;
@@ -35,14 +34,6 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 @ExtendWith(OutputCaptureExtension.class)
 class InternalDbStartupFailureIT {
 
-    private static final String MESSAGE = "Internal DB startup failed";
-
-    private static List<Map<String, Object>> startupErrors(CapturedOutput output) {
-        return JsonLogRecords.parse(output.getOut()).stream()
-                .filter(record -> "ERROR".equals(record.get("level")) && MESSAGE.equals(record.get("message")))
-                .toList();
-    }
-
     @Test
     @DisplayName("an unsupported kind of URL stops the start with UNSUPPORTED_KIND and leaks no URL, user or password")
     void unsupportedKindStops(CapturedOutput output) {
@@ -58,7 +49,7 @@ class InternalDbStartupFailureIT {
         assertThat(InternalDbStartupProbe.findStartupException(failure))
                 .get()
                 .satisfies(e -> assertThat(e.failureKind()).isEqualTo(StartupFailureKind.UNSUPPORTED_KIND));
-        List<Map<String, Object>> errors = startupErrors(output);
+        List<Map<String, Object>> errors = InternalDbStartupProbe.startupErrors(output);
         assertThat(errors).hasSize(1);
         assertThat(errors.get(0))
                 .containsEntry("failureKind", "UNSUPPORTED_KIND")
@@ -80,7 +71,7 @@ class InternalDbStartupFailureIT {
         assertThat(InternalDbStartupProbe.findStartupException(failure))
                 .get()
                 .satisfies(e -> assertThat(e.failureKind()).isEqualTo(StartupFailureKind.EMPTY_URL));
-        List<Map<String, Object>> errors = startupErrors(output);
+        List<Map<String, Object>> errors = InternalDbStartupProbe.startupErrors(output);
         assertThat(errors).hasSize(1);
         assertThat(errors.get(0))
                 .containsEntry("failureKind", "EMPTY_URL")
@@ -103,7 +94,7 @@ class InternalDbStartupFailureIT {
         assertThat(InternalDbStartupProbe.findStartupException(failure))
                 .get()
                 .satisfies(e -> assertThat(e.failureKind()).isEqualTo(StartupFailureKind.CONNECTION_FAILED));
-        List<Map<String, Object>> errors = startupErrors(output);
+        List<Map<String, Object>> errors = InternalDbStartupProbe.startupErrors(output);
         assertThat(errors).as("exactly one startup ERROR").hasSize(1);
         assertThat(errors.get(0))
                 .containsEntry("failureKind", "CONNECTION_FAILED")

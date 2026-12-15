@@ -18,8 +18,13 @@
 // fast-check は失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に書いて行い、seed を記録に残す。
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
-import type { ColumnDefinition, ReferenceField } from '../businessDataTypes'
-import { lookupField, referenceField, XSS_SAMPLES } from '../testing/referenceSamples'
+import type { ReferenceField } from '../businessDataTypes'
+import {
+  lookupField,
+  referenceColumn as column,
+  referenceField,
+  XSS_SAMPLES,
+} from '../testing/referenceSamples'
 import { JA_TEXTS } from '../testing/valueTexts'
 import type { CellTimeZone } from '../valueFormat'
 import {
@@ -39,24 +44,6 @@ const STRING_FORMAT: OptionTextFormat = {
   valueType: 'STRING',
   texts: JA_TEXTS,
   timeZone: { status: 'ready', timeZone: 'Asia/Tokyo' },
-}
-
-function column(overrides: Partial<ColumnDefinition> = {}): ColumnDefinition {
-  return {
-    column: 'customer',
-    displayName: { ja: '顧客', en: 'Customer' },
-    valueType: 'STRING',
-    listFormat: null,
-    width: null,
-    editableOnCreate: true,
-    editableOnUpdate: true,
-    masked: false,
-    formPart: 'select',
-    required: false,
-    nullable: true,
-    reference: referenceField(),
-    ...overrides,
-  }
 }
 
 describe('chooseFieldKind (D5)', () => {

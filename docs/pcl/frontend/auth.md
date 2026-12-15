@@ -35,12 +35,17 @@
 ## 重複候補の要約
 
 - 全体で 10 枚の表・64 列（重複を消す前は 65 列）。重複が疑われる列の組は 8 組。段3で消したのは下の1つ目の1組（1列）で、ほかはまとめる候補のため残した。
+- 段4（重複をまとめる）の結果（まとめた・残したの理由は各表の変換メモに書いた）:
+  - 消した列は無い。テストの件数は 64 のまま（`it.each` の1行を1件と数える）。
+  - まとめた: `LoginForm` の認証の失敗の2件（C04・C05）を1つの it.each の2行に、`LoginForm` のアクセシビリティの確かめの2件（C09・C14）を1つの it.each の2行にした。
+  - 補助の写しを共通の補助へ寄せた（確かめは変えない）: 手で作った約束（`LoginForm`・`loginStateProvider`）を `src/shared/testing/deferred` の `deferred` に、problem+json の応答（`LoginLanguageSwitch`・`authSession`）を `src/shared/testing/apiResponses` の `problemJsonResponse` に、本文の無い 204（`authApi`）を `noContent` にした。
+  - 残した（まとめない）候補: 各表の変換メモの 12 か所（まとめた: 2 か所）。多くは、別の層・別のファイルの表との重なり、性質ベースの例の列、IN が同じで OU の違う it を1つにする案（ケースの数が減る）。
 - 目立つもの:
   - `validateLoginInput#accepts a filled form` と `validateLoginInput#never checks the length of the password` は、どちらも「空でないメールアドレスと1文字のパスワード」を入れて通ることを確かめ、IN・OU の組が同じ。さらに性質ベースのテスト（C05）が両方を含む。同じ層で同じ組のため、片方は消す候補。→ 消した（`accepts a filled form`）。
-  - `LoginForm#shows one message for every authentication failure ...` と `LoginForm#shows the same message when the account is locked` は、画面から見た入力（401 の `AUTHENTICATION_FAILED`）が同じで、ロックの区別は画面に届かない。認証の失敗の場合のテストのため、消す候補ではなく「まとめる候補」（`it.each` で1つにできる）。
-  - `LoginLanguageSwitch#has no accessibility violations` は `LoginPage` を日本語で描いて axe を流しており、`LoginPage#has no accessibility violations` と同じ描画・同じ確かめ。部品ごとのアクセシビリティの確かめのため「まとめる候補」。
-  - `loginStateProvider#passes the logout of the session ...`（API の失敗）と `authSession#clears the token on logout even when the API call fails` は、提供元が状態の logout をそのまま渡すため、同じ組を2つの層の口から確かめる。`registration#logs out and drops the token through the provider ...` も成功の場合で同じ道をたどる。
-  - `loginStateProvider#answers not logged in when the restore fails` と `#has no display settings while nobody is logged in` は IN が同じで、OU を分けて確かめるだけ（1つにまとめられる）。
+  - `LoginForm#shows one message for every authentication failure ...` と `LoginForm#shows the same message when the account is locked` は、画面から見た入力（401 の `AUTHENTICATION_FAILED`）が同じで、ロックの区別は画面に届かない。認証の失敗の場合のテストのため、消す候補ではなく「まとめる候補」（`it.each` で1つにできる）。 → 段4: `LoginForm#shows one message for $name and empties the password field` の it.each の2行にまとめた。
+  - `LoginLanguageSwitch#has no accessibility violations` は `LoginPage` を日本語で描いて axe を流しており、`LoginPage#has no accessibility violations` と同じ描画・同じ確かめ。部品ごとのアクセシビリティの確かめのため「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
+  - `loginStateProvider#passes the logout of the session ...`（API の失敗）と `authSession#clears the token on logout even when the API call fails` は、提供元が状態の logout をそのまま渡すため、同じ組を2つの層の口から確かめる。`registration#logs out and drops the token through the provider ...` も成功の場合で同じ道をたどる。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
+  - `loginStateProvider#answers not logged in when the restore fails` と `#has no display settings while nobody is logged in` は IN が同じで、OU を分けて確かめるだけ（1つにまとめられる）。 → 残した（まとめない）: IN が同じで確かめる OU が違う別々の it。1つにするとケースの数が減り、データだけが違う形でもない。
 
 ## 表
 
@@ -74,8 +79,8 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C03 `validateLoginInput#accepts a filled form`（残す側は C04）。どちらも空でないメールアドレスと1文字のパスワードで、同じ「誤りなし」の分岐を通り `isValidLoginInput` が true。
-- 重複候補: C01・C02・C04 の組は、C05 の性質ベースのテストにすべて含まれる。性質ベースのテストは決まりで入れるもののため残し、例のテストは代表（C01・C02）に絞る余地がある。
-- 重複候補: C01 は `LoginForm` の C01（空のフォームを送らない）と同じ判定を、部品の層で確かめる。画面の側は文言の表示と送らないことを確かめるため価値は別。
+- 重複候補: C01・C02・C04 の組は、C05 の性質ベースのテストにすべて含まれる。性質ベースのテストは決まりで入れるもののため残し、例のテストは代表（C01・C02）に絞る余地がある。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
+- 重複候補: C01 は `LoginForm` の C01（空のフォームを送らない）と同じ判定を、部品の層で確かめる。画面の側は文言の表示と送らないことを確かめるため価値は別。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 
 ### 認証の機能の登録（`registration`）
 
@@ -115,7 +120,7 @@
 - `auth registration#logs out and drops the token through the provider used by the logout screen` は対象が提供元の logout のため、「ログイン状態の提供元」の表の C09 に置いた。
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 機能の中では無し。C01・C04 と同じ形の登録のテストは他の機能（roleadmin・roletransfer・mypermissions など）にもあり、機能をまたいで `describe.each` にまとめる余地がある。
+- 重複候補: 機能の中では無し。C01・C04 と同じ形の登録のテストは他の機能（roleadmin・roletransfer・mypermissions など）にもあり、機能をまたいで `describe.each` にまとめる余地がある。 → 残した（まとめない）: 機能をまたぐ重なりで、同じファイルの同じ形のテストではない（機能をまたいではまとめない）。
 - C06 の OU-5.2 は `logoutIntent` の C01（印を立てて読む）と道具が重なるが、こちらは「メニューの項目から立つ」ことの確かめで、価値は別。
 
 ### ログイン状態の提供元（`loginStateProvider`）
@@ -157,9 +162,9 @@
 - C09: `auth registration#logs out and drops the token through the provider used by the logout screen` [UI]（`registration.test.ts` にある）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と C06 は IN が同じ（戻しが 401）で、OU を分けて確かめる。同じ層のため1つにまとめられる。
-- 重複候補: C04 と C05 も IN が同じ（同じ利用者でログイン）で、OU だけが違う。1つにまとめられる。
-- 重複候補: C08 と C09 は API の成否だけが違う。C08 の組（API の失敗でも捨てる）は `authSession` の C05 と同じ組で、提供元は状態の logout をそのまま渡すだけのため、C08 か `authSession` の C05 のどちらかに寄せられる。C09 はログアウトの画面が使う道の確かめで、登録のテストに置かれている。
+- 重複候補: C02 と C06 は IN が同じ（戻しが 401）で、OU を分けて確かめる。同じ層のため1つにまとめられる。 → 残した（まとめない）: IN が同じで確かめる OU が違う別々の it。1つにするとケースの数が減り、データだけが違う形でもない。
+- 重複候補: C04 と C05 も IN が同じ（同じ利用者でログイン）で、OU だけが違う。1つにまとめられる。 → 残した（まとめない）: IN が同じで確かめる OU が違う別々の it。1つにするとケースの数が減り、データだけが違う形でもない。
+- 重複候補: C08 と C09 は API の成否だけが違う。C08 の組（API の失敗でも捨てる）は `authSession` の C05 と同じ組で、提供元は状態の logout をそのまま渡すだけのため、C08 か `authSession` の C05 のどちらかに寄せられる。C09 はログアウトの画面が使う道の確かめで、登録のテストに置かれている。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。（C09 は登録のテストのファイルにある）
 
 ### 認証の状態（`authSession`）
 
@@ -206,7 +211,7 @@
 - C08: `authSession#registers the handlers so that the ApiClient can refresh and be told about logouts` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05 は「ログイン状態の提供元」の C08 と同じ組（API の失敗でもトークンを捨てる）。認証の失敗の場合に当たるため、消す候補ではなく「まとめる候補」。
+- 重複候補: C05 は「ログイン状態の提供元」の C08 と同じ組（API の失敗でもトークンを捨てる）。認証の失敗の場合に当たるため、消す候補ではなく「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - C04 のテスト名は「stays logged out」だが、確かめているのは `Restoring` のまま変わらないこと（戻しの前のため）。名前と確かめの食い違いは書いたとおり。
 
 ### 認証の API（`authApi`）
@@ -299,7 +304,7 @@
 | OU | OU-2 | **[ログインの結果の表示]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.1 | └ ホーム（`/`）へ移る |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.2 | └ 認証の失敗は1つの文言（alert）で示す |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ パスワードの欄を空にする |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ パスワードの欄を空にする |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.4 | └ 接続の失敗は一般の文言 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
 | OU | OU-2.5 | └ 待つ間はボタンを使えず、終わると使える |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
 | OU | OU-3 | **[言語]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -316,22 +321,22 @@
 - C01: `LoginForm#does not submit an empty form and shows a message next to each field` [UI]
 - C02: `LoginForm#does not submit when only the password is missing` [UI]
 - C03: `LoginForm#moves to the home screen after a successful login` [UI]
-- C04: `LoginForm#shows one message for every authentication failure and empties the password field` [UI]
-- C05: `LoginForm#shows the same message when the account is locked` [UI]
+- C04: `LoginForm#shows one message for $name and empties the password field`（a wrong password） [UI] — 段4で C05 と it.each の2行にした（元は `#shows one message for every authentication failure and empties the password field`）
+- C05: 同上（a locked account） [UI] — 元は `#shows the same message when the account is locked`。段4で確かめを C04 とそろえ、パスワードの欄が空になること（OU-2.3）も確かめる
 - C06: `LoginForm#shows a general message when the connection fails` [UI]
 - C07: `LoginForm#disables the button while the request is running` [UI]
 - C08: `LoginForm#shows the English texts when the browser prefers English` [UI]
-- C09: `LoginForm#has no accessibility violations` [UI]
+- C09: `LoginForm#has no accessibility violations $state`（without a notice） [UI] — 段4で C14 と it.each の2行にした（元は `#has no accessibility violations`）
 - C10: `LoginForm after the registration is completed#shows the notice and fills in the handed-off email address` [UI]
 - C11: `LoginForm after the registration is completed#does not show the notice on the second display or without a hand-off` [UI] — 1回目を描いて外した後の2回目を確かめる。名前にある「受け渡しなし」の場合は、2回目の表示で受け渡しが空になっている状態と同じとして1列にした
 - C12: `LoginForm after the registration is completed#shows the notice in English for the English screen` [UI]
 - C13: `LoginForm after the registration is completed#puts the email address neither in the URL nor in the browser storage` [UI]
-- C14: `LoginForm after the registration is completed#has no accessibility violations with the notice` [UI]
+- C14: `LoginForm#has no accessibility violations $state`（with the registration notice） [UI] — 元は `LoginForm after the registration is completed#has no accessibility violations with the notice`
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04 と C05 は、画面に届く入力（401 の `AUTHENTICATION_FAILED`）が同じ。ロックの区別はサーバーの側にあり、画面のテストでは入れる値が違うだけ。C04 はパスワードの欄が空になることも確かめるため C05 の OU を含む。認証の失敗の場合のテストのため、消す候補ではなく「まとめる候補」（`it.each` で1つにする）。
-- 重複候補: C01 の判定は `validateLoginInput` の C01 と同じ。画面の層は文言の表示と送らないことを足して確かめるため、価値は別。
-- 重複候補: C09 は `LoginPage` の C04（フォームを含む画面の axe）に含まれる。部品ごとのアクセシビリティの確かめのため「まとめる候補」。C14 は知らせを出した状態で、描くものが違う。
+- 重複候補: C04 と C05 は、画面に届く入力（401 の `AUTHENTICATION_FAILED`）が同じ。ロックの区別はサーバーの側にあり、画面のテストでは入れる値が違うだけ。C04 はパスワードの欄が空になることも確かめるため C05 の OU を含む。認証の失敗の場合のテストのため、消す候補ではなく「まとめる候補」（`it.each` で1つにする）。 → まとめた: C04・C05 を `LoginForm#shows one message for $name and empties the password field` の it.each の2行（a wrong password・a locked account。入れるメールアドレスとパスワードだけが違う）にした。確かめは両方の行で、alert の文言・誤りの Alert・誤りの文・パスワードの欄が空、の4つにそろえた（C05 に OU-2.3 が足された）。
+- 重複候補: C01 の判定は `validateLoginInput` の C01 と同じ。画面の層は文言の表示と送らないことを足して確かめるため、価値は別。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
+- 重複候補: C09 は `LoginPage` の C04（フォームを含む画面の axe）に含まれる。部品ごとのアクセシビリティの確かめのため「まとめる候補」。C14 は知らせを出した状態で、描くものが違う。 → C09 と `LoginPage` の C04 は残した（まとめない）。理由: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。同じファイルの C09・C14 は、まとめた: `LoginForm#has no accessibility violations $state` の it.each の2行（without a notice・with the registration notice）にした（部品は同じ `LoginForm` で、受け渡しの有無だけが違う）。
 - C09 の IN-4.1（受け渡しなし）は、受け渡しを用意していない描画として付けた。
 
 ### ログイン画面（`LoginPage`）
@@ -355,8 +360,8 @@
 - C04: `LoginPage#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04 は `LoginLanguageSwitch` の C06 と同じ描画（`LoginPage` を日本語で）・同じ確かめ。部品ごとのアクセシビリティの確かめのため「まとめる候補」。
-- C01〜C03 は IN が同じで OU だけが違う。1つにまとめられるが、確かめが小さいため分けたままでも害は少ない。
+- 重複候補: C04 は `LoginLanguageSwitch` の C06 と同じ描画（`LoginPage` を日本語で）・同じ確かめ。部品ごとのアクセシビリティの確かめのため「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。（どちらも部品ごとに1件のアクセシビリティの確かめ）
+- C01〜C03 は IN が同じで OU だけが違う。1つにまとめられるが、確かめが小さいため分けたままでも害は少ない。 → 残した（まとめない）: IN が同じで確かめる OU が違う別々の it。1つにするとケースの数が減り、データだけが違う形でもない。
 
 ### ログイン画面の言語の切り替え（`LoginLanguageSwitch`）
 
@@ -393,7 +398,7 @@
 - C06: `LoginLanguageSwitch#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 は `LoginPage` の C04 と同じ描画・同じ確かめ（どちらも `LoginPage` を日本語で描いて axe）。部品ごとのアクセシビリティの確かめのため「まとめる候補」。切り替えの部品だけを描いて axe を流す形にすれば、重なりは消える。
+- 重複候補: C06 は `LoginPage` の C04 と同じ描画・同じ確かめ（どちらも `LoginPage` を日本語で描いて axe）。部品ごとのアクセシビリティの確かめのため「まとめる候補」。切り替えの部品だけを描いて axe を流す形にすれば、重なりは消える。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。（どちらも部品ごとに1件のアクセシビリティの確かめ）
 - C04 の失敗の文言（英語）は `LoginForm` の C04 の英語版に当たる。C04 は要求の言語の見出しの確かめが主のため、価値は別。
 
 ### ログアウトの画面（`LogoutPage`）

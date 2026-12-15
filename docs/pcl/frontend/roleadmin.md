@@ -2,7 +2,7 @@
 
 `frontend/src/features/roleadmin/` の下の画面のテスト（Vitest）を、マトリクス型の PCL に書き起こしたものです（`testing/` はテストの部品のため表にしません）。書き方は `docs/pcl/README.md` に従います。Vitest の `describe`・`it` は JUnit の `@Test`、`it.each` は `@ParameterizedTest` として読みます。層の印は、画面のテストを `[UI]`、fast-check の性質ベースのテストを `[Prop]` とします（描画しない純粋な関数・API の包みのテストも、画面の側のテストとして `[UI]` にします）。
 
-一覧の画面・名前の Modal・削除の確かめ・行の操作・一覧の状態（`RoleListPage`・`RoleNameDialog`・`DeleteConfirmDialog`・`RoleRowActions`・`useRoleList`）は、roleadmin と groupadmin で共通の `src/shared/named-admin/` の部品に接頭辞などを渡すだけの薄い包みです。groupadmin にはほぼ同じテストがあり（`docs/pcl/frontend/groupadmin.md`）、表の形と列の順をそろえました。対応は末尾の「groupadmin との対応」にまとめます。
+一覧の画面・名前の Modal・削除の確かめ・行の操作・一覧の状態（`RoleListPage`・`RoleNameDialog`・`DeleteConfirmDialog`・`RoleRowActions`・`useRoleList`）は、roleadmin と groupadmin で共通の `src/shared/named-admin/` の部品に接頭辞などを渡すだけの薄い包みです。段4で、groupadmin と同じ形だったテストを共通のテスト（`src/shared/named-admin/testing/` の `namedAdminListTests.tsx`・`namedAdminDialogTests.tsx`・`candidateDialogTests.tsx`）にまとめました。ロールの違い（接頭辞・期待の文言・見本・差し替えた API・部品の包み・使用中の知らせのリンク）は `testing/roleAdminProfile.tsx` が渡し、下の表のテストのファイルが共通のテストの関数を呼びます（groupadmin も同じ関数をグループの違いで呼ぶため、2つの機能に同じテストが流れます）。表の形と列の順は groupadmin とそろえたままで（`docs/pcl/frontend/groupadmin.md`）、対応は末尾の「groupadmin との対応」にまとめます。対応表には、共通のテストが作る `describe`・`it` の名前と、それを作る関数の名前を書きます。
 
 ## 対象のテストのファイル
 
@@ -26,7 +26,7 @@
 | `RoleAdminForbidden.test.tsx` | [UI] |
 | `RoleAdminEnglish.test.tsx` | [UI] |
 
-パスは `frontend/src/features/roleadmin/` からの相対です。
+パスは `frontend/src/features/roleadmin/` からの相対です。`RoleNameDialog.test.tsx`・`DeleteConfirmDialog.test.tsx`・`RoleRowActions.test.tsx`・`RoleListPage.test.tsx` は共通のテストの関数（`describeNamedAdminNameDialog`・`describeNamedAdminDeleteDialog`・`describeNamedAdminRowActions`・`describeNamedAdminListPage`）を呼ぶだけで、`CandidateDialog.test.tsx`・`RoleAdminForbidden.test.tsx`・`RoleAdminEnglish.test.tsx` は一部を共通のテストの関数（`itBehavesAsUserCandidateDialog`・`itPassesNamedAdminListForbidden`・`itReplacesNamedAdminListWithForbiddenView`・`itShowsNamedAdminListInEnglish`）で流します。
 
 ## 表の目次
 
@@ -53,17 +53,18 @@
 
 ## 重複候補の要約
 
-- 全体で 20 枚の表・227 列（重複を消す前は 231 列）。段3で、機能の中の重複を4列消した（`failureMessage` の C04、`CandidateDialog` の C03 と、groupadmin で消した組と同じ形の `registration` の C13・`RoleNameDialog` の C04）。機能の中で重複が疑われる列の組は 17 組（ほとんどが、純粋な関数・部品・画面の層をまたいで同じ条件を確かめる組）。これとは別に、groupadmin と同じ IN・OU を持つ共通の部品の表が 5 枚・48 列ある（末尾の「groupadmin との対応」。段3で `RoleNameDialog` の C04 を消した後）。
-- 共通の部品へ移す候補（groupadmin とほぼ同じ組。ロールとグループの設定を `describe.each` で回す `src/shared/named-admin/` の共通のテストへ）:
-  - `RoleNameDialog.test.tsx` の全 10 列、`DeleteConfirmDialog.test.tsx` の全 6 列、`RoleRowActions.test.tsx` の全 9 列、`RoleListPage.test.tsx` の全 23 列、`RoleAdminForbidden.test.tsx` の一覧の側の 4 列と骨組みの 1 列。
-  - アクセシビリティの検査と 403 の表は決まりで必要なため「まとめる候補」（設定ごとに残す）。
+- 全体で 20 枚の表・227 列（重複を消す前は 231 列）。段3で、機能の中の重複を4列消した（`failureMessage` の C04、`CandidateDialog` の C03 と、groupadmin で消した組と同じ形の `registration` の C13・`RoleNameDialog` の C04）。機能の中で重複が疑われる列の組は 17 組（ほとんどが、純粋な関数・部品・画面の層をまたいで同じ条件を確かめる組）。段4では列を足し引きしていない（227 列のまま）。
+- 段4で、groupadmin と同じ形の列を共通のテスト（`src/shared/named-admin/testing/`）にまとめた（列は消していない。両機能に同じテストが流れる）:
+  - まとめた: `RoleNameDialog.test.tsx` の全 10 列（`describeNamedAdminNameDialog`）、`DeleteConfirmDialog.test.tsx` の全 6 列（`describeNamedAdminDeleteDialog`）、`RoleRowActions.test.tsx` の全 9 列（`describeNamedAdminRowActions`。英語の名前の2列は `it.each` の2行にした）、`RoleListPage.test.tsx` の全 23 列（`describeNamedAdminListPage`）、`RoleAdminForbidden.test.tsx` の一覧の側の 4 列と骨組みの 1 列（`itPassesNamedAdminListForbidden`・`itReplacesNamedAdminListWithForbiddenView`）、`RoleAdminEnglish.test.tsx` の一覧の側の 1 列（`itShowsNamedAdminListInEnglish`）、`CandidateDialog.test.tsx` の 4 列（検索・上限・閉じる・axe。`itBehavesAsUserCandidateDialog`）。
+  - アクセシビリティの検査（部品ごとの axe）と 403 の表は、まとめた後も機能ごとに流れる（共通のテストの1つの `it` が両機能に流れる）。
+  - 残した（まとめない）: ロールに固有の部品（権限の設定・詳細の枠・割り当て・純粋な関数・API の包み）の候補。理由は各表の変換メモに書いた。
 - 目立つ重複（同じ IN・OU の組）:
-  1. `RoleListPage#keeps the delete confirmation open with the busy message on ROLE_BUSY` と `DeleteConfirmDialog#stays open while submitting, ignores a second press and shows the busy message`（重なりの文言を Modal の中に出す）。
-  2. `RoleListPage#keeps the dialog and the input on a duplicate name or BUSY, ...` と `RoleNameDialog#shows a server rejection under the field and a busy message inside the dialog, keeping the input`。
-  3. `PermissionPanel#keeps the draft on ROLE_BUSY ...`・`#drops the draft and reloads on ROLE_NO_CHANGE`・`#reports a missing role when saving answers ROLE_NOT_FOUND` は、IN（スキーマの主権限を変えて保存）が同じで応答だけが違う（`it.each` にまとめる候補）。
+  1. `roleadmin list page (NamedAdminListPage)#keeps the delete confirmation open with the busy message on ROLE_BUSY` と `roleadmin delete dialog (NamedAdminDeleteDialog)#stays open while submitting, ignores a second press and shows the busy message`（重なりの文言を Modal の中に出す）。段4: IN が違う（API の答えの code と親から渡す値）ため残した。
+  2. `roleadmin list page (NamedAdminListPage)#keeps the dialog and the input on a duplicate name or BUSY, ...` と `roleadmin name dialog (NamedAdminNameDialog)#shows a server rejection under the field and a busy message inside the dialog, keeping the input`。段4: 層が違うため残した。
+  3. `PermissionPanel#keeps the draft on ROLE_BUSY ...`・`#drops the draft and reloads on ROLE_NO_CHANGE`・`#reports a missing role when saving answers ROLE_NOT_FOUND` は、IN（スキーマの主権限を変えて保存）が同じで応答だけが違う（`it.each` にまとめる候補）。段4: 応答ごとに確かめる OU が違うため残した（`PermissionPanel` の表の変換メモ）。
   4. `failureMessage#chooses the message by the code and the scene` の `ROLE_BUSY` と `#does not change the message by the detail or the title of the server`（後者が前者の OU を含む）。→ 前者の `ROLE_BUSY` の確かめを消した。
   5. `PermissionTable#shows the column loading, empty and failed states, and retries` の失敗と `PermissionPanel#shows the column load failure with retry, ...`（部品と画面で同じ組）。
-- その他: `removalImpact`・`permissionDraft` の例のテストと同じファイルの性質ベースのテスト、`AssignmentPanel` の外したときの影響と `removalImpact`、`CandidateDialog` の済みの印と `AssignmentPanel` の足す、`RoleDetailPage` のタブの守りと `PermissionPanel` の木の守り。
+- その他（段4ではどれも残した。理由は各表の変換メモ）: `removalImpact`・`permissionDraft` の例のテストと同じファイルの性質ベースのテスト、`AssignmentPanel` の外したときの影響と `removalImpact`、`CandidateDialog` の済みの印と `AssignmentPanel` の足す、`RoleDetailPage` のタブの守りと `PermissionPanel` の木の守り。
 
 ## 表
 
@@ -111,7 +112,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C13（未ログインでサイドバーを選ぶ。残す側は C12）。`selectAdminSidebarItems` は `!loggedIn || !admin` の1つの分岐で空を返す。groupadmin の登録の表で消す候補とした組（その表の C12）と同じ形のため、共通のテストへまとめる段4のためにそろえて消した。道の判定（C02〜C10）の3つの状態は残した。
-- 重複候補: C02〜C14 は groupadmin・roletransfer の登録のテストと同じ形（道 × ログインの状態、サイドバー、文言の検査）。機能をまたいで1つの `describe.each` にまとめる候補（末尾の「groupadmin との対応」を参照）。権限ごとの判定のため、まとめても3つの状態は残す。
+- 重複候補: C02〜C14 は groupadmin・roletransfer の登録のテストと同じ形（道 × ログインの状態、サイドバー、文言の検査）。機能をまたいで1つの `describe.each` にまとめる候補（末尾の「groupadmin との対応」を参照）。権限ごとの判定のため、まとめても3つの状態は残す。→ 残した（まとめない）: 道の数・サイドバーの順・並べる相手の機能・検査に渡す登録が機能ごとに違い、同じ形の登録のテストは roletransfer など段4のほかの担当の機能にもあるため、2つの機能だけで共通のテストを決めなかった。
 
 ### 実効の値の文字（`permissionLabels`）
 
@@ -262,7 +263,7 @@
 - C06: `removalImpact#names the remaining role with the smallest ID as the next working role (property)` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C04 の組は C05・C06 の性質に含まれる。性質ベースのテストは決まりで入れるもののため残し、例のテストは読み手のための代表として残すか、`it.each` にまとめる。
+- 重複候補: C01〜C04 の組は C05・C06 の性質に含まれる。性質ベースのテストは決まりで入れるもののため残し、例のテストは読み手のための代表として残すか、`it.each` にまとめる。→ 残した（まとめない）: 例の 4 件は1つの式の短いテストで、`it.each` の表にすると行が増えた（試して 4 行増えた）ため、元の形に戻した。
 - 外したときの影響が画面に出ることは `AssignmentPanel` の列で確かめる。
 
 ### 権限の設定の写し（`permissionDraft`）
@@ -369,20 +370,21 @@
 | OU | OU-7.1 | └ 誤りと 64 文字の名前で axe の違反が無い |   |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `RoleNameDialog#sends a name of exactly 64 code points, counting a surrogate pair as one` [UI]
-- C02: `RoleNameDialog#rejects 65 code points with the message under the field and does not send` [UI]
-- C03: `RoleNameDialog#rejects an empty name` [UI] — 段3で空白だけの確かめ（元の C04）を消し、名前を直した
-- C05: `RoleNameDialog#counts the length after removing surrounding white space` [UI]
-- C06・C07: `RoleNameDialog#rejects a control character and accepts a zero width space (Cf)` [UI] — 拒む・受けるに列を分けた
-- C08: `RoleNameDialog#shows a server rejection under the field and a busy message inside the dialog, keeping the input` [UI]
-- C09: `RoleNameDialog#keeps the dialog open while submitting and shows the slow notice` [UI]
-- C10: `RoleNameDialog#calls onCancel from the cancel button and puts the first focus on the input` [UI]
-- C11: `RoleNameDialog#has no accessibility violations with an error and a 64 character name` [UI]
+- C01: `roleadmin name dialog (NamedAdminNameDialog)#sends a name of exactly 64 code points, counting a surrogate pair as one` [UI]
+- C02: `roleadmin name dialog (NamedAdminNameDialog)#rejects 65 code points with the message under the field and does not send` [UI]
+- C03: `roleadmin name dialog (NamedAdminNameDialog)#rejects an empty name` [UI] — 段3で空白だけの確かめ（元の C04）を消し、名前を直した
+- C05: `roleadmin name dialog (NamedAdminNameDialog)#counts the length after removing surrounding white space` [UI]
+- C06・C07: `roleadmin name dialog (NamedAdminNameDialog)#rejects a control character and accepts a zero width space (Cf)` [UI] — 拒む・受けるに列を分けた
+- C08: `roleadmin name dialog (NamedAdminNameDialog)#shows a server rejection under the field and a busy message inside the dialog, keeping the input` [UI]
+- C09: `roleadmin name dialog (NamedAdminNameDialog)#keeps the dialog open while submitting and shows the slow notice` [UI]
+- C10: `roleadmin name dialog (NamedAdminNameDialog)#calls onCancel from the cancel button and puts the first focus on the input` [UI]
+- C11: `roleadmin name dialog (NamedAdminNameDialog)#has no accessibility violations with an error and a 64 character name` [UI]
+- 対応表の `describe` は、共通のテストの関数 `describeNamedAdminNameDialog`（`src/shared/named-admin/testing/namedAdminDialogTests.tsx`）が作る。`RoleNameDialog.test.tsx` はロールの違い（`testing/roleAdminProfile.tsx`）を渡して呼ぶだけで、groupadmin の `GroupNameDialog.test.tsx` も同じ関数を呼ぶ。
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C04（空白だけ。残す側は C03）。`validateAdminName` は前後の空白を除いてから長さ 0 を `required` にする1つの分岐で、空と空白だけは同じ道を通る。空白だけの判定は `shared/validation/validateAdminName.test.ts` が確かめる。groupadmin の名前の Modal の表で消す候補とした組（その表の C04）と同じ形のため、そろえて消した。
 - 重複候補: C01 と C05 は「除いた後に 64 文字で送る」組を共有する（C05 は前後の空白、C01 はサロゲートペアの数え方）。IN が違うため残す価値がある。
-- 重複候補: 部品は `src/shared/named-admin/` の `NamedAdminNameDialog` の薄い包みで、groupadmin の `GroupNameDialog` のテスト（11 列）と、ほぼ同じ IN・OU を同じ順で確かめる。共有の部品の側で1つの `describe.each` にまとめる候補（末尾の「groupadmin との対応」）。部品ごとのアクセシビリティの確かめ（C11）は「まとめる候補」まで。
+- まとめた: 部品は `src/shared/named-admin/` の `NamedAdminNameDialog` の薄い包みで、groupadmin の `GroupNameDialog` のテストと同じ IN・OU を同じ順で確かめていたため、共通のテスト `describeNamedAdminNameDialog` に1つにし、ロールの違いを渡して両機能に流す形にした。部品ごとのアクセシビリティの確かめ（C11）も機能ごとに流れる。
 
 ### ロールの削除の確かめ（`DeleteConfirmDialog` → `NamedAdminDeleteDialog`）
 
@@ -412,15 +414,17 @@
 | OU | OU-3.1 | └ 64 文字の名前と文言で axe の違反が無い |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `DeleteConfirmDialog#is an alertdialog with the confirmation text and the first focus on cancel` [UI]
-- C02: `DeleteConfirmDialog#does not confirm when cancelled` [UI]
-- C03: `DeleteConfirmDialog#confirms from the delete button` [UI]
-- C04: `DeleteConfirmDialog#stays open while submitting, ignores a second press and shows the busy message` [UI]
-- C05: `DeleteConfirmDialog#shows a name that looks like markup as plain text` [UI]
-- C06: `DeleteConfirmDialog#has no accessibility violations with a 64 character name and a message` [UI]
+- C01: `roleadmin delete dialog (NamedAdminDeleteDialog)#is an alertdialog with the confirmation text and the first focus on cancel` [UI]
+- C02: `roleadmin delete dialog (NamedAdminDeleteDialog)#does not confirm when cancelled` [UI]
+- C03: `roleadmin delete dialog (NamedAdminDeleteDialog)#confirms from the delete button` [UI]
+- C04: `roleadmin delete dialog (NamedAdminDeleteDialog)#stays open while submitting, ignores a second press and shows the busy message` [UI]
+- C05: `roleadmin delete dialog (NamedAdminDeleteDialog)#shows a name that looks like markup as plain text` [UI]
+- C06: `roleadmin delete dialog (NamedAdminDeleteDialog)#has no accessibility violations with a 64 character name and a message` [UI]
+- 対応表の `describe` は、共通のテストの関数 `describeNamedAdminDeleteDialog`（`src/shared/named-admin/testing/namedAdminDialogTests.tsx`）が作る。確かめの文（権限の設定も消える旨）はロールの違い（`deleteConfirmText`）として渡す。
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 機能の中では無し。groupadmin の `DeleteConfirmDialog`（6 列）と同じ IN・OU（末尾の「groupadmin との対応」）。roletransfer の `ApplyConfirmDialog` も、はじめのフォーカス・やめると送らない・送信中は閉じないの組を共有する。
+- まとめた: groupadmin の `DeleteConfirmDialog`（6 列）と同じ IN・OU だったため、共通のテスト `describeNamedAdminDeleteDialog` に1つにした。
+- 残した（まとめない）: roletransfer の `ApplyConfirmDialog` も、はじめのフォーカス・やめると送らない・送信中は閉じないの組を共有するが、部品が別（共通の部品ではない）で、段4のほかの担当の受け持ちのため。
 - C02 と C03 は roletransfer の `ApplyConfirmDialog` では1つのメソッドにまとめている。
 
 ### ロールの一覧の行の操作（`RoleRowActions` → `NamedAdminRowActions`）
@@ -457,18 +461,17 @@
 | OU | OU-4.1 | └ メニューを開いた状態で WCAG 2.0・2.1 の A・AA の規則の違反が無い（コントラストなどは外す） |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `RoleRowActions#links "open" to the role detail with the role name in its accessible name` [UI]
-- C02: `RoleRowActions#opens the menu with rename and delete and reports the choice` [UI]
-- C03: `RoleRowActions#places the menu at bottom-end (its right edge on the trigger right edge)` [UI]
-- C04: `RoleRowActions#marks the trigger busy and does not open the menu while busy` [UI]
-- C05: `RoleRowActions#names the English trigger starting with the visible label and keeps the space before processing` [UI]
-- C06: `RoleRowActions#adds the English processing suffix with its leading space while busy` [UI]
-- C07: `RoleRowActions#keeps the test id and the visible text of the trigger` [UI]
-- C08: `RoleRowActions#keeps markup-like characters of the name as plain text in the name` [UI]
-- C09: `RoleRowActions#has no accessibility violations with a 64 character name and the menu open` [UI]
+- C01: `roleadmin row actions (NamedAdminRowActions)#links "open" to the detail with the name in its accessible name` [UI]
+- C02: `roleadmin row actions (NamedAdminRowActions)#opens the menu with rename and delete and reports the choice` [UI]
+- C03: `roleadmin row actions (NamedAdminRowActions)#places the menu at bottom-end (its right edge on the trigger right edge)` [UI]
+- C04: `roleadmin row actions (NamedAdminRowActions)#marks the trigger busy and does not open the menu while busy` [UI]
+- C05・C06: `roleadmin row actions (NamedAdminRowActions)#names the English trigger starting with the visible label ($state)`（idle・busy） [UI] — `it.each` の行ごとに列を分けた（段4で、辞書を引くだけの英語の2つの `it` を `it.each` にまとめた）
+- C07: `roleadmin row actions (NamedAdminRowActions)#keeps the test id and the visible text of the trigger` [UI]
+- C08: `roleadmin row actions (NamedAdminRowActions)#keeps markup-like characters of the name as plain text in the name` [UI]
+- C09: `roleadmin row actions (NamedAdminRowActions)#has no accessibility violations with a 64 character name and the menu open` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 機能の中では無し。groupadmin の `GroupRowActions`（9 列）と同じ IN・OU を同じ順で確かめる（末尾の「groupadmin との対応」）。
+- まとめた: groupadmin の `GroupRowActions`（9 列）と同じ IN・OU を同じ順で確かめていたため、共通のテスト `describeNamedAdminRowActions`（`src/shared/named-admin/testing/namedAdminDialogTests.tsx`）に1つにし、ロールの違い（詳細の道）を渡して両機能に流す形にした。C05・C06 は `it.each` の2行にした。
 - C09 の axe は規則を WCAG の A・AA に絞り、`color-contrast`・`link-in-text-block` を外している。テストのコメントでは、jsdom で計算できないため実際のブラウザ（E2E の 140）で確かめるとしている。`project.md` の Forbidden（規則を外して違反を通さない）との関係は、[要確認: 規則の絞り込みが Forbidden の「規則の絞り込み」に当たらないと判断した記録があるか]
 
 ### ロールの一覧（`RoleListPage` → `NamedAdminListPage`・`useRoleList` → `useNamedAdminList`）（読み込みと表示）
@@ -517,22 +520,23 @@
 | OU | OU-5.3 | └ 表示で axe の違反が無い |   |   |   |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `RoleListPage#names the row actions with the visible label without extra list requests` [UI]
-- C02: `RoleListPage#shows the rows in server order with counts, and names that look like markup as text` [UI]
-- C03: `RoleListPage#shows the empty guide with a create button when there are no roles` [UI]
-- C04: `RoleListPage#shows the load failure and reloads with "retry", moving focus to the heading` [UI] — 失敗から読み直しまでの一連を1列にした
-- C05: `RoleListPage#pages forward, drops a second press while reloading, and moves focus when the button disappears` [UI] — 一連を1列にした
-- C06: `RoleListPage#reads the last page once when the requested page has become empty` [UI]
-- C07: `RoleListPage#draws only the latest answer when two loads answer in reverse order` [UI]
-- C08: `RoleListPage#ignores an answer after leaving the screen and never reloads on its own`（離れた後の答え）[UI]
+- C01: `roleadmin list page (NamedAdminListPage)#names the row actions with the visible label without extra list requests` [UI]
+- C02: `roleadmin list page (NamedAdminListPage)#shows the rows in server order with counts, and names that look like markup as text` [UI]
+- C03: `roleadmin list page (NamedAdminListPage)#shows the empty guide with a create button when the list is empty` [UI]
+- C04: `roleadmin list page (NamedAdminListPage)#shows the load failure and reloads with "retry", moving focus to the heading` [UI] — 失敗から読み直しまでの一連を1列にした
+- C05: `roleadmin list page (NamedAdminListPage)#pages forward, drops a second press while reloading, and moves focus when the button disappears` [UI] — 一連を1列にした
+- C06: `roleadmin list page (NamedAdminListPage)#reads the last page once when the requested page has become empty` [UI]
+- C07: `roleadmin list page (NamedAdminListPage)#draws only the latest answer when two loads answer in reverse order` [UI]
+- C08: `roleadmin list page (NamedAdminListPage)#ignores an answer after leaving the screen and never reloads on its own`（離れた後の答え）[UI]
 - C09: 同上（自分で読み直さない）[UI] — 1つのメソッドの独立した2つの描画を分けた
-- C10〜C12: `RoleListPage#has no accessibility violations in the loading, failed and populated states`（読み込み中・失敗・表示）[UI]
+- C10〜C12: `roleadmin list page (NamedAdminListPage)#has no accessibility violations in the loading, failed and populated states`（読み込み中・失敗・表示）[UI]
+- 対応表の `describe` は、共通のテストの関数 `describeNamedAdminListPage`（`src/shared/named-admin/testing/namedAdminListTests.tsx`）が作る。`RoleListPage.test.tsx` はロールの違い（`testing/roleAdminProfile.tsx`）を渡して呼ぶだけで、部品はロールの包み `RoleListPage` を描く。
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補（共通の部品）: C01〜C12 のすべてが `NamedAdminListPage`・`useNamedAdminList` の振る舞いを確かめる。ロールに固有なのは数の列（利用者・グループ）・文言・道だけで、groupadmin の一覧の表（読み込みと表示、12 列）と同じ IN・OU を同じ順で持つ。ロールとグループの設定を回す1つの `describe.each` へ移す候補（末尾の「groupadmin との対応」）。C10〜C12 は「まとめる候補」。
+- 重複候補（共通の部品）: C01〜C12 のすべてが `NamedAdminListPage`・`useNamedAdminList` の振る舞いを確かめる。ロールに固有なのは数の列（利用者・グループ）・文言・道だけで、groupadmin の一覧の表（読み込みと表示、12 列）と同じ IN・OU を同じ順で持つ。→ まとめた: 共通のテスト `describeNamedAdminListPage` に1つにし、ロールの違い（数の列の見本・文言の「ロール」・道・code の頭）を渡して両機能に流す形にした。C10〜C12 のアクセシビリティも機能ごとに流れる。
 - 重複候補: C01 と C09 は OU-2.1（1回だけ読む）を共有するが、C01 は描画の直後、C09 は 10 分の後で、確かめる性質が違う。
 - 重複候補: C02 の OU-1.3（タグの形の名前を文字のまま）は、行の操作の表の C08 と、削除の確かめの表の C05 と同じ性質を別の部品で確かめる。部品ごとに出す場所が違うため、消す要は低い。
-- C07（逆の順の答え）は、共通の最新の読み込みの関数（`shared/latest-load`）のテストと同じ性質を画面の配線で確かめる。「まとめる候補」。
+- C07（逆の順の答え）は、共通の最新の読み込みの関数（`shared/latest-load`）のテストと同じ性質を画面の配線で確かめる。「まとめる候補」。→ 残した（まとめない）: 層が違い（関数と画面の配線）、画面の側にしかない StrictMode の二重の読み込みを通るため。
 
 ### ロールの一覧（`RoleListPage` → `NamedAdminListPage`・`useRoleList` → `useNamedAdminList`）（作成・名前の変更・削除）
 
@@ -582,23 +586,24 @@
 | OU | OU-5.3 | └ 読み直した後も行の操作のメニューを開ける |   |   |   |   |   | ◯ |   |   |   |   |   |
 
 #### 2. 列とテストの対応表
-- C01: `RoleListPage#creates a role, closes the dialog, announces it and reloads the current page` [UI]
-- C02: `RoleListPage#keeps the dialog and the input on a duplicate name or BUSY, and never shows the detail`（重複）[UI]
+- C01: `roleadmin list page (NamedAdminListPage)#creates an item, closes the dialog, announces it and reloads the current page` [UI]
+- C02: `roleadmin list page (NamedAdminListPage)#keeps the dialog and the input on a duplicate name or BUSY, and never shows the detail`（重複）[UI]
 - C03: 同上（BUSY）[UI] — 同じ Modal で続けて送るが、答えごとに OU が独立するため列を分けた
-- C04: `RoleListPage#sends only once when submit is pressed twice while the request is in flight` [UI]
-- C05: `RoleListPage#shows "no change" under the field, and closes and reloads on ROLE_NOT_FOUND`（同じ名前）[UI]
+- C04: `roleadmin list page (NamedAdminListPage)#sends only once when submit is pressed twice while the request is in flight` [UI]
+- C05: `roleadmin list page (NamedAdminListPage)#shows "no change" under the field, and closes and reloads on ROLE_NOT_FOUND`（同じ名前）[UI]
 - C06: 同上（ロールが無い）[UI] — 答えごとに列を分けた
-- C07: `RoleListPage#sends nothing when the delete is cancelled, and deletes after confirmation`（やめる）[UI]
+- C07: `roleadmin list page (NamedAdminListPage)#sends nothing when the delete is cancelled, and deletes after confirmation`（やめる）[UI]
 - C08: 同上（削除）[UI] — やめる・削除の独立した2つの操作を分けた
-- C09: `RoleListPage#explains ROLE_IN_USE with the counts and a link to the assignments, or without counts`（件数あり）[UI]
+- C09: `roleadmin list page (NamedAdminListPage)#explains ROLE_IN_USE with the counts, or without counts when they cannot be read`（件数あり）[UI]
 - C10: 同上（件数なし）[UI] — ループの要素ごとに列を分けた
-- C11: `RoleListPage#keeps the delete confirmation open with the busy message on ROLE_BUSY` [UI]
+- C11: `roleadmin list page (NamedAdminListPage)#keeps the delete confirmation open with the busy message on ROLE_BUSY` [UI]
+- 対応表の `describe` は、共通のテストの関数 `describeNamedAdminListPage` が作る（前の表と同じ）。テストの名前の code（`ROLE_*`）は、ロールの違い（`codePrefix`）から組む。C09 のテストの名前は groupadmin と同じ形（`explains ROLE_IN_USE with the counts, or without counts when they cannot be read`）にし、割り当てへのリンク（OU-3.5・OU-3.6）はロールの違い（`inUse.linkHref`）があるときに確かめる。
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補（共通の部品）: C01〜C11 のすべてが `useNamedAdminList` の状態の移り変わりと `NamedAdminListPage` の配線を確かめる。groupadmin の一覧の表（作成・名前の変更・削除、11 列）と同じ IN・OU を同じ順で持ち、違いは code の名前（`ROLE_*`）と、使用中の旨に割り当ての画面へのリンクを添えること（ロールだけ）。1つの `describe.each` へ移す候補（末尾の「groupadmin との対応」）。
-- 重複候補: C02・C03 は、名前の Modal の表の C08（サーバーの拒否と重なりを親から渡したときの描画）と同じ OU。一覧の側は code から文言への写しを通す価値があるため、Modal の側の C08 を消す候補にするか、片方に寄せる。
-- 重複候補: C09・C10 の文言の選び方は、`inUseCounts` の表の C01・C02 と `failureMessageKey` の表の C22 を画面を通して確かめる。画面の側は文言の差し込みとリンクを確かめる価値があり「まとめる候補」。
-- 重複候補: C11 と削除の確かめの表の C04 は、重なりの文言を Modal の中に出す同じ OU（一覧の側は code からの写し、確かめの側は親から渡す描画）。片方に寄せる「まとめる候補」。
+- 重複候補（共通の部品）: C01〜C11 のすべてが `useNamedAdminList` の状態の移り変わりと `NamedAdminListPage` の配線を確かめる。groupadmin の一覧の表（作成・名前の変更・削除、11 列）と同じ IN・OU を同じ順で持ち、違いは code の名前（`ROLE_*`）と、使用中の旨に割り当ての画面へのリンクを添えること（ロールだけ）。→ まとめた: 共通のテスト `describeNamedAdminListPage` に1つにした。違い（code の頭 `ROLE`・使用中の断りに添える数と期待の知らせ・割り当てへのリンク）はロールの違いとして渡す。
+- 重複候補: C02・C03 は、名前の Modal の表の C08（サーバーの拒否と重なりを親から渡したときの描画）と同じ OU。一覧の側は code から文言への写しを通す価値があるため、Modal の側の C08 を消す候補にするか、片方に寄せる。→ 残した（まとめない）: 層が違い（code からの写しと、親から渡した値の描画）、片方を消すと IN が減るため。
+- 重複候補: C09・C10 の文言の選び方は、`inUseCounts` の表の C01・C02 と `failureMessageKey` の表の C22 を画面を通して確かめる。画面の側は文言の差し込みとリンクを確かめる価値があり「まとめる候補」。→ 残した（まとめない）: 層が違い（関数と画面）、画面の側は文言の差し込みとリンクを確かめるため。
+- 重複候補: C11 と削除の確かめの表の C04 は、重なりの文言を Modal の中に出す同じ OU（一覧の側は code からの写し、確かめの側は親から渡す描画）。片方に寄せる「まとめる候補」。→ 残した（まとめない）: IN が違う（一覧は API の答えの code、確かめは親から渡す値）ため。
 - 重複候補: C07 と削除の確かめの表の C02（やめると送らない）は、部品の層と画面の層で同じ組。画面の側はフォーカスが戻ることを足す。
 
 ## API の包み
@@ -698,7 +703,7 @@
 - C08: `roleAdminApi response shapes#passes the error of the server through with its code` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: なし。C01〜C07 は OU が同じで、`it.each` の表にまとめられる（列は減らない）。
+- 重複候補: なし。C01〜C07 は OU が同じで、`it.each` の表にまとめられる（列は減らない）。→ 残した（まとめない）: 3つの `it` は応答と呼ぶ関数がそれぞれ違い、表にすると1行ごとに応答と呼び出しを書くため行は減らず、`it` の数だけが増えるため。
 - groupadmin の `groupAdminApi`（14 列）も、要求の道・本文と応答の形の誤りを同じ書き方で確かめる。API ごとに道と本文が違うため、共通の `describe.each` にする利点は小さい。
 
 ## 権限の設定（ロールに固有の部品）
@@ -838,7 +843,7 @@
 - C18: `PermissionPanel#has no accessibility violations with a table, its columns and an orphan mark` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 と C07 と C10 は、IN（スキーマの主権限を変えて保存）が同じで、応答だけが違う。`it.each` で応答と OU の組を表にまとめる候補（同じ層）。
+- 重複候補: C06 と C07 と C10 は、IN（スキーマの主権限を変えて保存）が同じで、応答だけが違う。`it.each` で応答と OU の組を表にまとめる候補（同じ層）。→ 残した（まとめない）: 応答ごとに確かめる OU が別（知らせと下書きを残す・読み直して下書きを捨てる・`onMissing` を呼ぶ）で、表にすると行ごとに確かめの関数を持つことになり、読みにくくなるため。
 - 重複候補: C03 の文字は `permissionLabels` の C01・C02・C05・C08 を画面の層で確かめる。画面の側は表示名を木から集めて渡す配線を確かめる価値がある。
 - 重複候補: C15 と `PermissionTable` の C07、C04 と `PermissionTable` の C03（前の表を参照）。
 - 重複候補: C12〜C14 の保存していない変更の守りは、`RoleDetailPage` のタブの切り替えと戻るリンクの守り（その表の C11・C12）と同じ仕組み（`useUnsavedGuard`）を使う。
@@ -936,19 +941,21 @@
 | OU | OU-5.1 | └ 結果を出した状態で axe の違反が無い |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `CandidateDialog#searches only on submit (Enter), announcing the result count` [UI]
-- C02: `CandidateDialog#does not send search text longer than 254 code points` [UI] — 段3で 254 で送る確かめ（元の C03）を消した
+- C01: `CandidateDialog#searches only on Enter, trimmed, and announces the result count` [UI] — 共通のテスト `itBehavesAsUserCandidateDialog`
+- C02: `CandidateDialog#does not send search text longer than 254 code points` [UI] — 共通のテスト `itBehavesAsUserCandidateDialog`。段3で 254 で送る確かめ（元の C03）を消した
 - C04: `CandidateDialog#marks taken and suspended candidates in text and disables adding a taken one with a reason` [UI]
 - C05: `CandidateDialog#keeps the dialog open after adding, and makes an unavailable candidate unpressable` [UI]
 - C06: `CandidateDialog#shows the failure and lets the candidate be added again after a failed add` [UI] — 失敗と再度の追加の一連を1列にした
 - C07: `CandidateDialog#pages through groups` [UI]
-- C08: `CandidateDialog#closes from the close button` [UI]
-- C09: `CandidateDialog#has no accessibility violations with results and an error` [UI]
+- C08: `CandidateDialog#closes from the close button` [UI] — 共通のテスト `itBehavesAsUserCandidateDialog`
+- C09: `CandidateDialog#has no accessibility violations with results` [UI] — 共通のテスト `itBehavesAsUserCandidateDialog`（元の名前の「and an error」は中身に誤りの表示が無いため、名前を中身に合わせた）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C03（254 コードポイントで送る。残す側は `shared/validation/searchText.test.ts` の境界と、この表の C01）。Modal は `checkSearchInput` の答えで送るかを決めるだけで、上限の内側で送る分岐は C01 が通る。groupadmin の候補の Modal も送らない側の1件だけを持つ。
 - 重複候補: C04 は `AssignmentPanel` の C11（済みの印・利用停止・押せない）と同じ OU を部品の層と画面の層で確かめる。画面の側は済みの判定を割り当てから作る配線が主の価値。
-- groupadmin にも同じ名前の `CandidateDialog`（7 列）があるが、部品は別（グループのメンバーの候補）で、共通の部品にはまとまっていない。検索・上限・済みの印・閉じる・axe の組は同じ形（末尾の「groupadmin との対応」）。
+- groupadmin にも同じ名前の `CandidateDialog`（7 列）があるが、部品は別（グループのメンバーの候補）で、共通の部品にはまとまっていない。
+- まとめた: 利用者の検索の形（C01 の Enter でだけ検索し件数を伝える・C02 の上限・C08 の閉じる・C09 の axe）は groupadmin の候補の Modal と同じ形だったため、共通のテスト `itBehavesAsUserCandidateDialog`（`src/shared/named-admin/testing/candidateDialogTests.tsx`）にし、`describe` の中から呼ぶ形にした（部品は機能ごとに別のまま。描き方は機能の側から渡す）。
+- 残した（まとめない）: C04〜C07（済みの印・足した結果ごとの扱い・グループのページ送り）は、groupadmin の候補の Modal と作りと確かめる組が違うため、機能の側に残した。
 
 ### 割り当て（`AssignmentPanel`・`useRoleAssignments`）
 
@@ -1008,7 +1015,7 @@
 - C13: `AssignmentPanel#has no accessibility violations with users, groups and a long email address` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03〜C07 の外したときの影響（失うか・次の作業ロール）は、`removalImpact` の C01〜C04 と同じ入力の組を画面を通して確かめる（C04 は `removalImpact` の C01、C03 は C02、C06 は C03）。画面の側は確かめの文の組み立てと、ロールを読めないときの縮退（C07）を確かめる価値があり「まとめる候補」。
+- 重複候補: C03〜C07 の外したときの影響（失うか・次の作業ロール）は、`removalImpact` の C01〜C04 と同じ入力の組を画面を通して確かめる（C04 は `removalImpact` の C01、C03 は C02、C06 は C03）。画面の側は確かめの文の組み立てと、ロールを読めないときの縮退（C07）を確かめる価値があり「まとめる候補」。→ 残した（まとめない）: 層が違い（関数と画面）、画面の側は確かめの文の組み立てを確かめるため。
 - 重複候補: C11 の OU-4.1 は `CandidateDialog` の C04 と同じ OU（部品の層）。C12 の済みの印も同じ。
 - 重複候補: C08 と C09 は場面（外す）が同じで答えだけが違う。groupadmin の詳細の C04・C05（`GROUP_NO_CHANGE`・`GROUP_BUSY`）と同じ形の確かめ。
 
@@ -1044,21 +1051,23 @@
 | OU | OU-1.1 | └ 要求の道を添えて1回だけ渡す | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |
 | OU | OU-1.2 | └ 画面の知らせは空で、汎用の失敗の文言・サーバーの文言を出さない | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |
 | OU | OU-1.3 | └ 汎用の失敗の文言を出さない |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |
-| OU | OU-1.4 | └ 読み込めない旨を出さない |   |   |   |   | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ |   |   |
+| OU | OU-1.4 | └ 読み込めない旨を出さない | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ |   |   |
 | OU | OU-2 | **[骨組みの中]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | OU | OU-2.1 | └ 権限なしの表示に置き換わり、見出しは画面の名前、一覧を出さない |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
 | OU | OU-3 | **[ACCESS_DENIED でない 403]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | OU | OU-3.1 | └ 権限の設定の一般の失敗として扱う |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01〜C04: `roleadmin 403 table#$name passes the 403 with $path once`（S3 list・S3 create・S3 rename・S3 delete）[UI] — `it.each` の行ごとに列を分けた
-- C05〜C08: 同上（S4 role・S4 schemas・S4 tables・S4 save）[UI]
-- C09〜C11: 同上（S5 add user・S5 assignments・S5 remove group）[UI]
-- C12: `roleadmin 403 table#replaces the list screen with the forbidden view inside the shell` [UI]
+- C01〜C04: `roleadmin 403 table#$name passes the 403 with $path once`（S3 list・S3 create・S3 rename・S3 delete）[UI] — 共通のテスト `itPassesNamedAdminListForbidden`（`src/shared/named-admin/testing/namedAdminListTests.tsx`）の `it.each` の行ごとに列を分けた
+- C05〜C08: `roleadmin 403 table#$name passes the 403 with $path once`（S4 role・S4 schemas・S4 tables・S4 save）[UI] — 詳細の側の `it.each` の行ごとに列を分けた
+- C09〜C11: `roleadmin 403 table#$name passes the 403 with $path once`（S5 add user・S5 assignments・S5 remove group）[UI] — 割り当ての側の `it.each` の行ごとに列を分けた
+- C12: `roleadmin 403 table#replaces the list screen with the forbidden view inside the shell` [UI] — 共通のテスト `itReplacesNamedAdminListWithForbiddenView`
 - C13: `roleadmin 403 table#treats a 403 without ACCESS_DENIED as a general failure of the panel` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: なし。決まりで必要な権限ごとの 403 の表のため、消す候補にしない。C01〜C04（一覧の側）は `useNamedAdminList` の 403 の扱いで、groupadmin の 403 の表の C01〜C03 と同じ形（ロールは名前の変更を足して4行）。共通のテストへ `describe.each` で移す「まとめる候補」。C12 は groupadmin の C08 と同じ形。
+- 重複候補: なし。決まりで必要な権限ごとの 403 の表のため、消す候補にしない。
+- まとめた: C01〜C04（一覧の側）は `useNamedAdminList` の 403 の扱いで、groupadmin の 403 の表の一覧の側と同じ形だったため、共通のテスト `itPassesNamedAdminListForbidden` にし、C12 は共通のテスト `itReplacesNamedAdminListWithForbiddenView` にした（groupadmin にも名前の変更の行を足し、両機能で4行にそろえた）。共通の確かめは両機能の確かめを合わせたもので、C01〜C04 は読み込めない旨を出さないこと（OU-1.4）も確かめるようになった。useAdminForbidden の記録は、`vi.mock` がファイルごとのため、テストのファイルの側に置いて共通のテストへ渡す。
+- 詳細（S4）・割り当て（S5）の側と C13 はロールに固有のため、機能の側に残した。
 - C07（テーブルの段）は、共有の木が自分の「読み込めませんでした」を出すため OU-1.4 を確かめない（テストのコメントのとおり、骨組みの中では画面全体が置き換わる）。
 - 抜け漏れ: 権限の設定の「設定を消す」（clear）、カラムの段、グループを足す、利用者を外すの 403 は、この表に無い。[要確認: 道ごとに要るか]
 
@@ -1081,37 +1090,39 @@
 | OU | OU-1.1 | └ 見出し・ページ送り・メニュー・確かめ・閉じる・使用中の件数の文が英語で、部品の日本語の既定が出ない（名前を除く） | ◯ |   |   |   |
 | OU | OU-1.2 | └ スキーマの設定の見出しと Select の名前が英語で、対象の名前は訳さない |   | ◯ |   |   |
 | OU | OU-1.3 | └ 割り当てと候補の Modal の文が英語（見つからない旨を含む） |   |   | ◯ |   |
+| OU | OU-1.4 | └ 作成の Modal の名前の誤りの文言が英語（`role="alert"`） | ◯ |   |   |   |
 | OU | OU-2 | **[漏えい]** |   |   |   |   |
 | OU | OU-2.1 | └ console に何も出さず、ブラウザの保存に書かず、URL に検索の文字が入らない |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `roleadmin in English and without leaks#shows the role list, its pager, menu and dialogs in English` [UI] — 一連の操作を1列にした
+- C01: `roleadmin in English and without leaks#shows the list, its pager, menu and dialogs in English` [UI] — 一連の操作を1列にした。共通のテスト `itShowsNamedAdminListInEnglish`（`src/shared/named-admin/testing/namedAdminListTests.tsx`）
 - C02: `roleadmin in English and without leaks#shows the permission settings in English, keeping the target names` [UI]
 - C03: `roleadmin in English and without leaks#shows the assignments and the candidate dialog in English` [UI]
 - C04: `roleadmin in English and without leaks#writes nothing to the console or browser storage and keeps search text out of the URL` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 の一覧の側の英語は `NamedAdminListPage` などの共通の部品の文言で、groupadmin の英語の表の C01 と同じ形。共通のテストで回すなら、設定ごとの期待の文言を渡す「まとめる候補」。行の操作の英語の名前は行の操作の表の C05 とも重なる。
+- まとめた: C01 の一覧の側の英語は `NamedAdminListPage` などの共通の部品の文言で、groupadmin の英語の表の C01 と同じ形だったため、共通のテスト `itShowsNamedAdminListInEnglish` にし、ロールの違い（見出し・使用中の知らせの数の文）を渡して流す形にした。共通の確かめは両機能の確かめを合わせたもの（OU-1.4 の名前の誤りの文言を足した）。行の操作の英語の名前は行の操作の表の C05 とも重なる（部品だけと一覧の中で描く場所が違うため残した）。
+- 名前だけを除いて日本語が無いことを確かめる補助（`expectEnglishOnly`）は、groupadmin と同じ写しを持っていたため、共通の補助（`src/shared/named-admin/testing/namedAdminTestProfile.ts`）にまとめた。
 - C04 の漏えいの確かめは割り当ての画面にだけあり、一覧・権限の設定の操作の後の console・保存は確かめていない（groupadmin も詳細の画面だけ）。[要確認: 一覧の側にも要るか]
 
 ## groupadmin との対応
 
-roleadmin の表のうち、IN・OU の組が groupadmin（`docs/pcl/frontend/groupadmin.md`）の表と同じ形のものを並べます。左の列の表は、共通の部品（`src/shared/named-admin/`）か同じ作りの部品を確かめており、ロールとグループの設定（data-testid の接頭辞・道・code の名前・期待の文言）を渡す1つの `describe.each` にまとめる候補です。アクセシビリティの確かめと 403 の表は決まりで必要なため、まとめても設定ごとに残す「まとめる候補」です。
+roleadmin の表のうち、IN・OU の組が groupadmin（`docs/pcl/frontend/groupadmin.md`）の表と同じ形のものを並べます。左の列の表は、共通の部品（`src/shared/named-admin/`）か同じ作りの部品を確かめています。段4で、共通の部品の表と、一覧の側の 403・英語・候補の Modal の検索の形を、共通のテスト（`src/shared/named-admin/testing/`）にまとめました（「段4の結果」の列）。共通のテストは、各機能のテストのファイルが機能の違い（`testing/roleAdminProfile.tsx`・`testing/groupAdminProfile.tsx`）を渡して呼び、両機能に同じテストが流れます。アクセシビリティの確かめと 403 の表は、まとめた後も機能ごとに流れます。
 
-| roleadmin の表（列） | groupadmin の表（列） | 同じ形の列 | 違い | まとめ方の案 |
+| roleadmin の表（列） | groupadmin の表（列） | 同じ形の列 | 違い | まとめ方の案と段4の結果 |
 |---|---|---|---|---|
-| ロールの作成・名前の変更の Modal（10 列） | グループの作成・名前の変更の Modal（10 列） | C01〜C11（C04 は両方とも段3で消した）がそれぞれ同じ順で対応 | 文言（「同じ名前のロール」など）と接頭辞だけ | `NamedAdminNameDialog` の共通のテストへ移し、設定ごとに回す。境界（C01〜C07）は共通の検査の関数（`shared/validation/validateAdminName`）に任せ、Modal では代表に絞る |
-| ロールの削除の確かめ（6 列） | グループの削除の確かめ（6 列） | C01〜C06 が同じ順で対応 | 文言と接頭辞だけ | `NamedAdminDeleteDialog` の共通のテストへ |
-| ロールの一覧の行の操作（9 列） | グループの一覧の行の操作（9 列） | C01〜C09 が同じ順で対応 | 詳細の道（`/admin/roles/<id>`・`/admin/groups/<id>`）と接頭辞 | `NamedAdminRowActions` の共通のテストへ。名前の組み立て（C04〜C06・C08）は共通の関数（`shared/row-actions/rowActionsName`）に任せる |
-| ロールの一覧（読み込みと表示）（12 列） | グループの一覧（読み込みと表示）（12 列） | C01〜C12 が同じ順で対応 | 数の列（利用者・グループ／メンバー・ロール）と文言 | `NamedAdminListPage`・`useNamedAdminList` の共通のテストへ |
-| ロールの一覧（作成・名前の変更・削除）（11 列） | グループの一覧（作成・名前の変更・削除）（11 列） | C01〜C11 が同じ順で対応 | code の名前（`ROLE_*`・`GROUP_*`）、使用中の旨に割り当てへのリンクを添えるのはロールだけ（C09・C10 の OU-3.5・OU-3.6） | 共通のテストへ。リンクの有無は設定の値として渡す |
-| 一覧・詳細・割り当ての 403 の表の C01〜C04（一覧の側）と C12 | 一覧と詳細の 403 の表の C01〜C03 と C08 | 一覧を読む・作る・削除する・骨組みの中の置き換え | ロールは一覧からの名前の変更（C03）も持つ。グループは詳細からの名前の変更（C05）を持つ | 一覧の側を共通のテストへ移し、名前の変更の行を両方にそろえる（groupadmin の要確認と同じ点） |
-| 英語の表示と漏えいの横断の C01（一覧の側） | 英語の表示と漏えいの横断の C01 | 一覧・ページ送り・メニュー・削除の確かめ・名前の Modal の英語 | 期待の文言 | 設定ごとに期待の文言を渡して共通のテストで回す |
-| 失敗の文言の鍵（21 列）と使用中の件数（5 列） | 失敗の文言の鍵と使用中の数（17 列） | code × 場面から鍵への写し、detail・title で変わらない、知らない code・通信の誤りは汎用、使用中の件数は整数のときだけ読む | code と場面の組（ロールは保存・戻す・割り当ての場面を持つ）。機能ごとの関数 | 関数は機能ごとのため、`it.each` の表の形をそろえる程度（共通のテストにする利点は小さい） |
-| 登録（13 列） | 登録（12 列） | 道 × ログインの状態の判定、サイドバー（管理者だけ）、文言の ja・en の一致と差し込みの名前・タグなし | 道の数（ロール 3・グループ 2）、サイドバーの順の値（240・250）。groupadmin は検査の確かめを別の列に分けている | roletransfer も含めた登録の共通のテストを `describe.each` で回す |
-| 候補の Modal（8 列） | メンバーの候補の Modal（7 列） | Enter で前後の空白を除いて探し件数を伝える（C01）、254 コードポイントの上限（C02）、済みの印（C04）、閉じる（C08）、axe（C09） | 部品は別（共通の部品にまとまっていない）。ロールはグループのページ送り・相手がいない・失敗からの再試行を持つ | 部品をまとめるまでは対応を記録するだけ。上限は共通の検査の関数に任せる |
-| 割り当ての C08・C09（外して `ROLE_NO_CHANGE`・`GROUP_BUSY`） | グループの詳細（メンバーと名前の操作）の C04・C05 | 既に外れている旨・重なりで読み直さない | 部品は別 | 対応を記録するだけ |
-| ロールの詳細の枠の C02〜C06（道の ID が正の整数でない） | グループの詳細（表示と読み込み）の C02〜C04 | 無い旨を出し、何も読まない | ロールは小数・桁あふれを足している | 道の ID の判定の関数が共通なら、その関数のテストに境界を任せる [要確認: 判定の関数が共通か] |
+| ロールの作成・名前の変更の Modal（10 列） | グループの作成・名前の変更の Modal（10 列） | C01〜C11（C04 は両方とも段3で消した）がそれぞれ同じ順で対応 | 文言（「同じ名前のロール」など）と接頭辞だけ | まとめた: `describeNamedAdminNameDialog`。境界（C01〜C07）を Modal で代表に絞る案は、Modal で確かめる IN が減るため残した |
+| ロールの削除の確かめ（6 列） | グループの削除の確かめ（6 列） | C01〜C06 が同じ順で対応 | 文言と接頭辞だけ | まとめた: `describeNamedAdminDeleteDialog` |
+| ロールの一覧の行の操作（9 列） | グループの一覧の行の操作（9 列） | C01〜C09 が同じ順で対応 | 詳細の道（`/admin/roles/<id>`・`/admin/groups/<id>`）と接頭辞 | まとめた: `describeNamedAdminRowActions`（C05・C06 は `it.each` の2行）。名前の組み立てを関数に任せる案は、部品で確かめる IN が減るため残した |
+| ロールの一覧（読み込みと表示）（12 列） | グループの一覧（読み込みと表示）（12 列） | C01〜C12 が同じ順で対応 | 数の列（利用者・グループ／メンバー・ロール）と文言 | まとめた: `describeNamedAdminListPage` |
+| ロールの一覧（作成・名前の変更・削除）（11 列） | グループの一覧（作成・名前の変更・削除）（11 列） | C01〜C11 が同じ順で対応 | code の名前（`ROLE_*`・`GROUP_*`）、使用中の旨に割り当てへのリンクを添えるのはロールだけ（C09・C10 の OU-3.5・OU-3.6） | まとめた: `describeNamedAdminListPage`。リンクの有無は機能の違い（`inUse.linkHref`）として渡す |
+| 一覧・詳細・割り当ての 403 の表の C01〜C04（一覧の側）と C12 | 一覧と詳細の 403 の表の C01〜C03 と C08 | 一覧を読む・作る・削除する・骨組みの中の置き換え | ロールは一覧からの名前の変更（C03）も持つ。グループは詳細からの名前の変更（C05）を持つ | まとめた: `itPassesNamedAdminListForbidden`・`itReplacesNamedAdminListWithForbiddenView`。名前の変更の行を両方にそろえた（groupadmin に1行足した） |
+| 英語の表示と漏えいの横断の C01（一覧の側） | 英語の表示と漏えいの横断の C01 | 一覧・ページ送り・メニュー・削除の確かめ・名前の Modal の英語 | 期待の文言 | まとめた: `itShowsNamedAdminListInEnglish`（両機能の確かめを合わせた） |
+| 失敗の文言の鍵（21 列）と使用中の件数（5 列） | 失敗の文言の鍵と使用中の数（17 列） | code × 場面から鍵への写し、detail・title で変わらない、知らない code・通信の誤りは汎用、使用中の件数は整数のときだけ読む | code と場面の組（ロールは保存・戻す・割り当ての場面を持つ）。機能ごとの関数 | 残した: 関数が機能ごとに別で、code と場面の組も違うため（共通のテストにする利点は小さい） |
+| 登録（13 列） | 登録（12 列） | 道 × ログインの状態の判定、サイドバー（管理者だけ）、文言の ja・en の一致と差し込みの名前・タグなし | 道の数（ロール 3・グループ 2）、サイドバーの順の値（240・250）。groupadmin は検査の確かめを別の列に分けている | 残した: 道・サイドバーの順・並べる相手が違い、roletransfer など段4のほかの担当の機能と合わせて決めるため |
+| 候補の Modal（8 列） | メンバーの候補の Modal（7 列） | Enter で前後の空白を除いて探し件数を伝える（C01）、254 コードポイントの上限（C02）、済みの印（C04）、閉じる（C08）、axe（C09） | 部品は別（共通の部品にまとまっていない）。ロールはグループのページ送り・相手がいない・失敗からの再試行を持つ | まとめた（一部）: 検索・上限・閉じる・axe を `itBehavesAsUserCandidateDialog` にした。済みの印・足した後・ページ送りは作りが違うため残した |
+| 割り当ての C08・C09（外して `ROLE_NO_CHANGE`・`GROUP_BUSY`） | グループの詳細（メンバーと名前の操作）の C04・C05 | 既に外れている旨・重なりで読み直さない | 部品は別 | 残した: 部品が別で、共通の部品にまとまっていないため |
+| ロールの詳細の枠の C02〜C06（道の ID が正の整数でない） | グループの詳細（表示と読み込み）の C02〜C04 | 無い旨を出し、何も読まない | ロールは小数・桁あふれを足している | 残した: 画面ごとに `it.each` で既にまとまっており、境界を関数に任せる案は画面で確かめる IN が減るため [要確認: 判定の関数が共通か] |
 
 - groupadmin の側の対応する列の番号は `docs/pcl/frontend/groupadmin.md` の各表に従います（どちらも同じテストの順に列を振っているため、共通の部品の5つの表は列の番号がそのまま対応します）。
-- 共通の部品（`src/shared/named-admin/`）には、今は自分のテストがありません。共通のテストへ移すときは、ロールとグループの両方の設定で回し、どちらか一方だけの振る舞い（ロールの使用中のリンクなど）は設定の値で切り替えます。
+- 共通の部品（`src/shared/named-admin/`）の振る舞いは、段4から共通のテスト（`src/shared/named-admin/testing/`）が確かめます。共通のテストは `src/shared/` の決まり（`src/app/` と機能を読まない）に従い、機能の側（各機能の `testing/` の違いの定義）から描き方・部品の包み・見本・差し替えた API・期待の文言を受け取ります。どちらか一方だけの振る舞い（ロールの使用中のリンクなど）は、違いの値（`inUse.linkHref`）で切り替えます。

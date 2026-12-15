@@ -268,26 +268,4 @@ class RoleStoreKeyGuardIT {
                         "SELECT COUNT(*) FROM work_role_selections WHERE user_id = ?", Integer.class, userId))
                 .isZero();
     }
-
-    @Test
-    @DisplayName("saving the work role inserts the first time and updates the row afterwards")
-    void saveSelection() {
-        long first = roles.role(RoleFixtures.uniqueName("保存の一"));
-        long second = roles.role(RoleFixtures.uniqueName("保存の二"));
-        long userId = groups.user("保存 確かめ二郎");
-
-        assertThat(withoutLock(first, (store, role) -> store.saveWorkRoleSelection(userId, first, NOW)))
-                .isEqualTo(new RoleStoreOutcome.Done<>(null));
-        assertThat(withoutLock(
-                        second, (store, role) -> store.saveWorkRoleSelection(userId, second, NOW.plusSeconds(5))))
-                .isEqualTo(new RoleStoreOutcome.Done<>(null));
-
-        assertThat(jdbc.queryForList("SELECT role_id, updated_at FROM work_role_selections WHERE user_id = ?", userId))
-                .singleElement()
-                .satisfies(row -> {
-                    assertThat(row).containsEntry("ROLE_ID", second);
-                    assertThat(((OffsetDateTime) row.get("UPDATED_AT")).toInstant())
-                            .isEqualTo(NOW.plusSeconds(5));
-                });
-    }
 }

@@ -65,8 +65,8 @@ class TargetDbStartupIT {
     @TempDir
     Path tempDir;
 
-    /** 7つの項目を指定して起動する（null の項目は空の値にする）。 */
-    private static ConfigurableApplicationContext start(Path dir, Map<String, String> target) {
+    /** 対象DB の9つの項目（書き込みの資格情報を含む）を指定して起動する（無い項目は空の値にする）。 */
+    static ConfigurableApplicationContext start(Path dir, Map<String, String> target) {
         List<String> args = new ArrayList<>();
         args.add("--spring.datasource.url=" + TestDatabase.url(dir));
         args.add("--server.port=0");
@@ -103,7 +103,7 @@ class TargetDbStartupIT {
         assertThat(HttpTestClient.json(health)).containsOnlyKeys("status").containsEntry("status", "UP");
     }
 
-    private static String jdbcUrl(DataSource dataSource) throws SQLException {
+    static String jdbcUrl(DataSource dataSource) throws SQLException {
         return dataSource.unwrap(HikariDataSource.class).getJdbcUrl();
     }
 

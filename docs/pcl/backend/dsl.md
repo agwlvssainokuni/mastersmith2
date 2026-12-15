@@ -56,16 +56,20 @@
 
 ## 重複候補の要約
 
-- 表は 19 枚、列は 231 列（段3で1列を消した）。`重複候補` の記述は 35 件（「なし」とした 5 件を含む）。dsl のテストはほとんどが Unit で、重複の多くは「部品のテスト」と「部品をつないだ口のテスト」（`DefaultDslReaderTest`・`SafeYamlReaderTest`）が同じ入力を確かめ直す形。
+- 表は 19 枚、列は 230 列（段3と段4で1列ずつを消した）。`重複候補` の記述は 35 件（「なし」とした 5 件を含む）。dsl のテストはほとんどが Unit で、重複の多くは「部品のテスト」と「部品をつないだ口のテスト」（`DefaultDslReaderTest`・`SafeYamlReaderTest`）が同じ入力を確かめ直す形。
 - 同じ層で IN・OU がほぼ同じで、整理の効果がはっきりしているもの:
   1. `SafeYamlReaderTest#aliasExplosionWithDslLimits` と `#aliasExplosionWithSmallLimits`（SafeYamlReader の C14・C15）。同じ入力・同じ OU（種類と 5 秒）で上限の値だけが違い、どの上限で止まったかを確かめない → 片方は消す候補。段3で C15 を消した（どちらも展開の節の数の上限の同じ枝で止まる）。
-  2. `DslSemanticValidatorTest#depthCheckCanBeLeftOut`（指定なしの部分）と `#menuDepthBoundary`（深さ 6）（DslSemanticValidator（メニューとスキーマの数）の C12・C08）→ まとめる候補。
-  3. `DefaultDslReaderTest` の内容の誤りの列（`#schemaCountZeroOneTwo`・`#duplicateSchemaAndTableNames`・`#menuPairToMissingTarget`・`#menuDepthBoundary`）と、部品の `DslSemanticValidatorTest#schemaCount`・`#menuUnknownSchema`・`#menuUnknownTable`・`#menuDepthBoundary`、`SafeYamlParserTest#duplicateSchemaIsRejected`。口のテストを代表の1件に絞る候補。
-  4. `SafeYamlParserTest#recursiveAliasIsRejected`・`#aliasExplosionStopsQuickly`・`#tagsAreRejected`・`#malformedYamlIsSyntaxError` と、`SafeYamlReaderTest#recursiveAlias`・`#aliasExplosionWithDslLimits`・`#tagIsRejected`・`#rejectionHasNoComponentText`。入力が同じで、口の側は種類の写しが加わるだけ → まとめる候補。
-  5. `SafeYamlReaderTest#syntaxErrors`（YAML の誤りの部分）と `#rejectionHasNoComponentText`（同じ入力を含む）→ まとめる候補。
-- そのほかの小さいもの: `DslSchemaValidatorTest#validSamplePasses` と `#unsignedTypeNamesPass`（後者が見本そのままも確かめる）、`DslModelToStringTest#modelWithoutMenus` と `#toStringHidesNamesAndLabels`、`PatternCheckerTest` と `DslSemanticValidatorTest#patterns`（同じ長さの境界）。
+  2. `DslSemanticValidatorTest#depthCheckCanBeLeftOut`（指定なしの部分）と `#menuDepthBoundary`（深さ 6）（DslSemanticValidator（メニューとスキーマの数）の C12・C08）→ まとめる候補。段4: 残した（まとめない。下の「段4の扱い」）。
+  3. `DefaultDslReaderTest` の内容の誤りの列（`#schemaCountZeroOneTwo`・`#duplicateSchemaAndTableNames`・`#menuPairToMissingTarget`・`#menuDepthBoundary`）と、部品の `DslSemanticValidatorTest#schemaCount`・`#menuUnknownSchema`・`#menuUnknownTable`・`#menuDepthBoundary`、`SafeYamlParserTest#duplicateSchemaIsRejected`。口のテストを代表の1件に絞る候補。段4: 残した（まとめない。下の「段4の扱い」）。
+  4. `SafeYamlParserTest#recursiveAliasIsRejected`・`#aliasExplosionStopsQuickly`・`#tagsAreRejected`・`#malformedYamlIsSyntaxError` と、`SafeYamlReaderTest#recursiveAlias`・`#aliasExplosionWithDslLimits`・`#tagIsRejected`・`#rejectionHasNoComponentText`。入力が同じで、口の側は種類の写しが加わるだけ → まとめる候補。段4: 残した（まとめない。下の「段4の扱い」）。
+  5. `SafeYamlReaderTest#syntaxErrors`（YAML の誤りの部分）と `#rejectionHasNoComponentText`（同じ入力を含む）→ まとめる候補。段4: 残した（まとめない。下の「段4の扱い」）。
+- そのほかの小さいもの: `DslSchemaValidatorTest#validSamplePasses` と `#unsignedTypeNamesPass`（後者が見本そのままも確かめる）、`DslModelToStringTest#modelWithoutMenus` と `#toStringHidesNamesAndLabels`、`PatternCheckerTest` と `DslSemanticValidatorTest#patterns`（同じ長さの境界）。段4: `validSamplePasses` は消した。ほかは残した（まとめない。下の「段4の扱い」）。
 - 段3の扱い: 1 の C15 だけを消した。2〜5 とそのほかの小さいものは、PCL が「まとめる候補」とした組のため残した（段4で扱う）。`DslSchemaValidatorTest#validSamplePasses` は `#unsignedTypeNamesPass` の最後の確かめに完全に含まれ、確かめを足さずに消せる。
 - 性質ベースのテストと Unit の同じ組（まとめる候補にとどめる）: MenuDepth（上限内はそのまま・空のまとまりを上へ落とす）、SafeYamlParser（1行の長さの上限内・上限超え）。
+- 段4の扱い（確かめる中身を減らさずに、同じ形のテストをまとめた）:
+  - 消した: `DslSchemaValidatorTest#validSamplePasses`（`#unsignedTypeNamesPass` が同じ見本を同じ部品に通し、誤り0件を確かめるため完全に含む）。
+  - まとめた: `SafeYamlParserTest#duplicateKeyIsRejected`・`#duplicateSchemaIsRejected`・`#duplicateColumnIsRejected` → `#duplicateKeyIsRejected`（`@MethodSource` の3行。重複キーの確かめ（`project.md` の Mandated）は3行とも残し、文言の鍵と埋める値を3行とも確かめる）。
+  - 残した（まとめない）: 2〜5 とそのほかの小さいもの、性質ベースのテストと Unit の組。どれも、テストのクラス・対象（部品と口）・層が違うか、片方の確かめを消す・移す形で、段4のまとめ方（データだけが違う同じ形・同じ文脈のクラス・補助の写し）に当たらない。DSL の上限・タグ・重複キーの確かめ（`project.md` の Mandated）は減らさない。理由は各表の変換メモに書いた。
 - `SafeYamlReaderSecretLeakIT` は機能ごとの SecretLeakIT の決まりで必要なため、Unit の `#toStringHasNoContent` と同じ入力でも整理の対象にしない。
 
 ---
@@ -117,7 +121,7 @@
 - C10: `DslResultTypesTest#excerptCutsTo100Characters`（サロゲートペア） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C03 は「位置と値のある誤りを作れる」が重なる（OU-1.1）。C01 は文字列化で値が伏せられることも確かめるため、C03 の生成の確かめは C01 にまとめる候補（小さい）。
+- 重複候補: C01 と C03 は「位置と値のある誤りを作れる」が重なる（OU-1.1）。C01 は文字列化で値が伏せられることも確かめるため、C03 の生成の確かめは C01 にまとめる候補（小さい）。 残した（まとめない）: テストのクラスと確かめ（文字列化で伏せる・位置の検証）が違い、C03 の生成の確かめを消す形は段4のまとめ方に当たらない。
 - 値を伏せる確かめ（C01・C02）は、個人に関する値・利用者の値を `TraceAspect` のログに出さない決まり（Code Style）の裏付けのため、消す候補にしない。
 - 桁だけあり（行が null）の組は確かめていない（`[要確認: 桁だけの誤りも拒否されるか]`）。
 
@@ -175,7 +179,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C03 と C10（誤り0件の Invalid を拒否）は型が違う同じ決まり。どちらも型ごとの検証のため重複ではない。
 - 重複候補: C04 と C13（ハッシュの食い違いを拒否）も型が違う同じ決まり。重複ではない。
-- 重複候補: C16・C17 は、`DslModelToStringTest#toStringHidesNamesAndLabels`（DslModel の表の C14）の結果が包む型にも及ぶことを確かめる。包む型の toString が record の既定でモデルの toString に任せる限り同じ結果になるため、まとめる候補（小さい）。
+- 重複候補: C16・C17 は、`DslModelToStringTest#toStringHidesNamesAndLabels`（DslModel の表の C14）の結果が包む型にも及ぶことを確かめる。包む型の toString が record の既定でモデルの toString に任せる限り同じ結果になるため、まとめる候補（小さい）。 残した（まとめない）: 包む型ごとに文字列化を確かめるもので、対象の型が違う。片方を消す形は段4のまとめ方に当たらない。
 - C12（`ActiveDsl.of(null)` → Absent）と C14（`new ActiveDsl.Present(null, …)` → NullPointerException）は、同じ「モデルが null」でも入口が違う。
 
 ### DslModel と部品の値（生成の検証・不変・表の探し方・文字列化）
@@ -249,7 +253,7 @@
 - C21: `DslModelTest#tableRefAndSchemaRequireValues`（同値） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: なし（同じ IN・OU の組の列は無い）。C14 と C15 はどちらも toString だが、C15 はメニュー0件の数え方だけを見る。C15 は C14 にまとめる候補（小さい）。
+- 重複候補: なし（同じ IN・OU の組の列は無い）。C14 と C15 はどちらも toString だが、C15 はメニュー0件の数え方だけを見る。C15 は C14 にまとめる候補（小さい）。 残した（まとめない）: C15 はメニュー0件の数え方だけ、C14 は名前と表示名を伏せることを見る別の確かめで、データだけが違う同じ形ではない。
 - C13 は1つのメソッドで十数個の部品を確かめる。部品ごとに列を分けると 15 列になり、すべて「必須の欠け → 例外」の同じ OU のため1列にした。部品ごとの決まりの抜けを探すときはテストのコードを見る。
 - 名前と表示名を伏せる確かめ（C14）は、TraceAspect のログに名前を出さない決まりの裏付け。
 
@@ -327,9 +331,9 @@
 - C12: `MenuDepthPropertyTest#withinLimitIsUnchanged` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04（Unit）と C12（Prop）は「上限内の木はそのまま・件数 0」の同じ組。性質ベースのテストは決まりで必要なため、まとめる候補（Unit は具体例として残してよい）。
+- 重複候補: C04（Unit）と C12（Prop）は「上限内の木はそのまま・件数 0」の同じ組。性質ベースのテストは決まりで必要なため、まとめる候補（Unit は具体例として残してよい）。 残した（まとめない）: 層（Unit と Prop）が違い、性質ベースのテストは決まりで必要。Unit は具体例として残す。
 - 重複候補: C05 の OU-3.5 と C08（Prop）は「落とした後は上限以下」で重なる。C05 は5段目の表が残ることも確かめるため価値の差がある。
-- 重複候補: C06 と C11（Prop）は「空のまとまりを上へ落とす」で重なる。C06 は件数の具体の値を確かめる。まとめる候補（消す候補ではない）。
+- 重複候補: C06 と C11（Prop）は「空のまとまりを上へ落とす」で重なる。C06 は件数の具体の値を確かめる。まとめる候補（消す候補ではない）。 残した（まとめない）: 層（Unit と Prop）が違い、C06 は件数の具体の値を確かめる。
 - C08 は OU-2.1（落とした後の overDepth が空）も確かめる。
 
 ---
@@ -401,8 +405,8 @@
 - C16: `SafeYamlParserPropertyTest#oneLineOverTheLimitIsAlwaysRejected` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C09・C11（上限内は読める）と C15（Prop）は「上限内の行は長さで拒否しない」で重なる。C10・C12（上限超え）と C16（Prop）も「上限超えの行は SIZE_LIMIT・その行」で重なる。性質ベースのテストは決まりで必要なため、まとめる候補にとどめる（Unit は桁の具体の値も確かめる）。
-- 重複候補（表をまたぐ）: この表の C01〜C08 は、上の口 `SafeYamlReader` の表（service）の深さ・別名・展開・再帰・1行の長さの列と同じ入力の形。SafeYamlReader は上限の値を小さく与え、拒否の種類を `SafeYamlRejectionKind` に写すことを確かめるため、層は同じ Unit でも対象が違う。`SafeYamlParserTest#recursiveAliasIsRejected` と `SafeYamlReaderTest#recursiveAlias`、`#aliasExplosionStopsQuickly` と `SafeYamlReaderTest#aliasExplosionWithDslLimits` は入力がほぼ同じで、写しの確かめ以外は重なる → まとめる候補。
+- 重複候補: C09・C11（上限内は読める）と C15（Prop）は「上限内の行は長さで拒否しない」で重なる。C10・C12（上限超え）と C16（Prop）も「上限超えの行は SIZE_LIMIT・その行」で重なる。性質ベースのテストは決まりで必要なため、まとめる候補にとどめる（Unit は桁の具体の値も確かめる）。 残した（まとめない）: 層（Unit と Prop）が違い、性質ベースのテストは決まりで必要（`project.md` の Mandated の上限の確かめ）。
+- 重複候補（表をまたぐ）: この表の C01〜C08 は、上の口 `SafeYamlReader` の表（service）の深さ・別名・展開・再帰・1行の長さの列と同じ入力の形。SafeYamlReader は上限の値を小さく与え、拒否の種類を `SafeYamlRejectionKind` に写すことを確かめるため、層は同じ Unit でも対象が違う。`SafeYamlParserTest#recursiveAliasIsRejected` と `SafeYamlReaderTest#recursiveAlias`、`#aliasExplosionStopsQuickly` と `SafeYamlReaderTest#aliasExplosionWithDslLimits` は入力がほぼ同じで、写しの確かめ以外は重なる → まとめる候補。 残した（まとめない）: テストのクラスと対象（部品 `SafeYamlParser` と口 `SafeYamlReader`）が違い、口の側は上限の値の渡し方と種類の写しを確かめる。DSL の上限の確かめ（`project.md` の Mandated）のため減らさない。
 - 大きさ（バイト数）の上限は、この表のテストでは確かめていない（SafeYamlReader の表で確かめる）。
 
 ### SafeYamlParser（タグ・重複キー・構文・文字コード・空の文書）
@@ -451,9 +455,9 @@
 
 #### 2. 列とテストの対応表
 - C01〜C06: `SafeYamlParserTest#tagsAreRejected`（引数の6件） [Unit]
-- C07: `SafeYamlParserTest#duplicateKeyIsRejected` [Unit]
-- C08: `SafeYamlParserTest#duplicateSchemaIsRejected` [Unit]
-- C09: `SafeYamlParserTest#duplicateColumnIsRejected` [Unit]
+- C07: `SafeYamlParserTest#duplicateKeyIsRejected`（`@MethodSource` の行「a table of the tables map」） [Unit]
+- C08: `SafeYamlParserTest#duplicateKeyIsRejected`（同じく「a schema of the schemas map」。もとの `duplicateSchemaIsRejected`） [Unit]
+- C09: `SafeYamlParserTest#duplicateKeyIsRejected`（同じく「a column of the columns map」。もとの `duplicateColumnIsRejected`） [Unit]
 - C10〜C14: `SafeYamlParserTest#malformedYamlIsSyntaxError`（引数の5件） [Unit]
 - C15: `SafeYamlParserTest#invalidEncodingIsSyntaxError` [Unit]
 - C16: `SafeYamlParserTest#collectionKeyIsSyntaxError` [Unit]
@@ -465,8 +469,8 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01〜C06 は同じ OU で、タグの形だけが違う。どれも別の読み方の経路（グローバル・ローカル・特定しない・逐語）のため、引数として残す価値がある。
-- 重複候補: C07・C08・C09 は同じ OU（DUPLICATE_KEY）で対応表の段だけが違う。path の作り方を段ごとに確かめるため重複ではないが、C08 と C09 は C07 にまとめる候補（小さい）。
-- 重複候補（表をまたぐ）: C04（`!!str`）・C03（`!custom`）は `SafeYamlReaderTest#tagIsRejected` の引数と同じ入力。C10・C12・C13・C14 は `SafeYamlReaderTest#rejectionHasNoComponentText` の入力と同じ。C15 は `SafeYamlReaderTest#syntaxErrors`（UTF-8 でない）と同じ入力。SafeYamlReader は種類の写しを確かめる差があり、まとめる候補。
+- まとめた: C07・C08・C09 は同じ OU（DUPLICATE_KEY）で対応表の段だけが違う同じ形のため、`@MethodSource` の3行の `#duplicateKeyIsRejected` にまとめた（段4）。path の作り方は段ごとの行で確かめる。もと C07 だけが見ていた文言の鍵と埋める値（キーの名前）は、3行とも確かめる。
+- 重複候補（表をまたぐ）: C04（`!!str`）・C03（`!custom`）は `SafeYamlReaderTest#tagIsRejected` の引数と同じ入力。C10・C12・C13・C14 は `SafeYamlReaderTest#rejectionHasNoComponentText` の入力と同じ。C15 は `SafeYamlReaderTest#syntaxErrors`（UTF-8 でない）と同じ入力。SafeYamlReader は種類の写しを確かめる差があり、まとめる候補。 残した（まとめない）: テストのクラスと対象が違い、口の側は種類の写しを確かめる。タグの拒否（`project.md` の Mandated）の確かめのため減らさない。
 - 利用者が投入する DSL を信頼できない入力として扱う決まり（タグと任意の型の拒否・重複キーの誤り）の裏付けのため、C01〜C09 は消す候補にしない。
 
 ### YamlTreeConverter・JsonPointers（JSON の形と位置の対応表）
@@ -542,47 +546,46 @@
 - C07: `PatternCheckerTest#interruptedIsInvalid` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補（表をまたぐ）: C02・C03・C04 は `DslSemanticValidatorTest#patterns`（DslSemanticValidator（参照・値）の C09〜C11）と同じ入力の形。意味の検証の側は、判定を誤りの文言の鍵と path に写すことを確かめるため、まとめる候補（消す候補ではない）。
+- 重複候補（表をまたぐ）: C02・C03・C04 は `DslSemanticValidatorTest#patterns`（DslSemanticValidator（参照・値）の C09〜C11）と同じ入力の形。意味の検証の側は、判定を誤りの文言の鍵と path に写すことを確かめるため、まとめる候補（消す候補ではない）。 残した（まとめない）: テストのクラスと対象（判定の部品と意味の検証の写し）が違う。
 - 時間の上限の値（100ms）は `DslResultTypesTest#formatLimits` で固定している。
 
 ### DslSchemaValidator（同梱の JSON Schema による構文の検証）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[DSL の文書]** | | | | | | | | | | | | | | |
-| IN | IN-1.1 | └ 正しい見本 | ◯ | ◯ | | | | | | | | | | | | |
-| IN | IN-1.2 | └ 型の名前に `int unsigned` などの符号なし | | ◯ | | | | | | | | | | | | |
-| IN | IN-1.3 | └ 必須の項目の欠けと型の誤り（2件） | | | ◯ | | | | | | | | | | | |
-| IN | IN-1.4 | └ 接続の項目（url・username・password）を根と表に書く | | | | ◯ | | | | | | | | | | |
-| IN | IN-1.5 | └ 列挙の値に 150 文字の値 | | | | | ◯ | | | | | | | | | |
-| IN | IN-1.6 | └ 数の下限・上限、並びの最小の個数、文字の最小の長さ、許さない組の違反 | | | | | | ◯ | | | | | | | | |
-| IN | IN-1.7 | └ DSL の中の `$ref`（外部の URL を指す） | | | | | | | ◯ | | | | | | | |
-| IN | IN-1.8 | └ 版 1 の形（平らな tables） | | | | | | | | | ◯ | | | | | |
-| IN | IN-1.9 | └ スキーマの表示名の欠けと未知の項目 | | | | | | | | | | ◯ | | | | |
-| IN | IN-1.10 | └ メニューの表が名前だけ | | | | | | | | | | | ◯ | | | |
-| IN | IN-1.11 | └ メニューの表に余分な項目 | | | | | | | | | | | | ◯ | | |
-| IN | IN-1.12 | └ メニューの表にスキーマの欠け | | | | | | | | | | | | | ◯ | |
-| IN | IN-2 | **[検証の部品]** | | | | | | | | | | | | | | |
-| IN | IN-2.1 | └ 外部の URL を参照する JSON Schema で作る | | | | | | | | ◯ | | | | | | |
-| IN | IN-2.2 | └ networknt の道が null | | | | | | | | | | | | | | ◯ |
-| OU | OU-1 | **[結果]** | | | | | | | | | | | | | | |
-| OU | OU-1.1 | └ 誤り0件 | ◯ | ◯ | | | | | | | | | | | | |
-| OU | OU-1.2 | └ 誤りがすべて SYNTAX で、行・桁・path を持つ | | | ◯ | ◯ | | | | | | | | | | |
-| OU | OU-1.3 | └ SYNTAX_TYPE（期待の型と書いた値を埋める） | | | ◯ | | | | | | | | ◯ | | | |
-| OU | OU-1.4 | └ SYNTAX_REQUIRED（欠けた項目の名前を埋める、親の path） | | | ◯ | | | | | | ◯ | ◯ | | | ◯ | |
-| OU | OU-1.5 | └ SYNTAX_UNKNOWN_PROPERTY（項目の path） | | | | ◯ | | | ◯ | | ◯ | ◯ | | ◯ | | |
-| OU | OU-1.6 | └ SYNTAX_ENUM、書いた値は先頭の 100 文字だけを埋める | | | | | ◯ | | | | | | | | | |
-| OU | OU-1.7 | └ SYNTAX_MINIMUM・MAXIMUM・MIN_ITEMS・MIN_LENGTH・INVALID がそれぞれの鍵になる（下限の値と書いた値を埋める） | | | | | | ◯ | | | | | | | | |
-| OU | OU-1.8 | └ 部品を作るときに例外 | | | | | | | | ◯ | | | | | | |
-| OU | OU-1.9 | └ 空の指し示し | | | | | | | | | | | | | | ◯ |
-| OU | OU-2 | **[漏れと外部への接続]** | | | | | | | | | | | | | | |
-| OU | OU-2.1 | └ 接続の項目の値が誤りに出ない | | | | ◯ | | | | | | | | | | |
-| OU | OU-2.2 | └ URL を読みに行かない（要求 0 件）、誤りに URL が出ない | | | | | | | ◯ | ◯ | | | | | | |
-| OU | OU-2.3 | └ 部品の文言（例外の名前・networknt・英語の説明）が出ない | | | ◯ | ◯ | | ◯ | | | ◯ | | | | | |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[DSL の文書]** | | | | | | | | | | | | | |
+| IN | IN-1.1 | └ 正しい見本 | ◯ | | | | | | | | | | | | |
+| IN | IN-1.2 | └ 型の名前に `int unsigned` などの符号なし | ◯ | | | | | | | | | | | | |
+| IN | IN-1.3 | └ 必須の項目の欠けと型の誤り（2件） | | ◯ | | | | | | | | | | | |
+| IN | IN-1.4 | └ 接続の項目（url・username・password）を根と表に書く | | | ◯ | | | | | | | | | | |
+| IN | IN-1.5 | └ 列挙の値に 150 文字の値 | | | | ◯ | | | | | | | | | |
+| IN | IN-1.6 | └ 数の下限・上限、並びの最小の個数、文字の最小の長さ、許さない組の違反 | | | | | ◯ | | | | | | | | |
+| IN | IN-1.7 | └ DSL の中の `$ref`（外部の URL を指す） | | | | | | ◯ | | | | | | | |
+| IN | IN-1.8 | └ 版 1 の形（平らな tables） | | | | | | | | ◯ | | | | | |
+| IN | IN-1.9 | └ スキーマの表示名の欠けと未知の項目 | | | | | | | | | ◯ | | | | |
+| IN | IN-1.10 | └ メニューの表が名前だけ | | | | | | | | | | ◯ | | | |
+| IN | IN-1.11 | └ メニューの表に余分な項目 | | | | | | | | | | | ◯ | | |
+| IN | IN-1.12 | └ メニューの表にスキーマの欠け | | | | | | | | | | | | ◯ | |
+| IN | IN-2 | **[検証の部品]** | | | | | | | | | | | | | |
+| IN | IN-2.1 | └ 外部の URL を参照する JSON Schema で作る | | | | | | | ◯ | | | | | | |
+| IN | IN-2.2 | └ networknt の道が null | | | | | | | | | | | | | ◯ |
+| OU | OU-1 | **[結果]** | | | | | | | | | | | | | |
+| OU | OU-1.1 | └ 誤り0件 | ◯ | | | | | | | | | | | | |
+| OU | OU-1.2 | └ 誤りがすべて SYNTAX で、行・桁・path を持つ | | ◯ | ◯ | | | | | | | | | | |
+| OU | OU-1.3 | └ SYNTAX_TYPE（期待の型と書いた値を埋める） | | ◯ | | | | | | | | ◯ | | | |
+| OU | OU-1.4 | └ SYNTAX_REQUIRED（欠けた項目の名前を埋める、親の path） | | ◯ | | | | | | ◯ | ◯ | | | ◯ | |
+| OU | OU-1.5 | └ SYNTAX_UNKNOWN_PROPERTY（項目の path） | | | ◯ | | | ◯ | | ◯ | ◯ | | ◯ | | |
+| OU | OU-1.6 | └ SYNTAX_ENUM、書いた値は先頭の 100 文字だけを埋める | | | | ◯ | | | | | | | | | |
+| OU | OU-1.7 | └ SYNTAX_MINIMUM・MAXIMUM・MIN_ITEMS・MIN_LENGTH・INVALID がそれぞれの鍵になる（下限の値と書いた値を埋める） | | | | | ◯ | | | | | | | | |
+| OU | OU-1.8 | └ 部品を作るときに例外 | | | | | | | ◯ | | | | | | |
+| OU | OU-1.9 | └ 空の指し示し | | | | | | | | | | | | | ◯ |
+| OU | OU-2 | **[漏れと外部への接続]** | | | | | | | | | | | | | |
+| OU | OU-2.1 | └ 接続の項目の値が誤りに出ない | | | ◯ | | | | | | | | | | |
+| OU | OU-2.2 | └ URL を読みに行かない（要求 0 件）、誤りに URL が出ない | | | | | | ◯ | ◯ | | | | | | |
+| OU | OU-2.3 | └ 部品の文言（例外の名前・networknt・英語の説明）が出ない | | ◯ | ◯ | | ◯ | | | ◯ | | | | | |
 
 #### 2. 列とテストの対応表
-- C01: `DslSchemaValidatorTest#validSamplePasses` [Unit]
 - C02: `DslSchemaValidatorTest#unsignedTypeNamesPass` [Unit] — 見本そのままも通ることを同じメソッドで確かめる
 - C03: `DslSchemaValidatorTest#twoSyntaxErrorsWithPositions` [Unit]
 - C04: `DslSchemaValidatorTest#connectionItemsAreUnknownWithoutValues` [Unit]
@@ -598,8 +601,8 @@
 - C14: `DslSchemaValidatorTest#pointerOfNullPath` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C02 は「正しい見本 → 0件」が重なる（C02 は見本そのままも確かめ直す）。C01 は C02 にまとめる候補（小さい）。
-- 重複候補（表をまたぐ）: C01 は `DslSemanticValidatorTest#validSamplePasses` とその補助（どの列も構文の検証が通ることを先に確かめる）とも重なる。対象が違うため重複ではない。
+- 消した: C01（`validSamplePasses`。残す側は C02）。C02 は最後に同じ正しい見本をそのまま同じ検証の部品に通し、誤り0件を確かめるため、C01 の入力と確かめを完全に含む（段4）。
+- 重複候補（表をまたぐ）: C02 の見本そのままの確かめは `DslSemanticValidatorTest#validSamplePasses` とその補助（どの列も構文の検証が通ることを先に確かめる）とも重なる。対象が違うため重複ではない。
 - C04（対象DB の接続情報を DSL から受け取らない）・C07・C08（外部の URL を読まない）は Forbidden の決まりの裏付けのため、消す候補にしない。
 - メソッド名の `pointerOfNullPath` は表示名（「networknt の道が JSON Pointer になる」）より狭く、null の場合だけを確かめる（`[要確認: null 以外の道の写しを確かめるテストの場所]`）。
 
@@ -657,7 +660,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C12（4件まとめて返す）は C02・C04・C09 と、下の表の C01（メニューの無い表）の入力を組み合わせたもの。件数だけを見るため、個々の列とは OU が違う（重複ではない）。
-- 重複候補（表をまたぐ）: C09〜C11 と PatternChecker の C02〜C04。まとめる候補。
+- 重複候補（表をまたぐ）: C09〜C11 と PatternChecker の C02〜C04。まとめる候補。 残した（まとめない）: PatternChecker の表の同じ組と同じ理由（対象が違う）。
 - C02 と C13 は同じ OU-1.2。C13 はスキーマの外の表を指す場合で、IN が違う。
 
 ### DslSemanticValidator（メニューとスキーマの数）
@@ -706,8 +709,8 @@
 - C12: `DslSemanticValidatorTest#depthCheckCanBeLeftOut`（行う・指定なし） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C08 と C12 は「深さ 6 → 誤り1件」で同じ組（C12 は件数だけ、C08 は path・位置・埋める値まで見る）。同じ層・同じ入力のため、C12 の「指定なし」の部分は C08 と重なる → C12 は「行うと明示した場合」だけを残してまとめる候補。
-- 重複候補（表をまたぐ）: C07〜C10 は MenuDepth の表の `overDepth`（C02・C03）と同じ判定を、意味の検証の誤りへ写して確かめる。層は同じ Unit だが対象が違う。C09・C10 は MenuDepth の C03（最初の段だけを並べる）と考え方が同じで、まとめる候補（小さい）。
+- 重複候補: C08 と C12 は「深さ 6 → 誤り1件」で同じ組（C12 は件数だけ、C08 は path・位置・埋める値まで見る）。同じ層・同じ入力のため、C12 の「指定なし」の部分は C08 と重なる → C12 は「行うと明示した場合」だけを残してまとめる候補。 残した（まとめない）: C12 の「指定なし」の確かめを外す形は確かめを消す形で、依頼の個別の候補でもないため、段4のまとめ方に当たらない。C12 は外す・行う・指定なしの3つを並べて比べる1本として読みやすい。
+- 重複候補（表をまたぐ）: C07〜C10 は MenuDepth の表の `overDepth`（C02・C03）と同じ判定を、意味の検証の誤りへ写して確かめる。層は同じ Unit だが対象が違う。C09・C10 は MenuDepth の C03（最初の段だけを並べる）と考え方が同じで、まとめる候補（小さい）。 残した（まとめない）: テストのクラスと対象（深さの数え方と意味の検証の誤りへの写し）が違う。
 - C11 の「起動時に深さの検証を外す」は、起動時の読み込みでは深すぎる枝を落とす（`DefaultDslReader#readAtStartup`）ことの前提。
 
 ---
@@ -785,7 +788,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C08〜C14 は同じ OU で版の書き方だけが違う。版の型の読み違い（文字の "2"・2.0）を確かめるため、引数として残す価値がある。C15〜C19 も同じ。
-- 重複候補（表をまたぐ）: C05 は `SafeYamlParserTest#lineLengthBoundary`（SafeYamlParser（上限）の C08）と同じ判定を、読み込みの口で確かめる（どちらも Unit）。C21・C22 は SafeYamlParser の重複キー・タグの列と同じ誤りを口から確かめ、「読み込みの誤りで止まり、版・構文・意味へ進まない」ことが加わる。C23 は DslSemanticValidator の列と重なるが、段の順の確かめとして価値がある。いずれもまとめる候補（小さい）。
+- 重複候補（表をまたぐ）: C05 は `SafeYamlParserTest#lineLengthBoundary`（SafeYamlParser（上限）の C08）と同じ判定を、読み込みの口で確かめる（どちらも Unit）。C21・C22 は SafeYamlParser の重複キー・タグの列と同じ誤りを口から確かめ、「読み込みの誤りで止まり、版・構文・意味へ進まない」ことが加わる。C23 は DslSemanticValidator の列と重なるが、段の順の確かめとして価値がある。いずれもまとめる候補（小さい）。 残した（まとめない）: どれも部品と口で対象が違い、口の側は段の順（読み込みの誤りで止まる）を確かめる。DSL の上限・重複キー・タグの確かめ（`project.md` の Mandated）のため減らさない。
 - 重複候補: C03（大きさの上限）は `SafeYamlReaderTest#sizeLimitBoundary`（SafeYamlReader の C02）と同じ考え方だが、上限の値と口が違う。
 
 ### DefaultDslReader（投稿の読み込み: DSL の内容の誤り）
@@ -834,7 +837,7 @@
   - C06 と `DslSemanticValidatorTest#menuUnknownSchema`、C07 と `#menuUnknownTable`
   - C08・C09 と `DslSemanticValidatorTest#menuDepthBoundary`（同じ表の C07・C08）
   - C10 と `DslSchemaValidatorTest#refInDslIsUnknownAndNotFetched`（DslSchemaValidator の C07）
-  口のテストは「部品が正しくつながっていること」を見る価値があるが、OU まで同じ粒度で確かめる必要は薄い。部品の側を正とし、口の側は代表の1件（例: スキーマの数は C02 だけ）にまとめる候補。C10 は外部の URL を読まない決まりの裏付けのため、まとめる候補にとどめる。
+  口のテストは「部品が正しくつながっていること」を見る価値があるが、OU まで同じ粒度で確かめる必要は薄い。部品の側を正とし、口の側は代表の1件（例: スキーマの数は C02 だけ）にまとめる候補。C10 は外部の URL を読まない決まりの裏付けのため、まとめる候補にとどめる。 残した（まとめない）: 口の側を代表の1件に絞る形は確かめを消す形で、依頼の個別の候補でもないため、段4のまとめ方に当たらない。
 
 ### DefaultDslReader（起動時の読み込み: `readAtStartup`）
 
@@ -966,8 +969,8 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C15（`aliasExplosionWithSmallLimits`。残す側は C14）。爆発する別名の別名の数は 72 で、どちらの上限（別名 100）にも届かず、どちらも `YamlTreeConverter` の展開の節の数の上限（DSL の 100 万・小さな上限の 1,000）を超える同じ枝で止まり、同じ種類と 5 秒の確かめになる。本番と同じ上限で止まることを見る C14 を残した。
-- 重複候補: C21 と C23 は「閉じていない流れの並び → SYNTAX」の入力が重なる（C23 はさらに部品の文が出ないことを確かめる）→ C21 の YAML の誤りの部分は C23 にまとめる候補。
-- 重複候補（Unit と IT）: C27（拒否の文字列に path が出ない）と C29（TRACE のログに出ない）は同じ入力。C29 は TraceAspect と Spring の配線を通した実際のログを見るため価値がある。`SafeYamlReaderSecretLeakIT` は機能ごとの SecretLeakIT の決まりで必要なため、まとめる候補にとどめる。
+- 重複候補: C21 と C23 は「閉じていない流れの並び → SYNTAX」の入力が重なる（C23 はさらに部品の文が出ないことを確かめる）→ C21 の YAML の誤りの部分は C23 にまとめる候補。 残した（まとめない）: C21 の YAML の誤りの部分を外して C23 に寄せる形は、確かめ（行がある）を移して消す形で、依頼の個別の候補でもないため、段4のまとめ方に当たらない。C23 のループを `@ParameterizedTest` にするとケースの数が変わるため、形も変えない。
+- 重複候補（Unit と IT）: C27（拒否の文字列に path が出ない）と C29（TRACE のログに出ない）は同じ入力。C29 は TraceAspect と Spring の配線を通した実際のログを見るため価値がある。`SafeYamlReaderSecretLeakIT` は機能ごとの SecretLeakIT の決まりで必要なため、まとめる候補にとどめる。 残した（まとめない）: 層（Unit と IT）が違い、`SafeYamlReaderSecretLeakIT` は機能ごとの SecretLeakIT の決まりで必要。
 - 重複候補（表をまたぐ）: SafeYamlParser の2つの表の列と入力が重なるものは、そちらの変換メモに書いた（深さ・別名・爆発・再帰・タグ・構文・UTF-8）。
 
 ### ActiveDslModelStore（適用中のモデルの保持と提供）

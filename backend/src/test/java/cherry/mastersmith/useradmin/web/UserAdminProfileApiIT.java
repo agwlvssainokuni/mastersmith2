@@ -41,7 +41,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 管理者による氏名と言語の変更の API（{@code PUT /api/admin/users/{userId}/profile}、契約 C3、BR2.7・BR5.1〜BR5.4・BR7.1、NFR1.1・
- * NFR1.3・NFR1.5・NFR8.1）の結合テスト。team.md の必須のテスト（管理の API の認可、要求の改ざん）を含む。
+ * NFR1.3・NFR1.5・NFR8.1）の結合テスト。team.md の必須のテスト（要求の改ざん）を含む。管理の API の認可（team.md の必須のテスト）は、
+ * 段4（テストの見直し）で {@link UserAdminAuthorizationApiIT} の表へ移した。
  */
 @InternalDbSpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(AuthApiTestConfig.class)
@@ -227,42 +228,5 @@ class UserAdminProfileApiIT {
         assertThat(after).containsEntry("DISPLAY_NAME", "改ざん 確認").containsEntry("LANGUAGE", "en");
         assertThat(without(after, "DISPLAY_NAME", "LANGUAGE")).isEqualTo(without(before, "DISPLAY_NAME", "LANGUAGE"));
         assertThat(row(adminId)).containsEntry("DISPLAY_NAME", "管理 太郎");
-    }
-
-    @Test
-    @DisplayName("401 without a token, 403 ACCESS_DENIED for a member, 401 for a suspended admin, nothing changes")
-    void authorization() {
-        long userId = target();
-        String mark = UserAdminFixtures.marker();
-        String memberEmail = "member-" + mark + "@example.com";
-        fixtures.create(memberEmail, "一般 三郎", false);
-        String member = fixtures.login(memberEmail);
-        String suspendedEmail = "suspended-admin-" + mark + "@example.com";
-        long suspendedAdmin = fixtures.create(suspendedEmail, "停止 管理者", true);
-        String suspendedToken = fixtures.login(suspendedEmail);
-        fixtures.suspend(suspendedAdmin);
-        Map<String, Object> before = row(userId);
-        int audit = auditCount();
-        String target = String.valueOf(userId);
-
-        HttpResponse<String> anonymous = api.putProfile(null, target, "変える", "en");
-        HttpResponse<String> forbidden = api.putProfile(member, target, "変える", "en");
-        HttpResponse<String> suspended = api.putProfile(suspendedToken, target, "変える", "en");
-
-        assertThat(anonymous.statusCode()).isEqualTo(401);
-        assertThat(json(anonymous)).containsEntry("code", "AUTHENTICATION_REQUIRED");
-        assertThat(forbidden.statusCode()).isEqualTo(403);
-        assertThat(json(forbidden)).containsEntry("code", "ACCESS_DENIED");
-        assertThat(suspended.statusCode()).isEqualTo(401);
-        assertThat(json(suspended)).containsEntry("code", "AUTHENTICATION_REQUIRED");
-        assertThat(row(userId)).isEqualTo(before);
-        List<String> added = jdbc.queryForList(
-                "SELECT event_type || ' ' || failure_reason FROM audit_events ORDER BY audit_event_id OFFSET ? ROWS",
-                String.class,
-                audit);
-        assertThat(added)
-                .as("既存のアクセスの拒否だけが残る（停止中の管理者は残らない）")
-                .containsExactly("ACCESS_DENIED TOKEN_MISSING", "ACCESS_DENIED NOT_ADMIN");
-        assertThat(api.putProfile(admin, target, "変える", "en").statusCode()).isEqualTo(204);
     }
 }

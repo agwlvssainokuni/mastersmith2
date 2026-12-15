@@ -16,8 +16,10 @@
 | `backend/src/test/java/cherry/mastersmith/useradmin/service/UserAdminConcurrencyIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/service/UserAdminOperationsIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/service/UserAdminProblemTypeCatalogTest.java` | [Unit] |
+| `backend/src/test/java/cherry/mastersmith/ProblemTypeCatalogsTest.java` | [Unit]（段4で作った、機能をまたぐ問題の種類の表。もとの `UserAdminProblemTypesTest#bilingualWithoutUserValues`・`UserAdminProblemTypeCatalogTest#returnsAll`・`#registryAcceptsItWithUserAccount` をまとめた。useradmin の行だけをこの PCL に置く） |
 | `backend/src/test/java/cherry/mastersmith/useradmin/service/UserAdminServiceTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/SearchTextConverterTest.java` | [Unit] |
+| `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminAuthorizationApiIT.java` | [IT]（段4で、`UserAdminListApiIT`・`UserAdminProfileApiIT`・`UserAdminOperationsApiIT` の `authorization` を、7つの口 × 4つの主体の表（`@MethodSource`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminBusyApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminListApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminListQueryCountIT.java` | [IT] |
@@ -50,15 +52,15 @@
 
 ## 重複候補の要約
 
-この PCL 全体（16 枚の表・225 列）で、変換メモに「重複候補」として挙げた組は 31 件です（「重複ではない」と判断したものを除く）。段3（重複を消す）で、下の 1. の `UserAdminBusyLogTraceIT` と、7. の `UserAdminSecretLeakIT` の INFO の2つを消しました（合わせて 4 列）。目立つものは次のとおりです。
+この PCL 全体（16 枚の表・225 列）で、変換メモに「重複候補」として挙げた組は 31 件です（「重複ではない」と判断したものを除く）。段3（重複を消す）で、下の 1. の `UserAdminBusyLogTraceIT` と、7. の `UserAdminSecretLeakIT` の INFO の2つを消しました（合わせて 4 列）。段4（重複をまとめる）で、3つのクラスに散っていた管理の API の認可の確かめ（未認証の 401・管理者でない利用者の 403・停止中の管理者の 401・管理者の成功）を、`team.md` の「権限ごとの API の認可のテストの共通の形」に沿って1つの表（`UserAdminAuthorizationApiIT#authorization`、7つの口 × 4つの主体 = 28 行）にまとめた。403 を確かめる利用者は、業務データの権限をすべて持ち管理者の印だけを欠く利用者にした（もとは権限の無い一般の利用者。判定は管理者の印だけで決まり、同じ分岐を通る）。もとの行（主体と口の組）は全部残し、もとは一部の口だけで見ていた監査の行と状態の確かめを、すべての口で行う。停止中の管理者の行は、`SuspendedUserAuthenticationIT#suspendedAdministrator`（別の口）に任せず表に残した（その確かめは利用者の管理の口の対象の行が変わらないことを見ないため）。あわせて、`UserAdminMassAssignmentIT` の自分の設定の API の2つ（ロックの無い利用者とロック中の利用者）を、データだけが違う同じ形のため1つの表（`#preferences`、2つの行）にした。そのほかのまとめる候補は、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・性質ベースのテストとの重なりのため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
 
 1. 消した: `UserAdminBusyLogTraceIT`（クラスごと）。`UserAdminBusyApiIT#grantAdmin`・`#suspendWhileRefreshTokensAreHeld` と同じ行を持ち続けて同じ 409 を起こしてログの結び付きを見ていたが、`UserAdminSecretLeakIT#operationsTraceLevel` が同じ2つの経路を含む6つの上限切れで、同じ traceId のアプリの WARN が2行（排他の失敗と変換の境界が1行ずつ）であることを確かめる（残す側）。
-2. 同じ層で同じ組（まとめる候補として残した）: `UserAdminOperationsApiIT#rejections` の戻すものが無い利用者の回と `UserAdminResetLoginFailuresApiIT#nothingToReset`（失敗0回）。`UserAdminOperationsApiIT#successes` の戻すの回と `UserAdminResetLoginFailuresApiIT#lockedUserLogsInAfterReset`。
+2. 同じ層で同じ組（まとめる候補として残した）: `UserAdminOperationsApiIT#rejections` の戻すものが無い利用者の回と `UserAdminResetLoginFailuresApiIT#nothingToReset`（失敗0回）。`UserAdminOperationsApiIT#successes` の戻すの回と `UserAdminResetLoginFailuresApiIT#lockedUserLogsInAfterReset`。 段4でも残した（まとめない）: 片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 3. 同じ層で同じ組: `UserAdminListQueryCountIT#fullPage`（検索あり）と `#doesNotGrowWithRows`（20 件の回を含む）。`UserAdminOperationsApiIT#flagChangeTakesEffectOnTheNextRequest` と `#revokeThenForbiddenIsAudited`（外した直後の 403）。
-4. 同じ値を2つの層で繰り返す: `UserAdminServiceTest#invalidPage` と `UserAdminListApiIT#inputErrors` の同じ4つのページの値。`UserAdminProblemTypesTest#codeAndStatus` と `UserAdminProblemTypeCatalogTest#userNotFoundIsNotCollectedHere` の5つの code の並び。
-5. 例の列と性質ベースのテストの重なり: `RejectionPolicyTest` の例の 24 列と3つの性質ベースのテスト（性質ベースは決まりで必要なため残し、単純な「拒否なし」の例をまとめる候補）。
+4. 同じ値を2つの層で繰り返す: `UserAdminServiceTest#invalidPage` と `UserAdminListApiIT#inputErrors` の同じ4つのページの値。`UserAdminProblemTypesTest#codeAndStatus` と `UserAdminProblemTypeCatalogTest#userNotFoundIsNotCollectedHere` の5つの code の並び。段4で、問題の種類の表の機能をまたいで同じ形の3列（文言・一覧が all() と同じ・登録簿に重ならずに集まる）を、ルートのパッケージの `ProblemTypeCatalogsTest` の useradmin の行にまとめた（問題の種類の表の変換メモを参照）。
+5. 例の列と性質ベースのテストの重なり: `RejectionPolicyTest` の例の 24 列と3つの性質ベースのテスト（性質ベースは決まりで必要なため残し、単純な「拒否なし」の例をまとめる候補）。 段4でも残した（まとめない）: 例の列を外す・絞る形は共通の決まりの 4 に当たるため。
 6. 層の違う同じ組（価値ありと判断）: `UserAdminServiceTest` と `UserAdminOperationsApiIT`・`UserAdminOperationsIT` の多く。IT は実際の DB・応答の code・監査を見る。
-7. 決まりで必要なため消さない組: `PgUserAdminFlowIT`（[Pg-IT]）と H2 の同じ組、`UserAdminSecretLeakIT` の TRACE の2つ、各 API の 401・403 の表。`UserAdminSecretLeakIT` の INFO の2つ（`#infoLevel`・`#operationsInfoLevel`）は消した（本体にログの水準で分かれる経路は無く、TRACE の出力は INFO の行をすべて含む）。
+7. 決まりで必要なため消さない組: `PgUserAdminFlowIT`（[Pg-IT]）と H2 の同じ組、`UserAdminSecretLeakIT` の TRACE の2つ、各 API の 401・403 の表（段4で `UserAdminAuthorizationApiIT` の1つの表にまとめた）。`UserAdminSecretLeakIT` の INFO の2つ（`#infoLevel`・`#operationsInfoLevel`）は消した（本体にログの水準で分かれる経路は無く、TRACE の出力は INFO の行をすべて含む）。
 8. 残した: `UserAdminBoundaryArchitectureTest#userDoesNotDependOnAuth`（`UserBoundaryArchitectureTest` と同じ規則）と `#transactionsOnlyInService`（全体の `ArchitectureTest` より厳しい）。全体の `ArchitectureTest` の規則に含まれないため。
 
 ## 表
@@ -134,7 +136,7 @@
 - C29: `RejectionPolicyTest#notRejectedWhenNothingHolds` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C24（例の列）と C27〜C29（性質ベース）は、判定の順と結果が重なる。性質ベースのテストは 6 つの真偽の全組（64 通り×5 操作）を乱数で通るが、例の列は BR2.1 の順を読み手に示す見本として残す価値あり。性質ベースのテストは決まりで必要なため消す候補にしない。例の列のうち、性質ベースでも必ず通る単純な組（C09・C14・C18 の「拒否なし」）はまとめる候補（小さい）。
+- 残した（まとめない）: C01〜C24（例の列）と C27〜C29（性質ベース）は、判定の順と結果が重なる。性質ベースのテストは 6 つの真偽の全組（64 通り×5 操作）を乱数で通るが、例の列は BR2.1 の順を読み手に示す見本として残す価値あり。性質ベースのテストは決まりで必要なため消す候補にしない。例の列のうち、性質ベースでも必ず通る単純な組（C09・C14・C18 の「拒否なし」）はまとめる候補（小さい）。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C01〜C05 は、操作だけが違う同じ組（`@EnumSource` の5回）。理由の順の決まり（いない対象は最初）を全操作で見るため、重複ではない。
 - 操作ごとの拒否の応答（409 の code・監査）は、下の各操作の表（`UserAdminServiceTest`・`UserAdminOperationsApiIT`・`UserAdminResetLoginFailuresApiIT`）で見る。
 ### UserAdminAuditEvent（管理の操作の監査の出来事）と理由の写し
@@ -182,26 +184,27 @@
 | IN | IN-1.1 | └ UserAdminProblemTypes.all() | ◯ | | ◯ | | | |
 | IN | IN-1.2 | └ 拒否の理由（全値と null）から問題の種類を引く | | ◯ | | | | |
 | IN | IN-1.3 | └ UserAdminProblemTypeCatalog | | | | ◯ | ◯ | |
-| IN | IN-1.4 | └ 共通・利用者・利用者の管理の3つの一覧で作った登録簿 | | | | | | ◯ |
+| IN | IN-1.4 | └ 共通とすべての機能の一覧（アプリの起動時と同じ。利用者・利用者の管理を含む）で作った登録簿 | | | | | | ◯ |
 | OU | OU-1 | **[結果]** | | | | | | |
 | OU | OU-1.1 | └ 5つの code（自分自身・停止中・変化なし・最後の管理者・混み合い）がこの順で、すべて 409 | ◯ | | | | ◯ | |
 | OU | OU-1.2 | └ USER_NOT_FOUND は利用者の機能の問題の種類を返し、この一覧に入らない | | ◯ | | | ◯ | ◯ |
 | OU | OU-1.3 | └ 理由ごとに別の問題の種類で、BUSY は理由から引かれない、null は NullPointerException | | ◯ | | | | |
 | OU | OU-1.4 | └ 題名・説明・直し方が ja・en で空でなく、差し込みの印（{・%s）と @ を含まない | | | ◯ | | | |
 | OU | OU-1.5 | └ 一覧は all() と同じ要素 | | | | ◯ | | |
-| OU | OU-1.6 | └ 登録簿は USER_NOT_FOUND を重ねずに受け付け、USER_NOT_FOUND と USER_ADMIN_BUSY を引ける | | | | | | ◯ |
+| OU | OU-1.6 | └ 登録簿は USER_NOT_FOUND を重ねずに受け付け（重なりで例外にならない）、利用者の管理の5種類（USER_ADMIN_BUSY を含む）を code と slug で引ける（USER_NOT_FOUND は同じ登録簿で user の行が引く） | | | | | | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `UserAdminProblemTypesTest#codeAndStatus` [Unit]
 - C02: `UserAdminProblemTypesTest#reasonToProblemType` [Unit]
-- C03: `UserAdminProblemTypesTest#bilingualWithoutUserValues` [Unit]
-- C04: `UserAdminProblemTypeCatalogTest#returnsAll` [Unit]
+- C03: `ProblemTypeCatalogsTest#textsInBothLanguages`（useradmin） [Unit]
+- C04: `ProblemTypeCatalogsTest#catalogReturnsTheDefinitions`（useradmin） [Unit]
 - C05: `UserAdminProblemTypeCatalogTest#userNotFoundIsNotCollectedHere` [Unit]
-- C06: `UserAdminProblemTypeCatalogTest#registryAcceptsItWithUserAccount` [Unit]
+- C06: `ProblemTypeCatalogsTest#registryCollectsItWithEveryOtherCatalog`（useradmin） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C05 は「5つの code がこの順」が同じ組（C05 は一覧を通して同じ並びを見る）。C04 が「一覧は all() と同じ」を見ているため、C05 の並びの確かめは C01 と C04 の組で言い切れる。同じ Unit の層で、C05 は USER_NOT_FOUND を含まないことだけを残してまとめる候補。
+- 残した（まとめない）: C01 と C05 は「5つの code がこの順」が同じ組（C05 は一覧を通して同じ並びを見る）。C04 が「一覧は all() と同じ」を見ているため、C05 の並びの確かめは C01 と C04 の組で言い切れる。同じ Unit の層で、C05 は USER_NOT_FOUND を含まないことだけを残してまとめる候補。 段4の理由: C05 の並びの確かめを外して絞る形は確かめる中身が減り（共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではない）、C05 は useradmin に固有の確かめ（USER_NOT_FOUND をこの一覧で集めない）のため、機能をまたぐ表にも入れなかった。
 - 重複候補: C02 の「USER_NOT_FOUND は利用者の機能の種類」と C05・C06 は重なる。C06 は登録簿での重なりの無さを見るため価値あり。
+- まとめた: 段4で、機能ごとに同じ形だった C03（文言）・C04（一覧が all() と同じ）・C06（登録簿に重ならずに集まる）を、ルートのパッケージの `ProblemTypeCatalogsTest` の3つの表（`@ParameterizedTest`。access・auth・businessdata・group・role・user・useradmin の一覧を引数の組にした）の useradmin の行にまとめた。C06 は共通・利用者・利用者の管理の3つの一覧ではなく、アプリの起動時と同じすべての一覧を集めた登録簿で、利用者の管理の5種類を code と slug で引ける形になった（USER_NOT_FOUND を引くのは同じ表の user の行）。流れるケースの数は変わらない。code と状態コードの組（C01）・理由の写し（C02）・この一覧で USER_NOT_FOUND を集めないこと（C05）は useradmin に固有の確かめとして残した。
 
 ### 要求の値の型（SearchTextConverter・UserAdminWebTypes）
 
@@ -284,7 +287,7 @@
 | IN | IN-1.1 | └ 業務処理（DB は差し替え） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | | | | | | | | | | | | | | | | |
 | IN | IN-1.2 | └ API（管理者） | | | | | | | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | | ◯ | |
 | IN | IN-1.3 | └ API（トークン無し） | | | | | | | | | | | | | | | | | | | | | ◯ | | | |
-| IN | IN-1.4 | └ API（管理者でない利用者） | | | | | | | | | | | | | | | | | | | | | | ◯ | | |
+| IN | IN-1.4 | └ API（管理者の印だけを欠く利用者。業務データの権限はすべて持つ） | | | | | | | | | | | | | | | | | | | | | | ◯ | | |
 | IN | IN-1.5 | └ API（ログインの後に停止された管理者のトークン） | | | | | | | | | | | | | | | | | | | | | | | | ◯ |
 | IN | IN-2 | **[ページ]** | | | | | | | | | | | | | | | | | | | | | | | | |
 | IN | IN-2.1 | └ 0 | ◯ | | | | | ◯ | | ◯ | | | | | | | ◯ | | | | | | | | | |
@@ -317,9 +320,10 @@
 | OU | OU-2.6 | └ 空白だけの検索は検索なしと同じ行・同じ件数 | | | | | | | | | | | | | | | | | | | | ◯ | | | | |
 | OU | OU-2.7 | └ 401 AUTHENTICATION_REQUIRED | | | | | | | | | | | | | | | | | | | | | ◯ | | | ◯ |
 | OU | OU-2.8 | └ 403 ACCESS_DENIED で、本文に検索の印が出ない | | | | | | | | | | | | | | | | | | | | | | ◯ | | |
+| OU | OU-2.9 | └ 401 の本文に検索の印が出ない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   | ◯ |
 | OU | OU-3 | **[監査]** | | | | | | | | | | | | | | | | | | | | | | | | |
 | OU | OU-3.1 | └ 監査の行が増えない | | | | | | | | | | | | | | | | | | | ◯ | | | | | |
-| OU | OU-3.2 | └ 既存のアクセスの拒否（TOKEN_MISSING・NOT_ADMIN）の2行だけが残り、停止中の管理者の拒否は残らず、パスに q が無い | | | | | | | | | | | | | | | | | | | | | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-3.2 | └ トークン無しは TOKEN_MISSING、管理者でない利用者は NOT_ADMIN の既存のアクセスの拒否がちょうど1行で、パスに q が無い。停止中の管理者と管理者は監査の行を増やさない | | | | | | | | | | | | | | | | | | | | | ◯ | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01〜C04: `UserAdminServiceTest#invalidPage`（"0"・"abc"・""・"1234567890"。ループの1回ごとに列を分けた） [Unit]
@@ -335,14 +339,17 @@
 - C18: `UserAdminListApiIT#emptyPages`（当たらない検索） [IT]
 - C19: `UserAdminListApiIT#oversizedRequestLine` [IT]
 - C20: `UserAdminListApiIT#wholeList`（空白だけの検索の部分） [IT]
-- C21〜C24: `UserAdminListApiIT#authorization`（トークン無し・管理者でない・管理者・停止中の管理者。監査の行は4つの要求の後にまとめて数える） [IT]
+- C21: `UserAdminAuthorizationApiIT#authorization（LIST by ANONYMOUS）` [IT]
+- C22: `UserAdminAuthorizationApiIT#authorization（LIST by FULL_ROLE_WITHOUT_ADMIN_FLAG）` [IT]
+- C23: `UserAdminAuthorizationApiIT#authorization（LIST by ADMIN）` [IT]
+- C24: `UserAdminAuthorizationApiIT#authorization（LIST by SUSPENDED_ADMIN）` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C04（Unit）と C08〜C11（IT）は、同じ4つのページの値で同じ組（誤りのページは拒否）。IT は応答の形（400・fieldErrors なし）を見るため価値あり。同じ値を両方の層で繰り返しているため、Unit の側は代表1つ（例: "0"）にまとめる候補（小さい）。
+- 残した（まとめない）: C01〜C04（Unit）と C08〜C11（IT）は、同じ4つのページの値で同じ組（誤りのページは拒否）。IT は応答の形（400・fieldErrors なし）を見るため価値あり。同じ値を両方の層で繰り返しているため、Unit の側は代表1つ（例: "0"）にまとめる候補（小さい）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C05（Unit）と C14（IT）は「255 コードポイントは q: TOO_LONG」が同じ組。C14 はサロゲートの文字を含む数え方と応答に値が出ないことを見るため価値あり。
-- 重複候補: C06（Unit）と C15（IT）は「ページと q の両方の誤りではページが先」が同じ組。C15 は応答で fieldErrors が無いことまで見るため価値あり。同じ順の確かめのため、片方にまとめる候補（小さい）。
+- 残した（まとめない）: C06（Unit）と C15（IT）は「ページと q の両方の誤りではページが先」が同じ組。C15 は応答で fieldErrors が無いことまで見るため価値あり。同じ順の確かめのため、片方にまとめる候補（小さい）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C07（Unit）と C20（IT）は「空白だけの検索は検索なし」が重なる。C07 は値をそのまま渡すこと、C20 は結果が検索なしと同じことを見るため、通る所が違う（価値あり）。
-- 認可（C21〜C24）は決まりで必要な 401・403・200 の確かめ。管理者の判定は管理者の印による。[要確認: team.md の「要る権限だけを欠く利用者で 403」の形にそろえる必要があるか]
+- 認可（C21〜C24）は決まりで必要な 401・403・200 の確かめ。管理者の判定は管理者の印による。段4で、`team.md` の「要る権限だけを欠く利用者で 403」の形にそろえ、`UserAdminAuthorizationApiIT` の1つの表の行にした（もとは `UserAdminListApiIT#authorization` の4つの要求の流れで、監査の行は4つの要求の後にまとめて数えていた。表では行ごとに数える）。
 
 ### 利用者の一覧：行の中身・並び・ロックの見え方・問い合わせの数
 
@@ -410,7 +417,7 @@
 - C18: `UserAdminListQueryCountIT#beyondLastPage`（当たらない検索） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C14 と C16 は「20 件で3回」が重なる（C16 は 2 件と 20 件で同じ回数）。C16 が 20 件の回も含むため、C14 の検索ありの回数の確かめは C16 にまとめる候補（同じ IT の層。C14 の排他なしの確かめは残す）。
+- 残した（まとめない）: C14 と C16 は「20 件で3回」が重なる（C16 は 2 件と 20 件で同じ回数）。C16 が 20 件の回も含むため、C14 の検索ありの回数の確かめは C16 にまとめる候補（同じ IT の層。C14 の排他なしの確かめは残す）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C01（Unit）と C08・C09（IT）は「自分自身の印・ロックの見え方を行に載せる」が重なる。IT は時計と実際のロックの状態の表から見え方を作ることを見るため価値あり。
 - 重複候補: C04 と `UserAdminWebTypesTest#adminUser`・`#notLockedAndPage`（要求の値の型の表の C04・C05）は「toString にアドレスと氏名が出ない」が重なる。対象の型が業務処理の型と API の型で違うため、重複ではない。
 - C10 と C11 は同じ OU で、解除の時刻ちょうどと過ぎた後の境界の両側。重複ではない。
@@ -427,7 +434,7 @@
 | IN | IN-1.1 | └ 業務処理（DB は差し替え） | ◯ | ◯ | ◯ | | | | | | | | | | | | | | | | | | |
 | IN | IN-1.2 | └ API（管理者） | | | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | | |
 | IN | IN-1.3 | └ API（トークン無し） | | | | | | | | | | | | | | | | | | | ◯ | | |
-| IN | IN-1.4 | └ API（管理者でない利用者） | | | | | | | | | | | | | | | | | | | | ◯ | |
+| IN | IN-1.4 | └ API（管理者の印だけを欠く利用者。業務データの権限はすべて持つ） | | | | | | | | | | | | | | | | | | | | ◯ | |
 | IN | IN-1.5 | └ API（ログインの後に停止された管理者のトークン） | | | | | | | | | | | | | | | | | | | | | ◯ |
 | IN | IN-2 | **[対象]** | | | | | | | | | | | | | | | | | | | | | |
 | IN | IN-2.1 | └ いる利用者 | ◯ | | ◯ | ◯ | | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | | | | | ◯ | ◯ | ◯ | ◯ |
@@ -469,6 +476,7 @@
 | OU | OU-2.11 | └ 400 VALIDATION_FAILED（ID の形の誤り） | | | | | | | | | | | | | | | | ◯ | ◯ | | | | |
 | OU | OU-2.12 | └ 401 AUTHENTICATION_REQUIRED | | | | | | | | | | | | | | | | | | | ◯ | | ◯ |
 | OU | OU-2.13 | └ 403 ACCESS_DENIED | | | | | | | | | | | | | | | | | | | | ◯ | |
+| OU | OU-2.14 | └ 拒否の本文に対象の利用者のメールアドレスの印が出ない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |
 | OU | OU-3 | **[DB と監査]** | | | | | | | | | | | | | | | | | | | | | |
 | OU | OU-3.1 | └ 名前（前後の空白を除く）と言語だけが変わり、ほかの列（アドレス・テーマ・ハッシュ・管理者の印・停止・作成の時刻）は同じ | | | | ◯ | | | | | | | | | | | | | | ◯ | | | |
 | OU | OU-3.2 | └ 自分自身の名前と言語が変わる | | | | | ◯ | ◯ | | | | | | | | | | | | | | | |
@@ -476,7 +484,7 @@
 | OU | OU-3.4 | └ 操作した管理者の名前は変わらない | | | | | | | | | | | | | | | | | | ◯ | | | |
 | OU | OU-3.5 | └ 行は変わらない | | | | | | | | | | | | | | | | | | | ◯ | ◯ | ◯ |
 | OU | OU-3.6 | └ 監査の行が増えない | | | | ◯ | | | ◯ | ◯ | ◯ | ◯ | ◯ | | ◯ | ◯ | ◯ | ◯ | ◯ | | | | |
-| OU | OU-3.7 | └ 既存のアクセスの拒否（TOKEN_MISSING・NOT_ADMIN）の2行だけが残る（停止中は残らない） | | | | | | | | | | | | | | | | | | | ◯ | ◯ | ◯ |
+| OU | OU-3.7 | └ トークン無しは TOKEN_MISSING、管理者でない利用者は NOT_ADMIN の既存のアクセスの拒否がちょうど1行で残る（停止中は残らない） | | | | | | | | | | | | | | | | | | | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `UserAdminServiceTest#updateProfile`（Updated） [Unit]
@@ -489,14 +497,16 @@
 - C12: `UserAdminProfileApiIT#inputErrors`（254 文字は 204） [IT]
 - C13〜C17: `UserAdminProfileApiIT#unknownUser`（long の最大値・0 と en・負と空の名前・数でない・long を超える） [IT]
 - C18: `UserAdminProfileApiIT#ignoresExtraFields` [IT]
-- C19〜C21: `UserAdminProfileApiIT#authorization`（トークン無し・管理者でない・停止中の管理者。最後に管理者で 204 になることも見る） [IT]
+- C19: `UserAdminAuthorizationApiIT#authorization（PROFILE by ANONYMOUS）` [IT]
+- C20: `UserAdminAuthorizationApiIT#authorization（PROFILE by FULL_ROLE_WITHOUT_ADMIN_FLAG）` [IT]
+- C21: `UserAdminAuthorizationApiIT#authorization（PROFILE by SUSPENDED_ADMIN）` [IT]（管理者で 204 になることは、もとは同じ流れの最後に見ていた。段4で同じ表の `（PROFILE by ADMIN）` の行になった。その行は監査の行が増えないことも見る）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05 と C06 は同じ IN（自分自身・正しい値）で、C06 は同じ値の繰り返し。同じテストの中の2回で、OU も同じ（204）。「同じ値でも 204」を見るため意味は違うが、まとめる候補（小さい）。
-- 重複候補: C07〜C12 の名前の境界（空白・255・254・制御文字）は、利用者の機能の表示名の検証（`docs/pcl/backend/user.md`）と同じ規則を API で繰り返している可能性がある。API の配線の確かめとして1〜2件に絞る候補。[要確認: user の表と同じ組か]
+- 残した（まとめない）: C05 と C06 は同じ IN（自分自身・正しい値）で、C06 は同じ値の繰り返し。同じテストの中の2回で、OU も同じ（204）。「同じ値でも 204」を見るため意味は違うが、まとめる候補（小さい）。 段4の理由: 同じテストの中の続けた2回の要求（同じ値の繰り返しを見る一連の流れ）で、2回目を外すと確かめる中身が減る。
+- 残した（まとめない）: C07〜C12 の名前の境界（空白・255・254・制御文字）は、利用者の機能の表示名の検証（`docs/pcl/backend/user.md`）と同じ規則を API で繰り返している可能性がある。API の配線の確かめとして1〜2件に絞る候補。[要確認: user の表と同じ組か] 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C15（負の ID と空の名前）は「入力の誤りが先（404 より 400）」の順の確かめで、C07 と OU が同じ（displayName: REQUIRED）。順の確かめのため価値あり。
 - 重複候補: C18 と下の一括代入の防止の表は「余分な項目を無視する」が同じ見方で、対象の API が違う（管理の API と自分の設定の API）。重複ではない。
-- C19〜C21 は決まりで必要な認可の確かめ。
+- C19〜C21 は決まりで必要な認可の確かめ。段4で `UserAdminAuthorizationApiIT` の1つの表の行にした（一覧の表の C21〜C24 と同じ）。
 
 ### 一括代入の防止（自分の設定・パスワードの API）
 
@@ -512,24 +522,23 @@
 | IN | IN-3 | **[本文に足す項目]** | | | |
 | IN | IN-3.1 | └ 管理者の印（3つの名前）・停止・失敗の回数・ロックの解除の時刻・利用者の ID | ◯ | ◯ | ◯ |
 | OU | OU-1 | **[応答]** | | | |
-| OU | OU-1.1 | └ 200 で、応答に管理者の印・停止の項目が無い | ◯ | | |
+| OU | OU-1.1 | └ 200 で、応答に管理者の印・停止の項目が無い | ◯ | | ◯ |
 | OU | OU-1.2 | └ 204 | | ◯ | |
-| OU | OU-1.3 | └ 200 | | | ◯ |
 | OU | OU-2 | **[DB]** | | | |
-| OU | OU-2.1 | └ 名前と言語は変わる | ◯ | | |
+| OU | OU-2.1 | └ 名前と言語は変わる | ◯ | | ◯ |
 | OU | OU-2.2 | └ 管理者の印は false・停止は false のまま、ロックの状態の列は前と同じ | ◯ | ◯ | ◯ |
-| OU | OU-2.3 | └ 失敗の回数は5のまま | | | ◯ |
+| OU | OU-2.3 | └ 失敗の回数は前のまま（3回・5回） | ◯ | | ◯ |
 | OU | OU-3 | **[権限]** | | | |
 | OU | OU-3.1 | └ 管理の一覧の API は 403 のまま | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `UserAdminMassAssignmentIT#preferences` [IT]
+- C01: `UserAdminMassAssignmentIT#preferences（three failures without a lock）` [IT]
 - C02: `UserAdminMassAssignmentIT#password` [IT]
-- C03: `UserAdminMassAssignmentIT#lockedMemberCannotUnlockThemself` [IT]
+- C03: `UserAdminMassAssignmentIT#preferences（locked with five failures）` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C03 は同じ API と同じ足す項目で、OU-2.2・OU-3.1 が同じ。C03 はロック中の場合で失敗の回数が残ることを見るため、C01 の「ロックの状態の列は前と同じ」は C03 にまとめられる。要求の改ざんの必須のテストのため、まとめる候補（消す候補にしない）。
-- 自分の設定の API の一括代入の防止は、利用者の機能のテスト（`docs/pcl/backend/user.md`）にもある可能性がある。[要確認: user の表と同じ組か]
+- まとめた: C01 と C03 は同じ API と同じ足す項目で、ロックの状態（失敗3回・失敗5回でロック中）だけが違う同じ形のテストだった。段4で1つの表（`UserAdminMassAssignmentIT#preferences`、`@MethodSource` の2つの行）にした。2つの行のどちらでも、200 で応答に管理者の印・停止の項目が無いこと、名前と言語が変わること、管理者の印・停止・ロックの状態の列が前と同じこと、失敗の回数が前のままであること、管理の一覧の API が 403 のままであることを確かめる（もとは C03 が OU-1.1・OU-2.1 を、C01 が OU-2.3 を見ていなかった）。要求の改ざんの必須のテストの行は全部残した。
+- 自分の設定の API の一括代入の防止は、利用者の機能のテスト（`docs/pcl/backend/user.md` の「PUT /api/me/preferences（4項目の保存の API）」の表の C07・C12 と「表示のタイムゾーンの項目」の表の C19。段4で `MePreferencesApiIT#extraFieldsAreIgnored` の表にした）にもある。足す項目（こちらは失敗の回数・ロックの解除の時刻と3つの名前の管理者の印、利用者の機能は他の利用者の ID とアドレス）と確かめ（こちらはロックの状態の列と管理の API の 403）が違うため、残した（まとめない）。
 
 ## 5つの管理の操作（UserAdminService・`POST /api/admin/users/{userId}/{操作}`）
 
@@ -625,9 +634,9 @@
 - C27: `PgUserAdminFlowIT#suspendResumeAndReset`（一連の流れを1列） [Pg-IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C17（`successes` の戻す）と C21（`lockedUserLogsInAfterReset`）は、同じ IN（API・ロック中の利用者の失敗回数を戻す）と OU（失敗0回・解除の時刻なし）を持つ。C21 はログインできることまで見るため、C17 の戻すの回は C21 にまとめる候補（同じ IT の層。`successes` は5つの操作の 204 と本文が空の確かめとして残す）。
-- 重複候補: C18 と C19 は「外した直後の次の管理の要求は 403」が重なる。C19 は監査の行の順を見て、C18 はトークンが取り消されないことを見る。同じ IT の層のため、C18 の 403 の確かめを C19 に寄せる候補（小さい）。
-- 重複候補: C10（業務処理・実際の DB）と C20（API）は「止めるとリフレッシュトークンがすべて無効」が重なる。C10 はほかの列が変わらないこと、C20 はリフレッシュの 401 と解いても戻らないことを見る。トークンの数の確かめは C20 にまとめる候補（小さい）。
+- 残した（まとめない）: C17（`successes` の戻す）と C21（`lockedUserLogsInAfterReset`）は、同じ IN（API・ロック中の利用者の失敗回数を戻す）と OU（失敗0回・解除の時刻なし）を持つ。C21 はログインできることまで見るため、C17 の戻すの回は C21 にまとめる候補（同じ IT の層。`successes` は5つの操作の 204 と本文が空の確かめとして残す）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 残した（まとめない）: C18 と C19 は「外した直後の次の管理の要求は 403」が重なる。C19 は監査の行の順を見て、C18 はトークンが取り消されないことを見る。同じ IT の層のため、C18 の 403 の確かめを C19 に寄せる候補（小さい）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 残した（まとめない）: C10（業務処理・実際の DB）と C20（API）は「止めるとリフレッシュトークンがすべて無効」が重なる。C10 はほかの列が変わらないこと、C20 はリフレッシュの 401 と解いても戻らないことを見る。トークンの数の確かめは C20 にまとめる候補（小さい）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C11（業務処理・実際の DB）と C16（API）は「解く」の成功で重なる。C11 は失敗の回数が残ることを見るため価値あり。
 - 重複候補: C07（Unit）と C25（API）、C06（Unit）と C26（API）は、自分自身・停止中の利用者の失敗回数を戻せる組が同じ。API は実際の DB の値を見るため価値あり。
 - 重複候補: C02・C03（Unit）と C13・C14（API）は付ける・外すの成功が同じ組。Unit は呼び出し（トークンに触れない）、API は DB の列を見るため価値あり。
@@ -730,10 +739,10 @@
 - C32: `PgUserAdminFlowIT#failures`（停止していない利用者を解く） [Pg-IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C25（`UserAdminOperationsApiIT#rejections` の戻すものが無い利用者）と C30（`UserAdminResetLoginFailuresApiIT#nothingToReset` の失敗0回）は、同じ IN（API・失敗0回の利用者の失敗回数を戻す）と OU（409 NO_CHANGE・失敗0回のまま）を持つ。C30 は監査の件数まで見るため、C25 は C30 にまとめる候補（同じ IT の層）。[要確認: C25 の利用者にロックの状態の行があるか（作る部品の振る舞いによる）。行が無いなら C29 と同じ組]
+- 残した（まとめない）: C25（`UserAdminOperationsApiIT#rejections` の戻すものが無い利用者）と C30（`UserAdminResetLoginFailuresApiIT#nothingToReset` の失敗0回）は、同じ IN（API・失敗0回の利用者の失敗回数を戻す）と OU（409 NO_CHANGE・失敗0回のまま）を持つ。C30 は監査の件数まで見るため、C25 は C30 にまとめる候補（同じ IT の層）。[要確認: C25 の利用者にロックの状態の行があるか（作る部品の振る舞いによる）。行が無いなら C29 と同じ組] 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C17（API・自分自身への4つの操作）と C31（Pg-IT・自分自身を止める）は同じ組（層が違う）。Pg-IT は決まりで必要なため残す。C24 と C32 も同じ関係。
 - 重複候補: C07（Unit）と C17（API）は「自分自身への4つの操作は SELF_OPERATION」が同じ組。API は 409 の応答と行が変わらないことを見るため価値あり。
-- 重複候補: C02〜C05（Unit）と C21・C20・C22・C23（API）は、それぞれ同じ操作と対象の組。Unit は判定の順・確定・出来事、API は応答の code と DB を見るため価値あり。判定の順の網羅は `RejectionPolicyTest`（性質ベース）が受け持つため、Unit の6列は代表に絞る候補（小さい）。
+- 残した（まとめない）: C02〜C05（Unit）と C21・C20・C22・C23（API）は、それぞれ同じ操作と対象の組。Unit は判定の順・確定・出来事、API は応答の code と DB を見るため価値あり。判定の順の網羅は `RejectionPolicyTest`（性質ベース）が受け持つため、Unit の6列は代表に絞る候補（小さい）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C14・C15（IT）と C08（Unit）は「最後の有効な管理者」の拒否で重なる。C14・C15 は操作する人が停止中という実際の DB の状態で数え方を確かめるため価値あり。
 - 重複候補: C12（Unit）と C16（IT）は「戻すものが無ければ NO_CHANGE」が同じ組。C16 は戻した直後の2回目で実際の DB の状態を通すため価値あり。
 - C18 の自分自身の失敗回数を戻す拒否は、管理者の自分自身に戻すものが無いため NO_CHANGE になる。[要確認: 自分自身の行にロックの状態の行があるか]
@@ -758,7 +767,7 @@
 | IN | IN-3.3 | └ 読み直すと管理者でない |  |  | ◯ |  |  |  |  |  |  |
 | IN | IN-3.4 | └ 読み直すといない |  |  |  | ◯ |  |  |  |  |  |
 | IN | IN-3.5 | └ トークン無し |  |  |  |  | ◯ |  |  |  | ◯ |
-| IN | IN-3.6 | └ 管理者でない利用者 |  |  |  |  |  | ◯ |  | ◯ |  |
+| IN | IN-3.6 | └ 管理者でない利用者（C06 は管理者の印だけを欠き、業務データの権限はすべて持つ利用者） |  |  |  |  |  | ◯ |  | ◯ |  |
 | IN | IN-3.7 | └ ログインの後に停止された管理者のトークン |  |  |  |  |  |  | ◯ |  |  |
 | OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.1 | └ OperatorNotAdmin | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
@@ -768,22 +777,24 @@
 | OU | OU-2 | **[副作用]** |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.1 | └ 書き換えの口を呼ばず、印なしで確定し、失敗の出来事の理由は NOT_ADMIN | ◯ |  |  |  |  |  |  |  |  |
 | OU | OU-2.2 | └ 書き換えの口を呼ばず、出来事を出す（3回の呼び出しで合わせて3件） |  | ◯ | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-2.3 | └ 対象の行とロックの状態は変わらず、管理の操作の監査は増えない（その後の管理者の操作は 204 で1件増える） |  |  |  |  | ◯ | ◯ | ◯ |  |  |
+| OU | OU-2.3 | └ 対象の行とロックの状態は変わらず、管理の操作の監査は増えない |  |  |  |  | ◯ | ◯ | ◯ |  |  |
+| OU | OU-2.4 | └ トークン無しは TOKEN_MISSING、管理者でない利用者は NOT_ADMIN の既存のアクセスの拒否がちょうど1行（要求のパス）で、停止中の管理者は監査の行を増やさない |  |  |  |  | ◯ | ◯ | ◯ |  |  |
+| OU | OU-2.5 | └ 拒否の本文に対象の利用者のメールアドレスの印が出ない |  |  |  |  | ◯ | ◯ | ◯ |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `UserAdminServiceTest#operatorNotAdminForAdminRows`（`@EnumSource` の3つの操作を1列） [Unit]
 - C02: `UserAdminServiceTest#operatorNotAdminForResumeAndReset`（解く・停止中の管理者） [Unit]
 - C03: `UserAdminServiceTest#operatorNotAdminForResumeAndReset`（戻す・管理者でない） [Unit]
 - C04: `UserAdminServiceTest#operatorNotAdminForResumeAndReset`（解く・いない） [Unit]
-- C05: `UserAdminOperationsApiIT#authorization`（トークン無し。5つの操作を1列） [IT]
-- C06: `UserAdminOperationsApiIT#authorization`（管理者でない利用者） [IT]
-- C07: `UserAdminOperationsApiIT#authorization`（停止された管理者） [IT]
+- C05: `UserAdminAuthorizationApiIT#authorization（GRANT_ADMIN〜RESET_LOGIN_FAILURES by ANONYMOUS）` [IT]（5つの操作の5行を1列）
+- C06: `UserAdminAuthorizationApiIT#authorization（GRANT_ADMIN〜RESET_LOGIN_FAILURES by FULL_ROLE_WITHOUT_ADMIN_FLAG）` [IT]（5行を1列）
+- C07: `UserAdminAuthorizationApiIT#authorization（GRANT_ADMIN〜RESET_LOGIN_FAILURES by SUSPENDED_ADMIN）` [IT]（5行を1列。管理者の操作が 204 で監査が1件増えることは、もとはこの流れの最後に付ける操作だけで見ていた。段4で同じ表の `（… by ADMIN）` の5行になり、5つの操作のすべてで、管理の操作の監査がちょうど1行増え、ほかの監査の行が増えないことを見る）
 - C08: `PgUserAdminFlowIT#failures`（管理者でない利用者が止める） [Pg-IT]
 - C09: `PgUserAdminFlowIT#failures`（トークン無しで止める） [Pg-IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06（IT）と C08（Pg-IT）、C05 と C09 は同じ組（層が違う）。Pg-IT は決まりで必要なため残す。
-- 認可の 401・403 は決まりで必要。一覧の表の C21〜C24、表示名の変更の表の C19〜C21 と同じ形を、操作の API ごとに確かめている（API が違うため重複ではない）。
+- 重複候補: C06（IT）と C08（Pg-IT）、C05 と C09 は同じ組（層が違う）。Pg-IT は決まりで必要なため残す（C06 は段4で、管理者の印だけを欠く利用者にした）。
+- 認可の 401・403 は決まりで必要。一覧の表の C21〜C24、表示名の変更の表の C19〜C21 と同じ形を、操作の API ごとに確かめている（API が違うため重複ではない）。段4で、3つのクラスに散っていたこれらを `UserAdminAuthorizationApiIT` の1つの表（7つの口 × 4つの主体）にまとめた。表は口ごとに、管理者なら成功する状態の対象を作る（外すは管理者、解くは停止中、戻すは失敗5回でロック中）。
 - C01〜C04 は、入口の認可を通った後に業務処理の中で操作する人を確かめ直す（BR2.5）経路。同時に起きる場合は下の同時の操作の表で見る。
 
 ### 5つの管理の操作：混み合い（行の排他の上限切れ）と途中の失敗

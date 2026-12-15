@@ -17,27 +17,29 @@
 // 画面と API の組の 403 の表のテスト（Intent 261004-role-menu の U6 の D2、NFR1.1、機能設計の読み直し R-02、
 // security-design.md 1節）。読み込みと各操作の API が 403 ACCESS_DENIED を返すと、useAdminForbidden に要求の道を添えて
 // 1回渡し、画面は独自の文言を出さない。骨組みの ShellLayout の中では権限なしの表示に置き換わる。判定の正はサーバー
-// （401・403・200 は role・group のサーバー側のテストが確かめる）。
-import { screen, waitFor, within } from '@testing-library/react'
+// （401・403・200 は role・group のサーバー側のテストが確かめる）。一覧（S3）の側は groupadmin と同じ形のため、共通のテスト
+// （itPassesNamedAdminListForbidden・itReplacesNamedAdminListWithForbiddenView）で流し、詳細（S4）・割り当て（S5）の側は
+// ここで確かめる。
+import { screen, waitFor } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AssignmentPanel } from './AssignmentPanel'
 import { PermissionPanel } from './PermissionPanel'
-import { registration } from './registration'
 import { RoleDetailPage } from './RoleDetailPage'
-import { RoleListPage } from './RoleListPage'
+import {
+  itPassesNamedAdminListForbidden,
+  itReplacesNamedAdminListWithForbiddenView,
+} from '../../shared/named-admin/testing/namedAdminListTests'
 import {
   apiError,
   assignmentsOf,
-  DETAIL_MARKER,
   fakeRoleAdminApi,
   nodeOf,
   roleOf,
-  rolePageOf,
-  roleRowOf,
   type FakeRoleAdminApi,
 } from './testing/fixtures'
 import { renderRoleAdmin, renderRoleAdminDataRouter } from './testing/renderRoleAdmin'
+import { ROLE_ADMIN_PROFILE } from './testing/roleAdminProfile'
 
 const recorded = vi.hoisted(() => ({ paths: [] as string[] }))
 
@@ -60,17 +62,11 @@ const FORBIDDEN = apiError(403, 'ACCESS_DENIED')
 
 function readyApi(): FakeRoleAdminApi {
   const api = fakeRoleAdminApi()
-  api.listRoles.mockResolvedValue(rolePageOf([roleRowOf()]))
   api.getRole.mockResolvedValue(roleOf())
   api.listSchemas.mockResolvedValue([nodeOf()])
   api.listTables.mockResolvedValue([])
   api.getAssignments.mockResolvedValue(assignmentsOf({ groups: [{ groupId: 3, name: '営業部' }] }))
   return api
-}
-
-async function openRowMenu(user: UserEvent, item: string) {
-  await user.click(await screen.findByRole('button', { name: '操作: 営業' }))
-  await user.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: item }))
 }
 
 interface Row {
@@ -79,44 +75,6 @@ interface Row {
   arrange: (api: FakeRoleAdminApi) => void
   act: (user: UserEvent, api: FakeRoleAdminApi) => Promise<void>
 }
-
-const LIST_ROWS: Row[] = [
-  {
-    name: 'S3 list',
-    path: '/api/admin/roles?page=1',
-    arrange: (api) => api.listRoles.mockRejectedValue(FORBIDDEN),
-    act: async () => {},
-  },
-  {
-    name: 'S3 create',
-    path: '/api/admin/roles',
-    arrange: (api) => api.createRole.mockRejectedValue(FORBIDDEN),
-    act: async (user) => {
-      await user.click(await screen.findByTestId('roleadmin-create'))
-      await user.type(await screen.findByTestId('roleadmin-name-input'), '総務')
-      await user.click(screen.getByTestId('roleadmin-name-submit'))
-    },
-  },
-  {
-    name: 'S3 rename',
-    path: '/api/admin/roles/1',
-    arrange: (api) => api.renameRole.mockRejectedValue(FORBIDDEN),
-    act: async (user) => {
-      await openRowMenu(user, '名前を変える')
-      await user.type(await screen.findByTestId('roleadmin-name-input'), '部')
-      await user.click(screen.getByTestId('roleadmin-name-submit'))
-    },
-  },
-  {
-    name: 'S3 delete',
-    path: '/api/admin/roles/1',
-    arrange: (api) => api.deleteRole.mockRejectedValue(FORBIDDEN),
-    act: async (user) => {
-      await openRowMenu(user, '削除')
-      await user.click(await screen.findByTestId('roleadmin-delete-submit'))
-    },
-  },
-]
 
 const DETAIL_ROWS: Row[] = [
   {
@@ -195,19 +153,7 @@ describe('roleadmin 403 table', () => {
     recorded.paths = []
   })
 
-  it.each(LIST_ROWS)('$name passes the 403 with $path once', async (row) => {
-    const user = userEvent.setup()
-    const api = readyApi()
-    row.arrange(api)
-    renderRoleAdmin(<RoleListPage api={api} />)
-    await screen.findByTestId('roleadmin-list-page')
-    await row.act(user, api)
-    await waitFor(() => expect(recorded.paths).toContain(row.path))
-    expect(recorded.paths.filter((path) => path === row.path)).toHaveLength(1)
-    expect(screen.queryByTestId('roleadmin-notice')?.textContent ?? '').toBe('')
-    expect(document.body).not.toHaveTextContent('操作できませんでした')
-    expect(document.body).not.toHaveTextContent(DETAIL_MARKER)
-  })
+  itPassesNamedAdminListForbidden(ROLE_ADMIN_PROFILE, () => recorded.paths)
 
   it.each(DETAIL_ROWS)('$name passes the 403 with $path once', async (row) => {
     const user = userEvent.setup()
@@ -240,14 +186,7 @@ describe('roleadmin 403 table', () => {
     expect(document.body).not.toHaveTextContent('読み込めませんでした')
   })
 
-  it('replaces the list screen with the forbidden view inside the shell', async () => {
-    const api = readyApi()
-    api.listRoles.mockRejectedValue(FORBIDDEN)
-    renderRoleAdmin(<RoleListPage api={api} />, { withShell: true, registrations: [registration] })
-    expect(await screen.findByTestId('admin-forbidden-view')).toBeInTheDocument()
-    expect(screen.getByTestId('admin-forbidden-heading')).toHaveTextContent('ロール')
-    expect(screen.queryByTestId('roleadmin-list-page')).toBeNull()
-  })
+  itReplacesNamedAdminListWithForbiddenView(ROLE_ADMIN_PROFILE)
 
   it('treats a 403 without ACCESS_DENIED as a general failure of the panel', async () => {
     const api = readyApi()

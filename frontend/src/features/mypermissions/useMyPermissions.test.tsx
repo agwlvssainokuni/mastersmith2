@@ -19,35 +19,23 @@
 // 要求を出さないことを確かめる。木はスキーマとテーブルの2段で、カラムは右の表に出す（functional-spec.md の D24）。
 import { renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import type { MyPermissionNode, MyPermissionNodes } from './myPermissionsApi'
+import type { MyPermissionNodes } from './myPermissionsApi'
 import { useMyPermissions, type MyPermissionsApi } from './useMyPermissions'
+import { permissionNodeOf, WORK_ROLE } from './testing/fixtures'
 
-const ROLE = { roleId: 1, name: '営業' }
-
-function item(extra: Partial<MyPermissionNode>): MyPermissionNode {
-  return {
-    schemaName: 'SALES',
-    tableName: null,
-    columnName: null,
-    displayName: '販売',
-    effective: { main: 'READ', create: false, delete: false },
-    inMenu: false,
-    hasChildren: true,
-    ...extra,
-  }
-}
-
-const SCHEMA = item({})
+const SCHEMA = permissionNodeOf({})
 // 本物の API と同じく、カラムがあるテーブルの節は hasChildren が真
-const TABLE = item({ tableName: 'ORDER', displayName: '受注', hasChildren: true })
+const TABLE = permissionNodeOf({ tableName: 'ORDER', displayName: '受注', hasChildren: true })
 
 function fakeApi(): MyPermissionsApi & {
   listMyTables: ReturnType<typeof vi.fn<(schema: string) => Promise<MyPermissionNodes>>>
 } {
   return {
-    listMySchemas: vi.fn(() => Promise.resolve({ workRole: ROLE, items: [SCHEMA] })),
-    listMyTables: vi.fn((_schema: string) => Promise.resolve({ workRole: ROLE, items: [TABLE] })),
-    listMyColumns: vi.fn(() => Promise.resolve({ workRole: ROLE, items: [] })),
+    listMySchemas: vi.fn(() => Promise.resolve({ workRole: WORK_ROLE, items: [SCHEMA] })),
+    listMyTables: vi.fn((_schema: string) =>
+      Promise.resolve({ workRole: WORK_ROLE, items: [TABLE] }),
+    ),
+    listMyColumns: vi.fn(() => Promise.resolve({ workRole: WORK_ROLE, items: [] })),
   }
 }
 

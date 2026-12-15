@@ -36,6 +36,14 @@ export function noContent(): Response {
   return new Response(null, { status: 204 })
 }
 
+/** problem+json の応答（本文は目印を入れずにそのまま置く。文字はそのまま、ほかは JSON にする） */
+export function problemJsonResponse(body: unknown, status: number): Response {
+  return new Response(typeof body === 'string' ? body : JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/problem+json' },
+  })
+}
+
 /** Problem Details の応答（detail・title に目印を入れる。extra は後から重ねる） */
 export function problemResponse(
   status: number,

@@ -18,28 +18,9 @@
 import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import type { ColumnDefinition } from '../businessDataTypes'
 import { renderReference } from '../testing/renderReference'
-import { lookupField, referenceField } from '../testing/referenceSamples'
+import { lookupField, referenceColumn as column, referenceField } from '../testing/referenceSamples'
 import { ReferenceColumnField, type ReferenceColumnFieldProps } from './ReferenceColumnField'
-
-function column(overrides: Partial<ColumnDefinition> = {}): ColumnDefinition {
-  return {
-    column: 'customer',
-    displayName: { ja: '顧客', en: 'Customer' },
-    valueType: 'STRING',
-    listFormat: null,
-    width: null,
-    editableOnCreate: true,
-    editableOnUpdate: true,
-    masked: false,
-    formPart: 'select',
-    required: false,
-    nullable: true,
-    reference: referenceField(),
-    ...overrides,
-  }
-}
 
 function renderColumn(overrides: Partial<ReferenceColumnFieldProps> = {}) {
   const props: ReferenceColumnFieldProps = {

@@ -75,13 +75,21 @@
 4. `InternalDbPoolCustomizerTest#postgresDataSourceGetsTheStatement` と `#setterWorksBeforeTheFirstConnection`: どちらも始まっていない Hikari に lock_timeout の文が入りプールが始まらないことを見る（表「InternalDbPoolCustomizer」C01・C06）。
 5. `MigrationSetsConsistencyTest#foreignKeysKeepTheirNames` の ON DELETE の確かめと `#postgresMigrationsAvoidH2Spellings`（ON DELETE）: 後者がすべてのファイルを見るため前者を包む（表「移行のファイル」C19・C20）。
 6. `PgSharedAppSmokeIT#holderMakesAppWriteWait` と `PgWriteWaitIT#workRoleSaveIsBusy`: 行を握られた書き込みが書き込みの窓で切れる同じ形。前者は部品の動作の確かめで、クラスの説明も吸収してよいと書く（表「アプリの要求の待ちと行き詰まり」C04・C03）。
-7. `InternalDbStartupFailureIT` と `InternalDbSecretLeakIT`: 対応しない種類と閉じたポートの2つの入力で、秘密が出ないことを重ねて見る（表「アプリの起動の失敗」C01・C04、C03・C05）。SecretLeakIT は決まりで必要なため、秘密の確かめを寄せる「まとめる候補」。
+7. `InternalDbStartupFailureIT` と `InternalDbSecretLeakIT`: 対応しない種類と閉じたポートの2つの入力で、秘密が出ないことを重ねて見る（表「アプリの起動の失敗」C01・C04、C03・C05）。SecretLeakIT は決まりで必要なため、秘密の確かめを寄せる「まとめる候補」。段4: 残した（まとめない。下の「段4の扱い」）。
 
 段3の扱い:
 - 消した: 1（`PgLockFailureClassificationIT#previewPlaceIsALockFailure`）、2（`PgCaseSensitivityIT#emailAddresses` の招待の部分）、3（`PgCaseSensitivityIT` の名前の組の「同じ名前」の組）、4（`InternalDbPoolCustomizerTest#setterWorksBeforeTheFirstConnection`）、5（`#foreignKeysKeepTheirNames` の ON DELETE の確かめ）。
 - 消した（同じ枝の値を減らした）: `InternalDbUrlResolverTest` の MariaDB と空白3字、`StartupFailureReporterTest` の XX000、`PgTimeRoundTripIT#invitationExpiryBoundary` の期限の 1 マイクロ秒後。
 - 残した: 6（`PgSharedAppSmokeIT#holderMakesAppWriteWait`）。表示の設定の保存（利用者の行を握る・応答 500）は、作業ロールの保存（作業ロールの選択の行を握る・409 ROLE_BUSY）と本体の経路が違い、同じ経路を通る残す側が無いため。
 - まとめる候補のまま: 7 と、決まりで必要な Pg-IT・SecretLeakIT・境界テストの組。境界テストの C02（表「構造の決まり」）は、`ArchitectureTest` の規則ではなく機能の境界テストの規則のため残した。
+
+段4の扱い（確かめる中身を減らさずに、同じ形のテストをまとめた）:
+- まとめた: `PgCaseSensitivityIT#roleNames` と `#groupNames` → `#namesDifferingOnlyInCase`（`@CsvSource` の2行。作る先の API と code だけが違う）。
+- 残した（まとめない）: 7（`InternalDbStartupFailureIT` と `InternalDbSecretLeakIT`）。どちらも Spring のテストの文脈を持たず、テストごとに起動の引数が違うアプリを起動して失敗させるため、1クラスにしても起動は減らない。秘密の確かめを片方へ寄せて消す形は段4のまとめ方に当たらない。
+- 残した（まとめない）: `Pg*IT` の各クラス（同じ `PgApp.start()` の形のクラスが多い）。クラスごとに専用のデータベースのアプリを起動して、ほかのクラスが作った利用者・役割・行の握りから件数と待ちを切り離している（共有のアプリ `PgSharedApp` の説明の決まり）。1つのアプリにまとめるとクラスの間で状態が響くうえ、通常の結合テストと CI では流れないため、時間の得も明示して流すときだけ。
+- 部品の写し: `InternalDbPostgresRuntimeCheck` と対象DB の `ContainerRuntimeCheck` は、判定を段2で `common/testsupport/ContainerRuntimeRequirement` に寄せ済みで、文とロガーだけが違う薄い拡張のため残した（表「InternalDbPostgresRuntimeCheck」の変換メモ）。
+- 補助の写しを寄せた: `InternalDbStartupFailureIT` と `InternalDbPostgresMigrationFailureIT` の同じ `startupErrors` を `testsupport/InternalDbStartupProbe#startupErrors` に、`PgBinaryRoundTripIT` の `sha256` を `testsupport/PortableFixture#sha256`（同じ写しを公開にした）に寄せた。`PgBinaryRoundTripIT` と `DslAdminApiIT` の同じ `padded` は、PostgreSQL のテストが使ってよい補助の一覧（`PgTestBoundaryArchitectureTest`）に dslmanage の補助が無く、構造の検査に手を付けないため、残した（まとめない）。
+- そのほかの候補の理由は、各表の変換メモに書いた。
 
 要確認は、`StartupFailureReporterTest#findsSqlStateInsideAChain`（優先の判断を1つの連なりで確かめていない）、`InternalDbKindTest#flywayCustomizerDoesNothingWithoutAKind`（2つの入力を最後にまとめて確かめる）、`PgUserSearchIT`（H2 の側の同じ見本の表との重なり、400 の code を見ていない）などです。
 
@@ -148,7 +156,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C15（空白3字。残す側は C14 の空白1字）。どちらも `isBlank` の同じ枝で Empty になる。タブ（C16）と改行（C17）は空白と別の文字のため残した。
 - 消した: C06（MariaDB。残す側は C05 の MySQL）。どちらも、どの種類の接頭辞とも一致しない同じ枝で Unsupported になる。
-- 重複候補: C18 と C03、C20 と C13、C21 と C05 は、resolve の判断を InternalDbSettings 経由でもう一度確かめている。C18 は toString で URL を伏せることも見るため価値あり。C20・C21 は C13・C05 と判断の部分が重なるが、kind が空になることを見るため残してよい（まとめる候補）。
+- 重複候補: C18 と C03、C20 と C13、C21 と C05 は、resolve の判断を InternalDbSettings 経由でもう一度確かめている。C18 は toString で URL を伏せることも見るため価値あり。C20・C21 は C13・C05 と判断の部分が重なるが、kind が空になることを見るため残してよい（まとめる候補）。 残した（まとめない）: 入口（`resolve` と `InternalDbSettings.from`）が違い、C18・C20・C21 は toString の伏せ字と kind が空になることも見るため、データだけが違う同じ形ではない。
 
 ### InternalDbKind・InternalDbFlywayCustomizer（種類ごとの設定と移行の置き場）
 
@@ -248,6 +256,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。C07 と C08 は同じ結果（false）だが、値が無い場合と false・空の場合で同値クラスが違う。
 - `testsupport/` の下にあるが、本物のテストのため表にした。決まり（コンテナの実行環境が無いときに警告して飛ばす・CI では飛ばさない）を確かめる。
+- 部品の写し（段4の確かめ）: この拡張と対象DB の拡張 `targetdb/testsupport/ContainerRuntimeCheck` は、判定の仕組みを段2で `common/testsupport/ContainerRuntimeRequirement` に寄せてあり、残るのは飛ばしたときの文と警告のロガーだけ。残した（まとめない）: 中身の同じ写しではなく、拡張のクラスの名前を `@InternalDbPostgresIT` と構造の検査（`InternalDbBoundaryArchitectureTest`）が参照する。単体テストも、拡張ごとの文とロガーを確かめるため残した（表「ContainerRuntimeCheck」（`docs/pcl/backend/targetdb.md`）と同じ形）。
 
 ### StartupFailureReporter・InternalDbStartupException（起動の失敗の分類と記録）
 
@@ -331,7 +340,7 @@
 - C20: `StartupFailureReporterTest#startupExceptionHasNoCause` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01・C02（08001・08006）、C03・C04（28P01・28000）は、それぞれ接続の失敗の SQLState の別の値で、分類の表を1行ずつ確かめるもの。分類の表の各行を固める意図なら残す。消すなら 08 系と 28 系から1つずつ残す形（まとめる候補）。
+- 重複候補: C01・C02（08001・08006）、C03・C04（28P01・28000）は、それぞれ接続の失敗の SQLState の別の値で、分類の表を1行ずつ確かめるもの。分類の表の各行を固める意図なら残す。消すなら 08 系と 28 系から1つずつ残す形（まとめる候補）。 残した（まとめない）: 値を減らす形で、段4のまとめ方（形をまとめる）に当たらない。分類の表の各行を固める意図を保つ。
 - 消した: C08（XX000。残す側は C07 の 42P07）。どちらも接続の失敗の接頭辞に当たらず、移行・待ち・検証の印も無い同じ最後の枝で UNKNOWN になる。
 - 重複候補: C11（包みの奥の 55P03）と C06（単独の 55P03）は分類が同じ。C11 は「接続の失敗を待ちの上限切れより優先する」意図の名前だが、1つの連なりに両方の SQLState を入れていないため、優先の判断そのものは確かめていない。[要確認: 優先の確かめを1つの連なりで行うか]
 - C17・C19 のログの秘密の確かめは、ほかの表（InternalDbStartupFailureIT・InternalDbSecretLeakIT）の起動の経路の確かめと重なる。こちらは単体で、出力の形（キーの並び）を見る。
@@ -395,9 +404,9 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C06（`setterWorksBeforeTheFirstConnection`。残す側は C01）。文を入れる処理は Hikari で始まっていないかだけを見て、プールの JDBC の URL を読まないため、どちらも同じ枝を通る。C01 は同じ文とプールが始まらないことに加え、戻り値の同一性も確かめる。
-- 重複候補: C11 と C12（空文字と空白だけ）は同じ分類（EMPTY_URL）と同じログ。表「InternalDbUrlResolver」の C13・C14 で空白の判断を確かめているため、C12 はまとめる候補。
+- 重複候補: C11 と C12（空文字と空白だけ）は同じ分類（EMPTY_URL）と同じログ。表「InternalDbUrlResolver」の C13・C14 で空白の判断を確かめているため、C12 はまとめる候補。 残した（まとめない）: ループの1つの値を外す形で、段4のまとめ方に当たらない。ループを `@ParameterizedTest` にするとケースの数が変わるため、形も変えない。
 - 重複候補: C09 と C10（H2 と、プロパティ無し）は Hikari でない bean をそのまま返す同じ OU だが、入力の同値クラスが違う。重複ではない。
-- C11〜C13 の起動の失敗のログは、表「StartupFailureReporter」の C18・C19 と重なる。こちらは customizer から報告と記録までつながることを見るため、まとめる候補にとどめる。
+- C11〜C13 の起動の失敗のログは、表「StartupFailureReporter」の C18・C19 と重なる。こちらは customizer から報告と記録までつながることを見るため、まとめる候補にとどめる。 残した（まとめない）: テストのクラスと対象（customizer と報告の部品）が違う。
 
 ### アプリの起動の失敗（内部DB の判断・接続・移行の失敗と秘密の伏せ）
 
@@ -468,10 +477,10 @@
 - C10: `PgSecretLeakIT#startupOutputHasNoConnectionOrCredential` [Pg-IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C04 は、どちらも対応しない種類（MySQL）の URL で起動が止まり、資格情報が出力と例外の連なりに出ないことを見る。C04 は TRACE を有効にし URL の中にも資格情報を入れる点が違い、分類と ERROR の件数は見ない。SecretLeakIT は決まりで必要なため消さず、C01 の秘密の確かめを C04 に寄せる「まとめる候補」。
-- 重複候補: C03 と C05 は、どちらも閉じたポートの PostgreSQL の URL で、秘密が出力と例外の連なりに出ないことを見る（C05 は TRACE を有効にする）。C01 と C04 と同じく、まとめる候補（SecretLeakIT は残す）。
+- 重複候補: C01 と C04 は、どちらも対応しない種類（MySQL）の URL で起動が止まり、資格情報が出力と例外の連なりに出ないことを見る。C04 は TRACE を有効にし URL の中にも資格情報を入れる点が違い、分類と ERROR の件数は見ない。SecretLeakIT は決まりで必要なため消さず、C01 の秘密の確かめを C04 に寄せる「まとめる候補」。 残した（まとめない）: どちらのクラスも Spring のテストの文脈を持たず、テストごとに起動の引数が違うアプリを1回ずつ起動して失敗させる形のため、1クラスにしても起動の数は減らない。準備の補助は `InternalDbStartupProbe` に寄せてある。C01 の秘密の確かめを C04 に寄せて消す形は確かめを減らす形で、段4のまとめ方に当たらない。SecretLeakIT は機能ごとの決まりで残す。
+- 重複候補: C03 と C05 は、どちらも閉じたポートの PostgreSQL の URL で、秘密が出力と例外の連なりに出ないことを見る（C05 は TRACE を有効にする）。C01 と C04 と同じく、まとめる候補（SecretLeakIT は残す）。 残した（まとめない）: C01 と C04 と同じ理由。
 - 重複候補: C03（H2 の起動の経路から閉じたポート）と C06（実際の PostgreSQL に誤ったパスワード）は、どちらも CONNECTION_FAILED と PostgreSQL のドライバーの例外の型を見る。SQLState（08001 と 28P01）と、実際の DB の認証の失敗を通る点が違うため、重複ではない。
-- 重複候補: 内部DB の機能に SecretLeakIT が2つある（`InternalDbSecretLeakIT`（H2 の経路、起動の失敗）と `PgSecretLeakIT`（PostgreSQL の経路、起動とログインの成功））。入力の経路が違うため重ならないが、機能ごとに1つの決まりの読み方として、1つのクラスにまとめる候補。
+- 重複候補: 内部DB の機能に SecretLeakIT が2つある（`InternalDbSecretLeakIT`（H2 の経路、起動の失敗）と `PgSecretLeakIT`（PostgreSQL の経路、起動とログインの成功））。入力の経路が違うため重ならないが、機能ごとに1つの決まりの読み方として、1つのクラスにまとめる候補。 残した（まとめない）: `PgSecretLeakIT` は内部DB を PostgreSQL にした結合テストで、`@InternalDbPostgresIT` の専用のタスク（`internalDbPostgresTest`）だけで流す。`InternalDbSecretLeakIT` は通常の結合テストで流すため、1クラスにすると流す場面が崩れる。
 - 起動の失敗の分類と記録の形は、表「StartupFailureReporter」と表「InternalDbPoolCustomizer」の単体テストとも重なる。こちらは起動の経路全体（Spring・Hikari・Flyway）の出力を見るため価値がある。
 - C08・C09 の待ちの時間の上限（3.9 秒）は、表「アプリの要求の待ちと行き詰まり」の待ちの上限の確かめと同じ lock_timeout の設定に頼る。
 
@@ -531,7 +540,7 @@
 - C10: `InternalDbPostgresBaselineIT#measuresStartupToHealth` [Pg-IT]（時間の基準を測る。合否は UP と移行の件数だけ）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と C10 は、空の PostgreSQL への移行が 14 件当たることを、履歴の表とログの件数の別の形で見る。C10 は時間の基準を測るのが目的のため、移行の件数の確かめは C02 にまとめる候補。
+- 重複候補: C02 と C10 は、空の PostgreSQL への移行が 14 件当たることを、履歴の表とログの件数の別の形で見る。C10 は時間の基準を測るのが目的のため、移行の件数の確かめは C02 にまとめる候補。 残した（まとめない）: クラスと目的（移行の結果と時間の基準の測り）が違い、C10 の件数の確かめを消す形は段4のまとめ方に当たらない。
 - 重複候補: C09 と C10 はどちらも空の PostgreSQL に起動してヘルスチェックが UP になることを見る。C09 は DOWN と回復も見るため、C10 の UP の確かめは C09 と重なる（C10 は測りが目的のため残してよい）。
 - 重複候補: C06（実際の接続の lock_timeout）は、表「InternalDbPoolCustomizer」の C01（Hikari に文を入れる）と表「InternalDbKind」の C02 と同じ値を確かめる。こちらは実際の DB に効いていることを見るため価値がある。
 - 表「PostgreSQL のテストの共有の部品」とも、起動と移行の確かめが重なりうる（その表の変換メモを参照）。
@@ -617,11 +626,11 @@
 - C27: `MigrationSetsConsistencyTest#commentsAreIgnored` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した: C19 の中の「PostgreSQL 用に ON DELETE が無い」（V10〜V12 だけ）の確かめ（残す側は C20）。C20 は同じく注釈を除いて大文字にした本文で、すべての PostgreSQL 用のファイルに ON DELETE が無いことを確かめる。外部キーの名前の確かめは C19 に残した（C18 の名前の集まりとも重なるが、まとめる候補）。
-- 重複候補: C17（ファイル名の並び）は、C16（版と説明の並び）とほぼ同じことを見る（Flyway のファイル名は版と説明から成る）。まとめる候補。
+- 消した: C19 の中の「PostgreSQL 用に ON DELETE が無い」（V10〜V12 だけ）の確かめ（残す側は C20）。C20 は同じく注釈を除いて大文字にした本文で、すべての PostgreSQL 用のファイルに ON DELETE が無いことを確かめる。外部キーの名前の確かめは C19 に残した（C18 の名前の集まりとも重なるが、まとめる候補。段4: 残した（まとめない）: C19 は外部キーの名前、C18 は版ごとの名前の集まりを見る別の確かめ）。
+- 重複候補: C17（ファイル名の並び）は、C16（版と説明の並び）とほぼ同じことを見る（Flyway のファイル名は版と説明から成る）。まとめる候補。 残した（まとめない）: 見る値（ファイル名そのものと、版と説明）が違う別の確かめで、データだけが違う同じ形ではない。
 - 重複候補: C18（版ごとの名前の一致）は、表「アプリの起動の成功と移行の結果」の C03（H2 の移行の名前が実際の PostgreSQL のカタログにある）と重なる。Pg-IT は実際の DB に作られたことを見るため価値がある。
-- C23 の BYTEA は、表「アプリの起動の成功と移行の結果」の C05（実際の列の型が bytea）と重なる。ファイルの書き方と実際の結果で層が違う。まとめる候補。
-- C26 は、名前の差を見つけない変更（V9 の書き換え）を作って確かめずに捨てており、実際の確かめは表を作る V4 の名前の変更だけ。C24 と同じ OU のため、C26 は C24 にまとめる候補。
+- C23 の BYTEA は、表「アプリの起動の成功と移行の結果」の C05（実際の列の型が bytea）と重なる。ファイルの書き方と実際の結果で層が違う。まとめる候補。 残した（まとめない）: 層（Unit と Pg-IT）が違う。
+- C26 は、名前の差を見つけない変更（V9 の書き換え）を作って確かめずに捨てており、実際の確かめは表を作る V4 の名前の変更だけ。C24 と同じ OU のため、C26 は C24 にまとめる候補。 残した（まとめない）: C26 は変えたファイルを見つける別の確かめ（表を作る版の名前の変更）で、C24（足した名前）とは入力が違う。C26 を消す形は段4のまとめ方に当たらない。[要確認: 作って捨てている V9 の書き換えの確かめの意図（テストの弱さ）]
 - C01〜C14 は版ごとに別のファイルを照合するため、重複ではない。
 
 ### PostgreSQL のテストの共有の部品（PgSharedAppSmokeIT）
@@ -641,7 +650,7 @@
 - C02: `PgSharedAppSmokeIT#fixtureBuildsPrerequisites` [Pg-IT] — 前提を順に作ってから確かめる一連の流れのため1列にした
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 の初期管理者のログイン 200 は、表「アプリの起動の失敗」の C10（PgSecretLeakIT のログイン 200）と重なる。クラスの説明に「機能の流れのクラスに吸収してよい」とあり、部品の動作の確かめのため、クラスごとまとめる候補。
+- 重複候補: C01 の初期管理者のログイン 200 は、表「アプリの起動の失敗」の C10（PgSecretLeakIT のログイン 200）と重なる。クラスの説明に「機能の流れのクラスに吸収してよい」とあり、部品の動作の確かめのため、クラスごとまとめる候補。 残した（まとめない）: `PgSharedAppSmokeIT` は JVM で共有するアプリ（`PgSharedApp`）の部品そのもの（使い回し・前提を作る補助）を確かめる。吸収先の `PgSecretLeakIT` は共有のアプリを使わずテストの中で起動して閉じるため、1クラスにしても起動は減らない。
 - 同じクラスの `holderMakesAppWriteWait` は、待ちの確かめのため表「アプリの要求の待ちと行き詰まり」の C04 に置いた。
 
 ### アプリの要求の待ちと行き詰まり（PostgreSQL の待ちの上限）
@@ -696,7 +705,7 @@
 - C08: `PgDeadlockIT#exactlyOneSideFails` [Pg-IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と C03 は、どちらも作業ロールの選択の行を握られた作業ロールの保存が書き込みの窓（2〜3 秒）で 409 ROLE_BUSY になることを見る。C02 は「行の排他のヒントの上限が同じ接続に残らない」ことを見るためプールを絞っている点が違う。C03 は握りを解いた後の 204 とログの伏せも見る。目的が違うため残してよいが、C03 の待ちの確かめは C02 と重なる（まとめる候補）。
+- 重複候補: C02 と C03 は、どちらも作業ロールの選択の行を握られた作業ロールの保存が書き込みの窓（2〜3 秒）で 409 ROLE_BUSY になることを見る。C02 は「行の排他のヒントの上限が同じ接続に残らない」ことを見るためプールを絞っている点が違う。C03 は握りを解いた後の 204 とログの伏せも見る。目的が違うため残してよいが、C03 の待ちの確かめは C02 と重なる（まとめる候補）。 残した（まとめない）: C02（`PgRowLockWaitIT`）はプールを絞った別の起動のアプリで、行の排他のヒントの上限が同じ接続に残らないことを見る。C03（`PgWriteWaitIT`）は握りを解いた後の 204 とログの伏せも見る。クラス・起動の設定・確かめが違い、同じ形ではない。
 - 重複候補: C04 は C03 と同じ形（行を握られた書き込みが書き込みの窓で切れる）。応答が 500 になる表示の設定の保存を使う点だけが違う（PgWriteWaitIT の説明は、この 500 の挙動を避けて作業ロールの保存を使うと書いている）。部品の動作の確かめのため、C04 は消す候補。段3では残した（握る行・要求・応答が C03 と違い、同じ本体の経路を通る残す側が無い。部品の動作の確かめとしてまとめるなら段4で扱う）。
 - C01・C06 の行の排他の窓と C02〜C04 の書き込みの窓は、表「アプリの起動の失敗」の C08・C09（移行の文の lock_timeout）と同じ接続の設定（lock_timeout 2 秒）に頼る。
 - 行き詰まりの分類（40P01）は、表「排他の失敗の分類と鍵の重なり」の C04 でリポジトリの層からも確かめる。
@@ -746,7 +755,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C03（`PgLockFailureClassificationIT#previewPlaceIsALockFailure`。残す側は C05 の `PgWriteWaitIT#previewPlaceIsALockFailure`）。C05 は同じプレビューの行を握り同じ `place` を呼んで、例外が排他の失敗に分類されることに加え、待ちの窓と元の行が残ることを確かめる。
-- 重複候補: C02（リポジトリの層で Busy）は、表「アプリの要求の待ちと行き詰まり」の C03（API で 409 ROLE_BUSY）と同じ握りの形。層が違い、API は応答への写しも見るため、まとめる候補にとどめる。
+- 重複候補: C02（リポジトリの層で Busy）は、表「アプリの要求の待ちと行き詰まり」の C03（API で 409 ROLE_BUSY）と同じ握りの形。層が違い、API は応答への写しも見るため、まとめる候補にとどめる。 残した（まとめない）: 層（リポジトリと API）とクラスが違う。
 - C04 は、アプリが犠牲になるまでやり直す。5回のうちに一度もアプリが犠牲にならないと失敗する。[要確認: やり直しの回数が足りず不安定にならないか]
 
 ### 違反の区分・大文字と小文字・失敗の後のトランザクション（PostgreSQL の上の API）
@@ -820,18 +829,18 @@
 - C12: `PgViolationClassificationIT#referencedRowsAreNotDeleted`（SQL で直に消す。利用者・役割・グループの3行） [Pg-IT]
 - C13: `PgFailureTransactionIT#duplicateNameRace` [Pg-IT]
 - C14: `PgFailureTransactionIT#secondStatementFailure` [Pg-IT] — 失敗・トリガーを外す・再試行の一連の流れのため1列にした
-- C15: `PgCaseSensitivityIT#roleNames`（頭文字だけ大文字 → 小文字） [Pg-IT]
-- C16: `PgCaseSensitivityIT#roleNames`（大文字 → 小文字） [Pg-IT]
-- C17: `PgCaseSensitivityIT#roleNames`（小文字 → 大文字） [Pg-IT] — ループの各組を列に分けた
-- C19: `PgCaseSensitivityIT#groupNames`（頭文字だけ大文字 → 小文字） [Pg-IT]
-- C20: `PgCaseSensitivityIT#groupNames`（大文字 → 小文字） [Pg-IT]
-- C21: `PgCaseSensitivityIT#groupNames`（小文字 → 大文字） [Pg-IT]
+- C15: `PgCaseSensitivityIT#namesDifferingOnlyInCase`（`@CsvSource` の役割の行。もとの `roleNames`。頭文字だけ大文字 → 小文字） [Pg-IT]
+- C16: 同じく役割の行（大文字 → 小文字） [Pg-IT]
+- C17: 同じく役割の行（小文字 → 大文字） [Pg-IT] — ループの各組を列に分けた
+- C19: `PgCaseSensitivityIT#namesDifferingOnlyInCase`（`@CsvSource` のグループの行。もとの `groupNames`。頭文字だけ大文字 → 小文字） [Pg-IT]
+- C20: 同じくグループの行（大文字 → 小文字） [Pg-IT]
+- C21: 同じくグループの行（小文字 → 大文字） [Pg-IT]
 - C23: `PgCaseSensitivityIT#emailAddresses`（大文字のメールアドレスでログイン） [Pg-IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C24（`PgCaseSensitivityIT#emailAddresses` の招待の部分。残す側は C01）。C01 は同じく登録済みの利用者のメールアドレスを大文字にして招待し、409 INVITATION_EMAIL_REGISTERED に加え、invitationId が無いこととログの伏せも確かめる。招待を送らなくなったため、`PgCaseSensitivityIT` はメールの受け手を起動せずにアプリを起動する形にした。
 - 消した: C18（同じ役割の名前の2回目。残す側は C03）・C22（同じグループの名前の2回目。残す側は C04）。`PgCaseSensitivityIT` の名前の組から同じ名前の組を外した。C03・C04 は同じ名前の2回目が 409 になることに加え、ログの伏せも確かめる。
-- 重複候補: C15〜C17（役割）と C19〜C21（グループ）は、大文字と小文字の違い方を3通り並べる。名前の一意の判定が小文字にそろえる1つの仕組みなら、1通りずつにまとめる候補。
+- 重複候補: C15〜C17（役割）と C19〜C21（グループ）は、大文字と小文字の違い方を3通り並べる。名前の一意の判定が小文字にそろえる1つの仕組みなら、1通りずつにまとめる候補。 まとめた: 役割（もとの `roleNames`）とグループ（もとの `groupNames`）は、作る先の API と code だけが違う同じ形のため、`@CsvSource` の2行の `#namesDifferingOnlyInCase` にまとめた（段4）。3通りの違い方の組（各3列）はもとのまま。1通りずつに減らす形は確かめを減らす形のため、残した（まとめない）。
 - 重複候補: C03 と C13 は、どちらも役割の作成が 409 ROLE_NAME_DUPLICATE になる。C13 は確定前の同じ名前との競り合いで、巻き戻し・失敗の監査・次の要求を見るため、IN が違う。重複ではない。
 - 重複候補: C05 と C08（USER_NOT_FOUND）、C06 と C09（GROUP_NOT_FOUND）は同じ応答だが、API が違う。重複ではない。
 - これらの応答は、H2 の上の各機能の IT（`InvitationAdminApiIT`・`RoleAdminApiIT`・`RoleAssignmentApiIT`・`GroupAdminApiIT`）と同じ IN・OU を持つ（role-web.md・user.md の表を参照）。Pg-IT は PostgreSQL の例外の分類が H2 と同じになることを見るため、層の価値がある（Pg-IT の組は決まりで必要。消す候補にしない）。
@@ -885,7 +894,7 @@
 - C10: `PgPortableSqlIT#savePreferencesZoneRules`（null で消す） [Pg-IT] — C09 の後に続ける流れ。確かめる組が別のため列を分けた
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と C03（別の値・同じ値の保存）は、文の数・接続の数・結果が同じ。同じ値でも更新の1文で済むことを見る意図なら残してよいが、OU が同じため片方はまとめる候補。
+- 重複候補: C02 と C03（別の値・同じ値の保存）は、文の数・接続の数・結果が同じ。同じ値でも更新の1文で済むことを見る意図なら残してよいが、OU が同じため片方はまとめる候補。 残した（まとめない）: 1つのメソッドの中で続けて保存する一連の流れの段で、片方を消す形は段4のまとめ方に当たらない。
 - 重複候補: これらは H2 の上の文の数のテスト（`SavePreferencesStatementCountIT`・`WorkRoleSelectionStatementCountIT`・`DslPreviewStatementCountIT`）と同じ IN・OU を持つ（各機能の PCL を参照）。Pg-IT は書き直した SQL が PostgreSQL でも同じ数になることを見るため、層の価値がある（Pg-IT は決まりで必要）。
 - C05・C06 と表「排他の失敗の分類と鍵の重なり」C08（プレビューの主キーの重なり）は対象が同じ `place` だが、競り合いの有無が違う。重複ではない。
 
@@ -942,7 +951,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 同じ検索の見本の表を H2 で確かめるテストがあれば同じ IN・OU になる。[要確認: H2 の側の見本の表のテスト（user.md の利用者の検索の表）と、どの検索語が重なるか]。Pg-IT は PostgreSQL の照合の差（ILIKE・照合順序）を見るため、層の価値がある。
-- 重複候補: C14・C15 の長さの上限は、H2 の上の利用者の一覧の API の IT と同じ IN・OU のはず。[要確認: user.md の表で同じ境界値の列があるか]。PostgreSQL で長さの数え方（コードポイント）が変わらないことを見るなら残してよい（まとめる候補）。
+- 重複候補: C14・C15 の長さの上限は、H2 の上の利用者の一覧の API の IT と同じ IN・OU のはず。[要確認: user.md の表で同じ境界値の列があるか]。PostgreSQL で長さの数え方（コードポイント）が変わらないことを見るなら残してよい（まとめる候補）。 残した（まとめない）: 層（IT と Pg-IT）が違い、Pg-IT は PostgreSQL で長さの数え方が変わらないことを見る。
 - C15 は 400 の状態コードだけを見て、code（TOO_LONG）と項目（q）は確かめていない（表示名には書いてある）。[要確認: code の確かめを足すか]
 
 ### 大きなバイナリとハッシュの往復（PostgreSQL の bytea）
@@ -1026,7 +1035,7 @@
 - C10: `PgTimeRoundTripIT#loginLockIsReleasedAfterTheDuration`（ロックの時間の後） [Pg-IT] — C09 の後に時計を進める流れ
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04〜C10 は、H2 の上の `TokenApiIT`・`RegistrationApiIT`・`LoginApiIT` の期限・ロックの境と同じ IN・OU（auth.md・user.md の表を参照）。Pg-IT は PostgreSQL の時刻の型（マイクロ秒の精度）で境が同じになることを見るため、層の価値がある（認証の失敗の場合と Pg-IT は決まりで必要。まとめる候補にとどめる）。
+- 重複候補: C04〜C10 は、H2 の上の `TokenApiIT`・`RegistrationApiIT`・`LoginApiIT` の期限・ロックの境と同じ IN・OU（auth.md・user.md の表を参照）。Pg-IT は PostgreSQL の時刻の型（マイクロ秒の精度）で境が同じになることを見るため、層の価値がある（認証の失敗の場合と Pg-IT は決まりで必要。まとめる候補にとどめる）。 残した（まとめない）: 層（IT と Pg-IT）が違い、認証の失敗の場合と Pg-IT は決まりで必要。
 - 消した: C08（期限の 1 マイクロ秒後の完了が 404。残す側は C07 の期限ちょうど）。期限ちょうどと期限の後は、どちらも期限切れの同じ枝で 404 になる。境の内側は C06（1 マイクロ秒前）が確かめる。
 - クラスの終わり（`@AfterAll`）に、JVM の既定の時差を元に戻せたことも確かめる（テストの環境を汚さないための確かめで、列にしていない）。
 

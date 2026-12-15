@@ -17,6 +17,7 @@ package cherry.mastersmith.targetdb.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
@@ -45,10 +46,14 @@ import java.sql.SQLTransientConnectionException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InOrder;
 
 /**
@@ -123,48 +128,34 @@ class TargetSchemaReaderTest {
         verifyNoInteractions(dataSource);
     }
 
-    @Test
-    @DisplayName("generation reads with four queries, each limited to 20 seconds, and closes the connection")
-    void generateTimeout() throws SQLException {
-        TargetSchemaResult result = reader().readSchema(ReadPurpose.GENERATE);
+    /** 目的ごとの既定の問い合わせ1回の上限（秒）。段4で目的ごとの2本をまとめ、生成の行に含まれる1本を消した。 */
+    static Stream<Arguments> defaultLimitsPerPurpose() {
+        return Stream.of(arguments(ReadPurpose.COMPARE, 5), arguments(ReadPurpose.GENERATE, 20));
+    }
+
+    @ParameterizedTest(name = "{0}: {1} seconds")
+    @MethodSource("defaultLimitsPerPurpose")
+    @DisplayName(
+            "there is no overall limit: each of the four queries gets the full limit of the purpose, reads the configured"
+                    + " schema, the read succeeds and the connection is closed")
+    void eachQueryGetsTheFullLimit(ReadPurpose purpose, int seconds) throws SQLException {
+        TargetSchemaResult result = reader().readSchema(purpose);
 
         assertThat(result)
                 .isInstanceOfSatisfying(
                         TargetSchemaResult.Success.class,
                         success -> assertThat(success.schema().tables()).isEmpty());
+        // 全体の上限があれば、後の問い合わせほど残りが減る。4回とも同じ秒が、問い合わせの前に当たることを確かめる。
+        InOrder order = inOrder(statement);
+        for (int i = 0; i < 4; i++) {
+            order.verify(statement).setQueryTimeout(seconds);
+            order.verify(statement).executeQuery();
+        }
         verify(connection, times(4)).prepareStatement(anyString());
-        verify(statement, times(4)).setQueryTimeout(20);
+        verify(statement, times(4)).setQueryTimeout(seconds);
         verify(statement, times(4)).setString(1, "sales");
-        verify(connection).close();
-    }
-
-    @Test
-    @DisplayName(
-            "comparison has no overall limit: each of the four queries gets the full 5 seconds and the read succeeds")
-    void compareHasNoOverallLimit() throws SQLException {
-        TargetSchemaResult result = reader().readSchema(ReadPurpose.COMPARE);
-
-        assertThat(result).isInstanceOf(TargetSchemaResult.Success.class);
-        // 全体の上限があれば、後の問い合わせほど残りが減る。4回とも同じ 5 秒が、問い合わせの前に当たることを確かめる。
-        InOrder order = inOrder(statement);
-        for (int i = 0; i < 4; i++) {
-            order.verify(statement).setQueryTimeout(5);
-            order.verify(statement).executeQuery();
-        }
-        verify(statement, times(4)).setQueryTimeout(5);
         verify(statement, times(4)).executeQuery();
-    }
-
-    @Test
-    @DisplayName("generation also applies its 20 second limit to every query without an overall limit")
-    void generateHasNoOverallLimit() throws SQLException {
-        assertThat(reader().readSchema(ReadPurpose.GENERATE)).isInstanceOf(TargetSchemaResult.Success.class);
-
-        InOrder order = inOrder(statement);
-        for (int i = 0; i < 4; i++) {
-            order.verify(statement).setQueryTimeout(20);
-            order.verify(statement).executeQuery();
-        }
+        verify(connection).close();
     }
 
     @Test

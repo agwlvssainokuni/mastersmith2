@@ -16,67 +16,23 @@
 //
 // 英語の表示と漏えいの横断のテスト（Intent 261004-role-menu の U6 の D28・D3、NFR4.3・NFR4.6・NFR1.6）。en で S6 の
 // 一覧・詳細・候補の文言がすべて英語で、部品の日本語の既定が出ない（名前と氏名は訳さない）。操作の後に console が
-// 呼ばれず、ブラウザの保存に書かれず、URL に検索の文字が入らない。
+// 呼ばれず、ブラウザの保存に書かれず、URL に検索の文字が入らない。一覧の側は roleadmin と同じ形のため、共通のテスト
+// （itShowsNamedAdminListInEnglish）で流す。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { GroupDetailPage } from './GroupDetailPage'
-import { GroupListPage } from './GroupListPage'
-import {
-  apiError,
-  detailOf,
-  fakeGroupAdminApi,
-  groupPageOf,
-  groupRowOf,
-  groupRowsOf,
-  memberOf,
-} from './testing/fixtures'
+import { itShowsNamedAdminListInEnglish } from '../../shared/named-admin/testing/namedAdminListTests'
+import { expectEnglishOnly } from '../../shared/named-admin/testing/namedAdminTestProfile'
+import { detailOf, fakeGroupAdminApi, memberOf } from './testing/fixtures'
+import { GROUP_ADMIN_PROFILE } from './testing/groupAdminProfile'
 import { renderGroupAdmin } from './testing/renderGroupAdmin'
 
 const EN = ['en-US']
-const JAPANESE = /[぀-ヿ㐀-鿿＀-￯]/u
-
-function expectEnglishOnly(names: readonly string[]): void {
-  let text = document.body.textContent ?? ''
-  for (const name of names) {
-    text = text.split(name).join('')
-  }
-  expect(text).not.toMatch(JAPANESE)
-}
 
 describe('groupadmin in English and without leaks', () => {
-  it('shows the group list, pager, menu and dialogs in English', async () => {
-    const user = userEvent.setup()
-    const api = fakeGroupAdminApi()
-    api.listGroups.mockResolvedValue(
-      groupPageOf(
-        [
-          groupRowOf(),
-          ...groupRowsOf(19, 2).map((row) => ({ ...row, name: `group-${row.groupId}` })),
-        ],
-        { total: 25 },
-      ),
-    )
-    api.deleteGroup.mockRejectedValue(
-      apiError(409, 'GROUP_IN_USE', { members: 3, assignedRoles: 1 }),
-    )
-    renderGroupAdmin(<GroupListPage api={api} />, { languages: EN })
-    expect(await screen.findByRole('button', { name: 'Next' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Actions: 営業部' }))
-    await user.click(
-      within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Delete' }),
-    )
-    expectEnglishOnly(['営業部'])
-    await user.click(await screen.findByTestId('groupadmin-delete-submit'))
-    expect(await screen.findByTestId('groupadmin-notice')).toHaveTextContent(
-      '3 members and 1 roles',
-    )
-    await user.click(screen.getByTestId('groupadmin-create'))
-    await user.click(await screen.findByTestId('groupadmin-name-submit'))
-    expect(await screen.findByText('Enter a name.')).toBeInTheDocument()
-    expectEnglishOnly(['営業部'])
-  })
+  itShowsNamedAdminListInEnglish(GROUP_ADMIN_PROFILE)
 
   it('shows the detail and the candidate dialog in English, and leaks nothing', async () => {
     const user = userEvent.setup()

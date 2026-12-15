@@ -40,7 +40,7 @@
 | `backend/src/test/java/cherry/mastersmith/targetdb/testsupport/ContainerRuntimeCheckTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/targetdb/testsupport/ExtensionOrderArchitectureTest.java` | [Arch] |
 
-`testsupport/` のほかのファイル（`TargetDbTestDatabase`・`MysqlFamilyTestDatabase`・`PostgresTestDatabase`・`TargetDbImages`・`TargetDbFixture`・`SilentServer`・`ContainerRuntimeCheck`）はテストの部品のため表にしない。`testsupport/` の中の `ContainerRuntimeCheckTest` と `ExtensionOrderArchitectureTest` はテストそのもののため表にした。
+`testsupport/` のほかのファイル（`TargetDbTestDatabase`・`MysqlFamilyTestDatabase`・`PostgresTestDatabase`・`TargetDbImages`・`TargetDbFixture`・`SilentServer`・`ContainerRuntimeCheck`・`TargetDbAppLog`）はテストの部品のため表にしない。`TargetDbAppLog`（アプリのログだけを取り出す補助）は、段4で `AbstractTargetSchemaReaderIT` と `DslTargetDbIT` の同じ写しを寄せたもの。`testsupport/` の中の `ContainerRuntimeCheckTest` と `ExtensionOrderArchitectureTest` はテストそのもののため表にした。
 
 ## 表の目次
 
@@ -63,7 +63,7 @@
 17. 読み取り・書き込みのプールの接続（実際の対象DB） — 4 列
 18. JdbcTargetReadAccess（業務データの読み取りの接続を貸す口） — 18 列
 19. JdbcTargetWriteAccess（業務データの書き込みの口） — 12 列
-20. JdbcTargetSchemaReader（スキーマの読み取りの口: 設定・上限・成功の読み取り） — 20 列
+20. JdbcTargetSchemaReader（スキーマの読み取りの口: 設定・上限・成功の読み取り） — 19 列
 21. JdbcTargetSchemaReader（スキーマの読み取りの口: 失敗の分類とログ） — 17 列
 22. SchemaQueries（情報スキーマの読み手: MysqlSchemaQueries・PostgresSchemaQueries） — 26 列
 23. 見本の対象DB の初期化の台本（`docker/targetdb/<種類>/`） — 6 列
@@ -87,6 +87,17 @@
 - 残した: `TargetSchemaReaderTest#generateTimeout` と `#generateHasNoOverallLimit`（どちらも他方を含まない。段4でまとめる候補）。
 - 残した: `TargetDbSettingsTest#invalidTimings` と `#listAndDetailLimitBoundary`、`TargetDbPropertiesTest#referenceDefaults` と `#bindsReferenceSettings`、`#longestIgnoresTheWriteLimit` と `#longestIncludesTheReferenceLimit`（まとめる候補、または経路・確かめが違う）。
 - まとめる候補のまま: `TargetDbStartupIT#internalDatabaseStaysDefault` と `TargetWriteTransactionManagerInjectionIT#typeInjectionKeepsTheInternalDatabase`。
+
+段4の扱い（確かめる中身を減らさずに、同じ形のテストをまとめた。まとめた 5 組・消した 1 本。残した候補は各表の変換メモに理由を書いた）:
+- まとめた: `TargetSchemaReaderTest#compareHasNoOverallLimit` と `#generateHasNoOverallLimit` → `#eachQueryGetsTheFullLimit`（`@MethodSource` の2行）。
+- 消した: `TargetSchemaReaderTest#generateTimeout`（確かめを上の生成の行へ移した後、その行に含まれる）。
+- まとめた: `TargetDbPropertiesTest#longestIgnoresTheWriteLimit` と `#longestIncludesTheReferenceLimit` → `#longestCoversTheReadPurposesOnly`（`@MethodSource` の2行）。
+- まとめた: `TargetDbSettingsTest#oneWarningWithNamesOnly` と `#referenceReadTotalWarningHasNoValue` → `#oneWarningWithNamesOnly`（`@MethodSource` の2行）。
+- まとめた: `JdbcTargetReadAccessTest#lendsWithNetworkTimeout` と `#lendsForReference` → `#lendsWithNetworkTimeout`（`@EnumSource` の DETAIL・REFERENCE）。
+- まとめた: `TargetWriteTransactionManagerInjectionIT` の同じ起動の設定の3本 → 1回の起動を分け合う組 `$WithWriteSettings`（`@Nested`）。起動は 3 回から 1 回。
+- 補助の写しを寄せた: `AbstractTargetSchemaReaderIT` と `DslTargetDbIT`（dslmanage）の同じ `appLog` を `testsupport/TargetDbAppLog` に、`TargetWriteTransactionManagerInjectionIT` の起動と URL の読み取りを `TargetDbStartupIT` の補助（`start`・`jdbcUrl`）に寄せた。
+- 残した（まとめない）: そのほかの「まとめる候補」（各表の変換メモに理由を書いた）。多くは、対象・層・入口・起動の設定が違うか、片方の確かめを消す形で、段4のまとめ方に当たらないもの。
+- 製品に依らない対象DB のケース: 段3の `nothingIsWrittenToTheTarget` のほかに、受け持ちの3製品のテスト（`AbstractSchemaQueriesIT`・`AbstractTargetSchemaReaderIT`・`TargetDbTimeZoneIT`・`TargetDbSampleInitScriptIT`）に残りは無い（どれも製品ごとの問い合わせ・ドライバー・台本・時差の SQL を通る）。
 
 3種類の対象DB の結合テスト（[IT-TC]）・`TargetDbSecretLeakIT`・性質ベースのテスト（`SqlIdentifiersTest`）・認証の失敗の場合は決まりで必要なため、重なりがあっても「まとめる候補」とした。
 
@@ -225,7 +236,7 @@
 - C11〜C14: `SqlFailuresTest#connectionFailed` [Unit]
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03・C10・C14（自分自身を原因に持つ例外）は3つの判定で同じ入力を使う。判定ごとに連なりをたどる処理が共通ならまとめる候補。[要確認: 3つの判定が同じたどる処理を使うか]
+- 重複候補: C03・C10・C14（自分自身を原因に持つ例外）は3つの判定で同じ入力を使う。残した（まとめない）: 対象の判定（`firstSql`・`timedOut`・`connectionFailed`）が別で、期待する結果も別（null・false）のため、データだけが違う同じ形ではない。[要確認: 3つの判定が同じたどる処理を使うか]
 
 
 ---
@@ -274,7 +285,7 @@
 - C12: `TargetWriteOutcomeTest#unexpectedExceptionHasNoMessage` [Unit]
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01・C02 と C08・C09、C07 と C12 は、読み取りと書き込みの別の型で同じ決まり（値を出さない・想定外の例外にメッセージが無い）を確かめる。型が別のため重複ではないが、共通の書き方の型にまとめられるならまとめる候補。
+- 重複候補: C01・C02 と C08・C09、C07 と C12 は、読み取りと書き込みの別の型で同じ決まり（値を出さない・想定外の例外にメッセージが無い）を確かめる。残した（まとめない）: テストのクラスと対象の型が別で、共通の型（インターフェース）が無いため、表にすると行ごとに型を作り分ける分岐が要り、短くならない。
 - C04 の SqlDiagnosis の項目の確かめは `SqlDiagnosis` の型の確かめで、置き場は `SqlDiagnosisTest` が合う。
 
 ---
@@ -428,7 +439,7 @@
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02（大文字・小文字の違う名前で探すと無い）と C11（大文字・小文字の違う名前を別として持つ）は同じ「名前は大文字・小文字を区別する」決まりの別の面。重複ではない。
-- 重複候補: C30 と C31（空白だけ・空の型の表記）は、注釈の C04・C05 と同じ「空白は無しとして扱う」決まりを別の項目で確かめる。正規化の部品が共通ならまとめる候補。[要確認: 共通の部品か]
+- 重複候補: C30 と C31（空白だけ・空の型の表記）は、注釈の C04・C05 と同じ「空白は無しとして扱う」決まりを別の項目で確かめる。残した（まとめない）: 確かめる項目（型の全体の表記と注釈）と期待（null と Optional の空）が別のため、データだけが違う同じ形ではない。[要確認: 共通の部品か]
 - C26 は3つの独立の入力（長さ・精度・桁）を1列にまとめた。どれも同じ OU。
 
 ---
@@ -468,7 +479,7 @@
 - C12: `SqlIdentifiersTest#quotedIdentifierStaysInside` [Prop]
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02・C04（引用符を重ねる例）は C12 の性質ベースのテストに含まれる。性質ベースのテストは決まりで必要なため、例の側をまとめる候補（例は読み手の手引きとして残す価値もある）。
+- 重複候補: C02・C04（引用符を重ねる例）は C12 の性質ベースのテストに含まれる。残した（まとめない）: 層（Unit と Prop）が違い、性質ベースのテストは決まりで必要。例の側を消す形は段4のまとめ方に当たらず、例は読み手の手引きとして残す。
 
 
 ---
@@ -517,16 +528,16 @@
 - C04〜C06: `TargetDbPropertiesTest#listAndDetailDefaults` [Unit]
 - C07・C08: `TargetDbPropertiesTest#toStringMasksWriteCredentials` [Unit]
 - C09・C11: `TargetDbPropertiesTest#writeDefaults` [Unit]
-- C12: `TargetDbPropertiesTest#longestIgnoresTheWriteLimit` [Unit]
+- C12: `TargetDbPropertiesTest#longestCoversTheReadPurposesOnly`（`@MethodSource` の行「generation is the longest read limit」） [Unit]
 - C13: `TargetDbPropertiesTest#referenceDefaults` [Unit]
-- C14: `TargetDbPropertiesTest#longestIncludesTheReferenceLimit` [Unit]
+- C14: `TargetDbPropertiesTest#longestCoversTheReadPurposesOnly`（`@MethodSource` の行「the reference limit counts for the longest read limit」。書き込みの上限 60 秒の値も確かめる） [Unit]
 - C15・C16: `TargetDbPropertiesTest#bindsReferenceSettings` [Unit]
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C13 と C16。どちらも参照の上限 5 秒と合計 10 秒の既定を確かめる（C16 は Binder を通す違いだけ）。C16 の既定の側は Binder の結び付けで値が欠けたときの確かめとして残す意味は薄く、C13 にまとめる候補（同じ層）。段3では残した（C16 の既定は `@DefaultValue` の注釈の値、C13 はコンストラクターの null の置き換えを通り、経路が違う。まとめる候補）。
+- 重複候補: C13 と C16。どちらも参照の上限 5 秒と合計 10 秒の既定を確かめる（C16 は Binder を通す違いだけ）。残した（まとめない）: C16 の既定は `@DefaultValue` の注釈の値、C13 はコンストラクターの null の置き換えを通り、作り方（IN-1.1・IN-1.2）と経路が違うため、データだけが違う同じ形ではない（段3・段4）。
 - 消した: C10（`writeDefaults` の中の `new WritePool(null)` の既定 5。残す側は C09）。C09 の全体の既定は `Write(null, null, null)` から同じ `WritePool(null)` の既定の枝を通り、同じ 5 を確かめる。
-- 重複候補: C12 と C14 は、どちらも書き込みの上限を最長に含めないことを確かめる（C14 は参照を含めることが主）。C12 を C14 にまとめる候補。段3では残した（C12 は書き込みの上限の値そのもの（60 秒）も確かめ、C14 はそれを見ない。まとめる候補）。
-- 重複候補: C03 の既定の上限（生成 20 秒・一覧と詳細 5 秒など）は、`TargetDbSettings` の表（設定の有無と値）の C03 の使える設定でも同じ既定を確かめる。設定の点検の側は目的ごとの上限の写しを見るため価値があるが、既定の値そのものの確かめは片方にまとめる候補。
+- まとめた: C12 と C14 は、どちらも書き込みの上限（60 秒）を最長に含めないことを確かめる同じ形で、上限の値だけが違うため、`@MethodSource` の2行の `#longestCoversTheReadPurposesOnly` にまとめた（段4）。もと C12 だけが見ていた書き込みの上限の値（60 秒）は、両方の行で確かめる。
+- 重複候補: C03 の既定の上限（生成 20 秒・一覧と詳細 5 秒など）は、`TargetDbSettings` の表（設定の有無と値）の C03 の使える設定でも同じ既定を確かめる。残した（まとめない）: 対象が違い（設定の型と点検の結果）、点検の側は目的ごとの上限の写しを見る。片方の確かめを消す形で、段4のまとめ方（形をまとめる）に当たらない。
 
 
 ---
@@ -649,16 +660,16 @@
 
 ### 2. 列とテストの対応表
 - C01: `TargetDbSettingsTest#invalidTimings` [Unit]
-- C02: `TargetDbSettingsTest#oneWarningWithNamesOnly` [Unit]
+- C02: `TargetDbSettingsTest#oneWarningWithNamesOnly`（`@MethodSource` の行「an unsupported type and an empty schema」） [Unit]
 - C03・C04: `TargetDbSettingsTest#noWarningOtherwise` [Unit]
 - C05・C06: `TargetDbSettingsTest#listAndDetailLimitBoundary` [Unit]
 - C07・C08: `TargetDbSettingsTest#referenceLimitsOfOneSecond` [Unit]
 - C09〜C14・C18〜C20: `TargetDbSettingsTest#referenceLimitsShorterThanOneSecond`（`@ValueSource` の3つの値 × メソッドの中の3つの組。列は値ごとに、上限だけ・合計だけ・両方の順。C09〜C11 は 0、C12〜C14 は負、C18〜C20 は 0.999 秒） [Unit]
-- C21: `TargetDbSettingsTest#referenceReadTotalWarningHasNoValue` [Unit]
+- C21: `TargetDbSettingsTest#oneWarningWithNamesOnly`（`@MethodSource` の行「a too short reference read total」。もとの `referenceReadTotalWarningHasNoValue`） [Unit]
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 と C01。C06 の入力（一覧 0.5 秒・詳細 0.999 秒）は C01 の一覧と詳細の部分（一覧 0.999 秒・詳細 0.5 秒）と同じ分類で、結果の項目も同じ。C06 は境目のちょうど 1 秒（C05）と対にする意味と、項目名に値を含まないことの確かめがある。C01 の一覧と詳細の値を外し、C06 に任せるまとめる候補（同じ層）。段3では残した（C01 の入力の書き換えが要るため。まとめる候補）。
-- 重複候補: C02 と C21 は、どちらも Invalid のときに WARN を1件、項目名だけで値を出さないことを確かめる（違いは問題の項目）。ログの決まりの確かめを1つにまとめる候補。ただし C21 は「起動を止めない」の確かめも名前に含む。[要確認: C21 が起動を止めないことをどこで確かめているか。テストの中では Invalid の結果とログだけを見ている]
+- 重複候補: C06 と C01。C06 の入力（一覧 0.5 秒・詳細 0.999 秒）は C01 の一覧と詳細の部分（一覧 0.999 秒・詳細 0.5 秒）と同じ分類で、結果の項目も同じ。残した（まとめない）: C01 は7つの項目をまとめて、項目の並びの順まで確かめる。C01 の入力から一覧と詳細の値を外す形は確かめを減らす形で、段4のまとめ方（形をまとめる）に当たらない（段3・段4）。
+- まとめた: C02 と C21 は、どちらも Invalid のときに WARN を1件、項目名だけで値を出さないことを確かめる同じ形で、設定・項目・出ない値だけが違うため、`@MethodSource` の2行の `#oneWarningWithNamesOnly` にまとめた（段4）。[要確認: 表示名の「起動を止めない」は、テストの中では Invalid の結果とログだけで確かめている。起動が止まらないことは `TargetDbStartupIT`（対象DB の設定とアプリの起動の表）が確かめる]
 - 消した: C15〜C17（`@ValueSource` の 0.5 秒。残す側は C18〜C20 の 0.999 秒）。どちらも `getSeconds()` が 0 で、同じ「1 秒未満」の枝を通り、同じ項目になる。境目の 0.999 秒と、0・負の特別な値は残した。3つの組（上限だけ・合計だけ・両方）は別の項目の確かめのため残した。
 
 
@@ -712,8 +723,8 @@
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C04（`oneCredentialOnly` の中の利用者だけの組。残す側は C11）。C11 は同じ利用者だけの入力で同じ枝を通り、Incomplete の型と、ログの値（`problemItems` をつないだもの）が write.password だけであることを確かめるため、C04 の確かめ（write.password だけの Incomplete）を含む。
-- 重複候補: C02 と C13（両方 null）も同じ分類。C13 はログを出さないことだけを見るため、C02 に寄せるまとめる候補。
-- 重複候補: C01 と C12（両方そろう）も同じ。C12 はログを見る。
+- 重複候補: C02 と C13（両方 null）も同じ分類。残した（まとめない）: 対象が違い（C02 は点検の分類、C13 は設定の部品のログ）、確かめも別のため、データだけが違う同じ形ではない。
+- 重複候補: C01 と C12（両方そろう）も同じ。C12 はログを見る。残した（まとめない）: C02 と C13 と同じ理由。
 - 読み取りの設定の点検（`TargetDbSettings` の表）と同じく、1つの入力の分類を「結果」と「ログ」で2回流す形になっている。
 
 ---
@@ -784,7 +795,7 @@
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C21（MariaDB の `hikariConfig` の最初の文。残す側は C20 と C27）・C22（PostgreSQL の `hikariConfig` の最初の文。残す側は C20 と C24）。`hikariConfig` は製品を分けずに `connectionInitSql(製品, READ)` を引くだけで、その配線は C20 が、製品ごとの値は表の C24・C27 が同じ枝で確かめる。C20 と C26 は、配線の確かめとして C20 を残した。
-- 重複候補: C28・C29（書き込みの最初の文）は `TargetWriteDataSourceConfig` の表の C04・C05 と同じ値を確かめる（あちらは `hikariConfig` 経由）。同じく片方にまとめる候補。C25（PostgreSQL の書き込み）も `TargetWriteDataSourceConfig` の C01 と重なる。
+- 重複候補: C28・C29（書き込みの最初の文）は `TargetWriteDataSourceConfig` の表の C04・C05 と同じ値を確かめる（あちらは `hikariConfig` 経由）。C25（PostgreSQL の書き込み）も `TargetWriteDataSourceConfig` の C01 と重なる。残した（まとめない）: テストのクラスと入口（定数の表と `hikariConfig` の配線）が別で、片方を消す形は段4のまとめ方に当たらない。
 - 重複候補: C07・C09 と C30・C31 は、どちらもソケットの上限 25 秒を確かめる。C30・C31 は書き込みの上限を変えても変わらないことが主で、C07・C09 を含む。ただし C07 は接続の上限と手元のファイルの設定も見るため消せない。
 - 重複候補: C10〜C14 の最長の上限の選び方は、`TargetDbProperties` の表の C05・C06 と同じ入力（一覧 30 秒・詳細 21 秒）。こちらは＋5 秒と単位の変換を見るため価値がある。
 - C17〜C19 の条件は、点検（`TargetDbSettings.inspect`）を環境から呼ぶ形。設定の分類の網羅は `TargetDbSettings` の表に任せている。
@@ -904,16 +915,16 @@
 - C05: `TargetDbStartupIT#internalDatabaseStaysDefault` [IT]
 - C06: `TargetDbStartupIT#partialWriteSettingWarnsOnce` [IT]
 - C07: `TargetDbStartupIT#bothWriteCredentialsStartQuietly` [IT]
-- C08: `TargetWriteTransactionManagerInjectionIT#typeInjectionKeepsTheInternalDatabase` [IT]
-- C09: `TargetWriteTransactionManagerInjectionIT#existingTransactionsUseTheInternalManager` [IT]
-- C10: `TargetWriteTransactionManagerInjectionIT#writeBeansByName` [IT]
+- C08: `TargetWriteTransactionManagerInjectionIT$WithWriteSettings#typeInjectionKeepsTheInternalDatabase`（組の1回の起動を分け合う） [IT]
+- C09: `TargetWriteTransactionManagerInjectionIT$WithWriteSettings#existingTransactionsUseTheInternalManager`（同上） [IT]
+- C10: `TargetWriteTransactionManagerInjectionIT$WithWriteSettings#writeBeansByName`（同上） [IT]
 - C11: `TargetWriteTransactionManagerInjectionIT#noWriteBeansWithoutSettings` [IT]
 - C12: `TargetDbSecretLeakIT#passwordNeverLogged` [IT] — 機能ごとの SecretLeakIT
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05 と C08。どちらも型で注入される DataSource・Flyway・JPA のトランザクションの管理が内部DB を使い、移行が当たっていることを確かめる（C05 は書き込みの設定なしで MariaDB、C08 は書き込みの設定ありで PostgreSQL）。C08 が書き込みの部品のある難しい側を含むため、C05 の確かめを C08 に寄せ、C05 は死活の確かめの住み分け（OU-3.2）だけに絞るまとめる候補（同じ層）。
-- 重複候補: C07 と C09・C10 は、どれも書き込みの資格情報の両方で起動し、書き込みのプールが始まらないことを見る（C07・C09）。起動はクラスごとに1回ずつで時間がかかるため、同じ起動の設定の C08〜C10 を1つの起動にまとめる候補（結合テストの時間の削減）。
-- 重複候補: C03・C04・C06 のログの確かめは、`TargetDbSettings` の表の C02（ログ）と `TargetDbWriteSettings` の表の C11 と同じ決まりを、起動の配線を通して確かめる。IT は構造化ログ（JSON）の出力と起動が止まらないことを見るため価値がある。
+- 重複候補: C05 と C08。どちらも型で注入される DataSource・Flyway・JPA のトランザクションの管理が内部DB を使い、移行が当たっていることを確かめる（C05 は書き込みの設定なしで MariaDB、C08 は書き込みの設定ありで PostgreSQL）。残した（まとめない）: 起動の設定が違い（製品と書き込みの資格情報の有無）、1つの起動にできない。C05 の確かめを削って絞る形は確かめを減らす形で、段4のまとめ方に当たらない。
+- まとめた: C08〜C10 は同じ起動の設定（PostgreSQL・書き込みの資格情報の両方）でテストごとにアプリを起動していたため、1回の起動を分け合う組 `TargetWriteTransactionManagerInjectionIT$WithWriteSettings`（`@Nested`・`@TestInstance(PER_CLASS)`）にまとめた（段4）。起動は 3 回から 1 回になり、テストの数と確かめはもとのまま。起動の引数は `TargetDbStartupIT#start` を使う形にそろえた。C07（`TargetDbStartupIT`）は製品（MySQL）と確かめ（起動のログ）が違い、テストごとの起動のため残した（まとめない）。
+- 重複候補: C03・C04・C06 のログの確かめは、`TargetDbSettings` の表の C02（ログ）と `TargetDbWriteSettings` の表の C11 と同じ決まりを、起動の配線を通して確かめる。IT は構造化ログ（JSON）の出力と起動が止まらないことを見るため価値がある。残した（まとめない）: 起動の設定がテストごとに違い（欠けた項目・製品・書き込みの資格情報）、どれもテストごとにアプリを起動するため、1クラスにしても起動は減らない。
 - C12 は決まりで必要な機能ごとの SecretLeakIT のため、消す候補にはしない。
 
 ---
@@ -995,7 +1006,7 @@
 | OU | OU-3 | **[接続の扱い]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-3.1 | └ ネットワークの上限を 10 秒にし、元の値に戻してから閉じる |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
 | OU | OU-3.2 | └ 元の値に戻す（例外の後も） |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.3 | └ プールから外さずに閉じる |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.3 | └ プールから外さずに閉じる |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
 | OU | OU-3.4 | └ プールから外してから閉じる |  |  |  |  |  | ◯ |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |
 | OU | OU-3.5 | └ プールから外す |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-3.6 | └ 閉じる |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
@@ -1005,7 +1016,7 @@
 ### 2. 列とテストの対応表
 - C01〜C03: `JdbcTargetReadAccessTest#notConfigured` [Unit]
 - C04: `JdbcTargetReadAccessTest#borrowFailure` [Unit]
-- C05: `JdbcTargetReadAccessTest#lendsWithNetworkTimeout` [Unit]
+- C05: `JdbcTargetReadAccessTest#lendsWithNetworkTimeout`（`@EnumSource` の DETAIL） [Unit]
 - C06: `JdbcTargetReadAccessTest#brokenMarkEvicts` [Unit]
 - C08: `JdbcTargetReadAccessTest#brokenMarkEvictsOnUnexpectedFailure` [Unit]
 - C09: `JdbcTargetReadAccessTest#restoreFailureEvicts` [Unit]
@@ -1013,12 +1024,12 @@
 - C11: `JdbcTargetReadAccessTest#setTimeoutFailure` [Unit]
 - C12〜C14: `JdbcTargetReadAccessTest#purposesAndProduct` [Unit]
 - C15: `JdbcTargetReadAccessTest#closeFailure` [Unit]
-- C16: `JdbcTargetReadAccessTest#lendsForReference` [Unit]
+- C16: `JdbcTargetReadAccessTest#lendsWithNetworkTimeout`（`@EnumSource` の REFERENCE。もとの `lendsForReference`） [Unit]
 - C17〜C19: `JdbcTargetReadAccessTest#referenceReadTotal` [Unit]
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C07（`unmarkedIsNotEvicted`。残す側は C05）。C05 は同じ詳細の目的・正常に返る処理で、`never().evictConnection` と閉じることを順まで確かめる。
-- 重複候補: C16（参照）と C05（詳細）は目的だけが違い、同じ上限（5 秒・10 秒）を確かめる。目的ごとの上限の写しの確かめとして残す価値はあるが、パラメーターにまとめる候補。
+- まとめた: C16（参照）と C05（詳細）は目的だけが違う同じ形のため、`@EnumSource` の2つの目的の `#lendsWithNetworkTimeout` にまとめた（段4）。もと C05 だけが見ていた製品・元のネットワークの上限に戻す順・プールから外さないこと（OU-3.3）は、参照の行でも確かめる。
 - 重複候補: C04 は `TargetDbInitFailureIT`（読み取り・書き込みのプールの接続の表の C04）が実物で同じ写し替え（借りる失敗は Unavailable で接続先を出さない）を確かめる。IT は実際のドライバーの例外を通すため価値がある。
 
 
@@ -1091,51 +1102,49 @@
 ## JdbcTargetSchemaReader（スキーマの読み取りの口: 設定・上限・成功の読み取り）
 
 ### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C23 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[設定とデータソース]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 設定なし・データソースなし | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 使えない設定・データソースあり |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 使える設定・データソースなし |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 使える設定（既定の上限）とモックの JDBC（空の結果） |  |  |  | ◯ | ◯ | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ 上限を目的ごとに変えた設定とモックの JDBC |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ アプリを起動し、読み取りの権限だけのアカウントでコンテナの対象DB（標準の見本の表・ビュー・別のスキーマ） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[呼び出し]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 生成の目的で読む | ◯ |  |  | ◯ |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 比較の目的で読む |  | ◯ | ◯ |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 生成と比較の両方で読む |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |
-| IN | IN-2.4 | └ 目的が null |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 上限の秒への変換 `toQueryTimeoutSeconds`（5 秒・5.9 秒・1 秒・int を超える長さ） |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ 対象DB のプールから接続を借りて調べる |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |
-| IN | IN-2.7 | └ ログインして監査を残し、対象DB の表を数える |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-3 | **[対象DB]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ MySQL |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |
-| IN | IN-3.2 | └ MariaDB |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |
-| IN | IN-3.3 | └ PostgreSQL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ unconfigured で接続しない | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ Success（空の表の一覧） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ Success |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ Success（製品・設定のスキーマ名・見本の表とビューだけ。別のスキーマの表を含まない） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |
-| OU | OU-1.5 | └ `NullPointerException` |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[問い合わせ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 問い合わせは4つで、スキーマ名を引数に渡し、接続を閉じる |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 問い合わせごとに生成の上限 20 秒 |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 問い合わせごとに比較の上限 5 秒 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 全体の上限は無く、4回とも同じ上限を実行の前に付ける |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.5 | └ 設定した上限（比較 7 秒・生成 30 秒） |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[秒への変換]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 秒の整数（端数は切り捨て、int の最大で止める） |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| OU | OU-4 | **[接続と内部DB の住み分け（実物）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 対象DB の接続は読み取り専用、プールの名前は専用、最大 10、内部DB のプールは別の名前 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |
-| OU | OU-4.2 | └ ログインが 200 で、監査の行は内部DB にある |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-4.3 | └ 対象DB に Flyway の履歴の表もアプリの表も無い |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C23 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[設定とデータソース]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 設定なし・データソースなし | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 使えない設定・データソースあり |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 使える設定・データソースなし |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ 使える設定（既定の上限）とモックの JDBC（空の結果） |  |  |  | ◯ | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ 上限を目的ごとに変えた設定とモックの JDBC |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ アプリを起動し、読み取りの権限だけのアカウントでコンテナの対象DB（標準の見本の表・ビュー・別のスキーマ） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[呼び出し]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 生成の目的で読む | ◯ |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 比較の目的で読む |  | ◯ | ◯ | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 生成と比較の両方で読む |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |
+| IN | IN-2.4 | └ 目的が null |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 上限の秒への変換 `toQueryTimeoutSeconds`（5 秒・5.9 秒・1 秒・int を超える長さ） |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ 対象DB のプールから接続を借りて調べる |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |
+| IN | IN-2.7 | └ ログインして監査を残し、対象DB の表を数える |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-3 | **[対象DB]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ MySQL |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |
+| IN | IN-3.2 | └ MariaDB |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |
+| IN | IN-3.3 | └ PostgreSQL |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ unconfigured で接続しない | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ Success（空の表の一覧） |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ Success（製品・設定のスキーマ名・見本の表とビューだけ。別のスキーマの表を含まない） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |
+| OU | OU-1.5 | └ `NullPointerException` |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[問い合わせ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 問い合わせは4つで、スキーマ名を引数に渡し、接続を閉じる |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 問い合わせごとに生成の上限 20 秒 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 問い合わせごとに比較の上限 5 秒 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 全体の上限は無く、4回とも同じ上限を実行の前に付ける |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.5 | └ 設定した上限（比較 7 秒・生成 30 秒） |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3 | **[秒への変換]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 秒の整数（端数は切り捨て、int の最大で止める） |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
+| OU | OU-4 | **[接続と内部DB の住み分け（実物）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 対象DB の接続は読み取り専用、プールの名前は専用、最大 10、内部DB のプールは別の名前 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |
+| OU | OU-4.2 | └ ログインが 200 で、監査の行は内部DB にある |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-4.3 | └ 対象DB に Flyway の履歴の表もアプリの表も無い |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 ### 2. 列とテストの対応表
 - C01〜C03: `TargetSchemaReaderTest#unconfigured` [Unit]
-- C04: `TargetSchemaReaderTest#generateTimeout` [Unit]
-- C06: `TargetSchemaReaderTest#compareHasNoOverallLimit` [Unit]
-- C07: `TargetSchemaReaderTest#generateHasNoOverallLimit` [Unit]
+- C06: `TargetSchemaReaderTest#eachQueryGetsTheFullLimit`（`@MethodSource` の行「COMPARE: 5 seconds」） [Unit]
+- C07: `TargetSchemaReaderTest#eachQueryGetsTheFullLimit`（`@MethodSource` の行「GENERATE: 20 seconds」） [Unit]
 - C08・C09: `TargetSchemaReaderTest#configuredPerQueryLimits` [Unit]
 - C10: `TargetSchemaReaderTest#purposeIsRequired` [Unit]
 - C11〜C14: `TargetSchemaReaderTest#toQueryTimeoutSeconds` [Unit]
@@ -1145,7 +1154,8 @@
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C05（`compareTimeout`。残す側は C06）。C06 は同じ既定の設定で比較の目的を読み、4回とも 5 秒を実行の前に付けて Success になることを順まで確かめる。
-- 重複候補: C04 と C07 も同じ関係（生成の 20 秒）。C04 は問い合わせの数・スキーマ名・閉じることも見るため、C07 の順の確かめを C04 に足して C07 を消す候補。段3では残した（C04 は順を、C07 は問い合わせの数・スキーマ名・閉じることを見ず、どちらも他方を含まない。消すには確かめを足す（まとめる）ことが要るため、段4で扱う）。
+- まとめた: C06（もとの `compareHasNoOverallLimit`）と C07（もとの `generateHasNoOverallLimit`）は、目的と秒だけが違う同じ形のため、`@MethodSource` の2行の `#eachQueryGetsTheFullLimit` にまとめた（段4）。あわせて、もと C04 だけが見ていた問い合わせの数・スキーマ名・閉じること（OU-2.1）と空の表の一覧（OU-1.2）を、両方の行で確かめるようにした。
+- 消した: C04（`generateTimeout`。残す側は C07）。段4で C07 に OU-1.2・OU-2.1 の確かめを移した後、C07 は同じ既定の設定・同じモックの JDBC で生成の目的を読み、C04 の確かめ（空の表の一覧・問い合わせ4つ・20 秒・スキーマ名・閉じる）に、実行の前に上限を付ける順を加えて確かめる。読み取りの口の本体は目的に依らず同じ処理を通るため、同じ分岐を通る。
 - 重複候補: C18〜C20 の読み取り専用・プール名・最大 10 は、`TargetDataSourceConfig` の表の C01（単体の組み立て）と同じ値。実物の接続が読み取り専用になることは単体では分からないため価値がある。決まりで必要な対象DB のコンテナのテストのため、消す候補にはしない。
 - 消した: C21・C22（MySQL・MariaDB の `nothingIsWrittenToTheTarget`。残す側は C23 の PostgreSQL）。ログインと監査は対象DB に触れず、内部DB の部品の配線（対象DB のデータソースを型で注入しない）は製品に依らないため、抽象クラスの中で `assumeTrue` を使い PostgreSQL だけで流す。
 - 重複候補: C23 の内部DB の住み分けは、`対象DB の設定とアプリの起動` の表の C05・C08（型で注入される部品が内部DB）と同じ決まりを、対象DB の側に表が無いことから確かめる。見る側が違うため重複ではない。
@@ -1192,7 +1202,7 @@
 - C15〜C17: 同上の `#stoppedDatabase` [IT-TC] MySQL・MariaDB・PostgreSQL
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05（モックの認証の失敗）と C09〜C11（実物の誤ったパスワード）。結果は同じ CONNECTION_FAILED。実物はドライバーごとの例外の形を通すため価値がある。決まりで必要な認証の失敗・対象DB のコンテナのテストのため、まとめる候補止まり。
+- 重複候補: C05（モックの認証の失敗）と C09〜C11（実物の誤ったパスワード）。結果は同じ CONNECTION_FAILED。残した（まとめない）: 層（Unit と IT-TC）が違い、実物はドライバーごとの例外の形を通す。決まりで必要な認証の失敗・対象DB のコンテナのテスト。
 - 重複候補: C08 と C09〜C11 は、どちらも認証の失敗で WARN を1件、例外の添付なしを見る。C08 はキーの並び、IT は実物の文言が出ないことを見る。
 - 重複候補: C01〜C04 の打ち切りの分類は、`SqlFailures` の表の C05〜C08 と同じ入力（取り消しの SQLSTATE・`SQLTimeoutException`・`SocketTimeoutException`）。分類を `SqlFailures` に任せているなら、こちらは写し替えの代表1〜2件に減らす候補。C04（プールの打ち切り）はこちらにしかない。[要確認: 読み取りの口が `SqlFailures` を使うか]
 - C15〜C17 はクラスの最後（`@Order(6)`）にコンテナを止めるため、順に頼る一連の流れ。
@@ -1255,8 +1265,8 @@
 - C26: `PostgresSchemaQueriesIT#postgresSpecificObjects` [IT-TC] PostgreSQL
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C07〜C09（名前の大文字・小文字）の主キーの確かめ（OU-4.1）は C10〜C12・C13〜C15 でも見る。小文字で探すと見つからないことは `TargetSchema` の表の C02（値の型の決まり）と同じで、ここで確かめるのは DB が返す大文字・小文字を保つことだけ。C07〜C09 の確かめを C01〜C03 に足してまとめる候補（同じ層・クラスごとに1つのコンテナを共有するため時間の削減は小さい）。
-- 重複候補: C13〜C15（DB を変えない）と C22〜C24（書き込めない・行の数が変わらない）は、どちらも行の数が 1 のままを確かめる。見る理由（読みが DDL・DML を流さない／アカウントの権限）が違うため、まとめる候補止まり。
+- 重複候補: C07〜C09（名前の大文字・小文字）の主キーの確かめ（OU-4.1）は C10〜C12・C13〜C15 でも見る。小文字で探すと見つからないことは `TargetSchema` の表の C02（値の型の決まり）と同じで、ここで確かめるのは DB が返す大文字・小文字を保つことだけ。残した（まとめない）: C07〜C09 を C01〜C03 に足す形は、メソッドを1つにして流れるケースを製品ごとに1つ減らす形で、段4のまとめ方（データだけが違う同じ形・同じ文脈のクラス）に当たらない。クラスごとに1つのコンテナを共有するため、時間の得も小さい。
+- 重複候補: C13〜C15（DB を変えない）と C22〜C24（書き込めない・行の数が変わらない）は、どちらも行の数が 1 のままを確かめる。残した（まとめない）: 見る理由（読みが DDL・DML を流さない／アカウントの権限）と入力（記号の名前の読み取り・書き込みの試み）が違い、同じ形ではない。
 - 重複候補: C10〜C12 は読み取りのアカウントと管理者で同じ写しを読むことを確かめており、C22〜C24 の「写しが等しい」と重なる。
 - 3種類の DB の結合テストは決まりで必要なため、製品ごとの列は消す候補にしない。
 - C19〜C21 は `TargetSchema` の表の C34（表の無い写しが正しい）の実物版。
@@ -1330,6 +1340,7 @@
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C04（CI の印が小文字の true）・C07（指定が先頭だけ大文字の True）。残す側は C05（指定が小文字の true）と C06（CI の印が大文字の TRUE）。どちらの入力も同じ `equalsIgnoreCase` で読むため、2つの入力と大文字・小文字の違いを代表の2つで確かめる。
 - このテストは `testsupport/` に置かれているが、テストの部品ではなくテストそのもののため表にした。
+- 部品の写し（段4の確かめ）: この拡張 `ContainerRuntimeCheck` と内部DB の PostgreSQL の拡張 `InternalDbPostgresRuntimeCheck` は、判定の仕組みを段2で `common/testsupport/ContainerRuntimeRequirement` に寄せてあり、残るのは飛ばしたときの文と警告のロガーだけが違う薄い拡張。残した（まとめない）: 中身の同じ写しではない（文とロガーが違う）うえ、拡張のクラスの名前を業務データ・DSL の管理の結合テストと構造の検査（`ExtensionOrderArchitectureTest`・`InternalDbBoundaryArchitectureTest`）が参照する。単体テストも拡張ごとの文とロガーを確かめるため、クラスごとに残した。
 
 ---
 

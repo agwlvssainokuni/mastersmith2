@@ -18,10 +18,9 @@
 // NFR1.10・NFR6.6、計画 13節 Q2: A）。書き出しのファイル名と上限超えのヘッダー、確かめと適用の本文の型と指紋、
 // 応答の写しと誤りの一覧を確かめる。
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { ApiResponseError } from '../../../shared/api-client/apiError'
 import { applyTransfer, checkTransfer, exportRoles, transferErrors } from './roleTransferApi'
 import { installApiFetchMock, type FetchMock } from '../../../shared/testing/fakeFetch'
-import { jsonResponse } from '../../../shared/testing/apiResponses'
+import { apiError, jsonResponse } from '../../../shared/testing/apiResponses'
 
 let fetchMock: FetchMock
 
@@ -155,11 +154,8 @@ describe('roleTransferApi check and apply', () => {
 })
 
 describe('roleTransferApi error list', () => {
-  function invalid(problem: Readonly<Record<string, unknown>>): ApiResponseError {
-    const error: ApiResponseError = { kind: 'response', status: 400, code: 'ROLE_TRANSFER_INVALID' }
-    Object.defineProperty(error, 'problem', { value: problem, enumerable: false })
-    return error
-  }
+  const invalid = (problem: Readonly<Record<string, unknown>>) =>
+    apiError(400, 'ROLE_TRANSFER_INVALID', problem)
 
   it('reads the errors with nullable line, column and path and drops other fields', () => {
     expect(

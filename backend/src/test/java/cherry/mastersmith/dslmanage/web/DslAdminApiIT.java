@@ -22,6 +22,7 @@ import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import cherry.mastersmith.access.testsupport.AdminAccessSpringBootTest;
 import cherry.mastersmith.access.testsupport.AdminTestUsers;
+import cherry.mastersmith.audit.testsupport.AuditRows;
 import cherry.mastersmith.common.error.web.GlobalExceptionHandler;
 import cherry.mastersmith.common.testsupport.LogEvents;
 import cherry.mastersmith.dsl.domain.ActiveDsl;
@@ -39,10 +40,16 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -50,7 +57,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /**
  * DSL の管理の API の結合テスト（契約 C6。組み込みの H2、対象DB は設定しない）。投入・表示・破棄・ダウンロード・適用・履歴・本文の
  * 上限・監査・ログと、履歴からの戻し・適用中のダウンロード（B5）を、実際の番号で待ち受けるアプリへ HTTP で送って確かめる。
- * 未認証の 401・管理者でない利用者の 403 は、10 本の API の表として {@link DslAccessControlIT} が確かめる。
+ * 未認証の 401・管理者でない利用者の 403 は、10 本の API の表として組 {@link AccessControl} が確かめる。
+ *
+ * <p>段4（テストの見直し）で、同じ文脈（{@link AdminAccessSpringBootTest}）と同じ準備（DSL の行の片付けと管理者）を起こしていた
+ * {@code DslAccessControlIT} を、組 {@link AccessControl}（{@link Nested}）としてまとめた。表と確かめはもとのまま。
  */
 @AdminAccessSpringBootTest
 class DslAdminApiIT {
@@ -541,45 +551,6 @@ class DslAdminApiIT {
     }
 
     @Test
-    @DisplayName("a revision that fails the current validation is 422 DSL_INVALID with localized errors, keeps the"
-            + " preview and records no rejection")
-    void restoreNoLongerValid() {
-        String previewId = api.submitOk(sample("keep"));
-        byte[] old = DslYaml.VERSION_ONE_YAML.getBytes(StandardCharsets.UTF_8);
-        String revisionId = "33333333-3333-3333-3333-333333333333";
-        jdbc.update(
-                "INSERT INTO dsl_applied_revisions"
-                        + " (revision_id, yaml_bytes, dsl_hash, source, applied_by_user_id, applied_at)"
-                        + " VALUES (?, ?, ?, 'UPLOAD', ?, ?)",
-                java.util.UUID.fromString(revisionId),
-                old,
-                dslReader.hash(old),
-                admin.userId(),
-                java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z"));
-        int auditBefore = audit.count();
-
-        HttpResponse<String> en = api.withLanguage("en").restore(revisionId);
-        HttpResponse<String> ja = api.restore(revisionId);
-
-        assertThat(en.statusCode()).isEqualTo(422);
-        Map<String, Object> problem = DslApi.json(en);
-        assertThat(problem).containsEntry("code", "DSL_INVALID").containsEntry("total", 1);
-        assertThat(list(problem.get("errors")))
-                .singleElement()
-                .satisfies(error -> assertThat(error).containsEntry("kind", "UNSUPPORTED_VERSION"));
-        assertThat(ja.statusCode()).isEqualTo(422);
-        assertThat(en.body()).isNotEqualTo(ja.body());
-        assertThat(en.body() + ja.body())
-                .doesNotContain("Exception")
-                .doesNotContain("snakeyaml")
-                .doesNotContain("networknt");
-        assertThat((String) list(problem.get("errors")).getFirst().get("message"))
-                .contains("version 1");
-        assertThat(DslApi.json(api.get("/preview"))).containsEntry("previewId", previewId);
-        assertThat(audit.count()).as("受け付けなかった投入の出来事を出さない").isEqualTo(auditBefore);
-    }
-
-    @Test
     @DisplayName("the applied download is 404 DSL_APPLIED_NOT_FOUND before applying, then the stored bytes as an"
             + " attachment named dsl-applied with the applied hash")
     void downloadApplied() {
@@ -660,26 +631,39 @@ class DslAdminApiIT {
                 .getBytes(StandardCharsets.UTF_8);
     }
 
+    /**
+     * 版 2 の決まりで断る本文の表（名前・本文・誤りの種類・英語の文言の一部）。
+     *
+     * <p>段4（テストの見直し）で、版 1 の行の戻しと同じ要求だった {@code restoreNoLongerValid}（言語ごとの文言・総数・監査を
+     * 出さないこと）を、この表の戻しの確かめに移して消した。
+     */
     static java.util.stream.Stream<org.junit.jupiter.params.provider.Arguments> rejectedVersionTwoBodies() {
         return java.util.stream.Stream.of(
                 org.junit.jupiter.params.provider.Arguments.of(
-                        "version 1", DslYaml.VERSION_ONE_YAML.getBytes(StandardCharsets.UTF_8), "UNSUPPORTED_VERSION"),
+                        "version 1",
+                        DslYaml.VERSION_ONE_YAML.getBytes(StandardCharsets.UTF_8),
+                        "UNSUPPORTED_VERSION",
+                        "version 1"),
                 org.junit.jupiter.params.provider.Arguments.of(
                         "menu depth 6",
                         DslYaml.dsl().table("t", column("c")).deepMenu(6, "t").bytes(),
-                        "SEMANTIC"),
+                        "SEMANTIC",
+                        "The menu depth exceeds the limit (5 levels)."),
                 org.junit.jupiter.params.provider.Arguments.of(
                         "no schema",
                         "version: 2\nmenus: []\nschemas: {}\n".getBytes(StandardCharsets.UTF_8),
-                        "SEMANTIC"),
-                org.junit.jupiter.params.provider.Arguments.of("two schemas", twoSchemas(), "SEMANTIC"));
+                        "SEMANTIC",
+                        "(number of schemas written: 0)"),
+                org.junit.jupiter.params.provider.Arguments.of(
+                        "two schemas", twoSchemas(), "SEMANTIC", "(number of schemas written: 2)"));
     }
 
     @org.junit.jupiter.params.ParameterizedTest(name = "{0}")
     @org.junit.jupiter.params.provider.MethodSource("rejectedVersionTwoBodies")
-    @DisplayName("submitting and restoring a body against the version 2 rules is 422 without component text, and the"
-            + " applied DSL, the preview and the history stay the same")
-    void versionTwoRulesRejectSubmitAndRestore(String label, byte[] body, String kind) {
+    @DisplayName("submitting and restoring a body against the version 2 rules is 422 with one localized error and"
+            + " without component text, a rejected restore is not audited, and the applied DSL, the preview and the"
+            + " history stay the same")
+    void versionTwoRulesRejectSubmitAndRestore(String label, byte[] body, String kind, String englishMessage) {
         api.apply(api.submitOk(sample("applied")));
         String previewId = api.submitOk(sample("keep"));
         String revisionId = "44444444-4444-4444-4444-444444444444";
@@ -687,14 +671,16 @@ class DslAdminApiIT {
         List<Map<String, Object>> before = storedState();
 
         HttpResponse<String> submitted = api.submit(body, "PASTE");
-        HttpResponse<String> restored = api.restore(revisionId);
+        int auditBeforeRestore = audit.count();
+        HttpResponse<String> restoredEn = api.withLanguage("en").restore(revisionId);
+        HttpResponse<String> restoredJa = api.restore(revisionId);
 
-        for (HttpResponse<String> response : List.of(submitted, restored)) {
+        for (HttpResponse<String> response : List.of(submitted, restoredEn, restoredJa)) {
             assertThat(response.statusCode()).isEqualTo(422);
             Map<String, Object> problem = DslApi.json(response);
-            assertThat(problem).containsEntry("code", "DSL_INVALID");
+            assertThat(problem).containsEntry("code", "DSL_INVALID").containsEntry("total", 1);
             assertThat(list(problem.get("errors")))
-                    .first()
+                    .singleElement()
                     .satisfies(error -> assertThat(error).containsEntry("kind", kind));
             assertThat(response.body())
                     .doesNotContain("Exception")
@@ -702,6 +688,11 @@ class DslAdminApiIT {
                     .doesNotContain("networknt")
                     .doesNotContain("org.");
         }
+        assertThat((String)
+                        list(DslApi.json(restoredEn).get("errors")).getFirst().get("message"))
+                .contains(englishMessage);
+        assertThat(restoredEn.body()).isNotEqualTo(restoredJa.body());
+        assertThat(audit.count()).as("受け付けなかった戻しの出来事を出さない").isEqualTo(auditBeforeRestore);
         assertThat(storedState()).isEqualTo(before);
         assertThat(DslApi.json(api.get("/preview"))).containsEntry("previewId", previewId);
         assertThat(activeDslModelProvider.current())
@@ -780,5 +771,190 @@ class DslAdminApiIT {
         assertThat(appliedDownload.body()).isEqualTo(versionOne);
         assertThat(previewDownload.statusCode()).isEqualTo(200);
         assertThat(previewDownload.body()).isEqualTo(tooDeep);
+    }
+
+    /**
+     * DSL の管理の API のアクセス制御の一括の確かめ（もとの {@code DslAccessControlIT}。Intent 260923-dsl-schema-loader の U5、
+     * BR8.1・BR8.1a・BR8.2、AC6.2.1〜AC6.2.3）。契約 C6 の 10 本の API を1つの一覧にし、未認証 401・管理者でない 403（アクセス
+     * 拒否の監査の出来事つき）・管理者の成功を確かめ、401・403 では内部DB のプレビューと履歴が変わらないことを確かめる。各 API の
+     * 個別の確かめはこのクラスの直下が持つ。
+     *
+     * <p>対象DB は設定しないため、スキーマの読み込みの管理者の結果は、401・403 ではなく、設定が無いときの 503
+     * {@code TARGET_DB_UNCONFIGURED} で確かめる。画面でサイドバーの項目を隠すことは、この確かめの代わりにしない。
+     */
+    @Nested
+    @DisplayName("access control")
+    class AccessControl {
+
+        private DslApi member;
+
+        private DslApi anonymous;
+
+        private Fixture fixture;
+
+        /** 事前に用意したデータ（適用した版が1つと、それとは別のプレビューが1つ）。 */
+        private record Fixture(String previewId, String revisionId) {}
+
+        /**
+         * 一覧の1本の API。
+         *
+         * @param name 名前（テストの表示）
+         * @param path 監査に記録される要求のパス（問い合わせの部分を除く）
+         * @param call 呼び出し
+         * @param adminStatus 管理者の成功の状態コード
+         * @param adminCode 管理者の結果の code（成功なら null）
+         */
+        private record Endpoint(
+                String name,
+                Function<Fixture, String> path,
+                BiFunction<DslApi, Fixture, HttpResponse<String>> call,
+                int adminStatus,
+                String adminCode) {
+
+            @Override
+            public String toString() {
+                return name;
+            }
+        }
+
+        /** 契約 C6 の 10 本の API の一覧。 */
+        static Stream<Endpoint> endpoints() {
+            String root = DslApi.ROOT;
+            return Stream.of(
+                    new Endpoint("GET /status", f -> root + "/status", (api, f) -> api.get("/status"), 200, null),
+                    new Endpoint("GET /preview", f -> root + "/preview", (api, f) -> api.get("/preview"), 200, null),
+                    new Endpoint(
+                            "POST /preview",
+                            f -> root + "/preview",
+                            (api, f) -> api.submit(sample("submitted"), "PASTE"),
+                            201,
+                            null),
+                    new Endpoint("DELETE /preview", f -> root + "/preview", (api, f) -> api.discard(), 204, null),
+                    new Endpoint(
+                            "POST /preview/generate",
+                            f -> root + "/preview/generate",
+                            (api, f) -> api.generate(),
+                            503,
+                            "TARGET_DB_UNCONFIGURED"),
+                    new Endpoint(
+                            "GET /preview/download",
+                            f -> root + "/preview/download",
+                            (api, f) -> api.get("/preview/download"),
+                            200,
+                            null),
+                    new Endpoint("POST /apply", f -> root + "/apply", (api, f) -> api.apply(f.previewId()), 200, null),
+                    new Endpoint(
+                            "GET /applied/download",
+                            f -> root + "/applied/download",
+                            (api, f) -> api.get("/applied/download"),
+                            200,
+                            null),
+                    new Endpoint("GET /history", f -> root + "/history", (api, f) -> api.get("/history"), 200, null),
+                    new Endpoint(
+                            "POST /history/{revisionId}/restore",
+                            f -> root + "/history/" + f.revisionId() + "/restore",
+                            (api, f) -> api.restore(f.revisionId()),
+                            201,
+                            null));
+        }
+
+        @BeforeEach
+        void setUpUsersAndFixture() {
+            member = new DslApi(port, users.accessToken(users.createNonAdmin()));
+            anonymous = new DslApi(port, null);
+
+            HttpResponse<String> applied = api.apply(api.submitOk(sample("applied")));
+            assertThat(applied.statusCode()).isEqualTo(200);
+            String revisionId =
+                    (String) DslApi.jsonList(api.get("/history")).getFirst().get("revisionId");
+            String previewId = api.submitOk(sample("previewed"));
+            fixture = new Fixture(previewId, revisionId);
+        }
+
+        /** 内部DB のプレビューと履歴の中身（比べるための写し）。 */
+        private List<String> dslState() {
+            List<String> previews = jdbc.query(
+                    "SELECT preview_id, dsl_hash, source, placed_by_user_id, placed_at FROM dsl_previews",
+                    (rs, rowNum) -> "preview|" + rs.getString(1) + "|" + rs.getString(2) + "|" + rs.getString(3) + "|"
+                            + rs.getLong(4) + "|" + rs.getString(5));
+            List<String> revisions = jdbc.query(
+                    "SELECT revision_id, dsl_hash, source, applied_by_user_id, applied_at FROM dsl_applied_revisions"
+                            + " ORDER BY sequence_no",
+                    (rs, rowNum) -> "revision|" + rs.getString(1) + "|" + rs.getString(2) + "|" + rs.getString(3) + "|"
+                            + rs.getLong(4) + "|" + rs.getString(5));
+            return Stream.concat(previews.stream(), revisions.stream()).toList();
+        }
+
+        private List<AuditRows.AuditRow> notAdminDenials(String path) {
+            return new AuditRows(jdbc)
+                    .all().stream()
+                            .filter(row -> "ACCESS_DENIED".equals(row.eventType()))
+                            .filter(row -> "NOT_ADMIN".equals(row.failureReason()))
+                            .filter(row -> path.equals(row.requestPath()))
+                            .toList();
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @MethodSource("endpoints")
+        @DisplayName("an anonymous request gets 401 and changes neither the preview nor the history")
+        void anonymousIsRejected(Endpoint endpoint) {
+            List<String> before = dslState();
+            int dslAuditRows = audit.dslRows().size();
+
+            HttpResponse<String> response = endpoint.call().apply(anonymous, fixture);
+
+            assertThat(response.statusCode()).isEqualTo(401);
+            assertThat(dslState()).isEqualTo(before);
+            assertThat(audit.dslRows()).hasSize(dslAuditRows);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @MethodSource("endpoints")
+        @DisplayName("a user without the administrator flag gets 403, is audited, and changes nothing")
+        void memberIsRejectedAndAudited(Endpoint endpoint) {
+            List<String> before = dslState();
+            int dslAuditRows = audit.dslRows().size();
+            String path = endpoint.path().apply(fixture);
+            int denials = notAdminDenials(path).size();
+
+            HttpResponse<String> response = endpoint.call().apply(member, fixture);
+
+            assertThat(response.statusCode()).isEqualTo(403);
+            assertThat(DslApi.json(response)).containsEntry("code", "ACCESS_DENIED");
+            assertThat(notAdminDenials(path)).hasSize(denials + 1);
+            assertThat(dslState()).isEqualTo(before);
+            assertThat(audit.dslRows()).hasSize(dslAuditRows);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @MethodSource("endpoints")
+        @DisplayName("an administrator gets the result of the API itself")
+        void adminSucceeds(Endpoint endpoint) {
+            HttpResponse<String> response = endpoint.call().apply(api, fixture);
+
+            assertThat(response.statusCode()).isEqualTo(endpoint.adminStatus());
+            if (endpoint.adminCode() != null) {
+                assertThat(DslApi.json(response)).containsEntry("code", endpoint.adminCode());
+            }
+        }
+
+        @Test
+        @DisplayName("the list covers the ten APIs of contract C6")
+        void coversEveryApi() {
+            assertThat(endpoints().map(Endpoint::name))
+                    .hasSize(10)
+                    .doesNotHaveDuplicates()
+                    .contains(
+                            "GET /status",
+                            "GET /preview",
+                            "POST /preview",
+                            "DELETE /preview",
+                            "POST /preview/generate",
+                            "GET /preview/download",
+                            "POST /apply",
+                            "GET /applied/download",
+                            "GET /history",
+                            "POST /history/{revisionId}/restore");
+        }
     }
 }

@@ -21,6 +21,7 @@
 // - 値はすべて架空。
 import type { WireObject } from './businessDataSamples'
 import type {
+  ColumnDefinition,
   PickerInfo,
   ReferenceField,
   ReferenceOption,
@@ -115,6 +116,25 @@ export function lookupField(overrides: Partial<ReferenceField> = {}): ReferenceF
     options: [],
     picker: SAMPLE_PICKER,
     labelValueType: 'STRING',
+    ...overrides,
+  }
+}
+
+/** 参照の項目を持つ、写した後のカラム（選択の部品・NULL 可・必須なし・REFERENCE・AVAILABLE） */
+export function referenceColumn(overrides: Partial<ColumnDefinition> = {}): ColumnDefinition {
+  return {
+    column: 'customer',
+    displayName: { ja: '顧客', en: 'Customer' },
+    valueType: 'STRING',
+    listFormat: null,
+    width: null,
+    editableOnCreate: true,
+    editableOnUpdate: true,
+    masked: false,
+    formPart: 'select',
+    required: false,
+    nullable: true,
+    reference: referenceField(),
     ...overrides,
   }
 }

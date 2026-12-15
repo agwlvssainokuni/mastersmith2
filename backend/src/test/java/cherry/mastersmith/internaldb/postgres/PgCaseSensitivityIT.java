@@ -29,6 +29,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * 一意の判定の大文字と小文字の扱い（BR2.2）。期待は、H2 と PostgreSQL の両方で実測した表（{@code code-summary.md} の Step 2 の 3）:
@@ -71,31 +73,18 @@ class PgCaseSensitivityIT {
         };
     }
 
-    @Test
-    @DisplayName("role names that differ only in case are 409 ROLE_NAME_DUPLICATE for the second one")
-    void roleNames() {
+    /** 段4で、作る先と code だけが違った役割（もとの roleNames）とグループ（もとの groupNames）の2本をまとめた。 */
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"/api/admin/roles, ROLE_NAME_DUPLICATE", "/api/admin/groups, GROUP_NAME_DUPLICATE"})
+    @DisplayName("role and group names that differ only in case are 409 duplicates for the second one")
+    void namesDifferingOnlyInCase(String path, String code) {
         for (String[] pair : pairs(suffix())) {
-            HttpResponse<String> first =
-                    fixture.adminCall("POST", "/api/admin/roles", PortableFixture.json(Map.of("name", pair[0])));
+            HttpResponse<String> first = fixture.adminCall("POST", path, PortableFixture.json(Map.of("name", pair[0])));
             HttpResponse<String> second =
-                    fixture.adminCall("POST", "/api/admin/roles", PortableFixture.json(Map.of("name", pair[1])));
+                    fixture.adminCall("POST", path, PortableFixture.json(Map.of("name", pair[1])));
 
             assertThat(first.statusCode()).isEqualTo(201);
-            PortableFixture.assertProblem(second, 409, "ROLE_NAME_DUPLICATE");
-        }
-    }
-
-    @Test
-    @DisplayName("group names that differ only in case are 409 GROUP_NAME_DUPLICATE for the second one")
-    void groupNames() {
-        for (String[] pair : pairs(suffix())) {
-            HttpResponse<String> first =
-                    fixture.adminCall("POST", "/api/admin/groups", PortableFixture.json(Map.of("name", pair[0])));
-            HttpResponse<String> second =
-                    fixture.adminCall("POST", "/api/admin/groups", PortableFixture.json(Map.of("name", pair[1])));
-
-            assertThat(first.statusCode()).isEqualTo(201);
-            PortableFixture.assertProblem(second, 409, "GROUP_NAME_DUPLICATE");
+            PortableFixture.assertProblem(second, 409, code);
         }
     }
 

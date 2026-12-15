@@ -23,7 +23,7 @@
 | `backend/src/test/java/cherry/mastersmith/role/repository/RoleAssignmentRepositoryIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/role/postgres/PgRoleFlowIT.java` | [Pg-IT] |
 | `backend/src/test/java/cherry/mastersmith/role/postgres/PgWorkRoleFlowIT.java` | [Pg-IT] |
-| `backend/src/test/java/cherry/mastersmith/role/service/RoleProblemTypeCatalogTest.java` | [Unit] |
+| `backend/src/test/java/cherry/mastersmith/ProblemTypeCatalogsTest.java` | [Unit]（段4で作った、機能をまたぐ問題の種類の表。もとの `RoleProblemTypesTest#bilingualWithoutValues` と `RoleProblemTypeCatalogTest` の2つのテストをまとめた。role の行だけをこの PCL に置く） |
 | `backend/src/test/java/cherry/mastersmith/role/service/RoleAdminServiceTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/role/service/RoleAdminQueryCountIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/role/service/RoleDeleteCleanupIT.java` | [IT] |
@@ -105,15 +105,17 @@
 
 - 表は 38 枚、列は 405 列。`重複候補` の記述は 79 件（「重複ではない」と判断したものを含む）。多くは Unit と IT・Prop の層の違いで、決まりで必要なテスト（性質ベース・Pg-IT・認証の失敗など）は「まとめる候補」にとどめた。
 - 段3（重複を消す）で、下の 2 と、RoleTransferService（確かめ・書き出し）の C10（`RoleTransferStaleIT#dslRemovedAfterCheck` の後の確かめの1行）を消した。1 は消せる条件を満たさないため残した（C07 が更新の時刻を確かめない）。表から外した列は 2 列で、今は 38 枚の表・403 列。列の番号は振り直していない。
+- 段4（重複をまとめる）で、下の 1 を消した（`WorkRoleSelectionStatementCountIT#statementCounts` に更新の時刻の確かめを足し、`RoleStoreKeyGuardIT#saveSelection` を消した。表から外した列は 1 列で、今は 38 枚の表・402 列）。ほかの「まとめる候補」は、共通の決まりのまとめ方に当たらないため、各表の変換メモに「残した（まとめない）」と理由を書いた（`RoleProblemTypes`・`RoleProblemTypeCatalog` の表と下の 5 は、後の担当が扱う）。
+- 段4で、後の担当が問題の種類の表を扱った。機能をまたいで同じ形の確かめ（文言・一覧が `all()` と同じ・登録簿に重ならずに集まる）の3列をルートのパッケージの `ProblemTypeCatalogsTest` の role の行にまとめ、同じ一覧を2回登録したときの重なりの拒否（`RoleProblemTypeCatalogTest#duplicateIsRefused`）は common の `ProblemTypeRegistryTest` が同じ分岐を確かめるため消した（表から外した列は 1 列で、今は 38 枚の表・401 列）。
 - 同じ層で IN・OU がほぼ同じで、整理の効果がはっきりしているもの:
-  1. `RoleStoreKeyGuardIT#saveSelection` と `WorkRoleSelectionStatementCountIT#statementCounts`（RoleStore（作業ロールの保存）の C01・C07）。C07 が C01 を含む（文の数も確かめる） → C01 は消す候補。段3で確かめたところ、C07 はロールだけを読み直し、2回目の保存で更新の時刻（`updated_at`）が後の値になることを確かめないため、C01 を残した。
+  1. `RoleStoreKeyGuardIT#saveSelection` と `WorkRoleSelectionStatementCountIT#statementCounts`（RoleStore（作業ロールの保存）の C01・C07）。C07 が C01 を含む（文の数も確かめる） → C01 は消す候補。段3で確かめたところ、C07 はロールだけを読み直し、2回目の保存で更新の時刻（`updated_at`）が後の値になることを確かめないため、C01 を残した。段4で、C07 に行が1件で後の側のロールと更新の時刻が残ることの確かめを足し、C01 を消した。
   2. `RoleStoreKeyGuardIT#foreignKeys` の作業ロールの保存の1件と `WorkRoleSelectionStatementCountIT#foreignKeyViolationIsReferenced`（同じ表の C03・C08）。どちらも H2 の IT で「無い利用者 → Referenced（USER）」 → 段3で C03 を消した。
-  3. `RoleStoreKeyGuardIT#selectionWaitTimesOut` と `WorkRoleSelectionMergeIT#waitTimeoutIsBusyAndTheTransactionStaysUsable`（同じ表の C02・C06）。未確定の挿入を上限まで持たれて Busy・行 0 → 1つにまとめる候補。
-  4. `RoleTransferBusyIT#slotIsReleasedAfterAnException` と `RoleTransferAtomicityIT#failureRollsBackEverything`（RoleTransferService（適用）の C16・C22）。同じトリガーで適用を失敗させ、C22 も入口が放されることを確かめる → C16 は C22 にまとめる候補。
-  5. `RoleProblemTypesTest#rejectionToProblemType`（使い回す code を重ねない部分）と `RoleProblemTypeCatalogTest#returnsAll`（RoleProblemTypes の C03・C07） → まとめる候補。
-- そのほかの目立つもの: `RoleTransferWriterTest#longestNamesStayWithinTheLineLimit` と `#longestEscapedNamesAreReadable`（同じ IN・OU で逃がし方だけ違う）、`RoleAdminServiceTest#delete` の外部キーの違反と `#deleteInUseByGroupsAndAfterViolation` の数え直し（後者が前者を含む）、`RoleStoreClassificationTest#lockTimeoutWarnsOnce` と `WorkRoleSelectionFailureClassificationTest#h2TimeoutIsBusy`（同じ例外の形と入口）、`RoleTransferWriterTest#quotedNames`（37 の引数）と `RoleTransferRoundTripPropertyTest#roundTrip`（同じ特別な名前を含む）。
-- Unit と IT の同じ組（IT に実際の DB の価値があるもの）: RoleAdminService の削除（`RoleAdminServiceTest#deleteInUse` と `RoleDeleteCleanupIT#inUse`）、RoleGroupDeletionGuard（`RoleGroupDeletionGuardTest#allowed`・`#blocked` と `RoleGroupDeletionGuardIT#countsTheRealTable`）、実効の権限（`EffectivePermissionResolverImplTest#resolveNone` と `EffectivePermissionConsistencyIT` の (d)(e)(f)）、一括の反映（`RoleTransferServiceTest#busySlot`・`#dslAbsent` と `RoleTransferBusyIT`・`RoleTransferStaleIT`）。
-- 性質ベースのテストと Unit の同じ組（まとめる候補）: RoleName（見えない文字だけ・大文字と小文字・全角）、PermissionInheritance（補助権限の独立・カラムの補助権限）、WorkRoleChooser（保存か最小の ID）、TransferPlanner（同じ設定は空の計画）。
+  3. `RoleStoreKeyGuardIT#selectionWaitTimesOut` と `WorkRoleSelectionMergeIT#waitTimeoutIsBusyAndTheTransactionStaysUsable`（同じ表の C02・C06）。未確定の挿入を上限まで持たれて Busy・行 0 → 1つにまとめる候補。段4でも残した（まとめない）: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。C02 は WARN を、C06 は同じトランザクションが使い続けられることを確かめ、どちらも他方に含まれない。
+  4. `RoleTransferBusyIT#slotIsReleasedAfterAnException` と `RoleTransferAtomicityIT#failureRollsBackEverything`（RoleTransferService（適用）の C16・C22）。同じトリガーで適用を失敗させ、C22 も入口が放されることを確かめる → C16 は C22 にまとめる候補。段4でも残した（まとめない）: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。クラスの文脈も違う（C16 は待ち合わせの口を取り込む）。
+  5. `RoleProblemTypesTest#rejectionToProblemType`（使い回す code を重ねない部分）と `RoleProblemTypeCatalogTest#returnsAll`（RoleProblemTypes の C03・C07） → まとめる候補。段4で、後者を機能をまたぐ表（`ProblemTypeCatalogsTest`）の role の行にまとめた（問題の種類の表の変換メモを参照）。前者は role に固有の写しの確かめとして残した。
+- そのほかの目立つもの: `RoleTransferWriterTest#longestNamesStayWithinTheLineLimit` と `#longestEscapedNamesAreReadable`（同じ IN・OU で逃がし方だけ違う）、`RoleAdminServiceTest#delete` の外部キーの違反と `#deleteInUseByGroupsAndAfterViolation` の数え直し（後者が前者を含む）、`RoleStoreClassificationTest#lockTimeoutWarnsOnce` と `WorkRoleSelectionFailureClassificationTest#h2TimeoutIsBusy`（同じ例外の形と入口）、`RoleTransferWriterTest#quotedNames`（37 の引数）と `RoleTransferRoundTripPropertyTest#roundTrip`（同じ特別な名前を含む）。段4でも残した（まとめない）: 各表の変換メモのとおり（2つの書き出しのテストは IN と OU が違い、ほかは片方を消す形か性質ベースのテストとの重なりで、共通の決まりの 4 に当たる）。
+- Unit と IT の同じ組（IT に実際の DB の価値があるもの）: RoleAdminService の削除（`RoleAdminServiceTest#deleteInUse` と `RoleDeleteCleanupIT#inUse`）、RoleGroupDeletionGuard（`RoleGroupDeletionGuardTest#allowed`・`#blocked` と `RoleGroupDeletionGuardIT#countsTheRealTable`）、実効の権限（`EffectivePermissionResolverImplTest#resolveNone` と `EffectivePermissionConsistencyIT` の (d)(e)(f)）、一括の反映（`RoleTransferServiceTest#busySlot`・`#dslAbsent` と `RoleTransferBusyIT`・`RoleTransferStaleIT`）。段4でも残した（まとめない）: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 性質ベースのテストと Unit の同じ組（まとめる候補）: RoleName（見えない文字だけ・大文字と小文字・全角）、PermissionInheritance（補助権限の独立・カラムの補助権限）、WorkRoleChooser（保存か最小の ID）、TransferPlanner（同じ設定は空の計画）。段4でも残した（まとめない）: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - Pg-IT（`PgRoleFlowIT`・`PgWorkRoleFlowIT`）は H2 の API の結合テスト（role の web の PCL）と同じ組だが、決まりで必要なため整理の対象にしない。
 
 ---
@@ -193,7 +195,7 @@
 - C26: `RoleNameKeyPropertyTest#valuesFitIntoTheColumns` [Prop] — サロゲートペア・ロケールで膨らむ文字・ASCII・日本語の材料
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C12・C13（Unit）と C23（Prop）は「見えない文字だけ → INVALID_BLANK」の同じ組。性質ベースのテストは決まりで必要なため、Unit 側を代表例として残すかをまとめる候補（消す候補ではない）。
+- 残した（まとめない）: C12・C13（Unit）と C23（Prop）は「見えない文字だけ → INVALID_BLANK」の同じ組。性質ベースのテストは決まりで必要なため、Unit 側を代表例として残すかをまとめる候補（消す候補ではない）。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C14（Unit）と C24（Prop）は「書式文字に見える文字が並ぶと受理」で同じ OU。C14 は値が保たれることも確かめるため、価値の差がある。
 - 重複候補: C03（Unit）と C26（Prop）は「サロゲートペアで 64 のとき UTF-16 で 128 に収まる」が重なる。C26 はキーの長さも確かめる。
 - 重複候補: C21・C22（Prop）は C01〜C20 の判定を一般化したもの。Unit 側は境界と理由の順の具体例として価値がある。
@@ -243,43 +245,42 @@
 - C10: `RoleNameKeyPropertyTest#fullWidthIsAnotherKey` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01（Unit）と C09（Prop）は「大文字と小文字だけの違いは同じキー」。C09 は日本語・全角・サロゲートも含めて一般化している。性質ベースのテストは決まりで必要なため、まとめる候補（Unit 側を代表例に絞る）。
+- 残した（まとめない）: C01（Unit）と C09（Prop）は「大文字と小文字だけの違いは同じキー」。C09 は日本語・全角・サロゲートも含めて一般化している。性質ベースのテストは決まりで必要なため、まとめる候補（Unit 側を代表例に絞る）。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C02（Unit）と C10（Prop）は「全角と半角は違うキー」で同じ組。上と同じ扱い。
 
 ### RoleProblemTypes・RoleProblemTypeCatalog（問題の種類と拒否の理由）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[確かめる対象]** |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ `RoleProblemTypes.all()` の一覧 | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ `RoleRejection` の各値を `RoleProblemTypes.of` に渡す |  | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-1.3 | └ `RoleProblemTypes.of(null)` |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.4 | └ `RoleRejection` の各値の `auditFailure()` |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.5 | └ 各問題の種類の文言（タイトル・説明・解決策） |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.6 | └ `RoleProblemTypeCatalog` の一覧 |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.7 | └ 共通・UserAccount・GroupManagement の一覧と一緒に登録簿へ登録 |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.8 | └ 同じ一覧を2回登録 |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[code と状態コード]** |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ ROLE_NOT_FOUND は 404 | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ ROLE_TRANSFER_INVALID は 400 | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ そのほかの 8 種は 409 | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 一覧の並びが固定（10 種） | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[拒否から問題の種類]** |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 拒否ごとに1つの種類で、重ならない |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 利用者・グループの不在は user・group の定義を使い回し、role の一覧に重ねて定義しない |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.3 | └ ROLE_BUSY・ROLE_TRANSFER_INVALID は拒否に当たらない |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ NullPointerException |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-3 | **[監査の失敗の理由]** |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 拒否ごとに1つの理由に写る |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-3.2 | └ 監査の失敗の理由の全値と1対1 |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-4 | **[文言]** |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 日本語と英語があり空でない |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-4.2 | └ 差し込みの印（`{`・`%s`・`@`）を含まない |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-5 | **[一覧と登録簿]** |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.1 | └ 一覧は `RoleProblemTypes.all()` と同じで、共通の code（VALIDATION_FAILED・USER_NOT_FOUND・GROUP_NOT_FOUND・GROUP_BUSY）を含まない |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-5.2 | └ 登録簿で code から引ける（ROLE_BUSY・DSL_NOT_APPLIED） |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-5.3 | └ IllegalStateException（重なった code を含む文） |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[確かめる対象]** |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ `RoleProblemTypes.all()` の一覧 | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ `RoleRejection` の各値を `RoleProblemTypes.of` に渡す |  | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-1.3 | └ `RoleProblemTypes.of(null)` |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.4 | └ `RoleRejection` の各値の `auditFailure()` |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.5 | └ 各問題の種類の文言（タイトル・説明・解決策） |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.6 | └ `RoleProblemTypeCatalog` の一覧（機能をまたぐ表の role の行） |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.7 | └ 共通とすべての機能の一覧（アプリの起動時と同じ。UserAccount・GroupManagement を含む）と一緒に登録簿へ登録 |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[code と状態コード]** |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ ROLE_NOT_FOUND は 404 | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ ROLE_TRANSFER_INVALID は 400 | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ そのほかの 8 種は 409 | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 一覧の並びが固定（10 種） | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2 | **[拒否から問題の種類]** |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 拒否ごとに1つの種類で、重ならない |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 利用者・グループの不在は user・group の定義を使い回し、role の一覧に重ねて定義しない |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.3 | └ ROLE_BUSY・ROLE_TRANSFER_INVALID は拒否に当たらない |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.4 | └ NullPointerException |  |  |  | ◯ |  |  |  |  |
+| OU | OU-3 | **[監査の失敗の理由]** |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 拒否ごとに1つの理由に写る |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3.2 | └ 監査の失敗の理由の全値と1対1 |  |  |  |  | ◯ |  |  |  |
+| OU | OU-4 | **[文言]** |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 日本語と英語があり空でない |  |  |  |  |  | ◯ |  |  |
+| OU | OU-4.2 | └ 差し込みの印（`{`・`%s`・`@`）を含まない |  |  |  |  |  | ◯ |  |  |
+| OU | OU-5 | **[一覧と登録簿]** |  |  |  |  |  |  |  |  |
+| OU | OU-5.1 | └ 一覧は `RoleProblemTypes.all()` と同じ |  |  |  |  |  |  | ◯ |  |
+| OU | OU-5.4 | └ 一覧に共通の code やほかの機能の code（VALIDATION_FAILED・USER_NOT_FOUND・GROUP_NOT_FOUND・GROUP_BUSY を含む）が無い（登録簿が重なりで例外にならない） |  |  |  |  |  |  |  | ◯ |
+| OU | OU-5.2 | └ 登録簿で role の 10 種（ROLE_BUSY・DSL_NOT_APPLIED を含む）を code と slug から引ける |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `RoleProblemTypesTest#codeAndStatus` [Unit]
@@ -287,14 +288,14 @@
 - C03: `RoleProblemTypesTest#rejectionToProblemType`（使い回す code） [Unit]
 - C04: `RoleProblemTypesTest#rejectionToProblemType`（null） [Unit]
 - C05: `RoleProblemTypesTest#rejectionToAuditFailure` [Unit]
-- C06: `RoleProblemTypesTest#bilingualWithoutValues` [Unit]
-- C07: `RoleProblemTypeCatalogTest#returnsAll` [Unit]
-- C08: `RoleProblemTypeCatalogTest#registryAcceptsIt` [Unit]
-- C09: `RoleProblemTypeCatalogTest#duplicateIsRefused` [Unit]
+- C06: `ProblemTypeCatalogsTest#textsInBothLanguages`（role） [Unit]
+- C07: `ProblemTypeCatalogsTest#catalogReturnsTheDefinitions`（role） [Unit]
+- C08: `ProblemTypeCatalogsTest#registryCollectsItWithEveryOtherCatalog`（role） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03（使い回す code を role の一覧に重ねない）と C07（一覧が USER_NOT_FOUND・GROUP_NOT_FOUND を含まない）は、確かめる中身がほぼ同じ。対象のクラスが違う（`RoleProblemTypes.all()` と `RoleProblemTypeCatalog`）ため、C07 が `all()` と同じであることを確かめている限り、C03 の否定の確かめは C07 にまとめられる候補。
-- C09 の重なりの検査は登録簿（common）の振る舞いで、role の側では登録の配線の確かめに当たる。
+- 残した（まとめない）: C03（使い回す code を role の一覧に重ねない）と C07（一覧が USER_NOT_FOUND・GROUP_NOT_FOUND を含まない）は、確かめる中身がほぼ同じ。対象のクラスが違う（`RoleProblemTypes.all()` と `RoleProblemTypeCatalog`）ため、C07 が `all()` と同じであることを確かめている限り、C03 の否定の確かめは C07 にまとめられる候補。 段4の理由: C03 は拒否の理由の写しのテストの中の表明で、外して絞る形は確かめる中身が減るため。段4の後は、一覧に共通やほかの機能の code が無いことは C08（OU-5.4）で、一覧が `all()` と同じことは C07 で確かめる。
+- 消した: C09（`RoleProblemTypeCatalogTest#duplicateIsRefused`）と、それだけが ◯ を持っていた行 IN-1.8（同じ一覧を2回登録）・OU-5.3（IllegalStateException（重なった code を含む文））（残す側は `ProblemTypeRegistryTest#duplicateCodeFails`・`#duplicateSlugFails`（common.md の登録簿の表））。C09 の重なりの検査は登録簿（common）の振る舞いで、本体の `ProblemTypeRegistry` は、どの一覧の種類でも同じ `putIfAbsent` の分岐で code と slug の重なりを集めて IllegalStateException を投げ、重なった値を示す。同じ一覧を2回渡すと code と slug の両方が重なり、残す側も code と slug の両方が重なる入力で同じ分岐を通り、例外の型と重なった値の名指しを確かめる（段4の依頼で「重複の登録を拒む」は common の側が受け持つと挙げられたもの）。
+- まとめた: 段4で、機能ごとに同じ形だった C06（文言）・C07（一覧が `all()` と同じ）・C08（登録簿に重ならずに集まる）を、ルートのパッケージの `ProblemTypeCatalogsTest` の3つの表（`@ParameterizedTest`。access・auth・businessdata・group・role・user・useradmin の一覧を引数の組にした）の role の行にまとめた。C07 が見ていた「共通の code を含まない」は C08 の行（OU-5.4）に移し、C08 は共通・UserAccount・GroupManagement・RoleManagement の4つの一覧ではなく、アプリの起動時と同じすべての一覧を集めた登録簿で、role の 10 種を code と slug で引ける形になった。流れるケースの数は、C09 を消した1つのほかは変わらない。code と状態コードの組（C01）と拒否の理由の写し（C02〜C05）は role に固有の確かめとして `RoleProblemTypesTest` に残した。
 
 ### RoleAuditEvent（ロールの操作の監査の出来事）
 
@@ -425,7 +426,7 @@
 - C22: `RoleAuditDetailTest#workRoleSwitch`（すべて null） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C03 と C10〜C12 は、要約の決まり（上限で切る・0 は空・負は拒否）を権限の変更と一括の反映の2つの型で同じ形に確かめている。型が別のため消す候補ではないが、要約の部分が共通の実装ならまとめる候補 [要確認: 2つの summarize が共通の実装か]。
+- 残した（まとめない）: C01〜C03 と C10〜C12 は、要約の決まり（上限で切る・0 は空・負は拒否）を権限の変更と一括の反映の2つの型で同じ形に確かめている。型が別のため消す候補ではないが、要約の部分が共通の実装ならまとめる候補 [要確認: 2つの summarize が共通の実装か]。 段4の理由: 型の違う2つの detail の要約を確かめるテストで、データだけが違う同じ形のテスト（共通の決まりの 1）に当たらない。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C05 と C18 も同じ形（件数と一覧の数の食い違いの拒否）を2つの要約の型で確かめる。
 
 ### PermissionTarget・PermissionSetting・MainPermission（対象の名前の組と値の組）
@@ -551,7 +552,7 @@
 - C09: `PermissionTreeBuilderTest#matchingAndOrder`（`inCurrentDsl`） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 の「カラムの補助権限はテーブルを継ぐ」は PermissionInheritance の表の C05・C11 と同じ決まり。木の組み立てが継承の関数を呼ぶことの確かめとして価値があり、まとめる候補にとどめる。
+- 残した（まとめない）: C06 の「カラムの補助権限はテーブルを継ぐ」は PermissionInheritance の表の C05・C11 と同じ決まり。木の組み立てが継承の関数を呼ぶことの確かめとして価値があり、まとめる候補にとどめる。 段4の理由: 入口（通す部品・関数・層）が違う配線の確かめで、どちらも他方に含まれない（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C01 と C05 は「設定だけの名前の並び（コードポイント順）」を階層を変えて確かめる。
 
 ### PermissionInheritance（継承の解決）
@@ -598,9 +599,9 @@
 - C11: `PermissionInheritancePropertyTest#columnAuxiliaryIsTheTable` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04（Unit）と C10（Prop）は「CREATE と DELETE は独立」、C05（Unit）と C11（Prop）は「カラムの補助権限はテーブル」で同じ組。性質ベースのテストは決まりで必要なため、Unit 側を代表例に絞るまとめる候補。
+- 残した（まとめない）: C04（Unit）と C10（Prop）は「CREATE と DELETE は独立」、C05（Unit）と C11（Prop）は「カラムの補助権限はテーブル」で同じ組。性質ベースのテストは決まりで必要なため、Unit 側を代表例に絞るまとめる候補。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C07（式の関数の Unit）と C08（Prop）は同じ式を確かめる。C07 は補助の関数、C08 は `resolve` を通すため入口が違う。
-- 重複候補: 同じ決まりは PermissionSnapshot の C01・PermissionTreeBuilder の C06 でも確かめる（入口が違うまとめる候補）。
+- 残した（まとめない）: 同じ決まりは PermissionSnapshot の C01・PermissionTreeBuilder の C06 でも確かめる（入口が違うまとめる候補）。 段4の理由: 入口（通す部品・関数・層）が違う配線の確かめで、どちらも他方に含まれない（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 
 ### PermissionSnapshot（作業ロールの設定の写し）
 
@@ -650,7 +651,7 @@
 - C12: `PermissionSnapshotTest#noNodes`（DSL なし） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と PermissionTreeBuilder の C04（今の DSL に無い対象は設定があっても NONE）、C10 と PermissionTreeBuilder の C01・C03（DSL の順・テーブルだけメニュー）は同じ決まりを別の入口で確かめる。写しが木の組み立てを使い回しているかで、まとめる候補 [要確認: 写しの節が PermissionTreeBuilder を呼ぶか]。
+- 残した（まとめない）: C02 と PermissionTreeBuilder の C04（今の DSL に無い対象は設定があっても NONE）、C10 と PermissionTreeBuilder の C01・C03（DSL の順・テーブルだけメニュー）は同じ決まりを別の入口で確かめる。写しが木の組み立てを使い回しているかで、まとめる候補 [要確認: 写しの節が PermissionTreeBuilder を呼ぶか]。 段4の理由: 入口（通す部品・関数・層）が違う配線の確かめで、どちらも他方に含まれない（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C06 と C04 の DSL なしの部分、C12 は同じ前提（DSL なし）で別の口を確かめる。
 
 ### WorkRoleChooser（有効な作業ロールの決め方）
@@ -696,7 +697,7 @@
 - C12: `WorkRoleResolutionPropertyTest#orderDoesNotMatter` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01・C02・C03（Unit）は C10（Prop）が一般化する同じ組。C04・C05（Unit）は C09（Prop）と同じ組。性質ベースのテストは決まりで必要なため、Unit 側を代表例に絞るまとめる候補。
+- 残した（まとめない）: C01・C02・C03（Unit）は C10（Prop）が一般化する同じ組。C04・C05（Unit）は C09（Prop）と同じ組。性質ベースのテストは決まりで必要なため、Unit 側を代表例に絞るまとめる候補。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C06（Unit）は C11（Prop）とほぼ同じ「選んだ後に足し引きしても変わらない」。C06 は「一度外れて戻る」で前提が少し違う。
 - 作業ロールの決め方を DB の上で確かめる列は service の WorkRoleService・store の表にある。
 
@@ -906,7 +907,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C04 と C05 は同じ OU（NAME_DUPLICATE・失敗の出来事）を、重なりを見つける時点（書く前・書くとき）を変えて確かめる。前提が違うため重複ではない。
-- 重複候補: C05（Unit）と C13（IT）は「一意の違反 → 巻き戻し → 2つ目で失敗の出来事」の同じ組。C13 は本物の H2 の違反と監査の行まで確かめる価値がある（Unit は記録だけのトランザクション管理）。まとめる候補にとどめる。
+- 残した（まとめない）: C05（Unit）と C13（IT）は「一意の違反 → 巻き戻し → 2つ目で失敗の出来事」の同じ組。C13 は本物の H2 の違反と監査の行まで確かめる価値がある（Unit は記録だけのトランザクション管理）。まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C09 と C12 も、重なりを見つける時点の違いだけ。C04・C05 と同じ形を名前の変更で繰り返す。
 - 拒否の理由の順（ロールなし → 変更なし → 重なり。BR3.6）は C07〜C09 を1つのメソッドで順に確かめる。
 - 同時の作成・変更の競り合いは store の表（RoleStoreKeyGuardIT）にある。
@@ -952,9 +953,9 @@
 - C08: `RoleDeleteCleanupIT#afterUnassigning` [IT] — 断られた後に外して消す流れを1列にした
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03（Unit）と C06（IT）は「割り当てが残ると InUse で何も消さない」の同じ組。C06 は実際の行が残ることと監査の行の detail まで確かめ、層の価値がある。まとめる候補。
+- 残した（まとめない）: C03（Unit）と C06（IT）は「割り当てが残ると InUse で何も消さない」の同じ組。C06 は実際の行が残ることと監査の行の detail まで確かめ、層の価値がある。まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C01（Unit）と C07（IT）は削除の成功。C07 は後片付け（設定・作業ロールの保存）を確かめるため価値が違う。
-- 重複候補: C02 と C05 は同じ前提（外部キーの違反）。C02 は数え直しの結果が 0、C05 は 1 になる場合で、C05 が C02 を含む。まとめる候補。
+- 残した（まとめない）: C02 と C05 は同じ前提（外部キーの違反）。C02 は数え直しの結果が 0、C05 は 1 になる場合で、C05 が C02 を含む。まとめる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C08 は C06 と C07 の組み合わせに近い（割り当て1件で断り、外して消せる）。
 
 ### RoleAdminService（権限の保存と消去）
@@ -1053,7 +1054,7 @@
 - C10: `RoleAdminQueryCountIT#treeStatements` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04（Unit）と C09（IT）は「一覧の行に利用者・グループの数」の同じ OU。C09 は問い合わせの数（NFR2.6）を実際の H2 で数えるため価値が違う。まとめる候補にとどめる。
+- 残した（まとめない）: C04（Unit）と C09（IT）は「一覧の行に利用者・グループの数」の同じ OU。C09 は問い合わせの数（NFR2.6）を実際の H2 で数えるため価値が違う。まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C07 の木の節の値は PermissionTreeBuilder の表の C03 と同じ決まりを業務処理の入口から確かめる。
 
 ### RoleStoreTransactions（store を呼ぶ1つ目のトランザクションの入口）
@@ -1180,7 +1181,7 @@
 - C04: `RoleAdminQueryCountIT#assignmentListStatements` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01（所属者の読み取りは1回）と C04（問い合わせの数が利用者とグループの数に依らない）は似た性能の決まりを層を変えて確かめる。C04 は実際の SQL の数で、価値がある。まとめる候補にとどめる。
+- 残した（まとめない）: C01（所属者の読み取りは1回）と C04（問い合わせの数が利用者とグループの数に依らない）は似た性能の決まりを層を変えて確かめる。C04 は実際の SQL の数で、価値がある。まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 利用者のロールの出どころのまとめ方は EffectivePermissionResolver の表とも関わる（`UserRoleReader` を共有）。
 
 ### RoleGroupDeletionGuard（group の削除を問う口の実装）
@@ -1217,7 +1218,7 @@
 - C08: `RoleGroupDeletionGuardIT#afterRemoval` [IT] — 外す前と後を1列にした
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01・C04・C05（Unit）は C07（IT）と同じ IN・OU の組。IT は本番の Bean と本物の表で仮の実装が残っていないことを確かめる価値がある。Unit 側の C04・C05 はまとめる候補（C01 の「問い合わせ1回・読み取り専用」と C02・C03 は Unit にしかない）。
+- 残した（まとめない）: C01・C04・C05（Unit）は C07（IT）と同じ IN・OU の組。IT は本番の Bean と本物の表で仮の実装が残っていないことを確かめる価値がある。Unit 側の C04・C05 はまとめる候補（C01 の「問い合わせ1回・読み取り専用」と C02・C03 は Unit にしかない）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C08 は C07 と同じ OU を、外した後の状態で確かめる。
 
 ### WorkRoleService（作業ロールの読み取りと切り替え）
@@ -1341,7 +1342,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C03・C07（Unit）と C19（IT）は「DSL なし → NONE」、C04・C08（Unit）と C18（IT）は「ロールなし → NONE」、C06（Unit）と C20（IT）は「DSL に無い対象 → NONE」の同じ組。IT は実際の H2 と resolve・写しの一致まで確かめる価値がある。Unit 側の「設定を読まない」（OU-2.3）は IT に無いため、Unit を消す候補にはならない。
 - 重複候補: C15〜C22 の8つの組は、domain の PermissionInheritance・PermissionSnapshot・WorkRoleChooser の表と同じ決まりを、resolve と写しの一致として DB の上で確かめる。入口が違うため残す。
-- 重複候補: C01（Unit の「グループが無ければグループの割り当てを読まない」）と C14（IT の問い合わせが 3 回）は同じ決まり。IT は実際の SQL の数で確かめる。まとめる候補。
+- 残した（まとめない）: C01（Unit の「グループが無ければグループの割り当てを読まない」）と C14（IT の問い合わせが 3 回）は同じ決まり。IT は実際の SQL の数で確かめる。まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C22 と RoleDeleteCleanupIT#cleansUp の「消した後の作業ロールは残るロールに読み替わる」（RoleAdminService（削除）の表の C07）は似るが、前提（割り当て外の保存・消したロールの保存）が違う。
 
 ### PermissionInputs（権限の保存と消去の入力の判定）
@@ -1413,7 +1414,7 @@
 - C03: `RoleTransferSlotTest#noLogOnSuccess` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と RoleTransferService（確かめ・書き出し）の表の C09（`RoleTransferBusyIT#secondCheckAndApplyAreBusy`）は WARN の形（lockKind だけ・例外なし）を同じように確かめる。IT は実際に適用の最中に断ることまで確かめるため、価値がある。まとめる候補。
+- 残した（まとめない）: C02 と RoleTransferService（確かめ・書き出し）の表の C09（`RoleTransferBusyIT#secondCheckAndApplyAreBusy`）は WARN の形（lockKind だけ・例外なし）を同じように確かめる。IT は実際に適用の最中に断ることまで確かめるため、価値がある。まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 
 ### RoleTransferService（確かめ・書き出し）
 
@@ -1464,7 +1465,7 @@
 - C11: `RoleTransferServiceTest#export` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02（Unit。入口がモックで false）と C09（IT。適用の最中の本物の入口）は「入口が取られていれば Busy」の同じ組。IT は実際の重なりと WARN を確かめ、価値がある。まとめる候補。
+- 残した（まとめない）: C02（Unit。入口がモックで false）と C09（IT。適用の最中の本物の入口）は「入口が取られていれば Busy」の同じ組。IT は実際の重なりと WARN を確かめ、価値がある。まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 消した: C10（`RoleTransferStaleIT#dslRemovedAfterCheck` の、DSL を外した後の確かめの1行）（残す側は C03 と、role の web の PCL の表「権限の確かめ」の C21（`RoleTransferApiIT#dslAbsent` の確かめ））。本体の `RoleTransferService#check` は入口を取った直後に DSL の有無を見る1つの分岐で `DslNotApplied` を返し、前に確かめや適用をしたか（C10）どうかで分岐は変わらない。C03 は同じ結果に加えて本文を読まないこと・監査が無いことを、C21 は本物の DSL の提供口を外した状態で API から同じ分岐を通って 409 `DSL_NOT_APPLIED` になることを確かめる。`dslRemovedAfterCheck` の適用の確かめ（RoleTransferService（適用）の表の C21）は残した。
 - YAML の読み込みの細かい誤り（版・項目・名前など）は transfer の RoleTransferReader の表にある。
 
@@ -1546,11 +1547,11 @@
 - C23: `RoleTransferAtomicityIT#successCommits` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02（Unit）と C14（IT）は「入口が取られていれば適用は Busy・監査なし」の同じ組。IT は本物の重なりで確かめ、価値がある。まとめる候補。
-- 重複候補: C03・C09（Unit）と C21（IT）は「DSL なし → DSL_NOT_APPLIED・失敗の監査」の同じ組。C21 は確かめの後に外す流れと状態が変わらないことを確かめる。まとめる候補。
+- 残した（まとめない）: C02（Unit）と C14（IT）は「入口が取られていれば適用は Busy・監査なし」の同じ組。IT は本物の重なりで確かめ、価値がある。まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 残した（まとめない）: C03・C09（Unit）と C21（IT）は「DSL なし → DSL_NOT_APPLIED・失敗の監査」の同じ組。C21 は確かめの後に外す流れと状態が変わらないことを確かめる。まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C06（Unit の指紋違い）と C17〜C20（IT の確かめの後の変更）は同じ OU（TRANSFER_STALE）。IT は指紋が実際に変わる原因ごとの確かめで、Unit は直接違う指紋を送る。前提が違うため重複ではない。C08（Unit の消えたロール）と C18（IT の削除）は近い。
-- 重複候補: C16 と C22 は同じ失敗のトリガー（FailingSettingTrigger）で適用を例外にする。C16 は入口が放されること、C22 は全部が巻き戻ることを主に確かめるが、C22 も最後に入口が放されることを確かめる（OU-2.4 が重なる）。C16 は C22 にまとめられる候補。
-- 重複候補: C01（Unit）と C23（IT）は適用の成功と成功の監査1件。C23 は実際の行と監査の行で確かめる。まとめる候補。
+- 残した（まとめない）: C16 と C22 は同じ失敗のトリガー（FailingSettingTrigger）で適用を例外にする。C16 は入口が放されること、C22 は全部が巻き戻ることを主に確かめるが、C22 も最後に入口が放されることを確かめる（OU-2.4 が重なる）。C16 は C22 にまとめられる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。クラスの文脈も違う（C16 の `RoleTransferBusyIT` は待ち合わせの口を取り込む）。
+- 残した（まとめない）: C01（Unit）と C23（IT）は適用の成功と成功の監査1件。C23 は実際の行と監査の行で確かめる。まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - C15 の割り当ての Busy は RoleAssignmentService（割り当てと外し）の表の C07（Unit）と同じ OU を本物の排他で確かめる。
 
 ## store
@@ -1604,9 +1605,9 @@
 - C08: `RoleStoreKeyGuardIT#unassignAndDelete`（外した後の削除） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と RoleStoreTransactions の表の C01（`RoleStoreTransactionsIT#violationThenFailureEvent`）は同じ前提（確定した同じ名前のキー）で NameTaken を確かめる。RoleStoreTransactionsIT は入口と監査まで、C01 は store の結果と行の数を確かめる。まとめる候補。
+- 残した（まとめない）: C01 と RoleStoreTransactions の表の C01（`RoleStoreTransactionsIT#violationThenFailureEvent`）は同じ前提（確定した同じ名前のキー）で NameTaken を確かめる。RoleStoreTransactionsIT は入口と監査まで、C01 は store の結果と行の数を確かめる。まとめる候補。 段4の理由: 入口（通す部品・関数・層）が違う配線の確かめで、どちらも他方に含まれない（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C07 と RoleAdminService（削除）の表の C02・C05（Unit。外部キーの違反を store のモックで返す）は、C07 が本物の外部キーで同じ区分になることを確かめる。層の価値がある。
-- 重複候補: C08 の「ロールを指す作業ロールの保存も消える」は RoleAdminService（削除）の表の C07（`RoleDeleteCleanupIT#cleansUp`）と同じ OU。C07 側は業務処理から、C08 は store を直接呼ぶ。まとめる候補。
+- 残した（まとめない）: C08 の「ロールを指す作業ロールの保存も消える」は RoleAdminService（削除）の表の C07（`RoleDeleteCleanupIT#cleansUp`）と同じ OU。C07 側は業務処理から、C08 は store を直接呼ぶ。まとめる候補。 段4の理由: 入口（通す部品・関数・層）が違う配線の確かめで、どちらも他方に含まれない（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C02・C03 の WARN の形は RoleStoreClassifier の表の C11（Unit）と同じ。IT は実際の待ちで確かめる価値がある。
 
 ### RoleStore（割り当てと外し）
@@ -1652,40 +1653,39 @@
 ### RoleStore（作業ロールの保存）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[状態]** |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 保存の行が無い（初回） | ◯ |  |  |  |  | ◯ |  |
-| IN | IN-1.2 | └ 保存の行がある | ◯ |  |  |  |  | ◯ |  |
-| IN | IN-1.3 | └ ほかのトランザクションが同じ利用者の行を未確定のまま挿入している（上限まで持つ） |  | ◯ |  |  | ◯ |  |  |
-| IN | IN-1.4 | └ ほかのトランザクションの未確定の挿入が待ちの間に確定する |  |  | ◯ |  |  |  |  |
-| IN | IN-1.5 | └ ほかのトランザクションの未確定の更新が待ちの間に確定する |  |  |  | ◯ |  |  |  |
-| IN | IN-1.6 | └ 無い利用者 |  |  |  |  |  |  | ◯ |
-| IN | IN-1.7 | └ 上限切れの後に同じトランザクションで別の利用者を保存する |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Done | ◯ |  | ◯ | ◯ |  | ◯ |  |
-| OU | OU-1.2 | └ Busy（WORK_ROLE_SELECTION_KEY）と WARN を1件 |  | ◯ |  |  | ◯ |  |  |
-| OU | OU-1.3 | └ Referenced（USER） |  |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[事後の DB]** |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 行は1件で、後の側の値（ロール・更新の時刻）が残る | ◯ |  | ◯ | ◯ |  | ◯ |  |
-| OU | OU-2.2 | └ 行は 0 件 |  | ◯ |  |  | ◯ |  | ◯ |
-| OU | OU-2.3 | └ 上限切れの後も同じトランザクションの次の保存が通る |  |  |  |  | ◯ |  |  |
-| OU | OU-3 | **[文の数]** |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 初回は更新と挿入の 2 文、2回目からは更新の 1 文。接続はどちらも 1 本 |  |  |  |  |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C04 | C05 | C06 | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[状態]** |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 保存の行が無い（初回） |  |  |  |  | ◯ |  |
+| IN | IN-1.2 | └ 保存の行がある |  |  |  |  | ◯ |  |
+| IN | IN-1.3 | └ ほかのトランザクションが同じ利用者の行を未確定のまま挿入している（上限まで持つ） | ◯ |  |  | ◯ |  |  |
+| IN | IN-1.4 | └ ほかのトランザクションの未確定の挿入が待ちの間に確定する |  | ◯ |  |  |  |  |
+| IN | IN-1.5 | └ ほかのトランザクションの未確定の更新が待ちの間に確定する |  |  | ◯ |  |  |  |
+| IN | IN-1.6 | └ 無い利用者 |  |  |  |  |  | ◯ |
+| IN | IN-1.7 | └ 上限切れの後に同じトランザクションで別の利用者を保存する |  |  |  | ◯ |  |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Done |  | ◯ | ◯ |  | ◯ |  |
+| OU | OU-1.2 | └ Busy（WORK_ROLE_SELECTION_KEY）と WARN を1件 | ◯ |  |  | ◯ |  |  |
+| OU | OU-1.3 | └ Referenced（USER） |  |  |  |  |  | ◯ |
+| OU | OU-2 | **[事後の DB]** |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 行は1件で、後の側の値（ロール・更新の時刻）が残る |  | ◯ | ◯ |  | ◯ |  |
+| OU | OU-2.2 | └ 行は 0 件 | ◯ |  |  | ◯ |  | ◯ |
+| OU | OU-2.3 | └ 上限切れの後も同じトランザクションの次の保存が通る |  |  |  | ◯ |  |  |
+| OU | OU-3 | **[文の数]** |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 初回は更新と挿入の 2 文、2回目からは更新の 1 文。接続はどちらも 1 本 |  |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
-- C01: `RoleStoreKeyGuardIT#saveSelection` [IT] — 初回の挿入と2回目の更新を1列にした
 - C02: `RoleStoreKeyGuardIT#selectionWaitTimesOut` [IT]
 - C04: `WorkRoleSelectionMergeIT#laterWriterWinsAfterTheEarlierInsertCommits` [IT]
 - C05: `WorkRoleSelectionMergeIT#existingRowSerializesAndTheLaterValueRemains` [IT]
 - C06: `WorkRoleSelectionMergeIT#waitTimeoutIsBusyAndTheTransactionStaysUsable` [IT]
-- C07: `WorkRoleSelectionStatementCountIT#statementCounts` [IT]
+- C07: `WorkRoleSelectionStatementCountIT#statementCounts` [IT] — 初回の挿入と2回目の更新を1列にした。段4で、行が1件で後の側のロールと更新の時刻が残ることの確かめを足した
 - C08: `WorkRoleSelectionStatementCountIT#foreignKeyViolationIsReferenced` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02（KeyGuardIT）と C06（MergeIT）は「未確定の挿入を上限まで持たれると Busy・行 0」の同じ組。C06 は同じトランザクションが使い続けられることも確かめ、C02 は WARN を確かめる。同じ層で前提がほぼ同じのため、どちらかにまとめる候補（C06 に WARN の確かめを足して C02 を消す、など）。
+- 残した（まとめない）: C02（KeyGuardIT）と C06（MergeIT）は「未確定の挿入を上限まで持たれると Busy・行 0」の同じ組。C06 は同じトランザクションが使い続けられることも確かめ、C02 は WARN を確かめる。同じ層で前提がほぼ同じのため、どちらかにまとめる候補（C06 に WARN の確かめを足して C02 を消す、など）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。C02 は WARN を、C06 は同じトランザクションが使い続けられることを確かめ、どちらも他方に含まれない。
 - 消した: C03（`RoleStoreKeyGuardIT#foreignKeys` の作業ロールの保存の1件）（残す側は C08）。どちらも `RoleStore#saveWorkRoleSelection` を無い利用者で呼び、外部キーの違反を同じ区分（`RoleStoreClassifier#toOutcome`）で `Referenced（USER）` にする。C08 は行が書かれないことも確かめる。C03 が通っていた本番の1つ目のトランザクションの入口（`RoleStoreTransactions#inFirst`）で外部キーの違反を例外なく巻き戻すことは、`foreignKeys` に残る割り当ての3件が確かめる。
-- 残した: C01（KeyGuardIT）と C07（StatementCountIT）は「初回は挿入・2回目は更新で後の値が残る」の同じ組だが、C07 は保存のロールだけを読み直し、更新の時刻（`updated_at`）が後の値になることを確かめない（表の OU-2.1 の C07 の ◯ は、更新の時刻の分は写しの誤り）。C01 は更新の時刻まで確かめる唯一の列のため、段3では消さなかった。C07 に更新の時刻の確かめを足して C01 を消す形は、まとめる候補として段4に回す。
+- 消した: C01（`RoleStoreKeyGuardIT#saveSelection`。段4）（残す側は C07）。段3では、C07 が保存のロールだけを読み直し、更新の時刻（`updated_at`）が後の値になることを確かめなかったため残した（表の OU-2.1 の C07 の ◯ は、更新の時刻の分は写しの誤りだった）。段4で、C07 に行が1件で後の側のロールと更新の時刻が残ることの確かめを足した。どちらも `RoleStore#saveWorkRoleSelection` を同じ利用者で2回呼び、本体の `KeyedUpsertExecutor#upsert` の同じ分岐（初回は更新が 0 行で挿入、2回目は更新が 1 行）を通る（C07 は文の数 2・1 でその分岐を確かめる）。違いは呼び出しを包むトランザクション（C01 は本番の1つ目の入口 `RoleStoreTransactions#inFirst`、C07 は `TransactionTemplate`）だけで、結果が `Done` のときの入口の経路は `RoleStoreKeyGuardIT` に残る割り当ての成功の確かめが通る。今の C07 は C01 の IN・OU（Done・Done、行が1件、後の側のロールと更新の時刻）をすべて確かめる。
 - 内部DB を PostgreSQL にしたときの保存の同時実行は Pg-IT に無く、区分だけを RoleStoreClassifier の表で Unit で確かめる。
 
 ### RoleStore（一括の反映の書き込み: `applyTransfer`）
@@ -1721,7 +1721,7 @@
 - C06: `RoleStoreTransferBatchIT#limitsAndEmpty`（書き込みの値） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03 と RoleTransferService（適用）の表の C22（`RoleTransferAtomicityIT#failureRollsBackEverything`）は「バッチと作成が一緒に巻き戻る」の同じ OU。C03 は store の層で拒否による巻き戻し、C22 は業務処理の層で DB の失敗による巻き戻しで、前提が違う。まとめる候補。
+- 残した（まとめない）: C03 と RoleTransferService（適用）の表の C22（`RoleTransferAtomicityIT#failureRollsBackEverything`）は「バッチと作成が一緒に巻き戻る」の同じ OU。C03 は store の層で拒否による巻き戻し、C22 は業務処理の層で DB の失敗による巻き戻しで、前提が違う。まとめる候補。 段4の理由: 入口（通す部品・関数・層）が違う配線の確かめで、どちらも他方に含まれない（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。前提（拒否による巻き戻しと DB の失敗による巻き戻し）も違う。
 - 重複候補: C02 と RoleTransferService（適用）の表の C10（Unit。NameTaken をモックで返す）は層が違う。
 - C04〜C06 は Spring を起動しなくても確かめられる定数と値の検証で、IT に置く必要は薄い（Unit へ移す候補）。
 
@@ -1781,10 +1781,10 @@
 - C18: `WorkRoleSelectionFailureClassificationTest#lostUpsertIsUnexpected` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01（排他の上限切れ → LOCK_TIMEOUT）と C15（H2 の形の上限切れ → 保存の鍵の Busy）は同じ H2 の誤りの番号（HYT00・50200）を使い、区分と結果の層を変えて確かめる。C08 も同じ例外の形で Busy と WARN を確かめる。C15 は鍵の種類が保存のまま届くことの確かめで、C08 と入口（`toOutcome`）も同じため、C08 にまとめられる候補。
+- 残した（まとめない）: C01（排他の上限切れ → LOCK_TIMEOUT）と C15（H2 の形の上限切れ → 保存の鍵の Busy）は同じ H2 の誤りの番号（HYT00・50200）を使い、区分と結果の層を変えて確かめる。C08 も同じ例外の形で Busy と WARN を確かめる。C15 は鍵の種類が保存のまま届くことの確かめで、C08 と入口（`toOutcome`）も同じため、C08 にまとめられる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C11（H2 の形の保存の主キーの違反）と C17（PostgreSQL の形）は同じ OU で形が違う。内部DB の PostgreSQL の経路の確かめとして両方残す。
 - 重複候補: C04 と C10 の後半は「待った後の違反も同じ区分（#14）」を名前のキーと割り当てで確かめる。
-- 重複候補: C07 と C14 は「想定外は SQLState と制約の名前だけ・行の値なし」を表を変えて確かめる。まとめる候補。
+- 残した（まとめない）: C07 と C14 は「想定外は SQLState と制約の名前だけ・行の値なし」を表を変えて確かめる。まとめる候補。 段4の理由: C07 は `#outcomesAndWrapping` の中の表明のまとまり（区分できるものの C06 と同じメソッド）で、別のメソッドの C14 と1つの表（`@ParameterizedTest`）にすると流れるケースの数が変わる。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 例外の区分が実際の H2 で同じになることは、store の各表の IT（NameTaken・Busy・Referenced・AlreadyAssigned）で確かめる。
 
 ## transfer
@@ -1824,7 +1824,7 @@
 - C07: `RoleTransferRoundTripPropertyTest#noChangeAfterRoundTrip` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03（Unit）と C07（Prop）は「今の設定と同じファイル → 空の計画」の同じ OU。C07 は書き出しと読み込みを通した一般化。性質ベースのテストは決まりで必要なため、まとめる候補。
+- 残した（まとめない）: C03（Unit）と C07（Prop）は「今の設定と同じファイル → 空の計画」の同じ OU。C07 は書き出しと読み込みを通した一般化。性質ベースのテストは決まりで必要なため、まとめる候補。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C03 は RoleTransferService（適用）の表の C07（NO_CHANGE）の下の層。
 
 ### TransferFingerprint・RoleTransferPayload（指紋と本文のハッシュ）
@@ -1896,8 +1896,8 @@
 - C10: `RoleTransferRoundTripPropertyTest#roundTrip` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04（37 の具体例）と C10（Prop）は「特別な名前でも読み直すと同じ」の同じ OU。C10 が TRICKY の一覧でほぼ同じ名前を含む。性質ベースのテストは決まりで必要なため、C04 の引数を減らすまとめる候補。
-- 重複候補: C08 と C09 は同じ IN・OU の組（上限の長さの名前が行の上限に収まり読める）。逃がし方（引用符と逆斜線・U+2028）が違い、C09 は最も長い逃がし方の境界。同じ層のため、どちらかにまとめる候補。
+- 残した（まとめない）: C04（37 の具体例）と C10（Prop）は「特別な名前でも読み直すと同じ」の同じ OU。C10 が TRICKY の一覧でほぼ同じ名前を含む。性質ベースのテストは決まりで必要なため、C04 の引数を減らすまとめる候補。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 残した（まとめない）: C08 と C09 は同じ IN・OU の組（上限の長さの名前が行の上限に収まり読める）。逃がし方（引用符と逆斜線・U+2028）が違い、C09 は最も長い逃がし方の境界。同じ層のため、どちらかにまとめる候補。 段4の理由: 名前の作り方（引用符と逆斜線の逃がし・U+2028 の逃がし）と確かめる結果（読み直した名前と設定／最も長い行が 700 を超えることと読めること）が違い、データだけが違う同じ形のテスト（共通の決まりの 1）に当たらない。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C01 と RoleTransferService（確かめ・書き出し）の表の C11（`RoleTransferServiceTest#export`）は決まった形の YAML を確かめる点で重なる。C11 は業務処理の入口と取り込みの上限の印を確かめる。
 
 ### RoleTransferReader（権限の YAML の木の検証）

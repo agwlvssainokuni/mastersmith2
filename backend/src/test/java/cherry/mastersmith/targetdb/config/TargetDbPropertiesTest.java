@@ -16,12 +16,17 @@
 package cherry.mastersmith.targetdb.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import java.time.Duration;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
 
@@ -147,19 +152,32 @@ class TargetDbPropertiesTest {
         assertThat(new TargetDbProperties.WritePool(2).maximumSize()).isEqualTo(2);
     }
 
-    @Test
-    @DisplayName("the longest limit covers only the read purposes and ignores the write limit")
-    void longestIgnoresTheWriteLimit() {
-        TargetDbProperties.QueryTimeout timeouts = new TargetDbProperties.QueryTimeout(
-                Duration.ofSeconds(20),
-                Duration.ofSeconds(5),
-                Duration.ofSeconds(5),
-                Duration.ofSeconds(5),
-                null,
-                Duration.ofSeconds(60));
+    /** 最長の上限の表（どの行も書き込みの上限 60 秒が最も長い。段4で2本のテストをまとめた）。 */
+    static Stream<Arguments> longestLimits() {
+        return Stream.of(
+                arguments(
+                        "generation is the longest read limit",
+                        new TargetDbProperties.QueryTimeout(
+                                Duration.ofSeconds(20),
+                                Duration.ofSeconds(5),
+                                Duration.ofSeconds(5),
+                                Duration.ofSeconds(5),
+                                null,
+                                Duration.ofSeconds(60)),
+                        Duration.ofSeconds(20)),
+                arguments(
+                        "the reference limit counts for the longest read limit",
+                        new TargetDbProperties.QueryTimeout(
+                                null, null, null, null, Duration.ofSeconds(30), Duration.ofSeconds(60)),
+                        Duration.ofSeconds(30)));
+    }
 
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("longestLimits")
+    @DisplayName("the longest limit covers only the read purposes and ignores the write limit")
+    void longestCoversTheReadPurposesOnly(String name, TargetDbProperties.QueryTimeout timeouts, Duration longest) {
         assertThat(timeouts.write()).isEqualTo(Duration.ofSeconds(60));
-        assertThat(timeouts.longest()).isEqualTo(Duration.ofSeconds(20));
+        assertThat(timeouts.longest()).isEqualTo(longest);
     }
 
     @Test
@@ -173,15 +191,6 @@ class TargetDbPropertiesTest {
         assertThat(new TargetDbProperties.QueryTimeout(null, null, null, null, null, null).reference())
                 .isEqualTo(Duration.ofSeconds(5));
         assertThat(properties.toString()).contains("referenceReadTotal=PT10S");
-    }
-
-    @Test
-    @DisplayName("the reference limit counts for the longest read limit")
-    void longestIncludesTheReferenceLimit() {
-        TargetDbProperties.QueryTimeout timeouts = new TargetDbProperties.QueryTimeout(
-                null, null, null, null, Duration.ofSeconds(30), Duration.ofSeconds(60));
-
-        assertThat(timeouts.longest()).isEqualTo(Duration.ofSeconds(30));
     }
 
     @Test

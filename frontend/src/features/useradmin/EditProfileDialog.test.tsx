@@ -212,17 +212,16 @@ describe('EditProfileDialog', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
-  it('makes the name read-only while submitting so that the sent value and the input do not diverge', async () => {
+  // 送信中は読み取り専用にして、送った値と入力が食い違わないようにする（送っていないときは書ける）。
+  it.each([
+    ['submitting', TARGET.displayName],
+    ['open', `${TARGET.displayName}子`],
+  ] as const)('makes the name read-only only while submitting (%s)', async (status, typed) => {
     const user = userEvent.setup()
-    renderUserAdmin(<Harness initial={stateOf({ status: 'submitting' })} />)
-    expect(nameInput()).toHaveAttribute('readonly')
+    renderUserAdmin(<Harness initial={stateOf({ status })} />)
+    expect(nameInput().hasAttribute('readonly')).toBe(status === 'submitting')
     await user.type(nameInput(), '子')
-    expect(nameInput()).toHaveValue(TARGET.displayName)
-  })
-
-  it('keeps the name editable when not submitting', () => {
-    renderUserAdmin(<Harness />)
-    expect(nameInput()).not.toHaveAttribute('readonly')
+    expect(nameInput()).toHaveValue(typed)
   })
 
   it('makes the language choices unselectable while submitting (FR3.1)', async () => {

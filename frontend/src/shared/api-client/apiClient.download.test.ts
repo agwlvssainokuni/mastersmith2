@@ -19,6 +19,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiDownload, apiRequest } from './apiClient'
 import type { ApiResponseError } from './apiError'
+import { problemJsonResponse } from '../testing/apiResponses'
 import { installApiFetchMock, type FetchMock } from '../testing/fakeFetch'
 
 let fetchMock: FetchMock
@@ -30,12 +31,7 @@ beforeEach(() => {
 describe('apiClient problem details and download', () => {
   it('rejects with the Problem Details body attached to the error', async () => {
     const body = { status: 422, code: 'DSL_INVALID', total: 1, errors: [] }
-    fetchMock.mockResolvedValueOnce(
-      new Response(JSON.stringify(body), {
-        status: 422,
-        headers: { 'Content-Type': 'application/problem+json' },
-      }),
-    )
+    fetchMock.mockResolvedValueOnce(problemJsonResponse(body, 422))
 
     const error = (await apiRequest('/api/admin/dsl/preview', { method: 'POST' }).catch(
       (e: unknown) => e,
@@ -104,10 +100,7 @@ describe('apiClient problem details and download', () => {
 
   it('rejects a failed download with the code of the server', async () => {
     fetchMock.mockResolvedValueOnce(
-      new Response(JSON.stringify({ status: 404, code: 'DSL_APPLIED_NOT_FOUND' }), {
-        status: 404,
-        headers: { 'Content-Type': 'application/problem+json' },
-      }),
+      problemJsonResponse({ status: 404, code: 'DSL_APPLIED_NOT_FOUND' }, 404),
     )
 
     await expect(apiDownload('/api/admin/dsl/applied/download')).rejects.toEqual({

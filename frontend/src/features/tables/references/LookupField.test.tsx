@@ -119,14 +119,15 @@ describe('LookupField', () => {
     expect(view.container.querySelector('script, img')).toBeNull()
   })
 
-  it('has no accessibility violations with and without an error', async () => {
-    const first = renderField({ value: 'P001', label: 'x' })
+  // 値あり・誤りあり・必須で誤りあり（直しの Bolt B7）を、部品ごとに1か所で検査する。
+  it.each<[string, Partial<LookupFieldProps>]>([
+    ['without an error', { value: 'P001', label: 'x' }],
+    ['with an error', { error: '選べない値です。選び直してください' }],
+    ['for a required field with an error', { clearable: false, error: '値を選んでください' }],
+  ])('has no accessibility violations %s', async (_name, overrides) => {
+    const { view } = renderField(overrides)
     await screen.findByRole('textbox')
-    expect(await axe(first.view.container)).toHaveNoViolations()
-    first.view.unmount()
-    const second = renderField({ error: '選べない値です。選び直してください' })
-    await screen.findByRole('textbox')
-    expect(await axe(second.view.container)).toHaveNoViolations()
+    expect(await axe(view.container)).toHaveNoViolations()
   })
 })
 
@@ -187,11 +188,5 @@ describe('LookupField required mark and field binding', () => {
       expect(button).not.toHaveAttribute('aria-describedby')
       expect(button).not.toHaveAttribute('aria-invalid')
     }
-  })
-
-  it('has no accessibility violations for a required field with an error', async () => {
-    const { view } = renderField({ clearable: false, error: '値を選んでください' })
-    await screen.findByRole('textbox')
-    expect(await axe(view.container)).toHaveNoViolations()
   })
 })

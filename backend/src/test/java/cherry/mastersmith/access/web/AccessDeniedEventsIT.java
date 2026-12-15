@@ -33,10 +33,13 @@ import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -124,58 +127,45 @@ class AccessDeniedEventsIT {
         });
     }
 
-    @Test
-    @DisplayName("a malformed token produces a TOKEN_MALFORMED event")
-    void malformedTokenProducesAnEvent() {
-        assertThat(call(AdminCheckController.PATH, "not-a-json-web-token").statusCode())
-                .isEqualTo(401);
+    /** 管理の道へ送る、認証を通らないトークンの種類と、出来事の理由。 */
+    enum BadToken {
+        /** 形の壊れた値。 */
+        MALFORMED(AccessDeniedReason.TOKEN_MALFORMED),
+        /** 別の鍵で署名した値。 */
+        OTHER_KEY(AccessDeniedReason.TOKEN_INVALID),
+        /** アルゴリズムが none の値。 */
+        ALG_NONE(AccessDeniedReason.TOKEN_INVALID),
+        /** 内部DB にいない利用者の、正しく署名した値。 */
+        UNKNOWN_USER(AccessDeniedReason.USER_NOT_FOUND);
 
-        assertThat(events())
-                .singleElement()
-                .satisfies(event -> assertThat(event.failureReason()).isEqualTo(AccessDeniedReason.TOKEN_MALFORMED));
+        private final AccessDeniedReason reason;
+
+        BadToken(AccessDeniedReason reason) {
+            this.reason = reason;
+        }
     }
 
-    @Test
-    @DisplayName("a token signed with another key produces a TOKEN_INVALID event")
-    void tamperedTokenProducesAnEvent() {
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(BadToken.class)
+    @DisplayName("a malformed token, a token signed with another key, a token whose algorithm is none and a valid token"
+            + " of a user that is not in the database each produce one event of its reason")
+    void badTokenProducesAnEvent(BadToken bad) {
         AdminTestUsers.TestUser admin = users.createAdmin();
         captured.clear();
-        String tampered = tokens.hs256WithOtherKey(
-                admin.userId(), AdminAccessTestConfig.START, AdminAccessTestConfig.START.plus(Duration.ofMinutes(5)));
-
-        assertThat(call(AdminCheckController.PATH, tampered).statusCode()).isEqualTo(401);
-
-        assertThat(events())
-                .singleElement()
-                .satisfies(event -> assertThat(event.failureReason()).isEqualTo(AccessDeniedReason.TOKEN_INVALID));
-    }
-
-    @Test
-    @DisplayName("a token whose algorithm is none produces a TOKEN_INVALID event")
-    void algNoneProducesAnEvent() {
-        AdminTestUsers.TestUser admin = users.createAdmin();
-        captured.clear();
-        String unsigned = AuthTestTokens.algNone(
-                admin.userId(), AdminAccessTestConfig.START, AdminAccessTestConfig.START.plus(Duration.ofMinutes(5)));
-
-        assertThat(call(AdminCheckController.PATH, unsigned).statusCode()).isEqualTo(401);
-
-        assertThat(events())
-                .singleElement()
-                .satisfies(event -> assertThat(event.failureReason()).isEqualTo(AccessDeniedReason.TOKEN_INVALID));
-    }
-
-    @Test
-    @DisplayName("a valid token of a user that is not in the database produces a USER_NOT_FOUND event")
-    void unknownUserProducesAnEvent() {
-        String token = tokens.hs256(
-                987_654_321L, AdminAccessTestConfig.START, AdminAccessTestConfig.START.plus(Duration.ofMinutes(5)));
+        Instant issuedAt = AdminAccessTestConfig.START;
+        Instant expiresAt = AdminAccessTestConfig.START.plus(Duration.ofMinutes(5));
+        String token = switch (bad) {
+            case MALFORMED -> "not-a-json-web-token";
+            case OTHER_KEY -> tokens.hs256WithOtherKey(admin.userId(), issuedAt, expiresAt);
+            case ALG_NONE -> AuthTestTokens.algNone(admin.userId(), issuedAt, expiresAt);
+            case UNKNOWN_USER -> tokens.hs256(987_654_321L, issuedAt, expiresAt);
+        };
 
         assertThat(call(AdminCheckController.PATH, token).statusCode()).isEqualTo(401);
 
         assertThat(events())
                 .singleElement()
-                .satisfies(event -> assertThat(event.failureReason()).isEqualTo(AccessDeniedReason.USER_NOT_FOUND));
+                .satisfies(event -> assertThat(event.failureReason()).isEqualTo(bad.reason));
     }
 
     @Test

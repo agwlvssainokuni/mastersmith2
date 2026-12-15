@@ -23,26 +23,20 @@ import cherry.mastersmith.user.domain.FontSize;
 import cherry.mastersmith.user.domain.Language;
 import cherry.mastersmith.user.domain.Password;
 import cherry.mastersmith.user.domain.Theme;
+import cherry.mastersmith.user.testsupport.TestHashingBarrier;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.UnexpectedRollbackException;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -53,7 +47,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 確実に作る（{@code sleep} に頼らない）。
  */
 @InternalDbSpringBootTest
-@Import(UserCreationIT.BarrierConfig.class)
+@Import(TestHashingBarrier.Config.class)
 class UserCreationIT {
 
     @Autowired
@@ -66,7 +60,7 @@ class UserCreationIT {
     TransactionTemplate tx;
 
     @Autowired
-    BarrierPasswordEncoder encoder;
+    TestHashingBarrier encoder;
 
     private final ExecutorService executor = Executors.newFixedThreadPool(2);
 
@@ -74,49 +68,6 @@ class UserCreationIT {
     void tearDown() {
         encoder.barrier(null);
         executor.shutdownNow();
-    }
-
-    /** ハッシュの計算で待ち合わせられるパスワードのハッシュの仕組み（cost 4）。 */
-    static class BarrierPasswordEncoder implements PasswordEncoder {
-
-        private final PasswordEncoder delegate = new BCryptPasswordEncoder(4);
-
-        private volatile CyclicBarrier barrier;
-
-        void barrier(CyclicBarrier value) {
-            this.barrier = value;
-        }
-
-        @Override
-        public String encode(CharSequence rawPassword) {
-            CyclicBarrier current = barrier;
-            if (current != null) {
-                try {
-                    current.await(20, TimeUnit.SECONDS);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    throw new IllegalStateException(e);
-                } catch (BrokenBarrierException | TimeoutException e) {
-                    throw new IllegalStateException("待ち合わせが成り立たなかった", e);
-                }
-            }
-            return delegate.encode(rawPassword);
-        }
-
-        @Override
-        public boolean matches(CharSequence rawPassword, String encodedPassword) {
-            return delegate.matches(rawPassword, encodedPassword);
-        }
-    }
-
-    @TestConfiguration(proxyBeanMethods = false)
-    static class BarrierConfig {
-
-        @Bean
-        @Primary
-        BarrierPasswordEncoder barrierPasswordEncoder() {
-            return new BarrierPasswordEncoder();
-        }
     }
 
     private static String uniqueEmail() {

@@ -15,10 +15,7 @@
 | `navigation/service/AllowedNavIconListTest.java` | [Unit] |
 | `navigation/service/NavigationServiceTest.java` | [Unit] |
 | `navigation/service/NavigationCallCountTest.java` | [Unit] |
-| `navigation/web/NavigationApiIT.java` | [IT] |
-| `navigation/web/NavigationAuthorizationApiIT.java` | [IT] |
-| `navigation/web/NavigationUntrustedInputIT.java` | [IT] |
-| `navigation/web/NavigationMenuAccessConsistencyIT.java` | [IT] |
+| `navigation/web/NavigationApiIT.java` | [IT]（段4で、同じ起動の構成と準備の4つのクラスを組 `Menu`（もとの `NavigationApiIT`）・`Authorization`（もとの `NavigationAuthorizationApiIT`）・`UntrustedInput`（もとの `NavigationUntrustedInputIT`）・`MenuAccessConsistency`（もとの `NavigationMenuAccessConsistencyIT`）にまとめた。`@Nested`） |
 | `navigation/web/NavigationFailureIT.java` | [IT] |
 | `navigation/web/NavigationDslSwapIT.java` | [IT] |
 | `navigation/web/NavigationConnectionUsageIT.java` | [IT] |
@@ -47,16 +44,18 @@
 
 重複が疑われる列の組は 26 組です（各表の「3. 変換メモ」の重複候補の数。性質ベースのテスト・認可の表・SecretLeakIT・Pg-IT・境界テストなど決まりで必要なものは「まとめる候補」として数えています）。目立つものは次のとおりです。
 
-段3（重複を消す）で消したもの: `NavigationApiIT#tableKindOfAPlainTable`（下の1）、`NavIconPolicyTest` の引数の3つ（下の5と、許す名前の home）、`NavNodeTest#tableKindShape` の種類を null で明示する確かめ。残したもの: `NavigationApiIT#fiveLevels`（`MenuFilterTest#fiveLevels` と同じ組だが、HTTP と応答の型への写しを通る。まとめる候補）、境界テストの2つ目の規則（全体の `ArchitectureTest` に含まれないため、承認の範囲の外）、まとめる候補と書いたもの（段4で扱う）。
+段3（重複を消す）で消したもの: `NavigationApiIT#tableKindOfAPlainTable`（下の1）、`NavIconPolicyTest` の引数の3つ（下の5と、許す名前の home）、`NavNodeTest#tableKindShape` の種類を null で明示する確かめ。残したもの: `NavigationApiIT#fiveLevels`（段4の後は `NavigationApiIT.Menu#fiveLevels`。`MenuFilterTest#fiveLevels` と同じ組だが、HTTP と応答の型への写しを通る。まとめる候補。段4でも残した）、境界テストの2つ目の規則（全体の `ArchitectureTest` に含まれないため、承認の範囲の外）、まとめる候補と書いたもの（段4で扱う）。
 
 1. `NavigationApiIT#tableKindOfAPlainTable` と `#tableKindInResponse`: 後者が TABLE と VIEW の両方を見るため、前者の OU（TABLE）を包む（表「メニューの API の応答の中身」C03・C02）。段3で C03 を消した。
 2. `NavigationCallCountTest#menuWithoutDsl`・`#menuWithoutMenus` と `NavigationServiceTest#notConfigured` の2つの入力: 同じ IN で、結果と呼び出しの回数を別々のテストで見る（表「NavigationService」C11・C01、C12・C02）。
-3. `MenuFilterTest` の例と `MenuFilterPropertyTest` の性質: `hiddenTableWithoutChildren` と性質 d、`orderAndParentsAreKept` と性質 c、`emptyGroupsAreDroppedUpwards` と性質 b、`tableKindIsSetOnNavigableItemsOnly` と性質 i（表「MenuFilter」）。性質ベースのテストは決まりで必要なため、例の側をまとめる候補。
-4. `NavigationApiIT#emptyReasons`（作業ロールが無い）と `#noAdminMenuAndNoAudit`・`NavigationMenuAccessConsistencyIT`（NO_WORK_ROLE）: 同じ IN・OU（項目が空で NOTHING_VISIBLE）（表「メニューの API の応答の中身」C10・C13・C20）。
+3. `MenuFilterTest` の例と `MenuFilterPropertyTest` の性質: `hiddenTableWithoutChildren` と性質 d、`orderAndParentsAreKept` と性質 c、`emptyGroupsAreDroppedUpwards` と性質 b、`tableKindIsSetOnNavigableItemsOnly` と性質 i（表「MenuFilter」）。性質ベースのテストは決まりで必要なため、例の側をまとめる候補。段4でも残した（まとめない）: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+4. `NavigationApiIT#emptyReasons`（作業ロールが無い）と `#noAdminMenuAndNoAudit`・`NavigationMenuAccessConsistencyIT`（NO_WORK_ROLE）: 同じ IN・OU（項目が空で NOTHING_VISIBLE）（表「メニューの API の応答の中身」C10・C13・C20）。段4で、3つとも `NavigationApiIT` の組（`Menu`・`MenuAccessConsistency`）にまとめた（同じ起動の文脈）。テストは残した（表の変換メモを参照）。
 5. `NavIconPolicyTest#otherValuesBecomeList` の大文字の違い方の2行・前の空白とタブの2行: 同じ同値クラス（表「NavIconPolicy」C06・C07、C08・C10）。段3で C07・C10 を消した。
 6. `NavNodeTest#navigableItem` の toString と `NavigationRecordsToStringTest#nodesDoNotShowTheTableKind`: 同じ文字列の形を見る（表「NavNode…」C01 と表「navigation の record の文字列化」C02）。
 
 要確認は、メニューの API の認可で 403 の代わりに「項目が落ちる 200」と読み替えている点の記録の有無です（表「メニューの API の認可」）。
+
+段4（重複をまとめる）で、同じ起動の構成（`AuthApiSpringBootTest`）と同じ準備（役割の利用者を作る部品）を持つ4つのクラス（`NavigationApiIT`・`NavigationAuthorizationApiIT`・`NavigationUntrustedInputIT`・`NavigationMenuAccessConsistencyIT`）を、`NavigationApiIT` の組（`@Nested`。`Menu`・`Authorization`・`UntrustedInput`・`MenuAccessConsistency`）にまとめた。各組は確かめの前に自分の DSL を置く（文脈の起動が4回から1回になり、4つの合計の時間は約 6 秒から約 3 秒になった）。`NavigationQueryExposureIT` の中のスパンの集め手の写しは、業務データの写しとあわせて `common/testsupport/SpanCollector` の1つにした（部品のため表にしない）。権限ごとの認可の表（`Authorization`）の行はすべて残し、流れるケースの数は変わらない（列は消していない）。上の 1〜6 と各表の変換メモの「まとめる候補」は、性質ベースのテストとの重なり・片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・同じ入力で別の確認事項を見るテスト・層が違う組・決まりで要る表・Pg-IT のため、各表の変換メモに「残した（まとめない）」と理由を書いた。`NavigationApiIT.Menu#fiveLevels` と `MenuFilterTest#fiveLevels` は、段4の依頼で個別に挙げられたが、どちらも他方を含まないため残した（表「メニューの API の応答の中身」の変換メモ）。`NavigationSecretLeakIT`（機能ごとの漏れの確かめ）と `NavigationQueryExposureIT`（集め手と出力の捕まえを取り込む）は、文脈が違うか決まりで要るクラスのため、1つにしなかった。
 
 ## 表
 
@@ -236,7 +235,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C11（種類を null で明示）（残す側は C12）。種類の無い生成は `this(..., null)` で正規の生成に null を渡す委譲のため、C12 が C11 の経路をすべて通り、同じ結果（null）を見る。
-- 重複候補: C01 の toString の確かめは、表「navigation の record の文字列化」の C02 と同じ形（id・移れるか・子の数）。同じ層のため、どちらかにまとめる候補。
+- 重複候補: C01 の toString の確かめは、表「navigation の record の文字列化」の C02 と同じ形（id・移れるか・子の数）。同じ層のため、どちらかにまとめる候補。段4でも残した（まとめない）: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。C02 は応答の型と種類 VIEW も見るため、どちらも他方に含まれない。
 - C03 と C13 はどちらも移れない項目の形の誤りだが、子の有無と種類の有無が違う。重複ではない。
 
 ### navigation の record の文字列化（表示名・スキーマ・テーブルの名前を伏せる）
@@ -262,8 +261,8 @@
 - C03: `NavigationRecordsToStringTest#tableRefs` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 の NavNode の toString は、表「NavNode・NavTableRef・DisplayLabel・NavigationMenu」の C01 と同じ形を見る。こちらは応答の型と種類 VIEW を足して見るため、NavNodeTest の toString の確かめをこちらにまとめる候補。
-- 文字列化で値を伏せる確かめは、表「メニューの API の失敗・差し替え・接続・記録」の C06（NavigationSecretLeakIT）の前提を単体で固める。SecretLeakIT は決まりで必要なため、まとめる候補にとどめる。
+- 重複候補: C02 の NavNode の toString は、表「NavNode・NavTableRef・DisplayLabel・NavigationMenu」の C01 と同じ形を見る。こちらは応答の型と種類 VIEW を足して見るため、NavNodeTest の toString の確かめをこちらにまとめる候補。段4でも残した（まとめない）: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 文字列化で値を伏せる確かめは、表「メニューの API の失敗・差し替え・接続・記録」の C06（NavigationSecretLeakIT）の前提を単体で固める。SecretLeakIT は決まりで必要なため、まとめる候補にとどめる。段4でも残した（まとめない）: 層が違い（単体と、TRACE を有効にした漏れの確かめの IT）、機能ごとの SecretLeakIT は決まりで要るため。
 
 ### MenuFilter（権限でメニューの木を絞る関数）
 
@@ -358,8 +357,8 @@
 - C28: `MenuFilterPropertyTest#idsAreStableAcrossPermissions`（h） [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04（すべて NONE で空）は C22（性質 d）に包まれる。例のテストは読み手への説明の役目があるが、同じ OU のため C04 はまとめる候補（性質ベースのテストは決まりで必要なため残す）。
-- 重複候補: C08（順と親を保つ）は C21（性質 c）に包まれ、C05（空のまとまりを落とす）は C20（性質 b）に包まれ、C12（種類はまとまりに付かない）は C24（性質 i）に包まれる。いずれも例のテストをまとめる候補（例は境界の形を明示する役目があり、消す前に依頼者に諮る）。
+- 重複候補: C04（すべて NONE で空）は C22（性質 d）に包まれる。例のテストは読み手への説明の役目があるが、同じ OU のため C04 はまとめる候補（性質ベースのテストは決まりで必要なため残す）。段4でも残した（まとめない）: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 重複候補: C08（順と親を保つ）は C21（性質 c）に包まれ、C05（空のまとまりを落とす）は C20（性質 b）に包まれ、C12（種類はまとまりに付かない）は C24（性質 i）に包まれる。いずれも例のテストをまとめる候補（例は境界の形を明示する役目があり、消す前に依頼者に諮る）。段4でも残した（まとめない）: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C11 のアイコンの照らし合わせは、表「NavIconPolicy」の C06（大文字の違い）と同じ同値クラス。MenuFilter がポリシーを呼ぶことを見る点が違うため、重複ではない。
 - C09（5 段）は C26（深さが元を超えない）では裏付けられない（5 段をすべて保つことの確かめ）。重複ではない。
 
@@ -414,9 +413,9 @@
 - C12: `NavigationCallCountTest#menuWithoutMenus` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C11（DSL が無い）、C02 と C12（メニューが空）は同じ IN で、C01・C02 は結果、C11・C12 は呼び出しの回数を見る。同じ層のため、1つのテストで結果と回数を両方見る形にまとめる候補。
-- 重複候補: C09 と C10 は同じ OU（DSL と写しを1回ずつ）。C10 は項目の数によって回数が増えないことを見るのが目的で、C09 はその基準。C09 は C10 にまとめる候補。
-- 重複候補: C05 と C08 は、同じ DSL と権限（1つの READ）で絞った木を見る。C08 は本番の何もしない口でも最後まで動くことを見る。C08 の木の確かめは C05 と重なる（まとめる候補）。
+- 重複候補: C01 と C11（DSL が無い）、C02 と C12（メニューが空）は同じ IN で、C01・C02 は結果、C11・C12 は呼び出しの回数を見る。同じ層のため、1つのテストで結果と回数を両方見る形にまとめる候補。段4でも残した（まとめない）: 同じ入力で別の確認事項（結果と呼び出しの回数）を見るテストで、1つのテストにすると流れるケースの数が減る。2つのクラスは、数える部品（呼び出しを数える偽の口）を使うかどうかで準備も違う。
+- 重複候補: C09 と C10 は同じ OU（DSL と写しを1回ずつ）。C10 は項目の数によって回数が増えないことを見るのが目的で、C09 はその基準。C09 は C10 にまとめる候補。段4でも残した（まとめない）: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 重複候補: C05 と C08 は、同じ DSL と権限（1つの READ）で絞った木を見る。C08 は本番の何もしない口でも最後まで動くことを見る。C08 の木の確かめは C05 と重なる（まとめる候補）。段4でも残した（まとめない）: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。C08 は本番の何もしない口で最後まで動くことも見るため、C05 に含まれない。
 - 空の理由・絞った木は、表「メニューの API の応答の中身」の IT とも重なる（その表の変換メモを参照）。
 
 ### メニューの API（`GET /api/me/navigation`）の応答の中身
@@ -483,37 +482,37 @@
 | OU | OU-7.1 | └ 監査の行が増えない |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
 
 #### 2. 列とテストの対応表
-- C01: `NavigationApiIT#filteredTree` [IT]
-- C02: `NavigationApiIT#tableKindInResponse` [IT]
-- C04: `NavigationApiIT#responseSizeGrowthIsSmall` [IT]
-- C05: `NavigationApiIT#idorIsPrevented` [IT]
-- C06: `NavigationApiIT#changesApplyOnTheNextRequest`（作業ロールの切り替え） [IT]
-- C07: `NavigationApiIT#changesApplyOnTheNextRequest`（主権限を NONE に） [IT]
-- C08: `NavigationApiIT#changesApplyOnTheNextRequest`（割り当てを外す） [IT] — 前の段の状態を引き継ぐ流れだが、変える操作ごとに列を分けた
-- C09: `NavigationApiIT#fiveLevels` [IT]
-- C10: `NavigationApiIT#emptyReasons`（作業ロールが無い） [IT]
-- C11: `NavigationApiIT#emptyReasons`（メニューが空） [IT]
-- C12: `NavigationApiIT#emptyReasons`（DSL を外す） [IT] — 1つのメソッドの3つの入力を列に分けた
-- C13: `NavigationApiIT#noAdminMenuAndNoAudit` [IT]
-- C14: `NavigationUntrustedInputIT#labelsAndIcons`（表示名） [IT]
-- C15: `NavigationUntrustedInputIT#labelsAndIcons`（アイコン） [IT]
-- C16: `NavigationUntrustedInputIT#labelsAndIcons`（テーブル名） [IT] — 1つのメソッドの3つの確かめを列に分けた
-- C17: `NavigationMenuAccessConsistencyIT#menuAndAccessAgree`（WORST） [IT]
-- C18: `NavigationMenuAccessConsistencyIT#menuAndAccessAgree`（SCHEMA_ONLY） [IT]
-- C19: `NavigationMenuAccessConsistencyIT#menuAndAccessAgree`（TABLE_ONLY） [IT]
-- C20: `NavigationMenuAccessConsistencyIT#menuAndAccessAgree`（NO_WORK_ROLE） [IT]
-- C21: `NavigationMenuAccessConsistencyIT#menuAndAccessAgree`（OVERRIDES） [IT]
-- C22: `NavigationMenuAccessConsistencyIT#menuAndAccessAgree`（COLUMN_ONLY） [IT]
-- C23: `NavigationMenuAccessConsistencyIT#menuAndAccessAgree`（NO_DSL） [IT]
+- C01: `NavigationApiIT.Menu#filteredTree` [IT]
+- C02: `NavigationApiIT.Menu#tableKindInResponse` [IT]
+- C04: `NavigationApiIT.Menu#responseSizeGrowthIsSmall` [IT]
+- C05: `NavigationApiIT.Menu#idorIsPrevented` [IT]
+- C06: `NavigationApiIT.Menu#changesApplyOnTheNextRequest`（作業ロールの切り替え） [IT]
+- C07: `NavigationApiIT.Menu#changesApplyOnTheNextRequest`（主権限を NONE に） [IT]
+- C08: `NavigationApiIT.Menu#changesApplyOnTheNextRequest`（割り当てを外す） [IT] — 前の段の状態を引き継ぐ流れだが、変える操作ごとに列を分けた
+- C09: `NavigationApiIT.Menu#fiveLevels` [IT]
+- C10: `NavigationApiIT.Menu#emptyReasons`（作業ロールが無い） [IT]
+- C11: `NavigationApiIT.Menu#emptyReasons`（メニューが空） [IT]
+- C12: `NavigationApiIT.Menu#emptyReasons`（DSL を外す） [IT] — 1つのメソッドの3つの入力を列に分けた
+- C13: `NavigationApiIT.Menu#noAdminMenuAndNoAudit` [IT]
+- C14: `NavigationApiIT.UntrustedInput#labelsAndIcons`（表示名） [IT]
+- C15: `NavigationApiIT.UntrustedInput#labelsAndIcons`（アイコン） [IT]
+- C16: `NavigationApiIT.UntrustedInput#labelsAndIcons`（テーブル名） [IT] — 1つのメソッドの3つの確かめを列に分けた
+- C17: `NavigationApiIT.MenuAccessConsistency#menuAndAccessAgree`（WORST） [IT]
+- C18: `NavigationApiIT.MenuAccessConsistency#menuAndAccessAgree`（SCHEMA_ONLY） [IT]
+- C19: `NavigationApiIT.MenuAccessConsistency#menuAndAccessAgree`（TABLE_ONLY） [IT]
+- C20: `NavigationApiIT.MenuAccessConsistency#menuAndAccessAgree`（NO_WORK_ROLE） [IT]
+- C21: `NavigationApiIT.MenuAccessConsistency#menuAndAccessAgree`（OVERRIDES） [IT]
+- C22: `NavigationApiIT.MenuAccessConsistency#menuAndAccessAgree`（COLUMN_ONLY） [IT]
+- C23: `NavigationApiIT.MenuAccessConsistency#menuAndAccessAgree`（NO_DSL） [IT]
 - C24: `PgNavigationFlowIT#filteredMenu` [Pg-IT]
 - C25: `PgNavigationFlowIT#emptyAndUnauthenticated`（作業ロールが無い） [Pg-IT]
 - C26: `PgNavigationFlowIT#emptyAndUnauthenticated`（DSL の適用の前。クラスの用意で呼んだ応答） [Pg-IT] — トークン無しの 401 は表「メニューの API の認可」の C08 に置いた
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C10・C20 と C13（作業ロールが無い → 項目が空で NOTHING_VISIBLE）は同じ IN・OU。C13 は管理者でも管理のメニューが出ないことと監査を見るため、C10 は C13 か C20 にまとめる候補（同じ IT の層）。
-- 重複候補: C12 と C23（DSL が無い → 空）は同じ IN（C23 は作業ロールあり）で、OU も空の木。C23 は空の理由を見ず移れる項目の集まりだけを見るため、C12 が包む。C23 はまとめる候補（組の表を網羅する意図なら残す）。
-- 重複候補: C24 は C01 と、C25・C26 は C10・C12 と同じ OU（Pg-IT は H2 の IT の代表の流れを PostgreSQL で流すもの）。Pg-IT は決まりで必要なため、まとめる候補にとどめる。
-- 重複候補: C09（5 段の木）は表「MenuFilter」の C09 と同じ IN・OU（層は Unit と IT）。IT は JSON の入れ子の応答を見るため価値があるが、まとめる候補。
+- 重複候補: C10・C20 と C13（作業ロールが無い → 項目が空で NOTHING_VISIBLE）は同じ IN・OU。C13 は管理者でも管理のメニューが出ないことと監査を見るため、C10 は C13 か C20 にまとめる候補（同じ IT の層）。段4で、3つのテストのクラスを `NavigationApiIT` の1つにまとめた（C10・C13 は組 `Menu`、C20 は組 `MenuAccessConsistency`）。テストは残した（まとめない）: C10 は `emptyReasons` の3つの入力の流れの1段で、C13・C20 に寄せて消す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 重複候補: C12 と C23（DSL が無い → 空）は同じ IN（C23 は作業ロールあり）で、OU も空の木。C23 は空の理由を見ず移れる項目の集まりだけを見るため、C12 が包む。C23 はまとめる候補（組の表を網羅する意図なら残す）。段4でも残した（まとめない）: C23 は7つの組を網羅する表の1行で、片方を消す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 重複候補: C24 は C01 と、C25・C26 は C10・C12 と同じ OU（Pg-IT は H2 の IT の代表の流れを PostgreSQL で流すもの）。Pg-IT は決まりで必要なため、まとめる候補にとどめる。段4でも残した（まとめない）: Pg-IT は内部DB の種類が違い、1つの文脈にできないため。
+- 残した（まとめない）: C09（5 段の木）は表「MenuFilter」の C09 と同じ IN・OU（層は Unit と IT）。IT は JSON の入れ子の応答を見るため価値があるが、まとめる候補。 段4の理由: 段4の依頼で個別に挙げられたため、どちらかが他方を完全に含むかを本体のコードで確かめた。`MenuFilter` は深さで分かれる分岐を持たない（深さの上限の確かめは dsl の部品の持ち主）。単体（`MenuFilterTest#fiveLevels`）は5段目の表示名（label）が写ることを見るが、IT は見ない。IT は HTTP と応答の型（JSON の入れ子・`items`）への写しを通って各段が1つずつ・5段目の子が空であることを見るが、単体は見ない。どちらも他方を含まないため、両方を残した（navigation.web は単体の分岐の割合が低く、結合テストに頼るため、IT の側を残す向きでも判断した）。
 - 残した: C09。`MenuFilterTest#fiveLevels` が通らない HTTP と応答の型（`NavNodeResponse` の入れ子の写し）を 5 段で通るため（navigation.web の分岐は結合テストで下限を満たしている）。
 - 重複候補: C14・C15 は表「MenuFilter」の C10・C11 と、C15 は表「NavIconPolicy」の C04〜C11 と同じ同値クラス。IT は応答の JSON に写ることを見るため層の価値がある。
 - 消した: C03（`NavigationApiIT#tableKindOfAPlainTable`）（残す側は C02）。種類は項目ごとに適用中の DSL のテーブルの `view()` で決まり（`NavigationService#menu`）、C02 のテーブル T0 の項目が同じ分岐（TABLE）を通って応答の TABLE を見る。
@@ -546,20 +545,20 @@
 | OU | OU-1.6 | └ 同じ利用者のメニューの API は 200 |   |   |   |   |   | ◯ |   |   |
 
 #### 2. 列とテストの対応表
-- C01: `NavigationAuthorizationApiIT#authorization`（ANONYMOUS） [IT]
-- C02: `NavigationAuthorizationApiIT#authorization`（SUSPENDED） [IT]
-- C03: `NavigationAuthorizationApiIT#authorization`（READ） [IT]
-- C04: `NavigationAuthorizationApiIT#authorization`（FULL） [IT]
-- C05: `NavigationAuthorizationApiIT#authorization`（ONLY_THIS_NONE） [IT]
-- C06: `NavigationApiIT#tableAccessPathIsGone`（利用者） [IT]
-- C07: `NavigationApiIT#tableAccessPathIsGone`（トークン無し） [IT] — 1つのメソッドの2つの入力を列に分けた
+- C01: `NavigationApiIT.Authorization#authorization`（ANONYMOUS） [IT]
+- C02: `NavigationApiIT.Authorization#authorization`（SUSPENDED） [IT]
+- C03: `NavigationApiIT.Authorization#authorization`（READ） [IT]
+- C04: `NavigationApiIT.Authorization#authorization`（FULL） [IT]
+- C05: `NavigationApiIT.Authorization#authorization`（ONLY_THIS_NONE） [IT]
+- C06: `NavigationApiIT.Menu#tableAccessPathIsGone`（利用者） [IT]
+- C07: `NavigationApiIT.Menu#tableAccessPathIsGone`（トークン無し） [IT] — 1つのメソッドの2つの入力を列に分けた
 - C08: `PgNavigationFlowIT#emptyAndUnauthenticated`（トークン無し） [Pg-IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C08（トークン無しのメニューの API が 401）は同じ IN・OU で、内部DB だけが違う。C08 は code を見ない。Pg-IT と認可の表は決まりで必要なため、まとめる候補にとどめる。
-- 重複候補: C03 と C04（READ と FULL）は同じ OU（200・2件）。権限ごとの表の行として決まりで必要なため、まとめる候補にとどめる。
+- 重複候補: C01 と C08（トークン無しのメニューの API が 401）は同じ IN・OU で、内部DB だけが違う。C08 は code を見ない。Pg-IT と認可の表は決まりで必要なため、まとめる候補にとどめる。段4でも残した（まとめない）: Pg-IT は内部DB の種類が違い1つの文脈にできず、権限ごとの認可の表は決まりで要るため。
+- 重複候補: C03 と C04（READ と FULL）は同じ OU（200・2件）。権限ごとの表の行として決まりで必要なため、まとめる候補にとどめる。段4でも残した（まとめない）: 権限ごとの認可の表の行は全部残す決まりのため（表は段4で `NavigationApiIT.Authorization` の組に移したが、行は変えていない）。
 - メニューの API は、権限が足りない場合に 403 を返さず、項目を落として 200 を返す（C05）。`team.md` の「要る権限だけを欠く利用者（403）」は、この API では「その項目が落ちる 200」に読み替えている。[要確認: この読み替えを記録に残しているか]
-- C06・C07 の削除した道は、表「メニューの API の失敗・差し替え・接続・記録」の C07（削除した道の 404 と目印）と重なる。C07 は記録に名前が残らないことを見るため、重複は 404 の確かめだけ（まとめる候補）。
+- C06・C07 の削除した道は、表「メニューの API の失敗・差し替え・接続・記録」の C07（削除した道の 404 と目印）と重なる。C07 は記録に名前が残らないことを見るため、重複は 404 の確かめだけ（まとめる候補）。段4でも残した（まとめない）: C07 のクラス（`NavigationQueryExposureIT`）はスパンの集め手と出力の捕まえを取り込み、文脈が違う。404 の確かめを外して絞る形は共通の決まりの 4 に当たる。
 
 ### メニューの API の失敗・DSL の差し替え・接続・記録
 
@@ -600,9 +599,9 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 は表「NavigationService」の C07（解決の例外をそのまま投げる）と同じ IN。IT は共通の 500 の本文への写しを見るため、層の価値がある。
-- 重複候補: C02 は表「NavigationService」の C06（差し替え後の写しで絞る）と同じ IN・OU（層は Unit と IT）。IT は本物の待ち合わせの口と応答を見るため価値があるが、まとめる候補。
+- 重複候補: C02 は表「NavigationService」の C06（差し替え後の写しで絞る）と同じ IN・OU（層は Unit と IT）。IT は本物の待ち合わせの口と応答を見るため価値があるが、まとめる候補。段4でも残した（まとめない）: 層が違い（Unit と IT）、どちらも他方に含まれない。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C06 と C07 は、どちらもログに DSL の名前が出ないことを見る。C06 は表示名と TRACE、C07 はスキーマ・テーブルの名前と INFO 以上・スパン・指標を見るため、IN が違う。SecretLeakIT は決まりで必要。
-- C07 の監査が増えない確かめは、表「メニューの API の応答の中身」の C13 と重なる（まとめる候補）。
+- C07 の監査が増えない確かめは、表「メニューの API の応答の中身」の C13 と重なる（まとめる候補）。段4でも残した（まとめない）: C07 と C13 は入力（削除した道と、管理者のメニュー）が違い、どちらも他方に含まれない。C07 のクラスはスパンの集め手と出力の捕まえを取り込み、文脈も違う。
 
 ### 構造の決まり（navigation の境界）
 

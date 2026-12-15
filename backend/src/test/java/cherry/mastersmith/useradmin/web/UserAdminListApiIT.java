@@ -49,7 +49,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 利用者の一覧の API（{@code GET /api/admin/users}、契約 C3、BR1.1〜BR1.9・BR7.1・BR7.5、NFR1.1・NFR1.3・NFR3.2・NFR8.1）の結合テスト。
- * team.md の必須のテスト（管理の API の認可の 401・403・200、停止中の管理者）を含む。
+ * 管理の API の認可の 401・403・200 と停止中の管理者（team.md の必須のテスト）は、段4（テストの見直し）で
+ * {@link UserAdminAuthorizationApiIT} の表へ移した。
  *
  * <p>内部DB はクラスごとの一時ディレクトリの H2 で、テストの間でデータを持ち越すため、各テストは自分だけが当たる印（乱数）を
  * メールアドレスに入れ、その印の検索で確かめる。初期管理者は設定で作る（登録した日時が最も古く、利用者 ID が最も小さい）。
@@ -323,44 +324,5 @@ class UserAdminListApiIT {
                 .hasValueSatisfying(type -> assertThat(type).startsWith("text/html"));
         assertThat(response.body()).doesNotContain("VALIDATION_FAILED");
         assertThat(auditCount()).isEqualTo(before);
-    }
-
-    @Test
-    @DisplayName("401 without a token, 403 ACCESS_DENIED for a member, 200 for an admin, 401 for a suspended admin")
-    void authorization() {
-        String mark = UserAdminFixtures.marker();
-        String memberEmail = "member-" + mark + "@example.com";
-        fixtures.create(memberEmail, "一般 三郎", false);
-        String member = fixtures.login(memberEmail);
-        String suspendedEmail = "suspended-admin-" + mark + "@example.com";
-        long suspendedAdmin = fixtures.create(suspendedEmail, "停止 管理者", true);
-        String suspendedToken = fixtures.login(suspendedEmail);
-        fixtures.suspend(suspendedAdmin);
-        int before = auditCount();
-        String query = "?q=" + mark;
-
-        HttpResponse<String> anonymous = api.list(null, query);
-        HttpResponse<String> forbidden = api.list(member, query);
-        HttpResponse<String> allowed = api.list(admin, query);
-        HttpResponse<String> suspended = api.list(suspendedToken, query);
-
-        assertThat(anonymous.statusCode()).isEqualTo(401);
-        assertThat(json(anonymous)).containsEntry("code", "AUTHENTICATION_REQUIRED");
-        assertThat(forbidden.statusCode()).isEqualTo(403);
-        assertThat(json(forbidden)).containsEntry("code", "ACCESS_DENIED");
-        assertThat(allowed.statusCode()).isEqualTo(200);
-        assertThat(suspended.statusCode()).isEqualTo(401);
-        assertThat(json(suspended)).containsEntry("code", "AUTHENTICATION_REQUIRED");
-        assertThat(forbidden.body()).doesNotContain(mark);
-        List<Map<String, Object>> added = jdbc.queryForList(
-                "SELECT event_type, failure_reason, request_path FROM audit_events ORDER BY audit_event_id OFFSET ? ROWS",
-                before);
-        assertThat(added)
-                .as("既存のアクセスの拒否（トークンなし・管理者でない）だけが残り、停止中は残らず、パスに q が無い")
-                .extracting(
-                        row -> row.get("EVENT_TYPE") + " " + row.get("FAILURE_REASON") + " " + row.get("REQUEST_PATH"))
-                .containsExactly(
-                        "ACCESS_DENIED TOKEN_MISSING " + UserAdminApi.PATH,
-                        "ACCESS_DENIED NOT_ADMIN " + UserAdminApi.PATH);
     }
 }

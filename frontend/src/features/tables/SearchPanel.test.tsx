@@ -27,20 +27,12 @@ import { EMPTY_SEARCH_INPUT } from './searchConditions'
 import { SearchPanel } from './SearchPanel'
 import { wireColumn } from './testing/businessDataSamples'
 import { parseColumnDefinition } from './businessDataParse'
+import { searchField } from './testing/sampleDefinition'
 import { JA_TEXTS } from './testing/valueTexts'
 import type { FieldTimeZone } from './useTablesTimeZone'
 
 function field(column: string, ja: string, overrides: Partial<SearchField> = {}): SearchField {
-  return {
-    column,
-    displayName: { ja, en: column },
-    operator: 'EQUALS',
-    valueType: 'STRING',
-    defaultValue: null,
-    collapsed: false,
-    options: [],
-    ...overrides,
-  }
+  return searchField(column, { displayName: { ja, en: column }, ...overrides })
 }
 
 const FIELDS: SearchField[] = [

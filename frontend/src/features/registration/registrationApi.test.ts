@@ -32,21 +32,16 @@ import {
   type CompleteRegistrationRequest,
 } from './registrationApi'
 import { jsonResponse, problemResponse } from '../../shared/testing/apiResponses'
+import { installApiFetchMock, type FetchMock } from '../../shared/testing/fakeFetch'
 
 const TOKEN = 'registration-test-token-value'
 
-let fetchMock: ReturnType<typeof vi.fn>
+let fetchMock: FetchMock
 
 beforeEach(() => {
-  resetApiClient()
-  fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
   // ログイン中の状態（アクセストークンがある）でも、公開のパスには付かないことを見る。
-  registerAuthHandlers({
-    getAccessToken: () => 'access-token',
-    refresh: () => Promise.resolve(false),
-    onUnauthenticated: () => {},
-  })
+  // 共通の補助が ApiClient を初めに戻し、ログイン中の認証の手段を登録する。
+  fetchMock = installApiFetchMock()
   registerLanguageResolver(() => 'en')
 })
 

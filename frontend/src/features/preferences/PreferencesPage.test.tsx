@@ -40,6 +40,8 @@ import {
   problemResponse,
   REFRESH_PATH,
   sessionResponse,
+  spyOnConsole,
+  storedValues,
   validationFailed,
   type FakeAnswer,
   type FakeServer,
@@ -82,44 +84,21 @@ vi.mock('../../app/display-settings/DisplaySettingsProvider', async (importOrigi
 
 const GET = `GET ${ME_PREFERENCES_PATH}`
 const PUT = `PUT ${ME_PREFERENCES_PATH}`
-const CONSOLE_METHODS = ['log', 'info', 'warn', 'error', 'debug'] as const
 
-let consoleSpies: ReturnType<typeof vi.spyOn>[] = []
+/** jsdom が axe の色の検査で出す知らせを除いた console の呼び出し（beforeEach で記録を始める） */
+let consoleCalls: () => unknown[][] = () => []
 
 beforeAll(preloadPreferencesScreens)
 
 beforeEach(() => {
   resetDisplayTestState()
   applied.calls.length = 0
-  consoleSpies = CONSOLE_METHODS.map((method) =>
-    vi.spyOn(console, method).mockImplementation(() => undefined),
-  )
+  consoleCalls = spyOnConsole()
 })
 
 afterEach(() => {
   resetAuthSession()
 })
-
-/** jsdom が axe の色の検査で出す知らせを除いた console の呼び出し */
-function consoleCalls(): unknown[][] {
-  return consoleSpies
-    .flatMap((spy) => spy.mock.calls)
-    .filter((args) => !String(args[0]).startsWith('Not implemented: HTMLCanvasElement'))
-}
-
-/** ブラウザの保存のすべての鍵と値 */
-function storedValues(): string {
-  const values: string[] = []
-  for (const storage of [localStorage, sessionStorage]) {
-    for (let i = 0; i < storage.length; i += 1) {
-      const key = storage.key(i)
-      if (key !== null) {
-        values.push(`${key}=${storage.getItem(key) ?? ''}`)
-      }
-    }
-  }
-  return values.join('\n')
-}
 
 interface StartOptions {
   session?: Preferences

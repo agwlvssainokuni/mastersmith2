@@ -15,12 +15,13 @@
  */
 //
 // メンバーの候補の Modal のテスト（Intent 261004-role-menu の U6 の D17、AC2.1.8、計画 13節 Q3: A）。検索は Enter でも
-// 行い打つたびには読まない、上限の 254 コードポイントを超えると送らない、件数を role="status" で伝える、済みの候補は押せず
-// 理由を文字で示す、足した後も開いたまま、読み込みの失敗を伝える。
+// 行い打つたびには読まない、上限の 254 コードポイントを超えると送らない、件数を role="status" で伝える、閉じる、axe は
+// roleadmin の候補の Modal と同じ形のため、共通のテスト（itBehavesAsUserCandidateDialog）で流す。済みの候補は押せず
+// 理由を文字で示す、足した後も開いたまま、読み込みの失敗を伝える、はここで確かめる。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { axe } from 'vitest-axe'
+import { itBehavesAsUserCandidateDialog } from '../../shared/named-admin/testing/candidateDialogTests'
 import { CandidateDialog, type Candidate, type CandidateDialogProps } from './CandidateDialog'
 import { renderGroupAdmin } from './testing/renderGroupAdmin'
 
@@ -53,29 +54,7 @@ async function renderDialog(props: Partial<CandidateDialogProps> = {}) {
 }
 
 describe('groupadmin CandidateDialog', () => {
-  it('searches only on Enter, trimmed, and announces the count', async () => {
-    const user = userEvent.setup()
-    const { search } = await renderDialog()
-    const input = screen.getByTestId('groupadmin-candidate-input')
-    await waitFor(() => expect(input).toHaveFocus())
-    await user.type(input, ' 田 ')
-    expect(search).not.toHaveBeenCalled()
-    await user.keyboard('{Enter}')
-    expect(search).toHaveBeenCalledWith('田')
-    expect(await screen.findByTestId('groupadmin-candidate-status')).toHaveTextContent(
-      '2 件見つかりました。',
-    )
-  })
-
-  it('does not send search text longer than 254 code points', async () => {
-    const user = userEvent.setup()
-    const { search } = await renderDialog()
-    await user.click(screen.getByTestId('groupadmin-candidate-input'))
-    await user.paste('あ'.repeat(255))
-    await user.click(screen.getByRole('button', { name: '検索' }))
-    expect(search).not.toHaveBeenCalled()
-    expect(screen.getByText('検索の文字は 254 文字以内で入れてください。')).toBeInTheDocument()
-  })
+  itBehavesAsUserCandidateDialog({ prefix: 'groupadmin', renderDialog })
 
   it('marks a member as taken with a reason and keeps the dialog open after adding', async () => {
     const user = userEvent.setup()
@@ -114,20 +93,5 @@ describe('groupadmin CandidateDialog', () => {
         '読み込めませんでした。',
       ),
     )
-  })
-
-  it('closes from the close button', async () => {
-    const user = userEvent.setup()
-    const { onClose } = await renderDialog()
-    await user.click(screen.getByTestId('groupadmin-candidate-close'))
-    expect(onClose).toHaveBeenCalledTimes(1)
-  })
-
-  it('has no accessibility violations with results', async () => {
-    const user = userEvent.setup()
-    await renderDialog()
-    await user.type(screen.getByTestId('groupadmin-candidate-input'), 'x{Enter}')
-    await screen.findByTestId('groupadmin-candidate-row-1')
-    expect(await axe(document.body)).toHaveNoViolations()
   })
 })

@@ -56,7 +56,7 @@ import org.springframework.transaction.PlatformTransactionManager;
  * ロールの操作の監査（BR11.1〜BR11.4・BR11.6・BR11.8、契約 C10、NFR5.1・NFR5.6、AC1.1.1・AC1.1.16・AC1.2.5）の結合テスト。B4 の4つの種類の
  * 成功と主な拒否の行の列を監査の表を読んで確かめ、{@code ROLE_BUSY}・読み取り・木は残らないことを確かめる。変える操作の入力の誤りが
  * 残らないことは、名前は {@code RoleAdminApiIT#nameErrors}、権限の保存は {@code RolePermissionApiIT#inputErrors}、作業ロールの読み取りが
- * 残らないことは {@code WorkRoleSwitchAuditIT#sameStoredRole} で確かめる。
+ * 残らないことは {@code WorkRoleSwitchApiIT.Audit#sameStoredRole} で確かめる。
  */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,

@@ -34,7 +34,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -78,14 +77,6 @@ class PgBinaryRoundTripIT {
         app.close();
     }
 
-    private static byte[] sha256(byte[] value) {
-        try {
-            return MessageDigest.getInstance("SHA-256").digest(value);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 is not available");
-        }
-    }
-
     /** 検証を通る DSL を、コメントの行で指定のバイト数ちょうどにする（{@code DslAdminApiIT} と同じ作り方）。 */
     private static byte[] padded(byte[] dsl, int size) {
         StringBuilder text = new StringBuilder(new String(dsl, StandardCharsets.UTF_8));
@@ -126,7 +117,7 @@ class PgBinaryRoundTripIT {
         for (int i = 0; i < body.length; i++) {
             body[i] = (byte) (i & 0xFF);
         }
-        byte[] expected = sha256(body);
+        byte[] expected = PortableFixture.sha256(body);
         UUID previewId = UUID.randomUUID();
         fixture.executeSql("DELETE FROM dsl_previews");
 
@@ -141,7 +132,7 @@ class PgBinaryRoundTripIT {
         DslContent<DslPreviewRef> read =
                 tx.execute(status -> previews.findContent()).orElseThrow();
         assertThat(read.yamlBytes()).as("the length read back").hasSize(TEN_MB);
-        assertThat(MessageDigest.isEqual(sha256(read.yamlBytes()), expected))
+        assertThat(MessageDigest.isEqual(PortableFixture.sha256(read.yamlBytes()), expected))
                 .as("the SHA-256 of the bytes read back")
                 .isTrue();
     }
@@ -165,7 +156,7 @@ class PgBinaryRoundTripIT {
         assertThat(fixture.queryLong("SELECT length(yaml_bytes) FROM dsl_previews WHERE preview_slot = 1"))
                 .isEqualTo(TEN_MB);
         assertThat(fixture.queryString("SELECT encode(sha256(yaml_bytes), 'hex') FROM dsl_previews"))
-                .isEqualTo(hex(sha256(exact)));
+                .isEqualTo(hex(PortableFixture.sha256(exact)));
         assertThat(rejected).startsWith("HTTP/1.1 413").contains("\"code\":\"DSL_TOO_LARGE\"");
         assertThat(HttpTestClient.json(accepted)).containsKeys("previewId", "dslHash");
     }

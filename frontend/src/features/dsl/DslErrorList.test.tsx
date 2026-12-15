@@ -145,17 +145,33 @@ describe('DslErrorList', () => {
     expect(alert).toHaveAttribute('tabindex', '-1')
   })
 
-  it('shows English text', () => {
-    renderDsl(<DslErrorList report={{ total: 150, errors: errorReport(150, 100).errors }} />, [
-      'en-US',
-    ])
+  // 辞書を引くだけの英語の確かめ（件数と残りの数の文言、表の領域の名前）。
+  it.each([
+    {
+      name: 'the count and the rest',
+      report: { total: 150, errors: errorReport(150, 100).errors },
+      expectEnglish: () => {
+        expect(screen.getByTestId('dsl-error-list-count')).toHaveTextContent(
+          'The DSL has 150 errors. It was not accepted.',
+        )
+        expect(screen.getByTestId('dsl-error-list-rest')).toHaveTextContent(
+          'Showing the first 100 (50 more).',
+        )
+      },
+    },
+    {
+      name: 'the name of the table region',
+      report: errorReport(2),
+      expectEnglish: () => {
+        expect(
+          screen.getByRole('region', { name: 'Table of errors (scroll sideways to read)' }),
+        ).toBeInTheDocument()
+      },
+    },
+  ])('shows $name in English', ({ report, expectEnglish }) => {
+    renderDsl(<DslErrorList report={report} />, ['en-US'])
 
-    expect(screen.getByTestId('dsl-error-list-count')).toHaveTextContent(
-      'The DSL has 150 errors. It was not accepted.',
-    )
-    expect(screen.getByTestId('dsl-error-list-rest')).toHaveTextContent(
-      'Showing the first 100 (50 more).',
-    )
+    expectEnglish()
   })
 
   it('lets the keyboard reach the table region, which has a name, so that a wide table can be scrolled', async () => {
@@ -169,14 +185,6 @@ describe('DslErrorList', () => {
 
     await user.tab()
     expect(region).toHaveFocus()
-  })
-
-  it('names the table region in English', () => {
-    renderDsl(<DslErrorList report={errorReport(2)} />, ['en-US'])
-
-    expect(
-      screen.getByRole('region', { name: 'Table of errors (scroll sideways to read)' }),
-    ).toBeInTheDocument()
   })
 
   it('has no table region when only a single reason is shown', () => {
@@ -194,30 +202,26 @@ describe('DslErrorList', () => {
     expect(screen.queryByTestId('dsl-error-list-table-region')).not.toBeInTheDocument()
   })
 
-  it('has no accessibility violations with a long place in the table region', async () => {
-    const { container } = renderDsl(
-      <DslErrorList
-        report={{
-          total: 2,
-          errors: [
-            ...errorReport(1).errors,
-            {
-              kind: 'SEMANTIC',
-              line: 12,
-              column: 23,
-              path: 'menus.0.items.0.items.0.items.0.items.0.items.0',
-              message: 'メニューの深さが上限（5 段）を超えています。',
-            },
-          ],
-        }}
-      />,
-    )
-
-    expect(await axe(container)).toHaveNoViolations()
-  })
-
-  it('has no accessibility violations', async () => {
-    const { container } = renderDsl(<DslErrorList report={errorReport(5)} />)
+  it.each([
+    {
+      state: 'with a long place in the table region',
+      report: {
+        total: 2,
+        errors: [
+          ...errorReport(1).errors,
+          {
+            kind: 'SEMANTIC' as const,
+            line: 12,
+            column: 23,
+            path: 'menus.0.items.0.items.0.items.0.items.0.items.0',
+            message: 'メニューの深さが上限（5 段）を超えています。',
+          },
+        ],
+      },
+    },
+    { state: 'with five errors', report: errorReport(5) },
+  ])('has no accessibility violations $state', async ({ report }) => {
+    const { container } = renderDsl(<DslErrorList report={report} />)
 
     expect(await axe(container)).toHaveNoViolations()
   })

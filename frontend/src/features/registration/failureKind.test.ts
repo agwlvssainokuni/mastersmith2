@@ -16,39 +16,28 @@
 //
 // 確かめ・完了の失敗の振り分けのテスト（functional-spec.md の 5節の表、NFR3.1・NFR9.2）。
 import { describe, expect, it } from 'vitest'
-import type { ApiError } from '../../shared/api-client/apiError'
+import { networkError } from '../../shared/api-client/apiError'
+import { apiError } from '../../shared/testing/apiResponses'
 import { completeFailureKind, verifyFailureKind } from './failureKind'
 
-function response(status: number, code?: string, detail?: string): ApiError {
-  const error: ApiError =
-    code === undefined ? { kind: 'response', status } : { kind: 'response', status, code }
-  if (detail !== undefined) {
-    Object.defineProperty(error, 'problem', {
-      value: { status, code, detail, title: detail, type: detail },
-      enumerable: false,
-    })
-  }
-  return error
-}
-
-const network: ApiError = { kind: 'network' }
+const network = networkError()
 
 describe('verifyFailureKind', () => {
   it('sends 404 REGISTRATION_LINK_INVALID to unavailable', () => {
-    expect(verifyFailureKind(response(404, 'REGISTRATION_LINK_INVALID'))).toBe('unavailable')
+    expect(verifyFailureKind(apiError(404, 'REGISTRATION_LINK_INVALID'))).toBe('unavailable')
   })
 
   it('sends 404 with another code or without a code to loadFailed', () => {
-    expect(verifyFailureKind(response(404, 'NOT_FOUND'))).toBe('loadFailed')
-    expect(verifyFailureKind(response(404))).toBe('loadFailed')
+    expect(verifyFailureKind(apiError(404, 'NOT_FOUND'))).toBe('loadFailed')
+    expect(verifyFailureKind(apiError(404))).toBe('loadFailed')
   })
 
   it('sends the other statuses, network failures and unknown values to loadFailed', () => {
     for (const status of [400, 401, 403, 429, 500, 503]) {
-      expect(verifyFailureKind(response(status, 'VALIDATION_FAILED'))).toBe('loadFailed')
-      expect(verifyFailureKind(response(status))).toBe('loadFailed')
+      expect(verifyFailureKind(apiError(status, 'VALIDATION_FAILED'))).toBe('loadFailed')
+      expect(verifyFailureKind(apiError(status))).toBe('loadFailed')
     }
-    expect(verifyFailureKind(response(400, 'REGISTRATION_LINK_INVALID'))).toBe('loadFailed')
+    expect(verifyFailureKind(apiError(400, 'REGISTRATION_LINK_INVALID'))).toBe('loadFailed')
     expect(verifyFailureKind(network)).toBe('loadFailed')
     expect(verifyFailureKind(new Error('boom'))).toBe('loadFailed')
     expect(verifyFailureKind(undefined)).toBe('loadFailed')
@@ -57,20 +46,20 @@ describe('verifyFailureKind', () => {
 
 describe('completeFailureKind', () => {
   it('sends 404 REGISTRATION_LINK_INVALID to unavailable and 400 VALIDATION_FAILED to validationFailed', () => {
-    expect(completeFailureKind(response(404, 'REGISTRATION_LINK_INVALID'))).toBe('unavailable')
-    expect(completeFailureKind(response(400, 'VALIDATION_FAILED'))).toBe('validationFailed')
+    expect(completeFailureKind(apiError(404, 'REGISTRATION_LINK_INVALID'))).toBe('unavailable')
+    expect(completeFailureKind(apiError(400, 'VALIDATION_FAILED'))).toBe('validationFailed')
   })
 
   it('sends 400 and 404 with another code or without a code to submitFailed', () => {
-    expect(completeFailureKind(response(400, 'OTHER'))).toBe('submitFailed')
-    expect(completeFailureKind(response(400))).toBe('submitFailed')
-    expect(completeFailureKind(response(404, 'VALIDATION_FAILED'))).toBe('submitFailed')
-    expect(completeFailureKind(response(404))).toBe('submitFailed')
+    expect(completeFailureKind(apiError(400, 'OTHER'))).toBe('submitFailed')
+    expect(completeFailureKind(apiError(400))).toBe('submitFailed')
+    expect(completeFailureKind(apiError(404, 'VALIDATION_FAILED'))).toBe('submitFailed')
+    expect(completeFailureKind(apiError(404))).toBe('submitFailed')
   })
 
   it('sends the other statuses and network failures to submitFailed', () => {
     for (const status of [401, 403, 409, 429, 500, 503]) {
-      expect(completeFailureKind(response(status, 'REGISTRATION_LINK_INVALID'))).toBe(
+      expect(completeFailureKind(apiError(status, 'REGISTRATION_LINK_INVALID'))).toBe(
         'submitFailed',
       )
     }
@@ -79,8 +68,9 @@ describe('completeFailureKind', () => {
   })
 
   it('does not change the result by the detail, title or type of the problem', () => {
-    expect(completeFailureKind(response(404, 'REGISTRATION_LINK_INVALID', 'expired'))).toBe(
-      completeFailureKind(response(404, 'REGISTRATION_LINK_INVALID', 'already used')),
-    )
+    const problem = (text: string) => ({ detail: text, title: text, type: text })
+    expect(
+      completeFailureKind(apiError(404, 'REGISTRATION_LINK_INVALID', problem('expired'))),
+    ).toBe(completeFailureKind(apiError(404, 'REGISTRATION_LINK_INVALID', problem('already used'))))
   })
 })

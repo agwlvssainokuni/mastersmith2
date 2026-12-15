@@ -33,6 +33,7 @@ import cherry.mastersmith.role.testsupport.RoleApi;
 import cherry.mastersmith.role.testsupport.RoleDslFixture;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.role.testsupport.TestRoleBarrier;
+import cherry.mastersmith.role.transfer.TransferFingerprint;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
@@ -41,20 +42,29 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 権限の YAML の受け渡しの3つの口（契約 C7 と FS の 8節の差、FS の 2.13〜2.15、BR9.2・BR9.6〜BR9.15、AC3.1.1〜AC3.1.6・AC3.1.10・
  * AC3.1.14〜AC3.1.17）の結合テスト。書き出しの形と添付、確かめの応答の形、適用の成功と業務の拒否、本文の型の 415、指紋のヘッダーの 400、
- * DSL が無いときの扱いを確かめる。
+ * DSL が無いときの扱いを確かめる。適用の監査は組 {@link Audit}。
+ *
+ * <p>段4（テストの見直し）で、同じ準備（ロールの API・行の手伝い・管理者・見本の DSL）で Spring のテストの文脈をそれぞれ起こしていた
+ * {@code RoleTransferAuditIT} を、組 {@link Audit}（{@link Nested}）としてまとめた。文脈は1つで、待ち合わせの口（{@link TestRoleBarrier}）を
+ * 取り込む（もとの {@code RoleTransferAuditIT} は取り込んでいなかった。待ち合わせの口は、止める点を決めない限り何もせずに通す）。テストの数と
+ * 確かめはもとのまま。
  */
 @AuthApiSpringBootTest
 @Import(TestRoleBarrier.Config.class)
@@ -297,5 +307,100 @@ class RoleTransferApiIT {
     private int transferAuditRows() {
         return jdbc.queryForObject(
                 "SELECT COUNT(*) FROM audit_events WHERE event_type = 'ROLE_TRANSFER_APPLIED'", Integer.class);
+    }
+
+    /**
+     * 権限の YAML の適用の監査（もとの {@code RoleTransferAuditIT}。BR11.4・BR11.5・BR11.7・BR11.3、NFR5.1・NFR5.5・NFR5.6、AC1.1.16・
+     * AC3.1.9）。適用は1回を1行にし、対象の列を空にして detail にファイルの SHA-256・指紋・ロールごとの要約を書く。確かめと書き出しは行を
+     * 増やさない。ロールが多く detail が上限を超えるときは要約に切り替わる。
+     */
+    @Nested
+    @DisplayName("audit")
+    class Audit {
+
+        private List<Map<String, Object>> transferRows() {
+            return jdbc.queryForList(
+                    "SELECT * FROM audit_events WHERE event_type = 'ROLE_TRANSFER_APPLIED' ORDER BY audit_event_id");
+        }
+
+        @SuppressWarnings("unchecked")
+        private static Map<String, Object> detail(Map<String, Object> row) {
+            return JsonMapper.shared().readValue((String) row.get("DETAIL"), Map.class);
+        }
+
+        @Test
+        @DisplayName(
+                "one apply is one row with the actor, empty targets and the file hash, fingerprint and per role counts")
+        void applyRow() {
+            String name = RoleFixtures.uniqueName("監査");
+            long roleId = fixtures.role(name);
+            fixtures.setting(roleId, PermissionTarget.schema("HR"), MainPermission.READ);
+            String yaml = "version: 1\nroles:\n  \"" + name
+                    + "\":\n    schemas:\n      SALES: {main: READ}\n      GONE: {main: FULL}\n";
+            int before = transferRows().size();
+
+            HttpResponse<String> checked = api.check(admin.token(), yaml);
+            api.export(admin.token());
+            assertThat(transferRows()).as("確かめと書き出しは監査に残さない").hasSize(before);
+            String fingerprint = RoleApi.fingerprintOf(checked);
+            assertThat(api.apply(admin.token(), yaml, fingerprint).statusCode()).isEqualTo(200);
+
+            List<Map<String, Object>> rows = transferRows();
+            assertThat(rows).hasSize(before + 1);
+            Map<String, Object> row = rows.getLast();
+            assertThat(row.get("RESULT")).isEqualTo("SUCCESS");
+            assertThat(((Number) row.get("ACTOR_USER_ID")).longValue()).isEqualTo(admin.userId());
+            assertThat(row.get("TARGET_ROLE_ID")).isNull();
+            assertThat(row.get("TARGET_USER_ID")).isNull();
+            assertThat(row.get("TARGET_GROUP_ID")).isNull();
+            assertThat(row.get("TRACE_ID")).isNotNull();
+            Map<String, Object> detail = detail(row);
+            assertThat(detail)
+                    .containsEntry("fileSha256", TransferFingerprint.sha256Hex(yaml.getBytes(StandardCharsets.UTF_8)))
+                    .containsEntry("fingerprint", fingerprint);
+            assertThat(detail.get("roles"))
+                    .isEqualTo(List.of(Map.of(
+                            "name", name,
+                            "roleId", (int) roleId,
+                            "action", "REPLACE",
+                            "added", 2,
+                            "changed", 0,
+                            "cleared", 1,
+                            "notInDsl", 1)));
+        }
+
+        @Test
+        @DisplayName("a stale apply is one FAILURE row with the requested fingerprint and an empty target")
+        void staleRow() {
+            String name = RoleFixtures.uniqueName("監査 古い");
+            String yaml = "version: 1\nroles:\n  \"" + name + "\":\n    schemas:\n      SALES: {main: READ}\n";
+            String requested = "e".repeat(64);
+
+            assertThat(api.apply(admin.token(), yaml, requested).statusCode()).isEqualTo(409);
+
+            Map<String, Object> row = transferRows().getLast();
+            assertThat(row.get("RESULT")).isEqualTo("FAILURE");
+            assertThat(row.get("FAILURE_REASON")).isEqualTo("ROLE_TRANSFER_STALE");
+            assertThat(row.get("TARGET_ROLE_ID")).isNull();
+            assertThat(detail(row)).containsEntry("fingerprint", requested);
+        }
+
+        @Test
+        @DisplayName("a detail over 16,384 characters is a summary of the role count and at most 50 first roles")
+        void summary() {
+            String yaml = "version: 1\nroles:\n"
+                    + IntStream.range(0, 300)
+                            .mapToObj(i -> "  \"" + RoleFixtures.uniqueName("監査 要約 " + "x".repeat(20)) + "\": {}\n")
+                            .collect(Collectors.joining());
+            String fingerprint = RoleApi.fingerprintOf(api.check(admin.token(), yaml));
+
+            assertThat(api.apply(admin.token(), yaml, fingerprint).statusCode()).isEqualTo(200);
+
+            Map<String, Object> row = transferRows().getLast();
+            assertThat(((String) row.get("DETAIL")).length()).isLessThanOrEqualTo(16_384);
+            Map<String, Object> detail = detail(row);
+            assertThat(detail).containsEntry("roleCount", 300).doesNotContainKey("roles");
+            assertThat((List<?>) detail.get("firstRoles")).hasSize(50);
+        }
     }
 }

@@ -51,6 +51,7 @@
   5. 消した: `ColumnValueCodecTest#readBooleanAsInteger` の -1（5 を残した）
   6. 消した: `ColumnValueCodecTest#unsignedFreeNamesKeepTheFormerRange` の毎行の `bigint` の最小の assert（1回だけ `#readNumbers` に移した）
   7. 残した: `RowSqlFailureClassifierTest#writeTable` の MySQL の `22001` の4行（本体はベンダーのコードを先に見て、表の要素ごとに分けるため）
+- 段4の扱い: 「まとめる候補」はすべて残した（まとめない）。多くは `RowSqlExecutor`・`ColumnValueCodec`・`RowWriteSqlBuilder` が下の部品の判定を通す配線の確かめ（入口が違い、どちらも他方に含まれない）で、ほかは1つのメソッドの中の表明のまとまり（`@ParameterizedTest` にするとケースの数が変わる）、既に `@CsvSource` の組の行、性質ベースのテストと具体例の重なり、SQL インジェクションの守り。理由は各表の変換メモに「段4の理由」として書いた。
 - 層をまたぐ重なり: このファイルの対象はすべて単体テスト（[Unit]・[Prop]。RowSqlExecutor はモックの JDBC）で、対象DB の結合テスト（[IT-TC]）との重なりは対象の外。
 
 ---
@@ -134,9 +135,9 @@
 - C16: `TemporalCellPropertyTest#digitsAreKept` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C03 の formatDateTime の部分と C16（性質。小数秒がちょうど指定の桁）。性質ベースのテストのため、C01〜C03 を「まとめる候補」とする。C01〜C03 は時差つき・時刻の関数も同時に確かめ、C16 は formatDateTime だけ。
-- 重複候補: C06・C07 と C09 は、桁を収める動き（OU-1.4）を整形を通すか clampDigits を直に呼ぶかで確かめる。同じ層で、まとめる候補。
-- 重複候補: C10 と C11 は時差の符号だけが違う同じ区分。まとめる候補（符号の違いを確かめる意図なら残す）。
+- 残した（まとめない）: C01〜C03 の formatDateTime の部分と C16（性質。小数秒がちょうど指定の桁）。性質ベースのテストのため、C01〜C03 を「まとめる候補」とする。C01〜C03 は時差つき・時刻の関数も同時に確かめ、C16 は formatDateTime だけ。段4の理由: 性質ベースのテストは決まり（team.md の Testing Posture）で必要で、具体例は出力・理由を言い切る。どちらも他方に含まれず、性質と具体例の別の形のテストのため、共通の決まりのまとめ方（データだけが違う同じ形のテスト）に当たらない。
+- 残した（まとめない）: C06・C07 と C09 は、桁を収める動き（OU-1.4）を整形を通すか clampDigits を直に呼ぶかで確かめる。同じ層で、まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
+- 残した（まとめない）: C10 と C11 は時差の符号だけが違う同じ区分。まとめる候補（符号の違いを確かめる意図なら残す）。段4の理由: 1つのメソッドの中の表明のまとまりで、`@ParameterizedTest` にすると流れるケースの数が変わる（共通の決まりで、ケースの数は前と同じにする）。時差の符号の違いを確かめる意図もある。
 - C13（時差つきの日時）と C15（時差なしの日時）は、既定のタイムゾーンによらない点は同じだが関数が違う。重複ではない。
 
 ---
@@ -182,7 +183,7 @@
 - C16: `TemporalCellPropertyTest#noExceptionEscapes` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C12 と C15 は、時差なしの文字を UTC として読む点（OU-1.5）が重なる。C15 の価値は既定のタイムゾーンを変えても同じことにあり、残す。まとめる候補。
+- 残した（まとめない）: C12 と C15 は、時差なしの文字を UTC として読む点（OU-1.5）が重なる。C15 の価値は既定のタイムゾーンを変えても同じことにあり、残す。まとめる候補。段4の理由: C15 は既定のタイムゾーンを変えても同じことを確かめ、C12 に含まれない。
 - C16（性質）は「読めない文字は Raw のまま」を確かめるが、どの文字が読めないかは言わないため、C01〜C06 の具体例（0 の日付・24 時間を超える時刻など）は覆えない。重複ではない。
 
 ---
@@ -301,8 +302,8 @@
 - C09・C10: `ColumnValueCodecTest#explicitPrecisionIsChecked`（assert ごと） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03・C04・C07（桁の明示が無ければ null）は同じ区分を DB の種類を変えて確かめる。同じ層で、まとめる候補（DB ごとに型の名前の読み方が違うなら残す価値がある）。
-- 重複候補: C05（MySQL の `datetime(3)`）と C09（PostgreSQL の `timestamptz(3)`）は「型の名前の桁」の同じ区分で DB が違う。まとめる候補。
+- 残した（まとめない）: C03・C04・C07（桁の明示が無ければ null）は同じ区分を DB の種類を変えて確かめる。同じ層で、まとめる候補（DB ごとに型の名前の読み方が違うなら残す価値がある）。段4の理由: 1つのメソッドの中の表明のまとまりで、`@ParameterizedTest` にすると流れるケースの数が変わる（共通の決まりで、ケースの数は前と同じにする）。型の名前の読み方は DB ごとに違う。
+- 残した（まとめない）: C05（MySQL の `datetime(3)`）と C09（PostgreSQL の `timestamptz(3)`）は「型の名前の桁」の同じ区分で DB が違う。まとめる候補。段4の理由: 製品ごとに型の名前の読み方が違い、C05 と C09 は別のメソッドの別の製品の入力で、どちらも他方に含まれない。
 
 ---
 
@@ -368,8 +369,8 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C01（`int` で `4294967295` を読める。残す側は C28）。C28 の `int` の行が同じ型の名前・同じ値を同じ枝で読み、値まで確かめる。
 - 消した: C25〜C29 の毎行にあった `bigint` の最小（`-9223372036854775808`）を読める assert（引数に依らず5回同じ入力）。1回だけ `readNumbers` に移し、C40 とした。C10（`int8` の最小）とは型の名前が違うため、C40 は残した。
-- 重複候補: C11（38 桁の小数を桁を失わずに読む）と C39（1,000 桁の小数を読める）は同じ区分（長い桁の小数）。C39 は桁の多さで例外にならないことの確かめで、まとめる候補。
-- 重複候補: C30〜C32（時差なし・Z・+09:00 は UTC の同じ時点）は、domain の `WriteRequestValidatorTest#timeZoneForms`（`docs/pcl/backend/businessdata-domain.md` の「WriteRequestValidator（値の型・長さ・桁・範囲・パターン）」の C29）と同じ組を、検証の関数を通すか直に読むかで確かめる。層は同じ Unit で、まとめる候補。
+- 残した（まとめない）: C11（38 桁の小数を桁を失わずに読む）と C39（1,000 桁の小数を読める）は同じ区分（長い桁の小数）。C39 は桁の多さで例外にならないことの確かめで、まとめる候補。段4の理由: C39 は桁の多さで例外にならないことの確かめで、C11 に含まれない。
+- 残した（まとめない）: C30〜C32（時差なし・Z・+09:00 は UTC の同じ時点）は、domain の `WriteRequestValidatorTest#timeZoneForms`（`docs/pcl/backend/businessdata-domain.md` の「WriteRequestValidator（値の型・長さ・桁・範囲・パターン）」の C29）と同じ組を、検証の関数を通すか直に読むかで確かめる。層は同じ Unit で、まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 
 ---
 
@@ -480,9 +481,9 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C32（MySQL の DECIMAL で小数の取り出しが数の形の例外 → Unreadable。残す側は C14）。C14 も MySQL の方言で DECIMAL を読み、同じ `catch` の枝で例外のクラスの名前まで言い切る。桁の引数（null）は DECIMAL の枝では使わない。テストの説明から「数は読めない」を外した。
 - 消した: C11（-1 は Unreadable。残す側は C10 の 5）。`readBooleanAsInteger` は `value != 0L && value != 1L` の1つの枝で負の数を別に扱わない。
-- 重複候補: C24〜C27（桁 0・3・6・null で小数秒をそろえる）は、`TemporalCells` の整形の表（「TemporalCells（整形: …）」の C01〜C04）と同じ組を、readCell を通して確かめる。readCell が桁を渡す配線の確かめとして価値があり、まとめる候補。
-- 重複候補: C29・C30（MySQL の読めない日時の文字は Raw）と C15・C16（MariaDB）は、`TemporalCells` の読み取りの表（C02・C04・C05）と同じ文字の組を、方言を通して確かめる。まとめる候補。
-- 重複候補: C13 の toString の確かめは「CellValue」の表の C01（Raw の伏せ字）と同じ組。まとめる候補。
+- 残した（まとめない）: C24〜C27（桁 0・3・6・null で小数秒をそろえる）は、`TemporalCells` の整形の表（「TemporalCells（整形: …）」の C01〜C04）と同じ組を、readCell を通して確かめる。readCell が桁を渡す配線の確かめとして価値があり、まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
+- 残した（まとめない）: C29・C30（MySQL の読めない日時の文字は Raw）と C15・C16（MariaDB）は、`TemporalCells` の読み取りの表（C02・C04・C05）と同じ文字の組を、方言を通して確かめる。まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
+- 残した（まとめない）: C13 の toString の確かめは「CellValue」の表の C01（Raw の伏せ字）と同じ組。まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。伏せ字は漏えいの決まりの確かめでもある。
 
 ---
 
@@ -584,8 +585,8 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C26（`comparisonValue` の中の PostgreSQL の TIME_TZ の comparisonTarget。残す側は C11）。カラムの式の文字が違うだけで、同じ方言の同じ枝。
-- 重複候補: C10（PostgreSQL の OTHER の鍵は CAST(… AS TEXT)）と C25（castToText）は同じ結果の形を確かめる。C10 は鍵の式が castToText を使うことの確かめで、まとめる候補。
-- 重複候補: C15 と C16（MySQL と MariaDB の `() VALUES ()`）、C17〜C19（3つの方言で同じ CHAR_LENGTH）は、方言ごとに同じ期待。方言ごとに実装が分かれるなら残す価値がある。まとめる候補。
+- 残した（まとめない）: C10（PostgreSQL の OTHER の鍵は CAST(… AS TEXT)）と C25（castToText）は同じ結果の形を確かめる。C10 は鍵の式が castToText を使うことの確かめで、まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
+- 残した（まとめない）: C15 と C16（MySQL と MariaDB の `() VALUES ()`）、C17〜C19（3つの方言で同じ CHAR_LENGTH）は、方言ごとに同じ期待。方言ごとに実装が分かれるなら残す価値がある。まとめる候補。段4の理由: 方言ごとの期待の表明（C15・C16 は1つのメソッドの中、C17〜C19 は既に `@EnumSource` の組）で、まとめると流れるケースの数か確かめる DB の組が減る。
 
 ---
 
@@ -640,9 +641,9 @@
 - C24: `RowDialectTest#sentinels`（MySQL） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C12（`RowDialect.equalsSupported(Optional.of(MARIADB), "json")`）は C09（`MARIADB.equalsSupported("json")`）と同じ組を静的な関数を通して確かめる。同じ層で、まとめる候補（静的な関数が方言に任せる配線の確かめとしては1件で足りる）。
+- 残した（まとめない）: C12（`RowDialect.equalsSupported(Optional.of(MARIADB), "json")`）は C09（`MARIADB.equalsSupported("json")`）と同じ組を静的な関数を通して確かめる。同じ層で、まとめる候補（静的な関数が方言に任せる配線の確かめとしては1件で足りる）。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - 重複候補: C15 と C16（MySQL と PostgreSQL で値が無ければ null）は、方言ごとに読み方が違う（文字と型）ため残す価値がある。
-- `ColumnValueCodec` の kind の json の equalsSupported（「ColumnValueCodec（ColumnKind: …）」の表の C01・C02）は、C08・C09 と同じ判定を codec を通して確かめる。まとめる候補。
+- `ColumnValueCodec` の kind の json の equalsSupported（「ColumnValueCodec（ColumnKind: …）」の表の C01・C02）は、C08・C09 と同じ判定を codec を通して確かめる。まとめる候補。段4: 残した（まとめない）。入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 
 ---
 
@@ -687,8 +688,8 @@
 - C16〜C20: `RowDialectTest#digitsAreNullWhenUnknown`（assert ごと） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C18〜C20（メタデータが例外を投げると null）は3つの方言で同じ期待。PostgreSQL・MariaDB は getScale、MySQL は getPrecision を読むため、少なくとも MySQL とどちらか1つは残す価値がある。MariaDB と PostgreSQL の片方はまとめる候補。
-- 重複候補: C02（unsigned の印を残す）は、「ColumnValueCodec（文字を型で読む: read）」の C16〜C22（`INT(10) UNSIGNED`・`int  unsigned` の読み取り）と同じ名前の正規化を、読み取りの範囲を通して確かめる。まとめる候補。
+- 残した（まとめない）: C18〜C20（メタデータが例外を投げると null）は3つの方言で同じ期待。PostgreSQL・MariaDB は getScale、MySQL は getPrecision を読むため、少なくとも MySQL とどちらか1つは残す価値がある。MariaDB と PostgreSQL の片方はまとめる候補。段4の理由: 1つのメソッドの中の表明のまとまりで、`@ParameterizedTest` にすると流れるケースの数が変わる（共通の決まりで、ケースの数は前と同じにする）。PostgreSQL・MariaDB は getScale、MySQL は getPrecision を読むため、方言ごとに残す。
+- 残した（まとめない）: C02（unsigned の印を残す）は、「ColumnValueCodec（文字を型で読む: read）」の C16〜C22（`INT(10) UNSIGNED`・`int  unsigned` の読み取り）と同じ名前の正規化を、読み取りの範囲を通して確かめる。まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 
 ---
 
@@ -761,9 +762,9 @@
 - C20・C21: `RowWriteSqlBuilderTest#unknownNames`（missingKeyColumns の assert ごと） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C16〜C19（DSL に無い名前は文を作らない）は同じ区分の4つの入力。domain の `IdentifierMatchingPropertyTest#unknownNamesAreRefused`（`docs/pcl/backend/businessdata-domain.md` の「SqlIdentifiers.quoteKnown」の C01。性質）が識別子の照合そのものを覆う。C16〜C19 は組み立ての関数が照合を通すことの配線の確かめとして1件あれば足り、まとめる候補。
-- 重複候補: C02（MySQL の値なしの作成は `() VALUES ()`）は「RowDialect（SQL の部品）」の C15（insertWithoutValues）と同じ結果を、組み立ての関数を通して確かめる。まとめる候補。
-- 重複候補: C05・C07（TIME_TZ の鍵を PostgreSQL では UTC に移し、MySQL ではそのまま）は「RowDialect（判定と読み取り）」の C17・C19（comparisonValue）と同じ組。C06（作成の値は時差のまま）は組み立ての関数にしか無い確かめ。C05・C07 はまとめる候補。
+- 残した（まとめない）: C16〜C19（DSL に無い名前は文を作らない）は同じ区分の4つの入力。domain の `IdentifierMatchingPropertyTest#unknownNamesAreRefused`（`docs/pcl/backend/businessdata-domain.md` の「SqlIdentifiers.quoteKnown」の C01。性質）が識別子の照合そのものを覆う。C16〜C19 は組み立ての関数が照合を通すことの配線の確かめとして1件あれば足り、まとめる候補。段4の理由: SQL インジェクションの守りの確かめで、入力を減らすと確かめる中身が減る。
+- 残した（まとめない）: C02（MySQL の値なしの作成は `() VALUES ()`）は「RowDialect（SQL の部品）」の C15（insertWithoutValues）と同じ結果を、組み立ての関数を通して確かめる。まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
+- 残した（まとめない）: C05・C07（TIME_TZ の鍵を PostgreSQL では UTC に移し、MySQL ではそのまま）は「RowDialect（判定と読み取り）」の C17・C19（comparisonValue）と同じ組。C06（作成の値は時差のまま）は組み立ての関数にしか無い確かめ。C05・C07 はまとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - 重複候補: C14 と C15（一部だけの外部キー・NULL の外部キーは問わない）は区分が違い、重複ではない。
 
 ---
@@ -825,10 +826,10 @@
 - C30: `RowSqlFailureClassifierTest#noState` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: `@CsvSource` の行は SQLState・コード・段の組がすべて違い、完全に同じ組は無い。ただし C21〜C23（`08S01`・`08006`・`08000` → UNAVAILABLE）は「08 の類」の同じ区分で、どの DB の値かを並べたもの。仕様の表の写しとして残す価値があり、まとめる候補にとどめる。
+- 残した（まとめない）: `@CsvSource` の行は SQLState・コード・段の組がすべて違い、完全に同じ組は無い。ただし C21〜C23（`08S01`・`08006`・`08000` → UNAVAILABLE）は「08 の類」の同じ区分で、どの DB の値かを並べたもの。仕様の表の写しとして残す価値があり、まとめる候補にとどめる。段4の理由: 既に `@CsvSource` の組で、仕様の表の写し。行を減らすと確かめる組が減る。
 - 重複候補: C12・C13（`HY000` の 1366・1525 → INVALID_VALUE）と C14（`HY000` の 1105 → UNEXPECTED）は、同じ SQLState でベンダーのコードで分かれる境界の組で、重複ではない。
 - 重複候補: C26（原因の SocketTimeoutException で TIMEOUT）は、外側の状態が `08S01`（ふつうは UNAVAILABLE）でも原因が勝つことの確かめで、C21 と対になる。重複ではない。
-- 失敗の値（RowQueryFailure）からメッセージを外すことは、domain の `ValueTypesTest#failureAndRules`（`docs/pcl/backend/businessdata-domain.md` の「読み取りの値の型（DefinitionId・…）」の C14）でも項目の名前で確かめている。こちらは toString の中身で確かめ、まとめる候補。
+- 失敗の値（RowQueryFailure）からメッセージを外すことは、domain の `ValueTypesTest#failureAndRules`（`docs/pcl/backend/businessdata-domain.md` の「読み取りの値の型（DefinitionId・…）」の C14）でも項目の名前で確かめている。こちらは toString の中身で確かめ、まとめる候補。段4: 残した（まとめない）。入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。漏えいの決まりの確かめでもある。
 
 ---
 
@@ -887,7 +888,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した: C12・C14・C19・C28（MySQL の `22001` で、コード 1406・1264・1292・1644 → REJECTED）。段3で本体を読んだ。`mysqlWriteReason` は SQLState より先にベンダーのコードを見て、1406・1264・1292 は `MYSQL_REJECTED_VENDOR_CODES` の要素として、1644 はその表に無いため `MYSQL_FORMAT_STATES`（`22001`）で REJECTED になる。C28 は別の枝で、C12・C14・C19 はベンダーのコードの表のそれぞれ別の要素のため、同じ区分とは言い切れない（ほかの HY000 の 3819・1366・1471 と同じく、表の要素ごとの確かめ）。
-- 重複候補: C02 と C03（MySQL と MariaDB の `23000` / 1062 → DUPLICATE）は、DB の種類だけが違う。DB ごとに表を分けているなら残す価値があり、まとめる候補。
+- 残した（まとめない）: C02 と C03（MySQL と MariaDB の `23000` / 1062 → DUPLICATE）は、DB の種類だけが違う。DB ごとに表を分けているなら残す価値があり、まとめる候補。段4の理由: DB ごとの分け方の表の行で、行を減らすと確かめる組が減る。
 
 ---
 
@@ -955,8 +956,8 @@
 - C27〜C30: `RowSqlFailureClassifierTest#writeTimeoutsAndUnchecked`（assert のまとまりごと） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C11（PostgreSQL の WRITE で `57014` → UNAVAILABLE）と C28（PostgreSQL の WRITE で SQLTimeoutException → UNAVAILABLE）は、時間切れの形が違うだけで同じ区分（書き込みの文までの時間切れは UNAVAILABLE）。まとめる候補。
-- 重複候補: C14（COMMIT で `08006` → TIMEOUT）と C27（COMMIT で原因の SocketTimeoutException → TIMEOUT）は、確定の段の時間切れ・断絶の同じ区分。まとめる候補。
+- 残した（まとめない）: C11（PostgreSQL の WRITE で `57014` → UNAVAILABLE）と C28（PostgreSQL の WRITE で SQLTimeoutException → UNAVAILABLE）は、時間切れの形が違うだけで同じ区分（書き込みの文までの時間切れは UNAVAILABLE）。まとめる候補。段4の理由: 時間切れの形（SQLSTATE と例外の型）が違う別の入力で、分け方の分岐が違う。どちらも他方に含まれない。
+- 残した（まとめない）: C14（COMMIT で `08006` → TIMEOUT）と C27（COMMIT で原因の SocketTimeoutException → TIMEOUT）は、確定の段の時間切れ・断絶の同じ区分。まとめる候補。段4の理由: 断絶の形（SQLSTATE と原因の例外）が違う別の入力で、分け方の分岐が違う。どちらも他方に含まれない。
 - C30（非検査の例外の原因の連なりの中の SQLException で分ける）は、読み取りの classify に同じ確かめが無い。[要確認: 読み取りの classify でも原因の連なりの SQLException を見るか]
 
 ---
@@ -1020,8 +1021,8 @@
 - C11: `RowSqlExecutorTest#noSpecKeepsTheListStatements` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05 と C09 は同じ入力（PostgreSQL・同じ条件・page 1・件数の文が `57014` の時間切れ）で、C05 は壊れた印、C09 は結果と文の数を確かめる。同じ層で IN が同じため、1つのテストにまとめる候補。
-- 重複候補: C11（件数 0 で2つ目の文を作らない）は C04（総数以上の位置のページで2つ目の文を作らない）と同じ OU を、件数 0 の場合で確かめる。C11 の主な意図は「参照の仕様なしでは一覧の文が前のまま」で、件数の文の形は C01 にも出る。まとめる候補。
+- 残した（まとめない）: C05 と C09 は同じ入力（PostgreSQL・同じ条件・page 1・件数の文が `57014` の時間切れ）で、C05 は壊れた印、C09 は結果と文の数を確かめる。同じ層で IN が同じため、1つのテストにまとめる候補。段4の理由: 同じ入力で別の確認事項を見る2つのテストで、どちらも他方に含まれない。1つのメソッドにすると流れるケースの数が減る。
+- 残した（まとめない）: C11（件数 0 で2つ目の文を作らない）は C04（総数以上の位置のページで2つ目の文を作らない）と同じ OU を、件数 0 の場合で確かめる。C11 の主な意図は「参照の仕様なしでは一覧の文が前のまま」で、件数の文の形は C01 にも出る。まとめる候補。段4の理由: C11 の主な意図（参照の仕様なしでは一覧の文が前のまま）は C04 に含まれない。
 - 失敗の分け方そのもの（`57014` → TIMEOUT など）は「RowSqlFailureClassifier.classify」の表にあり、こちらは executor が分け方と壊れた印をつなぐ配線の確かめ。
 - 部分一致のエスケープの値（`%50!%!_!!%`）は domain の `ContainsPatternTest` と同じ規則を、executor が使うことの確かめ。
 
@@ -1076,8 +1077,8 @@
 - C09・C10: `RowSqlExecutorTest#booleanTinyintOtherThanZeroAndOne`（1・5） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06（MySQL の 0 の日時は DB の文字のまま）・C10（真偽の 5 は読めない）は、「ColumnValueCodec（セルを読む: readCell）」の C29・C10 と近い組（C29 は時差つきの日時、こちらは時差なしの日時）を、executor を通して確かめる。executor が Raw を行の値に、Unreadable を READ_CONVERSION の失敗に写す配線の確かめとして価値があり、まとめる候補。
-- 重複候補: C07・C08（メタデータの桁・メタデータなし）は「RowDialect（型の名前と小数秒の桁）」の C08・C17 と、「ColumnValueCodec（セルを読む）」の C25・C27 を組み合わせた配線の確かめ。メタデータを1回だけ読むこと（C07）は executor にしか無い。まとめる候補。
+- 残した（まとめない）: C06（MySQL の 0 の日時は DB の文字のまま）・C10（真偽の 5 は読めない）は、「ColumnValueCodec（セルを読む: readCell）」の C29・C10 と近い組（C29 は時差つきの日時、こちらは時差なしの日時）を、executor を通して確かめる。executor が Raw を行の値に、Unreadable を READ_CONVERSION の失敗に写す配線の確かめとして価値があり、まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
+- 残した（まとめない）: C07・C08（メタデータの桁・メタデータなし）は「RowDialect（型の名前と小数秒の桁）」の C08・C17 と、「ColumnValueCodec（セルを読む）」の C25・C27 を組み合わせた配線の確かめ。メタデータを1回だけ読むこと（C07）は executor にしか無い。まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。メタデータを1回だけ読むこと（C07）は executor にしか無い。
 
 ---
 
@@ -1137,8 +1138,8 @@
 - C16: `RowSqlExecutorTest#referenceTimeout` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04〜C11 は「文を作らずに UNEXPECTED」の同じ区分の8つの入力で、上の「RowSqlExecutor（一覧の読み取り）」の C08（DSL に無い名前）とも同じ OU。SQL インジェクションの守りの確かめのため消す候補にはせず、「まとめる候補」（代表の数件に絞る）とする。
-- 重複候補: C16（参照の時間切れで壊れた印・メッセージを出さない）は、一覧の C05・C09 と同じ組を参照の経路で確かめる。経路が違う（件数の文が無い）ため残す価値があり、まとめる候補。
+- 残した（まとめない）: C04〜C11 は「文を作らずに UNEXPECTED」の同じ区分の8つの入力で、上の「RowSqlExecutor（一覧の読み取り）」の C08（DSL に無い名前）とも同じ OU。SQL インジェクションの守りの確かめのため消す候補にはせず、「まとめる候補」（代表の数件に絞る）とする。段4の理由: SQL インジェクションの守りの確かめで、代表の数件に絞ると確かめる中身が減る。
+- 残した（まとめない）: C16（参照の時間切れで壊れた印・メッセージを出さない）は、一覧の C05・C09 と同じ組を参照の経路で確かめる。経路が違う（件数の文が無い）ため残す価値があり、まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - 重複候補: C14・C15 の上限（1・201）は、domain の `ReferencePolicyTest#labelAndCheckSpecs`（`docs/pcl/backend/businessdata-domain.md` の「ReferencePolicy（読み取りの仕様）」の C10・C12）が仕様の値を確かめ、こちらはその仕様を SQL と setMaxRows に写す配線の確かめ。重複ではない。
 
 ---
@@ -1205,9 +1206,9 @@
 - C12: `RowSqlExecutorWriteTest#inspectionAndBindFailures`（作成の値の結び付けの失敗） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C07（PostgreSQL の作成で `23505` → DUPLICATE・WRITE）と C11（削除で `23503` → REJECTED）は、「RowSqlFailureClassifier.classifyWrite（書き込みの文の段の制約の違反と値の拒否）」の C01・C05 と同じ組を、executor が段と削除の印を渡す配線として確かめる。まとめる候補。
+- 残した（まとめない）: C07（PostgreSQL の作成で `23505` → DUPLICATE・WRITE）と C11（削除で `23503` → REJECTED）は、「RowSqlFailureClassifier.classifyWrite（書き込みの文の段の制約の違反と値の拒否）」の C01・C05 と同じ組を、executor が段と削除の印を渡す配線として確かめる。まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - 重複候補: C04（MySQL で2カラムの鍵は読めず空）と C05（生成された鍵が NULL で空）は、結果（OU-2.4）が同じで入力の区分が違う。重複ではない。
-- C03 の `MariaDB` の値なしの作成の形は「RowWriteSqlBuilder」の C02（MySQL）・「RowDialect（SQL の部品）」の C16（MariaDB）と同じ結果。executor の確かめの主な点は鍵を位置で読むことで、まとめる候補。
+- C03 の `MariaDB` の値なしの作成の形は「RowWriteSqlBuilder」の C02（MySQL）・「RowDialect（SQL の部品）」の C16（MariaDB）と同じ結果。executor の確かめの主な点は鍵を位置で読むことで、まとめる候補。段4: 残した（まとめない）。入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 
 ---
 
@@ -1251,7 +1252,7 @@
 - C07: `RowSqlExecutorWriteTest#inspectionAndBindFailures`（調べる文の失敗） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03（PRECHECK の時間切れ → UNAVAILABLE）は「RowSqlFailureClassifier.classifyWrite（競合・…）」の C10（PRECHECK の `57014` → UNAVAILABLE）と近い組（時間切れの形が違う）。executor が段を PRECHECK として渡す配線の確かめで、まとめる候補。
-- 重複候補: C07（INSPECT の段の誤り → REJECTED）は「RowSqlFailureClassifier.classifyWrite（競合・…）」の C21（INSPECT の `42P01` → REJECTED）と同じ区分（違反の後の段のほかの失敗）。まとめる候補。
+- 残した（まとめない）: C03（PRECHECK の時間切れ → UNAVAILABLE）は「RowSqlFailureClassifier.classifyWrite（競合・…）」の C10（PRECHECK の `57014` → UNAVAILABLE）と近い組（時間切れの形が違う）。executor が段を PRECHECK として渡す配線の確かめで、まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
+- 残した（まとめない）: C07（INSPECT の段の誤り → REJECTED）は「RowSqlFailureClassifier.classifyWrite（競合・…）」の C21（INSPECT の `42P01` → REJECTED）と同じ区分（違反の後の段のほかの失敗）。まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - C05 と C06 は結果（候補なし）が同じで、入力の区分（一意のカラム・候補の無いカラム）が違う。重複ではない。
 

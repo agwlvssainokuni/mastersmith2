@@ -301,10 +301,16 @@ abstract class AbstractReferenceReadIT {
         assertThat(pickColumn).containsEntry("formPart", "lookup");
     }
 
+    /**
+     * 用途の省略は Controller で VIEW に変わり、VIEW の定義は参照先を読まずに DSL だけから作る（対象DB を借りない）ため、製品に依らず
+     * PostgreSQL だけで流す（段4）。
+     */
     @Test
     @DisplayName(
             "without a purpose the definition is VIEW: every reference is null and the form part stays text (T-C1)")
     void viewIsUnchanged() {
+        assumeTrue(product() == DatabaseProduct.POSTGRESQL, "製品に依らないため PostgreSQL だけで流す");
+
         Map<String, Object> none = definition(SRC_MISC, null);
         Map<String, Object> view = definition(SRC_MISC, "VIEW");
 

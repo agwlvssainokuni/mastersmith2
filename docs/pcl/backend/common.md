@@ -19,7 +19,7 @@
 | `common/error/web/GlobalExceptionHandlerTest.java` | Unit |
 | `common/error/web/ProblemBaseUrlResolverTest.java` | Unit |
 | `common/error/web/ProblemTypeHtmlRendererTest.java` | Unit |
-| `common/error/web/ProblemTypePageIT.java` | IT |
+| `common/error/web/ProblemTypePageIT.java` | IT（段4で、もとの `AuthProblemTypesIT`・`AccessProblemTypesIT` を表 `#featureProblemTypesArePublished` にまとめた。その列は auth.md・access.md の問題の種類の表に置く） |
 | `common/health/HealthEndpointIT.java` | IT |
 | `common/health/TimeBoundedDbHealthIndicatorTest.java` | Unit |
 | `common/i18n/domain/AcceptLanguageResolverTest.java` | Unit・Prop |
@@ -43,8 +43,7 @@
 | `common/security/SecurityExtensionValidatorTest.java` | Unit |
 | `common/text/UnicodeTextTest.java` | Unit |
 | `common/web/CacheControlFilterTest.java` | Unit |
-| `common/web/RequestSizeLimitFilterTest.java` | Unit |
-| `common/web/RequestSizeLimitRoutesTest.java` | Unit |
+| `common/web/RequestSizeLimitFilterTest.java` | Unit（段4で、もとの `RequestSizeLimitRoutesTest` を組 `Routes`（`@Nested`）にまとめた） |
 | `common/persistence/CommonPersistenceBoundaryArchitectureTest.java` | Arch（`architecture.md` に置く） |
 
 パスは `backend/src/test/java/cherry/mastersmith/` からの相対です。
@@ -87,18 +86,20 @@
 ## 重複候補の要約
 
 - 全体で 32 枚の表・374 列（段3で 6 列を消した。前は 380 列）。重複が疑われる列の組は約 45 組だった（同じ層で包まれるもの・単体と IT で同じ組のものを含む）。
-- 段3（重複を消す）で消したもの: `SanitizingLogRecordExporterTest#nonStringValueMasked`、`RequestSizeLimitFilterTest#chunkedLimitPlusOneRejected`、`HealthEndpointIT#noStore`（config.md の `SecurityHeadersIT#headersOnEveryResponse` のヘルスの場合が同じ要求で no-store だけを確かめる）、`ErrorPathControllerTest#mapsKnownStatuses` の 404 と 413 の2行、`KeyedUpsertExecutorTest#noValueIsExposed` の判定の部分、`BusinessExceptionPropertiesTest#noExtraProperties` の detail の1行。
+- 段3（重複を消す）で消したもの: `SanitizingLogRecordExporterTest#nonStringValueMasked`、`RequestSizeLimitFilterTest#chunkedLimitPlusOneRejected`、`HealthEndpointIT#noStore`（config.md の `SecurityHeadersIT#headersOnEveryResponse`（段4の後は `ExposureIT.SecurityHeaders#headersOnEveryResponse`）のヘルスの場合が同じ要求で no-store だけを確かめる）、`ErrorPathControllerTest#mapsKnownStatuses` の 404 と 413 の2行、`KeyedUpsertExecutorTest#noValueIsExposed` の判定の部分、`BusinessExceptionPropertiesTest#noExtraProperties` の detail の1行。
 - 段3で残したもの: `ErrorResponseIT` の4xx の種類ごとの列（単体は Spring を起動しない MockMvc で、Spring Boot の設定・セキュリティのフィルター・実際の Tomcat を通る価値が IT の側にだけある）、`TracingAndLoggingIT#newTraceWithoutHeader`（同じ構成で 32 桁の16進の形を見るほかのテストが無い）、`DefaultErrorResponseWriterTest#writesUtf8`（生のバイトが UTF-8 であることはこれだけが見る）、`HistogramBucketsIT#httpServerRequestsBuckets`（表の変換メモはまとめる候補）、`ProblemTypeRegistryTest`・`ProblemTypePageIT` に当たる候補（common.error.service の余裕が小さく、問題の種類の重なりは段4で扱う）。
 - いちばん多いのは、例外のエラー応答への変換（4xx）の単体（`GlobalExceptionHandlerTest`）と IT（`ErrorResponseIT`）の7組。405・406・415・壊れた JSON・空の名前・値の欠け・型の誤りを、同じ組で2回ずつ確かめている。IT の価値（実際の Tomcat・トレースID）は代表の数本で足りるため、IT の側の種類ごとの列が消す候補。
 - 同じ層で包まれる組（消す候補）の目立つもの:
   - `TracingAndLoggingIT#newTraceWithoutHeader` は `#sameTraceIdWithinRequestOnly` と `NoSampling#traceIdsStillAssigned` に包まれる（段3では残した。分散トレースとログの相関の表の変換メモを参照）。
   - `SanitizingLogRecordExporterTest#nonStringValueMasked` は `#personalValuesMasked` に包まれる（段3で消した）。
   - `RequestSizeLimitFilterTest#chunkedLimitPlusOneRejected` は `#chunkedOverLimitRejected` に包まれる（段3で消した）。
-  - `HistogramBucketsIT#httpServerRequestsBuckets` の境界の確かめは `#noDefaultHistogram` に包まれる（表の変換メモはまとめる候補のため、段3では残した）。
+  - `HistogramBucketsIT#httpServerRequestsBuckets` の境界の確かめは `#noDefaultHistogram` に包まれる（表の変換メモはまとめる候補のため、段3では残した）。段4でも残した（まとめない。表の変換メモを参照）。
   - `DefaultErrorResponseWriterTest#writesUtf8` は `#bodyMatchesFactory` にほぼ包まれる（生のバイトの確かめがあるため、段3では残した）。
-- まとめる候補（同じ入力を別のテストで見ている）: `GlobalExceptionHandlerTest#unexpectedException`・`#serverErrorLogging`・`#otherServerErrorsKeepTheCause`、`#businessException`・`#clientErrorLogging`、`OtlpLogExportIT#keyValuesExported`・`#personalValuesMasked`、`JsonLogFormatTest#mandatoryFields`・`#noCallerOrHost`。
+- まとめる候補（同じ入力を別のテストで見ている）: `GlobalExceptionHandlerTest#unexpectedException`・`#serverErrorLogging`・`#otherServerErrorsKeepTheCause`、`#businessException`・`#clientErrorLogging`、`OtlpLogExportIT#keyValuesExported`・`#personalValuesMasked`、`JsonLogFormatTest#mandatoryFields`・`#noCallerOrHost`。段4でも残した（まとめない）: どれも同じ入力で別の確認事項を見るテストで、1つのメソッドにすると流れるケースの数が減る（`OtlpLogExportIT#personalValuesMasked` は個人の値の漏れの確かめでもある）。
 - 単体と IT で同じ組だが、IT に配線の価値があるもの: 問題の種類の重複（`ProblemTypeRegistryTest` と `ProblemTypeDuplicateStartupIT`）、URL の基点（`ProblemBaseUrlResolverTest` と `ErrorResponseIT` の入れ子）、追跡（`LockFailureSafeTraceInterceptorTest` と `TraceAspectIT`）、ヘルスの時間切れ（`TimeBoundedDbHealthIndicatorTest` と `HealthEndpointIT`）。
 - 秘密・個人の値の漏れの確かめ（`OtlpLogExportIT`・`TracingAndLoggingIT#secretsNotLogged`・`DatabasePersistenceIT#passwordIsNotLogged`・行の値を出さない確かめ）と性質ベースのテストは、決まりで必要なため消す候補にしない。
+- 段4（重複をまとめる）でまとめたもの: 同じ起動の構成で U2・U3 の問題の種類の説明ページを確かめていた2つのクラス（もとの `AuthProblemTypesIT`・`AccessProblemTypesIT`）を `ProblemTypePageIT` の1つの表（`#featureProblemTypesArePublished`、6つの行）にした（文脈の起動が3回から1回になった。列は auth.md・access.md に置く）。機能ごとの `XxxProblemTypesTest`・`XxxProblemTypeCatalogTest` が同じ形で持っていた確かめ（文言・一覧・登録簿に重ならずに集まる）は、ルートのパッケージの `ProblemTypeCatalogsTest` にまとめ、同じ一覧を2回登録したときの重なりの拒否（group・role・user の `duplicateIsRefused`）は、同じ分岐を通る登録簿の表の C04・C06（`ProblemTypeRegistryTest#duplicateCodeFails`・`#duplicateSlugFails`）に任せて消した（各機能の PCL を参照）。`ProblemTypeRegistryTest`・`ProblemTypeDuplicateStartupIT` は変えていない（common.error.service のカバレッジは、まとめる前と後で同じ行 28/28・分岐 13/16 を確かめた）。`RequestSizeLimitRoutesTest` は、同じ書き手の役を使う `RequestSizeLimitFilterTest` の組 `Routes` にまとめた。スパンを集めるテストの部品は、業務データと navigation の写しを `testsupport/SpanCollector` の1つにした（部品のため表にしない）。流れるケースの数は変わらない（この PCL の列は消していない）。
+- 段4で残した（まとめない）もの: 下の「まとめる候補」と各表の変換メモの候補は、同じ入力で別の確認事項を見るテスト（1つのメソッドにすると流れるケースの数が減る）、層が違う組、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）、秘密・個人の値の漏れの確かめのいずれかのため、各表の変換メモに理由を書いた。
 
 ## 表
 
@@ -224,10 +225,11 @@
 - C10: `ProblemTypeDuplicateStartupIT#startsWithoutDuplicates` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04 と C08、C06 と C09 は同じ入力（重なる code）と同じ結果（IllegalStateException と名指し）を持つ。IT は、Spring がすべての `ProblemTypeCatalog` の部品を集めて登録簿を作り、重複で起動を止める配線を確かめるため、価値がある。ただし、IT の側は「起動が止まる」だけを確かめ、名指しの文言の確かめは単体に任せてまとめられる（まとめる候補）。
+- 残した（まとめない）: C04 と C08、C06 と C09 は同じ入力（重なる code）と同じ結果（IllegalStateException と名指し）を持つ。IT は、Spring がすべての `ProblemTypeCatalog` の部品を集めて登録簿を作り、重複で起動を止める配線を確かめるため、価値がある。ただし、IT の側は「起動が止まる」だけを確かめ、名指しの文言の確かめは単体に任せてまとめられる（まとめる候補）。 段4の理由: 層が違い（単体と、Spring の配線・実際のログや応答を見る IT）、どちらも他方に含まれない。片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。 common.error.service は分岐の余裕が小さく（あと1つ）、ここの確かめは減らさない。
 - C08 の名指しは `NOT_FOUND` を含むことだけを見て、`code=[...]` の形は見ていない。
 - C10 は、ほかのアプリを起動する IT が成功していれば同じことを確かめている（ほかの IT と重なる。消す候補。ただし重複の検査が誤って働かないことを明示する役はある）。
-- 残した: C10。common.error.service の分岐の余裕が小さく（あと1つ）、問題の種類の重なりは段4で扱うため、段3では消さない。
+- 残した: C10。common.error.service の分岐の余裕が小さく（あと1つ）、問題の種類の重なりは段4で扱うため、段3では消さない。段4でも残した（段4の依頼で、この表の確かめは減らさないとされたため）。
+- 段4で、group・role・user の `XxxProblemTypeCatalogTest#duplicateIsRefused`（同じ一覧を2回登録すると IllegalStateException で code を名指しする）を消した（残す側は C04・C06）。どれも同じ `putIfAbsent` の分岐で code と slug の両方が重なる入力で、C04・C06 も code と slug の両方が重なる入力で同じ分岐を通り、例外の型と名指しを確かめる。機能の一覧どうしが重ならないことは、ルートのパッケージの `ProblemTypeCatalogsTest#registryCollectsItWithEveryOtherCatalog`（アプリの起動時と同じすべての一覧を集めた登録簿を作る。列は各機能の PCL に置く）が受け持つ。
 - C07 は `ProblemTypePageIT#everyU1TypeHasPage`（説明ページの表の C19）と対象の一覧が同じ。単体は文言の有無、IT はページの応答を見るため、重なりは一覧の部分だけ。
 
 
@@ -305,9 +307,10 @@
 - C05: `DefaultErrorResponseWriterTest#failsWithoutConverter` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01・C02・C03 は同じ入力で、OU だけが違う。同じ層のため、1つのテストにまとめられる（まとめる候補）。C03 の日本語の文言は C02 の title の確かめ（日本語の文言の一致）にも含まれ、C03 は C02 に包まれる（C03 は消す候補。ただし C02 は Map に読み直した後の比べのため、生のバイトが UTF-8 であることは C03 だけが見る点に注意）。
+- 残した（まとめない）: C01・C02・C03 は同じ入力で、OU だけが違う。同じ層のため、1つのテストにまとめられる（まとめる候補）。C03 の日本語の文言は C02 の title の確かめ（日本語の文言の一致）にも含まれ、C03 は C02 に包まれる（C03 は消す候補。ただし C02 は Map に読み直した後の比べのため、生のバイトが UTF-8 であることは C03 だけが見る点に注意）。
 - 残した: C03。生のバイトが UTF-8 であること（OU）は C02 に無いため、C02 は C03 を含まない。
-- 起動したアプリでの書き出しは `RequestSizeLimitFilterTest`・`SecurityHeadersIT` などの別の表が受け持つ。
+- 段4の理由（C01・C02・C03）: 同じ入力で別の確認事項を見るテストで、どれも他方に含まれず、1つのメソッドにすると流れるケースの数が減る（データだけが違う同じ形のテストでもない）。片方の確かめを外して他方に寄せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 起動したアプリでの書き出しは `RequestSizeLimitFilterTest`・`ExposureIT.SecurityHeaders`（段4で、もとの `SecurityHeadersIT` を組にまとめた）などの別の表が受け持つ。
 
 
 ### ProblemBaseUrlResolver（説明ページの URL の基点）
@@ -361,7 +364,7 @@
 - C12: `ErrorResponseIT.TrustedForwardedHeaders#forwardedHeadersUsed` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C08 と C10（転送のヘッダーを無視する）、C01 と C11（設定の URL が勝つ）は同じ IN・OU の組。IT は、Spring の `ForwardedHeaderFilter` を既定で置かないこと・設定の値の結び付けを確かめるため価値がある。単体の C01・C08 と IT の C10・C11 は、どちらかに寄せてまとめられる（まとめる候補）。C12 は IT にしか無い（フィルターを置く設定の確かめ）。
+- 重複候補: C08 と C10（転送のヘッダーを無視する）、C01 と C11（設定の URL が勝つ）は同じ IN・OU の組。IT は、Spring の `ForwardedHeaderFilter` を既定で置かないこと・設定の値の結び付けを確かめるため価値がある。単体の C01・C08 と IT の C10・C11 は、どちらかに寄せてまとめられる（まとめる候補）。C12 は IT にしか無い（フィルターを置く設定の確かめ）。段4でも残した（まとめない）: 層が違い（単体と、Spring の配線・実際のログや応答を見る IT）、どちらも他方に含まれない。片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 既定の番号の判定（C05〜C07）と IPv6（C09）は単体にしか無い。
 
 
@@ -434,7 +437,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 単体と IT で同じ IN・OU の組が7組ある。C01↔C14、C02↔C21、C03↔C15、C05↔C17、C06↔C19、C07↔C20、C08↔C18。IT は実際の Tomcat と Spring MVC の配線・実際のトレースIDを確かめるが、それは C13 と C16 の2本でも確かめられる。4xx の種類ごとの写しは単体だけに寄せ、IT は代表（C13・C16・C20）に絞れる（IT の側の C14・C15・C17・C18・C19・C21 が消す候補）。
 - 残した: C14・C15・C17・C18・C19・C21。単体（C01〜C08）は Spring を起動しない MockMvc（`standaloneSetup`）で、Spring Boot の設定（メッセージの変換の部品・内容の取り決め）・セキュリティのフィルター・実際の Tomcat を通らない。IT は種類ごとに、起動したアプリが同じ例外を出して同じ code の応答になることを確かめるため、結合の側にしかない価値がある（段3の決まりで両方残す）。
-- C04 と C10 は同じ入力（409 の業務例外）で、応答とログを別のテストで見る。C16 は1本で両方を見る。単体の C04・C10 は1つにまとめられる（まとめる候補）。
+- C04 と C10 は同じ入力（409 の業務例外）で、応答とログを別のテストで見る。C16 は1本で両方を見る。単体の C04・C10 は1つにまとめられる（まとめる候補）。段4でも残した（まとめない）: 同じ入力で別の確認事項を見るテストで、どれも他方に含まれず、1つのメソッドにすると流れるケースの数が減る（データだけが違う同じ形のテストでもない）。片方の確かめを外して他方に寄せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - C12 の 503 の業務例外の WARN は、C10 の 409 の WARN と同じ分岐（業務例外は状態コードにかかわらず WARN）の別の値。境界（5xx でも WARN）を示すため残す価値がある。
 
 
@@ -482,7 +485,7 @@
 - C09: `ErrorResponseIT#unexpectedException` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01・C02・C07 は同じ入力（想定外の例外）を3つのテストで見ており、OU は重ならないが同じ層のため1つにまとめられる（まとめる候補）。C09 は C01＋C02 の組を IT で確かめる（JSON のログの1行・実際のトレースID）。応答の秘密の非表示は秘密の漏れの確かめのため、単体と IT の両方を残してよい（まとめる候補）。
+- 重複候補: C01・C02・C07 は同じ入力（想定外の例外）を3つのテストで見ており、OU は重ならないが同じ層のため1つにまとめられる（まとめる候補）。C09 は C01＋C02 の組を IT で確かめる（JSON のログの1行・実際のトレースID）。応答の秘密の非表示は秘密の漏れの確かめのため、単体と IT の両方を残してよい（まとめる候補）。段4でも残した（まとめない）: C01・C02・C07 は同じ入力で別の確認事項を見るテストで、どれも他方に含まれず、1つのメソッドにすると流れるケースの数が減る（データだけが違う同じ形のテストでもない）。片方の確かめを外して他方に寄せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。C09 は層が違い、秘密の漏れの確かめでもある。
 - C03〜C06 は行の値をログ・応答に出さない決まり（`project.md` の Code Style）の確かめのため、消す候補にしない。
 
 
@@ -612,12 +615,13 @@
 - C17: `ProblemTypePageIT#cspPresent`（HTML） [IT]
 - C18: `ProblemTypePageIT#cspPresent`（JSON） [IT]
 - C19: `ProblemTypePageIT#everyU1TypeHasPage` [IT] — 8つの slug と2つの言語の繰り返しを1列にした
+- （列を置かない）`ProblemTypePageIT#featureProblemTypesArePublished`（6つの行）は、段4でもとの `AuthProblemTypesIT`・`AccessProblemTypesIT` をまとめた表で、列は auth.md・access.md の問題の種類の表（それぞれ C06〜C09・C08〜C09）に置く。
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04 と C11 は、英語の HTML の lang の属性と見出しを見る（単体と IT）。IT は Accept の振り分けと Content-Type も見るため価値がある。C04 の lang の確かめは C11 に包まれる（まとめる候補）。
+- 残した（まとめない）: C04 と C11 は、英語の HTML の lang の属性と見出しを見る（単体と IT）。IT は Accept の振り分けと Content-Type も見るため価値がある。C04 の lang の確かめは C11 に包まれる（まとめる候補）。 段4の理由: 層が違い（単体と、Spring の配線・実際のログや応答を見る IT）、どちらも他方に含まれない。片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - C08 の 200 は C19 にも含まれる（C19 が `validation-failed` の日本語を含む）。C08 は Content-Type・Content-Language・項目まで見るため残す。
 - C15・C16 と C05 は、要求の値を埋め込まない決まりを、IT（実際の応答）と構造（口の形）で確かめる。別の層の価値がある。
-- CSP の値は `SecurityHeadersIT`（config の表）でも確かめる。[要確認: `SecurityHeadersIT` の CSP の確かめと C17 の重なりは config.md の表を参照]
+- CSP の値は `ExposureIT.SecurityHeaders`（config の表。段4で、もとの `SecurityHeadersIT` を組にまとめた）でも確かめる。[要確認: `ExposureIT.SecurityHeaders` の CSP の確かめと C17 の重なりは config.md の表を参照]
 
 
 ### 内部DB のヘルスチェック（TimeBoundedDbHealthIndicator・GET /actuator/health）
@@ -676,8 +680,8 @@
 - C14: `HealthEndpointIT.DatabaseStopsResponding#repeatedRequestsAnswerDown` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した: C10（`HealthEndpointIT#noStore`）（残す側は config.md の `SecurityHeadersIT#headersOnEveryResponse` のヘルスの場合）。同じ要求（ログインなしの /actuator/health）を送り、残す側は Cache-Control が no-store だけであること（`contains` より強い）を見る。
-- 重複候補: C04 と C13 は、どちらも接続を借りる待ちが上限を超えて DOWN を時間内に返すことを見る。C13 は Actuator の応答の形（503・status だけ）とほかの画面が止まらないことも見るため、IT の価値がある。C14 は C06（前の確かめが終わらないうちは新しい確かめを始めず DOWN）を IT で見たもので、C06 の方が細かく確かめる（C14 は消す候補。ただし決まり（ヘルスチェックの起動確認）の IT の一部のため、まとめる候補として C13 に繰り返しの確かめを足す形がよい）。
+- 消した: C10（`HealthEndpointIT#noStore`）（残す側は config.md の `SecurityHeadersIT#headersOnEveryResponse`（段4の後は `ExposureIT.SecurityHeaders#headersOnEveryResponse`）のヘルスの場合）。同じ要求（ログインなしの /actuator/health）を送り、残す側は Cache-Control が no-store だけであること（`contains` より強い）を見る。
+- 重複候補: C04 と C13 は、どちらも接続を借りる待ちが上限を超えて DOWN を時間内に返すことを見る。C13 は Actuator の応答の形（503・status だけ）とほかの画面が止まらないことも見るため、IT の価値がある。C14 は C06（前の確かめが終わらないうちは新しい確かめを始めず DOWN）を IT で見たもので、C06 の方が細かく確かめる（C14 は消す候補。ただし決まり（ヘルスチェックの起動確認）の IT の一部のため、まとめる候補として C13 に繰り返しの確かめを足す形がよい）。段4でも残した（まとめない）: C04 と C13、C06 と C14 は層が違い、どちらも他方に含まれない。C13 に繰り返しの確かめを足して C14 を消す形は、テストの中身を変えて片方を消す形で、共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではない。
 - C01 と C09 は UP の判定を単体と IT で見る。C09 は Walking Skeleton の決まり（ヘルスチェックの起動確認テスト）のため消す候補にしない。
 
 
@@ -791,7 +795,7 @@
 - C06: `DatabasePersistenceIT#passwordIsNotLogged` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C05 は、どちらも ddl-auto が validate であることを見る（C01 は設定のファイル、C05 は起動した環境）。C05 の価値は起動できること（エンティティとスキーマの一致）で、validate の値の確かめは C01 に任せられる（C05 の値の確かめの1行はまとめる候補）。
+- 重複候補: C01 と C05 は、どちらも ddl-auto が validate であることを見る（C01 は設定のファイル、C05 は起動した環境）。C05 の価値は起動できること（エンティティとスキーマの一致）で、validate の値の確かめは C01 に任せられる（C05 の値の確かめの1行はまとめる候補）。段4でも残した（まとめない）: 表明を外して絞る形は確かめる中身が減り（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）、C01 と C05 は層（設定のファイルと起動した環境）が違う。
 - C06 は秘密（内部DB の接続情報）をログに出さない決まりの確かめのため、消す候補にしない。
 
 
@@ -967,7 +971,7 @@
 - C12: `TraceAspectIT.TraceEnabled#exception` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 と C11（入口と出口の行の形）、C04 と C12（そのほかの例外の行とスタックトレース）は同じ IN・OU の組を単体と IT で見る。IT は、設定の値の結び付けと、Spring の代理を通した実際の呼び出し・JSON のログを確かめるため、価値がある。単体の C04・C06 は、排他の失敗の分岐（C02・C03）と比べるための基準の役のため残してよい（まとめる候補）。
+- 重複候補: C06 と C11（入口と出口の行の形）、C04 と C12（そのほかの例外の行とスタックトレース）は同じ IN・OU の組を単体と IT で見る。IT は、設定の値の結び付けと、Spring の代理を通した実際の呼び出し・JSON のログを確かめるため、価値がある。単体の C04・C06 は、排他の失敗の分岐（C02・C03）と比べるための基準の役のため残してよい（まとめる候補）。段4でも残した（まとめない）: 層が違い（単体と、Spring の配線・実際のログや応答を見る IT）、どちらも他方に含まれない。片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - C10 は `HealthEndpointIT#upWithoutDetails`・`ProblemTypePageIT` と同じ要求の 200 を見るが、目的（代理を置いてもフィルターが壊れない）が違う。
 
 
@@ -1013,7 +1017,7 @@
 - C10: `TracingAndLoggingIT#outputIsJsonLines` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C09 は同じ入力（INFO の文だけ）で、C09 の「決めた5項目だけ」は C01 の必須の項目の確かめを包む（同じ層のため、C01 の項目の確かめを C09 に寄せてまとめられる。まとめる候補）。C07 と C08 は例外つきの記録の項目を両方で見る（C08 は例外なしの記録と並べる）。まとめる候補。
+- 重複候補: C01 と C09 は同じ入力（INFO の文だけ）で、C09 の「決めた5項目だけ」は C01 の必須の項目の確かめを包む（同じ層のため、C01 の項目の確かめを C09 に寄せてまとめられる。まとめる候補）。C07 と C08 は例外つきの記録の項目を両方で見る（C08 は例外なしの記録と並べる）。まとめる候補。段4でも残した（まとめない）: C01 と C09、C07 と C08 は、同じ入力で別の確認事項を見るテストで、どれも他方に含まれず、1つのメソッドにすると流れるケースの数が減る（データだけが違う同じ形のテストでもない）。片方の確かめを外して他方に寄せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - C05 と C06 は、文の改行の置き換えを両方で見る（C05 は値の改行も見る）。重なりは文の改行の部分だけ。
 
 
@@ -1088,7 +1092,7 @@
 - C03: `HistogramBucketsIT#noDefaultHistogram` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C03 は同じ入力（失敗するログイン）で、C03 はすべての Timer の境界を見るため C01 の境界の確かめを包む。C01 の固有の価値はログインの道の Timer があること（uri の札）だけ（同じ層のため、まとめる候補）。段3では残した（まとめる候補として段4で扱う）。
+- 重複候補: C01 と C03 は同じ入力（失敗するログイン）で、C03 はすべての Timer の境界を見るため C01 の境界の確かめを包む。C01 の固有の価値はログインの道の Timer があること（uri の札）だけ（同じ層のため、まとめる候補）。段3では残した（まとめる候補として段4で扱う）。段4でも残した（まとめない）: C01 は C03 に含まれない（ログインの道の Timer があることは C01 だけが見る）。C01 の境界の確かめを外して絞る形は確かめる中身が減り、共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではない。
 
 
 ### 外部エクスポート（OTLP のトレース・ログ・指標）
@@ -1132,7 +1136,7 @@
 - C07: `OtlpLogExportIT#secretsNeverExported` [IT] — ログインからログアウトまでの一連の流れのため1列にした
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04 と C05 は同じ入力（監査の失敗の中の成功のログイン）で、OU だけが違う。同じ層・同じクラスのため、1つのテストにまとめられる（まとめる候補。ただし秘密・個人の値の漏れの確かめのため消す候補にしない）。
+- 重複候補: C04 と C05 は同じ入力（監査の失敗の中の成功のログイン）で、OU だけが違う。同じ層・同じクラスのため、1つのテストにまとめられる（まとめる候補。ただし秘密・個人の値の漏れの確かめのため消す候補にしない）。段4でも残した（まとめない）: 同じ入力で別の確認事項を見るテストで、どれも他方に含まれず、1つのメソッドにすると流れるケースの数が減る（データだけが違う同じ形のテストでもない）。片方の確かめを外して他方に寄せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。C05 は個人の値の漏れの確かめのため、形も残した。
 - C02 と C07 は、どちらもトレースとログが届くことを見る（C07 は秘密の非表示が主）。C02 の例外のメッセージの除去は単体の `SanitizingSpanExporterTest#exceptionMessageAndStackTraceRemoved` と同じ決まりを起動したアプリで確かめるため、配線の価値がある。
 - C05 の伏せ字は単体の `SanitizingLogRecordExporterTest#personalValuesMasked` と同じ決まり（配線の価値がある）。
 
@@ -1499,7 +1503,7 @@
 - C11: `ConstraintViolationsTest#firstViolationMentions`（null） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: なし。C01 と C06 は同じ形の入力（一意の違反・文に行の値）で、手がかりの中身と文字列の形を分けて見る。同じ層のため1つにまとめられる（まとめる候補。C06 は個人の値の漏れの確かめのため消す候補にしない）。
+- 重複候補: なし。C01 と C06 は同じ形の入力（一意の違反・文に行の値）で、手がかりの中身と文字列の形を分けて見る。同じ層のため1つにまとめられる（まとめる候補。C06 は個人の値の漏れの確かめのため消す候補にしない）。段4でも残した（まとめない）: 同じ入力で別の確認事項を見るテストで、どれも他方に含まれず、1つのメソッドにすると流れるケースの数が減る（データだけが違う同じ形のテストでもない）。片方の確かめを外して他方に寄せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 
 
 ### KeyedUpsertExecutor（あれば更新・無ければ挿入。execute）
@@ -1692,15 +1696,16 @@
 - C03: `RequestSizeLimitFilterTest#chunkedAtLimitPasses` [Unit]
 - C04: `RequestSizeLimitFilterTest#chunkedOverLimitRejected` [Unit]
 - C06: `RequestSizeLimitFilterTest#noBodyPasses` [Unit]
-- C07: `RequestSizeLimitRoutesTest#routeLimitAtBoundary` [Unit]
-- C08: `RequestSizeLimitRoutesTest#routeLimitExceeded` [Unit]
-- C09: `RequestSizeLimitRoutesTest#otherRoutesKeepTheDefault`（PUT） [Unit]
-- C10: `RequestSizeLimitRoutesTest#otherRoutesKeepTheDefault`（別の道） [Unit]
-- C11: `RequestSizeLimitRoutesTest#contextPathIsIgnored` [Unit]
-- C12: `RequestSizeLimitRoutesTest#routeValidation`（上限 0） [Unit]
-- C13: `RequestSizeLimitRoutesTest#routeValidation`（413 でない） [Unit]
+- C07: `RequestSizeLimitFilterTest.Routes#routeLimitAtBoundary` [Unit]
+- C08: `RequestSizeLimitFilterTest.Routes#routeLimitExceeded` [Unit]
+- C09: `RequestSizeLimitFilterTest.Routes#otherRoutesKeepTheDefault`（PUT） [Unit]
+- C10: `RequestSizeLimitFilterTest.Routes#otherRoutesKeepTheDefault`（別の道） [Unit]
+- C11: `RequestSizeLimitFilterTest.Routes#contextPathIsIgnored` [Unit]
+- C12: `RequestSizeLimitFilterTest.Routes#routeValidation`（上限 0） [Unit]
+- C13: `RequestSizeLimitFilterTest.Routes#routeValidation`（413 でない） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C05（`chunkedLimitPlusOneRejected`）（残す側は C04）。`readUpToLimit` は上限＋1 バイトまでしか読まないため、本文が上限＋1 でも上限の4倍でも、同じ回数の読み込みで同じ分岐（超えた時点で null）を通る。C04 は 413 に加えて、書いた種類・次へ渡さないこと・読んだのが上限＋1 バイトであることまで見る。
 - C09・C10 は C02 と同じ既定の上限の判定を、道ごとの上限がある構成で見る。道に当たらないことの確かめのため重複ではない。
-- 起動したアプリでの上限（413 の応答）は `ExposureIT`（`docs/pcl/backend/config.md` の公開の範囲の表）にあり、C01・C02・C04 と同じ組を IT で見る。IT は Tomcat と Spring の配線（フィルターの登録と上限の値の結び付け）を確かめるため価値がある。道ごとの上限は DSL の取り込みの PCL にある。
+- 起動したアプリでの上限（413 の応答）は `ExposureIT.RequestBodyLimit`（`docs/pcl/backend/config.md` の本文の上限の表）にあり、C01・C02・C04 と同じ組を IT で見る。IT は Tomcat と Spring の配線（フィルターの登録と上限の値の結び付け）を確かめるため価値がある。道ごとの上限は DSL の取り込みの PCL にある。段4でも残した（まとめない）: 層が違い、どちらも他方に含まれない。
+- まとめた: 段4で、道ごとの上限の単体テスト（もとの `RequestSizeLimitRoutesTest`。C07〜C13）を、同じ書き手の役と既定の上限（1024）を使う `RequestSizeLimitFilterTest` の組 `Routes`（`@Nested`）にまとめ、書き手の役と書いた種類の控えの写しを1つにした。確かめと流れるケースの数は変えていない。

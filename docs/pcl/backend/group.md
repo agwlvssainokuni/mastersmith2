@@ -16,7 +16,7 @@
 | `backend/src/test/java/cherry/mastersmith/group/repository/GroupRepositoryIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/group/store/GroupStoreConstraintIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/group/store/StoreFailureClassifierTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/group/service/GroupProblemTypeCatalogTest.java` | [Unit] |
+| `backend/src/test/java/cherry/mastersmith/ProblemTypeCatalogsTest.java` | [Unit]（段4で作った、機能をまたぐ問題の種類の表。もとの `GroupProblemTypesTest#bilingualWithoutValues` と `GroupProblemTypeCatalogTest` の2つのテストをまとめた。group の行だけをこの PCL に置く） |
 | `backend/src/test/java/cherry/mastersmith/group/service/GroupAdminServiceTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/group/service/GroupAdminListQueryCountIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/group/service/GroupStoreTransactionsIT.java` | [IT] |
@@ -27,16 +27,14 @@
 | `backend/src/test/java/cherry/mastersmith/group/web/GroupAdminAuthorizationApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/group/web/GroupAdminIdorApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/group/web/GroupAdminMassAssignmentIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/group/web/GroupNameConflictIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/group/web/GroupConflictAuditIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/group/web/GroupNameConflictIT.java` | [IT]（段4で、もとの `GroupConflictAuditIT` を組 `Audit`（`@Nested`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/group/web/GroupConcurrencyIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/group/web/GroupBusyLogIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/group/web/GroupConnectionUsageIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/group/web/GroupUniqueViolationSecretLeakIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/group/web/GroupSecretLeakIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/group/web/GroupSecretLeakIT.java` | [IT]（段4で、もとの `GroupSecretLeakIT`・`GroupUniqueViolationSecretLeakIT` の2クラスを、`Members`・`UniqueViolation` の組（`@Nested`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/group/web/GroupAdminMetricsIT.java` | [IT] |
 
-`testsupport/`（`GroupApi`・`GroupFixtures`・`TestGroupBarrier`・`TestGroupDeletionGuard`・`ConnectionHoldRecorder`）はテストの部品のため表にしない。
+`testsupport/`（`GroupApi`・`GroupFixtures`・`TestGroupBarrier`・`TestGroupDeletionGuard`）はテストの部品のため表にしない。接続の数を記録する `ConnectionHoldRecorder` は、段4で group と role の両方が使う `common/testsupport` へ移した。
 
 ## 表の目次
 
@@ -78,21 +76,23 @@
 
 - 表は 26 枚、列は 307 列。`重複候補` の記述は 46 件（「重複ではない」「無し」と判断したものを含む。実際に重なりを挙げたものは 42 件）。決まりで必要なテスト（認可の表・認証の失敗・`SecretLeakIT`・性質ベース・Pg-IT）は「まとめる候補」にとどめた。
 - 段3（重複を消す）で、下の 1・2 と、漏れの確かめの INFO の回（`GroupUniqueViolationSecretLeakIT#infoLevel`。残す側は同じクラスの TRACE の回で、本体にログの水準で分かれる経路は無い）を消した。表から外した列は 3 列で、今は 26 枚の表・304 列。列の番号は振り直していない。3・4 は消せる組か（片方がもう片方の IN・OU を含むか）を確かめたが、どちらも含まないため残した（まとめる候補のまま。作成の表と名前の変更の表の変換メモ）。
+- 段4（重複をまとめる）で、同じ文脈と同じ準備を持つクラスを1つにした。`GroupSecretLeakIT` と `GroupUniqueViolationSecretLeakIT` を `GroupSecretLeakIT` の組（`Members`・`UniqueViolation`）に、`GroupConflictAuditIT` を `GroupNameConflictIT` の組 `Audit` にまとめ（Spring のテストの文脈の起動が4回から2回になった）、重なりの起こし方を `GroupNameConflictIT` の2つの補助（待たない違反・名前の鍵の待ちの上限切れ）に寄せた。`GroupConnectionUsageIT` は、role と写していた準備（起動の決まり文句と内部DB の一時ディレクトリ・要求を1つ送って最大を返す補助）を `AuthApiSpringBootTest` と `common/testsupport/ConnectionHoldRecorder#held` に寄せた。流れるケースの数と確かめは変えていない（列は消していない）。ほかの「まとめる候補」は、共通の決まりのまとめ方に当たらないため、各表の変換メモに「残した（まとめない）」と理由を書いた。
+- 段4で、別の担当が問題の種類の表を扱った。機能をまたいで同じ形の確かめ（文言・一覧が `all()` と同じ・登録の表に重ならずに集まる）の3列をルートのパッケージの `ProblemTypeCatalogsTest` の group の行にまとめ、同じ一覧を2回登録したときの重なりの拒否（`GroupProblemTypeCatalogTest#duplicateIsRefused`）は common の `ProblemTypeRegistryTest` が同じ分岐を確かめるため消した（1 列を外し、今は 26 枚の表・303 列）。
 - 同じ層で IN・OU が重なり、整理の効果がはっきりしているもの:
   1. `GroupAdminIdorApiIT#missingUsers` と `GroupAdminApiIT#memberRules`（存在しない利用者の追加）（メンバーの追加の表の C10・C04）。C10 が C04 を含む（ID の種類が多く、状態も読み直す） → 段3で C04 を消した。
   2. `GroupAdminIdorApiIT#removingOthers` と `GroupAdminApiIT#memberRules`（存在しない利用者の外し）（メンバーの外しの表の C08・C02）。C08 が C02 を含む → 段3で C02 を消した。
-  3. `GroupNameConflictIT#createKeyTimeout` と `GroupConflictAuditIT#busyIsNotAudited`（作成の表の C14・C16）。同じ起こし方（`AFTER_WRITE` で止める）で同じ 409 `GROUP_BUSY` と先の側の 201。片方は行の数、片方は監査を見るだけ → 1つにまとめる候補。
-  4. `GroupNameConflictIT#renameViolationWithoutWaiting` と `GroupConflictAuditIT#renameViolationIsAuditedOnce`（名前の変更の表の C10・C12）。同じ #4 の違反を同じ起こし方で起こす → 1つにまとめる候補。
-  5. `GroupAdminApiIT#problemDetails`（存在しない詳細）と `GroupAdminIdorApiIT#missingGroups`（詳細）（一覧と詳細の表の C06・C07）。同じ 404 `GROUP_NOT_FOUND`。C06 は文言だけを残し、ID の網羅は C07 に寄せる候補。
+  3. `GroupNameConflictIT#createKeyTimeout` と `GroupConflictAuditIT#busyIsNotAudited`（作成の表の C14・C16）。同じ起こし方（`AFTER_WRITE` で止める）で同じ 409 `GROUP_BUSY` と先の側の 201。片方は行の数、片方は監査を見るだけ → 1つにまとめる候補。段4で、2つのクラスを `GroupNameConflictIT`（`GroupConflictAuditIT#busyIsNotAudited` は組 `GroupNameConflictIT.Audit`）にまとめ、起こし方を補助 `keyTimeout` に寄せた。テストは2つのまま（1つのテストにすると流れるケースの数が減るため）。
+  4. `GroupNameConflictIT#renameViolationWithoutWaiting` と `GroupConflictAuditIT#renameViolationIsAuditedOnce`（名前の変更の表の C10・C12）。同じ #4 の違反を同じ起こし方で起こす → 1つにまとめる候補。段4で、2つのクラスを `GroupNameConflictIT`（`GroupConflictAuditIT#renameViolationIsAuditedOnce` は組 `GroupNameConflictIT.Audit`）にまとめ、起こし方を補助 `violation` に寄せた。テストは2つのまま。
+  5. `GroupAdminApiIT#problemDetails`（存在しない詳細）と `GroupAdminIdorApiIT#missingGroups`（詳細）（一覧と詳細の表の C06・C07）。同じ 404 `GROUP_NOT_FOUND`。C06 は文言だけを残し、ID の網羅は C07 に寄せる候補。段4でも残した（まとめない）: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - そのほかの目立つもの:
-  - 違反の経路 #2（同じ名前の作成の重なり）を `AFTER_CHECK` で起こすテストが4つある（`GroupNameConflictIT#createViolationWithoutWaiting`・`GroupConflictAuditIT#createViolationIsAuditedOnce`・`GroupConnectionUsageIT#violation`・`GroupUniqueViolationSecretLeakIT#traceLevel`。INFO の回は段3で消した）。OU は状態・監査・接続・漏れと分かれるが、起こし方を1つにまとめる候補。
-  - 削除の行を別の接続の FOR UPDATE で持つテストが2つ（`GroupBusyLogIT#oneWarningPerBusy` のグループの行・`GroupConnectionUsageIT#rejectionAndBusy`）。
-  - `StoreFailureClassifierTest#unexpected`（23514 と名前のキーの制約）と `#roleAssignmentForeignKey`（23514 とロールの割り当ての外部キー）は同じ分岐の確かめ。`#uniqueViolations`・`#foreignKeyViolations` と `#outcomes` は `classify` と `toOutcome` で同じ例外の形を2回確かめる。
-  - `GroupMembershipQueryIT` の有無・要約・所属・メンバーの組は、`GroupRepositoryIT#groupsOfUserAndChecks`・`#memberPairs` と同じ IN・OU をもう一段上の口で確かめる（どちらも H2 の IT）。
-  - `GroupProblemTypesTest#rejectionToProblemType`（`all()` に USER_NOT_FOUND が無い部分）と `GroupProblemTypeCatalogTest#returnsAll`。
+  - 違反の経路 #2（同じ名前の作成の重なり）を `AFTER_CHECK` で起こすテストが4つある（`GroupNameConflictIT#createViolationWithoutWaiting`・`GroupNameConflictIT.Audit#createViolationIsAuditedOnce`・`GroupConnectionUsageIT#violation`・`GroupSecretLeakIT.UniqueViolation#traceLevel`。INFO の回は段3で消した。名前は段4の後）。OU は状態・監査・接続・漏れと分かれるが、起こし方を1つにまとめる候補。段4で、前の2つを同じクラスにまとめ、起こし方を補助 `violation` に寄せた。残りの2つは残した（まとめない）: `GroupConnectionUsageIT` は接続を貸す部品を包む設定を取り込み、文脈が違う。`GroupSecretLeakIT` は機能ごとの漏れの確かめのクラス（決まりで要る）で、TRACE と出力の捕まえを使う。どちらも4つのテストを1つにすると流れるケースの数が減る。
+  - 削除の行を別の接続の FOR UPDATE で持つテストが2つ（`GroupBusyLogIT#oneWarningPerBusy` のグループの行・`GroupConnectionUsageIT#rejectionAndBusy`）。段4でも残した（まとめない）: 削除の表の変換メモのとおり。
+  - `StoreFailureClassifierTest#unexpected`（23514 と名前のキーの制約）と `#roleAssignmentForeignKey`（23514 とロールの割り当ての外部キー）は同じ分岐の確かめ。`#uniqueViolations`・`#foreignKeyViolations` と `#outcomes` は `classify` と `toOutcome` で同じ例外の形を2回確かめる。段4でも残した（まとめない）: StoreFailureClassifier の表の変換メモのとおり。
+  - `GroupMembershipQueryIT` の有無・要約・所属・メンバーの組は、`GroupRepositoryIT#groupsOfUserAndChecks`・`#memberPairs` と同じ IN・OU をもう一段上の口で確かめる（どちらも H2 の IT）。段4でも残した（まとめない）: GroupMembershipQuery の表の変換メモのとおり。
+  - `GroupProblemTypesTest#rejectionToProblemType`（`all()` に USER_NOT_FOUND が無い部分）と `GroupProblemTypeCatalogTest#returnsAll`。段4で、後者を機能をまたぐ表（ルートのパッケージの `ProblemTypeCatalogsTest`）の group の行にまとめた（問題の種類の表の変換メモを参照）。前者は group に固有の写しの確かめとして残した。
 - Unit と IT・Prop の同じ組（層の価値があるもの）: GroupName の Unit と Prop、`StoreFailureClassifierTest#lockTimeoutWarnsOnce` と `GroupStoreConstraintIT#primaryKeyWaitTimesOut`、`GroupAdminServiceTest` の「1つ目を巻き戻した後の2つ目」と `GroupStoreTransactionsIT#violationRollsBackQuietly`、`GroupAdminServiceTest#list` と `GroupAdminApiIT#paging`。
 - 認可の表（`GroupAdminAuthorizationApiIT` の 28 列）の管理者の列は、各口の表の成功の列と OU が重なるが、決まりで必要なため整理の対象にしない。Pg-IT（`PgGroupFlowIT`）も同じ。
-- role のテストとほぼ同じ作りの表が多い（末尾の「role との対応」）。特に GroupName と RoleName は列の並びまで同じで、共通のパラメーターのテストにまとめる最も強い候補。
+- role のテストとほぼ同じ作りの表が多い（末尾の「role との対応」）。特に GroupName と RoleName は列の並びまで同じで、共通のパラメーターのテストにまとめる最も強い候補。段4でも残した（まとめない）: 名前の値・検証の結果・理由の列挙・道・code・監査の種類が機能ごとに別の型で、共通の型が無い。1つの表にするには、それらを写す部品を挟んだ機能をまたぐ共通のテスト（common に置く大きな部品）が要り、データだけが違う同じ形のテスト（共通の決まりの 1）に当たらない。
 
 ---
 
@@ -171,7 +171,7 @@
 - C26: `GroupNamePropertyTest#valuesFitIntoTheColumns` [Prop] — サロゲートペア・ロケールで膨らむ文字・ASCII・日本語の材料
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C12・C13（Unit）と C23（Prop）は「見えない文字だけ → INVALID_BLANK」の同じ組。性質ベースのテストは決まりで必要なため、Unit 側を代表例に絞るかをまとめる候補（消す候補ではない）。
+- 残した（まとめない）: C12・C13（Unit）と C23（Prop）は「見えない文字だけ → INVALID_BLANK」の同じ組。性質ベースのテストは決まりで必要なため、Unit 側を代表例に絞るかをまとめる候補（消す候補ではない）。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C14（Unit）と C24（Prop）は「書式文字に見える文字が並ぶと受理」で同じ OU。C14 は値が保たれることも確かめるため、価値の差がある。
 - 重複候補: C03（Unit）と C26（Prop）は「サロゲートペアで 64 のとき UTF-16 で 128 に収まる」が重なる。C26 はキーの長さも確かめる。
 - 重複候補: C21・C22（Prop）は C01〜C20 の判定を一般化したもの。Unit 側は境界と理由の順の具体例として価値がある。
@@ -220,37 +220,35 @@
 - C09: `GroupNamePropertyTest#caseOnlyDifferenceSharesTheKey` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01（Unit）と C09（Prop）は「大文字と小文字だけの違いは同じキー」。C09 は日本語・全角・サロゲートも含めて一般化している。性質ベースのテストは決まりで必要なため、まとめる候補（Unit 側を代表例に絞る）。
+- 残した（まとめない）: C01（Unit）と C09（Prop）は「大文字と小文字だけの違いは同じキー」。C09 は日本語・全角・サロゲートも含めて一般化している。性質ベースのテストは決まりで必要なため、まとめる候補（Unit 側を代表例に絞る）。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - role の RoleName にある「全角は別のキー」の性質ベースのテスト（`RoleNameKeyPropertyTest#fullWidthIsAnotherKey`）に当たるものは group には無い。C02 の Unit だけで確かめている。
 
 ### GroupProblemTypes・GroupProblemTypeCatalog（問題の種類と拒否の理由）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** | | | | | | | | | |
-| IN | IN-1.1 | └ `GroupProblemTypes.all()` を読む | ◯ | | ◯ | | | ◯ | | | |
-| IN | IN-1.2 | └ `GroupProblemTypes.of(拒否の理由)` | | ◯ | ◯ | | | | | | |
-| IN | IN-1.3 | └ `GroupProblemTypes.of(null)` | | | | ◯ | | | | | |
-| IN | IN-1.4 | └ `GroupRejection#auditFailure()` | | | | | ◯ | | | | |
-| IN | IN-1.5 | └ `GroupProblemTypeCatalog#problemTypes()` | | | | | | | ◯ | | |
-| IN | IN-1.6 | └ 共通・UserAccount・GroupManagement の一覧を登録の表に渡す | | | | | | | | ◯ | |
-| IN | IN-1.7 | └ GroupManagement の一覧を2回登録の表に渡す | | | | | | | | | ◯ |
-| OU | OU-1 | **[code と状態コード]** | | | | | | | | | |
-| OU | OU-1.1 | └ GROUP_NOT_FOUND は 404、ほかの4つ（NAME_DUPLICATE・IN_USE・NO_CHANGE・BUSY）は 409、この順 | ◯ | | | | | | | | |
-| OU | OU-2 | **[拒否の理由から問題の種類]** | | | | | | | | | |
-| OU | OU-2.1 | └ 理由ごとに1つの種類（USER_NOT_FOUND は UserAccount の定義を使い回す） | | ◯ | | | | | | | |
-| OU | OU-2.2 | └ 理由と種類が1対1で重ならず、GROUP_BUSY には写らない | | | ◯ | | | | | | |
-| OU | OU-2.3 | └ `all()` に USER_NOT_FOUND を重ねて持たない | | | ◯ | | | | ◯ | | |
-| OU | OU-2.4 | └ NullPointerException | | | | ◯ | | | | | |
-| OU | OU-3 | **[拒否の理由から監査の失敗の理由]** | | | | | | | | | |
-| OU | OU-3.1 | └ 理由ごとに1つ、監査の失敗の理由のすべてを過不足なく覆う | | | | | ◯ | | | | |
-| OU | OU-4 | **[文言]** | | | | | | | | | |
-| OU | OU-4.1 | └ 題・説明・直し方が日本語と英語の両方にあり、値の差し込み（`{`・`%s`・`@`）を含まない | | | | | | ◯ | | | |
-| OU | OU-5 | **[起動時の一覧]** | | | | | | | | | |
-| OU | OU-5.1 | └ `all()` と同じ並び | | | | | | | ◯ | | |
-| OU | OU-5.2 | └ 登録の表で GROUP_BUSY・GROUP_NOT_FOUND・USER_NOT_FOUND を引ける | | | | | | | | ◯ | |
-| OU | OU-5.3 | └ 重なりで IllegalStateException（code を示す） | | | | | | | | | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[操作]** | | | | | | | | |
+| IN | IN-1.1 | └ `GroupProblemTypes.all()` を読む | ◯ | | ◯ | | | ◯ | | |
+| IN | IN-1.2 | └ `GroupProblemTypes.of(拒否の理由)` | | ◯ | ◯ | | | | | |
+| IN | IN-1.3 | └ `GroupProblemTypes.of(null)` | | | | ◯ | | | | |
+| IN | IN-1.4 | └ `GroupRejection#auditFailure()` | | | | | ◯ | | | |
+| IN | IN-1.5 | └ `GroupProblemTypeCatalog#problemTypes()`（機能をまたぐ表の group の行） | | | | | | | ◯ | |
+| IN | IN-1.6 | └ 共通とすべての機能の一覧（アプリの起動時と同じ。UserAccount・GroupManagement を含む）を登録の表に渡す | | | | | | | | ◯ |
+| OU | OU-1 | **[code と状態コード]** | | | | | | | | |
+| OU | OU-1.1 | └ GROUP_NOT_FOUND は 404、ほかの4つ（NAME_DUPLICATE・IN_USE・NO_CHANGE・BUSY）は 409、この順 | ◯ | | | | | | | |
+| OU | OU-2 | **[拒否の理由から問題の種類]** | | | | | | | | |
+| OU | OU-2.1 | └ 理由ごとに1つの種類（USER_NOT_FOUND は UserAccount の定義を使い回す） | | ◯ | | | | | | |
+| OU | OU-2.2 | └ 理由と種類が1対1で重ならず、GROUP_BUSY には写らない | | | ◯ | | | | | |
+| OU | OU-2.3 | └ `all()`（と一覧）に USER_NOT_FOUND を重ねて持たない | | | ◯ | | | | | ◯ |
+| OU | OU-2.4 | └ NullPointerException | | | | ◯ | | | | |
+| OU | OU-3 | **[拒否の理由から監査の失敗の理由]** | | | | | | | | |
+| OU | OU-3.1 | └ 理由ごとに1つ、監査の失敗の理由のすべてを過不足なく覆う | | | | | ◯ | | | |
+| OU | OU-4 | **[文言]** | | | | | | | | |
+| OU | OU-4.1 | └ 題・説明・直し方が日本語と英語の両方にあり、値の差し込み（`{`・`%s`・`@`）を含まない | | | | | | ◯ | | |
+| OU | OU-5 | **[起動時の一覧]** | | | | | | | | |
+| OU | OU-5.1 | └ `all()` と同じ並び | | | | | | | ◯ | |
+| OU | OU-5.2 | └ 登録の表が例外にならず（ほかの一覧と code・slug が重ならない）、GroupManagement の5種類（GROUP_BUSY・GROUP_NOT_FOUND を含む）を code と slug で引ける（USER_NOT_FOUND は同じ登録の表で user の行が引く） | | | | | | | | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `GroupProblemTypesTest#codeAndStatus` [Unit]
@@ -258,13 +256,14 @@
 - C03: `GroupProblemTypesTest#rejectionToProblemType`（重ならない・BUSY に写らない・`all()` に USER_NOT_FOUND が無い） [Unit]
 - C04: `GroupProblemTypesTest#rejectionToProblemType`（null） [Unit]
 - C05: `GroupProblemTypesTest#rejectionToAuditFailure` [Unit]
-- C06: `GroupProblemTypesTest#bilingualWithoutValues` [Unit]
-- C07: `GroupProblemTypeCatalogTest#returnsAll` [Unit]
-- C08: `GroupProblemTypeCatalogTest#registryAcceptsIt` [Unit]
-- C09: `GroupProblemTypeCatalogTest#duplicateIsRefused` [Unit]
+- C06: `ProblemTypeCatalogsTest#textsInBothLanguages`（group） [Unit]
+- C07: `ProblemTypeCatalogsTest#catalogReturnsTheDefinitions`（group） [Unit]
+- C08: `ProblemTypeCatalogsTest#registryCollectsItWithEveryOtherCatalog`（group） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03 と C07 は「一覧に USER_NOT_FOUND を重ねて持たない」が重なる（同じ層）。C07 は一覧が `all()` と同じことも確かめるため、C03 の `all()` の部分を C07 にまとめる候補。
+- 消した: C09（`GroupProblemTypeCatalogTest#duplicateIsRefused`）と、それだけが ◯ を持っていた行 IN-1.7（GroupManagement の一覧を2回登録の表に渡す）・OU-5.3（重なりで IllegalStateException（code を示す））（残す側は `ProblemTypeRegistryTest#duplicateCodeFails`・`#duplicateSlugFails`（common.md の登録簿の表））。本体の `ProblemTypeRegistry` は、どの一覧の種類でも同じ `putIfAbsent` の分岐で code と slug の重なりを集めて IllegalStateException を投げ、重なった値を示す。同じ一覧を2回渡すと code と slug の両方が重なり、残す側も code と slug の両方が重なる入力で同じ分岐を通り、例外の型と重なった値の名指しを確かめる（段4の依頼で「重複の登録を拒む」は common の側が受け持つと挙げられたもの）。
+- まとめた: 段4で、機能ごとに同じ形だった C06（文言）・C07（一覧が `all()` と同じ）・C08（登録の表に重ならずに集まる）を、ルートのパッケージの `ProblemTypeCatalogsTest` の3つの表（`@ParameterizedTest`。access・auth・businessdata・group・role・user・useradmin の一覧を引数の組にした）の group の行にまとめた。C08 は共通・UserAccount・GroupManagement の3つの一覧ではなく、アプリの起動時と同じすべての一覧を集めた登録の表で確かめる形になった。流れるケースの数は、C09 を消した1つのほかは変わらない。code と状態コードの組（C01）と拒否の理由の写し（C02〜C05）は group に固有の確かめとして `GroupProblemTypesTest` に残した。
+- 重複候補: C03 と C07 は「一覧に USER_NOT_FOUND を重ねて持たない」が重なっていた（同じ層）。段4の後は、一覧に USER_NOT_FOUND が無いことは C08（すべての一覧を集めた登録の表が重なりで例外にならない）で確かめ、C07 は一覧が `all()` と同じことだけを確かめる。残した（まとめない）: C03 の `all()` の部分は拒否の理由の写しのテストの中の表明で、外して絞る形は確かめる中身が減るため。
 - GROUP_BUSY は拒否の理由（GroupRejection）から写らず、排他の待ちの区分から直接使う（C03）。その写しは GroupAdminServiceTest と web の IT で確かめる。
 
 ### GroupAuditEvent（グループの操作の監査の出来事）
@@ -589,8 +588,8 @@
 - C21: `StoreFailureClassifierTest#outcomes`（想定外） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C11 と C13 は「違反の種類でない SQLState では制約の名前があっても UNEXPECTED」で同じ IN・OU（制約が名前のキーかロールの割り当ての外部キーかだけが違う）。同じ層の同じ分岐を2回確かめる形で、片方にまとめる候補。[要確認: 区分の実装で一意と外部キーの分岐が別なら、それぞれの分岐の確かめとして残す価値がある]
-- 重複候補: C04 と C18、C07 と C20 は、`classify` と `toOutcome` で同じ例外の形を確かめる（`toOutcome` は `classify` の上に結果の型を作る）。C18〜C20 が C04・C07 を含む形にまとめる候補。
+- 重複候補: C11 と C13 は「違反の種類でない SQLState では制約の名前があっても UNEXPECTED」で同じ IN・OU（制約が名前のキーかロールの割り当ての外部キーかだけが違う）。同じ層の同じ分岐を2回確かめる形で、片方にまとめる候補。[要確認: 区分の実装で一意と外部キーの分岐が別なら、それぞれの分岐の確かめとして残す価値がある] 段4でも残した（まとめない）: C11 は `#unexpected`、C13 は `#roleAssignmentForeignKey` の中の表明の1つで、1つのメソッドの中の表明のまとまりで、代表の1件に絞る形は共通の決まりの 4 に当たり（段4の依頼で個別に挙げたテストではない）、`@ParameterizedTest` にすると流れるケースの数が変わるため。
+- 残した（まとめない）: C04 と C18、C07 と C20 は、`classify` と `toOutcome` で同じ例外の形を確かめる（`toOutcome` は `classify` の上に結果の型を作る）。C18〜C20 が C04・C07 を含む形にまとめる候補。 段4の理由: 入口（通す部品・関数・層）が違う配線の確かめで、どちらも他方に含まれない（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C16 は GroupStore の表の C02（IT）と同じ OU（Busy と WARN 1件）。単体は例外の形を作って確かめ、IT は実際の H2 の上限切れで確かめる。
 - C14・C15 は GroupStore の表の C12（IT）と同じ組（ロールの割り当ての外部キー → Referenced）。
 
@@ -668,7 +667,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C05 と C06（作成）、C11 と C13（名前の変更）は、同じ NAME_DUPLICATE を「先の確かめ」と「書き込みの一意の違反」の2つの経路で確かめる。経路が別のため重複ではない。
-- 重複候補: C01〜C03 の名前の検証は GroupName の表と同じ理由の判定だが、ここでは「トランザクションを始める前に拒む」ことを確かめる。理由の種類ごとに3件あるのは、作成と名前の変更の両方の入口を通すためで、理由の種類を1つに絞ってまとめる候補（同じ層・同じ OU-2.1）。
+- 残した（まとめない）: C01〜C03 の名前の検証は GroupName の表と同じ理由の判定だが、ここでは「トランザクションを始める前に拒む」ことを確かめる。理由の種類ごとに3件あるのは、作成と名前の変更の両方の入口を通すためで、理由の種類を1つに絞ってまとめる候補（同じ層・同じ OU-2.1）。 段4の理由: 1つのメソッドの中の表明のまとまりで、代表の1件に絞る形は共通の決まりの 4 に当たり（段4の依頼で個別に挙げたテストではない）、`@ParameterizedTest` にすると流れるケースの数が変わるため。
 - C07・C08 は `busyHasNoEvent` の5つの操作のうちの2つ。残りは削除とメンバーの表に置いた。合計の巻き戻しの回数（5 回）は5つ全体で確かめている。
 - C09・C10 は失敗の出来事を出すが、「1つ目を巻き戻した後の2つ目」の確かめ（OU-2.3）はテストに無い。[要確認: グループが無い・同じ名前の場合の出来事のトランザクションは確かめていない]
 - API の表（`GroupAdminApiIT` など）に同じ IN・OU の組がある（作成の重なり・名前の変更の NO_CHANGE など）。API の側は状態コードと code・実際の監査の行を確かめるため、層の価値が違う。
@@ -820,7 +819,7 @@
 - C08: `GroupAdminListQueryCountIT#detailStatements` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01・C02 は同じ OU（InvalidPage）で、ページの指定の誤りの形だけが違う。API の IT（一覧の表）でも同じ誤りの形を 400 として確かめている。単体の2件は1件にまとめる候補。
+- 残した（まとめない）: C01・C02 は同じ OU（InvalidPage）で、ページの指定の誤りの形だけが違う。API の IT（一覧の表）でも同じ誤りの形を 400 として確かめている。単体の2件は1件にまとめる候補。 段4の理由: 1つのメソッドの中の表明のまとまりで、代表の1件に絞る形は共通の決まりの 4 に当たり（段4の依頼で個別に挙げたテストではない）、`@ParameterizedTest` にすると流れるケースの数が変わるため。
 - C05 の文字列の形で伏せる確かめは、`GroupMemberTest#stringFormIsRedacted`（GroupMember の表の C01）と目的が重なる（詳細の結果の型の toString がメンバーの toString を使う形）。[要確認: 詳細の結果の型が自分で伏せているかは、テストからは言い切れない]
 - C07 の件数の上限（20 件）は、API の一覧の IT とも重なる。
 
@@ -909,7 +908,7 @@
 - C16: `GroupMembershipQueryCountIT#existsAndSummaries`（要約） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01・C03・C04・C05・C07 は、repository の表の C07・C08・C09・C10（`GroupRepositoryIT#groupsOfUserAndChecks`・`#memberPairs`）と同じ IN・OU の組をもう一段上の口で確かめる（どちらも H2 の IT）。口は repository を包むだけに見えるため、repository の側か口の側のどちらかにまとめる候補。[要確認: 口が repository の結果を組み替える部分（組を Map にまとめる・ID の順）は口の側だけで確かめる]
+- 残した（まとめない）: C01・C03・C04・C05・C07 は、repository の表の C07・C08・C09・C10（`GroupRepositoryIT#groupsOfUserAndChecks`・`#memberPairs`）と同じ IN・OU の組をもう一段上の口で確かめる（どちらも H2 の IT）。口は repository を包むだけに見えるため、repository の側か口の側のどちらかにまとめる候補。[要確認: 口が repository の結果を組み替える部分（組を Map にまとめる・ID の順）は口の側だけで確かめる] 段4の理由: 入口（通す部品・関数・層）が違う配線の確かめで、どちらも他方に含まれない（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C12 は GroupStore の表の C02（未確定の保持で Busy）と同じ「上限切れ → Busy」の形だが、口と排他の種類（行の FOR UPDATE）が違う。
 - C13〜C16 は問い合わせの数を確かめ、結果の中身は C01〜C08 に任せている。
 - role の側でこの口を使うテスト（role-core の RoleAssignmentService・EffectivePermission の表）は、この口をモックにするか、実際の DB で通す。
@@ -998,23 +997,23 @@
 - C12: `GroupAdminMassAssignmentIT#createIgnoresExtraFields` [IT]
 - C13: `GroupNameConflictIT#createViolationWithoutWaiting` [IT]
 - C14: `GroupNameConflictIT#createKeyTimeout` [IT]
-- C15: `GroupConflictAuditIT#createViolationIsAuditedOnce` [IT]
-- C16: `GroupConflictAuditIT#busyIsNotAudited` [IT]
+- C15: `GroupNameConflictIT.Audit#createViolationIsAuditedOnce` [IT] — 段4で `GroupConflictAuditIT` から組 `Audit` へ移した
+- C16: `GroupNameConflictIT.Audit#busyIsNotAudited` [IT] — 段4で `GroupConflictAuditIT` から組 `Audit` へ移した
 - C17: `GroupBusyLogIT#oneWarningPerBusy`（名前の鍵） [IT] — 1つのメソッドで3つの待ちを順に起こす。待ちごとに列を分け、ほかは削除とメンバーの追加の表に置いた
 - C18: `GroupConnectionUsageIT#successAndReads`（作成） [IT]
 - C19: `GroupConnectionUsageIT#violation` [IT]
-- C21: `GroupUniqueViolationSecretLeakIT#traceLevel` [IT]
+- C21: `GroupSecretLeakIT.UniqueViolation#traceLevel` [IT] — 段4で `GroupUniqueViolationSecretLeakIT` から組 `UniqueViolation` へ移した
 - C22: `PgGroupFlowIT#createMembersAndDelete`（作成の段） [Pg-IT] — 作成・追加・詳細・外し・削除の一連の流れを段ごとに各表へ分けた
 - C23: `PgGroupFlowIT#failures`（同じ名前の作成） [Pg-IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した: C20（`GroupUniqueViolationSecretLeakIT#infoLevel`）（残す側は C21）。本体にログの水準で分かれる経路は無く（`isTraceEnabled` などの分岐は無い）、水準で変わるのは追跡の仕組み（`TraceAspect`・`LockFailureSafeTraceInterceptor`）が TRACE のときに呼び出しを包んでログを足し、同じ例外を投げ直すことだけのため、TRACE の出力は INFO の行を含む。C21 は同じ重なりで同じ確かめ（応答・ログ・監査の行）をし、追跡が有効なことも確かめる。
-- 重複候補: C13（`GroupNameConflictIT#createViolationWithoutWaiting`）・C15（`GroupConflictAuditIT#createViolationIsAuditedOnce`）・C19（`GroupConnectionUsageIT#violation`）・C21（`GroupUniqueViolationSecretLeakIT#traceLevel`）は、同じ「違反の経路 #2」を待ち合わせの口の `AFTER_CHECK` で4回起こしている。確かめる OU は状態・監査・接続・漏れと分かれるが、起こし方は同じ → 1つのテストにまとめる候補。C13 と C15 は、C13 だけが名前の鍵の行が1行であること（OU-2.3）、C15 だけが監査の行（OU-3.3）を確かめ、どちらも相手の OU を含まないため、段3では消さなかった。
-- 重複候補: C14（`GroupNameConflictIT#createKeyTimeout`）と C16（`GroupConflictAuditIT#busyIsNotAudited`）は、同じ「名前の鍵の待ちの上限切れ #3」を `AFTER_WRITE` で起こし、OU-1.15 と OU-1.16 はほぼ同じ（C14 は行の数、C16 は監査を見る）→ 1つにまとめる候補。C14 だけが先の側が放すまで終わらないこと（OU-1.15）と名前の鍵の行が1行であること（OU-2.3）、C16 だけが監査（OU-3.4）を確かめ、どちらも相手の OU を含まないため、段3では消さなかった。
+- 消した: C20（`GroupUniqueViolationSecretLeakIT#infoLevel`。段3）（残す側は C21）。本体にログの水準で分かれる経路は無く（`isTraceEnabled` などの分岐は無い）、水準で変わるのは追跡の仕組み（`TraceAspect`・`LockFailureSafeTraceInterceptor`）が TRACE のときに呼び出しを包んでログを足し、同じ例外を投げ直すことだけのため、TRACE の出力は INFO の行を含む。C21 は同じ重なりで同じ確かめ（応答・ログ・監査の行）をし、追跡が有効なことも確かめる。
+- まとめた（一部）: C13（`GroupNameConflictIT#createViolationWithoutWaiting`）・C15（`GroupNameConflictIT.Audit#createViolationIsAuditedOnce`）・C19（`GroupConnectionUsageIT#violation`）・C21（`GroupSecretLeakIT.UniqueViolation#traceLevel`）は、同じ「違反の経路 #2」を待ち合わせの口の `AFTER_CHECK` で4回起こしている。確かめる OU は状態・監査・接続・漏れと分かれるが、起こし方は同じ → 1つのテストにまとめる候補。C13 と C15 は、C13 だけが名前の鍵の行が1行であること（OU-2.3）、C15 だけが監査の行（OU-3.3）を確かめ、どちらも相手の OU を含まないため、段3では消さなかった。段4で、C13 と C15 のクラスを `GroupNameConflictIT` にまとめ、起こし方を補助 `violation`（後の側を `AFTER_CHECK` で止め、先の側を確定させてから放す）に寄せた。C13 と C15 はテストを2つのまま残した（1つのテストにすると流れるケースの数が減るため）。C19 と C21 は残した（まとめない）: C19 のクラスは接続を貸す部品を包む設定を取り込み、文脈が違う。C21 は機能ごとの漏れの確かめのクラス（決まりで要る）の組で、もう1つの組とまとめて `GroupSecretLeakIT` にした。
+- まとめた: C14（`GroupNameConflictIT#createKeyTimeout`）と C16（`GroupNameConflictIT.Audit#busyIsNotAudited`）は、同じ「名前の鍵の待ちの上限切れ #3」を `AFTER_WRITE` で起こし、OU-1.15 と OU-1.16 はほぼ同じ（C14 は行の数、C16 は監査を見る）→ 1つにまとめる候補。C14 だけが先の側が放すまで終わらないこと（OU-1.15）と名前の鍵の行が1行であること（OU-2.3）、C16 だけが監査（OU-3.4）を確かめ、どちらも相手の OU を含まないため、段3では消さなかった。段4で、2つのクラスを `GroupNameConflictIT` にまとめ、起こし方を補助 `keyTimeout`（先の側を `AFTER_WRITE` で止め、後の側を上限で切らせ、その時点の先の側の終わりと監査の行の番号を控えてから放す）に寄せた。テストは2つのまま（1つのテストにすると流れるケースの数が減るため）。
 - 重複候補: C17（BusyLog）は C14・C16 と同じ 409 `GROUP_BUSY` だが、起こし方（別の接続の未確定の挿入）と OU（ログ）が違う。
 - 重複候補: C08（大文字と小文字だけ違う → 409）と C09（全角 → 201）は、名前のキーの決まりの両面で、GroupName の表（キーの C01・C02）と同じ決まりを API で確かめる。層が違う（IT は実際の DB の一意の制約まで通る）。
 - 重複候補: C10 と C23（Pg-IT）は「同じ名前 → 409 `GROUP_NAME_DUPLICATE`」の同じ組。Pg-IT は決まりで必要なため、まとめる候補にもしない。C01 と C22 も同じ。
-- 名前の入力の誤り（C02〜C06）は、名前の変更の表の C02〜C05 と同じ入力を同じテストのメソッドの中で流す。口ごとに確かめる価値はあるが、理由ごとの網羅は GroupName の単体の表に任せ、API では代表の1件に絞る候補。
+- 名前の入力の誤り（C02〜C06）は、名前の変更の表の C02〜C05 と同じ入力を同じテストのメソッドの中で流す。口ごとに確かめる価値はあるが、理由ごとの網羅は GroupName の単体の表に任せ、API では代表の1件に絞る候補。段4でも残した（まとめない）: 代表の1件に絞る形は流れる確かめが減り、共通の決まりの 4 に当たる（段4の依頼で個別に挙げたテストではない）。
 
 ### グループの一覧と詳細 `GET /api/admin/groups`・`GET /api/admin/groups/{groupId}`
 
@@ -1070,7 +1069,7 @@
 - C13: `PgGroupFlowIT#createMembersAndDelete`（詳細の段） [Pg-IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 と C07 は「存在しないグループの詳細 → 404 `GROUP_NOT_FOUND`」の同じ組（同じ層 [IT]）。C06 は文言、C07 は 0・負の ID も確かめる → C06 の ID を C07 の一覧に含め、文言の確かめだけを残す形にまとめる候補。
+- 残した（まとめない）: C06 と C07 は「存在しないグループの詳細 → 404 `GROUP_NOT_FOUND`」の同じ組（同じ層 [IT]）。C06 は文言、C07 は 0・負の ID も確かめる → C06 の ID を C07 の一覧に含め、文言の確かめだけを残す形にまとめる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C03・C04 は、業務処理の単体の表（GroupAdminService（一覧と詳細の読み取り）の C01・C02）と同じ誤りの形。層が違う（IT は 400 への写しまで確かめる）。
 - 作成の表の C01 も、作った直後の詳細と一覧を読み直す（そちらに置いた）。
 - 詳細の 404 の後の読み直しは、削除の表の C02・C10 に置いた。
@@ -1134,14 +1133,14 @@
 - C09: `GroupAdminMassAssignmentIT#renameIgnoresExtraFields` [IT]
 - C10: `GroupNameConflictIT#renameViolationWithoutWaiting` [IT]
 - C11: `GroupNameConflictIT#renameKeyTimeout` [IT]
-- C12: `GroupConflictAuditIT#renameViolationIsAuditedOnce` [IT]
+- C12: `GroupNameConflictIT.Audit#renameViolationIsAuditedOnce` [IT] — 段4で `GroupConflictAuditIT` から組 `Audit` へ移した
 - C13: `GroupAdminIdorApiIT#missingGroups`（名前の変更） [IT]
 - C14: `GroupAdminIdorApiIT#malformedGroupIds`（名前の変更） [IT]
 - C15: `GroupConnectionUsageIT#successAndReads`（名前の変更） [IT]
 - C16: `GroupConnectionUsageIT#rejectionAndBusy`（同じ名前） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C10（`GroupNameConflictIT#renameViolationWithoutWaiting`）と C12（`GroupConflictAuditIT#renameViolationIsAuditedOnce`）は同じ「#4 の違反」を同じ起こし方で起こす。C10 は名前の状態、C12 は監査を確かめる → 1つにまとめる候補。C10 だけが負けた側の code と両方のグループの名前、C12 だけが監査の FAILURE の行を確かめ、どちらも相手の OU を含まないため、段3では消さなかった。
+- まとめた: C10（`GroupNameConflictIT#renameViolationWithoutWaiting`）と C12（`GroupNameConflictIT.Audit#renameViolationIsAuditedOnce`）は同じ「#4 の違反」を同じ起こし方で起こす。C10 は名前の状態、C12 は監査を確かめる → 1つにまとめる候補。C10 だけが負けた側の code と両方のグループの名前、C12 だけが監査の FAILURE の行を確かめ、どちらも相手の OU を含まないため、段3では消さなかった。段4で、2つのクラスを `GroupNameConflictIT` にまとめ、起こし方を補助 `violation` に寄せた（C11 `#renameKeyTimeout` も補助 `keyTimeout` を使う）。テストは2つのまま（1つのテストにすると流れるケースの数が減るため）。
 - 重複候補: C08 と C16 は「今の名前と同じ → 409」。C16 は接続の数を確かめるため OU が違う。
 - 名前の入力の誤り（C02〜C05）は作成の表の C02〜C05 と同じ入力で、同じテストのメソッドの中で流す（作成の表の変換メモを参照）。
 - グループの行の排他の上限切れによる `GROUP_BUSY` は、同時の操作の表（`GroupConcurrencyIT#rowLockTimeout`）で名前の変更が先の側になる形だけがあり、名前の変更が後の側で `GROUP_BUSY` になる確かめは API には無い（業務処理の単体の表の C08 にある）。
@@ -1197,7 +1196,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02 と C10（Pg-IT）は「空のグループの削除 → 204、その後の詳細が 404」の同じ組。Pg-IT は決まりで必要なため整理の対象にしない。
-- 重複候補: C07（BusyLog）と C09（ConnectionUsage）は同じ「別の接続がグループの行を FOR UPDATE で持つ」削除を起こす。OU（ログと接続）は別 → 起こし方を共有する1つのテストにまとめる候補。
+- 残した（まとめない）: C07（BusyLog）と C09（ConnectionUsage）は同じ「別の接続がグループの行を FOR UPDATE で持つ」削除を起こす。OU（ログと接続）は別 → 起こし方を共有する1つのテストにまとめる候補。 段4の理由: 同じ IN で別の確認事項（ログ・接続の数）を見るテストで、どちらも他方に含まれず、1つのテストにすると流れるケースの数が減る。クラスの文脈も違う（`GroupBusyLogIT` は出力を捕まえ、`GroupConnectionUsageIT` は接続を貸す部品を包む設定を取り込む）ため、1つのクラスにしない（共通の決まりの 2）。行を持つ部品は、どちらも既に `common/testsupport/RowLockHolder` を使う。
 - 重複候補: C03（テストの部品でロールの数を返す）と C11（実際のロールの割り当ての行）は IN が違う。実際の表での `GROUP_IN_USE` の確かめは H2 の API の IT には無く、Pg-IT だけにある（role の web の PCL の「グループの削除と一覧へのロールの割り当ての反映」の表に H2 の確かめがある）。
 - 削除の監査の成功の行（`GROUP_DELETED` の SUCCESS）の API での確かめは、このパッケージには無い。[要確認: 監査の全体のテスト（audit の PCL）にあるか]
 
@@ -1364,7 +1363,7 @@
 - C28: `GroupAdminAuthorizationApiIT#authorization`（REMOVE_MEMBER by SUSPENDED_ADMIN） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 管理者の列（C03・C07・C11・C15・C19・C23・C27）は、各口の表の成功の列（作成の C01、名前の変更の C01、削除の C02、メンバーの追加の C01 など）と同じ OU（成功の状態コード）を持つ。認可の表は決まり（`team.md` の権限ごとの 401・403・200 の表）で必要なため、まとめる候補にとどめる（各口の表の側の成功の列は応答の形も確かめるため、消す候補にはしない）。
+- 残した（まとめない）: 管理者の列（C03・C07・C11・C15・C19・C23・C27）は、各口の表の成功の列（作成の C01、名前の変更の C01、削除の C02、メンバーの追加の C01 など）と同じ OU（成功の状態コード）を持つ。認可の表は決まり（`team.md` の権限ごとの 401・403・200 の表）で必要なため、まとめる候補にとどめる（各口の表の側の成功の列は応答の形も確かめるため、消す候補にはしない）。 段4の理由: 認可の表は既に口と主体の表（`@ParameterizedTest`）の形で、各口の表の側の列は応答の形も確かめ、どちらも他方に含まれない。
 - 重複候補: 未認証と停止中の管理者は、同じ口で同じ OU（401 `AUTHENTICATION_REQUIRED` と状態が変わらない）になる。主体の作り方が違う（トークンなし・停止中の既存のトークン）ため、どちらも認証の失敗の場合として残す（決まりで必要）。
 - 管理者の列は拒否の後の状態の確かめ（OU-2.1）をしない。
 - role の web の PCL の「管理の口の認可」の4つの表（主体ごと）と同じ作り（末尾の「role との対応」を参照）。
@@ -1436,11 +1435,11 @@
 | OU | OU-3.1 | └ GROUP_ の監査の行にメンバーのメールアドレス・表示名を含まない | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `GroupSecretLeakIT#noPersonalValuesInTheLog` [IT]
+- C01: `GroupSecretLeakIT.Members#noPersonalValuesInTheLog` [IT] — 段4で、もとのクラスのテストを組 `Members` へ移した
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 無し。機能ごとの `SecretLeakIT` は決まりで必要なため、整理の対象にしない。GroupMember の表の C01（文字列の形で伏せる）とは目的が重なるが、層が違う。
-- 一意の違反の文の漏れ（`GroupUniqueViolationSecretLeakIT`）は、作成の表の C20・C21 に置いた。
+- 一意の違反の文の漏れ（段4で `GroupUniqueViolationSecretLeakIT` を組 `GroupSecretLeakIT.UniqueViolation` にまとめた）は、作成の表の C21 に置いた（INFO の回の C20 は段3で消した）。
 
 ### HTTP の指標のパスの型 `http.server.requests`
 
@@ -1493,11 +1492,13 @@
 
 role のテストは group のテストをもとに作られたものが多く、下の表は IN・OU の組（と多くはテストのメソッドの名前）が role の表と対応する。共通化するときは、名前の値の型・問題の種類の一覧・API の道・監査の種類などを引数にした1つのパラメーターのテスト（または共通のテストの部品）にまとめる候補になる。role の表は `docs/pcl/backend/role-core.md` と `docs/pcl/backend/role-web.md` にある。
 
+段4でも、下の表の候補はどれも残した（まとめない）。理由: 名前の値・検証の結果・理由の列挙・道・code・監査の種類が機能ごとに別の型で、共通の型が無い。1つの表にするには、それらを写す部品を挟んだ機能をまたぐ共通のテスト（common に置く大きな部品）が要り、データだけが違う同じ形のテスト（共通の決まりの 1）に当たらない。機能ごとの `SecretLeakIT` と認可の表は決まりで要り、機能ごとに残す。Pg-IT は内部DB の種類が違うため1つの文脈にできない。段4で group と role の間でまとめたのは、接続の数を記録する部品（`common/testsupport/ConnectionHoldRecorder`）と、それで要求を1つ送って最大を返す補助（`#held`）だけ（「グループの作成」などの表の `GroupConnectionUsageIT` の列）。待ち合わせの口（`TestGroupBarrier`・`TestRoleBarrier`）は、止める・知らせるの中身を段2で `common/testsupport/OperationGateBarrier` に寄せ済みで、残る差は各機能の本番の口（`GroupBarrier`・`RoleBarrier`）の型（操作の列挙・鍵の決まり）に合わせた写しのため、1つにしなかった。
+
 | group の表（このファイル） | role の表 | 対応の度合い | 共通化の候補 |
 |---|---|---|---|
 | GroupName（名前の検証） | role-core: RoleName（名前の検証） | 列 C01〜C26 の IN・OU とメソッドの名前がすべて同じ（`GroupNameTest`・`GroupNamePropertyTest` と `RoleNameTest`・`RoleNameKeyPropertyTest`） | 最も強い候補。名前の値の型（parse・Valid・Invalid・理由）を引数にした1つの Unit と1つの Prop にまとめられる |
 | GroupName（キーと同値） | role-core: RoleName（キーと同値） | C01〜C09 が同じ。role には全角が別のキーになる性質ベースのテストが1つ多い | 上と同じ |
-| GroupProblemTypes・GroupProblemTypeCatalog | role-core: RoleProblemTypes・RoleProblemTypeCatalog | 9 列のメソッドの名前と OU の形が同じ（code と状態コード・拒否の理由の写し・監査の失敗の理由・二言語・一覧・登録の表・重なりの拒否）。code の値だけが違う | 問題の種類の一覧と写しの表を引数にした共通のテスト |
+| GroupProblemTypes・GroupProblemTypeCatalog | role-core: RoleProblemTypes・RoleProblemTypeCatalog | 9 列のメソッドの名前と OU の形が同じ（code と状態コード・拒否の理由の写し・監査の失敗の理由・二言語・一覧・登録の表・重なりの拒否）。code の値だけが違う | 問題の種類の一覧と写しの表を引数にした共通のテスト。段4で、二言語・一覧・登録の表をルートのパッケージの `ProblemTypeCatalogsTest` の表にまとめ、重なりの拒否（C09）は消した（common の `ProblemTypeRegistryTest` が受け持つ）。code と状態コード・拒否の理由の写し・監査の失敗の理由は、拒否の理由の型が機能ごとに別のため残した |
 | GroupAuditEvent | role-core: RoleAuditEvent | 成功・失敗・組み合わせの不整合・個人の値の項目が無いことの形が同じ。role には割り当て・反映などの操作の列が多い | 共通の形（成功・失敗・不整合・項目名）だけを共通にする候補 |
 | GroupAuditDetail | role-core: RoleAuditDetail | Name・Rename・InUse の null と負の数の拒否が対応する。role の detail は形が多く、対応は一部 | 弱い |
 | GroupStoreTransactions | role-core: RoleStoreTransactions | 4 列が同じ（違反で例外なく巻き戻る・拒否で巻き戻る・成功で確定・印なしでは確定で例外）。メソッドの名前は C01 だけ違う | 強い候補。store と名前の作り方を引数にできる |

@@ -27,19 +27,16 @@
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleMeAuthorizationApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleMetricsIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/role/web/RolePermissionApiIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/role/web/RoleSecretLeakIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/role/web/RoleSecretLeakIT.java` | [IT]（段4で、もとの `RoleSecretLeakIT`・`RoleUniqueViolationSecretLeakIT` の2クラスを、`Operations`・`UniqueViolation` の組（`@Nested`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleSelfOperationIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/role/web/RoleTransferApiIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/role/web/RoleTransferAuditIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/role/web/RoleTransferApiIT.java` | [IT]（段4で、もとの `RoleTransferAuditIT` を組 `Audit`（`@Nested`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleTransferExportLimitIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleTransferLimitsApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleTransferTomcatSwallowIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/role/web/RoleUniqueViolationSecretLeakIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/role/web/WorkRoleConcurrencyIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/role/web/WorkRoleSwitchApiIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/role/web/WorkRoleSwitchAuditIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/role/web/WorkRoleSwitchApiIT.java` | [IT]（段4で、もとの `WorkRoleSwitchAuditIT` を組 `Audit`（`@Nested`）にまとめた） |
 
-（`role/testsupport/` などテストの部品は表にしない。`role/` の下位パッケージ `domain`・`postgres`・`repository`・`service`・`store`・`transfer` のテストはほかのファイルで扱う。）
+（`role/testsupport/` などテストの部品は表にしない。接続の数を記録する部品は、段4で group の `testsupport` から `common/testsupport/ConnectionHoldRecorder` へ移した。`role/` の下位パッケージ `domain`・`postgres`・`repository`・`service`・`store`・`transfer` のテストはほかのファイルで扱う。）
 
 ## 表の目次
 
@@ -87,6 +84,8 @@
 
 段3（重複を消す）で、下の消す候補の 10 組をすべて消し、あわせて漏れの確かめの INFO の回（`RoleUniqueViolationSecretLeakIT#infoLevel`。残す側は同じクラスの TRACE の回で、本体にログの水準で分かれる経路は無い）と、権限の設定の木の DSL が無いときのカラムの階層（`RolePermissionApiIT#noDsl` の1件。要確認を本体のコードで解いた）を消した。表から外した列は 13 列で、今は 28 枚の表・375 列。列の番号は振り直していない。
 
+段4（重複をまとめる）で、同じ文脈と同じ準備を持つクラスを1つにした。`RoleSecretLeakIT` と `RoleUniqueViolationSecretLeakIT` を `RoleSecretLeakIT` の組（`Operations`・`UniqueViolation`）に、`RoleTransferAuditIT` を `RoleTransferApiIT` の組 `Audit` に、`WorkRoleSwitchAuditIT` を `WorkRoleSwitchApiIT` の組 `Audit` にまとめた（Spring のテストの文脈の起動が6回から3回になった。もとの `RoleSecretLeakIT` と `RoleTransferAuditIT` は待ち合わせの口を取り込んでいなかったが、待ち合わせの口は止める点を決めない限り何もせずに通すため、確かめは変わらない）。`RoleConnectionUsageIT` は、group と写していた準備（起動の決まり文句と内部DB の一時ディレクトリ・要求を1つ送って最大を返す補助）を `AuthApiSpringBootTest` と `common/testsupport/ConnectionHoldRecorder#held` に寄せた。流れるケースの数と確かめは変えていない（列は消していない）。下のまとめる候補のうち、#17 と #19 の一部はクラスをまとめ、ほかは共通の決まりのまとめ方に当たらないため、各表の変換メモに「残した（まとめない）」と理由を書いた。
+
 **消す候補（同じ層 [IT] で、片方の IN・OU がもう片方に含まれる。段3ですべて消した）**
 
 | # | 表 | 列の組 | 判断 |
@@ -95,8 +94,8 @@
 | 2 | ロールの名前の変更 | C05 `RoleAdminApiIT#nameErrors`（65）が C14 `RoleAuditIT#notAudited`（65 文字の改名）を含む | 消した: C14 の改名の呼び出し（残す側は C05） |
 | 3 | 権限の保存 | C07 `RolePermissionApiIT#inputErrors`（`entries` が空）と C16 `RoleAuditIT#notAudited`（`entries` が空） | 消した: C16 の保存の呼び出し（残す側は C07） |
 | 4 | 権限の保存 | C10 `RolePermissionApiIT#noDsl`（保存）と C15 `RoleAuditIT#rejections`（DSL なし） | 消した: C10 の監査の数の確かめ（残す側は C15。C10 の 409 の確かめは残した） |
-| 5 | 作業ロールの読み取りと切り替え | C12 `WorkRoleSwitchAuditIT#sameStoredRole` が C04 `WorkRoleSwitchApiIT#switches`（2回目）を含む | 消した: C04 の2回目の段（残す側は C12） |
-| 6 | 作業ロールの読み取りと切り替え | C12 `WorkRoleSwitchAuditIT#sameStoredRole` が C16 `RoleAuditIT#assignmentRejections`（読み取り）を含む | 消した: C16 の作業ロールの読み取り（残す側は C12） |
+| 5 | 作業ロールの読み取りと切り替え | C12 `WorkRoleSwitchAuditIT#sameStoredRole`（段4で `WorkRoleSwitchApiIT.Audit#sameStoredRole`）が C04 `WorkRoleSwitchApiIT#switches`（2回目）を含む | 消した: C04 の2回目の段（残す側は C12） |
+| 6 | 作業ロールの読み取りと切り替え | C12 `WorkRoleSwitchAuditIT#sameStoredRole`（段4で `WorkRoleSwitchApiIT.Audit#sameStoredRole`）が C16 `RoleAuditIT#assignmentRejections`（読み取り）を含む | 消した: C16 の作業ロールの読み取り（残す側は C12） |
 | 7 | 割り当ての読み取り と IDOR | IDOR の C05 `RoleIdorApiIT#missingIdsOfB5` が C04〜C06 `RoleAssignmentApiIT#missingReadings` を含む | 消した: C04〜C06（残す側は IDOR の C05。メソッドは `userWithoutRoles` に名前を変えて C07 だけが残る） |
 | 8 | 割り当てと外し と IDOR | IDOR の C05 が C06・C07 `RoleAssignmentApiIT#refusalsAndSuspendedUser`（存在しない利用者・グループ）を含む | 消した: C06・C07（残す側は IDOR の C05） |
 | 9 | 権限の消去 と IDOR | IDOR の C01 `RoleIdorApiIT#missingIds` が C04 `RolePermissionApiIT#targetsOutsideTheDsl`（存在しないロール）を含む | 消した: C04（残す側は IDOR の C01） |
@@ -106,21 +105,21 @@
 
 | # | 表 | 列の組 | 判断 |
 |---|---|---|---|
-| 11 | ロールの作成 | C16・C17・C19（同じ「一意の違反の経路」を3つのクラスで起こす。INFO の回の C18 は段3で消した） | 1つにまとめる候補（C19 は SecretLeak の決まりで必要） |
-| 12 | ロールの名前の変更 | C10・C13・C18（同じ名前への改名の応答・監査・接続） | まとめる候補 |
-| 13 | ロールの削除 | C06・C09（行を持たれた削除の監査なし・接続の数） | まとめる候補 |
-| 14 | ロールの削除 と IDOR | C02・C05・C08 と IDOR の C01（存在しないロールの削除） | まとめる候補 |
-| 15 | 権限の保存 | C02・C13（同じ本文）、C09・C14（DSL に無い対象）、C17・C18（行を持たれた保存） | まとめる候補 |
-| 16 | 割り当てと外し | C05・C16・C25（割り当て済み）、C09・C19（本文 `{}`） | まとめる候補 |
-| 17 | 作業ロールの読み取りと切り替え | C08・C13（読み替え先を明示に選ぶ） | まとめる候補 |
-| 18 | 作業ロール と IDOR | C06・C15 と IDOR の C05〜C07（存在しないロールへの切り替え） | まとめる候補 |
-| 19 | 権限の反映 | C12・C15（任意の指紋の監査・接続）、C01・C11・C14（反映の状態・監査・接続） | まとめる候補 |
-| 20 | 権限の確かめ | C10・C12（別名）、C15・C16（重複キー） | DSL の Mandated に当たるため、まとめる候補 |
-| 21 | 権限の設定の木 と 自分の権限の木 | 木の C08・C09 と自分の木の C11〜C13（引数の誤りの 400）、木の C10 と自分の木の C06・C07（DSL なし。木の C11 は段3で消した） | まとめる候補 [要確認: 検証の部品が共通か]。自分の木の C06・C07 は `PermissionSnapshot` の階層ごとに DSL の無いときの分岐が別のため、片方を消さずに残した |
-| 22 | 管理の口の認可（管理者の印だけを欠く利用者） | C01〜C20 と C21 `RoleGrantsNoAdminAccessIT#everyAdminEndpointRefuses` | 必須の認可のテストのため、まとめる候補 |
-| 23 | 管理の口の認可（管理者）・自分の口の認可 | 成功の列と、各 API の表の成功の列 | まとめる候補 |
-| 24 | 移行の前の版との互換 | C04 が C01 を含む（前の版の Flyway が先の版で止まらない） | 戻しの確かめの決まりに当たるため、まとめる候補 |
-| 25 | ロールの作成・作業ロール | `@EnumSource` の2つの失敗の形（作成の C22・C23 と C24・C25、作業ロールの C17・C18） | 失敗の作り方が違うため残す価値あり、まとめる候補にとどめる |
+| 11 | ロールの作成 | C16・C17・C19（同じ「一意の違反の経路」を3つのクラスで起こす。INFO の回の C18 は段3で消した） | 1つにまとめる候補（C19 は SecretLeak の決まりで必要）。段4でも残した（まとめない）。C19 は段4で `RoleSecretLeakIT.UniqueViolation` に移した。理由は表の変換メモ |
+| 12 | ロールの名前の変更 | C10・C13・C18（同じ名前への改名の応答・監査・接続） | まとめる候補。段4でも残した（まとめない）。理由は表の変換メモ |
+| 13 | ロールの削除 | C06・C09（行を持たれた削除の監査なし・接続の数） | まとめる候補。段4でも残した（まとめない）。理由は表の変換メモ |
+| 14 | ロールの削除 と IDOR | C02・C05・C08 と IDOR の C01（存在しないロールの削除） | まとめる候補。段4でも残した（まとめない）。理由は表の変換メモ |
+| 15 | 権限の保存 | C02・C13（同じ本文）、C09・C14（DSL に無い対象）、C17・C18（行を持たれた保存） | まとめる候補。段4でも残した（まとめない）。理由は表の変換メモ |
+| 16 | 割り当てと外し | C05・C16・C25（割り当て済み）、C09・C19（本文 `{}`） | まとめる候補。段4でも残した（まとめない）。理由は表の変換メモ |
+| 17 | 作業ロールの読み取りと切り替え | C08・C13（読み替え先を明示に選ぶ） | まとめる候補。段4でまとめた: 2つのクラスを `WorkRoleSwitchApiIT`（組 `Audit`）にまとめた。テストは2つのまま |
+| 18 | 作業ロール と IDOR | C06・C15 と IDOR の C05〜C07（存在しないロールへの切り替え） | まとめる候補。段4でも残した（まとめない）。理由は表の変換メモ |
+| 19 | 権限の反映 | C12・C15（任意の指紋の監査・接続）、C01・C11・C14（反映の状態・監査・接続） | まとめる候補。段4でまとめた（一部）: `RoleTransferAuditIT` を `RoleTransferApiIT` の組 `Audit` にまとめた。テストは別のまま。接続の数の列は残した。理由は表の変換メモ |
+| 20 | 権限の確かめ | C10・C12（別名）、C15・C16（重複キー） | DSL の Mandated に当たるため、まとめる候補。段4でも残した（まとめない）。理由は表の変換メモ |
+| 21 | 権限の設定の木 と 自分の権限の木 | 木の C08・C09 と自分の木の C11〜C13（引数の誤りの 400）、木の C10 と自分の木の C06・C07（DSL なし。木の C11 は段3で消した） | まとめる候補 [要確認: 検証の部品が共通か]。自分の木の C06・C07 は `PermissionSnapshot` の階層ごとに DSL の無いときの分岐が別のため、片方を消さずに残した。段4でも残した（まとめない）。理由は表の変換メモ |
+| 22 | 管理の口の認可（管理者の印だけを欠く利用者） | C01〜C20 と C21 `RoleGrantsNoAdminAccessIT#everyAdminEndpointRefuses` | 必須の認可のテストのため、まとめる候補。段4でも残した（まとめない）。理由は表の変換メモ |
+| 23 | 管理の口の認可（管理者）・自分の口の認可 | 成功の列と、各 API の表の成功の列 | まとめる候補。段4でも残した（まとめない）。理由は表の変換メモ |
+| 24 | 移行の前の版との互換 | C04 が C01 を含む（前の版の Flyway が先の版で止まらない） | 戻しの確かめの決まりに当たるため、まとめる候補。段4でも残した（まとめない）。理由は表の変換メモ |
+| 25 | ロールの作成・作業ロール | `@EnumSource` の2つの失敗の形（作成の C22・C23 と C24・C25、作業ロールの C17・C18） | 失敗の作り方が違うため残す価値あり、まとめる候補にとどめる。段4でも残した（まとめない）: 既に `@EnumSource` の表の形 |
 
 すべて [IT]（H2）の層の中の重複で、層の違う重複（単体テストと結合テスト）は、このファイルの範囲では見つからない。`role/domain`・`role/service`・`role/transfer` の単体テストとの重なり（名前の鍵の決まり、YAML の安全な読み手の上限など）は [要確認] として各表のメモに書いた。
 
@@ -213,7 +212,7 @@
 - C14: `RoleAuditIT#rejections`（同じ名前の作成） [IT]
 - C16: `RoleConflictAuditIT#createViolation` [IT]
 - C17: `RoleConnectionUsageIT#violation` [IT]
-- C19: `RoleUniqueViolationSecretLeakIT#traceLevel` [IT]
+- C19: `RoleSecretLeakIT.UniqueViolation#traceLevel` [IT] — 段4で `RoleUniqueViolationSecretLeakIT` から組 `UniqueViolation` へ移した
 - C20: `RoleBusyApiIT#nameKeyTimeout` [IT]
 - C21: `RoleBusyLogTraceIT#oneWarningPerBusy`（名前の鍵） [IT]
 - C22: `RoleAuditWriteFailureIT#successIsKept`（`APPEND_FAILURE`） [IT]
@@ -225,9 +224,9 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C15（`RoleAuditIT#notAudited` の空白だけの作成の呼び出し）（残す側は C03）。半角の空白だけ（C15）も半角と全角の空白（C03）も、`RoleName.parse` の前後の空白を除いた後が空の分岐で `INVALID_BLANK` になり、業務処理は監査を書く前に `InvalidName` を返す。C03 は 400 と `fieldErrors` に加えて `ROLE_` の監査の行が増えないことを確かめる。`notAudited` のほかの呼び出しは残した。
 - 重複候補: C13（`RoleAuditIT#successes` の作成）と C22・C23（監査の書き込みの失敗）は別の条件。C14（同名の作成の FAILURE の監査）と C16（違反の経路の FAILURE の監査）は OU-3.2 が同じだが IN-4.1 の経路が違う（判定で拒否か、一意の違反で拒否か）→ 両方に価値あり。
-- 消した: C18（`RoleUniqueViolationSecretLeakIT#infoLevel`）（残す側は C19）。本体にログの水準で分かれる経路は無く（`isTraceEnabled` などの分岐は無い）、水準で変わるのは追跡の仕組み（`TraceAspect`・`LockFailureSafeTraceInterceptor`）が TRACE のときに呼び出しを包んでログを足し、同じ例外を投げ直すことだけのため、TRACE の出力は INFO の行を含む。C19 は同じ重なりで同じ確かめ（応答・ログ・監査の行）をし、追跡が有効なことも確かめる。
-- 重複候補: C17（`RoleConnectionUsageIT#violation`）・C19（`RoleUniqueViolationSecretLeakIT#traceLevel`）・C16（`RoleConflictAuditIT#createViolation`）は同じ「違反の経路」を3回起こしている。確かめる OU は接続の数・漏れ・監査と分かれるが、起こし方（`TestRoleBarrier` の `AFTER_CHECK`）は同じ → 1つのテストにまとめる候補。C19 は `SecretLeakIT` の決まりの必要なテストのため、まとめる候補にとどめる。
-- 重複候補: C22 と C23、C24 と C25 は `@EnumSource` の2つの値（追記の失敗・接続の失敗）で、同じ IN・OU の組を失敗の種類だけ変えて流す。失敗の作り方が違うため、別の列として残す価値はある。
+- 消した: C18（`RoleUniqueViolationSecretLeakIT#infoLevel`。段3）（残す側は C19）。本体にログの水準で分かれる経路は無く（`isTraceEnabled` などの分岐は無い）、水準で変わるのは追跡の仕組み（`TraceAspect`・`LockFailureSafeTraceInterceptor`）が TRACE のときに呼び出しを包んでログを足し、同じ例外を投げ直すことだけのため、TRACE の出力は INFO の行を含む。C19 は同じ重なりで同じ確かめ（応答・ログ・監査の行）をし、追跡が有効なことも確かめる。
+- 残した（まとめない）: C17（`RoleConnectionUsageIT#violation`）・C19（`RoleUniqueViolationSecretLeakIT#traceLevel`。段4で `RoleSecretLeakIT.UniqueViolation#traceLevel`）・C16（`RoleConflictAuditIT#createViolation`）は同じ「違反の経路」を3回起こしている。確かめる OU は接続の数・漏れ・監査と分かれるが、起こし方（`TestRoleBarrier` の `AFTER_CHECK`）は同じ → 1つのテストにまとめる候補。C19 は `SecretLeakIT` の決まりの必要なテストのため、まとめる候補にとどめる。 段4の理由: 同じ IN で別の確認事項（接続の数・漏れ・監査）を見るテストで、どれも他方に含まれず、1つのテストにすると流れるケースの数が減る。クラスも1つにしない: C17 の `RoleConnectionUsageIT` は接続を貸す部品を包む設定を取り込み、文脈が違う。C19 は機能ごとの漏れの確かめのクラス（決まりで要る）の組で、段4で `RoleSecretLeakIT` にまとめた。C16 の `RoleConflictAuditIT` は段4の後の `RoleSecretLeakIT` と同じ文脈だが、機能ごとの漏れの確かめのクラスに監査の確かめを入れると決まりで要るクラスの役目が混ざるため、別のクラスのまま残した。
+- 残した（まとめない）: C22 と C23、C24 と C25 は `@EnumSource` の2つの値（追記の失敗・接続の失敗）で、同じ IN・OU の組を失敗の種類だけ変えて流す。失敗の作り方が違うため、別の列として残す価値はある。 段4の理由: 既に `@EnumSource` の表の形で、行（失敗の作り方）は別の確かめ。
 - C08（大文字小文字だけ違う → 409）と C09（全角 → 201）は名前の鍵の決まりの両面。名前の値の決まりの単体テスト（`role.domain`）と重なる可能性がある [要確認: `role/domain` の PCL と見比べる]。
 
 ### ロールの一覧と詳細 `GET /api/admin/roles`・`GET /api/admin/roles/{roleId}`
@@ -344,7 +343,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C14（`RoleAuditIT#notAudited` の 65 文字への改名の呼び出し）（残す側は C05）。同じ入力（65 文字）を同じ `RoleName.parse` の長さの分岐で拒み、業務処理は排他と監査の前に `InvalidName` を返す。C05 は 400 と `fieldErrors` に加えて `ROLE_` の監査の行が増えないことを確かめる。
-- 重複候補: C10（同じ名前 → 409 `ROLE_NO_CHANGE`）・C13（同じ名前 → FAILURE の監査）・C18（同じ名前 → 409 と接続 2）は IN が同じで OU が分かれる。1つのテストで応答・監査・接続をまとめて確かめる形にまとめる候補。
+- 残した（まとめない）: C10（同じ名前 → 409 `ROLE_NO_CHANGE`）・C13（同じ名前 → FAILURE の監査）・C18（同じ名前 → 409 と接続 2）は IN が同じで OU が分かれる。1つのテストで応答・監査・接続をまとめて確かめる形にまとめる候補。 段4の理由: 同じ IN で別の確認事項（応答・監査・接続の数）を見るテストで、どちらも他方に含まれず、1つのテストにすると流れるケースの数が減る。クラスも1つにしない（共通の決まりの 2）: `RoleAuditIT` はロールの操作の監査を口をまたいで確かめるクラスで、準備と対象の口の範囲が応答の側のクラスと違う。`RoleConnectionUsageIT` は接続を貸す部品を包む設定を取り込み、文脈が違う。
 - 名前の誤り（C03〜C06）は作成（表「ロールの作成」の C02〜C05）と同じ `Map` の値で回している。同じ検証の部品を通るなら作成か改名の片方で足りる可能性がある [要確認: 作成と改名で入力の検証の経路が共通か]。
 
 ### ロールの削除 `DELETE /api/admin/roles/{roleId}`
@@ -389,8 +388,8 @@
 - C09: `RoleConnectionUsageIT#rejectionAndBusy`（行を持たれた削除） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 と C09 は同じ状況（別の接続が `FOR UPDATE` で持つ）を別のクラスで作り、`ROLE_BUSY` の監査なしと接続の数を分けて確かめる。1つのテストにまとめる候補。
-- 重複候補: C02・C05・C08 はどれも存在しないロールの削除で、OU が応答・監査・接続に分かれる。表「ロールの ID の差し替え（IDOR）」の C01 も同じ削除を含む → 監査の列（C05）と IDOR の監査の数の確かめが重なる。まとめる候補。
+- 残した（まとめない）: C06 と C09 は同じ状況（別の接続が `FOR UPDATE` で持つ）を別のクラスで作り、`ROLE_BUSY` の監査なしと接続の数を分けて確かめる。1つのテストにまとめる候補。 段4の理由: 同じ IN で別の確認事項（応答・監査・接続の数）を見るテストで、どちらも他方に含まれず、1つのテストにすると流れるケースの数が減る。クラスも1つにしない（共通の決まりの 2）: `RoleAuditIT` はロールの操作の監査を口をまたいで確かめるクラスで、準備と対象の口の範囲が応答の側のクラスと違う。`RoleConnectionUsageIT` は接続を貸す部品を包む設定を取り込み、文脈が違う。
+- 残した（まとめない）: C02・C05・C08 はどれも存在しないロールの削除で、OU が応答・監査・接続に分かれる。表「ロールの ID の差し替え（IDOR）」の C01 も同じ削除を含む → 監査の列（C05）と IDOR の監査の数の確かめが重なる。まとめる候補。 段4の理由: 同じ IN で別の確認事項（応答・監査・接続の数）を見るテストで、どちらも他方に含まれず、1つのテストにすると流れるケースの数が減る。クラスも1つにしない（共通の決まりの 2）: `RoleAuditIT` はロールの操作の監査を口をまたいで確かめるクラスで、準備と対象の口の範囲が応答の側のクラスと違う。`RoleConnectionUsageIT` は接続を貸す部品を包む設定を取り込み、文脈が違う。IDOR の表は認可の決まりで要る。
 - 同時の削除と割り当ての順（#1）は表「同時の操作の順」に載せた。
 
 ### ロールの ID の差し替え（IDOR）
@@ -440,7 +439,7 @@
 - C09: `RoleIdorApiIT#otherRolesPair`（割り当てられていないロールへの切り替え） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 同じ IN・OU の組の列は無い（C01〜C03、C05〜C07 は ID の値だけが違う）。0 と負は ID の検証の同じ分岐を通るとみられ、片方は消す候補 [要確認: 0 と負で経路が分かれるか]。ただし IDOR は認可の決まりに当たるため、まとめる候補にとどめる。
+- 残した（まとめない）: 同じ IN・OU の組の列は無い（C01〜C03、C05〜C07 は ID の値だけが違う）。0 と負は ID の検証の同じ分岐を通るとみられ、片方は消す候補 [要確認: 0 と負で経路が分かれるか]。ただし IDOR は認可の決まりに当たるため、まとめる候補にとどめる。 段4の理由: 1つのメソッドの中の表明のまとまりで、代表の1件に絞る形は共通の決まりの 4 に当たり（段4の依頼で個別に挙げたテストではない）、`@ParameterizedTest` にすると流れるケースの数が変わるため。IDOR は認可の決まりで要る。
 - ほかの表との重なり: 存在しないロールの削除（C01 の一部）は表「ロールの削除」の C02・C05・C08、作業ロールの存在しないロール（C05 の一部）は表「作業ロールの読み取りと切り替え」の C06 と同じ IN。OU も 409 の code で同じ → 作業ロールは `WorkRoleSwitchApiIT#notAssigned` と重なる。存在しない利用者・グループの割り当てと、存在しない ID の割り当ての読み取り、存在しないロールの権限の消去は、`RoleAssignmentApiIT`・`RolePermissionApiIT` の側の狭い確かめを段3で消し、C01・C05 に寄せた（表「割り当てと外し」・「割り当ての読み取り」・「権限の消去」の変換メモ）。
 - C01〜C03 の OU-2.1 は口ごとではなく、8つの合計で「4行増える」を確かめている。どの口が残したかは口ごとには確かめていない。
 
@@ -510,7 +509,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C11（`RolePermissionApiIT#noDsl` のカラムの階層）（残す側は C10）。本体の3つの階層の読み取りは、どれも同じ `RoleAdminService#readTree` でロールの有無の後に DSL の有無を見て `DslNotApplied` を返し、応答への変換も同じ `RolePermissionController#nodes` を通る（要確認は本体のコードで解いた。階層ごとの組み立ては DSL が無いときは呼ばれない）。
-- ほかの表との重なり: 記号の名前・300 文字・引数なしの検証（C05〜C09）は、表「自分の権限の木」の C08〜C13 とほぼ同じ形（管理者の木と自分の木で口が違う）。引数の検証の部品が共通なら、片方の口の 400 の列はまとめる候補 [要確認: 引数の検証が共通の部品か]。
+- ほかの表との重なり: 記号の名前・300 文字・引数なしの検証（C05〜C09）は、表「自分の権限の木」の C08〜C13 とほぼ同じ形（管理者の木と自分の木で口が違う）。引数の検証の部品が共通なら、片方の口の 400 の列はまとめる候補 [要確認: 引数の検証が共通の部品か]。 段4でも残した（まとめない）: 口（管理者の木・自分の木）と準備（管理者・作業ロールを持つ利用者）が違う配線の確かめで、片方の口の列を外す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 存在しないロールの木の 404 は表「ロールの ID の差し替え（IDOR）」の C01〜C03 と IN が重なる（C12 は DSL が無いときでも 404 が先に返ることを見る点で別）。
 
 ### 権限の保存 `PUT /api/admin/roles/{roleId}/permissions`
@@ -590,8 +589,8 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C16（`RoleAuditIT#notAudited` の `entries` が空の保存の呼び出し）（残す側は C07）。同じ本文を同じ入力の判定（`PermissionInputs` の `entries` の誤り）で拒み、業務処理に届かないため監査を書く経路が無い。C07 は 400 と field に加えて、そのロールの `ROLE_PERMISSION_CHANGED` の FAILURE が増えないことを確かめる。
 - 消した: C10 の監査の数の確かめ（OU-3.5。残す側は C15）。本体の `savePermissions` は排他の直後に DSL の有無を見るため、今の設定（C10 は設定なし、C15 は同じ値）によらず同じ分岐で `DSL_NOT_APPLIED` になる。C15 は追加の行がちょうど1行で理由が `DSL_NOT_APPLIED` であることまで確かめる。C10 の合計には同じテストの木の読み取り2回も入っていたが、木の読み取り（`readTree`）には監査を書く処理が無い。C10 の 409 `DSL_NOT_APPLIED` の応答の確かめは残した。
-- 重複候補: C09（DSL に無い対象 → 409）と C14（同じ条件 → FAILURE の監査）、C02（同じ本文 → 409 `ROLE_NO_CHANGE`）と C13（同じ値 → FAILURE `NO_CHANGE`）は、応答と監査を別のクラスで分けて確かめている。1つの列にまとめる候補。
-- C17 と C18 はどちらも「ロールの行を持たれた保存は `ROLE_BUSY`」で、持ち方（アプリの削除の要求か、別の接続の `FOR UPDATE` か）と確かめる OU（監査なしか、WARN のログか）が違う → まとめる候補。
+- 残した（まとめない）: C09（DSL に無い対象 → 409）と C14（同じ条件 → FAILURE の監査）、C02（同じ本文 → 409 `ROLE_NO_CHANGE`）と C13（同じ値 → FAILURE `NO_CHANGE`）は、応答と監査を別のクラスで分けて確かめている。1つの列にまとめる候補。 段4の理由: 同じ IN で別の確認事項（応答・監査）を見るテストで、どちらも他方に含まれず、1つのテストにすると流れるケースの数が減る。クラスも1つにしない（共通の決まりの 2）: `RoleAuditIT` はロールの操作の監査を口をまたいで確かめるクラスで、準備と対象の口の範囲が応答の側のクラスと違う。
+- 残した（まとめない）: C17 と C18 はどちらも「ロールの行を持たれた保存は `ROLE_BUSY`」で、持ち方（アプリの削除の要求か、別の接続の `FOR UPDATE` か）と確かめる OU（監査なしか、WARN のログか）が違う → まとめる候補。 段4の理由: IN（持ち方）と OU が違い、どちらも他方に含まれない（データだけが違う同じ形のテストではない）。クラスの文脈も違う（`RoleBusyApiIT` は待ち合わせの口を取り込み、`RoleBusyLogTraceIT` は取り込まない）。
 - 表「権限の変更の反映」の C02 も保存（作業ロールの権限を NONE にする）を含む。
 
 ### 権限の消去 `POST /api/admin/roles/{roleId}/permissions/clear`
@@ -701,8 +700,8 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C06・C07（`RoleAssignmentApiIT#refusalsAndSuspendedUser` の存在しない利用者・グループの割り当て）（残す側は表「ロールの ID の差し替え（IDOR）」の C05）。どちらも最大値の ID を同じ口で割り当て、`assignUser` は排他の後に利用者の有無、`assignGroup` はグループの行の排他で有無を、割り当て済みの確かめより先に見るため、ロールに別の割り当てがあるか（C06・C07）無いか（IDOR）で分岐は変わらない。IDOR の C05 は同じ 404 と code に加えて、割り当て・作業ロールの保存の状態が変わらないことも確かめる。
-- 重複候補: C05・C16・C25（割り当て済みの利用者をもう一度）、C17（存在しない利用者）と IDOR の C05、C18（存在しないグループ）と IDOR の C05 は、同じ IN を `RoleAssignmentApiIT`・`RoleIdorApiIT`・`RoleAuditIT`・`RoleConnectionUsageIT` が応答・監査・接続に分けて確かめる。1つのテストで応答と監査をまとめる候補。
-- 重複候補: C09（本文 `{}` → 400 と行 0）と C19（本文 `{}` → 監査なし）は IN が同じで OU が分かれる → まとめる候補。
+- 残した（まとめない）: C05・C16・C25（割り当て済みの利用者をもう一度）、C17（存在しない利用者）と IDOR の C05、C18（存在しないグループ）と IDOR の C05 は、同じ IN を `RoleAssignmentApiIT`・`RoleIdorApiIT`・`RoleAuditIT`・`RoleConnectionUsageIT` が応答・監査・接続に分けて確かめる。1つのテストで応答と監査をまとめる候補。 段4の理由: 同じ IN で別の確認事項（応答・監査・接続の数）を見るテストで、どちらも他方に含まれず、1つのテストにすると流れるケースの数が減る。クラスも1つにしない（共通の決まりの 2）: `RoleAuditIT` はロールの操作の監査を口をまたいで確かめるクラスで、準備と対象の口の範囲が応答の側のクラスと違う。`RoleConnectionUsageIT` は接続を貸す部品を包む設定を取り込み、文脈が違う。IDOR の表は認可の決まりで要る。
+- 残した（まとめない）: C09（本文 `{}` → 400 と行 0）と C19（本文 `{}` → 監査なし）は IN が同じで OU が分かれる → まとめる候補。 段4の理由: 同じ IN で別の確認事項（応答・監査）を見るテストで、どちらも他方に含まれず、1つのテストにすると流れるケースの数が減る。クラスも1つにしない（共通の決まりの 2）: `RoleAuditIT` はロールの操作の監査を口をまたいで確かめるクラスで、準備と対象の口の範囲が応答の側のクラスと違う。
 - C01（割り当て 204）と C23・C24（割り当て 204 と接続の数）は IN が同じで、C23・C24 の OU が C01 を含む。C01 は読み取りの前段の準備も兼ねるため、残してよい。
 - C22 の `GROUP_BUSY` は group の機能の排他を role の口から確かめる。group 側の `GroupBusyLogIT` と同じ形 [要確認: group の PCL と見比べる]。
 
@@ -885,8 +884,8 @@
 - C09: `WorkRoleSwitchApiIT#bodyValidation`（`roleId` なし） [IT]
 - C10: `WorkRoleSwitchApiIT#bodyValidation`（整数でない） [IT]
 - C11: `RoleMassAssignmentApiIT#switchIgnoresOtherUser` [IT]
-- C12: `WorkRoleSwitchAuditIT#sameStoredRole` [IT]
-- C13: `WorkRoleSwitchAuditIT#reinterpretedChoice` [IT]
+- C12: `WorkRoleSwitchApiIT.Audit#sameStoredRole` [IT] — 段4で `WorkRoleSwitchAuditIT` から組 `Audit` へ移した
+- C13: `WorkRoleSwitchApiIT.Audit#reinterpretedChoice` [IT] — 段4で `WorkRoleSwitchAuditIT` から組 `Audit` へ移した
 - C14: `RoleAuditIT#assignmentsAndSwitches`（切り替え） [IT]
 - C15: `RoleAuditIT#assignmentRejections`（存在しないロールへの切り替え） [IT]
 - C17: `RoleAuditWriteFailureIT#switchIsKept`（`APPEND_FAILURE`） [IT]
@@ -898,8 +897,8 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C04（`WorkRoleSwitchApiIT#switches` の2回目の段）（残す側は C12）。`WorkRoleService#switchTo` は割り当ての中にロールがあることを確かめた後、保存が同じロールなら書かずに終える分岐を通り、割り当ての数（C04 は2つ、C12 は1つ）と保存の作り方（API か準備のデータか）で分岐は変わらない。C12 は 204 と、その利用者の `WORK_ROLE_SWITCHED` の行が（成功・失敗とも）無いことを確かめる。
-- 重複候補: C13（`WorkRoleSwitchAuditIT#reinterpretedChoice`）と C08（`WorkRoleSwitchApiIT#explicitChoiceIsKept`）はどちらも「読み替えられた保存のときに読み替え先を明示に選ぶと保存する」。C13 は監査、C08 は後の足し外しで変わらないことまで見る → まとめる候補。
-- 重複候補: C06（存在しないロール → 409 `ROLE_NOT_ASSIGNED`）と C15（同じ → FAILURE の監査）は応答と監査を分けて確かめる。表「ロールの ID の差し替え（IDOR）」の C05〜C07 も同じ切り替えを含む → まとめる候補。
+- まとめた: C13（`WorkRoleSwitchApiIT.Audit#reinterpretedChoice`）と C08（`WorkRoleSwitchApiIT#explicitChoiceIsKept`）はどちらも「読み替えられた保存のときに読み替え先を明示に選ぶと保存する」。C13 は監査、C08 は後の足し外しで変わらないことまで見る → まとめる候補。段4で、同じ文脈（`AuthApiSpringBootTest`）と同じ準備（ロールの API・主体・行の手伝い・見本の DSL）を持つ2つのクラスを `WorkRoleSwitchApiIT` にまとめた（もとの `WorkRoleSwitchAuditIT` は組 `Audit`）。テストは2つのまま（どちらも他方に含まれず、1つのテストにすると流れるケースの数が減るため）。
+- 残した（まとめない）: C06（存在しないロール → 409 `ROLE_NOT_ASSIGNED`）と C15（同じ → FAILURE の監査）は応答と監査を分けて確かめる。表「ロールの ID の差し替え（IDOR）」の C05〜C07 も同じ切り替えを含む → まとめる候補。 段4の理由: 同じ IN で別の確認事項（応答・監査）を見るテストで、どちらも他方に含まれず、1つのテストにすると流れるケースの数が減る。クラスも1つにしない（共通の決まりの 2）: `RoleAuditIT` はロールの操作の監査を口をまたいで確かめるクラスで、準備と対象の口の範囲が応答の側のクラスと違う。IDOR の表は認可の決まりで要る。
 - C17 と C18 は `@EnumSource` の2つの値。表「ロールの作成」の C22・C23 と同じ形。
 - 消した: C16（`RoleAuditIT#assignmentRejections` の作業ロールの読み取り）（残す側は C12 の読み取りの段と、C13 の読み替えだけの読み取り）。読み取りの口（`WorkRoleService#read` と `MeWorkRoleController` の GET）には監査の出来事を出す処理がどの分岐にも無い。C12 は 200 と行が増えないことを確かめる。
 
@@ -968,7 +967,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C06 と C07（DSL が無いときのスキーマとテーブル）は IN の要求だけが違い OU が同じ → 同じ判定の部品なら片方は消す候補 [要確認: 階層ごとに判定が分かれるか]。
-- 重複候補: C11〜C13 は引数の誤りの3つの形で、OU が同じ 400。表「権限の設定の木」の C08・C09 と同じ検証 → まとめる候補 [要確認: 引数の検証が共通の部品か]。
+- 残した（まとめない）: C11〜C13 は引数の誤りの3つの形で、OU が同じ 400。表「権限の設定の木」の C08・C09 と同じ検証 → まとめる候補 [要確認: 引数の検証が共通の部品か]。 段4の理由: 口（管理者の木・自分の木）と準備が違う配線の確かめで、片方の口の列を外す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。C11〜C13 は1つのメソッドの中の表明のまとまりで、`@ParameterizedTest` にすると流れるケースの数が変わる。
 - C15 は表「作業ロールの読み取りと切り替え」の C22 と同じテストの別の段。表「権限の変更の反映」の C04 も自分の木で FULL を読む（`RoleSelfOperationIT#assignToSelf`）→ C15 と OU が同じで IN（管理者の印の有無）が違う。
 
 ### 権限の変更の反映と自分自身への操作
@@ -1027,7 +1026,7 @@
 - C01: `RoleTransferApiIT#export` [IT]
 - C02: `RoleTransferExportLimitIT#exportAndSplit`（ちょうど） [IT] — 一連の流れを段ごとに列へ分けた
 - C03: `RoleTransferExportLimitIT#exportAndSplit`（1 バイト超えと分割） [IT]
-- C04: `RoleTransferAuditIT#applyRow`（書き出し） [IT]
+- C04: `RoleTransferApiIT.Audit#applyRow`（書き出し） [IT] — 段4で `RoleTransferAuditIT` から組 `Audit` へ移した
 - C05: `RoleConnectionUsageIT#transfer`（書き出し） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
@@ -1118,12 +1117,12 @@
 - C23: `RoleTransferTomcatSwallowIT#busyAfterTheWholeBody` [IT]
 - C24: `RoleTransferTomcatSwallowIT#tooLargeAfterTheWholeBody` [IT]
 - C25: `RoleTransferLimitsApiIT#expandedNodeLimit` [IT] — 設定の部品の値だけを見る（境界は単体テスト）
-- C26: `RoleTransferAuditIT#applyRow`（確かめ） [IT]
+- C26: `RoleTransferApiIT.Audit#applyRow`（確かめ） [IT] — 段4で `RoleTransferAuditIT` から組 `Audit` へ移した
 - C27: `RoleConnectionUsageIT#transfer`（確かめ） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C03（1 バイト超え）と C04（チャンク）は OU が同じで送り方が違う。送り方ごとに上限の判定の入口が違うため、残す価値あり。C03 と C24（約 1 KiB 超えを生の接続で最後まで書く）も、Tomcat が本文を読み捨てる経路を確かめる点で別。
-- 重複候補: C10 と C12（別名の2つの形）、C15 と C16（重複キーの2つの形）は OU が同じで IN が違う。DSL の読み込みの決まり（`project.md` の Mandated: 信頼できない YAML の上限）の確かめで、まとめる候補にとどめる。YAML の安全な読み手の単体テスト（`role/transfer` や `common` の側）と重なる可能性が高い [要確認: `role/transfer` の PCL と見比べ、API の層では代表の1件ずつに絞れるか]。
+- 残した（まとめない）: C10 と C12（別名の2つの形）、C15 と C16（重複キーの2つの形）は OU が同じで IN が違う。DSL の読み込みの決まり（`project.md` の Mandated: 信頼できない YAML の上限）の確かめで、まとめる候補にとどめる。YAML の安全な読み手の単体テスト（`role/transfer` や `common` の側）と重なる可能性が高い [要確認: `role/transfer` の PCL と見比べ、API の層では代表の1件ずつに絞れるか]。 段4の理由: 1つのメソッドの中の表明のまとまりで、代表の1件に絞る形は共通の決まりの 4 に当たり（段4の依頼で個別に挙げたテストではない）、`@ParameterizedTest` にすると流れるケースの数が変わるため。DSL の読み込みの決まり（project.md の Mandated）で要る確かめ。
 - 重複候補: C02（ちょうど 5 MiB → 200）と C23（5 MiB を入口を持たれた間に送る）は本文が同じで環境が違う。
 - 表「権限の書き出し」の C03 も 413 `PAYLOAD_TOO_LARGE` を確かめる（上限を小さく設定した場合）。
 
@@ -1178,15 +1177,15 @@
 - C08: `RoleTransferApiIT#sameNameRaceIsBusy` [IT]
 - C09: `RoleTransferApiIT#unsupportedMediaType`（反映） [IT]
 - C10: `RoleTransferLimitsApiIT#applyGuarded` [IT]
-- C11: `RoleTransferAuditIT#applyRow`（反映） [IT]
-- C12: `RoleTransferAuditIT#staleRow` [IT]
-- C13: `RoleTransferAuditIT#summary` [IT]
+- C11: `RoleTransferApiIT.Audit#applyRow`（反映） [IT] — 段4で `RoleTransferAuditIT` から組 `Audit` へ移した（C12・C13 も同じ）
+- C12: `RoleTransferApiIT.Audit#staleRow` [IT]
+- C13: `RoleTransferApiIT.Audit#summary` [IT]
 - C14: `RoleConnectionUsageIT#transfer`（反映） [IT]
 - C15: `RoleConnectionUsageIT#transfer`（任意の指紋） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06（古い指紋 → 409 `ROLE_TRANSFER_STALE`）と C12（任意の指紋 → 409 と FAILURE の監査）と C15（任意の指紋 → 409 と接続 2）は、同じ「指紋が合わない」を3つのクラスで確かめる。C12 と C15 は IN が同じ → まとめる候補。
-- 重複候補: C01（反映 200 と状態）・C11（反映と監査）・C14（反映と接続）は IN がほぼ同じで OU が分かれる → まとめる候補。
+- 残した（まとめない）: C06（古い指紋 → 409 `ROLE_TRANSFER_STALE`）と C12（任意の指紋 → 409 と FAILURE の監査）と C15（任意の指紋 → 409 と接続 2）は、同じ「指紋が合わない」を3つのクラスで確かめる。C12 と C15 は IN が同じ → まとめる候補。 段4の理由: C06 と C12 は段4で同じクラス（`RoleTransferApiIT`。C12 は組 `Audit`）になったが、IN（古い指紋・任意の指紋）と OU（応答・監査）が違い、どちらも他方に含まれない。C12 と C15 は同じ IN で別の確認事項（監査・接続の数）を見るテストで、1つのテストにすると流れるケースの数が減り、C15 の `RoleConnectionUsageIT` は接続を貸す部品を包む設定を取り込み、文脈が違う。
+- まとめた（一部）: C01（反映 200 と状態）・C11（反映と監査）・C14（反映と接続）は IN がほぼ同じで OU が分かれる → まとめる候補。段4で、同じ準備（ロールの API・行の手伝い・管理者・見本の DSL）の C01 と C11 のクラスを `RoleTransferApiIT` にまとめた（もとの `RoleTransferAuditIT` は組 `Audit`）。テストは別のまま（どちらも他方に含まれず、1つのテストにすると流れるケースの数が減るため）。C14 は残した（まとめない）: `RoleConnectionUsageIT` は接続を貸す部品を包む設定を取り込み、文脈が違う。
 - C08（作成の要求が同じ名前の鍵を持つ間の反映 → `ROLE_BUSY`）は表「ロールの作成」の C20（作成どうしの `ROLE_BUSY`）と同じ待ちの経路を反映の側から確かめる。
 
 ## 認可の表
@@ -1314,7 +1313,7 @@
 - C21: `RoleGrantsNoAdminAccessIT#everyAdminEndpointRefuses` [IT] — 口を数えて回す1つのテスト
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C20（口ごとの 403）と C21（`RoleGrantsNoAdminAccessIT` が管理の口をすべて回す 403）は、同じ主体と同じ OU-1.3 を確かめ、C21 の口は C01〜C20 の口を含む（同じ層 [IT]）。C01〜C20 は拒否の後の状態まで読み直し、C21 は口の取りこぼしを防ぐ → 決まりで必要なテストのため、まとめる候補にとどめる。
+- 残した（まとめない）: C01〜C20（口ごとの 403）と C21（`RoleGrantsNoAdminAccessIT` が管理の口をすべて回す 403）は、同じ主体と同じ OU-1.3 を確かめ、C21 の口は C01〜C20 の口を含む（同じ層 [IT]）。C01〜C20 は拒否の後の状態まで読み直し、C21 は口の取りこぼしを防ぐ → 決まりで必要なテストのため、まとめる候補にとどめる。 段4の理由: 認可の表（決まりで要る）は既に口と主体の表（`@ParameterizedTest`）の形で、各 API の表の側の列は応答の形や拒否の後の状態も確かめ、どちらも他方に含まれない。片方を消す形は共通の決まりの 4 に当たる。
 
 ### 管理の口の認可（主体: 管理者）
 
@@ -1375,7 +1374,7 @@
 - C20: `RoleAdminAuthorizationApiIT#authorization`（`TRANSFER_APPLY` by `ADMIN`） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 管理者の成功の列は、各 API の表の成功の列（例: 表「ロールの作成」の C26、表「割り当ての読み取り」の C10〜C12）と IN・OU が重なる。認可の表の行として必要なため、まとめる候補にとどめる。
+- 残した（まとめない）: 管理者の成功の列は、各 API の表の成功の列（例: 表「ロールの作成」の C26、表「割り当ての読み取り」の C10〜C12）と IN・OU が重なる。認可の表の行として必要なため、まとめる候補にとどめる。 段4の理由: 認可の表（決まりで要る）は既に口と主体の表（`@ParameterizedTest`）の形で、各 API の表の側の列は応答の形や拒否の後の状態も確かめ、どちらも他方に含まれない。片方を消す形は共通の決まりの 4 に当たる。
 
 ### 管理の口の認可（主体: 停止中の管理者（既存のアクセストークン））
 
@@ -1436,7 +1435,7 @@
 - C20: `RoleAdminAuthorizationApiIT#authorization`（`TRANSFER_APPLY` by `SUSPENDED_ADMIN`） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 未認証の表と OU が同じで、主体だけが違う。停止中の管理者を認証の入口で拒否することは auth の機能の確かめと重なる可能性がある [要確認: auth の PCL]。決まりで必要なテストのため、まとめる候補にとどめる。
+- 残した（まとめない）: 未認証の表と OU が同じで、主体だけが違う。停止中の管理者を認証の入口で拒否することは auth の機能の確かめと重なる可能性がある [要確認: auth の PCL]。決まりで必要なテストのため、まとめる候補にとどめる。 段4の理由: 認証の失敗の場合（決まりで要る）で、主体の作り方（トークンなし・停止中の既存のトークン）が違い、どちらも他方に含まれない。認可の表（決まりで要る）は既に口と主体の表（`@ParameterizedTest`）の形で、各 API の表の側の列は応答の形や拒否の後の状態も確かめ、どちらも他方に含まれない。片方を消す形は共通の決まりの 4 に当たる。
 
 ### 自分の口の認可 `/api/me/work-role`・`/api/me/permissions/*`
 
@@ -1477,7 +1476,7 @@
 - C15: `RoleMeAuthorizationApiIT#authorization`（`MY_COLUMNS` by `SIGNED_IN`） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 表の中には無い（`@ParameterizedTest` の 5 の口 × 3つの主体 = 15 列）。必須の認可のテストのため、消す候補にしない。ログインした利用者の成功の列は、表「作業ロールの読み取りと切り替え」「自分の権限の木」の成功の列と重なる → まとめる候補にとどめる。
+- 重複候補: 表の中には無い（`@ParameterizedTest` の 5 の口 × 3つの主体 = 15 列）。必須の認可のテストのため、消す候補にしない。ログインした利用者の成功の列は、表「作業ロールの読み取りと切り替え」「自分の権限の木」の成功の列と重なる → まとめる候補にとどめる。 段4でも残した（まとめない）: 認可の表（決まりで要る）は既に口と主体の表（`@ParameterizedTest`）の形で、各 API の表の側の列は応答の形や拒否の後の状態も確かめ、どちらも他方に含まれない。片方を消す形は共通の決まりの 4 に当たる。
 - 自分の口には「要る権限だけを欠く利用者（403）」の主体が無い。自分の口はログインしていれば使えるため（`team.md` の共通の形の 403 の行は当たらない）。
 
 ## ログ・指標
@@ -1509,13 +1508,13 @@
 | OU | OU-3.2 | └ 割り当て・外し・切り替えの監査の行に利用者のメール・表示名を含まない |  | ◯ |  |
 
 #### 2. 列とテストの対応表
-- C01: `RoleSecretLeakIT#noSecretsInTheLog` [IT]
-- C02: `RoleSecretLeakIT#noPersonalValuesOfAssignedUsers` [IT]
-- C03: `RoleSecretLeakIT#noYamlContentInTheLog` [IT]
+- C01: `RoleSecretLeakIT.Operations#noSecretsInTheLog` [IT] — 段4で、もとのクラスの3つのテストを組 `Operations` へ移した
+- C02: `RoleSecretLeakIT.Operations#noPersonalValuesOfAssignedUsers` [IT]
+- C03: `RoleSecretLeakIT.Operations#noYamlContentInTheLog` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 無い。機能ごとの `SecretLeakIT` は `team.md` の決まりで必要なテストのため、消す候補にしない。
-- ほかの表との重なり: 一意の違反の文の漏れは `RoleUniqueViolationSecretLeakIT`（表「ロールの作成」の C19。INFO の回の C18 は段3で消した）、`ROLE_BUSY` のログの項目は `RoleBusyLogTraceIT`（表「ロールの作成」の C21、表「権限の保存」の C18、表「割り当てと外し」の C22、表「権限の確かめ」の C22）に載せた。違反の文の確かめは `RoleSecretLeakIT` に足してまとめる候補。
+- ほかの表との重なり: 一意の違反の文の漏れは `RoleSecretLeakIT.UniqueViolation`（段4でもとの `RoleUniqueViolationSecretLeakIT` をまとめた。表「ロールの作成」の C19。INFO の回の C18 は段3で消した）、`ROLE_BUSY` のログの項目は `RoleBusyLogTraceIT`（表「ロールの作成」の C21、表「権限の保存」の C18、表「割り当てと外し」の C22、表「権限の確かめ」の C22）に載せた。違反の文の確かめは `RoleSecretLeakIT` に足してまとめる候補。→ まとめた: 段4で、同じ文脈（待ち合わせの口を取り込む）の1つのクラス `RoleSecretLeakIT` の組 `UniqueViolation` にした。表の列は「ロールの作成」の C19 のまま。`ROLE_BUSY` のログの項目の `RoleBusyLogTraceIT` は残した（まとめない）: 漏れの確かめではなく WARN の項目の確かめで、文脈も違う（待ち合わせの口を取り込まない）。
 
 ### HTTP の指標のパスの型 `http.server.requests`
 
@@ -1632,7 +1631,7 @@
 - C06: `RoleMigrationCompatibilityIT#previousVersionWritesAfterV12` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C04、C03 と C06 は OU が同じで、当てた版（V11・V12）が違う。C04 は V1〜V10 の Flyway も回すため、C01 の確かめを含む → C01 は消す候補。ただし `team.md` の Deployment（広げてから縮める二段・戻しの確かめ）の決まりに当たるテストのため、まとめる候補にとどめる。
+- 重複候補: C01 と C04、C03 と C06 は OU が同じで、当てた版（V11・V12）が違う。C04 は V1〜V10 の Flyway も回すため、C01 の確かめを含む → C01 は消す候補。ただし `team.md` の Deployment（広げてから縮める二段・戻しの確かめ）の決まりに当たるテストのため、まとめる候補にとどめる。 段4でも残した（まとめない）: 移行の互換のテスト（決まりで要る）で、片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - ほかの機能の `*MigrationCompatibilityIT`（`AuditMigrationCompatibilityIT` など）と同じ形 [要確認: audit の PCL と見比べる]。
 
 ### 構造の決まり（role の境界）

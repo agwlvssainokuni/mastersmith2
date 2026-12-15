@@ -18,16 +18,19 @@ package cherry.mastersmith.useradmin.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import cherry.mastersmith.common.error.domain.LocalizedText;
 import cherry.mastersmith.common.error.domain.ProblemType;
 import cherry.mastersmith.user.domain.UserProblemTypes;
 import java.util.Arrays;
-import java.util.stream.Stream;
 import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** UserAdministration の問題の種類（BR2.3・BR7.5・NFR8.1）の単体テスト。 */
+/**
+ * UserAdministration の問題の種類（BR2.3・BR7.5・NFR8.1）の単体テスト。
+ *
+ * <p>日英の文言と値の差し込みの印が無いこと・一覧が定義をそのまま返すこと・ほかの一覧と code・slug が重ならないことは、機能をまたぐ表
+ * {@code ProblemTypeCatalogsTest}（ルートのパッケージ）が確かめる（段4でまとめた）。
+ */
 class UserAdminProblemTypesTest {
 
     @Test
@@ -60,20 +63,5 @@ class UserAdminProblemTypesTest {
                 .hasSize(RejectionReason.values().length)
                 .doesNotContain(UserAdminProblemTypes.BUSY);
         assertThatThrownBy(() -> UserAdminProblemTypes.of(null)).isInstanceOf(NullPointerException.class);
-    }
-
-    @Test
-    @DisplayName("every text exists in Japanese and English and has no placeholder for user values")
-    void bilingualWithoutUserValues() {
-        for (ProblemType type : UserAdminProblemTypes.all()) {
-            assertThat(type.resolution()).isNotNull();
-            Stream.of(type.title(), type.description(), type.resolution())
-                    .flatMap((LocalizedText text) -> Stream.of(text.ja(), text.en()))
-                    .forEach(text -> assertThat(text)
-                            .isNotBlank()
-                            .doesNotContain("{")
-                            .doesNotContain("%s")
-                            .doesNotContain("@"));
-        }
     }
 }

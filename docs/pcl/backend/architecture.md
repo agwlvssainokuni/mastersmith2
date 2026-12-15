@@ -33,6 +33,8 @@
 | `user/UserBoundaryArchitectureTest.java` | Arch |
 | `useradmin/UserAdminBoundaryArchitectureTest.java` | Arch |
 
+ルートの直下の `ProblemTypeCatalogsTest`（段4で作った、機能をまたぐ問題の種類の表）は構造の検査ではないため、この PCL に置かず、各機能の PCL の問題の種類の表に機能ごとの行を列として置く。
+
 パスは `backend/src/test/java/cherry/mastersmith/` からの相対です。対応表では、境界テストのクラスの名前を短く書きます（例: `Access#allowedDependencies` は `AccessBoundaryArchitectureTest#allowedDependencies`）。
 
 ## 読み方
@@ -54,12 +56,13 @@
 ## 重複候補の要約
 
 - 全体で 7 枚の表・125 列。重複が疑われる組は約 30 組（同じ規則・同じ層で包まれるものが多い）。
+- 段4（重複をまとめる）では、構造の検査（`ArchitectureTest`・`*BoundaryArchitectureTest`・`ApiAccessArchitectureTest` など）に手を付けないため、この PCL の「まとめる候補」はすべて残した（各表の変換メモに書いた）。ルートの直下の `ApiAccessRulesTest`・`PublicApiInventoryTest`・`ApiAccessConsistencyIT` も変えていない。
 - 段3（重複を消す）で、3つを消した: `DslManageBoundaryArchitectureTest#webDoesNotUseRepository` と `AuditBoundaryArchitectureTest#transactionsOnlyInAuditService`（全体の `ArchitectureTest` に完全に含まれる。依頼者の承認による）、`ApiAccessConsistencyIT#evaluatorIsAvailable`（同じクラスの `sameSetAsStaticCheck` に含まれる）。`DslManageBoundaryArchitectureTest#transactionsOnlyInService` は書き方では全体の規則に完全には含まれないため残した。機能の境界テストどうしの包含（下の user → auth など）は、承認の範囲の外のため残した。
 - いちばんはっきりしたもの（同じ規則を2つのクラスに書いている）: `AuthBoundaryArchitectureTest#userDoesNotDependOnAuth` と `UserAdminBoundaryArchitectureTest#userDoesNotDependOnAuth` は同じ規則（user は auth に依存しない）。さらに `UserBoundaryArchitectureTest#dependsOnlyOnCommon` の一覧にも auth があり、2つとも包まれる。
 - 全体の `ArchitectureTest` に包まれる機能の境界テスト: `DslManageBoundaryArchitectureTest#webDoesNotUseRepository`（全体の web → repository の禁止に包まれる。消した）、`AuditBoundaryArchitectureTest#transactionsOnlyInAuditService`（全体の「service の外に @Transactional を付けない」に包まれる。消した）。`DslManageBoundaryArchitectureTest#transactionsOnlyInService` は、入れ子の `service` のパッケージ（`dslmanage.web.service` など）の分だけ全体の規則より強いため残した。
 - 被依存の規則に包まれる依存の規則: `DslManageBoundaryArchitectureTest#onlyPublicPartsOfU1AndU2` は `Dsl#parseAndValidateStayInside` と `TargetDb#configAndRepositoryStayInside` に全体が包まれる。`Invitation#mailOnlyThroughServiceAndDomain` は `Mail#onlyServiceAndDomainAreUsedFromOutside` に包まれる。
 - 同じクラスの中で包まれるもの: `Access#noUserDependency` は `Access#allowedDependencies` の一覧に含まれる。`InternalDb#platformDoesNotDependOnFeatures` は `InternalDb#platformDependsOnlyOnAllowedLibraries` に包まれる。`BusinessData#onlyRowSqlExecutorCreatesStatements` の2つ目の規則は `#statementsOnlyInTheAllowedOwners` に包まれる。
-- 両側から同じ向きを確かめる組（まとめる候補）: role への依存の範囲（`Role#onlyAuditNavigationAndBusinessDataDependOnRole` と `Navigation#dependsOnlyOnAllowedPackages`・`BusinessData#allowedDependencies`）、useradmin への依存（`UserAdmin#onlyAuditDependsOnUserAdmin` と access・user・group の依存の一覧）。被依存の側に寄せる方針を決めると、依存の側の一覧の多くが消す候補になる。
+- 両側から同じ向きを確かめる組（まとめる候補）: role への依存の範囲（`Role#onlyAuditNavigationAndBusinessDataDependOnRole` と `Navigation#dependsOnlyOnAllowedPackages`・`BusinessData#allowedDependencies`）、useradmin への依存（`UserAdmin#onlyAuditDependsOnUserAdmin` と access・user・group の依存の一覧）。被依存の側に寄せる方針を決めると、依存の側の一覧の多くが消す候補になる。 残した（まとめない）: 段4では構造の検査に手を付けないため。
 - 境界テストを消す・緩めるには、team.md の Code Style の決まり（既存の ArchUnit の境界テストを緩める・消すときは、コード生成の計画に明記して依頼者の承認を得る）に従う。
 - API の分類の印は、静的（`ApiAccessArchitectureTest`）・検査の検査（`ApiAccessRulesTest`・`PublicApiInventoryTest`）・実行時（`ApiAccessConsistencyIT`）の3層で確かめており、重なりは小さい（同じクラスのほかのテストに包まれていた `ApiAccessConsistencyIT#evaluatorIsAvailable` は消した）。
 
@@ -139,8 +142,8 @@
 - 消した: C06（`DslManage#webDoesNotUseRepository`）（残す側は C01。dslmanage.web.. は `..web..` に、dslmanage.repository.. は `..repository..` に含まれ、読み込むクラスも条件も同じ）。依頼者の承認（全体の `ArchitectureTest` に完全に含まれる境界テストの規則を消す）による。
 - 消した: C08（`Audit#transactionsOnlyInAuditService`）（残す側は C02）。audit のクラスは `Audit#auditHasNoWebLayer` で audit・audit.domain・audit.repository・audit.service の4つのパッケージに限るため、「audit の中で audit.service の外」は `..service..` の外に当たり、C02 に含まれる。
 - 残した: C07（`DslManage#transactionsOnlyInService`）。書き方では C02 に完全には含まれない（dslmanage の中に `dslmanage.web.service` のような入れ子の `service` のパッケージを作ると、C02 は service の層として許すが C07 は禁じる）。dslmanage のパッケージの形を限る規則がほかに無いため、承認の範囲（完全に含まれるもの）の外として残す。
-- C09〜C12 の「@Transactional をどこにも付けない」は C02 より強い（service の中にも付けない）。C02 との重なりは「service の外」の部分だけで、包まれない。C09〜C12 の4つは機能が違うだけで同じ形のため、全体の規則（例: TransactionTemplate だけを使う機能の一覧）に1つにまとめられる（まとめる候補）。
-- C15 と C16 は businessdata の web・domain・repository を両方が対象にし、同じ3つの依存を禁じる。業務処理のクラスが違うだけで、web・domain・repository の部分は重なる（まとめる候補）。
+- C09〜C12 の「@Transactional をどこにも付けない」は C02 より強い（service の中にも付けない）。C02 との重なりは「service の外」の部分だけで、包まれない。C09〜C12 の4つは機能が違うだけで同じ形のため、全体の規則（例: TransactionTemplate だけを使う機能の一覧）に1つにまとめられる（まとめる候補）。 残した（まとめない）: 段4では構造の検査に手を付けないため。
+- C15 と C16 は businessdata の web・domain・repository を両方が対象にし、同じ3つの依存を禁じる。業務処理のクラスが違うだけで、web・domain・repository の部分は重なる（まとめる候補）。 残した（まとめない）: 段4では構造の検査に手を付けないため。
 - C23 と C24 の EntityManager の部分は、機能が違うだけで同じ形（group と role）。
 - C03・C04・C05 は全体の規則だけにあり、機能の境界テストとは重ならない。
 
@@ -262,7 +265,7 @@
 - 重複候補（同じ元・同じ先で完全に同じ）: C06 と C09 は同じ規則（user は auth に依存しない）を2つのクラスに書いている。さらに C08 の一覧にも auth があり、C06・C09 は C08 に包まれる。C06 と C09 は消す候補（どちらも同じ層。C09 は useradmin の口を足した後も崩れないことの確かめとして足したもの）。
 - 重複候補（同じクラスの中で包まれる）: C02 は C01 の一覧（user を含む）に包まれる（消す候補）。C24 と C26 と C20 は、「だけに依存する」の規則の後に、同じ先の一部を並べる2つ目の規則を持つ（2つ目は1つ目に包まれる。失敗の文を分かりやすくする役のため、消す利得は小さい）。
 - 重複候補（別のクラスで包まれる）: C32 は C31 に包まれる（platform は JDK・Spring などと自分だけに依存してよい、の規則が、機能への依存をすべて禁じる）。C07 の user → audit の部分は C08 に包まれる（auth → audit の部分は残る）。C19 は、dsl の parse・validate の部分が `Dsl#parseAndValidateStayInside`、targetdb の config・repository の部分が `TargetDb#configAndRepositoryStayInside`（被依存の表）に包まれる（C19 は全体が包まれるため消す候補）。C20 の2つ目の規則と、C24・C26・C29 の dsl.parse・validate の部分も同じく包まれる。C15 は `Mail#onlyServiceAndDomainAreUsedFromOutside`（被依存の表）に包まれる（消す候補）。
-- 重複候補（両側から同じ向きを確かめる）: C29 の businessdata → role の service・domain だけ、C26 の navigation → role の service・domain だけは、`Role#onlyAuditNavigationAndBusinessDataDependOnRole`（被依存の表）と同じ向きを反対の側から確かめる。どちらか一方に寄せられる（まとめる候補）。同じく、C01 の access → useradmin・C08 の user → useradmin・C23 の group → useradmin は、`UserAdmin#onlyAuditDependsOnUserAdmin` に包まれる。C02 の access → user は `User#onlyKnownFeaturesDependOnUser` にも包まれる。
+- 重複候補（両側から同じ向きを確かめる）: C29 の businessdata → role の service・domain だけ、C26 の navigation → role の service・domain だけは、`Role#onlyAuditNavigationAndBusinessDataDependOnRole`（被依存の表）と同じ向きを反対の側から確かめる。どちらか一方に寄せられる（まとめる候補）。同じく、C01 の access → useradmin・C08 の user → useradmin・C23 の group → useradmin は、`UserAdmin#onlyAuditDependsOnUserAdmin` に包まれる。C02 の access → user は `User#onlyKnownFeaturesDependOnUser` にも包まれる。 残した（まとめない）: 段4では構造の検査に手を付けないため。
 - 残した: 上の消す候補（C06・C09・C02・C19・C15）は、機能の境界テストどうしの包含で、全体の `ArchitectureTest` には含まれない。依頼者の承認（全体の `ArchitectureTest` に完全に含まれる規則だけを消す）の範囲の外のため残す。
 - C33・C34・C36 は common の中の別のパッケージ（persistence・security・全体）を元にする。C36 の common → user は C33 と C34 の user の部分を包む（C33・C34 の user の行は C36 と重なる）。
 - 規則が依存を見分けることの確かめ（IN-2.3）は、規則が空振りしないための守りで、重複とは扱わない。
@@ -318,7 +321,7 @@
 - C15: `Audit#onlyAuditUsesTheAuditRepository` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C11 の「navigation と businessdata からは role の service と domain だけ」は、`Navigation#dependsOnlyOnAllowedPackages`・`BusinessData#allowedDependencies`（依存してよい先の表の C26・C29）と同じ向きを反対の側から確かめる（同じ層。どちらか一方に寄せられる。まとめる候補）。C05 は C04 の後の細かい範囲で、audit → useradmin の範囲を決めるのはこの1つだけ（重複なし）。
+- 重複候補: C11 の「navigation と businessdata からは role の service と domain だけ」は、`Navigation#dependsOnlyOnAllowedPackages`・`BusinessData#allowedDependencies`（依存してよい先の表の C26・C29）と同じ向きを反対の側から確かめる（同じ層。どちらか一方に寄せられる。まとめる候補）。C05 は C04 の後の細かい範囲で、audit → useradmin の範囲を決めるのはこの1つだけ（重複なし）。 残した（まとめない）: 段4では構造の検査に手を付けないため。
 - C08 と C09 は、ほかの機能の境界テストの「dsl の parse・validate に依存しない」「targetdb の config・repository に依存しない」の行をすべて包む（`DslManage#onlyPublicPartsOfU1AndU2` は全体が包まれる。依存してよい先の表の変換メモを参照）。C07 は `Invitation#mailOnlyThroughServiceAndDomain` を包む。
 - 被依存の規則（「Y に依存してよいのは Z だけ」）と、依存の規則（「X は Y に依存しない」）は、同じ組を両側から確かめることが多い。機能を足すたびに両側の一覧を直す手間がかかるため、決まりとして片側（被依存の側）に寄せる方針を決めれば、依存の側の一覧の多くが消す候補になる [要確認: 寄せる方針は依頼者の判断]。
 
@@ -387,7 +390,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C10 の2つ目の規則（businessdata の中で RowSqlExecutor の外は文を作らない）は、C11（アプリの全体で決まった持ち主の外は文を作らない）に包まれる。C10 の固有の価値は、RowSqlExecutor の中のどのメソッドが文を作るかの一覧の確かめだけ（同じ層のため、C10 の2つ目の規則は消す候補）。
 - 残した: C10 の2つ目の規則。C11 は `BusinessDataBoundaryArchitectureTest` の中の規則で、全体の `ArchitectureTest` には含まれないため、依頼者の承認の範囲の外として残す。
-- C02・C03・C04（audit）と C06・C07（group・role）は同じ形の決まりを別の repository に当てる。C06・C07 は1つのテストで3つを見るのに対し、audit は3つのテストに分けている（まとめる候補）。
+- C02・C03・C04（audit）と C06・C07（group・role）は同じ形の決まりを別の repository に当てる。C06・C07 は1つのテストで3つを見るのに対し、audit は3つのテストに分けている（まとめる候補）。 残した（まとめない）: 段4では構造の検査に手を付けないため。
 - C12 は「検査の検査」（規則が違反を落とすことの確かめ）で、`ApiAccessRulesTest` と同じ役。重複ではない。
 - C13 と C15 は、YAML の読み手の禁止を dsl と dslmanage.generate に当てる（元が違うため重複ではない）。
 
@@ -480,9 +483,9 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 の「印の無い口が無い」は、C16 の中の「印の無い口を違反に数える」と同じ確かめを静的と実行時で見る。C15 が静的と実行時の口の一覧の一致を確かめるため、C16 の印の有無の確かめは C01 に包まれる（C16 の価値は判定の一致の方。重なりは小さい）。
-- C04 と C15 は、どちらも口の数の下限を見る（C15 は一覧の一致も見る）。C15 が成り立てば、C04 の下限は C15 の下限と同じ値で包まれる（ただし C04 は Spring を起動しない速い守り。まとめる候補）。
+- C04 と C15 は、どちらも口の数の下限を見る（C15 は一覧の一致も見る）。C15 が成り立てば、C04 の下限は C15 の下限と同じ値で包まれる（ただし C04 は Spring を起動しない速い守り。まとめる候補）。 残した（まとめない）: 段4では構造の検査に手を付けないため。
 - 消した: C13（`ApiAccessConsistencyIT#evaluatorIsAvailable`）（残す側は C15）。判定の部品は必須の注入のため、無ければ起動の文脈の作成でクラスのすべてのテストが失敗する。口の一覧が空でないことは、C15 の下限（`ApiEndpointCounts.MIN_ENDPOINTS` 以上）が含む。
-- C16 は、権限ごとの 401・403・200 の表の決まり（各機能の API の IT）を、すべての口について判定の部品だけで確かめる。各機能の権限の表の IT と同じ組を、要求を送らずに見る（まとめる候補の関係。各機能の IT は消す候補にしない）。
+- C16 は、権限ごとの 401・403・200 の表の決まり（各機能の API の IT）を、すべての口について判定の部品だけで確かめる。各機能の権限の表の IT と同じ組を、要求を送らずに見る（まとめる候補の関係。各機能の IT は消す候補にしない）。 残した（まとめない）: 段4では構造の検査に手を付けないため。
 
 
 ### API の分類の印（PUBLIC の口の一覧）
@@ -524,5 +527,5 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02 と C10 は同じ OU（差が無い）を見るが、C02 は一覧を自分と比べる（比べる部品の確かめ）、C10 は実際の口と比べる（本番の確かめ）。C02 は C10 が通れば意味が薄い（比べる部品が「同じなら差なし」を返すことは C10 でも使われる）。同じクラスの検査の検査として残す価値はある（消す候補とまではしない）。
-- C06 と C07 は、方法の集まりが変わると別の行として扱われることを、足す向きと除く向きで見る。分岐は同じ（行の等しさ）で、C05 とも同じ OU。3つは1つの表のテストにまとめられる（まとめる候補）。
+- C06 と C07 は、方法の集まりが変わると別の行として扱われることを、足す向きと除く向きで見る。分岐は同じ（行の等しさ）で、C05 とも同じ OU。3つは1つの表のテストにまとめられる（まとめる候補）。 残した（まとめない）: 段4では構造の検査に手を付けないため。
 - PUBLIC の口の実際の応答（ログインなしで 200）は、各機能の IT（`ProblemTypePageIT`・`AppearanceApiIT` など）が確かめる。

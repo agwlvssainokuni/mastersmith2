@@ -20,7 +20,6 @@
 | `backend/src/test/java/cherry/mastersmith/auth/repository/LoginAttemptStateRepositoryTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/repository/RefreshTokenRepositoryIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/AccessTokenServiceTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/auth/service/AuthProblemTypeCatalogTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/AuthPropertiesDefaultsTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/AuthSettingsIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/FailureResetPortIT.java` | [IT] |
@@ -40,10 +39,7 @@
 | `backend/src/test/java/cherry/mastersmith/auth/web/AccessTokenApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/web/AccessTokenAuthenticationProviderTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/web/AuthEventsIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/auth/web/AuthLockTimeoutLeakIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/auth/web/AuthProblemTypesIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/auth/web/AuthSecretLeakIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/auth/web/AuthSuspensionSecretLeakIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/auth/web/AuthSecretLeakIT.java` | [IT]（段4で、もとの `AuthSecretLeakIT`・`AuthSuspensionSecretLeakIT`・`AuthLockTimeoutLeakIT` の3クラスを、`Flow`・`Suspension`・`LockTimeout` の組（`@Nested`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/auth/web/ClientInfoTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/web/ConcurrentLoginAuditIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/web/LoginApiIT.java` | [IT] |
@@ -55,6 +51,8 @@
 | `backend/src/test/java/cherry/mastersmith/auth/web/TokenApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/web/TokenAuthenticationEntryPointTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/web/WebSecretTypesTest.java` | [Unit] |
+| `backend/src/test/java/cherry/mastersmith/ProblemTypeCatalogsTest.java` | [Unit]（段4で作った、機能をまたぐ問題の種類の表。もとの `AuthProblemTypesTest#bilingual` と `AuthProblemTypeCatalogTest` をまとめた。auth の行だけをこの PCL に置く） |
+| `backend/src/test/java/cherry/mastersmith/common/error/web/ProblemTypePageIT.java` | [IT]（段4で、もとの `AuthProblemTypesIT` を表 `#featureProblemTypesArePublished` にまとめた。auth の行だけをこの PCL に置く） |
 
 ## 表の目次
 
@@ -92,17 +90,17 @@
 
 ## 重複候補の要約
 
-この PCL 全体（31 枚の表・306 列）で、変換メモに「重複候補」として挙げた組は 68 件です（重複の無い表は 4 枚）。段3（重複を消す）で、そのうち 2 件の列を消し、2 件の列の一部（ログインの段）を消しました（下の「消した・残した」）。多くは「単体テストと結合テストで同じ組を見るが、結合テストに固有の価値がある」もので、決まりで必要なテスト（認証の失敗の場合・SecretLeakIT・性質ベースのテスト・Pg-IT・不具合の回帰）はまとめる候補にとどめています。目立つものは次のとおりです。
+この PCL 全体（31 枚の表・306 列）で、変換メモに「重複候補」として挙げた組は 68 件です（重複の無い表は 4 枚）。段3（重複を消す）で、そのうち 2 件の列を消し、2 件の列の一部（ログインの段）を消しました（下の「消した・残した」）。多くは「単体テストと結合テストで同じ組を見るが、結合テストに固有の価値がある」もので、決まりで必要なテスト（認証の失敗の場合・SecretLeakIT・性質ベースのテスト・Pg-IT・不具合の回帰）はまとめる候補にとどめています。段4（重複をまとめる）で、アプリをそれぞれ起こしていた3つの SecretLeakIT を `AuthSecretLeakIT` の組（`@Nested`）にまとめ（アプリの起動が3回から1回になった）、データだけが違う同じ形のテスト（`TokenAuthenticationExceptionTest` の2つ・`TokenExpiryTest` の2つ・`LoginServiceTest` の停止の4つ）を、それぞれ引数の組の表（`@ParameterizedTest`）にした。流れるケースの数は変わらない。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（日英の文言・一覧が定義をそのまま返すこと・登録簿に重ならずに集まること）をルートのパッケージの `ProblemTypeCatalogsTest` の auth の行に、説明ページの IT（もとの `AuthProblemTypesIT`）を `ProblemTypePageIT#featureProblemTypesArePublished`（common）の行にまとめた（列は消していない。表の変換メモを参照）。各表の変換メモの「まとめる候補」40 件のうち 6 件をまとめ、ほかの 34 件は、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・同じ準備で別の確認事項を見る組・構造の検査・回帰のテストのため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
 
 1. 消した: `LoginAttemptStateRepositoryIT#lockTimeout`（残す側は `#heldByAnotherConnectionThrowsValueFreeException`。どちらも行を持たれて約 3 秒で値を含まない例外になる同じ経路で、残す側は文言も見る）。
 2. 同じ層・同じ準備: `LoginServiceTest#locks` と `#countsOnAfterResume`（有効な利用者・失敗 4・不一致でロック。後者は停止を経ていない）。`#mismatch`・`#eventFields`・`#barrierAfterRealUserLock` も同じ準備で、観点だけが違う。
-3. 同じ規則の二重の構造の検査: `AuthBoundaryArchitectureTest#userDoesNotDependOnAuth`（と `#noDependencyOnAudit` の user の側）は `UserBoundaryArchitectureTest#dependsOnlyOnCommon` と同じ規則（境界のテストは決まりで足す方針のため、まとめる候補）。
+3. 同じ規則の二重の構造の検査: `AuthBoundaryArchitectureTest#userDoesNotDependOnAuth`（と `#noDependencyOnAudit` の user の側）は `UserBoundaryArchitectureTest#dependsOnlyOnCommon` と同じ規則（境界のテストは決まりで足す方針のため、まとめる候補）。 段4でも残した（まとめない）: 段4では構造の検査（ArchUnit）に手を付けない。
 4. 3層で重なる確認: アクセストークンの期限の境界（`TokenExpiryTest`・`AccessTokenServiceTest`・`AccessTokenApiIT`）、リフレッシュトークンの同時の更新（`RefreshTokenRepositoryIT#concurrentRevoke`・`TokenRefreshServiceTest#lostRace`・`RefreshConcurrencyIT`）。
-5. 同じ流れの確かめが2つの SecretLeakIT にある: `AuthSecretLeakIT` と `AuthSuspensionSecretLeakIT`（ログイン・失敗・更新でログに秘密が出ない）。どちらもアプリを起動するため時間がかかる（決まりで必要なため、まとめる候補）。
+5. まとめた: 同じ流れの確かめが2つの SecretLeakIT にあった（もとの `AuthSecretLeakIT` と `AuthSuspensionSecretLeakIT`。ログイン・失敗・更新でログに秘密が出ない）。段4で、もとの `AuthLockTimeoutLeakIT` とあわせて `AuthSecretLeakIT` の組（`Flow`・`Suspension`・`LockTimeout`）にまとめ、初期管理者と TRACE を付けたアプリをクラスの始めに1つ起こして使い回す。TRACE の確かめは3つとも残した。
 6. ログインの応答の user の6項目: `LoginApiIT#success` と `LoginResponsePreferencesIT#responsesCarryTheFourValues`（同じ層）。
-7. 停止中の利用者の拒否: `SuspendedUserAuthenticationIT` の2つ（`#everyEntryRejects`（今は `#tokenEntriesRejectWithoutAudit`）と `#responsesAreIndistinguishable`）のログインの段を消した（残す側は `LoginApiIT#suspendedLoginsAreIndistinguishable` と `SuspendedUserAuthenticationIT#resumeAcceptsAgain`）。トークンの更新とアクセストークンの認証の段は、停止の判定の決まりの裏付けのため残した。残る2つと `LoginServiceTest` の停止の4列はまとめる候補。
-8. 消した: `AuthLockTimeoutLeakIT#infoLevel`（残す側は同じクラスの `#traceLevel`。本体にログの水準で分かれる経路は無く、TRACE の出力は INFO の行をすべて含む）。
-9. 残した: `LoginApiIT#success` の user の確かめ（`LoginResponsePreferencesIT#responsesCarryTheFourValues` と管理者の印の値が違う）。境界のテストの二重の規則（3.）は、全体の `ArchitectureTest` の規則に含まれないため残した。
+7. 停止中の利用者の拒否: `SuspendedUserAuthenticationIT` の2つ（`#everyEntryRejects`（今は `#tokenEntriesRejectWithoutAudit`）と `#responsesAreIndistinguishable`）のログインの段を消した（残す側は `LoginApiIT#suspendedLoginsAreIndistinguishable` と `SuspendedUserAuthenticationIT#resumeAcceptsAgain`）。トークンの更新とアクセストークンの認証の段は、停止の判定の決まりの裏付けのため残した。残る2つと `LoginServiceTest` の停止の4列はまとめる候補。 段4で、`LoginServiceTest` の停止の4列（C13〜C15・C17）は、データ（パスワードの一致・失敗の数・ロック）だけが違う同じ形のため1つの表（`#suspendedUserIsRejected`）にまとめた。`SuspendedUserAuthenticationIT` の残る2つは残した（まとめない）: 同じ準備で別の確認事項を見るテストで、1つのメソッドにすると流れるケースの数が減るため。
+8. 消した: `AuthLockTimeoutLeakIT#infoLevel`（残す側は同じクラスの `#traceLevel`。段4で `AuthSecretLeakIT.LockTimeout#traceLevel` にまとめた。本体にログの水準で分かれる経路は無く、TRACE の出力は INFO の行をすべて含む）。
+9. 残した: `LoginApiIT#success` の user の確かめ（`LoginResponsePreferencesIT#responsesCarryTheFourValues` と管理者の印の値が違う）。境界のテストの二重の規則（3.）は、全体の `ArchitectureTest` の規則に含まれないため残した。 段4でも残した（まとめない）: 管理者と一般の利用者で IN が違い、どちらも他方に含まれない。境界のテストは段4では手を付けない。
 
 ## 表
 
@@ -115,7 +113,7 @@
 | IN | IN-1.1 | └ AuthProblemTypes.all() の一覧 | ◯ | ◯ |   |   |   |   |   |   |   |
 | IN | IN-1.2 | └ AUTHENTICATION_FAILED の説明（英語） |   |   | ◯ |   |   |   |   |   |   |
 | IN | IN-1.3 | └ カタログ（AuthProblemTypeCatalog）単独 |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-1.4 | └ 共通のカタログと並べた登録簿（ProblemTypeRegistry） |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-1.4 | └ 共通とすべての機能のカタログを並べた登録簿（ProblemTypeRegistry。アプリの起動時と同じ一覧） |   |   |   |   | ◯ |   |   |   |   |
 | IN | IN-1.5 | └ 説明ページの API（`GET /api/problems/<slug>`） |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |
 | IN | IN-2 | **[slug（IT の引数）]** |   |   |   |   |   |   |   |   |   |
 | IN | IN-2.1 | └ authentication-failed |   |   |   |   |   | ◯ |   |   |   |
@@ -129,31 +127,33 @@
 | OU | OU-1.1 | └ 4種類が決まった順で、code と状態コード（401・401・401・403）の組になる | ◯ |   |   |   |   |   |   |   |   |
 | OU | OU-1.2 | └ 説明ページの応答が 200 で、code と status が定義どおり |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |
 | OU | OU-2 | **[文言]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ すべての種類が日英の title・日本語の description・resolution を持つ |   | ◯ |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ すべての種類が日英の title・description・resolution を持つ |   | ◯ |   |   |   |   |   |   |   |
 | OU | OU-2.2 | └ ログインの失敗の説明に、理由（ロック・存在しない）を含めない |   |   | ◯ |   |   |   |   |   |   |
 | OU | OU-2.3 | └ 説明ページの title が日本語の決まった文言 |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |
 | OU | OU-2.4 | └ 説明ページの title が英語の決まった文言 |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-2.5 | └ 説明ページの日本語の description にパス（/api/）が無く、英語に resolution がある |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-2.6 | └ どの文言にも値の差し込みの印（`{`・`%s`・`@`）が無い |   | ◯ |   |   |   |   |   |   |   |
 | OU | OU-3 | **[カタログと登録簿]** |   |   |   |   |   |   |   |   |   |
 | OU | OU-3.1 | └ カタログが AuthProblemTypes.all() と同じ並びを返す |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-3.2 | └ 登録簿の件数が共通の種類＋4で、code が共通の種類と重ならない |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-3.3 | └ slug で ORIGIN_NOT_ALLOWED を引ける |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-3.2 | └ 登録簿が例外にならず（code・slug が共通とほかの機能の種類と重ならない）、共通の種類と auth の4種類（登録の順）をすべて持つ |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-3.3 | └ 4種類とも code と slug（code の小文字とハイフン。ORIGIN_NOT_ALLOWED の origin-not-allowed を含む）で引ける |   |   |   |   | ◯ |   |   |   |   |
 
 #### 2. 列とテストの対応表
 - C01: `AuthProblemTypesTest#codesAndStatuses` [Unit]
-- C02: `AuthProblemTypesTest#bilingual` [Unit]
+- C02: `ProblemTypeCatalogsTest#textsInBothLanguages`（auth） [Unit]
 - C03: `AuthProblemTypesTest#noReasonInFailure` [Unit]
-- C04: `AuthProblemTypeCatalogTest#returnsAll` [Unit]
-- C05: `AuthProblemTypeCatalogTest#noClash` [Unit]
-- C06: `AuthProblemTypesIT#published`（authentication-failed） [IT] — 日本語と英語の2回の要求を1列にした
-- C07: `AuthProblemTypesIT#published`（authentication-required） [IT]
-- C08: `AuthProblemTypesIT#published`（refresh-failed） [IT]
-- C09: `AuthProblemTypesIT#published`（origin-not-allowed） [IT]
+- C04: `ProblemTypeCatalogsTest#catalogReturnsTheDefinitions`（auth） [Unit]
+- C05: `ProblemTypeCatalogsTest#registryCollectsItWithEveryOtherCatalog`（auth） [Unit]
+- C06: `ProblemTypePageIT#featureProblemTypesArePublished`（authentication-failed） [IT] — 日本語と英語の2回の要求を1列にした
+- C07: `ProblemTypePageIT#featureProblemTypesArePublished`（authentication-required） [IT]
+- C08: `ProblemTypePageIT#featureProblemTypesArePublished`（refresh-failed） [IT]
+- C09: `ProblemTypePageIT#featureProblemTypesArePublished`（origin-not-allowed） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01（Unit）と C06〜C09（IT）は code と状態コードの組が重なる。IT は説明ページの配線と日英の文言の中身まで確かめるため価値の差がある。C01 を残して IT の code・status の確認を外す必要はない（安い確認のため）。
-- 重複候補: C02（全種類が日英の文言を持つ）と C06〜C09（日英の title の実際の文言）は一部が重なる。C02 は description・resolution も見るため、まとめる候補にとどめる。
-- C05 の「重ならない」は登録簿の件数（共通＋4）から読んだ。登録簿が重なりで失敗するかどうかは、このテストからは言い切れない [要確認: ProblemTypeRegistry が code の重なりで例外を投げるか]。
-- 同じ形の「問題の種類」の表は access.md にもある（AccessProblemTypes）。機能ごとのカタログは決まり（team.md の Code Style）で必要なため、まとめる候補にもしない。
+- 残した（まとめない）: C02（全種類が日英の文言を持つ）と C06〜C09（日英の title の実際の文言）は一部が重なる。C02 は description・resolution も見るため、まとめる候補にとどめる。 段4の理由: 層が違い（Unit と IT）、どちらも他方に含まれない（データだけが違う同じ形のテストではない）。それぞれは、機能をまたぐ同じ形の表にまとめた（下の「まとめた」）。
+- C05 の「重ならない」は、段4の前は登録簿の件数（共通＋4）から読んでいた。段4の後は、すべての一覧を集めた登録簿が例外にならないことで確かめる（`ProblemTypeRegistry` は code・slug の重なりで IllegalStateException を投げる。`ProblemTypeRegistryTest`（common.md）が確かめる）。
+- まとめた: 同じ形の「問題の種類」の表は access.md にもある（AccessProblemTypes）。機能ごとのカタログは決まり（team.md の Code Style）で必要なため、まとめる候補にもしない。段4で、機能ごとのカタログとその確かめは残したまま、機能ごとに同じ形だった C02（日英の文言）・C04（一覧が定義をそのまま返す）・C05（ほかの一覧と重ならない）を、ルートのパッケージの `ProblemTypeCatalogsTest` の3つの表（`@ParameterizedTest`。access・auth・businessdata・group・role・user・useradmin の一覧を引数の組にした）の auth の行にまとめた。C02 には、ほかの機能が持っていた確かめ（英語の description・resolution の日英・値の差し込みの印が無い（OU-2.6））が加わった。C06〜C09 は、同じ起動の構成で access の2行を確かめていたクラスとあわせて、`ProblemTypePageIT`（common）の表 `#featureProblemTypesArePublished` の行にまとめた（文脈の起動が3回から1回になった）。access の行と同じ確かめ（OU-2.5）が加わった。流れるケースの数は変わらない。code と状態コードの組（C01）と、ログインの失敗の説明に理由を含めない決まり（C03）は auth に固有の確かめとして `AuthProblemTypesTest` に残した。
 
 
 ### LockPolicy（ログインの失敗の数とロックの判定）
@@ -204,7 +204,7 @@
 - C12: `LockPolicyTest#rejectsInvalid`（失敗の数が負） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 と C01、C07 と C02、C08 と C03、C09・C10 と C04 は、性質ベースのテストの具体例。性質ベースのテストは決まりで必要なため、Unit 側の具体例をまとめる候補（消す候補ではない）。具体例は「解除ちょうど」の境界を名指しで残す価値がある。
+- 残した（まとめない）: C06 と C01、C07 と C02、C08 と C03、C09・C10 と C04 は、性質ベースのテストの具体例。性質ベースのテストは決まりで必要なため、Unit 側の具体例をまとめる候補（消す候補ではない）。具体例は「解除ちょうど」の境界を名指しで残す価値がある。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 同じ判定はサービスの単体テスト（LoginServiceTest）と結合テスト（LoginApiIT・LoginAttemptStateRepositoryIT）でも通る。そちらの表を参照。
 
 
@@ -251,8 +251,8 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 と C02 は IN が違う（行なし・失敗 0 の行）が OU が同じ。入力の場合分けとしては別のため、消す候補にはしない。
-- 重複候補: C05 と C06 は「解除の時刻ちょうど」と「より前」で同じ OU。境界の確認として C05 は残す価値があり、C06 は C12（Prop）に含まれる。C06 はまとめる候補。
-- C12（Prop）は C02〜C08 の一般化。性質ベースのテストは決まりで必要なため、Unit 側を境界の代表例に絞るまとめる候補。
+- 残した（まとめない）: C05 と C06 は「解除の時刻ちょうど」と「より前」で同じ OU。境界の確認として C05 は残す価値があり、C06 は C12（Prop）に含まれる。C06 はまとめる候補。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 残した（まとめない）: C12（Prop）は C02〜C08 の一般化。性質ベースのテストは決まりで必要なため、Unit 側を境界の代表例に絞るまとめる候補。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 
 
 ### RefreshTokenValues（リフレッシュトークンの値の生成とハッシュ）
@@ -282,7 +282,7 @@
 - C05: `RefreshTokenValuesTest#knownHash` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03・C04 は C05（既知の SHA-256 との一致）から導ける性質で、まとめる候補（C05 が通れば決定性と32バイトは保証される。違う値で違うハッシュは SHA-256 の性質）。
+- 残した（まとめない）: C03・C04 は C05（既知の SHA-256 との一致）から導ける性質で、まとめる候補（C05 が通れば決定性と32バイトは保証される。違う値で違うハッシュは SHA-256 の性質）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 
 
 ### 秘密・個人の値を持つ型の文字列の形（toString）
@@ -329,8 +329,8 @@
 - C11: `WebSecretTypesTest#currentUserResponse` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C10 と C11 は CurrentUserResponse の伏せ字が重なる（C10 は入れ子の形、C11 は単独）。C10 はアクセストークンの伏せ字が主のため、まとめる候補にとどめる。
-- 重複候補: 型ごとに対象が違うため、同じ IN・OU の組は無い。ログに値が出ないことの結合の確かめは AuthSecretLeakIT・AuthSuspensionSecretLeakIT・AuthLockTimeoutLeakIT（別の表）が受け持つ。SecretLeakIT は決まりで必要なため、Unit 側との重なりはまとめる候補にもしない。
+- 残した（まとめない）: C10 と C11 は CurrentUserResponse の伏せ字が重なる（C10 は入れ子の形、C11 は単独）。C10 はアクセストークンの伏せ字が主のため、まとめる候補にとどめる。 段4の理由: 確かめる型の形（入れ子と単独）と見る値が違い、どちらも他方に含まれない。データだけが違う同じ形のテストではない。
+- 重複候補: 型ごとに対象が違うため、同じ IN・OU の組は無い。ログに値が出ないことの結合の確かめは AuthSecretLeakIT（段4でもとの3クラスを `Flow`・`Suspension`・`LockTimeout` の組にまとめた。別の表）が受け持つ。SecretLeakIT は決まりで必要なため、Unit 側との重なりはまとめる候補にもしない。
 
 
 ### TokenAuthenticationException・TokenFailureReason（トークンの認証の失敗）
@@ -348,8 +348,7 @@
 | OU | OU-1 | **[例外の中身]** |   |   |   |   |   |   |   |   |   |
 | OU | OU-1.1 | └ reason と getMessage が理由の名前 | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |
 | OU | OU-1.2 | └ Spring の AuthenticationException の一種 |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-1.3 | └ OAuth2 の誤りの code が invalid_token、説明が理由の名前、uri なし |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-1.4 | └ OAuth2 の誤りの code が invalid_token、説明が理由の名前 |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-1.3 | └ OAuth2 の誤りの code が invalid_token、説明が理由の名前、uri なし |   |   |   |   |   |   | ◯ | ◯ |   |
 | OU | OU-2 | **[列挙]** |   |   |   |   |   |   |   |   |   |
 | OU | OU-2.1 | └ 5つの理由が決まった順で並ぶ |   |   |   |   |   |   |   |   | ◯ |
 
@@ -360,13 +359,13 @@
 - C04: `TokenAuthenticationExceptionTest#carriesReason`（USER_NOT_FOUND） [Unit]
 - C05: `TokenAuthenticationExceptionTest#carriesReason`（USER_SUSPENDED） [Unit]
 - C06: `TokenAuthenticationExceptionTest#isAuthenticationException` [Unit]
-- C07: `TokenAuthenticationExceptionTest#errorContents` [Unit]
-- C08: `TokenAuthenticationExceptionTest#suspendedUserError` [Unit]
+- C07: `TokenAuthenticationExceptionTest#errorContents（TOKEN_INVALID）` [Unit]
+- C08: `TokenAuthenticationExceptionTest#errorContents（USER_SUSPENDED）` [Unit]
 - C09: `TokenAuthenticationExceptionTest#fiveReasons` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C08 と C07 は理由だけが違い、確かめる形（invalid_token と説明）は同じ。C08 は uri を見ないだけの部分集合。停止の理由は決まり（利用者の状態の判定）に関わる失敗の場合のため、まとめる候補にとどめる。
-- 重複候補: C08 の説明の確認は C05 の getMessage と同じ理由の名前を見る。層も同じで、C07 と1つの引数化したテストにまとめる候補。
+- まとめた: C07（TOKEN_INVALID）と C08（USER_SUSPENDED）は理由だけが違う同じ形のため、段4で1つの表（`#errorContents`、`@EnumSource` の2つの理由）にした。C08 も uri が無いことを見るようになったため、OU-1.4 の行（uri を見ない形）を外し、C08 の ◯ を OU-1.3 に移した。停止の理由（決まりに関わる失敗の場合）の行は残した。
+- まとめた: C08 と C07 は上のとおり1つの表にした。C05 の getMessage の確かめ（`#carriesReason`）とは確かめる口（getMessage と OAuth2 の誤り）が違うため、残した（まとめない）。
 
 
 ### TokenExpiry（トークンの有効期限の判定）
@@ -388,14 +387,14 @@
 
 #### 2. 列とテストの対応表
 - C01: `TokenExpiryTest#equivalentToIsBefore` [Prop]
-- C02: `TokenExpiryTest#accessTokenBoundary`（4分59秒） [Unit]
-- C03: `TokenExpiryTest#accessTokenBoundary`（5分ちょうど） [Unit]
-- C04: `TokenExpiryTest#refreshTokenBoundary`（1秒前） [Unit]
-- C05: `TokenExpiryTest#refreshTokenBoundary`（ちょうど） [Unit]
+- C02: `TokenExpiryTest#expiryBoundary（access token, 5 minutes）`（4分59秒） [Unit]
+- C03: `TokenExpiryTest#expiryBoundary（access token, 5 minutes）`（5分ちょうど） [Unit]
+- C04: `TokenExpiryTest#expiryBoundary（refresh token, 24 hours）`（1秒前） [Unit]
+- C05: `TokenExpiryTest#expiryBoundary（refresh token, 24 hours）`（ちょうど） [Unit]
 - C06: `TokenExpiryTest#afterExpiry` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02・C04 と C03・C05 は、どちらも「期限の1秒前は有効、ちょうどは無効」で、判定の関数から見ると同じ組（期限の長さだけが違う）。片方の組をまとめる候補。C06 は C01（Prop）に含まれ、境界でもないため、まとめる候補。
+- まとめた: C02・C03（アクセストークン）と C04・C05（リフレッシュトークン）は、期限の長さだけが違う同じ形のため、段4で1つの表（`#expiryBoundary`、`@MethodSource` の2つの行。期限の1秒前と期限ちょうど）にした。残した（まとめない）: C06 は C01（Prop）に含まれるが、片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - C01 は性質ベースのテストで決まりで必要。
 
 
@@ -522,9 +521,9 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C13（`LoginAttemptStateRepositoryIT#lockTimeout`。同じプールの別のトランザクションが行を持つ）（残す側は C16）。排他を持つ側が違っても、本体は同じ経路（`tryLockForUpdate` が排他の失敗を受けて Busy にし、`lockForUpdate` が値を含まない例外にする）を通り、C16 が同じ例外の種類・原因なし・約 3 秒に加えて文言も確かめる。
-- 重複候補: C07・C08（Unit）と C18・C19（IT）は同じ組。IT は実際の H2 の FOR UPDATE を通すため価値がある。Unit 側はモックの戻り値をそのまま返すことの確認で、まとめる候補。
+- 残した（まとめない）: C07・C08（Unit）と C18・C19（IT）は同じ組。IT は実際の H2 の FOR UPDATE を通すため価値がある。Unit 側はモックの戻り値をそのまま返すことの確認で、まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C01〜C05 は例外の種類ごとの引数化で、同じ OU。種類ごとの写しの確かめのため残してよい。
-- C10 のログの確かめは、AuthLockTimeoutLeakIT（実際の上限切れでログに値が出ない）と目的が重なる。SecretLeak 系は決まりで必要なため、まとめる候補にとどめる。
+- 残した（まとめない）: C10 のログの確かめは、AuthLockTimeoutLeakIT（実際の上限切れでログに値が出ない）と目的が重なる。SecretLeak 系は決まりで必要なため、まとめる候補にとどめる。 段4の理由: 層（Unit のログの部品と、実際の上限切れの IT）が違い、SecretLeakIT は決まりで要る。（AuthLockTimeoutLeakIT は段4で `AuthSecretLeakIT.LockTimeout` にまとめた。）
 
 
 ### LoginAttemptStateRepository（ダミーの行・明示の更新・作成・まとめての読み取り）
@@ -613,7 +612,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02（続けての無効化）と C03（同時の無効化）は、条件付きの更新が1回だけ効くという同じ性質を確かめる。C03 は同時性を見るため価値がある。C02 は時刻が1回目のままであることも見るため、両方残してよい。
-- 重複候補: C06 と C08 は「全部の無効化」の性質が一部重なる（C08 は2回目の差分だけ）。C08 は C06 の部分集合に近く、まとめる候補。
+- 残した（まとめない）: C06 と C08 は「全部の無効化」の性質が一部重なる（C08 は2回目の差分だけ）。C08 は C06 の部分集合に近く、まとめる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - C05 は定数の値を見るだけで、`RefreshTokenCleanupJobTest`（別の表）が上限を使うかどうかとは別。DB を起動する必要がない確認を IT に置いている [要確認: Unit に移せる]。
 - 同じ無効化の流れは RefreshTokenRevocationServiceIT・RefreshConcurrencyIT（別の表）でも通る。
 
@@ -671,7 +670,7 @@
 | OU | OU-4 | **[ログ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | OU | OU-4.1 | └ ロックしたときに INFO を1件、利用者の ID だけでメールアドレスを含まない |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | OU | OU-4.2 | └ 重複キーのときに DEBUG を1件（利用者の ID） |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-4.3 | └ 何も出さない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-4.3 | └ 何も出さない |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   | ◯ |   |   |   |   |   |   |   |   |   |   |
 | OU | OU-5 | **[待ち合わせの点（LoginAttemptBarrier）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | OU | OU-5.1 | └ 本物の利用者の行の排他の直後、書き込みの前に1回通る |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
 | OU | OU-5.2 | └ ダミーの行・行なしでは通らない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
@@ -697,11 +696,11 @@
 - C10: `LoginServiceTest#duplicateRowIsExisting` [Unit]
 - C11: `LoginServiceTest#missingRowFirstFailure` [Unit]
 - C12: `LoginServiceTest#rowStillMissing` [Unit]
-- C13: `LoginServiceTest#suspendedWithCorrectPassword` [Unit]
-- C14: `LoginServiceTest#suspendedWithWrongPassword` [Unit]
-- C15: `LoginServiceTest#suspendedAndLocked` [Unit]
+- C13: `LoginServiceTest#suspendedUserIsRejected（correct password）` [Unit]
+- C14: `LoginServiceTest#suspendedUserIsRejected（wrong password）` [Unit]
+- C15: `LoginServiceTest#suspendedUserIsRejected（correct password while locked）` [Unit]
 - C16: `LoginServiceTest#suspendedWithoutRow` [Unit]
-- C17: `LoginServiceTest#suspendedLoginAttemptsDoNotIncreaseTheFailureCount` [Unit]
+- C17: `LoginServiceTest#suspendedUserIsRejected（wrong password one below the threshold）` [Unit]
 - C18: `LoginServiceTest#countsOnAfterResume` [Unit] — 停止を解いた後の状態を「失敗 4 の行」で表す
 - C19: `LoginServiceTest#barrierAfterRealUserLock` [Unit]
 - C20: `LoginServiceTest#noBarrierForDummyOrMissingRow` [Unit] — 存在しない利用者と行なしの2つの場合を1列にした
@@ -714,11 +713,11 @@
 - C27: `LoginConcurrencyIT#fiveFirstFailuresLock` [IT] — 5本の失敗とその後の正しいパスワードの一連の流れを1列にした
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03（locks）と C18（countsOnAfterResume）は同じ IN（有効・不一致・失敗 4）で、OU も「しきい値でロック」が重なる。違いは C03 がログ、C18 が出来事の理由を見る点だけ。C18 は「停止を解いた後」を名前にしているが、テストの準備は停止していない利用者の失敗 4 の行で、C03 と同じ。片方にまとめる候補（同じ層・同じ準備）。
-- 重複候補: C02（mismatch）・C07（eventFields）・C19（barrierAfterRealUserLock）は同じ IN（有効・不一致・失敗が少ない行あり）で、確かめる OU だけが違う。同じ準備を3回しているため、1つのテストにまとめる候補（確かめる観点は残す）。
-- 重複候補: C13・C14・C15 は停止中の利用者で、パスワードの一致・不一致・ロックの組を変えても OU が同じ（ACCOUNT_SUSPENDED・読んだ値をそのまま書く）。停止の判定の優先を確かめる組合せのため、認証の失敗の場合として決まりで必要。まとめる候補（引数化）にとどめる。
-- 重複候補: C17（停止中・失敗 4・不一致）は C14 と OU がほぼ同じで、しきい値の手前でもロックしないことを足す。C14 と引数化でまとめる候補。
-- 重複候補: C21（5本同時でロック）と C27（行なしで5本同時でロック）、C22 と C26（4本同時でロックしない）は、行の有無だけが違う。行の作り直しの同時性を確かめる別の場合のため、消す候補にはしない。C21・C22 は C26・C27 に含まれると見て、まとめる候補。
+- 残した（まとめない）: C03（locks）と C18（countsOnAfterResume）は同じ IN（有効・不一致・失敗 4）で、OU も「しきい値でロック」が重なる。違いは C03 がログ、C18 が出来事の理由を見る点だけ。C18 は「停止を解いた後」を名前にしているが、テストの準備は停止していない利用者の失敗 4 の行で、C03 と同じ。片方にまとめる候補（同じ層・同じ準備）。 段4の理由: 同じ準備で別の確認事項を見るテストで、どちらも他方に含まれない。1つのメソッドにすると流れるケースの数が減る。 片方を消す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではない。
+- 残した（まとめない）: C02（mismatch）・C07（eventFields）・C19（barrierAfterRealUserLock）は同じ IN（有効・不一致・失敗が少ない行あり）で、確かめる OU だけが違う。同じ準備を3回しているため、1つのテストにまとめる候補（確かめる観点は残す）。 段4の理由: 同じ準備で別の確認事項を見るテストで、どちらも他方に含まれない。1つのメソッドにすると流れるケースの数が減る。
+- まとめた: C13・C14・C15 は停止中の利用者で、パスワードの一致・不一致・ロックの組を変えても OU が同じ（ACCOUNT_SUSPENDED・読んだ値をそのまま書く）。段4で、C17 とあわせて1つの表（`#suspendedUserIsRejected`、`@MethodSource` の4つの行）にした。4つの行のすべてで、書き込みが読んだ値の1回だけであることと、ログを出さないこと（もとは C17 だけが見ていた OU-4.3）を確かめる。停止の判定の優先を確かめる組合せ（認証の失敗の場合）は全部残した。
+- まとめた: C17（停止中・失敗 4・不一致）は C14 と OU がほぼ同じで、しきい値の手前でもロックしないことを足す。段4で、C13〜C15 と同じ表の1行にした（書き込みが読んだ値の1回だけであることで、ロックの値を書かないことを確かめる）。
+- 残した（まとめない）: C21（5本同時でロック）と C27（行なしで5本同時でロック）、C22 と C26（4本同時でロックしない）は、行の有無だけが違う。行の作り直しの同時性を確かめる別の場合のため、消す候補にはしない。C21・C22 は C26・C27 に含まれると見て、まとめる候補。 段4の理由: 行の無い場合（C24・C26・C27）は Intent 260924-followup-fixes の FR2（行の無い利用者の同時の初めてのログインが内部の失敗になった不具合の直し）の確かめで、回帰のテストに当たるため、行のある場合と1つの表にしない。片方を消す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではない。
 - 重複候補: C01（Unit）と、ログインの API の表の成功の列（LoginApiIT）は、トークンの発行と LOGIN_SUCCEEDED が重なる。層が違い、IT は Cookie と応答の形まで見るため価値がある。
 - 停止中の利用者のログインは、API の層（SuspendedUserAuthenticationIT）でも確かめる。別の表を参照。
 
@@ -783,10 +782,10 @@
 - C13: `LoginResponsePreferencesIT#statementsAreNotIncreased` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 残した: C01（LoginApiIT#success）と C11（LoginResponsePreferencesIT#responsesCarryTheFourValues）の、ログインの応答の user の6項目の確かめ。C01 は管理者（admin が true）、C11 は一般の利用者（admin が false）で IN が違うため、C01 の user の確かめは C11 に含まれない（まとめる候補として段4へ）。
+- 残した: C01（LoginApiIT#success）と C11（LoginResponsePreferencesIT#responsesCarryTheFourValues）の、ログインの応答の user の6項目の確かめ。C01 は管理者（admin が true）、C11 は一般の利用者（admin が false）で IN が違うため、C01 の user の確かめは C11 に含まれない（まとめる候補として段4へ）。 段4でも残した（まとめない）: IN（管理者と一般の利用者）が違い、どちらも他方に含まれない。
 - 重複候補: C01（H2）と C02（PostgreSQL）は同じ IN・OU の組。Pg-IT は内部DB を PostgreSQL にした経路の決まりで必要なため、まとめる候補にもしない。C03 と C05、C06 の一部と C07 も同じ扱い。
-- 重複候補: C06 と C08 は、誤ったパスワードの経路を基準に、応答・SQL・照合の回数が同じことを確かめる同じ形（C08 は停止中の経路を足した版）。認証の失敗の場合として決まりで必要なため、まとめる候補（1つのテストで両方の経路を比べる）。
-- 重複候補: C09・C10 のロックの流れは、`LoginServiceTest`（Unit）の C03・C05 と `LoginConcurrencyIT`（IT）と重なる。API の層で Cookie と状態コードまで見る価値があり、決まりで必要な失敗の場合のためまとめる候補にとどめる。
+- 残した（まとめない）: C06 と C08 は、誤ったパスワードの経路を基準に、応答・SQL・照合の回数が同じことを確かめる同じ形（C08 は停止中の経路を足した版）。認証の失敗の場合として決まりで必要なため、まとめる候補（1つのテストで両方の経路を比べる）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。 C08 は C06 の比べ方に停止中の経路を足した形で、C06 を C08 に寄せると C06 の列が消える。
+- 残した（まとめない）: C09・C10 のロックの流れは、`LoginServiceTest`（Unit）の C03・C05 と `LoginConcurrencyIT`（IT）と重なる。API の層で Cookie と状態コードまで見る価値があり、決まりで必要な失敗の場合のためまとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C13 の SQL の並びの確かめと C06・C08 の SQL の並びは、成功と失敗で別の経路のため重複ではない。
 - C08 は、利用停止の表（`SuspendedUserAuthenticationIT`）の C01・C02 から消したログインの段を受け持つ（停止中のログインの拒否を API で確かめるのはこの列）。
 
@@ -854,8 +853,8 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02（Unit の1秒前）と C01（Unit の成功）は、期限の前で成功という同じ組。C02 は境界の確認として残し、C01 は無効化の時刻と発行の確認として残す。消す候補は無い。
-- 重複候補: C03（Unit の期限ちょうど）と C14（IT）、C05 と C10 の一部（前の Cookie の再使用は使用済み）、C07 と C12 は、層が違う同じ組。IT は Cookie を消す指示と状態コードまで見るため価値がある。Unit 側はまとめる候補。
-- 重複候補: C04（Unit の無効化に負ける）と C19（IT の同時の2本）は同じ性質。IT は実際の DB の条件付きの更新で確かめるため価値がある。`RefreshTokenRepositoryIT#concurrentRevoke`（DB の層）も同じ性質で、3層で重なる。RefreshConcurrencyIT は3回繰り返す分だけ時間がかかるため、DB の層とまとめる候補。
+- 残した（まとめない）: C03（Unit の期限ちょうど）と C14（IT）、C05 と C10 の一部（前の Cookie の再使用は使用済み）、C07 と C12 は、層が違う同じ組。IT は Cookie を消す指示と状態コードまで見るため価値がある。Unit 側はまとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 残した（まとめない）: C04（Unit の無効化に負ける）と C19（IT の同時の2本）は同じ性質。IT は実際の DB の条件付きの更新で確かめるため価値がある。`RefreshTokenRepositoryIT#concurrentRevoke`（DB の層）も同じ性質で、3層で重なる。RefreshConcurrencyIT は3回繰り返す分だけ時間がかかるため、DB の層とまとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C10（H2）と C11（PostgreSQL）、C12 と C13、C16 と C18 は、内部DB の種類だけが違う同じ組。Pg-IT は決まりで必要なため、まとめる候補にもしない。
 - 重複候補: C16 の Origin の確かめは、OriginVerifierTest（Unit、別の表）と同じ組。IT は更新の API に検査がつながっていることを見るため価値がある。
 - C08（停止中）は SuspendedUserAuthenticationIT（別の表）でも API の層で確かめる。
@@ -915,7 +914,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C07（H2）と C08（PostgreSQL）は同じ組。Pg-IT は決まりで必要なため残す。
-- 重複候補: C02（Unit）と C10（IT）、C03 と C11、C04 と C13（2回目のログアウト）は、層が違う同じ組。IT は 204 を返す配線まで見るが、Unit 側の「出来事を出さない」は IT では見ていない。どちらも残す価値があり、まとめる候補にとどめる。
+- 残した（まとめない）: C02（Unit）と C10（IT）、C03 と C11、C04 と C13（2回目のログアウト）は、層が違う同じ組。IT は 204 を返す配線まで見るが、Unit 側の「出来事を出さない」は IT では見ていない。どちらも残す価値があり、まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C12（LogoutApiIT#otherBrowserKeepsWorking）と `TokenApiIT#otherBrowserKeepsWorking`（更新の表 C15）は、名前も形も同じで、操作（ログアウトか更新か）だけが違う。別の操作のため消す候補にはしない。
 - ログアウトの出来事が監査の行になることは、AuthEventsIT（別の表）で確かめる。
 
@@ -971,9 +970,9 @@
 - C18: `AccessTokenApiIT#expiryBoundary`（5分） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02・C03（Unit）と C17・C18（IT）は同じ期限の境界。さらに `TokenExpiryTest#accessTokenBoundary`（ドメインの表）も同じ境界で、3層で重なる。IT は保護された API の配線と 401 の応答を見るため価値がある。ドメインと Unit の片方はまとめる候補。
-- 重複候補: C04・C06・C07（Unit）と C14・C15・C16（IT）、C09 と C13 は、層が違う同じ組。IT は応答に値が出ないことと入口の理由のログも見る。認証の失敗の場合として決まりで必要なため、まとめる候補（Unit 側を絞る）にとどめる。
-- 重複候補: C03（期限ちょうど）と C10（正しい鍵の期限切れ）は同じ OU（TOKEN_EXPIRED）。C10 は期限から大きく過ぎた場合で、境界ではない。C10 はまとめる候補。
+- 残した（まとめない）: C02・C03（Unit）と C17・C18（IT）は同じ期限の境界。さらに `TokenExpiryTest#expiryBoundary（access token, 5 minutes）`（ドメインの表）も同じ境界で、3層で重なる。IT は保護された API の配線と 401 の応答を見るため価値がある。ドメインと Unit の片方はまとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 残した（まとめない）: C04・C06・C07（Unit）と C14・C15・C16（IT）、C09 と C13 は、層が違う同じ組。IT は応答に値が出ないことと入口の理由のログも見る。認証の失敗の場合として決まりで必要なため、まとめる候補（Unit 側を絞る）にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 残した（まとめない）: C03（期限ちょうど）と C10（正しい鍵の期限切れ）は同じ OU（TOKEN_EXPIRED）。C10 は期限から大きく過ぎた場合で、境界ではない。C10 はまとめる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - RS256 と別の鍵の HS256 は IT では確かめていない（Unit だけ）。
 
 
@@ -1027,8 +1026,8 @@
 - C11: `AccessTokenApiIT#suspendedUser` [IT] — 停止で 401、再開で 200 の流れを1列にした
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と C06 は同じ IN（停止中の一般の利用者）で、C06 は読み取りの回数を足しただけ。同じ層のため、C02 を C06 にまとめる候補。
-- 重複候補: C02（Unit）と C11（IT）、C04 と C09 は、層が違う同じ組。IT は入口の応答と、実際の DB の行を消した場合を見るため価値がある。停止中・存在しない利用者の拒否は決まり（利用者の状態の判定はサーバー側で）で必要なため、まとめる候補にとどめる。
+- 残した（まとめない）: C02 と C06 は同じ IN（停止中の一般の利用者）で、C06 は読み取りの回数を足しただけ。同じ層のため、C02 を C06 にまとめる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 残した（まとめない）: C02（Unit）と C11（IT）、C04 と C09 は、層が違う同じ組。IT は入口の応答と、実際の DB の行を消した場合を見るため価値がある。停止中・存在しない利用者の拒否は決まり（利用者の状態の判定はサーバー側で）で必要なため、まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C03（停止中の管理者・Unit）は、SuspendedUserAuthenticationIT#suspendedAdministrator（停止の表）と同じ組で層が違う。
 
 
@@ -1067,7 +1066,7 @@
 - C08: `TokenAuthenticationEntryPointTest#noTokenValue` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02〜C07 の理由のログは、`AccessTokenApiIT`（アクセストークンの発行と検証の表の C12〜C18 など）が入口のログを捕まえて同じ理由を確かめる。IT は実際のフィルターの並びで同じ入口に届くことを見るため価値がある。Unit 側は全理由を網羅する役目があり、まとめる候補にとどめる。
+- 残した（まとめない）: C02〜C07 の理由のログは、`AccessTokenApiIT`（アクセストークンの発行と検証の表の C12〜C18 など）が入口のログを捕まえて同じ理由を確かめる。IT は実際のフィルターの並びで同じ入口に届くことを見るため価値がある。Unit 側は全理由を網羅する役目があり、まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 
 
 ### OriginVerifier（送り元の確かめ）
@@ -1127,7 +1126,7 @@
 - C06: `RefreshCookiesTest#readsNothing`（関係のない Cookie） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と `LoginApiIT#success`・`PgAuthFlowIT#loginRefreshAndLogout`（ログインの表）は同じ Cookie の属性を見る。IT は実際の応答の Set-Cookie を見るため価値があるが、属性の網羅は Unit に任せて IT は Cookie があることだけにまとめる候補。
+- 残した（まとめない）: C01 と `LoginApiIT#success`・`PgAuthFlowIT#loginRefreshAndLogout`（ログインの表）は同じ Cookie の属性を見る。IT は実際の応答の Set-Cookie を見るため価値があるが、属性の網羅は Unit に任せて IT は Cookie があることだけにまとめる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C02 と `TokenApiIT#refreshRotates`・`LogoutApiIT#logsOut`（Max-Age=0 とパス）は層が違う同じ組。
 
 
@@ -1178,8 +1177,8 @@
 - C07: `SuspendedUserAuthenticationIT#noExtraQueries` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C02 は、停止の後の2つの入口（アクセストークン・更新）の拒否（OU-1.1・1.2）が重なる。C01 は監査、C02 は他の失敗との見分けのつかなさを足す。同じ準備を共有できるため、まとめる候補（決まりで必要な失敗の場合のため消す候補にはしない）。
-- 重複候補: C04（再開の後に誤ったパスワードで続けて数える）は、`LoginServiceTest#countsOnAfterResume`（Unit）と目的が同じ。Unit 側は実際には停止を経ていないため、IT が本物の確認になる。Unit 側をまとめる候補。
+- 残した（まとめない）: C01 と C02 は、停止の後の2つの入口（アクセストークン・更新）の拒否（OU-1.1・1.2）が重なる。C01 は監査、C02 は他の失敗との見分けのつかなさを足す。同じ準備を共有できるため、まとめる候補（決まりで必要な失敗の場合のため消す候補にはしない）。 段4の理由: 同じ準備で別の確認事項を見るテストで、どちらも他方に含まれない。1つのメソッドにすると流れるケースの数が減る。
+- 残した（まとめない）: C04（再開の後に誤ったパスワードで続けて数える）は、`LoginServiceTest#countsOnAfterResume`（Unit）と目的が同じ。Unit 側は実際には停止を経ていないため、IT が本物の確認になる。Unit 側をまとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C05 の再開の後の期限は、`AccessTokenApiIT#expiryBoundary`（期限の境界）と重なるが、停止と再開を挟む点が違う。
 - 消した: C01 のログインの段（ロック中で停止した利用者の正しい・誤ったパスワードのログインが 401 AUTHENTICATION_FAILED・トークンなし・監査に1件ずつ・失敗の数が 5 のまま）と、C02 のログインの段（停止中の正しいパスワードと、別の利用者の誤ったパスワードの応答が同じ）（残す側は `LoginApiIT#suspendedLoginsAreIndistinguishable`（ログインの表 C08）と C04）。本体は停止の判定をロックの判定より前に置き、停止中はロックの有無によらず同じ分岐（失敗回数とロックの期限を読んだ値のまま書き、`ACCOUNT_SUSPENDED` の出来事を出して `AUTHENTICATION_FAILED`）を通る。C08 は停止中・ロック中で停止の両方の応答が誤ったパスワードと同じこと（本文に停止の印もトークンも無い）と、SQL の並び（監査の追記を含む）と照合の回数を確かめ、失敗の数が変わらないことは C04 が確かめる。トークンの更新とアクセストークンの認証の段は、停止の判定の決まり（`project.md`）の裏付けのため残した。
 - 重複候補: C03（停止の列だけで更新が拒否）は、`TokenRefreshServiceTest#suspendedUser`（更新の表 C08）の IT 版。
@@ -1235,7 +1234,7 @@
 - C11: `RefreshTokenRevocationServiceIT#resumeDoesNotRestoreTokens` [IT] — 停止・再開・止め直しの一連の流れを1列にした
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03（Unit の 0 件）と C07（RevokeAllResult の 0）は同じ OU で、C03 は C07 の受け入れに頼る。まとめる候補。
+- 残した（まとめない）: C03（Unit の 0 件）と C07（RevokeAllResult の 0）は同じ OU で、C03 は C07 の受け入れに頼る。まとめる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C03（Unit）と C11 の止め直しの 0 件（IT）は「無効にできる行が無いと 0 件で成功」が重なる。IT は実際の DB の条件付きの更新を通すため価値がある。DB の層の同じ確認は `RefreshTokenRepositoryIT#revokeAllActiveWithoutActiveRows`（別の表）にもある。
 - 重複候補: C10（停止とまとめての無効化を確定）は、利用者の管理の停止の API の結合テスト（user の表）と重なる可能性がある [要確認: user・admin の側の停止の IT が同じ事後の状態を見ているか]。
 
@@ -1339,8 +1338,8 @@
 - C20: `FailureResetPortIT#completeCreatesNoRow` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 の見え方の判定は `LockViewTest`（ドメインの表）の C03〜C05 と重なる。サービスは時計と順番の受け渡しを見るため、判定の場合分けは LockViewTest に任せ、C01 は1件に絞るまとめる候補。
-- 重複候補: C06（Unit）と C18（IT）、C09 と C19、C14 と C20 は層が違う同じ組。IT は実際の行の排他と、行を作らないことを行の数で確かめるため価値がある。Unit 側はまとめる候補。
+- 残した（まとめない）: C01 の見え方の判定は `LockViewTest`（ドメインの表）の C03〜C05 と重なる。サービスは時計と順番の受け渡しを見るため、判定の場合分けは LockViewTest に任せ、C01 は1件に絞るまとめる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 残した（まとめない）: C06（Unit）と C18（IT）、C09 と C19、C14 と C20 は層が違う同じ組。IT は実際の行の排他と、行を作らないことを行の数で確かめるため価値がある。Unit 側はまとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C11（Busy）と C17（IT の Busy）は同じ OU を含むが、C17 は巻き戻しの形を見るため別の価値がある。
 
 
@@ -1431,7 +1430,7 @@
 - C10: `AuthSettingsIT#outOfRange`（コスト 32） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01・C02 と C05 は既定値の値（5分・24時間・5・30分）が重なる。C05 は実際に束ねられた値を見る（YAML の既定値を通る）ため、C01〜C03 と組み合わせると二重。C05 はアプリの起動が1回要るため、Unit 側で足りるならまとめる候補 [要確認: 束ねの配線を他の IT が確かめているか]。
+- 残した（まとめない）: C01・C02 と C05 は既定値の値（5分・24時間・5・30分）が重なる。C05 は実際に束ねられた値を見る（YAML の既定値を通る）ため、C01〜C03 と組み合わせると二重。C05 はアプリの起動が1回要るため、Unit 側で足りるならまとめる候補 [要確認: 束ねの配線を他の IT が確かめているか]。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - C07〜C10 は「例外が出る」だけを見ており、どの設定で止まったかは見ていない [要確認: 失敗の原因が狙いの設定か]。
 
 ### InitialAdminRescueListener（初期管理者の救済の知らせの受け手）
@@ -1502,9 +1501,9 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01（IT）と `LoginServiceTest#success`・`#eventFields`（LoginService の表）は出来事の種類と項目が重なる。IT は送り元・追跡の ID を実際の要求から取ることを見るため価値がある。
 - 重複候補: C02 は名前（three failure reasons）に対して、確かめているのはロックの1件だけ。USER_NOT_FOUND は C03、PASSWORD_MISMATCH は IT では確かめていない [要確認: テストの名前と中身の差]。C03 と `LoginServiceTest#unknownUser` は層が違う同じ組。
-- 重複候補: C04・C05 と `LogoutServiceTest#revokes`・`#unknown`（ログアウトの表）は層が違う同じ組。まとめる候補。
-- 重複候補: C07 は `SecretTypesTest#authenticationEventHidesEmail`（toString の表）と目的が近いが、C07 はメールアドレスではなくパスワードとトークンを見る。SecretLeak 系の IT とも重なり、まとめる候補。
-- 重複候補: C08 と C09 は同じ IN・OU で同時の数だけが違う（同じ層）。20 人はプールの上限に近い数を確かめる回帰のため、不具合の再現テストとして決まりで必要。まとめる候補（10 人を外す）にとどめる。
+- 残した（まとめない）: C04・C05 と `LogoutServiceTest#revokes`・`#unknown`（ログアウトの表）は層が違う同じ組。まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 残した（まとめない）: C07 は `SecretTypesTest#authenticationEventHidesEmail`（toString の表）と目的が近いが、C07 はメールアドレスではなくパスワードとトークンを見る。SecretLeak 系の IT とも重なり、まとめる候補。 段4の理由: 見る値（パスワードとトークン、メールアドレス）と層が違い、どちらも他方に含まれない。SecretLeakIT は決まりで要る。
+- 残した（まとめない）: C08 と C09 は同じ IN・OU で同時の数だけが違う（同じ層）。20 人はプールの上限に近い数を確かめる回帰のため、不具合の再現テストとして決まりで必要。まとめる候補（10 人を外す）にとどめる。 段4の理由: 不具合の再現のテスト（回帰）のため、まとめない。 10 人と 20 人を1つの表にしても流れるケースの数と行の数はほとんど変わらない。
 
 
 ### 認証の操作でログに秘密が出ないこと（SecretLeakIT）
@@ -1534,13 +1533,13 @@
 | OU | OU-2.4 | └ 3つとも 500 INTERNAL_ERROR で、本文に行の値が出ない |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `AuthSecretLeakIT#noSecretsInLog` [IT]
-- C02: `AuthSuspensionSecretLeakIT#noSecretsAndMaskedTypes` [IT]
-- C03: `AuthLockTimeoutLeakIT#traceLevel` [IT]
+- C01: `AuthSecretLeakIT.Flow#noSecretsInLog` [IT]
+- C02: `AuthSecretLeakIT.Suspension#noSecretsAndMaskedTypes` [IT]
+- C03: `AuthSecretLeakIT.LockTimeout#traceLevel` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C02 は、ログイン・失敗・更新の操作と OU-1.1・1.2 が重なる。C02 の説明にあるとおり、C01 は初期管理者の起動の確かめを兼ねるため変えない方針。機能ごとの SecretLeakIT は決まりで必要なため、まとめる候補（C02 に C01 の起動の確かめを寄せる）にとどめる。どちらもアプリを1回ずつ起動するため時間がかかる。
-- 消した: C04（`AuthLockTimeoutLeakIT#infoLevel`。既定の INFO で同じ上限切れを起こす）（残す側は C03）。本体（`backend/src/main`）にログの水準で分かれる経路（`isTraceEnabled` など）は無く、水準で変わるのは追跡の部品（`TraceAspect`）が TRACE のときに呼び出しを包んでログを足すことだけ（同じ例外をそのまま投げ直す）。C03 は INFO で出る行をすべて含む出力に同じ確かめ（OU-1.6・1.7・2.4）をする。C04 だけが見ていた「追跡の行が出ない」は既定の水準の確かめで、漏れの確かめではない。
+- まとめた: C01 と C02 は、ログイン・失敗・更新の操作と OU-1.1・1.2 が重なり、どちらも同じ形でアプリを1回ずつ起動していた。段4で、C03（もとの `AuthLockTimeoutLeakIT`。テストの部品を使わない Spring のテストの文脈）とあわせて、`AuthSecretLeakIT` の組（`Flow`・`Suspension`・`LockTimeout`）にまとめた。初期管理者と TRACE（auth・user・audit・dslmanage）を付けたアプリをクラスの始めに1つ起こして3つの組で使い回し、起動のログ（初期管理者の作成）はクラスの始めからの出力の全体として C01・C02 の確かめの範囲に入る。C03 はテストの間だけ `cherry.mastersmith` を TRACE にする（もとと同じ）。3つの確かめは中身を変えずに全部残した（C01 の初期管理者のメールアドレスは乱数にした）。
+- 消した: C04（もとの `AuthLockTimeoutLeakIT#infoLevel`。既定の INFO で同じ上限切れを起こす）（残す側は C03）。本体（`backend/src/main`）にログの水準で分かれる経路（`isTraceEnabled` など）は無く、水準で変わるのは追跡の部品（`TraceAspect`）が TRACE のときに呼び出しを包んでログを足すことだけ（同じ例外をそのまま投げ直す）。C03 は INFO で出る行をすべて含む出力に同じ確かめ（OU-1.6・1.7・2.4）をする。C04 だけが見ていた「追跡の行が出ない」は既定の水準の確かめで、漏れの確かめではない。
 - C03 の排他の WARN の確かめは `LoginAttemptStateRepositoryTest#lockFailureIsLoggedWithoutValues`（Unit）と重なる。
 
 
@@ -1564,7 +1563,7 @@
 - C04: `AuthBoundaryArchitectureTest#passwordHashStaysInUser` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02（user から auth への依存なし）と C03 の user の側（user から audit への依存なし）は、`UserBoundaryArchitectureTest#dependsOnlyOnCommon`（user の表）の禁止の一覧に auth・audit が入っており、同じ規則を二重に確かめている（同じ層 [Arch]）。境界のテストは「足す・書き換えない」決まり（team.md の Code Style）のため、消す候補ではなくまとめる候補にとどめる。
+- 残した（まとめない）: C02（user から auth への依存なし）と C03 の user の側（user から audit への依存なし）は、`UserBoundaryArchitectureTest#dependsOnlyOnCommon`（user の表）の禁止の一覧に auth・audit が入っており、同じ規則を二重に確かめている（同じ層 [Arch]）。境界のテストは「足す・書き換えない」決まり（team.md の Code Style）のため、消す候補ではなくまとめる候補にとどめる。 段4の理由: 段4では構造の検査（ArchUnit）に手を付けない。
 
 | `backend/src/test/java/cherry/mastersmith/auth/AuthBoundaryArchitectureTest.java` | [Arch] |
 | `backend/src/test/java/cherry/mastersmith/auth/domain/AuthProblemTypesTest.java` | [Unit] |
@@ -1580,7 +1579,6 @@
 | `backend/src/test/java/cherry/mastersmith/auth/repository/LoginAttemptStateRepositoryTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/repository/RefreshTokenRepositoryIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/AccessTokenServiceTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/auth/service/AuthProblemTypeCatalogTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/AuthPropertiesDefaultsTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/AuthSettingsIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/FailureResetPortIT.java` | [IT] |
@@ -1600,10 +1598,7 @@
 | `backend/src/test/java/cherry/mastersmith/auth/web/AccessTokenApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/web/AccessTokenAuthenticationProviderTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/web/AuthEventsIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/auth/web/AuthLockTimeoutLeakIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/auth/web/AuthProblemTypesIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/auth/web/AuthSecretLeakIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/auth/web/AuthSuspensionSecretLeakIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/auth/web/AuthSecretLeakIT.java` | [IT]（段4で、もとの `AuthSecretLeakIT`・`AuthSuspensionSecretLeakIT`・`AuthLockTimeoutLeakIT` の3クラスを、`Flow`・`Suspension`・`LockTimeout` の組（`@Nested`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/auth/web/ClientInfoTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/web/ConcurrentLoginAuditIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/web/LoginApiIT.java` | [IT] |

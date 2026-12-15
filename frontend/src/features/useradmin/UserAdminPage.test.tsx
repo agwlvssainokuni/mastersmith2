@@ -578,39 +578,33 @@ describe('UserAdminPage operation results', () => {
     },
   )
 
-  it('cancels the confirm and the edit without requests and returns the focus to the row', async () => {
-    const user = userEvent.setup()
-    const fake = fakeApi(pageOf({ items: [TARGET] }))
-    renderPage(fake)
-    await rowsShown()
-    await choose(user, TARGET, '利用を止める')
-    expect(screen.getByRole('button', { name: 'やめる' })).toHaveFocus()
-    await user.click(screen.getByRole('button', { name: 'やめる' }))
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-    await waitFor(() => expect(actionsButton(TARGET)).toHaveFocus())
-    await choose(user, TARGET, '氏名・言語を直す')
-    await user.type(screen.getByRole('textbox', { name: '氏名（必須）' }), '子')
-    await user.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog')).toBeNull()
-    await waitFor(() => expect(actionsButton(TARGET)).toHaveFocus())
-    expect(fake.suspend).not.toHaveBeenCalled()
-    expect(fake.profile).not.toHaveBeenCalled()
-    expect(fake.list).toHaveBeenCalledTimes(1)
-  })
-
-  it('returns the focus to the row after closing the confirm opened from the row with Escape (FR1.2)', async () => {
-    const user = userEvent.setup()
-    const fake = fakeApi(pageOf({ items: [TARGET] }))
-    renderPage(fake)
-    await rowsShown()
-    await choose(user, TARGET, '利用を止める')
-    expect(screen.getByRole('button', { name: 'やめる' })).toHaveFocus()
-    await user.keyboard('{Escape}')
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
-    await waitFor(() => expect(actionsButton(TARGET)).toHaveFocus())
-    expect(fake.suspend).not.toHaveBeenCalled()
-    expect(fake.list).toHaveBeenCalledTimes(1)
-  })
+  // 行から開いた確かめと氏名・言語の入力を、やめるのボタンか Escape で閉じる（FR1.2）。
+  it.each(['the cancel button', 'Escape'])(
+    'cancels the confirm and the edit with %s without requests and returns the focus to the row (FR1.2)',
+    async (how) => {
+      const user = userEvent.setup()
+      const fake = fakeApi(pageOf({ items: [TARGET] }))
+      renderPage(fake)
+      await rowsShown()
+      const close = () =>
+        how === 'Escape'
+          ? user.keyboard('{Escape}')
+          : user.click(screen.getByRole('button', { name: 'やめる' }))
+      await choose(user, TARGET, '利用を止める')
+      expect(screen.getByRole('button', { name: 'やめる' })).toHaveFocus()
+      await close()
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+      await waitFor(() => expect(actionsButton(TARGET)).toHaveFocus())
+      await choose(user, TARGET, '氏名・言語を直す')
+      await user.type(screen.getByRole('textbox', { name: '氏名（必須）' }), '子')
+      await close()
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      await waitFor(() => expect(actionsButton(TARGET)).toHaveFocus())
+      expect(fake.suspend).not.toHaveBeenCalled()
+      expect(fake.profile).not.toHaveBeenCalled()
+      expect(fake.list).toHaveBeenCalledTimes(1)
+    },
+  )
 
   it('focuses the heading when the row is no longer on the page after the reload', async () => {
     const user = userEvent.setup()
@@ -771,43 +765,33 @@ describe('UserAdminPage profile', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
-  it('keeps the input after a general failure and reloads in the background', async () => {
-    const user = userEvent.setup()
-    const fake = fakeApi(pageOf({ items: [TARGET] }))
-    fake.profile.mockRejectedValueOnce(apiError(500))
-    renderPage(fake)
-    await rowsShown()
-    await choose(user, TARGET, '氏名・言語を直す')
-    const name = screen.getByRole('textbox', { name: '氏名（必須）' })
-    await user.type(name, '子')
-    await user.click(screen.getByRole('button', { name: '保存' }))
-    expect(await screen.findByTestId('useradmin-edit-alert')).toHaveTextContent(
-      '保存できませんでした。',
-    )
-    expect(name).toHaveValue('佐藤 花子子')
-    await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(2))
-  })
-
-  // 計画 9節の Q-C（8KB を超える要求に Tomcat が返す HTML の 400 は code を持たない）。一覧・操作と同じく一般の失敗にする。
-  it('treats a save 400 without a code (an HTML 400) as a general failure', async () => {
-    const user = userEvent.setup()
-    const fake = fakeApi(pageOf({ items: [TARGET] }))
-    fake.profile.mockRejectedValueOnce(apiError(400))
-    renderPage(fake)
-    await rowsShown()
-    await choose(user, TARGET, '氏名・言語を直す')
-    const name = screen.getByRole('textbox', { name: '氏名（必須）' })
-    await user.type(name, '子')
-    await user.click(screen.getByRole('button', { name: '保存' }))
-    expect(await screen.findByTestId('useradmin-edit-alert')).toHaveTextContent(
-      '保存できませんでした。',
-    )
-    expect(name).toHaveValue('佐藤 花子子')
-    expect(name).not.toHaveAttribute('aria-invalid')
-    expect(screen.getByRole('button', { name: '保存' })).toBeEnabled()
-    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
-    await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(2))
-  })
+  // 400 の code なしは、計画 9節の Q-C（8KB を超える要求に Tomcat が返す HTML の 400 は code を持たない）。一覧・操作と同じく
+  // 一般の失敗にし、氏名の誤りにしない。
+  it.each([
+    ['500', 500],
+    ['a 400 without a code (an HTML 400)', 400],
+  ] as const)(
+    'keeps the input after a general failure (%s) and reloads in the background',
+    async (_label, status) => {
+      const user = userEvent.setup()
+      const fake = fakeApi(pageOf({ items: [TARGET] }))
+      fake.profile.mockRejectedValueOnce(apiError(status))
+      renderPage(fake)
+      await rowsShown()
+      await choose(user, TARGET, '氏名・言語を直す')
+      const name = screen.getByRole('textbox', { name: '氏名（必須）' })
+      await user.type(name, '子')
+      await user.click(screen.getByRole('button', { name: '保存' }))
+      expect(await screen.findByTestId('useradmin-edit-alert')).toHaveTextContent(
+        '保存できませんでした。',
+      )
+      expect(name).toHaveValue('佐藤 花子子')
+      expect(name).not.toHaveAttribute('aria-invalid')
+      expect(screen.getByRole('button', { name: '保存' })).toBeEnabled()
+      expect(document.body.textContent).not.toContain(DETAIL_MARKER)
+      await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(2))
+    },
+  )
 })
 
 describe('UserAdminPage own profile', () => {

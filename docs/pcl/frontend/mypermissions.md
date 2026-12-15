@@ -23,8 +23,12 @@
 ## 重複候補の要約
 
 - 全体で 4 枚の表・27 列。重複が疑われる列の組は 3 組。段3で消したものは無い（3組とも、不具合の再現のテストか、価値の違う重なりのため残した）。
+- 段4（重複をまとめる）の結果（まとめた・残したの理由は各表の変換メモに書いた）:
+  - 消した列は無い。テストの件数は 20 のまま。まとめたテストは無い（同じファイルの中に、データだけが違う同じ形の it が無い）。
+  - 補助の写しをまとめた（確かめは変えない）: `useMyPermissions.test.tsx` と `MyPermissionsPage.test.tsx` が同じ形で持っていた権限の木の節の組み立て（`item`）と作業ロール（`ROLE`）を、新しく作った `testing/fixtures.ts` の `permissionNodeOf`・`WORK_ROLE` にした。
+  - 残した（まとめない）候補: 各表の変換メモの 3 か所（まとめた: 0 か所）。2 か所は不具合の再現のテスト（回帰）、1 か所は機能をまたぐ重なり。
 - 目立つもの:
-  - `useMyPermissions#keeps hasChildren on a schema node and turns it off on a table node` と `MyPermissionsPage#shows no expand button on a table node even when the API says it has children` は、同じ不具合（テーブルの節に開閉を出さない、Deployment Execution の S8）を状態の層と描画の層で確かめる。不具合の再現のテストのため、消す候補ではなく「まとめる候補」。
+  - `useMyPermissions#keeps hasChildren on a schema node and turns it off on a table node` と `MyPermissionsPage#shows no expand button on a table node even when the API says it has children` は、同じ不具合（テーブルの節に開閉を出さない、Deployment Execution の S8）を状態の層と描画の層で確かめる。不具合の再現のテストのため、消す候補ではなく「まとめる候補」。 → 残した（まとめない）: 不具合の再現のテスト（回帰）で、別の層（状態と描画）の別のファイルにある。
   - 画面の表の C01（見出し・作業ロール・木）の確認事項の多くは、ほかの列の前提の確認と重なる（OU の多くを C02・C04 などが途中で確かめる）。C01 は「選ぶ前の案内」の唯一の根拠のため残す価値がある。
 
 ## 表
@@ -55,7 +59,7 @@
 - C03: `mypermissions registration#passes the checks of the shell with every message in both languages` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: なし。同じ形の登録のテストは他の機能（tables・groupadmin など）にもあり、機能をまたいで `describe.each` にまとめる余地はある（文言のキーの一致と接頭辞の確かめ）。
+- 重複候補: なし。同じ形の登録のテストは他の機能（tables・groupadmin など）にもあり、機能をまたいで `describe.each` にまとめる余地はある（文言のキーの一致と接頭辞の確かめ）。 → 残した（まとめない）: 機能をまたぐ重なりで、同じファイルの同じ形のテストではない（機能をまたいではまとめない）。
 
 ### 自分の権限の API（`myPermissionsApi`）
 
@@ -123,7 +127,7 @@
 - C02: `useMyPermissions#does not send a request when asked for the children of a table node` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 の OU-1.2 は、画面の表の C03（テーブルの節に開閉を出さない）と同じ不具合の再現（層は状態と描画）。不具合の再現のテストのため「まとめる候補」にとどめる。
+- 重複候補: C01 の OU-1.2 は、画面の表の C03（テーブルの節に開閉を出さない）と同じ不具合の再現（層は状態と描画）。不具合の再現のテストのため「まとめる候補」にとどめる。 → 残した（まとめない）: 不具合の再現のテスト（回帰）で、別の層（状態と描画）の別のファイルにある。
 - カラムの一覧（`listMyColumns`）を読む経路は、この表では確かめていない（画面の表の C02 で確かめる）。
 
 ### 自分の権限の画面（`MyPermissionsPage`）
@@ -183,7 +187,7 @@
 - C11: `MyPermissionsPage#has no accessibility violations with the tree open and the column table shown` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03 と `useMyPermissions` の表の C01（OU-1.2）は同じ不具合を別の層で確かめる。描画の側は「押すと自分自身を子に持って止まらない」ことの元を直接見るため価値がある。不具合の再現のテストのため「まとめる候補」。
+- 重複候補: C03 と `useMyPermissions` の表の C01（OU-1.2）は同じ不具合を別の層で確かめる。描画の側は「押すと自分自身を子に持って止まらない」ことの元を直接見るため価値がある。不具合の再現のテストのため「まとめる候補」。 → 残した（まとめない）: 不具合の再現のテスト（回帰）で、別の層（状態と描画）の別のファイルにある。
 - 重複候補: C08 と C09 は「読み直す」（OU-4.2）を共有するが、きっかけ（作業ロール・言語）が違うため重複ではない。
 - C07 は読み込みの失敗の表示そのもの（文言）を確かめず、「もう一度」のボタンがあることだけで失敗の状態を読み取っている。[要確認: 失敗の文言の確かめが要るか]
 - C11 はアクセシビリティの検査で、決まりで必要なテストのため消す候補にしない。

@@ -26,6 +26,7 @@ import { DisplayTimeZoneTestProvider } from '../../app/display-settings/testing/
 import { ACCOUNTING, SALES } from '../../app/testing/frameTestSupport'
 import type { WorkRoleState } from '../../app/work-role/workRoleApi'
 import * as timeZoneModule from '../../shared/format/timeZone'
+import { deferred, type Deferred } from '../../shared/testing/deferred'
 import { BUSINESS_DATA_PATHS } from './businessDataApi'
 import { clearBusinessDataStore, putRowKey } from './businessDataStore'
 import {
@@ -455,15 +456,6 @@ describe('BusinessDataFormPage update', () => {
   })
 })
 
-/** 解決を後に回せる応答（保存の最中に画面を離れる確かめ） */
-function deferredResponse() {
-  let resolve: (response: Response) => void = () => {}
-  const promise = new Promise<Response>((settle) => {
-    resolve = settle
-  })
-  return { promise, resolve }
-}
-
 function searchCount(calls: readonly RecordedRequest[]): number {
   return calls.filter((call) => call.path === BUSINESS_DATA_PATHS.search).length
 }
@@ -473,7 +465,7 @@ describe('BusinessDataFormPage leaving while saving (R-01)', () => {
 
   /** 画面を離れた後に答えを返し、引き戻されないこと・Toast が出ないことを確かめる */
   async function answerAfterLeaving(
-    answer: ReturnType<typeof deferredResponse>,
+    answer: Deferred<Response>,
     router: ReturnType<typeof renderTablesDataRouter>['router'],
     calls: readonly RecordedRequest[],
     body: { status: number; body: unknown },
@@ -499,7 +491,7 @@ describe('BusinessDataFormPage leaving while saving (R-01)', () => {
 
   it('does not move or show a toast when a create answer arrives after leaving by the sidebar', async () => {
     const user = userEvent.setup()
-    const answer = deferredResponse()
+    const answer = deferred<Response>()
     const { router, calls } = renderTablesDataRouter(
       NEW_ROUTE,
       responder(() => answer.promise),
@@ -522,7 +514,7 @@ describe('BusinessDataFormPage leaving while saving (R-01)', () => {
 
   it('does not move or show a toast when an update answer arrives after going back', async () => {
     const user = userEvent.setup()
-    const answer = deferredResponse()
+    const answer = deferred<Response>()
     const rowToken = putRowKey({ code: 'A/1 #' }, SALES.roleId)
     const { router, calls } = renderTablesDataRouter(
       EDIT_ROUTE,
@@ -541,7 +533,7 @@ describe('BusinessDataFormPage leaving while saving (R-01)', () => {
 
   it('does not move back to the detail when an update answer arrives after switching the work role', async () => {
     const user = userEvent.setup()
-    const answer = deferredResponse()
+    const answer = deferred<Response>()
     const roles = { roles: [SALES, ACCOUNTING], current: SALES }
     const rowToken = putRowKey({ code: 'A/1 #' }, SALES.roleId)
     const { router, calls } = renderTablesDataRouter(

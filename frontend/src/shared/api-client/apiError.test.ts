@@ -17,24 +17,18 @@
 // エラーの変換のテスト。
 import { describe, expect, it } from 'vitest'
 import { networkError, readErrorCode, toApiError } from './apiError'
-
-function response(body: unknown, status = 401): Response {
-  return new Response(typeof body === 'string' ? body : JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/problem+json' },
-  })
-}
+import { problemJsonResponse } from '../testing/apiResponses'
 
 describe('apiError', () => {
   it('omits the code when the body is not Problem Details', async () => {
-    expect(await toApiError(response({ title: 'no code' }, 400))).toEqual({
+    expect(await toApiError(problemJsonResponse({ title: 'no code' }, 400))).toEqual({
       kind: 'response',
       status: 400,
     })
   })
 
   it('omits the code when it is not a string', async () => {
-    expect(await readErrorCode(response({ code: 42 }))).toBeUndefined()
+    expect(await readErrorCode(problemJsonResponse({ code: 42 }, 401))).toBeUndefined()
   })
 
   it('represents a failed connection as a network error', () => {

@@ -28,8 +28,9 @@ import org.springframework.jdbc.datasource.DelegatingDataSource;
  * 接続を借りた・返したことを数えるテストだけの包みの土台。本番のコードは変えない。
  *
  * <p>接続を借りるたびに、借りたスレッドで {@link #borrowed()} を呼び、返した後始末をその接続の {@code close} の最初の1回で呼ぶ
- * （同じ接続を2回閉じても1回だけ数える）。何をどう数えるかは、機能ごとの包み（{@code businessdata/testsupport/CountingDataSource}・
- * {@code navigation/testsupport/ConnectionCountingDataSource}）が決める。もとは両方に同じ包みの仕組みを写していた。
+ * （同じ接続を2回閉じても1回だけ数える）。何をどう数えるかは、使う側の包み（{@code businessdata/testsupport/CountingDataSource}・
+ * {@code navigation/testsupport/ConnectionCountingDataSource}・{@link ConnectionHoldRecorder}）が決める。もとは前の2つに同じ包みの仕組みを
+ * 写していた。
  */
 public abstract class ConnectionTrackingDataSource extends DelegatingDataSource {
 

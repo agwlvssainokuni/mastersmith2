@@ -19,7 +19,14 @@
 // 氏名は架空の2語の値。名前には 64 文字のもの、HTML に見える記号（<script>・<img onerror>・&・"・'）を含むもの、
 // U+200B（書式文字）を含むものを入れる。見本は小さく保つ（行は数件〜100 件）。
 import { vi, type Mock } from 'vitest'
-import type { ApiError } from '../../../shared/api-client/apiError'
+import {
+  IMG_NAME,
+  LONG_ADMIN_NAME,
+  NETWORK_ERROR,
+  SCRIPT_NAME,
+  SYMBOL_NAME,
+  ZERO_WIDTH_NAME,
+} from '../../../shared/named-admin/testing/namedAdminTestProfile'
 import type { RoleAdminApi } from '../api/roleAdminApi'
 import type {
   AssignedUser,
@@ -35,20 +42,11 @@ export { apiError, DETAIL_MARKER } from '../../../shared/testing/apiResponses'
 // 解決を手で決める約束は共通の部品を使う（読み込み元を変えずに済むよう、ここから出し直す）
 export { deferred, type Deferred } from '../../../shared/testing/deferred'
 
+// 見本の名前（記号・書式文字）と通信の失敗は、共通のテスト（src/shared/named-admin/testing/）と同じ値を使う（ここから出し直す）
+export { IMG_NAME, NETWORK_ERROR, SCRIPT_NAME, SYMBOL_NAME, ZERO_WIDTH_NAME }
+
 /** 64 文字のロールの名前 */
-export const LONG_ROLE_NAME = 'あ'.repeat(64)
-
-/** スクリプトのタグに見える名前（文字のまま出ることの確かめ） */
-export const SCRIPT_NAME = '<script>alert(1)</script>'
-
-/** 画像のタグに見える名前 */
-export const IMG_NAME = '<img src=x onerror=alert(1)>'
-
-/** 記号の名前 */
-export const SYMBOL_NAME = '営業 & "経理" \'総務\''
-
-/** 書式文字（U+200B）を含む名前（サーバーの規則で受け付ける） */
-export const ZERO_WIDTH_NAME = '営業\u200B部'
+export const LONG_ROLE_NAME = LONG_ADMIN_NAME
 
 /** ロールの一覧の1行 */
 export function roleRowOf(overrides: Partial<RoleRow> = {}): RoleRow {
@@ -84,9 +82,6 @@ export function roleRowsOf(count: number, start = 1): RoleRow[] {
 export function rolePageOf(items: RoleRow[], overrides: Partial<RolePage> = {}): RolePage {
   return { items, page: 1, size: 20, total: items.length, ...overrides }
 }
-
-/** 通信の失敗 */
-export const NETWORK_ERROR: ApiError = { kind: 'network' }
 
 /** 差し替えた API（各関数は vi.fn。呼ばれると失敗する既定を持ち、テストが必要な関数だけ答えを決める） */
 export type FakeRoleAdminApi = { [K in keyof RoleAdminApi]: Mock<RoleAdminApi[K]> }

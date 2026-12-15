@@ -22,9 +22,14 @@ import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import java.io.ByteArrayInputStream;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -32,7 +37,11 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 /**
  * 公開する範囲と画面の配信の結合テスト（NFR3.5〜NFR3.7、NFR3.12、security-design 4章・6章）。
  *
- * <p>Content-Length つきで上限を超えた本文の 413 は、同じ要求を送る {@code SecurityHeadersIT#headersOnPayloadTooLarge} が確かめる。
+ * <p>段4（テストの見直し）で、同じ起動の構成（公開の試しの API あり）の3つのクラスを、このクラスと組にまとめた。応答のヘッダー
+ * （NFR3.10、security-design 2章、performance-design 5章）はもとの {@code SecurityHeadersIT} を組 {@link SecurityHeaders} に、
+ * アイコン・favicon の素材の配信（U6 の SD4.2 の L1）はもとの {@code StaticIconAssetsIT} を組 {@link StaticIconAssets} にした。
+ * 要求の本文の上限（起動したアプリ）は組 {@link RequestBodyLimit} にまとめ、上限を超えた本文の 413 の2つ（Content-Length つき・分割の
+ * 送信）を1つの表にした。
  */
 @InternalDbSpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -41,11 +50,23 @@ class ExposureIT {
 
     private static final int LIMIT = 1024 * 1024;
 
+    private static final String CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;"
+            + " font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+
     @LocalServerPort
     int port;
 
     private HttpTestClient client() {
         return new HttpTestClient(port);
+    }
+
+    private static void assertSecurityHeaders(HttpResponse<String> response) {
+        assertThat(response.headers().firstValue("Content-Security-Policy")).contains(CSP);
+        assertThat(response.headers().firstValue("X-Content-Type-Options")).contains("nosniff");
+        assertThat(response.headers().firstValue("X-Frame-Options")).contains("DENY");
+        assertThat(response.headers().firstValue("Referrer-Policy")).contains("same-origin");
+        assertThat(response.headers().firstValue("Strict-Transport-Security")).isEmpty();
+        assertThat(response.headers().firstValue("Set-Cookie")).isEmpty();
     }
 
     @ParameterizedTest(name = "[{index}] {0}")
@@ -90,26 +111,124 @@ class ExposureIT {
         assertThat(HttpTestClient.json(response)).containsEntry("code", "NOT_FOUND");
     }
 
-    @Test
-    @DisplayName("chunked body over the limit returns 413 PAYLOAD_TOO_LARGE")
-    void payloadTooLargeChunked() {
-        HttpResponse<String> response = client().send(client().request("/api/anything")
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofInputStream(() -> new ByteArrayInputStream(new byte[LIMIT + 1])))
-                .build());
+    /** 要求の本文の上限（1 MiB）の結び付けとフィルターの登録（細かい判定は {@code RequestSizeLimitFilterTest}）。 */
+    @Nested
+    class RequestBodyLimit {
 
-        assertThat(response.statusCode()).isEqualTo(413);
-        assertThat(HttpTestClient.json(response)).containsEntry("code", "PAYLOAD_TOO_LARGE");
+        /** 上限を1バイト超える本文の送り方（Content-Length つき・分割の送信）。 */
+        static Stream<Arguments> overLimitBodies() {
+            return Stream.of(
+                    Arguments.of("with Content-Length", (Supplier<HttpRequest.BodyPublisher>)
+                            () -> HttpRequest.BodyPublishers.ofByteArray(new byte[LIMIT + 1])),
+                    Arguments.of("chunked", (Supplier<HttpRequest.BodyPublisher>)
+                            () -> HttpRequest.BodyPublishers.ofInputStream(
+                                    () -> new ByteArrayInputStream(new byte[LIMIT + 1]))));
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @MethodSource("overLimitBodies")
+        @DisplayName(
+                "a body over the limit returns 413 PAYLOAD_TOO_LARGE from the filter chain with the security headers and no-store")
+        void payloadTooLarge(String name, Supplier<HttpRequest.BodyPublisher> body) {
+            HttpResponse<String> response = client().send(client().request("/api/anything")
+                    .header("Content-Type", "application/json")
+                    .POST(body.get())
+                    .build());
+
+            assertThat(response.statusCode()).isEqualTo(413);
+            assertSecurityHeaders(response);
+            assertThat(response.headers().allValues("Cache-Control")).containsExactly("no-store");
+            assertThat(HttpTestClient.json(response)).containsEntry("code", "PAYLOAD_TOO_LARGE");
+        }
+
+        @Test
+        @DisplayName("body exactly at the limit is accepted by the size check")
+        void bodyAtLimitAccepted() {
+            HttpResponse<String> response = client().send(client().request("/api/anything")
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(new byte[LIMIT]))
+                    .build());
+
+            assertThat(response.statusCode()).isNotEqualTo(413);
+        }
     }
 
-    @Test
-    @DisplayName("body exactly at the limit is accepted by the size check")
-    void bodyAtLimitAccepted() {
-        HttpResponse<String> response = client().send(client().request("/api/anything")
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofByteArray(new byte[LIMIT]))
-                .build());
+    /** 応答のヘッダー（NFR3.10、security-design 2章、performance-design 5章）。 */
+    @Nested
+    class SecurityHeaders {
 
-        assertThat(response.statusCode()).isNotEqualTo(413);
+        static Stream<Arguments> responses() {
+            return Stream.of(
+                    Arguments.of("problem page", "/api/problems/not-found", 200, "no-store"),
+                    Arguments.of("API error response", "/api/no-such-api", 404, "no-store"),
+                    Arguments.of("screen entry", "/", 200, "no-cache"),
+                    Arguments.of("screen URL", "/admin/users", 200, "no-cache"),
+                    Arguments.of("health", "/actuator/health", 200, "no-store"),
+                    Arguments.of(
+                            "hashed screen file", "/assets/app-test.js", 200, "public, max-age=31536000, immutable"));
+        }
+
+        @ParameterizedTest(name = "[{index}] {0}")
+        @MethodSource("responses")
+        @DisplayName("every kind of response carries the security headers and the expected cache control")
+        void headersOnEveryResponse(String name, String path, int status, String cacheControl) {
+            HttpResponse<String> response = client().get(path);
+
+            assertThat(response.statusCode()).as(name).isEqualTo(status);
+            assertSecurityHeaders(response);
+            assertThat(response.headers().allValues("Cache-Control")).as(name).containsExactly(cacheControl);
+        }
+    }
+
+    /**
+     * アイコン・favicon の素材の配信の仕組み（U6 の SD4.2 の L1）。クラスパスの {@code static/} はテスト用の見本のため、本物の素材では
+     * なく「ログインなしで画像として返る」仕組みを確かめる。
+     */
+    @Nested
+    class StaticIconAssets {
+
+        private HttpResponse<String> getUnauthenticated(String path) {
+            HttpResponse<String> response = client().get(path);
+            // 実際の Content-Type を出力に残す（コード生成の記録に使う）
+            System.out.println("ExposureIT.StaticIconAssets " + path + " Content-Type="
+                    + response.headers().firstValue("Content-Type"));
+            return response;
+        }
+
+        private static void assertServedAsImage(HttpResponse<String> response) {
+            assertThat(response.statusCode()).isEqualTo(200);
+            assertThat(response.headers().firstValue("Content-Type"))
+                    .hasValueSatisfying(v -> assertThat(v).startsWith("image/"));
+            assertThat(response.body()).doesNotStartWithIgnoringCase("<!doctype html");
+            assertThat(response.headers().firstValue("X-Content-Type-Options")).contains("nosniff");
+            assertThat(response.headers().allValues("Cache-Control")).containsExactly("no-cache");
+        }
+
+        @Test
+        @DisplayName("favicon.ico is served to an unauthenticated request as an image")
+        void faviconIcoIsServedAsImage() {
+            assertServedAsImage(getUnauthenticated("/favicon.ico"));
+        }
+
+        @Test
+        @DisplayName("favicon.svg is served to an unauthenticated request as image/svg+xml")
+        void faviconSvgIsServedAsSvg() {
+            HttpResponse<String> response = getUnauthenticated("/favicon.svg");
+
+            assertServedAsImage(response);
+            assertThat(response.headers().firstValue("Content-Type"))
+                    .hasValueSatisfying(v -> assertThat(v).startsWith("image/svg+xml"));
+        }
+
+        @Test
+        @DisplayName("a missing asset path silently falls back to index.html (why the dist and WAR checks are needed)")
+        void missingAssetFallsBackToIndexHtml() {
+            HttpResponse<String> response = getUnauthenticated("/missing-icon.ico");
+
+            assertThat(response.statusCode()).isEqualTo(200);
+            assertThat(response.headers().firstValue("Content-Type"))
+                    .hasValueSatisfying(v -> assertThat(v).startsWith("text/html"));
+            assertThat(response.body()).contains("test-spa-index");
+        }
     }
 }

@@ -45,11 +45,15 @@ import java.time.Instant;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /** 出来事から監査イベントへの写し取り（BR1.1、BR1.2、BR1.5、BR1.6、BR2.1）のテスト。 */
 class AuditEventFactoryTest {
@@ -259,11 +263,32 @@ class AuditEventFactoryTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    @Test
-    @DisplayName("a long User-Agent of a password change is truncated to 512 code points")
-    void passwordChangeUserAgentIsTruncated() {
-        AuditEvent audit = AuditEventFactory.from(PasswordChangedEvent.succeeded(
-                21, OCCURRED_AT, new RequestOrigin("192.0.2.30", "😀".repeat(400), null)));
+    /**
+     * 長い User-Agent を持つ出来事（パスワード変更・招待・利用者の管理）。段4で、出来事の種類ごとに3つあった同じ形のテスト（もとの
+     * {@code passwordChangeUserAgentIsTruncated}・{@code invitationUserAgentIsTruncated}・{@code userAdminUserAgentIsTruncated}）を、
+     * この表にまとめた。
+     */
+    static Stream<Arguments> longUserAgents() {
+        return Stream.of(
+                Arguments.of("password change", (Supplier<AuditEvent>) () ->
+                        AuditEventFactory.from(PasswordChangedEvent.succeeded(
+                                21, OCCURRED_AT, new RequestOrigin("192.0.2.30", "😀".repeat(400), null)))),
+                Arguments.of("invitation", (Supplier<AuditEvent>) () -> AuditEventFactory.from(InvitationIssuedEvent.of(
+                        5, 9, OCCURRED_AT, new RequestOrigin("192.0.2.40", "a".repeat(512), null)))),
+                Arguments.of("user admin", (Supplier<AuditEvent>) () ->
+                        AuditEventFactory.from(UserAdminAuditEvent.succeeded(
+                                AdminOperation.RESUME,
+                                3,
+                                4,
+                                OCCURRED_AT,
+                                new RequestOrigin("192.0.2.50", "😀".repeat(400), null)))));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("longUserAgents")
+    @DisplayName("a long User-Agent of the event is truncated to 512 code points")
+    void userAgentIsTruncated(String name, Supplier<AuditEvent> build) {
+        AuditEvent audit = build.get();
 
         assertThat(audit.getUserAgent().codePointCount(0, audit.getUserAgent().length()))
                 .isLessThanOrEqualTo(AuditText.MAX_USER_AGENT_LENGTH);
@@ -352,15 +377,6 @@ class AuditEventFactoryTest {
                 .isEqualTo(AuditResult.FAILURE);
     }
 
-    @Test
-    @DisplayName("a long user agent of an invitation event is truncated")
-    void invitationUserAgentIsTruncated() {
-        AuditEvent audit = AuditEventFactory.from(
-                InvitationIssuedEvent.of(5, 9, OCCURRED_AT, new RequestOrigin("192.0.2.40", "a".repeat(512), null)));
-
-        assertThat(audit.getUserAgent()).hasSizeLessThanOrEqualTo(512);
-    }
-
     private static final RequestOrigin ADMIN_ORIGIN = new RequestOrigin("192.0.2.50", "Agent/50", "trace-0050");
 
     @ParameterizedTest
@@ -440,16 +456,6 @@ class AuditEventFactoryTest {
     @DisplayName("the result of the user admin types cannot be derived from the type alone")
     void userAdminResultComesFromTheEvent(AuditEventType eventType) {
         assertThatThrownBy(() -> AuditEventFactory.resultOf(eventType)).isInstanceOf(IllegalArgumentException.class);
-    }
-
-    @Test
-    @DisplayName("a long user agent of a user admin event is truncated")
-    void userAdminUserAgentIsTruncated() {
-        AuditEvent audit = AuditEventFactory.from(UserAdminAuditEvent.succeeded(
-                AdminOperation.RESUME, 3, 4, OCCURRED_AT, new RequestOrigin("192.0.2.50", "😀".repeat(400), null)));
-
-        assertThat(audit.getUserAgent().codePointCount(0, audit.getUserAgent().length()))
-                .isLessThanOrEqualTo(AuditText.MAX_USER_AGENT_LENGTH);
     }
 
     @Test

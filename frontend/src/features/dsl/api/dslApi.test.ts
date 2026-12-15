@@ -33,7 +33,7 @@ import {
   submitPreview,
 } from './dslApi'
 import { installApiFetchMock, type FetchMock } from '../../../shared/testing/fakeFetch'
-import { jsonResponse, problemResponse } from '../../../shared/testing/apiResponses'
+import { jsonResponse, noContent, problemResponse } from '../../../shared/testing/apiResponses'
 
 let fetchMock: FetchMock
 
@@ -80,25 +80,24 @@ describe('dslApi', () => {
     expect(call(1).headers.get('Authorization')).toBe('Bearer access-token')
   })
 
-  it('submits the text as application/yaml with the source in the query', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse(201, previewBody))
+  // 貼り付け（PASTE）とファイル（UPLOAD）は同じ関数で、道の source の値だけが違う。
+  it.each([
+    { source: 'PASTE' as const, text: 'version: 2\n表示名: 部署\n' },
+    { source: 'UPLOAD' as const, text: 'version: 2\n' },
+  ])(
+    'submits the text as application/yaml with $source as the source in the query',
+    async ({ source, text }) => {
+      fetchMock.mockResolvedValueOnce(jsonResponse(201, previewBody))
 
-    await submitPreview('version: 2\n表示名: 部署\n', 'PASTE')
+      await submitPreview(text, source)
 
-    const { path, init, headers } = call()
-    expect(path).toBe('/api/admin/dsl/preview?source=PASTE')
-    expect(init.method).toBe('POST')
-    expect(headers.get('Content-Type')).toBe('application/yaml')
-    expect(init.body).toBe('version: 2\n表示名: 部署\n')
-  })
-
-  it('sends UPLOAD as the source of a file', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse(201, previewBody))
-
-    await submitPreview('version: 2\n', 'UPLOAD')
-
-    expect(call().path).toBe('/api/admin/dsl/preview?source=UPLOAD')
-  })
+      const { path, init, headers } = call()
+      expect(path).toBe(`/api/admin/dsl/preview?source=${source}`)
+      expect(init.method).toBe('POST')
+      expect(headers.get('Content-Type')).toBe('application/yaml')
+      expect(init.body).toBe(text)
+    },
+  )
 
   it('posts generate, restore and apply to their paths', async () => {
     fetchMock
@@ -125,7 +124,7 @@ describe('dslApi', () => {
 
   it('discards the preview and reads the history', async () => {
     fetchMock
-      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(noContent())
       .mockResolvedValueOnce(jsonResponse(200, [{ revisionId: 'r-1', current: true }]))
 
     await expect(discardPreview()).resolves.toBeUndefined()

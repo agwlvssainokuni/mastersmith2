@@ -28,7 +28,6 @@
 | `backend/src/test/java/cherry/mastersmith/dslmanage/service/DslStartupLoaderTest.java` | Unit |
 | `backend/src/test/java/cherry/mastersmith/dslmanage/service/DslSummaryAndDiffTest.java` | Unit |
 | `backend/src/test/java/cherry/mastersmith/dslmanage/service/UnreadableAppliedRevisionTest.java` | Unit |
-| `backend/src/test/java/cherry/mastersmith/dslmanage/web/DslAccessControlIT.java` | IT |
 | `backend/src/test/java/cherry/mastersmith/dslmanage/web/DslAdminApiIT.java` | IT |
 | `backend/src/test/java/cherry/mastersmith/dslmanage/web/DslAuditWriteFailureIT.java` | IT |
 | `backend/src/test/java/cherry/mastersmith/dslmanage/web/DslConcurrencyIT.java` | IT |
@@ -92,12 +91,21 @@
 
 - `TypeCategoryMappingTest#categoriesOfTheThreeDatabases` の PostgreSQL の varchar・長さ 255 の行と `#boundaryOfTheLength` の 255 は、IN も OU も完全に同じ（同じクラス）。片方は消す候補。段3で `@CsvSource` の行を消した。
 - `TargetSchemaDslGeneratorTest#emptySchema` と `DslTreeBuilderTest#emptySchema`、`TargetSchemaDslGeneratorTest#unknownTypes` と `DslTreeBuilderTest#initialSettings` の geometry は、同じ層（Unit）で同じ確かめ。生成の口の側を消す候補。段3で生成の口の側の2本を消した。あわせて、実際の対象DB の `AbstractDefaultDslGeneratorIT#emptySchema`（3つの製品）も消した（空の写しからの生成は製品に依らず、空のスキーマの読み取りは `AbstractSchemaQueriesIT#emptySchema` が製品ごとに確かめる）。
-- `DslAdminApiIT#restoreNoLongerValid` と `#versionTwoRulesRejectSubmitAndRestore` の版 1 の戻しは、同じ層・同じクラスで同じ 422 UNSUPPORTED_VERSION。後者の版 1 の行を消す候補。段3では残した（同じ行の投入の側（版 1 の本文を API で投入して 422 UNSUPPORTED_VERSION）はほかの結合テストに無く、戻しの側だけを外すにはメソッドを分ける必要があるため、段4で扱う）。
+- `DslAdminApiIT#restoreNoLongerValid` と `#versionTwoRulesRejectSubmitAndRestore` の版 1 の戻しは、同じ層・同じクラスで同じ 422 UNSUPPORTED_VERSION。後者の版 1 の行を消す候補。段3では残した（同じ行の投入の側（版 1 の本文を API で投入して 422 UNSUPPORTED_VERSION）はほかの結合テストに無く、戻しの側だけを外すにはメソッドを分ける必要があるため、段4で扱う）。段4: `restoreNoLongerValid` の確かめを表の戻しに移して消した（下の「段4の扱い」）。
 - `DslAdminApiIT#accessControl`・`#restoreAndAppliedDownloadAccessControl` の未認証・管理者でない利用者の 10 本は、`DslAccessControlIT` の 10 本の API の表に含まれる。段3で `DslAdminApiIT` の側の2本のメソッドを消した（権限の表の `DslAccessControlIT` は決まりで必要なため残した）。
-- `DslLifecycleTest` と `DslAdminApiIT` は、操作ごとに同じ IN・OU の組が多い（例: `#noPreview` と `#discard` の 404、`#generateUnconfigured` と `#generateWithoutTargetDb`、`#applyUnreadablePreviewIs422` と `#unreadablePreviewShowAndApply`、`#restoreUnknownRevision` と `#restoreUnknown`）。IT は例外の変換と内部DB の状態を見るため価値があり、Unit の側を IT にまとめる候補（段3では残した）。
-- `DslManageRepositoryIT#deleteOlderThanNewest` と `DslAdminApiIT#historyLimit` は「履歴は 20 件まで」が重なる（どちらも IT）。API の側は 21 回の適用で時間がかかるため、件数の確かめをリポジトリにまとめる候補（段3では残した）。
+- `DslLifecycleTest` と `DslAdminApiIT` は、操作ごとに同じ IN・OU の組が多い（例: `#noPreview` と `#discard` の 404、`#generateUnconfigured` と `#generateWithoutTargetDb`、`#applyUnreadablePreviewIs422` と `#unreadablePreviewShowAndApply`、`#restoreUnknownRevision` と `#restoreUnknown`）。IT は例外の変換と内部DB の状態を見るため価値があり、Unit の側を IT にまとめる候補（段3では残した）。段4: 残した（まとめない。下の「段4の扱い」）。
+- `DslManageRepositoryIT#deleteOlderThanNewest` と `DslAdminApiIT#historyLimit` は「履歴は 20 件まで」が重なる（どちらも IT）。API の側は 21 回の適用で時間がかかるため、件数の確かめをリポジトリにまとめる候補（段3では残した）。段4: 残した（まとめない。下の「段4の扱い」）。
 - そのほか段3で消した小さいもの: `TypeCategoryMappingTest` の `@CsvSource` の tinyint(4) の行（`#tinyintOneNeedsTheFullColumnType` の tinyint(10) と同じ枝）と、`#unknownTypes` の interval（geometry などと同じ最後の枝）。
 - 決まりで必要なテスト（3種類の対象DB の生成の IT-TC・権限の 401/403/200 の表・`DslSecretLeakIT`・性質ベースのテスト・Pg-IT・境界の構造の検査）は、消す候補ではなく「まとめる候補」として挙げています。
+
+段4の扱い（確かめる中身を減らさずに、同じ形のテストをまとめた）:
+- まとめた: 権限の表のクラス `DslAccessControlIT` を、同じ文脈（`@AdminAccessSpringBootTest`）と同じ準備の `DslAdminApiIT` の組 `DslAdminApiIT$AccessControl`（`@Nested`）にまとめた。401・403・200 の行は全部残した。
+- 消した: `DslAdminApiIT#restoreNoLongerValid`。言語ごとの文言・total・誤り1件・戻しの監査を出さないことの確かめを `#versionTwoRulesRejectSubmitAndRestore` の戻しの確かめに移した後、その版 1 の行に含まれる（同じ版を戻し、戻しの本体の同じ分岐を通る）。
+- 残した: `DslAdminApiIT#otherLimitsAndAnonymous` の未認証の大きな投入（本文を読む前の 401。権限の表の小さな本文の 401 とは入力が違う）。`DslAdminApiIT` の直下に残る 401・403 はこれだけ。
+- 残した（まとめない）: 上の `DslLifecycleTest` と `DslAdminApiIT`（Unit と IT）の組、`DslManageRepositoryIT#deleteOlderThanNewest` と `DslAdminApiIT#historyLimit`（どちらも IT だが、API の側の件数の確かめを消す形で、段4のまとめ方に当たらない。クラスの文脈も違う）、そのほかの小さい組。理由は各表の変換メモに書いた。
+- 対象DB の3製品の生成（`DefaultDslGenerator*IT`）に、製品に依らないケースは残っていない（段3で空のスキーマの生成を消した。残る2本は製品ごとの問い合わせの順と型の写しを通る）。
+- 補助の写しを寄せた: `DslTargetDbIT` の `appLog` を、対象DB の読み取りの口の結合テストと同じ写しだったため `targetdb/testsupport/TargetDbAppLog` に寄せた。
+- 内部DB を PostgreSQL にした `PgDslFlowIT` は変えていない。
 
 ---
 
@@ -481,7 +489,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C03 と C07 は同じ OU（物理名）で、C07 は制御文字だけのコメントを無いものとみなす確かめ。意図は別。
-- 重複候補: C14・C16・C18 と C19 は「記号・改行を含む名前を読み戻して同じ」が重なる（Unit と Prop）。性質ベースのテストは決まりで必要。Unit の C18（記号の一覧）は代表の回帰として残し、C16 は C19 にまとめる候補（小さい）。
+- 重複候補: C14・C16・C18 と C19 は「記号・改行を含む名前を読み戻して同じ」が重なる（Unit と Prop）。性質ベースのテストは決まりで必要。Unit の C18（記号の一覧）は代表の回帰として残し、C16 は C19 にまとめる候補（小さい）。 残した（まとめない）: 層（Unit と Prop）が違い、性質ベースのテストは決まりで必要。C16 を消す形は段4のまとめ方に当たらない。
 - 重複候補（表をまたぐ）: C18 は `AbstractDefaultDslGeneratorIT#generatesFromTheRealSchema` の記号を含む名前とコメント（生成の口の表の C08〜C10）と重なる。IT は実際の情報スキーマの値を通すため価値あり。
 - C04 で、表の物理名の制御文字は変えずに書くことも確かめる（OU-1.3）。
 
@@ -714,9 +722,9 @@
 - C07: `DslTargetDbIT#unresponsiveTarget`（生成の部分） [IT-TC]（PostgreSQL）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と C05 は同じ IN（設定なし）と OU（503・プレビューを保つ・監査なし）の組（Unit と IT）。IT は例外の変換（状態コードと code）と内部DB を通すため価値あり。C02 は C05 にまとめる候補。権限の表の管理者の列（`DslAccessControlIT#adminSucceeds` の POST /preview/generate）も同じ 503 を確かめる。
+- 重複候補: C02 と C05 は同じ IN（設定なし）と OU（503・プレビューを保つ・監査なし）の組（Unit と IT）。IT は例外の変換（状態コードと code）と内部DB を通すため価値あり。C02 は C05 にまとめる候補。権限の表の管理者の列（`DslAdminApiIT$AccessControl#adminSucceeds` の POST /preview/generate）も同じ 503 を確かめる。 残した（まとめない）: 層（Unit と IT）が違い、Unit の側を消して IT に寄せる形は段4のまとめ方（形をまとめる）に当たらない。
 - 重複候補: C03 と C07 は「使えない対象DB は 503 TARGET_DB_UNAVAILABLE」が重なる（Unit と IT-TC）。C07 は実際に応答しない相手での待ちの打ち切りを見るため価値あり。
-- 重複候補（表をまたぐ）: C06 の OU-5.1・OU-5.2 は、生成の口の表の `AbstractDefaultDslGeneratorIT#deterministicAndWithoutConnectionValues`（C11〜C13）と重なる。C06 は API の応答・監査・ログまで見るため、まとめる候補にとどめる。
+- 重複候補（表をまたぐ）: C06 の OU-5.1・OU-5.2 は、生成の口の表の `AbstractDefaultDslGeneratorIT#deterministicAndWithoutConnectionValues`（C11〜C13）と重なる。C06 は API の応答・監査・ログまで見るため、まとめる候補にとどめる。 残した（まとめない）: テストのクラスと文脈が違い（API と内部DB を通す IT と、対象DB のコンテナの生成の口）、C06 は応答・監査・ログまで見る。
 - 対象DB の接続情報を出さない決まり（Forbidden）の裏付けとして、C06・C07 は消す候補にしない。
 
 ### DSL の投入（submit・POST /preview）
@@ -760,7 +768,7 @@
 | OU | OU-1.5 | └ 413 DSL_TOO_LARGE（本文を送らなくても断る） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.6 | └ 415 UNSUPPORTED_MEDIA_TYPE |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.7 | └ 401（本文を読む前） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.8 | └ 422 DSL_INVALID・誤りの先頭の種類（UNSUPPORTED_VERSION・SEMANTIC） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
+| OU | OU-1.8 | └ 422 DSL_INVALID・誤り1件（total 1）の種類（UNSUPPORTED_VERSION・SEMANTIC） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
 | OU | OU-1.9 | └ 422 SEMANTIC・6段目の path と上限の文言 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
 | OU | OU-1.10 | └ 投入し直しても同じハッシュ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
 | OU | OU-1.11 | └ 例外をそのまま投げる |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -798,18 +806,18 @@
 - C13: `DslAdminApiIT#unsupportedMediaType` [IT]
 - C14・C15: `DslAdminApiIT#tenMegabyteBoundary`（ちょうど・1バイト超え） [IT]
 - C16: `DslAdminApiIT#otherLimitsAndAnonymous`（未認証の大きな投入） [IT]
-- C17〜C20: `DslAdminApiIT#versionTwoRulesRejectSubmitAndRestore`（`@MethodSource` の4行の投入の部分。戻しの部分は戻しの表） [IT]
+- C17〜C20: `DslAdminApiIT#versionTwoRulesRejectSubmitAndRestore`（`@MethodSource` の4行の投入の部分。戻しの部分は戻しの表。段4で誤りの先頭の種類から、誤り1件と total 1 の確かめにした） [IT]
 - C21・C22: `DslAdminApiIT#menuDepthBoundaryOverHttp`（深さ 5・6） [IT]
 - C23: `DslAdminApiIT#downloadPreview`（投入し直しの部分） [IT]
 - C24: `DslSubmitRejectionListenerTest#sourceFromQuery` [Unit]
 - C25: `DslSubmitRejectionListenerTest#ignoresOtherRejections` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C12 は「誤りが 100 件を超えると先頭 100 件と total」が同じ（Unit と IT）。C01 は文言と監査の出来事も見る。IT は応答の形まで見るため価値あり。C12 を C07 などに寄せてまとめる候補（同じクラスで本文の形だけが違う）。
+- 重複候補: C01 と C12 は「誤りが 100 件を超えると先頭 100 件と total」が同じ（Unit と IT）。C01 は文言と監査の出来事も見る。IT は応答の形まで見るため価値あり。C12 を C07 などに寄せてまとめる候補（同じクラスで本文の形だけが違う）。 残した（まとめない）: C01 とは層が違う。C12 を C07 などに寄せる形は、本文の形（誤りの数）が違うテストを1つにして流れるケースを減らす形で、段4のまとめ方に当たらない。
 - 重複候補: C02 と C06 は「検証を通る本文を置き、DSL_SUBMITTED を出す」が同じ（Unit と IT）。IT は監査の行と応答の項目まで見るため価値あり。C02 は表示で本文を読み直さないことを見る点に価値がある。
 - 重複候補: C04 と C15 は「大きさで断った投入は SIZE_LIMIT・ハッシュなしで記録」が同じ（Unit と IT）。IT は Content-Length だけで断る配線を見るため価値あり。
-- 重複候補: C07 と C08、C10 と C11 は、言語だけが違う同じ要求。言語ごとの文言を見るため残してよいが、ja の側は文言だけを見るため1本にまとめる候補（小さい）。
-- 重複候補: C18（深さ 6）と C22（深さ 6・en）は同じ本文で、C22 のほうが path と文言まで見る。C18 は戻しと対で状態が変わらないことを見る目的のため、まとめる候補にとどめる。
+- 重複候補: C07 と C08、C10 と C11 は、言語だけが違う同じ要求。言語ごとの文言を見るため残してよいが、ja の側は文言だけを見るため1本にまとめる候補（小さい）。 残した（まとめない）: どちらも1つのメソッドの中で en と ja を続けて比べる（文言が違うこと）ため、メソッドは既に1本ずつで、まとめる先が無い。
+- 重複候補: C18（深さ 6）と C22（深さ 6・en）は同じ本文で、C22 のほうが path と文言まで見る。C18 は戻しと対で状態が変わらないことを見る目的のため、まとめる候補にとどめる。 残した（まとめない）: C18 は版 2 の決まりの表の1行で、投入と戻しの対と状態が変わらないことを見る。C22 は深さ 5 と 6 の境と path・文言を見る別の形のため、データだけが違う同じ形ではない。
 - 重複候補（ファイルをまたぐ）: C09〜C11 の1行の長さの上限・C21・C22 のメニューの深さは、`docs/pcl/backend/dsl.md` の読み込みの単体テストと重なる。API の側は応答の形・監査・言語を見るため価値あり。
 - 重複候補: C16 は権限の表の未認証の列とも重なる（未認証は 401）。C16 は本文を読む前に断ることを見る点に価値がある。
 
@@ -852,7 +860,7 @@
 - C11: `DslAdminApiIT#downloadsReturnStoredBytes`（プレビューの部分） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C03 と C08 の後半（破棄の後の3つの 404）は同じ IN（プレビューなし）と OU（404）の組（Unit と IT）。IT は code の変換まで見るため価値あり。C01〜C03 は C08 にまとめる候補。
+- 重複候補: C01〜C03 と C08 の後半（破棄の後の3つの 404）は同じ IN（プレビューなし）と OU（404）の組（Unit と IT）。IT は code の変換まで見るため価値あり。C01〜C03 は C08 にまとめる候補。 残した（まとめない）: 層（Unit と IT）が違い、Unit の側を消して IT に寄せる形は段4のまとめ方（形をまとめる）に当たらない。
 - 重複候補: C05 と C08 は「破棄で DSL_PREVIEW_DISCARDED を出す」が同じ（Unit と IT）。
 - 重複候補: C06 と C09 は「今の検証を通らない保存済みのプレビューの表示は 422」が同じ（Unit と IT）。C06 はログとキャッシュ、C09 は内部DB の状態を見るため、どちらも価値あり。
 - 重複候補: C07 と C11 は「保存したバイト列そのものを返す」が重なる。C11 は今の検証を通らない本文でもそのまま返すことを見るため、意図は別。
@@ -931,54 +939,54 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 と C11 は「違う previewId は 409」が同じ（Unit と IT）。IT は code の変換まで見るため価値あり。
 - 重複候補: C03 と C12 は「適用で入れ替わり、DSL_APPLIED を出す」が同じ（Unit と IT）。C03 は履歴の切り詰めの呼び出し、C12 は履歴の current を見る。
-- 重複候補: C08 と C15、C09 と C16 は同じ IN と OU の組（Unit と IT）。IT は内部DB の状態が変わらないことを実際に読むため価値あり。C08・C09 を IT にまとめる候補。
+- 重複候補: C08 と C15、C09 と C16 は同じ IN と OU の組（Unit と IT）。IT は内部DB の状態が変わらないことを実際に読むため価値あり。C08・C09 を IT にまとめる候補。 残した（まとめない）: 層（Unit と IT）が違い、Unit の側を消して IT に寄せる形は段4のまとめ方（形をまとめる）に当たらない。
 - 重複候補: C02（競り負けの差し替え）と C17（実際の同時の適用）は同じ規則（消した行が 0 なら 409）。C17 は実際の H2 の排他で確かめるため価値あり。
 - 重複候補: C06 と C18 は「ほかの内部DB の失敗は例外」が重なる。C18 は実際の巻き戻りを見るため価値あり。
 - C19 は監査の書き込みの失敗の扱い（監査ログの決まり）の裏付けのため、消す候補にしない。
-- 重複候補（表をまたぐ）: 権限の表の管理者の列（`DslAccessControlIT#adminSucceeds` の POST /apply）は C12 と同じ 200 を確かめる。
+- 重複候補（表をまたぐ）: 権限の表の管理者の列（`DslAdminApiIT$AccessControl#adminSucceeds` の POST /apply）は C12 と同じ 200 を確かめる。
 
 ### 履歴からの戻し（restore・POST /history/{revisionId}/restore）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[戻す版]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 履歴にある読める版 | ◯ |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-1.2 | └ 履歴に無い版 |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ UUID の形でない |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 今の検証を通らない版（書式の版 1） |  |  | ◯ |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |
-| IN | IN-1.5 | └ 履歴の上限で消えた版 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.6 | └ 残っている最も古い版 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.7 | └ 書式の版 2 の決まりに反する版（深さ 6・スキーマなし・スキーマ2つ） |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |
-| IN | IN-2 | **[状態・要求]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 別のプレビューがある | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-2.2 | └ 適用中の DSL がある |  |  |  |  | ◯ |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-2.3 | └ 言語 en と ja |  |  | ◯ |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-3 | **[差し替え・対象DB]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ プレビューを置くときに内部DB が失敗する（差し替え） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 実際の PostgreSQL で、対象DB に無いカラムを持つ版 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 201 で RESTORE のプレビュー（ハッシュ・まとめ・照合の警告・置いた人）が今のプレビューを置き換え、キャッシュに入る | ◯ |  |  |  | ◯ |  |  |  |  | ◯ |  |  |  |  | ◯ |
-| OU | OU-1.2 | └ 404 DSL_REVISION_NOT_FOUND |  | ◯ |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 400 VALIDATION_FAILED |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 422 DSL_INVALID・UNSUPPORTED_VERSION・total・言語の文言（en と ja で違う） |  |  | ◯ |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ 422 DSL_INVALID・誤りの先頭の種類（UNSUPPORTED_VERSION・SEMANTIC） |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |
-| OU | OU-1.6 | └ 例外をそのまま投げる |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.7 | └ 差分は戻した表が ADDED・今の適用中の表が REMOVED |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.8 | └ 照合の警告 COLUMN_MISSING（応答に接続先が出ない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 前のプレビューを保つ（置かない） |  | ◯ | ◯ |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 適用中は変わらない | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 戻したプレビューを適用すると適用中になり、履歴の先頭が current |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 内部DB の適用中・プレビュー・履歴が変わらない |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |
-| OU | OU-3 | **[監査・出来事]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ DSL_SUBMITTED・SUCCESS・元 RESTORE・ハッシュ・操作した人・拒否の種類なし | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 出さない |  | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| OU | OU-4 | **[指標・漏れ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 指標 restore・success | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.2 | └ 指標 restore・rejected |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.3 | └ 指標 restore・failed |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.4 | └ 応答に部品の名前・例外・本文の値が出ない |  |  | ◯ |  |  |  |  | ◯ |  |  | ◯ | ◯ | ◯ | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[戻す版]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 履歴にある読める版 | ◯ |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-1.2 | └ 履歴に無い版 |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ UUID の形でない |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ 今の検証を通らない版（書式の版 1） |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.5 | └ 履歴の上限で消えた版 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.6 | └ 残っている最も古い版 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.7 | └ 書式の版 2 の決まりに反する版（深さ 6・スキーマなし・スキーマ2つ） |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |
+| IN | IN-2 | **[状態・要求]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 別のプレビューがある | ◯ |  |  |  | ◯ | ◯ | ◯ |  |  | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-2.2 | └ 適用中の DSL がある |  |  |  |  | ◯ |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-2.3 | └ 言語 en と ja（同じ版を2回戻す） |  |  | ◯ |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-3 | **[差し替え・対象DB]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ プレビューを置くときに内部DB が失敗する（差し替え） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.2 | └ 実際の PostgreSQL で、対象DB に無いカラムを持つ版 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 201 で RESTORE のプレビュー（ハッシュ・まとめ・照合の警告・置いた人）が今のプレビューを置き換え、キャッシュに入る | ◯ |  |  |  | ◯ |  |  |  | ◯ |  |  |  |  | ◯ |
+| OU | OU-1.2 | └ 404 DSL_REVISION_NOT_FOUND |  | ◯ |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 400 VALIDATION_FAILED |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 422 DSL_INVALID・UNSUPPORTED_VERSION・total・言語の文言（en と ja で違う） |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.5 | └ 422 DSL_INVALID・誤り1件（total 1）の種類（UNSUPPORTED_VERSION・SEMANTIC）・英語の文言（行ごとの一部。en と ja で違う） |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |
+| OU | OU-1.6 | └ 例外をそのまま投げる |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.7 | └ 差分は戻した表が ADDED・今の適用中の表が REMOVED |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.8 | └ 照合の警告 COLUMN_MISSING（応答に接続先が出ない） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2 | **[状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 前のプレビューを保つ（置かない） |  | ◯ | ◯ |  |  | ◯ | ◯ |  |  | ◯ | ◯ | ◯ | ◯ |  |
+| OU | OU-2.2 | └ 適用中は変わらない | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 戻したプレビューを適用すると適用中になり、履歴の先頭が current |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 内部DB の適用中・プレビュー・履歴が変わらない |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |
+| OU | OU-3 | **[監査・出来事]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ DSL_SUBMITTED・SUCCESS・元 RESTORE・ハッシュ・操作した人・拒否の種類なし | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.2 | └ 出さない |  | ◯ | ◯ | ◯ |  | ◯ | ◯ |  |  | ◯ | ◯ | ◯ | ◯ |  |
+| OU | OU-4 | **[指標・漏れ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 指標 restore・success | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.2 | └ 指標 restore・rejected |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.3 | └ 指標 restore・failed |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.4 | └ 応答に部品の名前・例外・本文の値が出ない |  |  | ◯ |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |
 
 #### 2. 列とテストの対応表
 - C01: `DslLifecycleTest#restoreSucceeds` [Unit]
@@ -987,14 +995,13 @@
 - C04: `DslLifecycleTest#restoreUnexpectedFailure` [Unit]
 - C05: `DslAdminApiIT#restoreAndApply`（3回の適用・戻し・適用を続けて行う一連の流れ。1列にまとめた） [IT]
 - C06・C07: `DslAdminApiIT#restoreUnknown`（無い版・UUID でない） [IT]
-- C08: `DslAdminApiIT#restoreNoLongerValid` [IT]
 - C09・C10: `DslAdminApiIT#historyLimit`（消えた版・最も古い版の戻しの部分） [IT]
-- C11〜C14: `DslAdminApiIT#versionTwoRulesRejectSubmitAndRestore`（`@MethodSource` の4行の戻しの部分。順に版 1・深さ 6・スキーマなし・スキーマ2つ） [IT]
+- C11〜C14: `DslAdminApiIT#versionTwoRulesRejectSubmitAndRestore`（`@MethodSource` の4行の戻しの部分。順に版 1・深さ 6・スキーマなし・スキーマ2つ。en と ja の2回の戻しを1列にまとめた） [IT]
 - C15: `DslTargetDbIT#restoreWarnings` [IT-TC]（PostgreSQL）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と C06 は同じ IN と OU の組（Unit と IT）。IT は code の変換と監査の行の数を実際に見るため価値あり。C02 は C06 にまとめる候補。
-- 重複候補: C03・C08・C11 は「版 1 の版を戻すと 422 UNSUPPORTED_VERSION」が同じ。C03（Unit）と C08（IT）は層が違う。C08 と C11 は同じ層（IT）・同じクラスで、C11 は投入と対で状態が変わらないことを見る。C08 の言語の確かめを残し、C11 の版 1 の行を消す候補。
+- 重複候補: C02 と C06 は同じ IN と OU の組（Unit と IT）。IT は code の変換と監査の行の数を実際に見るため価値あり。C02 は C06 にまとめる候補。 残した（まとめない）: 層（Unit と IT）が違い、Unit の側を消して IT に寄せる形は段4のまとめ方（形をまとめる）に当たらない。
+- 消した: C08（`DslAdminApiIT#restoreNoLongerValid`。残す側は C11）。段4で、C08 だけが見ていた確かめ（en と ja の2回の戻し・total 1・誤り1件・英語の文言の一部・en と ja で文言が違う・戻しの監査を出さない・前のプレビューを保つ）を、`#versionTwoRulesRejectSubmitAndRestore` の戻しの確かめに移した。C11 は同じ版 1 の版を戻して、C08 の確かめに加え、内部DB の状態と適用中が変わらないことと、部品の文（`org.`）が出ないことも確かめる。C11 には適用中の DSL があるが、戻しの本体（`DslLifecycle#restore`）は版を読んで検証を通らなければ適用中を見ずに 422 にするため、同じ分岐を通る。C11 の版 1 の行は、投入の側（版 1 の本文を API で投入して 422 UNSUPPORTED_VERSION）がほかの結合テストに無いため残した。C03（Unit）とは層が違う。
 - 重複候補: C01 と C05 は「戻すと RESTORE のプレビューに置き換わり、DSL_SUBMITTED を出す」が同じ（Unit と IT）。C05 は適用まで続けるため価値あり。
 - 重複候補（表をまたぐ）: C09・C10 は状態・履歴の表の C09（履歴の上限）と同じテストのメソッドの一部。
 
@@ -1040,9 +1047,9 @@
 - C12: `DslAdminApiIT#downloadsReturnStoredBytes`（適用中の部分） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C08 は「何も無い状態」が同じ（Unit と IT）。C08 は履歴が空であることも見る。C01 は C08 にまとめる候補。
+- 重複候補: C01 と C08 は「何も無い状態」が同じ（Unit と IT）。C08 は履歴が空であることも見る。C01 は C08 にまとめる候補。 残した（まとめない）: 層（Unit と IT）が違い、Unit の側を消して IT に寄せる形は段4のまとめ方（形をまとめる）に当たらない。
 - 重複候補: C03 と C05 は同じ OU（印 false）。C05 は新しく適用した版で印が消えることを見る流れの一部で、意図は別。
-- 重複候補: C06 と C10、C07 と C11 は同じ IN と OU の組（Unit と IT）。IT は応答のヘッダーまで見るため価値あり。C06・C07 は IT にまとめる候補。
+- 重複候補: C06 と C10、C07 と C11 は同じ IN と OU の組（Unit と IT）。IT は応答のヘッダーまで見るため価値あり。C06・C07 は IT にまとめる候補。 残した（まとめない）: 層（Unit と IT）が違い、Unit の側を消して IT に寄せる形は段4のまとめ方（形をまとめる）に当たらない。
 - 重複候補（表をまたぐ）: C09 の履歴の上限は、リポジトリの表（`DslManageRepositoryIT` の履歴の切り詰め）と重なる。API の側は同じ本文でも履歴が増えることと current を見るため価値あり。
 - 重複候補（表をまたぐ）: C03〜C05 の読めない印は UnreadableAppliedRevision の表と重なる。
 
@@ -1072,11 +1079,12 @@
 | OU | OU-1.3 | └ DSL の監査の行が増えない | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
-- C01〜C10: `DslAccessControlIT#anonymousIsRejected`（`@MethodSource("endpoints")` の 10 本。順に対応） [IT]
+- C01〜C10: `DslAdminApiIT$AccessControl#anonymousIsRejected`（`@MethodSource("endpoints")` の 10 本。順に対応。もとの `DslAccessControlIT`） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した: C11〜C15（`DslAdminApiIT#accessControl`・`#restoreAndAppliedDownloadAccessControl` の未認証の5本。残す側は C01・C03・C07・C10・C08）。認証は要求を受ける前に断るため前の状態に依らず、C01〜C10 が同じ API の 401 と、プレビューと履歴の中身が変わらないこと（プレビューの行の数を含む）まで確かめる。権限ごとの表（`DslAccessControlIT`）は決まりで必要なため残した。
-- 投入の表の C16（`DslAdminApiIT#otherLimitsAndAnonymous` の未認証の大きな投入）も、POST /preview の 401 を本文を読む前に返すことを確かめる。
+- 消した: C11〜C15（`DslAdminApiIT#accessControl`・`#restoreAndAppliedDownloadAccessControl` の未認証の5本。残す側は C01・C03・C07・C10・C08）。認証は要求を受ける前に断るため前の状態に依らず、C01〜C10 が同じ API の 401 と、プレビューと履歴の中身が変わらないこと（プレビューの行の数を含む）まで確かめる。権限ごとの表（もとの `DslAccessControlIT`）は決まりで必要なため残した。
+- まとめた: 権限の表のクラス `DslAccessControlIT` は、`DslAdminApiIT` と同じ文脈（`@AdminAccessSpringBootTest`）と同じ準備（DSL の行の片付けと管理者）を起こしていたため、組 `DslAdminApiIT$AccessControl`（`@Nested`）にまとめた（段4）。401・403・200 の行（各 10 本）と一覧の確かめはもとのまま。
+- 投入の表の C16（`DslAdminApiIT#otherLimitsAndAnonymous` の未認証の大きな投入）も、POST /preview の 401 を本文を読む前に返すことを確かめる。残した（まとめない）: 本文を送らずに Content-Length だけで 10MB を超える要求で、認証が大きさの判定より先に断ることを確かめる。権限の表の POST /preview（小さな本文）とは入力が違い、表に含まれない（段4で確かめた。`DslAdminApiIT` の直下に残る 401・403 の確かめはこの1つだけ）。
 
 ### 管理の権限の無い利用者の要求
 
@@ -1103,7 +1111,7 @@
 | OU | OU-1.4 | └ 内部DB のプレビューと履歴の中身が変わらず、DSL の監査の行が増えない | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
-- C01〜C10: `DslAccessControlIT#memberIsRejectedAndAudited`（`@MethodSource("endpoints")` の 10 本。順に対応） [IT]
+- C01〜C10: `DslAdminApiIT$AccessControl#memberIsRejectedAndAudited`（`@MethodSource("endpoints")` の 10 本。順に対応。もとの `DslAccessControlIT`） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C11〜C15（`DslAdminApiIT#accessControl`・`#restoreAndAppliedDownloadAccessControl` の管理者でない利用者の5本。残す側は C01・C03・C05・C10・C08）。管理の権限の判定は前の状態に依らず、C01〜C10 が同じ API の 403 と、code・アクセス拒否の監査・状態が変わらないことまで確かめる。
@@ -1138,11 +1146,11 @@
 | OU | OU-2.1 | └ 契約の 10 本で重なりが無い |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01〜C10: `DslAccessControlIT#adminSucceeds`（`@MethodSource("endpoints")` の 10 本。順に対応） [IT]
-- C11: `DslAccessControlIT#coversEveryApi` [IT]
+- C01〜C10: `DslAdminApiIT$AccessControl#adminSucceeds`（`@MethodSource("endpoints")` の 10 本。順に対応。もとの `DslAccessControlIT`） [IT]
+- C11: `DslAdminApiIT$AccessControl#coversEveryApi` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補（表をまたぐ）: C01〜C10 の成功は、操作ごとの表の API の成功の列（投入の C06・適用の C12・戻しの C05・生成の C05 など）と重なる。権限の表は決まりで必要なため、まとめる候補にとどめる。
+- 重複候補（表をまたぐ）: C01〜C10 の成功は、操作ごとの表の API の成功の列（投入の C06・適用の C12・戻しの C05・生成の C05 など）と重なる。残した（まとめない）: 権限の表は決まりで必要（200 の行は全部残す）。操作ごとの列は応答・監査・状態まで見るため、片方を消す形は段4のまとめ方に当たらない。
 - C11 は一覧の抜けを見る確かめで、API の振る舞いは見ない。
 
 ## 文言・ログ・指標・重なり
@@ -1387,7 +1395,7 @@
 - C14: `DslAdminApiIT#restoreAndApply`（違いの部分） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01・C09・C13 は「適用中が無ければすべて ADDED」が同じ。C01 と C09 は同じ層（Unit）で、C09 はスキーマの表示名を見る点だけが足される。C01 と C09 をまとめる候補。C13 は IT で応答の形を見るため価値あり。
+- 重複候補: C01・C09・C13 は「適用中が無ければすべて ADDED」が同じ。C01 と C09 は同じ層（Unit）で、C09 はスキーマの表示名を見る点だけが足される。C01 と C09 をまとめる候補。C13 は IT で応答の形を見るため価値あり。 残した（まとめない）: C01 は表とカラムがすべて ADDED になること、C09 はスキーマの名前・表示名と表が ADDED になることを見る別の確かめで、入力（スキーマの表示名の有無）も違うため、データだけが違う同じ形ではない。片方を消す形は段4のまとめ方に当たらない。
 - 重複候補: C07 と C08 は同じ OU（表が CHANGED）で、変わる鍵の種類だけが違う。残してよい（小さい）。
 - 重複候補: C02 と C14 は「足された表と消えた表」が重なる（Unit と IT）。
 
@@ -1459,7 +1467,7 @@
 - 重複候補: C03 と C08 は「読めない版は ERROR 1件で適用中なしで起動する」が同じ（Unit と IT）。C08 はアプリが健全に起動し状態に印が出ることを見るため価値あり。
 - 重複候補: C04 と C09 は「深すぎるメニューは刈り取って WARN 1件」が同じ（Unit と IT）。C09 は状態の数まで見るため価値あり。
 - 重複候補: C01・C02 と C07 は「履歴なしは適用中なし・最新の版を読む」が同じ（Unit と IT）。C07 は起動し直しで保たれることを見るため価値あり。
-- 重複候補: C06 は C03 に「前の刈り取った数を消す」を足しただけ。C03 にまとめる候補（同じ層。小さい）。
+- 重複候補: C06 は C03 に「前の刈り取った数を消す」を足しただけ。C03 にまとめる候補（同じ層。小さい）。 残した（まとめない）: C03 は ERROR のログと伏せ字・覚えた版を、C06 は前の刈り取った数を消すことを見る別の確かめで、片方を消す形は段4のまとめ方に当たらない。
 
 ### UnreadableAppliedRevision（起動のときに読めなかった版の覚え）
 
@@ -1498,7 +1506,7 @@
 - C12: `UnreadableAppliedRevisionTest#prunedCountBelowOneIsRefused` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と C05 は「null の問い合わせは false」が同じ（覚えたものの有無だけが違う）。同じ層・同じクラスのため、どちらかにまとめる候補（小さい）。
+- 重複候補: C02 と C05 は「null の問い合わせは false」が同じ（覚えたものの有無だけが違う）。同じ層・同じクラスのため、どちらかにまとめる候補（小さい）。 残した（まとめない）: 前提（覚えたものの有無）が違う1行ずつの小さなテストで、表にすると読みにくくなる。片方を消す形は段4のまとめ方に当たらない。
 - 重複候補（表をまたぐ）: 状態の表の C03〜C05（`DslLifecycleTest#appliedUnreadableMark`）と起動の表の C01〜C06 は、この覚えを業務処理を通して確かめる。
 
 ## repository
@@ -1543,7 +1551,7 @@
 - C10: `DslPreviewStatementCountIT#statementCounts`（1回目と2回目を続けて確かめる） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と C10 は「2回置くと行は1つで後のものが残る」が重なる（同じ層・別のクラス）。C10 は文と接続の数を見るため意図は別。C02 は C10 にまとめる候補（小さい）。
+- 重複候補: C02 と C10 は「2回置くと行は1つで後のものが残る」が重なる（同じ層・別のクラス）。C10 は文と接続の数を見るため意図は別。C02 は C10 にまとめる候補（小さい）。 残した（まとめない）: テストのクラスと Spring の文脈が違い（`DslManageRepositoryIT` は文の記録の設定、`DslPreviewStatementCountIT` は文の数え）、1クラスにすると文脈が2つ起動するだけで得が無い。
 - 重複候補（表をまたぐ）: C07 の 10MB の読み戻しは、投入の表の C14（`DslAdminApiIT#tenMegabyteBoundary` のちょうど 10MB）と重なる。API の側は大きさの判定の境界を見るため意図は別。
 - C08・C09 は待ち合わせで重なりを確実に作る確かめで、実時刻の sleep を合否に使わない（Testing Posture）。
 
@@ -1662,6 +1670,6 @@
 - C07: `DslManageBoundaryArchitectureTest#commonWebDoesNotKnowDslManage` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 の後半（targetdb の config・repository と dsl の parse・validate に依存しない）は、C06（dslmanage の全体に同じ決まり）に含まれる。generate は dslmanage の下にあるため、C01 の後半は C06 にまとめる候補（同じ層。小さい）。C01 の前半（使ってよい先を service と domain に限る）は C06 より強い決まりのため残す。
+- 重複候補: C01 の後半（targetdb の config・repository と dsl の parse・validate に依存しない）は、C06（dslmanage の全体に同じ決まり）に含まれる。generate は dslmanage の下にあるため、C01 の後半は C06 にまとめる候補（同じ層。小さい）。C01 の前半（使ってよい先を service と domain に限る）は C06 より強い決まりのため残す。 残した（まとめない）: 構造の検査（ArchUnit の規則）には段4で手を付けない。
 - 消した: C04 `DslManageBoundaryArchitectureTest#webDoesNotUseRepository`（段3）。全体の `ArchitectureTest#webDoesNotUseRepository`（`..web..` は `..repository..` に依存しない）に完全に含まれるため（依頼者の承認の範囲。構造の検査の全体は `docs/pcl/backend/architecture.md`）。
 

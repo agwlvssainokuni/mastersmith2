@@ -236,21 +236,18 @@ describe('BusinessDataDetailPage', () => {
     expect(document.title).not.toContain('A01')
   })
 
-  it('has no accessibility violations', async () => {
-    const { view } = renderTablesScreen(ROUTE, responder(found))
+  it.each([
+    { name: '', zone: undefined, shown: 'tables-time-zone-notice' },
+    {
+      name: ' with the reload bar of a failed zone load',
+      zone: { state: { status: 'error' as const } },
+      shown: 'display-time-zone-error',
+    },
+  ])('has no accessibility violations$name', async ({ zone, shown }) => {
+    const { view } = renderTablesScreen(ROUTE, responder(found), { displayTimeZone: zone })
     await openRow()
     await screen.findByRole('heading', { level: 1, name: '商品: A01' })
-    expect(screen.getByTestId('tables-time-zone-notice')).toBeInTheDocument()
-    expect(await axe(view.container)).toHaveNoViolations()
-  })
-
-  it('has no accessibility violations with the reload bar of a failed zone load', async () => {
-    const { view } = renderTablesScreen(ROUTE, responder(found), {
-      displayTimeZone: { state: { status: 'error' } },
-    })
-    await openRow()
-    await screen.findByTestId('display-time-zone-error')
-    await screen.findByRole('heading', { level: 1, name: '商品: A01' })
+    expect(await screen.findByTestId(shown)).toBeInTheDocument()
     expect(await axe(view.container)).toHaveNoViolations()
   })
 })

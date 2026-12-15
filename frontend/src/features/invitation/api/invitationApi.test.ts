@@ -28,7 +28,7 @@ import {
   resendInvitation,
 } from './invitationApi'
 import { installApiFetchMock, type FetchMock } from '../../../shared/testing/fakeFetch'
-import { jsonResponse, problemResponse } from '../../../shared/testing/apiResponses'
+import { jsonResponse, noContent, problemResponse } from '../../../shared/testing/apiResponses'
 
 let fetchMock: FetchMock
 
@@ -76,7 +76,7 @@ describe('invitationApi requests', () => {
       .mockResolvedValueOnce(jsonResponse(200, pageBody))
       .mockResolvedValueOnce(jsonResponse(201, row))
       .mockResolvedValueOnce(jsonResponse(200, row))
-      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(noContent())
 
     await listInvitations(3)
     await createInvitation({ email: ' hanako@example.test ', language: 'en' })
@@ -168,7 +168,7 @@ describe('invitationApi success bodies', () => {
   })
 
   it('treats the empty 204 body of a revoke as a success', async () => {
-    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+    fetchMock.mockResolvedValueOnce(noContent())
     await expect(cancelInvitation(7)).resolves.toBeUndefined()
   })
 })

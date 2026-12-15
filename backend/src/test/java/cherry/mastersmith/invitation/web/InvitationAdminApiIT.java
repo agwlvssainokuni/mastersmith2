@@ -29,19 +29,26 @@ import cherry.mastersmith.invitation.testsupport.InvitationApps;
 import cherry.mastersmith.invitation.testsupport.InvitationTestProperties;
 import cherry.mastersmith.invitation.testsupport.ReceivedMails;
 import cherry.mastersmith.mail.testsupport.SmtpTestServer;
+import cherry.mastersmith.role.testsupport.RoleActors;
+import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -55,7 +62,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 招待の管理の API（契約 C5、BR1.1〜BR1.5・BR2.1〜BR2.7・BR4.4・BR5.1〜BR5.4・BR6.1〜BR6.3・BR9.1・BR9.3、NFR4.1・NFR8.1）の結合テスト。
- * team.md の必須のテスト（認可の 401・403・成功）を含む。
+ * team.md の必須のテスト（認可の 401・403・成功）を含む（段4で、権限ごとの API の認可のテストの共通の形の表 {@link #authorization} にした）。
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(AuthApiTestConfig.class)
@@ -128,25 +135,109 @@ class InvitationAdminApiIT {
         return (List<Map<String, Object>>) json(response).get("items");
     }
 
-    @Test
-    @DisplayName("the four APIs are 401 without a token and 403 for a non-admin, reading and writing nothing")
-    void authorization() {
+    /** 招待の管理の4つの口と、管理者のときの成功の状態コード。 */
+    enum Endpoint {
+        INVITE(201),
+        LIST(200),
+        RESEND(200),
+        CANCEL(204);
+
+        private final int success;
+
+        Endpoint(int success) {
+            this.success = success;
+        }
+    }
+
+    /** 主体。 */
+    enum Subject {
+        ANONYMOUS,
+        FULL_ROLE_WITHOUT_ADMIN_FLAG,
+        ADMIN,
+        SUSPENDED_ADMIN
+    }
+
+    static Stream<Arguments> authorizationTable() {
+        List<Arguments> rows = new ArrayList<>();
+        for (Endpoint endpoint : Endpoint.values()) {
+            for (Subject subject : Subject.values()) {
+                rows.add(Arguments.of(endpoint, subject));
+            }
+        }
+        return rows.stream();
+    }
+
+    private long lastAuditEventId() {
+        Long id = jdbc.queryForObject("SELECT COALESCE(MAX(audit_event_id), 0) FROM audit_events", Long.class);
+        return id == null ? 0 : id;
+    }
+
+    /**
+     * 招待の管理の4つの口の認可の表（4つの口 × 4つの主体 = 16 行。{@code team.md} の「権限ごとの API の認可のテストの共通の形」）。
+     *
+     * <p>段4（テストの見直し）で、未認証と管理者でない利用者の2つの回をループで流していた確かめを、この表にした。403 を確かめる利用者は、
+     * テストの DSL のすべてのスキーマに FULL・CREATE と DELETE を可にしたロールを作業ロールに持ち、管理者の印だけを欠く利用者
+     * （{@code GroupAdminAuthorizationApiIT} と同じ形）。停止中の管理者は、既存のアクセストークンの認証の入口で拒否されるため 401 に
+     * なる。拒否の後は、メールが届かず、招待の行の数も招待中の数も変わらないことと、監査の行（未認証は既存のアクセスの拒否の
+     * {@code TOKEN_MISSING}、管理者でない利用者は {@code NOT_ADMIN} のちょうど1行、停止中の管理者は増えない）を確かめる。
+     */
+    @ParameterizedTest(name = "{0} by {1}")
+    @MethodSource("authorizationTable")
+    @DisplayName("the four APIs are 401 without a token or for a suspended admin, 403 for a user lacking only the admin"
+            + " flag, reading and writing nothing, and succeed for an admin")
+    void authorization(Endpoint endpoint, Subject subject) {
         long id = invitedId(api.invite(admin, email(), "ja"));
+        RoleActors actors = new RoleActors(userAccountService, revocationService, transactionManager, port);
+        String token = switch (subject) {
+            case ANONYMOUS -> null;
+            case FULL_ROLE_WITHOUT_ADMIN_FLAG ->
+                actors.adminFlagMissingFullRole(new RoleFixtures(jdbc)).token();
+            case ADMIN -> actors.admin().token();
+            case SUSPENDED_ADMIN -> actors.suspendedAdmin().token();
+        };
         int mails = RECEIVER.messages().size();
         int rows = count("SELECT COUNT(*) FROM invitations");
-        String member = users.accessToken(users.createNonAdmin());
+        long auditBefore = lastAuditEventId();
 
-        for (String token : new String[] {null, member}) {
-            int expected = token == null ? 401 : 403;
-            assertThat(api.invite(token, email(), "ja").statusCode()).isEqualTo(expected);
-            assertThat(api.list(token, "").statusCode()).isEqualTo(expected);
-            assertThat(api.resend(token, id).statusCode()).isEqualTo(expected);
-            assertThat(api.cancel(token, id).statusCode()).isEqualTo(expected);
+        HttpResponse<String> response = switch (endpoint) {
+            case INVITE -> api.invite(token, email(), "ja");
+            case LIST -> api.list(token, "");
+            case RESEND -> api.resend(token, id);
+            case CANCEL -> api.cancel(token, id);
+        };
+
+        if (subject == Subject.ADMIN) {
+            assertThat(response.statusCode()).as(response.body()).isEqualTo(endpoint.success);
+            return;
+        }
+        if (subject == Subject.FULL_ROLE_WITHOUT_ADMIN_FLAG) {
+            assertThat(response.statusCode()).isEqualTo(403);
+            assertThat(json(response)).containsEntry("code", "ACCESS_DENIED");
+        } else {
+            assertThat(response.statusCode()).isEqualTo(401);
+            assertThat(json(response)).containsEntry("code", "AUTHENTICATION_REQUIRED");
         }
         assertThat(RECEIVER.messages()).hasSize(mails);
         assertThat(count("SELECT COUNT(*) FROM invitations")).isEqualTo(rows);
         assertThat(count("SELECT COUNT(*) FROM invitations WHERE state = 'PENDING'"))
                 .isEqualTo(1);
+        String path = switch (endpoint) {
+            case INVITE, LIST -> InvitationApi.ADMIN;
+            case RESEND -> InvitationApi.ADMIN + "/" + id + "/resend";
+            case CANCEL -> InvitationApi.ADMIN + "/" + id + "/cancel";
+        };
+        List<String> expectedAudit = switch (subject) {
+            case ANONYMOUS -> List.of("ACCESS_DENIED TOKEN_MISSING " + path);
+            case FULL_ROLE_WITHOUT_ADMIN_FLAG -> List.of("ACCESS_DENIED NOT_ADMIN " + path);
+            default -> List.of();
+        };
+        assertThat(jdbc.queryForList(
+                        "SELECT event_type || ' ' || COALESCE(failure_reason, '-') || ' ' || COALESCE(request_path, '-')"
+                                + " FROM audit_events WHERE audit_event_id > ? ORDER BY audit_event_id",
+                        String.class,
+                        auditBefore))
+                .as("既存のアクセスの拒否（トークンなし・管理者でない）だけが残り、停止中は残らない")
+                .containsExactlyElementsOf(expectedAudit);
     }
 
     @Test

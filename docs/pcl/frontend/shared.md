@@ -4,7 +4,7 @@
 
 1つのテストのメソッドの中で、同じ同値の組（例: 空白だけの文字の言い換え）を複数の `expect` で並べているものは、1列にまとめます。境界の値・別の分岐に当たるものは列を分けます。
 
-`src/shared/named-admin/`（グループとロールの管理の共通の部品）には、まだ自分のテストがありません。その振る舞いは `docs/pcl/frontend/groupadmin.md`（と roleadmin）の表で確かめています。
+`src/shared/named-admin/`（グループとロールの管理の共通の部品）には、自分のテストのファイルがありません。その振る舞いは `docs/pcl/frontend/groupadmin.md`（と roleadmin）の表で確かめています。2つの機能に共通のテストは、`src/shared/named-admin/testing/` の補助（`describeNamedAdminListPage` など）にまとめ、各機能のテストのファイルが機能ごとの違いを渡して呼びます（段4）。
 
 ## 対象のテストのファイル
 
@@ -49,7 +49,7 @@
 | `unsaved-guard/useUnsavedGuard.test.tsx` | [UI] |
 | `tree/SharedTreeView.test.tsx` | [UI] |
 
-パスは `frontend/src/shared/` からの相対です。`src/shared/named-admin/` にはテストのファイルがありません。
+パスは `frontend/src/shared/` からの相対です。`src/shared/named-admin/` にはテストのファイルがありません（共通のテストの補助は `named-admin/testing/` にあり、各機能のテストのファイルから呼ばれます）。
 
 ## 表の目次
 
@@ -97,13 +97,14 @@
 ## 重複候補の要約
 
 - 全体で 40 枚の表・488 列（重複を消す前は 497 列）。段3で、同じ層で包まれる列を 9 列消した（下の1〜5のすべてと、`apiError` の C01、`validatePasswordConfirmation` の後ろの空白、`formatInstant` の純粋さ、`createLatestLoad` の C01）。同じ IN と OU の組（または一方が他方を包む組）として挙げた列の組は 28 組。これとは別に、例の列が同じファイルの性質ベースのテストに包まれる組が多くの表にある（性質ベースは決まりで必要なため消さず、例の列は「まとめる候補」として各表に書いた）。
+- 段4（重複をまとめる）の結果: 消した列・まとめた列は無い（テストの件数は 478 のまま）。補助の写しを1つにした（確かめは変えない）: `apiError`・`apiError.problem` の `response` と `apiClient` の `jsonResponse`（どれも problem+json の応答を作る）、`apiClient.download` の中の同じ形の応答を、`src/shared/testing/apiResponses.ts` の `problemJsonResponse` にした。まとめる候補は各表の変換メモに「残した（まとめない）」と理由を書いた（26 か所。多くは性質ベースの例の列と、包みと土台の別の関数の重なり）。`docs/pcl/frontend/tables.md` の `useRowWrite` の2列を、この共通の部品の `useSlowNotice` の表に含まれるとして消した。
 - 目立つもの（同じ層で、消す候補にしてよいもの）:
   1. `apiError#omits the code when the body is not Problem Details` の JSON でない本文と `apiError problem details#has no problem when the body cannot be read as JSON`（同じ入力・同じ失敗の値。後者が包む）。→ 前者の JSON でない本文の確かめを消した。
   2. `reading the body#throws a network error when the body is not JSON`（`readJson`）と `reading the body#reads and converts the body, or throws a network error on a wrong shape` の JSON でない本文（`readBody` は `readJson` を使う）。→ 後者の JSON でない本文の確かめを消した。
   3. `apiClient#throws a typed error for a failed response and for a failed connection` の応答の失敗と `apiClient problem details and download#rejects with the Problem Details body attached to the error`（後者が包む）。→ 前者の応答の失敗の確かめを消し、名前を `throws a typed error for a failed connection` に直した。
   4. `parseLocalDateTime#returns gap for a time skipped by daylight saving time` と `parseLocalDateTime#ignores overlapChoice for a time that is not repeated` の飛ばされる時刻（後者が包む）。→ 前者を消した。
   5. `timeZoneOffsetTextWith call counts#creates at most one formatter and calls formatToParts at most once per name on the intl path` と、すぐ後の `... for each of all the names on the intl path, as the options builder does without Temporal`（後者が包む）。→ 前者を消した。
-- 包みの関数と土台の関数で同じ値を重ねて確かめるもの（包みの側を代表に絞る「まとめる候補」）:
+- 包みの関数と土台の関数で同じ値を重ねて確かめるもの（包みの側を代表に絞る「まとめる候補」）: → 段4: 残した（まとめない）。包みの関数と土台の関数は別の関数の表で、包みの側の行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
   - `isLocalDateTimeText#rejects %s`（8 値）と `parseLocalDateTime#refuses the format`・`#refuses the range` の同じ値。
   - `formatInstantForInput`・`formatInstantToMinutes` の時差・日付をまたぐ・読めない値と `formatInstant` の同じ組。機械のタイムゾーンで変わらないことも3か所（`formatInstantForInput`・`formatInstantToMinutes`・`conversion boundary`）。
   - `timeZoneOffsetTextWith` の解釈できない名前・文字でない値と `timeZoneGate#rejects` の同じ値。分の時差の地域は `formatInstant`・`wallClock`・`offsetLabel` の3つの層で重なる。
@@ -148,7 +149,7 @@
 - C09: `utf8ByteLength#always agrees with the length of TextEncoder` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02〜C04 は C06（性質ベース）の特定の例、C07・C08 は C09 の特定の例。性質ベースのテストは決まりで必要なため消さない。例の列は、境界（単独のサロゲート）を読む人に示す価値があるため「まとめる候補」にとどめる。
+- 重複候補: C02〜C04 は C06（性質ベース）の特定の例、C07・C08 は C09 の特定の例。性質ベースのテストは決まりで必要なため消さない。例の列は、境界（単独のサロゲート）を読む人に示す価値があるため「まとめる候補」にとどめる。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 
 ### 前後の空白の除き方（`trimDisplayName`・`isWhiteSpaceCodePoint`）
 
@@ -234,7 +235,7 @@
 - C20: `validateAdminName#accepts 64 code points and rejects 65 as tooLong`（定数） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C08（書式文字と空白だけ → required）は C12（性質ベース）の例で、同じ IN・OU の組。性質ベースは消さないため、C08 は「まとめる候補」。
+- 重複候補: C08（書式文字と空白だけ → required）は C12（性質ベース）の例で、同じ IN・OU の組。性質ベースは消さないため、C08 は「まとめる候補」。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 重複候補: C11（書式文字だけで 64 → required）は C08 と同じ OU で、長さが上限ちょうどの点だけが違う。順の確かめ（C09・C10 と並べる）のため残す価値はある。
 - 重複候補: C05 は C19（性質ベース）の例。C15 は C09・C10 と並べて順を確かめる。
 - 重複候補（他のファイル）: `docs/pcl/frontend/groupadmin.md` の名前の Modal の C01〜C07（64・65・空・空白だけ・前後の空白・制御文字・書式文字）は、この表の C01〜C07 と同じ境界を画面を通して確かめる。境界の網羅はこの表に任せ、Modal の側は配線の代表に絞る候補。
@@ -318,7 +319,7 @@
 - C14: `validatePasswordConfirmation#does not normalize the strings (NFC and NFD differ)`（前提の確かめ） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 絵文字の 11・12・19 の例（`counts emoji as one character each`）は、C02・C03・C05 と同じ OU で、C06（性質ベース）にも絵文字が含まれる。`counts emoji ...` のメソッドは C06 に包まれるため「まとめる候補」（AC3.2.4 の名指しの例として残す理由はある）。
+- 重複候補: 絵文字の 11・12・19 の例（`counts emoji as one character each`）は、C02・C03・C05 と同じ OU で、C06（性質ベース）にも絵文字が含まれる。`counts emoji ...` のメソッドは C06 に包まれるため「まとめる候補」（AC3.2.4 の名指しの例として残す理由はある）。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 消した: C11（後ろに空白。残す側は C10）。`validatePasswordConfirmation` は空でなければ `confirmation !== password` の1つの比べで mismatch を返し、前・後の空白は同じ分岐を通る。後ろの空白の mismatch は `docs/pcl/frontend/preferences.md` の `checkPasswordChangeForm` の表（C13）でも確かめる。
 
 ### 検索の文字の確かめ（`checkSearchInput`）
@@ -357,7 +358,7 @@
 - C11: `checkSearchInput#accepts exactly 254 code points and rejects 255`（定数） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03・C07 は C09（性質ベース）の例。性質ベースは消さないため「まとめる候補」。
+- 重複候補: C03・C07 は C09（性質ベース）の例。性質ベースは消さないため「まとめる候補」。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 重複候補（他のファイル）: `docs/pcl/frontend/groupadmin.md` の候補の Modal の C02（255 コードポイントで送らない）は、この表の C02 と同じ境界を画面を通して確かめる。画面の側は配線の確かめとして1件あれば足りる。
 
 ## API の部品（`api-client`）
@@ -522,7 +523,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 の本文にも detail があり、結果の一致で「detail を写さない」も暗に確かめる。C06 はこれを明示に確かめる（要素の detail・追跡の id も）ため、C01 の detail は外しても困らない。重複は弱い。
-- 重複候補: C02〜C04 は C09（性質ベース）の例。性質ベースは消さないため「まとめる候補」。
+- 重複候補: C02〜C04 は C09（性質ベース）の例。性質ベースは消さないため「まとめる候補」。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 
 ### API の呼び出し（`apiFetch`・`apiRequest`）（トークンと更新）
 
@@ -587,7 +588,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C08（認証の API の 401 `AUTHENTICATION_FAILED` を `apiRequest` で読む。残す側は C15 と C02）。`apiRequest` は応答が成功でなければ道に関わらず同じ分岐で `toApiError` の値を投げ、C15 がそれを確かめる。認証の API ではトークンを付けない分岐は C02 が確かめる。ログインの失敗の同じ組は `features/auth/authApi.test.ts#turns a failed login into a typed error with the code` にも残る。
-- 重複候補: C15 の `problem` の付き方は、「失敗の応答の変換」の表の C06（`toApiError` の単体）と同じ OU。C15 は `apiRequest` が `toApiError` を通すことの配線の確かめのため「まとめる候補」。
+- 重複候補: C15 の `problem` の付き方は、「失敗の応答の変換」の表の C06（`toApiError` の単体）と同じ OU。C15 は `apiRequest` が `toApiError` を通すことの配線の確かめのため「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C02（認証の API にトークンを付けない）と C11（公開の API にトークンを付けない）は、同じ OU を別の道の集合で確かめる。道の判定が別の一覧のため重複ではない。
 - 決まりで必要な認証の失敗の場合（C04・C05・C06・C07・C12）は消す候補にしない（残した）。
 
@@ -673,7 +674,7 @@
 - C06: `apiClient problem details and download#rejects as a network error when the body of a download cannot be read` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03 と C04 は同じ IN（見出しの無い 200）で、OU が別の見出し（独自・Content-Disposition）。1つのテストにまとめる候補（同じ層・同じ入力）。
+- 重複候補: C03 と C04 は同じ IN（見出しの無い 200）で、OU が別の見出し（独自・Content-Disposition）。1つのテストにまとめる候補（同じ層・同じ入力）。 → 残した（まとめない）: 同じ入力で別の見出しを確かめる2つの it で、1つにするとケースの数が減る。
 
 ### 管理の API の権限なしの判定（`isAdminForbidden`）
 
@@ -719,7 +720,7 @@
 - C13: `isAdminForbidden#returns a boolean without throwing for any value and any path (property)` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C08 は C12（性質ベース）の例、C09 は C13 の例。性質ベースは消さない。例の列は、似た道・小文字の code・状態が文字など、ランダムでは出にくい境界を名指しする価値があり「まとめる候補」にとどめる。
+- 重複候補: C01〜C08 は C12（性質ベース）の例、C09 は C13 の例。性質ベースは消さない。例の列は、似た道・小文字の code・状態が文字など、ランダムでは出にくい境界を名指しする価値があり「まとめる候補」にとどめる。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 機能ごとの 403 の表（`docs/pcl/frontend/groupadmin.md` の 403 の表など）は、この判定を画面の配線を通して確かめる。決まりで必要なため消す候補にしない。
 
 ## 日時の書式（`format`）
@@ -781,7 +782,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: `isLocalDateTimeText` は中で `parseLocalDateTime` を固定のタイムゾーンで呼ぶ（`dateTimeInput.ts`）。C18〜C25 の拒否の値（`T`・秒なし・全角・平年の 2/29・24 時・7 桁・空）は、「時差なしの日時の読み取り（書式と範囲）」の表の同じ値の列と同じ IN・OU の組（関数の層が1つ違うだけ）。薄い包みのため、`isLocalDateTimeText` の側は代表の1〜2件に絞る候補。
 - 重複候補: C01〜C06 は `formatInstant` の表の端数・日付をまたぐ・重なる時刻・分の時差の列と同じ組を、壁時計の部分だけ切り出して確かめる。`formatInstantForInput` は `formatInstant` の包みのため、代表に絞る候補。
-- 重複候補: C09 と `conversion boundary#gives the same results whatever the machine TZ (%s) and browser language`、`formatInstantToMinutes#does not depend on the machine default time zone` は、機械のタイムゾーンで結果が変わらないことを関数ごとに確かめる。土台の関数（`formatInstant`・`parseLocalDateTime`）で確かめていれば包みの側は重なる。決まり（時刻に依存する処理のテスト）に関わるため「まとめる候補」。
+- 重複候補: C09 と `conversion boundary#gives the same results whatever the machine TZ (%s) and browser language`、`formatInstantToMinutes#does not depend on the machine default time zone` は、機械のタイムゾーンで結果が変わらないことを関数ごとに確かめる。土台の関数（`formatInstant`・`parseLocalDateTime`）で確かめていれば包みの側は重なる。決まり（時刻に依存する処理のテスト）に関わるため「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル）の表との重なりで、同じファイルの同じ形のテストではない。
 
 ### 分までの時点の書式（`formatInstantToMinutes`）
 
@@ -869,8 +870,8 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C22 `formatInstant#is the same on every call (pure)`（残す側は「時点の変換の横断」の表の C02）。性質ベースが任意の時点と名前で `formatInstant` を2回呼び、同じ結果を確かめる。
 - 重複候補: C06 の重なる時刻の2つの時点は、「壁時計」の表の重なる時刻の列（`instantCandidates`）と「時差なしの日時の読み取り」の重なりの列の逆の向き。向きが違うため重複ではない。
-- 重複候補: C07〜C10 の分の時差は、「壁時計」の表の分の時差（`offsetSecondsAt`）と「時差のラベル」の表の分の時差と同じ地域・同じ時差を層ごとに確かめる。書く層（文字）と求める層（秒）は別の関数のため「まとめる候補」にとどめる。
-- 重複候補: C12〜C16 の端数を保つことは、「時点の変換の横断」の表の「端数の桁を両方向で保つ」（性質ベース）にも包まれる。例の列は「末尾 0 を落とさない」などの名指しの価値があり「まとめる候補」。
+- 重複候補: C07〜C10 の分の時差は、「壁時計」の表の分の時差（`offsetSecondsAt`）と「時差のラベル」の表の分の時差と同じ地域・同じ時差を層ごとに確かめる。書く層（文字）と求める層（秒）は別の関数のため「まとめる候補」にとどめる。 → 残した（まとめない）: 別の層・別の関数（または別のファイル）の表との重なりで、同じファイルの同じ形のテストではない。
+- 重複候補: C12〜C16 の端数を保つことは、「時点の変換の横断」の表の「端数の桁を両方向で保つ」（性質ベース）にも包まれる。例の列は「末尾 0 を落とさない」などの名指しの価値があり「まとめる候補」。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 性能の測り（`conversionPerformance.test.ts`）は「時点の変換の横断」の表に置いた。
 
 ### 時点の文字の読み取り（`parseInstantText`・`formatUtcInstant`）（書式と範囲）
@@ -905,7 +906,7 @@
 - C27: `instantText#checks the length before the format (40 reaches the format check, 41 does not)` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C12（2 月 30 日）は、`formatInstant` の表の C18（読めない文字にありえない日付を含む）と同じ値を、読み取りと書式の層で確かめる。`formatInstant` は中で `parseInstantText` を使う（`formatInstant.ts`）ため、`formatInstant` の側のありえない日付は「まとめる候補」。
+- 重複候補: C12（2 月 30 日）は、`formatInstant` の表の C18（読めない文字にありえない日付を含む）と同じ値を、読み取りと書式の層で確かめる。`formatInstant` は中で `parseInstantText` を使う（`formatInstant.ts`）ため、`formatInstant` の側のありえない日付は「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C06〜C11 は「時点の変換の横断」の表の「端数の桁を両方向で保つ」（性質ベース、0〜6 桁）に一部が包まれる（9 桁は性質ベースの範囲の外）。
 - 重複候補: C12〜C17・C20〜C23 の拒む値は、「時差なしの日時の読み取り（書式と範囲）」の表の拒む値（2/30・平年の 2/29・13 月・24 時・60 秒・年 0000・全角・7 桁）と同じ同値の組だが、読む関数（時差付きの時点と時差なしの日時）が別のため重複ではない。
 
@@ -941,8 +942,8 @@
 - C19〜C21: `instantText#reports which side is unreadable`（左・右・両方） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C11 の「例外を出さない」は、「時点の変換の横断」の表の「どんな入力でも例外を出さない」（性質ベース）に包まれる。名指しの値（10 万文字・制御文字など）はランダムで出にくいため「まとめる候補」。
-- 重複候補: C13 は「時点の変換の横断」の表の「比べの反射律と反対称」（性質ベース）の例の一部。C14・C15 の向きを入れ替えた組は、反対称の性質に包まれる。性質ベースは消さないため、例の列は「まとめる候補」。
+- 重複候補: C01〜C11 の「例外を出さない」は、「時点の変換の横断」の表の「どんな入力でも例外を出さない」（性質ベース）に包まれる。名指しの値（10 万文字・制御文字など）はランダムで出にくいため「まとめる候補」。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
+- 重複候補: C13 は「時点の変換の横断」の表の「比べの反射律と反対称」（性質ベース）の例の一部。C14・C15 の向きを入れ替えた組は、反対称の性質に包まれる。性質ベースは消さないため、例の列は「まとめる候補」。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 
 ### 時差なしの日時の読み取り（`parseLocalDateTime`）（書式と範囲）
 
@@ -1015,7 +1016,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C01 `parseLocalDateTime#returns gap for a time skipped by daylight saving time`（残す側は C06）。実装は候補の秒が無ければ選びを見る前に gap を返すため、同じ日時の C06 と同じ分岐を通る。
-- 重複候補: C06（元は C01。段3で消した）・C02 は「壁時計」の表の飛ばされる時刻・重なる時刻（`instantCandidates`）と同じ日時を、包む関数で確かめる。層（候補の秒と結果の種類）が違うため「まとめる候補」。
+- 重複候補: C06（元は C01。段3で消した）・C02 は「壁時計」の表の飛ばされる時刻・重なる時刻（`instantCandidates`）と同じ日時を、包む関数で確かめる。層（候補の秒と結果の種類）が違うため「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C08 は「時点の変換の横断」の表の「解釈できない名前はすべて invalid-time-zone」（性質ベース）の例。
 
 ### 壁時計の計算（`wallAt`・`offsetSecondsAt`・`instantCandidates` ほか）
@@ -1066,7 +1067,7 @@
 - C16: `wallClock#computes the calendar without Date, including leap years and negative days` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02（1800 年の東京の時差の秒）は、`formatInstant` の表の C11 と同じ時点・同じ時差を、秒と文字の層で確かめる。C04〜C06 も `formatInstant` の表の C07〜C09 と同じ地域・時差。層（計算と書式）は別の関数のため「まとめる候補」。
+- 重複候補: C02（1800 年の東京の時差の秒）は、`formatInstant` の表の C11 と同じ時点・同じ時差を、秒と文字の層で確かめる。C04〜C06 も `formatInstant` の表の C07〜C09 と同じ地域・時差。層（計算と書式）は別の関数のため「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C03 は `formatInstant` の表の C06（切り替えの前後の時差）と同じ時点を確かめる。同上。
 - 重複候補: C07・C08 は「時差なしの日時の読み取り（夏時間）」の表の C01・C02 と同じ日時。同上。
 
@@ -1109,7 +1110,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C15（知らない地域を拒む）と C23（知らない地域の整形器は null で保持しない）は同じ名前で、OU が判定と保持に分かれる。重複は弱い。
-- 重複候補: C05〜C15 の拒む名前は、「時差のラベル」の表の解釈できない名前（固定の時差・空・65 文字・山かっこなど）と同じ値を、別の関数（ラベル）で確かめる。ラベルは名前の判定（`passesNameCheck`）を使う（`offsetLabel.ts`）ため、ラベルの側の名前の網羅は「まとめる候補」。
+- 重複候補: C05〜C15 の拒む名前は、「時差のラベル」の表の解釈できない名前（固定の時差・空・65 文字・山かっこなど）と同じ値を、別の関数（ラベル）で確かめる。ラベルは名前の判定（`passesNameCheck`）を使う（`offsetLabel.ts`）ため、ラベルの側の名前の網羅は「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C16〜C20 の文字でない値は、「時差のラベル」の表の文字でない値の列と同じ5つの値。同上。
 
 ### 時点の変換の横断（性質・境界・性能）（`formatInstant`・`parseLocalDateTime`・`compareInstants`・`preserveInstant`・`canInterpretTimeZone`）
@@ -1149,7 +1150,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし（この表の中では）。各関数の表の例の列の多くが、この表の性質ベースの列に包まれる（各表の重複候補を参照）。性質ベースは決まりで必要なため消さない。
-- 重複候補: C08〜C11 は、`formatInstantForInput`・`formatInstantToMinutes` の表の「機械の既定のタイムゾーンで結果が変わらない」と同じ OU を、土台の関数でまとめて確かめる。包みの側は「まとめる候補」。
+- 重複候補: C08〜C11 は、`formatInstantForInput`・`formatInstantToMinutes` の表の「機械の既定のタイムゾーンで結果が変わらない」と同じ OU を、土台の関数でまとめて確かめる。包みの側は「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル）の表との重なりで、同じファイルの同じ形のテストではない。
 - C12 は性能の測り（NFR2.1.1・NFR2.1.2）で、時間に左右される。[要確認: CI の機械での不安定さの記録]
 
 ### 時差のラベル（`timeZoneOffsetTextWith`・`timeZoneOffsetText`）（ラベルの値）
@@ -1193,7 +1194,7 @@
 - C23: `timeZoneOffsetTextWith call counts#takes the temporal path when the runtime has Temporal (no formatter is created)` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C11 は C21（性質ベース）の例で、同じ OU（`formatInstant` と一致）。性質ベースは消さない。例の列は夏時間の切り替えの直前・直後などランダムで当たりにくい点を名指しするため「まとめる候補」。
+- 重複候補: C01〜C11 は C21（性質ベース）の例で、同じ OU（`formatInstant` と一致）。性質ベースは消さない。例の列は夏時間の切り替えの直前・直後などランダムで当たりにくい点を名指しするため「まとめる候補」。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 重複候補: C12〜C17 の名前は「タイムゾーンの名前の判定」の表の拒む名前・文字でない値と重なる（ラベルは同じ名前の判定を使う）。ラベルの側は代表に絞る候補。
 - 重複候補: C01〜C11 の地域と時差は、`formatInstant` の表（C06〜C11）と「壁時計」の表（C02〜C06）とも重なる（3つの層で同じ地域を確かめる）。
 - 2つの道を `describe.each` で回すため、各列は2回流れる（Temporal と Intl の実装が別のため重複ではない）。
@@ -1292,7 +1293,7 @@
 - C20: `paging#keeps the next button enabled before the last page and disables it on and after the last page` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02・C03 は C18（性質ベース）の例、C04〜C06 は C16・C17 の例、C08・C09・C11 は C19 の例、C14・C15 は C20 の例。性質ベースは消さない。例の列は境目（20・21・0 件）を名指しするため「まとめる候補」。全件 0（C01・C07・C10）は性質ベースの範囲（全件 1 以上）の外のため、例の列だけが確かめる。
+- 重複候補: C02・C03 は C18（性質ベース）の例、C04〜C06 は C16・C17 の例、C08・C09・C11 は C19 の例、C14・C15 は C20 の例。性質ベースは消さない。例の列は境目（20・21・0 件）を名指しするため「まとめる候補」。全件 0（C01・C07・C10）は性質ベースの範囲（全件 1 以上）の外のため、例の列だけが確かめる。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 「前へ」（C12・C13）は性質ベースに無い。
 - 一覧の画面（`docs/pcl/frontend/groupadmin.md` の一覧の表の C05・C06）は、この計算を画面の配線を通して確かめる。
 
@@ -1334,7 +1335,7 @@
 - C10: `rowActionsName properties#contains the separator exactly once when the row label is not blank` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03・C04 は C09（性質ベース、空を含む空白だけ）の例で、同じ OU。C05 は C08 の例。性質ベースは消さないため、例の列は「まとめる候補」。C03（空）と C04（空白だけ）は同じ層で同じ OU のため、片方は消す候補。
+- 重複候補: C03・C04 は C09（性質ベース、空を含む空白だけ）の例で、同じ OU。C05 は C08 の例。性質ベースは消さないため、例の列は「まとめる候補」。C03（空）と C04（空白だけ）は同じ層で同じ OU のため、片方は消す候補。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。C03（空）と C04（空白だけ）の片方を消す案も、段4で消すものではない。
 - 重複候補（他のファイル）: `docs/pcl/frontend/groupadmin.md` の行の操作の表の C04〜C06・C08（日本語・英語・処理中の後ろ書き・HTML の印）は、この関数の組み立てを部品を通して確かめる。部品の側は配線の代表1件に絞り、組み立ての網羅はこの表に任せる候補。
 
 ### 最新の読み込みの見分け（`createLatestLoad`）
@@ -1390,7 +1391,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。テストのコメントのとおり、groupadmin・roleadmin・roletransfer の3つの複製のテストを、ここにまとめ済み。
-- 重複候補（他のファイル）: `docs/pcl/frontend/groupadmin.md` の一覧の表の B の C04（送信中の2回目を捨てる）と名前の Modal の C09（遅い旨）は、このフックを画面を通して確かめる。画面の側は「まとめる候補」。
+- 重複候補（他のファイル）: `docs/pcl/frontend/groupadmin.md` の一覧の表の B の C04（送信中の2回目を捨てる）と名前の Modal の C09（遅い旨）は、このフックを画面を通して確かめる。画面の側は「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル）の表との重なりで、同じファイルの同じ形のテストではない。なお段4で、`docs/pcl/frontend/tables.md` の `useRowWrite` の C01（二度押しを捨てる）・C02（5 秒の遅い知らせ）は、`useRowWrite` が送信をこのフックの `run` に任せるだけのため、この表の C02・C01 に含まれるとして消した（残す側はこの表）。
 
 ## 画面の部品（`app-icon`・`download`・`page-size`・`null-value`・`scroll-region`・`modal`・`unsaved-guard`・`tree`）
 
@@ -1428,7 +1429,7 @@
 - C08: `AppIcon#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01（許す一覧の検査の道具）と C02（属性と要素の一覧を直接見る）は、どちらも「危ない属性・要素が無い」を確かめる。C01 は検査の道具（`project.md` の Forbidden の自作の SVG の決まり）を通す価値があり、C02 は期待の属性の組を名指しする。決まりに関わるため「まとめる候補」。
+- 重複候補: C01（許す一覧の検査の道具）と C02（属性と要素の一覧を直接見る）は、どちらも「危ない属性・要素が無い」を確かめる。C01 は検査の道具（`project.md` の Forbidden の自作の SVG の決まり）を通す価値があり、C02 は期待の属性の組を名指しする。決まりに関わるため「まとめる候補」。 → 残した（まとめない）: 確かめ方が違う2つの it（検査の道具を通す・属性と要素を直接見る）で、1つにするとケースの数が減る。決まり（自作の SVG）に関わる。
 - 重複候補: C02 の `aria-hidden` と C03（読み上げの木に出ない）は同じ性質を属性と結果で確かめる。C08 はアクセシビリティの検査で決まりで必要。
 
 ### ファイルの保存（`saveFile`）
@@ -1598,7 +1599,7 @@
 - C06: `LeaveConfirmDialog#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: なし（この表の中では）。テストのコメントのとおり、roleadmin の文言で描いた振る舞いは roleadmin の `PermissionPanel.test.tsx` が確かめる。そちらに alertdialog・はじめのフォーカス・Escape の確かめが重ねてあれば、このテストと同じ組（「まとめる候補」）。[要確認: roleadmin の表を書く担当が突き合わせる]
+- 重複候補: なし（この表の中では）。テストのコメントのとおり、roleadmin の文言で描いた振る舞いは roleadmin の `PermissionPanel.test.tsx` が確かめる。そちらに alertdialog・はじめのフォーカス・Escape の確かめが重ねてあれば、このテストと同じ組（「まとめる候補」）。[要確認: roleadmin の表を書く担当が突き合わせる] → 残した（まとめない）: 別の層・別の関数（または別のファイル）の表との重なりで、同じファイルの同じ形のテストではない。
 - 削除の確かめ（`NamedAdminDeleteDialog`、`docs/pcl/frontend/groupadmin.md`）も alertdialog・はじめのフォーカスは「やめる」の同じ形。Modal の部品が別のため重複ではないが、共通の確かめの形（`describe.each`）にまとめる余地はある。
 
 ### 未保存の変更の確かめの口（`useUnsavedGuard`・`shouldBlockNavigation`）
@@ -1655,7 +1656,7 @@
 - C14〜C17: `useUnsavedGuard markClean#decides without side effects`（止める・飛ばす×2・道が同じ・変更なし） [UI] — `expect` の行ごとに列を分けた（C15 は同じ入力の2行を1列にした）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C10（markClean なしで止める、フォームの部品）と C01 の前半（変更ありで別の道へ移ると止める）は同じ IN・OU（止める）。C10 は C09 と並べて markClean の有無を比べる対照の列のため、残す価値はあるが、同じ層の同じ組として「まとめる候補」。
+- 重複候補: C10（markClean なしで止める、フォームの部品）と C01 の前半（変更ありで別の道へ移ると止める）は同じ IN・OU（止める）。C10 は C09 と並べて markClean の有無を比べる対照の列のため、残す価値はあるが、同じ層の同じ組として「まとめる候補」。 → 残した（まとめない）: C10 は C09 と並べて markClean の有無を比べる対照の列で、C01 は別の it の流れの前半。1つにするとケースの数が減る。
 - 重複候補: C03（問い合わせだけの移動は止めない）と C16（判定の関数で道が同じなら止めない）は、同じ性質を口と判定の関数で確かめる。層は同じ [UI] だが、口の側は道の比べ方の配線の確かめ。
 - 重複候補: C04（変更なしで止めない）と C17（判定の関数で変更なし）も同じ関係。
 
@@ -1719,8 +1720,8 @@
 - C12: 同上（読み込み中の status） [UI] — 同じメソッドの前提の確かめを分けた
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05 と C06 は同じ IN（開いた節の子の読み込みが失敗して再試行する）で、OU の固まりが違う（C05 は文言・ほかの節・読み直し、C06 は読み上げとフォーカス）。同じ流れを2回描くため、1つのテストにまとめる候補（同じ層）。
+- 重複候補: C05 と C06 は同じ IN（開いた節の子の読み込みが失敗して再試行する）で、OU の固まりが違う（C05 は文言・ほかの節・読み直し、C06 は読み上げとフォーカス）。同じ流れを2回描くため、1つのテストにまとめる候補（同じ層）。 → 残した（まとめない）: 同じ流れを描いて別の OU の固まりを確かめる2つの it で、1つにするとケースの数が減る。
 - 残した: C11・C12 の status・alert の確かめ（C06 の OU-4.1・OU-4.2 と同じ形）。C12 は axe が読み込み中と失敗の状態で流れることの裏付けで、外すと axe の確かめの前提が崩れるため。axe のテストのまとめは段4で扱う。
 - 重複候補: C02 と C09 は同じ OU-2.2（選びを知らせ、選んだ節だけに `aria-current`）を、ポインターとキーボードで確かめる。操作の手段が違うため重複ではない。
-- 重複候補（他のファイル）: `docs/pcl/frontend/mypermissions.md` の画面の表の C03（テーブルの節に開閉を出さない）は、この表の C01 の OU-1.2（子の無い節に開閉のボタンを出さない）を、子の有無を画面の側で直す形で確かめる。部品の側の確かめは同じ性質で、画面の側は不具合の再現のため「まとめる候補」。
+- 重複候補（他のファイル）: `docs/pcl/frontend/mypermissions.md` の画面の表の C03（テーブルの節に開閉を出さない）は、この表の C01 の OU-1.2（子の無い節に開閉のボタンを出さない）を、子の有無を画面の側で直す形で確かめる。部品の側の確かめは同じ性質で、画面の側は不具合の再現のため「まとめる候補」。 → 残した（まとめない）: 別のファイル（mypermissions）の不具合の再現のテストとの重なりで、回帰のテストはまとめない。
 

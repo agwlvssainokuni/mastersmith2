@@ -14,34 +14,22 @@
 | `backend/src/test/java/cherry/mastersmith/businessdata/web/AbstractReferenceReadIT.java` | [IT-TC] MySQL・MariaDB・PostgreSQL（`Mysql`・`Mariadb`・`Postgres` の `ReferenceReadIT` の子クラスで3回） |
 | `backend/src/test/java/cherry/mastersmith/businessdata/web/AbstractReferenceWriteIT.java` | [IT-TC] MySQL・MariaDB・PostgreSQL（`Mysql`・`Mariadb`・`Postgres` の `ReferenceWriteIT` の子クラスで3回） |
 | `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataUnknownNamesIT.java` | [IT-TC] PostgreSQL（段3で3種類の DB から PostgreSQL だけにした） |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataTimeoutIT.java` | [IT-TC] MySQL・MariaDB・PostgreSQL（`@EnumSource`。一部は PostgreSQL だけ） |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataWriteTimeoutIT.java` | [IT-TC] MySQL・MariaDB・PostgreSQL（`@EnumSource`。一部は PostgreSQL だけ） |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/ReferenceTimeoutIT.java` | [IT-TC] MySQL・MariaDB・PostgreSQL（`@EnumSource`。一部は PostgreSQL だけ） |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/ReferenceWriteTimeoutIT.java` | [IT-TC] MySQL・MariaDB・PostgreSQL（`@EnumSource`） |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/ReferenceWriteConnectionUsageIT.java` | [IT-TC] PostgreSQL・MySQL・MariaDB（`@EnumSource`。一部は MySQL だけ） |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataConnectionUsageIT.java` | [IT-TC] PostgreSQL・MySQL |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/ReferenceConnectionUsageIT.java` | [IT-TC] PostgreSQL・MySQL |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataAuthorizationApiIT.java` | [IT-TC] PostgreSQL |
+| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataReadTimeoutIT.java` | [IT-TC] MySQL・MariaDB・PostgreSQL（`@EnumSource`。一部は PostgreSQL だけ。段4で、もとの `BusinessDataTimeoutIT`・`ReferenceTimeoutIT` の2クラスを、`Reads`・`ReferenceReads` の組（`@Nested`）にまとめた。時間切れの4クラスを1つにすると、結合テストを並べて流すときに1つの JVM に時間が偏るため、読みと書きの2クラスに分けた。見本のスキーマと、応答しない対象DB・接続を拒む番号へ向けたアプリの準備は、テストを持たない親 `AbstractBusinessDataTimeoutIT` に置いた） |
+| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataWriteTimeoutIT.java` | [IT-TC] MySQL・MariaDB・PostgreSQL（`@EnumSource`。一部は PostgreSQL だけ。段4で、もとの（作成だけを確かめていた）`BusinessDataWriteTimeoutIT`・`ReferenceWriteTimeoutIT` の2クラスを、`Writes`・`ReferenceWrites` の組（`@Nested`）にまとめた。読みの `BusinessDataReadTimeoutIT` と同じ親 `AbstractBusinessDataTimeoutIT` を使う） |
+| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataConnectionUsageIT.java` | [IT-TC] PostgreSQL・MySQL・MariaDB（`@EnumSource`・`@MethodSource`。一部は MySQL だけ。段4で、もとの `BusinessDataConnectionUsageIT`・`ReferenceConnectionUsageIT`・`ReferenceWriteConnectionUsageIT` の3クラスを、`Requests`・`References`・`ReferenceWrites` の組（`@Nested`）にまとめた。MariaDB は `ReferenceWrites` だけ） |
+| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataAuthorizationApiIT.java` | [IT-TC] PostgreSQL（段4で、もとの `BusinessDataAuthorizationApiIT`・`ReferenceAuthorizationApiIT` の2クラスを、`Reads`・`ReferenceReads` の組（`@Nested`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataRequestLimitIT.java` | [IT-TC] PostgreSQL |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataSecretLeakIT.java` | [IT-TC] PostgreSQL |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataTraceExposureIT.java` | [IT-TC] PostgreSQL |
+| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataSecretLeakIT.java` | [IT-TC] PostgreSQL（段4で、もとの `BusinessDataSecretLeakIT`・`BusinessDataWriteSecretLeakIT`・`ReferenceSecretLeakIT`・`ReferenceWriteSecretLeakIT` の4クラスを、`Reads`・`Writes`・`ReferenceReads`・`ReferenceWrites` の組（`@Nested`）にまとめた） |
+| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataTraceExposureIT.java` | [IT-TC] PostgreSQL（段4で、もとの `BusinessDataTraceExposureIT`・`BusinessDataWriteTraceExposureIT`・`ReferenceTraceExposureIT`・`ReferenceWriteTraceExposureIT` の4クラスを、`Reads`・`Writes`・`ReferenceReads`・`ReferenceWrites` の組（`@Nested`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataWriteAuditIT.java` | [IT-TC] PostgreSQL |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataWriteAuthorizationApiIT.java` | [IT-TC] PostgreSQL |
+| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataWriteAuthorizationApiIT.java` | [IT-TC] PostgreSQL（段4で、もとの `BusinessDataWriteAuthorizationApiIT`・`ReferenceWriteAuthorizationApiIT` の2クラスを、`Writes`・`ReferenceWrites` の組（`@Nested`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataWriteNotConfiguredIT.java` | [IT-TC] PostgreSQL |
 | `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataWriteRequestLimitIT.java` | [IT-TC] PostgreSQL |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataWriteSecretLeakIT.java` | [IT-TC] PostgreSQL |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataWriteTraceExposureIT.java` | [IT-TC] PostgreSQL |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/ReferenceAuthorizationApiIT.java` | [IT-TC] PostgreSQL |
 | `backend/src/test/java/cherry/mastersmith/businessdata/web/ReferenceRequestLimitIT.java` | [IT-TC] PostgreSQL |
 | `backend/src/test/java/cherry/mastersmith/businessdata/web/ReferenceSameResponseIT.java` | [IT-TC] PostgreSQL |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/ReferenceSecretLeakIT.java` | [IT-TC] PostgreSQL |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/ReferenceTraceExposureIT.java` | [IT-TC] PostgreSQL |
 | `backend/src/test/java/cherry/mastersmith/businessdata/web/ReferenceWriteAuditIT.java` | [IT-TC] PostgreSQL |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/ReferenceWriteAuthorizationApiIT.java` | [IT-TC] PostgreSQL |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/ReferenceWriteSecretLeakIT.java` | [IT-TC] PostgreSQL |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/ReferenceWriteTraceExposureIT.java` | [IT-TC] PostgreSQL |
 
-`Mysql*IT`・`Mariadb*IT`・`Postgres*IT`（15 ファイル）は、`Abstract*IT` の DB の種類を決めるだけの子クラス。表では `Abstract*IT` のメソッドを1列にし、層の印に流れる DB を書いた（子クラスでの3回の実行を同じ列として扱う）。`@EnumSource` などで DB を引数にしたテストも、DB の組は同じ列にまとめ、対応表に DB を書いた。`assume` で一部の DB を飛ばすテストは、対応表にその旨を書いた。
+`Mysql*IT`・`Mariadb*IT`・`Postgres*IT`（15 ファイル）は、`Abstract*IT` の DB の種類を決めるだけの子クラス。表では `Abstract*IT` のメソッドを1列にし、層の印に流れる DB を書いた（子クラスでの3回の実行を同じ列として扱う）。`@EnumSource` などで DB を引数にしたテストも、DB の組は同じ列にまとめ、対応表に DB を書いた。`assume` で一部の DB を飛ばすテストは、対応表にその旨を書いた。`@Nested` の組のテストは `クラス.組#メソッド` と書いた。
 
 ## 表の目次
 
@@ -54,11 +42,11 @@
 7. [POST /api/tables/rows/get（詳細）](#post-apitablesrowsget詳細)（13 列）
 8. [BusinessDataReadController の拒否の写し（詳細の API で代表して確かめる）](#businessdatareadcontroller-の拒否の写し詳細の-api-で代表して確かめる)（10 列）
 9. [読み取りの API 3本（定義・検索・詳細）: 認可（401・403・200）](#読み取りの-api-3本定義検索詳細-認可401403200)（17 列）
-10. [読み取りの API 3本: 監査・トレース・ログと応答の漏えい・要求の型](#読み取りの-api-3本-監査トレースログと応答の漏えい要求の型)（5 列）
+10. [読み取りの API 3本: 監査・トレース・ログと応答の漏えい・要求の型](#読み取りの-api-3本-監査トレースログと応答の漏えい要求の型)（6 列）
 11. [検索と詳細: 対象DB の失敗・時間切れ・接続と文の数](#検索と詳細-対象db-の失敗時間切れ接続と文の数)（11 列）
 12. [POST /api/tables/reference/rows（参照先の検索とラベルの1件読み: 応答の形）](#post-apitablesreferencerows参照先の検索とラベルの1件読み-応答の形)（13 列）
 13. [POST /api/tables/reference/rows（参照先の検索とラベルの1件読み: 入力の誤り・上限・判定の順）](#post-apitablesreferencerows参照先の検索とラベルの1件読み-入力の誤り上限判定の順)（26 列）
-14. [POST /api/tables/reference/rows（参照先の検索とラベルの1件読み: 認可と同じ 403）](#post-apitablesreferencerows参照先の検索とラベルの1件読み-認可と同じ-403)（31 列）
+14. [POST /api/tables/reference/rows（参照先の検索とラベルの1件読み: 認可と同じ 403）](#post-apitablesreferencerows参照先の検索とラベルの1件読み-認可と同じ-403)（30 列）
 15. [POST /api/tables/reference/rows（参照先の検索とラベルの1件読み: 対象DB の失敗・接続の数・漏えい・トレース）](#post-apitablesreferencerows参照先の検索とラベルの1件読み-対象db-の失敗接続の数漏えいトレース)（14 列）
 16. [ReferenceLookup#check・ReferenceLookup#countState（保存前の確かめの口をアプリの部品として直接呼ぶ）](#referencelookupcheckreferencelookupcountstate保存前の確かめの口をアプリの部品として直接呼ぶ)（17 列）
 17. [BusinessDataWriteController（作成・更新・削除の結果から応答・業務エラーへの写し）](#businessdatawritecontroller作成更新削除の結果から応答業務エラーへの写し)（27 列）
@@ -70,26 +58,26 @@
 23. [書き込みの API の監査（業務データの作成・更新・削除と、保存前の参照の確かめ）](#書き込みの-api-の監査業務データの作成更新削除と保存前の参照の確かめ)（21 列）
 24. [作成・更新の保存前の参照の確かめ（値と結果）](#作成更新の保存前の参照の確かめ値と結果)（25 列）
 25. [作成の保存前の参照の確かめ（必須の参照の表: functional-spec 4.3 の全セル）](#作成の保存前の参照の確かめ必須の参照の表-functional-spec-43-の全セル)（20 列）
-26. [作成・更新の保存前の参照の確かめ（認可と判定の順）](#作成更新の保存前の参照の確かめ認可と判定の順)（11 列）
+26. [作成・更新の保存前の参照の確かめ（認可と判定の順）](#作成更新の保存前の参照の確かめ認可と判定の順)（10 列）
 27. [作成・更新の保存前の参照の確かめ（対象DB の失敗・接続の数・トレース・漏えい）](#作成更新の保存前の参照の確かめ対象db-の失敗接続の数トレース漏えい)（17 列）
 
 ## 重複候補の要約
 
-- 各表の変換メモに挙げた重複候補は 50 組。そのうち、まとめる・消す候補にしたものが 39 組、重なりはあるが層や目的の違いで残す価値があると判断したものが 11 組。段3で、Unit の消す候補2組のうち1組（`unknownPurposeIs400` の小文字の view）を消し、1組（`bodyLimits`）を残した。結合テストでは、製品に依らない確かめ3つを PostgreSQL の1回だけにし、`ReferenceConnectionUsageIT` の含まれる3行を消した。
+- 各表の変換メモに挙げた重複候補は 50 組。そのうち、まとめる・消す候補にしたものが 39 組、重なりはあるが層や目的の違いで残す価値があると判断したものが 11 組。段3で、Unit の消す候補2組のうち1組（`unknownPurposeIs400` の小文字の view）を消し、1組（`bodyLimits`）を残した。結合テストでは、製品に依らない確かめ3つを PostgreSQL の1回だけにし、`ReferenceConnectionUsageIT`（段4で `BusinessDataConnectionUsageIT.References` にまとめた）の含まれる3行を消した。段4で、時間切れの4クラスを読みの `BusinessDataReadTimeoutIT` と書きの `BusinessDataWriteTimeoutIT` の2クラスに（1つのクラスにすると、結合テストを並べて流すときに1つの JVM に時間が偏るため、読みと書きに分けた）、接続の使い方の3クラスを `BusinessDataConnectionUsageIT` に、それぞれ `@Nested` の組としてまとめ（見本のスキーマとアプリを組の間で使い回す）、製品に依らない確かめ6つ（`injection` の名前の部分・`oddKeyValues` の主キーの片方だけの部分・`readsLeaveNoAudit` の対象DB を読む前の拒否・`viewIsUnchanged`・`notAllowedAndAllRejections` の余分なカラムの部分・もとの `ReferenceWriteTimeoutIT` の `failures` の接続を拒む部分）を PostgreSQL の1回だけにした。段4で、認可の4クラスを2クラス（読み取りの `BusinessDataAuthorizationApiIT`・書き込みの `BusinessDataWriteAuthorizationApiIT`）に、トレースへの露出の4クラスと漏えいの4クラスをそれぞれ1クラス（`BusinessDataTraceExposureIT`・`BusinessDataSecretLeakIT`）に、`@Nested` の組としてまとめ（見本のスキーマとアプリを組の間で使い回す）、4つのクラスが持っていたスパンの集め手の写しを `businessdata/testsupport/SpanCollector` の1つにした（段4の後の担当が、navigation の写しとあわせて `common/testsupport/SpanCollector` へ移した）。4つの認可のクラスに重なっていた「権限の変更が直後の要求に効く」の確かめは、読みと書きで1つずつ（`BusinessDataAuthorizationApiIT.Reads#switchesOnTheNextRequest`・`BusinessDataWriteAuthorizationApiIT.Writes#switchesOnTheNextRequest`）を残し、参照の側の2つ（もとの `ReferenceAuthorizationApiIT`・`ReferenceWriteAuthorizationApiIT` の `switchesOnTheNextRequest`）を消した。権限ごとの 401・403・200 の表と、TRACE を有効にした漏えいの確かめは、すべて残した。そのほかのまとめる候補 23 組は、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストに限る）か、流れるケースが減る形のため、各表の変換メモに「残した（まとめない）」と理由を書いた。`fractionBoundary`（7 桁）・`temporalWrites`（読めない形）・`equalsTypes`（読めない値）は、製品ごとの型の写しを通るため3種類の DB に残した。
 - このパッケージのテストは、ほとんどが対象DB のコンテナを使う結合テスト（`[IT-TC]`）のため、決まり（`team.md`・`project.md`）に従い「消す候補」ではなく「まとめる候補」として書いた。Unit の側の重複（Unit 同士の重複と、IT の列に含まれる Unit の列）だけを「消す候補」とした。
 - 最も多い型は「DB に触れる前に終わる確かめを、3種類の DB で3回流す」こと。次のテストは、結果が DB の種類に依らないのに3回流れる。
   - `BusinessDataUnknownNamesIT`（両メソッド）: 段3で PostgreSQL だけにした。
-  - `AbstractBusinessDataWriteIT` の `structural`: 段3で PostgreSQL だけにした（MySQL・MariaDB の子クラスでは assume で飛ばす）。`injection`（名前の部分）・`fractionBoundary`（7 桁）・`temporalWrites`（読めない形）は段4。
-  - `AbstractBusinessDataReadIT` の `oddKeyValues`（主キーの片方だけの 400）と `readsLeaveNoAudit` の拒否の部分: `readsLeaveNoAudit` は、同じメソッドの中の成功の読み取りと 404・409 が製品ごとの SQL と例外の写しを通るため、段3では残した。`oddKeyValues` は段4。
-  - `AbstractReferenceReadIT` の `unknownPurpose`: 段3で PostgreSQL だけにした（assume で飛ばす）。`viewIsUnchanged`・`equalsTypes`（読めない値の部分）は段4。
-  - `AbstractReferenceWriteIT#notAllowedAndAllRejections`（余分なカラムの部分）、`ReferenceWriteTimeoutIT#failures`（接続を拒む番号の部分）: 段4。
+  - `AbstractBusinessDataWriteIT` の `structural`: 段3で PostgreSQL だけにした（MySQL・MariaDB の子クラスでは assume で飛ばす）。段4で、`injection` の名前の部分を `injectionInNames` に分けて PostgreSQL だけにした。`fractionBoundary`（7 桁）と `temporalWrites`（読めない形）は、秒の端数の桁の上限と受け渡しの型が製品ごとの型の名前の写し（`ColumnValueCodec#kind`）で決まるため、3種類の DB に残した。
+  - `AbstractBusinessDataReadIT` の `oddKeyValues`（主キーの片方だけの 400）と `readsLeaveNoAudit` の拒否の部分: `readsLeaveNoAudit` は、同じメソッドの中の成功の読み取りと 404・409 が製品ごとの SQL と例外の写しを通るため、段3では残した。段4で、`oddKeyValues` の主キーの片方だけの部分を `partialKey` に、`readsLeaveNoAudit` の対象DB を読む前の拒否（401・400・403・DSL に無い表の 404・主キーの無い表の 409）を `rejectionsBeforeTheDatabaseLeaveNoAudit` に分けて、PostgreSQL だけにした。
+  - `AbstractReferenceReadIT` の `unknownPurpose`: 段3で PostgreSQL だけにした（assume で飛ばす）。段4で `viewIsUnchanged` を PostgreSQL だけにした（VIEW の定義は参照先を読まない）。`equalsTypes`（読めない値の部分）は、カラムの受け渡しの型が製品ごとの型の名前の写しで決まり、その型で値を読めるかが決まるため、3種類の DB に残した。
+  - `AbstractReferenceWriteIT#notAllowedAndAllRejections`（余分なカラムの部分）: 段4で `extraColumnIsNotAllowed` に分けて PostgreSQL だけにした（残りは `allRejections`）。もとの `ReferenceWriteTimeoutIT` の `failures`（接続を拒む番号の部分）: 段4で `BusinessDataWriteTimeoutIT.ReferenceWrites#refusedConnection` に分けて PostgreSQL だけにした（食い違いの部分は `#mismatch` として3種類の DB）。
 - 目立つ重複（同じ IN と OU の組で、まとめやすいもの）:
-  1. `ReferenceConnectionUsageIT#labelValueTypeKeepsTheConnections` と `#connectionsPerDefinition`（参照1つ・LOOKUP だけの CREATE）: 入力が同じで、前者の確かめは後者に labelValueType の表明を足しただけ。段3で後者の2行（と、VIEW と同じ道を通る用途の省略の1行）を消した。
-  2. `ReferenceTimeoutIT#silentRows` と `ReferenceConnectionUsageIT#silentTargetForRows`（定義の取得でも `#silentTarget` と `#silentTargetHoldsNoInternalConnection`）: 応答しない対象DB への同じ要求で 503 UNAVAILABLE を見る。どちらにも他方に無い確かめ（時間と本文の漏えい、内部DB を持たないこと）があり、消すにはまとめる必要があるため段4。
-  3. `AbstractReferenceReadIT#equalsTypes`（読めない値の部分）と `ReferenceSameResponseIT#orderOfTheChecks`（読めない値だけの部分）: 整数のカラムの等しい条件に読めない値で 400 INVALID_VALUE。前者は3種類の DB で流れる。
-  4. `BusinessDataWriteAuthorizationApiIT#idorAndMassAssignment`（無いカラム）・`AbstractBusinessDataWriteIT#injection`（カラムの名前）・`AbstractReferenceWriteIT#notAllowedAndAllRejections`（余分なカラム）: どれも DSL に無いカラムで 400 と field が空の NOT_ALLOWED。合わせて7回流れる。
-  5. `BusinessDataWriteAuditIT#recordedFailures`（食い違い）と `ReferenceWriteAuditIT#validationAndMismatch`（食い違いの部分）: 作成の食い違いで FAILURE と BUSINESS_TARGET_DB_MISMATCH の監査。
-- そのほかの目立つもの: `AbstractBusinessDataReadIT#temporalDigitsAndUnreadableCells` と `#unreadableStoredValues`（MySQL・MariaDB のゼロ日付と 838 時間を、一覧と詳細の両方で別の表で確かめる）、`BusinessDataWriteAuthorizationApiIT#idorAndMassAssignment`（無い行）と `AbstractBusinessDataWriteIT#rowCounts`（0行）、`BusinessDataReadControllerTest#bodyLimits` と `BusinessDataRequestLimitIT#bodyBoundary`。
+  1. `BusinessDataConnectionUsageIT.References#labelValueTypeKeepsTheConnections` と `#connectionsPerDefinition`（参照1つ・LOOKUP だけの CREATE）: 入力が同じで、前者の確かめは後者に labelValueType の表明を足しただけ。段3で後者の2行（と、VIEW と同じ道を通る用途の省略の1行）を消した。
+  2. `BusinessDataReadTimeoutIT.ReferenceReads#silentRows` と `BusinessDataConnectionUsageIT.References#silentTargetForRows`（定義の取得でも `BusinessDataReadTimeoutIT.ReferenceReads#silentTarget` と `BusinessDataConnectionUsageIT.References#silentTargetHoldsNoInternalConnection`）: 応答しない対象DB への同じ要求で 503 UNAVAILABLE を見る。どちらにも他方に無い確かめ（時間と本文の漏えい、内部DB を持たないこと）があり、1つのメソッドにすると流れるケースの数が減るため、段4でも残した。段4のクラスのまとめで、応答しない対象DB へ向けたアプリはクラスの中で1つにした。
+  3. `AbstractReferenceReadIT#equalsTypes`（読めない値の部分）と `ReferenceSameResponseIT#orderOfTheChecks`（読めない値だけの部分）: 整数のカラムの等しい条件に読めない値で 400 INVALID_VALUE。前者は3種類の DB で流れる。段4で、前者は製品ごとの型の写しを通るため3種類の DB に残した（「参照先の検索とラベルの1件読み: 入力の誤り・上限・判定の順」の表の変換メモ）。
+  4. `BusinessDataWriteAuthorizationApiIT.Writes#idorAndMassAssignment`（無いカラム）・`AbstractBusinessDataWriteIT#injectionInNames`（カラムの名前）・`AbstractReferenceWriteIT#extraColumnIsNotAllowed`（余分なカラム）: どれも DSL に無いカラムで 400 と field が空の NOT_ALLOWED。合わせて7回流れていたが、段4で後の2つを PostgreSQL だけにし、3回になった。残りを1つに寄せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため、残した（まとめない）。
+  5. `BusinessDataWriteAuditIT#recordedFailures`（食い違い）と `ReferenceWriteAuditIT#validationAndMismatch`（食い違いの部分）: 作成の食い違いで FAILURE と BUSINESS_TARGET_DB_MISMATCH の監査。片方を消す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため、残した（まとめない）。
+- そのほかの目立つもの: `AbstractBusinessDataReadIT#temporalDigitsAndUnreadableCells` と `#unreadableStoredValues`（MySQL・MariaDB のゼロ日付と 838 時間を、一覧と詳細の両方で別の表で確かめる）、`BusinessDataWriteAuthorizationApiIT.Writes#idorAndMassAssignment`（無い行）と `AbstractBusinessDataWriteIT#rowCounts`（0行）、`BusinessDataReadControllerTest#bodyLimits` と `BusinessDataRequestLimitIT#bodyBoundary`。どれも各表の変換メモのとおり残した（まとめない）。
 - 決まりで必要なテスト（認証の失敗、権限ごとの 401・403・200 の表、機能ごとの `SecretLeakIT`、不具合の再現のテスト、対象DB のコンテナのテスト）は、重なりがあっても「まとめる候補」にとどめた。
 
 ---
@@ -178,18 +166,18 @@
 - C15: `AbstractBusinessDataReadIT#detailRowCounts`（定義の restrictionReason の部分） [IT-TC MySQL・MariaDB・PostgreSQL] — 詳細の部分は詳細の表
 - C16: `AbstractBusinessDataReadIT#bitsAndSpatial` [IT-TC MySQL・MariaDB・PostgreSQL]（PostgreSQL は assume で飛ばす。実際に流れるのは MySQL・MariaDB）
 - C17: `AbstractBusinessDataWriteIT#definitionForWrites` [IT-TC MySQL・MariaDB・PostgreSQL] — 書ける利用者の定義
-- C18: `AbstractReferenceReadIT#viewIsUnchanged` [IT-TC MySQL・MariaDB・PostgreSQL] — 用途の省略と VIEW の比較
+- C18: `AbstractReferenceReadIT#viewIsUnchanged` [IT-TC PostgreSQL]（段4で MySQL・MariaDB の子クラスでは assume で飛ばすようにした） — 用途の省略と VIEW の比較
 - C19: `AbstractReferenceReadIT#unknownPurpose` [IT-TC MySQL・MariaDB・PostgreSQL]（MySQL・MariaDB は assume で飛ばす） — DELETE は 400
 - C20: `AbstractReferenceReadIT#noPermissionAndLookup` [IT-TC MySQL・MariaDB・PostgreSQL] — 読めない REFERENCE と LOOKUP の picker
-- C21: `ReferenceAuthorizationApiIT#definitionStaysAt200` [IT-TC PostgreSQL] — 参照先の表を欠く利用者の定義
+- C21: `BusinessDataAuthorizationApiIT.ReferenceReads#definitionStaysAt200` [IT-TC PostgreSQL] — 参照先の表を欠く利用者の定義
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C09（小文字の view。残す側は C05 の小文字の create）。`DefinitionRequest#toPurpose` は名前の完全一致で探すだけで、どちらも同じ枝で空になる。`@ValueSource` の値を1つ減らした。
 - 重複候補: C06（Unit、Controller で DELETE を 400）と C19（`AbstractReferenceReadIT#unknownPurpose`、HTTP で DELETE を 400）は、入力が同じで層が違う。用途の検査は Controller でサービスを呼ぶ前に終わり、対象DB に依らない。HTTP の配線を確かめる価値は1回分あるため、段3で C19 を PostgreSQL の1回だけにした（MySQL・MariaDB の子クラスでは assume で飛ばす）。
-- 重複候補: C02（Unit の VIEW の形）と C18（IT の VIEW と省略の比較）は OU-3.1 が重なる。C18 は省略と VIEW の同一も見ていて、DB に依らない確かめが3種類の DB で3回流れる。C18 を1つの DB に寄せるのがまとめる候補。
+- まとめた: C18（IT の VIEW と省略の比較）を段4で PostgreSQL の1回だけにした。用途の省略は Controller で VIEW に変わり、VIEW の定義は `ReferenceLookup#definitionReferences` が参照先を読まずに返す（対象DB を借りない）ため、製品に依らない。C02（Unit の VIEW の形）とは OU-3.1 が重なるが、層が違い、C18 は省略と VIEW の同一も見るため残した。
 - 重複候補: C01 と C14 は OU-2.10・OU-2.11 が重なる（層は Unit と IT-TC）。C14 は実際の DB の型から作る検証の値を見るため IT の価値がある。消す候補ではない。
-- 重複候補: C20 と C21 は OU-3.6 が重なる。C21 は「参照先の表を NONE にした利用者」、C20 は既定の利用者で REFERENCE の値を読めない場合。C21 は認可の表の付け足しで、C20 の方が OU が広い。C21 を C20 にまとめる候補（どちらも対象DB の結合テストのため、まとめる候補にとどめる）。
-- DB に依らない確かめが3回流れる: C17（`AbstractBusinessDataWriteIT#definitionForWrites`）と C18・C19 は、定義の組み立ての確かめで、DB の型の写し以外は DB に依らない。
+- 残した（まとめない）: C20 と C21。OU-3.6 が重なる。C21 は「参照先の表を NONE にした利用者」、C20 は既定の利用者で REFERENCE の値を読めない場合。C21 は認可の表の付け足し（AC1.3.1）で、C20 の方が OU が広い。C21 を消して C20 に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため、まとめない（IN の利用者も違う）。
+- DB に依らない確かめが3回流れる: C17（`AbstractBusinessDataWriteIT#definitionForWrites`）と C18・C19 は、定義の組み立ての確かめで、DB の型の写し以外は DB に依らない。C19 は段3で、C18 は段4で PostgreSQL だけにした。
 - [要確認: C13 で「長い文字のカラム（memo）」が検索の項目から外れる理由（型か DSL の設定か）はテストのコードからは言い切れない。OU-2.3 の文はテストの表明の範囲で書いた。]
 - [要確認: `BusinessDataWriteNotConfiguredIT` の定義の部分（writeConfigured 偽・operations に書き込みが無い）は、書き込みの設定が無いときの表に置いた。]
 
@@ -262,9 +250,9 @@
 - C17: `AbstractReferenceReadIT#untrustedValues` [IT-TC MySQL・MariaDB・PostgreSQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と C05 は「200 行で AVAILABLE」が重なる。C05 は長い値の行を除いてから数える点を足しているため、C02 の OU は C05 にほぼ含まれる。ただし C02 は並びの最初の値も見る。どちらも対象DB の結合テストのため、まとめる候補（1つの参照先に長い値の行を混ぜれば1列で足りる）。
-- 重複候補: C03 と C06、C04・C16 は「TOO_MANY で options なし」が重なる（入力は 201 行・長い値を除いて 201 行・10,000 行・2,000 行の長いラベル）。C04（10,000 行）は C03（201 行）の境界の外側を太く確かめるだけで、分岐は同じ。C16 は並べ替えのメモリの確かめが目的で、OU に表れない価値がある。C04 をまとめる候補。
-- 表の外の重なり: `AbstractReferenceReadIT#countStates`（ReferenceLookup の表）は同じ参照先（200・201・199・10,000 行）を確かめの口で数える。定義の取得が同じ数え方を使うかはテストのコードから言い切れない [要確認: 定義の取得と countState が同じ文を使うか]。同じならまとめる候補。
+- 残した（まとめない）: C02 と C05。「200 行で AVAILABLE」が重なる。C05 は長い値の行を除いてから数える点を足しているため、C02 の OU は C05 にほぼ含まれる。ただし C02 は並びの最初の値も見る。1つの参照先に長い値の行を混ぜて1列にする形は、入力のデータを変えて流れるケースを減らすもので、データだけが違う同じ形のテストを引数の組にする形（共通の決まりの 1）に当たらない。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため、まとめない。
+- 残した（まとめない）: C03 と C06、C04・C16。「TOO_MANY で options なし」が重なる（入力は 201 行・長い値を除いて 201 行・10,000 行・2,000 行の長いラベル）。C04（10,000 行）は C03（201 行）の境界の外側を太く確かめるだけで、分岐は同じ。C16 は並べ替えのメモリの確かめが目的で、OU に表れない価値がある。C04 を消す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため、まとめない。
+- 表の外の重なり: `AbstractReferenceReadIT#countStates`（ReferenceLookup の表）は同じ参照先（200・201・199・10,000 行）を確かめの口で数える。定義の取得が同じ数え方を使うかはテストのコードから言い切れない [要確認: 定義の取得と countState が同じ文を使うか]。残した（まとめない）: 同じ文を使うとしても、片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - すべて3種類の DB で流れる。照合順序・文字の長さの関数は DB ごとに違うため、DB ごとに流す価値がある（重複ではない）。
 
 ### `POST /api/tables/definition`（定義の取得: 対象DB の失敗と接続の数）
@@ -326,27 +314,27 @@
 - C01: `BusinessDataReadControllerTest#definitionFailures`（TIMEOUT の場合） [Unit]
 - C02: `BusinessDataReadControllerTest#definitionFailures`（UNAVAILABLE の場合） [Unit]
 - C03: `BusinessDataReadControllerTest#definitionFailures`（MISMATCH の場合） [Unit]
-- C04: `ReferenceTimeoutIT#slowTarget` [IT-TC MySQL・MariaDB・PostgreSQL]（`@EnumSource` で DB ごと）
-- C05: `ReferenceTimeoutIT#narrowedByTheTotal` [IT-TC MySQL・MariaDB・PostgreSQL]
-- C06: `ReferenceTimeoutIT#mismatch` [IT-TC MySQL・MariaDB・PostgreSQL]
-- C07: `ReferenceTimeoutIT#silentTarget`（CREATE の部分） [IT-TC PostgreSQL]
-- C08: `ReferenceTimeoutIT#silentTarget`（用途を省いた部分。対象DB に接続しない） [IT-TC PostgreSQL]
-- C09: `ReferenceConnectionUsageIT#silentTargetHoldsNoInternalConnection` [IT-TC PostgreSQL]
-- C10: `ReferenceConnectionUsageIT#connectionsPerDefinition`（参照なし・CREATE） [IT-TC PostgreSQL・MySQL]
-- C12: `ReferenceConnectionUsageIT#connectionsPerDefinition`（参照3つ・UPDATE） [IT-TC PostgreSQL・MySQL]
-- C13: `ReferenceConnectionUsageIT#connectionsPerDefinition`（参照5つ・CREATE） [IT-TC PostgreSQL・MySQL]
-- C14: `ReferenceConnectionUsageIT#connectionsPerDefinition`（同じ参照先へ2つ・CREATE） [IT-TC PostgreSQL・MySQL]
-- C16: `ReferenceConnectionUsageIT#connectionsPerDefinition`（参照5つ・VIEW） [IT-TC PostgreSQL・MySQL]
-- C18: `ReferenceConnectionUsageIT#labelValueTypeKeepsTheConnections`（参照1つ） [IT-TC PostgreSQL・MySQL]
-- C19: `ReferenceConnectionUsageIT#labelValueTypeKeepsTheConnections`（LOOKUP だけ） [IT-TC PostgreSQL・MySQL]
-- C20: `BusinessDataConnectionUsageIT#connectionsPerRequest`（DEFINITION・PostgreSQL） [IT-TC PostgreSQL]
-- C21: `BusinessDataTimeoutIT#unavailableTargets`（設定の無いアプリで定義を取る部分） [IT-TC PostgreSQL]
+- C04: `BusinessDataReadTimeoutIT.ReferenceReads#slowTarget` [IT-TC MySQL・MariaDB・PostgreSQL]（`@EnumSource` で DB ごと）
+- C05: `BusinessDataReadTimeoutIT.ReferenceReads#narrowedByTheTotal` [IT-TC MySQL・MariaDB・PostgreSQL]
+- C06: `BusinessDataReadTimeoutIT.ReferenceReads#mismatch` [IT-TC MySQL・MariaDB・PostgreSQL]
+- C07: `BusinessDataReadTimeoutIT.ReferenceReads#silentTarget`（CREATE の部分） [IT-TC PostgreSQL]
+- C08: `BusinessDataReadTimeoutIT.ReferenceReads#silentTarget`（用途を省いた部分。対象DB に接続しない） [IT-TC PostgreSQL]
+- C09: `BusinessDataConnectionUsageIT.References#silentTargetHoldsNoInternalConnection` [IT-TC PostgreSQL]
+- C10: `BusinessDataConnectionUsageIT.References#connectionsPerDefinition`（参照なし・CREATE） [IT-TC PostgreSQL・MySQL]
+- C12: `BusinessDataConnectionUsageIT.References#connectionsPerDefinition`（参照3つ・UPDATE） [IT-TC PostgreSQL・MySQL]
+- C13: `BusinessDataConnectionUsageIT.References#connectionsPerDefinition`（参照5つ・CREATE） [IT-TC PostgreSQL・MySQL]
+- C14: `BusinessDataConnectionUsageIT.References#connectionsPerDefinition`（同じ参照先へ2つ・CREATE） [IT-TC PostgreSQL・MySQL]
+- C16: `BusinessDataConnectionUsageIT.References#connectionsPerDefinition`（参照5つ・VIEW） [IT-TC PostgreSQL・MySQL]
+- C18: `BusinessDataConnectionUsageIT.References#labelValueTypeKeepsTheConnections`（参照1つ） [IT-TC PostgreSQL・MySQL]
+- C19: `BusinessDataConnectionUsageIT.References#labelValueTypeKeepsTheConnections`（LOOKUP だけ） [IT-TC PostgreSQL・MySQL]
+- C20: `BusinessDataConnectionUsageIT.Requests#connectionsPerRequest`（DEFINITION・PostgreSQL） [IT-TC PostgreSQL]
+- C21: `BusinessDataReadTimeoutIT.Reads#unavailableTargets`（設定の無いアプリで定義を取る部分） [IT-TC PostgreSQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C11（参照1つ・CREATE）と C15（LOOKUP だけ・CREATE）。残す側は C18・C19（`labelValueTypeKeepsTheConnections`）。同じ参照元・同じ用途・同じ2つの DB で、C18・C19 は C11・C15 の OU（200・内部DB の同時の最大・対象DB の貸し出しの回数・借りるときと借りている間の内部DB・返したこと・文の数）をすべて確かめ、OU-3.7 を足す。C11・C15 にだけあった対象DB の同時の最大は、貸し出しが 0 回か 1 回のため、貸し出しの回数から決まる。`connectionsPerDefinition` の `cases()` から2行を外した。
-- 重複候補: C07（`ReferenceTimeoutIT#silentTarget`）と C09（`ReferenceConnectionUsageIT#silentTargetHoldsNoInternalConnection`）は、応答しない対象DB に CREATE の定義を取って 503 UNAVAILABLE を確かめる。C09 は内部DB を持たないことも見る。参照元の表（参照1つと3つ）の違いは結果に効かない。C07 を C09 にまとめる候補（時間の上限 OU-2.3 は C09 に足す）。
+- 残した（まとめない）: C07（`BusinessDataReadTimeoutIT.ReferenceReads#silentTarget`）と C09（`BusinessDataConnectionUsageIT.References#silentTargetHoldsNoInternalConnection`）。応答しない対象DB に CREATE の定義を取って 503 UNAVAILABLE を確かめる組で、参照元の表（参照1つと3つ）の違いは結果に効かないが、C07 は時間の上限（OU-2.3）と本文の漏えい（OU-4.1）を、C09 は対象DB を待つ間に内部DB を持たないこと（OU-3.6）を見て、どちらも他方に含まれない。1つのメソッドにすると流れるケースの数が減るため、共通の決まりのまとめ方に当たらない。段4のクラスのまとめで、応答しない対象DB へ向けたアプリを、読みの時間切れのクラス（`BusinessDataReadTimeoutIT`）では組の間で、接続の使い方のクラスでは `References` の中で1つにして使い回すようにした（もとはテストごとに起こしていた）。
 - 消した: C17（参照5つ・用途の省略。残す側は C16 の参照5つ・VIEW）。用途の省略は Controller の `DefinitionRequest#toPurpose` で VIEW に変わり、その後は C16 と同じ道を通る。省略を VIEW としてサービスに渡すことは定義の取得（応答の形と用途）の表の C10（Unit）が、HTTP で省略と VIEW の応答が同じことは同じ表の C18（IT）が確かめている。`cases()` から1行を外した。
-- 重複候補: C08（設定のあるアプリで用途を省けば対象DB に接続しない）と C21（設定の無いアプリで定義は 200）は、どちらも「定義の VIEW は対象DB に触れない」を別の入口から見ている。OU-1.1 だけの確かめで、C16 の接続の数の確かめに近い（C08 は応答しない対象DB、C21 は設定の無いアプリで、IN が違う）。まとめる候補。
+- 残した（まとめない）: C08（設定のあるアプリで用途を省けば対象DB に接続しない）と C21（設定の無いアプリで定義は 200）。どちらも「定義の VIEW は対象DB に触れない」を別の入口から見る（OU-1.1 だけの確かめで、C16 の接続の数の確かめに近い）が、IN が違う（C08 は応答しない対象DB、C21 は設定の無いアプリ）。どちらも他方に含まれず、1つのメソッドにすると流れるケースの数が減る。段4のクラスのまとめで、どちらも `BusinessDataReadTimeoutIT` の中で使い回すアプリ（応答しない対象DB へ向けたアプリ・設定の無いアプリ）で流すようにした。
 - C01〜C03 の Unit と C04〜C06 の IT は、コードの写しの部分（503・409 と code）が重なる。IT は実際の時間切れ・食い違いを起こすため価値がある。C04・C05・C06 は3種類の DB で流れ、時間切れの仕組みが DB ごとに違うため、DB ごとの重複ではない。
 
 ### `POST /api/tables/rows/search`（一覧と検索: 値と条件）
@@ -422,10 +410,10 @@
 - C22: `AbstractBusinessDataReadIT#mismatch` [IT-TC MySQL・MariaDB・PostgreSQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C17 と C18 は、MySQL・MariaDB で「ゼロ日付・838 時間の値があっても一覧が失敗しない」を別の表（日時の型の表と古い値の表）で確かめる。C18 は READ_CONVERSION の警告が出ないことも見るため OU が広い。C17 の MySQL・MariaDB の分岐（読めない値の部分）は C18 にまとめる候補（対象DB の結合テストのため、まとめる候補にとどめる）。詳細の表でも同じ組が重なる。
+- 残した（まとめない）: C17 と C18。MySQL・MariaDB で「ゼロ日付・838 時間の値があっても一覧が失敗しない」を別の表（日時の型の表と古い値の表）で確かめる。C18 は READ_CONVERSION の警告が出ないことも見るため OU が広い。C17 の MySQL・MariaDB の分岐（読めない値の部分）を消して C18 に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため、まとめない。製品ごとの値の写しを通るため、共通の決まりの 5 にも当たらない。詳細の表でも同じ組が重なる。
 - 重複候補: C02（Unit、主キーの無い行の key が null）と C21（IT、主キーの無い表の一覧の key が null）は同じ IN・OU の組（層は Unit と IT-TC）。IT は実際の DB の主キーの無い表から作るため価値がある。Unit の側は toString の形（key=none）も見ている。消す候補ではない。
 - 重複候補: C14（SQL の断片の値で 0 件）は、書き込みの表の `AbstractBusinessDataWriteIT#injection` と `AbstractReferenceWriteIT#valuesAreNotSql` と同じ「値はバインドする」の確かめで、API が違う。重複ではない。
-- C04〜C06 は参照先の検索の `AbstractReferenceReadIT#containsEscapes` と同じ「部分一致の記号を文字として扱う」の確かめ。API が違い、エスケープの部品を共有しているかはテストのコードから言い切れない [要確認: 業務データの検索と参照先の検索が同じエスケープの部品を使うか]。同じならまとめる候補。
+- C04〜C06 は参照先の検索の `AbstractReferenceReadIT#containsEscapes` と同じ「部分一致の記号を文字として扱う」の確かめ。API が違い、エスケープの部品を共有しているかはテストのコードから言い切れない [要確認: 業務データの検索と参照先の検索が同じエスケープの部品を使うか]。残した（まとめない）: 同じ部品を使うとしても、API が違い、片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - C15 は書き込みの表の `AbstractBusinessDataWriteIT#zonedValues` と書き方の組が同じ（3つの書き方）。読み取りと書き込みの別の分岐のため重複ではない。
 - すべての IT は3種類の DB で流れる。条件の型の束ね方は DB ごとに違うため、DB ごとに流す価値がある。
 
@@ -484,7 +472,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C04 の「最後を超えたページは空で total を返す」と C09（ページの番号 1,000,000 は空で total を返す）は OU-3.3 が重なる。C09 の目的は番号の上限の境界で、IN が違う。重複ではない。
-- 重複候補: C10（1,000,001 は 400）は、読み取りの監査の表の `AbstractBusinessDataReadIT#readsLeaveNoAudit` が 400 の引き金として同じ要求を送っている。目的（監査に残らない）が違うため重複ではない。
+- 重複候補: C10（1,000,001 は 400）は、読み取りの監査の表の `AbstractBusinessDataReadIT#rejectionsBeforeTheDatabaseLeaveNoAudit` が 400 の引き金として同じ要求を送っている。目的（監査に残らない）が違うため重複ではない。
 - `AbstractDeepPageSortIT` は MySQL の並べ替えの領域の不足を直した確かめ（不具合の再現のテスト）で、3種類の DB で流れる。並べ替えの式は DB ごとに違うため、DB ごとに流す価値がある。消す候補ではない。
 
 ### 読み取りの API 3本（定義・検索・詳細）: 入力の誤り・DSL に無い名前・本文の上限
@@ -552,12 +540,12 @@
 - C06: `BusinessDataUnknownNamesIT#unknownNamesAreRejectedBeforeTheTargetDatabase`（検索のカラム） [IT-TC PostgreSQL]
 - C07: `BusinessDataUnknownNamesIT#unknownNamesAreRejectedBeforeTheTargetDatabase`（主キーのカラム） [IT-TC PostgreSQL]
 - C08: `BusinessDataUnknownNamesIT#noDslIsRejected` [IT-TC PostgreSQL]
-- C09: `BusinessDataSecretLeakIT#unknownNamesLeaveNoTrace`（長い名前の検索のカラム） [IT-TC PostgreSQL]
-- C10: `BusinessDataSecretLeakIT#unknownNamesLeaveNoTrace`（記号の名前の検索のカラムと並べ替え） [IT-TC PostgreSQL]
-- C11: `BusinessDataSecretLeakIT#unknownNamesLeaveNoTrace`（長い名前の並べ替え） [IT-TC PostgreSQL]
-- C12: `BusinessDataSecretLeakIT#unknownNamesLeaveNoTrace`（長い名前の主キーのカラム） [IT-TC PostgreSQL]
-- C13: `BusinessDataSecretLeakIT#unknownNamesLeaveNoTrace`（記号の名前の主キーのカラム） [IT-TC PostgreSQL]
-- C14: `AbstractBusinessDataReadIT#oddKeyValues`（主キーの片方だけの部分） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C09: `BusinessDataSecretLeakIT.Reads#unknownNamesLeaveNoTrace`（長い名前の検索のカラム） [IT-TC PostgreSQL]
+- C10: `BusinessDataSecretLeakIT.Reads#unknownNamesLeaveNoTrace`（記号の名前の検索のカラムと並べ替え） [IT-TC PostgreSQL]
+- C11: `BusinessDataSecretLeakIT.Reads#unknownNamesLeaveNoTrace`（長い名前の並べ替え） [IT-TC PostgreSQL]
+- C12: `BusinessDataSecretLeakIT.Reads#unknownNamesLeaveNoTrace`（長い名前の主キーのカラム） [IT-TC PostgreSQL]
+- C13: `BusinessDataSecretLeakIT.Reads#unknownNamesLeaveNoTrace`（記号の名前の主キーのカラム） [IT-TC PostgreSQL]
+- C14: `AbstractBusinessDataReadIT#partialKey` [IT-TC PostgreSQL]（段4で `oddKeyValues` から分け、MySQL・MariaDB の子クラスでは assume で飛ばす）
 - C15: `BusinessDataRequestLimitIT#bodyBoundary`（検索の 64 KB ちょうど） [IT-TC PostgreSQL]
 - C16: `BusinessDataRequestLimitIT#bodyBoundary`（検索の 1 バイト超え） [IT-TC PostgreSQL]
 - C17: `BusinessDataRequestLimitIT#bodyBoundary`（定義の 1 バイト超え） [IT-TC PostgreSQL]
@@ -570,9 +558,9 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した（DB に依らない確かめを3回流していた）: C03〜C08 の `BusinessDataUnknownNamesIT` の MySQL・MariaDB の回。DSL に無い名前と DSL の無いことは、`TableAccessResolver` の照合と `SearchRequestValidator` の検証で、対象DB の接続を借りる前（SQL を組み立てる前）に拒む（テスト自身が借りた回数 0 を確かめている）。製品で分かれる方言・SQL・例外の写しを通らないため、段3で PostgreSQL の環境1つだけにした（`@EnumSource` をやめ、アプリは 6 つから 2 つになった）。
-- 重複候補: C05・C06・C07 と C09〜C13 は、DSL に無い名前の並べ替え・検索・主キーのカラムで 400 になる点が重なる。前者は対象DB に届かないこと、後者は応答とログに名前が出ないことを見る。OU が違うため消す候補ではないが、同じ要求に両方の表明を付ければ1つにまとめられる（まとめる候補。`SecretLeakIT` は機能ごとの決まりのテストのため、残す側にする）。
+- 残した（まとめない）: C05・C06・C07 と C09〜C13。DSL に無い名前の並べ替え・検索・主キーのカラムで 400 になる点が重なる。前者は対象DB に届かないこと、後者は応答とログに名前が出ないことを見る。OU が違い、同じ要求に両方の表明を付けて前者を消す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため、まとめない（C09〜C13 は段4で漏えいの4クラスをまとめた `BusinessDataSecretLeakIT` の `Reads` に移した。機能ごとの `SecretLeakIT` の確かめ）。
 - 重複候補: C01（Unit）と C02（Unit）は、Controller の写しの確かめ。IT の C09 などが実際の 400 の本文の形を見ているが、Unit の側は fieldErrors の形（field と reason だけ）を直接見る。層が違い、消す候補ではない。
-- 重複候補: C14（主キーの片方だけで 400 KEY_MISMATCH）は、検証が対象DB に触れる前に終わる。3種類の DB で3回流れるが、DB に依らない。まとめる候補（1つの DB に寄せる）。
+- まとめた: C14（主キーの片方だけで 400 KEY_MISMATCH）を段4で `partialKey` に分け、PostgreSQL の1回だけにした。`BusinessDataReadService#get` は、対象DB を借りる前に `SearchRequestValidator#validateKey` で主キーの名前を DSL の主キーと照らすため、製品に依らない。
 - 残した: C23（設定の部品の道と上限）。IT の C16〜C18 は3本の道で 1 バイト超えが 413 になることを確かめ、既定の上限（1MB）より小さい道ごとの上限があることは示すが、詳細の道の上限がちょうど 64 KB であること（64 KB ちょうどを受け付けること）は検索の道（C15）でしか確かめていない。C23 は詳細の道の `maxBytes` が 65,536 であることを言い切るため、IT に含まれない。
 - 重複候補: C19（本文の超えと型の誤りが重なれば 413 が先）は、書き込みの上限の表の `BusinessDataWriteRequestLimitIT#createBodyBoundary`（作成の本文の超えと型の誤り）と同じ判定の順の確かめで、道が違う。本文の上限は道ごとに設定するため、重複ではない。
 
@@ -630,7 +618,7 @@
 - C05: `AbstractBusinessDataReadIT#unreadableStoredValues`（詳細の部分） [IT-TC MySQL・MariaDB]（PostgreSQL は assume で飛ばす）
 - C06: `AbstractBusinessDataReadIT#booleanTinyint`（0・1・NULL の部分） [IT-TC MySQL・MariaDB]
 - C07: `AbstractBusinessDataReadIT#booleanTinyint`（ほかの値の部分） [IT-TC MySQL・MariaDB]
-- C08: `AbstractBusinessDataReadIT#oddKeyValues`（当たる部分） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C08: `AbstractBusinessDataReadIT#oddKeyValues` [IT-TC MySQL・MariaDB・PostgreSQL]（段4で主キーの片方だけの部分を `partialKey` に分けた）
 - C09: `AbstractBusinessDataReadIT#otherKey`（詳細の部分） [IT-TC MySQL・MariaDB・PostgreSQL]
 - C10: `AbstractBusinessDataReadIT#detailRowCounts`（ビューの0行） [IT-TC MySQL・MariaDB・PostgreSQL]
 - C11: `AbstractBusinessDataReadIT#detailRowCounts`（ビューの2行） [IT-TC MySQL・MariaDB・PostgreSQL]
@@ -638,9 +626,9 @@
 - C13: `AbstractBusinessDataReadIT#detailRowCounts`（主キーの無い表） [IT-TC MySQL・MariaDB・PostgreSQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04 の MySQL・MariaDB の分岐（ゼロ日付・838 時間を DB の文字で返す）と C05 は、同じ種類の読めない値を別の表で確かめる。C05 は警告が出ないことも見る。C04 の MySQL・MariaDB の読めない値の部分は C05 にまとめる候補（検索の表の同じ組と合わせて、1つの表にまとめられる）。
-- 重複候補: C10（ビューの0行で 404）と C12（表の当たらない主キーで 404）は OU が同じで、IN はビューか表かの違い。行の数の判定は同じ分岐のため、片方にまとめる候補（3種類の DB で流れるため、まとめる候補にとどめる）。
-- 表の外の重なり: 「当たらない主キーで 404」は、`AbstractBusinessDataReadIT#readsLeaveNoAudit`・`BusinessDataTraceExposureIT`・`BusinessDataSecretLeakIT#nothingLeaks` でも引き金として送っている。目的（監査・トレース・漏えい）が違うため、重複ではない。
+- 残した（まとめない）: C04 の MySQL・MariaDB の分岐（ゼロ日付・838 時間を DB の文字で返す）と C05。同じ種類の読めない値を別の表で確かめる。C05 は警告が出ないことも見る。C04 の MySQL・MariaDB の読めない値の部分を消して C05 に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため、まとめない（検索の表の同じ組も同じ）。
+- 残した（まとめない）: C10（ビューの0行で 404）と C12（表の当たらない主キーで 404）。OU が同じで、IN はビューか表かの違い。行の数の判定は同じ分岐だが、片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため、まとめない。どちらも対象DB を読んだ行の数で決まるため、共通の決まりの 5（PostgreSQL だけにする）にも当たらない。
+- 表の外の重なり: 「当たらない主キーで 404」は、`AbstractBusinessDataReadIT#readsLeaveNoAudit`・`BusinessDataTraceExposureIT.Reads`・`BusinessDataSecretLeakIT.Reads#nothingLeaks` でも引き金として送っている。目的（監査・トレース・漏えい）が違うため、重複ではない。
 - [要確認: 予約語の名前の生成された主キーで詳細を読む確かめ（`AbstractBusinessDataWriteIT#generatedKeyNames` の後半）は、書き込みの表に置いた。]
 
 ### `BusinessDataReadController` の拒否の写し（詳細の API で代表して確かめる）
@@ -716,76 +704,81 @@
 | OU | OU-2.3 | └ 検索は全行を返し、詳細は許したカラムだけを値つきで返す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `BusinessDataAuthorizationApiIT#authorization`（定義・未ログイン） [IT-TC PostgreSQL]
-- C02: `BusinessDataAuthorizationApiIT#authorization`（定義・停止中） [IT-TC PostgreSQL]
-- C03: `BusinessDataAuthorizationApiIT#authorization`（定義・READ） [IT-TC PostgreSQL]
-- C04: `BusinessDataAuthorizationApiIT#authorization`（定義・FULL） [IT-TC PostgreSQL]
-- C05: `BusinessDataAuthorizationApiIT#authorization`（定義・要る表だけ NONE） [IT-TC PostgreSQL]
-- C06: `BusinessDataAuthorizationApiIT#authorization`（検索・未ログイン） [IT-TC PostgreSQL]
-- C07: `BusinessDataAuthorizationApiIT#authorization`（検索・停止中） [IT-TC PostgreSQL]
-- C08: `BusinessDataAuthorizationApiIT#authorization`（検索・READ） [IT-TC PostgreSQL]
-- C09: `BusinessDataAuthorizationApiIT#authorization`（検索・FULL） [IT-TC PostgreSQL]
-- C10: `BusinessDataAuthorizationApiIT#authorization`（検索・要る表だけ NONE） [IT-TC PostgreSQL]
-- C11: `BusinessDataAuthorizationApiIT#authorization`（詳細・未ログイン） [IT-TC PostgreSQL]
-- C12: `BusinessDataAuthorizationApiIT#authorization`（詳細・停止中） [IT-TC PostgreSQL]
-- C13: `BusinessDataAuthorizationApiIT#authorization`（詳細・READ） [IT-TC PostgreSQL]
-- C14: `BusinessDataAuthorizationApiIT#authorization`（詳細・FULL） [IT-TC PostgreSQL]
-- C15: `BusinessDataAuthorizationApiIT#authorization`（詳細・要る表だけ NONE） [IT-TC PostgreSQL]
-- C16: `BusinessDataAuthorizationApiIT#switchesOnTheNextRequest` [IT-TC PostgreSQL] — 一連の流れのため1列にまとめた
-- C17: `BusinessDataAuthorizationApiIT#authorizedContent` [IT-TC PostgreSQL]
+- C01: `BusinessDataAuthorizationApiIT.Reads#authorization`（定義・未ログイン） [IT-TC PostgreSQL]
+- C02: `BusinessDataAuthorizationApiIT.Reads#authorization`（定義・停止中） [IT-TC PostgreSQL]
+- C03: `BusinessDataAuthorizationApiIT.Reads#authorization`（定義・READ） [IT-TC PostgreSQL]
+- C04: `BusinessDataAuthorizationApiIT.Reads#authorization`（定義・FULL） [IT-TC PostgreSQL]
+- C05: `BusinessDataAuthorizationApiIT.Reads#authorization`（定義・要る表だけ NONE） [IT-TC PostgreSQL]
+- C06: `BusinessDataAuthorizationApiIT.Reads#authorization`（検索・未ログイン） [IT-TC PostgreSQL]
+- C07: `BusinessDataAuthorizationApiIT.Reads#authorization`（検索・停止中） [IT-TC PostgreSQL]
+- C08: `BusinessDataAuthorizationApiIT.Reads#authorization`（検索・READ） [IT-TC PostgreSQL]
+- C09: `BusinessDataAuthorizationApiIT.Reads#authorization`（検索・FULL） [IT-TC PostgreSQL]
+- C10: `BusinessDataAuthorizationApiIT.Reads#authorization`（検索・要る表だけ NONE） [IT-TC PostgreSQL]
+- C11: `BusinessDataAuthorizationApiIT.Reads#authorization`（詳細・未ログイン） [IT-TC PostgreSQL]
+- C12: `BusinessDataAuthorizationApiIT.Reads#authorization`（詳細・停止中） [IT-TC PostgreSQL]
+- C13: `BusinessDataAuthorizationApiIT.Reads#authorization`（詳細・READ） [IT-TC PostgreSQL]
+- C14: `BusinessDataAuthorizationApiIT.Reads#authorization`（詳細・FULL） [IT-TC PostgreSQL]
+- C15: `BusinessDataAuthorizationApiIT.Reads#authorization`（詳細・要る表だけ NONE） [IT-TC PostgreSQL]
+- C16: `BusinessDataAuthorizationApiIT.Reads#switchesOnTheNextRequest` [IT-TC PostgreSQL] — 一連の流れのため1列にまとめた（段4で、参照先の検索とラベルの1件読みの同じ確かめ（もとの `ReferenceAuthorizationApiIT#switchesOnTheNextRequest`）を消して、この列に任せた）
+- C17: `BusinessDataAuthorizationApiIT.Reads#authorizedContent` [IT-TC PostgreSQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C08・C13（READ の利用者の検索・詳細が 200）と C17（同じ利用者の検索・詳細の中身）は IN が同じで、C17 の OU は C08・C13 を含む。権限ごとの 401・403・200 の表は決まりで必要なため、C17 の中身の表明を表の 200 の行に寄せる形の、まとめる候補。
-- 表の外の重なり: `AbstractBusinessDataReadIT#readsLeaveNoAudit` も 401・403 を送るが、目的は監査に残らないことの確かめで、重複ではない。
+- まとめた: 段4で、もとの `BusinessDataAuthorizationApiIT` と、参照先の検索とラベルの1件読みの認可の表（もとの `ReferenceAuthorizationApiIT`）を、同じ形のアプリ（対象DB の読み取りだけを設定）を使い回す `BusinessDataAuthorizationApiIT` の組 `Reads`・`ReferenceReads` にまとめた。見本のスキーマを1つ作って両方の組の表を置く（どちらの組も対象DB に書かない）。表の行（401・403・200）はすべて残した。
+- まとめた: C16 に、参照先の検索とラベルの1件読みの「権限の変更が直後の要求に効く」の確かめ（もとの `ReferenceAuthorizationApiIT#switchesOnTheNextRequest`）を任せ、そちらを消した。業務データの読み取り（`BusinessDataReadService`）も参照先の検索とラベルの1件読み（`ReferenceLookup#locateForApi`）も、要求ごとに `TableAccessResolver#resolve` で権限の写し（`EffectivePermissionResolver#snapshotFor`。作業ロールと設定を内部DB から毎回読み、要求をまたいで持たない）を取り直し、参照先の判定もその写し（`TableAccessResolver#referenceView`）で行うため、切り替えが次の要求で効く分岐は同じ。参照先の表が NONE の 403 とすべての権限の 200 は、参照先の認可の表の行で確かめる。
+- 残した（まとめない）: C08・C13（READ の利用者の検索・詳細が 200）と C17（同じ利用者の検索・詳細の中身）。IN が同じで、C17 の OU は C08・C13 を含む。C17 の中身の表明を表の 200 の行に寄せて C17 を消すと流れるケースが1つ減り、含まれるテストを消す形（共通の決まりの 4）は段4の依頼で個別に挙げたテストに限るため、まとめない。
+- 表の外の重なり: `AbstractBusinessDataReadIT#rejectionsBeforeTheDatabaseLeaveNoAudit` も 401・403 を送るが、目的は監査に残らないことの確かめで、重複ではない。
 - 認証の失敗の場合（401）と権限の表は、決まり（`project.md` の Mandated、`team.md` の共通の形）で必要なテスト。消す候補にしない。
 
 ### 読み取りの API 3本: 監査・トレース・ログと応答の漏えい・要求の型
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[送る要求]** |  |  |  |  |  |
-| IN | IN-1.1 | └ 定義・検索・詳細の成功 | ◯ | ◯ | ◯ |  |  |
-| IN | IN-1.2 | └ ログインしていない（401） | ◯ |  |  |  |  |
-| IN | IN-1.3 | └ ページの番号の超え（400） | ◯ |  |  |  |  |
-| IN | IN-1.4 | └ 要る表を欠く利用者（403） | ◯ |  |  |  |  |
-| IN | IN-1.5 | └ DSL に無い表（404） | ◯ |  |  |  |  |
-| IN | IN-1.6 | └ 当たらない主キー（404） | ◯ | ◯ | ◯ |  |  |
-| IN | IN-1.7 | └ ビューの2行・主キーの無い表の詳細・DSL との食い違い（409） | ◯ |  |  |  |  |
-| IN | IN-1.8 | └ 型として読めない値（400。PostgreSQL の 22P02 を含む） |  |  | ◯ |  |  |
-| IN | IN-1.9 | └ 接続を拒む対象DB（503） |  |  | ◯ |  |  |
-| IN | IN-2 | **[条件]** |  |  |  |  |  |
-| IN | IN-2.1 | └ TRACE のログを有効にする |  |  | ◯ |  |  |
-| IN | IN-2.2 | └ 終わったスパンの属性をテストの集め手で集める |  | ◯ |  |  |  |
-| IN | IN-2.3 | └ 要求の型（SearchRequest・RowGetRequest・DefinitionIdBody）を直接作る |  |  |  | ◯ |  |
-| IN | IN-2.4 | └ ACCESS_DENIED の問題の種類が登録されていない |  |  |  |  | ◯ |
-| OU | OU-1 | **[監査]** |  |  |  |  |  |
-| OU | OU-1.1 | └ 監査の行が1行も増えない | ◯ |  |  |  |  |
-| OU | OU-2 | **[トレースと指標]** |  |  |  |  |  |
-| OU | OU-2.1 | └ スパンの属性に値・主キー・秘密の値・スキーマ・アカウントが無い（スパンは集まっている） |  | ◯ |  |  |  |
-| OU | OU-2.2 | └ スパンの道は3本の決まった道だけ |  | ◯ |  |  |  |
-| OU | OU-2.3 | └ 指標の http.server.requests の uri は決まった道で、名前と値が無い |  | ◯ |  |  |  |
-| OU | OU-3 | **[応答とログ]** |  |  |  |  |  |
-| OU | OU-3.1 | └ 誤りの本文に値・アカウント・jdbc・Exception が無い |  |  | ◯ |  |  |
-| OU | OU-3.2 | └ ログに値・アカウント・パスワード・接続先・ドライバーの文が無い（TRACE の追跡は出ている） |  |  | ◯ |  |  |
-| OU | OU-3.3 | └ WARN は決めたキー（purpose・reason・sqlState・vendorCode・exceptionClass）だけで、exception を持たない |  |  | ◯ |  |  |
-| OU | OU-3.4 | └ 22P02 の 400 は fieldErrors を付けない |  |  | ◯ |  |  |
-| OU | OU-4 | **[要求の型]** |  |  |  |  |  |
-| OU | OU-4.1 | └ toString に値と定義の識別のハッシュを出さず、件数だけを出す |  |  |  | ◯ |  |
-| OU | OU-5 | **[起動]** |  |  |  |  |  |
-| OU | OU-5.1 | └ Controller と要求の文脈の部品が起動で失敗する（IllegalStateException） |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[送る要求]** |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 定義・検索・詳細の成功 | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-1.2 | └ ログインしていない（401） |  |  |  |  |  | ◯ |
+| IN | IN-1.3 | └ ページの番号の超え（400） |  |  |  |  |  | ◯ |
+| IN | IN-1.4 | └ 要る表を欠く利用者（403） |  |  |  |  |  | ◯ |
+| IN | IN-1.5 | └ DSL に無い表（404） |  |  |  |  |  | ◯ |
+| IN | IN-1.6 | └ 当たらない主キー（404） | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-1.7 | └ ビューの2行・DSL との食い違い（409） | ◯ |  |  |  |  |  |
+| IN | IN-1.8 | └ 型として読めない値（400。PostgreSQL の 22P02 を含む） |  |  | ◯ |  |  |  |
+| IN | IN-1.9 | └ 接続を拒む対象DB（503） |  |  | ◯ |  |  |  |
+| IN | IN-1.10 | └ 主キーの無い表の詳細（409） |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[条件]** |  |  |  |  |  |  |
+| IN | IN-2.1 | └ TRACE のログを有効にする |  |  | ◯ |  |  |  |
+| IN | IN-2.2 | └ 終わったスパンの属性をテストの集め手で集める |  | ◯ |  |  |  |  |
+| IN | IN-2.3 | └ 要求の型（SearchRequest・RowGetRequest・DefinitionIdBody）を直接作る |  |  |  | ◯ |  |  |
+| IN | IN-2.4 | └ ACCESS_DENIED の問題の種類が登録されていない |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[監査]** |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 監査の行が1行も増えない | ◯ |  |  |  |  | ◯ |
+| OU | OU-2 | **[トレースと指標]** |  |  |  |  |  |  |
+| OU | OU-2.1 | └ スパンの属性に値・主キー・秘密の値・スキーマ・アカウントが無い（スパンは集まっている） |  | ◯ |  |  |  |  |
+| OU | OU-2.2 | └ スパンの道は3本の決まった道だけ |  | ◯ |  |  |  |  |
+| OU | OU-2.3 | └ 指標の http.server.requests の uri は決まった道で、名前と値が無い |  | ◯ |  |  |  |  |
+| OU | OU-3 | **[応答とログ]** |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 誤りの本文に値・アカウント・jdbc・Exception が無い |  |  | ◯ |  |  |  |
+| OU | OU-3.2 | └ ログに値・アカウント・パスワード・接続先・ドライバーの文が無い（TRACE の追跡は出ている） |  |  | ◯ |  |  |  |
+| OU | OU-3.3 | └ WARN は決めたキー（purpose・reason・sqlState・vendorCode・exceptionClass）だけで、exception を持たない |  |  | ◯ |  |  |  |
+| OU | OU-3.4 | └ 22P02 の 400 は fieldErrors を付けない |  |  | ◯ |  |  |  |
+| OU | OU-4 | **[要求の型]** |  |  |  |  |  |  |
+| OU | OU-4.1 | └ toString に値と定義の識別のハッシュを出さず、件数だけを出す |  |  |  | ◯ |  |  |
+| OU | OU-5 | **[起動]** |  |  |  |  |  |  |
+| OU | OU-5.1 | └ Controller と要求の文脈の部品が起動で失敗する（IllegalStateException） |  |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
-- C01: `AbstractBusinessDataReadIT#readsLeaveNoAudit` [IT-TC MySQL・MariaDB・PostgreSQL] — 一連の要求の後に数えるため1列にまとめた
-- C02: `BusinessDataTraceExposureIT#noNamesOrValuesInTraces` [IT-TC PostgreSQL] — 一連の要求の後に集めるため1列
-- C03: `BusinessDataSecretLeakIT#nothingLeaks` [IT-TC PostgreSQL] — 一連の要求の後にログを見るため1列
+- C01: `AbstractBusinessDataReadIT#readsLeaveNoAudit` [IT-TC MySQL・MariaDB・PostgreSQL] — 一連の要求の後に数えるため1列にまとめた（段4で、対象DB を読む前の拒否を C06 に分けた）
+- C02: `BusinessDataTraceExposureIT.Reads#noNamesOrValuesInTraces` [IT-TC PostgreSQL] — 一連の要求の後に集めるため1列
+- C03: `BusinessDataSecretLeakIT.Reads#nothingLeaks` [IT-TC PostgreSQL] — 一連の要求の後にログを見るため1列
 - C04: `BusinessDataReadControllerTest#requestStrings` [Unit]
 - C05: `BusinessDataReadControllerTest#needsAccessDenied` [Unit]
+- C06: `AbstractBusinessDataReadIT#rejectionsBeforeTheDatabaseLeaveNoAudit` [IT-TC PostgreSQL]（段4で `readsLeaveNoAudit` から分け、MySQL・MariaDB の子クラスでは assume で飛ばす） — 一連の要求の後に数えるため1列
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 同じ IN・OU の組は無い。
-- DB に依らない確かめを3回流す: C01 は監査（内部DB）に行が増えないことを見る。拒否の多く（401・400・403・404 の表）は対象DB に届かない。3種類の DB で流す価値は、対象DB を読む成功と 409 の部分だけにある。1つの DB に寄せるまとめる候補。段3では残した（成功の読み取り・当たらない行の 404・重なる行の 409・食い違いの 409 は、製品ごとの方言・SQL・例外の写しを通るため、テストを分けずに PostgreSQL だけにはできない）。
-- `BusinessDataSecretLeakIT` は機能ごとの決まりのテスト（`SecretLeakIT`）。消す候補にしない。
+- まとめた: もとの C01（`readsLeaveNoAudit`）のうち、対象DB を読む前に決まる拒否（未認証の 401、ページの番号の超えの 400、要る表を欠く利用者の 403、DSL に無い表の 404、主キーの無い表の詳細の 409）を、段4で C06（`rejectionsBeforeTheDatabaseLeaveNoAudit`）に分けて PostgreSQL の1回だけにした。どれも認証のフィルター・`SearchRequestValidator`・`TableAccessResolver` の解決・定義の見え方（`TableAccessView#allows`）で、対象DB を借りる前に決まる。成功の読み取りと、対象DB を読んで決まる拒否（当たらない行の 404・重なる行の 409・食い違いの 409）は、製品ごとの方言・SQL・例外の写しを通るため、C01 として3種類の DB に残した。
+- まとめた: 段4で、トレースへの露出の4クラス（もとの `BusinessDataTraceExposureIT`・`BusinessDataWriteTraceExposureIT`・`ReferenceTraceExposureIT`・`ReferenceWriteTraceExposureIT`）を `BusinessDataTraceExposureIT` の組（`Reads`・`Writes`・`ReferenceReads`・`ReferenceWrites`）に、漏えいの4クラス（もとの `BusinessDataSecretLeakIT`・`BusinessDataWriteSecretLeakIT`・`ReferenceSecretLeakIT`・`ReferenceWriteSecretLeakIT`）を `BusinessDataSecretLeakIT` の同じ名前の組にまとめた。どちらも見本のスキーマを1つ作って4つの組の表を置き、アプリ（トレースは集め手と書き込みのアカウントを渡したもの、漏えいは書き込みのアカウントと監査の保存を失敗させる部品を渡したものと、接続を拒む番号へ向けたもの）を組の間で使い回す。読み取りの組の要求は書き込みの接続を使わない。各クラスが持っていたスパンの集め手の写しは `businessdata/testsupport/SpanCollector` の1つにし（段4の後の担当が、navigation の写しとあわせて `common/testsupport/SpanCollector` へ移した）、各テストは要求を送る前に集めたものを消す（指標のタグはアプリの起動からのもので、ほかの組の要求のタグを含む）。C02・C03 の確かめの中身は変えていない。
+- `BusinessDataSecretLeakIT` は機能ごとの決まりのテスト（`SecretLeakIT`）。段4で業務データの機能の1クラスにまとめ、TRACE を有効にした確かめはすべて残した。消す候補にしない。
 
 ### 検索と詳細: 対象DB の失敗・時間切れ・接続と文の数
 
@@ -825,21 +818,21 @@
 | OU | OU-5.2 | └ 対象DB の文の数（検索は件数とページの2つ、詳細は1つ。MySQL の一般ログ） |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `BusinessDataTimeoutIT#slowQueries`（件数が遅い場合） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C02: `BusinessDataTimeoutIT#slowQueries`（ページが遅い場合） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C03: `BusinessDataTimeoutIT#stallAfterConnecting` [IT-TC MySQL・MariaDB・PostgreSQL]
-- C04: `BusinessDataTimeoutIT#nextRequestSucceedsAfterStallInsideCountQuery` [IT-TC MySQL・MariaDB] — 不具合の再現のテスト
-- C05: `BusinessDataTimeoutIT#unavailableTargets`（応答しない） [IT-TC PostgreSQL]
-- C06: `BusinessDataTimeoutIT#unavailableTargets`（接続を拒む） [IT-TC PostgreSQL]
-- C07: `BusinessDataTimeoutIT#unavailableTargets`（設定が無い） [IT-TC PostgreSQL]
-- C08: `BusinessDataConnectionUsageIT#connectionsPerRequest`（SEARCH） [IT-TC PostgreSQL・MySQL]（PostgreSQL と MySQL の2組）
-- C09: `BusinessDataConnectionUsageIT#connectionsPerRequest`（GET） [IT-TC PostgreSQL・MySQL]（PostgreSQL と MySQL の2組）
-- C10: `ReferenceConnectionUsageIT#listAndDetailStatementsUnchanged`（検索の部分） [IT-TC MySQL]
-- C11: `ReferenceConnectionUsageIT#listAndDetailStatementsUnchanged`（詳細の部分） [IT-TC MySQL]
+- C01: `BusinessDataReadTimeoutIT.Reads#slowQueries`（件数が遅い場合） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C02: `BusinessDataReadTimeoutIT.Reads#slowQueries`（ページが遅い場合） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C03: `BusinessDataReadTimeoutIT.Reads#stallAfterConnecting` [IT-TC MySQL・MariaDB・PostgreSQL]
+- C04: `BusinessDataReadTimeoutIT.Reads#nextRequestSucceedsAfterStallInsideCountQuery` [IT-TC MySQL・MariaDB] — 不具合の再現のテスト
+- C05: `BusinessDataReadTimeoutIT.Reads#unavailableTargets`（応答しない） [IT-TC PostgreSQL]
+- C06: `BusinessDataReadTimeoutIT.Reads#unavailableTargets`（接続を拒む） [IT-TC PostgreSQL]
+- C07: `BusinessDataReadTimeoutIT.Reads#unavailableTargets`（設定が無い） [IT-TC PostgreSQL]
+- C08: `BusinessDataConnectionUsageIT.Requests#connectionsPerRequest`（SEARCH） [IT-TC PostgreSQL・MySQL]（PostgreSQL と MySQL の2組）
+- C09: `BusinessDataConnectionUsageIT.Requests#connectionsPerRequest`（GET） [IT-TC PostgreSQL・MySQL]（PostgreSQL と MySQL の2組）
+- C10: `BusinessDataConnectionUsageIT.References#listAndDetailStatementsUnchanged`（検索の部分） [IT-TC MySQL]
+- C11: `BusinessDataConnectionUsageIT.References#listAndDetailStatementsUnchanged`（詳細の部分） [IT-TC MySQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C03 の MySQL・MariaDB の組と C04 は、つないだ後に止まって 503 TIMEOUT、止めを解いた次の要求が 200 を確かめる。止める位置（件数の前のまとまりか、件数の問い合わせの中か）が違い、C04 は不具合の再現のテストのため、消す候補ではない。
-- 表の外の重なり: 接続を拒む対象DB の 503 は `BusinessDataSecretLeakIT#nothingLeaks` も引き金として送っている（目的は漏えいの確かめ）。重複ではない。
+- 表の外の重なり: 接続を拒む対象DB の 503 は `BusinessDataSecretLeakIT.Reads#nothingLeaks` も引き金として送っている（目的は漏えいの確かめ）。重複ではない。
 - 時間切れの仕組みは DB ごとに違うため、3種類の DB で流す価値がある。
 
 ### `POST /api/tables/reference/rows`（参照先の検索とラベルの1件読み: 応答の形）
@@ -907,7 +900,7 @@
 - C13: `ReferenceSameResponseIT#unknownFieldsAreIgnored` [IT-TC PostgreSQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C09（当たらないラベルの値で 403）と C11（型として読めないラベルの値で 403）は、同じ 403 の表の `ReferenceSameResponseIT#every403IsTheSame` の「行の無いラベル」「型として読めないラベルの値」と同じ IN・OU の組（層はどちらも IT-TC。前者は3種類の DB、後者は PostgreSQL）。`every403IsTheSame` は本文が同じことと接続の数も見るため OU が広い。C09・C11 を消して `every403IsTheSame` に任せるまとめる候補。さらに `ReferenceRequestLimitIT#valueLength`（1,000 字のラベルの値が当たらずに 403）と `ReferenceTraceExposureIT`（当たらないラベルで 403）も同じ 403 を引き金にしているが、目的が違う。
+- 残した（まとめない）: C09（当たらないラベルの値で 403）と C11（型として読めないラベルの値で 403）。同じ 403 の表の `ReferenceSameResponseIT#every403IsTheSame` の「行の無いラベル」「型として読めないラベルの値」と同じ IN・OU の組（層はどちらも IT-TC。前者は3種類の DB、後者は PostgreSQL）。`every403IsTheSame` は本文が同じことと接続の数も見るため OU が広い。C09・C11 を消して `every403IsTheSame` に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため、まとめない。C09 は照合順序、C11 は製品ごとの型の写しを通るため、共通の決まりの 5 にも当たらない。さらに `ReferenceRequestLimitIT#valueLength`（1,000 字のラベルの値が当たらずに 403）と `BusinessDataTraceExposureIT.ReferenceReads`（当たらないラベルで 403。もとの `ReferenceTraceExposureIT`）も同じ 403 を引き金にしているが、目的が違う。
 - 表の外の重なり: 部分一致の記号の確かめは、業務データの検索の表の `AbstractBusinessDataReadIT#containsIsLiteral` と同じ形。
 
 ### `POST /api/tables/reference/rows`（参照先の検索とラベルの1件読み: 入力の誤り・上限・判定の順）
@@ -986,52 +979,50 @@
 - C26: `ReferenceSameResponseIT#orderOfTheChecks`（読めない値だけ） [IT-TC PostgreSQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C09（Unit）・C10（3種類の DB）・C26（PostgreSQL）は、整数のカラムの等しい条件に読めない値を送って 400 INVALID_VALUE を確かめる。C10 と C26 は同じ層の IT-TC で、IN・OU の組が同じ（C26 は値を返さないことも見る）。型の検査は対象DB に触れる前に終わるため、C10 が3種類の DB で流れる価値は無い。C10 の読めない値の部分を消して C26 に任せるまとめる候補（この表で最も明らかな重複）。
-- 重複候補: C05（Unit、ページ 0）と C17（IT、ページ 0）、C07 と C15、C08 と C16 は、同じ IN と OU-1.2 の組（層は Unit と IT-TC）。Unit は参照先の部品を呼ばないことを、IT は本文の上限と JSON の読み取りを含む実際の 400 を確かめる。IT の側は値の上限の境界（1,000 字で通る）と組で意味を持つため残し、Unit の側をまとめる候補。
+- 残した（まとめない）: C10（`AbstractReferenceReadIT#equalsTypes` の読めない値の部分。3種類の DB）。C09（Unit）・C10・C26（PostgreSQL）は、整数・数値のカラムの等しい条件に読めない値を送って 400 INVALID_VALUE を確かめる。値を読めるかは対象DB を読む前に決まるが、その元になるカラムの受け渡しの型は、製品ごとの型の名前（PostgreSQL の int4・int8 と MySQL・MariaDB の int・bigint）を写す `ColumnValueCodec#valueType` で決まる。小数や数でない値を整数の型として拒むかは製品ごとの型の写しを通るため（共通の決まりの 5 の「数値の小数・製品ごとの違いを通るケース」）、段4では3種類の DB に残した。
+- 重複候補: C05（Unit、ページ 0）と C17（IT、ページ 0）、C07 と C15、C08 と C16 は、同じ IN と OU-1.2 の組（層は Unit と IT-TC）。Unit は参照先の部品を呼ばないことを、IT は本文の上限と JSON の読み取りを含む実際の 400 を確かめる。IT の側は値の上限の境界（1,000 字で通る）と組で意味を持つ。残した（まとめない）: Unit の側を消す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため（層も違う）。
 
 ### `POST /api/tables/reference/rows`（参照先の検索とラベルの1件読み: 認可と同じ 403）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 | C25 | C26 | C27 | C28 | C29 | C30 | C31 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[要求の種類]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 検索 | ◯ |  | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-1.2 | └ ラベルの1件読み |  | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[利用者・権限]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ ログインしていない |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 利用を停止された利用者 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 要る権限をすべて持つ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ | ◯ |  |  | ◯ |  |  |  |  |  |  | ◯ | ◯ |  |
-| IN | IN-2.4 | └ 参照元のカラムが READ（FULL でない） |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 参照先の表が NONE |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ 参照先の値のカラムが NONE |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 参照先のラベルのカラムが NONE |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.8 | └ 参照先の一覧の列が NONE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.9 | └ 使える検索の条件が残らない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.10 | └ 作業ロールの切り替えと割り当ての変更 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-3 | **[参照の定義・名前]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 値のカラムがバイナリの参照 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-3.2 | └ 値のカラムが password の参照 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-3.3 | └ DSL に無いスキーマ・表（記号の名前を含む） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.4 | └ DSL に無いカラム・参照でないカラム |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.5 | └ REFERENCE のカラムに検索・searchFields に無い条件のカラム |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.6 | └ 型として読めないラベルの値 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.7 | └ 当たる行の無いラベルの値 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.8 | └ DSL が適用されていない |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.9 | └ 普通の参照 | ◯ | ◯ | ◯ |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| IN | IN-4 | **[呼び方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ Controller を直接呼ぶ（参照先の部品が Denied を返す） | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.2 | └ HTTP（PostgreSQL） |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 401 AUTHENTICATION_REQUIRED |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 403 ACCESS_DENIED（fieldErrors なし） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1.3 | └ 200（本文にラベルがある） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[確かめ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 403 の本文に参照先の名前・ラベルが無い |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| OU | OU-2.2 | └ すべての場合で状態コード・code・本文・メッセージが同じ（traceId を除く） |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 対象DB の接続を借りない |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 行の無いラベルだけは対象DB を1回読んでから 403 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.5 | └ 作業ロールの切り替え・割り当ての変更が次の要求で効く |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2.6 | └ 問題の種類が ACCESS_DENIED そのもので、追加の項目が無い | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 | C25 | C26 | C27 | C28 | C29 | C30 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[要求の種類]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 検索 | ◯ |  | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ ラベルの1件読み |  | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[利用者・権限]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ ログインしていない |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 利用を停止された利用者 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 要る権限をすべて持つ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ | ◯ |  |  | ◯ |  |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-2.4 | └ 参照元のカラムが READ（FULL でない） |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 参照先の表が NONE |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.6 | └ 参照先の値のカラムが NONE |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.7 | └ 参照先のラベルのカラムが NONE |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.8 | └ 参照先の一覧の列が NONE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.9 | └ 使える検索の条件が残らない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-3 | **[参照の定義・名前]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 値のカラムがバイナリの参照 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-3.2 | └ 値のカラムが password の参照 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-3.3 | └ DSL に無いスキーマ・表（記号の名前を含む） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.4 | └ DSL に無いカラム・参照でないカラム |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.5 | └ REFERENCE のカラムに検索・searchFields に無い条件のカラム |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.6 | └ 型として読めないラベルの値 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.7 | └ 当たる行の無いラベルの値 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.8 | └ DSL が適用されていない |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.9 | └ 普通の参照 | ◯ | ◯ | ◯ |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
+| IN | IN-4 | **[呼び方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ Controller を直接呼ぶ（参照先の部品が Denied を返す） | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.2 | └ HTTP（PostgreSQL） |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 401 AUTHENTICATION_REQUIRED |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 403 ACCESS_DENIED（fieldErrors なし） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1.3 | └ 200（本文にラベルがある） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[確かめ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 403 の本文に参照先の名前・ラベルが無い |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-2.2 | └ すべての場合で状態コード・code・本文・メッセージが同じ（traceId を除く） |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 対象DB の接続を借りない |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 行の無いラベルだけは対象DB を1回読んでから 403 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.6 | └ 問題の種類が ACCESS_DENIED そのもので、追加の項目が無い | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `BusinessDataReadControllerTest#referenceDenied`（検索の場合） [Unit]
@@ -1042,32 +1033,33 @@
 - C06: `ReferenceSameResponseIT#every403IsTheSame`（型として読めないラベルの値） [IT-TC PostgreSQL]
 - C07: `ReferenceSameResponseIT#every403IsTheSame`（行の無いラベル） [IT-TC PostgreSQL]
 - C08: `ReferenceSameResponseIT#every403IsTheSame`（DSL が適用されていない） [IT-TC PostgreSQL]
-- C09: `ReferenceAuthorizationApiIT#authorization`（検索・未ログイン） [IT-TC PostgreSQL]
-- C10: `ReferenceAuthorizationApiIT#authorization`（検索・停止中） [IT-TC PostgreSQL]
-- C11: `ReferenceAuthorizationApiIT#authorization`（検索・すべての権限） [IT-TC PostgreSQL]
-- C12: `ReferenceAuthorizationApiIT#authorization`（検索・参照元のカラムが READ） [IT-TC PostgreSQL]
-- C13: `ReferenceAuthorizationApiIT#authorization`（検索・参照先の表が NONE） [IT-TC PostgreSQL]
-- C14: `ReferenceAuthorizationApiIT#authorization`（検索・値のカラムが NONE） [IT-TC PostgreSQL]
-- C15: `ReferenceAuthorizationApiIT#authorization`（検索・ラベルのカラムが NONE） [IT-TC PostgreSQL]
-- C16: `ReferenceAuthorizationApiIT#authorization`（検索・一覧の列が NONE） [IT-TC PostgreSQL]
-- C17: `ReferenceAuthorizationApiIT#authorization`（検索・使える検索の条件が無い） [IT-TC PostgreSQL]
-- C18: `ReferenceAuthorizationApiIT#authorization`（検索・値のカラムがバイナリ） [IT-TC PostgreSQL]
-- C19: `ReferenceAuthorizationApiIT#authorization`（検索・値のカラムが password） [IT-TC PostgreSQL]
-- C20: `ReferenceAuthorizationApiIT#authorization`（ラベル・未ログイン） [IT-TC PostgreSQL]
-- C21: `ReferenceAuthorizationApiIT#authorization`（ラベル・停止中） [IT-TC PostgreSQL]
-- C22: `ReferenceAuthorizationApiIT#authorization`（ラベル・すべての権限） [IT-TC PostgreSQL]
-- C23: `ReferenceAuthorizationApiIT#authorization`（ラベル・参照元のカラムが READ） [IT-TC PostgreSQL]
-- C24: `ReferenceAuthorizationApiIT#authorization`（ラベル・参照先の表が NONE） [IT-TC PostgreSQL]
-- C25: `ReferenceAuthorizationApiIT#authorization`（ラベル・値のカラムが NONE） [IT-TC PostgreSQL]
-- C26: `ReferenceAuthorizationApiIT#authorization`（ラベル・ラベルのカラムが NONE） [IT-TC PostgreSQL]
-- C27: `ReferenceAuthorizationApiIT#authorization`（ラベル・一覧の列が NONE） [IT-TC PostgreSQL]
-- C28: `ReferenceAuthorizationApiIT#authorization`（ラベル・使える検索の条件が無い） [IT-TC PostgreSQL]
-- C29: `ReferenceAuthorizationApiIT#authorization`（ラベル・値のカラムがバイナリ） [IT-TC PostgreSQL]
-- C30: `ReferenceAuthorizationApiIT#authorization`（ラベル・値のカラムが password） [IT-TC PostgreSQL]
-- C31: `ReferenceAuthorizationApiIT#switchesOnTheNextRequest` [IT-TC PostgreSQL] — 一連の流れのため1列
+- C09: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（検索・未ログイン） [IT-TC PostgreSQL]
+- C10: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（検索・停止中） [IT-TC PostgreSQL]
+- C11: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（検索・すべての権限） [IT-TC PostgreSQL]
+- C12: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（検索・参照元のカラムが READ） [IT-TC PostgreSQL]
+- C13: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（検索・参照先の表が NONE） [IT-TC PostgreSQL]
+- C14: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（検索・値のカラムが NONE） [IT-TC PostgreSQL]
+- C15: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（検索・ラベルのカラムが NONE） [IT-TC PostgreSQL]
+- C16: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（検索・一覧の列が NONE） [IT-TC PostgreSQL]
+- C17: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（検索・使える検索の条件が無い） [IT-TC PostgreSQL]
+- C18: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（検索・値のカラムがバイナリ） [IT-TC PostgreSQL]
+- C19: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（検索・値のカラムが password） [IT-TC PostgreSQL]
+- C20: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（ラベル・未ログイン） [IT-TC PostgreSQL]
+- C21: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（ラベル・停止中） [IT-TC PostgreSQL]
+- C22: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（ラベル・すべての権限） [IT-TC PostgreSQL]
+- C23: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（ラベル・参照元のカラムが READ） [IT-TC PostgreSQL]
+- C24: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（ラベル・参照先の表が NONE） [IT-TC PostgreSQL]
+- C25: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（ラベル・値のカラムが NONE） [IT-TC PostgreSQL]
+- C26: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（ラベル・ラベルのカラムが NONE） [IT-TC PostgreSQL]
+- C27: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（ラベル・一覧の列が NONE） [IT-TC PostgreSQL]
+- C28: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（ラベル・使える検索の条件が無い） [IT-TC PostgreSQL]
+- C29: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（ラベル・値のカラムがバイナリ） [IT-TC PostgreSQL]
+- C30: `BusinessDataAuthorizationApiIT.ReferenceReads#authorization`（ラベル・値のカラムが password） [IT-TC PostgreSQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03（`every403IsTheSame` の権限の欠けの2つ）は、C12（検索・参照元のカラムが READ）と C24（ラベル・参照先の表が NONE）と同じ要求を送る。OU は、前者が本文の同一と接続を借りないこと、後者が本文に名前とラベルが無いこと。権限の表は決まりで必要なため残し、C03 の権限の2つの場合を表の行の表明に寄せるまとめる候補。
+- まとめた: 段4で、もとの `ReferenceAuthorizationApiIT` を `BusinessDataAuthorizationApiIT.ReferenceReads` にまとめた（読み取りの API の認可の表の変換メモ）。表の行（401・403・200）はすべて残した。
+- 消した: C31（もとの `ReferenceAuthorizationApiIT#switchesOnTheNextRequest`。作業ロールの切り替えと割り当ての変更が次の要求で効く）。段4の依頼で挙げた「権限の変更が直後の要求に効く」の重なりで、読み取りの側は `BusinessDataAuthorizationApiIT.Reads#switchesOnTheNextRequest`（読み取りの API の認可の表の C16）に任せた。参照先の検索とラベルの1件読みも、`ReferenceLookup#locateForApi` が要求ごとに `TableAccessResolver#resolve` で権限の写し（`EffectivePermissionResolver#snapshotFor`）を内部DB から取り直し、参照先の判定もその写し（`TableAccessResolver#referenceView`）で行うため、同じ分岐を通る。C31 の中の 403（参照先の表が NONE）と 200（すべての権限）は、この表の C13・C24 と C11・C22 で確かめる。C31 だけにあった IN-2.10・OU-2.5 の行も外した。
+- 残した（まとめない）: C03（`every403IsTheSame` の権限の欠けの2つ）と C12（検索・参照元のカラムが READ）・C24（ラベル・参照先の表が NONE）。同じ要求を送る。OU は、前者が本文の同一と接続を借りないこと、後者が本文に名前とラベルが無いこと。権限の表は決まりで必要なため残し、C03 の権限の2つの場合を表の行の表明に寄せて `every403IsTheSame` から外すと、12 の場合の本文の比べが欠け、含まれる確かめを消す形（共通の決まりの 4）も段4の依頼で個別に挙げたテストに限るため、まとめない。
 - 重複候補: C01・C02（Unit）は、IT の 403 の列と OU-1.2 が重なる。Unit は問題の種類が同じ物であることを直接見るため、層の違う確かめとして残す。
 - 認証の失敗（401）と権限の表は決まり（他テーブル参照の必須のテスト (a)）で必要なテスト。消す候補にしない。
 
@@ -1120,21 +1112,21 @@
 - C01: `BusinessDataReadControllerTest#referenceFailures`（TIMEOUT の場合） [Unit]
 - C02: `BusinessDataReadControllerTest#referenceFailures`（UNAVAILABLE の場合） [Unit]
 - C03: `BusinessDataReadControllerTest#referenceFailures`（MISMATCH の場合） [Unit]
-- C04: `ReferenceTimeoutIT#slowRows`（検索の部分） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C05: `ReferenceTimeoutIT#slowRows`（ラベルの部分） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C06: `ReferenceTimeoutIT#mismatchRows` [IT-TC MySQL・MariaDB・PostgreSQL]
-- C07: `ReferenceTimeoutIT#silentRows`（検索の部分） [IT-TC PostgreSQL]
-- C08: `ReferenceTimeoutIT#silentRows`（ラベルの部分） [IT-TC PostgreSQL]
-- C09: `ReferenceConnectionUsageIT#silentTargetForRows`（検索の部分） [IT-TC PostgreSQL]
-- C10: `ReferenceConnectionUsageIT#silentTargetForRows`（ラベルの部分） [IT-TC PostgreSQL]
-- C11: `ReferenceConnectionUsageIT#connectionsPerRowsRequest`（検索） [IT-TC PostgreSQL・MySQL]（PostgreSQL と MySQL の2組）
-- C12: `ReferenceConnectionUsageIT#connectionsPerRowsRequest`（ラベル） [IT-TC PostgreSQL・MySQL]（PostgreSQL と MySQL の2組）
-- C13: `ReferenceSecretLeakIT#nothingLeaks` [IT-TC PostgreSQL] — 定義の取得と確かめの口も含む一連の要求の後にログを見るため1列
-- C14: `ReferenceTraceExposureIT#noValuesInTraces` [IT-TC PostgreSQL] — 一連の要求の後に集めるため1列
+- C04: `BusinessDataReadTimeoutIT.ReferenceReads#slowRows`（検索の部分） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C05: `BusinessDataReadTimeoutIT.ReferenceReads#slowRows`（ラベルの部分） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C06: `BusinessDataReadTimeoutIT.ReferenceReads#mismatchRows` [IT-TC MySQL・MariaDB・PostgreSQL]
+- C07: `BusinessDataReadTimeoutIT.ReferenceReads#silentRows`（検索の部分） [IT-TC PostgreSQL]
+- C08: `BusinessDataReadTimeoutIT.ReferenceReads#silentRows`（ラベルの部分） [IT-TC PostgreSQL]
+- C09: `BusinessDataConnectionUsageIT.References#silentTargetForRows`（検索の部分） [IT-TC PostgreSQL]
+- C10: `BusinessDataConnectionUsageIT.References#silentTargetForRows`（ラベルの部分） [IT-TC PostgreSQL]
+- C11: `BusinessDataConnectionUsageIT.References#connectionsPerRowsRequest`（検索） [IT-TC PostgreSQL・MySQL]（PostgreSQL と MySQL の2組）
+- C12: `BusinessDataConnectionUsageIT.References#connectionsPerRowsRequest`（ラベル） [IT-TC PostgreSQL・MySQL]（PostgreSQL と MySQL の2組）
+- C13: `BusinessDataSecretLeakIT.ReferenceReads#nothingLeaks` [IT-TC PostgreSQL] — 定義の取得と確かめの口も含む一連の要求の後にログを見るため1列（段4で、もとの `ReferenceSecretLeakIT` を組にまとめた）
+- C14: `BusinessDataTraceExposureIT.ReferenceReads#noValuesInTraces` [IT-TC PostgreSQL] — 一連の要求の後に集めるため1列（段4で、もとの `ReferenceTraceExposureIT` を組にまとめた）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C07 と C09、C08 と C10 は、応答しない対象DB に検索・ラベルを送って 503 UNAVAILABLE を確かめる、同じ IN の組（層も同じ IT-TC の PostgreSQL）。前者は時間と本文の漏えい、後者は内部DB を持たないことを見る。どちらも同じ応答しないサーバーを立ててアプリを1つ起こすため、1つのテストにまとめる候補（この表で最も明らかな重複）。定義の取得でも同じ組（`ReferenceTimeoutIT#silentTarget` と `ReferenceConnectionUsageIT#silentTargetHoldsNoInternalConnection`）が重なる。
-- `ReferenceSecretLeakIT` は機能ごとの決まりのテスト。消す候補にしない。
+- 残した（まとめない）: C07 と C09、C08 と C10。応答しない対象DB に検索・ラベルを送って 503 UNAVAILABLE を確かめる同じ IN の組（層も同じ IT-TC の PostgreSQL）だが、前者は時間と本文の漏えい、後者は内部DB を持たないことを見て、どちらも他方に含まれない。1つのメソッドにすると流れるケースの数が減るため、共通の決まりのまとめ方に当たらない。段4のクラスのまとめで、応答しない対象DB へ向けたアプリを、前者は `BusinessDataReadTimeoutIT` の組の間で、後者は `BusinessDataConnectionUsageIT.References` の中で1つにして使い回すようにした（もとはテストごとに起こしていた）。定義の取得でも同じ組（`BusinessDataReadTimeoutIT.ReferenceReads#silentTarget` と `BusinessDataConnectionUsageIT.References#silentTargetHoldsNoInternalConnection`）が重なる。
+- `BusinessDataSecretLeakIT.ReferenceReads`（もとの `ReferenceSecretLeakIT`）は機能ごとの決まりのテスト（`SecretLeakIT`）。段4で業務データの機能の1クラスにまとめ、TRACE の確かめはすべて残した（読み取りの監査・トレース・漏えいの表の変換メモ）。消す候補にしない。
 
 ### `ReferenceLookup#check`・`ReferenceLookup#countState`（保存前の確かめの口をアプリの部品として直接呼ぶ）
 
@@ -1186,11 +1178,11 @@
 - C14: `AbstractReferenceReadIT#countStates`（読めない参照先） [IT-TC MySQL・MariaDB・PostgreSQL]
 - C15: `AbstractReferenceReadIT#countStates`（LOOKUP の参照先） [IT-TC MySQL・MariaDB・PostgreSQL]
 - C16: `AbstractReferenceReadIT#longLabelsOnEveryPath`（確かめの口の部分） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C17: `ReferenceConnectionUsageIT#checkAndCountStateUseTheGivenConnection` [IT-TC PostgreSQL・MySQL]
+- C17: `BusinessDataConnectionUsageIT.References#checkAndCountStateUseTheGivenConnection` [IT-TC PostgreSQL・MySQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02（後ろの空白1つで NotFoundOrDenied）は C06（後ろの空白の数を変えて確かめる、末尾の「x と空白1つ」の場合）に含まれる。同じ層・同じ DB の組のため、C02 をまとめる候補。
-- 表の外の重なり（層の違う確かめ）: この口の確かめは、書き込みの参照の確かめの表（`AbstractReferenceWriteIT#comparisonAndTypes`・`targetShapes`・`lengthBoundary`）が HTTP の作成で同じ値の組を確かめている。口の直接の呼び出しは DB ごとの比べ方を細かく、HTTP は 409 の写しと保存されないことを見るため、消す候補ではない。数の境界（200・201 行）は定義の取得の表の `rowCountBoundaries`・`longValuesAreLeftOut` と同じ参照先を数える（まとめる候補）。
+- 残した（まとめない）: C02（後ろの空白1つで NotFoundOrDenied）と C06（後ろの空白の数を変えて確かめる、末尾の「x と空白1つ」の場合）。C02 は C06 に含まれるが、C02 を消す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため、まとめない。空白の扱い（MariaDB の PAD SPACE）は製品ごとに違うため、共通の決まりの 5 にも当たらない。
+- 表の外の重なり（層の違う確かめ）: この口の確かめは、書き込みの参照の確かめの表（`AbstractReferenceWriteIT#comparisonAndTypes`・`targetShapes`・`lengthBoundary`）が HTTP の作成で同じ値の組を確かめている。口の直接の呼び出しは DB ごとの比べ方を細かく、HTTP は 409 の写しと保存されないことを見るため、消す候補ではない。数の境界（200・201 行）は定義の取得の表の `rowCountBoundaries`・`longValuesAreLeftOut` と同じ参照先を数える。残した（まとめない）: 入口（確かめの口と定義の取得）が違い、片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - すべて3種類の DB で流れる。照合順序・空白の扱い（MariaDB の PAD SPACE）は DB ごとに違うため、DB ごとに流す価値がある。
 
 ### `BusinessDataWriteController`（作成・更新・削除の結果から応答・業務エラーへの写し）
@@ -1350,6 +1342,7 @@
 | OU | OU-2.14 | └ 値を文字のまま書く |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
 | OU | OU-2.15 | └ 列の範囲いっぱいの値を書く |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
 | OU | OU-2.16 | └ 書き込みは書き込みのアカウント、読み取りは読み取りのアカウントで接続する |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2.17 | └ 表が消えていない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `AbstractBusinessDataWriteIT#createSentColumnsOnly` [IT-TC MySQL・MariaDB・PostgreSQL]
@@ -1368,12 +1361,12 @@
 - C14: `AbstractBusinessDataWriteIT#boundaryValues`（書ける部分） [IT-TC MySQL・MariaDB・PostgreSQL]
 - C15: `AbstractBusinessDataWriteIT#zonedValues` [IT-TC MySQL・MariaDB・PostgreSQL] — 4回の作成の後に比べるため1列
 - C16: `AbstractBusinessDataWriteIT#fractionBoundary`（6 桁の部分） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C17: `AbstractBusinessDataWriteIT#injection`（値の部分） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C17: `AbstractBusinessDataWriteIT#injection` [IT-TC MySQL・MariaDB・PostgreSQL]（段4で名前の部分を `injectionInNames` に分け、表が消えていないことの確かめを両方に置いた）
 - C18: `AbstractBusinessDataWriteIT#unsignedRanges`（書ける部分。PostgreSQL と MySQL・MariaDB で分岐） [IT-TC MySQL・MariaDB・PostgreSQL]
 - C19: `AbstractBusinessDataWriteIT#accounts` [IT-TC MySQL・MariaDB・PostgreSQL]（検索も1回送る）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C16（作成で 6 桁を保つ）と `temporalWrites` の 6 桁の部分（更新で 6 桁を保つ）は、OU-2.7 が重なる。操作（作成と更新）が違うが、日時の束ね方は同じ部品の見込み [要確認: 作成と更新で日時の束ね方の部品が同じか]。同じなら片方にまとめる候補（3種類の DB の結合テストのため、まとめる候補にとどめる）。
+- 重複候補: C16（作成で 6 桁を保つ）と `temporalWrites` の 6 桁の部分（更新で 6 桁を保つ）は、OU-2.7 が重なる。操作（作成と更新）が違うが、日時の束ね方は同じ部品の見込み [要確認: 作成と更新で日時の束ね方の部品が同じか]。残した（まとめない）: 同じ部品だとしても、片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。日時の束ね方は製品ごとの型の写しを通るため、共通の決まりの 5 にも当たらない。
 - すべて3種類の DB で流れる。値の束ね方・生成された主キーの読み方は DB ごとに違うため、DB ごとに流す価値がある。
 
 ### `POST /api/tables/rows`（作成）・`PATCH /api/tables/rows`（更新）・`POST /api/tables/rows/delete`（削除）: 拒否と巻き戻し
@@ -1472,12 +1465,13 @@
 - C27: `AbstractBusinessDataWriteIT#boundaryValues`（上限を超える部分。PostgreSQL は 400 OUT_OF_RANGE、MySQL・MariaDB は 409 SAVE_REJECTED） [IT-TC MySQL・MariaDB・PostgreSQL]
 - C28: `AbstractBusinessDataWriteIT#fractionBoundary`（7 桁の部分） [IT-TC MySQL・MariaDB・PostgreSQL]
 - C29: `AbstractBusinessDataWriteIT#temporalWrites`（読めない形の部分） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C30: `AbstractBusinessDataWriteIT#injection`（表の名前の部分） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C31: `AbstractBusinessDataWriteIT#injection`（カラムの名前の部分） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C30: `AbstractBusinessDataWriteIT#injectionInNames`（表の名前の部分） [IT-TC PostgreSQL]（段4で `injection` から分け、MySQL・MariaDB の子クラスでは assume で飛ばす）
+- C31: `AbstractBusinessDataWriteIT#injectionInNames`（カラムの名前の部分） [IT-TC PostgreSQL]（同上）
 - C32: `AbstractBusinessDataWriteIT#structural` [IT-TC MySQL・MariaDB・PostgreSQL]（MySQL・MariaDB は assume で飛ばす）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補（DB に依らない確かめを3回流す）: C28・C29・C30・C31・C32 は、DB に触れる前の検証（日時の形・桁、DSL に無い名前、主キーの無い表の構造の決まり）で拒否する。結果は DB の種類に依らないのに、3種類の DB の子クラスで3回流れる。1つの DB に寄せるまとめる候補。段3では C32 だけを PostgreSQL の1回にした（`BusinessDataWriteService#write` の ⑥ の構造の決まりは、書き込みの口を呼ぶ前に定義の見え方だけで判定し、方言・SQL・例外の写しを通らない）。C28〜C31 は段4で扱う。
+- まとめた: C30・C31（DSL に無い表の名前・カラムの名前）を段4で `injectionInNames` に分け、PostgreSQL の1回だけにした。表の名前は `TableAccessResolver` の解決（⑤ より前）、カラムの名前は `WriteRequestValidator` の確かめ（⑨）で、どちらも書き込みの口と ⑩ の参照の段（対象DB を読む）より前に、適用中の DSL の名前と照らして決まる。C32 は段3で同じ形にした（⑥ の構造の決まり）。
+- 残した（まとめない）: C28（`fractionBoundary` の 7 桁）と C29（`temporalWrites` の読めない形）。拒否そのものは対象DB を読む前の検証だが、秒の端数の桁の上限と受け渡しの型（日時かどうか）は、製品ごとの型の名前（PostgreSQL の timestamp・MySQL・MariaDB の datetime など）を写す `ColumnValueCodec#kind`（`valueType`・`fractionDigits`）で決まる。ゼロ日付（MySQL）や infinity（PostgreSQL）のような製品ごとの特別な値を DB へ渡さずに拒めるかは、その製品の型の写しに依るため（共通の決まりの 5 の「日時の型・製品ごとの違いを通るケース」）、3種類の DB に残した。
 - 重複候補: C06 と C09 は、どちらも作成で 409 DUPLICATE_VALUE とそのカラムを返す。C09 は確かめの後の競り合いという別の道を通るため、IN が違い重複ではない。
 - 表の外の重なり: 書き込みの監査の表の `BusinessDataWriteAuditIT#recordedFailures` は、当たらない行・一意・外部キー・CHECK・食い違いの拒否を PostgreSQL で起こして監査を見る。状態コードの確かめが重なるが、目的（監査の理由）が違う。
 
@@ -1528,35 +1522,37 @@
 | OU | OU-2.5 | └ 主キーの決まりの 409 は 403 より先 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
-- C01: `BusinessDataWriteAuthorizationApiIT#authorization`（作成・未ログイン） [IT-TC PostgreSQL]
-- C02: `BusinessDataWriteAuthorizationApiIT#authorization`（作成・停止中） [IT-TC PostgreSQL]
-- C03: `BusinessDataWriteAuthorizationApiIT#authorization`（作成・その権限だけを欠く） [IT-TC PostgreSQL]
-- C04: `BusinessDataWriteAuthorizationApiIT#authorization`（作成・書ける利用者） [IT-TC PostgreSQL]
-- C05: `BusinessDataWriteAuthorizationApiIT#authorization`（更新・未ログイン） [IT-TC PostgreSQL]
-- C06: `BusinessDataWriteAuthorizationApiIT#authorization`（更新・停止中） [IT-TC PostgreSQL]
-- C07: `BusinessDataWriteAuthorizationApiIT#authorization`（更新・その権限だけを欠く） [IT-TC PostgreSQL]
-- C08: `BusinessDataWriteAuthorizationApiIT#authorization`（更新・書ける利用者） [IT-TC PostgreSQL]
-- C09: `BusinessDataWriteAuthorizationApiIT#authorization`（削除・未ログイン） [IT-TC PostgreSQL]
-- C10: `BusinessDataWriteAuthorizationApiIT#authorization`（削除・停止中） [IT-TC PostgreSQL]
-- C11: `BusinessDataWriteAuthorizationApiIT#authorization`（削除・その権限だけを欠く） [IT-TC PostgreSQL]
-- C12: `BusinessDataWriteAuthorizationApiIT#authorization`（削除・書ける利用者） [IT-TC PostgreSQL]
-- C13: `BusinessDataWriteAuthorizationApiIT#switchesOnTheNextRequest` [IT-TC PostgreSQL] — 一連の流れのため1列
-- C14: `BusinessDataWriteAuthorizationApiIT#orderOfChecks`（NONE と無い行） [IT-TC PostgreSQL]
-- C15: `BusinessDataWriteAuthorizationApiIT#orderOfChecks`（主キーの無い表と READ） [IT-TC PostgreSQL]
-- C16: `BusinessDataWriteAuthorizationApiIT#orderOfChecks`（古い定義） [IT-TC PostgreSQL]
-- C17: `BusinessDataWriteAuthorizationApiIT#orderOfChecks`（別の作業ロールの定義） [IT-TC PostgreSQL]
-- C18: `BusinessDataWriteAuthorizationApiIT#orderOfChecks`（定義の識別なし） [IT-TC PostgreSQL]
-- C19: `BusinessDataWriteAuthorizationApiIT#idorAndMassAssignment`（無いスキーマ） [IT-TC PostgreSQL]
-- C20: `BusinessDataWriteAuthorizationApiIT#idorAndMassAssignment`（無い表） [IT-TC PostgreSQL]
-- C21: `BusinessDataWriteAuthorizationApiIT#idorAndMassAssignment`（主キーの書き換え） [IT-TC PostgreSQL]
-- C22: `BusinessDataWriteAuthorizationApiIT#idorAndMassAssignment`（無いカラム） [IT-TC PostgreSQL]
-- C23: `BusinessDataWriteAuthorizationApiIT#idorAndMassAssignment`（無い行の更新と削除） [IT-TC PostgreSQL]
+- C01: `BusinessDataWriteAuthorizationApiIT.Writes#authorization`（作成・未ログイン） [IT-TC PostgreSQL]
+- C02: `BusinessDataWriteAuthorizationApiIT.Writes#authorization`（作成・停止中） [IT-TC PostgreSQL]
+- C03: `BusinessDataWriteAuthorizationApiIT.Writes#authorization`（作成・その権限だけを欠く） [IT-TC PostgreSQL]
+- C04: `BusinessDataWriteAuthorizationApiIT.Writes#authorization`（作成・書ける利用者） [IT-TC PostgreSQL]
+- C05: `BusinessDataWriteAuthorizationApiIT.Writes#authorization`（更新・未ログイン） [IT-TC PostgreSQL]
+- C06: `BusinessDataWriteAuthorizationApiIT.Writes#authorization`（更新・停止中） [IT-TC PostgreSQL]
+- C07: `BusinessDataWriteAuthorizationApiIT.Writes#authorization`（更新・その権限だけを欠く） [IT-TC PostgreSQL]
+- C08: `BusinessDataWriteAuthorizationApiIT.Writes#authorization`（更新・書ける利用者） [IT-TC PostgreSQL]
+- C09: `BusinessDataWriteAuthorizationApiIT.Writes#authorization`（削除・未ログイン） [IT-TC PostgreSQL]
+- C10: `BusinessDataWriteAuthorizationApiIT.Writes#authorization`（削除・停止中） [IT-TC PostgreSQL]
+- C11: `BusinessDataWriteAuthorizationApiIT.Writes#authorization`（削除・その権限だけを欠く） [IT-TC PostgreSQL]
+- C12: `BusinessDataWriteAuthorizationApiIT.Writes#authorization`（削除・書ける利用者） [IT-TC PostgreSQL]
+- C13: `BusinessDataWriteAuthorizationApiIT.Writes#switchesOnTheNextRequest` [IT-TC PostgreSQL] — 一連の流れのため1列（段4で、保存前の参照の確かめの同じ確かめ（もとの `ReferenceWriteAuthorizationApiIT#switchesOnTheNextRequest`）を消して、この列に任せた）
+- C14: `BusinessDataWriteAuthorizationApiIT.Writes#orderOfChecks`（NONE と無い行） [IT-TC PostgreSQL]
+- C15: `BusinessDataWriteAuthorizationApiIT.Writes#orderOfChecks`（主キーの無い表と READ） [IT-TC PostgreSQL]
+- C16: `BusinessDataWriteAuthorizationApiIT.Writes#orderOfChecks`（古い定義） [IT-TC PostgreSQL]
+- C17: `BusinessDataWriteAuthorizationApiIT.Writes#orderOfChecks`（別の作業ロールの定義） [IT-TC PostgreSQL]
+- C18: `BusinessDataWriteAuthorizationApiIT.Writes#orderOfChecks`（定義の識別なし） [IT-TC PostgreSQL]
+- C19: `BusinessDataWriteAuthorizationApiIT.Writes#idorAndMassAssignment`（無いスキーマ） [IT-TC PostgreSQL]
+- C20: `BusinessDataWriteAuthorizationApiIT.Writes#idorAndMassAssignment`（無い表） [IT-TC PostgreSQL]
+- C21: `BusinessDataWriteAuthorizationApiIT.Writes#idorAndMassAssignment`（主キーの書き換え） [IT-TC PostgreSQL]
+- C22: `BusinessDataWriteAuthorizationApiIT.Writes#idorAndMassAssignment`（無いカラム） [IT-TC PostgreSQL]
+- C23: `BusinessDataWriteAuthorizationApiIT.Writes#idorAndMassAssignment`（無い行の更新と削除） [IT-TC PostgreSQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C22（DSL に無いカラムで 400、field が空の NOT_ALLOWED）は、作成・更新・削除の拒否の表の `AbstractBusinessDataWriteIT#injection`（カラムの名前の部分。3種類の DB）と、参照の確かめの表の `AbstractReferenceWriteIT#notAllowedAndAllRejections`（余分なカラム。3種類の DB）と同じ OU の組（作成か更新かの違いはある）。どれも DB に触れる前の検証で、3つのクラスに分かれて合わせて7回流れる。C22 に寄せ、ほかの2つの名前の部分を消すまとめる候補（すべて対象DB の結合テストのため、まとめる候補にとどめる）。
-- 重複候補: C23（無い行の更新と削除で 404）は、作成・更新・削除の拒否の表の `AbstractBusinessDataWriteIT#rowCounts`（0行の部分。3種類の DB）と同じ IN・OU の組。`rowCounts` の側は 2行の 409 と組で意味があるため、C23 の部分を消すまとめる候補。
+- 重複候補: C22（DSL に無いカラムで 400、field が空の NOT_ALLOWED）は、作成・更新・削除の拒否の表の `AbstractBusinessDataWriteIT#injectionInNames`（カラムの名前の部分）と、参照の確かめの表の `AbstractReferenceWriteIT#extraColumnIsNotAllowed`（余分なカラム）と同じ OU の組（作成か更新かの違いはある）。どれも DB に触れる前の検証で、3つのクラスに分かれて合わせて7回流れていたが、段4で後の2つを PostgreSQL だけにし、3回になった。残した（まとめない）: C22 に寄せてほかの2つの名前の部分を消す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため（作成か更新かの入口も違う）。
+- 残した（まとめない）: C23（無い行の更新と削除で 404）と、作成・更新・削除の拒否の表の `AbstractBusinessDataWriteIT#rowCounts`（0行の部分。3種類の DB）。同じ IN・OU の組。`rowCounts` の側は 2行の 409 と組で意味がある。C23 の部分を消す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため、まとめない（C23 は team.md の「IDOR と一括代入」の確かめの一部でもある）。
 - 重複候補: C15（READ の利用者の主キーの無い表の更新で 409）は、`AbstractBusinessDataWriteIT#structural`（書ける利用者で 409）と `BusinessDataWriteAuditIT#keyRuleOnlyForHolders` と同じ 409 を見る。C15 の目的は 403 より先であることの判定の順で、IN（利用者）が違う。重複ではない。
 - C16 は、書き込みの監査の表の `BusinessDataWriteAuditIT#notRecorded`（古い定義の 409 は監査に残らない）と同じ引き金を使う。目的が違う。
+- まとめた: 段4で、もとの `BusinessDataWriteAuthorizationApiIT` と、保存前の参照の確かめの認可（もとの `ReferenceWriteAuthorizationApiIT`）を、同じ形のアプリ（対象DB の読み取りと書き込みのアカウントを設定し、接続を数える部品 `CountingDataSourceConfig` を足したもの）を使い回す `BusinessDataWriteAuthorizationApiIT` の組 `Writes`・`ReferenceWrites` にまとめた。見本のスキーマを1つ作って両方の組の表を置き、2つの組は別の表に書く。表の行（401・403・2xx）はすべて残した。もとの `ReferenceWriteAuthorizationApiIT` のアプリは接続を数える部品を持たなかったが、部品は接続を貸す部品を包んで数えるだけで、振る舞いを変えない。
+- まとめた: C13 に、保存前の参照の確かめの「権限の変更が直後の要求に効く」の確かめ（もとの `ReferenceWriteAuthorizationApiIT#switchesOnTheNextRequest`）を任せ、そちらを消した（参照の確かめの認可と判定の順の表の変換メモ）。
 - 認証の失敗（401）と権限ごとの 401・403・2xx の表は決まりで必要なテスト。消す候補にしない。
 
 ### 書き込みの API（作成・更新・削除）: 本文と値の上限・書き込みの設定が無いとき・DSL に無い値の名前
@@ -1628,13 +1624,13 @@
 - C12: `BusinessDataWriteNotConfiguredIT#notConfigured`（両方とも無い） [IT-TC PostgreSQL] — 起動から確かめまでの一連の流れのため1列
 - C13: `BusinessDataWriteNotConfiguredIT#notConfigured`（ユーザー名だけ） [IT-TC PostgreSQL]
 - C14: `BusinessDataWriteNotConfiguredIT#notConfigured`（パスワードだけ） [IT-TC PostgreSQL]
-- C15: `BusinessDataWriteSecretLeakIT#unknownValueNamesLeaveNoTrace`（作成・長い名前） [IT-TC PostgreSQL]
-- C16: `BusinessDataWriteSecretLeakIT#unknownValueNamesLeaveNoTrace`（作成・記号の名前） [IT-TC PostgreSQL]
-- C17: `BusinessDataWriteSecretLeakIT#unknownValueNamesLeaveNoTrace`（更新・長い名前） [IT-TC PostgreSQL]
+- C15: `BusinessDataSecretLeakIT.Writes#unknownValueNamesLeaveNoTrace`（作成・長い名前） [IT-TC PostgreSQL]
+- C16: `BusinessDataSecretLeakIT.Writes#unknownValueNamesLeaveNoTrace`（作成・記号の名前） [IT-TC PostgreSQL]
+- C17: `BusinessDataSecretLeakIT.Writes#unknownValueNamesLeaveNoTrace`（更新・長い名前） [IT-TC PostgreSQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C13 と C14 は同じ OU の組で、IN は欠けた項目が違うだけ（WARN の items の値が違う）。どちらの欠けでも同じ分岐を通るかはテストのコードから言い切れないため、組として残してよい。弱い重複。
-- 重複候補: C16（記号の名前で 400）は、作成・更新・削除の拒否の表の `AbstractBusinessDataWriteIT#injection`（カラムの名前に SQL の断片で 400 NOT_ALLOWED）と IN がほぼ同じ。C16 は TRACE のログと本文を見る、`injection` は表が消えていないことと field が空の NOT_ALLOWED を見る。`injection` の名前の部分は3種類の DB で流れるため、C16 にまとめる候補。
+- 重複候補: C16（記号の名前で 400）は、作成・更新・削除の拒否の表の `AbstractBusinessDataWriteIT#injectionInNames`（カラムの名前に SQL の断片で 400 NOT_ALLOWED）と IN がほぼ同じ。C16 は TRACE のログと本文を見る、`injectionInNames` は表が消えていないことと field が空の NOT_ALLOWED を見る。`injectionInNames` は段4で PostgreSQL だけにした（もとは `injection` の名前の部分で3種類の DB）。残した（まとめない）: OU が違い、片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 表の外の重なり: 作成の「超えと型の誤りで 413 が先」は、読み取りの API の上限の表の `BusinessDataRequestLimitIT#payloadTooLargeComesFirst` と同じ判定の順（道が違う）。
 
 ### 書き込みの API（作成・更新・削除）: 対象DB の失敗・接続の数・トレース・漏えい
@@ -1680,21 +1676,21 @@
 | OU | OU-5.1 | └ 書き込みの接続を1回だけ借り、内部DB の同時の最大が 1、読み取りの接続を借りず、同時に借りない |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |
 
 #### 2. 列とテストの対応表
-- C01: `BusinessDataWriteTimeoutIT#stallAfterConnecting`（書き込みの文の段） [IT-TC MySQL・MariaDB・PostgreSQL] — 段のループを3列に分けた
-- C02: `BusinessDataWriteTimeoutIT#stallAfterConnecting`（確定の段） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C03: `BusinessDataWriteTimeoutIT#stallAfterConnecting`（違反の後の戻しの段） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C04: `BusinessDataWriteTimeoutIT#unavailableTargets`（応答しない） [IT-TC PostgreSQL]
-- C05: `BusinessDataWriteTimeoutIT#unavailableTargets`（接続を拒む） [IT-TC PostgreSQL]
-- C06: `BusinessDataConnectionUsageIT#connectionsPerRequest`（CREATE） [IT-TC PostgreSQL・MySQL]（PostgreSQL と MySQL の2組）
-- C07: `BusinessDataConnectionUsageIT#connectionsPerRequest`（CREATE_VIOLATION） [IT-TC PostgreSQL・MySQL]（PostgreSQL と MySQL の2組）
-- C08: `BusinessDataConnectionUsageIT#connectionsPerRequest`（UPDATE） [IT-TC PostgreSQL]
-- C09: `BusinessDataConnectionUsageIT#connectionsPerRequest`（DELETE） [IT-TC PostgreSQL]
-- C10: `BusinessDataWriteTraceExposureIT#noNamesOrValuesInTraces` [IT-TC PostgreSQL] — 一連の要求の後に集めるため1列
-- C11: `BusinessDataWriteSecretLeakIT#nothingLeaks` [IT-TC PostgreSQL] — 一連の要求の後にログを見るため1列
+- C01: `BusinessDataWriteTimeoutIT.Writes#stallAfterConnecting`（書き込みの文の段） [IT-TC MySQL・MariaDB・PostgreSQL] — 段のループを3列に分けた
+- C02: `BusinessDataWriteTimeoutIT.Writes#stallAfterConnecting`（確定の段） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C03: `BusinessDataWriteTimeoutIT.Writes#stallAfterConnecting`（違反の後の戻しの段） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C04: `BusinessDataWriteTimeoutIT.Writes#unavailableTargets`（応答しない） [IT-TC PostgreSQL]
+- C05: `BusinessDataWriteTimeoutIT.Writes#unavailableTargets`（接続を拒む） [IT-TC PostgreSQL]
+- C06: `BusinessDataConnectionUsageIT.Requests#connectionsPerRequest`（CREATE） [IT-TC PostgreSQL・MySQL]（PostgreSQL と MySQL の2組）
+- C07: `BusinessDataConnectionUsageIT.Requests#connectionsPerRequest`（CREATE_VIOLATION） [IT-TC PostgreSQL・MySQL]（PostgreSQL と MySQL の2組）
+- C08: `BusinessDataConnectionUsageIT.Requests#connectionsPerRequest`（UPDATE） [IT-TC PostgreSQL]
+- C09: `BusinessDataConnectionUsageIT.Requests#connectionsPerRequest`（DELETE） [IT-TC PostgreSQL]
+- C10: `BusinessDataTraceExposureIT.Writes#noNamesOrValuesInTraces` [IT-TC PostgreSQL] — 一連の要求の後に集めるため1列（段4で、もとの `BusinessDataWriteTraceExposureIT` を組にまとめた）
+- C11: `BusinessDataSecretLeakIT.Writes#nothingLeaks` [IT-TC PostgreSQL] — 一連の要求の後にログを見るため1列（段4で、もとの `BusinessDataWriteSecretLeakIT` を組にまとめた）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05（接続を拒む対象DB への作成で 503 UNAVAILABLE、保存されない）は、C11 の中の接続を拒む作成と、参照の確かめの表の `ReferenceWriteTimeoutIT#failures`（接続を拒む対象DB への参照つきの作成。3種類の DB）と同じ組。接続を拒む番号への接続の失敗は DB の種類に依らない。`ReferenceWriteTimeoutIT#failures` の接続を拒む部分を3種類の DB で流すのをやめ、C05 に任せるまとめる候補。
-- `BusinessDataWriteSecretLeakIT` は機能ごとの決まりのテスト。消す候補にしない。
+- まとめた: もとの `ReferenceWriteTimeoutIT` の `failures` の接続を拒む部分を、段4で `BusinessDataWriteTimeoutIT.ReferenceWrites#refusedConnection` に分けて PostgreSQL の1回だけにした（接続を拒む番号への接続の失敗は、`JdbcTargetReadAccess#withRead` が接続を借りる段の `SQLException` を `Unavailable` に写して決まり、DB の種類に依らない）。C05（接続を拒む対象DB への作成で 503 UNAVAILABLE、保存されない）と `refusedConnection` は、同じ接続を拒む番号へ向けたアプリ（`BusinessDataWriteTimeoutIT` で1つ）を使う。C05 は書き込みの接続を借りる段、`refusedConnection` は保存前の参照の段で読み取りの接続を借りる段で失敗し、道が違うため1つにはしない（C11 の中の接続を拒む作成も同じ組で、目的は漏えいの確かめ）。
+- `BusinessDataSecretLeakIT.Writes`（もとの `BusinessDataWriteSecretLeakIT`）は機能ごとの決まりのテスト（`SecretLeakIT`）。段4で業務データの機能の1クラスにまとめ、TRACE の確かめはすべて残した（読み取りの監査・トレース・漏えいの表の変換メモ）。消す候補にしない。
 
 ### 書き込みの API の監査（業務データの作成・更新・削除と、保存前の参照の確かめ）
 
@@ -1765,9 +1761,9 @@
 - C21: `ReferenceWriteAuditIT#validationAndMismatch`（食い違いの部分） [IT-TC PostgreSQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C08（業務データの作成の食い違いで FAILURE と TARGET_DB_MISMATCH）と C21（参照の表の作成の食い違いで同じ）は、同じ IN・OU の組（どちらも PostgreSQL の IT-TC）。C21 の説明は「既存の写しで残る」ことの確かめで、C08 が既に確かめている。C21 の食い違いの部分は消す候補（対象DB の結合テストのため、まとめる候補として挙げる）。
-- 重複候補: C10（400 を含む一連が監査に残らない）と C20（400 が監査に残らない）は、400 の部分が重なる。C20 は参照の値を含む本文での 400 だが、型の誤りの検証は参照の確かめより前に終わる。C20 の 400 の部分をまとめる候補（対象DB の結合テストのため）。
-- 表の外の重なり: 確定の段で止まったときの UNKNOWN の監査は、書き込みの対象DB の失敗の表の `BusinessDataWriteTimeoutIT#stallAfterConnecting`（確定の段）が確かめている。
+- 重複候補: C08（業務データの作成の食い違いで FAILURE と TARGET_DB_MISMATCH）と C21（参照の表の作成の食い違いで同じ）は、同じ IN・OU の組（どちらも PostgreSQL の IT-TC）。C21 の説明は「既存の写しで残る」ことの確かめで、C08 が既に確かめている。残した（まとめない）: C21 の食い違いの部分を消す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 重複候補: C10（400 を含む一連が監査に残らない）と C20（400 が監査に残らない）は、400 の部分が重なる。C20 は参照の値を含む本文での 400 だが、型の誤りの検証は参照の確かめより前に終わる。残した（まとめない）: C20 の 400 の部分を消す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 表の外の重なり: 確定の段で止まったときの UNKNOWN の監査は、書き込みの対象DB の失敗の表の `BusinessDataWriteTimeoutIT.Writes#stallAfterConnecting`（確定の段）が確かめている。
 - [要確認: C16 の「作成は detail が空」と、成功の作成の「detail は主キーだけ」の違いは、作成の拒否では主キーが決まらないためと読めるが、テストのコードからは理由を言い切れない。]
 
 ### 作成・更新の保存前の参照の確かめ（値と結果）
@@ -1832,8 +1828,8 @@
 - C02: `AbstractReferenceWriteIT#createWithMissingValue` [IT-TC MySQL・MariaDB・PostgreSQL]
 - C03: `AbstractReferenceWriteIT#unreadableIsLikeMissing`（読めない値と無い値の比べ） [IT-TC MySQL・MariaDB・PostgreSQL]
 - C04: `AbstractReferenceWriteIT#unreadableIsLikeMissing`（IDOR の値） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C05: `AbstractReferenceWriteIT#notAllowedAndAllRejections`（余分なカラム） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C06: `AbstractReferenceWriteIT#notAllowedAndAllRejections`（2つの拒否） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C05: `AbstractReferenceWriteIT#extraColumnIsNotAllowed` [IT-TC PostgreSQL]（段4で `notAllowedAndAllRejections` から分け、MySQL・MariaDB の子クラスでは assume で飛ばす）
+- C06: `AbstractReferenceWriteIT#allRejections` [IT-TC MySQL・MariaDB・PostgreSQL]（段4で `notAllowedAndAllRejections` の残りの部分を名前を変えて残した）
 - C07: `AbstractReferenceWriteIT#nullIsNotChecked` [IT-TC MySQL・MariaDB・PostgreSQL]
 - C08: `AbstractReferenceWriteIT#updateChecksOnlyChanged`（変わらない参照） [IT-TC MySQL・MariaDB・PostgreSQL] — 一連の流れを3つの場合に分けた
 - C09: `AbstractReferenceWriteIT#updateChecksOnlyChanged`（変わる参照・無い値） [IT-TC MySQL・MariaDB・PostgreSQL]
@@ -1855,9 +1851,9 @@
 - C25: `AbstractReferenceWriteIT#updateGap` [IT-TC MySQL・MariaDB・PostgreSQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補（DB に依らない確かめを3回流す）: C05（DSL に無いカラムで 400 NOT_ALLOWED）は、参照の確かめより前の入力の検証で、DB に依らない。3種類の DB で流れる。業務データの作成の拒否の表の `AbstractBusinessDataWriteIT#injection`（カラムの名前の部分）とも同じ分岐。1つの DB に寄せるまとめる候補。
-- 重複候補: C01（参照先にある値で 201）は、認可の表の `ReferenceWriteAuthorizationApiIT#permittedUserSaves`（権限を持つ利用者が同じ作成で 201）と同じ IN・OU の組（層はどちらも IT-TC。3種類の DB と PostgreSQL）。権限の表の 200 の行は決まりで必要なため残し、まとめる候補として挙げる。
-- 重複候補: C08（変わらない参照は確かめずに 200）は、認可の表の `ReferenceWriteAuthorizationApiIT#lackingTargetPermissionIs409`（変わらない参照の更新が 200）と OU が重なる。IN は「参照先に無い値」と「参照先を読めない利用者」で違う。重複ではない。
+- まとめた: C05（DSL に無いカラムで 400 NOT_ALLOWED）を段4で `extraColumnIsNotAllowed` に分け、PostgreSQL の1回だけにした。`BusinessDataWriteService#write` の ⑨ の入力の確かめ（`WriteRequestValidator`）で、⑩ の参照の段（対象DB を読む）より前に決まり、製品に依らない。業務データの作成の拒否の表の `AbstractBusinessDataWriteIT#injectionInNames`（カラムの名前の部分）とも同じ分岐。
+- 残した（まとめない）: C01（参照先にある値で 201）と、認可の表の `BusinessDataWriteAuthorizationApiIT.ReferenceWrites#permittedUserSaves`（権限を持つ利用者が同じ作成で 201）。同じ IN・OU の組（層はどちらも IT-TC。3種類の DB と PostgreSQL）。権限の表の 200 の行は決まりで必要なため残す。C01 は3種類の DB で参照先の値の比べを通るため、どちらも消さない（共通の決まりの 4 も、段4の依頼で個別に挙げたテストに限る）。
+- 重複候補: C08（変わらない参照は確かめずに 200）は、認可の表の `BusinessDataWriteAuthorizationApiIT.ReferenceWrites#lackingTargetPermissionIs409`（変わらない参照の更新が 200）と OU が重なる。IN は「参照先に無い値」と「参照先を読めない利用者」で違う。重複ではない。
 - C02 と業務データの外部キーの拒否（`AbstractBusinessDataWriteIT#missingReference`）は、外部キーの無い参照先（アプリの確かめ）と外部キー（DB の制約）で道が違う。重複ではない。
 
 ### 作成の保存前の参照の確かめ（必須の参照の表: functional-spec 4.3 の全セル）
@@ -1912,53 +1908,52 @@
 - C20: `AbstractReferenceWriteIT#absentWithoutRequiredUsesTheDatabase` [IT-TC MySQL・MariaDB・PostgreSQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03・C04・C05、C07・C08・C09、C11・C12・C13 は、それぞれ OU が同じで、IN は空の値の3つの形（空の文字・null・送らない）の違いだけ。仕様の全セルを確かめる表（AC1.5.2・AC1.5.3）のため意図した組だが、3つの形が同じ分岐に入るなら、参照先の状態ごとに1つの形を残して減らせる。3種類の DB で流れる対象DB の結合テストのため、まとめる候補にとどめる。
+- 重複候補: C03・C04・C05、C07・C08・C09、C11・C12・C13 は、それぞれ OU が同じで、IN は空の値の3つの形（空の文字・null・送らない）の違いだけ。仕様の全セルを確かめる表（AC1.5.2・AC1.5.3）のため意図した組だが、3つの形が同じ分岐に入るなら、参照先の状態ごとに1つの形を残して減らせる。残した（まとめない）: 形を減らすと流れるケースが減り、含まれるテストを消す形（共通の決まりの 4）は段4の依頼で個別に挙げたテストに限るため。
 - 表の外の重なり: 必須の参照の行き止まりの監査は書き込みの監査の表（`ReferenceWriteAuditIT#deadEndRejection`）、写しは Controller の表（`BusinessDataWriteControllerTest#requiredReferenceDeadEnd`）が確かめる。
 
 ### 作成・更新の保存前の参照の確かめ（認可と判定の順）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 作成 | ◯ |  |  | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-1.2 | └ 更新で参照を変える |  | ◯ |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 更新で参照を変えない |  |  | ◯ |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2 | **[利用者]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 参照元に FULL で、参照先の表が NONE | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 参照元に FULL で、参照先の値のカラムが NONE |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-2.3 | └ 要る権限をすべて持つ |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.4 | └ 要る権限をすべて持つが、参照先を DSL から外した |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.5 | └ 作業ロールの切り替えと割り当ての変更 |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.6 | └ トークンなし |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.7 | └ 参照元に FULL だが作成の補助権限なし |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-3 | **[値]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 参照先にある値 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
-| IN | IN-3.2 | └ 参照先に無い値 |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 201 |  |  |  |  |  |  | ◯ |  | ◯ |  |  |
-| OU | OU-1.2 | └ 200（変わらない参照は確かめない） |  |  | ◯ |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.3 | └ 409 BUSINESS_REFERENCE_NOT_FOUND とそのカラムの REFERENCE_NOT_FOUND | ◯ | ◯ |  | ◯ | ◯ |  |  | ◯ | ◯ |  |  |
-| OU | OU-1.4 | └ 401 |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.5 | └ 403 |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[確かめ]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 書かない・変えない | ◯ | ◯ |  | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 作業ロールの切り替え・割り当ての変更が次の要求で効く |  |  |  |  |  |  |  |  | ◯ |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C10 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[操作]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 作成 | ◯ |  |  | ◯ |  |  | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ 更新で参照を変える |  | ◯ |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.3 | └ 更新で参照を変えない |  |  | ◯ |  |  | ◯ |  |  |  |  |
+| IN | IN-2 | **[利用者]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 参照元に FULL で、参照先の表が NONE | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 参照元に FULL で、参照先の値のカラムが NONE |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |
+| IN | IN-2.3 | └ 要る権限をすべて持つ |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.4 | └ 要る権限をすべて持つが、参照先を DSL から外した |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.6 | └ トークンなし |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.7 | └ 参照元に FULL だが作成の補助権限なし |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-3 | **[値]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 参照先にある値 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
+| IN | IN-3.2 | └ 参照先に無い値 |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 201 |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.2 | └ 200（変わらない参照は確かめない） |  |  | ◯ |  |  | ◯ |  |  |  |  |
+| OU | OU-1.3 | └ 409 BUSINESS_REFERENCE_NOT_FOUND とそのカラムの REFERENCE_NOT_FOUND | ◯ | ◯ |  | ◯ | ◯ |  |  | ◯ |  |  |
+| OU | OU-1.4 | └ 401 |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.5 | └ 403 |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2 | **[確かめ]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 書かない・変えない | ◯ | ◯ |  | ◯ | ◯ |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
-- C01: `ReferenceWriteAuthorizationApiIT#lackingTargetPermissionIs409`（参照先の表が NONE・作成） [IT-TC PostgreSQL] — 一連の流れを3つの場合に分けた
-- C02: `ReferenceWriteAuthorizationApiIT#lackingTargetPermissionIs409`（参照先の表が NONE・参照を変える更新） [IT-TC PostgreSQL]
-- C03: `ReferenceWriteAuthorizationApiIT#lackingTargetPermissionIs409`（参照先の表が NONE・参照を変えない更新） [IT-TC PostgreSQL]
-- C04: `ReferenceWriteAuthorizationApiIT#lackingTargetPermissionIs409`（値のカラムが NONE・作成） [IT-TC PostgreSQL] — 一連の流れを3つの場合に分けた
-- C05: `ReferenceWriteAuthorizationApiIT#lackingTargetPermissionIs409`（値のカラムが NONE・参照を変える更新） [IT-TC PostgreSQL]
-- C06: `ReferenceWriteAuthorizationApiIT#lackingTargetPermissionIs409`（値のカラムが NONE・参照を変えない更新） [IT-TC PostgreSQL]
-- C07: `ReferenceWriteAuthorizationApiIT#permittedUserSaves` [IT-TC PostgreSQL]
-- C08: `ReferenceWriteAuthorizationApiIT#targetRemovedFromTheDsl` [IT-TC PostgreSQL]
-- C09: `ReferenceWriteAuthorizationApiIT#switchesOnTheNextRequest` [IT-TC PostgreSQL] — 一連の流れのため1列
-- C10: `ReferenceWriteAuthorizationApiIT#existingOrderIsKept`（トークンなし） [IT-TC PostgreSQL]
-- C11: `ReferenceWriteAuthorizationApiIT#existingOrderIsKept`（作成の権限なし） [IT-TC PostgreSQL]
+- C01: `BusinessDataWriteAuthorizationApiIT.ReferenceWrites#lackingTargetPermissionIs409`（参照先の表が NONE・作成） [IT-TC PostgreSQL] — 一連の流れを3つの場合に分けた
+- C02: `BusinessDataWriteAuthorizationApiIT.ReferenceWrites#lackingTargetPermissionIs409`（参照先の表が NONE・参照を変える更新） [IT-TC PostgreSQL]
+- C03: `BusinessDataWriteAuthorizationApiIT.ReferenceWrites#lackingTargetPermissionIs409`（参照先の表が NONE・参照を変えない更新） [IT-TC PostgreSQL]
+- C04: `BusinessDataWriteAuthorizationApiIT.ReferenceWrites#lackingTargetPermissionIs409`（値のカラムが NONE・作成） [IT-TC PostgreSQL] — 一連の流れを3つの場合に分けた
+- C05: `BusinessDataWriteAuthorizationApiIT.ReferenceWrites#lackingTargetPermissionIs409`（値のカラムが NONE・参照を変える更新） [IT-TC PostgreSQL]
+- C06: `BusinessDataWriteAuthorizationApiIT.ReferenceWrites#lackingTargetPermissionIs409`（値のカラムが NONE・参照を変えない更新） [IT-TC PostgreSQL]
+- C07: `BusinessDataWriteAuthorizationApiIT.ReferenceWrites#permittedUserSaves` [IT-TC PostgreSQL]
+- C08: `BusinessDataWriteAuthorizationApiIT.ReferenceWrites#targetRemovedFromTheDsl` [IT-TC PostgreSQL]
+- C10: `BusinessDataWriteAuthorizationApiIT.ReferenceWrites#existingOrderIsKept`（トークンなし） [IT-TC PostgreSQL]
+- C11: `BusinessDataWriteAuthorizationApiIT.ReferenceWrites#existingOrderIsKept`（作成の権限なし） [IT-TC PostgreSQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- まとめた: 段4で、もとの `ReferenceWriteAuthorizationApiIT` を `BusinessDataWriteAuthorizationApiIT.ReferenceWrites` にまとめた（書き込みの API の認可の表の変換メモ）。
+- 消した: C09（もとの `ReferenceWriteAuthorizationApiIT#switchesOnTheNextRequest`。作業ロールの切り替えと割り当ての変更が次の要求で効く）。段4の依頼で挙げた「権限の変更が直後の要求に効く」の重なりで、書き込みの側は `BusinessDataWriteAuthorizationApiIT.Writes#switchesOnTheNextRequest`（書き込みの API の認可の表の C13）に任せた。`BusinessDataWriteService#write` は要求ごとに `TableAccessResolver#resolve` で権限の写し（`EffectivePermissionResolver#snapshotFor`）を内部DB から取り直し、⑩ の参照の確かめ（`ReferenceLookup#accessOf`・`#check`）もその写しで参照先を判定するため、同じ分岐を通る。C09 の中の 201（要る権限をすべて持つ）と 409（参照先の表が NONE）は、この表の C07 と C01 で確かめる。C09 だけにあった IN-2.5・OU-2.2 の行も外した。
 - 重複候補: C07 は、値と結果の表の `AbstractReferenceWriteIT#createWithExistingValues` と同じ組（前の表のメモを参照）。権限の表の 200 の行として残す。
 - 認可の失敗の場合（401・403・参照先の権限の欠け）は決まりで必要なテスト。消す候補にしない。
 
@@ -2014,26 +2009,26 @@
 | OU | OU-4.5 | └ スパンの属性に参照の値・スキーマ・アカウントが無く、道は作成・更新の道だけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
-- C01: `ReferenceWriteConnectionUsageIT#createsBorrowAtMostOneRead`（参照なし） [IT-TC MySQL・MariaDB・PostgreSQL]（`@EnumSource` で DB ごと）
-- C02: `ReferenceWriteConnectionUsageIT#createsBorrowAtMostOneRead`（参照1つ） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C03: `ReferenceWriteConnectionUsageIT#createsBorrowAtMostOneRead`（参照3つ） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C04: `ReferenceWriteConnectionUsageIT#createsBorrowAtMostOneRead`（参照5つ） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C05: `ReferenceWriteConnectionUsageIT#updatesRejectionsAndDeletes`（変わらない参照の更新） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C06: `ReferenceWriteConnectionUsageIT#updatesRejectionsAndDeletes`（変わる参照の更新） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C07: `ReferenceWriteConnectionUsageIT#updatesRejectionsAndDeletes`（参照の無い更新） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C08: `ReferenceWriteConnectionUsageIT#updatesRejectionsAndDeletes`（作成の拒否） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C09: `ReferenceWriteConnectionUsageIT#updatesRejectionsAndDeletes`（削除） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C10: `ReferenceWriteConnectionUsageIT#sameTargetCountedOnce` [IT-TC MySQL]
-- C11: `ReferenceWriteTimeoutIT#timeoutSavesNothing`（作成） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C12: `ReferenceWriteTimeoutIT#timeoutSavesNothing`（更新） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C13: `ReferenceWriteTimeoutIT#timeoutStopsTheRest` [IT-TC MySQL・MariaDB・PostgreSQL]
-- C14: `ReferenceWriteTimeoutIT#failures`（接続を拒む） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C15: `ReferenceWriteTimeoutIT#failures`（カラムの食い違い） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C16: `ReferenceWriteTraceExposureIT#noValuesInTraces` [IT-TC PostgreSQL] — 一連の要求の後に集めるため1列
-- C17: `ReferenceWriteSecretLeakIT#nothingLeaksAndOneWarning` [IT-TC PostgreSQL] — 一連の要求の後にログを見るため1列
+- C01: `BusinessDataConnectionUsageIT.ReferenceWrites#createsBorrowAtMostOneRead`（参照なし） [IT-TC MySQL・MariaDB・PostgreSQL]（`@EnumSource` で DB ごと）
+- C02: `BusinessDataConnectionUsageIT.ReferenceWrites#createsBorrowAtMostOneRead`（参照1つ） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C03: `BusinessDataConnectionUsageIT.ReferenceWrites#createsBorrowAtMostOneRead`（参照3つ） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C04: `BusinessDataConnectionUsageIT.ReferenceWrites#createsBorrowAtMostOneRead`（参照5つ） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C05: `BusinessDataConnectionUsageIT.ReferenceWrites#updatesRejectionsAndDeletes`（変わらない参照の更新） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C06: `BusinessDataConnectionUsageIT.ReferenceWrites#updatesRejectionsAndDeletes`（変わる参照の更新） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C07: `BusinessDataConnectionUsageIT.ReferenceWrites#updatesRejectionsAndDeletes`（参照の無い更新） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C08: `BusinessDataConnectionUsageIT.ReferenceWrites#updatesRejectionsAndDeletes`（作成の拒否） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C09: `BusinessDataConnectionUsageIT.ReferenceWrites#updatesRejectionsAndDeletes`（削除） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C10: `BusinessDataConnectionUsageIT.ReferenceWrites#sameTargetCountedOnce` [IT-TC MySQL]
+- C11: `BusinessDataWriteTimeoutIT.ReferenceWrites#timeoutSavesNothing`（作成） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C12: `BusinessDataWriteTimeoutIT.ReferenceWrites#timeoutSavesNothing`（更新） [IT-TC MySQL・MariaDB・PostgreSQL]
+- C13: `BusinessDataWriteTimeoutIT.ReferenceWrites#timeoutStopsTheRest` [IT-TC MySQL・MariaDB・PostgreSQL]
+- C14: `BusinessDataWriteTimeoutIT.ReferenceWrites#refusedConnection` [IT-TC PostgreSQL]（段4で、もとの `ReferenceWriteTimeoutIT` の `failures` の接続を拒む部分を分けた）
+- C15: `BusinessDataWriteTimeoutIT.ReferenceWrites#mismatch` [IT-TC MySQL・MariaDB・PostgreSQL]（段4で、もとの `failures` のカラムの食い違いの部分を分けた）
+- C16: `BusinessDataTraceExposureIT.ReferenceWrites#noValuesInTraces` [IT-TC PostgreSQL] — 一連の要求の後に集めるため1列（段4で、もとの `ReferenceWriteTraceExposureIT` を組にまとめた）
+- C17: `BusinessDataSecretLeakIT.ReferenceWrites#nothingLeaksAndOneWarning` [IT-TC PostgreSQL] — 一連の要求の後にログを見るため1列（段4で、もとの `ReferenceWriteSecretLeakIT` を組にまとめた）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02・C03・C04 は OU が同じで、IN は参照の数（1・3・5）だけが違う。「参照がいくつでも読み取りは1回」を確かめる組のため、両端（1と5）を残して C03 を減らせる。3種類の DB で流れる対象DB の結合テストのため、まとめる候補。
-- 重複候補（DB に依らない確かめを3回流す）: C14（接続を拒む番号で 503 UNAVAILABLE）は、ホストの 1 番への接続の失敗で、DB の種類に依らない。3種類の DB で流れ、業務データの書き込みの失敗の表の `BusinessDataWriteTimeoutIT#unavailableTargets`（接続を拒む・PostgreSQL）と同じ組。1つの DB に寄せるまとめる候補。
-- [要確認: `ReferenceWriteConnectionUsageIT` の接続の数（内部DB 3回など）が DB の種類で変わりうるか。クラスの説明は「DB の種類によらず 3 回（実測）」とし、MariaDB をレビューで足した経緯がある。DB に依らないなら1つの DB に寄せる候補。]
-- `ReferenceWriteSecretLeakIT` は機能ごとの決まりのテスト。消す候補にしない。
+- 残した（まとめない）: C02・C03・C04。OU が同じで、IN は参照の数（1・3・5）だけが違う。「参照がいくつでも読み取りは1回」を確かめる組で、C03 を減らすと確かめる IN の組が減る。どれも1つの `@ParameterizedTest` の中の連続した表明（DB の種類ごとに1回）で、データだけが違う別のテストの形ではないため、共通の決まりのまとめ方に当たらない。
+- まとめた: C14（接続を拒む番号で 503 UNAVAILABLE）を段4で `BusinessDataWriteTimeoutIT.ReferenceWrites#refusedConnection` に分け、PostgreSQL の1回だけにした。保存前の参照の段で読み取りの接続を借りる `JdbcTargetReadAccess#withRead` が、借りる段の `SQLException` を `Unavailable` に写して決まり、対象DB に問い合わせる前に決まるため製品に依らない。C15（カラムの食い違い）は、対象DB のエラー（SQLSTATE・製品ごとのエラーコード）の写しで決まるため、`#mismatch` として3種類の DB に残した。業務データの書き込みの失敗の表の `BusinessDataWriteTimeoutIT.Writes#unavailableTargets`（接続を拒む・PostgreSQL）とは、借りる接続（読み取りと書き込み）と段が違うため1つにしない。
+- 残した（まとめない）: C01〜C10 の3種類の DB（もとの `ReferenceWriteConnectionUsageIT`、段4で `BusinessDataConnectionUsageIT.ReferenceWrites` にまとめた）。数えるのはアプリが接続を借りた回数で、内部DB の 3 回はクラスの説明のとおり DB の種類によらない実測だが、要求は対象DB を読み・書き、文は製品ごとの方言（`RowDialect`）で組み立てる。判定が対象DB に問い合わせる前に決まるものではなく、どの製品でも同じ SQL とは言えないため、共通の決まりの 5 に当たらない（MariaDB はレビューで足した経緯もある）。
+- `BusinessDataSecretLeakIT.ReferenceWrites`（もとの `ReferenceWriteSecretLeakIT`）は機能ごとの決まりのテスト（`SecretLeakIT`）。段4で業務データの機能の1クラスにまとめ、TRACE の確かめはすべて残した（読み取りの監査・トレース・漏えいの表の変換メモ）。消す候補にしない。

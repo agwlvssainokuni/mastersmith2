@@ -16,14 +16,17 @@
 package cherry.mastersmith.internaldb.testsupport;
 
 import cherry.mastersmith.MastersmithApplication;
+import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.internaldb.platform.InternalDbStartupException;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.ServerSocket;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.context.ConfigurableApplicationContext;
 
 /**
@@ -31,7 +34,24 @@ import org.springframework.context.ConfigurableApplicationContext;
  */
 public final class InternalDbStartupProbe {
 
+    /** 起動の失敗を記録する ERROR の文。 */
+    public static final String STARTUP_FAILED_MESSAGE = "Internal DB startup failed";
+
     private InternalDbStartupProbe() {}
+
+    /**
+     * 捕まえた標準出力のログから、起動の失敗の ERROR（{@value #STARTUP_FAILED_MESSAGE}）だけを返す。段4（テストの見直し）で、H2 の経路と
+     * PostgreSQL の経路の起動の失敗の結合テストにあった同じ写しをここに寄せた。
+     *
+     * @param output 捕まえた出力
+     * @return 起動の失敗の ERROR の記録（1件ずつのキーと値）
+     */
+    public static List<Map<String, Object>> startupErrors(CapturedOutput output) {
+        return JsonLogRecords.parse(output.getOut()).stream()
+                .filter(record ->
+                        "ERROR".equals(record.get("level")) && STARTUP_FAILED_MESSAGE.equals(record.get("message")))
+                .toList();
+    }
 
     /**
      * 指定の引数でアプリを起動し、失敗の例外を返す。起動できてしまったときは文脈を閉じて {@link AssertionError} を投げる。

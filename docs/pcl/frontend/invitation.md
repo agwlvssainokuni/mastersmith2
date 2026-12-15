@@ -40,13 +40,18 @@
 ## 重複候補の要約
 
 - 全体で 14 枚の表・163 列（重複を消す前は 166 列）。重複が疑われる列の組は 22 組（うち同じ層で消す候補は 3 組、ほかはまとめる候補）。段3で、消す候補の3組をすべて消した（下の3つ）。
+- 段4（重複をまとめる）の結果（まとめた・残したの理由は各表の変換メモに書いた）:
+  - 消した列は無い。テストの件数は 99 のまま（`it.each` の1行を1件と数える）。
+  - まとめた: 画面の権限なし（403）の3件（表 13 の C08〜C10）を、`InvitationAdminPage admin forbidden (U4)#shows the forbidden view when $when 403 ACCESS_DENIED` の it.each の3行にした（403 を返す API の関数と、そこまでの操作だけが違う）。
+  - 補助の写しを共通の補助へ寄せた（確かめは変えない）: `invitationApi` の本文の無い 204 を `src/shared/testing/apiResponses` の `noContent` にした。
+  - 残した（まとめない）候補: 各表の変換メモの 18 か所（まとめた: 1 か所）。多くは、別の層・別の部品の表との重なり、1つの it の中の列、性質ベースの例の列、G1 の不具合の再現のテスト。
 - 目立つもの:
   - `InvitationAdminPage inviting#shows the general message inside the dialog for 403, unknown codes, 5xx and network failures` の 403（code なし）と 422（code なし）は、同じ「4xx の一般の文言」を画面で二重に確かめる（表 11 の C11・C12）。振り分けは `failureMessageKey` が受け持つため、片方は消す候補。→ 422 を消し、名前を `...for 403, 5xx and network failures` に直した。
   - `InvitationAdminPage resending and revoking#does not reload after 403, 5xx or network failures ...` の 403 と 502（表 12 の C05・C06）も、同じ OU（一般の文言・読み直さない・フォーカスが残る）。状態コードの種類の違いは純粋な関数が確かめるため、片方は消す候補。→ 502 を消し、名前を `...after 403 or network failures ...` に直した。
   - `failureMessage#does not let the detail or title change the key` の 404 の確かめ（表 4 の C13）は、`picks the message of each known code` の 404（C04）と結果が同じ。目印で鍵が変わらないことは同じ it の 418 の確かめで言えるため、消す候補。→ 消した。
-  - `InvitationList#marks the highlighted row and moves focus to the requested place after drawing`（表 9 の C09〜C13）は、`resolveFocusTarget`（表 2）の行き先の決め方を描画でもう一度たどる。描画の側は代表の1〜2件と「読み込み中は移さない」に絞る、まとめる候補。
-  - `InviteDialog` と `CancelConfirmDialog` の「送信中・取り消し中のビジーのボタン、やめるの disabled、Escape・閉じるで閉じない」と「背景では閉じない」（表 6 の C05・C06 と表 7 の C02・C04）は、同じ Modal の振る舞いを別の部品で確かめる。make-you-chic-ui の Modal の決まりを2つの包みで重ねて見ているため、まとめる候補。
-- G1（Modal が閉じ終わる前に読み直す不具合）の再現のテスト（表 11 の C08、表 12 の C12）と、401・403 の確かめ（表 13 の C01〜C04・C08〜C10）は、決まりで必要なため「まとめる候補」にとどめる。
+  - `InvitationList#marks the highlighted row and moves focus to the requested place after drawing`（表 9 の C09〜C13）は、`resolveFocusTarget`（表 2）の行き先の決め方を描画でもう一度たどる。描画の側は代表の1〜2件と「読み込み中は移さない」に絞る、まとめる候補。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
+  - `InviteDialog` と `CancelConfirmDialog` の「送信中・取り消し中のビジーのボタン、やめるの disabled、Escape・閉じるで閉じない」と「背景では閉じない」（表 6 の C05・C06 と表 7 の C02・C04）は、同じ Modal の振る舞いを別の部品で確かめる。make-you-chic-ui の Modal の決まりを2つの包みで重ねて見ているため、まとめる候補。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
+- G1（Modal が閉じ終わる前に読み直す不具合）の再現のテスト（表 11 の C08、表 12 の C12）と、401・403 の確かめ（表 13 の C01〜C04・C08〜C10）は、決まりで必要なため「まとめる候補」にとどめる。 → G1 の再現のテストは残した（まとめない）: 不具合の再現のテスト（回帰）。401 の C01〜C04 は残した（まとめない）: 1つの it の中の一連の流れを列に分けたもの。403 の C08〜C10 は、まとめた: it.each の3行にした（表 13 の変換メモ）。
 
 ## 表
 
@@ -87,7 +92,7 @@
 - C06: `invitation registration#loads the screen lazily` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: なし。同じ形の登録のテストは registration・preferences などにもある（機能をまたいで `describe.each` にまとめる余地がある）。
+- 重複候補: なし。同じ形の登録のテストは registration・preferences などにもある（機能をまたいで `describe.each` にまとめる余地がある）。 → 残した（まとめない）: 機能をまたぐ重なりで、同じファイルの同じ形のテストではない（機能をまたいではまとめない）。
 - 画面でメニューを隠すことはサーバー側の判定の代わりにしない旨がテストの冒頭に書かれている。401・403 はサーバー側のテストの受け持ち。
 
 ### フォーカスの行き先（`resolveFocusTarget`）
@@ -152,7 +157,7 @@
 - C09: `isBlankEmail#treats every string made only of whitespace as blank` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C04 は C09（性質ベース、長さ 0 も含む）に含まれる。性質ベースのテストは決まりで必要なため残し、C01〜C04 は代表例として1件にまとめる候補。
+- 重複候補: C01〜C04 は C09（性質ベース、長さ 0 も含む）に含まれる。性質ベースのテストは決まりで必要なため残し、C01〜C04 は代表例として1件にまとめる候補。 → 残した（まとめない）: 性質ベースの例の列で、ランダムでは当たりにくい値を名指しする。列を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 
 ### 失敗の文言の鍵（`failureMessageKey`・`generalFailureKey`・`knownCode`）
 
@@ -200,7 +205,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C13（404 に目印を足す。残す側は C04 と C14）。`failureMessageKey` は problem の detail・title を読まず、知っている code の分岐で C04 と同じ鍵を返す。目印で鍵が変わらないことは C14 が確かめる。
-- C06〜C08 は同じ OU を3つの入力で確かめる。どれも「4xx で知らない code・code なし」の代表で、境界が別ではない。まとめる候補。
+- C06〜C08 は同じ OU を3つの入力で確かめる。どれも「4xx で知らない code・code なし」の代表で、境界が別ではない。まとめる候補。 → 残した（まとめない）: 1つの it の中の一連の流れ（またはループ）を列に分けたもので、it.each に分けるとケースの数が変わる。（C06〜C08 は1つの it の3つの expect）。1件にまとめるのは列を減らす案で、段4で消すものではない。
 
 ### 使えない理由の警告の形（`unavailableNotice`・`knownReasons`）
 
@@ -229,7 +234,7 @@
 - C07: `unavailableNotice#shows the general sentence when no reason is given` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 は C01 と結果が同じで、違いは知らない値が混ざることだけ。知らない値を落とすことは C05 で言えるが、C06 は「混ざっても single になる」を見るため、価値は小さいが別の条件。まとめる候補。
+- 重複候補: C06 は C01 と結果が同じで、違いは知らない値が混ざることだけ。知らない値を落とすことは C05 で言えるが、C06 は「混ざっても single になる」を見るため、価値は小さいが別の条件。まとめる候補。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 描画の側（`InvitationUnavailableAlert`、表 8）は、同じ4つの形（single・multiple・unknown・出さない）を描いて確かめる。純粋な関数と描画で重なるが、描画の側は文言と順を見るため層の価値がある。
 
 ## 画面の部品
@@ -284,7 +289,7 @@
 - C10: `InviteDialog#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05 の OU-4.1・OU-4.2 は、`CancelConfirmDialog#keeps the dialog open while revoking ...`（表 7 の C04）と同じ形（ビジーのボタン・やめるの disabled・閉じない）を別の Modal で確かめる。部品が別のため重複ではないが、共通の Modal の振る舞いとして1か所にまとめる余地がある。
+- 重複候補: C05 の OU-4.1・OU-4.2 は、`CancelConfirmDialog#keeps the dialog open while revoking ...`（表 7 の C04）と同じ形（ビジーのボタン・やめるの disabled・閉じない）を別の Modal で確かめる。部品が別のため重複ではないが、共通の Modal の振る舞いとして1か所にまとめる余地がある。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - C06 は `CancelConfirmDialog#closes with Escape and cancel without revoking, and not with the backdrop`（表 7 の C02）と同じ形。同上。
 - 画面の側（表 10〜13）が同じ Modal を通しで動かす列と、開いた時のフォーカス・誤りの表示で重なる（表 11 を参照）。
 
@@ -322,7 +327,7 @@
 - C06: `CancelConfirmDialog#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 同じ層の中ではなし。C02・C04 は `InviteDialog`（表 6 の C05・C06）と同じ形（表 6 を参照）。
+- 重複候補: 同じ層の中ではなし。C02・C04 は `InviteDialog`（表 6 の C05・C06）と同じ形（表 6 を参照）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 画面の側の取り消しの流れ（表 12）と、開いた時のフォーカス・閉じ方で重なる。
 
 ### 招待を使えないときの警告（`InvitationUnavailableAlert`）
@@ -353,7 +358,7 @@
 - C07: `InvitationUnavailableAlert#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C04 は `unavailableNotice`（表 5 の C01〜C04）と入力と形が同じ。描画の側は文言と順の描き方を見るため層の価値はあるが、純粋な関数の側の C01・C02 と描画の側の C01・C02 は「理由ごとの文」を二重に確かめる。まとめる候補。
+- 重複候補: C01〜C04 は `unavailableNotice`（表 5 の C01〜C04）と入力と形が同じ。描画の側は文言と順の描き方を見るため層の価値はあるが、純粋な関数の側の C01・C02 と描画の側の C01・C02 は「理由ごとの文」を二重に確かめる。まとめる候補。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 画面の側の招待を使えないときの列（表 10 の C08）とも、警告の表示で重なる。
 
 ### 招待中の人の一覧（`InvitationList`）
@@ -439,7 +444,7 @@
 - C19: `InvitationList#has no accessibility violations with rows` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C09〜C11・C13 は、`resolveFocusTarget`（表 2）の C01・C02・C05・C09 の結果を DOM に当てて確かめる。行き先の決め方は純粋な関数が網羅しているため、描画の側は「決めた先へ実際にフォーカスが移る」の代表1〜2件に絞る余地がある（まとめる候補）。C12（読み込み中は移さない）は描画の側にしかない条件のため残す。
+- 重複候補: C09〜C11・C13 は、`resolveFocusTarget`（表 2）の C01・C02・C05・C09 の結果を DOM に当てて確かめる。行き先の決め方は純粋な関数が網羅しているため、描画の側は「決めた先へ実際にフォーカスが移る」の代表1〜2件に絞る余地がある（まとめる候補）。C12（読み込み中は移さない）は描画の側にしかない条件のため残す。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。（C09〜C13 は1つの it の中の列でもある）
 - C02 は画面の側の漏えいの確かめ（表 13 の C12）とも狙いが重なる。描画の部品の層で innerHTML まで見て、トークン・URL を確かめるのはここだけのため、残す価値がある。
 - C06 のビジーのボタンの形（`aria-disabled`・`aria-busy`・フォーカスの保持）は、`InviteDialog` の C05・`CancelConfirmDialog` の C04 と同じ形。部品が別のため重複とはしない。
 
@@ -489,8 +494,8 @@ API の関数を差し替え、答えを返さない約束で途中の表示を�
 - C08: `InvitationAdminPage loading#shows the warning and blocks inviting and resending when invitations are unavailable` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C07 は `InvitationList`（表 9 の C05）と失敗の表示・もう一度読み込むで重なる。画面の側は招待するの disabled と読み直しの結果を足して見るため、まとめる候補。
-- C08 は `InvitationList`（表 9 の C07）の「送り直しだけ disabled」と、`InvitationUnavailableAlert`（表 8）の警告の表示と重なる。画面の側は招待するの disabled を足して見る（まとめる候補）。
+- 重複候補: C07 は `InvitationList`（表 9 の C05）と失敗の表示・もう一度読み込むで重なる。画面の側は招待するの disabled と読み直しの結果を足して見るため、まとめる候補。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
+- C08 は `InvitationList`（表 9 の C07）の「送り直しだけ disabled」と、`InvitationUnavailableAlert`（表 8）の警告の表示と重なる。画面の側は招待するの disabled を足して見る（まとめる候補）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - C07 の 403 で code なしの一般の文言は、`failureMessageKey`（表 4 の C07）と同じ入力。画面の側は表示の経路を見る。
 
 ### 招待の管理の画面（招待する）
@@ -558,8 +563,8 @@ API の関数を差し替え、答えを返さない約束で途中の表示を�
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C12（422 で code なし。残す側は C11）。どちらも code なしの 4xx で、画面の失敗の扱いの同じ「一般の文言」の分岐を通る。403 の側は「権限が無い」（`ACCESS_DENIED`）でない 403 を骨組みへ渡さない確かめを兼ねるため、C11 を残した。
-- C05 は `InviteDialog`（表 6 の C04）と、形の誤りの表示・値の保持・欄へのフォーカスで重なる。画面の側は答えから誤りへの写しを足して見るため、まとめる候補。
-- C07 と C08 は同じ入力の形（招待中の 409 → 一覧でこの招待を見る）で、C08 は読み直しを始める時点の Modal の状態だけを見る。C08 は G1 の不具合の再現のテストのため、消す候補ではなく「まとめる候補」（C07 に始まりの時点の確かめを足せば1件にできる）。
+- C05 は `InviteDialog`（表 6 の C04）と、形の誤りの表示・値の保持・欄へのフォーカスで重なる。画面の側は答えから誤りへの写しを足して見るため、まとめる候補。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
+- C07 と C08 は同じ入力の形（招待中の 409 → 一覧でこの招待を見る）で、C08 は読み直しを始める時点の Modal の状態だけを見る。C08 は G1 の不具合の再現のテストのため、消す候補ではなく「まとめる候補」（C07 に始まりの時点の確かめを足せば1件にできる）。 → 残した（まとめない）: G1 の不具合の再現のテスト（回帰）。
 - C10 の Modal の中の理由の表示は、`InviteDialog`（表 6 の C08）と重なる。
 
 ### 招待の管理の画面（送り直しと取り消し）
@@ -622,10 +627,10 @@ API の関数を差し替え、答えを返さない約束で途中の表示を�
 - C14: `InvitationAdminPage resending and revoking#keeps a single failure notice, replaces it on the next result and closes it` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C10 と C12 の後半（取り消しの 404 → 見つからない旨・見出しへフォーカス）は同じ入力と OU で、C12 は読み直しの始まりの時点を足して見る。C12 は G1 の不具合の再現のため「まとめる候補」。
+- 重複候補: C10 と C12 の後半（取り消しの 404 → 見つからない旨・見出しへフォーカス）は同じ入力と OU で、C12 は読み直しの始まりの時点を足して見る。C12 は G1 の不具合の再現のため「まとめる候補」。 → 残した（まとめない）: G1 の不具合の再現のテスト（回帰）。
 - 消した: C06（送り直しの 502。残す側は C05 と C14）。送り直しの失敗は、401 と「権限が無い」のほかは同じ分岐（読み直さず一般の文言を知らせる）で、C05 が読み直さないこととフォーカスを確かめる。送り直しの 5xx の文言は C14 の2回目（500）が確かめる。
 - C07 と C14 の1回目（送り直しの通信の失敗）は同じ入力。C14 は置き換えと閉じるを見るのが主のため、価値は別。
-- C01 の送り直し中の表示は、`InvitationList`（表 9 の C06）と重なる（まとめる候補）。
+- C01 の送り直し中の表示は、`InvitationList`（表 9 の C06）と重なる（まとめる候補）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - C13 は `CancelConfirmDialog`（表 7 の C01・C02）と、開いた時のフォーカス・Escape で閉じるで重なる。画面の側はフォーカスの戻し先を足して見る。
 - C08 の確かめの中の取り消し中の表示は、`CancelConfirmDialog`（表 7 の C04）と重なる。
 
@@ -676,17 +681,17 @@ API の関数を差し替え、答えを返さない約束で途中の表示を�
 #### 2. 列とテストの対応表
 - C01〜C04: `InvitationAdminPage unauthenticated and leaving#leaves a 401 to the login flow and shows no message` [UI]（作成・送り直し・取り消し・一覧の4つの 401 を列に分けた。C01〜C03 は同じ画面で続けて操作する）
 - C05〜C07: `InvitationAdminPage unauthenticated and leaving#ignores the answers of operations that arrive after leaving the screen` [UI]（ループの3件を列に分けた）
-- C08: `InvitationAdminPage admin forbidden (U4)#shows the forbidden view when the list answers 403 ACCESS_DENIED` [UI]
-- C09: `InvitationAdminPage admin forbidden (U4)#closes the invite dialog and shows the forbidden view when inviting answers 403` [UI]
-- C10: `InvitationAdminPage admin forbidden (U4)#shows the forbidden view without reloading when resending answers 403` [UI]
+- C08: `InvitationAdminPage admin forbidden (U4)#shows the forbidden view when $when 403 ACCESS_DENIED`（the list answers） [UI] — 段4で C09・C10 と it.each の3行にした（元は `#shows the forbidden view when the list answers 403 ACCESS_DENIED`）
+- C09: 同上（inviting answers (closing the invite dialog)） [UI] — 元は `#closes the invite dialog and shows the forbidden view when inviting answers 403`
+- C10: 同上（resending answers (without reloading)） [UI] — 元は `#shows the forbidden view without reloading when resending answers 403`
 - C11: `InvitationAdminPage language, privacy and accessibility#shows every text in English on an English screen` [UI]
 - C12: `InvitationAdminPage language, privacy and accessibility#keeps addresses and names out of storage, the URL and the console in every flow` [UI]（すべての流れを操作する一連の確かめのため1列にした。時間の上限は 15 秒）
 - C13: `InvitationAdminPage language, privacy and accessibility#has no accessibility violations with rows` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C08〜C10 は権限なし（403）の確かめで、決まりで必要な認可の失敗の確かめのため「まとめる候補」（`describe.each` で操作だけを変える形）。取り消しの 403 の列は無い。[要確認: 取り消しが 403 と `ACCESS_DENIED` を返したときに権限なしの表示へ置き換わること]
-- C01〜C04 は認証の失敗の確かめで、決まりで必要なため残す（まとめる候補）。
-- C05〜C07 は、表 10 の C05（一覧の答えを外した後に受ける）と同じ形を操作ごとに見る。まとめる候補。
+- 重複候補: C08〜C10 は権限なし（403）の確かめで、決まりで必要な認可の失敗の確かめのため「まとめる候補」（`describe.each` で操作だけを変える形）。取り消しの 403 の列は無い。[要確認: 取り消しが 403 と `ACCESS_DENIED` を返したときに権限なしの表示へ置き換わること] → まとめた: C08〜C10 を `InvitationAdminPage admin forbidden (U4)#shows the forbidden view when $when 403 ACCESS_DENIED` の it.each の3行（the list answers・inviting answers (closing the invite dialog)・resending answers (without reloading)）にした。403 を返す API の関数とそこまでの操作だけが違い、確かめ（権限なしの表示・その関数の呼び出しが1回・一覧を読み直さない）は3行とも同じ。取り消しの 403 の行が無いことは変わらない。
+- C01〜C04 は認証の失敗の確かめで、決まりで必要なため残す（まとめる候補）。 → 残した（まとめない）: 1つの it の中の一連の流れ（またはループ）を列に分けたもので、it.each に分けるとケースの数が変わる。
+- C05〜C07 は、表 10 の C05（一覧の答えを外した後に受ける）と同じ形を操作ごとに見る。まとめる候補。 → 残した（まとめない）: 1つの it の中の一連の流れ（またはループ）を列に分けたもので、it.each に分けるとケースの数が変わる。 表 10 の C05 とは別の it・別の入口。
 - C12 の漏えいの確かめと、C11 の英語の確かめは、ほかの列の流れを再び操作する。流れの OU（Toast・フォーカスなど）は確かめておらず、漏えいと言語だけを見るため、重複とはしない。
 
 ## API
@@ -759,7 +764,7 @@ API の関数を差し替え、答えを返さない約束で途中の表示を�
 - C21〜C25: `invitationApi failures#reads only the known unavailable reasons of a 503` [UI]（5つの入力を列に分けた）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04 と C14 は、どちらも取り消しの 204 で、C14 は結果が undefined であることを足すだけ。C04 に結果の確かめを足せば C14 は要らなくなる（まとめる候補）。
-- C23 の「知らない値を落とす」は、`unavailableNotice`・`knownReasons`（表 5 の C05）と、C07 の一覧の理由の読み取りとも重なる。API の読み取りと警告の組み立ての2段で同じ値を落とすため、どちらが落とすかを決めて片方へ寄せる余地がある（まとめる候補）。
+- 重複候補: C04 と C14 は、どちらも取り消しの 204 で、C14 は結果が undefined であることを足すだけ。C04 に結果の確かめを足せば C14 は要らなくなる（まとめる候補）。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
+- C23 の「知らない値を落とす」は、`unavailableNotice`・`knownReasons`（表 5 の C05）と、C07 の一覧の理由の読み取りとも重なる。API の読み取りと警告の組み立ての2段で同じ値を落とすため、どちらが落とすかを決めて片方へ寄せる余地がある（まとめる候補）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - ApiClient の中（トークン・401 の更新・Accept-Language）は、この表では確かめない（テストの冒頭のとおり）。
 

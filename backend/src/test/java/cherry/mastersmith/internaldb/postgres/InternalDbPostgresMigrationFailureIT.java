@@ -48,16 +48,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @InternalDbPostgresIT
 class InternalDbPostgresMigrationFailureIT {
 
-    private static final String MESSAGE = "Internal DB startup failed";
+    private static final String MESSAGE = InternalDbStartupProbe.STARTUP_FAILED_MESSAGE;
 
     /** 前もって行う移行（このテスト自身の出力）と、アプリの起動の出力を分ける印。 */
     private static final String APP_MARKER = "INTERNAL_DB_PG_APP_START_MARKER";
-
-    private static List<Map<String, Object>> startupErrors(CapturedOutput output) {
-        return JsonLogRecords.parse(output.getOut()).stream()
-                .filter(record -> "ERROR".equals(record.get("level")) && MESSAGE.equals(record.get("message")))
-                .toList();
-    }
 
     /** 指定の版まで、PostgreSQL 用の移行を当てておき、これ以降がアプリの起動の出力であることを印で分ける。 */
     private static void migrateUpTo(InternalDbPostgresDatabase database, String version) {
@@ -130,7 +124,7 @@ class InternalDbPostgresMigrationFailureIT {
             assertThat(InternalDbStartupProbe.findStartupException(failure))
                     .get()
                     .satisfies(e -> assertThat(e.failureKind()).isEqualTo(StartupFailureKind.MIGRATION_FAILED));
-            List<Map<String, Object>> errors = startupErrors(output);
+            List<Map<String, Object>> errors = InternalDbStartupProbe.startupErrors(output);
             assertThat(errors).as("exactly one startup ERROR").hasSize(1);
             assertThat(errors.get(0))
                     .containsEntry("failureKind", "MIGRATION_FAILED")
@@ -156,7 +150,7 @@ class InternalDbPostgresMigrationFailureIT {
             assertThat(InternalDbStartupProbe.findStartupException(failure))
                     .get()
                     .satisfies(e -> assertThat(e.failureKind()).isEqualTo(StartupFailureKind.MIGRATION_FAILED));
-            List<Map<String, Object>> errors = startupErrors(output);
+            List<Map<String, Object>> errors = InternalDbStartupProbe.startupErrors(output);
             assertThat(errors).as("exactly one startup ERROR").hasSize(1);
             assertThat(errors.get(0))
                     .containsEntry("failureKind", "MIGRATION_FAILED")
@@ -199,7 +193,7 @@ class InternalDbPostgresMigrationFailureIT {
             assertThat(InternalDbStartupProbe.findStartupException(failure))
                     .get()
                     .satisfies(e -> assertThat(e.failureKind()).isEqualTo(StartupFailureKind.MIGRATION_FAILED));
-            List<Map<String, Object>> errors = startupErrors(output);
+            List<Map<String, Object>> errors = InternalDbStartupProbe.startupErrors(output);
             assertThat(errors).as("exactly one startup ERROR").hasSize(1);
             assertThat(errors.get(0))
                     .containsEntry("failureKind", "MIGRATION_FAILED")

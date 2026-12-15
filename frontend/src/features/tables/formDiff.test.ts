@@ -18,8 +18,6 @@
 // 日時の欄（Intent 261102-timezone-ui-polish の U4、計画 Step 9、D13〜D17・D21・D22・D35）。タイムゾーンは引数で明示に渡す。
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as timeZoneModule from '../../shared/format/timeZone'
-import { parseColumnDefinition } from './businessDataParse'
-import type { ColumnDefinition } from './businessDataTypes'
 import {
   dateTimeInputKind,
   diffForm,
@@ -29,8 +27,8 @@ import {
   toInputValue,
   type FormTime,
 } from './formDiff'
-import { wireColumn } from './testing/businessDataSamples'
 import { wireBlocked, wireLookup, wireReference } from './testing/referenceSamples'
+import { editableColumn as column } from './testing/sampleDefinition'
 
 // 変換（parseLocalDateTime）の呼び出しの回数を数える。中身は本物のまま（NFR2.1.4、performance-design.md 2.2）
 vi.mock('../../shared/format/timeZone', async (importOriginal) => {
@@ -41,21 +39,6 @@ vi.mock('../../shared/format/timeZone', async (importOriginal) => {
 beforeEach(() => {
   vi.mocked(timeZoneModule.parseLocalDateTime).mockClear()
 })
-
-function column(name: string, overrides: Record<string, unknown> = {}): ColumnDefinition {
-  const parsed = parseColumnDefinition(
-    wireColumn(name, {
-      editableOnCreate: true,
-      editableOnUpdate: true,
-      formPart: 'text',
-      ...overrides,
-    }),
-  )
-  if (parsed === undefined) {
-    throw new Error('the sample column does not pass the parser')
-  }
-  return parsed
-}
 
 const TOKYO = 'Asia/Tokyo'
 const NEW_YORK = 'America/New_York'

@@ -54,9 +54,12 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.slf4j.LoggerFactory;
@@ -351,41 +354,48 @@ class LoginServiceTest {
         verify(refreshTokens, never()).save(any());
     }
 
-    @Test
-    @DisplayName("a suspended user with the correct password is rejected and the read values are written once")
-    void suspendedWithCorrectPassword() {
-        givenVerification(SUSPENDED, true);
-        givenState(2, null);
+    /**
+     * 停止中の利用者の表の1行（パスワードの一致とロックの状態の行の組）。
+     *
+     * @param name 行の名前
+     * @param matched パスワードが一致するか
+     * @param failures 失敗の数
+     * @param lockedUntil 解除の時刻（ロックしていなければ null）
+     */
+    record SuspendedCase(String name, boolean matched, int failures, Instant lockedUntil) {
 
-        assertSuspendedFailure(fail());
-
-        verify(attempts, times(1)).update(anyLong(), anyInt(), any());
-        verify(attempts).update(7, 2, null);
+        @Override
+        public String toString() {
+            return name;
+        }
     }
 
-    @Test
-    @DisplayName("a suspended user with a wrong password is rejected with ACCOUNT_SUSPENDED, not PASSWORD_MISMATCH")
-    void suspendedWithWrongPassword() {
-        givenVerification(SUSPENDED, false);
-        givenState(0, null);
-
-        assertSuspendedFailure(fail());
-
-        verify(attempts, times(1)).update(anyLong(), anyInt(), any());
-        verify(attempts).update(7, 0, null);
+    static Stream<SuspendedCase> suspendedCases() {
+        return Stream.of(
+                new SuspendedCase("correct password", true, 2, null),
+                new SuspendedCase("wrong password", false, 0, null),
+                new SuspendedCase("correct password while locked", true, 5, NOW.plusSeconds(60)),
+                // しきい値（5）−1 の状態で誤ったパスワードを送っても、数えずロックもしない。
+                new SuspendedCase("wrong password one below the threshold", false, 4, null));
     }
 
-    @Test
-    @DisplayName("a suspended and locked user is rejected with ACCOUNT_SUSPENDED and the lock is kept as read")
-    void suspendedAndLocked() {
-        givenVerification(SUSPENDED, true);
-        Instant until = NOW.plusSeconds(60);
-        givenState(5, until);
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("suspendedCases")
+    @DisplayName(
+            "a suspended user is rejected with ACCOUNT_SUSPENDED, not PASSWORD_MISMATCH, the read values are written"
+                    + " once without counting or locking, and nothing is logged")
+    void suspendedUserIsRejected(SuspendedCase suspendedCase) {
+        givenVerification(SUSPENDED, suspendedCase.matched());
+        givenState(suspendedCase.failures(), suspendedCase.lockedUntil());
 
-        assertSuspendedFailure(fail());
+        try (LogEvents events = LogEvents.capture(LoginService.class)) {
+            assertSuspendedFailure(fail());
+            // ロックのログも、停止で拒否したことのログも出さない。
+            assertThat(events.list()).isEmpty();
+        }
 
         verify(attempts, times(1)).update(anyLong(), anyInt(), any());
-        verify(attempts).update(7, 5, until);
+        verify(attempts).update(7, suspendedCase.failures(), suspendedCase.lockedUntil());
     }
 
     @Test
@@ -404,23 +414,6 @@ class LoginServiceTest {
         order.verify(attempts).lockForUpdate(7);
         order.verify(attempts).update(7, 0, null);
         verify(attempts, times(1)).update(anyLong(), anyInt(), any());
-    }
-
-    @Test
-    @DisplayName("suspended login attempts do not increase the failure count even one below the threshold")
-    void suspendedLoginAttemptsDoNotIncreaseTheFailureCount() {
-        givenVerification(SUSPENDED, false);
-        // しきい値（5）−1 の状態で誤ったパスワードを送っても、数えずロックもしない。
-        givenState(4, null);
-
-        try (LogEvents events = LogEvents.capture(LoginService.class)) {
-            assertSuspendedFailure(fail());
-            // ロックのログも、停止で拒否したことのログも出さない。
-            assertThat(events.list()).isEmpty();
-        }
-
-        verify(attempts).update(7, 4, null);
-        verify(attempts, never()).update(eq(7L), eq(5), any());
     }
 
     @Test

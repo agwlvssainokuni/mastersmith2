@@ -80,7 +80,7 @@
 21. 参照の項目の写し（`parseReference`）（27 列）
 22. 参照の候補の頁・ラベルの写し（`parseReferenceRowPage`・`parseReferenceLabel`）（21 列）
 23. 業務データの記憶（`businessDataStore`）（10 列）
-24. 書き込みの失敗の分け方（`classifyWriteFailure`）（25 列）
+24. 書き込みの失敗の分け方（`classifyWriteFailure`）（23 列）
 25. 書き込みの成功の分け方（`classifyWriteSuccess`）（11 列）
 26. 業務データの読み取りと参照の API（`getDefinition`・`searchRows`・`getRow`・`postWithinLimit`・`searchReferenceRows`・`getReferenceLabel`）（18 列）
 27. 業務データの書き込みの API（`createRow`・`updateRow`・`deleteRow`）（8 列）
@@ -90,7 +90,7 @@
 31. 項目の誤りの文言のキー（`fieldErrorMessageKey`・`referenceErrorKey`）（10 列）
 32. 送った画面にまだ居るかの確かめ（`useScreenPresence`）（3 列）
 33. 行の詳細の状態（`useRowDetail`）（5 列）
-34. 行の書き込みの送信（`useRowWrite`）（3 列）
+34. 行の書き込みの送信（`useRowWrite`）（1 列）
 35. 業務データの画面の表示のタイムゾーン（`useTablesTimeZone`・`columnsNeedTimeZone`・`searchFieldsNeedTimeZone`）（17 列）
 36. テーブルの定義の状態（`useTableDefinition`）（10 列）
 37. 一覧と検索の状態（`useRowSearch`）（10 列）
@@ -121,15 +121,20 @@
 
 ## 重複候補の要約
 
-- 全体で 61 枚の表・891 列（段3 で重複を消す前は 946 列で、55 列を外した）。
+- 全体で 61 枚の表・887 列（段3 で重複を消す前は 946 列で、段3 で 55 列、段4 で 4 列を外した）。
 - 重複が疑われる列の組（各表の「重複候補」で消す候補・まとめる候補として挙げたもの）は、段3 の前に約 110 組。消す候補の記述は 64 か所、まとめる候補の記述は 47 か所だった。
 - 段3（重複を消す）の結果（消した・残したの理由は各表の変換メモに書いた）:
   - 消した: 55 列（テストの件数は 676 から 648。`it.each` の1組を1件と数える）。ほかに、列を残したまま確かめの一部を消したものが6つの表にある（`tablesMessages` の C03〜C06、`validateValue` の C27 の空、書き込みの失敗の種類の C01〜C15 の en、`useRowSearch` の C02 の busy の段、`TimeZoneNotice` の C01 のリンク先、`RestrictionNotice` の C02 の描画）。
   - フックと画面の重複で消したもの: `useRowDetail` の C02（札なし。残す側は詳細の画面の C06）、`useScreenPresence` の C03（別の画面へ移る。残す側は入力の画面の C21〜C23 と一覧・詳細の書き込みの表の C09）、`useRowSearch` の C02 の busy の段（残す側は一覧の画面の C06）。
   - 消す候補のうち残したもの: `compareDecimalText` の C03、`validateValue` の C30 の空、`parseColumnDefinition` の C01・C17・C19、`parseRowPage` の C01 の大きい小数、`classifyWriteFailure` の C18、書き込みの失敗の種類の C12、`useRowDetail` の C06、`useRowSearch` の C07 と `useTableDefinition` の C04、`validatePickerInputs` の C04・C05、`chooseFieldKind` の C10〜C12、`LookupField` の C20、`LookupPickerDialog` の C16。
   - 英語の文言だけを見るテスト、アクセシビリティの確かめの数、まとめる候補は段4 で扱うため、手を付けていない。
+- 段4（重複をまとめる）の結果（まとめた・残したの理由は各表の変換メモに書いた）:
+  - 消した: 4 列（`classifyWriteFailure` の C20・C25、`useRowWrite` の C01・C02。依頼で個別に挙げた、本体のコードで同じ分岐と言い切れたもの）。テストの件数は 648 から 646（消して 4 件減り、1つの it で2つの状態を検査していた `LookupField`・`ReferenceSelectField` の axe を it.each の行に分けて 2 件増えた）。`useRowWrite` の残る1列には作成の配線を足した。
+  - まとめた（部品ごとのアクセシビリティの確かめを1つの it.each に）: `DateTimeField`（2行）・`BusinessDataDetailPage`（2行）・`LookupField`（3行）・`ReferenceSelectField`（3行）。テストの名前の形は各表の対応表に書いた。
+  - 補助の写しを `testing/` へ寄せた（テストの中身は変えない）: 文字の欄のカラムの見本（`formValidation`・`formDiff`・`formDiff.property` の `column` → `testing/sampleDefinition.ts` の `editableColumn`）、検索の項目の見本（`searchConditions`・`SearchPanel` の `field` → 同じファイルの `searchField`）、参照のカラムの見本（`ReferenceColumnField`・`referenceField`・`ReferenceSelectField` の `column` → `testing/referenceSamples.ts` の `referenceColumn`）、`BusinessDataFormPage` の `deferredResponse`（→ `src/shared/testing/deferred.ts` の `deferred`）。
+  - 残した（まとめない）候補: 各表の変換メモの 42 か所（まとめた: 4 か所）。多くは、既に1つの it.each にまとまっているもの、列を減らす・別の層に任せる案で段4 で消すもの（依頼で個別に挙げたもの）ではないもの、流れの途中の axe で取り出すと描く手順が重なるもの。
 - いちばんはっきりしたもの:
-  - 同じ名前の `compareDecimalText` が `searchConditions.ts` と `formValidation.ts` に別々に実装され、テストも `searchConditions#compares decimal texts without losing digits` と `formValidation#compares decimal texts` で同じ組（-0 と 0、末尾の 0、桁の多い大小）を見る。実装とテストの両方の重複（まとめる候補として残した）。
+  - 同じ名前の `compareDecimalText` が `searchConditions.ts` と `formValidation.ts` に別々に実装され、テストも `searchConditions#compares decimal texts without losing digits` と `formValidation#compares decimal texts` で同じ組（-0 と 0、末尾の 0、桁の多い大小）を見る。実装とテストの両方の重複（まとめる候補として残した。段4 でも、本体のコードを変えないため残した）。
   - `LookupField#binds the error only to the field, not to the buttons (R-02)` と `LookupField required mark and field binding#points aria-describedby at the error text and sets aria-invalid on the field only (R-02)` は同じ OU（誤りを欄だけに結び、ボタンに結ばない）。後者は値が空で説明の文と誤りの両方を渡す組のため、IN が違うとして残した。
   - `BusinessDataFormPage references#keeps the existing unsaved text for a 503 save` と `BusinessDataFormPage update#shows the text for %d %s and keeps the input`（503）は同じ画面・同じ応答・同じ知らせ（前者を消した）。
   - `formValidation#checks required and not null in the server order`（NULL 不可の列に null）と `required reference columns ...#keeps the old result for a NOT NULL column that is not a reference`（null）は同じ IN・OU の組（後者の null の確かめを消した）。
@@ -137,9 +142,9 @@
   - `tables registration#passes the checks of the shell ...` と `tablesMessages#has the same keys in Japanese and English ...` は同じ ja・en のキーの一致を見る（登録の側を消した）。`listState` の時点の既定の値の3列は `searchConditions for date time conditions#puts the default value in the wall clock ...` と同じ組（帯を渡す結び付けの1列を残して2列を消した）。
 - 同じ判定を多くの層で見ているもの: 日時の隙間・重なり・書式の誤りの判定は、`resolveDateTimeInput`・`searchConditions`（日時の条件）・`pickerSearch`・`validateForm`・`formDiff`（日時の欄）・`DateTimeField`・`SearchPanel`・`LookupPickerDialog`・一覧の画面・入力の画面の 10 の表で見ている。判定そのものは `resolveDateTimeInput`（性質ベースのテストを含む）に集め、ほかは結び付けの確かめ1件ずつに絞れる（段3 では `searchConditions` の書式の値の4列を消した）。
 - フックと画面で同じ振る舞いを見ているもの: `useRowSearch`（busy・403・帯を待つ）と一覧の画面、`useRowDetail`（札なし・行なし）と詳細の画面、`useScreenPresence` と入力の画面・一覧の画面の「離れた後の答え」、`reconcileForm` と入力の画面の定義の変更。画面の側が同じ IN・同じ分岐で同じ結果まで見ているものはフックの側を消し、フックの側にしか無い確かめ（作業ロールの読み直し・もう一度・帯を待って送らないこと）は残した。
-- 1つの部品・画面にアクセシビリティの確かめが2件以上あるもの（部品ごとに1件の決まりを超えるため、まとめる候補）: `ReadonlyReferenceField`（4）・`LookupPickerDialog`（5）・`BusinessDataFormPage`（5）・`LookupField`（3）・`ReferenceSelectField`（3）・`BusinessDataListPage`（3）・`BusinessDataDetailPage`（2）・`SearchPanel`（2）・`DateTimeField`（2）。
-- 英語の文言だけを見るテスト（分岐はほかの列と同じで、英語の文の固定としてしか価値が無いため消す候補。段4 で扱う）: `TimeZoneNotice#shows the texts in English`・`LookupPickerDialog#shows English texts`・`DateTimeField#shows the texts in English`・`BusinessDataListPage#uses the English texts`・`BusinessDataFormPage update#shows English text`。
-- `it.each` で表の全件をなめるもの（`classifyWriteFailure` の 15 の組、`problemMessage writes` の 15 の組、`searchInputFor` の部分一致の 12 の型）は、性質ベースのテストや同じ分岐に包まれる。代表の数件にまとめる候補。
+- 1つの部品・画面にアクセシビリティの確かめが2件以上あるもの（部品ごとに1件の決まりを超えるため、まとめる候補）: `ReadonlyReferenceField`（4）・`LookupPickerDialog`（5）・`BusinessDataFormPage`（5）・`LookupField`（3）・`ReferenceSelectField`（3）・`BusinessDataListPage`（3）・`BusinessDataDetailPage`（2）・`SearchPanel`（2）・`DateTimeField`（2）。→ 段4: `LookupField`・`ReferenceSelectField`・`BusinessDataDetailPage`・`DateTimeField` は1つの it.each にまとめた。`ReadonlyReferenceField` は既に1つの it.each。`LookupPickerDialog`・`BusinessDataFormPage`・`BusinessDataListPage`・`SearchPanel` は、axe が状態を作る流れの途中にあり、取り出すと描く手順が重なるため残した（各表の変換メモ）。
+- 英語の文言だけを見るテスト（分岐はほかの列と同じで、英語の文の固定としてしか価値が無いため消す候補。段4 で扱う）: `TimeZoneNotice#shows the texts in English`・`LookupPickerDialog#shows English texts`・`DateTimeField#shows the texts in English`・`BusinessDataListPage#uses the English texts`・`BusinessDataFormPage update#shows English text`。→ 段4: 残した（まとめない）。どのファイルも英語の確かめは1件だけで、同じファイルにまとめる相手が無い（ファイルをまたいではまとめない。部品ごとの英語の配線の確かめとして残す）。
+- `it.each` で表の全件をなめるもの（`classifyWriteFailure` の 15 の組、`problemMessage writes` の 15 の組、`searchInputFor` の部分一致の 12 の型）は、性質ベースのテストや同じ分岐に包まれる。代表の数件にまとめる候補。→ 段4: 残した（まとめない）。既に1つの it.each で、行を減らすのは消すことになり、表の全件を固定する役もある。
 - 決まりで必要なテスト（アクセシビリティ・性質ベースのテスト）は消す候補にせず、まとめる候補として挙げた。
 
 ## 表
@@ -174,7 +179,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 消した: C04（ja と en のキーの一致・すべてのキーが `tables.` で始まること）。`registration.messages` は `tablesMessages` そのもので、C03 の `validateRegistrations` が接頭辞と両方の言語の文言の有無を検査し、キーの組の一致は次の表の C01 でも見る（残す側は C03）。
-- C05・C06 は同じ分岐（未ログインで LOGGED_IN の道）を道の数だけ繰り返す。`decideRoute` 自体の確かめは `frontend/src/app/` 側の表に任せ、ここは道の登録の確かめとして1件に絞れる（まとめる候補）。
+- C05・C06 は同じ分岐（未ログインで LOGGED_IN の道）を道の数だけ繰り返す。`decideRoute` 自体の確かめは `frontend/src/app/` 側の表に任せ、ここは道の登録の確かめとして1件に絞れる（まとめる候補）。 → 残した（まとめない）: 既に1つの it の中で道を回している。1件に絞るのは行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 
 ---
 
@@ -577,7 +582,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C04・C06・C07・C09 と C22〜C25 の ok の場合は C30 の性質（戻すと入れた文字になる）に包まれる。C24・C25 は C31 にも包まれる。C28 は C32 に包まれる。消した: C05（Asia/Kathmandu。時差の符号や端数で分かれる分岐は無く、C06 の帯の値違い。残す側は C06）・C08（.123。端数ありの同じ分岐で、C09 の桁違い。残す側は C09）。
 - `searchConditions` の表（日時の条件）の C07・C08（隙間）、C09（範囲の重なり）、C10・C11（一致の重なり）、C12（書式）、C17（帯なし）は、この表の C18〜C27 と同じ判定を検索の条件の側から見る（同じ層）。`searchConditions` は `resolveDateTimeInput` を使う（確かめた）。消した: 検索の側の書式の値の C13〜C16（残す側は検索の側の C12 と、この表の C10〜C17）。
-- C18〜C21 は4つの用途で同じ OU（gap）。用途で分岐が無ければまとめる候補。
+- C18〜C21 は4つの用途で同じ OU（gap）。用途で分岐が無ければまとめる候補。 → 残した（まとめない）: 既に1つの it.each（用途ごとの行）。行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 
 ---
 
@@ -737,7 +742,7 @@
 - C18: `required reference columns that are NOT NULL without the REQUIRED rule#does not make a nullable reference column without the REQUIRED rule required`（validateForm） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C12 と C16 は選択とルックアップで同じ OU（参照の必須の判定が入力の部品に依らない）。前の表の C31（性質）が両方の部品を含むため、C16 はまとめる候補。
+- 重複候補: C12 と C16 は選択とルックアップで同じ OU（参照の必須の判定が入力の部品に依らない）。前の表の C31（性質）が両方の部品を含むため、C16 はまとめる候補。 → 残した（まとめない）: 選択とルックアップで確かめる組（`isRequiredInput`・`validateValue` の有無）が違う2つの it で、表にしても短くならない。C16 を消すのは段4で消すものではない。
 - C04〜C06 の日時の理由の判定は `resolveDateTimeInput` の表（C10〜C23）と同じ判定を、フォームの検証の順（REQUIRED より先）の確かめとして見る。理由ごとの3件は1件にまとめられる（順の確かめは理由に依らない）。
 - C08 の送る値は `formDiff` の表で `diffForm` の日時の扱いを見ていれば重なる（そちらで記す）。
 
@@ -777,7 +782,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補（性質）: C01〜C04・C08 は C10 の性質に包まれる（C05 の指数表記と C06・C07 の +0 は包まれない）。残した: C03（-2 と 1。符号の違う分岐を決まった値で通る唯一の例のため）・C08。
-- 重複候補: 同じ名前の関数 `compareDecimalText` が `searchConditions.ts` と `formValidation.ts` に別々に実装されており、テストも両方にある。C01（-0 と 0）は `searchConditions` の表（日時以外）の C22 と、C02（末尾の 0）は同じ表の C21 と、C04（桁の多い大小）は C19 と同じ IN・OU の組（同じ層・別の実装）。実装を1つにまとめれば、テストもまとめる候補（実装の重複の指摘でもある）。
+- 重複候補: 同じ名前の関数 `compareDecimalText` が `searchConditions.ts` と `formValidation.ts` に別々に実装されており、テストも両方にある。C01（-0 と 0）は `searchConditions` の表（日時以外）の C22 と、C02（末尾の 0）は同じ表の C21 と、C04（桁の多い大小）は C19 と同じ IN・OU の組（同じ層・別の実装）。実装を1つにまとめれば、テストもまとめる候補（実装の重複の指摘でもある）。 → 残した（まとめない）: 本体の2つの実装をそれぞれ確かめるテストで、本体のコードは段4では変えない。
 - 消した: C09（-27 と -28）。C08 と同じ分岐（負の数どうしで大きさを比べて向きを返す）の向き違いで、大きさの比べの小さい側は C04 も通る（残す側は C08）。
 
 ---
@@ -929,7 +934,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C03 は C19 に、C13 は C21 に包まれる（性質ベースのテストは消す候補にしない）。消した: C04（変えて戻した時点）。`diffForm` には履歴が無く、初めの文字と同じ値は C03 と同じ分岐（残す側は C03）。
-- C07〜C09 の理由の判定は `resolveDateTimeInput` の表（C10〜C27）と同じ判定を、フォームの側から見る。`formValidation` の表（フォーム全体の検証）の C04〜C07 も同じ3つの理由を見る。3つの表で同じ理由の組を3回見ており、フォームの側（この表と `validateForm`）はそれぞれ1件にまとめる候補。
+- C07〜C09 の理由の判定は `resolveDateTimeInput` の表（C10〜C27）と同じ判定を、フォームの側から見る。`formValidation` の表（フォーム全体の検証）の C04〜C07 も同じ3つの理由を見る。3つの表で同じ理由の組を3回見ており、フォームの側（この表と `validateForm`）はそれぞれ1件にまとめる候補。 → 残した（まとめない）: 別の関数の表との重なりで、同じファイルの同じ形のテストではない。行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - C06 は `validateForm` の表の C08（前を選んだ時点を送る値にする）と同じ OU を選ぶ方を変えて見る（同じ層）。
 - C13 は `resolveDateTimeInput` の表の C28 と同じ OU（帯に依らず T を入れる）。
 
@@ -976,7 +981,7 @@
 - C08: `reconcileForm#discards inputs of reference columns that became locked (D35)` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: なし（どの列も別の分岐）。C01・C02 の初めの入力は `formDiff` の表（日時以外）の C01・C03（`initialInputs`）を経由した結果で、初めの値の中身の確かめは `formDiff` の側に任せられる（まとめる候補）。
+- 重複候補: なし（どの列も別の分岐）。C01・C02 の初めの入力は `formDiff` の表（日時以外）の C01・C03（`initialInputs`）を経由した結果で、初めの値の中身の確かめは `formDiff` の側に任せられる（まとめる候補）。 → 残した（まとめない）: 別の関数（`initialInputs`）の表に任せる案で、同じファイルの同じ形のテストではない。
 - 入力の画面（`BusinessDataFormPage`）が定義の変更での作り直し・捨てた知らせを画面で見ていれば、C04・C06・C08 と重なる（その表で記す）。
 
 ---
@@ -1410,7 +1415,7 @@
 - C10: 同上（文字の本文） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06〜C10 は同じ OU（null）で、壊れ方の種類ごとの例（同じ層）。C06 と C07（無い・null）は同じ分岐の可能性が高い [要確認: 実装で同じ判定か] → まとめる候補。
+- 重複候補: C06〜C10 は同じ OU（null）で、壊れ方の種類ごとの例（同じ層）。C06 と C07（無い・null）は同じ分岐の可能性が高い [要確認: 実装で同じ判定か] → まとめる候補。 → 残した（まとめない）: 既に1つの it の中の値の並び。行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - `parseBusinessProblem` の結果を使う `problemMessage`・`writeOutcome`・`businessDataApi` の表が同じ応答の形を見ていれば重なる（各表で記す）。
 
 ---
@@ -1488,7 +1493,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 消した: C08（LOOKUP の小文字の available）。知らない状態は C07 と同じ分岐（状態を知らず NO_PERMISSION にする）（残す側は C07。C29 の性質にも包まれる）。
 - 消した: C10（OTHER）。知らない種類の同じ分岐の値違い（残す側は C09。C11（数）は型の違いの例として残した）。
-- C03〜C06 は種類と状態の4組で同じ OU。種類と状態の組で分岐が無ければまとめる候補 [要確認: 実装の分岐]。
+- C03〜C06 は種類と状態の4組で同じ OU。種類と状態の組で分岐が無ければまとめる候補 [要確認: 実装の分岐]。 → 残した（まとめない）: 既に1つの it.each。行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - C23・C24 は同じ分岐（値の型の検査）の欠けと知らない値。
 
 ---
@@ -1598,7 +1603,7 @@
 - C10: `businessDataStore#never touches the browser storage` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05〜C07 は作業ロールの変化の3つの組で同じ OU。null を含む組は別の分岐の可能性がある [要確認: 実装で null と数を同じく比べるか]。同じ比べ方なら C05 の1件にまとめる候補。
+- 重複候補: C05〜C07 は作業ロールの変化の3つの組で同じ OU。null を含む組は別の分岐の可能性がある [要確認: 実装で null と数を同じく比べるか]。同じ比べ方なら C05 の1件にまとめる候補。 → 残した（まとめない）: 既に1つの it.each。行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - フック（`useTableDefinition`・`useRowSearch`・`useRowDetail`）の表で作業ロールの変化・ログインの範囲の変化による消去を見ていれば重なる（各表で記す）。
 
 ---
@@ -1606,31 +1611,29 @@
 ### 書き込みの失敗の分け方（`classifyWriteFailure`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C20 | C23 | C24 | C25 | C26 | C27 | C28 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[状態コードと code の組]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 決めた組（保存していないと言える組） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.1.1 | 　└ 503 と対象DB につながらない | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1.2 | 　└ 409 と各 code（行の操作が許されない・行が1件に決まらない・対象DB の食い違い・定義の変更・書き込みの設定なし・値の重複・参照先なし・保存の拒否） |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.1.3 | 　└ 400 と入力の誤り |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1.4 | 　└ 413 と大きすぎる |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1.5 | 　└ 403 と権限なし |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1.6 | 　└ 404 と行・テーブル・DSL が無い |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 通信の失敗 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 503 で確定の段の時間切れ・code なし・知らない code |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 500・本文の無い 502・504 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.5 | └ 更新に失敗した後の 401 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.6 | └ 知っている code で別の状態コード |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.7 | └ 400 で一覧に無い code |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.8 | └ API の誤りでない値 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.9 | └ 100〜599 の任意の状態・任意の code（決めた code を含む）・任意の本文（ランダム） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[本文]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 項目の誤りを持つ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[分け方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 保存していない（not-saved）で code を写す | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 分からない（unknown） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
-| OU | OU-1.3 | └ 保存していないときに項目の誤りを保つ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.4 | └ 保存していないと言うのは状態と code が決めた組のときだけで、ほかは unknown |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C23 | C24 | C26 | C27 | C28 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[状態コードと code の組]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 決めた組（保存していないと言える組） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.1.1 | 　└ 503 と対象DB につながらない | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1.2 | 　└ 409 と各 code（行の操作が許されない・行が1件に決まらない・対象DB の食い違い・定義の変更・書き込みの設定なし・値の重複・参照先なし・保存の拒否） |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.1.3 | 　└ 400 と入力の誤り |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1.4 | 　└ 413 と大きすぎる |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1.5 | 　└ 403 と権限なし |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1.6 | 　└ 404 と行・テーブル・DSL が無い |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 通信の失敗 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 503 で確定の段の時間切れ・code なし・知らない code |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-1.5 | └ 更新に失敗した後の 401 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.6 | └ 知っている code で別の状態コード |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.8 | └ API の誤りでない値 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.9 | └ 100〜599 の任意の状態・任意の code（決めた code を含む）・任意の本文（ランダム） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[本文]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 項目の誤りを持つ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[分け方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 保存していない（not-saved）で code を写す | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 分からない（unknown） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
+| OU | OU-1.3 | └ 保存していないときに項目の誤りを保つ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.4 | └ 保存していないと言うのは状態と code が決めた組のときだけで、ほかは unknown |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `classifyWriteFailure#treats %s with status %d as not saved`（BUSINESS_TARGET_DB_UNAVAILABLE・503） [UI]
@@ -1651,17 +1654,15 @@
 - C16: `classifyWriteFailure#treats %s as unknown`（a network failure） [UI]
 - C17: 同上（503 timeout of the commit step） [UI]
 - C18: 同上（503 without a code） [UI]
-- C20: 同上（500） [UI]
 - C23: 同上（401 after the refresh failed） [UI]
 - C24: 同上（a known code with an unexpected status） [UI]
-- C25: 同上（400 with an unlisted code） [UI]
 - C26: 同上（a value that is not an API error） [UI]
 - C27: `classifyWriteFailure#keeps the field errors of a not-saved response` [UI]
 - C28: `writeOutcome properties#never says "not saved" unless the status and the code are a known pair` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C15 は表（NOT_SAVED_CODES）の全件をなめる it.each で、どれも同じ分岐（表にある組）。C24・C25・C17・C18 と合わせて C28 の性質に包まれる。性質ベースのテストは消す候補にしないため、表の全件の it.each を代表の数件にまとめる候補（ただし表の全件を固定する役もある）。
-- 消した: C19（503 で表に無い code。C17 と同じ分岐（code が表に無い）。残す側は C17）・C21・C22（502・504 で code なし。C18 と同じ分岐（code が無い）。残す側は C18）。残した: C18（この表は C17〜C19 を同じ組としていたが、C18 は code が無い分岐で C17・C19 と違う）。C20（500）・C25（400 で表に無い code）も C17 と同じ分岐だが、消す候補に挙げていなかったため手を付けていない。
+- 重複候補: C01〜C15 は表（NOT_SAVED_CODES）の全件をなめる it.each で、どれも同じ分岐（表にある組）。C24・C17・C18 と合わせて（段4で消した C25 も同じ） C28 の性質に包まれる。性質ベースのテストは消す候補にしないため、表の全件の it.each を代表の数件にまとめる候補（ただし表の全件を固定する役もある）。 → 残した（まとめない）: 既に1つの it.each にまとまっている。行を代表に絞るのは消すことになり、表の全件を固定する役もあるため、段4では手を付けない。
+- 消した: C19（503 で表に無い code。C17 と同じ分岐（code が表に無い）。残す側は C17）・C21・C22（502・504 で code なし。C18 と同じ分岐（code が無い）。残す側は C18）。残した: C18（この表は C17〜C19 を同じ組としていたが、C18 は code が無い分岐で C17・C19 と違う）。段4で消した: C20（500 で表に無い code）・C25（400 で表に無い code）。本体の `classifyWriteFailure` は状態コードで分けず（`parseBusinessProblem` も状態と code を写すだけ）、code が `NOT_SAVED_CODES` に無ければ期待の状態が undefined になって unknown を返す。C17（503 で表に無い code）と同じ分岐・同じ OU（残す側は C17）。行の IN-1.4（500・502・504）と IN-1.7（400 で一覧に無い code）は、当たる列が無くなったため外した。
 - 入力の画面・削除の確かめのテスト（`useRowWrite`・`BusinessDataFormPage`・`DeleteConfirmModal`）が「保存していない／分からない」の表示を状態ごとに見ていれば、この表の分け方と重なる（各表で記す）。
 
 ---
@@ -1709,7 +1710,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 消した: C04〜C06（配列・キーの値が数・空のキー）。`classifyWriteSuccess` は本文を `parseCreatedKey` に渡すだけで（確かめた）、同じ壊れ方は `parseCreatedKey` の表（C06〜C10）が見る（残す側は C02・C03 と `parseCreatedKey` の表）。
-- C07・C08 は同じ分岐（操作ごとの成功の状態）の操作違い（同じ層。まとめる候補）。
+- C07・C08 は同じ分岐（操作ごとの成功の状態）の操作違い（同じ層。まとめる候補）。 → 残した（まとめない）: 既に1つの it.each。行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 
 ---
 
@@ -1778,7 +1779,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 消した: C12（行の頁の知らない行数）・C18（候補の頁の page null）・C20・C21（ラベルの0行・2行）。各呼び出しは写しの関数の結果を共通の `orNetworkError` に渡すだけで（確かめた）、undefined を通信の失敗にする分岐は C11 が通り、写しの関数の壊れた形は `businessDataParse` の各表が見る（残す側は C11。ラベルの壊れた本文は `useReferenceLabels` の表の C11 も本物の API を通して見る）。
-- C05〜C08 は同じ分岐（バイト数の上限）の文字の種類違い。UTF-8 のバイト数の数え方は `shared/validation` の側のテストに任せられる [要確認: frontend/src/shared の PCL]。サロゲートペア・対のないサロゲートは数え方の境として残す価値があり、ASCII と制御文字はまとめる候補。
+- C05〜C08 は同じ分岐（バイト数の上限）の文字の種類違い。UTF-8 のバイト数の数え方は `shared/validation` の側のテストに任せられる [要確認: frontend/src/shared の PCL]。サロゲートペア・対のないサロゲートは数え方の境として残す価値があり、ASCII と制御文字はまとめる候補。 → 残した（まとめない）: 既に1つの it.each。行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - C09 と C22 は同じ OU（403 は API の誤りのまま）を別の呼び出しで見る（同じ層）。
 
 ---
@@ -2075,26 +2076,19 @@
 ### 行の書き込みの送信（`useRowWrite`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** |  |  |  |
-| IN | IN-1.1 | └ 作成の送信中に更新を押す | ◯ |  |  |
-| IN | IN-1.2 | └ 削除を送って答えを待つ（5 秒の1ミリ秒前・5 秒・答えの後） |  | ◯ |  |
-| IN | IN-1.3 | └ 更新と削除を順に送る |  |  | ◯ |
-| OU | OU-1 | **[送信]** |  |  |  |
-| OU | OU-1.1 | └ 一度に1つだけ送り、2つ目の押下は無視する（API の呼び出しは作成だけ） | ◯ |  |  |
-| OU | OU-1.2 | └ 送信中は saving、答えの後に解く | ◯ |  |  |
-| OU | OU-1.3 | └ 5 秒で遅い知らせを出し、答えの後に消す |  | ◯ |  |
-| OU | OU-1.4 | └ 更新・削除の引数（テーブル・定義の ID・キー・値）をそのまま API に渡す |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 |
+| :--- | :--- | :--- | :---: |
+| IN | IN-1 | **[操作]** |  |
+| IN | IN-1.3 | └ 作成・更新・削除を順に送る | ◯ |
+| OU | OU-1 | **[送信]** |  |
+| OU | OU-1.4 | └ 作成・更新・削除の引数（テーブル・定義の ID・キー・値）をそのまま API に渡す | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `useRowWrite#sends one write at a time and ignores a second press while saving` [UI]
-- C02: `useRowWrite#tells slow after five seconds and stops after the answer`（一連の流れのため1列） [UI]
-- C03: `useRowWrite#passes the update and delete arguments` [UI]
+- C03: `useRowWrite#passes the create, update and delete arguments` [UI] — 段4で作成も渡すことを足し、名前を直した（元は `#passes the update and delete arguments`）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 入力の画面・一覧の削除のテスト（`BusinessDataFormPage`・`BusinessDataListPage.write`）が「二度押しを無視」「5 秒で遅い知らせ」を画面で見ていれば、C01・C02 と重なる（各表で記す）。遅い知らせの時間の境は `shared/slow-notice` の側でも確かめていれば重なる [要確認: frontend/src/shared の PCL]。
-
+- 段4で消した: C01（作成の送信中に更新を押す → 一度に1つだけ送り、送信中は saving）と C02（5 秒で遅い知らせ、答えの後に消す）。本体の `useRowWrite` は `useSlowNotice` の `run` に送信を任せるだけで（`saving` は `submitting`、`slow` はそのまま返す）、自身の分岐を持たない。二度押しを捨てる分岐は `docs/pcl/frontend/shared.md` の `useSlowNotice` の表の C02、5 秒の時計は同じ表の C01（5 秒の境と答えの後に消すこと、submitting が戻ること）が同じ分岐で確かめる（残す側は `useSlowNotice` の C01・C02）。消した C01 だけが通していた作成の配線（`create` → `createRow`）は、C03 に作成を足して残した。
+- 重複候補: 入力の画面・一覧の削除のテスト（`BusinessDataFormPage`・`BusinessDataListPage.write`）が「二度押しを無視」「5 秒で遅い知らせ」を画面で見ていれば、`useSlowNotice` の表と重なる（各表で記す）。
 ---
 
 ### 業務データの画面の表示のタイムゾーン（`useTablesTimeZone`・`columnsNeedTimeZone`・`searchFieldsNeedTimeZone`）
@@ -2395,7 +2389,7 @@
 - C07: `BusinessDataProblemView#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C07 の入力（権限なし・作業ロール1つ）は C02 と同じで、C02 に axe を足せば足りる（アクセシビリティは部品ごとに1件の決まりのため、まとめる候補）。
+- 重複候補: C07 の入力（権限なし・作業ロール1つ）は C02 と同じで、C02 に axe を足せば足りる（アクセシビリティは部品ごとに1件の決まりのため、まとめる候補）。 → 残した（まとめない）: C02 に axe を足して C07 を消す案で、ケースの数が減る。この部品の axe は既に1件。
 - 消した: `tablesMessages` の表の C03 の権限なしの ja の文言の一致（C01 が同じ文を見る。残す側は C01）。
 - 一覧・詳細・入力の画面のテストが問題の表示（見出し・もう一度・一覧へ戻る）を見ていれば重なる（各画面の表で記す）。
 
@@ -2443,7 +2437,7 @@
 - C10: `RestrictionNotice#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C10 は C03 と同じ表示（ビューの文）を、書き込みの設定なし・書けないの組で見る。IN-2.3 は理由が VIEW のときは表示に響かない [要確認: 理由があるときに書き込みの設定の案内を併せて出すか] → アクセシビリティの1件としてまとめる候補（C03 に axe を足す）。
+- 重複候補: C10 は C03 と同じ表示（ビューの文）を、書き込みの設定なし・書けないの組で見る。IN-2.3 は理由が VIEW のときは表示に響かない [要確認: 理由があるときに書き込みの設定の案内を併せて出すか] → アクセシビリティの1件としてまとめる候補（C03 に axe を足す）。 → 残した（まとめない）: C03 に axe を足して C10 を消す案で、ケースの数が減る。この部品の axe は既に1件。
 - 消した: C02 の PRIMARY_KEY_HIDDEN の描画。描画は `restrictionMessageKey` の結果を出すだけで、同じ文言のキーは C02 の一致の確かめが見る（残す側は C01 の描画と C02 の文言のキーの一致）。
 - 一覧・詳細の画面のテストが理由の表示を見ていれば重なる（各画面の表で記す）。
 
@@ -2490,7 +2484,7 @@
 - C08: `DeleteConfirmModal#shows the title as text and has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03〜C05 の文は `writeProblemMessageKey` の表の C17〜C19（削除の文言のキー）と、C07 は同じ表の C16（削除の権限なしの文）と同じ選び方を画面から見る（同じ層。画面の側は alert の置き場の確かめとして1件で足り、C04・C05 はまとめる候補）。
+- 重複候補: C03〜C05 の文は `writeProblemMessageKey` の表の C17〜C19（削除の文言のキー）と、C07 は同じ表の C16（削除の権限なしの文）と同じ選び方を画面から見る（同じ層。画面の側は alert の置き場の確かめとして1件で足り、C04・C05 はまとめる候補）。 → 残した（まとめない）: C03〜C05 は既に1つの it.each、C07 は別の流れ（403 で詳細を置き換える）。行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - C06 の分け方（504 は分からない）は `classifyWriteFailure` の表の C18（code の無い応答は分からない。同じ分岐の C22（504）は消した）と重なる。
 - C01〜C07 は詳細の画面を通すため、詳細の画面のテスト（`BusinessDataDetailPage`）と重なる可能性がある（その表で記す）。一覧の画面からの削除（`BusinessDataListPage.write`）とも流れが似る。
 
@@ -2545,7 +2539,7 @@
 - C11: `BusinessDataTable#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05 と C06 は同じ入力（切り詰めた長い値）で、全文が DOM にあるか・ツールチップにあるかの違い（まとめる候補）。
+- 重複候補: C05 と C06 は同じ入力（切り詰めた長い値）で、全文が DOM にあるか・ツールチップにあるかの違い（まとめる候補）。 → 残した（まとめない）: 確かめる OU が違う2つの it で、1つにするとケースの数が減る。
 - C01 の書式（桁区切り・伏せ字・値なし）は `formatCell` の表（時点以外）の C01・C03・C06（C05 は消した）と同じ変換を画面から見る（画面の側は結び付けの確かめとして1件で足りる）。C03 のマークアップの値は `formatCell` の表の C18（性質。C16 は消した）と、`rowLabel` の表の C05 と同じ観点。
 - C04 のリンクと操作の名前は `rowLabel` の表の C13（性質）と `RowActionsMenu` の表の C01 と同じ名前の作り方を表の側から見る。
 - [要確認: C07・C08 のテスト名は「処理中の押下を無視する」を含むが、処理中の並べ替えの押下を確かめる式は無い。OU に「処理中の並べ替えの無視」の行を立てていない]
@@ -2608,8 +2602,8 @@
 | OU | OU-4.2 | └ axe の違反なし | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
-- C01: `DateTimeField#has no axe violations with the overlap choice in a separate field and its error shown` [UI]
-- C02: `DateTimeField#has no axe violations with a field error and with a chosen overlap option` [UI]
+- C01: `DateTimeField#has no axe violations with %s`（the overlap choice in a separate field and its error shown） [UI] — 段4で C02 と it.each の2行にした
+- C02: 同上（a field error and with a chosen overlap option） [UI]
 - C03: `DateTimeField#shows the instant hint with the zone and the current offset, linked to the input` [UI]
 - C04: `DateTimeField#shows the local hint without a time zone and stays usable while the zone is unavailable` [UI]
 - C05: `DateTimeField#disables an instant field with a short text while the zone is loading or failed`（失敗） [UI]
@@ -2631,8 +2625,8 @@
 - C21: 同上（時点・決まった） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C11 は同じ入力（重なりと選択なしの誤り）で、C01 は組の名前と axe、C11 は組への誤りの結び付き → まとめる候補（C11 に axe を足せば C01 は要らない）。
-- アクセシビリティの確かめが C01・C02 の2件ある（部品ごとに1件の決まりを超える）。状態が違う（選択なしの誤り・選んだ状態と欄の誤り）ため、まとめる候補。
+- 重複候補: C01 と C11 は同じ入力（重なりと選択なしの誤り）で、C01 は組の名前と axe、C11 は組への誤りの結び付き → まとめる候補（C11 に axe を足せば C01 は要らない）。 → 残した（まとめない）: C11 に axe を足して C01 を消す案で、ケースの数が減る（C01 の axe は下のとおり C02 と1つの it.each にした）。
+- アクセシビリティの確かめが C01・C02 の2件ある（部品ごとに1件の決まりを超える）。状態が違う（選択なしの誤り・選んだ状態と欄の誤り）ため、まとめる候補。 → まとめた: `DateTimeField#has no axe violations with %s` の it.each の2行（重なりの2択と選ばない誤り・欄の誤りと選んだ2択）。テストの名前は前と同じ。
 - C05・C06 は `isDateTimeUsable` の C20 と、C04 は C19 と、同じ判定を描画の側から見る（同じ層。描画の側は無効にすることの確かめとして残る）。C18 の文言のキーは C05 の説明の文と同じ選び方。
 - C14 は英語の文言だけを見るテスト（分岐は C03・C09・C01 と同じ）。英語の文の固定としてしか価値が無く、消す候補。
 - `LookupPickerDialog` の表の C23（重なりの選択の radio にフォーカス）・C24、`SearchPanel`・入力の画面の日時の欄の確かめと重なりうる（各表で記す）。
@@ -2703,7 +2697,7 @@
 - C13: `SearchPanel with date and time conditions#has no accessibility violations with a date time error and an overlap choice` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: アクセシビリティの確かめが C06・C13 の2件ある（部品ごとに1件の決まりを超える）。状態が違う（サーバーの範囲の誤り・日時の誤りと2択）ため、まとめる候補。
+- 重複候補: アクセシビリティの確かめが C06・C13 の2件ある（部品ごとに1件の決まりを超える）。状態が違う（サーバーの範囲の誤り・日時の誤りと2択）ため、まとめる候補。 → 残した（まとめない）: C13 は日時の条件の見本で、入力の操作（重なる時刻と読めない値を入れて検索）を経てから検査する。行にすると準備の手順を行ごとに持つことになり、短くならない。
 - C04 の範囲の逆転の判定は `searchConditions` の表（日時以外）の C07、C10 の飛ぶ時刻と書式の誤りは `searchConditions` の表（日時の条件）の C07・C12（同じ分岐の C14 は消した）と、`resolveDateTimeInput` の表の C18・C15 と同じ判定を画面から見る（同じ層。画面の側は誤りの結び付けとフォーカスの確かめとして価値がある）。
 - C08・C09 の2択は `DateTimeField` の表の C08〜C11 と同じ部品の振る舞いを検索の領域の中から見る（2択の出し方の確かめは `DateTimeField` の側で足り、ここは欄を出た時・Enter の時の出し方と検索の止め方に絞れる）。
 - C03 の % と _ は `searchConditions` の表（日時以外）の C05 と同じ観点。
@@ -2752,8 +2746,8 @@
 - C09: 同上（after saving） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06〜C09 は1つの部品に4件のアクセシビリティの確かめ（部品ごとに1件の決まりを超える）。C06・C07 は同じ形（説明文あり・aria-invalid なし）で文だけが違う → まとめる候補。状態で aria の形が変わる C08（説明）と C09（alert）は残す価値がある。
-- C06〜C09 の入力の組は C02〜C05 と同じで、各列に axe を足せば別の列は要らない（まとめる候補）。
+- 重複候補: C06〜C09 は1つの部品に4件のアクセシビリティの確かめ（部品ごとに1件の決まりを超える）。C06・C07 は同じ形（説明文あり・aria-invalid なし）で文だけが違う → まとめる候補。状態で aria の形が変わる C08（説明）と C09（alert）は残す価値がある。 → 残した（まとめない）: 既に1つの it.each（部品ごとに1か所）。C06・C07 を1行にするのは行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
+- C06〜C09 の入力の組は C02〜C05 と同じで、各列に axe を足せば別の列は要らない（まとめる候補）。 → 残した（まとめない）: 各列に axe を足して別の列を消す案で、ケースの数が減る。
 
 ---
 
@@ -2813,7 +2807,7 @@
 - C24: `searchInputFor (D22)#always uses a text input for CONTAINS %s`（OTHER） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C13〜C24 は12の型で同じ OU（部分一致はいつも文字の欄）で、分岐は演算子だけ（同じ層）。1件（または型の分岐がある型の代表数件）にまとめる候補。C01・C09〜C12 も同じ OU（文字の欄）の型違い。
+- 重複候補: C13〜C24 は12の型で同じ OU（部分一致はいつも文字の欄）で、分岐は演算子だけ（同じ層）。1件（または型の分岐がある型の代表数件）にまとめる候補。C01・C09〜C12 も同じ OU（文字の欄）の型違い。 → 残した（まとめない）: 既に1つの it.each。行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 検索の欄の部品（`SearchPanel`・`LookupPickerDialog`）が型ごとの欄を画面で見ていれば重なる（各表で記す）。
 
 ---
@@ -2880,7 +2874,7 @@
 - C18: `pickerSearch properties#goes back one page without Table on an empty later page (2) and has no way back on page 1 (3)` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C10〜C14 の日時の誤りは `resolveDateTimeInput` の表・`searchConditions` の表（日時の条件）・`validateForm` の表と同じ判定（ピッカーの側からの4つ目）。ピッカーの側は誤りの名前に写す確かめの1件で足り、C11・C12 はまとめる候補。
+- 重複候補: C10〜C14 の日時の誤りは `resolveDateTimeInput` の表・`searchConditions` の表（日時の条件）・`validateForm` の表と同じ判定（ピッカーの側からの4つ目）。ピッカーの側は誤りの名前に写す確かめの1件で足り、C11・C12 はまとめる候補。 → 残した（まとめない）: 別の関数の表との重なりで、C11・C12 は1つの it の中の値の並び。行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 残した: C04・C05。`searchConditions` と同じ数え方（`shared/validation` の `countCodePoints`）と上限を使うが、上限を超えたかの分岐は `validatePickerInputs` と `searchConditions` に別々にあり、それぞれの分岐を通る唯一のテストのため。
 - C08 は `searchConditions` の表（日時以外）の C05（% と _ をそのまま送る）と同じ観点。
 - C01・C02 は C16 の性質（空の値を条件に入れない）と OU が違う（empty の判定）。
@@ -3022,8 +3016,8 @@
 - C23: `referenceField properties#keeps any label with <, " or ' as text` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 消した: C04〜C07（script・img・二重引用符・一重引用符）。ラベルを文字のまま出す C01 と同じ分岐の値違いで、C23 の性質が同じ印を含むラベルを見る（残す側は C01・C23）。C08（javascript:）は性質に包まれないため、1件のテストにして残した。C18〜C22 は時点の型で読めないラベルとして文字のまま出る分岐で、5件を1件にまとめる候補。
-- C10 と C11 は同じ OU（書式しない）の型違い（まとめる候補）。
+- 重複候補: 消した: C04〜C07（script・img・二重引用符・一重引用符）。ラベルを文字のまま出す C01 と同じ分岐の値違いで、C23 の性質が同じ印を含むラベルを見る（残す側は C01・C23）。C08（javascript:）は性質に包まれないため、1件のテストにして残した。C18〜C22 は時点の型で読めないラベルとして文字のまま出る分岐で、5件を1件にまとめる候補。 → 残した（まとめない）: 既に1つの it.each。行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
+- C10 と C11 は同じ OU（書式しない）の型違い（まとめる候補）。 → 残した（まとめない）: 既に1つの it.each。行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 消した: C14（読めない値）・C16（帯の失敗の短い文）。`formatReferenceText` は日時の型なら `formatCell` を呼ぶだけで（確かめた）、C12（ラベルなしの時点の値）と同じ分岐を通り、書式の結果は `valueFormat` の表（時点）の C11（同じ読めない値）・C13（帯の失敗）が見る（残す側は C12 と `valueFormat` の C11・C13）。
 - 参照の選択の部品（`ReferenceSelectField`）・ラベル（`useReferenceLabels`）の表が選択肢の文を画面で見ていれば重なる（各表で記す）。
 
@@ -3113,7 +3107,7 @@
 - C07: `ReferenceColumnField#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C06 は `chooseFieldKind` の表の C01〜C09（hidden・locked・plain・reference-readonly・reference-select・lookup）を描画の側から見る（同じ層）。描画の側は選んだ種類で部品を出し分ける確かめとして1件ずつ必要で、重複は弱い。C07 は C05 と同じ入力の組（使える REFERENCE）で、C05 に axe を足せば足りる（アクセシビリティは1件の決まり。まとめる候補）。
+- 重複候補: C01〜C06 は `chooseFieldKind` の表の C01〜C09（hidden・locked・plain・reference-readonly・reference-select・lookup）を描画の側から見る（同じ層）。描画の側は選んだ種類で部品を出し分ける確かめとして1件ずつ必要で、重複は弱い。C07 は C05 と同じ入力の組（使える REFERENCE）で、C05 に axe を足せば足りる（アクセシビリティは1件の決まり。まとめる候補）。 → 残した（まとめない）: C05 に axe を足して C07 を消す案で、ケースの数が減る。この部品の axe は既に1件。
 - C04 は `ReadonlyReferenceField` の表の C01（保存済みの値の textbox）と同じ OU を親の部品から見る（消す候補は弱い。選び分けの確かめとして残る）。
 - C06 の「ラベル (値)」の文は `optionText` の表の C01 と同じ文の形（`LookupField` の表でも記す）。
 
@@ -3175,19 +3169,19 @@
 - C12: 同上（二重引用符） [UI]
 - C13: 同上（一重引用符） [UI]
 - C14: 同上（javascript:） [UI]
-- C15: `LookupField#has no accessibility violations with and without an error`（値あり） [UI]
-- C16: 同上（誤りあり） [UI]
+- C15: `LookupField#has no accessibility violations %s`（without an error） [UI] — 段4で、1つの it の2つの描画（C15・C16）と C22 を it.each の3行にした
+- C16: 同上（with an error） [UI]
 - C17: `LookupField required mark and field binding#marks a required field (not clearable) and sets aria-required on the field (R-01)` [UI]
 - C18: `LookupField required mark and field binding#has no mark and no aria-required for a clearable field` [UI]
 - C19: `LookupField required mark and field binding#returns the field for the label text through the label for attribute (R-02)` [UI]
 - C20: `LookupField required mark and field binding#points aria-describedby at the error text and sets aria-invalid on the field only (R-02)` [UI]
 - C21: `LookupField required mark and field binding#points aria-describedby at the hint while empty and drops it once a value is set (R-02)`（空→値の2つの描画を1列にした） [UI]
-- C22: `LookupField required mark and field binding#has no accessibility violations for a required field with an error` [UI]
+- C22: `LookupField#has no accessibility violations %s`（for a required field with an error） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 残した: C20。C08 は値ありで説明の文が無く、C20 は値が空で説明の文（「検索して選びます」）と誤りの両方を FormField に渡す組のため、IN が違う（この表は消せるかだけの違いとしていた）。
-- C01 と C21 の前半は同じ IN（空）で、空の欄の説明を見る（C01 は説明の文、C21 は説明の id の結び付き。まとめる候補）。
-- アクセシビリティの確かめが C15・C16・C22 の3件ある（部品ごとに1件の決まりを超える）。C16 と C22 は誤りありの状態で消せるかだけが違う → まとめる候補。
+- C01 と C21 の前半は同じ IN（空）で、空の欄の説明を見る（C01 は説明の文、C21 は説明の id の結び付き。まとめる候補）。→ 残した（まとめない）: 確かめる OU が違う2つの it で、1つにするとケースの数が減る。
+- アクセシビリティの確かめが C15・C16・C22 の3件ある（部品ごとに1件の決まりを超える）。C16 と C22 は誤りありの状態で消せるかだけが違う → まとめた: `LookupField#has no accessibility violations %s` の it.each の3行（値あり・誤りあり・必須で誤りあり）。部品ごとの検査を1か所にし、行は状態ごとに残した（C16 と C22 は消せるかが違う別の状態のため、どちらも残した）。
 - C10〜C14 は同じ分岐（ラベルを文字のまま出す）の値違い。`optionText` の表の C08 と C23（性質）と同じ値を描画の側から見る（`optionText` の C04〜C07 は消した）（描画で script・img が作られないことの確かめは描画の側にしか無いため、1件に絞る候補）。
 - C09 のピッカーでの選び方は `LookupPickerDialog` の表と重なる（そちらで記す）。
 
@@ -3243,17 +3237,17 @@
 - C06: `ReferenceSelectField#shows XSS labels as text (AC1.1.10)`（5 種を1つの選択で描くため1列） [UI]
 - C07: `ReferenceSelectField#binds the error to the select (R-02)` [UI]
 - C08: `ReferenceSelectField#renders 200 radio options in one group reachable by the arrow keys and binds the error to the fieldset` [UI]
-- C09: `ReferenceSelectField#has no accessibility violations for select and 200 radios`（選択） [UI]
-- C10: 同上（ラジオ） [UI]
+- C09: `ReferenceSelectField#has no accessibility violations %s`（for select） [UI] — 段4で、1つの it の2つの描画（C09・C10）と C14 を it.each の3行にした
+- C10: 同上（for 200 radios） [UI]
 - C11: `ReferenceSelectField for a NOT NULL column without the REQUIRED rule#marks the label as required, sets aria-required and omits the unselected option with a value` [UI]
 - C12: `ReferenceSelectField for a NOT NULL column without the REQUIRED rule#keeps the unselected option while the value is empty` [UI]
 - C13: `ReferenceSelectField for a NOT NULL column without the REQUIRED rule#has no mark, no aria-required and the unselected option for a nullable column` [UI]
-- C14: `ReferenceSelectField for a NOT NULL column without the REQUIRED rule#has no accessibility violations in the required form` [UI]
+- C14: `ReferenceSelectField#has no accessibility violations %s`（in the required form） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04 と C11 は同じ OU（「選ばない」を出さず aria-required）で、必須の決まりの有無だけが違う。`formValidation` の表（値1つの検証）の C31（参照の必須の判定の性質）に必須の判定が任されるなら、描画の側は1件で足りる（まとめる候補）。
-- C13 は C01 と同じ列の決まり（NULL 可・必須なし）で、印と aria-required が無いことを足して見る（まとめる候補）。
-- アクセシビリティの確かめが C09・C10・C14 の3件ある（部品ごとに1件の決まりを超える）。C09 と C14 は選択の部品で必須の印の有無だけが違う → まとめる候補。C10（ラジオ）は別の描き方のため残す価値がある。
+- 重複候補: C04 と C11 は同じ OU（「選ばない」を出さず aria-required）で、必須の決まりの有無だけが違う。`formValidation` の表（値1つの検証）の C31（参照の必須の判定の性質）に必須の判定が任されるなら、描画の側は1件で足りる（まとめる候補）。→ 残した（まとめない）: 列を1件に減らす案で、段4で消すもの（依頼で個別に挙げたもの）ではない。2つの it は列の決まりと確かめる OU が違い、表にしても短くならない。
+- C13 は C01 と同じ列の決まり（NULL 可・必須なし）で、印と aria-required が無いことを足して見る（まとめる候補）。→ 残した（まとめない）: 確かめる OU が違う2つの it で、1つにするとケースの数が減る。
+- アクセシビリティの確かめが C09・C10・C14 の3件ある（部品ごとに1件の決まりを超える）。C09 と C14 は選択の部品で必須の印の有無だけが違う → まとめた: `ReferenceSelectField#has no accessibility violations %s` の it.each の3行（選択・200 のラジオ・必須の形）。部品ごとの検査を1か所にし、行は状態ごとに残した。
 - C01・C02 の文は `optionText` の表の C01・C02・C13 と同じ文を描画の側から見る（重なりは弱い）。
 
 ---
@@ -3358,8 +3352,8 @@
 - C28: `LookupPickerDialog#has no accessibility violations in the initial, results, no results and failed states`（4つの状態の一連の流れのため1列。axe は4回） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: アクセシビリティの確かめが C28 の4回と C23 の1回で計5回ある（部品ごとに1件の決まりを超える）。状態ごとに描くものが変わるため価値はあるが、C23 の axe（重なりの選択の状態）と C28 の4つはまとめる候補。
-- C02〜C04 の送らない判定は `validatePickerInputs` の表の C01・C02・C05・C06 と、C05〜C08 の欄の種類は `searchInputFor` の表の C02・C06・C04・C14 と、C23・C24 の日時の誤りは `validatePickerInputs` の表の C11〜C13 と同じ判定を画面から見る（同じ層。画面の側は結び付けの確かめとして各1件で足りる）。C05〜C08 は it.each の4件が `searchInputFor` の表の値違いの写しで、まとめる候補。
+- 重複候補: アクセシビリティの確かめが C28 の4回と C23 の1回で計5回ある（部品ごとに1件の決まりを超える）。状態ごとに描くものが変わるため価値はあるが、C23 の axe（重なりの選択の状態）と C28 の4つはまとめる候補。 → 残した（まとめない）: C28 は4つの状態を1つの流れで描く1つの it（既に1か所）、C23 は重なる時刻を選ぶ流れの途中の検査で、取り出すと流れを2回描くことになる。
+- C02〜C04 の送らない判定は `validatePickerInputs` の表の C01・C02・C05・C06 と、C05〜C08 の欄の種類は `searchInputFor` の表の C02・C06・C04・C14 と、C23・C24 の日時の誤りは `validatePickerInputs` の表の C11〜C13 と同じ判定を画面から見る（同じ層。画面の側は結び付けの確かめとして各1件で足りる）。C05〜C08 は it.each の4件が `searchInputFor` の表の値違いの写しで、まとめる候補。 → 残した（まとめない）: 別の関数の表との重なり（C05〜C08 は既に1つの it.each）。行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 消した: C15（network）。503（C14）と同じく、400 でも 403 でもない分岐で「再度検索」になる（残す側は C14）。残した: C16（400 で項目の誤りが無い場合は、400 の判定を通ってから再度検索へ進む別の分岐のため）。
 - C26 は英語の文言だけを見るテスト（分岐は C10・C21 と同じ）。キーの対は `tablesMessages` の表の C01 で確かめるため、英語の文の固定としてしか価値が無く、消す候補。
 - C12・C13 の頁の表示は `validatePickerInputs` の表の C18（性質。空の頁は1つ前へ）と同じ判定を画面から見る。
@@ -3418,7 +3412,7 @@
 - C09: `BusinessDataDetailPage leaving while deleting (R-01)#does not move or show a toast when a delete answer arrives after going back`（一連の流れのため1列） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02・C03 は `RestrictionNotice` の表の C04・C05（書き込みの設定の案内を書ける人にだけ出す）と同じ IN・OU の組を画面から見る（同じ層）。画面の側は `canWriteWhenConfigured` の結び付けの確かめとして1件で足り、C02 か C03 はまとめる候補。
+- 重複候補: C02・C03 は `RestrictionNotice` の表の C04・C05（書き込みの設定の案内を書ける人にだけ出す）と同じ IN・OU の組を画面から見る（同じ層）。画面の側は `canWriteWhenConfigured` の結び付けの確かめとして1件で足り、C02 か C03 はまとめる候補。 → 残した（まとめない）: 別の部品の表との重なりで、片方を消す案（ケースの数が減る）。
 - C06 の削除の流れは `DeleteConfirmModal` の表の C02（詳細からの削除でトースト）と、入口が一覧の行の操作か詳細かの違い（一覧の読み直しは C06 にしか無い）。
 - C05・C06 の行の操作のメニューは `RowActionsMenu` の表の C03（更新・削除を選ぶ）と重なる（画面の側は道と記憶のつながりの確かめ）。
 - `useScreenPresence` の表の C03（別の画面へ移ると false）を消した。C09 が同じ IN（答えの前に別の画面へ戻る）で、画面を移さない・トーストを出さないことを見る（残す側は C09 と、入力の画面の表の C21〜C23）。
@@ -3471,12 +3465,12 @@
 - C08: `BusinessDataDetailPage#shows the mismatch text for a 409 and offers a retry for an unreachable database`（一連の流れのため1列） [UI]
 - C09: `BusinessDataDetailPage#round-trips a composite key with special characters through the store only` [UI]
 - C10: `BusinessDataDetailPage#does not put the row label in the document title` [UI]
-- C11: `BusinessDataDetailPage#has no accessibility violations` [UI]
-- C12: `BusinessDataDetailPage#has no accessibility violations with the reload bar of a failed zone load` [UI]
+- C11: `BusinessDataDetailPage#has no accessibility violations$name`（名前の足しなし。時差の案内のある既定） [UI] — 段4で C12 と it.each の2行にした
+- C12: 同上（with the reload bar of a failed zone load） [UI]
 - C13: `BusinessDataDetailPage with references#shows a definition with reference columns without the readonly look or label requests` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: アクセシビリティの確かめが C11・C12 の2件ある（画面ごとに1件の決まりを超える）。C12 は C04 と同じ入力（帯の失敗）で、C04 に axe を足せば足りる → まとめる候補。
+- 重複候補: アクセシビリティの確かめが C11・C12 の2件ある（画面ごとに1件の決まりを超える）。C12 は C04 と同じ入力（帯の失敗）で、C04 に axe を足せば足りる → まとめる候補。 → まとめた: `BusinessDataDetailPage#has no accessibility violations$name` の it.each の2行（時差の案内のある既定・帯の失敗）。テストの名前は前と同じ。C04 に axe を足して C12 を消す案は、ケースの数が減るため取らなかった。
 - `useRowDetail` の表の C02（札なし）を消した（残す側はこの表の C06。同じ IN・同じ分岐で、行を読まないことと一覧へ戻すことを見る）。C07 は `useRowDetail` の表の C05 と `BusinessDataProblemView` の表の C04 と、C08 は `BusinessDataProblemView` の表の C03 と同じ表示を画面から見る（同じ層。`useRowDetail` の C05 はもう一度で ready になることまで見るため残した）。
 - C02 の案内の文は `TimeZoneNotice` の表の C02 と同じ文（同じ層）。C01・C02 の時点の書式は `formatCell` の表（時点）の C01 と同じ変換。
 - C03・C04 は `useTablesTimeZone` の表の C01・C05 を画面から見る。
@@ -3572,12 +3566,12 @@
 - C23: `BusinessDataListPage with the display time zone#keeps an old T separated condition in the field with an error and does not send it` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: アクセシビリティの確かめが C14・C19・C23 の3件ある（画面ごとに1件の決まりを超える）。状態が違う（行・帯の失敗・誤りのある欄）ため価値はあるが、まとめる候補。
+- 重複候補: アクセシビリティの確かめが C14・C19・C23 の3件ある（画面ごとに1件の決まりを超える）。状態が違う（行・帯の失敗・誤りのある欄）ため価値はあるが、まとめる候補。 → 残した（まとめない）: C19・C23 は帯の失敗・誤りのある欄を確かめる流れの中の検査で、取り出すと描く手順が重なる。axe だけの it は C14 の1件。
 - C02 は `useTableDefinition` の表の C04（403 でメニューを読み直し、要求を出し直さない）と `BusinessDataProblemView` の表の C01 と同じ組を画面から見る（同じ層）。
 - `useRowSearch` の表の C02 の、読み直しの間に前の表を busy で残す段を消した（残す側はこの表の C06。同じ IN・同じ分岐で aria-busy と前の行を見る）。C12 は `useTableDefinition` の表の C07（作業ロールを変えて読み直す）と、C18 は `useRowSearch` の表の C10（帯を待つ間は検索しない）と同じ組を画面から見る。C18 は定義の要求を待った直後に検索の数を見るため、帯を待つから送らないことを決まって確かめるのは `useRowSearch` の C10（残した）。
 - C05 の頁の行き過ぎは `listPaging` の表の C10・C13 と同じ判定を画面から見る。
-- C09 は `RestrictionNotice` の表の C01・C04 と、`ListPage` の書き込みの表の C03 と同じ表示（書き込みの設定の案内）を見る。C09 と書き込みの表の C03 はどちらも一覧の画面で同じ案内を見る（同じ層・同じ画面） → まとめる候補。
-- C11 の読めない値は `SearchPanel` の表の C04（誤りの欄にフォーカスし検索しない）と同じ OU を画面から見る（型で読めない・範囲の逆転の違いはあるが、まとめる候補）。
+- C09 は `RestrictionNotice` の表の C01・C04 と、`ListPage` の書き込みの表の C03 と同じ表示（書き込みの設定の案内）を見る。C09 と書き込みの表の C03 はどちらも一覧の画面で同じ案内を見る（同じ層・同じ画面） → まとめる候補。 → 残した（まとめない）: 別のファイル（一覧の書き込みのテスト）との重なりで、片方を消す案（ケースの数が減る）。
+- C11 の読めない値は `SearchPanel` の表の C04（誤りの欄にフォーカスし検索しない）と同じ OU を画面から見る（型で読めない・範囲の逆転の違いはあるが、まとめる候補）。 → 残した（まとめない）: 別の部品の表との重なりで、同じファイルの同じ形のテストではない。
 - C21 は `searchConditions` の表（日時の条件）の C09 と `useRowSearch` の表の C09（頁送りで同じ条件）を、C22 は `SearchPanel` の表の C09 を画面から見る（同じ層）。
 - C16 の案内とリンクは `TimeZoneNotice` の表の C01 と同じ文、C05 と同じリンク先（同じ層）。詳細の画面の表の C02 とも並ぶ。
 - C13 は英語の文言だけを見るテスト（分岐は C01・C07 と同じ）。英語の文の固定としてしか価値が無く、消す候補。
@@ -3670,9 +3664,9 @@
 - C23: `BusinessDataFormPage leaving while saving (R-01)#does not move back to the detail when an update answer arrives after switching the work role` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C10〜C14 は同じ OU（知らせの文と入力を保つ）の応答違いで、文の選び方は `writeProblemMessageKey` の表の C01〜C15（保存の文言のキー）と `classifyWriteFailure` の表に任されている（同じ層）。画面の側は1件（例えば C10）で足り、C11〜C14 はまとめる候補。C13・C14 の 404・413 は削除の確かめの表の C04 とも観点が並ぶ。
-- C15 は `DeleteConfirmModal` の表の C06（分からない→「保存済みかもしれません」→送り直す）と同じ流れを保存の側で見る（部品 `MaybeSavedModal` が同じなら、どちらかは確かめの文言の違いだけ。まとめる候補）。C16 は `DeleteConfirmModal` の表の C07 と同じ観点（保存と削除で文が違う）。
-- C21〜C23 は同じ OU（離れた後の答えで画面を移さない）の離れ方違い。`useScreenPresence` の表の C03（別の画面へ移る）はこれらと同じ IN・分岐のため消した（残す側は C21〜C23 と `useScreenPresence` の C04）。`useScreenPresence` の C02（同じ画面で場所が変わる）に当たる画面のテストは無い。一覧の画面の書き込みの表の C09（削除の答え）とも同じ観点。C22 と C23 はまとめる候補。
+- 重複候補: C10〜C14 は同じ OU（知らせの文と入力を保つ）の応答違いで、文の選び方は `writeProblemMessageKey` の表の C01〜C15（保存の文言のキー）と `classifyWriteFailure` の表に任されている（同じ層）。画面の側は1件（例えば C10）で足り、C11〜C14 はまとめる候補。C13・C14 の 404・413 は削除の確かめの表の C04 とも観点が並ぶ。 → 残した（まとめない）: 既に1つの it.each。行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
+- C15 は `DeleteConfirmModal` の表の C06（分からない→「保存済みかもしれません」→送り直す）と同じ流れを保存の側で見る（部品 `MaybeSavedModal` が同じなら、どちらかは確かめの文言の違いだけ。まとめる候補）。C16 は `DeleteConfirmModal` の表の C07 と同じ観点（保存と削除で文が違う）。 → 残した（まとめない）: 別のファイル（削除の確かめ）との重なりで、保存と削除で流れが違う。
+- C21〜C23 は同じ OU（離れた後の答えで画面を移さない）の離れ方違い。`useScreenPresence` の表の C03（別の画面へ移る）はこれらと同じ IN・分岐のため消した（残す側は C21〜C23 と `useScreenPresence` の C04）。`useScreenPresence` の C02（同じ画面で場所が変わる）に当たる画面のテストは無い。一覧の画面の書き込みの表の C09（削除の答え）とも同じ観点。C22 と C23 はまとめる候補。 → 残した（まとめない）: 離れ方（サイドバー・戻る・作業ロールの切り替え）ごとに手順と確かめが違う3つの it で、共通の手順は既に補助（`answerAfterLeaving`）にまとまっている。
 - C05 の長さの境は `formValidation` の表（値1つの検証）の C35（性質。最大ちょうどと1つ多い）と同じ判定を画面から見る（画面の側は送らないことの確かめ）。C02 の検証は同じ表の C16（小数の桁）・C01（必須）と同じ判定。
 - C19 は `reconcileForm` の表の C06（編集できなくなった列の変更を捨てて知らせる）と同じ IN・OU の組を画面から見る（同じ層。画面の側は定義の変更の 409 から読み直す経路の確かめが加わる）。
 - C08 の「変えた列だけを送る」は `formDiff` の表（日時以外）の C04・C12 と同じ判定を画面から見る。
@@ -3748,13 +3742,13 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 消した: C09（503 で「保存されていません」）。保存の失敗の知らせの分岐は参照の列の有無に依らず、前の表の C10 が同じ画面・同じ応答で同じ文と入力を保つことまで見る（残す側は前の表の C10）。
-- C07 と C08 は同じ OU（入力不可の参照の欄に入れられない旨）の誤りの理由違いで、`problemMessage` の表（項目の誤りの文言のキー）の C04・C05 と同じ選び方を画面から見る → まとめる候補。
-- C15 と C17 は選択とルックアップで同じ OU（送らずにまとめに必須）を見る。`formValidation` の表（フォーム全体の検証）の C12・C16 と同じ判定を画面から見る（同じ層）→ まとめる候補。
+- C07 と C08 は同じ OU（入力不可の参照の欄に入れられない旨）の誤りの理由違いで、`problemMessage` の表（項目の誤りの文言のキー）の C04・C05 と同じ選び方を画面から見る → まとめる候補。 → 残した（まとめない）: 既に1つの it.each。行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
+- C15 と C17 は選択とルックアップで同じ OU（送らずにまとめに必須）を見る。`formValidation` の表（フォーム全体の検証）の C12・C16 と同じ判定を画面から見る（同じ層）→ まとめる候補。 → 残した（まとめない）: 確かめる OU が行ごとに違う（メモを出さない・必須の印とクリアのボタンが無い）2つの it で、表にすると行ごとの確かめの関数が要り短くならない。
 - C11 は `useReferenceLabels` の表の C03・C09（403 のラベルは null）を、C12 は `ReadonlyReferenceField` の表の C01・C03 を、C14 は `ReferenceSelectField` の表の C11 を画面から見る。
 - C13 は `reconcileForm` の表の C08 と同じ組を画面から見る（同じ層。画面の側は定義の変更の 409 から読み直す経路の確かめ）。前の表の C19 とも同じ経路（列の入力可否か参照の状態かの違い）。
 - C02 は `ReferenceColumnField` の表の C02 と同じ表示を画面から見る。
 - C01 は `useTableDefinition` の表の C09 と、`businessDataApi` の読み取りの表の C15・C16 と同じ観点（用途付きの読み）。
-- C04 の axe は1つの画面に2回（開いた直後・保存の後）で、前の表の C07 と合わせて入力の画面に3件以上ある（後の表も参照）。まとめる候補。
+- C04 の axe は1つの画面に2回（開いた直後・保存の後）で、前の表の C07 と合わせて入力の画面に3件以上ある（後の表も参照）。まとめる候補。 → 残した（まとめない）: 1つの流れの中の2回の検査（開いた直後・保存の後）で、取り出すと流れを重ねて描くことになる。
 
 ---
 
@@ -3815,8 +3809,8 @@
 - 重複候補: C01 と C02 は同じ OU（時点は UTC・日時は T）を作成と更新で見る（C02 の固有の価値は変換の回数）。C02 の変換の回数は `formDiff` の表（日時の欄）の C11 と同じ組（同じ層）。
 - C05 は `reconcileForm` の表の C01・C04（開いたときの帯を固定し、作り直しでも使い続ける）を画面から見る。C06 は `formDiff` の表（日時の欄）の C03 と同じ組を画面から見る（同じ層）。
 - C07・C08 の飛ぶ時刻・重なる時刻は `validateForm` の表の C05・C06、`formDiff` の表（日時の欄）の C05〜C07、`resolveDateTimeInput` の表の C18〜C23、`DateTimeField` の表の C08〜C11 と同じ判定を画面から見る（同じ判定を5つの表で見ている）。画面の側は「欄を出たときに出す」「まとめから選択へ移る」の確かめとして残るが、判定そのものの確かめは `resolveDateTimeInput` の側に集めてよい。
-- C09 は `SearchPanel` の表の C09（書き換えると2択が消える）と同じ振る舞いを入力の画面で見る（`DateTimeField` を共有していれば、どちらかはまとめる候補）。
+- C09 は `SearchPanel` の表の C09（書き換えると2択が消える）と同じ振る舞いを入力の画面で見る（`DateTimeField` を共有していれば、どちらかはまとめる候補）。 → 残した（まとめない）: 別の部品の表との重なりで、同じファイルの同じ形のテストではない。
 - C03・C04 は一覧の画面の表の C18・C19、詳細の画面の表の C03・C04 と同じ観点を入力の画面で見る（画面ごとに必要）。
-- アクセシビリティの確かめは入力の画面全体で、作成の表の C07・参照の表の C04（2回）・この表の C04・C08 の計5回ある（画面ごとに1件の決まりを超える）。状態ごとの確かめとして価値はあるが、まとめる候補。
+- アクセシビリティの確かめは入力の画面全体で、作成の表の C07・参照の表の C04（2回）・この表の C04・C08 の計5回ある（画面ごとに1件の決まりを超える）。状態ごとの確かめとして価値はあるが、まとめる候補。 → 残した（まとめない）: 作成の表の C07 のほかは、どれも状態を作る流れの途中の検査で、取り出すと流れを重ねて描くことになる。
 
 ---
