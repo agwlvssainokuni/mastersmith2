@@ -8,7 +8,7 @@
 
 既定の配備は H2 のままで、何もしなければ PostgreSQL は起動しません。使いたいときだけ、compose の profile `internal-db-postgres` で内部DB 用の PostgreSQL のコンテナ（サービス `internal-db-postgres`）を起動し、アプリの接続先をそちらに向けます。見本の対象DB（`targetdb-postgres`）とは別のサービス・別のボリューム・別の資格情報です。
 
-- **対応する版**: PostgreSQL 18 系だけです。イメージの版とダイジェストは `compose.yaml` の `internal-db-postgres` を見てください（見本の対象DB の PostgreSQL と、結合テストのイメージ（`TargetDbImages`）と同じ値で、上げるときは3つを一緒に上げます。`.github/dependabot.yml` のコメントも参照）。MySQL・MariaDB は内部DB として対応しません（対象DB としては使えます）。
+- **対応する版**: PostgreSQL 19 系だけです。イメージの版とダイジェストは `compose.yaml` の `internal-db-postgres` を見てください（見本の対象DB の PostgreSQL と、結合テストのイメージ（`TargetDbImages`）と同じ値で、上げるときは3つを一緒に上げます。`.github/dependabot.yml` のコメントも参照）。MySQL・MariaDB は内部DB として対応しません（対象DB としては使えます）。
 - **ポート**: PC に開けません。アプリのコンテナから `internal-db-postgres:5432` で接続します。
 - **メモリ**: 上限 512m です。アプリ（既定 2g）・手元の監視・見本の対象DB と同時に動かすと colima の VM（6GiB）の近くになるため、使うときは使わない対象DB・手元の監視・負荷の試験を止めます（`docs/operations.md`）。
 
@@ -128,7 +128,7 @@ docker compose start app
 ```bash
 docker compose stop app
 mkdir -p ~/.mastersmith-backup && chmod 700 ~/.mastersmith-backup
-docker run --rm -v mastersmith_mastersmith-data:/data -v "$HOME/.mastersmith-backup":/backup eclipse-temurin:25.0.5_8-jre-noble@sha256:a98128a57de944a72bd31fbc79b898edd5a5864d3652071d5bbd2160ab7d7dce \
+docker run --rm -v mastersmith_mastersmith-data:/data -v "$HOME/.mastersmith-backup":/backup eclipse-temurin:25.0.5.1_2-jre-noble@sha256:22979b66470fe2b26bfe2716793388ddcc131cc6965772f1d0383c8154138fdd \
   tar czf /backup/mastersmith-data-$(date +%Y%m%d%H%M).tgz -C /data .
 ls -l ~/.mastersmith-backup/     # ファイルができたこと（中身は開かない）
 docker compose start app         # 配備の途中なら起動せず、次の手順で新しい版を起動する
@@ -138,7 +138,7 @@ docker compose start app         # 配備の途中なら起動せず、次の手
 
 ```bash
 docker compose stop app
-docker run --rm -v mastersmith_mastersmith-data:/data -v "$HOME/.mastersmith-backup":/backup eclipse-temurin:25.0.5_8-jre-noble@sha256:a98128a57de944a72bd31fbc79b898edd5a5864d3652071d5bbd2160ab7d7dce \
+docker run --rm -v mastersmith_mastersmith-data:/data -v "$HOME/.mastersmith-backup":/backup eclipse-temurin:25.0.5.1_2-jre-noble@sha256:22979b66470fe2b26bfe2716793388ddcc131cc6965772f1d0383c8154138fdd \
   sh -c 'rm -rf /data/* && tar xzf /backup/<バックアップのファイル> -C /data && chown -R 10001:10001 /data'
 docker compose start app         # 止めたコンテナをそのまま起動する（作り直すときは戻し方の節の MASTERSMITH_IMAGE_TAG を付ける）
 ```
@@ -273,13 +273,13 @@ EOS
 
 # 複写（.tgz）を、ホームの下の新しいディレクトリに展開する（読み取りだけで開くため、所有者は問わない。消すときは docker で消す）
 COPY=$(mktemp -d "$HOME/.mastersmith-copy-XXXXXX") && chmod 700 "$COPY"
-docker run --rm -v "$HOME/.mastersmith-backup":/backup:ro -v "$COPY":/out eclipse-temurin:25.0.5_8-jre-noble@sha256:a98128a57de944a72bd31fbc79b898edd5a5864d3652071d5bbd2160ab7d7dce \
+docker run --rm -v "$HOME/.mastersmith-backup":/backup:ro -v "$COPY":/out eclipse-temurin:25.0.5.1_2-jre-noble@sha256:22979b66470fe2b26bfe2716793388ddcc131cc6965772f1d0383c8154138fdd \
   tar xzf /backup/<バックアップのファイル> -C /out
 # 数える（H2 の jar は perf/h2-shell.sh と同じ Gradle のキャッシュのもの。コンテナの中の複写は /data、道具は /tool。
 # 道具は Java のソースを直接実行するため、JRE でなく JDK のイメージで動かす。複写は :ro で付ける）
-H2_JAR=$(ls ~/.gradle/caches/modules-2/files-2.1/com.h2database/h2/2.4.240/*/h2-2.4.240.jar | head -n 1)
+H2_JAR=$(ls ~/.gradle/caches/modules-2/files-2.1/com.h2database/h2/2.5.252/*/h2-2.5.252.jar | head -n 1)
 count() { docker run --rm -v "$COPY":/data:ro -v "$H2_JAR":/h2.jar:ro -v "$HOME/.mastersmith-tools":/tool:ro \
-  eclipse-temurin:25.0.5_8-jdk-noble@sha256:95e350ad1eb738f943e141640f7e3d797e483359a3b33c3864255bfd1ad71f8a java -cp /h2.jar /tool/CountRows.java "$@" 2>&1 | grep -v '^$'; }
+  eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:e1a6ad3d4280bd8c0e501c240b51c85534caf2322a2ae9156fc64ed263f3892f java -cp /h2.jar /tool/CountRows.java "$@" 2>&1 | grep -v '^$'; }
 count count users                              # 利用者の数
 count group audit_events event_type            # 監査の種類ごとの件数
 count count audit_events event_type USER_SUSPENDED
@@ -315,5 +315,5 @@ DSL の投入と適用を重ねると、アプリが動いている間は内部D
 - **ディスクの空き**: 詰め直しは、残す分の大きさの新しいファイルを書きます。空き（`colima ssh -- df -h /`）が残す分（最大約 210MB）より十分にあることを確かめます。
 - **接続先の指定**: `MASTERSMITH_DB_URL` で H2 の接続先を上書きするときも `;DEFRAG_ALWAYS=TRUE` を付けます。付けないと、`compact` は接続を閉じて再開するだけで縮まず、道具が「大きさが減っていません」と出します。
 - **記録**: 詰め直しの操作は、監査ログにもアプリのログにも残りません（HikariCP の標準の機能だけで行うため）。前と後の大きさと時間は、道具の出力で見ます。
-- **しくみと公開の範囲**: 設定は `application.yaml` の `spring.datasource.hikari.register-mbeans`・`allow-pool-suspension`（どちらも true）です。道具は、JDK のイメージ（`eclipse-temurin:25.0.5_8-jdk-noble@sha256:95e350ad1eb738f943e141640f7e3d797e483359a3b33c3864255bfd1ad71f8a`）の一時のコンテナをアプリのコンテナと PID・ネットワークの名前空間を共有して同じ利用者の番号（10001）で動かし、アプリの JVM に attach して、JVM の中だけの JMX の接続（コンテナの中のループバックだけで待ち受ける）で操作します。JMX を PC やネットワークに公開しません（遠隔の接続の設定は有効にしません）。操作できるのは、この PC で Docker を使える人だけです。
+- **しくみと公開の範囲**: 設定は `application.yaml` の `spring.datasource.hikari.register-mbeans`・`allow-pool-suspension`（どちらも true）です。道具は、JDK のイメージ（`eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:e1a6ad3d4280bd8c0e501c240b51c85534caf2322a2ae9156fc64ed263f3892f`）の一時のコンテナをアプリのコンテナと PID・ネットワークの名前空間を共有して同じ利用者の番号（10001）で動かし、アプリの JVM に attach して、JVM の中だけの JMX の接続（コンテナの中のループバックだけで待ち受ける）で操作します。JMX を PC やネットワークに公開しません（遠隔の接続の設定は有効にしません）。操作できるのは、この PC で Docker を使える人だけです。
 - **使い捨ての環境で試す**: `--container mastersmith-perf-app-1` を付けます。`perf/dsl-timing.sh --storage --compact` は、投入と適用を重ねた後にこの道具を流し、前と後の大きさと時間を記録します（`perf/README.md`）。使い捨ての環境の H2 を読む道具 `perf/h2-shell.sh`（`perf/README.md`）も、H2 のときだけの道具です。

@@ -76,7 +76,7 @@
 
 ### 対象DB の結合テストとコンテナの実行環境
 
-対象DB の結合テストは、版とダイジェストを固定したイメージ（`backend/src/test/java/cherry/mastersmith/targetdb/testsupport/TargetDbImages.java`）の MySQL 26.10.0・MariaDB 13.0.2・PostgreSQL 18.6 を Testcontainers で起動して行います（固定の正は `TargetDbImages.java`。`compose.yaml` と `docker/perf/compose.yaml` の対象DB のイメージも同じ版とダイジェストにそろえる）。`./gradlew verify` の中で3種類とも毎回実行します（CI も同じ）。
+対象DB の結合テストは、版とダイジェストを固定したイメージ（`backend/src/test/java/cherry/mastersmith/targetdb/testsupport/TargetDbImages.java`）の MySQL 26.10.0・MariaDB 13.1.2・PostgreSQL 19.0 を Testcontainers で起動して行います（固定の正は `TargetDbImages.java`。`compose.yaml` と `docker/perf/compose.yaml` の対象DB のイメージも同じ版とダイジェストにそろえる）。`./gradlew verify` の中で3種類とも毎回実行します（CI も同じ）。
 
 Testcontainers は Docker の context を読まないため、colima を使う PC では、Docker の接続先を環境変数で渡してください（シェルの設定ファイルに書いておくと便利です）。
 

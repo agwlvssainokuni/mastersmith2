@@ -132,7 +132,7 @@ docker compose --profile monitoring stop lgtm   # 見終わったら止め、.en
 ```bash
 docker compose stop app
 mkdir -p ~/.mastersmith-backup && chmod 700 ~/.mastersmith-backup
-docker run --rm -v mastersmith_mastersmith-data:/data -v "$HOME/.mastersmith-backup":/backup eclipse-temurin:25.0.5_8-jre-noble@sha256:a98128a57de944a72bd31fbc79b898edd5a5864d3652071d5bbd2160ab7d7dce \
+docker run --rm -v mastersmith_mastersmith-data:/data -v "$HOME/.mastersmith-backup":/backup eclipse-temurin:25.0.5.1_2-jre-noble@sha256:22979b66470fe2b26bfe2716793388ddcc131cc6965772f1d0383c8154138fdd \
   tar czf /backup/mastersmith-data-$(date +%Y%m%d%H%M).tgz -C /data .
 docker compose start app
 # 複写を展開し、H2 の道具で読み取り（ACCESS_MODE_DATA=r）で開いて audit_events を読む

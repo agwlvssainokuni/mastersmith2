@@ -43,9 +43,9 @@ fi
 volume=$1
 sql=$2
 
-h2_jar=$(ls "${HOME}"/.gradle/caches/modules-2/files-2.1/com.h2database/h2/2.4.240/*/h2-2.4.240.jar 2> /dev/null | head -n 1 || true)
+h2_jar=$(ls "${HOME}"/.gradle/caches/modules-2/files-2.1/com.h2database/h2/2.5.252/*/h2-2.5.252.jar 2> /dev/null | head -n 1 || true)
 if [ -z "${h2_jar}" ]; then
-    echo "H2 の jar（2.4.240）が Gradle のキャッシュにありません。./gradlew :backend:classes を一度流してください。" >&2
+    echo "H2 の jar（2.5.252）が Gradle のキャッシュにありません。./gradlew :backend:classes を一度流してください。" >&2
     exit 2
 fi
 

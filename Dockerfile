@@ -14,7 +14,7 @@
 
 # アプリのコンテナ（1段）。Gradle で作った実行可能 WAR（./gradlew verify または :backend:bootWar）をコピーするだけで、
 # イメージの中ではビルドしない。ベースイメージは Eclipse Temurin の JRE 25（Ubuntu）で、版の番号までタグで固定する。
-FROM eclipse-temurin:25.0.5_8-jre-noble@sha256:a98128a57de944a72bd31fbc79b898edd5a5864d3652071d5bbd2160ab7d7dce
+FROM eclipse-temurin:25.0.5.1_2-jre-noble@sha256:22979b66470fe2b26bfe2716793388ddcc131cc6965772f1d0383c8154138fdd
 
 # root 以外の専用の利用者で動かし、内部DBのファイルの置き場所（/app/data）はその利用者だけが読み書きできるようにする。
 RUN groupadd --system --gid 10001 mastersmith \
@@ -45,6 +45,8 @@ EXPOSE 8080
 #   表ごとの写しを CPU の数 / 4 本のスレッドで並べて行う。2本以上で並べると H2 の中の競合に当たり、詰め直しが中断されてファイルが
 #   縮まないことがある（CPU 8 の PC のテストで再現。H2CompactionByPoolSuspensionIT）。CPU の数によらず同じ動きにするため 1 本に
 #   固定する（今の配備の CPU 4 でも 1 本で、速さは変わらない）。H2 を上げるときは、この指定が要るかを見直す。
+#   2026-12-15 に H2 2.5.252 へ上げたときに見直し、残した（2.5.250 で詰め直しの競合の直しが入ったが、指定を外して CPU 8 の PC で
+#   確かめていないため。1 本でも害は無い）。
 # -XX:+ExitOnOutOfMemoryError（Intent 261004-role-menu の Build and Test の Q2 A）: ヒープが尽きた（OutOfMemoryError）ときは、
 #   中途半端な状態で動き続けず JVM を止める。compose のアプリは restart: "no" のため起き直さず、開発者が原因（ログ・OOMKilled など）を
 #   見てから起動し直す。テストの JVM には足さない。

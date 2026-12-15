@@ -14,7 +14,7 @@
 |---|---|---|
 | メールの本文のテンプレートエンジン | **必須** | java-mustache-processor（Git サブモジュールとして取り込み、Gradle の composite build で組む） |
 | 画面の部品（UI フレームワーク） | **必須** | make-you-chic-ui（React + TypeScript。Git サブモジュールとして取り込み、npm の `file:` の依存として使う） |
-| バックエンド | 推奨（現行） | Java 25、Spring Boot 4.1 系（Spring Security・Spring Data JPA・Flyway）、Gradle（Kotlin DSL） |
+| バックエンド | 推奨（現行） | Java 25、Spring Boot 4.2 系（Spring Security・Spring Data JPA・Flyway）、Gradle（Kotlin DSL） |
 | フロントエンド | 推奨（現行） | React 19、TypeScript 6、Vite 8、react-router 8、i18next |
 | 内部DB | 規範 | H2（組み込み、既定）と PostgreSQL（選べる） |
 | 対象DB（業務データ） | 規範 | MySQL・MariaDB・PostgreSQL |

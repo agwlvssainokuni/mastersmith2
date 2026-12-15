@@ -66,7 +66,7 @@ services:
   # 管理者と読み取りのアカウントのパスワードは、リポジトリの外の一時の環境ファイル（MASTERSMITH_PERF_TARGETDB_ENV_FILE）から読む。
   # ヘルスチェックは TCP で確かめる（初期化の間の仮の起動は TCP を受け付けないため、初期化の終わりを待てる）。
   targetdb-postgres:
-    image: postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
+    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     profiles: [targetdb-postgres]
     # 共有バッファー（既定 128MB は PostgreSQL の既定と同じ値）
     command:
@@ -93,7 +93,7 @@ services:
     restart: "no"
 
   targetdb-mysql:
-    image: mysql:26.10.0@sha256:3819b2b23835c4a73c8b022fafc33c8095c0f81c929a8b7a84613d2fba6c52f5
+    image: mysql:26.10.0@sha256:b2d806b60b499a55279a781a292f057263190c4a769e81cd18af013b31ebee92
     profiles: [targetdb-mysql]
     # バッファープール（既定 128M は MySQL の既定と同じ値）
     command:
@@ -119,7 +119,7 @@ services:
     restart: "no"
 
   targetdb-mariadb:
-    image: mariadb:13.0.2@sha256:f4054da26e3a9dd6c8b5cc97363e544408b15c0fb369d7359c25dc04826eb6e1
+    image: mariadb:13.1.2@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c
     profiles: [targetdb-mariadb]
     # バッファープール（既定 128M は MariaDB の既定と同じ値）
     command:
@@ -147,7 +147,7 @@ services:
   # 使い捨てのアプリのコンテナからだけ SPRING_MAIL_HOST=mailpit・SPRING_MAIL_PORT=1025 で送る（一時の環境ファイルの行は perf/README.md）。
   # PC にポートを公開しない。ボリュームを置かない（コンテナを消すと受けたメールも消える）。外へ中継しない。
   mailpit:
-    image: axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
     profiles: [mail]
     mem_limit: 256m
     restart: "no"

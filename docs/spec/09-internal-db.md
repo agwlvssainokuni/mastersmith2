@@ -8,7 +8,7 @@
 - 食い違いは実装を正とし、最後の「注」にまとめます。
 - 用語:
   - **H2**: 組み込みの H2 Database（ファイル保存）。既定の内部DB。
-  - **PostgreSQL**: 内部DB として選べる PostgreSQL（18 系）。
+  - **PostgreSQL**: 内部DB として選べる PostgreSQL（19 系）。
   - **時刻の型**: `TIMESTAMP WITH TIME ZONE`（PostgreSQL では `timestamptz`）。
   - **UTF-16 単位**: Java の `String.length()` で数える長さ。`VARCHAR(n)` の `n` は、H2・PostgreSQL とも Java の文字数（UTF-16 単位）で収まるかで判断される前提で長さを決めています。
 
@@ -598,7 +598,7 @@ V11・V12 でロールと割り当ての表を足しましたが、`users.admin_
 | `DEFRAG_ALWAYS=TRUE` | DB を閉じるとき（アプリの停止時）にファイルを詰め直す。DSL の本文の履歴を消してもファイルが縮まない問題への手当て。`MASTERSMITH_DB_URL` を上書きするときも H2 なら付ける（PostgreSQL には付けない） |
 | JVM の引数 `-Dh2.compactThreads=1` | 詰め直しのスレッドを1本にする（H2 2.4.240 の複数スレッドの詰め直しの競合を避ける）。コンテナの起動・テストの JVM・E2E の起動で同じにそろえる |
 | 使わないもの | H2 の TCP サーバー・複数のプロセスからの自動の接続（`AUTO_SERVER`）・H2 のコンソール（`spring.h2.console.enabled: false`） |
-| H2 の版 | 現行は 2.4.240。データを引き継ぐクローンは、このファイルを開ける版（同じ 2.4 系を推奨）を使う |
+| H2 の版 | 現行は 2.5.252。データを引き継ぐクローンは、このファイルを開ける版（同じ 2.5 系を推奨）を使う |
 | ファイルの置き場の権限 | コンテナでは専用の利用者（UID 10001）だけが読み書きできる（権限 700） |
 | 使うプロセス | 1つのアプリのインスタンスだけ（単一インスタンスの前提。複数のアプリから同じファイルを開かない） |
 
@@ -608,7 +608,7 @@ V11・V12 でロールと割り当ての表を足しましたが、`users.admin_
 
 | 項目 | 値 |
 |---|---|
-| 対応する版 | PostgreSQL 18 系（現行のイメージは `postgres:18.6`。版とダイジェストは見本の対象DB の PostgreSQL と同じ値にそろえる） |
+| 対応する版 | PostgreSQL 19 系（現行のイメージは `postgres:19.0`。版とダイジェストは見本の対象DB の PostgreSQL と同じ値にそろえる） |
 | 接続先 | `MASTERSMITH_DB_URL=jdbc:postgresql://<ホスト>:5432/<DB 名>`、利用者とパスワードは `MASTERSMITH_DB_USERNAME`・`MASTERSMITH_DB_PASSWORD`（環境変数（`.env`）だけから受け取る） |
 | 接続のたびに流す文 | `SET lock_timeout = '2s'`（接続プールの「接続のたびの文」として、種類が決まった後に設定する。プールが既に始まっている・プールの部品が想定と違うときは起動を止める） |
 | 移行の置き場 | `classpath:db/migration-postgresql` |

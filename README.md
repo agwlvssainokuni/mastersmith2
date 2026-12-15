@@ -102,7 +102,7 @@ docker compose --profile targetdb-postgres ps              # app が healthy、t
 
 ## 内部DB を PostgreSQL にする（任意）
 
-内部DB の既定は組み込みの H2 で、何も設定しなければ今までどおり動きます。PostgreSQL 18 系を使いたいときだけ、compose の profile `internal-db-postgres` で内部DB 用の PostgreSQL（見本の対象DB とは別のコンテナ・別のボリューム）を起動し、アプリの接続先を向けます。
+内部DB の既定は組み込みの H2 で、何も設定しなければ今までどおり動きます。PostgreSQL 19 系を使いたいときだけ、compose の profile `internal-db-postgres` で内部DB 用の PostgreSQL（見本の対象DB とは別のコンテナ・別のボリューム）を起動し、アプリの接続先を向けます。
 
 ```bash
 # .env に6つの設定を入れてから（値は各自で決めてコミットしない。見本は .env.example、手順は docs/internal-db.md）

@@ -35,24 +35,24 @@ public final class TargetDbImages {
     public static final String MYSQL_VERSION = "26.10.0";
 
     /** MySQL のイメージのダイジェスト。 */
-    public static final String MYSQL_DIGEST = "sha256:3819b2b23835c4a73c8b022fafc33c8095c0f81c929a8b7a84613d2fba6c52f5";
+    public static final String MYSQL_DIGEST = "sha256:b2d806b60b499a55279a781a292f057263190c4a769e81cd18af013b31ebee92";
 
     /**
-     * MariaDB の版（13.0 の系列）。長く支援される版（11.8 の系列）に限る決まりを外し、Dependabot の更新を結合テストで確かめて
+     * MariaDB の版（13.1 の系列）。長く支援される版（11.8 の系列）に限る決まりを外し、Dependabot の更新を結合テストで確かめて
      * 上げた（Intent 260928-quality-followup の FR5.2）。
      */
-    public static final String MARIADB_VERSION = "13.0.2";
+    public static final String MARIADB_VERSION = "13.1.2";
 
     /** MariaDB のイメージのダイジェスト。 */
     public static final String MARIADB_DIGEST =
-            "sha256:f4054da26e3a9dd6c8b5cc97363e544408b15c0fb369d7359c25dc04826eb6e1";
+            "sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c";
 
-    /** PostgreSQL の版（18 の系列）。 */
-    public static final String POSTGRES_VERSION = "18.6";
+    /** PostgreSQL の版（19 の系列）。 */
+    public static final String POSTGRES_VERSION = "19.0";
 
     /** PostgreSQL のイメージのダイジェスト。 */
     public static final String POSTGRES_DIGEST =
-            "sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42";
+            "sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e";
 
     private TargetDbImages() {}
 

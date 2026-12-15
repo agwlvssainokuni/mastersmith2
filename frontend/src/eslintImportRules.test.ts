@@ -107,7 +107,7 @@ describe('import restrictions at every depth inside a feature', () => {
   it('applies exactly the rule of the depth of the file, with one more ../ than the depth', async () => {
     for (let depth = 0; depth <= rules.MAX_FEATURE_DEPTH; depth += 1) {
       const filePath = join(FRONTEND_DIR, `src/features/useradmin/${'d/'.repeat(depth)}x.ts`)
-      const config = (await eslint.calculateConfigForFile(filePath)) as {
+      const config = (await eslint.calculateConfigForFile(filePath)) as unknown as {
         rules: Record<string, [unknown, { patterns: { group: string[] }[] }]>
       }
       const group = config.rules['no-restricted-imports'][1].patterns[0].group

@@ -398,7 +398,7 @@ AC:
 - 接続のたびの文は、内部DB の接続プールにだけ当て、対象DB の接続には当てません。
 - H2 の既定の接続先は `jdbc:h2:file:./data/mastersmith;DEFRAG_ALWAYS=TRUE`（コンテナでは作業ディレクトリが `/app` のため `/app/data/mastersmith`）、利用者は `sa`、パスワードは空です。H2 の TCP サーバー・複数のプロセスからの自動の接続（`AUTO_SERVER`）・H2 のコンソールは使いません。
 - `;DEFRAG_ALWAYS=TRUE` は H2 だけの指定で、停止時にファイルを詰め直します（付けないと、DSL の履歴の古い行を消してもファイルが縮まない）。H2 のまま接続先を上書きするときも付けます。PostgreSQL の URL には付けません。
-- PostgreSQL の対応する版は **18 系**です。PostgreSQL の内部DB を使うときの接続先の形は `jdbc:postgresql://<ホスト>:5432/<データベース名>`（compose では `internal-db-postgres:5432`）で、利用者・パスワードは `MASTERSMITH_DB_USERNAME`・`MASTERSMITH_DB_PASSWORD` で渡します。
+- PostgreSQL の対応する版は **19 系**です。PostgreSQL の内部DB を使うときの接続先の形は `jdbc:postgresql://<ホスト>:5432/<データベース名>`（compose では `internal-db-postgres:5432`）で、利用者・パスワードは `MASTERSMITH_DB_USERNAME`・`MASTERSMITH_DB_PASSWORD` で渡します。
 - H2 と PostgreSQL のデータは行き来しません（切り替えても、もう一方のデータは移らない）。
 - 表・列・制約の中身と、2種類の移行の対応は 09-internal-db.md が持ちます。2つの移行の置き場は**同じ名前のファイルを同じ数**持ちます（成果物の確かめ PLT-090 の 9 の段の `verifyPostgresMigrationsInWar`）。
 
@@ -612,7 +612,7 @@ AC:
 | サービス | profile | 役目 | 主な決まり |
 |---|---|---|---|
 | `app` | （既定） | アプリ | 番号は `127.0.0.1:8080` にだけ結ぶ。`.env` を読む（無くてもよい）。`TZ=Asia/Tokyo`。ボリューム `mastersmith-data` を `/app/data` に。CPU の上限 `MASTERSMITH_CONTAINER_CPUS`（既定 4）、メモリの上限 `MASTERSMITH_CONTAINER_MEMORY`（既定 2g）。停止の待ち 45 秒。`restart: "no"`。ログは json-file（10m×3） |
-| `internal-db-postgres` | `internal-db-postgres` | 内部DB 用の PostgreSQL 18 | 番号を PC に開けない（`internal-db-postgres:5432`）。`MASTERSMITH_INTERNAL_DB_POSTGRES_*` を渡す。健全の判定は `pg_isready -h 127.0.0.1`。メモリ 512m。ボリューム `mastersmith-internal-db-postgres`。`app` はこれが健全になるまで起動を待つ（profile を選ばないときは依存が外れる） |
+| `internal-db-postgres` | `internal-db-postgres` | 内部DB 用の PostgreSQL 19 | 番号を PC に開けない（`internal-db-postgres:5432`）。`MASTERSMITH_INTERNAL_DB_POSTGRES_*` を渡す。健全の判定は `pg_isready -h 127.0.0.1`。メモリ 512m。ボリューム `mastersmith-internal-db-postgres`。`app` はこれが健全になるまで起動を待つ（profile を選ばないときは依存が外れる） |
 | `targetdb-postgres`・`targetdb-mysql`・`targetdb-mariadb` | 同じ名前 | 手元で試す対象DB（見本のスキーマ） | 番号を PC に開けない。`.env.targetdb` を読む（アプリのコンテナには渡さない） |
 | `mailpit` | `mail` | 手元でメールを受けて見せるだけの受け手（外へ中継しない） | `127.0.0.1:8025`（画面と API）・`127.0.0.1:1025`（SMTP）。ボリュームを置かない |
 | `otel-collector` | `observability` | 受け取った信号を標準出力に出すだけの OTLP の受け手 | — |
