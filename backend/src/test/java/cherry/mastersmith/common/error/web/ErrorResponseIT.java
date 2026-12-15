@@ -225,5 +225,26 @@ class ErrorResponseIT {
             assertThat(HttpTestClient.json(response))
                     .containsEntry("type", "https://proxy.example.com/api/problems/not-found");
         }
+
+        /**
+         * 信頼する設定でも、標準の {@code Forwarded} は使わず、{@code X-Forwarded-*} の系統だけを読む（2026-12-15。Spring Framework
+         * 7.1 で両方を読む形が削除予定になったときに決めた。両方を読む形では {@code Forwarded} が先に使われる）。
+         */
+        @Test
+        @DisplayName("the standard Forwarded header is not used even when forwarded headers are trusted")
+        void standardForwardedHeaderIgnored() {
+            HttpResponse<String> response = new HttpTestClient(nestedPort)
+                    .get(
+                            "/api/no-such-api",
+                            "Forwarded",
+                            "host=evil.example.com;proto=http",
+                            "X-Forwarded-Host",
+                            "proxy.example.com",
+                            "X-Forwarded-Proto",
+                            "https");
+
+            assertThat(HttpTestClient.json(response))
+                    .containsEntry("type", "https://proxy.example.com/api/problems/not-found");
+        }
     }
 }

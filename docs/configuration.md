@@ -23,7 +23,7 @@
 | `MASTERSMITH_INVITATION_VALIDITY` | `24h` | 招待の有効期限の長さ。1 時間以上で 1 時間で割り切れる長さ（`48h` など。`90m` は起動を止める）。招待メールの「このリンクは N 時間有効です」に同じ時間の数が入る。**長くしすぎない**（上限は置いていない。リンクが漏れたときに使える期間が延びる） |
 | `MASTERSMITH_INVITATION_RETENTION` | `90d` | 終わった招待（完了・取り消し・置き換え）は終わった日時から、期限切れの招待中は有効期限から、この長さを過ぎたら定期の削除で消す。1 日以上で 1 日で割り切れる長さ。監査の記録は消さない |
 | `MASTERSMITH_INVITATION_CLEANUP_CRON` | `0 45 3 * * *` | 招待の定期の削除の時刻（Spring の cron。リフレッシュトークンの削除の 3 時 30 分と重ねない） |
-| `MASTERSMITH_WEB_TRUST_FORWARDED_HEADERS` | `false` | 転送元のヘッダー（`X-Forwarded-*`・`Forwarded`）を信頼するか |
+| `MASTERSMITH_WEB_TRUST_FORWARDED_HEADERS` | `false` | 転送元のヘッダー（`X-Forwarded-For`・`-Proto`・`-Host`・`-Port`）を信頼するか。標準の `Forwarded` と `X-Forwarded-Prefix` は信頼する設定でも使わない |
 | `MASTERSMITH_WEB_MAX_REQUEST_BODY_SIZE` | `1MB` | 要求の本文の大きさの上限（DSL の投入の API を除く。ログインと認可の確かめの後に確かめる。`docs/dsl.md` の「DSL の管理の API」を参照） |
 | `MASTERSMITH_DSL_MAX_SUBMIT_SIZE` | `10MB` | DSL の投入の API（`POST /api/admin/dsl/preview`）だけの要求の本文の上限（10,485,760 バイト） |
 | `MASTERSMITH_DSL_HISTORY_LIMIT` | `20` | DSL の適用の履歴の件数の上限（1 以上）。超えた分は古いものから消す |

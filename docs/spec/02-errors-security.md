@@ -56,7 +56,7 @@ API（`/api/**`）とエラーの転送（`/error`）が返すエラー応答は
 - ベースURL は次の順で決める。
   1. 設定 `MASTERSMITH_WEB_BASE_URL`（`mastersmith.web.base-url`）が空でなければ、その値の前後の空白を除き、末尾の `/` をすべて除いたもの。
   2. 空なら、要求のスキーム（小文字）・ホスト名・ポートから `{scheme}://{host}[:{port}]` を組み立てる。`http` の 80・`https` の 443 はポートを省く。ホスト名が IPv6 のアドレス（`:` を含み `[` で始まらない）なら `[` と `]` で囲む。
-- 転送元のヘッダー（`X-Forwarded-*`・`Forwarded`）は、`SEC-015` で信頼する設定にしたときだけ、スキーム・ホスト・ポートに反映する。既定では使わない。
+- 転送元のヘッダー（`X-Forwarded-Proto`・`X-Forwarded-Host`・`X-Forwarded-Port`）は、`SEC-015` で信頼する設定にしたときだけ、スキーム・ホスト・ポートに反映する。既定では使わない。標準の `Forwarded` ヘッダーは、信頼する設定でも使わない。
 
 **AC**
 
@@ -710,7 +710,7 @@ API の口（メソッドと道の組）は、次の3つのどれか1つの水�
 ### SEC-015 接続元 IP と転送元のヘッダー
 
 - 接続元 IP は、要求の接続元のアドレス（TCP の相手）とする。
-- 転送元のヘッダー（`X-Forwarded-For`・`X-Forwarded-Proto`・`X-Forwarded-Host`・`X-Forwarded-Port`・`Forwarded`）は、設定 `MASTERSMITH_WEB_TRUST_FORWARDED_HEADERS`（`mastersmith.web.trust-forwarded-headers`、既定 `false`）が `true` のときだけ使う。
+- 転送元のヘッダー（`X-Forwarded-For`・`X-Forwarded-Proto`・`X-Forwarded-Host`・`X-Forwarded-Port`）は、設定 `MASTERSMITH_WEB_TRUST_FORWARDED_HEADERS`（`mastersmith.web.trust-forwarded-headers`、既定 `false`）が `true` のときだけ使う。標準の `Forwarded` ヘッダーと `X-Forwarded-Prefix` は、`true` のときも使わない（読むヘッダーを `X-Forwarded-*` の1つの系統に決める）。
   - `true` のときは、すべての処理より先にこれらのヘッダーを要求に反映する（接続元 IP・スキーム・ホスト・ポート）。プロキシの内側からだけ受け付ける配備でだけ `true` にする。
   - `false` のときは、これらのヘッダーを無視する（接続元 IP にも `ERR-002` のベースURL にも使わない）。
 - 接続元 IP は、監査の行（`SEC-020`）に記録する。認証の機能での使い方は `03-auth.md`。

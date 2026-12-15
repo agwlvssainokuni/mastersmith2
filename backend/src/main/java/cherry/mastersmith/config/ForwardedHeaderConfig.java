@@ -23,11 +23,15 @@ import org.springframework.core.Ordered;
 import org.springframework.web.filter.ForwardedHeaderFilter;
 
 /**
- * 転送元のヘッダー（X-Forwarded-*・Forwarded）の扱い（BR5.10、NFR3.8）。
+ * 転送元のヘッダー（X-Forwarded-*）の扱い（BR5.10、NFR3.8）。
  *
  * <p>{@code mastersmith.web.trust-forwarded-headers=true} のときだけ、Spring の {@link ForwardedHeaderFilter} を最初に通る
  * フィルターとして登録し、要求のスキーム・Host・ポート・接続元に反映する。既定では登録せず、転送元のヘッダーは使わない。
  * プロキシの内側からだけ受け付ける配備でだけ有効にする。U2・U3 の接続元IPも同じ方針に乗る。
+ *
+ * <p>読むのは {@code X-Forwarded-For}・{@code -Proto}・{@code -Host}・{@code -Port} の系統だけで、標準の {@code Forwarded} と
+ * {@code X-Forwarded-Prefix} は信頼する設定でも使わない（読むヘッダーを1つの系統に決め、プロキシが消し忘れたもう一方の系統の値を
+ * 信じないため。2026-12-15 に Spring Framework 7.1 で両方を読む既定のコンストラクタが削除予定になったときに決めた）。
  */
 @Configuration(proxyBeanMethods = false)
 public class ForwardedHeaderConfig {
@@ -41,7 +45,7 @@ public class ForwardedHeaderConfig {
     @ConditionalOnBooleanProperty("mastersmith.web.trust-forwarded-headers")
     public FilterRegistrationBean<ForwardedHeaderFilter> forwardedHeaderFilter() {
         FilterRegistrationBean<ForwardedHeaderFilter> registration =
-                new FilterRegistrationBean<>(new ForwardedHeaderFilter());
+                new FilterRegistrationBean<>(new ForwardedHeaderFilter(false));
         registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
         return registration;
     }

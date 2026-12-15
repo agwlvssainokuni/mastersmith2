@@ -171,7 +171,7 @@ AC:
 | 環境変数 | 既定値 | 必須 | 意味 | 詳細 |
 |---|---|---|---|---|
 | `MASTERSMITH_WEB_BASE_URL` | なし | 任意（招待には要る） | ベースURL（例 `http://localhost:8080`）。招待のリンクの元・ログイン／更新／ログアウトの `Origin` の確かめ・エラー応答の `type` の URL の元。http か https の絶対 URL で、問い合わせ・`#`・利用者情報を含めない。無ければ `type` は要求から組み立てる | 02・03・04 |
-| `MASTERSMITH_WEB_TRUST_FORWARDED_HEADERS` | `false` | 任意 | 転送元のヘッダー（`X-Forwarded-*`・`Forwarded`）を信頼するか。`true` のときだけ、要求のスキーム・Host・ポート・接続元にヘッダーの値を使う。プロキシの内側からだけ受け付ける配備でだけ `true` にする | PLT-025 |
+| `MASTERSMITH_WEB_TRUST_FORWARDED_HEADERS` | `false` | 任意 | 転送元のヘッダー（`X-Forwarded-For`・`-Proto`・`-Host`・`-Port`）を信頼するか。`true` のときだけ、要求のスキーム・Host・ポート・接続元にヘッダーの値を使う（標準の `Forwarded` と `X-Forwarded-Prefix` は使わない）。プロキシの内側からだけ受け付ける配備でだけ `true` にする | PLT-025 |
 | `MASTERSMITH_WEB_MAX_REQUEST_BODY_SIZE` | `1MB` | 任意 | 要求の本文の大きさの上限（DSL の投入の API を除く）。超えたら 413 | 02 |
 | `MASTERSMITH_HEALTH_DB_TIMEOUT` | `2s` | 任意 | ヘルスチェックの内部DB の確認の制限時間 | PLT-050 |
 | `MASTERSMITH_DB_URL` | `jdbc:h2:file:./data/mastersmith;DEFRAG_ALWAYS=TRUE` | 任意 | 内部DB の接続先（JDBC の URL）。先頭で種類を決める（PLT-040）。コンテナでは `/app/data/mastersmith` | PLT-040 |
@@ -310,7 +310,8 @@ AC:
 
 ### PLT-025 転送元のヘッダー
 
-- `MASTERSMITH_WEB_TRUST_FORWARDED_HEADERS=true` のときだけ、`X-Forwarded-*`・`Forwarded` を、ほかのどのフィルターよりも先に要求へ反映します（スキーム・Host・ポート・接続元の IP）。既定（`false`）では、これらのヘッダーを無視します。
+- `MASTERSMITH_WEB_TRUST_FORWARDED_HEADERS=true` のときだけ、`X-Forwarded-For`・`X-Forwarded-Proto`・`X-Forwarded-Host`・`X-Forwarded-Port` を、ほかのどのフィルターよりも先に要求へ反映します（スキーム・Host・ポート・接続元の IP）。既定（`false`）では、これらのヘッダーを無視します。
+- 標準の `Forwarded` ヘッダーと `X-Forwarded-Prefix` は、`true` のときも使いません（読むヘッダーを1つの系統に決め、プロキシが消し忘れたもう一方の系統の値を信じないため。2026-12-15 に Spring Framework 7.1 で両方を読む形が削除予定になったときに決めた）。
 - 接続元の IP（監査・ログに使う）も、この設定に従います。
 
 AC:
@@ -319,6 +320,7 @@ AC:
 |---|---|---|
 | `false`（既定） | `X-Forwarded-Host: evil.example.com` を付けて誤りを起こす | エラー応答の `type` の URL は要求の Host（または `MASTERSMITH_WEB_BASE_URL`）から作られ、`evil.example.com` を含まない |
 | `true` | `X-Forwarded-Proto: https`・`X-Forwarded-Host: app.example.com` | 要求のスキームと Host にその値が使われる |
+| `true` | `Forwarded: host=evil.example.com;proto=http` と、`X-Forwarded-Proto: https`・`X-Forwarded-Host: app.example.com` | `Forwarded` は使われず、`X-Forwarded-*` の値が使われる |
 
 ---
 

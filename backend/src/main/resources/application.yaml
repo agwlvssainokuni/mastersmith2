@@ -19,7 +19,8 @@ mastersmith:
   web:
     # エラー応答の type の URL の元になるベースURL（例: https://example.com）。無ければ要求から組み立てる。
     base-url: ${MASTERSMITH_WEB_BASE_URL:}
-    # 転送元のヘッダー（X-Forwarded-*・Forwarded）を信頼するか。プロキシの内側からだけ受け付ける配備でだけ true にする。
+    # 転送元のヘッダー（X-Forwarded-*。標準の Forwarded と X-Forwarded-Prefix は使わない）を信頼するか。
+    # プロキシの内側からだけ受け付ける配備でだけ true にする。
     trust-forwarded-headers: ${MASTERSMITH_WEB_TRUST_FORWARDED_HEADERS:false}
     # 要求の本文の大きさの上限
     max-request-body-size: ${MASTERSMITH_WEB_MAX_REQUEST_BODY_SIZE:1MB}
