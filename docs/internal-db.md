@@ -109,6 +109,35 @@ docker compose start app
   H2 の `scripts/count-db-copy.mjs`（下の「内部DBの複写を数える」）は H2 の複写だけを数え、PostgreSQL には使えません。
 - **配備の戻し**: 配備の前に複写を取っておき、データが壊れたとき・移行が途中で失敗したときだけ、上の戻しを行います（`docs/deployment.md` の「戻し方」。スキーマは前進のみで戻しません）。
 
+## PostgreSQL の内部DB の大きな版を上げる（例: 18 → 19）
+
+PostgreSQL のイメージ（18 以降）は、データを大きな版ごとの場所（`/var/lib/postgresql/<大きな版>/docker`）に置きます。ボリュームは `/var/lib/postgresql` に付けているため、`compose.yaml` のイメージを新しい大きな版に変えてコンテナを作り直すと、新しい版のコンテナは、同じボリュームに前の大きな版のデータ（`/var/lib/postgresql/18/docker` など）があることを見つけて、**起動を拒みます**（ログに `there appears to be PostgreSQL data in` と出て止まる）。PostgreSQL が健全にならないため、アプリも起動しません。データは消えません。
+
+そのため、イメージの大きな版を上げた版のアプリを起動する**前に**、次の手順でデータを移します。複写を取ってボリュームを作り直し、新しい版の空のデータベースに流し込みます（2026-12-15 に 18.6 から 19.0 へ上げた。上げる前の版のアプリと PostgreSQL のコンテナが動いている状態から始める）。
+
+```bash
+# 1. アプリを止め、動いている前の大きな版のコンテナで複写を取る（上の「バックアップと戻し」と同じ）
+docker compose stop app
+mkdir -p ~/.mastersmith-backup && chmod 700 ~/.mastersmith-backup
+(umask 077 && docker compose --profile internal-db-postgres exec -T internal-db-postgres \
+  sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > ~/.mastersmith-backup/mastersmith-pg-$(date +%Y%m%d%H%M).dump)
+ls -l ~/.mastersmith-backup/     # 複写ができたことを確かめる（できていなければ先へ進まない）
+# 2. 件数を控える（上の「戻した後の確かめ」の psql の件数を、ここで1回流す）
+# 3. コンテナとボリュームを消す（前の大きな版のデータが消える。元に戻すには 1 の複写を使う）
+docker compose --profile internal-db-postgres rm -sf internal-db-postgres
+docker volume rm mastersmith_mastersmith-internal-db-postgres
+# 4. 新しい大きな版のイメージで作り直す（空のデータベースが、.env の利用者・パスワード・データベース名で作られる）
+docker compose --profile internal-db-postgres up -d --no-deps --wait internal-db-postgres
+# 5. 空のデータベースに複写を流し込む（空なので --clean --if-exists は付けない。新しい版の pg_restore は前の版の複写を読める）
+docker compose --profile internal-db-postgres exec -T internal-db-postgres \
+  sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < ~/.mastersmith-backup/<1 で取った複写のファイル>
+# 6. 件数を 2 の値と並べて一致を確かめてから、新しい版のアプリを起動する（docs/deployment.md の手順）
+```
+
+- **戻す（前の版へ）**: 前の版のアプリ（前の `compose.yaml`）へ戻すときも、前の大きな版のコンテナは新しい大きな版のデータを見つけて起動を拒みます。3〜5 と同じく、コンテナとボリュームを消して前の大きな版で作り直し、1 で取った複写を流し込みます。上げた後の記録（利用者・ロール・DSL・監査の行など）は失われます。
+- **複写を消さない**: 1 の複写は、新しい大きな版で動くことを確かめ、戻すことが無くなるまで残します（前の大きな版のデータは、3 でボリュームと一緒に消えているため）。
+- **見本の対象DB（`targetdb-postgres`）**: 中身は `docker/targetdb/postgres` の初期化の台本で作る見本のデータのため、移す手順は要りません。コンテナとボリューム（`mastersmith_mastersmith-targetdb-postgres`）を消してから起動し直すと、新しい大きな版で見本のデータが作り直されます。
+
 ## H2 のときだけの運用
 
 次の 5 つは、内部DB が組み込みの H2 のときだけの運用です。PostgreSQL の内部DB には当たりません（PostgreSQL は上の節の手順で、バックアップは `pg_dump`、ファイルの詰め直しは要りません）。
