@@ -58,8 +58,9 @@ import org.springframework.test.context.DynamicPropertySource;
  * 結合テスト（Intent 260930-user-admin の U3、{@code security-design.md} 7.2 の E1、{@code infrastructure-specification.md} 6.2、
  * NFR3.1・NFR3.4）。
  *
- * <p>別の接続（{@link RowLockHolder}）で行を持ち続けて上限切れを起こし、1つの Spring の文脈の中で、{@code cherry.mastersmith} の
- * ロガーを TRACE（メソッドの呼び出しの追跡が有効）にした場合と既定の INFO の場合の両方で確かめる。
+ * <p>別の接続（{@link RowLockHolder}）で行を持ち続けて上限切れを起こし、{@code cherry.mastersmith} のロガーを TRACE（メソッドの
+ * 呼び出しの追跡が有効）にして確かめる。TRACE の出力は既定の INFO で出る行をすべて含み、本体にログの水準で分かれる経路は無いため、
+ * INFO の場合は別に流さない。
  *
  * <ul>
  *   <li>実在の利用者のログイン（ロックの状態の行の排他の読み取り E1）
@@ -200,15 +201,5 @@ class AuthLockTimeoutLeakIT {
         assertNoLeak(run);
         assertThat(run.logs()).as("メソッドの呼び出しの追跡が有効").contains("ENTER LoginService#login");
         assertThat(run.logs()).contains("EXCEPTION LoginAttemptStateRepository#lockForUpdate");
-    }
-
-    @Test
-    @DisplayName(
-            "with the default INFO level, lock timeouts of login, dummy-row login and token refresh leak no row value")
-    void infoLevel(CapturedOutput output) throws Exception {
-        Run run = run(output);
-
-        assertNoLeak(run);
-        assertThat(run.logs()).doesNotContain("ENTER ");
     }
 }

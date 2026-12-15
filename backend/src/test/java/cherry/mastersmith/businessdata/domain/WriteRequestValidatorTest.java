@@ -236,9 +236,6 @@ class WriteRequestValidatorTest {
             assertThat(errors(validate(WriteOperation.UPDATE, Map.of("id", "1"), one(name, "x"))))
                     .containsExactly(new BusinessDataFieldError("", BusinessDataFieldErrorReason.NOT_ALLOWED));
         }
-        assertThat(errors(validate(WriteOperation.CREATE, Map.of(), required("ro", "x"))))
-                .as("DSL にある名前（書けないカラム）は従来どおり名前を返す")
-                .containsExactly(new BusinessDataFieldError("ro", BusinessDataFieldErrorReason.NOT_ALLOWED));
     }
 
     @Test
@@ -262,7 +259,6 @@ class WriteRequestValidatorTest {
         assertThat(updateValue("price", "1.230").column()).as("末尾の 0 は桁に数えない").isEqualTo("price");
         assertThat(updateError("price", "1.234")).isEqualTo(BusinessDataFieldErrorReason.TOO_MANY_DIGITS);
         assertThat(updateError("price", "1000.00")).isEqualTo(BusinessDataFieldErrorReason.TOO_MANY_DIGITS);
-        assertThat(updateError("price", "1234.5")).isEqualTo(BusinessDataFieldErrorReason.TOO_MANY_DIGITS);
         assertThat(updateError("price", "-0.01")).isEqualTo(BusinessDataFieldErrorReason.OUT_OF_RANGE);
         assertThat(updateError("price", "1e3")).isEqualTo(BusinessDataFieldErrorReason.INVALID_VALUE);
     }

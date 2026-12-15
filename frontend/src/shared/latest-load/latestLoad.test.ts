@@ -19,12 +19,6 @@ import { describe, expect, it } from 'vitest'
 import { createLatestLoad } from './latestLoad'
 
 describe('createLatestLoad', () => {
-  it('treats the generation just begun as the latest', () => {
-    const load = createLatestLoad()
-    const first = load.begin()
-    expect(load.isLatest(first)).toBe(true)
-  })
-
   it('makes an earlier generation stale once a newer load begins', () => {
     const load = createLatestLoad()
     const first = load.begin()

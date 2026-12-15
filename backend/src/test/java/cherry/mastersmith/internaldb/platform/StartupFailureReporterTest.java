@@ -55,8 +55,7 @@ class StartupFailureReporterTest {
                 Arguments.of("28000", StartupFailureKind.CONNECTION_FAILED),
                 Arguments.of("3D000", StartupFailureKind.CONNECTION_FAILED),
                 Arguments.of("55P03", StartupFailureKind.MIGRATION_FAILED),
-                Arguments.of("42P07", StartupFailureKind.UNKNOWN),
-                Arguments.of("XX000", StartupFailureKind.UNKNOWN));
+                Arguments.of("42P07", StartupFailureKind.UNKNOWN));
     }
 
     @ParameterizedTest(name = "[{index}] SQLState {0} is {1}")

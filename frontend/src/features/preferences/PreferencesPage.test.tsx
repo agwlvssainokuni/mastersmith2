@@ -21,7 +21,7 @@
 // （呼び出しは本物へそのまま渡す）。
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { installFakeColorScheme } from '../../app/display-settings/testing/fakeColorScheme'
 import type { UserDisplaySettings } from '../../app/display-settings/displaySettingsTypes'
@@ -44,7 +44,11 @@ import {
   type FakeAnswer,
   type FakeServer,
 } from './testing/fixtures'
-import { renderPreferencesApp, type PreferencesTestAuth } from './testing/renderPreferences'
+import {
+  preloadPreferencesScreens,
+  renderPreferencesApp,
+  type PreferencesTestAuth,
+} from './testing/renderPreferences'
 
 /** 手伝いに渡すログインの機能の部品（手伝いは auth を直接読まない） */
 const AUTH: PreferencesTestAuth = {
@@ -81,6 +85,8 @@ const PUT = `PUT ${ME_PREFERENCES_PATH}`
 const CONSOLE_METHODS = ['log', 'info', 'warn', 'error', 'debug'] as const
 
 let consoleSpies: ReturnType<typeof vi.spyOn>[] = []
+
+beforeAll(preloadPreferencesScreens)
 
 beforeEach(() => {
   resetDisplayTestState()
@@ -438,7 +444,6 @@ describe('PreferencesPage saving (W7・W8)', () => {
     const user = userEvent.setup()
     const failures: FakeAnswer[] = [
       problemResponse(400, 'MALFORMED_REQUEST'),
-      problemResponse(500, 'INTERNAL_ERROR'),
       new Error('offline'),
       jsonResponse(200, { ...NAMED_PREFERENCES, fontSize: 'xl' }),
     ]

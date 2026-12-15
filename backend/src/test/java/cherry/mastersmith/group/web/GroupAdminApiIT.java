@@ -225,8 +225,7 @@ class GroupAdminApiIT {
     }
 
     @Test
-    @DisplayName(
-            "member rules: repeated add and removing a non-member are no change, unknown or missing users are refused")
+    @DisplayName("member rules: repeated add and removing a non-member are no change, a body without a user is refused")
     void memberRules() {
         long groupId = created(GroupFixtures.uniqueName("メンバー"));
         Actor user = actors.user("営業 次郎");
@@ -234,8 +233,6 @@ class GroupAdminApiIT {
                 .isEqualTo(204);
 
         assertCode(api.addMember(admin.token(), groupId, user.userId()), 409, "GROUP_NO_CHANGE");
-        assertCode(api.removeMember(admin.token(), groupId, Long.MAX_VALUE), 409, "GROUP_NO_CHANGE");
-        assertCode(api.addMember(admin.token(), groupId, Long.MAX_VALUE), 404, "USER_NOT_FOUND");
         HttpResponse<String> missing = api.addMemberJson(admin.token(), groupId, "{}");
         assertCode(missing, 400, "VALIDATION_FAILED");
         assertThat(json(missing))

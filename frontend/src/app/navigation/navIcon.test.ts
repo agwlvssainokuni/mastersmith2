@@ -31,10 +31,6 @@ describe('resolveItemIcon', () => {
     expect(resolveItemIcon({ icon: 'list', tableKind: 'VIEW', navigable: true })).toBe('view')
   })
 
-  it('treats an icon of list as unspecified (D13)', () => {
-    expect(resolveItemIcon({ icon: 'list', tableKind: 'VIEW', navigable: true })).toBe('view')
-  })
-
   it('step 3: uses folder for an item that cannot be opened and has no kind', () => {
     expect(resolveItemIcon({ icon: 'list', tableKind: null, navigable: false })).toBe('folder')
   })

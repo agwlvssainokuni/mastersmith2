@@ -60,7 +60,7 @@
 11. InvitationCleanupJob（招待の定期の削除）と削除の問い合わせ（11 列）
 12. 部品（トークンの発行・問題の種類の一覧・操作の名前）（3 列）
 13. 招待の発行（InvitationService.invite・`POST /api/admin/invitations`）：入力・設定・登録済み・招待中（19 列）
-14. 招待の発行（InvitationService.invite・`POST /api/admin/invitations`）：置き換え・同時の招待・送信の最中の接続（8 列）
+14. 招待の発行（InvitationService.invite・`POST /api/admin/invitations`）：置き換え・同時の招待・送信の最中の接続（7 列）
 15. 招待の一覧（InvitationService.list・`GET /api/admin/invitations`・一覧の問い合わせ）（14 列）
 16. 送り直しと取り消し（InvitationService.resend・cancel・`POST .../{id}/resend`・`DELETE .../{id}`）（11 列）
 17. 招待の管理の API の認可（2 列）
@@ -71,23 +71,24 @@
 22. 招待中の人の認証（InvitedPersonAuthenticationIT）（4 列）
 23. 招待と登録の監査（InvitationAuditIT・InvitationAuditWriteFailureIT）（9 列）
 24. 招待と登録の秘密の漏れ（InvitationSecretLeakIT#noSecretLeaks）（1 列）
-25. 招待の行の排他の読み取り（InvitationLockQueriesImpl と上限切れ）（12 列）
+25. 招待の行の排他の読み取り（InvitationLockQueriesImpl と上限切れ）（11 列）
 26. 招待の DB アクセスと表（InvitationRepositoryIT#reads・InvitationSchemaIT）（5 列）
 27. 招待から登録・ログインまでの代表の流れ（2 列）
 28. 招待の機能の境界（InvitationBoundaryArchitectureTest）（6 列）
 
 ## 重複候補の要約
 
-この PCL 全体（28 枚の表・275 列）で、変換メモに「重複候補」として挙げた組は 49 件です（「重複ではない」と判断したものを除く）。目立つものは次のとおりです。
+この PCL 全体（28 枚の表・273 列）で、変換メモに「重複候補」として挙げた組は 49 件です（「重複ではない」と判断したものを除く）。段3（重複を消す）では、漏れの確かめの INFO の回の2つ（3. と 8.）を消しました（合わせて 2 列）。ほかの候補は、まとめる候補か、層の価値がある組のため残しました。目立つものは次のとおりです。
 
 1. 同じ層で一方が他方の一部: `InvitationMailIT#lineBreakRecipient` は `InvitationAdminApiIT#inputErrors` の CRLF の回（400・行もメールも増えない）の一部。まとめる候補（メールが届かない確かめは残す）。
 2. 同じ層で同じ組の境目: `InvitationCleanupIT#endedBoundary`・`#expiredPendingBoundary`・`#resentRowIsKept` と `InvitationRepositoryIT#deleteEnded`・`#deleteExpiredPending`（境目ちょうど・1 マイクロ秒後・送り直した行）。境目の確かめを片方に寄せる候補。
-3. 同じ準備の作り直し: `InvitationConcurrencyIT#onlyOneIsCreated` と `InvitationUniqueViolationSecretLeakIT#infoLevel`・`#traceLevel`（同じアドレスへの同時の招待で1件が招待・1件が招待中）。結果の確かめをどちらかに寄せる候補（SecretLeakIT は決まりで必要なため残す）。
+3. 同じ準備の作り直し: `InvitationConcurrencyIT#onlyOneIsCreated` と `InvitationUniqueViolationSecretLeakIT#traceLevel`（同じアドレスへの同時の招待で1件が招待・1件が招待中）。結果の確かめをどちらかに寄せる候補（SecretLeakIT は決まりで必要なため残す）。段3で、同じクラスの `#infoLevel` を消した（本体にログの水準で分かれる経路は無く、TRACE の出力は INFO の行をすべて含む）。
 4. 同じ層で同じ組: `InvitationSendResultIT#pendingIsShownAsFailed` と `InvitationAdminApiIT#listFlags`（PENDING を FAILED と見せる）。`InvitationServiceTest#listRows`（ページ 3）と `InvitationAdminApiIT#listing`（ページ 3）。`RegistrationApiIT#verifyValid`（一致しない 43 文字）と `RegistrationPublicScopeIT#postsArePublic`。
 5. 同じ Unit の層の重なり: `InvitationServiceSupportTest#issuer`・`#catalog` と `InvitationTokenTest#generated`・`#distinctAndStable`、`InvitationDomainValuesTest#problemTypes`。
 6. 下の層と同じ境界の繰り返し: `RegistrationApiIT#rejectionsAreIdentical` の 42 文字・44 文字・使えない文字の3回（`InvitationTokenTest` の境界と同じ。API では1回に絞る候補）。
 7. 層の違う同じ組（価値ありと判断）: `InvitationServiceTest` と `InvitationAdminApiIT`、`RegistrationServiceTest` と `RegistrationApiIT`・`RegistrationRollbackIT` の多く。IT は実際の DB・Spring の配線・応答の形を見る。
-8. 決まりで必要なため消さない組: `InvitationFlowIT` と `PgInvitationFlowIT`、`RegistrationPublicScopeIT` と `PgInvitationFlowIT#unknownTokenIsRejected`（[Pg-IT]）、`InvitationLockTimeoutLeakIT` の TRACE と INFO。
+8. 決まりで必要なため消さない組: `InvitationFlowIT` と `PgInvitationFlowIT`、`RegistrationPublicScopeIT` と `PgInvitationFlowIT#unknownTokenIsRejected`（[Pg-IT]）、`InvitationLockTimeoutLeakIT` の TRACE。同じクラスの INFO（`#infoLevel`）は段3で消した（3. と同じ理由）。
+9. 残した: `InvitationBoundaryArchitectureTest#transactionsOnlyInService`（全体の `ArchitectureTest` は service の外の `@Transactional` だけを禁じ、招待の機能の中では service の中の注釈も禁じて `TransactionTemplate` を service に限るこちらの方が厳しい。全体の規則に含まれないため）。
 
 ## 表
 
@@ -781,45 +782,44 @@
 ### 招待の発行（InvitationService.invite・`POST /api/admin/invitations`）：置き換え・同時の招待・送信の最中の接続
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[経路]** | | | | | | | | |
-| IN | IN-1.1 | └ 業務処理を直接呼ぶ（DB・送信は差し替え） | ◯ | ◯ | ◯ | ◯ | | | | |
-| IN | IN-1.2 | └ 業務処理を直接呼ぶ（実際の DB と SMTP の受け手・既定の INFO） | | | | | ◯ | ◯ | | |
-| IN | IN-1.3 | └ API（応答しない SMTP の受け手） | | | | | | | | ◯ |
-| IN | IN-1.4 | └ 業務処理を直接呼ぶ（実際の DB と SMTP の受け手・TRACE） | | | | | | | ◯ | |
-| IN | IN-2 | **[同じアドレスの招待中]** | | | | | | | | |
-| IN | IN-2.1 | └ 期限切れの招待中がある | ◯ | | | | | | | |
-| IN | IN-2.2 | └ 無い（保存で招待中の一意の違反、勝った行がある） | | ◯ | | | | | | |
-| IN | IN-2.3 | └ 無い（保存で招待中の一意の違反、勝った行が消えている） | | | ◯ | | | | | |
-| IN | IN-2.4 | └ 無い（保存でほかの一意の違反） | | | | ◯ | | | | |
-| IN | IN-2.5 | └ 2つの要求を待ち合わせで同時に追記する | | | | | ◯ | ◯ | ◯ | |
-| IN | IN-2.6 | └ 無い | | | | | | | | ◯ |
-| IN | IN-3 | **[送信]** | | | | | | | | |
-| IN | IN-3.1 | └ 送信の部品が REJECTED を返す | ◯ | | | | | | | |
-| IN | IN-3.2 | └ 受け手が接続を受け付けて応答しない（読み取りの時間切れ 5 秒） | | | | | | | | ◯ |
-| OU | OU-1 | **[結果]** | | | | | | | | |
-| OU | OU-1.1 | └ 期限切れの招待中は REPLACED になり、終わった時刻が今 | ◯ | | | | | | | |
-| OU | OU-1.2 | └ Invited（新しい ID・送信の結果 FAILED・招待した人の名前・期限・期限切れでない） | ◯ | | | | | | | |
-| OU | OU-1.3 | └ AlreadyPending（勝った行の ID とページ 1） | | ◯ | | | ◯ | ◯ | ◯ | |
-| OU | OU-1.4 | └ 1回だけやり直し、それでも勝った行が無ければ IllegalStateException（保存は合わせて3回） | | | ◯ | | | | | |
-| OU | OU-1.5 | └ ほかの違反は同じ例外のまま投げる | | | | ◯ | | | | |
-| OU | OU-1.6 | └ 招待中の違反の見分けは厳密（素の例外は違反と見なさない） | | | | ◯ | | | | |
-| OU | OU-1.7 | └ 1件は Invited | | | | | ◯ | ◯ | ◯ | |
-| OU | OU-1.8 | └ 201 で sendResult が FAILED | | | | | | | | ◯ |
-| OU | OU-2 | **[順と副作用]** | | | | | | | | |
-| OU | OU-2.1 | └ 古い行の保存 → 新しい行の保存 → 発行の出来事 → 送信 → 送信の結果の記録の順 | ◯ | | | | | | | |
-| OU | OU-2.2 | └ 送信・出来事を呼ばない | | ◯ | ◯ | | | | | |
-| OU | OU-2.3 | └ 行は1件、メールは1通、発行の監査は1件 | | | | | ◯ | | | |
-| OU | OU-3 | **[接続]** | | | | | | | | |
-| OU | OU-3.1 | └ 送信の最中に接続プールの使用中の数が 0 | | | | | | | | ◯ |
-| OU | OU-3.2 | └ 一覧の API が送信の時間切れを待たずに 200 を返す | | | | | | | | ◯ |
-| OU | OU-3.3 | └ 送信の後も使用中の数が 0 | | | | | | | | ◯ |
-| OU | OU-4 | **[漏れ]** | | | | | | | | |
-| OU | OU-4.1 | └ ログにアドレス（大文字・小文字とも）と H2 の違反の文の目印が出ない | | | | | | ◯ | ◯ | |
-| OU | OU-4.2 | └ 監査の行（勝った側）があり、アドレスと違反の文が無い | | | | | | ◯ | ◯ | |
-| OU | OU-4.3 | └ 追跡（ENTER）が出ない | | | | | | ◯ | | |
-| OU | OU-4.4 | └ 追跡（ENTER InvitationService#invite）が出る | | | | | | | ◯ | |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[経路]** | | | | | | | |
+| IN | IN-1.1 | └ 業務処理を直接呼ぶ（DB・送信は差し替え） | ◯ | ◯ | ◯ | ◯ | | | |
+| IN | IN-1.2 | └ 業務処理を直接呼ぶ（実際の DB と SMTP の受け手・既定の INFO） | | | | | ◯ | | |
+| IN | IN-1.3 | └ API（応答しない SMTP の受け手） | | | | | | | ◯ |
+| IN | IN-1.4 | └ 業務処理を直接呼ぶ（実際の DB と SMTP の受け手・TRACE） | | | | | | ◯ | |
+| IN | IN-2 | **[同じアドレスの招待中]** | | | | | | | |
+| IN | IN-2.1 | └ 期限切れの招待中がある | ◯ | | | | | | |
+| IN | IN-2.2 | └ 無い（保存で招待中の一意の違反、勝った行がある） | | ◯ | | | | | |
+| IN | IN-2.3 | └ 無い（保存で招待中の一意の違反、勝った行が消えている） | | | ◯ | | | | |
+| IN | IN-2.4 | └ 無い（保存でほかの一意の違反） | | | | ◯ | | | |
+| IN | IN-2.5 | └ 2つの要求を待ち合わせで同時に追記する | | | | | ◯ | ◯ | |
+| IN | IN-2.6 | └ 無い | | | | | | | ◯ |
+| IN | IN-3 | **[送信]** | | | | | | | |
+| IN | IN-3.1 | └ 送信の部品が REJECTED を返す | ◯ | | | | | | |
+| IN | IN-3.2 | └ 受け手が接続を受け付けて応答しない（読み取りの時間切れ 5 秒） | | | | | | | ◯ |
+| OU | OU-1 | **[結果]** | | | | | | | |
+| OU | OU-1.1 | └ 期限切れの招待中は REPLACED になり、終わった時刻が今 | ◯ | | | | | | |
+| OU | OU-1.2 | └ Invited（新しい ID・送信の結果 FAILED・招待した人の名前・期限・期限切れでない） | ◯ | | | | | | |
+| OU | OU-1.3 | └ AlreadyPending（勝った行の ID とページ 1） | | ◯ | | | ◯ | ◯ | |
+| OU | OU-1.4 | └ 1回だけやり直し、それでも勝った行が無ければ IllegalStateException（保存は合わせて3回） | | | ◯ | | | | |
+| OU | OU-1.5 | └ ほかの違反は同じ例外のまま投げる | | | | ◯ | | | |
+| OU | OU-1.6 | └ 招待中の違反の見分けは厳密（素の例外は違反と見なさない） | | | | ◯ | | | |
+| OU | OU-1.7 | └ 1件は Invited | | | | | ◯ | ◯ | |
+| OU | OU-1.8 | └ 201 で sendResult が FAILED | | | | | | | ◯ |
+| OU | OU-2 | **[順と副作用]** | | | | | | | |
+| OU | OU-2.1 | └ 古い行の保存 → 新しい行の保存 → 発行の出来事 → 送信 → 送信の結果の記録の順 | ◯ | | | | | | |
+| OU | OU-2.2 | └ 送信・出来事を呼ばない | | ◯ | ◯ | | | | |
+| OU | OU-2.3 | └ 行は1件、メールは1通、発行の監査は1件 | | | | | ◯ | | |
+| OU | OU-3 | **[接続]** | | | | | | | |
+| OU | OU-3.1 | └ 送信の最中に接続プールの使用中の数が 0 | | | | | | | ◯ |
+| OU | OU-3.2 | └ 一覧の API が送信の時間切れを待たずに 200 を返す | | | | | | | ◯ |
+| OU | OU-3.3 | └ 送信の後も使用中の数が 0 | | | | | | | ◯ |
+| OU | OU-4 | **[漏れ]** | | | | | | | |
+| OU | OU-4.1 | └ ログにアドレス（大文字・小文字とも）と H2 の違反の文の目印が出ない | | | | | | ◯ | |
+| OU | OU-4.2 | └ 監査の行（勝った側）があり、アドレスと違反の文が無い | | | | | | ◯ | |
+| OU | OU-4.4 | └ 追跡（ENTER InvitationService#invite）が出る | | | | | | ◯ | |
 
 #### 2. 列とテストの対応表
 - C01: `InvitationServiceTest#replacesExpired` [Unit]
@@ -827,12 +827,12 @@
 - C03: `InvitationServiceTest#uniqueViolation`（2回目。勝った行が消えている） [Unit]
 - C04: `InvitationServiceTest#otherViolations` [Unit]
 - C05: `InvitationConcurrencyIT#onlyOneIsCreated` [IT]
-- C06: `InvitationUniqueViolationSecretLeakIT#infoLevel` [IT]
 - C07: `InvitationUniqueViolationSecretLeakIT#traceLevel` [IT]
 - C08: `InvitationSendConnectionIT#noConnectionDuringSend` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05・C06・C07 は同じ IN（待ち合わせで同時に同じアドレスを招待する）で、OU-1.3・OU-1.7（1件が招待・1件が招待中）が重なる。C06・C07 は漏れの確かめのために同じ重なりを作り直しており、C05 の結果の確かめは C06・C07 の前置きと同じ。C05 は行・メール・監査の件数を数える点が独自のため、C05 の件数の確かめを C06 に寄せて C05 を消すか、C06・C07 から結果の確かめを外す、のどちらかでまとめる候補（同じ IT の層）。`SecretLeakIT` の類は決まりで必要なため、C06・C07 は残す。
+- 消した: C06（`InvitationUniqueViolationSecretLeakIT#infoLevel`。既定の INFO で同じ重なりを作る）（残す側は C07）。本体にログの水準で分かれる経路は無く、`cherry.mastersmith` を TRACE にしても Hibernate のロガーの水準は変わらないため、C07 の出力は INFO で出る行をすべて含み、同じ確かめ（1件が招待・1件が招待中、ログと監査の行にメールアドレスと違反の文が出ない）をする。C06 だけが見ていた「追跡の行が出ない」は既定の水準の確かめで、漏れの確かめではない。
+- 重複候補: C05・C07 は同じ IN（待ち合わせで同時に同じアドレスを招待する）で、OU-1.3・OU-1.7（1件が招待・1件が招待中）が重なる。C07 は漏れの確かめのために同じ重なりを作り直しており、C05 の結果の確かめは C07 の前置きと同じ。C05 は行・メール・監査の件数を数える点が独自のため、C05 の件数の確かめを C07 に寄せて C05 を消すか、C07 から結果の確かめを外す、のどちらかでまとめる候補（同じ IT の層）。`SecretLeakIT` の類は決まりで必要なため、C07 は残す。
 - 重複候補: C02（Unit）と C05（IT）は「一意の違反で勝った行の ID を返す」が重なる。C05 は実際の生成列の一意の制約を通すため価値あり。
 - 置き換えのとき監査が新しい招待の1件だけになることは、監査の表（`InvitationAuditIT#notRecorded`）で見る。
 
@@ -1324,50 +1324,48 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: OU-2.2 は招待の発行の表の C19（`InvitationAdminApiIT#createsAndLists` の応答にトークンが出ない）と重なる。こちらは機能の `SecretLeakIT` で決まりで必要なため、まとめる場合は `createsAndLists` の側の確かめを外す候補（小さい）。
 - 送信の失敗の漏れ（`InvitationSecretLeakIT#sendFailureLeaksNothing`）は送信の失敗の表の C09 で見る。
-- 招待中の一意の違反の漏れ（`InvitationUniqueViolationSecretLeakIT`）は招待の発行の表（置き換え・同時の招待）で見る。
+- 招待中の一意の違反の漏れ（`InvitationUniqueViolationSecretLeakIT#traceLevel`）は招待の発行の表（置き換え・同時の招待）で見る。
 
 ### 招待の行の排他の読み取り（InvitationLockQueriesImpl と上限切れ）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[経路]** | | | | | | | | | | | | |
-| IN | IN-1.1 | └ 断片の実装を直接呼ぶ（EntityManager は差し替え。3つのメソッド） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | | | | |
-| IN | IN-1.2 | └ 断片の実装（アドレスと状態で読む1つ） | | | | | | | | ◯ | | | | |
-| IN | IN-1.3 | └ 断片の実装（ID で読む1つ） | | | | | | | | | ◯ | | | |
-| IN | IN-1.4 | └ DB アクセス（実際の DB。3つの排他つきの読み取り） | | | | | | | | | | ◯ | | |
-| IN | IN-1.5 | └ API の招待・送り直し・取り消し・登録の完了（実際の DB） | | | | | | | | | | | ◯ | ◯ |
-| IN | IN-2 | **[読み取りの結果]** | | | | | | | | | | | | |
-| IN | IN-2.1 | └ LockTimeoutException | ◯ | | | | | | | | | | | |
-| IN | IN-2.2 | └ PessimisticLockException | | ◯ | | | | | | | ◯ | | | |
-| IN | IN-2.3 | └ QueryTimeoutException | | | ◯ | | | | | | | | | |
-| IN | IN-2.4 | └ SQLState HYT00 の SQLException を原因に持つ | | | | ◯ | | | | | | | | |
-| IN | IN-2.5 | └ SQLState 40001 の SQLException を原因に持つ | | | | | ◯ | | | | | | | |
-| IN | IN-2.6 | └ ほかの例外（一意の違反 23505） | | | | | | ◯ | | | | | | |
-| IN | IN-2.7 | └ 1件・0件 | | | | | | | ◯ | | | | | |
-| IN | IN-2.8 | └ 0件 | | | | | | | | ◯ | | | | |
-| IN | IN-2.9 | └ 別の接続が行を FOR UPDATE で持ち続ける | | | | | | | | | | ◯ | ◯ | ◯ |
-| IN | IN-3 | **[ログの水準]** | | | | | | | | | | | | |
-| IN | IN-3.1 | └ TRACE | | | | | | | | | | | ◯ | |
-| IN | IN-3.2 | └ 既定の INFO | | | | | | | | | | | | ◯ |
-| IN | IN-4 | **[例外の文]** | | | | | | | | | | | | |
-| IN | IN-4.1 | └ 行の値に見立てた文字を含む | ◯ | ◯ | ◯ | ◯ | ◯ | | | | ◯ | | | |
-| OU | OU-1 | **[例外]** | | | | | | | | | | | | |
-| OU | OU-1.1 | └ RowLockUnavailableException（原因なし・文に行の値なし・排他の種類 INVITATION_ROW） | ◯ | ◯ | ◯ | ◯ | ◯ | | | | ◯ | ◯ | | |
-| OU | OU-1.2 | └ 同じ例外をそのまま投げる | | | | | | ◯ | | | | | | |
-| OU | OU-1.3 | └ 約 3 秒（2.5〜9 秒）で失敗する | | | | | | | | | | ◯ | | |
-| OU | OU-1.4 | └ 放した後は排他つきで読める | | | | | | | | | | ◯ | | |
-| OU | OU-2 | **[問い合わせ]** | | | | | | | | | | | | |
-| OU | OU-2.1 | └ 悲観の書き込みの排他と 3 秒の上限のヒントを付け、1件はその行・0件は空 | | | | | | | ◯ | | | | | |
-| OU | OU-2.2 | └ アドレスは値の文字列で、状態と一緒に渡す | | | | | | | | ◯ | | | | |
-| OU | OU-3 | **[応答]** | | | | | | | | | | | | |
-| OU | OU-3.1 | └ 4つとも 500 INTERNAL_ERROR で、本文に秘密が出ない | | | | | | | | | | | ◯ | ◯ |
-| OU | OU-4 | **[ログ]** | | | | | | | | | | | | |
-| OU | OU-4.1 | └ WARN が1件で、スタックトレースなし、キーは排他の種類と例外のクラスの名前だけ | | | | | | | | | ◯ | | | |
-| OU | OU-4.2 | └ 排他の WARN が4件（例外のクラスの名前だけ）、GlobalExceptionHandler の ERROR が要求ごとに1件で原因の連なりなし | | | | | | | | | | | ◯ | ◯ |
-| OU | OU-4.3 | └ アドレス・トークン・ハッシュ・パスワード・表示名・管理者の資格・H2 の内部の例外名・`register#token` が出ない | | | | | | | | | | | ◯ | ◯ |
-| OU | OU-4.4 | └ 追跡に業務処理の ENTER と EXCEPTION が出て、断片の実装の追跡は出ない | | | | | | | | | | | ◯ | |
-| OU | OU-4.5 | └ 追跡（ENTER）が出ない | | | | | | | | | | | | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[経路]** | | | | | | | | | | | |
+| IN | IN-1.1 | └ 断片の実装を直接呼ぶ（EntityManager は差し替え。3つのメソッド） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | | | |
+| IN | IN-1.2 | └ 断片の実装（アドレスと状態で読む1つ） | | | | | | | | ◯ | | | |
+| IN | IN-1.3 | └ 断片の実装（ID で読む1つ） | | | | | | | | | ◯ | | |
+| IN | IN-1.4 | └ DB アクセス（実際の DB。3つの排他つきの読み取り） | | | | | | | | | | ◯ | |
+| IN | IN-1.5 | └ API の招待・送り直し・取り消し・登録の完了（実際の DB） | | | | | | | | | | | ◯ |
+| IN | IN-2 | **[読み取りの結果]** | | | | | | | | | | | |
+| IN | IN-2.1 | └ LockTimeoutException | ◯ | | | | | | | | | | |
+| IN | IN-2.2 | └ PessimisticLockException | | ◯ | | | | | | | ◯ | | |
+| IN | IN-2.3 | └ QueryTimeoutException | | | ◯ | | | | | | | | |
+| IN | IN-2.4 | └ SQLState HYT00 の SQLException を原因に持つ | | | | ◯ | | | | | | | |
+| IN | IN-2.5 | └ SQLState 40001 の SQLException を原因に持つ | | | | | ◯ | | | | | | |
+| IN | IN-2.6 | └ ほかの例外（一意の違反 23505） | | | | | | ◯ | | | | | |
+| IN | IN-2.7 | └ 1件・0件 | | | | | | | ◯ | | | | |
+| IN | IN-2.8 | └ 0件 | | | | | | | | ◯ | | | |
+| IN | IN-2.9 | └ 別の接続が行を FOR UPDATE で持ち続ける | | | | | | | | | | ◯ | ◯ |
+| IN | IN-3 | **[ログの水準]** | | | | | | | | | | | |
+| IN | IN-3.1 | └ TRACE | | | | | | | | | | | ◯ |
+| IN | IN-4 | **[例外の文]** | | | | | | | | | | | |
+| IN | IN-4.1 | └ 行の値に見立てた文字を含む | ◯ | ◯ | ◯ | ◯ | ◯ | | | | ◯ | | |
+| OU | OU-1 | **[例外]** | | | | | | | | | | | |
+| OU | OU-1.1 | └ RowLockUnavailableException（原因なし・文に行の値なし・排他の種類 INVITATION_ROW） | ◯ | ◯ | ◯ | ◯ | ◯ | | | | ◯ | ◯ | |
+| OU | OU-1.2 | └ 同じ例外をそのまま投げる | | | | | | ◯ | | | | | |
+| OU | OU-1.3 | └ 約 3 秒（2.5〜9 秒）で失敗する | | | | | | | | | | ◯ | |
+| OU | OU-1.4 | └ 放した後は排他つきで読める | | | | | | | | | | ◯ | |
+| OU | OU-2 | **[問い合わせ]** | | | | | | | | | | | |
+| OU | OU-2.1 | └ 悲観の書き込みの排他と 3 秒の上限のヒントを付け、1件はその行・0件は空 | | | | | | | ◯ | | | | |
+| OU | OU-2.2 | └ アドレスは値の文字列で、状態と一緒に渡す | | | | | | | | ◯ | | | |
+| OU | OU-3 | **[応答]** | | | | | | | | | | | |
+| OU | OU-3.1 | └ 4つとも 500 INTERNAL_ERROR で、本文に秘密が出ない | | | | | | | | | | | ◯ |
+| OU | OU-4 | **[ログ]** | | | | | | | | | | | |
+| OU | OU-4.1 | └ WARN が1件で、スタックトレースなし、キーは排他の種類と例外のクラスの名前だけ | | | | | | | | | ◯ | | |
+| OU | OU-4.2 | └ 排他の WARN が4件（例外のクラスの名前だけ）、GlobalExceptionHandler の ERROR が要求ごとに1件で原因の連なりなし | | | | | | | | | | | ◯ |
+| OU | OU-4.3 | └ アドレス・トークン・ハッシュ・パスワード・表示名・管理者の資格・H2 の内部の例外名・`register#token` が出ない | | | | | | | | | | | ◯ |
+| OU | OU-4.4 | └ 追跡に業務処理の ENTER と EXCEPTION が出て、断片の実装の追跡は出ない | | | | | | | | | | | ◯ |
 
 #### 2. 列とテストの対応表
 - C01〜C05: `InvitationLockQueriesImplTest#lockFailuresAreReplaced`（5つの例外の種類ごと。それぞれ3つのメソッドの回をまとめた） [Unit]
@@ -1377,12 +1375,11 @@
 - C09: `InvitationLockQueriesImplTest#lockFailureIsLoggedWithoutValues` [Unit]
 - C10: `InvitationRepositoryIT#lockedReadsTimeOutWithValueFreeException` [IT]
 - C11: `InvitationLockTimeoutLeakIT#traceLevel` [IT]
-- C12: `InvitationLockTimeoutLeakIT#infoLevel` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02 と C09 は IN（PessimisticLockException）と OU-1.1 が重なる。C09 はログの確かめが主で、C02 の例外の確かめを含む。同じ Unit の層のため、C02 の ID で読む回は C09 にまとめる候補（小さい）。
 - 重複候補: C01〜C05（Unit）と C10（IT）は「上限切れで値の無い例外になる」が重なる。C10 は実際の H2 の上限（約 3 秒）で起こすため価値あり。
-- 重複候補: C11 と C12 は同じ IN（行を持ち続けて4つの操作）で、ログの水準だけが違い、OU-3.1・OU-4.2・OU-4.3 が共通。TRACE と INFO の両方を見る形はほかの機能の漏れのテストと同じ作りで、決まり（機能ごとの漏れの確かめ）に当たるため、消す候補ではなく、1回の文脈の中で両方を流す今の形のまま。
+- 消した: C12（`InvitationLockTimeoutLeakIT#infoLevel`。既定の INFO で同じ上限切れを起こす）（残す側は C11）。本体にログの水準で分かれる経路は無く、水準で変わるのは追跡の部品（`TraceAspect`）が TRACE のときに呼び出しを包んでログを足すことだけ（同じ例外をそのまま投げ直す）。C11 は INFO で出る行をすべて含む出力に同じ確かめ（OU-3.1・OU-4.2・OU-4.3）をする。C12 だけが見ていた「追跡の行が出ない」は既定の水準の確かめで、漏れの確かめではない。機能ごとの漏れの確かめは C11 で残る。
 
 ### 招待の DB アクセスと表（InvitationRepositoryIT#reads・InvitationSchemaIT）
 
@@ -1469,5 +1466,5 @@
 - C06: `InvitationBoundaryArchitectureTest#transactionsOnlyInService` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 の「トランザクションの境界は service だけ」は、全体の `ArchitectureTest`（`docs/pcl/backend/` の構造の表）の層の決まりと重なる可能性がある。機能ごとの境界テストは Code Style の決まりで足すものとされ、既存の全体の決まりは書き換えないため、消す候補にしない。[要確認: 全体の決まりが注釈の禁止まで見ているか]
+- 残した: C06 の「トランザクションの境界は service だけ」。全体の `ArchitectureTest#transactionsOnlyInService` は service の外のクラスとメソッドの `@Transactional`（Spring と jakarta）だけを禁じる。C06 は招待の機能の中では service の中の注釈も禁じ、`TransactionTemplate` を service に限るため、全体の規則に含まれない（消してよいのは全体の規則に完全に含まれる規則だけ）。
 - C01 と C05 は「招待→audit の依存なし」と「audit→招待の出来事だけ」の向きの組で、重複ではない。

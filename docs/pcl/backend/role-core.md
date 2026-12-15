@@ -104,9 +104,10 @@
 ## 重複候補の要約
 
 - 表は 38 枚、列は 405 列。`重複候補` の記述は 79 件（「重複ではない」と判断したものを含む）。多くは Unit と IT・Prop の層の違いで、決まりで必要なテスト（性質ベース・Pg-IT・認証の失敗など）は「まとめる候補」にとどめた。
+- 段3（重複を消す）で、下の 2 と、RoleTransferService（確かめ・書き出し）の C10（`RoleTransferStaleIT#dslRemovedAfterCheck` の後の確かめの1行）を消した。1 は消せる条件を満たさないため残した（C07 が更新の時刻を確かめない）。表から外した列は 2 列で、今は 38 枚の表・403 列。列の番号は振り直していない。
 - 同じ層で IN・OU がほぼ同じで、整理の効果がはっきりしているもの:
-  1. `RoleStoreKeyGuardIT#saveSelection` と `WorkRoleSelectionStatementCountIT#statementCounts`（RoleStore（作業ロールの保存）の C01・C07）。C07 が C01 を含む（文の数も確かめる） → C01 は消す候補。
-  2. `RoleStoreKeyGuardIT#foreignKeys` の作業ロールの保存の1件と `WorkRoleSelectionStatementCountIT#foreignKeyViolationIsReferenced`（同じ表の C03・C08）。どちらも H2 の IT で「無い利用者 → Referenced（USER）」 → 片方は消す候補。
+  1. `RoleStoreKeyGuardIT#saveSelection` と `WorkRoleSelectionStatementCountIT#statementCounts`（RoleStore（作業ロールの保存）の C01・C07）。C07 が C01 を含む（文の数も確かめる） → C01 は消す候補。段3で確かめたところ、C07 はロールだけを読み直し、2回目の保存で更新の時刻（`updated_at`）が後の値になることを確かめないため、C01 を残した。
+  2. `RoleStoreKeyGuardIT#foreignKeys` の作業ロールの保存の1件と `WorkRoleSelectionStatementCountIT#foreignKeyViolationIsReferenced`（同じ表の C03・C08）。どちらも H2 の IT で「無い利用者 → Referenced（USER）」 → 段3で C03 を消した。
   3. `RoleStoreKeyGuardIT#selectionWaitTimesOut` と `WorkRoleSelectionMergeIT#waitTimeoutIsBusyAndTheTransactionStaysUsable`（同じ表の C02・C06）。未確定の挿入を上限まで持たれて Busy・行 0 → 1つにまとめる候補。
   4. `RoleTransferBusyIT#slotIsReleasedAfterAnException` と `RoleTransferAtomicityIT#failureRollsBackEverything`（RoleTransferService（適用）の C16・C22）。同じトリガーで適用を失敗させ、C22 も入口が放されることを確かめる → C16 は C22 にまとめる候補。
   5. `RoleProblemTypesTest#rejectionToProblemType`（使い回す code を重ねない部分）と `RoleProblemTypeCatalogTest#returnsAll`（RoleProblemTypes の C03・C07） → まとめる候補。
@@ -1417,39 +1418,38 @@
 ### RoleTransferService（確かめ・書き出し）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 確かめ（`check`） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-1.2 | └ 書き出し（`export`） |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[状態と入力]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 正しい YAML（置き換えと作成を含む） | ◯ |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.2 | └ 入口がほかに取られている |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ DSL が適用されていない |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 大きさの上限を超える本文 |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 大きさの上限の内でも1行の長さの上限を超える |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.6 | └ タグを含む YAML |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.7 | └ ちょうど上限の大きさ |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.8 | └ 本文の読み込みが失敗する |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.9 | └ 取り込みの上限より大きい書き出し |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.10 | └ 適用の最中（入口を持たれている） |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.11 | └ DSL を外した後 |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Checked（ロールの並び・触れないロール・64 桁の指紋。文字列の形に名前を出さない） | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ Busy |  | ◯ |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.3 | └ DslNotApplied |  |  | ◯ |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.4 | └ TooLarge |  |  |  | ◯ |  |  | ◯ |  |  |  |  |
-| OU | OU-1.5 | └ Invalid（TAG_NOT_ALLOWED） |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.6 | └ TooLarge にならない |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.7 | └ UncheckedIOException |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.8 | └ すべてのロールを ID の順に設定付きで書き、取り込みの上限を超えるかの印を持つ |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[処理]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 書き込み・排他・監査をせず、読み取り専用 | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 入口を放す | ◯ |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.3 | └ DSL と本文を読まない・入口を放さない |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 監査なし |  | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |  |  |  |
-| OU | OU-2.5 | └ 入口を使わない・store と知らせを呼ばない |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2.6 | └ WARN を1件（lockKind だけ・例外なし） |  |  |  |  |  |  |  |  | ◯ |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[操作]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 確かめ（`check`） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-1.2 | └ 書き出し（`export`） |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[状態と入力]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 正しい YAML（置き換えと作成を含む） | ◯ |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2.2 | └ 入口がほかに取られている |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ DSL が適用されていない |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 大きさの上限を超える本文 |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 大きさの上限の内でも1行の長さの上限を超える |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.6 | └ タグを含む YAML |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.7 | └ ちょうど上限の大きさ |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.8 | └ 本文の読み込みが失敗する |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.9 | └ 取り込みの上限より大きい書き出し |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2.10 | └ 適用の最中（入口を持たれている） |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Checked（ロールの並び・触れないロール・64 桁の指紋。文字列の形に名前を出さない） | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ Busy |  | ◯ |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.3 | └ DslNotApplied |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ TooLarge |  |  |  | ◯ |  |  | ◯ |  |  |  |
+| OU | OU-1.5 | └ Invalid（TAG_NOT_ALLOWED） |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.6 | └ TooLarge にならない |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.7 | └ UncheckedIOException |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.8 | └ すべてのロールを ID の順に設定付きで書き、取り込みの上限を超えるかの印を持つ |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2 | **[処理]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 書き込み・排他・監査をせず、読み取り専用 | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 入口を放す | ◯ |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.3 | └ DSL と本文を読まない・入口を放さない |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 監査なし |  | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |  |  |
+| OU | OU-2.5 | └ 入口を使わない・store と知らせを呼ばない |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2.6 | └ WARN を1件（lockKind だけ・例外なし） |  |  |  |  |  |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
 - C01: `RoleTransferServiceTest#check` [Unit]
@@ -1461,12 +1461,11 @@
 - C07: `RoleTransferServiceTest#tooLargeAndInvalid`（1行の長さ） [Unit]
 - C08: `RoleTransferServiceTest#releaseOnFailure`（読み込みの失敗） [Unit]
 - C09: `RoleTransferBusyIT#secondCheckAndApplyAreBusy`（確かめ） [IT]
-- C10: `RoleTransferStaleIT#dslRemovedAfterCheck`（後の確かめ） [IT]
 - C11: `RoleTransferServiceTest#export` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02（Unit。入口がモックで false）と C09（IT。適用の最中の本物の入口）は「入口が取られていれば Busy」の同じ組。IT は実際の重なりと WARN を確かめ、価値がある。まとめる候補。
-- 重複候補: C03（Unit）と C10（IT）は「DSL なしの確かめは DslNotApplied」の同じ組。C10 は適用の確かめの後に添えた1行で、C03 があれば消す候補に近いが、IT の流れの最後の確かめとして残すかは判断が要る。
+- 消した: C10（`RoleTransferStaleIT#dslRemovedAfterCheck` の、DSL を外した後の確かめの1行）（残す側は C03 と、role の web の PCL の表「権限の確かめ」の C21（`RoleTransferApiIT#dslAbsent` の確かめ））。本体の `RoleTransferService#check` は入口を取った直後に DSL の有無を見る1つの分岐で `DslNotApplied` を返し、前に確かめや適用をしたか（C10）どうかで分岐は変わらない。C03 は同じ結果に加えて本文を読まないこと・監査が無いことを、C21 は本物の DSL の提供口を外した状態で API から同じ分岐を通って 409 `DSL_NOT_APPLIED` になることを確かめる。`dslRemovedAfterCheck` の適用の確かめ（RoleTransferService（適用）の表の C21）は残した。
 - YAML の読み込みの細かい誤り（版・項目・名前など）は transfer の RoleTransferReader の表にある。
 
 ### RoleTransferService（適用）
@@ -1653,31 +1652,30 @@
 ### RoleStore（作業ロールの保存）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[状態]** |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 保存の行が無い（初回） | ◯ |  |  |  |  |  | ◯ |  |
-| IN | IN-1.2 | └ 保存の行がある | ◯ |  |  |  |  |  | ◯ |  |
-| IN | IN-1.3 | └ ほかのトランザクションが同じ利用者の行を未確定のまま挿入している（上限まで持つ） |  | ◯ |  |  |  | ◯ |  |  |
-| IN | IN-1.4 | └ ほかのトランザクションの未確定の挿入が待ちの間に確定する |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.5 | └ ほかのトランザクションの未確定の更新が待ちの間に確定する |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.6 | └ 無い利用者 |  |  | ◯ |  |  |  |  | ◯ |
-| IN | IN-1.7 | └ 上限切れの後に同じトランザクションで別の利用者を保存する |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Done | ◯ |  |  | ◯ | ◯ |  | ◯ |  |
-| OU | OU-1.2 | └ Busy（WORK_ROLE_SELECTION_KEY）と WARN を1件 |  | ◯ |  |  |  | ◯ |  |  |
-| OU | OU-1.3 | └ Referenced（USER） |  |  | ◯ |  |  |  |  | ◯ |
-| OU | OU-2 | **[事後の DB]** |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 行は1件で、後の側の値（ロール・更新の時刻）が残る | ◯ |  |  | ◯ | ◯ |  | ◯ |  |
-| OU | OU-2.2 | └ 行は 0 件 |  | ◯ |  |  |  | ◯ |  | ◯ |
-| OU | OU-2.3 | └ 上限切れの後も同じトランザクションの次の保存が通る |  |  |  |  |  | ◯ |  |  |
-| OU | OU-3 | **[文の数]** |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 初回は更新と挿入の 2 文、2回目からは更新の 1 文。接続はどちらも 1 本 |  |  |  |  |  |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[状態]** |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 保存の行が無い（初回） | ◯ |  |  |  |  | ◯ |  |
+| IN | IN-1.2 | └ 保存の行がある | ◯ |  |  |  |  | ◯ |  |
+| IN | IN-1.3 | └ ほかのトランザクションが同じ利用者の行を未確定のまま挿入している（上限まで持つ） |  | ◯ |  |  | ◯ |  |  |
+| IN | IN-1.4 | └ ほかのトランザクションの未確定の挿入が待ちの間に確定する |  |  | ◯ |  |  |  |  |
+| IN | IN-1.5 | └ ほかのトランザクションの未確定の更新が待ちの間に確定する |  |  |  | ◯ |  |  |  |
+| IN | IN-1.6 | └ 無い利用者 |  |  |  |  |  |  | ◯ |
+| IN | IN-1.7 | └ 上限切れの後に同じトランザクションで別の利用者を保存する |  |  |  |  | ◯ |  |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Done | ◯ |  | ◯ | ◯ |  | ◯ |  |
+| OU | OU-1.2 | └ Busy（WORK_ROLE_SELECTION_KEY）と WARN を1件 |  | ◯ |  |  | ◯ |  |  |
+| OU | OU-1.3 | └ Referenced（USER） |  |  |  |  |  |  | ◯ |
+| OU | OU-2 | **[事後の DB]** |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 行は1件で、後の側の値（ロール・更新の時刻）が残る | ◯ |  | ◯ | ◯ |  | ◯ |  |
+| OU | OU-2.2 | └ 行は 0 件 |  | ◯ |  |  | ◯ |  | ◯ |
+| OU | OU-2.3 | └ 上限切れの後も同じトランザクションの次の保存が通る |  |  |  |  | ◯ |  |  |
+| OU | OU-3 | **[文の数]** |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 初回は更新と挿入の 2 文、2回目からは更新の 1 文。接続はどちらも 1 本 |  |  |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
 - C01: `RoleStoreKeyGuardIT#saveSelection` [IT] — 初回の挿入と2回目の更新を1列にした
 - C02: `RoleStoreKeyGuardIT#selectionWaitTimesOut` [IT]
-- C03: `RoleStoreKeyGuardIT#foreignKeys`（作業ロールの保存の1件） [IT]
 - C04: `WorkRoleSelectionMergeIT#laterWriterWinsAfterTheEarlierInsertCommits` [IT]
 - C05: `WorkRoleSelectionMergeIT#existingRowSerializesAndTheLaterValueRemains` [IT]
 - C06: `WorkRoleSelectionMergeIT#waitTimeoutIsBusyAndTheTransactionStaysUsable` [IT]
@@ -1686,8 +1684,8 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02（KeyGuardIT）と C06（MergeIT）は「未確定の挿入を上限まで持たれると Busy・行 0」の同じ組。C06 は同じトランザクションが使い続けられることも確かめ、C02 は WARN を確かめる。同じ層で前提がほぼ同じのため、どちらかにまとめる候補（C06 に WARN の確かめを足して C02 を消す、など）。
-- 重複候補: C03（KeyGuardIT）と C08（StatementCountIT）は「無い利用者 → Referenced（USER）」の同じ組で、同じ層（H2 の IT）。C08 は行が書かれないことも確かめる。片方は消す候補（C03 は `foreignKeys` の中の1件のため、C08 に任せて外せる）。
-- 重複候補: C01（KeyGuardIT）と C07（StatementCountIT）は「初回は挿入・2回目は更新で後の値が残る」の同じ組。C07 は文の数も確かめ、C01 を含む。C01 は消す候補。
+- 消した: C03（`RoleStoreKeyGuardIT#foreignKeys` の作業ロールの保存の1件）（残す側は C08）。どちらも `RoleStore#saveWorkRoleSelection` を無い利用者で呼び、外部キーの違反を同じ区分（`RoleStoreClassifier#toOutcome`）で `Referenced（USER）` にする。C08 は行が書かれないことも確かめる。C03 が通っていた本番の1つ目のトランザクションの入口（`RoleStoreTransactions#inFirst`）で外部キーの違反を例外なく巻き戻すことは、`foreignKeys` に残る割り当ての3件が確かめる。
+- 残した: C01（KeyGuardIT）と C07（StatementCountIT）は「初回は挿入・2回目は更新で後の値が残る」の同じ組だが、C07 は保存のロールだけを読み直し、更新の時刻（`updated_at`）が後の値になることを確かめない（表の OU-2.1 の C07 の ◯ は、更新の時刻の分は写しの誤り）。C01 は更新の時刻まで確かめる唯一の列のため、段3では消さなかった。C07 に更新の時刻の確かめを足して C01 を消す形は、まとめる候補として段4に回す。
 - 内部DB を PostgreSQL にしたときの保存の同時実行は Pg-IT に無く、区分だけを RoleStoreClassifier の表で Unit で確かめる。
 
 ### RoleStore（一括の反映の書き込み: `applyTransfer`）

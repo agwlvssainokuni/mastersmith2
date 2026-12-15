@@ -34,7 +34,6 @@ describe('LoginLayout', () => {
     expect(icon.nextElementSibling).toBe(name)
     expect(icon.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
-    expect(name).toHaveTextContent('MasterSmith')
   })
 
   it('shows the English heading for an English browser', () => {

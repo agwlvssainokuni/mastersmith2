@@ -132,8 +132,8 @@ class ReferenceRowsRequestValidatorTest {
     }
 
     @ParameterizedTest(name = "page {0}")
-    @ValueSource(strings = {"1", "1000000", "1.0", "2E+1"})
-    @DisplayName("pages 1 to 1,000,000 written as integers are accepted")
+    @ValueSource(strings = {"1.0", "2E+1"})
+    @DisplayName("integer pages written with a decimal point or an exponent are accepted")
     void acceptedPages(String page) {
         assertThat(search(List.of(condition("name", "x")), new BigDecimal(page)))
                 .isPresent();

@@ -45,7 +45,6 @@ class InternalDbUrlResolverTest {
     @ValueSource(
             strings = {
                 "jdbc:mysql://db.example.com:3306/example",
-                "jdbc:mariadb://db.example.com:3306/example",
                 "jdbc:POSTGRESQL://db.example.com/example",
                 "jdbc:H2:mem:example",
                 " jdbc:postgresql://db.example.com/example",
@@ -59,7 +58,7 @@ class InternalDbUrlResolverTest {
 
     @ParameterizedTest(name = "[{index}] empty: [{0}]")
     @NullAndEmptySource
-    @ValueSource(strings = {" ", "   ", "\t", "\n"})
+    @ValueSource(strings = {" ", "\t", "\n"})
     @DisplayName("treats null, empty and blank values as empty")
     void resolvesEmpty(String url) {
         assertThat(InternalDbUrlResolver.resolve(url)).isEqualTo(new InternalDbUrlResolution.Empty());

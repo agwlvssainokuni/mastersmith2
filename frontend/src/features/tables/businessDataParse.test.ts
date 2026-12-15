@@ -244,8 +244,6 @@ describe('businessDataParse write material (B6)', () => {
   it.each([
     ['formPart is null', { formPart: null }],
     ['formPart is missing', { formPart: undefined }],
-    ['formPart is lookup without a reference', { formPart: 'lookup' }],
-    ['formPart is unknown', { formPart: 'slider' }],
     ['required is missing', { required: undefined }],
     ['nullable is missing', { nullable: undefined }],
     ['nullable is not a boolean', { nullable: 'yes' }],
@@ -310,10 +308,9 @@ describe('parseReference (Intent 261029-reference-lookup-cleanup U3, D3, X-1)', 
 
   it('turns an unknown status into NO_PERMISSION', () => {
     expect(parseReference(wireReference({ status: 'LATER' }))?.status).toBe('NO_PERMISSION')
-    expect(parseReference(wireLookup({ status: 'available' }))?.status).toBe('NO_PERMISSION')
   })
 
-  it.each(['FIXED', 'OTHER', 1])(
+  it.each(['FIXED', 1])(
     'turns an unknown kind (%s) into an input that cannot be changed',
     (kind) => {
       expect(parseReference(wireReference({ kind }))).toEqual({

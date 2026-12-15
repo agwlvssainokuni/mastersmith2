@@ -19,7 +19,7 @@
 // ApiClient とログイン状態（auth の本物の状態）は本物で動かす。共用の確かめの関数も差し替えずに通す。
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { getAuthSnapshot, initializeAuthSession, resetAuthSession } from '../auth/authSession'
@@ -39,7 +39,11 @@ import {
   type FakeAnswer,
   type FakeServer,
 } from './testing/fixtures'
-import { renderPreferencesApp, type PreferencesTestAuth } from './testing/renderPreferences'
+import {
+  preloadPreferencesScreens,
+  renderPreferencesApp,
+  type PreferencesTestAuth,
+} from './testing/renderPreferences'
 
 /** 手伝いに渡すログインの機能の部品（手伝いは auth を直接読まない） */
 const AUTH: PreferencesTestAuth = {
@@ -56,6 +60,8 @@ const NEW = 'new-secret-value-12'
 const CONSOLE_METHODS = ['log', 'info', 'warn', 'error', 'debug'] as const
 
 let consoleSpies: ReturnType<typeof vi.spyOn>[] = []
+
+beforeAll(preloadPreferencesScreens)
 
 beforeEach(() => {
   resetDisplayTestState()

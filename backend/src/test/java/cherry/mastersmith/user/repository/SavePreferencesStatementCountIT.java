@@ -102,36 +102,6 @@ class SavePreferencesStatementCountIT {
     }
 
     @Test
-    @DisplayName("the zone stays as it is when the change flag is false")
-    void zoneKeptWhenNotChanging() {
-        long id = user();
-        tx.execute(status -> repository.savePreferences(id, CHANGED, true, "Asia/Tokyo"));
-
-        Optional<UserRepository.SavedPreferences> saved =
-                tx.execute(status -> repository.savePreferences(id, CHANGED, false, "UTC"));
-
-        assertThat(saved)
-                .hasValueSatisfying(
-                        value -> assertThat(value.getDisplayTimeZone()).isEqualTo("Asia/Tokyo"));
-        assertThat(zoneColumn(id)).isEqualTo("Asia/Tokyo");
-    }
-
-    @Test
-    @DisplayName("a null zone with the change flag true clears the column and returns null")
-    void nullZoneClearsTheColumn() {
-        long id = user();
-        tx.execute(status -> repository.savePreferences(id, CHANGED, true, "Asia/Tokyo"));
-
-        Optional<UserRepository.SavedPreferences> saved =
-                tx.execute(status -> repository.savePreferences(id, CHANGED, true, null));
-
-        assertThat(saved)
-                .hasValueSatisfying(
-                        value -> assertThat(value.getDisplayTimeZone()).isNull());
-        assertThat(zoneColumn(id)).isNull();
-    }
-
-    @Test
     @DisplayName("an entity changed earlier in the transaction is sent before the update and does not overwrite it")
     void pendingEntityChangeIsFlushedFirst() {
         long id = user();

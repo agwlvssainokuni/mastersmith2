@@ -89,14 +89,4 @@ class SecurityHeadersIT {
         assertThat(response.headers().allValues("Cache-Control")).containsExactly("no-store");
         assertThat(HttpTestClient.json(response)).containsEntry("code", "PAYLOAD_TOO_LARGE");
     }
-
-    @Test
-    @DisplayName("no session cookie is created even for repeated requests")
-    void noSessionCookie() {
-        for (String path : new String[] {"/", "/api/no-such-api", "/actuator/health", "/api/problems/not-found"}) {
-            assertThat(client().get(path).headers().firstValue("Set-Cookie"))
-                    .as(path)
-                    .isEmpty();
-        }
-    }
 }

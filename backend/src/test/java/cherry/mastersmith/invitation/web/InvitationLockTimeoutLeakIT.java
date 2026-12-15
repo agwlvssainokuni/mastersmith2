@@ -57,8 +57,9 @@ import org.springframework.test.context.DynamicPropertySource;
  * 招待・送り直し・取り消し・登録の完了で、招待の行の排他の待ちの上限切れが起きても、排他されていた招待の行の値と H2 の内部の例外の
  * 文がログに出ないことの結合テスト（Intent 260930-user-admin の U3、{@code security-design.md} 7.2 の E2〜E4、NFR3.1・NFR3.4）。
  *
- * <p>別の接続（{@link RowLockHolder}）で招待の行を持ち続けて上限切れを起こし、1つの Spring の文脈の中で、{@code cherry.mastersmith}
- * のロガーを TRACE にした場合と既定の INFO の場合の両方で確かめる。応答は今までどおり 500 {@code INTERNAL_ERROR}。招待の行の値
+ * <p>別の接続（{@link RowLockHolder}）で招待の行を持ち続けて上限切れを起こし、{@code cherry.mastersmith} のロガーを TRACE にして
+ * 確かめる（TRACE の出力は既定の INFO で出る行をすべて含み、本体にログの水準で分かれる経路は無いため、INFO の場合は別に流さない）。
+ * 応答は今までどおり 500 {@code INTERNAL_ERROR}。招待の行の値
  * （メールアドレス・招待のトークンのハッシュ値の16進）と、招待のトークンそのものが出力のどの行にも無いことを確かめる。
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -180,14 +181,5 @@ class InvitationLockTimeoutLeakIT {
         assertThat(run.logs())
                 .as("断片の実装（invitation.lock）は追跡の対象の外で、トークンのハッシュの引数が追跡に出ない")
                 .doesNotContain("InvitationLockQueriesImpl#");
-    }
-
-    @Test
-    @DisplayName("with the default INFO level, lock timeouts of invite, resend, cancel and registration leak no value")
-    void infoLevel(CapturedOutput output) throws Exception {
-        Run run = run(output);
-
-        assertNoLeak(run);
-        assertThat(run.logs()).doesNotContain("ENTER ");
     }
 }

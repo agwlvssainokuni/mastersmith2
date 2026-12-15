@@ -182,7 +182,6 @@ class RoleTransferStaleIT {
 
         assertThat(service.apply(actor, ORIGIN, body(yaml), fingerprint))
                 .isEqualTo(new TransferApplyResult.Rejected(RoleRejection.DSL_NOT_APPLIED));
-        assertThat(service.check(body(yaml))).isInstanceOf(TransferCheckResult.DslNotApplied.class);
         assertThat(settingsOf(roleId)).containsExactly(Map.of("SCHEMA_NAME", "SALES", "MAIN_PERMISSION", "READ"));
         assertThat(failures("DSL_NOT_APPLIED")).isEqualTo(before + 1);
     }

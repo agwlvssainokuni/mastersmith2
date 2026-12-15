@@ -72,7 +72,6 @@ describe('groupadmin registration', () => {
     const entries = selectAdminSidebarItems([registration, roleadminRegistration], ADMIN)
     expect(entries.map((entry) => entry.id)).toEqual(['roleadmin', 'groupadmin'])
     expect(selectAdminSidebarItems([registration], MEMBER)).toEqual([])
-    expect(selectAdminSidebarItems([registration], GUEST)).toEqual([])
   })
 
   it('has every message in Japanese and English with the same placeholders and no markup', () => {

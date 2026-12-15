@@ -50,11 +50,10 @@ class ErrorPathControllerTest {
     @Test
     @DisplayName("known client error statuses map to their problem types")
     void mapsKnownStatuses() {
+        // 404 と 413 の写しは、応答の組み立てまで見る notFoundResponse と updateMethods が確かめる。
         assertThat(ErrorPathController.toProblemType(400)).isEqualTo(CommonProblemTypes.MALFORMED_REQUEST);
-        assertThat(ErrorPathController.toProblemType(404)).isEqualTo(CommonProblemTypes.NOT_FOUND);
         assertThat(ErrorPathController.toProblemType(405)).isEqualTo(CommonProblemTypes.METHOD_NOT_ALLOWED);
         assertThat(ErrorPathController.toProblemType(406)).isEqualTo(CommonProblemTypes.NOT_ACCEPTABLE);
-        assertThat(ErrorPathController.toProblemType(413)).isEqualTo(CommonProblemTypes.PAYLOAD_TOO_LARGE);
         assertThat(ErrorPathController.toProblemType(415)).isEqualTo(CommonProblemTypes.UNSUPPORTED_MEDIA_TYPE);
     }
 

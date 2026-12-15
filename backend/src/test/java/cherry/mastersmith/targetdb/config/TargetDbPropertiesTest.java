@@ -144,7 +144,6 @@ class TargetDbPropertiesTest {
         assertThat(properties.write().password()).isNull();
         assertThat(properties.write().pool().maximumSize()).isEqualTo(5);
         assertThat(properties.queryTimeout().write()).isEqualTo(Duration.ofSeconds(5));
-        assertThat(new TargetDbProperties.WritePool(null).maximumSize()).isEqualTo(5);
         assertThat(new TargetDbProperties.WritePool(2).maximumSize()).isEqualTo(2);
     }
 

@@ -22,6 +22,7 @@ import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.SRC_PI
 import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.SRC_SHAPES;
 import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.SUPPLEMENTARY;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import cherry.mastersmith.businessdata.domain.ReferenceCheckResult;
 import cherry.mastersmith.businessdata.domain.ReferenceCountState;
@@ -315,9 +316,12 @@ abstract class AbstractReferenceReadIT {
                 .satisfies(c -> assertThat(c).containsEntry("formPart", "text"));
     }
 
+    /** 用途の確かめは Controller でサービスを呼ぶ前に終わり、製品に依らないため PostgreSQL だけで流す。 */
     @Test
     @DisplayName("an unknown purpose is 400 VALIDATION_FAILED")
     void unknownPurpose() {
+        assumeTrue(product() == DatabaseProduct.POSTGRESQL, "製品に依らないため PostgreSQL だけで流す");
+
         HttpResponse<String> response = definitionResponse(SRC_MISC, "DELETE");
 
         assertThat(response.statusCode()).as(response.body()).isEqualTo(400);

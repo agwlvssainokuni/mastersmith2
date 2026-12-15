@@ -77,7 +77,6 @@ describe('validatePasswordConfirmation', () => {
   it('returns mismatch for one different character and for different spaces', () => {
     expect(validatePasswordConfirmation('password-1234', 'password-1235')).toBe('mismatch')
     expect(validatePasswordConfirmation('password-1234', ' password-1234')).toBe('mismatch')
-    expect(validatePasswordConfirmation('password-1234', 'password-1234 ')).toBe('mismatch')
   })
 
   it('does not normalize the strings (NFC and NFD differ)', () => {

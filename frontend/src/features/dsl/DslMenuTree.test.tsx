@@ -57,7 +57,7 @@ describe('DslMenuTree', () => {
       'aria-expanded',
       'true',
     )
-    expect(screen.getByTestId('dsl-menu-node-0.0')).toHaveTextContent('部署（sales.dept_mst）')
+    expect(screen.getByTestId('dsl-menu-node-0.0').textContent).toBe('部署（sales.dept_mst）')
     expect(screen.getByRole('button', { name: '品目 を開く' })).toHaveAttribute(
       'aria-expanded',
       'false',
@@ -86,12 +86,6 @@ describe('DslMenuTree', () => {
       'Departments (sales.dept_mst)',
     )
     expect(screen.getByTestId('dsl-menu-node-0.0').textContent).not.toMatch(/[（）]/)
-  })
-
-  it('keeps the full-width parentheses around the schema and table names in Japanese', () => {
-    renderDsl(<DslMenuTree nodes={tree} />)
-
-    expect(screen.getByTestId('dsl-menu-node-0.0').textContent).toBe('部署（sales.dept_mst）')
   })
 
   it('keeps a label that looks like HTML as text', () => {

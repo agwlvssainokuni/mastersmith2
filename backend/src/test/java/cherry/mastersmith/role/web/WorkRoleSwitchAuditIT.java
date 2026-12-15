@@ -20,15 +20,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
-import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.testsupport.RoleActors;
 import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.role.testsupport.RoleApi;
 import cherry.mastersmith.role.testsupport.RoleDslFixture;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
-import cherry.mastersmith.user.repository.UserRepository;
 import cherry.mastersmith.user.service.UserAccountService;
-import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,9 +60,6 @@ class WorkRoleSwitchAuditIT {
     ActiveDslModelHolder holder;
 
     @Autowired
-    UserRepository users;
-
-    @Autowired
     JdbcTemplate jdbc;
 
     private RoleApi api;
@@ -74,32 +68,12 @@ class WorkRoleSwitchAuditIT {
 
     private RoleFixtures fixtures;
 
-    private GroupFixtures groups;
-
-    private Actor admin;
-
     @BeforeEach
     void setUp() {
         api = new RoleApi(port);
         actors = new RoleActors(userAccountService, revocationService, transactionManager, port);
         fixtures = new RoleFixtures(jdbc);
-        groups = new GroupFixtures(users, jdbc);
-        admin = actors.admin();
         RoleDslFixture.install(holder, RoleDslFixture.sample());
-    }
-
-    @SuppressWarnings("unchecked")
-    private static List<Map<String, Object>> jsonList(HttpResponse<String> response) {
-        return tools.jackson.databind.json.JsonMapper.shared().readValue(response.body(), List.class);
-    }
-
-    private int auditRows(String eventType, String result) {
-        Integer count = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM audit_events WHERE event_type = ? AND result = ?",
-                Integer.class,
-                eventType,
-                result);
-        return count == null ? 0 : count;
     }
 
     private List<Map<String, Object>> switchRows(long userId) {

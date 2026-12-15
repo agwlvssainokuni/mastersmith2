@@ -68,12 +68,9 @@ describe('GroupNameDialog', () => {
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
-  it('rejects an empty name, spaces only and full-width spaces only', async () => {
+  it('rejects an empty name', async () => {
     const user = userEvent.setup()
     const { onSubmit } = await renderDialog()
-    await user.click(screen.getByTestId('groupadmin-name-submit'))
-    expect(screen.getByText('名前を入れてください。')).toBeInTheDocument()
-    await user.type(nameInput(), '  　　 ')
     await user.click(screen.getByTestId('groupadmin-name-submit'))
     expect(screen.getByText('名前を入れてください。')).toBeInTheDocument()
     expect(onSubmit).not.toHaveBeenCalled()

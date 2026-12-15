@@ -145,14 +145,6 @@ describe('LoginStateGate', () => {
     ).toEqual({ loggedIn: false, admin: false })
   })
 
-  it('keeps a provider without display settings working as before', () => {
-    expect(normalizeLoginState({ loggedIn: true, admin: true, displayName: '管理者' })).toEqual({
-      loggedIn: true,
-      admin: true,
-      displayName: '管理者',
-    })
-  })
-
   it('has no accessibility violations', async () => {
     const { container } = render(
       <LoginStateGate>

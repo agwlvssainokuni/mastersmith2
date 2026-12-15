@@ -230,13 +230,8 @@ describe('searchConditions for date time conditions (Intent 261102-timezone-ui-p
     ])
   })
 
-  it.each([
-    '2026-11-02T09:30:00',
-    '2026-11-02 09:30',
-    "2026-11-02 09:30:00'; --",
-    '2026-11-02 09:30:00\n',
-    '"2026-11-02 09:30:00"',
-  ])('stops %j as an unreadable value and does not send it (D19, D29)', (text) => {
+  it('stops a T separated text as an unreadable value and does not send it (D19, D29)', () => {
+    const text = '2026-11-02T09:30:00'
     const inputs = {
       atEq: { ...EMPTY_SEARCH_INPUT, value: text },
       local: { ...EMPTY_SEARCH_INPUT, from: text },

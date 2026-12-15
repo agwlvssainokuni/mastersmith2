@@ -32,7 +32,6 @@ import java.net.http.HttpResponse;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Map;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -241,15 +240,5 @@ class AppearanceApiIT {
         awaitPoolIdle();
 
         assertThat(counter.count()).as("トークンなしの GET で接続を借りない").isEqualTo(before);
-    }
-
-    @Test
-    @DisplayName("the health check stays as before with only its status")
-    void healthStaysUnchanged() {
-        HttpResponse<String> health = client.get("/actuator/health");
-
-        assertThat(health.statusCode()).isEqualTo(200);
-        Map<String, Object> body = HttpTestClient.json(health);
-        assertThat(body).containsOnlyKeys("status").containsEntry("status", "UP");
     }
 }

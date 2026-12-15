@@ -219,8 +219,6 @@ class RoleStoreKeyGuardIT {
                 .isEqualTo(new RoleStoreOutcome.Referenced<>(Referent.USER));
         assertThat(withoutLock(roleId, (store, role) -> store.assignToGroup(role, Long.MAX_VALUE, NOW)))
                 .isEqualTo(new RoleStoreOutcome.Referenced<>(Referent.GROUP));
-        assertThat(withoutLock(roleId, (store, role) -> store.saveWorkRoleSelection(Long.MAX_VALUE, roleId, NOW)))
-                .isEqualTo(new RoleStoreOutcome.Referenced<>(Referent.USER));
         assertThat(withoutLock(roleId, (store, role) -> store.assignToUser(detached, userId, NOW)))
                 .as("消えたロールへの割り当て")
                 .isEqualTo(new RoleStoreOutcome.Referenced<>(Referent.ROLE));

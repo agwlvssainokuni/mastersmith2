@@ -25,14 +25,14 @@
 
 ## 表の目次
 
-1. 利用者の管理の画面の登録（`registration`）（9 列）
-2. 読み直しの後のフォーカスの行き先（`focusTarget`）（6 列）
+1. 利用者の管理の画面の登録（`registration`）（7 列）
+2. 読み直しの後のフォーカスの行き先（`focusTarget`）（5 列）
 3. 表示の時間帯での解除の時刻（`lockedUntilInZone`・`todayIn`）（9 列）
-4. 失敗の文言の鍵（`failureMessage`）（27 列）
+4. 失敗の文言の鍵（`failureMessage`）（22 列）
 5. 氏名と言語の入力（`profileInput`）（20 列）
 6. 利用者の管理の API（`userAdminApi`・要求）（12 列）
 7. 利用者の管理の API（`userAdminApi`・応答）（22 列）
-8. 行の操作の項目（`rowActions`）（7 列）
+8. 行の操作の項目（`rowActions`）（5 列）
 9. 検索の部品（`UserSearchBox`）（9 列）
 10. 一覧の表（`UserTable`）（10 列）
 11. 行の操作のメニュー（`UserRowActions`）（15 列）
@@ -40,22 +40,23 @@
 13. 行の操作の確かめ（`ConfirmActionDialog`）（21 列）
 14. 氏名と言語の入力（`EditProfileDialog`）（18 列）
 15. 利用者の管理の画面（`UserAdminPage`・表示と読み込み）（13 列）
-16. 利用者の管理の画面（`UserAdminPage`・ページ送り・検索・二重の送信）（15 列）
-17. 利用者の管理の画面（`UserAdminPage`・行の操作の結果）（23 列）
+16. 利用者の管理の画面（`UserAdminPage`・ページ送り・検索・二重の送信）（14 列）
+17. 利用者の管理の画面（`UserAdminPage`・行の操作の結果）（21 列）
 18. 利用者の管理の画面（`UserAdminPage`・氏名と言語の保存）（9 列）
 19. 利用者の管理の画面（`UserAdminPage`・権限・個人の値・言語・アクセシビリティ）（21 列）
 
 ## 重複候補の要約
 
-- 全体で 19 枚の表・274 列。重複が疑われる列の組は約 52 組（各表の「重複候補」の項目の数。1項目に複数の組を含むものがある）。
+- 全体で 19 枚の表・260 列（重複を消す前は 274 列）。重複が疑われる列の組は約 52 組（各表の「重複候補」の項目の数。1項目に複数の組を含むものがある）。
+- 段3で消した列（14 列）: `registration` の C02・C07、`focusTarget` の C03、`failureMessage` の C11・C14・C19・C20・C27、`rowActions` の C02・C03、`UserAdminPage`（二重の送信）の C10、`UserAdminPage`（行の操作の結果）の C17・C18。列の一部を消したもの: `UserTable` の C04（明日までのロック）、`UserAdminPage`（保存）の C02（ほかの人の言語を当てない）。残した消す候補: `profileInput` の C17・C18（項目ごとの表のデータ）、`userAdminApi`（応答）の C02・C03（`null` と欠けるを別の条件で判定）、`UserAdminPage`（行の操作の結果）の C10〜C15（code ごとの文言が辞書から引けることの唯一の確かめ）、`UserRowActions` の C03・C04（描いた項目の文言を兼ねる）。
 - 部品ごとの英語の辞書の引き当てだけを確かめる列（まとめる候補）: `UserSearchBox` C07・`UserRowActions` C09・`ConfirmActionDialog` C16 の3列。辞書の抜けは `registration` の C08（ja と en のキーの組・差し込み・HTML の印の検査）で拾え、画面の層の英語の確かめ（`UserAdminPage`（権限・言語）C10）が上位にある。`UserTable` C06（表の部品の日本語の既定の文言の上書き）と `UserRowActions` C10・C11（見える文字から始まる名前）は振る舞いの確かめのため残す価値がある。dsl より英語の列が少ない。
 - 1つの部品に axe の確かめが2つ以上あるもの（まとめる候補）: `UserAdminPage`（11 個: 状態5つ・テーマと文字の大きさの組6つ）、`ConfirmActionDialog`（5 個: 操作ごと）、`UserSearchBox`（2 個）、`UserRowActions`（2 個）、`EditProfileDialog`（2 個）。
 - 目立つもの:
-  - `rowActions#lists the items in the order of the W4 table` は、`rowActions#matches the W4 table for all 16 combinations of the four row values`（全 16 通りを並びまで比べる）に含まれる。同じ層で消す候補。性質ベースのテスト4つ（[Prop]）も入力が 16 通りしかないため全組のテストに含まれるが、決まりで要るため1つにまとめる候補。
-  - `UserAdminPage operation results#shows the reason of %s and reloads`（6つ）と `...#shows the general message for an unknown code, ...`（4つ）は、`failureMessageKey#picks the reason message for each of the six operation codes`・`failureMessageKey#uses the general operation message for ...` と同じ code の写しを画面の層で繰り返す。画面の側は配線（知らせ・読み直し・詳細を出さない）の確かめ1〜2個に絞る候補。
-  - `failureMessageKey#uses a key that exists for every code of the operation scene` は、code ごとの鍵の確かめ（同じファイルの最初のテスト）から導ける。
+  - `rowActions#lists the items in the order of the W4 table` は、`rowActions#matches the W4 table for all 16 combinations of the four row values`（全 16 通りを並びまで比べる）に含まれる。同じ層で消す候補。→ 消した。性質ベースのテスト4つ（[Prop]）も入力が 16 通りしかないため全組のテストに含まれるが、決まりで要るため1つにまとめる候補。
+  - `UserAdminPage operation results#shows the reason of %s and reloads`（6つ）と `...#shows the general message for an unknown code, ...`（4つ）は、`failureMessageKey#picks the reason message for each of the six operation codes`・`failureMessageKey#uses the general operation message for ...` と同じ code の写しを画面の層で繰り返す。画面の側は配線（知らせ・読み直し・詳細を出さない）の確かめ1〜2個に絞る候補。→ 一般の文言の4つは2つ（知らない code・通信の失敗）に絞った。code ごとの6つは、文言が辞書から引けることを確かめる唯一のテストのため残した。
+  - `failureMessageKey#uses a key that exists for every code of the operation scene` は、code ごとの鍵の確かめ（同じファイルの最初のテスト）から導ける。→ 消した。
   - `ConfirmActionDialog`・`EditProfileDialog` の閉じ方とフォーカスの戻し（やめる・Escape・背景・`finalFocusRef`）は、どちらも make-you-chic-ui の Modal の同じ振る舞いを部品ごとに4〜5列ずつ確かめる（dsl の `DslConfirmDialog` にも同じ形）。共通の確かめにまとめる候補。
-  - `useradmin registration#passes the checks ...` の利用者の管理だけの検査は、ほかの機能と合わせた検査に含まれる。`focusAfterReload#moves to the list heading when the list is empty` は、行が無い場合の同じ分岐。
+  - `useradmin registration#passes the checks ...` の利用者の管理だけの検査は、ほかの機能と合わせた検査に含まれる。`focusAfterReload#moves to the list heading when the list is empty` は、行が無い場合の同じ分岐。→ どちらも消した。
 - 決まりに関わる要確認: `UserRowActions#has no accessibility violations with the own row menu open and while busy` は axe の規則を絞って（`runOnly` の WCAG のタグ、`color-contrast`・`link-in-text-block` を外して）流す。`project.md` の Forbidden（規則を外して axe の違反を通さない）との関係を依頼者に確かめる。
 
 ## 表
@@ -65,79 +66,75 @@
 ### 利用者の管理の画面の登録（`registration`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[対象]** |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 道の定義 | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 利用者の管理の登録だけでシェルの登録の検査 |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 認証・DSL・招待の登録と合わせてシェルの登録の検査 |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.4 | └ サイドバーの項目の定義 |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.5 | └ 招待・DSL と合わせてサイドバーの管理の項目を選ぶ |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.6 | └ 利用者の管理だけでサイドバーの管理の項目を選ぶ |  |  |  |  |  | ◯ | ◯ |  |  |
-| IN | IN-1.7 | └ 登録の文言（ja・en） |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.8 | └ 道の画面を Suspense の中で描く（API は応答を返さない） |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[ログインの状態]** |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 管理者 |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.2 | └ 管理者でない利用者 |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.3 | └ 未ログイン |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[道と登録の検査]** |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 機能の ID は `useradmin`、道は1つ（`/admin/users`・シェルの中・管理者向け） | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 登録の検査が例外を出さない |  | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 画面は遅延読み込みで、読み込み後に画面の印が出る |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[サイドバー]** |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 項目の id・文言のキー・道・順（230）・管理者にだけ・利用者のアイコン |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.2 | └ DSL・招待の後に並ぶ |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.3 | └ 項目を出さない（空） |  |  |  |  |  | ◯ | ◯ |  |  |
-| OU | OU-3 | **[文言]** |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ ja と en のキーの組が一致し、すべて `useradmin.` で始まり、空白だけでない |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3.2 | └ サイドバーの文言（ja・en） |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3.3 | └ ja と en の差し込み（`{{name}}` の形）の名前の組が一致 |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3.4 | └ 文言に HTML の印（`<` で始まるタグの形）を含まない |  |  |  |  |  |  |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 | C05 | C06 | C08 | C09 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[対象]** |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 道の定義 | ◯ |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 認証・DSL・招待の登録と合わせてシェルの登録の検査 |  | ◯ |  |  |  |  |  |
+| IN | IN-1.4 | └ サイドバーの項目の定義 |  |  | ◯ |  |  |  |  |
+| IN | IN-1.5 | └ 招待・DSL と合わせてサイドバーの管理の項目を選ぶ |  |  |  | ◯ |  |  |  |
+| IN | IN-1.6 | └ 利用者の管理だけでサイドバーの管理の項目を選ぶ |  |  |  |  | ◯ |  |  |
+| IN | IN-1.7 | └ 登録の文言（ja・en） |  |  |  |  |  | ◯ |  |
+| IN | IN-1.8 | └ 道の画面を Suspense の中で描く（API は応答を返さない） |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[ログインの状態]** |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 管理者 |  |  |  | ◯ |  |  |  |
+| IN | IN-2.2 | └ 管理者でない利用者 |  |  |  |  | ◯ |  |  |
+| OU | OU-1 | **[道と登録の検査]** |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 機能の ID は `useradmin`、道は1つ（`/admin/users`・シェルの中・管理者向け） | ◯ |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 登録の検査が例外を出さない |  | ◯ |  |  |  |  |  |
+| OU | OU-1.3 | └ 画面は遅延読み込みで、読み込み後に画面の印が出る |  |  |  |  |  |  | ◯ |
+| OU | OU-2 | **[サイドバー]** |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 項目の id・文言のキー・道・順（230）・管理者にだけ・利用者のアイコン |  |  | ◯ |  |  |  |  |
+| OU | OU-2.2 | └ DSL・招待の後に並ぶ |  |  |  | ◯ |  |  |  |
+| OU | OU-2.3 | └ 項目を出さない（空） |  |  |  |  | ◯ |  |  |
+| OU | OU-3 | **[文言]** |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ ja と en のキーの組が一致し、すべて `useradmin.` で始まり、空白だけでない |  |  |  |  |  | ◯ |  |
+| OU | OU-3.2 | └ サイドバーの文言（ja・en） |  |  |  |  |  | ◯ |  |
+| OU | OU-3.3 | └ ja と en の差し込み（`{{name}}` の形）の名前の組が一致 |  |  |  |  |  | ◯ |  |
+| OU | OU-3.4 | └ 文言に HTML の印（`<` で始まるタグの形）を含まない |  |  |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
 - C01: `useradmin registration#registers the screen as an ADMIN route inside the application shell` [UI]
-- C02: `useradmin registration#passes the checks of the application shell together with the other features`（利用者の管理だけ） [UI]
-- C03: 同上（ほかの機能と合わせて） [UI] — 同じメソッドの独立した2つの入力を分けた
+- C03: `useradmin registration#passes the checks of the application shell together with the other features`（ほかの機能と合わせて） [UI] — 利用者の管理だけの検査（元の C02）は段3で消した
 - C04: `useradmin registration#shows the sidebar item only to an administrator, right after the invitation item`（定義） [UI]
 - C05〜C07: 同上（管理者・管理者でない・未ログインで選ぶ） [UI] — 独立した3つの入力を分けた
 - C08: `useradmin registration#has every message in Japanese and in English, not empty, with keys starting with useradmin.` [UI]
 - C09: `useradmin registration#loads the screen lazily` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 は C03 に含まれる（C03 の入力は C02 の入力を含み、同じ OU）。同じ層で C02 は消す候補。dsl の登録のテストの C01・C02 と同じ形。
-- 重複候補: C06 と C07（管理者でない・未ログインで空）は同じ OU で、どちらも「管理者にだけ示す」の同じ分岐を通る。同じ層で入力だけが違うため、片方は消す候補（判定はサーバーで、サイドバーは見せ方だけ。テストの冒頭のとおり 401・403・200 はサーバー側のテストが確かめる）。
+- 消した: C02（利用者の管理だけの登録の検査。残す側は C03）。検査は登録ごと・項目ごとに同じ決まりを当て、利用者の管理の項目の道は自分の登録の道を指すため、ほかの登録を足しても利用者の管理の側の問題が消える組は無い。dsl の登録のテストの C01 と同じ形で、そちらも消した。
+- 消した: C07（未ログイン。残す側は C06）。`selectAdminSidebarItems` は `!loggedIn || !admin` の1つの分岐で空を返す（判定はサーバーで、サイドバーは見せ方だけ。テストの冒頭のとおり 401・403・200 はサーバー側のテストが確かめる）。
 - C08 の文言の検査（キーの一致・接頭辞・差し込み・HTML の印）は groupadmin・roleadmin・dsl の登録のテストと同じ形で、機能をまたいで `describe.each` にまとめる余地がある。この検査があるため、部品ごとの英語の辞書の引き当てだけを確かめる列（後の表）はまとめる候補になる。
 
 ### 読み直しの後のフォーカスの行き先（`focusTarget`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[求めた行き先]** |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 行の操作 | ◯ | ◯ | ◯ |  |  |  |
-| IN | IN-1.2 | └ 一覧の見出し |  |  |  | ◯ |  |  |
-| IN | IN-1.3 | └ 読み直しのボタン |  |  |  |  | ◯ |  |
-| IN | IN-1.4 | └ 無し（`null`） |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[読み直した後のページの行]** |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 求めた行がある | ◯ |  |  |  |  |  |
-| IN | IN-2.2 | └ 求めた行が無い（ほかの行はある） |  | ◯ |  | ◯ |  | ◯ |
-| IN | IN-2.3 | └ 空 |  |  | ◯ |  | ◯ |  |
-| OU | OU-1 | **[行き先]** |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 同じ行の操作 | ◯ |  |  |  |  |  |
-| OU | OU-1.2 | └ 一覧の見出し |  | ◯ | ◯ | ◯ |  |  |
-| OU | OU-1.3 | └ 読み直しのボタン |  |  |  |  | ◯ |  |
-| OU | OU-1.4 | └ 無し（`null`） |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[求めた行き先]** |  |  |  |  |  |
+| IN | IN-1.1 | └ 行の操作 | ◯ | ◯ |  |  |  |
+| IN | IN-1.2 | └ 一覧の見出し |  |  | ◯ |  |  |
+| IN | IN-1.3 | └ 読み直しのボタン |  |  |  | ◯ |  |
+| IN | IN-1.4 | └ 無し（`null`） |  |  |  |  | ◯ |
+| IN | IN-2 | **[読み直した後のページの行]** |  |  |  |  |  |
+| IN | IN-2.1 | └ 求めた行がある | ◯ |  |  |  |  |
+| IN | IN-2.2 | └ 求めた行が無い（ほかの行はある） |  | ◯ | ◯ |  | ◯ |
+| IN | IN-2.3 | └ 空 |  |  |  | ◯ |  |
+| OU | OU-1 | **[行き先]** |  |  |  |  |  |
+| OU | OU-1.1 | └ 同じ行の操作 | ◯ |  |  |  |  |
+| OU | OU-1.2 | └ 一覧の見出し |  | ◯ | ◯ |  |  |
+| OU | OU-1.3 | └ 読み直しのボタン |  |  |  | ◯ |  |
+| OU | OU-1.4 | └ 無し（`null`） |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `focusAfterReload#keeps the actions of the same row when the row is still on the page` [UI]
 - C02: `focusAfterReload#moves to the list heading when the row is no longer on the page` [UI]
-- C03: `focusAfterReload#moves to the list heading when the list is empty` [UI]
 - C04: `focusAfterReload#keeps the heading and the retry targets as they are`（見出し） [UI]
 - C05: 同上（読み直し） [UI] — 同じメソッドの独立した2つの入力を分けた
 - C06: `focusAfterReload#gives no target when none was asked for` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と C03 は同じ OU（一覧の見出し）で、どちらも「求めた行が今のページに無い」の同じ分岐を通る（空の一覧は行が無い場合の1つ）。同じ層で片方は消す候補。
+- 消した: C03 `focusAfterReload#moves to the list heading when the list is empty`（残す側は C02）。どちらも `rowIds.includes(...)` が偽になる同じ分岐で一覧の見出しを返す。
 - 画面の層の確かめ（`UserAdminPage` の表）で、操作の後に同じ行・見出しへフォーカスが移ることを確かめる列と重なる（そちらを参照）。
 
 ### 表示の時間帯での解除の時刻（`lockedUntilInZone`・`todayIn`）
@@ -180,59 +177,55 @@
 ### 失敗の文言の鍵（`failureMessage`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 | C25 | C26 | C27 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[場面]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 行の操作（`operation`） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ | ◯ |
-| IN | IN-1.2 | └ 一覧（`list`） |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 保存（`save`） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 知っている code の判定（`knownCode`）・一覧（`USER_ADMIN_ERROR_CODES`） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
-| IN | IN-2 | **[失敗]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 404 `USER_NOT_FOUND` | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 409 `USER_ADMIN_SELF_OPERATION` |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 409 `USER_ADMIN_TARGET_SUSPENDED` |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 409 `USER_ADMIN_NO_CHANGE` |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 409 `USER_ADMIN_LAST_ADMIN`（detail・title に目印） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.6 | └ 409 `USER_ADMIN_BUSY` |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 409 の知らない code |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.8 | └ 400（code なし） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.9 | └ 400 `VALIDATION_FAILED` |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.10 | └ 500 |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.11 | └ 通信の失敗 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.12 | └ 403 `ACCESS_DENIED` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.13 | └ 値が無い（`undefined`） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.14 | └ 失敗でない例外（`Error`） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
-| IN | IN-2.15 | └ 一覧の code のうち入力の誤り以外のすべて（409 で） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.16 | └ 一覧そのもの |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1 | **[行の操作の鍵]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ code ごとの理由の文言（`useradmin.error.<code>`） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 一般の文言（`useradmin.error.general`） |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.3 | └ code ごとに別の鍵（6つ） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[一覧の鍵]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 検索の誤り（`useradmin.search.invalid`） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 読み込めなかった（`useradmin.list.loadFailed`） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[保存の鍵]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 見つからない（`useradmin.edit.notFound`） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 入力の誤り（`useradmin.edit.formInvalid`） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.3 | └ 一般の保存の失敗（`useradmin.edit.failed`） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| OU | OU-4 | **[code の判定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 鍵に detail・title の目印を含まず、code を知っている code として返す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-4.2 | └ 一覧の code は 7つ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-4.3 | └ 知らない code として `undefined` を返す（例外を出さない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C12 | C13 | C15 | C16 | C17 | C18 | C21 | C22 | C23 | C24 | C25 | C26 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[場面]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 行の操作（`operation`） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |
+| IN | IN-1.2 | └ 一覧（`list`） |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 保存（`save`） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| IN | IN-1.4 | └ 知っている code の判定（`knownCode`）・一覧（`USER_ADMIN_ERROR_CODES`） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-2 | **[失敗]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 404 `USER_NOT_FOUND` | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 409 `USER_ADMIN_SELF_OPERATION` |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 409 `USER_ADMIN_TARGET_SUSPENDED` |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 409 `USER_ADMIN_NO_CHANGE` |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 409 `USER_ADMIN_LAST_ADMIN`（detail・title に目印） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.6 | └ 409 `USER_ADMIN_BUSY` |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ 409 の知らない code |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.8 | └ 400（code なし） |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.9 | └ 400 `VALIDATION_FAILED` |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.10 | └ 500 |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.12 | └ 403 `ACCESS_DENIED` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.13 | └ 値が無い（`undefined`） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.14 | └ 失敗でない例外（`Error`） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-2.16 | └ 一覧そのもの |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1 | **[行の操作の鍵]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ code ごとの理由の文言（`useradmin.error.<code>`） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 一般の文言（`useradmin.error.general`） |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2 | **[一覧の鍵]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 検索の誤り（`useradmin.search.invalid`） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 読み込めなかった（`useradmin.list.loadFailed`） |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-3 | **[保存の鍵]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 見つからない（`useradmin.edit.notFound`） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-3.2 | └ 入力の誤り（`useradmin.edit.formInvalid`） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-3.3 | └ 一般の保存の失敗（`useradmin.edit.failed`） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-4 | **[code の判定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 鍵に detail・title の目印を含まず、code を知っている code として返す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-4.2 | └ 一覧の code は 7つ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-4.3 | └ 知らない code として `undefined` を返す（例外を出さない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |
 
 #### 2. 列とテストの対応表
 - C01〜C06: `failureMessageKey#picks the reason message for each of the six operation codes`（404 の1つと、ループの 409 の5つ） [UI] — ループの code ごとに列を分けた
-- C07〜C11: `failureMessageKey#uses the general operation message for unknown codes, no code, 5xx, 400 and network failures` [UI] — 独立した5つの入力を分けた
-- C12〜C14: `failureMessageKey#shows the search error for a list 400 VALIDATION_FAILED and the load failure otherwise` [UI] — 独立した3つの入力を分けた
+- C07〜C10: `failureMessageKey#uses the general operation message for unknown codes, no code, 5xx and 400` [UI] — 独立した4つの入力を分けた。通信の失敗（元の C11）は段3で消し、名前を直した
+- C12・C13: `failureMessageKey#shows the search error for a list 400 VALIDATION_FAILED and the load failure otherwise` [UI] — 独立した2つの入力を分けた。通信の失敗（元の C14）は段3で消した
 - C15: `failureMessageKey#treats a list 400 without a code (an HTML 400) as a load failure` [UI]
-- C16〜C20: `failureMessageKey#picks not-found, the form message and the general save message when saving` [UI] — 独立した5つの入力を分けた
+- C16〜C18: `failureMessageKey#picks not-found, the form message and the general save message when saving` [UI] — 独立した3つの入力を分けた。409 と通信の失敗（元の C19・C20）は段3で消した
 - C21: `failureMessageKey#reads only the code and the status, not detail or title` [UI]
 - C22〜C26: `failureMessageKey#knows only the listed codes and tolerates values that are not errors` [UI] — 独立した5つの入力を分けた
-- C27: `failureMessageKey#uses a key that exists for every code of the operation scene` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C27（code ごとに別の鍵が6つ）は、C01〜C06 が code ごとに `useradmin.error.<code>` を返すことから導ける。同じ層で C01〜C06 に含まれるため消す候補（テストの名前にある「鍵が辞書にある」ことは確かめておらず、数が6つかを見るだけ。[要確認: 辞書に鍵があることを確かめる意図なら、`registration` の文言を引いて確かめる形に直す候補]）。
-- 重複候補: C13 と C14（一覧の 500・通信の失敗）、C18〜C20（保存の 400 の code なし・409・通信の失敗）、C10 と C11（行の操作の 500・通信の失敗）は、それぞれ同じ OU で、同じ「ほか」の分岐を通る。同じ層で入力だけが違うため、各組で1つに絞る候補（`it.each` の表にすると読みやすい）。
+- 消した: C27 `failureMessageKey#uses a key that exists for every code of the operation scene`（残す側は C01〜C06 と C22）。C01〜C06 が6つの code それぞれの鍵を確かめ、C22 が一覧の code が7つ（6つと入力の誤り）であることを確かめるため、6つの別の鍵になることはそこから導ける。テストの名前にある「鍵が辞書にある」ことは確かめていなかった（辞書から引けることは `UserAdminPage`（行の操作の結果）の C10〜C15 が画面の文字で確かめる）。
+- 消した: C14（一覧の通信の失敗。残す側は C13）、C19・C20（保存の 409・通信の失敗。残す側は C18）、C11（行の操作の通信の失敗。残す側は C10）。場面ごとに、code が `undefined` か場面で使わない code のときの同じ「ほか」の分岐を通る。通信の失敗で code が `undefined` になることは C24・C25（値が無い・失敗でない例外）と同じ `knownCode` の分岐。
 - 重複候補: C21 の目印の確かめは、`apiError` の部品がすべての列で detail・title に目印を入れているため、ほかの列も同じことを間接に確かめている。C21 は意図を明示する列として残す価値がある。
 - C23 の 403 `ACCESS_DENIED` は知らない code として扱う（権限が無い画面への置き換えは画面の側。`UserAdminPage` の表を参照）。
 
@@ -288,7 +281,7 @@
 - C20: `profileInput#knows only the two fields of the request` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C17 と C18（氏名・言語の知らない理由で鍵なし）は同じ OU で、`unknown` の同じ分岐を通る [要確認: 項目ごとに分けて判定しているか]。同じ層で片方は消す候補。
+- 残した: C17 と C18（氏名・言語の知らない理由で鍵なし）。`profileMessageKey` は分岐を持たず項目ごとの表を引くだけで、2つの列は別の項目の表のデータ（`unknown` を持たないこと）を確かめる。片方を消すと、その項目の表に `unknown` を足しても気づけない。
 - 重複候補: C01〜C05 の氏名の確かめは、`EditProfileDialog` の表の画面の層の確かめ（空・長すぎる・使えない文字を画面に示す）と同じ判定を通る。境目（255 文字・前後の空白）は純粋な関数の側にしかないため、画面の側は理由ごとの表示に絞る候補。
 - 「255 文字は長すぎる」「254 文字は通る」の境目は、前後の空白を除いた 254 文字（C05）と 255 文字（C03）で確かめる。空白なしの 254 文字そのものは確かめていない。
 
@@ -389,7 +382,7 @@
 - C22: `userAdminApi roles of a user#passes USER_NOT_FOUND through` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と C03（ロックの解除の時刻が `null`・欠ける）は同じ OU で、どちらも「文字でなければ持たない」の同じ分岐を通る [要確認: `null` と欠けるを別に扱っているか]。同じ層で片方は消す候補。
+- 残した: C02 と C03（ロックの解除の時刻が `null`・欠ける）。実装は形の検査で `lockedUntil !== undefined && lockedUntil !== null && typeof lockedUntil !== 'string'` と2つを別の条件で判定するため、別の道を通る。
 - 重複候補: C05（一覧の JSON でない本文）と C21（ロールの JSON でない本文）は、共通の `apiClient` の同じ分岐（本文を JSON として読めない）を通る。関数ごとに1つずつある形で、`dslApi` のテスト（`docs/pcl/frontend/dsl.md` の `dslApi` の表の C11）とも同じ。機能をまたいだ重複で、共通の部品の側に寄せる候補。
 - 重複候補: C14〜C16 の失敗の素通しは、共通の `toApiError` の振る舞い。`dslApi` の表の C10 と同じ形で、機能をまたいで共通の部品の側に寄せる候補。C14 の「detail を持たない」は、`failureMessage` の表の C21（detail・title を読まない）と組で、応答の側と文言の側の両方から確かめる（層が同じでも見る場所が違うため残す価値がある）。
 - C01 は、API の応答にパスワードのハッシュなどを含めない決まり（`project.md` の Forbidden）を画面の側でも落とす確かめ。サーバー側の応答の確かめは backend の PCL の範囲。
@@ -399,35 +392,30 @@
 ### 行の操作の項目（`rowActions`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[行の値（管理者・利用停止・ロックを解ける・自分）]** |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 16 通りのすべての組 | ◯ |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 管理者でない・有効・ロックを解ける・ほかの人 |  | ◯ |  |  |  |  |  |
-| IN | IN-1.3 | └ 管理者・利用停止・ロックを解ける・ほかの人 |  |  | ◯ |  |  |  |  |
-| IN | IN-1.4 | └ ランダムな組で、自分の行に固定 |  |  |  | ◯ |  |  |  |
-| IN | IN-1.5 | └ ランダムな組で、利用停止に固定 |  |  |  |  | ◯ |  |  |
-| IN | IN-1.6 | └ ランダムな組 |  |  |  |  |  | ◯ | ◯ |
-| OU | OU-1 | **[項目]** |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ W4 の表から組み立てた期待の項目の並び（押せなさの理由を含む）と一致 | ◯ |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 管理の権限を付ける・止める・ロックを解く・氏名と言語・ロールを見るの順 |  | ◯ |  |  |  |  |  |
-| OU | OU-1.3 | └ 戻す・ロックを解く・氏名と言語・ロールを見るの順 |  |  | ◯ |  |  |  |  |
-| OU | OU-2 | **[性質]** |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 自分の行では、管理の権限を外す・止めるは、あれば必ず押せない（理由付き） |  |  |  | ◯ |  |  |  |
-| OU | OU-2.2 | └ 利用停止の行では、管理の項目と止めるが無く、戻すがある |  |  |  |  | ◯ |  |  |
-| OU | OU-2.3 | └ ロックを解くは、解けるときだけ、いつも押せる形で出る |  |  |  |  |  | ◯ |  |
-| OU | OU-2.4 | └ 氏名と言語はいつも押せ、ロールを見るはいつも最後、管理の項目は多くて1つ、止める・戻すはちょうど1つ、押せないのは自分の行の2つだけ |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C04 | C05 | C06 | C07 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[行の値（管理者・利用停止・ロックを解ける・自分）]** |  |  |  |  |  |
+| IN | IN-1.1 | └ 16 通りのすべての組 | ◯ |  |  |  |  |
+| IN | IN-1.4 | └ ランダムな組で、自分の行に固定 |  | ◯ |  |  |  |
+| IN | IN-1.5 | └ ランダムな組で、利用停止に固定 |  |  | ◯ |  |  |
+| IN | IN-1.6 | └ ランダムな組 |  |  |  | ◯ | ◯ |
+| OU | OU-1 | **[項目]** |  |  |  |  |  |
+| OU | OU-1.1 | └ W4 の表から組み立てた期待の項目の並び（押せなさの理由を含む）と一致 | ◯ |  |  |  |  |
+| OU | OU-2 | **[性質]** |  |  |  |  |  |
+| OU | OU-2.1 | └ 自分の行では、管理の権限を外す・止めるは、あれば必ず押せない（理由付き） |  | ◯ |  |  |  |
+| OU | OU-2.2 | └ 利用停止の行では、管理の項目と止めるが無く、戻すがある |  |  | ◯ |  |  |
+| OU | OU-2.3 | └ ロックを解くは、解けるときだけ、いつも押せる形で出る |  |  |  | ◯ |  |
+| OU | OU-2.4 | └ 氏名と言語はいつも押せ、ロールを見るはいつも最後、管理の項目は多くて1つ、止める・戻すはちょうど1つ、押せないのは自分の行の2つだけ |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `rowActions#matches the W4 table for all 16 combinations of the four row values` [UI] — 16 通りを入れ子のループで回し、期待の関数と比べる。組ごとに分けると 16 列になり、同じ確かめのため1列にした
-- C02・C03: `rowActions#lists the items in the order of the W4 table`（有効な行・利用停止の行） [UI] — 独立した2つの入力を分けた
 - C04: `rowActions#always shows revoke and suspend as disabled on the own row` [Prop]
 - C05: `rowActions#shows no admin items and no suspend but resume on a suspended row` [Prop]
 - C06: `rowActions#shows reset failures only when resettable and then always enabled` [Prop]
 - C07: `rowActions#always shows an enabled edit item, never both admin items, and exactly one of suspend and resume` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と C03 は C01 の 16 通りに含まれる組で、C01 の `toEqual` は並びも比べる。同じ層で C01 に含まれるため、消す候補（W4 の表を読み手に示す例として残す価値は低い）。
+- 消した: C02・C03 `rowActions#lists the items in the order of the W4 table`（残す側は C01）。C01 は同じ2つの入力を含む 16 通りすべてで、期待の関数の項目の並びと `toEqual` で比べ、期待の関数はその2つの入力で C02・C03 と同じ並びを返す。
 - 重複候補: C04〜C07 の性質ベースのテストは、入力の組が 16 通りしかなく、C01 がすべての組を期待の関数と比べるため、C01 に含まれる（性質は期待の関数とは別の言い方で決まりを書く価値がある）。性質ベースのテストは決まりで要るため消さず、4つを1つの性質のテストにまとめる候補。
 - 期待の関数（`expected`）はテストの中で W4 の表を写したもので、実装と同じ形の書き方になっている。[要確認: 期待の関数が実装の写しになっていないか（実装と同じ誤りを持つおそれ）]
 
@@ -499,7 +487,7 @@
 | OU | OU-1.4 | └ 欠けた印は「なし」と読み、ダッシュは読み上げから隠す |  | ◯ |  |  |  |  |  |  |  |  |
 | OU | OU-2 | **[値の書き方]** |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.1 | └ 長いメールアドレス・2語の氏名・記号を文字のまま出し、要素を作らない |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 登録した日時と明日までのロックを、画面の言語と時間帯で日付・時刻・時差で出す |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 登録した日時を、画面の言語と時間帯で日付・時刻・時差で出す |  |  |  | ◯ |  |  |  |  |  |  |
 | OU | OU-2.3 | └ 余分な項目の値を出さない |  |  |  |  |  |  |  |  | ◯ |  |
 | OU | OU-3 | **[ページ送り]** |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-3.1 | └ ページの状態と前へのボタン（押せる）を日本語で出す |  |  |  |  | ◯ |  |  |  |  |  |
@@ -513,7 +501,7 @@
 - C01: `UserTable#shows the columns and the marks as text` [UI]
 - C02: `UserTable#reads a missing mark as none and hides the dash` [UI]
 - C03: `UserTable#draws long emails, two-word names and symbols as text` [UI]
-- C04: `UserTable#formats the dates in the screen language and the time zone` [UI]
+- C04: `UserTable#formats the dates in the screen language and the time zone` [UI] — 段3で、明日までのロックの書き方の確かめを消した
 - C05: `UserTable#shows the page status and the pager in the screen language` [UI]
 - C06: `UserTable#shows English text without the Japanese defaults of the table` [UI]
 - C07: `UserTable#drops pager presses while busy and passes the direction otherwise`（処理中） [UI]
@@ -522,7 +510,7 @@
 - C10: `UserTable#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 の今日までのロックの書き方（OU-1.3）と C04 の明日までのロックの書き方は、`lockedUntilInZone` の表の C04・C05 と同じ判定。表の層は関数を呼んで「まで」を付けるだけのため、書き方の確かめは関数の側に任せ、表の側は1つ（C01 か C04）に絞る候補。
+- 消した: C04 の明日までのロックの書き方（残す側は C01 と `lockedUntilInZone` の表の C05）。表は `lockedUntilInZone` に今日の日付と時間帯を渡して「まで」を付けるだけで、今日か別の日かの分かれ目は関数の側が受け持つ。表の配線は C01（今日までのロック）が確かめる。
 - 重複候補: C09（余分な項目の値を出さない）は、`userAdminApi`（応答）の表の C01（余分な項目を落とす）と同じ決まりを、API の包みと表の2か所で確かめる。API の包みで落とすため表には届かないが、表は項目を選んで描くことの確かめとして層の違う守り。まとめる候補とまでは言えない。
 - C06 は英語の辞書の引き当てに加えて、make-you-chic-ui の表の部品の日本語の既定の文言（ページ・前へ・次へ）を上書きしていることを確かめるため、辞書の引き当てだけの列ではない。残す価値がある。
 - 表のテストの見本の行の値（氏名・メールアドレス）は `testing/` の部品の値で、この PCL には写さない。
@@ -588,7 +576,7 @@
 - 重複候補: C14 と C15 は同じ部品の axe の確かめが2つ（1つのテストの中）。部品ごとに1つが決まりのため、まとめる候補（メニューを開いた状態の方が検査の範囲が広い）。
 - [要確認: C14 は `runOnly` で WCAG の A・AA のタグに絞り、`color-contrast` と `link-in-text-block` を外して axe を流す（コメントでは、メニューが body の直下に描かれ best-practice の `region` の規則に当たるためと、jsdom でコントラストを計算できないため、と説明）。`project.md` の Forbidden の「アクセシビリティの検査の規則を外して axe の違反を通さない」との関係を確かめる。テストのコードの事実だけを書き、判断はしない]
 - 重複候補: C09（英語の項目と理由）は部品ごとの英語の辞書の引き当て。`registration` の表の C08 と `UserAdminPage` の英語の確かめに含まれるため、まとめる候補。C10・C11（見える文字から始まる名前・処理中の前の空白）は英語の文の組み立ての振る舞い（見える文字と名前の一致）のため残す価値がある。
-- 重複候補: C03 の項目の並びと C04 の押せない理由は、`rowActions` の表の C02・C04 と同じ決まり（W4 の表）を、描いた後の項目で確かめる。部品は `rowActions` の結果を描くだけのため、並びの確かめは `rowActions` に任せ、部品の側は「押せない印と理由の説明が結ばれること」に絞る候補。
+- 残した: C03 の項目の並びと C04 の押せない理由（`rowActions` の表の C01・C04 と同じ決まり）。描いた項目の名前（種類ごとの文言）と押せない理由の文言が辞書から引けることを兼ねて確かめるため。
 - 重複候補: C05 と C06 は同じ OU（押せない項目は知らせず、メニューは開いたまま）で、押す・キーの違い。make-you-chic-ui の Dropdown の振る舞い（テストの冒頭のとおり固定先の本物の Dropdown を通す）の確かめで、部品の側のテストに任せる候補。C08 の処理中のキーの扱いも同じ形。
 
 ### 利用者のロール（`UserRolesDialog`）
@@ -837,37 +825,36 @@
 ### 利用者の管理の画面（`UserAdminPage`・ページ送り・検索・二重の送信）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 次へ → 前後に空白のある検索 → 次へ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 3ページ目で、検索が 400 `VALIDATION_FAILED` → 次へ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 255 文字の検索の文字で検索する |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 検索した後に検索を消す |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ 次へで最後のページ（3件）に移る |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ 読み直しの途中に、次へ・検索・検索を消す・行の操作を押す |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.7 | └ 確かめの操作のボタンを続けて2回押す（応答は遅れる） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.8 | └ 保存のボタンを続けて2回押す（応答は遅れる） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.9 | └ 止める操作が 409 で失敗した後に、もう一度止める |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.10 | └ 止める操作が通信の失敗の後に、もう一度止める |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.11 | └ 止める操作が想定外の例外の後に、もう一度止める |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.12 | └ 検索が 400 の後に、もう一度検索する |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.13 | └ 検索が通信の失敗の後に、もう一度読み込む |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.14 | └ 検索が想定外の例外の後に、もう一度読み込む |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.15 | └ 止める操作の送っている途中に画面を離れ、開き直して止める |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[ページ送りと検索]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ ページ送りで検索の文字を保ち、検索では前後の空白を除いて1ページ目を読み、入力はそのまま | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 検索の誤りを示し、今の行と入力を残し、次へは前の検索の条件で次のページを読む |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 上限の誤りを入力の下に示し、送らない |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 検索の文字を空にし、検索なしの1ページ目を読む |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ 押した次へが押せる間はフォーカスを残し、押せなくなったときだけ一覧の見出しにフォーカスを移す |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[二重の送信]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 読み直しの途中は、一覧を新たに求めず、行の操作のメニューも開かない |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 操作を1回だけ送る |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 保存を1回だけ送る |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 失敗の知らせの後、次の操作を送れる |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |
-| OU | OU-2.5 | └ 失敗の後、次の読み込みを送れる |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |
-| OU | OU-2.6 | └ 開き直した画面で最初の読み込みと操作を送れる |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C11 | C12 | C13 | C14 | C15 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 次へ → 前後に空白のある検索 → 次へ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 3ページ目で、検索が 400 `VALIDATION_FAILED` → 次へ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 255 文字の検索の文字で検索する |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ 検索した後に検索を消す |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ 次へで最後のページ（3件）に移る |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ 読み直しの途中に、次へ・検索・検索を消す・行の操作を押す |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.7 | └ 確かめの操作のボタンを続けて2回押す（応答は遅れる） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.8 | └ 保存のボタンを続けて2回押す（応答は遅れる） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.9 | └ 止める操作が 409 で失敗した後に、もう一度止める |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.11 | └ 止める操作が想定外の例外の後に、もう一度止める |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.12 | └ 検索が 400 の後に、もう一度検索する |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.13 | └ 検索が通信の失敗の後に、もう一度読み込む |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.14 | └ 検索が想定外の例外の後に、もう一度読み込む |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.15 | └ 止める操作の送っている途中に画面を離れ、開き直して止める |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[ページ送りと検索]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ ページ送りで検索の文字を保ち、検索では前後の空白を除いて1ページ目を読み、入力はそのまま | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 検索の誤りを示し、今の行と入力を残し、次へは前の検索の条件で次のページを読む |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 上限の誤りを入力の下に示し、送らない |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 検索の文字を空にし、検索なしの1ページ目を読む |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ 押した次へが押せる間はフォーカスを残し、押せなくなったときだけ一覧の見出しにフォーカスを移す |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[二重の送信]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 読み直しの途中は、一覧を新たに求めず、行の操作のメニューも開かない |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 操作を1回だけ送る |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 保存を1回だけ送る |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 失敗の知らせの後、次の操作を送れる |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |
+| OU | OU-2.5 | └ 失敗の後、次の読み込みを送れる |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |
+| OU | OU-2.6 | └ 開き直した画面で最初の読み込みと操作を送れる |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `UserAdminPage pages and search#keeps the search text when paging and reads page 1 when searching` [UI] — 一連の流れを1列にした
@@ -878,12 +865,13 @@
 - C06: `UserAdminPage double sending#does not add requests for paging, searching or opening a row while reloading` [UI]
 - C07: `UserAdminPage double sending#sends the operation and the save only once when pressed twice`（操作） [UI]
 - C08: 同上（保存） [UI] — 同じ画面の独立した2つの操作を分けた
-- C09〜C11: `UserAdminPage double sending#lets the next operation through after %s while sending`（409・通信の失敗・想定外の例外） [UI] — `it.each` の引数ごとに分けた
+- C09・C11: `UserAdminPage double sending#lets the next operation through after %s while sending`（409・想定外の例外） [UI] — `it.each` の引数ごとに分けた。通信の失敗（元の C10）は段3で消した
 - C12〜C14: `UserAdminPage double sending#lets the next reading through after %s while reading`（400・通信の失敗・想定外の例外） [UI] — `it.each` の引数ごとに分けた
 - C15: `UserAdminPage double sending#lets the first reading and an operation through after leaving while sending` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C09 と C10 は同じ OU（次の操作を送れる）で、どちらも「失敗の応答で送っている印を戻す」の同じ分岐を通る（409 と通信の失敗はどちらも拒否された約束）。C11 は同期の例外で別の分岐。同じ層で C09・C10 の片方は消す候補。C12 と C13 も同じ形（C12 は検索の誤りの分岐、C13 は読み込みの失敗の分岐で、表示は別）。
+- 消した: C10（通信の失敗。残す側は C09）。確かめの送信は 401 と「権限が無い」のほかは同じ catch の分岐（知らせを出して読み直す）を通り、送っている印は finally で戻す。
+- 残した: C12 と C13。C12 は検索の誤りの分岐、C13 は読み込みの失敗の分岐で、表示が別のため。
 - 重複候補: C06 の「読み直しの途中は行の操作のメニューを開かない」は、`UserRowActions` の表の C08（処理中は開かない）を画面の状態から渡す配線ごと確かめる。画面の層は一覧を新たに求めないことも確かめるため、残す価値がある。
 - 重複候補: C03 の上限の誤りの表示は、`UserSearchBox` の表の C04（渡された誤りを示す）とつながる。判定と送らないことはこの列にしかない。
 - C02 で、検索が 400 の後の次へは、最後の呼び出しが検索の文字なし（`[4, '']`）になる。テストの名前の「検索の文字を保つ」は入力の値のことで、求める条件は前の成功した検索（ここでは検索なし）のまま。
@@ -892,53 +880,51 @@
 ### 利用者の管理の画面（`UserAdminPage`・行の操作の結果）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[行と操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ ほかの人の行で管理の権限を付ける | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 管理者の行で管理の権限を外す |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 有効な行で止める |  |  | ◯ |  |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |
-| IN | IN-1.4 | └ 利用停止の行で停止を解く |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ ロック中の行でロックを解く |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ 有効な行で氏名と言語を直す |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.7 | └ 自分の行の押せない項目（管理の権限を外す） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.8 | └ ロールを見る |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[確かめと応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 確かめる → 成功 | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ やめるを押す |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 氏名に文字を打ち、Escape のキー |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ Escape のキー |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 確かめる → 成功し、読み直すと行が無い |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ 確かめる → 404 `USER_NOT_FOUND` |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 確かめる → 409 `USER_ADMIN_SELF_OPERATION` |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.8 | └ 確かめる → 409 `USER_ADMIN_TARGET_SUSPENDED` |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.9 | └ 確かめる → 409 `USER_ADMIN_NO_CHANGE` |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.10 | └ 確かめる → 409 `USER_ADMIN_LAST_ADMIN` |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.11 | └ 確かめる → 409 `USER_ADMIN_BUSY` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.12 | └ 確かめる → 409 の知らない code |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.13 | └ 確かめる → 400（code なし） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.14 | └ 確かめる → 503 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.15 | └ 確かめる → 通信の失敗 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.16 | └ 読み直した後、知らせの閉じるを押す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.17 | └ 確かめる → 応答が 4999 ms・5000 ms まで届かず、その後に届く |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.18 | └ ロールの Modal を閉じる |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[成功]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 操作ごとの知らせ（トースト）を出し、行の ID で API を呼び、一覧を読み直す | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 確かめを閉じ、同じ行の操作のボタンにフォーカス | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 読み直した後に行が無ければ一覧の見出しにフォーカス |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[やめる]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 確かめ・入力を閉じ、行の操作のボタンにフォーカスを戻し、API と読み直しを呼ばない |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 確かめの最初のフォーカスはやめる |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[失敗]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ code ごとの理由（氏名の差し込みを含む）を知らせ、一覧を読み直す |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 一般の文言を知らせ、一覧を読み直す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
-| OU | OU-3.3 | └ 詳細（detail・title）を画面に出さない |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
-| OU | OU-3.4 | └ 知らせは読み直しで消えず、閉じるで消える |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-4 | **[そのほか]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 確かめを開かず、API を呼ばない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-4.2 | └ 5000 ms で時間がかかっている知らせを出し（4999 ms では出さない）、応答で消す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-4.3 | └ ロールの Modal を氏名の題で開き、行の ID でロールを読み、一覧はほかに求めない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-4.4 | └ 閉じると行の操作のボタンにフォーカスを戻し、表の列は7つのまま |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C19 | C20 | C21 | C22 | C23 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[行と操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ ほかの人の行で管理の権限を付ける | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 管理者の行で管理の権限を外す |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 有効な行で止める |  |  | ◯ |  |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |
+| IN | IN-1.4 | └ 利用停止の行で停止を解く |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ ロック中の行でロックを解く |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ 有効な行で氏名と言語を直す |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.7 | └ 自分の行の押せない項目（管理の権限を外す） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.8 | └ ロールを見る |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[確かめと応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 確かめる → 成功 | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ やめるを押す |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 氏名に文字を打ち、Escape のキー |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ Escape のキー |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 確かめる → 成功し、読み直すと行が無い |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ 確かめる → 404 `USER_NOT_FOUND` |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ 確かめる → 409 `USER_ADMIN_SELF_OPERATION` |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.8 | └ 確かめる → 409 `USER_ADMIN_TARGET_SUSPENDED` |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.9 | └ 確かめる → 409 `USER_ADMIN_NO_CHANGE` |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.10 | └ 確かめる → 409 `USER_ADMIN_LAST_ADMIN` |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.11 | └ 確かめる → 409 `USER_ADMIN_BUSY` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |
+| IN | IN-2.12 | └ 確かめる → 409 の知らない code |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.15 | └ 確かめる → 通信の失敗 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.16 | └ 読み直した後、知らせの閉じるを押す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.17 | └ 確かめる → 応答が 4999 ms・5000 ms まで届かず、その後に届く |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.18 | └ ロールの Modal を閉じる |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[成功]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 操作ごとの知らせ（トースト）を出し、行の ID で API を呼び、一覧を読み直す | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 確かめを閉じ、同じ行の操作のボタンにフォーカス | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 読み直した後に行が無ければ一覧の見出しにフォーカス |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[やめる]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 確かめ・入力を閉じ、行の操作のボタンにフォーカスを戻し、API と読み直しを呼ばない |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 確かめの最初のフォーカスはやめる |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3 | **[失敗]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ code ごとの理由（氏名の差し込みを含む）を知らせ、一覧を読み直す |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-3.2 | └ 一般の文言を知らせ、一覧を読み直す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |
+| OU | OU-3.3 | └ 詳細（detail・title）を画面に出さない |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
+| OU | OU-3.4 | └ 知らせは読み直しで消えず、閉じるで消える |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-4 | **[そのほか]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 確かめを開かず、API を呼ばない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-4.2 | └ 5000 ms で時間がかかっている知らせを出し（4999 ms では出さない）、応答で消す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-4.3 | └ ロールの Modal を氏名の題で開き、行の ID でロールを読み、一覧はほかに求めない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-4.4 | └ 閉じると行の操作のボタンにフォーカスを戻し、表の列は7つのまま |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01〜C05: `UserAdminPage operation results#runs %s, shows the toast, reloads and focuses the same row`（付ける・外す・止める・解く・ロックを解く） [UI] — `it.each` の引数ごとに分けた
@@ -947,14 +933,16 @@
 - C08: `UserAdminPage operation results#returns the focus to the row after closing the confirm opened from the row with Escape (FR1.2)` [UI]
 - C09: `UserAdminPage operation results#focuses the heading when the row is no longer on the page after the reload` [UI]
 - C10〜C15: `UserAdminPage operation results#shows the reason of %s and reloads` [UI] — `it.each` の引数ごとに分けた
-- C16〜C19: `UserAdminPage operation results#shows the general message for an unknown code, a 400 without a code, a 5xx and a network failure` [UI] — ループの失敗ごとに分けた
+- C16・C19: `UserAdminPage operation results#shows the general message for an unknown code and a network failure` [UI] — ループの失敗ごとに分けた。code の無い 400 と 5xx（元の C17・C18）は段3で消し、名前を直した
 - C20: `UserAdminPage operation results#removes the notice with the close button but not with a reload` [UI]
 - C21: `UserAdminPage operation results#does not start anything for a disabled item of the own row` [UI]
 - C22: `UserAdminPage waiting#shows the slow notice at 5000 ms, not at 4999 ms, and removes it on the answer` [UI]
 - C23: `UserAdminPage roles of a user#opens the roles of the row from "view roles" and returns focus to the row actions on close` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C10〜C15 と C16〜C19 は、`failureMessage` の表の C01〜C06（code ごとの鍵）と C07〜C11（一般の鍵）を画面の層で確かめる。画面の層にしかないのは「知らせを出し、一覧を読み直し、詳細を出さない」の配線で、code ごとの文言の確かめは純粋な関数の側と `registration` の文言の検査で足りる。画面の側は code ごとの理由1つ（氏名の差し込みのある `USER_ADMIN_TARGET_SUSPENDED` など）と一般の文言1つに絞る候補。
+- 重複候補: C10〜C15 と C16〜C19（C17・C18 は段3で消した）は、`failureMessage` の表の C01〜C06（code ごとの鍵）と C07〜C10（一般の鍵。C11 は段3で消した）を画面の層で確かめる。画面の層にしかないのは「知らせを出し、一覧を読み直し、詳細を出さない」の配線で、code ごとの文言の確かめは純粋な関数の側と `registration` の文言の検査で足りる。画面の側は code ごとの理由1つ（氏名の差し込みのある `USER_ADMIN_TARGET_SUSPENDED` など）と一般の文言1つに絞る候補。
+- 消した: C17・C18（code の無い 400・503。残す側は C16 と C19）。確かめの送信の失敗は 401 と「権限が無い」のほかは同じ catch の分岐を通り、一般の文言は1つの鍵で同じ文字になる。応答の失敗（C16）と応答の無い失敗（C19）を1つずつ残した。
+- 残した: C10〜C15（code ごとの理由）。code ごとに文言の鍵が違い、その鍵が辞書から引けて画面に出ることを確かめるのはこの6列だけのため（`failureMessage` の表は鍵の名前までしか見ない）。
 - 重複候補: C06 と C08 は同じ IN（確かめでやめる）と同じ OU（行の操作のボタンにフォーカスを戻し、API を呼ばない）で、やめるのボタンと Escape の違いだけ。`ConfirmActionDialog` の表の C11・C12（戻り先にフォーカス）と同じ仕組みを画面の層で確かめる。同じ層の C06 と C08 は `it.each` にまとめる候補。
 - 重複候補: C09 の見出しへのフォーカスは、`focusTarget` の表の C02（行が無ければ見出し）を画面の層で確かめる。配線の確かめとして残す価値がある。
 - 重複候補: C21 は `UserRowActions` の表の C05（押せない項目は知らせない）を画面の層で確かめる。部品は知らせないところまで、画面は確かめを開かず API を呼ばないところまでで、層の違う確かめ。まとめる候補とまでは言えない。
@@ -989,7 +977,7 @@
 | OU | OU-1.1 | └ 必須の誤りを示して氏名にフォーカスし、送らない | ◯ |  |  |  |  |  |  |  |  |
 | OU | OU-2 | **[成功]** |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.1 | └ 前後の空白を除いた氏名と言語を送り、閉じ、知らせを出し、一覧を読み直す |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ ほかの人の言語を自分の画面に当てない（文書の言語と自分の頭文字の画像はそのまま） |  | ◯ |  |  |  |  |  |  | ◯ |
+| OU | OU-2.2 | └ ほかの人の言語を自分の画面に当てない（文書の言語と自分の頭文字の画像はそのまま） |  |  |  |  |  |  |  |  | ◯ |
 | OU | OU-2.3 | └ 自分の氏名と言語を、知らせの前に当て（知らせは英語）、文書の言語・頭文字の画像・見出しを変え、その後に読み直す |  |  |  |  |  |  |  | ◯ |  |
 | OU | OU-3 | **[失敗]** |  |  |  |  |  |  |  |  |  |
 | OU | OU-3.1 | └ 項目の誤りをそれぞれの項目の下に示し、氏名にフォーカスし、読み直さない |  |  | ◯ |  |  |  |  |  |  |
@@ -1011,7 +999,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C06 と C07 は同じ OU（保存できなかった知らせ・入力を残す・裏で読み直す）で、応答（500 と code の無い 400）が違う。C07 の分岐は `failureMessage` の表の C18（保存の 400 の code なしは一般の失敗）と同じ。C07 にしかない「氏名に誤りの印を付けない」は、code の無い 400 を項目の誤りにしないことの確かめのため残す価値があるが、C06 と `it.each` にまとめる候補。
-- 重複候補: C02 の「ほかの人の言語を自分の画面に当てない」（文書の言語が日本語のまま）は、C09 と同じ OU。C09 は骨組みの中で頭文字の画像も確かめるため、C02 の最後の確かめは消す候補。
+- 消した: C02 の最後の確かめ（文書の言語が日本語のまま。残す側は C09）。C09 は骨組みの中に描き、自分のログインの状態があるときに、ほかの人の行の保存では言語を当てないことを確かめる。C02 は骨組みの外に描くため、自分かどうかの判定を通らない。
 - 重複候補: C05 の見つからない知らせと保存の止めは、`EditProfileDialog` の表の C04 と同じ表示を、404 の応答から状態に写す配線ごと確かめる。画面の層にしかないのは裏で読み直すことで、残す価値がある。C06 と `EditProfileDialog` の C05 も同じ関係。
 - 重複候補: C01 の必須の誤りは、`profileInput` の表の C02（空白だけは必須）と `EditProfileDialog` の C02（渡された誤りを示す）とつながる。判定・表示・送らないの3つを層ごとに分けて確かめていて、画面の層は「送らない」の唯一の根拠。
 - C03 の項目の誤りの読み替えは、`profileInput` の表の C11・C13（サーバーの理由から鍵へ）を画面の層で確かめる。

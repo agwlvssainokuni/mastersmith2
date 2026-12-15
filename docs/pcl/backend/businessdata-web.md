@@ -13,7 +13,7 @@
 | `backend/src/test/java/cherry/mastersmith/businessdata/web/AbstractDeepPageSortIT.java` | [IT-TC] MySQL・MariaDB・PostgreSQL（`Mysql`・`Mariadb`・`Postgres` の `DeepPageSortIT` の子クラスで3回） |
 | `backend/src/test/java/cherry/mastersmith/businessdata/web/AbstractReferenceReadIT.java` | [IT-TC] MySQL・MariaDB・PostgreSQL（`Mysql`・`Mariadb`・`Postgres` の `ReferenceReadIT` の子クラスで3回） |
 | `backend/src/test/java/cherry/mastersmith/businessdata/web/AbstractReferenceWriteIT.java` | [IT-TC] MySQL・MariaDB・PostgreSQL（`Mysql`・`Mariadb`・`Postgres` の `ReferenceWriteIT` の子クラスで3回） |
-| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataUnknownNamesIT.java` | [IT-TC] MySQL・MariaDB・PostgreSQL（1つのクラスの中で `@EnumSource`） |
+| `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataUnknownNamesIT.java` | [IT-TC] PostgreSQL（段3で3種類の DB から PostgreSQL だけにした） |
 | `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataTimeoutIT.java` | [IT-TC] MySQL・MariaDB・PostgreSQL（`@EnumSource`。一部は PostgreSQL だけ） |
 | `backend/src/test/java/cherry/mastersmith/businessdata/web/BusinessDataWriteTimeoutIT.java` | [IT-TC] MySQL・MariaDB・PostgreSQL（`@EnumSource`。一部は PostgreSQL だけ） |
 | `backend/src/test/java/cherry/mastersmith/businessdata/web/ReferenceTimeoutIT.java` | [IT-TC] MySQL・MariaDB・PostgreSQL（`@EnumSource`。一部は PostgreSQL だけ） |
@@ -75,17 +75,17 @@
 
 ## 重複候補の要約
 
-- 各表の変換メモに挙げた重複候補は 50 組。そのうち、まとめる・消す候補にしたものが 39 組、重なりはあるが層や目的の違いで残す価値があると判断したものが 11 組。
+- 各表の変換メモに挙げた重複候補は 50 組。そのうち、まとめる・消す候補にしたものが 39 組、重なりはあるが層や目的の違いで残す価値があると判断したものが 11 組。段3で、Unit の消す候補2組のうち1組（`unknownPurposeIs400` の小文字の view）を消し、1組（`bodyLimits`）を残した。結合テストでは、製品に依らない確かめ3つを PostgreSQL の1回だけにし、`ReferenceConnectionUsageIT` の含まれる3行を消した。
 - このパッケージのテストは、ほとんどが対象DB のコンテナを使う結合テスト（`[IT-TC]`）のため、決まり（`team.md`・`project.md`）に従い「消す候補」ではなく「まとめる候補」として書いた。Unit の側の重複（Unit 同士の重複と、IT の列に含まれる Unit の列）だけを「消す候補」とした。
 - 最も多い型は「DB に触れる前に終わる確かめを、3種類の DB で3回流す」こと。次のテストは、結果が DB の種類に依らないのに3回流れる。
-  - `BusinessDataUnknownNamesIT`（両メソッド。対象DB の接続を一度も借りないことを確かめるテストを、3種類の DB の環境で流す）
-  - `AbstractBusinessDataWriteIT` の `structural`・`injection`（名前の部分）・`fractionBoundary`（7 桁）・`temporalWrites`（読めない形）
-  - `AbstractBusinessDataReadIT` の `oddKeyValues`（主キーの片方だけの 400）と `readsLeaveNoAudit` の拒否の部分
-  - `AbstractReferenceReadIT` の `unknownPurpose`・`viewIsUnchanged`・`equalsTypes`（読めない値の部分）
-  - `AbstractReferenceWriteIT#notAllowedAndAllRejections`（余分なカラムの部分）、`ReferenceWriteTimeoutIT#failures`（接続を拒む番号の部分）
+  - `BusinessDataUnknownNamesIT`（両メソッド）: 段3で PostgreSQL だけにした。
+  - `AbstractBusinessDataWriteIT` の `structural`: 段3で PostgreSQL だけにした（MySQL・MariaDB の子クラスでは assume で飛ばす）。`injection`（名前の部分）・`fractionBoundary`（7 桁）・`temporalWrites`（読めない形）は段4。
+  - `AbstractBusinessDataReadIT` の `oddKeyValues`（主キーの片方だけの 400）と `readsLeaveNoAudit` の拒否の部分: `readsLeaveNoAudit` は、同じメソッドの中の成功の読み取りと 404・409 が製品ごとの SQL と例外の写しを通るため、段3では残した。`oddKeyValues` は段4。
+  - `AbstractReferenceReadIT` の `unknownPurpose`: 段3で PostgreSQL だけにした（assume で飛ばす）。`viewIsUnchanged`・`equalsTypes`（読めない値の部分）は段4。
+  - `AbstractReferenceWriteIT#notAllowedAndAllRejections`（余分なカラムの部分）、`ReferenceWriteTimeoutIT#failures`（接続を拒む番号の部分）: 段4。
 - 目立つ重複（同じ IN と OU の組で、まとめやすいもの）:
-  1. `ReferenceConnectionUsageIT#labelValueTypeKeepsTheConnections` と `#connectionsPerDefinition`（参照1つ・LOOKUP だけの CREATE）: 入力が同じで、前者の確かめは後者に labelValueType の表明を足しただけ。
-  2. `ReferenceTimeoutIT#silentRows` と `ReferenceConnectionUsageIT#silentTargetForRows`（定義の取得でも `#silentTarget` と `#silentTargetHoldsNoInternalConnection`）: 応答しない対象DB への同じ要求で 503 UNAVAILABLE を見る。
+  1. `ReferenceConnectionUsageIT#labelValueTypeKeepsTheConnections` と `#connectionsPerDefinition`（参照1つ・LOOKUP だけの CREATE）: 入力が同じで、前者の確かめは後者に labelValueType の表明を足しただけ。段3で後者の2行（と、VIEW と同じ道を通る用途の省略の1行）を消した。
+  2. `ReferenceTimeoutIT#silentRows` と `ReferenceConnectionUsageIT#silentTargetForRows`（定義の取得でも `#silentTarget` と `#silentTargetHoldsNoInternalConnection`）: 応答しない対象DB への同じ要求で 503 UNAVAILABLE を見る。どちらにも他方に無い確かめ（時間と本文の漏えい、内部DB を持たないこと）があり、消すにはまとめる必要があるため段4。
   3. `AbstractReferenceReadIT#equalsTypes`（読めない値の部分）と `ReferenceSameResponseIT#orderOfTheChecks`（読めない値だけの部分）: 整数のカラムの等しい条件に読めない値で 400 INVALID_VALUE。前者は3種類の DB で流れる。
   4. `BusinessDataWriteAuthorizationApiIT#idorAndMassAssignment`（無いカラム）・`AbstractBusinessDataWriteIT#injection`（カラムの名前）・`AbstractReferenceWriteIT#notAllowedAndAllRejections`（余分なカラム）: どれも DSL に無いカラムで 400 と field が空の NOT_ALLOWED。合わせて7回流れる。
   5. `BusinessDataWriteAuditIT#recordedFailures`（食い違い）と `ReferenceWriteAuditIT#validationAndMismatch`（食い違いの部分）: 作成の食い違いで FAILURE と BUSINESS_TARGET_DB_MISMATCH の監査。
@@ -97,69 +97,69 @@
 ### `POST /api/tables/definition`（定義の取得: 応答の形と用途）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[利用者の権限]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ スキーマに READ（書き込みの補助権限なし） | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-1.2 | └ スキーマに FULL と作成・削除の補助権限（書き込みの資格情報あり） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.3 | └ 参照先の表だけを NONE にした利用者 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-1.4 | └ 参照の結合テストの既定の利用者（参照先の一部の表を読めない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |
-| IN | IN-2 | **[用途（purpose）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 省略 | ◯ | ◯ |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| IN | IN-2.2 | └ VIEW |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.3 | └ CREATE |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-2.4 | └ UPDATE |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | **[VIEW・CREATE・UPDATE 以外の文字]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5.1 | 　└ 小文字で書いた用途 |  |  |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5.2 | 　└ 前に空白の付いた用途 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5.3 | 　└ 空の文字 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5.4 | 　└ 用途に無い語（DELETE） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-3 | **[表とカラムの形]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 一覧・詳細の表示の別、NONE のカラム、password・バイナリ・json・長い文字のカラムを含む表 | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  | ◯ |  |  |  |  |
-| IN | IN-3.2 | └ REFERENCE の参照のカラム |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |
-| IN | IN-3.3 | └ LOOKUP の参照のカラム |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |
-| IN | IN-3.4 | └ 参照でないカラム | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.5 | └ MySQL・MariaDB の bit(8)・空間の型のカラム |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-3.6 | └ 主キーの無い表 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-3.7 | └ ビュー |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-4 | **[呼び方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ Controller を直接呼ぶ（サービスの結果を差し替える） | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.2 | └ HTTP で呼ぶ（対象DB のコンテナ） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-4.3 | └ 参照の項目の応答の型（ReferenceFieldResponse）を JSON に直す |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 応答を返す（HTTP では 200） | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ |
-| OU | OU-1.2 | └ 400 VALIDATION_FAILED（追加の項目は definitionChanged だけ） |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 400 VALIDATION_FAILED |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2 | **[応答の形]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 一覧・詳細のカラムが表示の別のとおりに並び、NONE のカラムが無い | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ password のカラムは masked が真 | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 検索の項目は検索できるカラムだけ（password・バイナリ・長い文字を外し、json は MariaDB だけ含む） | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ valueType（BINARY・BOOLEAN・DATETIME_TZ・OTHER）を付ける |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.5 | └ 主キー・hasPrimaryKey・既定の並べ替え・並べ替えできるカラム・rowLabelColumns | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.6 | └ writeConfigured が偽 | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.7 | └ writeConfigured が真 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.8 | └ operations が LIST・DETAIL だけ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.9 | └ operations に CREATE・UPDATE・DELETE を含む |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.10 | └ 検証の項目（formPart・required・nullable・choices・maxLength など）がすべてのカラムに付き、真偽値の項目は真偽値 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.11 | └ READ の利用者のカラムは入力できない値（required 偽・maxLength なし・choices 空・editableOnCreate 偽） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.12 | └ 書ける利用者のカラムは required・nullable・maxLength・editableOnCreate が DSL と DB のとおり |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.13 | └ restrictionReason（NO_PRIMARY_KEY・VIEW）と view の印 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.14 | └ bit・空間の型は BINARY で、検索・並べ替えの対象にせず、一覧に値を出さない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-3 | **[参照の項目（reference）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ すべてのカラムの reference が null で、formPart は text |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3.2 | └ REFERENCE は kind REFERENCE と options を持ち、picker は無く、formPart は text |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.3 | └ LOOKUP は picker（searchFields・listColumns）を持ち、formPart は lookup |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3.4 | └ 参照でないカラムの reference は null |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.5 | └ labelValueType を付ける（型の分からない選択肢では付けない） |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.6 | └ 読めない参照先は 200 の中で status が NO_PERMISSION |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| OU | OU-3.7 | └ NO_PERMISSION・TOO_MANY の JSON は kind と status だけ（options・picker が無い） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3.8 | └ 用途を省いた応答は VIEW の応答と同じ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-4 | **[サービスの呼び方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 利用者の ID・表の問い合わせ・用途をサービスに渡す（省略は VIEW） | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.2 | └ サービスを呼ばない |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5 | **[値を伏せる]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.1 | └ 選択肢・参照の項目の toString に値・ラベルを出さない |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.2 | └ 応答に行の値・読めない参照先の名前を出さない |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[利用者の権限]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ スキーマに READ（書き込みの補助権限なし） | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-1.2 | └ スキーマに FULL と作成・削除の補助権限（書き込みの資格情報あり） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.3 | └ 参照先の表だけを NONE にした利用者 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-1.4 | └ 参照の結合テストの既定の利用者（参照先の一部の表を読めない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |
+| IN | IN-2 | **[用途（purpose）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 省略 | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-2.2 | └ VIEW |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.3 | └ CREATE |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-2.4 | └ UPDATE |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | **[VIEW・CREATE・UPDATE 以外の文字]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5.1 | 　└ 小文字で書いた用途 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5.2 | 　└ 前に空白の付いた用途 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5.3 | 　└ 空の文字 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5.4 | 　└ 用途に無い語（DELETE） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-3 | **[表とカラムの形]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 一覧・詳細の表示の別、NONE のカラム、password・バイナリ・json・長い文字のカラムを含む表 | ◯ | ◯ |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  | ◯ |  |  |  |  |
+| IN | IN-3.2 | └ REFERENCE の参照のカラム |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |
+| IN | IN-3.3 | └ LOOKUP の参照のカラム |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |
+| IN | IN-3.4 | └ 参照でないカラム | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.5 | └ MySQL・MariaDB の bit(8)・空間の型のカラム |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-3.6 | └ 主キーの無い表 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-3.7 | └ ビュー |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-4 | **[呼び方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ Controller を直接呼ぶ（サービスの結果を差し替える） | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.2 | └ HTTP で呼ぶ（対象DB のコンテナ） |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-4.3 | └ 参照の項目の応答の型（ReferenceFieldResponse）を JSON に直す |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 応答を返す（HTTP では 200） | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ |
+| OU | OU-1.2 | └ 400 VALIDATION_FAILED（追加の項目は definitionChanged だけ） |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 400 VALIDATION_FAILED |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2 | **[応答の形]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 一覧・詳細のカラムが表示の別のとおりに並び、NONE のカラムが無い | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ password のカラムは masked が真 | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 検索の項目は検索できるカラムだけ（password・バイナリ・長い文字を外し、json は MariaDB だけ含む） | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ valueType（BINARY・BOOLEAN・DATETIME_TZ・OTHER）を付ける |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.5 | └ 主キー・hasPrimaryKey・既定の並べ替え・並べ替えできるカラム・rowLabelColumns | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.6 | └ writeConfigured が偽 | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.7 | └ writeConfigured が真 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.8 | └ operations が LIST・DETAIL だけ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.9 | └ operations に CREATE・UPDATE・DELETE を含む |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.10 | └ 検証の項目（formPart・required・nullable・choices・maxLength など）がすべてのカラムに付き、真偽値の項目は真偽値 | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.11 | └ READ の利用者のカラムは入力できない値（required 偽・maxLength なし・choices 空・editableOnCreate 偽） | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.12 | └ 書ける利用者のカラムは required・nullable・maxLength・editableOnCreate が DSL と DB のとおり |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.13 | └ restrictionReason（NO_PRIMARY_KEY・VIEW）と view の印 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.14 | └ bit・空間の型は BINARY で、検索・並べ替えの対象にせず、一覧に値を出さない |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-3 | **[参照の項目（reference）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ すべてのカラムの reference が null で、formPart は text |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3.2 | └ REFERENCE は kind REFERENCE と options を持ち、picker は無く、formPart は text |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.3 | └ LOOKUP は picker（searchFields・listColumns）を持ち、formPart は lookup |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-3.4 | └ 参照でないカラムの reference は null |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.5 | └ labelValueType を付ける（型の分からない選択肢では付けない） |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.6 | └ 読めない参照先は 200 の中で status が NO_PERMISSION |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| OU | OU-3.7 | └ NO_PERMISSION・TOO_MANY の JSON は kind と status だけ（options・picker が無い） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-3.8 | └ 用途を省いた応答は VIEW の応答と同じ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-4 | **[サービスの呼び方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 利用者の ID・表の問い合わせ・用途をサービスに渡す（省略は VIEW） | ◯ |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.2 | └ サービスを呼ばない |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5 | **[値を伏せる]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5.1 | └ 選択肢・参照の項目の toString に値・ラベルを出さない |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5.2 | └ 応答に行の値・読めない参照先の名前を出さない |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
 - C01: `BusinessDataReadControllerTest#definition` [Unit] — VIEW の定義の応答の項目
@@ -170,7 +170,6 @@
 - C06: `BusinessDataReadControllerTest#unknownPurposeIs400`（DELETE の場合） [Unit]
 - C07: `BusinessDataReadControllerTest#unknownPurposeIs400`（空の場合） [Unit]
 - C08: `BusinessDataReadControllerTest#unknownPurposeIs400`（前に空白の付いた VIEW の場合） [Unit]
-- C09: `BusinessDataReadControllerTest#unknownPurposeIs400`（小文字の view の場合） [Unit]
 - C10: `BusinessDataReadControllerTest#purposeIsPassed`（VIEW の場合。省略も VIEW で渡すことを同じ列で確かめる） [Unit]
 - C11: `BusinessDataReadControllerTest#purposeIsPassed`（CREATE の場合） [Unit]
 - C12: `BusinessDataReadControllerTest#purposeIsPassed`（UPDATE の場合） [Unit]
@@ -180,13 +179,13 @@
 - C16: `AbstractBusinessDataReadIT#bitsAndSpatial` [IT-TC MySQL・MariaDB・PostgreSQL]（PostgreSQL は assume で飛ばす。実際に流れるのは MySQL・MariaDB）
 - C17: `AbstractBusinessDataWriteIT#definitionForWrites` [IT-TC MySQL・MariaDB・PostgreSQL] — 書ける利用者の定義
 - C18: `AbstractReferenceReadIT#viewIsUnchanged` [IT-TC MySQL・MariaDB・PostgreSQL] — 用途の省略と VIEW の比較
-- C19: `AbstractReferenceReadIT#unknownPurpose` [IT-TC MySQL・MariaDB・PostgreSQL] — DELETE は 400
+- C19: `AbstractReferenceReadIT#unknownPurpose` [IT-TC MySQL・MariaDB・PostgreSQL]（MySQL・MariaDB は assume で飛ばす） — DELETE は 400
 - C20: `AbstractReferenceReadIT#noPermissionAndLookup` [IT-TC MySQL・MariaDB・PostgreSQL] — 読めない REFERENCE と LOOKUP の picker
 - C21: `ReferenceAuthorizationApiIT#definitionStaysAt200` [IT-TC PostgreSQL] — 参照先の表を欠く利用者の定義
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05 と C09 は同じ IN・OU の組（小文字の用途。`@ValueSource` の値違い）。同じ層・同じ分岐のため、片方は消す候補（引数を1つ減らすだけ）。
-- 重複候補: C06（Unit、Controller で DELETE を 400）と C19（`AbstractReferenceReadIT#unknownPurpose`、HTTP で DELETE を 400）は、入力が同じで層が違う。C19 は3種類の DB で3回流れるが、用途の検査は対象DB に触れる前に終わり DB に依らない。HTTP の配線を確かめる価値は1回分あるため、C19 を DB ごとに流さない形（PostgreSQL の1回だけの結合テスト）へ移すのがまとめる候補。
+- 消した: C09（小文字の view。残す側は C05 の小文字の create）。`DefinitionRequest#toPurpose` は名前の完全一致で探すだけで、どちらも同じ枝で空になる。`@ValueSource` の値を1つ減らした。
+- 重複候補: C06（Unit、Controller で DELETE を 400）と C19（`AbstractReferenceReadIT#unknownPurpose`、HTTP で DELETE を 400）は、入力が同じで層が違う。用途の検査は Controller でサービスを呼ぶ前に終わり、対象DB に依らない。HTTP の配線を確かめる価値は1回分あるため、段3で C19 を PostgreSQL の1回だけにした（MySQL・MariaDB の子クラスでは assume で飛ばす）。
 - 重複候補: C02（Unit の VIEW の形）と C18（IT の VIEW と省略の比較）は OU-3.1 が重なる。C18 は省略と VIEW の同一も見ていて、DB に依らない確かめが3種類の DB で3回流れる。C18 を1つの DB に寄せるのがまとめる候補。
 - 重複候補: C01 と C14 は OU-2.10・OU-2.11 が重なる（層は Unit と IT-TC）。C14 は実際の DB の型から作る検証の値を見るため IT の価値がある。消す候補ではない。
 - 重複候補: C20 と C21 は OU-3.6 が重なる。C21 は「参照先の表を NONE にした利用者」、C20 は既定の利用者で REFERENCE の値を読めない場合。C21 は認可の表の付け足しで、C20 の方が OU が広い。C21 を C20 にまとめる候補（どちらも対象DB の結合テストのため、まとめる候補にとどめる）。
@@ -271,57 +270,57 @@
 ### `POST /api/tables/definition`（定義の取得: 対象DB の失敗と接続の数）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[参照元の表の参照の数と種類]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 参照なし |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ REFERENCE が1つ（LOOKUP があってもよい） |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.3 | └ REFERENCE が3つ |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ REFERENCE が5つ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ |  |  |  |  |
-| IN | IN-1.5 | └ 同じ参照先への REFERENCE が2つ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ LOOKUP だけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |
-| IN | IN-1.7 | └ 業務データの普通の表（参照の数を問わない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-2 | **[用途]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 省略 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ |
-| IN | IN-2.2 | └ VIEW |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.3 | └ CREATE |  |  |  | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |  |  |
-| IN | IN-2.4 | └ UPDATE | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3 | **[対象DB の状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 正常 |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-3.2 | └ 参照先が遅い（文の上限の 5 秒を超える） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.3 | └ 全体の上限を 2 秒にした起動で、参照先が遅い |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.4 | └ 参照先のラベルのカラムが対象DB に無い（DSL との食い違い） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.5 | └ 応答しない対象DB |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.6 | └ 対象DB の設定が無い |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-4 | **[呼び方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ Controller を直接呼び、サービスが TIMEOUT を返す | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.2 | └ Controller を直接呼び、サービスが UNAVAILABLE を返す |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.3 | └ Controller を直接呼び、サービスが MISMATCH を返す |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.4 | └ HTTP で呼ぶ |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 200 |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1.2 | └ 503 BUSINESS_TARGET_DB_TIMEOUT | ◯ |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 503 BUSINESS_TARGET_DB_UNAVAILABLE |  | ◯ |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 409 BUSINESS_TARGET_DB_MISMATCH |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[時間（上限の側だけ）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 約 5 秒（4 秒以上、10 秒未満） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 約 2 秒（1.5 秒以上、4.5 秒未満） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 8 秒未満 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 5 秒未満 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[接続と文の数]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 内部DB の同時の最大が 1 |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| OU | OU-3.2 | └ 対象DB を借りない（参照先の文が 0） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ | ◯ | ◯ |  | ◯ | ◯ |  |
-| OU | OU-3.3 | └ 対象DB を1回だけ借りる |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ |  |  |  |
-| OU | OU-3.4 | └ 対象DB を借りるときと借りている間に内部DB を借りず、応答の後にどちらも返している |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| OU | OU-3.5 | └ 参照先の文の数が参照先の表の数（同じ参照先は1つ。MySQL の一般ログ） |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
-| OU | OU-3.6 | └ 対象DB を待つ間に内部DB を持たない |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.7 | └ 参照の項目が AVAILABLE で labelValueType が付く |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
-| OU | OU-4 | **[漏らさない]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 応答に接続先・ユーザー名・パスワード・例外の文が無い |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.2 | └ ログにドライバーの例外の文・対象DB に無いカラムの名前・パスワードが無い |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.3 | └ 参照先を読めなかったことをログに出す |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5 | **[その後]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.1 | └ 時間切れの後の次の定義の取得は対象DB を読める |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C12 | C13 | C14 | C16 | C18 | C19 | C20 | C21 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[参照元の表の参照の数と種類]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 参照なし |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ REFERENCE が1つ（LOOKUP があってもよい） |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.3 | └ REFERENCE が3つ |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ REFERENCE が5つ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |
+| IN | IN-1.5 | └ 同じ参照先への REFERENCE が2つ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.6 | └ LOOKUP だけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.7 | └ 業務データの普通の表（参照の数を問わない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-2 | **[用途]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 省略 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-2.2 | └ VIEW |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.3 | └ CREATE |  |  |  | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ |  | ◯ | ◯ |  | ◯ | ◯ |  |  |
+| IN | IN-2.4 | └ UPDATE | ◯ | ◯ | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-3 | **[対象DB の状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 正常 |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-3.2 | └ 参照先が遅い（文の上限の 5 秒を超える） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.3 | └ 全体の上限を 2 秒にした起動で、参照先が遅い |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.4 | └ 参照先のラベルのカラムが対象DB に無い（DSL との食い違い） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.5 | └ 応答しない対象DB |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.6 | └ 対象DB の設定が無い |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-4 | **[呼び方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ Controller を直接呼び、サービスが TIMEOUT を返す | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.2 | └ Controller を直接呼び、サービスが UNAVAILABLE を返す |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.3 | └ Controller を直接呼び、サービスが MISMATCH を返す |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.4 | └ HTTP で呼ぶ |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 200 |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1.2 | └ 503 BUSINESS_TARGET_DB_TIMEOUT | ◯ |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 503 BUSINESS_TARGET_DB_UNAVAILABLE |  | ◯ |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 409 BUSINESS_TARGET_DB_MISMATCH |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[時間（上限の側だけ）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 約 5 秒（4 秒以上、10 秒未満） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 約 2 秒（1.5 秒以上、4.5 秒未満） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 8 秒未満 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 5 秒未満 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3 | **[接続と文の数]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 内部DB の同時の最大が 1 |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| OU | OU-3.2 | └ 対象DB を借りない（参照先の文が 0） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  | ◯ | ◯ |  |
+| OU | OU-3.3 | └ 対象DB を1回だけ借りる |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  | ◯ |  |  |  |
+| OU | OU-3.4 | └ 対象DB を借りるときと借りている間に内部DB を借りず、応答の後にどちらも返している |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| OU | OU-3.5 | └ 参照先の文の数が参照先の表の数（同じ参照先は1つ。MySQL の一般ログ） |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
+| OU | OU-3.6 | └ 対象DB を待つ間に内部DB を持たない |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.7 | └ 参照の項目が AVAILABLE で labelValueType が付く |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
+| OU | OU-4 | **[漏らさない]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 応答に接続先・ユーザー名・パスワード・例外の文が無い |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.2 | └ ログにドライバーの例外の文・対象DB に無いカラムの名前・パスワードが無い |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.3 | └ 参照先を読めなかったことをログに出す |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5 | **[その後]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5.1 | └ 時間切れの後の次の定義の取得は対象DB を読める |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `BusinessDataReadControllerTest#definitionFailures`（TIMEOUT の場合） [Unit]
@@ -334,23 +333,20 @@
 - C08: `ReferenceTimeoutIT#silentTarget`（用途を省いた部分。対象DB に接続しない） [IT-TC PostgreSQL]
 - C09: `ReferenceConnectionUsageIT#silentTargetHoldsNoInternalConnection` [IT-TC PostgreSQL]
 - C10: `ReferenceConnectionUsageIT#connectionsPerDefinition`（参照なし・CREATE） [IT-TC PostgreSQL・MySQL]
-- C11: `ReferenceConnectionUsageIT#connectionsPerDefinition`（参照1つ・CREATE） [IT-TC PostgreSQL・MySQL]
 - C12: `ReferenceConnectionUsageIT#connectionsPerDefinition`（参照3つ・UPDATE） [IT-TC PostgreSQL・MySQL]
 - C13: `ReferenceConnectionUsageIT#connectionsPerDefinition`（参照5つ・CREATE） [IT-TC PostgreSQL・MySQL]
 - C14: `ReferenceConnectionUsageIT#connectionsPerDefinition`（同じ参照先へ2つ・CREATE） [IT-TC PostgreSQL・MySQL]
-- C15: `ReferenceConnectionUsageIT#connectionsPerDefinition`（LOOKUP だけ・CREATE） [IT-TC PostgreSQL・MySQL]
 - C16: `ReferenceConnectionUsageIT#connectionsPerDefinition`（参照5つ・VIEW） [IT-TC PostgreSQL・MySQL]
-- C17: `ReferenceConnectionUsageIT#connectionsPerDefinition`（参照5つ・用途の省略） [IT-TC PostgreSQL・MySQL]
 - C18: `ReferenceConnectionUsageIT#labelValueTypeKeepsTheConnections`（参照1つ） [IT-TC PostgreSQL・MySQL]
 - C19: `ReferenceConnectionUsageIT#labelValueTypeKeepsTheConnections`（LOOKUP だけ） [IT-TC PostgreSQL・MySQL]
 - C20: `BusinessDataConnectionUsageIT#connectionsPerRequest`（DEFINITION・PostgreSQL） [IT-TC PostgreSQL]
 - C21: `BusinessDataTimeoutIT#unavailableTargets`（設定の無いアプリで定義を取る部分） [IT-TC PostgreSQL]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C11 と C18（参照1つ・CREATE）、C15 と C19（LOOKUP だけ・CREATE）は、IN が同じで、C18・C19 の OU は C11・C15 の OU に OU-3.7 を足しただけ（同じ層・同じ DB の組）。`labelValueTypeKeepsTheConnections` は Intent 261102 で「接続と文の数が変わらない」ことを1件足したもの。`connectionsPerDefinition` の側で参照の項目の labelValueType も見れば、C18・C19 は消せる。対象DB の結合テストのため、まとめる候補として挙げる（この表で最も明らかな重複）。
+- 消した: C11（参照1つ・CREATE）と C15（LOOKUP だけ・CREATE）。残す側は C18・C19（`labelValueTypeKeepsTheConnections`）。同じ参照元・同じ用途・同じ2つの DB で、C18・C19 は C11・C15 の OU（200・内部DB の同時の最大・対象DB の貸し出しの回数・借りるときと借りている間の内部DB・返したこと・文の数）をすべて確かめ、OU-3.7 を足す。C11・C15 にだけあった対象DB の同時の最大は、貸し出しが 0 回か 1 回のため、貸し出しの回数から決まる。`connectionsPerDefinition` の `cases()` から2行を外した。
 - 重複候補: C07（`ReferenceTimeoutIT#silentTarget`）と C09（`ReferenceConnectionUsageIT#silentTargetHoldsNoInternalConnection`）は、応答しない対象DB に CREATE の定義を取って 503 UNAVAILABLE を確かめる。C09 は内部DB を持たないことも見る。参照元の表（参照1つと3つ）の違いは結果に効かない。C07 を C09 にまとめる候補（時間の上限 OU-2.3 は C09 に足す）。
-- 重複候補: C16（参照5つ・VIEW）と C17（参照5つ・用途の省略）は OU が同じ。用途の省略が VIEW と同じことは定義の取得（応答の形と用途）の表の C18 が確かめている。C17 は消す候補（ただし対象DB の結合テストの組のため、まとめる候補にとどめる）。
-- 重複候補: C08（設定のあるアプリで用途を省けば対象DB に接続しない）と C21（設定の無いアプリで定義は 200）は、どちらも「定義の VIEW は対象DB に触れない」を別の入口から見ている。OU-1.1 だけの確かめで、C16・C17 の接続の数の確かめに含まれる。まとめる候補。
+- 消した: C17（参照5つ・用途の省略。残す側は C16 の参照5つ・VIEW）。用途の省略は Controller の `DefinitionRequest#toPurpose` で VIEW に変わり、その後は C16 と同じ道を通る。省略を VIEW としてサービスに渡すことは定義の取得（応答の形と用途）の表の C10（Unit）が、HTTP で省略と VIEW の応答が同じことは同じ表の C18（IT）が確かめている。`cases()` から1行を外した。
+- 重複候補: C08（設定のあるアプリで用途を省けば対象DB に接続しない）と C21（設定の無いアプリで定義は 200）は、どちらも「定義の VIEW は対象DB に触れない」を別の入口から見ている。OU-1.1 だけの確かめで、C16 の接続の数の確かめに近い（C08 は応答しない対象DB、C21 は設定の無いアプリで、IN が違う）。まとめる候補。
 - C01〜C03 の Unit と C04〜C06 の IT は、コードの写しの部分（503・409 と code）が重なる。IT は実際の時間切れ・食い違いを起こすため価値がある。C04・C05・C06 は3種類の DB で流れ、時間切れの仕組みが DB ごとに違うため、DB ごとの重複ではない。
 
 ### `POST /api/tables/rows/search`（一覧と検索: 値と条件）
@@ -522,7 +518,7 @@
 | IN | IN-3.3 | └ DSL にある普通の名前 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
 | IN | IN-4 | **[呼び方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-4.1 | └ Controller を直接呼ぶ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.2 | └ HTTP（1つのクラスで3種類の DB の環境を回す） |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.2 | └ HTTP（PostgreSQL の環境1つ。DSL が適用されていないアプリも1つ） |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-4.3 | └ HTTP（3種類の DB の子クラス） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
 | IN | IN-4.4 | └ HTTP（PostgreSQL） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
 | IN | IN-4.5 | └ HTTP（PostgreSQL）で TRACE のログを有効にする |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
@@ -550,12 +546,12 @@
 #### 2. 列とテストの対応表
 - C01: `BusinessDataReadControllerTest#fieldErrors` [Unit]
 - C02: `BusinessDataReadControllerTest#emptyFieldForUnknownNames` [Unit]
-- C03: `BusinessDataUnknownNamesIT#unknownNamesAreRejectedBeforeTheTargetDatabase`（スキーマの名前） [IT-TC MySQL・MariaDB・PostgreSQL]（`@EnumSource` で DB ごと。名前10種はループ）
-- C04: `BusinessDataUnknownNamesIT#unknownNamesAreRejectedBeforeTheTargetDatabase`（表の名前） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C05: `BusinessDataUnknownNamesIT#unknownNamesAreRejectedBeforeTheTargetDatabase`（並べ替えのカラム） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C06: `BusinessDataUnknownNamesIT#unknownNamesAreRejectedBeforeTheTargetDatabase`（検索のカラム） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C07: `BusinessDataUnknownNamesIT#unknownNamesAreRejectedBeforeTheTargetDatabase`（主キーのカラム） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C08: `BusinessDataUnknownNamesIT#noDslIsRejected` [IT-TC MySQL・MariaDB・PostgreSQL]
+- C03: `BusinessDataUnknownNamesIT#unknownNamesAreRejectedBeforeTheTargetDatabase`（スキーマの名前） [IT-TC PostgreSQL]（名前10種はループ。段3で3種類の DB から PostgreSQL だけにした）
+- C04: `BusinessDataUnknownNamesIT#unknownNamesAreRejectedBeforeTheTargetDatabase`（表の名前） [IT-TC PostgreSQL]
+- C05: `BusinessDataUnknownNamesIT#unknownNamesAreRejectedBeforeTheTargetDatabase`（並べ替えのカラム） [IT-TC PostgreSQL]
+- C06: `BusinessDataUnknownNamesIT#unknownNamesAreRejectedBeforeTheTargetDatabase`（検索のカラム） [IT-TC PostgreSQL]
+- C07: `BusinessDataUnknownNamesIT#unknownNamesAreRejectedBeforeTheTargetDatabase`（主キーのカラム） [IT-TC PostgreSQL]
+- C08: `BusinessDataUnknownNamesIT#noDslIsRejected` [IT-TC PostgreSQL]
 - C09: `BusinessDataSecretLeakIT#unknownNamesLeaveNoTrace`（長い名前の検索のカラム） [IT-TC PostgreSQL]
 - C10: `BusinessDataSecretLeakIT#unknownNamesLeaveNoTrace`（記号の名前の検索のカラムと並べ替え） [IT-TC PostgreSQL]
 - C11: `BusinessDataSecretLeakIT#unknownNamesLeaveNoTrace`（長い名前の並べ替え） [IT-TC PostgreSQL]
@@ -573,11 +569,11 @@
 - C23: `BusinessDataReadControllerTest#bodyLimits` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補（DB に依らない確かめを3回流す）: C03〜C08 の `BusinessDataUnknownNamesIT` は、対象DB の接続を一度も借りずに拒否することを確かめるテストで、結果は DB の種類に依らない。それでも `@EnumSource` で3種類の DB の環境（コンテナ6つ分のアプリ）を立てて3回流す。対象DB の種類で変わるのは「借りないこと」の数え方だけで、1つの DB で足りる。まとめる候補（1つの DB に寄せる。対象DB の結合テストのため、消す候補にはしない）。この表で最も明らかな重複。
+- 消した（DB に依らない確かめを3回流していた）: C03〜C08 の `BusinessDataUnknownNamesIT` の MySQL・MariaDB の回。DSL に無い名前と DSL の無いことは、`TableAccessResolver` の照合と `SearchRequestValidator` の検証で、対象DB の接続を借りる前（SQL を組み立てる前）に拒む（テスト自身が借りた回数 0 を確かめている）。製品で分かれる方言・SQL・例外の写しを通らないため、段3で PostgreSQL の環境1つだけにした（`@EnumSource` をやめ、アプリは 6 つから 2 つになった）。
 - 重複候補: C05・C06・C07 と C09〜C13 は、DSL に無い名前の並べ替え・検索・主キーのカラムで 400 になる点が重なる。前者は対象DB に届かないこと、後者は応答とログに名前が出ないことを見る。OU が違うため消す候補ではないが、同じ要求に両方の表明を付ければ1つにまとめられる（まとめる候補。`SecretLeakIT` は機能ごとの決まりのテストのため、残す側にする）。
 - 重複候補: C01（Unit）と C02（Unit）は、Controller の写しの確かめ。IT の C09 などが実際の 400 の本文の形を見ているが、Unit の側は fieldErrors の形（field と reason だけ）を直接見る。層が違い、消す候補ではない。
 - 重複候補: C14（主キーの片方だけで 400 KEY_MISMATCH）は、検証が対象DB に触れる前に終わる。3種類の DB で3回流れるが、DB に依らない。まとめる候補（1つの DB に寄せる）。
-- 重複候補: C23（設定の部品の道と上限）は、C16・C17・C18（3本の道で 1 バイト超えが 413）に含まれる。Unit の側は詳細の道の名前を見ず、IT の側は道と上限の両方を実際の要求で確かめる。C23 は消す候補（参照先の検索の道の確かめも同じ形で、そちらは参照先の表に置いた）。
+- 残した: C23（設定の部品の道と上限）。IT の C16〜C18 は3本の道で 1 バイト超えが 413 になることを確かめ、既定の上限（1MB）より小さい道ごとの上限があることは示すが、詳細の道の上限がちょうど 64 KB であること（64 KB ちょうどを受け付けること）は検索の道（C15）でしか確かめていない。C23 は詳細の道の `maxBytes` が 65,536 であることを言い切るため、IT に含まれない。
 - 重複候補: C19（本文の超えと型の誤りが重なれば 413 が先）は、書き込みの上限の表の `BusinessDataWriteRequestLimitIT#createBodyBoundary`（作成の本文の超えと型の誤り）と同じ判定の順の確かめで、道が違う。本文の上限は道ごとに設定するため、重複ではない。
 
 ### `POST /api/tables/rows/get`（詳細）
@@ -788,7 +784,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 同じ IN・OU の組は無い。
-- DB に依らない確かめを3回流す: C01 は監査（内部DB）に行が増えないことを見る。拒否の多く（401・400・403・404 の表）は対象DB に届かない。3種類の DB で流す価値は、対象DB を読む成功と 409 の部分だけにある。1つの DB に寄せるまとめる候補。
+- DB に依らない確かめを3回流す: C01 は監査（内部DB）に行が増えないことを見る。拒否の多く（401・400・403・404 の表）は対象DB に届かない。3種類の DB で流す価値は、対象DB を読む成功と 409 の部分だけにある。1つの DB に寄せるまとめる候補。段3では残した（成功の読み取り・当たらない行の 404・重なる行の 409・食い違いの 409 は、製品ごとの方言・SQL・例外の写しを通るため、テストを分けずに PostgreSQL だけにはできない）。
 - `BusinessDataSecretLeakIT` は機能ごとの決まりのテスト（`SecretLeakIT`）。消す候補にしない。
 
 ### 検索と詳細: 対象DB の失敗・時間切れ・接続と文の数
@@ -1478,10 +1474,10 @@
 - C29: `AbstractBusinessDataWriteIT#temporalWrites`（読めない形の部分） [IT-TC MySQL・MariaDB・PostgreSQL]
 - C30: `AbstractBusinessDataWriteIT#injection`（表の名前の部分） [IT-TC MySQL・MariaDB・PostgreSQL]
 - C31: `AbstractBusinessDataWriteIT#injection`（カラムの名前の部分） [IT-TC MySQL・MariaDB・PostgreSQL]
-- C32: `AbstractBusinessDataWriteIT#structural` [IT-TC MySQL・MariaDB・PostgreSQL]
+- C32: `AbstractBusinessDataWriteIT#structural` [IT-TC MySQL・MariaDB・PostgreSQL]（MySQL・MariaDB は assume で飛ばす）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補（DB に依らない確かめを3回流す）: C28・C29・C30・C31・C32 は、DB に触れる前の検証（日時の形・桁、DSL に無い名前、主キーの無い表の構造の決まり）で拒否する。結果は DB の種類に依らないのに、3種類の DB の子クラスで3回流れる。1つの DB に寄せるまとめる候補（C32 はテストの説明に「DB に触れる前に 409」とある）。
+- 重複候補（DB に依らない確かめを3回流す）: C28・C29・C30・C31・C32 は、DB に触れる前の検証（日時の形・桁、DSL に無い名前、主キーの無い表の構造の決まり）で拒否する。結果は DB の種類に依らないのに、3種類の DB の子クラスで3回流れる。1つの DB に寄せるまとめる候補。段3では C32 だけを PostgreSQL の1回にした（`BusinessDataWriteService#write` の ⑥ の構造の決まりは、書き込みの口を呼ぶ前に定義の見え方だけで判定し、方言・SQL・例外の写しを通らない）。C28〜C31 は段4で扱う。
 - 重複候補: C06 と C09 は、どちらも作成で 409 DUPLICATE_VALUE とそのカラムを返す。C09 は確かめの後の競り合いという別の道を通るため、IN が違い重複ではない。
 - 表の外の重なり: 書き込みの監査の表の `BusinessDataWriteAuditIT#recordedFailures` は、当たらない行・一意・外部キー・CHECK・食い違いの拒否を PostgreSQL で起こして監査を見る。状態コードの確かめが重なるが、目的（監査の理由）が違う。
 

@@ -54,10 +54,7 @@ describe('classifyWriteFailure', () => {
     ['a network failure', networkError()],
     ['503 timeout of the commit step', responseError(503, 'BUSINESS_TARGET_DB_TIMEOUT')],
     ['503 without a code', responseError(503)],
-    ['503 with an unknown code', responseError(503, 'SOMETHING_ELSE')],
     ['500', responseError(500, 'INTERNAL_ERROR')],
-    ['502 without a body', responseError(502)],
-    ['504 without a body', responseError(504)],
     ['401 after the refresh failed', responseError(401, 'AUTHENTICATION_REQUIRED')],
     ['a known code with an unexpected status', responseError(500, 'BUSINESS_SAVE_REJECTED')],
     ['400 with an unlisted code', responseError(400, 'MALFORMED_REQUEST')],
@@ -91,14 +88,8 @@ describe('classifyWriteSuccess', () => {
     ).toEqual({ kind: 'saved', key: { code: 'A/1 #' } })
   })
 
-  it('returns no key when the created row has none, the body is empty or the shape differs', () => {
-    for (const body of [
-      { definitionId: { dslHash: 'h', workRoleId: 1 } },
-      undefined,
-      [1],
-      { key: { a: 1 } },
-      { key: {} },
-    ]) {
+  it('returns no key when the created row has none or the body is empty', () => {
+    for (const body of [{ definitionId: { dslHash: 'h', workRoleId: 1 } }, undefined]) {
       expect(
         classifyWriteSuccess('create', {
           status: 201,

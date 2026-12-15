@@ -48,12 +48,6 @@ const tricky = [
 ]
 
 describe('toTablePlaceholderPath', () => {
-  it('builds the path with schema, table and item in the query', () => {
-    expect(toTablePlaceholderPath({ schemaName: 'SALES', tableName: 'ORDER' }, '0.1')).toBe(
-      '/tables?schema=SALES&table=ORDER&item=0.1',
-    )
-  })
-
   it('omits the item when it is missing or empty', () => {
     const ref = { schemaName: 'S', tableName: 'T' }
     expect(toTablePlaceholderPath(ref)).toBe('/tables?schema=S&table=T')

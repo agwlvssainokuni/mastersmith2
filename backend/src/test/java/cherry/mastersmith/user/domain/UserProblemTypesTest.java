@@ -18,20 +18,14 @@ package cherry.mastersmith.user.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.common.error.domain.ProblemType;
-import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** UserAccount の問題の種類（BR8.2、NFR8.1）の単体テスト。 */
+/**
+ * UserAccount の問題の種類（BR8.2、NFR8.1）の単体テスト。code と状態コードの組と順は、{@code UserProblemTypes.all()} をそのまま返す
+ * カタログの側（{@code UserProblemTypeCatalogTest#catalog}）で確かめる。
+ */
 class UserProblemTypesTest {
-
-    @Test
-    @DisplayName("the current-password mismatch is fixed to status 400 and USER_NOT_FOUND to 404")
-    void codeAndStatus() {
-        assertThat(UserProblemTypes.all())
-                .extracting(ProblemType::code, ProblemType::status)
-                .containsExactly(Tuple.tuple("PASSWORD_CURRENT_MISMATCH", 400), Tuple.tuple("USER_NOT_FOUND", 404));
-    }
 
     @Test
     @DisplayName("USER_NOT_FOUND keeps the code and the texts it had in useradmin and shows no user values")

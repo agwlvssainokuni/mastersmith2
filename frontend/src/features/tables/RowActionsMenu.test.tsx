@@ -84,14 +84,7 @@ describe('RowActionsMenu', () => {
     renderMenu({ operations: ['LIST'] })
     await screen.findByRole('main')
     expect(screen.queryByRole('button')).toBeNull()
-    expect(rowActionItems(['LIST'])).toEqual([])
-    expect(rowActionItems(['LIST', 'DETAIL'])).toEqual(['detail'])
     expect(rowActionItems(['LIST', 'UPDATE', 'DELETE'])).toEqual([])
-    expect(rowActionItems(['LIST', 'DETAIL', 'UPDATE', 'DELETE'])).toEqual([
-      'detail',
-      'update',
-      'delete',
-    ])
   })
 
   it('has no accessibility violations', async () => {

@@ -94,20 +94,6 @@ class InternalDbPoolCustomizerTest {
     }
 
     @Test
-    @DisplayName("the setter takes effect before the first connection: the pool is not started and still configurable")
-    void setterWorksBeforeTheFirstConnection() {
-        try (HikariDataSource lazy = new HikariDataSource()) {
-            lazy.setJdbcUrl("jdbc:h2:mem:" + UUID.randomUUID());
-
-            customizerFor("jdbc:postgresql://db.example.com/example")
-                    .postProcessAfterInitialization(lazy, "dataSource");
-
-            assertThat(lazy.getConnectionInitSql()).isEqualTo(POSTGRES_SQL);
-            assertThat(lazy.isRunning()).isFalse();
-        }
-    }
-
-    @Test
     @DisplayName("stops with UNKNOWN when the PostgreSQL dataSource is not a HikariDataSource")
     void nonHikariStops() {
         DataSource other = new NonHikariDataSource();

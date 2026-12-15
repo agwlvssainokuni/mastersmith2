@@ -53,7 +53,6 @@ class TypeCategoryMappingTest {
                 "tinyint, null, 3, tinyint(1), BOOLEAN",
                 "tinyint, null, 3, tinyint(1) unsigned, BOOLEAN",
                 "tinyint, null, 3, tinyint, NUMBER",
-                "tinyint, null, 3, tinyint(4), NUMBER",
                 "tinyint, null, 3, tinyint unsigned, NUMBER",
                 "tinyint, null, 3, null, NUMBER",
                 "bit, null, 1, bit(1), BOOLEAN",
@@ -66,7 +65,6 @@ class TypeCategoryMappingTest {
                 "enum, 1, null, 'enum(''a'')', UNSUPPORTED",
                 "year, null, null, year, UNSUPPORTED",
                 // PostgreSQL（udt_name。型の全体の表記は無い）
-                "varchar, 255, null, null, SHORT_TEXT",
                 "varchar, null, null, null, LONG_TEXT",
                 "bpchar, 1, null, null, SHORT_TEXT",
                 "int2, null, 16, null, NUMBER",
@@ -123,7 +121,6 @@ class TypeCategoryMappingTest {
     void unknownTypes() {
         assertThat(categorize("geometry", null, null, null)).isEqualTo(TypeCategory.UNSUPPORTED);
         assertThat(categorize("my_domain", null, null, null)).isEqualTo(TypeCategory.UNSUPPORTED);
-        assertThat(categorize("interval", null, null, null)).isEqualTo(TypeCategory.UNSUPPORTED);
     }
 
     @Test

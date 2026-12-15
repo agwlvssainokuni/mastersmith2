@@ -34,12 +34,6 @@ describe('validateLoginInput', () => {
     )
   })
 
-  it('accepts a filled form', () => {
-    const problems = validateLoginInput({ email: 'user@example.com', password: 'p' })
-
-    expect(isValidLoginInput(problems)).toBe(true)
-  })
-
   it('never checks the length of the password', () => {
     expect(
       isValidLoginInput(validateLoginInput({ email: 'user@example.com', password: 'a' })),

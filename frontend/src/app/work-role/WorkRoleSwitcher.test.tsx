@@ -232,14 +232,4 @@ describe('WorkRoleSwitcher with a switch guard (D25a)', () => {
     expect(trigger()).toHaveAccessibleName('作業ロール: 営業')
     expect(screen.getByTestId('toast-container')).toBeEmptyDOMElement()
   })
-
-  it('switches when the guard allows it', async () => {
-    const user = userEvent.setup()
-    const { api, calls } = fakeWorkRoleApi([TWO, { ...TWO, current: ACCOUNTING }])
-    renderGuarded(api, () => Promise.resolve(true))
-    await user.click(await screen.findByRole('button', { name: '作業ロール: 営業' }))
-    await user.click(screen.getByRole('menuitem', { name: '経理' }))
-    expect(await screen.findByText('作業ロールを経理に切り替えました')).toBeInTheDocument()
-    expect(calls.put).toEqual([2])
-  })
 })

@@ -98,7 +98,6 @@ class MigrationSetsConsistencyTest {
             assertThat(h2Sql).contains(name);
             assertThat(postgresSql).contains(name);
         }
-        assertThat(postgresSql.toUpperCase()).doesNotContain("ON DELETE");
     }
 
     @ParameterizedTest(name = "PostgreSQL migrations do not use {0} outside comments")

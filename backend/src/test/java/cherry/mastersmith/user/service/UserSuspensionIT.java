@@ -104,6 +104,7 @@ class UserSuspensionIT {
     @Test
     @DisplayName("an unknown user fails with IllegalStateException and the caller transaction is rolled back")
     void unknownUser() {
+        // isSuspended の無い利用者の失敗は UserAccountServiceTest#isSuspended が確かめる。
         long userId = createUser(false);
 
         assertThatThrownBy(() -> tx.executeWithoutResult(status -> {
@@ -112,7 +113,6 @@ class UserSuspensionIT {
                 }))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("userId=" + Long.MAX_VALUE);
-        assertThatThrownBy(() -> service.isSuspended(Long.MAX_VALUE)).isInstanceOf(IllegalStateException.class);
 
         // 先に止めた利用者も、呼び出し元ごと巻き戻る。
         assertThat(storedSuspended(userId)).isFalse();

@@ -154,15 +154,6 @@ class JdbcTargetReadAccessTest {
     }
 
     @Test
-    @DisplayName("a connection not marked broken is closed back to the pool without eviction")
-    void unmarkedIsNotEvicted() throws SQLException {
-        access.withRead(ReadPurpose.DETAIL, session -> "読んだ");
-
-        verify(dataSource, never()).evictConnection(any());
-        verify(connection).close();
-    }
-
-    @Test
     @DisplayName("a connection marked broken is evicted even when the work then throws")
     void brokenMarkEvictsOnUnexpectedFailure() throws SQLException {
         assertThatThrownBy(() -> access.withRead(ReadPurpose.LIST, session -> {

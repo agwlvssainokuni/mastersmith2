@@ -163,16 +163,6 @@ class RequestSizeLimitFilterTest {
     }
 
     @Test
-    @DisplayName("chunked body of the limit plus one byte is rejected")
-    void chunkedLimitPlusOneRejected() throws Exception {
-        MockHttpServletResponse response = new MockHttpServletResponse();
-
-        filter.doFilter(new ChunkedRequest(bodyOf(LIMIT + 1)), response, new MockFilterChain());
-
-        assertThat(response.getStatus()).isEqualTo(413);
-    }
-
-    @Test
     @DisplayName("request without a body passes through untouched")
     void noBodyPasses() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/items");

@@ -278,7 +278,6 @@ describe('LookupPickerDialog', () => {
       '検索できませんでした。もう一度検索してください',
       true,
     ],
-    ['network', { kind: 'network' }, '検索できませんでした。もう一度検索してください', true],
     [
       '400 without field errors',
       problem(400, 'VALIDATION_FAILED'),

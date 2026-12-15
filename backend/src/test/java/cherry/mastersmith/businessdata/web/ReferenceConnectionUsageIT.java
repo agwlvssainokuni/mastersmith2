@@ -203,14 +203,13 @@ class ReferenceConnectionUsageIT {
     static Stream<Arguments> cases() {
         // 参照元, 用途, 対象DB を借りた回数, 参照先の文の数（MySQL の一般ログ）
         return Stream.of(
+                // 参照1つの CREATE と LOOKUP だけの CREATE は labelValueTypeKeepsTheConnections が同じ数を確かめる。用途の省略は
+                // Controller で VIEW に変わるため、VIEW の行で足りる。
                 Arguments.of("src0", "CREATE", 0, 0),
-                Arguments.of("src1", "CREATE", 1, 1),
                 Arguments.of("src3", "UPDATE", 1, 3),
                 Arguments.of("src5", "CREATE", 1, 5),
                 Arguments.of("srcsame", "CREATE", 1, 1),
-                Arguments.of("srclookup", "CREATE", 0, 0),
-                Arguments.of("src5", "VIEW", 0, 0),
-                Arguments.of("src5", null, 0, 0));
+                Arguments.of("src5", "VIEW", 0, 0));
     }
 
     @ParameterizedTest(name = "{0} {1} on {4}: borrows {2}, statements {3}")
@@ -262,7 +261,7 @@ class ReferenceConnectionUsageIT {
     }
 
     static Stream<Arguments> labelTypedOnBoth() {
-        // 参照元, 対象DB を借りた回数, 参照先の文の数（上の cases() の同じ参照元・用途と同じ値）
+        // 参照元, 対象DB を借りた回数, 参照先の文の数（どちらも CREATE。cases() には置かず、ここで接続と文の数も確かめる）
         return Stream.of(Arguments.of("src1", 1, 1), Arguments.of("srclookup", 0, 0))
                 .flatMap(arguments -> Stream.of(DatabaseProduct.POSTGRESQL, DatabaseProduct.MYSQL)
                         .map(product -> {

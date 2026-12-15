@@ -51,9 +51,10 @@ import org.springframework.test.context.DynamicPropertySource;
  * いた利用者の行の値と H2 の内部の例外の文がログに出ないことの結合テスト（Intent 260930-user-admin の U3、
  * {@code infrastructure-specification.md} 6.2 の書き込みの問い合わせの中央の手当て、NFR3.1・NFR3.4）。
  *
- * <p>別の接続（{@link RowLockHolder}）で利用者の行を持ち続けて上限切れを起こし、1つの Spring の文脈の中で、{@code cherry.mastersmith}
- * のロガーを TRACE にした場合と既定の INFO の場合の両方で確かめる。応答は今までどおり 500 {@code INTERNAL_ERROR}。利用者の行の値
- * （メールアドレス・氏名・パスワードのハッシュ値）と、保存しようとした氏名が出力のどの行にも無いことを確かめる。
+ * <p>別の接続（{@link RowLockHolder}）で利用者の行を持ち続けて上限切れを起こし、{@code cherry.mastersmith} のロガーを TRACE にして
+ * 確かめる（TRACE の出力は既定の INFO で出る行をすべて含み、本体にログの水準で分かれる経路は無いため、INFO の場合は別に流さない）。
+ * 応答は今までどおり 500 {@code INTERNAL_ERROR}。利用者の行の値（メールアドレス・氏名・パスワードのハッシュ値）と、保存しようとした
+ * 氏名が出力のどの行にも無いことを確かめる。
  */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -138,14 +139,5 @@ class MePreferencesLockTimeoutLeakIT {
         assertNoLeak(run);
         assertThat(run.logs()).as("メソッドの呼び出しの追跡が有効").contains("ENTER UserPreferencesService#");
         assertThat(run.logs()).contains("EXCEPTION UserPreferencesService#");
-    }
-
-    @Test
-    @DisplayName("with the default INFO level, a lock timeout of the preferences update leaks no user row value")
-    void infoLevel(CapturedOutput output) throws Exception {
-        Run run = run(output);
-
-        assertNoLeak(run);
-        assertThat(run.logs()).doesNotContain("ENTER ");
     }
 }

@@ -59,7 +59,7 @@ import org.springframework.transaction.PlatformTransactionManager;
  * {@code GROUP_BUSY} のログ（{@code observability-design.md} 3節、NFR5.3、BR5.2・BR9.3）の結合テスト。行の排他・名前の鍵・メンバーの
  * 主キーの3つの待ちの上限切れを、別の接続で行を持ち続ける形で起こし、応答の {@code traceId} ごとに、排他の種類と例外のクラスの名前
  * だけを持つ WARN がちょうど1行あること、名前・ID の値・例外の文・スタックトレースが無いことを確かめる（既存の
- * {@code UserAdminBusyLogTraceIT} と同じ形）。
+ * {@code UserAdminSecretLeakIT#operationsTraceLevel} と同じ形）。
  */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,

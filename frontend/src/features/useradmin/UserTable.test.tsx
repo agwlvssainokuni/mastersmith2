@@ -96,11 +96,8 @@ describe('UserTable', () => {
   })
 
   it('formats the dates in the screen language and the time zone', () => {
-    renderTable({
-      rows: [userOf({ userId: 1, locked: true, lockedUntil: '2026-10-04T01:30:00Z' })],
-    })
+    renderTable({ rows: [userOf({ userId: 1 })] })
     expect(screen.getByText('2026-09-25 12:00 +09:00')).toBeInTheDocument()
-    expect(screen.getByText('2026-10-04 10:30 +09:00 まで')).toBeInTheDocument()
   })
 
   it('shows the page status and the pager in the screen language', () => {

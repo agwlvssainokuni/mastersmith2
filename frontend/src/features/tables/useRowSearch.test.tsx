@@ -102,7 +102,7 @@ describe('useRowSearch', () => {
     expect(readTableEntry(SAMPLE_REF, SALES.roleId).listState?.page).toBe(2)
   })
 
-  it('keeps the previous table busy while reloading and drops a late older answer', async () => {
+  it('drops a late older answer while reloading', async () => {
     const first = deferred<RowPage>()
     const second = deferred<RowPage>()
     const search = vi
@@ -115,8 +115,6 @@ describe('useRowSearch', () => {
     const state = latest.state?.listState
     if (!state) throw new Error('no list state')
     act(() => latest.state?.setListState({ ...state, page: 2 }))
-    expect(latest.state?.busy).toBe(true)
-    expect(latest.state?.page?.items[0]?.values.code).toBe('A01')
     act(() => latest.state?.setListState({ ...state, page: 3 }))
     await act(async () => second.resolve(page(['C01'], { page: 3 })))
     await act(async () => first.resolve(page(['B01'], { page: 2 })))

@@ -99,15 +99,12 @@ class RoleSchemaIT {
     }
 
     @Test
-    @DisplayName("V11 is applied at startup and users.admin_flag is kept")
+    @DisplayName("V11 is applied at startup")
     void migrationApplied() {
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT \"version\", \"success\" FROM \"flyway_schema_history\" WHERE \"version\" = '11'");
-        List<String> userColumns = jdbc.queryForList(
-                "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'USERS'", String.class);
 
         assertThat(rows).containsExactly(Map.of("version", "11", "success", true));
-        assertThat(userColumns).contains("ADMIN_FLAG");
     }
 
     @Test
@@ -257,7 +254,8 @@ class RoleSchemaIT {
     }
 
     @Test
-    @DisplayName("V12 is applied at startup and creates the named keys, foreign keys and indexes")
+    @DisplayName(
+            "V12 is applied at startup, creates the named keys, foreign keys and indexes and keeps users.admin_flag")
     void assignmentTablesApplied() {
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT \"version\", \"success\" FROM \"flyway_schema_history\" WHERE \"version\" = '12'");

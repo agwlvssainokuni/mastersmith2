@@ -18,8 +18,6 @@ package cherry.mastersmith.internaldb.postgres;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.common.persistence.RowLockFailures;
-import cherry.mastersmith.dslmanage.domain.DslSource;
-import cherry.mastersmith.dslmanage.repository.DslPreviewRepository;
 import cherry.mastersmith.internaldb.testsupport.ConflictProbe;
 import cherry.mastersmith.internaldb.testsupport.InternalDbPostgresIT;
 import cherry.mastersmith.internaldb.testsupport.PgApp;
@@ -27,13 +25,11 @@ import cherry.mastersmith.internaldb.testsupport.PortableFixture;
 import cherry.mastersmith.role.store.RoleStore;
 import cherry.mastersmith.role.store.RoleStoreOutcome;
 import jakarta.persistence.PersistenceException;
-import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Instant;
-import java.util.UUID;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterAll;
@@ -49,8 +45,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * 待ちの上限切れ（SQLState {@code 55P03}）の分類（BR5.3）。(1) 実際の PostgreSQL が投げる生の {@code SQLException}（{@code KeyedUpsertExecutor} が
  * JDBC で受ける形）と、それを JPA の例外で包んだ形の両方が {@code RowLockFailures} に当たる。(2) アプリの経路では、作業ロールの保存は
- * {@code Busy}、プレビューを置くは排他の失敗として分類できる例外になる。(3) {@code KeyedUpsertExecutor} の中で行き詰まり
- * （{@code 40P01}）が起きて、アプリの側が犠牲になったとき、作業ロールの保存が想定外でなく排他の失敗（{@code Busy}）に分類される。
+ * {@code Busy} になる（プレビューを置くが排他の失敗として分類できる例外になることは、待ちの窓と合わせて {@code PgWriteWaitIT}
+ * が確かめる）。(3) {@code KeyedUpsertExecutor} の中で行き詰まり（{@code 40P01}）が起きて、アプリの側が犠牲になったとき、
+ * 作業ロールの保存が想定外でなく排他の失敗（{@code Busy}）に分類される。
  */
 @InternalDbPostgresIT
 class PgLockFailureClassificationIT {
@@ -162,36 +159,6 @@ class PgLockFailureClassificationIT {
         });
 
         assertThat(outcome).isEqualTo(new RoleStoreOutcome.Busy<>(RoleStore.WORK_ROLE_SELECTION_KEY));
-    }
-
-    @Test
-    @DisplayName(
-            "through the application path, a preview place past the wait limit throws an exception classified as a lock failure")
-    void previewPlaceIsALockFailure() throws Exception {
-        fixture.executeSql("DELETE FROM dsl_previews");
-        fixture.placePreview(PortableFixture.minimalDsl("cls_t"));
-        DslPreviewRepository previews = app.context().getBean(DslPreviewRepository.class);
-        long adminId = fixture.adminUserId();
-        Connection holder = probe.openHolder();
-        ConflictProbe.execute(holder, "UPDATE dsl_previews SET dsl_hash = dsl_hash WHERE preview_slot = 1");
-
-        Throwable thrown = null;
-        try {
-            tx.execute(status -> previews.place(
-                    UUID.randomUUID(),
-                    "version: 2\n".getBytes(StandardCharsets.UTF_8),
-                    "f".repeat(64),
-                    DslSource.PASTE,
-                    adminId,
-                    Instant.now()));
-        } catch (RuntimeException e) {
-            thrown = e;
-        }
-
-        assertThat(thrown).isNotNull();
-        assertThat(RowLockFailures.isLockFailure(thrown))
-                .as("the exception class is %s", thrown.getClass().getSimpleName())
-                .isTrue();
     }
 
     @Test

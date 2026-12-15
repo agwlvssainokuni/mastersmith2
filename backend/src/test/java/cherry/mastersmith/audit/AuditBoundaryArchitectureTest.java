@@ -29,6 +29,10 @@ import org.junit.jupiter.api.Test;
 /**
  * U4 の境界の構造の検査（BR4.1、NFR3.2、NFR3.5）。U2 の {@code AuthBoundaryArchitectureTest} と同じ置き方で、U4 の
  * パッケージの下に置く（U1 の {@code ArchitectureTest} は変えない）。
+ *
+ * <p>audit の @Transactional を audit.service の外に付けない規則は、全体の {@code ArchitectureTest#transactionsOnlyInService}
+ * （{@code ..service..} の外に付けない）で守られるため、このクラスには置かない（audit のクラスは {@link #auditHasNoWebLayer()} で
+ * service・domain・repository と audit の直下に限るため、audit.service の外は {@code ..service..} の外に当たる）。
  */
 class AuditBoundaryArchitectureTest {
 
@@ -89,35 +93,6 @@ class AuditBoundaryArchitectureTest {
                 .resideInAPackage(AUDIT_REPOSITORY)
                 .allowEmptyShould(true)
                 .check(CLASSES);
-    }
-
-    @Test
-    @DisplayName("transaction boundaries of audit live in audit.service only")
-    void transactionsOnlyInAuditService() {
-        for (String annotation : new String[] {
-            "org.springframework.transaction.annotation.Transactional", "jakarta.transaction.Transactional"
-        }) {
-            noMethods()
-                    .that()
-                    .areDeclaredInClassesThat()
-                    .resideInAPackage(AUDIT)
-                    .and()
-                    .areDeclaredInClassesThat()
-                    .resideOutsideOfPackage("cherry.mastersmith.audit.service..")
-                    .should()
-                    .beAnnotatedWith(annotation)
-                    .allowEmptyShould(true)
-                    .check(CLASSES);
-            noClasses()
-                    .that()
-                    .resideInAPackage(AUDIT)
-                    .and()
-                    .resideOutsideOfPackage("cherry.mastersmith.audit.service..")
-                    .should()
-                    .beAnnotatedWith(annotation)
-                    .allowEmptyShould(true)
-                    .check(CLASSES);
-        }
     }
 
     @Test

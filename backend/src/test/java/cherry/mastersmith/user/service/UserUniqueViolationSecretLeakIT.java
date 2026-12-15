@@ -49,9 +49,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * 同じメールアドレスの利用者の作成が重なり、一意の制約（{@code uk_users_email}）の違反が起きても、重なったメールアドレスと H2 の
  * 違反の文がアプリのログと監査の行に出ないことの結合テスト（Intent 261003-user-admin-followup の FR8.1・FR8.2）。
  *
- * <p>重なりは {@link UserCreationIT} と同じ待ち合わせ（パスワードのハッシュの計算で {@link CyclicBarrier}）で確実に作る。1つの Spring の
- * 文脈の中で、既定の INFO の場合と {@code cherry.mastersmith} のロガーを TRACE にした場合の両方で確かめる。業務処理と Hibernate は
- * 差し替えない（漏えいは Hibernate の既定のログで起きるため）。
+ * <p>重なりは {@link UserCreationIT} と同じ待ち合わせ（パスワードのハッシュの計算で {@link CyclicBarrier}）で確実に作る。
+ * {@code cherry.mastersmith} のロガーを TRACE にして確かめる（TRACE の出力は既定の INFO で出る行をすべて含み、本体にログの水準で
+ * 分かれる経路は無いため、INFO の場合は別に流さない。Hibernate のロガーの水準は変えない）。業務処理と Hibernate は差し替えない
+ * （漏えいは Hibernate の既定のログで起きるため）。
  */
 @InternalDbSpringBootTest
 @Import(UserCreationIT.BarrierConfig.class)
@@ -135,15 +136,6 @@ class UserUniqueViolationSecretLeakIT {
                     .doesNotContainIgnoringCase(run.email())
                     .doesNotContain(VIOLATION_MARKER);
         }
-    }
-
-    @Test
-    @DisplayName("with the default INFO level, overlapping creations leak neither the email nor the violation text")
-    void infoLevel(CapturedOutput output) throws Exception {
-        Run run = run(output);
-
-        assertNoLeak(run);
-        assertThat(run.logs()).doesNotContain("ENTER ");
     }
 
     @Test

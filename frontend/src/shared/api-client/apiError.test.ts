@@ -26,14 +26,7 @@ function response(body: unknown, status = 401): Response {
 }
 
 describe('apiError', () => {
-  it('reads the code of a Problem Details body', async () => {
-    const error = await toApiError(response({ code: 'REFRESH_FAILED', title: 'x' }))
-
-    expect(error).toEqual({ kind: 'response', status: 401, code: 'REFRESH_FAILED' })
-  })
-
   it('omits the code when the body is not Problem Details', async () => {
-    expect(await toApiError(response('not json', 500))).toEqual({ kind: 'response', status: 500 })
     expect(await toApiError(response({ title: 'no code' }, 400))).toEqual({
       kind: 'response',
       status: 400,

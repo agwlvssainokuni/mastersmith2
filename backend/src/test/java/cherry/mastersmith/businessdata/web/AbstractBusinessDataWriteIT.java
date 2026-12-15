@@ -725,9 +725,12 @@ abstract class AbstractBusinessDataWriteIT {
         assertThat(tables.count(PARENT, null)).as("表は消えていない").isPositive();
     }
 
+    /** 主キーの無い表の構造の決まりは書き込みの口を呼ぶ前に定義の見え方だけで判定し、製品に依らないため PostgreSQL だけで流す。 */
     @Test
     @DisplayName("a structurally forbidden update of a table without a key is 409 before touching the database")
     void structural() {
+        assumeTrue(postgres(), "製品に依らないため PostgreSQL だけで流す");
+
         problem(update(NO_KEY, values("txt", "x"), values("txt", "y")), 409, "BUSINESS_ROW_OPERATION_NOT_ALLOWED");
         problem(delete(NO_KEY, values("txt", "x")), 409, "BUSINESS_ROW_OPERATION_NOT_ALLOWED");
     }

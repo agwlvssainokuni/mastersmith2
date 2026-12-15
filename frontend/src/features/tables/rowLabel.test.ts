@@ -84,12 +84,6 @@ describe('rowLabel', () => {
       '2026-11-02 00:00:00.123 +09:00',
       'A01',
     ])
-    expect(
-      rowLabelParts(definition, values, JA_TEXTS, {
-        status: 'ready',
-        timeZone: 'America/New_York',
-      }),
-    ).toEqual(['2026-11-01 10:00:00.123 -05:00', 'A01'])
     expect(rowLabelParts(definition, values, JA_TEXTS, { status: 'error' })).toEqual([
       '時刻を表示できません',
       'A01',

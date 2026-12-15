@@ -212,23 +212,6 @@ class NavigationApiIT {
     }
 
     @Test
-    @DisplayName("a plain table item gets TABLE and keeps its other values")
-    void tableKindOfAPlainTable() {
-        NavigationDslFixture.install(
-                holder,
-                List.of(NavigationModels.schema("SALES", "T0")),
-                List.of(NavigationModels.tableItem("T0", "SALES", "T0")));
-        Actor member = actors.memberWithWorkRole(actors.role("SALES", Map.of("T0", MainPermission.READ)));
-
-        List<Map<String, Object>> roots = items(ok(actors.navigation(member.token())));
-
-        assertThat(roots)
-                .singleElement()
-                .satisfies(node ->
-                        assertThat(node).containsEntry("navigable", true).containsEntry("tableKind", "TABLE"));
-    }
-
-    @Test
     @DisplayName("one more tableKind entry adds at most 22 bytes to an item in the response")
     void responseSizeGrowthIsSmall() {
         Actor member = actors.memberWithWorkRole(halfNoneRole());

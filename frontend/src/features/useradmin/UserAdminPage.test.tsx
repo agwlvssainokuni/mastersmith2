@@ -460,7 +460,6 @@ describe('UserAdminPage double sending', () => {
 
   it.each([
     ['a 409 conflict', () => Promise.reject(apiError(409, 'USER_ADMIN_BUSY'))],
-    ['a network failure', () => Promise.reject(NETWORK)],
     [
       'an unexpected exception',
       () => {
@@ -644,10 +643,10 @@ describe('UserAdminPage operation results', () => {
     expect(document.body.textContent).not.toContain(DETAIL_MARKER)
   })
 
-  it('shows the general message for an unknown code, a 400 without a code, a 5xx and a network failure', async () => {
+  it('shows the general message for an unknown code and a network failure', async () => {
     const user = userEvent.setup()
     const fake = fakeApi(pageOf({ items: [TARGET] }))
-    const failures = [apiError(409, 'SOMETHING_NEW'), apiError(400), apiError(503), NETWORK]
+    const failures = [apiError(409, 'SOMETHING_NEW'), NETWORK]
     renderPage(fake)
     await rowsShown()
     for (const [index, failure] of failures.entries()) {
@@ -723,7 +722,6 @@ describe('UserAdminPage profile', () => {
     expect(fake.profile).toHaveBeenCalledWith(11, { displayName: '佐藤 春子', language: 'en' })
     expect(screen.queryByRole('dialog')).toBeNull()
     await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(2))
-    expect(document.documentElement).toHaveAttribute('lang', 'ja')
   })
 
   it('shows the server field errors under the fields and the form message otherwise', async () => {

@@ -19,7 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
-import java.util.Arrays;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -57,14 +56,8 @@ class ReferenceReadFailureTest {
     }
 
     @Test
-    @DisplayName("every row query failure reason is either mapped or refused")
-    void allReasonsCovered() {
-        long mapped = Arrays.stream(RowQueryFailureReason.values())
-                .filter(r -> r != RowQueryFailureReason.INVALID_VALUE && r != RowQueryFailureReason.UNEXPECTED)
-                .map(r -> ReferenceReadFailure.of(failure(r)))
-                .count();
-
-        assertThat(mapped).isEqualTo(RowQueryFailureReason.values().length - 2);
+    @DisplayName("the reference failure reasons are only TIMEOUT, UNAVAILABLE and MISMATCH")
+    void onlyThreeReasons() {
         assertThat(ReferenceFailureReason.values())
                 .containsExactly(
                         ReferenceFailureReason.TIMEOUT,

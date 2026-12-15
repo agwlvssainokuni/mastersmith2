@@ -75,13 +75,13 @@
 
 ## 重複候補の要約
 
-- 表は 26 枚、列は 297 列。`重複候補` の記述は 71 件（「なし」とした 2 件を含む）。監査は「写し取り（AuditEventFactory）の Unit」「受け取り（AuditEventListener）の Unit」「API から行までの IT」の3段で同じ出来事を確かめるため、層をまたぐ重なりが多い。IT は Spring の出来事の配線・トランザクション・実際の行とログを見るため、多くは価値の差がある。
+- 表は 26 枚、列は 296 列（段3で構造の決まり（audit の境界）の1列を消した。前は 297 列）。段3では、ほかに名前の長さの確かめ（2か所）を列の中から消した。`重複候補` の記述は 71 件（「なし」とした 2 件を含む）。監査は「写し取り（AuditEventFactory）の Unit」「受け取り（AuditEventListener）の Unit」「API から行までの IT」の3段で同じ出来事を確かめるため、層をまたぐ重なりが多い。IT は Spring の出来事の配線・トランザクション・実際の行とログを見るため、多くは価値の差がある。
 - 同じ層で IN・OU が同じで、整理の効果がはっきりしているもの:
-  1. `AuditBusinessDataEventListenerTest#mappingIsCompleteAndShort` の後半（すべての種類と理由の名前が 32 文字以下）と `AuditEventTest#namesFitIntoTheColumns`。Unit どうしで完全に同じ → 前者の後半は消す候補。
-  2. `AuditRoleEventFactoryTest#namesFitTheColumns` は `AuditEventTest#namesFitIntoTheColumns` に含まれる（Unit どうし）→ 消す候補（ROLE_ の数の確かめだけを残すならまとめる）。
-  3. `AuditSchemaIT#savedAndReadBack` と `AuditEventRepositoryIT#appendedEventIsReadBack`（H2 の IT どうし、保存して読み直す）。前者が後者を含む → 後者は消す候補。
-  4. `AuditNotInAppLogIT#theTableIsTheOnlyStore` と `AuditAuthenticationEventsIT#loginSucceededIsRecorded`・`#failureReasonsAreRecorded`（同じ要求で行が増える）→ 前者は消す候補。
-  5. `AuditAuthenticationEventsIT#everyRowCarriesATraceId` は `AuditTraceIdIT#newTraceIsCarriedIntoTheAuditRow`・`#differentRequestsGetDifferentTraceIds` に含まれる → 消す候補。
+  1. `AuditBusinessDataEventListenerTest#mappingIsCompleteAndShort` の後半（すべての種類と理由の名前が 32 文字以下）と `AuditEventTest#namesFitIntoTheColumns`。Unit どうしで完全に同じ → 前者の後半は消す候補。段3で後半を消し、テストの名前を `mappingIsComplete` に変えた。
+  2. `AuditRoleEventFactoryTest#namesFitTheColumns` は `AuditEventTest#namesFitIntoTheColumns` に含まれる（Unit どうし）→ 消す候補（ROLE_ の数の確かめだけを残すならまとめる）。段3で名前の長さの確かめを消し、ROLE_ の数の確かめだけを `sevenRoleEventTypes` として残した。
+  3. `AuditSchemaIT#savedAndReadBack` と `AuditEventRepositoryIT#appendedEventIsReadBack`（H2 の IT どうし、保存して読み直す）。前者が後者を含む → 後者は消す候補。段3では残した（入口が EntityManager とリポジトリで違い、リポジトリの `findById` を通るのは後者だけ）。
+  4. `AuditNotInAppLogIT#theTableIsTheOnlyStore` と `AuditAuthenticationEventsIT#loginSucceededIsRecorded`・`#failureReasonsAreRecorded`（同じ要求で行が増える）→ 前者は消す候補。段3では残した（1つのテストで前者の IN・OU を含むものが無い）。
+  5. `AuditAuthenticationEventsIT#everyRowCarriesATraceId` は `AuditTraceIdIT#newTraceIsCarriedIntoTheAuditRow`・`#differentRequestsGetDifferentTraceIds` に含まれる → 消す候補。段3では残した（前者は表のすべての行を見るが、後者は自分で足した最後の行だけを見る）。
 - そのほかの目立つもの: `AuditSchemaIT#previousVersionInsertLeavesNewColumnsEmpty` と `AuditMigrationCompatibilityIT#previousVersionAppendsAfterTheMigration`（前の版の列だけの追記）、`AuditAuthenticationEventsIT#auditInsertRunsOnTheRequestThread` と `#suspendedLoginsAreRecorded`（同じスレッドの insert 1文）、`AuditWriteTimingIT#slowWriteLogsOneWarning` と `#eachSlowWriteLogsItsOwnWarning`、`AuditNotInAppLogIT#successfulRecordIsOnlyInTheTable` と `#otherEventsAreOnlyInTheTable`、受け手の宣言（`receivesAfterCommit`）を確かめる3つのテスト（グループ・ロール・業務データ）、null の出来事の扱い（`AuditGroupEventListenerTest#missingEventIsLoggedWithEmptyFields` と `AuditRoleEventListenerTest#missingEventIsLoggedWithEmptyFields`）、detail が長すぎる出来事（`AuditGroupEventListenerTest#tooLongDetailOfMemberEventFallsBackToEventFields` と `AuditRoleEventListenerTest#buildFailureFallsBackToEventFields`）、User-Agent の切り詰めを出来事の種類ごとに確かめる `AuditEventFactoryTest` の3つのテスト。
 - 書き込みの失敗の扱い（`AuditWriteFailureIT`・`UserAdminAuditWriteFailureIT`・`GroupAuditWriteFailureIT`、`PasswordChangedAuditIT#failingWriteKeepsTheResponses`）は同じ形を出来事の種類ごとに IT で確かめる。受け手の共通の経路は Unit で確かめているため、IT は代表に絞る候補（応答と状態の確かめは操作ごとに意味がある）。
 - 決まりで必要なテスト（認証の失敗の場合、管理の操作の監査、`AuditSecretLeakIT`、性質ベースのテスト、`PgAuditFlowIT`）は、重なっても「まとめる候補」までにとどめ、Pg-IT は整理の対象にしない。
@@ -362,7 +362,7 @@
 | IN | IN-1 | **[入口]** |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-1.1 | └ 操作から種類を引く（8つの操作と null） | ◯ |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-1.2 | └ 拒否の理由を写す（すべての値と null） |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 種類と理由の名前の長さ |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ ROLE_ の種類の数 |  |  | ◯ |  |  |  |  |  |  |  |  |  |
 | IN | IN-1.4 | └ 種類だけから結果を決める（ロールの8つの種類） |  |  |  |  |  | ◯ |  |  |  |  |  |  |
 | IN | IN-1.5 | └ 出来事を写す（`from`） |  |  |  | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
 | IN | IN-2 | **[出来事]** |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -377,7 +377,7 @@
 | OU | OU-1 | **[対応づけ]** |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.1 | └ 操作ごとに決まった種類、null は null | ◯ |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.2 | └ 拒否ごとに決まった理由（宣言の順）、null は null |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ ROLE_ の種類は7つで、足した種類と理由の名前は 32 文字以下 |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ ROLE_ の種類は7つ |  |  | ◯ |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.4 | └ IllegalArgumentException（結果は出来事から取る） |  |  |  |  |  | ◯ |  |  |  |  |  |  |
 | OU | OU-2 | **[結果と理由]** |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.1 | └ SUCCESS・理由なし |  |  |  | ◯ |  |  | ◯ |  |  |  | ◯ |  |
@@ -397,7 +397,7 @@
 #### 2. 列とテストの対応表
 - C01: `AuditRoleEventFactoryTest#typesAndReasons`（種類） [Unit]
 - C02: `AuditRoleEventFactoryTest#typesAndReasons`（理由） [Unit]
-- C03: `AuditRoleEventFactoryTest#namesFitTheColumns` [Unit]
+- C03: `AuditRoleEventFactoryTest#sevenRoleEventTypes` [Unit] — 段3で名前の長さの確かめを外し、種類の数だけを残した
 - C04: `AuditRoleEventFactoryTest#rename` [Unit]
 - C05: `AuditRoleEventFactoryTest#missingRole` [Unit]
 - C06: `AuditRoleEventFactoryTest#resultComesFromTheEvent` [Unit] — 8つの種類をループで確かめるため1列にした
@@ -409,7 +409,7 @@
 - C12: `AuditRoleEventFactoryTest#transferApplied`（古い） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03 は `AuditEventTest#namesFitIntoTheColumns`（AuditEvent の C08、すべての種類と理由が 32 文字以下）に含まれる。同じ層で C08 が C03 を含むため、C03 は消す候補（ROLE_ の種類が7つという数の確かめだけを残すなら C08 にまとめる）。
+- 消した: C03 の名前の長さの確かめ（ROLE_ の種類・作業ロールの切り替え・3つの理由の名前が 32 文字以下）（残す側は `AuditEventTest#namesFitIntoTheColumns`（AuditEvent の C08））。C08 はすべての種類と理由の名前を同じ物差し（32 文字以下）で見る。ROLE_ の種類が7つという数は C08 に無いため残し、テストの名前を `namesFitTheColumns` から `sevenRoleEventTypes` に変えた（C08 にまとめるかは段4で扱う）。
 - 重複候補（表をまたぐ）: OU-4.1 の JSON の形は AuditDetailJson（ロールの detail）の表の C02・C11・C14 と重なる。こちらは写し取りが detail を作ることの確かめで、形の細部は AuditDetailJson の側を正とする → まとめる候補（小さい）。
 - 重複候補（Unit と Unit）: C04〜C12 の写し取りの結果は `AuditRoleEventListenerTest`（ロールの出来事の受け手の表）でも保存の前の値として確かめる。受け手の表は受け手の配線を見るため、写しの細部まで重ねて確かめる必要は薄い（その表に書いた）。
 
@@ -658,6 +658,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02（`AuditSchemaIT#savedAndReadBack`）と C12（`AuditEventRepositoryIT#appendedEventIsReadBack`）は同じ層（H2 の IT）で「保存して ID が振られ、読み直すと同じ」。C02 はすべての列を見るため C12 を含む → C12 は消す候補（リポジトリの口の確かめは C13〜C15 に残る）。
+- 残した: C12。入口が違う（C02 は EntityManager で保存して読み直し、C12 はリポジトリの `save` と `findById`）。リポジトリが宣言する `findById` を通るテストは C12 だけで、C13〜C15 は `save` と `findAllByOrderByOccurredAtAsc` しか通らない。
 - 重複候補: C07 は監査の移行の互換の表の C03（`AuditMigrationCompatibilityIT#previousVersionAppendsAfterTheMigration`）と同じ「前の版の列だけの INSERT → 足した列は NULL」。C07 は Spring を起動した内部DB、互換の表は Flyway だけで V13 の列も見る → C07 の確かめは互換の表にまとめる候補。
 - 重複候補（表をまたぐ）: C05 の 16384 の detail は AuditEvent の表の C11（実体が受け付ける）と同じ値で、こちらは列の幅を見る。重複ではない。
 - C09 は JVM のタイムゾーンが Asia/Tokyo であることを前提にする（テストの JVM の設定）。
@@ -908,7 +909,7 @@
 | IN | IN-2.5 | └ null |  |  | ◯ |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
 | IN | IN-2.6 | └ detail が上限を超える成功の出来事 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
 | IN | IN-2.7 | └ detail が上限を超える拒否の出来事 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.8 | └ 理由の列挙のすべての値と null、すべての種類と理由の名前 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.8 | └ 理由の列挙のすべての値と null |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
 | IN | IN-3 | **[追記]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-3.1 | └ 成功 | ◯ |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  | ◯ |  |  |  |
 | IN | IN-3.2 | └ 例外を投げる |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |
@@ -931,7 +932,6 @@
 | OU | OU-3.9 | └ 原因（例外）を載せない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 | OU | OU-4 | **[対応づけ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-4.1 | └ 業務データの理由はすべて監査の理由に写り、null は null |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-4.2 | └ すべての種類と理由の名前が 32 文字以下 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `AuditDslEventListenerTest#recorded` [Unit]
@@ -953,12 +953,12 @@
 - C17: `AuditRoleEventListenerTest#groupAssignmentAppended` [Unit]
 - C18: `AuditBusinessDataEventListenerTest#receivesAfterCommit` [Unit]
 - C19: `AuditBusinessDataEventListenerTest#appendedOnce` [Unit]
-- C20: `AuditBusinessDataEventListenerTest#mappingIsCompleteAndShort` [Unit]
+- C20: `AuditBusinessDataEventListenerTest#mappingIsComplete` [Unit] — 段3で名前の長さの確かめを外し、テストの名前を `mappingIsCompleteAndShort` から変えた
 - C21: `AuditBusinessDataEventListenerTest#writeFailureHidesTheKey` [Unit]
 - C22: `AuditBusinessDataEventListenerTest#missingEvent` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C20 の後半（すべての種類と理由の名前が 32 文字以下）は `AuditEventTest#namesFitIntoTheColumns`（AuditEvent の C08）と同じ層で IN・OU が完全に同じ → C20 の後半は消す候補（前半の理由の写しは残す）。あわせて `AuditRoleEventFactoryTest#namesFitTheColumns` も同じ確かめの一部（AuditEventFactory（ロール）の表に書いた）。
+- 消した: C20 の後半（すべての種類と理由の名前が 32 文字以下）（残す側は `AuditEventTest#namesFitIntoTheColumns`（AuditEvent の C08））。同じ層で、同じ列挙のすべての値を同じ物差しで見る。前半の理由の写しは残した。あわせて `AuditRoleEventFactoryTest` の名前の長さの確かめも消した（AuditEventFactory（ロール）の表に書いた）。
 - 重複候補: C04・C11・C18 は受け手の宣言（AFTER_COMMIT・fallbackExecution）を入口ごとに確かめる。同じ層・同じ OU で入口のメソッドだけが違う → パラメーターを使う1つのテストにまとめる候補。DSL・認証などほかの入口の宣言は確かめていない（`[要確認: ほかの入口の宣言の確かめの場所]`）。
 - 重複候補: C08 と C15 は null の扱いで、入口だけが違い OU（実行者・種類が null、対象と detail のキーなし）が同じ → まとめる候補。C03・C22 も null の扱いだが、確かめる OU が少ない。
 - 重複候補: C09 と C14 は「detail が上限を超え、追記せず出来事の値を ERROR に出す」で、グループとロールの別だけが違う → まとめる候補（入口ごとの経路が違うなら残す。`[要確認]`）。
@@ -1027,8 +1027,10 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C15（`AuditNotInAppLogIT#theTableIsTheOnlyStore`）は C01・C03 と同じ要求で、行が2件増えて順に並ぶことだけを見る。同じ層で C01・C03 が個別に確かめる → C15 は消す候補（名前の意図の「ログではなく表」は、監査とアプリのログの表の C01・C02 が確かめる）。
+- 残した: C15。1つのテストで C15 の IN（正しいログインの後に誤ったログイン）と OU（2行が LOGIN_SUCCEEDED・LOGIN_FAILED の順に増える）を含むものが無い。C03 は誤ったログインの後の最後の行の理由だけを見て、行が1行増えることを確かめない。C01・C03 を合わせて初めて近くなるため、片方がもう片方を含むものだけを消す段3では消さない（まとめる候補として段4で扱う）。
 - 重複候補: C10 は C05・C06 の SQL の確かめ（同じスレッドで insert の1文）に含まれる。C10 は停止していない利用者の成功のログインで見る点だけが違う → まとめる候補（小さい）。リポジトリの表（監査の表の定義と保存の C14）の「insert の1文」とも重なる。
 - 重複候補: C11（どの行も追跡 ID を持つ）は、監査とアプリのログの表の C04・C05（追跡 ID の値まで確かめる）に含まれる → C11 は消す候補。
+- 残した: C11。C11 は表のすべての行（同じ起動の文脈でこのクラスのほかのテストが先に足した、ログアウト・ロック・登録の無いメールアドレスの行を含みうる）を見るが、C04・C05 は自分で足した最後の行だけを見る。C05 は1行目の追跡 ID が空でないことも確かめない（2行目と違うことだけ）。1つのテストで C11 を含むものが無いため残した。
 - 重複候補（Unit と IT）: C01〜C06・C08 は AuditEventFactory（認証・アクセス拒否）の写しと重なる。IT は出来事の配線と実際の行を見るため価値がある。認証の失敗の場合の監査は決まり（Mandated）で必要なため、まとめる候補にとどめる。
 - 重複候補（Pg-IT）: C01・C03・C08 は `PgAuditFlowIT#successfulOperationsAreAudited` と同じ組（整理の対象にしない）。
 
@@ -1123,6 +1125,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C09 と C11 は「遅い書き込み → WARN」で重なる（C11 は2回で2件、C09 は1回で文・経過・行を見る）。C11 を C09 に足して1つにまとめる候補（同じ層・同じ準備）。
 - 重複候補: C10 は応答の状態コードだけを見る。C09 が 200 を確かめ、ログアウトと誤りのログインの応答が遅れに左右されないことだけが加わる → まとめる候補（小さい）。
+- 残した（段3）: C09・C10・C11 は、どれもほかの IN・OU を含まない（C11 は WARN の件数と水準だけで文・経過・行を見ない。C09 は1回のログインだけ。C10 はログアウトと誤りのログインの応答を見る）。IT は本物の配線（遅い書き込みの部品の差し替えと要求のスレッドでの記録）を通るため、単体の `AuditEventListenerTest` とも両方残した。
 - 重複候補（Unit と IT）: C07 は `AuditEventListenerTest#errorLogCarriesEveryField`（認証・アクセス拒否の受け取りの C04）と、C09 は同じ表の C07 と同じ OU。IT は実際のトランザクションと保存の失敗の例外の型（DataIntegrityViolationException・CannotCreateTransactionException）を見るため価値がある。
 - 重複候補: C03・C04 は認証の失敗（利用停止）の場合として必要（Mandated）なため、まとめる候補にとどめる。
 
@@ -1169,6 +1172,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 と C02 は同じ OU（表には増え、ログには出ない）で、要求の種類だけが違う → 1つにまとめる候補（同じ層・同じ準備）。
+- 残した（段3）: C01・C02 と `theTableIsTheOnlyStore`（認証の出来事の表の C15）の3つは、どれもほかの2つの IN・OU を含まない（C02 は正しいログインを含むが、行の種類と LOGIN_SUCCEEDED の文が無いことを見ない。C15 はログを見ない）。まとめる候補として段4で扱う。
 - 重複候補: C09 の「監査のロガーの行が追跡 ID を持つ」は C04（行と同じ追跡 ID がログにある）に含まれる。C09 はすべての行が JSON であることも見るため、追跡 ID の部分だけが重なる → まとめる候補（小さい）。
 - 重複候補（表をまたぐ）: C07 の表の列の確かめは、監査の表の定義と保存の表（`AuditSchemaIT`）の列ごとの確かめと重なる（こちらは秘密の列が無いことを一覧で見る）。
 - 重複候補（Unit と IT）: C01・C02 は `AuditEventListenerTest#successfulAppendIsNotLogged`（Unit）、C06 は `#logsCarryNoSecret` と同じ OU。IT は実際の出力の全体を見るため価値がある。
@@ -1348,25 +1352,24 @@
 ### 構造の決まり（audit の境界）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[決まり]** |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 監査のリポジトリは削除・更新の名前のメソッドを宣言しない | ◯ |  |  |  |  |  |
-| IN | IN-1.2 | └ 監査のリポジトリは変更の問い合わせ（@Modifying）を持たない |  | ◯ |  |  |  |  |
-| IN | IN-1.3 | └ 監査のリポジトリは CrudRepository（削除の操作）を継がない |  |  | ◯ |  |  |  |
-| IN | IN-1.4 | └ 監査のリポジトリは audit の外から使われない |  |  |  | ◯ |  |  |
-| IN | IN-1.5 | └ トランザクションの境界（2種類の @Transactional）は audit.service にだけ置く |  |  |  |  | ◯ |  |
-| IN | IN-1.6 | └ audit は決めた下位パッケージだけを持ち、コントローラーを持たない（API なし） |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 違反なし | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C06 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[決まり]** |  |  |  |  |  |
+| IN | IN-1.1 | └ 監査のリポジトリは削除・更新の名前のメソッドを宣言しない | ◯ |  |  |  |  |
+| IN | IN-1.2 | └ 監査のリポジトリは変更の問い合わせ（@Modifying）を持たない |  | ◯ |  |  |  |
+| IN | IN-1.3 | └ 監査のリポジトリは CrudRepository（削除の操作）を継がない |  |  | ◯ |  |  |
+| IN | IN-1.4 | └ 監査のリポジトリは audit の外から使われない |  |  |  | ◯ |  |
+| IN | IN-1.6 | └ audit は決めた下位パッケージだけを持ち、コントローラーを持たない（API なし） |  |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |
+| OU | OU-1.1 | └ 違反なし | ◯ | ◯ | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `AuditBoundaryArchitectureTest#repositoryHasNoUpdateOrDelete` [Arch]
 - C02: `AuditBoundaryArchitectureTest#repositoryHasNoModifyingQuery` [Arch]
 - C03: `AuditBoundaryArchitectureTest#repositoryDoesNotExtendCrudRepository` [Arch]
 - C04: `AuditBoundaryArchitectureTest#onlyAuditUsesTheAuditRepository` [Arch]
-- C05: `AuditBoundaryArchitectureTest#transactionsOnlyInAuditService` [Arch]
 - C06: `AuditBoundaryArchitectureTest#auditHasNoWebLayer` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: なし。C01〜C03 は「追記だけの表」を構造の面から確かめ、監査の表の定義と保存の表の C15（`AuditEventRepositoryIT#savedRowIsNeverUpdated`、更新の SQL が出ない）が振る舞いの面から確かめる。両面のため重複ではない。
+- 消した: C05（`AuditBoundaryArchitectureTest#transactionsOnlyInAuditService`）（残す側は全体の `ArchitectureTest#transactionsOnlyInService`。architecture.md の構造の決まりの表の C02）。C06 が audit のクラスを audit・audit.domain・audit.repository・audit.service の4つのパッケージに限るため、「audit.service の外」は「`..service..` の外」に含まれる（依頼者の承認による）。
+- 重複候補: なし（C05 を除く）。C01〜C03 は「追記だけの表」を構造の面から確かめ、監査の表の定義と保存の表の C15（`AuditEventRepositoryIT#savedRowIsNeverUpdated`、更新の SQL が出ない）が振る舞いの面から確かめる。両面のため重複ではない。

@@ -30,10 +30,6 @@ describe('focusAfterReload', () => {
     expect(focusAfterReload({ kind: 'row', userId: 99 }, [11, 12])).toEqual({ kind: 'heading' })
   })
 
-  it('moves to the list heading when the list is empty', () => {
-    expect(focusAfterReload({ kind: 'row', userId: 11 }, [])).toEqual({ kind: 'heading' })
-  })
-
   it('keeps the heading and the retry targets as they are', () => {
     expect(focusAfterReload({ kind: 'heading' }, [11])).toEqual({ kind: 'heading' })
     expect(focusAfterReload({ kind: 'retry' }, [])).toEqual({ kind: 'retry' })

@@ -41,6 +41,8 @@ import org.springframework.test.context.bean.override.convention.TestBean;
  *
  * <p>アプリを起動し、ログインせずに {@code /actuator/health} を呼ぶ。内部DBが応答しない場合は、ヘルスの確認が使う接続だけを
  * 問い合わせが止まる偽のものに差し替えたコンテキストで確かめる（起動時の Flyway は本物の H2 を使う）。
+ *
+ * <p>ヘルスの応答の Cache-Control（no-store だけ）は {@code SecurityHeadersIT#headersOnEveryResponse} が確かめる。
  */
 @InternalDbSpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class HealthEndpointIT {
@@ -55,13 +57,6 @@ class HealthEndpointIT {
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(HttpTestClient.json(response)).containsOnlyKeys("status").containsEntry("status", "UP");
-    }
-
-    @Test
-    @DisplayName("health response is not stored by caches")
-    void noStore() {
-        assertThat(new HttpTestClient(port).get("/actuator/health").headers().firstValue("Cache-Control"))
-                .contains("no-store");
     }
 
     @Test

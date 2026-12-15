@@ -322,7 +322,7 @@ class BusinessDataReadControllerTest {
     }
 
     @ParameterizedTest(name = "purpose \"{0}\"")
-    @org.junit.jupiter.params.provider.ValueSource(strings = {"create", "DELETE", "", " VIEW", "view"})
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"create", "DELETE", "", " VIEW"})
     @DisplayName("a purpose outside VIEW, CREATE and UPDATE is 400 before the service is called (BR1.1)")
     void unknownPurposeIs400(String purpose) {
         assertThatThrownBy(() -> controller.definition(new DefinitionRequest("sample", "item", null, purpose)))

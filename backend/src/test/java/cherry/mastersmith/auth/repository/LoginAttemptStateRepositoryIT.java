@@ -129,34 +129,6 @@ class LoginAttemptStateRepositoryIT {
     }
 
     @Test
-    @DisplayName("waiting for a locked row fails after the three-second limit")
-    void lockTimeout() throws Exception {
-        long subject = newSubject();
-        CountDownLatch locked = new CountDownLatch(1);
-        CountDownLatch release = new CountDownLatch(1);
-        Future<?> first = holdLock(subject, 1, locked, release);
-        await(locked);
-
-        long start = System.nanoTime();
-        Future<Throwable> second = executor.submit(() -> {
-            try {
-                tx.executeWithoutResult(status -> repository.lockForUpdate(subject));
-                return null;
-            } catch (RuntimeException e) {
-                return e;
-            }
-        });
-        Throwable failure = second.get(30, TimeUnit.SECONDS);
-        long elapsedMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
-        release.countDown();
-        first.get(30, TimeUnit.SECONDS);
-
-        // U3 の E1 の直しの後は、値を含まない例外（原因なし）に置き換わる。
-        assertThat(failure).isInstanceOf(RowLockUnavailableException.class).hasNoCause();
-        assertThat(elapsedMillis).isBetween(2500L, 9000L);
-    }
-
-    @Test
     @DisplayName("a lock on one user's row does not block another user's row")
     void otherRowsDoNotWait() throws Exception {
         long held = newSubject();

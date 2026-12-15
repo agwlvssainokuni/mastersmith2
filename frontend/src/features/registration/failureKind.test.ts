@@ -79,12 +79,6 @@ describe('completeFailureKind', () => {
   })
 
   it('does not change the result by the detail, title or type of the problem', () => {
-    const marker = 'server-detail-marker'
-    expect(verifyFailureKind(response(404, 'REGISTRATION_LINK_INVALID', marker))).toBe(
-      'unavailable',
-    )
-    expect(verifyFailureKind(response(500, undefined, marker))).toBe('loadFailed')
-    expect(completeFailureKind(response(400, 'VALIDATION_FAILED', marker))).toBe('validationFailed')
     expect(completeFailureKind(response(404, 'REGISTRATION_LINK_INVALID', 'expired'))).toBe(
       completeFailureKind(response(404, 'REGISTRATION_LINK_INVALID', 'already used')),
     )

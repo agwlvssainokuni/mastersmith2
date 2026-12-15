@@ -162,14 +162,11 @@ class SearchRequestValidatorTest {
     @Test
     @DisplayName("a name of a column that the table shows is still echoed, so the screen can point at it")
     void knownNamesAreEchoed() {
-        SearchValidation result =
-                search(List.of(value("pw", "x"), value("name", "a"), value("name", "b")), null, null, null);
         Map<String, String> missing = new LinkedHashMap<>();
         missing.put("code", "12");
         missing.put("name", "not a key column");
         KeyValidation key = SearchRequestValidator.validateKey(VIEW, new KeyInput(missing), simpleReader());
 
-        assertThat(errors(result)).extracting(BusinessDataFieldError::field).containsExactly("pw", "name");
         assertThat(((KeyValidation.Invalid) key).errors())
                 .extracting(BusinessDataFieldError::field, BusinessDataFieldError::reason)
                 .containsExactlyInAnyOrder(

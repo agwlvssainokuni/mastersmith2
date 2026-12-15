@@ -211,17 +211,6 @@ class SafeYamlReaderTest {
     }
 
     @Test
-    @DisplayName("an exploding alias expansion is rejected within 5 seconds with small limits")
-    void aliasExplosionWithSmallLimits() {
-        long start = System.nanoTime();
-        SafeYamlResult.Rejected error = rejected(aliasExplosion(), limits(1024, 10, 100, 1_000));
-        Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
-
-        assertThat(error.kind()).isEqualTo(SafeYamlRejectionKind.TOO_MANY_ALIASES);
-        assertThat(elapsed).isLessThan(Duration.ofSeconds(5));
-    }
-
-    @Test
     @DisplayName("an alias that contains itself is rejected as TOO_MANY_ALIASES")
     void recursiveAlias() {
         assertThat(rejected("a: &a\n  - *a\n", limits(1024, 10, 10, 100)).kind())

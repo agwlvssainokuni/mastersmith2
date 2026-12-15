@@ -30,13 +30,13 @@
 
 ## 表の目次
 
-1. ロールの管理の画面の登録（`registration`）（14 列）
+1. ロールの管理の画面の登録（`registration`）（13 列）
 2. 実効の値の文字（`permissionLabels`）（10 列）
-3. 失敗の文言の鍵（`failureMessageKey`・`knownCode`）（22 列）
+3. 失敗の文言の鍵（`failureMessageKey`・`knownCode`）（21 列）
 4. 使用中の件数（`inUseCounts`）（5 列）
 5. 外したときの影響（`removalImpact`）（6 列）
 6. 権限の設定の写し（`permissionDraft`）（17 列）
-7. ロールの作成・名前の変更の Modal（`RoleNameDialog` → `NamedAdminNameDialog`）（11 列）
+7. ロールの作成・名前の変更の Modal（`RoleNameDialog` → `NamedAdminNameDialog`）（10 列）
 8. ロールの削除の確かめ（`DeleteConfirmDialog` → `NamedAdminDeleteDialog`）（6 列）
 9. ロールの一覧の行の操作（`RoleRowActions` → `NamedAdminRowActions`）（9 列）
 10. ロールの一覧（読み込みと表示）（12 列）
@@ -46,22 +46,22 @@
 14. 権限の設定の右の表（`PermissionTable`）（10 列）
 15. 権限の設定（`PermissionPanel`）（18 列）
 16. ロールの詳細の枠（`RoleDetailPage`）（13 列）
-17. 候補の Modal（`CandidateDialog`）（9 列）
+17. 候補の Modal（`CandidateDialog`）（8 列）
 18. 割り当て（`AssignmentPanel`）（13 列）
 19. 一覧・詳細・割り当ての 403 の表（13 列）
 20. 英語の表示と漏えいの横断（4 列）
 
 ## 重複候補の要約
 
-- 全体で 20 枚の表・231 列。機能の中で重複が疑われる列の組は 17 組（ほとんどが、純粋な関数・部品・画面の層をまたいで同じ条件を確かめる組）。これとは別に、groupadmin と同じ IN・OU を持つ共通の部品の表が 5 枚・49 列ある（末尾の「groupadmin との対応」）。
+- 全体で 20 枚の表・227 列（重複を消す前は 231 列）。段3で、機能の中の重複を4列消した（`failureMessage` の C04、`CandidateDialog` の C03 と、groupadmin で消した組と同じ形の `registration` の C13・`RoleNameDialog` の C04）。機能の中で重複が疑われる列の組は 17 組（ほとんどが、純粋な関数・部品・画面の層をまたいで同じ条件を確かめる組）。これとは別に、groupadmin と同じ IN・OU を持つ共通の部品の表が 5 枚・48 列ある（末尾の「groupadmin との対応」。段3で `RoleNameDialog` の C04 を消した後）。
 - 共通の部品へ移す候補（groupadmin とほぼ同じ組。ロールとグループの設定を `describe.each` で回す `src/shared/named-admin/` の共通のテストへ）:
-  - `RoleNameDialog.test.tsx` の全 11 列、`DeleteConfirmDialog.test.tsx` の全 6 列、`RoleRowActions.test.tsx` の全 9 列、`RoleListPage.test.tsx` の全 23 列、`RoleAdminForbidden.test.tsx` の一覧の側の 4 列と骨組みの 1 列。
+  - `RoleNameDialog.test.tsx` の全 10 列、`DeleteConfirmDialog.test.tsx` の全 6 列、`RoleRowActions.test.tsx` の全 9 列、`RoleListPage.test.tsx` の全 23 列、`RoleAdminForbidden.test.tsx` の一覧の側の 4 列と骨組みの 1 列。
   - アクセシビリティの検査と 403 の表は決まりで必要なため「まとめる候補」（設定ごとに残す）。
 - 目立つ重複（同じ IN・OU の組）:
   1. `RoleListPage#keeps the delete confirmation open with the busy message on ROLE_BUSY` と `DeleteConfirmDialog#stays open while submitting, ignores a second press and shows the busy message`（重なりの文言を Modal の中に出す）。
   2. `RoleListPage#keeps the dialog and the input on a duplicate name or BUSY, ...` と `RoleNameDialog#shows a server rejection under the field and a busy message inside the dialog, keeping the input`。
   3. `PermissionPanel#keeps the draft on ROLE_BUSY ...`・`#drops the draft and reloads on ROLE_NO_CHANGE`・`#reports a missing role when saving answers ROLE_NOT_FOUND` は、IN（スキーマの主権限を変えて保存）が同じで応答だけが違う（`it.each` にまとめる候補）。
-  4. `failureMessage#chooses the message by the code and the scene` の `ROLE_BUSY` と `#does not change the message by the detail or the title of the server`（後者が前者の OU を含む）。
+  4. `failureMessage#chooses the message by the code and the scene` の `ROLE_BUSY` と `#does not change the message by the detail or the title of the server`（後者が前者の OU を含む）。→ 前者の `ROLE_BUSY` の確かめを消した。
   5. `PermissionTable#shows the column loading, empty and failed states, and retries` の失敗と `PermissionPanel#shows the column load failure with retry, ...`（部品と画面で同じ組）。
 - その他: `removalImpact`・`permissionDraft` の例のテストと同じファイルの性質ベースのテスト、`AssignmentPanel` の外したときの影響と `removalImpact`、`CandidateDialog` の済みの印と `AssignmentPanel` の足す、`RoleDetailPage` のタブの守りと `PermissionPanel` の木の守り。
 
@@ -72,45 +72,46 @@
 ### ロールの管理の画面の登録（`registration`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[対象]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 登録の道の一覧と、認証・利用者の管理と合わせたシェルの検査 | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.2 | **[道の判定（`decideRoute`）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.2.1 | └ `/admin/roles` |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.2.2 | └ `/admin/roles/7` |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |
-| IN | IN-1.2.3 | └ `/admin/roles/7/assignments` |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |
-| IN | IN-1.3 | └ サイドバーの項目 |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |
-| IN | IN-1.4 | └ 登録のすべての文言（ja・en） |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-2 | **[ログインの状態]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 管理者 |   | ◯ |   |   | ◯ |   |   | ◯ |   |   | ◯ |   |   |   |
-| IN | IN-2.2 | └ 管理者でない利用者 |   |   | ◯ |   |   | ◯ |   |   | ◯ |   |   | ◯ |   |   |
-| IN | IN-2.3 | └ 未ログイン |   |   |   | ◯ |   |   | ◯ |   |   | ◯ |   |   | ◯ |   |
-| OU | OU-1 | **[道]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 機能の id は `roleadmin`、道は3つ、シェルの中・管理者向け・遅延読み込み | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 詳細（S4）と割り当て（S5）の道は同じ画面の部品 | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ シェルの登録の検査が例外を出さない | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.4 | └ 画面を描く（`SCREEN`） |   | ◯ |   |   | ◯ |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-1.5 | └ 権限なし（`ADMIN_FORBIDDEN`） |   |   | ◯ |   |   | ◯ |   |   | ◯ |   |   |   |   |   |
-| OU | OU-1.6 | └ ログインへ（`REDIRECT_TO_LOGIN`） |   |   |   | ◯ |   |   | ◯ |   |   | ◯ |   |   |   |   |
-| OU | OU-2 | **[サイドバー]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 項目の id・文言のキー・道・順の値（240）・管理者向け・管理の区分 |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-2.2 | └ 利用者の管理の後に並ぶ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-2.3 | └ 項目を出さない |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |
-| OU | OU-3 | **[文言]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ ja と en のキーの組が一致し、すべて `roleadmin.` で始まり、空でない |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-3.2 | └ サイドバーの名前が ja・en で決めた値 |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-3.3 | └ 差し込みの名前（`{{…}}`）の組が ja と en で同じ |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-3.4 | └ 文言にタグ（`<` と英字など）を含まない |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C14 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[対象]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 登録の道の一覧と、認証・利用者の管理と合わせたシェルの検査 | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.2 | **[道の判定（`decideRoute`）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.2.1 | └ `/admin/roles` |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.2.2 | └ `/admin/roles/7` |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |
+| IN | IN-1.2.3 | └ `/admin/roles/7/assignments` |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |
+| IN | IN-1.3 | └ サイドバーの項目 |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |
+| IN | IN-1.4 | └ 登録のすべての文言（ja・en） |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-2 | **[ログインの状態]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 管理者 |   | ◯ |   |   | ◯ |   |   | ◯ |   |   | ◯ |   |   |
+| IN | IN-2.2 | └ 管理者でない利用者 |   |   | ◯ |   |   | ◯ |   |   | ◯ |   |   | ◯ |   |
+| IN | IN-2.3 | └ 未ログイン |   |   |   | ◯ |   |   | ◯ |   |   | ◯ |   |   |   |
+| OU | OU-1 | **[道]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 機能の id は `roleadmin`、道は3つ、シェルの中・管理者向け・遅延読み込み | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ 詳細（S4）と割り当て（S5）の道は同じ画面の部品 | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.3 | └ シェルの登録の検査が例外を出さない | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.4 | └ 画面を描く（`SCREEN`） |   | ◯ |   |   | ◯ |   |   | ◯ |   |   |   |   |   |
+| OU | OU-1.5 | └ 権限なし（`ADMIN_FORBIDDEN`） |   |   | ◯ |   |   | ◯ |   |   | ◯ |   |   |   |   |
+| OU | OU-1.6 | └ ログインへ（`REDIRECT_TO_LOGIN`） |   |   |   | ◯ |   |   | ◯ |   |   | ◯ |   |   |   |
+| OU | OU-2 | **[サイドバー]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 項目の id・文言のキー・道・順の値（240）・管理者向け・管理の区分 |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-2.2 | └ 利用者の管理の後に並ぶ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-2.3 | └ 項目を出さない |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-3 | **[文言]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ ja と en のキーの組が一致し、すべて `roleadmin.` で始まり、空でない |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-3.2 | └ サイドバーの名前が ja・en で決めた値 |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-3.3 | └ 差し込みの名前（`{{…}}`）の組が ja と en で同じ |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-3.4 | └ 文言にタグ（`<` と英字など）を含まない |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `roleadmin registration#registers three lazy ADMIN routes in the shell, S4 and S5 sharing one screen` [UI]
 - C02〜C10: `roleadmin registration#decides %s by the login state` [UI] — `it.each` の道ごとに、さらに1つのメソッドの中の3つのログインの状態ごとに列を分けた
-- C11〜C13: `roleadmin registration#shows the sidebar item "ロール" (240) only to an administrator, after the user administration` [UI] — ログインの状態ごとに列を分けた
+- C11・C12: `roleadmin registration#shows the sidebar item "ロール" (240) only to an administrator, after the user administration` [UI] — ログインの状態ごとに列を分けた。未ログインで選ぶ確かめ（元の C13）は段3で消した
 - C14: `roleadmin registration#has every message in Japanese and English with the same placeholders and no markup` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 機能の中では無し。C02〜C14 は groupadmin・roletransfer の登録のテストと同じ形（道 × ログインの状態、サイドバー、文言の検査）。機能をまたいで1つの `describe.each` にまとめる候補（末尾の「groupadmin との対応」を参照）。権限ごとの判定のため、まとめても3つの状態は残す。
+- 消した: C13（未ログインでサイドバーを選ぶ。残す側は C12）。`selectAdminSidebarItems` は `!loggedIn || !admin` の1つの分岐で空を返す。groupadmin の登録の表で消す候補とした組（その表の C12）と同じ形のため、共通のテストへまとめる段4のためにそろえて消した。道の判定（C02〜C10）の3つの状態は残した。
+- 重複候補: C02〜C14 は groupadmin・roletransfer の登録のテストと同じ形（道 × ログインの状態、サイドバー、文言の検査）。機能をまたいで1つの `describe.each` にまとめる候補（末尾の「groupadmin との対応」を参照）。権限ごとの判定のため、まとめても3つの状態は残す。
 
 ### 実効の値の文字（`permissionLabels`）
 
@@ -160,56 +161,55 @@
 ### 失敗の文言の鍵（`failureMessage` の `failureMessageKey`・`knownCode`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[場面]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 名前（name） | ◯ | ◯ |   |   |   |   |   |   |   |   | ◯ |   |   |   |   | ◯ | ◯ |   |   |   |   |   |
-| IN | IN-1.2 | └ 保存（save） |   |   | ◯ | ◯ |   |   |   |   | ◯ | ◯ |   | ◯ |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-1.3 | └ 設定なしに戻す（clear） |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.4 | └ 割り当て（assign） |   |   |   |   | ◯ |   | ◯ | ◯ |   |   |   |   |   | ◯ |   |   |   |   | ◯ |   |   |   |
-| IN | IN-1.5 | └ 割り当ての解除（unassign） |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-1.6 | └ 削除（delete） |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ |
-| IN | IN-2 | **[応答]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 409 `ROLE_NAME_DUPLICATE` | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.2 | └ 400 `VALIDATION_FAILED` |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.3 | └ 409 `ROLE_BUSY` |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.4 | └ 409 `GROUP_BUSY` |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.5 | └ 404 `ROLE_NOT_FOUND` |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.6 | └ 404 `USER_NOT_FOUND` |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.7 | └ 404 `GROUP_NOT_FOUND` |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.8 | └ 409 `PERMISSION_TARGET_NOT_IN_DSL` |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.9 | └ 409 `DSL_NOT_APPLIED` |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.10 | └ 409 `ROLE_NO_CHANGE` |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |
-| IN | IN-2.11 | └ 409 `ROLE_BUSY` で detail・title に目印 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-2.12 | └ 409 の知らない code |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-2.13 | └ 500（code なし） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-2.14 | └ 通信の誤り |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-2.15 | └ 応答でない例外（Error） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-2.16 | └ 409 `ROLE_IN_USE`（件数なし） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-3 | **[`knownCode`]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ undefined |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-1 | **[文言の鍵]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 名前の重複 | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 名前の誤り（名前の場面の 400） |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ 重なり（`roleadmin.busy`。ロール・グループの BUSY、detail・title で変わらない） |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-1.4 | └ ロール・利用者・グループが無い |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.5 | └ 保存の対象が DSL に無い |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.6 | └ DSL 未適用 |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.7 | └ 変わらない旨は場面ごとの鍵（名前・保存・戻す・既に割り当て済み・既に外れている） |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |
-| OU | OU-1.8 | └ 汎用の鍵（保存の場面の 400 を含む） |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |   |   |
-| OU | OU-1.9 | └ 使用中（件数なし） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-2 | **[`knownCode`]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ undefined を返す |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[場面]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 名前（name） | ◯ | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   |   | ◯ | ◯ |   |   |   |   |   |
+| IN | IN-1.2 | └ 保存（save） |   |   | ◯ |   |   |   |   | ◯ | ◯ |   | ◯ |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-1.3 | └ 設定なしに戻す（clear） |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.4 | └ 割り当て（assign） |   |   |   | ◯ |   | ◯ | ◯ |   |   |   |   |   | ◯ |   |   |   |   | ◯ |   |   |   |
+| IN | IN-1.5 | └ 割り当ての解除（unassign） |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
+| IN | IN-1.6 | └ 削除（delete） |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ |
+| IN | IN-2 | **[応答]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 409 `ROLE_NAME_DUPLICATE` | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.2 | └ 400 `VALIDATION_FAILED` |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.4 | └ 409 `GROUP_BUSY` |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.5 | └ 404 `ROLE_NOT_FOUND` |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.6 | └ 404 `USER_NOT_FOUND` |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.7 | └ 404 `GROUP_NOT_FOUND` |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.8 | └ 409 `PERMISSION_TARGET_NOT_IN_DSL` |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.9 | └ 409 `DSL_NOT_APPLIED` |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.10 | └ 409 `ROLE_NO_CHANGE` |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |
+| IN | IN-2.11 | └ 409 `ROLE_BUSY` で detail・title に目印 |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-2.12 | └ 409 の知らない code |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| IN | IN-2.13 | └ 500（code なし） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-2.14 | └ 通信の誤り |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-2.15 | └ 応答でない例外（Error） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-2.16 | └ 409 `ROLE_IN_USE`（件数なし） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-3 | **[`knownCode`]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ undefined |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-1 | **[文言の鍵]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 名前の重複 | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ 名前の誤り（名前の場面の 400） |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.3 | └ 重なり（`roleadmin.busy`。ロール・グループの BUSY、detail・title で変わらない） |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| OU | OU-1.4 | └ ロール・利用者・グループが無い |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.5 | └ 保存の対象が DSL に無い |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.6 | └ DSL 未適用 |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.7 | └ 変わらない旨は場面ごとの鍵（名前・保存・戻す・既に割り当て済み・既に外れている） |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |
+| OU | OU-1.8 | └ 汎用の鍵（保存の場面の 400 を含む） |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |   |   |
+| OU | OU-1.9 | └ 使用中（件数なし） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-2 | **[`knownCode`]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ undefined を返す |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
 
 #### 2. 列とテストの対応表
-- C01〜C10: `roleadmin failureMessage#chooses the message by the code and the scene` [UI] — code と場面の組ごとに列を分けた
+- C01〜C10（C04 を除く）: `roleadmin failureMessage#chooses the message by the code and the scene` [UI] — code と場面の組ごとに列を分けた。`ROLE_BUSY`・保存の組（元の C04）は段3で消した
 - C11〜C15: `roleadmin failureMessage#chooses the no-change message by the scene` [UI] — 場面ごとに列を分けた
 - C16: `roleadmin failureMessage#does not change the message by the detail or the title of the server` [UI]
 - C17〜C21: `roleadmin failureMessage#uses the general message for unknown codes, responses without a code and network errors` [UI]（C21 は同じメソッドの中の `knownCode` の確かめ）
 - C22: `roleadmin failureMessage#reads the counts of ROLE_IN_USE only when both are integers` [UI] の最後の確かめ（件数なしの `ROLE_IN_USE` の鍵）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04 と C16 は IN が同じ code（`ROLE_BUSY`）で、C16 は detail・title を足した入力。C16 が C04 の OU を含むため、C04 は消してもよい（同じ層）。ただし場面（保存・名前）が違うため、場面で鍵が変わらないことの確かめとして残す読み方もある。
+- 消した: C04（`ROLE_BUSY`・保存の場面。残す側は C16 と C05）。`failureMessageKey` は `ROLE_BUSY`・`GROUP_BUSY` の case で場面を見ずに同じ鍵を返すため、場面の違う C16（名前の場面）と C05（`GROUP_BUSY`・割り当ての場面）が同じ分岐を通る。
 - groupadmin の `failureMessage` の表（17 列）と、code × 場面の写しの形が同じ（末尾の「groupadmin との対応」）。roletransfer の `failureMessage` も同じ形。
 
 ### 使用中の件数（`failureMessage` の `inUseCounts`）
@@ -327,52 +327,51 @@
 ### ロールの作成・名前の変更の Modal（`RoleNameDialog` → `NamedAdminNameDialog`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[props]** |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 作成・送信中でない | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   | ◯ |   |
-| IN | IN-1.2 | └ 名前の変更・制御文字を含む始めの名前 |   |   |   |   |   | ◯ | ◯ |   |   |   |   |
-| IN | IN-1.3 | └ 名前の変更・サーバーの拒否（重複）と Modal の中の文言（重なり） |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-1.4 | └ 送信中・待ちが長い |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-1.5 | └ 名前の変更・64 文字の始めの名前・サーバーの拒否（変わらない） |   |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-2 | **[入れる名前]** |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ ちょうど 64 コードポイント（サロゲートペアを1と数える） | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.2 | └ 65 コードポイント |   | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.3 | └ 空 |   |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-2.4 | └ 半角・全角の空白だけ |   |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-2.5 | └ 前後に空白があり、除くと 64 文字 |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-2.6 | └ 制御文字を含む（始めの名前のまま送る） |   |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-2.7 | └ 幅の無い空白（書式文字 Cf）を含む |   |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-3 | **[操作]** |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 送る | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |
-| IN | IN-3.2 | └ 描いただけ |   |   |   |   |   |   |   | ◯ |   |   | ◯ |
-| IN | IN-3.3 | └ Escape と送るを押す |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-3.4 | └ やめるを押す |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-1 | **[送信]** |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 入れた名前のまま送る（前後の空白も含めて） | ◯ |   |   |   | ◯ |   | ◯ |   |   |   |   |
-| OU | OU-1.2 | └ 送らない |   | ◯ | ◯ | ◯ |   | ◯ |   |   | ◯ |   |   |
-| OU | OU-2 | **[文字数]** |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 残り 0 文字 | ◯ |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-3 | **[入力の誤り]** |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ 長すぎる旨を欄の下に出し、aria-invalid と aria-describedby で結ぶ |   | ◯ |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.2 | └ 名前を入れる旨 |   |   | ◯ | ◯ |   |   |   |   |   |   |   |
-| OU | OU-3.3 | └ 制御文字を使えない旨 |   |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-4 | **[サーバーの拒否・知らせ]** |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-4.1 | └ サーバーの拒否を欄の下に出し aria-describedby で結ぶ |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-4.2 | └ 重なりの文言を Modal の中の警告に出す |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-4.3 | └ 入れた値を保ち、Modal の名前は「名前を変える」 |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-4.4 | └ 変わらない旨を出す |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-5 | **[送信中]** |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-5.1 | └ やめるを押せず、待ちの案内を出し、閉じず、2回目を送らない |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-6 | **[やめる・フォーカス]** |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-6.1 | └ はじめのフォーカスは入力の欄、やめるで知らせを1回 |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-7 | **[アクセシビリティ]** |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-7.1 | └ 誤りと 64 文字の名前で axe の違反が無い |   |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[props]** |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 作成・送信中でない | ◯ | ◯ | ◯ | ◯ |   |   |   |   | ◯ |   |
+| IN | IN-1.2 | └ 名前の変更・制御文字を含む始めの名前 |   |   |   |   | ◯ | ◯ |   |   |   |   |
+| IN | IN-1.3 | └ 名前の変更・サーバーの拒否（重複）と Modal の中の文言（重なり） |   |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-1.4 | └ 送信中・待ちが長い |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-1.5 | └ 名前の変更・64 文字の始めの名前・サーバーの拒否（変わらない） |   |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-2 | **[入れる名前]** |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ ちょうど 64 コードポイント（サロゲートペアを1と数える） | ◯ |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.2 | └ 65 コードポイント |   | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-2.3 | └ 空 |   |   | ◯ |   |   |   |   |   |   |   |
+| IN | IN-2.5 | └ 前後に空白があり、除くと 64 文字 |   |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-2.6 | └ 制御文字を含む（始めの名前のまま送る） |   |   |   |   | ◯ |   |   |   |   |   |
+| IN | IN-2.7 | └ 幅の無い空白（書式文字 Cf）を含む |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-3 | **[操作]** |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 送る | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |
+| IN | IN-3.2 | └ 描いただけ |   |   |   |   |   |   | ◯ |   |   | ◯ |
+| IN | IN-3.3 | └ Escape と送るを押す |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-3.4 | └ やめるを押す |   |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-1 | **[送信]** |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 入れた名前のまま送る（前後の空白も含めて） | ◯ |   |   | ◯ |   | ◯ |   |   |   |   |
+| OU | OU-1.2 | └ 送らない |   | ◯ | ◯ |   | ◯ |   |   | ◯ |   |   |
+| OU | OU-2 | **[文字数]** |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 残り 0 文字 | ◯ |   |   | ◯ |   |   |   |   |   |   |
+| OU | OU-3 | **[入力の誤り]** |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ 長すぎる旨を欄の下に出し、aria-invalid と aria-describedby で結ぶ |   | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-3.2 | └ 名前を入れる旨 |   |   | ◯ |   |   |   |   |   |   |   |
+| OU | OU-3.3 | └ 制御文字を使えない旨 |   |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-4 | **[サーバーの拒否・知らせ]** |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-4.1 | └ サーバーの拒否を欄の下に出し aria-describedby で結ぶ |   |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-4.2 | └ 重なりの文言を Modal の中の警告に出す |   |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-4.3 | └ 入れた値を保ち、Modal の名前は「名前を変える」 |   |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-4.4 | └ 変わらない旨を出す |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-5 | **[送信中]** |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-5.1 | └ やめるを押せず、待ちの案内を出し、閉じず、2回目を送らない |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-6 | **[やめる・フォーカス]** |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-6.1 | └ はじめのフォーカスは入力の欄、やめるで知らせを1回 |   |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-7 | **[アクセシビリティ]** |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-7.1 | └ 誤りと 64 文字の名前で axe の違反が無い |   |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `RoleNameDialog#sends a name of exactly 64 code points, counting a surrogate pair as one` [UI]
 - C02: `RoleNameDialog#rejects 65 code points with the message under the field and does not send` [UI]
-- C03・C04: `RoleNameDialog#rejects an empty name, spaces only and full-width spaces only` [UI] — 空と空白だけに列を分けた
+- C03: `RoleNameDialog#rejects an empty name` [UI] — 段3で空白だけの確かめ（元の C04）を消し、名前を直した
 - C05: `RoleNameDialog#counts the length after removing surrounding white space` [UI]
 - C06・C07: `RoleNameDialog#rejects a control character and accepts a zero width space (Cf)` [UI] — 拒む・受けるに列を分けた
 - C08: `RoleNameDialog#shows a server rejection under the field and a busy message inside the dialog, keeping the input` [UI]
@@ -381,6 +380,7 @@
 - C11: `RoleNameDialog#has no accessibility violations with an error and a 64 character name` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 消した: C04（空白だけ。残す側は C03）。`validateAdminName` は前後の空白を除いてから長さ 0 を `required` にする1つの分岐で、空と空白だけは同じ道を通る。空白だけの判定は `shared/validation/validateAdminName.test.ts` が確かめる。groupadmin の名前の Modal の表で消す候補とした組（その表の C04）と同じ形のため、そろえて消した。
 - 重複候補: C01 と C05 は「除いた後に 64 文字で送る」組を共有する（C05 は前後の空白、C01 はサロゲートペアの数え方）。IN が違うため残す価値がある。
 - 重複候補: 部品は `src/shared/named-admin/` の `NamedAdminNameDialog` の薄い包みで、groupadmin の `GroupNameDialog` のテスト（11 列）と、ほぼ同じ IN・OU を同じ順で確かめる。共有の部品の側で1つの `describe.each` にまとめる候補（末尾の「groupadmin との対応」）。部品ごとのアクセシビリティの確かめ（C11）は「まとめる候補」まで。
 
@@ -906,40 +906,38 @@
 ### 候補の Modal（`CandidateDialog`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[種類]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 利用者（検索。2人のうち1人は割り当て済み、1人は利用停止） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ |
-| IN | IN-1.2 | └ グループ（ページ送り、全 25 件） |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-2 | **[検索の文字]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 前後に空白のある文字を打ち、Enter | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-2.2 | └ 255 コードポイントを貼って検索 |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-2.3 | └ 254 コードポイントを貼って検索 |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-2.4 | └ 1文字で Enter |   |   |   | ◯ | ◯ | ◯ |   |   | ◯ |
-| IN | IN-3 | **[足すの結果]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 相手がいない（unavailable） |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-3.2 | └ 失敗（重なり）の後に成功 |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-4 | **[操作]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.1 | └ 「次へ」を押す |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-4.2 | └ 閉じるを押す |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-1 | **[検索]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ はじめのフォーカスは入力の欄、打つだけでは読まず、Enter で前後の空白を除いて読み、件数を status で伝える | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 送らず、上限を超えた旨を出す |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ 送る |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-2 | **[候補の行]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 済みの候補は押せず、理由を説明に持つ。利用停止を文字で示す |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-2.2 | └ 相手がいない旨を出し、その候補を押せなくし、Modal は開いたまま |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-2.3 | └ 失敗の旨を出し、もう一度足せて、足した旨を出す |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-3 | **[ページ送り]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ ページ 1・2 を読み、最後で「次へ」を押せず、ページの状態の文 |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-4 | **[閉じる]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-4.1 | └ 閉じるの知らせを1回 |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-5 | **[アクセシビリティ]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-5.1 | └ 結果を出した状態で axe の違反が無い |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 | C07 | C08 | C09 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[種類]** |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 利用者（検索。2人のうち1人は割り当て済み、1人は利用停止） | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ |
+| IN | IN-1.2 | └ グループ（ページ送り、全 25 件） |   |   |   |   |   | ◯ |   |   |
+| IN | IN-2 | **[検索の文字]** |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 前後に空白のある文字を打ち、Enter | ◯ |   |   |   |   |   |   |   |
+| IN | IN-2.2 | └ 255 コードポイントを貼って検索 |   | ◯ |   |   |   |   |   |   |
+| IN | IN-2.4 | └ 1文字で Enter |   |   | ◯ | ◯ | ◯ |   |   | ◯ |
+| IN | IN-3 | **[足すの結果]** |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 相手がいない（unavailable） |   |   |   | ◯ |   |   |   |   |
+| IN | IN-3.2 | └ 失敗（重なり）の後に成功 |   |   |   |   | ◯ |   |   |   |
+| IN | IN-4 | **[操作]** |   |   |   |   |   |   |   |   |
+| IN | IN-4.1 | └ 「次へ」を押す |   |   |   |   |   | ◯ |   |   |
+| IN | IN-4.2 | └ 閉じるを押す |   |   |   |   |   |   | ◯ |   |
+| OU | OU-1 | **[検索]** |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ はじめのフォーカスは入力の欄、打つだけでは読まず、Enter で前後の空白を除いて読み、件数を status で伝える | ◯ |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ 送らず、上限を超えた旨を出す |   | ◯ |   |   |   |   |   |   |
+| OU | OU-2 | **[候補の行]** |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 済みの候補は押せず、理由を説明に持つ。利用停止を文字で示す |   |   | ◯ |   |   |   |   |   |
+| OU | OU-2.2 | └ 相手がいない旨を出し、その候補を押せなくし、Modal は開いたまま |   |   |   | ◯ |   |   |   |   |
+| OU | OU-2.3 | └ 失敗の旨を出し、もう一度足せて、足した旨を出す |   |   |   |   | ◯ |   |   |   |
+| OU | OU-3 | **[ページ送り]** |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ ページ 1・2 を読み、最後で「次へ」を押せず、ページの状態の文 |   |   |   |   |   | ◯ |   |   |
+| OU | OU-4 | **[閉じる]** |   |   |   |   |   |   |   |   |
+| OU | OU-4.1 | └ 閉じるの知らせを1回 |   |   |   |   |   |   | ◯ |   |
+| OU | OU-5 | **[アクセシビリティ]** |   |   |   |   |   |   |   |   |
+| OU | OU-5.1 | └ 結果を出した状態で axe の違反が無い |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `CandidateDialog#searches only on submit (Enter), announcing the result count` [UI]
-- C02・C03: `CandidateDialog#does not send search text longer than 254 code points` [UI] — 255 と 254 の2つの入力に列を分けた
+- C02: `CandidateDialog#does not send search text longer than 254 code points` [UI] — 段3で 254 で送る確かめ（元の C03）を消した
 - C04: `CandidateDialog#marks taken and suspended candidates in text and disables adding a taken one with a reason` [UI]
 - C05: `CandidateDialog#keeps the dialog open after adding, and makes an unavailable candidate unpressable` [UI]
 - C06: `CandidateDialog#shows the failure and lets the candidate be added again after a failed add` [UI] — 失敗と再度の追加の一連を1列にした
@@ -948,7 +946,7 @@
 - C09: `CandidateDialog#has no accessibility violations with results and an error` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02・C03 の検索の文字の上限は、共通の検査の関数（`shared/validation/searchText`）のテストと同じ境界（`docs/pcl/frontend/shared.md` を参照）。Modal の側は送らない配線の代表として1件あれば足りる。
+- 消した: C03（254 コードポイントで送る。残す側は `shared/validation/searchText.test.ts` の境界と、この表の C01）。Modal は `checkSearchInput` の答えで送るかを決めるだけで、上限の内側で送る分岐は C01 が通る。groupadmin の候補の Modal も送らない側の1件だけを持つ。
 - 重複候補: C04 は `AssignmentPanel` の C11（済みの印・利用停止・押せない）と同じ OU を部品の層と画面の層で確かめる。画面の側は済みの判定を割り当てから作る配線が主の価値。
 - groupadmin にも同じ名前の `CandidateDialog`（7 列）があるが、部品は別（グループのメンバーの候補）で、共通の部品にはまとまっていない。検索・上限・済みの印・閉じる・axe の組は同じ形（末尾の「groupadmin との対応」）。
 
@@ -1102,16 +1100,16 @@ roleadmin の表のうち、IN・OU の組が groupadmin（`docs/pcl/frontend/gr
 
 | roleadmin の表（列） | groupadmin の表（列） | 同じ形の列 | 違い | まとめ方の案 |
 |---|---|---|---|---|
-| ロールの作成・名前の変更の Modal（11 列） | グループの作成・名前の変更の Modal（11 列） | C01〜C11 がそれぞれ同じ順で対応 | 文言（「同じ名前のロール」など）と接頭辞だけ | `NamedAdminNameDialog` の共通のテストへ移し、設定ごとに回す。境界（C01〜C07）は共通の検査の関数（`shared/validation/validateAdminName`）に任せ、Modal では代表に絞る |
+| ロールの作成・名前の変更の Modal（10 列） | グループの作成・名前の変更の Modal（10 列） | C01〜C11（C04 は両方とも段3で消した）がそれぞれ同じ順で対応 | 文言（「同じ名前のロール」など）と接頭辞だけ | `NamedAdminNameDialog` の共通のテストへ移し、設定ごとに回す。境界（C01〜C07）は共通の検査の関数（`shared/validation/validateAdminName`）に任せ、Modal では代表に絞る |
 | ロールの削除の確かめ（6 列） | グループの削除の確かめ（6 列） | C01〜C06 が同じ順で対応 | 文言と接頭辞だけ | `NamedAdminDeleteDialog` の共通のテストへ |
 | ロールの一覧の行の操作（9 列） | グループの一覧の行の操作（9 列） | C01〜C09 が同じ順で対応 | 詳細の道（`/admin/roles/<id>`・`/admin/groups/<id>`）と接頭辞 | `NamedAdminRowActions` の共通のテストへ。名前の組み立て（C04〜C06・C08）は共通の関数（`shared/row-actions/rowActionsName`）に任せる |
 | ロールの一覧（読み込みと表示）（12 列） | グループの一覧（読み込みと表示）（12 列） | C01〜C12 が同じ順で対応 | 数の列（利用者・グループ／メンバー・ロール）と文言 | `NamedAdminListPage`・`useNamedAdminList` の共通のテストへ |
 | ロールの一覧（作成・名前の変更・削除）（11 列） | グループの一覧（作成・名前の変更・削除）（11 列） | C01〜C11 が同じ順で対応 | code の名前（`ROLE_*`・`GROUP_*`）、使用中の旨に割り当てへのリンクを添えるのはロールだけ（C09・C10 の OU-3.5・OU-3.6） | 共通のテストへ。リンクの有無は設定の値として渡す |
 | 一覧・詳細・割り当ての 403 の表の C01〜C04（一覧の側）と C12 | 一覧と詳細の 403 の表の C01〜C03 と C08 | 一覧を読む・作る・削除する・骨組みの中の置き換え | ロールは一覧からの名前の変更（C03）も持つ。グループは詳細からの名前の変更（C05）を持つ | 一覧の側を共通のテストへ移し、名前の変更の行を両方にそろえる（groupadmin の要確認と同じ点） |
 | 英語の表示と漏えいの横断の C01（一覧の側） | 英語の表示と漏えいの横断の C01 | 一覧・ページ送り・メニュー・削除の確かめ・名前の Modal の英語 | 期待の文言 | 設定ごとに期待の文言を渡して共通のテストで回す |
-| 失敗の文言の鍵（22 列）と使用中の件数（5 列） | 失敗の文言の鍵と使用中の数（17 列） | code × 場面から鍵への写し、detail・title で変わらない、知らない code・通信の誤りは汎用、使用中の件数は整数のときだけ読む | code と場面の組（ロールは保存・戻す・割り当ての場面を持つ）。機能ごとの関数 | 関数は機能ごとのため、`it.each` の表の形をそろえる程度（共通のテストにする利点は小さい） |
-| 登録（14 列） | 登録（13 列） | 道 × ログインの状態の判定、サイドバー（管理者だけ）、文言の ja・en の一致と差し込みの名前・タグなし | 道の数（ロール 3・グループ 2）、サイドバーの順の値（240・250）。groupadmin は検査の確かめを別の列に分けている | roletransfer も含めた登録の共通のテストを `describe.each` で回す |
-| 候補の Modal（9 列） | メンバーの候補の Modal（7 列） | Enter で前後の空白を除いて探し件数を伝える（C01）、254 コードポイントの上限（C02）、済みの印（C04）、閉じる（C08）、axe（C09） | 部品は別（共通の部品にまとまっていない）。ロールはグループのページ送り・相手がいない・失敗からの再試行を持つ | 部品をまとめるまでは対応を記録するだけ。上限は共通の検査の関数に任せる |
+| 失敗の文言の鍵（21 列）と使用中の件数（5 列） | 失敗の文言の鍵と使用中の数（17 列） | code × 場面から鍵への写し、detail・title で変わらない、知らない code・通信の誤りは汎用、使用中の件数は整数のときだけ読む | code と場面の組（ロールは保存・戻す・割り当ての場面を持つ）。機能ごとの関数 | 関数は機能ごとのため、`it.each` の表の形をそろえる程度（共通のテストにする利点は小さい） |
+| 登録（13 列） | 登録（12 列） | 道 × ログインの状態の判定、サイドバー（管理者だけ）、文言の ja・en の一致と差し込みの名前・タグなし | 道の数（ロール 3・グループ 2）、サイドバーの順の値（240・250）。groupadmin は検査の確かめを別の列に分けている | roletransfer も含めた登録の共通のテストを `describe.each` で回す |
+| 候補の Modal（8 列） | メンバーの候補の Modal（7 列） | Enter で前後の空白を除いて探し件数を伝える（C01）、254 コードポイントの上限（C02）、済みの印（C04）、閉じる（C08）、axe（C09） | 部品は別（共通の部品にまとまっていない）。ロールはグループのページ送り・相手がいない・失敗からの再試行を持つ | 部品をまとめるまでは対応を記録するだけ。上限は共通の検査の関数に任せる |
 | 割り当ての C08・C09（外して `ROLE_NO_CHANGE`・`GROUP_BUSY`） | グループの詳細（メンバーと名前の操作）の C04・C05 | 既に外れている旨・重なりで読み直さない | 部品は別 | 対応を記録するだけ |
 | ロールの詳細の枠の C02〜C06（道の ID が正の整数でない） | グループの詳細（表示と読み込み）の C02〜C04 | 無い旨を出し、何も読まない | ロールは小数・桁あふれを足している | 道の ID の判定の関数が共通なら、その関数のテストに境界を任せる [要確認: 判定の関数が共通か] |
 

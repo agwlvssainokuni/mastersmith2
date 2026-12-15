@@ -108,7 +108,7 @@ class TargetDbSettingsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"oracle", "postgres", "h2", "sqlserver"})
+    @ValueSource(strings = {"oracle", "postgres"})
     @DisplayName("a database type other than MySQL, MariaDB and PostgreSQL is not supported")
     void unsupportedType(String type) {
         assertThat(problems(properties(type, "h", "5432", "d", "s", "u", PASSWORD)))
@@ -247,7 +247,7 @@ class TargetDbSettingsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"PT0S", "PT-1S", "PT0.5S", "PT0.999S"})
+    @ValueSource(strings = {"PT0S", "PT-1S", "PT0.999S"})
     @DisplayName("a reference limit or reference read total shorter than one second is invalid by item name only")
     void referenceLimitsShorterThanOneSecond(String text) {
         Duration tooShort = Duration.parse(text);

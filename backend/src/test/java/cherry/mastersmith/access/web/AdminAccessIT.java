@@ -80,21 +80,6 @@ class AdminAccessIT {
     }
 
     @Test
-    @DisplayName("calling the API directly without the screen gives the same answers")
-    void directCallsAreJudgedTheSameWay() {
-        String memberToken = users.accessToken(users.createNonAdmin());
-
-        assertThat(get(AdminCheckController.PATH, memberToken).statusCode()).isEqualTo(403);
-        assertThat(client.send(client.request(AdminCheckController.PATH)
-                                .header("Authorization", "Bearer " + memberToken)
-                                .header("Accept", "application/json")
-                                .GET()
-                                .build())
-                        .statusCode())
-                .isEqualTo(403);
-    }
-
-    @Test
     @DisplayName("a member gets 403 for an admin API that does not exist while an administrator gets 404")
     void missingAdminApiHidesItsExistence() {
         String memberToken = users.accessToken(users.createNonAdmin());

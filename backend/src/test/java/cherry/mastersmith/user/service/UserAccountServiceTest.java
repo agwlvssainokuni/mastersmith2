@@ -356,15 +356,13 @@ class UserAccountServiceTest {
     }
 
     @Test
-    @DisplayName("the summaries of findById and verifyPassword carry the suspension as true and false")
+    @DisplayName("the summaries of findById and verifyPassword carry the suspension of a suspended user")
     void summaryCarriesSuspension() {
-        when(repository.findById(7L)).thenReturn(Optional.of(user(7)));
+        // 停止していない利用者の要約（suspended が false）は #findById が要約の全体の比較で確かめる。
         when(repository.findById(9L)).thenReturn(Optional.of(suspendedUser(9)));
         when(repository.findByEmail("admin@example.com")).thenReturn(Optional.of(suspendedUser(9)));
         when(encoder.matches("正しいパスワード1234", HASH)).thenReturn(true);
 
-        assertThat(service.findById(7))
-                .hasValueSatisfying(summary -> assertThat(summary.suspended()).isFalse());
         assertThat(service.findById(9))
                 .hasValueSatisfying(summary -> assertThat(summary.suspended()).isTrue());
         PasswordVerification verification =

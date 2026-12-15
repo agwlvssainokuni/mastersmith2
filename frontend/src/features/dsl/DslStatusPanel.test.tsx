@@ -164,12 +164,7 @@ describe('DslStatusPanel', () => {
     expect(screen.getByTestId('dsl-status-applied')).toHaveTextContent('3f9a1c000000…')
   })
 
-  it('shows no pruned warning when nothing was pruned, and shows it in English', () => {
-    const { unmount } = renderPanel({ status: statusOf({ prunedMenuItems: 0 }) })
-
-    expect(screen.queryByTestId('dsl-status-pruned')).not.toBeInTheDocument()
-    unmount()
-
+  it('shows the pruned warning in English', () => {
     renderPanel({ status: statusOf({ prunedMenuItems: 1 }) }, ['en-US'])
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Part of the menu of the applied DSL is not shown',

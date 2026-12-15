@@ -342,13 +342,9 @@ class KeyedUpsertExecutorTest {
     }
 
     @Test
-    @DisplayName("isKeyConflict only returns a boolean and a lost-row exception carries no values")
+    @DisplayName("a lost-row exception carries no values")
     void noValueIsExposed() {
-        SQLException withValue =
-                new SQLException("duplicate key WORK_ROLE_SELECTIONS Key (user_id)=(" + SECRET + ")", "23505");
-        assertThat(KeyedUpsertExecutor.isKeyConflict(KeyedUpsert.WORK_ROLE_SELECTIONS, withValue))
-                .isTrue();
-
+        // 値を含む文で鍵の衝突と判定する（真偽だけを返す）ことは isKeyConflictTable の PostgreSQL の Detail つきの行が確かめる。
         KeyedUpsertLostException lost = new KeyedUpsertLostException(KeyedUpsert.DSL_PREVIEWS);
         assertThat(lost.getMessage()).contains("DSL_PREVIEWS").doesNotContain(SECRET);
         assertThat(lost.getCause()).isNull();

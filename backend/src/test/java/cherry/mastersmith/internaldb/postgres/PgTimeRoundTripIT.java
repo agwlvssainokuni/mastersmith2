@@ -177,14 +177,13 @@ class PgTimeRoundTripIT {
     }
 
     @Test
-    @DisplayName("an invitation passes one microsecond before its expiry and is refused exactly at and after it")
+    @DisplayName("an invitation passes one microsecond before its expiry and is refused exactly at it")
     void invitationExpiryBoundary() {
         clock.set(PgClockConfig.START);
         long adminId = fixture.adminUserId();
         Instant expiresAt = PgClockConfig.START.plus(Duration.ofHours(24));
         PortableFixture.Invitation before = fixture.insertInvitation(adminId, expiresAt);
         PortableFixture.Invitation at = fixture.insertInvitation(adminId, expiresAt);
-        PortableFixture.Invitation after = fixture.insertInvitation(adminId, expiresAt);
 
         clock.set(expiresAt.minusNanos(1000));
         assertThat(verify(before.token())).isEqualTo(200);
@@ -192,8 +191,6 @@ class PgTimeRoundTripIT {
         clock.set(expiresAt);
         assertThat(verify(at.token())).isEqualTo(404);
         assertThat(complete(at.token())).isEqualTo(404);
-        clock.advance(Duration.ofNanos(1000));
-        assertThat(complete(after.token())).isEqualTo(404);
     }
 
     private static int verify(String token) {

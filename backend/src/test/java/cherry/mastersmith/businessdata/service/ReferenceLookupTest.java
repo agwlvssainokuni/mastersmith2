@@ -532,18 +532,12 @@ class ReferenceLookupTest {
     }
 
     @Test
-    @DisplayName("the read service maps the reference failures to the existing codes and keeps VIEW as before")
+    @DisplayName(
+            "the read service maps the reference failures to the existing codes and passes the found references on")
     void readServiceMapsFailures() {
         BusinessDataReadService service =
                 new BusinessDataReadService(resolver, ports.readAccess, ports.executor, lookup);
         TableQuery query = new TableQuery("sample", "orders", null);
-
-        DefinitionResult view = service.definition(1L, query, DefinitionPurpose.VIEW);
-        assertThat(view).isInstanceOfSatisfying(DefinitionResult.Found.class, found -> {
-            assertThat(found.purpose()).isEqualTo(DefinitionPurpose.VIEW);
-            assertThat(found.references()).isEmpty();
-        });
-        assertThat(withReads()).isZero();
 
         for (var entry : Map.of(
                         RowQueryFailureReason.TIMEOUT,
@@ -614,7 +608,6 @@ class ReferenceLookupTest {
                 ReferenceRowsQuery.search("sample", "orders", "memo", List.of(name), 1),
                 ReferenceRowsQuery.search("sample", "orders", "dept_code", List.of(name), 1),
                 ReferenceRowsQuery.search("sample", "orders", "hidden_ref", List.of(name), 1),
-                ReferenceRowsQuery.search("sample", "orders", "ro_ref", List.of(name), 1),
                 searchQuery("team_pick", 1, new ReferenceCondition("secret", "x")),
                 searchQuery("team_pick", 1, name, new ReferenceCondition("Label", "")),
                 searchQuery(

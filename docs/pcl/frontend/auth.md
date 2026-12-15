@@ -21,7 +21,7 @@
 
 ## 表の目次
 
-1. ログインの入力の検査（`validateLoginInput`）（5 列）
+1. ログインの入力の検査（`validateLoginInput`）（4 列）
 2. 認証の機能の登録（`registration`）（6 列）
 3. ログイン状態の提供元（`loginStateProvider`）（9 列）
 4. 認証の状態（`authSession`）（8 列）
@@ -34,9 +34,9 @@
 
 ## 重複候補の要約
 
-- 全体で 10 枚の表・65 列。重複が疑われる列の組は 8 組。
+- 全体で 10 枚の表・64 列（重複を消す前は 65 列）。重複が疑われる列の組は 8 組。段3で消したのは下の1つ目の1組（1列）で、ほかはまとめる候補のため残した。
 - 目立つもの:
-  - `validateLoginInput#accepts a filled form` と `validateLoginInput#never checks the length of the password` は、どちらも「空でないメールアドレスと1文字のパスワード」を入れて通ることを確かめ、IN・OU の組が同じ。さらに性質ベースのテスト（C05）が両方を含む。同じ層で同じ組のため、片方は消す候補。
+  - `validateLoginInput#accepts a filled form` と `validateLoginInput#never checks the length of the password` は、どちらも「空でないメールアドレスと1文字のパスワード」を入れて通ることを確かめ、IN・OU の組が同じ。さらに性質ベースのテスト（C05）が両方を含む。同じ層で同じ組のため、片方は消す候補。→ 消した（`accepts a filled form`）。
   - `LoginForm#shows one message for every authentication failure ...` と `LoginForm#shows the same message when the account is locked` は、画面から見た入力（401 の `AUTHENTICATION_FAILED`）が同じで、ロックの区別は画面に届かない。認証の失敗の場合のテストのため、消す候補ではなく「まとめる候補」（`it.each` で1つにできる）。
   - `LoginLanguageSwitch#has no accessibility violations` は `LoginPage` を日本語で描いて axe を流しており、`LoginPage#has no accessibility violations` と同じ描画・同じ確かめ。部品ごとのアクセシビリティの確かめのため「まとめる候補」。
   - `loginStateProvider#passes the logout of the session ...`（API の失敗）と `authSession#clears the token on logout even when the API call fails` は、提供元が状態の logout をそのまま渡すため、同じ組を2つの層の口から確かめる。`registration#logs out and drops the token through the provider ...` も成功の場合で同じ道をたどる。
@@ -47,35 +47,34 @@
 ### ログインの入力の検査（`validateLoginInput`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[メールアドレス]** |  |  |  |  |  |
-| IN | IN-1.1 | └ 空 | ◯ |  |  |  |  |
-| IN | IN-1.2 | └ 空白だけ |  | ◯ |  |  |  |
-| IN | IN-1.3 | └ 空でない |  |  | ◯ | ◯ |  |
-| IN | IN-1.4 | └ 任意の文字列（性質ベース、100 回） |  |  |  |  | ◯ |
-| IN | IN-2 | **[パスワード]** |  |  |  |  |  |
-| IN | IN-2.1 | └ 空 | ◯ |  |  |  |  |
-| IN | IN-2.2 | └ 1文字 |  |  | ◯ | ◯ |  |
-| IN | IN-2.3 | └ 空でない（日本語） |  | ◯ |  |  |  |
-| IN | IN-2.4 | └ 任意の文字列（性質ベース） |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |
-| OU | OU-1.1 | └ メールアドレスの誤り（`auth.login.emailRequired`） | ◯ | ◯ |  |  |  |
-| OU | OU-1.2 | └ パスワードの誤り（`auth.login.passwordRequired`） | ◯ |  |  |  |  |
-| OU | OU-1.3 | └ `isValidLoginInput` が false | ◯ |  |  |  |  |
-| OU | OU-1.4 | └ `isValidLoginInput` が true（パスワードの長さは見ない） |  |  | ◯ | ◯ |  |
-| OU | OU-1.5 | └ メールアドレスの誤りの有無は「前後の空白を除いて空か」と一致し、パスワードの誤りの有無は「空か」と一致する |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[メールアドレス]** |  |  |  |  |
+| IN | IN-1.1 | └ 空 | ◯ |  |  |  |
+| IN | IN-1.2 | └ 空白だけ |  | ◯ |  |  |
+| IN | IN-1.3 | └ 空でない |  |  | ◯ |  |
+| IN | IN-1.4 | └ 任意の文字列（性質ベース、100 回） |  |  |  | ◯ |
+| IN | IN-2 | **[パスワード]** |  |  |  |  |
+| IN | IN-2.1 | └ 空 | ◯ |  |  |  |
+| IN | IN-2.2 | └ 1文字 |  |  | ◯ |  |
+| IN | IN-2.3 | └ 空でない（日本語） |  | ◯ |  |  |
+| IN | IN-2.4 | └ 任意の文字列（性質ベース） |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |
+| OU | OU-1.1 | └ メールアドレスの誤り（`auth.login.emailRequired`） | ◯ | ◯ |  |  |
+| OU | OU-1.2 | └ パスワードの誤り（`auth.login.passwordRequired`） | ◯ |  |  |  |
+| OU | OU-1.3 | └ `isValidLoginInput` が false | ◯ |  |  |  |
+| OU | OU-1.4 | └ `isValidLoginInput` が true（パスワードの長さは見ない） |  |  | ◯ |  |
+| OU | OU-1.5 | └ メールアドレスの誤りの有無は「前後の空白を除いて空か」と一致し、パスワードの誤りの有無は「空か」と一致する |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `validateLoginInput#rejects an empty email address and an empty password` [UI]
 - C02: `validateLoginInput#rejects an email address made of spaces only` [UI]
-- C03: `validateLoginInput#accepts a filled form` [UI]
 - C04: `validateLoginInput#never checks the length of the password` [UI]
 - C05: `validateLoginInput#accepts every non-blank pair and rejects every blank one` [Prop] — fast-check で任意の組を 100 回
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03 と C04 は IN・OU が同じ（どちらも1文字のパスワード）。同じ層のため片方は消す候補。テストの名前の意図（長さを見ない）は C04 の方が明確。
-- 重複候補: C01〜C04 の組は、C05 の性質ベースのテストにすべて含まれる。性質ベースのテストは決まりで入れるもののため残し、例のテストは代表（C01・C02）に絞る余地がある。
+- 消した: C03 `validateLoginInput#accepts a filled form`（残す側は C04）。どちらも空でないメールアドレスと1文字のパスワードで、同じ「誤りなし」の分岐を通り `isValidLoginInput` が true。
+- 重複候補: C01・C02・C04 の組は、C05 の性質ベースのテストにすべて含まれる。性質ベースのテストは決まりで入れるもののため残し、例のテストは代表（C01・C02）に絞る余地がある。
 - 重複候補: C01 は `LoginForm` の C01（空のフォームを送らない）と同じ判定を、部品の層で確かめる。画面の側は文言の表示と送らないことを確かめるため価値は別。
 
 ### 認証の機能の登録（`registration`）

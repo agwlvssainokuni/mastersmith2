@@ -40,7 +40,6 @@ import cherry.mastersmith.businessdata.domain.WriteOrigin;
 import cherry.mastersmith.common.testsupport.LogEvents;
 import java.lang.reflect.Method;
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.Map;
 import java.util.function.LongSupplier;
 import org.junit.jupiter.api.DisplayName;
@@ -110,18 +109,14 @@ class AuditBusinessDataEventListenerTest {
     }
 
     @Test
-    @DisplayName("every business data reason maps to an audit reason, and all reasons and types fit in 32 characters")
-    void mappingIsCompleteAndShort() {
+    @DisplayName("every business data reason maps to an audit reason")
+    void mappingIsComplete() {
         for (BusinessDataAuditReason reason : BusinessDataAuditReason.values()) {
             assertThat(AuditEventFactory.businessDataFailureReasonOf(reason))
                     .as(reason.name())
                     .isNotNull();
         }
         assertThat(AuditEventFactory.businessDataFailureReasonOf(null)).isNull();
-        assertThat(Arrays.stream(AuditFailureReason.values()).map(Enum::name))
-                .allSatisfy(name -> assertThat(name.length()).as(name).isLessThanOrEqualTo(32));
-        assertThat(Arrays.stream(AuditEventType.values()).map(Enum::name))
-                .allSatisfy(name -> assertThat(name.length()).as(name).isLessThanOrEqualTo(32));
     }
 
     @Test

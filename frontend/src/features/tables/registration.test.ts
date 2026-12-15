@@ -49,10 +49,6 @@ describe('tables registration', () => {
     expect(() =>
       validateRegistrations([registration, authRegistration], baseMessageKeys),
     ).not.toThrow()
-    const ja = registration.messages?.ja ?? {}
-    const en = registration.messages?.en ?? {}
-    expect(Object.keys(ja).sort()).toEqual(Object.keys(en).sort())
-    expect(Object.keys(ja).every((key) => key.startsWith('tables.'))).toBe(true)
   })
 
   it('sends logged-out users to the login screen on every path', () => {

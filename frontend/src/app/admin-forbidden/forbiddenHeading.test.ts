@@ -66,10 +66,6 @@ describe('forbiddenHeadingKey', () => {
     expect(forbiddenHeadingKey('/reports', registrations)).toBe('reports.nav.label')
   })
 
-  it('finds ADMIN items whatever the login state is', () => {
-    expect(forbiddenHeadingKey('/admin', registrations)).toBe('admin.nav.label')
-  })
-
   it('matches a path with URL parameters', () => {
     expect(forbiddenHeadingKey('/admin/users/42', registrations)).toBe('reports.user.label')
   })

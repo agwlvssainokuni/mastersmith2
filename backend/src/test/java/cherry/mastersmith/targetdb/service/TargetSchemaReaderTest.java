@@ -139,14 +139,6 @@ class TargetSchemaReaderTest {
     }
 
     @Test
-    @DisplayName("comparison limits each query to 5 seconds")
-    void compareTimeout() throws SQLException {
-        assertThat(reader().readSchema(ReadPurpose.COMPARE)).isInstanceOf(TargetSchemaResult.Success.class);
-
-        verify(statement, times(4)).setQueryTimeout(5);
-    }
-
-    @Test
     @DisplayName(
             "comparison has no overall limit: each of the four queries gets the full 5 seconds and the read succeeds")
     void compareHasNoOverallLimit() throws SQLException {
@@ -159,6 +151,7 @@ class TargetSchemaReaderTest {
             order.verify(statement).setQueryTimeout(5);
             order.verify(statement).executeQuery();
         }
+        verify(statement, times(4)).setQueryTimeout(5);
         verify(statement, times(4)).executeQuery();
     }
 

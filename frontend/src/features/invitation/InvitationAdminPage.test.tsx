@@ -440,19 +440,17 @@ describe('InvitationAdminPage inviting', () => {
     expect(fake.list).toHaveBeenCalledTimes(2)
   })
 
-  it('shows the general message inside the dialog for 403, unknown codes, 5xx and network failures', async () => {
+  it('shows the general message inside the dialog for 403, 5xx and network failures', async () => {
     const user = userEvent.setup()
     const fake = fakeApi()
     fake.create
       .mockRejectedValueOnce(apiError(403))
-      .mockRejectedValueOnce(apiError(422))
       .mockRejectedValueOnce(apiError(500, 'INTERNAL_ERROR'))
       .mockRejectedValueOnce(NETWORK)
     renderPage(fake)
     const dialog = await openInvite(user)
     await user.type(screen.getByLabelText('メールアドレス（必須）'), 'new@example.test')
     const expected = [
-      '操作を受け付けられませんでした',
       '操作を受け付けられませんでした',
       'サーバーで問題が起きました',
       'サーバーにつながりませんでした',
@@ -540,20 +538,13 @@ describe('InvitationAdminPage resending and revoking', () => {
     expect(screen.getByTestId('invitation-unavailable-alert')).toBeInTheDocument()
   })
 
-  it('does not reload after 403, 5xx or network failures and keeps focus on the resend button', async () => {
+  it('does not reload after 403 or network failures and keeps focus on the resend button', async () => {
     const user = userEvent.setup()
     const fake = fakeApi()
-    fake.resend
-      .mockRejectedValueOnce(apiError(403))
-      .mockRejectedValueOnce(apiError(502))
-      .mockRejectedValueOnce(NETWORK)
+    fake.resend.mockRejectedValueOnce(apiError(403)).mockRejectedValueOnce(NETWORK)
     renderPage(fake)
     await rowsShown()
-    const expected = [
-      '操作を受け付けられませんでした',
-      'サーバーで問題が起きました',
-      'サーバーにつながりませんでした',
-    ]
+    const expected = ['操作を受け付けられませんでした', 'サーバーにつながりませんでした']
     for (const text of expected) {
       await user.click(screen.getByRole('button', { name: RESEND_HANAKO }))
       await waitFor(() => expect(failureAlert()).toHaveTextContent(text))

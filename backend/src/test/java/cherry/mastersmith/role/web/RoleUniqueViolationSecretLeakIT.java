@@ -54,9 +54,10 @@ import org.springframework.transaction.PlatformTransactionManager;
 /**
  * 同じ名前の作成が重なって名前の鍵の一意の制約（{@code uk_roles_name_key}）の違反が起きても、H2 の違反の文（鍵の値を含む）が応答・アプリの
  * ログ・監査の行に出ないことの結合テスト（BR12.3、NFR1.8、{@code security-design.md} 4.1）。{@code application.yaml} の
- * {@code org.hibernate.orm.jdbc.error: OFF} が消されると落ちる。既定の INFO と、{@code cherry.mastersmith} を TRACE にした場合の両方で
- * 確かめる（group の {@code GroupUniqueViolationSecretLeakIT} と同じ形）。ロールの名前は個人に関する値として扱わないため、TRACE の引数に
- * 名前が出ることは確かめの対象にしない。
+ * {@code org.hibernate.orm.jdbc.error: OFF} が消されると落ちる。{@code cherry.mastersmith} を TRACE にして確かめる（group の
+ * {@code GroupUniqueViolationSecretLeakIT} と同じ形。TRACE の出力は既定の INFO で出る行をすべて含み、本体にログの水準で分かれる経路は
+ * 無いため、INFO の場合は別に流さない。Hibernate のロガーの水準は変えない）。ロールの名前は個人に関する値として扱わないため、TRACE の
+ * 引数に名前が出ることは確かめの対象にしない。
  */
 @AuthApiSpringBootTest
 @Import(TestRoleBarrier.Config.class)
@@ -96,14 +97,11 @@ class RoleUniqueViolationSecretLeakIT {
 
     private RoleApi api;
 
-    private RoleFixtures fixtures;
-
     private Actor admin;
 
     @BeforeEach
     void setUp() {
         api = new RoleApi(port);
-        fixtures = new RoleFixtures(jdbc);
         admin = new RoleActors(userAccountService, revocationService, transactionManager, port).admin();
         RoleDslFixture.install(holder, RoleDslFixture.sample());
     }
@@ -143,12 +141,6 @@ class RoleUniqueViolationSecretLeakIT {
                 assertThat(String.valueOf(row.values())).doesNotContainIgnoringCase(marker);
             }
         }
-    }
-
-    @Test
-    @DisplayName("with the default INFO level, an overlapping creation leaks no violation text")
-    void infoLevel(CapturedOutput output) throws Exception {
-        overlap(output);
     }
 
     @Test

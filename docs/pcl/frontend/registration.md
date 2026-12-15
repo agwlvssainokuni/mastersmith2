@@ -27,8 +27,8 @@
 
 1. 登録の完了の画面の登録（`registration`）（5 列）
 2. フラグメントからトークンを取り出す（`readRegistrationToken`）（13 列）
-3. 確かめの失敗の振り分け（`verifyFailureKind`）（11 列）
-4. 完了の失敗の振り分け（`completeFailureKind`）（11 列）
+3. 確かめの失敗の振り分け（`verifyFailureKind`）（9 列）
+4. 完了の失敗の振り分け（`completeFailureKind`）（10 列）
 5. フォームの誤りを集める（`checkRegistrationForm`）（9 列）
 6. 登録の完了の API（`registrationApi`）（12 列）
 7. 確かめ中・読み込めないの表示（`RegistrationStatus`）（6 列）
@@ -41,9 +41,9 @@
 
 ## 重複候補の要約
 
-- 全体で 13 枚の表・127 列。重複が疑われる列の組は 16 組（うち同じ層で消す候補は 3 組、ほかはまとめる候補）。
+- 全体で 13 枚の表・124 列（重複を消す前は 127 列）。重複が疑われる列の組は 16 組（うち同じ層で消す候補は 3 組、ほかはまとめる候補）。段3で、消す候補の3組（`verifyFailureKind` の C10・C11、`completeFailureKind` の C10）をすべて消した。
 - 目立つもの:
-  - `failureKind#does not change the result by the detail, title or type of the problem` の最初の確かめ（404 `REGISTRATION_LINK_INVALID` に detail あり → unavailable）は、`sends 404 REGISTRATION_LINK_INVALID to unavailable` と結果が同じ。detail を変えても結果が変わらないことが狙いのため、detail の違う2件を並べる最後の確かめ（completeFailureKind の C11）だけで足りる。同じ層・ほぼ同じ組で、消す候補。
+  - `failureKind#does not change the result by the detail, title or type of the problem` の最初の確かめ（404 `REGISTRATION_LINK_INVALID` に detail あり → unavailable）は、`sends 404 REGISTRATION_LINK_INVALID to unavailable` と結果が同じ。detail を変えても結果が変わらないことが狙いのため、detail の違う2件を並べる最後の確かめ（completeFailureKind の C11）だけで足りる。同じ層・ほぼ同じ組で、消す候補。→ 消した（同じ it の目印を足した3つの確かめ）。
   - `registrationApi#sends the token only in the body of the verify request, without an access token` と `RegistrationPage#sends the token only in the body and removes the fragment ...` は、どちらも「トークンは本文だけ、パスに出さない」を確かめる。画面の側はフラグメントを消す置き換えも見るため残し、API の側は Authorization・Accept-Language の付け方の根拠として残す。まとめる候補（本文とパスの確かめを片方に寄せる）。
   - `RegistrationForm#shows the busy submit button and read-only fields while submitting` と `RegistrationPage#sends the completion once while busy ...` は、送信中のボタンの `aria-disabled`・`aria-busy`・フォーカスの保持・欄の読み取り専用を両方で確かめる。画面の側は二重送信が1回になることを足して見るため、部品の側の重なる確かめはまとめる候補。
   - `RegistrationStatus#shows the load failure as an alert with the reload button` ＋ `calls onReload ...` と、`RegistrationPage#shows the load failure for %s and verifies again ...` は、読み込めないの表示と再読み込みのボタンを部品と画面で重ねて確かめる。画面の側は同じトークンで確かめ直すことを足すため、部品の側の2件は1件にまとめる候補。
@@ -132,67 +132,62 @@
 ### 確かめの失敗の振り分け（`verifyFailureKind`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[応答の失敗]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 404 と `REGISTRATION_LINK_INVALID` | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 404 と別の code |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 404 で code なし |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 400・401・403・429・500・503 と `VALIDATION_FAILED` |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ 400・401・403・429・500・503 で code なし |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.6 | └ 400 と `REGISTRATION_LINK_INVALID` |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.7 | └ 404 と `REGISTRATION_LINK_INVALID` に、problem の detail・title・type の目印を足す |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.8 | └ 500 で code なしに、problem の目印を足す |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[応答でない失敗]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 通信の失敗 |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.2 | └ ApiError でない Error |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.3 | └ undefined |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[振り分け]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ `unavailable` | ◯ |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.2 | └ `loadFailed` |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[応答の失敗]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 404 と `REGISTRATION_LINK_INVALID` | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 404 と別の code |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 404 で code なし |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.4 | └ 400・401・403・429・500・503 と `VALIDATION_FAILED` |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.5 | └ 400・401・403・429・500・503 で code なし |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.6 | └ 400 と `REGISTRATION_LINK_INVALID` |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2 | **[応答でない失敗]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 通信の失敗 |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.2 | └ ApiError でない Error |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.3 | └ undefined |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[振り分け]** |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ `unavailable` | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ `loadFailed` |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `verifyFailureKind#sends 404 REGISTRATION_LINK_INVALID to unavailable` [UI]
 - C02・C03: `verifyFailureKind#sends 404 with another code or without a code to loadFailed` [UI]（2つの入力を列に分けた）
 - C04〜C09: `verifyFailureKind#sends the other statuses, network failures and unknown values to loadFailed` [UI]（C04・C05 は状態コードの6件をループで回す。code の有無で列を分けた）
-- C10・C11: `completeFailureKind#does not change the result by the detail, title or type of the problem` [UI] のうち verifyFailureKind を呼ぶ2件（describe は completeFailureKind の下にある）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C10 は C01 と結果が同じで、違いは problem の目印の有無だけ。C11 は C05 の 500 の場合と同じ。目印で結果が変わらないことを確かめる狙いは、完了の側の C11（detail の違う2件を比べる）で足りるため、C10・C11 は同じ層の重複として消す候補。
-- C10・C11 は `completeFailureKind` の describe の下に置かれているが、対象は verifyFailureKind のため、この表に載せた。
+- 消した: C10・C11（`completeFailureKind#does not change the result by the detail, title or type of the problem` の中で verifyFailureKind を呼ぶ2件。残す側は C01・C05 と、完了の側の C11）。`verifyFailureKind` は problem の detail・title・type を読まず、C10 は C01、C11 は C05 の 500 と同じ分岐を通る。目印で結果が変わらないことは完了の側の C11 が確かめる。
 
 ### 完了の失敗の振り分け（`completeFailureKind`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[応答の失敗]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 404 と `REGISTRATION_LINK_INVALID` | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 400 と `VALIDATION_FAILED` |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 400 と別の code |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 400 で code なし |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ 404 と `VALIDATION_FAILED` |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.6 | └ 404 で code なし |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.7 | └ 401・403・409・429・500・503 と `REGISTRATION_LINK_INVALID` |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.8 | └ 400 と `VALIDATION_FAILED` に problem の目印を足す |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.9 | └ 404 と `REGISTRATION_LINK_INVALID` で、detail だけが違う2件 |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[応答でない失敗]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 通信の失敗 |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.2 | └ null |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[振り分け]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ `unavailable` | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ `validationFailed` |  | ◯ |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.3 | └ `submitFailed` |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
-| OU | OU-1.4 | └ detail が違っても同じ結果 |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[応答の失敗]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 404 と `REGISTRATION_LINK_INVALID` | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 400 と `VALIDATION_FAILED` |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 400 と別の code |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ 400 で code なし |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.5 | └ 404 と `VALIDATION_FAILED` |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.6 | └ 404 で code なし |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.7 | └ 401・403・409・429・500・503 と `REGISTRATION_LINK_INVALID` |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.9 | └ 404 と `REGISTRATION_LINK_INVALID` で、detail だけが違う2件 |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[応答でない失敗]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 通信の失敗 |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.2 | └ null |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[振り分け]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ `unavailable` | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ `validationFailed` |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ `submitFailed` |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| OU | OU-1.4 | └ detail が違っても同じ結果 |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01・C02: `completeFailureKind#sends 404 REGISTRATION_LINK_INVALID to unavailable and 400 VALIDATION_FAILED to validationFailed` [UI]（2つの入力を列に分けた）
 - C03〜C06: `completeFailureKind#sends 400 and 404 with another code or without a code to submitFailed` [UI]（4つの入力を列に分けた）
 - C07〜C09: `completeFailureKind#sends the other statuses and network failures to submitFailed` [UI]（C07 は状態コードの6件をループで回す）
-- C10・C11: `completeFailureKind#does not change the result by the detail, title or type of the problem` [UI] のうち completeFailureKind を呼ぶ2件
+- C11: `completeFailureKind#does not change the result by the detail, title or type of the problem` [UI] — 段3で、目印を足した 400 の確かめ（元の C10）と verifyFailureKind の2件を消し、この1件だけが残る
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C10 は C02 と結果が同じで、違いは目印の有無だけ。C11 があれば「detail で結果が変わらない」は言えるため、C10 は同じ層の重複として消す候補。
+- 消した: C10（400 `VALIDATION_FAILED` に目印を足す。残す側は C02 と C11）。`completeFailureKind` は problem の目印を読まず、C02 と同じ分岐を通る。
 - 完了の側には「Error」「undefined」の入力が無く（null だけ）、確かめの側には null が無い。振り分けの既定の枝の確かめとしてはどちらも足りるが、入力の種類がそろっていない。
 
 ### フォームの誤りを集める（`checkRegistrationForm`）

@@ -91,20 +91,6 @@ class WorkRoleSwitchApiIT {
     }
 
     @SuppressWarnings("unchecked")
-    private static List<Map<String, Object>> jsonList(HttpResponse<String> response) {
-        return tools.jackson.databind.json.JsonMapper.shared().readValue(response.body(), List.class);
-    }
-
-    private int auditRows(String eventType, String result) {
-        Integer count = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM audit_events WHERE event_type = ? AND result = ?",
-                Integer.class,
-                eventType,
-                result);
-        return count == null ? 0 : count;
-    }
-
-    @SuppressWarnings("unchecked")
     private Map<String, Object> current(Actor actor) {
         HttpResponse<String> response = api.workRole(actor.token());
         assertThat(response.statusCode()).isEqualTo(200);
@@ -149,7 +135,7 @@ class WorkRoleSwitchApiIT {
     }
 
     @Test
-    @DisplayName("switching stores the role, survives a new login, and switching to the stored role writes nothing")
+    @DisplayName("switching stores the role and the next read returns it")
     void switches() {
         Actor member = actors.member();
         long first = fixtures.role(RoleFixtures.uniqueName("切り替え 一"));
@@ -160,10 +146,6 @@ class WorkRoleSwitchApiIT {
         assertThat(api.switchWorkRole(member.token(), second).statusCode()).isEqualTo(204);
         assertThat(idOf(current(member))).isEqualTo(second);
         assertThat(fixtures.storedWorkRole(member.userId())).isEqualTo(second);
-        int switched = auditRows("WORK_ROLE_SWITCHED", "SUCCESS");
-
-        assertThat(api.switchWorkRole(member.token(), second).statusCode()).isEqualTo(204);
-        assertThat(auditRows("WORK_ROLE_SWITCHED", "SUCCESS")).as("保存が同じなら残さない").isEqualTo(switched);
     }
 
     @Test

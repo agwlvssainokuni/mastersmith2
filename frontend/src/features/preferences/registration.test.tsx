@@ -18,7 +18,7 @@
 // AC5.1.9、NFR8.1・NFR9.4）。
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { baseMessageKeys } from '../../app/i18n/i18n'
 import { selectAdminSidebarItems, buildUserMenuItems } from '../../app/navigation/navigationItems'
 import { validateRegistrations } from '../../app/registry/validateRegistrations'
@@ -39,7 +39,11 @@ import {
   REFRESH_PATH,
   sessionResponse,
 } from './testing/fixtures'
-import { renderPreferencesApp, type PreferencesTestAuth } from './testing/renderPreferences'
+import {
+  preloadPreferencesScreens,
+  renderPreferencesApp,
+  type PreferencesTestAuth,
+} from './testing/renderPreferences'
 
 /** 手伝いに渡すログインの機能の部品（手伝いは auth を直接読まない） */
 const AUTH: PreferencesTestAuth = {
@@ -52,6 +56,8 @@ const AUTH: PreferencesTestAuth = {
 }
 
 const ENGLISH_USER = { ...NAMED_PREFERENCES, language: 'en' as const }
+
+beforeAll(preloadPreferencesScreens)
 
 beforeEach(() => {
   resetDisplayTestState()

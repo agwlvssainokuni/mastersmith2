@@ -29,7 +29,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
-/** 公開する範囲と画面の配信の結合テスト（NFR3.5〜NFR3.7、NFR3.12、security-design 4章・6章）。 */
+/**
+ * 公開する範囲と画面の配信の結合テスト（NFR3.5〜NFR3.7、NFR3.12、security-design 4章・6章）。
+ *
+ * <p>Content-Length つきで上限を超えた本文の 413 は、同じ要求を送る {@code SecurityHeadersIT#headersOnPayloadTooLarge} が確かめる。
+ */
 @InternalDbSpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "mastersmith.test-fixture.public-api=true")
@@ -84,18 +88,6 @@ class ExposureIT {
         assertThat(response.statusCode()).isEqualTo(404);
         assertThat(response.body()).doesNotContain("test-spa-index");
         assertThat(HttpTestClient.json(response)).containsEntry("code", "NOT_FOUND");
-    }
-
-    @Test
-    @DisplayName("body over the limit with Content-Length returns 413 PAYLOAD_TOO_LARGE")
-    void payloadTooLargeWithContentLength() {
-        HttpResponse<String> response = client().send(client().request("/api/anything")
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofByteArray(new byte[LIMIT + 1]))
-                .build());
-
-        assertThat(response.statusCode()).isEqualTo(413);
-        assertThat(HttpTestClient.json(response)).containsEntry("code", "PAYLOAD_TOO_LARGE");
     }
 
     @Test

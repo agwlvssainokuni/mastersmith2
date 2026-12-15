@@ -57,32 +57,32 @@
 2. 前後の空白の除き方（`trimDisplayName`・`isWhiteSpaceCodePoint`）（7 列）
 3. 管理の名前の確かめ（`validateAdminName`・`remainingAdminNameLength`）（20 列）
 4. 氏名の確かめ（`validateDisplayName`）（10 列）
-5. パスワードの確かめ（`validateNewPassword`・`validatePasswordConfirmation`）（14 列）
+5. パスワードの確かめ（`validateNewPassword`・`validatePasswordConfirmation`）（13 列）
 6. 検索の文字の確かめ（`checkSearchInput`）（11 列）
-7. 失敗の応答の変換（`toApiError`・`readErrorCode`・`readProblem`・`networkError`）（12 列）
+7. 失敗の応答の変換（`toApiError`・`readErrorCode`・`readProblem`・`networkError`）（10 列）
 8. 失敗の状態と code の読み取り（`responseStatus`・`codeMatcher`）（9 列）
-9. 応答の本文の確かめと写し（`json`）（15 列）
+9. 応答の本文の確かめと写し（`json`）（14 列）
 10. 項目ごとの誤りの読み取り（`readFieldErrors`）（9 列）
-11. API の呼び出し（`apiFetch`・`apiRequest`）（トークンと更新）（15 列）
+11. API の呼び出し（`apiFetch`・`apiRequest`）（トークンと更新）（14 列）
 12. API の呼び出し（`refreshSessionOnce`）（4 列）
 13. API の呼び出し（言語の見出し `Accept-Language`）（5 列）
 14. ダウンロード（`apiDownload`）（6 列）
 15. 管理の API の権限なしの判定（`isAdminForbidden`）（13 列）
 16. 日時の入力の初めの値と送る形（`formatInstantForInput`・`formatLocalDateTimeForInput`・`toLocalDateTimeWire`・`isLocalDateTimeText`）（25 列）
 17. 分までの時点の書式（`formatInstantToMinutes`）（10 列）
-18. 時点の書式（`formatInstant`）（23 列）
+18. 時点の書式（`formatInstant`）（22 列）
 19. 時点の文字の読み取り（`parseInstantText`・`formatUtcInstant`）（書式と範囲）（27 列）
 20. 時点の文字の読み取り（異常な入力）・保持・比べ（`parseInstantText`・`preserveInstant`・`compareInstants`）（21 列）
 21. 時差なしの日時の読み取り（`parseLocalDateTime`）（書式と範囲）（27 列）
-22. 時差なしの日時の読み取り（`parseLocalDateTime`）（夏時間・タイムゾーン・年の範囲）（10 列）
+22. 時差なしの日時の読み取り（`parseLocalDateTime`）（夏時間・タイムゾーン・年の範囲）（9 列）
 23. 壁時計の計算（`wallAt`・`offsetSecondsAt`・`instantCandidates` ほか）（16 列）
 24. タイムゾーンの名前の判定と整形器の保持（`canInterpretTimeZone`・`getFormatter`）（25 列）
 25. 時点の変換の横断（性質・境界・性能）（`formatInstant`・`parseLocalDateTime`・`compareInstants`・`preserveInstant`・`canInterpretTimeZone`）（12 列）
 26. 時差のラベル（`timeZoneOffsetTextWith`・`timeZoneOffsetText`）（ラベルの値）（23 列）
-27. 時差のラベル（`timeZoneOffsetTextWith`・`temporalFrom`）（呼び出しの回数・2つの道の一致・Temporal の判定）（13 列）
+27. 時差のラベル（`timeZoneOffsetTextWith`・`temporalFrom`）（呼び出しの回数・2つの道の一致・Temporal の判定）（12 列）
 28. 管理の一覧のページ送りの計算（`pageCount`・`pageRange`・`correctedPage`・`pagerButtonDisabledAfter`）（20 列）
 29. 行の「操作」のボタンの名前（`rowActionsName`）（10 列）
-30. 最新の読み込みの見分け（`createLatestLoad`）（4 列）
+30. 最新の読み込みの見分け（`createLatestLoad`）（3 列）
 31. 送信の待ちの案内（`useSlowNotice`）（5 列）
 32. アプリのアイコン（`AppIcon`）（8 列）
 33. ファイルの保存（`saveFile`）（2 列）
@@ -96,13 +96,13 @@
 
 ## 重複候補の要約
 
-- 全体で 40 枚の表・497 列。同じ IN と OU の組（または一方が他方を包む組）として挙げた列の組は 28 組。これとは別に、例の列が同じファイルの性質ベースのテストに包まれる組が多くの表にある（性質ベースは決まりで必要なため消さず、例の列は「まとめる候補」として各表に書いた）。
+- 全体で 40 枚の表・488 列（重複を消す前は 497 列）。段3で、同じ層で包まれる列を 9 列消した（下の1〜5のすべてと、`apiError` の C01、`validatePasswordConfirmation` の後ろの空白、`formatInstant` の純粋さ、`createLatestLoad` の C01）。同じ IN と OU の組（または一方が他方を包む組）として挙げた列の組は 28 組。これとは別に、例の列が同じファイルの性質ベースのテストに包まれる組が多くの表にある（性質ベースは決まりで必要なため消さず、例の列は「まとめる候補」として各表に書いた）。
 - 目立つもの（同じ層で、消す候補にしてよいもの）:
-  1. `apiError#omits the code when the body is not Problem Details` の JSON でない本文と `apiError problem details#has no problem when the body cannot be read as JSON`（同じ入力・同じ失敗の値。後者が包む）。
-  2. `reading the body#throws a network error when the body is not JSON`（`readJson`）と `reading the body#reads and converts the body, or throws a network error on a wrong shape` の JSON でない本文（`readBody` は `readJson` を使う）。
-  3. `apiClient#throws a typed error for a failed response and for a failed connection` の応答の失敗と `apiClient problem details and download#rejects with the Problem Details body attached to the error`（後者が包む）。
-  4. `parseLocalDateTime#returns gap for a time skipped by daylight saving time` と `parseLocalDateTime#ignores overlapChoice for a time that is not repeated` の飛ばされる時刻（後者が包む）。
-  5. `timeZoneOffsetTextWith call counts#creates at most one formatter and calls formatToParts at most once per name on the intl path` と、すぐ後の `... for each of all the names on the intl path, as the options builder does without Temporal`（後者が包む）。
+  1. `apiError#omits the code when the body is not Problem Details` の JSON でない本文と `apiError problem details#has no problem when the body cannot be read as JSON`（同じ入力・同じ失敗の値。後者が包む）。→ 前者の JSON でない本文の確かめを消した。
+  2. `reading the body#throws a network error when the body is not JSON`（`readJson`）と `reading the body#reads and converts the body, or throws a network error on a wrong shape` の JSON でない本文（`readBody` は `readJson` を使う）。→ 後者の JSON でない本文の確かめを消した。
+  3. `apiClient#throws a typed error for a failed response and for a failed connection` の応答の失敗と `apiClient problem details and download#rejects with the Problem Details body attached to the error`（後者が包む）。→ 前者の応答の失敗の確かめを消し、名前を `throws a typed error for a failed connection` に直した。
+  4. `parseLocalDateTime#returns gap for a time skipped by daylight saving time` と `parseLocalDateTime#ignores overlapChoice for a time that is not repeated` の飛ばされる時刻（後者が包む）。→ 前者を消した。
+  5. `timeZoneOffsetTextWith call counts#creates at most one formatter and calls formatToParts at most once per name on the intl path` と、すぐ後の `... for each of all the names on the intl path, as the options builder does without Temporal`（後者が包む）。→ 前者を消した。
 - 包みの関数と土台の関数で同じ値を重ねて確かめるもの（包みの側を代表に絞る「まとめる候補」）:
   - `isLocalDateTimeText#rejects %s`（8 値）と `parseLocalDateTime#refuses the format`・`#refuses the range` の同じ値。
   - `formatInstantForInput`・`formatInstantToMinutes` の時差・日付をまたぐ・読めない値と `formatInstant` の同じ組。機械のタイムゾーンで変わらないことも3か所（`formatInstantForInput`・`formatInstantToMinutes`・`conversion boundary`）。
@@ -279,32 +279,31 @@
 ### パスワードの確かめ（`validateNewPassword`・`validatePasswordConfirmation`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[新しいパスワード]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 空 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 11 コードポイント（ASCII・絵文字） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 12 コードポイント（ASCII・空白だけ・絵文字） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 72 バイト（3 バイトの文字・ASCII） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ 73 バイト（3 バイトの文字と ASCII・ASCII・絵文字 19） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ 1〜4 バイトの文字で、12 の前後と 72 バイトの前後 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.7 | └ 下限・上限の定数 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2 | **[確かめの入力]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 確かめが空（パスワードあり・なし） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 1文字違う |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.3 | └ 前に空白 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.4 | └ 後ろに空白 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.5 | └ NFC と NFD |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.6 | └ 同じ文字列 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.7 | └ NFC と NFD が違う文字列であることの前提 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ required | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.2 | └ tooShort |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 受け付ける（前後の空白を除かない） |  |  | ◯ | ◯ |  | ◯ |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.4 | └ tooLong |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ 下限 12・上限 72 バイト |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ mismatch |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |
-| OU | OU-1.7 | └ 2つの文字列が違う |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C12 | C13 | C14 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[新しいパスワード]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 空 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 11 コードポイント（ASCII・絵文字） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 12 コードポイント（ASCII・空白だけ・絵文字） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ 72 バイト（3 バイトの文字・ASCII） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ 73 バイト（3 バイトの文字と ASCII・ASCII・絵文字 19） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ 1〜4 バイトの文字で、12 の前後と 72 バイトの前後 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.7 | └ 下限・上限の定数 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2 | **[確かめの入力]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 確かめが空（パスワードあり・なし） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.2 | └ 1文字違う |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.3 | └ 前に空白 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.5 | └ NFC と NFD |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.6 | └ 同じ文字列 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.7 | └ NFC と NFD が違う文字列であることの前提 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ required | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.2 | └ tooShort |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 受け付ける（前後の空白を除かない） |  |  | ◯ | ◯ |  | ◯ |  |  |  |  |  | ◯ |  |
+| OU | OU-1.4 | └ tooLong |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ 下限 12・上限 72 バイト |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.6 | └ mismatch |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |
+| OU | OU-1.7 | └ 2つの文字列が違う |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `validateNewPassword#returns required for an empty password` [UI]
@@ -313,14 +312,14 @@
 - C06: `validateNewPassword#changes the result exactly at the boundaries of 12 code points and 72 bytes` [Prop]
 - C07: `validateNewPassword#rejects 11 code points ...`・`#accepts 72 bytes ...`（定数） [UI]
 - C08: `validatePasswordConfirmation#returns required for an empty confirmation` [UI]
-- C09〜C11: `validatePasswordConfirmation#returns mismatch for one different character and for different spaces`（1文字・前・後） [UI]
+- C09・C10: `validatePasswordConfirmation#returns mismatch for one different character and for different spaces`（1文字・前） [UI] — 後ろの空白（元の C11）は段3で消した
 - C12: `validatePasswordConfirmation#does not normalize the strings (NFC and NFD differ)`（mismatch） [UI]
 - C13: `validatePasswordConfirmation#accepts the same string` [UI]
 - C14: `validatePasswordConfirmation#does not normalize the strings (NFC and NFD differ)`（前提の確かめ） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 絵文字の 11・12・19 の例（`counts emoji as one character each`）は、C02・C03・C05 と同じ OU で、C06（性質ベース）にも絵文字が含まれる。`counts emoji ...` のメソッドは C06 に包まれるため「まとめる候補」（AC3.2.4 の名指しの例として残す理由はある）。
-- 重複候補: C10 と C11（前・後の空白）は同じ OU で、比べ方が単純な一致のため片方は消す候補（ただし「前後の空白を除かない」決まりの両側の確かめとしての価値は小さくない）。
+- 消した: C11（後ろに空白。残す側は C10）。`validatePasswordConfirmation` は空でなければ `confirmation !== password` の1つの比べで mismatch を返し、前・後の空白は同じ分岐を通る。後ろの空白の mismatch は `docs/pcl/frontend/preferences.md` の `checkPasswordChangeForm` の表（C13）でも確かめる。
 
 ### 検索の文字の確かめ（`checkSearchInput`）
 
@@ -366,37 +365,36 @@
 ### 失敗の応答の変換（`toApiError`・`readErrorCode`・`readProblem`・`networkError`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[失敗の応答の本文]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ code の文字を持つ Problem Details | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.2 | └ JSON でない（文字・HTML） |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.3 | └ code の無い Problem Details（title だけ） |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-1.4 | └ code が数 |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ 付け足しの項目（数・誤りの一覧）を持つ Problem Details |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.6 | └ オブジェクトでない JSON（配列・null） |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.7 | └ 標準の項目を持たないオブジェクト |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.8 | └ 標準の項目の型が違う（status が文字） |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.9 | └ 標準の項目が status だけ |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[関数]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ `toApiError` | ◯ | ◯ | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-2.2 | └ `readErrorCode` |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ `readProblem` |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.4 | └ `networkError`（つながらない） |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1 | **[失敗の値]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 応答の失敗で、状態と code を持つ | ◯ |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-1.2 | └ 応答の失敗で、状態だけ（code なし） |  | ◯ | ◯ |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.3 | └ code は undefined |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 通信の失敗（`kind: 'network'`） |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2 | **[Problem Details の本文]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 本文の全体（付け足しの項目を含む）を `problem` で渡す |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 列挙できる項目は kind・status・code だけで、JSON にしても変わらない（`problem` は列挙しない） |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.3 | └ `problem` は undefined |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |
-| OU | OU-2.4 | └ 標準の項目が1つだけでも Problem Details として読む |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[失敗の応答の本文]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ code の文字を持つ Problem Details |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.2 | └ JSON でない（文字・HTML） |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.3 | └ code の無い Problem Details（title だけ） | ◯ |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-1.4 | └ code が数 |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ 付け足しの項目（数・誤りの一覧）を持つ Problem Details |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.6 | └ オブジェクトでない JSON（配列・null） |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.7 | └ 標準の項目を持たないオブジェクト |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.8 | └ 標準の項目の型が違う（status が文字） |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.9 | └ 標準の項目が status だけ |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[関数]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ `toApiError` | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-2.2 | └ `readErrorCode` |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ `readProblem` |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2.4 | └ `networkError`（つながらない） |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1 | **[失敗の値]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 応答の失敗で、状態と code を持つ |  |  |  | ◯ | ◯ |  |  |  |  |  |
+| OU | OU-1.2 | └ 応答の失敗で、状態だけ（code なし） | ◯ |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.3 | └ code は undefined |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 通信の失敗（`kind: 'network'`） |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2 | **[Problem Details の本文]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 本文の全体（付け足しの項目を含む）を `problem` で渡す |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 列挙できる項目は kind・status・code だけで、JSON にしても変わらない（`problem` は列挙しない） |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.3 | └ `problem` は undefined |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |
+| OU | OU-2.4 | └ 標準の項目が1つだけでも Problem Details として読む |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `apiError#reads the code of a Problem Details body` [UI]
-- C02・C03: `apiError#omits the code when the body is not Problem Details`（JSON でない・code なし） [UI]
+- C03: `apiError#omits the code when the body is not Problem Details`（code なし） [UI] — JSON でない本文（元の C02）は段3で消した
 - C04: `apiError#omits the code when it is not a string` [UI]
 - C05: `apiError#represents a failed connection as a network error` [UI]
 - C06: `apiError problem details#passes the whole Problem Details body including the extra members` [UI]
@@ -406,8 +404,8 @@
 - C12: `apiError problem details#reads a body with only a standard member as Problem Details`（title だけ・status だけ） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02（`apiError.test.ts`、JSON でない 500）と C08（`apiError.problem.test.ts`、HTML の 502）は、同じ IN（JSON でない本文）と同じ OU-1.2（状態だけの失敗の値）を持つ。C08 は `problem` が無いことも見るため、C02 の JSON でない側は消す候補（同じ層で C08 に包まれる）。
-- 重複候補: C01 と C07 は、どちらも code を持つ本文で `{kind, status, code}` を確かめる。C07 は列挙の形を見る目的で、C01 を包む。C01 は消す候補。
+- 消した: C02（`apiError.test.ts`、JSON でない 500。残す側は C08）。C08 は HTML の 502 で同じ「JSON として読めない」分岐を通り、状態だけの失敗の値と `problem` が無いことを確かめる。
+- 消した: C01 `apiError#reads the code of a Problem Details body`（残す側は C07）。どちらも code を持つ本文で同じ分岐を通り、C07 は `{kind, status, code}` を列挙の形と JSON の両方で確かめる。
 - 重複候補: C03（code の無い title だけの本文）と C12 の title だけは、同じ本文を `toApiError` と `readProblem` で読む。関数が別のため重複ではない。
 
 ### 失敗の状態と code の読み取り（`responseStatus`・`codeMatcher`）
@@ -443,33 +441,33 @@
 ### 応答の本文の確かめと写し（`json`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[関数]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ `isObject`（オブジェクト・配列・null・文字） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ `isInteger`（整数・小数・数の文字） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ `isNullableString`・`isNullableBoolean`（null・その型・違う型） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ `oneOf`（並べた文字・並べていない文字・数） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ `mapAll` |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ `readJson` |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-1.7 | └ `required` |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |
-| IN | IN-1.8 | └ `readBody` |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |
-| IN | IN-1.9 | └ `jsonInit`（メソッドと本文） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ すべての要素が写せる配列 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 写せない要素を含む配列 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 配列でない |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ JSON の本文（正しい形） |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |  |
-| IN | IN-2.5 | └ JSON でない本文 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |
-| IN | IN-2.6 | └ 0（偽になる値） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.7 | └ undefined |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.8 | └ JSON だが形が違う |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 判定が真・偽のとおり | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 写した値・読んだ値を返す |  |  |  |  | ◯ |  |  | ◯ |  | ◯ |  | ◯ |  |  |  |
-| OU | OU-1.3 | └ undefined |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 通信の失敗（`kind: 'network'`）を投げる |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  | ◯ | ◯ |  |
-| OU | OU-1.5 | └ メソッド・JSON の Content-Type・JSON の本文の要求 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C15 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[関数]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ `isObject`（オブジェクト・配列・null・文字） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ `isInteger`（整数・小数・数の文字） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ `isNullableString`・`isNullableBoolean`（null・その型・違う型） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ `oneOf`（並べた文字・並べていない文字・数） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ `mapAll` |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ `readJson` |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-1.7 | └ `required` |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
+| IN | IN-1.8 | └ `readBody` |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| IN | IN-1.9 | └ `jsonInit`（メソッドと本文） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ すべての要素が写せる配列 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 写せない要素を含む配列 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 配列でない |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ JSON の本文（正しい形） |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |
+| IN | IN-2.5 | └ JSON でない本文 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.6 | └ 0（偽になる値） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.7 | └ undefined |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.8 | └ JSON だが形が違う |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 判定が真・偽のとおり | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 写した値・読んだ値を返す |  |  |  |  | ◯ |  |  | ◯ |  | ◯ |  | ◯ |  |  |
+| OU | OU-1.3 | └ undefined |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 通信の失敗（`kind: 'network'`）を投げる |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  | ◯ |  |
+| OU | OU-1.5 | └ メソッド・JSON の Content-Type・JSON の本文の要求 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01〜C04: `json type guards#accepts only non-array objects as objects`・`#accepts only integers`・`#accepts null or the given type for nullable guards`・`#accepts only listed strings` [UI] — 判定の真偽の例を1列にまとめた
@@ -478,11 +476,11 @@
 - C08: `reading the body#reads a JSON body` [UI]
 - C09: `reading the body#throws a network error when the body is not JSON` [UI]
 - C10・C11: `reading the body#throws a network error when the value is undefined`（0・undefined） [UI]
-- C12〜C14: `reading the body#reads and converts the body, or throws a network error on a wrong shape`（正しい形・形の違い・JSON でない） [UI]
+- C12・C13: `reading the body#reads and converts the body, or throws a network error on a wrong shape`（正しい形・形の違い） [UI] — JSON でない本文（元の C14）は段3で消した
 - C15: `jsonInit#builds a JSON request` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C09（`readJson` で JSON でない）と C14（`readBody` で JSON でない）は同じ IN・OU。`readBody` は中で `readJson` を使う（`json.ts`）ため、C14 は C09 に包まれる。同じ層で同じ組のため、C14 は消す候補。
+- 消した: C14（`readBody` で JSON でない。残す側は C09）。`readBody` は `readJson` を呼んで結果を写すだけで、JSON でない本文は `readJson` の同じ分岐で通信の失敗を投げる。
 - 機能ごとの API の包みのテスト（`groupAdminApi`・`myPermissionsApi` など）の「形の違う本文を通信の失敗にする」は、この表の C13 と同じ OU を機能の変換の関数ごとに確かめる（変換の関数は機能ごとに別のため重複ではない）。
 
 ### 項目ごとの誤りの読み取り（`readFieldErrors`）
@@ -529,49 +527,48 @@
 ### API の呼び出し（`apiFetch`・`apiRequest`）（トークンと更新）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[道]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ ふつうの API | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.2 | └ 認証の API（ログイン・更新・ログアウト） |  | ◯ |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 公開の API（外観・登録の確かめ・登録の完了） |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
-| IN | IN-1.4 | └ 公開の API に問い合わせを付けた道 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.5 | └ 公開の API に似た別の道（下位・複数形・大文字・末尾の `/`） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 200 | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |  |
-| IN | IN-2.2 | └ 401 `AUTHENTICATION_REQUIRED` の後に 200 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 401 `AUTHENTICATION_REQUIRED` が続く |  |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.4 | └ 401 `AUTHENTICATION_REQUIRED`（1回目） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 401 の別の code（`REFRESH_FAILED`） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ 403 `ACCESS_DENIED` |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 401 `AUTHENTICATION_FAILED` |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.8 | └ つながらない |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.9 | └ 2〜6 件の要求が同時に 401 `AUTHENTICATION_REQUIRED`、その後は 200 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.10 | └ Problem Details（付け足しの項目あり）の 422 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-3 | **[更新の結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 成功 |  |  | ◯ | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-3.2 | └ 失敗 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4 | **[呼び方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ `apiFetch` | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-4.2 | └ `apiRequest` |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[要求の見出し]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Bearer のアクセストークンを付ける | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.2 | └ 同じオリジンの資格情報（`same-origin`） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ トークンを付けない |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |
-| OU | OU-2 | **[更新と送り直し]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 更新しない |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.2 | └ 1回だけ更新し、元の要求を送り直して 200 を返す |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 1回だけ更新し、送り直しも 401 なら 401 を返す |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 送り直さない（要求は1回） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.5 | └ 同時の 401 をまとめて更新は1回だけ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.6 | └ 送り直さない（道ごとに1回で 401 のまま） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3 | **[未認証の知らせ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 知らせない |  |  | ◯ |  |  | ◯ | ◯ |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3.2 | └ 1回知らせる |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4 | **[失敗の値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 状態と code を持つ応答の失敗で失敗 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
-| OU | OU-4.2 | └ 通信の失敗で失敗 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-4.3 | └ Problem Details の本文の全体を `problem` で渡す |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[道]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ ふつうの API | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |  |  |  |  |
+| IN | IN-1.2 | └ 認証の API（ログイン・更新・ログアウト） |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 公開の API（外観・登録の確かめ・登録の完了） |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
+| IN | IN-1.4 | └ 公開の API に問い合わせを付けた道 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.5 | └ 公開の API に似た別の道（下位・複数形・大文字・末尾の `/`） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 200 | ◯ | ◯ |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |  |
+| IN | IN-2.2 | └ 401 `AUTHENTICATION_REQUIRED` の後に 200 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 401 `AUTHENTICATION_REQUIRED` が続く |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.4 | └ 401 `AUTHENTICATION_REQUIRED`（1回目） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 401 の別の code（`REFRESH_FAILED`） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ 403 `ACCESS_DENIED` |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.8 | └ つながらない |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.9 | └ 2〜6 件の要求が同時に 401 `AUTHENTICATION_REQUIRED`、その後は 200 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.10 | └ Problem Details（付け足しの項目あり）の 422 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-3 | **[更新の結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 成功 |  |  | ◯ | ◯ |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-3.2 | └ 失敗 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-4 | **[呼び方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ `apiFetch` | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-4.2 | └ `apiRequest` |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[要求の見出し]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Bearer のアクセストークンを付ける | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.2 | └ 同じオリジンの資格情報（`same-origin`） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ トークンを付けない |  | ◯ |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |
+| OU | OU-2 | **[更新と送り直し]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 更新しない |  | ◯ |  |  |  | ◯ | ◯ |  |  |  | ◯ |  |  |  |
+| OU | OU-2.2 | └ 1回だけ更新し、元の要求を送り直して 200 を返す |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 1回だけ更新し、送り直しも 401 なら 401 を返す |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 送り直さない（要求は1回） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.5 | └ 同時の 401 をまとめて更新は1回だけ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.6 | └ 送り直さない（道ごとに1回で 401 のまま） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3 | **[未認証の知らせ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 知らせない |  |  | ◯ |  |  | ◯ | ◯ |  |  |  | ◯ |  |  |  |
+| OU | OU-3.2 | └ 1回知らせる |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-4 | **[失敗の値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 状態と code を持つ応答の失敗で失敗 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-4.2 | └ 通信の失敗で失敗 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-4.3 | └ Problem Details の本文の全体を `problem` で渡す |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `apiClient#sends the access token and the same-origin credentials` [UI]
@@ -580,7 +577,7 @@
 - C04: `apiClient#reports being unauthenticated when the retry is rejected again` [UI]
 - C05: `apiClient#reports being unauthenticated when the refresh fails and does not retry` [UI]
 - C06・C07: `apiClient#does not refresh on a 401 with another code or on a 403`（401 の別の code・403） [UI]
-- C08・C09: `apiClient#throws a typed error for a failed response and for a failed connection`（応答の失敗・通信の失敗） [UI]
+- C09: `apiClient#throws a typed error for a failed connection`（通信の失敗） [UI] — 段3で応答の失敗（元の C08）を消し、名前を直した
 - C10: `apiClient#merges simultaneous 401s into a single refresh whatever their number` [Prop]
 - C11: `apiClient tokenless public paths#never sends the token to the public APIs even with an access token` [UI]
 - C12: `apiClient tokenless public paths#does not refresh or retry the public APIs on AUTHENTICATION_REQUIRED` [UI]
@@ -589,10 +586,10 @@
 - C15: `apiClient problem details and download#rejects with the Problem Details body attached to the error`（`apiClient.download.test.ts`） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C08 と C15 はどちらも `apiRequest` の応答の失敗を `{kind, status, code}` で確かめる。C15 は `problem` の付き方も見るため C08 の応答の失敗の側を包む（同じ層）。C08 は認証の API の失敗の例として読む価値があるが、消す候補にしてよい。
+- 消した: C08（認証の API の 401 `AUTHENTICATION_FAILED` を `apiRequest` で読む。残す側は C15 と C02）。`apiRequest` は応答が成功でなければ道に関わらず同じ分岐で `toApiError` の値を投げ、C15 がそれを確かめる。認証の API ではトークンを付けない分岐は C02 が確かめる。ログインの失敗の同じ組は `features/auth/authApi.test.ts#turns a failed login into a typed error with the code` にも残る。
 - 重複候補: C15 の `problem` の付き方は、「失敗の応答の変換」の表の C06（`toApiError` の単体）と同じ OU。C15 は `apiRequest` が `toApiError` を通すことの配線の確かめのため「まとめる候補」。
 - 重複候補: C02（認証の API にトークンを付けない）と C11（公開の API にトークンを付けない）は、同じ OU を別の道の集合で確かめる。道の判定が別の一覧のため重複ではない。
-- 決まりで必要な認証の失敗の場合（C04・C05・C06・C07・C12）は消す候補にしない。
+- 決まりで必要な認証の失敗の場合（C04・C05・C06・C07・C12）は消す候補にしない（残した）。
 
 ### API の呼び出し（`refreshSessionOnce`）
 
@@ -824,40 +821,37 @@
 ### 時点の書式（`formatInstant`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[時点とタイムゾーン]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ UTC の 15 時（東京で翌日） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 月末をまたぐ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 年末をまたぐ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ うるう日に入る |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ 真夜中を戻る（ニューヨーク） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ 夏時間の始まりの直前・直後と、終わりの重なる時刻の2つ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.7 | └ 分の時差（カトマンズ・アデレード・セントジョンズ）と UTC |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.8 | └ 秒の端数のある昔の時差（1800 年の東京） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.9 | └ 端数 0・3 桁・末尾 0 の 3 桁・6 桁・すべて 0 の 6 桁 |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.10 | └ 桁の数を指定（多い・少ない・0・大きすぎる） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.11 | └ 読めない文字（HTML の印・ありえない日付・差し込み・空） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.12 | └ null |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.13 | └ 解釈できないタイムゾーン（固定の時差・知らない名前で読めない時点・undefined） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.14 | └ 表示の年が 9999 を超える（コルカタ）・超えない（UTC） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.15 | └ 同じ入力で2回呼ぶ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.16 | └ ブラウザの言語がほかの数字を使う（アラビア語・エジプト） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[ok の文字]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 日付を正しく進める・戻す | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 時点ごとの時差を使う |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 時差の分を保つ |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 時差の秒は 0 でないときだけ書く |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ 端数を落とさず丸めない |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ |
-| OU | OU-1.6 | └ 指定の桁が長いときだけ 0 を足す（短い指定で削らない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.7 | └ UTC の年 9999 は書ける |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.8 | └ ASCII の数字だけで書く |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[ok でない結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ unreadable で、元の文字をそのまま持つ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |
-| OU | OU-2.2 | └ unreadable で、元の文字は空 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.3 | └ invalid-time-zone（時点を見る前に返す） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3 | **[純粋さ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 同じ入力で同じ結果 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C23 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[時点とタイムゾーン]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ UTC の 15 時（東京で翌日） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 月末をまたぐ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 年末をまたぐ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ うるう日に入る |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ 真夜中を戻る（ニューヨーク） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ 夏時間の始まりの直前・直後と、終わりの重なる時刻の2つ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.7 | └ 分の時差（カトマンズ・アデレード・セントジョンズ）と UTC |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.8 | └ 秒の端数のある昔の時差（1800 年の東京） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.9 | └ 端数 0・3 桁・末尾 0 の 3 桁・6 桁・すべて 0 の 6 桁 |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| IN | IN-1.10 | └ 桁の数を指定（多い・少ない・0・大きすぎる） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.11 | └ 読めない文字（HTML の印・ありえない日付・差し込み・空） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.12 | └ null |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.13 | └ 解釈できないタイムゾーン（固定の時差・知らない名前で読めない時点・undefined） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.14 | └ 表示の年が 9999 を超える（コルカタ）・超えない（UTC） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.16 | └ ブラウザの言語がほかの数字を使う（アラビア語・エジプト） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[ok の文字]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 日付を正しく進める・戻す | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 時点ごとの時差を使う |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 時差の分を保つ |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 時差の秒は 0 でないときだけ書く |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ 端数を落とさず丸めない |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  | ◯ |
+| OU | OU-1.6 | └ 指定の桁が長いときだけ 0 を足す（短い指定で削らない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.7 | └ UTC の年 9999 は書ける |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.8 | └ ASCII の数字だけで書く |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2 | **[ok でない結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ unreadable で、元の文字をそのまま持つ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |
+| OU | OU-2.2 | └ unreadable で、元の文字は空 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2.3 | └ invalid-time-zone（時点を見る前に返す） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
 
 #### 2. 列とテストの対応表
 - C01〜C05: `formatInstant#crosses the date line: %s`（翌日・月末・年末・うるう日・真夜中を戻る） [UI]
@@ -870,11 +864,10 @@
 - C19: 同上（null） [UI]
 - C20: `formatInstant#reports an invalid time zone before looking at the instant` [UI]
 - C21: `formatInstant#treats a display year beyond 9999 as unreadable` [UI]
-- C22: `formatInstant#is the same on every call (pure)` [UI]
 - C23: `conversion boundary#writes ASCII digits even when the browser language uses other digits`（`conversionBoundary.test.ts`） [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C22（純粋さ）は「時点の変換の横断」の表の性質ベースの「同じ入力で同じ結果」と同じ OU で、性質ベースが包む。同じ層で例が1つだけのため、C22 は消す候補（性質ベースは消さない）。
+- 消した: C22 `formatInstant#is the same on every call (pure)`（残す側は「時点の変換の横断」の表の C02）。性質ベースが任意の時点と名前で `formatInstant` を2回呼び、同じ結果を確かめる。
 - 重複候補: C06 の重なる時刻の2つの時点は、「壁時計」の表の重なる時刻の列（`instantCandidates`）と「時差なしの日時の読み取り」の重なりの列の逆の向き。向きが違うため重複ではない。
 - 重複候補: C07〜C10 の分の時差は、「壁時計」の表の分の時差（`offsetSecondsAt`）と「時差のラベル」の表の分の時差と同じ地域・同じ時差を層ごとに確かめる。書く層（文字）と求める層（秒）は別の関数のため「まとめる候補」にとどめる。
 - 重複候補: C12〜C16 の端数を保つことは、「時点の変換の横断」の表の「端数の桁を両方向で保つ」（性質ベース）にも包まれる。例の列は「末尾 0 を落とさない」などの名指しの価値があり「まとめる候補」。
@@ -988,31 +981,30 @@
 ### 時差なしの日時の読み取り（`parseLocalDateTime`）（夏時間・タイムゾーン・年の範囲）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[日時とタイムゾーン]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 夏時間で飛ばされる時刻 | ◯ |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.2 | └ 夏時間の終わりで重なる時刻 |  | ◯ | ◯ | ◯ |  |  | ◯ |  |  |  |
-| IN | IN-1.3 | └ 重ならない時刻 |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.4 | └ 解釈できないタイムゾーン（固定の時差・知らない名前で読めない文字・空） |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.5 | └ UTC にすると年が 9999 を超える・0001 より前 |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.6 | └ 年の範囲の端（UTC・東京・ニューヨークの昔の時差） |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[重なりの選び]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 指定なし | ◯ | ◯ |  |  |  |  |  | ◯ | ◯ | ◯ |
-| IN | IN-2.2 | └ 前 |  |  | ◯ |  |  | ◯ |  |  |  |  |
-| IN | IN-2.3 | └ 後 |  |  |  | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-2.4 | └ 知らない値 |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ gap | ◯ |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.2 | └ overlap で、前と後の時点 |  | ◯ |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.3 | └ ok で、選んだ側の時点 |  |  | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-1.4 | └ ok で、選びを無視した時点 |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.5 | └ invalid-time-zone（文字を見る前に返す） |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.6 | └ invalid（out-of-range） |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.7 | └ ok で、範囲の端の時点（昔の時差の秒を含む） |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[日時とタイムゾーン]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 夏時間で飛ばされる時刻 |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.2 | └ 夏時間の終わりで重なる時刻 | ◯ | ◯ | ◯ |  |  | ◯ |  |  |  |
+| IN | IN-1.3 | └ 重ならない時刻 |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.4 | └ 解釈できないタイムゾーン（固定の時差・知らない名前で読めない文字・空） |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.5 | └ UTC にすると年が 9999 を超える・0001 より前 |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.6 | └ 年の範囲の端（UTC・東京・ニューヨークの昔の時差） |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[重なりの選び]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 指定なし | ◯ |  |  |  |  |  | ◯ | ◯ | ◯ |
+| IN | IN-2.2 | └ 前 |  | ◯ |  |  | ◯ |  |  |  |  |
+| IN | IN-2.3 | └ 後 |  |  | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-2.4 | └ 知らない値 |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ gap |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.2 | └ overlap で、前と後の時点 | ◯ |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.3 | └ ok で、選んだ側の時点 |  | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-1.4 | └ ok で、選びを無視した時点 |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.5 | └ invalid-time-zone（文字を見る前に返す） |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.6 | └ invalid（out-of-range） |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.7 | └ ok で、範囲の端の時点（昔の時差の秒を含む） |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `parseLocalDateTime#returns gap for a time skipped by daylight saving time` [UI]
 - C02: `parseLocalDateTime#returns overlap with the earlier and later instants for a repeated time` [UI]
 - C03・C04: `parseLocalDateTime#chooses the %s side of a repeated time`（前・後） [UI]
 - C05・C06: `parseLocalDateTime#ignores overlapChoice for a time that is not repeated`（重ならない・飛ばされる） [UI]
@@ -1022,8 +1014,8 @@
 - C10: `parseLocalDateTime#accepts the boundary of the year range in UTC and across offsets` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C06 は同じ IN（飛ばされる時刻）・同じ OU（gap）で、選びの有無だけが違う。C06 は「選びを無視する」ことの確かめのため残す価値があるが、C01 は C06 に包まれる消す候補（同じ層）。
-- 重複候補: C01・C02 は「壁時計」の表の飛ばされる時刻・重なる時刻（`instantCandidates`）と同じ日時を、包む関数で確かめる。層（候補の秒と結果の種類）が違うため「まとめる候補」。
+- 消した: C01 `parseLocalDateTime#returns gap for a time skipped by daylight saving time`（残す側は C06）。実装は候補の秒が無ければ選びを見る前に gap を返すため、同じ日時の C06 と同じ分岐を通る。
+- 重複候補: C06（元は C01。段3で消した）・C02 は「壁時計」の表の飛ばされる時刻・重なる時刻（`instantCandidates`）と同じ日時を、包む関数で確かめる。層（候補の秒と結果の種類）が違うため「まとめる候補」。
 - 重複候補: C08 は「時点の変換の横断」の表の「解釈できない名前はすべて invalid-time-zone」（性質ベース）の例。
 
 ### 壁時計の計算（`wallAt`・`offsetSecondsAt`・`instantCandidates` ほか）
@@ -1209,34 +1201,33 @@
 ### 時差のラベル（`timeZoneOffsetTextWith`・`temporalFrom`）（呼び出しの回数・2つの道の一致・Temporal の判定）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[道]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ Temporal の道 | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-1.2 | └ Intl の道 |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-1.3 | └ 変わった Temporal（投げる・秒未満の時差・秒の時差） |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[名前と時点]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ ブラウザが知るすべての名前を1つの時点で | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 名前の判定で落ちる名前（空・固定の時差・山かっこ・65 文字） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ すべての名前を冬・切り替えの直前・直後・夏の時点で |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-3 | **[Temporal の候補（`temporalFrom`）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ `Instant.fromEpochMilliseconds` を持たない値（undefined・null・数・文字・空・Instant が null・空） |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-3.2 | └ `Instant.fromEpochMilliseconds` を持つ値 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1 | **[呼び出しの回数]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 整形器を作らず `formatToParts` を呼ばない | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 名前ごとに整形器は1つまで・`formatToParts` は1回まで（全体で名前の数以下・1つ以上） |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ すべての名前にラベルが付く |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[2つの道の一致]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 2つの道のラベルが一致し、求まらない名前が無い |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-3 | **[Temporal]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ `temporalFrom` は null |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-3.2 | └ `temporalFrom` はその値を返し、実行環境は Temporal を持つ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3.3 | └ ラベルは null |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
-| OU | OU-3.4 | └ 秒の時差をラベルに書く |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[道]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ Temporal の道 | ◯ |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-1.2 | └ Intl の道 |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-1.3 | └ 変わった Temporal（投げる・秒未満の時差・秒の時差） |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[名前と時点]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ ブラウザが知るすべての名前を1つの時点で | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 名前の判定で落ちる名前（空・固定の時差・山かっこ・65 文字） |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ すべての名前を冬・切り替えの直前・直後・夏の時点で |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-3 | **[Temporal の候補（`temporalFrom`）]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ `Instant.fromEpochMilliseconds` を持たない値（undefined・null・数・文字・空・Instant が null・空） |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-3.2 | └ `Instant.fromEpochMilliseconds` を持つ値 |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1 | **[呼び出しの回数]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 整形器を作らず `formatToParts` を呼ばない | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 名前ごとに整形器は1つまで・`formatToParts` は1回まで（全体で名前の数以下・1つ以上） |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ すべての名前にラベルが付く |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[2つの道の一致]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 2つの道のラベルが一致し、求まらない名前が無い |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
+| OU | OU-3 | **[Temporal]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ `temporalFrom` は null |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-3.2 | └ `temporalFrom` はその値を返し、実行環境は Temporal を持つ |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3.3 | └ ラベルは null |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| OU | OU-3.4 | └ 秒の時差をラベルに書く |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `timeZoneOffsetTextWith call counts#creates no formatter and calls formatToParts zero times on the temporal path` [UI]
-- C02: `timeZoneOffsetTextWith call counts#creates at most one formatter and calls formatToParts at most once per name on the intl path` [UI]
 - C03: `timeZoneOffsetTextWith call counts#creates at most one formatter and calls formatToParts at most once for each of all the names on the intl path, as the options builder does without Temporal` [UI]
 - C04: `timeZoneOffsetTextWith call counts#does not ask Intl about names that fail the name check on the intl path` [UI]
 - C05〜C08: `timeZoneOffsetTextWith agreement between the two paths#gives the same label on both paths for every supported name at %s`（冬・切り替えの直前・直後・夏） [UI]
@@ -1247,7 +1238,7 @@
 - C13: `timeZoneOffsetTextWith with an unusual Temporal#formats whole-second offsets from Temporal` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と C03 は、Intl の道ですべての名前を1回ずつ呼んで整形器と `formatToParts` の回数を数える同じ IN。C03 は名前ごとの回数とラベルの有無まで見るため、C02 を包む。同じ層のため C02 は消す候補。
+- 消した: C02（残す側は C03）。どちらもテストごとに整形器の保持を空にしてから Intl の道ですべての名前を1回ずつ呼ぶ。C03 は全体と名前ごとの回数の上限と、すべての名前にラベルが付くこと（整形器を作ったことを含む）を確かめる。
 - 重複候補: C05〜C08 の OU-2.1 の「求まらない名前が無い」は、C03 の OU-1.3（Intl の道ですべての名前にラベル）と一部が重なる（C03 は1つの時点・Intl の道だけ）。
 - C04 は前の表の C12〜C16（解釈できない名前は null）と同じ名前の一部を、Intl に問わないことで確かめる（OU が別）。
 
@@ -1349,26 +1340,24 @@
 ### 最新の読み込みの見分け（`createLatestLoad`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** |  |  |  |  |
-| IN | IN-1.1 | └ 1回始める | ◯ |  |  |  |
-| IN | IN-1.2 | └ 2回始める |  | ◯ |  |  |
-| IN | IN-1.3 | └ 始めた後に無効にする |  |  | ◯ |  |
-| IN | IN-1.4 | └ 2つの見分けの一方だけを始めて無効にする |  |  |  | ◯ |
-| OU | OU-1 | **[最新か]** |  |  |  |  |
-| OU | OU-1.1 | └ 今始めた世代は最新 | ◯ | ◯ |  |  |
-| OU | OU-1.2 | └ 前の世代は古い |  | ◯ | ◯ |  |
-| OU | OU-1.3 | └ 別の見分けに響かない |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[操作]** |  |  |  |
+| IN | IN-1.2 | └ 2回始める | ◯ |  |  |
+| IN | IN-1.3 | └ 始めた後に無効にする |  | ◯ |  |
+| IN | IN-1.4 | └ 2つの見分けの一方だけを始めて無効にする |  |  | ◯ |
+| OU | OU-1 | **[最新か]** |  |  |  |
+| OU | OU-1.1 | └ 今始めた世代は最新 | ◯ |  |  |
+| OU | OU-1.2 | └ 前の世代は古い | ◯ | ◯ |  |
+| OU | OU-1.3 | └ 別の見分けに響かない |  |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `createLatestLoad#treats the generation just begun as the latest` [UI]
 - C02: `createLatestLoad#makes an earlier generation stale once a newer load begins` [UI]
 - C03: `createLatestLoad#makes every begun generation stale after invalidate` [UI]
 - C04: `createLatestLoad#keeps separate instances independent` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 の OU-1.1 は C02 でも確かめる（2回目が最新）。C02 は C01 を包むため、C01 は消す候補（同じ層）。
+- 消した: C01 `createLatestLoad#treats the generation just begun as the latest`（残す側は C02）。C02 は2回目に始めた世代が最新であることを同じ `isLatest` で確かめる。
 - 重複候補（他のファイル）: `docs/pcl/frontend/groupadmin.md` の一覧の表の C07（逆の順の答えで新しい答えだけを出す）は、この見分けを画面の配線を通して確かめる。
 
 ### 送信の待ちの案内（`useSlowNotice`）
@@ -1731,7 +1720,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C05 と C06 は同じ IN（開いた節の子の読み込みが失敗して再試行する）で、OU の固まりが違う（C05 は文言・ほかの節・読み直し、C06 は読み上げとフォーカス）。同じ流れを2回描くため、1つのテストにまとめる候補（同じ層）。
-- 重複候補: C11・C12 の status・alert の確かめは、C06 の OU-4.1・OU-4.2 と同じ。C11 の主の価値は axe のため、C12 の前提の確かめは外せる。
+- 残した: C11・C12 の status・alert の確かめ（C06 の OU-4.1・OU-4.2 と同じ形）。C12 は axe が読み込み中と失敗の状態で流れることの裏付けで、外すと axe の確かめの前提が崩れるため。axe のテストのまとめは段4で扱う。
 - 重複候補: C02 と C09 は同じ OU-2.2（選びを知らせ、選んだ節だけに `aria-current`）を、ポインターとキーボードで確かめる。操作の手段が違うため重複ではない。
 - 重複候補（他のファイル）: `docs/pcl/frontend/mypermissions.md` の画面の表の C03（テーブルの節に開閉を出さない）は、この表の C01 の OU-1.2（子の無い節に開閉のボタンを出さない）を、子の有無を画面の側で直す形で確かめる。部品の側の確かめは同じ性質で、画面の側は不具合の再現のため「まとめる候補」。
 

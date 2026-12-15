@@ -34,7 +34,6 @@ describe('listPaging', () => {
   it('counts pages for each page size and keeps at least one page', () => {
     expect(totalPages(0, 20)).toBe(1)
     expect(totalPages(45, 20)).toBe(3)
-    expect(totalPages(45, 50)).toBe(1)
     expect(totalPages(101, 100)).toBe(2)
     expect(totalPages(Number.MAX_SAFE_INTEGER, 20)).toBe(MAX_PAGE)
   })

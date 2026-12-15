@@ -90,12 +90,13 @@
 
 各表の「重複候補」の記述は 82 件です（表をまたぐ組は両方の表から挙げたものを含みます）。目立つものは次のとおりです。
 
-- `TypeCategoryMappingTest#categoriesOfTheThreeDatabases` の PostgreSQL の varchar・長さ 255 の行と `#boundaryOfTheLength` の 255 は、IN も OU も完全に同じ（同じクラス）。片方は消す候補。
-- `TargetSchemaDslGeneratorTest#emptySchema` と `DslTreeBuilderTest#emptySchema`、`TargetSchemaDslGeneratorTest#unknownTypes` と `DslTreeBuilderTest#initialSettings` の geometry は、同じ層（Unit）で同じ確かめ。生成の口の側を消す候補。
-- `DslAdminApiIT#restoreNoLongerValid` と `#versionTwoRulesRejectSubmitAndRestore` の版 1 の戻しは、同じ層・同じクラスで同じ 422 UNSUPPORTED_VERSION。後者の版 1 の行を消す候補。
-- `DslAdminApiIT#accessControl`・`#restoreAndAppliedDownloadAccessControl` の未認証・管理者でない利用者の 10 本は、`DslAccessControlIT` の 10 本の API の表に含まれる。権限の表は決まりで必要なため、`DslAdminApiIT` の側を `DslAccessControlIT` にまとめる候補。
-- `DslLifecycleTest` と `DslAdminApiIT` は、操作ごとに同じ IN・OU の組が多い（例: `#noPreview` と `#discard` の 404、`#generateUnconfigured` と `#generateWithoutTargetDb`、`#applyUnreadablePreviewIs422` と `#unreadablePreviewShowAndApply`、`#restoreUnknownRevision` と `#restoreUnknown`）。IT は例外の変換と内部DB の状態を見るため価値があり、Unit の側を IT にまとめる候補。
-- `DslManageRepositoryIT#deleteOlderThanNewest` と `DslAdminApiIT#historyLimit` は「履歴は 20 件まで」が重なる（どちらも IT）。API の側は 21 回の適用で時間がかかるため、件数の確かめをリポジトリにまとめる候補。
+- `TypeCategoryMappingTest#categoriesOfTheThreeDatabases` の PostgreSQL の varchar・長さ 255 の行と `#boundaryOfTheLength` の 255 は、IN も OU も完全に同じ（同じクラス）。片方は消す候補。段3で `@CsvSource` の行を消した。
+- `TargetSchemaDslGeneratorTest#emptySchema` と `DslTreeBuilderTest#emptySchema`、`TargetSchemaDslGeneratorTest#unknownTypes` と `DslTreeBuilderTest#initialSettings` の geometry は、同じ層（Unit）で同じ確かめ。生成の口の側を消す候補。段3で生成の口の側の2本を消した。あわせて、実際の対象DB の `AbstractDefaultDslGeneratorIT#emptySchema`（3つの製品）も消した（空の写しからの生成は製品に依らず、空のスキーマの読み取りは `AbstractSchemaQueriesIT#emptySchema` が製品ごとに確かめる）。
+- `DslAdminApiIT#restoreNoLongerValid` と `#versionTwoRulesRejectSubmitAndRestore` の版 1 の戻しは、同じ層・同じクラスで同じ 422 UNSUPPORTED_VERSION。後者の版 1 の行を消す候補。段3では残した（同じ行の投入の側（版 1 の本文を API で投入して 422 UNSUPPORTED_VERSION）はほかの結合テストに無く、戻しの側だけを外すにはメソッドを分ける必要があるため、段4で扱う）。
+- `DslAdminApiIT#accessControl`・`#restoreAndAppliedDownloadAccessControl` の未認証・管理者でない利用者の 10 本は、`DslAccessControlIT` の 10 本の API の表に含まれる。段3で `DslAdminApiIT` の側の2本のメソッドを消した（権限の表の `DslAccessControlIT` は決まりで必要なため残した）。
+- `DslLifecycleTest` と `DslAdminApiIT` は、操作ごとに同じ IN・OU の組が多い（例: `#noPreview` と `#discard` の 404、`#generateUnconfigured` と `#generateWithoutTargetDb`、`#applyUnreadablePreviewIs422` と `#unreadablePreviewShowAndApply`、`#restoreUnknownRevision` と `#restoreUnknown`）。IT は例外の変換と内部DB の状態を見るため価値があり、Unit の側を IT にまとめる候補（段3では残した）。
+- `DslManageRepositoryIT#deleteOlderThanNewest` と `DslAdminApiIT#historyLimit` は「履歴は 20 件まで」が重なる（どちらも IT）。API の側は 21 回の適用で時間がかかるため、件数の確かめをリポジトリにまとめる候補（段3では残した）。
+- そのほか段3で消した小さいもの: `TypeCategoryMappingTest` の `@CsvSource` の tinyint(4) の行（`#tinyintOneNeedsTheFullColumnType` の tinyint(10) と同じ枝）と、`#unknownTypes` の interval（geometry などと同じ最後の枝）。
 - 決まりで必要なテスト（3種類の対象DB の生成の IT-TC・権限の 401/403/200 の表・`DslSecretLeakIT`・性質ベースのテスト・Pg-IT・境界の構造の検査）は、消す候補ではなく「まとめる候補」として挙げています。
 
 ---
@@ -226,109 +227,106 @@
 ### TypeCategoryMapping.categorize（型の分類）：MySQL・MariaDB の型
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 | C25 | C26 | C27 | C28 | C29 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[型（情報スキーマの DATA_TYPE と COLUMN_TYPE）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ varchar・長さ 40・表記 varchar(40) | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ char・長さ 10 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ text |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ tinytext |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ mediumtext |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ longtext |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.7 | └ int |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.8 | └ bigint unsigned |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.9 | └ decimal(10,2) |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.10 | └ double |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.11 | └ tinyint・表記 tinyint(1) |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.12 | └ tinyint・表記 tinyint(1) unsigned |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.13 | └ tinyint・表記 tinyint |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.14 | └ tinyint・表記 tinyint(4) |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.15 | └ tinyint・表記 tinyint unsigned |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.16 | └ tinyint・表記なし（null） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.17 | └ bit(1) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.18 | └ bit(8) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.19 | └ date |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.20 | └ datetime(6) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.21 | └ timestamp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.22 | └ time |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.23 | └ json |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.24 | └ enum |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.25 | └ year |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.26 | └ tinyint・表記の前後に空白のある tinyint(1) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.27 | └ tinyint・表記 tinyint(10) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.28 | └ smallint・表記 tinyint(1)（型の名前が違う） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.29 | └ bit・精度も表記もなし |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[分類]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ SHORT_TEXT | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ LONG_TEXT |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ NUMBER |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
-| OU | OU-1.4 | └ BOOLEAN |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.5 | └ DATE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ DATETIME |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.7 | └ TIME |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.8 | └ UNSUPPORTED |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ | ◯ | ◯ |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 | C25 | C26 | C27 | C28 | C29 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[型（情報スキーマの DATA_TYPE と COLUMN_TYPE）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ varchar・長さ 40・表記 varchar(40) | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ char・長さ 10 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ text |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ tinytext |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ mediumtext |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ longtext |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.7 | └ int |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.8 | └ bigint unsigned |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.9 | └ decimal(10,2) |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.10 | └ double |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.11 | └ tinyint・表記 tinyint(1) |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.12 | └ tinyint・表記 tinyint(1) unsigned |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.13 | └ tinyint・表記 tinyint |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.15 | └ tinyint・表記 tinyint unsigned |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.16 | └ tinyint・表記なし（null） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.17 | └ bit(1) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.18 | └ bit(8) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.19 | └ date |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.20 | └ datetime(6) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.21 | └ timestamp |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.22 | └ time |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.23 | └ json |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.24 | └ enum |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.25 | └ year |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.26 | └ tinyint・表記の前後に空白のある tinyint(1) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.27 | └ tinyint・表記 tinyint(10) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.28 | └ smallint・表記 tinyint(1)（型の名前が違う） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.29 | └ bit・精度も表記もなし |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[分類]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ SHORT_TEXT | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ LONG_TEXT |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ NUMBER |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| OU | OU-1.4 | └ BOOLEAN |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.5 | └ DATE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ DATETIME |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.7 | └ TIME |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.8 | └ UNSUPPORTED |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ | ◯ | ◯ |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01〜C25: `TypeCategoryMappingTest#categoriesOfTheThreeDatabases`（`@CsvSource` の MySQL・MariaDB の 25 行。順に対応） [Unit]
+- C01〜C13・C15〜C25: `TypeCategoryMappingTest#categoriesOfTheThreeDatabases`（`@CsvSource` の MySQL・MariaDB の 24 行。順に対応） [Unit]
 - C26〜C29: `TypeCategoryMappingTest#tinyintOneNeedsTheFullColumnType`（4つの確かめ） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C13〜C16（tinyint で表記が tinyint(1) でない4つ）と C27 は同じ「tinyint(1) 以外の tinyint は NUMBER」。境界の別の値のため残してよいが、C13・C16 と C27 のどれかを減らせる（小さい）。
+- 消した: C14（表記 tinyint(4)。残す側は C27 の表記 tinyint(10)）。どちらも型の名前が tinyint で表記がある、表記が tinyint(1) の形に合わない同じ枝で NUMBER になる。C27 は tinyint(1 で始まる表記を真偽値にしない確かめも兼ねるため、C27 を残した。C13（括弧なし）・C15（unsigned）は表記の形が違う例、C16（表記なし）は表記が null の別の枝のため残した。
 - 重複候補: C11 と C26 は表記の前後の空白だけが違う（C26 は空白を除いて比べることを見る）。意図は別。
 - 重複候補（表をまたぐ）: 実際の対象DB から読んだ型の分類は、`AbstractDefaultDslGeneratorIT` の型の確かめ（実際の対象DB からの生成の表）と重なる。IT は情報スキーマの実際の値を見るため価値あり。
 
 ### TypeCategoryMapping.categorize（型の分類）：PostgreSQL の型・長さの境界・大文字小文字・知らない型
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 | C25 | C26 | C27 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[型（PostgreSQL は udt_name で、型の全体の表記なし）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ varchar・長さ 255 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ varchar・長さなし |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ bpchar・長さ 1 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ int2 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ int4 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ int8 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.7 | └ numeric |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.8 | └ float4 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.9 | └ float8 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.10 | └ bool |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.11 | └ bit・長さ 1 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.12 | └ timestamptz |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.13 | └ timetz |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.14 | └ uuid |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.15 | └ bytea |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.16 | └ jsonb |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.17 | └ varchar・長さ 255（境界） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.18 | └ varchar・長さ 256 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.19 | └ char・長さ 0 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.20 | └ 大文字の VARCHAR |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.21 | └ 大文字小文字の混ざった Int4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.22 | └ 大文字の TINYINT・表記 TINYINT(1) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.23 | └ 大文字の BOOLEAN |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.24 | └ 大文字小文字の混ざった TimeStampTz |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.25 | └ 知らない型（geometry） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.26 | └ 利用者の定義の型の名前 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.27 | └ interval |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[分類]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ SHORT_TEXT | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ LONG_TEXT |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ NUMBER |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.4 | └ BOOLEAN |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |
-| OU | OU-1.5 | └ DATE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ DATETIME |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.7 | └ TIME |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.8 | └ UNSUPPORTED |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 | C25 | C26 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[型（PostgreSQL は udt_name で、型の全体の表記なし）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ varchar・長さなし | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ bpchar・長さ 1 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ int2 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ int4 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ int8 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.7 | └ numeric |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.8 | └ float4 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.9 | └ float8 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.10 | └ bool |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.11 | └ bit・長さ 1 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.12 | └ timestamptz |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.13 | └ timetz |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.14 | └ uuid |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.15 | └ bytea |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.16 | └ jsonb |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.17 | └ varchar・長さ 255（境界） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.18 | └ varchar・長さ 256 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.19 | └ char・長さ 0 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.20 | └ 大文字の VARCHAR |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.21 | └ 大文字小文字の混ざった Int4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.22 | └ 大文字の TINYINT・表記 TINYINT(1) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.23 | └ 大文字の BOOLEAN |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.24 | └ 大文字小文字の混ざった TimeStampTz |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.25 | └ 知らない型（geometry） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.26 | └ 利用者の定義の型の名前 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[分類]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ SHORT_TEXT |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-1.2 | └ LONG_TEXT | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ NUMBER |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.4 | └ BOOLEAN |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
+| OU | OU-1.5 | └ DATE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ DATETIME |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.7 | └ TIME |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.8 | └ UNSUPPORTED |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
-- C01〜C16: `TypeCategoryMappingTest#categoriesOfTheThreeDatabases`（`@CsvSource` の PostgreSQL の 16 行。順に対応） [Unit]
+- C02〜C16: `TypeCategoryMappingTest#categoriesOfTheThreeDatabases`（`@CsvSource` の PostgreSQL の 15 行。順に対応） [Unit]
 - C17〜C19: `TypeCategoryMappingTest#boundaryOfTheLength`（3つの確かめ） [Unit]
 - C20〜C24: `TypeCategoryMappingTest#caseInsensitive`（5つの確かめ） [Unit]
-- C25〜C27: `TypeCategoryMappingTest#unknownTypes`（3つの確かめ） [Unit]
+- C25・C26: `TypeCategoryMappingTest#unknownTypes`（2つの確かめ） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01（varchar・長さ 255）と C17（同じ値）は IN と OU が完全に同じ（同じクラスの別メソッド）。どちらかは消す候補。
-- 重複候補: C25〜C27（知らない型）は同じ OU で値の種類だけが違う。C14〜C16（uuid・bytea・jsonb）とも同じ OU。代表を減らせる（小さい）。
+- 消した: C01（`@CsvSource` の varchar・長さ 255 の行。残す側は C17）。C17 は同じ値を、境目の 256（C18）と対で確かめる。
+- 消した: C27（interval。残す側は C25 の geometry と C26 の利用者の定義の型）。どれも、どの分類の名前とも一致しない最後の枝で UNSUPPORTED になる。C14〜C16（uuid・bytea・jsonb）は、`@CsvSource` の PostgreSQL の型の並びの一部として残した。
 
 ### TypeCategoryMapping.defaults（分類ごとの初期値）
 
@@ -417,7 +415,7 @@
 - C10: `DslYamlWriterTest#noAliasesForSharedValues` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補（表をまたぐ）: C02 は `TargetSchemaDslGeneratorTest#emptySchema`（生成の口の表の C05）と、実際の対象DB の `AbstractDefaultDslGeneratorIT#emptySchema`（同 C14〜C16）と「表の無いスキーマは空の DSL で検証を通る」が重なる。C02 は本文をバイト単位で見る点が強い。生成の口の Unit（C05）は C02 と層も同じで、C02 にまとめる候補。IT は実際の情報スキーマを読むため価値あり。
+- 重複候補（表をまたぐ）: C02 は `TargetSchemaDslGeneratorTest#emptySchema`（生成の口の表の C05）と、実際の対象DB の `AbstractDefaultDslGeneratorIT#emptySchema`（同 C14〜C16）と「表の無いスキーマは空の DSL で検証を通る」が重なっていた。段3で、C02 を残す側として C05 と C14〜C16 を消した（生成の口の表のメモを参照）。
 - 重複候補（表をまたぐ）: C05 は `AbstractDefaultDslGeneratorIT#deterministicAndWithoutConnectionValues`（生成の口の表の C11〜C13）と「接続の値を書かない」が重なる。IT は実際のアカウント・番号・PostgreSQL の database の名前を見るため価値あり。
 - 重複候補（表をまたぐ）: C08（同じ写しから同じバイト列）は、`AbstractDefaultDslGeneratorIT#deterministicAndWithoutConnectionValues` の2回の生成の比較と重なる（Prop と IT-TC）。
 - 重複候補: C01 の「CR・タグ・アンカーが無い」は C10 と、書き出しの表の C18 と重なる。小さい。
@@ -562,7 +560,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C20（geometry）と C28（json の主キー）は「対応しない型は検索なし・一覧に出さない」が重なる。C28 は主キーでも EQUALS にしない読み方（依頼者の確かめ）の裏付けのため残す。
-- 重複候補（表をまたぐ）: C20 は `TargetSchemaDslGeneratorTest#unknownTypes`（生成の口の表の C06）と同じ「知らない型は TEXT で検索なし」。同じ層（Unit）で、生成の口の側は生成が止まらないことだけが追加の価値。C06 を減らす候補。
+- 重複候補（表をまたぐ）: C20 は `TargetSchemaDslGeneratorTest#unknownTypes`（生成の口の表の C06）と同じ「知らない型は TEXT で検索なし」だった。段3で、C20 を残す側として生成の口の表の C06 を消した。
 - 重複候補（表をまたぐ）: C01・C02・C06・C07・C21・C22〜C24 は、`AbstractDefaultDslGeneratorIT#generatesFromTheRealSchema`（生成の口の表の C08〜C10）の確かめと重なる（3つの対象DB）。IT は実際の情報スキーマの値（DATA_TYPE・udt_name・既定値・コメント）を通すため価値あり。
 - 重複候補（表をまたぐ）: 型の分類そのもの（C12・C21 の部品）は TypeCategoryMapping の表と重なる。Builder の側は分類の結果を DSL に書く確かめのため別。
 
@@ -602,74 +600,68 @@
 ### TargetSchemaDslGenerator.generate（既定の DSL の生成の口）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[読み取りの口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 対象DB の設定が無い（差し替え） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 対象DB が使えない（UnavailableReason のすべての理由。差し替え） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 写しを返す（差し替え） |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.4 | └ 実際の対象DB を、読み取りの権限だけのアカウントで情報スキーマから読む |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| IN | IN-2 | **[写しの中身]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 主キーとコメントのある表1つ |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.2 | └ 表が無い |  |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
-| IN | IN-2.3 | └ 知らない型のカラム（geometry・jsonb） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 本文が上限（10MB）を超える大きさ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 見本の表・ビュー・外部キー・コメント・記号を含む名前とコメント（実際の対象DB に作る） |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-3 | **[書き出し]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ U2 の検証を通らない本文を書く（差し替え。本文に値を含む） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4 | **[そのほか]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ ログの DEBUG を有効にする |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-4.2 | └ 同じ写しから2回生成する |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-4.3 | └ Generated の値を作り、渡した配列と返した配列を外で書き換え、ほかの値と比べる |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-4.4 | └ Generated の本文・ハッシュ、TargetUnavailable の理由が null |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ TargetUnconfigured | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ TargetUnavailable（同じ理由） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ Generated |  |  | ◯ |  | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| OU | OU-1.4 | └ IllegalStateException（文言に表の名前・スキーマの名前・本文の値を含まない） |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[呼び出し]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 読み取りの目的は GENERATE | ◯ |  | ◯ |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ U2 の読み込みを呼ばない | ◯ | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ U2 の読み込みを1回だけ呼ぶ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[本文]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 組み立てと書き出しの結果と同じバイト列で、ハッシュは U2 のハッシュと一致する |  |  | ◯ |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ スキーマの名前を schemas のキーとメニューの組に書く |  |  | ◯ |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-3.3 | └ 空の DSL で検証を通る |  |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
-| OU | OU-3.4 | └ 知らない型は TEXT・検索なしにして生成を続ける |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.5 | └ 2回の生成で同じバイト列 |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-3.6 | └ 接続の値（アカウント・パスワード・番号・jdbc・PostgreSQL の database の名前）を書かない |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-4 | **[実際の対象DB からの読み戻し（3つの製品で共通）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ version 2・スキーマの名前と表示名・メニューと表の順（大文字小文字を区別しない） |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.2 | └ 表とカラムの表示名（コメント・記号を含むコメント） |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.3 | └ 型の分類と部品・検索・検証（長さ 300 は長い文字列・既定値のある NOT NULL は検証なし・time は EQUALS） |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.4 | └ 外部キーは REFERENCE の select・ビューはキーなし・記号を含む名前の表とカラムを読める |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.5 | └ 製品ごとの型（MySQL・MariaDB は tinyint(1) と bit(1) が真偽値・tinyint は数値・型の名前は DATA_TYPE / PostgreSQL は bool・timestamptz・bit は分類しない） |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-5 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.1 | └ WARN に誤りの種類と件数の鍵だけ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.2 | └ DEBUG に表の数・バイト数・時間の内訳の鍵だけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-5.3 | └ ログに本文の値・表の名前・コメント・スキーマの名前が出ない |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-6 | **[値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-6.1 | └ 写しを持ち外の書き換えが及ばない・本文とハッシュで比べる・toString はバイト数だけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-6.2 | └ NullPointerException |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C17 | C18 | C19 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[読み取りの口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 対象DB の設定が無い（差し替え） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 対象DB が使えない（UnavailableReason のすべての理由。差し替え） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 写しを返す（差し替え） |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.4 | └ 実際の対象DB を、読み取りの権限だけのアカウントで情報スキーマから読む |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-2 | **[写しの中身]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 主キーとコメントのある表1つ |  |  | ◯ |  | ◯ |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.4 | └ 本文が上限（10MB）を超える大きさ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 見本の表・ビュー・外部キー・コメント・記号を含む名前とコメント（実際の対象DB に作る） |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-3 | **[書き出し]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ U2 の検証を通らない本文を書く（差し替え。本文に値を含む） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-4 | **[そのほか]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ ログの DEBUG を有効にする |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-4.2 | └ 同じ写しから2回生成する |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-4.3 | └ Generated の値を作り、渡した配列と返した配列を外で書き換え、ほかの値と比べる |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-4.4 | └ Generated の本文・ハッシュ、TargetUnavailable の理由が null |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ TargetUnconfigured | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ TargetUnavailable（同じ理由） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ Generated |  |  | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-1.4 | └ IllegalStateException（文言に表の名前・スキーマの名前・本文の値を含まない） |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[呼び出し]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 読み取りの目的は GENERATE | ◯ |  | ◯ |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-2.2 | └ U2 の読み込みを呼ばない | ◯ | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ U2 の読み込みを1回だけ呼ぶ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3 | **[本文]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 組み立てと書き出しの結果と同じバイト列で、ハッシュは U2 のハッシュと一致する |  |  | ◯ |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-3.2 | └ スキーマの名前を schemas のキーとメニューの組に書く |  |  | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-3.5 | └ 2回の生成で同じバイト列 |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-3.6 | └ 接続の値（アカウント・パスワード・番号・jdbc・PostgreSQL の database の名前）を書かない |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-4 | **[実際の対象DB からの読み戻し（3つの製品で共通）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ version 2・スキーマの名前と表示名・メニューと表の順（大文字小文字を区別しない） |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-4.2 | └ 表とカラムの表示名（コメント・記号を含むコメント） |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-4.3 | └ 型の分類と部品・検索・検証（長さ 300 は長い文字列・既定値のある NOT NULL は検証なし・time は EQUALS） |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-4.4 | └ 外部キーは REFERENCE の select・ビューはキーなし・記号を含む名前の表とカラムを読める |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-4.5 | └ 製品ごとの型（MySQL・MariaDB は tinyint(1) と bit(1) が真偽値・tinyint は数値・型の名前は DATA_TYPE / PostgreSQL は bool・timestamptz・bit は分類しない） |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-5 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5.1 | └ WARN に誤りの種類と件数の鍵だけ |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-5.2 | └ DEBUG に表の数・バイト数・時間の内訳の鍵だけ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-5.3 | └ ログに本文の値・表の名前・コメント・スキーマの名前が出ない |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-6 | **[値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-6.1 | └ 写しを持ち外の書き換えが及ばない・本文とハッシュで比べる・toString はバイト数だけ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-6.2 | └ NullPointerException |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `TargetSchemaDslGeneratorTest#unconfigured` [Unit]
 - C02: `TargetSchemaDslGeneratorTest#unavailable`（`@EnumSource` のすべての理由。理由ごとに同じ確かめのため1列にまとめた） [Unit]
 - C03: `TargetSchemaDslGeneratorTest#generated` [Unit]
 - C04: `TargetSchemaDslGeneratorTest#overTheSizeLimit` [Unit]
-- C05: `TargetSchemaDslGeneratorTest#emptySchema` [Unit]
-- C06: `TargetSchemaDslGeneratorTest#unknownTypes` [Unit]
 - C07: `TargetSchemaDslGeneratorTest#invalidBody` [Unit]
 - C08〜C10: `AbstractDefaultDslGeneratorIT#generatesFromTheRealSchema`（`DefaultDslGeneratorMysqlIT`・`DefaultDslGeneratorMariadbIT`・`DefaultDslGeneratorPostgresIT`） [IT-TC]（MySQL・MariaDB・PostgreSQL）
 - C11〜C13: `AbstractDefaultDslGeneratorIT#deterministicAndWithoutConnectionValues`（同じ3つの子のクラス。PostgreSQL では database の名前も確かめる） [IT-TC]（MySQL・MariaDB・PostgreSQL）
-- C14〜C16: `AbstractDefaultDslGeneratorIT#emptySchema`（同じ3つの子のクラス） [IT-TC]（MySQL・MariaDB・PostgreSQL）
 - C17: `TargetSchemaDslGeneratorTest#breakdownLog` [Unit]
 - C18・C19: `TargetSchemaDslGeneratorTest#generatedValue`（値の確かめと、null の拒否） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05 と C14〜C16 は IN の「表が無い」と OU が同じ（Unit と IT-TC）。IT は実際の空のスキーマを読み取りの権限だけで読むため価値あり。C05 は組み立ての表の `DslTreeBuilderTest#emptySchema`（全体の形の表の C02）と同じ層で同じ確かめのため、消す候補。
-- 重複候補: C06 は `DslTreeBuilderTest#initialSettings` の geometry（カラムの設定の表の C20）と同じ。生成の口の側は C03 などと同じ流れのため、消す候補（小さい）。
-- 重複候補: C08〜C10・C11〜C13・C14〜C16 は、同じ確かめを製品ごとに流す（抽象クラスの共通の確かめ）。対象DB の結合テストを実際の3種類の DB で行う決まり（Mandated）のため、消す候補にしない。
+- 消した: C05（`TargetSchemaDslGeneratorTest#emptySchema`。残す側は全体の形の表の C02 の `DslTreeBuilderTest#emptySchema` と、この表の C03）。生成の口は表の有無で分かれず、写しを返す読み取りの口から組み立て・書き出し・検証へ進む流れは C03 と同じ。表の無い写しの本文と検証は C02 がバイト単位で確かめる。
+- 消した: C14〜C16（`AbstractDefaultDslGeneratorIT#emptySchema` の3つの製品）。残す側は C02（`DslTreeBuilderTest#emptySchema`）と、`docs/pcl/backend/targetdb.md` の SchemaQueries の表の空のスキーマの列（`AbstractSchemaQueriesIT#emptySchema`。3つの製品で、表の無いスキーマを空の写しとして読む）。空の写しから空の DSL を作って検証を通ることは製品に依らず、実際の DB から空の写しを読むことは targetdb の側が製品ごとに確かめる。表が無いため、読み取りの権限だけのアカウントで読んでも結果は変わらない。
+- 消した: C06（`TargetSchemaDslGeneratorTest#unknownTypes`。残す側はカラムの設定の表の C20 の `DslTreeBuilderTest#initialSettings` の geometry と、この表の C03）。知らない型（geometry・jsonb）はどちらも型の分類の最後の枝で UNSUPPORTED になり、同じ初期値（TEXT・検索なし）を C20 が確かめる。生成の口の流れは C03 と同じ。
+- 重複候補: C08〜C10・C11〜C13 は、同じ確かめを製品ごとに流す（抽象クラスの共通の確かめ）。どちらも製品ごとの情報スキーマの読み手を通すため、対象DB の結合テストを実際の3種類の DB で行う決まり（Mandated）に従い、消す候補にしない。
 - C03 の「スキーマの名前を schemas とメニューの組に書く」は C11〜C13 と重なる（Unit と IT-TC）。
 - C18 は `DslManageDomainTest#content`（DslContent の表の C01・C02）と同じ形の値の確かめ（型は別）。
 - 対象DB の値を DSL・ログに出さない決まり（Forbidden）の裏付けとして、C04・C07・C11〜C13・C17 は消す候補にしない。
@@ -1059,70 +1051,62 @@
 ### 未認証の要求
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[API]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ GET /status | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.2 | └ GET /preview |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ POST /preview |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.4 | └ DELETE /preview |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ POST /preview/generate |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ GET /preview/download |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.7 | └ POST /apply |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.8 | └ GET /applied/download |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
-| IN | IN-1.9 | └ GET /history |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.10 | └ POST /history/{revisionId}/restore |  |  |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |
-| IN | IN-2 | **[前の状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 適用した版1つと別のプレビュー1つ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ |
-| IN | IN-2.2 | └ 何も無い |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 401 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1.2 | └ 内部DB のプレビューと履歴の中身が変わらない | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-1.3 | └ DSL の監査の行が増えない | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-1.4 | └ プレビューの行の数が変わらない（0 のまま） |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[API]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ GET /status | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ GET /preview |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ POST /preview |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ DELETE /preview |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.5 | └ POST /preview/generate |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.6 | └ GET /preview/download |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.7 | └ POST /apply |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.8 | └ GET /applied/download |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.9 | └ GET /history |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.10 | └ POST /history/{revisionId}/restore |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[前の状態]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 適用した版1つと別のプレビュー1つ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 401 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1.2 | └ 内部DB のプレビューと履歴の中身が変わらない | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1.3 | └ DSL の監査の行が増えない | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01〜C10: `DslAccessControlIT#anonymousIsRejected`（`@MethodSource("endpoints")` の 10 本。順に対応） [IT]
-- C11〜C13: `DslAdminApiIT#accessControl`（未認証の3本。プレビューの行の数は最後にまとめて確かめる） [IT]
-- C14・C15: `DslAdminApiIT#restoreAndAppliedDownloadAccessControl`（未認証の2本） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C11〜C15 は C01・C03・C07・C10・C08 と同じ API・同じ 401 で、C01〜C10 のほうが状態と監査まで見る（同じ層・別のクラス）。権限ごとの 401・403・200 の表は決まり（Testing Posture の共通の形）で必要なため、消す候補ではなく `DslAdminApiIT` の側の5本を `DslAccessControlIT` にまとめる候補。
+- 消した: C11〜C15（`DslAdminApiIT#accessControl`・`#restoreAndAppliedDownloadAccessControl` の未認証の5本。残す側は C01・C03・C07・C10・C08）。認証は要求を受ける前に断るため前の状態に依らず、C01〜C10 が同じ API の 401 と、プレビューと履歴の中身が変わらないこと（プレビューの行の数を含む）まで確かめる。権限ごとの表（`DslAccessControlIT`）は決まりで必要なため残した。
 - 投入の表の C16（`DslAdminApiIT#otherLimitsAndAnonymous` の未認証の大きな投入）も、POST /preview の 401 を本文を読む前に返すことを確かめる。
 
 ### 管理の権限の無い利用者の要求
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[API]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ GET /status | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.2 | └ GET /preview |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ POST /preview |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.4 | └ DELETE /preview |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ POST /preview/generate |  |  |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.6 | └ GET /preview/download |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.7 | └ POST /apply |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.8 | └ GET /applied/download |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
-| IN | IN-1.9 | └ GET /history |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.10 | └ POST /history/{revisionId}/restore |  |  |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |
-| IN | IN-2 | **[前の状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 適用した版1つと別のプレビュー1つ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ |
-| IN | IN-2.2 | └ 何も無い |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 403 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1.2 | └ code が ACCESS_DENIED | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-1.3 | └ アクセス拒否（NOT_ADMIN・要求のパス）の監査が1件増える | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-1.4 | └ 内部DB のプレビューと履歴の中身が変わらず、DSL の監査の行が増えない | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-1.5 | └ プレビューの行の数が変わらない |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[API]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ GET /status | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ GET /preview |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ POST /preview |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ DELETE /preview |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.5 | └ POST /preview/generate |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.6 | └ GET /preview/download |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.7 | └ POST /apply |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.8 | └ GET /applied/download |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.9 | └ GET /history |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.10 | └ POST /history/{revisionId}/restore |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[前の状態]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 適用した版1つと別のプレビュー1つ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 403 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1.2 | └ code が ACCESS_DENIED | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1.3 | └ アクセス拒否（NOT_ADMIN・要求のパス）の監査が1件増える | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1.4 | └ 内部DB のプレビューと履歴の中身が変わらず、DSL の監査の行が増えない | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01〜C10: `DslAccessControlIT#memberIsRejectedAndAudited`（`@MethodSource("endpoints")` の 10 本。順に対応） [IT]
-- C11〜C13: `DslAdminApiIT#accessControl`（管理者でない利用者の3本） [IT]
-- C14・C15: `DslAdminApiIT#restoreAndAppliedDownloadAccessControl`（管理者でない利用者の2本） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C11〜C15 は C01・C03・C05・C10・C08 と同じ API・同じ 403 で、C01〜C10 のほうが code・アクセス拒否の監査・状態まで見る。決まりで必要な表のため、`DslAdminApiIT` の側の5本を `DslAccessControlIT` にまとめる候補。
+- 消した: C11〜C15（`DslAdminApiIT#accessControl`・`#restoreAndAppliedDownloadAccessControl` の管理者でない利用者の5本。残す側は C01・C03・C05・C10・C08）。管理の権限の判定は前の状態に依らず、C01〜C10 が同じ API の 403 と、code・アクセス拒否の監査・状態が変わらないことまで確かめる。
 - [要確認: 「要る権限だけを欠く利用者」（Testing Posture の共通の形）として、管理の権限だけを欠き、ほかの権限を持つ利用者を使っているか。`AdminTestUsers#createNonAdmin` の作る利用者の権限による]
 
 ### 管理者の要求
@@ -1653,34 +1637,31 @@
 ### 構造の決まり（dslmanage と dslmanage.generate の境界）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[検査の対象（本体のクラス）]** |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ dslmanage.generate のクラス | ◯ | ◯ | ◯ |  |  |  |  |
-| IN | IN-1.2 | └ dslmanage のクラス |  |  |  |  | ◯ | ◯ |  |
-| IN | IN-1.3 | └ dslmanage.web のクラス |  |  |  | ◯ |  |  |  |
-| IN | IN-1.4 | └ common と config のクラス |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[依存の向き]** |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ アプリのパッケージのうち、自分と targetdb・dsl の service と domain だけに依存する | ◯ |  |  |  |  |  |  |
-| OU | OU-1.2 | └ targetdb の config・repository と、dsl の parse・validate に依存しない | ◯ |  |  |  |  | ◯ |  |
-| OU | OU-1.3 | └ dslmanage.repository に依存しない |  |  |  | ◯ |  |  |  |
-| OU | OU-1.4 | └ dslmanage と dsl に依存しない |  |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[層とデータベース]** |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ generate の下に下位のパッケージが無く（web・repository を持たない）、web・repository の層・JDBC・JPA・トランザクションの部品に依存しない |  | ◯ |  |  |  |  |  |
-| OU | OU-2.2 | └ Transactional（2種類）はクラスにもメソッドにも dslmanage.service の外で付かない |  |  |  |  | ◯ |  |  |
-| OU | OU-3 | **[YAML の部品]** |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ SnakeYAML の型を作る部品・Jackson の YAML・snakeyaml-engine と、読み込みの口を持つ Yaml を使わない |  |  | ◯ |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 | C06 | C07 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[検査の対象（本体のクラス）]** |  |  |  |  |  |  |
+| IN | IN-1.1 | └ dslmanage.generate のクラス | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-1.2 | └ dslmanage のクラス |  |  |  | ◯ | ◯ |  |
+| IN | IN-1.4 | └ common と config のクラス |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[依存の向き]** |  |  |  |  |  |  |
+| OU | OU-1.1 | └ アプリのパッケージのうち、自分と targetdb・dsl の service と domain だけに依存する | ◯ |  |  |  |  |  |
+| OU | OU-1.2 | └ targetdb の config・repository と、dsl の parse・validate に依存しない | ◯ |  |  |  | ◯ |  |
+| OU | OU-1.4 | └ dslmanage と dsl に依存しない |  |  |  |  |  | ◯ |
+| OU | OU-2 | **[層とデータベース]** |  |  |  |  |  |  |
+| OU | OU-2.1 | └ generate の下に下位のパッケージが無く（web・repository を持たない）、web・repository の層・JDBC・JPA・トランザクションの部品に依存しない |  | ◯ |  |  |  |  |
+| OU | OU-2.2 | └ Transactional（2種類）はクラスにもメソッドにも dslmanage.service の外で付かない |  |  |  | ◯ |  |  |
+| OU | OU-3 | **[YAML の部品]** |  |  |  |  |  |  |
+| OU | OU-3.1 | └ SnakeYAML の型を作る部品・Jackson の YAML・snakeyaml-engine と、読み込みの口を持つ Yaml を使わない |  |  | ◯ |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `DslManageGenerateBoundaryArchitectureTest#onlyServiceAndDomainOfU1AndU2` [Arch]
 - C02: `DslManageGenerateBoundaryArchitectureTest#noWebRepositoryOrDatabase` [Arch]
 - C03: `DslManageGenerateBoundaryArchitectureTest#noYamlTypeConstruction` [Arch]
-- C04: `DslManageBoundaryArchitectureTest#webDoesNotUseRepository` [Arch]
 - C05: `DslManageBoundaryArchitectureTest#transactionsOnlyInService` [Arch]
 - C06: `DslManageBoundaryArchitectureTest#onlyPublicPartsOfU1AndU2` [Arch]
 - C07: `DslManageBoundaryArchitectureTest#commonWebDoesNotKnowDslManage` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 の後半（targetdb の config・repository と dsl の parse・validate に依存しない）は、C06（dslmanage の全体に同じ決まり）に含まれる。generate は dslmanage の下にあるため、C01 の後半は C06 にまとめる候補（同じ層。小さい）。C01 の前半（使ってよい先を service と domain に限る）は C06 より強い決まりのため残す。
-- 重複候補: C04 の「web が repository を使わない」は、全体の `ArchitectureTest` の層の決まり（画面入出力の層が DB アクセスの層を直接呼ばない）と重なる可能性がある（`[要確認: 全体の ArchitectureTest の決まりの範囲]`）。機能ごとの境界テストは決まりで足すものとされているため、消す候補にしない。
+- 消した: C04 `DslManageBoundaryArchitectureTest#webDoesNotUseRepository`（段3）。全体の `ArchitectureTest#webDoesNotUseRepository`（`..web..` は `..repository..` に依存しない）に完全に含まれるため（依頼者の承認の範囲。構造の検査の全体は `docs/pcl/backend/architecture.md`）。
 

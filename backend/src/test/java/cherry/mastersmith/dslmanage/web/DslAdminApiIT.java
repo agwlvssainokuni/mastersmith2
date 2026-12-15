@@ -50,6 +50,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /**
  * DSL の管理の API の結合テスト（契約 C6。組み込みの H2、対象DB は設定しない）。投入・表示・破棄・ダウンロード・適用・履歴・本文の
  * 上限・監査・ログと、履歴からの戻し・適用中のダウンロード（B5）を、実際の番号で待ち受けるアプリへ HTTP で送って確かめる。
+ * 未認証の 401・管理者でない利用者の 403 は、10 本の API の表として {@link DslAccessControlIT} が確かめる。
  */
 @AdminAccessSpringBootTest
 class DslAdminApiIT {
@@ -140,23 +141,6 @@ class DslAdminApiIT {
                 .containsEntry("prunedMenuItems", 0);
         assertThat(history.statusCode()).isEqualTo(200);
         assertThat(DslApi.jsonList(history)).isEmpty();
-    }
-
-    @Test
-    @DisplayName("without a token the DSL APIs return 401, and a non-admin gets 403")
-    void accessControl() {
-        DslApi anonymous = new DslApi(port, null);
-        DslApi member = new DslApi(port, users.accessToken(users.createNonAdmin()));
-
-        assertThat(anonymous.get("/status").statusCode()).isEqualTo(401);
-        assertThat(anonymous.submit(sample("t"), "PASTE").statusCode()).isEqualTo(401);
-        assertThat(anonymous.apply("00000000-0000-0000-0000-000000000000").statusCode())
-                .isEqualTo(401);
-        assertThat(member.get("/status").statusCode()).isEqualTo(403);
-        assertThat(member.submit(sample("t"), "PASTE").statusCode()).isEqualTo(403);
-        assertThat(member.generate().statusCode()).isEqualTo(403);
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM dsl_previews", Integer.class))
-                .isZero();
     }
 
     @Test
@@ -621,23 +605,6 @@ class DslAdminApiIT {
         assertThat(dslReader.hash(download.body()))
                 .isEqualTo(map(DslApi.json(api.get("/status")).get("applied")).get("dslHash"));
         assertThat(new String(download.body(), StandardCharsets.UTF_8)).doesNotContain("jdbc");
-    }
-
-    @Test
-    @DisplayName("restore and the applied download return 401 without a token and 403 for a non-admin")
-    void restoreAndAppliedDownloadAccessControl() {
-        api.apply(api.submitOk(sample("t")));
-        String revisionId = revisionIdOf(dslReader.hash(sample("t")));
-        DslApi anonymous = new DslApi(port, null);
-        DslApi member = new DslApi(port, users.accessToken(users.createNonAdmin()));
-        int previewsBefore = jdbc.queryForObject("SELECT COUNT(*) FROM dsl_previews", Integer.class);
-
-        assertThat(anonymous.restore(revisionId).statusCode()).isEqualTo(401);
-        assertThat(anonymous.getBytes("/applied/download").statusCode()).isEqualTo(401);
-        assertThat(member.restore(revisionId).statusCode()).isEqualTo(403);
-        assertThat(member.getBytes("/applied/download").statusCode()).isEqualTo(403);
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM dsl_previews", Integer.class))
-                .isEqualTo(previewsBefore);
     }
 
     @Test

@@ -18,7 +18,6 @@ package cherry.mastersmith.access.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.access.domain.AccessProblemTypes;
-import cherry.mastersmith.common.error.domain.ProblemType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -26,14 +25,7 @@ class AccessProblemTypeCatalogTest {
 
     private final AccessProblemTypeCatalog catalog = new AccessProblemTypeCatalog();
 
-    @Test
-    @DisplayName("the catalog offers the two problem types of U3 to the startup collection of U1")
-    void offersBothProblemTypes() {
-        assertThat(catalog.problemTypes())
-                .extracting(ProblemType::code)
-                .containsExactly("ACCESS_DENIED", "REQUEST_REJECTED");
-    }
-
+    // 2つの code の順は、AccessProblemTypesTest#codesAndStatuses（all() の順）とこの同じ定義の確かめで言い切れる。
     @Test
     @DisplayName("the catalog returns the same definitions as the problem type holder")
     void sameAsHolder() {

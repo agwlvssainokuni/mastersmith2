@@ -30,7 +30,7 @@
 3. 書き出しの保存の名前（`safeFileName`）（11 列）
 4. 変わる点のページ送り（`changePaging`）（9 列）
 5. 誤りの理由の文言の鍵（`reasonMessage`）（8 列）
-6. 失敗の文言の鍵（`failureMessage`）（13 列）
+6. 失敗の文言の鍵（`failureMessage`）（12 列）
 7. 権限の受け渡しの API（`roleTransferApi`）（15 列）
 8. 権限の受け渡しの状態と操作（`useRoleTransfer`）（16 列）
 9. ファイルの選択（`TransferFilePicker`）（5 列）
@@ -41,7 +41,7 @@
 
 ## 重複候補の要約
 
-- 全体で 13 枚の表・120 列。重複が疑われる列の組は 14 組（ほとんどが、純粋な関数・状態・画面の層をまたいで同じ条件を確かめる組）。
+- 全体で 13 枚の表・119 列（重複を消す前は 120 列）。重複が疑われる列の組は 14 組（ほとんどが、純粋な関数・状態・画面の層をまたいで同じ条件を確かめる組）。段3で消したのは `failureMessage` の C04（同じ層で C09 に含まれる）の1列。状態（`useRoleTransfer`）と画面（`RoleTransferPage`）の層をまたぐ組は、状態の層が段階や内部の値（`fileInfo`・`confirmOpen` など）を直に確かめ、上限を超えたファイルでは画面で押せない確かめの操作を状態の側だけが呼んで守りを確かめるなど、確かめる道が違うため残した。
 - 目立つもの:
   - 上限の境界（5,242,880 バイトは通し、1 バイト超えは送らない）を `transferLimits#sends a file of exactly the limit ...`・`useRoleTransfer#accepts a file of exactly 5,242,880 bytes ...`・`RoleTransferPage#refuses a file over the limit without sending it` の3層で確かめる。1 バイト超えで送らない組は、状態の層と画面の層で IN・OU が同じ。
   - STALE の扱い（ファイルの選択を残し、結果を消す）を `useRoleTransfer#keeps the file selection on STALE ...` と `RoleTransferPage#keeps the file selection on STALE ...` が同じ組で確かめる。画面は文言と押せるボタンを足すだけ。
@@ -225,42 +225,42 @@
 ### 失敗の文言の鍵（`failureMessage`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[応答の code]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 409 `ROLE_TRANSFER_STALE` | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.2 | └ 409 `DSL_NOT_APPLIED` |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.3 | └ 409 `ROLE_NO_CHANGE` |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.4 | └ 409 `ROLE_BUSY` |   |   |   | ◯ |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-1.5 | └ 400 `ROLE_TRANSFER_INVALID` |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-1.6 | └ 413 `PAYLOAD_TOO_LARGE` |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-1.7 | └ 413（code なし） |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-1.8 | └ 415 `UNSUPPORTED_MEDIA_TYPE` |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-1.9 | └ 409 で知らない code（他の機能の `GROUP_BUSY`） |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-1.10 | └ 500（code なし） |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-2 | **[応答のほかの項目]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ detail・title に目印の文字 |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-3 | **[応答でない]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 通信の誤り |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-3.2 | └ null |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-1 | **[文言の鍵]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ `roletransfer.stale` | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ `roletransfer.noDsl` |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ `roletransfer.noChange` |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.4 | └ `roletransfer.busy`（detail・title で変わらない） |   |   |   | ◯ |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-1.5 | └ `roletransfer.invalid.summary` |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-1.6 | └ `roletransfer.file.tooLarge` |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |
-| OU | OU-1.7 | └ 汎用の鍵 |   |   |   |   |   |   |   | ◯ |   | ◯ | ◯ | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[応答の code]** |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 409 `ROLE_TRANSFER_STALE` | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.2 | └ 409 `DSL_NOT_APPLIED` |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.3 | └ 409 `ROLE_NO_CHANGE` |   |   | ◯ |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.4 | └ 409 `ROLE_BUSY` |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-1.5 | └ 400 `ROLE_TRANSFER_INVALID` |   |   |   | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-1.6 | └ 413 `PAYLOAD_TOO_LARGE` |   |   |   |   | ◯ |   |   |   |   |   |   |   |
+| IN | IN-1.7 | └ 413（code なし） |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-1.8 | └ 415 `UNSUPPORTED_MEDIA_TYPE` |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| IN | IN-1.9 | └ 409 で知らない code（他の機能の `GROUP_BUSY`） |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-1.10 | └ 500（code なし） |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-2 | **[応答のほかの項目]** |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ detail・title に目印の文字 |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-3 | **[応答でない]** |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 通信の誤り |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-3.2 | └ null |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-1 | **[文言の鍵]** |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ `roletransfer.stale` | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ `roletransfer.noDsl` |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.3 | └ `roletransfer.noChange` |   |   | ◯ |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.4 | └ `roletransfer.busy`（detail・title で変わらない） |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-1.5 | └ `roletransfer.invalid.summary` |   |   |   | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-1.6 | └ `roletransfer.file.tooLarge` |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |
+| OU | OU-1.7 | └ 汎用の鍵 |   |   |   |   |   |   | ◯ |   | ◯ | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
-- C01〜C06: `roletransfer failureMessage#chooses the message by the code` [UI] — code ごとに列を分けた
+- C01〜C06（C04 を除く）: `roletransfer failureMessage#chooses the message by the code` [UI] — code ごとに列を分けた。`ROLE_BUSY` の確かめ（元の C04）は段3で消した
 - C07・C08: `roletransfer failureMessage#uses the too-large message for 413 without a code and the general message for 415` [UI]
 - C09: `roletransfer failureMessage#does not change the message by the detail or the title of the server` [UI]
 - C10〜C13: `roletransfer failureMessage#uses the general message for unknown codes, responses without a code and network errors` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04 と C09 は IN が「`ROLE_BUSY`」で同じだが、C09 は detail・title を足した入力で、サーバーの文言を使わないことの確かめ。C09 が C04 を含むため、C04 は消してもよい（同じ層）。
-- 重複候補: C01・C02・C04・C07・C08 は `useRoleTransfer`・`RoleTransferPage` の列で同じ code を状態・文言として確かめる。鍵を選ぶ層と、文言を出す層で価値は別。
+- 消した: C04（`ROLE_BUSY`。残す側は C09）。`failureMessageKey` は problem の detail・title を読まず、C09 が同じ `ROLE_BUSY` の分岐を通って同じ鍵を確かめる。
+- 重複候補: C01・C02・C04（段3で消した。今は C09）・C07・C08 は `useRoleTransfer`・`RoleTransferPage` の列で同じ code を状態・文言として確かめる。鍵を選ぶ層と、文言を出す層で価値は別。
 - 文言の鍵の表（code ごとの写し）は roleadmin の `failureMessage` と形が同じで、機能をまたいで `describe.each` にまとめる余地がある。
 
 ### 権限の受け渡しの API（`roleTransferApi`）
@@ -605,5 +605,5 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C10 と `useRoleTransfer` の C02（1 バイト超えで送らない）。C05 と `useRoleTransfer` の C09（STALE）。C03 と `useRoleTransfer` の C08（変わる点なし）。C04 と `useRoleTransfer` の C03・`ApplyConfirmDialog` の C02。C06 と `TransferErrorList` の C01。いずれも状態・部品の層と画面の層で同じ組を確かめる。画面の層は配線（ボタンの押せなさ・文言）を足すため、寄せるなら状態の層の側を絞る。
 - 重複候補: C13・C14 と `useRoleTransfer` の C13（403 の道を添える）。権限ごとの 403 の確かめのため「まとめる候補」。
-- 重複候補: C07〜C09 の文言は `failureMessage` の C02・C08・C04 の鍵を画面の層で確かめるもの。サーバーの文言を出さない確かめ（OU-2.6）があるため、価値は別。
+- 重複候補: C07〜C09 の文言は `failureMessage` の C02・C08・C09（元は C04。段3で消した）の鍵を画面の層で確かめるもの。サーバーの文言を出さない確かめ（OU-2.6）があるため、価値は別。
 - C17 は英語の表示と漏えい（console・ブラウザの保存）を1つにまとめた確かめ。漏えいの確かめは決まりに当たるため、分けても消さない。

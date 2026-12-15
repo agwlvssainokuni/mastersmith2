@@ -174,7 +174,6 @@ describe('formDiff', () => {
     const initial = initialInputs(columns, 'update', { name: 'a' })
     expect(hasFormChanges(columns, 'update', initial, initial)).toBe(false)
     expect(hasFormChanges(columns, 'update', initial, { ...initial, name: 'b' })).toBe(true)
-    expect(hasFormChanges(columns, 'update', initial, { ...initial, name: 'a' })).toBe(false)
   })
 
   it('keeps masked values out of the first input value', () => {
@@ -211,12 +210,6 @@ describe('formDiff date time fields (Intent 261102-timezone-ui-polish U4)', () =
     expect(
       resolveFormDateTimes(fields, 'update', initial, current, [], undefined, newYork),
     ).toEqual({})
-  })
-
-  it('does not send an instant changed and changed back to the first text (D35)', () => {
-    const initial = initialInputs(fields, 'update', { at: '2026-10-18T00:30:00+00:00' }, [], TOKYO)
-    const back = { ...initial, at: initial.at }
-    expect(diffForm(fields, 'update', initial, back, [], undefined, newYork)).toEqual({})
   })
 
   it('sends the chosen time of an overlapping wall clock time and holds it back until chosen (D21)', () => {
@@ -388,10 +381,6 @@ describe('formDiff with locked reference columns', () => {
     expect(diffForm(referenceColumns, 'update', initial, current)).toEqual({
       customer: 'C002',
       product: 'P999',
-    })
-    const created = { customer: 'C001', product: 'P001' }
-    expect(diffForm(referenceColumns, 'create', {}, created, [], locked)).toEqual({
-      customer: 'C001',
     })
   })
 

@@ -60,7 +60,7 @@
 
 ## 重複候補の要約
 
-各表の「重複候補」の記述は 32 件です（表をまたぐ組は両方の表から挙げたものを含みます）。目立つものは次のとおりです。
+各表の「重複候補」の記述は 32 件です（表をまたぐ組は両方の表から挙げたものを含みます）。段3（重複を消す）では、どれもまとめる候補か、層の価値がある組・境界の別の値として残す組のため、何も消していません。目立つものは次のとおりです。
 
 - `MailTlsIT#sendsOverStarttls` は `MailSendFailureIT#authenticationAccepted` に含まれる（同じ STARTTLS 必須・名前の合う証明書で送れて1通届く。後者は認証も通す）。同じ層のため、まとめる候補。
 - `MailConfigTest#noHostNoSender` と `MailConfigurationIT#startsWithoutSetting`、`MailConfigTest#invalidSettingLogsOneWarning` と `MailConfigurationIT#invalidSettingWarnsOnce`（資格情報あり・暗号化なしの行）は、同じ設定と同じ結果の組（Unit と IT）。IT の5行の点検は `MailSettingsTest#invalidRows` と重なり、代表の1〜2行に減らせる。

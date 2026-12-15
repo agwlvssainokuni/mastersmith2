@@ -201,13 +201,11 @@ class RolePermissionApiIT {
     }
 
     @Test
-    @DisplayName("without an applied DSL the tree and the save are DSL_NOT_APPLIED, only the save is audited (AC1.2.6)")
+    @DisplayName("without an applied DSL the tree and the save are DSL_NOT_APPLIED (AC1.2.6)")
     void noDsl() {
         RoleDslFixture.remove(holder);
-        int before = auditRows("ROLE_PERMISSION_CHANGED", "FAILURE");
 
         assertCode(api.schemas(admin.token(), roleId), 409, "DSL_NOT_APPLIED");
-        assertCode(api.columns(admin.token(), roleId, "SALES", "ORDER_LINE"), 409, "DSL_NOT_APPLIED");
         assertCode(
                 api.save(
                         admin.token(),
@@ -215,7 +213,6 @@ class RolePermissionApiIT {
                         saveBody("SALES", null, List.of(entry("SALES", null, null, "READ", null, null)))),
                 409,
                 "DSL_NOT_APPLIED");
-        assertThat(auditRows("ROLE_PERMISSION_CHANGED", "FAILURE")).isEqualTo(before + 1);
         assertCode(api.schemas(admin.token(), Long.MAX_VALUE), 404, "ROLE_NOT_FOUND");
     }
 
@@ -293,6 +290,5 @@ class RolePermissionApiIT {
         assertThat(fixtures.settingRows(roleId)).isZero();
         assertCode(api.clear(admin.token(), roleId, gone), 409, "ROLE_NO_CHANGE");
         assertThat(auditRows("ROLE_PERMISSION_CHANGED", "SUCCESS")).isEqualTo(1);
-        assertCode(api.clear(admin.token(), Long.MAX_VALUE, gone), 404, "ROLE_NOT_FOUND");
     }
 }

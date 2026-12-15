@@ -58,15 +58,15 @@
 5. ProblemBaseUrlResolver（説明ページの URL の基点）（12 列）
 6. 例外のエラー応答への変換（GlobalExceptionHandler、4xx）（21 列）
 7. 例外のエラー応答への変換（GlobalExceptionHandler、5xx とログ）（9 列）
-8. ErrorPathController（/error への転送のエラー応答）（13 列）
+8. ErrorPathController（/error への転送のエラー応答）（11 列）
 9. 問題の種類の説明ページ（ProblemTypeHtmlRenderer・GET /api/problems/{slug}）（19 列）
-10. 内部DB のヘルスチェック（TimeBoundedDbHealthIndicator・GET /actuator/health）（14 列）
+10. 内部DB のヘルスチェック（TimeBoundedDbHealthIndicator・GET /actuator/health）（13 列）
 11. AcceptLanguageResolver（表示の言語の判定）（25 列）
 12. 内部DB（組み込みの H2）の接続とスキーマの変更（6 列）
 13. TraceIdProvider（今のトレースIDの取り出し）（5 列）
 14. UrlQueryStrippingObservationFilter（観測の属性から問い合わせの部分を除く）（6 列）
 15. SanitizingSpanExporter（外へ送るスパンから秘密を除く）（5 列）
-16. SanitizingLogRecordExporter（外へ送るログから個人の値を伏せる）（5 列）
+16. SanitizingLogRecordExporter（外へ送るログから個人の値を伏せる）（4 列）
 17. メソッドの呼び出しの追跡（TraceAspect・LockFailureSafeTraceInterceptor）（12 列）
 18. JSON のログの形（logback-spring.xml）（10 列）
 19. 分散トレースとログの相関（traceparent・トレースID）（10 列）
@@ -80,20 +80,22 @@
 27. RowLockUnavailableException（行の排他を取れなかった例外）（3 列）
 28. ConstraintViolations（制約の違反の手がかりの集め方）（11 列）
 29. KeyedUpsertExecutor（あれば更新・無ければ挿入。execute）（8 列）
-30. KeyedUpsertExecutor（鍵の衝突の判定。isKeyConflict と失った行の例外）（16 列）
+30. KeyedUpsertExecutor（鍵の衝突の判定。isKeyConflict と失った行の例外）（15 列）
 31. CacheControlFilter（応答の Cache-Control）（13 列）
-32. RequestSizeLimitFilter・RequestBodyLimitRoute（要求の本文の上限）（13 列）
+32. RequestSizeLimitFilter・RequestBodyLimitRoute（要求の本文の上限）（12 列）
 
 ## 重複候補の要約
 
-- 全体で 32 枚の表・380 列。重複が疑われる列の組は約 45 組（同じ層で包まれるもの・単体と IT で同じ組のものを含む）。
+- 全体で 32 枚の表・374 列（段3で 6 列を消した。前は 380 列）。重複が疑われる列の組は約 45 組だった（同じ層で包まれるもの・単体と IT で同じ組のものを含む）。
+- 段3（重複を消す）で消したもの: `SanitizingLogRecordExporterTest#nonStringValueMasked`、`RequestSizeLimitFilterTest#chunkedLimitPlusOneRejected`、`HealthEndpointIT#noStore`（config.md の `SecurityHeadersIT#headersOnEveryResponse` のヘルスの場合が同じ要求で no-store だけを確かめる）、`ErrorPathControllerTest#mapsKnownStatuses` の 404 と 413 の2行、`KeyedUpsertExecutorTest#noValueIsExposed` の判定の部分、`BusinessExceptionPropertiesTest#noExtraProperties` の detail の1行。
+- 段3で残したもの: `ErrorResponseIT` の4xx の種類ごとの列（単体は Spring を起動しない MockMvc で、Spring Boot の設定・セキュリティのフィルター・実際の Tomcat を通る価値が IT の側にだけある）、`TracingAndLoggingIT#newTraceWithoutHeader`（同じ構成で 32 桁の16進の形を見るほかのテストが無い）、`DefaultErrorResponseWriterTest#writesUtf8`（生のバイトが UTF-8 であることはこれだけが見る）、`HistogramBucketsIT#httpServerRequestsBuckets`（表の変換メモはまとめる候補）、`ProblemTypeRegistryTest`・`ProblemTypePageIT` に当たる候補（common.error.service の余裕が小さく、問題の種類の重なりは段4で扱う）。
 - いちばん多いのは、例外のエラー応答への変換（4xx）の単体（`GlobalExceptionHandlerTest`）と IT（`ErrorResponseIT`）の7組。405・406・415・壊れた JSON・空の名前・値の欠け・型の誤りを、同じ組で2回ずつ確かめている。IT の価値（実際の Tomcat・トレースID）は代表の数本で足りるため、IT の側の種類ごとの列が消す候補。
 - 同じ層で包まれる組（消す候補）の目立つもの:
-  - `TracingAndLoggingIT#newTraceWithoutHeader` は `#sameTraceIdWithinRequestOnly` と `NoSampling#traceIdsStillAssigned` に包まれる。
-  - `SanitizingLogRecordExporterTest#nonStringValueMasked` は `#personalValuesMasked` に包まれる。
-  - `RequestSizeLimitFilterTest#chunkedLimitPlusOneRejected` は `#chunkedOverLimitRejected` に包まれる。
-  - `HistogramBucketsIT#httpServerRequestsBuckets` の境界の確かめは `#noDefaultHistogram` に包まれる。
-  - `DefaultErrorResponseWriterTest#writesUtf8` は `#bodyMatchesFactory` にほぼ包まれる。
+  - `TracingAndLoggingIT#newTraceWithoutHeader` は `#sameTraceIdWithinRequestOnly` と `NoSampling#traceIdsStillAssigned` に包まれる（段3では残した。分散トレースとログの相関の表の変換メモを参照）。
+  - `SanitizingLogRecordExporterTest#nonStringValueMasked` は `#personalValuesMasked` に包まれる（段3で消した）。
+  - `RequestSizeLimitFilterTest#chunkedLimitPlusOneRejected` は `#chunkedOverLimitRejected` に包まれる（段3で消した）。
+  - `HistogramBucketsIT#httpServerRequestsBuckets` の境界の確かめは `#noDefaultHistogram` に包まれる（表の変換メモはまとめる候補のため、段3では残した）。
+  - `DefaultErrorResponseWriterTest#writesUtf8` は `#bodyMatchesFactory` にほぼ包まれる（生のバイトの確かめがあるため、段3では残した）。
 - まとめる候補（同じ入力を別のテストで見ている）: `GlobalExceptionHandlerTest#unexpectedException`・`#serverErrorLogging`・`#otherServerErrorsKeepTheCause`、`#businessException`・`#clientErrorLogging`、`OtlpLogExportIT#keyValuesExported`・`#personalValuesMasked`、`JsonLogFormatTest#mandatoryFields`・`#noCallerOrHost`。
 - 単体と IT で同じ組だが、IT に配線の価値があるもの: 問題の種類の重複（`ProblemTypeRegistryTest` と `ProblemTypeDuplicateStartupIT`）、URL の基点（`ProblemBaseUrlResolverTest` と `ErrorResponseIT` の入れ子）、追跡（`LockFailureSafeTraceInterceptorTest` と `TraceAspectIT`）、ヘルスの時間切れ（`TimeBoundedDbHealthIndicatorTest` と `HealthEndpointIT`）。
 - 秘密・個人の値の漏れの確かめ（`OtlpLogExportIT`・`TracingAndLoggingIT#secretsNotLogged`・`DatabasePersistenceIT#passwordIsNotLogged`・行の値を出さない確かめ）と性質ベースのテストは、決まりで必要なため消す候補にしない。
@@ -146,7 +148,7 @@
 | OU | OU-2.3 | └ ProblemType の slug と toSlug が一致する |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
 | OU | OU-3 | **[業務例外]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-3.1 | └ 種類を持つ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3.2 | └ detail が渡した説明 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |
+| OU | OU-3.2 | └ detail が渡した説明 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
 | OU | OU-3.3 | └ メッセージが code だけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
 | OU | OU-3.4 | └ detail が null |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
 | OU | OU-3.5 | └ 追加の項目が空 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
@@ -173,6 +175,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C15 と C18 は、どちらも「種類と説明を渡した業務例外の detail」を確かめる（C18 は追加の項目が空であることも見る）。同じ層のため、C18 の確かめを C15 に足して1つにまとめられる（消す候補は C18 の detail の確かめの1行だけ）。
+- 消した: C18 の detail の確かめの1行（残す側は C15）。同じ生成（種類と説明）と同じ取り出し（`getDetail`）で、説明がそのまま返ることを見る。C18 は追加の項目が空であることだけを見る形になった。
 - C01 の slug の確かめは C17（性質ベース）が任意の code で包む。C01 は resolution と日英の title も見るため残す価値がある。C17 は性質ベースのテストのため、消す候補にしない。
 - LocalizedText で英語が null の場合と、日本語が空白だけの場合はテストが無い。
 
@@ -224,6 +227,7 @@
 - 重複候補: C04 と C08、C06 と C09 は同じ入力（重なる code）と同じ結果（IllegalStateException と名指し）を持つ。IT は、Spring がすべての `ProblemTypeCatalog` の部品を集めて登録簿を作り、重複で起動を止める配線を確かめるため、価値がある。ただし、IT の側は「起動が止まる」だけを確かめ、名指しの文言の確かめは単体に任せてまとめられる（まとめる候補）。
 - C08 の名指しは `NOT_FOUND` を含むことだけを見て、`code=[...]` の形は見ていない。
 - C10 は、ほかのアプリを起動する IT が成功していれば同じことを確かめている（ほかの IT と重なる。消す候補。ただし重複の検査が誤って働かないことを明示する役はある）。
+- 残した: C10。common.error.service の分岐の余裕が小さく（あと1つ）、問題の種類の重なりは段4で扱うため、段3では消さない。
 - C07 は `ProblemTypePageIT#everyU1TypeHasPage`（説明ページの表の C19）と対象の一覧が同じ。単体は文言の有無、IT はページの応答を見るため、重なりは一覧の部分だけ。
 
 
@@ -302,6 +306,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01・C02・C03 は同じ入力で、OU だけが違う。同じ層のため、1つのテストにまとめられる（まとめる候補）。C03 の日本語の文言は C02 の title の確かめ（日本語の文言の一致）にも含まれ、C03 は C02 に包まれる（C03 は消す候補。ただし C02 は Map に読み直した後の比べのため、生のバイトが UTF-8 であることは C03 だけが見る点に注意）。
+- 残した: C03。生のバイトが UTF-8 であること（OU）は C02 に無いため、C02 は C03 を含まない。
 - 起動したアプリでの書き出しは `RequestSizeLimitFilterTest`・`SecurityHeadersIT` などの別の表が受け持つ。
 
 
@@ -428,6 +433,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 単体と IT で同じ IN・OU の組が7組ある。C01↔C14、C02↔C21、C03↔C15、C05↔C17、C06↔C19、C07↔C20、C08↔C18。IT は実際の Tomcat と Spring MVC の配線・実際のトレースIDを確かめるが、それは C13 と C16 の2本でも確かめられる。4xx の種類ごとの写しは単体だけに寄せ、IT は代表（C13・C16・C20）に絞れる（IT の側の C14・C15・C17・C18・C19・C21 が消す候補）。
+- 残した: C14・C15・C17・C18・C19・C21。単体（C01〜C08）は Spring を起動しない MockMvc（`standaloneSetup`）で、Spring Boot の設定（メッセージの変換の部品・内容の取り決め）・セキュリティのフィルター・実際の Tomcat を通らない。IT は種類ごとに、起動したアプリが同じ例外を出して同じ code の応答になることを確かめるため、結合の側にしかない価値がある（段3の決まりで両方残す）。
 - C04 と C10 は同じ入力（409 の業務例外）で、応答とログを別のテストで見る。C16 は1本で両方を見る。単体の C04・C10 は1つにまとめられる（まとめる候補）。
 - C12 の 503 の業務例外の WARN は、C10 の 409 の WARN と同じ分岐（業務例外は状態コードにかかわらず WARN）の別の値。境界（5xx でも WARN）を示すため残す価値がある。
 
@@ -483,50 +489,48 @@
 ### ErrorPathController（/error への転送のエラー応答）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[確かめる口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ toProblemType（状態コードの写し） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-1.2 | └ error（GET の転送） |  |  |  |  |  |  |  |  | ◯ | ◯ |  | ◯ |  |
-| IN | IN-1.3 | └ errorForUpdate（更新の方法の転送） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.4 | └ 起動したアプリで、認証のフィルターの中で起きた例外 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[状態コード・原因]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 400 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 404 |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.3 | └ 405 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 406 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 413 |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.6 | └ 415 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 502（写しに無い） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.8 | └ 418（写しに無い） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.9 | └ 500 と、メッセージに秘密に見立てた値を持つ例外 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.10 | └ 状態コードの属性が無い |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.11 | └ 接続のプールが尽きて、利用者の読み込みが例外になる（Bearer つきの要求1本） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[種類]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ MALFORMED_REQUEST | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ NOT_FOUND |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.3 | └ METHOD_NOT_ALLOWED |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ NOT_ACCEPTABLE |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ PAYLOAD_TOO_LARGE |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.6 | └ UNSUPPORTED_MEDIA_TYPE |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.7 | └ INTERNAL_ERROR |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  | ◯ |
-| OU | OU-2 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 状態コード 404 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.2 | └ 状態コード 413 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.3 | └ 状態コード 500 |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |
-| OU | OU-2.4 | └ 本文に例外のメッセージ・クラス・スタックトレース・メールアドレスを含まない |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |
-| OU | OU-2.5 | └ problem+json で traceId が 32 桁の16進 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-3 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ application.yaml で Tomcat の dispatcherServlet のロガーが OFF |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-3.2 | └ ErrorPathController の ERROR がちょうど1行（文・code・応答と同じ traceId・例外つき） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-3.3 | └ Tomcat のロガーの ERROR が0行 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[確かめる口]** |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ toProblemType（状態コードの写し） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-1.2 | └ error（GET の転送） |  |  |  |  |  |  | ◯ | ◯ |  | ◯ |  |
+| IN | IN-1.3 | └ errorForUpdate（更新の方法の転送） |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.4 | └ 起動したアプリで、認証のフィルターの中で起きた例外 |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[状態コード・原因]** |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 400 | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 404 |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.3 | └ 405 |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 406 |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 413 |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.6 | └ 415 |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ 502（写しに無い） |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.8 | └ 418（写しに無い） |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.9 | └ 500 と、メッセージに秘密に見立てた値を持つ例外 |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.10 | └ 状態コードの属性が無い |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.11 | └ 接続のプールが尽きて、利用者の読み込みが例外になる（Bearer つきの要求1本） |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[種類]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ MALFORMED_REQUEST | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ NOT_FOUND |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.3 | └ METHOD_NOT_ALLOWED |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ NOT_ACCEPTABLE |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ PAYLOAD_TOO_LARGE |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.6 | └ UNSUPPORTED_MEDIA_TYPE |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.7 | └ INTERNAL_ERROR |  |  |  |  | ◯ | ◯ |  |  |  |  | ◯ |
+| OU | OU-2 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 状態コード 404 |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.2 | └ 状態コード 413 |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.3 | └ 状態コード 500 |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |
+| OU | OU-2.4 | └ 本文に例外のメッセージ・クラス・スタックトレース・メールアドレスを含まない |  |  |  |  |  |  |  | ◯ |  |  | ◯ |
+| OU | OU-2.5 | └ problem+json で traceId が 32 桁の16進 |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-3 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ application.yaml で Tomcat の dispatcherServlet のロガーが OFF |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-3.2 | └ ErrorPathController の ERROR がちょうど1行（文・code・応答と同じ traceId・例外つき） |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-3.3 | └ Tomcat のロガーの ERROR が0行 |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `ErrorPathControllerTest#mapsKnownStatuses`（400） [Unit]
-- C02: `ErrorPathControllerTest#mapsKnownStatuses`（404） [Unit]
 - C03: `ErrorPathControllerTest#mapsKnownStatuses`（405） [Unit]
 - C04: `ErrorPathControllerTest#mapsKnownStatuses`（406） [Unit]
-- C05: `ErrorPathControllerTest#mapsKnownStatuses`（413） [Unit]
 - C06: `ErrorPathControllerTest#mapsKnownStatuses`（415） [Unit]
 - C07: `ErrorPathControllerTest#unmappedStatuses`（502） [Unit]
 - C08: `ErrorPathControllerTest#unmappedStatuses`（418） [Unit]
@@ -537,7 +541,7 @@
 - C13: `FilterExceptionErrorLogIT#filterExceptionIsLoggedOnce` [IT] — 接続を持ったまま要求を送る一連の流れのため1列にした
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 と C09、C05 と C11 は、写しと応答で同じ状態コードを見る。C09・C11 は応答の組み立て（状態コードと code の項目）まで見るため、C02・C05 は C09・C11 に包まれる（C02・C05 は消す候補。ただし `mapsKnownStatuses` は写しの表として1つのメソッドのため、消すならその2行だけ）。
+- 消した: C02（404 の写し）（残す側は C09）と C05（413 の写し）（残す側は C11）。`mapsKnownStatuses` の2行だけを消した。C09・C11 は同じ `toProblemType` の同じ分岐（404・413）を応答の組み立てを通して通り、状態コードと code の項目まで見る。
 - C10 と C13 はどちらも 500 の本文に内部の情報を出さないことを見るが、C13 はフィルターの外へ出た例外の経路とログの数を確かめるため、別の価値がある。
 
 
@@ -619,43 +623,42 @@
 ### 内部DB のヘルスチェック（TimeBoundedDbHealthIndicator・GET /actuator/health）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 判定の部品の単体 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 起動したアプリへのログインなしの要求 |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-2 | **[接続の状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 接続と確かめの問い合わせが成功 | ◯ |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |
-| IN | IN-2.2 | └ 接続を借りるときに失敗 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 確かめの問い合わせが失敗 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 接続を借りる待ちが時間の上限を超える |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.5 | └ 確かめの問い合わせが時間の上限を超える |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ 前の確かめが終わらないうちに次を呼ぶ（その後に前の確かめを終わらせる） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 実行の枠が止まっていて確かめを受け付けない（2回呼ぶ） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.8 | └ 結果を待つ間に割り込まれる |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.9 | └ 接続を借りる待ちが止まったまま、くり返し呼ぶ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-3 | **[要求]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ /actuator/health |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  | ◯ | ◯ |
-| IN | IN-3.2 | └ 詳細を求める問い合わせの値（showDetails） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-3.3 | └ 部品の名前を付けた道（/actuator/health/timeBoundedDb） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-3.4 | └ DB が止まっている間の画面と説明ページ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[判定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ UP で詳細なし | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ DOWN で詳細なし |  | ◯ |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-1.3 | └ DOWN |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 時間の上限の内に返る |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.5 | └ 接続を閉じる | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ 前の確かめが終わるまで新しい確かめを始めない（接続を借りるのが1回） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.7 | └ 前の確かめが終わった後は UP に戻り、新しい確かめを始める |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.8 | └ 受け付けられなかった後も次の確かめを実行の枠へ渡す（接続は借りない） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.9 | └ 割り込みの印が残る |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 200 で本文が status UP だけ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.2 | └ Cache-Control が no-store |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.3 | └ 本文に部品（components）や詳細（details）を含まない |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
-| OU | OU-2.4 | └ 503 で本文が status DOWN だけ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-2.5 | └ 画面（/）と説明ページが 200 のまま |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-2.6 | └ くり返しても 503 を返し続ける |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C11 | C12 | C13 | C14 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 判定の部品の単体 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-1.2 | └ 起動したアプリへのログインなしの要求 |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-2 | **[接続の状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 接続と確かめの問い合わせが成功 | ◯ |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |
+| IN | IN-2.2 | └ 接続を借りるときに失敗 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 確かめの問い合わせが失敗 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 接続を借りる待ちが時間の上限を超える |  |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.5 | └ 確かめの問い合わせが時間の上限を超える |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ 前の確かめが終わらないうちに次を呼ぶ（その後に前の確かめを終わらせる） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ 実行の枠が止まっていて確かめを受け付けない（2回呼ぶ） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.8 | └ 結果を待つ間に割り込まれる |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.9 | └ 接続を借りる待ちが止まったまま、くり返し呼ぶ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-3 | **[要求]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ /actuator/health |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ |
+| IN | IN-3.2 | └ 詳細を求める問い合わせの値（showDetails） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-3.3 | └ 部品の名前を付けた道（/actuator/health/timeBoundedDb） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-3.4 | └ DB が止まっている間の画面と説明ページ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[判定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ UP で詳細なし | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ DOWN で詳細なし |  | ◯ |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
+| OU | OU-1.3 | └ DOWN |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 時間の上限の内に返る |  |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.5 | └ 接続を閉じる | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ 前の確かめが終わるまで新しい確かめを始めない（接続を借りるのが1回） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.7 | └ 前の確かめが終わった後は UP に戻り、新しい確かめを始める |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.8 | └ 受け付けられなかった後も次の確かめを実行の枠へ渡す（接続は借りない） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.9 | └ 割り込みの印が残る |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 200 で本文が status UP だけ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.3 | └ 本文に部品（components）や詳細（details）を含まない |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
+| OU | OU-2.4 | └ 503 で本文が status DOWN だけ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2.5 | └ 画面（/）と説明ページが 200 のまま |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2.6 | └ くり返しても 503 を返し続ける |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `TimeBoundedDbHealthIndicatorTest#upWhenQuerySucceeds` [Unit]
@@ -667,13 +670,13 @@
 - C07: `TimeBoundedDbHealthIndicatorTest#downWhenExecutorRejectsProbe` [Unit]
 - C08: `TimeBoundedDbHealthIndicatorTest#downWhenWaitingIsInterrupted` [Unit]
 - C09: `HealthEndpointIT#upWithoutDetails` [IT]
-- C10: `HealthEndpointIT#noStore` [IT]
 - C11: `HealthEndpointIT#detailsNotRevealed`（showDetails） [IT]
 - C12: `HealthEndpointIT#detailsNotRevealed`（部品の名前の道） [IT]
 - C13: `HealthEndpointIT.DatabaseStopsResponding#downWithinTimeLimit` [IT]
 - C14: `HealthEndpointIT.DatabaseStopsResponding#repeatedRequestsAnswerDown` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 消した: C10（`HealthEndpointIT#noStore`）（残す側は config.md の `SecurityHeadersIT#headersOnEveryResponse` のヘルスの場合）。同じ要求（ログインなしの /actuator/health）を送り、残す側は Cache-Control が no-store だけであること（`contains` より強い）を見る。
 - 重複候補: C04 と C13 は、どちらも接続を借りる待ちが上限を超えて DOWN を時間内に返すことを見る。C13 は Actuator の応答の形（503・status だけ）とほかの画面が止まらないことも見るため、IT の価値がある。C14 は C06（前の確かめが終わらないうちは新しい確かめを始めず DOWN）を IT で見たもので、C06 の方が細かく確かめる（C14 は消す候補。ただし決まり（ヘルスチェックの起動確認）の IT の一部のため、まとめる候補として C13 に繰り返しの確かめを足す形がよい）。
 - C01 と C09 は UP の判定を単体と IT で見る。C09 は Walking Skeleton の決まり（ヘルスチェックの起動確認テスト）のため消す候補にしない。
 
@@ -882,33 +885,31 @@
 ### SanitizingLogRecordExporter（外へ送るログから個人の値を伏せる）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[ログの属性]** |  |  |  |  |  |
-| IN | IN-1.1 | └ 伏せる鍵（email・enteredEmail・sourceIp・userAgent）の文字列の値と、userAgent の数の値 | ◯ |  |  |  |  |
-| IN | IN-1.2 | └ 伏せる鍵（sourceIp）の数の値だけ |  | ◯ |  |  |  |
-| IN | IN-1.3 | └ 伏せない属性（文字列と数）と伏せる鍵が混ざる |  |  | ◯ |  |  |
-| IN | IN-1.4 | └ 伏せる鍵が無い |  |  |  | ◯ |  |
-| IN | IN-1.5 | └ 元の送信の仕組みの送信が失敗する（送信・流し出し・停止・閉じるを呼ぶ） |  |  |  |  | ◯ |
-| OU | OU-1 | **[送られるログ]** |  |  |  |  |  |
-| OU | OU-1.1 | └ 伏せる鍵の値が文字列の [REDACTED] になり、鍵は残る | ◯ | ◯ |  |  |  |
-| OU | OU-1.2 | └ 文字列でない元の型の属性が消える | ◯ | ◯ |  |  |  |
-| OU | OU-1.3 | └ 属性の数が鍵の数と同じ（二重にならない） | ◯ |  |  |  |  |
-| OU | OU-1.4 | └ 属性の文字列に元の値が出ない | ◯ |  |  |  |  |
-| OU | OU-1.5 | └ 伏せない属性・本文・重大度・時刻・トレースの文脈・計器の名前・属性の総数が残る |  |  | ◯ |  |  |
-| OU | OU-1.6 | └ 同じ記録をそのまま送る |  |  |  | ◯ |  |
-| OU | OU-2 | **[委ね]** |  |  |  |  |  |
-| OU | OU-2.1 | └ 送信の結果（失敗）・流し出し・停止・閉じるが元の仕組みに委ねられる |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[ログの属性]** |  |  |  |  |
+| IN | IN-1.1 | └ 伏せる鍵（email・enteredEmail・sourceIp・userAgent）の文字列の値と、userAgent の数の値 | ◯ |  |  |  |
+| IN | IN-1.3 | └ 伏せない属性（文字列と数）と伏せる鍵が混ざる |  | ◯ |  |  |
+| IN | IN-1.4 | └ 伏せる鍵が無い |  |  | ◯ |  |
+| IN | IN-1.5 | └ 元の送信の仕組みの送信が失敗する（送信・流し出し・停止・閉じるを呼ぶ） |  |  |  | ◯ |
+| OU | OU-1 | **[送られるログ]** |  |  |  |  |
+| OU | OU-1.1 | └ 伏せる鍵の値が文字列の [REDACTED] になり、鍵は残る | ◯ |  |  |  |
+| OU | OU-1.2 | └ 文字列でない元の型の属性が消える | ◯ |  |  |  |
+| OU | OU-1.3 | └ 属性の数が鍵の数と同じ（二重にならない） | ◯ |  |  |  |
+| OU | OU-1.4 | └ 属性の文字列に元の値が出ない | ◯ |  |  |  |
+| OU | OU-1.5 | └ 伏せない属性・本文・重大度・時刻・トレースの文脈・計器の名前・属性の総数が残る |  | ◯ |  |  |
+| OU | OU-1.6 | └ 同じ記録をそのまま送る |  |  | ◯ |  |
+| OU | OU-2 | **[委ね]** |  |  |  |  |
+| OU | OU-2.1 | └ 送信の結果（失敗）・流し出し・停止・閉じるが元の仕組みに委ねられる |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `SanitizingLogRecordExporterTest#personalValuesMasked` [Unit]
-- C02: `SanitizingLogRecordExporterTest#nonStringValueMasked` [Unit]
 - C03: `SanitizingLogRecordExporterTest#othersKept` [Unit]
 - C04: `SanitizingLogRecordExporterTest#unchangedWithoutMaskedKeys` [Unit]
 - C05: `SanitizingLogRecordExporterTest#delegatesLifecycle` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C02 は、文字列でない値を文字列の [REDACTED] にすることを両方で見る（C01 は userAgent の数、C02 は sourceIp の数）。C02 は数の値だけの場合（元の型の鍵だけがある）の確かめで、C01 に包まれる（同じ層のため C02 は消す候補）。
+- 消した: C02（`nonStringValueMasked`）（残す側は C01）。`sanitize` は伏せる名前の属性を型にかかわらずすべて外してから文字列の [REDACTED] を入れる1つの経路で、C01 の数の値の userAgent が同じ経路を通り、元の型の属性が消えて文字列になることを見る。
 - 送信の部品の委ね（C05）は `SanitizingSpanExporterTest#delegatesLifecycle` と同じ形の確かめ（対象のクラスが違うため重複ではない）。
 - 起動したアプリで OTLP のログに個人の値が載らないことは `OtlpLogExportIT`（別の表）が確かめる。
 
@@ -1061,6 +1062,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02 は C08（説明ページと存在しない API のくり返しで、ログにトレースIDの行がある）と C10 の後半（traceparent なしで新しいトレースID）に包まれる。どちらも同じ層のため、C02 は消す候補。
+- 残した: C02。C08 は同じ要求でログの行を見るが、トレースIDが 32 桁の16進であることを見ない。C10 は標本の確率を 0 にした別の構成（入れ子の文脈）のため、同じ前提ではない。1つのテストで C02 を含むものが無い。
 - 応答の traceId の形（32 桁の16進）は `ErrorResponseIT` の4xx・5xx のすべての列でも確かめる（相関まで見るのはこの表だけ）。
 - C09 は秘密をログに出さない決まりの確かめのため、消す候補にしない。
 
@@ -1086,7 +1088,7 @@
 - C03: `HistogramBucketsIT#noDefaultHistogram` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C03 は同じ入力（失敗するログイン）で、C03 はすべての Timer の境界を見るため C01 の境界の確かめを包む。C01 の固有の価値はログインの道の Timer があること（uri の札）だけ（同じ層のため、まとめる候補）。
+- 重複候補: C01 と C03 は同じ入力（失敗するログイン）で、C03 はすべての Timer の境界を見るため C01 の境界の確かめを包む。C01 の固有の価値はログインの道の Timer があること（uri の札）だけ（同じ層のため、まとめる候補）。段3では残した（まとめる候補として段4で扱う）。
 
 
 ### 外部エクスポート（OTLP のトレース・ログ・指標）
@@ -1421,6 +1423,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C20（SQLState 23505 の SQLException を直接）と C22（23505 を包んだ例外）は、どちらも一意の違反を排他の失敗にしないことを見る。C22 はエラーの番号も 23505 で、連なりを辿る点が違う。同じ層のため、片方に寄せられる（C20 は「似た値」の表の1行のため、残すなら C22 を消す候補）。
+- 残した: C20・C22。C22 は連なりを辿る経路とエラーの番号（23505）の判定を通り、C20 は通らない。C20 は直接の SQLState だけを見る。どちらももう片方の IN を含まない。
 - C05（エラーの番号 40001 を奥に）と C07（SQLState 40001 を直接）は、値は同じだが、番号と SQLState の別の判定のため重複ではない。
 - C21 は `GlobalExceptionHandlerTest#lockFailureLoggedWithoutCause`・`LockFailureSafeTraceInterceptorTest#lockFailureShowsOnlyTheClassName` と同じ形の例外を使う（使う側の確かめのため、別の対象）。
 
@@ -1545,38 +1548,36 @@
 ### KeyedUpsertExecutor（鍵の衝突の判定。isKeyConflict と失った行の例外）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[対象の表]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 作業ロールの選択 | ◯ | ◯ | ◯ |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-1.2 | └ DSL のプレビュー |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[例外の SQLState]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 23505 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-2.2 | └ 23503 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-3 | **[例外の文]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ H2 の主キーの違反の文（表の名前を含む） | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-3.2 | └ PostgreSQL の主キーの違反の文（小文字の制約の名前だけ） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.3 | └ PostgreSQL の文で、Detail に値を含む |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.4 | └ H2 のスロットの鍵の違反（dsl_previews） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.5 | └ PostgreSQL の dsl_previews_pkey |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.6 | └ H2 の preview_id の一意の索引 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.7 | └ PostgreSQL の uk_dsl_previews_preview_id |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.8 | └ 表の名前を含まない |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-3.9 | └ 別の表の名前 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-3.10 | └ null |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-3.11 | └ 表の名前と値を含む文 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-4 | **[連なり]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ 直接 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ |  |
-| IN | IN-4.2 | └ 2段の奥 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-4.3 | └ 10段より奥 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-4.4 | └ 例外が null |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-5 | 失った行の例外（KeyedUpsertLostException）を作る |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[判定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 鍵の衝突である | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  | ◯ |  |
-| OU | OU-1.2 | └ 鍵の衝突でない |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ |  |  |
-| OU | OU-2 | **[値の非表示]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 判定は真偽だけを返す |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-2.2 | └ 失った行の例外の文が表の種類を含み、行の値を含まず、原因が無く、PersistenceException の仲間 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C16 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[対象の表]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 作業ロールの選択 | ◯ | ◯ | ◯ |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-1.2 | └ DSL のプレビュー |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[例外の SQLState]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 23505 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-2.2 | └ 23503 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-3 | **[例外の文]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ H2 の主キーの違反の文（表の名前を含む） | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-3.2 | └ PostgreSQL の主キーの違反の文（小文字の制約の名前だけ） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.3 | └ PostgreSQL の文で、Detail に値を含む |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.4 | └ H2 のスロットの鍵の違反（dsl_previews） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.5 | └ PostgreSQL の dsl_previews_pkey |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.6 | └ H2 の preview_id の一意の索引 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.7 | └ PostgreSQL の uk_dsl_previews_preview_id |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-3.8 | └ 表の名前を含まない |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-3.9 | └ 別の表の名前 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-3.10 | └ null |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-4 | **[連なり]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 直接 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
+| IN | IN-4.2 | └ 2段の奥 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-4.3 | └ 10段より奥 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-4.4 | └ 例外が null |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-5 | 失った行の例外（KeyedUpsertLostException）を作る |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[判定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 鍵の衝突である | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.2 | └ 鍵の衝突でない |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ |  |
+| OU | OU-2 | **[値の非表示]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 失った行の例外の文が表の種類を含み、行の値を含まず、原因が無く、PersistenceException の仲間 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `KeyedUpsertExecutorTest#isKeyConflictTable`（H2 の主キー） [Unit]
@@ -1593,11 +1594,10 @@
 - C12: `KeyedUpsertExecutorTest#isKeyConflictWalksTheChain`（2段の奥） [Unit]
 - C13: `KeyedUpsertExecutorTest#isKeyConflictWalksTheChain`（10段より奥） [Unit]
 - C14: `KeyedUpsertExecutorTest#isKeyConflictWalksTheChain`（null） [Unit]
-- C15: `KeyedUpsertExecutorTest#noValueIsExposed`（判定） [Unit]
 - C16: `KeyedUpsertExecutorTest#noValueIsExposed`（失った行の例外） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03 と C15 は、どちらも値を含む PostgreSQL 形の文で鍵の衝突と判定することを見る（C15 は「真偽だけを返す」ことの確かめで、判定の結果は C03 と同じ）。C15 の判定の部分は C03 に包まれる（同じ層のため C15 の判定の行は消す候補）。
+- 消した: C15（`noValueIsExposed` の判定の部分）（残す側は C03）。どちらも SQLState 23505 で、表の目印を含み値を含む文を `isKeyConflict` に渡し、同じ分岐で真を返すことを見る（戻り値の型が真偽のため、「真偽だけを返す」は型が保つ）。`noValueIsExposed` は失った行の例外の確かめ（C16）だけになった。
 - C16 の例外の形は、execute の表の C04（失った行で投げる）と同じ型を見る（C04 は投げる場面、C16 は文の中身）。
 - C06 は execute の表の C06（本物の H2 で preview_id の違反を衝突にしない）と同じ決まりを判定だけで見る。層は同じだが、本物の H2 の文を使う C06（execute）の方が強い。判定の表の C06 は PostgreSQL の C07 と並べる例として残してよい。
 
@@ -1654,45 +1654,43 @@
 ### RequestSizeLimitFilter・RequestBodyLimitRoute（要求の本文の上限）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[道ごとの上限]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 既定の上限だけ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 道ごとの上限（既定より大きい）と、知らせの受け取り（1つは失敗する） |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
-| IN | IN-1.3 | └ 道ごとの上限の定義を作る |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-2 | **[要求]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ Content-Length が既定の上限ちょうど | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ Content-Length が既定の上限＋1 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 分割の送信で既定の上限ちょうど |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 分割の送信で既定の上限の4倍 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 分割の送信で既定の上限＋1 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ 本文なし（GET） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 道（POST のその道）で道の上限ちょうど |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.8 | └ 道で道の上限＋1 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.9 | └ その道の別のメソッド（PUT）で既定の上限＋1 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.10 | └ 別の道（同じ POST）で既定の上限＋1 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.11 | └ 文脈の道つきの道で道の上限ちょうど |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.12 | └ 上限が 0 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.13 | └ 状態コードが 413 でない種類 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 次へ渡し、エラー応答を書かない | ◯ |  | ◯ |  |  | ◯ | ◯ |  |  |  | ◯ |  |  |
-| OU | OU-1.2 | └ 渡した要求の長さが上限で、本文をくり返し読める |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 要求をそのまま渡す |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 次へ渡さず 413 PAYLOAD_TOO_LARGE を書く |  | ◯ |  | ◯ | ◯ |  |  |  | ◯ | ◯ |  |  |  |
-| OU | OU-1.5 | └ 本文を読まない |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ 読むのが上限＋1 バイトで止まる |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.7 | └ 次へ渡さず、道の種類のエラー応答を書く |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.8 | └ 知らせが無い |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.9 | └ 知らせが1つで、道・上限・長さ・道の文字を持つ（受け取りの失敗は無視される） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.10 | └ 知らせが道なしで2つ |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
-| OU | OU-1.11 | └ IllegalArgumentException |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[道ごとの上限]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 既定の上限だけ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 道ごとの上限（既定より大きい）と、知らせの受け取り（1つは失敗する） |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
+| IN | IN-1.3 | └ 道ごとの上限の定義を作る |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-2 | **[要求]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ Content-Length が既定の上限ちょうど | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ Content-Length が既定の上限＋1 |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 分割の送信で既定の上限ちょうど |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 分割の送信で既定の上限の4倍 |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ 本文なし（GET） |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ 道（POST のその道）で道の上限ちょうど |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.8 | └ 道で道の上限＋1 |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.9 | └ その道の別のメソッド（PUT）で既定の上限＋1 |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.10 | └ 別の道（同じ POST）で既定の上限＋1 |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.11 | └ 文脈の道つきの道で道の上限ちょうど |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.12 | └ 上限が 0 |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.13 | └ 状態コードが 413 でない種類 |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 次へ渡し、エラー応答を書かない | ◯ |  | ◯ |  | ◯ | ◯ |  |  |  | ◯ |  |  |
+| OU | OU-1.2 | └ 渡した要求の長さが上限で、本文をくり返し読める |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 要求をそのまま渡す |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 次へ渡さず 413 PAYLOAD_TOO_LARGE を書く |  | ◯ |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |
+| OU | OU-1.5 | └ 本文を読まない |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ 読むのが上限＋1 バイトで止まる |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.7 | └ 次へ渡さず、道の種類のエラー応答を書く |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.8 | └ 知らせが無い |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.9 | └ 知らせが1つで、道・上限・長さ・道の文字を持つ（受け取りの失敗は無視される） |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.10 | └ 知らせが道なしで2つ |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
+| OU | OU-1.11 | └ IllegalArgumentException |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `RequestSizeLimitFilterTest#contentLengthAtLimitPasses` [Unit]
 - C02: `RequestSizeLimitFilterTest#contentLengthOverLimitRejected` [Unit]
 - C03: `RequestSizeLimitFilterTest#chunkedAtLimitPasses` [Unit]
 - C04: `RequestSizeLimitFilterTest#chunkedOverLimitRejected` [Unit]
-- C05: `RequestSizeLimitFilterTest#chunkedLimitPlusOneRejected` [Unit]
 - C06: `RequestSizeLimitFilterTest#noBodyPasses` [Unit]
 - C07: `RequestSizeLimitRoutesTest#routeLimitAtBoundary` [Unit]
 - C08: `RequestSizeLimitRoutesTest#routeLimitExceeded` [Unit]
@@ -1703,6 +1701,6 @@
 - C13: `RequestSizeLimitRoutesTest#routeValidation`（413 でない） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04 と C05 は、分割の送信で上限を超えると 413 になることを見る（C04 は読む量も見る）。C05 は C04 に包まれる（境界の +1 を明示する役だけが残る。同じ層のため C05 は消す候補）。
+- 消した: C05（`chunkedLimitPlusOneRejected`）（残す側は C04）。`readUpToLimit` は上限＋1 バイトまでしか読まないため、本文が上限＋1 でも上限の4倍でも、同じ回数の読み込みで同じ分岐（超えた時点で null）を通る。C04 は 413 に加えて、書いた種類・次へ渡さないこと・読んだのが上限＋1 バイトであることまで見る。
 - C09・C10 は C02 と同じ既定の上限の判定を、道ごとの上限がある構成で見る。道に当たらないことの確かめのため重複ではない。
 - 起動したアプリでの上限（413 の応答）は `ExposureIT`（`docs/pcl/backend/config.md` の公開の範囲の表）にあり、C01・C02・C04 と同じ組を IT で見る。IT は Tomcat と Spring の配線（フィルターの登録と上限の値の結び付け）を確かめるため価値がある。道ごとの上限は DSL の取り込みの PCL にある。

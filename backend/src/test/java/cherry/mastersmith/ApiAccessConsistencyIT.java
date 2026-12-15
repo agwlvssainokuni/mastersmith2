@@ -119,13 +119,6 @@ class ApiAccessConsistencyIT {
     }
 
     @Test
-    @DisplayName("the privilege evaluator is available as a bean so that no MockMvc fallback is needed")
-    void evaluatorIsAvailable() {
-        assertThat(evaluator).isNotNull();
-        assertThat(handlers()).isNotEmpty();
-    }
-
-    @Test
     @DisplayName("the runtime endpoints come only from production classes")
     void onlyProductionClasses() {
         Set<String> productionClassNames =

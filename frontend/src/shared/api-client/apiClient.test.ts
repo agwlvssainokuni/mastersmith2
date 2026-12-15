@@ -130,14 +130,7 @@ describe('apiClient', () => {
     expect(onUnauthenticated).not.toHaveBeenCalled()
   })
 
-  it('throws a typed error for a failed response and for a failed connection', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse(401, { code: 'AUTHENTICATION_FAILED' }))
-    await expect(apiRequest('/api/auth/login', { method: 'POST' })).rejects.toEqual({
-      kind: 'response',
-      status: 401,
-      code: 'AUTHENTICATION_FAILED',
-    })
-
+  it('throws a typed error for a failed connection', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('failed to fetch'))
     await expect(apiRequest('/api/auth/login', { method: 'POST' })).rejects.toEqual({
       kind: 'network',

@@ -97,7 +97,6 @@ describe('reading the body', () => {
       isObject(value) && isInteger(value.a) ? value.a : undefined
     expect(await readBody(new Response('{"a":1}'), convert)).toBe(1)
     await expect(readBody(new Response('{"a":"x"}'), convert)).rejects.toEqual({ kind: 'network' })
-    await expect(readBody(new Response('oops'), convert)).rejects.toEqual({ kind: 'network' })
   })
 })
 

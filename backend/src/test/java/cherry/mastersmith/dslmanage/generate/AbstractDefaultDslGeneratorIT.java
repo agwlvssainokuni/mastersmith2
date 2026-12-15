@@ -76,15 +76,9 @@ abstract class AbstractDefaultDslGeneratorIT {
 
     private final String schema = TargetDbTestDatabase.uniqueName("Gen_");
 
-    private final String emptySchema = TargetDbTestDatabase.uniqueName("gen_empty_");
-
     private final String reader = TargetDbTestDatabase.uniqueName("gen_reader_");
 
     private final String readerPassword = TestDatabase.randomSecret();
-
-    private final String emptyReader = TargetDbTestDatabase.uniqueName("gen_empty_reader_");
-
-    private final String emptyReaderPassword = TestDatabase.randomSecret();
 
     private final PatternChecker patterns = GenerateTestSupport.newPatternChecker();
 
@@ -152,13 +146,11 @@ abstract class AbstractDefaultDslGeneratorIT {
     void startDatabase() {
         database.start();
         database.createSchema(schema);
-        database.createSchema(emptySchema);
         String quoted = database.q(schema);
         database.execute(fixtureSql(database::q).stream()
                 .map(sql -> sql.replace("%s", quoted))
                 .toArray(String[]::new));
         database.createReadOnlyAccount(reader, readerPassword, schema);
-        database.createReadOnlyAccount(emptyReader, emptyReaderPassword, emptySchema);
     }
 
     @AfterAll
@@ -166,9 +158,7 @@ abstract class AbstractDefaultDslGeneratorIT {
         try {
             patterns.close();
             database.dropAccount(reader);
-            database.dropAccount(emptyReader);
             database.dropSchema(schema);
-            database.dropSchema(emptySchema);
         } finally {
             database.stop();
         }
@@ -290,16 +280,5 @@ abstract class AbstractDefaultDslGeneratorIT {
                 .doesNotContain(readerPassword)
                 .doesNotContain(String.valueOf(database.port()))
                 .doesNotContainIgnoringCase("jdbc:");
-    }
-
-    @Test
-    @DisplayName("a schema without tables gives an empty DSL that passes the validation")
-    void emptySchema() {
-        DslModel model = GenerateTestSupport.valid(
-                dslReader,
-                generate(emptySchema, emptyReader, emptyReaderPassword).yamlBytes());
-
-        assertThat(model.menus()).isEmpty();
-        assertThat(model.schema().tables()).isEmpty();
     }
 }

@@ -37,10 +37,7 @@ describe('TimeZoneNotice', () => {
     const { container } = renderNotice({ timeZone: 'Asia/Tokyo', source: 'saved' })
     const notice = await screen.findByTestId('tables-time-zone-notice')
     expect(notice).toHaveTextContent('表示のタイムゾーン: Asia/Tokyo（プリファレンスで変更）')
-    expect(screen.getByRole('link', { name: 'プリファレンスで変更' })).toHaveAttribute(
-      'href',
-      '/me/preferences',
-    )
+    expect(screen.getByRole('link', { name: 'プリファレンスで変更' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 

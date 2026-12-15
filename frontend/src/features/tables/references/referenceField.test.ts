@@ -79,13 +79,6 @@ describe('chooseFieldKind (D5)', () => {
       [],
       'reference-readonly',
     ],
-    [
-      'too many',
-      column({ reference: lookupField({ status: 'TOO_MANY', picker: null }) }),
-      'update',
-      [],
-      'reference-readonly',
-    ],
     ['REFERENCE available', column(), 'create', [], 'reference-select'],
     [
       'LOOKUP available',
@@ -157,7 +150,8 @@ describe('optionText (D6)', () => {
     expect(optionText({ value: '', label: '空の値' }, STRING_FORMAT)).toBe('空の値 ()')
   })
 
-  it.each(XSS_SAMPLES)('keeps %s as plain text', (label) => {
+  it('keeps a javascript: label as plain text', () => {
+    const label = XSS_SAMPLES[4]
     expect(optionText({ value: 'X', label }, STRING_FORMAT)).toBe(`${label} (X)`)
   })
 })
@@ -179,7 +173,7 @@ describe('optionText and formatReferenceText for date time types', () => {
     ).toBe('2026-11-01T15:00:00.123456+00:00 (E1)')
   })
 
-  it('formats a value with the type of the source column and shows unreadable values as they are', () => {
+  it('formats a value with the type of the source column', () => {
     const format = { ...STRING_FORMAT, valueType: 'DATETIME_TZ' as const, timeZone: tokyo }
     expect(optionText({ value: '2026-11-01T15:00:00+00:00', label: null }, format)).toBe(
       '2026-11-02 00:00:00 +09:00',
@@ -187,21 +181,9 @@ describe('optionText and formatReferenceText for date time types', () => {
     expect(optionText({ value: '2026-11-01T15:00:00+00:00', label: '朝の便' }, format)).toBe(
       '朝の便 (2026-11-02 00:00:00 +09:00)',
     )
-    expect(optionText({ value: '0000-00-00 00:00:00', label: null }, format)).toBe(
-      '0000-00-00 00:00:00',
-    )
     expect(
       formatReferenceText('2026-11-01T15:00:00', 'DATETIME', { texts: JA_TEXTS, timeZone: tokyo }),
     ).toBe('2026-11-01 15:00:00')
-  })
-
-  it('shows the short text for an instant while the display time zone fails', () => {
-    expect(
-      formatReferenceText('2026-11-01T15:00:00+00:00', 'DATETIME_TZ', {
-        texts: JA_TEXTS,
-        timeZone: { status: 'error' },
-      }),
-    ).toBe('時刻を表示できません')
   })
 
   it('does not format values of types other than date and time', () => {

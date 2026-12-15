@@ -37,7 +37,6 @@ describe('roletransfer failureMessage', () => {
     expect(failureMessageKey(responseError(409, 'ROLE_TRANSFER_STALE'))).toBe('roletransfer.stale')
     expect(failureMessageKey(responseError(409, 'DSL_NOT_APPLIED'))).toBe('roletransfer.noDsl')
     expect(failureMessageKey(responseError(409, 'ROLE_NO_CHANGE'))).toBe('roletransfer.noChange')
-    expect(failureMessageKey(responseError(409, 'ROLE_BUSY'))).toBe('roletransfer.busy')
     expect(failureMessageKey(responseError(400, 'ROLE_TRANSFER_INVALID'))).toBe(
       'roletransfer.invalid.summary',
     )

@@ -115,6 +115,5 @@ class BusinessExceptionPropertiesTest {
         BusinessException exception = new BusinessException(BUSY, "説明");
 
         assertThat(exception.getProperties()).isEmpty();
-        assertThat(exception.getDetail()).isEqualTo("説明");
     }
 }

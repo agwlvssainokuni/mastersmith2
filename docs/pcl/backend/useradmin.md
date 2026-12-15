@@ -19,7 +19,6 @@
 | `backend/src/test/java/cherry/mastersmith/useradmin/service/UserAdminServiceTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/SearchTextConverterTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminBusyApiIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminBusyLogTraceIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminListApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminListQueryCountIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminMassAssignmentIT.java` | [IT] |
@@ -44,22 +43,23 @@
 10. 5つの管理の操作：成功と効果（UserAdminService・`POST /api/admin/users/{userId}/...`）（27 列）
 11. 5つの管理の操作：拒否（業務の拒否・対象がいない・ID の形）（32 列）
 12. 5つの管理の操作：認可と操作する人の確かめ直し（9 列）
-13. 5つの管理の操作：混み合い（行の排他の上限切れ）と途中の失敗（16 列）
+13. 5つの管理の操作：混み合い（行の排他の上限切れ）と途中の失敗（14 列）
 14. 5つの管理の操作：同時の重なり（UserAdminConcurrencyIT・ResetLoginConcurrencyIT・SuspendWhileLoginIT）（10 列）
-15. 利用者の管理の秘密の漏れ（UserAdminSecretLeakIT）（4 列）
+15. 利用者の管理の秘密の漏れ（UserAdminSecretLeakIT）（2 列）
 16. 利用者の管理の機能の境界（UserAdminBoundaryArchitectureTest）（8 列）
 
 ## 重複候補の要約
 
-この PCL 全体（16 枚の表・229 列）で、変換メモに「重複候補」として挙げた組は 31 件です（「重複ではない」と判断したものを除く）。目立つものは次のとおりです。
+この PCL 全体（16 枚の表・225 列）で、変換メモに「重複候補」として挙げた組は 31 件です（「重複ではない」と判断したものを除く）。段3（重複を消す）で、下の 1. の `UserAdminBusyLogTraceIT` と、7. の `UserAdminSecretLeakIT` の INFO の2つを消しました（合わせて 4 列）。目立つものは次のとおりです。
 
-1. ログの結び付きのための上限切れの作り直し: `UserAdminBusyLogTraceIT#eachBusyWarningHasOneLockWarningWithSameTraceId` は、`UserAdminBusyApiIT#grantAdmin`・`#suspendWhileRefreshTokensAreHeld` と同じ行を持ち続けて同じ 409 を起こし、`UserAdminSecretLeakIT#operationsTraceLevel`・`#operationsInfoLevel` も同じ traceId の WARN 2行を見ている。BusyApiIT の側でログを捕まえればまとめられる（上限切れの待ちが 1 回 3 秒かかるため時間も減る）。
-2. 同じ層で同じ組: `UserAdminOperationsApiIT#rejections` の戻すものが無い利用者の回と `UserAdminResetLoginFailuresApiIT#nothingToReset`（失敗0回）。`UserAdminOperationsApiIT#successes` の戻すの回と `UserAdminResetLoginFailuresApiIT#lockedUserLogsInAfterReset`。
+1. 消した: `UserAdminBusyLogTraceIT`（クラスごと）。`UserAdminBusyApiIT#grantAdmin`・`#suspendWhileRefreshTokensAreHeld` と同じ行を持ち続けて同じ 409 を起こしてログの結び付きを見ていたが、`UserAdminSecretLeakIT#operationsTraceLevel` が同じ2つの経路を含む6つの上限切れで、同じ traceId のアプリの WARN が2行（排他の失敗と変換の境界が1行ずつ）であることを確かめる（残す側）。
+2. 同じ層で同じ組（まとめる候補として残した）: `UserAdminOperationsApiIT#rejections` の戻すものが無い利用者の回と `UserAdminResetLoginFailuresApiIT#nothingToReset`（失敗0回）。`UserAdminOperationsApiIT#successes` の戻すの回と `UserAdminResetLoginFailuresApiIT#lockedUserLogsInAfterReset`。
 3. 同じ層で同じ組: `UserAdminListQueryCountIT#fullPage`（検索あり）と `#doesNotGrowWithRows`（20 件の回を含む）。`UserAdminOperationsApiIT#flagChangeTakesEffectOnTheNextRequest` と `#revokeThenForbiddenIsAudited`（外した直後の 403）。
 4. 同じ値を2つの層で繰り返す: `UserAdminServiceTest#invalidPage` と `UserAdminListApiIT#inputErrors` の同じ4つのページの値。`UserAdminProblemTypesTest#codeAndStatus` と `UserAdminProblemTypeCatalogTest#userNotFoundIsNotCollectedHere` の5つの code の並び。
 5. 例の列と性質ベースのテストの重なり: `RejectionPolicyTest` の例の 24 列と3つの性質ベースのテスト（性質ベースは決まりで必要なため残し、単純な「拒否なし」の例をまとめる候補）。
 6. 層の違う同じ組（価値ありと判断）: `UserAdminServiceTest` と `UserAdminOperationsApiIT`・`UserAdminOperationsIT` の多く。IT は実際の DB・応答の code・監査を見る。
-7. 決まりで必要なため消さない組: `PgUserAdminFlowIT`（[Pg-IT]）と H2 の同じ組、`UserAdminSecretLeakIT` の TRACE と INFO、各 API の 401・403 の表。
+7. 決まりで必要なため消さない組: `PgUserAdminFlowIT`（[Pg-IT]）と H2 の同じ組、`UserAdminSecretLeakIT` の TRACE の2つ、各 API の 401・403 の表。`UserAdminSecretLeakIT` の INFO の2つ（`#infoLevel`・`#operationsInfoLevel`）は消した（本体にログの水準で分かれる経路は無く、TRACE の出力は INFO の行をすべて含む）。
+8. 残した: `UserAdminBoundaryArchitectureTest#userDoesNotDependOnAuth`（`UserBoundaryArchitectureTest` と同じ規則）と `#transactionsOnlyInService`（全体の `ArchitectureTest` より厳しい）。全体の `ArchitectureTest` の規則に含まれないため。
 
 ## 表
 
@@ -789,52 +789,50 @@
 ### 5つの管理の操作：混み合い（行の排他の上限切れ）と途中の失敗
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[経路]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 業務処理（差し替え） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 業務処理（実際の DB） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ API（H2。別の接続が行を FOR UPDATE で持ち続ける） |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 付ける | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |
-| IN | IN-2.2 | └ 外す |  | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 止める |  |  | ◯ |  |  | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |  |  |  | ◯ |
-| IN | IN-2.4 | └ 解く |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.5 | └ 失敗回数を戻す |  |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-3 | **[排他できない所・失敗]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 管理者の行の排他が Busy | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 対象の行の排他が Busy |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.3 | └ ロックの状態の行の準備が Busy |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.4 | └ 止めた後のトークンの取り消しが排他の上限切れ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.5 | └ 止めた後のトークンの取り消しがほかの失敗（一意の違反） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.6 | └ 止めた後のトークンの取り消しが例外（試しの失敗） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-3.7 | └ 対象の利用者の行を持たれている |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  | ◯ |  | ◯ |  |
-| IN | IN-3.8 | └ 対象のロックの状態の行を持たれている |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-3.9 | └ 対象はログイン済み（リフレッシュトークンを1件持つ） |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  | ◯ |
-| IN | IN-3.10 | └ 対象のリフレッシュトークンの行を持たれている |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Busy | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 同じ例外をそのまま投げる |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 409 USER_ADMIN_BUSY（500 にならない） |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1.4 | └ 排他の読み取りの上限（3000 ミリ秒）以上待つ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  | ◯ | ◯ |  |  |
-| OU | OU-1.5 | └ 書き込みの待ち（1000 ミリ秒以上）を待つ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2 | **[トランザクションと呼び出し]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 巻き戻しの印を1回付けて巻き戻し、確定しない | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 排他の口だけを呼び、待ち合わせ・出来事・トークンを呼ばない | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 停止 → トークンの取り消しの順に呼び、出来事を出さない |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 印を付けずに例外で巻き戻し、出来事を出さない |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[DB]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 停止とトークンの取り消しが一緒に巻き戻る（停止なし・トークンは前の数） |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |  |  |
-| OU | OU-3.2 | └ 利用者の列とロックの状態は変わらず、監査も増えない |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
-| OU | OU-3.3 | └ リフレッシュトークンは無効にならない |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-3.4 | └ 行を放した後は 204 で止められる |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-4 | **[応答の本文]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 対象のアドレス・氏名・H2 の例外名・Timeout の文字が出ず、題名と説明に対象の ID が出ない |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
-| OU | OU-4.2 | └ 応答の traceId は空でない |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| OU | OU-5 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.1 | └ WARN が1件（スタックトレースなし、キーは排他の種類 REFRESH_TOKEN_ROWS と例外のクラスの名前だけ、文に行の値なし） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.2 | └ ログなし |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.3 | └ 変換の境界の WARN（code USER_ADMIN_BUSY）が 409 の数だけあり、同じ traceId の排他の失敗の WARN（排他の種類 ADMIN_ROWS・REFRESH_TOKEN_ROWS と例外のクラスの名前）がちょうど1行ずつ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[経路]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 業務処理（差し替え） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 業務処理（実際の DB） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.3 | └ API（H2。別の接続が行を FOR UPDATE で持ち続ける） |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 付ける | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.2 | └ 外す |  | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.3 | └ 止める |  |  | ◯ |  |  | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |  |  |
+| IN | IN-2.4 | └ 解く |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.5 | └ 失敗回数を戻す |  |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-3 | **[排他できない所・失敗]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 管理者の行の排他が Busy | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.2 | └ 対象の行の排他が Busy |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.3 | └ ロックの状態の行の準備が Busy |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.4 | └ 止めた後のトークンの取り消しが排他の上限切れ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-3.5 | └ 止めた後のトークンの取り消しがほかの失敗（一意の違反） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-3.6 | └ 止めた後のトークンの取り消しが例外（試しの失敗） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-3.7 | └ 対象の利用者の行を持たれている |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  | ◯ |  |
+| IN | IN-3.8 | └ 対象のロックの状態の行を持たれている |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-3.9 | └ 対象はログイン済み（リフレッシュトークンを1件持つ） |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
+| IN | IN-3.10 | └ 対象のリフレッシュトークンの行を持たれている |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Busy | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 同じ例外をそのまま投げる |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 409 USER_ADMIN_BUSY（500 にならない） |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1.4 | └ 排他の読み取りの上限（3000 ミリ秒）以上待つ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  | ◯ | ◯ |
+| OU | OU-1.5 | └ 書き込みの待ち（1000 ミリ秒以上）を待つ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2 | **[トランザクションと呼び出し]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 巻き戻しの印を1回付けて巻き戻し、確定しない | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 排他の口だけを呼び、待ち合わせ・出来事・トークンを呼ばない | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 停止 → トークンの取り消しの順に呼び、出来事を出さない |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 印を付けずに例外で巻き戻し、出来事を出さない |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-3 | **[DB]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 停止とトークンの取り消しが一緒に巻き戻る（停止なし・トークンは前の数） |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |
+| OU | OU-3.2 | └ 利用者の列とロックの状態は変わらず、監査も増えない |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-3.3 | └ リフレッシュトークンは無効にならない |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3.4 | └ 行を放した後は 204 で止められる |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-4 | **[応答の本文]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 対象のアドレス・氏名・H2 の例外名・Timeout の文字が出ず、題名と説明に対象の ID が出ない |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-5 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5.1 | └ WARN が1件（スタックトレースなし、キーは排他の種類 REFRESH_TOKEN_ROWS と例外のクラスの名前だけ、文に行の値なし） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-5.2 | └ ログなし |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `UserAdminServiceTest#busyMarksRollbackOnly`（GRANT_ADMIN） [Unit]
@@ -851,11 +849,9 @@
 - C12: `UserAdminBusyApiIT#suspendWhileRefreshTokensAreHeld` [IT]
 - C13: `UserAdminBusyApiIT#resume` [IT]
 - C14: `UserAdminBusyApiIT#resetLoginFailures` [IT]
-- C15: `UserAdminBusyLogTraceIT#eachBusyWarningHasOneLockWarningWithSameTraceId`（付ける） [IT]
-- C16: `UserAdminBusyLogTraceIT#eachBusyWarningHasOneLockWarningWithSameTraceId`（止める） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C09（`UserAdminBusyApiIT#grantAdmin`）と C15（`UserAdminBusyLogTraceIT` の付ける）、C12（`#suspendWhileRefreshTokensAreHeld`）と C16（同じく止める）は、同じ IN（同じ行を持ち続けて同じ操作）で 409 USER_ADMIN_BUSY が重なる。BusyLogTraceIT はログの結び付きだけを見るために上限切れを作り直しているため、`UserAdminBusyApiIT` の側でログを捕まえて結び付きを確かめれば1つにまとめられる（同じ IT の層。上限切れの待ちが1回 3 秒かかるため、まとめると時間も減る）。下の漏れの表の `UserAdminSecretLeakIT#operationsTraceLevel`・`#operationsInfoLevel` も、同じ6つの上限切れを2回ずつ作り直して同じ traceId の WARN が2行あることを見ている（重なり）。
+- 消した: C15・C16（`UserAdminBusyLogTraceIT#eachBusyWarningHasOneLockWarningWithSameTraceId`。クラスごと消した）と、その2行（OU-4.2 応答の traceId は空でない・OU-5.3 変換の境界の WARN ごとに同じ traceId の排他の失敗の WARN がちょうど1行）（残す側は漏れの表の C03 `UserAdminSecretLeakIT#operationsTraceLevel` の OU-3.5、409 の本文の code は C09・C12）。C03 は同じ2つの経路（付けるで利用者の行を持つ ADMIN_ROWS・止めるでリフレッシュトークンの行を持つ REFRESH_TOKEN_ROWS）を含む6つの上限切れで、応答の traceId ごとにアプリの WARN がちょうど2行あり、1行が排他の種類と例外のクラスの名前（排他の失敗の WARN）、1行が code USER_ADMIN_BUSY（変換の境界の WARN）を持つことを確かめる。本体では、変換の境界の WARN は code を持ち排他の種類を持たず、排他の失敗の WARN は排他の種類を持ち code を持たないため、2行の内訳は1行ずつに決まる。応答の traceId が空でないことは、C03 が traceId で2行を引けることと、共通の `TracingAndLoggingIT`（traceId が 32 桁の16進）が受け持つ。
 - 重複候補: C03（Unit・止めるの Busy）と C11（API）は同じ組。API は実際の上限の待ちと監査が増えないことを見るため価値あり。C01〜C05 と C09〜C14 も同じ関係。
 - 重複候補: C07（Unit）と C08（IT）は「トークンの取り消しの失敗はそのまま投げて巻き戻す」が重なる。C08 は実際の DB で停止とトークンが一緒に巻き戻ることを見るため価値あり。
 - C06 と C12 は「トークンの取り消しの上限切れは Busy（409）」の Unit と IT の組。IT は実際の書き込みの待ちを起こすため価値あり。
@@ -933,41 +929,37 @@
 ### 利用者の管理の秘密の漏れ（UserAdminSecretLeakIT）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[要求の一連]** |  |  |  |  |
-| IN | IN-1.1 | └ 一覧の検索（印・大文字の氏名・長すぎる文字）と表示名の変更（成功・制御文字・いない ID） | ◯ | ◯ |  |  |
-| IN | IN-1.2 | └ 5つの操作の成功、拒否（管理者に付ける・自分の印を外す）、いない ID、6つの行の排他の上限切れ |  |  | ◯ | ◯ |
-| IN | IN-2 | **[ログの水準]** |  |  |  |  |
-| IN | IN-2.1 | └ `cherry.mastersmith` と Spring Data の追跡のロガーを TRACE | ◯ |  | ◯ |  |
-| IN | IN-2.2 | └ 既定の INFO |  | ◯ |  | ◯ |
-| OU | OU-1 | **[応答]** |  |  |  |  |
-| OU | OU-1.1 | └ 200・200・400・204・400・404 | ◯ | ◯ |  |  |
-| OU | OU-1.2 | └ 一覧の応答にハッシュ・失敗の回数が出ない | ◯ | ◯ |  |  |
-| OU | OU-1.3 | └ 誤り・変更の応答にアドレス・氏名・検索の文字・変更した名前が出ない | ◯ | ◯ |  |  |
-| OU | OU-1.4 | └ 204×5・409・409・404、上限切れはすべて 409 |  |  | ◯ | ◯ |
-| OU | OU-1.5 | └ すべての応答に秘密・ハッシュの印・失敗の回数・H2 の例外名が出ない |  |  | ◯ | ◯ |
-| OU | OU-2 | **[監査]** |  |  |  |  |
-| OU | OU-2.1 | └ 一覧と表示名の変更は監査に残らない | ◯ | ◯ |  |  |
-| OU | OU-3 | **[ログ]** |  |  |  |  |
-| OU | OU-3.1 | └ アドレス・氏名・検索の文字・変更した名前・パスワードのハッシュ・管理者のアドレスが出ない | ◯ | ◯ |  |  |
-| OU | OU-3.2 | └ 追跡が controller・service・利用者の機能・repository の各層に出て、引数は *** に伏せる | ◯ |  |  |  |
-| OU | OU-3.3 | └ 追跡（ENTER）が出ない |  | ◯ |  | ◯ |
-| OU | OU-3.4 | └ 対象のアドレス・氏名・ハッシュ・リフレッシュトークンのハッシュ・解除の予定の時刻・H2 の例外名が出ない |  |  | ◯ | ◯ |
-| OU | OU-3.5 | └ 上限切れごとにアプリの WARN が2行（排他の種類と例外のクラスの名前・code）で同じ traceId、アプリの外の WARN は Hibernate の誤りのロガーだけ、アプリの ERROR なし |  |  | ◯ | ◯ |
-| OU | OU-3.6 | └ 追跡が操作の各層（排他の口・ロックの準備を含む）に出る |  |  | ◯ |  |
-| OU | OU-3.7 | └ すべての行が JSON | ◯ |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 |
+| :--- | :--- | :--- | :---: | :---: |
+| IN | IN-1 | **[要求の一連]** |  |  |
+| IN | IN-1.1 | └ 一覧の検索（印・大文字の氏名・長すぎる文字）と表示名の変更（成功・制御文字・いない ID） | ◯ |  |
+| IN | IN-1.2 | └ 5つの操作の成功、拒否（管理者に付ける・自分の印を外す）、いない ID、6つの行の排他の上限切れ |  | ◯ |
+| IN | IN-2 | **[ログの水準]** |  |  |
+| IN | IN-2.1 | └ `cherry.mastersmith` と Spring Data の追跡のロガーを TRACE | ◯ | ◯ |
+| OU | OU-1 | **[応答]** |  |  |
+| OU | OU-1.1 | └ 200・200・400・204・400・404 | ◯ |  |
+| OU | OU-1.2 | └ 一覧の応答にハッシュ・失敗の回数が出ない | ◯ |  |
+| OU | OU-1.3 | └ 誤り・変更の応答にアドレス・氏名・検索の文字・変更した名前が出ない | ◯ |  |
+| OU | OU-1.4 | └ 204×5・409・409・404、上限切れはすべて 409 |  | ◯ |
+| OU | OU-1.5 | └ すべての応答に秘密・ハッシュの印・失敗の回数・H2 の例外名が出ない |  | ◯ |
+| OU | OU-2 | **[監査]** |  |  |
+| OU | OU-2.1 | └ 一覧と表示名の変更は監査に残らない | ◯ |  |
+| OU | OU-3 | **[ログ]** |  |  |
+| OU | OU-3.1 | └ アドレス・氏名・検索の文字・変更した名前・パスワードのハッシュ・管理者のアドレスが出ない | ◯ |  |
+| OU | OU-3.2 | └ 追跡が controller・service・利用者の機能・repository の各層に出て、引数は *** に伏せる | ◯ |  |
+| OU | OU-3.4 | └ 対象のアドレス・氏名・ハッシュ・リフレッシュトークンのハッシュ・解除の予定の時刻・H2 の例外名が出ない |  | ◯ |
+| OU | OU-3.5 | └ 上限切れごとにアプリの WARN が2行（排他の種類と例外のクラスの名前・code）で同じ traceId、アプリの外の WARN は Hibernate の誤りのロガーだけ、アプリの ERROR なし |  | ◯ |
+| OU | OU-3.6 | └ 追跡が操作の各層（排他の口・ロックの準備を含む）に出る |  | ◯ |
+| OU | OU-3.7 | └ すべての行が JSON | ◯ |  |
 
 #### 2. 列とテストの対応表
 - C01: `UserAdminSecretLeakIT#traceLevel` [IT]
-- C02: `UserAdminSecretLeakIT#infoLevel` [IT]
 - C03: `UserAdminSecretLeakIT#operationsTraceLevel` [IT]
-- C04: `UserAdminSecretLeakIT#operationsInfoLevel` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03・C04 の OU-3.5（上限切れの WARN が2行で同じ traceId）は、混み合いの表の `UserAdminBusyLogTraceIT`（C15・C16）と同じ結び付きを見ている。BusyLogTraceIT の説明にも重なりが書かれている。`SecretLeakIT` は決まりで必要なため残し、BusyLogTraceIT をまとめる候補（同じ IT の層）。
-- 重複候補: C01 と C02、C03 と C04 は、同じ要求の一連をログの水準だけ変えて流す組。TRACE と INFO の両方を見る形は決まり（機能ごとの漏れの確かめ）に当たるため、消す候補にしない。
-- C02 の OU-2.1（一覧と変更は監査に残らない）は、一覧の表の C03・表示名の変更の表の C04 と重なる（小さい）。
+- C03 の OU-3.5（上限切れの WARN が2行で同じ traceId）は、混み合いの表から消した `UserAdminBusyLogTraceIT`（C15・C16）のログの結び付き（Intent 261004-safety-carryover の FR3.1）も受け持つ。
+- 消した: C02（`#infoLevel`）と C04（`#operationsInfoLevel`）。既定の INFO で同じ要求の一連を流す組（残す側は C01・C03）。本体にログの水準で分かれる経路は無く、水準で変わるのは追跡の部品（`TraceAspect`）が TRACE のときに呼び出しを包んでログを足すことだけ（同じ例外をそのまま投げ直す）。C01・C03 は INFO で出る行をすべて含む出力に同じ確かめをする。C02・C04 だけが見ていた「追跡の行が出ない」（OU-3.3）は既定の水準の確かめで、漏れの確かめではない。機能ごとの SecretLeakIT は TRACE の C01・C03 で残る。
+- C01 の OU-2.1（一覧と変更は監査に残らない）は、一覧の表の C03・表示名の変更の表の C04 と重なる（小さい）。
 
 ### 利用者の管理の機能の境界（UserAdminBoundaryArchitectureTest）
 
@@ -1003,5 +995,5 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 の「audit に依存しない」と C05・C08 は向きの違う組で、重複ではない。C01 と C02 は対象が違う（パッケージとエンティティ）。
-- 重複候補: C04（user は auth に依存しない）は、利用者の機能の境界テスト（`docs/pcl/backend/user.md` の構造の表）と同じ規則の可能性がある。[要確認: user の境界テストに同じ規則があれば、こちらは消す候補。ただし境界テストを消すには team.md の決まりにより計画での承認が要る]
+- 残した: C04（user は auth に依存しない）は、利用者の機能の境界テスト（`UserBoundaryArchitectureTest#dependsOnlyOnCommon` の禁止の一覧に auth がある）と同じ規則。消してよい ArchUnit の規則は全体の `ArchitectureTest` の規則に完全に含まれるものに限り、全体の `ArchitectureTest` にこの規則は無いため残した。C06（トランザクションの境界）も、全体の `ArchitectureTest#transactionsOnlyInService`（service の外の注釈だけを禁じる）より厳しい（useradmin の中では service の中の注釈も禁じ、`TransactionTemplate` を service に限る）ため残した。
 - 重複候補: C06 のトランザクションの決まりは、招待の機能の `InvitationBoundaryArchitectureTest#transactionsOnlyInService` と同じ形（機能ごとに足す決まりのため重複ではない）。

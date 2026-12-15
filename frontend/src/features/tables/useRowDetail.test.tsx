@@ -67,8 +67,6 @@ describe('useRowDetail', () => {
     const load = vi.fn<GetRowFn>()
     const { latest } = render('0123456789abcdef0123456789abcdef', load)
     await waitFor(() => expect(latest.state?.status).toBe('missing'))
-    const other = render(undefined, load)
-    await waitFor(() => expect(other.latest.state?.status).toBe('missing'))
     await act(async () => Promise.resolve())
     expect(load).not.toHaveBeenCalled()
   })

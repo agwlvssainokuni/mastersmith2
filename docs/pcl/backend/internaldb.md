@@ -44,26 +44,26 @@
 
 ## 表の目次
 
-1. InternalDbUrlResolver・InternalDbSettings（内部DB の種類の判断）（21 列）
+1. InternalDbUrlResolver・InternalDbSettings（内部DB の種類の判断）（19 列）
 2. InternalDbKind・InternalDbFlywayCustomizer（種類ごとの設定と移行の置き場）（5 列）
 3. application.yaml の内部DB の値（設定ファイル）（3 列）
 4. InternalDbPostgresRuntimeCheck（PostgreSQL のテストのコンテナの実行環境の確かめ）（9 列）
-5. StartupFailureReporter・InternalDbStartupException（起動の失敗の分類と記録）（20 列）
-6. InternalDbPoolCustomizer・InternalDbPlatformConfiguration（接続プールへの設定）（15 列）
+5. StartupFailureReporter・InternalDbStartupException（起動の失敗の分類と記録）（19 列）
+6. InternalDbPoolCustomizer・InternalDbPlatformConfiguration（接続プールへの設定）（14 列）
 7. アプリの起動の失敗（内部DB の判断・接続・移行の失敗と秘密の伏せ）（10 列）
 8. アプリの起動の成功と移行の結果（H2 の前の版・PostgreSQL の新しい DB）（10 列）
 9. 移行のファイル（H2 用の不変と、H2 用・PostgreSQL 用の突き合わせ）（27 列）
 10. PostgreSQL のテストの共有の部品（PgSharedAppSmokeIT）（2 列）
 11. アプリの要求の待ちと行き詰まり（PostgreSQL の待ちの上限）（8 列）
-12. 排他の失敗の分類と鍵の重なり（RowLockFailures・RoleStore・DslPreviewRepository）（8 列）
-13. 違反の区分・大文字と小文字・失敗の後のトランザクション（PostgreSQL の上の API）（24 列）
+12. 排他の失敗の分類と鍵の重なり（RowLockFailures・RoleStore・DslPreviewRepository）（7 列）
+13. 違反の区分・大文字と小文字・失敗の後のトランザクション（PostgreSQL の上の API）（21 列）
 14. 書き直した SQL の結果と文の数（PostgreSQL の上のリポジトリ）（10 列）
 15. 利用者の検索（PostgreSQL の上の `GET /api/admin/users?q=`）（15 列）
 16. 大きなバイナリとハッシュの往復（PostgreSQL の bytea）（7 列）
-17. 時刻の往復と期限の境（PostgreSQL の上の時刻）（10 列）
+17. 時刻の往復と期限の境（PostgreSQL の上の時刻）（9 列）
 18. 構造の決まり（内部DB の起動の部品と PostgreSQL のテスト）（11 列）
 
-（合計 18 表・215 列）
+（合計 18 表・206 列。段3で9列を消した）
 
 ## 重複候補の要約
 
@@ -77,6 +77,12 @@
 6. `PgSharedAppSmokeIT#holderMakesAppWriteWait` と `PgWriteWaitIT#workRoleSaveIsBusy`: 行を握られた書き込みが書き込みの窓で切れる同じ形。前者は部品の動作の確かめで、クラスの説明も吸収してよいと書く（表「アプリの要求の待ちと行き詰まり」C04・C03）。
 7. `InternalDbStartupFailureIT` と `InternalDbSecretLeakIT`: 対応しない種類と閉じたポートの2つの入力で、秘密が出ないことを重ねて見る（表「アプリの起動の失敗」C01・C04、C03・C05）。SecretLeakIT は決まりで必要なため、秘密の確かめを寄せる「まとめる候補」。
 
+段3の扱い:
+- 消した: 1（`PgLockFailureClassificationIT#previewPlaceIsALockFailure`）、2（`PgCaseSensitivityIT#emailAddresses` の招待の部分）、3（`PgCaseSensitivityIT` の名前の組の「同じ名前」の組）、4（`InternalDbPoolCustomizerTest#setterWorksBeforeTheFirstConnection`）、5（`#foreignKeysKeepTheirNames` の ON DELETE の確かめ）。
+- 消した（同じ枝の値を減らした）: `InternalDbUrlResolverTest` の MariaDB と空白3字、`StartupFailureReporterTest` の XX000、`PgTimeRoundTripIT#invitationExpiryBoundary` の期限の 1 マイクロ秒後。
+- 残した: 6（`PgSharedAppSmokeIT#holderMakesAppWriteWait`）。表示の設定の保存（利用者の行を握る・応答 500）は、作業ロールの保存（作業ロールの選択の行を握る・409 ROLE_BUSY）と本体の経路が違い、同じ経路を通る残す側が無いため。
+- まとめる候補のまま: 7 と、決まりで必要な Pg-IT・SecretLeakIT・境界テストの組。境界テストの C02（表「構造の決まり」）は、`ArchitectureTest` の規則ではなく機能の境界テストの規則のため残した。
+
 要確認は、`StartupFailureReporterTest#findsSqlStateInsideAChain`（優先の判断を1つの連なりで確かめていない）、`InternalDbKindTest#flywayCustomizerDoesNothingWithoutAKind`（2つの入力を最後にまとめて確かめる）、`PgUserSearchIT`（H2 の側の同じ見本の表との重なり、400 の code を見ていない）などです。
 
 ## 表
@@ -84,41 +90,39 @@
 ### InternalDbUrlResolver・InternalDbSettings（内部DB の種類の判断）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[確かめる対象]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ InternalDbUrlResolver.resolve(url) | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |
-| IN | IN-1.2 | └ InternalDbSettings.from(Environment)（`spring.datasource.url` を読む） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[URL の値]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ H2 のファイルの URL（`jdbc:h2:file:`） | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.2 | └ H2 のメモリの URL（`jdbc:h2:mem:`） |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.3 | └ PostgreSQL の完全な URL（`jdbc:postgresql://…`） |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-2.4 | └ 接頭辞だけの `jdbc:postgresql:` |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.5 | └ MySQL の URL |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-2.6 | └ MariaDB の URL |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.7 | └ 大文字の `jdbc:POSTGRESQL:` |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.8 | └ 大文字の `jdbc:H2:` |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.9 | └ 先頭に空白のある PostgreSQL の URL |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.10 | └ `jdbc:` だけ |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.11 | └ `jdbc:` の無い `postgresql://…` |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.12 | └ null |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.13 | └ 空文字 |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |
-| IN | IN-2.14 | └ 空白1字 |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-2.15 | └ 空白3字 |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-2.16 | └ タブ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-2.17 | └ 改行 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-2.18 | └ プロパティが環境に無い |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-1 | **[判断の結果（resolve）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ Supported(H2) | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ Supported(POSTGRESQL) |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ Unsupported |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.4 | └ Empty |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |
-| OU | OU-2 | **[InternalDbSettings]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ resolution が Supported(POSTGRESQL)、kind が POSTGRESQL |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-2.2 | └ toString に URL の値を含まない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-2.3 | └ resolution と kind がどちらも空（判断しない） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-2.4 | └ resolution が Empty、kind が空 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-2.5 | └ resolution が Unsupported、kind が空 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C16 | C17 | C18 | C19 | C20 | C21 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[確かめる対象]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ InternalDbUrlResolver.resolve(url) | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
+| IN | IN-1.2 | └ InternalDbSettings.from(Environment)（`spring.datasource.url` を読む） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[URL の値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ H2 のファイルの URL（`jdbc:h2:file:`） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ H2 のメモリの URL（`jdbc:h2:mem:`） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ PostgreSQL の完全な URL（`jdbc:postgresql://…`） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.4 | └ 接頭辞だけの `jdbc:postgresql:` |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ MySQL の URL |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2.7 | └ 大文字の `jdbc:POSTGRESQL:` |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.8 | └ 大文字の `jdbc:H2:` |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.9 | └ 先頭に空白のある PostgreSQL の URL |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.10 | └ `jdbc:` だけ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.11 | └ `jdbc:` の無い `postgresql://…` |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.12 | └ null |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.13 | └ 空文字 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |
+| IN | IN-2.14 | └ 空白1字 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.16 | └ タブ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.17 | └ 改行 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.18 | └ プロパティが環境に無い |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1 | **[判断の結果（resolve）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Supported(H2) | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ Supported(POSTGRESQL) |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ Unsupported |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ Empty |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
+| OU | OU-2 | **[InternalDbSettings]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ resolution が Supported(POSTGRESQL)、kind が POSTGRESQL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2.2 | └ toString に URL の値を含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2.3 | └ resolution と kind がどちらも空（判断しない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.4 | └ resolution が Empty、kind が空 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2.5 | └ resolution が Unsupported、kind が空 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `InternalDbUrlResolverTest#resolvesSupportedKinds`（H2 のファイル） [Unit]
@@ -126,7 +130,6 @@
 - C03: `InternalDbUrlResolverTest#resolvesSupportedKinds`（PostgreSQL の完全な URL） [Unit]
 - C04: `InternalDbUrlResolverTest#resolvesSupportedKinds`（接頭辞だけ） [Unit]
 - C05: `InternalDbUrlResolverTest#resolvesUnsupported`（MySQL） [Unit]
-- C06: `InternalDbUrlResolverTest#resolvesUnsupported`（MariaDB） [Unit]
 - C07: `InternalDbUrlResolverTest#resolvesUnsupported`（大文字の POSTGRESQL） [Unit]
 - C08: `InternalDbUrlResolverTest#resolvesUnsupported`（大文字の H2） [Unit]
 - C09: `InternalDbUrlResolverTest#resolvesUnsupported`（先頭の空白） [Unit]
@@ -135,7 +138,6 @@
 - C12: `InternalDbUrlResolverTest#resolvesEmpty`（null） [Unit]
 - C13: `InternalDbUrlResolverTest#resolvesEmpty`（空文字） [Unit]
 - C14: `InternalDbUrlResolverTest#resolvesEmpty`（空白1字） [Unit]
-- C15: `InternalDbUrlResolverTest#resolvesEmpty`（空白3字） [Unit]
 - C16: `InternalDbUrlResolverTest#resolvesEmpty`（タブ） [Unit]
 - C17: `InternalDbUrlResolverTest#resolvesEmpty`（改行） [Unit]
 - C18: `InternalDbUrlResolverTest#settingsFromEnvironment` [Unit]
@@ -144,8 +146,8 @@
 - C21: `InternalDbUrlResolverTest#settingsEmptyAndUnsupported`（MySQL） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C14 と C15（空白1字と3字）は同じ同値クラス（空白だけ）。引数の1行で費用は小さいが、片方は消す候補。
-- 重複候補: C05 と C06（MySQL と MariaDB）は「対応しない別の種類」の同じ同値クラス。片方は消す候補（ほかの対象DB の名前を並べる意図なら残してよい）。
+- 消した: C15（空白3字。残す側は C14 の空白1字）。どちらも `isBlank` の同じ枝で Empty になる。タブ（C16）と改行（C17）は空白と別の文字のため残した。
+- 消した: C06（MariaDB。残す側は C05 の MySQL）。どちらも、どの種類の接頭辞とも一致しない同じ枝で Unsupported になる。
 - 重複候補: C18 と C03、C20 と C13、C21 と C05 は、resolve の判断を InternalDbSettings 経由でもう一度確かめている。C18 は toString で URL を伏せることも見るため価値あり。C20・C21 は C13・C05 と判断の部分が重なるが、kind が空になることを見るため残してよい（まとめる候補）。
 
 ### InternalDbKind・InternalDbFlywayCustomizer（種類ごとの設定と移行の置き場）
@@ -250,63 +252,62 @@
 ### StartupFailureReporter・InternalDbStartupException（起動の失敗の分類と記録）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[確かめる対象]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ classify(例外) | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |
-| IN | IN-1.2 | └ forResolution(URL の判断の結果) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |
-| IN | IN-1.3 | └ log(報告) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   |
-| IN | IN-1.4 | └ InternalDbStartupException の生成 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-2 | **[例外の形]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 単独の SQLException（文に接続先・利用者名・パスワードを含む） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.2 | └ SQLState も Flyway の型も無い例外の連なり |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.3 | └ 包まれた連なりの奥に SQLState のある SQLException |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.4 | └ SQLException の上に 12 段の包み（深さの上限 10 の先） |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-2.5 | └ 原因が輪になった連なり |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-2.6 | └ Flyway の実際の移行の失敗（3 本目の SQL が壊れている、H2 のメモリ） |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-2.7 | └ Flyway の適用済みの移行を書き換えた後の検証の失敗 |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-2.8 | └ Flyway の型ではない例外の文に版の番号らしき数字と秘密 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-2.9 | └ 包みの奥に SQLState 28P01 の SQLException（文に秘密） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-3 | **[SQLState]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 08001 | ◯ |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.2 | └ 08006 |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.3 | └ 28P01 |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-3.4 | └ 28000 |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.5 | └ 3D000 |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.6 | └ 55P03 |   |   |   |   |   | ◯ |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.7 | └ 42P07 |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.8 | └ XX000 |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-4 | **[URL の判断の結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.1 | └ Empty |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-4.2 | └ Unsupported |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-5 | **[例外の種類（生成の引数）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-5.1 | └ CONNECTION_FAILED |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-1 | **[分類（failureKind）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ CONNECTION_FAILED | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   | ◯ |
-| OU | OU-1.2 | └ MIGRATION_FAILED |   |   |   |   |   | ◯ |   |   |   |   | ◯ |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-1.3 | └ MIGRATION_VALIDATION_FAILED |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-1.4 | └ UNKNOWN |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |   | ◯ |   |   |   | ◯ |   |   |   |   |
-| OU | OU-1.5 | └ EMPTY_URL |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-1.6 | └ UNSUPPORTED_KIND |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-2 | **[報告の項目]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ sqlState が入力の SQLState | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.2 | └ sqlState が null |   |   |   |   |   |   |   |   | ◯ |   |   | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-2.3 | └ migrationVersion が null | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-2.4 | └ migrationVersion がファイル名の版の番号（3） |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-2.5 | └ migrationVersion がファイル名の版の番号（1） |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-2.6 | └ exceptionTypes が型の名前の並び（文を含まない） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.7 | └ exceptionTypes が深さの上限（10）で止まる |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-2.8 | └ 輪の連なりで exceptionTypes が2件で止まる |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-2.9 | └ exceptionTypes が空でない |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-2.10 | └ 報告の toString に秘密を含まない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-2.11 | └ settingName が `spring.datasource.url`、supportedKinds が H2・POSTGRESQL、exceptionTypes が空 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |
-| OU | OU-3 | **[ログ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ 起動の失敗の ERROR が1件、スタックトレース無し |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-3.2 | └ キーが failureKind・exceptionTypes・sqlState だけ、値に分類と SQLState |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-3.3 | └ 接続先・ポート・DB 名・利用者名・パスワードがどの出力にも無い |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-3.4 | └ キーが failureKind・settingName・supportedKinds だけ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-4 | **[起動の例外]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-4.1 | └ 原因を持たず、文は「Internal DB startup failed: <種類>」だけ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[確かめる対象]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ classify(例外) | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-1.2 | └ forResolution(URL の判断の結果) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| IN | IN-1.3 | └ log(報告) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |
+| IN | IN-1.4 | └ InternalDbStartupException の生成 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[例外の形]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 単独の SQLException（文に接続先・利用者名・パスワードを含む） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ SQLState も Flyway の型も無い例外の連なり |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 包まれた連なりの奥に SQLState のある SQLException |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ SQLException の上に 12 段の包み（深さの上限 10 の先） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 原因が輪になった連なり |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ Flyway の実際の移行の失敗（3 本目の SQL が壊れている、H2 のメモリ） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.7 | └ Flyway の適用済みの移行を書き換えた後の検証の失敗 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.8 | └ Flyway の型ではない例外の文に版の番号らしき数字と秘密 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.9 | └ 包みの奥に SQLState 28P01 の SQLException（文に秘密） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-3 | **[SQLState]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 08001 | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.2 | └ 08006 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.3 | └ 28P01 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-3.4 | └ 28000 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.5 | └ 3D000 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.6 | └ 55P03 |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.7 | └ 42P07 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4 | **[URL の判断の結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ Empty |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-4.2 | └ Unsupported |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-5 | **[例外の種類（生成の引数）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.1 | └ CONNECTION_FAILED |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[分類（failureKind）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ CONNECTION_FAILED | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  | ◯ |
+| OU | OU-1.2 | └ MIGRATION_FAILED |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.3 | └ MIGRATION_VALIDATION_FAILED |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.4 | └ UNKNOWN |  |  |  |  |  |  | ◯ | ◯ |  |  | ◯ |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.5 | └ EMPTY_URL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.6 | └ UNSUPPORTED_KIND |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2 | **[報告の項目]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ sqlState が入力の SQLState | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ sqlState が null |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ migrationVersion が null | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.4 | └ migrationVersion がファイル名の版の番号（3） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.5 | └ migrationVersion がファイル名の版の番号（1） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.6 | └ exceptionTypes が型の名前の並び（文を含まない） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.7 | └ exceptionTypes が深さの上限（10）で止まる |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.8 | └ 輪の連なりで exceptionTypes が2件で止まる |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.9 | └ exceptionTypes が空でない |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.10 | └ 報告の toString に秘密を含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.11 | └ settingName が `spring.datasource.url`、supportedKinds が H2・POSTGRESQL、exceptionTypes が空 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| OU | OU-3 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 起動の失敗の ERROR が1件、スタックトレース無し |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3.2 | └ キーが failureKind・exceptionTypes・sqlState だけ、値に分類と SQLState |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3.3 | └ 接続先・ポート・DB 名・利用者名・パスワードがどの出力にも無い |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3.4 | └ キーが failureKind・settingName・supportedKinds だけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-4 | **[起動の例外]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 原因を持たず、文は「Internal DB startup failed: <種類>」だけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `StartupFailureReporterTest#classifiesBySqlState`（08001） [Unit]
@@ -316,7 +317,6 @@
 - C05: `StartupFailureReporterTest#classifiesBySqlState`（3D000） [Unit]
 - C06: `StartupFailureReporterTest#classifiesBySqlState`（55P03） [Unit]
 - C07: `StartupFailureReporterTest#classifiesBySqlState`（42P07） [Unit]
-- C08: `StartupFailureReporterTest#classifiesBySqlState`（XX000） [Unit]
 - C09: `StartupFailureReporterTest#unknownWithoutSqlState` [Unit]
 - C10: `StartupFailureReporterTest#findsSqlStateInsideAChain`（2 段の包みの奥の 08001） [Unit]
 - C11: `StartupFailureReporterTest#findsSqlStateInsideAChain`（1 段の包みの奥の 55P03） [Unit] — 1つのメソッドの2つの入力を列に分けた
@@ -332,51 +332,50 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01・C02（08001・08006）、C03・C04（28P01・28000）は、それぞれ接続の失敗の SQLState の別の値で、分類の表を1行ずつ確かめるもの。分類の表の各行を固める意図なら残す。消すなら 08 系と 28 系から1つずつ残す形（まとめる候補）。
-- 重複候補: C07 と C08（42P07・XX000）はどちらも「分類に無い SQLState → UNKNOWN」の同じ同値クラス。片方は消す候補。
+- 消した: C08（XX000。残す側は C07 の 42P07）。どちらも接続の失敗の接頭辞に当たらず、移行・待ち・検証の印も無い同じ最後の枝で UNKNOWN になる。
 - 重複候補: C11（包みの奥の 55P03）と C06（単独の 55P03）は分類が同じ。C11 は「接続の失敗を待ちの上限切れより優先する」意図の名前だが、1つの連なりに両方の SQLState を入れていないため、優先の判断そのものは確かめていない。[要確認: 優先の確かめを1つの連なりで行うか]
 - C17・C19 のログの秘密の確かめは、ほかの表（InternalDbStartupFailureIT・InternalDbSecretLeakIT）の起動の経路の確かめと重なる。こちらは単体で、出力の形（キーの並び）を見る。
 
 ### InternalDbPoolCustomizer・InternalDbPlatformConfiguration（接続プールへの設定）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[`spring.datasource.url` の種類]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ PostgreSQL | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   | ◯ |   |
-| IN | IN-1.2 | └ H2 |   |   |   | ◯ |   |   |   |   | ◯ |   |   |   |   | ◯ | ◯ |
-| IN | IN-1.3 | └ プロパティが無い |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-1.4 | └ 空文字 |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-1.5 | └ 空白だけ |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-1.6 | └ MySQL（資格情報を含む URL） |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-2 | **[bean の名前]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ dataSource | ◯ |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |
-| IN | IN-2.2 | └ targetDataSource・targetWriteDataSource（対象DB のプール） |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.3 | └ ほかの名前 |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3 | **[bean の形]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 始まっていない HikariDataSource | ◯ | ◯ |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-3.2 | └ 利用者が connection-init-sql を入れた HikariDataSource |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.3 | └ JDBC の URL を入れたが始まっていない HikariDataSource |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.4 | └ 始まった HikariDataSource |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-3.5 | └ Hikari ではない DataSource |   |   |   |   |   |   | ◯ |   | ◯ | ◯ |   |   |   |   |   |
-| IN | IN-3.6 | └ DataSource ではないもの |   |   | ◯ |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |   |
-| IN | IN-4 | **[Spring の構成]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.1 | └ InternalDbPlatformConfiguration を登録した文脈 |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-1 | **[プールの設定]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ connection-init-sql が lock_timeout を 2 秒にする文になる | ◯ |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ connection-init-sql が null のまま |   | ◯ |   | ◯ |   |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ プールは始まらない | ◯ |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| OU | OU-2 | **[戻り値・例外]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 渡した bean をそのまま返す | ◯ |   | ◯ |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |
-| OU | OU-2.2 | └ InternalDbStartupException（UNKNOWN） |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |
-| OU | OU-2.3 | └ InternalDbStartupException（EMPTY_URL） |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |
-| OU | OU-2.4 | └ InternalDbStartupException（UNSUPPORTED_KIND） |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-2.5 | └ 例外は原因を持たない |   |   |   |   |   |   | ◯ |   |   |   | ◯ | ◯ | ◯ |   |   |
-| OU | OU-3 | **[ログ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ 起動の失敗の ERROR が1件で、failureKind を含み接続先を含まない |   |   |   |   |   |   | ◯ |   |   |   | ◯ | ◯ | ◯ |   |   |
-| OU | OU-3.2 | └ ERROR に settingName と supportedKinds を含み、資格情報を含まない |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |
-| OU | OU-3.3 | └ 種類ごとに「Internal DB kind resolved」の INFO が1件（internalDbKind）、接続先を含まない |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-4 | **[Spring の登録]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-4.1 | └ プールの設定が最も先の順で登録され、設定・移行の方針・Flyway の設定も bean になる |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[`spring.datasource.url` の種類]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ PostgreSQL | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  |  | ◯ |  |
+| IN | IN-1.2 | └ H2 |  |  |  | ◯ |  |  |  | ◯ |  |  |  |  | ◯ | ◯ |
+| IN | IN-1.3 | └ プロパティが無い |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.4 | └ 空文字 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.5 | └ 空白だけ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.6 | └ MySQL（資格情報を含む URL） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2 | **[bean の名前]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ dataSource | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-2.2 | └ targetDataSource・targetWriteDataSource（対象DB のプール） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ ほかの名前 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3 | **[bean の形]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 始まっていない HikariDataSource | ◯ | ◯ |  | ◯ | ◯ |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-3.2 | └ 利用者が connection-init-sql を入れた HikariDataSource |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.4 | └ 始まった HikariDataSource |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-3.5 | └ Hikari ではない DataSource |  |  |  |  |  | ◯ |  | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-3.6 | └ DataSource ではないもの |  |  | ◯ |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-4 | **[Spring の構成]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ InternalDbPlatformConfiguration を登録した文脈 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[プールの設定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ connection-init-sql が lock_timeout を 2 秒にする文になる | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ connection-init-sql が null のまま |  | ◯ |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ プールは始まらない | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[戻り値・例外]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 渡した bean をそのまま返す | ◯ |  | ◯ |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
+| OU | OU-2.2 | └ InternalDbStartupException（UNKNOWN） |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ InternalDbStartupException（EMPTY_URL） |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
+| OU | OU-2.4 | └ InternalDbStartupException（UNSUPPORTED_KIND） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.5 | └ 例外は原因を持たない |  |  |  |  |  | ◯ |  |  |  | ◯ | ◯ | ◯ |  |  |
+| OU | OU-3 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 起動の失敗の ERROR が1件で、failureKind を含み接続先を含まない |  |  |  |  |  | ◯ |  |  |  | ◯ | ◯ | ◯ |  |  |
+| OU | OU-3.2 | └ ERROR に settingName と supportedKinds を含み、資格情報を含まない |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |
+| OU | OU-3.3 | └ 種類ごとに「Internal DB kind resolved」の INFO が1件（internalDbKind）、接続先を含まない |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-4 | **[Spring の登録]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ プールの設定が最も先の順で登録され、設定・移行の方針・Flyway の設定も bean になる |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `InternalDbPoolCustomizerTest#postgresDataSourceGetsTheStatement` [Unit]
@@ -384,7 +383,6 @@
 - C03: `InternalDbPoolCustomizerTest#otherBeansAreUntouched`（DataSource でないもの） [Unit]
 - C04: `InternalDbPoolCustomizerTest#otherBeansAreUntouched`（H2 の dataSource） [Unit] — 1つのメソッドの3つの入力を列に分けた
 - C05: `InternalDbPoolCustomizerTest#replacesTheUsersStatement` [Unit]
-- C06: `InternalDbPoolCustomizerTest#setterWorksBeforeTheFirstConnection` [Unit]
 - C07: `InternalDbPoolCustomizerTest#nonHikariStops` [Unit]
 - C08: `InternalDbPoolCustomizerTest#alreadyStartedPoolStops` [Unit]
 - C09: `InternalDbPoolCustomizerTest#h2DoesNothing` [Unit]
@@ -396,7 +394,7 @@
 - C15: `InternalDbPoolCustomizerTest#configurationRegistersTheProcessor` [Unit]（Spring の文脈を起動する）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C06 は、どちらも始まっていない Hikari に PostgreSQL の文を入れ、プールが始まらないことを見る。C06 は JDBC の URL を入れた状態だが、確かめる OU は C01 と同じ（C01 は戻り値の同一性も見る）。同じ層のため、C06 は消す候補（または C01 に URL を入れてまとめる）。
+- 消した: C06（`setterWorksBeforeTheFirstConnection`。残す側は C01）。文を入れる処理は Hikari で始まっていないかだけを見て、プールの JDBC の URL を読まないため、どちらも同じ枝を通る。C01 は同じ文とプールが始まらないことに加え、戻り値の同一性も確かめる。
 - 重複候補: C11 と C12（空文字と空白だけ）は同じ分類（EMPTY_URL）と同じログ。表「InternalDbUrlResolver」の C13・C14 で空白の判断を確かめているため、C12 はまとめる候補。
 - 重複候補: C09 と C10（H2 と、プロパティ無し）は Hikari でない bean をそのまま返す同じ OU だが、入力の同値クラスが違う。重複ではない。
 - C11〜C13 の起動の失敗のログは、表「StartupFailureReporter」の C18・C19 と重なる。こちらは customizer から報告と記録までつながることを見るため、まとめる候補にとどめる。
@@ -579,7 +577,7 @@
 | OU | OU-2.1 | └ 版と説明が同じで、PostgreSQL 用が 14 件、どちらも 1 から欠けなく続く |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
 | OU | OU-2.2 | └ ファイル名の並びが同じ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
 | OU | OU-2.3 | └ 版ごとに表・名前付きの制約・索引の名前の集まりが同じ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.4 | └ V10〜V12 の7つの外部キーの名前が両方にあり、PostgreSQL 用に ON DELETE が無い |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-2.4 | └ V10〜V12 の7つの外部キーの名前が両方にある |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
 | OU | OU-3 | **[PostgreSQL 用の書き方]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | OU | OU-3.1 | └ 禁止の書き方がどのファイルにも無い |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |
 | OU | OU-3.2 | └ バイナリの列が BYTEA、生成の列が STORED、招待の宛先の一意の制約がある |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
@@ -619,7 +617,7 @@
 - C27: `MigrationSetsConsistencyTest#commentsAreIgnored` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C19 の「PostgreSQL 用に ON DELETE が無い」（V10〜V12 だけ）は、C20（すべてのファイルに ON DELETE が無い）に含まれる。同じ層のため、C19 の ON DELETE の確かめは消す候補（外部キーの名前の確かめは C18 の名前の集まりとも重なる）。
+- 消した: C19 の中の「PostgreSQL 用に ON DELETE が無い」（V10〜V12 だけ）の確かめ（残す側は C20）。C20 は同じく注釈を除いて大文字にした本文で、すべての PostgreSQL 用のファイルに ON DELETE が無いことを確かめる。外部キーの名前の確かめは C19 に残した（C18 の名前の集まりとも重なるが、まとめる候補）。
 - 重複候補: C17（ファイル名の並び）は、C16（版と説明の並び）とほぼ同じことを見る（Flyway のファイル名は版と説明から成る）。まとめる候補。
 - 重複候補: C18（版ごとの名前の一致）は、表「アプリの起動の成功と移行の結果」の C03（H2 の移行の名前が実際の PostgreSQL のカタログにある）と重なる。Pg-IT は実際の DB に作られたことを見るため価値がある。
 - C23 の BYTEA は、表「アプリの起動の成功と移行の結果」の C05（実際の列の型が bytea）と重なる。ファイルの書き方と実際の結果で層が違う。まとめる候補。
@@ -699,48 +697,47 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02 と C03 は、どちらも作業ロールの選択の行を握られた作業ロールの保存が書き込みの窓（2〜3 秒）で 409 ROLE_BUSY になることを見る。C02 は「行の排他のヒントの上限が同じ接続に残らない」ことを見るためプールを絞っている点が違う。C03 は握りを解いた後の 204 とログの伏せも見る。目的が違うため残してよいが、C03 の待ちの確かめは C02 と重なる（まとめる候補）。
-- 重複候補: C04 は C03 と同じ形（行を握られた書き込みが書き込みの窓で切れる）。応答が 500 になる表示の設定の保存を使う点だけが違う（PgWriteWaitIT の説明は、この 500 の挙動を避けて作業ロールの保存を使うと書いている）。部品の動作の確かめのため、C04 は消す候補。
+- 重複候補: C04 は C03 と同じ形（行を握られた書き込みが書き込みの窓で切れる）。応答が 500 になる表示の設定の保存を使う点だけが違う（PgWriteWaitIT の説明は、この 500 の挙動を避けて作業ロールの保存を使うと書いている）。部品の動作の確かめのため、C04 は消す候補。段3では残した（握る行・要求・応答が C03 と違い、同じ本体の経路を通る残す側が無い。部品の動作の確かめとしてまとめるなら段4で扱う）。
 - C01・C06 の行の排他の窓と C02〜C04 の書き込みの窓は、表「アプリの起動の失敗」の C08・C09（移行の文の lock_timeout）と同じ接続の設定（lock_timeout 2 秒）に頼る。
 - 行き詰まりの分類（40P01）は、表「排他の失敗の分類と鍵の重なり」の C04 でリポジトリの層からも確かめる。
 
 ### 排他の失敗の分類と鍵の重なり（RowLockFailures・RoleStore・DslPreviewRepository）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[確かめる経路]** |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 別の接続で JDBC の更新の文を流す（lock_timeout 2 秒） | ◯ |   |   |   |   |   |   |   |
-| IN | IN-1.2 | └ RoleStore.saveWorkRoleSelection（作業ロールの保存） |   | ◯ |   | ◯ |   |   | ◯ |   |
-| IN | IN-1.3 | └ DslPreviewRepository.place（プレビューを置く） |   |   | ◯ |   | ◯ | ◯ |   | ◯ |
-| IN | IN-2 | **[外の接続の状態]** |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 作業ロールの選択の行を確定しない UPDATE で握る | ◯ | ◯ |   |   |   |   |   |   |
-| IN | IN-2.2 | └ プレビューの行を確定しない UPDATE で握る |   |   | ◯ |   | ◯ |   |   |   |
-| IN | IN-2.3 | └ 作業ロールの選択の行を握り、アプリが別の役割の行を先に更新した後で、外が同じ役割の行を取りに行く（行き詰まり） |   |   |   | ◯ |   |   |   |   |
-| IN | IN-2.4 | └ 同じ作業ロールの選択の主キーを確定せずに挿入し、アプリが待った後に確定する |   |   |   |   |   |   | ◯ |   |
-| IN | IN-2.5 | └ 同じプレビューの主キーを確定せずに挿入し、アプリが待った後に確定する |   |   |   |   |   |   |   | ◯ |
-| IN | IN-2.6 | └ 握らない。別のスロットの行が同じ preview_id を持つ（スロットの検査を一時的に外す） |   |   |   |   |   | ◯ |   |   |
-| OU | OU-1 | **[分類]** |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 生の SQLException の SQLState が 55P03 で、生・JPA の例外で包んだもの・二重に包んだもののすべてが排他の失敗に当たる | ◯ |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 結果が Busy（作業ロールの選択の鍵） |   | ◯ |   | ◯ |   |   |   |   |
-| OU | OU-1.3 | └ 例外が排他の失敗として分類される |   |   | ◯ |   | ◯ |   |   |   |
-| OU | OU-1.4 | └ 一意の違反（23505）が例外として出て、排他の失敗には当たらない |   |   |   |   |   | ◯ |   |   |
-| OU | OU-2 | **[鍵の重なり]** |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 結果が Done で、同じトランザクションの中で後の値が読め、2回目の保存も Done |   |   |   |   |   |   | ◯ |   |
-| OU | OU-2.2 | └ 置いた件数が1で、同じトランザクションの中で後のプレビューが読める |   |   |   |   |   |   |   | ◯ |
-| OU | OU-2.3 | └ 同じトランザクションが続けられる（中断状態の 25P02 にならない） |   |   |   |   |   | ◯ | ◯ | ◯ |
-| OU | OU-3 | **[後の状態]** |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ 後の値が残る |   |   |   |   |   |   | ◯ |   |
-| OU | OU-3.2 | └ プレビューが1行で、後のプレビューとその要約が残る |   |   |   |   |   |   |   | ◯ |
-| OU | OU-3.3 | └ 元のプレビューの行が残る |   |   |   |   | ◯ |   |   |   |
-| OU | OU-3.4 | └ スロット1の行が無く、スロット2の行が残る |   |   |   |   |   | ◯ |   |   |
-| OU | OU-3.5 | └ 利用者のメールアドレスがアプリのログに無い |   |   |   |   |   |   | ◯ |   |
-| OU | OU-4 | **[待ちの時間]** |   |   |   |   |   |   |   |   |
-| OU | OU-4.1 | └ 待ちに入ったことを観測し、2 秒以上 3 秒未満で切れる |   |   |   |   | ◯ |   |   |   |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[確かめる経路]** |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 別の接続で JDBC の更新の文を流す（lock_timeout 2 秒） | ◯ |  |  |  |  |  |  |
+| IN | IN-1.2 | └ RoleStore.saveWorkRoleSelection（作業ロールの保存） |  | ◯ | ◯ |  |  | ◯ |  |
+| IN | IN-1.3 | └ DslPreviewRepository.place（プレビューを置く） |  |  |  | ◯ | ◯ |  | ◯ |
+| IN | IN-2 | **[外の接続の状態]** |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 作業ロールの選択の行を確定しない UPDATE で握る | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-2.2 | └ プレビューの行を確定しない UPDATE で握る |  |  |  | ◯ |  |  |  |
+| IN | IN-2.3 | └ 作業ロールの選択の行を握り、アプリが別の役割の行を先に更新した後で、外が同じ役割の行を取りに行く（行き詰まり） |  |  | ◯ |  |  |  |  |
+| IN | IN-2.4 | └ 同じ作業ロールの選択の主キーを確定せずに挿入し、アプリが待った後に確定する |  |  |  |  |  | ◯ |  |
+| IN | IN-2.5 | └ 同じプレビューの主キーを確定せずに挿入し、アプリが待った後に確定する |  |  |  |  |  |  | ◯ |
+| IN | IN-2.6 | └ 握らない。別のスロットの行が同じ preview_id を持つ（スロットの検査を一時的に外す） |  |  |  |  | ◯ |  |  |
+| OU | OU-1 | **[分類]** |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 生の SQLException の SQLState が 55P03 で、生・JPA の例外で包んだもの・二重に包んだもののすべてが排他の失敗に当たる | ◯ |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 結果が Busy（作業ロールの選択の鍵） |  | ◯ | ◯ |  |  |  |  |
+| OU | OU-1.3 | └ 例外が排他の失敗として分類される |  |  |  | ◯ |  |  |  |
+| OU | OU-1.4 | └ 一意の違反（23505）が例外として出て、排他の失敗には当たらない |  |  |  |  | ◯ |  |  |
+| OU | OU-2 | **[鍵の重なり]** |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 結果が Done で、同じトランザクションの中で後の値が読め、2回目の保存も Done |  |  |  |  |  | ◯ |  |
+| OU | OU-2.2 | └ 置いた件数が1で、同じトランザクションの中で後のプレビューが読める |  |  |  |  |  |  | ◯ |
+| OU | OU-2.3 | └ 同じトランザクションが続けられる（中断状態の 25P02 にならない） |  |  |  |  | ◯ | ◯ | ◯ |
+| OU | OU-3 | **[後の状態]** |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 後の値が残る |  |  |  |  |  | ◯ |  |
+| OU | OU-3.2 | └ プレビューが1行で、後のプレビューとその要約が残る |  |  |  |  |  |  | ◯ |
+| OU | OU-3.3 | └ 元のプレビューの行が残る |  |  |  | ◯ |  |  |  |
+| OU | OU-3.4 | └ スロット1の行が無く、スロット2の行が残る |  |  |  |  | ◯ |  |  |
+| OU | OU-3.5 | └ 利用者のメールアドレスがアプリのログに無い |  |  |  |  |  | ◯ |  |
+| OU | OU-4 | **[待ちの時間]** |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 待ちに入ったことを観測し、2 秒以上 3 秒未満で切れる |  |  |  | ◯ |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `PgLockFailureClassificationIT#rawAndWrappedAreLockFailures` [Pg-IT]
 - C02: `PgLockFailureClassificationIT#workRoleSaveIsBusy` [Pg-IT]
-- C03: `PgLockFailureClassificationIT#previewPlaceIsALockFailure` [Pg-IT]
 - C04: `PgLockFailureClassificationIT#deadlockInsideTheKeyedUpsertIsBusy` [Pg-IT] — アプリが犠牲になるまで最大5回やり直す流れのため1列にした
 - C05: `PgWriteWaitIT#previewPlaceIsALockFailure` [Pg-IT]
 - C06: `PgKeyConflictIT#previewIdUniqueIsNotAConflict` [Pg-IT]
@@ -748,66 +745,65 @@
 - C08: `PgKeyConflictIT#previewPrimaryKey` [Pg-IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03 と C05 は、同じプレビューの行を握り同じ `place` を呼んで、例外が排他の失敗に分類されることを見る。C05 は待ちの窓と元の行が残ることを足して見るため、C03 は C05 に含まれる。同じ層で完全に包まれるため、C03 は消す候補（最も明らかな重複）。
+- 消した: C03（`PgLockFailureClassificationIT#previewPlaceIsALockFailure`。残す側は C05 の `PgWriteWaitIT#previewPlaceIsALockFailure`）。C05 は同じプレビューの行を握り同じ `place` を呼んで、例外が排他の失敗に分類されることに加え、待ちの窓と元の行が残ることを確かめる。
 - 重複候補: C02（リポジトリの層で Busy）は、表「アプリの要求の待ちと行き詰まり」の C03（API で 409 ROLE_BUSY）と同じ握りの形。層が違い、API は応答への写しも見るため、まとめる候補にとどめる。
 - C04 は、アプリが犠牲になるまでやり直す。5回のうちに一度もアプリが犠牲にならないと失敗する。[要確認: やり直しの回数が足りず不安定にならないか]
 
 ### 違反の区分・大文字と小文字・失敗の後のトランザクション（PostgreSQL の上の API）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[API]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 招待の作成（実際に受けるだけの SMTP の受け手を使う） | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-1.2 | └ 役割の作成 |   |   | ◯ |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |
-| IN | IN-1.3 | └ グループの作成 |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |   |   |
-| IN | IN-1.4 | └ 役割への割り当て |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.5 | └ グループの構成員の追加 |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.6 | └ 役割の削除 |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.7 | └ グループの削除 |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.8 | └ SQL で直に行を消す（API を通さない） |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.9 | └ DSL の適用 |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.10 | └ ログイン |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-2 | **[入力・前の状態]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 登録済みの利用者のメールアドレスを大文字にしたもの | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |
-| IN | IN-2.2 | └ 招待中の宛先へ2回目（1回目は 201） |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.3 | └ 既にある名前 |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.4 | └ 存在しない利用者 |   |   |   |   | ◯ |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.5 | └ 存在しないグループ |   |   |   |   |   | ◯ |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.6 | └ 存在しない役割 |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.7 | └ 利用者に割り当て済みの役割 |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.8 | └ 役割を割り当て済みのグループ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.9 | └ 参照のある利用者・役割・グループの行 |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.10 | └ 外の接続が同じ名前を確定せずに挿入し、アプリが待った後に確定する |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.11 | └ 2文目（プレビューの削除）がトリガーで失敗する |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.12 | └ 先に頭文字だけ大文字の名前、後に小文字だけの同じ名前 |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-2.13 | └ 先に大文字だけの名前、後に小文字だけの同じ名前 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   | ◯ |   |   |   |   |
-| IN | IN-2.14 | └ 先に小文字だけの名前、後に大文字だけの同じ名前 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   | ◯ |   |   |   |
-| IN | IN-2.15 | └ 先と後がまったく同じ名前（大文字を含む） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   | ◯ |   |   |
-| OU | OU-1 | **[応答]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 409 INVITATION_EMAIL_REGISTERED | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-1.2 | └ 409 INVITATION_ALREADY_PENDING で invitationId と page を持つ |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ 409 ROLE_NAME_DUPLICATE |   |   | ◯ |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |
-| OU | OU-1.4 | └ 409 GROUP_NAME_DUPLICATE |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |   |   |
-| OU | OU-1.5 | └ 404 USER_NOT_FOUND（500 にならない） |   |   |   |   | ◯ |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.6 | └ 404 GROUP_NOT_FOUND（500 にならない） |   |   |   |   |   | ◯ |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.7 | └ 404 ROLE_NOT_FOUND（500 にならない） |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.8 | └ 409 ROLE_IN_USE |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.9 | └ 409 GROUP_IN_USE |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.10 | └ DB が外部キーの違反（23503）で断る |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.11 | └ 500 |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.12 | └ 先の作成が 201 |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |
-| OU | OU-1.13 | └ ログインが 200 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-1.14 | └ invitationId を持たない | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2 | **[後の状態]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 同じ名前の行は外の接続が確定した1行だけ |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.2 | └ 失敗の監査が1件増え、成功の監査は増えない（別のトランザクションで残る） |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.3 | └ 次の作成が 201、一覧が 200（中断状態の 25P02 に当たらない） |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.4 | └ 1文目で挿入した版が残らず、プレビューが残る |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.5 | └ トリガーを外すと再試行が 200 で、版が1件増える |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3 | **[ログ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ メールアドレスがアプリのログに無い | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.2 | └ 作った名前がアプリのログに無い |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C19 | C20 | C21 | C23 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[API]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 招待の作成（実際に受けるだけの SMTP の受け手を使う） | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 役割の作成 |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  |
+| IN | IN-1.3 | └ グループの作成 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |
+| IN | IN-1.4 | └ 役割への割り当て |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ グループの構成員の追加 |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ 役割の削除 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.7 | └ グループの削除 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.8 | └ SQL で直に行を消す（API を通さない） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.9 | └ DSL の適用 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.10 | └ ログイン |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[入力・前の状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 登録済みの利用者のメールアドレスを大文字にしたもの | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2.2 | └ 招待中の宛先へ2回目（1回目は 201） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 既にある名前 |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 存在しない利用者 |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 存在しないグループ |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ 存在しない役割 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ 利用者に割り当て済みの役割 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.8 | └ 役割を割り当て済みのグループ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.9 | └ 参照のある利用者・役割・グループの行 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.10 | └ 外の接続が同じ名前を確定せずに挿入し、アプリが待った後に確定する |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.11 | └ 2文目（プレビューの削除）がトリガーで失敗する |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.12 | └ 先に頭文字だけ大文字の名前、後に小文字だけの同じ名前 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |
+| IN | IN-2.13 | └ 先に大文字だけの名前、後に小文字だけの同じ名前 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |
+| IN | IN-2.14 | └ 先に小文字だけの名前、後に大文字だけの同じ名前 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |
+| OU | OU-1 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 409 INVITATION_EMAIL_REGISTERED | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 409 INVITATION_ALREADY_PENDING で invitationId と page を持つ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 409 ROLE_NAME_DUPLICATE |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  |
+| OU | OU-1.4 | └ 409 GROUP_NAME_DUPLICATE |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |
+| OU | OU-1.5 | └ 404 USER_NOT_FOUND（500 にならない） |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ 404 GROUP_NOT_FOUND（500 にならない） |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.7 | └ 404 ROLE_NOT_FOUND（500 にならない） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.8 | └ 409 ROLE_IN_USE |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.9 | └ 409 GROUP_IN_USE |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.10 | └ DB が外部キーの違反（23503）で断る |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.11 | └ 500 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.12 | └ 先の作成が 201 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| OU | OU-1.13 | └ ログインが 200 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1.14 | └ invitationId を持たない | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[後の状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 同じ名前の行は外の接続が確定した1行だけ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 失敗の監査が1件増え、成功の監査は増えない（別のトランザクションで残る） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 次の作成が 201、一覧が 200（中断状態の 25P02 に当たらない） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 1文目で挿入した版が残らず、プレビューが残る |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.5 | └ トリガーを外すと再試行が 200 で、版が1件増える |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-3 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ メールアドレスがアプリのログに無い | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.2 | └ 作った名前がアプリのログに無い |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `PgViolationClassificationIT#duplicateEmails`（登録済みの宛先） [Pg-IT]
@@ -826,18 +822,15 @@
 - C14: `PgFailureTransactionIT#secondStatementFailure` [Pg-IT] — 失敗・トリガーを外す・再試行の一連の流れのため1列にした
 - C15: `PgCaseSensitivityIT#roleNames`（頭文字だけ大文字 → 小文字） [Pg-IT]
 - C16: `PgCaseSensitivityIT#roleNames`（大文字 → 小文字） [Pg-IT]
-- C17: `PgCaseSensitivityIT#roleNames`（小文字 → 大文字） [Pg-IT]
-- C18: `PgCaseSensitivityIT#roleNames`（同じ名前） [Pg-IT] — ループの各組を列に分けた
+- C17: `PgCaseSensitivityIT#roleNames`（小文字 → 大文字） [Pg-IT] — ループの各組を列に分けた
 - C19: `PgCaseSensitivityIT#groupNames`（頭文字だけ大文字 → 小文字） [Pg-IT]
 - C20: `PgCaseSensitivityIT#groupNames`（大文字 → 小文字） [Pg-IT]
 - C21: `PgCaseSensitivityIT#groupNames`（小文字 → 大文字） [Pg-IT]
-- C22: `PgCaseSensitivityIT#groupNames`（同じ名前） [Pg-IT]
 - C23: `PgCaseSensitivityIT#emailAddresses`（大文字のメールアドレスでログイン） [Pg-IT]
-- C24: `PgCaseSensitivityIT#emailAddresses`（大文字の登録済みのメールアドレスで招待） [Pg-IT] — 1つのメソッドの2つの入力を列に分けた
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C24 と C01 は、どちらも登録済みの利用者のメールアドレスを大文字にして招待し、409 INVITATION_EMAIL_REGISTERED を見る（C01 は invitationId が無いこととログの伏せも見る）。同じ層で C24 は C01 に包まれるため、C24 は消す候補（最も明らかな重複の1つ）。
-- 重複候補: C18 と C03（同じ役割の名前の2回目）、C22 と C04（同じグループの名前の2回目）は、同じ IN・OU（同じ名前 → 409）。C03・C04 はログの伏せも見るため、C18・C22 は消す候補。
+- 消した: C24（`PgCaseSensitivityIT#emailAddresses` の招待の部分。残す側は C01）。C01 は同じく登録済みの利用者のメールアドレスを大文字にして招待し、409 INVITATION_EMAIL_REGISTERED に加え、invitationId が無いこととログの伏せも確かめる。招待を送らなくなったため、`PgCaseSensitivityIT` はメールの受け手を起動せずにアプリを起動する形にした。
+- 消した: C18（同じ役割の名前の2回目。残す側は C03）・C22（同じグループの名前の2回目。残す側は C04）。`PgCaseSensitivityIT` の名前の組から同じ名前の組を外した。C03・C04 は同じ名前の2回目が 409 になることに加え、ログの伏せも確かめる。
 - 重複候補: C15〜C17（役割）と C19〜C21（グループ）は、大文字と小文字の違い方を3通り並べる。名前の一意の判定が小文字にそろえる1つの仕組みなら、1通りずつにまとめる候補。
 - 重複候補: C03 と C13 は、どちらも役割の作成が 409 ROLE_NAME_DUPLICATE になる。C13 は確定前の同じ名前との競り合いで、巻き戻し・失敗の監査・次の要求を見るため、IN が違う。重複ではない。
 - 重複候補: C05 と C08（USER_NOT_FOUND）、C06 と C09（GROUP_NOT_FOUND）は同じ応答だが、API が違う。重複ではない。
@@ -994,34 +987,32 @@
 ### 時刻の往復と期限の境（PostgreSQL の上の時刻）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[JVM の既定の時差（アプリの起動の前に変える）]** |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ UTC | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.2 | └ Asia/Tokyo |   | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-1.3 | └ America/New_York |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-2 | **[時刻の往復の組（各 JVM の時差の中でまわす）]** |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ PostgreSQL のセッションの TimeZone（UTC・Asia/Kolkata・America/New_York）のすべて | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |
-| IN | IN-2.2 | └ 夏時間の境の前後の時刻（春と秋）とマイクロ秒の端数のある時刻のすべて | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |
-| IN | IN-3 | **[注入した時計で確かめる期限]** |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ リフレッシュトークン: ログインから 24 時間の 1 秒前に更新 |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-3.2 | └ リフレッシュトークン: 更新で入れ替えたトークンを、その期限ちょうどに使う |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-3.3 | └ 招待: 期限の 1 マイクロ秒前 |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-3.4 | └ 招待: 期限ちょうど |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-3.5 | └ 招待: 期限の 1 マイクロ秒後 |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-3.6 | └ ログイン: 5 回誤った後に正しいパスワード |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-3.7 | └ ログイン: ロックの時間（30 分）が過ぎた後に正しいパスワード |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-1 | **[時刻の往復]** |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ アプリが読み出した時点が書いた時点と同じ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ SQL で UTC にして読んだ時点が書いた時点と同じ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |
-| OU | OU-2 | **[期限の結果]** |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 更新が 200 |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-2.2 | └ 401 REFRESH_FAILED |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-2.3 | └ 確かめが 200、登録の完了が 204 |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-2.4 | └ 確かめが 404、登録の完了が 404 |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-2.5 | └ 登録の完了が 404 |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-2.6 | └ 401 AUTHENTICATION_FAILED |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-2.7 | └ ログインが 200 |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C09 | C10 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[JVM の既定の時差（アプリの起動の前に変える）]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ UTC | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ Asia/Tokyo |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.3 | └ America/New_York |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2 | **[時刻の往復の組（各 JVM の時差の中でまわす）]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ PostgreSQL のセッションの TimeZone（UTC・Asia/Kolkata・America/New_York）のすべて | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 夏時間の境の前後の時刻（春と秋）とマイクロ秒の端数のある時刻のすべて | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| IN | IN-3 | **[注入した時計で確かめる期限]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ リフレッシュトークン: ログインから 24 時間の 1 秒前に更新 |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-3.2 | └ リフレッシュトークン: 更新で入れ替えたトークンを、その期限ちょうどに使う |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-3.3 | └ 招待: 期限の 1 マイクロ秒前 |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-3.4 | └ 招待: 期限ちょうど |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-3.6 | └ ログイン: 5 回誤った後に正しいパスワード |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-3.7 | └ ログイン: ロックの時間（30 分）が過ぎた後に正しいパスワード |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[時刻の往復]** |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ アプリが読み出した時点が書いた時点と同じ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-1.2 | └ SQL で UTC にして読んだ時点が書いた時点と同じ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-2 | **[期限の結果]** |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 更新が 200 |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.2 | └ 401 REFRESH_FAILED |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.3 | └ 確かめが 200、登録の完了が 204 |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2.4 | └ 確かめが 404、登録の完了が 404 |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.6 | └ 401 AUTHENTICATION_FAILED |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2.7 | └ ログインが 200 |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `PgTimeRoundTripIT#instantsRoundTripAcrossZones`（JVM が UTC） [Pg-IT]
@@ -1030,14 +1021,13 @@
 - C04: `PgTimeRoundTripIT#refreshTokenExpiry`（1 秒前） [Pg-IT]
 - C05: `PgTimeRoundTripIT#refreshTokenExpiry`（入れ替えたトークンの期限ちょうど） [Pg-IT] — C04 の結果を引き継ぐ流れ。確かめる組が別のため列を分けた
 - C06: `PgTimeRoundTripIT#invitationExpiryBoundary`（直前） [Pg-IT]
-- C07: `PgTimeRoundTripIT#invitationExpiryBoundary`（ちょうど） [Pg-IT]
-- C08: `PgTimeRoundTripIT#invitationExpiryBoundary`（直後） [Pg-IT] — 時計を進める流れの3つの境を列に分けた
+- C07: `PgTimeRoundTripIT#invitationExpiryBoundary`（ちょうど） [Pg-IT] — 時計を進める流れの2つの境を列に分けた
 - C09: `PgTimeRoundTripIT#loginLockIsReleasedAfterTheDuration`（ロックの間） [Pg-IT]
 - C10: `PgTimeRoundTripIT#loginLockIsReleasedAfterTheDuration`（ロックの時間の後） [Pg-IT] — C09 の後に時計を進める流れ
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C04〜C10 は、H2 の上の `TokenApiIT`・`RegistrationApiIT`・`LoginApiIT` の期限・ロックの境と同じ IN・OU（auth.md・user.md の表を参照）。Pg-IT は PostgreSQL の時刻の型（マイクロ秒の精度）で境が同じになることを見るため、層の価値がある（認証の失敗の場合と Pg-IT は決まりで必要。まとめる候補にとどめる）。
-- 重複候補: C08（直後の完了が 404）は、C07（ちょうどで 404）が通れば同じ同値クラス（期限の後）。境の両側を見る意図で残してよいが、同じ層で片方は消す候補。
+- 消した: C08（期限の 1 マイクロ秒後の完了が 404。残す側は C07 の期限ちょうど）。期限ちょうどと期限の後は、どちらも期限切れの同じ枝で 404 になる。境の内側は C06（1 マイクロ秒前）が確かめる。
 - クラスの終わり（`@AfterAll`）に、JVM の既定の時差を元に戻せたことも確かめる（テストの環境を汚さないための確かめで、列にしていない）。
 
 ### 構造の決まり（内部DB の起動の部品と PostgreSQL のテスト）
@@ -1080,6 +1070,6 @@
 - C11: `PgTestBoundaryArchitectureTest#sourcesHaveNoImageReferenceNorH2Sql` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 は C01 に包まれる（C01 の許す先に業務の機能・`targetdb`・`common`・`config` が入っていないため、C01 が通れば C02 も通る）。同じ層のため、C02 は消す候補（ただし、禁じる先を明示する文書の役目を持たせるなら残してよい）。
+- 重複候補: C02 は C01 に包まれる（C01 の許す先に業務の機能・`targetdb`・`common`・`config` が入っていないため、C01 が通れば C02 も通る）。同じ層のため、C02 は消す候補（ただし、禁じる先を明示する文書の役目を持たせるなら残してよい）。段3では残した（機能の境界テストの規則で、`ArchitectureTest` の規則に含まれるものではないため）。
 - 重複候補: C08 の H2 向けのテストの部品の禁止と、C10 の許す一覧は重なる（C10 の一覧に無い部品は C10 で止まる）。C08 は `org.h2` の型と、U1 の注釈の付いたクラス（C10 の対象の外）も見るため、対象が違う。重複ではない。
 - 機能の境界テスト（`<機能>BoundaryArchitectureTest`）は決まりで必要なため、消す候補にしない。

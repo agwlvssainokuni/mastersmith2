@@ -20,7 +20,6 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { DslDiff, SchemaDiff, TableDiff } from './api/types'
-import { countColumnChanges, countTableChanges } from './diffCounts'
 import { DslDiffTable } from './DslDiffTable'
 import { sampleSchemas, sampleTables } from './testing/fixtures'
 import { renderDsl } from './testing/renderDsl'
@@ -182,11 +181,6 @@ describe('DslDiffTable', () => {
     expect(screen.getByText('<img src=x>')).toBeInTheDocument()
     expect(container.querySelector('script, img')).toBeNull()
     expect(screen.getByTestId('dsl-diff-counts')).toHaveTextContent('Added 1')
-  })
-
-  it('counts the changes of the tables and of the columns', () => {
-    expect(countTableChanges(diffOf())).toEqual({ added: 1, removed: 1, changed: 1 })
-    expect(countColumnChanges(diffOf())).toEqual({ added: 2, removed: 2, changed: 1 })
   })
 
   it('puts a rowgroup heading with the schema name, label and change before the tables of each schema', () => {

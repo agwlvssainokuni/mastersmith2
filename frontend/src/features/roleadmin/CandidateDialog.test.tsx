@@ -79,10 +79,6 @@ describe('CandidateDialog', () => {
     await user.click(screen.getByRole('button', { name: '検索' }))
     expect(search).not.toHaveBeenCalled()
     expect(screen.getByText('検索の文字は 254 文字以内で入れてください。')).toBeInTheDocument()
-    await user.clear(input)
-    await user.paste('あ'.repeat(254))
-    await user.click(screen.getByRole('button', { name: '検索' }))
-    expect(search).toHaveBeenCalledTimes(1)
   })
 
   it('marks taken and suspended candidates in text and disables adding a taken one with a reason', async () => {

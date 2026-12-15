@@ -26,12 +26,12 @@
 
 ## 表の目次
 
-1. AccessProblemTypes・AccessProblemTypeCatalog（入口の制御の問題の種類）（9 列）
-2. AccessDeniedReason（拒否の理由への写し）（14 列）
+1. AccessProblemTypes・AccessProblemTypeCatalog（入口の制御の問題の種類）（8 列）
+2. AccessDeniedReason（拒否の理由への写し）（10 列）
 3. AdminAccessDeniedEvent（管理の API のアクセスの拒否の出来事）（8 列）
-4. AdminPaths（管理だけの道の判定）（14 列）
+4. AdminPaths（管理だけの道の判定）（13 列）
 5. AccessDeniedEventPublisher（拒否の出来事の発行）（5 列）
-6. 管理者の判定（AdminAuthorizationManager・管理の API の 401・403・204）（18 列）
+6. 管理者の判定（AdminAuthorizationManager・管理の API の 401・403・204）（16 列）
 7. AdminAccessDeniedHandler（管理者でない要求の 403 の応答と出来事）（9 列）
 8. AdminAuthenticationEntryPoint（管理の API の 401 と拒否の出来事）（16 列）
 9. 正規化されていないパスの拒否（AccessRequestRejectedHandler・400 REQUEST_REJECTED）（13 列）
@@ -41,12 +41,12 @@
 
 ## 重複候補の要約
 
-この PCL 全体（12 枚の表・115 列）で、変換メモに「重複候補」として挙げた組は 34 件です。目立つものは次のとおりです。
+この PCL 全体（12 枚の表・107 列）で、変換メモに「重複候補」として挙げた組は 34 件です。段3（重複を消す）で、下の 2.〜4. の組と `AdminPathsTest#adminOnlyPaths` の `/api/admin/nothing` の回を消しました（合わせて 8 列を外し、2 列の一部を消しました）。目立つものは次のとおりです。
 
-1. 同じクラスの中の二重の規則（いちばんはっきりした重複）: `AccessBoundaryArchitectureTest#noUserDependency` は `#allowedDependencies` の禁止の一覧（`user..` を含む）と同じ規則。消す候補（消すには team.md の決まりにより計画での承認が要る）。
-2. 同じ層で同じ組: `AccessDeniedReasonTest#everyTokenFailureReasonIsCovered`（全理由の引数化）と `#expiredProducesNoReason`・`#suspendedProducesNoReason`・`#otherFailuresMap`、`#noReasonForSuspension` と `#reasonsMatchTheAuditLog`。
-3. 同じ層で同じ組: `AdminAccessIT#checkApiByRole`（一般の利用者で 403）と `#directCallsAreJudgedTheSameWay`（テストの呼び出しはもともと画面を通さない）。
-4. 同じ層で同じ組: `AccessProblemTypeCatalogTest#offersBothProblemTypes` と `#sameAsHolder`。`AdminAuthorizationManagerTest#administratorIsGranted` と `#decisionUsesOnlyThePrincipal`。
+1. 残した: 同じクラスの中の二重の規則（いちばんはっきりした重複）: `AccessBoundaryArchitectureTest#noUserDependency` は `#allowedDependencies` の禁止の一覧（`user..` を含む）と同じ規則。消してよい ArchUnit の規則は全体の `ArchitectureTest` の規則に完全に含まれるものに限るため（同じクラスの中の重なりは当たらない）、残した。
+2. 消した: `AccessDeniedReasonTest#otherFailuresMap`・`#noReasonForSuspension` と、`#expiredProducesNoReason`・`#suspendedProducesNoReason` の値を渡す段（残す側は `#everyTokenFailureReasonIsCovered`（全理由の引数化）と `#reasonsMatchTheAuditLog`）。例外を渡す段は残した。
+3. 消した: `AdminAccessIT#directCallsAreJudgedTheSameWay`（残す側は `#checkApiByRole` の一般の利用者で 403。テストの呼び出しはもともと画面を通さず、入口の制御に Accept で分かれる経路は無い）。
+4. 消した: `AccessProblemTypeCatalogTest#offersBothProblemTypes`（残す側は `#sameAsHolder` と `AccessProblemTypesTest#codesAndStatuses`）と `AdminAuthorizationManagerTest#administratorIsGranted`（残す側は `#decisionUsesOnlyThePrincipal`）。
 5. 同じ準備で観点だけを分けたテストの群: `AccessRequestRejectedHandlerTest` の6つ、`AdminAccessDeniedHandlerTest` の3つ、`AccessDeniedEventPublisherTest` の3つ（まとめる候補）。
 6. 3層で重なる確認: 「出来事の受け手の失敗で応答が変わらない」（`AccessDeniedEventPublisherTest`・ハンドラーと入口の単体テスト・`AccessDeniedEventsIT#aFailingListenerDoesNotChangeTheResponse`）。
 
@@ -55,30 +55,29 @@
 ### AccessProblemTypes・AccessProblemTypeCatalog（入口の制御の問題の種類）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[確かめる対象]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ AccessProblemTypes.all() の一覧 | ◯ | ◯ | ◯ |   | ◯ |   |   |   |   |
-| IN | IN-1.2 | └ 各種類の slug |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-1.3 | └ カタログ（AccessProblemTypeCatalog） |   |   |   |   |   | ◯ | ◯ |   |   |
-| IN | IN-1.4 | └ 説明ページの API（`GET /api/problems/<slug>`） |   |   |   |   |   |   |   | ◯ | ◯ |
-| IN | IN-2 | **[slug（IT の引数）]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ access-denied |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-2.2 | └ request-rejected |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-3 | **[言語]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 既定（日本語）と英語 |   |   |   |   |   |   |   | ◯ | ◯ |
-| OU | OU-1 | **[code と状態コード]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 2種類が決まった順で、ACCESS_DENIED・403 と REQUEST_REJECTED・400 | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 説明ページの応答が 200 で、code と status が定義どおり |   |   |   |   |   |   |   | ◯ | ◯ |
-| OU | OU-2 | **[文言]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ すべての種類が日英の title・description・resolution を持つ |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-2.2 | └ title・description にパス（/api/）を含めない |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-2.3 | └ 説明ページの title が日英の決まった文言で、日本語の description にパスが無く、英語に resolution がある |   |   |   |   |   |   |   | ◯ | ◯ |
-| OU | OU-3 | **[slug・カタログ]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ slug が code に従う（access-denied・request-rejected） |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-3.2 | └ code が共通と認証の種類と重ならない |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-3.3 | └ カタログが2種類の code を決まった順で返す |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-3.4 | └ カタログが AccessProblemTypes.all() と同じ定義を返す |   |   |   |   |   |   | ◯ |   |   |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C07 | C08 | C09 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[確かめる対象]** |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ AccessProblemTypes.all() の一覧 | ◯ | ◯ | ◯ |   | ◯ |   |   |   |
+| IN | IN-1.2 | └ 各種類の slug |   |   |   | ◯ |   |   |   |   |
+| IN | IN-1.3 | └ カタログ（AccessProblemTypeCatalog） |   |   |   |   |   | ◯ |   |   |
+| IN | IN-1.4 | └ 説明ページの API（`GET /api/problems/<slug>`） |   |   |   |   |   |   | ◯ | ◯ |
+| IN | IN-2 | **[slug（IT の引数）]** |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ access-denied |   |   |   |   |   |   | ◯ |   |
+| IN | IN-2.2 | └ request-rejected |   |   |   |   |   |   |   | ◯ |
+| IN | IN-3 | **[言語]** |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 既定（日本語）と英語 |   |   |   |   |   |   | ◯ | ◯ |
+| OU | OU-1 | **[code と状態コード]** |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 2種類が決まった順で、ACCESS_DENIED・403 と REQUEST_REJECTED・400 | ◯ |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ 説明ページの応答が 200 で、code と status が定義どおり |   |   |   |   |   |   | ◯ | ◯ |
+| OU | OU-2 | **[文言]** |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ すべての種類が日英の title・description・resolution を持つ |   | ◯ |   |   |   |   |   |   |
+| OU | OU-2.2 | └ title・description にパス（/api/）を含めない |   |   | ◯ |   |   |   |   |   |
+| OU | OU-2.3 | └ 説明ページの title が日英の決まった文言で、日本語の description にパスが無く、英語に resolution がある |   |   |   |   |   |   | ◯ | ◯ |
+| OU | OU-3 | **[slug・カタログ]** |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ slug が code に従う（access-denied・request-rejected） |   |   |   | ◯ |   |   |   |   |
+| OU | OU-3.2 | └ code が共通と認証の種類と重ならない |   |   |   |   | ◯ |   |   |   |
+| OU | OU-3.4 | └ カタログが AccessProblemTypes.all() と同じ定義を返す |   |   |   |   |   | ◯ |   |   |
 
 #### 2. 列とテストの対応表
 - C01: `AccessProblemTypesTest#codesAndStatuses` [Unit]
@@ -86,13 +85,12 @@
 - C03: `AccessProblemTypesTest#noInternalDetails` [Unit]
 - C04: `AccessProblemTypesTest#slugs` [Unit]
 - C05: `AccessProblemTypesTest#noClashWithOtherUnits` [Unit]
-- C06: `AccessProblemTypeCatalogTest#offersBothProblemTypes` [Unit]
 - C07: `AccessProblemTypeCatalogTest#sameAsHolder` [Unit]
 - C08: `AccessProblemTypesIT#published`（access-denied） [IT]
 - C09: `AccessProblemTypesIT#published`（request-rejected） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 と C07 は、C07（all() と同じ定義）が通れば C06（code の並び）は C01 から導ける。同じ層のため、C06 は消す候補。
+- 消した: C06（`AccessProblemTypeCatalogTest#offersBothProblemTypes`）と、それだけが ◯ を持っていた行 OU-3.3（カタログが2種類の code を決まった順で返す）（残す側は C07 と C01）。本体のカタログは `AccessProblemTypes.all()` をそのまま返し、C07 がカタログと all() の同じ定義を、C01 が all() の code の並びを確かめるため、2つで言い切れる。
 - 重複候補: C01（Unit）と C08・C09（IT）は code と状態コードが重なる。C03（パスを含めない）と C08・C09 の description の確かめも重なる。IT は説明ページの配線と実際の文言を見るため価値がある。
 - 重複候補: C04 の slug は C08・C09（slug で引ける）からも裏付けられる。まとめる候補。
 - auth.md の AuthProblemTypes の表と同じ形。機能ごとのカタログは決まりで必要。
@@ -101,32 +99,28 @@
 ### AccessDeniedReason（拒否の理由への写し）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[入力]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ TokenFailureReason の TOKEN_EXPIRED（値と例外の両方） | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-1.2 | └ TokenFailureReason の USER_SUSPENDED（値と例外の両方） |   | ◯ |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-1.3 | └ TokenFailureReason の TOKEN_MALFORMED |   |   |   | ◯ |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-1.4 | └ TokenFailureReason の TOKEN_INVALID |   |   |   |   | ◯ |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-1.5 | └ TokenFailureReason の USER_NOT_FOUND |   |   |   |   |   | ◯ |   |   |   | ◯ |   |   |   |   |
-| IN | IN-1.6 | └ トークンの失敗でない認証の例外 |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-1.7 | └ 例外なし（null） |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-1.8 | └ 列挙の値の一覧 |   |   | ◯ |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-1 | **[結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 空（出来事を出さない） | ◯ | ◯ |   |   |   |   |   |   | ◯ |   | ◯ |   |   |   |
-| OU | OU-1.2 | └ 同じ名前の理由 |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ |   |   |   |   |
-| OU | OU-1.3 | └ TOKEN_MISSING |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |
-| OU | OU-2 | **[列挙]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ USER_SUSPENDED を持たない |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.2 | └ 監査が記録する5つの値（NOT_ADMIN・TOKEN_MISSING・TOKEN_MALFORMED・TOKEN_INVALID・USER_NOT_FOUND）が決まった順 |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[入力]** |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ TokenFailureReason の TOKEN_EXPIRED（C01 は例外を渡す形、C09 は値） | ◯ |   |   |   | ◯ |   |   |   |   |   |
+| IN | IN-1.2 | └ TokenFailureReason の USER_SUSPENDED（C02 は例外を渡す形、C11 は値） |   | ◯ |   |   |   |   | ◯ |   |   |   |
+| IN | IN-1.3 | └ TokenFailureReason の TOKEN_MALFORMED |   |   | ◯ |   |   |   |   |   |   |   |
+| IN | IN-1.4 | └ TokenFailureReason の TOKEN_INVALID |   |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-1.5 | └ TokenFailureReason の USER_NOT_FOUND |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-1.6 | └ トークンの失敗でない認証の例外 |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-1.7 | └ 例外なし（null） |   |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-1.8 | └ 列挙の値の一覧 |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-1 | **[結果]** |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 空（出来事を出さない） | ◯ | ◯ |   |   | ◯ |   | ◯ |   |   |   |
+| OU | OU-1.2 | └ 同じ名前の理由 |   |   | ◯ | ◯ |   | ◯ |   |   |   |   |
+| OU | OU-1.3 | └ TOKEN_MISSING |   |   |   |   |   |   |   | ◯ | ◯ |   |
+| OU | OU-2 | **[列挙]** |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ USER_SUSPENDED を持たない |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-2.2 | └ 監査が記録する5つの値（NOT_ADMIN・TOKEN_MISSING・TOKEN_MALFORMED・TOKEN_INVALID・USER_NOT_FOUND）が決まった順 |   |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `AccessDeniedReasonTest#expiredProducesNoReason` [Unit]
-- C02: `AccessDeniedReasonTest#suspendedProducesNoReason` [Unit]
-- C03: `AccessDeniedReasonTest#noReasonForSuspension` [Unit]
-- C04: `AccessDeniedReasonTest#otherFailuresMap`（TOKEN_MALFORMED） [Unit]
-- C05: `AccessDeniedReasonTest#otherFailuresMap`（TOKEN_INVALID） [Unit]
-- C06: `AccessDeniedReasonTest#otherFailuresMap`（USER_NOT_FOUND） [Unit]
+- C01: `AccessDeniedReasonTest#expiredProducesNoReason` [Unit] — 例外を渡す形だけ（値を渡す段は消した）
+- C02: `AccessDeniedReasonTest#suspendedProducesNoReason` [Unit] — 例外を渡す形だけ（値を渡す段は消した）
 - C07: `AccessDeniedReasonTest#everyTokenFailureReasonIsCovered`（TOKEN_MALFORMED） [Unit]
 - C08: `AccessDeniedReasonTest#everyTokenFailureReasonIsCovered`（TOKEN_INVALID） [Unit]
 - C09: `AccessDeniedReasonTest#everyTokenFailureReasonIsCovered`（TOKEN_EXPIRED） [Unit]
@@ -137,8 +131,8 @@
 - C14: `AccessDeniedReasonTest#reasonsMatchTheAuditLog` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C07〜C11（全理由の引数化）は、C01・C02（期限切れ・停止）と C04〜C06（ほかの3つ）とまったく同じ組（同じ層）。C07〜C11 は理由の追加にも追従するため残し、C01（値の部分）・C02（値の部分）・C04〜C06 は消す候補。ただし C01・C02 は例外を渡す形（`of(TokenAuthenticationException)`）も見るため、その部分は残す。
-- 重複候補: C03（USER_SUSPENDED を持たない）は C14（5つの値が決まった順）に含まれる。同じ層のため C03 は消す候補。
+- 消した: C04〜C06（`AccessDeniedReasonTest#otherFailuresMap`）と、C01・C02 の値を渡す段（`of(TokenFailureReason)`）（残す側は C07〜C11）。C07〜C11 は全理由の引数化で、同じ写しの分岐（switch の各 case）を通り、名前が同じ理由になること・期限切れと停止は空になることを確かめる。C01・C02 は例外を渡す形（`of(TokenAuthenticationException)`）の段を残した。
+- 消した: C03（`AccessDeniedReasonTest#noReasonForSuspension`）（残す側は C14）。C14 が列挙の値を5つの決まった並びで確かめ、USER_SUSPENDED を持たないことも含むため、C14 に OU-2.1 の ◯ を付けた。
 
 
 ### AdminAccessDeniedEvent（管理の API のアクセスの拒否の出来事）
@@ -182,34 +176,33 @@
 ### AdminPaths（管理だけの道の判定）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[isAdminOnly のパス]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ `/api/admin/` に任意の文字列が続く（ランダム） | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.2 | └ `/api/` に英字＋x が続く（ランダム） |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.3 | └ `/api/admin` |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.4 | └ `/api/admin/` |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.5 | └ `/api/admin/check` |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.6 | └ `/api/admin/nothing` |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-1.7 | └ 大文字の違い（`/API/admin/…`・`/api/Admin/…`） |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-1.8 | └ 長い名前（`/api/administrators`・`/api/adminx`） |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-1.9 | └ ほかの領域（`/api/auth/login`・`/actuator/health`・`/`） |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-1.10 | └ null |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-2 | **[relativePath]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 文脈のパスが先頭にある |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-2.2 | └ 文脈のパスが空・null・一致しない |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-2.3 | └ 要求の URI が null |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-3 | **[adminPatterns]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 規則に渡す形 |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-1 | **[判定]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 管理だけ | ◯ |   | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 管理だけでない |   | ◯ |   |   |   |   | ◯ | ◯ | ◯ | ◯ |   |   |   |   |
-| OU | OU-2 | **[relativePath の結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 文脈のパスを除く |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-2.2 | └ そのまま返す |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-2.3 | └ null |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-3 | **[adminPatterns の結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ `/api/admin` と `/api/admin/**` の2つで、内部の定数の写し |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[isAdminOnly のパス]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ `/api/admin/` に任意の文字列が続く（ランダム） | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.2 | └ `/api/` に英字＋x が続く（ランダム） |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.3 | └ `/api/admin` |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.4 | └ `/api/admin/` |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.5 | └ `/api/admin/check` |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-1.7 | └ 大文字の違い（`/API/admin/…`・`/api/Admin/…`） |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
+| IN | IN-1.8 | └ 長い名前（`/api/administrators`・`/api/adminx`） |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-1.9 | └ ほかの領域（`/api/auth/login`・`/actuator/health`・`/`） |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| IN | IN-1.10 | └ null |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-2 | **[relativePath]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 文脈のパスが先頭にある |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-2.2 | └ 文脈のパスが空・null・一致しない |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-2.3 | └ 要求の URI が null |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-3 | **[adminPatterns]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 規則に渡す形 |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-1 | **[判定]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 管理だけ | ◯ |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ 管理だけでない |   | ◯ |   |   |   | ◯ | ◯ | ◯ | ◯ |   |   |   |   |
+| OU | OU-2 | **[relativePath の結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 文脈のパスを除く |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-2.2 | └ そのまま返す |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-2.3 | └ null |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-3 | **[adminPatterns の結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ `/api/admin` と `/api/admin/**` の2つで、内部の定数の写し |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `AdminPathsTest#anythingUnderAdminIsAdminOnly` [Prop]
@@ -217,7 +210,6 @@
 - C03: `AdminPathsTest#adminOnlyPaths`（`/api/admin`） [Unit]
 - C04: `AdminPathsTest#adminOnlyPaths`（`/api/admin/`） [Unit]
 - C05: `AdminPathsTest#adminOnlyPaths`（`/api/admin/check`） [Unit]
-- C06: `AdminPathsTest#adminOnlyPaths`（`/api/admin/nothing`） [Unit]
 - C07: `AdminPathsTest#notAdminOnlyPaths`（大文字の違い2つ） [Unit]
 - C08: `AdminPathsTest#notAdminOnlyPaths`（長い名前2つ） [Unit]
 - C09: `AdminPathsTest#notAdminOnlyPaths`（ほかの領域3つ） [Unit]
@@ -228,7 +220,7 @@
 - C14: `AdminPathsTest#patterns` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04・C05・C06（`/api/admin/` の下）は C01（Prop）に含まれる。性質ベースのテストは決まりで必要なため、Unit 側の C06（`nothing`。C05 と同じ形）を消す候補、C04・C05 は代表例として残す。
+- 消した: C06（`AdminPathsTest#adminOnlyPaths` の `/api/admin/nothing` の回）と、それだけが ◯ を持っていた行 IN-1.6（残す側は C05 と C01（Prop））。C05（`/api/admin/check`）と同じ形（`/api/admin/` に名前が続く）で、本体の判定の同じ分岐を通る。C04・C05 は代表例として残した。
 - 重複候補: C08 の `/api/adminx` は C02（Prop。英字＋x）と形が近いが、C02 は `/api/` の直下に admin で始まらない文字も含む。C02 は admin で始まる場合を必ずは作らないため、C08 は残す価値がある。
 - C07・C08・C09 は引数ごとに列を分けず、同じ観点の値をまとめた。
 - 実際の道の振り分けは AdminPathBoundaryIT（別の表）で確かめる。
@@ -264,43 +256,40 @@
 ### 管理者の判定（AdminAuthorizationManager・管理の API の 401・403・204）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[層]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 単体（AdminAuthorizationManager） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.2 | └ H2（管理の API を呼ぶ） |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[認証]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 管理者（検証済みの利用者） | ◯ |   |   |   |   |   | ◯ |   |   | ◯ |   |   | ◯ |   | ◯ |   |   | ◯ |
-| IN | IN-2.2 | └ 管理者の印の無い利用者 |   | ◯ |   |   |   |   |   |   | ◯ |   | ◯ | ◯ |   |   |   | ◯ | ◯ | ◯ |
-| IN | IN-2.3 | └ 認証なし |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.4 | └ 匿名の認証 |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.5 | └ 検証済みの利用者でない主体（管理者らしい役割の名前を持つ） |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.6 | └ 認証済みでない認証 |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.7 | └ ログインしていない（トークンなし） |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-2.8 | └ 管理者でトークンを受けた後に、DB で管理者の印を外した |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-3 | **[道]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 確認の API（`/api/admin/check`） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   | ◯ | ◯ |   |   |   |
-| IN | IN-3.2 | └ 存在しない管理の API（`/api/admin/nothing`） |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |
-| IN | IN-3.3 | └ 管理の根（`/api/admin`） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-3.4 | └ 管理の根（`/api/admin/`） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-3.5 | └ 大文字の道（`/API/admin/check`） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-4 | **[呼び方]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.1 | └ 画面を通さず、Accept の有無を変えて直接呼ぶ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-1 | **[判定（単体）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 許可 | ◯ |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 拒否 |   | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ 主体だけで判定し、権限の一覧（authorities）を使わない |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2 | **[応答]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 204・本文なし |   |   |   |   |   |   |   |   |   | ◯ |   |   |   | ◯ | ◯ |   |   |   |
-| OU | OU-2.2 | └ 403 ACCESS_DENIED |   |   |   |   |   |   |   |   | ◯ |   | ◯ | ◯ |   | ◯ |   | ◯ | ◯ |   |
-| OU | OU-2.3 | └ 401 AUTHENTICATION_REQUIRED |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.4 | └ 404 NOT_FOUND |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-2.5 | └ 画面の配信（200・text/html）で、管理の API に届かない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-3 | **[問い合わせ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ 利用者の読み取り1回だけ（入口の制御で問い合わせが増えない） |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[層]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 単体（AdminAuthorizationManager） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.2 | └ H2（管理の API を呼ぶ） |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[認証]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 管理者（検証済みの利用者） |   |   |   |   |   | ◯ |   |   | ◯ |   | ◯ |   | ◯ |   |   | ◯ |
+| IN | IN-2.2 | └ 管理者の印の無い利用者 | ◯ |   |   |   |   |   |   | ◯ |   | ◯ |   |   |   | ◯ | ◯ | ◯ |
+| IN | IN-2.3 | └ 認証なし |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.4 | └ 匿名の認証 |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.5 | └ 検証済みの利用者でない主体（管理者らしい役割の名前を持つ） |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.6 | └ 認証済みでない認証 |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.7 | └ ログインしていない（トークンなし） |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-2.8 | └ 管理者でトークンを受けた後に、DB で管理者の印を外した |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-3 | **[道]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 確認の API（`/api/admin/check`） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   | ◯ | ◯ |   |   |   |
+| IN | IN-3.2 | └ 存在しない管理の API（`/api/admin/nothing`） |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |
+| IN | IN-3.3 | └ 管理の根（`/api/admin`） |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-3.4 | └ 管理の根（`/api/admin/`） |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-3.5 | └ 大文字の道（`/API/admin/check`） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-1 | **[判定（単体）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 許可 |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ 拒否 | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.3 | └ 主体だけで判定し、権限の一覧（authorities）を使わない |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2 | **[応答]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 204・本文なし |   |   |   |   |   |   |   |   | ◯ |   |   | ◯ | ◯ |   |   |   |
+| OU | OU-2.2 | └ 403 ACCESS_DENIED |   |   |   |   |   |   |   | ◯ |   | ◯ |   | ◯ |   | ◯ | ◯ |   |
+| OU | OU-2.3 | └ 401 AUTHENTICATION_REQUIRED |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.4 | └ 404 NOT_FOUND |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-2.5 | └ 画面の配信（200・text/html）で、管理の API に届かない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-3 | **[問い合わせ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ 利用者の読み取り1回だけ（入口の制御で問い合わせが増えない） |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
 
 #### 2. 列とテストの対応表
-- C01: `AdminAuthorizationManagerTest#administratorIsGranted` [Unit]
 - C02: `AdminAuthorizationManagerTest#nonAdministratorIsDenied` [Unit]
 - C03: `AdminAuthorizationManagerTest#noAuthenticationIsDenied` [Unit]
 - C04: `AdminAuthorizationManagerTest#anonymousIsDenied` [Unit]
@@ -310,7 +299,6 @@
 - C08: `AdminAccessIT#checkApiByRole`（ログインなし） [IT]
 - C09: `AdminAccessIT#checkApiByRole`（一般の利用者） [IT]
 - C10: `AdminAccessIT#checkApiByRole`（管理者） [IT]
-- C11: `AdminAccessIT#directCallsAreJudgedTheSameWay` [IT]
 - C12: `AdminAccessIT#missingAdminApiHidesItsExistence`（一般の利用者） [IT]
 - C13: `AdminAccessIT#missingAdminApiHidesItsExistence`（管理者） [IT]
 - C14: `AdminAccessIT#theFlagIsReadFromTheDatabaseOnEveryRequest` [IT] — 外す前の 204 と外した後の 403 を1列にした
@@ -320,9 +308,9 @@
 - C18: `AdminPathBoundaryIT#upperCasePathIsNotAdminOnly` [IT] — 3つの認証の状態を1列にした（同じ OU）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C07 は同じ IN（管理者）で、C07 は権限の一覧を見る点だけを足す。同じ層のため、C01 を C07 にまとめる候補（消す候補）。
+- 消した: C01（`AdminAuthorizationManagerTest#administratorIsGranted`）（残す側は C07）。同じ IN（管理者の印を持つ検証済みの利用者）で、C07 が同じ許可（OU-1.1）に加えて権限の一覧を使わないことも確かめる。
 - 重複候補: C08・C09・C10（AdminAccessIT#checkApiByRole）は、401・403・200（204）の権限の表で決まりで必要。C10 と C15（同じ管理者で 204）は同じ組で、C15 は問い合わせの数を足す。同じ層のためまとめる候補。
-- 重複候補: C09（一般の利用者で 403）と C11（直接呼んでも 403）は、HttpTestClient の get がそもそも画面を通さない直接の呼び出しのため、同じ IN・OU の組に近い。C11 は Accept の見出しを足した要求も送るだけで、C09 と同じ層・同じ結果。消す候補。
+- 消した: C11（`AdminAccessIT#directCallsAreJudgedTheSameWay`）と、それだけが ◯ を持っていた行 IN-4・IN-4.1（残す側は C09）。テストの呼び出しはもともと画面を通さない直接の要求で、1回目は C09 と同じ要求。2回目は Accept の見出しを足すだけで、本体の入口の制御（認可の判定と 403 の応答）に Accept で分かれる経路は無い。一般の利用者の 403 は C09（決まりの 401・403・200 の表）で残る。
 - 重複候補: C02（Unit）と C09（IT）は層が違う同じ組。IT は DB の印を毎回読む配線（C14）まで見るため価値がある。
 - 重複候補: C16・C17（管理の根）は `AdminPathsTest#adminOnlyPaths`（Unit の C03・C04）と同じ道の判定で、IT は実際の Spring Security の規則を通す。価値がある。
 - 重複候補: C18 の大文字の道は `AdminPathsTest#notAdminOnlyPaths`（Unit の C07）と同じ判定。IT は画面の配信に回ることまで見る。
@@ -564,7 +552,7 @@
 - C03: `AccessBoundaryArchitectureTest#noUserDependency` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03（access から user への依存なし）は、C01 の禁止の一覧に `cherry.mastersmith.user..` が入っており、同じ規則を同じクラスの中で二重に確かめている。この表でいちばんはっきりした重複で、消す候補。ただし team.md の Code Style により、既存の ArchUnit の境界テストを消すにはコード生成の計画に明記して依頼者の承認が要る。
+- 残した: C03（access から user への依存なし）は、C01 の禁止の一覧に `cherry.mastersmith.user..` が入っており、同じ規則を同じクラスの中で二重に確かめている。この表でいちばんはっきりした重複だが、消してよい ArchUnit の規則は全体の `ArchitectureTest` の規則に完全に含まれるものに限る（依頼者の承認の範囲）ため、残した（team.md の Code Style により、既存の ArchUnit の境界テストを消すにはコード生成の計画に明記して依頼者の承認が要る）。
 - 重複候補: C02 の「access に依存してよいのは audit・useradmin だけ」は、ほかの機能の境界テスト（例: UserBoundaryArchitectureTest の禁止の一覧に access がある）と一部が重なる [要確認: ほかの機能の境界テストが access への依存を禁じている範囲]。
 
 | `backend/src/test/java/cherry/mastersmith/access/AccessBoundaryArchitectureTest.java` | [Arch] |

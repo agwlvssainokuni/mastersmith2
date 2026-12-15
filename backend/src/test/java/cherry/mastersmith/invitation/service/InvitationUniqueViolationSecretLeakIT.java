@@ -54,9 +54,10 @@ import org.springframework.test.context.DynamicPropertySource;
  * 同じメールアドレスへの招待が重なり、招待中の一意の制約（{@code uk_invitations_pending_email}）の違反が起きても、重なったメール
  * アドレスと H2 の違反の文がアプリのログと監査の行に出ないことの結合テスト（Intent 261003-user-admin-followup の FR8.1・FR8.2）。
  *
- * <p>重なりは {@link InvitationConcurrencyIT} と同じ待ち合わせ（{@link TestInvitationBarrier#insertTogether(int)}）で確実に作る。1つの
- * Spring の文脈の中で、既定の INFO の場合と {@code cherry.mastersmith} のロガーを TRACE にした場合の両方で確かめる。業務処理と
- * Hibernate は差し替えない。メールは JVM の中の SMTP の受け手で受け、実在の宛先へは送らない。
+ * <p>重なりは {@link InvitationConcurrencyIT} と同じ待ち合わせ（{@link TestInvitationBarrier#insertTogether(int)}）で確実に作る。
+ * {@code cherry.mastersmith} のロガーを TRACE にして確かめる（TRACE の出力は既定の INFO で出る行をすべて含み、本体にログの水準で
+ * 分かれる経路は無いため、INFO の場合は別に流さない。Hibernate のロガーの水準は変えない）。業務処理と Hibernate は差し替えない。
+ * メールは JVM の中の SMTP の受け手で受け、実在の宛先へは送らない。
  */
 @SpringBootTest
 @Import({AuthApiTestConfig.class, TestInvitationBarrier.Config.class})
@@ -155,15 +156,6 @@ class InvitationUniqueViolationSecretLeakIT {
                     .doesNotContainIgnoringCase(run.email())
                     .doesNotContain(VIOLATION_MARKER);
         }
-    }
-
-    @Test
-    @DisplayName("with the default INFO level, overlapping invitations leak neither the email nor the violation text")
-    void infoLevel(CapturedOutput output) throws Exception {
-        Run run = run(output);
-
-        assertNoLeak(run);
-        assertThat(run.logs()).doesNotContain("ENTER ");
     }
 
     @Test

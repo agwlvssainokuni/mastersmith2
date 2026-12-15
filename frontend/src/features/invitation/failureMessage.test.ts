@@ -72,9 +72,6 @@ describe('failureMessage', () => {
   })
 
   it('does not let the detail or title change the key', () => {
-    expect(failureMessageKey(response(404, 'INVITATION_NOT_FOUND', 'server-detail-marker'))).toBe(
-      'invitation.error.INVITATION_NOT_FOUND',
-    )
     expect(failureMessageKey(response(418, undefined, 'server-detail-marker'))).toBe(
       'invitation.errorGeneral.client',
     )

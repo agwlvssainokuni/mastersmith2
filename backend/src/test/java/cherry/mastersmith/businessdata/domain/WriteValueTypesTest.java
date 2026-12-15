@@ -151,7 +151,6 @@ class WriteValueTypesTest {
         assertThatThrownBy(() -> new ForeignKeyRef(List.of("a", "b"), "ref", List.of("id"), java.util.Set.of()))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new WriteValidation.Invalid(List.of())).isInstanceOf(IllegalArgumentException.class);
-        assertThat(new WriteValidation.Valid(List.of(), null).toString()).isEqualTo("Valid[values=0, key=null]");
         assertThat(WriteOperation.UPDATE.allowedOperation()).isEqualTo(AllowedOperation.UPDATE);
     }
 }

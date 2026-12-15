@@ -22,7 +22,7 @@
 
 ## 重複候補の要約
 
-- 全体で 4 枚の表・27 列。重複が疑われる列の組は 3 組。
+- 全体で 4 枚の表・27 列。重複が疑われる列の組は 3 組。段3で消したものは無い（3組とも、不具合の再現のテストか、価値の違う重なりのため残した）。
 - 目立つもの:
   - `useMyPermissions#keeps hasChildren on a schema node and turns it off on a table node` と `MyPermissionsPage#shows no expand button on a table node even when the API says it has children` は、同じ不具合（テーブルの節に開閉を出さない、Deployment Execution の S8）を状態の層と描画の層で確かめる。不具合の再現のテストのため、消す候補ではなく「まとめる候補」。
   - 画面の表の C01（見出し・作業ロール・木）の確認事項の多くは、ほかの列の前提の確認と重なる（OU の多くを C02・C04 などが途中で確かめる）。C01 は「選ぶ前の案内」の唯一の根拠のため残す価値がある。

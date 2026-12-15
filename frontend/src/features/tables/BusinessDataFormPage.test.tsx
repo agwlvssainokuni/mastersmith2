@@ -758,17 +758,6 @@ describe('BusinessDataFormPage references', () => {
     await waitFor(() => expect(summary).toHaveFocus())
   })
 
-  it('keeps the existing unsaved text for a 503 save', async () => {
-    const user = userEvent.setup()
-    renderRefEdit(() => ({
-      status: 503,
-      body: { status: 503, code: 'BUSINESS_TARGET_DB_UNAVAILABLE' },
-    }))
-    await user.selectOptions(await screen.findByRole('combobox', { name: '顧客' }), 'C003')
-    await user.click(screen.getByTestId('tables-form-save'))
-    expect(await screen.findByTestId('tables-form-notice')).toHaveTextContent('保存されていません')
-  })
-
   it('reads the stored lookup label, then picks and clears with the picker and sends the value', async () => {
     const user = userEvent.setup()
     const { calls } = renderRefEdit(written)

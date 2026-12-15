@@ -32,16 +32,8 @@ const NO_KEY = 'このテーブルは行を1件に決められないため、詳
 
 describe('RestrictionNotice', () => {
   it('shows the same text for a table without a key and with a hidden key', async () => {
-    const first = renderWithProviders(
-      <RestrictionNotice reason="NO_PRIMARY_KEY" writeConfigured writeAllowed />,
-      {
-        registrations: [registration],
-      },
-    )
-    expect(await screen.findByText(NO_KEY)).toBeInTheDocument()
-    first.unmount()
     renderWithProviders(
-      <RestrictionNotice reason="PRIMARY_KEY_HIDDEN" writeConfigured writeAllowed />,
+      <RestrictionNotice reason="NO_PRIMARY_KEY" writeConfigured writeAllowed />,
       {
         registrations: [registration],
       },

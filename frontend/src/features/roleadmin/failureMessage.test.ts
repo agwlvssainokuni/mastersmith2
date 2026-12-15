@@ -43,7 +43,6 @@ describe('roleadmin failureMessage', () => {
     expect(failureMessageKey(responseError(400, 'VALIDATION_FAILED'), 'save')).toBe(
       GENERAL_FAILURE_KEY,
     )
-    expect(failureMessageKey(responseError(409, 'ROLE_BUSY'), 'save')).toBe('roleadmin.busy')
     expect(failureMessageKey(responseError(409, 'GROUP_BUSY'), 'assign')).toBe('roleadmin.busy')
     expect(failureMessageKey(responseError(404, 'ROLE_NOT_FOUND'), 'delete')).toBe(
       'roleadmin.role.missing',

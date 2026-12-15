@@ -56,9 +56,10 @@ import org.springframework.transaction.PlatformTransactionManager;
  * 応答・アプリのログ・監査の行に出ないことの結合テスト（BR9.3、NFR1.8、捨ての試しの T6、{@code security-design.md} 4.1）。
  *
  * <p>本番の {@code application.yaml} の {@code org.hibernate.orm.jdbc.error: OFF} が消されると、Hibernate が違反の文を WARN で出して
- * 落ちる（NFR 設計の読み直しの R-09 の守り）。重なりは待ち合わせの口で確実に作り（{@code reliability-design.md} 4.2 の #2）、既定の
- * INFO と、{@code cherry.mastersmith} のロガーを TRACE にした場合の両方で確かめる（既存の {@code UserUniqueViolationSecretLeakIT}
- * と同じ形）。グループの名前は個人に関する値として扱わないため、TRACE の引数に名前が出ることは確かめの対象にしない。
+ * 落ちる（NFR 設計の読み直しの R-09 の守り）。重なりは待ち合わせの口で確実に作り（{@code reliability-design.md} 4.2 の #2）、
+ * {@code cherry.mastersmith} のロガーを TRACE にして確かめる（既存の {@code UserUniqueViolationSecretLeakIT} と同じ形。TRACE の出力は
+ * 既定の INFO で出る行をすべて含み、本体にログの水準で分かれる経路は無いため、INFO の場合は別に流さない。Hibernate のロガーの水準は
+ * 変えない）。グループの名前は個人に関する値として扱わないため、TRACE の引数に名前が出ることは確かめの対象にしない。
  */
 @AuthApiSpringBootTest
 @Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
@@ -137,12 +138,6 @@ class GroupUniqueViolationSecretLeakIT {
                 assertThat(String.valueOf(row.values())).doesNotContainIgnoringCase(marker);
             }
         }
-    }
-
-    @Test
-    @DisplayName("with the default INFO level, an overlapping creation leaks no violation text")
-    void infoLevel(CapturedOutput output) throws Exception {
-        overlap(output);
     }
 
     @Test

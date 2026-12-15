@@ -180,17 +180,6 @@ describe('timeZoneOffsetTextWith call counts', () => {
     expect(parts).not.toHaveBeenCalled()
   })
 
-  it('creates at most one formatter and calls formatToParts at most once per name on the intl path', () => {
-    const at = seconds('2026-07-15T00:00:00Z')
-    for (const name of ZONES) {
-      timeZoneOffsetTextWith(name, at, null)
-    }
-
-    expect(created.mock.calls.length).toBeLessThanOrEqual(ZONES.length)
-    expect(parts.mock.calls.length).toBeLessThanOrEqual(ZONES.length)
-    expect(created.mock.calls.length).toBeGreaterThan(0)
-  })
-
   it('creates at most one formatter and calls formatToParts at most once for each of all the names on the intl path, as the options builder does without Temporal', () => {
     // 組み立て（buildTimeZoneOptions）は名前ごとに timeZoneOffsetText を 1 回だけ呼ぶ（buildTimeZoneOptions.test.ts が確かめる）。
     // Temporal が無い環境の組み立て全体の回数は、ここで全部の名前を Intl の道で 1 回ずつ呼んだ回数と同じになる（レビューの R-01）
