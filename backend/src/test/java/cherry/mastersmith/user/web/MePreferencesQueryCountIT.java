@@ -22,24 +22,20 @@ import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
 import cherry.mastersmith.auth.testsupport.SqlStatementCounter;
 import cherry.mastersmith.businessdata.testsupport.CountingDataSource;
 import cherry.mastersmith.businessdata.testsupport.CountingDataSourceConfig;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.MeApi;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Supplier;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * プリファレンスの取得・保存が内部DB に出す文の数と、借りる接続の数の結合テスト（Intent 261102-timezone-ui-polish の U2 の計画の
@@ -48,7 +44,7 @@ import org.springframework.test.context.DynamicPropertySource;
  * <p>基準の数は、表示のタイムゾーンを足す前の実装（4 項目の保存）で測って定数にした。足した後の実装も、この数を超えない・内部DB の
  * 接続は 1 本のままであることを同じテストで確かめる。認証と認可の入口の文も同じ要求の中で数える。
  */
-@SpringBootTest(
+@InternalDbSpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.jpa.properties.hibernate.session_factory.statement_inspector="
                 + "cherry.mastersmith.auth.testsupport.SqlStatementCounter")
@@ -60,14 +56,6 @@ class MePreferencesQueryCountIT {
 
     /** 変更の前の実装で測った、PUT の文の数。 */
     private static final int BASELINE_PUT_STATEMENTS = 2;
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

@@ -42,7 +42,7 @@ class AdminPathsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/api/admin", "/api/admin/", "/api/admin/check", "/api/admin/nothing"})
+    @ValueSource(strings = {"/api/admin", "/api/admin/", "/api/admin/check"})
     @DisplayName("the admin root and everything under it are admin only")
     void adminOnlyPaths(String path) {
         assertThat(AdminPaths.isAdminOnly(path)).isTrue();

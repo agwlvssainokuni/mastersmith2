@@ -25,6 +25,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import cherry.mastersmith.common.testsupport.RecordingTransactionManager;
 import cherry.mastersmith.group.service.GroupMembershipQuery;
 import cherry.mastersmith.role.domain.RoleAuditDetail;
 import cherry.mastersmith.role.domain.RoleAuditEvent;
@@ -38,7 +39,6 @@ import cherry.mastersmith.role.repository.WorkRoleSelectionRepository;
 import cherry.mastersmith.role.store.RoleStore;
 import cherry.mastersmith.role.store.RoleStoreOutcome;
 import cherry.mastersmith.user.domain.RequestOrigin;
-import cherry.mastersmith.useradmin.testsupport.RecordingTransactionManager;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;

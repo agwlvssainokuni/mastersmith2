@@ -22,7 +22,6 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 利用者の管理の API（Intent 260930-user-admin の U3、契約 C3）を呼ぶテストの補助（実際の番号で待ち受けるアプリへ送る）。ヘッダーは
@@ -32,8 +31,6 @@ public final class UserAdminApi {
 
     /** 利用者の管理の API の道。 */
     public static final String PATH = "/api/admin/users";
-
-    private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
     private final HttpTestClient client;
 
@@ -94,7 +91,7 @@ public final class UserAdminApi {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("displayName", displayName);
         body.put("language", language);
-        return putProfileJson(accessToken, userId, MAPPER.writeValueAsString(body), headers);
+        return putProfileJson(accessToken, userId, HttpTestClient.toJson(body), headers);
     }
 
     /**
@@ -140,16 +137,6 @@ public final class UserAdminApi {
      */
     public HttpResponse<String> operate(String accessToken, long userId, String action, String... headers) {
         return operate(accessToken, String.valueOf(userId), action, headers);
-    }
-
-    /**
-     * 本文を JSON の文字列にする。
-     *
-     * @param body 本文
-     * @return JSON の文字列
-     */
-    public static String json(Map<String, Object> body) {
-        return MAPPER.writeValueAsString(body);
     }
 
     private HttpRequest.Builder builder(String path, String accessToken, String... headers) {

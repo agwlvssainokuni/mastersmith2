@@ -18,7 +18,7 @@
 // security-design.md 3節、計画 12節 D-7・D-8）。
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   ACCOUNTING,
   deferred,
@@ -28,16 +28,11 @@ import {
   SALES,
   switchableProvider,
 } from '../testing/frameTestSupport'
-import { renderWithProviders, resetDisplayTestState } from '../testing/renderWithProviders'
+import { renderWithProviders } from '../testing/renderWithProviders'
 import { useWorkRole, WorkRoleProvider } from '../work-role/WorkRoleProvider'
 import { BusinessNavigationProvider, useBusinessNavigation } from './BusinessNavigationProvider'
 import { NAV_EXPANDED_STORAGE_KEY } from './navExpansion'
 import type { NavigationResponse } from './navigationApi'
-
-afterEach(() => {
-  resetDisplayTestState()
-})
-
 function menu(name: string): NavigationResponse {
   return {
     items: [

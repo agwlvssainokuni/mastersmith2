@@ -15,20 +15,16 @@
  */
 package cherry.mastersmith.useradmin.testsupport;
 
+import cherry.mastersmith.common.testsupport.RowLockWaitBarrier;
 import cherry.mastersmith.useradmin.domain.AdminOperation;
 import cherry.mastersmith.useradmin.service.UserAdminBarrier;
 import java.time.Duration;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.atomic.AtomicReference;
 import javax.sql.DataSource;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 印を付ける・外す・止めるの同時の重なりを確実に作るテストの待ち合わせの口（Intent 260930-user-admin の U3、BR3.6、
@@ -38,20 +34,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * 2つ目の操作を別のスレッドで始め、2つ目が利用者の行の排他の待ちに入る（H2 のセッションの一覧で {@code from users ... for update} の文が
  * 実行中になる）か終わるまで待ってから、1つ目を続ける。1つ目を止めておく時間の上限は {@link #HOLD_LIMIT}（排他の待ちの上限
  * 3000 ミリ秒より短い。超えると2つ目が上限切れになり、意図した重なりにならないため。R-03）。上限を過ぎたら、何を待っていたか（操作の
- * 区分と利用者 ID だけ）を書いて失敗にする。
+ * 区分と利用者 ID だけ）を書いて失敗にする。待ち合わせの仕組みは {@link RowLockWaitBarrier} に置く。
  */
 public class TestUserAdminBarrier implements UserAdminBarrier {
 
     /** 1つ目を止めておく時間の上限（排他の待ちの上限 3000 ミリ秒より短い）。 */
     public static final Duration HOLD_LIMIT = Duration.ofMillis(2000);
 
-    private final AtomicReference<Armed> armed = new AtomicReference<>();
-
-    private final ExecutorService executor = Executors.newCachedThreadPool();
-
-    private final JdbcTemplate jdbc;
-
-    private volatile Boolean secondDoneAtRelease;
+    private final RowLockWaitBarrier<Target> barrier;
 
     /**
      * 作る。
@@ -59,7 +49,7 @@ public class TestUserAdminBarrier implements UserAdminBarrier {
      * @param dataSource 内部DB（セッションの一覧を読むため）
      */
     public TestUserAdminBarrier(DataSource dataSource) {
-        this.jdbc = new JdbcTemplate(dataSource);
+        this.barrier = new RowLockWaitBarrier<>(dataSource, "%from users%for update%", HOLD_LIMIT);
     }
 
     /**
@@ -72,17 +62,7 @@ public class TestUserAdminBarrier implements UserAdminBarrier {
      * @return 2つ目の結果
      */
     public <T> CompletableFuture<T> whileCounting(AdminOperation operation, long targetUserId, Callable<T> second) {
-        CompletableFuture<T> result = new CompletableFuture<>();
-        secondDoneAtRelease = null;
-        armed.set(new Armed(operation, targetUserId, () -> {
-            try {
-                result.complete(second.call());
-            } catch (Exception | Error e) {
-                result.completeExceptionally(e);
-            }
-            return null;
-        }));
-        return result;
+        return barrier.arm(new Target(operation, targetUserId), second);
     }
 
     /**
@@ -91,52 +71,24 @@ public class TestUserAdminBarrier implements UserAdminBarrier {
      * @return 終わっていたら真、待ちに入っていたら偽、待ち合わせが起きていなければ null
      */
     public Boolean secondDoneAtRelease() {
-        return secondDoneAtRelease;
+        return barrier.secondDoneAtRelease();
     }
 
     /** 待ち合わせの設定を消す。 */
     public void reset() {
-        armed.set(null);
-        secondDoneAtRelease = null;
+        barrier.reset();
     }
 
     @Override
     public void beforeCount(AdminOperation operation, long targetUserId) {
-        Armed current = armed.get();
-        if (current == null || current.operation() != operation || current.targetUserId() != targetUserId) {
-            return;
-        }
-        if (!armed.compareAndSet(current, null)) {
-            return;
-        }
-        Future<?> future = executor.submit(current.action());
-        long deadline = System.nanoTime() + HOLD_LIMIT.toNanos();
-        while (System.nanoTime() < deadline) {
-            if (future.isDone()) {
-                secondDoneAtRelease = true;
-                return;
-            }
-            if (waitingForUserRows()) {
-                secondDoneAtRelease = false;
-                return;
-            }
-            Thread.onSpinWait();
-        }
-        throw new IllegalStateException(
-                "2つ目の操作が上限の時間のうちに利用者の行の排他の待ちに入らなかった（operation=" + operation + ", targetUserId=" + targetUserId + "）");
+        barrier.arrive(
+                new Target(operation, targetUserId),
+                () -> "2つ目の操作が上限の時間のうちに利用者の行の排他の待ちに入らなかった（operation=" + operation + ", targetUserId=" + targetUserId
+                        + "）");
     }
 
-    private boolean waitingForUserRows() {
-        // 絞り込みは引数で渡す（文の中に書くと、この問い合わせ自身の文が絞り込みに当たってしまうため）。自分のセッションは除く。
-        Integer count = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SESSIONS WHERE LOWER(EXECUTING_STATEMENT) LIKE ?"
-                        + " AND SESSION_ID <> SESSION_ID()",
-                Integer.class,
-                "%from users%for update%");
-        return count != null && count > 0;
-    }
-
-    private record Armed(AdminOperation operation, long targetUserId, Callable<?> action) {}
+    /** 待ち合わせを起こす相手（操作の区分と対象の利用者 ID）。 */
+    private record Target(AdminOperation operation, long targetUserId) {}
 
     /** テストで差し替える設定。 */
     @TestConfiguration(proxyBeanMethods = false)

@@ -19,7 +19,7 @@
 // ApiClient とログイン状態（auth の本物の状態）は本物で動かす。共用の確かめの関数も差し替えずに通す。
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { getAuthSnapshot, initializeAuthSession, resetAuthSession } from '../auth/authSession'
@@ -35,11 +35,17 @@ import {
   problemResponse,
   REFRESH_PATH,
   sessionResponse,
+  spyOnConsole,
+  storedValues,
   validationFailed,
   type FakeAnswer,
   type FakeServer,
 } from './testing/fixtures'
-import { renderPreferencesApp, type PreferencesTestAuth } from './testing/renderPreferences'
+import {
+  preloadPreferencesScreens,
+  renderPreferencesApp,
+  type PreferencesTestAuth,
+} from './testing/renderPreferences'
 
 /** 手伝いに渡すログインの機能の部品（手伝いは auth を直接読まない） */
 const AUTH: PreferencesTestAuth = {
@@ -53,41 +59,20 @@ const AUTH: PreferencesTestAuth = {
 
 const CURRENT = 'current-secret-value'
 const NEW = 'new-secret-value-12'
-const CONSOLE_METHODS = ['log', 'info', 'warn', 'error', 'debug'] as const
 
-let consoleSpies: ReturnType<typeof vi.spyOn>[] = []
+/** jsdom が axe の色の検査で出す知らせを除いた console の呼び出し（beforeEach で記録を始める） */
+let consoleCalls: () => unknown[][] = () => []
+
+beforeAll(preloadPreferencesScreens)
 
 beforeEach(() => {
   resetDisplayTestState()
-  consoleSpies = CONSOLE_METHODS.map((method) =>
-    vi.spyOn(console, method).mockImplementation(() => undefined),
-  )
+  consoleCalls = spyOnConsole()
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   resetAuthSession()
-  resetDisplayTestState()
 })
-
-function consoleCalls(): unknown[][] {
-  return consoleSpies
-    .flatMap((spy) => spy.mock.calls)
-    .filter((args) => !String(args[0]).startsWith('Not implemented: HTMLCanvasElement'))
-}
-
-function storedValues(): string {
-  const values: string[] = []
-  for (const storage of [localStorage, sessionStorage]) {
-    for (let i = 0; i < storage.length; i += 1) {
-      const key = storage.key(i)
-      if (key !== null) {
-        values.push(`${key}=${storage.getItem(key) ?? ''}`)
-      }
-    }
-  }
-  return values.join('\n')
-}
 
 /** ログインした利用者でパスワードの変更の画面を開く。 */
 async function start(post: FakeAnswer[] = [noContent()]): Promise<FakeServer> {
@@ -269,7 +254,7 @@ describe('PasswordChangePage', () => {
 
   it('sends POST once while sending and shows the sending state (NFR6.5)', async () => {
     const user = userEvent.setup()
-    const answer = deferred()
+    const answer = deferred<Response>()
     const server = await start([answer.promise])
     await fill(user, [CURRENT, NEW, NEW])
     await user.click(submit())
@@ -290,7 +275,7 @@ describe('PasswordChangePage', () => {
 
   it('drops the answer when the screen is left while sending', async () => {
     const user = userEvent.setup()
-    const answer = deferred()
+    const answer = deferred<Response>()
     const server = await start([answer.promise])
     await fill(user, [CURRENT, NEW, NEW])
     await user.click(submit())
@@ -312,7 +297,7 @@ describe('PasswordChangePage', () => {
 
   it('drops the answer that arrives the moment the next screen is placed in the DOM, before any effect cleanup', async () => {
     const user = userEvent.setup()
-    const answer = deferred()
+    const answer = deferred<Response>()
     await start([answer.promise])
     await fill(user, [CURRENT, NEW, NEW])
     await user.click(submit())

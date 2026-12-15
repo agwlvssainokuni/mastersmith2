@@ -20,7 +20,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 招待の管理の API（契約 C5）と登録の完了の API（契約 C6）を呼ぶテストの補助（実際の番号で待ち受けるアプリへ送る）。ヘッダーは名前と
@@ -39,8 +38,6 @@ public final class InvitationApi {
 
     /** 登録の完了で使うテストのパスワード（明らかにテスト用と分かる値）。 */
     public static final String PASSWORD = "登録用のテストパスワード-01";
-
-    private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
     private final HttpTestClient client;
 
@@ -66,7 +63,7 @@ public final class InvitationApi {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("email", email);
         body.put("language", language);
-        return post(ADMIN, accessToken, MAPPER.writeValueAsString(body), headers);
+        return post(ADMIN, accessToken, HttpTestClient.toJson(body), headers);
     }
 
     /**
@@ -115,7 +112,7 @@ public final class InvitationApi {
     public HttpResponse<String> verify(String token, String... headers) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("token", token);
-        return post(VERIFY, null, MAPPER.writeValueAsString(body), headers);
+        return post(VERIFY, null, HttpTestClient.toJson(body), headers);
     }
 
     /**
@@ -156,7 +153,7 @@ public final class InvitationApi {
         body.put("language", language);
         body.put("theme", "system");
         body.put("fontSize", "md");
-        return post(COMPLETE, null, MAPPER.writeValueAsString(body), headers);
+        return post(COMPLETE, null, HttpTestClient.toJson(body), headers);
     }
 
     /**

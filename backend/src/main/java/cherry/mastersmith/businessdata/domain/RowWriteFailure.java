@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.businessdata.domain;
 
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import java.util.Objects;
 
 /**
@@ -23,17 +24,15 @@ import java.util.Objects;
  *
  * @param reason 理由
  * @param stage 段
- * @param sqlState SQLState（無ければ null）
- * @param vendorCode 業者のエラーの番号（無ければ null）
- * @param exceptionClass 例外のクラスの名前
+ * @param diagnosis 手がかり（SQLState・業者のエラーの番号・例外のクラスの名前。例外のクラスの名前は必須）
  */
-public record RowWriteFailure(
-        RowWriteFailureReason reason, RowWriteStage stage, String sqlState, Integer vendorCode, String exceptionClass) {
+public record RowWriteFailure(RowWriteFailureReason reason, RowWriteStage stage, SqlDiagnosis diagnosis) {
 
     /** 必須の値を確かめる。 */
     public RowWriteFailure {
         Objects.requireNonNull(reason, "reason は必須です");
         Objects.requireNonNull(stage, "stage は必須です");
-        Objects.requireNonNull(exceptionClass, "exceptionClass は必須です");
+        Objects.requireNonNull(diagnosis, "diagnosis は必須です");
+        Objects.requireNonNull(diagnosis.exceptionClass(), "exceptionClass は必須です");
     }
 }

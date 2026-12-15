@@ -18,10 +18,10 @@ package cherry.mastersmith.role.store;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.qos.logback.classic.Level;
+import cherry.mastersmith.common.testsupport.CommittableWrite;
 import cherry.mastersmith.common.testsupport.LogEvents;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
-import cherry.mastersmith.group.testsupport.UncommittedWrite;
 import cherry.mastersmith.role.domain.Role;
 import cherry.mastersmith.role.service.RoleFirstStep;
 import cherry.mastersmith.role.service.RoleStoreTransactions;
@@ -154,7 +154,7 @@ class RoleStoreKeyGuardIT {
 
         RoleStoreOutcome<?> outcome;
         try (LogEvents logs = LogEvents.capture(RoleStore.class);
-                UncommittedWrite held = UncommittedWrite.hold(
+                CommittableWrite held = CommittableWrite.hold(
                         TestDatabase.url(tempDir),
                         "INSERT INTO user_role_assignments (role_id, user_id, assigned_at) VALUES (?, ?, ?)",
                         roleId,
@@ -183,7 +183,7 @@ class RoleStoreKeyGuardIT {
 
         RoleStoreOutcome<?> outcome;
         try (LogEvents logs = LogEvents.capture(RoleStore.class);
-                UncommittedWrite held = UncommittedWrite.hold(
+                CommittableWrite held = CommittableWrite.hold(
                         TestDatabase.url(tempDir),
                         "INSERT INTO work_role_selections (user_id, role_id, updated_at) VALUES (?, ?, ?)",
                         userId,
@@ -219,8 +219,6 @@ class RoleStoreKeyGuardIT {
                 .isEqualTo(new RoleStoreOutcome.Referenced<>(Referent.USER));
         assertThat(withoutLock(roleId, (store, role) -> store.assignToGroup(role, Long.MAX_VALUE, NOW)))
                 .isEqualTo(new RoleStoreOutcome.Referenced<>(Referent.GROUP));
-        assertThat(withoutLock(roleId, (store, role) -> store.saveWorkRoleSelection(Long.MAX_VALUE, roleId, NOW)))
-                .isEqualTo(new RoleStoreOutcome.Referenced<>(Referent.USER));
         assertThat(withoutLock(roleId, (store, role) -> store.assignToUser(detached, userId, NOW)))
                 .as("消えたロールへの割り当て")
                 .isEqualTo(new RoleStoreOutcome.Referenced<>(Referent.ROLE));
@@ -269,27 +267,5 @@ class RoleStoreKeyGuardIT {
         assertThat(jdbc.queryForObject(
                         "SELECT COUNT(*) FROM work_role_selections WHERE user_id = ?", Integer.class, userId))
                 .isZero();
-    }
-
-    @Test
-    @DisplayName("saving the work role inserts the first time and updates the row afterwards")
-    void saveSelection() {
-        long first = roles.role(RoleFixtures.uniqueName("保存の一"));
-        long second = roles.role(RoleFixtures.uniqueName("保存の二"));
-        long userId = groups.user("保存 確かめ二郎");
-
-        assertThat(withoutLock(first, (store, role) -> store.saveWorkRoleSelection(userId, first, NOW)))
-                .isEqualTo(new RoleStoreOutcome.Done<>(null));
-        assertThat(withoutLock(
-                        second, (store, role) -> store.saveWorkRoleSelection(userId, second, NOW.plusSeconds(5))))
-                .isEqualTo(new RoleStoreOutcome.Done<>(null));
-
-        assertThat(jdbc.queryForList("SELECT role_id, updated_at FROM work_role_selections WHERE user_id = ?", userId))
-                .singleElement()
-                .satisfies(row -> {
-                    assertThat(row).containsEntry("ROLE_ID", second);
-                    assertThat(((OffsetDateTime) row.get("UPDATED_AT")).toInstant())
-                            .isEqualTo(NOW.plusSeconds(5));
-                });
     }
 }

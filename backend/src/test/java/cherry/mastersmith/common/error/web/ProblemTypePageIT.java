@@ -18,31 +18,27 @@ package cherry.mastersmith.common.error.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
-/** 問題の種類の説明ページの結合テスト（BR5.11〜BR5.13、BR5.15、BR6.3）。 */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+/**
+ * 問題の種類の説明ページの結合テスト（BR5.11〜BR5.13、BR5.15、BR6.3）。
+ *
+ * <p>段4（テストの見直し）で、同じ起動の構成で U2・U3 の問題の種類が日英で出ることを確かめていた2つのクラス（もとの
+ * {@code AuthProblemTypesIT}・{@code AccessProblemTypesIT}。BR9.1・BR6.1、U1 の決まり 5.14）を、ここの表
+ * {@link #featureProblemTypesArePublished} にまとめた。
+ */
+@InternalDbSpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ProblemTypePageIT {
 
     private static final String BROWSER_ACCEPT = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;
@@ -138,6 +134,31 @@ class ProblemTypePageIT {
                         csp -> assertThat(csp).contains("default-src 'self'").contains("script-src 'self'"));
         assertThat(get("/api/problems/not-found").headers().firstValue("Content-Security-Policy"))
                 .isPresent();
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @DisplayName("each problem type of U2 and U3 is published in Japanese and English")
+    @CsvSource(
+            delimiter = '|',
+            value = {
+                "access-denied|ACCESS_DENIED|403|この操作を行う権限がありません|Access denied",
+                "request-rejected|REQUEST_REJECTED|400|要求を受け付けられません|Request rejected",
+                "authentication-failed|AUTHENTICATION_FAILED|401|ログインできませんでした|Authentication failed",
+                "authentication-required|AUTHENTICATION_REQUIRED|401|ログインが必要です|Authentication required",
+                "refresh-failed|REFRESH_FAILED|401|ログインの状態を更新できませんでした|Session refresh failed",
+                "origin-not-allowed|ORIGIN_NOT_ALLOWED|403|許可されていない送り元です|Origin not allowed"
+            })
+    void featureProblemTypesArePublished(String slug, String code, int status, String japanese, String english) {
+        HttpResponse<String> ja = get("/api/problems/" + slug);
+        HttpResponse<String> en = get("/api/problems/" + slug, "Accept-Language", "en-US,en;q=0.9");
+
+        assertThat(ja.statusCode()).isEqualTo(200);
+        assertThat(HttpTestClient.json(ja))
+                .containsEntry("code", code)
+                .containsEntry("status", status)
+                .containsEntry("title", japanese);
+        assertThat(HttpTestClient.json(ja).get("description").toString()).doesNotContain("/api/");
+        assertThat(HttpTestClient.json(en)).containsEntry("title", english).containsKey("resolution");
     }
 
     @Test

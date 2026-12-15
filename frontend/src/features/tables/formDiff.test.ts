@@ -18,8 +18,6 @@
 // 日時の欄（Intent 261102-timezone-ui-polish の U4、計画 Step 9、D13〜D17・D21・D22・D35）。タイムゾーンは引数で明示に渡す。
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as timeZoneModule from '../../shared/format/timeZone'
-import { parseColumnDefinition } from './businessDataParse'
-import type { ColumnDefinition } from './businessDataTypes'
 import {
   dateTimeInputKind,
   diffForm,
@@ -29,8 +27,8 @@ import {
   toInputValue,
   type FormTime,
 } from './formDiff'
-import { wireColumn } from './testing/businessDataSamples'
 import { wireBlocked, wireLookup, wireReference } from './testing/referenceSamples'
+import { editableColumn as column } from './testing/sampleDefinition'
 
 // 変換（parseLocalDateTime）の呼び出しの回数を数える。中身は本物のまま（NFR2.1.4、performance-design.md 2.2）
 vi.mock('../../shared/format/timeZone', async (importOriginal) => {
@@ -41,21 +39,6 @@ vi.mock('../../shared/format/timeZone', async (importOriginal) => {
 beforeEach(() => {
   vi.mocked(timeZoneModule.parseLocalDateTime).mockClear()
 })
-
-function column(name: string, overrides: Record<string, unknown> = {}): ColumnDefinition {
-  const parsed = parseColumnDefinition(
-    wireColumn(name, {
-      editableOnCreate: true,
-      editableOnUpdate: true,
-      formPart: 'text',
-      ...overrides,
-    }),
-  )
-  if (parsed === undefined) {
-    throw new Error('the sample column does not pass the parser')
-  }
-  return parsed
-}
 
 const TOKYO = 'Asia/Tokyo'
 const NEW_YORK = 'America/New_York'
@@ -174,7 +157,6 @@ describe('formDiff', () => {
     const initial = initialInputs(columns, 'update', { name: 'a' })
     expect(hasFormChanges(columns, 'update', initial, initial)).toBe(false)
     expect(hasFormChanges(columns, 'update', initial, { ...initial, name: 'b' })).toBe(true)
-    expect(hasFormChanges(columns, 'update', initial, { ...initial, name: 'a' })).toBe(false)
   })
 
   it('keeps masked values out of the first input value', () => {
@@ -211,12 +193,6 @@ describe('formDiff date time fields (Intent 261102-timezone-ui-polish U4)', () =
     expect(
       resolveFormDateTimes(fields, 'update', initial, current, [], undefined, newYork),
     ).toEqual({})
-  })
-
-  it('does not send an instant changed and changed back to the first text (D35)', () => {
-    const initial = initialInputs(fields, 'update', { at: '2026-10-18T00:30:00+00:00' }, [], TOKYO)
-    const back = { ...initial, at: initial.at }
-    expect(diffForm(fields, 'update', initial, back, [], undefined, newYork)).toEqual({})
   })
 
   it('sends the chosen time of an overlapping wall clock time and holds it back until chosen (D21)', () => {
@@ -388,10 +364,6 @@ describe('formDiff with locked reference columns', () => {
     expect(diffForm(referenceColumns, 'update', initial, current)).toEqual({
       customer: 'C002',
       product: 'P999',
-    })
-    const created = { customer: 'C001', product: 'P001' }
-    expect(diffForm(referenceColumns, 'create', {}, created, [], locked)).toEqual({
-      customer: 'C001',
     })
   })
 

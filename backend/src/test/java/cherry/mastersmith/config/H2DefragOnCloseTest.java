@@ -25,17 +25,12 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.List;
 import java.util.Random;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.env.YamlPropertySourceLoader;
-import org.springframework.core.env.PropertySource;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.mock.env.MockEnvironment;
 
 /**
  * 内部DB（組み込みの H2）の終了時の詰め直しの確かめ（U4-STORAGE、Build and Test からの戻し Loop-back 1）。
@@ -46,7 +41,8 @@ import org.springframework.mock.env.MockEnvironment;
  *
  * <p>ここでは、アプリが動いている間と同じく1本の接続を開いたまま、履歴の表と同じ {@code BINARY LARGE OBJECT} の列に大きな本文を
  * 足しては古い行を消す（最新の数行だけを残す）ことを繰り返し、閉じた後と、開き直して閉じた後のファイルの大きさを、付けたときと
- * 付けないときで比べる。あわせて、{@code application.yaml} の既定の接続先に付いていることを確かめる。
+ * 付けないときで比べる。{@code application.yaml} の既定の接続先に付いていることは、
+ * {@code DatabasePersistenceIT#defaultDatasourceIsEmbeddedFileDatabase} が接続先の全体の一致で確かめる。
  */
 class H2DefragOnCloseTest {
 
@@ -134,18 +130,5 @@ class H2DefragOnCloseTest {
         // 消した行の場所が残り、残る本文（2MB）の数倍の大きさのまま。開き直しても縮まない。
         assertThat(sizes.closed()).isGreaterThan(LIVE_BYTES * 4);
         assertThat(sizes.reopened()).isGreaterThanOrEqualTo(sizes.closed());
-    }
-
-    @Test
-    @DisplayName("the default datasource URL in application.yaml sets DEFRAG_ALWAYS=TRUE")
-    void defaultUrlSetsDefragAlways() throws IOException {
-        MockEnvironment environment = new MockEnvironment();
-        List<PropertySource<?>> sources =
-                new YamlPropertySourceLoader().load("application", new ClassPathResource("application.yaml"));
-        sources.forEach(source -> environment.getPropertySources().addLast(source));
-
-        assertThat(environment.getProperty("spring.datasource.url"))
-                .startsWith("jdbc:h2:file:./data/mastersmith;")
-                .containsIgnoringCase("DEFRAG_ALWAYS=TRUE");
     }
 }

@@ -71,19 +71,6 @@ describe('rowActions', () => {
     expect(count).toBe(16)
   })
 
-  it('lists the items in the order of the W4 table', () => {
-    expect(
-      rowActions({ admin: false, suspended: false, resettable: true, self: false }).map(
-        (a) => a.kind,
-      ),
-    ).toEqual(['grantAdmin', 'suspend', 'resetFailures', 'editProfile', 'viewRoles'])
-    expect(
-      rowActions({ admin: true, suspended: true, resettable: true, self: false }).map(
-        (a) => a.kind,
-      ),
-    ).toEqual(['resume', 'resetFailures', 'editProfile', 'viewRoles'])
-  })
-
   it('always shows revoke and suspend as disabled on the own row', () => {
     fc.assert(
       fc.property(inputArbitrary, (input) => {

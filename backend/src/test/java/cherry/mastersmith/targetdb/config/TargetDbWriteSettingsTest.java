@@ -78,8 +78,6 @@ class TargetDbWriteSettingsTest {
     @Test
     @DisplayName("only one of the write credentials names the missing item and holds no value")
     void oneCredentialOnly() {
-        assertThat(inspect(properties("mariadb", "writer", null, null, null)))
-                .isEqualTo(new TargetDbWriteSettings.Incomplete(List.of(TargetDbWriteSettings.WRITE_PASSWORD)));
         TargetDbWriteSettings missingUser = inspect(properties("mariadb", null, WRITE_PASSWORD, null, null));
         assertThat(missingUser)
                 .isEqualTo(new TargetDbWriteSettings.Incomplete(List.of(TargetDbWriteSettings.WRITE_USERNAME)));

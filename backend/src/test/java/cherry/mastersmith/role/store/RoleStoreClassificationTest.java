@@ -15,18 +15,17 @@
  */
 package cherry.mastersmith.role.store;
 
+import static cherry.mastersmith.common.testsupport.LogEvents.keyValues;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.spi.ILoggingEvent;
 import cherry.mastersmith.common.testsupport.LogEvents;
 import cherry.mastersmith.role.store.RoleStoreClassifier.Kind;
 import jakarta.persistence.LockTimeoutException;
 import jakarta.persistence.PersistenceException;
 import java.sql.SQLException;
 import java.util.Map;
-import java.util.stream.Collectors;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -78,13 +77,6 @@ class RoleStoreClassificationTest {
     private static PersistenceException violation(String message, String sqlState, String constraintName) {
         SQLException sql = new SQLException(message, sqlState, Integer.parseInt(sqlState));
         return new ConstraintViolationException("could not execute statement [" + message + "]", sql, constraintName);
-    }
-
-    private static Map<String, String> keyValues(ILoggingEvent event) {
-        return event.getKeyValuePairs() == null
-                ? Map.of()
-                : event.getKeyValuePairs().stream()
-                        .collect(Collectors.toMap(pair -> pair.key, pair -> String.valueOf(pair.value)));
     }
 
     @Test

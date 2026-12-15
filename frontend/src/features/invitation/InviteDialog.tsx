@@ -26,7 +26,7 @@ import { LANGUAGE_NAMES } from '../../app/display-settings/displaySettingsTypes'
 import { INVITATION_LANGUAGES, type InvitationLanguage } from './api/types'
 import { FailureNoticeText } from './FailureNoticeText'
 import type { InviteState } from './useInvitationAdmin'
-import { useInvitationText } from './useInvitationText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './InviteDialog.css'
 
 export interface InviteDialogProps {
@@ -52,7 +52,7 @@ export function InviteDialog({
   onClose,
   onShowPendingRow,
 }: InviteDialogProps) {
-  const t = useInvitationText()
+  const t = useFeatureText()
   const emailRef = useRef<HTMLInputElement>(null)
   const errorSeq = state?.errorSeq ?? 0
   const hasFieldError = state?.fieldError != null

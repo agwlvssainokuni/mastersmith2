@@ -276,10 +276,7 @@ public class AuditEvent {
             Long targetRoleId,
             Long targetGroupId,
             String detail) {
-        if (detail != null && detail.length() > MAX_DETAIL_LENGTH) {
-            throw new IllegalArgumentException(
-                    "detail が上限を超えています: length=" + detail.length() + ", max=" + MAX_DETAIL_LENGTH);
-        }
+        requireDetailWithinLimit(detail);
         AuditEvent event =
                 new AuditEvent(occurredAt, eventType, result, null, failureReason, sourceIp, userAgent, null, traceId);
         event.actorUserId = actorUserId;
@@ -290,19 +287,6 @@ public class AuditEvent {
         return event;
     }
 
-    /**
-     * 起動時の出来事（要求を持たない出来事）の監査イベントを作る（Intent 261004-safety-carryover の FR1.5・FR1.6・FR1.6a）。
-     *
-     * <p>結果は成功。操作した人・メールアドレス・失敗の理由・User-Agent・要求のパス・トレースID・DSL の項目・対象の招待は空にする。
-     * {@code rejectionKind} には救済で当たった条件を入れる（作成では null。列の使い方はクラスの説明のとおり）。
-     *
-     * @param occurredAt 出来事が起きた日時
-     * @param eventType 種類
-     * @param sourceIp 接続元（要求が無いため決まった値）
-     * @param targetUserId 対象の利用者 ID
-     * @param rejectionKind 救済で当たった条件（無ければ null）
-     * @return 監査イベント
-     */
     /**
      * 業務データの操作の監査イベントを作る（Intent 261016-business-data-views の U2、契約 C5、BR11.2〜BR11.4）。対象のスキーマ・テーブル・
      * 作業ロールは足した列に、主キーは {@code detail} に置く。{@code detail} の切り詰めは呼び出し側（businessdata）が行い、上限を超える
@@ -338,10 +322,7 @@ public class AuditEvent {
             String targetTable,
             Long workRoleId,
             String detail) {
-        if (detail != null && detail.length() > MAX_DETAIL_LENGTH) {
-            throw new IllegalArgumentException(
-                    "detail が上限を超えています: length=" + detail.length() + ", max=" + MAX_DETAIL_LENGTH);
-        }
+        requireDetailWithinLimit(detail);
         AuditEvent event = new AuditEvent(
                 occurredAt, eventType, result, null, failureReason, sourceIp, userAgent, requestPath, traceId);
         event.actorUserId = actorUserId;
@@ -352,6 +333,19 @@ public class AuditEvent {
         return event;
     }
 
+    /**
+     * 起動時の出来事（要求を持たない出来事）の監査イベントを作る（Intent 261004-safety-carryover の FR1.5・FR1.6・FR1.6a）。
+     *
+     * <p>結果は成功。操作した人・メールアドレス・失敗の理由・User-Agent・要求のパス・トレースID・DSL の項目・対象の招待は空にする。
+     * {@code rejectionKind} には救済で当たった条件を入れる（作成では null。列の使い方はクラスの説明のとおり）。
+     *
+     * @param occurredAt 出来事が起きた日時
+     * @param eventType 種類
+     * @param sourceIp 接続元（要求が無いため決まった値）
+     * @param targetUserId 対象の利用者 ID
+     * @param rejectionKind 救済で当たった条件（無ければ null）
+     * @return 監査イベント
+     */
     public static AuditEvent ofStartup(
             Instant occurredAt, AuditEventType eventType, String sourceIp, long targetUserId, String rejectionKind) {
         AuditEvent event =
@@ -359,6 +353,20 @@ public class AuditEvent {
         event.targetUserId = targetUserId;
         event.rejectionKind = rejectionKind;
         return event;
+    }
+
+    /**
+     * {@code detail} が上限（Java の文字列の長さ、UTF-16 の単位で {@value #MAX_DETAIL_LENGTH}）に収まることを確かめる（切り詰めない。
+     * U3 の BR8.6）。例外の文には長さだけを載せ、中身を載せない。
+     *
+     * @param detail JSON の文字列（無ければ null）
+     * @throws IllegalArgumentException {@code detail} が上限を超えるとき
+     */
+    private static void requireDetailWithinLimit(String detail) {
+        if (detail != null && detail.length() > MAX_DETAIL_LENGTH) {
+            throw new IllegalArgumentException(
+                    "detail が上限を超えています: length=" + detail.length() + ", max=" + MAX_DETAIL_LENGTH);
+        }
     }
 
     /**
@@ -505,7 +513,6 @@ public class AuditEvent {
         return targetInvitationId;
     }
 
-    /** メールアドレスを伏せて文字列にする（アプリのログにメールアドレスを出さないため）。 */
     /**
      * 対象のロールの ID を返す。
      *
@@ -560,6 +567,7 @@ public class AuditEvent {
         return workRoleId;
     }
 
+    /** メールアドレスを伏せて文字列にする（アプリのログにメールアドレスを出さないため）。 */
     @Override
     public String toString() {
         return "AuditEvent[auditEventId=" + auditEventId

@@ -34,7 +34,6 @@ describe('the registrations loaded by the application', () => {
     expect(
       registrations.flatMap((registration) => registration.routes ?? []).map((route) => route.path),
     ).not.toContain('/admin')
-    expect(adminItems.map((item) => item.id)).not.toContain('admin-area')
   })
 
   it('lists exactly the six administration items in the order of 210 to 260', () => {

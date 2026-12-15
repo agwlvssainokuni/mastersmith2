@@ -17,45 +17,32 @@ package cherry.mastersmith.user.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.user.domain.DisplayTimeZoneInput;
 import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.testsupport.TestPasswordChangeBarrier;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
-import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 部分の書き換え（BR3.2〜BR3.4、NFR9.8、{@code reliability-design.md} 3節）の結合テスト（組み込みの H2）。
  *
  * <p>プリファレンスの保存とパスワードの変更の重なりは、パスワードの変更の照合の後・書き込みの前に、保存を別のスレッドで確定させて作る。
  */
-@SpringBootTest(properties = "mastersmith.auth.password.bcrypt-cost=4")
+@InternalDbSpringBootTest(properties = InternalDbSpringBootTest.FAST_BCRYPT)
 @Import(TestPasswordChangeBarrier.Config.class)
 class PreferencesPartialUpdateIT {
 
     private static final String ORIGINAL = "元のパスワード-0000001";
 
     private static final String CHANGED = "変えたパスワード-0000002";
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     UserAccountService userAccountService;

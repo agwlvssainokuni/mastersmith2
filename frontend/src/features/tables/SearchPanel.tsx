@@ -30,20 +30,26 @@
 //   表示のタイムゾーンを使えない間は時点の欄を使えない状態にする（検索の押下は、時点の条件が空なら通す）。
 //   送った入力（values）が今は直せない日時（前の版が保存した T 区切りの値など）なら、開いたときから欄に値を残したまま誤りを
 //   出す（その条件は一覧の要求で送られない。黙って捨てない・自動で直さない。依頼者の決定）。
-import { Button, Checkbox, FormField, TextInput } from 'make-you-chic-ui'
+import { Button } from 'make-you-chic-ui'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DisplayLanguage } from '../../app/i18n/resolveLanguage'
+import type { OverlapChoice } from '../../shared/format/timeZone'
 import type {
   BusinessFieldError,
   ColumnDefinition,
   SearchField,
   SearchInput,
   SearchInputs,
-  ValueType,
 } from './businessDataTypes'
-import { DateTimeField, dateTimeHint } from './DateTimeField'
 import { fieldErrorMessageKey } from './problemMessage'
+import {
+  ChoiceSearchInput,
+  DateTimeEqualsSearchInput,
+  DateTimeRangeSearchInput,
+  RangeSearchInput,
+  TextSearchInput,
+} from './SearchFieldInputs'
 import { dateTimeKindOf, resolveDateTimeInput, type OverlapOffsets } from './resolveDateTimeInput'
 import {
   countActiveConditions,
@@ -82,28 +88,6 @@ const STORED_DATE_TIME_ERRORS: readonly SearchInputError[] = [
   'DATE_TIME_GAP',
   'DATE_TIME_OVERLAP',
 ]
-
-/** 型ごとの入力の種類（日時の条件は DateTimeField で描く） */
-function inputAttributes(type: ValueType): {
-  type: string
-  inputMode?: 'numeric' | 'decimal'
-  step?: number
-} {
-  switch (type) {
-    case 'DATE':
-      return { type: 'date' }
-    case 'TIME':
-    case 'TIME_TZ':
-      return { type: 'time', step: 1 }
-    case 'INTEGER':
-    case 'BIG_INTEGER':
-      return { type: 'text', inputMode: 'numeric' }
-    case 'DECIMAL':
-      return { type: 'text', inputMode: 'decimal' }
-    default:
-      return { type: 'text' }
-  }
-}
 
 /** 項目の誤りの文（日時の誤りはタイムゾーンの名前を差し込む） */
 function errorText(
@@ -264,6 +248,19 @@ export function SearchPanel({
     setOverlaps((prev) => ({ ...prev, [field.column]: offsets }))
   }
 
+  /** 2択を選ぶ（その項目の検索の押下の誤りを消す） */
+  function chooseOverlap(column: string, choice: OverlapChoice): void {
+    update(column, { overlapChoice: choice })
+    setClientErrors((prev) => {
+      if (prev === null || !Object.hasOwn(prev, column)) {
+        return prev
+      }
+      const rest = { ...prev }
+      delete rest[column]
+      return rest
+    })
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault()
     const errors = validateSearchInputs(fields, draft, zoneName)
@@ -343,9 +340,7 @@ export function SearchPanel({
             const input = inputOf(draft, field.column)
             const fieldError = errorOf(field.column)
             const error = errorText(translate, language, fieldError, zoneName ?? '')
-            const errorId = `${baseId}-f${index}-error`
-            const hintId = `${baseId}-f${index}-hint`
-            const attributes = inputAttributes(field.valueType)
+            const idPrefix = `${baseId}-f${index}`
             const dateTime =
               field.operator === 'EQUALS' || field.operator === 'RANGE'
                 ? dateTimeKindOf(field.valueType)
@@ -353,173 +348,93 @@ export function SearchPanel({
             const keep = (element: HTMLInputElement | null) => {
               firstInputs.current[index] = element
             }
+            const change = (next: Partial<SearchInput>) => update(field.column, next)
             if (field.operator === 'RANGE' && dateTime !== null) {
-              const describedBy = error !== undefined ? `${hintId} ${errorId}` : hintId
-              const common = {
-                kind: dateTime,
-                timeZone,
-                now,
-                overlap: null,
-                overlapChoice: null,
-                onOverlapChoice: () => {},
-                showHint: false,
-                describedBy,
-                invalid: error !== undefined,
-              }
               return (
-                <fieldset
+                <DateTimeRangeSearchInput
                   key={field.column}
-                  className="tables-search-group"
-                  data-testid={`tables-search-field-f${index}`}
-                >
-                  <legend>{label}</legend>
-                  <div className="tables-search-range">
-                    <DateTimeField
-                      {...common}
-                      purpose="range-from"
-                      label={t('tables.search.from', { name })}
-                      name={`${baseId}-f${index}-from`}
-                      value={input.from}
-                      onChange={(value) => updateDateTime(field.column, { from: value })}
-                      inputRef={keep}
-                    />
-                    <span aria-hidden="true">〜</span>
-                    <DateTimeField
-                      {...common}
-                      purpose="range-to"
-                      label={t('tables.search.to', { name })}
-                      name={`${baseId}-f${index}-to`}
-                      value={input.to}
-                      onChange={(value) => updateDateTime(field.column, { to: value })}
-                    />
-                  </div>
-                  <p id={hintId} className="tables-search-hint">
-                    {dateTimeHint(translate, dateTime, 'range-from', timeZone, now)}
-                  </p>
-                  {error !== undefined && (
-                    <p id={errorId} className="tables-search-error" role="alert">
-                      {error}
-                    </p>
-                  )}
-                </fieldset>
+                  index={index}
+                  idPrefix={idPrefix}
+                  kind={dateTime}
+                  label={label}
+                  name={name}
+                  input={input}
+                  error={error}
+                  timeZone={timeZone}
+                  now={now}
+                  translate={translate}
+                  onChange={(next) => updateDateTime(field.column, next)}
+                  inputRef={keep}
+                />
               )
             }
             if (field.operator === 'RANGE') {
               return (
-                <fieldset key={field.column} className="tables-search-group">
-                  <legend>{label}</legend>
-                  <div className="tables-search-range">
-                    <FormField label={t('tables.search.from', { name })}>
-                      <TextInput
-                        ref={keep}
-                        {...attributes}
-                        autoComplete="off"
-                        value={input.from}
-                        aria-invalid={error !== undefined || undefined}
-                        aria-describedby={error !== undefined ? errorId : undefined}
-                        onChange={(value) => update(field.column, { from: value })}
-                      />
-                    </FormField>
-                    <span aria-hidden="true">〜</span>
-                    <FormField label={t('tables.search.to', { name })}>
-                      <TextInput
-                        {...attributes}
-                        autoComplete="off"
-                        value={input.to}
-                        aria-invalid={error !== undefined || undefined}
-                        aria-describedby={error !== undefined ? errorId : undefined}
-                        onChange={(value) => update(field.column, { to: value })}
-                      />
-                    </FormField>
-                  </div>
-                  {error !== undefined && (
-                    <p id={errorId} className="tables-search-error" role="alert">
-                      {error}
-                    </p>
-                  )}
-                </fieldset>
+                <RangeSearchInput
+                  key={field.column}
+                  idPrefix={idPrefix}
+                  valueType={field.valueType}
+                  label={label}
+                  name={name}
+                  input={input}
+                  error={error}
+                  onChange={change}
+                  inputRef={keep}
+                />
               )
             }
             if (field.operator === 'CHOICE') {
               return (
-                <fieldset key={field.column} className="tables-search-group">
-                  <legend>{label}</legend>
-                  <div className="tables-search-choices">
-                    {field.options.map((option, optionIndex) => (
-                      <Checkbox
-                        key={option.value}
-                        ref={optionIndex === 0 ? keep : undefined}
-                        label={choiceLabel(
-                          field,
-                          option.value,
-                          localizedName(option.label, language, option.value),
-                        )}
-                        checked={input.values.includes(option.value)}
-                        aria-invalid={error !== undefined || undefined}
-                        aria-describedby={error !== undefined ? errorId : undefined}
-                        onChange={(checked) =>
-                          update(field.column, {
-                            values: checked
-                              ? [...input.values, option.value]
-                              : input.values.filter((value) => value !== option.value),
-                          })
-                        }
-                      />
-                    ))}
-                  </div>
-                  {error !== undefined && (
-                    <p id={errorId} className="tables-search-error" role="alert">
-                      {error}
-                    </p>
-                  )}
-                </fieldset>
+                <ChoiceSearchInput
+                  key={field.column}
+                  idPrefix={idPrefix}
+                  field={field}
+                  label={label}
+                  input={input}
+                  error={error}
+                  optionLabel={(option) =>
+                    choiceLabel(
+                      field,
+                      option.value,
+                      localizedName(option.label, language, option.value),
+                    )
+                  }
+                  onChange={change}
+                  inputRef={keep}
+                />
               )
             }
             if (dateTime !== null) {
-              const overlapPending = fieldError?.reason === 'DATE_TIME_OVERLAP'
-              const overlap = Object.hasOwn(overlaps, field.column) ? overlaps[field.column] : null
               return (
-                <DateTimeField
+                <DateTimeEqualsSearchInput
                   key={field.column}
+                  index={index}
+                  idPrefix={idPrefix}
                   kind={dateTime}
-                  purpose="equals"
                   label={label}
-                  name={`${baseId}-f${index}`}
-                  value={input.value}
-                  onChange={(value) => updateDateTime(field.column, { value })}
-                  onBlur={() => checkOverlap(field)}
+                  input={input}
+                  error={error}
+                  overlapPending={fieldError?.reason === 'DATE_TIME_OVERLAP'}
+                  overlap={Object.hasOwn(overlaps, field.column) ? overlaps[field.column] : null}
                   timeZone={timeZone}
                   now={now}
-                  error={overlapPending ? undefined : error}
-                  overlap={overlap}
-                  overlapChoice={input.overlapChoice ?? null}
-                  onOverlapChoice={(choice) => {
-                    update(field.column, { overlapChoice: choice })
-                    setClientErrors((prev) => {
-                      if (prev === null || !Object.hasOwn(prev, field.column)) {
-                        return prev
-                      }
-                      const rest = { ...prev }
-                      delete rest[field.column]
-                      return rest
-                    })
-                  }}
-                  overlapError={overlapPending ? error : undefined}
+                  onChange={(next) => updateDateTime(field.column, next)}
+                  onBlur={() => checkOverlap(field)}
+                  onOverlapChoice={(choice) => chooseOverlap(field.column, choice)}
                   inputRef={keep}
-                  testId={`tables-search-field-f${index}`}
                 />
               )
             }
             return (
-              <FormField key={field.column} label={label} error={error}>
-                <TextInput
-                  ref={keep}
-                  {...attributes}
-                  autoComplete="off"
-                  value={input.value}
-                  onChange={(value) => update(field.column, { value })}
-                />
-              </FormField>
+              <TextSearchInput
+                key={field.column}
+                valueType={field.valueType}
+                label={label}
+                input={input}
+                error={error}
+                onChange={change}
+                inputRef={keep}
+              />
             )
           })}
         </div>

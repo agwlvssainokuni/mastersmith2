@@ -19,9 +19,8 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { GroupDetailPage } from './GroupDetailPage'
 import {
   apiError,
@@ -66,11 +65,6 @@ function renderDetail(api: FakeGroupAdminApi, route = '/admin/groups/3') {
 }
 
 describe('GroupDetailPage', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('shows the heading, members with the suspended mark, and role links to their assignments', async () => {
     const api = detailApi()
     renderDetail(api)

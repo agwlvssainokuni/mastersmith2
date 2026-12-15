@@ -18,34 +18,30 @@ package cherry.mastersmith.businessdata.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /** 部分一致のエスケープ（BR4.3）の単体テスト。 */
 class ContainsPatternTest {
 
-    @Test
-    @DisplayName("percent signs are escaped with an exclamation mark")
-    void percent() {
-        assertThat(ContainsPattern.of("50%")).isEqualTo("%50!%%");
+    static Stream<Arguments> escapes() {
+        // 名前, 値, 部分一致の形
+        return Stream.of(
+                Arguments.of("percent signs are escaped with an exclamation mark", "50%", "%50!%%"),
+                Arguments.of("underscores are escaped with an exclamation mark", "a_b", "%a!_b%"),
+                Arguments.of("the escape character itself is doubled first", "!%", "%!!!%%"),
+                Arguments.of("backslashes, quotes and semicolons stay as they are", "\\'\";--", "%\\'\";--%"));
     }
 
-    @Test
-    @DisplayName("underscores are escaped with an exclamation mark")
-    void underscore() {
-        assertThat(ContainsPattern.of("a_b")).isEqualTo("%a!_b%");
-    }
-
-    @Test
-    @DisplayName("the escape character itself is doubled first")
-    void escapeCharacter() {
-        assertThat(ContainsPattern.of("!%")).isEqualTo("%!!!%%");
-    }
-
-    @Test
-    @DisplayName("backslashes, quotes and semicolons stay as they are")
-    void otherCharacters() {
-        assertThat(ContainsPattern.of("\\'\";--")).isEqualTo("%\\'\";--%");
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("escapes")
+    @DisplayName("wildcards and the escape character are escaped and other characters stay as they are")
+    void escapes(String name, String value, String pattern) {
+        assertThat(ContainsPattern.of(value)).isEqualTo(pattern);
     }
 
     @Test

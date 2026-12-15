@@ -20,6 +20,7 @@ import static cherry.mastersmith.targetdb.testsupport.TargetDbFixture.CUSTOMER_V
 import static cherry.mastersmith.targetdb.testsupport.TargetDbFixture.ORDER_ITEMS;
 import static cherry.mastersmith.targetdb.testsupport.TargetDbFixture.SYMBOL_TABLE;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import cherry.mastersmith.MastersmithApplication;
 import cherry.mastersmith.auth.testsupport.AuthApi;
@@ -33,6 +34,7 @@ import cherry.mastersmith.targetdb.domain.TargetTable;
 import cherry.mastersmith.targetdb.domain.UnavailableReason;
 import cherry.mastersmith.targetdb.testsupport.ContainerRuntimeCheck;
 import cherry.mastersmith.targetdb.testsupport.SilentServer;
+import cherry.mastersmith.targetdb.testsupport.TargetDbAppLog;
 import cherry.mastersmith.targetdb.testsupport.TargetDbTestDatabase;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
@@ -65,10 +67,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 読み取りの口の結合テストの共通の確かめ（US6.1 の AC6.1.3、US1.1 の AC1.1.7・AC1.1.8・AC1.1.10、US1.2 の AC1.2.1、
- * BR1.5・BR1.6・BR1.8・BR1.9、NFR1.1、NFR4.4・NFR4.6、NFR7.4）。3種類の DB の子のクラスで、同じ内容を確かめる。
+ * BR1.5・BR1.6・BR1.8・BR1.9、NFR1.1、NFR4.4・NFR4.6、NFR7.4）。3種類の DB の子のクラスで、同じ内容を確かめる（製品に依らない
+ * 確かめは PostgreSQL だけで流す）。
  *
  * <p>アプリを起動し（内部DB は組み込みの H2）、読み取りの権限だけのアカウントでコンテナの対象DB を読む。誤ったパスワード・
  * 応答しない先はアプリを別に起動して確かめ、止めた DB は最後にコンテナを止めて確かめる。
+ *
+ * <p>コンテナを止めるため、ほかのクラスと共有するコンテナではなく、このクラスだけのコンテナ（{@link TargetDbTestDatabase#dedicated}）を
+ * 使う。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -79,7 +85,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @ExtendWith({OutputCaptureExtension.class, ContainerRuntimeCheck.class})
 abstract class AbstractTargetSchemaReaderIT {
 
-    private final TargetDbTestDatabase database = TargetDbTestDatabase.of(product());
+    /** 最後のテストでコンテナを止めるため、このクラスだけのコンテナにする。 */
+    private final TargetDbTestDatabase database = TargetDbTestDatabase.dedicated(product());
 
     private final String schema = TargetDbTestDatabase.uniqueName("Sales_");
 
@@ -149,24 +156,6 @@ abstract class AbstractTargetSchemaReaderIT {
         return context.getBean(TargetSchemaReader.class);
     }
 
-    /**
-     * アプリのログ（1行1件の JSON）だけを取り出す。テストの道具（Testcontainers・Docker の部品）のログは、コンテナの接続先を
-     * 出すため除く。
-     */
-    private static String appLog(CapturedOutput output) {
-        StringBuilder log = new StringBuilder();
-        for (Map<String, Object> record : JsonLogRecords.parse(output.getAll())) {
-            String logger = String.valueOf(record.get("logger"));
-            if (logger.startsWith("tc.")
-                    || logger.startsWith("org.testcontainers")
-                    || logger.startsWith("com.github.dockerjava")) {
-                continue;
-            }
-            log.append(record).append('\n');
-        }
-        return log.toString();
-    }
-
     /** 結果とアプリのログに、接続先・ユーザー名・パスワード・例外が無いことを確かめる。 */
     private static void assertNoConnectionInfo(
             TargetSchemaResult result, CapturedOutput output, int port, String user, String password) {
@@ -174,7 +163,7 @@ abstract class AbstractTargetSchemaReaderIT {
                 .doesNotContain(user)
                 .doesNotContain(password)
                 .doesNotContain(":" + port);
-        String log = appLog(output);
+        String log = TargetDbAppLog.of(output);
         assertThat(log).as("アプリのログが捕まえられている").contains(JdbcTargetSchemaReader.class.getName());
         JsonLogRecords.assertContainsNoSecret(log, "127.0.0.1:" + port, "localhost:" + port, user, password);
         assertThat(targetDbRecords(output))
@@ -239,10 +228,13 @@ abstract class AbstractTargetSchemaReaderIT {
                 .isEqualTo("mastersmith-db");
     }
 
+    /** ログインと監査は対象DB に触れず、内部DB の部品の配線は製品に依らないため PostgreSQL だけで流す。 */
     @Test
     @Order(3)
     @DisplayName("login and audit use the internal database and no application table is created in the target database")
     void nothingIsWrittenToTheTarget() throws SQLException {
+        assumeTrue(product() == DatabaseProduct.POSTGRESQL, "製品に依らないため PostgreSQL だけで流す");
+
         String email = "member-" + UUID.randomUUID() + "@example.com";
         String password = "テスト用パスワード-" + TestDatabase.randomSecret();
         TestUserAccounts.create(app.getBean(UserAccountService.class), email, password, false);
@@ -281,7 +273,7 @@ abstract class AbstractTargetSchemaReaderIT {
 
         assertThat(result).isEqualTo(TargetSchemaResult.unavailable(UnavailableReason.CONNECTION_FAILED));
         assertNoConnectionInfo(result, output, database.port(), reader, wrong);
-        assertThat(appLog(output)).doesNotContain(authenticationFailureText());
+        assertThat(TargetDbAppLog.of(output)).doesNotContain(authenticationFailureText());
         assertThat(readerWarnings(output))
                 .singleElement()
                 .satisfies(record -> assertThat(record)

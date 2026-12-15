@@ -18,7 +18,7 @@ package cherry.mastersmith.role.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.domain.MainPermission;
@@ -31,19 +31,14 @@ import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.repository.UserRepository;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 権限の YAML の適用の一括確定の結合テスト（NFR3.2、BR9.11、AC3.1.8、{@code reliability-design.md} 2.5・4.3、計画の D-25）。
@@ -53,18 +48,10 @@ import org.springframework.test.context.DynamicPropertySource;
  * 確かめる。JDBC のバッチと Hibernate の書き込み（作るロールの行）が同じトランザクションで巻き戻ることもここで確かめる。本番のコードは
  * 変えない。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class RoleTransferAtomicityIT {
 
     private static final RequestOrigin ORIGIN = new RequestOrigin("192.0.2.70", "Mozilla/5.0", "trace-0070");
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     RoleTransferService service;

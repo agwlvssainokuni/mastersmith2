@@ -61,6 +61,7 @@ import cherry.mastersmith.businessdata.repository.RowSqlExecutor;
 import cherry.mastersmith.dsl.domain.OptionSourceKind;
 import cherry.mastersmith.role.domain.MainPermission;
 import cherry.mastersmith.targetdb.domain.ReadPurpose;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import cherry.mastersmith.targetdb.domain.TargetReadOutcome;
 import cherry.mastersmith.targetdb.domain.TargetReadSession;
 import cherry.mastersmith.targetdb.domain.TargetWriteFailure;
@@ -243,12 +244,7 @@ public class BusinessDataWriteService {
         TargetWriteOutcome<Attempt> outcome = writeAccess.withWrite(session -> work(session, view, operation, valid));
         Attempt attempt = attemptOf(outcome);
         if (attempt instanceof Attempt.Unexpected unexpected) {
-            warn(
-                    unexpected.stage(),
-                    "UNEXPECTED",
-                    unexpected.sqlState(),
-                    unexpected.vendorCode(),
-                    unexpected.exceptionClass());
+            warn(unexpected.stage(), "UNEXPECTED", unexpected.diagnosis());
             throw new BusinessDataUnexpectedException();
         }
         return finish(userId, view, operation, valid, attempt, origin);
@@ -320,22 +316,23 @@ public class BusinessDataWriteService {
             } catch (StageUnexpected e) {
                 // 写さない失敗（INVALID_VALUE・UNEXPECTED）と値の欠けは、値を含まない手がかりだけを口の外へ運び、口の外で
                 // 想定外にする（reliability-design.md 2節、直しの Bolt B7）。
-                return new StepAttempt.Unexpected(e.stage, e.sqlState, e.vendorCode, e.exceptionClass);
+                return new StepAttempt.Unexpected(e.stage, e.diagnosis);
             } catch (BusinessDataUnexpectedException e) {
-                return new StepAttempt.Unexpected(null, e.sqlState(), e.vendorCode(), e.exceptionClass());
+                return new StepAttempt.Unexpected(null, e.diagnosis());
             }
         });
         ReferenceStepOutcome step = switch (outcome) {
             case TargetReadOutcome.NotConfigured<StepAttempt> notConfigured -> {
                 warnReference(
-                        ReferenceStepOutcome.Stage.BORROW, ReferenceFailureReason.UNAVAILABLE, null, null, null, false);
+                        ReferenceStepOutcome.Stage.BORROW,
+                        ReferenceFailureReason.UNAVAILABLE,
+                        SqlDiagnosis.NONE,
+                        false);
                 // 例外の値が無いため失敗の値を作らず、借りられないときと同じ拒否にする（reliability-design.md 2節）。
                 yield new ReferenceStepOutcome.Failed(
                         new ReferenceReadFailure(
                                 ReferenceFailureReason.UNAVAILABLE,
-                                null,
-                                null,
-                                TargetReadOutcome.NotConfigured.class.getName(),
+                                new SqlDiagnosis(null, null, TargetReadOutcome.NotConfigured.class.getName()),
                                 false),
                         ReferenceStepOutcome.Stage.BORROW);
             }
@@ -343,17 +340,10 @@ public class BusinessDataWriteService {
                 warnReference(
                         ReferenceStepOutcome.Stage.BORROW,
                         ReferenceFailureReason.UNAVAILABLE,
-                        unavailable.sqlState(),
-                        unavailable.vendorCode(),
-                        unavailable.exceptionClass(),
+                        unavailable.diagnosis(),
                         false);
                 yield new ReferenceStepOutcome.Failed(
-                        new ReferenceReadFailure(
-                                ReferenceFailureReason.UNAVAILABLE,
-                                unavailable.sqlState(),
-                                unavailable.vendorCode(),
-                                unavailable.exceptionClass(),
-                                false),
+                        new ReferenceReadFailure(ReferenceFailureReason.UNAVAILABLE, unavailable.diagnosis(), false),
                         ReferenceStepOutcome.Stage.BORROW);
             }
             case TargetReadOutcome.Done<StepAttempt> done -> {
@@ -361,25 +351,13 @@ public class BusinessDataWriteService {
                     case StepAttempt.Completed completed -> completed.outcome();
                     case StepAttempt.Unexpected unexpected -> {
                         // ⑪ の想定外と同じく、値を含まない手がかりの WARN を1行出してから 500 にする（U2 の NFR1.32）。
-                        warnReference(
-                                unexpected.stage(),
-                                UNEXPECTED_REASON,
-                                unexpected.sqlState(),
-                                unexpected.vendorCode(),
-                                unexpected.exceptionClass(),
-                                false);
+                        warnReference(unexpected.stage(), UNEXPECTED_REASON, unexpected.diagnosis(), false);
                         throw new BusinessDataUnexpectedException();
                     }
                 };
                 if (value instanceof ReferenceStepOutcome.Failed failed) {
                     ReferenceReadFailure f = failed.failure();
-                    warnReference(
-                            failed.stage(),
-                            f.reason(),
-                            f.sqlState(),
-                            f.vendorCode(),
-                            f.exceptionClass(),
-                            f.budgetExceeded());
+                    warnReference(failed.stage(), f.reason(), f.diagnosis(), f.budgetExceeded());
                 }
                 yield value;
             }
@@ -496,9 +474,7 @@ public class BusinessDataWriteService {
                 } catch (IllegalArgumentException e) {
                     throw new StageUnexpected(
                             ReferenceStepOutcome.Stage.PREVIOUS_ROW,
-                            failed.failure().sqlState(),
-                            failed.failure().vendorCode(),
-                            failed.failure().exceptionClass());
+                            failed.failure().diagnosis());
                 }
             }
         }
@@ -680,9 +656,7 @@ public class BusinessDataWriteService {
         RowWriteFailure row = new RowWriteFailure(
                 failure.interrupted() ? RowWriteFailureReason.UNAVAILABLE : RowWriteFailureReason.REJECTED,
                 stageOf(failure.stage()),
-                failure.sqlState(),
-                failure.vendorCode(),
-                failure.exceptionClass());
+                failure.diagnosis());
         return fromInspectFailure(row);
     }
 
@@ -698,9 +672,7 @@ public class BusinessDataWriteService {
             case NOT_NULL ->
                 new Attempt.Rejected(WriteRejection.SAVE_REJECTED, List.of(notNullError(operation, values)), failure);
             case REJECTED -> new Attempt.Rejected(WriteRejection.SAVE_REJECTED, List.of(), failure);
-            case UNEXPECTED ->
-                new Attempt.Unexpected(
-                        failure.stage(), failure.sqlState(), failure.vendorCode(), failure.exceptionClass());
+            case UNEXPECTED -> new Attempt.Unexpected(failure.stage(), failure.diagnosis());
         };
     }
 
@@ -731,11 +703,7 @@ public class BusinessDataWriteService {
                         WriteRejection.TARGET_DB_UNAVAILABLE,
                         List.of(),
                         new RowWriteFailure(
-                                RowWriteFailureReason.UNAVAILABLE,
-                                RowWriteStage.BORROW,
-                                unavailable.sqlState(),
-                                unavailable.vendorCode(),
-                                unavailable.exceptionClass()));
+                                RowWriteFailureReason.UNAVAILABLE, RowWriteStage.BORROW, unavailable.diagnosis()));
             case TargetWriteOutcome.Failed<Attempt> failed -> fromAccessFailure(failed.failure());
         };
     }
@@ -745,28 +713,21 @@ public class BusinessDataWriteService {
         RowWriteStage stage = stageOf(failure.stage());
         return switch (failure.stage()) {
             case COMMIT -> {
-                boolean deferredConstraint =
-                        failure.sqlState() != null && failure.sqlState().startsWith("23");
+                String sqlState = failure.diagnosis().sqlState();
+                boolean deferredConstraint = sqlState != null && sqlState.startsWith("23");
                 RowWriteFailureReason reason =
                         deferredConstraint ? RowWriteFailureReason.REJECTED : RowWriteFailureReason.TIMEOUT;
                 yield new Attempt.Rejected(
                         deferredConstraint ? WriteRejection.SAVE_REJECTED : WriteRejection.TARGET_DB_TIMEOUT,
                         List.of(),
-                        new RowWriteFailure(
-                                reason, stage, failure.sqlState(), failure.vendorCode(), failure.exceptionClass()));
+                        new RowWriteFailure(reason, stage, failure.diagnosis()));
             }
-            case WORK, INSPECT ->
-                new Attempt.Unexpected(stage, failure.sqlState(), failure.vendorCode(), failure.exceptionClass());
+            case WORK, INSPECT -> new Attempt.Unexpected(stage, failure.diagnosis());
             case BORROW, ROLLBACK_TO_SAVEPOINT, ROLLBACK ->
                 new Attempt.Rejected(
                         WriteRejection.TARGET_DB_UNAVAILABLE,
                         List.of(),
-                        new RowWriteFailure(
-                                RowWriteFailureReason.UNAVAILABLE,
-                                stage,
-                                failure.sqlState(),
-                                failure.vendorCode(),
-                                failure.exceptionClass()));
+                        new RowWriteFailure(RowWriteFailureReason.UNAVAILABLE, stage, failure.diagnosis()));
         };
     }
 
@@ -804,7 +765,7 @@ public class BusinessDataWriteService {
             case Attempt.Rejected rejected -> {
                 if (rejected.failure() != null) {
                     RowWriteFailure f = rejected.failure();
-                    warn(f.stage(), f.reason().name(), f.sqlState(), f.vendorCode(), f.exceptionClass());
+                    warn(f.stage(), f.reason().name(), f.diagnosis());
                 }
                 Optional<BusinessDataAuditReason> reason = BusinessDataAuditReason.of(rejected.rejection());
                 if (reason.isPresent()) {
@@ -888,15 +849,12 @@ public class BusinessDataWriteService {
         };
     }
 
-    private static void warn(
-            RowWriteStage stage, String reason, String sqlState, Integer vendorCode, String exceptionClass) {
-        LOGGER.atWarn()
-                .addKeyValue("purpose", PURPOSE)
-                .addKeyValue("stage", stage)
-                .addKeyValue("reason", reason)
-                .addKeyValue("sqlState", sqlState)
-                .addKeyValue("vendorCode", vendorCode)
-                .addKeyValue("exceptionClass", exceptionClass)
+    private static void warn(RowWriteStage stage, String reason, SqlDiagnosis diagnosis) {
+        diagnosis
+                .addTo(LOGGER.atWarn()
+                        .addKeyValue("purpose", PURPOSE)
+                        .addKeyValue("stage", stage)
+                        .addKeyValue("reason", reason))
                 .log("対象DB の業務データを書き込めませんでした");
     }
 
@@ -906,26 +864,14 @@ public class BusinessDataWriteService {
      * 想定外では固定の {@link #UNKNOWN_STAGE} にする（T3）。ほかの値の無いキーは出さない。
      */
     private static void warnReference(
-            ReferenceStepOutcome.Stage stage,
-            Object reason,
-            String sqlState,
-            Integer vendorCode,
-            String exceptionClass,
-            boolean budgetExceeded) {
-        var log = LOGGER.atWarn()
-                .addKeyValue("purpose", REFERENCE_PURPOSE)
-                .addKeyValue("stage", stage != null ? stage.name() : UNKNOWN_STAGE)
-                .addKeyValue("reason", reason);
-        if (sqlState != null) {
-            log = log.addKeyValue("sqlState", sqlState);
-        }
-        if (vendorCode != null) {
-            log = log.addKeyValue("vendorCode", vendorCode);
-        }
-        if (exceptionClass != null) {
-            log = log.addKeyValue("exceptionClass", exceptionClass);
-        }
-        log.addKeyValue("budgetExceeded", budgetExceeded).log("保存の前に対象DB の参照先を読めませんでした");
+            ReferenceStepOutcome.Stage stage, Object reason, SqlDiagnosis diagnosis, boolean budgetExceeded) {
+        diagnosis
+                .addPresentTo(LOGGER.atWarn()
+                        .addKeyValue("purpose", REFERENCE_PURPOSE)
+                        .addKeyValue("stage", stage != null ? stage.name() : UNKNOWN_STAGE)
+                        .addKeyValue("reason", reason))
+                .addKeyValue("budgetExceeded", budgetExceeded)
+                .log("保存の前に対象DB の参照先を読めませんでした");
     }
 
     /** 確かめの口を呼び、想定外の失敗に起きた読み取り（{@code stage}）を付けて投げ直す（値は持たない）。 */
@@ -933,7 +879,7 @@ public class BusinessDataWriteService {
         try {
             return call.get();
         } catch (BusinessDataUnexpectedException e) {
-            throw new StageUnexpected(stage, e.sqlState(), e.vendorCode(), e.exceptionClass());
+            throw new StageUnexpected(stage, e.diagnosis());
         }
     }
 
@@ -947,16 +893,12 @@ public class BusinessDataWriteService {
         private static final long serialVersionUID = 1L;
 
         private final ReferenceStepOutcome.Stage stage;
-        private final String sqlState;
-        private final Integer vendorCode;
-        private final String exceptionClass;
+        private final SqlDiagnosis diagnosis;
 
-        StageUnexpected(ReferenceStepOutcome.Stage stage, String sqlState, Integer vendorCode, String exceptionClass) {
+        StageUnexpected(ReferenceStepOutcome.Stage stage, SqlDiagnosis diagnosis) {
             super(null, null, false, false);
             this.stage = stage;
-            this.sqlState = sqlState;
-            this.vendorCode = vendorCode;
-            this.exceptionClass = exceptionClass;
+            this.diagnosis = diagnosis;
         }
     }
 
@@ -967,8 +909,7 @@ public class BusinessDataWriteService {
         record Completed(ReferenceStepOutcome outcome) implements StepAttempt {}
 
         /** 想定外の失敗（値を含まない手がかりだけ。無いものは null）。 */
-        record Unexpected(ReferenceStepOutcome.Stage stage, String sqlState, Integer vendorCode, String exceptionClass)
-                implements StepAttempt {}
+        record Unexpected(ReferenceStepOutcome.Stage stage, SqlDiagnosis diagnosis) implements StepAttempt {}
     }
 
     /** 書き込みの口の中の処理の結果（口の外へは値を伏せた形で戻す）。 */
@@ -985,7 +926,6 @@ public class BusinessDataWriteService {
                 implements Attempt {}
 
         /** 想定外の失敗。 */
-        record Unexpected(RowWriteStage stage, String sqlState, Integer vendorCode, String exceptionClass)
-                implements Attempt {}
+        record Unexpected(RowWriteStage stage, SqlDiagnosis diagnosis) implements Attempt {}
     }
 }

@@ -75,8 +75,8 @@ class RowSqlFailureClassifierTest {
 
         assertThat(failure.reason()).isEqualTo(expected);
         assertThat(failure.stage()).isEqualTo(stage);
-        assertThat(failure.sqlState()).isEqualTo(sqlState);
-        assertThat(failure.vendorCode()).isEqualTo(vendorCode);
+        assertThat(failure.diagnosis().sqlState()).isEqualTo(sqlState);
+        assertThat(failure.diagnosis().vendorCode()).isEqualTo(vendorCode);
         assertThat(failure.toString()).doesNotContain("ペン");
     }
 
@@ -109,9 +109,9 @@ class RowSqlFailureClassifierTest {
         RowQueryFailure read = RowSqlFailureClassifier.classify(RowQueryStage.READ, new ArithmeticException("x"));
 
         assertThat(bind.reason()).isEqualTo(RowQueryFailureReason.UNEXPECTED);
-        assertThat(bind.sqlState()).isNull();
-        assertThat(bind.vendorCode()).isNull();
-        assertThat(bind.exceptionClass()).isEqualTo("java.lang.IllegalArgumentException");
+        assertThat(bind.diagnosis().sqlState()).isNull();
+        assertThat(bind.diagnosis().vendorCode()).isNull();
+        assertThat(bind.diagnosis().exceptionClass()).isEqualTo("java.lang.IllegalArgumentException");
         assertThat(read.reason()).isEqualTo(RowQueryFailureReason.READ_CONVERSION);
     }
 
@@ -202,8 +202,8 @@ class RowSqlFailureClassifierTest {
 
         assertThat(failure.reason()).isEqualTo(expected);
         assertThat(failure.stage()).isEqualTo(stage);
-        assertThat(failure.sqlState()).isEqualTo(sqlState);
-        assertThat(failure.vendorCode()).isEqualTo(vendorCode);
+        assertThat(failure.diagnosis().sqlState()).isEqualTo(sqlState);
+        assertThat(failure.diagnosis().vendorCode()).isEqualTo(vendorCode);
         assertThat(failure.toString()).doesNotContain("ペン");
     }
 
@@ -222,13 +222,13 @@ class RowSqlFailureClassifierTest {
         RowWriteFailure unchecked = RowSqlFailureClassifier.classifyWrite(
                 DatabaseProduct.POSTGRESQL, RowWriteStage.WRITE, false, new NumberFormatException("値 1x"));
         assertThat(unchecked.reason()).isEqualTo(RowWriteFailureReason.UNEXPECTED);
-        assertThat(unchecked.exceptionClass()).isEqualTo("java.lang.NumberFormatException");
+        assertThat(unchecked.diagnosis().exceptionClass()).isEqualTo("java.lang.NumberFormatException");
         RowWriteFailure inChain = RowSqlFailureClassifier.classifyWrite(
                 DatabaseProduct.POSTGRESQL,
                 RowWriteStage.WRITE,
                 false,
                 new IllegalStateException("x", new SQLException("y", "23505", 0)));
         assertThat(inChain.reason()).isEqualTo(RowWriteFailureReason.DUPLICATE);
-        assertThat(inChain.exceptionClass()).isEqualTo("java.sql.SQLException");
+        assertThat(inChain.diagnosis().exceptionClass()).isEqualTo("java.sql.SQLException");
     }
 }

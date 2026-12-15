@@ -19,17 +19,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.common.testsupport.CommittableWrite;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.common.testsupport.RowLockHolder;
 import cherry.mastersmith.common.testsupport.TestDatabase;
-import cherry.mastersmith.group.testsupport.GroupActors;
-import cherry.mastersmith.group.testsupport.GroupActors.Actor;
 import cherry.mastersmith.group.testsupport.GroupApi;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.group.testsupport.TestGroupBarrier;
 import cherry.mastersmith.group.testsupport.TestGroupDeletionGuard;
-import cherry.mastersmith.group.testsupport.UncommittedWrite;
+import cherry.mastersmith.role.testsupport.RoleActors;
+import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
@@ -59,7 +59,7 @@ import org.springframework.transaction.PlatformTransactionManager;
  * {@code GROUP_BUSY} のログ（{@code observability-design.md} 3節、NFR5.3、BR5.2・BR9.3）の結合テスト。行の排他・名前の鍵・メンバーの
  * 主キーの3つの待ちの上限切れを、別の接続で行を持ち続ける形で起こし、応答の {@code traceId} ごとに、排他の種類と例外のクラスの名前
  * だけを持つ WARN がちょうど1行あること、名前・ID の値・例外の文・スタックトレースが無いことを確かめる（既存の
- * {@code UserAdminBusyLogTraceIT} と同じ形）。
+ * {@code UserAdminSecretLeakIT#operationsTraceLevel} と同じ形）。
  */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -100,14 +100,14 @@ class GroupBusyLogIT {
 
     private GroupApi api;
 
-    private GroupActors actors;
+    private RoleActors actors;
 
     private Actor admin;
 
     @BeforeEach
     void setUp() {
         api = new GroupApi(port);
-        actors = new GroupActors(userAccountService, revocationService, transactionManager, port);
+        actors = new RoleActors(userAccountService, revocationService, transactionManager, port);
         admin = actors.admin();
     }
 
@@ -134,7 +134,7 @@ class GroupBusyLogIT {
             assertThat(held.lockedRows()).isEqualTo(1);
             responses.add(api.delete(admin.token(), rowGroup));
         }
-        try (UncommittedWrite held = UncommittedWrite.hold(
+        try (CommittableWrite held = CommittableWrite.hold(
                 url,
                 "INSERT INTO groups (name, name_key, created_at, updated_at) VALUES (?, ?, ?, ?)",
                 keyName,
@@ -143,7 +143,7 @@ class GroupBusyLogIT {
                 now)) {
             responses.add(api.create(admin.token(), keyName));
         }
-        try (UncommittedWrite held = UncommittedWrite.hold(
+        try (CommittableWrite held = CommittableWrite.hold(
                 url,
                 "INSERT INTO group_members (group_id, user_id, added_at) VALUES (?, ?, ?)",
                 memberGroup,

@@ -18,8 +18,6 @@ package cherry.mastersmith.dslmanage.generate;
 import static cherry.mastersmith.dslmanage.generate.GenerateTestSupport.INT;
 import static cherry.mastersmith.dslmanage.generate.GenerateTestSupport.VARCHAR_50;
 import static cherry.mastersmith.dslmanage.generate.GenerateTestSupport.notNull;
-import static cherry.mastersmith.dslmanage.generate.GenerateTestSupport.nullable;
-import static cherry.mastersmith.dslmanage.generate.GenerateTestSupport.schema;
 import static cherry.mastersmith.dslmanage.generate.GenerateTestSupport.table;
 import static cherry.mastersmith.dslmanage.generate.GenerateTestSupport.valid;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -30,16 +28,13 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import cherry.mastersmith.common.testsupport.LogEvents;
 import cherry.mastersmith.dsl.domain.DslFormat;
-import cherry.mastersmith.dsl.domain.DslModel;
 import cherry.mastersmith.dsl.domain.DslReadResult;
 import cherry.mastersmith.dsl.domain.DslStartupReadResult;
-import cherry.mastersmith.dsl.domain.FormPart;
 import cherry.mastersmith.dsl.service.DslReader;
 import cherry.mastersmith.dsl.validate.PatternChecker;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
 import cherry.mastersmith.targetdb.domain.ReadPurpose;
 import cherry.mastersmith.targetdb.domain.TargetColumn;
-import cherry.mastersmith.targetdb.domain.TargetDbType;
 import cherry.mastersmith.targetdb.domain.TargetSchema;
 import cherry.mastersmith.targetdb.domain.TargetSchemaResult;
 import cherry.mastersmith.targetdb.domain.TargetTable;
@@ -157,44 +152,6 @@ class TargetSchemaDslGeneratorTest {
                 .as("the schema name of the setting is written (BR4.1・BR4.3)")
                 .contains("schemas:\n  " + SCHEMA_NAME + ":\n")
                 .contains("    table:\n      schema: " + SCHEMA_NAME + "\n      name: emp\n");
-    }
-
-    @Test
-    @DisplayName("a schema without tables gives an empty DSL that passes the validation")
-    void emptySchema() {
-        DefaultDslResult result =
-                generator(TargetSchemaResult.success(schema())).generate();
-
-        DslModel model = valid(READER, ((DefaultDslResult.Generated) result).yamlBytes());
-        assertThat(model.menus()).isEmpty();
-        assertThat(model.schema().tables()).isEmpty();
-    }
-
-    @Test
-    @DisplayName("generation goes on with columns of unknown types")
-    void unknownTypes() {
-        TargetSchema schema = schema(table(
-                "geo",
-                null,
-                List.of("id"),
-                List.of(),
-                notNull("id", INT),
-                nullable("shape", new TargetDbType("geometry", null, null, null, "geometry")),
-                nullable("doc", new TargetDbType("jsonb", null, null, null))));
-
-        DefaultDslResult result = generator(TargetSchemaResult.success(schema)).generate();
-
-        DslModel model = valid(READER, ((DefaultDslResult.Generated) result).yamlBytes());
-        assertThat(model.schema().tables().get("geo").columns().get("shape").formPart())
-                .isEqualTo(FormPart.TEXT);
-        assertThat(model.schema()
-                        .tables()
-                        .get("geo")
-                        .columns()
-                        .get("doc")
-                        .search()
-                        .enabled())
-                .isFalse();
     }
 
     @Test

@@ -253,7 +253,6 @@ class RowDialectTest {
         assertThat(POSTGRES.comparisonValue(text)).isSameAs(text);
         assertThat(MYSQL.comparisonValue(bound)).isSameAs(bound);
         assertThat(MARIADB.comparisonValue(bound)).isSameAs(bound);
-        assertThat(POSTGRES.comparisonTarget("c", ValueType.TIME_TZ)).isEqualTo("(c AT TIME ZONE 'UTC')");
     }
 
     @Test

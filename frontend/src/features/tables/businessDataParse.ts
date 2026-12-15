@@ -63,23 +63,14 @@ import {
   type TableDefinition,
   type ValueType,
 } from './businessDataTypes'
+import { isObject, type Json, mapAll, oneOf } from '../../shared/api-client/json'
 
 /** ページの番号の上限（U1 の PageRequest.MAX_PAGE） */
 export const MAX_PAGE = 1_000_000
 
-type Json = Readonly<Record<string, unknown>>
-
 /** 写せなかった印（undefined と区別するため。null を許す項目に使う） */
 const INVALID: unique symbol = Symbol('invalid')
 type Invalid = typeof INVALID
-
-function isObject(value: unknown): value is Json {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function oneOf<T extends string>(list: readonly T[], value: unknown): value is T {
-  return typeof value === 'string' && (list as readonly string[]).includes(value)
-}
 
 function isSafeNonNegativeInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
@@ -97,22 +88,6 @@ function parseStrings(value: unknown): readonly string[] | undefined {
     return undefined
   }
   return [...(value as string[])]
-}
-
-/** 配列の各要素を写す。1つでも写せなければ undefined。 */
-function parseList<T>(value: unknown, parse: (item: unknown) => T | undefined): T[] | undefined {
-  if (!Array.isArray(value)) {
-    return undefined
-  }
-  const result: T[] = []
-  for (const item of value as unknown[]) {
-    const parsed = parse(item)
-    if (parsed === undefined) {
-      return undefined
-    }
-    result.push(parsed)
-  }
-  return result
 }
 
 /** null を許す項目（無い・null は null、型が違えば INVALID） */
@@ -190,7 +165,7 @@ function parseValidation(value: Json): Partial<ColumnDefinition> | Invalid {
     }
   }
   if (value.choices !== undefined) {
-    const choices = parseList(value.choices, parseChoice)
+    const choices = mapAll(value.choices, parseChoice)
     if (choices === undefined) {
       return INVALID
     }
@@ -269,8 +244,8 @@ function parsePickerInfo(value: unknown): PickerInfo | undefined {
   if (!isObject(value)) {
     return undefined
   }
-  const searchFields = parseList(value.searchFields, parsePickerSearchField)
-  const listColumns = parseList(value.listColumns, parsePickerListColumn)
+  const searchFields = mapAll(value.searchFields, parsePickerSearchField)
+  const listColumns = mapAll(value.listColumns, parsePickerListColumn)
   if (searchFields === undefined || listColumns === undefined) {
     return undefined
   }
@@ -299,7 +274,7 @@ export function parseReference(value: unknown): ReferenceField | undefined {
   const options =
     value.options === undefined || value.options === null
       ? null
-      : parseList(value.options, parseReferenceOption)
+      : mapAll(value.options, parseReferenceOption)
   const picker =
     value.picker === undefined || value.picker === null ? null : parsePickerInfo(value.picker)
   if (options === undefined || picker === undefined) {
@@ -338,7 +313,7 @@ function parseReferenceRow(value: unknown): ReferenceRow | undefined {
     return undefined
   }
   const label = nullable(value.label, isString)
-  const cells = parseList(value.cells, (item) =>
+  const cells = mapAll(value.cells, (item) =>
     typeof item === 'string' || item === null ? { item } : undefined,
   )
   if (label === INVALID || cells === undefined) {
@@ -357,7 +332,7 @@ export function parseReferenceRowPage(body: unknown): ReferenceRowPage | undefin
   if (!isObject(body)) {
     return undefined
   }
-  const rows = parseList(body.rows, parseReferenceRow)
+  const rows = mapAll(body.rows, parseReferenceRow)
   if (
     rows === undefined ||
     !isSafeNonNegativeInteger(body.page) ||
@@ -440,7 +415,7 @@ function parseSearchField(value: unknown): SearchField | undefined {
   }
   const displayName = parseText(value.displayName)
   const defaultValue = nullable(value.defaultValue, isString)
-  const options = parseList(value.options, parseChoice)
+  const options = mapAll(value.options, parseChoice)
   if (
     typeof value.column !== 'string' ||
     displayName === undefined ||
@@ -515,19 +490,17 @@ export function parseTableDefinition(
   const definitionId = parseDefinitionId(body.definitionId)
   const displayName = parseText(body.displayName)
   const primaryKeyColumns = parseStrings(body.primaryKeyColumns)
-  const operations = parseList(body.operations, (item) =>
-    oneOf(OPERATIONS, item) ? item : undefined,
-  )
+  const operations = mapAll(body.operations, (item) => (oneOf(OPERATIONS, item) ? item : undefined))
   const restrictionReason = nullable(
     body.restrictionReason,
     (item): item is TableDefinition['restrictionReason'] => oneOf(RESTRICTION_REASONS, item),
   )
   const rowLabelColumns = parseStrings(body.rowLabelColumns)
-  const listColumns = parseList(body.listColumns, parseColumnDefinition)
-  const detailColumns = parseList(body.detailColumns, parseColumnDefinition)
-  const searchFields = parseList(body.searchFields, parseSearchField)
+  const listColumns = mapAll(body.listColumns, parseColumnDefinition)
+  const detailColumns = mapAll(body.detailColumns, parseColumnDefinition)
+  const searchFields = mapAll(body.searchFields, parseSearchField)
   const sortableColumns = parseStrings(body.sortableColumns)
-  const defaultSort = parseList(body.defaultSort, parseSortKey)
+  const defaultSort = mapAll(body.defaultSort, parseSortKey)
   if (
     definitionId === undefined ||
     typeof body.definitionChanged !== 'boolean' ||
@@ -618,7 +591,7 @@ export function parseRowPage(body: unknown): RowPage | undefined {
     return undefined
   }
   const definitionId = parseDefinitionId(body.definitionId)
-  const items = parseList(body.items, parseRowItem)
+  const items = mapAll(body.items, parseRowItem)
   if (
     definitionId === undefined ||
     typeof body.definitionChanged !== 'boolean' ||

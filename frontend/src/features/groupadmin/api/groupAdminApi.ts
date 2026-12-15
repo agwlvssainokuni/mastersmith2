@@ -21,7 +21,6 @@
 //   通信の失敗にする。道の中の ID は encodeURIComponent。本文は決めた項目だけ（{name}・{userId}）。
 // - グループ・利用者のロールの応答は配列（role の RoleLookupController）、出どころは応答の type を kind に写す。
 import { apiRequest } from '../../../shared/api-client/apiClient'
-import { networkError } from '../../../shared/api-client/apiError'
 import type {
   Group,
   GroupDetail,
@@ -33,52 +32,20 @@ import type {
   UserCandidate,
   UserRole,
 } from './types'
+import {
+  isInteger,
+  isObject,
+  jsonInit,
+  mapAll,
+  readJson,
+  required,
+} from '../../../shared/api-client/json'
 
 /** グループの管理の API の根 */
 export const GROUP_ADMIN_API_ROOT = '/api/admin/groups'
 
 /** 利用者の一覧の API（候補と利用者のロール） */
 export const USER_LIST_API = '/api/admin/users'
-
-type Json = Readonly<Record<string, unknown>>
-
-function isObject(value: unknown): value is Json {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value)
-}
-
-async function readJson(response: Response): Promise<unknown> {
-  try {
-    return (await response.json()) as unknown
-  } catch {
-    throw networkError()
-  }
-}
-
-function required<T>(value: T | undefined): T {
-  if (value === undefined) {
-    throw networkError()
-  }
-  return value
-}
-
-function mapAll<T>(value: unknown, convert: (item: unknown) => T | undefined): T[] | undefined {
-  if (!Array.isArray(value)) {
-    return undefined
-  }
-  const result: T[] = []
-  for (const item of value as unknown[]) {
-    const converted = convert(item)
-    if (converted === undefined) {
-      return undefined
-    }
-    result.push(converted)
-  }
-  return result
-}
 
 /** グループの道（ID は encodeURIComponent） */
 export function groupPath(groupId: number, suffix = ''): string {
@@ -209,14 +176,6 @@ function toUserRole(value: unknown): UserRole | undefined {
     return undefined
   }
   return { roleId, name, sources }
-}
-
-function jsonInit(method: string, body: unknown): RequestInit {
-  return {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  }
 }
 
 /** グループの一覧の1ページを読む（GET /api/admin/groups?page=n）。 */

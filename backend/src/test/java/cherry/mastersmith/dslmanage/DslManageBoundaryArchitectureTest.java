@@ -28,6 +28,9 @@ import org.junit.jupiter.api.TestInstance;
 /**
  * U4 の境界の構造の検査（team.md の Code Style「層の境界」、NFR 設計の決定 A、ADR-001）。U3 の
  * {@code DslManageGenerateBoundaryArchitectureTest} と同じ置き方で、{@code dslmanage} の上に置く。
+ *
+ * <p>dslmanage の web が repository を使わない規則は、全体の {@code ArchitectureTest#webDoesNotUseRepository}（{@code ..web..} から
+ * {@code ..repository..} への依存の禁止）に含まれるため、このクラスには置かない。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class DslManageBoundaryArchitectureTest {
@@ -40,18 +43,6 @@ class DslManageBoundaryArchitectureTest {
     private static final String[] TRANSACTIONAL = {
         "org.springframework.transaction.annotation.Transactional", "jakarta.transaction.Transactional"
     };
-
-    @Test
-    @DisplayName("the DSL web layer never uses the DSL repositories")
-    void webDoesNotUseRepository() {
-        noClasses()
-                .that()
-                .resideInAPackage("cherry.mastersmith.dslmanage.web..")
-                .should()
-                .dependOnClassesThat()
-                .resideInAPackage("cherry.mastersmith.dslmanage.repository..")
-                .check(classes);
-    }
 
     @Test
     @DisplayName("inside dslmanage, transaction boundaries live in dslmanage.service only")

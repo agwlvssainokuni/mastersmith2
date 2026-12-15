@@ -15,9 +15,6 @@
  */
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
-import { registration as dslRegistration } from '../../features/dsl/registration'
-import { registration as invitationRegistration } from '../../features/invitation/registration'
-import { registration as userAdminRegistration } from '../../features/useradmin/registration'
 import { ALLOWED_ICONS } from './allowedIcons'
 import type { FeatureRegistration, RouteRegistration, SidebarItemRegistration } from './types'
 import { RegistrationError } from './types'
@@ -345,14 +342,6 @@ describe('validateRegistrations for the sidebar section and icon', () => {
 
   it('accepts an item without an icon', () => {
     expect(problemsOf(withItem({}))).toEqual([])
-  })
-
-  it('accepts the sidebar items registered today in the ADMIN section, each with its own icon', () => {
-    const registrations = [dslRegistration, invitationRegistration, userAdminRegistration]
-    const items = registrations.flatMap((r) => r.sidebarItems ?? [])
-    expect(items.map((item) => item.section)).toEqual(['ADMIN', 'ADMIN', 'ADMIN'])
-    expect(items.map((item) => item.icon)).toEqual(['edit', 'mail', 'user'])
-    expect(problemsOf(registrations)).toEqual([])
   })
 })
 

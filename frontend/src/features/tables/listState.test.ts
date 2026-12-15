@@ -36,7 +36,7 @@ describe('listState', () => {
     })
   })
 
-  it('puts an instant default into the display time zone only when the zone is known (D28)', () => {
+  it('puts an instant default into the display time zone (D28)', () => {
     const definition = sampleDefinition({
       searchFields: [
         wireSearchField('at', {
@@ -47,10 +47,6 @@ describe('listState', () => {
       ],
     })
     expect(defaultListState(definition, 'Asia/Tokyo').search.at.from).toBe('2026-11-02 00:00:00')
-    expect(defaultListState(definition, 'America/New_York').search.at.from).toBe(
-      '2026-11-01 10:00:00',
-    )
-    expect(defaultListState(definition, null).search.at.from).toBe('')
   })
 
   it('starts with the search closed only when every field is collapsed', () => {

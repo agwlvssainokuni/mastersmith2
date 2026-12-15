@@ -18,9 +18,8 @@ package cherry.mastersmith.navigation.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.navigation.testsupport.CountingResolver;
 import cherry.mastersmith.navigation.testsupport.NavigationActors;
@@ -32,32 +31,25 @@ import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 想定外の失敗の結合テスト（BR7.2、NFR1.11、{@code reliability-design.md} の 3節）。解決の口を例外を投げる替え物（{@code @Primary}）に
  * し、2本の API の応答が 500 の共通の本文で、例外の文を含まないことを確かめる。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AuthApiTestConfig.class, NavigationFailureIT.FailingResolverConfig.class})
+@AuthApiSpringBootTest
+@Import(NavigationFailureIT.FailingResolverConfig.class)
 class NavigationFailureIT {
 
     /** 例外の文の目印（応答に出てはならない）。 */
@@ -72,14 +64,6 @@ class NavigationFailureIT {
         EffectivePermissionResolver failingResolver() {
             return new CountingResolver(() -> null).failWith(new IllegalStateException(MESSAGE));
         }
-    }
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
     }
 
     @LocalServerPort

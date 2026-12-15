@@ -18,7 +18,7 @@
 // （Intent 260930-user-admin の U5。NFR7.3・NFR3.5・NFR5.1・NFR5.2、security-design.md 4節・5節、performance-design.md 5節、
 // 計画の Step 17 の表）。
 // - 流れの E2E ではないため、team.md の「機能の Intent ごとに代表の流れを1本まで」に数えない（流れに数えるのは 110 だけ）。
-// - 組ごとに1つのテスト（support/displayCombos.ts の 20 組）で、11 の状態を順に作る（押せない項目はホバーとキーボードの
+// - 組ごとに1つのテスト（support/displayCombos.ts の 18 組）で、11 の状態を順に作る（押せない項目はホバーとキーボードの
 //   フォーカスに分けるため、検査は 12 回）。検査ごとに axe-core の違反 0 件・REQUIRED_RULES が流れた・横のはみ出しが無い
 //   ことを確かめる。誤りの状態と、2語の氏名・長いメールアドレスの見本を含める。
 // - 管理の API は差し替えの口（support/adminApiRoute.ts）で受ける。検査では一覧の GET・操作の POST を見本
@@ -259,7 +259,7 @@ test.describe('120 user admin accessibility and screen time on the built WAR', (
     await diagnostics.attachOnFailure(testInfo)
   })
 
-  // 20 組に、360px の悪い側の組を足す（画面全体の横のはみ出しと、表の右端の行の操作のメニューの収まり。Intent
+  // 18 組に、360px の悪い側の組を足す（画面全体の横のはみ出しと、表の右端の行の操作のメニューの収まり。Intent
   // 261015-deps-ui-carryover の FR12.1 の K2・dsl-v2 R-04、make-you-chic-ui a9309c4 の Dropdown の既定の max-width）。
   for (const combo of [...DISPLAY_COMBOS, WORST_360_COMBO]) {
     test(`user admin ${combo.name}`, async ({ page }) => {

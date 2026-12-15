@@ -19,9 +19,9 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { renderWithProviders, resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { renderWithProviders } from '../../app/testing/renderWithProviders'
 import type { OverlapChoice } from '../../shared/format/timeZone'
 import {
   DateTimeField,
@@ -31,8 +31,6 @@ import {
 } from './DateTimeField'
 import { registration } from './registration'
 import type { FieldTimeZone } from './useTablesTimeZone'
-
-afterEach(() => resetDisplayTestState())
 
 const TOKYO: FieldTimeZone = { status: 'ready', timeZone: 'Asia/Tokyo' }
 const NEW_YORK: FieldTimeZone = { status: 'ready', timeZone: 'America/New_York' }
@@ -82,30 +80,32 @@ function renderField(props: HarnessProps = {}, languages: string[] = ['ja-JP']) 
 }
 
 describe('DateTimeField', () => {
-  it('has no axe violations with the overlap choice in a separate field and its error shown', async () => {
-    const { container } = renderField({
-      timeZone: NEW_YORK,
-      value: '2026-11-01 01:30:00',
-      overlap: OVERLAP,
-      overlapError: 'どちらの時刻かを選んでください',
-    })
-    expect(
-      await screen.findByRole('group', {
-        name: 'America/New_York では、この時刻は2回あります。どちらですか',
-      }),
-    ).toBeInTheDocument()
-    expect(await axe(container)).toHaveNoViolations()
-  })
-
-  it('has no axe violations with a field error and with a chosen overlap option', async () => {
-    const { container } = renderField({
-      timeZone: NEW_YORK,
-      value: '2026-11-01 01:30:00',
-      overlap: OVERLAP,
-      initialChoice: 'later',
-      error: '日時を YYYY-MM-DD HH:mm:ss の形で入れてください',
-    })
-    expect(await screen.findByRole('radio', { name: '後（-05:00）' })).toBeChecked()
+  const repeated: HarnessProps = {
+    timeZone: NEW_YORK,
+    value: '2026-11-01 01:30:00',
+    overlap: OVERLAP,
+  }
+  it.each<[string, HarnessProps, () => Promise<HTMLElement>]>([
+    [
+      'the overlap choice in a separate field and its error shown',
+      { ...repeated, overlapError: 'どちらの時刻かを選んでください' },
+      () =>
+        screen.findByRole('group', {
+          name: 'America/New_York では、この時刻は2回あります。どちらですか',
+        }),
+    ],
+    [
+      'a field error and with a chosen overlap option',
+      {
+        ...repeated,
+        initialChoice: 'later',
+        error: '日時を YYYY-MM-DD HH:mm:ss の形で入れてください',
+      },
+      () => screen.findByRole('radio', { name: '後（-05:00）', checked: true }),
+    ],
+  ])('has no axe violations with %s', async (_name, props, shown) => {
+    const { container } = renderField(props)
+    expect(await shown()).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 

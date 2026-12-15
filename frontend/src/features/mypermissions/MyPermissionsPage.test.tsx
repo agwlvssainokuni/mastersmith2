@@ -20,43 +20,22 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ToastProvider } from 'make-you-chic-ui'
 import { useState } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { useDisplaySettings } from '../../app/display-settings/DisplaySettingsProvider'
 import { ACCOUNTING, fakeWorkRoleApi, SALES } from '../../app/testing/frameTestSupport'
-import {
-  fakeProvider,
-  renderWithProviders,
-  resetDisplayTestState,
-} from '../../app/testing/renderWithProviders'
+import { fakeProvider, renderWithProviders } from '../../app/testing/renderWithProviders'
 import { WorkRoleProvider } from '../../app/work-role/WorkRoleProvider'
 import { WorkRoleSwitcher } from '../../app/work-role/WorkRoleSwitcher'
 import type { WorkRoleState } from '../../app/work-role/workRoleApi'
-import type { MyPermissionNode, MyPermissionNodes } from './myPermissionsApi'
+import type { MyPermissionNodes } from './myPermissionsApi'
 import { MyPermissionsPage } from './MyPermissionsPage'
 import { registration } from './registration'
 import type { MyPermissionsApi } from './useMyPermissions'
+import { permissionNodeOf, WORK_ROLE } from './testing/fixtures'
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-  resetDisplayTestState()
-})
-
-function item(extra: Partial<MyPermissionNode>): MyPermissionNode {
-  return {
-    schemaName: 'SALES',
-    tableName: null,
-    columnName: null,
-    displayName: '販売',
-    effective: { main: 'READ', create: false, delete: false },
-    inMenu: false,
-    hasChildren: true,
-    ...extra,
-  }
-}
-
-const SCHEMA = item({})
-const TABLE = item({
+const SCHEMA = permissionNodeOf({})
+const TABLE = permissionNodeOf({
   tableName: 'ORDER',
   displayName: '受注',
   effective: { main: 'FULL', create: true, delete: false },
@@ -64,14 +43,13 @@ const TABLE = item({
   // 本物の API と同じく、カラムがあるテーブルの節は hasChildren が真（Deployment Execution の S8 の不具合の再現）
   hasChildren: true,
 })
-const COLUMN = item({
+const COLUMN = permissionNodeOf({
   tableName: 'ORDER',
   columnName: 'AMOUNT',
   displayName: '',
   effective: { main: 'NONE', create: false, delete: false },
   hasChildren: false,
 })
-const ROLE = { roleId: 1, name: '営業' }
 
 function fakeApi(schemas: (MyPermissionNodes | Error)[]) {
   let index = 0
@@ -85,11 +63,11 @@ function fakeApi(schemas: (MyPermissionNodes | Error)[]) {
     },
     listMyTables: (schema) => {
       calls.tables.push(schema)
-      return Promise.resolve({ workRole: ROLE, items: [TABLE] })
+      return Promise.resolve({ workRole: WORK_ROLE, items: [TABLE] })
     },
     listMyColumns: (schema, table) => {
       calls.columns.push(`${schema}.${table}`)
-      return Promise.resolve({ workRole: ROLE, items: [COLUMN] })
+      return Promise.resolve({ workRole: WORK_ROLE, items: [COLUMN] })
     },
   }
   return { api, calls }
@@ -141,7 +119,7 @@ function renderPage(api: MyPermissionsApi, roles: WorkRoleState[] = [TWO]) {
   )
 }
 
-const ready: MyPermissionNodes = { workRole: ROLE, items: [SCHEMA] }
+const ready: MyPermissionNodes = { workRole: WORK_ROLE, items: [SCHEMA] }
 
 describe('MyPermissionsPage', () => {
   it('shows the heading, the current work role and the schemas in the tree', async () => {
@@ -203,7 +181,7 @@ describe('MyPermissionsPage', () => {
       await screen.findByText('作業ロールがありません。すべて見られません（NONE・不可）。'),
     ).toBeInTheDocument()
     unmount()
-    const second = fakeApi([{ workRole: ROLE, items: [] }])
+    const second = fakeApi([{ workRole: WORK_ROLE, items: [] }])
     renderPage(second.api)
     expect(await screen.findByText('対象がありません。')).toBeInTheDocument()
   })

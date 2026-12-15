@@ -18,9 +18,8 @@ package cherry.mastersmith.audit.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import jakarta.persistence.EntityManager;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -29,32 +28,20 @@ import java.util.Map;
 import java.util.TimeZone;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 監査イベントの表（V4）の結合テスト（組み込みの H2）。Intent 261004-role-menu の U3 で、V10 で足したロール・グループの対象と detail の
  * 3列（NULL 可・既定値なし）と、前の版の列だけの追記を足した（基盤の設計の読み直しの R-02）。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class AuditSchemaIT {
 
     /** サロゲートペアで表される文字（絵文字）。 */
     private static final String EMOJI = "😀";
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     JdbcTemplate jdbc;

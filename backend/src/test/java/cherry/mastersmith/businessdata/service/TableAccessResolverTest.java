@@ -125,6 +125,11 @@ class TableAccessResolverTest {
     @DisplayName("names that are not in the DSL, compared exactly, are TABLE_NOT_FOUND")
     void namesOutsideTheDsl(String schema, String table) {
         assertThat(resolve(schema, table)).isEqualTo(new TableAccessResolution.Rejected(ReadRejection.TABLE_NOT_FOUND));
+    }
+
+    @Test
+    @DisplayName("a table name with a line break and missing names are TABLE_NOT_FOUND")
+    void lineBreakAndMissingNames() {
         assertThat(resolve("sample", "item\nitem"))
                 .isEqualTo(new TableAccessResolution.Rejected(ReadRejection.TABLE_NOT_FOUND));
         assertThat(resolve(null, null)).isEqualTo(new TableAccessResolution.Rejected(ReadRejection.TABLE_NOT_FOUND));

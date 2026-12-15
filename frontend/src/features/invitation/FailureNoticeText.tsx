@@ -18,11 +18,11 @@
 // 文言の鍵ならその文言、503 の使えない理由なら W3 の理由の文。サーバーの detail は扱わない。
 import { UnavailableReasonsText } from './InvitationUnavailableAlert'
 import type { FailureNotice } from './useInvitationAdmin'
-import { useInvitationText } from './useInvitationText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 
 /** 失敗の知らせの文 */
 export function FailureNoticeText({ notice }: { notice: FailureNotice }) {
-  const t = useInvitationText()
+  const t = useFeatureText()
   return notice.kind === 'message' ? (
     <span>{t(notice.key)}</span>
   ) : (

@@ -16,34 +16,21 @@
 //
 // 作業ロールの API の関数のテスト（Intent 261004-role-menu の U7 の L1、D3、NFR1.4）。fetch を差し替えて ApiClient を
 // 通し、送る道・方法・本文と、応答の写し・形の誤りを確かめる。
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { registerAuthHandlers, resetApiClient } from '../../shared/api-client/apiClient'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { resetApiClient } from '../../shared/api-client/apiClient'
 import { getWorkRole, parseWorkRole, switchWorkRole, WORK_ROLE_API } from './workRoleApi'
+import { installApiFetchMock, type FetchMock } from '../../shared/testing/fakeFetch'
+import { jsonResponse } from '../../shared/testing/apiResponses'
 
-let fetchMock: ReturnType<typeof vi.fn>
+let fetchMock: FetchMock
 
 beforeEach(() => {
-  resetApiClient()
-  fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
-  registerAuthHandlers({
-    getAccessToken: () => 'access-token',
-    refresh: () => Promise.resolve(false),
-    onUnauthenticated: () => {},
-  })
+  fetchMock = installApiFetchMock()
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   resetApiClient()
 })
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
 
 function call(index = 0): { path: string; init: RequestInit } {
   const [path, init] = fetchMock.mock.calls[index] as [string, RequestInit]
@@ -55,7 +42,7 @@ const NETWORK = { kind: 'network' }
 describe('workRoleApi', () => {
   it('reads the roles and the current work role without parameters, dropping unknown fields', async () => {
     fetchMock.mockResolvedValueOnce(
-      json(200, {
+      jsonResponse(200, {
         roles: [
           { roleId: 1, name: '営業', builtIn: true },
           { roleId: 2, name: '経理' },
@@ -77,7 +64,7 @@ describe('workRoleApi', () => {
   })
 
   it('accepts no roles and a null current role', async () => {
-    fetchMock.mockResolvedValueOnce(json(200, { roles: [], current: null }))
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { roles: [], current: null }))
     expect(await getWorkRole()).toEqual({ roles: [], current: null })
   })
 
@@ -92,7 +79,7 @@ describe('workRoleApi', () => {
 
   it('passes the rejection of a switch as the API error', async () => {
     fetchMock.mockResolvedValueOnce(
-      json(409, { status: 409, code: 'ROLE_NOT_ASSIGNED', title: 'x', detail: 'secret' }),
+      jsonResponse(409, { status: 409, code: 'ROLE_NOT_ASSIGNED', title: 'x', detail: 'secret' }),
     )
     await expect(switchWorkRole(3)).rejects.toEqual({
       kind: 'response',
@@ -114,7 +101,7 @@ describe('workRoleApi', () => {
     ]
     for (const body of broken) {
       expect(parseWorkRole(body)).toBeUndefined()
-      fetchMock.mockResolvedValueOnce(json(200, body))
+      fetchMock.mockResolvedValueOnce(jsonResponse(200, body))
       await expect(getWorkRole()).rejects.toEqual(NETWORK)
     }
     fetchMock.mockResolvedValueOnce(new Response('not json', { status: 200 }))

@@ -91,6 +91,14 @@ export function renderPreferencesApp(options: RenderPreferencesAppOptions): Rend
   )
 }
 
+/**
+ * 遅延読み込みの2つの画面を先に読み込んでおく（テストのファイルの beforeAll で呼ぶ）。ファイルの最初のテストで画面の初めての読み込みが
+ * 遅れると、findBy の待ちの上限（1 秒）の間 Suspense の代わりの表示のままになり、画面の要素が見つからずに落ちることがあるため。
+ */
+export async function preloadPreferencesScreens(): Promise<void> {
+  await Promise.all([import('../PreferencesPage'), import('../PasswordChangePage')])
+}
+
 /** 画面部品だけを描く（languages はブラウザの希望言語）。 */
 export function renderPreferencesPart(
   ui: ReactElement,

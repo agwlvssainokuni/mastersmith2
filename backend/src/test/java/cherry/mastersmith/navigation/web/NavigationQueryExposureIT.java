@@ -18,9 +18,9 @@ package cherry.mastersmith.navigation.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.SpanCollector;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.navigation.testsupport.NavigationActors;
 import cherry.mastersmith.navigation.testsupport.NavigationDslFixture;
@@ -32,46 +32,31 @@ import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.service.UserAccountService;
 import io.micrometer.core.instrument.Meter;
 import io.micrometer.core.instrument.MeterRegistry;
-import io.opentelemetry.context.Context;
-import io.opentelemetry.sdk.common.CompletableResultCode;
-import io.opentelemetry.sdk.trace.ReadWriteSpan;
-import io.opentelemetry.sdk.trace.ReadableSpan;
-import io.opentelemetry.sdk.trace.SpanProcessor;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 置き場の問い合わせの値を記録に出さないことの結合テスト（NFR1.8 の部分、BR5.5・BR7.3、{@code observability-design.md} の 2節）。
  *
- * <p>目印の名前を持つテーブルを DSL に置き、置き場の問い合わせを 200・403・400（空の引数）で送る。スパンの属性（テストだけの集め手）・
- * {@code http.server.requests} のタグ・アプリのログ（INFO 以上）・応答の本文（403・400 の {@code instance} は道だけ）に目印が無く、
- * 監査の行が増えないことを確かめる。正しくない {@code %} の並びは受け入れた制約のため対象にしない（{@code observability-design.md} の
- * 3節）。
+ * <p>目印の名前を持つテーブルを DSL に置き、置き場の問い合わせを 200・403・400（空の引数）で送る。スパンの属性（テストだけの集め手
+ * {@link SpanCollector}）・{@code http.server.requests} のタグ・アプリのログ（INFO 以上）・応答の本文（403・400 の {@code instance} は
+ * 道だけ）に目印が無く、監査の行が増えないことを確かめる。正しくない {@code %} の並びは受け入れた制約のため対象にしない
+ * （{@code observability-design.md} の 3節）。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AuthApiTestConfig.class, NavigationQueryExposureIT.SpanCollector.class})
+@AuthApiSpringBootTest
+@Import(SpanCollector.class)
 @ExtendWith(OutputCaptureExtension.class)
 class NavigationQueryExposureIT {
 
@@ -85,56 +70,6 @@ class NavigationQueryExposureIT {
     static final String HIDDEN_MARK = "zz-marker-hidden-4b8e";
 
     static final List<String> MARKS = List.of(SCHEMA_MARK, VISIBLE_MARK, HIDDEN_MARK);
-
-    /** 終わったスパンの属性をすべて集めるテストだけの部品。 */
-    @TestConfiguration(proxyBeanMethods = false)
-    static class SpanCollector {
-
-        static final List<String> ATTRIBUTES = new CopyOnWriteArrayList<>();
-
-        static final List<String> NAMES = new CopyOnWriteArrayList<>();
-
-        @Bean
-        SpanProcessor collectingSpanProcessor() {
-            return new SpanProcessor() {
-                @Override
-                public void onStart(Context parentContext, ReadWriteSpan span) {
-                    // 始まりでは集めない。
-                }
-
-                @Override
-                public boolean isStartRequired() {
-                    return false;
-                }
-
-                @Override
-                public void onEnd(ReadableSpan span) {
-                    NAMES.add(span.getName());
-                    span.toSpanData()
-                            .getAttributes()
-                            .forEach((key, value) -> ATTRIBUTES.add(key.getKey() + "=" + value));
-                }
-
-                @Override
-                public boolean isEndRequired() {
-                    return true;
-                }
-
-                @Override
-                public CompletableResultCode shutdown() {
-                    return CompletableResultCode.ofSuccess();
-                }
-            };
-        }
-    }
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;
@@ -184,8 +119,7 @@ class NavigationQueryExposureIT {
     @DisplayName("the names in the query appear in no span attribute, metric tag, log line or error body")
     void namesAreNotRecorded(CapturedOutput output) {
         int before = auditRows();
-        SpanCollector.ATTRIBUTES.clear();
-        SpanCollector.NAMES.clear();
+        SpanCollector.clear();
 
         // 削除した道（FR3.3）に名前を付けて送っても、名前はどこにも残らない。
         HttpResponse<String> removed =
@@ -195,8 +129,8 @@ class NavigationQueryExposureIT {
         assertThat(removed.statusCode()).isEqualTo(404);
         assertThat(menu.statusCode()).isEqualTo(200);
         assertThat(removed.body()).doesNotContain(MARKS);
-        assertThat(SpanCollector.NAMES).as("スパンが集まっている（集め手が働いている）").isNotEmpty();
-        assertThat(SpanCollector.ATTRIBUTES)
+        assertThat(SpanCollector.names()).as("スパンが集まっている（集め手が働いている）").isNotEmpty();
+        assertThat(SpanCollector.attributes())
                 .as("スパンの属性")
                 .allSatisfy(attribute -> assertThat(attribute).doesNotContain(MARKS));
         List<String> tags = meterRegistry.find("http.server.requests").meters().stream()

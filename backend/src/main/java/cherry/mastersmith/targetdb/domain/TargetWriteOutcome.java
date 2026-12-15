@@ -53,13 +53,10 @@ public sealed interface TargetWriteOutcome<T> {
     /**
      * 接続を借りられない（書き込みの文は送っていない）。処理は呼んでいない。
      *
-     * @param sqlState SQLState（無ければ null）
-     * @param vendorCode 業者のエラーの番号（無ければ null）
-     * @param exceptionClass 例外のクラスの名前
+     * @param diagnosis 手がかり（SQLState・業者のエラーの番号・例外のクラスの名前）
      * @param <T> 処理の結果の型
      */
-    record Unavailable<T>(String sqlState, Integer vendorCode, String exceptionClass)
-            implements TargetWriteOutcome<T> {}
+    record Unavailable<T>(SqlDiagnosis diagnosis) implements TargetWriteOutcome<T> {}
 
     /**
      * 口が受け持つ段（確定・処理の想定外の例外）で失敗した。

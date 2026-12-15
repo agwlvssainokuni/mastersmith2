@@ -19,10 +19,9 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ModalStackProvider } from 'make-you-chic-ui'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { SALES } from '../../app/testing/frameTestSupport'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { BUSINESS_DATA_PATHS } from './businessDataApi'
 import { clearBusinessDataStore, putRowKey } from './businessDataStore'
 import { DeleteConfirmModal } from './DeleteConfirmModal'
@@ -71,12 +70,6 @@ function deletes(calls: readonly RecordedRequest[]) {
 }
 
 beforeEach(() => clearBusinessDataStore())
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-  resetDisplayTestState()
-})
-
 describe('DeleteConfirmModal', () => {
   it('is an alertdialog with the row in the title and the first focus on cancel', async () => {
     const user = userEvent.setup()

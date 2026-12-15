@@ -26,7 +26,7 @@ import { useState } from 'react'
 import { useDisplayLanguage } from '../../app/i18n/I18nProvider'
 import type { ColumnChange, DslDiff, SchemaDiff, TableChange, TableDiff } from './api/types'
 import { countTableChanges } from './diffCounts'
-import { useDslText } from './useDslText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './DslCommon.css'
 import './DslDiffTable.css'
 
@@ -42,7 +42,7 @@ const BADGE_VARIANT: Record<TableChange, NonNullable<BadgeProps['variant']>> = {
 }
 
 function ChangeBadge({ change }: { change: TableChange | ColumnChange }) {
-  const t = useDslText()
+  const t = useFeatureText()
   return <Badge variant={BADGE_VARIANT[change]}>{t(`dsl.change.${change}`)}</Badge>
 }
 
@@ -60,7 +60,7 @@ function columnSummary(table: TableDiff): string {
 }
 
 function ColumnTable({ table, rowKey }: { table: TableDiff; rowKey: string }) {
-  const t = useDslText()
+  const t = useFeatureText()
   return (
     <table
       className="mycui-table dsl-diff-columns"
@@ -95,7 +95,7 @@ function ColumnTable({ table, rowKey }: { table: TableDiff; rowKey: string }) {
 
 /** 適用中との違い */
 export function DslDiffTable({ diff }: DslDiffTableProps) {
-  const t = useDslText()
+  const t = useFeatureText()
   const [showAll, setShowAll] = useState(false)
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
   const counts = countTableChanges(diff)
@@ -185,7 +185,7 @@ export function DslDiffTable({ diff }: DslDiffTableProps) {
 
 /** スキーマの見出しの行（全列にまたがる rowgroup の見出し） */
 function SchemaHeading({ schema }: { schema: SchemaDiff }) {
-  const t = useDslText()
+  const t = useFeatureText()
   const language = useDisplayLanguage()
   return (
     <tr className="dsl-diff-schema-row">
@@ -218,7 +218,7 @@ interface DiffRowProps {
 }
 
 function DiffRow({ rowKey, table, isOpen, canOpen, onToggle }: DiffRowProps) {
-  const t = useDslText()
+  const t = useFeatureText()
   return (
     <>
       <tr data-testid={`dsl-diff-row-${rowKey}`}>

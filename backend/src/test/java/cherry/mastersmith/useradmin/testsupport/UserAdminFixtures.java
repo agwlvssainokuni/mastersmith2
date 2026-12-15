@@ -18,13 +18,8 @@ package cherry.mastersmith.useradmin.testsupport;
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApi;
 import cherry.mastersmith.auth.testsupport.TestUserSuspension;
-import cherry.mastersmith.user.domain.FontSize;
-import cherry.mastersmith.user.domain.Language;
-import cherry.mastersmith.user.domain.Password;
-import cherry.mastersmith.user.domain.Theme;
-import cherry.mastersmith.user.service.CreateUserResult;
-import cherry.mastersmith.user.service.NewUser;
 import cherry.mastersmith.user.service.UserAccountService;
+import cherry.mastersmith.user.testsupport.TestUserAccounts;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -99,12 +94,7 @@ public final class UserAdminFixtures {
      * @return 利用者 ID
      */
     public long create(String email, String displayName, boolean admin) {
-        CreateUserResult result = userAccountService.createUser(
-                new NewUser(email, displayName, new Password(PASSWORD), Language.JA, Theme.SYSTEM, FontSize.MD, admin));
-        if (result instanceof CreateUserResult.Created created) {
-            return created.userId();
-        }
-        throw new IllegalStateException("利用者を作れませんでした: " + result.getClass().getSimpleName());
+        return TestUserAccounts.create(userAccountService, email, displayName, PASSWORD, admin);
     }
 
     /**

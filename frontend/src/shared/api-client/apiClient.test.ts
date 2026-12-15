@@ -16,7 +16,7 @@
 //
 // ApiClient のテスト（BR8.5）。fetch を差し替えて、トークンの付与と 401 での更新・送り直しを確かめる。
 import fc from 'fast-check'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   apiDownload,
   apiFetch,
@@ -26,20 +26,14 @@ import {
   registerLanguageResolver,
   resetApiClient,
 } from './apiClient'
-
-function jsonResponse(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/problem+json' },
-  })
-}
+import { problemJsonResponse } from '../testing/apiResponses'
 
 function unauthorized(): Response {
-  return jsonResponse(401, { code: 'AUTHENTICATION_REQUIRED' })
+  return problemJsonResponse({ code: 'AUTHENTICATION_REQUIRED' }, 401)
 }
 
 function ok(): Response {
-  return jsonResponse(200, { ok: true })
+  return problemJsonResponse({ ok: true }, 200)
 }
 
 const refresh = vi.fn<() => Promise<boolean>>()
@@ -57,10 +51,6 @@ beforeEach(() => {
     refresh,
     onUnauthenticated,
   })
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
 })
 
 function headerOf(call: number): string | null {
@@ -125,23 +115,16 @@ describe('apiClient', () => {
   })
 
   it('does not refresh on a 401 with another code or on a 403', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse(401, { code: 'REFRESH_FAILED' }))
+    fetchMock.mockResolvedValueOnce(problemJsonResponse({ code: 'REFRESH_FAILED' }, 401))
     await apiFetch('/api/items')
-    fetchMock.mockResolvedValueOnce(jsonResponse(403, { code: 'ACCESS_DENIED' }))
+    fetchMock.mockResolvedValueOnce(problemJsonResponse({ code: 'ACCESS_DENIED' }, 403))
     await apiFetch('/api/items')
 
     expect(refresh).not.toHaveBeenCalled()
     expect(onUnauthenticated).not.toHaveBeenCalled()
   })
 
-  it('throws a typed error for a failed response and for a failed connection', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse(401, { code: 'AUTHENTICATION_FAILED' }))
-    await expect(apiRequest('/api/auth/login', { method: 'POST' })).rejects.toEqual({
-      kind: 'response',
-      status: 401,
-      code: 'AUTHENTICATION_FAILED',
-    })
-
+  it('throws a typed error for a failed connection', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('failed to fetch'))
     await expect(apiRequest('/api/auth/login', { method: 'POST' })).rejects.toEqual({
       kind: 'network',

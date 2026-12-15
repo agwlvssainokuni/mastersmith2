@@ -15,7 +15,7 @@
  */
 //
 // 登録のテスト（BR8.1、BR8.6、BR8.7、NFR7.1）。
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { baseMessageKeys } from '../../app/i18n/i18n'
 import { validateRegistrations } from '../../app/registry/validateRegistrations'
 import { resetApiClient } from '../../shared/api-client/apiClient'
@@ -41,10 +41,6 @@ const tokens = {
 beforeEach(() => {
   resetAuthSession()
   resetApiClient()
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 describe('auth registration', () => {

@@ -18,25 +18,15 @@
 // 読み取りは偽物に差し替え、遅れた答えは解決を手で決める約束で作る。待つ値は waitFor で待つ。
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { deferred, type Deferred, switchableProvider } from '../testing/frameTestSupport'
-import {
-  fakeProvider,
-  renderWithProviders,
-  resetDisplayTestState,
-} from '../testing/renderWithProviders'
+import { fakeProvider, renderWithProviders } from '../testing/renderWithProviders'
 import {
   DisplayTimeZoneProvider,
   useDisplayTimeZone,
   useDisplayTimeZoneActions,
 } from './DisplayTimeZoneProvider'
 import type { DisplayTimeZoneFetcher } from './displayTimeZoneApi'
-
-afterEach(() => {
-  resetDisplayTestState()
-  vi.restoreAllMocks()
-})
-
 function Probe() {
   const state = useDisplayTimeZone()
   const { applySaved, reload } = useDisplayTimeZoneActions()

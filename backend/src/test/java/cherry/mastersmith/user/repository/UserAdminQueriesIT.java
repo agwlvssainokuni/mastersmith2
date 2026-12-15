@@ -18,7 +18,7 @@ package cherry.mastersmith.user.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.testsupport.SqlStatementCounter;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.user.domain.FontSize;
 import cherry.mastersmith.user.domain.Language;
 import cherry.mastersmith.user.domain.Preferences;
@@ -26,7 +26,6 @@ import cherry.mastersmith.user.domain.ProfileUpdate;
 import cherry.mastersmith.user.domain.SearchText;
 import cherry.mastersmith.user.domain.Theme;
 import cherry.mastersmith.user.domain.User;
-import java.nio.file.Path;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
@@ -37,13 +36,9 @@ import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -52,18 +47,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p>内部DB はクラスごとの一時ディレクトリの H2 で、テストの間でデータを持ち越すため、各テストは自分だけが当たる印（乱数）を
  * メールアドレスか氏名に入れて、その印で絞って確かめる。
  */
-@SpringBootTest(
+@InternalDbSpringBootTest(
         properties = "spring.jpa.properties.hibernate.session_factory.statement_inspector="
                 + "cherry.mastersmith.auth.testsupport.SqlStatementCounter")
 class UserAdminQueriesIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     UserRepository repository;

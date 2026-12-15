@@ -73,6 +73,34 @@ class RowLockFailuresTest {
     }
 
     @Test
+    @DisplayName("the PostgreSQL lock_not_available SQLState 55P03 is a lock failure, directly and deep in the chain")
+    void postgresqlLockNotAvailableIsLockFailure() {
+        SQLException direct = new SQLException(ROW_VALUE, "55P03", 0);
+        PersistenceException wrapped = new PersistenceException("outer", new RuntimeException("middle", direct));
+
+        assertThat(RowLockFailures.isLockFailure(direct)).isTrue();
+        assertThat(RowLockFailures.isLockFailure(wrapped)).isTrue();
+    }
+
+    @Test
+    @DisplayName("the PostgreSQL deadlock_detected SQLState 40P01 is a lock failure, directly and deep in the chain")
+    void postgresqlDeadlockDetectedIsLockFailure() {
+        SQLException direct = new SQLException(ROW_VALUE, "40P01", 0);
+        PersistenceException wrapped = new PersistenceException("outer", new RuntimeException("middle", direct));
+
+        assertThat(RowLockFailures.isLockFailure(direct)).isTrue();
+        assertThat(RowLockFailures.isLockFailure(wrapped)).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"40000", "40002", "40003", "40P00", "40P02", "55000", "55P02", "55P04", "23505"})
+    @DisplayName("SQLStates similar to 55P03 and 40P01 are not lock failures")
+    void similarSqlStatesAreNotLockFailures(String sqlState) {
+        assertThat(RowLockFailures.isLockFailure(new SQLException(ROW_VALUE, sqlState, 0)))
+                .isFalse();
+    }
+
+    @Test
     @DisplayName("a lock failure translated by Spring into CannotAcquireLockException is still a lock failure")
     void springTranslatedExceptionsAreLockFailures() {
         SQLException sql = new SQLException(ROW_VALUE, "HYT00", 50200);

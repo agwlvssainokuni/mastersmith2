@@ -19,12 +19,8 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect, useRef, useState } from 'react'
-import { afterEach, describe, expect, it } from 'vitest'
-import {
-  fakeProvider,
-  renderWithProviders,
-  resetDisplayTestState,
-} from '../testing/renderWithProviders'
+import { describe, expect, it } from 'vitest'
+import { fakeProvider, renderWithProviders } from '../testing/renderWithProviders'
 import {
   ACCOUNTING,
   deferred,
@@ -41,11 +37,6 @@ import {
   type WorkRoleApi,
 } from './WorkRoleProvider'
 import type { WorkRoleState } from './workRoleApi'
-
-afterEach(() => {
-  resetDisplayTestState()
-})
-
 const TWO: WorkRoleState = { roles: [SALES, ACCOUNTING], current: SALES }
 const AFTER_SWITCH: WorkRoleState = { roles: [SALES, ACCOUNTING], current: ACCOUNTING }
 

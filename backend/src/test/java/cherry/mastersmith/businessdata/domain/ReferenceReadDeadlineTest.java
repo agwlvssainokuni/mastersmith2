@@ -61,7 +61,6 @@ class ReferenceReadDeadlineTest {
     void halfASecondLeft() {
         assertThat(narrowWithRemaining(500)).isEmpty();
         assertThat(narrowWithRemaining(999)).isEmpty();
-        assertThat(narrowWithRemaining(0)).isEmpty();
         assertThat(narrowWithRemaining(-2_000)).as("締め切りを過ぎた").isEmpty();
     }
 

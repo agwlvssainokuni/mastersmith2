@@ -20,14 +20,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
 import cherry.mastersmith.auth.testsupport.TestLoginAttemptBarrier;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.useradmin.domain.AdminOperation;
 import cherry.mastersmith.useradmin.domain.RejectionReason;
 import cherry.mastersmith.useradmin.testsupport.TestUserAdminBarrier;
 import cherry.mastersmith.useradmin.testsupport.UserAdminFixtures;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -36,13 +35,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
@@ -53,19 +48,11 @@ import org.springframework.transaction.PlatformTransactionManager;
  * 行の排他の待ちに入ったこと（H2 のセッションの一覧）を確かめてから1つ目を進める。止める時間の上限は 3000 ミリ秒より短い（2000 ミリ秒）。
  * 内部DB はクラスで共有するため、各テストの初めに既存の管理者の印をすべて外す。
  */
-@SpringBootTest(properties = "mastersmith.auth.password.bcrypt-cost=4")
+@InternalDbSpringBootTest(properties = InternalDbSpringBootTest.FAST_BCRYPT)
 @Import({AuthApiTestConfig.class, TestUserAdminBarrier.Config.class, TestLoginAttemptBarrier.Config.class})
 class UserAdminConcurrencyIT {
 
     private static final RequestOrigin ORIGIN = new RequestOrigin("192.0.2.80", "IT", null);
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     UserAdminService service;

@@ -31,6 +31,7 @@ import cherry.mastersmith.businessdata.domain.SearchCondition;
 import cherry.mastersmith.businessdata.domain.TableAccessView;
 import cherry.mastersmith.businessdata.domain.TypedValue;
 import cherry.mastersmith.businessdata.domain.ValueType;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import cherry.mastersmith.targetdb.domain.TargetReadSession;
 import cherry.mastersmith.targetdb.domain.TargetWriteSession;
 import java.sql.PreparedStatement;
@@ -465,9 +466,7 @@ public class RowSqlExecutor {
                 return new RowRead.Unreadable(new RowQueryFailure(
                         RowQueryFailureReason.READ_CONVERSION,
                         RowQueryStage.READ,
-                        null,
-                        null,
-                        unreadable.exceptionClass()));
+                        new SqlDiagnosis(null, null, unreadable.exceptionClass())));
             }
             // 日時・時刻の読めない値（Raw）は、そのセルだけ DB が送った文字のまま Text と同じに入れる（BR3.10。短い文字なので切らない）。
             String cellText = cell instanceof CellValue.Raw raw ? raw.text() : ((CellValue.Text) cell).text();

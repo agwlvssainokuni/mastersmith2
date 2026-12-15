@@ -25,21 +25,19 @@ import cherry.mastersmith.audit.testsupport.FailingAuditEventRepositoryConfig.Fa
 import cherry.mastersmith.audit.testsupport.FailingAuditEventRepositoryConfig.Mode;
 import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.LogEvents;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.domain.PasswordChangedEvent;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.MeApi;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -47,8 +45,6 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import tools.jackson.databind.json.JsonMapper;
@@ -59,7 +55,7 @@ import tools.jackson.databind.json.JsonMapper;
  * <p>監査の行は {@code JdbcTemplate} で表を直接読む。書き込みの失敗は既存の失敗する保存の部品で、巻き戻しは確定の直前に例外を投げる
  * テストの受け取りで起こす。
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@InternalDbSpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import({AuthApiTestConfig.class, FailingAuditEventRepositoryConfig.class, PasswordChangedAuditIT.RollbackConfig.class})
 class PasswordChangedAuditIT {
 
@@ -94,14 +90,6 @@ class PasswordChangedAuditIT {
         RollbackTrigger passwordRollbackTrigger() {
             return new RollbackTrigger();
         }
-    }
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
     }
 
     @LocalServerPort

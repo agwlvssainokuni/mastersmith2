@@ -31,7 +31,7 @@ class AccessDeniedReasonTest {
     @Test
     @DisplayName("an expired token produces no reason so that no event is published")
     void expiredProducesNoReason() {
-        assertThat(AccessDeniedReason.of(TokenFailureReason.TOKEN_EXPIRED)).isEmpty();
+        // 理由の値から写す形は #everyTokenFailureReasonIsCovered が確かめ、ここでは例外を渡す形を見る。
         assertThat(AccessDeniedReason.of(new TokenAuthenticationException(TokenFailureReason.TOKEN_EXPIRED)))
                 .isEmpty();
     }
@@ -39,25 +39,9 @@ class AccessDeniedReasonTest {
     @Test
     @DisplayName("a suspended user produces no reason so that no event is published")
     void suspendedProducesNoReason() {
-        assertThat(AccessDeniedReason.of(TokenFailureReason.USER_SUSPENDED)).isEmpty();
+        // 理由の値から写す形は #everyTokenFailureReasonIsCovered が確かめ、ここでは例外を渡す形を見る。
         assertThat(AccessDeniedReason.of(new TokenAuthenticationException(TokenFailureReason.USER_SUSPENDED)))
                 .isEmpty();
-    }
-
-    @Test
-    @DisplayName("no access denied reason is added for a suspended user")
-    void noReasonForSuspension() {
-        assertThat(AccessDeniedReason.values()).extracting(Enum::name).doesNotContain("USER_SUSPENDED");
-    }
-
-    @Test
-    @DisplayName("the other token failures map to the matching reason")
-    void otherFailuresMap() {
-        assertThat(AccessDeniedReason.of(TokenFailureReason.TOKEN_MALFORMED))
-                .contains(AccessDeniedReason.TOKEN_MALFORMED);
-        assertThat(AccessDeniedReason.of(TokenFailureReason.TOKEN_INVALID)).contains(AccessDeniedReason.TOKEN_INVALID);
-        assertThat(AccessDeniedReason.of(TokenFailureReason.USER_NOT_FOUND))
-                .contains(AccessDeniedReason.USER_NOT_FOUND);
     }
 
     @ParameterizedTest
@@ -91,6 +75,7 @@ class AccessDeniedReasonTest {
     @Test
     @DisplayName("the reasons cover the values the audit log of U4 records")
     void reasonsMatchTheAuditLog() {
+        // 5つの値に USER_SUSPENDED が無いこと（停止中は拒否の理由を足さない）も、この決まった並びで確かめる。
         assertThat(AccessDeniedReason.values())
                 .extracting(Enum::name)
                 .containsExactly("NOT_ADMIN", "TOKEN_MISSING", "TOKEN_MALFORMED", "TOKEN_INVALID", "USER_NOT_FOUND");

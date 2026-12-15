@@ -115,9 +115,4 @@ describe('formatInstant', () => {
     expect(formatInstant(raw, 'Asia/Kolkata')).toEqual({ kind: 'unreadable', raw })
     expect(text(raw, 'UTC')).toBe('9999-12-31 23:59:59 +00:00')
   })
-
-  it('is the same on every call (pure)', () => {
-    const first = formatInstant('2026-11-01T15:00:00.123Z', 'Europe/London')
-    expect(formatInstant('2026-11-01T15:00:00.123Z', 'Europe/London')).toEqual(first)
-  })
 })

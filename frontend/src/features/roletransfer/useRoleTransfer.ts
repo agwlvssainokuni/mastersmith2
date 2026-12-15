@@ -33,8 +33,8 @@ import {
 } from './api/roleTransferApi'
 import type { TransferCheck, TransferErrorItem } from './api/types'
 import { failureMessageKey, knownCode } from './failureMessage'
-import { createLatestLoad } from './latestLoad'
-import { saveFile } from './saveFile'
+import { createLatestLoad } from '../../shared/latest-load/latestLoad'
+import { saveFile } from '../../shared/download/saveFile'
 import { MAX_TRANSFER_MIB, withinTransferLimit } from './transferLimits'
 import { useSlowNotice } from '../../shared/slow-notice/useSlowNotice'
 

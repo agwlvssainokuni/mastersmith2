@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.useradmin.service;
 
+import static cherry.mastersmith.common.testsupport.LogEvents.keyValues;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -33,12 +34,12 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.spi.ILoggingEvent;
 import cherry.mastersmith.auth.domain.LockView;
 import cherry.mastersmith.auth.service.LockAdministrationService;
 import cherry.mastersmith.auth.service.LoginFailureResetPreparation;
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.common.testsupport.LogEvents;
+import cherry.mastersmith.common.testsupport.RecordingTransactionManager;
 import cherry.mastersmith.user.domain.FieldError;
 import cherry.mastersmith.user.domain.FieldErrorReason;
 import cherry.mastersmith.user.domain.Language;
@@ -55,7 +56,6 @@ import cherry.mastersmith.useradmin.domain.AdminOperation;
 import cherry.mastersmith.useradmin.domain.RejectionReason;
 import cherry.mastersmith.useradmin.domain.UserAdminAuditEvent;
 import cherry.mastersmith.useradmin.domain.UserAdminAuditFailure;
-import cherry.mastersmith.useradmin.testsupport.RecordingTransactionManager;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Instant;
@@ -518,14 +518,6 @@ class UserAdminServiceTest {
         assertThat(recording.rollbacks()).as("例外で巻き戻る").isEqualTo(1);
         assertThat(recording.commits()).isZero();
         verifyNoInteractions(publisher);
-    }
-
-    private static Map<String, String> keyValues(ILoggingEvent event) {
-        return event.getKeyValuePairs() == null
-                ? Map.of()
-                : event.getKeyValuePairs().stream()
-                        .collect(java.util.stream.Collectors.toMap(
-                                pair -> pair.key, pair -> String.valueOf(pair.value)));
     }
 
     @Test

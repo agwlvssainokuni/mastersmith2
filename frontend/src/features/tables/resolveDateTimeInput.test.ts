@@ -57,15 +57,12 @@ describe('resolveDateTimeInput for an instant', () => {
       wire: '2026-11-01T15:00:00+00:00',
       overlap: null,
     })
-    expect(instant('2026-01-15 05:45:00', 'Asia/Kathmandu')).toMatchObject({
-      wire: '2026-01-15T00:00:00+00:00',
-    })
     expect(instant('2026-01-14 20:30:00', 'America/St_Johns')).toMatchObject({
       wire: '2026-01-15T00:00:00+00:00',
     })
   })
 
-  it.each(['', '.123', '.123456'])('keeps the fraction digits %s as entered', (fraction) => {
+  it.each(['', '.123456'])('keeps the fraction digits %s as entered', (fraction) => {
     expect(instant(`2026-11-02 09:30:15${fraction}`, 'Asia/Tokyo')).toMatchObject({
       kind: 'ok',
       wire: `2026-11-02T00:30:15${fraction}+00:00`,

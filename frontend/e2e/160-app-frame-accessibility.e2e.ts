@@ -18,7 +18,7 @@
 // 案内）を表示の設定の組ごとに実際のブラウザで確かめ、画面の時間を測って記録する（Intent 261004-role-menu の U7、
 // 計画 10.1、logical-components.md 5節、performance-design.md 4節、tech-stack-decisions.md NFR4.3〜NFR4.5）。
 // - 流れの E2E ではないため、team.md の「機能の Intent ごとに代表の流れを1本まで」に数えない（流れは 170・150）。
-// - 組ごとに1つのテスト（support/displayCombos.ts の 20 組）で、状態を順にたどり、axe の違反 0 件・REQUIRED_RULES が流れた・
+// - 組ごとに1つのテスト（support/displayCombos.ts の 18 組）で、状態を順にたどり、axe の違反 0 件・REQUIRED_RULES が流れた・
 //   画面全体の横のはみ出しなし・開いた Dropdown と 5 段のサイドバーの矩形が表示の中に収まることを確かめる。
 // - Intent 261015-deps-ui-carryover（make-you-chic-ui a9309c4）: 畳んだ状態で今の項目を含む1段目のまとまりの印（クラスと読み上げの
 //   名前）を組ごとに確かめ、axe は畳んだ状態（印が出ている）と開いた状態の両方で流す。英語の表示でトップバーの文言が英語になる。

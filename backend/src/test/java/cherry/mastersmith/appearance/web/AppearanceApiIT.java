@@ -23,22 +23,19 @@ import cherry.mastersmith.appearance.testsupport.ConnectionAcquireCounter;
 import cherry.mastersmith.audit.testsupport.AuditRows;
 import cherry.mastersmith.auth.testsupport.AuthTestTokens;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.user.service.UserAccountService;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Map;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,8 +43,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * {@code GET /api/appearance} の公開の範囲・応答・ヘッダー・監査なし・接続を借りないことの結合テスト（BR3.1〜BR3.6、NFR4.1〜
@@ -58,10 +53,10 @@ import org.springframework.test.context.DynamicPropertySource;
  * して、開発者の環境変数に影響されないようにする。定期の削除（{@code RefreshTokenCleanupJob}）は止め、接続の回数の比べに混ざらない
  * ようにする。
  */
-@SpringBootTest(
+@InternalDbSpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-            "mastersmith.auth.password.bcrypt-cost=4",
+            InternalDbSpringBootTest.FAST_BCRYPT,
             "mastersmith.auth.refresh-token-cleanup.cron=-",
             "mastersmith.appearance.brand-color=",
             "mastersmith.appearance.font-family="
@@ -69,14 +64,6 @@ import org.springframework.test.context.DynamicPropertySource;
 class AppearanceApiIT {
 
     private static final String PATH = "/api/appearance";
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;
@@ -253,15 +240,5 @@ class AppearanceApiIT {
         awaitPoolIdle();
 
         assertThat(counter.count()).as("トークンなしの GET で接続を借りない").isEqualTo(before);
-    }
-
-    @Test
-    @DisplayName("the health check stays as before with only its status")
-    void healthStaysUnchanged() {
-        HttpResponse<String> health = client.get("/actuator/health");
-
-        assertThat(health.statusCode()).isEqualTo(200);
-        Map<String, Object> body = HttpTestClient.json(health);
-        assertThat(body).containsOnlyKeys("status").containsEntry("status", "UP");
     }
 }

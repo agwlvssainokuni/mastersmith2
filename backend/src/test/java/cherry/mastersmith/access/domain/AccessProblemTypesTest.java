@@ -18,12 +18,14 @@ package cherry.mastersmith.access.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import cherry.mastersmith.auth.domain.AuthProblemTypes;
-import cherry.mastersmith.common.error.domain.CommonProblemTypes;
 import cherry.mastersmith.common.error.domain.ProblemType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+/**
+ * U3 の問題の種類の単体テスト。日英の文言・一覧が定義をそのまま返すこと・ほかの一覧（U1・U2 を含む）と code が重ならないことは、
+ * 機能をまたぐ表 {@code ProblemTypeCatalogsTest}（ルートのパッケージ）が確かめる。
+ */
 class AccessProblemTypesTest {
 
     @Test
@@ -32,20 +34,6 @@ class AccessProblemTypesTest {
         assertThat(AccessProblemTypes.all())
                 .extracting(ProblemType::code, ProblemType::status)
                 .containsExactly(tuple("ACCESS_DENIED", 403), tuple("REQUEST_REJECTED", 400));
-    }
-
-    @Test
-    @DisplayName("every problem type has Japanese and English texts including a resolution")
-    void bilingual() {
-        assertThat(AccessProblemTypes.all()).allSatisfy(type -> {
-            assertThat(type.title().ja()).isNotBlank();
-            assertThat(type.title().en()).isNotBlank();
-            assertThat(type.description().ja()).isNotBlank();
-            assertThat(type.description().en()).isNotBlank();
-            assertThat(type.resolution()).isNotNull();
-            assertThat(type.resolution().ja()).isNotBlank();
-            assertThat(type.resolution().en()).isNotBlank();
-        });
     }
 
     @Test
@@ -63,16 +51,5 @@ class AccessProblemTypesTest {
     void slugs() {
         assertThat(AccessProblemTypes.ACCESS_DENIED.slug()).isEqualTo("access-denied");
         assertThat(AccessProblemTypes.REQUEST_REJECTED.slug()).isEqualTo("request-rejected");
-    }
-
-    @Test
-    @DisplayName("the codes do not clash with the ones of U1 and U2")
-    void noClashWithOtherUnits() {
-        assertThat(AccessProblemTypes.all())
-                .extracting(ProblemType::code)
-                .doesNotContainAnyElementsOf(
-                        CommonProblemTypes.all().stream().map(ProblemType::code).toList())
-                .doesNotContainAnyElementsOf(
-                        AuthProblemTypes.all().stream().map(ProblemType::code).toList());
     }
 }

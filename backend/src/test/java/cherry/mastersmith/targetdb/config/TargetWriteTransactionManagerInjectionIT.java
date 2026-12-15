@@ -17,23 +17,23 @@ package cherry.mastersmith.targetdb.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.MastersmithApplication;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
 import com.zaxxer.hikari.HikariDataSource;
 import java.nio.file.Path;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.support.AbstractBeanDefinition;
-import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.orm.jpa.JpaTransactionManager;
@@ -45,43 +45,60 @@ import org.springframework.transaction.TransactionManager;
  * 261016-business-data-views の U2、BR9.2、NFR 設計のレビュー R-06、計画の Step 3）。書き込みの部品より先に通す。
  *
  * <p>内部DB は組み込みの H2。対象DB は届かない先（手元の閉じた番号）にし、一度も接続しないことで、内部DB の管理者が使われたことを
- * 確かめる（書き込みの管理者が使われたら接続に失敗する）。開発者の環境変数の影響を受けないよう、項目を起動の引数で明示する。
+ * 確かめる（書き込みの管理者が使われたら接続に失敗する）。開発者の環境変数の影響を受けないよう、項目を起動の引数で明示する
+ * （起動と URL の読み取りは {@link TargetDbStartupIT} の補助を使う）。
+ *
+ * <p>段4（テストの見直し）で、同じ起動の設定（書き込みの資格情報の両方）でテストごとにアプリを起動していた3本を、1回の起動を
+ * 分け合う組 {@link WithWriteSettings}（{@link Nested}）にまとめた。テストの数と確かめはもとのまま。
  */
 class TargetWriteTransactionManagerInjectionIT {
 
-    @TempDir
-    Path tempDir;
-
-    private ConfigurableApplicationContext start(String writeUsername, String writePassword) throws Exception {
-        List<String> args = new ArrayList<>();
-        args.add("--spring.datasource.url=" + TestDatabase.url(tempDir));
-        args.add("--server.port=0");
-        args.add("--mastersmith.auth.password.bcrypt-cost=4");
-        args.add("--mastersmith.target-db.type=postgresql");
-        args.add("--mastersmith.target-db.host=127.0.0.1");
-        args.add("--mastersmith.target-db.port=" + TargetDbStartupIT.closedPort());
-        args.add("--mastersmith.target-db.database=business");
-        args.add("--mastersmith.target-db.schema=sales");
-        args.add("--mastersmith.target-db.username=reader");
-        args.add("--mastersmith.target-db.password=" + TestDatabase.randomSecret());
-        args.add("--mastersmith.target-db.write.username=" + writeUsername);
-        args.add("--mastersmith.target-db.write.password=" + writePassword);
-        return new SpringApplicationBuilder(MastersmithApplication.class).run(args.toArray(String[]::new));
+    /** 対象DB の設定（書き込みの資格情報を除く）。接続先は閉じた番号にする。 */
+    private static Map<String, String> target(String writeUsername, String writePassword) throws Exception {
+        return Map.of(
+                "type", "postgresql",
+                "host", "127.0.0.1",
+                "port", Integer.toString(TargetDbStartupIT.closedPort()),
+                "database", "business",
+                "schema", "sales",
+                "username", "reader",
+                "password", TestDatabase.randomSecret(),
+                "write.username", writeUsername,
+                "write.password", writePassword);
     }
 
     private static boolean defaultCandidate(ConfigurableApplicationContext context, String name) {
         return ((AbstractBeanDefinition) context.getBeanFactory().getBeanDefinition(name)).isDefaultCandidate();
     }
 
-    private static String jdbcUrl(DataSource dataSource) throws SQLException {
-        return dataSource.unwrap(HikariDataSource.class).getJdbcUrl();
-    }
+    /** 書き込みの資格情報の両方を設定して1回だけ起動したアプリを、組の中のテストで分け合う。 */
+    @Nested
+    @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+    @DisplayName("with write settings")
+    class WithWriteSettings {
 
-    @Test
-    @DisplayName("with write settings the managers and data sources found by type stay those of the internal database")
-    void typeInjectionKeepsTheInternalDatabase() throws Exception {
-        try (ConfigurableApplicationContext context = start("writer", TestDatabase.randomSecret())) {
-            String internal = TestDatabase.url(tempDir);
+        private Path dir;
+
+        private ConfigurableApplicationContext context;
+
+        @BeforeAll
+        void start(@TempDir Path tempDir) throws Exception {
+            dir = tempDir;
+            context = TargetDbStartupIT.start(dir, target("writer", TestDatabase.randomSecret()));
+        }
+
+        @AfterAll
+        void stop() {
+            if (context != null) {
+                context.close();
+            }
+        }
+
+        @Test
+        @DisplayName(
+                "with write settings the managers and data sources found by type stay those of the internal database")
+        void typeInjectionKeepsTheInternalDatabase() throws Exception {
+            String internal = TestDatabase.url(dir);
 
             assertThat(context.getBeansOfType(PlatformTransactionManager.class))
                     .containsKey(TargetWriteDataSourceConfig.TARGET_WRITE_TRANSACTION_MANAGER);
@@ -91,19 +108,20 @@ class TargetWriteTransactionManagerInjectionIT {
                             TargetWriteDataSourceConfig.TARGET_WRITE_DATA_SOURCE);
             assertThat(context.getBean(PlatformTransactionManager.class)).isInstanceOf(JpaTransactionManager.class);
             assertThat(context.getBean(TransactionManager.class)).isInstanceOf(JpaTransactionManager.class);
-            assertThat(jdbcUrl(context.getBean(JpaTransactionManager.class).getDataSource()))
+            assertThat(TargetDbStartupIT.jdbcUrl(
+                            context.getBean(JpaTransactionManager.class).getDataSource()))
                     .isEqualTo(internal);
-            assertThat(jdbcUrl(context.getBean(DataSource.class))).isEqualTo(internal);
-            assertThat(jdbcUrl(context.getBean(Flyway.class).getConfiguration().getDataSource()))
+            assertThat(TargetDbStartupIT.jdbcUrl(context.getBean(DataSource.class)))
+                    .isEqualTo(internal);
+            assertThat(TargetDbStartupIT.jdbcUrl(
+                            context.getBean(Flyway.class).getConfiguration().getDataSource()))
                     .isEqualTo(internal);
             assertThat(context.getBean(Flyway.class).info().applied()).isNotEmpty();
         }
-    }
 
-    @Test
-    @DisplayName("an existing @Transactional operation commits through the internal manager, not the write manager")
-    void existingTransactionsUseTheInternalManager() throws Exception {
-        try (ConfigurableApplicationContext context = start("writer", TestDatabase.randomSecret())) {
+        @Test
+        @DisplayName("an existing @Transactional operation commits through the internal manager, not the write manager")
+        void existingTransactionsUseTheInternalManager() throws Exception {
             String email = "member-" + UUID.randomUUID() + "@example.com";
             long userId = TestUserAccounts.create(
                     context.getBean(UserAccountService.class),
@@ -120,17 +138,15 @@ class TargetWriteTransactionManagerInjectionIT {
                     .as("書き込みのプールは始まっていない（一度も接続していない）")
                     .isNull();
         }
-    }
 
-    @Test
-    @DisplayName("the write data source and manager are reachable only by name and point at the target database")
-    void writeBeansByName() throws Exception {
-        try (ConfigurableApplicationContext context = start("writer", TestDatabase.randomSecret())) {
+        @Test
+        @DisplayName("the write data source and manager are reachable only by name and point at the target database")
+        void writeBeansByName() throws Exception {
             DataSource write = context.getBean(TargetWriteDataSourceConfig.TARGET_WRITE_DATA_SOURCE, DataSource.class);
             PlatformTransactionManager manager = context.getBean(
                     TargetWriteDataSourceConfig.TARGET_WRITE_TRANSACTION_MANAGER, PlatformTransactionManager.class);
 
-            assertThat(jdbcUrl(write)).startsWith("jdbc:postgresql://127.0.0.1:");
+            assertThat(TargetDbStartupIT.jdbcUrl(write)).startsWith("jdbc:postgresql://127.0.0.1:");
             assertThat(write.unwrap(HikariDataSource.class).getPoolName()).isEqualTo("mastersmith-target-db-write");
             assertThat(write.unwrap(HikariDataSource.class).isReadOnly()).isFalse();
             assertThat(manager).isNotInstanceOf(JpaTransactionManager.class);
@@ -143,8 +159,8 @@ class TargetWriteTransactionManagerInjectionIT {
 
     @Test
     @DisplayName("without write settings neither the write data source nor its manager is created")
-    void noWriteBeansWithoutSettings() throws Exception {
-        try (ConfigurableApplicationContext context = start("", "")) {
+    void noWriteBeansWithoutSettings(@TempDir Path dir) throws Exception {
+        try (ConfigurableApplicationContext context = TargetDbStartupIT.start(dir, target("", ""))) {
             assertThat(context.containsBean(TargetWriteDataSourceConfig.TARGET_WRITE_DATA_SOURCE))
                     .isFalse();
             assertThat(context.containsBean(TargetWriteDataSourceConfig.TARGET_WRITE_TRANSACTION_MANAGER))

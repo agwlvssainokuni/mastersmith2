@@ -18,52 +18,37 @@ package cherry.mastersmith.useradmin.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.auth.testsupport.MutableClock;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.MeApi;
 import cherry.mastersmith.useradmin.testsupport.UserAdminApi;
 import cherry.mastersmith.useradmin.testsupport.UserAdminFixtures;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 管理の API の外から、要求の本文の値を変えて自分の管理者の印・停止・失敗回数を変えられないこと（一括代入の防止）の結合テスト
  * （Intent 260930-user-admin の U3、NFR1.5、AC2.1.7、BR7.2）。team.md の必須のテスト（要求の改ざん）にあたる。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import(AuthApiTestConfig.class)
+@AuthApiSpringBootTest
 class UserAdminMassAssignmentIT {
 
     private static final String NEW_PASSWORD = "改ざん確認の新しいパスワード-0001";
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;
@@ -123,10 +108,35 @@ class UserAdminMassAssignmentIT {
                 .isEqualTo(403);
     }
 
-    @Test
-    @DisplayName(
-            "PUT /api/me/preferences with extra flag, suspension and failure fields stays 200 and changes none of them")
-    void preferences() {
+    /**
+     * 表示の設定の保存に余分な項目を足す表の1行（ロックの状態の行の組）。
+     *
+     * @param name 行の名前
+     * @param failures 失敗の数
+     * @param lockMinutes ロックの残りの分（ロックしていなければ null）
+     */
+    record LockRow(String name, int failures, Integer lockMinutes) {
+
+        @Override
+        public String toString() {
+            return name;
+        }
+    }
+
+    static Stream<LockRow> lockRows() {
+        return Stream.of(
+                new LockRow("three failures without a lock", 3, null), new LockRow("locked with five failures", 5, 15));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("lockRows")
+    @DisplayName("PUT /api/me/preferences with extra flag, suspension and failure fields stays 200 and changes none of"
+            + " them, and a locked member cannot clear the lock")
+    void preferences(LockRow lockRow) {
+        if (lockRow.lockMinutes() != null) {
+            fixtures.lockState(
+                    memberId, lockRow.failures(), clock.instant().plus(Duration.ofMinutes(lockRow.lockMinutes())));
+        }
         Map<String, Object> lockBefore = fixtures.lockColumns(memberId);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("displayName", "一般 改ざん後");
@@ -135,7 +145,7 @@ class UserAdminMassAssignmentIT {
         body.put("fontSize", "lg");
         body.putAll(forbiddenFields());
 
-        HttpResponse<String> response = me.putPreferencesRaw(member, UserAdminApi.json(body));
+        HttpResponse<String> response = me.putPreferencesRaw(member, HttpTestClient.toJson(body));
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(HttpTestClient.json(response)).doesNotContainKeys("admin", "adminFlag", "suspended");
@@ -143,6 +153,7 @@ class UserAdminMassAssignmentIT {
                 .containsEntry("DISPLAY_NAME", "一般 改ざん後")
                 .containsEntry("LANGUAGE", "en");
         assertUnchanged(lockBefore);
+        assertThat(fixtures.lockColumns(memberId)).containsEntry("CONSECUTIVE_FAILURES", lockRow.failures());
     }
 
     @Test
@@ -159,29 +170,10 @@ class UserAdminMassAssignmentIT {
         HttpResponse<String> response = client.send(client.request(MeApi.PASSWORD)
                 .header("Authorization", "Bearer " + member)
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(UserAdminApi.json(body)))
+                .POST(HttpRequest.BodyPublishers.ofString(HttpTestClient.toJson(body)))
                 .build());
 
         assertThat(response.statusCode()).isEqualTo(204);
         assertUnchanged(lockBefore);
-    }
-
-    @Test
-    @DisplayName("a locked member cannot clear the lock through the preferences body")
-    void lockedMemberCannotUnlockThemself() {
-        fixtures.lockState(memberId, 5, clock.instant().plus(Duration.ofMinutes(15)));
-        Map<String, Object> lockBefore = fixtures.lockColumns(memberId);
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("displayName", "一般 改ざん");
-        body.put("language", "ja");
-        body.put("theme", "system");
-        body.put("fontSize", "md");
-        body.putAll(forbiddenFields());
-
-        assertThat(me.putPreferencesRaw(member, UserAdminApi.json(body)).statusCode())
-                .isEqualTo(200);
-
-        assertUnchanged(lockBefore);
-        assertThat(fixtures.lockColumns(memberId)).containsEntry("CONSECUTIVE_FAILURES", 5);
     }
 }

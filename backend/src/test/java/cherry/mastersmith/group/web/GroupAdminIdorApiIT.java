@@ -18,18 +18,16 @@ package cherry.mastersmith.group.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
-import cherry.mastersmith.group.testsupport.GroupActors;
-import cherry.mastersmith.group.testsupport.GroupActors.Actor;
 import cherry.mastersmith.group.testsupport.GroupApi;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.group.testsupport.TestGroupBarrier;
 import cherry.mastersmith.group.testsupport.TestGroupDeletionGuard;
+import cherry.mastersmith.role.testsupport.RoleActors;
+import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -38,37 +36,23 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * ID の差し替え（IDOR）の拒否（BR2.3・BR3.1、NFR1.4、AC2.1.11、{@code security-design.md} 3節）の結合テスト。存在しない・0・負の
  * グループの ID と利用者 ID、招待中の人（利用者の行が無い）で拒否され、読み直したグループとメンバーが変わらないことを確かめる。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AuthApiTestConfig.class, TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
+@AuthApiSpringBootTest
+@Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
 class GroupAdminIdorApiIT {
 
     private static final List<String> MISSING_GROUPS = List.of(String.valueOf(Long.MAX_VALUE), "0", "-5");
 
     private static final List<String> MALFORMED_IDS = List.of("abc", "99999999999999999999", "1.5");
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;
@@ -87,7 +71,7 @@ class GroupAdminIdorApiIT {
 
     private GroupApi api;
 
-    private GroupActors actors;
+    private RoleActors actors;
 
     private Actor admin;
 
@@ -98,7 +82,7 @@ class GroupAdminIdorApiIT {
     @BeforeEach
     void setUp() {
         api = new GroupApi(port);
-        actors = new GroupActors(userAccountService, revocationService, transactionManager, port);
+        actors = new RoleActors(userAccountService, revocationService, transactionManager, port);
         admin = actors.admin();
         HttpResponse<String> created = api.create(admin.token(), GroupFixtures.uniqueName("IDOR"));
         groupId = ((Number) HttpTestClient.json(created).get("groupId")).longValue();

@@ -16,33 +16,11 @@
 //
 // カラムごとの部品の選び分けのテスト（Intent 261029-reference-lookup-cleanup の U3、D5、X-4）。選び分けの表を1件ずつ描く。
 import { screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../../app/testing/renderWithProviders'
-import type { ColumnDefinition } from '../businessDataTypes'
 import { renderReference } from '../testing/renderReference'
-import { lookupField, referenceField } from '../testing/referenceSamples'
+import { lookupField, referenceColumn as column, referenceField } from '../testing/referenceSamples'
 import { ReferenceColumnField, type ReferenceColumnFieldProps } from './ReferenceColumnField'
-
-afterEach(() => resetDisplayTestState())
-
-function column(overrides: Partial<ColumnDefinition> = {}): ColumnDefinition {
-  return {
-    column: 'customer',
-    displayName: { ja: '顧客', en: 'Customer' },
-    valueType: 'STRING',
-    listFormat: null,
-    width: null,
-    editableOnCreate: true,
-    editableOnUpdate: true,
-    masked: false,
-    formPart: 'select',
-    required: false,
-    nullable: true,
-    reference: referenceField(),
-    ...overrides,
-  }
-}
 
 function renderColumn(overrides: Partial<ReferenceColumnFieldProps> = {}) {
   const props: ReferenceColumnFieldProps = {

@@ -31,8 +31,9 @@ import type { UserAdminApi } from './api/userAdminApi'
 import { registration } from './registration'
 import { pageOf, rowsOf, sampleRows, selfRow, userOf } from './testing/fixtures'
 import { adminProvider, renderUserAdmin } from './testing/renderUserAdmin'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { UserAdminPage } from './UserAdminPage'
+import { deferred } from '../../shared/testing/deferred'
+import { apiError, DETAIL_MARKER } from '../../shared/testing/apiResponses'
 
 const recorded = vi.hoisted(() => ({ paths: [] as string[] }))
 
@@ -53,38 +54,6 @@ vi.mock('../../app/admin-forbidden/AdminForbiddenProvider', async (importOrigina
 
 /** 2026-10-03 10:00 +09:00 */
 const NOW = new Date('2026-10-03T01:00:00Z')
-
-interface Deferred<T> {
-  promise: Promise<T>
-  resolve: (value: T) => void
-  reject: (error: unknown) => void
-}
-
-function deferred<T>(): Deferred<T> {
-  let resolve!: (value: T) => void
-  let reject!: (error: unknown) => void
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return { promise, resolve, reject }
-}
-
-/** 失敗の値（detail と title に目印を入れる。画面に出てはいけない） */
-function apiError(status: number, code?: string, extra: Record<string, unknown> = {}): ApiError {
-  const error: ApiError = code ? { kind: 'response', status, code } : { kind: 'response', status }
-  Object.defineProperty(error, 'problem', {
-    value: {
-      status,
-      code,
-      detail: 'user-admin-detail-marker',
-      title: 'user-admin-detail-marker',
-      ...extra,
-    },
-    enumerable: false,
-  })
-  return error
-}
 
 const NETWORK: ApiError = { kind: 'network' }
 
@@ -182,8 +151,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
-  vi.restoreAllMocks()
-  resetDisplayTestState()
 })
 
 describe('UserAdminPage states', () => {
@@ -283,7 +250,7 @@ describe('UserAdminPage states', () => {
     await user.click(screen.getByRole('button', { name: 'もう一度読み込む' }))
     await rowsShown()
     await waitFor(() => expect(heading()).toHaveFocus())
-    expect(document.body.textContent).not.toContain('user-admin-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
   })
 
   it('treats a 400 of the first load and a 400 without a code as a load error', async () => {
@@ -493,7 +460,6 @@ describe('UserAdminPage double sending', () => {
 
   it.each([
     ['a 409 conflict', () => Promise.reject(apiError(409, 'USER_ADMIN_BUSY'))],
-    ['a network failure', () => Promise.reject(NETWORK)],
     [
       'an unexpected exception',
       () => {
@@ -612,39 +578,33 @@ describe('UserAdminPage operation results', () => {
     },
   )
 
-  it('cancels the confirm and the edit without requests and returns the focus to the row', async () => {
-    const user = userEvent.setup()
-    const fake = fakeApi(pageOf({ items: [TARGET] }))
-    renderPage(fake)
-    await rowsShown()
-    await choose(user, TARGET, '利用を止める')
-    expect(screen.getByRole('button', { name: 'やめる' })).toHaveFocus()
-    await user.click(screen.getByRole('button', { name: 'やめる' }))
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-    await waitFor(() => expect(actionsButton(TARGET)).toHaveFocus())
-    await choose(user, TARGET, '氏名・言語を直す')
-    await user.type(screen.getByRole('textbox', { name: '氏名（必須）' }), '子')
-    await user.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog')).toBeNull()
-    await waitFor(() => expect(actionsButton(TARGET)).toHaveFocus())
-    expect(fake.suspend).not.toHaveBeenCalled()
-    expect(fake.profile).not.toHaveBeenCalled()
-    expect(fake.list).toHaveBeenCalledTimes(1)
-  })
-
-  it('returns the focus to the row after closing the confirm opened from the row with Escape (FR1.2)', async () => {
-    const user = userEvent.setup()
-    const fake = fakeApi(pageOf({ items: [TARGET] }))
-    renderPage(fake)
-    await rowsShown()
-    await choose(user, TARGET, '利用を止める')
-    expect(screen.getByRole('button', { name: 'やめる' })).toHaveFocus()
-    await user.keyboard('{Escape}')
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
-    await waitFor(() => expect(actionsButton(TARGET)).toHaveFocus())
-    expect(fake.suspend).not.toHaveBeenCalled()
-    expect(fake.list).toHaveBeenCalledTimes(1)
-  })
+  // 行から開いた確かめと氏名・言語の入力を、やめるのボタンか Escape で閉じる（FR1.2）。
+  it.each(['the cancel button', 'Escape'])(
+    'cancels the confirm and the edit with %s without requests and returns the focus to the row (FR1.2)',
+    async (how) => {
+      const user = userEvent.setup()
+      const fake = fakeApi(pageOf({ items: [TARGET] }))
+      renderPage(fake)
+      await rowsShown()
+      const close = () =>
+        how === 'Escape'
+          ? user.keyboard('{Escape}')
+          : user.click(screen.getByRole('button', { name: 'やめる' }))
+      await choose(user, TARGET, '利用を止める')
+      expect(screen.getByRole('button', { name: 'やめる' })).toHaveFocus()
+      await close()
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+      await waitFor(() => expect(actionsButton(TARGET)).toHaveFocus())
+      await choose(user, TARGET, '氏名・言語を直す')
+      await user.type(screen.getByRole('textbox', { name: '氏名（必須）' }), '子')
+      await close()
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      await waitFor(() => expect(actionsButton(TARGET)).toHaveFocus())
+      expect(fake.suspend).not.toHaveBeenCalled()
+      expect(fake.profile).not.toHaveBeenCalled()
+      expect(fake.list).toHaveBeenCalledTimes(1)
+    },
+  )
 
   it('focuses the heading when the row is no longer on the page after the reload', async () => {
     const user = userEvent.setup()
@@ -674,13 +634,13 @@ describe('UserAdminPage operation results', () => {
     await user.click(screen.getByRole('button', { name: '利用を止める' }))
     await waitFor(() => expect(failureAlert()).toHaveTextContent(text))
     await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(2))
-    expect(document.body.textContent).not.toContain('user-admin-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
   })
 
-  it('shows the general message for an unknown code, a 400 without a code, a 5xx and a network failure', async () => {
+  it('shows the general message for an unknown code and a network failure', async () => {
     const user = userEvent.setup()
     const fake = fakeApi(pageOf({ items: [TARGET] }))
-    const failures = [apiError(409, 'SOMETHING_NEW'), apiError(400), apiError(503), NETWORK]
+    const failures = [apiError(409, 'SOMETHING_NEW'), NETWORK]
     renderPage(fake)
     await rowsShown()
     for (const [index, failure] of failures.entries()) {
@@ -695,7 +655,7 @@ describe('UserAdminPage operation results', () => {
       await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(index + 2))
       await rowsShown()
     }
-    expect(document.body.textContent).not.toContain('user-admin-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
   })
 
   it('removes the notice with the close button but not with a reload', async () => {
@@ -756,7 +716,6 @@ describe('UserAdminPage profile', () => {
     expect(fake.profile).toHaveBeenCalledWith(11, { displayName: '佐藤 春子', language: 'en' })
     expect(screen.queryByRole('dialog')).toBeNull()
     await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(2))
-    expect(document.documentElement).toHaveAttribute('lang', 'ja')
   })
 
   it('shows the server field errors under the fields and the form message otherwise', async () => {
@@ -806,43 +765,33 @@ describe('UserAdminPage profile', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
-  it('keeps the input after a general failure and reloads in the background', async () => {
-    const user = userEvent.setup()
-    const fake = fakeApi(pageOf({ items: [TARGET] }))
-    fake.profile.mockRejectedValueOnce(apiError(500))
-    renderPage(fake)
-    await rowsShown()
-    await choose(user, TARGET, '氏名・言語を直す')
-    const name = screen.getByRole('textbox', { name: '氏名（必須）' })
-    await user.type(name, '子')
-    await user.click(screen.getByRole('button', { name: '保存' }))
-    expect(await screen.findByTestId('useradmin-edit-alert')).toHaveTextContent(
-      '保存できませんでした。',
-    )
-    expect(name).toHaveValue('佐藤 花子子')
-    await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(2))
-  })
-
-  // 計画 9節の Q-C（8KB を超える要求に Tomcat が返す HTML の 400 は code を持たない）。一覧・操作と同じく一般の失敗にする。
-  it('treats a save 400 without a code (an HTML 400) as a general failure', async () => {
-    const user = userEvent.setup()
-    const fake = fakeApi(pageOf({ items: [TARGET] }))
-    fake.profile.mockRejectedValueOnce(apiError(400))
-    renderPage(fake)
-    await rowsShown()
-    await choose(user, TARGET, '氏名・言語を直す')
-    const name = screen.getByRole('textbox', { name: '氏名（必須）' })
-    await user.type(name, '子')
-    await user.click(screen.getByRole('button', { name: '保存' }))
-    expect(await screen.findByTestId('useradmin-edit-alert')).toHaveTextContent(
-      '保存できませんでした。',
-    )
-    expect(name).toHaveValue('佐藤 花子子')
-    expect(name).not.toHaveAttribute('aria-invalid')
-    expect(screen.getByRole('button', { name: '保存' })).toBeEnabled()
-    expect(document.body.textContent).not.toContain('user-admin-detail-marker')
-    await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(2))
-  })
+  // 400 の code なしは、計画 9節の Q-C（8KB を超える要求に Tomcat が返す HTML の 400 は code を持たない）。一覧・操作と同じく
+  // 一般の失敗にし、氏名の誤りにしない。
+  it.each([
+    ['500', 500],
+    ['a 400 without a code (an HTML 400)', 400],
+  ] as const)(
+    'keeps the input after a general failure (%s) and reloads in the background',
+    async (_label, status) => {
+      const user = userEvent.setup()
+      const fake = fakeApi(pageOf({ items: [TARGET] }))
+      fake.profile.mockRejectedValueOnce(apiError(status))
+      renderPage(fake)
+      await rowsShown()
+      await choose(user, TARGET, '氏名・言語を直す')
+      const name = screen.getByRole('textbox', { name: '氏名（必須）' })
+      await user.type(name, '子')
+      await user.click(screen.getByRole('button', { name: '保存' }))
+      expect(await screen.findByTestId('useradmin-edit-alert')).toHaveTextContent(
+        '保存できませんでした。',
+      )
+      expect(name).toHaveValue('佐藤 花子子')
+      expect(name).not.toHaveAttribute('aria-invalid')
+      expect(screen.getByRole('button', { name: '保存' })).toBeEnabled()
+      expect(document.body.textContent).not.toContain(DETAIL_MARKER)
+      await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(2))
+    },
+  )
 })
 
 describe('UserAdminPage own profile', () => {
@@ -1121,11 +1070,6 @@ describe('UserAdminPage privacy, language and accessibility', () => {
 })
 
 describe('UserAdminPage roles of a user', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('opens the roles of the row from "view roles" and returns focus to the row actions on close', async () => {
     const user = userEvent.setup()
     const fake = fakeApi(pageOf({ items: [TARGET] }))

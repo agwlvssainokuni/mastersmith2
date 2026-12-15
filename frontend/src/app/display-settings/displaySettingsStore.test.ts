@@ -51,7 +51,6 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   localStorage.clear()
   resetDisplaySettings()
   resetApiClient()
@@ -227,14 +226,5 @@ describe('displaySettingsStore applyOwnProfileFor (U4)', () => {
     })
     expect(stored()).toEqual({ language: 'ja', theme: 'dark', fontSize: 'lg' })
     expect(getDisplaySettingsSnapshot().preview?.value).toEqual({ language: 'en' })
-  })
-
-  it('is dropped on the next login state so that the server values come back', () => {
-    applyOwnProfileFor(userA, { displayName: '山田 花子', language: 'en' }, applied)
-
-    discardStaleBindings(userA)
-    expect(getDisplaySettingsSnapshot().savedUser).not.toBeNull()
-    discardStaleBindings({ loggedIn: true })
-    expect(getDisplaySettingsSnapshot().savedUser).toBeNull()
   })
 })

@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.user.domain;
 
+import cherry.mastersmith.common.text.UnicodeText;
 import java.util.Optional;
 
 /**
@@ -45,18 +46,7 @@ public final class DisplayName {
      * @return 除いた値（null は null のまま）
      */
     public static String strip(String raw) {
-        if (raw == null) {
-            return null;
-        }
-        int start = 0;
-        int end = raw.length();
-        while (start < end && isWhiteSpace(raw.codePointAt(start))) {
-            start += Character.charCount(raw.codePointAt(start));
-        }
-        while (end > start && isWhiteSpace(raw.codePointBefore(end))) {
-            end -= Character.charCount(raw.codePointBefore(end));
-        }
-        return raw.substring(start, end);
+        return UnicodeText.strip(raw);
     }
 
     /**
@@ -92,26 +82,6 @@ public final class DisplayName {
             throw new IllegalArgumentException("氏名が決まりに合いません: " + reason.get());
         }
         return strip(raw);
-    }
-
-    /**
-     * Unicode の White_Space の性質を持つ文字かを返す（{@link Character#isWhitespace(int)} とは範囲が違うため自前で持つ）。
-     *
-     * @param codePoint コードポイント
-     * @return White_Space の文字なら true
-     */
-    static boolean isWhiteSpace(int codePoint) {
-        return (codePoint >= 0x0009 && codePoint <= 0x000D)
-                || codePoint == 0x0020
-                || codePoint == 0x0085
-                || codePoint == 0x00A0
-                || codePoint == 0x1680
-                || (codePoint >= 0x2000 && codePoint <= 0x200A)
-                || codePoint == 0x2028
-                || codePoint == 0x2029
-                || codePoint == 0x202F
-                || codePoint == 0x205F
-                || codePoint == 0x3000;
     }
 
     private static boolean isControlOrFormat(int codePoint) {

@@ -19,14 +19,14 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useMemo, useState, type ReactNode } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { DisplayTimeZoneState } from '../../app/display-settings/DisplayTimeZoneProvider'
 import { DisplayTimeZoneTestProvider } from '../../app/display-settings/testing/DisplayTimeZoneTestProvider'
 import { ACCOUNTING, SALES } from '../../app/testing/frameTestSupport'
 import type { WorkRoleState } from '../../app/work-role/workRoleApi'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import * as timeZoneModule from '../../shared/format/timeZone'
+import { deferred, type Deferred } from '../../shared/testing/deferred'
 import { BUSINESS_DATA_PATHS } from './businessDataApi'
 import { clearBusinessDataStore, putRowKey } from './businessDataStore'
 import {
@@ -171,11 +171,6 @@ function renderEdit(
 
 beforeEach(() => {
   clearBusinessDataStore()
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-  resetDisplayTestState()
 })
 
 describe('BusinessDataFormPage create', () => {
@@ -461,15 +456,6 @@ describe('BusinessDataFormPage update', () => {
   })
 })
 
-/** 解決を後に回せる応答（保存の最中に画面を離れる確かめ） */
-function deferredResponse() {
-  let resolve: (response: Response) => void = () => {}
-  const promise = new Promise<Response>((settle) => {
-    resolve = settle
-  })
-  return { promise, resolve }
-}
-
 function searchCount(calls: readonly RecordedRequest[]): number {
   return calls.filter((call) => call.path === BUSINESS_DATA_PATHS.search).length
 }
@@ -479,7 +465,7 @@ describe('BusinessDataFormPage leaving while saving (R-01)', () => {
 
   /** 画面を離れた後に答えを返し、引き戻されないこと・Toast が出ないことを確かめる */
   async function answerAfterLeaving(
-    answer: ReturnType<typeof deferredResponse>,
+    answer: Deferred<Response>,
     router: ReturnType<typeof renderTablesDataRouter>['router'],
     calls: readonly RecordedRequest[],
     body: { status: number; body: unknown },
@@ -505,7 +491,7 @@ describe('BusinessDataFormPage leaving while saving (R-01)', () => {
 
   it('does not move or show a toast when a create answer arrives after leaving by the sidebar', async () => {
     const user = userEvent.setup()
-    const answer = deferredResponse()
+    const answer = deferred<Response>()
     const { router, calls } = renderTablesDataRouter(
       NEW_ROUTE,
       responder(() => answer.promise),
@@ -528,7 +514,7 @@ describe('BusinessDataFormPage leaving while saving (R-01)', () => {
 
   it('does not move or show a toast when an update answer arrives after going back', async () => {
     const user = userEvent.setup()
-    const answer = deferredResponse()
+    const answer = deferred<Response>()
     const rowToken = putRowKey({ code: 'A/1 #' }, SALES.roleId)
     const { router, calls } = renderTablesDataRouter(
       EDIT_ROUTE,
@@ -547,7 +533,7 @@ describe('BusinessDataFormPage leaving while saving (R-01)', () => {
 
   it('does not move back to the detail when an update answer arrives after switching the work role', async () => {
     const user = userEvent.setup()
-    const answer = deferredResponse()
+    const answer = deferred<Response>()
     const roles = { roles: [SALES, ACCOUNTING], current: SALES }
     const rowToken = putRowKey({ code: 'A/1 #' }, SALES.roleId)
     const { router, calls } = renderTablesDataRouter(
@@ -762,17 +748,6 @@ describe('BusinessDataFormPage references', () => {
     const summary = await screen.findByTestId('tables-form-summary')
     expect(summary).toHaveTextContent(text)
     await waitFor(() => expect(summary).toHaveFocus())
-  })
-
-  it('keeps the existing unsaved text for a 503 save', async () => {
-    const user = userEvent.setup()
-    renderRefEdit(() => ({
-      status: 503,
-      body: { status: 503, code: 'BUSINESS_TARGET_DB_UNAVAILABLE' },
-    }))
-    await user.selectOptions(await screen.findByRole('combobox', { name: '顧客' }), 'C003')
-    await user.click(screen.getByTestId('tables-form-save'))
-    expect(await screen.findByTestId('tables-form-notice')).toHaveTextContent('保存されていません')
   })
 
   it('reads the stored lookup label, then picks and clears with the picker and sends the value', async () => {

@@ -75,7 +75,7 @@ describe('DslSubmitForm', () => {
     const file = sizedFile(MAX_SUBMIT_BYTES)
 
     await user.upload(screen.getByLabelText('DSL のファイル（YAML、10MB まで）'), file)
-    expect(screen.getByTestId('dsl-submit-file-name')).toHaveTextContent(
+    expect(screen.getByTestId('dsl-submit-file-name').textContent).toBe(
       'master-dsl-v3.yaml（10.0MB）',
     )
     await user.click(screen.getByRole('button', { name: '投入する' }))
@@ -94,17 +94,6 @@ describe('DslSubmitForm', () => {
     const fileName = screen.getByTestId('dsl-submit-file-name')
     expect(fileName).toHaveTextContent('master-dsl-v3.yaml (1.5KB)')
     expect(fileName.textContent).not.toMatch(/[（）]/)
-  })
-
-  it('keeps the full-width parentheses around the file size in Japanese', async () => {
-    const user = userEvent.setup()
-    renderDsl(<Harness onSubmit={vi.fn()} />)
-
-    await user.upload(screen.getByLabelText('DSL のファイル（YAML、10MB まで）'), sizedFile(1536))
-
-    expect(screen.getByTestId('dsl-submit-file-name').textContent).toBe(
-      'master-dsl-v3.yaml（1.5KB）',
-    )
   })
 
   it('tells before sending that a file over 10MB is too large and never reads it', async () => {

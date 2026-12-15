@@ -33,6 +33,7 @@ import {
   type UserRole,
   type UserRoleSource,
 } from './types'
+import { isInteger, isObject, mapAll } from '../../../shared/api-client/json'
 
 /** 利用者の管理の API の根 */
 export const USER_ADMIN_API_ROOT = '/api/admin/users'
@@ -65,16 +66,6 @@ export function userAdminListPath(page: number, searchText: string): string {
   return searchText === ''
     ? `${USER_ADMIN_API_ROOT}?${query}`
     : `${USER_ADMIN_API_ROOT}?${query}&q=${encodeURIComponent(searchText)}`
-}
-
-type Json = Readonly<Record<string, unknown>>
-
-function isObject(value: unknown): value is Json {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value)
 }
 
 function isLanguage(value: unknown): value is UserLanguage {
@@ -232,19 +223,12 @@ function toUserRole(value: unknown): UserRole | undefined {
   if (!isObject(value)) {
     return undefined
   }
-  const { roleId, name, sources } = value
-  if (!isInteger(roleId) || typeof name !== 'string' || !Array.isArray(sources)) {
+  const { roleId, name } = value
+  const sources = mapAll(value.sources, toUserRoleSource)
+  if (!isInteger(roleId) || typeof name !== 'string' || sources === undefined) {
     return undefined
   }
-  const converted: UserRoleSource[] = []
-  for (const source of sources as unknown[]) {
-    const item = toUserRoleSource(source)
-    if (item === undefined) {
-      return undefined
-    }
-    converted.push(item)
-  }
-  return { roleId, name, sources: converted }
+  return { roleId, name, sources }
 }
 
 /**

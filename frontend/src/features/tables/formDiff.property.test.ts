@@ -20,27 +20,10 @@
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { countCodePoints } from '../../shared/validation/codePoints'
-import { parseColumnDefinition } from './businessDataParse'
-import type { ColumnDefinition } from './businessDataTypes'
 import { compareInstants } from '../../shared/format/timeZone'
 import { diffForm, initialInputs, resolveFormDateTime, toInputValue } from './formDiff'
 import { compareDecimalText, effectiveMaxLength, validateValue } from './formValidation'
-import { wireColumn } from './testing/businessDataSamples'
-
-function column(name: string, overrides: Record<string, unknown> = {}): ColumnDefinition {
-  const parsed = parseColumnDefinition(
-    wireColumn(name, {
-      editableOnCreate: true,
-      editableOnUpdate: true,
-      formPart: 'text',
-      ...overrides,
-    }),
-  )
-  if (parsed === undefined) {
-    throw new Error('the sample column does not pass the parser')
-  }
-  return parsed
-}
+import { editableColumn as column } from './testing/sampleDefinition'
 
 const names = fc.uniqueArray(fc.stringMatching(/^[a-z][a-z0-9_]{0,8}$/), {
   minLength: 1,

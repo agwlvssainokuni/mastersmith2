@@ -2,7 +2,7 @@
 
 MasterSmith（マスタ管理アプリ）のリポジトリです。バックエンドは Java 25・Spring Boot 4（`backend/`）、画面は React＋TypeScript とデザインシステム make-you-chic-ui（`frontend/`、`vendor/make-you-chic-ui`）で作り、画面を同梱した実行可能 WAR を1つのコンテナで動かします。
 
-アプリは、内部DB（組み込みの H2）に置く利用者・認証・アクセス制御・監査ログ・DSL・ロールと権限・業務のメニューと、利用者の業務データの DB（対象DB）の読み書きを持ちます。ヘルスチェック、1行1件の JSON のログ、分散トレースと外部エクスポート（既定は無効）、共通のエラー応答、画面の骨組み（AppShell とログイン用レイアウト）もこの中にあります。
+アプリは、内部DB（既定は組み込みの H2。PostgreSQL も選べます。下の「内部DB を PostgreSQL にする」）に置く利用者・認証・アクセス制御・監査ログ・DSL・ロールと権限・業務のメニューと、利用者の業務データの DB（対象DB）の読み書きを持ちます。ヘルスチェック、1行1件の JSON のログ、分散トレースと外部エクスポート（既定は無効）、共通のエラー応答、画面の骨組み（AppShell とログイン用レイアウト）もこの中にあります。
 
 詳しい手順と説明は `docs/` の主題ごとの文書にあります（下の「文書の目次」）。
 
@@ -38,7 +38,7 @@ pre-commit install
 
 サブモジュールは2つです。`vendor/make-you-chic-ui`（画面のデザインシステム。npm の `file:` の依存）と、`vendor/java-mustache-processor`（メールのテンプレートを描く自前の Mustache のエンジン。Gradle の composite build で組む。`settings.gradle.kts` の `includeBuild`）です。サブモジュールを取得していないと、Gradle の構成の段階で `vendor/java-mustache-processor` のビルドが見つからず失敗します（`git clone --recurse-submodules`、または取得済みなら `git submodule update --init`）。
 
-固定先は、make-you-chic-ui が `d112795`、java-mustache-processor が `d61ba6d`（タグ `0.1.1`）です（`git submodule status` で確かめられます）。固定先の移り変わりは git の履歴と `aidlc/` の記録にあります。画面はトップバーの文言を日本語と英語で渡し（`topbar.*` の鍵）、作業ロールの一覧の幅は Dropdown の既定に任せています。
+固定先は、make-you-chic-ui が `afb4f7c`、java-mustache-processor が `ee07279`（タグ `0.1.2`）です（`git submodule status` で確かめられます）。固定先の移り変わりは git の履歴と `aidlc/` の記録にあります。画面はトップバーの文言を日本語と英語で渡し（`topbar.*` の鍵）、作業ロールの一覧の幅は Dropdown の既定に任せています。
 
 ホームとアイコン（Intent 261102-timezone-ui-polish の U5）: ホームは、作業ロールの 1 行と、業務の入口のカード（業務のメニューの最上位の項目）・管理の入口のカード（管理者だけ。サイドバーの管理の区画と同じ項目）を並べます。管理の仮の画面（`/admin`）は廃止しました（サーバーの確認 API `GET /api/admin/check` は残します）。業務の項目のアイコンは、メニューの定義の `icon`（許す一覧にあり、`list` でないもの）を先に使い、無ければメニューの応答の `tableKind` でテーブルは `table`・ビューは `view`、まとまりは `folder`、種類が分からない移れる項目は `list` にします（サイドバーとホームのカードで同じ規則）。許すアイコンの名前の一覧は 2 か所（サーバーの `backend/src/main/resources/navigation/allowed-icons.txt` と、画面の `frontend/src/app/registry/allowedIcons.ts`）にあり、make-you-chic-ui の `Icon` の登録の名前とそろえます。固定先を上げてアイコンが増減したときは、2 か所を同じ名前に直します（一致は `allowedNavIcons.test.ts`、画面の欠けは型の検査 `ALL_ICONS_COVERED` で気づけます）。
 
@@ -100,13 +100,27 @@ docker compose --profile targetdb-postgres ps              # app が healthy、t
 - ログは `docker compose logs -f app`（1行1件の JSON）で見ます。1つの要求のログは `traceId` で絞り込めます。メッセージ（`message`）の中の改行は「 ⏎ 」（前後に空白を置いた U+23CE）に置き換えて出すため、Hibernate の起動の案内（ロガー `org.hibernate.orm.connections.pooling`）のような複数行のメッセージも1件が1行に収まります。スタックトレース（`exception`）の改行はそのままです。
 - 止めるときは `docker compose --profile targetdb-postgres down`（アプリと見本の対象DB を一緒に止めます。内部DB と見本の対象DB のデータはボリュームに残ります）。
 
+## 内部DB を PostgreSQL にする（任意）
+
+内部DB の既定は組み込みの H2 で、何も設定しなければ今までどおり動きます。PostgreSQL 19 系を使いたいときだけ、compose の profile `internal-db-postgres` で内部DB 用の PostgreSQL（見本の対象DB とは別のコンテナ・別のボリューム）を起動し、アプリの接続先を向けます。
+
+```bash
+# .env に6つの設定を入れてから（値は各自で決めてコミットしない。見本は .env.example、手順は docs/internal-db.md）
+docker compose --profile internal-db-postgres up -d --build
+docker compose --profile internal-db-postgres ps    # internal-db-postgres・app が healthy になれば起動の完了
+```
+
+- 設定・H2 に戻す手順・バックアップと戻し（`pg_dump`・`pg_restore`）・困ったときは `docs/internal-db.md` の「内部DB を PostgreSQL にする」と「PostgreSQL の内部DB のバックアップと戻し」。H2 だけの運用（ファイルの詰め直しなど）は PostgreSQL に当たりません。
+- 既知の制約（詳細は同じ節）: 起動のログ（Flyway の INFO）に資格情報を含まない接続先の URL が出ます。アプリはデータベースの所有者の 1 アカウントで接続します（手元の単一インスタンスの前提）。利用者の検索の Unicode の端（`İ`・語末のシグマ・`ǅ`）の 3 つだけ H2 と結果が違います。MySQL・MariaDB は内部DB として対応しません。
+- 内部DB の PostgreSQL の結合テストは、普段の `./gradlew verify`・`./gradlew verifyQuick`・CI では流れず、明示して流します（`docs/verification.md` の「内部DB の PostgreSQL の結合テスト」）。
+
 ## 文書の目次
 
 | 文書 | 中身 | 主な節 |
 |---|---|---|
 | `docs/verification.md` | 検査とテスト | 1コマンドの検査（統合の前の関門）・全件の `verify` と `verifyQuick` の使い分け（`-PitTests`・`-PitForks`・JaCoCo の参考値）・依存関係の脆弱性の判定（OSV-Scanner）・リリースの前の確かめ・ビルドした WAR での画面の確認（E2E）・E2E の見本の PostgreSQL・結果と報告 |
 | `docs/deployment.md` | 配備と戻し | 使える管理者がいなくなったとき（初期管理者の救済）・戻し方・コンテナの資源の上限（colima の VM・メモリ・JVM）・設定の効き方の確かめ・プロキシを置く配備・スキーマの変更（Flyway） |
-| `docs/internal-db.md` | 内部DB のバックアップと詰め直し | 内部DBのバックアップと戻し方・内部DBの複写を数える・内部DBのファイルの詰め直し（アプリを止めずに） |
+| `docs/internal-db.md` | 内部DB（H2 と PostgreSQL）のバックアップと詰め直し | 内部DB を PostgreSQL にする・PostgreSQL の内部DB のバックアップと戻し・H2 のときだけの運用・内部DBのバックアップと戻し方（H2）・内部DBの複写を数える（H2）・内部DBのファイルの詰め直し（アプリを止めずに。H2） |
 | `docs/configuration.md` | 構成と設定 | 環境変数（`.env`・`.env.targetdb` の項目と既定値の一覧） |
 | `docs/mail.md` | メール | メール・暗号化の方式の書き方・運用で設定しない値・手元でメールを見る（Mailpit） |
 | `docs/target-db.md` | 対象DB と見本の DB | 対象DB（利用者の業務データの DB）・業務データの読み取りの API・日時・時刻の値・業務データの書き込みの API・対象DB の結合テストとコンテナの実行環境・手元で試す対象DB（compose の profile）・既にある見本の DB に書き込みのアカウントを足す |

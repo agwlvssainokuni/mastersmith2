@@ -20,11 +20,11 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect, useRef, useState } from 'react'
 import { createMemoryRouter, RouterProvider, useBlocker } from 'react-router'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../App'
 import { resolvedAppearance } from '../display-settings/appearanceLoad'
 import type { FeatureRegistration, LoginState } from '../registry/types'
-import { resetDisplayTestState, stubBrowserLanguages } from '../testing/renderWithProviders'
+import { stubBrowserLanguages } from '../testing/renderWithProviders'
 
 /**
  * 未保存の変更を持てる画面（useBlocker を使う）。react-router の useBlocker は、最初の描画の効果で鍵を状態に置き、
@@ -152,11 +152,6 @@ function stubFrameApi() {
 beforeEach(() => {
   logoutMarks = []
   stubFrameApi()
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-  resetDisplayTestState()
 })
 
 describe('data router entry', () => {

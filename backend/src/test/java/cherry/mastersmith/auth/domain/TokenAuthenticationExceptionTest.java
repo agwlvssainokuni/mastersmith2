@@ -42,23 +42,17 @@ class TokenAuthenticationExceptionTest {
                 .isInstanceOf(AuthenticationException.class);
     }
 
-    @Test
-    @DisplayName("the error carries the invalid_token code and the reason only")
-    void errorContents() {
-        TokenAuthenticationException exception = new TokenAuthenticationException(TokenFailureReason.TOKEN_INVALID);
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(
+            value = TokenFailureReason.class,
+            names = {"TOKEN_INVALID", "USER_SUSPENDED"})
+    @DisplayName("the error carries the invalid_token code and the reason only, also for a suspended user")
+    void errorContents(TokenFailureReason reason) {
+        TokenAuthenticationException exception = new TokenAuthenticationException(reason);
 
         assertThat(exception.getError().getErrorCode()).isEqualTo("invalid_token");
-        assertThat(exception.getError().getDescription()).isEqualTo("TOKEN_INVALID");
+        assertThat(exception.getError().getDescription()).isEqualTo(reason.name());
         assertThat(exception.getError().getUri()).isNull();
-    }
-
-    @Test
-    @DisplayName("a suspended user is reported with the invalid_token code and its own reason")
-    void suspendedUserError() {
-        TokenAuthenticationException exception = new TokenAuthenticationException(TokenFailureReason.USER_SUSPENDED);
-
-        assertThat(exception.getError().getErrorCode()).isEqualTo("invalid_token");
-        assertThat(exception.getError().getDescription()).isEqualTo("USER_SUSPENDED");
     }
 
     @Test

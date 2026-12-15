@@ -19,7 +19,7 @@
 // 外枠の中で横に動き、長い氏名・メールアドレスは折り返す。名前は React の文字として描く。
 import { Button } from 'make-you-chic-ui'
 import type { Member } from './api/types'
-import { useGroupAdminText } from './useGroupAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './GroupDetailPage.css'
 
 export interface MemberTableProps {
@@ -35,7 +35,7 @@ export interface MemberTableProps {
 
 /** S6 のメンバーの表 */
 export function MemberTable({ members, removingId, busy, onRemove }: MemberTableProps) {
-  const t = useGroupAdminText()
+  const t = useFeatureText()
   if (members.length === 0) {
     return (
       <p className="groupadmin-status" data-testid="groupadmin-members-empty">

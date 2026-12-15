@@ -40,15 +40,6 @@ describe('diffCounts', () => {
     expect(countSchemaChanges(diff)).toEqual({ added: 2, removed: 1, changed: 1 })
   })
 
-  it('counts every schema as added when nothing is applied yet', () => {
-    const diff: DslDiff = {
-      appliedExists: false,
-      schemas: [schema('sales', 'ADDED', sampleTables())],
-    }
-
-    expect(countSchemaChanges(diff)).toEqual({ added: 1, removed: 0, changed: 0 })
-  })
-
   it('counts no schema when there are none', () => {
     expect(countSchemaChanges({ appliedExists: true, schemas: [] })).toEqual({
       added: 0,

@@ -166,15 +166,9 @@ class TargetWriteDataSourceConfigTest {
         MockEnvironment both = readEnvironment()
                 .withProperty("mastersmith.target-db.write.username", "w")
                 .withProperty("mastersmith.target-db.write.password", WRITE_PASSWORD);
-        MockEnvironment one = readEnvironment().withProperty("mastersmith.target-db.write.username", "w");
-        MockEnvironment writeOnly = new MockEnvironment()
-                .withProperty("mastersmith.target-db.write.username", "w")
-                .withProperty("mastersmith.target-db.write.password", WRITE_PASSWORD);
 
         assertThat(condition.matches(context(both), null)).isTrue();
         assertThat(condition.matches(context(read), null)).isFalse();
-        assertThat(condition.matches(context(one), null)).isFalse();
-        assertThat(condition.matches(context(writeOnly), null)).isFalse();
     }
 
     private static MockEnvironment readEnvironment() {

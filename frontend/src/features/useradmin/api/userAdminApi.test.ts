@@ -17,8 +17,7 @@
 // userAdminApi のテスト（frontend-components.md の 5節、security-design.md の 6.3、NFR3.3・NFR5.3、計画 8節の D-4）。
 // fetch を差し替えて ApiClient を通し、要求の形と応答の読み取りを確かめる。ApiClient の中（トークン・401 の更新・
 // Accept-Language）は既存と U4 のテストが確かめるため、ここでは見ない。
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { registerAuthHandlers, resetApiClient } from '../../../shared/api-client/apiClient'
+import { beforeEach, describe, expect, it } from 'vitest'
 import type { ApiError } from '../../../shared/api-client/apiError'
 import {
   getUserRoles,
@@ -32,34 +31,14 @@ import {
   USER_ADMIN_API_ROOT,
   userAdminOperationPath,
 } from './userAdminApi'
+import { installApiFetchMock, type FetchMock } from '../../../shared/testing/fakeFetch'
+import { jsonResponse, noContent } from '../../../shared/testing/apiResponses'
 
-let fetchMock: ReturnType<typeof vi.fn>
+let fetchMock: FetchMock
 
 beforeEach(() => {
-  resetApiClient()
-  fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
-  registerAuthHandlers({
-    getAccessToken: () => 'access-token',
-    refresh: () => Promise.resolve(false),
-    onUnauthenticated: () => {},
-  })
+  fetchMock = installApiFetchMock()
 })
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
-
-function noContent(): Response {
-  return new Response(null, { status: 204 })
-}
 
 function call(index = 0): { path: string; init: RequestInit; headers: Headers } {
   const [path, init] = fetchMock.mock.calls[index] as [string, RequestInit]
@@ -84,7 +63,9 @@ const pageBody = { items: [row], page: 1, size: 20, total: 1 }
 
 describe('userAdminApi requests', () => {
   it('reads a page and adds q only when there is search text', async () => {
-    fetchMock.mockResolvedValueOnce(json(200, pageBody)).mockResolvedValueOnce(json(200, pageBody))
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, pageBody))
+      .mockResolvedValueOnce(jsonResponse(200, pageBody))
     await listUsers(3, '')
     await listUsers(1, '山田')
     expect(call(0).path).toBe('/api/admin/users?page=3')
@@ -93,7 +74,7 @@ describe('userAdminApi requests', () => {
   })
 
   it('encodes special characters of the search text', async () => {
-    fetchMock.mockResolvedValueOnce(json(200, pageBody))
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, pageBody))
     await listUsers(2, 'a&b#c%d e＋')
     expect(call().path).toBe('/api/admin/users?page=2&q=a%26b%23c%25d%20e%EF%BC%8B')
   })
@@ -152,7 +133,9 @@ describe('userAdminApi success bodies', () => {
       failedAttempts: 4,
       refreshToken: 'leak-check-token',
     }
-    fetchMock.mockResolvedValueOnce(json(200, { ...pageBody, items: [leaky], extra: 'leak-check' }))
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, { ...pageBody, items: [leaky], extra: 'leak-check' }),
+    )
     const page = await listUsers(1, '')
     expect(JSON.stringify(page)).not.toContain('leak-check')
     expect(Object.keys(page.items[0] ?? {})).not.toContain('failedAttempts')
@@ -163,7 +146,7 @@ describe('userAdminApi success bodies', () => {
     const withoutLockedUntil: Record<string, unknown> = { ...row }
     delete withoutLockedUntil.lockedUntil
     fetchMock.mockResolvedValueOnce(
-      json(200, {
+      jsonResponse(200, {
         ...pageBody,
         items: [
           row,
@@ -183,12 +166,18 @@ describe('userAdminApi success bodies', () => {
   it('treats an unreadable or malformed body as a network failure', async () => {
     fetchMock
       .mockResolvedValueOnce(new Response('not json', { status: 200 }))
-      .mockResolvedValueOnce(json(200, { ...pageBody, total: 'many' }))
-      .mockResolvedValueOnce(json(200, { ...pageBody, items: [{ ...row, userId: '7' }] }))
-      .mockResolvedValueOnce(json(200, { ...pageBody, items: [{ ...row, language: 'fr' }] }))
-      .mockResolvedValueOnce(json(200, { ...pageBody, items: [{ ...row, lockedUntil: 5 }] }))
-      .mockResolvedValueOnce(json(200, { ...pageBody, items: [{ ...row, self: undefined }] }))
-      .mockResolvedValueOnce(json(200, [row]))
+      .mockResolvedValueOnce(jsonResponse(200, { ...pageBody, total: 'many' }))
+      .mockResolvedValueOnce(jsonResponse(200, { ...pageBody, items: [{ ...row, userId: '7' }] }))
+      .mockResolvedValueOnce(
+        jsonResponse(200, { ...pageBody, items: [{ ...row, language: 'fr' }] }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(200, { ...pageBody, items: [{ ...row, lockedUntil: 5 }] }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(200, { ...pageBody, items: [{ ...row, self: undefined }] }),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, [row]))
     for (let i = 0; i < 7; i += 1) {
       await expect(listUsers(1, '')).rejects.toEqual({ kind: 'network' })
     }
@@ -226,7 +215,7 @@ describe('userAdminApi failures', () => {
 describe('userAdminApi roles of a user', () => {
   it('reads the roles of a user and maps the source type to the kind', async () => {
     fetchMock.mockResolvedValueOnce(
-      json(200, [
+      jsonResponse(200, [
         {
           roleId: 1,
           name: '営業',
@@ -251,9 +240,11 @@ describe('userAdminApi roles of a user', () => {
 
   it('rejects a body that is not an array or has an unknown source type as a network error', async () => {
     fetchMock
-      .mockResolvedValueOnce(json(200, { items: [] }))
-      .mockResolvedValueOnce(json(200, [{ roleId: 1, name: '営業', sources: [{ type: 'USER' }] }]))
-      .mockResolvedValueOnce(json(200, [{ roleId: 1, name: '営業', sources: 'DIRECT' }]))
+      .mockResolvedValueOnce(jsonResponse(200, { items: [] }))
+      .mockResolvedValueOnce(
+        jsonResponse(200, [{ roleId: 1, name: '営業', sources: [{ type: 'USER' }] }]),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, [{ roleId: 1, name: '営業', sources: 'DIRECT' }]))
       .mockResolvedValueOnce(new Response('x', { status: 200 }))
     await expect(getUserRoles(7)).rejects.toEqual({ kind: 'network' })
     await expect(getUserRoles(7)).rejects.toEqual({ kind: 'network' })
@@ -262,7 +253,7 @@ describe('userAdminApi roles of a user', () => {
   })
 
   it('passes USER_NOT_FOUND through', async () => {
-    fetchMock.mockResolvedValueOnce(json(404, { status: 404, code: 'USER_NOT_FOUND' }))
+    fetchMock.mockResolvedValueOnce(jsonResponse(404, { status: 404, code: 'USER_NOT_FOUND' }))
     await expect(getUserRoles(7)).rejects.toMatchObject({ status: 404, code: 'USER_NOT_FOUND' })
   })
 })

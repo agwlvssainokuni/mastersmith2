@@ -20,7 +20,7 @@
 // roleadmin の文言で描いたときの振る舞いは PermissionPanel.test.tsx が確かめる。
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { LeaveConfirmDialog } from './LeaveConfirmDialog'
 
@@ -48,10 +48,6 @@ async function renderDialog(testIdPrefix = 'roleadmin-leave') {
 }
 
 describe('LeaveConfirmDialog', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it('is an alertdialog with the message and the first focus on stay', async () => {
     await renderDialog()
     expect(screen.getByRole('alertdialog')).toHaveAccessibleName('保存していない変更')

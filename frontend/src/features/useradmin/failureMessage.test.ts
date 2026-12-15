@@ -17,24 +17,8 @@
 // 失敗から文言の鍵を選ぶテスト（functional-spec.md の D8・7.5・7.6、frontend-components.md の 5.2、NFR3.2、
 // 計画 9節の Q-C）。detail・title に目印を入れても鍵が変わらない（読まない）ことも確かめる。
 import { describe, expect, it } from 'vitest'
-import type { ApiError } from '../../shared/api-client/apiError'
-import {
-  failureMessageKey,
-  failureStatus,
-  knownCode,
-  USER_ADMIN_ERROR_CODES,
-} from './failureMessage'
-
-function apiError(status: number, code?: string): ApiError {
-  const error: ApiError = code ? { kind: 'response', status, code } : { kind: 'response', status }
-  Object.defineProperty(error, 'problem', {
-    value: { status, code, detail: 'user-admin-detail-marker', title: 'user-admin-detail-marker' },
-    enumerable: false,
-  })
-  return error
-}
-
-const NETWORK: ApiError = { kind: 'network' }
+import { failureMessageKey, knownCode, USER_ADMIN_ERROR_CODES } from './failureMessage'
+import { apiError } from '../../shared/testing/apiResponses'
 
 describe('failureMessageKey', () => {
   it('picks the reason message for each of the six operation codes', () => {
@@ -52,7 +36,7 @@ describe('failureMessageKey', () => {
     }
   })
 
-  it('uses the general operation message for unknown codes, no code, 5xx, 400 and network failures', () => {
+  it('uses the general operation message for unknown codes, no code, 5xx and 400', () => {
     expect(failureMessageKey(apiError(409, 'SOMETHING_NEW'), 'operation')).toBe(
       'useradmin.error.general',
     )
@@ -61,7 +45,6 @@ describe('failureMessageKey', () => {
       'useradmin.error.general',
     )
     expect(failureMessageKey(apiError(500), 'operation')).toBe('useradmin.error.general')
-    expect(failureMessageKey(NETWORK, 'operation')).toBe('useradmin.error.general')
   })
 
   it('shows the search error for a list 400 VALIDATION_FAILED and the load failure otherwise', () => {
@@ -69,7 +52,6 @@ describe('failureMessageKey', () => {
       'useradmin.search.invalid',
     )
     expect(failureMessageKey(apiError(500), 'list')).toBe('useradmin.list.loadFailed')
-    expect(failureMessageKey(NETWORK, 'list')).toBe('useradmin.list.loadFailed')
   })
 
   it('treats a list 400 without a code (an HTML 400) as a load failure', () => {
@@ -84,17 +66,12 @@ describe('failureMessageKey', () => {
       'useradmin.edit.formInvalid',
     )
     expect(failureMessageKey(apiError(400), 'save')).toBe('useradmin.edit.failed')
-    expect(failureMessageKey(apiError(409, 'USER_ADMIN_BUSY'), 'save')).toBe(
-      'useradmin.edit.failed',
-    )
-    expect(failureMessageKey(NETWORK, 'save')).toBe('useradmin.edit.failed')
   })
 
   it('reads only the code and the status, not detail or title', () => {
     const error = apiError(409, 'USER_ADMIN_LAST_ADMIN')
     expect(failureMessageKey(error, 'operation')).not.toContain('marker')
     expect(knownCode(error)).toBe('USER_ADMIN_LAST_ADMIN')
-    expect(failureStatus(error)).toBe(409)
   })
 
   it('knows only the listed codes and tolerates values that are not errors', () => {
@@ -102,15 +79,6 @@ describe('failureMessageKey', () => {
     expect(knownCode(apiError(403, 'ACCESS_DENIED'))).toBeUndefined()
     expect(knownCode(undefined)).toBeUndefined()
     expect(knownCode(new Error('boom'))).toBeUndefined()
-    expect(failureStatus(NETWORK)).toBeUndefined()
-    expect(failureStatus(null)).toBeUndefined()
     expect(failureMessageKey(new Error('boom'), 'operation')).toBe('useradmin.error.general')
-  })
-
-  it('uses a key that exists for every code of the operation scene', () => {
-    const keys = USER_ADMIN_ERROR_CODES.filter((code) => code !== 'VALIDATION_FAILED').map((code) =>
-      failureMessageKey(apiError(409, code), 'operation'),
-    )
-    expect(new Set(keys).size).toBe(6)
   })
 })

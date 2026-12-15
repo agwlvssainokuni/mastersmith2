@@ -44,7 +44,8 @@ import type {
   PendingProblem,
   UnavailableReason,
 } from './api/types'
-import { failureMessageKey, failureStatus, generalFailureKey, knownCode } from './failureMessage'
+import { responseStatus } from '../../shared/api-client/apiError'
+import { failureMessageKey, generalFailureKey, knownCode } from './failureMessage'
 import type { FocusTarget } from './focusTarget'
 import { isBlankEmail } from './inviteInput'
 import {
@@ -54,7 +55,7 @@ import {
   type PagerDirection,
 } from '../../shared/paging/paging'
 import { runAfterModalClosed } from '../../shared/modal/afterModalClosed'
-import type { InvitationText } from './useInvitationText'
+import type { FeatureText } from '../../shared/i18n/useFeatureText'
 
 /** 一覧の読み込みの状態 */
 export type InvitationLoadState = 'loading' | 'loaded' | 'failed'
@@ -104,7 +105,7 @@ function message(key: string): FailureNotice {
 }
 
 function isUnauthorized(error: unknown): boolean {
-  return failureStatus(error) === UNAUTHORIZED
+  return responseStatus(error) === UNAUTHORIZED
 }
 
 /**
@@ -116,7 +117,7 @@ function isUnauthorized(error: unknown): boolean {
  */
 export function useInvitationAdmin(
   api: InvitationApi,
-  t: InvitationText,
+  t: FeatureText,
   language: InvitationLanguage,
 ) {
   const toast = useToast()

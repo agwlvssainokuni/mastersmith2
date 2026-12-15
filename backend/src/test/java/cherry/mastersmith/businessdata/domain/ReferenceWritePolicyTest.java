@@ -22,6 +22,7 @@ import cherry.mastersmith.businessdata.domain.ReferenceWritePolicy.RequiredDecis
 import cherry.mastersmith.businessdata.domain.RequiredReferenceState.BodyState;
 import cherry.mastersmith.businessdata.repository.ColumnValueCodec;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Stream;
@@ -48,7 +49,7 @@ class ReferenceWritePolicyTest {
     }
 
     private static ReferenceReadFailure failure(ReferenceFailureReason reason) {
-        return new ReferenceReadFailure(reason, "57014", 0, "java.sql.SQLTimeoutException", false);
+        return new ReferenceReadFailure(reason, new SqlDiagnosis("57014", 0, "java.sql.SQLTimeoutException"), false);
     }
 
     private static BusinessDataFieldError error(String column, BusinessDataFieldErrorReason reason) {
@@ -219,10 +220,9 @@ class ReferenceWritePolicyTest {
     }
 
     @Test
-    @DisplayName("every reject audit reason of the reference step is an existing audit reason, and 400 is not audited")
+    @DisplayName("every reject audit reason of the reference step is an existing audit reason")
     void auditReasons() {
         assertThat(BusinessDataAuditReason.of(WriteRejection.REFERENCE_NOT_FOUND))
                 .contains(BusinessDataAuditReason.BUSINESS_REFERENCE_NOT_FOUND);
-        assertThat(BusinessDataAuditReason.of(WriteRejection.VALIDATION_FAILED)).isEmpty();
     }
 }

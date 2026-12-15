@@ -72,16 +72,12 @@ class AuditRoleEventFactoryTest {
     }
 
     @Test
-    @DisplayName("the added type and reason names are at most 32 characters (BR11.9)")
-    void namesFitTheColumns() {
+    @DisplayName("the role operations add exactly seven ROLE_ event types")
+    void sevenRoleEventTypes() {
+        // 種類と理由の名前が 32 文字以下であることは、すべての種類と理由について AuditEventTest#namesFitIntoTheColumns が確かめる。
         assertThat(Arrays.stream(AuditEventType.values())
                         .filter(type -> type.name().startsWith("ROLE_")))
-                .hasSize(7)
-                .allSatisfy(type -> assertThat(type.name().length()).isLessThanOrEqualTo(32));
-        assertThat(AuditEventType.WORK_ROLE_SWITCHED.name()).hasSizeLessThanOrEqualTo(32);
-        assertThat(AuditFailureReason.PERMISSION_TARGET_NOT_IN_DSL.name()).hasSizeLessThanOrEqualTo(32);
-        assertThat(AuditFailureReason.ROLE_NOT_ASSIGNED.name()).hasSizeLessThanOrEqualTo(32);
-        assertThat(AuditFailureReason.ROLE_TRANSFER_STALE.name()).hasSizeLessThanOrEqualTo(32);
+                .hasSize(7);
     }
 
     @Test

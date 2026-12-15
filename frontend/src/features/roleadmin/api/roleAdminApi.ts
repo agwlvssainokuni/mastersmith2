@@ -26,7 +26,6 @@
 // - 木の応答は {items}（A3）、利用者・グループのロールは配列（A12）、出どころは応答の type を kind に写す（A9）。
 // - 応答・要求の値をコンソール・ブラウザの保存に出さない。
 import { apiRequest } from '../../../shared/api-client/apiClient'
-import { networkError } from '../../../shared/api-client/apiError'
 import {
   INHERITED_FROM_VALUES,
   MAIN_VALUES,
@@ -50,6 +49,16 @@ import {
   type UserCandidate,
   type UserRole,
 } from './types'
+import {
+  isInteger,
+  isNullableBoolean,
+  isNullableString,
+  isObject,
+  jsonInit,
+  mapAll,
+  readJson,
+  required,
+} from '../../../shared/api-client/json'
 
 /** ロールの管理の API の根 */
 export const ROLE_ADMIN_API_ROOT = '/api/admin/roles'
@@ -60,63 +69,12 @@ export const GROUP_LIST_API = '/api/admin/groups'
 /** 利用者の一覧の API（候補） */
 export const USER_LIST_API = '/api/admin/users'
 
-type Json = Readonly<Record<string, unknown>>
-
-function isObject(value: unknown): value is Json {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value)
-}
-
-function isNullableString(value: unknown): value is string | null {
-  return value === null || typeof value === 'string'
-}
-
-function isNullableBoolean(value: unknown): value is boolean | null {
-  return value === null || typeof value === 'boolean'
-}
-
 function isMain(value: unknown): value is MainValue {
   return typeof value === 'string' && (MAIN_VALUES as readonly string[]).includes(value)
 }
 
 function isInheritedFrom(value: unknown): value is InheritedFrom {
   return typeof value === 'string' && (INHERITED_FROM_VALUES as readonly string[]).includes(value)
-}
-
-/** 本文を JSON として読む。読めなければ通信の失敗。 */
-async function readJson(response: Response): Promise<unknown> {
-  try {
-    return (await response.json()) as unknown
-  } catch {
-    throw networkError()
-  }
-}
-
-/** 写した値が undefined（形の違い）なら通信の失敗として投げる。 */
-function required<T>(value: T | undefined): T {
-  if (value === undefined) {
-    throw networkError()
-  }
-  return value
-}
-
-/** 配列の各要素を写す。1つでも形が違えば undefined。 */
-function mapAll<T>(value: unknown, convert: (item: unknown) => T | undefined): T[] | undefined {
-  if (!Array.isArray(value)) {
-    return undefined
-  }
-  const result: T[] = []
-  for (const item of value as unknown[]) {
-    const converted = convert(item)
-    if (converted === undefined) {
-      return undefined
-    }
-    result.push(converted)
-  }
-  return result
 }
 
 /** ロールの道（ID は encodeURIComponent） */
@@ -359,14 +317,6 @@ function toUserCandidate(value: unknown): UserCandidate | undefined {
 
 function toGroupCandidate(value: unknown): GroupCandidate | undefined {
   return toAssignedGroup(value)
-}
-
-function jsonInit(method: string, body: unknown): RequestInit {
-  return {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  }
 }
 
 /** ロールの一覧の1ページを読む（GET /api/admin/roles?page=n）。 */

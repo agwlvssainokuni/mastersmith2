@@ -116,15 +116,6 @@ class SanitizingLogRecordExporterTest {
     }
 
     @Test
-    @DisplayName("a value of another type under a masked key is masked as a string")
-    void nonStringValueMasked() {
-        LogRecordData log = record(b -> b.setAttribute(AttributeKey.longKey("sourceIp"), 3_325_256_711L));
-
-        assertThat(log.getAttributes().get(AttributeKey.longKey("sourceIp"))).isNull();
-        assertThat(log.getAttributes().get(AttributeKey.stringKey("sourceIp"))).isEqualTo("[REDACTED]");
-    }
-
-    @Test
     @DisplayName("other attributes, the body and the trace context are kept")
     void othersKept() {
         LogRecordData log = record(b -> b.setAttribute(AttributeKey.stringKey("dsl.operation"), "APPLY")

@@ -22,7 +22,7 @@ import type { HistoryEntry } from './api/types'
 import { DslHash } from './DslHash'
 import { TimeValue, useDisplayTimeText } from '../../app/display-settings/DisplayTime'
 import type { LoadState } from './loadState'
-import { useDslText } from './useDslText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './DslCommon.css'
 
 export interface DslHistoryTableProps {
@@ -47,7 +47,7 @@ export function DslHistoryTable({
   onDownloadApplied,
   onRetry,
 }: DslHistoryTableProps) {
-  const t = useDslText()
+  const t = useFeatureText()
   const timeText = useDisplayTimeText()
 
   if (loadState === 'loading') {

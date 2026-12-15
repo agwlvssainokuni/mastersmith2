@@ -22,6 +22,7 @@
 import { apiRequest } from '../../shared/api-client/apiClient'
 import { networkError } from '../../shared/api-client/apiError'
 import type { TableRef } from './tablePlaceholderPath'
+import { isObject } from '../../shared/api-client/json'
 
 /** 自分の業務のメニューの API の道 */
 export const NAVIGATION_API = '/api/me/navigation'
@@ -59,10 +60,6 @@ const EMPTY_REASONS: readonly string[] = ['NOT_CONFIGURED', 'NOTHING_VISIBLE']
 export interface NavigationResponse {
   items: readonly NavNode[]
   emptyReason: NavEmptyReason | null
-}
-
-function isObject(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function parseLabel(value: unknown): LocalizedLabel | undefined {

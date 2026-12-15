@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture;
 import cherry.mastersmith.dsl.domain.SortDirection;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -151,13 +152,16 @@ class ValueTypesTest {
     @Test
     @DisplayName("the failure keeps no message and the rule and kind types check their arguments")
     void failureAndRules() {
-        RowQueryFailure failure =
-                new RowQueryFailure(RowQueryFailureReason.TIMEOUT, RowQueryStage.EXECUTE, "57014", 0, "x.Y");
+        RowQueryFailure failure = new RowQueryFailure(
+                RowQueryFailureReason.TIMEOUT, RowQueryStage.EXECUTE, new SqlDiagnosis("57014", 0, "x.Y"));
 
         assertThat(List.of(RowQueryFailure.class.getRecordComponents()))
                 .extracting(java.lang.reflect.RecordComponent::getName)
-                .containsExactly("reason", "stage", "sqlState", "vendorCode", "exceptionClass");
-        assertThat(failure.sqlState()).isEqualTo("57014");
+                .containsExactly("reason", "stage", "diagnosis");
+        assertThat(List.of(SqlDiagnosis.class.getRecordComponents()))
+                .extracting(java.lang.reflect.RecordComponent::getName)
+                .containsExactly("sqlState", "vendorCode", "exceptionClass");
+        assertThat(failure.diagnosis().sqlState()).isEqualTo("57014");
         assertThatThrownBy(() -> new SearchRule(SearchMode.EQUALS, SearchOperatorPolicy.BOOLEAN_CHOICES))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new SearchRule(SearchMode.CHOICE, List.of()))

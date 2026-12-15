@@ -16,18 +16,14 @@
 package cherry.mastersmith.auth.testsupport;
 
 import cherry.mastersmith.auth.service.LoginAttemptBarrier;
+import cherry.mastersmith.common.testsupport.RowLockWaitBarrier;
 import java.time.Duration;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.atomic.AtomicReference;
 import javax.sql.DataSource;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * ロックの状態の行を排他した直後の同時の重なりを確実に作るテストの待ち合わせの口（Intent 260930-user-admin の U3、BR3.6、
@@ -36,20 +32,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * <p>{@link #whileLocked(long, Callable)} で決めた利用者の行を1つ目が排他した直後に、渡した2つ目の操作を別のスレッドで始め、2つ目が
  * ロックの状態の行の排他の待ちに入る（H2 のセッションの一覧で {@code from login_attempt_states ... for update} の文が実行中になる）か
  * 終わるまで待ってから、1つ目を続ける。1つ目を止めておく時間の上限は {@link #HOLD_LIMIT}（排他の待ちの上限 3000 ミリ秒より短い。R-03）。
- * sleep に頼らない。
+ * sleep に頼らない。待ち合わせの仕組みは {@link RowLockWaitBarrier} に置く。
  */
 public class TestLoginAttemptBarrier implements LoginAttemptBarrier {
 
     /** 1つ目を止めておく時間の上限（排他の待ちの上限 3000 ミリ秒より短い）。 */
     public static final Duration HOLD_LIMIT = Duration.ofMillis(2000);
 
-    private final AtomicReference<Armed> armed = new AtomicReference<>();
-
-    private final ExecutorService executor = Executors.newCachedThreadPool();
-
-    private final JdbcTemplate jdbc;
-
-    private volatile Boolean secondDoneAtRelease;
+    private final RowLockWaitBarrier<Long> barrier;
 
     /**
      * 作る。
@@ -57,7 +47,7 @@ public class TestLoginAttemptBarrier implements LoginAttemptBarrier {
      * @param dataSource 内部DB（セッションの一覧を読むため）
      */
     public TestLoginAttemptBarrier(DataSource dataSource) {
-        this.jdbc = new JdbcTemplate(dataSource);
+        this.barrier = new RowLockWaitBarrier<>(dataSource, "%from login_attempt_states%for update%", HOLD_LIMIT);
     }
 
     /**
@@ -69,17 +59,7 @@ public class TestLoginAttemptBarrier implements LoginAttemptBarrier {
      * @return 2つ目の結果
      */
     public <T> CompletableFuture<T> whileLocked(long userId, Callable<T> second) {
-        CompletableFuture<T> result = new CompletableFuture<>();
-        secondDoneAtRelease = null;
-        armed.set(new Armed(userId, () -> {
-            try {
-                result.complete(second.call());
-            } catch (Exception | Error e) {
-                result.completeExceptionally(e);
-            }
-            return null;
-        }));
-        return result;
+        return barrier.arm(userId, second);
     }
 
     /**
@@ -88,48 +68,18 @@ public class TestLoginAttemptBarrier implements LoginAttemptBarrier {
      * @return 終わっていたら真、待ちに入っていたら偽、待ち合わせが起きていなければ null
      */
     public Boolean secondDoneAtRelease() {
-        return secondDoneAtRelease;
+        return barrier.secondDoneAtRelease();
     }
 
     /** 待ち合わせの設定を消す。 */
     public void reset() {
-        armed.set(null);
-        secondDoneAtRelease = null;
+        barrier.reset();
     }
 
     @Override
     public void afterLock(long userId) {
-        Armed current = armed.get();
-        if (current == null || current.userId() != userId || !armed.compareAndSet(current, null)) {
-            return;
-        }
-        Future<?> future = executor.submit(current.action());
-        long deadline = System.nanoTime() + HOLD_LIMIT.toNanos();
-        while (System.nanoTime() < deadline) {
-            if (future.isDone()) {
-                secondDoneAtRelease = true;
-                return;
-            }
-            if (waitingForAttemptRow()) {
-                secondDoneAtRelease = false;
-                return;
-            }
-            Thread.onSpinWait();
-        }
-        throw new IllegalStateException("2つ目の操作が上限の時間のうちにロックの状態の行の排他の待ちに入らなかった（userId=" + userId + "）");
+        barrier.arrive(userId, () -> "2つ目の操作が上限の時間のうちにロックの状態の行の排他の待ちに入らなかった（userId=" + userId + "）");
     }
-
-    private boolean waitingForAttemptRow() {
-        // 絞り込みは引数で渡す（文の中に書くと、この問い合わせ自身の文が絞り込みに当たってしまうため）。自分のセッションは除く。
-        Integer count = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SESSIONS WHERE LOWER(EXECUTING_STATEMENT) LIKE ?"
-                        + " AND SESSION_ID <> SESSION_ID()",
-                Integer.class,
-                "%from login_attempt_states%for update%");
-        return count != null && count > 0;
-    }
-
-    private record Armed(long userId, Callable<?> action) {}
 
     /** テストで差し替える設定。 */
     @TestConfiguration(proxyBeanMethods = false)

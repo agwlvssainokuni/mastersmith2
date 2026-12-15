@@ -18,9 +18,9 @@ package cherry.mastersmith.role.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
-import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
+import cherry.mastersmith.common.testsupport.OperationGateBarrier.Gate;
+import cherry.mastersmith.common.testsupport.OperationGateBarrier.Point;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.role.domain.MainPermission;
 import cherry.mastersmith.role.domain.PermissionTarget;
@@ -33,11 +33,8 @@ import cherry.mastersmith.role.testsupport.RoleApi;
 import cherry.mastersmith.role.testsupport.RoleDslFixture;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.role.testsupport.TestRoleBarrier;
-import cherry.mastersmith.role.testsupport.TestRoleBarrier.Gate;
-import cherry.mastersmith.role.testsupport.TestRoleBarrier.Point;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -45,14 +42,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -62,22 +55,12 @@ import tools.jackson.databind.json.JsonMapper;
  * 要求（入口の {@code ROLE_BUSY}・大きさの {@code PAYLOAD_TOO_LARGE}）の Problem Details が送り手に届くこと、その後の要求が通ることを
  * 確かめる。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AuthApiTestConfig.class, TestRoleBarrier.Config.class})
+@AuthApiSpringBootTest
+@Import(TestRoleBarrier.Config.class)
 class RoleTransferTomcatSwallowIT {
 
     @Autowired
     TestRoleBarrier barrier;
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;
@@ -109,15 +92,6 @@ class RoleTransferTomcatSwallowIT {
         fixtures = new RoleFixtures(jdbc);
         admin = new RoleActors(userAccountService, revocationService, transactionManager, port).admin();
         RoleDslFixture.install(holder, RoleDslFixture.sample());
-    }
-
-    private static Map<String, Object> json(HttpResponse<String> response) {
-        return HttpTestClient.json(response);
-    }
-
-    private static void assertCode(HttpResponse<String> response, int status, String code) {
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
-        assertThat(json(response)).containsEntry("code", code);
     }
 
     private static final int LIMIT = 5_242_880;

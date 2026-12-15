@@ -15,13 +15,13 @@
  */
 //
 // 候補の Modal のテスト（Intent 261004-role-menu の U6 の D17・D18、AC2.2.15・AC2.2.16、計画 13節 Q3: A）。
-// 検索は Enter でも行い打つたびには読まない、上限の 254 コードポイントを超えると送らない、件数を role="status" で伝える、
-// 済み・相手がいない候補は押せず理由を文字で示す、足した後も開いたまま、グループはページ送り。
-import { screen, waitFor, within } from '@testing-library/react'
+// 利用者の検索は Enter でも行い打つたびには読まない、上限の 254 コードポイントを超えると送らない、件数を role="status" で
+// 伝える、閉じる、axe は groupadmin の候補の Modal と同じ形のため、共通のテスト（itBehavesAsUserCandidateDialog）で流す。
+// 済み・相手がいない候補は押せず理由を文字で示す、足した後も開いたまま、グループはページ送り、はここで確かめる。
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { describe, expect, it, vi } from 'vitest'
+import { itBehavesAsUserCandidateDialog } from '../../shared/named-admin/testing/candidateDialogTests'
 import { CandidateDialog, type Candidate, type CandidateDialogProps } from './CandidateDialog'
 import { renderRoleAdmin } from './testing/renderRoleAdmin'
 
@@ -57,39 +57,7 @@ async function renderDialog(props: Partial<CandidateDialogProps> = {}) {
 }
 
 describe('CandidateDialog', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
-  it('searches only on submit (Enter), announcing the result count', async () => {
-    const user = userEvent.setup()
-    const { search } = await renderDialog()
-    const input = screen.getByTestId('roleadmin-candidate-input')
-    await waitFor(() => expect(input).toHaveFocus())
-    await user.type(input, ' 田中 ')
-    expect(search).not.toHaveBeenCalled()
-    await user.keyboard('{Enter}')
-    expect(search).toHaveBeenCalledWith('田中')
-    expect(await screen.findByTestId('roleadmin-candidate-status')).toHaveTextContent(
-      '2 件見つかりました。',
-    )
-  })
-
-  it('does not send search text longer than 254 code points', async () => {
-    const user = userEvent.setup()
-    const { search } = await renderDialog()
-    const input = screen.getByTestId('roleadmin-candidate-input')
-    await user.click(input)
-    await user.paste('あ'.repeat(255))
-    await user.click(screen.getByRole('button', { name: '検索' }))
-    expect(search).not.toHaveBeenCalled()
-    expect(screen.getByText('検索の文字は 254 文字以内で入れてください。')).toBeInTheDocument()
-    await user.clear(input)
-    await user.paste('あ'.repeat(254))
-    await user.click(screen.getByRole('button', { name: '検索' }))
-    expect(search).toHaveBeenCalledTimes(1)
-  })
+  itBehavesAsUserCandidateDialog({ prefix: 'roleadmin', renderDialog })
 
   it('marks taken and suspended candidates in text and disables adding a taken one with a reason', async () => {
     const user = userEvent.setup()
@@ -159,20 +127,5 @@ describe('CandidateDialog', () => {
     expect(screen.getByTestId('roleadmin-candidate-status')).toHaveTextContent(
       '2 / 2ページ（全25件）',
     )
-  })
-
-  it('closes from the close button', async () => {
-    const user = userEvent.setup()
-    const { onClose } = await renderDialog()
-    await user.click(screen.getByTestId('roleadmin-candidate-close'))
-    expect(onClose).toHaveBeenCalledTimes(1)
-  })
-
-  it('has no accessibility violations with results and an error', async () => {
-    const user = userEvent.setup()
-    await renderDialog()
-    await user.type(screen.getByTestId('roleadmin-candidate-input'), 'x{Enter}')
-    await screen.findByTestId('roleadmin-candidate-row-1')
-    expect(await axe(document.body)).toHaveNoViolations()
   })
 })

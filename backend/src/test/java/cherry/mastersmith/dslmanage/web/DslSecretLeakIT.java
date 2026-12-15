@@ -18,33 +18,26 @@ package cherry.mastersmith.dslmanage.web;
 import static cherry.mastersmith.dslmanage.testsupport.DslYaml.column;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.access.testsupport.AdminAccessTestConfig;
+import cherry.mastersmith.access.testsupport.AdminAccessSpringBootTest;
 import cherry.mastersmith.access.testsupport.AdminTestUsers;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.dslmanage.testsupport.DslApi;
 import cherry.mastersmith.dslmanage.testsupport.DslYaml;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.logging.LogLevel;
 import org.springframework.boot.logging.LoggingSystem;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * DSL の誤りの漏えいの防止（Intent 261015-deps-ui-carryover の FR3.1、前の Intent のレビューの dsl-v2 R-05）の結合テスト。
@@ -54,10 +47,7 @@ import org.springframework.test.context.DynamicPropertySource;
  * 出ないことを確かめる。{@code TraceAspect} を外さず、本物の Spring の部品で流す（既存の {@code *SecretLeakIT} と同じ形）。応答の
  * 誤りの一覧に目印が出るのは、投入した本人に誤りの場所を示す決まった振る舞い（BR1.5）で、ここでは確かめない。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import(AdminAccessTestConfig.class)
+@AdminAccessSpringBootTest
 @ExtendWith(OutputCaptureExtension.class)
 class DslSecretLeakIT {
 
@@ -65,14 +55,6 @@ class DslSecretLeakIT {
 
     /** 利用者が書いた値の目印。 */
     private static final String MARKER = "LEAK_MARKER_DSL_5c1e";
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

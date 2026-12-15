@@ -18,8 +18,7 @@ package cherry.mastersmith.auth.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.domain.RefreshToken;
-import cherry.mastersmith.common.testsupport.TestDatabase;
-import java.nio.file.Path;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
@@ -37,29 +36,17 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** リフレッシュトークンの DB アクセスの結合テスト（ハッシュでの探索、条件付きの無効化、件数ごとの削除）。 */
-@SpringBootTest
+@InternalDbSpringBootTest
 class RefreshTokenRepositoryIT {
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private static final Instant NOW = Instant.parse("2026-09-22T00:00:00Z");
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     RefreshTokenRepository repository;

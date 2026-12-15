@@ -21,7 +21,7 @@
 // S6 に置き換わることを確かめる（U4 の FC 6.2・R-03、AC2.2.1・AC2.2.4）。偽物の API は ApiClient を通らず、
 // 更新も登録していないため、読み直しは何もしない（FS 8節）。
 import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { fakeProvider } from '../../app/testing/renderWithProviders'
@@ -32,23 +32,12 @@ import { DslAdminPage } from './DslAdminPage'
 import { registration } from './registration'
 import { errorItems, historyOf, previewOf, previewRef, statusOf } from './testing/fixtures'
 import { renderDsl } from './testing/renderDsl'
+import { problemJsonResponse } from '../../shared/testing/apiResponses'
+import { deferred } from '../../shared/testing/deferred'
 
 /** Problem Details の失敗（ApiClient と同じ形の値） */
 async function failure(status: number, body: Record<string, unknown> = {}): Promise<never> {
-  throw await toApiError(
-    new Response(JSON.stringify({ status, ...body }), {
-      status,
-      headers: { 'Content-Type': 'application/problem+json' },
-    }),
-  )
-}
-
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  const promise = new Promise<T>((res) => {
-    resolve = res
-  })
-  return { promise, resolve }
+  throw await toApiError(problemJsonResponse({ status, ...body }, status))
 }
 
 function fakeApi(overrides: Partial<DslApi> = {}) {
@@ -594,27 +583,30 @@ describe('DslAdminPage', () => {
     expect(screen.queryByTestId('dsl-alert')).not.toBeInTheDocument()
   })
 
-  it('shows the forbidden view when the server answers 403 ACCESS_DENIED', async () => {
-    const api = fakeApi({ getStatus: vi.fn(() => failure(403, { code: 'ACCESS_DENIED' })) })
-    renderInShell(api)
-
-    await expectForbiddenView()
-    expect(api.getStatus).toHaveBeenCalledTimes(1)
-  })
-
-  it('closes the open confirmation and shows the forbidden view when an operation answers 403', async () => {
-    const api = fakeApi({
-      applyPreview: vi.fn<DslApi['applyPreview']>(() => failure(403, { code: 'ACCESS_DENIED' })),
-    })
+  // 読み込みと操作で、403 ACCESS_DENIED を返す API の関数と、そこまでの操作だけが違う。
+  it.each([
+    {
+      when: 'the status read answers',
+      method: 'getStatus' as const,
+      act: async () => {},
+    },
+    {
+      when: 'applying answers (closing the open confirmation)',
+      method: 'applyPreview' as const,
+      act: async (user: UserEvent) => {
+        await shown()
+        await user.click(screen.getByTestId('dsl-preview-apply'))
+        const dialog = screen.getByRole('dialog')
+        await user.click(within(dialog).getByRole('button', { name: '適用する' }))
+      },
+    },
+  ])('shows the forbidden view when $when 403 ACCESS_DENIED', async ({ method, act }) => {
+    const api = fakeApi({ [method]: vi.fn(() => failure(403, { code: 'ACCESS_DENIED' })) })
     const { user } = renderInShell(api)
-    await shown()
-
-    await user.click(screen.getByTestId('dsl-preview-apply'))
-    const dialog = screen.getByRole('dialog')
-    await user.click(within(dialog).getByRole('button', { name: '適用する' }))
+    await act(user)
 
     await expectForbiddenView()
-    expect(api.applyPreview).toHaveBeenCalledTimes(1)
+    expect(api[method]).toHaveBeenCalledTimes(1)
     // 権限が無いときは状態とプレビューを読み直さない（今の扱いのまま）。
     expect(api.getStatus).toHaveBeenCalledTimes(1)
     expect(api.getPreview).toHaveBeenCalledTimes(1)

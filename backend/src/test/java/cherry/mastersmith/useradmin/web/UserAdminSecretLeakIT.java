@@ -58,15 +58,17 @@ import org.springframework.transaction.PlatformTransactionManager;
  * 利用者の一覧と氏名・言語の変更で、個人に関する値と秘密が漏れないことの結合テスト（Intent 260930-user-admin の U3、AC1.1.6、
  * NFR3.1〜NFR3.4、BR7.4・BR7.5、team.md の「利用者の管理の漏えい」）。
  *
- * <p>1つの Spring の文脈の中で、{@code cherry.mastersmith} のロガーを TRACE（メソッドの呼び出しの追跡が有効）にした場合と、既定の INFO
- * の場合の両方で同じ要求を送り、その間に出た出力のどの行にも、利用者のメールアドレス・氏名・検索の文字・変更した氏名・パスワードの
- * ハッシュ値が無いことを確かめる。ロガーのレベルは Spring Boot の {@link LoggingSystem} で切り替え、終わったら設定の値に戻す
- * （計画 8節の D-10）。値は ASCII の乱数にして、JSON の書き方に左右されずに探せるようにする。前準備（利用者の作成・ログイン）の
- * 出力は確かめの範囲の外。
+ * <p>{@code cherry.mastersmith} のロガーを TRACE（メソッドの呼び出しの追跡が有効）にして要求を送り、その間に出た出力のどの行にも、
+ * 利用者のメールアドレス・氏名・検索の文字・変更した氏名・パスワードのハッシュ値が無いことを確かめる。TRACE の出力は既定の INFO で
+ * 出る行をすべて含み、本体にログの水準で分かれる経路は無いため、INFO の場合は別に流さない。ロガーのレベルは Spring Boot の
+ * {@link LoggingSystem} で切り替え、終わったら設定の値に戻す（計画 8節の D-10）。値は ASCII の乱数にして、JSON の書き方に左右されずに
+ * 探せるようにする。前準備（利用者の作成・ログイン）の出力は確かめの範囲の外。
  *
  * <p>B4（Intent 260930-user-admin の U3 後半）で、5つの操作（成功と拒否）と、5つの操作のそれぞれの行の排他の待ちの上限切れ（別の接続で
  * 行を持ち続ける）を足した。出力のどの行にも、利用者のメールアドレス・氏名・パスワードのハッシュ値・排他されていた行の値（解除の予定の
  * 時刻）・{@code MVStoreException} の文が無く、上限切れの WARN が2行（排他の種類とクラスの名前、code）で同じトレースID になる（SD-5）。
+ * この2行の確かめは、409 {@code USER_ADMIN_BUSY} のログの結び付き（Intent 261004-safety-carryover の FR3.1。変換の境界の WARN
+ * ごとに、同じ traceId の排他の失敗の WARN がちょうど1行）も受け持つ。
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(AuthApiTestConfig.class)
@@ -347,15 +349,6 @@ class UserAdminSecretLeakIT {
     }
 
     @Test
-    @DisplayName("with the default INFO level nothing is traced and nothing personal is written either")
-    void infoLevel(CapturedOutput output) {
-        Run run = run(output);
-
-        assertNoLeak(run);
-        assertThat(lines(run.logs(), "ENTER ")).isEmpty();
-    }
-
-    @Test
     @DisplayName("with TRACE the five operations, rejections and lock timeouts write no personal value nor row value")
     void operationsTraceLevel(CapturedOutput output) throws SQLException {
         loggingSystem.setLogLevel(ROOT_LOGGER, LogLevel.TRACE);
@@ -380,14 +373,5 @@ class UserAdminSecretLeakIT {
         }) {
             assertThat(lines(run.logs(), needle)).as("追跡の行がある: %s", needle).isNotEmpty();
         }
-    }
-
-    @Test
-    @DisplayName("with the default INFO level the five operations and lock timeouts write no personal value either")
-    void operationsInfoLevel(CapturedOutput output) throws SQLException {
-        OpsRun run = runOperations(output);
-
-        assertNoLeak(run);
-        assertThat(lines(run.logs(), "ENTER ")).isEmpty();
     }
 }

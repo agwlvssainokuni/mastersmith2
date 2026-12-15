@@ -23,7 +23,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * ロールの管理と権限の設定の API の要求を組み立てる手伝い（Intent 261004-role-menu の U4、計画の 7.3）。ID は文字列でも受け、整数でない
@@ -34,8 +33,6 @@ public final class RoleApi {
     /** ロールの管理の API の道。 */
     public static final String PATH = "/api/admin/roles";
 
-    private static final JsonMapper MAPPER = JsonMapper.builder().build();
-
     private final HttpTestClient client;
 
     /**
@@ -45,16 +42,6 @@ public final class RoleApi {
      */
     public RoleApi(int port) {
         this.client = new HttpTestClient(port);
-    }
-
-    /**
-     * 本文の JSON を作る。
-     *
-     * @param body 項目
-     * @return JSON
-     */
-    public static String json(Object body) {
-        return MAPPER.writeValueAsString(body);
     }
 
     /**
@@ -95,7 +82,7 @@ public final class RoleApi {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("scope", scope);
         body.put("entries", entries);
-        return json(body);
+        return HttpTestClient.toJson(body);
     }
 
     /**
@@ -118,7 +105,7 @@ public final class RoleApi {
      * @return 応答
      */
     public HttpResponse<String> create(String token, String name, String... headers) {
-        return createJson(token, json(Map.of("name", name)), headers);
+        return createJson(token, HttpTestClient.toJson(Map.of("name", name)), headers);
     }
 
     /**
@@ -153,7 +140,7 @@ public final class RoleApi {
      * @return 応答
      */
     public HttpResponse<String> rename(String token, Object roleId, String name) {
-        return renameJson(token, roleId, json(Map.of("name", name)));
+        return renameJson(token, roleId, HttpTestClient.toJson(Map.of("name", name)));
     }
 
     /**
@@ -265,7 +252,7 @@ public final class RoleApi {
      * @return 応答
      */
     public HttpResponse<String> assignUser(String token, Object roleId, Object userId) {
-        return assignJson(token, roleId, json(Map.of("userId", userId)));
+        return assignJson(token, roleId, HttpTestClient.toJson(Map.of("userId", userId)));
     }
 
     /**
@@ -277,7 +264,7 @@ public final class RoleApi {
      * @return 応答
      */
     public HttpResponse<String> assignGroup(String token, Object roleId, Object groupId) {
-        return assignJson(token, roleId, json(Map.of("groupId", groupId)));
+        return assignJson(token, roleId, HttpTestClient.toJson(Map.of("groupId", groupId)));
     }
 
     /**
@@ -356,7 +343,7 @@ public final class RoleApi {
      * @return 応答
      */
     public HttpResponse<String> switchWorkRole(String token, Object roleId) {
-        return switchWorkRoleJson(token, json(Map.of("roleId", roleId)));
+        return switchWorkRoleJson(token, HttpTestClient.toJson(Map.of("roleId", roleId)));
     }
 
     /**

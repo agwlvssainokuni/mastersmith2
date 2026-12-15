@@ -61,7 +61,6 @@ describe('conversion boundary', () => {
   const originalTz = process.env.TZ
 
   afterEach(() => {
-    vi.restoreAllMocks()
     if (originalTz === undefined) {
       delete process.env.TZ
     } else {

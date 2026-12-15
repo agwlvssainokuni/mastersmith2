@@ -19,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.businessdata.domain.ReferenceWritePolicy.RequiredDecision;
 import cherry.mastersmith.businessdata.domain.RequiredReferenceState.BodyState;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import java.math.BigDecimal;
 import java.util.List;
 import net.jqwik.api.Arbitraries;
@@ -53,7 +54,7 @@ class ReferenceWritePolicyPropertyTest {
     @Provide
     Arbitrary<ReferenceStepOutcome> partials() {
         ReferenceReadFailure failure = new ReferenceReadFailure(
-                ReferenceFailureReason.UNAVAILABLE, "08006", 0, "java.sql.SQLException", false);
+                ReferenceFailureReason.UNAVAILABLE, new SqlDiagnosis("08006", 0, "java.sql.SQLException"), false);
         return Arbitraries.oneOf(
                 Arbitraries.just(new ReferenceStepOutcome.Proceed()),
                 Arbitraries.of("a", "b", "c")

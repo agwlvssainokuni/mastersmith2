@@ -3,7 +3,7 @@ slug: intent-capture
 name: Intent Capture & Framing
 phase: ideation
 execution: ALWAYS
-condition: First stage of every workflow — establishes the initiative's foundation
+condition: First stage of every scope that runs Ideation — establishes the initiative's foundation
 lead_agent: aidlc-product-agent
 support_agents:
   - aidlc-architect-agent
@@ -146,7 +146,7 @@ stage-protocol.md. Include A-D options with X (Other) as final option. Leave
 all [Answer]: tags blank. Follow-up questions continue the same `Q<n>`
 numbering so their source ids remain stable.
 
-Then follow the unified question flow from stage-protocol.md section 3: offer Guide Me / Edit File / Chat modes.
+Then follow the unified question flow from stage-protocol.md section 3.
 
 ### Step 3: Collect and Analyze Answers
 
@@ -194,8 +194,7 @@ Create `<record>/ideation/intent-capture/stakeholder-map.md` containing:
 
 Every stakeholder and communication row carries its source tag in a `Source`
 column. Never invent a stakeholder role, interest, authority, or communication
-requirement. For required but unresolved fields, write
-`Unknown (open question) [assumption]`; omit optional fields.
+requirement.
 
 ### Step 5: Resolve Assumptions
 

@@ -20,9 +20,8 @@ import static cherry.mastersmith.role.testsupport.RoleApi.saveBody;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.domain.MainPermission;
@@ -34,24 +33,18 @@ import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.repository.UserRepository;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
@@ -63,10 +56,7 @@ import org.springframework.transaction.PlatformTransactionManager;
  * R-04）。停止中の管理者は既存のアクセストークンの認証の入口で拒否されるため 401（計画の D-34）。拒否の後はロール・設定・割り当て・作業ロールの
  * 保存の行を読み直し、変わっていないことを確かめる。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import(AuthApiTestConfig.class)
+@AuthApiSpringBootTest
 class RoleAdminAuthorizationApiIT {
 
     /** 20 の口と、管理者のときの成功の状態コード（割り当ての POST は利用者とグループの2行。B6 の受け渡しの3つを含む）。 */
@@ -105,14 +95,6 @@ class RoleAdminAuthorizationApiIT {
         FULL_ROLE_WITHOUT_ADMIN_FLAG,
         ADMIN,
         SUSPENDED_ADMIN
-    }
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
     }
 
     @LocalServerPort
@@ -227,7 +209,8 @@ class RoleAdminAuthorizationApiIT {
                 api.clear(
                         token,
                         roleId,
-                        RoleApi.json(Map.of("targets", List.of(Map.of("schemaName", "SALES", "tableName", "GONE")))));
+                        HttpTestClient.toJson(
+                                Map.of("targets", List.of(Map.of("schemaName", "SALES", "tableName", "GONE")))));
             case ASSIGNMENTS -> api.assignments(token, roleId);
             case ASSIGN_USER -> api.assignUser(token, roleId, freeUser);
             case ASSIGN_GROUP -> api.assignGroup(token, roleId, freeGroup);

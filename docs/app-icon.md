@@ -49,4 +49,4 @@ PNG の一時の置き場はリポジトリの外にします（コミットし�
 | `dist` の素材（`npm run dist:check`） | `public/` のすべてのファイルが `dist` のルートに同じバイト列であり、`index.html` の favicon の `<link>` が `dist` の中のファイルを指す | 4 |
 | WAR の素材（`verifyFaviconInWar`） | `mastersmith.war` の `WEB-INF/classes/static/` に `public/` のすべてのファイルが同じバイト列である | 9 |
 
-素材が欠けると、`/favicon.ico` は 404 ではなく `index.html`（HTML）を 200 で返します（`StaticIconAssetsIT` がこの動きを記録しています）。サーバーは気づかないため、上の `dist` と WAR の検査が必要です。
+素材が欠けると、`/favicon.ico` は 404 ではなく `index.html`（HTML）を 200 で返します（`ExposureIT` の組 `StaticIconAssets` がこの動きを記録しています）。サーバーは気づかないため、上の `dist` と WAR の検査が必要です。

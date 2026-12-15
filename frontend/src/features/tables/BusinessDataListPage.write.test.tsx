@@ -18,8 +18,7 @@
 // D18・D26、AC2.1.1・AC2.2.6・AC2.3.1・AC3.3.9）。data router で描く。
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { BUSINESS_DATA_PATHS } from './businessDataApi'
 import { clearBusinessDataStore } from './businessDataStore'
 import {
@@ -65,12 +64,6 @@ function render(definition: Record<string, unknown>, items = [wireRow('A01'), wi
 const ALL = { operations: ['LIST', 'DETAIL', 'CREATE', 'UPDATE', 'DELETE'], writeConfigured: true }
 
 beforeEach(() => clearBusinessDataStore())
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-  resetDisplayTestState()
-})
-
 describe('BusinessDataListPage writes', () => {
   it('shows the create button only when CREATE is allowed and opens the create screen', async () => {
     const user = userEvent.setup()

@@ -21,15 +21,16 @@
 // - 名前を変える（GroupNameDialog）。メンバーを足す（候補の Modal、閉じ終わった後に読み直す）。メンバーを外す（確かめなし、
 //   成功したらその利用者のロールを読み、このグループのロールのうち無くなったものを知らせに出す。D20）。
 // - 失敗は code と状態だけで文言を選ぶ。403 は骨組みに渡す（D2）。答えは latestLoad の世代で見分ける。
+import { responseStatus } from '../../shared/api-client/apiError'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { runAfterModalClosed } from '../../shared/modal/afterModalClosed'
 import { groupPath, userRolesPath, type GroupAdminApi } from './api/groupAdminApi'
 import type { GroupDetail, GroupRoleRef, Member } from './api/types'
 import type { AddResult, Candidate } from './CandidateDialog'
 import { failureMessageKey, knownCode } from './failureMessage'
-import { createLatestLoad } from './latestLoad'
+import { createLatestLoad } from '../../shared/latest-load/latestLoad'
 import { removedRoles } from './removedRoles'
-import type { GroupAdminText } from './useGroupAdminText'
+import type { FeatureText } from '../../shared/i18n/useFeatureText'
 import { useSlowNotice } from '../../shared/slow-notice/useSlowNotice'
 
 /** 詳細の読み込みの状態 */
@@ -54,18 +55,11 @@ export function parseGroupId(value: string | undefined): number | undefined {
   return Number.isSafeInteger(id) ? id : undefined
 }
 
-function statusOf(error: unknown): number | undefined {
-  const value = error as { kind?: unknown; status?: unknown } | null | undefined
-  return typeof value === 'object' && value !== null && value.kind === 'response'
-    ? (value.status as number | undefined)
-    : undefined
-}
-
 /** フックが受ける口 */
 export interface UseGroupDetailOptions {
   api: GroupAdminApi
   groupId: number | undefined
-  t: GroupAdminText
+  t: FeatureText
   reportForbidden: (error: unknown, apiPath: string) => boolean
 }
 
@@ -109,7 +103,7 @@ export function useGroupDetail({ api, groupId, t, reportForbidden }: UseGroupDet
 
   /** 401・403・GROUP_NOT_FOUND を扱ったら true。 */
   const handledCommonly = useCallback((error: unknown, apiPath: string): boolean => {
-    if (statusOf(error) === 401) {
+    if (responseStatus(error) === 401) {
       setRenameOpen(false)
       setPickerOpen(false)
       return true

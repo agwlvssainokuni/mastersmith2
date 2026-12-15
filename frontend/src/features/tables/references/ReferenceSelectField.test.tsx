@@ -17,40 +17,24 @@
 // REFERENCE の選択のテスト（Intent 261029-reference-lookup-cleanup の U3、D6〜D9、AC1.1.1〜AC1.1.10、R-02）。
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../../app/testing/renderWithProviders'
 import type { ColumnDefinition, ReferenceOption } from '../businessDataTypes'
 import { renderReference } from '../testing/renderReference'
 import {
   SAMPLE_OPTIONS,
   XSS_OPTIONS,
   manyOptions,
+  referenceColumn,
   referenceField,
 } from '../testing/referenceSamples'
 import { ReferenceSelectField, type ReferenceSelectFieldProps } from './ReferenceSelectField'
-
-afterEach(() => resetDisplayTestState())
 
 function column(
   options: readonly ReferenceOption[] = SAMPLE_OPTIONS,
   overrides: Partial<ColumnDefinition> = {},
 ): ColumnDefinition {
-  return {
-    column: 'customer',
-    displayName: { ja: '顧客', en: 'Customer' },
-    valueType: 'STRING',
-    listFormat: null,
-    width: null,
-    editableOnCreate: true,
-    editableOnUpdate: true,
-    masked: false,
-    formPart: 'select',
-    required: false,
-    nullable: true,
-    reference: referenceField({ options }),
-    ...overrides,
-  }
+  return referenceColumn({ reference: referenceField({ options }), ...overrides })
 }
 
 function renderField(overrides: Partial<ReferenceSelectFieldProps> = {}) {
@@ -176,17 +160,23 @@ describe('ReferenceSelectField', () => {
     expect(props.onChange).toHaveBeenLastCalledWith('V002')
   })
 
-  it('has no accessibility violations for select and 200 radios', async () => {
-    const first = renderField()
-    await screen.findByRole('combobox')
-    expect(await axe(first.view.container)).toHaveNoViolations()
-    first.view.unmount()
-    const second = renderField({
-      column: column(manyOptions(200), { formPart: 'radio' }),
-      value: 'V010',
-    })
-    await screen.findAllByRole('radio')
-    expect(await axe(second.view.container)).toHaveNoViolations()
+  // 選択・200 のラジオ・NULL を許さない項目の必須の形（直しの Bolt B7）を、部品ごとに1か所で検査する。
+  it.each<[string, Partial<ReferenceSelectFieldProps>, 'combobox' | 'radio']>([
+    ['for select', {}, 'combobox'],
+    [
+      'for 200 radios',
+      { column: column(manyOptions(200), { formPart: 'radio' }), value: 'V010' },
+      'radio',
+    ],
+    [
+      'in the required form',
+      { column: column(SAMPLE_OPTIONS, { nullable: false, required: false }), value: 'C001' },
+      'combobox',
+    ],
+  ])('has no accessibility violations %s', async (_name, overrides, role) => {
+    const { view } = renderField(overrides)
+    await screen.findAllByRole(role)
+    expect(await axe(view.container)).toHaveNoViolations()
   })
 })
 
@@ -215,11 +205,5 @@ describe('ReferenceSelectField for a NOT NULL column without the REQUIRED rule',
     const select = await screen.findByRole('combobox', { name: '顧客' })
     expect(select).not.toHaveAttribute('aria-required')
     expect(within(select).getByRole('option', { name: '（選ばない）' })).toBeInTheDocument()
-  })
-
-  it('has no accessibility violations in the required form', async () => {
-    const { view } = renderField({ column: notNull(), value: 'C001' })
-    await screen.findByRole('combobox')
-    expect(await axe(view.container)).toHaveNoViolations()
   })
 })

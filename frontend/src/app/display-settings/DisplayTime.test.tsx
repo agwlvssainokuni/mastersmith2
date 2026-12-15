@@ -13,17 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import * as timeZone from '../../shared/format/timeZone'
 import { deferred } from '../testing/frameTestSupport'
-import {
-  fakeProvider,
-  renderWithProviders,
-  resetDisplayTestState,
-} from '../testing/renderWithProviders'
+import { fakeProvider, renderWithProviders } from '../testing/renderWithProviders'
 import { DisplayTime, TimeValue, useDisplayTimeText } from './DisplayTime'
 import { DisplayTimeZoneErrorBar } from './DisplayTimeZoneErrorBar'
 import {
@@ -31,12 +27,6 @@ import {
   useDisplayTimeZoneActions,
   type DisplayTimeZoneActions,
 } from './DisplayTimeZoneProvider'
-
-afterEach(() => {
-  resetDisplayTestState()
-  vi.restoreAllMocks()
-})
-
 const ISO = '2026-09-24T01:15:30Z'
 
 describe('DisplayTime', () => {
@@ -76,7 +66,6 @@ describe('DisplayTime', () => {
       </>,
     )
 
-    expect(spy.mock.calls.length).toBeLessThanOrEqual(3 + 1)
     expect(spy).toHaveBeenCalledTimes(3)
   })
 
@@ -218,11 +207,6 @@ describe('DisplayTime with the real provider', () => {
     )
 
     expect(await screen.findByText('2026-09-23 21:15 -04:00')).toBeInTheDocument()
-  })
-
-  it('reads as plain render without a provider placed by the test helper', () => {
-    render(<p>none</p>)
-    expect(screen.getByText('none')).toBeInTheDocument()
   })
 })
 

@@ -16,15 +16,10 @@
 //
 // ホームのカード 1 枚のテスト（Intent 261102-timezone-ui-polish の U5、D17・D21・D29）。
 import { screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
-import { renderWithProviders, resetDisplayTestState } from '../testing/renderWithProviders'
+import { renderWithProviders } from '../testing/renderWithProviders'
 import { HomeCard } from './HomeCard'
-
-afterEach(() => {
-  resetDisplayTestState()
-})
-
 describe('HomeCard', () => {
   it('is one link whose name is the label, with a decorative icon', () => {
     renderWithProviders(

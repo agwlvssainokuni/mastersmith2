@@ -22,11 +22,10 @@ import cherry.mastersmith.auth.domain.AuthProblemTypes;
 import cherry.mastersmith.auth.domain.ClientInfo;
 import cherry.mastersmith.auth.repository.LoginAttemptStateRepository;
 import cherry.mastersmith.common.error.domain.BusinessException;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.user.domain.Password;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -44,12 +43,8 @@ import java.util.concurrent.locks.LockSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -58,20 +53,12 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p>ロックの状態の行が無い利用者の同時の初めてのログインが、内部の失敗（500）にならないことも確かめる（260924-followup-fixes の
  * FR2）。同時の本数（10）より多いスレッドを用意し、監査の2本目を含めても接続プールの上限（30）の内側に収める。
  */
-@SpringBootTest(properties = "mastersmith.auth.password.bcrypt-cost=4")
+@InternalDbSpringBootTest(properties = InternalDbSpringBootTest.FAST_BCRYPT)
 class LoginConcurrencyIT {
 
     private static final String PASSWORD = "正しいパスワード-1234";
 
     private static final ClientInfo CLIENT = new ClientInfo("127.0.0.1", "IT", null);
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     LoginService loginService;

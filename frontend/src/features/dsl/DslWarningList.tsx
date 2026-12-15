@@ -19,7 +19,7 @@
 // 内容（message）はサーバーが表示言語で返した文言をそのまま文字として示す。
 import { Icon } from 'make-you-chic-ui'
 import type { DslWarning, WarningKind } from './api/types'
-import { useDslText } from './useDslText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './DslCommon.css'
 import './DslWarningList.css'
 
@@ -49,7 +49,7 @@ export const NOT_COMPARED_KINDS: ReadonlySet<WarningKind> = new Set([
 
 /** 照合の警告の一覧 */
 export function DslWarningList({ warnings }: DslWarningListProps) {
-  const t = useDslText()
+  const t = useFeatureText()
   if (warnings.length === 0) {
     return (
       <p className="dsl-muted" data-testid="dsl-warning-none">

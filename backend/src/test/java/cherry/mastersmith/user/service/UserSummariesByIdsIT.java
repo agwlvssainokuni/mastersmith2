@@ -18,14 +18,13 @@ package cherry.mastersmith.user.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.testsupport.SqlStatementCounter;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.user.domain.FontSize;
 import cherry.mastersmith.user.domain.Language;
 import cherry.mastersmith.user.domain.Preferences;
 import cherry.mastersmith.user.domain.Theme;
 import cherry.mastersmith.user.domain.User;
 import cherry.mastersmith.user.repository.UserRepository;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -34,29 +33,17 @@ import java.util.UUID;
 import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 利用者の要約を ID の集合でまとめて読む口（Intent 261004-role-menu の U3、{@code findSummariesByIds}、BR9.1・NFR1.6、
  * {@code performance-design.md} 1節）の結合テスト。
  */
-@SpringBootTest(
+@InternalDbSpringBootTest(
         properties = "spring.jpa.properties.hibernate.session_factory.statement_inspector="
                 + "cherry.mastersmith.auth.testsupport.SqlStatementCounter")
 class UserSummariesByIdsIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     UserAccountService service;

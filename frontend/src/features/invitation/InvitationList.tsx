@@ -30,7 +30,7 @@ import type { Invitation, InvitationPage } from './api/types'
 import { resolveFocusTarget, type FocusTarget } from './focusTarget'
 import { PAGE_SIZE, pageRange, type PagerDirection } from '../../shared/paging/paging'
 import type { InvitationLoadState } from './useInvitationAdmin'
-import { useInvitationText } from './useInvitationText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './InvitationList.css'
 
 export interface InvitationListProps {
@@ -84,7 +84,7 @@ export function InvitationList({
   onPageChange,
   onFocusApplied,
 }: InvitationListProps) {
-  const t = useInvitationText()
+  const t = useFeatureText()
   const headingId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const emptyRef = useRef<HTMLParagraphElement>(null)

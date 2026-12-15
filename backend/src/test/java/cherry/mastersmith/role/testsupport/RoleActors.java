@@ -21,13 +21,8 @@ import cherry.mastersmith.auth.testsupport.TestUserSuspension;
 import cherry.mastersmith.role.domain.MainPermission;
 import cherry.mastersmith.role.domain.PermissionTarget;
 import cherry.mastersmith.role.domain.PermissionValues;
-import cherry.mastersmith.user.domain.FontSize;
-import cherry.mastersmith.user.domain.Language;
-import cherry.mastersmith.user.domain.Password;
-import cherry.mastersmith.user.domain.Theme;
-import cherry.mastersmith.user.service.CreateUserResult;
-import cherry.mastersmith.user.service.NewUser;
 import cherry.mastersmith.user.service.UserAccountService;
+import cherry.mastersmith.user.testsupport.TestUserAccounts;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -37,6 +32,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * ロールの管理の API の結合テストの主体（管理者・管理者の印を持たない利用者・停止中の管理者、B5 で足した「要る権限だけを欠く利用者」）を作る
  * 手伝い（Intent 261004-role-menu の U4、計画の 7.3・8.3）。利用者は本番の作成の口で作り、メールアドレスは予約のドメイン（{@code example.com}）だけ、氏名は
  * 明らかな見本の値にする。
+ *
+ * <p>グループの管理の API の結合テストも、この主体を使う（もとの {@code group/testsupport/GroupActors} は、このクラスの一部と同じ
+ * だったため1つにした）。
  */
 public final class RoleActors {
 
@@ -171,12 +169,7 @@ public final class RoleActors {
 
     private Actor create(String label, String displayName, boolean admin) {
         String email = label + "-" + UUID.randomUUID() + "@example.com";
-        CreateUserResult result = userAccountService.createUser(
-                new NewUser(email, displayName, new Password(PASSWORD), Language.JA, Theme.SYSTEM, FontSize.MD, admin));
-        if (result instanceof CreateUserResult.Created created) {
-            return new Actor(created.userId(), email, null);
-        }
-        throw new IllegalStateException("利用者を作れませんでした: " + result.getClass().getSimpleName());
+        return new Actor(TestUserAccounts.create(userAccountService, email, displayName, PASSWORD, admin), email, null);
     }
 
     private Actor login(Actor actor) {

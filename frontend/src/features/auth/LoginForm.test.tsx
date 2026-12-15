@@ -17,10 +17,11 @@
 // ログインのフォームのテスト（BR8.2、BR8.8、NFR4.3、NFR8.1）。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { handOffToLogin, takeLoginHandoff } from '../../app/login-handoff/loginHandoff'
 import { renderWithProviders, resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { deferred } from '../../shared/testing/deferred'
 import { resetApiClient } from '../../shared/api-client/apiClient'
 import * as authApi from './authApi'
 import { resetAuthSession } from './authSession'
@@ -40,6 +41,9 @@ const tokens = {
   },
 }
 
+/** 登録の完了から受け渡すメールアドレス */
+const HANDED_OFF_EMAIL = 'display-leak-check@example.com'
+
 function render(languages: readonly string[] = ['ja-JP']) {
   return renderWithProviders(<LoginForm />, { registrations: [registration], languages })
 }
@@ -47,10 +51,6 @@ function render(languages: readonly string[] = ['ja-JP']) {
 beforeEach(() => {
   resetAuthSession()
   resetApiClient()
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 describe('LoginForm', () => {
@@ -87,7 +87,11 @@ describe('LoginForm', () => {
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/'))
   })
 
-  it('shows one message for every authentication failure and empties the password field', async () => {
+  // 画面に届く入力は、誤ったパスワードもロックされた利用者も同じ 401 の AUTHENTICATION_FAILED（ロックの区別はサーバーの側）。
+  it.each([
+    { name: 'a wrong password', email: 'user@example.com', password: 'まちがい' },
+    { name: 'a locked account', email: 'locked@example.com', password: '正しいパスワード' },
+  ])('shows one message for $name and empties the password field', async ({ email, password }) => {
     vi.spyOn(authApi, 'requestLogin').mockRejectedValue({
       kind: 'response',
       status: 401,
@@ -95,31 +99,17 @@ describe('LoginForm', () => {
     })
     render()
 
-    await userEvent.type(screen.getByTestId('login-form-email-input'), 'user@example.com')
-    await userEvent.type(screen.getByTestId('login-form-password-input'), 'まちがい')
+    await userEvent.type(screen.getByTestId('login-form-email-input'), email)
+    await userEvent.type(screen.getByTestId('login-form-password-input'), password)
     await userEvent.click(screen.getByTestId('login-form-submit-button'))
 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('メールアドレスまたはパスワードが正しくありません')
     expect(screen.getByTestId('login-form-error-alert')).toBeInTheDocument()
-    expect(screen.getByTestId('login-form-password-input')).toHaveValue('')
-  })
-
-  it('shows the same message when the account is locked', async () => {
-    vi.spyOn(authApi, 'requestLogin').mockRejectedValue({
-      kind: 'response',
-      status: 401,
-      code: 'AUTHENTICATION_FAILED',
-    })
-    render()
-
-    await userEvent.type(screen.getByTestId('login-form-email-input'), 'locked@example.com')
-    await userEvent.type(screen.getByTestId('login-form-password-input'), '正しいパスワード')
-    await userEvent.click(screen.getByTestId('login-form-submit-button'))
-
-    expect(await screen.findByTestId('login-form-error-text')).toHaveTextContent(
+    expect(screen.getByTestId('login-form-error-text')).toHaveTextContent(
       'メールアドレスまたはパスワードが正しくありません',
     )
+    expect(screen.getByTestId('login-form-password-input')).toHaveValue('')
   })
 
   it('shows a general message when the connection fails', async () => {
@@ -136,12 +126,8 @@ describe('LoginForm', () => {
   })
 
   it('disables the button while the request is running', async () => {
-    let resolveLogin: (value: typeof tokens) => void = () => {}
-    vi.spyOn(authApi, 'requestLogin').mockReturnValue(
-      new Promise<typeof tokens>((resolve) => {
-        resolveLogin = resolve
-      }),
-    )
+    const answer = deferred<typeof tokens>()
+    vi.spyOn(authApi, 'requestLogin').mockReturnValue(answer.promise)
     render()
 
     await userEvent.type(screen.getByTestId('login-form-email-input'), 'user@example.com')
@@ -149,7 +135,7 @@ describe('LoginForm', () => {
     await userEvent.click(screen.getByTestId('login-form-submit-button'))
 
     await waitFor(() => expect(screen.getByTestId('login-form-submit-button')).toBeDisabled())
-    resolveLogin(tokens)
+    answer.resolve(tokens)
     await waitFor(() => expect(screen.getByTestId('login-form-submit-button')).toBeEnabled())
   })
 
@@ -162,20 +148,20 @@ describe('LoginForm', () => {
     expect(screen.getByTestId('login-form-submit-button')).toHaveTextContent('Log in')
   })
 
-  it('has no accessibility violations', async () => {
+  it.each([
+    { state: 'without a notice', handOff: false },
+    { state: 'with the registration notice', handOff: true },
+  ])('has no accessibility violations $state', async ({ handOff }) => {
+    if (handOff) {
+      handOffToLogin(HANDED_OFF_EMAIL)
+    }
     const { container } = render()
 
     expect(await axe(container)).toHaveNoViolations()
   })
 
   describe('after the registration is completed', () => {
-    const EMAIL = 'display-leak-check@example.com'
-
     beforeEach(() => {
-      resetDisplayTestState()
-    })
-
-    afterEach(() => {
       resetDisplayTestState()
     })
 
@@ -191,18 +177,18 @@ describe('LoginForm', () => {
     }
 
     it('shows the notice and fills in the handed-off email address', () => {
-      handOffToLogin(EMAIL)
+      handOffToLogin(HANDED_OFF_EMAIL)
       render()
 
       expect(screen.getByTestId('login-form-registered-alert')).toHaveTextContent(
         '登録が完了しました。設定したパスワードでログインしてください。',
       )
-      expect(screen.getByTestId('login-form-email-input')).toHaveValue(EMAIL)
+      expect(screen.getByTestId('login-form-email-input')).toHaveValue(HANDED_OFF_EMAIL)
       expect(takeLoginHandoff()).toBeNull()
     })
 
     it('does not show the notice on the second display or without a hand-off', () => {
-      handOffToLogin(EMAIL)
+      handOffToLogin(HANDED_OFF_EMAIL)
       const first = render()
       first.unmount()
 
@@ -212,7 +198,7 @@ describe('LoginForm', () => {
     })
 
     it('shows the notice in English for the English screen', () => {
-      handOffToLogin(EMAIL)
+      handOffToLogin(HANDED_OFF_EMAIL)
       render(['en-US'])
 
       expect(screen.getByTestId('login-form-registered-alert')).toHaveTextContent(
@@ -221,19 +207,12 @@ describe('LoginForm', () => {
     })
 
     it('puts the email address neither in the URL nor in the browser storage', () => {
-      handOffToLogin(EMAIL)
+      handOffToLogin(HANDED_OFF_EMAIL)
       render()
 
-      expect(window.location.href).not.toContain(EMAIL)
-      expect(window.location.href).not.toContain(encodeURIComponent(EMAIL))
-      expect(storedValues()).not.toContain(EMAIL)
-    })
-
-    it('has no accessibility violations with the notice', async () => {
-      handOffToLogin(EMAIL)
-      const { container } = render()
-
-      expect(await axe(container)).toHaveNoViolations()
+      expect(window.location.href).not.toContain(HANDED_OFF_EMAIL)
+      expect(window.location.href).not.toContain(encodeURIComponent(HANDED_OFF_EMAIL))
+      expect(storedValues()).not.toContain(HANDED_OFF_EMAIL)
     })
   })
 })

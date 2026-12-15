@@ -28,7 +28,6 @@ import cherry.mastersmith.targetdb.domain.DatabaseProduct;
 import cherry.mastersmith.targetdb.testsupport.ContainerRuntimeCheck;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,16 +35,16 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * 適用中の DSL に無い名前（スキーマ・テーブル・並べ替えの列・検索の列・主キーの列）を送った読み取りの要求は、対象DB に一度も届かずに
  * 拒否される（Intent 261025-deps-perf-carryover の FR3.7 R-02。前の Intent のコードのレビューで「認可の表に、DSL に無い名前の確かめが
- * 無い」と指摘された欠けを足す。本番のコードは変えず、既に正しい動作を確かめる）。3種類の対象DB で流す。
+ * 無い」と指摘された欠けを足す。本番のコードは変えず、既に正しい動作を確かめる）。名前の照合と DSL の有無の判定は対象DB の接続を借りる前
+ * （SQL を組み立てる前）に終わり、製品に依らないため PostgreSQL だけで流す。
  *
  * <ul>
  *   <li>DSL に無いスキーマ・テーブル: 404 {@code BUSINESS_TABLE_NOT_FOUND}（3本の API のすべて）
@@ -74,7 +73,7 @@ class BusinessDataUnknownNamesIT {
             "../item",
             "ITEM ");
 
-    /** DB の種類ごとの環境。 */
+    /** 環境（DSL を適用したアプリと、適用していないアプリ）。 */
     private record Env(
             BusinessDataSampleSchema sample,
             BusinessDataTestApp app,
@@ -82,40 +81,34 @@ class BusinessDataUnknownNamesIT {
             BusinessDataTestApp noDslApp,
             Actor noDslMember) {}
 
-    private final Map<DatabaseProduct, Env> envs = new EnumMap<>(DatabaseProduct.class);
+    private Env env;
 
     @BeforeAll
     void start(@TempDir Path dir) {
-        for (DatabaseProduct product : DatabaseProduct.values()) {
-            BusinessDataSampleSchema sample = new BusinessDataSampleSchema(product);
-            sample.start();
-            BusinessDataTestApp app =
-                    BusinessDataTestApp.start(dir.resolve(product.name() + "-main"), sample.target(), new Class<?>[] {
-                        CountingDataSourceConfig.class
-                    });
-            app.installDsl(sample.model());
-            BusinessDataTestApp noDslApp =
-                    BusinessDataTestApp.start(dir.resolve(product.name() + "-nodsl"), sample.target());
-            envs.put(
-                    product,
-                    new Env(
-                            sample,
-                            app,
-                            app.reader(sample.settings(MainPermission.READ)),
-                            noDslApp,
-                            noDslApp.reader(sample.settings(MainPermission.READ))));
-        }
+        BusinessDataSampleSchema sample = new BusinessDataSampleSchema(DatabaseProduct.POSTGRESQL);
+        sample.start();
+        BusinessDataTestApp app = BusinessDataTestApp.start(
+                dir.resolve("main"), sample.target(), new Class<?>[] {CountingDataSourceConfig.class});
+        app.installDsl(sample.model());
+        BusinessDataTestApp noDslApp = BusinessDataTestApp.start(dir.resolve("nodsl"), sample.target());
+        env = new Env(
+                sample,
+                app,
+                app.reader(sample.settings(MainPermission.READ)),
+                noDslApp,
+                noDslApp.reader(sample.settings(MainPermission.READ)));
     }
 
     @AfterAll
     void stop() {
-        for (Env env : envs.values()) {
-            try {
-                env.noDslApp().close();
-                env.app().close();
-            } finally {
-                env.sample().stop();
-            }
+        if (env == null) {
+            return;
+        }
+        try {
+            env.noDslApp().close();
+            env.app().close();
+        } finally {
+            env.sample().stop();
         }
     }
 
@@ -149,12 +142,10 @@ class BusinessDataUnknownNamesIT {
         }
     }
 
-    @ParameterizedTest(name = "{0}")
-    @EnumSource(DatabaseProduct.class)
+    @Test
     @DisplayName("names outside the applied DSL are 404 or 400 and never reach the target database: a schema, a table,"
             + " a sort column, a search column and a key column")
-    void unknownNamesAreRejectedBeforeTheTargetDatabase(DatabaseProduct product) {
-        Env env = envs.get(product);
+    void unknownNamesAreRejectedBeforeTheTargetDatabase() {
         String schema = env.sample().schema();
         CountingDataSource counter = target(env.app());
         counter.reset();
@@ -201,12 +192,9 @@ class BusinessDataUnknownNamesIT {
         assertThat(counter.borrows()).as("正しい要求では借りる（数える部品が働いている）").isEqualTo(1);
     }
 
-    @ParameterizedTest(name = "{0}")
-    @EnumSource(DatabaseProduct.class)
+    @Test
     @DisplayName("without an applied DSL every read API is 404 DSL_NOT_APPLIED whatever the names are")
-    void noDslIsRejected(DatabaseProduct product) {
-        Env env = envs.get(product);
-
+    void noDslIsRejected() {
         for (String name : List.of(BusinessDataSampleSchema.ITEM, "no'such;table")) {
             assertProblems(
                     threeApis(env.noDslApp(), env.noDslMember(), env.sample().schema(), name),

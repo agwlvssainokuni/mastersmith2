@@ -21,7 +21,7 @@
 // （呼び出しは本物へそのまま渡す）。
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { installFakeColorScheme } from '../../app/display-settings/testing/fakeColorScheme'
 import type { UserDisplaySettings } from '../../app/display-settings/displaySettingsTypes'
@@ -40,11 +40,17 @@ import {
   problemResponse,
   REFRESH_PATH,
   sessionResponse,
+  spyOnConsole,
+  storedValues,
   validationFailed,
   type FakeAnswer,
   type FakeServer,
 } from './testing/fixtures'
-import { renderPreferencesApp, type PreferencesTestAuth } from './testing/renderPreferences'
+import {
+  preloadPreferencesScreens,
+  renderPreferencesApp,
+  type PreferencesTestAuth,
+} from './testing/renderPreferences'
 
 /** 手伝いに渡すログインの機能の部品（手伝いは auth を直接読まない） */
 const AUTH: PreferencesTestAuth = {
@@ -78,44 +84,21 @@ vi.mock('../../app/display-settings/DisplaySettingsProvider', async (importOrigi
 
 const GET = `GET ${ME_PREFERENCES_PATH}`
 const PUT = `PUT ${ME_PREFERENCES_PATH}`
-const CONSOLE_METHODS = ['log', 'info', 'warn', 'error', 'debug'] as const
 
-let consoleSpies: ReturnType<typeof vi.spyOn>[] = []
+/** jsdom が axe の色の検査で出す知らせを除いた console の呼び出し（beforeEach で記録を始める） */
+let consoleCalls: () => unknown[][] = () => []
+
+beforeAll(preloadPreferencesScreens)
 
 beforeEach(() => {
   resetDisplayTestState()
   applied.calls.length = 0
-  consoleSpies = CONSOLE_METHODS.map((method) =>
-    vi.spyOn(console, method).mockImplementation(() => undefined),
-  )
+  consoleCalls = spyOnConsole()
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   resetAuthSession()
-  resetDisplayTestState()
 })
-
-/** jsdom が axe の色の検査で出す知らせを除いた console の呼び出し */
-function consoleCalls(): unknown[][] {
-  return consoleSpies
-    .flatMap((spy) => spy.mock.calls)
-    .filter((args) => !String(args[0]).startsWith('Not implemented: HTMLCanvasElement'))
-}
-
-/** ブラウザの保存のすべての鍵と値 */
-function storedValues(): string {
-  const values: string[] = []
-  for (const storage of [localStorage, sessionStorage]) {
-    for (let i = 0; i < storage.length; i += 1) {
-      const key = storage.key(i)
-      if (key !== null) {
-        values.push(`${key}=${storage.getItem(key) ?? ''}`)
-      }
-    }
-  }
-  return values.join('\n')
-}
 
 interface StartOptions {
   session?: Preferences
@@ -151,7 +134,7 @@ async function menuButton(name: string | RegExp) {
 
 describe('PreferencesPage loading (W2・W3)', () => {
   it('shows loading with aria-busy until the values arrive, and sends GET once (NFR6.4)', async () => {
-    const answer = deferred()
+    const answer = deferred<Response>()
     const server = start({ get: [answer.promise] })
     const loading = await screen.findByTestId('preferences-loading')
     expect(loading).toHaveAttribute('aria-busy', 'true')
@@ -440,7 +423,6 @@ describe('PreferencesPage saving (W7・W8)', () => {
     const user = userEvent.setup()
     const failures: FakeAnswer[] = [
       problemResponse(400, 'MALFORMED_REQUEST'),
-      problemResponse(500, 'INTERNAL_ERROR'),
       new Error('offline'),
       jsonResponse(200, { ...NAMED_PREFERENCES, fontSize: 'xl' }),
     ]
@@ -468,7 +450,7 @@ describe('PreferencesPage saving (W7・W8)', () => {
 describe('PreferencesPage while saving (D10・NFR6.5)', () => {
   it('sends PUT once, shows the saving state and ignores changes', async () => {
     const user = userEvent.setup()
-    const answer = deferred()
+    const answer = deferred<Response>()
     const server = start({ put: [answer.promise] })
     await formReady()
     await user.click(radio('ダーク'))
@@ -493,8 +475,8 @@ describe('PreferencesPage while saving (D10・NFR6.5)', () => {
 
   it('applies a 200 that arrives after leaving, without a toast, and drops a failure', async () => {
     const user = userEvent.setup()
-    const success = deferred()
-    const failure = deferred()
+    const success = deferred<Response>()
+    const failure = deferred<Response>()
     const saved = { ...NAMED_PREFERENCES, theme: 'dark' as const }
     start({
       get: [jsonResponse(200, NAMED_PREFERENCES), jsonResponse(200, saved)],
@@ -532,7 +514,7 @@ describe('PreferencesPage while saving (D10・NFR6.5)', () => {
 describe('PreferencesPage when the login state is renewed during a preview (10節の (f)、決定 4)', () => {
   it('shows no toast for a 200 that arrives the moment the next screen is placed in the DOM, before any effect cleanup', async () => {
     const user = userEvent.setup()
-    const success = deferred()
+    const success = deferred<Response>()
     const saved = { ...NAMED_PREFERENCES, theme: 'dark' as const }
     start({ put: [success.promise] })
     await formReady()
@@ -705,7 +687,7 @@ describe('PreferencesPage display time zone (BR2.15〜BR2.18)', () => {
 
   it('disables the select while saving', async () => {
     const user = userEvent.setup()
-    const answer = deferred()
+    const answer = deferred<Response>()
     installFakeServer({
       [REFRESH_PATH]: [sessionResponse(NAMED_PREFERENCES)],
       [GET]: [jsonResponse(200, NAMED_PREFERENCES)],

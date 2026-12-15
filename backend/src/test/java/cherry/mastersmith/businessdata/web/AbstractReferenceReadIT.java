@@ -22,6 +22,7 @@ import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.SRC_PI
 import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.SRC_SHAPES;
 import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.SUPPLEMENTARY;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import cherry.mastersmith.businessdata.domain.ReferenceCheckResult;
 import cherry.mastersmith.businessdata.domain.ReferenceCountState;
@@ -300,10 +301,16 @@ abstract class AbstractReferenceReadIT {
         assertThat(pickColumn).containsEntry("formPart", "lookup");
     }
 
+    /**
+     * 用途の省略は Controller で VIEW に変わり、VIEW の定義は参照先を読まずに DSL だけから作る（対象DB を借りない）ため、製品に依らず
+     * PostgreSQL だけで流す（段4）。
+     */
     @Test
     @DisplayName(
             "without a purpose the definition is VIEW: every reference is null and the form part stays text (T-C1)")
     void viewIsUnchanged() {
+        assumeTrue(product() == DatabaseProduct.POSTGRESQL, "製品に依らないため PostgreSQL だけで流す");
+
         Map<String, Object> none = definition(SRC_MISC, null);
         Map<String, Object> view = definition(SRC_MISC, "VIEW");
 
@@ -315,9 +322,12 @@ abstract class AbstractReferenceReadIT {
                 .satisfies(c -> assertThat(c).containsEntry("formPart", "text"));
     }
 
+    /** 用途の確かめは Controller でサービスを呼ぶ前に終わり、製品に依らないため PostgreSQL だけで流す。 */
     @Test
     @DisplayName("an unknown purpose is 400 VALIDATION_FAILED")
     void unknownPurpose() {
+        assumeTrue(product() == DatabaseProduct.POSTGRESQL, "製品に依らないため PostgreSQL だけで流す");
+
         HttpResponse<String> response = definitionResponse(SRC_MISC, "DELETE");
 
         assertThat(response.statusCode()).as(response.body()).isEqualTo(400);

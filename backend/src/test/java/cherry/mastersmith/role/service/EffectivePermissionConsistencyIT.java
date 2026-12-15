@@ -17,7 +17,7 @@ package cherry.mastersmith.role.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.domain.EffectivePermission;
@@ -28,7 +28,6 @@ import cherry.mastersmith.role.domain.PermissionValues;
 import cherry.mastersmith.role.testsupport.RoleDslFixture;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.repository.UserRepository;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -37,12 +36,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 写しと {@code resolve} の一致の結合テスト（{@code reliability-design.md} 3節の8つの組、BR5.1〜BR5.5・BR7.2、navigation の R-01・R-08、
@@ -51,7 +46,7 @@ import org.springframework.test.context.DynamicPropertySource;
  * <p>期待はテストの用意（DSL・明示の設定・割り当て）から、テストの中に書いた期待の表（対象ごとの主権限・CREATE・DELETE）で持つ。表に
  * 書かない対象は NONE・不可。すべての対象で、{@code resolve} の値と写しの値がどちらも期待の表に等しいことを確かめる。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class EffectivePermissionConsistencyIT {
 
     /** 小さな DSL のすべての対象（スキーマ・テーブル・カラム）。 */
@@ -74,14 +69,6 @@ class EffectivePermissionConsistencyIT {
             PermissionTarget.table("SALES", "NO_TABLE"),
             PermissionTarget.column("SALES", "ORDER_LINE", "NOT_A_COLUMN"),
             PermissionTarget.table("sales", "ORDER_LINE"));
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     EffectivePermissionResolver resolver;

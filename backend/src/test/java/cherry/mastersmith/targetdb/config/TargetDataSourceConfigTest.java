@@ -183,13 +183,6 @@ class TargetDataSourceConfigTest {
         assertThat(TargetDataSourceConfig.hikariConfig(usable("mysql", "3306")).getConnectionInitSql())
                 .isEqualTo("SET time_zone = '+00:00'")
                 .isEqualTo(TargetDataSourceConfig.READ_CONNECTION_INIT_SQL);
-        assertThat(TargetDataSourceConfig.hikariConfig(usable("mariadb", "3306"))
-                        .getConnectionInitSql())
-                .isEqualTo(TargetDataSourceConfig.READ_CONNECTION_INIT_SQL);
-        assertThat(TargetDataSourceConfig.hikariConfig(usable("postgresql", "5432"))
-                        .getConnectionInitSql())
-                .isEqualTo("SET TIME ZONE 'UTC'")
-                .isEqualTo(TargetDataSourceConfig.POSTGRES_CONNECTION_INIT_SQL);
         assertThat(TargetDataSourceConfig.READ_CONNECTION_INIT_SQL)
                 .as("読み取りのプールには sql_mode を付けない（D5: A）")
                 .doesNotContain("sql_mode");

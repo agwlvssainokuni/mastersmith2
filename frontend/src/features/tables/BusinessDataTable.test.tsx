@@ -18,9 +18,9 @@
 // U3-NFR2.11・4.20・4.21・5.9、U4 の R-02）。
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { renderWithProviders, resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { renderWithProviders } from '../../app/testing/renderWithProviders'
 import { parseRowPage } from './businessDataParse'
 import { BusinessDataTable, type BusinessDataTableProps } from './BusinessDataTable'
 import type { RowPage } from './businessDataTypes'
@@ -31,8 +31,6 @@ import { JA_TEXTS } from './testing/valueTexts'
 
 const SCRIPT_URL = ['javascript', 'alert(1)'].join(':')
 const TRICKY = ['<script>alert(1)</script>', '<img src=x onerror=alert(1)>', '"', "'", SCRIPT_URL]
-
-afterEach(() => resetDisplayTestState())
 
 function page(items: Record<string, unknown>[], overrides: Record<string, unknown> = {}): RowPage {
   const parsed = parseRowPage(wirePage(items, overrides))

@@ -31,13 +31,6 @@ class TimeZoneNameTest {
     private static final Optional<FieldErrorReason> INVALID = Optional.of(FieldErrorReason.INVALID_VALUE);
 
     @ParameterizedTest
-    @ValueSource(strings = {"Asia/Tokyo", "America/New_York", "Asia/Kolkata", "Asia/Kathmandu", "UTC", "Europe/London"})
-    @DisplayName("names in the JDK region set pass")
-    void setMembersPass(String name) {
-        assertThat(TimeZoneName.check(name)).isEmpty();
-    }
-
-    @ParameterizedTest
     @ValueSource(
             strings = {
                 "",

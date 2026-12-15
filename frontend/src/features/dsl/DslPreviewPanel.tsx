@@ -27,7 +27,7 @@ import { DslErrorList } from './DslErrorList'
 import { DslMenuTree } from './DslMenuTree'
 import { DslWarningList, NOT_COMPARED_KINDS } from './DslWarningList'
 import type { LoadState } from './loadState'
-import { useDslText } from './useDslText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './DslCommon.css'
 import './DslPreviewPanel.css'
 
@@ -60,7 +60,7 @@ export interface DslPreviewPanelProps {
 
 /** プレビュー */
 export function DslPreviewPanel(props: DslPreviewPanelProps) {
-  const t = useDslText()
+  const t = useFeatureText()
   const { preview, invalidReport, loadState, headingRef } = props
 
   if (loadState === 'loading') {
@@ -127,7 +127,7 @@ function InvalidPreview({
   onDownload,
   onDiscard,
 }: DslPreviewPanelProps & { report: DslErrorReport }) {
-  const t = useDslText()
+  const t = useFeatureText()
   return (
     <section
       className="dsl-preview"
@@ -161,7 +161,7 @@ function InvalidPreview({
 }
 
 function PreviewContent(props: DslPreviewPanelProps & { preview: Preview }) {
-  const t = useDslText()
+  const t = useFeatureText()
   const { preview, headingRef, replacedByOther } = props
   const rejectionRef = useRef<HTMLDivElement>(null)
   const notCompared = preview.warnings.some((w) => NOT_COMPARED_KINDS.has(w.kind))
@@ -266,7 +266,7 @@ function PreviewContent(props: DslPreviewPanelProps & { preview: Preview }) {
 
 /** 要約と、表示名の未設定の場所（先頭 100 件と総数、BR5.6） */
 function Summary({ summary }: { summary: PreviewSummary }) {
-  const t = useDslText()
+  const t = useFeatureText()
   const [open, setOpen] = useState(false)
   const shown = summary.missingDisplayNames
   const total = summary.missingDisplayNameTotal ?? shown.length

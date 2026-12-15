@@ -20,9 +20,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Duration;
@@ -33,11 +32,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.convention.TestBean;
 
 /**
@@ -45,17 +41,11 @@ import org.springframework.test.context.bean.override.convention.TestBean;
  *
  * <p>アプリを起動し、ログインせずに {@code /actuator/health} を呼ぶ。内部DBが応答しない場合は、ヘルスの確認が使う接続だけを
  * 問い合わせが止まる偽のものに差し替えたコンテキストで確かめる（起動時の Flyway は本物の H2 を使う）。
+ *
+ * <p>ヘルスの応答の Cache-Control（no-store だけ）は {@code ExposureIT.SecurityHeaders#headersOnEveryResponse}（config）が確かめる。
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@InternalDbSpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class HealthEndpointIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;
@@ -67,13 +57,6 @@ class HealthEndpointIT {
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(HttpTestClient.json(response)).containsOnlyKeys("status").containsEntry("status", "UP");
-    }
-
-    @Test
-    @DisplayName("health response is not stored by caches")
-    void noStore() {
-        assertThat(new HttpTestClient(port).get("/actuator/health").headers().firstValue("Cache-Control"))
-                .contains("no-store");
     }
 
     @Test

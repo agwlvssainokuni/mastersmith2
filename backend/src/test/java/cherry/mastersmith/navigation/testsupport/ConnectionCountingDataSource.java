@@ -15,17 +15,11 @@
  */
 package cherry.mastersmith.navigation.testsupport;
 
-import java.lang.reflect.InvocationHandler;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Proxy;
-import java.sql.Connection;
-import java.sql.SQLException;
+import cherry.mastersmith.common.testsupport.ConnectionTrackingDataSource;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicBoolean;
 import javax.sql.DataSource;
-import org.springframework.jdbc.datasource.DelegatingDataSource;
 
 /**
  * 内部DB の接続を、測る要求ごとに同時に何本借りたかの最大を数えるテストだけの包み（{@code logical-components.md} の T1、
@@ -38,8 +32,10 @@ import org.springframework.jdbc.datasource.DelegatingDataSource;
  *       (1)）。印のある要求の処理中に借りた数の最大を印ごとに持ち、印の要求の始まりの借りている数も残す
  *   <li>{@link #reset()} は、借りている数・最大・印ごとの記録のすべてを消す（ログインの後、測る要求の直前に呼ぶ）
  * </ul>
+ *
+ * <p>包みの仕組みは {@link ConnectionTrackingDataSource} に置く。
  */
-public final class ConnectionCountingDataSource extends DelegatingDataSource {
+public final class ConnectionCountingDataSource extends ConnectionTrackingDataSource {
 
     private final Map<Long, int[]> inUseByThread = new ConcurrentHashMap<>();
 
@@ -101,16 +97,6 @@ public final class ConnectionCountingDataSource extends DelegatingDataSource {
         return Optional.ofNullable(startByMeasure.get(measureId));
     }
 
-    @Override
-    public Connection getConnection() throws SQLException {
-        return track(super.getConnection());
-    }
-
-    @Override
-    public Connection getConnection(String username, String password) throws SQLException {
-        return track(super.getConnection(username, password));
-    }
-
     private int inUse(long threadId) {
         int[] counts = inUseByThread.get(threadId);
         if (counts == null) {
@@ -121,7 +107,8 @@ public final class ConnectionCountingDataSource extends DelegatingDataSource {
         }
     }
 
-    private Connection track(Connection connection) {
+    @Override
+    protected Runnable borrowed() {
         long threadId = Thread.currentThread().threadId();
         int[] counts = inUseByThread.computeIfAbsent(threadId, id -> new int[1]);
         int now;
@@ -132,19 +119,7 @@ public final class ConnectionCountingDataSource extends DelegatingDataSource {
         if (measureId != null) {
             peakByMeasure.merge(measureId, now, Math::max);
         }
-        AtomicBoolean closed = new AtomicBoolean();
-        InvocationHandler handler = (proxy, method, args) -> {
-            if ("close".equals(method.getName()) && closed.compareAndSet(false, true)) {
-                released(threadId);
-            }
-            try {
-                return method.invoke(connection, args);
-            } catch (InvocationTargetException e) {
-                throw e.getCause();
-            }
-        };
-        return (Connection) Proxy.newProxyInstance(
-                ConnectionCountingDataSource.class.getClassLoader(), new Class<?>[] {Connection.class}, handler);
+        return () -> released(threadId);
     }
 
     private void released(long threadId) {

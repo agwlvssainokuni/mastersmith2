@@ -19,8 +19,7 @@
 // 渡し、画面は独自の文言を出さない。骨組みの中では権限なしの表示に置き換わる。en で文言がすべて英語。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { registration } from './registration'
 import { RoleTransferPage } from './RoleTransferPage'
 import {
@@ -96,11 +95,6 @@ const ROWS: Row[] = [
 describe('roletransfer 403 table and English', () => {
   beforeEach(() => {
     recorded.paths = []
-  })
-
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
   })
 
   it.each(ROWS)('$name passes the 403 with $path once', async (row) => {

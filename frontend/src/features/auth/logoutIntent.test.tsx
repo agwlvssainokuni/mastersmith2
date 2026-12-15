@@ -20,14 +20,13 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import { AppRouter } from '../../app/routing/AppRouter'
 import { NavigateButton } from '../../app/testing/frameTestSupport'
-import { renderWithProviders, resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { renderWithProviders } from '../../app/testing/renderWithProviders'
 import type { FeatureRegistration } from '../../app/registry/types'
 import { loginStateProvider } from './loginStateProvider'
 import { consumeLogoutIntent, markLogoutIntent, peekLogoutIntent } from './logoutIntent'
 
 afterEach(() => {
   consumeLogoutIntent()
-  resetDisplayTestState()
 })
 
 describe('logoutIntent', () => {

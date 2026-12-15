@@ -18,6 +18,7 @@ package cherry.mastersmith.user.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import cherry.mastersmith.common.text.UnicodeText;
 import java.text.Normalizer;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -118,7 +119,7 @@ class DisplayNameTest {
         for (int codePoint = 0; codePoint <= Character.MAX_CODE_POINT; codePoint++) {
             boolean expected =
                     WHITE_SPACE.matcher(Character.toString(codePoint)).matches();
-            assertThat(DisplayName.isWhiteSpace(codePoint))
+            assertThat(UnicodeText.isWhiteSpace(codePoint))
                     .as("U+%04X", codePoint)
                     .isEqualTo(expected);
         }
@@ -134,8 +135,8 @@ class DisplayNameTest {
             String value = DisplayName.requireValid(raw);
             int length = value.codePointCount(0, value.length());
             assertThat(length).isBetween(1, DisplayName.MAX_CODE_POINTS);
-            assertThat(DisplayName.isWhiteSpace(value.codePointAt(0))).isFalse();
-            assertThat(DisplayName.isWhiteSpace(value.codePointBefore(value.length())))
+            assertThat(UnicodeText.isWhiteSpace(value.codePointAt(0))).isFalse();
+            assertThat(UnicodeText.isWhiteSpace(value.codePointBefore(value.length())))
                     .isFalse();
             assertThat(value.codePoints())
                     .noneMatch(cp ->

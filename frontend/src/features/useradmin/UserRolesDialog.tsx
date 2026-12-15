@@ -25,7 +25,7 @@ import { Link } from 'react-router'
 import { userRolesPath, type UserAdminApi } from './api/userAdminApi'
 import type { AdminUser, UserRole, UserRoleSource } from './api/types'
 import { knownCode } from './failureMessage'
-import { useUserAdminText, type UserAdminText } from './useUserAdminText'
+import { useFeatureText, type FeatureText } from '../../shared/i18n/useFeatureText'
 import './UserRolesDialog.css'
 
 /** ロールの一覧の画面の道（roleadmin を import しない） */
@@ -50,7 +50,7 @@ type RolesState =
   | { phase: 'handled' }
 
 /** 出どころの文字（「直接・グループ 営業部」） */
-export function userRoleSourcesText(sources: readonly UserRoleSource[], t: UserAdminText): string {
+export function userRoleSourcesText(sources: readonly UserRoleSource[], t: FeatureText): string {
   return sources
     .map((source) =>
       source.kind === 'DIRECT'
@@ -68,7 +68,7 @@ export function UserRolesDialog({
   onClose,
   finalFocusRef,
 }: UserRolesDialogProps) {
-  const t = useUserAdminText()
+  const t = useFeatureText()
   const [state, setState] = useState<RolesState>({ phase: 'loading' })
 
   // 開いたときに1回読む。状態の更新を効果の中で同期に呼ばないよう、答えを受けてから更新する。

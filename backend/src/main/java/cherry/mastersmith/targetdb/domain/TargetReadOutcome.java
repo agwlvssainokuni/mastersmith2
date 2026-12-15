@@ -55,10 +55,8 @@ public sealed interface TargetReadOutcome<T> {
      * 接続を借りられない（接続できない・借りる待ちの時間切れ・通信の待ちを付けられない）。処理は呼んでいない。借りる失敗は理由で
      * 分けない（NFR 設計の Q3: A）。
      *
-     * @param sqlState SQLState（無ければ null）
-     * @param vendorCode 業者のエラーの番号（無ければ null）
-     * @param exceptionClass 例外のクラスの名前
+     * @param diagnosis 手がかり（SQLState・業者のエラーの番号・例外のクラスの名前）
      * @param <T> 処理の結果の型
      */
-    record Unavailable<T>(String sqlState, Integer vendorCode, String exceptionClass) implements TargetReadOutcome<T> {}
+    record Unavailable<T>(SqlDiagnosis diagnosis) implements TargetReadOutcome<T> {}
 }

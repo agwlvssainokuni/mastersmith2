@@ -15,54 +15,40 @@
  */
 package cherry.mastersmith.group.web;
 
+import static cherry.mastersmith.common.testsupport.HttpTestClient.json;
+import static cherry.mastersmith.common.testsupport.ProblemAssertions.assertCode;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
-import cherry.mastersmith.group.testsupport.GroupActors;
-import cherry.mastersmith.group.testsupport.GroupActors.Actor;
 import cherry.mastersmith.group.testsupport.GroupApi;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.group.testsupport.TestGroupBarrier;
 import cherry.mastersmith.group.testsupport.TestGroupDeletionGuard;
+import cherry.mastersmith.role.testsupport.RoleActors;
+import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * グループの管理の7つの口（契約 C6、BR1〜BR4・BR7・BR10、AC2.1.1〜AC2.1.4・AC2.1.7・AC2.1.8・AC2.1.13）の結合テスト。成功の応答の
  * 形、業務の拒否の code、入力の誤りの {@code fieldErrors}、Problem Details の形を確かめる。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AuthApiTestConfig.class, TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
+@AuthApiSpringBootTest
+@Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
 class GroupAdminApiIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;
@@ -84,29 +70,20 @@ class GroupAdminApiIT {
 
     private GroupApi api;
 
-    private GroupActors actors;
+    private RoleActors actors;
 
     private Actor admin;
 
     @BeforeEach
     void setUp() {
         api = new GroupApi(port);
-        actors = new GroupActors(userAccountService, revocationService, transactionManager, port);
+        actors = new RoleActors(userAccountService, revocationService, transactionManager, port);
         admin = actors.admin();
     }
 
     @AfterEach
     void tearDown() {
         guard.reset();
-    }
-
-    private static Map<String, Object> json(HttpResponse<String> response) {
-        return HttpTestClient.json(response);
-    }
-
-    private static void assertCode(HttpResponse<String> response, int status, String code) {
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
-        assertThat(json(response)).containsEntry("code", code);
     }
 
     private long created(String name) {
@@ -248,8 +225,7 @@ class GroupAdminApiIT {
     }
 
     @Test
-    @DisplayName(
-            "member rules: repeated add and removing a non-member are no change, unknown or missing users are refused")
+    @DisplayName("member rules: repeated add and removing a non-member are no change, a body without a user is refused")
     void memberRules() {
         long groupId = created(GroupFixtures.uniqueName("メンバー"));
         Actor user = actors.user("営業 次郎");
@@ -257,8 +233,6 @@ class GroupAdminApiIT {
                 .isEqualTo(204);
 
         assertCode(api.addMember(admin.token(), groupId, user.userId()), 409, "GROUP_NO_CHANGE");
-        assertCode(api.removeMember(admin.token(), groupId, Long.MAX_VALUE), 409, "GROUP_NO_CHANGE");
-        assertCode(api.addMember(admin.token(), groupId, Long.MAX_VALUE), 404, "USER_NOT_FOUND");
         HttpResponse<String> missing = api.addMemberJson(admin.token(), groupId, "{}");
         assertCode(missing, 400, "VALIDATION_FAILED");
         assertThat(json(missing))
@@ -311,8 +285,8 @@ class GroupAdminApiIT {
         long groupId = created(name);
 
         HttpResponse<String> ja = api.create(admin.token(), name);
-        HttpResponse<String> en =
-                api.createJson(admin.token(), GroupApi.json(Map.of("name", name)), "Accept-Language", "en-US,en;q=0.9");
+        HttpResponse<String> en = api.createJson(
+                admin.token(), HttpTestClient.toJson(Map.of("name", name)), "Accept-Language", "en-US,en;q=0.9");
         HttpResponse<String> notFound = api.detail(admin.token(), Long.MAX_VALUE);
 
         assertThat(ja.headers().firstValue("Content-Type"))

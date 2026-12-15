@@ -15,8 +15,7 @@
  */
 //
 // groupAdminApi のテスト（Intent 261004-role-menu の U6、frontend-components.md の 4節、L2、NFR1.4・NFR1.9）。
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { registerAuthHandlers, resetApiClient } from '../../../shared/api-client/apiClient'
+import { beforeEach, describe, expect, it } from 'vitest'
 import {
   addMember,
   createGroup,
@@ -29,34 +28,14 @@ import {
   renameGroup,
   searchUsers,
 } from './groupAdminApi'
+import { installApiFetchMock, type FetchMock } from '../../../shared/testing/fakeFetch'
+import { jsonResponse, noContent } from '../../../shared/testing/apiResponses'
 
-let fetchMock: ReturnType<typeof vi.fn>
+let fetchMock: FetchMock
 
 beforeEach(() => {
-  resetApiClient()
-  fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
-  registerAuthHandlers({
-    getAccessToken: () => 'access-token',
-    refresh: () => Promise.resolve(false),
-    onUnauthenticated: () => {},
-  })
+  fetchMock = installApiFetchMock()
 })
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
-
-function noContent(): Response {
-  return new Response(null, { status: 204 })
-}
 
 function call(index = 0): { path: string; init: RequestInit; headers: Headers; body: unknown } {
   const [path, init] = fetchMock.mock.calls[index] as [string, RequestInit]
@@ -78,7 +57,7 @@ const member = { userId: 7, displayName: '計測 花子', email: 'hanako@example
 describe('groupAdminApi requests', () => {
   it('reads a group page and maps only the known fields', async () => {
     fetchMock.mockResolvedValueOnce(
-      json(200, {
+      jsonResponse(200, {
         items: [{ groupId: 2, name: '営業部', memberCount: 3, assignedRoleCount: 1, secret: 1 }],
         page: 1,
         size: 20,
@@ -102,9 +81,13 @@ describe('groupAdminApi requests', () => {
       updatedAt: '2026-10-01T00:00:00Z',
     }
     fetchMock
-      .mockResolvedValueOnce(json(201, { ...group, createdBy: 1 }))
+      .mockResolvedValueOnce(jsonResponse(201, { ...group, createdBy: 1 }))
       .mockResolvedValueOnce(
-        json(200, { groupId: 2, name: '営業部', members: [{ ...member, passwordHash: 'h' }] }),
+        jsonResponse(200, {
+          groupId: 2,
+          name: '営業部',
+          members: [{ ...member, passwordHash: 'h' }],
+        }),
       )
       .mockResolvedValueOnce(noContent())
       .mockResolvedValueOnce(noContent())
@@ -132,9 +115,9 @@ describe('groupAdminApi requests', () => {
 
   it('reads the roles of a group and of a user as arrays', async () => {
     fetchMock
-      .mockResolvedValueOnce(json(200, [{ roleId: 1, name: '営業', extra: true }]))
+      .mockResolvedValueOnce(jsonResponse(200, [{ roleId: 1, name: '営業', extra: true }]))
       .mockResolvedValueOnce(
-        json(200, [
+        jsonResponse(200, [
           { roleId: 1, name: '営業', sources: [{ type: 'GROUP', groupId: 2, name: '営業部' }] },
         ]),
       )
@@ -148,7 +131,7 @@ describe('groupAdminApi requests', () => {
 
   it('searches candidates with the encoded text', async () => {
     fetchMock.mockResolvedValueOnce(
-      json(200, { items: [{ ...member, admin: true }], page: 1, size: 20, total: 1 }),
+      jsonResponse(200, { items: [{ ...member, admin: true }], page: 1, size: 20, total: 1 }),
     )
     expect(await searchUsers('a/b#c')).toEqual([member])
     expect(call().path).toBe('/api/admin/users?page=1&q=a%2Fb%23c')
@@ -159,10 +142,16 @@ describe('groupAdminApi response shapes', () => {
   it('rejects wrong shapes as a network error', async () => {
     fetchMock
       .mockResolvedValueOnce(
-        json(200, { groupId: 2, name: '営業部', members: [{ ...member, suspended: 'no' }] }),
+        jsonResponse(200, {
+          groupId: 2,
+          name: '営業部',
+          members: [{ ...member, suspended: 'no' }],
+        }),
       )
-      .mockResolvedValueOnce(json(200, { items: [] }))
-      .mockResolvedValueOnce(json(200, [{ roleId: 1, name: '営業', sources: [{ type: 'OTHER' }] }]))
+      .mockResolvedValueOnce(jsonResponse(200, { items: [] }))
+      .mockResolvedValueOnce(
+        jsonResponse(200, [{ roleId: 1, name: '営業', sources: [{ type: 'OTHER' }] }]),
+      )
     await expect(getGroup(2)).rejects.toEqual(NETWORK)
     await expect(getGroupRoles(2)).rejects.toEqual(NETWORK)
     await expect(getUserRoles(7)).rejects.toEqual(NETWORK)
@@ -170,7 +159,7 @@ describe('groupAdminApi response shapes', () => {
 
   it('passes the error of the server through with its code', async () => {
     fetchMock.mockResolvedValueOnce(
-      json(409, { status: 409, code: 'GROUP_IN_USE', members: 3, assignedRoles: 1 }),
+      jsonResponse(409, { status: 409, code: 'GROUP_IN_USE', members: 3, assignedRoles: 1 }),
     )
     await expect(deleteGroup(2)).rejects.toMatchObject({ status: 409, code: 'GROUP_IN_USE' })
   })

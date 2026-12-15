@@ -18,51 +18,35 @@ package cherry.mastersmith.group.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
-import cherry.mastersmith.group.testsupport.GroupActors;
-import cherry.mastersmith.group.testsupport.GroupActors.Actor;
 import cherry.mastersmith.group.testsupport.GroupApi;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.group.testsupport.TestGroupBarrier;
 import cherry.mastersmith.group.testsupport.TestGroupDeletionGuard;
+import cherry.mastersmith.role.testsupport.RoleActors;
+import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 一括代入の防止（BR2.2、NFR1.4、{@code security-design.md} 3節）の結合テスト。要求の本文に許していない項目（ID・時刻・作成者）を足しても
  * 反映されず、決めた項目だけで処理されることを確かめる。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AuthApiTestConfig.class, TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
+@AuthApiSpringBootTest
+@Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
 class GroupAdminMassAssignmentIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;
@@ -81,14 +65,14 @@ class GroupAdminMassAssignmentIT {
 
     private GroupApi api;
 
-    private GroupActors actors;
+    private RoleActors actors;
 
     private Actor admin;
 
     @BeforeEach
     void setUp() {
         api = new GroupApi(port);
-        actors = new GroupActors(userAccountService, revocationService, transactionManager, port);
+        actors = new RoleActors(userAccountService, revocationService, transactionManager, port);
         admin = actors.admin();
     }
 
@@ -107,7 +91,7 @@ class GroupAdminMassAssignmentIT {
         body.put("nameKey", "forged");
         body.put("createdBy", admin.userId() + 1);
 
-        HttpResponse<String> response = api.createJson(admin.token(), GroupApi.json(body));
+        HttpResponse<String> response = api.createJson(admin.token(), HttpTestClient.toJson(body));
 
         assertThat(response.statusCode()).isEqualTo(201);
         long groupId = ((Number) HttpTestClient.json(response).get("groupId")).longValue();
@@ -132,7 +116,8 @@ class GroupAdminMassAssignmentIT {
         body.put("groupId", groupId + 1000);
         body.put("createdAt", "2000-01-01T00:00:00Z");
 
-        assertThat(api.renameJson(admin.token(), groupId, GroupApi.json(body)).statusCode())
+        assertThat(api.renameJson(admin.token(), groupId, HttpTestClient.toJson(body))
+                        .statusCode())
                 .isEqualTo(204);
 
         Map<String, Object> after = row(groupId);
@@ -155,7 +140,7 @@ class GroupAdminMassAssignmentIT {
         body.put("addedAt", "2000-01-01T00:00:00Z");
         body.put("admin", true);
 
-        assertThat(api.addMemberJson(admin.token(), groupId, GroupApi.json(body))
+        assertThat(api.addMemberJson(admin.token(), groupId, HttpTestClient.toJson(body))
                         .statusCode())
                 .isEqualTo(204);
 

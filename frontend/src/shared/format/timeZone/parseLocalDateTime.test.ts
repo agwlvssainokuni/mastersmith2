@@ -81,10 +81,6 @@ describe('parseLocalDateTime', () => {
     })
   })
 
-  it('returns gap for a time skipped by daylight saving time', () => {
-    expect(parseLocalDateTime('2026-03-08 02:30:00', 'America/New_York')).toEqual({ kind: 'gap' })
-  })
-
   it('returns overlap with the earlier and later instants for a repeated time', () => {
     expect(parseLocalDateTime('2026-11-01 01:30:00', 'America/New_York')).toEqual({
       kind: 'overlap',

@@ -42,7 +42,7 @@ import { NOT_COMPARED_KINDS } from './DslWarningList'
 import { failureMessageKey, knownCode } from './failureMessage'
 import type { LoadState } from './loadState'
 import { EMPTY_SUBMIT_INPUT, type SubmitInput, type SubmitPayload } from './submitInput'
-import type { DslText } from './useDslText'
+import type { FeatureText } from '../../shared/i18n/useFeatureText'
 
 /** 処理中の操作 */
 export type BusyOperation = 'generate' | 'submit' | 'restore' | 'apply' | 'discard'
@@ -56,7 +56,7 @@ interface PendingConfirm {
 }
 
 /** 画面の状態と操作 */
-export function useDslAdmin(api: DslApi, save: (file: DslFile) => void, t: DslText) {
+export function useDslAdmin(api: DslApi, save: (file: DslFile) => void, t: FeatureText) {
   const toast = useToast()
   const reportForbidden = useAdminForbidden()
   const [status, setStatus] = useState<DslStatus | null>(null)

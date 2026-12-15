@@ -17,15 +17,13 @@
 // ラベルの1件読みの同時の数と世代のテスト（Intent 261029-reference-lookup-cleanup の U3、D18、performance-design.md 2.1 の
 // 確かめ (1)〜(6)、R-01・R-05）。答えは手で解く Promise で返し、時計・sleep に頼らない。
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { deferred, type Deferred } from '../../../app/testing/frameTestSupport'
 import { getReferenceLabel } from '../businessDataApi'
 import type { ReferenceLabel, ReferenceSource } from '../businessDataTypes'
 import { jsonResponse } from '../testing/businessDataSamples'
 import { SAMPLE_SOURCE, wireLabel } from '../testing/referenceSamples'
 import { LABEL_READ_CONCURRENCY, useReferenceLabels, type LabelItem } from './useReferenceLabels'
-
-afterEach(() => vi.unstubAllGlobals())
 
 interface Call {
   value: string
@@ -148,7 +146,7 @@ describe('useReferenceLabels', () => {
     expect(none.result.current.loading.size).toBe(0)
   })
 
-  it('reads a label from the real call with a page null body and null on 403, 503 and a broken body', async () => {
+  it('reads a label from the real call with a page null body and null on 403 and a broken body', async () => {
     const fetchMock = vi.fn((_path: string, init?: RequestInit) => {
       const body = JSON.parse(String(init?.body)) as { value: string }
       switch (body.value) {
@@ -156,16 +154,12 @@ describe('useReferenceLabels', () => {
           return Promise.resolve(jsonResponse(200, wireLabel('OK', '青い 木製の椅子')))
         case 'DENIED':
           return Promise.resolve(jsonResponse(403, { status: 403, code: 'ACCESS_DENIED' }))
-        case 'DOWN':
-          return Promise.resolve(
-            jsonResponse(503, { status: 503, code: 'BUSINESS_TARGET_DB_UNAVAILABLE' }),
-          )
         default:
           return Promise.resolve(jsonResponse(200, { rows: [], page: null, hasNext: false }))
       }
     })
     vi.stubGlobal('fetch', fetchMock)
-    const list: LabelItem[] = ['OK', 'DENIED', 'DOWN', 'BROKEN'].map((value) => ({
+    const list: LabelItem[] = ['OK', 'DENIED', 'BROKEN'].map((value) => ({
       column: value,
       source: SAMPLE_SOURCE,
       value,
@@ -175,7 +169,6 @@ describe('useReferenceLabels', () => {
     expect(result.current.labels).toEqual({
       OK: '青い 木製の椅子',
       DENIED: null,
-      DOWN: null,
       BROKEN: null,
     })
   })

@@ -16,8 +16,7 @@
 //
 // roleAdminApi のテスト（Intent 261004-role-menu の U6、frontend-components.md の 3節、L2、NFR1.4・NFR1.9、計画 2.3）。
 // fetch を差し替えて ApiClient を通し、送る道・引数・方法・本文の項目と、応答の写し・形の誤りを確かめる。
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { registerAuthHandlers, resetApiClient } from '../../../shared/api-client/apiClient'
+import { beforeEach, describe, expect, it } from 'vitest'
 import {
   assignGroup,
   assignUser,
@@ -38,34 +37,14 @@ import {
   unassignGroup,
   unassignUser,
 } from './roleAdminApi'
+import { installApiFetchMock, type FetchMock } from '../../../shared/testing/fakeFetch'
+import { jsonResponse, noContent } from '../../../shared/testing/apiResponses'
 
-let fetchMock: ReturnType<typeof vi.fn>
+let fetchMock: FetchMock
 
 beforeEach(() => {
-  resetApiClient()
-  fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
-  registerAuthHandlers({
-    getAccessToken: () => 'access-token',
-    refresh: () => Promise.resolve(false),
-    onUnauthenticated: () => {},
-  })
+  fetchMock = installApiFetchMock()
 })
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
-
-function noContent(): Response {
-  return new Response(null, { status: 204 })
-}
 
 function call(index = 0): { path: string; init: RequestInit; body: unknown } {
   const [path, init] = fetchMock.mock.calls[index] as [string, RequestInit]
@@ -94,7 +73,7 @@ const NETWORK = { kind: 'network' }
 describe('roleAdminApi requests', () => {
   it('reads a role page and maps only the known fields', async () => {
     fetchMock.mockResolvedValueOnce(
-      json(200, {
+      jsonResponse(200, {
         items: [{ roleId: 1, name: '営業', userCount: 2, groupCount: 1, secret: 'x' }],
         page: 2,
         size: 20,
@@ -121,8 +100,8 @@ describe('roleAdminApi requests', () => {
       updatedAt: '2026-10-01T00:00:00Z',
     }
     fetchMock
-      .mockResolvedValueOnce(json(200, { ...role, builtIn: true }))
-      .mockResolvedValueOnce(json(201, role))
+      .mockResolvedValueOnce(jsonResponse(200, { ...role, builtIn: true }))
+      .mockResolvedValueOnce(jsonResponse(201, role))
       .mockResolvedValueOnce(noContent())
       .mockResolvedValueOnce(noContent())
     expect(await getRole(5)).toEqual(role)
@@ -141,9 +120,9 @@ describe('roleAdminApi requests', () => {
 
   it('puts schema and table names into the query of the permission tree paths', async () => {
     fetchMock
-      .mockResolvedValueOnce(json(200, { items: [node] }))
-      .mockResolvedValueOnce(json(200, { items: [] }))
-      .mockResolvedValueOnce(json(200, { items: [] }))
+      .mockResolvedValueOnce(jsonResponse(200, { items: [node] }))
+      .mockResolvedValueOnce(jsonResponse(200, { items: [] }))
+      .mockResolvedValueOnce(jsonResponse(200, { items: [] }))
     await listSchemas(3)
     await listTables(3, 'A/B?C#D%E')
     await listColumns(3, 'S&T', 'T=U')
@@ -153,7 +132,9 @@ describe('roleAdminApi requests', () => {
   })
 
   it('maps permission nodes and drops unknown fields', async () => {
-    fetchMock.mockResolvedValueOnce(json(200, { items: [{ ...node, internal: 1 }], extra: true }))
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, { items: [{ ...node, internal: 1 }], extra: true }),
+    )
     expect(await listSchemas(1)).toEqual([node])
   })
 
@@ -199,7 +180,7 @@ describe('roleAdminApi requests', () => {
 
   it('reads assignments and maps the source type to the kind', async () => {
     fetchMock.mockResolvedValueOnce(
-      json(200, {
+      jsonResponse(200, {
         users: [
           {
             userId: 7,
@@ -252,7 +233,7 @@ describe('roleAdminApi requests', () => {
   it('reads candidates and the roles of a user', async () => {
     fetchMock
       .mockResolvedValueOnce(
-        json(200, {
+        jsonResponse(200, {
           items: [{ groupId: 2, name: '営業部', memberCount: 1, assignedRoleCount: 0 }],
           page: 1,
           size: 20,
@@ -260,7 +241,7 @@ describe('roleAdminApi requests', () => {
         }),
       )
       .mockResolvedValueOnce(
-        json(200, {
+        jsonResponse(200, {
           items: [
             {
               userId: 7,
@@ -277,7 +258,7 @@ describe('roleAdminApi requests', () => {
         }),
       )
       .mockResolvedValueOnce(
-        json(200, [
+        jsonResponse(200, [
           { roleId: 1, name: '営業', sources: [{ type: 'DIRECT', groupId: null, name: null }] },
         ]),
       )
@@ -299,7 +280,7 @@ describe('roleAdminApi requests', () => {
   })
 
   it('searches without q when the search text is empty', async () => {
-    fetchMock.mockResolvedValueOnce(json(200, { items: [], page: 1, size: 20, total: 0 }))
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { items: [], page: 1, size: 20, total: 0 }))
     await searchUsers('')
     expect(call().path).toBe('/api/admin/users?page=1')
   })
@@ -308,9 +289,9 @@ describe('roleAdminApi requests', () => {
 describe('roleAdminApi response shapes', () => {
   it('rejects a node with an unknown inheritedFrom or a missing field as a network error', async () => {
     fetchMock
-      .mockResolvedValueOnce(json(200, { items: [{ ...node, inheritedFrom: 'PARENT' }] }))
-      .mockResolvedValueOnce(json(200, { items: [{ ...node, displayName: undefined }] }))
-      .mockResolvedValueOnce(json(200, [node]))
+      .mockResolvedValueOnce(jsonResponse(200, { items: [{ ...node, inheritedFrom: 'PARENT' }] }))
+      .mockResolvedValueOnce(jsonResponse(200, { items: [{ ...node, displayName: undefined }] }))
+      .mockResolvedValueOnce(jsonResponse(200, [node]))
     await expect(listSchemas(1)).rejects.toEqual(NETWORK)
     await expect(listSchemas(1)).rejects.toEqual(NETWORK)
     await expect(listSchemas(1)).rejects.toEqual(NETWORK)
@@ -318,7 +299,7 @@ describe('roleAdminApi response shapes', () => {
 
   it('rejects a source type other than DIRECT and GROUP', async () => {
     fetchMock.mockResolvedValueOnce(
-      json(200, [
+      jsonResponse(200, [
         { roleId: 1, name: '営業', sources: [{ type: 'USER', groupId: null, name: null }] },
       ]),
     )
@@ -327,9 +308,9 @@ describe('roleAdminApi response shapes', () => {
 
   it('rejects roles of a user that are not an array and a page with a wrong type', async () => {
     fetchMock
-      .mockResolvedValueOnce(json(200, { items: [] }))
+      .mockResolvedValueOnce(jsonResponse(200, { items: [] }))
       .mockResolvedValueOnce(
-        json(200, {
+        jsonResponse(200, {
           items: [{ roleId: '1', name: 'x', userCount: 0, groupCount: 0 }],
           page: 1,
           size: 20,
@@ -344,7 +325,7 @@ describe('roleAdminApi response shapes', () => {
 
   it('passes the error of the server through with its code', async () => {
     fetchMock.mockResolvedValueOnce(
-      json(409, { status: 409, code: 'ROLE_IN_USE', assignedUsers: 2, assignedGroups: 1 }),
+      jsonResponse(409, { status: 409, code: 'ROLE_IN_USE', assignedUsers: 2, assignedGroups: 1 }),
     )
     await expect(deleteRole(1)).rejects.toMatchObject({
       kind: 'response',

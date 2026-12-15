@@ -18,7 +18,7 @@
 // frontend-components.md の 5.2、security-design.md の 6.2、NFR3.2）。応答の code と状態コードだけを見て、サーバーの
 // detail・title は読まない。知らない code・code の無い応答（Tomcat の HTML の 400 を含む、計画 9節の Q-C）・通信の失敗は、
 // 場面ごとの一般の文言にする。401 と 403 の扱い（D11・D12）は画面の側（useUserAdmin の handledCommonly）が先に行う。
-import type { ApiError } from '../../shared/api-client/apiError'
+import { codeMatcher, responseStatus } from '../../shared/api-client/apiError'
 
 /** 画面が扱う code（招待の INVITATION_ERROR_CODES と同じ形） */
 export const USER_ADMIN_ERROR_CODES = [
@@ -36,8 +36,6 @@ export type UserAdminErrorCode = (typeof USER_ADMIN_ERROR_CODES)[number]
 
 /** 失敗の場面 */
 export type FailureScene = 'list' | 'operation' | 'save'
-
-const KNOWN_CODES: ReadonlySet<string> = new Set(USER_ADMIN_ERROR_CODES)
 
 /** 業務の失敗の知らせ（S5）に理由ごとの文を出す code（7.5） */
 const OPERATION_CODES: ReadonlySet<UserAdminErrorCode> = new Set<UserAdminErrorCode>([
@@ -65,27 +63,8 @@ export const SAVE_NOT_FOUND_KEY = 'useradmin.edit.notFound'
 export const SAVE_FAILED_KEY = 'useradmin.edit.failed'
 
 /** 失敗の code（画面が扱うものだけ。ほかは undefined） */
-export function knownCode(error: unknown): UserAdminErrorCode | undefined {
-  const apiError = error as ApiError | undefined
-  if (
-    typeof apiError === 'object' &&
-    apiError !== null &&
-    apiError.kind === 'response' &&
-    typeof apiError.code === 'string' &&
-    KNOWN_CODES.has(apiError.code)
-  ) {
-    return apiError.code as UserAdminErrorCode
-  }
-  return undefined
-}
-
-/** 失敗の状態コード（通信の失敗・応答でない値は undefined） */
-export function failureStatus(error: unknown): number | undefined {
-  const apiError = error as ApiError | undefined
-  return typeof apiError === 'object' && apiError !== null && apiError.kind === 'response'
-    ? apiError.status
-    : undefined
-}
+export const knownCode: (error: unknown) => UserAdminErrorCode | undefined =
+  codeMatcher(USER_ADMIN_ERROR_CODES)
 
 /**
  * 失敗の文言の鍵を選ぶ。
@@ -97,7 +76,7 @@ export function failureMessageKey(error: unknown, scene: FailureScene): string {
   const code = knownCode(error)
   switch (scene) {
     case 'list':
-      return code === 'VALIDATION_FAILED' && failureStatus(error) === 400
+      return code === 'VALIDATION_FAILED' && responseStatus(error) === 400
         ? SEARCH_INVALID_KEY
         : LIST_LOAD_FAILED_KEY
     case 'operation':

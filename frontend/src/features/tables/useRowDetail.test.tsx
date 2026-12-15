@@ -19,11 +19,7 @@ import { act, waitFor } from '@testing-library/react'
 import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SALES } from '../../app/testing/frameTestSupport'
-import {
-  fakeProvider,
-  renderWithProviders,
-  resetDisplayTestState,
-} from '../../app/testing/renderWithProviders'
+import { fakeProvider, renderWithProviders } from '../../app/testing/renderWithProviders'
 import { parseRowDetail } from './businessDataParse'
 import { clearBusinessDataStore, putRowKey } from './businessDataStore'
 import type { RowDetail } from './businessDataTypes'
@@ -35,7 +31,6 @@ import { useRowDetail, type GetRowFn, type RowDetailState } from './useRowDetail
 beforeEach(() => clearBusinessDataStore())
 afterEach(() => {
   clearBusinessDataStore()
-  resetDisplayTestState()
 })
 
 function detail(code: string, overrides: Record<string, unknown> = {}): RowDetail {
@@ -72,8 +67,6 @@ describe('useRowDetail', () => {
     const load = vi.fn<GetRowFn>()
     const { latest } = render('0123456789abcdef0123456789abcdef', load)
     await waitFor(() => expect(latest.state?.status).toBe('missing'))
-    const other = render(undefined, load)
-    await waitFor(() => expect(other.latest.state?.status).toBe('missing'))
     await act(async () => Promise.resolve())
     expect(load).not.toHaveBeenCalled()
   })

@@ -32,7 +32,7 @@ import { roleAdminApi, type RoleAdminApi } from './api/roleAdminApi'
 import { DSL_ADMIN_PATH } from './paths'
 import { PermissionTable } from './PermissionTable'
 import { treeNodeOf, useRolePermissions } from './useRolePermissions'
-import { useRoleAdminText } from './useRoleAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './PermissionPanel.css'
 
 export interface PermissionPanelProps {
@@ -46,7 +46,7 @@ export interface PermissionPanelProps {
 
 /** S4 権限の設定 */
 export function PermissionPanel({ roleId, api = roleAdminApi, onMissing }: PermissionPanelProps) {
-  const t = useRoleAdminText()
+  const t = useFeatureText()
   const reportForbidden = useAdminForbidden()
   const state = useRolePermissions({ api, roleId, t, reportForbidden, onMissing })
   const guard = useUnsavedGuard(state.dirty, state.discard)

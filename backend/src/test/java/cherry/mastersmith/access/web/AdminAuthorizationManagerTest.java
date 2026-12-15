@@ -46,13 +46,6 @@ class AdminAuthorizationManagerTest {
     }
 
     @Test
-    @DisplayName("an administrator is granted")
-    void administratorIsGranted() {
-        assertThat(granted(new AuthenticatedUserToken(new AuthenticatedUser(1L, "admin@example.com", true))))
-                .isTrue();
-    }
-
-    @Test
     @DisplayName("a logged-in user without the administrator flag is denied")
     void nonAdministratorIsDenied() {
         assertThat(granted(new AuthenticatedUserToken(new AuthenticatedUser(2L, "member@example.com", false))))
@@ -95,6 +88,7 @@ class AdminAuthorizationManagerTest {
     @Test
     @DisplayName("the decision uses only the principal so that no database access is needed")
     void decisionUsesOnlyThePrincipal() {
+        // 管理者を許可することも、ここで確かめる。
         AuthenticatedUserToken token = new AuthenticatedUserToken(new AuthenticatedUser(4L, "admin@example.com", true));
 
         assertThat(token.getAuthorities()).isEqualTo(List.of());

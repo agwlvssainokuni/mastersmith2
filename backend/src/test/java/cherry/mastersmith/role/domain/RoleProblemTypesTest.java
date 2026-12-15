@@ -18,17 +18,20 @@ package cherry.mastersmith.role.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import cherry.mastersmith.common.error.domain.LocalizedText;
 import cherry.mastersmith.common.error.domain.ProblemType;
 import cherry.mastersmith.group.domain.GroupProblemTypes;
 import cherry.mastersmith.user.domain.UserProblemTypes;
 import java.util.Arrays;
-import java.util.stream.Stream;
 import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** RoleManagement の問題の種類と拒否の理由（BR13.1・BR13.2・BR11.2、計画の 4.2）の単体テスト。 */
+/**
+ * RoleManagement の問題の種類と拒否の理由（BR13.1・BR13.2・BR11.2、計画の 4.2）の単体テスト。
+ *
+ * <p>日英の文言と値の差し込みの印が無いこと・一覧が定義をそのまま返すこと・ほかの一覧と code・slug が重ならないことは、機能をまたぐ表
+ * {@code ProblemTypeCatalogsTest}（ルートのパッケージ）が確かめる（段4でまとめた）。
+ */
 class RoleProblemTypesTest {
 
     @Test
@@ -91,20 +94,5 @@ class RoleProblemTypesTest {
         assertThat(RoleRejection.TRANSFER_STALE.auditFailure()).isEqualTo(RoleAuditFailure.ROLE_TRANSFER_STALE);
         assertThat(Arrays.stream(RoleRejection.values()).map(RoleRejection::auditFailure))
                 .containsExactlyInAnyOrder(RoleAuditFailure.values());
-    }
-
-    @Test
-    @DisplayName("every text exists in Japanese and English and has no placeholder for names or ids")
-    void bilingualWithoutValues() {
-        for (ProblemType type : RoleProblemTypes.all()) {
-            assertThat(type.resolution()).isNotNull();
-            Stream.of(type.title(), type.description(), type.resolution())
-                    .flatMap((LocalizedText text) -> Stream.of(text.ja(), text.en()))
-                    .forEach(text -> assertThat(text)
-                            .isNotBlank()
-                            .doesNotContain("{")
-                            .doesNotContain("%s")
-                            .doesNotContain("@"));
-        }
     }
 }

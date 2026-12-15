@@ -26,6 +26,7 @@ import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.WS_REQ
 import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.W_TGT;
 import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.W_TRICKY;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import cherry.mastersmith.businessdata.testsupport.BusinessDataSampleSchema;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataTestApp;
@@ -259,14 +260,24 @@ abstract class AbstractReferenceWriteIT {
         assertThat(fieldErrors(idor)).containsExactly(fieldError("ref", "REFERENCE_NOT_FOUND"));
     }
 
+    /**
+     * DSL に無いカラムは、保存前の参照の段（対象DB を読む）より前の入力の確かめ（{@code WriteRequestValidator}）で決まり、製品に
+     * 依らないため PostgreSQL だけで流す（段4で {@link #allRejections()} から分けた）。
+     */
     @Test
-    @DisplayName("an extra column is 400 NOT_ALLOWED and every rejected reference is listed in the DSL order")
-    void notAllowedAndAllRejections() {
+    @DisplayName("an extra column is 400 NOT_ALLOWED")
+    void extraColumnIsNotAllowed() {
+        assumeTrue(product() == DatabaseProduct.POSTGRESQL, "製品に依らないため PostgreSQL だけで流す");
+
         HttpResponse<String> extra = create(WS_MAIN, values("id", nextId(), "target_table", W_TGT));
         assertThat(fieldErrors(problem(extra, 400, "VALIDATION_FAILED")))
                 .extracting(e -> e.get("reason"))
                 .containsExactly("NOT_ALLOWED");
+    }
 
+    @Test
+    @DisplayName("every rejected reference is listed in the DSL order")
+    void allRejections() {
         int id = nextId();
         Map<String, Object> both = problem(
                 create(WS_MAIN, values("id", id, "ref", "V9", "num_ref", "999", "dec_ref", "1")),

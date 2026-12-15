@@ -27,12 +27,11 @@ import cherry.mastersmith.auth.testsupport.MutableClock;
 import cherry.mastersmith.auth.testsupport.SqlStatementCounter;
 import cherry.mastersmith.auth.testsupport.TestUserSuspension;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
@@ -42,14 +41,11 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -60,7 +56,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p>{@code team.md} の「利用停止」の必須のテスト（入口ごとの拒否、解いた直後の受け付け、停止の前に出したトークンの扱い、停止中の管理者）を
  * 含む。利用者はテストごとに作り、止める・解くは {@link TestUserSuspension}（契約 C1 の口）で行う。時刻は {@link MutableClock} で進める。
  */
-@SpringBootTest(
+@InternalDbSpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
             "mastersmith.test-fixture.auth-protected=true",
@@ -73,14 +69,6 @@ class SuspendedUserAuthenticationIT {
     private static final String PASSWORD = "正しいパスワード-1234";
 
     private static final String WRONG = "まちがったパスワード";
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;
@@ -176,14 +164,13 @@ class SuspendedUserAuthenticationIT {
                 .count();
     }
 
+    // 停止中のログインの拒否（ロック中を含む・誤ったパスワードと同じ応答・監査に1件ずつ残る）は
+    // LoginApiIT#suspendedLoginsAreIndistinguishable が、停止中のログインで失敗の数が変わらないことは #resumeAcceptsAgain が確かめる。
     @Test
-    @DisplayName("after suspension every entry rejects: access token 401, refresh 401 and login 401 without tokens")
-    void everyEntryRejects() {
+    @DisplayName("after suspension the access token and refresh entries reject with 401 and are not audited")
+    void tokenEntriesRejectWithoutAudit() {
         TestUser user = createUser(false);
         Session before = login(user);
-        for (int i = 0; i < 5; i++) {
-            assertThat(api.login(user.email(), WRONG).statusCode()).isEqualTo(401);
-        }
         clock.advance(Duration.ofSeconds(1));
         assertThat(suspension.suspend(user.userId())).isEqualTo(1);
         int audits = auditCount();
@@ -191,15 +178,11 @@ class SuspendedUserAuthenticationIT {
         assertProblem(api.me(before.accessToken()), "AUTHENTICATION_REQUIRED");
         assertProblem(refresh(before.refreshCookie()), "REFRESH_FAILED");
         assertThat(auditCount()).as("停止中の更新とアクセストークンの認証は監査に残らない").isEqualTo(audits);
-        assertProblem(api.login(user.email(), PASSWORD), "AUTHENTICATION_FAILED");
-        assertProblem(api.login(user.email(), WRONG), "AUTHENTICATION_FAILED");
-        // ロック中（停止の前にしきい値まで失敗させた）でも、停止中は同じ拒否になる。
-        assertThat(failures(user.userId())).isEqualTo(5);
-        assertThat(auditCount()).isEqualTo(audits + 2);
     }
 
+    // ログインの入口の見分けのつかなさは LoginApiIT#suspendedLoginsAreIndistinguishable が確かめる。
     @Test
-    @DisplayName("each entry answers a suspended user exactly like another failure of the same entry")
+    @DisplayName("the refresh and access token entries answer a suspended user exactly like another failure")
     void responsesAreIndistinguishable() {
         TestUser suspended = createUser(false);
         Session suspendedSession = login(suspended);
@@ -209,20 +192,16 @@ class SuspendedUserAuthenticationIT {
         assertThat(rotated.statusCode()).isEqualTo(200);
         suspension.suspend(suspended.userId());
 
-        HttpResponse<String> loginSuspended = api.login(suspended.email(), PASSWORD);
-        HttpResponse<String> loginWrong = api.login(active.email(), WRONG);
         HttpResponse<String> refreshSuspended = refresh(suspendedSession.refreshCookie());
         HttpResponse<String> refreshRevoked = refresh(activeSession.refreshCookie());
         HttpResponse<String> accessSuspended = api.me(suspendedSession.accessToken());
         HttpResponse<String> accessTampered = api.me(AuthTestTokens.tamper(AuthApi.accessToken(rotated)));
 
-        assertThat(comparable(loginSuspended)).isEqualTo(comparable(loginWrong));
         assertThat(comparable(refreshSuspended)).isEqualTo(comparable(refreshRevoked));
         assertThat(comparable(accessSuspended)).isEqualTo(comparable(accessTampered));
-        assertThat(List.of(loginSuspended, refreshSuspended, accessSuspended))
+        assertThat(List.of(refreshSuspended, accessSuspended))
                 .allSatisfy(response ->
                         assertThat(response.body()).doesNotContain("SUSPENDED").doesNotContain(suspended.email()));
-        assertThat(comparable(loginSuspended)).containsEntry("code", "AUTHENTICATION_FAILED");
         assertThat(comparable(refreshSuspended)).containsEntry("code", "REFRESH_FAILED");
         assertThat(comparable(accessSuspended)).containsEntry("code", "AUTHENTICATION_REQUIRED");
     }

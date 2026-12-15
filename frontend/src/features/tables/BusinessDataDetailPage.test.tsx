@@ -18,9 +18,8 @@
 // AC1.4.1〜AC1.4.7・AC1.5.1〜AC1.5.8、U3-NFR2.11・4.2・7.9）。一覧から行を開いて詳細へ移る。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { BUSINESS_DATA_PATHS } from './businessDataApi'
 import { clearBusinessDataStore } from './businessDataStore'
 import {
@@ -83,9 +82,7 @@ async function openRow() {
 
 beforeEach(() => clearBusinessDataStore())
 afterEach(() => {
-  vi.unstubAllGlobals()
   clearBusinessDataStore()
-  resetDisplayTestState()
 })
 
 describe('BusinessDataDetailPage', () => {
@@ -239,21 +236,18 @@ describe('BusinessDataDetailPage', () => {
     expect(document.title).not.toContain('A01')
   })
 
-  it('has no accessibility violations', async () => {
-    const { view } = renderTablesScreen(ROUTE, responder(found))
+  it.each([
+    { name: '', zone: undefined, shown: 'tables-time-zone-notice' },
+    {
+      name: ' with the reload bar of a failed zone load',
+      zone: { state: { status: 'error' as const } },
+      shown: 'display-time-zone-error',
+    },
+  ])('has no accessibility violations$name', async ({ zone, shown }) => {
+    const { view } = renderTablesScreen(ROUTE, responder(found), { displayTimeZone: zone })
     await openRow()
     await screen.findByRole('heading', { level: 1, name: '商品: A01' })
-    expect(screen.getByTestId('tables-time-zone-notice')).toBeInTheDocument()
-    expect(await axe(view.container)).toHaveNoViolations()
-  })
-
-  it('has no accessibility violations with the reload bar of a failed zone load', async () => {
-    const { view } = renderTablesScreen(ROUTE, responder(found), {
-      displayTimeZone: { state: { status: 'error' } },
-    })
-    await openRow()
-    await screen.findByTestId('display-time-zone-error')
-    await screen.findByRole('heading', { level: 1, name: '商品: A01' })
+    expect(await screen.findByTestId(shown)).toBeInTheDocument()
     expect(await axe(view.container)).toHaveNoViolations()
   })
 })

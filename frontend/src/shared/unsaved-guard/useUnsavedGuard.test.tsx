@@ -22,7 +22,7 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { shouldBlockNavigation, useUnsavedGuard } from './useUnsavedGuard'
 
 function Probe({ initialDirty, onDiscard }: { initialDirty: boolean; onDiscard: () => void }) {
@@ -62,10 +62,6 @@ function renderProbe(initialDirty = true) {
 }
 
 describe('useUnsavedGuard', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it('blocks a navigation to another path while dirty, and stays on reset', async () => {
     const user = userEvent.setup()
     const { router, onDiscard } = renderProbe()
@@ -195,10 +191,6 @@ function renderFormProbe() {
 }
 
 describe('useUnsavedGuard markClean', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it('does not block the navigation right after markClean', async () => {
     const user = userEvent.setup()
     const { router } = renderFormProbe()

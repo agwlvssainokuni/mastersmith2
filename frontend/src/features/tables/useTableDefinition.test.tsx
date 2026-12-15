@@ -22,11 +22,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TableRef } from '../../app/navigation/tablePlaceholderPath'
 import { deferred, SALES, ACCOUNTING, type Deferred } from '../../app/testing/frameTestSupport'
 import type { WorkRoleState } from '../../app/work-role/workRoleApi'
-import {
-  fakeProvider,
-  renderWithProviders,
-  resetDisplayTestState,
-} from '../../app/testing/renderWithProviders'
+import { fakeProvider, renderWithProviders } from '../../app/testing/renderWithProviders'
 import { clearBusinessDataStore, readTableEntry } from './businessDataStore'
 import type { DefinitionId, DefinitionPurpose, TableDefinition } from './businessDataTypes'
 import { sampleDefinition } from './testing/sampleDefinition'
@@ -37,7 +33,6 @@ import { useTableDefinition, type TableDefinitionState } from './useTableDefinit
 beforeEach(() => clearBusinessDataStore())
 afterEach(() => {
   clearBusinessDataStore()
-  resetDisplayTestState()
 })
 
 function forbidden() {

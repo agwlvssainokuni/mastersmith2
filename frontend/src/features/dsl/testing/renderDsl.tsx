@@ -17,12 +17,10 @@
 // DSL の管理画面のテストの補助（テストからだけ使う。画面からは読み込まない）。
 // 文言を登録した骨組みの Provider と、make-you-chic-ui の Toast・Modal の Provider の中に部品を描画する。
 import type { RenderResult } from '@testing-library/react'
-import { ModalStackProvider, ToastProvider } from 'make-you-chic-ui'
 import type { ReactElement } from 'react'
-import { ShellLayout } from '../../../app/layout/ShellLayout'
-import { renderWithProviders } from '../../../app/testing/renderWithProviders'
 import type { FeatureRegistration, LoginStateProvider } from '../../../app/registry/types'
 import { dslMessages } from '../messages'
+import { renderFeature } from '../../../app/testing/renderFeature'
 
 /** 文言だけを持つ登録 */
 export const dslMessagesRegistration: FeatureRegistration = {
@@ -50,11 +48,5 @@ export function renderDsl(
   options: RenderDslOptions = {},
 ): RenderResult {
   const { withShell = false, provider, registrations = [dslMessagesRegistration] } = options
-  const content = withShell ? <ShellLayout>{ui}</ShellLayout> : ui
-  return renderWithProviders(
-    <ToastProvider>
-      <ModalStackProvider>{content}</ModalStackProvider>
-    </ToastProvider>,
-    { route: '/admin/dsl', registrations, languages, provider },
-  )
+  return renderFeature(ui, { route: '/admin/dsl', registrations, languages, provider, withShell })
 }

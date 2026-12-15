@@ -15,13 +15,8 @@
  */
 package cherry.mastersmith.group.store;
 
+import cherry.mastersmith.common.persistence.ConstraintViolations;
 import cherry.mastersmith.common.persistence.RowLockFailures;
-import java.sql.SQLException;
-import java.util.Collections;
-import java.util.IdentityHashMap;
-import java.util.Locale;
-import java.util.Set;
-import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 
 /**
@@ -56,12 +51,6 @@ public final class StoreFailureClassifier {
         UNEXPECTED
     }
 
-    /** 一意・主キーの違反の SQLState。 */
-    static final String UNIQUE_VIOLATION = "23505";
-
-    /** 外部キーの違反の SQLState（子が残る親の削除 23503、親の無い子の追加 23506）。 */
-    static final Set<String> FOREIGN_KEY_VIOLATIONS = Set.of("23503", "23506");
-
     /** 名前の鍵の一意の制約の名前（V10）。 */
     static final String NAME_KEY_CONSTRAINT = "UK_GROUPS_NAME_KEY";
 
@@ -93,23 +82,10 @@ public final class StoreFailureClassifier {
         if (RowLockFailures.isLockFailure(failure)) {
             return Kind.LOCK_TIMEOUT;
         }
-        boolean unique = false;
-        boolean foreignKey = false;
-        StringBuilder names = new StringBuilder();
-        Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (Throwable current = failure; current != null && seen.add(current); current = current.getCause()) {
-            if (current instanceof ConstraintViolationException violation && violation.getConstraintName() != null) {
-                names.append(' ').append(violation.getConstraintName());
-            }
-            if (current instanceof SQLException sql) {
-                unique |= UNIQUE_VIOLATION.equals(sql.getSQLState());
-                foreignKey |= FOREIGN_KEY_VIOLATIONS.contains(sql.getSQLState());
-                if (sql.getMessage() != null) {
-                    names.append(' ').append(sql.getMessage());
-                }
-            }
-        }
-        String text = names.toString().toUpperCase(Locale.ROOT);
+        ConstraintViolations.Evidence evidence = ConstraintViolations.evidenceOf(failure);
+        boolean unique = evidence.unique();
+        boolean foreignKey = evidence.foreignKey();
+        String text = evidence.text();
         if (unique && text.contains(NAME_KEY_CONSTRAINT)) {
             return Kind.NAME_TAKEN;
         }

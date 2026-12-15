@@ -20,6 +20,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { DISPLAY_SETTINGS_KEY } from '../../app/display-settings/browserStorage'
 import { renderWithProviders, resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { problemJsonResponse } from '../../shared/testing/apiResponses'
 import { resetAuthSession } from './authSession'
 import { LoginPage } from './LoginPage'
 import { registration } from './registration'
@@ -42,8 +43,6 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
-  resetDisplayTestState()
   resetAuthSession()
 })
 
@@ -80,12 +79,9 @@ describe('LoginLanguageSwitch', () => {
   })
 
   it('sends a failed login after switching with the switched request language', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ code: 'AUTHENTICATION_FAILED' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/problem+json' },
-      }),
-    )
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(problemJsonResponse({ code: 'AUTHENTICATION_FAILED' }, 401))
     vi.stubGlobal('fetch', fetchMock)
     render()
 

@@ -15,8 +15,7 @@
  */
 //
 // dslApi のテスト（BR2.1〜BR2.5・BR2.8、NFR3.10）。fetch を差し替えて、要求の形と応答の読み取りを確かめる。
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { registerAuthHandlers, resetApiClient } from '../../../shared/api-client/apiClient'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { toApiError } from '../../../shared/api-client/apiError'
 import {
   applyPreview,
@@ -33,37 +32,14 @@ import {
   restoreRevision,
   submitPreview,
 } from './dslApi'
+import { installApiFetchMock, type FetchMock } from '../../../shared/testing/fakeFetch'
+import { jsonResponse, noContent, problemResponse } from '../../../shared/testing/apiResponses'
 
-let fetchMock: ReturnType<typeof vi.fn>
+let fetchMock: FetchMock
 
 beforeEach(() => {
-  resetApiClient()
-  fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
-  registerAuthHandlers({
-    getAccessToken: () => 'access-token',
-    refresh: () => Promise.resolve(false),
-    onUnauthenticated: () => {},
-  })
+  fetchMock = installApiFetchMock()
 })
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
-
-function problem(status: number, body: Record<string, unknown>): Response {
-  return new Response(JSON.stringify({ status, ...body }), {
-    status,
-    headers: { 'Content-Type': 'application/problem+json' },
-  })
-}
 
 function call(index = 0): { path: string; init: RequestInit; headers: Headers } {
   const [path, init] = fetchMock.mock.calls[index] as [string, RequestInit]
@@ -92,8 +68,8 @@ const previewBody = {
 describe('dslApi', () => {
   it('reads the status and the preview with the access token', async () => {
     fetchMock
-      .mockResolvedValueOnce(json(200, { applied: null, preview: null }))
-      .mockResolvedValueOnce(json(200, previewBody))
+      .mockResolvedValueOnce(jsonResponse(200, { applied: null, preview: null }))
+      .mockResolvedValueOnce(jsonResponse(200, previewBody))
 
     expect(await getStatus()).toEqual({ applied: null, preview: null })
     const preview = await getPreview()
@@ -104,31 +80,30 @@ describe('dslApi', () => {
     expect(call(1).headers.get('Authorization')).toBe('Bearer access-token')
   })
 
-  it('submits the text as application/yaml with the source in the query', async () => {
-    fetchMock.mockResolvedValueOnce(json(201, previewBody))
+  // 貼り付け（PASTE）とファイル（UPLOAD）は同じ関数で、道の source の値だけが違う。
+  it.each([
+    { source: 'PASTE' as const, text: 'version: 2\n表示名: 部署\n' },
+    { source: 'UPLOAD' as const, text: 'version: 2\n' },
+  ])(
+    'submits the text as application/yaml with $source as the source in the query',
+    async ({ source, text }) => {
+      fetchMock.mockResolvedValueOnce(jsonResponse(201, previewBody))
 
-    await submitPreview('version: 2\n表示名: 部署\n', 'PASTE')
+      await submitPreview(text, source)
 
-    const { path, init, headers } = call()
-    expect(path).toBe('/api/admin/dsl/preview?source=PASTE')
-    expect(init.method).toBe('POST')
-    expect(headers.get('Content-Type')).toBe('application/yaml')
-    expect(init.body).toBe('version: 2\n表示名: 部署\n')
-  })
-
-  it('sends UPLOAD as the source of a file', async () => {
-    fetchMock.mockResolvedValueOnce(json(201, previewBody))
-
-    await submitPreview('version: 2\n', 'UPLOAD')
-
-    expect(call().path).toBe('/api/admin/dsl/preview?source=UPLOAD')
-  })
+      const { path, init, headers } = call()
+      expect(path).toBe(`/api/admin/dsl/preview?source=${source}`)
+      expect(init.method).toBe('POST')
+      expect(headers.get('Content-Type')).toBe('application/yaml')
+      expect(init.body).toBe(text)
+    },
+  )
 
   it('posts generate, restore and apply to their paths', async () => {
     fetchMock
-      .mockResolvedValueOnce(json(201, previewBody))
-      .mockResolvedValueOnce(json(201, previewBody))
-      .mockResolvedValueOnce(json(200, { applied: null, preview: null }))
+      .mockResolvedValueOnce(jsonResponse(201, previewBody))
+      .mockResolvedValueOnce(jsonResponse(201, previewBody))
+      .mockResolvedValueOnce(jsonResponse(200, { applied: null, preview: null }))
 
     await generatePreview()
     await restoreRevision('r/1 x')
@@ -149,8 +124,8 @@ describe('dslApi', () => {
 
   it('discards the preview and reads the history', async () => {
     fetchMock
-      .mockResolvedValueOnce(new Response(null, { status: 204 }))
-      .mockResolvedValueOnce(json(200, [{ revisionId: 'r-1', current: true }]))
+      .mockResolvedValueOnce(noContent())
+      .mockResolvedValueOnce(jsonResponse(200, [{ revisionId: 'r-1', current: true }]))
 
     await expect(discardPreview()).resolves.toBeUndefined()
     const history = await getHistory()
@@ -161,7 +136,9 @@ describe('dslApi', () => {
   })
 
   it('rejects with the status and the code of a failure', async () => {
-    fetchMock.mockResolvedValueOnce(problem(404, { code: 'DSL_PREVIEW_NOT_FOUND' }))
+    fetchMock.mockResolvedValueOnce(
+      problemResponse(404, undefined, { code: 'DSL_PREVIEW_NOT_FOUND' }),
+    )
 
     await expect(getPreview()).rejects.toEqual({
       kind: 'response',
@@ -220,7 +197,7 @@ describe('fileNameFromContentDisposition', () => {
 
 describe('readErrorReport', () => {
   async function errorOf(status: number, body: Record<string, unknown>): Promise<unknown> {
-    return toApiError(problem(status, body))
+    return toApiError(problemResponse(status, undefined, body))
   }
 
   it('reads the total and the errors of DSL_INVALID', async () => {

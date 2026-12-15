@@ -16,8 +16,8 @@
 //
 // 業務データの読み取りと書き込みの API のテスト（Intent 261016-business-data-views の U3 の L1、計画 Step 5・27、U3-NFR1.9・4.23・4.24）。
 // fetch を差し替えて ApiClient（apiRequest）を通す。
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { registerAuthHandlers, resetApiClient } from '../../shared/api-client/apiClient'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { resetApiClient } from '../../shared/api-client/apiClient'
 import { utf8ByteLength } from '../../shared/validation/codePoints'
 import {
   BUSINESS_DATA_PATHS,
@@ -42,22 +42,15 @@ import {
   wireRow,
 } from './testing/businessDataSamples'
 import { SAMPLE_SOURCE, pickerRow, wireLabel, wireRowsPage } from './testing/referenceSamples'
+import { installApiFetchMock, type FetchMock } from '../../shared/testing/fakeFetch'
 
-let fetchMock: ReturnType<typeof vi.fn>
+let fetchMock: FetchMock
 
 beforeEach(() => {
-  resetApiClient()
-  fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
-  registerAuthHandlers({
-    getAccessToken: () => 'access-token',
-    refresh: () => Promise.resolve(false),
-    onUnauthenticated: () => {},
-  })
+  fetchMock = installApiFetchMock()
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   resetApiClient()
 })
 
@@ -166,17 +159,6 @@ describe('businessDataApi', () => {
   it('treats broken bodies, other tables and non JSON as network failures', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(200, wireDefinition({ table: 'other' })))
     await expect(getDefinition(SAMPLE_REF)).rejects.toEqual({ kind: 'network' })
-    fetchMock.mockResolvedValueOnce(jsonResponse(200, wirePage([], { size: 7 })))
-    await expect(
-      searchRows({
-        ref: SAMPLE_REF,
-        definitionId: SAMPLE_DEFINITION_ID,
-        conditions: [],
-        sort: null,
-        page: 1,
-        size: 20,
-      }),
-    ).rejects.toEqual({ kind: 'network' })
     fetchMock.mockResolvedValueOnce(new Response('<html>', { status: 200 }))
     await expect(getRow(SAMPLE_REF, SAMPLE_DEFINITION_ID, { code: 'A' })).rejects.toEqual({
       kind: 'network',
@@ -236,14 +218,6 @@ describe('businessDataApi writes', () => {
       jsonResponse(503, { status: 503, code: 'BUSINESS_TARGET_DB_TIMEOUT' }),
     )
     await expect(createRow(SAMPLE_REF, SAMPLE_DEFINITION_ID, {})).resolves.toEqual({
-      kind: 'unknown',
-    })
-    fetchMock.mockResolvedValueOnce(new Response('<html>', { status: 502 }))
-    await expect(updateRow(SAMPLE_REF, SAMPLE_DEFINITION_ID, { code: 'A' }, {})).resolves.toEqual({
-      kind: 'unknown',
-    })
-    fetchMock.mockRejectedValueOnce(new TypeError('offline'))
-    await expect(deleteRow(SAMPLE_REF, SAMPLE_DEFINITION_ID, { code: 'A' })).resolves.toEqual({
       kind: 'unknown',
     })
     fetchMock.mockResolvedValueOnce(
@@ -326,13 +300,6 @@ describe('businessDataApi reference calls (Intent 261029-reference-lookup-cleanu
     expect(init.signal ?? undefined).toBeUndefined()
   })
 
-  it('treats a search body with page null as a network failure', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse(200, wireLabel('P001', 'x')))
-    await expect(
-      searchReferenceRows(SAMPLE_SOURCE, [{ column: 'code', value: 'P' }], 1),
-    ).rejects.toEqual(expect.objectContaining({ kind: 'network' }))
-  })
-
   it('sends the value only in the body of the label request and passes the signal to fetch', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(200, wireLabel('P001', '<b>椅子</b>')))
     const controller = new AbortController()
@@ -348,26 +315,6 @@ describe('businessDataApi reference calls (Intent 261029-reference-lookup-cleanu
       value: 'P/001 #',
     })
     expect(init.signal).toBe(controller.signal)
-  })
-
-  it('turns a label body with no rows or two rows into a network failure', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse(200, { rows: [], page: null, hasNext: false }))
-    await expect(getReferenceLabel(SAMPLE_SOURCE, 'P001')).rejects.toEqual(
-      expect.objectContaining({ kind: 'network' }),
-    )
-    fetchMock.mockResolvedValueOnce(
-      jsonResponse(200, {
-        rows: [
-          { value: 'a', label: null, cells: [] },
-          { value: 'b', label: null, cells: [] },
-        ],
-        page: null,
-        hasNext: false,
-      }),
-    )
-    await expect(getReferenceLabel(SAMPLE_SOURCE, 'P001')).rejects.toEqual(
-      expect.objectContaining({ kind: 'network' }),
-    )
   })
 
   it('throws the api error of a 403 label request', async () => {

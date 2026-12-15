@@ -19,11 +19,10 @@ import cherry.mastersmith.audit.testsupport.AuditRows;
 import cherry.mastersmith.audit.testsupport.AuditWriteBarrierConfig;
 import cherry.mastersmith.audit.testsupport.AuditWriteBarrierConfig.AuditWriteBarrier;
 import cherry.mastersmith.auth.testsupport.AuthApi;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -41,7 +40,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,8 +49,6 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 同時の成功のログインで、監査の記録が接続の待ちの時間切れで欠けないことの結合テスト（F2 の再現と回帰。FR3.1〜FR3.4、NFR1）。
@@ -62,9 +58,9 @@ import org.springframework.test.context.DynamicPropertySource;
  * プールの上限以上なら2本目の待ちが必ず起きる状態を作る。プールの上限は {@code application.yaml} の設定
  * （{@code MASTERSMITH_DB_MAXIMUM_POOL_SIZE}）のままで起動する。
  */
-@SpringBootTest(
+@InternalDbSpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
+        properties = InternalDbSpringBootTest.FAST_BCRYPT)
 @Import(AuditWriteBarrierConfig.class)
 @ExtendWith(OutputCaptureExtension.class)
 class ConcurrentLoginAuditIT {
@@ -82,14 +78,6 @@ class ConcurrentLoginAuditIT {
      * 失敗のときも応答と記録の結果を確かめられるようにする。
      */
     private static final Duration BARRIER_MAX_WAIT = Duration.ofSeconds(20);
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

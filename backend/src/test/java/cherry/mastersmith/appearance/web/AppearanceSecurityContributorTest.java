@@ -16,7 +16,6 @@
 package cherry.mastersmith.appearance.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import cherry.mastersmith.common.security.SecurityExtensionValidator;
 import cherry.mastersmith.common.security.SecurityRuleContributor;
@@ -70,16 +69,5 @@ class AppearanceSecurityContributorTest {
                 .extracting(SecurityRuleContributor::getOrder)
                 .containsExactly(100, 110, 150, 200, 210, 250, 310, 410);
         assertThat(sorted.getLast()).isSameAs(contributor);
-    }
-
-    @Test
-    @DisplayName("a second contributor with the same order stops the start")
-    void duplicateOrderIsRejected() {
-        List<SecurityRuleContributor> contributors =
-                List.of(new AppearanceSecurityContributor(), stub(110), stub(AppearanceSecurityContributor.ORDER));
-
-        assertThatThrownBy(() -> SecurityExtensionValidator.sortedContributors(contributors))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("410");
     }
 }

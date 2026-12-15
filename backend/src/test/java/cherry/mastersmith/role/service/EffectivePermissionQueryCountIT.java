@@ -18,7 +18,7 @@ package cherry.mastersmith.role.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.testsupport.SqlStatementCounter;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.domain.MainPermission;
@@ -27,7 +27,6 @@ import cherry.mastersmith.role.domain.PermissionTarget;
 import cherry.mastersmith.role.testsupport.RoleDslFixture;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.repository.UserRepository;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -38,12 +37,8 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 解決の口の問い合わせの数（NFR2.3、{@code performance-design.md} 1節、計画の D-8・D-15・D-16）の結合テスト。
@@ -52,7 +47,7 @@ import org.springframework.test.context.DynamicPropertySource;
  * 設定の行の1回、{@code resolve} はそれに祖先の行の1回で、割り当て・グループ・設定の行の数に比例しないことを、既存の
  * {@link SqlStatementCounter} で数える。
  */
-@SpringBootTest(
+@InternalDbSpringBootTest(
         properties = "spring.jpa.properties.hibernate.session_factory.statement_inspector="
                 + "cherry.mastersmith.auth.testsupport.SqlStatementCounter")
 class EffectivePermissionQueryCountIT {
@@ -62,14 +57,6 @@ class EffectivePermissionQueryCountIT {
             "select group_members",
             "select group_role_assignments",
             "select work_role_selections");
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     EffectivePermissionResolver resolver;

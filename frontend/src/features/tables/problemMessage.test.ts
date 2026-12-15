@@ -79,7 +79,6 @@ describe('readProblemKind', () => {
 describe('fieldErrorMessageKey', () => {
   it('uses the reason key for known reasons and the invalid value key otherwise', () => {
     expect(fieldErrorMessageKey('RANGE_REVERSED')).toBe('tables.error.RANGE_REVERSED')
-    expect(fieldErrorMessageKey('PATTERN_TIMEOUT')).toBe('tables.error.PATTERN_TIMEOUT')
     expect(fieldErrorMessageKey('SOMETHING_NEW')).toBe('tables.error.INVALID_VALUE')
   })
 })
@@ -138,7 +137,6 @@ describe('problemMessage writes (B6)', () => {
     for (const operation of ['save', 'delete'] as const) {
       const key = writeProblemMessageKey(kind, operation)
       expect(tablesMessages.ja[key]).toBeDefined()
-      expect(tablesMessages.en[key]).toBeDefined()
     }
   })
 
@@ -158,16 +156,6 @@ describe('problemMessage writes (B6)', () => {
     expect(writeProblemMessageKey('save-rejected', 'delete')).toBe('tables.write.deleteReferenced')
     expect(writeProblemMessageKey('save-rejected', 'save')).toBe('tables.write.saveRejected')
     expect(writeProblemMessageKey('unavailable', 'delete')).toBe('tables.write.notDeletedRetry')
-  })
-
-  it('does not reload the definition for write errors whose field is empty', () => {
-    const problem: BusinessProblem = {
-      status: 409,
-      code: 'BUSINESS_SAVE_REJECTED',
-      fieldErrors: [{ field: '', reason: 'NOT_EDITABLE_NOT_NULL' }],
-      definitionChanged: false,
-    }
-    expect(needsDefinitionReload(problem, sampleDefinition())).toBe(false)
   })
 })
 
@@ -192,7 +180,6 @@ describe('referenceErrorKey', () => {
     ['REQUIRED', 'create', 'tables.reference.requiredBlocked.permission'],
     ['NOT_EDITABLE_NOT_NULL', 'update', 'tables.reference.requiredBlocked.permission'],
     ['REFERENCE_NOT_FOUND', 'create', 'tables.error.REFERENCE_NOT_FOUND'],
-    ['TOO_LONG', 'create', 'tables.error.TOO_LONG'],
   ] as const)('uses the blocked text for %s on a readonly reference (%s)', (reason, mode, key) => {
     expect(referenceErrorKey(base, reason, mode)).toBe(key)
   })

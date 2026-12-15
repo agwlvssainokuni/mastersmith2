@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   MAX_FORMATTER_CACHE_SIZE,
   canInterpretTimeZone,
@@ -26,10 +26,6 @@ describe('timeZoneGate', () => {
   beforeEach(() => {
     clearFormatterCache()
   })
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it.each(['Asia/Tokyo', 'UTC', 'asia/tokyo', 'America/Argentina/ComodRivadavia'])(
     'accepts the IANA name %s',
     (name) => {

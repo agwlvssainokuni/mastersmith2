@@ -13,14 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { readBrowserTimeZone } from './browserTimeZone'
 
 describe('readBrowserTimeZone', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it('returns the name the browser reports when it can be interpreted', () => {
     vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
       timeZone: 'Asia/Kolkata',

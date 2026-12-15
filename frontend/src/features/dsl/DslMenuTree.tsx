@@ -22,7 +22,7 @@ import { Icon } from 'make-you-chic-ui'
 import { useState } from 'react'
 import { useDisplayLanguage } from '../../app/i18n/I18nProvider'
 import type { MenuNode } from './api/types'
-import { useDslText } from './useDslText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './DslCommon.css'
 import './DslMenuTree.css'
 
@@ -42,7 +42,7 @@ function initialExpanded(nodes: MenuNode[]): ReadonlySet<string> {
 
 /** メニューの木 */
 export function DslMenuTree({ nodes }: DslMenuTreeProps) {
-  const t = useDslText()
+  const t = useFeatureText()
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => initialExpanded(nodes))
 
   function toggle(key: string): void {
@@ -99,7 +99,7 @@ interface MenuItemProps {
 }
 
 function MenuItem({ node, nodeKey, expanded, onToggle }: MenuItemProps) {
-  const t = useDslText()
+  const t = useFeatureText()
   const language = useDisplayLanguage()
   const label = node.label[language] || '—'
   const isOpen = expanded.has(nodeKey)

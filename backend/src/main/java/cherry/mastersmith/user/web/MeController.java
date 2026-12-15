@@ -16,10 +16,9 @@
 package cherry.mastersmith.user.web;
 
 import cherry.mastersmith.common.error.domain.BusinessException;
-import cherry.mastersmith.common.error.domain.CommonProblemTypes;
 import cherry.mastersmith.common.security.ApiAccess;
 import cherry.mastersmith.common.security.ApiAccessLevel;
-import cherry.mastersmith.user.domain.FieldError;
+import cherry.mastersmith.user.domain.FieldErrors;
 import cherry.mastersmith.user.domain.UserProblemTypes;
 import cherry.mastersmith.user.service.PasswordChangeCommand;
 import cherry.mastersmith.user.service.PasswordChangeResult;
@@ -27,9 +26,6 @@ import cherry.mastersmith.user.service.PreferencesCommand;
 import cherry.mastersmith.user.service.PreferencesResult;
 import cherry.mastersmith.user.service.UserPreferencesService;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -58,9 +54,6 @@ import org.springframework.web.bind.annotation.RestController;
 @ApiAccess(ApiAccessLevel.AUTHENTICATED)
 @RequestMapping("/api/me")
 public class MeController {
-
-    /** 項目ごとの誤りを載せる追加の項目の名前。 */
-    static final String FIELD_ERRORS = "fieldErrors";
 
     private final UserPreferencesService service;
 
@@ -118,7 +111,7 @@ public class MeController {
         PasswordChangeResult result = service.changePassword(userId, command, context.origin(request));
         return switch (result) {
             case PasswordChangeResult.Changed _ -> ResponseEntity.noContent().build();
-            case PasswordChangeResult.Invalid invalid -> throw validationFailed(invalid.errors());
+            case PasswordChangeResult.Invalid invalid -> throw FieldErrors.validationFailed(invalid.errors());
             case PasswordChangeResult.CurrentMismatch _ ->
                 throw new BusinessException(UserProblemTypes.PASSWORD_CURRENT_MISMATCH);
             case PasswordChangeResult.UserNotFound _ -> throw new BusinessException(context.authenticationRequired());
@@ -128,21 +121,8 @@ public class MeController {
     private PreferencesResponse toResponse(PreferencesResult result) {
         return switch (result) {
             case PreferencesResult.Ok ok -> PreferencesResponse.from(ok.preferences(), ok.displayTimeZone());
-            case PreferencesResult.Invalid invalid -> throw validationFailed(invalid.errors());
+            case PreferencesResult.Invalid invalid -> throw FieldErrors.validationFailed(invalid.errors());
             case PreferencesResult.UserNotFound _ -> throw new BusinessException(context.authenticationRequired());
         };
-    }
-
-    /** 入力の誤りを、項目ごとの誤りを載せた業務エラーにする（説明は既存の一般の説明。入れた値は載せない）。 */
-    private static BusinessException validationFailed(List<FieldError> errors) {
-        List<Map<String, String>> fieldErrors = errors.stream()
-                .map(error -> {
-                    Map<String, String> item = new LinkedHashMap<>();
-                    item.put("field", error.field());
-                    item.put("reason", error.reason().name());
-                    return item;
-                })
-                .toList();
-        return new BusinessException(CommonProblemTypes.VALIDATION_FAILED, null, Map.of(FIELD_ERRORS, fieldErrors));
     }
 }

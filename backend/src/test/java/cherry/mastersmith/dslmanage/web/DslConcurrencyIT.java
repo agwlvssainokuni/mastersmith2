@@ -18,9 +18,8 @@ package cherry.mastersmith.dslmanage.web;
 import static cherry.mastersmith.dslmanage.testsupport.DslYaml.column;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.access.testsupport.AdminAccessTestConfig;
+import cherry.mastersmith.access.testsupport.AdminAccessSpringBootTest;
 import cherry.mastersmith.access.testsupport.AdminTestUsers;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dsl.domain.ActiveDsl;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.dsl.service.ActiveDslModelProvider;
@@ -32,7 +31,6 @@ import cherry.mastersmith.dslmanage.testsupport.DslManageTestHooks.ControlledRev
 import cherry.mastersmith.dslmanage.testsupport.DslYaml;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -45,32 +43,18 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 同時の適用・適用の途中の失敗・重い処理の重なりの結合テスト（AC4.2.3・AC4.2.4、NFR8.1・NFR8.2・NFR1.13・NFR1.14）。重なりは
  * テスト用の差し込み口（{@link DslManageTestHooks}）で確実に作る。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import({AdminAccessTestConfig.class, DslManageTestHooks.class})
+@AdminAccessSpringBootTest
+@Import(DslManageTestHooks.class)
 class DslConcurrencyIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

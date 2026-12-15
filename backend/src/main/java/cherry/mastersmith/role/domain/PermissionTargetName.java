@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.role.domain;
 
+import cherry.mastersmith.common.text.UnicodeText;
 import java.util.Optional;
 
 /**
@@ -59,7 +60,7 @@ public final class PermissionTargetName {
         if (name.codePointCount(0, name.length()) > MAX_CODE_POINTS) {
             return Optional.of(Reason.TOO_LONG);
         }
-        if (name.codePoints().anyMatch(RoleName::isControl)) {
+        if (name.codePoints().anyMatch(UnicodeText::isNameControl)) {
             return Optional.of(Reason.CONTROL_CHARACTER);
         }
         return Optional.empty();

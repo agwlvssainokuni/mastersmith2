@@ -41,7 +41,9 @@ class WriteStepTest {
 
         assertThat(new WriteStep.Commit<>(1).result()).isEqualTo(1);
         assertThat(new WriteStep.Rollback<>(2).result()).isEqualTo(2);
-        assertThat(inspect.onFailure().apply(new TargetWriteFailure(TargetWriteStage.INSPECT, null, null, "X", false)))
+        assertThat(inspect.onFailure()
+                        .apply(new TargetWriteFailure(
+                                TargetWriteStage.INSPECT, new SqlDiagnosis(null, null, "X"), false)))
                 .isEqualTo("INSPECT");
     }
 

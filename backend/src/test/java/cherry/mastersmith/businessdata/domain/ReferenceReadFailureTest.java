@@ -18,7 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.util.Arrays;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -29,7 +29,8 @@ import org.junit.jupiter.params.provider.EnumSource;
 class ReferenceReadFailureTest {
 
     private static RowQueryFailure failure(RowQueryFailureReason reason) {
-        return new RowQueryFailure(reason, RowQueryStage.EXECUTE, "57014", 1969, "org.postgresql.util.PSQLException");
+        return new RowQueryFailure(
+                reason, RowQueryStage.EXECUTE, new SqlDiagnosis("57014", 1969, "org.postgresql.util.PSQLException"));
     }
 
     @ParameterizedTest
@@ -39,9 +40,9 @@ class ReferenceReadFailureTest {
         ReferenceReadFailure mapped = ReferenceReadFailure.of(failure(from));
 
         assertThat(mapped.reason()).isEqualTo(to);
-        assertThat(mapped.sqlState()).isEqualTo("57014");
-        assertThat(mapped.vendorCode()).isEqualTo(1969);
-        assertThat(mapped.exceptionClass()).isEqualTo("org.postgresql.util.PSQLException");
+        assertThat(mapped.diagnosis().sqlState()).isEqualTo("57014");
+        assertThat(mapped.diagnosis().vendorCode()).isEqualTo(1969);
+        assertThat(mapped.diagnosis().exceptionClass()).isEqualTo("org.postgresql.util.PSQLException");
         assertThat(mapped.budgetExceeded()).isFalse();
     }
 
@@ -55,14 +56,8 @@ class ReferenceReadFailureTest {
     }
 
     @Test
-    @DisplayName("every row query failure reason is either mapped or refused")
-    void allReasonsCovered() {
-        long mapped = Arrays.stream(RowQueryFailureReason.values())
-                .filter(r -> r != RowQueryFailureReason.INVALID_VALUE && r != RowQueryFailureReason.UNEXPECTED)
-                .map(r -> ReferenceReadFailure.of(failure(r)))
-                .count();
-
-        assertThat(mapped).isEqualTo(RowQueryFailureReason.values().length - 2);
+    @DisplayName("the reference failure reasons are only TIMEOUT, UNAVAILABLE and MISMATCH")
+    void onlyThreeReasons() {
         assertThat(ReferenceFailureReason.values())
                 .containsExactly(
                         ReferenceFailureReason.TIMEOUT,
@@ -77,19 +72,20 @@ class ReferenceReadFailureTest {
 
         assertThat(stop.reason()).isEqualTo(ReferenceFailureReason.TIMEOUT);
         assertThat(stop.budgetExceeded()).isTrue();
-        assertThat(stop.sqlState()).isNull();
-        assertThat(stop.vendorCode()).isNull();
-        assertThat(stop.exceptionClass()).isNull();
+        assertThat(stop.diagnosis().sqlState()).isNull();
+        assertThat(stop.diagnosis().vendorCode()).isNull();
+        assertThat(stop.diagnosis().exceptionClass()).isNull();
     }
 
     @Test
     @DisplayName("an inconsistent combination of budget stop, reason and exception class is refused")
     void refusesInconsistentValues() {
-        assertThatThrownBy(() -> new ReferenceReadFailure(ReferenceFailureReason.UNAVAILABLE, null, null, null, true))
+        assertThatThrownBy(() -> new ReferenceReadFailure(ReferenceFailureReason.UNAVAILABLE, SqlDiagnosis.NONE, true))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new ReferenceReadFailure(ReferenceFailureReason.TIMEOUT, null, null, "X", true))
+        assertThatThrownBy(() -> new ReferenceReadFailure(
+                        ReferenceFailureReason.TIMEOUT, new SqlDiagnosis(null, null, "X"), true))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new ReferenceReadFailure(ReferenceFailureReason.TIMEOUT, null, null, null, false))
+        assertThatThrownBy(() -> new ReferenceReadFailure(ReferenceFailureReason.TIMEOUT, SqlDiagnosis.NONE, false))
                 .isInstanceOf(NullPointerException.class);
     }
 

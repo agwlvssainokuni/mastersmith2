@@ -47,16 +47,15 @@ function renderProbe(
 }
 
 describe('I18nProvider', () => {
-  it('shows English text for the English language', () => {
-    renderProbe('en')
-    expect(screen.getByTestId('probe-text')).toHaveTextContent('Home')
-    expect(screen.getByTestId('probe-language')).toHaveTextContent('en')
-  })
-
-  it('shows Japanese text for the Japanese language', () => {
-    renderProbe('ja')
-    expect(screen.getByTestId('probe-text')).toHaveTextContent('ホーム')
-    expect(screen.getByTestId('probe-language')).toHaveTextContent('ja')
+  // 受けた言語で辞書を引く（土台の文言・表示の設定の文言）。
+  it.each<[string, DisplayLanguage, string, string]>([
+    ['English text for the English language', 'en', 'home.heading', 'Home'],
+    ['Japanese text for the Japanese language', 'ja', 'home.heading', 'ホーム'],
+    ['the display theme text in English', 'en', 'display.theme.system', 'Match OS'],
+  ])('shows %s', (_name, language, messageKey, text) => {
+    renderProbe(language, messageKey)
+    expect(screen.getByTestId('probe-text')).toHaveTextContent(text)
+    expect(screen.getByTestId('probe-language')).toHaveTextContent(language)
   })
 
   it('switches the text in the same render when the language changes', () => {
@@ -84,11 +83,6 @@ describe('I18nProvider', () => {
       { ja: { 'users.title': '利用者' }, en: { 'users.title': 'Users' } },
     ])
     expect(screen.getByTestId('probe-text')).toHaveTextContent('利用者')
-  })
-
-  it('has the display theme and font size texts in both languages', () => {
-    renderProbe('en', 'display.theme.system')
-    expect(screen.getByTestId('probe-text')).toHaveTextContent('Match OS')
   })
 
   it('has no accessibility violations', async () => {

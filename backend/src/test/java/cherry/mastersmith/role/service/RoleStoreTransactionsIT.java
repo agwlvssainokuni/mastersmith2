@@ -18,7 +18,7 @@ package cherry.mastersmith.role.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.role.domain.Role;
 import cherry.mastersmith.role.domain.RoleAuditDetail;
 import cherry.mastersmith.role.domain.RoleAuditEvent;
@@ -29,18 +29,13 @@ import cherry.mastersmith.role.store.RoleStore;
 import cherry.mastersmith.role.store.RoleStoreOutcome;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.domain.RequestOrigin;
-import java.nio.file.Path;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.UnexpectedRollbackException;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -51,20 +46,12 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 失敗の出来事が確定して監査の行になることを確かめる。比べとして、巻き戻しの印を付けずに戻すと確定のときに
  * {@link UnexpectedRollbackException} になることも確かめる。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class RoleStoreTransactionsIT {
 
     private static final Instant NOW = Instant.parse("2026-10-08T11:00:00Z");
 
     private static final RequestOrigin ORIGIN = new RequestOrigin("192.0.2.11", null, "trace-role-tx");
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     RoleStoreTransactions transactions;

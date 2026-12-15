@@ -28,8 +28,8 @@ import { AssignmentPanel } from './AssignmentPanel'
 import { roleAssignmentsPath, roleDetailPath, ROLE_LIST_PATH } from './paths'
 import { PermissionPanel } from './PermissionPanel'
 import { parseRoleId, useRole } from './useRole'
-import { useRoleAdminText } from './useRoleAdminText'
-import './RoleListPage.css'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
+import '../../shared/named-admin/NamedAdmin.css'
 
 export interface RoleDetailPageProps {
   /** API の関数の集まり（テストで差し替える） */
@@ -38,7 +38,7 @@ export interface RoleDetailPageProps {
 
 /** S4・S5 ロールの詳細 */
 export function RoleDetailPage({ api = roleAdminApi }: RoleDetailPageProps) {
-  const t = useRoleAdminText()
+  const t = useFeatureText()
   const params = useParams()
   const { pathname } = useLocation()
   const navigate = useNavigate()

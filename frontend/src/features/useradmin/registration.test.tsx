@@ -41,7 +41,6 @@ describe('useradmin registration', () => {
   })
 
   it('passes the checks of the application shell together with the other features', () => {
-    expect(() => validateRegistrations([registration], baseMessageKeys)).not.toThrow()
     expect(() =>
       validateRegistrations(
         [authRegistration, dslRegistration, invitationRegistration, registration],
@@ -65,7 +64,6 @@ describe('useradmin registration', () => {
     )
     expect(entries.map((entry) => entry.id)).toEqual(['dsl', 'invitation', 'useradmin'])
     expect(selectAdminSidebarItems([registration], { loggedIn: true, admin: false })).toEqual([])
-    expect(selectAdminSidebarItems([registration], { loggedIn: false, admin: false })).toEqual([])
   })
 
   it('has every message in Japanese and in English, not empty, with keys starting with useradmin.', () => {

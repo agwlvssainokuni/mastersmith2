@@ -1,0 +1,368 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-postgres-behaviour-tests",
+  "upstream_ids": [
+    "FR3.1",
+    "FR3.2",
+    "FR3.3",
+    "FR3.4",
+    "FR3.5",
+    "FR3.6",
+    "FR3.7",
+    "FR3.8",
+    "FR5.1",
+    "FR5.4",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR5.1",
+    "NFR5.2",
+    "NFR5.3",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR2.3",
+    "NFR2.4",
+    "NFR2.5",
+    "NFR7.1",
+    "NFR7.2",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR4.3",
+    "NFR4.4",
+    "NFR4.5",
+    "NFR4.6",
+    "BR1.1",
+    "BR9.4",
+    "BR1.2",
+    "BR2.1",
+    "BR2.2",
+    "BR3.1",
+    "BR3.2",
+    "BR3.3",
+    "BR3.4",
+    "BR4.1",
+    "BR5.1",
+    "BR5.2",
+    "BR5.3",
+    "BR6.1",
+    "BR6.2",
+    "BR7.1",
+    "BR7.2",
+    "BR8.1",
+    "BR9.1",
+    "BR9.2",
+    "BR9.3",
+    "BR9.5",
+    "BR9.6",
+    "NFR2.6",
+    "NFR3.1",
+    "NFR5.4",
+    "NFR6.1",
+    "NFR6.2",
+    "NFR8.1",
+    "NFR9.1",
+    "NFR9.2",
+    "NFR9.3"
+  ],
+  "coverage": [
+    {
+      "id": "FR3.1",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/auth/postgres/PgAuthFlowIT.java"
+    },
+    {
+      "id": "FR3.2",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgViolationClassificationIT.java"
+    },
+    {
+      "id": "FR3.3",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgWriteWaitIT.java"
+    },
+    {
+      "id": "FR3.4",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgFailureTransactionIT.java"
+    },
+    {
+      "id": "FR3.5",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgPortableSqlIT.java"
+    },
+    {
+      "id": "FR3.6",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgBinaryRoundTripIT.java"
+    },
+    {
+      "id": "FR3.7",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgTimeRoundTripIT.java"
+    },
+    {
+      "id": "FR3.8",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgUserSearchIT.java"
+    },
+    {
+      "id": "FR5.1",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/PgTestBoundaryArchitectureTest.java"
+    },
+    {
+      "id": "FR5.4",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/u3-postgres-behaviour-tests/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/u3-postgres-behaviour-tests/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/testsupport/WaitWindow.java"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "Deferred",
+      "target": "Build and Test: 普段の検査（CI の検査の job の時間）に加わらないことを、CI の時間で確かめる。verifyQuick の時間はこの段で記録した（code-summary.md）"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/u3-postgres-behaviour-tests/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/testsupport/PgSharedApp.java"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "Deferred",
+      "target": "Build and Test の承認の場: 起動の出力に資格情報を含まない接続先の URL が出る点は、依頼者が既知の制約として受け入れた（2026-11-28）。利用者・パスワード・初期管理者の資格情報は出ない（PgSecretLeakIT）"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgViolationClassificationIT.java"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/u3-postgres-behaviour-tests/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR2.4",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/testsupport/PgApp.java"
+    },
+    {
+      "id": "NFR2.5",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgBinaryRoundTripIT.java"
+    },
+    {
+      "id": "NFR7.1",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/testsupport/PgApp.java"
+    },
+    {
+      "id": "NFR7.2",
+      "status": "OK",
+      "target": "backend/build.gradle.kts"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgWriteWaitIT.java"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/testsupport/ConflictProbe.java"
+    },
+    {
+      "id": "NFR4.3",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/testsupport/ConflictProbe.java"
+    },
+    {
+      "id": "NFR4.4",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgTimeRoundTripIT.java"
+    },
+    {
+      "id": "NFR4.5",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/u3-postgres-behaviour-tests/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR4.6",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/PgTestBoundaryArchitectureTest.java"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/auth/postgres/PgAuthFlowIT.java"
+    },
+    {
+      "id": "BR9.4",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/u3-postgres-behaviour-tests/code-generation/code-summary.md"
+    },
+    {
+      "id": "BR1.2",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/testsupport/PortableFixture.java"
+    },
+    {
+      "id": "BR2.1",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgViolationClassificationIT.java"
+    },
+    {
+      "id": "BR2.2",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgCaseSensitivityIT.java"
+    },
+    {
+      "id": "BR3.1",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgWriteWaitIT.java"
+    },
+    {
+      "id": "BR3.2",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgRowLockWaitIT.java"
+    },
+    {
+      "id": "BR3.3",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgDeadlockIT.java"
+    },
+    {
+      "id": "BR3.4",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgSkipLockedLoginIT.java"
+    },
+    {
+      "id": "BR4.1",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgFailureTransactionIT.java"
+    },
+    {
+      "id": "BR5.1",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgPortableSqlIT.java"
+    },
+    {
+      "id": "BR5.2",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgKeyConflictIT.java"
+    },
+    {
+      "id": "BR5.3",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgLockFailureClassificationIT.java"
+    },
+    {
+      "id": "BR6.1",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgBinaryRoundTripIT.java"
+    },
+    {
+      "id": "BR6.2",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgBinaryRoundTripIT.java"
+    },
+    {
+      "id": "BR7.1",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgTimeRoundTripIT.java"
+    },
+    {
+      "id": "BR7.2",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgTimeRoundTripIT.java"
+    },
+    {
+      "id": "BR8.1",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgUserSearchIT.java"
+    },
+    {
+      "id": "BR9.1",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/PgTestBoundaryArchitectureTest.java"
+    },
+    {
+      "id": "BR9.2",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/PgTestBoundaryArchitectureTest.java"
+    },
+    {
+      "id": "BR9.3",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/u3-postgres-behaviour-tests/code-generation/code-summary.md"
+    },
+    {
+      "id": "BR9.5",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/postgres/PgSecretLeakIT.java"
+    },
+    {
+      "id": "BR9.6",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/testsupport/WaitWindow.java"
+    },
+    {
+      "id": "NFR2.6",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/u3-postgres-behaviour-tests/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/PgTestBoundaryArchitectureTest.java"
+    },
+    {
+      "id": "NFR5.4",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/testsupport/WaitWindow.java"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "backend/build.gradle.kts"
+    },
+    {
+      "id": "NFR6.2",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/PgTestBoundaryArchitectureTest.java"
+    },
+    {
+      "id": "NFR8.1",
+      "status": "OK",
+      "target": "backend/gradle.lockfile"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/PgTestBoundaryArchitectureTest.java"
+    },
+    {
+      "id": "NFR9.2",
+      "status": "OK",
+      "target": "backend/src/test/java/cherry/mastersmith/internaldb/PgTestBoundaryArchitectureTest.java"
+    },
+    {
+      "id": "NFR9.3",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261114-internal-db-postgresql/construction/u3-postgres-behaviour-tests/code-generation/code-summary.md"
+    }
+  ]
+}

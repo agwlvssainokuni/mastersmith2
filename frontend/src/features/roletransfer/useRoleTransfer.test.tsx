@@ -19,7 +19,7 @@
 // 選び直しで本文と指紋が捨てられる、画面を離れた後の答えを捨てる、STALE・INVALID・413・403 の扱い、書き出しの保存と
 // 上限超えの案内を確かめる。
 import { act, renderHook } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { APPLY_PATH, CHECK_PATH, EXPORT_PATH } from './api/roleTransferApi'
 import { MAX_TRANSFER_BYTES } from './transferLimits'
 import {
@@ -45,10 +45,6 @@ async function settle(): Promise<void> {
 }
 
 describe('useRoleTransfer', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it('accepts a file of exactly 5,242,880 bytes and refuses 5,242,881 bytes without sending', async () => {
     const { result, api } = setup()
     act(() => result.current.selectFile(fileOf('a', 'roles.yaml', MAX_TRANSFER_BYTES)))

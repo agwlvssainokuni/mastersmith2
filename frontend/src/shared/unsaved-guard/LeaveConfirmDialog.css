@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-/* 未保存の変更の確かめの Modal の中身（roleadmin の RoleListPage.css の .roleadmin-dialog と同じ見た目。Intent
+/* 未保存の変更の確かめの Modal の中身（src/shared/named-admin の NamedAdmin.css の .roleadmin-dialog と同じ見た目。Intent
  * 261016-business-data-views の U3 で src/shared/ へ移した）。 */
 .shared-unsaved-guard-dialog {
   display: flex;

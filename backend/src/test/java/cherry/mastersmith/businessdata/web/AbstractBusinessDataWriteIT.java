@@ -75,7 +75,9 @@ import org.junit.jupiter.api.io.TempDir;
  *
  * <p>競合（D1）は、トリガーで番号を出す形と、管理者の接続で行を排他して書き込みのアカウントの待ちの上限（PostgreSQL は
  * {@code lock_timeout}、MySQL・MariaDB は {@code innodb_lock_wait_timeout}。どちらも 2 秒）を切らせる形で起こす。MariaDB の本物の
- * デッドロックが全体を巻き戻す振る舞いは、分類の部品の単体テストで確かめる（計画の前提）。
+ * デッドロックが全体を巻き戻す振る舞いは、分類の部品の単体テストで確かめる（計画の前提）。MySQL・MariaDB の
+ * {@code innodb_lock_wait_timeout} はサーバー全体の設定で、種類ごとに共有するコンテナに効くため、変える前の値を読んでクラスの終わりに
+ * 戻す（PostgreSQL はこのクラスだけの書き込みのアカウントに設定し、アカウントごと消す）。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @ExtendWith(ContainerRuntimeCheck.class)
@@ -93,6 +95,9 @@ abstract class AbstractBusinessDataWriteIT {
     private final String writer = TargetDbTestDatabase.uniqueName("writer_");
 
     private final String writerPassword = TestDatabase.randomSecret();
+
+    /** 変える前の {@code innodb_lock_wait_timeout}（MySQL・MariaDB。クラスの終わりに戻す。変えていなければ null）。 */
+    private String originalLockWaitTimeout;
 
     private BusinessDataWriteTables tables;
 
@@ -124,6 +129,7 @@ abstract class AbstractBusinessDataWriteIT {
         if (postgres()) {
             database.execute("ALTER ROLE " + database.q(writer) + " SET lock_timeout = '2s'");
         } else {
+            originalLockWaitTimeout = database.queryForString("SELECT @@GLOBAL.innodb_lock_wait_timeout");
             database.execute("SET GLOBAL innodb_lock_wait_timeout = 2");
         }
         app = BusinessDataTestApp.start(
@@ -155,7 +161,15 @@ abstract class AbstractBusinessDataWriteIT {
             database.dropAccount(reader);
             database.dropSchema(schema);
         } finally {
-            database.stop();
+            try {
+                if (originalLockWaitTimeout != null) {
+                    // 共有のコンテナの設定を、このクラスが変える前に戻す（値は数字だけ）。
+                    database.execute(
+                            "SET GLOBAL innodb_lock_wait_timeout = " + Long.parseLong(originalLockWaitTimeout));
+                }
+            } finally {
+                database.stop();
+            }
         }
     }
 
@@ -694,14 +708,25 @@ abstract class AbstractBusinessDataWriteIT {
     // ── 識別子と値 ──
 
     @Test
-    @DisplayName(
-            "quotes, semicolons, dashes, backquotes and newlines in values are stored as text and in names are refused")
+    @DisplayName("quotes, semicolons, dashes, backquotes and newlines in values are stored as text")
     void injection() {
         String id = id(ok(create(ITEM, values("name", TRICKY_VALUE, "note", "x' OR '1'='1")), 201));
 
         assertThat(tables.row(ITEM, "id = " + id))
                 .containsEntry("name", TRICKY_VALUE)
                 .containsEntry("note", "x' OR '1'='1");
+        assertThat(tables.count(PARENT, null)).as("表は消えていない").isPositive();
+    }
+
+    /**
+     * 表とカラムの名前は、書き込みの口を呼ぶ前に適用中の DSL の名前と照らして決まり（{@code TableAccessResolver} の解決と
+     * {@code WriteRequestValidator} の確かめ）、製品に依らないため PostgreSQL だけで流す（段4で {@link #injection()} から分けた）。
+     */
+    @Test
+    @DisplayName("quotes, semicolons, dashes, backquotes and newlines in table and column names are refused")
+    void injectionInNames() {
+        assumeTrue(postgres(), "製品に依らないため PostgreSQL だけで流す");
+
         Map<String, Object> badTable = body(ITEM + "; DROP TABLE " + PARENT + " --");
         badTable.put("values", values("name", "x"));
         problem(app.post(BusinessDataPaths.ROWS, member.token(), badTable), 404, "BUSINESS_TABLE_NOT_FOUND");
@@ -711,9 +736,12 @@ abstract class AbstractBusinessDataWriteIT {
         assertThat(tables.count(PARENT, null)).as("表は消えていない").isPositive();
     }
 
+    /** 主キーの無い表の構造の決まりは書き込みの口を呼ぶ前に定義の見え方だけで判定し、製品に依らないため PostgreSQL だけで流す。 */
     @Test
     @DisplayName("a structurally forbidden update of a table without a key is 409 before touching the database")
     void structural() {
+        assumeTrue(postgres(), "製品に依らないため PostgreSQL だけで流す");
+
         problem(update(NO_KEY, values("txt", "x"), values("txt", "y")), 409, "BUSINESS_ROW_OPERATION_NOT_ALLOWED");
         problem(delete(NO_KEY, values("txt", "x")), 409, "BUSINESS_ROW_OPERATION_NOT_ALLOWED");
     }

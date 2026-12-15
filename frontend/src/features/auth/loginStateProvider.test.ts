@@ -17,6 +17,7 @@
 // ログイン状態の提供元のテスト（BR8.7）。
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetApiClient } from '../../shared/api-client/apiClient'
+import { deferred } from '../../shared/testing/deferred'
 import * as authApi from './authApi'
 import { login, resetAuthSession, subscribe } from './authSession'
 import { loginStateProvider, toLoginState } from './loginStateProvider'
@@ -44,15 +45,11 @@ beforeEach(() => {
 
 describe('loginStateProvider', () => {
   it('waits for the first restore before answering', async () => {
-    let resolveRefresh: (value: typeof tokens) => void = () => {}
-    vi.spyOn(authApi, 'requestRefresh').mockReturnValue(
-      new Promise<typeof tokens>((resolve) => {
-        resolveRefresh = resolve
-      }),
-    )
+    const answer = deferred<typeof tokens>()
+    vi.spyOn(authApi, 'requestRefresh').mockReturnValue(answer.promise)
 
     const pending = loginStateProvider.getLoginState()
-    resolveRefresh(tokens)
+    answer.resolve(tokens)
 
     expect(await pending).toEqual({
       loggedIn: true,

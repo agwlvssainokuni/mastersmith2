@@ -31,10 +31,19 @@ import java.util.List;
  * <p>{@link StallingRelay} は暗号化された通信（MySQL・MariaDB の既定の TLS）では文の文字が見えず、止める段を「大きなまとまりの何番目」で
  * 指すしかない。まとまりの分け方はドライバーの版で変わるため、止めた後に、対象DB に届いた文を読んで止まった段が想定どおりかを確かめる
  * （{@link StallStage}）。止めた文そのものは対象DB に届かないため、一般ログに現れない。
+ *
+ * <p>一般ログの設定（{@code log_output}・{@code general_log}）はサーバー全体に効き、対象DB のコンテナは種類ごとに共有するため
+ * （{@link TargetDbTestDatabase#of}）、有効にする前の値を読んでおき、{@link #close()} で元へ戻す。
  */
 public final class StatementLog implements AutoCloseable {
 
     private final TargetDbTestDatabase database;
+
+    /** 有効にする前の {@code log_output}（例 {@code FILE}。英字とカンマだけ）。 */
+    private final String originalLogOutput;
+
+    /** 有効にする前の {@code general_log}（{@code 0} か {@code 1}）。 */
+    private final String originalGeneralLog;
 
     /**
      * 一般ログを表に出す設定で有効にする。
@@ -43,6 +52,11 @@ public final class StatementLog implements AutoCloseable {
      */
     public StatementLog(TargetDbTestDatabase database) {
         this.database = database;
+        this.originalLogOutput = database.queryForString("SELECT @@GLOBAL.log_output");
+        this.originalGeneralLog = database.queryForString("SELECT @@GLOBAL.general_log");
+        if (!originalLogOutput.matches("[A-Za-z,]+") || !originalGeneralLog.matches("[01]")) {
+            throw new IllegalStateException("一般ログの設定の値が想定の形ではありません");
+        }
         database.execute("SET GLOBAL log_output = 'TABLE'", "SET GLOBAL general_log = 'ON'");
     }
 
@@ -94,9 +108,11 @@ public final class StatementLog implements AutoCloseable {
         }
     }
 
-    /** 一般ログを止める。 */
+    /** 一般ログの設定を、有効にする前の値へ戻す。 */
     @Override
     public void close() {
-        database.execute("SET GLOBAL general_log = 'OFF'");
+        database.execute(
+                "SET GLOBAL general_log = " + originalGeneralLog,
+                "SET GLOBAL log_output = '" + originalLogOutput + "'");
     }
 }

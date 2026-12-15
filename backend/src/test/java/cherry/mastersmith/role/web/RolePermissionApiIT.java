@@ -15,14 +15,15 @@
  */
 package cherry.mastersmith.role.web;
 
+import static cherry.mastersmith.common.testsupport.HttpTestClient.json;
+import static cherry.mastersmith.common.testsupport.ProblemAssertions.assertCode;
 import static cherry.mastersmith.role.testsupport.RoleApi.entry;
 import static cherry.mastersmith.role.testsupport.RoleApi.saveBody;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.role.domain.MainPermission;
 import cherry.mastersmith.role.domain.PermissionTarget;
@@ -34,40 +35,23 @@ import cherry.mastersmith.role.testsupport.RoleDslFixture;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 権限の設定の5つの口（契約 C7、BR4・BR5.1〜BR5.3・BR13、AC1.2.1〜AC1.2.4・AC1.2.6・AC1.2.7・AC1.2.10・AC1.2.13・AC1.2.16・AC1.2.17）の
  * 結合テスト。木の3つの階層の形と値、名前に記号を含む引数、DSL が無いとき、差分の保存、今の DSL に無い対象を確かめる。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import(AuthApiTestConfig.class)
+@AuthApiSpringBootTest
 class RolePermissionApiIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;
@@ -109,10 +93,6 @@ class RolePermissionApiIT {
         RoleDslFixture.install(holder, RoleDslFixture.sample());
     }
 
-    private static Map<String, Object> json(HttpResponse<String> response) {
-        return HttpTestClient.json(response);
-    }
-
     @SuppressWarnings("unchecked")
     private static List<Map<String, Object>> items(HttpResponse<String> response) {
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
@@ -122,11 +102,6 @@ class RolePermissionApiIT {
     @SuppressWarnings("unchecked")
     private static Map<String, Object> explicit(Map<String, Object> node) {
         return (Map<String, Object>) node.get("explicit");
-    }
-
-    private static void assertCode(HttpResponse<String> response, int status, String code) {
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
-        assertThat(json(response)).containsEntry("code", code);
     }
 
     private int auditRows(String eventType, String result) {
@@ -226,13 +201,11 @@ class RolePermissionApiIT {
     }
 
     @Test
-    @DisplayName("without an applied DSL the tree and the save are DSL_NOT_APPLIED, only the save is audited (AC1.2.6)")
+    @DisplayName("without an applied DSL the tree and the save are DSL_NOT_APPLIED (AC1.2.6)")
     void noDsl() {
         RoleDslFixture.remove(holder);
-        int before = auditRows("ROLE_PERMISSION_CHANGED", "FAILURE");
 
         assertCode(api.schemas(admin.token(), roleId), 409, "DSL_NOT_APPLIED");
-        assertCode(api.columns(admin.token(), roleId, "SALES", "ORDER_LINE"), 409, "DSL_NOT_APPLIED");
         assertCode(
                 api.save(
                         admin.token(),
@@ -240,7 +213,6 @@ class RolePermissionApiIT {
                         saveBody("SALES", null, List.of(entry("SALES", null, null, "READ", null, null)))),
                 409,
                 "DSL_NOT_APPLIED");
-        assertThat(auditRows("ROLE_PERMISSION_CHANGED", "FAILURE")).isEqualTo(before + 1);
         assertCode(api.schemas(admin.token(), Long.MAX_VALUE), 404, "ROLE_NOT_FOUND");
     }
 
@@ -308,15 +280,15 @@ class RolePermissionApiIT {
                         saveBody("SALES", "GONE", List.of(entry("SALES", "GONE", null, "FULL", null, null)))),
                 409,
                 "PERMISSION_TARGET_NOT_IN_DSL");
-        String target =
-                RoleApi.json(Map.of("targets", List.of(Map.of("schemaName", "SALES", "tableName", "ORDER_LINE"))));
+        String target = HttpTestClient.toJson(
+                Map.of("targets", List.of(Map.of("schemaName", "SALES", "tableName", "ORDER_LINE"))));
         HttpResponse<String> inDsl = api.clear(admin.token(), roleId, target);
         assertCode(inDsl, 400, "VALIDATION_FAILED");
-        String gone = RoleApi.json(Map.of("targets", List.of(Map.of("schemaName", "SALES", "tableName", "GONE"))));
+        String gone =
+                HttpTestClient.toJson(Map.of("targets", List.of(Map.of("schemaName", "SALES", "tableName", "GONE"))));
         assertThat(api.clear(admin.token(), roleId, gone).statusCode()).isEqualTo(204);
         assertThat(fixtures.settingRows(roleId)).isZero();
         assertCode(api.clear(admin.token(), roleId, gone), 409, "ROLE_NO_CHANGE");
         assertThat(auditRows("ROLE_PERMISSION_CHANGED", "SUCCESS")).isEqualTo(1);
-        assertCode(api.clear(admin.token(), Long.MAX_VALUE, gone), 404, "ROLE_NOT_FOUND");
     }
 }

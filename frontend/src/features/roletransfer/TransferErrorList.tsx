@@ -24,7 +24,7 @@ import { Icon } from 'make-you-chic-ui'
 import { useEffect, useRef } from 'react'
 import type { TransferErrorItem } from './api/types'
 import { reasonMessageKey } from './reasonMessage'
-import { useRoleTransferText } from './useRoleTransferText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './RoleTransferPage.css'
 
 export interface TransferErrorListProps {
@@ -38,7 +38,7 @@ function orDash(value: number | string | null): string {
 
 /** 誤りの一覧 */
 export function TransferErrorList({ errors }: TransferErrorListProps) {
-  const t = useRoleTransferText()
+  const t = useFeatureText()
   const alertRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {

@@ -22,7 +22,7 @@
 import { Button, Modal } from 'make-you-chic-ui'
 import { useRef } from 'react'
 import type { Invitation } from './api/types'
-import { useInvitationText } from './useInvitationText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './InviteDialog.css'
 
 export interface CancelConfirmDialogProps {
@@ -41,7 +41,7 @@ export function CancelConfirmDialog({
   onConfirm,
   onClose,
 }: CancelConfirmDialogProps) {
-  const t = useInvitationText()
+  const t = useFeatureText()
   const cancelRef = useRef<HTMLButtonElement>(null)
 
   if (target === null) {

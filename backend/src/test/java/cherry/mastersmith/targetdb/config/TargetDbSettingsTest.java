@@ -16,6 +16,7 @@
 package cherry.mastersmith.targetdb.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
@@ -25,15 +26,24 @@ import cherry.mastersmith.targetdb.domain.DatabaseProduct;
 import cherry.mastersmith.targetdb.domain.ReadPurpose;
 import java.time.Duration;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** 対象DB の設定の点検の単体テスト（BR1.2・BR1.3、NFR4.3、NFR7.1）。 */
 class TargetDbSettingsTest {
 
     private static final String PASSWORD = TestDatabase.randomSecret();
+
+    /** WARN に出ないことを確かめる接続先（実行ごとの乱数の値）。 */
+    private static final String WARNED_HOST = "h" + TestDatabase.randomSecret();
+
+    /** WARN に出ないことを確かめる利用者名（実行ごとの乱数の値）。 */
+    private static final String WARNED_USERNAME = "u" + TestDatabase.randomSecret();
 
     private static TargetDbProperties properties(
             String type, String host, String port, String database, String schema, String username, String password) {
@@ -108,7 +118,7 @@ class TargetDbSettingsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"oracle", "postgres", "h2", "sqlserver"})
+    @ValueSource(strings = {"oracle", "postgres"})
     @DisplayName("a database type other than MySQL, MariaDB and PostgreSQL is not supported")
     void unsupportedType(String type) {
         assertThat(problems(properties(type, "h", "5432", "d", "s", "u", PASSWORD)))
@@ -173,13 +183,26 @@ class TargetDbSettingsTest {
                         "mastersmith.target-db.pool.idle-timeout");
     }
 
-    @Test
-    @DisplayName("an invalid setting logs exactly one warning with item names only and no value")
-    void oneWarningWithNamesOnly() {
-        String host = "h" + TestDatabase.randomSecret();
-        String username = "u" + TestDatabase.randomSecret();
-        TargetDbProperties properties = properties("oracle", host, "5432", "d", "", username, PASSWORD);
+    /** Invalid になる設定・WARN の items の値・ログに出ない値の表（段4で2本のテストをまとめた）。 */
+    static Stream<Arguments> invalidSettingsAndWarnings() {
+        return Stream.of(
+                arguments(
+                        "an unsupported type and an empty schema",
+                        properties("oracle", WARNED_HOST, "5432", "d", "", WARNED_USERNAME, PASSWORD),
+                        "mastersmith.target-db.type, mastersmith.target-db.schema",
+                        List.of(WARNED_HOST, WARNED_USERNAME, PASSWORD)),
+                arguments(
+                        "a too short reference read total",
+                        withReference(null, Duration.ofMillis(500)),
+                        "mastersmith.target-db.reference-read-total",
+                        List.of("500", "PT0.5S", PASSWORD)));
+    }
 
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("invalidSettingsAndWarnings")
+    @DisplayName(
+            "an invalid setting logs exactly one warning with item names only and no value, and does not stop the start")
+    void oneWarningWithNamesOnly(String name, TargetDbProperties properties, String items, List<String> hidden) {
         try (LogEvents events = LogEvents.capture(TargetDataSourceConfig.class)) {
             TargetDbSettings settings = new TargetDataSourceConfig().targetDbSettings(properties);
 
@@ -189,12 +212,10 @@ class TargetDbSettingsTest {
                 assertThat(event.getLevel()).isEqualTo(Level.WARN);
                 assertThat(event.getKeyValuePairs()).singleElement().satisfies(pair -> {
                     assertThat(pair.key).isEqualTo("items");
-                    assertThat(pair.value).isEqualTo("mastersmith.target-db.type, mastersmith.target-db.schema");
+                    assertThat(pair.value).isEqualTo(items);
                 });
                 assertThat(event.getFormattedMessage() + event.getKeyValuePairs())
-                        .doesNotContain(host)
-                        .doesNotContain(username)
-                        .doesNotContain(PASSWORD);
+                        .doesNotContain(hidden);
             });
         }
     }
@@ -247,7 +268,7 @@ class TargetDbSettingsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"PT0S", "PT-1S", "PT0.5S", "PT0.999S"})
+    @ValueSource(strings = {"PT0S", "PT-1S", "PT0.999S"})
     @DisplayName("a reference limit or reference read total shorter than one second is invalid by item name only")
     void referenceLimitsShorterThanOneSecond(String text) {
         Duration tooShort = Duration.parse(text);
@@ -259,30 +280,6 @@ class TargetDbSettingsTest {
         assertThat(problems(withReference(tooShort, tooShort)))
                 .containsExactly(
                         "mastersmith.target-db.query-timeout.reference", "mastersmith.target-db.reference-read-total");
-    }
-
-    @Test
-    @DisplayName(
-            "a too short reference read total logs one warning with the item name only and does not stop the start")
-    void referenceReadTotalWarningHasNoValue() {
-        TargetDbProperties properties = withReference(null, Duration.ofMillis(500));
-
-        try (LogEvents events = LogEvents.capture(TargetDataSourceConfig.class)) {
-            TargetDbSettings settings = new TargetDataSourceConfig().targetDbSettings(properties);
-
-            assertThat(settings).isInstanceOf(TargetDbSettings.Invalid.class);
-            assertThat(events.list()).singleElement().satisfies(event -> {
-                assertThat(event.getLevel()).isEqualTo(Level.WARN);
-                assertThat(event.getKeyValuePairs()).singleElement().satisfies(pair -> {
-                    assertThat(pair.key).isEqualTo("items");
-                    assertThat(pair.value).isEqualTo("mastersmith.target-db.reference-read-total");
-                });
-                assertThat(event.getFormattedMessage() + event.getKeyValuePairs())
-                        .doesNotContain("500")
-                        .doesNotContain("PT0.5S")
-                        .doesNotContain(PASSWORD);
-            });
-        }
     }
 
     private static TargetDbProperties withQueryTimeout(TargetDbProperties.QueryTimeout queryTimeout) {

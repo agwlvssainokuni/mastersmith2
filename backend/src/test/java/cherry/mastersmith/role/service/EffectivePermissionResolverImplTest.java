@@ -25,6 +25,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import cherry.mastersmith.common.testsupport.RecordingTransactionManager;
 import cherry.mastersmith.dsl.domain.ActiveDsl;
 import cherry.mastersmith.dsl.service.ActiveDslModelProvider;
 import cherry.mastersmith.group.service.GroupMembershipQuery;
@@ -39,7 +40,6 @@ import cherry.mastersmith.role.repository.PermissionSettingRow;
 import cherry.mastersmith.role.repository.RoleAssignmentRepository;
 import cherry.mastersmith.role.repository.WorkRoleSelectionRepository;
 import cherry.mastersmith.role.testsupport.RoleDslFixture;
-import cherry.mastersmith.useradmin.testsupport.RecordingTransactionManager;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;

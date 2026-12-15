@@ -354,7 +354,7 @@ class RowSqlExecutorWriteTest {
         RowInsertResult bind = executor.insert(session(DatabaseProduct.POSTGRESQL), VIEW, List.of(text("code", "A")));
         assertThat(((RowInsertResult.Failed) bind).failure()).satisfies(f -> {
             assertThat(f.reason()).isEqualTo(RowWriteFailureReason.UNEXPECTED);
-            assertThat(f.exceptionClass()).isEqualTo("java.lang.NumberFormatException");
+            assertThat(f.diagnosis().exceptionClass()).isEqualTo("java.lang.NumberFormatException");
         });
     }
 }

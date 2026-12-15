@@ -18,9 +18,8 @@
 // D22〜D26、AC3.1.1〜AC3.1.14）。API は差し替える。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import type { TransferCheck } from './api/types'
 import { RoleTransferPage } from './RoleTransferPage'
 import {
@@ -45,12 +44,6 @@ async function chooseAndCheck(user: UserEvent, text = 'roles: []\n') {
 }
 
 describe('RoleTransferPage', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-    vi.unstubAllGlobals()
-  })
-
   it('disables export while exporting and shows the import limit notice', async () => {
     const user = userEvent.setup()
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})

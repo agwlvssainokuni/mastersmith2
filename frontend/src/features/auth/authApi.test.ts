@@ -15,8 +15,7 @@
  */
 //
 // 認証の API の呼び出しのテスト。
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { registerAuthHandlers, resetApiClient } from '../../shared/api-client/apiClient'
+import { beforeEach, describe, expect, it } from 'vitest'
 import {
   LOGIN_PATH,
   LOGOUT_PATH,
@@ -25,6 +24,8 @@ import {
   requestLogout,
   requestRefresh,
 } from './authApi'
+import { installApiFetchMock, type FetchMock } from '../../shared/testing/fakeFetch'
+import { jsonResponse, noContent } from '../../shared/testing/apiResponses'
 
 const tokenResult = {
   accessToken: 'access-token',
@@ -39,33 +40,15 @@ const tokenResult = {
   },
 }
 
-let fetchMock: ReturnType<typeof vi.fn>
+let fetchMock: FetchMock
 
 beforeEach(() => {
-  resetApiClient()
-  registerAuthHandlers({
-    getAccessToken: () => 'access-token',
-    refresh: () => Promise.resolve(false),
-    onUnauthenticated: () => {},
-  })
-  fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
+  fetchMock = installApiFetchMock()
 })
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
 
 describe('authApi', () => {
   it('posts the credentials to the login path with same-origin credentials', async () => {
-    fetchMock.mockResolvedValueOnce(json(200, tokenResult))
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, tokenResult))
 
     const result = await requestLogin('user@example.com', 'パスワード')
 
@@ -78,14 +61,14 @@ describe('authApi', () => {
   })
 
   it('posts to the refresh path and returns the new tokens', async () => {
-    fetchMock.mockResolvedValueOnce(json(200, tokenResult))
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, tokenResult))
 
     expect(await requestRefresh()).toEqual(tokenResult)
     expect(fetchMock.mock.calls[0][0]).toBe(REFRESH_PATH)
   })
 
   it('posts to the logout path', async () => {
-    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+    fetchMock.mockResolvedValueOnce(noContent())
 
     await requestLogout()
 
@@ -94,7 +77,7 @@ describe('authApi', () => {
   })
 
   it('turns a failed login into a typed error with the code', async () => {
-    fetchMock.mockResolvedValueOnce(json(401, { code: 'AUTHENTICATION_FAILED' }))
+    fetchMock.mockResolvedValueOnce(jsonResponse(401, { code: 'AUTHENTICATION_FAILED' }))
 
     await expect(requestLogin('user@example.com', 'まちがい')).rejects.toEqual({
       kind: 'response',

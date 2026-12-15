@@ -18,36 +18,25 @@ package cherry.mastersmith.user.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.user.domain.FontSize;
 import cherry.mastersmith.user.domain.Language;
 import cherry.mastersmith.user.domain.Password;
 import cherry.mastersmith.user.domain.Theme;
-import java.nio.file.Path;
+import cherry.mastersmith.user.testsupport.TestHashingBarrier;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.UnexpectedRollbackException;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -57,17 +46,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p>同じメールアドレスの2つの作成の重なりは、登録済みの確かめとハッシュの保存の間（ハッシュの計算）でテストの中の待ち合わせをして
  * 確実に作る（{@code sleep} に頼らない）。
  */
-@SpringBootTest
-@Import(UserCreationIT.BarrierConfig.class)
+@InternalDbSpringBootTest
+@Import(TestHashingBarrier.Config.class)
 class UserCreationIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     UserAccountService service;
@@ -79,7 +60,7 @@ class UserCreationIT {
     TransactionTemplate tx;
 
     @Autowired
-    BarrierPasswordEncoder encoder;
+    TestHashingBarrier encoder;
 
     private final ExecutorService executor = Executors.newFixedThreadPool(2);
 
@@ -87,49 +68,6 @@ class UserCreationIT {
     void tearDown() {
         encoder.barrier(null);
         executor.shutdownNow();
-    }
-
-    /** ハッシュの計算で待ち合わせられるパスワードのハッシュの仕組み（cost 4）。 */
-    static class BarrierPasswordEncoder implements PasswordEncoder {
-
-        private final PasswordEncoder delegate = new BCryptPasswordEncoder(4);
-
-        private volatile CyclicBarrier barrier;
-
-        void barrier(CyclicBarrier value) {
-            this.barrier = value;
-        }
-
-        @Override
-        public String encode(CharSequence rawPassword) {
-            CyclicBarrier current = barrier;
-            if (current != null) {
-                try {
-                    current.await(20, TimeUnit.SECONDS);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    throw new IllegalStateException(e);
-                } catch (BrokenBarrierException | TimeoutException e) {
-                    throw new IllegalStateException("待ち合わせが成り立たなかった", e);
-                }
-            }
-            return delegate.encode(rawPassword);
-        }
-
-        @Override
-        public boolean matches(CharSequence rawPassword, String encodedPassword) {
-            return delegate.matches(rawPassword, encodedPassword);
-        }
-    }
-
-    @TestConfiguration(proxyBeanMethods = false)
-    static class BarrierConfig {
-
-        @Bean
-        @Primary
-        BarrierPasswordEncoder barrierPasswordEncoder() {
-            return new BarrierPasswordEncoder();
-        }
     }
 
     private static String uniqueEmail() {

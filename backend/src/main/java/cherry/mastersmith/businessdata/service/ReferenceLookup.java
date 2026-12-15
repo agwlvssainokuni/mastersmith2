@@ -51,6 +51,7 @@ import cherry.mastersmith.dsl.domain.DslTable;
 import cherry.mastersmith.dsl.domain.OptionSourceKind;
 import cherry.mastersmith.role.domain.MainPermission;
 import cherry.mastersmith.targetdb.domain.ReadPurpose;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import cherry.mastersmith.targetdb.domain.TargetReadOutcome;
 import cherry.mastersmith.targetdb.domain.TargetReadSession;
 import cherry.mastersmith.targetdb.service.TargetReadAccess;
@@ -208,14 +209,9 @@ public class ReferenceLookup {
                 readAccess.withRead(ReadPurpose.REFERENCE, session -> readOptions(session, pending.values()));
         return switch (outcome) {
             case TargetReadOutcome.NotConfigured<ReadOutcome> notConfigured ->
-                fail(ReferenceFailureReason.UNAVAILABLE, null, null, null, false);
+                fail(ReferenceFailureReason.UNAVAILABLE, SqlDiagnosis.NONE, false);
             case TargetReadOutcome.Unavailable<ReadOutcome> unavailable ->
-                fail(
-                        ReferenceFailureReason.UNAVAILABLE,
-                        unavailable.sqlState(),
-                        unavailable.vendorCode(),
-                        unavailable.exceptionClass(),
-                        false);
+                fail(ReferenceFailureReason.UNAVAILABLE, unavailable.diagnosis(), false);
             case TargetReadOutcome.Done<ReadOutcome> done ->
                 switch (done.value()) {
                     case ReadOutcome.Fields read -> {
@@ -224,7 +220,7 @@ public class ReferenceLookup {
                     }
                     case ReadOutcome.Failed failed -> {
                         ReferenceReadFailure f = failed.failure();
-                        yield fail(f.reason(), f.sqlState(), f.vendorCode(), f.exceptionClass(), f.budgetExceeded());
+                        yield fail(f.reason(), f.diagnosis(), f.budgetExceeded());
                     }
                     case ReadOutcome.Unexpected unexpected -> throw new BusinessDataUnexpectedException();
                 };
@@ -578,8 +574,7 @@ public class ReferenceLookup {
         try {
             return ReferenceReadFailure.of(failure);
         } catch (IllegalArgumentException e) {
-            throw BusinessDataUnexpectedException.withDiagnosis(
-                    failure.sqlState(), failure.vendorCode(), failure.exceptionClass());
+            throw BusinessDataUnexpectedException.withDiagnosis(failure.diagnosis());
         }
     }
 
@@ -593,16 +588,11 @@ public class ReferenceLookup {
                 ReadPurpose.REFERENCE, session -> executor.search(session, view, conditions, null, Optional.of(spec)));
         return switch (outcome) {
             case TargetReadOutcome.NotConfigured<RowSearchResult> notConfigured -> {
-                warn(ReferenceFailureReason.UNAVAILABLE, null, null, null, false);
+                warn(ReferenceFailureReason.UNAVAILABLE, SqlDiagnosis.NONE, false);
                 yield new ReferenceRowsResult.Failed(ReferenceFailureReason.UNAVAILABLE);
             }
             case TargetReadOutcome.Unavailable<RowSearchResult> unavailable -> {
-                warn(
-                        ReferenceFailureReason.UNAVAILABLE,
-                        unavailable.sqlState(),
-                        unavailable.vendorCode(),
-                        unavailable.exceptionClass(),
-                        false);
+                warn(ReferenceFailureReason.UNAVAILABLE, unavailable.diagnosis(), false);
                 yield new ReferenceRowsResult.Failed(ReferenceFailureReason.UNAVAILABLE);
             }
             case TargetReadOutcome.Done<RowSearchResult> done ->
@@ -610,7 +600,7 @@ public class ReferenceLookup {
                     case RowSearchResult.Rows rows -> found.apply(rows.rows());
                     case RowSearchResult.Failed failed -> {
                         ReferenceReadFailure f = failureOf(failed.failure());
-                        warn(f.reason(), f.sqlState(), f.vendorCode(), f.exceptionClass(), f.budgetExceeded());
+                        warn(f.reason(), f.diagnosis(), f.budgetExceeded());
                         yield new ReferenceRowsResult.Failed(f.reason());
                     }
                     case RowSearchResult.Page page -> throw new BusinessDataUnexpectedException();
@@ -638,33 +628,19 @@ public class ReferenceLookup {
 
     /** 失敗を写し、診断の WARN を1行だけ出す（BR8.7）。 */
     private static DefinitionReferences fail(
-            ReferenceFailureReason reason,
-            String sqlState,
-            Integer vendorCode,
-            String exceptionClass,
-            boolean budgetExceeded) {
-        warn(reason, sqlState, vendorCode, exceptionClass, budgetExceeded);
+            ReferenceFailureReason reason, SqlDiagnosis diagnosis, boolean budgetExceeded) {
+        warn(reason, diagnosis, budgetExceeded);
         return new DefinitionReferences.Failed(reason);
     }
 
     /** 診断の WARN を1行だけ出す（キーと値だけ。名前・値・メッセージを出さない。BR8.7）。 */
-    private static void warn(
-            ReferenceFailureReason reason,
-            String sqlState,
-            Integer vendorCode,
-            String exceptionClass,
-            boolean budgetExceeded) {
-        var log = LOGGER.atWarn().addKeyValue("purpose", ReadPurpose.REFERENCE).addKeyValue("reason", reason);
-        if (sqlState != null) {
-            log = log.addKeyValue("sqlState", sqlState);
-        }
-        if (vendorCode != null) {
-            log = log.addKeyValue("vendorCode", vendorCode);
-        }
-        if (exceptionClass != null) {
-            log = log.addKeyValue("exceptionClass", exceptionClass);
-        }
-        log.addKeyValue("budgetExceeded", budgetExceeded).log("対象DB の参照先を読めませんでした");
+    private static void warn(ReferenceFailureReason reason, SqlDiagnosis diagnosis, boolean budgetExceeded) {
+        diagnosis
+                .addPresentTo(LOGGER.atWarn()
+                        .addKeyValue("purpose", ReadPurpose.REFERENCE)
+                        .addKeyValue("reason", reason))
+                .addKeyValue("budgetExceeded", budgetExceeded)
+                .log("対象DB の参照先を読めませんでした");
     }
 
     /**

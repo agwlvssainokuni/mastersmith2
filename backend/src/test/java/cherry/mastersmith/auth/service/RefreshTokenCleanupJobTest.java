@@ -26,6 +26,7 @@ import static org.mockito.Mockito.when;
 import ch.qos.logback.classic.Level;
 import cherry.mastersmith.auth.repository.RefreshTokenRepository;
 import cherry.mastersmith.common.testsupport.LogEvents;
+import cherry.mastersmith.common.testsupport.RecordingTransactionManager;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -34,7 +35,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.SimpleTransactionStatus;
 
 class RefreshTokenCleanupJobTest {
 
@@ -46,8 +46,7 @@ class RefreshTokenCleanupJobTest {
 
     @BeforeEach
     void setUp() {
-        PlatformTransactionManager transactionManager = mock(PlatformTransactionManager.class);
-        when(transactionManager.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
+        PlatformTransactionManager transactionManager = new RecordingTransactionManager();
         job = new RefreshTokenCleanupJob(
                 repository,
                 SigningKeyProviderTest.properties("unused"),

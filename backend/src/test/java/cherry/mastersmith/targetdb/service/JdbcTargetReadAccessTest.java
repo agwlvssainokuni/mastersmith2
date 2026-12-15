@@ -35,6 +35,7 @@ import cherry.mastersmith.targetdb.config.TargetDbProperties;
 import cherry.mastersmith.targetdb.config.TargetDbSettings;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
 import cherry.mastersmith.targetdb.domain.ReadPurpose;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import cherry.mastersmith.targetdb.domain.TargetReadOutcome;
 import cherry.mastersmith.targetdb.domain.TargetReadSession;
 import cherry.mastersmith.targetdb.domain.TargetReadUnexpectedException;
@@ -51,6 +52,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InOrder;
 
 /** 業務データの読み取りの接続を貸す口（BR8.1・BR8.2、F2: A、NFR 設計のレビュー R-02・R-04）のモックの JDBC での単体テスト。 */
@@ -113,16 +116,21 @@ class JdbcTargetReadAccessTest {
 
         assertThat(outcome)
                 .isEqualTo(new TargetReadOutcome.Unavailable<String>(
-                        "08001", 0, "java.sql.SQLTransientConnectionException"));
+                        new SqlDiagnosis("08001", 0, "java.sql.SQLTransientConnectionException")));
         assertThat(outcome.toString()).doesNotContain(HOST);
     }
 
-    @Test
-    @DisplayName("list and detail lend the connection with a 10 second network timeout and restore the original")
-    void lendsWithNetworkTimeout() throws SQLException {
+    /** 段4で、目的だけが違った詳細（もとの lendsWithNetworkTimeout）と参照（もとの lendsForReference）の2本をまとめた。 */
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(
+            value = ReadPurpose.class,
+            names = {"DETAIL", "REFERENCE"})
+    @DisplayName("detail and reference lend the connection with a 5 second limit and a 10 second network timeout and"
+            + " restore the original")
+    void lendsWithNetworkTimeout(ReadPurpose purpose) throws SQLException {
         AtomicReference<TargetReadSession> lent = new AtomicReference<>();
 
-        TargetReadOutcome<String> outcome = access.withRead(ReadPurpose.DETAIL, session -> {
+        TargetReadOutcome<String> outcome = access.withRead(purpose, session -> {
             lent.set(session);
             return "読んだ";
         });
@@ -150,15 +158,6 @@ class JdbcTargetReadAccessTest {
         InOrder order = inOrder(dataSource, connection);
         order.verify(dataSource).evictConnection(connection);
         order.verify(connection).close();
-    }
-
-    @Test
-    @DisplayName("a connection not marked broken is closed back to the pool without eviction")
-    void unmarkedIsNotEvicted() throws SQLException {
-        access.withRead(ReadPurpose.DETAIL, session -> "読んだ");
-
-        verify(dataSource, never()).evictConnection(any());
-        verify(connection).close();
     }
 
     @Test
@@ -212,7 +211,7 @@ class JdbcTargetReadAccessTest {
         doThrow(new SQLException("x", "08S01", 0)).when(connection).setNetworkTimeout(any(Executor.class), anyInt());
 
         assertThat(access.withRead(ReadPurpose.LIST, session -> fail()))
-                .isEqualTo(new TargetReadOutcome.Unavailable<>("08S01", 0, "java.sql.SQLException"));
+                .isEqualTo(new TargetReadOutcome.Unavailable<>(new SqlDiagnosis("08S01", 0, "java.sql.SQLException")));
         verify(dataSource).evictConnection(connection);
         verify(connection).close();
     }
@@ -250,23 +249,6 @@ class JdbcTargetReadAccessTest {
             });
             assertThat(event.getFormattedMessage()).doesNotContain(HOST);
         });
-    }
-
-    @Test
-    @DisplayName("the reference purpose lends the connection with its 5 second limit")
-    void lendsForReference() throws SQLException {
-        AtomicReference<TargetReadSession> lent = new AtomicReference<>();
-
-        TargetReadOutcome<String> outcome = access.withRead(ReadPurpose.REFERENCE, session -> {
-            lent.set(session);
-            return "参照先";
-        });
-
-        assertThat(outcome).isEqualTo(new TargetReadOutcome.Done<>("参照先"));
-        assertThat(lent.get().queryTimeoutSeconds()).isEqualTo(5);
-        assertThat(lent.get().connection()).isSameAs(connection);
-        verify(connection).setNetworkTimeout(any(Executor.class), eq(10_000));
-        verify(connection).close();
     }
 
     @Test

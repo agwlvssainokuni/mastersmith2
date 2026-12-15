@@ -18,6 +18,8 @@ package cherry.mastersmith.targetdb.service;
 import cherry.mastersmith.targetdb.config.TargetDbWriteSettings;
 import cherry.mastersmith.targetdb.config.TargetWriteDataSourceConfig;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
+import cherry.mastersmith.targetdb.domain.SqlFailures;
 import cherry.mastersmith.targetdb.domain.TargetWriteFailure;
 import cherry.mastersmith.targetdb.domain.TargetWriteOutcome;
 import cherry.mastersmith.targetdb.domain.TargetWriteSession;
@@ -25,10 +27,8 @@ import cherry.mastersmith.targetdb.domain.TargetWriteStage;
 import cherry.mastersmith.targetdb.domain.TargetWriteUnexpectedException;
 import cherry.mastersmith.targetdb.domain.WriteStep;
 import com.zaxxer.hikari.HikariDataSource;
-import java.net.SocketTimeoutException;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.sql.SQLTimeoutException;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
@@ -72,12 +72,6 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 @Service
 public class JdbcTargetWriteAccess implements TargetWriteAccess {
-
-    /** PostgreSQL の、問い合わせの取り消し（待ちの上限による打ち切りを含む）の SQLState。 */
-    static final String QUERY_CANCELED = "57014";
-
-    /** MySQL・MariaDB の、問い合わせの中断（待ちの上限による打ち切り）の SQLState。 */
-    static final String QUERY_INTERRUPTED = "70100";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(JdbcTargetWriteAccess.class);
 
@@ -182,7 +176,9 @@ public class JdbcTargetWriteAccess implements TargetWriteAccess {
         if (lease.savepoint == null) {
             result = answer.onFailure()
                     .apply(new TargetWriteFailure(
-                            TargetWriteStage.ROLLBACK_TO_SAVEPOINT, null, null, "IllegalStateException", false));
+                            TargetWriteStage.ROLLBACK_TO_SAVEPOINT,
+                            new SqlDiagnosis(null, null, "IllegalStateException"),
+                            false));
         } else {
             try {
                 status.rollbackToSavepoint(lease.savepoint);
@@ -198,9 +194,7 @@ public class JdbcTargetWriteAccess implements TargetWriteAccess {
                 result = answer.onFailure()
                         .apply(new TargetWriteFailure(
                                 TargetWriteStage.INSPECT,
-                                null,
-                                null,
-                                e.getClass().getSimpleName(),
+                                new SqlDiagnosis(null, null, e.getClass().getSimpleName()),
                                 false));
             }
         }
@@ -218,17 +212,14 @@ public class JdbcTargetWriteAccess implements TargetWriteAccess {
                 // 処理の例外の後の巻き戻しも失敗した。
                 evict(lease.connection);
             }
-            return new TargetWriteOutcome.Failed<>(
-                    new TargetWriteFailure(TargetWriteStage.WORK, null, null, unexpected.exceptionClass(), false));
+            return new TargetWriteOutcome.Failed<>(new TargetWriteFailure(
+                    TargetWriteStage.WORK, new SqlDiagnosis(null, null, unexpected.exceptionClass()), false));
         }
         if (!lease.started || lease.step == null) {
             // トランザクションを始められない（接続を借りられない・READ COMMITTED を付けられない）。書き込みの文は送っていない。
             evict(lease.connection);
-            SQLException sql = firstSql(e);
-            return new TargetWriteOutcome.Unavailable<>(
-                    sql == null ? null : sql.getSQLState(),
-                    sql == null ? null : sql.getErrorCode(),
-                    (sql == null ? e : sql).getClass().getName());
+            SQLException sql = SqlFailures.firstSql(e);
+            return new TargetWriteOutcome.Unavailable<>(SqlDiagnosis.of(sql, e));
         }
         // 管理者が返した後に捨てる（W12）。
         evict(lease.connection);
@@ -248,49 +239,18 @@ public class JdbcTargetWriteAccess implements TargetWriteAccess {
      * 原因を捨てる）。
      */
     static TargetWriteFailure failure(TargetWriteStage stage, Throwable e) {
-        SQLException sql = firstSql(e);
-        return new TargetWriteFailure(
-                stage,
-                sql == null ? null : sql.getSQLState(),
-                sql == null ? null : sql.getErrorCode(),
-                (sql == null ? e : sql).getClass().getName(),
-                interrupted(e));
+        SQLException sql = SqlFailures.firstSql(e);
+        return new TargetWriteFailure(stage, SqlDiagnosis.of(sql, e), interrupted(e));
     }
 
     /** 時間切れ・通信の断絶か（{@code JdbcTargetSchemaReader#classify} とそろえる）。 */
     static boolean interrupted(Throwable failure) {
-        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
-            if (cause instanceof SQLTimeoutException || cause instanceof SocketTimeoutException) {
-                return true;
-            }
-            if (cause instanceof SQLException e && e.getSQLState() != null) {
-                String state = e.getSQLState();
-                if (QUERY_CANCELED.equals(state) || QUERY_INTERRUPTED.equals(state) || state.startsWith("08")) {
-                    return true;
-                }
-            }
-            if (cause.getCause() == cause) {
-                break;
-            }
-        }
-        return false;
-    }
-
-    private static SQLException firstSql(Throwable failure) {
-        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
-            if (cause instanceof SQLException e) {
-                return e;
-            }
-            if (cause.getCause() == cause) {
-                break;
-            }
-        }
-        return null;
+        return SqlFailures.timedOut(failure) || SqlFailures.connectionFailed(failure);
     }
 
     /** セーブポイントを置く失敗を、SQL の失敗として処理に返す（メッセージは処理の側で読まない）。 */
     private static SQLException sqlCause(RuntimeException e) {
-        SQLException sql = firstSql(e);
+        SQLException sql = SqlFailures.firstSql(e);
         return sql != null ? sql : new SQLException(null, null, 0);
     }
 

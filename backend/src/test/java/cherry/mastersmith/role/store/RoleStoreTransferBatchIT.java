@@ -17,7 +17,7 @@ package cherry.mastersmith.role.store;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.role.domain.MainPermission;
 import cherry.mastersmith.role.domain.PermissionTarget;
 import cherry.mastersmith.role.domain.PermissionValues;
@@ -26,7 +26,6 @@ import cherry.mastersmith.role.domain.RoleRejection;
 import cherry.mastersmith.role.service.RoleFirstStep;
 import cherry.mastersmith.role.service.RoleStoreTransactions;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
@@ -36,12 +35,8 @@ import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 権限の YAML の適用の JDBC のバッチの結合テスト（{@code reliability-design.md} 2.5、{@code performance-design.md} 2.3、BR9.6・BR9.7・
@@ -49,20 +44,12 @@ import org.springframework.test.context.DynamicPropertySource;
  *
  * <p>本物の H2 で、本番と同じ {@link RoleStoreTransactions} を通して store の適用を呼ぶ。置き換えるロールは本番と同じく先に行を排他する。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class RoleStoreTransferBatchIT {
 
     private static final Instant NOW = Instant.parse("2026-10-09T05:00:00Z");
 
     private static final PermissionValues READ = new PermissionValues(MainPermission.READ, null, null);
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     RoleStoreTransactions transactions;

@@ -76,7 +76,7 @@
 
 ### 対象DB の結合テストとコンテナの実行環境
 
-対象DB の結合テストは、版とダイジェストを固定したイメージ（`backend/src/test/java/cherry/mastersmith/targetdb/testsupport/TargetDbImages.java`）の MySQL 26.10.0・MariaDB 13.0.2・PostgreSQL 18.6 を Testcontainers で起動して行います（固定の正は `TargetDbImages.java`。`compose.yaml` と `docker/perf/compose.yaml` の対象DB のイメージも同じ版とダイジェストにそろえる）。`./gradlew verify` の中で3種類とも毎回実行します（CI も同じ）。
+対象DB の結合テストは、版とダイジェストを固定したイメージ（`backend/src/test/java/cherry/mastersmith/targetdb/testsupport/TargetDbImages.java`）の MySQL 26.10.0・MariaDB 13.1.2・PostgreSQL 19.0 を Testcontainers で起動して行います（固定の正は `TargetDbImages.java`。`compose.yaml` と `docker/perf/compose.yaml` の対象DB のイメージも同じ版とダイジェストにそろえる）。`./gradlew verify` の中で3種類とも毎回実行します（CI も同じ）。
 
 Testcontainers は Docker の context を読まないため、colima を使う PC では、Docker の接続先を環境変数で渡してください（シェルの設定ファイルに書いておくと便利です）。
 
@@ -88,7 +88,7 @@ export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 
 - Docker に届かないとき、開発中（環境変数 `CI` が無い）は、対象DB のテストだけを中断（`SKIPPED`）にし、「コンテナの実行環境が無いため対象DB のテストを飛ばした。この状態では統合しない」という警告を出します。**この状態では統合しません。** `colima start` で起動し、上の環境変数を確かめてから `./gradlew verify` をやり直してください。
 - CI（GitHub Actions は `CI=true` を設定する）では、Docker に届かなければ飛ばさずに失敗します。
-- **MySQL・MariaDB の「つないだ後に止まる」テストの、ドライバーの版への依存**: `BusinessDataTimeoutIT` の中継（`StallingRelay`）は、通信が暗号化されていて文の文字が見えない MySQL・MariaDB では、「合図の後の大きなまとまりの何番目で止めるか」で止める段を指します。まとまりの分け方は JDBC ドライバーの版（MySQL の Connector/J、MariaDB Connector/J）で変わりえます。そのため、止めた後に一般ログ（`general_log`）で止める前に対象DB に届いた文を読み、想定の段か（MySQL の件数の問い合わせは直前に `SET sql_select_limit=1` だけが届く、MariaDB は何も届かない）を確かめます。ドライバーを上げて「止まった段が想定と違います」の失敗が出たら、失敗の文に出る届いた文と中継の診断を見て、`armAfterLargeChunks` に渡す数を直してください（確かめの部品は `StatementLog`・`StallStage`）。
+- **MySQL・MariaDB の「つないだ後に止まる」テストの、ドライバーの版への依存**: `BusinessDataReadTimeoutIT.Reads` の中継（`StallingRelay`）は、通信が暗号化されていて文の文字が見えない MySQL・MariaDB では、「合図の後の大きなまとまりの何番目で止めるか」で止める段を指します。まとまりの分け方は JDBC ドライバーの版（MySQL の Connector/J、MariaDB Connector/J）で変わりえます。そのため、止めた後に一般ログ（`general_log`）で止める前に対象DB に届いた文を読み、想定の段か（MySQL の件数の問い合わせは直前に `SET sql_select_limit=1` だけが届く、MariaDB は何も届かない）を確かめます。ドライバーを上げて「止まった段が想定と違います」の失敗が出たら、失敗の文に出る届いた文と中継の診断を見て、`armAfterLargeChunks` に渡す数を直してください（確かめの部品は `StatementLog`・`StallStage`）。
 - 単位のテストだけを実行するとき: `./gradlew :backend:integrationTest --tests 'cherry.mastersmith.targetdb.*'`（1種類だけなら `'cherry.mastersmith.targetdb.*Postgres*'` など）。
 
 ### 手元で試す対象DB（compose の profile）

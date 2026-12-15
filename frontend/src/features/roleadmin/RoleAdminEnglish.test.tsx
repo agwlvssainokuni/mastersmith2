@@ -16,15 +16,16 @@
 //
 // 英語の表示と漏えいの横断のテスト（Intent 261004-role-menu の U6 の D28・D3、NFR4.3・NFR4.6・NFR1.6）。
 // - en で S3・S4・S5 の文言がすべて英語で、make-you-chic-ui の部品の日本語の既定（Table の「前へ」・Modal の「閉じる」など）が
-//   出ない。名前（ロール・スキーマ・氏名）は訳さない。
+//   出ない。名前（ロール・スキーマ・氏名）は訳さない。S3（一覧）は groupadmin と同じ形のため、共通のテスト
+//   （itShowsNamedAdminListInEnglish）で流す。
 // - 操作の後に console が呼ばれず、ブラウザの保存に書かれず、window.location に検索の文字が入らない。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { describe, expect, it, vi } from 'vitest'
 import { AssignmentPanel } from './AssignmentPanel'
 import { PermissionPanel } from './PermissionPanel'
-import { RoleListPage } from './RoleListPage'
+import { itShowsNamedAdminListInEnglish } from '../../shared/named-admin/testing/namedAdminListTests'
+import { expectEnglishOnly } from '../../shared/named-admin/testing/namedAdminTestProfile'
 import {
   apiError,
   assignedUserOf,
@@ -32,67 +33,15 @@ import {
   columnNodeOf,
   fakeRoleAdminApi,
   nodeOf,
-  rolePageOf,
-  roleRowOf,
-  roleRowsOf,
   tableNodeOf,
 } from './testing/fixtures'
 import { renderRoleAdmin, renderRoleAdminDataRouter } from './testing/renderRoleAdmin'
+import { ROLE_ADMIN_PROFILE } from './testing/roleAdminProfile'
 
 const EN = ['en-US']
-const JAPANESE = /[぀-ヿ㐀-鿿＀-￯]/u
-
-/** 名前（訳さない値）を除いた画面の文字に日本語が無いこと */
-function expectEnglishOnly(names: readonly string[]): void {
-  let text = document.body.textContent ?? ''
-  for (const name of names) {
-    text = text.split(name).join('')
-  }
-  expect(text).not.toMatch(JAPANESE)
-}
 
 describe('roleadmin in English and without leaks', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
-  it('shows the role list, its pager, menu and dialogs in English', async () => {
-    const user = userEvent.setup()
-    const api = fakeRoleAdminApi()
-    api.listRoles.mockResolvedValue(
-      rolePageOf(
-        [
-          roleRowOf({ name: '営業' }),
-          ...roleRowsOf(19, 2).map((row) => ({ ...row, name: `role-${row.roleId}` })),
-        ],
-        {
-          total: 25,
-        },
-      ),
-    )
-    api.deleteRole.mockRejectedValue(
-      apiError(409, 'ROLE_IN_USE', { assignedUsers: 2, assignedGroups: 1 }),
-    )
-    renderRoleAdmin(<RoleListPage api={api} />, { languages: EN })
-    expect(await screen.findByRole('heading', { level: 1, name: 'Roles' })).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: 'Next' })).toBeInTheDocument()
-    expect(screen.queryByText('前へ')).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Actions: 営業' }))
-    const menu = await screen.findByRole('menu')
-    expectEnglishOnly(['営業'])
-    await user.click(within(menu).getByRole('menuitem', { name: 'Delete' }))
-    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
-    expectEnglishOnly(['営業'])
-    await user.click(screen.getByTestId('roleadmin-delete-submit'))
-    expect(await screen.findByTestId('roleadmin-notice')).toHaveTextContent('2 users and 1 groups')
-    expectEnglishOnly(['営業'])
-    await user.click(screen.getByTestId('roleadmin-create'))
-    await user.click(await screen.findByTestId('roleadmin-name-submit'))
-    expect(await screen.findByRole('alert')).toBeInTheDocument()
-    expectEnglishOnly(['営業'])
-  })
+  itShowsNamedAdminListInEnglish(ROLE_ADMIN_PROFILE)
 
   it('shows the permission settings in English, keeping the target names', async () => {
     const user = userEvent.setup()

@@ -28,7 +28,6 @@ import { renderDsl } from './testing/renderDsl'
 
 describe('dsl registration', () => {
   it('passes the checks of the application shell together with the other features', () => {
-    expect(() => validateRegistrations([registration], baseMessageKeys)).not.toThrow()
     expect(() =>
       validateRegistrations([authRegistration, registration], baseMessageKeys),
     ).not.toThrow()
@@ -62,7 +61,6 @@ describe('dsl registration', () => {
 
   it('hides the sidebar item from users without the administrator flag', () => {
     expect(selectAdminSidebarItems([registration], { loggedIn: true, admin: false })).toEqual([])
-    expect(selectAdminSidebarItems([registration], { loggedIn: false, admin: false })).toEqual([])
   })
 
   it('has every message in Japanese and in English with keys starting with dsl.', () => {

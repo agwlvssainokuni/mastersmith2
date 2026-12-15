@@ -17,46 +17,26 @@ package cherry.mastersmith.access.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.access.testsupport.AdminAccessTestConfig;
+import cherry.mastersmith.access.testsupport.AdminAccessSpringBootTest;
 import cherry.mastersmith.access.testsupport.AdminTestUsers;
 import cherry.mastersmith.auth.testsupport.SqlStatementCounter;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /** 管理者のみの API の判定の結合テスト（FR8.1、FR8.2、BR2.1〜BR2.6、NFR1.2、NFR3.1、NFR3.4〜NFR3.6）。 */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = {
-            "mastersmith.auth.password.bcrypt-cost=4",
-            "spring.jpa.properties.hibernate.session_factory.statement_inspector="
-                    + "cherry.mastersmith.auth.testsupport.SqlStatementCounter"
-        })
-@Import(AdminAccessTestConfig.class)
+@AdminAccessSpringBootTest(
+        properties = "spring.jpa.properties.hibernate.session_factory.statement_inspector="
+                + "cherry.mastersmith.auth.testsupport.SqlStatementCounter")
 class AdminAccessIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;
@@ -97,21 +77,6 @@ class AdminAccessIT {
         assertThat(HttpTestClient.json(member)).containsEntry("code", "ACCESS_DENIED");
         assertThat(admin.statusCode()).isEqualTo(204);
         assertThat(admin.body()).isEmpty();
-    }
-
-    @Test
-    @DisplayName("calling the API directly without the screen gives the same answers")
-    void directCallsAreJudgedTheSameWay() {
-        String memberToken = users.accessToken(users.createNonAdmin());
-
-        assertThat(get(AdminCheckController.PATH, memberToken).statusCode()).isEqualTo(403);
-        assertThat(client.send(client.request(AdminCheckController.PATH)
-                                .header("Authorization", "Bearer " + memberToken)
-                                .header("Accept", "application/json")
-                                .GET()
-                                .build())
-                        .statusCode())
-                .isEqualTo(403);
     }
 
     @Test

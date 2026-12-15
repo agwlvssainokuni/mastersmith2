@@ -15,48 +15,39 @@
  */
 package cherry.mastersmith.useradmin.web;
 
+import static cherry.mastersmith.common.testsupport.HttpTestClient.json;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApi;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.auth.testsupport.MutableClock;
-import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.MeApi;
 import cherry.mastersmith.useradmin.testsupport.UserAdminApi;
 import cherry.mastersmith.useradmin.testsupport.UserAdminFixtures;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 5つの管理の操作の API（{@code POST /api/admin/users/{userId}/grant-admin}・{@code revoke-admin}・{@code suspend}・{@code resume}・
  * {@code reset-login-failures}、Intent 260930-user-admin の U3、契約 C3、BR2.3・BR2.7・BR4.1〜BR4.6・BR7.1、NFR1.1〜NFR1.3・
- * NFR3.3・NFR8.1）の結合テスト。team.md の必須のテスト（管理者の印の変更、管理の API の認可）を含む。
+ * NFR3.3・NFR8.1）の結合テスト。team.md の必須のテスト（管理者の印の変更）を含む。管理の API の認可（team.md の必須のテスト）は、
+ * 段4（テストの見直し）で {@link UserAdminAuthorizationApiIT} の表へ移した。
  *
  * <p>API の1件ずつの操作では、操作する管理者自身が有効な管理者のため、最後の有効な管理者の拒否は起きない（業務処理を直接呼ぶ
  * {@code UserAdminOperationsIT}・同時の重なりの {@code UserAdminConcurrencyIT} で確かめる）。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import(AuthApiTestConfig.class)
+@AuthApiSpringBootTest
 class UserAdminOperationsApiIT {
 
     private static final List<String> ACTIONS =
@@ -64,14 +55,6 @@ class UserAdminOperationsApiIT {
 
     private static final String USER_ADMIN_EVENTS = "SELECT COUNT(*) FROM audit_events WHERE event_type IN"
             + " ('USER_ADMIN_GRANTED', 'USER_ADMIN_REVOKED', 'USER_SUSPENDED', 'USER_RESUMED', 'LOGIN_FAILURES_RESET')";
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;
@@ -126,10 +109,6 @@ class UserAdminOperationsApiIT {
     private int userAdminEvents() {
         Integer count = jdbc.queryForObject(USER_ADMIN_EVENTS, Integer.class);
         return count == null ? 0 : count;
-    }
-
-    private static Map<String, Object> json(HttpResponse<String> response) {
-        return HttpTestClient.json(response);
     }
 
     private static void assertCode(HttpResponse<String> response, int status, String code) {
@@ -230,35 +209,6 @@ class UserAdminOperationsApiIT {
         assertThat(json(en)).containsEntry("title", "User not found");
         assertThat(json(conflictEn)).containsEntry("title", "This operation cannot be applied to yourself");
         assertThat(json(api.operate(admin, adminId, "suspend"))).containsEntry("title", "自分自身には行えない操作です");
-    }
-
-    @Test
-    @DisplayName("401 without a token, 403 ACCESS_DENIED for a member, 401 for a suspended admin, nothing changes")
-    void authorization() {
-        long target = user("target", false);
-        fixtures.lockState(target, 5, clock.instant().plus(Duration.ofMinutes(15)));
-        String memberEmail = email("member");
-        fixtures.create(memberEmail, "一般 三郎", false);
-        String member = fixtures.login(memberEmail);
-        String suspendedEmail = email("suspended-admin");
-        long suspendedAdmin = fixtures.create(suspendedEmail, "停止 管理者", true);
-        String suspendedToken = fixtures.login(suspendedEmail);
-        fixtures.suspend(suspendedAdmin);
-        Map<String, Object> before = fixtures.userColumns(target);
-        Map<String, Object> lockBefore = fixtures.lockColumns(target);
-        int events = userAdminEvents();
-
-        for (String action : ACTIONS) {
-            assertCode(api.operate(null, target, action), 401, "AUTHENTICATION_REQUIRED");
-            assertCode(api.operate(member, target, action), 403, "ACCESS_DENIED");
-            assertCode(api.operate(suspendedToken, target, action), 401, "AUTHENTICATION_REQUIRED");
-        }
-
-        assertThat(fixtures.userColumns(target)).isEqualTo(before);
-        assertThat(fixtures.lockColumns(target)).isEqualTo(lockBefore);
-        assertThat(userAdminEvents()).as("管理の操作の監査は残らない（NFR1.1・NFR1.3）").isEqualTo(events);
-        assertThat(api.operate(admin, target, "grant-admin").statusCode()).isEqualTo(204);
-        assertThat(userAdminEvents()).isEqualTo(events + 1);
     }
 
     @Test

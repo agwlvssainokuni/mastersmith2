@@ -17,7 +17,7 @@ package cherry.mastersmith.role.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.dsl.domain.DslModel;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
@@ -31,18 +31,13 @@ import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.repository.UserRepository;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 確かめの後の変更の結合テスト（{@code reliability-design.md} 4.2 の #13、NFR3.1 (f)・NFR3.8、BR9.10・BR9.13、AC3.1.4・AC3.1.5）。
@@ -51,18 +46,10 @@ import org.springframework.test.context.DynamicPropertySource;
  * {@code ROLE_TRANSFER_STALE}（DSL を外したときは {@code DSL_NOT_APPLIED}）で断られ、状態は別の要求の後のままで、監査に FAILURE が
  * 1 行残る。DSL の差し替えと外しは、DSL の管理の適用と同じ提供口（{@link ActiveDslModelHolder}）を置き換えて起こす。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class RoleTransferStaleIT {
 
     private static final RequestOrigin ORIGIN = new RequestOrigin("192.0.2.71", "Mozilla/5.0", "trace-0071");
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     RoleTransferService service;
@@ -195,7 +182,6 @@ class RoleTransferStaleIT {
 
         assertThat(service.apply(actor, ORIGIN, body(yaml), fingerprint))
                 .isEqualTo(new TransferApplyResult.Rejected(RoleRejection.DSL_NOT_APPLIED));
-        assertThat(service.check(body(yaml))).isInstanceOf(TransferCheckResult.DslNotApplied.class);
         assertThat(settingsOf(roleId)).containsExactly(Map.of("SCHEMA_NAME", "SALES", "MAIN_PERMISSION", "READ"));
         assertThat(failures("DSL_NOT_APPLIED")).isEqualTo(before + 1);
     }

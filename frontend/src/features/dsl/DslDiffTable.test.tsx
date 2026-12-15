@@ -20,7 +20,6 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { DslDiff, SchemaDiff, TableDiff } from './api/types'
-import { countColumnChanges, countTableChanges } from './diffCounts'
 import { DslDiffTable } from './DslDiffTable'
 import { sampleSchemas, sampleTables } from './testing/fixtures'
 import { renderDsl } from './testing/renderDsl'
@@ -184,11 +183,6 @@ describe('DslDiffTable', () => {
     expect(screen.getByTestId('dsl-diff-counts')).toHaveTextContent('Added 1')
   })
 
-  it('counts the changes of the tables and of the columns', () => {
-    expect(countTableChanges(diffOf())).toEqual({ added: 1, removed: 1, changed: 1 })
-    expect(countColumnChanges(diffOf())).toEqual({ added: 2, removed: 2, changed: 1 })
-  })
-
   it('puts a rowgroup heading with the schema name, label and change before the tables of each schema', () => {
     renderDsl(
       <DslDiffTable
@@ -273,30 +267,35 @@ describe('DslDiffTable', () => {
     )
   })
 
-  it('has no accessibility violations with schema headings in English', async () => {
-    const { container } = renderDsl(
-      <DslDiffTable
-        diff={{
-          appliedExists: true,
-          schemas: [schemaOf('sales', 'CHANGED', sampleTables()), schemaOf('hr', 'REMOVED', [])],
-        }}
-      />,
-      ['en'],
-    )
-
-    expect(
-      screen.getByRole('table', { name: 'Differences by schema and table' }),
-    ).toBeInTheDocument()
-    expect(screen.getByTestId('dsl-diff-schema-heading-sales')).toHaveTextContent(
-      'Schema sales (sales label)',
-    )
-    expect(await axe(container)).toHaveNoViolations()
-  })
-
-  it('has no accessibility violations with an opened row', async () => {
-    const user = userEvent.setup()
-    const { container } = renderDsl(<DslDiffTable diff={diffOf()} />)
-    await user.click(screen.getByTestId('dsl-diff-toggle-sales/dept_mst'))
+  it.each([
+    {
+      state: 'with schema headings in English',
+      diff: {
+        appliedExists: true,
+        schemas: [schemaOf('sales', 'CHANGED', sampleTables()), schemaOf('hr', 'REMOVED', [])],
+      },
+      languages: ['en'],
+      // 描いた英語の表の名前と見出しを確かめてから axe を流す。
+      prepare: async () => {
+        expect(
+          screen.getByRole('table', { name: 'Differences by schema and table' }),
+        ).toBeInTheDocument()
+        expect(screen.getByTestId('dsl-diff-schema-heading-sales')).toHaveTextContent(
+          'Schema sales (sales label)',
+        )
+      },
+    },
+    {
+      state: 'with an opened row',
+      diff: diffOf(),
+      languages: ['ja-JP'],
+      prepare: async () => {
+        await userEvent.setup().click(screen.getByTestId('dsl-diff-toggle-sales/dept_mst'))
+      },
+    },
+  ])('has no accessibility violations $state', async ({ diff, languages, prepare }) => {
+    const { container } = renderDsl(<DslDiffTable diff={diff} />, languages)
+    await prepare()
 
     expect(await axe(container)).toHaveNoViolations()
   })

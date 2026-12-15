@@ -33,6 +33,8 @@ import org.springframework.mock.env.MockEnvironment;
  *
  * <p>運用の道具（{@code docker/hikari-pool.sh}）は、プールの MBean の標準の操作（一時停止・接続の破棄・再開）と、接続先の
  * {@code DEFRAG_ALWAYS=TRUE} に頼る。どれかの設定が消えると詰め直せなくなるため、{@code application.yaml} の値を確かめる。
+ * MBean の名前に入るプールの名前（{@code mastersmith-db}）は {@code DataSourcePoolIT#defaultMaximumPoolSizeIs30} が起動したアプリで、
+ * 接続先の {@code DEFRAG_ALWAYS=TRUE} は {@code DatabasePersistenceIT#defaultDatasourceIsEmbeddedFileDatabase} が確かめる。
  * あわせて、テストの既定で MBean の登録を無効にする補助（{@link TestHikariMbeansEnvironmentPostProcessor}）の動きを確かめる。
  */
 class HikariJmxSettingsTest {
@@ -54,15 +56,6 @@ class HikariJmxSettingsTest {
                 .isTrue();
         assertThat(environment.getProperty("spring.datasource.hikari.allow-pool-suspension", Boolean.class))
                 .isTrue();
-    }
-
-    @Test
-    @DisplayName("the pool name in the MBean name stays mastersmith-db and the default URL sets DEFRAG_ALWAYS=TRUE")
-    void poolNameAndDefragAlways() {
-        // 運用の道具は MBean の名前 com.zaxxer.hikari:type=Pool (mastersmith-db) を使う。
-        assertThat(environment.getProperty("spring.datasource.hikari.pool-name"))
-                .isEqualTo("mastersmith-db");
-        assertThat(environment.getProperty("spring.datasource.url")).containsIgnoringCase("DEFRAG_ALWAYS=TRUE");
     }
 
     @Test

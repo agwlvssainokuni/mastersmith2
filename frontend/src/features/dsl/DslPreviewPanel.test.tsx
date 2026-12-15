@@ -288,14 +288,14 @@ describe('DslPreviewPanel', () => {
     expect(screen.getByTestId('dsl-preview-mismatch')).toHaveTextContent('食い違いが 1件')
   })
 
-  it('has no accessibility violations for an unreadable preview', async () => {
-    const { container } = renderPanel({ preview: null, invalidReport: errorReport(1) })
-
-    expect(await axe(container)).toHaveNoViolations()
-  })
-
-  it('has no accessibility violations', async () => {
-    const { container } = renderPanel()
+  it.each([
+    {
+      state: 'for an unreadable preview',
+      overrides: { preview: null, invalidReport: errorReport(1) },
+    },
+    { state: 'for a readable preview', overrides: {} },
+  ])('has no accessibility violations $state', async ({ overrides }) => {
+    const { container } = renderPanel(overrides)
 
     expect(await axe(container)).toHaveNoViolations()
   })

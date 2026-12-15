@@ -22,9 +22,9 @@ import cherry.mastersmith.businessdata.domain.RowWriteFailure;
 import cherry.mastersmith.businessdata.domain.RowWriteFailureReason;
 import cherry.mastersmith.businessdata.domain.RowWriteStage;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
-import java.net.SocketTimeoutException;
+import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
+import cherry.mastersmith.targetdb.domain.SqlFailures;
 import java.sql.SQLException;
-import java.sql.SQLTimeoutException;
 import java.util.Objects;
 import java.util.Set;
 
@@ -37,12 +37,6 @@ import java.util.Set;
  * {@code JdbcTargetSchemaReader.classify} とそろえる。
  */
 public final class RowSqlFailureClassifier {
-
-    /** PostgreSQL の、問い合わせの取り消し（待ちの上限による打ち切りを含む）の SQLState。 */
-    static final String QUERY_CANCELED = "57014";
-
-    /** MySQL・MariaDB の、問い合わせの中断（待ちの上限による打ち切り）の SQLState。 */
-    static final String QUERY_INTERRUPTED = "70100";
 
     /** 定義との食い違いの SQLState（PostgreSQL の 42P01・42703、MySQL・MariaDB の 42S02/1146・42S22/1054）。 */
     static final Set<String> MISMATCH_STATES = Set.of("42P01", "42703", "42S02", "42S22");
@@ -105,15 +99,12 @@ public final class RowSqlFailureClassifier {
         Objects.requireNonNull(product, "product は必須です");
         Objects.requireNonNull(stage, "stage は必須です");
         Objects.requireNonNull(failure, "failure は必須です");
-        SQLException sql = firstSql(failure);
-        String sqlState = sql == null ? null : sql.getSQLState();
-        Integer vendorCode = sql == null ? null : sql.getErrorCode();
+        SQLException sql = SqlFailures.firstSql(failure);
+        SqlDiagnosis diagnosis = SqlDiagnosis.of(sql, failure);
         return new RowWriteFailure(
-                writeReason(product, stage, deleting, failure, sql, sqlState, vendorCode),
+                writeReason(product, stage, deleting, failure, sql, diagnosis.sqlState(), diagnosis.vendorCode()),
                 stage,
-                sqlState,
-                vendorCode,
-                (sql == null ? failure : sql).getClass().getName());
+                diagnosis);
     }
 
     private static RowWriteFailureReason writeReason(
@@ -131,7 +122,7 @@ public final class RowSqlFailureClassifier {
         if (sql != null && conflict(postgres, sqlState, vendorCode)) {
             return RowWriteFailureReason.CONFLICT;
         }
-        if (timedOut(failure) || connectionFailed(failure)) {
+        if (SqlFailures.timedOut(failure) || SqlFailures.connectionFailed(failure)) {
             return stage == RowWriteStage.COMMIT ? RowWriteFailureReason.TIMEOUT : RowWriteFailureReason.UNAVAILABLE;
         }
         if (stage == RowWriteStage.READ_RESULT || sql == null) {
@@ -199,18 +190,6 @@ public final class RowSqlFailureClassifier {
                 : RowWriteFailureReason.UNEXPECTED;
     }
 
-    private static SQLException firstSql(Throwable failure) {
-        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
-            if (cause instanceof SQLException e) {
-                return e;
-            }
-            if (cause.getCause() == cause) {
-                break;
-            }
-        }
-        return null;
-    }
-
     /**
      * 失敗の理由を決める。
      *
@@ -222,22 +201,18 @@ public final class RowSqlFailureClassifier {
         Objects.requireNonNull(stage, "stage は必須です");
         Objects.requireNonNull(failure, "failure は必須です");
         SQLException sql = failure instanceof SQLException e ? e : null;
-        String sqlState = sql == null ? null : sql.getSQLState();
-        Integer vendorCode = sql == null ? null : sql.getErrorCode();
+        // JDBC の例外のときは sql と failure が同じものなので、クラスの名前は常に failure のもの。
+        SqlDiagnosis diagnosis = SqlDiagnosis.of(sql, failure);
         return new RowQueryFailure(
-                reason(stage, failure, sqlState, vendorCode),
-                stage,
-                sqlState,
-                vendorCode,
-                failure.getClass().getName());
+                reason(stage, failure, diagnosis.sqlState(), diagnosis.vendorCode()), stage, diagnosis);
     }
 
     private static RowQueryFailureReason reason(
             RowQueryStage stage, Throwable failure, String sqlState, Integer vendorCode) {
-        if (timedOut(failure)) {
+        if (SqlFailures.timedOut(failure)) {
             return RowQueryFailureReason.TIMEOUT;
         }
-        if (connectionFailed(failure)) {
+        if (SqlFailures.connectionFailed(failure)) {
             return RowQueryFailureReason.UNAVAILABLE;
         }
         if (stage == RowQueryStage.READ) {
@@ -255,35 +230,5 @@ public final class RowSqlFailureClassifier {
             return RowQueryFailureReason.INVALID_VALUE;
         }
         return RowQueryFailureReason.UNEXPECTED;
-    }
-
-    private static boolean timedOut(Throwable failure) {
-        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
-            if (cause instanceof SQLTimeoutException || cause instanceof SocketTimeoutException) {
-                return true;
-            }
-            if (cause instanceof SQLException e
-                    && (QUERY_CANCELED.equals(e.getSQLState()) || QUERY_INTERRUPTED.equals(e.getSQLState()))) {
-                return true;
-            }
-            if (cause.getCause() == cause) {
-                break;
-            }
-        }
-        return false;
-    }
-
-    private static boolean connectionFailed(Throwable failure) {
-        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
-            if (cause instanceof SQLException e
-                    && e.getSQLState() != null
-                    && e.getSQLState().startsWith("08")) {
-                return true;
-            }
-            if (cause.getCause() == cause) {
-                break;
-            }
-        }
-        return false;
     }
 }

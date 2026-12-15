@@ -23,7 +23,8 @@ import org.springframework.context.annotation.Bean;
 /**
  * 内部DB（{@code dataSource}）・対象DB の読み取り（{@code targetDataSource}）・対象DB の書き込み（{@code targetWriteDataSource}。
  * Intent 261016-business-data-views の U2）の接続を貸す部品を {@link CountingDataSource} で包むテストだけの設定（Step 18、U2 の
- * Step 17）。{@code BusinessDataConnectionUsageIT} だけが部品として足す。
+ * Step 17）。{@code BusinessDataConnectionUsageIT} と {@code BusinessDataWriteTimeoutIT} の保存前の参照の確かめの組（書き込みを借りない
+ * ことを数える）と、{@code BusinessDataWriteAuthorizationApiIT}（拒んだ要求が書き込みを借りないことを数える）が部品として足す。
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class CountingDataSourceConfig {

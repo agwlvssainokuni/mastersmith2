@@ -17,7 +17,7 @@
 // 権限が無いときの表示 S6 のテスト（U4 の D11・D12、R-05、NFR3.1・NFR7.1・NFR7.2・NFR8.1）。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { FeatureRegistration } from '../registry/types'
 import {
@@ -54,11 +54,6 @@ function renderView(route = '/admin/dsl', languages: readonly string[] = ['ja-JP
 }
 
 beforeEach(() => {
-  resetDisplayTestState()
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
   resetDisplayTestState()
 })
 

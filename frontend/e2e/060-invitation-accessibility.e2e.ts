@@ -17,7 +17,7 @@
 // ビルドした WAR で、招待の管理の画面（U5）の表示の設定の組ごとのアクセシビリティと、一覧と次のページが出るまでの時間を
 // 確かめる（Intent 260925-user-management の U5。NFR6.1・NFR6.2・NFR7.3・NFR7.4・NFR9.3・NFR9.9）。
 // - 流れの E2E ではないため、team.md の「機能の Intent ごとに代表の流れを1本まで」に数えない。
-// - 組ごとに1つのテスト（20 組）。ログインの画面から初期管理者でログインし、サイドバーの「利用者の招待」から開く。
+// - 組ごとに1つのテスト（18 組）。ログインの画面から初期管理者でログインし、サイドバーの「利用者の招待」から開く。
 //   一覧の API（GET /api/admin/invitations?page=…）の答えだけを見本（support/invitationFixtures.ts）に差し替え、
 //   一覧（行あり）→ 招待の入力の Modal → 取り消しの確かめの Modal（(a)・(b) は警告も）の状態で検査する。
 //   Modal は開くだけで、招待・取り消しの要求を送らない（招待の管理の POST が0件であることを確かめる）。
@@ -151,7 +151,7 @@ async function checkState(
 }
 
 test.describe('060 invitation screen accessibility on the built WAR', () => {
-  // 20 組に、360px の悪い側の組を足す（Intent 261015-deps-ui-carryover の FR12.1 の K2・dsl-v2 R-04）。
+  // 18 組に、360px の悪い側の組を足す（Intent 261015-deps-ui-carryover の FR12.1 の K2・dsl-v2 R-04）。
   for (const combo of [...DISPLAY_COMBOS, WORST_360_COMBO]) {
     test(`invitations ${combo.name}`, async ({ page }) => {
       const watch = await watchPage(page)

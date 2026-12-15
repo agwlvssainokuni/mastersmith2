@@ -17,24 +17,19 @@ package cherry.mastersmith.role.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.domain.MainPermission;
 import cherry.mastersmith.role.domain.PermissionTarget;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.repository.UserRepository;
-import java.nio.file.Path;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * ロールの削除の結合テスト（FS の 2.3、BR3.2〜BR3.4、AC1.1.3・AC1.1.4・AC1.1.13・AC4.1.14、計画の 8.3）。
@@ -42,18 +37,10 @@ import org.springframework.test.context.DynamicPropertySource;
  * <p>割り当てが残るロールは数を返して断り、何も消さない。割り当てが無ければ、権限の設定とそのロールを指す作業ロールの保存を同じ
  * トランザクションで消してからロールを消し、ほかのロールを指す保存は残す。消した後の有効な作業ロールは最初のロールに読み替わる。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class RoleDeleteCleanupIT {
 
     private static final RequestOrigin ORIGIN = new RequestOrigin("192.0.2.81", "Mozilla/5.0", "trace-0081");
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     RoleAdminService service;

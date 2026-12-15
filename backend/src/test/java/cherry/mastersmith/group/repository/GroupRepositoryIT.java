@@ -17,41 +17,28 @@ package cherry.mastersmith.group.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.user.repository.UserRepository;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * グループとメンバーの表の読み取り（BR6.4・BR6.5・BR7.2〜BR7.4・BR1.4、NFR2.3・NFR2.6、{@code performance-design.md} 1節）の結合テスト。
  *
  * <p>テストのクラスごとの一時の内部DB を使うが、テストの間で行を消さないため、どのテストも自分で作った ID だけを見る。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class GroupRepositoryIT {
 
     private static final Instant T0 = Instant.parse("2026-10-03T00:00:00Z");
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     GroupRepository groups;

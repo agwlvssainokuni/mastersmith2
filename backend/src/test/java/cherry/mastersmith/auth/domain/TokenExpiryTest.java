@@ -19,12 +19,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.stream.Stream;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Label;
 import net.jqwik.api.Property;
 import net.jqwik.api.constraints.LongRange;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class TokenExpiryTest {
 
@@ -41,19 +44,31 @@ class TokenExpiryTest {
         assertThat(TokenExpiry.isValid(now, expiresAt)).isEqualTo(nowOffset < expiryOffset);
     }
 
-    @Test
-    @DisplayName("an access token is valid at 4 minutes 59 seconds and invalid at exactly 5 minutes")
-    void accessTokenBoundary() {
-        Instant expiresAt = ISSUED.plus(Duration.ofMinutes(5));
+    /**
+     * 期限の境目の表の1行（アクセストークンは発行から 5 分、リフレッシュトークンは 24 時間）。
+     *
+     * @param name 行の名前
+     * @param lifetime 発行から期限までの長さ
+     */
+    record Lifetime(String name, Duration lifetime) {
 
-        assertThat(TokenExpiry.isValid(ISSUED.plusSeconds(299), expiresAt)).isTrue();
-        assertThat(TokenExpiry.isValid(ISSUED.plusSeconds(300), expiresAt)).isFalse();
+        @Override
+        public String toString() {
+            return name;
+        }
     }
 
-    @Test
-    @DisplayName("a refresh token is valid at 23:59:59 and invalid at exactly 24 hours")
-    void refreshTokenBoundary() {
-        Instant expiresAt = ISSUED.plus(Duration.ofHours(24));
+    static Stream<Lifetime> lifetimes() {
+        return Stream.of(
+                new Lifetime("access token, 5 minutes", Duration.ofMinutes(5)),
+                new Lifetime("refresh token, 24 hours", Duration.ofHours(24)));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("lifetimes")
+    @DisplayName("a token is valid one second before the expiry and invalid exactly at the expiry")
+    void expiryBoundary(Lifetime lifetime) {
+        Instant expiresAt = ISSUED.plus(lifetime.lifetime());
 
         assertThat(TokenExpiry.isValid(expiresAt.minusSeconds(1), expiresAt)).isTrue();
         assertThat(TokenExpiry.isValid(expiresAt, expiresAt)).isFalse();

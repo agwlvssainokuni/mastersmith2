@@ -18,7 +18,7 @@ package cherry.mastersmith.group.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.group.domain.Group;
 import cherry.mastersmith.group.domain.GroupName;
 import cherry.mastersmith.group.domain.GroupNameValidation;
@@ -26,17 +26,12 @@ import cherry.mastersmith.group.store.GroupStore;
 import cherry.mastersmith.group.store.StoreOutcome;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.user.repository.UserRepository;
-import java.nio.file.Path;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.UnexpectedRollbackException;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -47,18 +42,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 確定することを確かめる。比べとして、巻き戻しの印を付けずに戻すと確定のときに {@link UnexpectedRollbackException} になること
  * （捨ての試しの T5 の形）も確かめる。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class GroupStoreTransactionsIT {
 
     private static final Instant NOW = Instant.parse("2026-10-08T11:00:00Z");
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     GroupStoreTransactions transactions;

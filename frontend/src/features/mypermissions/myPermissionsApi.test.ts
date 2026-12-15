@@ -15,8 +15,8 @@
  */
 //
 // 自分の権限の API のテスト（Intent 261004-role-menu の U7 の L10、D3、NFR1.4・NFR6.8、計画 12節 D-3）。
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { registerAuthHandlers, resetApiClient } from '../../shared/api-client/apiClient'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { resetApiClient } from '../../shared/api-client/apiClient'
 import {
   listMyColumns,
   listMySchemas,
@@ -24,31 +24,18 @@ import {
   myPermissionsPath,
   parseMyPermissions,
 } from './myPermissionsApi'
+import { installApiFetchMock, type FetchMock } from '../../shared/testing/fakeFetch'
+import { jsonResponse } from '../../shared/testing/apiResponses'
 
-let fetchMock: ReturnType<typeof vi.fn>
+let fetchMock: FetchMock
 
 beforeEach(() => {
-  resetApiClient()
-  fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
-  registerAuthHandlers({
-    getAccessToken: () => 'access-token',
-    refresh: () => Promise.resolve(false),
-    onUnauthenticated: () => {},
-  })
+  fetchMock = installApiFetchMock()
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   resetApiClient()
 })
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
 
 const node = {
   schemaName: 'SALES',
@@ -65,7 +52,7 @@ const pathOf = (index: number) => String(fetchMock.mock.calls[index][0])
 describe('myPermissionsApi', () => {
   it('reads the three levels with the names in the query', async () => {
     fetchMock.mockImplementation(() =>
-      Promise.resolve(json(200, { workRole: { roleId: 1, name: '営業' }, items: [] })),
+      Promise.resolve(jsonResponse(200, { workRole: { roleId: 1, name: '営業' }, items: [] })),
     )
     await listMySchemas()
     await listMyTables('A/B?C')
@@ -78,7 +65,7 @@ describe('myPermissionsApi', () => {
 
   it('copies a string display name and only the known fields', async () => {
     fetchMock.mockResolvedValueOnce(
-      json(200, {
+      jsonResponse(200, {
         workRole: { roleId: 1, name: '営業', builtIn: true },
         items: [{ ...node, explicit: { main: 'READ' }, inheritedFrom: 'EXPLICIT' }],
         dslId: 3,
@@ -106,13 +93,13 @@ describe('myPermissionsApi', () => {
       null,
     ]) {
       expect(parseMyPermissions(body)).toBeUndefined()
-      fetchMock.mockResolvedValueOnce(json(200, body))
+      fetchMock.mockResolvedValueOnce(jsonResponse(200, body))
       await expect(listMySchemas()).rejects.toEqual({ kind: 'network' })
     }
   })
 
   it('passes a failed response as the API error', async () => {
-    fetchMock.mockResolvedValueOnce(json(400, { status: 400, code: 'VALIDATION_FAILED' }))
+    fetchMock.mockResolvedValueOnce(jsonResponse(400, { status: 400, code: 'VALIDATION_FAILED' }))
     await expect(listMyTables('')).rejects.toMatchObject({ kind: 'response', status: 400 })
   })
 })

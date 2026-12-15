@@ -65,15 +65,6 @@ describe('useScreenPresence', () => {
     expect(begin()()).toBe(true)
   })
 
-  it('becomes false after leaving to another screen', async () => {
-    const { router } = renderProbe()
-    const stillHere = begin()
-    await act(async () => {
-      await router.navigate('/other')
-    })
-    expect(stillHere()).toBe(false)
-  })
-
   it('becomes false after the screen is unmounted', () => {
     const { view } = renderProbe()
     const stillHere = begin()

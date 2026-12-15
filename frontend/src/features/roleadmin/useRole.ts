@@ -22,7 +22,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { rolePath, type RoleAdminApi } from './api/roleAdminApi'
 import type { Role } from './api/types'
 import { knownCode } from './failureMessage'
-import { createLatestLoad } from './latestLoad'
+import { createLatestLoad } from '../../shared/latest-load/latestLoad'
 
 /** ロールの読み込みの状態 */
 export type RolePhase = 'loading' | 'ready' | 'missing' | 'load-error'

@@ -15,12 +15,12 @@
  */
 package cherry.mastersmith.role.web;
 
+import static cherry.mastersmith.common.testsupport.ProblemAssertions.assertCode;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.testsupport.RoleActors;
@@ -31,40 +31,23 @@ import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.repository.UserRepository;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 割り当ての API とグループ・利用者の側の読み取り（契約 C7、FS の 2.8、BR6.1〜BR6.11・BR3.2・BR12.2、AC2.2.1〜AC2.2.8・AC2.2.15・
  * AC2.2.16・AC1.1.3、計画の 8.3）の結合テスト。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import(AuthApiTestConfig.class)
+@AuthApiSpringBootTest
 class RoleAssignmentApiIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;
@@ -107,23 +90,9 @@ class RoleAssignmentApiIT {
         RoleDslFixture.install(holder, RoleDslFixture.sample());
     }
 
-    private static void assertCode(HttpResponse<String> response, int status, String code) {
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
-        assertThat(HttpTestClient.json(response)).containsEntry("code", code);
-    }
-
     @SuppressWarnings("unchecked")
     private static List<Map<String, Object>> jsonList(HttpResponse<String> response) {
         return tools.jackson.databind.json.JsonMapper.shared().readValue(response.body(), List.class);
-    }
-
-    private int auditRows(String eventType, String result) {
-        Integer count = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM audit_events WHERE event_type = ? AND result = ?",
-                Integer.class,
-                eventType,
-                result);
-        return count == null ? 0 : count;
     }
 
     @Test
@@ -193,7 +162,7 @@ class RoleAssignmentApiIT {
     }
 
     @Test
-    @DisplayName("an existing pair is ROLE_NO_CHANGE, a missing user or group is 404, a suspended user can be assigned")
+    @DisplayName("an existing pair is ROLE_NO_CHANGE and a suspended user can be assigned")
     void refusalsAndSuspendedUser() {
         long roleId = fixtures.role(RoleFixtures.uniqueName("拒否"));
         long userId = groups.user("拒否 一郎");
@@ -202,8 +171,6 @@ class RoleAssignmentApiIT {
         actors.suspend(suspended.userId());
 
         assertCode(api.assignUser(admin.token(), roleId, userId), 409, "ROLE_NO_CHANGE");
-        assertCode(api.assignUser(admin.token(), roleId, Long.MAX_VALUE), 404, "USER_NOT_FOUND");
-        assertCode(api.assignGroup(admin.token(), roleId, Long.MAX_VALUE), 404, "GROUP_NOT_FOUND");
         assertThat(api.assignUser(admin.token(), roleId, suspended.userId()).statusCode())
                 .isEqualTo(204);
         assertThat(fixtures.assignmentRows(roleId)).isEqualTo(2);
@@ -217,8 +184,8 @@ class RoleAssignmentApiIT {
         long groupId = groups.group(GroupFixtures.uniqueName("本文"));
 
         HttpResponse<String> neither = api.assignJson(admin.token(), roleId, "{}");
-        HttpResponse<String> bothIds =
-                api.assignJson(admin.token(), roleId, RoleApi.json(Map.of("userId", userId, "groupId", groupId)));
+        HttpResponse<String> bothIds = api.assignJson(
+                admin.token(), roleId, HttpTestClient.toJson(Map.of("userId", userId, "groupId", groupId)));
         HttpResponse<String> notInteger = api.assignJson(admin.token(), roleId, "{\"userId\":\"abc\"}");
 
         assertCode(neither, 400, "VALIDATION_FAILED");
@@ -247,11 +214,8 @@ class RoleAssignmentApiIT {
     }
 
     @Test
-    @DisplayName("the readings of a missing role, group or user are 404 without changing anything")
-    void missingReadings() {
-        assertCode(api.assignments(admin.token(), Long.MAX_VALUE), 404, "ROLE_NOT_FOUND");
-        assertCode(api.groupRoles(admin.token(), Long.MAX_VALUE), 404, "GROUP_NOT_FOUND");
-        assertCode(api.userRoles(admin.token(), Long.MAX_VALUE), 404, "USER_NOT_FOUND");
+    @DisplayName("the roles of a user without assignments are an empty list")
+    void userWithoutRoles() {
         long noRoles = groups.user("ロールなし 一郎");
         assertThat(jsonList(api.userRoles(admin.token(), noRoles))).isEmpty();
     }

@@ -24,12 +24,13 @@
 // - 拒否は D14: BUSY は写しを残す、NO_CHANGE は写しを捨てて読み直す、TARGET_NOT_IN_DSL は読み直して今の DSL に残る対象の
 //   写しだけを残す、DSL_NOT_APPLIED は noDsl、ROLE_NOT_FOUND は onMissing。403 は骨組みに渡す（D2）。
 // - 応答・要求の値をコンソールとブラウザの保存に出さない（D3）。
+import { responseStatus } from '../../shared/api-client/apiError'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SharedTreeNode } from '../../shared/tree/types'
 import { permissionTreePath, rolePath, type RoleAdminApi } from './api/roleAdminApi'
 import type { Explicit, PermissionNode, PermissionScope, PermissionTarget } from './api/types'
 import { failureMessageKey, knownCode } from './failureMessage'
-import { createLatestLoad } from './latestLoad'
+import { createLatestLoad } from '../../shared/latest-load/latestLoad'
 import {
   applyChange,
   draftExplicit,
@@ -39,7 +40,7 @@ import {
   toEntries,
   type PermissionDraft,
 } from './permissionDraft'
-import type { RoleAdminText } from './useRoleAdminText'
+import type { FeatureText } from '../../shared/i18n/useFeatureText'
 import { useSlowNotice } from '../../shared/slow-notice/useSlowNotice'
 
 /** S4 の外側の状態（4.3） */
@@ -64,7 +65,7 @@ export type ExplicitField = keyof Explicit
 export interface UseRolePermissionsOptions {
   api: RoleAdminApi
   roleId: number
-  t: RoleAdminText
+  t: FeatureText
   reportForbidden: (error: unknown, apiPath: string) => boolean
   /** ROLE_NOT_FOUND を受けた（D32 へ） */
   onMissing: () => void
@@ -92,13 +93,6 @@ export function parseNodeId(id: string): PermissionScope | undefined {
 
 function scopeTarget(scope: PermissionScope): PermissionTarget {
   return { schemaName: scope.schemaName, tableName: scope.tableName, columnName: null }
-}
-
-function statusOf(error: unknown): number | undefined {
-  const value = error as { kind?: unknown; status?: unknown } | null | undefined
-  return typeof value === 'object' && value !== null && value.kind === 'response'
-    ? (value.status as number | undefined)
-    : undefined
 }
 
 /** 幅が狭い（768px 未満、木と表を縦に積む）か */
@@ -154,7 +148,7 @@ export function useRolePermissions({
    * 読み込みの失敗の共通の扱い。401・403・ROLE_NOT_FOUND・DSL_NOT_APPLIED を扱ったら true。
    */
   const handledCommonly = useCallback((error: unknown, apiPath: string): boolean => {
-    if (statusOf(error) === 401) {
+    if (responseStatus(error) === 401) {
       return true
     }
     if (forbidden.current(error, apiPath)) {
@@ -539,7 +533,7 @@ export function useRolePermissions({
 }
 
 /** 権限の節を共有の木の節にする（今の DSL に無い節は印を付ける、D11）。 */
-export function treeNodeOf(node: PermissionNode, t: RoleAdminText): SharedTreeNode {
+export function treeNodeOf(node: PermissionNode, t: FeatureText): SharedTreeNode {
   return {
     id: targetKey(node),
     label: node.displayName,

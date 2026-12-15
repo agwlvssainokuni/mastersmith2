@@ -17,34 +17,16 @@
 // roleTransferApi のテスト（Intent 261004-role-menu の U6、frontend-components.md の 5節、L2・L8・L10、NFR1.5・NFR1.9・
 // NFR1.10・NFR6.6、計画 13節 Q2: A）。書き出しのファイル名と上限超えのヘッダー、確かめと適用の本文の型と指紋、
 // 応答の写しと誤りの一覧を確かめる。
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { registerAuthHandlers, resetApiClient } from '../../../shared/api-client/apiClient'
-import type { ApiResponseError } from '../../../shared/api-client/apiError'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { applyTransfer, checkTransfer, exportRoles, transferErrors } from './roleTransferApi'
+import { installApiFetchMock, type FetchMock } from '../../../shared/testing/fakeFetch'
+import { apiError, jsonResponse } from '../../../shared/testing/apiResponses'
 
-let fetchMock: ReturnType<typeof vi.fn>
+let fetchMock: FetchMock
 
 beforeEach(() => {
-  resetApiClient()
-  fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
-  registerAuthHandlers({
-    getAccessToken: () => 'access-token',
-    refresh: () => Promise.resolve(false),
-    onUnauthenticated: () => {},
-  })
+  fetchMock = installApiFetchMock()
 })
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
 
 function call(index = 0): { path: string; init: RequestInit; headers: Headers; body: unknown } {
   const [path, init] = fetchMock.mock.calls[index] as [string, RequestInit]
@@ -132,7 +114,7 @@ describe('roleTransferApi export', () => {
 
 describe('roleTransferApi check and apply', () => {
   it('sends the YAML text as application/yaml and maps the check result', async () => {
-    fetchMock.mockResolvedValueOnce(json(200, { ...check, internal: 'x' }))
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { ...check, internal: 'x' }))
     const text = 'version: 1\nroles: []\n'
     expect(await checkTransfer(text)).toEqual(check)
     expect(call().path).toBe('/api/admin/role-transfer/check')
@@ -143,7 +125,7 @@ describe('roleTransferApi check and apply', () => {
   })
 
   it('sends the same text and the fingerprint header when applying', async () => {
-    fetchMock.mockResolvedValueOnce(json(200, { created: 1, replaced: 2, extra: 0 }))
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { created: 1, replaced: 2, extra: 0 }))
     expect(await applyTransfer('roles: []\n', 'fp-1')).toEqual({ created: 1, replaced: 2 })
     expect(call().path).toBe('/api/admin/role-transfer/apply')
     expect(call().init.body).toBe('roles: []\n')
@@ -154,16 +136,16 @@ describe('roleTransferApi check and apply', () => {
   it('rejects wrong shapes of the check and the result as a network error', async () => {
     fetchMock
       .mockResolvedValueOnce(
-        json(200, { ...check, roles: [{ ...check.roles[0], action: 'DELETE' }] }),
+        jsonResponse(200, { ...check, roles: [{ ...check.roles[0], action: 'DELETE' }] }),
       )
       .mockResolvedValueOnce(
-        json(200, {
+        jsonResponse(200, {
           ...check,
           roles: [{ ...check.roles[0], changes: [{ ...change, reason: 'MOVED' }] }],
         }),
       )
-      .mockResolvedValueOnce(json(200, { ...check, fingerprint: 1 }))
-      .mockResolvedValueOnce(json(200, { created: '1', replaced: 0 }))
+      .mockResolvedValueOnce(jsonResponse(200, { ...check, fingerprint: 1 }))
+      .mockResolvedValueOnce(jsonResponse(200, { created: '1', replaced: 0 }))
     await expect(checkTransfer('a')).rejects.toEqual(NETWORK)
     await expect(checkTransfer('a')).rejects.toEqual(NETWORK)
     await expect(checkTransfer('a')).rejects.toEqual(NETWORK)
@@ -172,11 +154,8 @@ describe('roleTransferApi check and apply', () => {
 })
 
 describe('roleTransferApi error list', () => {
-  function invalid(problem: Readonly<Record<string, unknown>>): ApiResponseError {
-    const error: ApiResponseError = { kind: 'response', status: 400, code: 'ROLE_TRANSFER_INVALID' }
-    Object.defineProperty(error, 'problem', { value: problem, enumerable: false })
-    return error
-  }
+  const invalid = (problem: Readonly<Record<string, unknown>>) =>
+    apiError(400, 'ROLE_TRANSFER_INVALID', problem)
 
   it('reads the errors with nullable line, column and path and drops other fields', () => {
     expect(

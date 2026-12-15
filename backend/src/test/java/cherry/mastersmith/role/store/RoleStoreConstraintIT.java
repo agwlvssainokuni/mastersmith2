@@ -18,9 +18,9 @@ package cherry.mastersmith.role.store;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.qos.logback.classic.Level;
+import cherry.mastersmith.common.testsupport.CommittableWrite;
 import cherry.mastersmith.common.testsupport.LogEvents;
 import cherry.mastersmith.common.testsupport.TestDatabase;
-import cherry.mastersmith.group.testsupport.UncommittedWrite;
 import cherry.mastersmith.role.domain.MainPermission;
 import cherry.mastersmith.role.domain.PermissionTarget;
 import cherry.mastersmith.role.domain.PermissionValues;
@@ -125,7 +125,7 @@ class RoleStoreConstraintIT {
 
         RoleStoreOutcome<Role> outcome;
         try (LogEvents logs = LogEvents.capture(RoleStore.class);
-                UncommittedWrite held = UncommittedWrite.hold(
+                CommittableWrite held = CommittableWrite.hold(
                         TestDatabase.url(tempDir),
                         "INSERT INTO roles (name, name_key, created_at, updated_at) VALUES (?, ?, ?, ?)",
                         raw,
@@ -158,7 +158,7 @@ class RoleStoreConstraintIT {
 
         RoleStoreOutcome<Role> outcome;
         try (LogEvents logs = LogEvents.capture(RoleStore.class);
-                UncommittedWrite held = UncommittedWrite.hold(
+                CommittableWrite held = CommittableWrite.hold(
                         TestDatabase.url(tempDir),
                         "UPDATE roles SET updated_at = ? WHERE role_id = ?",
                         OffsetDateTime.ofInstant(NOW, ZoneOffset.UTC),

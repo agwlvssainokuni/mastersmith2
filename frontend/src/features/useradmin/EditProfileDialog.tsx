@@ -26,7 +26,7 @@ import { useEffect, useRef, type FormEvent, type RefObject } from 'react'
 import { LANGUAGE_NAMES } from '../../app/display-settings/displaySettingsTypes'
 import { USER_LANGUAGES, type UserLanguage } from './api/types'
 import type { EditState } from './useUserAdmin'
-import { useUserAdminText } from './useUserAdminText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './EditProfileDialog.css'
 
 export interface EditProfileDialogProps {
@@ -59,7 +59,7 @@ export function EditProfileDialog({
   onCancel,
   finalFocusRef,
 }: EditProfileDialogProps) {
-  const t = useUserAdminText()
+  const t = useFeatureText()
   const nameRef = useRef<HTMLInputElement>(null)
   const languageRef = useRef<HTMLDivElement>(null)
   const errorSeq = state?.errorSeq ?? 0

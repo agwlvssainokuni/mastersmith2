@@ -21,6 +21,7 @@
 // - 応答は型の項目だけを写し、崩れた本文・知らない main は通信の失敗にする。
 import { apiRequest } from '../../shared/api-client/apiClient'
 import { networkError } from '../../shared/api-client/apiError'
+import { isNullableString, isObject } from '../../shared/api-client/json'
 
 /** 自分の権限の API の根 */
 export const MY_PERMISSIONS_API = '/api/me/permissions'
@@ -53,14 +54,6 @@ export interface MyPermissionNode {
 export interface MyPermissionNodes {
   workRole: { roleId: number; name: string } | null
   items: readonly MyPermissionNode[]
-}
-
-function isObject(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isNullableString(value: unknown): value is string | null {
-  return value === null || typeof value === 'string'
 }
 
 function parseNode(value: unknown): MyPermissionNode | undefined {

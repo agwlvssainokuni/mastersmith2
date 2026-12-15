@@ -16,21 +16,15 @@
 package cherry.mastersmith.group.web;
 
 import cherry.mastersmith.common.error.domain.BusinessException;
-import cherry.mastersmith.common.error.domain.CommonProblemTypes;
 import cherry.mastersmith.group.domain.GroupNameValidation;
 import cherry.mastersmith.user.domain.FieldErrorReason;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import cherry.mastersmith.user.domain.FieldErrors;
 
 /**
- * グループの管理の入力の誤りの応答（400 {@code VALIDATION_FAILED} と {@code fieldErrors}。{@code useradmin} の
- * {@code UserAdminFieldErrors} と同じ形。BR1.1〜BR1.3・BR2.2）。項目の名前と理由だけを載せ、入れた値を載せない。
+ * グループの管理の入力の誤りの応答（400 {@code VALIDATION_FAILED} と {@code fieldErrors}。組み立ては
+ * {@link FieldErrors}。BR1.1〜BR1.3・BR2.2）。項目の名前と理由だけを載せ、入れた値を載せない。
  */
 final class GroupFieldErrors {
-
-    /** 項目ごとの誤りを載せる追加の項目の名前。 */
-    static final String FIELD_ERRORS = "fieldErrors";
 
     /** 名前の項目。 */
     static final String NAME = "name";
@@ -53,7 +47,7 @@ final class GroupFieldErrors {
             case INVALID_TOO_LONG -> FieldErrorReason.TOO_LONG;
             case INVALID_CONTROL_CHARACTER -> FieldErrorReason.INVALID_CHARACTER;
         };
-        return validationFailed(NAME, fieldReason);
+        return FieldErrors.validationFailed(NAME, fieldReason);
     }
 
     /**
@@ -63,13 +57,6 @@ final class GroupFieldErrors {
      * @return 業務エラー
      */
     static BusinessException required(String field) {
-        return validationFailed(field, FieldErrorReason.REQUIRED);
-    }
-
-    private static BusinessException validationFailed(String field, FieldErrorReason reason) {
-        Map<String, String> item = new LinkedHashMap<>();
-        item.put("field", field);
-        item.put("reason", reason.name());
-        return new BusinessException(CommonProblemTypes.VALIDATION_FAILED, null, Map.of(FIELD_ERRORS, List.of(item)));
+        return FieldErrors.validationFailed(field, FieldErrorReason.REQUIRED);
     }
 }

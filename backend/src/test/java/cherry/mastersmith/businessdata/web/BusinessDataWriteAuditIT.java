@@ -53,7 +53,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 業務データの書き込みの監査（Intent 261016-business-data-views の U2、計画の Step 22、BR11.1〜BR11.6、AC3.4.1〜AC3.4.4・AC3.4.6〜
- * AC3.4.8、NFR4.14）。PostgreSQL のコンテナ。確定の段の時間切れの {@code UNKNOWN} は {@code BusinessDataWriteTimeoutIT} が確かめる。
+ * AC3.4.8、NFR4.14）。PostgreSQL のコンテナ。確定の段の時間切れの {@code UNKNOWN} は {@code BusinessDataWriteTimeoutIT.Writes} が確かめる。
  *
  * <p>監査の行は内部DB を直接読んで確かめる。{@code detail} は主キーだけ（主キー以外の値・前後の値を持たない）。
  */

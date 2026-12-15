@@ -54,7 +54,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * ロールの操作の監査（BR11.1〜BR11.4・BR11.6・BR11.8、契約 C10、NFR5.1・NFR5.6、AC1.1.1・AC1.1.16・AC1.2.5）の結合テスト。B4 の4つの種類の
- * 成功と主な拒否の行の列を監査の表を読んで確かめ、入力の誤り・{@code ROLE_BUSY}・読み取り・木は残らないことを確かめる。
+ * 成功と主な拒否の行の列を監査の表を読んで確かめ、{@code ROLE_BUSY}・読み取り・木は残らないことを確かめる。変える操作の入力の誤りが
+ * 残らないことは、名前は {@code RoleAdminApiIT#nameErrors}、権限の保存は {@code RolePermissionApiIT#inputErrors}、作業ロールの読み取りが
+ * 残らないことは {@code WorkRoleSwitchApiIT.Audit#sameStoredRole} で確かめる。
  */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -227,14 +229,11 @@ class RoleAuditIT {
     }
 
     @Test
-    @DisplayName("input errors, ROLE_BUSY, reads and tree reads leave no audit row")
+    @DisplayName("ROLE_BUSY, reads with or without input errors and tree reads leave no audit row")
     void notAudited() throws Exception {
         long roleId = fixtures.role(RoleFixtures.uniqueName("記録なし"));
         long before = lastId();
 
-        api.create(admin.token(), " ");
-        api.rename(admin.token(), roleId, "a".repeat(65));
-        api.save(admin.token(), roleId, saveBody("SALES", null, List.of()));
         api.list(admin.token(), "");
         api.list(admin.token(), "?page=0");
         api.detail(admin.token(), roleId);
@@ -333,7 +332,6 @@ class RoleAuditIT {
         before = lastId();
         api.assignments(admin.token(), roleId);
         api.userRoles(admin.token(), member.userId());
-        api.workRole(member.token());
         api.mySchemas(member.token());
         api.assignJson(admin.token(), roleId, "{}");
         long last = before;

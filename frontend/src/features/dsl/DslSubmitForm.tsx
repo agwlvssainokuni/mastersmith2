@@ -28,7 +28,7 @@ import {
   type SubmitInput,
   type SubmitPayload,
 } from './submitInput'
-import { useDslText } from './useDslText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './DslCommon.css'
 import './DslSubmitForm.css'
 
@@ -57,7 +57,7 @@ export function DslSubmitForm({
   errors,
   headingRef,
 }: DslSubmitFormProps) {
-  const t = useDslText()
+  const t = useFeatureText()
   const id = useId()
   const [readFailed, setReadFailed] = useState(false)
   const readiness = submitReadiness(input)

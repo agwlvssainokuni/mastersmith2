@@ -18,9 +18,8 @@ package cherry.mastersmith.role.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
-import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
+import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.role.testsupport.RoleActors;
 import cherry.mastersmith.role.testsupport.RoleActors.Actor;
@@ -29,40 +28,23 @@ import cherry.mastersmith.role.testsupport.RoleDslFixture;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 一括代入の防止（BR2.3、NFR1.4、AC1.1.10・AC1.2.10、{@code security-design.md} 3節）の結合テスト。作成・名前の変更・保存の本文に許して
  * いない項目（ID・作成者・時刻・組み込みの印・名前の鍵）を足しても反映されず、決めた項目だけで処理されることを確かめる。
  */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
-@Import(AuthApiTestConfig.class)
+@AuthApiSpringBootTest
 class RoleMassAssignmentApiIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;
@@ -116,7 +98,7 @@ class RoleMassAssignmentApiIT {
         body.put("createdBy", admin.userId() + 1);
         body.put("builtIn", true);
 
-        HttpResponse<String> response = api.createJson(admin.token(), RoleApi.json(body));
+        HttpResponse<String> response = api.createJson(admin.token(), HttpTestClient.toJson(body));
 
         assertThat(response.statusCode()).isEqualTo(201);
         long roleId = ((Number) HttpTestClient.json(response).get("roleId")).longValue();
@@ -140,7 +122,8 @@ class RoleMassAssignmentApiIT {
         body.put("roleId", roleId + 1000);
         body.put("createdAt", "2000-01-01T00:00:00Z");
 
-        assertThat(api.renameJson(admin.token(), roleId, RoleApi.json(body)).statusCode())
+        assertThat(api.renameJson(admin.token(), roleId, HttpTestClient.toJson(body))
+                        .statusCode())
                 .isEqualTo(204);
 
         Map<String, Object> after = row(roleId);
@@ -166,7 +149,7 @@ class RoleMassAssignmentApiIT {
         body.put("roleId", other);
         body.put("admin", true);
 
-        assertThat(api.save(admin.token(), roleId, RoleApi.json(body)).statusCode())
+        assertThat(api.save(admin.token(), roleId, HttpTestClient.toJson(body)).statusCode())
                 .isEqualTo(204);
 
         assertThat(fixtures.settingRows(roleId)).isEqualTo(1);
@@ -191,7 +174,8 @@ class RoleMassAssignmentApiIT {
         body.put("admin", true);
         body.put("workRoleId", other);
 
-        assertThat(api.assignJson(admin.token(), roleId, RoleApi.json(body)).statusCode())
+        assertThat(api.assignJson(admin.token(), roleId, HttpTestClient.toJson(body))
+                        .statusCode())
                 .isEqualTo(204);
 
         assertThat(fixtures.assignmentRows(roleId)).isOne();
@@ -217,7 +201,8 @@ class RoleMassAssignmentApiIT {
         body.put("roleId", roleId);
         body.put("userId", other.userId());
 
-        assertThat(api.switchWorkRoleJson(caller.token(), RoleApi.json(body)).statusCode())
+        assertThat(api.switchWorkRoleJson(caller.token(), HttpTestClient.toJson(body))
+                        .statusCode())
                 .isEqualTo(204);
 
         assertThat(fixtures.storedWorkRole(caller.userId())).isEqualTo(roleId);
@@ -241,7 +226,7 @@ class RoleMassAssignmentApiIT {
         body.put("roles", List.of(notAssigned));
         body.put("admin", true);
 
-        assertThat(api.send("PUT", "/api/me/preferences", caller.token(), RoleApi.json(body))
+        assertThat(api.send("PUT", "/api/me/preferences", caller.token(), HttpTestClient.toJson(body))
                         .statusCode())
                 .isEqualTo(200);
 

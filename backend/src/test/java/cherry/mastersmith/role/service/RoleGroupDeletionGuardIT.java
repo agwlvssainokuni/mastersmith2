@@ -17,25 +17,20 @@ package cherry.mastersmith.role.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.group.service.DeletionDecision;
 import cherry.mastersmith.group.service.GroupDeletionGuard;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.repository.UserRepository;
-import java.nio.file.Path;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * group の問う口の本番の実装の結合テスト（BR10.1〜BR10.3、group のコード生成の読み直しの R-04 (2)、計画の 8.3）。
@@ -43,16 +38,8 @@ import org.springframework.test.context.DynamicPropertySource;
  * <p>テスト用の差し替え（{@code TestGroupDeletionGuard}）を使わず、本番の Bean を本物の割り当ての表で確かめる。B3 の仮の実装（常に
  * {@code Allowed}・0）が残っていれば、このテストは落ちる。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class RoleGroupDeletionGuardIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @Autowired
     GroupDeletionGuard guard;

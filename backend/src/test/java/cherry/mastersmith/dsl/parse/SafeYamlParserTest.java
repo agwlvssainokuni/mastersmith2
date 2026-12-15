@@ -16,6 +16,7 @@
 package cherry.mastersmith.dsl.parse;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import cherry.mastersmith.dsl.domain.DslError;
 import cherry.mastersmith.dsl.domain.DslErrorKind;
@@ -25,9 +26,12 @@ import cherry.mastersmith.dsl.testsupport.DslSamples;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
 
@@ -170,41 +174,46 @@ class SafeYamlParserTest {
         assertThat(Recorder.CREATED).hasValue(0);
     }
 
-    @Test
+    /** 重複したキーの表（名前・YAML・キー・path・行・桁）。段ごとの path の作り方を確かめる（段4で3本のテストをまとめた）。 */
+    static Stream<Arguments> duplicateKeys() {
+        return Stream.of(
+                arguments(
+                        "a table of the tables map",
+                        "version: 2\nschemas:\n  sales:\n    tables:\n      dept:\n        view: false\n      dept:\n"
+                                + "        view: true\n",
+                        "dept",
+                        "schemas.sales.tables.dept",
+                        7,
+                        7),
+                arguments(
+                        "a schema of the schemas map",
+                        "version: 2\nschemas:\n  sales:\n    tables: {}\n  sales:\n    tables: {}\n",
+                        "sales",
+                        "schemas.sales",
+                        5,
+                        3),
+                arguments(
+                        "a column of the columns map",
+                        "schemas:\n  sales:\n    tables:\n      dept:\n        columns:\n          code: {}\n"
+                                + "          name: {}\n          code: {}\n",
+                        "code",
+                        "schemas.sales.tables.dept.columns.code",
+                        8,
+                        11));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("duplicateKeys")
     @DisplayName("a duplicate key is rejected at the second key with its path and the first value is not overwritten")
-    void duplicateKeyIsRejected() {
-        DslError error = rejected(
-                "version: 2\nschemas:\n  sales:\n    tables:\n      dept:\n        view: false\n      dept:\n        view: true\n");
+    void duplicateKeyIsRejected(String name, String yaml, String key, String path, int line, int column) {
+        DslError error = rejected(yaml);
 
         assertThat(error.kind()).isEqualTo(DslErrorKind.DUPLICATE_KEY);
         assertThat(error.messageKey()).isEqualTo(DslMessageKeys.DUPLICATE_KEY);
-        assertThat(error.messageArgs()).containsExactly("dept");
-        assertThat(error.path()).isEqualTo("schemas.sales.tables.dept");
-        assertThat(error.line()).isEqualTo(7);
-        assertThat(error.column()).isEqualTo(7);
-    }
-
-    @Test
-    @DisplayName("the same schema name written twice is a duplicate key of the schemas map")
-    void duplicateSchemaIsRejected() {
-        DslError error = rejected("version: 2\nschemas:\n  sales:\n    tables: {}\n  sales:\n    tables: {}\n");
-
-        assertThat(error.kind()).isEqualTo(DslErrorKind.DUPLICATE_KEY);
-        assertThat(error.path()).isEqualTo("schemas.sales");
-        assertThat(error.line()).isEqualTo(5);
-        assertThat(error.column()).isEqualTo(3);
-    }
-
-    @Test
-    @DisplayName("the same column defined twice in a table is a duplicate key of the columns map")
-    void duplicateColumnIsRejected() {
-        DslError error = rejected("schemas:\n  sales:\n    tables:\n      dept:\n        columns:\n          code: {}\n"
-                + "          name: {}\n          code: {}\n");
-
-        assertThat(error.kind()).isEqualTo(DslErrorKind.DUPLICATE_KEY);
-        assertThat(error.path()).isEqualTo("schemas.sales.tables.dept.columns.code");
-        assertThat(error.line()).isEqualTo(8);
-        assertThat(error.column()).isEqualTo(11);
+        assertThat(error.messageArgs()).containsExactly(key);
+        assertThat(error.path()).isEqualTo(path);
+        assertThat(error.line()).isEqualTo(line);
+        assertThat(error.column()).isEqualTo(column);
     }
 
     @ParameterizedTest

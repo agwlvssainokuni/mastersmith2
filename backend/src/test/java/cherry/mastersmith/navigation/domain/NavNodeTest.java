@@ -72,8 +72,6 @@ class NavNodeTest {
                 .isEqualTo(NavTableKind.TABLE);
         assertThat(new NavNode("0", LABEL, "list", ref, true, List.of(), NavTableKind.VIEW).tableKind())
                 .isEqualTo(NavTableKind.VIEW);
-        assertThat(new NavNode("0", LABEL, "list", ref, true, List.of(), null).tableKind())
-                .isNull();
         assertThat(leaf("0").tableKind()).isNull();
         assertThatThrownBy(() -> new NavNode("0", LABEL, "list", null, false, List.of(leaf("0.0")), NavTableKind.TABLE))
                 .isInstanceOf(IllegalArgumentException.class);

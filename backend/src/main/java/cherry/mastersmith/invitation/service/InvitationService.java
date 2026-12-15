@@ -16,6 +16,7 @@
 package cherry.mastersmith.invitation.service;
 
 import cherry.mastersmith.common.paging.Paging;
+import cherry.mastersmith.common.persistence.ConstraintViolations;
 import cherry.mastersmith.invitation.domain.Invitation;
 import cherry.mastersmith.invitation.domain.InvitationAvailability;
 import cherry.mastersmith.invitation.domain.InvitationCancelledEvent;
@@ -38,11 +39,9 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
-import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
@@ -218,13 +217,7 @@ public class InvitationService {
 
     /** 同じメールアドレスの招待中の一意の制約に当たった誤りかを返す。 */
     static boolean isPendingEmailViolation(DataIntegrityViolationException e) {
-        for (Throwable cause = e; cause != null; cause = cause.getCause()) {
-            if (cause instanceof ConstraintViolationException violation) {
-                String name = violation.getConstraintName();
-                return name != null && name.toUpperCase(Locale.ROOT).contains(PENDING_EMAIL_CONSTRAINT);
-            }
-        }
-        return false;
+        return ConstraintViolations.firstViolationMentions(e, PENDING_EMAIL_CONSTRAINT);
     }
 
     /** トランザクションの外で送り、結果を別の短いトランザクションで記録して、要約を返す（BR4.1〜BR4.5）。 */

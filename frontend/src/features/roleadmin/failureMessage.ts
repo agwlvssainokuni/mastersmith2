@@ -18,7 +18,7 @@
 // functional-spec.md 5節、L3、NFR1.8）。応答の code と状態コードだけを見て、サーバーの detail・title は読まない。
 // 知らない code・code の無い応答・通信の失敗は汎用の文言にする。403 ACCESS_DENIED は画面の側（useAdminForbidden）が先に
 // 扱う。ROLE_IN_USE の数は Problem Details の追加の項目 assignedUsers・assignedGroups を整数のときだけ読む（D9）。
-import type { ApiError } from '../../shared/api-client/apiError'
+import { codeMatcher } from '../../shared/api-client/apiError'
 
 /** 画面が扱う code */
 export const ROLE_ADMIN_ERROR_CODES = [
@@ -41,25 +41,12 @@ export type RoleAdminErrorCode = (typeof ROLE_ADMIN_ERROR_CODES)[number]
 /** 失敗の場面（ROLE_NO_CHANGE・VALIDATION_FAILED の文言が場面で変わる） */
 export type RoleAdminScene = 'name' | 'delete' | 'save' | 'clear' | 'assign' | 'unassign'
 
-const KNOWN_CODES: ReadonlySet<string> = new Set(ROLE_ADMIN_ERROR_CODES)
-
 /** 汎用の失敗の文言の鍵（D3） */
 export const GENERAL_FAILURE_KEY = 'roleadmin.error.general'
 
 /** 失敗の code（画面が扱うものだけ。ほかは undefined） */
-export function knownCode(error: unknown): RoleAdminErrorCode | undefined {
-  const apiError = error as ApiError | undefined
-  if (
-    typeof apiError === 'object' &&
-    apiError !== null &&
-    apiError.kind === 'response' &&
-    typeof apiError.code === 'string' &&
-    KNOWN_CODES.has(apiError.code)
-  ) {
-    return apiError.code as RoleAdminErrorCode
-  }
-  return undefined
-}
+export const knownCode: (error: unknown) => RoleAdminErrorCode | undefined =
+  codeMatcher(ROLE_ADMIN_ERROR_CODES)
 
 const NO_CHANGE_KEYS: Readonly<Record<RoleAdminScene, string>> = {
   name: 'roleadmin.name.noChange',

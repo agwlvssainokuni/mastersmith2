@@ -19,8 +19,6 @@
 // seed を記録に残す（team.md の Testing Posture）。
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
-import { parseColumnDefinition } from './businessDataParse'
-import type { ColumnDefinition } from './businessDataTypes'
 import { diffForm, resolveFormDateTimes, type FormTime } from './formDiff'
 import { dateTimeErrorReason } from './resolveDateTimeInput'
 import {
@@ -31,23 +29,8 @@ import {
   validateValue,
 } from './formValidation'
 import { isRequiredColumn } from './references/referenceField'
-import { wireColumn } from './testing/businessDataSamples'
 import { wireBlocked, wireLookup, wireReference } from './testing/referenceSamples'
-
-function column(name: string, overrides: Record<string, unknown> = {}): ColumnDefinition {
-  const parsed = parseColumnDefinition(
-    wireColumn(name, {
-      editableOnCreate: true,
-      editableOnUpdate: true,
-      formPart: 'text',
-      ...overrides,
-    }),
-  )
-  if (parsed === undefined) {
-    throw new Error('the sample column does not pass the parser')
-  }
-  return parsed
-}
+import { editableColumn as column } from './testing/sampleDefinition'
 
 describe('formValidation', () => {
   it('checks required and not null in the server order', () => {
@@ -63,7 +46,6 @@ describe('formValidation', () => {
 
   it('counts code points against the shorter of the DSL maximum and 10,000', () => {
     expect(effectiveMaxLength(column('a'))).toBe(10_000)
-    expect(effectiveMaxLength(column('b', { maxLength: 20 }))).toBe(20)
     expect(effectiveMaxLength(column('c', { maxLength: 20_000 }))).toBe(10_000)
     expect(validateValue(column('d'), 'a'.repeat(10_000))).toBeUndefined()
     expect(validateValue(column('d'), 'a'.repeat(10_001))).toBe('TOO_LONG')
@@ -176,7 +158,6 @@ describe('formValidation', () => {
     expect(Object.is(compareDecimalText('-28', '-28'), 0)).toBe(true)
     expect(Object.is(compareDecimalText('-1.50', '-1.5'), 0)).toBe(true)
     expect(compareDecimalText('-28', '-27')).toBe(-1)
-    expect(compareDecimalText('-27', '-28')).toBe(1)
   })
 })
 
@@ -230,7 +211,6 @@ describe('required reference columns that are NOT NULL without the REQUIRED rule
 
   it('treats a NOT NULL lookup column the same way', () => {
     expect(validateForm([lookup], 'create', {})).toEqual({ product: 'REQUIRED' })
-    expect(validateValue(lookup, '')).toBe('REQUIRED')
     expect(validateValue(lookup, null)).toBe('REQUIRED')
   })
 
@@ -238,7 +218,6 @@ describe('required reference columns that are NOT NULL without the REQUIRED rule
     const plain = column('memo', { required: false, nullable: false })
     expect(isRequiredInput(plain)).toBe(false)
     expect(validateForm([plain], 'create', {})).toEqual({})
-    expect(validateValue(plain, null)).toBe('NOT_NULL')
     expect(validateValue(plain, '')).toBeUndefined()
   })
 

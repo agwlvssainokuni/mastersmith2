@@ -18,26 +18,22 @@ package cherry.mastersmith.common.observability;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.testsupport.AuthApi;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.mail.domain.MailRequest;
 import cherry.mastersmith.mail.service.MailSender;
 import cherry.mastersmith.mail.service.SmtpMailSender;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import io.micrometer.core.instrument.distribution.CountAtBucket;
-import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 指標のバケットの境界の結合テスト（Intent 260928-quality-followup の FR4.1・FR4.2・NFR3）。
@@ -46,9 +42,9 @@ import org.springframework.test.context.DynamicPropertySource;
  * 決めた境界だけのバケットが付くこと（既定のバケットが出ていないこと）を、Spring の文脈の {@link MeterRegistry} で確かめる。
  * 指標の窓口の公開の範囲（health だけ）は {@code cherry.mastersmith.config.ExposureIT} で確かめる。
  */
-@SpringBootTest(
+@InternalDbSpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.auth.password.bcrypt-cost=4")
+        properties = InternalDbSpringBootTest.FAST_BCRYPT)
 class HistogramBucketsIT {
 
     /** {@code http.server.requests} の境界（ミリ秒）。警報のしきい値 1000 ms を含む。 */
@@ -56,14 +52,6 @@ class HistogramBucketsIT {
 
     /** {@code mastersmith.mail.send} の境界（ミリ秒）。送信の時間切れを含む 10000 ms まで。 */
     private static final double[] MAIL_BOUNDARIES_MS = {100, 250, 500, 1000, 2000, 5000, 10000};
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;

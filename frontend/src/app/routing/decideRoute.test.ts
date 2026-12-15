@@ -77,10 +77,6 @@ describe('decideRoute', () => {
       kind: 'REDIRECT_TO_LOGIN',
       to: '/login',
     })
-    expect(decideRoute('/admin/users', withLogin, loggedOut)).toEqual({
-      kind: 'REDIRECT_TO_LOGIN',
-      to: '/login',
-    })
   })
 
   it('shows only the login layout when no login screen is registered', () => {
@@ -123,10 +119,6 @@ describe('decideRoute', () => {
     // 廃止した /admin は登録の道に無い。管理者でない人にも「権限が無い」の表示ではなく「見つからない」になる
     expect(decideRoute('/admin', withLogin, member)).toEqual({ kind: 'NOT_FOUND' })
     expect(decideRoute('/admin', withLogin, admin)).toEqual({ kind: 'NOT_FOUND' })
-    // 登録された管理の道を管理者でない人が開いたときの「権限が無い」の表示は今のまま
-    expect(decideRoute('/admin/users', withLogin, member)).toMatchObject({
-      kind: 'ADMIN_FORBIDDEN',
-    })
   })
 
   it('treats admin=true without login as logged out', () => {

@@ -17,6 +17,7 @@ package cherry.mastersmith.group.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.text.UnicodeText;
 import java.util.List;
 import java.util.Locale;
 import net.jqwik.api.Arbitraries;
@@ -67,22 +68,22 @@ class GroupNamePropertyTest {
         if (GroupName.parse(raw) instanceof GroupNameValidation.Valid(GroupName name)) {
             String value = name.value();
             assertThat(value).isNotEmpty();
-            assertThat(GroupName.isWhiteSpace(value.codePointAt(0))).isFalse();
-            assertThat(GroupName.isWhiteSpace(value.codePointBefore(value.length())))
+            assertThat(UnicodeText.isWhiteSpace(value.codePointAt(0))).isFalse();
+            assertThat(UnicodeText.isWhiteSpace(value.codePointBefore(value.length())))
                     .isFalse();
             assertThat(value.codePointCount(0, value.length())).isBetween(1, GroupName.MAX_CODE_POINTS);
-            assertThat(value.codePoints().noneMatch(GroupName::isControl)).isTrue();
+            assertThat(value.codePoints().noneMatch(UnicodeText::isNameControl)).isTrue();
         }
     }
 
     @Property
     @Label("a name is accepted exactly when the trimmed value is non-empty, at most 64 code points and has no control")
     void acceptanceMatchesTheRules(@ForAll("anyNames") String raw) {
-        String trimmed = GroupName.strip(raw);
+        String trimmed = UnicodeText.strip(raw);
         boolean expected = !trimmed.isEmpty()
                 && trimmed.codePointCount(0, trimmed.length()) <= GroupName.MAX_CODE_POINTS
-                && trimmed.codePoints().noneMatch(GroupName::isControl)
-                && !trimmed.codePoints().allMatch(GroupName::isInvisible);
+                && trimmed.codePoints().noneMatch(UnicodeText::isNameControl)
+                && !trimmed.codePoints().allMatch(UnicodeText::isInvisible);
 
         assertThat(GroupName.parse(raw) instanceof GroupNameValidation.Valid).isEqualTo(expected);
     }

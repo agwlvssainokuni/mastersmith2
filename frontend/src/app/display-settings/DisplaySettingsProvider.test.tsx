@@ -19,7 +19,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { StrictMode, useEffect, useLayoutEffect } from 'react'
 import { MemoryRouter } from 'react-router'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiFetch } from '../../shared/api-client/apiClient'
 import { App } from '../App'
 import { useMessages } from '../i18n/I18nProvider'
@@ -42,6 +42,7 @@ import { useDisplaySettings, type DisplaySettingsValue } from './DisplaySettings
 import { saveBrowserDisplaySettings, saveBrowserLanguage } from './displaySettingsStore'
 import { useApplyOwnProfile, type ApplyOwnProfileInput } from './useApplyOwnProfile'
 import { installFakeColorScheme } from './testing/fakeColorScheme'
+import { deferred } from '../../shared/testing/deferred'
 
 const EMAIL = 'display-leak-check@example.com'
 const NAME = '表示確認用の氏名'
@@ -105,14 +106,6 @@ function controllableProvider(initial: LoginState) {
   }
 }
 
-function deferred<T>() {
-  let resolve: (value: T) => void = () => undefined
-  const promise = new Promise<T>((r) => {
-    resolve = r
-  })
-  return { promise, resolve }
-}
-
 function user(preferences: LoginState['preferences'], displayName = NAME): LoginState {
   return { loggedIn: true, admin: false, displayName, preferences }
 }
@@ -140,11 +133,6 @@ beforeEach(() => {
   resetDisplayTestState()
   captured.value = undefined
   captured.effectsFlushed = undefined
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-  resetDisplayTestState()
 })
 
 describe('DisplaySettingsProvider gate and appearance', () => {

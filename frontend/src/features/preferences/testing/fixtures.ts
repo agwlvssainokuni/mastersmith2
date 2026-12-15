@@ -16,12 +16,27 @@
 //
 // プリファレンスとパスワードの変更の画面のテストの値と、fetch の差し替えの組み立て（テストからだけ使う。
 // unit-test-instructions.md の 5節・6節）。メールアドレスは予約されたドメイン（example.test）の下の値、氏名は架空の値だけを使う。
-// 偽のサーバーは U6 の testing/fixtures.ts と同じ形（機能どうしで読み込まないため、ここに持つ）。
+// 応答の見本と偽のサーバーは共通の部品（src/shared/testing/）を使う。
+// 漏えいの確かめの補助（console の呼び出しの記録・ブラウザの保存の中身）は、プリファレンスの画面とパスワードの変更の画面の
+// テストの写しをここへ寄せた。
 import { vi } from 'vitest'
 import type { Preferences } from '../preferencesApi'
-
-/** 応答の detail に入れる目印（画面に出ないことを見る） */
-export const DETAIL_MARKER = 'server-detail-marker'
+import { jsonResponse, problemResponse } from '../../../shared/testing/apiResponses'
+// 応答の見本と偽のサーバーは共通の部品を使う（読み込み元を変えずに済むよう、ここから出し直す）
+export {
+  DETAIL_MARKER,
+  jsonResponse,
+  noContent,
+  problemResponse,
+} from '../../../shared/testing/apiResponses'
+export {
+  installFakeServer,
+  type FakeAnswer,
+  type FakeServer,
+  type RecordedRequest,
+} from '../../../shared/testing/fakeFetch'
+// 解決を手で決める約束は共通の部品を使う（読み込み元を変えずに済むよう、ここから出し直す）
+export { deferred, type Deferred } from '../../../shared/testing/deferred'
 
 /** 初期値の形の利用者（氏名はメールアドレス、ja・system・md。AC4.1.10） */
 export const INITIAL_PREFERENCES: Preferences = {
@@ -47,46 +62,9 @@ export const REFRESH_PATH = '/api/auth/session/refresh'
 /** ログアウトの API のパス */
 export const LOGOUT_PATH = '/api/auth/session/logout'
 
-/** 送った要求の記録 */
-export interface RecordedRequest {
-  path: string
-  method: string
-  headers: Headers
-  /** JSON として読めた本文（読めなければ undefined） */
-  body: unknown
-}
-
-/** 1つの要求への答え（Error は通信の失敗として拒否する） */
-export type FakeAnswer = Response | Error | Promise<Response>
-
-/** JSON の応答 */
-export function jsonResponse(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
-
-/** Problem Details の応答（detail に目印を入れる） */
-export function problemResponse(
-  status: number,
-  code?: string,
-  extra: Record<string, unknown> = {},
-): Response {
-  return new Response(
-    JSON.stringify({ status, code, detail: DETAIL_MARKER, title: DETAIL_MARKER, ...extra }),
-    { status, headers: { 'Content-Type': 'application/problem+json' } },
-  )
-}
-
 /** 400 VALIDATION_FAILED と項目ごとの誤り */
 export function validationFailed(fieldErrors?: unknown): Response {
   return problemResponse(400, 'VALIDATION_FAILED', fieldErrors === undefined ? {} : { fieldErrors })
-}
-
-/** 本文の無い 204 */
-export function noContent(): Response {
-  return new Response(null, { status: 204 })
 }
 
 /** トークンの更新の成功の応答（ログインした利用者と、その表示の設定。契約 C3） */
@@ -98,82 +76,32 @@ export function sessionResponse(prefs: Preferences, admin = false): Response {
   })
 }
 
-/** 答えを後で決められる約束 */
-export interface Deferred {
-  promise: Promise<Response>
-  resolve: (response: Response) => void
-  reject: (error: Error) => void
-}
-
-/** 答えを後で決められる約束を作る（読み込み中・送信中の表示を見るため）。 */
-export function deferred(): Deferred {
-  let resolve: (response: Response) => void = () => undefined
-  let reject: (error: Error) => void = () => undefined
-  const promise = new Promise<Response>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return { promise, resolve, reject }
-}
-
-/** 偽のサーバー */
-export interface FakeServer {
-  /** 送られた要求（送った順） */
-  requests: RecordedRequest[]
-  /** パスとメソッドごとの要求 */
-  requestsTo: (path: string, method?: string) => RecordedRequest[]
-  /** パス（とメソッド）への次の答えを足す（最後の1つは繰り返し使う） */
-  answer: (key: string, ...answers: FakeAnswer[]) => void
-}
-
-function readBody(init: RequestInit | undefined): unknown {
-  if (typeof init?.body !== 'string') {
-    return undefined
-  }
-  try {
-    return JSON.parse(init.body) as unknown
-  } catch {
-    return undefined
-  }
-}
+/** 記録する console のメソッド */
+const CONSOLE_METHODS = ['log', 'info', 'warn', 'error', 'debug'] as const
 
 /**
- * fetch を差し替え、`"<METHOD> <path>"` か `"<path>"` ごとに決めた答えを返す（vi.unstubAllGlobals で戻る）。
- * メソッドつきの鍵を先に見る。答えの無い要求は 404 を返す。
+ * console の5つのメソッドを黙らせて記録する（テストの beforeEach で呼ぶ。戻しは共通の準備の vi.restoreAllMocks）。
+ * 戻り値は、jsdom が axe の色の検査で出す知らせを除いた呼び出しを返す関数。
  */
-export function installFakeServer(initial: Record<string, FakeAnswer[]> = {}): FakeServer {
-  const queues = new Map<string, FakeAnswer[]>()
-  const requests: RecordedRequest[] = []
-  const answer = (key: string, ...answers: FakeAnswer[]) => {
-    queues.set(key, [...(queues.get(key) ?? []), ...answers])
-  }
-  for (const [key, answers] of Object.entries(initial)) {
-    answer(key, ...answers)
-  }
-  const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
-    const path =
-      typeof input === 'string' ? input : input instanceof URL ? input.pathname : input.url
-    const method = init?.method ?? 'GET'
-    requests.push({ path, method, headers: new Headers(init?.headers), body: readBody(init) })
-    const key = queues.has(`${method} ${path}`) ? `${method} ${path}` : path
-    const queue = queues.get(key) ?? []
-    const next = queue.length > 1 ? queue.shift() : queue[0]
-    if (next === undefined) {
-      return Promise.resolve(problemResponse(404, 'NOT_FOUND'))
+export function spyOnConsole(): () => unknown[][] {
+  const spies = CONSOLE_METHODS.map((method) =>
+    vi.spyOn(console, method).mockImplementation(() => undefined),
+  )
+  return () =>
+    spies
+      .flatMap((spy) => spy.mock.calls)
+      .filter((args) => !String(args[0]).startsWith('Not implemented: HTMLCanvasElement'))
+}
+
+/** ブラウザの保存（localStorage・sessionStorage）のすべての鍵と値 */
+export function storedValues(): string {
+  const values: string[] = []
+  for (const storage of [localStorage, sessionStorage]) {
+    // 添字は長さの内側だけを回すため、鍵と値は null にならない。
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = String(storage.key(i))
+      values.push(`${key}=${String(storage.getItem(key))}`)
     }
-    if (next instanceof Error) {
-      return Promise.reject(next)
-    }
-    // 同じ Response の本文は1回しか読めないため、繰り返し使うときは複製を返す。
-    return Promise.resolve(next).then((response) => response.clone())
-  })
-  vi.stubGlobal('fetch', fetchMock)
-  return {
-    requests,
-    requestsTo: (path, method) =>
-      requests.filter(
-        (request) => request.path === path && (method === undefined || request.method === method),
-      ),
-    answer,
   }
+  return values.join('\n')
 }

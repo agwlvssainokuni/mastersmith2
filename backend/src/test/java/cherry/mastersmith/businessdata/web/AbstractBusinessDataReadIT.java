@@ -72,6 +72,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
  *
  * <p>アプリは読み取りだけのアカウントで対象DB を読む。対象DB のサーバーのタイムゾーンは、PostgreSQL は夏時間のある地域
  * （America/New_York）、MySQL・MariaDB は {@code -05:00} にする（名前のタイムゾーンの表を持たないため）。テストの JVM は Asia/Tokyo。
+ * サーバーのタイムゾーンは種類ごとに共有するコンテナ全体に効くため、クラスの終わりに元へ戻す（PostgreSQL は DB の設定を消し、
+ * MySQL・MariaDB は変える前に読んだ {@code @@GLOBAL.time_zone} に戻す）。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 // 拡張の登録の順は、ログの取り込み（OutputCaptureExtension）を先、コンテナの実行環境の確かめ（ContainerRuntimeCheck）を後にする
@@ -87,6 +89,12 @@ abstract class AbstractBusinessDataReadIT {
     private final String reader = TargetDbTestDatabase.uniqueName("reader_");
 
     private final String readerPassword = TestDatabase.randomSecret();
+
+    /** 変える前のサーバーのタイムゾーン（MySQL・MariaDB。クラスの終わりに戻す。変えていなければ null）。 */
+    private String originalGlobalTimeZone;
+
+    /** PostgreSQL の DB のタイムゾーンを変えたか（クラスの終わりに戻す）。 */
+    private boolean databaseTimeZoneChanged;
 
     private BusinessDataTestApp app;
 
@@ -108,9 +116,15 @@ abstract class AbstractBusinessDataReadIT {
         database.start();
         database.createSchema(schema);
         if (postgres()) {
+            databaseTimeZoneChanged = true;
             database.execute("ALTER DATABASE " + database.q(database.connectDatabase(schema))
                     + " SET timezone TO 'America/New_York'");
         } else {
+            String current = database.queryForString("SELECT @@GLOBAL.time_zone");
+            if (!current.matches("[A-Za-z0-9:+\\-/_]+")) {
+                throw new IllegalStateException("サーバーのタイムゾーンの値が想定の形ではありません");
+            }
+            originalGlobalTimeZone = current;
             database.execute("SET GLOBAL time_zone = '-05:00'");
         }
         BusinessDataReadTables tables = new BusinessDataReadTables(database, schema);
@@ -143,7 +157,21 @@ abstract class AbstractBusinessDataReadIT {
             database.dropAccount(reader);
             database.dropSchema(schema);
         } finally {
-            database.stop();
+            try {
+                restoreServerTimeZone();
+            } finally {
+                database.stop();
+            }
+        }
+    }
+
+    /** 共有のコンテナのタイムゾーンを、このクラスが変える前に戻す。 */
+    private void restoreServerTimeZone() {
+        if (databaseTimeZoneChanged) {
+            database.execute("ALTER DATABASE " + database.q(database.connectDatabase(schema)) + " RESET timezone");
+        }
+        if (originalGlobalTimeZone != null) {
+            database.execute("SET GLOBAL time_zone = '" + originalGlobalTimeZone + "'");
         }
     }
 
@@ -515,6 +543,17 @@ abstract class AbstractBusinessDataReadIT {
 
         assertThat(key(detail)).containsEntry("branch", ODD_BRANCH);
         assertThat(values(detail)).containsEntry("qty", "1");
+    }
+
+    /**
+     * 主キーの名前の過不足は、対象DB を読む前に適用中の DSL の主キーと照らして決まり（{@code SearchRequestValidator#validateKey}）、
+     * 製品に依らないため PostgreSQL だけで流す（段4で {@link #oddKeyValues()} から分けた）。
+     */
+    @Test
+    @DisplayName("the detail with only a part of a composite key is 400 KEY_MISMATCH")
+    void partialKey() {
+        assumeTrue(postgres(), "製品に依らないため PostgreSQL だけで流す");
+
         HttpResponse<String> missing = getResponse(LINE, Map.of("order_no", "1"));
         assertProblem(missing, 400, "VALIDATION_FAILED");
         assertThat(HttpTestClient.json(missing).get("fieldErrors"))
@@ -624,14 +663,10 @@ abstract class AbstractBusinessDataReadIT {
     // ── 監査 ──
 
     @Test
-    @DisplayName("reads and their rejections (401, 400, 403, 404, 409) leave no audit row at all")
+    @DisplayName("reads and their rejections from the database (404, 409) leave no audit row at all")
     void readsLeaveNoAudit() {
-        // AC3.4.5（FR12.2）: 業務データの読み取り（定義・一覧・詳細）とその拒否は、監査に1行も残さない。利用者の用意（ロールの作成・
-        // 割り当て）は監査に残りうるため、数え始める前に済ませる。403 の利用者は ITEM だけを NONE にし、ほかは READ を持つ。
-        Map<PermissionTarget, PermissionValues> withoutItem = new LinkedHashMap<>();
-        withoutItem.put(PermissionTarget.schema(schema), new PermissionValues(MainPermission.READ, false, false));
-        withoutItem.put(PermissionTarget.table(schema, ITEM), new PermissionValues(MainPermission.NONE, null, null));
-        Actor lacking = app.reader(withoutItem);
+        // AC3.4.5（FR12.2）: 業務データの読み取り（定義・一覧・詳細）とその拒否は、監査に1行も残さない。対象DB を読んで決まる成功と
+        // 拒否（行が無い・行が重なる・DSL と食い違う）は、製品ごとの SQL と例外の写しを通るため3種類の DB で流す。
         JdbcTemplate internal = app.bean(JdbcTemplate.class);
         int before = auditRows(internal);
 
@@ -639,7 +674,32 @@ abstract class AbstractBusinessDataReadIT {
         definition(ITEM);
         search(ITEM, List.of(), null, 1, 20);
         get(ITEM, Map.of("id", "1"));
-        // 拒否
+        // 対象DB を読んで決まる拒否
+        assertProblem(getResponse(ITEM, Map.of("id", "999")), 404, "BUSINESS_ROW_NOT_FOUND");
+        assertProblem(getResponse(DUP_VIEW, Map.of("order_no", "1")), 409, "BUSINESS_ROW_NOT_UNIQUE");
+        assertProblem(searchResponse(GHOST, List.of(), null, 1, 20), 409, "BUSINESS_TARGET_DB_MISMATCH");
+
+        assertThat(auditRows(internal)).as("読み取りとその拒否は監査に残らない").isEqualTo(before);
+    }
+
+    /**
+     * 対象DB を読む前に決まる拒否（未認証・入力の誤り・権限・DSL に無い表・主キーの無い表）は、認証のフィルター・入力の確かめ・
+     * {@code TableAccessResolver} の解決・定義の見え方で決まり、製品に依らないため PostgreSQL だけで流す（段4で
+     * {@link #readsLeaveNoAudit()} から分けた）。
+     */
+    @Test
+    @DisplayName("rejections before the database (401, 400, 403, 404, 409) leave no audit row at all")
+    void rejectionsBeforeTheDatabaseLeaveNoAudit() {
+        assumeTrue(postgres(), "製品に依らないため PostgreSQL だけで流す");
+        // AC3.4.5（FR12.2）: 利用者の用意（ロールの作成・割り当て）は監査に残りうるため、数え始める前に済ませる。403 の利用者は ITEM
+        // だけを NONE にし、ほかは READ を持つ。
+        Map<PermissionTarget, PermissionValues> withoutItem = new LinkedHashMap<>();
+        withoutItem.put(PermissionTarget.schema(schema), new PermissionValues(MainPermission.READ, false, false));
+        withoutItem.put(PermissionTarget.table(schema, ITEM), new PermissionValues(MainPermission.NONE, null, null));
+        Actor lacking = app.reader(withoutItem);
+        JdbcTemplate internal = app.bean(JdbcTemplate.class);
+        int before = auditRows(internal);
+
         assertThat(app.post(BusinessDataPaths.SEARCH, null, body(ITEM, "page", 1, "size", 20))
                         .statusCode())
                 .isEqualTo(401);
@@ -657,12 +717,9 @@ abstract class AbstractBusinessDataReadIT {
                 403,
                 "ACCESS_DENIED");
         assertThat(getResponse("nothing", Map.of("id", "1")).statusCode()).isEqualTo(404);
-        assertProblem(getResponse(ITEM, Map.of("id", "999")), 404, "BUSINESS_ROW_NOT_FOUND");
-        assertProblem(getResponse(DUP_VIEW, Map.of("order_no", "1")), 409, "BUSINESS_ROW_NOT_UNIQUE");
         assertProblem(getResponse(NO_KEY, Map.of("txt", "one")), 409, "BUSINESS_ROW_OPERATION_NOT_ALLOWED");
-        assertProblem(searchResponse(GHOST, List.of(), null, 1, 20), 409, "BUSINESS_TARGET_DB_MISMATCH");
 
-        assertThat(auditRows(internal)).as("読み取りとその拒否は監査に残らない").isEqualTo(before);
+        assertThat(auditRows(internal)).as("読み取りの拒否は監査に残らない").isEqualTo(before);
     }
 
     private static int auditRows(JdbcTemplate internal) {

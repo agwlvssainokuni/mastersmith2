@@ -19,7 +19,8 @@ mastersmith:
   web:
     # エラー応答の type の URL の元になるベースURL（例: https://example.com）。無ければ要求から組み立てる。
     base-url: ${MASTERSMITH_WEB_BASE_URL:}
-    # 転送元のヘッダー（X-Forwarded-*・Forwarded）を信頼するか。プロキシの内側からだけ受け付ける配備でだけ true にする。
+    # 転送元のヘッダー（X-Forwarded-*。標準の Forwarded と X-Forwarded-Prefix は使わない）を信頼するか。
+    # プロキシの内側からだけ受け付ける配備でだけ true にする。
     trust-forwarded-headers: ${MASTERSMITH_WEB_TRUST_FORWARDED_HEADERS:false}
     # 要求の本文の大きさの上限
     max-request-body-size: ${MASTERSMITH_WEB_MAX_REQUEST_BODY_SIZE:1MB}
@@ -380,7 +381,7 @@ logging:
     #   ロールと権限（Intent 261004-role-menu の U4）でも、名前の鍵 uk_roles_name_key・権限の設定の主キー
     #   pk_permission_settings・外部キー fk_permission_settings_role の違反の文に、ロールの名前と ID・対象の名前が入る。
     #   違反は role.store が結果の型（NameTaken・Referenced など）で受けるため、このログが無くても業務の扱いは変わらない
-    #   （security-design.md 4.1。消すと RoleUniqueViolationSecretLeakIT が落ちる）。
+    #   （security-design.md 4.1。消すと RoleSecretLeakIT.UniqueViolation が落ちる）。
     # 障害の調べ方: 受ける所の業務の結果の型と、想定外の誤りのときは GlobalExceptionHandler の ERROR の例外のクラスの名前で
     #   原因を絞る（一意の制約の違反は DataIntegrityViolationException・ConstraintViolationException、SQLState は 23505）。
     #   さらに調べるときは、内部DB の複写を読み取りで開いて制約と行を確かめる。配備した環境でこのロガーを有効にしない

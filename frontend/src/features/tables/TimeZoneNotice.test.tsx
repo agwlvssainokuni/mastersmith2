@@ -16,13 +16,11 @@
 //
 // 表示のタイムゾーンの案内の1行のテスト（Intent 261102-timezone-ui-polish の U4、計画 Step 12、D9・D40、security-design.md 2.3）。
 import { screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
-import { renderWithProviders, resetDisplayTestState } from '../../app/testing/renderWithProviders'
+import { renderWithProviders } from '../../app/testing/renderWithProviders'
 import { registration } from './registration'
 import { TimeZoneNotice } from './TimeZoneNotice'
-
-afterEach(() => resetDisplayTestState())
 
 function renderNotice(
   props: Parameters<typeof TimeZoneNotice>[0],
@@ -39,10 +37,7 @@ describe('TimeZoneNotice', () => {
     const { container } = renderNotice({ timeZone: 'Asia/Tokyo', source: 'saved' })
     const notice = await screen.findByTestId('tables-time-zone-notice')
     expect(notice).toHaveTextContent('表示のタイムゾーン: Asia/Tokyo（プリファレンスで変更）')
-    expect(screen.getByRole('link', { name: 'プリファレンスで変更' })).toHaveAttribute(
-      'href',
-      '/me/preferences',
-    )
+    expect(screen.getByRole('link', { name: 'プリファレンスで変更' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 

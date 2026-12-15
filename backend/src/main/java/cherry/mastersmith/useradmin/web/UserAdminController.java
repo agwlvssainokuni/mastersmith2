@@ -20,6 +20,7 @@ import cherry.mastersmith.common.error.domain.BusinessException;
 import cherry.mastersmith.common.error.domain.CommonProblemTypes;
 import cherry.mastersmith.common.security.ApiAccess;
 import cherry.mastersmith.common.security.ApiAccessLevel;
+import cherry.mastersmith.user.domain.FieldErrors;
 import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.domain.SearchText;
 import cherry.mastersmith.user.domain.UserProblemTypes;
@@ -94,7 +95,7 @@ public class UserAdminController {
         return switch (service.list(actor, page, q)) {
             case UserAdminListResult.Listed listed -> AdminUserPage.from(listed.page());
             case UserAdminListResult.InvalidPage _ -> throw new BusinessException(CommonProblemTypes.VALIDATION_FAILED);
-            case UserAdminListResult.Invalid invalid -> throw UserAdminFieldErrors.validationFailed(invalid.errors());
+            case UserAdminListResult.Invalid invalid -> throw FieldErrors.validationFailed(invalid.errors());
         };
     }
 
@@ -109,7 +110,7 @@ public class UserAdminController {
     public ResponseEntity<Void> updateProfile(@PathVariable("userId") long userId, @RequestBody ProfileRequest body) {
         return switch (service.updateProfile(userId, body.toCommand())) {
             case ProfileUpdateResult.Updated _ -> ResponseEntity.noContent().build();
-            case ProfileUpdateResult.Invalid invalid -> throw UserAdminFieldErrors.validationFailed(invalid.errors());
+            case ProfileUpdateResult.Invalid invalid -> throw FieldErrors.validationFailed(invalid.errors());
             case ProfileUpdateResult.NotFound _ -> throw new BusinessException(UserProblemTypes.USER_NOT_FOUND);
         };
     }

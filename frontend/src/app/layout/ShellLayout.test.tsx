@@ -15,7 +15,7 @@
  */
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { useEffect, useLayoutEffect, type ReactNode } from 'react'
 import {
@@ -41,6 +41,7 @@ import {
   fakeWorkRoleApi,
   NavigateButton,
   SALES,
+  switchableProvider,
 } from '../testing/frameTestSupport'
 import { WorkRoleProvider } from '../work-role/WorkRoleProvider'
 import type { WorkRoleState } from '../work-role/workRoleApi'
@@ -83,12 +84,161 @@ function registrations(logout: () => void): FeatureRegistration[] {
 
 const content = <p data-testid="shell-content">中身</p>
 
+/** 業務のメニューを置かない、登録だけのシェルを描く */
+function renderPlainShell(
+  login: LoginState,
+  options: { logout?: () => void; languages?: string[] } = {},
+) {
+  return renderWithProviders(<ShellLayout>{content}</ShellLayout>, {
+    registrations: registrations(options.logout ?? (() => {})),
+    provider: fakeProvider(login),
+    languages: options.languages,
+  })
+}
+
+// 利用者のメニューに道の項目を持つ登録（U7）
+function pathRegistrations(logout: () => void): FeatureRegistration[] {
+  return [
+    {
+      featureId: 'me',
+      routes: [
+        { path: '/me/preferences', screen: () => null, layout: 'SHELL', access: 'LOGGED_IN' },
+      ],
+      userMenuItems: [
+        { id: 'prefs', labelKey: 'me.prefs', path: '/me/preferences', order: 80 },
+        { id: 'logout', labelKey: 'me.logout', action: logout, order: 100 },
+      ],
+      messages: {
+        ja: { 'me.prefs': 'プリファレンス', 'me.logout': 'ログアウト' },
+        en: { 'me.prefs': 'Preferences', 'me.logout': 'Log out' },
+      },
+    },
+  ]
+}
+
+async function openMenu(logout: () => void = vi.fn()) {
+  const user = userEvent.setup()
+  renderWithProviders(<ShellLayout>{content}</ShellLayout>, {
+    registrations: pathRegistrations(logout),
+    provider: fakeProvider({ loggedIn: true, admin: false, displayName: '山田 花子' }),
+  })
+  await user.click(await screen.findByRole('button', { name: /山田 花子/ }))
+  return user
+}
+
+// 業務のメニュー（Intent 261004-role-menu U7）
+const LONG = (prefix: string) => `${prefix}${'長'.repeat(40 - prefix.length)}`
+
+/** 5 段の入れ子（末端が T1）と、記号を含む名前の T2 */
+function deepTree(): NavNode[] {
+  const leaf: NavNode = {
+    id: '0.0.0.0.0',
+    label: { ja: LONG('段5'), en: 'Level 5' },
+    icon: 'list',
+    table: { schemaName: 'S', tableName: 'T1' },
+    navigable: true,
+    items: [],
+    tableKind: 'TABLE',
+  }
+  let node = leaf
+  for (let depth = 4; depth >= 1; depth -= 1) {
+    node = {
+      id: ['0', '0', '0', '0', '0'].slice(0, depth).join('.'),
+      label: { ja: LONG(`段${depth}`), en: `Level ${depth}` },
+      icon: depth === 1 ? 'skull' : 'list',
+      table: null,
+      navigable: false,
+      items: [node],
+      tableKind: null,
+    }
+  }
+  return [
+    node,
+    {
+      id: '1',
+      label: { ja: '<script>alert(1)</script><img src=x onerror=alert(2)>&"\'', en: 'Two' },
+      icon: 'list',
+      table: { schemaName: 'S', tableName: 'T2' },
+      navigable: true,
+      items: [],
+      tableKind: 'VIEW',
+    },
+  ]
+}
+
+const menu = (items: NavNode[]): NavigationResponse => ({ items, emptyReason: null })
+const TWO: WorkRoleState = { roles: [SALES, ACCOUNTING], current: SALES }
+
+function Frame({ children }: { children?: ReactNode }) {
+  return (
+    <ShellLayout>
+      <NavigateButton to="/somewhere" label="move-away" />
+      <NavigateButton to="/tables?schema=S&table=T1" label="open-t1" />
+      {children}
+    </ShellLayout>
+  )
+}
+
+function renderShell(
+  options: {
+    route?: string
+    navAnswers?: Parameters<typeof fakeNavigationLoad>[0]
+    roleAnswers?: Parameters<typeof fakeWorkRoleApi>[0]
+    registrations?: FeatureRegistration[]
+    languages?: string[]
+    admin?: boolean
+    displayName?: string
+  } = {},
+) {
+  const role = fakeWorkRoleApi(options.roleAnswers ?? [TWO])
+  const nav = fakeNavigationLoad(options.navAnswers ?? [menu(deepTree())])
+  const view = renderWithProviders(
+    <ToastProvider>
+      <WorkRoleProvider api={role.api}>
+        <BusinessNavigationProvider load={nav.load}>
+          <Frame />
+        </BusinessNavigationProvider>
+      </WorkRoleProvider>
+    </ToastProvider>,
+    {
+      route: options.route ?? '/',
+      registrations: options.registrations ?? registrations(() => {}),
+      provider: fakeProvider({
+        loggedIn: true,
+        admin: options.admin ?? true,
+        displayName: options.displayName ?? '管理者',
+      }),
+      languages: options.languages,
+    },
+  )
+  return { view, role: role.calls, nav: nav.calls }
+}
+
+/** (width < 768px) の答えを決め、変化を知らせられる偽の matchMedia */
+function installWidth(narrow: boolean) {
+  let matches = narrow
+  const listeners = new Set<() => void>()
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    media: query,
+    get matches() {
+      return query === '(width < 768px)' && matches
+    },
+    addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
+    removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
+  }))
+  return {
+    set(next: boolean) {
+      matches = next
+      for (const listener of listeners) {
+        listener()
+      }
+    },
+  }
+}
+
 describe('ShellLayout logo (Intent 261102-timezone-ui-polish U5 D27)', () => {
   it('shows the application icon at the left end of the top bar as a decorative, non-interactive logo', async () => {
-    const { container } = renderWithProviders(<ShellLayout>{content}</ShellLayout>, {
-      registrations: registrations(() => {}),
-      provider: fakeProvider({ loggedIn: true, admin: true, displayName: '管理者' }),
-    })
+    const { container } = renderPlainShell({ loggedIn: true, admin: true, displayName: '管理者' })
     await screen.findByRole('navigation')
 
     const logo = container.querySelector('.mycui-topbar-logo')
@@ -102,10 +252,7 @@ describe('ShellLayout logo (Intent 261102-timezone-ui-polish U5 D27)', () => {
 
 describe('ShellLayout', () => {
   it('lists home first and then the admin items in order', async () => {
-    renderWithProviders(<ShellLayout>{content}</ShellLayout>, {
-      registrations: registrations(() => {}),
-      provider: fakeProvider({ loggedIn: true, admin: true, displayName: '管理者' }),
-    })
+    renderPlainShell({ loggedIn: true, admin: true, displayName: '管理者' })
     const nav = await screen.findByRole('navigation')
     expect(
       within(nav)
@@ -116,10 +263,7 @@ describe('ShellLayout', () => {
   })
 
   it('hides the admin section from non-administrators', async () => {
-    renderWithProviders(<ShellLayout>{content}</ShellLayout>, {
-      registrations: registrations(() => {}),
-      provider: fakeProvider({ loggedIn: true, admin: false }),
-    })
+    renderPlainShell({ loggedIn: true, admin: false })
     const nav = await screen.findByRole('navigation')
     expect(within(nav).queryByTestId('sidebar-nav-adm:admin')).not.toBeInTheDocument()
     expect(within(nav).queryByTestId('sidebar-nav-adm:reports')).not.toBeInTheDocument()
@@ -128,19 +272,13 @@ describe('ShellLayout', () => {
 
   it('moves to the selected screen when a sidebar item is chosen', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<ShellLayout>{content}</ShellLayout>, {
-      registrations: registrations(() => {}),
-      provider: fakeProvider({ loggedIn: true, admin: true }),
-    })
+    renderPlainShell({ loggedIn: true, admin: true })
     await user.click(await screen.findByTestId('sidebar-nav-adm:reports'))
     expect(screen.getByTestId('location')).toHaveTextContent('/reports')
   })
 
   it('leaves a sidebar link clicked with Ctrl, Cmd, Shift or the middle button to the browser', async () => {
-    renderWithProviders(<ShellLayout>{content}</ShellLayout>, {
-      registrations: registrations(() => {}),
-      provider: fakeProvider({ loggedIn: true, admin: true }),
-    })
+    renderPlainShell({ loggedIn: true, admin: true })
     const link = await screen.findByTestId('sidebar-nav-adm:reports')
     const prevented: boolean[] = []
     // React の処理の後に既定が止められたかを記録し、jsdom の移動（未実装）を起こさないよう最後に止める。
@@ -167,45 +305,26 @@ describe('ShellLayout', () => {
   it('shows the display name and runs the chosen user menu action', async () => {
     const user = userEvent.setup()
     const logout = vi.fn()
-    renderWithProviders(<ShellLayout>{content}</ShellLayout>, {
-      registrations: registrations(logout),
-      provider: fakeProvider({ loggedIn: true, admin: false, displayName: 'user@example.com' }),
-    })
+    renderPlainShell({ loggedIn: true, admin: false, displayName: 'user@example.com' }, { logout })
     await user.click(await screen.findByRole('button', { name: /user@example.com/ }))
     await user.click(await screen.findByText('ログアウト'))
     expect(logout).toHaveBeenCalledTimes(1)
   })
 
   it('uses English labels for an English browser', async () => {
-    renderWithProviders(<ShellLayout>{content}</ShellLayout>, {
-      registrations: registrations(() => {}),
-      provider: fakeProvider({ loggedIn: true, admin: true }),
-      languages: ['en-US'],
-    })
+    renderPlainShell({ loggedIn: true, admin: true }, { languages: ['en-US'] })
     expect(await screen.findByText('Reports')).toBeInTheDocument()
     expect(screen.getByText('Home')).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Main menu' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Administration' })).toBeInTheDocument()
   })
 
-  it('has no accessibility violations', async () => {
-    const { container } = renderWithProviders(<ShellLayout>{content}</ShellLayout>, {
-      registrations: registrations(() => {}),
-      provider: fakeProvider({ loggedIn: true, admin: true, displayName: '管理者' }),
-    })
-    await screen.findByTestId('shell-content')
-    expect(await axe(container)).toHaveNoViolations()
-  })
-
   it('shows the name of the user, not the email address, in the user menu', async () => {
-    renderWithProviders(<ShellLayout>{content}</ShellLayout>, {
-      registrations: registrations(() => {}),
-      provider: fakeProvider({
-        loggedIn: true,
-        admin: false,
-        displayName: '山田 花子',
-        preferences: { language: 'ja', theme: 'light', fontSize: 'md' },
-      }),
+    renderPlainShell({
+      loggedIn: true,
+      admin: false,
+      displayName: '山田 花子',
+      preferences: { language: 'ja', theme: 'light', fontSize: 'md' },
     })
     expect(await screen.findByRole('button', { name: /山田 花子/ })).toBeInTheDocument()
     expect(screen.queryByText(/hanako@example\.com/)).not.toBeInTheDocument()
@@ -260,51 +379,7 @@ describe('ShellLayout', () => {
     resetDisplayTestState()
   })
 
-  it('has no accessibility violations while showing the name', async () => {
-    const { container } = renderWithProviders(<ShellLayout>{content}</ShellLayout>, {
-      registrations: registrations(() => {}),
-      provider: fakeProvider({
-        loggedIn: true,
-        admin: false,
-        displayName: '山田 花子',
-        preferences: { language: 'en', theme: 'dark', fontSize: 'lg' },
-      }),
-    })
-    await screen.findByRole('button', { name: /山田 花子/ })
-    expect(await axe(container)).toHaveNoViolations()
-    resetDisplayTestState()
-  })
-
   describe('user menu items with a path (U7)', () => {
-    function pathRegistrations(logout: () => void): FeatureRegistration[] {
-      return [
-        {
-          featureId: 'me',
-          routes: [
-            { path: '/me/preferences', screen: () => null, layout: 'SHELL', access: 'LOGGED_IN' },
-          ],
-          userMenuItems: [
-            { id: 'prefs', labelKey: 'me.prefs', path: '/me/preferences', order: 80 },
-            { id: 'logout', labelKey: 'me.logout', action: logout, order: 100 },
-          ],
-          messages: {
-            ja: { 'me.prefs': 'プリファレンス', 'me.logout': 'ログアウト' },
-            en: { 'me.prefs': 'Preferences', 'me.logout': 'Log out' },
-          },
-        },
-      ]
-    }
-
-    async function openMenu(logout: () => void = vi.fn()) {
-      const user = userEvent.setup()
-      renderWithProviders(<ShellLayout>{content}</ShellLayout>, {
-        registrations: pathRegistrations(logout),
-        provider: fakeProvider({ loggedIn: true, admin: false, displayName: '山田 花子' }),
-      })
-      await user.click(await screen.findByRole('button', { name: /山田 花子/ }))
-      return user
-    }
-
     it('renders a path item as a link menu item and moves without reloading on a click', async () => {
       const user = await openMenu()
       const item = await screen.findByRole('menuitem', { name: 'プリファレンス' })
@@ -341,23 +416,6 @@ describe('ShellLayout', () => {
       expect(logout).toHaveBeenCalledTimes(1)
       expect(screen.getByTestId('location')).toHaveTextContent('/')
     })
-
-    it('has no accessibility violations with the menu open', async () => {
-      await openMenu()
-      await screen.findByRole('menuitem', { name: 'プリファレンス' })
-      // メニューは make-you-chic-ui が body の直下に描く（ランドマークの外）ため、best-practice の region の規則に当たる。
-      // 実際のブラウザの検査（080）と同じ WCAG 2.0・2.1 の A・AA の規則で確かめる。
-      // タグの指定は vitest.setup.ts で止めた CSS の要る規則を有効に戻すため、ここでも止める。
-      expect(
-        await axe(document.body, {
-          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
-          rules: {
-            'color-contrast': { enabled: false },
-            'link-in-text-block': { enabled: false },
-          },
-        }),
-      ).toHaveNoViolations()
-    })
   })
 
   describe('admin forbidden (U4)', () => {
@@ -375,32 +433,6 @@ describe('ShellLayout', () => {
           中身
         </button>
       )
-    }
-
-    /** 状態を差し替えて知らせる偽物の提供元 */
-    function switchableProvider(initial: LoginState): {
-      provider: LoginStateProvider
-      set: (next: LoginState) => void
-    } {
-      let state = initial
-      const listeners = new Set<() => void>()
-      return {
-        provider: {
-          getLoginState: () => state,
-          subscribe: (listener) => {
-            listeners.add(listener)
-            return () => {
-              listeners.delete(listener)
-            }
-          },
-        },
-        set: (next) => {
-          state = next
-          for (const listener of listeners) {
-            listener()
-          }
-        },
-      }
     }
 
     const ADMIN: LoginState = { loggedIn: true, admin: true, displayName: '管理者' }
@@ -491,100 +523,8 @@ describe('ShellLayout', () => {
 })
 
 describe('ShellLayout with the business menu (Intent 261004-role-menu U7)', () => {
-  const LONG = (prefix: string) => `${prefix}${'長'.repeat(40 - prefix.length)}`
-
-  /** 5 段の入れ子（末端が T1）と、記号を含む名前の T2 */
-  function deepTree(): NavNode[] {
-    const leaf: NavNode = {
-      id: '0.0.0.0.0',
-      label: { ja: LONG('段5'), en: 'Level 5' },
-      icon: 'list',
-      table: { schemaName: 'S', tableName: 'T1' },
-      navigable: true,
-      items: [],
-      tableKind: 'TABLE',
-    }
-    let node = leaf
-    for (let depth = 4; depth >= 1; depth -= 1) {
-      node = {
-        id: ['0', '0', '0', '0', '0'].slice(0, depth).join('.'),
-        label: { ja: LONG(`段${depth}`), en: `Level ${depth}` },
-        icon: depth === 1 ? 'skull' : 'list',
-        table: null,
-        navigable: false,
-        items: [node],
-        tableKind: null,
-      }
-    }
-    return [
-      node,
-      {
-        id: '1',
-        label: { ja: '<script>alert(1)</script><img src=x onerror=alert(2)>&"\'', en: 'Two' },
-        icon: 'list',
-        table: { schemaName: 'S', tableName: 'T2' },
-        navigable: true,
-        items: [],
-        tableKind: 'VIEW',
-      },
-    ]
-  }
-
-  const menu = (items: NavNode[]): NavigationResponse => ({ items, emptyReason: null })
-  const TWO: WorkRoleState = { roles: [SALES, ACCOUNTING], current: SALES }
-
-  function Frame({ children }: { children?: ReactNode }) {
-    return (
-      <ShellLayout>
-        <NavigateButton to="/somewhere" label="move-away" />
-        <NavigateButton to="/tables?schema=S&table=T1" label="open-t1" />
-        {children}
-      </ShellLayout>
-    )
-  }
-
-  function renderShell(
-    options: {
-      route?: string
-      navAnswers?: Parameters<typeof fakeNavigationLoad>[0]
-      roleAnswers?: Parameters<typeof fakeWorkRoleApi>[0]
-      registrations?: FeatureRegistration[]
-      languages?: string[]
-      admin?: boolean
-      displayName?: string
-    } = {},
-  ) {
-    const role = fakeWorkRoleApi(options.roleAnswers ?? [TWO])
-    const nav = fakeNavigationLoad(options.navAnswers ?? [menu(deepTree())])
-    const view = renderWithProviders(
-      <ToastProvider>
-        <WorkRoleProvider api={role.api}>
-          <BusinessNavigationProvider load={nav.load}>
-            <Frame />
-          </BusinessNavigationProvider>
-        </WorkRoleProvider>
-      </ToastProvider>,
-      {
-        route: options.route ?? '/',
-        registrations: options.registrations ?? registrations(() => {}),
-        provider: fakeProvider({
-          loggedIn: true,
-          admin: options.admin ?? true,
-          displayName: options.displayName ?? '管理者',
-        }),
-        languages: options.languages,
-      },
-    )
-    return { view, role: role.calls, nav: nav.calls }
-  }
-
   const toggle = (id: string) => screen.getByTestId(`sidebar-toggle-biz:${id}`)
   const LEVEL_IDS = ['0', '0.0', '0.0.0', '0.0.0.0']
-
-  afterEach(() => {
-    resetDisplayTestState()
-  })
-
   it('orders the home, business and admin sections and shows no admin section to non-admins', async () => {
     const { view } = renderShell()
     const nav = await screen.findByRole('navigation', { name: 'メインメニュー' })
@@ -909,39 +849,7 @@ describe('ShellLayout with the business menu (Intent 261004-role-menu U7)', () =
     expect(group).not.toHaveClass('contains-current')
   })
 
-  it('has no accessibility violations with five open levels, long names and the current leaf', async () => {
-    const { view } = renderShell({ route: '/tables?schema=S&table=T1' })
-    await screen.findByRole('link', { name: LONG('段5') })
-    expect(await axe(view.container)).toHaveNoViolations()
-  })
-
   describe('work role switcher placement by width (G2: A)', () => {
-    /** (width < 768px) の答えを決め、変化を知らせられる偽の matchMedia */
-    function installWidth(narrow: boolean) {
-      let matches = narrow
-      const listeners = new Set<() => void>()
-      vi.stubGlobal('matchMedia', (query: string) => ({
-        media: query,
-        get matches() {
-          return query === '(width < 768px)' && matches
-        },
-        addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
-        removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
-      }))
-      return {
-        set(next: boolean) {
-          matches = next
-          for (const listener of listeners) {
-            listener()
-          }
-        },
-      }
-    }
-
-    afterEach(() => {
-      vi.unstubAllGlobals()
-    })
-
     const header = () => screen.getByTestId('app-shell').querySelector('header')
     const content = () => screen.getByTestId('app-shell-content')
 
@@ -980,12 +888,77 @@ describe('ShellLayout with the business menu (Intent 261004-role-menu U7)', () =
       await waitFor(() => expect(screen.queryByTestId('shell-work-role-bar')).toBeNull())
       expect(header()?.querySelector('[data-testid="work-role-switcher"]')).not.toBeNull()
     })
+  })
+})
 
-    it('has no accessibility violations with the switcher in the content area', async () => {
-      installWidth(true)
-      const { view } = renderShell()
-      await screen.findByRole('button', { name: '作業ロール: 営業' })
-      expect(await axe(view.container)).toHaveNoViolations()
-    })
+// アクセシビリティの検査は、描く状態（閉じたシェル・名前と表示の設定・開いた利用者のメニュー・5 段の木・狭い幅）ごとに
+// 1行で並べる。
+describe('ShellLayout accessibility', () => {
+  it.each<[string, () => Promise<{ target: Element; options?: Parameters<typeof axe>[1] }>]>([
+    [
+      '',
+      async () => {
+        const { container } = renderPlainShell({
+          loggedIn: true,
+          admin: true,
+          displayName: '管理者',
+        })
+        await screen.findByTestId('shell-content')
+        return { target: container }
+      },
+    ],
+    [
+      ' while showing the name',
+      async () => {
+        const { container } = renderPlainShell({
+          loggedIn: true,
+          admin: false,
+          displayName: '山田 花子',
+          preferences: { language: 'en', theme: 'dark', fontSize: 'lg' },
+        })
+        await screen.findByRole('button', { name: /山田 花子/ })
+        return { target: container }
+      },
+    ],
+    [
+      ' with the menu open',
+      async () => {
+        await openMenu()
+        await screen.findByRole('menuitem', { name: 'プリファレンス' })
+        // メニューは make-you-chic-ui が body の直下に描く（ランドマークの外）ため、best-practice の region の規則に当たる。
+        // 実際のブラウザの検査（080）と同じ WCAG 2.0・2.1 の A・AA の規則で確かめる。
+        // タグの指定は vitest.setup.ts で止めた CSS の要る規則を有効に戻すため、ここでも止める。
+        return {
+          target: document.body,
+          options: {
+            runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+            rules: {
+              'color-contrast': { enabled: false },
+              'link-in-text-block': { enabled: false },
+            },
+          },
+        }
+      },
+    ],
+    [
+      ' with five open levels, long names and the current leaf',
+      async () => {
+        const { view } = renderShell({ route: '/tables?schema=S&table=T1' })
+        await screen.findByRole('link', { name: LONG('段5') })
+        return { target: view.container }
+      },
+    ],
+    [
+      ' with the switcher in the content area',
+      async () => {
+        installWidth(true)
+        const { view } = renderShell()
+        await screen.findByRole('button', { name: '作業ロール: 営業' })
+        return { target: view.container }
+      },
+    ],
+  ])('has no accessibility violations%s', async (_name, show) => {
+    const { target, options } = await show()
+    expect(await axe(target, options)).toHaveNoViolations()
   })
 })

@@ -18,7 +18,8 @@
 // すべて既存の ApiClient を通し、アクセストークンは ApiClient の中だけで扱う（NFR3.10）。
 // 失敗は ApiClient の ApiError（kind・status・code、本文が Problem Details なら problem）として投げる。
 import { apiDownload, apiRequest } from '../../../shared/api-client/apiClient'
-import { networkError, type ApiError } from '../../../shared/api-client/apiError'
+import { type ApiError } from '../../../shared/api-client/apiError'
+import { readJson } from '../../../shared/api-client/json'
 import type {
   DslErrorItem,
   DslErrorReport,
@@ -55,21 +56,16 @@ export const YAML_CONTENT_TYPE = 'application/yaml'
 export const DEFAULT_DOWNLOAD_FILE_NAME = 'dsl.yaml'
 
 /** 本文を JSON として読む。読めなければ通信の失敗として扱う（画面は一般の文言を出す）。 */
-async function readJson<T>(response: Response): Promise<T> {
-  try {
-    return (await response.json()) as T
-  } catch {
-    const error: ApiError = networkError()
-    throw error
-  }
+async function readJsonAs<T>(response: Response): Promise<T> {
+  return (await readJson(response)) as T
 }
 
 async function getJson<T>(path: string): Promise<T> {
-  return readJson<T>(await apiRequest(path, { method: 'GET' }))
+  return readJsonAs<T>(await apiRequest(path, { method: 'GET' }))
 }
 
 async function postJson<T>(path: string, init: RequestInit = {}): Promise<T> {
-  return readJson<T>(await apiRequest(path, { ...init, method: 'POST' }))
+  return readJsonAs<T>(await apiRequest(path, { ...init, method: 'POST' }))
 }
 
 /** 今の状態を読む（GET /status）。 */

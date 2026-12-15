@@ -19,19 +19,14 @@
 // 名前が文字のまま出ることを確かめる。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
-import type { ApiError } from '../../shared/api-client/apiError'
 import type { UserRole } from './api/types'
 import { userAdminApi, type UserAdminApi } from './api/userAdminApi'
 import { userOf } from './testing/fixtures'
 import { renderUserAdmin } from './testing/renderUserAdmin'
 import { UserRolesDialog } from './UserRolesDialog'
-
-function apiError(status: number, code?: string): ApiError {
-  return code !== undefined ? { kind: 'response', status, code } : { kind: 'response', status }
-}
+import { apiError } from '../../shared/testing/apiResponses'
 
 async function renderDialog(answer: Promise<UserRole[]>, reportForbidden = vi.fn(() => false)) {
   const api: UserAdminApi = { ...userAdminApi, getUserRoles: vi.fn(() => answer) }
@@ -49,11 +44,6 @@ async function renderDialog(answer: Promise<UserRole[]>, reportForbidden = vi.fn
 }
 
 describe('UserRolesDialog', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('titles the dialog with the name, shows loading, then the roles with their sources', async () => {
     let resolve!: (value: UserRole[]) => void
     const { api } = await renderDialog(new Promise((done) => (resolve = done)))

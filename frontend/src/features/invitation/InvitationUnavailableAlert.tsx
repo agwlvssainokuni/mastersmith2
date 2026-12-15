@@ -19,7 +19,7 @@
 import { Alert } from 'make-you-chic-ui'
 import type { InvitationPage } from './api/types'
 import { unavailableNotice } from './unavailable'
-import { useInvitationText } from './useInvitationText'
+import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import './InvitationUnavailableAlert.css'
 
 export interface InvitationUnavailableAlertProps {
@@ -32,7 +32,7 @@ export interface InvitationUnavailableAlertProps {
  * 理由が1つならその文、2つなら見出しと理由の並び、知っている理由が無ければ見出しと一般の文。
  */
 export function UnavailableReasonsText({ reasons }: { reasons: readonly unknown[] }) {
-  const t = useInvitationText()
+  const t = useFeatureText()
   const notice = unavailableNotice(reasons)
   if (notice.kind === 'single') {
     return <span>{t(notice.messageKey)}</span>

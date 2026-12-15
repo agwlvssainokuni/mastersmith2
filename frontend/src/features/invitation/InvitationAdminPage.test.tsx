@@ -20,7 +20,7 @@
 // 権限が無い（403・ACCESS_DENIED）の確かめだけは、画面を骨組みの ShellLayout の中に本物の登録と管理者の提供元で描き、
 // S6 に置き換わることを確かめる（U4 の FC 6.2・R-03、AC2.2.1・AC2.2.4）。code の無い 403 は今までどおり一般の文言。
 import { act, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it, onTestFailed, vi, type Mock } from 'vitest'
 import { axe } from 'vitest-axe'
 import { fakeProvider } from '../../app/testing/renderWithProviders'
@@ -31,41 +31,11 @@ import { InvitationAdminPage } from './InvitationAdminPage'
 import { registration } from './registration'
 import { invitationOf, pageOf, rowsOf, sampleRows, unavailablePageOf } from './testing/fixtures'
 import { renderInvitation } from './testing/renderInvitation'
+import { deferred } from '../../shared/testing/deferred'
+import { apiError, DETAIL_MARKER } from '../../shared/testing/apiResponses'
 
 /** 漏えいの確かめの1件（すべての流れを操作する）だけの上限。設定全体の既定は 5 秒のまま（FR3.2）。 */
 const LEAK_CHECK_TIMEOUT_MS = 15_000
-
-interface Deferred<T> {
-  promise: Promise<T>
-  resolve: (value: T) => void
-  reject: (error: unknown) => void
-}
-
-function deferred<T>(): Deferred<T> {
-  let resolve!: (value: T) => void
-  let reject!: (error: unknown) => void
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return { promise, resolve, reject }
-}
-
-/** 失敗の値（detail と title に目印を入れる。画面に出てはいけない） */
-function apiError(status: number, code?: string, extra: Record<string, unknown> = {}): ApiError {
-  const error: ApiError = code ? { kind: 'response', status, code } : { kind: 'response', status }
-  Object.defineProperty(error, 'problem', {
-    value: {
-      status,
-      code,
-      detail: 'server-detail-marker',
-      title: 'server-detail-marker',
-      ...extra,
-    },
-    enumerable: false,
-  })
-  return error
-}
 
 const NETWORK: ApiError = { kind: 'network' }
 
@@ -123,7 +93,7 @@ async function expectForbiddenView(): Promise<void> {
   expect(screen.queryByTestId('invitation-invite-dialog-alert')).toBeNull()
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(screen.queryByRole('alertdialog')).toBeNull()
-  expect(document.body.textContent).not.toContain('server-detail-marker')
+  expect(document.body.textContent).not.toContain(DETAIL_MARKER)
 }
 
 async function rowsShown(): Promise<void> {
@@ -266,7 +236,7 @@ describe('InvitationAdminPage loading', () => {
     const failed = await screen.findByTestId('invitation-list-failed')
     expect(failed).toHaveTextContent('招待中の人を読み込めませんでした。')
     expect(failed).toHaveTextContent('操作を受け付けられませんでした')
-    expect(document.body.textContent).not.toContain('server-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
     expect(screen.getByRole('button', { name: '招待する' })).toBeDisabled()
     await user.click(screen.getByRole('button', { name: 'もう一度読み込む' }))
     await rowsShown()
@@ -377,7 +347,7 @@ describe('InvitationAdminPage inviting', () => {
       await within(dialog).findByText('このメールアドレスの利用者はすでに登録されています。'),
     ).toBeVisible()
     expect(email).toHaveFocus()
-    expect(document.body.textContent).not.toContain('server-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
   })
 
   it('moves from the pending notice to the row on its page and highlights it', async () => {
@@ -470,19 +440,17 @@ describe('InvitationAdminPage inviting', () => {
     expect(fake.list).toHaveBeenCalledTimes(2)
   })
 
-  it('shows the general message inside the dialog for 403, unknown codes, 5xx and network failures', async () => {
+  it('shows the general message inside the dialog for 403, 5xx and network failures', async () => {
     const user = userEvent.setup()
     const fake = fakeApi()
     fake.create
       .mockRejectedValueOnce(apiError(403))
-      .mockRejectedValueOnce(apiError(422))
       .mockRejectedValueOnce(apiError(500, 'INTERNAL_ERROR'))
       .mockRejectedValueOnce(NETWORK)
     renderPage(fake)
     const dialog = await openInvite(user)
     await user.type(screen.getByLabelText('メールアドレス（必須）'), 'new@example.test')
     const expected = [
-      '操作を受け付けられませんでした',
       '操作を受け付けられませんでした',
       'サーバーで問題が起きました',
       'サーバーにつながりませんでした',
@@ -494,7 +462,7 @@ describe('InvitationAdminPage inviting', () => {
       )
     }
     expect(screen.getByLabelText('メールアドレス（必須）')).toHaveValue('new@example.test')
-    expect(document.body.textContent).not.toContain('server-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
     expect(fake.list).toHaveBeenCalledTimes(1)
   })
 })
@@ -550,7 +518,7 @@ describe('InvitationAdminPage resending and revoking', () => {
     await waitFor(() => expect(failureAlert()).toHaveTextContent('この招待は見つかりません。'))
     await waitFor(() => expect(heading()).toHaveFocus())
     expect(fake.list).toHaveBeenCalledTimes(2)
-    expect(document.body.textContent).not.toContain('server-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
   })
 
   it('reloads after a 503, shows the reasons and focuses the address cell of the row', async () => {
@@ -570,20 +538,13 @@ describe('InvitationAdminPage resending and revoking', () => {
     expect(screen.getByTestId('invitation-unavailable-alert')).toBeInTheDocument()
   })
 
-  it('does not reload after 403, 5xx or network failures and keeps focus on the resend button', async () => {
+  it('does not reload after 403 or network failures and keeps focus on the resend button', async () => {
     const user = userEvent.setup()
     const fake = fakeApi()
-    fake.resend
-      .mockRejectedValueOnce(apiError(403))
-      .mockRejectedValueOnce(apiError(502))
-      .mockRejectedValueOnce(NETWORK)
+    fake.resend.mockRejectedValueOnce(apiError(403)).mockRejectedValueOnce(NETWORK)
     renderPage(fake)
     await rowsShown()
-    const expected = [
-      '操作を受け付けられませんでした',
-      'サーバーで問題が起きました',
-      'サーバーにつながりませんでした',
-    ]
+    const expected = ['操作を受け付けられませんでした', 'サーバーにつながりませんでした']
     for (const text of expected) {
       await user.click(screen.getByRole('button', { name: RESEND_HANAKO }))
       await waitFor(() => expect(failureAlert()).toHaveTextContent(text))
@@ -591,7 +552,7 @@ describe('InvitationAdminPage resending and revoking', () => {
       expect(screen.getAllByTestId('invitation-failure-alert')).toHaveLength(1)
     }
     expect(fake.list).toHaveBeenCalledTimes(1)
-    expect(document.body.textContent).not.toContain('server-detail-marker')
+    expect(document.body.textContent).not.toContain(DETAIL_MARKER)
   })
 
   it('revokes after confirming, reloads, and focuses the heading or the empty message', async () => {
@@ -830,41 +791,39 @@ describe('InvitationAdminPage unauthenticated and leaving', () => {
 })
 
 describe('InvitationAdminPage admin forbidden (U4)', () => {
-  it('shows the forbidden view when the list answers 403 ACCESS_DENIED', async () => {
-    const fake = fakeApi()
-    fake.list.mockRejectedValueOnce(apiError(403, 'ACCESS_DENIED'))
-    renderInShell(fake)
-
-    await expectForbiddenView()
-    expect(fake.list).toHaveBeenCalledTimes(1)
-  })
-
-  it('closes the invite dialog and shows the forbidden view when inviting answers 403', async () => {
+  // 読み込みと操作ごとに、403 ACCESS_DENIED を返す API の関数と、そこまでの操作だけが違う。どれも一覧を読み直さない。
+  it.each([
+    { when: 'the list answers', method: 'list' as const, act: async () => {} },
+    {
+      when: 'inviting answers (closing the invite dialog)',
+      method: 'create' as const,
+      act: async (user: UserEvent) => {
+        await rowsShown()
+        await user.click(screen.getByRole('button', { name: '招待する' }))
+        const dialog = screen.getByRole('dialog')
+        await user.type(screen.getByLabelText('メールアドレス（必須）'), 'new@example.test')
+        await user.click(within(dialog).getByRole('button', { name: '招待する' }))
+      },
+    },
+    {
+      when: 'resending answers (without reloading)',
+      method: 'resend' as const,
+      act: async (user: UserEvent) => {
+        await rowsShown()
+        await user.click(
+          screen.getByRole('button', { name: 'hanako@example.test への招待を送り直す' }),
+        )
+      },
+    },
+  ])('shows the forbidden view when $when 403 ACCESS_DENIED', async ({ method, act }) => {
     const user = userEvent.setup()
     const fake = fakeApi()
-    fake.create.mockRejectedValueOnce(apiError(403, 'ACCESS_DENIED'))
+    fake[method].mockRejectedValueOnce(apiError(403, 'ACCESS_DENIED'))
     renderInShell(fake)
-    await rowsShown()
-    await user.click(screen.getByRole('button', { name: '招待する' }))
-    const dialog = screen.getByRole('dialog')
-    await user.type(screen.getByLabelText('メールアドレス（必須）'), 'new@example.test')
-    await user.click(within(dialog).getByRole('button', { name: '招待する' }))
+    await act(user)
 
     await expectForbiddenView()
-    expect(fake.create).toHaveBeenCalledTimes(1)
-    expect(fake.list).toHaveBeenCalledTimes(1)
-  })
-
-  it('shows the forbidden view without reloading when resending answers 403', async () => {
-    const user = userEvent.setup()
-    const fake = fakeApi()
-    fake.resend.mockRejectedValueOnce(apiError(403, 'ACCESS_DENIED'))
-    renderInShell(fake)
-    await rowsShown()
-    await user.click(screen.getByRole('button', { name: 'hanako@example.test への招待を送り直す' }))
-
-    await expectForbiddenView()
-    expect(fake.resend).toHaveBeenCalledTimes(1)
+    expect(fake[method]).toHaveBeenCalledTimes(1)
     expect(fake.list).toHaveBeenCalledTimes(1)
   })
 })

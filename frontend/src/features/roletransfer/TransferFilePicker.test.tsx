@@ -18,9 +18,8 @@
 // 文字、上限を超えた文言（上限の値は定数から）、選んだファイルを渡す、押せない形を確かめる。
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { fileOf, renderRoleTransfer } from './testing/fixtures'
 import { TransferFilePicker, type TransferFilePickerProps } from './TransferFilePicker'
 
@@ -40,11 +39,6 @@ async function renderPicker(props: Partial<TransferFilePickerProps> = {}) {
 }
 
 describe('TransferFilePicker', () => {
-  afterEach(() => {
-    resetDisplayTestState()
-    vi.restoreAllMocks()
-  })
-
   it('labels the file input and passes the chosen file', async () => {
     const user = userEvent.setup()
     const { onSelect } = await renderPicker()

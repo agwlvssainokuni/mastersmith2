@@ -17,8 +17,6 @@ package cherry.mastersmith.businessdata.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.businessdata.domain.BusinessDataProblemTypes;
-import cherry.mastersmith.common.error.domain.CommonProblemTypes;
 import cherry.mastersmith.common.error.domain.ProblemType;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +24,13 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 業務データの問題の種類（BR1.9）の単体テスト。 */
+/**
+ * 業務データの問題の種類（BR1.9）の単体テスト。
+ *
+ * <p>日英の文言（解決の手順を持たないのは {@code BUSINESS_ROW_OPERATION_NOT_ALLOWED} だけ）・一覧が定義をそのまま返すこと・共通の code を
+ * 重ねて定義しないこと（ほかの一覧と code・slug が重ならないこと）は、機能をまたぐ表 {@code ProblemTypeCatalogsTest}（ルートのパッケージ）
+ * が確かめる（段4でまとめた）。
+ */
 class BusinessDataProblemTypeCatalogTest {
 
     private final List<ProblemType> types = new BusinessDataProblemTypeCatalog().problemTypes();
@@ -34,6 +38,7 @@ class BusinessDataProblemTypeCatalogTest {
     @Test
     @DisplayName("the catalog has the eight read codes and the five write codes with one status each")
     void codesAndStatuses() {
+        // Intent 261029-reference-lookup-cleanup の U1 は新しい code を作らず、参照先の失敗を既存の code に写す（BR1.5・BR1.6、T-C3、NFR6.1）。
         Map<String, Integer> statuses =
                 types.stream().collect(Collectors.toMap(ProblemType::code, ProblemType::status));
 
@@ -56,45 +61,9 @@ class BusinessDataProblemTypeCatalogTest {
     }
 
     @Test
-    @DisplayName("the catalog does not redefine the common codes")
-    void noCommonCodes() {
-        assertThat(types)
-                .extracting(ProblemType::code)
-                .doesNotContain("ACCESS_DENIED", "VALIDATION_FAILED", CommonProblemTypes.VALIDATION_FAILED.code());
-    }
-
-    @Test
     @DisplayName("the codes do not repeat")
     void noDuplicates() {
         assertThat(types).extracting(ProblemType::code).doesNotHaveDuplicates();
         assertThat(types).extracting(ProblemType::slug).doesNotHaveDuplicates();
-    }
-
-    @Test
-    @DisplayName("every type has a title and a description in Japanese and English")
-    void texts() {
-        assertThat(types).allSatisfy(type -> {
-            assertThat(type.title().ja()).isNotBlank();
-            assertThat(type.title().en()).isNotBlank();
-            assertThat(type.description().ja()).isNotBlank();
-            assertThat(type.description().en()).isNotBlank();
-        });
-    }
-
-    @Test
-    @DisplayName("the catalog returns the domain list as it is")
-    void sameAsTheDomainList() {
-        assertThat(types).containsExactlyElementsOf(BusinessDataProblemTypes.all());
-        assertThat(BusinessDataProblemTypes.BUSINESS_ROW_OPERATION_NOT_ALLOWED.resolution())
-                .isNull();
-    }
-
-    @Test
-    @DisplayName("other table references add no code: still 13 codes with the same statuses (T-C3, NFR6.1)")
-    void referencesAddNoCode() {
-        // Intent 261029-reference-lookup-cleanup の U1 は新しい code を作らず、参照先の失敗を既存の code に写す（BR1.5・BR1.6）。
-        assertThat(types).hasSize(13);
-        assertThat(types.stream().collect(Collectors.groupingBy(ProblemType::status, Collectors.counting())))
-                .containsExactlyInAnyOrderEntriesOf(Map.of(404, 3L, 409, 8L, 503, 2L));
     }
 }

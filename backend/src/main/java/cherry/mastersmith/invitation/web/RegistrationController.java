@@ -24,6 +24,7 @@ import cherry.mastersmith.invitation.service.RegistrationCommand;
 import cherry.mastersmith.invitation.service.RegistrationService;
 import cherry.mastersmith.invitation.service.TokenCommand;
 import cherry.mastersmith.invitation.service.VerifyResult;
+import cherry.mastersmith.user.domain.FieldErrors;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
