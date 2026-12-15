@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 業務のメニューの API の関数のテスト（Intent 261004-role-menu の U7 の L2、D3、NFR1.4）。
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'

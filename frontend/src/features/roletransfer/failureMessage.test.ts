@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 権限の受け渡しの画面の失敗の文言の鍵のテスト（Intent 261004-role-menu の U6 の D3・D4・D25・D26、NFR1.8）。
 import { describe, expect, it } from 'vitest'

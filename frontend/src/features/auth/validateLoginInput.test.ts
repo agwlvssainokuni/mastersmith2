@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 空の入力の検査のテスト（BR8.2）。
 import fc from 'fast-check'

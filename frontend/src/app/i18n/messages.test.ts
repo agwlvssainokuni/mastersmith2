@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { validateRegistrations } from '../registry/validateRegistrations'
 import { baseMessageKeys, createI18n } from './i18n'

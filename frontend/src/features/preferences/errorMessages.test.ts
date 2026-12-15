@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 理由の寄せ方と文言の鍵の選び方のテスト（security-design.md の 3.3、NFR8.2、D13）。
 import { describe, expect, it } from 'vitest'

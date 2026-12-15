@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 開いた行の 100 件ずつのページ送りのテスト（Intent 261004-role-menu の U6 の D24、NFR6.2）。
 // 失敗したときの再現の仕方: fast-check の報告の seed と path を fc.assert の2つ目の引数に一時的に渡して流す。

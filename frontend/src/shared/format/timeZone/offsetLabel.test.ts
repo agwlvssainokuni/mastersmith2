@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 時差のラベル（offsetLabel.ts）のテスト（Intent 261104-tz-options-perf の Step 5）。Temporal の道と Intl の道を、道を選ぶ口
 // （timeZoneOffsetTextWith）に Temporal を渡すか null を渡すかで切り替えて、両方を流す（globalThis.Temporal は触らない）。

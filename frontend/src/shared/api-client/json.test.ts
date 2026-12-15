@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 応答の本文を確かめて写す部品のテスト。
 import { describe, expect, it } from 'vitest'

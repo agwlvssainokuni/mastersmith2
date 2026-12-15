@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 送る前の画面の確かめのテスト（functional-spec.md の W11、AC4.1.7・AC5.1.3、NFR9.7）。共用の関数は差し替えずに通す。
 import { describe, expect, it } from 'vitest'

@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 行の「操作」のトリガーの名前の関数の例のテスト（U4 の D1・D8、U4-NFR4.6）。値は架空のもの。
 import { describe, expect, it } from 'vitest'

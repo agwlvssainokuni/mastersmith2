@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 選択肢の組み立ての時間の測り（Intent 261102-timezone-ui-polish の U2、NFR2.1.6、PD3）。名前の一覧と現在時刻を注入し、各回の前に
 // 整形器のキャッシュを空にして、新しい配列で 5 回組み立てて中央値が 100 ミリ秒以内であることを確かめる。100 ミリ秒は延ばさない。

@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 自分の設定の API の関数のテスト（frontend-components.md の 5節、security-design.md の 3.1・4節、NFR6.4・NFR9.1〜NFR9.3）。
 // fetch を差し替え、ApiClient は本物で動かす（テストごとに resetApiClient で戻す）。

@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 業務データの読み取りと書き込みの API のテスト（Intent 261016-business-data-views の U3 の L1、計画 Step 5・27、U3-NFR1.9・4.23・4.24）。
 // fetch を差し替えて ApiClient（apiRequest）を通す。

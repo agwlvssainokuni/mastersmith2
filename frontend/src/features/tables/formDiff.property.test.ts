@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 本文の写しと画面の検証の性質ベースのテスト（Intent 261016-business-data-views の U3 の L5、計画 Step 29、D29）。
 // fast-check は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に一時的に書いて行い、

@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 権限の YAML の誤りの理由の文言の鍵のテスト（Intent 261004-role-menu の U6 の D26、NFR1.8）。13 個の理由に ja・en の
 // 文言があること、知らない値は汎用であること。

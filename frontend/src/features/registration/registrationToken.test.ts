@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // フラグメントからトークンを取り出す関数のテスト（D1、NFR1.1、NFR9.9）。
 import fc from 'fast-check'

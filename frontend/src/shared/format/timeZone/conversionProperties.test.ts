@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 // 性質ベースのテスト（fast-check）。失敗すると fast-check が乱数の種（seed）と反例を出力に含めるため、
 // 同じ種を fc.assert の seed に渡せば手元で再現できる。
 import fc from 'fast-check'

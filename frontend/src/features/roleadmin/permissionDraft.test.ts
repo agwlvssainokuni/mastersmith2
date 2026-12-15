@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 権限の設定の写しと entries の純粋な関数のテスト（Intent 261004-role-menu の U6 の D10・D12、NFR1.4・NFR6.2、
 // 計画 2.3 の A7）。失敗したときの再現の仕方: fast-check は失敗の報告に seed と path を出すため、その fc.assert(property) を

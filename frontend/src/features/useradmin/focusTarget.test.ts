@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 読み直しの後のフォーカスの行き先のテスト（functional-spec.md の W12）。
 import { describe, expect, it } from 'vitest'

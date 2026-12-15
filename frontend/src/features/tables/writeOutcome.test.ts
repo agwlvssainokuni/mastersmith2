@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 書き込みの結果の分け方のテスト（Intent 261016-business-data-views の U3 の L5、計画 Step 27、4.3 の R-01・R-03）。
 import fc from 'fast-check'

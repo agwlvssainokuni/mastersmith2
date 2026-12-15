@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 違いの数え方のテスト（U2 dsl-v2 の BR5.2、計画の 10節 Q5: A）。
 import { describe, expect, it } from 'vitest'

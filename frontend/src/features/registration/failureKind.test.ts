@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 確かめ・完了の失敗の振り分けのテスト（functional-spec.md の 5節の表、NFR3.1・NFR9.2）。
 import { describe, expect, it } from 'vitest'

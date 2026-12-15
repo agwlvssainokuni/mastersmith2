@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // フォームの誤りを集める関数のテスト（W7、D8）。
 import { describe, expect, it } from 'vitest'

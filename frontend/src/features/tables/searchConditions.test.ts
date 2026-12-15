@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 検索の入力から条件を作る・確かめる関数のテスト（Intent 261016-business-data-views の U3 の L6、F2 の 1、Q3: A、
 // AC1.2.1〜AC1.2.6）。

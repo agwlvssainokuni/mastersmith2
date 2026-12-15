@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 読み取りの失敗の文と、定義の読み直しの判定のテスト（Intent 261016-business-data-views の U3 の L5、D4・D6・R-05、
 // 計画 Step 7・4.6）。

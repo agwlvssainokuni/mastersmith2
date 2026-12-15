@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 // 見た目の設定の読み取りのテスト（W3・D10・D11、NFR6.2・NFR9.1・NFR9.3）。fetch を差し替える。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerAuthHandlers, resetApiClient } from '../../shared/api-client/apiClient'

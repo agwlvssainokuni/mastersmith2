@@ -33,22 +33,30 @@
 // 各ファイルの afterEach はこれより先に走る（Vitest の既定の sequence.hooks: 'stack'）。
 // 表示の設定まわりの状態は jsdom の環境だけで戻す（node の環境のテストには localStorage・document が無い）。node の環境では
 // その部品を読まないよう、jsdom の環境のときだけ読み込む。
-import '@testing-library/jest-dom/vitest'
+//
+// jest-dom・vitest-axe（axe-core）・Testing Library も、画面を描く jsdom の環境のときだけ読み込む。どれも読み込みが重く、
+// 画面を描かない node の環境のテスト（@vitest-environment node）では使わないため（2026-12-15。ファイルごとの準備の時間を減らす）。
 import { afterEach, beforeEach, expect, vi } from 'vitest'
-import { configureAxe } from 'vitest-axe'
-import * as axeMatchers from 'vitest-axe/matchers'
-import { cleanup } from '@testing-library/react'
 
-expect.extend(axeMatchers)
+const inDom = typeof window !== 'undefined'
 
-configureAxe({
-  globalOptions: {
-    rules: [
-      { id: 'color-contrast', enabled: false },
-      { id: 'link-in-text-block', enabled: false },
-    ],
-  },
-})
+if (inDom) {
+  await import('@testing-library/jest-dom/vitest')
+  const { configureAxe } = await import('vitest-axe')
+  const axeMatchers = await import('vitest-axe/matchers')
+  expect.extend(axeMatchers)
+  configureAxe({
+    globalOptions: {
+      rules: [
+        { id: 'color-contrast', enabled: false },
+        { id: 'link-in-text-block', enabled: false },
+      ],
+    },
+  })
+}
+
+/** 描いた部品を外す（node の環境では何もしない） */
+const cleanup: () => void = inDom ? (await import('@testing-library/react')).cleanup : () => {}
 
 /** テストの中で予約した時計の記録の操作 */
 interface PendingTimers {
@@ -108,14 +116,14 @@ function trackPendingTimers(target: Window): PendingTimers {
 }
 
 /** 表示の設定まわりの状態を初めに戻す（node の環境では何もしない） */
-const resetDisplayTestState: () => void =
-  typeof window === 'undefined'
-    ? () => {}
-    : (await import('./src/app/testing/resetDisplayTestState')).resetDisplayTestState
+const resetDisplayTestState: () => void = inDom
+  ? (await import('./src/app/testing/resetDisplayTestState')).resetDisplayTestState
+  : () => {}
 
 // 包むのは jsdom の環境だけ（node の環境のテスト（@vitest-environment node）には、片付けで消える window が無い）
-const pendingTimers: PendingTimers =
-  typeof window === 'undefined' ? { forget() {}, cancelAll() {} } : trackPendingTimers(window)
+const pendingTimers: PendingTimers = inDom
+  ? trackPendingTimers(window)
+  : { forget() {}, cancelAll() {} }
 
 beforeEach(() => {
   // テストの前（beforeAll など）に予約した時計は、このテストの後片付けの対象にしない

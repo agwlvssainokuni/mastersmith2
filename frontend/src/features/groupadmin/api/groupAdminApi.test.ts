@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // groupAdminApi のテスト（Intent 261004-role-menu の U6、frontend-components.md の 4節、L2、NFR1.4・NFR1.9）。
 import { beforeEach, describe, expect, it } from 'vitest'

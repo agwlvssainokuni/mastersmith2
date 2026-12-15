@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // カードの移り先の道を決める関数のテスト（Intent 261102-timezone-ui-polish の U5、D17）。
 import { describe, expect, it } from 'vitest'

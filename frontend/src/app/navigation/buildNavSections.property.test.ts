@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // サイドバーの区画を作る関数の性質ベースのテスト（Intent 261004-role-menu の U7 の functional-spec.md 6.2 の性質 1〜7、
 // NFR6.2、team.md の N 階層のメニューの決まり）。

@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // registrationApi のテスト（frontend-components.md の 3節、security-design.md の 3.1、NFR1.1・NFR9.1）。
 // fetch を差し替えて、要求の形と応答の読み取りを確かめる。ApiClient は本物で動かす。

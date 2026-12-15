@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 業務の項目のアイコンの決め方のテスト（Intent 261102-timezone-ui-polish の U5、D10・D13・D29）。
 import { describe, expect, it } from 'vitest'

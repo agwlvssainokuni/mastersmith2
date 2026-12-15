@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 日時の入力の初めの値と送る形の薄い関数のテスト（Intent 261102-timezone-ui-polish の U4、計画 Step 5、D14・D16・D41）。
 // タイムゾーンは引数で明示に渡し、機械の既定のタイムゾーンに結果を預けない。

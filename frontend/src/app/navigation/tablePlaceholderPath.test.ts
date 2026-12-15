@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 置き場の道の純粋な関数のテスト（Intent 261004-role-menu の U7 の D20、L6、NFR1.6・NFR1.7）。
 // Intent 261016-business-data-views の U3 の D1・L9 で、業務データの4つの道と isTablePath のテストを足した。

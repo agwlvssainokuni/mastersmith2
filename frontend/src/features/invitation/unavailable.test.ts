@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 警告の文の形のテスト（W3、AC1.1.6・AC2.2.9）。知らない理由の値は出さない。
 import { describe, expect, it } from 'vitest'

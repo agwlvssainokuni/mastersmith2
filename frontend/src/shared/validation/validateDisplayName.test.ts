@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 氏名の確かめのテスト（AC3.2.9、U2 の BR1.1〜BR1.4、NFR9.9）。
 import fc from 'fast-check'

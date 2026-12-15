@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 項目ごとの誤りの読み取りのテスト（security-design.md の 3.2、NFR9.2・NFR9.6）。
 // 性質ベースのテスト（fast-check）は、失敗したときに seed と path をテストの出力に示す（再現は fc.assert の第2引数に渡す）。

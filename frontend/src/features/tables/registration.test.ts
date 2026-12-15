@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 業務データの画面の登録のテスト（Intent 261016-business-data-views の U3 の D1・D28、U3-NFR1.10）。
 import { describe, expect, it } from 'vitest'

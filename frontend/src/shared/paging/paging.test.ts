@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 管理の一覧のページ送りの計算のテスト（BR2.1〜BR2.4、NFR9.6・NFR9.7）。境目の値と、fast-check の性質ベースのテスト。
 // 失敗したときの再現の仕方: fast-check は失敗の報告に seed と path を出すため、その fc.assert(property) を

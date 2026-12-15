@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // ApiClient のテスト（BR8.5）。fetch を差し替えて、トークンの付与と 401 での更新・送り直しを確かめる。
 import fc from 'fast-check'

@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 入力の起点の作り直しの判定（reconcileForm）のテスト。開く・そのまま・定義の変更での作り直し（F6・D35・D12）を確かめる。
 import { describe, expect, it } from 'vitest'

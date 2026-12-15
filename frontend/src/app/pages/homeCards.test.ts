@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // ホームのカードを作る関数の例のテスト（Intent 261102-timezone-ui-polish の U5、D16〜D18・D29）。
 import { describe, expect, it } from 'vitest'

@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 業務のメニューのアイコンの一覧のファイル（backend/src/main/resources/navigation/allowed-icons.txt）と、画面の登録のアイコンの
 // 一覧（ALLOWED_ICONS）が集まりとして一致することの確かめ（Intent 261004-role-menu の U5、BR4.4、NFR6.7）。

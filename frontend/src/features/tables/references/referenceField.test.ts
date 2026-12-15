@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 参照の項目の部品の選び方と選択肢の文のテスト（Intent 261029-reference-lookup-cleanup の U3、D5・D6・D13、R-05）。
 // fast-check は失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に書いて行い、seed を記録に残す。

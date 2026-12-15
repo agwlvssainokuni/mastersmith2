@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 文字の数え方と前後の空白の除き方のテスト（U6 の部品 8節、NFR9.9）。性質ベースのテストは fast-check で、
 // 失敗したときは fast-check が seed と path を出力に示す（再現は fc.assert の第2引数に一時的に渡す）。

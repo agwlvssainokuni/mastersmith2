@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 登録のテスト（BR8.1、BR8.6、BR8.7、NFR7.1）。
 import { beforeEach, describe, expect, it, vi } from 'vitest'

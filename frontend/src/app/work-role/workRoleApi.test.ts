@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 作業ロールの API の関数のテスト（Intent 261004-role-menu の U7 の L1、D3、NFR1.4）。fetch を差し替えて ApiClient を
 // 通し、送る道・方法・本文と、応答の写し・形の誤りを確かめる。

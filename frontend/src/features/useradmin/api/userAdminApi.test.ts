@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // userAdminApi のテスト（frontend-components.md の 5節、security-design.md の 6.3、NFR3.3・NFR5.3、計画 8節の D-4）。
 // fetch を差し替えて ApiClient を通し、要求の形と応答の読み取りを確かめる。ApiClient の中（トークン・401 の更新・

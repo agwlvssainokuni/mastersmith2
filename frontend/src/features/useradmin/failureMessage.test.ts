@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 失敗から文言の鍵を選ぶテスト（functional-spec.md の D8・7.5・7.6、frontend-components.md の 5.2、NFR3.2、
 // 計画 9節の Q-C）。detail・title に目印を入れても鍵が変わらない（読まない）ことも確かめる。

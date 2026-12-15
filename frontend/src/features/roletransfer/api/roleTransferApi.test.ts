@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // roleTransferApi のテスト（Intent 261004-role-menu の U6、frontend-components.md の 5節、L2・L8・L10、NFR1.5・NFR1.9・
 // NFR1.10・NFR6.6、計画 13節 Q2: A）。書き出しのファイル名と上限超えのヘッダー、確かめと適用の本文の型と指紋、

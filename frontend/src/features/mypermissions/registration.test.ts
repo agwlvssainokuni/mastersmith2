@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 自分の権限の画面の登録のテスト（Intent 261004-role-menu の U7 の D1・D26、計画 11節）。
 import { describe, expect, it } from 'vitest'

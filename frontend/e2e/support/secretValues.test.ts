@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 報告に残してはならない値のファイルの単体のテスト（Intent 261016-business-data-views の U3 の L10、NFR 設計のレビュー R-07、
 // 計画 D5: A）。値は一時のディレクトリにだけ書く。

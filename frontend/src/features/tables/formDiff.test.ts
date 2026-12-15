@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 入力の値と送る本文の写しのテスト（Intent 261016-business-data-views の U3 の L5、計画 Step 29、D20）。
 // 日時の欄（Intent 261102-timezone-ui-polish の U4、計画 Step 9、D13〜D17・D21・D22・D35）。タイムゾーンは引数で明示に渡す。

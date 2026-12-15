@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // ApiClient の拡張のテスト（DSL の管理画面の BR2.4・BR2.6、NFR3.10）。
 // fetch を差し替えて、エラーに Problem Details の本文が付くことと、ダウンロードの受け取りを確かめる。

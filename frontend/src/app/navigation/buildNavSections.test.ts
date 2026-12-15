@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // サイドバーの区画を作る関数の例のテスト（Intent 261004-role-menu の U7 の D10〜D15・D18・D20、L5、NFR1.1・NFR1.7）。
 import type { IconName, SidebarNavItem, SidebarNavSection } from 'make-you-chic-ui'

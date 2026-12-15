@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 失敗の文言の鍵のテスト（D4、NFR9.1）。知っている code はその文言、ほかは状態コードの種類ごとの一般の文言。
 // `detail`・`title` は見ない。

@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 一覧の状態の既定と直しのテスト（Intent 261016-business-data-views の U3 の L6、D3・F1 の 3・F6 の 2、AC1.2.7）。
 import { describe, expect, it } from 'vitest'

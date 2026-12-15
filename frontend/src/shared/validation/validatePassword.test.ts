@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 新しいパスワードとその確かめのテスト（AC3.2.4、U2 の BR4.1、U3 の BR7.2、NFR9.9）。
 import fc from 'fast-check'

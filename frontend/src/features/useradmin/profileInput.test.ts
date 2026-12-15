@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 氏名・言語の入力の確かめと文言の鍵のテスト（functional-spec.md の D16・7.6、frontend-components.md の 7節）。
 import { describe, expect, it } from 'vitest'

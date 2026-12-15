@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 業務の項目のアイコンの決め方の性質ベースのテスト（Intent 261102-timezone-ui-polish の U5、D10・D29、fast-check）。
 // 失敗したときの seed と path は fast-check が出力に示す。

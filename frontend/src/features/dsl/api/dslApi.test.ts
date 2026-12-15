@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // dslApi のテスト（BR2.1〜BR2.5・BR2.8、NFR3.10）。fetch を差し替えて、要求の形と応答の読み取りを確かめる。
 import { beforeEach, describe, expect, it } from 'vitest'

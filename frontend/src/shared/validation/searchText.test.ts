@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 検索の文字の確かめのテスト（functional-spec.md の D15、AC1.1.4・AC1.1.11、NFR9.6）。境目の値と性質ベースのテスト。
 // 失敗したときの再現の仕方: fast-check は失敗の報告に seed と path を出すため、その fc.assert(property) を

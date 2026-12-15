@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // S6 の見出しの鍵を決める関数のテスト（U4 の D11、NFR9.9）。性質ベースのテストを含む。
 // 性質ベースのテスト（fast-check、既定の 100 回）が失敗すると、報告に seed と path が出る。

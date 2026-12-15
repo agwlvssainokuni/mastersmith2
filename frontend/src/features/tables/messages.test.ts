@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 業務データの画面の文言のテスト（Intent 261016-business-data-views の U3、frontend-components.md の 5節、U3-NFR6.3）。
 import { describe, expect, it } from 'vitest'

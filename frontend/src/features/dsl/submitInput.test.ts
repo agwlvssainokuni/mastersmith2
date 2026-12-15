@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 投入の入力のテスト（BR2.2・BR2.3、NFR1.20）。UTF-8 のバイト数は性質ベースのテスト（fast-check）で
 // TextEncoder と比べる。失敗したときは fast-check が乱数の種（seed）を示すので、その値で再現できる。

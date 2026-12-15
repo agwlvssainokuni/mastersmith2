@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 実際に読み込まれる機能の登録を通しで確かめるテスト（Intent 261102-timezone-ui-polish の U5、D11・D22・D23・D24）。
 // - 管理の仮の画面（登録 admin、道 /admin）が無く、サイドバーの管理の区画は実際の 6 項目だけになる。

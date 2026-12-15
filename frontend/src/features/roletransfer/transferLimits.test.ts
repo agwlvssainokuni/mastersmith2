@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 権限の YAML のファイルの上限のテスト（Intent 261004-role-menu の U6 の D23、NFR1.5、計画 2.2 の NFR 設計 R-05）。
 // 比べる先は契約の値 5,242,880。サーバーの role の `RoleTransferLimits.DEFAULT_MAX_BYTES` と設定

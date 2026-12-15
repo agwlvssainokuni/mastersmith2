@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 行の操作の項目と押せなさのテスト（functional-spec.md の W4 の表と 6 の性質、D5・D6、NFR1.1・NFR9.6）。
 // W4 の表の全組（admin・suspended・resettable・self の 16 通り）と、fast-check の性質ベースのテスト（既定の 100 回）。

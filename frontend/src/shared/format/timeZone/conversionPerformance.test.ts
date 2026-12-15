@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 // 性能の測り（NFR2.1.1・NFR2.1.2）。固定の時点 1 万個を formatInstant に通し、5 回の測りの中央値で判定する。
 // 目標（合計 500 ミリ秒・1 つあたり平均 0.05 ミリ秒）は緩めない。失敗時は 5 回の値と環境を出す。
 import { cpus } from 'node:os'

@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // Problem Details の本文を渡す口のテスト（DSL の管理画面の BR2.6・BR2.7）。
 import { describe, expect, it } from 'vitest'

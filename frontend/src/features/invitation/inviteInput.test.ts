@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 空の判定のテスト（D8、NFR9.7）。空白だけの文字列は空、前後に空白があっても中身があれば空でない。値は正規化しない。
 import fc from 'fast-check'

@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // カードの移り先の道を決める関数の性質ベースのテスト（Intent 261102-timezone-ui-polish の U5、D17・NFR2.2.2、fast-check）。
 // 失敗したときの seed と path は fast-check が出力に示す。

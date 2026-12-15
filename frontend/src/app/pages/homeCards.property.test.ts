@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // ホームのカードを作る関数の性質ベースのテスト（Intent 261102-timezone-ui-polish の U5、D16〜D18、fast-check）。
 // 失敗したときの seed と path は fast-check が出力に示す。

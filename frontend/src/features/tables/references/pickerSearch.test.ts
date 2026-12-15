@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 参照ピッカーの検索の条件とページの表示のテスト（Intent 261029-reference-lookup-cleanup の U3、D22〜D26、R-02）。
 // fast-check は失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に書いて行い、seed を記録に残す。

@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 実効の値の文字のテスト（Intent 261004-role-menu の U6 の D11、計画 13節 Q4: A）。
 import { describe, expect, it } from 'vitest'

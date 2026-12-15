@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
+//
 //
 // 行のラベルの性質ベースのテスト（Intent 261016-business-data-views の U3 の L6、D9・D29、U3-NFR7.10、WCAG 2.5.3）。
 // 任意の値（NULL・空の文字列・password・BINARY・真偽値・数、先頭のカラムが空の文字列を含む）で、行のリンクの見える文字は
