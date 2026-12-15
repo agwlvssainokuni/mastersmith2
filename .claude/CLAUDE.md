@@ -3,7 +3,7 @@
 <!--
   The @-line above pulls the AIDLC method into Claude's ambient context. It is
   the first hop of a reference chain: CLAUDE.md imports @.claude/rules/aidlc.md,
-  which imports @../../aidlc/active-memory/*.md, AI-DLC's git-ignored
+  which imports @../../aidlc/.aidlc-engine/active-memory/*.md, AI-DLC's git-ignored
   copy of the active space's method that the engine refreshes at session start
   and on a space switch. The method is authored ONCE at the workspace root
   under aidlc/spaces/<space>/memory/ (org/team/project + phases/), so edit it
@@ -128,7 +128,7 @@ On startup, resolve the active intent (the `aidlc/spaces/<active-space>/intents/
 
 Commit the `aidlc/` workspace tree — the record (state, the per-clone audit shards under `<record>/audit/`, `intents.json`), memory, codekb, and knowledge are all version-controlled. The shipped `.gitignore` excludes the per-user cursors and machine-local runtime (these may be per-clone or contain sensitive data):
 - `aidlc/active-space` and `aidlc/spaces/*/intents/active-intent` (per-user cursors)
-- `aidlc/.aidlc-clone-id` (per-clone audit-shard token) and `aidlc/.aidlc-sessions/`
+- `aidlc/.aidlc-engine/` (the per-clone audit-shard token, the per-chat sessions and the rest of AI-DLC's machine-local files), kept out of git by its own `.gitignore`
 - `aidlc/spaces/*/intents/.aidlc-*` (pre-intent hooks-health scratch)
 - `**/aidlc/spaces/*/intents/**/.aidlc-engine/` (framework state at any depth, including package-local record trees)
 - `aidlc/spaces/*/intents/*/runtime-graph.json` (also covers per-Bolt worktree fragments by relative-path glob)
