@@ -670,9 +670,9 @@ AC:
 | 2 | リンタ（`verifyLint`） | oxlint・ESLint・Stylelint | 誤りがあれば失敗 |
 | 3 | ライセンスヘッダー（`verifyLicense`） | 画面のファイル（`.ts`・`.tsx`・`.js`・`.mjs`・`.cjs`・`.css`・`.html`・`.svg`）と `perf/`・`scripts/` の `.mjs`・`.js` の Apache License 2.0 のヘッダー、自作の SVG の中身の許可リスト | ヘッダーが無い・SVG に許さない中身 |
 | 4 | ビルド（`verifyBuild`） | Java のコンパイル、`tsc --noEmit`、Vite のビルド、`dist` の素材の確かめ | 失敗すれば失敗 |
-| 5 | 単体テスト（`verifyUnitTest`） | JUnit（名前が `Test` で終わるクラス）、Vitest | 1件でも失敗 |
+| 5 | 単体テスト（`verifyUnitTest`） | JUnit（名前が `Test` で終わるクラス）、Vitest（カバレッジを測る1回。画面のカバレッジの下限もここで判定する） | 1件でも失敗。画面は PLT-092 の下限を下回っても失敗 |
 | 6 | 結合テスト（`verifyIntegrationTest`） | 名前が `IT` で終わるクラス（Spring と組み込みの H2、対象DB の3種類のコンテナ、JVM の中のテスト用の SMTP の受け手） | 1件でも失敗 |
-| 7 | カバレッジ（`verifyCoverage`） | JaCoCo（単体＋結合の記録）と `@vitest/coverage-v8` | PLT-092 の下限を下回る |
+| 7 | カバレッジ（`verifyCoverage`） | JaCoCo（単体＋結合の記録）。画面の `@vitest/coverage-v8` は 5 の段で判定する | PLT-092 の下限を下回る |
 | 8 | 安全の検査（`verifySecurity`） | SpotBugs＋FindSecBugs、OSV-Scanner、Gitleaks（履歴全体）、負荷の試験の記録の JWT の形の検査 | PLT-093 |
 | 9 | 成果物（`verifyArtifact`） | 実行可能 WAR、WAR の中の DSL の JSON Schema と正本の一致、WAR の中の PostgreSQL 用の移行が H2 用と同じ名前・同じ数であること、WAR の中の素材（アイコン・favicon）と `frontend/public/` の一致、初回の読み込みの JavaScript の量 | 一致しない（量は 500KB を超えても警告だけ） |
 
@@ -685,7 +685,7 @@ AC:
 
 ### PLT-091 統合の前の速い入口（`./gradlew verifyQuick`）
 
-- `verify` と同じ段と順から、画面のテストの計測なしの回（`frontendTest`）・結合テスト・バックエンドのカバレッジの下限の判定を外したものです。バックエンドのカバレッジは、単体テストの記録だけの参考値を `backend/build/reports/jacoco/quick/` に出して表示し、判定しません。画面のカバレッジの下限は判定します。
+- `verify` と同じ段と順から、結合テスト・バックエンドのカバレッジの下限の判定を外したものです。バックエンドのカバレッジは、単体テストの記録だけの参考値を `backend/build/reports/jacoco/quick/` に出して表示し、判定しません。画面のカバレッジの下限は判定します。
 - `-PitTests=<クラス名の形>`（カンマ区切り）を付けたときだけ、当たる結合テストを 6 の段の位置で流します。当たるものが無い・空の値は失敗にします。付けたときは、コンテナの実行環境が無いと対象DB のテストを飛ばさずに失敗にします。
 - `verify` に `-PitTests` を付けると失敗にします（`verify` は全件を流す入口のため）。
 - 全件の `verify` を流す場面: Intent の最後の Build and Test、リリースの前（`develop` から `main` への取り込みの前）、依存の更新の取り込みの前。それ以外の統合の前は `verifyQuick` を流します。

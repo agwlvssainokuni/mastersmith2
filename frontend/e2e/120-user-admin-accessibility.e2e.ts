@@ -36,6 +36,8 @@
 // - Intent 261003-user-admin-followup: 表示を閉じた後に行の「操作」へフォーカスが戻ること（FR1.3）と、開いたメニューの矩形が
 //   表示の中に収まること（FR2.2。support/overflow.ts に測る関数を足した）を確かめる。G2 の観察として、言語の選択肢で Enter を
 //   押して送信したときのフォーカスの行き先を注記 edit-enter-focus に記録する（送信の後に行の「操作」へ戻ることだけを確かめる）。
+//   表示を Escape と閉じるボタンで閉じ直して戻りを確かめるのは、既定の組と 360px の組だけ（2巡目 段4）。取り消しと送信で
+//   閉じた後の戻りは、全部の組で確かめる。
 import { expect, test, type Page, type Route } from '@playwright/test'
 import { loginAsAdmin, openSidebarItem } from './support/adminLogin'
 import {
@@ -119,6 +121,16 @@ function tableRows(page: Page) {
 /** 行の「操作」 */
 function rowActionsButton(page: Page, userId: number) {
   return page.getByTestId(`useradmin-row-actions-${userId}`).getByRole('button')
+}
+
+/** 既定の組（light・md・blue・既定の幅）か */
+function isDefaultCombo(candidate: DisplayCombo): boolean {
+  return (
+    candidate.theme === 'light' &&
+    candidate.fontSize === 'md' &&
+    candidate.brandColor === 'blue' &&
+    candidate.viewport === undefined
+  )
 }
 
 /** 差し替えた失敗に出る読み込みの失敗の表示を除く道（管理の API と、表示のタイムゾーンの読み取り） */
@@ -216,6 +228,10 @@ test.describe('120 user admin accessibility and screen time on the built WAR', (
     test(`user admin ${combo.name}`, async ({ page }) => {
       // 11 の状態ごとに axe を流すため、既定の 30 秒を超える。
       test.setTimeout(120_000)
+      // 表示を Escape と閉じるボタンで閉じ直してフォーカスの戻り（FR1.3）を確かめるのは、既定の組と 360px の組だけ（2巡目
+      // 段4）。フォーカスの戻しは JS の振る舞いで、画面が表示の設定から受けるのは言語だけのため、テーマ・文字の大きさ・
+      // ブランドカラーでは変わらない。配置が変わる 360px は残す。開いた状態の axe と、取り消し・送信で閉じた後の戻りは全部の組で行う。
+      const reopensDialogs = isDefaultCombo(combo) || combo === WORST_360_COMBO
       const { baseURL } = test.info().project.use
       const watch = await watchPage(page)
       const excludedTexts = watchExcludedConsole(page, isExcludedPath)
@@ -304,6 +320,9 @@ test.describe('120 user admin accessibility and screen time on the built WAR', (
         await dialog.getByTestId('useradmin-confirm-cancel').click()
         await expect(dialog).toBeHidden()
         await expectFocusReturnedToRow(page, TARGET_ROW_ID)
+        if (!reopensDialogs) {
+          return
+        }
         // Escape と閉じるボタンで閉じた場合も、行の「操作」へ戻る（FR1.3）。
         await chooseRowAction(page, TARGET_ROW_ID, '利用を止める')
         await expect(dialog.getByTestId('useradmin-confirm-cancel')).toBeFocused()
@@ -356,6 +375,9 @@ test.describe('120 user admin accessibility and screen time on the built WAR', (
         await dialog.getByTestId('useradmin-edit-cancel').click()
         await expect(dialog).toBeHidden()
         await expectFocusReturnedToRow(page, TARGET_ROW_ID)
+        if (!reopensDialogs) {
+          return
+        }
         // Escape と閉じるボタンで閉じた場合も、行の「操作」へ戻る（FR1.3）。
         await chooseRowAction(page, TARGET_ROW_ID, '氏名・言語を直す')
         await expect(dialog.getByTestId('useradmin-edit-name')).toBeFocused()
@@ -459,13 +481,7 @@ test.describe('120 user admin accessibility and screen time on the built WAR', (
   }) => {
     // Intent 261003-user-admin-followup の G2: 言語の選択肢で Enter を押して送信したとき、送信中と送信の後にフォーカスが
     // どこにあるかを本物のブラウザで見て、注記 edit-enter-focus に記録する（コードは変えない）。
-    const combo = DISPLAY_COMBOS.find(
-      (candidate) =>
-        candidate.theme === 'light' &&
-        candidate.fontSize === 'md' &&
-        candidate.brandColor === 'blue' &&
-        candidate.viewport === undefined,
-    )
+    const combo = DISPLAY_COMBOS.find(isDefaultCombo)
     expect(combo, '既定の組（light・md・blue・既定の幅）').toBeDefined()
     if (combo === undefined) {
       return
@@ -541,13 +557,7 @@ test.describe('120 user admin accessibility and screen time on the built WAR', (
   test('user admin screen time with the default combo', async ({ page }) => {
     // 一覧を開く 5 回と次のページ 5 回で、既定の 30 秒を超えうる。
     test.setTimeout(120_000)
-    const combo = DISPLAY_COMBOS.find(
-      (candidate) =>
-        candidate.theme === 'light' &&
-        candidate.fontSize === 'md' &&
-        candidate.brandColor === 'blue' &&
-        candidate.viewport === undefined,
-    )
+    const combo = DISPLAY_COMBOS.find(isDefaultCombo)
     expect(combo, '既定の組（light・md・blue・既定の幅）').toBeDefined()
     if (combo === undefined) {
       return

@@ -17,15 +17,15 @@
 | 2 | リンタ（`verifyLint`） | oxlint、ESLint、Stylelint |
 | 3 | ライセンスヘッダー（`verifyLicense`） | 画面のファイル（`.svg` を含む）のヘッダー（Java・Gradle の Kotlin DSL・メールのテンプレートは 1 の段の Spotless が確かめる）と、画面の SVG の中身の許可リスト検査（`npm run svg:check`。詳しくは `docs/app-icon.md`） |
 | 4 | ビルド（`verifyBuild`） | Java のコンパイル、`tsc --noEmit`、Vite のビルドと、`dist` の素材（アイコン・favicon）が `frontend/public/` と同じで `index.html` の favicon の指定が正しいことの確認（`npm run dist:check`） |
-| 5 | 単体テスト（`verifyUnitTest`） | JUnit（`*Test`）、Vitest |
+| 5 | 単体テスト（`verifyUnitTest`） | JUnit（`*Test`）、Vitest（カバレッジを測る1回だけを流し、画面のカバレッジの下限もここで判定する） |
 | 6 | 結合テスト（`verifyIntegrationTest`） | Spring と組み込みの H2 を起動するテスト、対象DB（MySQL・MariaDB・PostgreSQL）のコンテナを使うテスト、JVM の中で起動するテスト用の SMTP の受け手（SubEtha SMTP）でメールを実際に受けるテスト（`*IT`） |
-| 7 | カバレッジの下限（`verifyCoverage`） | JaCoCo・`@vitest/coverage-v8`。行 80%・分岐 70% を下回ったら失敗。バックエンドは全体の合計に加えて、すべてのパッケージごとにも同じ下限を当てる（外すパッケージは無い。前の一覧 `packagesJudgedByTotal` は Intent 261108-ci-checks-release で消した） |
+| 7 | カバレッジの下限（`verifyCoverage`） | JaCoCo。行 80%・分岐 70% を下回ったら失敗（画面の `@vitest/coverage-v8` の下限は 5 の段で判定する）。バックエンドは全体の合計に加えて、すべてのパッケージごとにも同じ下限を当てる（外すパッケージは無い。前の一覧 `packagesJudgedByTotal` は Intent 261108-ci-checks-release で消した） |
 | 8 | 安全の検査（`verifySecurity`） | SpotBugs＋FindSecBugs（重大度 High と、SQL インジェクション系（パターン名が `SQL_` で始まる）・予測できる乱数（`PREDICTABLE_RANDOM`）・メールのヘッダーへの差し込み（`SMTP_HEADER_INJECTION`）の指摘は priority によらず失敗。誤検知は `backend/config/spotbugs-exclude.xml` に理由を書いて外す）、OSV-Scanner（下の判定）、Gitleaks（リポジトリの履歴全体） |
 | 9 | 成果物と量の確認（`verifyArtifact`） | 画面を同梱した実行可能 WAR（`backend/build/libs/mastersmith.war`）、WAR の中の DSL の JSON Schema と正本の一致、WAR の中の素材（アイコン・favicon）と `frontend/public/` の一致（`verifyFaviconInWar`）、初回の読み込みの JavaScript の量（500KB を超えたら警告だけ） |
 
 メールのテストはコンテナを使いません。テスト用の SMTP の受け手を JVM の中で起動し、TLS の証明書はテストの実行のたびに JDK の `keytool` で一時のディレクトリに作ります（リポジトリに置かない）。そのため、コンテナの実行環境が無くても飛ばされません（飛ばされうるのは対象DB のテストだけです）。
 
-画面の単体テストには、時間を測って目標を超えたら失敗にするものが2つあります。どちらも目標を延ばしません。画面のテストは `verify` の中でカバレッジなし（5 の段）とカバレッジつき（7 の段の `frontendCoverage`）の2回流れ、どちらでも判定します。失敗したときは、各回の値・Node の版・CPU が出力に出ます。
+画面の単体テストには、時間を測って目標を超えたら失敗にするものが2つあります。どちらも目標を延ばしません。画面のテストは `verify`・`verifyQuick` の中でカバレッジつき（5 の段の `frontendCoverage`）の1回だけ流れ、そこで判定します（カバレッジの計測で遅くなる側で判定するので、計測なしより厳しい）。前はカバレッジなしの回（`frontendTest`）と2回流していましたが、同じテストを流すだけで確かめが増えないため、2巡目のリファクタリング（2026-12-16、依頼者の決定）で外しました。失敗したときは、各回の値・Node の版・CPU が出力に出ます。
 
 - `frontend/src/shared/format/timeZone/conversionPerformance.test.ts`: 時点の書式（`formatInstant`）1万回を5回測り、中央値で合計 500 ミリ秒・1回あたり平均 0.05 ミリ秒以内。
 - `frontend/src/features/preferences/TimeZoneOptionsPerformance.test.ts`: 表示のタイムゾーンの選択肢（ブラウザが答えるすべての名前と時差）の組み立てを、毎回新しい名前の配列で5回測り、中央値で 100 ミリ秒以内。Node は `Temporal` を持つため、テストでは `Temporal` の道を測ります（`Temporal` を持たないブラウザの `Intl` の道の結果が同じことは `offsetLabel.test.ts` が確かめます）。
@@ -40,7 +40,7 @@
   - Intent の最後の Build and Test（`:backend:cleanTest :backend:cleanIntegrationTest` を付けて流し、テストの件数とカバレッジの実測を記録する）
   - リリースの前（`develop` から `main` への取り込みの前）
   - Dependabot の知らせ（依存の版と lockfile の更新）の取り込みの前
-- **`./gradlew verifyQuick`**: 上の場面以外の Bolt の統合の前に流します。`verify` と同じ段の表と順から、3つのタスクを外し、JaCoCo の報告を単体テストだけの参考値に置き換えたものです。外した結合テストとバックエンドのカバレッジの下限は、次の全件の `verify` と CI（統合の後の再確認）で確かめます。
+- **`./gradlew verifyQuick`**: 上の場面以外の Bolt の統合の前に流します。`verify` と同じ段の表と順から、2つのタスク（結合テストとバックエンドのカバレッジの下限の判定）を外し、JaCoCo の報告を単体テストだけの参考値に置き換えたものです。外した結合テストとバックエンドのカバレッジの下限は、次の全件の `verify` と CI（統合の後の再確認）で確かめます。
 
 ```bash
 ./gradlew verifyQuick                              # 結合テストを流さない
@@ -55,15 +55,14 @@
 | 3 ライセンス | `frontendLicenseCheck`・`frontendSvgCheck` | ○ | ○ |
 | 4 ビルド | `compileJava`・`compileTestJava`・`frontendTypecheck`・`perfToolTypecheck`・`frontendBuild`・`frontendDistCheck` | ○ | ○ |
 | 5 単体テスト | `:backend:test`（`*Test`） | ○ | ○ |
-| 5 単体テスト | `frontendTest`（計測なし） | ○ | 外す |
+| 5 単体テスト | `frontendCoverage`（画面のテスト。計測つき・下限の判定） | ○ | ○ |
 | 6 結合テスト | `:backend:integrationTest`（`*IT`） | ○ 全件（`-PitForks=N` で並べられる。CI も並べる） | 外す。`-PitTests=…` を付けたときだけ当たる IT を流す |
 | 7 カバレッジ | `jacocoTestReport` | ○（単体＋結合の記録） | `jacocoQuickReport` に置き換える（単体テストだけの参考値。下の「参考値の読み方」） |
 | 7 カバレッジ | `jacocoTestCoverageVerification` | ○ | 外す |
-| 7 カバレッジ | `frontendCoverage`（計測つき・下限の判定） | ○ | ○ |
 | 8 セキュリティ | `spotbugsGate`・`osvScan`・`gitleaksScan`・`perfEvidenceScan` | ○ | ○ |
 | 9 成果物 | `bootWar`・`verifyDslSchemaInWar`・`verifyFaviconInWar`・`frontendBundleSize` | ○ | ○ |
 
-- `verifyQuick` の画面のテストは、計測つきの `frontendCoverage` の1回だけです。画面のカバレッジの下限（行 80%・分岐 70%）は `verifyQuick` でも判定し、下回れば失敗します。
+- 画面のテストは、どちらの入口でも計測つきの `frontendCoverage` の1回だけです。画面のカバレッジの下限（行 80%・分岐 70%）は `verifyQuick` でも判定し、下回れば失敗します。
 - 1つのタスクが失敗したら後ろの段を流さないのは `verify` と同じです。どちらの入口でも、WAR（`backend/build/libs/mastersmith.war`）は 9 の段で作られます。
 - タスクの一覧と順は `./gradlew verifyQuick --dry-run` で確かめられます。`node scripts/verify-graph-check.mjs` は、`verify` の一覧が変わっていないこと、`verifyQuick` の一覧と順、下の `-P` の誤りの扱いを `--dry-run` だけで確かめます（テストは流しません）。
 - この台本は、検査の入口（`build.gradle.kts`・`backend/build.gradle.kts` の段やタスク）を変えたときに手で流す回帰の確かめです。`verify` にも CI にも入っていません（台本そのものは、ほかの `scripts/` の台本と同じくライセンスヘッダー・書式・リンタの検査の対象です。下の「道具の採用の理由と、台本の扱い」）。
@@ -376,6 +375,7 @@ WAR をビルドし、一時ディレクトリの内部DBで起動して、`fron
 - 組ごとに、ログインの画面から初期管理者でログインし、サイドバーの「利用者の管理」から開きます。組のテーマと文字の大きさは 060 と同じくログインと復元の本物の応答を書き換えて当てます（`loginPreferences.ts`）。
 - 管理の API（`/api/admin` ちょうどと `/api/admin/` の下）は、ページごとに1つの差し替えの口（`frontend/e2e/support/adminApiRoute.ts`）で受けます。一覧の GET と止める操作の POST は見本（`frontend/e2e/support/userAdminFixtures.ts`。2語の氏名・長いメールアドレス・ロック中・利用停止・管理者・「あなた」の行）で返し、見本の無い GET は本物へ通さず通信の失敗で返し、GET 以外で見本の無い要求は打ち切って記録します。組の終わりに、口が受けた件数が 1 以上で、打ち切った要求が 0 件であることを確かめます（内部DB と Mailpit に書きません）。
 - 差し替えた失敗（409・通信の失敗）に Chrome が出す「Failed to load resource:」の表示は、位置の URL が管理の API の道のものだけを 120 の中で数えて引きます（共有の `support/pageProblems.ts` は変えません）。CSP の違反とほかの問題は失敗にします。既知の違反はありません。
+- 確かめの Modal と氏名・言語の入力の Modal を Escape と閉じるボタンで開き直し、フォーカスが開いた元へ戻ること（FR1.3）を確かめるのは、既定の組（light・md・blue・既定の幅）と 360px の悪い側の組だけです。フォーカスの戻しは JS の振る舞いで、テーマと文字の大きさでは変わらないためです（2巡目のリファクタリング、2026-12-16、依頼者の決定）。axe・はみ出し・メニューの収まり・Modal を開いた状態の axe・取り消しの後のフォーカスの戻りは、すべての組で確かめます。
 - 一覧と次のページの時間（目標は一覧 2 秒・次のページ 1.5 秒）は、既定の1組（light・md・blue・既定の幅）だけで5回ずつ測り、注記と添付 `user-admin-screen-ms` に記録するだけで、失敗にはしません（本番での判定は配備先が決まった後）。一覧は本物の一覧の API を差し替えの口を通して読む時間（口の上乗せを含む）、次のページは見本の応答での描画の時間（API の時間を含まない）です。
 - 120 だけを流すときも Mailpit と見本の PG の起動が要ります（`./gradlew e2eTest -Pe2e.files=e2e/120-user-admin-accessibility.e2e.ts`）。
 

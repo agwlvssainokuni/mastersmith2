@@ -23,7 +23,6 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -32,6 +31,7 @@ import static org.mockito.Mockito.when;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import cherry.mastersmith.access.domain.AccessDeniedReason;
+import cherry.mastersmith.access.domain.AccessEventType;
 import cherry.mastersmith.access.domain.AdminAccessDeniedEvent;
 import cherry.mastersmith.audit.domain.AuditEvent;
 import cherry.mastersmith.audit.domain.AuditEventFactory;
@@ -44,6 +44,7 @@ import cherry.mastersmith.auth.domain.ClientInfo;
 import cherry.mastersmith.auth.domain.LoginFailureReason;
 import cherry.mastersmith.businessdata.domain.AuditDetailBuilder;
 import cherry.mastersmith.businessdata.domain.BusinessDataAuditReason;
+import cherry.mastersmith.businessdata.domain.BusinessDataAuditResult;
 import cherry.mastersmith.businessdata.domain.BusinessDataChangedEvent;
 import cherry.mastersmith.businessdata.domain.WriteOperation;
 import cherry.mastersmith.businessdata.domain.WriteOrigin;
@@ -97,8 +98,12 @@ import org.springframework.transaction.event.TransactionalEventListener;
  *
  * <p>段4（テストの見直し）で、出来事の種類ごとに分かれていた4つのクラス（もとの {@code AuditDslEventListenerTest}・
  * {@code AuditGroupEventListenerTest}・{@code AuditRoleEventListenerTest}・{@code AuditBusinessDataEventListenerTest}）を、このクラスの
- * 組（{@link Dsl}・{@link Group}・{@link Role}・{@link GroupAndRole}・{@link BusinessData}）にまとめた。受け手の宣言の確かめ
+ * 組（{@link Dsl}・{@link Group}・{@link Role}・{@code GroupAndRole}・{@link BusinessData}）にまとめた。受け手の宣言の確かめ
  * （{@link #receivesAfterCommit}）は、3つのクラスの写しをメソッドの一覧の表にした。
+ *
+ * <p>2巡目 段4（2026-12-16、依頼者の決定）で、組み立てに失敗したときの ERROR を種類と例外のクラスの名前だけにしたため、出来事の種類
+ * ごとに分かれていた組み立ての失敗の確かめ（出来事が無い・写し取りが受け付けない形）を、受け取りの口を引数の組にした組
+ * {@link BuildFailure} の2つの表に書き換え、組 {@code GroupAndRole} を無くした。
  */
 class AuditEventListenerTest {
 
@@ -297,35 +302,6 @@ class AuditEventListenerTest {
         }
     }
 
-    @Test
-    @DisplayName("a null event of either path is contained and the repository is never called")
-    void nullEventIsContained() {
-        elapsedMillis(1);
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            assertThatCode(() -> listener().onAuthenticationEvent(null)).doesNotThrowAnyException();
-            assertThatCode(() -> listener().onAdminAccessDeniedEvent(null)).doesNotThrowAnyException();
-
-            assertThat(logs.list())
-                    .hasSize(2)
-                    .allSatisfy(event -> assertThat(event.getLevel()).isEqualTo(Level.ERROR));
-            // 組み立てに失敗したため項目の値は取れないが、キーは欠かさず出す。
-            assertThat(keyValues(logs.list().getFirst()))
-                    .containsKeys(
-                            "auditEventType",
-                            "result",
-                            "occurredAt",
-                            "enteredEmail",
-                            "failureReason",
-                            "sourceIp",
-                            "userAgent",
-                            "requestPath",
-                            "auditTraceId",
-                            "exceptionType");
-        }
-        verifyNoInteractions(recorder);
-    }
-
     private static PasswordChangedEvent passwordChanged() {
         return PasswordChangedEvent.succeeded(
                 21, OCCURRED_AT, new RequestOrigin("192.0.2.30", "Mozilla/5.0", "trace-0030"));
@@ -408,24 +384,6 @@ class AuditEventListenerTest {
     }
 
     @Test
-    @DisplayName("a null password change event is contained and logs every key including the targets")
-    void nullPasswordChangedEventIsContained() {
-        elapsedMillis(1);
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            assertThatCode(() -> listener().onPasswordChangedEvent(null)).doesNotThrowAnyException();
-
-            assertThat(logs.list()).singleElement().satisfies(event -> {
-                assertThat(event.getLevel()).isEqualTo(Level.ERROR);
-                assertThat(keyValues(event))
-                        .containsKeys(
-                                "auditEventType", "actorUserId", "targetUserId", "targetInvitationId", "exceptionType");
-            });
-        }
-        verifyNoInteractions(recorder);
-    }
-
-    @Test
     @DisplayName("the error fields of the existing events carry no target keys")
     void existingEventsCarryNoTargetKeys() {
         elapsedMillis(1);
@@ -437,41 +395,6 @@ class AuditEventListenerTest {
             assertThat(keyValues(logs.list().getFirst()))
                     .doesNotContainKeys("targetUserId", "targetInvitationId", "actorUserId");
         }
-    }
-
-    @Test
-    @DisplayName("an event whose audit record cannot be built still logs the fields it carries")
-    void unbuildableEventsLogTheirFields() {
-        // 組み立ての部品が受け付けない形の出来事（必須の値が無い）を作り、組み立てに失敗した経路の項目の作り方を確かめる。
-        AuthenticationEvent authentication = mock(AuthenticationEvent.class);
-        when(authentication.enteredEmail()).thenReturn(EMAIL);
-        when(authentication.sourceIp()).thenReturn("192.0.2.40");
-        AdminAccessDeniedEvent denied = mock(AdminAccessDeniedEvent.class);
-        when(denied.requestPath()).thenReturn("/api/admin/check");
-        PasswordChangedEvent password = mock(PasswordChangedEvent.class);
-        when(password.userId()).thenReturn(21L);
-        when(password.sourceIp()).thenReturn("192.0.2.41");
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            listener().onAuthenticationEvent(authentication);
-            listener().onAdminAccessDeniedEvent(denied);
-            listener().onPasswordChangedEvent(password);
-
-            assertThat(logs.list())
-                    .hasSize(3)
-                    .allSatisfy(event -> assertThat(event.getLevel()).isEqualTo(Level.ERROR));
-            assertThat(keyValues(logs.list().get(0)))
-                    .containsEntry("enteredEmail", EMAIL)
-                    .containsEntry("sourceIp", "192.0.2.40");
-            assertThat(keyValues(logs.list().get(1))).containsEntry("requestPath", "/api/admin/check");
-            assertThat(keyValues(logs.list().get(2)))
-                    .containsEntry("auditEventType", "PASSWORD_CHANGED")
-                    .containsEntry("actorUserId", "21")
-                    .containsEntry("targetUserId", "21")
-                    .containsEntry("sourceIp", "192.0.2.41")
-                    .containsEntry("enteredEmail", "null");
-        }
-        verifyNoInteractions(recorder);
     }
 
     private static final RequestOrigin INVITE_ORIGIN = new RequestOrigin("192.0.2.50", "Agent/2", "trace-0050");
@@ -558,35 +481,6 @@ class AuditEventListenerTest {
     }
 
     @Test
-    @DisplayName("null invitation events are contained and logged with the type and no target")
-    void nullInvitationEventsAreContained() {
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            AuditEventListener listener = listener();
-            assertThatCode(() -> {
-                        listener.onInvitationIssuedEvent(null);
-                        listener.onInvitationResentEvent(null);
-                        listener.onInvitationCancelledEvent(null);
-                        listener.onRegistrationCompletedEvent(null);
-                        listener.onRegistrationFailedEvent(null);
-                    })
-                    .doesNotThrowAnyException();
-
-            assertThat(logs.list())
-                    .hasSize(5)
-                    .allSatisfy(error -> assertThat(keyValues(error)).containsEntry("targetInvitationId", "null"));
-            assertThat(logs.list())
-                    .extracting(error -> keyValues(error).get("auditEventType"))
-                    .containsExactly(
-                            "INVITATION_ISSUED",
-                            "INVITATION_RESENT",
-                            "INVITATION_CANCELLED",
-                            "REGISTRATION_COMPLETED",
-                            "REGISTRATION_FAILED");
-        }
-        verifyNoInteractions(recorder);
-    }
-
-    @Test
     @DisplayName("a user admin event is appended exactly once with the actor, the target and the reason (U3 B4)")
     void userAdminEventIsAppendedOnce() {
         elapsedMillis(1);
@@ -620,111 +514,17 @@ class AuditEventListenerTest {
 
         try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
             assertThatCode(() -> listener().onUserAdminAuditEvent(event)).doesNotThrowAnyException();
-            assertThatCode(() -> listener().onUserAdminAuditEvent(null)).doesNotThrowAnyException();
 
             assertThat(logs.list())
-                    .hasSize(2)
-                    .allSatisfy(logged -> assertThat(logged.getLevel()).isEqualTo(Level.ERROR));
+                    .singleElement()
+                    .satisfies(logged -> assertThat(logged.getLevel()).isEqualTo(Level.ERROR));
             Map<String, String> fields = keyValues(logs.list().getFirst());
             assertThat(fields)
                     .containsEntry("auditEventType", "USER_ADMIN_GRANTED")
                     .containsEntry("actorUserId", "3")
                     .containsEntry("targetUserId", "44")
                     .containsEntry("enteredEmail", "null");
-            assertThat(keyValues(logs.list().get(1))).containsEntry("actorUserId", "null");
         }
-    }
-
-    @Test
-    @DisplayName("a user admin event whose audit record cannot be built logs the actor and target it carries (U3 B4)")
-    void unbuildableUserAdminEventLogsItsFields() {
-        // 組み立ての部品が受け付けない形の出来事（操作の区分が無い）を作り、組み立てに失敗した経路の項目の作り方を確かめる
-        // （コード生成のレビューの R-03。出来事の側の確かめで本番では起きない経路）。
-        UserAdminAuditEvent event = mock(UserAdminAuditEvent.class);
-        when(event.actorUserId()).thenReturn(3L);
-        when(event.targetUserId()).thenReturn(44L);
-        when(event.failure()).thenReturn(UserAdminAuditFailure.NOT_ADMIN);
-        when(event.occurredAt()).thenReturn(OCCURRED_AT);
-        when(event.sourceIp()).thenReturn("192.0.2.61");
-        when(event.userAgent()).thenReturn("Agent/61");
-        when(event.traceId()).thenReturn("trace-0061");
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            assertThatCode(() -> listener().onUserAdminAuditEvent(event)).doesNotThrowAnyException();
-
-            assertThat(logs.list()).singleElement().satisfies(error -> {
-                assertThat(error.getLevel()).isEqualTo(Level.ERROR);
-                assertThat(error.getMessage()).isEqualTo(AuditEventListener.FAILURE_MESSAGE);
-                assertThat(keyValues(error))
-                        .containsEntry("actorUserId", "3")
-                        .containsEntry("targetUserId", "44")
-                        .containsEntry("targetInvitationId", "null")
-                        .containsEntry("failureReason", "NOT_ADMIN")
-                        .containsEntry("sourceIp", "192.0.2.61")
-                        .containsEntry("auditTraceId", "trace-0061")
-                        .containsEntry("enteredEmail", "null")
-                        .doesNotContainKeys("dslHash", "dslSource", "rejectionKind");
-            });
-        }
-        verifyNoInteractions(recorder);
-    }
-
-    @Test
-    @DisplayName("unbuildable failed user-admin event logs audit event type, result and failure reason as audit values")
-    void unbuildableFailedUserAdminEventLogsAuditValues() {
-        // 組み立ての部品が受け付けない形の出来事（日時が無い）で組み立てを失敗させ、操作の区分を持つ出来事の ERROR の項目が、
-        // 組み立てに成功したときと同じ値の形（監査の種類・結果・理由）になることを確かめる。
-        UserAdminAuditEvent event = mock(UserAdminAuditEvent.class);
-        when(event.operation()).thenReturn(AdminOperation.SUSPEND);
-        when(event.succeeded()).thenReturn(false);
-        when(event.failure()).thenReturn(UserAdminAuditFailure.LAST_ACTIVE_ADMIN);
-        when(event.actorUserId()).thenReturn(3L);
-        when(event.targetUserId()).thenReturn(44L);
-        when(event.sourceIp()).thenReturn("192.0.2.62");
-        when(event.userAgent()).thenReturn("Agent/62");
-        when(event.traceId()).thenReturn("trace-0062");
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            assertThatCode(() -> listener().onUserAdminAuditEvent(event)).doesNotThrowAnyException();
-
-            assertThat(logs.list()).singleElement().satisfies(error -> {
-                assertThat(error.getLevel()).isEqualTo(Level.ERROR);
-                assertThat(error.getMessage()).isEqualTo(AuditEventListener.FAILURE_MESSAGE);
-                Map<String, Object> values = keyValueObjects(error);
-                assertThat(values.get("auditEventType")).isEqualTo(AuditEventType.USER_SUSPENDED);
-                assertThat(values.get("result")).isEqualTo(AuditResult.FAILURE);
-                assertThat(values.get("failureReason")).isEqualTo(AuditFailureReason.LAST_ACTIVE_ADMIN);
-                assertThat(values)
-                        .containsEntry("actorUserId", 3L)
-                        .containsEntry("targetUserId", 44L)
-                        .containsEntry("enteredEmail", null)
-                        .doesNotContainKeys("dslHash", "dslSource", "rejectionKind");
-            });
-        }
-        verifyNoInteractions(recorder);
-    }
-
-    @Test
-    @DisplayName("unbuildable succeeded user-admin event logs audit event type and SUCCESS without failure reason")
-    void unbuildableSucceededUserAdminEventLogsAuditValues() {
-        UserAdminAuditEvent event = mock(UserAdminAuditEvent.class);
-        when(event.operation()).thenReturn(AdminOperation.RESET_LOGIN_FAILURES);
-        when(event.succeeded()).thenReturn(true);
-        when(event.actorUserId()).thenReturn(3L);
-        when(event.targetUserId()).thenReturn(45L);
-        when(event.sourceIp()).thenReturn("192.0.2.63");
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            assertThatCode(() -> listener().onUserAdminAuditEvent(event)).doesNotThrowAnyException();
-
-            assertThat(logs.list()).singleElement().satisfies(error -> {
-                Map<String, Object> values = keyValueObjects(error);
-                assertThat(values.get("auditEventType")).isEqualTo(AuditEventType.LOGIN_FAILURES_RESET);
-                assertThat(values.get("result")).isEqualTo(AuditResult.SUCCESS);
-                assertThat(values).containsEntry("failureReason", null);
-            });
-        }
-        verifyNoInteractions(recorder);
     }
 
     // ---- 初期管理者の作成と救済（Intent 261004-safety-carryover の FR1.5・FR1.8） ----
@@ -785,30 +585,6 @@ class AuditEventListenerTest {
                     .containsEntry("targetUserId", "12");
         }
         verify(recorder, times(2)).record(any(AuditEvent.class));
-    }
-
-    @Test
-    @DisplayName("null initial admin events are contained and logged with only the type and the target user")
-    void nullInitialAdminEventsAreContained() {
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            AuditEventListener listener = listener();
-            assertThatCode(() -> {
-                        listener.onInitialAdminCreated(null);
-                        listener.onInitialAdminRescued(null);
-                    })
-                    .doesNotThrowAnyException();
-
-            assertThat(logs.list()).hasSize(2).allSatisfy(error -> {
-                assertThat(error.getLevel()).isEqualTo(Level.ERROR);
-                assertThat(keyValues(error))
-                        .containsOnlyKeys("auditEventType", "targetUserId", "exceptionType")
-                        .containsEntry("targetUserId", "null");
-            });
-            assertThat(logs.list())
-                    .extracting(error -> keyValues(error).get("auditEventType"))
-                    .containsExactly("INITIAL_ADMIN_CREATED", "INITIAL_ADMIN_RESCUED");
-        }
-        verifyNoInteractions(recorder);
     }
 
     /** 受け手の宣言を確かめるメソッドの一覧（メソッドの名前と出来事の型）。 */
@@ -874,18 +650,6 @@ class AuditEventListenerTest {
                             .contains("dslSource=\"PASTE\"")
                             .contains("dslHash=\"" + "b".repeat(64) + "\"");
                 });
-            }
-        }
-
-        @Test
-        @DisplayName("an event that cannot be turned into an audit event still logs one error with the known fields")
-        void buildFailure() {
-            try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-                listener().onDslOperationEvent(null);
-
-                assertThat(logs.list())
-                        .singleElement()
-                        .satisfies(error -> assertThat(error.getLevel()).isEqualTo(Level.ERROR));
             }
         }
     }
@@ -974,35 +738,6 @@ class AuditEventListenerTest {
                                 .containsEntry("failureReason", AuditFailureReason.GROUP_NAME_DUPLICATE)
                                 .doesNotContainKeys("targetGroupId", "targetRoleId", "targetUserId")
                                 .containsEntry("detail", "{\"name\":\"Sales\"}"));
-            }
-        }
-
-        @Test
-        @DisplayName("a rejected event whose detail is too long logs the failure reason and no member target")
-        void tooLongDetailOfRejectedEventFallsBackToEventFields() {
-            String longName = "a".repeat(AuditEvent.MAX_DETAIL_LENGTH);
-
-            try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-                timedListener()
-                        .onGroupAuditEvent(GroupAuditEvent.failed(
-                                GroupOperation.DELETE,
-                                1L,
-                                70L,
-                                null,
-                                GroupAuditFailure.GROUP_IN_USE,
-                                new GroupAuditDetail.InUse(longName, 2, 0),
-                                NOW,
-                                ORIGIN));
-
-                verify(recorder, never()).record(any());
-                assertThat(logs.list())
-                        .singleElement()
-                        .satisfies(error -> assertThat(keyValueObjects(error))
-                                .containsEntry("auditEventType", AuditEventType.GROUP_DELETED)
-                                .containsEntry("result", AuditResult.FAILURE)
-                                .containsEntry("failureReason", AuditFailureReason.GROUP_IN_USE)
-                                .containsEntry("targetGroupId", 70L)
-                                .doesNotContainKeys("targetUserId", "targetRoleId"));
             }
         }
     }
@@ -1114,98 +849,6 @@ class AuditEventListenerTest {
         }
     }
 
-    /**
-     * グループとロールで同じ形の受け取り（出来事が無い・detail が長すぎる）。段4で、2つのクラスが同じ形で持っていた確かめを、受け取りの
-     * 口と期待の項目を引数の組にした表にした。
-     */
-    @Nested
-    class GroupAndRole {
-
-        static Stream<Arguments> missingEvents() {
-            return Stream.of(
-                    arguments("group", (Consumer<AuditEventListener>) listener -> listener.onGroupAuditEvent(null)),
-                    arguments("role", (Consumer<AuditEventListener>) listener -> listener.onRoleAuditEvent(null)));
-        }
-
-        @ParameterizedTest(name = "{0}")
-        @MethodSource("missingEvents")
-        @DisplayName("a missing event is absorbed and logged once with empty fields, nothing is appended")
-        void missingEventIsLoggedWithEmptyFields(String name, Consumer<AuditEventListener> receive) {
-            try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-                assertThatCode(() -> receive.accept(timedListener())).doesNotThrowAnyException();
-
-                verify(recorder, never()).record(any());
-                assertThat(logs.list()).singleElement().satisfies(error -> {
-                    assertThat(error.getLevel()).isEqualTo(Level.ERROR);
-                    assertThat(keyValueObjects(error))
-                            .containsEntry("actorUserId", null)
-                            .containsEntry("auditEventType", null)
-                            .doesNotContainKeys("targetGroupId", "targetRoleId", "targetUserId", "detail");
-                });
-            }
-        }
-
-        /** 受け取りの口・出来事の種類と対象（期待の項目）・載せない対象のキー。 */
-        static Stream<Arguments> tooLongDetails() {
-            String longName = "あ".repeat(AuditEvent.MAX_DETAIL_LENGTH);
-            return Stream.of(
-                    arguments(
-                            "group member event",
-                            (Consumer<AuditEventListener>)
-                                    listener -> listener.onGroupAuditEvent(GroupAuditEvent.succeeded(
-                                            GroupOperation.REMOVE_MEMBER,
-                                            1L,
-                                            70L,
-                                            80L,
-                                            new GroupAuditDetail.Membership(longName),
-                                            Group.NOW,
-                                            Group.ORIGIN)),
-                            Map.<String, Object>of(
-                                    "auditEventType",
-                                    AuditEventType.GROUP_MEMBER_REMOVED,
-                                    "targetUserId",
-                                    80L,
-                                    "targetGroupId",
-                                    70L),
-                            List.of("targetRoleId")),
-                    arguments(
-                            "role event (B3 hand-over)",
-                            (Consumer<AuditEventListener>)
-                                    listener -> listener.onRoleAuditEvent(RoleAuditEvent.succeeded(
-                                            RoleOperation.DELETE,
-                                            1L,
-                                            51L,
-                                            new RoleAuditDetail.Name(longName),
-                                            Role.NOW,
-                                            Role.ORIGIN)),
-                            Map.<String, Object>of("auditEventType", AuditEventType.ROLE_DELETED, "targetRoleId", 51L),
-                            List.of("targetGroupId", "targetUserId")));
-        }
-
-        @ParameterizedTest(name = "{0}")
-        @MethodSource("tooLongDetails")
-        @DisplayName("an event whose detail is too long is not appended and the log carries the event's own fields")
-        void tooLongDetailFallsBackToEventFields(
-                String name, Consumer<AuditEventListener> receive, Map<String, Object> targets, List<String> absent) {
-            try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-                assertThatCode(() -> receive.accept(timedListener())).doesNotThrowAnyException();
-
-                verify(recorder, never()).record(any());
-                assertThat(logs.list()).singleElement().satisfies(error -> {
-                    assertThat(error.getLevel()).isEqualTo(Level.ERROR);
-                    assertThat(keyValueObjects(error))
-                            .containsAllEntriesOf(targets)
-                            .containsEntry("result", AuditResult.SUCCESS)
-                            .containsEntry("actorUserId", 1L)
-                            .containsEntry("exceptionType", IllegalArgumentException.class.getName())
-                            .doesNotContainKeys(absent.toArray(String[]::new));
-                    assertThat((String) keyValueObjects(error).get("detail"))
-                            .hasSizeGreaterThan(AuditEvent.MAX_DETAIL_LENGTH);
-                });
-            }
-        }
-    }
-
     /** 業務データの操作の出来事の受け取り（Intent 261016-business-data-views の U2、BR11.1・BR11.5・BR11.6、NFR8.4）。値はすべて架空。 */
     @Nested
     class BusinessData {
@@ -1284,20 +927,280 @@ class AuditEventListenerTest {
                 });
             }
         }
+    }
 
-        @Test
-        @DisplayName("a missing event is absorbed and logged once with empty fields, nothing is appended")
-        void missingEvent() {
+    /**
+     * 組み立ての失敗（2巡目 段4、2026-12-16 の依頼者の決定）。組み立てに失敗したときの ERROR は、どの受け取りの口でも、決まった文で
+     * 種類（{@code auditEventType}）と例外のクラスの名前（{@code exceptionType}）だけを載せ、出来事の値を出さず、追記しない。原因を
+     * 載せるかは書き込みの失敗と同じ（業務データだけ載せない。BR11.5）。project.md の Mandated（監査に関わる変更には失敗の場合のテストを
+     * 含める）の確かめで、受け取りの口ごとに同じ処理を通ることを表で確かめる。
+     */
+    @Nested
+    class BuildFailure {
+
+        /** 受け取りの口・期待の種類・原因を載せるか（出来事は null）。 */
+        static Stream<Arguments> missingEvents() {
+            return Stream.of(
+                    missing("authentication", listener -> listener.onAuthenticationEvent(null), null, true),
+                    missing("access denied", listener -> listener.onAdminAccessDeniedEvent(null), null, true),
+                    missing("dsl", listener -> listener.onDslOperationEvent(null), null, true),
+                    missing(
+                            "password change",
+                            listener -> listener.onPasswordChangedEvent(null),
+                            AuditEventType.PASSWORD_CHANGED,
+                            true),
+                    missing(
+                            "invitation issued",
+                            listener -> listener.onInvitationIssuedEvent(null),
+                            AuditEventType.INVITATION_ISSUED,
+                            true),
+                    missing(
+                            "invitation resent",
+                            listener -> listener.onInvitationResentEvent(null),
+                            AuditEventType.INVITATION_RESENT,
+                            true),
+                    missing(
+                            "invitation cancelled",
+                            listener -> listener.onInvitationCancelledEvent(null),
+                            AuditEventType.INVITATION_CANCELLED,
+                            true),
+                    missing(
+                            "registration completed",
+                            listener -> listener.onRegistrationCompletedEvent(null),
+                            AuditEventType.REGISTRATION_COMPLETED,
+                            true),
+                    missing(
+                            "registration failed",
+                            listener -> listener.onRegistrationFailedEvent(null),
+                            AuditEventType.REGISTRATION_FAILED,
+                            true),
+                    missing("user admin", listener -> listener.onUserAdminAuditEvent(null), null, true),
+                    missing("group", listener -> listener.onGroupAuditEvent(null), null, true),
+                    missing("role", listener -> listener.onRoleAuditEvent(null), null, true),
+                    missing("business data", listener -> listener.onBusinessDataChanged(null), null, false),
+                    missing(
+                            "initial admin created",
+                            listener -> listener.onInitialAdminCreated(null),
+                            AuditEventType.INITIAL_ADMIN_CREATED,
+                            true),
+                    missing(
+                            "initial admin rescued",
+                            listener -> listener.onInitialAdminRescued(null),
+                            AuditEventType.INITIAL_ADMIN_RESCUED,
+                            true));
+        }
+
+        private static Arguments missing(
+                String name, Consumer<AuditEventListener> receive, AuditEventType eventType, boolean withCause) {
+            return arguments(name, receive, eventType, withCause);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @MethodSource("missingEvents")
+        @DisplayName("a missing event is absorbed and logged once with only the event type and the exception type")
+        void missingEvent(
+                String name, Consumer<AuditEventListener> receive, AuditEventType eventType, boolean withCause) {
+            assertBuildFailure(receive, eventType, NullPointerException.class, withCause, List.of());
+        }
+
+        /** 受け取りの口・期待の種類・例外・原因を載せるか・ログに出ない出来事の値（写し取りが受け付けない形の出来事）。 */
+        static Stream<Arguments> unbuildableEvents() {
+            String groupName = "部署名-" + "あ".repeat(AuditEvent.MAX_DETAIL_LENGTH);
+            String roleName = "ロール名-" + "あ".repeat(AuditEvent.MAX_DETAIL_LENGTH);
+            return Stream.of(
+                    arguments(
+                            "authentication without the time",
+                            (Consumer<AuditEventListener>)
+                                    listener -> listener.onAuthenticationEvent(unbuildableAuthentication()),
+                            AuthenticationEventType.LOGIN_FAILED,
+                            NullPointerException.class,
+                            true,
+                            List.of(EMAIL, "192.0.2.40", "trace-0040")),
+                    arguments(
+                            "access denied without the time",
+                            (Consumer<AuditEventListener>)
+                                    listener -> listener.onAdminAccessDeniedEvent(unbuildableAccessDenied()),
+                            AccessEventType.ACCESS_DENIED,
+                            NullPointerException.class,
+                            true,
+                            List.of(EMAIL, "/api/admin/check", "192.0.2.42")),
+                    arguments(
+                            "dsl without the time",
+                            (Consumer<AuditEventListener>) listener -> listener.onDslOperationEvent(unbuildableDsl()),
+                            DslOperationType.DSL_APPLIED,
+                            NullPointerException.class,
+                            true,
+                            List.of("b".repeat(64), "192.0.2.9")),
+                    arguments(
+                            "password change without the time",
+                            (Consumer<AuditEventListener>)
+                                    listener -> listener.onPasswordChangedEvent(unbuildablePasswordChange()),
+                            AuditEventType.PASSWORD_CHANGED,
+                            NullPointerException.class,
+                            true,
+                            List.of("192.0.2.41", "trace-0041")),
+                    arguments(
+                            "user admin without the time",
+                            (Consumer<AuditEventListener>)
+                                    listener -> listener.onUserAdminAuditEvent(unbuildableUserAdmin()),
+                            AuditEventType.USER_SUSPENDED,
+                            NullPointerException.class,
+                            true,
+                            List.of("192.0.2.62", "Agent/62", "trace-0062")),
+                    arguments(
+                            "group event whose detail is too long",
+                            (Consumer<AuditEventListener>)
+                                    listener -> listener.onGroupAuditEvent(GroupAuditEvent.succeeded(
+                                            GroupOperation.REMOVE_MEMBER,
+                                            1L,
+                                            70L,
+                                            80L,
+                                            new GroupAuditDetail.Membership(groupName),
+                                            Group.NOW,
+                                            Group.ORIGIN)),
+                            AuditEventType.GROUP_MEMBER_REMOVED,
+                            IllegalArgumentException.class,
+                            true,
+                            List.of("部署名-", "192.0.2.95", "trace-0095")),
+                    arguments(
+                            "role event whose detail is too long",
+                            (Consumer<AuditEventListener>)
+                                    listener -> listener.onRoleAuditEvent(RoleAuditEvent.succeeded(
+                                            RoleOperation.DELETE,
+                                            1L,
+                                            51L,
+                                            new RoleAuditDetail.Name(roleName),
+                                            Role.NOW,
+                                            Role.ORIGIN)),
+                            AuditEventType.ROLE_DELETED,
+                            IllegalArgumentException.class,
+                            true,
+                            List.of("ロール名-", "192.0.2.96", "trace-0096")),
+                    arguments(
+                            "business data event whose detail is too long",
+                            (Consumer<AuditEventListener>)
+                                    listener -> listener.onBusinessDataChanged(unbuildableBusinessData()),
+                            AuditEventType.BUSINESS_ROW_UPDATED,
+                            IllegalArgumentException.class,
+                            false,
+                            List.of(BusinessData.KEY_VALUE, "192.0.2.41", "/api/tables/rows", "trace-0041")));
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @MethodSource("unbuildableEvents")
+        @DisplayName("an event that cannot be built is logged once with only its type and the exception type")
+        void unbuildableEvent(
+                String name,
+                Consumer<AuditEventListener> receive,
+                Object eventType,
+                Class<? extends RuntimeException> exception,
+                boolean withCause,
+                List<String> hiddenValues) {
+            assertBuildFailure(receive, eventType, exception, withCause, hiddenValues);
+        }
+
+        /**
+         * 組み立ての失敗を確かめる: 呼び手に例外を出さず、追記せず、決まった文の ERROR を1件だけ出し、項目は種類と例外のクラスの名前
+         * だけで、出来事の値は文にも項目にも出ない。原因は載せるときだけ付く。
+         */
+        private void assertBuildFailure(
+                Consumer<AuditEventListener> receive,
+                Object eventType,
+                Class<? extends RuntimeException> exception,
+                boolean withCause,
+                List<String> hiddenValues) {
             try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-                assertThatCode(() -> timedListener().onBusinessDataChanged(null))
-                        .doesNotThrowAnyException();
+                assertThatCode(() -> receive.accept(listener())).doesNotThrowAnyException();
 
-                verify(recorder, never()).record(any());
                 assertThat(logs.list()).singleElement().satisfies(error -> {
                     assertThat(error.getLevel()).isEqualTo(Level.ERROR);
-                    assertThat(error.getThrowableProxy()).isNull();
+                    assertThat(error.getMessage()).isEqualTo(AuditEventListener.FAILURE_MESSAGE);
+                    Map<String, Object> values = keyValueObjects(error);
+                    assertThat(values)
+                            .containsOnlyKeys("auditEventType", "exceptionType")
+                            .containsEntry("auditEventType", eventType)
+                            .containsEntry("exceptionType", exception.getName());
+                    assertThat(error.getThrowableProxy() != null).as("原因を載せるか").isEqualTo(withCause);
+                    String rendered = error.getFormattedMessage() + " " + values;
+                    assertThat(hiddenValues)
+                            .allSatisfy(hidden -> assertThat(rendered).doesNotContain(hidden));
                 });
             }
+            verifyNoInteractions(recorder);
+        }
+
+        /** 種類・メールアドレス・接続元を持ち、日時の無い認証の出来事（写し取りが受け付けない形）。 */
+        private static AuthenticationEvent unbuildableAuthentication() {
+            AuthenticationEvent event = mock(AuthenticationEvent.class);
+            when(event.eventType()).thenReturn(AuthenticationEventType.LOGIN_FAILED);
+            when(event.enteredEmail()).thenReturn(EMAIL);
+            when(event.failureReason()).thenReturn(LoginFailureReason.PASSWORD_MISMATCH);
+            when(event.sourceIp()).thenReturn("192.0.2.40");
+            when(event.traceId()).thenReturn("trace-0040");
+            return event;
+        }
+
+        /** 種類・メールアドレス・要求の道・接続元を持ち、日時と結果の無いアクセス拒否の出来事。 */
+        private static AdminAccessDeniedEvent unbuildableAccessDenied() {
+            AdminAccessDeniedEvent event = mock(AdminAccessDeniedEvent.class);
+            when(event.eventType()).thenReturn(AccessEventType.ACCESS_DENIED);
+            when(event.enteredEmail()).thenReturn(EMAIL);
+            when(event.requestPath()).thenReturn("/api/admin/check");
+            when(event.sourceIp()).thenReturn("192.0.2.42");
+            return event;
+        }
+
+        /** 種類・ハッシュ・取り込みの元・接続元を持ち、日時の無い DSL の操作の出来事。 */
+        private static DslOperationEvent unbuildableDsl() {
+            DslOperationEvent event = mock(DslOperationEvent.class);
+            when(event.type()).thenReturn(DslOperationType.DSL_APPLIED);
+            when(event.actorUserId()).thenReturn(5L);
+            when(event.dslHash()).thenReturn("b".repeat(64));
+            when(event.source()).thenReturn(DslSource.PASTE);
+            when(event.sourceIp()).thenReturn("192.0.2.9");
+            return event;
+        }
+
+        /** 利用者 ID・接続元を持ち、日時と結果の無いパスワードの変更の出来事。 */
+        private static PasswordChangedEvent unbuildablePasswordChange() {
+            PasswordChangedEvent event = mock(PasswordChangedEvent.class);
+            when(event.userId()).thenReturn(21L);
+            when(event.sourceIp()).thenReturn("192.0.2.41");
+            when(event.traceId()).thenReturn("trace-0041");
+            return event;
+        }
+
+        /** 操作の区分・実行者・対象・理由・接続元を持ち、日時の無い利用者の管理の操作の出来事。 */
+        private static UserAdminAuditEvent unbuildableUserAdmin() {
+            UserAdminAuditEvent event = mock(UserAdminAuditEvent.class);
+            when(event.operation()).thenReturn(AdminOperation.SUSPEND);
+            when(event.succeeded()).thenReturn(false);
+            when(event.failure()).thenReturn(UserAdminAuditFailure.LAST_ACTIVE_ADMIN);
+            when(event.actorUserId()).thenReturn(3L);
+            when(event.targetUserId()).thenReturn(44L);
+            when(event.sourceIp()).thenReturn("192.0.2.62");
+            when(event.userAgent()).thenReturn("Agent/62");
+            when(event.traceId()).thenReturn("trace-0062");
+            return event;
+        }
+
+        /** 主キーの値を含む detail が上限を超える業務データの操作の出来事（出来事は detail の長さを確かめない）。 */
+        private static BusinessDataChangedEvent unbuildableBusinessData() {
+            String detail = "{\"key\":{\"id\":\"" + BusinessData.KEY_VALUE + "x".repeat(AuditEvent.MAX_DETAIL_LENGTH)
+                    + "\"},\"keyTruncated\":false}";
+            return new BusinessDataChangedEvent(
+                    3L,
+                    7L,
+                    "sample",
+                    "item",
+                    WriteOperation.UPDATE,
+                    BusinessDataAuditResult.SUCCESS,
+                    null,
+                    detail,
+                    1,
+                    false,
+                    BusinessData.NOW,
+                    BusinessData.ORIGIN);
         }
     }
 }

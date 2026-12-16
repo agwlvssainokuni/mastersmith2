@@ -213,9 +213,10 @@ val frontendDistCheck =
         "dist の素材が public/ と同じで、index.html の favicon の指定が正しいことを確かめる。",
         "dist:check",
     ) { dependsOn(frontendBuild) }
-val frontendTest = npmScript("frontendTest", "画面のテスト（Vitest）を実行する。", "test") { dependsOn(vendorBuild) }
+// 画面のテストは、カバレッジを測る1回だけを流す（5 の段）。前は計測なしの回（frontendTest）と2回流していたが、同じテストを流すだけで
+// 確かめが増えないため、2巡目のリファクタリング（2026-12-16、依頼者の決定）で計測なしの回を外した。
 val frontendCoverage =
-    npmScript("frontendCoverage", "画面のカバレッジを測り、下限（行 80%・分岐 70%）を検証する。", "test:coverage") {
+    npmScript("frontendCoverage", "画面のテスト（Vitest）をカバレッジを測って流し、下限（行 80%・分岐 70%）を検証する。", "test:coverage") {
         dependsOn(vendorBuild)
     }
 val frontendBundleSize =
@@ -463,15 +464,18 @@ val verifyStages: List<Triple<String, String, List<TaskProvider<*>>>> =
                 frontendDistCheck,
             ),
         ),
-        Triple("verifyUnitTest", "5 単体テスト（JUnit・Vitest）", listOf(backendProject.tasks.named("test"), frontendTest)),
+        Triple(
+            "verifyUnitTest",
+            "5 単体テスト（JUnit・Vitest。Vitest はカバレッジを測る1回で、画面のカバレッジの下限（行 80%・分岐 70%）もここで判定する）",
+            listOf(backendProject.tasks.named("test"), frontendCoverage),
+        ),
         Triple("verifyIntegrationTest", "6 結合テスト（組み込みの H2 と対象DB のコンテナ）", listOf(backendProject.tasks.named("integrationTest"))),
         Triple(
             "verifyCoverage",
-            "7 カバレッジの下限（JaCoCo・@vitest/coverage-v8、行 80%・分岐 70%）",
+            "7 カバレッジの下限（JaCoCo、行 80%・分岐 70%。画面の下限は 5 の段の frontendCoverage が判定する）",
             listOf(
                 backendProject.tasks.named("jacocoTestReport"),
                 backendProject.tasks.named("jacocoTestCoverageVerification"),
-                frontendCoverage,
             ),
         ),
         Triple(
@@ -516,8 +520,8 @@ tasks.register("verify") {
 
 // ---- 統合の前の入口（verifyQuick。Intent 261107-verify-quick-local の FR1〜FR3） ----
 // verify の段の表（verifyStages）から次を外した並びに dependsOn する（段のタスクには dependsOn しない。段のタスクは外したタスクも含むため）:
-// 画面のテストの計測なしの回（frontendTest。計測つきの frontendCoverage は残す）、結合テスト（-PitTests を付けたときだけ残す）、
-// バックエンドのカバレッジの下限の判定（jacocoTestCoverageVerification）。jacocoTestReport の位置には、単体テストの記録だけを読む
+// 結合テスト（-PitTests を付けたときだけ残す）と、バックエンドのカバレッジの下限の判定（jacocoTestCoverageVerification）。
+// 前は画面のテストの計測なしの回（frontendTest）も外していたが、2巡目のリファクタリングで verify からも外したため、今は外すものに無い。jacocoTestReport の位置には、単体テストの記録だけを読む
 // jacocoQuickReport を置く（verify の報告の置き場を上書きしないよう、別のタスクにする）。
 // 順は、各タスクに上の段の表で付けた mustRunAfter がそのまま効く（verify と同じ順。順の決まりを足し直さない）。
 // verifyStages・段のタスク・verify の定義は変えない。
@@ -529,7 +533,7 @@ val backendJacocoQuickReport = backendProject.tasks.named("jacocoQuickReport")
 
 /** verifyQuick で外すタスクの名前（ルートと backend で名前は重ならない）。 */
 val quickExcludedTaskNames: Set<String> =
-    setOf("frontendTest", "jacocoTestCoverageVerification") + (if (itTestsGiven) emptySet() else setOf("integrationTest"))
+    setOf("jacocoTestCoverageVerification") + (if (itTestsGiven) emptySet() else setOf("integrationTest"))
 
 val quickMembers: List<TaskProvider<*>> =
     verifyStages.flatMap { (_, _, members) ->
@@ -549,7 +553,7 @@ verifyStages.drop(8).flatMap { it.third }.forEach { member -> member.configure {
 
 tasks.register("verifyQuick") {
     description =
-        "Bolt の統合の前の入口。verify から画面のテストの計測なしの回・結合テスト・バックエンドのカバレッジの下限の判定を外し、" +
+        "Bolt の統合の前の入口。verify から結合テスト・バックエンドのカバレッジの下限の判定を外し、" +
             "バックエンドのカバレッジは単体テストだけの参考値を表示する（判定しない）。-PitTests=<形> で当たる結合テストだけを流す。" +
             "全件（結合テストとカバレッジの判定）は verify と CI で確かめる。"
     group = LifecycleBasePlugin.VERIFICATION_GROUP

@@ -20,7 +20,7 @@
 | `backend/src/test/java/cherry/mastersmith/audit/domain/AuditMigrationCompatibilityIT.java` | [IT]（Spring を起動しない組み込みの H2） |
 | `backend/src/test/java/cherry/mastersmith/audit/postgres/PgAuditFlowIT.java` | [Pg-IT] |
 | `backend/src/test/java/cherry/mastersmith/audit/service/AuditEventRecorderTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/audit/service/AuditEventListenerTest.java` | [Unit]（段4で、もとの `AuditDslEventListenerTest`・`AuditGroupEventListenerTest`・`AuditRoleEventListenerTest`・`AuditBusinessDataEventListenerTest` を組 `Dsl`・`Group`・`Role`・`GroupAndRole`・`BusinessData`（`@Nested`）にまとめた） |
+| `backend/src/test/java/cherry/mastersmith/audit/service/AuditEventListenerTest.java` | [Unit]（段4で、もとの `AuditDslEventListenerTest`・`AuditGroupEventListenerTest`・`AuditRoleEventListenerTest`・`AuditBusinessDataEventListenerTest` を組 `Dsl`・`Group`・`Role`・`GroupAndRole`・`BusinessData`（`@Nested`）にまとめた。2巡目 段4で、組み立ての失敗の確かめを組 `BuildFailure` の2つの表にまとめ、組 `GroupAndRole` を無くした） |
 | `backend/src/test/java/cherry/mastersmith/audit/service/AuditAuthenticationEventsIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/audit/service/AuditRollbackIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/audit/service/AuditAccessDeniedIT.java` | [IT] |
@@ -55,6 +55,7 @@
   - AuditEventListener（パスワード変更の受け取り）
   - AuditEventListener（招待・登録・利用者の管理・初期管理者の受け取り）
   - AuditEventListener（DSL・グループ・ロール・業務データの受け取り）
+  - AuditEventListener（組み立ての失敗）
 - service（結合テスト）
   - 認証の出来事の監査の行（`POST /api/auth/login`・`POST /api/auth/logout` から `audit_events` まで）
   - アクセス拒否の監査の行（管理の API から `audit_events` まで）
@@ -68,7 +69,7 @@
 
 ## 重複候補の要約
 
-- 表は 26 枚、列は 286 列（2巡目 段3で3列を消した。前は 289 列。段3で構造の決まり（audit の境界）の1列を消した。前は 297 列。2巡目 段1で7列を消し、296 列から 289 列にした）。段3では、ほかに名前の長さの確かめ（2か所）を列の中から消した。`重複候補` の記述は 71 件（「なし」とした 2 件を含む）。監査は「写し取り（AuditEventFactory）の Unit」「受け取り（AuditEventListener）の Unit」「API から行までの IT」の3段で同じ出来事を確かめるため、層をまたぐ重なりが多い。IT は Spring の出来事の配線・トランザクション・実際の行とログを見るため、多くは価値の差がある。
+- 表は 27 枚、列は 291 列（2巡目 段4で、受け取りの4つの表から組み立ての失敗の18列を外し、組み立ての失敗の表（23列）を足した。前は 26 枚・286 列。2巡目 段3で3列を消した。前は 289 列。段3で構造の決まり（audit の境界）の1列を消した。前は 297 列。2巡目 段1で7列を消し、296 列から 289 列にした）。段3では、ほかに名前の長さの確かめ（2か所）を列の中から消した。`重複候補` の記述は 72 件（「なし」とした 2 件を含む。2巡目 段4で組み立ての失敗の表の1件を足した）。監査は「写し取り（AuditEventFactory）の Unit」「受け取り（AuditEventListener）の Unit」「API から行までの IT」の3段で同じ出来事を確かめるため、層をまたぐ重なりが多い。IT は Spring の出来事の配線・トランザクション・実際の行とログを見るため、多くは価値の差がある。
 - 同じ層で IN・OU が同じで、整理の効果がはっきりしているもの:
   1. `AuditBusinessDataEventListenerTest#mappingIsCompleteAndShort`（段4の後は `AuditEventListenerTest.BusinessData#mappingIsComplete`）の後半（すべての種類と理由の名前が 32 文字以下）と `AuditEventTest#namesFitIntoTheColumns`。Unit どうしで完全に同じ → 前者の後半は消す候補。段3で後半を消し、テストの名前を `mappingIsComplete` に変えた。
   2. `AuditRoleEventFactoryTest#namesFitTheColumns` は `AuditEventTest#namesFitIntoTheColumns` に含まれる（Unit どうし）→ 消す候補（ROLE_ の数の確かめだけを残すならまとめる）。段3で名前の長さの確かめを消し、ROLE_ の数の確かめだけを `sevenRoleEventTypes` として残した。
@@ -76,9 +77,10 @@
   4. `AuditNotInAppLogIT#theTableIsTheOnlyStore` と `AuditAuthenticationEventsIT#loginSucceededIsRecorded`・`#failureReasonsAreRecorded`（同じ要求で行が増える）→ 前者は消す候補。段3では残した（1つのテストで前者の IN・OU を含むものが無い）。2巡目 段1で、`AuditNotInAppLogIT` の3つを `AuditAuthenticationEventsIT#eventsAreOnlyInTheTable` の1つの流れにまとめた。
   5. `AuditAuthenticationEventsIT#everyRowCarriesATraceId` は `AuditTraceIdIT#newTraceIsCarriedIntoTheAuditRow`・`#differentRequestsGetDifferentTraceIds` に含まれる → 消す候補。段3では残した（前者は表のすべての行を見るが、後者は自分で足した最後の行だけを見る）。2巡目 段3で、このクラスのテストが足すすべての種類の行に追跡 ID の確かめを足して消した。
 - そのほかの目立つもの: `AuditSchemaIT#previousVersionInsertLeavesNewColumnsEmpty` と `AuditMigrationCompatibilityIT#previousVersionAppendsAfterTheMigration`（前の版の列だけの追記。2巡目 段3で前者を消した）、`AuditAuthenticationEventsIT#auditInsertRunsOnTheRequestThread` と `#suspendedLoginsAreRecorded`（同じスレッドの insert 1文。2巡目 段3で前者を消した）、`AuditWriteTimingIT#slowWriteLogsOneWarning` と `#eachSlowWriteLogsItsOwnWarning`、`AuditNotInAppLogIT#successfulRecordIsOnlyInTheTable` と `#otherEventsAreOnlyInTheTable`、受け手の宣言（`receivesAfterCommit`）を確かめる3つのテスト（グループ・ロール・業務データ）、null の出来事の扱い（`AuditGroupEventListenerTest#missingEventIsLoggedWithEmptyFields` と `AuditRoleEventListenerTest#missingEventIsLoggedWithEmptyFields`）、detail が長すぎる出来事（`AuditGroupEventListenerTest#tooLongDetailOfMemberEventFallsBackToEventFields` と `AuditRoleEventListenerTest#buildFailureFallsBackToEventFields`）、User-Agent の切り詰めを出来事の種類ごとに確かめる `AuditEventFactoryTest` の3つのテスト。段4で、受け手の宣言・null の出来事・detail が長すぎる出来事・User-Agent の切り詰めの4つは、それぞれ1つの表（`@ParameterizedTest`）にまとめた。ほかは残した（各表の変換メモを参照）。`AuditWriteTimingIT` と `AuditNotInAppLogIT` は、2巡目 段1で無くした（下の 2巡目 段1 の項目）。
-- 段4（重複をまとめる）で、受け取りの単体テストの5つのクラスを `AuditEventListenerTest` の1つ（組は `@Nested`）にまとめ、3つのクラスに写しがあった受け手の宣言（AFTER_COMMIT・fallbackExecution）の確かめを、メソッドの名前と出来事の型の一覧をリフレクションで回す1つの表（`#receivesAfterCommit`）にした。グループとロールで同じ形だった null の出来事の扱いと detail が長すぎる出来事の扱いも、それぞれ1つの表（`GroupAndRole#missingEventIsLoggedWithEmptyFields`・`#tooLongDetailFallsBackToEventFields`）にした。`AuditEventFactoryTest` の User-Agent の切り詰めの3つ（パスワード変更・招待・利用者の管理）も、出来事だけが違う同じ形のため1つの表（`#userAgentIsTruncated`）にした。監査の失敗の場合のテストの中身は減らしていない。流れるケースの数は変わらない（列は消していない）。結合テスト（`AuditNotInAppLogIT`・`AuditWriteTimingIT` など）は、クラスごとに取り込む部品か設定が違い（同じ文脈のクラスが audit の中に無い）、同じクラスの中のメソッドの重なりは入力と確認事項が違うため、まとめなかった。ほかの「まとめる候補」は、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・同じ入力で別の確認事項を見るテスト・層が違う組・性質ベースのテストとの重なり・決まりで要るテスト・Pg-IT のため、各表の変換メモに「残した（まとめない）」と理由を書いた。
+- 段4（重複をまとめる）で、受け取りの単体テストの5つのクラスを `AuditEventListenerTest` の1つ（組は `@Nested`）にまとめ、3つのクラスに写しがあった受け手の宣言（AFTER_COMMIT・fallbackExecution）の確かめを、メソッドの名前と出来事の型の一覧をリフレクションで回す1つの表（`#receivesAfterCommit`）にした。グループとロールで同じ形だった null の出来事の扱いと detail が長すぎる出来事の扱いも、それぞれ1つの表（`GroupAndRole#missingEventIsLoggedWithEmptyFields`・`#tooLongDetailFallsBackToEventFields`。2巡目 段4で、どちらも組み立ての失敗の表（組 `BuildFailure`）へ書き換え、組 `GroupAndRole` を無くした）にした。`AuditEventFactoryTest` の User-Agent の切り詰めの3つ（パスワード変更・招待・利用者の管理）も、出来事だけが違う同じ形のため1つの表（`#userAgentIsTruncated`）にした。監査の失敗の場合のテストの中身は減らしていない。流れるケースの数は変わらない（列は消していない）。結合テスト（`AuditNotInAppLogIT`・`AuditWriteTimingIT` など）は、クラスごとに取り込む部品か設定が違い（同じ文脈のクラスが audit の中に無い）、同じクラスの中のメソッドの重なりは入力と確認事項が違うため、まとめなかった。ほかの「まとめる候補」は、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・同じ入力で別の確認事項を見るテスト・層が違う組・性質ベースのテストとの重なり・決まりで要るテスト・Pg-IT のため、各表の変換メモに「残した（まとめない）」と理由を書いた。
 - 書き込みの失敗の扱い（`AuditWriteFailureIT`・`UserAdminAuditWriteFailureIT`・`GroupAuditWriteFailureIT`、`PasswordChangedAuditIT#failingWriteKeepsTheResponses`）は同じ形を出来事の種類ごとに IT で確かめる。受け手の共通の経路は Unit で確かめているため、IT は代表に絞る候補（応答と状態の確かめは操作ごとに意味がある）。段4でも残した（まとめない）: 4つのクラスは取り込む部品（失敗させる保存のほかに、待ち合わせの口・取り消しの役など）と起動の構成が違い、文脈が違う。代表に絞る形は流れる確かめが減り、監査の失敗の場合の確かめは決まりで要るため。
 - 決まりで必要なテスト（認証の失敗の場合、管理の操作の監査、`AuditSecretLeakIT`、性質ベースのテスト、`PgAuditFlowIT`）は、重なっても「まとめる候補」までにとどめ、Pg-IT は整理の対象にしない。
+- 2巡目 段4（組み立ての失敗のログの形を変えた。2026-12-16 の依頼者の決定）: `AuditEventListener` は、監査の行の組み立てに失敗したときの ERROR に、出来事の種類ごとに出来事の値を写して出していた形をやめ、どの受け取りの口でも種類（`auditEventType`）と例外のクラスの名前（`exceptionType`）だけを出す形にした（原因を載せるかは書き込みの失敗と同じ。業務データは載せない）。出来事の値を出すことを確かめていた受け取りの4つの表の18列（認証・アクセス拒否の C10・C12・C13、パスワード変更の C04・C05、招待・登録・利用者の管理・初期管理者の C04・C07〜C10・C13、DSL・グループ・ロール・業務データの C03・C08〜C10・C14・C15・C22）を外し、受け取りの口を引数の組にした「AuditEventListener（組み立ての失敗）」の表（23列）に書き換えた。監査の失敗の場合の確かめは、決まり（project.md の Mandated）のとおり残している（受け取りの 15 の口のすべてを、出来事が無い場合で確かめる）。
 - 2巡目 段1（テストの時間を短くする）: 文脈を減らすため、`AuditEventRepositoryIT`（追記の文の確かめ2つを `AuditSchemaIT` へ移し、本体が使わない読み取りのメソッドの確かめ2つを消した）・`AuditWriteTimingIT`（遅れの WARN は `AuditEventListenerTest` が同じ分岐を確かめる）・`AuditNotInAppLogIT`（`AuditAuthenticationEventsIT` へまとめた）の3クラスを無くした。各表の変換メモに「消した（2巡目 段1）」「まとめた（2巡目 段1）」として書いた。
 
 ---
@@ -732,35 +734,29 @@
 ### AuditEventListener（認証・アクセス拒否の受け取り）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[出来事]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ ログインの失敗 | ◯ |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |  |
-| IN | IN-1.2 | └ アクセスの拒否 |  | ◯ | ◯ | ◯ |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.3 | └ null（両方の入口） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.4 | └ 写し取りが受け付けない形の認証の出来事（必須の値なし） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.5 | └ 写し取りが受け付けない形のアクセス拒否の出来事 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[追記]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 成功（速い） | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.2 | └ 例外を投げる |  |  | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.3 | └ 例外を投げ、例外の文に SQL と値を含む |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 例外を投げ、例外の文にパスワードとトークンを含む |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 成功（しきい値＋50ms） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.6 | └ 成功（しきい値ちょうど） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1 | **[追記]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 1回だけ記録し、種類・結果・理由・メール・道が写る | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 呼び手に例外を出さず、やり直さない（追記は出来事ごとに1回） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 追記の部品を呼ばない |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |
-| OU | OU-2 | **[アプリのログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ ERROR を1件ずつ |  |  | ◯ | ◯ |  |  |  |  |  | ◯ |  | ◯ | ◯ |
-| OU | OU-2.2 | └ 記録するはずだったすべての項目（メールアドレスを含む）と例外の型をキーと値で出す |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 文は決まった文で、例外の文を使わない（原因は付く） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ パスワード・トークン・ハッシュが出ない |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.5 | └ WARN を1件（遅い書き込みの文と経過のミリ秒） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.6 | └ 何も出ない | ◯ |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |
-| OU | OU-2.7 | └ 値が取れなくても、キーを欠かさず出す |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.8 | └ 対象の列のキー（実行者・対象の利用者・招待）を出さない |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.9 | └ 出来事が持つ値（メール・接続元・道）は出す |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[出来事]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ ログインの失敗 | ◯ |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ アクセスの拒否 |  | ◯ | ◯ | ◯ |  |  |  |  | ◯ |  |
+| IN | IN-2 | **[追記]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 成功（速い） | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.2 | └ 例外を投げる |  |  | ◯ | ◯ |  |  |  |  |  | ◯ |
+| IN | IN-2.3 | └ 例外を投げ、例外の文に SQL と値を含む |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.4 | └ 例外を投げ、例外の文にパスワードとトークンを含む |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.5 | └ 成功（しきい値＋50ms） |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.6 | └ 成功（しきい値ちょうど） |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1 | **[追記]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 1回だけ記録し、種類・結果・理由・メール・道が写る | ◯ | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 呼び手に例外を出さず、やり直さない（追記は出来事ごとに1回） |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2 | **[アプリのログ]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ ERROR を1件ずつ |  |  | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 記録するはずだったすべての項目（メールアドレスを含む）と例外の型をキーと値で出す |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 文は決まった文で、例外の文を使わない（原因は付く） |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.4 | └ パスワード・トークン・ハッシュが出ない |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.5 | └ WARN を1件（遅い書き込みの文と経過のミリ秒） |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2.6 | └ 何も出ない | ◯ |  |  |  |  |  |  | ◯ | ◯ |  |
+| OU | OU-2.8 | └ 対象の列のキー（実行者・対象の利用者・招待）を出さない |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `AuditEventListenerTest#authenticationEventIsAppendedOnce` [Unit]
@@ -772,186 +768,215 @@
 - C07: `AuditEventListenerTest#slowWriteIsWarnedOnce`（しきい値超え） [Unit]
 - C08: `AuditEventListenerTest#slowWriteIsWarnedOnce`（しきい値ちょうど） [Unit]
 - C09: `AuditEventListenerTest#successfulAppendIsNotLogged` [Unit]
-- C10: `AuditEventListenerTest#nullEventIsContained` [Unit]
 - C11: `AuditEventListenerTest#existingEventsCarryNoTargetKeys` [Unit]
-- C12: `AuditEventListenerTest#unbuildableEventsLogTheirFields`（認証） [Unit]
-- C13: `AuditEventListenerTest#unbuildableEventsLogTheirFields`（アクセス拒否） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C03 と C04 は「追記の失敗 → ERROR・呼び手に出さない」で重なる（C04 は項目、C03 はやり直さないことを見る）。C05・C06 も同じ IN（追記の失敗）で OU-2.3・2.4 だけが違う。4列を1つのテストにまとめる候補（同じ層・同じ準備）。 段4でも残した（まとめない）: 同じ入力で別の確認事項を見るテストで、どれも他方に含まれず、1つのメソッドにすると流れるケースの数が減るため（データだけが違う同じ形のテストでもない）。
 - 重複候補: C09 は C01・C02 の「成功ではログに出さない」（C01 は確かめていない）を足すもの。C01・C02 に吸収できる → まとめる候補（小さい）。 段4でも残した（まとめない）: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補（Unit と IT）: C09（成功はアプリのログに出ない）は `AuditAuthenticationEventsIT#eventsAreOnlyInTheTable`（監査の記録の代用の表）で実際のログとして確かめる。IT は出力の全体を見るため価値がある。C04〜C06 は `AuditWriteFailureIT`・`AuditSecretLeakIT` と重なる（その表に書いた）。
+- 書き換えた（2巡目 段4）: C10（`#nullEventIsContained`。null の出来事 → ERROR、値が取れなくてもキーを欠かさず出す）と C12・C13（`#unbuildableEventsLogTheirFields` の認証・アクセス拒否。写し取りが受け付けない形の出来事 → ERROR に出来事の値（メール・接続元・道）を出す）は、組み立ての失敗のログを種類と例外のクラスの名前だけにした（依頼者の決定）ため、確かめる中身が逆になった。「AuditEventListener（組み立ての失敗）」の表の C01・C02（出来事が無い）と C16・C17（写し取りが受け付けない形。値が出ないことを確かめる）に書き換えて、この表から外した。IN-1.3〜1.5、OU-1.3、OU-2.7、OU-2.9 の行は、◯ が無くなったため消した。
 
 ### AuditEventListener（パスワード変更の受け取り）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[出来事]** |  |  |  |  |  |
-| IN | IN-1.1 | └ パスワード変更の失敗（現在のパスワードの食い違い） | ◯ |  |  |  |  |
-| IN | IN-1.2 | └ パスワード変更の成功 |  | ◯ | ◯ |  |  |
-| IN | IN-1.3 | └ null |  |  |  | ◯ |  |
-| IN | IN-1.4 | └ 写し取りが受け付けない形（利用者 ID と接続元だけ） |  |  |  |  | ◯ |
-| IN | IN-2 | **[追記]** |  |  |  |  |  |
-| IN | IN-2.1 | └ 成功（速い） | ◯ |  |  |  |  |
-| IN | IN-2.2 | └ 例外を投げ、例外の文にパスワード |  | ◯ |  |  |  |
-| IN | IN-2.3 | └ 成功（しきい値＋1ms） |  |  | ◯ |  |  |
-| OU | OU-1 | **[追記]** |  |  |  |  |  |
-| OU | OU-1.1 | └ 1回だけ記録し、PASSWORD_CHANGED・FAILURE・理由・実行者と対象が本人 | ◯ |  |  |  |  |
-| OU | OU-1.2 | └ 呼び手に例外を出さず、追記は1回 |  | ◯ |  |  |  |
-| OU | OU-1.3 | └ 追記の部品を呼ばない |  |  |  | ◯ | ◯ |
-| OU | OU-2 | **[アプリのログ]** |  |  |  |  |  |
-| OU | OU-2.1 | └ 何も出ない | ◯ |  |  |  |  |
-| OU | OU-2.2 | └ ERROR を1件、決まった文、種類・結果・実行者・対象・接続元・追跡 ID、DSL のキーは無い |  | ◯ |  |  |  |
-| OU | OU-2.3 | └ password を含むキーが無く、パスワードとメールアドレス（@）が出ない |  | ◯ |  |  |  |
-| OU | OU-2.4 | └ WARN を1件（種類を出す） |  |  | ◯ |  |  |
-| OU | OU-2.5 | └ ERROR を1件、種類・実行者・対象・招待・例外の型のキーを出す |  |  |  | ◯ |  |
-| OU | OU-2.6 | └ ERROR、出来事が持つ値（種類・実行者・対象・接続元）を出し、メールは null |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[出来事]** |  |  |  |
+| IN | IN-1.1 | └ パスワード変更の失敗（現在のパスワードの食い違い） | ◯ |  |  |
+| IN | IN-1.2 | └ パスワード変更の成功 |  | ◯ | ◯ |
+| IN | IN-2 | **[追記]** |  |  |  |
+| IN | IN-2.1 | └ 成功（速い） | ◯ |  |  |
+| IN | IN-2.2 | └ 例外を投げ、例外の文にパスワード |  | ◯ |  |
+| IN | IN-2.3 | └ 成功（しきい値＋1ms） |  |  | ◯ |
+| OU | OU-1 | **[追記]** |  |  |  |
+| OU | OU-1.1 | └ 1回だけ記録し、PASSWORD_CHANGED・FAILURE・理由・実行者と対象が本人 | ◯ |  |  |
+| OU | OU-1.2 | └ 呼び手に例外を出さず、追記は1回 |  | ◯ |  |
+| OU | OU-2 | **[アプリのログ]** |  |  |  |
+| OU | OU-2.1 | └ 何も出ない | ◯ |  |  |
+| OU | OU-2.2 | └ ERROR を1件、決まった文、種類・結果・実行者・対象・接続元・追跡 ID、DSL のキーは無い |  | ◯ |  |
+| OU | OU-2.3 | └ password を含むキーが無く、パスワードとメールアドレス（@）が出ない |  | ◯ |  |
+| OU | OU-2.4 | └ WARN を1件（種類を出す） |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `AuditEventListenerTest#passwordChangedEventIsAppendedOnce` [Unit]
 - C02: `AuditEventListenerTest#passwordChangedFailureLogsTargets` [Unit]
 - C03: `AuditEventListenerTest#slowPasswordChangedWriteIsWarned` [Unit]
-- C04: `AuditEventListenerTest#nullPasswordChangedEventIsContained` [Unit]
-- C05: `AuditEventListenerTest#unbuildableEventsLogTheirFields`（パスワード変更） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C03 は認証の表の C07 と同じ「遅い書き込み → WARN 1件」で、出来事の種類だけが違う。遅さの判定が受け手の共通の経路なら1件にまとめる候補。`[要確認: 出来事の種類ごとに経路が分かれるか]` 段4でも残した（まとめない）: 本体では、認証とパスワード変更の受け取りは同じ `record` の経路で遅さを判定する（要確認は解けた）。ただし C03 は WARN の監査の種類（PASSWORD_CHANGED）を、認証の表の C07 は WARN の文・経過の値と速い書き込みでログが出ないことを見て、確かめる中身が違い、どちらも他方に含まれない（データだけが違う同じ形のテストではない）。
-- 重複候補: C04 は認証の表の C10、グループ・ロールの表の null の列と同じ形（null → ERROR・追記なし）。入口ごとに分かれた受け手のため、入口ごとの確かめは残す価値があるが、パラメーターを使う1つのテストにまとめる候補。 段4でも残した（まとめない）: 入口ごとに出す項目（キー）が違い、認証・アクセス拒否の null は1つのテストで2つの入口を見るため、データだけが違う同じ形のテストではない。表にすると流れるケースの数も変わる（グループとロールの null の扱いは、同じ項目を出すため段4で1つの表にした。DSL・グループ・ロール・業務データの受け取りの表を参照）。
+- 重複候補: C04 は認証の表の C10、グループ・ロールの表の null の列と同じ形（null → ERROR・追記なし）。入口ごとに分かれた受け手のため、入口ごとの確かめは残す価値があるが、パラメーターを使う1つのテストにまとめる候補。 段4でも残した（まとめない）: 入口ごとに出す項目（キー）が違い、認証・アクセス拒否の null は1つのテストで2つの入口を見るため、データだけが違う同じ形のテストではない。表にすると流れるケースの数も変わる（グループとロールの null の扱いは、同じ項目を出すため段4で1つの表にした。DSL・グループ・ロール・業務データの受け取りの表を参照）。2巡目 段4で、組み立ての失敗のログをどの口でも種類と例外のクラスの名前だけにしたため、出す項目の違いが無くなり、C04・認証の表の C10・グループとロールの null の列を、受け取りの口を引数の組にした1つの表（「AuditEventListener（組み立ての失敗）」の C01〜C15）に書き換えた。
+- 書き換えた（2巡目 段4）: C04（`#nullPasswordChangedEventIsContained`）は組み立ての失敗の表の C04 に、C05（`#unbuildableEventsLogTheirFields` のパスワード変更。ERROR に出来事の値を出す）は同じ表の C19（値が出ないことを確かめる）に書き換えて、この表から外した。IN-1.3・1.4、OU-1.3、OU-2.5・2.6 の行は、◯ が無くなったため消した。
 
 ### AuditEventListener（招待・登録・利用者の管理・初期管理者の受け取り）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[出来事]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 招待の発行・再送・取り消し・登録の完了・登録の失敗の5つ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 招待の発行 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 登録の失敗（登録済みのメールアドレス）と登録の完了 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 招待・登録の5つの入口に null |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ 利用者の管理の拒否（最後の管理者の停止） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ 利用者の管理の成功（管理者の付与・User-Agent なし） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.7 | └ 利用者の管理に null |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.8 | └ 写し取りが受け付けない形の利用者の管理（操作の区分なし） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.9 | └ 写し取りが受け付けない形の利用者の管理（日時なし・失敗） |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.10 | └ 写し取りが受け付けない形の利用者の管理（日時なし・成功） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.11 | └ 初期管理者の作成と救済 |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
-| IN | IN-1.12 | └ 初期管理者の2つの入口に null |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[追記]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 成功 | ◯ |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.2 | └ 例外を投げる |  | ◯ | ◯ |  |  | ◯ |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[追記]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 出来事ごとに1回、種類どおり、対象の招待を持つ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 1回だけ記録し、種類・FAILURE・理由・実行者・対象を持ち、メールは空 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 2件を記録し、作成は対象と「system」・拒否の区分なし、救済は SUCCESS・対象・実行者なし・条件を拒否の区分に |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.4 | └ 呼び手に例外を出さない |  | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ |
-| OU | OU-1.5 | └ 追記の部品を呼ばない |  |  |  | ◯ |  |  |  | ◯ | ◯ | ◯ |  |  | ◯ |
-| OU | OU-2 | **[アプリのログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ ERROR を1件、種類・結果・実行者・対象の利用者（null）・招待、メールは null、DSL のキーは無い、@・token が出ない |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ ERROR を出来事ごとに、失敗は理由と見つけた招待（実行者のキーなし）、完了は対象の利用者と招待 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ ERROR を入口ごとに、種類を出し、対象の招待は null |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ ERROR、種類・実行者・対象を出し、メールは null |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.5 | └ ERROR、実行者は null |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.6 | └ ERROR、決まった文、出来事が持つ値（実行者・対象・理由・接続元・追跡 ID）、メールは null、DSL のキーは無い |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.7 | └ ERROR、種類・結果・理由を監査の列挙の値（文字にしない）で出す |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.8 | └ ERROR、種類と SUCCESS を出し、理由は null |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.9 | └ ERROR を出来事ごとに、決まった文、接続元は「system」、メールは null、実行者のキーなし、種類と対象 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-2.10 | └ ERROR を入口ごとに、種類・対象（null）・例外の型のキーだけ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 | C06 | C11 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[出来事]** |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 招待の発行・再送・取り消し・登録の完了・登録の失敗の5つ | ◯ |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 招待の発行 |  | ◯ |  |  |  |  |  |
+| IN | IN-1.3 | └ 登録の失敗（登録済みのメールアドレス）と登録の完了 |  |  | ◯ |  |  |  |  |
+| IN | IN-1.5 | └ 利用者の管理の拒否（最後の管理者の停止） |  |  |  | ◯ |  |  |  |
+| IN | IN-1.6 | └ 利用者の管理の成功（管理者の付与・User-Agent なし） |  |  |  |  | ◯ |  |  |
+| IN | IN-1.11 | └ 初期管理者の作成と救済 |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-2 | **[追記]** |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 成功 | ◯ |  |  | ◯ |  | ◯ |  |
+| IN | IN-2.2 | └ 例外を投げる |  | ◯ | ◯ |  | ◯ |  | ◯ |
+| OU | OU-1 | **[追記]** |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 出来事ごとに1回、種類どおり、対象の招待を持つ | ◯ |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 1回だけ記録し、種類・FAILURE・理由・実行者・対象を持ち、メールは空 |  |  |  | ◯ |  |  |  |
+| OU | OU-1.3 | └ 2件を記録し、作成は対象と「system」・拒否の区分なし、救済は SUCCESS・対象・実行者なし・条件を拒否の区分に |  |  |  |  |  | ◯ |  |
+| OU | OU-1.4 | └ 呼び手に例外を出さない |  | ◯ |  |  | ◯ |  | ◯ |
+| OU | OU-2 | **[アプリのログ]** |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ ERROR を1件、種類・結果・実行者・対象の利用者（null）・招待、メールは null、DSL のキーは無い、@・token が出ない |  | ◯ |  |  |  |  |  |
+| OU | OU-2.2 | └ ERROR を出来事ごとに、失敗は理由と見つけた招待（実行者のキーなし）、完了は対象の利用者と招待 |  |  | ◯ |  |  |  |  |
+| OU | OU-2.4 | └ ERROR、種類・実行者・対象を出し、メールは null |  |  |  |  | ◯ |  |  |
+| OU | OU-2.9 | └ ERROR を出来事ごとに、決まった文、接続元は「system」、メールは null、実行者のキーなし、種類と対象 |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `AuditEventListenerTest#invitationEventsAreAppended` [Unit] — 5つの入口を続けて呼び、まとめて確かめるため1列にした
 - C02: `AuditEventListenerTest#invitationFailureLogsTargets` [Unit]
 - C03: `AuditEventListenerTest#registrationFailureLogsReason` [Unit]
-- C04: `AuditEventListenerTest#nullInvitationEventsAreContained` [Unit]
 - C05: `AuditEventListenerTest#userAdminEventIsAppendedOnce` [Unit]
-- C06: `AuditEventListenerTest#userAdminEventFailureIsContained`（成功の出来事の追記の失敗） [Unit]
-- C07: `AuditEventListenerTest#userAdminEventFailureIsContained`（null） [Unit]
-- C08: `AuditEventListenerTest#unbuildableUserAdminEventLogsItsFields` [Unit]
-- C09: `AuditEventListenerTest#unbuildableFailedUserAdminEventLogsAuditValues` [Unit]
-- C10: `AuditEventListenerTest#unbuildableSucceededUserAdminEventLogsAuditValues` [Unit]
+- C06: `AuditEventListenerTest#userAdminEventFailureIsContained` [Unit] — 2巡目 段4で、同じメソッドの中の null の出来事の確かめ（もとの C07）を外し、成功の出来事の追記の失敗だけにした
 - C11: `AuditEventListenerTest#initialAdminEventsAreAppended` [Unit]
 - C12: `AuditEventListenerTest#initialAdminFailureIsContained` [Unit]
-- C13: `AuditEventListenerTest#nullInitialAdminEventsAreContained` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C08・C09・C10 は「写し取りが受け付けない利用者の管理の出来事 → ERROR に出来事の値」で、C09 と C10 は成功・失敗の別だけが違う。C08 は文字列の値、C09・C10 は列挙の値の型を見るため、C08 と C09 は1つにまとめる候補（同じ層・同じ準備の形）。 段4でも残した（まとめない）: 同じ入力で別の確認事項を見るテストで、どれも他方に含まれず、1つのメソッドにすると流れるケースの数が減るため（データだけが違う同じ形のテストでもない）。
 - 重複候補（表をまたぐ）: C05 の写しは AuditEventFactory（利用者の管理）の C06〜C11 と重なる（受け手が写し取りを呼ぶことの確かめとしては1件で足りる）。C11 の写しは同じ表の C15・C16 と重なる。
 - 重複候補（Unit と IT）: C05・C06 は `UserAdminAuditIT`・`UserAdminAuditWriteFailureIT`（利用者の管理の監査の表）と重なる。IT は API からの配線と実際の行・ログを見るため価値がある。
+- 書き換えた（2巡目 段4）: 組み立ての失敗のログを種類と例外のクラスの名前だけにした（依頼者の決定）ため、C04（`#nullInvitationEventsAreContained`）・C07（`#userAdminEventFailureIsContained` の null）・C13（`#nullInitialAdminEventsAreContained`）を「AuditEventListener（組み立ての失敗）」の表の C05〜C09・C10・C14・C15（出来事が無い）に、C08〜C10（`#unbuildableUserAdminEventLogsItsFields`・`#unbuildableFailedUserAdminEventLogsAuditValues`・`#unbuildableSucceededUserAdminEventLogsAuditValues`。ERROR に出来事の値・結果・理由を出す）を同じ表の C20（種類を監査の列挙の値で出し、出来事の値が出ないことを確かめる）に書き換えて、この表から外した。C08〜C10 の違い（操作の区分の有無・成功と失敗・値の型）は、結果と理由を出さなくなったため1列にした（上の重複候補の C08・C09・C10 は、これで解けた）。IN-1.4・1.7〜1.10・1.12、OU-1.5、OU-2.3・2.5〜2.8・2.10 の行は、◯ が無くなったため消した。
 
 ### AuditEventListener（DSL・グループ・ロール・業務データの受け取り）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[入口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ DSL の操作 | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ グループの操作 |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ ロールの操作 |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-1.4 | └ 業務データの操作 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[出来事]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 受け手の宣言（確定の後・トランザクションなしでも） |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.2 | └ 拒否の出来事（理由と detail あり） |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  | ◯ |  |  |  |
-| IN | IN-2.3 | └ 成功の出来事（detail あり） | ◯ | ◯ |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  | ◯ |  |
-| IN | IN-2.4 | └ 拒否の出来事で、対象と detail の一部が空 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ null |  |  | ◯ |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
-| IN | IN-2.6 | └ detail が上限を超える成功の出来事 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ detail が上限を超える拒否の出来事 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.8 | └ 理由の列挙のすべての値と null |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-3 | **[追記]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 成功 | ◯ |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  | ◯ |  |  |  |
-| IN | IN-3.2 | └ 例外を投げる |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-3.3 | └ 例外を投げ、例外の文に鍵の値 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[宣言]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ AFTER_COMMIT・fallbackExecution |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2 | **[追記]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 1回だけ記録し、種類・結果・理由・対象・detail が写る | ◯ |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  | ◯ |  |  |  |
-| OU | OU-2.2 | └ 呼び手に例外を出さない |  |  |  |  |  | ◯ |  | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  | ◯ | ◯ |
-| OU | OU-2.3 | └ 追記の部品を呼ばない |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ |  |  |  |  |  |  | ◯ |
-| OU | OU-3 | **[アプリのログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ ERROR を1件 |  | ◯ | ◯ |  |  | ◯ |  | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  | ◯ | ◯ |
-| OU | OU-3.2 | └ DSL の項目（実行者・取り込みの元・ハッシュ）を出す |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.3 | └ 種類・結果・実行者・対象（グループ・利用者またはロール）・detail を出し、使わない対象のキーは無い |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-3.4 | └ 空の対象と detail のキーは出さない（理由と detail は出す） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.5 | └ 実行者・種類は null、対象と detail のキーは無い |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-3.6 | └ 出来事が持つ値（種類・結果・実行者・対象・例外の型）と上限を超えた detail を出す |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-3.7 | └ 理由を出し、メンバーの対象のキーは無い |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.8 | └ 原因（例外）を載せず、detail と鍵の値を出さず、鍵の列の数と切り詰めの印・スキーマ・表・作業ロールを出す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3.9 | └ 原因（例外）を載せない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-4 | **[対応づけ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 業務データの理由はすべて監査の理由に写り、null は null |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 | C07 | C11 | C12 | C13 | C16 | C17 | C18 | C19 | C20 | C21 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[入口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ DSL の操作 | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ グループの操作 |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ ロールの操作 |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
+| IN | IN-1.4 | └ 業務データの操作 |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[出来事]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 受け手の宣言（確定の後・トランザクションなしでも） |  |  | ◯ |  |  |  | ◯ |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.2 | └ 拒否の出来事（理由と detail あり） |  |  |  | ◯ |  |  |  | ◯ |  |  | ◯ |  | ◯ |  |  |
+| IN | IN-2.3 | └ 成功の出来事（detail あり） | ◯ | ◯ |  |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  | ◯ |
+| IN | IN-2.4 | └ 拒否の出来事で、対象と detail の一部が空 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.8 | └ 理由の列挙のすべての値と null |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-3 | **[追記]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 成功 | ◯ |  |  | ◯ |  |  |  | ◯ |  |  | ◯ |  | ◯ |  |  |
+| IN | IN-3.2 | └ 例外を投げる |  | ◯ |  |  | ◯ | ◯ |  |  | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-3.3 | └ 例外を投げ、例外の文に鍵の値 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[宣言]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ AFTER_COMMIT・fallbackExecution |  |  | ◯ |  |  |  | ◯ |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2 | **[追記]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 1回だけ記録し、種類・結果・理由・対象・detail が写る | ◯ |  |  | ◯ |  |  |  | ◯ |  |  | ◯ |  | ◯ |  |  |
+| OU | OU-2.2 | └ 呼び手に例外を出さない |  |  |  |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  | ◯ |
+| OU | OU-3 | **[アプリのログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ ERROR を1件 |  | ◯ |  |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  | ◯ |
+| OU | OU-3.2 | └ DSL の項目（実行者・取り込みの元・ハッシュ）を出す |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.3 | └ 種類・結果・実行者・対象（グループ・利用者またはロール）・detail を出し、使わない対象のキーは無い |  |  |  |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  |  |
+| OU | OU-3.4 | └ 空の対象と detail のキーは出さない（理由と detail は出す） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.8 | └ 原因（例外）を載せず、detail と鍵の値を出さず、鍵の列の数と切り詰めの印・スキーマ・表・作業ロールを出す |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-4 | **[対応づけ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 業務データの理由はすべて監査の理由に写り、null は null |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
 - C01: `AuditEventListenerTest.Dsl#recorded` [Unit]
 - C02: `AuditEventListenerTest.Dsl#writeFailure` [Unit]
-- C03: `AuditEventListenerTest.Dsl#buildFailure` [Unit]
 - C04: `AuditEventListenerTest#receivesAfterCommit`（onGroupAuditEvent） [Unit]
 - C05: `AuditEventListenerTest.Group#appendedOnce` [Unit]
 - C06: `AuditEventListenerTest.Group#writeFailureCarriesGroupFields` [Unit]
 - C07: `AuditEventListenerTest.Group#emptyGroupFieldsAreLeftOut` [Unit]
-- C08: `AuditEventListenerTest.GroupAndRole#missingEventIsLoggedWithEmptyFields`（group） [Unit]
-- C09: `AuditEventListenerTest.GroupAndRole#tooLongDetailFallsBackToEventFields`（group member event） [Unit]
-- C10: `AuditEventListenerTest.Group#tooLongDetailOfRejectedEventFallsBackToEventFields` [Unit]
 - C11: `AuditEventListenerTest#receivesAfterCommit`（onRoleAuditEvent） [Unit]
 - C12: `AuditEventListenerTest.Role#appendedOnce` [Unit]
 - C13: `AuditEventListenerTest.Role#writeFailureCarriesRoleFields` [Unit]
-- C14: `AuditEventListenerTest.GroupAndRole#tooLongDetailFallsBackToEventFields`（role event (B3 hand-over)） [Unit]
-- C15: `AuditEventListenerTest.GroupAndRole#missingEventIsLoggedWithEmptyFields`（role） [Unit]
 - C16: `AuditEventListenerTest.Role#writeFailureOfASwitchCarriesTheUser` [Unit]
 - C17: `AuditEventListenerTest.Role#groupAssignmentAppended` [Unit]
 - C18: `AuditEventListenerTest#receivesAfterCommit`（onBusinessDataChanged） [Unit]
 - C19: `AuditEventListenerTest.BusinessData#appendedOnce` [Unit]
 - C20: `AuditEventListenerTest.BusinessData#mappingIsComplete` [Unit] — 段3で名前の長さの確かめを外し、テストの名前を `mappingIsCompleteAndShort` から変えた
 - C21: `AuditEventListenerTest.BusinessData#writeFailureHidesTheKey` [Unit]
-- C22: `AuditEventListenerTest.BusinessData#missingEvent` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C20 の後半（すべての種類と理由の名前が 32 文字以下）（残す側は `AuditEventTest#namesFitIntoTheColumns`（AuditEvent の C08））。同じ層で、同じ列挙のすべての値を同じ物差しで見る。前半の理由の写しは残した。あわせて `AuditRoleEventFactoryTest` の名前の長さの確かめも消した（AuditEventFactory（ロール）の表に書いた）。
 - まとめた: C04・C11・C18 は受け手の宣言（AFTER_COMMIT・fallbackExecution）を入口ごとに確かめる。同じ層・同じ OU で入口のメソッドだけが違う → パラメーターを使う1つのテストにまとめる候補。DSL・認証などほかの入口の宣言は確かめていない（`[要確認: ほかの入口の宣言の確かめの場所]`）。段4で、3つのクラスの写しを、メソッドの名前と出来事の型の一覧をリフレクションで回す1つの表（`AuditEventListenerTest#receivesAfterCommit`、3つの行）にした。本体では受け手のメソッド（15）のすべてに同じ宣言が付くが、表の行は段4の前と同じ3つの入口に限った（テストは足していない）。
-- まとめた: C08 と C15 は null の扱いで、入口だけが違い OU（実行者・種類が null、対象と detail のキーなし）が同じ → まとめる候補。C03・C22 も null の扱いだが、確かめる OU が少ない。段4で、C08 と C15 を受け取りの口を引数の組にした1つの表（`GroupAndRole#missingEventIsLoggedWithEmptyFields`、2つの行）にした。C03・C22 は残した（まとめない）: 出す項目が違い（DSL は1件の ERROR だけ、業務データは原因を載せないことを見る）、同じ表の行にすると確かめる中身が行ごとに違う形になるため。
-- まとめた: C09 と C14 は「detail が上限を超え、追記せず出来事の値を ERROR に出す」で、グループとロールの別だけが違う → まとめる候補（入口ごとの経路が違うなら残す。`[要確認]`）。段4で、本体のコードで経路を確かめた（どちらも共通の `record` の経路で、組み立てに失敗したときの項目をグループ用とロール用の写しで作る。違いは出す対象のキーだけ）。受け取りの口・期待の項目・出さないキーを引数の組にした1つの表（`GroupAndRole#tooLongDetailFallsBackToEventFields`、2つの行）にした。確かめの中身は変えていない。
+- まとめた: C08 と C15 は null の扱いで、入口だけが違い OU（実行者・種類が null、対象と detail のキーなし）が同じ → まとめる候補。C03・C22 も null の扱いだが、確かめる OU が少ない。段4で、C08 と C15 を受け取りの口を引数の組にした1つの表（`GroupAndRole#missingEventIsLoggedWithEmptyFields`、2つの行）にした。C03・C22 は残した（まとめない）: 出す項目が違い（DSL は1件の ERROR だけ、業務データは原因を載せないことを見る）、同じ表の行にすると確かめる中身が行ごとに違う形になるため。2巡目 段4で、C03・C08・C15・C22 をすべて組み立ての失敗の表へ書き換えた（下の「書き換えた（2巡目 段4）」）。
+- まとめた: C09 と C14 は「detail が上限を超え、追記せず出来事の値を ERROR に出す」で、グループとロールの別だけが違う → まとめる候補（入口ごとの経路が違うなら残す。`[要確認]`）。段4で、本体のコードで経路を確かめた（どちらも共通の `record` の経路で、組み立てに失敗したときの項目をグループ用とロール用の写しで作る。違いは出す対象のキーだけ）。受け取りの口・期待の項目・出さないキーを引数の組にした1つの表（`GroupAndRole#tooLongDetailFallsBackToEventFields`、2つの行）にした。確かめの中身は変えていない。2巡目 段4で、C09・C10・C14 を組み立ての失敗の表へ書き換えた（下の「書き換えた（2巡目 段4）」）。
 - 重複候補（表をまたぐ）: C05・C12・C17・C19 の写しは、AuditEventFactory のグループ・ロール・業務データの表と重なる。受け手の確かめとしては1件で足りる → 小さいまとめる候補。 段4でも残した（まとめない）: 入口（受け手と写し取り）が違い、どちらも他方に含まれない。片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補（Unit と IT）: C05・C06 は `GroupAuditIT`・`GroupAuditWriteFailureIT`（グループの監査の表）と重なる。IT は API と実際の行・ログを見るため価値がある。段4でも残した（まとめない）: 層が違い（Unit と、出来事の配線・トランザクション・実際の行やログを見る IT）、どちらも他方に含まれない。
 - 業務データの行の値をログに出さない決まりの裏付けのため、C21 は消す候補にしない。
+- 書き換えた（2巡目 段4）: 組み立ての失敗のログを種類と例外のクラスの名前だけにした（依頼者の決定）ため、組み立ての失敗を確かめる7列を「AuditEventListener（組み立ての失敗）」の表に書き換えて、この表から外した。C03（`Dsl#buildFailure`）は C03、C08・C15（`GroupAndRole#missingEventIsLoggedWithEmptyFields`。実行者・種類が null）は C11・C12（種類は null、実行者のキーは無い）、C22（`BusinessData#missingEvent`。原因を載せない）は C13、C09・C14（`GroupAndRole#tooLongDetailFallsBackToEventFields`。出来事の値と上限を超えた detail を出す）と C10（`Group#tooLongDetailOfRejectedEventFallsBackToEventFields`。理由を出す）は C21・C22（値が出ないことを確かめる）に当たる。業務データの detail が上限を超える出来事（C23）と、DSL の写し取りが受け付けない形の出来事（C18）は、この段で足した。組 `GroupAndRole` は無くした。IN-2.5〜2.7、OU-2.3、OU-3.5〜3.7・3.9 の行は、◯ が無くなったため消した。
+
+### AuditEventListener（組み立ての失敗）
+
+#### 1. マトリクス型PCL
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[受け取りの口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 認証 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ アクセスの拒否 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.3 | └ DSL の操作 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.4 | └ パスワードの変更 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.5 | └ 招待の発行 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ 招待の再送 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.7 | └ 招待の取り消し |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.8 | └ 登録の完了 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.9 | └ 登録の失敗 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.10 | └ 利用者の管理の操作 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.11 | └ グループの操作 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.12 | └ ロールの操作 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.13 | └ 業務データの操作 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-1.14 | └ 初期管理者の作成 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.15 | └ 初期管理者の救済 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2 | **[出来事]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ null | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 写し取りが受け付けない形（日時なし。種類と、メールアドレス・接続元・User-Agent・追跡 ID・要求の道・DSL のハッシュなどの値を持つ） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-2.3 | └ detail が上限を超える出来事（グループ・ロールの名前、業務データの主キーの値を含む） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[追記]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 呼び手に例外を出さず、追記の部品を呼ばない | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-2 | **[アプリのログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ ERROR を1件、決まった文 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-2.2 | └ 項目は種類と例外のクラスの名前のキーだけ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-2.3 | └ 種類は null（出来事から種類を引く口） | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 種類は口ごとに決まった監査の種類 |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  | ◯ | ◯ |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.5 | └ 種類は出来事から引いた値（認証・アクセス拒否・DSL は出来事の種類の列挙、ほかは監査の種類の列挙。文字にしない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-2.6 | └ 例外のクラスは NullPointerException | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-2.7 | └ 例外のクラスは IllegalArgumentException |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
+| OU | OU-2.8 | └ 原因（例外）を載せる | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| OU | OU-2.9 | └ 原因（例外）を載せない（業務データ。BR11.5） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2.10 | └ 出来事の値（メールアドレス・接続元・User-Agent・追跡 ID・要求の道・DSL のハッシュ・グループとロールの名前・主キーの値）が文にも項目にも出ない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+
+#### 2. 列とテストの対応表
+- C01: `AuditEventListenerTest.BuildFailure#missingEvent`（authentication） [Unit]
+- C02: `AuditEventListenerTest.BuildFailure#missingEvent`（access denied） [Unit]
+- C03: `AuditEventListenerTest.BuildFailure#missingEvent`（dsl） [Unit]
+- C04: `AuditEventListenerTest.BuildFailure#missingEvent`（password change） [Unit]
+- C05: `AuditEventListenerTest.BuildFailure#missingEvent`（invitation issued） [Unit]
+- C06: `AuditEventListenerTest.BuildFailure#missingEvent`（invitation resent） [Unit]
+- C07: `AuditEventListenerTest.BuildFailure#missingEvent`（invitation cancelled） [Unit]
+- C08: `AuditEventListenerTest.BuildFailure#missingEvent`（registration completed） [Unit]
+- C09: `AuditEventListenerTest.BuildFailure#missingEvent`（registration failed） [Unit]
+- C10: `AuditEventListenerTest.BuildFailure#missingEvent`（user admin） [Unit]
+- C11: `AuditEventListenerTest.BuildFailure#missingEvent`（group） [Unit]
+- C12: `AuditEventListenerTest.BuildFailure#missingEvent`（role） [Unit]
+- C13: `AuditEventListenerTest.BuildFailure#missingEvent`（business data） [Unit]
+- C14: `AuditEventListenerTest.BuildFailure#missingEvent`（initial admin created） [Unit]
+- C15: `AuditEventListenerTest.BuildFailure#missingEvent`（initial admin rescued） [Unit]
+- C16: `AuditEventListenerTest.BuildFailure#unbuildableEvent`（authentication without the time） [Unit]
+- C17: `AuditEventListenerTest.BuildFailure#unbuildableEvent`（access denied without the time） [Unit]
+- C18: `AuditEventListenerTest.BuildFailure#unbuildableEvent`（dsl without the time） [Unit]
+- C19: `AuditEventListenerTest.BuildFailure#unbuildableEvent`（password change without the time） [Unit]
+- C20: `AuditEventListenerTest.BuildFailure#unbuildableEvent`（user admin without the time） [Unit]
+- C21: `AuditEventListenerTest.BuildFailure#unbuildableEvent`（group event whose detail is too long） [Unit]
+- C22: `AuditEventListenerTest.BuildFailure#unbuildableEvent`（role event whose detail is too long） [Unit]
+- C23: `AuditEventListenerTest.BuildFailure#unbuildableEvent`（business data event whose detail is too long） [Unit]
+
+#### 3. 変換メモ・抜け漏れ/要確認事項
+- 重複候補: なし。C01〜C15 は受け取りの口だけが違う同じ形の表で、口ごとに同じ処理を通ることを確かめる（2巡目 段4の依頼。project.md の Mandated「監査に関わる変更には失敗の場合のテストを含める」）。C16〜C23 は、出来事から種類を引く口（認証・アクセス拒否・DSL・利用者の管理・グループ・ロール・業務データ）と、決まった種類の口の代表（パスワードの変更）に絞り、出来事の値が出ないことを確かめる。C01〜C15 と C16〜C23 は同じ口でも入力（出来事が無い・値を持つ出来事）と OU（種類の値・値が出ないこと）が違う。
+- 足した（2巡目 段4）: 2026-12-16 の依頼者の決定で、組み立てに失敗したときの ERROR を、どの口でも種類（`auditEventType`）と例外のクラスの名前（`exceptionType`）だけにした（本番では起きない経路。設計の記録との差は `AuditEventListener` の説明に書いた）。受け取りの4つの表で出来事の値を出すことを確かめていた18列を、この表に書き換えた（各表の「書き換えた（2巡目 段4）」に対応を書いた）。C18（DSL の写し取りが受け付けない形）と C23（業務データの detail が上限を超える出来事）は、この段で足した。
+- 認証・アクセス拒否・DSL の種類は、出来事の種類の列挙（`AuthenticationEventType`・`AccessEventType`・`DslOperationType`）のまま出す（2巡目 段4の前の組み立ての失敗のログが出していた値と同じ。DSL は2巡目 段4の前は種類を出していなかった）。業務データの種類は、写し取りの関数（`AuditEventFactory#businessDataEventTypeOf`）で監査の種類の列挙に写す。
 
 ---
 

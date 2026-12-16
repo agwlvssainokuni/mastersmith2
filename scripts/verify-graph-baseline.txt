@@ -1,9 +1,9 @@
-:checkToolchain
 :java-mustache-processor:cherry-mustache-core:compileJava
-:vendorInstall
+:checkToolchain
 :java-mustache-processor:cherry-mustache-core:processResources
-:vendorBuild
+:vendorInstall
 :java-mustache-processor:cherry-mustache-core:classes
+:vendorBuild
 :frontendInstall
 :java-mustache-processor:cherry-mustache-core:jar
 :mustacheVendorUnchanged
@@ -37,14 +37,13 @@
 :backend:classes
 :backend:compileTestJava
 :verifyBuild
-:frontendTest
+:frontendCoverage
 :backend:processTestResources
 :backend:testClasses
 :backend:test
 :verifyUnitTest
 :backend:integrationTest
 :verifyIntegrationTest
-:frontendCoverage
 :backend:jacocoTestReport
 :backend:jacocoTestCoverageVerification
 :verifyCoverage
@@ -59,5 +58,6 @@
 :backend:bootWar
 :backend:verifyDslSchemaInWar
 :backend:verifyFaviconInWar
+:backend:verifyPostgresMigrationsInWar
 :verifyArtifact
 :verify

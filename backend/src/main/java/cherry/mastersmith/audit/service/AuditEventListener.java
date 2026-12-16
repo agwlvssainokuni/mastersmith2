@@ -16,11 +16,9 @@
 package cherry.mastersmith.audit.service;
 
 import cherry.mastersmith.access.domain.AdminAccessDeniedEvent;
-import cherry.mastersmith.audit.domain.AuditDetailJson;
 import cherry.mastersmith.audit.domain.AuditEvent;
 import cherry.mastersmith.audit.domain.AuditEventFactory;
 import cherry.mastersmith.audit.domain.AuditEventType;
-import cherry.mastersmith.audit.domain.AuditResult;
 import cherry.mastersmith.auth.domain.AuthenticationEvent;
 import cherry.mastersmith.businessdata.domain.BusinessDataChangedEvent;
 import cherry.mastersmith.dslmanage.domain.DslOperationEvent;
@@ -70,6 +68,13 @@ import org.springframework.transaction.event.TransactionalEventListener;
  *
  * <p>ほかの受け取り側の失敗で監査の記録が飛ばないよう、最優先の順番で受け取る。組み立て・トランザクションの開始・追記・確定の
  * すべてを受け止め、呼び出し元へ伝えない。再試行しない（BR3.1、NFR10.1）。
+ *
+ * <p>組み立て（出来事から監査イベントを作ること）に失敗したときの ERROR には、どの出来事でも、監査の種類（{@code auditEventType}）と
+ * 例外のクラスの名前（{@code exceptionType}）だけを載せ、出来事の値は写さない。出来事の側が作る時点で値を確かめている（必須の値・
+ * 組み合わせ）ため、本番では起きない経路である（Intent 260930-user-admin の gate-decisions.md も同じ見方）。2巡目のリファクタリング
+ * （2026-12-16、依頼者の決定）で、出来事の種類ごとに出来事の値を写し、書き込みの失敗と同じキーで出していた形（Intent
+ * 260922-auth-audit-base の u4-audit-log の code-summary.md 3節「組み立てに失敗した場合は元の出来事から同じキーの…」）から、この形に
+ * 変えた（設計の記録との差）。原因（例外）を載せるかは、書き込みの失敗と同じ扱いのまま（業務データだけ載せない。BR11.5）。
  */
 @Component
 public class AuditEventListener {
@@ -108,7 +113,7 @@ public class AuditEventListener {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onAuthenticationEvent(AuthenticationEvent event) {
-        record(() -> AuditEventFactory.from(event), () -> fields(event));
+        record(() -> AuditEventFactory.from(event), () -> event == null ? null : event.eventType());
     }
 
     /**
@@ -119,7 +124,7 @@ public class AuditEventListener {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onAdminAccessDeniedEvent(AdminAccessDeniedEvent event) {
-        record(() -> AuditEventFactory.from(event), () -> fields(event));
+        record(() -> AuditEventFactory.from(event), () -> event == null ? null : event.eventType());
     }
 
     /**
@@ -133,8 +138,7 @@ public class AuditEventListener {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onDslOperationEvent(DslOperationEvent event) {
-        // 組み立てが失敗するのは出来事が無いときだけ（出来事の必須の項目は出来事の側で確かめている）ため、載せる項目は無い。
-        record(() -> AuditEventFactory.from(event), () -> fields(null, null, null, null, null, null, null, null, null));
+        record(() -> AuditEventFactory.from(event), () -> event == null ? null : event.type());
     }
 
     /**
@@ -150,7 +154,7 @@ public class AuditEventListener {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onPasswordChangedEvent(PasswordChangedEvent event) {
-        record(() -> AuditEventFactory.from(event), () -> fields(event));
+        record(() -> AuditEventFactory.from(event), () -> AuditEventType.PASSWORD_CHANGED);
     }
 
     /**
@@ -162,9 +166,7 @@ public class AuditEventListener {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onInvitationIssuedEvent(InvitationIssuedEvent event) {
-        record(
-                () -> AuditEventFactory.from(event),
-                () -> invitationFields(AuditEventType.INVITATION_ISSUED, event == null ? null : event.invitationId()));
+        record(() -> AuditEventFactory.from(event), () -> AuditEventType.INVITATION_ISSUED);
     }
 
     /**
@@ -175,9 +177,7 @@ public class AuditEventListener {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onInvitationResentEvent(InvitationResentEvent event) {
-        record(
-                () -> AuditEventFactory.from(event),
-                () -> invitationFields(AuditEventType.INVITATION_RESENT, event == null ? null : event.invitationId()));
+        record(() -> AuditEventFactory.from(event), () -> AuditEventType.INVITATION_RESENT);
     }
 
     /**
@@ -188,10 +188,7 @@ public class AuditEventListener {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onInvitationCancelledEvent(InvitationCancelledEvent event) {
-        record(
-                () -> AuditEventFactory.from(event),
-                () -> invitationFields(
-                        AuditEventType.INVITATION_CANCELLED, event == null ? null : event.invitationId()));
+        record(() -> AuditEventFactory.from(event), () -> AuditEventType.INVITATION_CANCELLED);
     }
 
     /**
@@ -202,10 +199,7 @@ public class AuditEventListener {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onRegistrationCompletedEvent(RegistrationCompletedEvent event) {
-        record(
-                () -> AuditEventFactory.from(event),
-                () -> invitationFields(
-                        AuditEventType.REGISTRATION_COMPLETED, event == null ? null : event.invitationId()));
+        record(() -> AuditEventFactory.from(event), () -> AuditEventType.REGISTRATION_COMPLETED);
     }
 
     /**
@@ -217,10 +211,7 @@ public class AuditEventListener {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onRegistrationFailedEvent(RegistrationFailedEvent event) {
-        record(
-                () -> AuditEventFactory.from(event),
-                () -> invitationFields(
-                        AuditEventType.REGISTRATION_FAILED, event == null ? null : event.invitationId()));
+        record(() -> AuditEventFactory.from(event), () -> AuditEventType.REGISTRATION_FAILED);
     }
 
     /**
@@ -234,7 +225,9 @@ public class AuditEventListener {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onUserAdminAuditEvent(UserAdminAuditEvent event) {
-        record(() -> AuditEventFactory.from(event), () -> fields(event));
+        record(
+                () -> AuditEventFactory.from(event),
+                () -> event == null ? null : AuditEventFactory.userAdminEventTypeOf(event.operation()));
     }
 
     /**
@@ -248,7 +241,9 @@ public class AuditEventListener {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onGroupAuditEvent(GroupAuditEvent event) {
-        record(() -> AuditEventFactory.from(event), () -> fields(event));
+        record(
+                () -> AuditEventFactory.from(event),
+                () -> event == null ? null : AuditEventFactory.groupEventTypeOf(event.operation()));
     }
 
     /**
@@ -263,7 +258,9 @@ public class AuditEventListener {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onRoleAuditEvent(RoleAuditEvent event) {
-        record(() -> AuditEventFactory.from(event), () -> fields(event));
+        record(
+                () -> AuditEventFactory.from(event),
+                () -> event == null ? null : AuditEventFactory.roleEventTypeOf(event.operation()));
     }
 
     /**
@@ -272,15 +269,20 @@ public class AuditEventListener {
      * <p>出来事は書き込みの口から戻った後（対象DB の接続を返した後）か、主キー・ビューの決まりで拒んだ直後に、内部DB のトランザクションの
      * 外で知らされるため、要求と同じスレッドでその場で受け取る（{@code fallbackExecution = true}）。書き込みの失敗は応答を変えず、ERROR を
      * 1回出す。ERROR には {@code detail}・主キーの値・例外（原因）を載せず、主キーのカラムの数・{@code keyTruncated}・例外のクラスの
-     * 名前だけを載せる（BR11.5、NFR8.4。H2 の例外の文に detail の値が入るため。試しの W11）。ほかの出来事の ERROR は変えない。
+     * 名前だけを載せる（BR11.5、NFR8.4。H2 の例外の文に detail の値が入るため。試しの W11）。ほかの出来事の ERROR は変えない。組み立てに
+     * 失敗したときは、ほかの出来事と同じく種類と例外のクラスの名前だけを載せ、例外（原因）は載せない。
      *
      * @param event 出来事
      */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onBusinessDataChanged(BusinessDataChangedEvent event) {
-        // 組み立てに成功したかにかかわらず出来事から項目を作り、例外（原因）を載せない。
-        record(() -> AuditEventFactory.from(event), auditEvent -> businessDataFields(event), false);
+        // 書き込みの失敗では出来事から項目を作る。どちらの失敗でも例外（原因）を載せない。
+        record(
+                () -> AuditEventFactory.from(event),
+                () -> event == null ? null : AuditEventFactory.businessDataEventTypeOf(event.operation()),
+                auditEvent -> businessDataFields(event),
+                false);
     }
 
     /**
@@ -288,11 +290,6 @@ public class AuditEventListener {
      * カラムの数と {@code keyTruncated} だけを載せる。
      */
     private static Map<String, Object> businessDataFields(BusinessDataChangedEvent event) {
-        if (event == null) {
-            Map<String, Object> fields = fields(null, null, null, null, null, null, null, null, null);
-            fields.put("actorUserId", null);
-            return fields;
-        }
         Map<String, Object> fields = fields(
                 AuditEventFactory.businessDataEventTypeOf(event.operation()),
                 AuditEventFactory.businessDataResultOf(event.result()),
@@ -323,9 +320,7 @@ public class AuditEventListener {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onInitialAdminCreated(InitialAdminCreatedEvent event) {
-        record(
-                () -> AuditEventFactory.from(event),
-                () -> initialAdminFields(AuditEventType.INITIAL_ADMIN_CREATED, event == null ? null : event.userId()));
+        record(() -> AuditEventFactory.from(event), () -> AuditEventType.INITIAL_ADMIN_CREATED);
     }
 
     /**
@@ -339,136 +334,39 @@ public class AuditEventListener {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onInitialAdminRescued(InitialAdminRescuedEvent event) {
-        record(
-                () -> AuditEventFactory.from(event),
-                () -> initialAdminFields(AuditEventType.INITIAL_ADMIN_RESCUED, event == null ? null : event.userId()));
+        record(() -> AuditEventFactory.from(event), () -> AuditEventType.INITIAL_ADMIN_RESCUED);
     }
 
     /**
-     * 初期管理者の作成と救済の出来事の組み立てに失敗したときに載せる項目（種類と対象の利用者 ID だけ。出来事はメールアドレス・
-     * パスワードを持たない）。
-     */
-    private static Map<String, Object> initialAdminFields(AuditEventType eventType, Long targetUserId) {
-        Map<String, Object> fields = new LinkedHashMap<>();
-        fields.put("auditEventType", eventType);
-        fields.put("targetUserId", targetUserId);
-        return fields;
-    }
-
-    /**
-     * 利用者の管理の操作の出来事の項目（組み立てに失敗したときに載せる。メールアドレス・氏名は持たない）。監査の種類・結果・失敗の理由は、
-     * 組み立てに成功したときの {@link #fields(AuditEvent)} と同じ値の形（{@link AuditEventType}・{@link AuditResult}・
-     * {@code AuditFailureReason}）に、{@link AuditEventFactory} と同じ対応で写す。
-     */
-    private static Map<String, Object> fields(UserAdminAuditEvent event) {
-        if (event == null) {
-            Map<String, Object> fields = fields(null, null, null, null, null, null, null, null, null);
-            fields.put("actorUserId", null);
-            fields.putAll(targetFields(null, null));
-            return fields;
-        }
-        Map<String, Object> fields = fields(
-                AuditEventFactory.userAdminEventTypeOf(event.operation()),
-                event.succeeded() ? AuditResult.SUCCESS : AuditResult.FAILURE,
-                event.occurredAt(),
-                null,
-                AuditEventFactory.userAdminFailureReasonOf(event.failure()),
-                event.sourceIp(),
-                event.userAgent(),
-                null,
-                event.traceId());
-        fields.put("actorUserId", event.actorUserId());
-        fields.putAll(targetFields(event.targetUserId(), null));
-        return fields;
-    }
-
-    /**
-     * グループの操作の出来事の項目（組み立てに失敗したときに載せる。メールアドレス・氏名は持たない）。種類・結果・失敗の理由は、組み立てに
-     * 成功したときの {@link #fields(AuditEvent)} と同じ値の形に、{@link AuditEventFactory} と同じ対応で写す。対象のグループと
-     * detail は値があるときだけ載せる（計画の D-10）。
-     */
-    private static Map<String, Object> fields(GroupAuditEvent event) {
-        if (event == null) {
-            Map<String, Object> fields = fields(null, null, null, null, null, null, null, null, null);
-            fields.put("actorUserId", null);
-            return fields;
-        }
-        Map<String, Object> fields = fields(
-                AuditEventFactory.groupEventTypeOf(event.operation()),
-                event.succeeded() ? AuditResult.SUCCESS : AuditResult.FAILURE,
-                event.occurredAt(),
-                null,
-                AuditEventFactory.groupFailureReasonOf(event.failure()),
-                event.sourceIp(),
-                event.userAgent(),
-                null,
-                event.traceId());
-        fields.put("actorUserId", event.actorUserId());
-        if (event.targetUserId() != null) {
-            fields.putAll(targetFields(event.targetUserId(), null));
-        }
-        fields.putAll(roleGroupFields(null, event.targetGroupId(), AuditDetailJson.of(event.detail())));
-        return fields;
-    }
-
-    /**
-     * ロールの操作の出来事の項目（組み立てに失敗したときに載せる。メールアドレス・氏名は持たない）。種類・結果・失敗の理由は、組み立てに
-     * 成功したときの {@link #fields(AuditEvent)} と同じ値の形に、{@link AuditEventFactory} と同じ対応で写す。対象のロール・グループと
-     * detail は値があるときだけ載せる（計画の D-10）。
-     */
-    private static Map<String, Object> fields(RoleAuditEvent event) {
-        if (event == null) {
-            Map<String, Object> fields = fields(null, null, null, null, null, null, null, null, null);
-            fields.put("actorUserId", null);
-            return fields;
-        }
-        Map<String, Object> fields = fields(
-                AuditEventFactory.roleEventTypeOf(event.operation()),
-                event.succeeded() ? AuditResult.SUCCESS : AuditResult.FAILURE,
-                event.occurredAt(),
-                null,
-                AuditEventFactory.roleFailureReasonOf(event.failure()),
-                event.sourceIp(),
-                event.userAgent(),
-                null,
-                event.traceId());
-        fields.put("actorUserId", event.actorUserId());
-        if (event.targetUserId() != null) {
-            fields.putAll(targetFields(event.targetUserId(), null));
-        }
-        fields.putAll(
-                roleGroupFields(event.targetRoleId(), event.targetGroupId(), AuditDetailJson.ofRole(event.detail())));
-        return fields;
-    }
-
-    /** 招待と登録の出来事の組み立てに失敗したときに載せる項目（メールアドレス・トークンは持たない）。 */
-    private static Map<String, Object> invitationFields(AuditEventType eventType, Long invitationId) {
-        Map<String, Object> fields = fields(eventType, null, null, null, null, null, null, null, null);
-        fields.putAll(targetFields(null, invitationId));
-        return fields;
-    }
-
-    /**
-     * 監査イベントを組み立てて追記し、失敗を受け止める。書き込みに失敗したときは組み立てた監査イベントの項目を、組み立てに失敗したときは
-     * 出来事から作った項目を、例外（原因）とともに ERROR に載せる。
+     * 監査イベントを組み立てて追記し、失敗を受け止めて ERROR を1回出す（例外（原因）を載せる）。書き込みに失敗したときは、組み立てた
+     * 監査イベントの項目を載せる。
      *
      * @param builder 監査イベントの組み立て
-     * @param fallbackFields 組み立てに失敗したときに ERROR に載せる項目
+     * @param eventType 組み立てに失敗したときに ERROR に載せる種類（出来事が無いときは null）
      */
-    private void record(Supplier<AuditEvent> builder, Supplier<Map<String, Object>> fallbackFields) {
-        record(builder, auditEvent -> auditEvent == null ? fallbackFields.get() : fields(auditEvent), true);
+    private void record(Supplier<AuditEvent> builder, Supplier<?> eventType) {
+        record(builder, eventType, AuditEventListener::fields, true);
     }
 
     /**
-     * 監査イベントを組み立てて追記し、失敗を受け止めて ERROR を1回出す。記録しようとした全項目（メールアドレスを含む）をキーと値で
-     * 載せ、最後に例外のクラスの名前を載せる（NFR10.3）。メッセージは固定の文で、例外のメッセージは使わない。
+     * 監査イベントを組み立てて追記し、失敗を受け止めて ERROR を1回出す。メッセージは固定の文で、例外のメッセージは使わない。最後に例外の
+     * クラスの名前を載せる（NFR10.3）。
+     *
+     * <ul>
+     *   <li>組み立てに失敗したときは、種類だけを載せる（出来事の値は写さない。2巡目のリファクタリング。クラスの説明を参照）
+     *   <li>書き込みに失敗したときは、記録しようとした項目（メールアドレスを含む）をキーと値で載せる
+     * </ul>
      *
      * @param builder 監査イベントの組み立て
-     * @param failureFields 失敗したときに ERROR に載せる項目（組み立てた監査イベントを受ける。組み立てに失敗したときは null）
+     * @param eventType 組み立てに失敗したときに ERROR に載せる種類（出来事が無いときは null）
+     * @param writeFailureFields 書き込みに失敗したときに ERROR に載せる項目（組み立てた監査イベントを受ける）
      * @param withCause ERROR に例外（原因）を載せるか
      */
     private void record(
-            Supplier<AuditEvent> builder, Function<AuditEvent, Map<String, Object>> failureFields, boolean withCause) {
+            Supplier<AuditEvent> builder,
+            Supplier<?> eventType,
+            Function<AuditEvent, Map<String, Object>> writeFailureFields,
+            boolean withCause) {
         AuditEvent auditEvent = null;
         try {
             auditEvent = builder.get();
@@ -483,10 +381,14 @@ public class AuditEventListener {
             }
             // 成功したときは、監査の内容をアプリのログに出さない（二重の記録にしない。BR3.2）。
         } catch (RuntimeException e) {
-            Map<String, Object> fields = failureFields.apply(auditEvent);
             LoggingEventBuilder error = LOGGER.atError();
-            for (Map.Entry<String, Object> field : fields.entrySet()) {
-                error = error.addKeyValue(field.getKey(), field.getValue());
+            if (auditEvent == null) {
+                error = error.addKeyValue("auditEventType", eventType.get());
+            } else {
+                for (Map.Entry<String, Object> field :
+                        writeFailureFields.apply(auditEvent).entrySet()) {
+                    error = error.addKeyValue(field.getKey(), field.getValue());
+                }
             }
             error = error.addKeyValue("exceptionType", e.getClass().getName());
             if (withCause) {
@@ -497,8 +399,10 @@ public class AuditEventListener {
     }
 
     /**
-     * 記録しようとした監査イベントの項目を並べる。操作した人がいる出来事は、DSL の操作なら DSL の項目を、それ以外（パスワードの変更）
-     * なら操作した人だけを足す。対象（利用者・招待）を持つ出来事は対象の2項目を足す（既存の出来事の項目は変えない）。
+     * 書き込みに失敗したときに ERROR に載せる、記録しようとした監査イベントの項目を並べる。操作した人がいる出来事は操作した人を、DSL の
+     * 操作ならさらに DSL の項目（本文と接続先は持たない）を足す。対象（利用者・招待）を持つ出来事は対象の2項目（Intent
+     * 260925-user-management の契約 C8）を足す。ロール・グループの対象と detail は値があるときだけ足す（Intent 261004-role-menu の U3、
+     * 契約 C10、計画の D-10。既存の出来事の項目は変えない）。
      */
     private static Map<String, Object> fields(AuditEvent auditEvent) {
         Map<String, Object> fields = fields(
@@ -512,114 +416,27 @@ public class AuditEventListener {
                 auditEvent.getRequestPath(),
                 auditEvent.getTraceId());
         if (auditEvent.getActorUserId() != null) {
+            fields.put("actorUserId", auditEvent.getActorUserId());
             if (auditEvent.getEventType().isDslOperation()) {
-                fields.putAll(dslFields(
-                        auditEvent.getActorUserId(),
-                        auditEvent.getDslHash(),
-                        auditEvent.getDslSource(),
-                        auditEvent.getRejectionKind()));
-            } else {
-                fields.put("actorUserId", auditEvent.getActorUserId());
+                fields.put("dslHash", auditEvent.getDslHash());
+                fields.put("dslSource", auditEvent.getDslSource());
+                fields.put("rejectionKind", auditEvent.getRejectionKind());
             }
         }
         if (auditEvent.getTargetUserId() != null || auditEvent.getTargetInvitationId() != null) {
-            fields.putAll(targetFields(auditEvent.getTargetUserId(), auditEvent.getTargetInvitationId()));
+            fields.put("targetUserId", auditEvent.getTargetUserId());
+            fields.put("targetInvitationId", auditEvent.getTargetInvitationId());
         }
-        fields.putAll(
-                roleGroupFields(auditEvent.getTargetRoleId(), auditEvent.getTargetGroupId(), auditEvent.getDetail()));
-        return fields;
-    }
-
-    /**
-     * ロール・グループの対象と detail の項目（Intent 261004-role-menu の U3、契約 C10、計画の D-10）。値があるときだけ載せる（既存の
-     * 出来事の ERROR の項目を変えないため）。
-     */
-    private static Map<String, Object> roleGroupFields(Long targetRoleId, Long targetGroupId, String detail) {
-        Map<String, Object> fields = new LinkedHashMap<>();
-        if (targetRoleId != null) {
-            fields.put("targetRoleId", targetRoleId);
+        if (auditEvent.getTargetRoleId() != null) {
+            fields.put("targetRoleId", auditEvent.getTargetRoleId());
         }
-        if (targetGroupId != null) {
-            fields.put("targetGroupId", targetGroupId);
+        if (auditEvent.getTargetGroupId() != null) {
+            fields.put("targetGroupId", auditEvent.getTargetGroupId());
         }
-        if (detail != null) {
-            fields.put("detail", detail);
+        if (auditEvent.getDetail() != null) {
+            fields.put("detail", auditEvent.getDetail());
         }
         return fields;
-    }
-
-    /** 対象の項目（Intent 260925-user-management の契約 C8）。 */
-    private static Map<String, Object> targetFields(Object targetUserId, Object targetInvitationId) {
-        Map<String, Object> fields = new LinkedHashMap<>();
-        fields.put("targetUserId", targetUserId);
-        fields.put("targetInvitationId", targetInvitationId);
-        return fields;
-    }
-
-    /** パスワードの変更の出来事の項目（組み立てに失敗したときに載せる。パスワード・ハッシュ・メールアドレスは持たない）。 */
-    private static Map<String, Object> fields(PasswordChangedEvent event) {
-        if (event == null) {
-            Map<String, Object> fields = fields(null, null, null, null, null, null, null, null, null);
-            fields.put("actorUserId", null);
-            fields.putAll(targetFields(null, null));
-            return fields;
-        }
-        Map<String, Object> fields = fields(
-                AuditEventType.PASSWORD_CHANGED,
-                event.result(),
-                event.occurredAt(),
-                null,
-                event.failureReason(),
-                event.sourceIp(),
-                event.userAgent(),
-                null,
-                event.traceId());
-        fields.put("actorUserId", event.userId());
-        fields.putAll(targetFields(event.userId(), null));
-        return fields;
-    }
-
-    /** DSL の操作の項目（本文と接続先は持たない）。 */
-    private static Map<String, Object> dslFields(
-            Object actorUserId, String dslHash, String dslSource, String rejectionKind) {
-        Map<String, Object> fields = new LinkedHashMap<>();
-        fields.put("actorUserId", actorUserId);
-        fields.put("dslHash", dslHash);
-        fields.put("dslSource", dslSource);
-        fields.put("rejectionKind", rejectionKind);
-        return fields;
-    }
-
-    private static Map<String, Object> fields(AuthenticationEvent event) {
-        if (event == null) {
-            return fields(null, null, null, null, null, null, null, null, null);
-        }
-        return fields(
-                event.eventType(),
-                null,
-                event.occurredAt(),
-                event.enteredEmail(),
-                event.failureReason(),
-                event.sourceIp(),
-                event.userAgent(),
-                null,
-                event.traceId());
-    }
-
-    private static Map<String, Object> fields(AdminAccessDeniedEvent event) {
-        if (event == null) {
-            return fields(null, null, null, null, null, null, null, null, null);
-        }
-        return fields(
-                event.eventType(),
-                event.result(),
-                event.occurredAt(),
-                event.enteredEmail(),
-                event.failureReason(),
-                event.sourceIp(),
-                event.userAgent(),
-                event.requestPath(),
-                event.traceId());
     }
 
     private static Map<String, Object> fields(

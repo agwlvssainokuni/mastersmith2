@@ -53,7 +53,6 @@ const verifyLifecycleTasks = [
 
 /** verifyQuick で外すタスク（-PitTests なし）。 */
 const quickExcludedTasks = [
-  ':frontendTest',
   ':backend:integrationTest',
   ':backend:jacocoTestCoverageVerification',
   ':backend:jacocoTestReport',
