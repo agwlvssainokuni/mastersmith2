@@ -24,10 +24,8 @@ import java.time.Instant;
 import java.util.Arrays;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 
-/** 管理の操作の監査の出来事（C6、BR6.1・BR6.2）と、理由の写しの単体テスト。 */
+/** 管理の操作の監査の出来事（C6、BR6.1・BR6.2）の単体テスト。 */
 class UserAdminAuditEventTest {
 
     private static final Instant NOW = Instant.parse("2026-10-02T00:00:00Z");
@@ -80,22 +78,5 @@ class UserAdminAuditEventTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> UserAdminAuditEvent.failed(AdminOperation.SUSPEND, 3, 4, null, NOW, ORIGIN))
                 .isInstanceOf(NullPointerException.class);
-    }
-
-    @Test
-    @DisplayName("the target user id is kept as requested, even when the user does not exist")
-    void keepsRequestedTarget() {
-        UserAdminAuditEvent event = UserAdminAuditEvent.failed(
-                AdminOperation.GRANT_ADMIN, 3, -5, UserAdminAuditFailure.USER_NOT_FOUND, NOW, ORIGIN);
-
-        assertThat(event.targetUserId()).isEqualTo(-5);
-        assertThat(event.actorUserId()).isEqualTo(3);
-    }
-
-    @ParameterizedTest
-    @EnumSource(RejectionReason.class)
-    @DisplayName("every rejection reason maps to the audit failure of the same name")
-    void reasonsMapByName(RejectionReason reason) {
-        assertThat(UserAdminAuditFailure.of(reason).name()).isEqualTo(reason.name());
     }
 }

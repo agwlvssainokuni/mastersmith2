@@ -23,9 +23,6 @@ import { axe } from 'vitest-axe'
 import { renderReference } from '../testing/renderReference'
 import { ReadonlyReferenceField, type ReadonlyReferenceFieldProps } from './ReadonlyReferenceField'
 
-const PERMISSION = '参照先を読む権限がないため変更できません'
-const TOO_MANY =
-  '候補が多いため選べません。管理者に、検索（ピッカー）への切り替えを依頼してください'
 const BLOCKED =
   '必須の参照項目に値を入れられません。参照先を読む権限がないためです。管理者に権限を依頼してください'
 
@@ -53,24 +50,6 @@ describe('ReadonlyReferenceField', () => {
     expect(input).not.toBeDisabled()
     await userEvent.setup().tab()
     expect(input).toHaveFocus()
-  })
-
-  it.each([
-    ['permission', PERMISSION],
-    ['too-many', TOO_MANY],
-  ] as const)('describes the reason %s with the helper text', async (reason, text) => {
-    renderField({ reason })
-    const input = await screen.findByRole('textbox')
-    expect(input).toHaveAccessibleDescription(text)
-    expect(input).not.toHaveAttribute('aria-invalid')
-  })
-
-  it('shows the blocked required text as a helper without an alert right after opening', async () => {
-    renderField({ value: '', blockedRequired: true })
-    const input = await screen.findByRole('textbox')
-    expect(input).toHaveAccessibleDescription(BLOCKED)
-    expect(input).not.toHaveAttribute('aria-invalid')
-    expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('binds the error after saving and marks the input invalid', async () => {

@@ -53,15 +53,6 @@ describe('DslStatusPanel', () => {
     expect(preview).toHaveTextContent('2026-09-24 11:02 +09:00')
   })
 
-  it('tells that nothing is applied and that there is no preview', () => {
-    renderPanel({
-      status: { applied: null, preview: null, appliedUnreadable: false, prunedMenuItems: 0 },
-    })
-
-    expect(screen.getByTestId('dsl-status-applied')).toHaveTextContent('まだ適用していません')
-    expect(screen.getByTestId('dsl-status-preview')).toHaveTextContent('プレビューはありません')
-  })
-
   it('shows an unknown person when the user no longer exists and keeps a script as text', () => {
     const status: DslStatus = statusOf({
       preview: previewRef({ by: { userId: '9', email: null } }),
@@ -79,19 +70,6 @@ describe('DslStatusPanel', () => {
     expect(screen.getByTestId('dsl-status-applied')).toHaveTextContent('<b>x</b>')
     expect(container.querySelector('script')).toBeNull()
     expect(container.querySelector('b')).toBeNull()
-  })
-
-  it('shows the loading message and the error with a retry', async () => {
-    const user = userEvent.setup()
-    const { props, unmount } = renderPanel({ status: null, loadState: 'loading' })
-    expect(screen.getByTestId('dsl-status-loading')).toHaveTextContent('読み込んでいます')
-    unmount()
-
-    const failed = renderPanel({ status: null, loadState: 'failed' })
-    expect(screen.getByTestId('dsl-status-error')).toHaveTextContent('読み込めませんでした')
-    await user.click(screen.getByRole('button', { name: 'もう一度読み込む' }))
-    expect(failed.props.onRetry).toHaveBeenCalledTimes(1)
-    expect(props.onRetry).not.toHaveBeenCalled()
   })
 
   it('reads the schema from the button and disables it while another operation runs', async () => {

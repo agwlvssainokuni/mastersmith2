@@ -180,19 +180,6 @@ class RowSqlExecutorWriteTest {
     }
 
     @Test
-    @DisplayName("MySQL reads the single generated key by position and a table without values uses the default form")
-    void insertMysqlGeneratedKeyAndDefaults() throws SQLException {
-        when(resultSet.next()).thenReturn(true);
-        when(resultSet.getLong(1)).thenReturn(5L);
-
-        RowInsertResult result = executor.insert(session(DatabaseProduct.MARIADB), VIEW, List.of());
-
-        assertThat(((RowInsertResult.Inserted) result).key().values()).containsExactly(Map.entry("id", "5"));
-        verify(connection).prepareStatement("INSERT INTO `sample`.`item` () VALUES ()", new String[] {"id"});
-        verify(resultSet, never()).findColumn(anyString());
-    }
-
-    @Test
     @DisplayName("MySQL cannot read two missing key columns, so the created key is empty and nothing fails")
     void insertMysqlCompositeKeyUnknown() throws SQLException {
         DslTable pair = BusinessDataDslFixture.tableWithForeignKeys(
@@ -240,20 +227,6 @@ class RowSqlExecutorWriteTest {
     }
 
     @Test
-    @DisplayName("constraint violations of the create statement are classified at the write stage")
-    void insertViolation() throws SQLException {
-        when(statement.executeUpdate()).thenThrow(new SQLException("値 A は重なる", "23505", 0));
-
-        RowInsertResult result = executor.insert(session(DatabaseProduct.POSTGRESQL), VIEW, List.of(text("code", "A")));
-
-        assertThat(((RowInsertResult.Failed) result).failure()).satisfies(f -> {
-            assertThat(f.reason()).isEqualTo(RowWriteFailureReason.DUPLICATE);
-            assertThat(f.stage()).isEqualTo(RowWriteStage.WRITE);
-            assertThat(f.toString()).doesNotContain("値 A");
-        });
-    }
-
-    @Test
     @DisplayName("a savepoint that cannot be set fails before the write statement is sent")
     void savepointFailure() throws SQLException {
         TargetWriteSession failing = new TargetWriteSession(DatabaseProduct.POSTGRESQL, connection, 5, () -> {
@@ -280,16 +253,6 @@ class RowSqlExecutorWriteTest {
                 .isEqualTo(new RowChangeResult.Changed(2));
         assertThat(calls).containsExactly("savepoint", "prepare", "prepare");
         verify(statement).setNull(1, java.sql.Types.VARCHAR);
-    }
-
-    @Test
-    @DisplayName("a referenced row that blocks a delete is a rejected save, not a missing reference")
-    void deleteForeignKey() throws SQLException {
-        when(statement.executeLargeUpdate()).thenThrow(new SQLException("x", "23503", 0));
-
-        RowChangeResult result = executor.delete(session(DatabaseProduct.POSTGRESQL), VIEW, KEY);
-
-        assertThat(((RowChangeResult.Failed) result).failure().reason()).isEqualTo(RowWriteFailureReason.REJECTED);
     }
 
     @Test

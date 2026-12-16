@@ -18,7 +18,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { PreferencesLoadFailure } from './PreferencesLoadFailure'
@@ -29,21 +29,6 @@ beforeEach(() => {
 })
 
 describe('PreferencesLoadFailure', () => {
-  it('shows the failure as an alert with the message of the feature', async () => {
-    renderPreferencesPart(<PreferencesLoadFailure onRetry={() => {}} />)
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'プリファレンスを読み込めませんでした。',
-    )
-  })
-
-  it('calls onRetry when the button is pressed', async () => {
-    const user = userEvent.setup()
-    const onRetry = vi.fn()
-    renderPreferencesPart(<PreferencesLoadFailure onRetry={onRetry} />)
-    await user.click(await screen.findByRole('button', { name: 'もう一度読み込む' }))
-    expect(onRetry).toHaveBeenCalledTimes(1)
-  })
-
   it('moves the focus to the button only when a retry focus is asked for', async () => {
     const user = userEvent.setup()
     function Harness() {

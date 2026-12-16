@@ -15,7 +15,8 @@
  */
 //
 // 適用の確かめのテスト（Intent 261004-role-menu の U6 の D25・D8、AC3.1.3・AC3.1.10）。alertdialog・文言の数・はじめの
-// フォーカスは「やめる」・やめると送らない・送信中は閉じず2回目を送らない・待ちの案内を確かめる。
+// フォーカスは「やめる」・送信中は閉じず2回目を送らない・待ちの案内を確かめる。やめると送らないことと適用の押下は、画面の
+// テスト（RoleTransferPage.test.tsx）に任せた（3巡目 層の重なりで、ここから消した）。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -48,16 +49,6 @@ describe('ApplyConfirmDialog', () => {
       '2 つのロールを置き換え・作成します。置き換えるロールでは、ファイルに無い対象の設定（4 件）は設定なしに戻ります。ファイルに無いロールは残ります。',
     )
     await waitFor(() => expect(screen.getByTestId('roletransfer-apply-cancel')).toHaveFocus())
-  })
-
-  it('sends nothing when cancelled, and confirms from the apply button', async () => {
-    const user = userEvent.setup()
-    const { onConfirm, onCancel } = await renderDialog()
-    await user.click(screen.getByTestId('roletransfer-apply-cancel'))
-    expect(onCancel).toHaveBeenCalledTimes(1)
-    expect(onConfirm).not.toHaveBeenCalled()
-    await user.click(screen.getByTestId('roletransfer-apply-submit'))
-    expect(onConfirm).toHaveBeenCalledTimes(1)
   })
 
   it('stays open while submitting, ignores another press and shows the slow notice', async () => {

@@ -21,26 +21,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.springframework.security.core.AuthenticationException;
 
 class TokenAuthenticationExceptionTest {
-
-    @ParameterizedTest
-    @DisplayName("each reason is carried by the exception")
-    @EnumSource(TokenFailureReason.class)
-    void carriesReason(TokenFailureReason reason) {
-        TokenAuthenticationException exception = new TokenAuthenticationException(reason);
-
-        assertThat(exception.reason()).isEqualTo(reason);
-        assertThat(exception.getMessage()).isEqualTo(reason.name());
-    }
-
-    @Test
-    @DisplayName("the exception is an AuthenticationException so that the entry point receives it")
-    void isAuthenticationException() {
-        assertThat(new TokenAuthenticationException(TokenFailureReason.TOKEN_EXPIRED))
-                .isInstanceOf(AuthenticationException.class);
-    }
 
     @ParameterizedTest(name = "{0}")
     @EnumSource(

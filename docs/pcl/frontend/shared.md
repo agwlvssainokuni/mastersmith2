@@ -85,22 +85,23 @@
 28. 管理の一覧のページ送りの計算（`pageCount`・`pageRange`・`correctedPage`・`pagerButtonDisabledAfter`）（20 列）
 29. 行の「操作」のボタンの名前（`rowActionsName`）（10 列）
 30. 最新の読み込みの見分け（`createLatestLoad`）（3 列）
-31. 送信の待ちの案内（`useSlowNotice`）（5 列）
-32. アプリのアイコン（`AppIcon`）（8 列）
+31. 送信の待ちの案内（`useSlowNotice`）（1 列）
+32. アプリのアイコン（`AppIcon`）（7 列）
 33. ファイルの保存（`saveFile`）（2 列）
 34. 1ページの件数の選択（`PageSizeSelect`）（6 列）
 35. NULL の表示（`NullValue`）（5 列）
-36. 横のスクロールの枠（`ScrollRegion`）（6 列）
+36. 横のスクロールの枠（`ScrollRegion`）（5 列）
 37. Modal が閉じ終わった後の処理（`runAfterModalClosed`）（5 列）
-38. 未保存の変更の確かめの Modal（`LeaveConfirmDialog`）（6 列）
-39. 未保存の変更の確かめの口（`useUnsavedGuard`・`shouldBlockNavigation`）（17 列）
+38. 未保存の変更の確かめの Modal（`LeaveConfirmDialog`）（5 列）
+39. 未保存の変更の確かめの口（`useUnsavedGuard`・`shouldBlockNavigation`）（13 列）
 40. 共有の木（`SharedTreeView`）（12 列）
 41. Modal が閉じ終わった後の処理を画面の寿命に結ぶフック（`useAfterModalClosed`）（3 列）
-42. 確かめの Modal の骨組み（`ConfirmDialog`）（5 列）
+42. 確かめの Modal の骨組み（`ConfirmDialog`）（3 列）
 
 ## 重複候補の要約
 
-- 全体で 42 枚の表・499 列（2巡目 段2 の前は 40 枚の表・488 列。重複を消す前は 497 列）。段3で、同じ層で包まれる列を 9 列消した（下の1〜5のすべてと、`apiError` の C01、`validatePasswordConfirmation` の後ろの空白、`formatInstant` の純粋さ、`createLatestLoad` の C01）。同じ IN と OU の組（または一方が他方を包む組）として挙げた列の組は 28 組。これとは別に、例の列が同じファイルの性質ベースのテストに包まれる組が多くの表にある（性質ベースは決まりで必要なため消さず、例の列は「まとめる候補」として各表に書いた）。
+- 全体で 42 枚の表・486 列（2巡目 段2 の前は 40 枚の表・488 列。重複を消す前は 497 列）。段3で、同じ層で包まれる列を 9 列消した（下の1〜5のすべてと、`apiError` の C01、`validatePasswordConfirmation` の後ろの空白、`formatInstant` の純粋さ、`createLatestLoad` の C01）。同じ IN と OU の組（または一方が他方を包む組）として挙げた列の組は 28 組。これとは別に、例の列が同じファイルの性質ベースのテストに包まれる組が多くの表にある（性質ベースは決まりで必要なため消さず、例の列は「まとめる候補」として各表に書いた）。
+- 3巡目（層の重なり）の結果: 消した 13 列（6 枚の表）。部品・フックのテストのうち、画面のテストが同じ入力と結果を確かめる件を消した（全体は 499 列から 486 列）。消した列と同じことを確かめる側は、各表の変換メモの「消した（3巡目 層の重なり）」に書いた。
 - 段4（重複をまとめる）の結果: 消した列・まとめた列は無い（テストの件数は 478 のまま）。補助の写しを1つにした（確かめは変えない）: `apiError`・`apiError.problem` の `response` と `apiClient` の `jsonResponse`（どれも problem+json の応答を作る）、`apiClient.download` の中の同じ形の応答を、`src/shared/testing/apiResponses.ts` の `problemJsonResponse` にした。まとめる候補は各表の変換メモに「残した（まとめない）」と理由を書いた（26 か所。多くは性質ベースの例の列と、包みと土台の別の関数の重なり）。`docs/pcl/frontend/tables.md` の `useRowWrite` の2列を、この共通の部品の `useSlowNotice` の表に含まれるとして消した。
 - 2巡目 段2（本体のコードの整理）で、機能ごとの写しをまとめた共通の部品のテストを足した（列を11足した。消した列は無い）: `isUnauthorized`（3 列。表 8）、`useAfterModalClosed`（3 列。表 41）、`ConfirmDialog`（5 列。表 42）。それぞれを使う機能の画面のテストは変えていない。
 - 目立つもの（同じ層で、消す候補にしてよいもの）:
@@ -1376,65 +1377,52 @@
 ### 送信の待ちの案内（`useSlowNotice`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[送る仕事]** |  |  |  |  |  |
-| IN | IN-1.1 | └ 答えを止めた仕事（偽の時計で 4.9 秒・5 秒進め、その後に答える） | ◯ |  |  |  |  |
-| IN | IN-1.2 | └ 1つ目の答えを止めたまま2つ目を呼ぶ |  | ◯ |  |  |  |
-| IN | IN-1.3 | └ 非同期に失敗する仕事 |  |  | ◯ |  |  |
-| IN | IN-1.4 | └ 同期に投げる仕事の後に次の仕事 |  |  |  | ◯ |  |
-| IN | IN-1.5 | └ 答えを止めたまま画面を離れ、時計を進める |  |  |  |  | ◯ |
-| OU | OU-1 | **[状態]** |  |  |  |  |  |
-| OU | OU-1.1 | └ 送信中になる | ◯ |  |  |  |  |
-| OU | OU-1.2 | └ 4.9 秒では遅い旨を出さず、5 秒で出す | ◯ |  |  |  |  |
-| OU | OU-1.3 | └ 答えの後は送信中も遅い旨も消える | ◯ |  | ◯ |  |  |
-| OU | OU-2 | **[呼び出し]** |  |  |  |  |  |
-| OU | OU-2.1 | └ 2つ目を捨て（undefined を返し）、仕事は1回だけ |  | ◯ |  |  |  |
-| OU | OU-2.2 | └ 失敗をそのまま投げ直す |  |  | ◯ | ◯ |  |
-| OU | OU-2.3 | └ 失敗の後の次の仕事を受ける |  |  |  | ◯ |  |
-| OU | OU-2.4 | └ 離れた後に例外を出さず、時計の予定が残らない |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C05 |
+| :--- | :--- | :--- | :---: |
+| IN | IN-1 | **[送る仕事]** |  |
+| IN | IN-1.5 | └ 答えを止めたまま画面を離れ、時計を進める | ◯ |
+| OU | OU-2 | **[呼び出し]** |  |
+| OU | OU-2.4 | └ 離れた後に例外を出さず、時計の予定が残らない | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `useSlowNotice#shows the slow notice at 5 seconds but not at 4.9 seconds, and clears it on the answer` [UI] — 時計を進める一連の流れを1列にした
-- C02: `useSlowNotice#ignores a second run while the first one is in flight` [UI]
-- C03: `useSlowNotice#clears the state and rethrows when the task fails` [UI]
-- C04: `useSlowNotice#treats a task that throws synchronously as a failure and accepts the next run` [UI]
 - C05: `useSlowNotice#does not update the state after unmount, and advancing the clock calls nothing` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。テストのコメントのとおり、groupadmin・roleadmin・roletransfer の3つの複製のテストを、ここにまとめ済み。
 - 重複候補（他のファイル）: `docs/pcl/frontend/groupadmin.md` の一覧の表の B の C04（送信中の2回目を捨てる）と名前の Modal の C09（遅い旨）は、このフックを画面を通して確かめる。画面の側は「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル）の表との重なりで、同じファイルの同じ形のテストではない。なお段4で、`docs/pcl/frontend/tables.md` の `useRowWrite` の C01（二度押しを捨てる）・C02（5 秒の遅い知らせ）は、`useRowWrite` が送信をこのフックの `run` に任せるだけのため、この表の C02・C01 に含まれるとして消した（残す側はこの表）。
+- 消した（3巡目 層の重なり）: C01（`useSlowNotice#shows the slow notice at 5 seconds but not at 4.9 seconds, and clears it on the answer`）は `UserAdminPage#shows the slow notice at 5000 ms, not at 4999 ms, and removes it on the answer` に含まれる。
+- 消した（3巡目 層の重なり）: C02（`useSlowNotice#ignores a second run while the first one is in flight`）は `UserAdminPage#sends the operation and the save only once when pressed twice` に含まれる。
+- 消した（3巡目 層の重なり）: C03（`useSlowNotice#clears the state and rethrows when the task fails`）は `UserAdminPage#lets the next operation through after %s while sending` に含まれる。
+- 消した（3巡目 層の重なり）: C04（`useSlowNotice#treats a task that throws synchronously as a failure and accepts the next run`）は `UserAdminPage#lets the next operation through after %s while sending` に含まれる。
 
 ## 画面の部品（`app-icon`・`download`・`page-size`・`null-value`・`scroll-region`・`modal`・`unsaved-guard`・`tree`）
 
 ### アプリのアイコン（`AppIcon`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[大きさの指定]** |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 指定なし | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |  |
-| IN | IN-1.2 | └ 48 |  |  |  |  | ◯ |  | ◯ | ◯ |
-| IN | IN-2 | **[比べる相手]** |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ SVG の許す一覧の検査の道具 | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 公開のアイコンのファイル（`public/app-icon.svg`） |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.3 | └ 本文の中に置く（ランドマークあり） |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[SVG の中身]** |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 許す一覧の検査を通る（部品の形） | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 属性は許す6つだけで、読み上げから隠し、色は文字の色 |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 危ない属性・イベントの属性・要素（script・外部の参照など）が無い |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 線は公開のファイルと同じ（定数と描いたもの） |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.5 | └ 幅と高さは指定どおり・既定は 24 |  |  |  |  | ◯ | ◯ |  |  |
-| OU | OU-2 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 画像として読み上げの木に出ない |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.2 | └ axe の違反なし |  |  |  |  |  |  |  | ◯ |
-| OU | OU-3 | **[通信]** |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 描くときに fetch を呼ばない |  |  |  |  |  |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[大きさの指定]** |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 指定なし | ◯ | ◯ | ◯ |  | ◯ |  |  |
+| IN | IN-1.2 | └ 48 |  |  |  | ◯ |  | ◯ | ◯ |
+| IN | IN-2 | **[比べる相手]** |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ SVG の許す一覧の検査の道具 | ◯ |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 公開のアイコンのファイル（`public/app-icon.svg`） |  |  | ◯ |  |  |  |  |
+| IN | IN-2.3 | └ 本文の中に置く（ランドマークあり） |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[SVG の中身]** |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 許す一覧の検査を通る（部品の形） | ◯ |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 属性は許す6つだけで、読み上げから隠し、色は文字の色 |  | ◯ |  |  |  |  |  |
+| OU | OU-1.3 | └ 危ない属性・イベントの属性・要素（script・外部の参照など）が無い |  | ◯ |  |  |  |  |  |
+| OU | OU-1.4 | └ 線は公開のファイルと同じ（定数と描いたもの） |  |  | ◯ |  |  |  |  |
+| OU | OU-1.5 | └ 幅と高さは指定どおり・既定は 24 |  |  |  | ◯ | ◯ |  |  |
+| OU | OU-2 | **[アクセシビリティ]** |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ axe の違反なし |  |  |  |  |  |  | ◯ |
+| OU | OU-3 | **[通信]** |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 描くときに fetch を呼ばない |  |  |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
 - C01: `AppIcon#renders markup that passes the svg allow-list check (component form)` [UI]
 - C02: `AppIcon#uses only allow-listed attributes and none of the unsafe ones` [UI]
-- C03: `AppIcon#is not exposed to the accessibility tree` [UI]
 - C04: `AppIcon#draws exactly the paths of public/app-icon.svg` [UI]
 - C05・C06: `AppIcon#reflects the size in width and height, and defaults to 24`（48・既定） [UI]
 - C07: `AppIcon#does not call fetch while rendering (adds no HTTP request)` [UI]
@@ -1443,6 +1431,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01（許す一覧の検査の道具）と C02（属性と要素の一覧を直接見る）は、どちらも「危ない属性・要素が無い」を確かめる。C01 は検査の道具（`project.md` の Forbidden の自作の SVG の決まり）を通す価値があり、C02 は期待の属性の組を名指しする。決まりに関わるため「まとめる候補」。 → 残した（まとめない）: 確かめ方が違う2つの it（検査の道具を通す・属性と要素を直接見る）で、1つにするとケースの数が減る。決まり（自作の SVG）に関わる。
 - 重複候補: C02 の `aria-hidden` と C03（読み上げの木に出ない）は同じ性質を属性と結果で確かめる。C08 はアクセシビリティの検査で決まりで必要。
+- 消した（3巡目 層の重なり）: C03（`AppIcon#is not exposed to the accessibility tree`）は `ShellLayout#shows the application icon at the left end of the top bar as a decorative, non-interactive logo` に含まれる。
 
 ### ファイルの保存（`saveFile`）
 
@@ -1526,25 +1515,22 @@
 ### 横のスクロールの枠（`ScrollRegion`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[props と操作]** |  |  |  |  |  |  |
-| IN | IN-1.1 | └ ラベルと表の中身 | ◯ |  |  |  |  |  |
-| IN | IN-1.2 | └ 前のボタンから Tab で進む |  | ◯ |  |  |  |  |
-| IN | IN-1.3 | └ HTML の印を含むラベル |  |  | ◯ |  |  |  |
-| IN | IN-1.4 | └ テストの id なし |  |  |  | ◯ |  |  |
-| IN | IN-1.5 | └ テストの id あり |  |  |  |  | ◯ |  |
-| IN | IN-1.6 | └ 本文の中（ランドマークあり） |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |
-| OU | OU-1.1 | └ ラベルの名前の付いた region で中身を包み、枠の class を付ける | ◯ |  |  |  |  |  |
-| OU | OU-1.2 | └ Tab でフォーカスを受ける（tabindex 0） |  | ◯ |  |  |  |  |
-| OU | OU-1.3 | └ ラベルを文字のまま名前にする |  |  | ◯ |  |  |  |
-| OU | OU-1.4 | └ data-testid を付けない |  |  |  | ◯ |  |  |
-| OU | OU-1.5 | └ data-testid を付ける |  |  |  |  | ◯ |  |
-| OU | OU-1.6 | └ axe の違反なし |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C05 | C06 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[props と操作]** |  |  |  |  |  |
+| IN | IN-1.2 | └ 前のボタンから Tab で進む | ◯ |  |  |  |  |
+| IN | IN-1.3 | └ HTML の印を含むラベル |  | ◯ |  |  |  |
+| IN | IN-1.4 | └ テストの id なし |  |  | ◯ |  |  |
+| IN | IN-1.5 | └ テストの id あり |  |  |  | ◯ |  |
+| IN | IN-1.6 | └ 本文の中（ランドマークあり） |  |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |
+| OU | OU-1.2 | └ Tab でフォーカスを受ける（tabindex 0） | ◯ |  |  |  |  |
+| OU | OU-1.3 | └ ラベルを文字のまま名前にする |  | ◯ |  |  |  |
+| OU | OU-1.4 | └ data-testid を付けない |  |  | ◯ |  |  |
+| OU | OU-1.5 | └ data-testid を付ける |  |  |  | ◯ |  |
+| OU | OU-1.6 | └ axe の違反なし |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `ScrollRegion#is a named region that wraps its content` [UI]
 - C02: `ScrollRegion#takes the keyboard focus so it can be scrolled with the arrow keys` [UI]
 - C03: `ScrollRegion#shows the label as given without interpreting markup` [UI]
 - C04・C05: `ScrollRegion#puts the test id only when given`（なし・あり） [UI]
@@ -1552,6 +1538,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。
+- 消した（3巡目 層の重なり）: C01（`ScrollRegion#is a named region that wraps its content`）は `BusinessDataListPage#shows the table name, the rows and the count, sending the definition and one search` に含まれる。
 
 ### Modal が閉じ終わった後の処理（`runAfterModalClosed`）
 
@@ -1585,83 +1572,75 @@
 ### 未保存の変更の確かめの Modal（`LeaveConfirmDialog`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[文言と頭]** |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 日本語の文言・roleadmin の頭 | ◯ | ◯ | ◯ | ◯ |  | ◯ |
-| IN | IN-1.2 | └ HTML の印を含む見出しと英語のボタン・tables の頭 |  |  |  |  | ◯ |  |
-| IN | IN-2 | **[操作]** |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 開くだけ | ◯ |  |  |  | ◯ | ◯ |
-| IN | IN-2.2 | └ 「留まる」を押す |  | ◯ |  |  |  |  |
-| IN | IN-2.3 | └ Escape を押す |  |  | ◯ |  |  |  |
-| IN | IN-2.4 | └ 「移る」を押す |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |
-| OU | OU-1.1 | └ alertdialog で、見出しが名前・本文の文言を出す | ◯ |  |  |  |  |  |
-| OU | OU-1.2 | └ はじめのフォーカスは「留まる」 | ◯ |  |  |  |  |  |
-| OU | OU-1.3 | └ 留まるの口を呼び、移るの口を呼ばない |  | ◯ | ◯ |  |  |  |
-| OU | OU-1.4 | └ 移るの口を1回呼び、留まるの口を呼ばない |  |  |  | ◯ |  |  |
-| OU | OU-1.5 | └ 渡した文言を文字のまま使い、渡した頭の data-testid を付ける |  |  |  |  | ◯ |  |
-| OU | OU-1.6 | └ axe の違反なし |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 | C06 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[文言と頭]** |  |  |  |  |  |
+| IN | IN-1.1 | └ 日本語の文言・roleadmin の頭 | ◯ | ◯ | ◯ |  | ◯ |
+| IN | IN-1.2 | └ HTML の印を含む見出しと英語のボタン・tables の頭 |  |  |  | ◯ |  |
+| IN | IN-2 | **[操作]** |  |  |  |  |  |
+| IN | IN-2.1 | └ 開くだけ | ◯ |  |  | ◯ | ◯ |
+| IN | IN-2.2 | └ 「留まる」を押す |  | ◯ |  |  |  |
+| IN | IN-2.3 | └ Escape を押す |  |  | ◯ |  |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |
+| OU | OU-1.1 | └ alertdialog で、見出しが名前・本文の文言を出す | ◯ |  |  |  |  |
+| OU | OU-1.2 | └ はじめのフォーカスは「留まる」 | ◯ |  |  |  |  |
+| OU | OU-1.3 | └ 留まるの口を呼び、移るの口を呼ばない |  | ◯ | ◯ |  |  |
+| OU | OU-1.5 | └ 渡した文言を文字のまま使い、渡した頭の data-testid を付ける |  |  |  | ◯ |  |
+| OU | OU-1.6 | └ axe の違反なし |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `LeaveConfirmDialog#is an alertdialog with the message and the first focus on stay` [UI]
 - C02・C03: `LeaveConfirmDialog#stays on the stay button and on Escape`（ボタン・Escape） [UI]
-- C04: `LeaveConfirmDialog#leaves on the leave button` [UI]
 - C05: `LeaveConfirmDialog#uses the given labels and test id prefix as text` [UI]
 - C06: `LeaveConfirmDialog#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし（この表の中では）。テストのコメントのとおり、roleadmin の文言で描いた振る舞いは roleadmin の `PermissionPanel.test.tsx` が確かめる。そちらに alertdialog・はじめのフォーカス・Escape の確かめが重ねてあれば、このテストと同じ組（「まとめる候補」）。[要確認: roleadmin の表を書く担当が突き合わせる] → 残した（まとめない）: 別の層・別の関数（または別のファイル）の表との重なりで、同じファイルの同じ形のテストではない。
 - 削除の確かめ（`NamedAdminDeleteDialog`、`docs/pcl/frontend/groupadmin.md`）も alertdialog・はじめのフォーカスは「やめる」の同じ形。Modal の部品が別のため重複ではないが、共通の確かめの形（`describe.each`）にまとめる余地はある。
+- 消した（3巡目 層の重なり）: C04（`LeaveConfirmDialog#leaves on the leave button`）は `BusinessDataFormPage#asks before leaving with changes and stays or leaves`・`RoleDetailPage#leaves and discards the changes when the user chooses to leave` に含まれる。
 
 ### 未保存の変更の確かめの口（`useUnsavedGuard`・`shouldBlockNavigation`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[写しの状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 変更あり | ◯ | ◯ | ◯ |  | ◯ |  | ◯ |  |  | ◯ |  |  |  | ◯ | ◯ | ◯ |  |
-| IN | IN-1.2 | └ 変更なし |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-1.3 | └ 変更の後に markClean |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.4 | └ markClean の後にまた変更 |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-2 | **[移動と操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 別の道へ移り、「留まる」 | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 別の道へ移り、「移る」 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 問い合わせだけを変える移動 |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 別の道へ移る |  |  |  | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 移動を止めていない間に「移る」「留まる」 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ ページを閉じる（beforeunload） |  |  |  |  | ◯ | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.7 | └ markClean と旗の読み取りを同じ手順で行い、移動の無いまま次のタスクで読む |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-3 | **[判定の関数（`shouldBlockNavigation`）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 変更あり・飛ばさない・道が違う |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-3.2 | └ 変更あり・飛ばす・道が違う（2回） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-3.3 | └ 変更あり・飛ばさない・道が同じ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-3.4 | └ 変更なし |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[移動]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 止める（blocked が真） | ◯ |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  | ◯ |  |  |  |
-| OU | OU-1.2 | └ 留まると止めを外し、元の道に留まり、写しを捨てない | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 写しを1回捨ててから移る |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 止めずに移る |  |  | ◯ | ◯ |  |  |  | ◯ |  |  |  |  |  |  | ◯ | ◯ | ◯ |
-| OU | OU-1.5 | └ 何もしない（写しを捨てず、道も変わらない） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ 飛ばすのは1回の移動だけ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.7 | └ 移動が始まらないと飛ばす旗は次のタスクで下りる |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.8 | └ 判定に副作用が無い（同じ入力を2回呼んで同じ結果） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2 | **[beforeunload]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 変更がある間だけ張り、ページを閉じるのを止め、変更が無くなると外す |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 張らない |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ markClean で外して止めず、次の変更でまた張って止める |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C05 | C06 | C07 | C09 | C11 | C12 | C13 | C14 | C15 | C16 | C17 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[写しの状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 変更あり | ◯ |  | ◯ |  | ◯ |  |  |  |  | ◯ | ◯ | ◯ |  |
+| IN | IN-1.2 | └ 変更なし |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-1.3 | └ 変更の後に markClean |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.4 | └ markClean の後にまた変更 |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-2 | **[移動と操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 別の道へ移り、「留まる」 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 問い合わせだけを変える移動 | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 別の道へ移る |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 移動を止めていない間に「移る」「留まる」 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ ページを閉じる（beforeunload） |  |  | ◯ | ◯ |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.7 | └ markClean と旗の読み取りを同じ手順で行い、移動の無いまま次のタスクで読む |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-3 | **[判定の関数（`shouldBlockNavigation`）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 変更あり・飛ばさない・道が違う |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-3.2 | └ 変更あり・飛ばす・道が違う（2回） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-3.3 | └ 変更あり・飛ばさない・道が同じ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-3.4 | └ 変更なし |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[移動]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 止める（blocked が真） |  |  |  |  |  | ◯ | ◯ |  |  | ◯ |  |  |  |
+| OU | OU-1.2 | └ 留まると止めを外し、元の道に留まり、写しを捨てない |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 止めずに移る | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
+| OU | OU-1.5 | └ 何もしない（写しを捨てず、道も変わらない） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ 飛ばすのは1回の移動だけ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.7 | └ 移動が始まらないと飛ばす旗は次のタスクで下りる |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.8 | └ 判定に副作用が無い（同じ入力を2回呼んで同じ結果） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2 | **[beforeunload]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 変更がある間だけ張り、ページを閉じるのを止め、変更が無くなると外す |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 張らない |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ markClean で外して止めず、次の変更でまた張って止める |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
-- C01: `useUnsavedGuard#blocks a navigation to another path while dirty, and stays on reset` [UI]
-- C02: `useUnsavedGuard#discards the changes and proceeds on leave` [UI]
 - C03: `useUnsavedGuard#does not block when clean or when only the query changes`（問い合わせだけ） [UI]
 - C04: 同上（変更なし） [UI] — 独立した2つの描画を分けた
 - C05: `useUnsavedGuard#adds the beforeunload listener only while dirty and removes it when clean` [UI]
 - C06: `useUnsavedGuard#does not add the beforeunload listener while clean` [UI]
 - C07: `useUnsavedGuard#ignores stay and leave when nothing is blocked` [UI]
-- C08: `useUnsavedGuard markClean#does not block the navigation right after markClean` [UI]
 - C09: `useUnsavedGuard markClean#blocks again when an input changes after markClean` [UI]
-- C10: `useUnsavedGuard markClean#still blocks without markClean` [UI]
 - C11: `useUnsavedGuard markClean#skips only one navigation even when the blocker function is called many times` [UI] — 一連の流れを1列にした
 - C12: `useUnsavedGuard markClean#removes beforeunload on markClean and adds it again after the next change` [UI]
 - C13: `useUnsavedGuard markClean#drops the skip flag in the next task when no navigation starts after markClean (R-05)` [UI]
@@ -1671,6 +1650,10 @@
 - 重複候補: C10（markClean なしで止める、フォームの部品）と C01 の前半（変更ありで別の道へ移ると止める）は同じ IN・OU（止める）。C10 は C09 と並べて markClean の有無を比べる対照の列のため、残す価値はあるが、同じ層の同じ組として「まとめる候補」。 → 残した（まとめない）: C10 は C09 と並べて markClean の有無を比べる対照の列で、C01 は別の it の流れの前半。1つにするとケースの数が減る。
 - 重複候補: C03（問い合わせだけの移動は止めない）と C16（判定の関数で道が同じなら止めない）は、同じ性質を口と判定の関数で確かめる。層は同じ [UI] だが、口の側は道の比べ方の配線の確かめ。
 - 重複候補: C04（変更なしで止めない）と C17（判定の関数で変更なし）も同じ関係。
+- 消した（3巡目 層の重なり）: C01（`useUnsavedGuard#blocks a navigation to another path while dirty, and stays on reset`）は `BusinessDataFormPage#asks before leaving with changes and stays or leaves` に含まれる。
+- 消した（3巡目 層の重なり）: C02（`useUnsavedGuard#discards the changes and proceeds on leave`）は `RoleDetailPage#leaves and discards the changes when the user chooses to leave` に含まれる。
+- 消した（3巡目 層の重なり）: C08（`useUnsavedGuard#does not block the navigation right after markClean`）は `BusinessDataFormPage#creates with only non empty values and moves to the detail without the leave dialog` に含まれる。
+- 消した（3巡目 層の重なり）: C10（`useUnsavedGuard#still blocks without markClean`）は `BusinessDataFormPage#asks before leaving with changes and stays or leaves` に含まれる。
 
 ### 共有の木（`SharedTreeView`）
 
@@ -1770,41 +1753,33 @@
 ### 確かめの Modal の骨組み（`ConfirmDialog`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[状態]** |  |  |  |  |  |
-| IN | IN-1.1 | └ 送信中でない | ◯ | ◯ |  | ◯ | ◯ |
-| IN | IN-1.2 | └ 送信中 |  |  | ◯ |  |  |
-| IN | IN-1.3 | └ 閉じた後のフォーカスの戻し先を渡す |  |  |  | ◯ |  |
-| IN | IN-2 | **[操作]** |  |  |  |  |  |
-| IN | IN-2.1 | └ 開くだけ | ◯ |  |  |  | ◯ |
-| IN | IN-2.2 | └ 「やめる」・Escape・実行のボタンを順に押す |  | ◯ |  |  |  |
-| IN | IN-2.3 | └ Escape・[×]・実行のボタンを押す |  |  | ◯ |  |  |
-| IN | IN-2.4 | └ 開くボタンで開き、実行のボタンで閉じる |  |  |  | ◯ |  |
-| OU | OU-1 | **[表示]** |  |  |  |  |  |
-| OU | OU-1.1 | └ alertdialog で、読み上げの名前は渡した題 | ◯ |  |  |  |  |
-| OU | OU-1.2 | └ 外枠に渡した class と data-testid、本文はボタンの並びの前、ボタンの並びに渡した class | ◯ |  |  |  |  |
-| OU | OU-1.3 | └ 「やめる」・実行のボタンの文字と [×] の名前は渡した文言 | ◯ |  |  |  |  |
-| OU | OU-1.4 | └ はじめのフォーカスは「やめる」 | ◯ |  |  |  |  |
-| OU | OU-2 | **[呼び出し]** |  |  |  |  |  |
-| OU | OU-2.1 | └ 「やめる」と Escape で `onCancel` を呼び、`onConfirm` を呼ばない |  | ◯ |  |  |  |
-| OU | OU-2.2 | └ 実行のボタンで `onConfirm` を1回呼ぶ |  | ◯ |  |  |  |
-| OU | OU-3 | **[送信中]** |  |  |  |  |  |
-| OU | OU-3.1 | └ 「やめる」が押せず、実行のボタンは `aria-busy` |  |  | ◯ |  |  |
-| OU | OU-3.2 | └ どちらの口も呼ばず、開いたまま |  |  | ◯ |  |  |
-| OU | OU-4 | **[閉じた後]** |  |  |  |  |  |
-| OU | OU-4.1 | └ 渡した戻し先にフォーカスが移る |  |  |  | ◯ |  |
-| OU | OU-5 | **[アクセシビリティ]** |  |  |  |  |  |
-| OU | OU-5.1 | └ axe の違反なし |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[状態]** |  |  |  |
+| IN | IN-1.1 | └ 送信中でない | ◯ |  | ◯ |
+| IN | IN-1.2 | └ 送信中 |  | ◯ |  |
+| IN | IN-2 | **[操作]** |  |  |  |
+| IN | IN-2.1 | └ 開くだけ | ◯ |  | ◯ |
+| IN | IN-2.3 | └ Escape・[×]・実行のボタンを押す |  | ◯ |  |
+| OU | OU-1 | **[表示]** |  |  |  |
+| OU | OU-1.1 | └ alertdialog で、読み上げの名前は渡した題 | ◯ |  |  |
+| OU | OU-1.2 | └ 外枠に渡した class と data-testid、本文はボタンの並びの前、ボタンの並びに渡した class | ◯ |  |  |
+| OU | OU-1.3 | └ 「やめる」・実行のボタンの文字と [×] の名前は渡した文言 | ◯ |  |  |
+| OU | OU-1.4 | └ はじめのフォーカスは「やめる」 | ◯ |  |  |
+| OU | OU-3 | **[送信中]** |  |  |  |
+| OU | OU-3.1 | └ 「やめる」が押せず、実行のボタンは `aria-busy` |  | ◯ |  |
+| OU | OU-3.2 | └ どちらの口も呼ばず、開いたまま |  | ◯ |  |
+| OU | OU-5 | **[アクセシビリティ]** |  |  |  |
+| OU | OU-5.1 | └ axe の違反なし |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `ConfirmDialog#is an alertdialog with the body before the buttons and the first focus on cancel` [UI]
-- C02: `ConfirmDialog#cancels from the cancel button and Escape, and confirms from the confirm button` [UI] — 同じ描画で続けて押し、呼んだ回数を引き継ぐ一連の流れのため1列にした
 - C03: `ConfirmDialog#does not close or confirm while busy` [UI]
-- C04: `ConfirmDialog#returns the focus to the given element after closing` [UI]
 - C05: `ConfirmDialog#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 足した（2巡目 段2）: useradmin の `ConfirmActionDialog`・invitation の `CancelConfirmDialog`・roletransfer の `ApplyConfirmDialog`・tables の `DeleteConfirmModal` が写していた骨組み（alertdialog・はじめのフォーカスは「やめる」・背景のクリックで閉じない・送信中は閉じず押せない）をこの部品にまとめたため、テストを足した（画面の部品ごとにアクセシビリティの検査を1件入れる決まりの C05 を含む）。4つの部品のテスト（`docs/pcl/frontend/useradmin.md`・`invitation.md`・`roletransfer.md`・`tables.md`）は変えていない。
 - 重複候補（他のファイル）: C01〜C03 は、4つの部品のテストの「alertdialog・はじめのフォーカス・やめると送らない・送信中は閉じない」の列と同じ OU を、機能の文言で描いた部品の層で確かめる。機能の側は文言・本文・ボタンの見た目の配線を確かめる価値があるため、どちらも残す（「まとめる候補」）。
 - 削除の確かめ（`NamedAdminDeleteDialog`、`docs/pcl/frontend/groupadmin.md`）と未保存の変更の確かめ（`LeaveConfirmDialog`、表 38）も同じ形に近いが、この部品は使っていない（本体の整理の範囲の外）。
+- 消した（3巡目 層の重なり）: C02（`ConfirmDialog#cancels from the cancel button and Escape, and confirms from the confirm button`）は `UserAdminPage#cancels the confirm and the edit with %s without requests and returns the focus to the row (FR1.2)`・`UserAdminPage#runs %s, shows the toast, reloads and focuses the same row` に含まれる。
+- 消した（3巡目 層の重なり）: C04（`ConfirmDialog#returns the focus to the given element after closing`）は `UserAdminPage#cancels the confirm and the edit with %s without requests and returns the focus to the row (FR1.2)`・`InvitationAdminPage#closes the confirmation without revoking and returns focus to the row` に含まれる。

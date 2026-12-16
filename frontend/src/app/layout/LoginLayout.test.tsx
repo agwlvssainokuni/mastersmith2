@@ -21,12 +21,6 @@ import { LoginLayout } from './LoginLayout'
 import { StandaloneLayout } from './StandaloneLayout'
 
 describe('LoginLayout', () => {
-  it('shows the application name and the Japanese heading', () => {
-    renderWithProviders(<LoginLayout />)
-    expect(screen.getByTestId('login-layout-app-name')).toHaveTextContent('MasterSmith')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ログイン')
-  })
-
   it('puts a decorative icon right before the application name and hides it from assistive technology', () => {
     renderWithProviders(<LoginLayout />)
     const icon = screen.getByTestId('login-layout-app-icon')
@@ -39,18 +33,6 @@ describe('LoginLayout', () => {
   it('shows the English heading for an English browser', () => {
     renderWithProviders(<LoginLayout />, { languages: ['en-US'] })
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Sign in')
-  })
-
-  it('places the inputs given by U2 in its body', () => {
-    renderWithProviders(
-      <LoginLayout>
-        <label htmlFor="email">メール</label>
-        <input id="email" data-testid="login-email" />
-      </LoginLayout>,
-    )
-    expect(screen.getByTestId('login-layout-body')).toContainElement(
-      screen.getByTestId('login-email'),
-    )
   })
 
   it('has no inputs or buttons of its own and renders without children', () => {

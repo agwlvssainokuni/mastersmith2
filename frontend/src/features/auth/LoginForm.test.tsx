@@ -19,7 +19,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { handOffToLogin, takeLoginHandoff } from '../../app/login-handoff/loginHandoff'
+import { handOffToLogin } from '../../app/login-handoff/loginHandoff'
 import { renderWithProviders, resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { deferred } from '../../shared/testing/deferred'
 import { resetApiClient } from '../../shared/api-client/apiClient'
@@ -165,28 +165,6 @@ describe('LoginForm', () => {
       resetDisplayTestState()
     })
 
-    function storedValues(): string {
-      const values: string[] = []
-      for (const storage of [localStorage, sessionStorage]) {
-        for (let i = 0; i < storage.length; i += 1) {
-          const key = storage.key(i)
-          if (key !== null) values.push(`${key}=${storage.getItem(key) ?? ''}`)
-        }
-      }
-      return values.join('\n')
-    }
-
-    it('shows the notice and fills in the handed-off email address', () => {
-      handOffToLogin(HANDED_OFF_EMAIL)
-      render()
-
-      expect(screen.getByTestId('login-form-registered-alert')).toHaveTextContent(
-        '登録が完了しました。設定したパスワードでログインしてください。',
-      )
-      expect(screen.getByTestId('login-form-email-input')).toHaveValue(HANDED_OFF_EMAIL)
-      expect(takeLoginHandoff()).toBeNull()
-    })
-
     it('does not show the notice on the second display or without a hand-off', () => {
       handOffToLogin(HANDED_OFF_EMAIL)
       const first = render()
@@ -195,24 +173,6 @@ describe('LoginForm', () => {
       render()
       expect(screen.queryByTestId('login-form-registered-alert')).not.toBeInTheDocument()
       expect(screen.getByTestId('login-form-email-input')).toHaveValue('')
-    })
-
-    it('shows the notice in English for the English screen', () => {
-      handOffToLogin(HANDED_OFF_EMAIL)
-      render(['en-US'])
-
-      expect(screen.getByTestId('login-form-registered-alert')).toHaveTextContent(
-        'Registration is complete. Log in with the password you set.',
-      )
-    })
-
-    it('puts the email address neither in the URL nor in the browser storage', () => {
-      handOffToLogin(HANDED_OFF_EMAIL)
-      render()
-
-      expect(window.location.href).not.toContain(HANDED_OFF_EMAIL)
-      expect(window.location.href).not.toContain(encodeURIComponent(HANDED_OFF_EMAIL))
-      expect(storedValues()).not.toContain(HANDED_OFF_EMAIL)
     })
   })
 })

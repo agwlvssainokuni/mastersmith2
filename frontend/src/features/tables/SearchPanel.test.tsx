@@ -269,19 +269,6 @@ describe('SearchPanel with date and time conditions', () => {
     expect(onSearch).not.toHaveBeenCalled()
   })
 
-  it('shows an error for a sent value that the current zone cannot read, keeping the value', async () => {
-    renderPanel({
-      fields: TIME_FIELDS,
-      values: { exact: { ...EMPTY_SEARCH_INPUT, value: '2026-11-01T09:00:00' } },
-    })
-    const exact = await screen.findByRole('textbox', { name: '出荷の時刻（完全一致）' })
-    expect(exact).toHaveValue('2026-11-01T09:00:00')
-    expect(exact).toHaveAttribute('aria-invalid', 'true')
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      '日時を YYYY-MM-DD HH:mm:ss の形で入れてください',
-    )
-  })
-
   it('disables instant fields while the zone failed but still searches without them', async () => {
     const user = userEvent.setup()
     const { onSearch } = renderPanel({ fields: TIME_FIELDS, timeZone: { status: 'error' } })

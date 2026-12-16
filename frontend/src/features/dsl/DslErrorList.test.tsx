@@ -35,17 +35,6 @@ describe('DslErrorList', () => {
     expect(screen.getAllByTestId('dsl-error-list-row')).toHaveLength(100)
   })
 
-  it('draws only the first 100 of 128 errors and shows the rest', () => {
-    renderDsl(<DslErrorList report={{ total: 128, errors: errorReport(128, 128).errors }} />)
-
-    expect(screen.getByTestId('dsl-error-list-count')).toHaveTextContent('128件')
-    expect(screen.getByTestId('dsl-error-list-rest')).toHaveTextContent(
-      '先頭の 100件を表示しています（残り 28件）。',
-    )
-    expect(screen.getAllByTestId('dsl-error-list-row')).toHaveLength(100)
-    expect(screen.queryByText('誤り 101')).not.toBeInTheDocument()
-  })
-
   it('shows the line, column, place, kind and message, with a dash for missing values', () => {
     const report: DslErrorReport = {
       total: 2,
@@ -126,23 +115,6 @@ describe('DslErrorList', () => {
 
     expect(screen.getByRole('table')).toBeInTheDocument()
     expect(screen.queryByTestId('dsl-error-list-single')).not.toBeInTheDocument()
-  })
-
-  it('shows a general message when the shape of the body is unknown', () => {
-    renderDsl(<DslErrorList report={null} />)
-
-    expect(screen.getByTestId('dsl-error-list-alert')).toHaveTextContent(
-      'DSL を受け付けられませんでした',
-    )
-    expect(screen.queryByRole('table')).not.toBeInTheDocument()
-  })
-
-  it('moves the focus to the count alert when shown', () => {
-    renderDsl(<DslErrorList report={errorReport(3)} />)
-
-    const alert = screen.getByRole('alert')
-    expect(alert).toHaveFocus()
-    expect(alert).toHaveAttribute('tabindex', '-1')
   })
 
   // 全数（150）と一覧の数（サーバーが返した 100件）が違う場合に、全数と残りの数を全数から出すことを確かめる唯一の入力

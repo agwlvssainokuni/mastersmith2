@@ -372,58 +372,8 @@ class UserAccountServiceTest {
                 .hasMessageNotContaining("admin@example.com");
     }
 
-    @Test
-    @DisplayName("setSuspended writes only through the suspension update and fails when no row is updated")
-    void setSuspended() {
-        when(repository.updateSuspended(7L, true)).thenReturn(1);
-        when(repository.updateSuspended(7L, false)).thenReturn(1);
-        when(repository.updateSuspended(8L, true)).thenReturn(0);
-
-        service.setSuspended(7, true);
-        service.setSuspended(7, false);
-
-        verify(repository).updateSuspended(7L, true);
-        verify(repository).updateSuspended(7L, false);
-        assertThatThrownBy(() -> service.setSuspended(8, true))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("userId=8");
-        verify(repository, never()).save(any(User.class));
-        verify(repository, never()).saveAndFlush(any(User.class));
-        verifyNoInteractions(publisher, encoder);
-    }
-
     private static UserAdminSummary adminRow(long id) {
         return new UserAdminSummary(id, "row@example.com", "一覧 太郎", Language.JA, false, false, NOW);
-    }
-
-    @Test
-    @DisplayName("without a search the admin page counts all users and reads the unfiltered rows (U3)")
-    void adminPageWithoutSearch() {
-        when(repository.count()).thenReturn(21L);
-        when(repository.findAdminRows(any(Pageable.class))).thenReturn(List.of(adminRow(3)));
-
-        UserAdminSlice slice = service.findAdminPage(null, 20, 20);
-
-        ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
-        verify(repository).findAdminRows(pageable.capture());
-        assertThat(pageable.getValue().getOffset()).isEqualTo(20);
-        assertThat(pageable.getValue().getPageSize()).isEqualTo(20);
-        assertThat(slice.total()).isEqualTo(21);
-        assertThat(slice.items())
-                .containsExactly(new UserAdminSummary(3, "row@example.com", "一覧 太郎", Language.JA, false, false, NOW));
-        verify(repository, never()).countBySearch(any());
-    }
-
-    @Test
-    @DisplayName("a blank search is treated as no search (U3)")
-    void adminPageBlankSearch() {
-        when(repository.count()).thenReturn(1L);
-        when(repository.findAdminRows(any(Pageable.class))).thenReturn(List.of(adminRow(1)));
-
-        service.findAdminPage(new SearchText(" \u3000"), 0, 20);
-
-        verify(repository, never()).countBySearch(any());
-        verify(repository, never()).findAdminRowsBySearch(any(), any());
     }
 
     @Test
@@ -440,18 +390,6 @@ class UserAccountServiceTest {
         assertThat(pattern.getValue().value()).isEqualTo("%taro\\_1%");
         assertThat(slice.items()).hasSize(1);
         verify(repository, never()).count();
-    }
-
-    @Test
-    @DisplayName("an offset at or beyond the total reads no rows (U3)")
-    void adminPageBeyondTotal() {
-        when(repository.count()).thenReturn(20L);
-
-        UserAdminSlice slice = service.findAdminPage(null, 20, 20);
-
-        assertThat(slice.items()).isEmpty();
-        assertThat(slice.total()).isEqualTo(20);
-        verify(repository, never()).findAdminRows(any());
     }
 
     @Test
@@ -492,38 +430,6 @@ class UserAccountServiceTest {
 
     private static UserAdminSummary adminRow(long id, boolean admin, boolean suspended) {
         return new UserAdminSummary(id, "row" + id + "@example.com", "行 " + id, Language.JA, admin, suspended, NOW);
-    }
-
-    @Test
-    @DisplayName("a busy admin-rows lock is passed on as Busy and nothing else is read")
-    void lockAdminRowsBusy() {
-        when(rowLocks.lockAdminRowsAndTarget(9L)).thenReturn(RowLockAttempt.busy());
-
-        assertThat(service.lockAdminRowsInIdOrder(9L)).isEqualTo(new AdminRowsLock.Busy());
-        verify(repository, never()).findAdminRow(anyLong());
-        verify(repository, never()).findActiveAdminIds();
-    }
-
-    @Test
-    @DisplayName("after the admin rows are locked the target summary and the active admins are read by other queries")
-    void lockAdminRowsAcquired() {
-        when(rowLocks.lockAdminRowsAndTarget(9L)).thenReturn(RowLockAttempt.acquired(List.of(1L, 9L)));
-        when(repository.findAdminRow(9L)).thenReturn(Optional.of(adminRow(9L, true, false)));
-        when(repository.findActiveAdminIds()).thenReturn(List.of(1L, 9L));
-
-        AdminRowsLock lock = service.lockAdminRowsInIdOrder(9L);
-
-        assertThat(lock).isInstanceOfSatisfying(AdminRowsLock.Locked.class, locked -> {
-            assertThat(locked.target())
-                    .get()
-                    .extracting(UserAdminSummary::userId)
-                    .isEqualTo(9L);
-            assertThat(locked.activeAdminIds()).containsExactlyInAnyOrder(1L, 9L);
-        });
-        InOrder order = inOrder(rowLocks, repository);
-        order.verify(rowLocks).lockAdminRowsAndTarget(9L);
-        order.verify(repository).findAdminRow(9L);
-        order.verify(repository).findActiveAdminIds();
     }
 
     @Test

@@ -120,21 +120,6 @@ class DslReconcilerTest {
                 .isEqualTo("The table \"absent\" does not exist in the target database.");
     }
 
-    @Test
-    @DisplayName("an unconfigured target database yields exactly one warning without a path")
-    void unconfigured() {
-        DslModel model =
-                DslYaml.model(READER, DslYaml.dsl().table("t", column("c")).bytes());
-
-        List<Warning> warnings = DslReconciler.reconcile(model, TargetSchemaResult.unconfigured(), DisplayLanguage.JA);
-
-        assertThat(warnings).singleElement().satisfies(warning -> {
-            assertThat(warning.kind()).isEqualTo(WarningKind.TARGET_UNCONFIGURED);
-            assertThat(warning.path()).isNull();
-            assertThat(warning.message()).doesNotContain(HOST);
-        });
-    }
-
     @ParameterizedTest
     @EnumSource(UnavailableReason.class)
     @DisplayName("an unavailable target database yields one warning per reason without connection details")

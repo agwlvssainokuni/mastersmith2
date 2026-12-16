@@ -45,17 +45,6 @@ function input(): HTMLElement {
 }
 
 describe('UserSearchBox', () => {
-  it('searches with the button and with Enter', async () => {
-    const user = userEvent.setup()
-    const onSearch = vi.fn()
-    renderUserAdmin(<Harness onSearch={onSearch} />)
-    await user.type(input(), '山田')
-    await user.click(screen.getByRole('button', { name: '検索' }))
-    await user.type(input(), '{Enter}')
-    expect(onSearch).toHaveBeenCalledTimes(2)
-    expect(input()).toHaveValue('山田')
-  })
-
   it('links the description and shows no error by default', () => {
     renderUserAdmin(<Harness />)
     expect(screen.getByRole('search')).toBeInTheDocument()
@@ -76,16 +65,6 @@ describe('UserSearchBox', () => {
       '検索の文字は 254 文字までにしてください。 メールアドレスまたは氏名の一部。前後の空白を除いて 254 文字まで',
     )
     expect(input()).toHaveValue('x')
-  })
-
-  it('clears the search with the clear button', async () => {
-    const user = userEvent.setup()
-    const onClear = vi.fn()
-    const onSearch = vi.fn()
-    renderUserAdmin(<Harness value="山田" onClear={onClear} onSearch={onSearch} />)
-    await user.click(screen.getByRole('button', { name: '検索を消す' }))
-    expect(onClear).toHaveBeenCalledTimes(1)
-    expect(onSearch).not.toHaveBeenCalled()
   })
 
   it('ignores the buttons and Enter while busy and keeps the focus', async () => {

@@ -15,7 +15,6 @@
  */
 package cherry.mastersmith.user.domain;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.DisplayName;
@@ -23,14 +22,6 @@ import org.junit.jupiter.api.Test;
 
 /** 伏せ字の文字列の単体テスト（U3 の計画の決定 3）。 */
 class RedactedTextTest {
-
-    @Test
-    @DisplayName("the value stays readable")
-    void keepsValue() {
-        RedactedText text = new RedactedText("hanako@example.com");
-
-        assertThat(text.value()).isEqualTo("hanako@example.com");
-    }
 
     @Test
     @DisplayName("a null value is rejected")

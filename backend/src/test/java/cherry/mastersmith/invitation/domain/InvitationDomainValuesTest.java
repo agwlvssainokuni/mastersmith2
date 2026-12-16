@@ -68,22 +68,6 @@ class InvitationDomainValuesTest {
     }
 
     @Test
-    @DisplayName("events carry only ids, reasons and the origin")
-    void events() {
-        InvitationIssuedEvent issued = InvitationIssuedEvent.of(3, 7, NOW, ORIGIN);
-        assertThat(issued.invitationId()).isEqualTo(3);
-        assertThat(issued.actorUserId()).isEqualTo(7);
-        assertThat(issued.sourceIp()).isEqualTo("192.0.2.1");
-        assertThat(InvitationResentEvent.of(3, 7, NOW, ORIGIN).traceId()).isEqualTo("trace");
-        assertThat(InvitationCancelledEvent.of(3, 7, NOW, ORIGIN).userAgent()).isEqualTo("agent");
-        assertThat(RegistrationCompletedEvent.of(3, 9, NOW, ORIGIN).userId()).isEqualTo(9);
-        RegistrationFailedEvent failed =
-                RegistrationFailedEvent.of(null, LinkRejection.INVITATION_NOT_FOUND, NOW, ORIGIN);
-        assertThat(failed.invitationId()).isNull();
-        assertThat(failed.toString()).doesNotContain("@").doesNotContain("token=");
-    }
-
-    @Test
     @DisplayName("a failed registration event requires the invitation id exactly when the invitation was found")
     void failedEventConsistency() {
         assertThatThrownBy(() -> RegistrationFailedEvent.of(3L, LinkRejection.INVITATION_NOT_FOUND, NOW, ORIGIN))
@@ -95,16 +79,6 @@ class InvitationDomainValuesTest {
                 .isEqualTo(3L);
         assertThatThrownBy(() -> new InvitationIssuedEvent(1, 2, null, "ip", null, null))
                 .isInstanceOf(NullPointerException.class);
-    }
-
-    @Test
-    @DisplayName("the send result maps PENDING to FAILED for the API")
-    void sendResult() {
-        assertThat(SendResult.of(true)).isEqualTo(SendResult.SENT);
-        assertThat(SendResult.of(false)).isEqualTo(SendResult.FAILED);
-        assertThat(SendResult.SENT.apiValue()).isEqualTo("SENT");
-        assertThat(SendResult.FAILED.apiValue()).isEqualTo("FAILED");
-        assertThat(SendResult.PENDING.apiValue()).isEqualTo("FAILED");
     }
 
     @Test

@@ -20,7 +20,6 @@
 // 上限超えの案内を確かめる。
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { APPLY_PATH, CHECK_PATH, EXPORT_PATH } from './api/roleTransferApi'
 import { MAX_TRANSFER_BYTES } from './transferLimits'
 import {
   apiError,
@@ -55,33 +54,6 @@ describe('useRoleTransfer', () => {
     act(() => result.current.runCheck())
     await settle()
     expect(api.checkTransfer).not.toHaveBeenCalled()
-  })
-
-  it('sends the checked text with the fingerprint when applying, then forgets them', async () => {
-    const api = fakeRoleTransferApi()
-    api.checkTransfer.mockResolvedValue(checkOf({ fingerprint: 'fp-xyz' }))
-    api.applyTransfer.mockResolvedValue({ created: 1, replaced: 1 })
-    const { result } = setup(api)
-    act(() => result.current.selectFile(fileOf('roles:\n  - name: 営業\n')))
-    act(() => result.current.runCheck())
-    await settle()
-    expect(api.checkTransfer).toHaveBeenCalledWith('roles:\n  - name: 営業\n')
-    expect(result.current.phase).toBe('checked')
-    act(() => result.current.openApply())
-    expect(result.current.confirmOpen).toBe(true)
-    act(() => result.current.apply())
-    await settle()
-    expect(api.applyTransfer).toHaveBeenCalledWith('roles:\n  - name: 営業\n', 'fp-xyz')
-    expect(result.current.phase).toBe('idle')
-    expect(result.current.check).toBeNull()
-    expect(result.current.fileInfo).toBeNull()
-    expect(result.current.notice).toEqual({
-      variant: 'success',
-      key: 'roletransfer.apply.done',
-      values: { created: 1, replaced: 1 },
-    })
-    act(() => result.current.apply())
-    expect(api.applyTransfer).toHaveBeenCalledTimes(1)
   })
 
   it('forgets the text and fingerprint when another file is chosen, including a check in flight', async () => {
@@ -120,24 +92,6 @@ describe('useRoleTransfer', () => {
     await settle()
     expect(result.current.phase).toBe('noChange')
     act(() => result.current.openApply())
-    expect(result.current.confirmOpen).toBe(false)
-  })
-
-  it('keeps the file selection on STALE and clears the result', async () => {
-    const api = fakeRoleTransferApi()
-    api.checkTransfer.mockResolvedValue(checkOf())
-    api.applyTransfer.mockRejectedValue(apiError(409, 'ROLE_TRANSFER_STALE'))
-    const { result } = setup(api)
-    act(() => result.current.selectFile(fileOf()))
-    act(() => result.current.runCheck())
-    await settle()
-    act(() => result.current.openApply())
-    act(() => result.current.apply())
-    await settle()
-    expect(result.current.phase).toBe('stale')
-    expect(result.current.check).toBeNull()
-    expect(result.current.fileInfo).not.toBeNull()
-    expect(result.current.notice?.key).toBe('roletransfer.stale')
     expect(result.current.confirmOpen).toBe(false)
   })
 
@@ -185,24 +139,6 @@ describe('useRoleTransfer', () => {
       key: 'roletransfer.file.tooLarge',
       values: { limit: 5 },
     })
-  })
-
-  it('passes a 403 with the request path and shows no message of its own', async () => {
-    const api = fakeRoleTransferApi()
-    api.checkTransfer.mockRejectedValue(apiError(403, 'ACCESS_DENIED'))
-    api.applyTransfer.mockRejectedValue(apiError(403, 'ACCESS_DENIED'))
-    api.exportRoles.mockRejectedValue(apiError(403, 'ACCESS_DENIED'))
-    const reportForbidden = vi.fn((_error: unknown, _path: string) => true)
-    const { result } = renderHook(() => useRoleTransfer({ api, reportForbidden }))
-    act(() => result.current.selectFile(fileOf()))
-    act(() => result.current.runCheck())
-    await settle()
-    await act(async () => {
-      await result.current.exportFile()
-    })
-    expect(reportForbidden.mock.calls.map(([, path]) => path)).toEqual([CHECK_PATH, EXPORT_PATH])
-    expect(result.current.notice).toBeNull()
-    expect(APPLY_PATH).toBe('/api/admin/role-transfer/apply')
   })
 
   it('saves the exported file under its name, revokes the URL at once and reports the import limit', async () => {

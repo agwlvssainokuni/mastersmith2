@@ -40,7 +40,7 @@
 11. ロールの一覧（作成・名前の変更・削除）（11 列）
 12. ロールの管理の API（要求と応答の写し）（20 列）
 13. ロールの管理の API（応答の形の誤り）（8 列）
-14. 権限の設定の右の表（`PermissionTable`）（10 列）
+14. 権限の設定の右の表（`PermissionTable`）（9 列）
 15. 権限の設定（`PermissionPanel`）（18 列）
 16. ロールの詳細の枠（`RoleDetailPage`）（13 列）
 17. 候補の Modal（`NamedAdminCandidateDialog`、接頭辞 `roleadmin`）（8 列）
@@ -50,7 +50,8 @@
 
 ## 重複候補の要約
 
-- 全体で 20 枚の表・227 列（重複を消す前は 231 列）。段3で、機能の中の重複を4列消した（`failureMessage` の C04、`CandidateDialog` の C03 と、groupadmin で消した組と同じ形の `registration` の C13・`RoleNameDialog` の C04）。機能の中で重複が疑われる列の組は 17 組（ほとんどが、純粋な関数・部品・画面の層をまたいで同じ条件を確かめる組）。段4では列を足し引きしていない（227 列のまま）。
+- 全体で 20 枚の表・226 列（重複を消す前は 231 列）。段3で、機能の中の重複を4列消した（`failureMessage` の C04、`CandidateDialog` の C03 と、groupadmin で消した組と同じ形の `registration` の C13・`RoleNameDialog` の C04）。機能の中で重複が疑われる列の組は 17 組（ほとんどが、純粋な関数・部品・画面の層をまたいで同じ条件を確かめる組）。段4では列を足し引きしていない（227 列のまま）。
+- 3巡目（層の重なり）の結果: 消した 1 列（1 枚の表）。部品・フックのテストのうち、画面のテストが同じ入力と結果を確かめる件を消した（全体は 227 列から 226 列）。消した列と同じことを確かめる側は、各表の変換メモの「消した（3巡目 層の重なり）」に書いた。
 - 段4で、groupadmin と同じ形の列を共通のテスト（`src/shared/named-admin/testing/`）にまとめた（列は消していない。両機能に同じテストが流れる）:
   - まとめた: `RoleNameDialog.test.tsx` の全 10 列（`describeNamedAdminNameDialog`）、`DeleteConfirmDialog.test.tsx` の全 6 列（`describeNamedAdminDeleteDialog`）、`RoleRowActions.test.tsx` の全 9 列（`describeNamedAdminRowActions`。英語の名前の2列は `it.each` の2行にした）、`RoleListPage.test.tsx` の全 23 列（`describeNamedAdminListPage`）、`RoleAdminForbidden.test.tsx` の一覧の側の 4 列と骨組みの 1 列（`itPassesNamedAdminListForbidden`・`itReplacesNamedAdminListWithForbiddenView`）、`RoleAdminEnglish.test.tsx` の一覧の側の 1 列（`itShowsNamedAdminListInEnglish`）、`CandidateDialog.test.tsx` の 4 列（検索・上限・閉じる・axe。`itBehavesAsUserCandidateDialog`）。
   - アクセシビリティの検査（部品ごとの axe）と 403 の表は、まとめた後も機能ごとに流れる（共通のテストの1つの `it` が両機能に流れる）。
@@ -712,44 +713,41 @@
 ### 権限の設定の右の表（`PermissionTable`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[節]** |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ スキーマ（表示名あり） | ◯ | ◯ | ◯ |   |   |   |   | ◯ |   |   |
-| IN | IN-1.2 | └ テーブル（スキーマから継承・スキーマの表示名なし）とカラム（既定） |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-1.3 | └ テーブル（カラムの読み込み中） |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-1.4 | └ テーブル（カラムなし） |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-1.5 | └ テーブル（カラムの読み込みに失敗） |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-1.6 | └ テーブルとカラムの名前がタグ（script）の形・カラムが今の DSL に無い |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-1.7 | └ テーブルとカラム2つ |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-2 | **[写し・状態]** |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 写しに主権限の変更あり |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-2.2 | └ busy |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-3 | **[操作]** |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ CREATE の Select で不可を選ぶ | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.2 | └ 主権限の Select で設定なしを選ぶ |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-3.3 | └ 「もう一度」を押す |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-3.4 | └ 「設定を消す」を押す |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-3.5 | └ 描いただけ |   |   | ◯ | ◯ | ◯ | ◯ |   | ◯ |   | ◯ |
-| OU | OU-1 | **[Select]** |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 名前に対象の表示名が入り、対象・欄・値（不可）を知らせる | ◯ |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 設定なしは null として知らせ、主権限の選択肢は 設定なし・NONE・READ・FULL |   | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ 写しの値を出し、行に「（未保存）」 |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-1.4 | └ すべて押せない |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-2 | **[実効の値・名前]** |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 親の表示名が無ければ物理名で継承の元を書き、カラムの既定を書く |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-2.2 | └ 名前を文字のまま描く（script の要素を作らない） |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-3 | **[カラムの状態]** |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ 読み込み中の文 |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-3.2 | └ カラムが無い旨 |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-3.3 | └ もう一度で読み直しを1回知らせる |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-3.4 | └ 今の DSL に無い印と、設定を消すの知らせ（そのカラム） |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-4 | **[アクセシビリティ]** |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-4.1 | └ テーブルとカラムで axe の違反が無い |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[節]** |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ スキーマ（表示名あり） | ◯ | ◯ |   |   |   |   | ◯ |   |   |
+| IN | IN-1.2 | └ テーブル（スキーマから継承・スキーマの表示名なし）とカラム（既定） |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-1.3 | └ テーブル（カラムの読み込み中） |   |   |   | ◯ |   |   |   |   |   |
+| IN | IN-1.4 | └ テーブル（カラムなし） |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-1.5 | └ テーブル（カラムの読み込みに失敗） |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-1.6 | └ テーブルとカラムの名前がタグ（script）の形・カラムが今の DSL に無い |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-1.7 | └ テーブルとカラム2つ |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-2 | **[写し・状態]** |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.2 | └ busy |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-3 | **[操作]** |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ CREATE の Select で不可を選ぶ | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-3.2 | └ 主権限の Select で設定なしを選ぶ |   | ◯ |   |   |   |   |   |   |   |
+| IN | IN-3.3 | └ 「もう一度」を押す |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-3.4 | └ 「設定を消す」を押す |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-3.5 | └ 描いただけ |   |   | ◯ | ◯ | ◯ |   | ◯ |   | ◯ |
+| OU | OU-1 | **[Select]** |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 名前に対象の表示名が入り、対象・欄・値（不可）を知らせる | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ 設定なしは null として知らせ、主権限の選択肢は 設定なし・NONE・READ・FULL |   | ◯ |   |   |   |   |   |   |   |
+| OU | OU-1.4 | └ すべて押せない |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-2 | **[実効の値・名前]** |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 親の表示名が無ければ物理名で継承の元を書き、カラムの既定を書く |   |   | ◯ |   |   |   |   |   |   |
+| OU | OU-2.2 | └ 名前を文字のまま描く（script の要素を作らない） |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-3 | **[カラムの状態]** |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ 読み込み中の文 |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-3.2 | └ カラムが無い旨 |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-3.3 | └ もう一度で読み直しを1回知らせる |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-3.4 | └ 今の DSL に無い印と、設定を消すの知らせ（そのカラム） |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-4 | **[アクセシビリティ]** |   |   |   |   |   |   |   |   |   |
+| OU | OU-4.1 | └ テーブルとカラムで axe の違反が無い |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
 - C01・C02: `PermissionTable#names each select after its target and reports a change with the field and value` [UI] — 2つの Select の操作に列を分けた
-- C03: `PermissionTable#shows the draft value in the select and marks the row unsaved` [UI]
 - C04: `PermissionTable#uses the physical name when the parent display name is missing, and shows the default source` [UI]
 - C05〜C07: `PermissionTable#shows the column loading, empty and failed states, and retries` [UI] — 3つの独立した描画に列を分けた
 - C08: `PermissionTable#disables every select while busy` [UI]
@@ -760,6 +758,7 @@
 - 重複候補: C04 の文字は `permissionLabels` の C03・C06 と同じ組（物理名での継承・既定）を描画の層で確かめる。価値は別。
 - 重複候補: C03 は `PermissionPanel` の C04（変えると「（未保存）」）と同じ OU を、写しを渡す部品の層で確かめる。
 - 重複候補: C07 は `PermissionPanel` の C15（カラムの読み込みの失敗ともう一度）と同じ組。画面の層は実際に読み直してカラムの表を出す。
+- 消した（3巡目 層の重なり）: C03（`PermissionTable#shows the draft value in the select and marks the row unsaved`）は `PermissionPanel#enables saving only with changes, explains why it is disabled, and forgets a value set back` に含まれる。
 
 ### 権限の設定（`PermissionPanel`・`useRolePermissions`・`useUnsavedGuard`）
 

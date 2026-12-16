@@ -15,7 +15,6 @@
  */
 package cherry.mastersmith.targetdb.domain;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.DisplayName;
@@ -23,20 +22,6 @@ import org.junit.jupiter.api.Test;
 
 /** 書き込みの口に渡した処理の答え（Intent 261016-business-data-views の U2、BR9.3）の単体テスト。 */
 class WriteStepTest {
-
-    @Test
-    @DisplayName("the answers keep their results and functions")
-    void keepsTheResults() {
-        WriteStep.RollbackToSavepointThenInspect<String> inspect = new WriteStep.RollbackToSavepointThenInspect<>(
-                session -> "見つけた", failure -> failure.stage().name());
-
-        assertThat(new WriteStep.Commit<>(1).result()).isEqualTo(1);
-        assertThat(new WriteStep.Rollback<>(2).result()).isEqualTo(2);
-        assertThat(inspect.onFailure()
-                        .apply(new TargetWriteFailure(
-                                TargetWriteStage.INSPECT, new SqlDiagnosis(null, null, "X"), false)))
-                .isEqualTo("INSPECT");
-    }
 
     @Test
     @DisplayName("the inspection and the failure answer are required")

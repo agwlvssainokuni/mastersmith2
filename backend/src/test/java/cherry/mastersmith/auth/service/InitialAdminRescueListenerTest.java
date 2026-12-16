@@ -18,9 +18,7 @@ package cherry.mastersmith.auth.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import ch.qos.logback.classic.Level;
@@ -31,7 +29,6 @@ import cherry.mastersmith.auth.repository.RefreshTokenRepository;
 import cherry.mastersmith.common.testsupport.LogEvents;
 import cherry.mastersmith.user.domain.InitialAdminRescueCondition;
 import cherry.mastersmith.user.domain.InitialAdminRescuedEvent;
-import java.lang.reflect.Method;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -39,12 +36,7 @@ import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.InOrder;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.event.EventListener;
-import org.springframework.core.annotation.Order;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 /** 初期管理者の救済の知らせの受け手（Intent 261004-safety-carryover の FR1.2(c)(e)・FR1.2a）の単体テスト。 */
 class InitialAdminRescueListenerTest {
@@ -61,21 +53,6 @@ class InitialAdminRescueListenerTest {
 
     private static InitialAdminRescuedEvent event(long userId) {
         return new InitialAdminRescuedEvent(userId, Set.of(InitialAdminRescueCondition.SUSPENDED), NOW);
-    }
-
-    @Test
-    @DisplayName("the rescue resets the failures, unlocks and revokes every active refresh token of the user")
-    void resetsAndRevokes() {
-        when(refreshTokens.revokeAllActiveByUserId(31L, NOW)).thenReturn(2);
-
-        listener().onInitialAdminRescued(event(31L));
-
-        InOrder order = inOrder(loginAttemptStates, refreshTokens);
-        // ロックの状態の行が無い利用者でも、行を作ってから 0 にする。
-        order.verify(loginAttemptStates).createIfAbsent(31L);
-        order.verify(loginAttemptStates).update(31L, 0, null);
-        order.verify(refreshTokens).revokeAllActiveByUserId(31L, NOW);
-        verifyNoMoreInteractions(loginAttemptStates, refreshTokens);
     }
 
     @Test
@@ -98,16 +75,5 @@ class InitialAdminRescueListenerTest {
         } finally {
             logger.setLevel(original);
         }
-    }
-
-    @Test
-    @DisplayName("the listener joins the rescue transaction and runs before the lowest-precedence listeners")
-    void joinsTheRescueTransaction() throws NoSuchMethodException {
-        Method method =
-                InitialAdminRescueListener.class.getMethod("onInitialAdminRescued", InitialAdminRescuedEvent.class);
-
-        assertThat(method.getAnnotation(EventListener.class)).isNotNull();
-        assertThat(method.getAnnotation(Transactional.class).propagation()).isEqualTo(Propagation.MANDATORY);
-        assertThat(method.getAnnotation(Order.class).value()).isZero();
     }
 }

@@ -133,13 +133,6 @@ describe('LookupField', () => {
 
 // 直しの Bolt B7（U3 R-01・R-02）: 必須の印と、FormField の文脈による欄への結び付け
 describe('LookupField required mark and field binding', () => {
-  it('marks a required field (not clearable) and sets aria-required on the field (R-01)', async () => {
-    renderField({ clearable: false })
-    const input = await screen.findByRole('textbox', { name: '商品 *必須' })
-    expect(input).toHaveAttribute('aria-required', 'true')
-    expect(input).toHaveAttribute('data-testid', 'tables-lookup-value-c4')
-  })
-
   it('has no mark and no aria-required for a clearable field', async () => {
     renderField({ clearable: true })
     const input = await screen.findByRole('textbox', { name: '商品' })

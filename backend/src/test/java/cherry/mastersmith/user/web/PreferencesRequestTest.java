@@ -18,10 +18,6 @@ package cherry.mastersmith.user.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.user.domain.DisplayTimeZoneInput;
-import cherry.mastersmith.user.domain.FontSize;
-import cherry.mastersmith.user.domain.Language;
-import cherry.mastersmith.user.domain.Preferences;
-import cherry.mastersmith.user.domain.Theme;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -35,19 +31,6 @@ class PreferencesRequestTest {
 
     private static PreferencesRequest read(String json) {
         return MAPPER.readValue(json, PreferencesRequest.class);
-    }
-
-    @Test
-    @DisplayName("an absent item is Keep")
-    void absentIsKeep() {
-        assertThat(read("{\"displayName\":\"a\"}").displayTimeZoneInput()).isEqualTo(new DisplayTimeZoneInput.Keep());
-    }
-
-    @Test
-    @DisplayName("an explicit null is Clear")
-    void nullIsClear() {
-        assertThat(read("{\"displayTimeZone\":null}").displayTimeZoneInput())
-                .isEqualTo(new DisplayTimeZoneInput.Clear());
     }
 
     @Test
@@ -69,17 +52,5 @@ class PreferencesRequestTest {
     void otherTypesAreNotText(String json, String kind) {
         assertThat(read("{\"displayTimeZone\":" + json + "}").displayTimeZoneInput())
                 .isEqualTo(new DisplayTimeZoneInput.NotText(kind));
-    }
-
-    @Test
-    @DisplayName("the response always carries the fifth item, null when unset")
-    void responseCarriesTheFifthItem() {
-        Preferences preferences = new Preferences("SECRET-NAME", Language.JA, Theme.SYSTEM, FontSize.MD);
-
-        PreferencesResponse unset = PreferencesResponse.from(preferences, null);
-        PreferencesResponse set = PreferencesResponse.from(preferences, "Asia/Tokyo");
-
-        assertThat(MAPPER.writeValueAsString(unset)).contains("\"displayTimeZone\":null");
-        assertThat(MAPPER.writeValueAsString(set)).contains("\"displayTimeZone\":\"Asia/Tokyo\"");
     }
 }

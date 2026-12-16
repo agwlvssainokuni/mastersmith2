@@ -106,8 +106,9 @@
 - 表は 38 枚、列は 405 列。`重複候補` の記述は 79 件（「重複ではない」と判断したものを含む）。多くは Unit と IT・Prop の層の違いで、決まりで必要なテスト（性質ベース・Pg-IT・認証の失敗など）は「まとめる候補」にとどめた。
 - 段3（重複を消す）で、下の 2 と、RoleTransferService（確かめ・書き出し）の C10（`RoleTransferStaleIT#dslRemovedAfterCheck` の後の確かめの1行）を消した。1 は消せる条件を満たさないため残した（C07 が更新の時刻を確かめない）。表から外した列は 2 列で、今は 38 枚の表・403 列。列の番号は振り直していない。
 - 段4（重複をまとめる）で、下の 1 を消した（`WorkRoleSelectionStatementCountIT#statementCounts` に更新の時刻の確かめを足し、`RoleStoreKeyGuardIT#saveSelection` を消した。表から外した列は 1 列で、今は 38 枚の表・402 列）。ほかの「まとめる候補」は、共通の決まりのまとめ方に当たらないため、各表の変換メモに「残した（まとめない）」と理由を書いた（`RoleProblemTypes`・`RoleProblemTypeCatalog` の表と下の 5 は、後の担当が扱う）。
-- 段4で、後の担当が問題の種類の表を扱った。機能をまたいで同じ形の確かめ（文言・一覧が `all()` と同じ・登録簿に重ならずに集まる）の3列をルートのパッケージの `ProblemTypeCatalogsTest` の role の行にまとめ、同じ一覧を2回登録したときの重なりの拒否（`RoleProblemTypeCatalogTest#duplicateIsRefused`）は common の `ProblemTypeRegistryTest` が同じ分岐を確かめるため消した（表から外した列は 1 列で、今は 38 枚の表・401 列）。
+- 段4で、後の担当が問題の種類の表を扱った。機能をまたいで同じ形の確かめ（文言・一覧が `all()` と同じ・登録簿に重ならずに集まる）の3列をルートのパッケージの `ProblemTypeCatalogsTest` の role の行にまとめ、同じ一覧を2回登録したときの重なりの拒否（`RoleProblemTypeCatalogTest#duplicateIsRefused`）は common の `ProblemTypeRegistryTest` が同じ分岐を確かめるため消した（表から外した列は 1 列で、今は 38 枚の表・401 列）。3巡目 層の重なりで common の `ProblemTypeRegistryTest#duplicateCodeFails`・`#duplicateSlugFails` を消したため、重なりの拒否は今は `ProblemTypeDuplicateStartupIT` が受け持つ（下の問題の種類の表の変換メモ）。
 - 3巡目 伏せ字（本体の型ごとの `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にした）で、文字列の形・伏せ字の表明を消した。消したメソッドは `TransferPlannerTest#textHidesNames`（TransferPlanner の表の C05。表から外した列は 1 列で、今は 38 枚の表・400 列）。表明だけを消したのは、`AbstractEntityNameTest#valueSemantics`（RoleName の C07）・`PermissionTargetTest#settingValues`・`PermissionSnapshotTest#stringFormHasNoNames`（`#countsSettingRows` に名前を変えた）・`PermissionInputsTest#validTableScope`・`RoleAdminServiceTest#readings`・`RoleAssignmentServiceTest#assignmentList`・`RoleTransferServiceTest#check`・`#export`・`RoleTransferWriterTest#onlyColumns`・`RoleTransferReaderTest#allLevels`・`#positionsWithoutValues`・`#readerRefusals`・`TransferFingerprintTest#payload`。OU の ◯ を外すか、OU の記述から文字列の部分を外した（各表の変換メモ）。あわせて、`RoleStoreTransactionsIT#violationThenFailureEvent`（RoleStoreTransactions の表の C01）と `RoleStoreTransferBatchIT#limitsAndEmpty`（RoleStore（一括の反映の書き込み）の表の C05）の文字列の表明も消した（各表の変換メモ）。この PCL には機能ごとの `*SecretLeakIT` は無い（`RoleSecretLeakIT` は `docs/pcl/backend/role-web.md` の側）。
+- 3巡目 層の重なりで、結合テストが同じ入力と結果を確かめている `role/service` の単体テストの 24 メソッド・35 列を消した（`RoleAdminServiceTest` の 10 件・`RoleAssignmentServiceTest` の 3 件・`RoleTransferServiceTest` の 2 件・`WorkRoleServiceTest` の 4 件・`EffectivePermissionResolverImplTest` の 1 件・`RoleGroupDeletionGuardTest` の 2 件・`RoleTransferSlotTest` の 2 件。今は 38 枚の表・365 列で、前は 400 列）。調べの報告で消す区分だったもののうち、結合テストが同じ結果を表明していないメソッド（23 件。監査の行の項目・出来事を出さないこと・待ち合わせの点の位置と通らないこと・読まない問い合わせ・入口を放さないことなど）は残し、調べの報告でクラスごと消す区分だった4つのクラスも一部が残った。対応は各表の変換メモの「消した（3巡目 層の重なり）」「残した（3巡目 層の重なり）」に書いた。上と下の項目の列の番号と件数は、この整理の前のもの。
 - 同じ層で IN・OU がほぼ同じで、整理の効果がはっきりしているもの:
   1. `RoleStoreKeyGuardIT#saveSelection` と `WorkRoleSelectionStatementCountIT#statementCounts`（RoleStore（作業ロールの保存）の C01・C07）。C07 が C01 を含む（文の数も確かめる） → C01 は消す候補。段3で確かめたところ、C07 はロールだけを読み直し、2回目の保存で更新の時刻（`updated_at`）が後の値になることを確かめないため、C01 を残した。段4で、C07 に行が1件で後の側のロールと更新の時刻が残ることの確かめを足し、C01 を消した。
   2. `RoleStoreKeyGuardIT#foreignKeys` の作業ロールの保存の1件と `WorkRoleSelectionStatementCountIT#foreignKeyViolationIsReferenced`（同じ表の C03・C08）。どちらも H2 の IT で「無い利用者 → Referenced（USER）」 → 段3で C03 を消した。
@@ -115,7 +116,7 @@
   4. `RoleTransferBusyIT#slotIsReleasedAfterAnException` と `RoleTransferAtomicityIT#failureRollsBackEverything`（RoleTransferService（適用）の C16・C22）。同じトリガーで適用を失敗させ、C22 も入口が放されることを確かめる → C16 は C22 にまとめる候補。段4でも残した（まとめない）: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。クラスの文脈も違う（C16 は待ち合わせの口を取り込む）。
   5. `RoleProblemTypesTest#rejectionToProblemType`（使い回す code を重ねない部分）と `RoleProblemTypeCatalogTest#returnsAll`（RoleProblemTypes の C03・C07） → まとめる候補。段4で、後者を機能をまたぐ表（`ProblemTypeCatalogsTest`）の role の行にまとめた（問題の種類の表の変換メモを参照）。前者は role に固有の写しの確かめとして残した。
 - そのほかの目立つもの: `RoleTransferWriterTest#longestNamesStayWithinTheLineLimit` と `#longestEscapedNamesAreReadable`（同じ IN・OU で逃がし方だけ違う）、`RoleAdminServiceTest#delete` の外部キーの違反と `#deleteInUseByGroupsAndAfterViolation` の数え直し（後者が前者を含む）、`RoleStoreClassificationTest#lockTimeoutWarnsOnce` と `WorkRoleSelectionFailureClassificationTest#h2TimeoutIsBusy`（同じ例外の形と入口）、`RoleTransferWriterTest#quotedNames`（37 の引数）と `RoleTransferRoundTripPropertyTest#roundTrip`（同じ特別な名前を含む）。段4でも残した（まとめない）: 各表の変換メモのとおり（2つの書き出しのテストは IN と OU が違い、ほかは片方を消す形か性質ベースのテストとの重なりで、共通の決まりの 4 に当たる）。
-- Unit と IT の同じ組（IT に実際の DB の価値があるもの）: RoleAdminService の削除（`RoleAdminServiceTest#deleteInUse` と `RoleDeleteCleanupIT#inUse`）、RoleGroupDeletionGuard（`RoleGroupDeletionGuardTest#allowed`・`#blocked` と `RoleGroupDeletionGuardIT#countsTheRealTable`）、実効の権限（`EffectivePermissionResolverImplTest#resolveNone` と `EffectivePermissionConsistencyIT` の (d)(e)(f)）、一括の反映（`RoleTransferServiceTest#busySlot`・`#dslAbsent` と `RoleTransferBusyIT`・`RoleTransferStaleIT`）。段4でも残した（まとめない）: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- Unit と IT の同じ組（IT に実際の DB の価値があるもの）: RoleAdminService の削除（`RoleAdminServiceTest#deleteInUse` と `RoleDeleteCleanupIT#inUse`）、RoleGroupDeletionGuard（`RoleGroupDeletionGuardTest#allowed`・`#blocked` と `RoleGroupDeletionGuardIT#countsTheRealTable`）、実効の権限（`EffectivePermissionResolverImplTest#resolveNone` と `EffectivePermissionConsistencyIT` の (d)(e)(f)）、一括の反映（`RoleTransferServiceTest#busySlot`・`#dslAbsent` と `RoleTransferBusyIT`・`RoleTransferStaleIT`）。段4でも残した（まとめない）: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。3巡目 層の重なりで、このうち `RoleAdminServiceTest#deleteInUse` と `RoleGroupDeletionGuardTest#allowed`・`#blocked` を消した（IT の側に含まれる。各表の変換メモの「消した（3巡目 層の重なり）」）。
 - 性質ベースのテストと Unit の同じ組（まとめる候補）: RoleName（見えない文字だけ・大文字と小文字・全角）、PermissionInheritance（補助権限の独立・カラムの補助権限）、WorkRoleChooser（保存か最小の ID）、TransferPlanner（同じ設定は空の計画）。段4でも残した（まとめない）: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - Pg-IT（`PgRoleFlowIT`・`PgWorkRoleFlowIT`）は H2 の API の結合テスト（role の web の PCL）と同じ組だが、決まりで必要なため整理の対象にしない。
 
@@ -297,7 +298,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C03（使い回す code を role の一覧に重ねない）と C07（一覧が USER_NOT_FOUND・GROUP_NOT_FOUND を含まない）は、確かめる中身がほぼ同じ。対象のクラスが違う（`RoleProblemTypes.all()` と `RoleProblemTypeCatalog`）ため、C07 が `all()` と同じであることを確かめている限り、C03 の否定の確かめは C07 にまとめられる候補。 段4の理由: C03 は拒否の理由の写しのテストの中の表明で、外して絞る形は確かめる中身が減るため。段4の後は、一覧に共通やほかの機能の code が無いことは C08（OU-5.4）で、一覧が `all()` と同じことは C07 で確かめる。
-- 消した: C09（`RoleProblemTypeCatalogTest#duplicateIsRefused`）と、それだけが ◯ を持っていた行 IN-1.8（同じ一覧を2回登録）・OU-5.3（IllegalStateException（重なった code を含む文））（残す側は `ProblemTypeRegistryTest#duplicateCodeFails`・`#duplicateSlugFails`（common.md の登録簿の表））。C09 の重なりの検査は登録簿（common）の振る舞いで、本体の `ProblemTypeRegistry` は、どの一覧の種類でも同じ `putIfAbsent` の分岐で code と slug の重なりを集めて IllegalStateException を投げ、重なった値を示す。同じ一覧を2回渡すと code と slug の両方が重なり、残す側も code と slug の両方が重なる入力で同じ分岐を通り、例外の型と重なった値の名指しを確かめる（段4の依頼で「重複の登録を拒む」は common の側が受け持つと挙げられたもの）。
+- 消した: C09（`RoleProblemTypeCatalogTest#duplicateIsRefused`）と、それだけが ◯ を持っていた行 IN-1.8（同じ一覧を2回登録）・OU-5.3（IllegalStateException（重なった code を含む文））（残す側は `ProblemTypeRegistryTest#duplicateCodeFails`・`#duplicateSlugFails`（common.md の登録簿の表））。C09 の重なりの検査は登録簿（common）の振る舞いで、本体の `ProblemTypeRegistry` は、どの一覧の種類でも同じ `putIfAbsent` の分岐で code と slug の重なりを集めて IllegalStateException を投げ、重なった値を示す。同じ一覧を2回渡すと code と slug の両方が重なり、残す側も code と slug の両方が重なる入力で同じ分岐を通り、例外の型と重なった値の名指しを確かめる（段4の依頼で「重複の登録を拒む」は common の側が受け持つと挙げられたもの）。3巡目 層の重なりで、残す側だった `ProblemTypeRegistryTest#duplicateCodeFails`・`#duplicateSlugFails` を消した。今は `ProblemTypeDuplicateStartupIT#duplicateCodeStopsStartup`・`#duplicateSlugStopsStartup`（common.md の登録簿の表の C08・C09）が受け持つ。どちらも、起動の時に重なる code（2つの一覧が同じ code を持つときは slug も重なる）で起動が止まり、根の原因が IllegalStateException で、重なった code（と slug）を名指しすることを確かめる。
 - まとめた: 段4で、機能ごとに同じ形だった C06（文言）・C07（一覧が `all()` と同じ）・C08（登録簿に重ならずに集まる）を、ルートのパッケージの `ProblemTypeCatalogsTest` の3つの表（`@ParameterizedTest`。access・auth・businessdata・group・role・user・useradmin の一覧を引数の組にした）の role の行にまとめた。C07 が見ていた「共通の code を含まない」は C08 の行（OU-5.4）に移し、C08 は共通・UserAccount・GroupManagement・RoleManagement の4つの一覧ではなく、アプリの起動時と同じすべての一覧を集めた登録簿で、role の 10 種を code と slug で引ける形になった。流れるケースの数は、C09 を消した1つのほかは変わらない。code と状態コードの組（C01）と拒否の理由の写し（C02〜C05）は role に固有の確かめとして `RoleProblemTypesTest` に残した。
 
 ### RoleAuditEvent（ロールの操作の監査の出来事）
@@ -782,7 +783,7 @@
 - C04: `RoleAssignmentRepositoryIT#storedWorkRole` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: なし。数の集計（C03）は RoleAdminService の一覧の数（RoleAdminServiceTest#listCounts・RoleAdminQueryCountIT#listStatements）の下の口で、層が違う。
+- 重複候補: なし。数の集計（C03）は RoleAdminService の一覧の数（RoleAdminServiceTest#listCounts・RoleAdminQueryCountIT#listStatements）の下の口で、層が違う。3巡目 層の重なりで `RoleAdminServiceTest#listCounts` を消し、一覧の数は IT が受け持つ（RoleAdminService の一覧の表の変換メモの「消した（3巡目 層の重なり）」）。
 
 ## postgres
 
@@ -859,55 +860,32 @@
 ### RoleAdminService（作成・名前の変更）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 作成 | ◯ |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ |
-| IN | IN-1.2 | └ 名前の変更 |  | ◯ |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-2 | **[入力と状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 名前が検証で拒否される（空白だけ・65 文字） | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 正しい名前で重なりなし |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 書く前の確かめで名前のキーが重なる |  |  |  | ◯ |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.4 | └ 書くときにキーの一意の違反 |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-2.5 | └ キーの待ちの上限切れ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ ロールが無い |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 文字どおり同じ名前への変更 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.8 | └ 大文字と小文字だけの変更（自分のキー） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.9 | └ 行の排他の待ちの上限切れ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ InvalidName（理由つき） | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ Created・Done |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.3 | └ Rejected（NAME_DUPLICATE） |  |  |  | ◯ | ◯ |  |  |  | ◯ |  |  | ◯ |  |
-| OU | OU-1.4 | └ Rejected（ROLE_NOT_FOUND） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.5 | └ Rejected（NO_CHANGE） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.6 | └ Busy |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |  |
-| OU | OU-2 | **[処理の流れ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ トランザクション・store・知らせ・待ち合わせを呼ばない | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 確かめ → 待ち合わせ（確かめの後）→ 書き込み → 待ち合わせ（書いた後）→ 知らせの順 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 排他の前後を含む 4 つの待ち合わせの点を順に通る |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.4 | └ 書き込みを呼ばない・書いた後の待ち合わせに来ない |  |  |  | ◯ | ◯ |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.5 | └ 1つ目を巻き戻し、2つ目のトランザクションで失敗の出来事を確定する |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  | ◯ |
-| OU | OU-2.6 | └ 1つ目を巻き戻し、確定しない |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-3 | **[監査の出来事]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 成功の出来事1件（名前の detail）を確定の前に知らせ、確定は1回 |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3.2 | └ 失敗の出来事1件（名前・変更前後の名前の detail、ロールなしは detail なし） |  |  |  | ◯ | ◯ |  | ◯ | ◯ | ◯ |  |  | ◯ |  |
-| OU | OU-3.3 | └ 出来事なし |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |  |
-| OU | OU-4 | **[事後の DB（実際の H2）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 名前のキーの行が1件のまま・監査の行が1件 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C04 | C05 | C10 | C13 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[操作]** |  |  |  |  |
+| IN | IN-1.1 | └ 作成 | ◯ | ◯ |  | ◯ |
+| IN | IN-1.2 | └ 名前の変更 |  |  | ◯ |  |
+| IN | IN-2 | **[入力と状態]** |  |  |  |  |
+| IN | IN-2.3 | └ 書く前の確かめで名前のキーが重なる | ◯ |  |  |  |
+| IN | IN-2.4 | └ 書くときにキーの一意の違反 |  | ◯ |  | ◯ |
+| IN | IN-2.8 | └ 大文字と小文字だけの変更（自分のキー） |  |  | ◯ |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |
+| OU | OU-1.2 | └ Created・Done |  |  | ◯ |  |
+| OU | OU-1.3 | └ Rejected（NAME_DUPLICATE） | ◯ | ◯ |  |  |
+| OU | OU-2 | **[処理の流れ]** |  |  |  |  |
+| OU | OU-2.3 | └ 排他の前後を含む 4 つの待ち合わせの点を順に通る |  |  | ◯ |  |
+| OU | OU-2.4 | └ 書き込みを呼ばない・書いた後の待ち合わせに来ない | ◯ | ◯ |  |  |
+| OU | OU-2.5 | └ 1つ目を巻き戻し、2つ目のトランザクションで失敗の出来事を確定する | ◯ |  |  | ◯ |
+| OU | OU-3 | **[監査の出来事]** |  |  |  |  |
+| OU | OU-3.1 | └ 成功の出来事1件（名前の detail）を確定の前に知らせ、確定は1回 |  |  | ◯ |  |
+| OU | OU-3.2 | └ 失敗の出来事1件（名前・変更前後の名前の detail、ロールなしは detail なし） | ◯ | ◯ |  |  |
+| OU | OU-4 | **[事後の DB（実際の H2）]** |  |  |  |  |
+| OU | OU-4.1 | └ 名前のキーの行が1件のまま・監査の行が1件 |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `RoleAdminServiceTest#invalidNames`（作成） [Unit]
-- C02: `RoleAdminServiceTest#invalidNames`（変更） [Unit]
-- C03: `RoleAdminServiceTest#createSucceeds` [Unit]
 - C04: `RoleAdminServiceTest#createDuplicate`（書く前） [Unit]
 - C05: `RoleAdminServiceTest#createDuplicate`（一意の違反） [Unit]
-- C06: `RoleAdminServiceTest#createBusy` [Unit]
-- C07: `RoleAdminServiceTest#renameOrder`（ロールなし） [Unit]
-- C08: `RoleAdminServiceTest#renameOrder`（変更なし） [Unit]
-- C09: `RoleAdminServiceTest#renameOrder`（重なり） [Unit]
 - C10: `RoleAdminServiceTest#renameCaseOnly` [Unit]
-- C11: `RoleAdminServiceTest#renameBusyAndViolation`（行の排他） [Unit]
-- C12: `RoleAdminServiceTest#renameBusyAndViolation`（一意の違反） [Unit]
 - C13: `RoleStoreTransactionsIT#violationThenFailureEvent` [IT] — 入口の `RoleStoreTransactions` を直接呼び、作成の重なりを本物の H2 で起こす
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
@@ -916,41 +894,49 @@
 - 重複候補: C09 と C12 も、重なりを見つける時点の違いだけ。C04・C05 と同じ形を名前の変更で繰り返す。
 - 拒否の理由の順（ロールなし → 変更なし → 重なり。BR3.6）は C07〜C09 を1つのメソッドで順に確かめる。
 - 同時の作成・変更の競り合いは store の表（RoleStoreKeyGuardIT）にある。
+- 消した（3巡目 層の重なり）: C01・C02（`RoleAdminServiceTest#invalidNames`）・C03（`#createSucceeds`）・C06（`#createBusy`）・C07〜C09（`#renameOrder`）・C11・C12（`#renameBusyAndViolation`）と、それだけが ◯ を持っていた行 IN-2.1・IN-2.2・IN-2.5〜IN-2.7・IN-2.9・OU-1.1・OU-1.4〜OU-1.6・OU-2.1・OU-2.2・OU-2.6・OU-3.3 は、次の IT に含まれる。
+  - C01・C02: `RoleAdminApiIT#nameErrors`（作成と名前の変更で、空白だけ・65 文字の名前が 400 VALIDATION_FAILED と name の理由になり、監査の行を残さない）。トランザクション・store・待ち合わせの口を呼ばないことは本体の中の手順で、外から見える結果（400・監査なし）を IT が見る。
+  - C03: `RoleAdminApiIT#create`（前後の空白を外した名前で 201、詳細と一覧に出る）と `RoleAuditIT#successes`（ROLE_CREATED の SUCCESS の行が1件で、操作した人・ロール・名前の detail）。確かめの後と書いた後の待ち合わせの点の位置は、その点を使う `RoleAuditIT#createViolation`（確かめの後で止め、別の作成が先に確定すると後の側が違反になる）と `RoleBusyApiIT#nameKeyTimeout`（書いた後で止め、キーを持ったまま後の作成を待たせる）が確かめる。
+  - C06: `RoleBusyApiIT#nameKeyTimeout`（キーの待ちの上限切れで 409 ROLE_BUSY、ROLE_CREATED の FAILURE の行が増えない）。
+  - C07: `RoleIdorApiIT#missingIds`（無い・0・負のロールの名前の変更が 404 ROLE_NOT_FOUND で、要求の ID の ROLE_NOT_FOUND の FAILURE の行が残る）。
+  - C08: `RoleAuditIT#rejections`（今と同じ名前への変更が 409 ROLE_NO_CHANGE で、ROLE_RENAMED の FAILURE の行の理由 NO_CHANGE と名前の detail）。
+  - C09: `RoleAdminApiIT#duplicates`（大文字と小文字だけ違う、ほかのロールの名前への変更が 409 ROLE_NAME_DUPLICATE）。失敗の行の detail（変更の前後の名前）は、本体が成功と同じ detail を渡す形で、`RoleAuditIT#successes`（名前の変更の before・after の detail）と `RoleAuditIT#renameViolation`（名前の変更の重なりの FAILURE の行の理由と対象のロール）が確かめる。拒否の順（BR3.6）は、無いロール（C07 の IT）と、自分と同じ名前が NO_CHANGE で重なりにならないこと（C08 の IT）で確かめる。
+  - C11: `RoleBusyApiIT#rowLockTimeout`（行を持たれたロールの名前の変更が 409 ROLE_BUSY で、そのロールの ROLE_RENAMED の行が増えない）。
+  - C12: `RoleAuditIT#renameViolation`（確かめの後に別の変更が同じ名前を確定すると 409 ROLE_NAME_DUPLICATE で、FAILURE の行が1件、名前は変わらない）。
+  - 調べの報告の「同じことを確かめる側」に無い IT: C07 の `RoleIdorApiIT#missingIds`。
+- 残した（3巡目 層の重なり）: 調べの報告で消す区分だった C04・C05（`#createDuplicate`）と C10（`#renameCaseOnly`）は消さなかった。C05 は、書くときの一意の違反の後に、書いた後の待ち合わせの点（CREATE の AFTER_WRITE）を通らないことを確かめるが、これを確かめる IT が無い（C04 は `RoleAuditIT#rejections` に含まれるが、同じメソッドのため残した）。C10 は、名前の変更が排他の前・排他の後・確かめの後・書いた後の4つの点を順に通ることを確かめるが、IT が使う RENAME の点は排他の後と確かめの後だけで、排他の前と書いた後の位置を確かめる IT が無い。
 
 ### RoleAdminService（削除）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[状態]** |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 割り当てなし | ◯ |  |  |  |  |  | ◯ |  |
-| IN | IN-1.2 | └ 利用者・グループへの直接の割り当てが残る |  |  | ◯ |  |  | ◯ |  |  |
-| IN | IN-1.3 | └ グループへの割り当てだけが残る |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.4 | └ 確かめの後に割り当てが入り、外部キーの違反になる |  | ◯ |  |  | ◯ |  |  |  |
-| IN | IN-1.5 | └ 権限の設定と、このロールを指す作業ロールの保存がある |  |  |  |  |  | ◯ | ◯ |  |
-| IN | IN-1.6 | └ ほかのロールを指す作業ロールの保存がある |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.7 | └ 最後の割り当てを外した後に消す |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Done | ◯ |  |  |  |  |  | ◯ | ◯ |
-| OU | OU-1.2 | └ InUse（利用者の数・グループの数） |  | ◯ | ◯ | ◯ |  | ◯ |  | ◯ |
-| OU | OU-1.3 | └ 違反の後に2つ目のトランザクションで数え直した数 |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2 | **[処理]** |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 書いた後の待ち合わせに来る | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 削除を呼ばない |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.3 | └ 1つ目を巻き戻し、2つ目で失敗の出来事を確定 |  |  | ◯ |  |  |  |  |  |
-| OU | OU-3 | **[監査の出来事]** |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 成功（名前の detail） | ◯ |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 失敗 ROLE_IN_USE（名前と数の detail） |  | ◯ | ◯ |  | ◯ |  |  |  |
-| OU | OU-4 | **[事後の DB（実際の H2）]** |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ ロール・設定・割り当て・作業ロールの保存の行が残る |  |  |  |  |  | ◯ |  |  |
-| OU | OU-4.2 | └ ロール・権限の設定・このロールを指す保存が消え、ほかのロールの保存と設定は残る |  |  |  |  |  |  | ◯ | ◯ |
-| OU | OU-4.3 | └ 消した後の有効な作業ロールは残るロールに読み替わる |  |  |  |  |  |  | ◯ |  |
-| OU | OU-4.4 | └ 監査の行（ROLE_DELETED の成功・失敗と理由・detail の数） |  |  |  |  |  | ◯ | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[状態]** |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 割り当てなし | ◯ |  |  |  |  | ◯ |  |
+| IN | IN-1.2 | └ 利用者・グループへの直接の割り当てが残る |  |  |  |  | ◯ |  |  |
+| IN | IN-1.3 | └ グループへの割り当てだけが残る |  |  | ◯ |  |  |  |  |
+| IN | IN-1.4 | └ 確かめの後に割り当てが入り、外部キーの違反になる |  | ◯ |  | ◯ |  |  |  |
+| IN | IN-1.5 | └ 権限の設定と、このロールを指す作業ロールの保存がある |  |  |  |  | ◯ | ◯ |  |
+| IN | IN-1.6 | └ ほかのロールを指す作業ロールの保存がある |  |  |  |  |  | ◯ |  |
+| IN | IN-1.7 | └ 最後の割り当てを外した後に消す |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Done | ◯ |  |  |  |  | ◯ | ◯ |
+| OU | OU-1.2 | └ InUse（利用者の数・グループの数） |  | ◯ | ◯ |  | ◯ |  | ◯ |
+| OU | OU-1.3 | └ 違反の後に2つ目のトランザクションで数え直した数 |  |  |  | ◯ |  |  |  |
+| OU | OU-2 | **[処理]** |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 書いた後の待ち合わせに来る | ◯ |  |  |  |  |  |  |
+| OU | OU-3 | **[監査の出来事]** |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 成功（名前の detail） | ◯ |  |  |  |  |  |  |
+| OU | OU-3.2 | └ 失敗 ROLE_IN_USE（名前と数の detail） |  | ◯ |  | ◯ |  |  |  |
+| OU | OU-4 | **[事後の DB（実際の H2）]** |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ ロール・設定・割り当て・作業ロールの保存の行が残る |  |  |  |  | ◯ |  |  |
+| OU | OU-4.2 | └ ロール・権限の設定・このロールを指す保存が消え、ほかのロールの保存と設定は残る |  |  |  |  |  | ◯ | ◯ |
+| OU | OU-4.3 | └ 消した後の有効な作業ロールは残るロールに読み替わる |  |  |  |  |  | ◯ |  |
+| OU | OU-4.4 | └ 監査の行（ROLE_DELETED の成功・失敗と理由・detail の数） |  |  |  |  | ◯ | ◯ |  |
 
 #### 2. 列とテストの対応表
 - C01: `RoleAdminServiceTest#delete`（成功） [Unit]
 - C02: `RoleAdminServiceTest#delete`（外部キーの違反、数は 0） [Unit]
-- C03: `RoleAdminServiceTest#deleteInUse` [Unit]
 - C04: `RoleAdminServiceTest#deleteInUseByGroupsAndAfterViolation`（グループだけ） [Unit]
 - C05: `RoleAdminServiceTest#deleteInUseByGroupsAndAfterViolation`（違反の後に数え直す） [Unit]
 - C06: `RoleDeleteCleanupIT#inUse` [IT]
@@ -962,46 +948,40 @@
 - 重複候補: C01（Unit）と C07（IT）は削除の成功。C07 は後片付け（設定・作業ロールの保存）を確かめるため価値が違う。
 - 残した（まとめない）: C02 と C05 は同じ前提（外部キーの違反）。C02 は数え直しの結果が 0、C05 は 1 になる場合で、C05 が C02 を含む。まとめる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C08 は C06 と C07 の組み合わせに近い（割り当て1件で断り、外して消せる）。
+- 消した（3巡目 層の重なり）: C03（`RoleAdminServiceTest#deleteInUse`）と、それだけが ◯ を持っていた行 OU-2.2（削除を呼ばない）・OU-2.3（1つ目を巻き戻し、2つ目で失敗の出来事を確定）は、C06（`RoleDeleteCleanupIT#inUse`。利用者2人とグループ1つの割り当てで InUse(2, 1)、ロール・設定・割り当て・作業ロールの保存の行が残り、ROLE_DELETED の FAILURE・ROLE_IN_USE と数の detail の監査の行）に含まれる。削除を呼ばないことと2つのトランザクションは本体の中の手順で、C06 が行が残ることと失敗の監査の行を見る。
 
 ### RoleAdminService（権限の保存と消去）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 権限の保存 | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| IN | IN-1.2 | └ 権限の消去（今の DSL に無い対象の設定を消す） |  |  |  |  |  | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[状態と入力]** |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ DSL が適用されていない | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 今の DSL に無い対象に値を置く |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 今の値と同じ値を含む保存（一部だけ変わる） |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.4 | └ すべて今の値と同じ |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.5 | └ 今の DSL に無い対象を未設定へ戻す |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.6 | └ 書き込みの待ちの上限切れ |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.7 | └ 今の DSL にある対象を消去の対象に指定 |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.8 | └ 消去の対象に保存した行が無い |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.9 | └ 消去の対象に保存した行がある |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Done |  |  | ◯ |  |  |  |  | ◯ |
-| OU | OU-1.2 | └ Rejected（DSL_NOT_APPLIED） | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ Rejected（TARGET_NOT_IN_DSL） |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.4 | └ Rejected（NO_CHANGE） |  |  |  | ◯ |  |  | ◯ |  |
-| OU | OU-1.5 | └ Busy |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.6 | └ InvalidInput（項目の位置と INVALID_VALUE） |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2 | **[書き込み]** |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 書き込みを呼ばない | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 変わった対象だけを書く |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.3 | └ 未設定へ戻す値を書きに行く |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.4 | └ トランザクションを始めない |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.5 | └ 書いた後の待ち合わせに来る |  |  | ◯ |  |  |  |  |  |
-| OU | OU-3 | **[監査の出来事]** |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 成功（変わった対象の前後の値の detail） |  |  | ◯ |  |  |  |  | ◯ |
-| OU | OU-3.2 | └ 失敗（理由） | ◯ | ◯ |  | ◯ |  |  |  |  |
-| OU | OU-3.3 | └ 出来事なし |  |  |  |  | ◯ |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C05 | C06 | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[操作]** |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 権限の保存 | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-1.2 | └ 権限の消去（今の DSL に無い対象の設定を消す） |  |  |  | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[状態と入力]** |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 今の値と同じ値を含む保存（一部だけ変わる） | ◯ |  |  |  |  |  |
+| IN | IN-2.4 | └ すべて今の値と同じ |  | ◯ |  |  |  |  |
+| IN | IN-2.5 | └ 今の DSL に無い対象を未設定へ戻す |  |  | ◯ |  |  |  |
+| IN | IN-2.6 | └ 書き込みの待ちの上限切れ |  |  | ◯ |  |  |  |
+| IN | IN-2.7 | └ 今の DSL にある対象を消去の対象に指定 |  |  |  | ◯ |  |  |
+| IN | IN-2.8 | └ 消去の対象に保存した行が無い |  |  |  |  | ◯ |  |
+| IN | IN-2.9 | └ 消去の対象に保存した行がある |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Done | ◯ |  |  |  |  | ◯ |
+| OU | OU-1.4 | └ Rejected（NO_CHANGE） |  | ◯ |  |  | ◯ |  |
+| OU | OU-1.5 | └ Busy |  |  | ◯ |  |  |  |
+| OU | OU-1.6 | └ InvalidInput（項目の位置と INVALID_VALUE） |  |  |  | ◯ |  |  |
+| OU | OU-2 | **[書き込み]** |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 変わった対象だけを書く | ◯ |  |  |  |  |  |
+| OU | OU-2.3 | └ 未設定へ戻す値を書きに行く |  |  | ◯ |  |  |  |
+| OU | OU-2.4 | └ トランザクションを始めない |  |  |  | ◯ |  |  |
+| OU | OU-2.5 | └ 書いた後の待ち合わせに来る | ◯ |  |  |  |  |  |
+| OU | OU-3 | **[監査の出来事]** |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 成功（変わった対象の前後の値の detail） | ◯ |  |  |  |  | ◯ |
+| OU | OU-3.2 | └ 失敗（理由） |  | ◯ |  |  |  |  |
+| OU | OU-3.3 | └ 出来事なし |  |  | ◯ |  |  |  |
 
 #### 2. 列とテストの対応表
-- C01: `RoleAdminServiceTest#saveRefusedByTheDsl`（DSL なし） [Unit]
-- C02: `RoleAdminServiceTest#saveRefusedByTheDsl`（DSL に無い対象） [Unit]
 - C03: `RoleAdminServiceTest#saveDifference`（差分） [Unit]
 - C04: `RoleAdminServiceTest#saveDifference`（変更なし） [Unit]
 - C05: `RoleAdminServiceTest#saveResetAndBusy` [Unit] — 未設定へ戻す受け付けと待ちの上限切れを同じ呼び出しで確かめる
@@ -1012,49 +992,29 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。権限の保存の入力の検証は PermissionInputs の表、書き込みの DB の振る舞いは store の表にある。
 - C05 は「未設定へ戻すことは DSL に無い対象でも受け付ける」と「Busy」の2つを1回の呼び出しで確かめており、Busy で終わるため受け付けた後の成功の結果は確かめていない。
+- 消した（3巡目 層の重なり）: C01・C02（`RoleAdminServiceTest#saveRefusedByTheDsl`）と、それだけが ◯ を持っていた行 IN-2.1・IN-2.2・OU-1.2・OU-1.3・OU-2.1 は、`RoleAuditIT#rejections`（role の web の PCL。DSL が無い保存が 409 DSL_NOT_APPLIED、今の DSL に無い対象への値の保存が 409 PERMISSION_TARGET_NOT_IN_DSL で、どちらも ROLE_PERMISSION_CHANGED の FAILURE の行が1件と理由）に含まれる。書き込みを呼ばないことは本体の中の手順で、拒否は1つ目のトランザクションを巻き戻すため、外から見える結果は同じ。
+- 残した（3巡目 層の重なり）: 調べの報告で消す区分だった C03・C04（`#saveDifference`）と C06〜C08（`#clear`）は消さなかった。C03 は、載せた対象のうち今の値と同じ対象を書かず、監査の detail にも入れないこと（一部だけ変わる保存）を確かめるが、これを確かめる IT が無い（`RolePermissionApiIT#saveAndReadBack` と `RoleAuditIT#successes` の保存は、載せた対象がすべて変わる）。C04 は `RoleAuditIT#rejections` に含まれるが、同じメソッドのため残した。C08 は消去の成功の出来事の detail（消した対象の前の値と未設定）を、C06 は誤りの項目の位置（targets[0]）と理由（INVALID_VALUE）を確かめるが、どちらも IT が見ない（`RoleAuditIT#successes` の消去は接続の数だけを、`RolePermissionApiIT#targetsOutsideTheDsl` は 400 VALIDATION_FAILED・行の数・SUCCESS の行の数だけを見る）。C07 は `#targetsOutsideTheDsl` に含まれるが、同じメソッドのため残した。
 
 ### RoleAdminService（一覧・詳細・木の読み取り）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 一覧 | ◯ | ◯ | ◯ | ◯ |  |  |  |  | ◯ |  |
-| IN | IN-1.2 | └ 詳細 |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.3 | └ 木（スキーマ・テーブル・カラム） |  |  |  |  |  | ◯ | ◯ | ◯ |  | ◯ |
-| IN | IN-2 | **[入力と状態]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 正しくないページ（"0"） | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ ページの指定なし |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 最後より後ろのページ |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ ページのロールに利用者・グループの割り当てがある |  |  |  | ◯ |  |  |  |  | ◯ |  |
-| IN | IN-2.5 | └ ロールが無い |  |  |  |  | ◯ | ◯ |  |  |  |  |
-| IN | IN-2.6 | └ DSL が適用されていない |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.7 | └ ロールが1件・割り当てのない場合と、25 件以上で割り当てのある場合 |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.8 | └ 設定が1件の場合と、多い（120 件以上）場合 |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.9 | └ ロールあり・DSL あり |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ InvalidPage | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 20 件のページ（ID の順） |  | ◯ |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.3 | └ 空のページ |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 行に直接の利用者の数・グループの数 |  |  |  | ◯ |  |  |  |  | ◯ |  |
-| OU | OU-1.5 | └ Found・NotFound・RoleNotFound |  |  |  |  | ◯ | ◯ |  |  |  |  |
-| OU | OU-1.6 | └ DslNotApplied |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.7 | └ 木の節の実効の値（継承） |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2 | **[処理]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 読み取り専用のトランザクション・出来事なし・store を呼ばない |  | ◯ |  |  | ◯ |  | ◯ |  |  |  |
-| OU | OU-2.2 | └ 数はページのロールの ID の集合で1回ずつ |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 一覧の問い合わせは 4 回（roles 2・利用者の割り当て 1・グループの割り当て 1）でロールと割り当ての数に依らない |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-2.4 | └ 木の1階層の問い合わせは 2 回（roles 1・設定 1）で設定の数に依らない |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C09 | C10 |
+| :--- | :--- | :--- | :---: | :---: |
+| IN | IN-1 | **[操作]** |  |  |
+| IN | IN-1.1 | └ 一覧 | ◯ |  |
+| IN | IN-1.3 | └ 木（スキーマ・テーブル・カラム） |  | ◯ |
+| IN | IN-2 | **[入力と状態]** |  |  |
+| IN | IN-2.4 | └ ページのロールに利用者・グループの割り当てがある | ◯ |  |
+| IN | IN-2.7 | └ ロールが1件・割り当てのない場合と、25 件以上で割り当てのある場合 | ◯ |  |
+| IN | IN-2.8 | └ 設定が1件の場合と、多い（120 件以上）場合 |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |
+| OU | OU-1.2 | └ 20 件のページ（ID の順） | ◯ |  |
+| OU | OU-1.4 | └ 行に直接の利用者の数・グループの数 | ◯ |  |
+| OU | OU-2 | **[処理]** |  |  |
+| OU | OU-2.3 | └ 一覧の問い合わせは 4 回（roles 2・利用者の割り当て 1・グループの割り当て 1）でロールと割り当ての数に依らない | ◯ |  |
+| OU | OU-2.4 | └ 木の1階層の問い合わせは 2 回（roles 1・設定 1）で設定の数に依らない |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `RoleAdminServiceTest#list`（"0"） [Unit]
-- C02: `RoleAdminServiceTest#list`（指定なし） [Unit]
-- C03: `RoleAdminServiceTest#list`（後ろのページ） [Unit]
-- C04: `RoleAdminServiceTest#listCounts` [Unit]
-- C05: `RoleAdminServiceTest#readings`（詳細の有無） [Unit]
-- C06: `RoleAdminServiceTest#readings`（ロールなしの木） [Unit]
-- C07: `RoleAdminServiceTest#readings`（テーブルの木） [Unit]
-- C08: `RoleAdminServiceTest#readings`（DSL なしのカラムの木） [Unit]
 - C09: `RoleAdminQueryCountIT#listStatements` [IT]
 - C10: `RoleAdminQueryCountIT#treeStatements` [IT]
 
@@ -1062,6 +1022,15 @@
 - 残した（まとめない）: C04（Unit）と C09（IT）は「一覧の行に利用者・グループの数」の同じ OU。C09 は問い合わせの数（NFR2.6）を実際の H2 で数えるため価値が違う。まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C07 の木の節の値は PermissionTreeBuilder の表の C03 と同じ決まりを業務処理の入口から確かめる。
 - 直した（3巡目 伏せ字）: C07 の OU-1.7 から「文字列の形は件数だけ」を外した。本体の `PermissionTreeResult` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、木の結果の文字列の表明を消した。
+- 消した（3巡目 層の重なり）: C01〜C03（`RoleAdminServiceTest#list`）・C04（`#listCounts`）・C05〜C08（`#readings`）と、それだけが ◯ を持っていた行 IN-1.2・IN-2.1〜IN-2.3・IN-2.5・IN-2.6・IN-2.9・OU-1.1・OU-1.3・OU-1.5〜OU-1.7・OU-2.1・OU-2.2 は、次の IT に含まれる。
+  - C01〜C03: `RoleAdminApiIT#paging`（page=0 は 400 VALIDATION_FAILED、size を指定しても 20 件で ID の順、最後より後ろは空のページ）と `RoleAuditIT#reads`（一覧の読み取りは監査の行を残さない）。
+  - C04: C09（ロール1件と、割り当てのある 25 件で同じ4つの問い合わせ。行に直接の利用者の数・グループの数）。
+  - C05: `RoleAdminApiIT#create`（作ったロールの詳細）と `RoleIdorApiIT#missingIds`（無い・0・負の ID の詳細が 404 ROLE_NOT_FOUND）。
+  - C06: `RoleIdorApiIT#missingIds`（無いロールのスキーマ・テーブル・カラムの木が 404 ROLE_NOT_FOUND）と `RolePermissionApiIT#noDsl`。
+  - C07: `RolePermissionApiIT#inheritanceInTheTree`（テーブル・カラムの木の継承した値）。
+  - C08: `RolePermissionApiIT#noDsl`（DSL が無い木が 409 DSL_NOT_APPLIED）。本体の木の3つの口は同じ読み取り（`readTree`）で DSL の有無を見るため、スキーマの木の確かめがカラムの木と同じ分岐を通る。
+  - 読み取り専用のトランザクションと、store・知らせを呼ばないことは本体の中の手順で、`RoleAuditIT#reads`（読み取りは監査の行を残さず、接続を1つだけ持つ）が外から見える結果を確かめる。
+  - 調べの報告の「同じことを確かめる側」に無い IT: C05・C06 の `RoleIdorApiIT#missingIds`。
 
 ### RoleStoreTransactions（store を呼ぶ1つ目のトランザクションの入口）
 
@@ -1155,71 +1124,61 @@
 - 重複候補: C11 は C04 をグループで、C09 と C16 は同じ「グループの排他の上限切れ → GroupBusy・出来事なし」を割り当てと外しで確かめる。操作が違うため残す。
 - 同じ API の H2 の流れは role の web の PCL、PostgreSQL の流れは本ファイルの postgres の表にある。
 - 同時の割り当ての競り合いは store の表（RoleStoreKeyGuardIT・RoleStoreConstraintIT）にある。
+- 残した（3巡目 層の重なり）: 調べの報告で消す区分だった C01（`RoleAssignmentServiceTest#assignUser`）・C02〜C04（`#assignUserRefusals`）・C08（`#assignGroup`）・C12・C13（`#unassignUser`）は消さなかった（この表から外した列は無い）。C01 と C08 は、確かめの後の待ち合わせの点（ASSIGN の AFTER_CHECK）を確かめの後・書き込みの前に通ることを確かめるが、この点を使う IT が無い（IT が使う ASSIGN の点は排他の前・排他の後・書いた後）。C02 は、ロールが無い割り当ての失敗の出来事（対象の利用者を持ち、detail なし）を確かめるが、`RoleIdorApiIT#missingIdsOfB5` は 404 ROLE_NOT_FOUND だけを見て監査の行を見ない。C03・C04 は `RoleAuditIT#assignmentRejections` に含まれるが、同じメソッドのため残した。C12・C13 は、利用者から外す成功の出来事（対象の利用者とロール名の detail）と、外す組が無いときの NO_CHANGE の失敗の出来事を確かめるが、`RoleAuditIT#assignmentsAndSwitches` は利用者から外したときに接続の数だけを、`RoleAssignmentApiIT#unassign` は 409 ROLE_NO_CHANGE だけを見る。
 
 ### RoleAssignmentService（割り当ての読み取り）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** |  |  |  |  |
-| IN | IN-1.1 | └ ロールの割り当ての一覧 | ◯ | ◯ |  | ◯ |
-| IN | IN-1.2 | └ グループのロール |  | ◯ | ◯ |  |
-| IN | IN-1.3 | └ 利用者のロール |  | ◯ | ◯ |  |
-| IN | IN-2 | **[状態]** |  |  |  |  |
-| IN | IN-2.1 | └ 直接の利用者とグループの所属者が重なる | ◯ |  |  |  |
-| IN | IN-2.2 | └ ロール・グループ・利用者が無い |  | ◯ |  |  |
-| IN | IN-2.3 | └ 利用者が直接とグループの両方で同じロールを持つ |  |  | ◯ |  |
-| IN | IN-2.4 | └ 利用者 1 人・グループ 1 つの場合と、利用者 50 人・グループ 10 の場合 |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |
-| OU | OU-1.1 | └ 利用者は ID の順で、出どころ（直接・グループ）を DIRECT を先にまとめる | ◯ |  |  |  |
-| OU | OU-1.2 | └ グループは ID の順 | ◯ |  |  |  |
-| OU | OU-1.4 | └ RoleNotFound・GroupNotFound・UserNotFound |  | ◯ |  |  |
-| OU | OU-1.5 | └ グループのロールは ID の順・利用者のロールは DIRECT の後にグループ |  |  | ◯ |  |
-| OU | OU-2 | **[処理]** |  |  |  |  |
-| OU | OU-2.1 | └ 所属者の読み取りは1回 | ◯ |  |  |  |
-| OU | OU-2.2 | └ 読み取り専用のトランザクション・出来事なし | ◯ | ◯ |  |  |
-| OU | OU-2.3 | └ 問い合わせは 6 回で、利用者とグループの数に依らない |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C04 |
+| :--- | :--- | :--- | :---: |
+| IN | IN-1 | **[操作]** |  |
+| IN | IN-1.1 | └ ロールの割り当ての一覧 | ◯ |
+| IN | IN-2 | **[状態]** |  |
+| IN | IN-2.4 | └ 利用者 1 人・グループ 1 つの場合と、利用者 50 人・グループ 10 の場合 | ◯ |
+| OU | OU-2 | **[処理]** |  |
+| OU | OU-2.3 | └ 問い合わせは 6 回で、利用者とグループの数に依らない | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `RoleAssignmentServiceTest#assignmentList` [Unit]
-- C02: `RoleAssignmentServiceTest#readingsOfMissingTargets` [Unit]
-- C03: `RoleAssignmentServiceTest#rolesOfGroupAndUser` [Unit]
 - C04: `RoleAdminQueryCountIT#assignmentListStatements` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C01（所属者の読み取りは1回）と C04（問い合わせの数が利用者とグループの数に依らない）は似た性能の決まりを層を変えて確かめる。C04 は実際の SQL の数で、価値がある。まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 利用者のロールの出どころのまとめ方は EffectivePermissionResolver の表とも関わる（`UserRoleReader` を共有）。
 - 消した（3巡目 伏せ字）: C01 の OU-1.3（文字列の形は件数だけで、メールアドレス・氏名を含まない）。本体の `RoleAssignmentsResult` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、結果と利用者の行の文字列の表明を消した。
+- 消した（3巡目 層の重なり）: C01（`RoleAssignmentServiceTest#assignmentList`）・C02（`#readingsOfMissingTargets`）・C03（`#rolesOfGroupAndUser`）と、それだけが ◯ を持っていた行 IN-1.2・IN-1.3・IN-2.1〜IN-2.3・OU-1（子の OU-1.1・OU-1.2・OU-1.4・OU-1.5 を含む）・OU-2.1・OU-2.2 は、次の IT に含まれる。
+  - C01: `RoleAssignmentApiIT#assignAndRead`（直接だけ・両方・グループだけの3人を ID の順に並べ、出どころを DIRECT を先にまとめ、グループを並べる）と C04（`RoleAdminQueryCountIT#assignmentListStatements`。利用者とグループの数に依らず同じ問い合わせで、所属者の読み取りが1回であることを含む）。
+  - C02: `RoleIdorApiIT#missingIdsOfB5`（無い・0・負の ID で、割り当ての一覧が 404 ROLE_NOT_FOUND、グループのロールが 404 GROUP_NOT_FOUND、利用者のロールが 404 USER_NOT_FOUND）。
+  - C03: `RoleAssignmentApiIT#assignAndRead`（グループのロールと、直接とグループの両方で持つ利用者のロールの出どころが DIRECT の後にグループ）。複数のロールを ID の順に並べることは、同じ読み取りの部品（`UserRoleReader`）を使う `WorkRoleSwitchApiIT#readsRolesAndFirstRole`（直接とグループのロールを ID の順に並べる）と、グループのロールの問い合わせを確かめる `RoleAssignmentRepositoryIT`（the roles of several groups ... in role id order）が確かめる。
+  - 読み取り専用のトランザクションと、知らせを呼ばないことは本体の中の手順で、`RoleAuditIT#assignmentsAndSwitches`（割り当ての読み取りは監査の行を残さない）が外から見える結果を確かめる。
+  - 調べの報告の「同じことを確かめる側」に無い IT: C01 の `RoleAdminQueryCountIT#assignmentListStatements`、C03 の `WorkRoleSwitchApiIT#readsRolesAndFirstRole` と `RoleAssignmentRepositoryIT`。
 
 ### RoleGroupDeletionGuard（group の削除を問う口の実装）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[入力]** |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 複数のグループの ID（割り当てのあるものと無いもの・無い ID） | ◯ |  |  |  |  |  | ◯ |  |
-| IN | IN-1.2 | └ 空の集合 |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.3 | └ null |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.4 | └ 割り当ての無いグループの削除を問う |  |  |  | ◯ |  |  | ◯ |  |
-| IN | IN-1.5 | └ 割り当てのあるグループの削除を問う（1件・2件） |  |  |  |  | ◯ |  | ◯ |  |
-| IN | IN-1.6 | └ 割り当てを外した後に問う |  |  |  |  |  |  |  | ◯ |
-| IN | IN-1.7 | └ Spring の Bean の構成 |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ すべての ID にキーがあり、数えたものはその数、ほかは 0 | ◯ |  |  |  |  |  | ◯ |  |
-| OU | OU-1.2 | └ 空の Map で問い合わせなし |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.3 | └ NullPointerException |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.4 | └ Allowed（数 0） |  |  |  | ◯ |  |  | ◯ | ◯ |
-| OU | OU-1.5 | └ Blocked（数つき。assignedRoleCounts と同じ数） |  |  |  |  | ◯ |  | ◯ | ◯ |
-| OU | OU-1.6 | └ GroupDeletionGuard の Bean は role の実装の1つだけ |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2 | **[処理]** |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 問い合わせは1回・読み取り専用のトランザクション | ◯ |  |  |  |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C06 | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[入力]** |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 複数のグループの ID（割り当てのあるものと無いもの・無い ID） | ◯ |  |  |  | ◯ |  |
+| IN | IN-1.2 | └ 空の集合 |  | ◯ |  |  |  |  |
+| IN | IN-1.3 | └ null |  |  | ◯ |  |  |  |
+| IN | IN-1.4 | └ 割り当ての無いグループの削除を問う |  |  |  |  | ◯ |  |
+| IN | IN-1.5 | └ 割り当てのあるグループの削除を問う（1件・2件） |  |  |  |  | ◯ |  |
+| IN | IN-1.6 | └ 割り当てを外した後に問う |  |  |  |  |  | ◯ |
+| IN | IN-1.7 | └ Spring の Bean の構成 |  |  |  | ◯ |  |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |
+| OU | OU-1.1 | └ すべての ID にキーがあり、数えたものはその数、ほかは 0 | ◯ |  |  |  | ◯ |  |
+| OU | OU-1.2 | └ 空の Map で問い合わせなし |  | ◯ |  |  |  |  |
+| OU | OU-1.3 | └ NullPointerException |  |  | ◯ |  |  |  |
+| OU | OU-1.4 | └ Allowed（数 0） |  |  |  |  | ◯ | ◯ |
+| OU | OU-1.5 | └ Blocked（数つき。assignedRoleCounts と同じ数） |  |  |  |  | ◯ | ◯ |
+| OU | OU-1.6 | └ GroupDeletionGuard の Bean は role の実装の1つだけ |  |  |  | ◯ |  |  |
+| OU | OU-2 | **[処理]** |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 問い合わせは1回・読み取り専用のトランザクション | ◯ |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `RoleGroupDeletionGuardTest#countsForEveryId` [Unit]
 - C02: `RoleGroupDeletionGuardTest#emptySet`（空） [Unit]
 - C03: `RoleGroupDeletionGuardTest#emptySet`（null） [Unit]
-- C04: `RoleGroupDeletionGuardTest#allowed` [Unit]
-- C05: `RoleGroupDeletionGuardTest#blocked` [Unit]
 - C06: `RoleGroupDeletionGuardIT#productionBean` [IT]
 - C07: `RoleGroupDeletionGuardIT#countsTheRealTable` [IT]
 - C08: `RoleGroupDeletionGuardIT#afterRemoval` [IT] — 外す前と後を1列にした
@@ -1227,50 +1186,34 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C01・C04・C05（Unit）は C07（IT）と同じ IN・OU の組。IT は本番の Bean と本物の表で仮の実装が残っていないことを確かめる価値がある。Unit 側の C04・C05 はまとめる候補（C01 の「問い合わせ1回・読み取り専用」と C02・C03 は Unit にしかない）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C08 は C07 と同じ OU を、外した後の状態で確かめる。
+- 消した（3巡目 層の重なり）: C04（`RoleGroupDeletionGuardTest#allowed`）・C05（`#blocked`）は、C07（`RoleGroupDeletionGuardIT#countsTheRealTable`。割り当ての無いグループは Allowed、割り当てが1件・2件のグループは Blocked(1)・Blocked(2) で、assignedRoleCounts も同じ数）と C08 に含まれる。行は消えなかった（C04・C05 の行には C07・C08 の ◯ が残る）。
+- 残した（3巡目 層の重なり）: 調べの報告でクラスごと消す区分だった C01（`#countsForEveryId`）と C02・C03（`#emptySet`）は消さなかった。C01 は渡した ID の集合を1回の問い合わせで数えることを、C02 は空の集合では問い合わせないこと（本体の空の集合の分岐）を確かめるが、どちらも IT が見ない（C07 は数の結果だけを見る）。C03（null で NullPointerException）は IT から届かない入力で、C02 と同じメソッドのため残した。
 
 ### WorkRoleService（作業ロールの読み取りと切り替え）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 読み取り | ◯ | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-1.2 | └ 切り替え |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[保存した作業ロールと要求]** |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 保存なし | ◯ |  |  | ◯ |  |  |  |  |
-| IN | IN-2.2 | └ 保存が割り当ての中 |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 保存が割り当ての外（読み替え） |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.4 | └ 割り当て済みの別のロールへ切り替える |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.5 | └ 保存と同じロールへ切り替える |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.6 | └ 保存が読み替えられている間に、実効のロールを選ぶ |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.7 | └ 割り当ての外・無いロール・0・負の ID へ切り替える |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.8 | └ 保存のキーの待ちの上限切れ |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 直接とグループのロールを ID の順に並べ、作業ロールは最初のロール | ◯ |  | ◯ |  |  |  |  |  |
-| OU | OU-1.2 | └ 作業ロールは保存したロール |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.3 | └ Switched |  |  |  | ◯ |  | ◯ |  |  |
-| OU | OU-1.4 | └ Unchanged |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.5 | └ NotAssigned |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.6 | └ Busy |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[処理]** |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 読み取り専用・保存を書かない | ◯ | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-2.2 | └ 確かめの後の待ち合わせ → 保存 → 書いた後の待ち合わせ。ロールの行は排他しない |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.3 | └ 保存を書かない |  |  |  |  | ◯ |  | ◯ |  |
-| OU | OU-2.4 | └ 確かめの後の待ち合わせに来ない |  |  |  |  |  |  | ◯ |  |
-| OU | OU-2.5 | └ 巻き戻しの印を付ける・書いた後の待ち合わせに来ない |  |  |  |  |  |  |  | ◯ |
-| OU | OU-3 | **[監査の出来事]** |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 成功（前のロールと選んだロールの detail） |  |  |  | ◯ |  |  |  |  |
-| OU | OU-3.2 | └ 成功（読み替え前の保存の ID を含む detail） |  |  |  |  |  | ◯ |  |  |
-| OU | OU-3.3 | └ 失敗 ROLE_NOT_ASSIGNED（求めたロールの ID・対象の利用者は本人・detail なし） |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3.4 | └ 出来事なし | ◯ | ◯ | ◯ |  | ◯ |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C05 | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[操作]** |  |  |  |
+| IN | IN-1.2 | └ 切り替え | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[保存した作業ロールと要求]** |  |  |  |
+| IN | IN-2.5 | └ 保存と同じロールへ切り替える | ◯ |  |  |
+| IN | IN-2.7 | └ 割り当ての外・無いロール・0・負の ID へ切り替える |  | ◯ |  |
+| IN | IN-2.8 | └ 保存のキーの待ちの上限切れ |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |
+| OU | OU-1.4 | └ Unchanged | ◯ |  |  |
+| OU | OU-1.5 | └ NotAssigned |  | ◯ |  |
+| OU | OU-1.6 | └ Busy |  |  | ◯ |
+| OU | OU-2 | **[処理]** |  |  |  |
+| OU | OU-2.3 | └ 保存を書かない | ◯ | ◯ |  |
+| OU | OU-2.4 | └ 確かめの後の待ち合わせに来ない |  | ◯ |  |
+| OU | OU-2.5 | └ 巻き戻しの印を付ける・書いた後の待ち合わせに来ない |  |  | ◯ |
+| OU | OU-3 | **[監査の出来事]** |  |  |  |
+| OU | OU-3.3 | └ 失敗 ROLE_NOT_ASSIGNED（求めたロールの ID・対象の利用者は本人・detail なし） |  | ◯ |  |
+| OU | OU-3.4 | └ 出来事なし | ◯ |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `WorkRoleServiceTest#readWithoutStored` [Unit]
-- C02: `WorkRoleServiceTest#readWithStored`（割り当ての中） [Unit]
-- C03: `WorkRoleServiceTest#readWithStored`（割り当ての外） [Unit]
-- C04: `WorkRoleServiceTest#switchWrites` [Unit]
 - C05: `WorkRoleServiceTest#switchToTheStoredRole` [Unit]
-- C06: `WorkRoleServiceTest#switchWhileReinterpreted` [Unit]
 - C07: `WorkRoleServiceTest#notAssigned`（4 つの ID をループで） [Unit] — 同じ IN・OU のため1列にまとめた
 - C08: `WorkRoleServiceTest#busy` [Unit]
 
@@ -1278,52 +1221,57 @@
 - 重複候補: C01・C03 の「最初のロールに読み替える」は WorkRoleChooser の表の C02・C03 と同じ決まりを業務処理の入口から確かめる。読み取り専用と書かないことは C01〜C03 にしかない。
 - 重複候補: C07 と postgres の作業ロールの表の C02（Pg-IT）は「割り当て外 → ROLE_NOT_ASSIGNED」の同じ組で、層が違う（Pg-IT は API と PostgreSQL）。
 - 保存の書き込みの同時実行は store の表（WorkRoleSelectionMergeIT）にある。
+- 消した（3巡目 層の重なり）: C01（`WorkRoleServiceTest#readWithoutStored`）・C02・C03（`#readWithStored`）・C04（`#switchWrites`）・C06（`#switchWhileReinterpreted`）と、それだけが ◯ を持っていた行 IN-1.1・IN-2.1〜IN-2.4・IN-2.6・OU-1.1〜OU-1.3・OU-2.1・OU-2.2・OU-3.1・OU-3.2 は、次の IT に含まれる（role の web の PCL の作業ロールの表）。
+  - C01: `WorkRoleSwitchApiIT#readsRolesAndFirstRole`（直接とグループのロールを ID の順に並べ、保存が無ければ最初のロールが作業ロールで、読み取りは保存を書かない）。読み取りが監査に残らないことは `RoleAuditIT#assignmentsAndSwitches` と `WorkRoleSwitchApiIT.Audit#sameStoredRole`。読み取り専用のトランザクションは本体の中の手順。
+  - C02: `WorkRoleSwitchApiIT#switches`（切り替えた後の読み取りが保存したロールを返す）と `WorkRoleSwitchApiIT.Audit#sameStoredRole`（保存したロールを読んでも行が増えない）。
+  - C03: `WorkRoleSwitchApiIT#readsAgainAfterReassign`（割り当てを外した保存は最初のロールに読み替え、保存は書き換えない）と `WorkRoleSwitchApiIT.Audit#reinterpretedChoice`（読み替えだけでは行が増えない）。
+  - C04: `WorkRoleSwitchApiIT#switches`（204 で保存が選んだロールになる）と `RoleAuditIT#assignmentsAndSwitches`（書く切り替えの WORK_ROLE_SWITCHED の行が1件で、操作した人と対象の利用者が本人、前のロールと選んだロールの detail）。待ち合わせの点の位置は、その点を使う `WorkRoleConcurrencyIT#switchAndUnassign`（#8。確かめの後で止め、その間に外しが確定しても切り替えは保存を書く。ロールの行を排他しないため、外しは待たずに確定する）と `#twoFirstSwitches`（#9。書いた後で止め、保存のキーを持ったまま後の切り替えを ROLE_BUSY にする）が確かめる。
+  - C06: `WorkRoleSwitchApiIT.Audit#reinterpretedChoice`（読み替え中に有効な作業ロールを選ぶと1行増え、detail の storedBeforeRoleId が書く前の保存、保存はそのロールになる）と `#explicitChoiceIsKept`。
+  - 調べの報告の「同じことを確かめる側」に無い IT: C04 の `WorkRoleConcurrencyIT#switchAndUnassign`（#8。調べの報告は #9 だけを挙げていた）。
+- 残した（3巡目 層の重なり）: 調べの報告でクラスごと消す区分だった C05（`#switchToTheStoredRole`）・C07（`#notAssigned`）・C08（`#busy`）は消さなかった。C05 は保存と同じロールへの切り替えで保存を書かないこと（BR7.6）を確かめるが、`WorkRoleSwitchApiIT.Audit#sameStoredRole` は監査の行が増えないことだけを見て、保存の書き込みを見ない。C07 は、失敗の出来事の操作した人・対象の利用者が本人であることと、確かめの後の待ち合わせの点を通らないことを確かめるが、IT が見ない（`WorkRoleSwitchApiIT#notAssigned` は理由・対象のロール・detail なしを、`RoleIdorApiIT#missingIdsOfB5` は 0・負の ID の 409 ROLE_NOT_ASSIGNED だけを見る）。C08 は、Busy で出来事を出さないこと（`WorkRoleConcurrencyIT#twoFirstSwitches` は SUCCESS の行の数だけを見る）と、書いた後の待ち合わせの点を通らないことを確かめるが、IT が見ない。
 
 ### EffectivePermissionResolverImpl（実効の権限の解決の口）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 有効な作業ロール（`effectiveWorkRole`） | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-1.2 | └ 写し（`snapshotFor`） |  | ◯ | ◯ | ◯ |  |  |  |  | ◯ |  |  | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-1.3 | └ 1つの対象の解決（`resolve`） |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 保存した作業ロールが割り当ての中・グループなし | ◯ | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 作業ロールに設定がある（明示・継承） |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ DSL が適用されていない |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.4 | └ ロールが無い |  |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.5 | └ 対象が今の DSL に無い（無いテーブル・カラム・スキーマ・大文字と小文字だけ違う名前） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |  |
-| IN | IN-2.6 | └ DB の失敗 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 対象が null |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.8 | └ 直接の割り当て・グループが 1 と 100、設定の行が 1 と 10,000 |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.9 | └ 下の階層の明示の値が上を両方向に上書きする |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.10 | └ カラムだけに明示の値 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.11 | └ 作業ロールに設定が無い |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.12 | └ DSL を外してから戻す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.13 | └ グループ経由のロールを作業ロールに選び、直接のロールにも設定がある |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.14 | └ 保存した作業ロールが割り当ての外 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 作業ロールは保存したロール | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 写しは作業ロールの設定に継承を当てた値・DSL のハッシュを持つ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ NONE・不可（DSL なしでも作業ロールは持つ・ロールなしは作業ロールなし） |  |  | ◯ | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
-| OU | OU-1.4 | └ 祖先に継承を当てた値 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ 例外をそのまま投げる（DB の失敗）・NullPointerException |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ resolve と写しの値がすべての対象（DSL の中と外）で期待の表と一致 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1.7 | └ DSL を戻すと設定がまた効く |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.8 | └ 作業ロールの設定だけを使い、ほかのロールの設定は使わない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.9 | └ 割り当て外の保存は最初のロールに読み替え、保存は書き換えない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[読み取り]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 読み取り専用のトランザクション1回・グループが無ければグループの割り当てを読まない | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 設定は作業ロールの分だけ1回読む |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 設定・祖先を読まない |  |  | ◯ | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 祖先だけを読み、全部の設定は読まない |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.5 | └ 作業ロールを決める問い合わせは 4 回で数に依らない |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.6 | └ 写しはそれに設定の1回、resolve は祖先の1回で、設定の行の数に依らない |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.7 | └ グループの無い利用者はグループの割り当ての問い合わせを飛ばす（3 回） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 有効な作業ロール（`effectiveWorkRole`） |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ 写し（`snapshotFor`） | ◯ | ◯ | ◯ |  |  |  |  | ◯ |  |  | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.3 | └ 1つの対象の解決（`resolve`） |  |  |  | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 保存した作業ロールが割り当ての中・グループなし | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 作業ロールに設定がある（明示・継承） | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ DSL が適用されていない |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.4 | └ ロールが無い |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.5 | └ 対象が今の DSL に無い（無いテーブル・カラム・スキーマ・大文字と小文字だけ違う名前） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |  |
+| IN | IN-2.6 | └ DB の失敗 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ 対象が null |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.8 | └ 直接の割り当て・グループが 1 と 100、設定の行が 1 と 10,000 |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.9 | └ 下の階層の明示の値が上を両方向に上書きする |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.10 | └ カラムだけに明示の値 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.11 | └ 作業ロールに設定が無い |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.12 | └ DSL を外してから戻す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.13 | └ グループ経由のロールを作業ロールに選び、直接のロールにも設定がある |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.14 | └ 保存した作業ロールが割り当ての外 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 写しは作業ロールの設定に継承を当てた値・DSL のハッシュを持つ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ NONE・不可（DSL なしでも作業ロールは持つ・ロールなしは作業ロールなし） |  | ◯ | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-1.4 | └ 祖先に継承を当てた値 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ 例外をそのまま投げる（DB の失敗）・NullPointerException |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ resolve と写しの値がすべての対象（DSL の中と外）で期待の表と一致 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1.7 | └ DSL を戻すと設定がまた効く |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.8 | └ 作業ロールの設定だけを使い、ほかのロールの設定は使わない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.9 | └ 割り当て外の保存は最初のロールに読み替え、保存は書き換えない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2 | **[読み取り]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 設定は作業ロールの分だけ1回読む | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 設定・祖先を読まない |  | ◯ | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 祖先だけを読み、全部の設定は読まない |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.5 | └ 作業ロールを決める問い合わせは 4 回で数に依らない |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.6 | └ 写しはそれに設定の1回、resolve は祖先の1回で、設定の行の数に依らない |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.7 | └ グループの無い利用者はグループの割り当ての問い合わせを飛ばす（3 回） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
-- C01: `EffectivePermissionResolverImplTest#effectiveWorkRole` [Unit]
 - C02: `EffectivePermissionResolverImplTest#snapshot` [Unit]
 - C03: `EffectivePermissionResolverImplTest#snapshotWithoutRoleOrDsl`（DSL なし） [Unit]
 - C04: `EffectivePermissionResolverImplTest#snapshotWithoutRoleOrDsl`（ロールなし） [Unit]
@@ -1351,6 +1299,8 @@
 - 重複候補: C15〜C22 の8つの組は、domain の PermissionInheritance・PermissionSnapshot・WorkRoleChooser の表と同じ決まりを、resolve と写しの一致として DB の上で確かめる。入口が違うため残す。
 - 残した（まとめない）: C01（Unit の「グループが無ければグループの割り当てを読まない」）と C14（IT の問い合わせが 3 回）は同じ決まり。IT は実際の SQL の数で確かめる。まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C22 と RoleDeleteCleanupIT#cleansUp の「消した後の作業ロールは残るロールに読み替わる」（RoleAdminService（削除）の表の C07）は似るが、前提（割り当て外の保存・消したロールの保存）が違う。
+- 消した（3巡目 層の重なり）: C01（`EffectivePermissionResolverImplTest#effectiveWorkRole`）と、それだけが ◯ を持っていた行 OU-1.1・OU-2.1 は、C15〜C20（`EffectivePermissionConsistencyIT`。割り当ての中のロールを作業ロールに保存した利用者で、`effectiveWorkRole` がそのロールを返す）と C14（`EffectivePermissionQueryCountIT#withoutGroups`。グループの無い利用者はグループの割り当ての問い合わせを飛ばす）に含まれる。読み取り専用のトランザクションは本体の中の手順。
+- 残した（3巡目 層の重なり）: 調べの報告でクラスごと消す区分だった C02（`#snapshot`）・C03・C04（`#snapshotWithoutRoleOrDsl`）・C05（`#resolve`）・C06〜C08（`#resolveNone`）・C09・C10（`#failureIsThrown`）は消さなかった。C02 は写しが適用中の DSL のハッシュを持つことを確かめるが、IT は DSL が無いときに空になること（C19）だけを見る。C03・C04・C06〜C08 は、DSL・ロールが無いときと DSL に無い対象で設定と祖先を読まないこと（OU-2.3。上の重複候補のメモのとおり）を、C05 は1つの対象では祖先だけを読み、ロールの全部の設定を読まないことを確かめるが、IT の問い合わせの数（C12・C13）は permission_settings の読み取りが1回であることだけを見て、どちらの読み取りかを見ない。C09・C10 は DB の失敗と null の対象で、IT から起こさない入力。
 
 ### PermissionInputs（権限の保存と消去の入力の判定）
 
@@ -1403,62 +1353,54 @@
 ### RoleTransferSlot（確かめと適用の入口）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| IN | IN-1 | **[状態]** |  |  |  |
-| IN | IN-1.1 | └ 空いている | ◯ |  | ◯ |
-| IN | IN-1.2 | └ ほかが持っている | ◯ | ◯ |  |
-| IN | IN-1.3 | └ 放した後 | ◯ |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |
-| OU | OU-1.1 | └ 取れる（true） | ◯ |  | ◯ |
-| OU | OU-1.2 | └ 取れない（false） | ◯ | ◯ |  |
-| OU | OU-2 | **[ログ]** |  |  |  |
-| OU | OU-2.1 | └ WARN を1件、決まった文と lockKind=ROLE_TRANSFER_SLOT だけで、例外を持たない |  | ◯ |  |
-| OU | OU-2.2 | └ ログを出さない |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 |
+| :--- | :--- | :--- | :---: |
+| IN | IN-1 | **[状態]** |  |
+| IN | IN-1.1 | └ 空いている | ◯ |
+| OU | OU-1 | **[結果]** |  |
+| OU | OU-1.1 | └ 取れる（true） | ◯ |
+| OU | OU-2 | **[ログ]** |  |
+| OU | OU-2.2 | └ ログを出さない | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `RoleTransferSlotTest#oneAtATime` [Unit] — 取る・断られる・放して取るの流れを1列にした
-- C02: `RoleTransferSlotTest#warnWithoutException` [Unit]
 - C03: `RoleTransferSlotTest#noLogOnSuccess` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C02 と RoleTransferService（確かめ・書き出し）の表の C09（`RoleTransferBusyIT#secondCheckAndApplyAreBusy`）は WARN の形（lockKind だけ・例外なし）を同じように確かめる。IT は実際に適用の最中に断ることまで確かめるため、価値がある。まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 消した（3巡目 層の重なり）: C01（`RoleTransferSlotTest#oneAtATime`）・C02（`#warnWithoutException`）と、それだけが ◯ を持っていた行 IN-1.2・IN-1.3・OU-1.2・OU-2.1 は、RoleTransferService（確かめ・書き出し）の表の C09 と RoleTransferService（適用）の表の C14・C16 に含まれる。C01 は `RoleTransferBusyIT#secondCheckAndApplyAreBusy`（適用が入口を持つ間の確かめと適用は Busy で、先の適用は入口を取れて Applied）と `#slotIsReleasedAfterAnException`（放した後に次の適用が通る）、C02 は同じ `#secondCheckAndApplyAreBusy`（断るたびに WARN が1件で例外を持たず、キーと値が lockKind=ROLE_TRANSFER_SLOT だけ）と `RoleBusyApiIT#slotWarning`（role の web の PCL。決まった文の WARN が1件で、lockKind だけ・exceptionClass なし）に含まれる。
+- 残した（3巡目 層の重なり）: 調べの報告でクラスごと消す区分だった C03（`#noLogOnSuccess`）は消さなかった。取れたときにログを出さないことを確かめる IT が無い（`#secondCheckAndApplyAreBusy` は断った2回の間だけのログを捕まえ、`RoleBusyApiIT#slotWarning` は要求の追跡の ID で絞る）。
 
 ### RoleTransferService（確かめ・書き出し）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 確かめ（`check`） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-1.2 | └ 書き出し（`export`） |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[状態と入力]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 正しい YAML（置き換えと作成を含む） | ◯ |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.2 | └ 入口がほかに取られている |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ DSL が適用されていない |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 大きさの上限を超える本文 |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 大きさの上限の内でも1行の長さの上限を超える |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.6 | └ タグを含む YAML |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.7 | └ ちょうど上限の大きさ |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.8 | └ 本文の読み込みが失敗する |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.9 | └ 取り込みの上限より大きい書き出し |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.10 | └ 適用の最中（入口を持たれている） |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Checked（ロールの並び・触れないロール・64 桁の指紋） | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ Busy |  | ◯ |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.3 | └ DslNotApplied |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ TooLarge |  |  |  | ◯ |  |  | ◯ |  |  |  |
-| OU | OU-1.5 | └ Invalid（TAG_NOT_ALLOWED） |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.6 | └ TooLarge にならない |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.7 | └ UncheckedIOException |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.8 | └ すべてのロールを ID の順に設定付きで書き、取り込みの上限を超えるかの印を持つ |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[処理]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 書き込み・排他・監査をせず、読み取り専用 | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 入口を放す | ◯ |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.3 | └ DSL と本文を読まない・入口を放さない |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 監査なし |  | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |  |  |
-| OU | OU-2.5 | └ 入口を使わない・store と知らせを呼ばない |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2.6 | └ WARN を1件（lockKind だけ・例外なし） |  |  |  |  |  |  |  |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[操作]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 確かめ（`check`） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[状態と入力]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 正しい YAML（置き換えと作成を含む） | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 入口がほかに取られている |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ DSL が適用されていない |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 大きさの上限を超える本文 |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.5 | └ 大きさの上限の内でも1行の長さの上限を超える |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.6 | └ タグを含む YAML |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.7 | └ ちょうど上限の大きさ |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.8 | └ 本文の読み込みが失敗する |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.10 | └ 適用の最中（入口を持たれている） |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Checked（ロールの並び・触れないロール・64 桁の指紋） | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ Busy |  | ◯ |  |  |  |  |  |  | ◯ |
+| OU | OU-1.3 | └ DslNotApplied |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.4 | └ TooLarge |  |  |  | ◯ |  |  | ◯ |  |  |
+| OU | OU-1.5 | └ Invalid（TAG_NOT_ALLOWED） |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.6 | └ TooLarge にならない |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.7 | └ UncheckedIOException |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2 | **[処理]** |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 書き込み・排他・監査をせず、読み取り専用 | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 入口を放す | ◯ |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2.3 | └ DSL と本文を読まない・入口を放さない |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 監査なし |  | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |  |
+| OU | OU-2.6 | └ WARN を1件（lockKind だけ・例外なし） |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `RoleTransferServiceTest#check` [Unit]
@@ -1470,65 +1412,64 @@
 - C07: `RoleTransferServiceTest#tooLargeAndInvalid`（1行の長さ） [Unit]
 - C08: `RoleTransferServiceTest#releaseOnFailure`（読み込みの失敗） [Unit]
 - C09: `RoleTransferBusyIT#secondCheckAndApplyAreBusy`（確かめ） [IT]
-- C11: `RoleTransferServiceTest#export` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C02（Unit。入口がモックで false）と C09（IT。適用の最中の本物の入口）は「入口が取られていれば Busy」の同じ組。IT は実際の重なりと WARN を確かめ、価値がある。まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 消した: C10（`RoleTransferStaleIT#dslRemovedAfterCheck` の、DSL を外した後の確かめの1行）（残す側は C03 と、role の web の PCL の表「権限の確かめ」の C21（`RoleTransferApiIT#dslAbsent` の確かめ））。本体の `RoleTransferService#check` は入口を取った直後に DSL の有無を見る1つの分岐で `DslNotApplied` を返し、前に確かめや適用をしたか（C10）どうかで分岐は変わらない。C03 は同じ結果に加えて本文を読まないこと・監査が無いことを、C21 は本物の DSL の提供口を外した状態で API から同じ分岐を通って 409 `DSL_NOT_APPLIED` になることを確かめる。`dslRemovedAfterCheck` の適用の確かめ（RoleTransferService（適用）の表の C21）は残した。
 - YAML の読み込みの細かい誤り（版・項目・名前など）は transfer の RoleTransferReader の表にある。
 - 直した（3巡目 伏せ字）: C01 の OU-1.1 から「文字列の形に名前を出さない」を外した。`TransferCheckResult` が持つ本体の `TransferPlan` と、書き出しの `TransferExport` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、結果の文字列の表明を消した。C11（`#export`）の書き出しの結果の文字列にロールの名前が出ないことの表明も消した（この表には行を立てていなかった）。
+- 消した（3巡目 層の重なり）: C11（`RoleTransferServiceTest#export`）と、それだけが ◯ を持っていた行 IN-1.2・IN-2.9・OU-1.8・OU-2.5 は、`RoleTransferApiIT#export`（設定のあるロールを YAML で書き、取り込みの上限を超えなければ印の見出しが無い）・`RoleTransferExportLimitIT#exportAndSplit`（ちょうど上限で印なし、1 バイト多いと印あり。設定の無いロールを1行で書く）・`RoleTransferApiIT.Audit#applyRow`（書き出しは監査に残さず、接続を1つだけ持つ）に含まれる（role の web の PCL）。入口と store を呼ばないことは本体の中の手順。
+- 残した（3巡目 層の重なり）: 調べの報告で消す区分だった C01（`#check`）・C02（`#busySlot`）・C03（`#dslAbsent`）は消さなかった。C01 は確かめの結果の触れないロール（ファイルに無い今のロール）を確かめるが、IT が見ない（`RoleTransferApiIT#checkAndApply` は指紋と置き換え・作成の行だけを見る）。C02 は、入口を取れなかった確かめ・適用が入口を放さないこと（持ち主の入口を放さない）と、DSL と本文を読まないことを確かめるが、IT が見ない。C03 は、適用の失敗の出来事の detail（本文を読まずファイルのハッシュが無く、送られた指紋と空のロールの一覧）を確かめるが、IT が見ない（`RoleTransferStaleIT#dslRemovedAfterCheck` は失敗の行の数と設定が変わらないことだけを見る）。C02・C03 の適用の側は RoleTransferService（適用）の表の C02・C03。
 
 ### RoleTransferService（適用）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[状態と入力]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 確かめた指紋のまま適用（置き換えと作成） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-1.2 | └ 入口がほかに取られている（モック・本物の適用の最中） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ DSL が適用されていない（初めから・確かめの後に外す・排他の後に外れる） |  |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.4 | └ 大きさ・1行の長さの上限を超える |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ 版が違う YAML |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ 指紋が違う |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.7 | └ 今の設定と同じファイル |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.8 | └ 置き換えるロールが排他の前に消えた |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.9 | └ 書くときに名前のキーの違反 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.10 | └ ロールの行の排他の待ちの上限切れ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.11 | └ store が想定しない結果を返す |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.12 | └ 指紋の形が正しくない |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.13 | └ 確かめの後に別の要求で権限を保存 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.14 | └ 確かめの後に置き換えるロールを削除 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.15 | └ 確かめの後に同じ名前のロールを作る |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.16 | └ 確かめの後に DSL を差し替える |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.17 | └ 書き込みの途中（1,000 件を超えた後）で DB が失敗する |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |
-| IN | IN-1.18 | └ 適用の最中に、そのロールへ割り当てる |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Applied（作った数・置き換えた数） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ |
-| OU | OU-1.2 | └ Busy |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ Rejected（DSL_NOT_APPLIED） |  |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.4 | └ TooLarge |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ Invalid（UNSUPPORTED_VERSION） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ Rejected（TRANSFER_STALE） |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| OU | OU-1.7 | └ Rejected（NO_CHANGE） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.8 | └ Rejected（NAME_DUPLICATE） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.9 | └ IllegalStateException・IllegalArgumentException |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.10 | └ RoleStoreUnexpectedException |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |
-| OU | OU-2 | **[処理]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 待ち合わせ（排他の前後）→ 置き換えるロールの排他 → 計画を作り直して書く → 書いた後の待ち合わせ → 知らせの順 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 書き込み・本文・store を呼ばない |  | ◯ | ◯ |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 1つ目を巻き戻し、2つ目の確定の前に失敗の出来事を出す |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 入口を放す（例外の後も次の確かめ・適用が通る） |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  | ◯ |  |
-| OU | OU-2.5 | └ 入口を取る前に断る |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[監査]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 成功を1件、トランザクションの中で（対象なし・指紋・ファイルのハッシュ・ロールの detail） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 失敗を1件（理由・送られた指紋の detail） |  |  | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |
-| OU | OU-3.3 | └ 監査なし |  | ◯ |  | ◯ | ◯ |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-4 | **[事後の DB（実際の H2）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 別の要求の後の状態のまま（保存した値・消えたロール・同名のロールに設定なし・前の設定） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
-| OU | OU-4.2 | └ すべてのロールと設定の行が前と同じ（作るロールも巻き戻る） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-4.3 | └ 作ったロールと設定の行・成功の監査の行（対象なし・指紋つき）が1件 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-4.4 | └ 割り当ての行は 0、適用の設定は書かれる |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-4.5 | └ 割り当ての側にロールの行の排他の上限切れのログ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[状態と入力]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 確かめた指紋のまま適用（置き換えと作成） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-1.2 | └ 入口がほかに取られている（モック・本物の適用の最中） |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ DSL が適用されていない（初めから・確かめの後に外す・排他の後に外れる） |  |  | ◯ |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.4 | └ 大きさ・1行の長さの上限を超える |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ 版が違う YAML |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.7 | └ 今の設定と同じファイル |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.8 | └ 置き換えるロールが排他の前に消えた |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.9 | └ 書くときに名前のキーの違反 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.10 | └ ロールの行の排他の待ちの上限切れ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.11 | └ store が想定しない結果を返す |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.12 | └ 指紋の形が正しくない |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.13 | └ 確かめの後に別の要求で権限を保存 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.14 | └ 確かめの後に置き換えるロールを削除 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.15 | └ 確かめの後に同じ名前のロールを作る |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.16 | └ 確かめの後に DSL を差し替える |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.17 | └ 書き込みの途中（1,000 件を超えた後）で DB が失敗する |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |
+| IN | IN-1.18 | └ 適用の最中に、そのロールへ割り当てる |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Applied（作った数・置き換えた数） | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ |
+| OU | OU-1.2 | └ Busy |  | ◯ |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ Rejected（DSL_NOT_APPLIED） |  |  | ◯ |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.4 | └ TooLarge |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ Invalid（UNSUPPORTED_VERSION） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ Rejected（TRANSFER_STALE） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-1.7 | └ Rejected（NO_CHANGE） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.8 | └ Rejected（NAME_DUPLICATE） |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.9 | └ IllegalStateException・IllegalArgumentException |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.10 | └ RoleStoreUnexpectedException |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |
+| OU | OU-2 | **[処理]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 待ち合わせ（排他の前後）→ 置き換えるロールの排他 → 計画を作り直して書く → 書いた後の待ち合わせ → 知らせの順 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 書き込み・本文・store を呼ばない |  | ◯ | ◯ |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 入口を放す（例外の後も次の確かめ・適用が通る） |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  | ◯ |  |
+| OU | OU-2.5 | └ 入口を取る前に断る |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3 | **[監査]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 成功を1件、トランザクションの中で（対象なし・指紋・ファイルのハッシュ・ロールの detail） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.2 | └ 失敗を1件（理由・送られた指紋の detail） |  |  | ◯ |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |
+| OU | OU-3.3 | └ 監査なし |  | ◯ |  | ◯ | ◯ |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-4 | **[事後の DB（実際の H2）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 別の要求の後の状態のまま（保存した値・消えたロール・同名のロールに設定なし・前の設定） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
+| OU | OU-4.2 | └ すべてのロールと設定の行が前と同じ（作るロールも巻き戻る） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-4.3 | └ 作ったロールと設定の行・成功の監査の行（対象なし・指紋つき）が1件 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-4.4 | └ 割り当ての行は 0、適用の設定は書かれる |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-4.5 | └ 割り当ての側にロールの行の排他の上限切れのログ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `RoleTransferServiceTest#applySuccess` [Unit]
@@ -1536,7 +1477,6 @@
 - C03: `RoleTransferServiceTest#dslAbsent`（適用） [Unit]
 - C04: `RoleTransferServiceTest#tooLargeAndInvalid`（大きさ・1行の長さ） [Unit]
 - C05: `RoleTransferServiceTest#tooLargeAndInvalid`（版） [Unit]
-- C06: `RoleTransferServiceTest#stale` [Unit]
 - C07: `RoleTransferServiceTest#noChangeAndVanished`（変更なし） [Unit]
 - C08: `RoleTransferServiceTest#noChangeAndVanished`（消えたロール） [Unit]
 - C09: `RoleTransferServiceTest#noChangeAndVanished`（排他の後に DSL なし） [Unit]
@@ -1562,6 +1502,8 @@
 - 残した（まとめない）: C16 と C22 は同じ失敗のトリガー（FailingSettingTrigger）で適用を例外にする。C16 は入口が放されること、C22 は全部が巻き戻ることを主に確かめるが、C22 も最後に入口が放されることを確かめる（OU-2.4 が重なる）。C16 は C22 にまとめられる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。クラスの文脈も違う（C16 の `RoleTransferBusyIT` は待ち合わせの口を取り込む）。
 - 残した（まとめない）: C01（Unit）と C23（IT）は適用の成功と成功の監査1件。C23 は実際の行と監査の行で確かめる。まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - C15 の割り当ての Busy は RoleAssignmentService（割り当てと外し）の表の C07（Unit）と同じ OU を本物の排他で確かめる。
+- 消した（3巡目 層の重なり）: C06（`RoleTransferServiceTest#stale`）と、それだけが ◯ を持っていた行 IN-1.6・OU-2.3 は、`RoleTransferApiIT#noChangeAndStale`（確かめの後に設定が変わった指紋の適用が 409 ROLE_TRANSFER_STALE）と `RoleTransferApiIT.Audit#staleRow`（違う指紋の適用で、FAILURE の行が1件、理由 ROLE_TRANSFER_STALE、対象なし、detail に送られた指紋。2つ目のトランザクションのため接続を2つ持つ）に含まれる（role の web の PCL）。書き込みをしないことは C17〜C20（確かめの後の変更で STALE になり、別の要求の後の状態のまま）が確かめる。
+- 残した（3巡目 層の重なり）: 調べの報告で消す区分だった C01（`#applySuccess`）・C02（`#busySlot`）・C03（`#dslAbsent`）は消さなかった。C01 は待ち合わせの点を排他の前・排他の後・書いた後の順に通ることを確かめるが、IT が使う APPLY_TRANSFER の点は排他の後だけで、排他の前と書いた後の位置を確かめる IT が無い。C02・C03 は上の RoleTransferService（確かめ・書き出し）の表と同じ理由。
 
 ## store
 
@@ -1906,7 +1848,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C04（37 の具体例）と C10（Prop）は「特別な名前でも読み直すと同じ」の同じ OU。C10 が TRICKY の一覧でほぼ同じ名前を含む。性質ベースのテストは決まりで必要なため、C04 の引数を減らすまとめる候補。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 残した（まとめない）: C08 と C09 は同じ IN・OU の組（上限の長さの名前が行の上限に収まり読める）。逃がし方（引用符と逆斜線・U+2028）が違い、C09 は最も長い逃がし方の境界。同じ層のため、どちらかにまとめる候補。 段4の理由: 名前の作り方（引用符と逆斜線の逃がし・U+2028 の逃がし）と確かめる結果（読み直した名前と設定／最も長い行が 700 を超えることと読めること）が違い、データだけが違う同じ形のテスト（共通の決まりの 1）に当たらない。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
-- 重複候補: C01 と RoleTransferService（確かめ・書き出し）の表の C11（`RoleTransferServiceTest#export`）は決まった形の YAML を確かめる点で重なる。C11 は業務処理の入口と取り込みの上限の印を確かめる。
+- 重複候補: C01 と RoleTransferService（確かめ・書き出し）の表の C11（`RoleTransferServiceTest#export`）は決まった形の YAML を確かめる点で重なる。C11 は業務処理の入口と取り込みの上限の印を確かめる。3巡目 層の重なりで C11（`RoleTransferServiceTest#export`）を消し、書き出しの YAML と取り込みの上限の印は `RoleTransferApiIT#export`・`RoleTransferExportLimitIT#exportAndSplit` が受け持つ（RoleTransferService（確かめ・書き出し）の表の変換メモ）。
 - 直した（3巡目 伏せ字）: C07 の OU-1.7 から「文字列の形に名前を出さない」を外した。本体の `TransferRoleSettings` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、文字列の表明を消した。
 
 ### RoleTransferReader（権限の YAML の木の検証）

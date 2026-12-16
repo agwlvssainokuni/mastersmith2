@@ -293,19 +293,6 @@ describe('WorkRoleProvider switch guard (D25a)', () => {
     expect(screen.getByTestId('revision')).toHaveTextContent('0')
   })
 
-  it('switches when the guard leaves', async () => {
-    const user = userEvent.setup()
-    const leave = deferred<boolean>()
-    const { api, calls } = fakeWorkRoleApi([TWO, AFTER_SWITCH])
-    renderWithGuard(api, [leave])
-    await waitFor(() => expect(status()).toHaveTextContent('ready'))
-    await user.click(screen.getByRole('button', { name: 'register' }))
-    await user.click(screen.getByRole('button', { name: 'to-accounting' }))
-    act(() => leave.resolve(true))
-    await waitFor(() => expect(screen.getByTestId('result')).toHaveTextContent('switched'))
-    expect(calls.put).toEqual([2])
-  })
-
   it('switches without asking after the guard is removed, and asks nothing for the current role', async () => {
     const user = userEvent.setup()
     const never = deferred<boolean>()

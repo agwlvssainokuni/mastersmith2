@@ -33,12 +33,12 @@
 6. 利用者の管理の API（`userAdminApi`・要求）（12 列）
 7. 利用者の管理の API（`userAdminApi`・応答）（22 列）
 8. 行の操作の項目（`rowActions`）（5 列）
-9. 検索の部品（`UserSearchBox`）（8 列）
-10. 一覧の表（`UserTable`）（10 列）
+9. 検索の部品（`UserSearchBox`）（5 列）
+10. 一覧の表（`UserTable`）（9 列）
 11. 行の操作のメニュー（`UserRowActions`）（14 列）
 12. 利用者のロール（`UserRolesDialog`）（8 列）
-13. 行の操作の確かめ（`ConfirmActionDialog`）（20 列）
-14. 氏名と言語の入力（`EditProfileDialog`）（18 列）
+13. 行の操作の確かめ（`ConfirmActionDialog`）（15 列）
+14. 氏名と言語の入力（`EditProfileDialog`）（15 列）
 15. 利用者の管理の画面（`UserAdminPage`・表示と読み込み）（13 列）
 16. 利用者の管理の画面（`UserAdminPage`・ページ送り・検索・二重の送信）（14 列）
 17. 利用者の管理の画面（`UserAdminPage`・行の操作の結果）（21 列）
@@ -47,7 +47,8 @@
 
 ## 重複候補の要約
 
-- 全体で 19 枚の表・251 列（重複を消す前は 274 列。段4で1列（`UserAdminPage`（行の操作の結果）の C24）を足した。2巡目 段3 の前は表の列を数え直すと 262 列で、この行の 261 列と1列食い違っていた（目次の列の数の和は 262）。2巡目 段3 で 11 列を外した）。重複が疑われる列の組は約 52 組（各表の「重複候補」の項目の数。1項目に複数の組を含むものがある）。
+- 全体で 19 枚の表・239 列（重複を消す前は 274 列。段4で1列（`UserAdminPage`（行の操作の結果）の C24）を足した。2巡目 段3 の前は表の列を数え直すと 262 列で、この行の 261 列と1列食い違っていた（目次の列の数の和は 262）。2巡目 段3 で 11 列を外した）。重複が疑われる列の組は約 52 組（各表の「重複候補」の項目の数。1項目に複数の組を含むものがある）。
+- 3巡目（層の重なり）の結果: 消した 12 列（4 枚の表）。部品・フックのテストのうち、画面のテストが同じ入力と結果を確かめる件を消した（全体は 251 列から 239 列）。消した列と同じことを確かめる側は、各表の変換メモの「消した（3巡目 層の重なり）」に書いた。
 - 段3で消した列（14 列）: `registration` の C02・C07、`focusTarget` の C03、`failureMessage` の C11・C14・C19・C20・C27、`rowActions` の C02・C03、`UserAdminPage`（二重の送信）の C10、`UserAdminPage`（行の操作の結果）の C17・C18。列の一部を消したもの: `UserTable` の C04（明日までのロック）、`UserAdminPage`（保存）の C02（ほかの人の言語を当てない）。残した消す候補: `profileInput` の C17・C18（項目ごとの表のデータ）、`userAdminApi`（応答）の C02・C03（`null` と欠けるを別の条件で判定）、`UserAdminPage`（行の操作の結果）の C10〜C15（code ごとの文言が辞書から引けることの唯一の確かめ）、`UserRowActions` の C03・C04（描いた項目の文言を兼ねる）。
 - 段4（重複をまとめる）の結果（まとめた・残したの理由は各表の変換メモに書いた）:
   - まとめた（3 か所。ケースの数は変えない）: `EditProfileDialog` の読み取り専用の2つのテスト（C07・C08）、`UserAdminPage`（行の操作の結果）のやめるの2つのテスト（C06〜C08。やめるのボタンで入力を閉じる組を C24 として足した）、`UserAdminPage`（保存）の一般の失敗の2つのテスト（C06・C07）を、それぞれ1つの it.each の2行にした。
@@ -425,35 +426,27 @@
 ### 検索の部品（`UserSearchBox`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C08 | C09 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[言語]** |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 日本語 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[状態]** |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 誤りなし | ◯ | ◯ | ◯ |  | ◯ |  | ◯ |  |
-| IN | IN-2.2 | └ 誤りあり |  |  |  | ◯ |  |  |  | ◯ |
-| IN | IN-2.3 | └ 処理中 |  |  |  |  |  | ◯ |  |  |
-| IN | IN-3 | **[操作]** |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 文字を打って検索のボタンを押す | ◯ |  |  |  |  |  |  |  |
-| IN | IN-3.2 | └ Enter のキー |  | ◯ |  |  |  |  |  |  |
-| IN | IN-3.3 | └ 検索を消すのボタンを押す |  |  |  |  | ◯ |  |  |  |
-| IN | IN-3.4 | └ 検索・検索を消すのボタン・Enter のキー |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[検索]** |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 検索を知らせ、入力を残す | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 消すを1回知らせ、検索は知らせない |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.3 | └ ボタンは押せない印（`aria-disabled`）だが止めず、押してもフォーカスが残り、何も知らせない |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2 | **[説明と誤り]** |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 検索の領域があり、入力の説明（上限）が付き、誤りの印と表示は無い |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.2 | └ 誤りの印を付け、入力の下に誤りを出し、説明は誤りと上限の両方、入力は残す |  |  |  | ◯ |  |  |  |  |
-| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ axe の違反が無い |  |  |  |  |  |  | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C06 | C08 | C09 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[言語]** |  |  |  |  |  |
+| IN | IN-1.1 | └ 日本語 | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[状態]** |  |  |  |  |  |
+| IN | IN-2.1 | └ 誤りなし | ◯ |  |  | ◯ |  |
+| IN | IN-2.2 | └ 誤りあり |  | ◯ |  |  | ◯ |
+| IN | IN-2.3 | └ 処理中 |  |  | ◯ |  |  |
+| IN | IN-3 | **[操作]** |  |  |  |  |  |
+| IN | IN-3.4 | └ 検索・検索を消すのボタン・Enter のキー |  |  | ◯ |  |  |
+| OU | OU-1 | **[検索]** |  |  |  |  |  |
+| OU | OU-1.3 | └ ボタンは押せない印（`aria-disabled`）だが止めず、押してもフォーカスが残り、何も知らせない |  |  | ◯ |  |  |
+| OU | OU-2 | **[説明と誤り]** |  |  |  |  |  |
+| OU | OU-2.1 | └ 検索の領域があり、入力の説明（上限）が付き、誤りの印と表示は無い | ◯ |  |  |  |  |
+| OU | OU-2.2 | └ 誤りの印を付け、入力の下に誤りを出し、説明は誤りと上限の両方、入力は残す |  | ◯ |  |  |  |
+| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |
+| OU | OU-3.1 | └ axe の違反が無い |  |  |  | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `UserSearchBox#searches with the button and with Enter`（ボタン） [UI]
-- C02: 同上（Enter） [UI] — 一連の流れだが、ボタンと Enter の独立した操作を分けた
 - C03: `UserSearchBox#links the description and shows no error by default` [UI]
 - C04: `UserSearchBox#shows the limit error under the input with aria-invalid and keeps the description` [UI]
-- C05: `UserSearchBox#clears the search with the clear button` [UI]
 - C06: `UserSearchBox#ignores the buttons and Enter while busy and keeps the focus` [UI]
 - C08: `UserSearchBox#has no accessibility violations by default and with an error`（誤りなし） [UI]
 - C09: 同上（誤りあり） [UI] — 描き直す2つの入力を分けた
@@ -463,46 +456,45 @@
 - 重複候補: C07（英語の文言）は、部品ごとの英語の辞書の引き当てだけを確かめる列。`registration` の表の C08（キーの一致）と `UserAdminPage` の英語の確かめに含まれるため、まとめる候補。 → 2巡目 段3 で消した（下）。
 - C04 の誤りの文言は呼ぶ側が渡す値で、上限の判定そのものは画面の表（`UserAdminPage`）の範囲。
 - 消した（2巡目 段3）: C07（英語の画面の検索の入力とボタンの名前）は、`useradmin registration#has every message in Japanese and in English, not empty, with keys starting with useradmin.`（表 1 の C08。ja と en の鍵の組の一致・空でないこと・差し込みの名前の一致）に含まれる。部品は文言を鍵から引くだけで、言語で書式や振る舞いを変えない。
+- 消した（3巡目 層の重なり）: C01・C02（`UserSearchBox#searches with the button and with Enter`）は `UserAdminPage#keeps the search text when paging and reads page 1 when searching`・`UserAdminPage#shows the empty search message with the search text` に含まれる。
+- 消した（3巡目 層の重なり）: C05（`UserSearchBox#clears the search with the clear button`）は `UserAdminPage#clears the search, the input and its error and reads page 1 without search` に含まれる。
 
 ### 一覧の表（`UserTable`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[言語]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 日本語 | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-1.2 | └ 英語 |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2 | **[行]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 見本の5行（自分・管理者・利用停止・今日まで ロック中・長いメールアドレスと記号の氏名・2語の氏名） | ◯ |  | ◯ |  |  |  |  |  |  | ◯ |
-| IN | IN-2.2 | └ 印の値が欠けた行 |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 明日までロック中の行 |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 43件の2ページ目 |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |
-| IN | IN-2.5 | └ 余分な項目（パスワードのハッシュの形）を持つ行 |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-3 | **[操作・状態]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 処理中に次へ・前へを押す |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-3.2 | └ 次へ・前へを押す |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[列と印]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 名前の付いた表に7つの列の見出し | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 自分・管理者・利用停止・有効・ロック中の印を文字で出し、呼ぶ側の操作を描く | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 今日までのロックは時刻と時差だけ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 欠けた印は「なし」と読み、ダッシュは読み上げから隠す |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[値の書き方]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 長いメールアドレス・2語の氏名・記号を文字のまま出し、要素を作らない |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 登録した日時を、画面の言語と時間帯で日付・時刻・時差で出す |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 余分な項目の値を出さない |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3 | **[ページ送り]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ ページの状態と前へのボタン（押せる）を日本語で出す |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-3.2 | └ ページの状態と前へ・次へが英語で、表の部品の日本語の既定の文言が残らない |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-3.3 | └ 押しても知らせず、表に処理中の印 |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3.4 | └ 行き先のページと向きを知らせる |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-4 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ axe の違反が無い |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 | C06 | C07 | C08 | C09 | C10 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[言語]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 日本語 | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ 英語 |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2 | **[行]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 見本の5行（自分・管理者・利用停止・今日まで ロック中・長いメールアドレスと記号の氏名・2語の氏名） | ◯ |  | ◯ |  |  |  |  |  | ◯ |
+| IN | IN-2.2 | └ 印の値が欠けた行 |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 43件の2ページ目 |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |
+| IN | IN-2.5 | └ 余分な項目（パスワードのハッシュの形）を持つ行 |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-3 | **[操作・状態]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 処理中に次へ・前へを押す |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-3.2 | └ 次へ・前へを押す |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1 | **[列と印]** |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 名前の付いた表に7つの列の見出し | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 自分・管理者・利用停止・有効・ロック中の印を文字で出し、呼ぶ側の操作を描く | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 今日までのロックは時刻と時差だけ | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 欠けた印は「なし」と読み、ダッシュは読み上げから隠す |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2 | **[値の書き方]** |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 長いメールアドレス・2語の氏名・記号を文字のまま出し、要素を作らない |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 余分な項目の値を出さない |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-3 | **[ページ送り]** |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ ページの状態と前へのボタン（押せる）を日本語で出す |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-3.2 | └ ページの状態と前へ・次へが英語で、表の部品の日本語の既定の文言が残らない |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-3.3 | └ 押しても知らせず、表に処理中の印 |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3.4 | └ 行き先のページと向きを知らせる |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-4 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ axe の違反が無い |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `UserTable#shows the columns and the marks as text` [UI]
 - C02: `UserTable#reads a missing mark as none and hides the dash` [UI]
 - C03: `UserTable#draws long emails, two-word names and symbols as text` [UI]
-- C04: `UserTable#formats the dates in the screen language and the time zone` [UI] — 段3で、明日までのロックの書き方の確かめを消した
 - C05: `UserTable#shows the page status and the pager in the screen language` [UI]
 - C06: `UserTable#shows English text without the Japanese defaults of the table` [UI]
 - C07: `UserTable#drops pager presses while busy and passes the direction otherwise`（処理中） [UI]
@@ -515,6 +507,7 @@
 - 重複候補: C09（余分な項目の値を出さない）は、`userAdminApi`（応答）の表の C01（余分な項目を落とす）と同じ決まりを、API の包みと表の2か所で確かめる。API の包みで落とすため表には届かないが、表は項目を選んで描くことの確かめとして層の違う守り。まとめる候補とまでは言えない。 → 残した（まとめない）: 別の層（API の包みと表）の確かめ。
 - C06 は英語の辞書の引き当てに加えて、make-you-chic-ui の表の部品の日本語の既定の文言（ページ・前へ・次へ）を上書きしていることを確かめるため、辞書の引き当てだけの列ではない。残す価値がある。
 - 表のテストの見本の行の値（氏名・メールアドレス）は `testing/` の部品の値で、この PCL には写さない。
+- 消した（3巡目 層の重なり）: C04（`UserTable#formats the dates in the screen language and the time zone`）は `UserAdminPage#shows every text in English on an English screen` に含まれる。
 
 ### 行の操作のメニュー（`UserRowActions`）
 
@@ -628,51 +621,40 @@
 ### 行の操作の確かめ（`ConfirmActionDialog`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C17 | C18 | C19 | C20 | C21 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[言語]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 日本語 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[操作の種類]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 管理の権限を付ける | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.2 | └ 管理の権限を外す |  | ◯ |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.3 | └ 利用を止める |  |  | ◯ |  |  | ◯ |  |  |  |  | ◯ | ◯ |  | ◯ | ◯ |  |  | ◯ |  |  |
-| IN | IN-2.4 | └ 停止を解く |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.5 | └ ロックを解く |  |  |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
-| IN | IN-3 | **[状態と操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 開いた直後 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-3.2 | └ 背景を押す |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.3 | └ やめるを押す |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.4 | └ Escape のキー |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-3.5 | └ 戻り先（`finalFocusRef`）を渡して閉じる |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-3.6 | └ 操作のボタンを押す |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-3.7 | └ 送っている途中に Escape・閉じるを押す |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-3.8 | └ 送っている途中で時間がかかっている |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1 | **[表示]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 操作ごとの題の付いた確かめの役割の Modal に、対象（氏名とメールアドレス）・効き目・操作のボタン | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 説明は対象から始まる |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 操作のボタンは危険の見た目 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 操作のボタンはふつうの見た目 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[閉じ方とフォーカス]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 最初のフォーカスはやめる |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 背景を押しても、やめる・確かめるを知らせない |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ やめるを知らせ、確かめるは知らせない |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 閉じた後、渡した戻り先にフォーカスを移す |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.5 | └ 確かめるを1回知らせる |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-3 | **[送っている途中]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 操作のボタンは処理中の名前と印、やめるは押せず、閉じず、時間の知らせはまだ無い |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 時間がかかっている知らせを出す |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-4 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ axe の違反が無い |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C14 | C15 | C17 | C18 | C19 | C20 | C21 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[言語]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 日本語 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[操作の種類]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 管理の権限を付ける | ◯ |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |
+| IN | IN-2.2 | └ 管理の権限を外す |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.3 | └ 利用を止める |  |  | ◯ |  |  | ◯ |  |  | ◯ | ◯ |  |  | ◯ |  |  |
+| IN | IN-2.4 | └ 停止を解く |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.5 | └ ロックを解く |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-3 | **[状態と操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 開いた直後 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-3.2 | └ 背景を押す |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-3.7 | └ 送っている途中に Escape・閉じるを押す |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-3.8 | └ 送っている途中で時間がかかっている |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1 | **[表示]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 操作ごとの題の付いた確かめの役割の Modal に、対象（氏名とメールアドレス）・効き目・操作のボタン | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 説明は対象から始まる |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 操作のボタンは危険の見た目 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 操作のボタンはふつうの見た目 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[閉じ方とフォーカス]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 最初のフォーカスはやめる |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 背景を押しても、やめる・確かめるを知らせない |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-3 | **[送っている途中]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 操作のボタンは処理中の名前と印、やめるは押せず、閉じず、時間の知らせはまだ無い |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-3.2 | └ 時間がかかっている知らせを出す |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-4 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ axe の違反が無い |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01〜C05: `ConfirmActionDialog#shows the title, the target, the effect and the button of each of the five actions` [UI] — ループの操作ごとに列を分けた
 - C06: `ConfirmActionDialog#starts the description with the target and the effect and uses the danger look for revoke and suspend`（止める） [UI]
 - C07: 同上（停止を解く） [UI] — 描き直す2つの入力を分けた
 - C08: `ConfirmActionDialog#puts the first focus on cancel and does not close with a backdrop click` [UI]
-- C09: `ConfirmActionDialog#cancels with the cancel button and Escape without confirming`（やめる） [UI]
-- C10: 同上（Escape） [UI] — 独立した2つの操作を分けた
-- C11・C12: `ConfirmActionDialog#moves the focus to the element given as finalFocusRef after closing with %s (FR1.2)`（やめる・Escape） [UI] — `it.each` の引数ごとに分けた
-- C13: `ConfirmActionDialog#confirms with the action button` [UI]
 - C14: `ConfirmActionDialog#does not close while submitting and shows processing and the slow notice`（送っている途中） [UI]
 - C15: 同上（時間がかかっている） [UI] — 描き直す2つの入力を分けた
 - C17〜C21: `ConfirmActionDialog#has no accessibility violations for the five actions` [UI] — ループの操作ごとに列を分けた
@@ -684,58 +666,56 @@
 - 重複候補: C16（英語の文言）は部品ごとの英語の辞書の引き当てだけを確かめる列。`registration` の表の C08 と `UserAdminPage` の英語の確かめに含まれるため、まとめる候補。 → 2巡目 段3 で消した（下）。
 - 部品の骨組み（2巡目 段2）: `ConfirmActionDialog` の Modal・ボタンの並び・送信中の扱い（alertdialog・はじめのフォーカスは「やめる」・背景のクリックで閉じない・送信中は閉じず押せない）を、共通の部品 `src/shared/modal/ConfirmDialog` にまとめた。文言・class の名前・data-testid・本文は今のまま渡すため、このテストは変えていない（列・名前・表明は同じ）。骨組みそのものは `docs/pcl/frontend/shared.md` の表 42（`ConfirmDialog`）が確かめる。
 - 消した（2巡目 段3）: C16（英語の画面の題・閉じる・やめる・対象の文）は、`useradmin registration#has every message in Japanese and in English, not empty, with keys starting with useradmin.`（表 1 の C08。ja と en の鍵の組の一致・空でないこと・差し込みの名前の一致）に含まれる。題・やめる・対象の文は鍵を引くだけ（対象の文の括弧は辞書の文の中身）。閉じるの名前は、共通の部品 `ConfirmDialog` の必須の口 `closeLabel` に `useradmin.action.close` を渡すだけで、make-you-chic-ui の Modal の既定（日本語）を画面の言語で上書きする配線は `ConfirmDialog` の中にあり、英語の画面での上書きは invitation の `CancelConfirmDialog#names the close button in the screen language`（`docs/pcl/frontend/invitation.md`）が同じ配線を通して確かめる。
+- 消した（3巡目 層の重なり）: C09・C10（`ConfirmActionDialog#cancels with the cancel button and Escape without confirming`）は `UserAdminPage#cancels the confirm and the edit with %s without requests and returns the focus to the row (FR1.2)` に含まれる。
+- 消した（3巡目 層の重なり）: C11・C12（`ConfirmActionDialog#moves the focus to the element given as finalFocusRef after closing with %s (FR1.2)`）は `UserAdminPage#cancels the confirm and the edit with %s without requests and returns the focus to the row (FR1.2)` に含まれる。
+- 消した（3巡目 層の重なり）: C13（`ConfirmActionDialog#confirms with the action button`）は `UserAdminPage#runs %s, shows the toast, reloads and focuses the same row` に含まれる。
 
 ### 氏名と言語の入力（`EditProfileDialog`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[入力の状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 開いた（今の値） | ◯ | ◯ | ◯ |  |  |  |  | ◯ |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-1.2 | └ 利用者が見つからない |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 保存に失敗した（入力を変えた後） |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 送っている途中（時間がかかっている） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ 送っている途中 |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ 氏名と言語の誤りと、入力の誤りの知らせがある |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 氏名を空白だけにし、言語を変えて保存（氏名の誤りが返る） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 保存（言語の誤りが返る） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 入力の送信 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 保存を押す |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ Escape・処理中のボタン・背景を押す |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ 氏名に文字を打つ |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 別の言語を選ぶ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.8 | └ 背景を押す |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.9 | └ やめるを押す |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |
-| IN | IN-2.10 | └ Escape のキー |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |
-| IN | IN-2.11 | └ 戻り先（`finalFocusRef`）を渡して閉じる |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
-| OU | OU-1 | **[開いた表示]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 名前の付いた Modal に対象、氏名は今の値（自動の補完なし）で最初のフォーカス、言語は今の値 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ メールアドレス・パスワードの入力は無い | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[誤り]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 氏名に誤りの印と説明を付け、入力を残し、フォーカスを移す |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 言語の選びの下に誤りを出し、選びにフォーカスを移す |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 見つからない知らせを出し、保存を止め、送信しても保存を知らせない |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 一般の失敗の知らせを出し、入力を残し、もう一度保存を知らせる |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[送っている途中]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 保存は処理中の名前と印、やめるは押せず、時間の知らせを出し、閉じず保存も知らせない |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 氏名は読むだけで、打っても値が変わらない |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.3 | └ 氏名は読むだけでなく、打つと値が変わる |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.4 | └ 言語の選びを止め、選んでも知らせず、今の値のまま |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.5 | └ 言語を選べ、選んだ値を知らせて選ばれる |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
-| OU | OU-4 | **[閉じ方とフォーカス]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 背景を押してもやめるを知らせない |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-4.2 | └ やめるを知らせる |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |
-| OU | OU-4.3 | └ 最初のフォーカスは氏名で、閉じた後、渡した戻り先にフォーカスを移す |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
-| OU | OU-5 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.1 | └ axe の違反が無い |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C17 | C18 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[入力の状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 開いた（今の値） | ◯ | ◯ | ◯ |  |  |  | ◯ |  | ◯ |  | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-1.2 | └ 利用者が見つからない |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 保存に失敗した（入力を変えた後） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.4 | └ 送っている途中（時間がかかっている） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ 送っている途中 |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ 氏名と言語の誤りと、入力の誤りの知らせがある |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 氏名を空白だけにし、言語を変えて保存（氏名の誤りが返る） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 保存（言語の誤りが返る） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 入力の送信 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ Escape・処理中のボタン・背景を押す |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ 氏名に文字を打つ |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ 別の言語を選ぶ |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-2.8 | └ 背景を押す |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.9 | └ やめるを押す |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.10 | └ Escape のキー |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1 | **[開いた表示]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 名前の付いた Modal に対象、氏名は今の値（自動の補完なし）で最初のフォーカス、言語は今の値 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ メールアドレス・パスワードの入力は無い | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[誤り]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 氏名に誤りの印と説明を付け、入力を残し、フォーカスを移す |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 言語の選びの下に誤りを出し、選びにフォーカスを移す |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 見つからない知らせを出し、保存を止め、送信しても保存を知らせない |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3 | **[送っている途中]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 保存は処理中の名前と印、やめるは押せず、時間の知らせを出し、閉じず保存も知らせない |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.2 | └ 氏名は読むだけで、打っても値が変わらない |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.3 | └ 氏名は読むだけでなく、打つと値が変わる |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-3.4 | └ 言語の選びを止め、選んでも知らせず、今の値のまま |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-3.5 | └ 言語を選べ、選んだ値を知らせて選ばれる |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
+| OU | OU-4 | **[閉じ方とフォーカス]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 背景を押してもやめるを知らせない |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-4.2 | └ やめるを知らせる |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
+| OU | OU-5 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5.1 | └ axe の違反が無い |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `EditProfileDialog#opens with the current values, the target and the first focus on the name` [UI]
 - C02: `EditProfileDialog#shows a name error under the input, keeps the input and moves the focus to it` [UI]
 - C03: `EditProfileDialog#shows a server language error under the language group and focuses it` [UI]
 - C04: `EditProfileDialog#shows not-found and does not allow saving` [UI]
-- C05: `EditProfileDialog#keeps the input after a general failure and allows saving again` [UI]
 - C06: `EditProfileDialog#does not close or save while submitting and shows the slow notice` [UI]
 - C07: `EditProfileDialog#makes the name read-only only while submitting (%s)`（`submitting`） [UI]
 - C08: 同上（`open`） [UI] — `it.each` の引数ごとに分けた（段4で2つのテストを1つの `it.each` にまとめた）
@@ -743,7 +723,6 @@
 - C10・C11: `EditProfileDialog#keeps the language selectable when the status is %s (FR3.1)`（`open`・`failed`） [UI] — `it.each` の引数ごとに分けた
 - C12: `EditProfileDialog#cancels with the cancel button and Escape but not with a backdrop click`（背景） [UI]
 - C13・C14: 同上（やめる・Escape） [UI] — 独立した3つの操作を分けた
-- C15・C16: `EditProfileDialog#moves the focus to the element given as finalFocusRef after closing with %s (FR1.2)`（やめる・Escape） [UI] — `it.each` の引数ごとに分けた
 - C17: `EditProfileDialog#has no accessibility violations with the current values and with errors`（今の値） [UI]
 - C18: 同上（誤りあり） [UI] — 描き直す2つの入力を分けた
 
@@ -753,6 +732,8 @@
 - 重複候補: C08 は C07 の対（送っていないときは読むだけでない）で、C01 と同じ入力。C07 と `it.each` にまとめる候補。 → まとめた: C07・C08 を `EditProfileDialog#makes the name read-only only while submitting (%s)` の it.each の2行（`submitting`・`open`）にした。`open` の行は打つと値が変わることも確かめる（C08 に IN-2.6 を、OU-3.3 に「打つと値が変わる」を足した）。
 - 重複候補: C10 と C11 は同じ OU（言語を選べる）で、状態だけが違う（`open`・`failed`）。決まり（FR3.1）の境目の確かめとして `it.each` で既にまとまっている。
 - C02・C03 の誤りは試しの部品が渡す値で、氏名の判定そのもの（空白だけは必須の誤り）は `profileInput` の表と `UserAdminPage` の表の範囲。英語の文言の確かめはこの部品に無い。
+- 消した（3巡目 層の重なり）: C05（`EditProfileDialog#keeps the input after a general failure and allows saving again`）は `UserAdminPage#keeps the input after a general failure (%s) and reloads in the background`・`UserAdminPage#uses only the answer of the last reload` に含まれる。
+- 消した（3巡目 層の重なり）: C15・C16（`EditProfileDialog#moves the focus to the element given as finalFocusRef after closing with %s (FR1.2)`）は `UserAdminPage#cancels the confirm and the edit with %s without requests and returns the focus to the row (FR1.2)` に含まれる。
 
 ## 画面
 

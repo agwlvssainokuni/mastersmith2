@@ -181,19 +181,6 @@ class InvitationServiceTest {
     }
 
     @Test
-    @DisplayName("a valid pending invitation is refused with its id and the page from its list position")
-    void alreadyPending() {
-        Invitation pending = invitation(7, NOW.minusSeconds(60), Duration.ofHours(24));
-        when(repository.findPendingByEmailForUpdate(any())).thenReturn(Optional.of(pending));
-        when(repository.countBefore(InvitationState.PENDING, pending.getInvitedAt(), 7))
-                .thenReturn(20L);
-
-        assertThat(invite("hanako@example.com")).isEqualTo(new InviteResult.AlreadyPending(7, 2));
-        verify(repository, never()).saveAndFlush(any());
-        verifyNoInteractions(dispatcher, publisher);
-    }
-
-    @Test
     @DisplayName("an expired pending invitation is replaced, then a new one is created, sent and recorded in order")
     void replacesExpired() {
         Invitation expired = invitation(7, NOW.minus(Duration.ofHours(25)), Duration.ofHours(24));
@@ -284,22 +271,6 @@ class InvitationServiceTest {
                 .isInstanceOfSatisfying(
                         ListResult.Listed.class,
                         listed -> assertThat(listed.page().items()).isEmpty());
-    }
-
-    @Test
-    @DisplayName("resend and cancel are NotFound for a missing or ended invitation and change nothing")
-    void notFound() {
-        Invitation ended = invitation(3, NOW, Duration.ofHours(24));
-        ended.cancel(NOW);
-        when(repository.findByIdForUpdate(1)).thenReturn(Optional.empty());
-        when(repository.findByIdForUpdate(3)).thenReturn(Optional.of(ended));
-
-        assertThat(service.resend(ADMIN, ORIGIN, 1)).isEqualTo(new ResendResult.NotFound());
-        assertThat(service.resend(ADMIN, ORIGIN, 3)).isEqualTo(new ResendResult.NotFound());
-        assertThat(service.cancel(ADMIN, ORIGIN, 1)).isEqualTo(new CancelResult.NotFound());
-        assertThat(service.cancel(ADMIN, ORIGIN, 3)).isEqualTo(new CancelResult.NotFound());
-        verify(repository, never()).saveAndFlush(any());
-        verifyNoInteractions(dispatcher, publisher);
     }
 
     @Test

@@ -28,16 +28,16 @@
 ## 表の目次
 
 1. プリファレンスとパスワードの変更の登録（`registration`）（7 列）
-2. 読み込みの失敗の表示（`PreferencesLoadFailure`）（4 列）
+2. 読み込みの失敗の表示（`PreferencesLoadFailure`）（2 列）
 3. 理由の寄せ方（`toFieldReason`）（12 列）
 4. 文言の鍵の選び方（`fieldMessageKey`）（17 列）
 5. 送る前のプリファレンスの確かめ（`checkPreferencesForm`）（9 列）
 6. 送る前のパスワードの変更の確かめ（`checkPasswordChangeForm`）（10 列）
-7. パスワードの変更のフォーム（`PasswordChangeForm`）（6 列）
-8. 表示のタイムゾーンの選択（`TimeZoneSelect`）（11 列）
+7. パスワードの変更のフォーム（`PasswordChangeForm`）（5 列）
+8. 表示のタイムゾーンの選択（`TimeZoneSelect`）（8 列）
 9. タイムゾーンの選択肢の組み立ての時間（`buildTimeZoneOptions` の性能）（1 列）
 10. タイムゾーンの選択肢の組み立て（`buildTimeZoneOptions`・`readSupportedTimeZoneNames`）（17 列）
-11. プリファレンスのフォーム（`PreferencesForm`）（12 列）
+11. プリファレンスのフォーム（`PreferencesForm`）（7 列）
 12. プリファレンスの画面（読み込み・フォームの状態・保存の値への合わせ・見せ方）（13 列）
 13. プリファレンスの画面（保存・保存中・離れる・漏えい・アクセシビリティ）（20 列）
 14. プリファレンスの画面（表示のタイムゾーン）（6 列）
@@ -46,7 +46,8 @@
 
 ## 重複候補の要約
 
-- 全体で 16 枚の表・193 列（重複を消す前は 207 列。2巡目 段3 で 3 列を外した）。重複が疑われる列の組は 24 組（うち同じ層で消す候補は 3 組、ほかはまとめる候補）。段3で、消す候補の3組をすべて消した（下の1〜3つ目、11 列）。
+- 全体で 16 枚の表・182 列（重複を消す前は 207 列。2巡目 段3 で 3 列を外した）。重複が疑われる列の組は 24 組（うち同じ層で消す候補は 3 組、ほかはまとめる候補）。段3で、消す候補の3組をすべて消した（下の1〜3つ目、11 列）。
+- 3巡目（層の重なり）の結果: 消した 11 列（4 枚の表）。部品・フックのテストのうち、画面のテストが同じ入力と結果を確かめる件を消した（全体は 193 列から 182 列）。消した列と同じことを確かめる側は、各表の変換メモの「消した（3巡目 層の重なり）」に書いた。
 - 段4（重複をまとめる）の結果（まとめた・残したの理由は各表の変換メモに書いた）:
   - まとめた: テストの条件のまとめは無し。プリファレンスの画面とパスワードの変更の画面のテストのファイルにあった漏えいの確かめの補助の写し（console の呼び出しの記録・ブラウザの保存の中身）を `testing/fixtures.ts` の `spyOnConsole`・`storedValues` に寄せた（列とケースの数は変えない）。
   - 残した（まとめない）: 各表の変換メモの 23 か所。多くは、別の層（部品・純粋な関数と画面）の表との重なり、1つの it のループや既にある it.each で既にまとまっているもの、列を消す・代表に絞る案（段4で消すもの（依頼で個別に挙げたもの）ではない）、離れた時の競り合いの不具合の再現のテスト。
@@ -111,30 +112,26 @@
 ### 読み込みの失敗の表示（`PreferencesLoadFailure`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[画面の言語]** |  |  |  |  |
-| IN | IN-1.1 | └ 日本語 | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[操作]** |  |  |  |  |
-| IN | IN-2.1 | └ もう一度読み込むを押す |  | ◯ |  |  |
-| IN | IN-2.2 | └ 再読み込みへのフォーカスを頼む値（retryFocusSeq）を後から変える |  |  | ◯ |  |
-| OU | OU-1 | **[表示]** |  |  |  |  |
-| OU | OU-1.1 | └ alert に機能の失敗の文言を出す | ◯ |  |  |  |
-| OU | OU-2 | **[操作]** |  |  |  |  |
-| OU | OU-2.1 | └ onRetry を1回呼ぶ |  | ◯ |  |  |
-| OU | OU-2.2 | └ 頼まれるまではフォーカスを移さず、頼まれたらボタンへ移す |  |  | ◯ |  |
-| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |
-| OU | OU-3.1 | └ axe の違反なし |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C05 |
+| :--- | :--- | :--- | :---: | :---: |
+| IN | IN-1 | **[画面の言語]** |  |  |
+| IN | IN-1.1 | └ 日本語 | ◯ | ◯ |
+| IN | IN-2 | **[操作]** |  |  |
+| IN | IN-2.2 | └ 再読み込みへのフォーカスを頼む値（retryFocusSeq）を後から変える | ◯ |  |
+| OU | OU-2 | **[操作]** |  |  |
+| OU | OU-2.2 | └ 頼まれるまではフォーカスを移さず、頼まれたらボタンへ移す | ◯ |  |
+| OU | OU-3 | **[アクセシビリティ]** |  |  |
+| OU | OU-3.1 | └ axe の違反なし |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `PreferencesLoadFailure#shows the failure as an alert with the message of the feature` [UI]
-- C02: `PreferencesLoadFailure#calls onRetry when the button is pressed` [UI]
 - C03: `PreferencesLoadFailure#moves the focus to the button only when a retry focus is asked for` [UI]
 - C05: `PreferencesLoadFailure#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01・C02 は、画面の側の読み込みの失敗の列（プリファレンスの画面とパスワードの変更の画面の表）と、文言と再読み込みのボタンで重なる。部品の側は onRetry の受け渡しだけを見るため、まとめる候補。 → 残した（まとめない）: 別の層（部品・純粋な関数と画面）の表との重なりで、同じファイルの同じ形のテストではない。
 - 消した（2巡目 段3）: C04（英語の文言とボタン）は、`preferences feature registration#has every message in Japanese and in English, not empty, with keys starting with preferences.`（表 1 の C04。ja と en の鍵の組の一致・空でないこと）に含まれる。部品は失敗の文言と `preferences.load.retry` の鍵を引くだけで、言語で書式や振る舞いを変えない。
+- 消した（3巡目 層の重なり）: C01（`PreferencesLoadFailure#shows the failure as an alert with the message of the feature`）は `PreferencesPage#shows a failure with Load again and no form for %s` に含まれる。
+- 消した（3巡目 層の重なり）: C02（`PreferencesLoadFailure#calls onRetry when the button is pressed`）は `PreferencesPage#loads again and focuses the name on success, or the button on another failure` に含まれる。
 
 ### 理由の寄せ方（`toFieldReason`）
 
@@ -273,35 +270,31 @@
 ### パスワードの変更のフォーム（`PasswordChangeForm`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[状態]** |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 空の値・誤りなし・送信中でない（日本語） | ◯ | ◯ |  |  |  |  |
-| IN | IN-1.2 | └ 今のパスワードの誤りと、その欄へのフォーカスの頼み |  |  | ◯ |  |  |  |
-| IN | IN-1.3 | └ 送信中 |  |  |  | ◯ |  |  |
-| IN | IN-1.4 | └ 英語の画面 |  |  |  |  | ◯ |  |
-| IN | IN-1.5 | └ 新しいパスワード・確かめの誤りと失敗の知らせ |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[操作]** |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 新しいパスワードに打つ |  | ◯ |  |  |  |  |
-| IN | IN-2.2 | └ 送信中のボタンを押す |  |  |  | ◯ |  |  |
-| IN | IN-2.3 | └ 変更のボタンを押す |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[欄]** |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 3つの欄は type password で、今のパスワードは current-password、ほかは new-password | ◯ |  |  |  |  |  |
-| OU | OU-1.2 | └ 打つ前から長さの案内が説明として付き、打った値を欄の名前と一緒に渡す |  | ◯ |  |  |  |  |
-| OU | OU-2 | **[誤り]** |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 欄に `aria-invalid` と誤りの文言を結び、頼まれた欄へフォーカスを移す |  |  | ◯ |  |  |  |
-| OU | OU-3 | **[送信中]** |  |  |  |  |  |  |
-| OU | OU-3.1 | └ ボタンは変更中の文言で `aria-disabled`・`aria-busy`、3つの欄は読み取り専用 |  |  |  | ◯ |  |  |
-| OU | OU-3.2 | └ 押しても送信を渡さない |  |  |  | ◯ |  |  |
-| OU | OU-4 | **[送信]** |  |  |  |  |  |  |
-| OU | OU-4.1 | └ フォームに method・action が無く、ボタンで送信を1回渡す |  |  |  |  | ◯ |  |
-| OU | OU-5 | **[アクセシビリティ]** |  |  |  |  |  |  |
-| OU | OU-5.1 | └ 誤りと知らせのある状態で axe の違反なし |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[状態]** |  |  |  |  |  |
+| IN | IN-1.1 | └ 空の値・誤りなし・送信中でない（日本語） | ◯ | ◯ |  |  |  |
+| IN | IN-1.3 | └ 送信中 |  |  | ◯ |  |  |
+| IN | IN-1.4 | └ 英語の画面 |  |  |  | ◯ |  |
+| IN | IN-1.5 | └ 新しいパスワード・確かめの誤りと失敗の知らせ |  |  |  |  | ◯ |
+| IN | IN-2 | **[操作]** |  |  |  |  |  |
+| IN | IN-2.1 | └ 新しいパスワードに打つ |  | ◯ |  |  |  |
+| IN | IN-2.2 | └ 送信中のボタンを押す |  |  | ◯ |  |  |
+| IN | IN-2.3 | └ 変更のボタンを押す |  |  |  | ◯ |  |
+| OU | OU-1 | **[欄]** |  |  |  |  |  |
+| OU | OU-1.1 | └ 3つの欄は type password で、今のパスワードは current-password、ほかは new-password | ◯ |  |  |  |  |
+| OU | OU-1.2 | └ 打つ前から長さの案内が説明として付き、打った値を欄の名前と一緒に渡す |  | ◯ |  |  |  |
+| OU | OU-3 | **[送信中]** |  |  |  |  |  |
+| OU | OU-3.1 | └ ボタンは変更中の文言で `aria-disabled`・`aria-busy`、3つの欄は読み取り専用 |  |  | ◯ |  |  |
+| OU | OU-3.2 | └ 押しても送信を渡さない |  |  | ◯ |  |  |
+| OU | OU-4 | **[送信]** |  |  |  |  |  |
+| OU | OU-4.1 | └ フォームに method・action が無く、ボタンで送信を1回渡す |  |  |  | ◯ |  |
+| OU | OU-5 | **[アクセシビリティ]** |  |  |  |  |  |
+| OU | OU-5.1 | └ 誤りと知らせのある状態で axe の違反なし |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `PasswordChangeForm#has three password fields with their autocomplete values (CR6.9)` [UI]
 - C02: `PasswordChangeForm#shows the hint of 12 characters before the input and passes the typed values` [UI]
-- C03: `PasswordChangeForm#links errors to their fields and focuses the asked field` [UI]
 - C04: `PasswordChangeForm#shows the sending state and keeps the fields focusable but read only` [UI]
 - C05: `PasswordChangeForm#has no method or action and submits through the handler` [UI]
 - C06: `PasswordChangeForm#has no accessibility violations with errors and an alert` [UI]
@@ -309,53 +302,43 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C04 は、パスワードの変更の画面の送信中の列（表 15 の C17）と、ビジーのボタン・読み取り専用の欄で重なる。画面の側は要求が1回になることを足して見るため、まとめる候補。 → 残した（まとめない）: 別の層（部品・純粋な関数と画面）の表との重なりで、同じファイルの同じ形のテストではない。
 - C01 の autocomplete の確かめは、登録の完了のフォーム（`docs/pcl/frontend/registration.md` の表 10 の C02）と同じ形を別の部品で見る。部品が別のため重複とはしない。
+- 消した（3巡目 層の重なり）: C03（`PasswordChangeForm#links errors to their fields and focuses the asked field`）は `PasswordChangePage#links the current password mismatch to its field and stays logged in (AC5.1.6・AC5.1.7・NFR9.3)` に含まれる。
 
 ### 表示のタイムゾーンの選択（`TimeZoneSelect`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[値（保存したタイムゾーン）]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 未設定（null） | ◯ |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |
-| IN | IN-1.2 | └ 一覧にある名前 |  | ◯ | ◯ |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.3 | └ 一覧に無いが解釈できる名前 |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 解釈できない名前 |  |  |  |  | ◯ |  |  |  |  |  | ◯ |
-| IN | IN-1.5 | └ 一覧に無く解釈できない、スクリプトの URL の形の名前 |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.6 | └ 64 文字の長い名前 |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2 | **[そのほかの入力]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ サーバーの拒否の文言 |  |  |  |  |  |  | ◯ |  |  |  | ◯ |
-| IN | IN-2.3 | └ 保存中（disabled） |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.4 | └ 名前の一覧に HTML のタグ・引用符・スクリプトの URL の形の名前が混ざる |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-3 | **[操作]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ キーボードで一覧の別の名前を選ぶ |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.2 | └ ブラウザに合わせるを選ぶ |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1 | **[選択肢]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 先頭はブラウザに合わせる、ほかは名前の順で、時差を付けて並ぶ（現在時刻を注入） | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 欄の名前で選択の欄が見つかる | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 一覧に無い保存の名前は、ブラウザに合わせるの直後に時差付きで出て、選ばれる |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2 | **[選んだ値の受け渡し]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 選んだ名前を渡す |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ ブラウザに合わせるは null を渡し、表示の値は親が変えるまで変わらない |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[警告と誤り]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 解釈できない名前は alert の警告を出し、ブラウザに合わせるを選び、その名前を選択肢に出さない |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 一覧にある名前・未設定では警告を出さない |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-3.3 | └ 拒否の文言を欄の下に出し、`aria-invalid` を付ける |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-4 | **[状態]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 保存中は disabled |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-5 | **[差し込み]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.1 | └ 名前を文字としてだけ描き、画像・リンクの要素を作らない |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-5.2 | └ 長い名前でも欄を描ける |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-6 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-6.1 | └ 警告と誤りのある状態で axe の違反なし |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C05 | C06 | C07 | C08 | C10 | C11 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[値（保存したタイムゾーン）]** |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 未設定（null） | ◯ |  |  |  | ◯ | ◯ |  |  |
+| IN | IN-1.2 | └ 一覧にある名前 |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.3 | └ 一覧に無いが解釈できる名前 |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.4 | └ 解釈できない名前 |  |  | ◯ |  |  |  |  | ◯ |
+| IN | IN-1.5 | └ 一覧に無く解釈できない、スクリプトの URL の形の名前 |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.6 | └ 64 文字の長い名前 |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2 | **[そのほかの入力]** |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ サーバーの拒否の文言 |  |  |  |  | ◯ |  |  | ◯ |
+| IN | IN-2.4 | └ 名前の一覧に HTML のタグ・引用符・スクリプトの URL の形の名前が混ざる |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1 | **[選択肢]** |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 先頭はブラウザに合わせる、ほかは名前の順で、時差を付けて並ぶ（現在時刻を注入） | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 欄の名前で選択の欄が見つかる | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 一覧に無い保存の名前は、ブラウザに合わせるの直後に時差付きで出て、選ばれる |  | ◯ |  |  |  |  |  |  |
+| OU | OU-3 | **[警告と誤り]** |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 解釈できない名前は alert の警告を出し、ブラウザに合わせるを選び、その名前を選択肢に出さない |  |  | ◯ |  |  |  |  |  |
+| OU | OU-3.2 | └ 一覧にある名前・未設定では警告を出さない |  |  |  | ◯ |  |  |  |  |
+| OU | OU-3.3 | └ 拒否の文言を欄の下に出し、`aria-invalid` を付ける |  |  |  |  | ◯ |  |  |  |
+| OU | OU-5 | **[差し込み]** |  |  |  |  |  |  |  |  |
+| OU | OU-5.1 | └ 名前を文字としてだけ描き、画像・リンクの要素を作らない |  |  |  |  |  | ◯ |  |  |
+| OU | OU-5.2 | └ 長い名前でも欄を描ける |  |  |  |  |  |  | ◯ |  |
+| OU | OU-6 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |
+| OU | OU-6.1 | └ 警告と誤りのある状態で axe の違反なし |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `TimeZoneSelect#shows the browser choice first and labels every name with its offset` [UI]
-- C03・C04: `TimeZoneSelect#selects with the keyboard and passes the name, or null for the browser choice` [UI]（2つの選択を列に分けた）
 - C05: `TimeZoneSelect#shows a saved name that is not in the browser list, right after the browser choice` [UI]
 - C06: `TimeZoneSelect#shows a warning and the browser choice when the saved name cannot be interpreted` [UI]
 - C07: `TimeZoneSelect#shows no warning for a saved name or for unset` [UI]
 - C08: `TimeZoneSelect#shows a server rejection under the field and marks it invalid` [UI]
-- C09: `TimeZoneSelect#is disabled while saving` [UI]
 - C10: `TimeZoneSelect#draws a hostile name as text only: no element is added and no link is made` [UI]
 - C11: `TimeZoneSelect#draws a very long saved name without breaking the field` [UI]
 - C12: `TimeZoneSelect#has no accessibility violations, including with the warning and an error` [UI]
@@ -365,6 +348,8 @@
 - C07 は名前が「保存した名前または未設定」とあるが、テストは一覧にある名前の1件だけを描く。[要確認: 未設定で警告を出さないことは C01 などの前提で暗に満たされるが、C07 では確かめていない]
 - C11 は欄が描けることだけを確かめ、はみ出しなどの見た目は確かめない。
 - 消した（2巡目 段3）: C02（英語の欄の名前とブラウザに合わせるの文言）は、`preferences feature registration#has every message in Japanese and in English, not empty, with keys starting with preferences.`（表 1 の C04）に含まれる。部品は `preferences.timeZone`・`preferences.timeZone.browser` の鍵を引くだけで、名前と時差の選択肢（C01）は言語によらず同じ形で組み立てる。
+- 消した（3巡目 層の重なり）: C03・C04（`TimeZoneSelect#selects with the keyboard and passes the name, or null for the browser choice`）は `PreferencesPage#sends the chosen name and null for the browser choice, and tells the provider the saved answer` に含まれる。
+- 消した（3巡目 層の重なり）: C09（`TimeZoneSelect#is disabled while saving`）は `PreferencesPage#disables the select while saving` に含まれる。
 
 ### タイムゾーンの選択肢の組み立ての時間（`buildTimeZoneOptions` の性能）
 
@@ -457,66 +442,54 @@
 ### プリファレンスのフォーム（`PreferencesForm`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[状態]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 名前を付けた利用者の値（ライト・標準）・誤りなし・変更なし・保存中でない（日本語） | ◯ |  | ◯ |  | ◯ |  |  | ◯ | ◯ |  |  |  |
-| IN | IN-1.2 | └ 英語の画面 |  | ◯ |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.3 | └ 氏名の誤り（長すぎる）と言語の選択の誤り |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 変更あり |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.5 | └ 変更あり・保存中 |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.6 | └ 保存の失敗の知らせ |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.7 | └ 文字の大きさ（大）へのフォーカスの頼み |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.8 | └ 変更あり・知らせ・氏名の必須の誤り・テーマの選択の誤り |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[操作]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ テーマを押して矢印のキー、文字の大きさ・言語を押し、氏名に打つ |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 元に戻すを押す |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 保存中の保存のボタンを押す |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.4 | └ 保存のボタンを押す |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.5 | └ 氏名の欄で Enter |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.6 | └ 知らせの閉じるを押す |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[まとまり]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 名前付きのフォームに3つの fieldset（言語は案内を名前に含む・テーマ・文字の大きさ） | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 見た目は選ぶと反映される旨の案内 | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ `lang` は言語の名前にだけ付き、テーマは画面イメージの順（system・light・dark）で、今の値が選ばれる |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[操作の受け渡し]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 選んだテーマ・文字の大きさ・言語と、打った氏名を渡す |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 元に戻すを1回渡す |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 保存のボタンと Enter で保存を渡す（合わせて2回） |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
-| OU | OU-2.4 | └ 知らせを閉じるを1回渡す |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-3 | **[誤り]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 氏名の誤りは欄に `aria-invalid` と文言を結ぶ |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 選択の誤りは fieldset の名前に含める |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-4 | **[元に戻す]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 変更が無ければ disabled |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-4.2 | └ 変更があれば押せる |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-5 | **[保存中]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.1 | └ 保存のボタンは保存中の文言で `aria-disabled`・`aria-busy`、disabled ではない |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-5.2 | └ 氏名は読み取り専用、元に戻すは disabled、選択肢は disabled ではない |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-5.3 | └ 押しても保存を渡さない |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-6 | **[知らせ]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-6.1 | └ 知らせは1つで、言語に合う文言と閉じるのボタン |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-7 | **[フォーカス]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-7.1 | └ 頼まれたまとまりの選ばれた選択肢へフォーカスを移す |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-8 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-8.1 | └ 誤りと知らせのある状態で axe の違反なし |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C07 | C10 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[状態]** |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 名前を付けた利用者の値（ライト・標準）・誤りなし・変更なし・保存中でない（日本語） | ◯ |  | ◯ |  |  |  |  |
+| IN | IN-1.2 | └ 英語の画面 |  | ◯ |  |  |  | ◯ |  |
+| IN | IN-1.3 | └ 氏名の誤り（長すぎる）と言語の選択の誤り |  |  |  | ◯ |  |  |  |
+| IN | IN-1.5 | └ 変更あり・保存中 |  |  |  |  | ◯ |  |  |
+| IN | IN-1.6 | └ 保存の失敗の知らせ |  |  |  |  |  | ◯ |  |
+| IN | IN-1.8 | └ 変更あり・知らせ・氏名の必須の誤り・テーマの選択の誤り |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[操作]** |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ テーマを押して矢印のキー、文字の大きさ・言語を押し、氏名に打つ |  |  | ◯ |  |  |  |  |
+| IN | IN-2.3 | └ 保存中の保存のボタンを押す |  |  |  |  | ◯ |  |  |
+| IN | IN-2.6 | └ 知らせの閉じるを押す |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[まとまり]** |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 名前付きのフォームに3つの fieldset（言語は案内を名前に含む・テーマ・文字の大きさ） | ◯ |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 見た目は選ぶと反映される旨の案内 | ◯ |  |  |  |  |  |  |
+| OU | OU-1.3 | └ `lang` は言語の名前にだけ付き、テーマは画面イメージの順（system・light・dark）で、今の値が選ばれる |  | ◯ |  |  |  |  |  |
+| OU | OU-2 | **[操作の受け渡し]** |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 選んだテーマ・文字の大きさ・言語と、打った氏名を渡す |  |  | ◯ |  |  |  |  |
+| OU | OU-2.4 | └ 知らせを閉じるを1回渡す |  |  |  |  |  | ◯ |  |
+| OU | OU-3 | **[誤り]** |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 氏名の誤りは欄に `aria-invalid` と文言を結ぶ |  |  |  | ◯ |  |  |  |
+| OU | OU-3.2 | └ 選択の誤りは fieldset の名前に含める |  |  |  | ◯ |  |  |  |
+| OU | OU-5 | **[保存中]** |  |  |  |  |  |  |  |
+| OU | OU-5.1 | └ 保存のボタンは保存中の文言で `aria-disabled`・`aria-busy`、disabled ではない |  |  |  |  | ◯ |  |  |
+| OU | OU-5.2 | └ 氏名は読み取り専用、元に戻すは disabled、選択肢は disabled ではない |  |  |  |  | ◯ |  |  |
+| OU | OU-5.3 | └ 押しても保存を渡さない |  |  |  |  | ◯ |  |  |
+| OU | OU-6 | **[知らせ]** |  |  |  |  |  |  |  |
+| OU | OU-6.1 | └ 知らせは1つで、言語に合う文言と閉じるのボタン |  |  |  |  |  | ◯ |  |
+| OU | OU-8 | **[アクセシビリティ]** |  |  |  |  |  |  |  |
+| OU | OU-8.1 | └ 誤りと知らせのある状態で axe の違反なし |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `PreferencesForm#draws three groups as fieldsets named by their legends, the language with its hint` [UI]
 - C02: `PreferencesForm#marks the language names with their lang and orders the themes as in the mockup` [UI]
 - C03: `PreferencesForm#chooses with the arrow keys and passes the chosen values` [UI]（一連の操作のため1列にした）
 - C04: `PreferencesForm#links the name error to the field and puts choice errors in the legend` [UI]
-- C05・C06: `PreferencesForm#enables Revert only when changed and not saving` [UI]（変更の有無の2つの状態を列に分けた）
 - C07: `PreferencesForm#shows the saving state without disabling the save button or the radios` [UI]
-- C08・C09: `PreferencesForm#submits with the save button and with Enter in the name field` [UI]（2つの操作を列に分けた。回数はまとめて確かめる）
 - C10: `PreferencesForm#shows one alert with a localized close button` [UI]
-- C11: `PreferencesForm#moves the focus to the chosen radio of a group when asked` [UI]
 - C12: `PreferencesForm#has no accessibility violations with errors and an alert` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C07 は、プリファレンスの画面の保存中の列（表 13 の C15）と保存のボタンのビジー・読み取り専用で重なる（まとめる候補）。 → 残した（まとめない）: 別の層（部品・純粋な関数と画面）の表との重なりで、同じファイルの同じ形のテストではない。
 - C01・C02 の fieldset と `lang` の確かめは、登録の完了のフォーム（`docs/pcl/frontend/registration.md` の表 10 の C05）と同じ形を別の部品で見る。表示の設定の選択肢の部品が共通なら、共通の部品のテストへ寄せる余地がある。[要確認: 言語・テーマ・文字の大きさの選択肢を描く部品が registration と preferences で共通か]
 - 表示のタイムゾーンの選択（`TimeZoneSelect`）はフォームの中にあるが、このファイルでは確かめない（表 8 が受け持つ）。
+- 消した（3巡目 層の重なり）: C05・C06（`PreferencesForm#enables Revert only when changed and not saving`）は `PreferencesPage#enables Revert only after a change and keeps an error while the value changes`・`PreferencesPage#reverts the form and the preview, clears errors and focuses Save` に含まれる。
+- 消した（3巡目 層の重なり）: C08・C09（`PreferencesForm#submits with the save button and with Enter in the name field`）は `PreferencesPage#sends PUT once, shows the saving state and ignores changes`・`PreferencesPage#saves, switches to English at once and shows the new name and an English toast (AC4.1.4・AC4.1.8・AC4.1.12)` に含まれる。
+- 消した（3巡目 層の重なり）: C11（`PreferencesForm#moves the focus to the chosen radio of a group when asked`）は `PreferencesPage#shows server field errors under the fields and focuses the first one` に含まれる。
 
 ## プリファレンスの画面（`PreferencesPage`・`usePreferencesForm`）
 

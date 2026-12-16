@@ -27,12 +27,9 @@ import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.invitation.domain.Invitation;
 import cherry.mastersmith.invitation.domain.InvitationEmail;
 import cherry.mastersmith.invitation.domain.InvitationToken;
-import cherry.mastersmith.invitation.domain.LinkRejection;
 import cherry.mastersmith.invitation.domain.RegistrationCompletedEvent;
 import cherry.mastersmith.invitation.domain.RegistrationFailedEvent;
 import cherry.mastersmith.invitation.repository.InvitationRepository;
-import cherry.mastersmith.user.domain.FieldError;
-import cherry.mastersmith.user.domain.FieldErrorReason;
 import cherry.mastersmith.user.domain.FontSize;
 import cherry.mastersmith.user.domain.Language;
 import cherry.mastersmith.user.domain.RedactedText;
@@ -45,7 +42,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -101,74 +97,10 @@ class RegistrationServiceTest {
         return new RegistrationCommand(tokenValue, "山田 花子", PASSWORD, PASSWORD, "ja", "dark", "lg");
     }
 
-    private RegistrationFailedEvent failedEvent() {
-        ArgumentCaptor<RegistrationFailedEvent> captor = ArgumentCaptor.forClass(RegistrationFailedEvent.class);
-        verify(publisher).publishEvent(captor.capture());
-        return captor.getValue();
-    }
-
     private boolean committedAsRollbackOnly() {
         ArgumentCaptor<TransactionStatus> captor = ArgumentCaptor.forClass(TransactionStatus.class);
         verify(manager).commit(captor.capture());
         return captor.getValue().isRollbackOnly();
-    }
-
-    @Test
-    @DisplayName("invalid input is refused without reading the token and is not audited")
-    void invalidInput() {
-        CompleteResult result = service.complete(
-                ORIGIN, new RegistrationCommand(token.value(), "", "short", "other", "ja", "dark", "lg"));
-
-        assertThat(result)
-                .isEqualTo(new CompleteResult.Invalid(List.of(
-                        new FieldError("displayName", FieldErrorReason.REQUIRED),
-                        new FieldError("password", FieldErrorReason.TOO_SHORT),
-                        new FieldError("passwordConfirmation", FieldErrorReason.MISMATCH))));
-        verifyNoInteractions(repository, users, publisher, manager);
-    }
-
-    @Test
-    @DisplayName("a malformed token is refused without a transaction and audited as not found")
-    void malformedToken() {
-        assertThat(service.complete(ORIGIN, command("short"))).isEqualTo(new CompleteResult.Rejected());
-
-        verifyNoInteractions(repository, users, manager);
-        assertThat(failedEvent().reason()).isEqualTo(LinkRejection.INVITATION_NOT_FOUND);
-        assertThat(failedEvent().invitationId()).isNull();
-    }
-
-    @Test
-    @DisplayName("an unknown token is rolled back by its own mark and audited as not found")
-    void unknownToken() {
-        when(repository.findByTokenHashForUpdate(any())).thenReturn(Optional.empty());
-
-        assertThat(service.complete(ORIGIN, command(token.value()))).isEqualTo(new CompleteResult.Rejected());
-        assertThat(committedAsRollbackOnly()).isTrue();
-        assertThat(failedEvent().reason()).isEqualTo(LinkRejection.INVITATION_NOT_FOUND);
-    }
-
-    @Test
-    @DisplayName("an expired invitation is refused with its id before creating a user")
-    void expired() {
-        when(repository.findByTokenHashForUpdate(any())).thenReturn(Optional.of(invitation(Duration.ZERO)));
-
-        assertThat(service.complete(ORIGIN, command(token.value()))).isEqualTo(new CompleteResult.Rejected());
-        verify(users, never()).createUser(any());
-        assertThat(committedAsRollbackOnly()).isTrue();
-        RegistrationFailedEvent event = failedEvent();
-        assertThat(event.reason()).isEqualTo(LinkRejection.INVITATION_EXPIRED);
-        assertThat(event.invitationId()).isEqualTo(5L);
-    }
-
-    @Test
-    @DisplayName("a locked row whose hash changed (resent while waiting) is treated as not found")
-    void hashChangedWhileWaiting() {
-        Invitation invitation = invitation(Duration.ofHours(1));
-        invitation.resend(InvitationToken.generate(new SecureRandom()).hash(), NOW, NOW.plus(Duration.ofHours(24)));
-        when(repository.findByTokenHashForUpdate(any())).thenReturn(Optional.of(invitation));
-
-        assertThat(service.complete(ORIGIN, command(token.value()))).isEqualTo(new CompleteResult.Rejected());
-        assertThat(failedEvent().reason()).isEqualTo(LinkRejection.INVITATION_NOT_FOUND);
     }
 
     @Test
@@ -191,17 +123,6 @@ class RegistrationServiceTest {
         assertThat(committedAsRollbackOnly()).isFalse();
         verify(publisher).publishEvent(any(RegistrationCompletedEvent.class));
         verify(publisher, never()).publishEvent(any(RegistrationFailedEvent.class));
-    }
-
-    @Test
-    @DisplayName("an email registered in the meantime is rolled back and audited as EMAIL_ALREADY_REGISTERED")
-    void emailAlreadyUsed() {
-        when(repository.findByTokenHashForUpdate(any())).thenReturn(Optional.of(invitation(Duration.ofHours(1))));
-        when(users.createUser(any())).thenReturn(new CreateUserResult.EmailAlreadyUsed());
-
-        assertThat(service.complete(ORIGIN, command(token.value()))).isEqualTo(new CompleteResult.Rejected());
-        assertThat(committedAsRollbackOnly()).isTrue();
-        assertThat(failedEvent().reason()).isEqualTo(LinkRejection.EMAIL_ALREADY_REGISTERED);
     }
 
     @Test

@@ -27,26 +27,15 @@ import static org.mockito.Mockito.when;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import cherry.mastersmith.common.testsupport.LogEvents;
-import cherry.mastersmith.user.domain.FontSize;
-import cherry.mastersmith.user.domain.InitialAdminCreatedEvent;
-import cherry.mastersmith.user.domain.InitialAdminRescueCondition;
-import cherry.mastersmith.user.domain.Language;
-import cherry.mastersmith.user.domain.Password;
-import cherry.mastersmith.user.domain.RedactedText;
-import cherry.mastersmith.user.domain.Theme;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.dao.DataAccessResourceFailureException;
 
 class InitialAdminInitializerTest {
 
@@ -121,56 +110,6 @@ class InitialAdminInitializerTest {
 
     @Test
     @DisplayName(
-            "an existing administrator that needs no rescue is left untouched, logged at INFO with the masked email only")
-    void existing() {
-        when(service.rescueInitialAdmin(new RedactedText("admin@example.com"), new Password(PASSWORD)))
-                .thenReturn(new InitialAdminRescueResult.NotNeeded());
-        boolean[] created = new boolean[1];
-
-        List<ILoggingEvent> events = run("admin@example.com", PASSWORD, created);
-
-        assertThat(created[0]).isFalse();
-        verify(service, never()).createUser(any(NewUser.class));
-        verifyNoInteractions(publisher);
-        assertThat(events).allSatisfy(event -> assertThat(render(event)).doesNotContain(PASSWORD));
-        assertThat(events).singleElement().satisfies(event -> {
-            assertThat(event.getFormattedMessage()).isEqualTo("初期管理者は既にいるため、作成しませんでした");
-            assertMaskedEmailOnly(event, "admin@example.com");
-        });
-    }
-
-    @Test
-    @DisplayName("a missing administrator is created as admin with the lower-cased email and the initial values,"
-            + " logged at INFO with the masked email only")
-    void creates() {
-        when(service.rescueInitialAdmin(new RedactedText("admin@example.com"), new Password(PASSWORD)))
-                .thenReturn(new InitialAdminRescueResult.NotFound());
-        when(service.createUser(any(NewUser.class))).thenReturn(new CreateUserResult.Created(1));
-        boolean[] created = new boolean[1];
-
-        List<ILoggingEvent> events = run(" Admin@Example.com ", PASSWORD, created);
-
-        assertThat(created[0]).isTrue();
-        ArgumentCaptor<NewUser> captor = ArgumentCaptor.forClass(NewUser.class);
-        verify(service).createUser(captor.capture());
-        NewUser newUser = captor.getValue();
-        assertThat(newUser.email()).isEqualTo("admin@example.com");
-        assertThat(newUser.displayName()).as("氏名の初期値はそろえたメールアドレス").isEqualTo("admin@example.com");
-        assertThat(newUser.password().value()).isEqualTo(PASSWORD);
-        assertThat(newUser.language()).isEqualTo(Language.JA);
-        assertThat(newUser.theme()).isEqualTo(Theme.SYSTEM);
-        assertThat(newUser.fontSize()).isEqualTo(FontSize.MD);
-        assertThat(newUser.admin()).isTrue();
-        assertThat(events).singleElement().satisfies(event -> {
-            assertThat(event.getFormattedMessage()).isEqualTo("初期管理者を作成しました");
-            assertThat(render(event)).doesNotContain(PASSWORD);
-            assertMaskedEmailOnly(event, "admin@example.com", "Admin@Example.com");
-        });
-        verify(publisher).publishEvent(new InitialAdminCreatedEvent(1, NOW));
-    }
-
-    @Test
-    @DisplayName(
             "a duplicate created concurrently is treated as already existing, logged at INFO with the masked email only")
     void duplicate() {
         when(service.rescueInitialAdmin(any(), any())).thenReturn(new InitialAdminRescueResult.NotFound());
@@ -186,73 +125,5 @@ class InitialAdminInitializerTest {
             assertMaskedEmailOnly(event, "admin@example.com");
         });
         verifyNoInteractions(publisher);
-    }
-
-    @Test
-    @DisplayName("a rescued administrator is logged once at WARN with only the masked email and the conditions")
-    void rescued() {
-        when(service.rescueInitialAdmin(new RedactedText("admin@example.com"), new Password(PASSWORD)))
-                .thenReturn(new InitialAdminRescueResult.Rescued(
-                        7L, Set.of(InitialAdminRescueCondition.PASSWORD, InitialAdminRescueCondition.SUSPENDED)));
-        boolean[] created = new boolean[1];
-
-        List<ILoggingEvent> events = run(" Admin@Example.com ", PASSWORD, created);
-
-        assertThat(created[0]).isFalse();
-        verify(service, never()).createUser(any(NewUser.class));
-        verifyNoInteractions(publisher);
-        assertThat(events).singleElement().satisfies(event -> {
-            assertThat(event.getLevel()).isEqualTo(Level.WARN);
-            assertThat(event.getFormattedMessage()).isEqualTo("初期管理者を救済しました");
-            assertThat(keyValues(event))
-                    .containsOnlyKeys("maskedEmail", "conditions")
-                    .containsEntry("maskedEmail", "a***@example.com")
-                    .containsEntry("conditions", "SUSPENDED+PASSWORD");
-            assertThat(render(event))
-                    .doesNotContain(PASSWORD)
-                    .doesNotContain("admin@example.com")
-                    .doesNotContain("Admin@Example.com");
-        });
-    }
-
-    @Test
-    @DisplayName("a failed rescue is logged once at ERROR with only the masked email and the exception class,"
-            + " and startup continues")
-    void rescueFails() {
-        when(service.rescueInitialAdmin(any(), any()))
-                .thenThrow(new DataAccessResourceFailureException("admin@example.com の行 " + PASSWORD));
-        boolean[] created = new boolean[1];
-
-        List<ILoggingEvent> events = run("admin@example.com", PASSWORD, created);
-
-        assertThat(created[0]).isFalse();
-        verify(service, never()).createUser(any(NewUser.class));
-        verifyNoInteractions(publisher);
-        assertThat(events).singleElement().satisfies(event -> {
-            assertThat(event.getLevel()).isEqualTo(Level.ERROR);
-            assertThat(event.getFormattedMessage()).isEqualTo("初期管理者の救済に失敗しました");
-            assertThat(event.getThrowableProxy()).as("例外そのもの（スタックトレース）は載せない").isNull();
-            assertThat(keyValues(event))
-                    .containsOnlyKeys("maskedEmail", "exceptionClass")
-                    .containsEntry("maskedEmail", "a***@example.com")
-                    .containsEntry("exceptionClass", DataAccessResourceFailureException.class.getName());
-            assertThat(render(event)).doesNotContain(PASSWORD).doesNotContain("admin@example.com");
-        });
-    }
-
-    @Test
-    @DisplayName("the startup hook runs the rescue or the creation")
-    void startupHook() {
-        when(service.rescueInitialAdmin(any(), any()))
-                .thenReturn(new InitialAdminRescueResult.Rescued(7L, EnumSet.of(InitialAdminRescueCondition.NO_ADMIN)));
-
-        new InitialAdminInitializer(
-                        new InitialAdminProperties("admin@example.com", PASSWORD),
-                        service,
-                        publisher,
-                        Clock.fixed(NOW, ZoneOffset.UTC))
-                .afterSingletonsInstantiated();
-
-        verify(service).rescueInitialAdmin(new RedactedText("admin@example.com"), new Password(PASSWORD));
     }
 }

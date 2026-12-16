@@ -130,13 +130,6 @@ describe('ReferenceSelectField', () => {
     }
   })
 
-  it('binds the error to the select (R-02)', async () => {
-    renderField({ error: '選べない値です。選び直してください' })
-    const select = await screen.findByRole('combobox')
-    expect(select).toHaveAttribute('aria-invalid', 'true')
-    expect(select).toHaveAccessibleDescription('選べない値です。選び直してください')
-  })
-
   it('renders 200 radio options in one group reachable by the arrow keys and binds the error to the fieldset', async () => {
     const options = manyOptions(200)
     const { props } = renderField({

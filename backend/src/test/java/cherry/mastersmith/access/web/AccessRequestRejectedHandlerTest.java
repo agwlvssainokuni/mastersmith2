@@ -16,16 +16,9 @@
 package cherry.mastersmith.access.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 
 import ch.qos.logback.classic.Level;
-import cherry.mastersmith.access.domain.AccessProblemTypes;
-import cherry.mastersmith.access.service.AccessDeniedEventPublisher;
 import cherry.mastersmith.common.security.ErrorResponseWriter;
 import cherry.mastersmith.common.testsupport.LogEvents;
 import cherry.mastersmith.config.SecurityHeaderProperties;
@@ -46,8 +39,6 @@ class AccessRequestRejectedHandlerTest {
 
     private final ErrorResponseWriter errorResponseWriter = mock(ErrorResponseWriter.class);
 
-    private final AccessDeniedEventPublisher eventPublisher = mock(AccessDeniedEventPublisher.class);
-
     private final AccessRequestRejectedHandler handler =
             new AccessRequestRejectedHandler(errorResponseWriter, new SecurityHeaderProperties(CSP));
 
@@ -60,37 +51,6 @@ class AccessRequestRejectedHandlerTest {
     private static RequestRejectedException rejection() {
         return new RequestRejectedException(
                 "The request was rejected because the URL contained a potentially" + " malicious String \";\"");
-    }
-
-    @Test
-    @DisplayName("the 400 response is written by the error response writer of U1")
-    void responseIsWrittenByU1() throws IOException {
-        MockHttpServletRequest request = request();
-
-        handler.handle(request, response, rejection());
-
-        verify(errorResponseWriter, times(1)).write(eq(request), eq(response), eq(AccessProblemTypes.REQUEST_REJECTED));
-        assertThat(AccessProblemTypes.REQUEST_REJECTED.status()).isEqualTo(400);
-        assertThat(AccessProblemTypes.REQUEST_REJECTED.code()).isEqualTo("REQUEST_REJECTED");
-    }
-
-    @Test
-    @DisplayName("the four security headers are written with the values configured in U1")
-    void securityHeadersUseTheConfigurationOfU1() throws IOException {
-        handler.handle(request(), response, rejection());
-
-        assertThat(response.getHeader("Content-Security-Policy")).isEqualTo(CSP);
-        assertThat(response.getHeader("X-Content-Type-Options")).isEqualTo("nosniff");
-        assertThat(response.getHeader("X-Frame-Options")).isEqualTo("DENY");
-        assertThat(response.getHeader("Referrer-Policy")).isEqualTo("same-origin");
-    }
-
-    @Test
-    @DisplayName("the cache control header is left to the filter of U1")
-    void cacheControlIsLeftToU1() throws IOException {
-        handler.handle(request(), response, rejection());
-
-        assertThat(response.getHeader("Cache-Control")).isNull();
     }
 
     @Test
@@ -120,14 +80,5 @@ class AccessRequestRejectedHandlerTest {
                     .doesNotContain("malicious String");
             assertThat(events.list().getFirst().getThrowableProxy()).isNull();
         }
-    }
-
-    @Test
-    @DisplayName("the rejection produces no access denied event because it happens before the decision")
-    void noEventIsPublished() throws IOException {
-        handler.handle(request(), response, rejection());
-
-        verifyNoInteractions(eventPublisher);
-        verify(errorResponseWriter, times(1)).write(any(), any(), eq(AccessProblemTypes.REQUEST_REJECTED));
     }
 }

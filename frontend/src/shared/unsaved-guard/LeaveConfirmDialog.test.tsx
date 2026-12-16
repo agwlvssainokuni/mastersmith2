@@ -15,7 +15,8 @@
  */
 //
 // 未保存の変更の確かめの Modal のテスト（Intent 261004-role-menu の U6 の D15、frontend-components.md の 8節）。
-// alertdialog・はじめのフォーカスは「留まる」・Escape は「留まる」と同じ・押した方の口が呼ばれる。
+// alertdialog・はじめのフォーカスは「留まる」・Escape は「留まる」と同じ・押した方の口が呼ばれる。「移る」を押す流れは、画面の
+// テスト（BusinessDataFormPage.test.tsx・RoleDetailPage.test.tsx）に任せた（3巡目 層の重なりで、ここから消した）。
 // Intent 261016-business-data-views の U3 で src/shared/ へ移し、文言と data-testid の頭を props で受ける形にした。
 // roleadmin の文言で描いたときの振る舞いは PermissionPanel.test.tsx が確かめる。
 import { render, screen, waitFor } from '@testing-library/react'
@@ -64,14 +65,6 @@ describe('LeaveConfirmDialog', () => {
     await user.keyboard('{Escape}')
     expect(onStay).toHaveBeenCalledTimes(2)
     expect(onLeave).not.toHaveBeenCalled()
-  })
-
-  it('leaves on the leave button', async () => {
-    const user = userEvent.setup()
-    const { onStay, onLeave } = await renderDialog()
-    await user.click(screen.getByTestId('roleadmin-leave-go'))
-    expect(onLeave).toHaveBeenCalledTimes(1)
-    expect(onStay).not.toHaveBeenCalled()
   })
 
   it('uses the given labels and test id prefix as text', async () => {

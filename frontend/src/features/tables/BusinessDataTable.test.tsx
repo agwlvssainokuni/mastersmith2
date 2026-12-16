@@ -121,16 +121,6 @@ describe('BusinessDataTable', () => {
     }
   })
 
-  it('names the row link and the actions with the visible text and the row label', async () => {
-    const user = userEvent.setup()
-    const { props } = renderTable()
-    const link = await screen.findByRole('link', { name: '詳細: 商品 A01' })
-    expect(link).toHaveTextContent('A01')
-    await user.click(link)
-    expect(props.onOpenRow).toHaveBeenCalledWith(0, 'link')
-    expect(screen.getByRole('button', { name: '操作: A02' })).toHaveTextContent('操作')
-  })
-
   it('marks truncated cells and keeps the full value in the DOM', async () => {
     const long = 'あ'.repeat(100)
     renderTable({

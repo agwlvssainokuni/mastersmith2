@@ -17,7 +17,7 @@
 // S6 開けない・つながらないときの表示のテスト（Intent 261016-business-data-views の U3 の L7、D6・F8、機能設計の 6.1）。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { ACCOUNTING, SALES } from '../../app/testing/frameTestSupport'
 import { fakeProvider, renderWithProviders } from '../../app/testing/renderWithProviders'
@@ -65,21 +65,6 @@ describe('BusinessDataProblemView', () => {
     await waitFor(() => expect(screen.getByText('今の作業ロール: 営業')).toBeInTheDocument())
     expect(screen.queryByRole('button', { name: '作業ロールを切り替える' })).toBeNull()
     expect(screen.getByText('メニューからテーブルを選び直してください。')).toBeInTheDocument()
-  })
-
-  it('offers a retry for an unreachable database and a way back to the list for a missing row', async () => {
-    const user = userEvent.setup()
-    const onRetry = vi.fn()
-    const { unmount } = renderView({ kind: 'unavailable', onRetry })
-    await user.click(await screen.findByRole('button', { name: 'もう一度' }))
-    expect(onRetry).toHaveBeenCalledTimes(1)
-    unmount()
-    renderView({ kind: 'row-not-found', listPath: '/tables?schema=s&table=t' })
-    expect(await screen.findByRole('link', { name: '一覧へ戻る' })).toHaveAttribute(
-      'href',
-      '/tables?schema=s&table=t',
-    )
-    expect(screen.queryByRole('button', { name: 'もう一度' })).toBeNull()
   })
 
   it('shows the home link for a missing table and a missing DSL', async () => {

@@ -18,23 +18,11 @@ package cherry.mastersmith.invitation.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.invitation.domain.InvitationProblemTypes;
-import cherry.mastersmith.invitation.domain.InvitationToken;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** トークンの発行と問題の種類の一覧の単体テスト（BR3.1・BR9.3）。 */
+/** 問題の種類の一覧と操作の名前の単体テスト（BR9.3）。 */
 class InvitationServiceSupportTest {
-
-    @Test
-    @DisplayName("the issuer creates a new well-formed token each time")
-    void issuer() {
-        InvitationTokenIssuer issuer = new InvitationTokenIssuer();
-        InvitationToken first = issuer.issue();
-        InvitationToken second = issuer.issue();
-
-        assertThat(InvitationToken.parse(first.value())).isPresent();
-        assertThat(first.value()).isNotEqualTo(second.value());
-    }
 
     @Test
     @DisplayName("the catalog offers exactly the five invitation problem types")

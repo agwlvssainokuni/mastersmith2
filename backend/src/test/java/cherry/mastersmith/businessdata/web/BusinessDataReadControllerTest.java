@@ -27,15 +27,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import cherry.mastersmith.businessdata.domain.BusinessDataFieldError;
-import cherry.mastersmith.businessdata.domain.BusinessDataFieldErrorReason;
 import cherry.mastersmith.businessdata.domain.DefinitionPurpose;
 import cherry.mastersmith.businessdata.domain.ReadRejection;
-import cherry.mastersmith.businessdata.domain.ReferenceFailureReason;
-import cherry.mastersmith.businessdata.domain.ReferenceRow;
-import cherry.mastersmith.businessdata.domain.ReferenceRows;
-import cherry.mastersmith.businessdata.domain.ReferenceRowsQuery;
-import cherry.mastersmith.businessdata.domain.ReferenceValue;
 import cherry.mastersmith.businessdata.domain.RequestedDefinitionId;
 import cherry.mastersmith.businessdata.domain.RowRecord;
 import cherry.mastersmith.businessdata.domain.RowValues;
@@ -46,7 +39,6 @@ import cherry.mastersmith.businessdata.service.BusinessDataReadService;
 import cherry.mastersmith.businessdata.service.DefinitionResult;
 import cherry.mastersmith.businessdata.service.ReadRejected;
 import cherry.mastersmith.businessdata.service.ReferenceLookup;
-import cherry.mastersmith.businessdata.service.ReferenceRowsResult;
 import cherry.mastersmith.businessdata.service.RowReadResult;
 import cherry.mastersmith.businessdata.service.SearchResult;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture;
@@ -187,56 +179,6 @@ class BusinessDataReadControllerTest {
     }
 
     @Test
-    @DisplayName("field errors carry the field name and reason only")
-    void fieldErrors() {
-        when(service.search(anyLong(), any(), any()))
-                .thenReturn(new ReadRejected(
-                        ReadRejection.VALIDATION_FAILED,
-                        List.of(new BusinessDataFieldError("x'; --", BusinessDataFieldErrorReason.NOT_ALLOWED)),
-                        false));
-
-        assertThatThrownBy(() -> controller.search(new SearchRequest(
-                        "sample",
-                        "item",
-                        null,
-                        List.of(new SearchConditionRequest("x'; --", "ペン", null, null, null)),
-                        null,
-                        BigDecimal.ONE,
-                        BigDecimal.valueOf(20))))
-                .isInstanceOfSatisfying(BusinessException.class, e -> {
-                    assertThat(e.getProperties())
-                            .containsEntry("fieldErrors", List.of(Map.of("field", "x'; --", "reason", "NOT_ALLOWED")))
-                            .containsEntry("definitionChanged", false);
-                    assertThat(e.getProperties().toString()).doesNotContain("ペン");
-                });
-    }
-
-    @Test
-    @DisplayName("a field error for a name outside the DSL has an empty field and carries no name")
-    void emptyFieldForUnknownNames() {
-        String longName = "n".repeat(60_000);
-        when(service.search(anyLong(), any(), any()))
-                .thenReturn(new ReadRejected(
-                        ReadRejection.VALIDATION_FAILED,
-                        List.of(new BusinessDataFieldError("", BusinessDataFieldErrorReason.NOT_ALLOWED)),
-                        false));
-
-        assertThatThrownBy(() -> controller.search(new SearchRequest(
-                        "sample",
-                        "item",
-                        null,
-                        List.of(new SearchConditionRequest(longName, "x", null, null, null)),
-                        null,
-                        BigDecimal.ONE,
-                        BigDecimal.valueOf(20))))
-                .isInstanceOfSatisfying(BusinessException.class, e -> {
-                    assertThat(e.getProperties())
-                            .containsEntry("fieldErrors", List.of(Map.of("field", "", "reason", "NOT_ALLOWED")));
-                    assertThat(e.getProperties().toString()).hasSizeLessThan(500);
-                });
-    }
-
-    @Test
     @DisplayName("the page and the detail carry keys, values and truncated columns")
     void pageAndDetail() {
         RowRecord row = new RowRecord(
@@ -259,18 +201,6 @@ class BusinessDataReadControllerTest {
         });
         assertThat(detail.definitionChanged()).isTrue();
         assertThat(detail.values()).containsEntry("name", "ペン");
-    }
-
-    @Test
-    @DisplayName("a row without a key is returned with a null key")
-    void rowWithoutKey() {
-        RowRecord row = new RowRecord(null, new RowValues(Map.of("name", "x"), Set.of()));
-        when(service.search(anyLong(), any(), any()))
-                .thenReturn(new SearchResult.Found(VIEW, 1, 20, 1, List.of(row), false));
-
-        RowPageResponse page = controller.search(new SearchRequest("sample", "item", null, null, null, null, null));
-
-        assertThat(page.items().getFirst().key()).isNull();
     }
 
     @Test
@@ -325,22 +255,6 @@ class BusinessDataReadControllerTest {
                     assertThat(e.getProperties()).containsOnlyKeys("definitionChanged");
                 });
         org.mockito.Mockito.verifyNoInteractions(service);
-    }
-
-    @ParameterizedTest(name = "{0}")
-    @org.junit.jupiter.params.provider.EnumSource(DefinitionPurpose.class)
-    @DisplayName("each purpose is passed to the service and a missing purpose is VIEW")
-    void purposeIsPassed(DefinitionPurpose purpose) {
-        when(service.definition(eq(42L), any(), eq(purpose)))
-                .thenReturn(new DefinitionResult.Found(VIEW, false, purpose, Map.of()));
-
-        controller.definition(new DefinitionRequest("sample", "item", null, purpose.name()));
-        if (purpose == DefinitionPurpose.VIEW) {
-            controller.definition(new DefinitionRequest("sample", "item", null));
-        }
-
-        verify(service, org.mockito.Mockito.times(purpose == DefinitionPurpose.VIEW ? 2 : 1))
-                .definition(eq(42L), any(), eq(purpose));
     }
 
     @Test
@@ -422,37 +336,6 @@ class BusinessDataReadControllerTest {
         assertThat(tooMany).isEqualTo("{\"kind\":\"REFERENCE\",\"status\":\"TOO_MANY\"}");
     }
 
-    @Test
-    @DisplayName("VIEW keeps the text form part and reference null on every column (BR12.1)")
-    void viewKeepsTheOldShape() {
-        when(service.definition(eq(42L), any(), eq(DefinitionPurpose.VIEW)))
-                .thenReturn(new DefinitionResult.Found(VIEW, false));
-
-        TableDefinitionResponse response = controller.definition(new DefinitionRequest("sample", "item", null));
-
-        assertThat(response.listColumns()).allSatisfy(c -> {
-            assertThat(c.reference()).isNull();
-            assertThat(c.formPart()).isEqualTo("text");
-        });
-    }
-
-    @ParameterizedTest(name = "{0}")
-    @CsvSource({
-        "TARGET_DB_TIMEOUT, 503, BUSINESS_TARGET_DB_TIMEOUT",
-        "TARGET_DB_UNAVAILABLE, 503, BUSINESS_TARGET_DB_UNAVAILABLE",
-        "TARGET_DB_MISMATCH, 409, BUSINESS_TARGET_DB_MISMATCH"
-    })
-    @DisplayName("a reference read failure of the definition becomes the existing code")
-    void definitionFailures(ReadRejection rejection, int status, String code) {
-        when(service.definition(eq(42L), any(), eq(DefinitionPurpose.UPDATE))).thenReturn(ReadRejected.of(rejection));
-
-        assertThatThrownBy(() -> controller.definition(new DefinitionRequest("sample", "item", null, "UPDATE")))
-                .isInstanceOfSatisfying(BusinessException.class, e -> {
-                    assertThat(e.getProblemType().status()).isEqualTo(status);
-                    assertThat(e.getProblemType().code()).isEqualTo(code);
-                });
-    }
-
     // ── 参照先の検索とラベルの1件読み（Intent 261029-reference-lookup-cleanup の U1、B2） ──
 
     private static ReferenceRowsRequest searchBody(String column, String value, Object page) {
@@ -497,99 +380,5 @@ class BusinessDataReadControllerTest {
                     });
         }
         org.mockito.Mockito.verifyNoInteractions(references);
-    }
-
-    @Test
-    @DisplayName("a search goes to search and a value goes to label with the user from the request context")
-    void referenceRowsRouting() {
-        ReferenceRows page =
-                ReferenceRows.search(List.of(new ReferenceRow("7", null, java.util.Arrays.asList("班", null))), 2, true);
-        when(references.search(eq(42L), any())).thenReturn(new ReferenceRowsResult.Found(page));
-        when(references.label(eq(42L), any()))
-                .thenReturn(new ReferenceRowsResult.Found(ReferenceRows.label(new ReferenceRow("7", "班", List.of()))));
-
-        ReferenceRowsResponse searched = controller.referenceRows(searchBody("l", "班", 2));
-        ReferenceRowsResponse labeled = controller.referenceRows(labelBody("7"));
-
-        verify(references)
-                .search(
-                        42L,
-                        ReferenceRowsQuery.search(
-                                "sample",
-                                "orders",
-                                "pick",
-                                List.of(new cherry.mastersmith.businessdata.domain.ReferenceCondition("l", "班")),
-                                2));
-        verify(references).label(42L, ReferenceRowsQuery.label("sample", "orders", "pick", new ReferenceValue("7")));
-        assertThat(searched.page()).isEqualTo(2L);
-        assertThat(searched.hasNext()).isTrue();
-        assertThat(searched.rows()).singleElement().satisfies(row -> {
-            assertThat(row.value()).isEqualTo("7");
-            assertThat(row.label()).isNull();
-            assertThat(row.cells()).containsExactly("班", null);
-        });
-        assertThat(labeled.page()).isNull();
-        assertThat(labeled.hasNext()).isFalse();
-        assertThat(labeled.rows())
-                .singleElement()
-                .satisfies(row -> assertThat(row.cells()).isEmpty());
-    }
-
-    @Test
-    @DisplayName("Denied is the same 403 ACCESS_DENIED without field errors for search and label")
-    void referenceDenied() {
-        when(references.search(eq(42L), any())).thenReturn(new ReferenceRowsResult.Denied());
-        when(references.label(eq(42L), any())).thenReturn(new ReferenceRowsResult.Denied());
-
-        for (ReferenceRowsRequest body : List.of(searchBody("l", "x", 1), labelBody("1"))) {
-            assertThatThrownBy(() -> controller.referenceRows(body))
-                    .isInstanceOfSatisfying(BusinessException.class, e -> {
-                        assertThat(e.getProblemType()).isSameAs(ACCESS_DENIED);
-                        assertThat(e.getProperties()).isEmpty();
-                    });
-        }
-    }
-
-    @Test
-    @DisplayName("an invalid value is 400 with the column and INVALID_VALUE only")
-    void referenceInvalidValue() {
-        when(references.search(eq(42L), any())).thenReturn(new ReferenceRowsResult.InvalidValue("id"));
-
-        assertThatThrownBy(() -> controller.referenceRows(searchBody("id", "abc", 1)))
-                .isInstanceOfSatisfying(BusinessException.class, e -> {
-                    assertThat(e.getProblemType().code()).isEqualTo("VALIDATION_FAILED");
-                    assertThat(e.getProperties())
-                            .containsOnlyKeys("fieldErrors")
-                            .extractingByKey("fieldErrors")
-                            .isEqualTo(List.of(Map.of("field", "id", "reason", "INVALID_VALUE")));
-                    assertThat(e.getProperties().toString()).doesNotContain("abc");
-                });
-    }
-
-    @ParameterizedTest(name = "{0} -> {1}")
-    @CsvSource({
-        "TIMEOUT, BUSINESS_TARGET_DB_TIMEOUT",
-        "UNAVAILABLE, BUSINESS_TARGET_DB_UNAVAILABLE",
-        "MISMATCH, BUSINESS_TARGET_DB_MISMATCH"
-    })
-    @DisplayName("each failure reason maps to the existing code")
-    void referenceFailures(ReferenceFailureReason reason, String code) {
-        when(references.label(eq(42L), any())).thenReturn(new ReferenceRowsResult.Failed(reason));
-
-        assertThatThrownBy(() -> controller.referenceRows(labelBody("1")))
-                .isInstanceOfSatisfying(
-                        BusinessException.class,
-                        e -> assertThat(e.getProblemType().code()).isEqualTo(code));
-    }
-
-    @Test
-    @DisplayName("the body limit covers the reference rows path")
-    void referenceRowsBodyLimit() {
-        assertThat(BusinessDataWebConfig.businessDataReferenceRowsBodyLimitRoute()
-                        .path())
-                .isEqualTo("/api/tables/reference/rows");
-        assertThat(BusinessDataWebConfig.businessDataReferenceRowsBodyLimitRoute()
-                        .maxBytes())
-                .isEqualTo(65_536L);
     }
 }

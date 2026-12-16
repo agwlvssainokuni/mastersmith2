@@ -16,42 +16,22 @@
 package cherry.mastersmith.common.error.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import cherry.mastersmith.common.error.domain.CommonProblemTypes;
 import cherry.mastersmith.common.error.domain.LocalizedText;
 import cherry.mastersmith.common.error.domain.ProblemType;
-import cherry.mastersmith.common.error.domain.ProblemTypeCatalog;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+/**
+ * 問題の種類の登録簿の単体テスト。
+ *
+ * <p>3巡目 層の重なりで、集めること・code と slug で引くこと・code と slug の重複で止まることの確かめを消した（同じ入力と結果を
+ * {@code ProblemTypePageIT}（説明ページを slug で引く）と {@code ProblemTypeDuplicateStartupIT}（起動の成功と重複での失敗）が
+ * 確かめる）。ここに残るのは、結合テストが与えない入力（定義の無い code・カタログが無い）と、共通の種類の一覧と文言の確かめ。
+ */
 class ProblemTypeRegistryTest {
-
-    private static final LocalizedText TEXT = new LocalizedText("説明", "description");
-
-    private static ProblemTypeCatalog catalog(ProblemType... types) {
-        return () -> List.of(types);
-    }
-
-    @Test
-    @DisplayName("collects problem types from every catalog in registration order")
-    void collectsFromEveryCatalog() {
-        ProblemType other = new ProblemType("ACCOUNT_LOCKED", 423, TEXT, TEXT, null);
-
-        ProblemTypeRegistry registry = new ProblemTypeRegistry(List.of(new CommonProblemTypeCatalog(), catalog(other)));
-
-        assertThat(registry.all()).hasSize(CommonProblemTypes.all().size() + 1).endsWith(other);
-    }
-
-    @Test
-    @DisplayName("finds a problem type by code and by slug")
-    void findsByCodeAndSlug() {
-        ProblemTypeRegistry registry = new ProblemTypeRegistry(List.of(new CommonProblemTypeCatalog()));
-
-        assertThat(registry.findByCode("PAYLOAD_TOO_LARGE")).contains(CommonProblemTypes.PAYLOAD_TOO_LARGE);
-        assertThat(registry.findBySlug("payload-too-large")).contains(CommonProblemTypes.PAYLOAD_TOO_LARGE);
-    }
 
     @Test
     @DisplayName("unknown code or slug returns empty")
@@ -63,33 +43,12 @@ class ProblemTypeRegistryTest {
     }
 
     @Test
-    @DisplayName("duplicate code fails and names the duplicated code")
-    void duplicateCodeFails() {
-        ProblemType duplicate = new ProblemType("NOT_FOUND", 410, TEXT, TEXT, null);
-
-        assertThatThrownBy(() -> new ProblemTypeRegistry(List.of(new CommonProblemTypeCatalog(), catalog(duplicate))))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("code=[NOT_FOUND]");
-    }
-
-    @Test
     @DisplayName("an empty list of catalogs yields an empty registry")
     void emptyCatalogs() {
         ProblemTypeRegistry registry = new ProblemTypeRegistry(List.of());
 
         assertThat(registry.all()).isEmpty();
         assertThat(registry.findByCode("NOT_FOUND")).isEmpty();
-    }
-
-    @Test
-    @DisplayName("slug derived from codes is also checked for duplicates across catalogs")
-    void duplicateSlugFails() {
-        ProblemType first = new ProblemType("A_B", 400, TEXT, TEXT, null);
-        ProblemType second = new ProblemType("A_B", 401, TEXT, TEXT, null);
-
-        assertThatThrownBy(() -> new ProblemTypeRegistry(List.of(catalog(first), catalog(second))))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("slug=[a-b]");
     }
 
     @Test

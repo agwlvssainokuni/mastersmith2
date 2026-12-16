@@ -13,7 +13,6 @@
 | `navigation/domain/MenuFilterTest.java` | [Unit] |
 | `navigation/domain/MenuFilterPropertyTest.java` | [Prop]（2巡目 段1で、性質ごとの試行の数を jqwik の既定の 1,000 から 200 にした。性質の数は変えていない。単体テストの記録（JaCoCo）で、navigation.domain の分岐（60 のうち 56）と行（81 のうち 81）が前後で同じことを確かめた） |
 | `navigation/service/AllowedNavIconListTest.java` | [Unit] |
-| `navigation/service/NavigationServiceTest.java` | [Unit] |
 | `navigation/service/NavigationCallCountTest.java` | [Unit] |
 | `navigation/web/NavigationApiIT.java` | [IT]（段4で、同じ起動の構成と準備の4つのクラスを組 `Menu`（もとの `NavigationApiIT`）・`Authorization`（もとの `NavigationAuthorizationApiIT`）・`UntrustedInput`（もとの `NavigationUntrustedInputIT`）・`MenuAccessConsistency`（もとの `NavigationMenuAccessConsistencyIT`）にまとめた。`@Nested`） |
 | `navigation/web/NavigationFailureIT.java` | [IT] |
@@ -31,17 +30,19 @@
 3. NavNode・NavTableRef・DisplayLabel・NavigationMenu（値の型の形）（23 列）
 4. navigation の record と応答の項目（表示名・スキーマ・テーブルの名前・種類）（3 列）
 5. MenuFilter（権限でメニューの木を絞る関数）（28 列）
-6. NavigationService（メニューを組み立てる業務処理）（12 列）
+6. NavigationService（メニューを組み立てる業務処理）（4 列）
 7. メニューの API（`GET /api/me/navigation`）の応答の中身（25 列）
 8. メニューの API の認可（`GET /api/me/navigation` と削除した置き場の道）（8 列）
 9. メニューの API の失敗・DSL の差し替え・接続・記録（6 列）
 10. 構造の決まり（navigation の境界）（5 列）
 
-（合計 10 表・132 列。段3で 5 列、3巡目 伏せ字で1列を消した。前は 138 列）
+（合計 10 表・124 列。段3で 5 列、3巡目 伏せ字で1列、3巡目 層の重なりで 8 列（`NavigationServiceTest`）を消した。前は 138 列、3巡目 層の重なりの前は 132 列）
 
 ## 重複候補の要約
 
-重複が疑われる列の組は 24 組です（各表の「3. 変換メモ」の重複候補の数。性質ベースのテスト・認可の表・SecretLeakIT・Pg-IT・境界テストなど決まりで必要なものは「まとめる候補」として数えています。3巡目 伏せ字で、下の6と、`NavigationSecretLeakIT` と `NavigationQueryExposureIT` の組の2組が無くなった）。目立つものは次のとおりです。
+重複が疑われる列の組は 24 組です（各表の「3. 変換メモ」の重複候補の数。性質ベースのテスト・認可の表・SecretLeakIT・Pg-IT・境界テストなど決まりで必要なものは「まとめる候補」として数えています。3巡目 伏せ字で、下の6と、`NavigationSecretLeakIT` と `NavigationQueryExposureIT` の組の2組が無くなった。数は3巡目 層の重なりの前のもので、そこで `NavigationServiceTest` を消したため、下の2の `NavigationServiceTest#notConfigured` の側と、表「NavigationService」の C05 と C08 の組も無くなった）。目立つものは次のとおりです。
+
+3巡目 層の重なりで、`NavigationServiceTest`（クラスごと。表「NavigationService」の C01〜C08）を消した。同じ空の理由・絞った木・差し替え・解決の失敗を確かめる IT（`NavigationApiIT.Menu#emptyReasons`・`#changesApplyOnTheNextRequest`・`#filteredTree`、`NavigationDslSwapIT#menuWithRemovedTable`、`NavigationFailureIT#unexpectedFailure`）に任せた（その表の変換メモ）。呼び出しの回数を見る `NavigationCallCountTest` は残した。
 
 段3（重複を消す）で消したもの: `NavigationApiIT#tableKindOfAPlainTable`（下の1）、`NavIconPolicyTest` の引数の3つ（下の5と、許す名前の home）、`NavNodeTest#tableKindShape` の種類を null で明示する確かめ。残したもの: `NavigationApiIT#fiveLevels`（段4の後は `NavigationApiIT.Menu#fiveLevels`。`MenuFilterTest#fiveLevels` と同じ組だが、HTTP と応答の型への写しを通る。まとめる候補。段4でも残した）、境界テストの2つ目の規則（全体の `ArchitectureTest` に含まれないため、承認の範囲の外）、まとめる候補と書いたもの（段4で扱う）。
 
@@ -363,48 +364,25 @@
 ### NavigationService（メニューを組み立てる業務処理）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[DSL]** |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 無い | ◯ |   |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-1.2 | └ メニューが空 |   | ◯ |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-1.3 | └ まとまり1つと項目1つのメニュー |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |
-| IN | IN-1.4 | └ 項目1つのメニュー |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-1.5 | └ 平らな 1,000 項目のメニュー（半分は見えないテーブル） |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-2 | **[権限の解決]** |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 作業ロールはあるが、すべて NONE |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.2 | └ 作業ロールが無い |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-2.3 | └ 1つのテーブルが READ |   |   |   |   | ◯ |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2.4 | └ 2つのテーブルが READ。DSL を読んだ直後に、権限の写しが片方のテーブルの無い新しい DSL に差し替わる |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-2.5 | └ 解決が例外を投げる |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-3 | **[待ち合わせの口]** |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 点を記録する口 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |
-| IN | IN-3.2 | └ 本番の何もしない口 |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1 | **[メニュー]** |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 空の理由が NOT_CONFIGURED | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 項目が空で、空の理由が NOTHING_VISIBLE |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ 絞った木（まとまりの下に見える項目）で、空の理由が null |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-1.4 | └ 新しい写しで絞り、消えたテーブルの項目が落ちる |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-1.5 | └ 解決の例外をそのまま投げる |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-1.6 | └ 最後まで動き、テーブルの参照を持つ項目を返す |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-1.7 | └ 項目が1件 |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-1.8 | └ 項目が 500 件 |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-2 | **[呼び出し・待ち合わせ]** |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 待ち合わせの口で止まらない | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.2 | └ DSL を読んだ後の点で1回止まる |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-2.3 | └ DSL を読み直さない（1回だけ） |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-2.4 | └ DSL を1回、権限の写しを1回読み、解決（resolve）を呼ばない |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |
-| OU | OU-2.5 | └ DSL を1回読み、権限の写しも解決も呼ばない |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C09 | C10 | C11 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[DSL]** |   |   |   |   |
+| IN | IN-1.1 | └ 無い |   |   | ◯ |   |
+| IN | IN-1.2 | └ メニューが空 |   |   |   | ◯ |
+| IN | IN-1.4 | └ 項目1つのメニュー | ◯ |   |   |   |
+| IN | IN-1.5 | └ 平らな 1,000 項目のメニュー（半分は見えないテーブル） |   | ◯ |   |   |
+| IN | IN-2 | **[権限の解決]** |   |   |   |   |
+| IN | IN-2.3 | └ 1つのテーブルが READ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-3 | **[待ち合わせの口]** |   |   |   |   |
+| IN | IN-3.2 | └ 本番の何もしない口 | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[メニュー]** |   |   |   |   |
+| OU | OU-1.7 | └ 項目が1件 | ◯ |   |   |   |
+| OU | OU-1.8 | └ 項目が 500 件 |   | ◯ |   |   |
+| OU | OU-2 | **[呼び出し・待ち合わせ]** |   |   |   |   |
+| OU | OU-2.4 | └ DSL を1回、権限の写しを1回読み、解決（resolve）を呼ばない | ◯ | ◯ |   |   |
+| OU | OU-2.5 | └ DSL を1回読み、権限の写しも解決も呼ばない |   |   | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `NavigationServiceTest#notConfigured`（DSL が無い） [Unit]
-- C02: `NavigationServiceTest#notConfigured`（メニューが空） [Unit] — 1つのメソッドの2つの入力を列に分けた（待ち合わせの確かめは両方に共通）
-- C03: `NavigationServiceTest#nothingVisible`（すべて NONE） [Unit]
-- C04: `NavigationServiceTest#nothingVisible`（作業ロールが無い） [Unit]
-- C05: `NavigationServiceTest#filteredTree` [Unit]
-- C06: `NavigationServiceTest#dslReplacedDuringMenu` [Unit]
-- C07: `NavigationServiceTest#resolverFailure` [Unit]
-- C08: `NavigationServiceTest#productionBarrier` [Unit]
 - C09: `NavigationCallCountTest#menuWithOneItem` [Unit]
 - C10: `NavigationCallCountTest#menuWithThousandItems` [Unit]
 - C11: `NavigationCallCountTest#menuWithoutDsl` [Unit]
@@ -415,6 +393,8 @@
 - 重複候補: C09 と C10 は同じ OU（DSL と写しを1回ずつ）。C10 は項目の数によって回数が増えないことを見るのが目的で、C09 はその基準。C09 は C10 にまとめる候補。段4でも残した（まとめない）: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C05 と C08 は、同じ DSL と権限（1つの READ）で絞った木を見る。C08 は本番の何もしない口でも最後まで動くことを見る。C08 の木の確かめは C05 と重なる（まとめる候補）。段4でも残した（まとめない）: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。C08 は本番の何もしない口で最後まで動くことも見るため、C05 に含まれない。
 - 空の理由・絞った木は、表「メニューの API の応答の中身」の IT とも重なる（その表の変換メモを参照）。
+- 消した（3巡目 層の重なり）: C01〜C08（`NavigationServiceTest` の6メソッド・8列。クラスごと）と、それだけが ◯ を持っていた行 IN-1.3・IN-2.1・IN-2.2・IN-2.4・IN-2.5・IN-3.1・OU-1.1〜1.6・OU-2.1〜2.3 は、次の IT に含まれる。C01・C02（DSL が無い・メニューが空で NOT_CONFIGURED）と C04（作業ロールが無いで NOTHING_VISIBLE）は `NavigationApiIT.Menu#emptyReasons`（表「メニューの API の応答の中身」の C10〜C12）。C03（作業ロールはあるが、すべて NONE で NOTHING_VISIBLE）は `NavigationApiIT.Menu#changesApplyOnTheNextRequest`（同じ表の C07。主権限を NONE に変えた後の NOTHING_VISIBLE。調べの報告で挙がった `#emptyReasons` は作業ロールの無い場合だけを見るため、同じクラスのこのメソッドで確かめた）。C05（絞った木と空の理由が null）と C08（本番の何もしない口で最後まで動き、テーブルの参照を持つ項目を返す）は `NavigationApiIT.Menu#filteredTree`（同じ表の C01。本番の口で動く）。C06（DSL を読んだ直後に差し替わっても、古いメニューを新しい写しで絞り、読み直さない）は `NavigationDslSwapIT#menuWithRemovedTable`（表「メニューの API の失敗・DSL の差し替え・接続・記録」の C02。読んだ後の点で止めて差し替え、古い表示名のまま、消えたテーブルの項目が落ちる）。C07（解決の例外をそのまま投げる）は `NavigationFailureIT#unexpectedFailure`（同じ表の C01。500 INTERNAL_ERROR の共通の本文）。待ち合わせの口の点（OU-2.1・OU-2.2）はテスト用の止め口で、本番の口は何もしない。読んだ後の点で止まることは、`NavigationDslSwapIT` がその点で止めて差し替えることで確かめる。
+- 消した補助（3巡目 層の重なり）: `NavigationServiceTest` だけが使っていた `CountingResolver#withoutWorkRole` と `CountingDslProvider#replace`（testsupport）を消した。
 
 ### メニューの API（`GET /api/me/navigation`）の応答の中身
 

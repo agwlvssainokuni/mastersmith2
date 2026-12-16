@@ -14,10 +14,11 @@
  * limitations under the License.
  */
 //
-// 誤りの一覧のテスト（Intent 261004-role-menu の U6 の D26、AC3.1.5・AC3.1.12・AC3.1.13）。件数の警告に出たときに
-// フォーカス、無い値は「—」、path は点の形のまま、reason は画面の言語の文言で知らない値は汎用、サーバーの文言を出さない、
-// 横に動く表の領域にフォーカスと名前があることを確かめる。
-import { screen, waitFor } from '@testing-library/react'
+// 誤りの一覧のテスト（Intent 261004-role-menu の U6 の D26、AC3.1.5・AC3.1.12・AC3.1.13）。無い値は「—」、path は点の形の
+// まま、reason は画面の言語の文言で知らない値は汎用、サーバーの文言を出さない、横に動く表の領域にフォーカスと名前があることを
+// 確かめる。件数の警告に出たときのフォーカスは、画面のテスト（RoleTransferPage.test.tsx）に任せた（3巡目 層の重なりで、
+// ここから消した）。
+import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { TransferErrorItem } from './api/types'
@@ -36,14 +37,6 @@ async function renderList(errors: TransferErrorItem[] = ERRORS) {
 }
 
 describe('TransferErrorList', () => {
-  it('focuses the count alert when shown', async () => {
-    await renderList()
-    const alert = screen.getByTestId('roletransfer-errors-alert')
-    expect(alert).toHaveAttribute('role', 'alert')
-    expect(alert).toHaveTextContent('ファイルに誤りがあります（2 件）。')
-    await waitFor(() => expect(alert).toHaveFocus())
-  })
-
   it('shows line, column, dotted path and the localized reason, with a dash for missing values', async () => {
     await renderList()
     const [first, second] = screen.getAllByTestId('roletransfer-errors-row')

@@ -61,15 +61,6 @@ class InvitationCleanupJobTest {
     }
 
     @Test
-    @DisplayName("the cutoff is now minus the retention for both kinds of rows")
-    void cutoff() {
-        job.run();
-
-        verify(repository).deleteEndedBefore(NOW.minus(Duration.ofDays(90)), 1000);
-        verify(repository).deleteExpiredPendingBefore(NOW.minus(Duration.ofDays(90)), 1000);
-    }
-
-    @Test
     @DisplayName("a full batch repeats until a batch is below the limit and the total is logged as INFO")
     void repeatsFullBatches() {
         when(repository.deleteEndedBefore(any(), anyInt())).thenReturn(1000, 1000, 3);
@@ -87,15 +78,6 @@ class InvitationCleanupJobTest {
         }
         verify(repository, times(3)).deleteEndedBefore(any(), eq(1000));
         verify(repository, times(2)).deleteExpiredPendingBefore(any(), eq(1000));
-    }
-
-    @Test
-    @DisplayName("a batch exactly below the limit stops after one round")
-    void stopsBelowLimit() {
-        when(repository.deleteEndedBefore(any(), anyInt())).thenReturn(999);
-
-        assertThat(job.run()).isEqualTo(999);
-        verify(repository, times(1)).deleteEndedBefore(any(), anyInt());
     }
 
     @Test

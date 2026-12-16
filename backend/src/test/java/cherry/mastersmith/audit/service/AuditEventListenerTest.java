@@ -23,26 +23,21 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.spi.ILoggingEvent;
-import cherry.mastersmith.access.domain.AccessDeniedReason;
 import cherry.mastersmith.access.domain.AccessEventType;
 import cherry.mastersmith.access.domain.AdminAccessDeniedEvent;
 import cherry.mastersmith.audit.domain.AuditEvent;
 import cherry.mastersmith.audit.domain.AuditEventFactory;
 import cherry.mastersmith.audit.domain.AuditEventType;
 import cherry.mastersmith.audit.domain.AuditFailureReason;
-import cherry.mastersmith.audit.domain.AuditResult;
 import cherry.mastersmith.auth.domain.AuthenticationEvent;
 import cherry.mastersmith.auth.domain.AuthenticationEventType;
 import cherry.mastersmith.auth.domain.ClientInfo;
 import cherry.mastersmith.auth.domain.LoginFailureReason;
-import cherry.mastersmith.businessdata.domain.AuditDetailBuilder;
 import cherry.mastersmith.businessdata.domain.BusinessDataAuditReason;
 import cherry.mastersmith.businessdata.domain.BusinessDataAuditResult;
 import cherry.mastersmith.businessdata.domain.BusinessDataChangedEvent;
@@ -57,20 +52,9 @@ import cherry.mastersmith.group.domain.GroupAuditDetail;
 import cherry.mastersmith.group.domain.GroupAuditEvent;
 import cherry.mastersmith.group.domain.GroupAuditFailure;
 import cherry.mastersmith.group.domain.GroupOperation;
-import cherry.mastersmith.invitation.domain.InvitationCancelledEvent;
-import cherry.mastersmith.invitation.domain.InvitationIssuedEvent;
-import cherry.mastersmith.invitation.domain.InvitationResentEvent;
-import cherry.mastersmith.invitation.domain.LinkRejection;
-import cherry.mastersmith.invitation.domain.RegistrationCompletedEvent;
-import cherry.mastersmith.invitation.domain.RegistrationFailedEvent;
 import cherry.mastersmith.role.domain.RoleAuditDetail;
 import cherry.mastersmith.role.domain.RoleAuditEvent;
-import cherry.mastersmith.role.domain.RoleAuditFailure;
 import cherry.mastersmith.role.domain.RoleOperation;
-import cherry.mastersmith.user.domain.InitialAdminCreatedEvent;
-import cherry.mastersmith.user.domain.InitialAdminRescueCondition;
-import cherry.mastersmith.user.domain.InitialAdminRescuedEvent;
-import cherry.mastersmith.user.domain.PasswordChangeFailureReason;
 import cherry.mastersmith.user.domain.PasswordChangedEvent;
 import cherry.mastersmith.useradmin.domain.AdminOperation;
 import cherry.mastersmith.useradmin.domain.UserAdminAuditEvent;
@@ -78,10 +62,8 @@ import cherry.mastersmith.useradmin.domain.UserAdminAuditFailure;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -104,6 +86,11 @@ import org.springframework.transaction.event.TransactionalEventListener;
  * <p>2巡目 段4（2026-12-16、依頼者の決定）で、組み立てに失敗したときの ERROR を種類と例外のクラスの名前だけにしたため、出来事の種類
  * ごとに分かれていた組み立ての失敗の確かめ（出来事が無い・写し取りが受け付けない形）を、受け取りの口を引数の組にした組
  * {@link BuildFailure} の2つの表に書き換え、組 {@code GroupAndRole} を無くした。
+ *
+ * <p>3巡目（層の重なり）で、結合テスト（{@code AuditAuthenticationEventsIT}・{@code AuditWriteFailureIT}・
+ * {@code PasswordChangedAuditIT}・{@code InvitationAuditWriteFailureIT}・{@code UserAdminAuditWriteFailureIT}・
+ * {@code GroupAuditWriteFailureIT}・{@code RoleAuditWriteFailureIT}・{@code BusinessDataWriteAuditIT}・{@code InitialAdminRescueIT}）が
+ * 同じ入力と結果を確かめる、記録1回と書き込みの失敗の ERROR の確かめを消した。
  */
 class AuditEventListenerTest {
 
@@ -146,126 +133,6 @@ class AuditEventListenerTest {
                 CLIENT);
     }
 
-    private static AdminAccessDeniedEvent accessDenied() {
-        return AdminAccessDeniedEvent.of(OCCURRED_AT, AccessDeniedReason.NOT_ADMIN, EMAIL, "/api/admin/check", CLIENT);
-    }
-
-    private AuditEvent captureRecorded() {
-        ArgumentCaptor<AuditEvent> captor = ArgumentCaptor.forClass(AuditEvent.class);
-        verify(recorder, times(1)).record(captor.capture());
-        return captor.getValue();
-    }
-
-    @Test
-    @DisplayName("an authentication event is appended exactly once")
-    void authenticationEventIsAppendedOnce() {
-        elapsedMillis(1);
-
-        listener().onAuthenticationEvent(loginFailed());
-
-        AuditEvent recorded = captureRecorded();
-        assertThat(recorded.getEventType()).isEqualTo(AuditEventType.LOGIN_FAILED);
-        assertThat(recorded.getResult()).isEqualTo(AuditResult.FAILURE);
-        assertThat(recorded.getFailureReason()).isEqualTo(AuditFailureReason.PASSWORD_MISMATCH);
-        assertThat(recorded.getEnteredEmail()).isEqualTo(EMAIL);
-        assertThat(recorded.getRequestPath()).isNull();
-    }
-
-    @Test
-    @DisplayName("an access denied event is appended exactly once with its request path")
-    void accessDeniedEventIsAppendedOnce() {
-        elapsedMillis(1);
-
-        listener().onAdminAccessDeniedEvent(accessDenied());
-
-        AuditEvent recorded = captureRecorded();
-        assertThat(recorded.getEventType()).isEqualTo(AuditEventType.ACCESS_DENIED);
-        assertThat(recorded.getFailureReason()).isEqualTo(AuditFailureReason.NOT_ADMIN);
-        assertThat(recorded.getRequestPath()).isEqualTo("/api/admin/check");
-    }
-
-    @Test
-    @DisplayName("a failing append never reaches the caller and is never retried")
-    void failingAppendIsContainedAndNotRetried() {
-        elapsedMillis(1);
-        doThrow(new IllegalStateException("追記に失敗しました")).when(recorder).record(any(AuditEvent.class));
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            assertThatCode(() -> listener().onAuthenticationEvent(loginFailed()))
-                    .doesNotThrowAnyException();
-            assertThatCode(() -> listener().onAdminAccessDeniedEvent(accessDenied()))
-                    .doesNotThrowAnyException();
-
-            assertThat(logs.list())
-                    .hasSize(2)
-                    .allSatisfy(event -> assertThat(event.getLevel()).isEqualTo(Level.ERROR));
-        }
-        verify(recorder, times(2)).record(any(AuditEvent.class));
-    }
-
-    @Test
-    @DisplayName("the error log carries every field that was to be recorded, including the email address")
-    void errorLogCarriesEveryField() {
-        elapsedMillis(1);
-        doThrow(new IllegalStateException("追記に失敗しました")).when(recorder).record(any(AuditEvent.class));
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            listener().onAdminAccessDeniedEvent(accessDenied());
-
-            assertThat(logs.list()).hasSize(1);
-            Map<String, String> fields = keyValues(logs.list().getFirst());
-            assertThat(fields)
-                    .containsEntry("auditEventType", "ACCESS_DENIED")
-                    .containsEntry("result", "FAILURE")
-                    .containsEntry("occurredAt", OCCURRED_AT.toString())
-                    .containsEntry("enteredEmail", EMAIL)
-                    .containsEntry("failureReason", "NOT_ADMIN")
-                    .containsEntry("sourceIp", "192.0.2.10")
-                    .containsEntry("userAgent", "Mozilla/5.0")
-                    .containsEntry("requestPath", "/api/admin/check")
-                    .containsEntry("auditTraceId", "trace-0001")
-                    .containsEntry("exceptionType", "java.lang.IllegalStateException");
-        }
-    }
-
-    @Test
-    @DisplayName("the error message is fixed and never reuses the message of the exception")
-    void errorMessageIsFixed() {
-        elapsedMillis(1);
-        doThrow(new IllegalStateException("INSERT INTO audit_events VALUES ('秘密の値')"))
-                .when(recorder)
-                .record(any(AuditEvent.class));
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            listener().onAuthenticationEvent(loginFailed());
-
-            ILoggingEvent error = logs.list().getFirst();
-            assertThat(error.getMessage()).isEqualTo(AuditEventListener.FAILURE_MESSAGE);
-            assertThat(error.getFormattedMessage()).doesNotContain("秘密の値");
-            assertThat(error.getThrowableProxy()).isNotNull();
-        }
-    }
-
-    @Test
-    @DisplayName("the fixed message and the key values never carry a password or a token value")
-    void logsCarryNoSecret() {
-        String password = "正しいパスワード-1234";
-        String token = "eyJhbGciOiJIUzI1NiJ9.payload.signature";
-        elapsedMillis(1);
-        doThrow(new IllegalStateException(password + " " + token))
-                .when(recorder)
-                .record(any(AuditEvent.class));
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            listener().onAuthenticationEvent(loginFailed());
-
-            String rendered = logs.list().stream()
-                    .map(event -> event.getFormattedMessage() + " " + keyValues(event))
-                    .collect(Collectors.joining("\n"));
-            assertThat(rendered).doesNotContain(password).doesNotContain(token).doesNotContain("$2a$");
-        }
-    }
-
     @Test
     @DisplayName("a write slower than the threshold logs one warning while a fast write logs none")
     void slowWriteIsWarnedOnce() {
@@ -289,83 +156,9 @@ class AuditEventListenerTest {
         }
     }
 
-    @Test
-    @DisplayName("a successful append writes nothing to the application log")
-    void successfulAppendIsNotLogged() {
-        elapsedMillis(1);
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            listener().onAuthenticationEvent(loginFailed());
-            listener().onAdminAccessDeniedEvent(accessDenied());
-
-            assertThat(logs.list()).isEmpty();
-        }
-    }
-
     private static PasswordChangedEvent passwordChanged() {
         return PasswordChangedEvent.succeeded(
                 21, OCCURRED_AT, new RequestOrigin("192.0.2.30", "Mozilla/5.0", "trace-0030"));
-    }
-
-    private static PasswordChangedEvent passwordMismatch() {
-        return PasswordChangedEvent.failed(
-                21,
-                PasswordChangeFailureReason.CURRENT_PASSWORD_MISMATCH,
-                OCCURRED_AT,
-                new RequestOrigin("192.0.2.30", "Mozilla/5.0", "trace-0030"));
-    }
-
-    @Test
-    @DisplayName("a password change event is appended exactly once with the user as actor and target")
-    void passwordChangedEventIsAppendedOnce() {
-        elapsedMillis(1);
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            listener().onPasswordChangedEvent(passwordMismatch());
-
-            assertThat(logs.list()).isEmpty();
-        }
-        AuditEvent recorded = captureRecorded();
-        assertThat(recorded.getEventType()).isEqualTo(AuditEventType.PASSWORD_CHANGED);
-        assertThat(recorded.getResult()).isEqualTo(AuditResult.FAILURE);
-        assertThat(recorded.getFailureReason()).isEqualTo(AuditFailureReason.CURRENT_PASSWORD_MISMATCH);
-        assertThat(recorded.getActorUserId()).isEqualTo(21L);
-        assertThat(recorded.getTargetUserId()).isEqualTo(21L);
-    }
-
-    @Test
-    @DisplayName("a failing append of a password change logs one error with the target fields and no email or password")
-    void passwordChangedFailureLogsTargets() {
-        String password = "正しいパスワード-1234";
-        elapsedMillis(1);
-        doThrow(new IllegalStateException(password)).when(recorder).record(any(AuditEvent.class));
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            assertThatCode(() -> listener().onPasswordChangedEvent(passwordChanged()))
-                    .doesNotThrowAnyException();
-
-            assertThat(logs.list()).hasSize(1);
-            ILoggingEvent error = logs.list().getFirst();
-            assertThat(error.getLevel()).isEqualTo(Level.ERROR);
-            assertThat(error.getMessage()).isEqualTo(AuditEventListener.FAILURE_MESSAGE);
-            Map<String, String> fields = keyValues(error);
-            assertThat(fields)
-                    .containsEntry("auditEventType", "PASSWORD_CHANGED")
-                    .containsEntry("result", "SUCCESS")
-                    .containsEntry("actorUserId", "21")
-                    .containsEntry("targetUserId", "21")
-                    .containsEntry("targetInvitationId", "null")
-                    .containsEntry("enteredEmail", "null")
-                    .containsEntry("sourceIp", "192.0.2.30")
-                    .containsEntry("auditTraceId", "trace-0030")
-                    .doesNotContainKeys("dslHash", "dslSource", "rejectionKind");
-            assertThat(fields.keySet())
-                    .noneMatch(key -> key.toLowerCase(java.util.Locale.ROOT).contains("password"));
-            assertThat(error.getFormattedMessage() + " " + fields)
-                    .doesNotContain(password)
-                    .doesNotContain("@");
-        }
-        verify(recorder, times(1)).record(any(AuditEvent.class));
     }
 
     @Test
@@ -395,196 +188,6 @@ class AuditEventListenerTest {
             assertThat(keyValues(logs.list().getFirst()))
                     .doesNotContainKeys("targetUserId", "targetInvitationId", "actorUserId");
         }
-    }
-
-    private static final RequestOrigin INVITE_ORIGIN = new RequestOrigin("192.0.2.50", "Agent/2", "trace-0050");
-
-    @Test
-    @DisplayName("each of the five invitation events is appended exactly once with its type")
-    void invitationEventsAreAppended() {
-        when(nanoTime.getAsLong()).thenReturn(0L);
-        AuditEventListener listener = listener();
-
-        listener.onInvitationIssuedEvent(InvitationIssuedEvent.of(5, 9, OCCURRED_AT, INVITE_ORIGIN));
-        listener.onInvitationResentEvent(InvitationResentEvent.of(5, 9, OCCURRED_AT, INVITE_ORIGIN));
-        listener.onInvitationCancelledEvent(InvitationCancelledEvent.of(5, 9, OCCURRED_AT, INVITE_ORIGIN));
-        listener.onRegistrationCompletedEvent(RegistrationCompletedEvent.of(5, 31, OCCURRED_AT, INVITE_ORIGIN));
-        listener.onRegistrationFailedEvent(
-                RegistrationFailedEvent.of(5L, LinkRejection.INVITATION_EXPIRED, OCCURRED_AT, INVITE_ORIGIN));
-
-        ArgumentCaptor<AuditEvent> captor = ArgumentCaptor.forClass(AuditEvent.class);
-        verify(recorder, times(5)).record(captor.capture());
-        assertThat(captor.getAllValues())
-                .extracting(AuditEvent::getEventType)
-                .containsExactly(
-                        AuditEventType.INVITATION_ISSUED,
-                        AuditEventType.INVITATION_RESENT,
-                        AuditEventType.INVITATION_CANCELLED,
-                        AuditEventType.REGISTRATION_COMPLETED,
-                        AuditEventType.REGISTRATION_FAILED);
-        assertThat(captor.getAllValues())
-                .allSatisfy(audit -> assertThat(audit.getTargetInvitationId()).isEqualTo(5L));
-    }
-
-    @Test
-    @DisplayName("a failing append of an invitation event logs one error with the actor and the targets only")
-    void invitationFailureLogsTargets() {
-        elapsedMillis(1);
-        doThrow(new IllegalStateException("追記に失敗しました")).when(recorder).record(any(AuditEvent.class));
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            assertThatCode(() -> listener()
-                            .onInvitationIssuedEvent(InvitationIssuedEvent.of(5, 9, OCCURRED_AT, INVITE_ORIGIN)))
-                    .doesNotThrowAnyException();
-
-            assertThat(logs.list()).singleElement().satisfies(error -> {
-                assertThat(error.getLevel()).isEqualTo(Level.ERROR);
-                assertThat(keyValues(error))
-                        .containsEntry("auditEventType", "INVITATION_ISSUED")
-                        .containsEntry("result", "SUCCESS")
-                        .containsEntry("actorUserId", "9")
-                        .containsEntry("targetUserId", "null")
-                        .containsEntry("targetInvitationId", "5")
-                        .containsEntry("enteredEmail", "null")
-                        .doesNotContainKeys("dslHash", "dslSource", "rejectionKind");
-                assertThat(error.getFormattedMessage() + keyValues(error))
-                        .doesNotContain("@")
-                        .doesNotContain("token");
-            });
-        }
-    }
-
-    @Test
-    @DisplayName("a failing append of a failed registration logs the reason and the found invitation")
-    void registrationFailureLogsReason() {
-        elapsedMillis(1);
-        doThrow(new IllegalStateException("追記に失敗しました")).when(recorder).record(any(AuditEvent.class));
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            listener()
-                    .onRegistrationFailedEvent(RegistrationFailedEvent.of(
-                            5L, LinkRejection.EMAIL_ALREADY_REGISTERED, OCCURRED_AT, INVITE_ORIGIN));
-            listener().onRegistrationCompletedEvent(RegistrationCompletedEvent.of(6, 31, OCCURRED_AT, INVITE_ORIGIN));
-
-            assertThat(logs.list()).hasSize(2);
-            assertThat(keyValues(logs.list().get(0)))
-                    .containsEntry("auditEventType", "REGISTRATION_FAILED")
-                    .containsEntry("result", "FAILURE")
-                    .containsEntry("failureReason", "EMAIL_ALREADY_REGISTERED")
-                    .containsEntry("targetInvitationId", "5")
-                    .doesNotContainKey("actorUserId");
-            assertThat(keyValues(logs.list().get(1)))
-                    .containsEntry("auditEventType", "REGISTRATION_COMPLETED")
-                    .containsEntry("targetUserId", "31")
-                    .containsEntry("targetInvitationId", "6");
-        }
-    }
-
-    @Test
-    @DisplayName("a user admin event is appended exactly once with the actor, the target and the reason (U3 B4)")
-    void userAdminEventIsAppendedOnce() {
-        elapsedMillis(1);
-        UserAdminAuditEvent event = UserAdminAuditEvent.failed(
-                AdminOperation.SUSPEND,
-                3,
-                44,
-                UserAdminAuditFailure.LAST_ACTIVE_ADMIN,
-                OCCURRED_AT,
-                new RequestOrigin("192.0.2.60", "Agent/60", "trace-0060"));
-
-        listener().onUserAdminAuditEvent(event);
-
-        AuditEvent recorded = captureRecorded();
-        assertThat(recorded.getEventType()).isEqualTo(AuditEventType.USER_SUSPENDED);
-        assertThat(recorded.getResult()).isEqualTo(AuditResult.FAILURE);
-        assertThat(recorded.getFailureReason()).isEqualTo(AuditFailureReason.LAST_ACTIVE_ADMIN);
-        assertThat(recorded.getActorUserId()).isEqualTo(3L);
-        assertThat(recorded.getTargetUserId()).isEqualTo(44L);
-        assertThat(recorded.getEnteredEmail()).isNull();
-    }
-
-    @Test
-    @DisplayName(
-            "a failing append of a user admin event is contained and logs the actor and target without email (U3 B4)")
-    void userAdminEventFailureIsContained() {
-        elapsedMillis(1);
-        doThrow(new IllegalStateException("追記に失敗しました")).when(recorder).record(any(AuditEvent.class));
-        UserAdminAuditEvent event = UserAdminAuditEvent.succeeded(
-                AdminOperation.GRANT_ADMIN, 3, 44, OCCURRED_AT, new RequestOrigin("192.0.2.60", null, null));
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            assertThatCode(() -> listener().onUserAdminAuditEvent(event)).doesNotThrowAnyException();
-
-            assertThat(logs.list())
-                    .singleElement()
-                    .satisfies(logged -> assertThat(logged.getLevel()).isEqualTo(Level.ERROR));
-            Map<String, String> fields = keyValues(logs.list().getFirst());
-            assertThat(fields)
-                    .containsEntry("auditEventType", "USER_ADMIN_GRANTED")
-                    .containsEntry("actorUserId", "3")
-                    .containsEntry("targetUserId", "44")
-                    .containsEntry("enteredEmail", "null");
-        }
-    }
-
-    // ---- 初期管理者の作成と救済（Intent 261004-safety-carryover の FR1.5・FR1.8） ----
-
-    @Test
-    @DisplayName("an initial admin creation and a rescue are each appended exactly once as startup rows")
-    void initialAdminEventsAreAppended() {
-        when(nanoTime.getAsLong()).thenReturn(0L, 1_000_000L, 0L, 1_000_000L);
-        AuditEventListener listener = listener();
-
-        listener.onInitialAdminCreated(new InitialAdminCreatedEvent(11L, OCCURRED_AT));
-        listener.onInitialAdminRescued(new InitialAdminRescuedEvent(
-                12L, Set.of(InitialAdminRescueCondition.NO_ADMIN, InitialAdminRescueCondition.SUSPENDED), OCCURRED_AT));
-
-        ArgumentCaptor<AuditEvent> captor = ArgumentCaptor.forClass(AuditEvent.class);
-        verify(recorder, times(2)).record(captor.capture());
-        AuditEvent created = captor.getAllValues().get(0);
-        AuditEvent rescued = captor.getAllValues().get(1);
-        assertThat(created.getEventType()).isEqualTo(AuditEventType.INITIAL_ADMIN_CREATED);
-        assertThat(created.getTargetUserId()).isEqualTo(11L);
-        assertThat(created.getSourceIp()).isEqualTo("system");
-        assertThat(created.getRejectionKind()).isNull();
-        assertThat(rescued.getEventType()).isEqualTo(AuditEventType.INITIAL_ADMIN_RESCUED);
-        assertThat(rescued.getResult()).isEqualTo(AuditResult.SUCCESS);
-        assertThat(rescued.getTargetUserId()).isEqualTo(12L);
-        assertThat(rescued.getActorUserId()).isNull();
-        assertThat(rescued.getRejectionKind()).isEqualTo("SUSPENDED+NO_ADMIN");
-    }
-
-    @Test
-    @DisplayName("a failing append of an initial admin event logs one error each and never reaches the caller")
-    void initialAdminFailureIsContained() {
-        when(nanoTime.getAsLong()).thenReturn(0L);
-        doThrow(new IllegalStateException("追記に失敗しました")).when(recorder).record(any(AuditEvent.class));
-
-        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-            AuditEventListener listener = listener();
-            assertThatCode(() -> {
-                        listener.onInitialAdminCreated(new InitialAdminCreatedEvent(11L, OCCURRED_AT));
-                        listener.onInitialAdminRescued(new InitialAdminRescuedEvent(
-                                12L, Set.of(InitialAdminRescueCondition.PASSWORD), OCCURRED_AT));
-                    })
-                    .doesNotThrowAnyException();
-
-            assertThat(logs.list()).hasSize(2).allSatisfy(logged -> {
-                assertThat(logged.getLevel()).isEqualTo(Level.ERROR);
-                assertThat(logged.getFormattedMessage()).isEqualTo(AuditEventListener.FAILURE_MESSAGE);
-                assertThat(keyValues(logged))
-                        .containsEntry("sourceIp", "system")
-                        .containsEntry("enteredEmail", "null")
-                        .doesNotContainKey("actorUserId");
-            });
-            assertThat(keyValues(logs.list().get(0)))
-                    .containsEntry("auditEventType", "INITIAL_ADMIN_CREATED")
-                    .containsEntry("targetUserId", "11");
-            assertThat(keyValues(logs.list().get(1)))
-                    .containsEntry("auditEventType", "INITIAL_ADMIN_RESCUED")
-                    .containsEntry("targetUserId", "12");
-        }
-        verify(recorder, times(2)).record(any(AuditEvent.class));
     }
 
     /** 受け手の宣言を確かめるメソッドの一覧（メソッドの名前と出来事の型）。 */
@@ -663,59 +266,6 @@ class AuditEventListenerTest {
         static final RequestOrigin ORIGIN = new RequestOrigin("192.0.2.95", "Mozilla/5.0", "trace-0095");
 
         @Test
-        @DisplayName("a group event is appended exactly once with its type, result, reason and targets")
-        void appendedOnce() {
-            timedListener()
-                    .onGroupAuditEvent(GroupAuditEvent.failed(
-                            GroupOperation.RENAME,
-                            1L,
-                            70L,
-                            null,
-                            GroupAuditFailure.GROUP_NAME_DUPLICATE,
-                            new GroupAuditDetail.Rename("Sales", "総務部"),
-                            NOW,
-                            ORIGIN));
-
-            AuditEvent recorded = captureRecorded();
-            assertThat(recorded.getEventType()).isEqualTo(AuditEventType.GROUP_RENAMED);
-            assertThat(recorded.getResult()).isEqualTo(AuditResult.FAILURE);
-            assertThat(recorded.getFailureReason()).isEqualTo(AuditFailureReason.GROUP_NAME_DUPLICATE);
-            assertThat(recorded.getTargetGroupId()).isEqualTo(70L);
-            assertThat(recorded.getDetail()).isEqualTo("{\"before\":\"Sales\",\"after\":\"総務部\"}");
-        }
-
-        @Test
-        @DisplayName("a write failure is absorbed and logged once with the group target and the detail")
-        void writeFailureCarriesGroupFields() {
-            doThrow(new IllegalStateException("write failed")).when(recorder).record(any());
-
-            try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-                assertThatCode(() -> timedListener()
-                                .onGroupAuditEvent(GroupAuditEvent.succeeded(
-                                        GroupOperation.ADD_MEMBER,
-                                        1L,
-                                        70L,
-                                        80L,
-                                        new GroupAuditDetail.Membership("営業部"),
-                                        NOW,
-                                        ORIGIN)))
-                        .doesNotThrowAnyException();
-
-                assertThat(logs.list()).singleElement().satisfies(error -> {
-                    assertThat(error.getLevel()).isEqualTo(Level.ERROR);
-                    assertThat(keyValueObjects(error))
-                            .containsEntry("auditEventType", AuditEventType.GROUP_MEMBER_ADDED)
-                            .containsEntry("result", AuditResult.SUCCESS)
-                            .containsEntry("actorUserId", 1L)
-                            .containsEntry("targetUserId", 80L)
-                            .containsEntry("targetGroupId", 70L)
-                            .containsEntry("detail", "{\"groupName\":\"営業部\"}")
-                            .doesNotContainKey("targetRoleId");
-                });
-            }
-        }
-
-        @Test
         @DisplayName("the failure log leaves out the group target and detail when they are empty")
         void emptyGroupFieldsAreLeftOut() {
             doThrow(new IllegalStateException("write failed")).when(recorder).record(any());
@@ -742,111 +292,15 @@ class AuditEventListenerTest {
         }
     }
 
-    /** ロールの操作の出来事の受け取り（BR11.1・BR11.2、NFR3.5、計画の D-10、group の B3 からの引き継ぎ）。 */
-    @Nested
-    class Role {
+    /**
+     * ロールの操作の出来事の値（組み立ての失敗の表 {@link BuildFailure} が使う）。3巡目（層の重なり）で、この組のテスト（記録1回と書き込みの
+     * 失敗）を消したため、テストの組ではなく値の置き場にした。
+     */
+    private static final class Role {
 
         static final Instant NOW = Instant.parse("2026-10-08T10:30:00Z");
 
         static final RequestOrigin ORIGIN = new RequestOrigin("192.0.2.96", "Mozilla/5.0", "trace-0096");
-
-        @Test
-        @DisplayName("a role event is appended exactly once with its type, result, reason, role and detail")
-        void appendedOnce() {
-            timedListener()
-                    .onRoleAuditEvent(RoleAuditEvent.failed(
-                            RoleOperation.RENAME,
-                            1L,
-                            50L,
-                            RoleAuditFailure.ROLE_NAME_DUPLICATE,
-                            new RoleAuditDetail.Rename("Sales", "営業"),
-                            NOW,
-                            ORIGIN));
-
-            AuditEvent recorded = captureRecorded();
-            assertThat(recorded.getEventType()).isEqualTo(AuditEventType.ROLE_RENAMED);
-            assertThat(recorded.getResult()).isEqualTo(AuditResult.FAILURE);
-            assertThat(recorded.getFailureReason()).isEqualTo(AuditFailureReason.ROLE_NAME_DUPLICATE);
-            assertThat(recorded.getTargetRoleId()).isEqualTo(50L);
-            assertThat(recorded.getDetail()).isEqualTo("{\"before\":\"Sales\",\"after\":\"営業\"}");
-        }
-
-        @Test
-        @DisplayName("a write failure is absorbed and logged once with the role target and the detail")
-        void writeFailureCarriesRoleFields() {
-            doThrow(new IllegalStateException("write failed")).when(recorder).record(any());
-
-            try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-                assertThatCode(() -> timedListener()
-                                .onRoleAuditEvent(RoleAuditEvent.succeeded(
-                                        RoleOperation.CREATE, 1L, 50L, new RoleAuditDetail.Name("営業"), NOW, ORIGIN)))
-                        .doesNotThrowAnyException();
-
-                assertThat(logs.list()).singleElement().satisfies(error -> {
-                    assertThat(error.getLevel()).isEqualTo(Level.ERROR);
-                    assertThat(keyValueObjects(error))
-                            .containsEntry("auditEventType", AuditEventType.ROLE_CREATED)
-                            .containsEntry("result", AuditResult.SUCCESS)
-                            .containsEntry("actorUserId", 1L)
-                            .containsEntry("targetRoleId", 50L)
-                            .containsEntry("detail", "{\"name\":\"営業\"}")
-                            .doesNotContainKeys("targetGroupId", "targetUserId");
-                });
-            }
-        }
-
-        @Test
-        @DisplayName("a write failure of a work role switch is logged once with the user target and the switch detail")
-        void writeFailureOfASwitchCarriesTheUser() {
-            doThrow(new IllegalStateException("write failed")).when(recorder).record(any());
-
-            try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-                assertThatCode(() -> timedListener()
-                                .onRoleAuditEvent(RoleAuditEvent.succeeded(
-                                        RoleOperation.SWITCH_WORK_ROLE,
-                                        8L,
-                                        50L,
-                                        8L,
-                                        null,
-                                        new RoleAuditDetail.WorkRoleSwitch(null, null, "営業", null),
-                                        NOW,
-                                        ORIGIN)))
-                        .doesNotThrowAnyException();
-
-                assertThat(logs.list()).singleElement().satisfies(error -> {
-                    assertThat(error.getLevel()).isEqualTo(Level.ERROR);
-                    assertThat(keyValueObjects(error))
-                            .containsEntry("auditEventType", AuditEventType.WORK_ROLE_SWITCHED)
-                            .containsEntry("actorUserId", 8L)
-                            .containsEntry("targetUserId", 8L)
-                            .containsEntry("targetRoleId", 50L)
-                            .doesNotContainKey("targetGroupId");
-                    assertThat((String) keyValueObjects(error).get("detail")).contains("\"toRoleName\":\"営業\"");
-                });
-            }
-        }
-
-        @Test
-        @DisplayName("an assignment to a group is appended with the group target and no user target")
-        void groupAssignmentAppended() {
-            timedListener()
-                    .onRoleAuditEvent(RoleAuditEvent.failed(
-                            RoleOperation.ASSIGN,
-                            1L,
-                            50L,
-                            null,
-                            70L,
-                            RoleAuditFailure.GROUP_NOT_FOUND,
-                            new RoleAuditDetail.Assignment("営業", null),
-                            NOW,
-                            ORIGIN));
-
-            AuditEvent recorded = captureRecorded();
-            assertThat(recorded.getEventType()).isEqualTo(AuditEventType.ROLE_ASSIGNED);
-            assertThat(recorded.getFailureReason()).isEqualTo(AuditFailureReason.GROUP_NOT_FOUND);
-            assertThat(recorded.getTargetGroupId()).isEqualTo(70L);
-            assertThat(recorded.getTargetUserId()).isNull();
-        }
     }
 
     /** 業務データの操作の出来事の受け取り（Intent 261016-business-data-views の U2、BR11.1・BR11.5・BR11.6、NFR8.4）。値はすべて架空。 */
@@ -860,32 +314,6 @@ class AuditEventListenerTest {
         static final WriteOrigin ORIGIN =
                 new WriteOrigin("192.0.2.41", "Mozilla/5.0", "/api/tables/rows", "trace-0041");
 
-        private static BusinessDataChangedEvent event(BusinessDataAuditReason reason) {
-            return BusinessDataChangedEvent.of(
-                    3L,
-                    7L,
-                    "sample",
-                    "item",
-                    WriteOperation.UPDATE,
-                    reason,
-                    AuditDetailBuilder.build(Map.of("id", KEY_VALUE)),
-                    NOW,
-                    ORIGIN);
-        }
-
-        @Test
-        @DisplayName("a business data event is appended exactly once with its columns and detail")
-        void appendedOnce() {
-            timedListener().onBusinessDataChanged(event(BusinessDataAuditReason.BUSINESS_DUPLICATE_VALUE));
-
-            AuditEvent recorded = captureRecorded();
-            assertThat(recorded.getEventType()).isEqualTo(AuditEventType.BUSINESS_ROW_UPDATED);
-            assertThat(recorded.getResult()).isEqualTo(AuditResult.FAILURE);
-            assertThat(recorded.getFailureReason()).isEqualTo(AuditFailureReason.BUSINESS_DUPLICATE_VALUE);
-            assertThat(recorded.getTargetTable()).isEqualTo("item");
-            assertThat(recorded.getDetail()).contains(KEY_VALUE);
-        }
-
         @Test
         @DisplayName("every business data reason maps to an audit reason")
         void mappingIsComplete() {
@@ -895,37 +323,6 @@ class AuditEventListenerTest {
                         .isNotNull();
             }
             assertThat(AuditEventFactory.businessDataFailureReasonOf(null)).isNull();
-        }
-
-        @Test
-        @DisplayName("a write failure logs once without the detail, the key values or the cause")
-        void writeFailureHidesTheKey() {
-            doThrow(new IllegalStateException("書き込みに失敗 " + KEY_VALUE))
-                    .when(recorder)
-                    .record(any());
-
-            try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
-                assertThatCode(() -> timedListener().onBusinessDataChanged(event(null)))
-                        .doesNotThrowAnyException();
-
-                assertThat(logs.list()).singleElement().satisfies(error -> {
-                    assertThat(error.getLevel()).isEqualTo(Level.ERROR);
-                    assertThat(error.getThrowableProxy()).as("原因を載せない").isNull();
-                    assertThat(keyValueObjects(error))
-                            .containsEntry("auditEventType", AuditEventType.BUSINESS_ROW_UPDATED)
-                            .containsEntry("result", AuditResult.SUCCESS)
-                            .containsEntry("actorUserId", 3L)
-                            .containsEntry("targetSchema", "sample")
-                            .containsEntry("targetTable", "item")
-                            .containsEntry("workRoleId", 7L)
-                            .containsEntry("keyColumnCount", 1)
-                            .containsEntry("keyTruncated", false)
-                            .containsEntry("exceptionType", IllegalStateException.class.getName())
-                            .doesNotContainKey("detail");
-                    assertThat(error.getFormattedMessage() + keyValueObjects(error))
-                            .doesNotContain(KEY_VALUE);
-                });
-            }
         }
     }
 

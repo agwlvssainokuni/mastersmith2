@@ -24,7 +24,6 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import cherry.mastersmith.common.testsupport.RecordingTransactionManager;
-import cherry.mastersmith.group.service.DeletionDecision;
 import cherry.mastersmith.role.repository.AssignmentCount;
 import cherry.mastersmith.role.repository.RoleAssignmentRepository;
 import java.util.List;
@@ -61,25 +60,5 @@ class RoleGroupDeletionGuardTest {
         assertThat(guard.assignedRoleCounts(Set.of())).isEmpty();
         verifyNoInteractions(assignments);
         assertThatThrownBy(() -> guard.assignedRoleCounts(null)).isInstanceOf(NullPointerException.class);
-    }
-
-    @Test
-    @DisplayName("a group without assigned roles may be deleted")
-    void allowed() {
-        when(assignments.countByGroups(any())).thenReturn(List.of());
-
-        DeletionDecision decision = guard.canDelete(7L);
-
-        assertThat(decision).isEqualTo(new DeletionDecision.Allowed());
-        assertThat(decision.assignedRoles()).isZero();
-    }
-
-    @Test
-    @DisplayName("a group with assigned roles is blocked with the same count as assignedRoleCounts")
-    void blocked() {
-        when(assignments.countByGroups(any())).thenReturn(List.of(new AssignmentCount(7L, 2L)));
-
-        assertThat(guard.canDelete(7L)).isEqualTo(new DeletionDecision.Blocked(2));
-        assertThat(guard.assignedRoleCounts(Set.of(7L))).containsEntry(7L, 2);
     }
 }

@@ -26,7 +26,6 @@
 | `backend/src/test/java/cherry/mastersmith/auth/service/FailureResetPortIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/InitialAdminRescueListenerTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/LockAdministrationServiceTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/auth/service/LoginCommandTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/LoginConcurrencyIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/LoginServiceTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/LogoutServiceTest.java` | [Unit] |
@@ -60,36 +59,36 @@
 2. LockPolicy（ログインの失敗の数とロックの判定）（12 列）
 3. LockView（一覧のロックの見え方）（12 列）
 4. RefreshTokenValues（リフレッシュトークンの値の生成とハッシュ）（5 列）
-5. 秘密・個人の値を持つ型（値の読み出しと null の拒否）（8 列）
-6. TokenAuthenticationException・TokenFailureReason（トークンの認証の失敗）（9 列）
+5. 秘密・個人の値を持つ型（値の読み出しと null の拒否）（4 列）
+6. TokenAuthenticationException・TokenFailureReason（トークンの認証の失敗）（3 列）
 7. TokenExpiry（トークンの有効期限の判定）（6 列）
 8. ClientInfoResolver（要求の送り手の情報）（4 列）
 9. 認証の表（login_attempt_states・refresh_tokens）のスキーマ（5 列）
-10. LoginAttemptStateRepository（行の排他の読み取り: lockForUpdate・tryLockForUpdate）（18 列）
+10. LoginAttemptStateRepository（行の排他の読み取り: lockForUpdate・tryLockForUpdate）（8 列）
 11. LoginAttemptStateRepository（ダミーの行・明示の更新・作成・まとめての読み取り）（8 列）
 12. RefreshTokenRepository（ハッシュでの探索・無効化・削除）（8 列）
-13. LoginService（ログインの判定）（27 列）
+13. LoginService（ログインの判定）（15 列）
 14. ログインの API（POST /api/auth/login）（14 列）
-15. トークンの更新（TokenRefreshService・POST /api/auth/session/refresh）（19 列）
-16. ログアウト（LogoutService・POST /api/auth/session/logout）（14 列）
+15. トークンの更新（TokenRefreshService・POST /api/auth/session/refresh）（12 列）
+16. ログアウト（LogoutService・POST /api/auth/session/logout）（12 列）
 17. アクセストークンの発行と検証（AccessTokenService・保護された API の 401）（18 列）
-18. アクセストークンの認証（AccessTokenAuthenticationProvider・保護された API の利用者）（11 列）
-19. TokenAuthenticationEntryPoint（認証が要る要求の 401 の応答とログ）（8 列）
+18. アクセストークンの認証（AccessTokenAuthenticationProvider・保護された API の利用者）（6 列）
+19. TokenAuthenticationEntryPoint（認証が要る要求の 401 の応答とログ）（1 列）
 20. OriginVerifier（送り元の確かめ）（4 列）
 21. RefreshCookies（リフレッシュトークンの Cookie）（6 列）
 22. 利用停止中の利用者の認証の3つの入口（SuspendedUserAuthenticationIT）（7 列）
-23. RefreshTokenRevocationService（利用者のリフレッシュトークンのまとめての無効化）（12 列）
+23. RefreshTokenRevocationService（利用者のリフレッシュトークンのまとめての無効化）（9 列）
 24. RefreshTokenCleanupJob（期限切れのリフレッシュトークンの定期の削除）（3 列）
-25. LockAdministrationService（利用者の管理に向けたロックの見え方と失敗の数の戻し）（20 列）
+25. LockAdministrationService（利用者の管理に向けたロックの見え方と失敗の数の戻し）（11 列）
 26. 署名鍵（SigningKeyProvider と起動）（9 列）
 27. 認証の設定（AuthProperties の既定値と起動）（10 列）
-28. InitialAdminRescueListener（初期管理者の救済の知らせの受け手）（3 列）
+28. InitialAdminRescueListener（初期管理者の救済の知らせの受け手）（1 列）
 29. 認証の出来事（AuthenticationEvent の発行と監査の記録）（9 列）
 30. 構造の決まり（auth の境界）（3 列）
 
 ## 重複候補の要約
 
-この PCL 全体（30 枚の表・301 列。3巡目 伏せ字で、本体の型ごとの toString の上書きを外したため、秘密・個人の値を持つ型の表から文字列の形の3列を消し（表の名前を変えた）、機能ごとの漏えいのテスト `AuthSecretLeakIT` を消して `ApplicationSecretLeakIT`（architecture.md の「アプリ全体の漏えいの防止」）に任せたため、その表（3 列）を外し、移した確かめの2列をログインの API の表（C14）と RefreshTokenRevocationService の表（C12）に足した。前は 31 枚・305 列。2巡目 段3で構造の決まりの1列を消した）で、変換メモに「重複候補」として挙げた組は 68 件です（重複の無い表は 4 枚）。段3（重複を消す）で、そのうち 2 件の列を消し、2 件の列の一部（ログインの段）を消しました（下の「消した・残した」）。多くは「単体テストと結合テストで同じ組を見るが、結合テストに固有の価値がある」もので、決まりで必要なテスト（認証の失敗の場合・SecretLeakIT・性質ベースのテスト・Pg-IT・不具合の回帰）はまとめる候補にとどめています。段4（重複をまとめる）で、アプリをそれぞれ起こしていた3つの SecretLeakIT を `AuthSecretLeakIT` の組（`@Nested`）にまとめ（アプリの起動が3回から1回になった）、データだけが違う同じ形のテスト（`TokenAuthenticationExceptionTest` の2つ・`TokenExpiryTest` の2つ・`LoginServiceTest` の停止の4つ）を、それぞれ引数の組の表（`@ParameterizedTest`）にした。流れるケースの数は変わらない。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（日英の文言・一覧が定義をそのまま返すこと・登録簿に重ならずに集まること）をルートのパッケージの `ProblemTypeCatalogsTest` の auth の行に、説明ページの IT（もとの `AuthProblemTypesIT`）を `ProblemTypePageIT#featureProblemTypesArePublished`（common）の行にまとめた（列は消していない。表の変換メモを参照）。各表の変換メモの「まとめる候補」40 件のうち 6 件をまとめ、ほかの 34 件は、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・同じ準備で別の確認事項を見る組・構造の検査・回帰のテストのため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
+この PCL 全体（30 枚の表・234 列。3巡目 層の重なりで、結合テストが同じ入力と結果を確かめる単体テストを消したため、11 枚の表から 67 列を外した（`LoginCommandTest` はクラスごと消した。表ごと外した表は無い。前は 30 枚・301 列。各表の変換メモの「消した（3巡目 層の重なり）」と「残した（3巡目 層の重なり）」を参照）。その前の3巡目 伏せ字で、本体の型ごとの toString の上書きを外したため、秘密・個人の値を持つ型の表から文字列の形の3列を消し（表の名前を変えた）、機能ごとの漏えいのテスト `AuthSecretLeakIT` を消して `ApplicationSecretLeakIT`（architecture.md の「アプリ全体の漏えいの防止」）に任せたため、その表（3 列）を外し、移した確かめの2列をログインの API の表（C14）と RefreshTokenRevocationService の表（C12）に足した。前は 31 枚・305 列。2巡目 段3で構造の決まりの1列を消した）で、変換メモに「重複候補」として挙げた組は 68 件です（重複の無い表は 4 枚）。段3（重複を消す）で、そのうち 2 件の列を消し、2 件の列の一部（ログインの段）を消しました（下の「消した・残した」）。多くは「単体テストと結合テストで同じ組を見るが、結合テストに固有の価値がある」もので、決まりで必要なテスト（認証の失敗の場合・SecretLeakIT・性質ベースのテスト・Pg-IT・不具合の回帰）はまとめる候補にとどめています。段4（重複をまとめる）で、アプリをそれぞれ起こしていた3つの SecretLeakIT を `AuthSecretLeakIT` の組（`@Nested`）にまとめ（アプリの起動が3回から1回になった）、データだけが違う同じ形のテスト（`TokenAuthenticationExceptionTest` の2つ・`TokenExpiryTest` の2つ・`LoginServiceTest` の停止の4つ）を、それぞれ引数の組の表（`@ParameterizedTest`）にした。流れるケースの数は変わらない。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（日英の文言・一覧が定義をそのまま返すこと・登録簿に重ならずに集まること）をルートのパッケージの `ProblemTypeCatalogsTest` の auth の行に、説明ページの IT（もとの `AuthProblemTypesIT`）を `ProblemTypePageIT#featureProblemTypesArePublished`（common）の行にまとめた（列は消していない。表の変換メモを参照）。各表の変換メモの「まとめる候補」40 件のうち 6 件をまとめ、ほかの 34 件は、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・同じ準備で別の確認事項を見る組・構造の検査・回帰のテストのため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
 
 1. 消した: `LoginAttemptStateRepositoryIT#lockTimeout`（残す側は `#heldByAnotherConnectionThrowsValueFreeException`。どちらも行を持たれて約 3 秒で値を含まない例外になる同じ経路で、残す側は文言も見る）。
 2. 同じ層・同じ準備: `LoginServiceTest#locks` と `#countsOnAfterResume`（有効な利用者・失敗 4・不一致でロック。後者は停止を経ていない）。`#mismatch`・`#eventFields`・`#barrierAfterRealUserLock` も同じ準備で、観点だけが違う。
@@ -101,6 +100,7 @@
 8. 消した: `AuthLockTimeoutLeakIT#infoLevel`（残す側は同じクラスの `#traceLevel`。段4で `AuthSecretLeakIT.LockTimeout#traceLevel` にまとめた。本体にログの水準で分かれる経路は無く、TRACE の出力は INFO の行をすべて含む）（3巡目 伏せ字で `LoginApiIT.LockTimeout#traceLevel` へ移した）。
 9. 残した: `LoginApiIT#success` の user の確かめ（`LoginResponsePreferencesIT#responsesCarryTheFourValues` と管理者の印の値が違う）。境界のテストの二重の規則（3.）は、全体の `ArchitectureTest` の規則に含まれないため残した。 段4でも残した（まとめない）: 管理者と一般の利用者で IN が違い、どちらも他方に含まれない。境界のテストは段4では手を付けない。
 10. 移した（2巡目 段1）: 認証の設定の表の C05・C07〜C10（`AuthSettingsIT#defaults`・`#outOfRange`。アプリの起動5回）を、設定の束ねだけを行う単体テスト `AuthSettingsBindingTest` へ移した（列は消していない。起動が止まることは `hasFailed()` で見る）。
+11. 消した（3巡目 層の重なり）: 上の 2. の `LoginServiceTest#countsOnAfterResume`・`#mismatch`・`#eventFields`・`#barrierAfterRealUserLock` と、4. の `TokenRefreshServiceTest#lostRace` は、結合テストに含まれるため消した（LoginService の表とトークンの更新の表の変換メモ）。2. の `#locks` は残した。単体テストだけが見る確かめ（ログの項目・出来事を出さないこと・待ち合わせの点を通らないこと・結合テストが通さない入力など）を持つメソッドは、調べの報告で「消す」の区分でも残した（各表の「残した（3巡目 層の重なり）」）。
 
 ## 表
 
@@ -152,7 +152,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01（Unit）と C06〜C09（IT）は code と状態コードの組が重なる。IT は説明ページの配線と日英の文言の中身まで確かめるため価値の差がある。C01 を残して IT の code・status の確認を外す必要はない（安い確認のため）。
 - 残した（まとめない）: C02（全種類が日英の文言を持つ）と C06〜C09（日英の title の実際の文言）は一部が重なる。C02 は description・resolution も見るため、まとめる候補にとどめる。 段4の理由: 層が違い（Unit と IT）、どちらも他方に含まれない（データだけが違う同じ形のテストではない）。それぞれは、機能をまたぐ同じ形の表にまとめた（下の「まとめた」）。
-- C05 の「重ならない」は、段4の前は登録簿の件数（共通＋4）から読んでいた。段4の後は、すべての一覧を集めた登録簿が例外にならないことで確かめる（`ProblemTypeRegistry` は code・slug の重なりで IllegalStateException を投げる。`ProblemTypeRegistryTest`（common.md）が確かめる）。
+- C05 の「重ならない」は、段4の前は登録簿の件数（共通＋4）から読んでいた。段4の後は、すべての一覧を集めた登録簿が例外にならないことで確かめる（`ProblemTypeRegistry` は code・slug の重なりで IllegalStateException を投げる。`ProblemTypeRegistryTest`（common.md）が確かめる）。（3巡目 層の重なりで `ProblemTypeRegistryTest#duplicateCodeFails`・`#duplicateSlugFails` を消した。重なりで例外になることは、今は `ProblemTypeDuplicateStartupIT`（common.md の登録簿の表の C08・C09）が確かめる）
 - まとめた: 同じ形の「問題の種類」の表は access.md にもある（AccessProblemTypes）。機能ごとのカタログは決まり（team.md の Code Style）で必要なため、まとめる候補にもしない。段4で、機能ごとのカタログとその確かめは残したまま、機能ごとに同じ形だった C02（日英の文言）・C04（一覧が定義をそのまま返す）・C05（ほかの一覧と重ならない）を、ルートのパッケージの `ProblemTypeCatalogsTest` の3つの表（`@ParameterizedTest`。access・auth・businessdata・group・role・user・useradmin の一覧を引数の組にした）の auth の行にまとめた。C02 には、ほかの機能が持っていた確かめ（英語の description・resolution の日英・値の差し込みの印が無い（OU-2.6））が加わった。C06〜C09 は、同じ起動の構成で access の2行を確かめていたクラスとあわせて、`ProblemTypePageIT`（common）の表 `#featureProblemTypesArePublished` の行にまとめた（文脈の起動が3回から1回になった）。access の行と同じ確かめ（OU-2.5）が加わった。流れるケースの数は変わらない。code と状態コードの組（C01）と、ログインの失敗の説明に理由を含めない決まり（C03）は auth に固有の確かめとして `AuthProblemTypesTest` に残した。
 
 
@@ -288,31 +288,24 @@
 ### 秘密・個人の値を持つ型（値の読み出しと null の拒否）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C06 | C08 | C09 | C10 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[型]** |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ RefreshTokenValue | ◯ | ◯ |   |   |   |   |   |   |
-| IN | IN-1.2 | └ AccessTokenValue |   | ◯ |   |   |   |   |   |   |
-| IN | IN-1.4 | └ AuthenticationEvent（入力されたメールアドレスあり） |   |   | ◯ |   |   |   |   |   |
-| IN | IN-1.6 | └ AuthenticatedUser |   |   |   | ◯ |   |   |   |   |
-| IN | IN-1.8 | └ LoginCommand（サービスの入力） |   |   |   |   | ◯ |   |   |   |
-| IN | IN-1.9 | └ LoginRequest（API の要求） |   |   |   |   |   | ◯ |   |   |
-| IN | IN-1.10 | └ TokenResponse（API の応答） |   |   |   |   |   |   | ◯ |   |
-| IN | IN-1.11 | └ CurrentUserResponse |   |   |   |   |   |   |   | ◯ |
-| IN | IN-2 | **[値]** |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 秘密・個人の値を入れる | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2.2 | └ null を入れる |   | ◯ |   |   |   |   |   |   |
-| OU | OU-2 | **[値の読み出し]** |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ アクセサーでは元の値が読める | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-3 | **[例外]** |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ NullPointerException |   | ◯ |   |   |   |   |   |   |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C09 | C10 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[型]** |   |   |   |   |
+| IN | IN-1.1 | └ RefreshTokenValue | ◯ |   |   |   |
+| IN | IN-1.2 | └ AccessTokenValue | ◯ |   |   |   |
+| IN | IN-1.9 | └ LoginRequest（API の要求） |   | ◯ |   |   |
+| IN | IN-1.10 | └ TokenResponse（API の応答） |   |   | ◯ |   |
+| IN | IN-1.11 | └ CurrentUserResponse |   |   |   | ◯ |
+| IN | IN-2 | **[値]** |   |   |   |   |
+| IN | IN-2.1 | └ 秘密・個人の値を入れる |   | ◯ | ◯ | ◯ |
+| IN | IN-2.2 | └ null を入れる | ◯ |   |   |   |
+| OU | OU-2 | **[値の読み出し]** |   |   |   |   |
+| OU | OU-2.1 | └ アクセサーでは元の値が読める |   | ◯ | ◯ | ◯ |
+| OU | OU-3 | **[例外]** |   |   |   |   |
+| OU | OU-3.1 | └ NullPointerException | ◯ |   |   |   |
 
 #### 2. 列とテストの対応表
-- C01: `SecretTypesTest#tokenValues` [Unit]（3巡目 伏せ字で、2つの型の伏せ字の表明を消し、RefreshTokenValue の値の読み出しだけになった。`@DisplayName` を「a token value type keeps its value」に変えた）
 - C02: `SecretTypesTest#rejectsNull` [Unit]
-- C04: `SecretTypesTest#authenticationEventKeepsEmail` [Unit]（3巡目 伏せ字で、もとの `#authenticationEventHidesEmail` の名前を変え、文字列の形の表明を消した）
-- C06: `SecretTypesTest#authenticatedUserKeepsEmail` [Unit]（3巡目 伏せ字で、もとの `#authenticatedUserHidesEmail` の名前を変え、文字列の形の表明を消した）
-- C08: `LoginCommandTest#valuesStayReadable` [Unit]（3巡目 伏せ字で、もとの `#stringFormHidesEmailAndPassword` の名前を変え、文字列の形の表明を消した）
 - C09: `WebSecretTypesTest#loginRequest` [Unit]（3巡目 伏せ字で、文字列の形の表明を消し、`@DisplayName` を「the login request keeps the email and the password」に変えた）
 - C10: `WebSecretTypesTest#tokenResponse` [Unit]（同上。`@DisplayName` は「the token response keeps the access token」）
 - C11: `WebSecretTypesTest#currentUserResponse` [Unit]（同上。`@DisplayName` は「the current user response keeps the email and the display name」）
@@ -323,34 +316,25 @@
   - 表明だけを消した: C01（AccessTokenValue の伏せ字を消し、IN-1.2 の印を外した。AccessTokenValue は C02 の null の拒否だけが見る）・C04・C06・C08・C09・C10・C11（どれも値の読み出し（OU-2.1）が残る）。C10 は入れ子の CurrentUserResponse の伏せ字の表明が無くなったため、IN-1.11 の印を外した。
   - ログに秘密・個人の値が出ないことは、宣言の型で一律に伏せる追跡の部品（common.md の「MaskingTraceInterceptor」）と `ApplicationSecretLeakIT`（architecture.md の「アプリ全体の漏えいの防止」）が受け持つ。
 - 重複候補: 型ごとに対象が違うため、同じ IN・OU の組は無い（3巡目 伏せ字の後も、C10 と C11 は CurrentUserResponse を含むが、C10 はアクセストークンだけ、C11 は単独の CurrentUserResponse の値を見る）。
+- 消した（3巡目 層の重なり）: C01（`SecretTypesTest#tokenValues`）・C04（`#authenticationEventKeepsEmail`）・C06（`#authenticatedUserKeepsEmail`）・C08（`LoginCommandTest#valuesStayReadable`。クラスごと消した）と、それだけが ◯ を持っていた行 IN-1.4・IN-1.6・IN-1.8 は、結合テストに含まれる。C01・C08 は `LoginApiIT#success`（ログインの API の表の C01。入力のメールアドレスとパスワードで照合し、リフレッシュトークンの Cookie を返す）と `TokenApiIT#refreshRotates`（トークンの更新の表の C10。Cookie の値で更新できる）、C04 は `AuthEventsIT#loginSucceeded`・`#unknownEmail`（認証の出来事の表の C01・C03。出来事の入力のメールアドレスを読む）、C06 は `AccessDeniedEventsIT#deniedMemberProducesAnEvent`（access.md。検証済みの利用者のメールアドレスが拒否の出来事に入る。調べの報告で挙げた `LoginApiIT`・`AuthEventsIT` はこの型を通らないため、挙がった側の外の IT で確かめた）に含まれる。
+- 残した（3巡目 層の重なり）: C02（`SecretTypesTest#rejectsNull`。null の拒否）は、null を渡す入力を結合テストが通さないため残した。
 
 
 ### TokenAuthenticationException・TokenFailureReason（トークンの認証の失敗）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[理由]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ TOKEN_MALFORMED | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-1.2 | └ TOKEN_INVALID |   | ◯ |   |   |   |   | ◯ |   |   |
-| IN | IN-1.3 | └ TOKEN_EXPIRED |   |   | ◯ |   |   | ◯ |   |   |   |
-| IN | IN-1.4 | └ USER_NOT_FOUND |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-1.5 | └ USER_SUSPENDED |   |   |   |   | ◯ |   |   | ◯ |   |
-| IN | IN-1.6 | └ 列挙の値の一覧 |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-1 | **[例外の中身]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ reason と getMessage が理由の名前 | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |
-| OU | OU-1.2 | └ Spring の AuthenticationException の一種 |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-1.3 | └ OAuth2 の誤りの code が invalid_token、説明が理由の名前、uri なし |   |   |   |   |   |   | ◯ | ◯ |   |
-| OU | OU-2 | **[列挙]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 5つの理由が決まった順で並ぶ |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C07 | C08 | C09 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[理由]** |   |   |   |
+| IN | IN-1.2 | └ TOKEN_INVALID | ◯ |   |   |
+| IN | IN-1.5 | └ USER_SUSPENDED |   | ◯ |   |
+| IN | IN-1.6 | └ 列挙の値の一覧 |   |   | ◯ |
+| OU | OU-1 | **[例外の中身]** |   |   |   |
+| OU | OU-1.3 | └ OAuth2 の誤りの code が invalid_token、説明が理由の名前、uri なし | ◯ | ◯ |   |
+| OU | OU-2 | **[列挙]** |   |   |   |
+| OU | OU-2.1 | └ 5つの理由が決まった順で並ぶ |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `TokenAuthenticationExceptionTest#carriesReason`（TOKEN_MALFORMED） [Unit]
-- C02: `TokenAuthenticationExceptionTest#carriesReason`（TOKEN_INVALID） [Unit]
-- C03: `TokenAuthenticationExceptionTest#carriesReason`（TOKEN_EXPIRED） [Unit]
-- C04: `TokenAuthenticationExceptionTest#carriesReason`（USER_NOT_FOUND） [Unit]
-- C05: `TokenAuthenticationExceptionTest#carriesReason`（USER_SUSPENDED） [Unit]
-- C06: `TokenAuthenticationExceptionTest#isAuthenticationException` [Unit]
 - C07: `TokenAuthenticationExceptionTest#errorContents（TOKEN_INVALID）` [Unit]
 - C08: `TokenAuthenticationExceptionTest#errorContents（USER_SUSPENDED）` [Unit]
 - C09: `TokenAuthenticationExceptionTest#fiveReasons` [Unit]
@@ -358,6 +342,8 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - まとめた: C07（TOKEN_INVALID）と C08（USER_SUSPENDED）は理由だけが違う同じ形のため、段4で1つの表（`#errorContents`、`@EnumSource` の2つの理由）にした。C08 も uri が無いことを見るようになったため、OU-1.4 の行（uri を見ない形）を外し、C08 の ◯ を OU-1.3 に移した。停止の理由（決まりに関わる失敗の場合）の行は残した。
 - まとめた: C08 と C07 は上のとおり1つの表にした。C05 の getMessage の確かめ（`#carriesReason`）とは確かめる口（getMessage と OAuth2 の誤り）が違うため、残した（まとめない）。
+- 消した（3巡目 層の重なり）: C01〜C05（`TokenAuthenticationExceptionTest#carriesReason` の5つの理由）・C06（`#isAuthenticationException`）と、それだけが ◯ を持っていた行 IN-1.1・IN-1.3・IN-1.4・OU-1.1・OU-1.2 は、`AccessTokenApiIT#invalidTokens`・`#expiryBoundary`（アクセストークンの発行と検証の表の C13〜C16・C18）と `#userGone`・`#suspendedUser`（アクセストークンの認証の表の C09・C11）に含まれる。どれも、この例外が認証の入口に届き、入口の DEBUG に理由の名前が1件出ることを、5つの理由のそれぞれで確かめる。例外のメッセージにトークンの値が出ないことは `AccessTokenServiceTest#messageHasNoToken`（アクセストークンの発行と検証の表の C11）が確かめる。
+- 残した（3巡目 層の重なり）: C07・C08（`#errorContents`。OAuth2 の誤りの code・説明・uri）と C09（`#fiveReasons`。列挙の値の一覧）は、結合テストで見ていないため残した。
 
 
 ### TokenExpiry（トークンの有効期限の判定）
@@ -455,54 +441,35 @@
 ### LoginAttemptStateRepository（行の排他の読み取り: lockForUpdate・tryLockForUpdate）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C14 | C15 | C16 | C17 | C18 | C19 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[行の状態]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 行があり、ほかに持たれていない |   |   |   |   |   |   | ◯ |   | ◯ |   | ◯ |   |   |   |   |   | ◯ |   |
-| IN | IN-1.2 | └ 行が無い |   |   |   |   |   |   |   | ◯ |   |   |   |   |   | ◯ |   |   |   | ◯ |
-| IN | IN-1.3 | └ 同じ行を別のトランザクションが排他で持ち、後で確定する |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-1.4 | └ 同じ行を別のトランザクション（別の接続）が持ち続ける |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |
-| IN | IN-1.5 | └ 別の利用者の行が持たれている |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-2 | **[DB の例外（単体: 置き換え）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ LockTimeoutException | ◯ |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-2.2 | └ PessimisticLockException |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.3 | └ QueryTimeoutException |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.4 | └ SQLState HYT00 を原因に持つ PersistenceException |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.5 | └ SQLState 40001 を原因に持つ PersistenceException |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.6 | └ そのほかの PersistenceException |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3 | **[呼ぶメソッド]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ lockForUpdate | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |
-| IN | IN-3.2 | └ tryLockForUpdate | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |
-| OU | OU-1 | **[戻り値]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 行が返る（Optional の中身） |   |   |   |   |   |   |   |   | ◯ |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-1.2 | └ 空の Optional |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-1.3 | └ Acquired（行あり） |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-1.4 | └ Acquired（空） |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-1.5 | └ Busy | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-1.6 | └ 先のトランザクションが確定した値が読める（待ってから読む） |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-2 | **[例外]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 値を含まない RowLockUnavailableException（原因なし・メッセージに行の値なし・排他の種類が LOGIN_ATTEMPT_ROW） | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   | ◯ |   |   |   |   | ◯ |   |   |   |
-| OU | OU-2.2 | └ 元の例外がそのまま出る |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3 | **[時間]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ 約 3 秒（2.5〜9 秒）で失敗する |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |
-| OU | OU-3.2 | └ 待たずに読める |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-4 | **[ログ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-4.1 | └ WARN を1件、スタックトレースなし、キーは排他の種類と例外のクラスの名前だけで、行の値を含まない |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-5 | **[問い合わせの設定]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-5.1 | └ 悲観の書き込みの排他・待ちの上限のヒント・ID のパラメーターを付け、文字列の問い合わせを作らない |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C06 | C12 | C14 | C15 | C16 | C17 | C18 | C19 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[行の状態]** |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 行があり、ほかに持たれていない |   |   |   |   |   |   | ◯ |   |
+| IN | IN-1.2 | └ 行が無い |   |   |   | ◯ |   |   |   | ◯ |
+| IN | IN-1.3 | └ 同じ行を別のトランザクションが排他で持ち、後で確定する |   | ◯ |   |   |   |   |   |   |
+| IN | IN-1.4 | └ 同じ行を別のトランザクション（別の接続）が持ち続ける |   |   |   |   | ◯ | ◯ |   |   |
+| IN | IN-1.5 | └ 別の利用者の行が持たれている |   |   | ◯ |   |   |   |   |   |
+| IN | IN-2 | **[DB の例外（単体: 置き換え）]** |   |   |   |   |   |   |   |   |
+| IN | IN-2.6 | └ そのほかの PersistenceException | ◯ |   |   |   |   |   |   |   |
+| IN | IN-3 | **[呼ぶメソッド]** |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ lockForUpdate | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |
+| IN | IN-3.2 | └ tryLockForUpdate | ◯ |   |   |   |   | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[戻り値]** |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 行が返る（Optional の中身） |   |   | ◯ |   |   |   |   |   |
+| OU | OU-1.2 | └ 空の Optional |   |   |   | ◯ |   |   |   |   |
+| OU | OU-1.3 | └ Acquired（行あり） |   |   |   |   |   |   | ◯ |   |
+| OU | OU-1.4 | └ Acquired（空） |   |   |   |   |   |   |   | ◯ |
+| OU | OU-1.5 | └ Busy |   |   |   |   |   | ◯ |   |   |
+| OU | OU-1.6 | └ 先のトランザクションが確定した値が読める（待ってから読む） |   | ◯ |   |   |   |   |   |   |
+| OU | OU-2 | **[例外]** |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 値を含まない RowLockUnavailableException（原因なし・メッセージに行の値なし・排他の種類が LOGIN_ATTEMPT_ROW） |   |   |   |   | ◯ |   |   |   |
+| OU | OU-2.2 | └ 元の例外がそのまま出る | ◯ |   |   |   |   |   |   |   |
+| OU | OU-3 | **[時間]** |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ 約 3 秒（2.5〜9 秒）で失敗する |   |   |   |   | ◯ | ◯ |   |   |
+| OU | OU-3.2 | └ 待たずに読める |   |   | ◯ |   |   |   |   |   |
 
 #### 2. 列とテストの対応表
-- C01: `LoginAttemptStateRepositoryTest#lockFailuresAreReplaced`（LockTimeoutException） [Unit] — 2つのメソッドを1列にした
-- C02: `LoginAttemptStateRepositoryTest#lockFailuresAreReplaced`（PessimisticLockException） [Unit]
-- C03: `LoginAttemptStateRepositoryTest#lockFailuresAreReplaced`（QueryTimeoutException） [Unit]
-- C04: `LoginAttemptStateRepositoryTest#lockFailuresAreReplaced`（HYT00） [Unit]
-- C05: `LoginAttemptStateRepositoryTest#lockFailuresAreReplaced`（40001） [Unit]
 - C06: `LoginAttemptStateRepositoryTest#otherExceptionsPassThrough` [Unit]
-- C07: `LoginAttemptStateRepositoryTest#acquiredRows`（行あり・try） [Unit]
-- C08: `LoginAttemptStateRepositoryTest#acquiredRows`（行なし・try） [Unit]
-- C09: `LoginAttemptStateRepositoryTest#acquiredRows`（行あり・lock） [Unit]
-- C10: `LoginAttemptStateRepositoryTest#lockFailureIsLoggedWithoutValues` [Unit]
-- C11: `LoginAttemptStateRepositoryTest#lockQuerySettings` [Unit]
 - C12: `LoginAttemptStateRepositoryIT#secondReadWaitsForCommit` [IT]
 - C14: `LoginAttemptStateRepositoryIT#otherRowsDoNotWait` [IT]
 - C15: `LoginAttemptStateRepositoryIT#missingRow` [IT]
@@ -516,6 +483,8 @@
 - 残した（まとめない）: C07・C08（Unit）と C18・C19（IT）は同じ組。IT は実際の H2 の FOR UPDATE を通すため価値がある。Unit 側はモックの戻り値をそのまま返すことの確認で、まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C01〜C05 は例外の種類ごとの引数化で、同じ OU。種類ごとの写しの確かめのため残してよい。
 - 残した（まとめない）: C10 のログの確かめは、AuthLockTimeoutLeakIT（実際の上限切れでログに値が出ない）と目的が重なる。SecretLeak 系は決まりで必要なため、まとめる候補にとどめる。 段4の理由: 層（Unit のログの部品と、実際の上限切れの IT）が違い、SecretLeakIT は決まりで要る。（AuthLockTimeoutLeakIT は段4で `AuthSecretLeakIT.LockTimeout` にまとめた。）（3巡目 伏せ字で `AuthSecretLeakIT` を消し、`LockTimeout#traceLevel` を `LoginApiIT.LockTimeout#traceLevel`（ログインの API の表の C14）へ移した。）
+- 消した（3巡目 層の重なり）: C01〜C05（`LoginAttemptStateRepositoryTest#lockFailuresAreReplaced` の5つの例外）・C07〜C09（`#acquiredRows`）・C10（`#lockFailureIsLoggedWithoutValues`）・C11（`#lockQuerySettings`）と、それだけが ◯ を持っていた行 IN-2.1〜IN-2.5・OU-4・OU-4.1・OU-5・OU-5.1 は、次に含まれる。C01〜C05 は C16・C17（実際の排他の待ちの上限切れで、lockForUpdate が値を含まない例外、tryLockForUpdate が Busy）と、例外の種類の見分けを確かめる `RowLockFailuresTest`（common の単体テスト。残す）。C07〜C09 は C18・C19 と C12。C10 は `LoginApiIT.LockTimeout#traceLevel`（ログインの API の表の C14。WARN に排他の種類 LOGIN_ATTEMPT_ROW と例外のクラスの名前があり、スタックトレースと行の値が無い）と、キーが排他の種類と例外のクラスの名前だけであることを確かめる `RowLockFailuresTest#warnDoesNotPassTheException`（残す）。C11 は C16・C17（約 3 秒で失敗）と C12（排他で待ってから読む）。
+- 残した（3巡目 層の重なり）: C06（`#otherExceptionsPassThrough`）と、ダミーの行の表の C03（`#dummyFallbackTimesOut`）は、調べの報告で要判断の区分のため残した。
 
 
 ### LoginAttemptStateRepository（ダミーの行・明示の更新・作成・まとめての読み取り）
@@ -611,90 +580,66 @@
 ### LoginService（ログインの判定）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 | C25 | C26 | C27 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[利用者]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 存在し、停止していない | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-1.2 | └ 存在しない（入力のメールアドレスに当たる利用者なし） |   |   |   |   |   | ◯ |   | ◯ |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-1.3 | └ 停止中 |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2 | **[パスワード]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 一致する | ◯ |   |   | ◯ |   |   |   |   | ◯ | ◯ |   | ◯ | ◯ |   | ◯ | ◯ |   |   |   | ◯ |   |   | ◯ | ◯ | ◯ |   |   |
-| IN | IN-2.2 | └ 一致しない |   | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ |   |   | ◯ |   |   | ◯ |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   | ◯ | ◯ |
-| IN | IN-3 | **[ロックの状態の行]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 行あり・失敗が「しきい値−2」以下・ロックなし | ◯ | ◯ |   |   |   |   | ◯ | ◯ |   |   |   |   | ◯ | ◯ |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-3.2 | └ 行あり・失敗が「しきい値−1」・ロックなし |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.3 | └ 行あり・ロック中（解除の時刻の前） |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.4 | └ 行あり・解除の時刻ちょうど |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.5 | └ 行なし（作った後の読み直しで行あり） |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.6 | └ 行なし・作るときに別のログインが同時に作っていた（重複キー） |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.7 | └ 行なし・作った後も読めない |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-4 | **[同時の要求（結合テスト）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.1 | └ 同じ利用者へ5本同時に誤ったパスワード |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-4.2 | └ 同じ利用者へ4本同時に誤ったパスワード |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-4.3 | └ 別の利用者の行が排他で持たれている間に正しいパスワード |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-4.4 | └ 行なしの利用者へ 10 本同時に正しいパスワード |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-4.5 | └ 別のトランザクションが行を作って確定していない間に正しいパスワード |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-4.6 | └ 行なしの利用者へ4本同時に誤ったパスワード |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-4.7 | └ 行なしの利用者へ5本同時に誤ったパスワードの後、正しいパスワード |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-1 | **[結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ アクセストークン（期限5分）とリフレッシュトークン（43文字・期限24時間で保存）を発行し、利用者の要約を返す | ◯ |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |
-| OU | OU-1.2 | └ AUTHENTICATION_FAILED の業務例外 |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   | ◯ | ◯ |   |   |   | ◯ | ◯ |
-| OU | OU-1.3 | └ 理由（存在しない・不一致）によらず同じ問題の種類で、detail が無い |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.4 | └ IllegalStateException |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.5 | └ リフレッシュトークンを保存しない |   | ◯ |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2 | **[ロックの状態の行への書き込み]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 失敗 0・解除の時刻なしにする | ◯ |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.2 | └ 失敗を1つ増やす（ロックしない） |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-2.3 | └ 失敗がしきい値になり、今＋30分までロックする |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.4 | └ 読んだ値をそのまま1回だけ書く（数えない・ロックしない） |   |   |   | ◯ |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.5 | └ 0 から数え直して失敗 1 |   |   |   |   | ◯ |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.6 | └ ダミーの行を読み書きし、利用者の行は読まない |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.7 | └ 別のトランザクションで行を作ってから、改めて読んで判定する（書き込みは1回） |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.8 | └ 書かない |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3 | **[認証の出来事]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ LOGIN_SUCCEEDED | ◯ |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.2 | └ LOGIN_FAILED・理由 PASSWORD_MISMATCH |   | ◯ |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.3 | └ LOGIN_FAILED・理由 ACCOUNT_LOCKED |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.4 | └ LOGIN_FAILED・理由 USER_NOT_FOUND・利用者の ID なし |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.5 | └ LOGIN_FAILED・理由 ACCOUNT_SUSPENDED・利用者の ID と入力のメールアドレスあり |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.6 | └ 時刻・入力のメールアドレス・利用者の ID・理由・送り元・User-Agent・追跡の ID がすべて入る |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.7 | └ 出さない |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-4 | **[ログ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-4.1 | └ ロックしたときに INFO を1件、利用者の ID だけでメールアドレスを含まない |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-4.2 | └ 重複キーのときに DEBUG を1件（利用者の ID） |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-4.3 | └ 何も出さない |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-5 | **[待ち合わせの点（LoginAttemptBarrier）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-5.1 | └ 本物の利用者の行の排他の直後、書き込みの前に1回通る |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-5.2 | └ ダミーの行・行なしでは通らない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-6 | **[事後の DB（結合テスト）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-6.1 | └ 失敗の数が 5 で、解除の時刻あり |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   | ◯ |
-| OU | OU-6.2 | └ 失敗の数が 4 で、解除の時刻なし |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   | ◯ |   |
-| OU | OU-6.3 | └ 待たずに（2.5秒未満）ログインできる |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-6.4 | └ すべて成功し、行が1つ・失敗 0・監査の LOGIN_SUCCEEDED が本数どおり・LOGIN_FAILED が 0 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-6.5 | └ DB の中で待ってから成功し、行が1つ・失敗 0・監査の LOGIN_SUCCEEDED が 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-6.6 | └ 行が1つで、監査の LOGIN_FAILED が本数どおり |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |
-| OU | OU-6.7 | └ その後の正しいパスワードも AUTHENTICATION_FAILED で、監査の LOGIN_FAILED が1つ増える |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C10 | C12 | C13 | C14 | C15 | C17 | C20 | C21 | C22 | C23 | C24 | C25 | C26 | C27 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[利用者]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 存在し、停止していない | ◯ | ◯ | ◯ |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ 存在しない（入力のメールアドレスに当たる利用者なし） |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
+| IN | IN-1.3 | └ 停止中 |   |   |   | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-2 | **[パスワード]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 一致する |   | ◯ | ◯ | ◯ |   | ◯ |   | ◯ |   |   | ◯ | ◯ | ◯ |   |   |
+| IN | IN-2.2 | └ 一致しない | ◯ |   |   |   | ◯ |   | ◯ | ◯ | ◯ | ◯ |   |   |   | ◯ | ◯ |
+| IN | IN-3 | **[ロックの状態の行]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 行あり・失敗が「しきい値−2」以下・ロックなし |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.2 | └ 行あり・失敗が「しきい値−1」・ロックなし | ◯ |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-3.3 | └ 行あり・ロック中（解除の時刻の前） |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.6 | └ 行なし・作るときに別のログインが同時に作っていた（重複キー） |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.7 | └ 行なし・作った後も読めない |   |   | ◯ |   |   |   |   | ◯ |   |   |   |   |   |   |   |
+| IN | IN-4 | **[同時の要求（結合テスト）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-4.1 | └ 同じ利用者へ5本同時に誤ったパスワード |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-4.2 | └ 同じ利用者へ4本同時に誤ったパスワード |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| IN | IN-4.3 | └ 別の利用者の行が排他で持たれている間に正しいパスワード |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-4.4 | └ 行なしの利用者へ 10 本同時に正しいパスワード |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-4.5 | └ 別のトランザクションが行を作って確定していない間に正しいパスワード |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-4.6 | └ 行なしの利用者へ4本同時に誤ったパスワード |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-4.7 | └ 行なしの利用者へ5本同時に誤ったパスワードの後、正しいパスワード |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-1 | **[結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ アクセストークン（期限5分）とリフレッシュトークン（43文字・期限24時間で保存）を発行し、利用者の要約を返す |   | ◯ |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |
+| OU | OU-1.2 | └ AUTHENTICATION_FAILED の業務例外 | ◯ |   |   | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ |   |   |   | ◯ | ◯ |
+| OU | OU-1.4 | └ IllegalStateException |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.5 | └ リフレッシュトークンを保存しない |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-2 | **[ロックの状態の行への書き込み]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 失敗 0・解除の時刻なしにする |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.3 | └ 失敗がしきい値になり、今＋30分までロックする | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.4 | └ 読んだ値をそのまま1回だけ書く（数えない・ロックしない） |   |   |   | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-2.8 | └ 書かない |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3 | **[認証の出来事]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ LOGIN_SUCCEEDED |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.5 | └ LOGIN_FAILED・理由 ACCOUNT_SUSPENDED・利用者の ID と入力のメールアドレスあり |   |   |   | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-3.7 | └ 出さない |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-4 | **[ログ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-4.1 | └ ロックしたときに INFO を1件、利用者の ID だけでメールアドレスを含まない | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-4.2 | └ 重複キーのときに DEBUG を1件（利用者の ID） |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-4.3 | └ 何も出さない |   |   |   | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-5 | **[待ち合わせの点（LoginAttemptBarrier）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-5.2 | └ ダミーの行・行なしでは通らない |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
+| OU | OU-6 | **[事後の DB（結合テスト）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-6.1 | └ 失敗の数が 5 で、解除の時刻あり |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   | ◯ |
+| OU | OU-6.2 | └ 失敗の数が 4 で、解除の時刻なし |   |   |   |   |   |   |   |   |   | ◯ |   |   |   | ◯ |   |
+| OU | OU-6.3 | └ 待たずに（2.5秒未満）ログインできる |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-6.4 | └ すべて成功し、行が1つ・失敗 0・監査の LOGIN_SUCCEEDED が本数どおり・LOGIN_FAILED が 0 |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-6.5 | └ DB の中で待ってから成功し、行が1つ・失敗 0・監査の LOGIN_SUCCEEDED が 1 |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-6.6 | └ 行が1つで、監査の LOGIN_FAILED が本数どおり |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |
+| OU | OU-6.7 | └ その後の正しいパスワードも AUTHENTICATION_FAILED で、監査の LOGIN_FAILED が1つ増える |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `LoginServiceTest#success` [Unit]
-- C02: `LoginServiceTest#mismatch` [Unit]
 - C03: `LoginServiceTest#locks` [Unit]
-- C04: `LoginServiceTest#locked` [Unit]
-- C05: `LoginServiceTest#afterUnlock` [Unit]
-- C06: `LoginServiceTest#unknownUser` [Unit]
-- C07: `LoginServiceTest#eventFields` [Unit]
-- C08: `LoginServiceTest#sameFailure` [Unit] — 存在しない場合と不一致の場合を比べる1列
-- C09: `LoginServiceTest#createsMissingRow` [Unit]
 - C10: `LoginServiceTest#duplicateRowIsExisting` [Unit]
-- C11: `LoginServiceTest#missingRowFirstFailure` [Unit]
 - C12: `LoginServiceTest#rowStillMissing` [Unit]
 - C13: `LoginServiceTest#suspendedUserIsRejected（correct password）` [Unit]
 - C14: `LoginServiceTest#suspendedUserIsRejected（wrong password）` [Unit]
 - C15: `LoginServiceTest#suspendedUserIsRejected（correct password while locked）` [Unit]
-- C16: `LoginServiceTest#suspendedWithoutRow` [Unit]
 - C17: `LoginServiceTest#suspendedUserIsRejected（wrong password one below the threshold）` [Unit]
-- C18: `LoginServiceTest#countsOnAfterResume` [Unit] — 停止を解いた後の状態を「失敗 4 の行」で表す
-- C19: `LoginServiceTest#barrierAfterRealUserLock` [Unit]
 - C20: `LoginServiceTest#noBarrierForDummyOrMissingRow` [Unit] — 存在しない利用者と行なしの2つの場合を1列にした
 - C21: `LoginConcurrencyIT#fiveLock` [IT]
 - C22: `LoginConcurrencyIT#fourDoNotLock` [IT]
@@ -712,6 +657,15 @@
 - 残した（まとめない）: C21（5本同時でロック）と C27（行なしで5本同時でロック）、C22 と C26（4本同時でロックしない）は、行の有無だけが違う。行の作り直しの同時性を確かめる別の場合のため、消す候補にはしない。C21・C22 は C26・C27 に含まれると見て、まとめる候補。 段4の理由: 行の無い場合（C24・C26・C27）は Intent 260924-followup-fixes の FR2（行の無い利用者の同時の初めてのログインが内部の失敗になった不具合の直し）の確かめで、回帰のテストに当たるため、行のある場合と1つの表にしない。片方を消す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではない。
 - 重複候補: C01（Unit）と、ログインの API の表の成功の列（LoginApiIT）は、トークンの発行と LOGIN_SUCCEEDED が重なる。層が違い、IT は Cookie と応答の形まで見るため価値がある。
 - 停止中の利用者のログインは、API の層（SuspendedUserAuthenticationIT）でも確かめる。別の表を参照。
+- 消した（3巡目 層の重なり）: C01（`LoginServiceTest#success`）・C02（`#mismatch`）・C04（`#locked`）・C05（`#afterUnlock`）・C06（`#unknownUser`）・C07（`#eventFields`）・C08（`#sameFailure`）・C09（`#createsMissingRow`）・C11（`#missingRowFirstFailure`）・C16（`#suspendedWithoutRow`）・C18（`#countsOnAfterResume`）・C19（`#barrierAfterRealUserLock`）と、それだけが ◯ を持っていた行 IN-3.4・IN-3.5・OU-1.3・OU-2.2・OU-2.5・OU-2.6・OU-2.7・OU-3.2・OU-3.3・OU-3.4・OU-3.6・OU-5.1 は、次に含まれる。
+  - C01: `LoginApiIT#success`・`#lockThreshold`（ログインの API の表の C01・C09。成功で失敗の数が 0 に戻る）、`AuthEventsIT#loginSucceeded`（認証の出来事の表の C01）、`TokenApiIT#expiry`（トークンの更新の表の C14。24 時間の期限）。リフレッシュトークンの値の長さは `RefreshTokenValuesTest`（残す）。
+  - C02・C18: `LoginApiIT#lockThreshold`（失敗の数が1つずつ増え、5回目でロック）・`#failuresAreIndistinguishable`（ログインの API の表の C06。誤りの経路の文にリフレッシュトークンの保存が無い）、`AuditAuthenticationEventsIT#failureReasonsAreRecorded`（PASSWORD_MISMATCH）、`SuspendedUserAuthenticationIT#resumeAcceptsAgain`（停止の表の C04。再開の後に続けて数える）。
+  - C04・C05: `LoginApiIT#lockThreshold`・`#unlockAfterDuration`（C09・C10）・`#failuresAreIndistinguishable`（ロック中の経路も書き込みは1回）、`AuthEventsIT#loginFailed`（認証の出来事の表の C02。ACCOUNT_LOCKED）。ロック中は読んだ値をそのまま書くこと、解除の時刻の後は 0 から数えることの判定は、`LockPolicyTest#lockedRejects`・`#unlockResets`・`#unlockExamples`（性質ベースのテストを含む。残す）が確かめる。
+  - C06・C08: `LoginApiIT#failuresAreIndistinguishable`（存在しない利用者も同じ応答・同じ文の並び・同じ照合の回数）、`AuthEventsIT#unknownEmail`（認証の出来事の表の C03。USER_NOT_FOUND・利用者の ID なし）。
+  - C07: `AuthEventsIT#loginSucceeded`（出来事のすべての項目）と `AuditAuthenticationEventsIT#suspendedLoginsAreRecorded`（LOGIN_FAILED の時刻・入力のメールアドレス・送り元・User-Agent・追跡の ID）。
+  - C09・C11・C16: C24〜C27（`LoginConcurrencyIT` の行なしの場合）と `LoginApiIT#suspendedLoginsAreIndistinguishable`（ログインの API の表の C08。行なしの停止中と、行なしの誤ったパスワードが同じ文の並び）。
+  - C19: `ResetLoginConcurrencyIT#loginFirst`（useradmin。ログインが先に行を排他した直後の待ち合わせの点で、失敗の数を戻す操作が排他の待ちに入る）。
+- 残した（3巡目 層の重なり）: C10（`#duplicateRowIsExisting`。重複キーのときの DEBUG のログ）・C13〜C15・C17（`#suspendedUserIsRejected`。停止中は何もログに出さない）・C20（`#noBarrierForDummyOrMissingRow`。ダミーの行・行なしでは待ち合わせの点を通らない）は、結合テストで見ていない確かめを含むため残した。C03（`#locks`）と C12（`#rowStillMissing`）は、調べの報告で残す・要判断の区分。
 
 ### ログインの API（POST /api/auth/login）
 
@@ -797,52 +751,40 @@
 ### トークンの更新（TokenRefreshService・POST /api/auth/session/refresh）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[内部DB・層]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 単体（モック） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.2 | └ H2（API） |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   | ◯ | ◯ | ◯ | ◯ |   |   |
-| IN | IN-1.3 | └ PostgreSQL（API） |   |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   |   |   |   | ◯ |   |
-| IN | IN-1.4 | └ H2（サービスを直接・同時） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-2 | **[リフレッシュトークン]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 有効（期限の前） | ◯ |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   | ◯ | ◯ | ◯ |   |
-| IN | IN-2.2 | └ 期限の1秒前 |   | ◯ |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-2.3 | └ 期限ちょうど |   |   | ◯ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-2.4 | └ 条件付きの無効化に負ける（ほかが先に使った） |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.5 | └ 存在しない |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.6 | └ 使用済み |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.7 | └ Cookie が無い |   |   |   |   |   |   | ◯ |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |
-| IN | IN-2.8 | └ 停止中の利用者のもの |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.9 | └ 削除された利用者のもの |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.10 | └ 同じトークンで2本同時 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-2.11 | └ 別のブラウザで先に更新した（別のトークン） |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-3 | **[Origin]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 同じ送り元 |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |
-| IN | IN-3.2 | └ 無い |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   |
-| IN | IN-3.3 | └ 別の送り元 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-1 | **[成功]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 使ったトークンの行を無効にし、今から数えて新しいトークンを発行する | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 200 で、新しいアクセストークン・期限・user と新しい Cookie を返す（前と違う値） |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   | ◯ | ◯ |   |   |   |   |
-| OU | OU-1.3 | └ 前の Cookie はその後 401 REFRESH_FAILED |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-1.4 | └ 新しい Cookie で続けて更新できる |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.5 | └ 2本のうち成功は1本だけ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-2 | **[失敗]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ REFRESH_FAILED の業務例外（401） |   |   | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |
-| OU | OU-2.2 | └ 新しいトークンを発行しない |   |   |   | ◯ |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.3 | └ 行の無効化を指示しない |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.4 | └ 業務例外（種類は見ない） |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.5 | └ Cookie を消す指示（Max-Age=0・Path=/api/auth/session） |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-2.6 | └ 403 ORIGIN_NOT_ALLOWED |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C05 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[内部DB・層]** |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 単体（モック） | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.2 | └ H2（API） |   |   | ◯ |   | ◯ |   | ◯ | ◯ | ◯ | ◯ |   |   |
+| IN | IN-1.3 | └ PostgreSQL（API） |   |   |   | ◯ |   | ◯ |   |   |   |   | ◯ |   |
+| IN | IN-1.4 | └ H2（サービスを直接・同時） |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-2 | **[リフレッシュトークン]** |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 有効（期限の前） |   |   | ◯ | ◯ |   |   |   |   | ◯ | ◯ | ◯ |   |
+| IN | IN-2.2 | └ 期限の1秒前 |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| IN | IN-2.3 | └ 期限ちょうど |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| IN | IN-2.5 | └ 存在しない | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.7 | └ Cookie が無い |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |
+| IN | IN-2.9 | └ 削除された利用者のもの |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.10 | └ 同じトークンで2本同時 |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-2.11 | └ 別のブラウザで先に更新した（別のトークン） |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-3 | **[Origin]** |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 同じ送り元 |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |
+| IN | IN-3.2 | └ 無い |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   |
+| IN | IN-3.3 | └ 別の送り元 |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-1 | **[成功]** |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ 200 で、新しいアクセストークン・期限・user と新しい Cookie を返す（前と違う値） |   |   | ◯ | ◯ |   |   | ◯ | ◯ |   |   |   |   |
+| OU | OU-1.3 | └ 前の Cookie はその後 401 REFRESH_FAILED |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-1.4 | └ 新しい Cookie で続けて更新できる |   |   | ◯ |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.5 | └ 2本のうち成功は1本だけ |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-2 | **[失敗]** |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ REFRESH_FAILED の業務例外（401） | ◯ | ◯ |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |
+| OU | OU-2.2 | └ 新しいトークンを発行しない |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.3 | └ 行の無効化を指示しない | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.5 | └ Cookie を消す指示（Max-Age=0・Path=/api/auth/session） |   |   | ◯ |   | ◯ |   |   |   |   |   |   |   |
+| OU | OU-2.6 | └ 403 ORIGIN_NOT_ALLOWED |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |
 
 #### 2. 列とテストの対応表
-- C01: `TokenRefreshServiceTest#success` [Unit]
-- C02: `TokenRefreshServiceTest#expiryBoundary`（1秒前） [Unit]
-- C03: `TokenRefreshServiceTest#expiryBoundary`（ちょうど） [Unit]
-- C04: `TokenRefreshServiceTest#lostRace` [Unit]
 - C05: `TokenRefreshServiceTest#unknown` [Unit]
-- C06: `TokenRefreshServiceTest#used` [Unit]
-- C07: `TokenRefreshServiceTest#missing` [Unit]
-- C08: `TokenRefreshServiceTest#suspendedUser` [Unit]
 - C09: `TokenRefreshServiceTest#missingUser` [Unit]
 - C10: `TokenApiIT#refreshRotates` [IT] — 更新・前の Cookie の再使用・新しい Cookie での更新の流れを1列にした
 - C11: `PgAuthFlowIT#loginRefreshAndLogout`（更新の部分） [Pg-IT]
@@ -862,48 +804,46 @@
 - 重複候補: C10（H2）と C11（PostgreSQL）、C12 と C13、C16 と C18 は、内部DB の種類だけが違う同じ組。Pg-IT は決まりで必要なため、まとめる候補にもしない。
 - 重複候補: C16 の Origin の確かめは、OriginVerifierTest（Unit、別の表）と同じ組。IT は更新の API に検査がつながっていることを見るため価値がある。
 - C08（停止中）は SuspendedUserAuthenticationIT（別の表）でも API の層で確かめる。
+- 消した（3巡目 層の重なり）: C01（`TokenRefreshServiceTest#success`）・C02・C03（`#expiryBoundary`）・C04（`#lostRace`）・C06（`#used`）・C07（`#missing`）・C08（`#suspendedUser`）と、それだけが ◯ を持っていた行 IN-2.4・IN-2.6・IN-2.8・OU-1.1・OU-2.4 は、C10（`TokenApiIT#refreshRotates`。使った Cookie の再使用は 401 REFRESH_FAILED で、新しい Cookie は使える）・C12（Cookie なし）・C14（期限の1秒前と、更新した Cookie の期限ちょうど）・C15（別のトークンを無効にしない）・C19（`RefreshConcurrencyIT#onlyOneSucceeds`。同時の2本で成功は1本）と、`SuspendedUserAuthenticationIT#refreshOfSuspendedUserRollsBack`（停止の表の C03。停止中の利用者の更新は 401 REFRESH_FAILED で、新しいトークンを渡さない）に含まれる。
+- 残した（3巡目 層の重なり）: C05（`#unknown`。存在しないトークン）と C09（`#missingUser`。削除された利用者）は、その入力を結合テストが通さないため残した。
 
 
 ### ログアウト（LogoutService・POST /api/auth/session/logout）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[層]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 単体（モック） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-1.2 | └ H2（API） |   |   |   |   |   |   | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-1.3 | └ PostgreSQL（API） |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-2 | **[リフレッシュトークン]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 有効 | ◯ |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   | ◯ |
-| IN | IN-2.2 | └ Cookie が無い |   | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-2.3 | └ 存在しない |   |   | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-2.4 | └ 無効化済み |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.5 | └ 期限切れ |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.6 | └ 条件付きの無効化に負ける |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-2.7 | └ 同じトークンで2回ログアウト |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-2.8 | └ 別のブラウザのトークンがある |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-3 | **[Origin]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 同じ送り元 |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |
-| IN | IN-3.2 | └ 無い |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-1 | **[結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ true を返し、行を無効にする | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ false を返す（何もしない） |   | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ 204・本文なし |   |   |   |   |   |   | ◯ | ◯ |   | ◯ | ◯ |   | ◯ |   |
-| OU | OU-1.4 | └ Cookie を消す指示（Max-Age=0・Path=/api/auth/session） |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-1.5 | └ 403 |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-2 | **[出来事]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ LOGGED_OUT を、持ち主のメールアドレスと利用者の ID 付きで出す | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.2 | └ 出さない |   | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-3 | **[事後]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ そのリフレッシュトークンでの更新が 401 |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   | ◯ |   |
-| OU | OU-3.2 | └ 発行済みのアクセストークンは期限まで使え（200）、期限で 401 |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-3.3 | └ 別のブラウザのトークンでの更新は 200 |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-3.4 | └ 行の探索・無効化を指示しない |   | ◯ |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[層]** |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 単体（モック） | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-1.2 | └ H2（API） |   |   |   |   | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.3 | └ PostgreSQL（API） |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-2 | **[リフレッシュトークン]** |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 有効 |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   | ◯ |
+| IN | IN-2.2 | └ Cookie が無い | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-2.3 | └ 存在しない |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-2.4 | └ 無効化済み |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.5 | └ 期限切れ |   |   | ◯ |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.6 | └ 条件付きの無効化に負ける |   |   |   | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-2.7 | └ 同じトークンで2回ログアウト |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-2.8 | └ 別のブラウザのトークンがある |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-3 | **[Origin]** |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 同じ送り元 |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |
+| IN | IN-3.2 | └ 無い |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-1 | **[結果]** |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ false を返す（何もしない） | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-1.3 | └ 204・本文なし |   |   |   |   | ◯ | ◯ |   | ◯ | ◯ |   | ◯ |   |
+| OU | OU-1.4 | └ Cookie を消す指示（Max-Age=0・Path=/api/auth/session） |   |   |   |   | ◯ |   |   |   |   |   |   |   |
+| OU | OU-1.5 | └ 403 |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-2 | **[出来事]** |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.2 | └ 出さない | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-3 | **[事後]** |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ そのリフレッシュトークンでの更新が 401 |   |   |   |   | ◯ | ◯ |   |   |   |   | ◯ |   |
+| OU | OU-3.2 | └ 発行済みのアクセストークンは期限まで使え（200）、期限で 401 |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-3.3 | └ 別のブラウザのトークンでの更新は 200 |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-3.4 | └ 行の探索・無効化を指示しない | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |
 
 #### 2. 列とテストの対応表
-- C01: `LogoutServiceTest#revokes` [Unit]
 - C02: `LogoutServiceTest#noCookie` [Unit]
-- C03: `LogoutServiceTest#unknown` [Unit]
 - C04: `LogoutServiceTest#revokedOrExpired`（無効化済み） [Unit]
 - C05: `LogoutServiceTest#revokedOrExpired`（期限切れ） [Unit]
 - C06: `LogoutServiceTest#lostRace` [Unit]
@@ -921,6 +861,8 @@
 - 残した（まとめない）: C02（Unit）と C10（IT）、C03 と C11、C04 と C13（2回目のログアウト）は、層が違う同じ組。IT は 204 を返す配線まで見るが、Unit 側の「出来事を出さない」は IT では見ていない。どちらも残す価値があり、まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C12（LogoutApiIT#otherBrowserKeepsWorking）と `TokenApiIT#otherBrowserKeepsWorking`（更新の表 C15）は、名前も形も同じで、操作（ログアウトか更新か）だけが違う。別の操作のため消す候補にはしない。
 - ログアウトの出来事が監査の行になることは、AuthEventsIT（別の表）で確かめる。
+- 消した（3巡目 層の重なり）: C01（`LogoutServiceTest#revokes`）・C03（`#unknown`）と、それだけが ◯ を持っていた行 OU-1.1・OU-2.1 は、C07（`LogoutApiIT#logsOut`。その後の更新が 401）・C11（知らない値で 204）と、`AuthEventsIT#logout`（認証の出来事の表の C04・C05。LOGGED_OUT と入力のメールアドレス、知らない Cookie では出さない）・`AuditAuthenticationEventsIT#logoutIsRecorded` に含まれる。
+- 残した（3巡目 層の重なり）: C02（`#noCookie`）と C04・C05（`#revokedOrExpired`）は、出来事を出さないことを結合テストで見ていないため残した。C06（`#lostRace`）は調べの報告で要判断の区分。
 
 ### アクセストークンの発行と検証（AccessTokenService・保護された API の 401）
 
@@ -983,46 +925,37 @@
 ### アクセストークンの認証（AccessTokenAuthenticationProvider・保護された API の利用者）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[層]** |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 単体（AccessTokenAuthenticationProvider） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |
-| IN | IN-1.2 | └ H2（保護された API） |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[トークンの検証]** |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 通る | ◯ | ◯ | ◯ | ◯ |   | ◯ |   | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2.2 | └ 通らない（期限切れ） |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-3 | **[利用者]** |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 有効・管理者 | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.2 | └ 有効・一般 |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-3.3 | └ 停止中・一般 |   | ◯ |   |   |   | ◯ |   |   |   |   | ◯ |
-| IN | IN-3.4 | └ 停止中・管理者 |   |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-3.5 | └ 存在しない（削除された） |   |   |   | ◯ |   |   |   |   | ◯ |   |   |
-| IN | IN-3.6 | └ トークンの発行の後に DB で管理者の印を付けた |   |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-3.7 | └ 停止の後に再開した |   |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-4 | **[認証の種類]** |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.1 | └ Bearer トークン | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-4.2 | └ ユーザー名とパスワード |   |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-1 | **[結果]** |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 認証済みの主体（利用者の ID・メールアドレス・DB の管理者の印） | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 200 で、利用者の ID・メールアドレス・管理者の印が DB のとおり |   |   |   |   |   |   |   | ◯ |   |   | ◯ |
-| OU | OU-1.3 | └ 管理者の印が DB の今の値（true） |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-1.4 | └ USER_SUSPENDED |   | ◯ | ◯ |   |   | ◯ |   |   |   |   | ◯ |
-| OU | OU-1.5 | └ USER_NOT_FOUND |   |   |   | ◯ |   |   |   |   | ◯ |   |   |
-| OU | OU-1.6 | └ 検証の理由（TOKEN_EXPIRED）がそのまま出る |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-1.7 | └ 401 AUTHENTICATION_REQUIRED（入口のログに理由） |   |   |   |   |   |   |   |   | ◯ |   | ◯ |
-| OU | OU-2 | **[読み取り]** |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 利用者を読まない |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-2.2 | └ 利用者を1回だけ読み、停止の別の問い合わせをしない |   |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-3 | **[対応]** |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ Bearer だけを受け持つ |   |   |   |   |   |   | ◯ |   |   |   |   |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C05 | C07 | C08 | C09 | C10 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[層]** |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 単体（AccessTokenAuthenticationProvider） | ◯ | ◯ |   |   |   |   |
+| IN | IN-1.2 | └ H2（保護された API） |   |   | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[トークンの検証]** |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 通る |   |   | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2.2 | └ 通らない（期限切れ） | ◯ |   |   |   |   |   |
+| IN | IN-3 | **[利用者]** |   |   |   |   |   |   |
+| IN | IN-3.2 | └ 有効・一般 |   |   | ◯ |   |   |   |
+| IN | IN-3.3 | └ 停止中・一般 |   |   |   |   |   | ◯ |
+| IN | IN-3.5 | └ 存在しない（削除された） |   |   |   | ◯ |   |   |
+| IN | IN-3.6 | └ トークンの発行の後に DB で管理者の印を付けた |   |   |   |   | ◯ |   |
+| IN | IN-3.7 | └ 停止の後に再開した |   |   |   |   |   | ◯ |
+| IN | IN-4 | **[認証の種類]** |   |   |   |   |   |   |
+| IN | IN-4.1 | └ Bearer トークン | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-4.2 | └ ユーザー名とパスワード |   | ◯ |   |   |   |   |
+| OU | OU-1 | **[結果]** |   |   |   |   |   |   |
+| OU | OU-1.2 | └ 200 で、利用者の ID・メールアドレス・管理者の印が DB のとおり |   |   | ◯ |   |   | ◯ |
+| OU | OU-1.3 | └ 管理者の印が DB の今の値（true） |   |   |   |   | ◯ |   |
+| OU | OU-1.4 | └ USER_SUSPENDED |   |   |   |   |   | ◯ |
+| OU | OU-1.5 | └ USER_NOT_FOUND |   |   |   | ◯ |   |   |
+| OU | OU-1.6 | └ 検証の理由（TOKEN_EXPIRED）がそのまま出る | ◯ |   |   |   |   |   |
+| OU | OU-1.7 | └ 401 AUTHENTICATION_REQUIRED（入口のログに理由） |   |   |   | ◯ |   | ◯ |
+| OU | OU-2 | **[読み取り]** |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 利用者を読まない | ◯ |   |   |   |   |   |
+| OU | OU-3 | **[対応]** |   |   |   |   |   |   |
+| OU | OU-3.1 | └ Bearer だけを受け持つ |   | ◯ |   |   |   |   |
 
 #### 2. 列とテストの対応表
-- C01: `AccessTokenAuthenticationProviderTest#activeUser` [Unit]
-- C02: `AccessTokenAuthenticationProviderTest#suspendedUser` [Unit]
-- C03: `AccessTokenAuthenticationProviderTest#suspendedAdministrator` [Unit]
-- C04: `AccessTokenAuthenticationProviderTest#missingUser` [Unit]
 - C05: `AccessTokenAuthenticationProviderTest#invalidToken` [Unit]
-- C06: `AccessTokenAuthenticationProviderTest#readsTheUserOnce` [Unit]
 - C07: `AccessTokenAuthenticationProviderTest#supportsOnlyBearer` [Unit]
 - C08: `AccessTokenApiIT#validToken` [IT]
 - C09: `AccessTokenApiIT#userGone` [IT]
@@ -1033,44 +966,31 @@
 - 残した（まとめない）: C02 と C06 は同じ IN（停止中の一般の利用者）で、C06 は読み取りの回数を足しただけ。同じ層のため、C02 を C06 にまとめる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 残した（まとめない）: C02（Unit）と C11（IT）、C04 と C09 は、層が違う同じ組。IT は入口の応答と、実際の DB の行を消した場合を見るため価値がある。停止中・存在しない利用者の拒否は決まり（利用者の状態の判定はサーバー側で）で必要なため、まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C03（停止中の管理者・Unit）は、SuspendedUserAuthenticationIT#suspendedAdministrator（停止の表）と同じ組で層が違う。
+- 消した（3巡目 層の重なり）: C01（`AccessTokenAuthenticationProviderTest#activeUser`）・C02（`#suspendedUser`）・C03（`#suspendedAdministrator`）・C04（`#missingUser`）・C06（`#readsTheUserOnce`）と、それだけが ◯ を持っていた行 IN-3.1・IN-3.4・OU-1.1・OU-2.2 は、C08〜C11（`AccessTokenApiIT#validToken`・`#userGone`・`#adminFlagFromDatabase`・`#suspendedUser`）と、`SuspendedUserAuthenticationIT#suspendedAdministrator`・`#noExtraQueries`（停止の表の C06・C07。停止中の管理者は 401、利用者の読み取りは要求ごとに1回）に含まれる。
+- 残した（3巡目 層の重なり）: C05（`#invalidToken`。検証に通らないときは利用者を読まない）と C07（`#supportsOnlyBearer`）は、結合テストで見ていないため残した。
 
 
 ### TokenAuthenticationEntryPoint（認証が要る要求の 401 の応答とログ）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[例外]** |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ TokenAuthenticationException（TOKEN_MALFORMED） |   | ◯ |   |   |   |   |   |   |
-| IN | IN-1.2 | └ TokenAuthenticationException（TOKEN_INVALID） | ◯ |   | ◯ |   |   |   |   |   |
-| IN | IN-1.3 | └ TokenAuthenticationException（TOKEN_EXPIRED） |   |   |   | ◯ |   |   |   |   |
-| IN | IN-1.4 | └ TokenAuthenticationException（USER_NOT_FOUND） |   |   |   |   | ◯ |   |   |   |
-| IN | IN-1.5 | └ TokenAuthenticationException（USER_SUSPENDED） |   |   |   |   |   | ◯ |   |   |
-| IN | IN-1.6 | └ トークンの無い要求（InsufficientAuthenticationException） |   |   |   |   |   |   | ◯ |   |
-| IN | IN-1.7 | └ メッセージにトークンの値を含む InsufficientAuthenticationException |   |   |   |   |   |   |   | ◯ |
-| IN | IN-2 | **[ログの水準]** |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 既定 | ◯ |   |   |   |   |   |   |   |
-| IN | IN-2.2 | └ DEBUG |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1 | **[応答]** |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 401 AUTHENTICATION_REQUIRED を共通の書き手で書く | ◯ |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 応答にトークンの値が出ない |   |   |   |   |   |   |   | ◯ |
-| OU | OU-2 | **[ログ]** |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ DEBUG を1件、理由の名前を含む |   | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |
-| OU | OU-2.2 | └ 理由が TOKEN_MISSING |   |   |   |   |   |   | ◯ |   |
-| OU | OU-2.3 | └ ログのキーと文にトークンの値が出ない |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C08 |
+| :--- | :--- | :--- | :---: |
+| IN | IN-1 | **[例外]** |   |
+| IN | IN-1.7 | └ メッセージにトークンの値を含む InsufficientAuthenticationException | ◯ |
+| IN | IN-2 | **[ログの水準]** |   |
+| IN | IN-2.2 | └ DEBUG | ◯ |
+| OU | OU-1 | **[応答]** |   |
+| OU | OU-1.2 | └ 応答にトークンの値が出ない | ◯ |
+| OU | OU-2 | **[ログ]** |   |
+| OU | OU-2.3 | └ ログのキーと文にトークンの値が出ない | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `TokenAuthenticationEntryPointTest#writesUnauthorized` [Unit]
-- C02: `TokenAuthenticationEntryPointTest#logsReason`（TOKEN_MALFORMED） [Unit]
-- C03: `TokenAuthenticationEntryPointTest#logsReason`（TOKEN_INVALID） [Unit]
-- C04: `TokenAuthenticationEntryPointTest#logsReason`（TOKEN_EXPIRED） [Unit]
-- C05: `TokenAuthenticationEntryPointTest#logsReason`（USER_NOT_FOUND） [Unit]
-- C06: `TokenAuthenticationEntryPointTest#logsReason`（USER_SUSPENDED） [Unit]
-- C07: `TokenAuthenticationEntryPointTest#missingToken` [Unit]
 - C08: `TokenAuthenticationEntryPointTest#noTokenValue` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C02〜C07 の理由のログは、`AccessTokenApiIT`（アクセストークンの発行と検証の表の C12〜C18 など）が入口のログを捕まえて同じ理由を確かめる。IT は実際のフィルターの並びで同じ入口に届くことを見るため価値がある。Unit 側は全理由を網羅する役目があり、まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 消した（3巡目 層の重なり）: C01（`TokenAuthenticationEntryPointTest#writesUnauthorized`）・C02〜C06（`#logsReason` の5つの理由）・C07（`#missingToken`）と、それだけが ◯ を持っていた行 IN-1.1〜IN-1.6・IN-2.1・OU-1.1・OU-2.1・OU-2.2 は、`AccessTokenApiIT#missingToken`・`#invalidTokens`・`#expiryBoundary`（アクセストークンの発行と検証の表の C12〜C16・C18）と `#userGone`・`#suspendedUser`（アクセストークンの認証の表の C09・C11）に含まれる。どれも、この入口のロガーを DEBUG にして、401 AUTHENTICATION_REQUIRED と、理由の名前（TOKEN_MISSING を含む）を持つログの1件を確かめる。
+- 残した（3巡目 層の重なり）: C08（`#noTokenValue`）は、ログのキーと文にトークンの値が出ないことを結合テストで見ていないため残した。
 
 
 ### OriginVerifier（送り元の確かめ）
@@ -1191,47 +1111,42 @@
 ### RefreshTokenRevocationService（利用者のリフレッシュトークンのまとめての無効化）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[無効にできる行]** |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ ある（件数は任意） | ◯ | ◯ |   | ◯ | ◯ |   |   |   |   |   |   |   |
-| IN | IN-1.2 | └ 無い |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.3 | └ ログインで作った2行（結合テスト） |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |   |
-| IN | IN-1.4 | └ ログインで作った1行（結合テスト） |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-2 | **[時計]** |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 注入した時計を進めた | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3 | **[トランザクション]** |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 呼び出し元のトランザクションの外 |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-3.2 | └ 停止と一緒に行い、呼び出し元が巻き戻す |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-3.3 | └ 停止と一緒に行い、確定する（別の利用者もトークンを持つ） |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-3.4 | └ 停止・再開の後にもう一度停止する |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-3.5 | └ 停止と一緒に行い、確定する（その利用者だけ） |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-4 | **[ログの水準]** |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.1 | └ DEBUG |   |   |   | ◯ |   |   |   |   |   |   |   | ◯ |
-| IN | IN-4.2 | └ INFO |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-5 | **[結果の型を直接作る]** |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-5.1 | └ 負の件数 |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-5.2 | └ 0 件 |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-1 | **[戻り値]** |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 無効にした行の数を返す |   | ◯ |   |   |   |   |   |   | ◯ | ◯ |   |   |
-| OU | OU-1.2 | └ 0 件でも成功（RevokeAllResult の 0） |   |   | ◯ |   |   |   | ◯ |   |   |   | ◯ |   |
-| OU | OU-1.3 | └ IllegalArgumentException |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-2 | **[DB への指示・事後の状態]** |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 注入した時計の時刻で1回だけ無効化を指示する | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.2 | └ IllegalTransactionStateException で、何も無効にしない（有効な行が2つのまま） |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-2.3 | └ 停止も無効化も巻き戻る（停止していない・有効な行が2つ） |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-2.4 | └ 停止と無効化が残り（有効な行 0）、別の利用者の行と停止の印は変わらない |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-2.5 | └ 再開しても無効にした行は戻らず、止め直しの無効化は 0 件 |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-3 | **[ログ]** |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ DEBUG を1件、キーは利用者の ID と件数だけで、ハッシュを含まない |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-3.2 | └ 何も出さない |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-3.3 | └ 結合テストの出力の DEBUG の行のキー（ログの1行に共通のキーを除く）が userId・revoked だけで、revoked が 1、userId が止めた利用者 |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[無効にできる行]** |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ ある（件数は任意） | ◯ | ◯ |   |   |   |   |   |   |   |
+| IN | IN-1.3 | └ ログインで作った2行（結合テスト） |   |   |   |   | ◯ | ◯ | ◯ | ◯ |   |
+| IN | IN-1.4 | └ ログインで作った1行（結合テスト） |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-2 | **[時計]** |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 注入した時計を進めた | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-3 | **[トランザクション]** |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 呼び出し元のトランザクションの外 |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-3.2 | └ 停止と一緒に行い、呼び出し元が巻き戻す |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-3.3 | └ 停止と一緒に行い、確定する（別の利用者もトークンを持つ） |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-3.4 | └ 停止・再開の後にもう一度停止する |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-3.5 | └ 停止と一緒に行い、確定する（その利用者だけ） |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-4 | **[ログの水準]** |   |   |   |   |   |   |   |   |   |
+| IN | IN-4.1 | └ DEBUG |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-4.2 | └ INFO |   | ◯ |   |   |   |   |   |   |   |
+| IN | IN-5 | **[結果の型を直接作る]** |   |   |   |   |   |   |   |   |   |
+| IN | IN-5.1 | └ 負の件数 |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-5.2 | └ 0 件 |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-1 | **[戻り値]** |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 無効にした行の数を返す |   |   |   |   |   | ◯ | ◯ |   |   |
+| OU | OU-1.2 | └ 0 件でも成功（RevokeAllResult の 0） |   |   |   | ◯ |   |   |   | ◯ |   |
+| OU | OU-1.3 | └ IllegalArgumentException |   |   | ◯ |   |   |   |   |   |   |
+| OU | OU-2 | **[DB への指示・事後の状態]** |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 注入した時計の時刻で1回だけ無効化を指示する | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-2.2 | └ IllegalTransactionStateException で、何も無効にしない（有効な行が2つのまま） |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-2.3 | └ 停止も無効化も巻き戻る（停止していない・有効な行が2つ） |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-2.4 | └ 停止と無効化が残り（有効な行 0）、別の利用者の行と停止の印は変わらない |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-2.5 | └ 再開しても無効にした行は戻らず、止め直しの無効化は 0 件 |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-3 | **[ログ]** |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.2 | └ 何も出さない |   | ◯ |   |   |   |   |   |   |   |
+| OU | OU-3.3 | └ 結合テストの出力の DEBUG の行のキー（ログの1行に共通のキーを除く）が userId・revoked だけで、revoked が 1、userId が止めた利用者 |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `RefreshTokenRevocationServiceTest#usesInjectedClock` [Unit]
-- C02: `RefreshTokenRevocationServiceTest#returnsCount` [Unit]
-- C03: `RefreshTokenRevocationServiceTest#zeroIsSuccess` [Unit]
-- C04: `RefreshTokenRevocationServiceTest#logsOnlyUserIdAndCount` [Unit]
 - C05: `RefreshTokenRevocationServiceTest#notLoggedAtInfo` [Unit]
 - C06: `RefreshTokenRevocationServiceTest#resultRejectsNegative`（負） [Unit]
 - C07: `RefreshTokenRevocationServiceTest#resultRejectsNegative`（0） [Unit]
@@ -1247,6 +1162,8 @@
 - 残した（まとめない）: C03（Unit の 0 件）と C07（RevokeAllResult の 0）は同じ OU で、C03 は C07 の受け入れに頼る。まとめる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C03（Unit）と C11 の止め直しの 0 件（IT）は「無効にできる行が無いと 0 件で成功」が重なる。IT は実際の DB の条件付きの更新を通すため価値がある。DB の層の同じ確認は `RefreshTokenRepositoryIT#revokeAllActiveWithoutActiveRows`（別の表）にもある。
 - 重複候補: C10（停止とまとめての無効化を確定）は、利用者の管理の停止の API の結合テスト（user の表）と重なる可能性がある [要確認: user・admin の側の停止の IT が同じ事後の状態を見ているか]。
+- 消した（3巡目 層の重なり）: C02（`RefreshTokenRevocationServiceTest#returnsCount`）・C03（`#zeroIsSuccess`）・C04（`#logsOnlyUserIdAndCount`）と、それだけが ◯ を持っていた行 IN-1.2・OU-3.1 は、C09・C10（無効にした行の数を返す）・C11（止め直しの無効化は 0 件で成功）・C12（DEBUG の行のキーが userId・revoked だけ）に含まれる。
+- 残した（3巡目 層の重なり）: C01（`#usesInjectedClock`。注入した時計の時刻で無効にする）と C05（`#notLoggedAtInfo`。既定の水準では何も出さない）は、結合テストで見ていないため残した。C06・C07（`#resultRejectsNegative`）は調べの報告で要判断の区分。
 
 
 ### RefreshTokenCleanupJob（期限切れのリフレッシュトークンの定期の削除）
@@ -1280,65 +1197,46 @@
 ### LockAdministrationService（利用者の管理に向けたロックの見え方と失敗の数の戻し）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ lockViewsOf（一覧の見え方） | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.2 | └ prepareFailureReset（1段目） |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   | ◯ |   | ◯ | ◯ | ◯ |   |
-| IN | IN-1.3 | └ completeFailureReset（2段目） |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   | ◯ | ◯ | ◯ |   | ◯ |
-| IN | IN-2 | **[lockViewsOf の入力]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ ロック中・解除の時刻ちょうど・失敗だけの3人を、決まった順で | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.2 | └ 行の無い利用者 |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.3 | └ 空の一覧 |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.4 | └ 同じ ID が2つ |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.5 | └ 負の ID を含む |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3 | **[1段目の行]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 失敗 1 以上 |   |   |   |   |   | ◯ |   |   |   |   |   | ◯ |   |   |   |   |   | ◯ |   |   |
-| IN | IN-3.2 | └ 失敗 5・解除の時刻を過ぎた |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.3 | └ 失敗 0・解除の時刻あり |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.4 | └ 行なし |   |   |   |   |   |   |   |   | ◯ |   |   | ◯ |   |   |   |   |   |   | ◯ |   |
-| IN | IN-3.5 | └ 失敗 0・解除の時刻なし |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.6 | └ 排他を取れない（Busy） |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.7 | └ ID が 0 または負 |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-3.8 | └ 先に別の利用者の2段目を書いた後に Busy（結合テスト・呼び出し元が巻き戻す） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-4 | **[2段目の行]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.1 | └ ある |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   | ◯ |   |   |
-| IN | IN-4.2 | └ 無い |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   | ◯ |
-| IN | IN-4.3 | └ ID が負 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-1 | **[lockViewsOf の結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 求めた順で、時計の時刻で判定した見え方を返す | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 空の見え方（NONE） |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ 問い合わせをせず空を返す |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.4 | └ 重なった ID を1回だけ問い合わせる |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.5 | └ IllegalArgumentException |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2 | **[1段目の結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ Ready |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-2.2 | └ NothingToReset（書き込みも行の作成もしない） |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-2.3 | └ Busy（待ち合わせの点を通らない） |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-2.4 | └ 行の排他の直後に待ち合わせの点を1回通り、行なしでは通らない |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-2.5 | └ IllegalArgumentException（排他を取りにいかない） |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-2.6 | └ 例外は出ず、先に書いた分も巻き戻り、両方の失敗の数が元のまま |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-3 | **[2段目の結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ 失敗 0・解除の時刻なしを1回の明示の更新で書き、行を作らない |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-3.2 | └ IllegalStateException |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   | ◯ |
-| OU | OU-3.3 | └ IllegalArgumentException |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-3.4 | └ 失敗の数が 0 になる（結合テスト） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-3.5 | └ 行の数が 0 のまま（結合テスト） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C04 | C05 | C11 | C12 | C14 | C15 | C16 | C17 | C18 | C19 | C20 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[操作]** |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ lockViewsOf（一覧の見え方） | ◯ | ◯ |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.2 | └ prepareFailureReset（1段目） |   |   | ◯ | ◯ |   | ◯ |   | ◯ | ◯ | ◯ |   |
+| IN | IN-1.3 | └ completeFailureReset（2段目） |   |   |   |   | ◯ |   | ◯ | ◯ | ◯ |   | ◯ |
+| IN | IN-2 | **[lockViewsOf の入力]** |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.4 | └ 同じ ID が2つ | ◯ |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.5 | └ 負の ID を含む |   | ◯ |   |   |   |   |   |   |   |   |   |
+| IN | IN-3 | **[1段目の行]** |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 失敗 1 以上 |   |   |   | ◯ |   |   |   |   | ◯ |   |   |
+| IN | IN-3.4 | └ 行なし |   |   |   | ◯ |   |   |   |   |   | ◯ |   |
+| IN | IN-3.6 | └ 排他を取れない（Busy） |   |   | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-3.7 | └ ID が 0 または負 |   |   |   |   |   | ◯ |   |   |   |   |   |
+| IN | IN-3.8 | └ 先に別の利用者の2段目を書いた後に Busy（結合テスト・呼び出し元が巻き戻す） |   |   |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-4 | **[2段目の行]** |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-4.1 | └ ある |   |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-4.2 | └ 無い |   |   |   |   | ◯ |   |   |   |   |   | ◯ |
+| IN | IN-4.3 | └ ID が負 |   |   |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-1 | **[lockViewsOf の結果]** |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.4 | └ 重なった ID を1回だけ問い合わせる | ◯ |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.5 | └ IllegalArgumentException |   | ◯ |   |   |   |   |   |   |   |   |   |
+| OU | OU-2 | **[1段目の結果]** |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ Ready |   |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-2.2 | └ NothingToReset（書き込みも行の作成もしない） |   |   |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-2.3 | └ Busy（待ち合わせの点を通らない） |   |   | ◯ |   |   |   |   | ◯ |   |   |   |
+| OU | OU-2.4 | └ 行の排他の直後に待ち合わせの点を1回通り、行なしでは通らない |   |   |   | ◯ |   |   |   |   |   |   |   |
+| OU | OU-2.5 | └ IllegalArgumentException（排他を取りにいかない） |   |   |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-2.6 | └ 例外は出ず、先に書いた分も巻き戻り、両方の失敗の数が元のまま |   |   |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-3 | **[2段目の結果]** |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.2 | └ IllegalStateException |   |   |   |   | ◯ |   |   |   |   |   | ◯ |
+| OU | OU-3.3 | └ IllegalArgumentException |   |   |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-3.4 | └ 失敗の数が 0 になる（結合テスト） |   |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-3.5 | └ 行の数が 0 のまま（結合テスト） |   |   |   |   |   |   |   |   |   | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `LockAdministrationServiceTest#judgesWithClock` [Unit]
-- C02: `LockAdministrationServiceTest#missingRow` [Unit]
-- C03: `LockAdministrationServiceTest#emptyIds` [Unit]
 - C04: `LockAdministrationServiceTest#duplicatesAndDummyIds`（重なり） [Unit]
 - C05: `LockAdministrationServiceTest#duplicatesAndDummyIds`（負の ID） [Unit]
-- C06: `LockAdministrationServiceTest#prepareReady`（失敗 1） [Unit]
-- C07: `LockAdministrationServiceTest#prepareReady`（解除の時刻を過ぎた） [Unit]
-- C08: `LockAdministrationServiceTest#prepareReady`（失敗 0・解除の時刻あり） [Unit]
-- C09: `LockAdministrationServiceTest#prepareNothingToReset`（行なし） [Unit]
-- C10: `LockAdministrationServiceTest#prepareNothingToReset`（失敗 0・解除の時刻なし） [Unit]
 - C11: `LockAdministrationServiceTest#prepareBusy` [Unit]
 - C12: `LockAdministrationServiceTest#barrierRightAfterLock` [Unit]
-- C13: `LockAdministrationServiceTest#complete` [Unit]
 - C14: `LockAdministrationServiceTest#unexpectedInputs`（2段目で行なし） [Unit]
 - C15: `LockAdministrationServiceTest#unexpectedInputs`（1段目で 0・負） [Unit]
 - C16: `LockAdministrationServiceTest#unexpectedInputs`（2段目で負） [Unit]
@@ -1351,6 +1249,8 @@
 - 残した（まとめない）: C01 の見え方の判定は `LockViewTest`（ドメインの表）の C03〜C05 と重なる。サービスは時計と順番の受け渡しを見るため、判定の場合分けは LockViewTest に任せ、C01 は1件に絞るまとめる候補。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 残した（まとめない）: C06（Unit）と C18（IT）、C09 と C19、C14 と C20 は層が違う同じ組。IT は実際の行の排他と、行を作らないことを行の数で確かめるため価値がある。Unit 側はまとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C11（Busy）と C17（IT の Busy）は同じ OU を含むが、C17 は巻き戻しの形を見るため別の価値がある。
+- 消した（3巡目 層の重なり）: C01（`LockAdministrationServiceTest#judgesWithClock`）・C02（`#missingRow`）・C03（`#emptyIds`）・C06〜C08（`#prepareReady`）・C09・C10（`#prepareNothingToReset`）・C13（`#complete`）と、それだけが ◯ を持っていた行 IN-2.1〜IN-2.3・IN-3.2・IN-3.3・IN-3.5・OU-1.1〜OU-1.3・OU-3.1 は、C18〜C20（`FailureResetPortIT`）と、`UserAdminListApiIT#lockView`（ロック中・解除の時刻ちょうど・過ぎた・行なし・失敗だけの見え方を時計の時刻で判定）・`UserAdminResetLoginFailuresApiIT#expiredLockIsResettable`・`#nothingToReset`（解除の時刻を過ぎた・失敗 0 で解除の時刻あり・行なし・失敗 0 で解除の時刻なし。行を作らない）・`LoginAttemptStateRepositoryIT#findBySubjectIdsSkipsDummyAndEmpty`（空の一覧で問い合わせをしない）に含まれる。C01 の求めた順は、使う側（`UserAdminService`）が利用者の ID で引くため、外から見える結果ではない。
+- 残した（3巡目 層の重なり）: C11（`#prepareBusy`。Busy で待ち合わせの点を通らない）と C12（`#barrierRightAfterLock`。行なしでは通らない）は、結合テストで見ていない確かめを含むため残した。C04・C05（`#duplicatesAndDummyIds`）と C14〜C16（`#unexpectedInputs`）は調べの報告で要判断の区分。
 
 
 ### 署名鍵（SigningKeyProvider と起動）
@@ -1449,28 +1349,23 @@
 ### InitialAdminRescueListener（初期管理者の救済の知らせの受け手）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| IN | IN-1 | **[救済の対象の利用者]** |   |   |   |
-| IN | IN-1.1 | └ 無効にできるリフレッシュトークンあり | ◯ |   |   |
-| IN | IN-1.2 | └ 無効にできるリフレッシュトークンなし（ログは DEBUG） |   | ◯ |   |
-| IN | IN-1.3 | └ 受け手のメソッドの宣言 |   |   | ◯ |
-| OU | OU-1 | **[処理]** |   |   |   |
-| OU | OU-1.1 | └ 行を作ってから失敗 0・解除の時刻なしにし、その後にリフレッシュトークンをすべて無効にする（ほかの操作をしない） | ◯ |   |   |
-| OU | OU-1.2 | └ 誤りにならない |   | ◯ |   |
-| OU | OU-2 | **[ログ]** |   |   |   |
-| OU | OU-2.1 | └ DEBUG を1件、キーは利用者の ID と件数だけ |   | ◯ |   |
-| OU | OU-3 | **[宣言]** |   |   |   |
-| OU | OU-3.1 | └ 出来事の受け手で、救済のトランザクションに必ず入り（MANDATORY）、順が 0 |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 |
+| :--- | :--- | :--- | :---: |
+| IN | IN-1 | **[救済の対象の利用者]** |   |
+| IN | IN-1.2 | └ 無効にできるリフレッシュトークンなし（ログは DEBUG） | ◯ |
+| OU | OU-1 | **[処理]** |   |
+| OU | OU-1.2 | └ 誤りにならない | ◯ |
+| OU | OU-2 | **[ログ]** |   |
+| OU | OU-2.1 | └ DEBUG を1件、キーは利用者の ID と件数だけ | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `InitialAdminRescueListenerTest#resetsAndRevokes` [Unit]
 - C02: `InitialAdminRescueListenerTest#noActiveToken` [Unit]
-- C03: `InitialAdminRescueListenerTest#joinsTheRescueTransaction` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。救済の全体の流れの結合テストは user の側にある [要確認: user の救済の IT が、この受け手の事後の状態（失敗の数・トークン）を見ているか]。
 - C02 の DEBUG のキーの形は `RefreshTokenRevocationServiceTest#logsOnlyUserIdAndCount` と同じ形で、別のクラスのログ。
+- 消した（3巡目 層の重なり）: C01（`InitialAdminRescueListenerTest#resetsAndRevokes`）・C03（`#joinsTheRescueTransaction`）と、それだけが ◯ を持っていた行 IN-1.1・IN-1.3・OU-1.1・OU-3・OU-3.1 は、`InitialAdminRescueIT#rescuesAllThreeConditions`（user.md。救済の後に失敗 0・解除の時刻なし・有効なリフレッシュトークン 0）と `#failureRollsBack`（救済の途中の失敗で、この受け手の書き換えも巻き戻る。投げる前に失敗の受け手が、この受け手の書き換えを見ている）に含まれる。
+- 残した（3巡目 層の重なり）: C02（`#noActiveToken`。DEBUG のキーが利用者の ID と件数だけ）は、この受け手のログを結合テストで見ていないため残した（調べの報告で挙げた `RefreshTokenRevocationServiceIT#debugLineKeys` は、別のクラス（RefreshTokenRevocationService）のログを見る）。
 
 
 ### 認証の出来事（AuthenticationEvent の発行と監査の記録）
@@ -1560,7 +1455,6 @@
 | `backend/src/test/java/cherry/mastersmith/auth/service/FailureResetPortIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/InitialAdminRescueListenerTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/LockAdministrationServiceTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/auth/service/LoginCommandTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/LoginConcurrencyIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/LoginServiceTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/LogoutServiceTest.java` | [Unit] |

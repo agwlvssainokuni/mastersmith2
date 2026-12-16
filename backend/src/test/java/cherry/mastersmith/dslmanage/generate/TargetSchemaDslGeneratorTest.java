@@ -19,7 +19,6 @@ import static cherry.mastersmith.dslmanage.generate.GenerateTestSupport.INT;
 import static cherry.mastersmith.dslmanage.generate.GenerateTestSupport.VARCHAR_50;
 import static cherry.mastersmith.dslmanage.generate.GenerateTestSupport.notNull;
 import static cherry.mastersmith.dslmanage.generate.GenerateTestSupport.table;
-import static cherry.mastersmith.dslmanage.generate.GenerateTestSupport.valid;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -33,23 +32,18 @@ import cherry.mastersmith.dsl.domain.DslStartupReadResult;
 import cherry.mastersmith.dsl.service.DslReader;
 import cherry.mastersmith.dsl.validate.PatternChecker;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
-import cherry.mastersmith.targetdb.domain.ReadPurpose;
 import cherry.mastersmith.targetdb.domain.TargetSchema;
 import cherry.mastersmith.targetdb.domain.TargetSchemaResult;
 import cherry.mastersmith.targetdb.domain.TargetTable;
-import cherry.mastersmith.targetdb.domain.UnavailableReason;
 import cherry.mastersmith.targetdb.service.TargetSchemaReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -94,63 +88,17 @@ class TargetSchemaDslGeneratorTest {
 
     private final CountingReader dslReader = new CountingReader();
 
-    private final AtomicReference<ReadPurpose> purpose = new AtomicReference<>();
-
     private TargetSchemaDslGenerator generator(TargetSchemaResult result) {
         return generator(result, new DslYamlWriter());
     }
 
     private TargetSchemaDslGenerator generator(TargetSchemaResult result, DslYamlWriter writer) {
-        TargetSchemaReader schemaReader = readPurpose -> {
-            purpose.set(readPurpose);
-            return result;
-        };
+        TargetSchemaReader schemaReader = readPurpose -> result;
         return new TargetSchemaDslGenerator(schemaReader, dslReader, new DslTreeBuilder(), writer);
     }
 
     private static TargetSchema withName(TargetTable... tables) {
         return new TargetSchema(DatabaseProduct.POSTGRESQL, SCHEMA_NAME, List.of(tables));
-    }
-
-    @Test
-    @DisplayName("an unconfigured target database gives TargetUnconfigured without generating anything")
-    void unconfigured() {
-        DefaultDslResult result = generator(TargetSchemaResult.unconfigured()).generate();
-
-        assertThat(result).isEqualTo(new DefaultDslResult.TargetUnconfigured());
-        assertThat(purpose.get()).isEqualTo(ReadPurpose.GENERATE);
-        assertThat(dslReader.reads.get()).isZero();
-    }
-
-    @ParameterizedTest
-    @EnumSource(UnavailableReason.class)
-    @DisplayName("an unavailable target database gives TargetUnavailable with the same reason")
-    void unavailable(UnavailableReason reason) {
-        DefaultDslResult result =
-                generator(TargetSchemaResult.unavailable(reason)).generate();
-
-        assertThat(result).isEqualTo(new DefaultDslResult.TargetUnavailable(reason));
-        assertThat(dslReader.reads.get()).isZero();
-    }
-
-    @Test
-    @DisplayName("a schema is generated with the readSchema purpose GENERATE and the U2 hash of the same bytes")
-    void generated() {
-        TargetSchema schema = withName(table("emp", "社員", List.of("id"), List.of(), notNull("id", INT)));
-
-        DefaultDslResult result = generator(TargetSchemaResult.success(schema)).generate();
-
-        assertThat(purpose.get()).isEqualTo(ReadPurpose.GENERATE);
-        assertThat(result).isInstanceOf(DefaultDslResult.Generated.class);
-        DefaultDslResult.Generated generated = (DefaultDslResult.Generated) result;
-        assertThat(generated.yamlBytes()).isEqualTo(GenerateTestSupport.generate(schema));
-        assertThat(generated.dslHash()).isEqualTo(READER.hash(generated.yamlBytes()));
-        assertThat(valid(READER, generated.yamlBytes()).dslHash()).isEqualTo(generated.dslHash());
-        assertThat(dslReader.reads.get()).isEqualTo(1);
-        assertThat(new String(generated.yamlBytes(), StandardCharsets.UTF_8))
-                .as("the schema name of the setting is written (BR4.1・BR4.3)")
-                .contains("schemas:\n  " + SCHEMA_NAME + ":\n")
-                .contains("    table:\n      schema: " + SCHEMA_NAME + "\n      name: emp\n");
     }
 
     /**

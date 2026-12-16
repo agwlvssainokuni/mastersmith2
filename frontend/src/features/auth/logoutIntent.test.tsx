@@ -68,16 +68,6 @@ describe('logoutIntent', () => {
       },
     }
 
-    it('keeps the intent on /logout', async () => {
-      markLogoutIntent()
-      renderWithProviders(<AppRouter />, { route: '/logout', registrations: [feature], provider })
-      await screen.findByRole('button', { name: 'move' })
-      await act(async () => {
-        await Promise.resolve()
-      })
-      expect(peekLogoutIntent()).toBe(true)
-    })
-
     it('leaves the intent while staying on the same path and clears it on the next path change', async () => {
       const user = userEvent.setup()
       clears = 0

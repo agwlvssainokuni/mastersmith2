@@ -73,17 +73,6 @@ describe('PasswordChangeForm', () => {
     expect(all.setField).toHaveBeenLastCalledWith('newPassword', 'a')
   })
 
-  it('links errors to their fields and focuses the asked field', async () => {
-    renderForm({
-      fieldErrors: { currentPassword: 'preferences.password.currentMismatch' },
-      focusRequest: { target: 'currentPassword', seq: 1 },
-    })
-    const current = await screen.findByTestId('preferences-password-current-input')
-    expect(current).toHaveAttribute('aria-invalid', 'true')
-    expect(current).toHaveAccessibleDescription('今のパスワードが正しくありません')
-    expect(current).toHaveFocus()
-  })
-
   it('shows the sending state and keeps the fields focusable but read only', async () => {
     const user = userEvent.setup()
     const { props: all } = renderForm({ sending: true })

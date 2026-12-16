@@ -20,8 +20,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -36,7 +34,6 @@ import cherry.mastersmith.user.domain.FieldErrorReason;
 import cherry.mastersmith.user.domain.FontSize;
 import cherry.mastersmith.user.domain.Language;
 import cherry.mastersmith.user.domain.PasswordChangeFailureReason;
-import cherry.mastersmith.user.domain.PasswordChangeOutcome;
 import cherry.mastersmith.user.domain.PasswordChangedEvent;
 import cherry.mastersmith.user.domain.PasswordHash;
 import cherry.mastersmith.user.domain.Preferences;
@@ -53,7 +50,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InOrder;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -89,8 +85,6 @@ class UserPreferencesServiceTest {
     private final PasswordChangeBarrier barrier = mock(PasswordChangeBarrier.class);
 
     private final RecordingEncoder encoder = new RecordingEncoder();
-
-    private final List<Boolean> transactionActiveAtPublish = new ArrayList<>();
 
     private String storedHash;
 
@@ -158,12 +152,6 @@ class UserPreferencesServiceTest {
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 new NoOpTransactionManager(),
                 barrier);
-        doAnswer(invocation -> {
-                    transactionActiveAtPublish.add(TransactionSynchronizationManager.isActualTransactionActive());
-                    return null;
-                })
-                .when(publisher)
-                .publishEvent(any(Object.class));
     }
 
     private User user(long id) {
@@ -189,78 +177,9 @@ class UserPreferencesServiceTest {
         verifyNoInteractions(publisher);
     }
 
-    @Test
-    @DisplayName("saving with an error returns every field error and never touches the database")
-    void saveInvalid() {
-        PreferencesResult result =
-                service.savePreferences(7, command("", "EN", "dark", "md", new DisplayTimeZoneInput.Keep()));
-
-        assertThat(result)
-                .isEqualTo(new PreferencesResult.Invalid(List.of(
-                        new FieldError("displayName", FieldErrorReason.REQUIRED),
-                        new FieldError("language", FieldErrorReason.INVALID_VALUE))));
-        verifyNoInteractions(repository, publisher);
-    }
-
     private static PreferencesCommand command(
             String displayName, String language, String theme, String fontSize, DisplayTimeZoneInput zone) {
         return new PreferencesCommand(displayName, language, theme, fontSize, zone);
-    }
-
-    /** 保存した後の 2 列（インターフェースの取り出し口の名前をそのまま成分の名前にした値）。 */
-    private record Saved(Long getUserId, String getDisplayTimeZone) implements UserRepository.SavedPreferences {}
-
-    private static UserRepository.SavedPreferences saved(String zone) {
-        return new Saved(7L, zone);
-    }
-
-    @Test
-    @DisplayName(
-            "saving valid values with no zone item keeps the zone column, returns the stripped values and publishes nothing")
-    void saveValid() {
-        Preferences expected = new Preferences("山田 太郎", Language.EN, Theme.DARK, FontSize.LG);
-        when(repository.savePreferences(7L, expected, false, null)).thenReturn(Optional.of(saved("Asia/Tokyo")));
-
-        PreferencesResult result =
-                service.savePreferences(7, command(" 山田 太郎　", "en", "dark", "lg", new DisplayTimeZoneInput.Keep()));
-
-        assertThat(result).isEqualTo(new PreferencesResult.Ok(expected, "Asia/Tokyo"));
-        verify(repository, times(1)).savePreferences(7L, expected, false, null);
-        verify(repository, never()).findById(anyLong());
-        verifyNoInteractions(publisher);
-    }
-
-    @Test
-    @DisplayName("Clear writes null and Text writes the name, each with one statement")
-    void saveClearAndSet() {
-        Preferences expected = new Preferences("山田 太郎", Language.EN, Theme.DARK, FontSize.LG);
-        when(repository.savePreferences(7L, expected, true, null)).thenReturn(Optional.of(saved(null)));
-        when(repository.savePreferences(7L, expected, true, "America/New_York"))
-                .thenReturn(Optional.of(saved("America/New_York")));
-
-        assertThat(service.savePreferences(7, command("山田 太郎", "en", "dark", "lg", new DisplayTimeZoneInput.Clear())))
-                .isEqualTo(new PreferencesResult.Ok(expected, null));
-        assertThat(service.savePreferences(
-                        7, command("山田 太郎", "en", "dark", "lg", new DisplayTimeZoneInput.Text("America/New_York"))))
-                .isEqualTo(new PreferencesResult.Ok(expected, "America/New_York"));
-    }
-
-    @Test
-    @DisplayName("an invalid zone name or a non-text value never issues a statement and lists the zone error last")
-    void saveInvalidZone() {
-        PreferencesResult bad =
-                service.savePreferences(7, command("名前", "xx", "dark", "md", new DisplayTimeZoneInput.Text("+09:00")));
-        PreferencesResult notText = service.savePreferences(
-                7, command("名前", "ja", "dark", "md", new DisplayTimeZoneInput.NotText("NUMBER")));
-
-        assertThat(bad)
-                .isEqualTo(new PreferencesResult.Invalid(List.of(
-                        new FieldError("language", FieldErrorReason.INVALID_VALUE),
-                        new FieldError("displayTimeZone", FieldErrorReason.INVALID_VALUE))));
-        assertThat(notText)
-                .isEqualTo(new PreferencesResult.Invalid(
-                        List.of(new FieldError("displayTimeZone", FieldErrorReason.INVALID_VALUE))));
-        verifyNoInteractions(repository, publisher);
     }
 
     @Test
@@ -303,50 +222,6 @@ class UserPreferencesServiceTest {
     }
 
     @Test
-    @DisplayName("a wrong current password publishes one FAILURE outside any transaction and never updates")
-    void wrongCurrentPassword() {
-        when(repository.findById(7L)).thenReturn(Optional.of(user(7)));
-
-        PasswordChangeResult result =
-                service.changePassword(7, PasswordChangeCommand.of("まちがったパスワード-9", NEW, NEW), ORIGIN);
-
-        assertThat(result).isEqualTo(new PasswordChangeResult.CurrentMismatch());
-        PasswordChangedEvent event = publishedEvent();
-        assertThat(event.result()).isEqualTo(PasswordChangeOutcome.FAILURE);
-        assertThat(event.userId()).isEqualTo(7);
-        assertThat(event.occurredAt()).isEqualTo(NOW);
-        assertThat(event.sourceIp()).isEqualTo("192.0.2.50");
-        assertThat(transactionActiveAtPublish).containsExactly(false);
-        assertThat(encoder.encodes).isZero();
-        verify(repository, never()).updatePasswordHashIfUnchanged(anyLong(), any(), any());
-        verifyNoInteractions(barrier);
-    }
-
-    @Test
-    @DisplayName(
-            "a correct current password writes the new hash conditionally and publishes one SUCCESS in the transaction")
-    void changes() {
-        when(repository.findById(7L)).thenReturn(Optional.of(user(7)));
-        when(repository.updatePasswordHashIfUnchanged(eq(7L), any(PasswordHash.class), any(PasswordHash.class)))
-                .thenReturn(1);
-
-        PasswordChangeResult result = service.changePassword(7, PasswordChangeCommand.of(CURRENT, NEW, NEW), ORIGIN);
-
-        assertThat(result).isEqualTo(new PasswordChangeResult.Changed());
-        ArgumentCaptor<PasswordHash> read = ArgumentCaptor.forClass(PasswordHash.class);
-        ArgumentCaptor<PasswordHash> written = ArgumentCaptor.forClass(PasswordHash.class);
-        verify(repository).updatePasswordHashIfUnchanged(eq(7L), read.capture(), written.capture());
-        assertThat(read.getValue().value()).isEqualTo(storedHash);
-        assertThat(new BCryptPasswordEncoder(4).matches(NEW, written.getValue().value()))
-                .isTrue();
-        assertThat(publishedEvent().result()).isEqualTo(PasswordChangeOutcome.SUCCESS);
-        assertThat(transactionActiveAtPublish).containsExactly(true);
-        InOrder order = inOrder(barrier, repository);
-        order.verify(barrier).beforeWrite(7L);
-        order.verify(repository).updatePasswordHashIfUnchanged(eq(7L), any(), any());
-    }
-
-    @Test
     @DisplayName("matching and hashing run while no transaction is active, so no connection is held (NFR5.1)")
     void bcryptRunsOutsideTransactions() {
         when(repository.findById(7L)).thenReturn(Optional.of(user(7)));
@@ -369,22 +244,6 @@ class UserPreferencesServiceTest {
 
         assertThat(service.changePassword(7, PasswordChangeCommand.of(CURRENT, CURRENT, CURRENT), ORIGIN))
                 .isEqualTo(new PasswordChangeResult.Changed());
-    }
-
-    @Test
-    @DisplayName(
-            "when another change was committed after matching, the request is a mismatch audited after the transaction")
-    void changedByOther() {
-        when(repository.findById(7L)).thenReturn(Optional.of(user(7)));
-        when(repository.updatePasswordHashIfUnchanged(eq(7L), any(PasswordHash.class), any(PasswordHash.class)))
-                .thenReturn(0);
-        when(repository.existsById(7L)).thenReturn(true);
-
-        PasswordChangeResult result = service.changePassword(7, PasswordChangeCommand.of(CURRENT, NEW, NEW), ORIGIN);
-
-        assertThat(result).isEqualTo(new PasswordChangeResult.CurrentMismatch());
-        assertThat(publishedEvent().result()).isEqualTo(PasswordChangeOutcome.FAILURE);
-        assertThat(transactionActiveAtPublish).containsExactly(false);
     }
 
     @Test

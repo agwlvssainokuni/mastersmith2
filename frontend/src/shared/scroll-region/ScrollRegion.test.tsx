@@ -22,23 +22,6 @@ import { axe } from 'vitest-axe'
 import { ScrollRegion } from './ScrollRegion'
 
 describe('ScrollRegion', () => {
-  it('is a named region that wraps its content', () => {
-    render(
-      <ScrollRegion label="商品の一覧の表">
-        <table aria-label="表">
-          <tbody>
-            <tr>
-              <td>値</td>
-            </tr>
-          </tbody>
-        </table>
-      </ScrollRegion>,
-    )
-    const region = screen.getByRole('region', { name: '商品の一覧の表' })
-    expect(region).toContainElement(screen.getByRole('table'))
-    expect(region).toHaveClass('shared-scroll-region')
-  })
-
   it('takes the keyboard focus so it can be scrolled with the arrow keys', async () => {
     const user = userEvent.setup()
     render(

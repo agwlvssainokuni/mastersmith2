@@ -73,9 +73,10 @@
 - 表は 26 枚、列は 307 列。`重複候補` の記述は 46 件（「重複ではない」「無し」と判断したものを含む。実際に重なりを挙げたものは 42 件）。決まりで必要なテスト（認可の表・認証の失敗・`SecretLeakIT`・性質ベース・Pg-IT）は「まとめる候補」にとどめた。
 - 段3（重複を消す）で、下の 1・2 と、漏れの確かめの INFO の回（`GroupUniqueViolationSecretLeakIT#infoLevel`。残す側は同じクラスの TRACE の回で、本体にログの水準で分かれる経路は無い）を消した。表から外した列は 3 列で、今は 26 枚の表・304 列。列の番号は振り直していない。3・4 は消せる組か（片方がもう片方の IN・OU を含むか）を確かめたが、どちらも含まないため残した（まとめる候補のまま。作成の表と名前の変更の表の変換メモ）。
 - 段4（重複をまとめる）で、同じ文脈と同じ準備を持つクラスを1つにした。`GroupSecretLeakIT` と `GroupUniqueViolationSecretLeakIT` を `GroupSecretLeakIT` の組（`Members`・`UniqueViolation`）に、`GroupConflictAuditIT` を `GroupNameConflictIT` の組 `Audit` にまとめ（Spring のテストの文脈の起動が4回から2回になった）、重なりの起こし方を `GroupNameConflictIT` の2つの補助（待たない違反・名前の鍵の待ちの上限切れ）に寄せた。`GroupConnectionUsageIT` は、role と写していた準備（起動の決まり文句と内部DB の一時ディレクトリ・要求を1つ送って最大を返す補助）を `AuthApiSpringBootTest` と `common/testsupport/ConnectionHoldRecorder#held` に寄せた。流れるケースの数と確かめは変えていない（列は消していない）。ほかの「まとめる候補」は、共通の決まりのまとめ方に当たらないため、各表の変換メモに「残した（まとめない）」と理由を書いた。
-- 段4で、別の担当が問題の種類の表を扱った。機能をまたいで同じ形の確かめ（文言・一覧が `all()` と同じ・登録の表に重ならずに集まる）の3列をルートのパッケージの `ProblemTypeCatalogsTest` の group の行にまとめ、同じ一覧を2回登録したときの重なりの拒否（`GroupProblemTypeCatalogTest#duplicateIsRefused`）は common の `ProblemTypeRegistryTest` が同じ分岐を確かめるため消した（1 列を外し、今は 26 枚の表・303 列）。
+- 段4で、別の担当が問題の種類の表を扱った。機能をまたいで同じ形の確かめ（文言・一覧が `all()` と同じ・登録の表に重ならずに集まる）の3列をルートのパッケージの `ProblemTypeCatalogsTest` の group の行にまとめ、同じ一覧を2回登録したときの重なりの拒否（`GroupProblemTypeCatalogTest#duplicateIsRefused`）は common の `ProblemTypeRegistryTest` が同じ分岐を確かめるため消した（1 列を外し、今は 26 枚の表・303 列）。3巡目 層の重なりで common の `ProblemTypeRegistryTest#duplicateCodeFails`・`#duplicateSlugFails` を消したため、重なりの拒否は今は `ProblemTypeDuplicateStartupIT` が受け持つ（下の問題の種類の表の変換メモ）。
 - 2巡目 段3（テストの見直し）で、同じ入力を応答・監査・接続の数・ログに分けて別のクラスで起こしていた `GroupConnectionUsageIT`・`GroupBusyLogIT` を、入力ごとに1つのテストで確かめる形にした（role の `RoleConnectionUsageIT`・`RoleBusyLogTraceIT` と同じ見直し）。違反の経路と名前の鍵の上限切れは `GroupNameConflictIT.Audit` の同じ入力のテストへ、行を持たれた削除とメンバーの主キーの上限切れは `GroupConcurrencyIT` へ、成功・読み取り・同じ名前の拒否の接続の数は `GroupAdminApiIT` へ移した（Spring のテストの文脈の起動が2回減った）。表から外した列は 4 列で、今は 26 枚の表・299 列。表明は移した先のテストにすべて残した（各表の変換メモの「まとめた（2巡目 段3）」）。あわせて、GroupName の単体テストと性質ベースのテストの確かめを、role と共通の抽象テスト（`role/testsupport/AbstractEntityNameTest`・`AbstractEntityNamePropertyTest`）に寄せた（GroupName の表の変換メモ）。
 - 3巡目 伏せ字（本体の型ごとの toString の上書きを外し、追跡の引数と戻り値を宣言の型で一律に伏せる形にした。機能ごとの `*SecretLeakIT` は `ApplicationSecretLeakIT` にまとめた）で、文字列の形（伏せ字）の表明を消した（GroupMember の表の C01 は名前を変え、GroupAdminService（一覧と詳細の読み取り）の表の C05 は OU-1.5 を外した）。`GroupSecretLeakIT` を消し、「ログと応答への個人の値の漏れ（TRACE）」の表（1 列）を外した。その主な流れは `ApplicationSecretLeakIT#groupMembers`（architecture.md の「アプリ全体の漏えいの防止」の表）が受け持つ（もとの組 `Members` にあって移していない確かめは、応答の本文に `consecutiveFailures` が無いことと、監査の行に2人目のメンバーの表示名が無いこと）。組 `UniqueViolation`（作成の表の C21）は `GroupNameConflictIT#createViolationLeaksNoViolationText`（作成の表の C24）へ移した。今は 25 枚の表・298 列。
+- 3巡目 層の重なり（結合テストが同じ入力と結果を確かめる単体テストを消す）で、`GroupAdminServiceTest` の4件（`#invalidNames`・`#createDuplicate`・`#busyHasNoEvent`・`#renameViolation`）を消し、GroupAdminService の作成・名前の変更の表から 8 列、削除の表から 1 列、メンバーの追加と外しの表から 2 列を外した。今は 25 枚の表・287 列（前は 25 枚の表・298 列）。調べの報告で消す区分だったほかの7件（`#createSucceeds`・`#rename`・`#deleteInUse`・`#addMemberOrder`・`#removeMember`・`#list`・`#detail`）は、IT が表明しない結果（待ち合わせの口と確かめの順・確かめの順・問う口を必ず呼ぶこと・外しの監査の出来事・読み取りだけのトランザクション・メンバーを足した順）を持つため残した。理由は各表の変換メモの「消した（3巡目 層の重なり）」「残した（3巡目 層の重なり）」に書いた。
 - 同じ層で IN・OU が重なり、整理の効果がはっきりしているもの:
   1. `GroupAdminIdorApiIT#missingUsers` と `GroupAdminApiIT#memberRules`（存在しない利用者の追加）（メンバーの追加の表の C10・C04）。C10 が C04 を含む（ID の種類が多く、状態も読み直す） → 段3で C04 を消した。
   2. `GroupAdminIdorApiIT#removingOthers` と `GroupAdminApiIT#memberRules`（存在しない利用者の外し）（メンバーの外しの表の C08・C02）。C08 が C02 を含む → 段3で C02 を消した。
@@ -261,10 +262,10 @@
 - C08: `ProblemTypeCatalogsTest#registryCollectsItWithEveryOtherCatalog`（group） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した: C09（`GroupProblemTypeCatalogTest#duplicateIsRefused`）と、それだけが ◯ を持っていた行 IN-1.7（GroupManagement の一覧を2回登録の表に渡す）・OU-5.3（重なりで IllegalStateException（code を示す））（残す側は `ProblemTypeRegistryTest#duplicateCodeFails`・`#duplicateSlugFails`（common.md の登録簿の表））。本体の `ProblemTypeRegistry` は、どの一覧の種類でも同じ `putIfAbsent` の分岐で code と slug の重なりを集めて IllegalStateException を投げ、重なった値を示す。同じ一覧を2回渡すと code と slug の両方が重なり、残す側も code と slug の両方が重なる入力で同じ分岐を通り、例外の型と重なった値の名指しを確かめる（段4の依頼で「重複の登録を拒む」は common の側が受け持つと挙げられたもの）。
+- 消した: C09（`GroupProblemTypeCatalogTest#duplicateIsRefused`）と、それだけが ◯ を持っていた行 IN-1.7（GroupManagement の一覧を2回登録の表に渡す）・OU-5.3（重なりで IllegalStateException（code を示す））（残す側は `ProblemTypeRegistryTest#duplicateCodeFails`・`#duplicateSlugFails`（common.md の登録簿の表））。本体の `ProblemTypeRegistry` は、どの一覧の種類でも同じ `putIfAbsent` の分岐で code と slug の重なりを集めて IllegalStateException を投げ、重なった値を示す。同じ一覧を2回渡すと code と slug の両方が重なり、残す側も code と slug の両方が重なる入力で同じ分岐を通り、例外の型と重なった値の名指しを確かめる（段4の依頼で「重複の登録を拒む」は common の側が受け持つと挙げられたもの）。3巡目 層の重なりで、残す側だった `ProblemTypeRegistryTest#duplicateCodeFails`・`#duplicateSlugFails` を消した。今は `ProblemTypeDuplicateStartupIT#duplicateCodeStopsStartup`・`#duplicateSlugStopsStartup`（common.md の登録簿の表の C08・C09）が受け持つ。どちらも、起動の時に重なる code（2つの一覧が同じ code を持つときは slug も重なる）で起動が止まり、根の原因が IllegalStateException で、重なった code（と slug）を名指しすることを確かめる。
 - まとめた: 段4で、機能ごとに同じ形だった C06（文言）・C07（一覧が `all()` と同じ）・C08（登録の表に重ならずに集まる）を、ルートのパッケージの `ProblemTypeCatalogsTest` の3つの表（`@ParameterizedTest`。access・auth・businessdata・group・role・user・useradmin の一覧を引数の組にした）の group の行にまとめた。C08 は共通・UserAccount・GroupManagement の3つの一覧ではなく、アプリの起動時と同じすべての一覧を集めた登録の表で確かめる形になった。流れるケースの数は、C09 を消した1つのほかは変わらない。code と状態コードの組（C01）と拒否の理由の写し（C02〜C05）は group に固有の確かめとして `GroupProblemTypesTest` に残した。
 - 重複候補: C03 と C07 は「一覧に USER_NOT_FOUND を重ねて持たない」が重なっていた（同じ層）。段4の後は、一覧に USER_NOT_FOUND が無いことは C08（すべての一覧を集めた登録の表が重なりで例外にならない）で確かめ、C07 は一覧が `all()` と同じことだけを確かめる。残した（まとめない）: C03 の `all()` の部分は拒否の理由の写しのテストの中の表明で、外して絞る形は確かめる中身が減るため。
-- GROUP_BUSY は拒否の理由（GroupRejection）から写らず、排他の待ちの区分から直接使う（C03）。その写しは GroupAdminServiceTest と web の IT で確かめる。
+- GROUP_BUSY は拒否の理由（GroupRejection）から写らず、排他の待ちの区分から直接使う（C03）。その写しは GroupAdminServiceTest と web の IT で確かめる。3巡目 層の重なりで `GroupAdminServiceTest#busyHasNoEvent` を消したため、今は web の IT（作成の表の C14・C16、削除の表の C07、メンバーの追加の表の C11、同時の操作の順の表の C04・C05）だけが確かめる。
 
 ### GroupAuditEvent（グループの操作の監査の出来事）
 
@@ -599,72 +600,47 @@
 ### GroupAdminService（作成・名前の変更）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** | | | | | | | | | | | | | |
-| IN | IN-1.1 | └ `create` | ◯ | | | ◯ | ◯ | ◯ | ◯ | | | | | | |
-| IN | IN-1.2 | └ `rename` | | ◯ | ◯ | | | | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[名前]** | | | | | | | | | | | | | |
-| IN | IN-2.1 | └ 空白だけ | ◯ | | | | | | | | | | | | |
-| IN | IN-2.2 | └ 65 コードポイント | | ◯ | | | | | | | | | | | |
-| IN | IN-2.3 | └ 内側に改行 | | | ◯ | | | | | | | | | | |
-| IN | IN-2.4 | └ 前後に空白のある正しい名前 | | | | ◯ | | | | | | | | | |
-| IN | IN-2.5 | └ 正しい名前 | | | | | ◯ | ◯ | ◯ | ◯ | ◯ | | ◯ | | ◯ |
-| IN | IN-2.6 | └ 今の名前と文字どおり同じ（前後の空白だけ違う） | | | | | | | | | | ◯ | | | |
-| IN | IN-2.7 | └ 今の名前と大文字と小文字だけ違う | | | | | | | | | | | | ◯ | |
-| IN | IN-3 | **[状態]** | | | | | | | | | | | | | |
-| IN | IN-3.1 | └ 名前のキーを持つグループが無い | | | | ◯ | | ◯ | ◯ | | | | | | ◯ |
-| IN | IN-3.2 | └ ほかのグループが同じ名前のキーを持つ | | | | | ◯ | | | | | | ◯ | | |
-| IN | IN-3.3 | └ 自分のグループが同じ名前のキーを持つ | | | | | | | | | | | | ◯ | |
-| IN | IN-3.4 | └ グループが無い（排他で GroupMissing） | | | | | | | | | ◯ | | | | |
-| IN | IN-3.5 | └ グループがあり排他できる | | | | | | | | | | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-3.6 | └ 名前のキーの書き込みの待ちが上限切れ（store が Busy） | | | | | | | ◯ | | | | | | |
-| IN | IN-3.7 | └ グループの行の排他が上限切れ（store が Busy） | | | | | | | | ◯ | | | | | |
-| IN | IN-3.8 | └ 書き込みで一意の違反（store が NameTaken） | | | | | | ◯ | | | | | | | ◯ |
-| OU | OU-1 | **[結果]** | | | | | | | | | | | | | |
-| OU | OU-1.1 | └ Invalid（INVALID_BLANK・INVALID_TOO_LONG・INVALID_CONTROL_CHARACTER） | ◯ | ◯ | ◯ | | | | | | | | | | |
-| OU | OU-1.2 | └ Created（ID・トリムした名前・作成と更新の時刻） | | | | ◯ | | | | | | | | | |
-| OU | OU-1.3 | └ Done | | | | | | | | | | | | ◯ | |
-| OU | OU-1.4 | └ Rejected（NAME_DUPLICATE） | | | | | ◯ | ◯ | | | | | ◯ | | ◯ |
-| OU | OU-1.5 | └ Rejected（NO_CHANGE） | | | | | | | | | | ◯ | | | |
-| OU | OU-1.6 | └ Rejected（GROUP_NOT_FOUND） | | | | | | | | | ◯ | | | | |
-| OU | OU-1.7 | └ Busy | | | | | | | ◯ | ◯ | | | | | |
-| OU | OU-2 | **[トランザクション]** | | | | | | | | | | | | | |
-| OU | OU-2.1 | └ トランザクションを始めず、store・出来事・待ち合わせの口を呼ばない | ◯ | ◯ | ◯ | | | | | | | | | | |
-| OU | OU-2.2 | └ 1つで確定し、出来事は確定の前に出し、巻き戻しの印は無い | | | | ◯ | | | | | | | | | |
-| OU | OU-2.3 | └ 1つ目を巻き戻し、2つ目のトランザクションで失敗の出来事を出して確定 | | | | | ◯ | ◯ | | | | | ◯ | | ◯ |
-| OU | OU-2.4 | └ 巻き戻し、確定は無い | | | | | | | ◯ | ◯ | | | | | |
-| OU | OU-3 | **[呼ぶ順]** | | | | | | | | | | | | | |
-| OU | OU-3.1 | └ キーの確かめ → 確かめの後の待ち合わせ → 書き込み → 書き込みの後の待ち合わせ | | | | ◯ | | | | | | | | | |
-| OU | OU-3.2 | └ 排他の前の待ち合わせ → 排他 → 排他の後 → 確かめの後 → 書き込み → 書き込みの後（キーで呼ぶ） | | | | | | | | | | | | ◯ | |
-| OU | OU-3.3 | └ 書き込みを呼ばない | | | | | ◯ | | | | | | | | |
-| OU | OU-3.4 | └ 書き込みの後の待ち合わせを呼ばない | | | | | | ◯ | ◯ | ◯ | | | | | |
-| OU | OU-3.5 | └ 排他の後の待ち合わせを呼ばない | | | | | | | ◯ | ◯ | | | | | |
-| OU | OU-4 | **[監査の出来事]** | | | | | | | | | | | | | |
-| OU | OU-4.1 | └ 成功が1件（Name の detail） | | | | ◯ | | | | | | | | | |
-| OU | OU-4.2 | └ 成功が1件（Rename の前と後の detail） | | | | | | | | | | | | ◯ | |
-| OU | OU-4.3 | └ 失敗（GROUP_NAME_DUPLICATE）で対象のグループが無い | | | | | ◯ | ◯ | | | | | | | |
-| OU | OU-4.4 | └ 失敗の detail は求めた名前の Name | | | | | ◯ | | | | | | | | |
-| OU | OU-4.5 | └ 失敗の detail は Rename（今の名前と求めた名前） | | | | | | | | | | | ◯ | | ◯ |
-| OU | OU-4.6 | └ 失敗の対象のグループを保つ | | | | | | | | | | | | | ◯ |
-| OU | OU-4.7 | └ 失敗（NO_CHANGE）で detail は今の名前の Name | | | | | | | | | | ◯ | | | |
-| OU | OU-4.8 | └ 失敗（GROUP_NOT_FOUND）で detail は無く、要求された ID を保つ | | | | | | | | | ◯ | | | | |
-| OU | OU-4.9 | └ 出来事を出さない | ◯ | ◯ | ◯ | | | | ◯ | ◯ | | | | | |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C04 | C09 | C10 | C11 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[操作]** | | | | | |
+| IN | IN-1.1 | └ `create` | ◯ | | | | |
+| IN | IN-1.2 | └ `rename` | | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[名前]** | | | | | |
+| IN | IN-2.4 | └ 前後に空白のある正しい名前 | ◯ | | | | |
+| IN | IN-2.5 | └ 正しい名前 | | ◯ | | ◯ | |
+| IN | IN-2.6 | └ 今の名前と文字どおり同じ（前後の空白だけ違う） | | | ◯ | | |
+| IN | IN-2.7 | └ 今の名前と大文字と小文字だけ違う | | | | | ◯ |
+| IN | IN-3 | **[状態]** | | | | | |
+| IN | IN-3.1 | └ 名前のキーを持つグループが無い | ◯ | | | | |
+| IN | IN-3.2 | └ ほかのグループが同じ名前のキーを持つ | | | | ◯ | |
+| IN | IN-3.3 | └ 自分のグループが同じ名前のキーを持つ | | | | | ◯ |
+| IN | IN-3.4 | └ グループが無い（排他で GroupMissing） | | ◯ | | | |
+| IN | IN-3.5 | └ グループがあり排他できる | | | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[結果]** | | | | | |
+| OU | OU-1.2 | └ Created（ID・トリムした名前・作成と更新の時刻） | ◯ | | | | |
+| OU | OU-1.3 | └ Done | | | | | ◯ |
+| OU | OU-1.4 | └ Rejected（NAME_DUPLICATE） | | | | ◯ | |
+| OU | OU-1.5 | └ Rejected（NO_CHANGE） | | | ◯ | | |
+| OU | OU-1.6 | └ Rejected（GROUP_NOT_FOUND） | | ◯ | | | |
+| OU | OU-2 | **[トランザクション]** | | | | | |
+| OU | OU-2.2 | └ 1つで確定し、出来事は確定の前に出し、巻き戻しの印は無い | ◯ | | | | |
+| OU | OU-2.3 | └ 1つ目を巻き戻し、2つ目のトランザクションで失敗の出来事を出して確定 | | | | ◯ | |
+| OU | OU-3 | **[呼ぶ順]** | | | | | |
+| OU | OU-3.1 | └ キーの確かめ → 確かめの後の待ち合わせ → 書き込み → 書き込みの後の待ち合わせ | ◯ | | | | |
+| OU | OU-3.2 | └ 排他の前の待ち合わせ → 排他 → 排他の後 → 確かめの後 → 書き込み → 書き込みの後（キーで呼ぶ） | | | | | ◯ |
+| OU | OU-4 | **[監査の出来事]** | | | | | |
+| OU | OU-4.1 | └ 成功が1件（Name の detail） | ◯ | | | | |
+| OU | OU-4.2 | └ 成功が1件（Rename の前と後の detail） | | | | | ◯ |
+| OU | OU-4.5 | └ 失敗の detail は Rename（今の名前と求めた名前） | | | | ◯ | |
+| OU | OU-4.7 | └ 失敗（NO_CHANGE）で detail は今の名前の Name | | | ◯ | | |
+| OU | OU-4.8 | └ 失敗（GROUP_NOT_FOUND）で detail は無く、要求された ID を保つ | | ◯ | | | |
 
 #### 2. 列とテストの対応表
-- C01: `GroupAdminServiceTest#invalidNames`（作成の空白） [Unit]
-- C02: `GroupAdminServiceTest#invalidNames`（名前の変更の長すぎ） [Unit]
-- C03: `GroupAdminServiceTest#invalidNames`（名前の変更の制御文字） [Unit]
 - C04: `GroupAdminServiceTest#createSucceeds` [Unit]
-- C05: `GroupAdminServiceTest#createDuplicate`（先にキーがある） [Unit]
-- C06: `GroupAdminServiceTest#createDuplicate`（書き込みで一意の違反） [Unit]
-- C07: `GroupAdminServiceTest#busyHasNoEvent`（作成） [Unit]
-- C08: `GroupAdminServiceTest#busyHasNoEvent`（名前の変更） [Unit]
 - C09: `GroupAdminServiceTest#rename`（グループが無い） [Unit]
 - C10: `GroupAdminServiceTest#rename`（同じ名前） [Unit]
 - C11: `GroupAdminServiceTest#rename`（ほかのグループのキー） [Unit]
 - C12: `GroupAdminServiceTest#rename`（大文字と小文字だけの変更） [Unit]
-- C13: `GroupAdminServiceTest#renameViolation` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C05 と C06（作成）、C11 と C13（名前の変更）は、同じ NAME_DUPLICATE を「先の確かめ」と「書き込みの一意の違反」の2つの経路で確かめる。経路が別のため重複ではない。
@@ -672,36 +648,38 @@
 - C07・C08 は `busyHasNoEvent` の5つの操作のうちの2つ。残りは削除とメンバーの表に置いた。合計の巻き戻しの回数（5 回）は5つ全体で確かめている。
 - C09・C10 は失敗の出来事を出すが、「1つ目を巻き戻した後の2つ目」の確かめ（OU-2.3）はテストに無い。[要確認: グループが無い・同じ名前の場合の出来事のトランザクションは確かめていない]
 - API の表（`GroupAdminApiIT` など）に同じ IN・OU の組がある（作成の重なり・名前の変更の NO_CHANGE など）。API の側は状態コードと code・実際の監査の行を確かめるため、層の価値が違う。
+- 消した（3巡目 層の重なり）: C01〜C03（`GroupAdminServiceTest#invalidNames`）と、それだけが ◯ を持っていた行 IN-2.1〜IN-2.3・OU-1.1・OU-2.1 は、作成の表の C03〜C05 と名前の変更の表の C03〜C05（`GroupAdminApiIT#nameErrors`。空白だけ・65 コードポイント・改行の名前を作成と名前の変更の両方で送り、400 VALIDATION_FAILED と name の理由を返し、監査の行が増えない）に含まれる。監査の行が増えないことは `GroupAuditIT#notAudited`（audit.md の表「グループの操作の監査の行」の C12。調べの報告の「同じことを確かめる側」の外）も確かめる。トランザクション・store・待ち合わせの口を呼ばないことは、本体が名前の検証で拒むとトランザクションに入らずに Invalid を返す早い戻りで決まり、外から見える結果は 400 と監査の行が増えないことだけ。
+- 消した（3巡目 層の重なり）: C05・C06（`#createDuplicate`）と、それだけが ◯ を持っていた行 OU-3.3・OU-4.3・OU-4.4 は、次に含まれる。C05（先にキーがある）は、作成の表の C08（`GroupAdminApiIT#duplicatesAndNoChange` の小文字にした名前の作成。409 GROUP_NAME_DUPLICATE）・C23（`PgGroupFlowIT#failures`）と、`GroupAuditIT#rejections` の同じ名前の作成（audit.md の表「グループの操作の監査の行」の C06〜C11 の作成の場合。FAILURE・GROUP_NAME_DUPLICATE・操作した人・対象のグループと利用者なし・detail は求めた名前。報告の外）。C06（書き込みで一意の違反）は、作成の表の C13（`GroupNameConflictIT#createViolationWithoutWaiting`。409 GROUP_NAME_DUPLICATE でグループは1つ）と C15（`GroupNameConflictIT.Audit#createViolationIsAuditedOnce`。負けた側の FAILURE の行がちょうど1行で、GROUP_CREATED・GROUP_NAME_DUPLICATE・操作した人・対象のグループなし・detail は求めた名前）。「1つ目を巻き戻した後の2つ目で失敗の出来事を出す」の外から見える結果は、グループが作られず失敗の監査の行だけが残ることで、C13・C15 と上の `GroupAuditIT#rejections` が確かめる（例外なしの巻き戻しは GroupStoreTransactions の表の C01）。書き込み・書き込みの後の待ち合わせを呼ばないことは、拒否と違反で待ち合わせの前に戻る本体の分岐で決まり、外から見える結果を持たない。C13・C15 が違反の経路を通ることは、残した C04 の OU-3.1（キーの確かめの後に待ち合わせがある）が裏付ける。
+- 消した（3巡目 層の重なり）: C07・C08（`#busyHasNoEvent` の作成と名前の変更）と、それだけが ◯ を持っていた行 IN-3.6・IN-3.7・OU-1.7・OU-2.4・OU-3.4・OU-3.5・OU-4.9 は、次に含まれる。C07（名前のキーの待ちの上限切れ）は、作成の表の C14（`GroupNameConflictIT#createKeyTimeout`。409 GROUP_BUSY で先の側だけが作られる）と C16（`GroupNameConflictIT.Audit#busyIsNotAudited`。上限切れの側の監査の行が無い）。C08（グループの行の排他の上限切れ）は、同時の操作の順の表の C04・C05（`GroupConcurrencyIT#rowLockTimeout`。行の排他の上限切れで削除と追加が 409 GROUP_BUSY・監査なし・グループとメンバーの行が変わらない）と `GroupAuditIT#notAudited`（audit.md の表「グループの操作の監査の行」の C14。BUSY は監査に残らない。報告の外）。名前の変更の行の排他の上限切れは、削除・追加と同じ本体の排他の分岐（`withLockedGroup` が store の Busy を結果のまま返し、`changeResult` が Busy にする）を通る。排他の後・書き込みの後の待ち合わせを呼ばないことは、store が Busy を返すと待ち合わせの前に戻る分岐で決まり、外から見える結果を持たない。
+- 消した（3巡目 層の重なり）: C13（`#renameViolation`）と、それだけが ◯ を持っていた行 IN-3.8・OU-4.6 は、名前の変更の表の C10（`GroupNameConflictIT#renameViolationWithoutWaiting`。409 GROUP_NAME_DUPLICATE で負けた側の名前が変わらない）と C12（`GroupNameConflictIT.Audit#renameViolationIsAuditedOnce`。FAILURE の行がちょうど1行で、GROUP_RENAMED・GROUP_NAME_DUPLICATE・対象のグループ・detail は今の名前と求めた名前）に含まれる。
+- 残した（3巡目 層の重なり）: C04（`#createSucceeds`）。OU-3.1 のうち「キーの確かめ → 確かめの後の待ち合わせ」の順を表明する IT が無いため。作成の表の C13・C15 は確かめの後の待ち合わせで止めて違反の経路を起こすが、待ち合わせが確かめの前にあっても後の側は先の確かめで同じ 409 と同じ監査の行になるため、この順を見分けない（待ち合わせが書き込みの前・後にあることは C13・C14 が見分ける）。
+- 残した（3巡目 層の重なり）: C09〜C12（`#rename`）。C12 の OU-3.2 のうち「名前の確かめ → 確かめの後の待ち合わせ」の順を表明する IT が無い（C04 と同じ理由。名前の変更の表の C10・C12）。あわせて、C11 の先の確かめで NAME_DUPLICATE になったときの監査の detail（Rename。OU-4.5）を見る IT が無い（名前の変更の表の C06 は 409 だけを見て、監査の行は違反の経路の C12 だけが見る）。メソッドごと残した。
 
 ### GroupAdminService（削除）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[状態]** | | | | | | |
-| IN | IN-1.1 | └ グループがあり排他できる | ◯ | ◯ | ◯ | ◯ | ◯ | |
-| IN | IN-1.2 | └ グループの行の排他が上限切れ | | | | | | ◯ |
-| IN | IN-2 | **[残るもの（問う口の答えとメンバーの数）]** | | | | | | |
-| IN | IN-2.1 | └ メンバーあり・ロールの割り当てなし（問う口は Allowed） | ◯ | | | | | |
-| IN | IN-2.2 | └ メンバーなし・ロールの割り当てあり（問う口は Blocked） | | ◯ | | | | |
-| IN | IN-2.3 | └ メンバーあり・ロールの割り当てあり | | | ◯ | | | |
-| IN | IN-2.4 | └ メンバーなし・ロールの割り当てなし | | | | ◯ | ◯ | |
-| IN | IN-3 | **[書き込み]** | | | | | | |
-| IN | IN-3.1 | └ 削除が成功 | | | | ◯ | | |
-| IN | IN-3.2 | └ 削除が外部キーの違反（store が Referenced。数え直すとメンバーがいる） | | | | | ◯ | |
-| OU | OU-1 | **[結果]** | | | | | | |
-| OU | OU-1.1 | └ InUse（メンバーの数・ロールの数） | ◯ | ◯ | ◯ | | ◯ | |
-| OU | OU-1.2 | └ Done | | | | ◯ | | |
-| OU | OU-1.3 | └ Busy | | | | | | ◯ |
-| OU | OU-2 | **[呼ぶ口]** | | | | | | |
-| OU | OU-2.1 | └ 問う口を必ず呼ぶ | ◯ | | | | | |
-| OU | OU-2.2 | └ 削除の書き込みを呼ばない | ◯ | | | | | |
-| OU | OU-2.3 | └ 書き込みの後の待ち合わせをグループの ID で呼ぶ | | | | ◯ | | |
-| OU | OU-2.4 | └ 排他の後・書き込みの後の待ち合わせを呼ばない | | | | | | ◯ |
-| OU | OU-3 | **[トランザクションと監査]** | | | | | | |
-| OU | OU-3.1 | └ 1つ目を巻き戻し、2つ目で失敗（GROUP_IN_USE）を出す。detail は InUse（名前と残る数） | ◯ | | | | ◯ | |
-| OU | OU-3.2 | └ 成功が1件（Name の detail） | | | | ◯ | | |
-| OU | OU-3.3 | └ 巻き戻し、出来事を出さない | | | | | | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[状態]** | | | | | |
+| IN | IN-1.1 | └ グループがあり排他できる | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[残るもの（問う口の答えとメンバーの数）]** | | | | | |
+| IN | IN-2.1 | └ メンバーあり・ロールの割り当てなし（問う口は Allowed） | ◯ | | | | |
+| IN | IN-2.2 | └ メンバーなし・ロールの割り当てあり（問う口は Blocked） | | ◯ | | | |
+| IN | IN-2.3 | └ メンバーあり・ロールの割り当てあり | | | ◯ | | |
+| IN | IN-2.4 | └ メンバーなし・ロールの割り当てなし | | | | ◯ | ◯ |
+| IN | IN-3 | **[書き込み]** | | | | | |
+| IN | IN-3.1 | └ 削除が成功 | | | | ◯ | |
+| IN | IN-3.2 | └ 削除が外部キーの違反（store が Referenced。数え直すとメンバーがいる） | | | | | ◯ |
+| OU | OU-1 | **[結果]** | | | | | |
+| OU | OU-1.1 | └ InUse（メンバーの数・ロールの数） | ◯ | ◯ | ◯ | | ◯ |
+| OU | OU-1.2 | └ Done | | | | ◯ | |
+| OU | OU-2 | **[呼ぶ口]** | | | | | |
+| OU | OU-2.1 | └ 問う口を必ず呼ぶ | ◯ | | | | |
+| OU | OU-2.2 | └ 削除の書き込みを呼ばない | ◯ | | | | |
+| OU | OU-2.3 | └ 書き込みの後の待ち合わせをグループの ID で呼ぶ | | | | ◯ | |
+| OU | OU-3 | **[トランザクションと監査]** | | | | | |
+| OU | OU-3.1 | └ 1つ目を巻き戻し、2つ目で失敗（GROUP_IN_USE）を出す。detail は InUse（名前と残る数） | ◯ | | | | ◯ |
+| OU | OU-3.2 | └ 成功が1件（Name の detail） | | | | ◯ | |
 
 #### 2. 列とテストの対応表
 - C01: `GroupAdminServiceTest#deleteInUse`（メンバーが残る） [Unit]
@@ -709,55 +687,53 @@
 - C03: `GroupAdminServiceTest#deleteInUse`（両方が残る） [Unit]
 - C04: `GroupAdminServiceTest#deleteEmptyAndReferenced`（空のグループ） [Unit]
 - C05: `GroupAdminServiceTest#deleteEmptyAndReferenced`（外部キーの違反と数え直し） [Unit]
-- C06: `GroupAdminServiceTest#busyHasNoEvent`（削除） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 と C05 は結果と監査の形（InUse・GROUP_IN_USE・巻き戻しの後の出来事）が同じで、入る経路（先の数えか、書き込みの外部キーの違反の後の数え直しか）が違う。重複ではない。
 - C02・C03 は結果だけを確かめ、監査の形は C01 に任せている。
 - グループが無いときの削除（GROUP_NOT_FOUND）は、この単体テストには無い。API の IT（`GroupAdminApiIT`・`GroupAdminIdorApiIT`）で確かめる。
-- role の `RoleGroupDeletionGuardTest`・`RoleGroupDeletionGuardIT`（role-core の RoleGroupDeletionGuard の表）は、この問う口の実装側を確かめる。C02・C03 の Blocked は問う口をモックにした形で、実装の数えとは重ならない。
+- role の `RoleGroupDeletionGuardTest`・`RoleGroupDeletionGuardIT`（role-core の RoleGroupDeletionGuard の表）は、この問う口の実装側を確かめる。C02・C03 の Blocked は問う口をモックにした形で、実装の数えとは重ならない。3巡目 層の重なりで `RoleGroupDeletionGuardTest#allowed`・`#blocked` を消し（`RoleGroupDeletionGuardIT#countsTheRealTable` に含まれる）、単体には `#countsForEveryId`・`#emptySet` が残る。
+- 消した（3巡目 層の重なり）: C06（`#busyHasNoEvent` の削除）と、それだけが ◯ を持っていた行 IN-1.2・OU-1.3・OU-2.4・OU-3.3 は、削除の表の C07（`GroupConcurrencyIT#deleteWhileRowHeld`。別の接続が行を持つと 409 GROUP_BUSY）、同時の操作の順の表の C04（`GroupConcurrencyIT#rowLockTimeout` の削除。409 GROUP_BUSY・監査なし・グループの行が残る）と、`GroupAuditIT#notAudited`（audit.md の表「グループの操作の監査の行」の C14。削除の BUSY は監査に残らない。報告の外）に含まれる。排他の後・書き込みの後の待ち合わせを呼ばないことは、store が Busy を返すと待ち合わせの前に戻る分岐で決まり、外から見える結果を持たない。
+- 残した（3巡目 層の重なり）: C01〜C03（`#deleteInUse`）。メンバーが残っていても問う口を必ず呼ぶこと（OU-2.1。BR4.3）と、メンバーとロールの割り当ての両方が残るときに両方の数を返すこと（C03）を確かめる IT が無いため。削除の表の C01 はロールの割り当てが 0、C03 と role の `GroupDeletionWithRoleIT` はメンバーが 0 で、問う口をメンバーが残るときに呼ばなくても同じ応答になる。
 
 ### GroupAdminService（メンバーの追加と外し）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** | | | | | | | | | | |
-| IN | IN-1.1 | └ `addMember` | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | | ◯ | |
-| IN | IN-1.2 | └ `removeMember` | | | | | | | ◯ | ◯ | | ◯ |
-| IN | IN-2 | **[状態]** | | | | | | | | | | |
-| IN | IN-2.1 | └ グループが無い | ◯ | | | | | | | | | |
-| IN | IN-2.2 | └ グループがあり、利用者が無い | | ◯ | | | | | | | | |
-| IN | IN-2.3 | └ グループと利用者があり、既にメンバー | | | ◯ | | | | | | | |
-| IN | IN-2.4 | └ グループと利用者があり、メンバーでない | | | | ◯ | ◯ | ◯ | | | | |
-| IN | IN-2.5 | └ グループがあり、外す利用者がメンバーでない（store が false） | | | | | | | ◯ | | | |
-| IN | IN-2.6 | └ グループがあり、外す利用者がメンバー（store が true） | | | | | | | | ◯ | | |
-| IN | IN-2.7 | └ グループの行の排他が上限切れ | | | | | | | | | ◯ | ◯ |
-| IN | IN-3 | **[書き込みの結果]** | | | | | | | | | | |
-| IN | IN-3.1 | └ 成功 | | | | ◯ | | | | ◯ | | |
-| IN | IN-3.2 | └ 主キーの違反（store が AlreadyMember） | | | | | ◯ | | | | | |
-| IN | IN-3.3 | └ 外部キーの違反（store が Referenced） | | | | | | ◯ | | | | |
-| OU | OU-1 | **[結果]** | | | | | | | | | | |
-| OU | OU-1.1 | └ Done | | | | ◯ | | | | ◯ | | |
-| OU | OU-1.2 | └ Rejected（GROUP_NOT_FOUND） | ◯ | | | | | ◯ | | | | |
-| OU | OU-1.3 | └ Rejected（USER_NOT_FOUND） | | ◯ | | | | | | | | |
-| OU | OU-1.4 | └ Rejected（NO_CHANGE） | | | ◯ | | ◯ | | ◯ | | | |
-| OU | OU-1.5 | └ Busy | | | | | | | | | ◯ | ◯ |
-| OU | OU-2 | **[確かめの順と呼ぶ口]** | | | | | | | | | | |
-| OU | OU-2.1 | └ グループが無ければ利用者を引かない | ◯ | | | | | | | | | |
-| OU | OU-2.2 | └ 利用者が無ければメンバーかを確かめない | | ◯ | | | | | | | | |
-| OU | OU-2.3 | └ 既にメンバーなら書き込みを呼ばない | | | ◯ | | | | | | | |
-| OU | OU-2.4 | └ 確かめの後と書き込みの後の待ち合わせを「グループ:利用者」のキーで呼ぶ | | | | ◯ | | | | | | |
-| OU | OU-2.5 | └ 書き込みの後の待ち合わせを呼ばない | | | | | | | ◯ | | ◯ | ◯ |
-| OU | OU-2.6 | └ 書き込みの後の待ち合わせを「グループ:利用者」のキーで呼び、1つで確定 | | | | | | | | ◯ | | |
-| OU | OU-3 | **[トランザクションと監査]** | | | | | | | | | | |
-| OU | OU-3.1 | └ 失敗（GROUP_NOT_FOUND）で対象の利用者を保ち、detail は無い | ◯ | | | | | ◯ | | | | |
-| OU | OU-3.2 | └ 失敗（USER_NOT_FOUND）で対象の利用者を保ち、detail は無い | | ◯ | | | | | | | | |
-| OU | OU-3.3 | └ 失敗（NO_CHANGE） | | | ◯ | | ◯ | | ◯ | | | |
-| OU | OU-3.4 | └ 失敗の detail は Membership（グループの名前） | | | ◯ | | | | | | | |
-| OU | OU-3.5 | └ 1つ目を巻き戻し、2つ目で失敗の出来事を出して確定 | | ◯ | | | ◯ | ◯ | ◯ | | | |
-| OU | OU-3.6 | └ 成功が1件（Membership の detail） | | | | ◯ | | | | ◯ | | |
-| OU | OU-3.7 | └ 巻き戻し、出来事を出さない | | | | | | | | | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[操作]** | | | | | | | | |
+| IN | IN-1.1 | └ `addMember` | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | |
+| IN | IN-1.2 | └ `removeMember` | | | | | | | ◯ | ◯ |
+| IN | IN-2 | **[状態]** | | | | | | | | |
+| IN | IN-2.1 | └ グループが無い | ◯ | | | | | | | |
+| IN | IN-2.2 | └ グループがあり、利用者が無い | | ◯ | | | | | | |
+| IN | IN-2.3 | └ グループと利用者があり、既にメンバー | | | ◯ | | | | | |
+| IN | IN-2.4 | └ グループと利用者があり、メンバーでない | | | | ◯ | ◯ | ◯ | | |
+| IN | IN-2.5 | └ グループがあり、外す利用者がメンバーでない（store が false） | | | | | | | ◯ | |
+| IN | IN-2.6 | └ グループがあり、外す利用者がメンバー（store が true） | | | | | | | | ◯ |
+| IN | IN-3 | **[書き込みの結果]** | | | | | | | | |
+| IN | IN-3.1 | └ 成功 | | | | ◯ | | | | ◯ |
+| IN | IN-3.2 | └ 主キーの違反（store が AlreadyMember） | | | | | ◯ | | | |
+| IN | IN-3.3 | └ 外部キーの違反（store が Referenced） | | | | | | ◯ | | |
+| OU | OU-1 | **[結果]** | | | | | | | | |
+| OU | OU-1.1 | └ Done | | | | ◯ | | | | ◯ |
+| OU | OU-1.2 | └ Rejected（GROUP_NOT_FOUND） | ◯ | | | | | ◯ | | |
+| OU | OU-1.3 | └ Rejected（USER_NOT_FOUND） | | ◯ | | | | | | |
+| OU | OU-1.4 | └ Rejected（NO_CHANGE） | | | ◯ | | ◯ | | ◯ | |
+| OU | OU-2 | **[確かめの順と呼ぶ口]** | | | | | | | | |
+| OU | OU-2.1 | └ グループが無ければ利用者を引かない | ◯ | | | | | | | |
+| OU | OU-2.2 | └ 利用者が無ければメンバーかを確かめない | | ◯ | | | | | | |
+| OU | OU-2.3 | └ 既にメンバーなら書き込みを呼ばない | | | ◯ | | | | | |
+| OU | OU-2.4 | └ 確かめの後と書き込みの後の待ち合わせを「グループ:利用者」のキーで呼ぶ | | | | ◯ | | | | |
+| OU | OU-2.5 | └ 書き込みの後の待ち合わせを呼ばない | | | | | | | ◯ | |
+| OU | OU-2.6 | └ 書き込みの後の待ち合わせを「グループ:利用者」のキーで呼び、1つで確定 | | | | | | | | ◯ |
+| OU | OU-3 | **[トランザクションと監査]** | | | | | | | | |
+| OU | OU-3.1 | └ 失敗（GROUP_NOT_FOUND）で対象の利用者を保ち、detail は無い | ◯ | | | | | ◯ | | |
+| OU | OU-3.2 | └ 失敗（USER_NOT_FOUND）で対象の利用者を保ち、detail は無い | | ◯ | | | | | | |
+| OU | OU-3.3 | └ 失敗（NO_CHANGE） | | | ◯ | | ◯ | | ◯ | |
+| OU | OU-3.4 | └ 失敗の detail は Membership（グループの名前） | | | ◯ | | | | | |
+| OU | OU-3.5 | └ 1つ目を巻き戻し、2つ目で失敗の出来事を出して確定 | | ◯ | | | ◯ | ◯ | ◯ | |
+| OU | OU-3.6 | └ 成功が1件（Membership の detail） | | | | ◯ | | | | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `GroupAdminServiceTest#addMemberOrder`（グループが無い） [Unit]
@@ -768,13 +744,14 @@
 - C06: `GroupAdminServiceTest#addMemberOutcomes`（外部キーの違反） [Unit]
 - C07: `GroupAdminServiceTest#removeMember`（メンバーでない） [Unit]
 - C08: `GroupAdminServiceTest#removeMember`（メンバー） [Unit]
-- C09: `GroupAdminServiceTest#busyHasNoEvent`（メンバーの追加） [Unit]
-- C10: `GroupAdminServiceTest#busyHasNoEvent`（メンバーの外し） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C03 と C05 は同じ NO_CHANGE を「先の確かめ」と「書き込みの主キーの違反」で確かめる。C01 と C06 は同じ GROUP_NOT_FOUND を「排他」と「書き込みの外部キーの違反」で確かめる。どちらも経路が別のため重複ではない。
 - C01・C03 は「1つ目を巻き戻した後の2つ目」の確かめ（OU-3.5）をしていない。[要確認: テストの意図としては C02 などと同じ形を期待しているかもしれない]
 - 実際の DB でメンバーを外した後に読み直すことは `GroupMembershipQueryIT#groupsOfUserAfterRemoval`（GroupMembershipQuery の表の C02）で確かめる。
+- 消した（3巡目 層の重なり）: C09・C10（`#busyHasNoEvent` のメンバーの追加と外し）と、それだけが ◯ を持っていた行 IN-2.7・OU-1.5・OU-3.7 は、同時の操作の順の表の C05（`GroupConcurrencyIT#rowLockTimeout` の追加。行の排他の上限切れで 409 GROUP_BUSY・監査なし・メンバーが 0）とメンバーの追加の表の C11（`GroupConcurrencyIT#memberKeyTimeout`。409 GROUP_BUSY）に含まれる。メンバーの外しの行の排他の上限切れは、追加・削除と同じ本体の排他の分岐（`withLockedGroup` が store の Busy を結果のまま返す）を通る。書き込みの後の待ち合わせを呼ばないこと（OU-2.5 の C09・C10 の分）は、待ち合わせの前に戻る分岐で決まり、外から見える結果を持たない。
+- 残した（3巡目 層の重なり）: C01〜C03（`#addMemberOrder`）。確かめの順（グループの有無 → 利用者の有無 → すでにメンバーか。BR3.5）を表明する IT が無いため。IT（メンバーの追加の表の C08・C10）はグループが無いときに有る利用者を、利用者が無いときに有るグループを送るため、順が違っても同じ応答になる。
+- 残した（3巡目 層の重なり）: C07・C08（`#removeMember`）。メンバーでない利用者を外すときに失敗の出来事を出すこと（C07 の OU-3.3・OU-3.5）と、外したときの成功の出来事の detail（Membership）と対象の利用者（C08 の OU-3.6）を確かめる IT が無いため。`GroupAuditIT#successes` は外しの監査の種類だけを見て、`#rejections` に外しの NO_CHANGE は無い。
 
 ### GroupAdminService（一覧と詳細の読み取り）
 
@@ -822,6 +799,8 @@
 - 残した（まとめない）: C01・C02 は同じ OU（InvalidPage）で、ページの指定の誤りの形だけが違う。API の IT（一覧の表）でも同じ誤りの形を 400 として確かめている。単体の2件は1件にまとめる候補。 段4の理由: 1つのメソッドの中の表明のまとまりで、代表の1件に絞る形は共通の決まりの 4 に当たり（段4の依頼で個別に挙げたテストではない）、`@ParameterizedTest` にすると流れるケースの数が変わるため。
 - 消した（3巡目 伏せ字）: C05 の、結果の文字列の形で表示名とメールアドレスを伏せる表明（もとの OU-1.5）。本体の型ごとの toString の上書きを外したため。もとは `GroupMemberTest#stringFormIsRedacted`（GroupMember の表の C01）と目的が重なっていた。
 - C07 の件数の上限（20 件）は、API の一覧の IT とも重なる。
+- 残した（3巡目 層の重なり）: C01〜C04（`GroupAdminServiceTest#list`）。一覧を読み取りだけの1つのトランザクションで読むこと（OU-2.1）を確かめる IT が無いため（user の `UserAdminServiceTest#listsPage` と同じ扱い）。ページの指定の誤り・行とメンバーとロールの数・超えるページは、一覧と詳細の表の C02〜C05 も確かめる。
+- 残した（3巡目 層の重なり）: C05・C06（`#detail`）。メンバーを足した順が ID の順と違うときに足した順で返すこと（IN-3.2・OU-1.4）を確かめる IT が無いため。一覧と詳細の表の C01（`GroupAdminApiIT#lifecycle`）は、足した順と ID の順が同じ2人で確かめる。グループが無いときの NotFound（C06）は同じ表の C06・C07 も確かめるが、メソッドごと残した。
 
 ### GroupStoreTransactions（store を呼ぶ1つ目のトランザクションの入口）
 
@@ -1141,7 +1120,7 @@
 - まとめた: C10（`GroupNameConflictIT#renameViolationWithoutWaiting`）と C12（`GroupNameConflictIT.Audit#renameViolationIsAuditedOnce`）は同じ「#4 の違反」を同じ起こし方で起こす。C10 は名前の状態、C12 は監査を確かめる → 1つにまとめる候補。C10 だけが負けた側の code と両方のグループの名前、C12 だけが監査の FAILURE の行を確かめ、どちらも相手の OU を含まないため、段3では消さなかった。段4で、2つのクラスを `GroupNameConflictIT` にまとめ、起こし方を補助 `violation` に寄せた（C11 `#renameKeyTimeout` も補助 `keyTimeout` を使う）。テストは2つのまま（1つのテストにすると流れるケースの数が減るため）。
 - 重複候補: C08 と C16 は「今の名前と同じ → 409」。C16 は接続の数を確かめるため OU が違う。
 - 名前の入力の誤り（C02〜C05）は作成の表の C02〜C05 と同じ入力で、同じテストのメソッドの中で流す（作成の表の変換メモを参照）。
-- グループの行の排他の上限切れによる `GROUP_BUSY` は、同時の操作の表（`GroupConcurrencyIT#rowLockTimeout`）で名前の変更が先の側になる形だけがあり、名前の変更が後の側で `GROUP_BUSY` になる確かめは API には無い（業務処理の単体の表の C08 にある）。
+- グループの行の排他の上限切れによる `GROUP_BUSY` は、同時の操作の表（`GroupConcurrencyIT#rowLockTimeout`）で名前の変更が先の側になる形だけがあり、名前の変更が後の側で `GROUP_BUSY` になる確かめは API には無い（業務処理の単体の表の C08 にある）。3巡目 層の重なりで、その C08（`GroupAdminServiceTest#busyHasNoEvent` の名前の変更）を消した。名前の変更の行の排他は、削除・メンバーの追加と同じ本体の分岐（`withLockedGroup` が store の Busy を結果のまま返し、`changeResult` が Busy にする）を通り、削除と追加が後の側になる上限切れ（同時の操作の表の C04・C05）が、409 GROUP_BUSY・監査なし・状態が変わらないことを確かめる。
 - まとめた（2巡目 段3）: C08（今の名前と同じ → 409 `GROUP_NO_CHANGE`）と C16（同じ → 409 と接続 2）は、本体の名前の変更が排他の後に `GroupName#sameAs` で今の名前と文字どおり同じかを見て `NO_CHANGE` を返す（`GroupAdminService#rename`）同じ分岐を通る。`GroupAdminApiIT#duplicatesAndNoChange` の同じ段に接続の数を足してまとめた（C16 の列を C08 に寄せた）。
 
 ### グループの削除 `DELETE /api/admin/groups/{groupId}`

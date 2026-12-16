@@ -137,16 +137,6 @@ describe('DisplayTime', () => {
 })
 
 describe('DisplayTimeZoneErrorBar', () => {
-  it('draws nothing unless the state is error', () => {
-    const view = renderWithProviders(<DisplayTimeZoneErrorBar />, {
-      displayTimeZone: { state: { status: 'loading' } },
-    })
-    expect(screen.queryByTestId('display-time-zone-error')).toBeNull()
-    view.unmount()
-    renderWithProviders(<DisplayTimeZoneErrorBar />)
-    expect(screen.queryByTestId('display-time-zone-error')).toBeNull()
-  })
-
   it('shows the notice and a reload button on error, and the button calls reload', async () => {
     const reload = vi.fn()
     renderWithProviders(<DisplayTimeZoneErrorBar />, {

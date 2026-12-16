@@ -32,16 +32,17 @@
 5. 誤りの理由の文言の鍵（`reasonMessage`）（8 列）
 6. 失敗の文言の鍵（`failureMessage`）（12 列）
 7. 権限の受け渡しの API（`roleTransferApi`）（15 列）
-8. 権限の受け渡しの状態と操作（`useRoleTransfer`）（16 列）
+8. 権限の受け渡しの状態と操作（`useRoleTransfer`）（13 列）
 9. ファイルの選択（`TransferFilePicker`）（5 列）
 10. 確かめの結果の表（`TransferCheckTable`）（5 列）
-11. 誤りの一覧（`TransferErrorList`）（5 列）
-12. 適用の確かめ（`ApplyConfirmDialog`）（4 列）
+11. 誤りの一覧（`TransferErrorList`）（4 列）
+12. 適用の確かめ（`ApplyConfirmDialog`）（3 列）
 13. 権限の受け渡しの画面（`RoleTransferPage`）（17 列。`RoleTransferForbidden.test.tsx` の列を含む）
 
 ## 重複候補の要約
 
-- 全体で 13 枚の表・119 列（重複を消す前は 120 列）。重複が疑われる列の組は 14 組（ほとんどが、純粋な関数・状態・画面の層をまたいで同じ条件を確かめる組）。段3で消したのは `failureMessage` の C04（同じ層で C09 に含まれる）の1列。状態（`useRoleTransfer`）と画面（`RoleTransferPage`）の層をまたぐ組は、状態の層が段階や内部の値（`fileInfo`・`confirmOpen` など）を直に確かめ、上限を超えたファイルでは画面で押せない確かめの操作を状態の側だけが呼んで守りを確かめるなど、確かめる道が違うため残した。
+- 全体で 13 枚の表・114 列（重複を消す前は 120 列）。重複が疑われる列の組は 14 組（ほとんどが、純粋な関数・状態・画面の層をまたいで同じ条件を確かめる組）。段3で消したのは `failureMessage` の C04（同じ層で C09 に含まれる）の1列。状態（`useRoleTransfer`）と画面（`RoleTransferPage`）の層をまたぐ組は、状態の層が段階や内部の値（`fileInfo`・`confirmOpen` など）を直に確かめ、上限を超えたファイルでは画面で押せない確かめの操作を状態の側だけが呼んで守りを確かめるなど、確かめる道が違うため残した。
+- 3巡目（層の重なり）の結果: 消した 5 列（3 枚の表）。部品・フックのテストのうち、画面のテストが同じ入力と結果を確かめる件を消した（全体は 119 列から 114 列）。消した列と同じことを確かめる側は、各表の変換メモの「消した（3巡目 層の重なり）」に書いた。
 - 段4（重複をまとめる）の結果（まとめた・残したの理由は各表の変換メモに書いた）:
   - まとめた: テストの条件のまとめは無し。テストのファイルの中の失敗の値の組み立ての写し（`failureMessage.test.ts` の `responseError`、`api/roleTransferApi.test.ts` の `invalid` の中身）を、既にある共通の補助 `src/shared/testing/apiResponses.ts` の `apiError` に置き換えた（列とケースの数は変えない）。
   - 残した（まとめない）: 各表の変換メモの 11 か所。多くは、別の層（純粋な関数・状態・部品と画面）の表との重なり、権限ごとの 403 の確かめ、機能をまたぐまとめ、ケースの数が変わる・減る案。
@@ -323,71 +324,56 @@
 ### 権限の受け渡しの状態と操作（`useRoleTransfer`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[ファイルの選択]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 上限ちょうど | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.2 | └ 上限より 1 バイト多い（その後に確かめを押す） |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.3 | └ 確かめの答えを待つ間に別のファイルを選び直す |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2 | **[確かめの結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 変わる点あり（指紋あり） |   |   | ◯ |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |
-| IN | IN-2.2 | └ 変わる点なし（ロールが空） |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-2.3 | └ 400 `ROLE_TRANSFER_INVALID`（誤りの一覧あり） |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-2.4 | └ 413（code なし） |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-2.5 | └ 403 `ACCESS_DENIED` |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-2.6 | └ 答えを待つ間に画面を離れる |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-3 | **[適用の結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 成功（その後にもう一度適用を押す） |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.2 | └ 409 `ROLE_TRANSFER_STALE` |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-3.3 | └ 409 `ROLE_BUSY` の後に成功 |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-4 | **[書き出し]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.1 | └ 403 `ACCESS_DENIED` |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-4.2 | └ 成功・上限超えの印あり |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-4.3 | └ 成功・上限超えの印なし（2回目） |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-5 | **[変わる点なしの判定（`hasNoChange`）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-5.1 | └ ロールが空 |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-5.2 | └ 置き換えで足す・変わる・消えるが 0 |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-5.3 | └ 作成のロール（件数は 0） |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| OU | OU-1 | **[段階（phase）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ ファイルを選んだ（`fileSelected`） | ◯ |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 大きすぎる（`fileTooLarge`）、選んだファイルの名前と大きさを持つ |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ 確かめ済み（`checked`） |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-1.4 | └ 変わる点なし（`noChange`） |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-1.5 | └ 古い（`stale`） |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-1.6 | └ 誤りあり（`invalid`）、誤りの一覧を持つ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-1.7 | └ 退けられた（`rejected`）、上限の値を入れた警告 |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-1.8 | └ 始め（`idle`）に戻る |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2 | **[送るもの]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 確かめを送らない |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.2 | └ 確かめに選んだ本文を送る |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.3 | └ 適用に確かめた本文と指紋を送る |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-2.4 | └ 適用は1回だけ（結果を忘れた後は送らない） |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3 | **[結果・選択の保ち方]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ 確かめの結果・ファイルを忘れ、成功の知らせ（作成・置き換えの件数） |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.2 | └ 古い答えを捨て、適用の確かめを開けない |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.3 | └ 適用の確かめを開けない |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-3.4 | └ 結果を消し、ファイルの選択を残し、古い旨の知らせ、確かめを閉じる |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-3.5 | └ 結果を残し、重なりの知らせ |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-4 | **[判定]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-4.1 | └ 変わる点なし（true） |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-4.2 | └ 変わる点あり（false） |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| OU | OU-5 | **[403]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-5.1 | └ 要求の道（確かめ・書き出し）を添えて渡し、自分の知らせは出さない |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-6 | **[書き出しの保存]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-6.1 | └ 応答の名前で保存（リンクを1回押す）、URL をすぐ捨てる、上限超えの印を立てる |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-6.2 | └ 上限超えの印を下ろし、リンクを残さない |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-7 | **[画面を離れた後]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-7.1 | └ console.error を出さない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 | C07 | C08 | C10 | C11 | C12 | C14 | C15 | C16 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[ファイルの選択]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 上限ちょうど | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.2 | └ 上限より 1 バイト多い（その後に確かめを押す） |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.3 | └ 確かめの答えを待つ間に別のファイルを選び直す |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2 | **[確かめの結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 変わる点あり（指紋あり） |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| IN | IN-2.2 | └ 変わる点なし（ロールが空） |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-2.3 | └ 400 `ROLE_TRANSFER_INVALID`（誤りの一覧あり） |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-2.4 | └ 413（code なし） |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-2.6 | └ 答えを待つ間に画面を離れる |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-3 | **[適用の結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.3 | └ 409 `ROLE_BUSY` の後に成功 |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| IN | IN-4 | **[書き出し]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-4.2 | └ 成功・上限超えの印あり |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-4.3 | └ 成功・上限超えの印なし（2回目） |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-5 | **[変わる点なしの判定（`hasNoChange`）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-5.1 | └ ロールが空 |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
+| IN | IN-5.2 | └ 置き換えで足す・変わる・消えるが 0 |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-5.3 | └ 作成のロール（件数は 0） |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
+| OU | OU-1 | **[段階（phase）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ ファイルを選んだ（`fileSelected`） | ◯ |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ 大きすぎる（`fileTooLarge`）、選んだファイルの名前と大きさを持つ |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.3 | └ 確かめ済み（`checked`） |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-1.4 | └ 変わる点なし（`noChange`） |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| OU | OU-1.6 | └ 誤りあり（`invalid`）、誤りの一覧を持つ |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-1.7 | └ 退けられた（`rejected`）、上限の値を入れた警告 |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-2 | **[送るもの]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 確かめを送らない |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.3 | └ 適用に確かめた本文と指紋を送る |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-3 | **[結果・選択の保ち方]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.2 | └ 古い答えを捨て、適用の確かめを開けない |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.3 | └ 適用の確かめを開けない |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| OU | OU-3.5 | └ 結果を残し、重なりの知らせ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-4 | **[判定]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-4.1 | └ 変わる点なし（true） |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-4.2 | └ 変わる点あり（false） |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
+| OU | OU-6 | **[書き出しの保存]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-6.1 | └ 応答の名前で保存（リンクを1回押す）、URL をすぐ捨てる、上限超えの印を立てる |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-6.2 | └ 上限超えの印を下ろし、リンクを残さない |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-7 | **[画面を離れた後]** |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-7.1 | └ console.error を出さない |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
 - C01・C02: `useRoleTransfer#accepts a file of exactly 5,242,880 bytes and refuses 5,242,881 bytes without sending` [UI] — 大きさごとに列を分けた
-- C03: `useRoleTransfer#sends the checked text with the fingerprint when applying, then forgets them` [UI] — 選ぶ・確かめる・適用・2回目の適用の一連を1列にした
 - C04: `useRoleTransfer#forgets the text and fingerprint when another file is chosen, including a check in flight` [UI]
 - C05〜C08: `useRoleTransfer#detects no change and keeps apply closed` [UI] — `hasNoChange` の3つの入力（C05〜C07）と、状態の流れ（C08）に列を分けた
-- C09: `useRoleTransfer#keeps the file selection on STALE and clears the result` [UI]
 - C10: `useRoleTransfer#keeps the result on ROLE_BUSY while applying, so it can be applied again` [UI]
 - C11・C12: `useRoleTransfer#shows the error list on ROLE_TRANSFER_INVALID and the size message on 413 without a code` [UI] — 応答ごとに列を分けた
-- C13: `useRoleTransfer#passes a 403 with the request path and shows no message of its own` [UI]
 - C14・C15: `useRoleTransfer#saves the exported file under its name, revokes the URL at once and reports the import limit` [UI] — 応答ごとに列を分けた
 - C16: `useRoleTransfer#ignores answers after leaving the screen` [UI]
 
@@ -398,6 +384,9 @@
 - 重複候補: C03 と `RoleTransferPage` の C04 は、確かめた本文と指紋を適用で送り、結果を忘れることを共有する。C03 は2回目の適用を送らないこと、C04 はやめると送らないことを足す。
 - 重複候補: C13 と `RoleTransferPage` の C13・C14（403 の表）は、確かめ・書き出しの 403 を道を添えて渡す組を共有する。権限ごとの 403 の確かめのため「まとめる候補」。 → 残した（まとめない）: 権限ごとの 403 の確かめのため中身を減らさない。状態と画面の別の層の確かめ。
 - C13 は `APPLY_PATH` の値も確かめるが、適用の 403 は流していない（適用の 403 は `RoleTransferPage` の C15 が受け持つ）。
+- 消した（3巡目 層の重なり）: C03（`useRoleTransfer#sends the checked text with the fingerprint when applying, then forgets them`）は `RoleTransferPage#sends nothing when the apply is cancelled, and applies after confirmation` に含まれる。
+- 消した（3巡目 層の重なり）: C09（`useRoleTransfer#keeps the file selection on STALE and clears the result`）は `RoleTransferPage#keeps the file selection on STALE so it can be checked again` に含まれる。
+- 消した（3巡目 層の重なり）: C13（`useRoleTransfer#passes a 403 with the request path and shows no message of its own`）は `RoleTransferForbidden#$name passes the 403 with $path once` に含まれる。
 
 ### ファイルの選択（`TransferFilePicker`）
 
@@ -477,24 +466,22 @@
 ### 誤りの一覧（`TransferErrorList`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[誤りの一覧]** |   |   |   |   |   |
-| IN | IN-1.1 | └ 2件（すべての値ありで知っている理由・すべての値なしで知らない理由） | ◯ | ◯ | ◯ |   | ◯ |
-| IN | IN-1.2 | └ 0件 |   |   |   | ◯ |   |
-| OU | OU-1 | **[件数の警告]** |   |   |   |   |   |
-| OU | OU-1.1 | └ role=alert で件数を出し、フォーカスが移る | ◯ |   |   |   |   |
-| OU | OU-1.2 | └ 0 件の警告だけを出し、表の領域を出さない |   |   |   | ◯ |   |
-| OU | OU-2 | **[行]** |   |   |   |   |   |
-| OU | OU-2.1 | └ 行・列・点の形の道・画面の言語の理由の文言を出す |   | ◯ |   |   |   |
-| OU | OU-2.2 | └ 無い値は「—」、知らない理由は汎用の文言 |   | ◯ |   |   |   |
-| OU | OU-3 | **[表の領域]** |   |   |   |   |   |
-| OU | OU-3.1 | └ 名前つきの領域で、フォーカスを受ける（tabindex 0） |   |   | ◯ |   |   |
-| OU | OU-4 | **[アクセシビリティ]** |   |   |   |   |   |
-| OU | OU-4.1 | └ axe の違反が無い |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[誤りの一覧]** |   |   |   |   |
+| IN | IN-1.1 | └ 2件（すべての値ありで知っている理由・すべての値なしで知らない理由） | ◯ | ◯ |   | ◯ |
+| IN | IN-1.2 | └ 0件 |   |   | ◯ |   |
+| OU | OU-1 | **[件数の警告]** |   |   |   |   |
+| OU | OU-1.2 | └ 0 件の警告だけを出し、表の領域を出さない |   |   | ◯ |   |
+| OU | OU-2 | **[行]** |   |   |   |   |
+| OU | OU-2.1 | └ 行・列・点の形の道・画面の言語の理由の文言を出す | ◯ |   |   |   |
+| OU | OU-2.2 | └ 無い値は「—」、知らない理由は汎用の文言 | ◯ |   |   |   |
+| OU | OU-3 | **[表の領域]** |   |   |   |   |
+| OU | OU-3.1 | └ 名前つきの領域で、フォーカスを受ける（tabindex 0） |   | ◯ |   |   |
+| OU | OU-4 | **[アクセシビリティ]** |   |   |   |   |
+| OU | OU-4.1 | └ axe の違反が無い |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `TransferErrorList#focuses the count alert when shown` [UI]
 - C02: `TransferErrorList#shows line, column, dotted path and the localized reason, with a dash for missing values` [UI]
 - C03: `TransferErrorList#makes the scrolling table region focusable and named` [UI]
 - C04: `TransferErrorList#shows only the alert when the list is empty` [UI]
@@ -503,33 +490,30 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 と `RoleTransferPage` の C06 は、どちらも誤りの一覧の警告にフォーカスが移ることを確かめる。画面の層はサーバーの文言を出さないことを足すため、どちらかに寄せるなら画面の層を残す。 → 残した（まとめない）: 別の層（純粋な関数・状態・部品と画面）の表との重なりで、同じファイルの同じ形のテストではない。
 - C01〜C03 は IN が同じで OU だけが違う。1つにまとめられる。 → 残した（まとめない）: OU が違う3つの it で、1つにするとケースの数が減る。
+- 消した（3巡目 層の重なり）: C01（`TransferErrorList#focuses the count alert when shown`）は `RoleTransferPage#shows the error list with focus on ROLE_TRANSFER_INVALID` に含まれる。
 
 ### 適用の確かめ（`ApplyConfirmDialog`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[props]** |   |   |   |   |
-| IN | IN-1.1 | └ ロール2つ・消える4件・送信中でない | ◯ | ◯ |   | ◯ |
-| IN | IN-1.2 | └ 送信中・待ちが長い |   |   | ◯ |   |
-| IN | IN-2 | **[操作]** |   |   |   |   |
-| IN | IN-2.1 | └ 描いただけ | ◯ |   |   | ◯ |
-| IN | IN-2.2 | └ やめるを押し、次に適用を押す |   | ◯ |   |   |
-| IN | IN-2.3 | └ Escape を押し、適用を押す |   |   | ◯ |   |
-| OU | OU-1 | **[表示]** |   |   |   |   |
-| OU | OU-1.1 | └ alertdialog に件数を入れた文言 | ◯ |   |   |   |
-| OU | OU-1.2 | └ はじめのフォーカスは「やめる」 | ◯ |   |   |   |
-| OU | OU-1.3 | └ 待ちの案内（最大 30 秒） |   |   | ◯ |   |
-| OU | OU-2 | **[知らせ]** |   |   |   |   |
-| OU | OU-2.1 | └ やめると、やめるの知らせを1回、適用の知らせは無い |   | ◯ |   |   |
-| OU | OU-2.2 | └ 適用を押すと、適用の知らせを1回 |   | ◯ |   |   |
-| OU | OU-2.3 | └ 送信中は閉じず、2回目を送らない |   |   | ◯ |   |
-| OU | OU-3 | **[アクセシビリティ]** |   |   |   |   |
-| OU | OU-3.1 | └ axe の違反が無い |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[props]** |   |   |   |
+| IN | IN-1.1 | └ ロール2つ・消える4件・送信中でない | ◯ |   | ◯ |
+| IN | IN-1.2 | └ 送信中・待ちが長い |   | ◯ |   |
+| IN | IN-2 | **[操作]** |   |   |   |
+| IN | IN-2.1 | └ 描いただけ | ◯ |   | ◯ |
+| IN | IN-2.3 | └ Escape を押し、適用を押す |   | ◯ |   |
+| OU | OU-1 | **[表示]** |   |   |   |
+| OU | OU-1.1 | └ alertdialog に件数を入れた文言 | ◯ |   |   |
+| OU | OU-1.2 | └ はじめのフォーカスは「やめる」 | ◯ |   |   |
+| OU | OU-1.3 | └ 待ちの案内（最大 30 秒） |   | ◯ |   |
+| OU | OU-2 | **[知らせ]** |   |   |   |
+| OU | OU-2.3 | └ 送信中は閉じず、2回目を送らない |   | ◯ |   |
+| OU | OU-3 | **[アクセシビリティ]** |   |   |   |
+| OU | OU-3.1 | └ axe の違反が無い |   |   | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `ApplyConfirmDialog#states the counts and puts the first focus on cancel` [UI]
-- C02: `ApplyConfirmDialog#sends nothing when cancelled, and confirms from the apply button` [UI] — やめる・適用を同じ描画で続けて押すため1列にした
 - C03: `ApplyConfirmDialog#stays open while submitting, ignores another press and shows the slow notice` [UI]
 - C04: `ApplyConfirmDialog#has no accessibility violations` [UI]
 
@@ -537,6 +521,7 @@
 - 重複候補: C02 と `RoleTransferPage` の C04 は、やめると送らない・確かめた後に送ることを共有する。画面の層は送る本文と指紋・後の状態を足すため、価値は別。
 - 同じ形（はじめのフォーカスは「やめる」・やめると送らない・送信中は閉じない）は roleadmin の削除の確かめ（`NamedAdminDeleteDialog`、2巡目 段2 で包み `DeleteConfirmDialog` を消した）にもある。
 - 部品の骨組み（2巡目 段2）: `ApplyConfirmDialog` の Modal・ボタンの並び・送信中の扱い（alertdialog・はじめのフォーカスは「やめる」・背景のクリックで閉じない・送信中は閉じず押せない）を、共通の部品 `src/shared/modal/ConfirmDialog` にまとめた。文言・class の名前・data-testid・本文は今のまま渡すため、このテストは変えていない（列・名前・表明は同じ）。骨組みそのものは `docs/pcl/frontend/shared.md` の表 42（`ConfirmDialog`）が確かめる。
+- 消した（3巡目 層の重なり）: C02（`ApplyConfirmDialog#sends nothing when cancelled, and confirms from the apply button`）は `RoleTransferPage#sends nothing when the apply is cancelled, and applies after confirmation` に含まれる。
 
 ### 権限の受け渡しの画面（`RoleTransferPage`）
 

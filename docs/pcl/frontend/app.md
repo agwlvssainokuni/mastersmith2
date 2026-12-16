@@ -66,9 +66,9 @@
 ## 表の目次
 
 1. アプリの起動（`App`）（6 列）
-2. 単独のレイアウト（`StandaloneLayout`）（3 列）
-3. ログインのレイアウト（`LoginLayout`）（8 列）
-4. 文言の提供（`I18nProvider`）（7 列）
+2. 単独のレイアウト（`StandaloneLayout`）（2 列）
+3. ログインのレイアウト（`LoginLayout`）（6 列）
+4. 文言の提供（`I18nProvider`）（3 列）
 5. 土台の文言（`messages`・`createI18n`）（6 列）
 6. ブラウザの言語の選び方（`resolveLanguage`）（11 列）
 7. ログインの画面への受け渡し（`loginHandoff`）（6 列）
@@ -87,16 +87,16 @@
 20. ホームの画面（`HomePage`）（入口のカード）（9 列）
 21. ホームのカードを作る関数（`buildHomeCards`）（21 列）
 22. アプリの中の道の判定（`isInAppPath`）（6 列）
-23. ホームのカード1枚（`HomeCard`）（3 列）
+23. ホームのカード1枚（`HomeCard`）（2 列）
 24. ホームのカードの並び（`HomeCardList`）（3 列）
 25. 権限が無い表示の見出しの鍵（`forbiddenHeadingKey`）（6 列）
-26. 権限が無いときの表示（`AdminForbiddenView`）（7 列）
-27. 権限が無い URL の提供（`AdminForbiddenProvider`）（16 列）
+26. 権限が無いときの表示（`AdminForbiddenView`）（6 列）
+27. 権限が無い URL の提供（`AdminForbiddenProvider`）（14 列）
 28. ログインの範囲の知らせ（`loginScope`）（3 列）
-29. ログインの状態の門（`LoginStateGate`・`normalizeLoginState`）（10 列）
-30. ログアウトの口（`useLogout`・`useClearLogoutIntent`）（7 列）
+29. ログインの状態の門（`LoginStateGate`・`normalizeLoginState`）（8 列）
+30. ログアウトの口（`useLogout`・`useClearLogoutIntent`）（4 列）
 31. 作業ロールの API（`getWorkRole`・`switchWorkRole`・`parseWorkRole`）（13 列）
-32. 作業ロールの状態（`WorkRoleProvider`）（18 列）
+32. 作業ロールの状態（`WorkRoleProvider`）（17 列）
 33. トップバーの作業ロールの切り替え（`WorkRoleSwitcher`）（13 列）
 34. 業務の項目のアイコンの決め方（`resolveItemIcon`）（17 列）
 35. カードの移り先の道（`firstNavigablePath`）（9 列）
@@ -105,7 +105,7 @@
 38. 開閉の状態の保存と照らし合わせ（`navExpansion`）（12 列）
 39. 読み直しのきっかけ（`useReloadTriggers`）（8 列）
 40. 業務のメニューの API（`getNavigation`・`parseNavigation`）（14 列）
-41. 業務のメニューの状態（`BusinessNavigationProvider`）（10 列）
+41. 業務のメニューの状態（`BusinessNavigationProvider`）（8 列）
 42. サイドバーの区画（`buildNavSections`）（区画と項目）（19 列）
 43. サイドバーの区画（`buildNavSections`）（今の項目）（18 列）
 44. サイドバーの区画（`buildNavSections`）（項目を押したとき）（7 列）
@@ -122,20 +122,21 @@
 55. 画面の設定の決め方（`decideScreenSettings`）（10 列）
 56. 見た目の設定の読み取りの形の確かめ（`parseAppearance`）（6 列）
 57. 時刻の表示（`DisplayTime`・`TimeValue`・`useDisplayTimeText`）（14 列）
-58. 表示のタイムゾーンの誤りの帯（`DisplayTimeZoneErrorBar`）（4 列）
+58. 表示のタイムゾーンの誤りの帯（`DisplayTimeZoneErrorBar`）（2 列）
 59. 表示のタイムゾーンの提供（`DisplayTimeZoneProvider`）（16 列）
 60. 表示の設定の土台（`DisplaySettingsProvider`）（描く前の待ちと見た目の設定）（6 列）
 61. 表示の設定の土台（`DisplaySettingsProvider`）（ログインの前後）（6 列）
 62. 表示の設定の土台（`DisplaySettingsProvider`）（契約 C9 の関数）（8 列）
 63. 表示の設定の土台（`DisplaySettingsProvider`）（自分のプロフィールの反映 `useApplyOwnProfile`）（8 列）
-64. アプリのシェル（`ShellLayout`）（ロゴ・サイドバー・利用者のメニュー）（20 列）
-65. アプリのシェル（`ShellLayout`）（管理の権限が無いとき）（5 列）
-66. アプリのシェル（`ShellLayout`）（業務のメニュー）（28 列）
+64. アプリのシェル（`ShellLayout`）（ロゴ・サイドバー・利用者のメニュー）（17 列）
+65. アプリのシェル（`ShellLayout`）（管理の権限が無いとき）（3 列）
+66. アプリのシェル（`ShellLayout`）（業務のメニュー）（27 列）
 67. アプリのシェル（`ShellLayout`）（作業ロールの切り替えの置き場）（4 列）
 
 ## 重複候補の要約
 
-- 全体で 67 枚の表・623 列（重複を消す前は 634 列）。変換メモの「重複候補」の指摘は約 136 件（同じ層の重なり、層をまたぐ重なり、例と性質ベースの重なりを含む）。うち「消す候補」と書いたものは約 20 件で、残りは「まとめる候補」または層の違いで価値ありとしたもの。
+- 全体で 67 枚の表・595 列（重複を消す前は 634 列）。変換メモの「重複候補」の指摘は約 136 件（同じ層の重なり、層をまたぐ重なり、例と性質ベースの重なりを含む）。うち「消す候補」と書いたものは約 20 件で、残りは「まとめる候補」または層の違いで価値ありとしたもの。
+- 3巡目（層の重なり）の結果: 消した 27 列（14 枚の表）。部品・フックのテストのうち、画面のテストが同じ入力と結果を確かめる件を消した（全体は 622 列から 595 列）。消した列と同じことを確かめる側は、各表の変換メモの「消した（3巡目 層の重なり）」に書いた。この節の最初の行は 3巡目の前に 623 列としていたが、目次の列の数の和と表の列を数え直すと 622 列だった。
 - 重複を消した結果（段3）: 列を丸ごと消したものが 12 列（下の 1〜4・6〜9、5 の C03・C04、`tablePlaceholderPath` の C01、何も確かめていなかった `DisplayTime` の C14）、列の中の一部の確かめを消したものが 4 か所（`messages` の C04、`realRegistrations` の C01、`LoginLayout` の C02、`DisplayTime` の C04）。英語だけの辞書の引き（10 など）は段4で扱うため残した。
 - いちばんはっきりした重複（同じ層・同じ入力・同じ結果）:
   1. `navigation/navIcon.test.ts` の `resolveItemIcon#step 2: uses table or view by the kind, even for an item that has children`（VIEW）と `#treats an icon of list as unspecified (D13)`。入力（list・VIEW・移れる）も結果（view）も同じ。→ 消した（後者）。
@@ -199,54 +200,48 @@
 ### 単独のレイアウト（`StandaloneLayout`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| IN | IN-1 | **[子]** |  |  |  |
-| IN | IN-1.1 | └ 見出しを1つ子に持つ | ◯ | ◯ | ◯ |
-| OU | OU-1 | **[描画]** |  |  |  |
-| OU | OU-1.1 | └ 子が main のランドマークの中にある | ◯ |  |  |
-| OU | OU-1.2 | └ navigation・banner・シェルを出さない |  | ◯ |  |
-| OU | OU-1.3 | └ axe の違反なし |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 |
+| :--- | :--- | :--- | :---: | :---: |
+| IN | IN-1 | **[子]** |  |  |
+| IN | IN-1.1 | └ 見出しを1つ子に持つ | ◯ | ◯ |
+| OU | OU-1 | **[描画]** |  |  |
+| OU | OU-1.1 | └ 子が main のランドマークの中にある | ◯ |  |
+| OU | OU-1.3 | └ axe の違反なし |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `StandaloneLayout#shows its children in the main landmark` [UI]
-- C02: `StandaloneLayout#has no sidebar or topbar` [UI]
 - C03: `StandaloneLayout#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 3つの it が同じ描画の準備を繰り返す（準備のまとめる候補。条件の重複ではない）。→ まとめた: 描く準備をファイルの中の補助 `renderLayout` にした（3つの it と確かめは変えない）。
 - `LoginLayout#has no accessibility violations` が `StandaloneLayout` で包んで axe を流すため、この表の C03 と検査の範囲が一部重なる。部品ごとに1件の決まりのため、まとめる候補にとどめる。→ 残した（まとめない）: 別の部品（`LoginLayout`）の検査で、どちらも部品ごとに1件。
+- 消した（3巡目 層の重なり）: C02（`StandaloneLayout#has no sidebar or topbar`）は `RegistrationPage#shows the form in the invitation language with the initial values and the stored look (AC3.2.1)`・`AppRouter#sends logged-out users opening LOGGED_IN or ADMIN screens to the login screen` に含まれる。
 
 ### ログインのレイアウト（`LoginLayout`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[ブラウザの言語]** |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 既定（日本語） | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-1.2 | └ 英語 |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2 | **[渡すもの]** |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 子も右上も無い | ◯ | ◯ | ◯ |  | ◯ |  | ◯ | ◯ |
-| IN | IN-2.2 | └ 子に入力欄を渡す |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.3 | └ 右上に部品を渡す |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.4 | └ `StandaloneLayout` で包む |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[見出し・名前]** |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ アプリの名前と日本語の見出し | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 名前の直前に飾りのアイコン（`aria-hidden`、img の役割なし） |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 英語の見出し |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2 | **[本体・右上]** |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 渡した入力欄が本体の中にある |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.2 | └ 本体が空で、自前の入力欄・ボタンが無い |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.3 | └ 渡した部品が右上の枠の中にある |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.4 | └ 右上の枠を出さない |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ axe の違反なし |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C05 | C06 | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[ブラウザの言語]** |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 既定（日本語） | ◯ |  | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ 英語 |  | ◯ |  |  |  |  |
+| IN | IN-2 | **[渡すもの]** |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 子も右上も無い | ◯ | ◯ | ◯ |  | ◯ | ◯ |
+| IN | IN-2.3 | └ 右上に部品を渡す |  |  |  | ◯ |  |  |
+| IN | IN-2.4 | └ `StandaloneLayout` で包む |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[見出し・名前]** |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 名前の直前に飾りのアイコン（`aria-hidden`、img の役割なし） | ◯ |  |  |  |  |  |
+| OU | OU-1.3 | └ 英語の見出し |  | ◯ |  |  |  |  |
+| OU | OU-2 | **[本体・右上]** |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 本体が空で、自前の入力欄・ボタンが無い |  |  | ◯ |  |  |  |
+| OU | OU-2.3 | └ 渡した部品が右上の枠の中にある |  |  |  | ◯ |  |  |
+| OU | OU-2.4 | └ 右上の枠を出さない |  |  |  |  | ◯ |  |
+| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |  |
+| OU | OU-3.1 | └ axe の違反なし |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `LoginLayout#shows the application name and the Japanese heading` [UI]
 - C02: `LoginLayout#puts a decorative icon right before the application name and hides it from assistive technology` [UI] — 名前の文字の確かめは消した（C01 が確かめる）
 - C03: `LoginLayout#shows the English heading for an English browser` [UI]
-- C04: `LoginLayout#places the inputs given by U2 in its body` [UI]
 - C05: `LoginLayout#has no inputs or buttons of its own and renders without children` [UI]
 - C06: `LoginLayout#places what is given at the top right, and nothing when nothing is given`（渡したとき） [UI]
 - C07: 同上（渡さないとき） [UI] — 1つの it の2つの入力を列に分けた
@@ -256,37 +251,30 @@
 - 消した: C02 の名前の文字の確かめ（`toHaveTextContent` の1行。残す側は C01）。C02 はアイコンが名前の直前にあることと支援技術から隠すことだけを確かめる。
 - C03 は英語の見出しを1つ引くだけの確かめ。言語の切り替えは `I18nProvider` の表で確かめるため、英語の見出しの文言の確かめとしては薄い（まとめる候補）。 → 残した（まとめない）: ファイルに英語だけの確かめが1件しか無く、同じファイルにまとめる相手が無い（ファイルをまたいではまとめない）。
 - C05 と C07 は同じ入力（何も渡さない）で、OU が別（本体が空・右上が無い）。1つの it にまとめられる（まとめる候補）。 → 残した（まとめない）: 確かめる OU が違う2つの it で、1つにするとケースの数が減る。
+- 消した（3巡目 層の重なり）: C01（`LoginLayout#shows the application name and the Japanese heading`）は `LoginPage#shows the application name and the login heading` に含まれる。
+- 消した（3巡目 層の重なり）: C04（`LoginLayout#places the inputs given by U2 in its body`）は `LoginPage#puts the login form inside the login layout` に含まれる。
 
 ### 文言の提供（`I18nProvider`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[言語]** |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ en | ◯ |  |  | ◯ |  | ◯ |  |
-| IN | IN-1.2 | └ ja |  | ◯ |  |  | ◯ |  | ◯ |
-| IN | IN-1.3 | └ ja から en へ描画し直す |  |  | ◯ |  |  |  |  |
-| IN | IN-2 | **[引くキー・前提]** |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 土台の文言のキー（ホームの見出し・見つからない画面の見出し） | ◯ | ◯ | ◯ |  |  |  | ◯ |
-| IN | IN-2.2 | └ 機能の文言のキー |  |  |  |  | ◯ |  |  |
-| IN | IN-2.3 | └ 表示の設定のテーマのキー |  |  |  |  |  | ◯ |  |
-| IN | IN-2.4 | └ 文書の `lang` が ja |  |  |  | ◯ |  |  |  |
-| OU | OU-1 | **[文言]** |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 英語の文言と言語 en を返す | ◯ |  |  |  |  | ◯ |  |
-| OU | OU-1.2 | └ 日本語の文言と言語 ja を返す |  | ◯ |  |  |  |  |  |
-| OU | OU-1.3 | └ 同じ描画の中で英語に切り替わる |  |  | ◯ |  |  |  |  |
-| OU | OU-1.4 | └ 機能の文言を引ける |  |  |  |  | ◯ |  |  |
-| OU | OU-2 | **[副作用]** |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 文書の `lang` を変えない |  |  |  | ◯ |  |  |  |
-| OU | OU-2.2 | └ axe の違反なし |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C07 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[言語]** |  |  |  |
+| IN | IN-1.1 | └ en |  | ◯ |  |
+| IN | IN-1.2 | └ ja |  |  | ◯ |
+| IN | IN-1.3 | └ ja から en へ描画し直す | ◯ |  |  |
+| IN | IN-2 | **[引くキー・前提]** |  |  |  |
+| IN | IN-2.1 | └ 土台の文言のキー（ホームの見出し・見つからない画面の見出し） | ◯ |  | ◯ |
+| IN | IN-2.4 | └ 文書の `lang` が ja |  | ◯ |  |
+| OU | OU-1 | **[文言]** |  |  |  |
+| OU | OU-1.3 | └ 同じ描画の中で英語に切り替わる | ◯ |  |  |
+| OU | OU-2 | **[副作用]** |  |  |  |
+| OU | OU-2.1 | └ 文書の `lang` を変えない |  | ◯ |  |
+| OU | OU-2.2 | └ axe の違反なし |  |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `I18nProvider#shows %s`（English text for the English language） [UI] — 段4で C02・C06 と it.each の3行にした
-- C02: 同上（Japanese text for the Japanese language） [UI]
 - C03: `I18nProvider#switches the text in the same render when the language changes` [UI] — 切り替えの前後の流れを1列にした
 - C04: `I18nProvider#does not change the lang attribute of the document by itself` [UI]
-- C05: `I18nProvider#looks up feature messages by key` [UI]
-- C06: 同上（the display theme text in English） [UI] — 段4で名前を中身に合わせ、言語 en を返すことの確かめも足した（元は `#has the display theme and font size texts in both languages`）
 - C07: `I18nProvider#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
@@ -294,6 +282,8 @@
 - 重複候補: C05 は `messages#resolves flat keys containing dots and feature messages in both languages` と同じ組（機能の文言の ja を引く）。Provider の側は React の文脈を通す価値があるため、まとめる候補。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C03 の後半（en で見つからない画面の見出し）は `messages` の表の C05 の最後の確かめと同じ辞書の引き。
 - C06 の名前と中身が食い違っていた（font size の文言を確かめていない）。→ 段4で名前を中身に合わせて直した（`shows the display theme text in English`）。
+- 消した（3巡目 層の重なり）: C01・C02・C06（`I18nProvider#shows %s`。C06 は対応表で C05 の後の「同上」に置いていた行）は `HomePage#shows English text for an English browser`・`NotFoundPage#shows English text for an English browser` に含まれる。
+- 消した（3巡目 層の重なり）: C05（`I18nProvider#looks up feature messages by key`）は `UserAdminPage#reads the first page without search on open and announces the range` に含まれる。
 
 ### 土台の文言（`messages`・`createI18n`）
 
@@ -999,23 +989,21 @@
 ### ホームのカード1枚（`HomeCard`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| IN | IN-1 | **[カード]** |  |  |  |
-| IN | IN-1.1 | └ 名前・アイコン・道を持つ | ◯ |  | ◯ |
-| IN | IN-1.2 | └ マークアップ・スクリプトの URL を含む名前 |  | ◯ |  |
-| OU | OU-1 | **[結果]** |  |  |  |
-| OU | OU-1.1 | └ 名前を名前とする1つのリンクで、道と testId を持ち、アイコンは `aria-hidden` | ◯ |  |  |
-| OU | OU-1.2 | └ 名前を文字として出し、script・img を作らず、道は変わらない |  | ◯ |  |
-| OU | OU-1.3 | └ axe の違反なし |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 |
+| :--- | :--- | :--- | :---: | :---: |
+| IN | IN-1 | **[カード]** |  |  |
+| IN | IN-1.1 | └ 名前・アイコン・道を持つ | ◯ | ◯ |
+| OU | OU-1 | **[結果]** |  |  |
+| OU | OU-1.1 | └ 名前を名前とする1つのリンクで、道と testId を持ち、アイコンは `aria-hidden` | ◯ |  |
+| OU | OU-1.3 | └ axe の違反なし |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `HomeCard#is one link whose name is the label, with a decorative icon` [UI]
-- C02: `HomeCard#renders a hostile label as text and does not turn it into markup or a link target` [UI]
 - C03: `HomeCard#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02 は `HomePage`（入口のカード）の表の C08 と同じ IN・OU（上の表のメモを参照）。部品の側を残す。
+- 消した（3巡目 層の重なり）: C02（`HomeCard#renders a hostile label as text and does not turn it into markup or a link target`）は `HomePage#renders hostile labels as text and does not call any new API` に含まれる。
 
 ### ホームのカードの並び（`HomeCardList`）
 
@@ -1073,25 +1061,23 @@
 ### 権限が無いときの表示（`AdminForbiddenView`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[URL]** |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ サイドバーの項目を登録した管理の URL | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-1.2 | └ 項目の無い管理の URL |  |  | ◯ |  |  |  |  |
-| IN | IN-2 | **[ブラウザの言語・操作]** |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 日本語 | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2.2 | └ 英語 |  | ◯ |  |  |  |  |  |
-| IN | IN-2.3 | └ Tab で移って Enter |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[文言]** |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 見出しが項目の名前、案内の文、ホームへのリンク（`/`）、見つからない画面の文言なし | ◯ |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 英語の見出し・案内・リンク |  | ◯ |  |  |  |  |  |
-| OU | OU-1.3 | └ 共通の見出し「管理」 |  |  | ◯ |  |  |  |  |
-| OU | OU-2 | **[アクセシビリティ]** |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 案内が role status で、見出しと表示の名前が項目の名前 |  |  |  | ◯ |  |  |  |
-| OU | OU-2.2 | └ 焦点が見出しへ移り、Tab でリンク、Enter で `/` へ |  |  |  |  | ◯ |  |  |
-| OU | OU-2.3 | └ axe の違反なし |  |  |  |  |  |  | ◯ |
-| OU | OU-3 | **[漏れ]** |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ console に何も書かない |  |  |  |  |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C07 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[URL]** |  |  |  |  |  |  |
+| IN | IN-1.1 | └ サイドバーの項目を登録した管理の URL | ◯ | ◯ |  | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ 項目の無い管理の URL |  |  | ◯ |  |  |  |
+| IN | IN-2 | **[ブラウザの言語・操作]** |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 日本語 | ◯ |  | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2.2 | └ 英語 |  | ◯ |  |  |  |  |
+| IN | IN-2.3 | └ Tab で移って Enter |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[文言]** |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 見出しが項目の名前、案内の文、ホームへのリンク（`/`）、見つからない画面の文言なし | ◯ |  |  |  |  |  |
+| OU | OU-1.2 | └ 英語の見出し・案内・リンク |  | ◯ |  |  |  |  |
+| OU | OU-1.3 | └ 共通の見出し「管理」 |  |  | ◯ |  |  |  |
+| OU | OU-2 | **[アクセシビリティ]** |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 案内が role status で、見出しと表示の名前が項目の名前 |  |  |  | ◯ |  |  |
+| OU | OU-2.2 | └ 焦点が見出しへ移り、Tab でリンク、Enter で `/` へ |  |  |  |  | ◯ |  |
+| OU | OU-2.3 | └ axe の違反なし |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `AdminForbiddenView#shows the Japanese message, the home link and the heading of the sidebar item` [UI]
@@ -1099,7 +1085,6 @@
 - C03: `AdminForbiddenView#uses the common heading for a URL without a sidebar item` [UI]
 - C04: `AdminForbiddenView#announces the message politely with role status` [UI]
 - C05: `AdminForbiddenView#moves the focus to the heading and reaches home with the keyboard` [UI]
-- C06: `AdminForbiddenView#writes nothing to the console` [UI]
 - C07: `AdminForbiddenView#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
@@ -1107,51 +1092,48 @@
 - 重複候補: C02 は英語だけの辞書の引き。`messages` の表の C04 が同じキー（ホームへのリンクの英語）を `createI18n` で引く。部品の側の英語の配線の確かめは1件で足りるため、`messages` の側の英語の引きを消す候補。
 - 重複候補: C06 は `AdminForbiddenProvider` の表の C16（console に何も書かない）と同じ OU。Provider の側は失敗の詳細を画面に出さない確かめを兼ねる。部品が別のため重複とはしない。
 - 重複候補: C05 の焦点の確かめは「`AppRouter`（管理の権限が無いとき・ログアウトの印）」の表の C03（見出しに焦点）と重なる。
+- 消した（3巡目 層の重なり）: C06（`AdminForbiddenView#writes nothing to the console`）は `UserAdminPage#replaces the screen with the forbidden view in the shell` に含まれる。
 
 ### 権限が無い URL の提供（`AdminForbiddenProvider`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[知らせる失敗]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 管理の API の 403・ACCESS_DENIED を今の URL で1回 | ◯ |   |   |   |   |   | ◯ |   |   | ◯ |   | ◯ | ◯ | ◯ |   | ◯ |
-| IN | IN-1.2 | └ 同じ URL で3回 |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.3 | └ 403 だが code が無い |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.4 | └ ACCESS_DENIED だが管理でない API |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.5 | └ 通信の失敗 |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.6 | └ 401・ACCESS_DENIED |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.7 | └ A を離れた後に A の口で 403 を知らせる |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |
-| IN | IN-2 | **[移動・時間・読み直し]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 知らせた後に別の URL へ移る |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.2 | └ 知らせた後に A → B → A と戻る |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-2.3 | └ 読み直しが終わらないうちに離れた口で重ねて知らせ、終わった後にもう1回 |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-2.4 | └ 読み直しが終わっていない |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-2.5 | └ 10 分の時間が過ぎる |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-2.6 | └ 失敗に詳細の目印を持たせ、console を見張る |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-3 | **[口の使い方]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 知らせる口を Provider の外で使う |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-3.2 | └ 権限が無いかを読む口を Provider の外で使う |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-3.3 | └ 権限が無くなる前後の口の関数を比べる |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-1 | **[今の URL の状態]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 権限が無い扱いになる（知らせの口は true を返す） | ◯ | ◯ |   |   |   |   | ◯ |   |   | ◯ |   |   | ◯ | ◯ | ◯ |   |
-| OU | OU-1.2 | └ 変わらない（口は false） |   |   | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ 移った先は権限が無い扱いにならない |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.4 | └ B のどの描画も、戻った A のどの描画も、権限が無い扱いにならない |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-1.5 | └ 口は true を返すが、B は権限が無い扱いにならない |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-2 | **[読み直し]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ ログインの状態の読み直しはちょうど1回 | ◯ | ◯ |   |   |   |   |   |   |   |   | ◯ |   | ◯ | ◯ |   |   |
-| OU | OU-2.2 | └ 読み直さない |   |   | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.3 | └ 終わる前は1回だけ、終わった後の知らせで2回目 |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-3 | **[口・漏れ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ Provider の名前を含む例外 |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |
-| OU | OU-3.2 | └ 口の関数が同じで、それを依存にした効果が動き直さない |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-3.3 | └ 画面に失敗の詳細が出ず、console に何も書かない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C05 | C06 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[知らせる失敗]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 管理の API の 403・ACCESS_DENIED を今の URL で1回 |   |   |   |   |   |   |   | ◯ |   | ◯ | ◯ | ◯ |   | ◯ |
+| IN | IN-1.2 | └ 同じ URL で3回 | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.3 | └ 403 だが code が無い |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.4 | └ ACCESS_DENIED だが管理でない API |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.5 | └ 通信の失敗 |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.6 | └ 401・ACCESS_DENIED |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.7 | └ A を離れた後に A の口で 403 を知らせる |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |
+| IN | IN-2 | **[移動・時間・読み直し]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.2 | └ 知らせた後に A → B → A と戻る |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-2.3 | └ 読み直しが終わらないうちに離れた口で重ねて知らせ、終わった後にもう1回 |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-2.4 | └ 読み直しが終わっていない |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-2.5 | └ 10 分の時間が過ぎる |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-2.6 | └ 失敗に詳細の目印を持たせ、console を見張る |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-3 | **[口の使い方]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 知らせる口を Provider の外で使う |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-3.2 | └ 権限が無いかを読む口を Provider の外で使う |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
+| IN | IN-3.3 | └ 権限が無くなる前後の口の関数を比べる |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-1 | **[今の URL の状態]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 権限が無い扱いになる（知らせの口は true を返す） | ◯ |   |   |   |   |   |   | ◯ |   |   | ◯ | ◯ | ◯ |   |
+| OU | OU-1.2 | └ 変わらない（口は false） |   | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.4 | └ B のどの描画も、戻った A のどの描画も、権限が無い扱いにならない |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| OU | OU-1.5 | └ 口は true を返すが、B は権限が無い扱いにならない |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-2 | **[読み直し]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ ログインの状態の読み直しはちょうど1回 | ◯ |   |   |   |   |   |   |   | ◯ |   | ◯ | ◯ |   |   |
+| OU | OU-2.2 | └ 読み直さない |   | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.3 | └ 終わる前は1回だけ、終わった後の知らせで2回目 |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-3 | **[口・漏れ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ Provider の名前を含む例外 |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |
+| OU | OU-3.2 | └ 口の関数が同じで、それを依存にした効果が動き直さない |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-3.3 | └ 画面に失敗の詳細が出ず、console に何も書かない |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `AdminForbiddenProvider#turns the current URL forbidden and rereads the login state once` [UI]
 - C02: `AdminForbiddenProvider#does not reread again for 403s repeated on the same URL` [UI]
 - C03〜C06: `AdminForbiddenProvider#changes nothing for failures that are not an admin forbidden`（code なしの 403・管理でない API・通信の失敗・401） [UI] — 4つの入力を列に分けた
-- C07: `AdminForbiddenProvider#drops the forbidden URL when the URL changes` [UI]
 - C08: `AdminForbiddenProvider#throws when the hooks are used outside the provider`（知らせる口） [UI]
 - C09: 同上（読む口） [UI]
 - C10: `AdminForbiddenProvider#does not show the old forbidden state after A to B and back to A` [UI] — 一連の流れのため1列
@@ -1167,6 +1149,8 @@
 - 重複候補: C01 と C14 も同じ OU（C14 は時間を進めても増えないことを足す）。C14 が C01 を含む（まとめる候補）。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
 - 重複候補: C02 も C01 を含む（同じ URL の2回目・3回目で増えないことを足す）。C01・C13・C14・C02 の4列は、OU-1.1 と OU-2.1 を同じ形で確かめる（まとめる候補）。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
 - C16 と `AdminForbiddenView` の表の C06 の関係は、そちらのメモを参照。
+- 消した（3巡目 層の重なり）: C01（`AdminForbiddenProvider#turns the current URL forbidden and rereads the login state once`）は `ShellLayout#hides the admin menu after the reread that follows a 403` に含まれる。
+- 消した（3巡目 層の重なり）: C07（`AdminForbiddenProvider#drops the forbidden URL when the URL changes`）は `ShellLayout#leaves the forbidden view by moving to a screen outside the admin area` に含まれる。
 
 ## ログインの状態（login-state）
 
@@ -1195,35 +1179,31 @@
 ### ログインの状態の門（`LoginStateGate`・`normalizeLoginState`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C09 | C10 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[ログインの状態の提供]** |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 登録なし | ◯ |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-1.2 | └ ログイン済み・管理者・名前を返す |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-1.3 | └ ログインしていないが admin が true（非同期） |   |   | ◯ |   |   |   | ◯ |   |   |   |
-| IN | IN-1.4 | └ 問い合わせで例外 |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-1.5 | └ ログインしていない状態から、変化を知らせてログイン済みへ、その後外す |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-1.6 | └ ログイン済みで表示の設定を持つ |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-1.7 | └ ログイン済みから、ログアウト・再ログインへ切り替わる |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-1.8 | └ ログイン済みのまま管理者の印と名前だけが変わる |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-2 | **[入口]** |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ Gate を描く | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ |
-| IN | IN-2.2 | └ `normalizeLoginState` を直に呼ぶ |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-1 | **[子が受け取る状態]** |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ ログインしていない・管理者でない・名前なし | ◯ |   | ◯ | ◯ |   |   | ◯ |   |   |   |
-| OU | OU-1.2 | └ 提供の状態がそのまま渡る |   | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ 知らせの後に新しい状態へ変わり、外すと聞き手の登録が残らない |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-1.4 | └ 表示の設定が渡る |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-1.5 | └ 表示の設定と名前を落とす |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-2 | **[ログインの範囲の知らせ]** |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 最初の答えでは知らせず、切り替わるごとに1回ずつ知らせる |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-2.2 | └ 知らせない |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-3 | **[アクセシビリティ]** |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ axe の違反なし |   |   |   |   |   |   |   | ◯ |   |   |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C05 | C06 | C07 | C09 | C10 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[ログインの状態の提供]** |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 登録なし |   |   |   |   |   | ◯ |   |   |
+| IN | IN-1.3 | └ ログインしていないが admin が true（非同期） | ◯ |   |   |   | ◯ |   |   |   |
+| IN | IN-1.4 | └ 問い合わせで例外 |   | ◯ |   |   |   |   |   |   |
+| IN | IN-1.5 | └ ログインしていない状態から、変化を知らせてログイン済みへ、その後外す |   |   | ◯ |   |   |   |   |   |
+| IN | IN-1.6 | └ ログイン済みで表示の設定を持つ |   |   |   | ◯ |   |   |   |   |
+| IN | IN-1.7 | └ ログイン済みから、ログアウト・再ログインへ切り替わる |   |   |   |   |   |   | ◯ |   |
+| IN | IN-1.8 | └ ログイン済みのまま管理者の印と名前だけが変わる |   |   |   |   |   |   |   | ◯ |
+| IN | IN-2 | **[入口]** |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ Gate を描く | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ |
+| IN | IN-2.2 | └ `normalizeLoginState` を直に呼ぶ |   |   |   |   | ◯ |   |   |   |
+| OU | OU-1 | **[子が受け取る状態]** |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ ログインしていない・管理者でない・名前なし | ◯ | ◯ |   |   | ◯ |   |   |   |
+| OU | OU-1.3 | └ 知らせの後に新しい状態へ変わり、外すと聞き手の登録が残らない |   |   | ◯ |   |   |   |   |   |
+| OU | OU-1.4 | └ 表示の設定が渡る |   |   |   | ◯ |   |   |   |   |
+| OU | OU-1.5 | └ 表示の設定と名前を落とす |   |   |   |   | ◯ |   |   |   |
+| OU | OU-2 | **[ログインの範囲の知らせ]** |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 最初の答えでは知らせず、切り替わるごとに1回ずつ知らせる |   |   |   |   |   |   | ◯ |   |
+| OU | OU-2.2 | └ 知らせない |   |   |   |   |   |   |   | ◯ |
+| OU | OU-3 | **[アクセシビリティ]** |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ axe の違反なし |   |   |   |   |   | ◯ |   |   |
 
 #### 2. 列とテストの対応表
-- C01: `LoginStateGate#treats the user as logged out when no provider is registered` [UI]
-- C02: `LoginStateGate#passes the state of the provider to its children` [UI]
 - C03: `LoginStateGate#never reports admin when the provider says logged out` [UI]
 - C04: `LoginStateGate#treats a failing provider as logged out` [UI]
 - C05: `LoginStateGate#follows changes announced by the provider and stops listening when unmounted` [UI] — 一連の流れのため1列
@@ -1237,38 +1217,39 @@
 - 重複候補: C03 と C07 は同じ IN（ログインしていないが admin が true）と同じ OU（管理者でない扱い）を、Gate の描画と `normalizeLoginState` の直の呼び出しで確かめる。C07 は名前と表示の設定を落とすことまで見る。Gate の側は非同期の答えの配線を見るため、まとめる候補。さらに `decideRoute` の表（ログインしていない）の C09（admin=true でもログインしていない扱い）とも同じ入力の考え方（層が違う）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 消した: C08 `LoginStateGate#keeps a provider without display settings working as before`（残す側は C02）。Gate は最初の答えを `normalizeLoginState` に通して渡すため、C02 が同じ入力（表示の設定なし）で同じ分岐を通る。
 - C01 と C09 は同じ描画の準備（準備の重複。axe は部品ごとに1件の決まりのため残す）。
+- 消した（3巡目 層の重なり）: C01（`LoginStateGate#treats the user as logged out when no provider is registered`）は `AppRouter#shows only the login layout at / with U1 alone`・`App#starts with U1 alone and shows only the login layout` に含まれる。
+- 消した（3巡目 層の重なり）: C02（`LoginStateGate#passes the state of the provider to its children`）は `AppRouter#shows ADMIN screens to administrators inside the app shell` に含まれる。
 
 ### ログアウトの口（`useLogout`・`useClearLogoutIntent`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[口]** |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ `useLogout` | ◯ | ◯ | ◯ | ◯ |   |   |   |
-| IN | IN-1.2 | └ `useClearLogoutIntent` |   |   |   |   | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[提供]** |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ ログアウト（印を消す）の関数を持つ | ◯ |   |   |   | ◯ |   |   |
-| IN | IN-2.2 | └ その関数を持たない |   | ◯ |   |   |   | ◯ |   |
-| IN | IN-2.3 | └ ログアウトの関数が失敗する |   |   | ◯ |   |   |   |   |
-| IN | IN-2.4 | └ 提供の登録なし（Gate なしを含む） |   |   |   | ◯ |   |   | ◯ |
-| OU | OU-1 | **[結果]** |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 提供の関数を1回呼ぶ | ◯ |   | ◯ |   | ◯ |   |   |
-| OU | OU-1.2 | └ 答えは true | ◯ |   | ◯ |   |   |   |   |
-| OU | OU-1.3 | └ 答えは false |   | ◯ |   | ◯ |   |   |   |
-| OU | OU-1.4 | └ 何もせず、例外も出さない |   |   |   |   |   | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C06 | C07 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[口]** |   |   |   |   |
+| IN | IN-1.1 | └ `useLogout` | ◯ | ◯ |   |   |
+| IN | IN-1.2 | └ `useClearLogoutIntent` |   |   | ◯ | ◯ |
+| IN | IN-2 | **[提供]** |   |   |   |   |
+| IN | IN-2.2 | └ その関数を持たない |   |   | ◯ |   |
+| IN | IN-2.3 | └ ログアウトの関数が失敗する | ◯ |   |   |   |
+| IN | IN-2.4 | └ 提供の登録なし（Gate なしを含む） |   | ◯ |   | ◯ |
+| OU | OU-1 | **[結果]** |   |   |   |   |
+| OU | OU-1.1 | └ 提供の関数を1回呼ぶ | ◯ |   |   |   |
+| OU | OU-1.2 | └ 答えは true | ◯ |   |   |   |
+| OU | OU-1.3 | └ 答えは false |   | ◯ |   |   |
+| OU | OU-1.4 | └ 何もせず、例外も出さない |   |   | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `useLogout#calls the logout of the provider and answers true` [UI]
-- C02: `useLogout#does nothing and answers false when the provider has no logout` [UI]
 - C03: `useLogout#keeps a failing logout inside and answers true because it was called` [UI]
 - C04: `useLogout#answers false when no provider is registered` [UI]
-- C05: `useClearLogoutIntent#calls the clearLogoutIntent of the provider` [UI]
 - C06: `useClearLogoutIntent#does nothing when the provider has no clearLogoutIntent or no provider is registered`（関数なし） [UI]
 - C07: 同上（Gate も提供も無い） [UI] — 1つの it の2つの入力を列に分けた
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02 と C04 は同じ OU（false）で、入力が「関数なし」と「提供なし」。入力の分類が違うため重複ではない。
 - C06・C07 は「何もしない」を、押した後に例外が出ず部品が残ることでしか確かめていない。[要確認: 呼び出しが起きないことの確かめが要るか]
+- 消した（3巡目 層の重なり）: C01（`LoginStateGate#calls the logout of the provider and answers true`）は `RegistrationPage#shows the notice without verifying, and verifies once after logging out (Q1 A)` に含まれる。
+- 消した（3巡目 層の重なり）: C02（`LoginStateGate#does nothing and answers false when the provider has no logout`）は `RegistrationPage#returns to the notice and lets the user press again when the provider has no logout (plan D-7)` に含まれる。
+- 消した（3巡目 層の重なり）: C05（`LoginStateGate#calls the clearLogoutIntent of the provider`）は `AppRouter#clears the intent when a path other than /logout is rendered` に含まれる。
 
 ## 作業ロール（work-role）
 
@@ -1319,49 +1300,48 @@
 ### 作業ロールの状態（`WorkRoleProvider`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[置き方・ログインの状態]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ Provider を置かない | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-1.2 | └ ログイン済み |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ |   |
-| IN | IN-1.3 | └ ログイン済みからログアウト |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-2 | **[読み出しの答え]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 遅れて届く |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.2 | └ ログインの知らせ・道の移動・`/logout` への移動 |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.3 | └ 新しい読み直しの答えが古い答えより先に届く |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.4 | └ 最初の読み出しが失敗、読み直しが成功、もう一度の読み直しが失敗 |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3 | **[切り替え]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 今のロールを選ぶ |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-3.2 | └ 別のロールを選び、PUT が成功 |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   | ◯ |   | ◯ |   |
-| IN | IN-3.3 | └ PUT が 409・ROLE_NOT_ASSIGNED |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.4 | └ PUT が 409・ROLE_BUSY |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.5 | └ PUT が 400・VALIDATION_FAILED |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-3.6 | └ PUT が通信の失敗 |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-3.7 | └ 送っている最中にもう一度 |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-3.8 | └ Provider なしで切り替える | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-4 | **[切り替えの前の確かめ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.1 | └ 確かめを登録し、留まる答え（確かめの最中にもう一度） |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-4.2 | └ 確かめを登録し、離れる答え |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-4.3 | └ 確かめを登録したまま今のロール |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-4.4 | └ 確かめを外した後 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-4.5 | └ Provider なしで確かめを登録 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-1 | **[状態と値]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ idle で、切り替えは ignored | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ loading の後 ready、一覧と今のロール、GET 1回 |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ 知らせで reloading の間も値を保ち、答えで新しい値。道の移動で読み直し、`/logout` では読み直さない |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.4 | └ 古い答えを捨てる |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.5 | └ load-error は最初だけ、読み直しの失敗では ready と値を保つ |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.6 | └ idle に戻り、値を落とす |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-2 | **[切り替えの結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ unchanged で PUT を送らない |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-2.2 | └ switched・PUT 1回・読み直し・revision が増える |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.3 | └ rejected で読み直し、ready に戻る |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-2.4 | └ failed で読み直し、ready に戻る |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-2.5 | └ 2回目は ignored、1回目は switched で PUT は1回 |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-2.6 | └ switched・PUT 1回 |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   |
-| OU | OU-3 | **[確かめ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ 確かめの最中の2回目は ignored、留まると PUT なし・ロールと revision はそのまま |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-3.2 | └ 外す関数を返す |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C16 | C17 | C18 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[置き方・ログインの状態]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ Provider を置かない | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-1.2 | └ ログイン済み |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ |   |
+| IN | IN-1.3 | └ ログイン済みからログアウト |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-2 | **[読み出しの答え]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 遅れて届く |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.2 | └ ログインの知らせ・道の移動・`/logout` への移動 |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.3 | └ 新しい読み直しの答えが古い答えより先に届く |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.4 | └ 最初の読み出しが失敗、読み直しが成功、もう一度の読み直しが失敗 |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3 | **[切り替え]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 今のロールを選ぶ |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-3.2 | └ 別のロールを選び、PUT が成功 |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-3.3 | └ PUT が 409・ROLE_NOT_ASSIGNED |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.4 | └ PUT が 409・ROLE_BUSY |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-3.5 | └ PUT が 400・VALIDATION_FAILED |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
+| IN | IN-3.6 | └ PUT が通信の失敗 |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-3.7 | └ 送っている最中にもう一度 |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| IN | IN-3.8 | └ Provider なしで切り替える | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-4 | **[切り替えの前の確かめ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-4.1 | └ 確かめを登録し、留まる答え（確かめの最中にもう一度） |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-4.3 | └ 確かめを登録したまま今のロール |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-4.4 | └ 確かめを外した後 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-4.5 | └ Provider なしで確かめを登録 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-1 | **[状態と値]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ idle で、切り替えは ignored | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ loading の後 ready、一覧と今のロール、GET 1回 |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.3 | └ 知らせで reloading の間も値を保ち、答えで新しい値。道の移動で読み直し、`/logout` では読み直さない |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.4 | └ 古い答えを捨てる |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.5 | └ load-error は最初だけ、読み直しの失敗では ready と値を保つ |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.6 | └ idle に戻り、値を落とす |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-2 | **[切り替えの結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ unchanged で PUT を送らない |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-2.2 | └ switched・PUT 1回・読み直し・revision が増える |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.3 | └ rejected で読み直し、ready に戻る |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |
+| OU | OU-2.4 | └ failed で読み直し、ready に戻る |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| OU | OU-2.5 | └ 2回目は ignored、1回目は switched で PUT は1回 |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-2.6 | └ switched・PUT 1回 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-3 | **[確かめ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ 確かめの最中の2回目は ignored、留まると PUT なし・ロールと revision はそのまま |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-3.2 | └ 外す関数を返す |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `WorkRoleProvider#returns idle values without requests when no provider is placed` [UI]
@@ -1375,7 +1355,6 @@
 - C12: `WorkRoleProvider#ignores a second switch while the first is being sent` [UI]
 - C13: `WorkRoleProvider#drops the values when logged out` [UI]
 - C14: `WorkRoleProvider switch guard (D25a)#asks the registered guard first and does not switch when it stays` [UI]
-- C15: `WorkRoleProvider switch guard (D25a)#switches when the guard leaves` [UI]
 - C16: `WorkRoleProvider switch guard (D25a)#switches without asking after the guard is removed, and asks nothing for the current role`（今のロール） [UI]
 - C17: 同上（外した後） [UI]
 - C18: `WorkRoleProvider switch guard (D25a)#returns a removal function from the default value without a provider` [UI]
@@ -1385,6 +1364,7 @@
 - 重複候補: C07・C15・C17 は同じ OU（switched・PUT 1回）。C07 だけが読み直しと revision を見る。C15・C17 は確かめの有無の違いの確かめで、重複ではない。
 - 重複候補: C14 と `WorkRoleSwitcher` の表の C13、C15 と同じ表の C14 は、同じ IN（確かめが断る・許す）を状態の層と部品の層で確かめる。部品の側は焦点と toast を見るため価値あり。
 - C02 の GET の回数と C03 の回数は、読み直しのきっかけの確かめとして `BusinessNavigationProvider`・`useReloadTriggers` の表と同じ考え方（そちらを参照）。
+- 消した（3巡目 層の重なり）: C15（`WorkRoleProvider#switches when the guard leaves`）は `BusinessDataFormPage#asks before switching the work role with changes, stays, then leaves and moves to the list (D25a・D2)` に含まれる。
 
 ### トップバーの作業ロールの切り替え（`WorkRoleSwitcher`）
 
@@ -1765,43 +1745,37 @@
 ### 業務のメニューの状態（`BusinessNavigationProvider`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[置き方・ログインの状態]** |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ Provider を置かない | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.2 | └ ログイン済み |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |
-| IN | IN-1.3 | └ ログイン済みからログアウト（開閉の記録あり） |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-2 | **[きっかけ]** |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ ログインした後の最初の読み出し（遅れて届く） |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-2.2 | └ 道の移動 |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-2.3 | └ 作業ロールの切り替え |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-2.4 | └ 読み直し |   |   |   |   | ◯ |   |   | ◯ | ◯ |   |
-| IN | IN-2.5 | └ 切り替えの後の読み直しが失敗し、さらに読み直す |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-2.6 | └ 切り替えの後、同じ作業ロールでの読み直しが失敗 |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-3 | **[答え]** |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 読み直しが遅れ、その後失敗 |   |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-3.2 | └ 最初の読み出しが失敗 |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-3.3 | └ 新しい答えが古い答えより先に届く |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-1 | **[状態と木]** |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ idle で、要求を送らない | ◯ |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ loading の後 loaded、作業ロールの GET 1回・メニュー 1回 |   | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ 道の移動ごとに作業ロールとメニューを1回ずつ読む |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-1.4 | └ PUT 1回・作業ロールとメニューを1回ずつ読み直し、新しい木 |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-1.5 | └ reloading の間も、失敗した後も、前の木を保つ |   |   |   |   | ◯ |   | ◯ |   |   |   |
-| OU | OU-1.6 | └ 前のロールの木を落として load-error、読み直しで新しい木 |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-1.7 | └ load-error から読み直しで loaded |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-1.8 | └ 古い答えを捨てる |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-1.9 | └ idle に戻り、木と保存した開閉の記録を消す |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C05 | C06 | C07 | C09 | C10 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[置き方・ログインの状態]** |   |   |   |   |   |   |   |   |
+| IN | IN-1.2 | └ ログイン済み | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |
+| IN | IN-1.3 | └ ログイン済みからログアウト（開閉の記録あり） |   |   |   |   |   |   |   | ◯ |
+| IN | IN-2 | **[きっかけ]** |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ ログインした後の最初の読み出し（遅れて届く） | ◯ |   |   |   |   |   |   |   |
+| IN | IN-2.2 | └ 道の移動 |   | ◯ |   |   |   |   |   |   |
+| IN | IN-2.3 | └ 作業ロールの切り替え |   |   | ◯ |   |   |   |   |   |
+| IN | IN-2.4 | └ 読み直し |   |   |   | ◯ |   |   | ◯ |   |
+| IN | IN-2.5 | └ 切り替えの後の読み直しが失敗し、さらに読み直す |   |   |   |   | ◯ |   |   |   |
+| IN | IN-2.6 | └ 切り替えの後、同じ作業ロールでの読み直しが失敗 |   |   |   |   |   | ◯ |   |   |
+| IN | IN-3 | **[答え]** |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 読み直しが遅れ、その後失敗 |   |   |   | ◯ |   |   |   |   |
+| IN | IN-3.3 | └ 新しい答えが古い答えより先に届く |   |   |   |   |   |   | ◯ |   |
+| OU | OU-1 | **[状態と木]** |   |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ loading の後 loaded、作業ロールの GET 1回・メニュー 1回 | ◯ |   |   |   |   |   |   |   |
+| OU | OU-1.3 | └ 道の移動ごとに作業ロールとメニューを1回ずつ読む |   | ◯ |   |   |   |   |   |   |
+| OU | OU-1.4 | └ PUT 1回・作業ロールとメニューを1回ずつ読み直し、新しい木 |   |   | ◯ |   |   |   |   |   |
+| OU | OU-1.5 | └ reloading の間も、失敗した後も、前の木を保つ |   |   |   | ◯ |   | ◯ |   |   |
+| OU | OU-1.6 | └ 前のロールの木を落として load-error、読み直しで新しい木 |   |   |   |   | ◯ |   |   |   |
+| OU | OU-1.8 | └ 古い答えを捨てる |   |   |   |   |   |   | ◯ |   |
+| OU | OU-1.9 | └ idle に戻り、木と保存した開閉の記録を消す |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `BusinessNavigationProvider#returns idle values without requests when no provider is placed` [UI]
 - C02: `BusinessNavigationProvider#reads after login and sends two requests per path change`（最初の読み出し） [UI]
 - C03: 同上（道の移動） [UI] — 同じ描画の続きだが、きっかけごとに列に分けた
 - C04: `BusinessNavigationProvider#reloads once more after a switch: one PUT and two reloads` [UI]
 - C05: `BusinessNavigationProvider#keeps the previous tree while reloading and when a reload fails` [UI] — 一連の流れのため1列
 - C06: `BusinessNavigationProvider#drops the tree of the previous role and shows load-error when the reload after a switch fails` [UI] — 一連の流れのため1列
 - C07: `BusinessNavigationProvider#keeps the tree when a later reload with the same work role fails after a switch` [UI]
-- C08: `BusinessNavigationProvider#shows load-error for a failed first load and recovers with reload` [UI]
 - C09: `BusinessNavigationProvider#drops an older answer that arrives after a newer one` [UI]
 - C10: `BusinessNavigationProvider#drops the tree and the saved expanded ids when logged out` [UI]
 
@@ -1810,6 +1784,8 @@
 - 重複候補: C08・C09・C10 は、`WorkRoleProvider` の表の C05・C04・C13 と同じ形の確かめ（最初の失敗・古い答え・ログアウト）を別の状態に対して行う。共通の読み込みの仕組みがあるなら、片方へまとめる候補。[要確認: 2つの Provider が読み込みの状態の仕組みを共有しているか] → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C03 の道の移動による読み直しは、`useReloadTriggers` の表の C03 と同じきっかけ（使う側の層）。
 - C10 の開閉の記録の消去は、`navExpansion` の表の C06（消す）を使う側で確かめる。
+- 消した（3巡目 層の重なり）: C01（`BusinessNavigationProvider#returns idle values without requests when no provider is placed`）は `HomePage#shows the heading and a short description in Japanese` に含まれる。
+- 消した（3巡目 層の重なり）: C08（`BusinessNavigationProvider#shows load-error for a failed first load and recovers with reload`）は `HomePage#tells a load failure and reloads the menu and the work role with Try again` に含まれる。
 
 ### サイドバーの区画（`buildNavSections`）（区画と項目）
 
@@ -2460,27 +2436,23 @@
 ### 表示のタイムゾーンの誤りの帯（`DisplayTimeZoneErrorBar`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[表示のタイムゾーンの状態]** |   |   |   |   |
-| IN | IN-1.1 | └ loading | ◯ |   |   |   |
-| IN | IN-1.2 | └ 既定（ready） |   | ◯ |   |   |
-| IN | IN-1.3 | └ error（読み直しの関数あり） |   |   | ◯ | ◯ |
-| IN | IN-2 | **[操作]** |   |   |   |   |
-| IN | IN-2.1 | └ 「もう一度読み込む」を押す |   |   | ◯ |   |
-| OU | OU-1 | **[結果]** |   |   |   |   |
-| OU | OU-1.1 | └ 何も描かない | ◯ | ◯ |   |   |
-| OU | OU-1.2 | └ alert の案内とボタンを出し、押すと読み直しを1回呼ぶ |   |   | ◯ |   |
-| OU | OU-1.3 | └ axe の違反なし |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 |
+| :--- | :--- | :--- | :---: | :---: |
+| IN | IN-1 | **[表示のタイムゾーンの状態]** |   |   |
+| IN | IN-1.3 | └ error（読み直しの関数あり） | ◯ | ◯ |
+| IN | IN-2 | **[操作]** |   |   |
+| IN | IN-2.1 | └ 「もう一度読み込む」を押す | ◯ |   |
+| OU | OU-1 | **[結果]** |   |   |
+| OU | OU-1.2 | └ alert の案内とボタンを出し、押すと読み直しを1回呼ぶ | ◯ |   |
+| OU | OU-1.3 | └ axe の違反なし |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `DisplayTimeZoneErrorBar#draws nothing unless the state is error`（loading） [UI]
-- C02: 同上（既定） [UI] — 1つの it の2つの入力を列に分けた
 - C03: `DisplayTimeZoneErrorBar#shows the notice and a reload button on error, and the button calls reload` [UI]
 - C04: `DisplayTimeZoneErrorBar#has no accessibility violations on error` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。
+- 消した（3巡目 層の重なり）: C01・C02（`DisplayTime#draws nothing unless the state is error`）は `BusinessDataDetailPage#shows the time zone notice under the heading and the instant in the display time zone`・`BusinessDataFormPage#does not open the form while the zone failed and opens it after a successful reload (Q1: A)` に含まれる。
 
 ### 表示のタイムゾーンの提供（`DisplayTimeZoneProvider`）
 
@@ -2693,56 +2665,50 @@
 `ShellLayout.test.tsx` は 991 行で、同じ部品を4つの describe で確かめます。表を4つに分けます（同じ対象のため、重複のメモは表をまたいで書きます）。
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[利用者]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 管理者 | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-1.2 | └ 管理者でない |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[操作・状況]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 描くだけ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   | ◯ | ◯ |   | ◯ |   |   |   |   |   |
-| IN | IN-2.2 | └ サイドバーの項目を押す |   |   |   | ◯ |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.3 | └ Ctrl を押しながら押す |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.4 | └ Cmd を押しながら押す |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.5 | └ Shift を押しながら押す |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.6 | └ 中のボタンで押す |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.7 | └ 利用者のメニューを開き、action の項目を選ぶ |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.8 | └ 英語のブラウザ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.9 | └ 名前と表示の設定を持つ利用者で、設定の保存（名前の変更） |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-2.10 | └ 利用者のメニューの path の項目を押す |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-2.11 | └ path の項目で Enter |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-2.12 | └ path の項目で Space |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-2.13 | └ action のログアウトの項目を押す |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-2.14 | └ メニューを開いたまま |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-1 | **[トップバー・サイドバー]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 左端のロゴのアイコンは飾りで、押せない | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ ホーム、管理の項目の順で、中身を描く |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ 管理の項目を出さず、ホームは出す |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.4 | └ その画面へ移る（既定の動きを止める） |   |   |   | ◯ |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.5 | └ 既定の動きを止めず、画面の中で移らない |   |   |   |   | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.6 | └ 英語の項目名・ホーム・メニューの名前・管理の見出し |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| OU | OU-2 | **[利用者のメニュー]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 名前のボタンから選んだ action を1回呼ぶ |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.2 | └ 名前を出し、メールアドレスを出さない |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-2.3 | └ 保存の直後に新しい名前を出す |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-2.4 | └ path の項目はリンクで、押すと既定の動きを止めて画面の中で移り、メニューを閉じる |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-2.5 | └ キーボードで移る |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |
-| OU | OU-2.6 | └ ログアウトの項目はボタンで、action を1回呼び、移らない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-3 | **[アクセシビリティ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ axe の違反なし |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   | ◯ |   |   |   |   |   |
-| OU | OU-3.2 | └ body で axe の違反なし（WCAG 2.0・2.1 の A・AA に絞り、コントラストの規則を外す） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C15 | C16 | C17 | C18 | C19 | C20 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[利用者]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 管理者 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ |   |   |   |   |   |   |   |
+| IN | IN-1.2 | └ 管理者でない |   |   |   |   |   |   |   | ◯ |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[操作・状況]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 描くだけ | ◯ | ◯ |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |
+| IN | IN-2.2 | └ サイドバーの項目を押す |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.3 | └ Ctrl を押しながら押す |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.4 | └ Cmd を押しながら押す |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.5 | └ Shift を押しながら押す |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.6 | └ 中のボタンで押す |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.7 | └ 利用者のメニューを開き、action の項目を選ぶ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.8 | └ 英語のブラウザ |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-2.10 | └ 利用者のメニューの path の項目を押す |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-2.11 | └ path の項目で Enter |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-2.12 | └ path の項目で Space |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-2.13 | └ action のログアウトの項目を押す |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-2.14 | └ メニューを開いたまま |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-1 | **[トップバー・サイドバー]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 左端のロゴのアイコンは飾りで、押せない | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ ホーム、管理の項目の順で、中身を描く |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.4 | └ その画面へ移る（既定の動きを止める） |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.5 | └ 既定の動きを止めず、画面の中で移らない |   |   | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.6 | └ 英語の項目名・ホーム・メニューの名前・管理の見出し |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-2 | **[利用者のメニュー]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 名前のボタンから選んだ action を1回呼ぶ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.2 | └ 名前を出し、メールアドレスを出さない |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| OU | OU-2.4 | └ path の項目はリンクで、押すと既定の動きを止めて画面の中で移り、メニューを閉じる |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-2.5 | └ キーボードで移る |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |
+| OU | OU-2.6 | └ ログアウトの項目はボタンで、action を1回呼び、移らない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-3 | **[アクセシビリティ]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ axe の違反なし |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   |   |   |   |   |
+| OU | OU-3.2 | └ body で axe の違反なし（WCAG 2.0・2.1 の A・AA に絞り、コントラストの規則を外す） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `ShellLayout logo (Intent 261102-timezone-ui-polish U5 D27)#shows the application icon at the left end of the top bar as a decorative, non-interactive logo` [UI]
 - C02: `ShellLayout#lists home first and then the admin items in order` [UI]
-- C03: `ShellLayout#hides the admin section from non-administrators` [UI]
-- C04: `ShellLayout#moves to the selected screen when a sidebar item is chosen` [UI]
 - C05〜C08: `ShellLayout#leaves a sidebar link clicked with Ctrl, Cmd, Shift or the middle button to the browser`（Ctrl・Cmd・Shift・中のボタン） [UI]
 - C09: 同上（修飾なしの最後の押し） [UI] — 1つの it の5つの押し方を列に分けた
 - C10: `ShellLayout#shows the display name and runs the chosen user menu action` [UI]
 - C11: `ShellLayout#uses English labels for an English browser` [UI]
 - C12: `ShellLayout accessibility#has no accessibility violations%s`（名前の足しなし。閉じたシェル） [UI] — 段4で C15・C20・「業務のメニュー」の C28・「作業ロールの切り替えの置き場」の C04 と it.each の5行にした
 - C13: `ShellLayout#shows the name of the user, not the email address, in the user menu` [UI]
-- C14: `ShellLayout#shows the new name right after the preferences are saved` [UI]
 - C15: `ShellLayout accessibility#has no accessibility violations%s`（while showing the name） [UI]
 - C16: `ShellLayout > user menu items with a path (U7)#renders a path item as a link menu item and moves without reloading on a click` [UI]
 - C17・C18: `ShellLayout > user menu items with a path (U7)#moves with Enter and with Space from the keyboard`（Enter・Space） [UI] — for の繰り返しを鍵ごとに列に分けた
@@ -2758,29 +2724,27 @@
 - 重複候補: C14 は `DisplaySettingsProvider` の表（契約 C9 の関数）の C01（名前が一度に変わる）をシェルの側で確かめる。
 - C13 は個人に関する値（メールアドレス）を出さない確かめ（決まりで必要）。
 - [要確認: C20 の axe は `runOnly` で規則を絞り、`color-contrast`・`link-in-text-block` を外している（`WorkRoleSwitcher` の表の C12 と同じ形）。`project.md` の Forbidden（規則を外して axe の違反を通さない）との関係。テストの注記は、メニューが body の直下に描かれるため、実際のブラウザの検査と同じ規則にそろえたとしている]
+- 消した（3巡目 層の重なり）: C03（`ShellLayout#hides the admin section from non-administrators`）は `AppRouter#hides the admin menu and shows the forbidden view when the login state at start is no longer admin` に含まれる。
+- 消した（3巡目 層の重なり）: C04（`ShellLayout#moves to the selected screen when a sidebar item is chosen`）は `DataRouterBlocker#moves without blocking when there are no unsaved changes` に含まれる。
+- 消した（3巡目 層の重なり）: C14（`ShellLayout#shows the new name right after the preferences are saved`）は `PreferencesPage#saves, switches to English at once and shows the new name and an English toast (AC4.1.4・AC4.1.8・AC4.1.12)` に含まれる。
 
 ### アプリのシェル（`ShellLayout`）（管理の権限が無いとき）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[状況]** |   |   |   |   |   |
-| IN | IN-1.1 | └ 管理者が管理の画面で中身から 403 を知らせる | ◯ | ◯ |   |   | ◯ |
-| IN | IN-1.2 | └ 知らせの後の読み直しで管理者でなくなる |   | ◯ |   |   |   |
-| IN | IN-1.3 | └ トークンの更新で管理者でなくなる |   |   | ◯ |   |   |
-| IN | IN-1.4 | └ ログアウトして、管理者でない利用者でログインし直す |   |   |   | ◯ |   |
-| IN | IN-1.5 | └ 権限が無い表示から管理の外の画面へ移る |   |   |   |   | ◯ |
-| OU | OU-1 | **[結果]** |   |   |   |   |   |
-| OU | OU-1.1 | └ 中身を権限が無い表示に置き換え、サイドバーとトップバーを保つ | ◯ |   |   |   |   |
-| OU | OU-1.2 | └ 管理のメニューが消え、読み直しは1回、権限が無い表示のまま |   | ◯ |   |   |   |
-| OU | OU-1.3 | └ 管理のメニューが消え、ホームは残る |   |   | ◯ |   |   |
-| OU | OU-1.4 | └ 管理のメニューが無い |   |   |   | ◯ |   |
-| OU | OU-1.5 | └ 権限が無い表示が消えて中身が戻る |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C04 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[状況]** |   |   |   |
+| IN | IN-1.1 | └ 管理者が管理の画面で中身から 403 を知らせる | ◯ |   | ◯ |
+| IN | IN-1.2 | └ 知らせの後の読み直しで管理者でなくなる | ◯ |   |   |
+| IN | IN-1.4 | └ ログアウトして、管理者でない利用者でログインし直す |   | ◯ |   |
+| IN | IN-1.5 | └ 権限が無い表示から管理の外の画面へ移る |   |   | ◯ |
+| OU | OU-1 | **[結果]** |   |   |   |
+| OU | OU-1.2 | └ 管理のメニューが消え、読み直しは1回、権限が無い表示のまま | ◯ |   |   |
+| OU | OU-1.4 | └ 管理のメニューが無い |   | ◯ |   |
+| OU | OU-1.5 | └ 権限が無い表示が消えて中身が戻る |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `ShellLayout > admin forbidden (U4)#replaces the content with the forbidden view and keeps the sidebar and the top bar` [UI]
 - C02: `ShellLayout > admin forbidden (U4)#hides the admin menu after the reread that follows a 403` [UI]
-- C03: `ShellLayout > admin forbidden (U4)#hides the admin menu when a token refresh answers that the user is no longer an admin` [UI]
 - C04: `ShellLayout > admin forbidden (U4)#hides the admin menu when the user signs in again without the admin flag` [UI] — 一連の流れのため1列
 - C05: `ShellLayout > admin forbidden (U4)#leaves the forbidden view by moving to a screen outside the admin area` [UI]
 
@@ -2789,68 +2753,68 @@
 - 重複候補: C01 は「`AppRouter`（管理の権限が無いとき・ログアウトの印）」の表の C03（API の 403 → 見出しに焦点・同じシェル）と同じ入力（管理の API の 403 を知らせる）。`AppRouter` の側は焦点とシェルの同一性まで見る（まとめる候補）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C05 は `AdminForbiddenProvider` の表の C07（URL が変わると権限が無い扱いを外す）を描画の層で確かめる。
 - C02 の読み直しの回数は `AdminForbiddenProvider` の表の C01 と同じ OU（描画の層）。
+- 消した（3巡目 層の重なり）: C01（`ShellLayout#replaces the content with the forbidden view and keeps the sidebar and the top bar`）は `AppRouter#keeps the same shell and view from forbidden by the API to forbidden by the route` に含まれる。
+- 消した（3巡目 層の重なり）: C03（`ShellLayout#hides the admin menu when a token refresh answers that the user is no longer an admin`）は `AppRouter#keeps the same shell and view from forbidden by the API to forbidden by the route` に含まれる。
 
 ### アプリのシェル（`ShellLayout`）（業務のメニュー）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 | C25 | C26 | C27 | C28 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[利用者・言語]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 管理者（既定） | ◯ |   | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ |   | ◯ | ◯ |   | ◯ | ◯ |   | ◯ | ◯ |
-| IN | IN-1.2 | └ 管理者でない |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.3 | └ 英語のブラウザ |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   |   | ◯ |   |   | ◯ |   |   |
-| IN | IN-2 | **[業務のメニュー・場所]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 5段の入れ子（末端が移れる）と記号を含む名前の項目（既定） | ◯ | ◯ |   |   | ◯ | ◯ | ◯ |   | ◯ | ◯ |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   | ◯ |   |
-| IN | IN-2.2 | └ 読み込みの途中 |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.3 | └ 空 |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.4 | └ 末端の道を item 付きで直に開く |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |
-| IN | IN-2.5 | └ 末端の道を開き、木が後から届く |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.6 | └ 末端の道を開いて最上位を閉じ、外へ移り、また末端を開く |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.7 | └ 保存した開閉の記録（木に無い ID を含む）があり、読み込みの途中から失敗、その後に別の描画で成功 |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.8 | └ 作業ロールを切り替え、新しいメニュー |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.9 | └ 作業ロールを切り替え、読み直しが失敗 |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.10 | └ 末端の道を開く（item なし） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
-| IN | IN-2.11 | └ 今のページが木の外 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| IN | IN-3 | **[操作]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 開閉のボタンを押す |   |   |   |   | ◯ |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.2 | └ キーボードだけで5段を開いて末端へ移る |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.3 | └ 開いた後に外へ移る |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.4 | └ path の項目（beforeNavigate 付き）を選ぶ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.5 | └ トップバーの折り畳みを押す |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |
-| IN | IN-3.6 | └ 2語の名前 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |   | ◯ |   |   |   |   |
-| IN | IN-3.7 | └ 空白だけの名前 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |
-| IN | IN-3.8 | └ 利用者のメニューを開く |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-1 | **[区画]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ ホームと、業務・管理の見出し | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 業務の見出しだけ |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ 業務の見出しを出さない |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.4 | └ 作業ロールの切り替えで業務の区画が新しい木に置き換わる |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.5 | └ 切り替えの後の読み直しの失敗で、前の木ではなく読み込めない旨の項目 |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2 | **[開閉と今の項目]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 開閉のボタンが aria-expanded と「開く・閉じる」の名前を持つ |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.2 | └ 英語の開閉の名前・メニューの名前・業務の見出し |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.3 | └ キーボードで開け、移った末端が今のページ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.4 | └ 5段がすべて開き、長い名前は title で読め、今のページは1つ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.5 | └ 開いた枝を移動の後も保ち、保存は ID だけ |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.6 | └ 木が後から届いても祖先を開き、末端が今のページ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.7 | └ 同じ道で閉じた枝を開き直さず、新しく末端を開くと開く |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.8 | └ 読み込みの途中と失敗の間は保存の記録を保ち、成功で木に無い ID を落とす |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.9 | └ 畳んだ最上位のまとまりに「今のページを含む」の印と名前（axe の違反なし） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-2.10 | └ 英語の「contains the current page」の名前 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-2.11 | └ 印を付けない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-3 | **[名前・アイコン]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ 名前を文字として出し、script・img を作らない。知らないアイコンのまとまりは folder、VIEW は view |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.2 | └ 折り畳みのボタンと利用者のメニューの名前（日本語）、押すと名前が変わる |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.3 | └ 同じく英語 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.4 | └ 利用者のメニューの名前は2文字の頭文字で始まる（日本語） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.5 | └ 同じく英語 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-3.6 | └ 頭文字は見えるアバターと同じ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-3.7 | └ 頭文字と区切りを省く（日本語） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-3.8 | └ 同じく英語 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-4 | **[そのほか]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-4.1 | └ beforeNavigate を移る前に1回呼ぶ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-4.2 | └ 利用者のメニューを開いても業務のメニューを読み直さない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-4.3 | └ axe の違反なし（5段・長い名前・今の末端） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 | C25 | C26 | C27 | C28 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[利用者・言語]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 管理者（既定） | ◯ |   | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ |   | ◯ | ◯ |   | ◯ | ◯ |   | ◯ | ◯ |
+| IN | IN-1.2 | └ 管理者でない |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.3 | └ 英語のブラウザ |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   |   | ◯ |   |   | ◯ |   |   |
+| IN | IN-2 | **[業務のメニュー・場所]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 5段の入れ子（末端が移れる）と記号を含む名前の項目（既定） | ◯ | ◯ |   |   | ◯ | ◯ | ◯ |   | ◯ | ◯ |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   | ◯ |   |
+| IN | IN-2.2 | └ 読み込みの途中 |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.3 | └ 空 |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.4 | └ 末端の道を item 付きで直に開く |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |
+| IN | IN-2.5 | └ 末端の道を開き、木が後から届く |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.6 | └ 末端の道を開いて最上位を閉じ、外へ移り、また末端を開く |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.7 | └ 保存した開閉の記録（木に無い ID を含む）があり、読み込みの途中から失敗、その後に別の描画で成功 |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.8 | └ 作業ロールを切り替え、新しいメニュー |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.9 | └ 作業ロールを切り替え、読み直しが失敗 |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.10 | └ 末端の道を開く（item なし） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-2.11 | └ 今のページが木の外 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-3 | **[操作]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 開閉のボタンを押す |   |   |   |   | ◯ |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.2 | └ キーボードだけで5段を開いて末端へ移る |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.3 | └ 開いた後に外へ移る |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.5 | └ トップバーの折り畳みを押す |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |
+| IN | IN-3.6 | └ 2語の名前 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |   | ◯ |   |   |   |   |
+| IN | IN-3.7 | └ 空白だけの名前 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |
+| IN | IN-3.8 | └ 利用者のメニューを開く |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-1 | **[区画]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ ホームと、業務・管理の見出し | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ 業務の見出しだけ |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.3 | └ 業務の見出しを出さない |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.4 | └ 作業ロールの切り替えで業務の区画が新しい木に置き換わる |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.5 | └ 切り替えの後の読み直しの失敗で、前の木ではなく読み込めない旨の項目 |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2 | **[開閉と今の項目]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 開閉のボタンが aria-expanded と「開く・閉じる」の名前を持つ |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.2 | └ 英語の開閉の名前・メニューの名前・業務の見出し |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.3 | └ キーボードで開け、移った末端が今のページ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.4 | └ 5段がすべて開き、長い名前は title で読め、今のページは1つ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.5 | └ 開いた枝を移動の後も保ち、保存は ID だけ |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.6 | └ 木が後から届いても祖先を開き、末端が今のページ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.7 | └ 同じ道で閉じた枝を開き直さず、新しく末端を開くと開く |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.8 | └ 読み込みの途中と失敗の間は保存の記録を保ち、成功で木に無い ID を落とす |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.9 | └ 畳んだ最上位のまとまりに「今のページを含む」の印と名前（axe の違反なし） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-2.10 | └ 英語の「contains the current page」の名前 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-2.11 | └ 印を付けない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-3 | **[名前・アイコン]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ 名前を文字として出し、script・img を作らない。知らないアイコンのまとまりは folder、VIEW は view |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.2 | └ 折り畳みのボタンと利用者のメニューの名前（日本語）、押すと名前が変わる |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.3 | └ 同じく英語 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.4 | └ 利用者のメニューの名前は2文字の頭文字で始まる（日本語） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.5 | └ 同じく英語 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-3.6 | └ 頭文字は見えるアバターと同じ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
+| OU | OU-3.7 | └ 頭文字と区切りを省く（日本語） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| OU | OU-3.8 | └ 同じく英語 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-4 | **[そのほか]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-4.2 | └ 利用者のメニューを開いても業務のメニューを読み直さない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-4.3 | └ axe の違反なし（5段・長い名前・今の末端） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `ShellLayout with the business menu (Intent 261004-role-menu U7)#orders the home, business and admin sections and shows no admin section to non-admins`（管理者） [UI]
@@ -2868,7 +2832,6 @@
 - C13: `…#keeps the saved expanded ids while the tree is loading or failed, and drops unknown ones once loaded` [UI] — 一連の流れのため1列
 - C14: `…#replaces the business section after a work role switch` [UI]
 - C15: `…#shows the load failure item instead of the previous tree when the reload after a switch fails` [UI]
-- C16: `…#calls beforeNavigate of a path item once before moving` [UI]
 - C17: `…#names the topbar toggle and the user menu trigger in Japanese and in English (FR2.4)`（日本語） [UI]
 - C18: 同上（英語） [UI]
 - C19: `…#starts the user menu name with the two-letter initials of a two-word name in Japanese and in English`（日本語） [UI]
@@ -2894,6 +2857,7 @@
 - 重複候補: C19 と C21 はどちらも2語の名前の頭文字（C21 は見えるアバターとの一致を足す）。C19 の英語の列（C20）と C21 は同じ名前で、C21 が C20 を含む（C20 はまとめる候補）。 → 残した（まとめない）: 列を減らす（片方を消す・片方に寄せる）案で、ケースの数が減る。段4で消すもの（依頼で個別に挙げたもの）ではない。
 - C25 は1つの it の中で axe を流す（この部品の axe の一部。「ロゴ・サイドバー・利用者のメニュー」の表のメモを参照）。
 - C24 の名前と確かめの食い違い。[要確認: 名前を直すか]
+- 消した（3巡目 層の重なり）: C16（`ShellLayout#calls beforeNavigate of a path item once before moving`）は `DataRouterBlocker#asks to confirm the unsaved changes before the logout path, and stays or moves (D27)` に含まれる。
 
 ### アプリのシェル（`ShellLayout`）（作業ロールの切り替えの置き場）
 

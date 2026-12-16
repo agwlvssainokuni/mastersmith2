@@ -55,13 +55,13 @@
 
 ## 表の目次
 
-1. ProblemType・LocalizedText・BusinessException（問題の種類の定義）（18 列）
-2. ProblemTypeRegistry・ProblemTypeCatalog（問題の種類の登録簿）（10 列）
+1. ProblemType・LocalizedText・BusinessException（問題の種類の定義）（17 列）
+2. ProblemTypeRegistry・ProblemTypeCatalog（問題の種類の登録簿）（6 列）
 3. ErrorResponseFactory（Problem Details の組み立て）（6 列）
 4. DefaultErrorResponseWriter（フィルターの中からのエラー応答の書き出し）（5 列）
 5. ProblemBaseUrlResolver（説明ページの URL の基点）（12 列）
-6. 例外のエラー応答への変換（GlobalExceptionHandler、4xx）（21 列）
-7. 例外のエラー応答への変換（GlobalExceptionHandler、5xx とログ）（9 列）
+6. 例外のエラー応答への変換（GlobalExceptionHandler、4xx）（11 列）
+7. 例外のエラー応答への変換（GlobalExceptionHandler、5xx とログ）（6 列）
 8. ErrorPathController（/error への転送のエラー応答）（11 列）
 9. 問題の種類の説明ページ（ProblemTypeHtmlRenderer・GET /api/problems/{slug}）（17 列）
 10. 内部DB のヘルスチェック（TimeBoundedDbHealthIndicator・GET /actuator/health）（13 列）
@@ -87,7 +87,7 @@
 30. KeyedUpsertExecutor（鍵の衝突の判定。isKeyConflict と失った行の例外）（15 列）
 31. CacheControlFilter（応答の Cache-Control）（13 列）
 32. RequestSizeLimitFilter・RequestBodyLimitRoute（要求の本文の上限）（12 列）
-33. RequestOrigin（要求の送り手の情報）（4 列）
+33. RequestOrigin（要求の送り手の情報）（2 列）
 34. RequestContextResolver（要求の文脈の読み取り）（8 列）
 35. ContainerRuntimeRequirement（コンテナの実行環境の確かめ。対象DB と内部DB の PostgreSQL のテストの拡張）（9 列）
 36. MaskingTraceInterceptor（引数と戻り値を宣言の型で一律に伏せる）（15 列）
@@ -95,7 +95,7 @@
 
 ## 重複候補の要約
 
-- 全体で 37 枚の表・405 列（3巡目 伏せ字の2段目で、本体の型ごとの toString の上書きを外したため、ConstraintViolations の表から文字列の形の1列を消した。前は 406 列。3巡目 伏せ字で、追跡の表に3列を足し、2枚の表（15 列・2 列）を足した。前は 35 枚・386 列。2巡目 段3で、説明ページ・分散トレース・指標のバケットの表から4列を消し、targetdb.md・internaldb.md から ContainerRuntimeRequirement の表（9 列）を移した。段3で 6 列を消した。前は 380 列。2巡目 段1で 6 列を消した。表の見出しの行で数え直すと 375 列から 369 列。2巡目 段2で、user.md・useradmin.md から2枚の表（12 列）をここへ移した・まとめた）。重複が疑われる列の組は約 45 組だった（同じ層で包まれるもの・単体と IT で同じ組のものを含む）。
+- 全体で 37 枚の表・385 列（3巡目 層の重なりで、同じ入力と結果を結合テストが確かめる単体テストの 20 列を消した。前は 405 列。下の「3巡目 層の重なり」を参照。3巡目 伏せ字の2段目で、本体の型ごとの toString の上書きを外したため、ConstraintViolations の表から文字列の形の1列を消した。前は 406 列。3巡目 伏せ字で、追跡の表に3列を足し、2枚の表（15 列・2 列）を足した。前は 35 枚・386 列。2巡目 段3で、説明ページ・分散トレース・指標のバケットの表から4列を消し、targetdb.md・internaldb.md から ContainerRuntimeRequirement の表（9 列）を移した。段3で 6 列を消した。前は 380 列。2巡目 段1で 6 列を消した。表の見出しの行で数え直すと 375 列から 369 列。2巡目 段2で、user.md・useradmin.md から2枚の表（12 列）をここへ移した・まとめた）。重複が疑われる列の組は約 45 組だった（同じ層で包まれるもの・単体と IT で同じ組のものを含む）。
 - 段3（重複を消す）で消したもの: `SanitizingLogRecordExporterTest#nonStringValueMasked`、`RequestSizeLimitFilterTest#chunkedLimitPlusOneRejected`、`HealthEndpointIT#noStore`（config.md の `SecurityHeadersIT#headersOnEveryResponse`（段4の後は `ExposureIT.SecurityHeaders#headersOnEveryResponse`）のヘルスの場合が同じ要求で no-store だけを確かめる）、`ErrorPathControllerTest#mapsKnownStatuses` の 404 と 413 の2行、`KeyedUpsertExecutorTest#noValueIsExposed` の判定の部分、`BusinessExceptionPropertiesTest#noExtraProperties` の detail の1行。
 - 段3で残したもの: `ErrorResponseIT` の4xx の種類ごとの列（単体は Spring を起動しない MockMvc で、Spring Boot の設定・セキュリティのフィルター・実際の Tomcat を通る価値が IT の側にだけある）、`TracingAndLoggingIT#newTraceWithoutHeader`（同じ構成で 32 桁の16進の形を見るほかのテストが無い）、`DefaultErrorResponseWriterTest#writesUtf8`（生のバイトが UTF-8 であることはこれだけが見る）、`HistogramBucketsIT#httpServerRequestsBuckets`（表の変換メモはまとめる候補）、`ProblemTypeRegistryTest`・`ProblemTypePageIT` に当たる候補（common.error.service の余裕が小さく、問題の種類の重なりは段4で扱う）。
 - いちばん多いのは、例外のエラー応答への変換（4xx）の単体（`GlobalExceptionHandlerTest`）と IT（`ErrorResponseIT`）の7組。405・406・415・壊れた JSON・空の名前・値の欠け・型の誤りを、同じ組で2回ずつ確かめている。IT の価値（実際の Tomcat・トレースID）は代表の数本で足りるため、IT の側の種類ごとの列が消す候補。
@@ -115,58 +115,62 @@
 - 2巡目 段2（本体のコードの整理）: 6つの機能（user・useradmin・invitation・group・role・businessdata）の web の層にあった要求の文脈の読み取りの写しを、`common.request.web.RequestContextResolver` の1つにまとめ、送り手の情報の値 `RequestOrigin` を `user.domain` から `common.request.domain` へ移した。テストは、`user.md` の「RequestOrigin」の表をそのまま「RequestOrigin」の表へ移し、`user.md` の「MeRequestContextResolver」と `useradmin.md` の「UserAdminRequestContextResolver」の2枚の表（同じ IN・OU の組の 8 列ずつ）を「RequestContextResolver」の表の 8 列にまとめた（両方の確かめを全部残した）。
 - 2巡目 段3（重なったテストを消す・まとめる）: 消した `TracingAndLoggingIT#newTraceWithoutHeader`（`#sameTraceIdWithinRequestOnly` に含まれる）・`ProblemTypePageIT#cspPresent`（config.md の `ExposureIT.SecurityHeaders` に含まれる）・`HistogramBucketsIT#httpServerRequestsBuckets`（`#noDefaultHistogram` に含まれる）。含む側に無かった確かめは足してから消した（各表の変換メモ）。対象DB と内部DB の PostgreSQL のテストの拡張の確かめ（もとの `ContainerRuntimeCheckTest`・`InternalDbPostgresRuntimeCheckTest`）は、包む型を引数にした `common/testsupport/ContainerRuntimeRequirementTest` にまとめ、表を targetdb.md・internaldb.md からここへ移した（表 35）。
 
+- 3巡目 層の重なり（同じ入力と結果を結合テストが確かめる単体テストを消す）: 次の 20 列を消した（各表の変換メモ）。
+  - `GlobalExceptionHandlerTest` の 4xx の5つのメソッド（10 列。`ErrorResponseIT` の種類ごとの列に含まれる）と、5xx の `#unexpectedException`・`#serverErrorLogging`（`ErrorResponseIT#unexpectedException` に含まれる）・`#lockFailureLoggedWithoutCause`（auth.md の `LoginApiIT.LockTimeout#traceLevel` に含まれる）。
+  - `ProblemTypeRegistryTest#collectsFromEveryCatalog`・`#findsByCodeAndSlug`・`#duplicateCodeFails`・`#duplicateSlugFails`（`ProblemTypePageIT` と `ProblemTypeDuplicateStartupIT` に含まれる）。
+  - `RequestOriginTest#userAgentIsCut`（2 列。`InvitationAuditIT`・`PasswordChangedAuditIT` の 513 文字の User-Agent に含まれる）と `BusinessExceptionPropertiesTest#noExtraProperties`（`InvitationAdminApiIT#conflicts` に含まれる）。
+  - 調べの報告で消す区分だったが、挙がった結合テストが同じ入力か結果を確かめていないため残したもの: `GlobalExceptionHandlerTest` の一意の違反の連なり（3件）・`#otherServerErrorsKeepTheCause`・`#otherSqlErrorKeepsTheCause`、`ProblemTypeRegistryTest#unknownReturnsEmpty`・`#emptyCatalogs`・`#u1ProblemTypesAreBilingual`、`RequestOriginTest#optionalValues`・`#sourceIpIsRequired`、`BusinessExceptionPropertiesTest#extraPropertiesAreAdded`、`DefaultErrorResponseWriterTest#writesStatusAndContentType`・`#bodyMatchesFactory`・`#writesUtf8`（挙がった `ErrorResponseIT`・`ProblemTypePageIT` はこの部品を通らない）。
+
 ## 表
 
 ### ProblemType・LocalizedText・BusinessException（問題の種類の定義）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[確かめる対象]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ ProblemType の生成 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ |  |  | ◯ |  |
-| IN | IN-1.2 | └ LocalizedText の生成 |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-1.3 | └ BusinessException の生成 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  | ◯ |
-| IN | IN-2 | **[code]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 大文字・数字・下線だけで、先頭が英字 | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  |
-| IN | IN-2.2 | └ 小文字を含む |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 先頭が数字 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 空 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 先頭が下線 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ null |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 任意の正しい code（ランダムな入力） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-3 | **[状態コード]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 399（下限の外） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 600（上限の外） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.3 | └ 400 と 599（境界） |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.4 | └ 範囲の中 | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  | ◯ |  |
-| IN | IN-4 | **[文言]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ 日英の両方がある | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-4.2 | └ 日本語が空 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-4.3 | └ 英語が空白だけ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-4.4 | └ 日本語が null |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-4.5 | └ title が null |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-4.6 | └ description が null |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-5 | **[業務例外の引数]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5.1 | └ 種類と表示してよい説明 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |
-| IN | IN-5.2 | └ 種類だけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-5.3 | └ 追加の項目を渡さない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[生成の結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ slug が code から作られる（小文字とハイフン） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ resolution が null のまま | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ title を日本語と英語で引ける | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ IllegalArgumentException |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-1.5 | └ 境界の値の状態コードで生成できる |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ NullPointerException |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |
-| OU | OU-2 | **[slug の往復]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ slug が英小文字・数字・ハイフンだけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-2.2 | └ slug から code へ戻せる |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-2.3 | └ ProblemType の slug と toSlug が一致する |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3 | **[業務例外]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 種類を持つ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3.2 | └ detail が渡した説明 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3.3 | └ メッセージが code だけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3.4 | └ detail が null |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-3.5 | └ 追加の項目が空 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[確かめる対象]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ ProblemType の生成 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ |  |  | ◯ |
+| IN | IN-1.2 | └ LocalizedText の生成 |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-1.3 | └ BusinessException の生成 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| IN | IN-2 | **[code]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 大文字・数字・下線だけで、先頭が英字 | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |
+| IN | IN-2.2 | └ 小文字を含む |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 先頭が数字 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 空 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 先頭が下線 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ null |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ 任意の正しい code（ランダムな入力） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-3 | **[状態コード]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 399（下限の外） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.2 | └ 600（上限の外） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.3 | └ 400 と 599（境界） |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-3.4 | └ 範囲の中 | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  | ◯ |
+| IN | IN-4 | **[文言]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 日英の両方がある | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  | ◯ |
+| IN | IN-4.2 | └ 日本語が空 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-4.3 | └ 英語が空白だけ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-4.4 | └ 日本語が null |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-4.5 | └ title が null |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-4.6 | └ description が null |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-5 | **[業務例外の引数]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.1 | └ 種類と表示してよい説明 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-5.2 | └ 種類だけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[生成の結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ slug が code から作られる（小文字とハイフン） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ resolution が null のまま | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ title を日本語と英語で引ける | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ IllegalArgumentException |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  |  |
+| OU | OU-1.5 | └ 境界の値の状態コードで生成できる |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ NullPointerException |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
+| OU | OU-2 | **[slug の往復]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ slug が英小文字・数字・ハイフンだけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2.2 | └ slug から code へ戻せる |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2.3 | └ ProblemType の slug と toSlug が一致する |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-3 | **[業務例外]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 種類を持つ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-3.2 | └ detail が渡した説明 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-3.3 | └ メッセージが code だけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-3.4 | └ detail が null |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
 - C01: `ProblemTypeTest#createsWithDerivedSlug` [Unit]
@@ -186,7 +190,6 @@
 - C15: `ProblemTypeTest#businessExceptionCarriesProblemType`（説明つき） [Unit]
 - C16: `ProblemTypeTest#businessExceptionCarriesProblemType`（説明なし） [Unit]
 - C17: `ProblemTypeTest#slugRoundTrip` [Prop]
-- C18: `BusinessExceptionPropertiesTest#noExtraProperties` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C15 と C18 は、どちらも「種類と説明を渡した業務例外の detail」を確かめる（C18 は追加の項目が空であることも見る）。同じ層のため、C18 の確かめを C15 に足して1つにまとめられる（消す候補は C18 の detail の確かめの1行だけ）。
@@ -194,46 +197,39 @@
 - C01 の slug の確かめは C17（性質ベース）が任意の code で包む。C01 は resolution と日英の title も見るため残す価値がある。C17 は性質ベースのテストのため、消す候補にしない。
 - （2巡目 段2）本体の `ProblemType#toCode`（slug から code に戻す）は本体のどこからも使われていなかったため消した。C17 の OU-2.2（slug から code へ戻せる）は、テストの中で同じ逆の写し（大文字にしてハイフンを下線にする）をして確かめる形にした（確かめる中身は変えていない。`toSlug` の写しが元に戻せる＝ code ごとに slug が重ならないことの確かめ）。
 - LocalizedText で英語が null の場合と、日本語が空白だけの場合はテストが無い。
+- 消した（3巡目 層の重なり）: C18（`BusinessExceptionPropertiesTest#noExtraProperties`）と、それだけが ◯ を持っていた行 IN-5.3（追加の項目を渡さない）・OU-3.5（追加の項目が空）は、`InvitationAdminApiIT#conflicts`（招待の表。登録済みのメールアドレスの 409 は追加の項目なしの業務例外で、応答に `invitationId` が載らない）に含まれる。単体は種類と説明を渡す作り方、IT は種類だけを渡す作り方だが、どちらも追加の項目を渡さない入力で、応答に追加の項目が載らない。
 
 
 ### ProblemTypeRegistry・ProblemTypeCatalog（問題の種類の登録簿）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 登録簿を直接作る | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| IN | IN-1.2 | └ アプリ全体を起動する（部品のカタログを足す） |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[カタログ]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 共通のカタログだけ |  | ◯ | ◯ |  |  |  | ◯ |  |  | ◯ |
-| IN | IN-2.2 | └ 共通のカタログとほかのカタログ（重ならない code） | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 共通のカタログと、共通の code（NOT_FOUND）を別の状態コードで持つカタログ |  |  |  | ◯ |  |  |  | ◯ |  |  |
-| IN | IN-2.4 | └ 2つのカタログが同じ code（したがって同じ slug）を持つ |  |  |  |  |  | ◯ |  |  | ◯ |  |
-| IN | IN-2.5 | └ カタログが無い |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-3 | **[引く値]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 定義のある code と slug |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 定義の無い code と slug |  |  | ◯ |  | ◯ |  |  |  |  |  |
-| OU | OU-1 | **[一覧]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 件数が共通の種類＋1で、足したものが最後 | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 一覧が空 |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.3 | └ 共通の種類が決まった8つの code |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.4 | └ 共通の種類のすべてが日英の title・description・resolution を持つ |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2 | **[引く]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ code と slug で同じ種類を引ける |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 空が返る |  |  | ◯ |  | ◯ |  |  |  |  |  |
-| OU | OU-3 | **[重複]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ IllegalStateException で、重なった code を名指しする |  |  |  | ◯ |  | ◯ |  | ◯ | ◯ |  |
-| OU | OU-3.2 | └ 重なった slug も名指しする |  |  |  |  |  | ◯ |  |  | ◯ |  |
-| OU | OU-3.3 | └ 起動が失敗する（根の原因が IllegalStateException） |  |  |  |  |  |  |  | ◯ | ◯ |  |
-| OU | OU-3.4 | └ 起動が成功する |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C05 | C07 | C08 | C09 | C10 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[層]** |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 登録簿を直接作る | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-1.2 | └ アプリ全体を起動する（部品のカタログを足す） |  |  |  | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[カタログ]** |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 共通のカタログだけ | ◯ |  | ◯ |  |  | ◯ |
+| IN | IN-2.3 | └ 共通のカタログと、共通の code（NOT_FOUND）を別の状態コードで持つカタログ |  |  |  | ◯ |  |  |
+| IN | IN-2.4 | └ 2つのカタログが同じ code（したがって同じ slug）を持つ |  |  |  |  | ◯ |  |
+| IN | IN-2.5 | └ カタログが無い |  | ◯ |  |  |  |  |
+| IN | IN-3 | **[引く値]** |  |  |  |  |  |  |
+| IN | IN-3.2 | └ 定義の無い code と slug | ◯ | ◯ |  |  |  |  |
+| OU | OU-1 | **[一覧]** |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 一覧が空 |  | ◯ |  |  |  |  |
+| OU | OU-1.3 | └ 共通の種類が決まった8つの code |  |  | ◯ |  |  |  |
+| OU | OU-1.4 | └ 共通の種類のすべてが日英の title・description・resolution を持つ |  |  | ◯ |  |  |  |
+| OU | OU-2 | **[引く]** |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 空が返る | ◯ | ◯ |  |  |  |  |
+| OU | OU-3 | **[重複]** |  |  |  |  |  |  |
+| OU | OU-3.1 | └ IllegalStateException で、重なった code を名指しする |  |  |  | ◯ | ◯ |  |
+| OU | OU-3.2 | └ 重なった slug も名指しする |  |  |  |  | ◯ |  |
+| OU | OU-3.3 | └ 起動が失敗する（根の原因が IllegalStateException） |  |  |  | ◯ | ◯ |  |
+| OU | OU-3.4 | └ 起動が成功する |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `ProblemTypeRegistryTest#collectsFromEveryCatalog` [Unit]
-- C02: `ProblemTypeRegistryTest#findsByCodeAndSlug` [Unit]
 - C03: `ProblemTypeRegistryTest#unknownReturnsEmpty` [Unit]
-- C04: `ProblemTypeRegistryTest#duplicateCodeFails` [Unit]
 - C05: `ProblemTypeRegistryTest#emptyCatalogs` [Unit]
-- C06: `ProblemTypeRegistryTest#duplicateSlugFails` [Unit]
 - C07: `ProblemTypeRegistryTest#u1ProblemTypesAreBilingual` [Unit]
 - C08: `ProblemTypeDuplicateStartupIT#duplicateCodeStopsStartup` [IT]
 - C09: `ProblemTypeDuplicateStartupIT#duplicateSlugStopsStartup` [IT]
@@ -246,6 +242,12 @@
 - 残した: C10。common.error.service の分岐の余裕が小さく（あと1つ）、問題の種類の重なりは段4で扱うため、段3では消さない。段4でも残した（段4の依頼で、この表の確かめは減らさないとされたため）。
 - 段4で、group・role・user の `XxxProblemTypeCatalogTest#duplicateIsRefused`（同じ一覧を2回登録すると IllegalStateException で code を名指しする）を消した（残す側は C04・C06）。どれも同じ `putIfAbsent` の分岐で code と slug の両方が重なる入力で、C04・C06 も code と slug の両方が重なる入力で同じ分岐を通り、例外の型と名指しを確かめる。機能の一覧どうしが重ならないことは、ルートのパッケージの `ProblemTypeCatalogsTest#registryCollectsItWithEveryOtherCatalog`（アプリの起動時と同じすべての一覧を集めた登録簿を作る。列は各機能の PCL に置く）が受け持つ。
 - C07 は `ProblemTypePageIT#everyU1TypeHasPage`（説明ページの表の C19）と対象の一覧が同じ。単体は文言の有無、IT はページの応答を見るため、重なりは一覧の部分だけ。
+- 消した（3巡目 層の重なり）: C04（`ProblemTypeRegistryTest#duplicateCodeFails`）は C08 に、C06（`#duplicateSlugFails`）は C09 に含まれる（同じ重なる code の入力で、IllegalStateException と code・slug の名指し）。C08 は名指しの `code=[...]` の形までは見ない。上の段4の行の「残す側は C04・C06」の確かめは、C08・C09 が受け持つ。
+- 消した（3巡目 層の重なり）: C01（`#collectsFromEveryCatalog`）・C02（`#findsByCodeAndSlug`）と、それだけが ◯ を持っていた行 IN-2.2（共通のカタログとほかのカタログ）・IN-3.1（定義のある code と slug）・OU-1.1（件数と足したものが最後）・OU-2.1（code と slug で同じ種類を引ける）は、`ProblemTypePageIT#featureProblemTypesArePublished`・`#jsonInJapaneseByDefault`（説明ページの表。ほかの機能のカタログの種類と共通の種類を slug で引いて同じ code・状態コードを返す）と C10（アプリ全体の起動。`RequestContextResolver` などが起動のときに code で種類を引き、無ければ起動が止まる）に含まれる。一覧の並び（足したものが最後）は IT に無いが、`ProblemTypeRegistry#all` を使う本体のコードは無い（並びを使うのはテストだけ）。
+- 残した（3巡目 層の重なり）: C03（定義の無い code で空が返る。IT は定義の無い slug の 404 だけを見る）・C05（カタログが無い入力は IT が与えない）・C07（共通の種類が決まった8つだけで、resolution を持つこと。IT は8つのページが 200 になることだけを見る）。調べの報告では消す区分だったが、単体だけが確かめる入力と結果があるため消さなかった。
+
+
+### ErrorResponseFactory（Problem Details の組み立て）
 
 
 ### ErrorResponseFactory（Problem Details の組み立て）
@@ -326,6 +328,7 @@
 - 残した: C03。生のバイトが UTF-8 であること（OU）は C02 に無いため、C02 は C03 を含まない。
 - 段4の理由（C01・C02・C03）: 同じ入力で別の確認事項を見るテストで、どれも他方に含まれず、1つのメソッドにすると流れるケースの数が減る（データだけが違う同じ形のテストでもない）。片方の確かめを外して他方に寄せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 起動したアプリでの書き出しは `RequestSizeLimitFilterTest`・`ExposureIT.SecurityHeaders`（段4で、もとの `SecurityHeadersIT` を組にまとめた）などの別の表が受け持つ。
+- 残した（3巡目 層の重なり）: C01〜C03。調べの報告では消す区分（同じことを確かめる側は `ErrorResponseIT`・`ProblemTypePageIT`）だったが、どちらもこの部品（フィルターの中の書き出し）を通らない（`GlobalExceptionHandler` と説明ページの controller の応答）。この部品を通る IT（`ExposureIT.RequestBodyLimit#payloadTooLarge`・`RoleTransferLimitsApiIT` の上限を超えた本文の 413 と problem+json、`AdminAccessIT#theDeniedBodyHasTheCommonShape` の 403 の本文の形）は別の表にあり、日本語が UTF-8 で書かれること（C03）を見る IT は無いため、消さなかった。
 
 
 ### ProblemBaseUrlResolver（説明ページの URL の基点）
@@ -389,57 +392,46 @@
 ### 例外のエラー応答への変換（GlobalExceptionHandler、4xx）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ Spring を起動しない MockMvc（変換の部品だけ） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 実際の番号で起動したアプリ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[要求・例外]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 本文の検証の失敗（空の名前） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 必須の要求の値が無い |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.3 | └ 要求の値の型が違う（数の値に文字） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 業務例外（409、表示してよい説明つき） |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.5 | └ 業務例外（422、追加の項目つき。追加の項目で code・status・traceId の上書きを試みる） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ 業務例外（503、追加の項目なし） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 受け付けないメソッド（DELETE） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.8 | └ 受け付けない Content-Type（text/plain） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.9 | └ 壊れた JSON |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.10 | └ 返せない Accept |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.11 | └ 資源が無い例外（NoResourceFoundException） |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.12 | └ 存在しない API の道 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1 | **[応答の状態と code]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 400 VALIDATION_FAILED | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  | ◯ |
-| OU | OU-1.2 | └ 409 で業務の code |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.3 | └ 405 METHOD_NOT_ALLOWED と Allow ヘッダー |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.4 | └ 415 UNSUPPORTED_MEDIA_TYPE |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.5 | └ 400 MALFORMED_REQUEST |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.6 | └ 406 NOT_ACCEPTABLE |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.7 | └ 404 NOT_FOUND |  |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.8 | └ 422 で業務の code（追加の項目で上書きされない） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.9 | └ 503 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.10 | └ Content-Type が problem+json で、本文の status が状態コードと同じ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-2 | **[本文の項目]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ detail が表示してよい説明 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.2 | └ type が説明ページの URL |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.3 | └ instance が要求の道 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ traceId が 32 桁の16進 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-2.5 | └ 追加の項目（件数・誤りの一覧）が足される |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.6 | └ 追加の項目で渡した偽の traceId が載らない |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[変換のログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ WARN で1回、スタックトレースなし |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  | ◯ |  |  |  | ◯ |  |
-| OU | OU-3.2 | └ キーと値に code（IT は status も） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ Spring を起動しない MockMvc（変換の部品だけ） | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 実際の番号で起動したアプリ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[要求・例外]** |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 本文の検証の失敗（空の名前） |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 必須の要求の値が無い |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2.3 | └ 要求の値の型が違う（数の値に文字） |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 業務例外（409、表示してよい説明つき） |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.5 | └ 業務例外（422、追加の項目つき。追加の項目で code・status・traceId の上書きを試みる） | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ 業務例外（503、追加の項目なし） |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ 受け付けないメソッド（DELETE） |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.8 | └ 受け付けない Content-Type（text/plain） |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.9 | └ 壊れた JSON |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.10 | └ 返せない Accept |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.12 | └ 存在しない API の道 |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1 | **[応答の状態と code]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 400 VALIDATION_FAILED |  |  |  | ◯ | ◯ |  |  |  |  |  | ◯ |
+| OU | OU-1.2 | └ 409 で業務の code |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.3 | └ 405 METHOD_NOT_ALLOWED と Allow ヘッダー |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.4 | └ 415 UNSUPPORTED_MEDIA_TYPE |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.5 | └ 400 MALFORMED_REQUEST |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.6 | └ 406 NOT_ACCEPTABLE |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.7 | └ 404 NOT_FOUND |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.8 | └ 422 で業務の code（追加の項目で上書きされない） | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.9 | └ 503 |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.10 | └ Content-Type が problem+json で、本文の status が状態コードと同じ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-2 | **[本文の項目]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ detail が表示してよい説明 |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.2 | └ type が説明ページの URL |  |  | ◯ |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.3 | └ instance が要求の道 |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ traceId が 32 桁の16進 |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-2.5 | └ 追加の項目（件数・誤りの一覧）が足される | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.6 | └ 追加の項目で渡した偽の traceId が載らない | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3 | **[変換のログ]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ WARN で1回、スタックトレースなし |  | ◯ |  |  |  | ◯ |  |  |  | ◯ |  |
+| OU | OU-3.2 | └ キーと値に code（IT は status も） |  |  |  |  |  | ◯ |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
-- C01: `GlobalExceptionHandlerTest#validationFailure` [Unit]
-- C02: `GlobalExceptionHandlerTest#parameterProblems`（値が無い） [Unit]
-- C03: `GlobalExceptionHandlerTest#parameterProblems`（型が違う） [Unit]
-- C04: `GlobalExceptionHandlerTest#businessException` [Unit]
-- C05: `GlobalExceptionHandlerTest#frameworkClientErrors`（405） [Unit]
-- C06: `GlobalExceptionHandlerTest#frameworkClientErrors`（415） [Unit]
-- C07: `GlobalExceptionHandlerTest#frameworkClientErrors`（壊れた JSON） [Unit]
-- C08: `GlobalExceptionHandlerTest#frameworkClientErrors`（406） [Unit]
-- C09: `GlobalExceptionHandlerTest#frameworkClientErrors`（404） [Unit]
-- C10: `GlobalExceptionHandlerTest#clientErrorLogging` [Unit]
 - C11: `BusinessExceptionPropertiesTest#extraPropertiesAreAdded` [Unit]
 - C12: `BusinessExceptionPropertiesTest#expectedServerStatusIsWarn` [Unit]
 - C13: `ErrorResponseIT#unknownApi` [IT]
@@ -457,44 +449,41 @@
 - 残した: C14・C15・C17・C18・C19・C21。単体（C01〜C08）は Spring を起動しない MockMvc（`standaloneSetup`）で、Spring Boot の設定（メッセージの変換の部品・内容の取り決め）・セキュリティのフィルター・実際の Tomcat を通らない。IT は種類ごとに、起動したアプリが同じ例外を出して同じ code の応答になることを確かめるため、結合の側にしかない価値がある（段3の決まりで両方残す）。
 - C04 と C10 は同じ入力（409 の業務例外）で、応答とログを別のテストで見る。C16 は1本で両方を見る。単体の C04・C10 は1つにまとめられる（まとめる候補）。段4でも残した（まとめない）: 同じ入力で別の確認事項を見るテストで、どれも他方に含まれず、1つのメソッドにすると流れるケースの数が減る（データだけが違う同じ形のテストでもない）。片方の確かめを外して他方に寄せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - C12 の 503 の業務例外の WARN は、C10 の 409 の WARN と同じ分岐（業務例外は状態コードにかかわらず WARN）の別の値。境界（5xx でも WARN）を示すため残す価値がある。
+- 消した（3巡目 層の重なり）: C01〜C10（`GlobalExceptionHandlerTest` の5つのメソッド・10件）は、C14（C01）・C21（C02）・C15（C03）・C16（C04・C10）・C17（C05）・C19（C06）・C20（C07）・C18（C08）・C13（C09）に含まれる（上の重複候補の7組と、409 の業務例外の応答とログ、404）。C09 は資源が無い例外を投げる窓口、C13 は存在しない API の道（本体の設定 `add-mappings: false` で、道の無い要求の例外になる）と、例外の型は違うが、`GlobalExceptionHandler` の同じ変換（`NoResourceFoundException` と `NoHandlerFoundException` を受ける1つのメソッド）で 404 NOT_FOUND になる。それだけが ◯ を持っていた行 IN-2.11（資源が無い例外）を外した。C10 の WARN の鍵は C16 が code と status の両方で見る。
+- 残した（3巡目 層の重なり）: C11（`BusinessExceptionPropertiesTest#extraPropertiesAreAdded`）。調べの報告では消す区分（同じことを確かめる側は `InvitationAdminApiIT#conflicts`）だったが、IT は追加の項目が足されることだけを見て、追加の項目で code・status・traceId を上書きしようとしても載らないこと（OU-1.8・OU-2.6。`ErrorResponseFactory` の予約の名前の除外）を確かめる IT もほかの単体テストも無いため、消さなかった。
 
 
 ### 例外のエラー応答への変換（GlobalExceptionHandler、5xx とログ）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ Spring を起動しない MockMvc | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-1.2 | └ 実際の番号で起動したアプリ |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[例外]** |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 想定外の例外（メッセージに秘密に見立てた値） | ◯ | ◯ |  |  |  |  | ◯ |  | ◯ |
-| IN | IN-2.2 | └ 排他の取得の失敗の連なり（CannotAcquireLockException、原因に行の値） |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.3 | └ **一意の違反の連なり** |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3.1 | 　└ DataIntegrityViolationException の中の ConstraintViolationException |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.3.2 | 　└ IllegalStateException の中の ConstraintViolationException |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.3.3 | 　└ IllegalStateException の中の SQLState 23505 の SQLException |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.4 | └ 一意の違反ではない SQL の誤り（SQLState 42000） |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[応答]** |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 500 INTERNAL_ERROR（problem+json） | ◯ |  | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ |
-| OU | OU-1.2 | └ 本文に例外のメッセージとクラスの名前を含まない | ◯ |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1.3 | └ 本文に行の値を含まない |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| OU | OU-1.4 | └ 本文に制約の名前（UK_）を含まない |  |  |  | ◯ | ◯ | ◯ |  |  |  |
-| OU | OU-1.5 | └ 本文にスタックトレースを含まない |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1.6 | └ traceId が 32 桁の16進 |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[変換のログ]** |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ ERROR で1回 |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ |
-| OU | OU-2.2 | └ 例外（スタックトレース）を持つ |  | ◯ |  |  |  |  | ◯ | ◯ | ◯ |
-| OU | OU-2.3 | └ 例外のクラスが元の例外 |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 例外を持たない |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| OU | OU-2.5 | └ 文に行の値と制約の名前を含まない |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| OU | OU-2.6 | └ キーと値が code・status・exceptionClass（元の例外のクラス）の3つ |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| OU | OU-2.7 | └ キーが code・status の2つだけ |  |  |  |  |  |  | ◯ | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C04 | C05 | C06 | C07 | C08 | C09 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[層]** |  |  |  |  |  |  |
+| IN | IN-1.1 | └ Spring を起動しない MockMvc | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-1.2 | └ 実際の番号で起動したアプリ |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[例外]** |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 想定外の例外（メッセージに秘密に見立てた値） |  |  |  | ◯ |  | ◯ |
+| IN | IN-2.3 | └ **一意の違反の連なり** |  |  |  |  |  |  |
+| IN | IN-2.3.1 | 　└ DataIntegrityViolationException の中の ConstraintViolationException | ◯ |  |  |  |  |  |
+| IN | IN-2.3.2 | 　└ IllegalStateException の中の ConstraintViolationException |  | ◯ |  |  |  |  |
+| IN | IN-2.3.3 | 　└ IllegalStateException の中の SQLState 23505 の SQLException |  |  | ◯ |  |  |  |
+| IN | IN-2.4 | └ 一意の違反ではない SQL の誤り（SQLState 42000） |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[応答]** |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 500 INTERNAL_ERROR（problem+json） | ◯ | ◯ | ◯ |  | ◯ | ◯ |
+| OU | OU-1.2 | └ 本文に例外のメッセージとクラスの名前を含まない |  |  |  |  |  | ◯ |
+| OU | OU-1.3 | └ 本文に行の値を含まない | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-1.4 | └ 本文に制約の名前（UK_）を含まない | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-1.5 | └ 本文にスタックトレースを含まない |  |  |  |  |  | ◯ |
+| OU | OU-1.6 | └ traceId が 32 桁の16進 |  |  |  |  |  | ◯ |
+| OU | OU-2 | **[変換のログ]** |  |  |  |  |  |  |
+| OU | OU-2.1 | └ ERROR で1回 | ◯ | ◯ | ◯ |  |  | ◯ |
+| OU | OU-2.2 | └ 例外（スタックトレース）を持つ |  |  |  | ◯ | ◯ | ◯ |
+| OU | OU-2.4 | └ 例外を持たない | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-2.5 | └ 文に行の値と制約の名前を含まない | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-2.6 | └ キーと値が code・status・exceptionClass（元の例外のクラス）の3つ | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-2.7 | └ キーが code・status の2つだけ |  |  |  | ◯ | ◯ |  |
 
 #### 2. 列とテストの対応表
-- C01: `GlobalExceptionHandlerTest#unexpectedException` [Unit]
-- C02: `GlobalExceptionHandlerTest#serverErrorLogging` [Unit]
-- C03: `GlobalExceptionHandlerTest#lockFailureLoggedWithoutCause` [Unit]
 - C04: `GlobalExceptionHandlerTest#uniqueViolationLoggedWithoutCause`（Spring の例外） [Unit]
 - C05: `GlobalExceptionHandlerTest#uniqueViolationLoggedWithoutCause`（Hibernate の例外を包む） [Unit]
 - C06: `GlobalExceptionHandlerTest#uniqueViolationLoggedWithoutCause`（SQLState だけ） [Unit]
@@ -505,6 +494,9 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01・C02・C07 は同じ入力（想定外の例外）を3つのテストで見ており、OU は重ならないが同じ層のため1つにまとめられる（まとめる候補）。C09 は C01＋C02 の組を IT で確かめる（JSON のログの1行・実際のトレースID）。応答の秘密の非表示は秘密の漏れの確かめのため、単体と IT の両方を残してよい（まとめる候補）。段4でも残した（まとめない）: C01・C02・C07 は同じ入力で別の確認事項を見るテストで、どれも他方に含まれず、1つのメソッドにすると流れるケースの数が減る（データだけが違う同じ形のテストでもない）。片方の確かめを外して他方に寄せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。C09 は層が違い、秘密の漏れの確かめでもある。
 - C03〜C06 は行の値をログ・応答に出さない決まり（`project.md` の Code Style）の確かめのため、消す候補にしない。
+- 消した（3巡目 層の重なり）: C01（`GlobalExceptionHandlerTest#unexpectedException`）・C02（`#serverErrorLogging`）は、C09（`ErrorResponseIT#unexpectedException`。同じ想定外の例外で 500 INTERNAL_ERROR、本文に例外の文言とクラスの名前が無く、変換のログが ERROR で1回、例外を持つ）に含まれる。C02 だけが ◯ を持っていた行 OU-2.3（ログの例外のクラスが元の例外）は C09 が見ないため、確かめが無くなった（C09 は例外を持つことだけを見る）。
+- 消した（3巡目 層の重なり）: C03（`#lockFailureLoggedWithoutCause`）と、それだけが ◯ を持っていた行 IN-2.2（排他の取得の失敗の連なり）は、`LoginApiIT.LockTimeout#traceLevel`（auth.md のログインの API の表。トークンの更新の書き込みの排他の上限切れが 500 INTERNAL_ERROR になり、`GlobalExceptionHandler` の ERROR が要求ごとに1件で、`exceptionClass` の鍵を持ち、例外を持たず、行の値が応答とログに出ない）に含まれる。IT は鍵の並び（code・status・exceptionClass の3つだけ）と `exceptionClass` の値までは見ない。
+- 残した（3巡目 層の重なり）: C04〜C06（`#uniqueViolationLoggedWithoutCause`）・C07（`#otherServerErrorsKeepTheCause`）・C08（`#otherSqlErrorKeepsTheCause`）。調べの報告では消す区分（同じことを確かめる側は `ErrorResponseIT`・`GroupNameConflictIT`）だったが、`GroupNameConflictIT` の一意の違反は業務の 409（GROUP_NAME_DUPLICATE）になり、この変換の 500 の道を通らない。一意の違反でない SQL の誤りを起こす IT も無い。C07 の「ログに `exceptionClass` の鍵が無い」（OU-2.7）は C09 が見ない。どれも単体だけが確かめる入力か結果があるため、消さなかった。
 
 
 ### ErrorPathController（/error への転送のエラー応答）
@@ -1719,34 +1711,30 @@
 ### RequestOrigin（要求の送り手の情報）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[User-Agent]** |  |  |  |  |
-| IN | IN-1.1 | └ 513 文字 | ◯ |  |  |  |
-| IN | IN-1.2 | └ 512 文字 |  | ◯ |  |  |
-| IN | IN-1.3 | └ null |  |  | ◯ |  |
-| IN | IN-1.4 | └ 短い値 |  |  |  | ◯ |
-| IN | IN-2 | **[トレース ID]** |  |  |  |  |
-| IN | IN-2.1 | └ null | ◯ | ◯ | ◯ |  |
-| IN | IN-2.2 | └ 値あり |  |  |  | ◯ |
-| IN | IN-3 | **[送信元の IP]** |  |  |  |  |
-| IN | IN-3.1 | └ 値あり | ◯ | ◯ | ◯ |  |
-| IN | IN-3.2 | └ null |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |
-| OU | OU-1.1 | └ User-Agent を 512 文字に切る | ◯ |  |  |  |
-| OU | OU-1.2 | └ User-Agent を 512 文字のまま保つ |  | ◯ |  |  |
-| OU | OU-1.3 | └ User-Agent とトレース ID は null のまま |  |  | ◯ |  |
-| OU | OU-1.4 | └ NullPointerException |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 |
+| :--- | :--- | :--- | :---: | :---: |
+| IN | IN-1 | **[User-Agent]** |  |  |
+| IN | IN-1.3 | └ null | ◯ |  |
+| IN | IN-1.4 | └ 短い値 |  | ◯ |
+| IN | IN-2 | **[トレース ID]** |  |  |
+| IN | IN-2.1 | └ null | ◯ |  |
+| IN | IN-2.2 | └ 値あり |  | ◯ |
+| IN | IN-3 | **[送信元の IP]** |  |  |
+| IN | IN-3.1 | └ 値あり | ◯ |  |
+| IN | IN-3.2 | └ null |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |
+| OU | OU-1.3 | └ User-Agent とトレース ID は null のまま | ◯ |  |
+| OU | OU-1.4 | └ NullPointerException |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `RequestOriginTest#userAgentIsCut（513）` [Unit]
-- C02: `RequestOriginTest#userAgentIsCut（512）` [Unit]
 - C03: `RequestOriginTest#optionalValues` [Unit]
 - C04: `RequestOriginTest#sourceIpIsRequired` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 無し。要求から作る側は「RequestContextResolver」の表（`RequestContextResolverTest`）が確かめる。
 - （2巡目 段2）型を `user.domain` から `common.request.domain` へ移したため、テストを `user/domain/` から `common/request/domain/` へ移し、表を `user.md` からここへ移した。列と確かめは変えていない。
+- 消した（3巡目 層の重なり）: C01・C02（`RequestOriginTest#userAgentIsCut` の1件）と、それだけが ◯ を持っていた行 IN-1.1（513 文字）・IN-1.2（512 文字）・OU-1.1（512 文字に切る）・OU-1.2（512 文字のまま保つ）は、`InvitationAuditIT#registrationEvents`・`PasswordChangedAuditIT`（監査の行。513 文字の User-Agent を送ると監査の行の User-Agent が 512 文字になる）に含まれる。`RequestOrigin` は要求から `RequestContextResolver#origin` だけが作り、監査の行の User-Agent はこの値から写す。512 文字ちょうどの回は IT に無いが、本体は上限を超えたときだけ先頭の 512 文字に切り、512 文字の値を切っても同じ値になる（この回は「超えたとき」と「超える以上」の取り違えを見分けられない）。
+- 残した（3巡目 層の重なり）: C03（User-Agent とトレースID が無い）・C04（送り元の IP が無い）。調べの報告では、クラスごと消す区分（同じことを確かめる側は `AuditAuthenticationEventsIT` など）だったが、これらの入力を与える IT は無いため、消さなかった。
 
 ### RequestContextResolver（要求の文脈の読み取り）
 

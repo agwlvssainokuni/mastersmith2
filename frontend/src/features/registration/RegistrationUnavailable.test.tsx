@@ -16,7 +16,6 @@
 //
 // 使えないリンクの表示のテスト（W11、AC3.2.2、NFR3・NFR1.4・NFR7.2・NFR8.1）。
 import { screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
@@ -35,16 +34,6 @@ describe('RegistrationUnavailable', () => {
       'このリンクは使えません。いちばん新しい招待メールのリンクを使うか、招待した管理者に招待の送り直しを依頼してください。',
     )
     expect(screen.queryByRole('form')).not.toBeInTheDocument()
-  })
-
-  it('links to the login page with an in-app link, not a button', async () => {
-    const user = userEvent.setup()
-    renderRegistration(<RegistrationUnavailable />)
-    const link = screen.getByRole('link', { name: 'ログインの画面へ' })
-    expect(link).toHaveAttribute('href', '/login')
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
-    await user.click(link)
-    expect(screen.getByTestId('location')).toHaveTextContent('/login')
   })
 
   it('does not show the token, an email address or the length of validity', () => {

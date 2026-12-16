@@ -55,7 +55,7 @@
 
 ## 重複候補の要約
 
-- 表は 18 枚、列は 206 列（段3と段4で1列ずつ、2巡目 段3で1枚と 20 列、3巡目 伏せ字で 4 列を消した）。`重複候補` の記述は 32 件（「なし」とした 5 件を含む）。dsl のテストはほとんどが Unit で、重複の多くは「部品のテスト」と「部品をつないだ口のテスト」（`DefaultDslReaderTest`・`SafeYamlReaderTest`）が同じ入力を確かめ直す形。
+- 表は 18 枚、列は 206 列（段3と段4で1列ずつ、2巡目 段3で1枚と 20 列、3巡目 伏せ字で 4 列を消した。3巡目 層の重なりでは、調べの報告で消す区分だった `DslResultTypesTest#formatLimits` を、決めた値を IT が確かめない定数があるため残し、列を外していない。DslMessageKeys・DslFormat の表の変換メモ）。`重複候補` の記述は 32 件（「なし」とした 5 件を含む）。dsl のテストはほとんどが Unit で、重複の多くは「部品のテスト」と「部品をつないだ口のテスト」（`DefaultDslReaderTest`・`SafeYamlReaderTest`）が同じ入力を確かめ直す形。
 - 同じ層で IN・OU がほぼ同じで、整理の効果がはっきりしているもの:
   1. `SafeYamlReaderTest#aliasExplosionWithDslLimits` と `#aliasExplosionWithSmallLimits`（SafeYamlReader の C14・C15）。同じ入力・同じ OU（種類と 5 秒）で上限の値だけが違い、どの上限で止まったかを確かめない → 片方は消す候補。段3で C15 を消した（どちらも展開の節の数の上限の同じ枝で止まる）。
   2. `DslSemanticValidatorTest#depthCheckCanBeLeftOut`（指定なしの部分）と `#menuDepthBoundary`（深さ 6）（DslSemanticValidator（メニューとスキーマの数）の C12・C08）→ まとめる候補。段4: 残した（まとめない。下の「段4の扱い」）。
@@ -268,6 +268,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02 の上限の値は、`SafeYamlParserTest`（大きさ・深さ・別名の上限）と `PatternCheckerTest`（長さ・時間）で振る舞いとしても確かめている。C02 は定数の値の固定で、振る舞いのテストとは別の価値（決めた値を変えたら気づく）。
 - 文言の鍵が画面の文言の資源にすべてあるかは、ここでは確かめない（`[要確認: 文言の資源との突き合わせのテストの場所]`）。
+- 残した（3巡目 層の重なり）: C02（`DslResultTypesTest#formatLimits`）。調べの報告では消す区分（同じことを確かめる側は `DslAdminApiIT` の 10MB と1行の長さ）だったが、IT が決めた値で確かめるのは大きさ 10MiB・版 2（版 1 を断る）・メニューの深さ 5（深さ 6 を断る文言）だけで、パターンの確かめの時間 100ms は C02 だけが固定している（`PatternCheckerTest` は時間を引数で渡して作り、本体の既定の値を見ない。PatternChecker の表の変換メモ）。ほかの定数のうち、深さ 50・別名 100・展開の節 100 万・正規表現の長さ 1000 は `SafeYamlParserTest`・`DslSemanticValidatorTest` が値で確かめるが、IT ではない。メソッドごと残した。
 
 ### MenuDepth（メニューの深さの数え方と枝の落とし方）
 

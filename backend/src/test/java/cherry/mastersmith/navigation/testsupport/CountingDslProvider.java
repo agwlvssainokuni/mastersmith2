@@ -28,7 +28,7 @@ public final class CountingDslProvider implements ActiveDslModelProvider {
 
     private final AtomicInteger calls = new AtomicInteger();
 
-    private volatile DslModel model;
+    private final DslModel model;
 
     /**
      * 作る。
@@ -36,15 +36,6 @@ public final class CountingDslProvider implements ActiveDslModelProvider {
      * @param model 返すモデル（null は「無い」）
      */
     public CountingDslProvider(DslModel model) {
-        this.model = model;
-    }
-
-    /**
-     * 返すモデルを差し替える。
-     *
-     * @param model 返すモデル（null は「無い」）
-     */
-    public void replace(DslModel model) {
         this.model = model;
     }
 

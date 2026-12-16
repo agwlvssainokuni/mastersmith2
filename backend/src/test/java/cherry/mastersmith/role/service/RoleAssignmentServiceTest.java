@@ -22,7 +22,6 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -38,18 +37,12 @@ import cherry.mastersmith.role.domain.RoleAuditEvent;
 import cherry.mastersmith.role.domain.RoleAuditFailure;
 import cherry.mastersmith.role.domain.RoleOperation;
 import cherry.mastersmith.role.domain.RoleRejection;
-import cherry.mastersmith.role.domain.RoleSource;
-import cherry.mastersmith.role.domain.UserRoleView;
-import cherry.mastersmith.role.repository.AssignedRoleRow;
-import cherry.mastersmith.role.repository.GroupAssignedRoleRow;
 import cherry.mastersmith.role.repository.RoleAssignmentRepository;
 import cherry.mastersmith.role.repository.RoleRepository;
 import cherry.mastersmith.role.repository.WorkRoleSelectionRepository;
 import cherry.mastersmith.role.store.Referent;
 import cherry.mastersmith.role.store.RoleStore;
 import cherry.mastersmith.role.store.RoleStoreOutcome;
-import cherry.mastersmith.user.domain.Language;
-import cherry.mastersmith.user.domain.UserAdminSummary;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.service.UserSummary;
 import java.time.Clock;
@@ -57,7 +50,6 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
@@ -142,11 +134,6 @@ class RoleAssignmentServiceTest {
         when(userAccounts.findById(USER))
                 .thenReturn(Optional.of(
                         new UserSummary(USER, "member@example.com", false, "割り当て 一郎", "ja", "system", "md", false)));
-    }
-
-    private static UserAdminSummary summary(long userId) {
-        return new UserAdminSummary(
-                userId, "u" + userId + "@example.com", "割り当て 利用者" + userId, Language.JA, false, false, NOW);
     }
 
     private RoleAuditEvent onlyEvent() {
@@ -351,70 +338,5 @@ class RoleAssignmentServiceTest {
         when(groups.lockForAssignment(GROUP)).thenReturn(new GroupRowLock.Busy());
         assertThat(service.unassignGroup(ACTOR, ORIGIN, ROLE, GROUP)).isEqualTo(new RoleAssignmentResult.GroupBusy());
         assertThat(events).isEmpty();
-    }
-
-    @Test
-    @DisplayName("the assignment list merges direct users and group members with one memberUserIds call (BR6.11)")
-    void assignmentList() {
-        when(roles.existsRole(ROLE)).thenReturn(true);
-        when(assignments.findUserIdsOfRole(ROLE)).thenReturn(List.of(5L, 9L));
-        when(assignments.findGroupIdsOfRole(ROLE)).thenReturn(List.of(71L, 70L));
-        when(groups.summaries(Set.of(70L, 71L)))
-                .thenReturn(List.of(new GroupSummary(70L, "第一営業部"), new GroupSummary(71L, "第二営業部")));
-        when(groups.memberUserIds(Set.of(70L, 71L))).thenReturn(Map.of(70L, Set.of(9L, 6L), 71L, Set.of(9L)));
-        when(userAccounts.findSummariesByIds(Set.of(5L, 6L, 9L)))
-                .thenReturn(List.of(summary(5L), summary(6L), summary(9L)));
-
-        RoleAssignmentsResult.Found found = (RoleAssignmentsResult.Found) service.assignments(ROLE);
-
-        verify(groups, times(1)).memberUserIds(any());
-        assertThat(found.users()).extracting(user -> user.user().userId()).containsExactly(5L, 6L, 9L);
-        assertThat(found.users().get(0).sources()).containsExactly(new RoleSource.Direct());
-        assertThat(found.users().get(1).sources()).containsExactly(new RoleSource.Group(70L, "第一営業部"));
-        assertThat(found.users().get(2).sources())
-                .containsExactly(
-                        new RoleSource.Direct(),
-                        new RoleSource.Group(70L, "第一営業部"),
-                        new RoleSource.Group(71L, "第二営業部"));
-        assertThat(found.groups()).extracting(GroupSummary::groupId).containsExactly(70L, 71L);
-        assertThat(recording.definitions()).allMatch(definition -> definition.isReadOnly());
-        verifyNoInteractions(publisher);
-    }
-
-    @Test
-    @DisplayName("the readings of a missing role, a missing group and a missing user are refused without events")
-    void readingsOfMissingTargets() {
-        when(roles.existsRole(ROLE)).thenReturn(false);
-        when(groups.exists(GROUP)).thenReturn(false);
-        when(userAccounts.findById(USER)).thenReturn(Optional.empty());
-
-        assertThat(service.assignments(ROLE)).isEqualTo(new RoleAssignmentsResult.RoleNotFound());
-        assertThat(service.rolesOfGroup(GROUP)).isEqualTo(new GroupRolesResult.GroupNotFound());
-        assertThat(service.rolesOfUser(USER)).isEqualTo(new UserRolesResult.UserNotFound());
-        verifyNoInteractions(publisher);
-    }
-
-    @Test
-    @DisplayName("the roles of a group are in id order and the roles of a user carry DIRECT first and then the groups")
-    void rolesOfGroupAndUser() {
-        when(groups.exists(GROUP)).thenReturn(true);
-        when(assignments.findRolesOfGroups(Set.of(GROUP)))
-                .thenReturn(
-                        List.of(new GroupAssignedRoleRow(GROUP, 3L, "経理"), new GroupAssignedRoleRow(GROUP, 4L, "人事")));
-        assertThat(service.rolesOfGroup(GROUP))
-                .isEqualTo(new GroupRolesResult.Found(List.of(new RoleRef(3L, "経理"), new RoleRef(4L, "人事"))));
-
-        userExists();
-        when(assignments.findDirectRolesOfUser(USER))
-                .thenReturn(List.of(new AssignedRoleRow(3L, "経理"), new AssignedRoleRow(9L, "総務")));
-        when(groups.groupIdsOfUser(USER)).thenReturn(Set.of(GROUP));
-        UserRolesResult.Found found = (UserRolesResult.Found) service.rolesOfUser(USER);
-
-        assertThat(found.roles())
-                .containsExactly(
-                        new UserRoleView(
-                                3L, "経理", List.of(new RoleSource.Direct(), new RoleSource.Group(GROUP, "第一営業部"))),
-                        new UserRoleView(4L, "人事", List.of(new RoleSource.Group(GROUP, "第一営業部"))),
-                        new UserRoleView(9L, "総務", List.of(new RoleSource.Direct())));
     }
 }

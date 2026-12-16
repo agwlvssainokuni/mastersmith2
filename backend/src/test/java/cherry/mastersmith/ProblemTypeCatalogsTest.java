@@ -55,7 +55,8 @@ import org.junit.jupiter.params.provider.MethodSource;
  * <p>段4（テストの見直し）で、access・auth・businessdata・group・role・user・useradmin の各機能の {@code XxxProblemTypesTest}・
  * {@code XxxProblemTypeCatalogTest} が同じ形で持っていた3つの確かめ（日英の文言・一覧が定義をそのまま返すこと・登録簿にほかの一覧と
  * 重ならずに集まること）を、機能ごとの一覧を引数の組にした表にまとめた。code と状態コードの組・拒否の理由との対応・その機能だけの
- * 文言の決まりは、各機能のテストに残す。同じ一覧を2回登録したときの重複の拒否は、{@code ProblemTypeRegistryTest}（common）が受け持つ。
+ * 文言の決まりは、各機能のテストに残す。同じ一覧を2回登録したときの重複の拒否は、{@code ProblemTypeDuplicateStartupIT}（起動の失敗）が受け持つ（3巡目で
+ * {@code ProblemTypeRegistryTest} の同じ確かめを消した）。
  */
 class ProblemTypeCatalogsTest {
 

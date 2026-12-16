@@ -15,7 +15,6 @@
  */
 package cherry.mastersmith.invitation.domain;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.security.SecureRandom;
@@ -26,13 +25,6 @@ import org.junit.jupiter.api.Test;
 class RegistrationUrlTest {
 
     private final InvitationToken token = InvitationToken.generate(new SecureRandom());
-
-    @Test
-    @DisplayName("the URL is the base URL, /register#token= and the token")
-    void builds() {
-        assertThat(RegistrationUrl.of("https://example.com/app", token).value())
-                .isEqualTo("https://example.com/app/register#token=" + token.value());
-    }
 
     @Test
     @DisplayName("a missing base URL or token is an unexpected error")

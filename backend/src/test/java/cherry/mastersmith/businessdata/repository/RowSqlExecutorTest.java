@@ -379,23 +379,6 @@ class RowSqlExecutorTest {
     }
 
     @Test
-    @DisplayName("an unreadable datetime cell is returned as the database text and the row is not failed")
-    void unreadableDateTimeCellKeepsTheRow() throws SQLException {
-        RowKey key = new RowKey(Map.of("code", new BoundValue(ValueType.INTEGER, 7L)));
-        when(firstResult.next()).thenReturn(true, false);
-        when(firstResult.getLong(anyInt())).thenReturn(7L);
-        when(firstResult.getString(anyInt())).thenReturn("0000-00-00 00:00:00");
-
-        RowDetailResult result = executor.detail(session(DatabaseProduct.MYSQL), createdView(), key);
-
-        assertThat(result)
-                .isInstanceOfSatisfying(
-                        RowDetailResult.Found.class,
-                        found -> assertThat(found.row().values().values())
-                                .containsEntry("created", "0000-00-00 00:00:00"));
-    }
-
-    @Test
     @DisplayName("the result metadata is read once per result and gives the digits of the fraction")
     void metadataIsReadOncePerResult() throws SQLException {
         java.sql.ResultSetMetaData metaData = mock(java.sql.ResultSetMetaData.class);
@@ -472,23 +455,6 @@ class RowSqlExecutorTest {
         });
     }
 
-    @Test
-    @DisplayName("one row of the detail returns the full key and the detail columns")
-    void detailFound() throws SQLException {
-        RowKey key = new RowKey(Map.of("code", new BoundValue(ValueType.INTEGER, 7L)));
-        when(firstResult.next()).thenReturn(true, false);
-        when(firstResult.getLong(anyInt())).thenReturn(7L);
-        when(firstResult.getString(5)).thenReturn(null);
-
-        RowDetailResult result = executor.detail(session(DatabaseProduct.POSTGRESQL), VIEW, key);
-
-        assertThat(result).isInstanceOfSatisfying(RowDetailResult.Found.class, found -> {
-            assertThat(found.row().key().values()).containsEntry("code", "7");
-            assertThat(found.row().values().values())
-                    .containsKeys("code", "name", "price", "memo")
-                    .containsEntry("memo", null);
-        });
-    }
     /** 参照先のテーブル（Intent 261029-reference-lookup-cleanup の U1）。id は主キーの整数。 */
     private static final DslTable DEPT = table(
             "dept",
@@ -757,21 +723,5 @@ class RowSqlExecutorTest {
         verify(second).setMaxRows(201);
         verify(second).setLong(2, 201L);
         verify(second).setLong(3, 0L);
-    }
-
-    @Test
-    @DisplayName("a reference timeout marks the connection broken and keeps no message")
-    void referenceTimeout() throws SQLException {
-        when(first.executeQuery()).thenThrow(new SQLTimeoutException("cancel 営業", "57014"));
-        TargetReadSession session = session(DatabaseProduct.POSTGRESQL);
-
-        RowSearchResult result =
-                executor.search(session, DEPT_VIEW, List.of(), null, Optional.of(optionsSpec("code", "name")));
-
-        assertThat(result).isInstanceOfSatisfying(RowSearchResult.Failed.class, failed -> {
-            assertThat(failed.failure().reason()).isEqualTo(RowQueryFailureReason.TIMEOUT);
-            assertThat(failed.toString()).doesNotContain("営業");
-        });
-        assertThat(session.isBroken()).isTrue();
     }
 }

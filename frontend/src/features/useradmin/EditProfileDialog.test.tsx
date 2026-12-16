@@ -18,7 +18,7 @@
 // NFR7.2）。入力の状態は外から渡し、操作の呼び出しを確かめる（保存の流れそのものは UserAdminPage.test.tsx）。
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { EditProfileDialog } from './EditProfileDialog'
@@ -86,28 +86,6 @@ function Harness({
   )
 }
 
-/** 閉じると状態を null にし、開いた元の代わりのボタンを finalFocusRef で渡す試しの部品（FR1.2） */
-function ClosableHarness() {
-  const [state, setState] = useState<EditState | null>(stateOf())
-  const returnRef = useRef<HTMLButtonElement>(null)
-  return (
-    <>
-      <button type="button" ref={returnRef}>
-        戻り先
-      </button>
-      <EditProfileDialog
-        state={state}
-        slow={false}
-        onChangeName={() => {}}
-        onChangeLanguage={() => {}}
-        onSave={() => {}}
-        onCancel={() => setState(null)}
-        finalFocusRef={returnRef}
-      />
-    </>
-  )
-}
-
 function nameInput(): HTMLElement {
   return screen.getByRole('textbox', { name: '氏名（必須）' })
 }
@@ -167,27 +145,6 @@ describe('EditProfileDialog', () => {
     expect(screen.getByRole('button', { name: '保存' })).toBeDisabled()
     fireEvent.submit(screen.getByTestId('useradmin-edit-dialog'))
     expect(onSave).not.toHaveBeenCalled()
-  })
-
-  it('keeps the input after a general failure and allows saving again', async () => {
-    const user = userEvent.setup()
-    const onSave = vi.fn()
-    renderUserAdmin(
-      <Harness
-        initial={stateOf({
-          displayName: '山田 花子',
-          status: 'failed',
-          dialogMessage: 'useradmin.edit.failed',
-        })}
-        onSave={onSave}
-      />,
-    )
-    expect(screen.getByTestId('useradmin-edit-alert')).toHaveTextContent(
-      '保存できませんでした。時間をおいて、もう一度保存してください。',
-    )
-    expect(nameInput()).toHaveValue('山田 花子')
-    await user.click(screen.getByRole('button', { name: '保存' }))
-    expect(onSave).toHaveBeenCalledTimes(1)
   })
 
   it('does not close or save while submitting and shows the slow notice', async () => {
@@ -265,25 +222,6 @@ describe('EditProfileDialog', () => {
     await user.keyboard('{Escape}')
     expect(onCancel).toHaveBeenCalledTimes(2)
   })
-
-  it.each([
-    ['the cancel button', 'cancel'],
-    ['Escape', 'escape'],
-  ] as const)(
-    'moves the focus to the element given as finalFocusRef after closing with %s (FR1.2)',
-    async (_label, how) => {
-      const user = userEvent.setup()
-      renderUserAdmin(<ClosableHarness />)
-      expect(nameInput()).toHaveFocus()
-      if (how === 'cancel') {
-        await user.click(screen.getByRole('button', { name: 'やめる' }))
-      } else {
-        await user.keyboard('{Escape}')
-      }
-      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-      await waitFor(() => expect(screen.getByRole('button', { name: '戻り先' })).toHaveFocus())
-    },
-  )
 
   it('has no accessibility violations with the current values and with errors', async () => {
     const { unmount } = renderUserAdmin(<Harness />)

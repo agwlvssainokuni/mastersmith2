@@ -16,7 +16,7 @@
 //
 // 業務のメニューの状態のテスト（Intent 261004-role-menu の U7 の L4、D4・D16・D18・4.2、NFR2.2・NFR2.9、
 // security-design.md 3節、計画 12節 D-7・D-8）。
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import {
@@ -90,16 +90,6 @@ function renderNav(
 const status = () => screen.getByTestId('status')
 
 describe('BusinessNavigationProvider', () => {
-  it('returns idle values without requests when no provider is placed', () => {
-    function Bare() {
-      const business = useBusinessNavigation()
-      business.reload()
-      return <output>{business.status}</output>
-    }
-    render(<Bare />)
-    expect(screen.getByText('idle')).toBeInTheDocument()
-  })
-
   it('reads after login and sends two requests per path change', async () => {
     const user = userEvent.setup()
     const answer = deferred<NavigationResponse>()
@@ -162,14 +152,6 @@ describe('BusinessNavigationProvider', () => {
     await user.click(screen.getByRole('button', { name: 'reload' }))
     await waitFor(() => expect(status()).toHaveTextContent('loaded'))
     expect(screen.getByTestId('menu')).toHaveTextContent('請求')
-  })
-
-  it('shows load-error for a failed first load and recovers with reload', async () => {
-    const user = userEvent.setup()
-    renderNav([new Error('down'), menu('受注')])
-    await waitFor(() => expect(status()).toHaveTextContent('load-error'))
-    await user.click(screen.getByRole('button', { name: 'reload' }))
-    await waitFor(() => expect(status()).toHaveTextContent('loaded'))
   })
 
   it('drops an older answer that arrives after a newer one', async () => {

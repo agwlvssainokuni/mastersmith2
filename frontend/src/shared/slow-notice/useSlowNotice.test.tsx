@@ -17,7 +17,8 @@
 // 送信の待ちの案内と、送信中の2回目の呼び出しを捨てる口のテスト（Intent 261004-role-menu の U6 の L5、NFR2.10）。
 // groupadmin・roleadmin・roletransfer の複製にあった3つのテストを、共有のフックのテスト1つにまとめた（Intent
 // 261015-deps-ui-carryover の FR6.1・FR6.2。観点は前の Build and Test の Q3 C、role-admin-ui の R-02 のまま）。
-// 時計は Vitest の偽の時計で進め、実時刻と sleep に頼らない。
+// 時計は Vitest の偽の時計で進め、実時刻と sleep に頼らない。5 秒の案内・送信中の2回目を捨てる・失敗の後に次を受け付けることは、
+// 画面のテスト（UserAdminPage.test.tsx）に任せた（3巡目 層の重なりで、ここから消した）。ここには外した後の確かめだけが残る。
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SLOW_NOTICE_MS, useSlowNotice } from './useSlowNotice'
@@ -30,88 +31,6 @@ describe('useSlowNotice', () => {
 
   afterEach(() => {
     vi.useRealTimers()
-  })
-
-  it('shows the slow notice at 5 seconds but not at 4.9 seconds, and clears it on the answer', async () => {
-    const { result } = renderHook(() => useSlowNotice())
-    const answer = deferred<string>()
-    let sent: Promise<string> | undefined
-    act(() => {
-      sent = result.current.run(() => answer.promise)
-    })
-    expect(result.current.submitting).toBe(true)
-    act(() => {
-      vi.advanceTimersByTime(SLOW_NOTICE_MS - 100)
-    })
-    expect(result.current.slow).toBe(false)
-    act(() => {
-      vi.advanceTimersByTime(100)
-    })
-    expect(result.current.slow).toBe(true)
-    await act(async () => {
-      answer.resolve('done')
-      await sent
-    })
-    expect(result.current.slow).toBe(false)
-    expect(result.current.submitting).toBe(false)
-  })
-
-  it('ignores a second run while the first one is in flight', async () => {
-    const { result } = renderHook(() => useSlowNotice())
-    const answer = deferred<void>()
-    const task = vi.fn(() => answer.promise)
-    const second = vi.fn(() => Promise.resolve())
-    let first: Promise<void> | undefined
-    act(() => {
-      first = result.current.run(task)
-    })
-    let dropped: Promise<void> | undefined = Promise.resolve()
-    act(() => {
-      dropped = result.current.run(second)
-    })
-    expect(dropped).toBeUndefined()
-    expect(second).not.toHaveBeenCalled()
-    await act(async () => {
-      answer.resolve()
-      await first
-    })
-    expect(task).toHaveBeenCalledTimes(1)
-  })
-
-  it('clears the state and rethrows when the task fails', async () => {
-    const { result } = renderHook(() => useSlowNotice())
-    const failure = new Error('failed')
-    let caught: unknown
-    await act(async () => {
-      await result.current
-        .run(() => Promise.reject(failure))
-        ?.catch((error: unknown) => {
-          caught = error
-        })
-    })
-    expect(caught).toBe(failure)
-    expect(result.current.submitting).toBe(false)
-    expect(result.current.slow).toBe(false)
-  })
-
-  it('treats a task that throws synchronously as a failure and accepts the next run', async () => {
-    const { result } = renderHook(() => useSlowNotice())
-    let caught: unknown
-    await act(async () => {
-      await result.current
-        .run<void>(() => {
-          throw new Error('sync')
-        })
-        ?.catch((error: unknown) => {
-          caught = error
-        })
-    })
-    expect(caught).toBeInstanceOf(Error)
-    const next = vi.fn(() => Promise.resolve('ok'))
-    await act(async () => {
-      await result.current.run(next)
-    })
-    expect(next).toHaveBeenCalledTimes(1)
   })
 
   it('does not update the state after unmount, and advancing the clock calls nothing', () => {

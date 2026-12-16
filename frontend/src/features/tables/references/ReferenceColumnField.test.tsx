@@ -19,7 +19,7 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { renderReference } from '../testing/renderReference'
-import { lookupField, referenceColumn as column, referenceField } from '../testing/referenceSamples'
+import { referenceColumn as column } from '../testing/referenceSamples'
 import { ReferenceColumnField, type ReferenceColumnFieldProps } from './ReferenceColumnField'
 
 function renderColumn(overrides: Partial<ReferenceColumnFieldProps> = {}) {
@@ -52,44 +52,6 @@ describe('ReferenceColumnField', () => {
     const view = renderColumn({ column: column({ editableOnCreate: false }) })
     expect(view.container.querySelector('[data-testid="tables-form-field-c5"]')).toBeNull()
     expect(screen.queryByText('既存の読み取り')).toBeNull()
-  })
-
-  it('renders the existing readonly display on the update screen, whatever the status (R-05)', () => {
-    renderColumn({
-      mode: 'update',
-      column: column({ reference: referenceField({ status: 'NO_PERMISSION', options: [] }) }),
-      truncated: ['customer'],
-    })
-    expect(screen.getByText('既存の読み取り')).toBeInTheDocument()
-    expect(screen.queryByText('参照先を読む権限がないため変更できません')).toBeNull()
-  })
-
-  it('renders the existing input for a column without a reference', () => {
-    renderColumn({ column: column({ reference: null, formPart: 'text' }) })
-    expect(screen.getByText('既存の入力')).toBeInTheDocument()
-  })
-
-  it('renders the readonly reference with the stored value', async () => {
-    renderColumn({
-      mode: 'update',
-      column: column({ reference: referenceField({ status: 'TOO_MANY', options: [] }) }),
-    })
-    expect(await screen.findByRole('textbox', { name: '顧客' })).toHaveValue('C001')
-  })
-
-  it('renders the REFERENCE select and the LOOKUP field', async () => {
-    const first = renderColumn()
-    expect(await screen.findByRole('combobox', { name: '顧客' })).toBeInTheDocument()
-    first.unmount()
-    renderColumn({
-      column: column({ formPart: 'lookup', reference: lookupField() }),
-      value: 'P001',
-      lookupLabel: '青い 木製の椅子',
-    })
-    expect(await screen.findByRole('textbox', { name: '顧客' })).toHaveValue(
-      '青い 木製の椅子 (P001)',
-    )
-    expect(screen.getByRole('button', { name: '選ぶ…（顧客）' })).toBeInTheDocument()
   })
 
   it('has no accessibility violations', async () => {

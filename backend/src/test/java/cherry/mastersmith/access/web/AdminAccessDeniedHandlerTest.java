@@ -16,10 +16,8 @@
 package cherry.mastersmith.access.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -27,7 +25,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import ch.qos.logback.classic.Level;
-import cherry.mastersmith.access.domain.AccessDeniedReason;
 import cherry.mastersmith.access.domain.AccessProblemTypes;
 import cherry.mastersmith.access.domain.AdminAccessDeniedEvent;
 import cherry.mastersmith.access.service.AccessDeniedEventPublisher;
@@ -46,7 +43,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.access.AccessDeniedException;
@@ -84,31 +80,6 @@ class AdminAccessDeniedHandlerTest {
 
     private static MockHttpServletRequest request(String path) {
         return new MockHttpServletRequest("GET", path);
-    }
-
-    @Test
-    @DisplayName("the 403 response is written by the error response writer of U1")
-    void responseIsWrittenByU1() throws IOException {
-        MockHttpServletRequest request = request("/api/admin/check");
-
-        handler.handle(request, response, new AccessDeniedException("Access Denied"));
-
-        verify(errorResponseWriter, times(1)).write(eq(request), eq(response), eq(AccessProblemTypes.ACCESS_DENIED));
-        assertThat(AccessProblemTypes.ACCESS_DENIED.status()).isEqualTo(403);
-    }
-
-    @Test
-    @DisplayName("the event carries the reason NOT_ADMIN and the email address of the logged-in user")
-    void eventCarriesNotAdminAndTheEmail() throws IOException {
-        handler.handle(request("/api/admin/check"), response, new AccessDeniedException("Access Denied"));
-
-        ArgumentCaptor<AdminAccessDeniedEvent> captor = ArgumentCaptor.forClass(AdminAccessDeniedEvent.class);
-        verify(eventPublisher, times(1)).publish(captor.capture());
-        AdminAccessDeniedEvent event = captor.getValue();
-        assertThat(event.failureReason()).isEqualTo(AccessDeniedReason.NOT_ADMIN);
-        assertThat(event.enteredEmail()).isEqualTo(EMAIL);
-        assertThat(event.requestPath()).isEqualTo("/api/admin/check");
-        assertThat(event.occurredAt()).isEqualTo(NOW);
     }
 
     @Test
@@ -153,23 +124,5 @@ class AdminAccessDeniedHandlerTest {
                     .doesNotContain("/api/admin")
                     .doesNotContain("Bearer");
         }
-    }
-
-    @Test
-    @DisplayName("a failing listener does not change the response")
-    void listenerFailureDoesNotChangeTheResponse() throws IOException {
-        ApplicationEventPublisher failing = mock(ApplicationEventPublisher.class);
-        doThrow(new IllegalStateException("受け取り側の失敗")).when(failing).publishEvent(any(Object.class));
-        AdminAccessDeniedHandler realPublisherHandler = new AdminAccessDeniedHandler(
-                errorResponseWriter,
-                new AccessDeniedEventPublisher(failing),
-                clientInfoResolver,
-                Clock.fixed(NOW, ZoneOffset.UTC));
-        MockHttpServletRequest request = request("/api/admin/check");
-
-        assertThatCode(() -> realPublisherHandler.handle(request, response, new AccessDeniedException("Access Denied")))
-                .doesNotThrowAnyException();
-
-        verify(errorResponseWriter, times(1)).write(eq(request), eq(response), eq(AccessProblemTypes.ACCESS_DENIED));
     }
 }

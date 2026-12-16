@@ -34,30 +34,6 @@ class PasswordChangedEventTest {
     private static final RequestOrigin ORIGIN = new RequestOrigin("192.0.2.5", "Mozilla/5.0", "trace-0005");
 
     @Test
-    @DisplayName("a success carries no failure reason and copies the origin")
-    void success() {
-        PasswordChangedEvent event = PasswordChangedEvent.succeeded(7, NOW, ORIGIN);
-
-        assertThat(event.userId()).isEqualTo(7);
-        assertThat(event.result()).isEqualTo(PasswordChangeOutcome.SUCCESS);
-        assertThat(event.failureReason()).isNull();
-        assertThat(event.occurredAt()).isEqualTo(NOW);
-        assertThat(event.sourceIp()).isEqualTo("192.0.2.5");
-        assertThat(event.userAgent()).isEqualTo("Mozilla/5.0");
-        assertThat(event.traceId()).isEqualTo("trace-0005");
-    }
-
-    @Test
-    @DisplayName("a failure carries the current-password mismatch reason")
-    void failure() {
-        PasswordChangedEvent event =
-                PasswordChangedEvent.failed(7, PasswordChangeFailureReason.CURRENT_PASSWORD_MISMATCH, NOW, ORIGIN);
-
-        assertThat(event.result()).isEqualTo(PasswordChangeOutcome.FAILURE);
-        assertThat(event.failureReason()).isEqualTo(PasswordChangeFailureReason.CURRENT_PASSWORD_MISMATCH);
-    }
-
-    @Test
     @DisplayName("a success with a reason, a failure without a reason and missing required values are refused")
     void invalidCombinations() {
         assertThatThrownBy(() -> new PasswordChangedEvent(

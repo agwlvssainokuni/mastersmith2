@@ -86,13 +86,7 @@ class BusinessDataWriteServiceTest {
                     .build(),
             column("note").build());
 
-    private static final DslTable SHOW =
-            table("show", true, List.of("id"), column("id").dbType("int4").build());
-
-    private static final DslTable LOG =
-            table("log", false, List.of(), column("text").build());
-
-    private static final DslModel DSL = BusinessDataDslFixture.model("sample", ITEM, SHOW, LOG);
+    private static final DslModel DSL = BusinessDataDslFixture.model("sample", ITEM);
 
     private static final WorkRoleRef WORK_ROLE = new WorkRoleRef(7L, "営業");
 
@@ -212,31 +206,6 @@ class BusinessDataWriteServiceTest {
     }
 
     @Test
-    @DisplayName(
-            "the primary key and view rule comes before the permission check and is audited only with the permission")
-    void structuralRuleBeforePermission() {
-        ports.resolver.snapshot = snapshot(MainPermission.FULL, false, false, Map.of());
-        assertThat(create("show", Map.of()))
-                .isEqualTo(WriteResult.Rejected.of(WriteRejection.ROW_OPERATION_NOT_ALLOWED));
-        assertThat(ports.events).as("CREATE を持たない人の ⑥ は残さない").isEmpty();
-
-        ports.resolver.snapshot = snapshot(MainPermission.FULL, true, false, Map.of());
-        assertThat(create("show", Map.of()))
-                .isEqualTo(WriteResult.Rejected.of(WriteRejection.ROW_OPERATION_NOT_ALLOWED));
-        assertThat(onlyEvent().reason()).isEqualTo(BusinessDataAuditReason.BUSINESS_ROW_OP_NOT_ALLOWED);
-
-        ports.events.clear();
-        WriteResult noKey = service.write(
-                1L,
-                new WriteRequest(
-                        new TableQuery("sample", "log", CURRENT), WriteOperation.DELETE, new KeyInput(Map.of()), null),
-                ORIGIN);
-        assertThat(noKey).isEqualTo(WriteResult.Rejected.of(WriteRejection.ROW_OPERATION_NOT_ALLOWED));
-        assertThat(ports.events).as("DELETE を持たない人の ⑥ は残さない").isEmpty();
-        assertThat(ports.calls).doesNotContain("withWrite");
-    }
-
-    @Test
     @DisplayName("an update rejected by the rule is audited only for a person with a FULL column")
     void structuralRuleOfUpdate() {
         ports.resolver.snapshot = snapshot(MainPermission.READ, true, true, Map.of("id", MainPermission.NONE));
@@ -262,19 +231,6 @@ class BusinessDataWriteServiceTest {
 
         ports.resolver.snapshot = snapshot(MainPermission.FULL, true, true, Map.of());
         assertThat(create("item", Map.of())).isEqualTo(WriteResult.Rejected.of(WriteRejection.WRITE_NOT_CONFIGURED));
-        assertThat(ports.calls).doesNotContain("withWrite");
-        assertThat(ports.events).isEmpty();
-    }
-
-    @Test
-    @DisplayName("input errors are 400 with field errors and the target database is not touched")
-    void validationFailed() {
-        WriteResult result = create("item", Map.of("nothing", "x"));
-
-        assertThat(result)
-                .isEqualTo(new WriteResult.Rejected(
-                        WriteRejection.VALIDATION_FAILED,
-                        List.of(new BusinessDataFieldError("", BusinessDataFieldErrorReason.NOT_ALLOWED))));
         assertThat(ports.calls).doesNotContain("withWrite");
         assertThat(ports.events).isEmpty();
     }
@@ -411,18 +367,6 @@ class BusinessDataWriteServiceTest {
             assertThat(keyValueObjects(logs.list().getFirst())).containsEntry("reason", "CONFLICT");
         }
         assertThat(ports.writeAccess.answers).containsExactly("Rollback");
-    }
-
-    @Test
-    @DisplayName("a NOT NULL violation of a create is NOT_EDITABLE_NOT_NULL without a column")
-    void notNull() {
-        ports.executor.insertResult = new RowInsertResult.Failed(new RowWriteFailure(
-                RowWriteFailureReason.NOT_NULL, RowWriteStage.WRITE, new SqlDiagnosis("23502", 0, "E")));
-
-        assertThat(create("item", Map.of()))
-                .isEqualTo(new WriteResult.Rejected(
-                        WriteRejection.SAVE_REJECTED,
-                        List.of(new BusinessDataFieldError("", BusinessDataFieldErrorReason.NOT_EDITABLE_NOT_NULL))));
     }
 
     @Test

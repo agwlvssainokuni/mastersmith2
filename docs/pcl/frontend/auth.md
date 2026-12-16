@@ -26,15 +26,16 @@
 3. ログイン状態の提供元（`loginStateProvider`）（9 列）
 4. 認証の状態（`authSession`）（8 列）
 5. 認証の API（`authApi`）（5 列）
-6. ログアウトの印（`logoutIntent`）（4 列）
-7. ログインのフォーム（`LoginForm`）（14 列）
+6. ログアウトの印（`logoutIntent`）（3 列）
+7. ログインのフォーム（`LoginForm`）（11 列）
 8. ログイン画面（`LoginPage`）（4 列）
 9. ログイン画面の言語の切り替え（`LoginLanguageSwitch`）（6 列）
 10. ログアウトの画面（`LogoutPage`）（4 列）
 
 ## 重複候補の要約
 
-- 全体で 10 枚の表・64 列（重複を消す前は 65 列）。重複が疑われる列の組は 8 組。段3で消したのは下の1つ目の1組（1列）で、ほかはまとめる候補のため残した。
+- 全体で 10 枚の表・60 列（重複を消す前は 65 列）。重複が疑われる列の組は 8 組。段3で消したのは下の1つ目の1組（1列）で、ほかはまとめる候補のため残した。
+- 3巡目（層の重なり）の結果: 消した 4 列（2 枚の表）。部品・フックのテストのうち、画面のテストが同じ入力と結果を確かめる件を消した（全体は 64 列から 60 列）。消した列と同じことを確かめる側は、各表の変換メモの「消した（3巡目 層の重なり）」に書いた。
 - 段4（重複をまとめる）の結果（まとめた・残したの理由は各表の変換メモに書いた）:
   - 消した列は無い。テストの件数は 64 のまま（`it.each` の1行を1件と数える）。
   - まとめた: `LoginForm` の認証の失敗の2件（C04・C05）を1つの it.each の2行に、`LoginForm` のアクセシビリティの確かめの2件（C09・C14）を1つの it.each の2行にした。
@@ -252,71 +253,66 @@
 ### ログアウトの印（`logoutIntent`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** |  |  |  |  |
-| IN | IN-1.1 | └ 印を立て、2回読み、2回取り出す | ◯ |  |  |  |
-| IN | IN-1.2 | └ 印を立て、提供元の `clearLogoutIntent` を呼ぶ |  | ◯ |  |  |
-| IN | IN-2 | **[シェルの道（AppRouter）]** |  |  |  |  |
-| IN | IN-2.1 | └ 印を立てて `/logout` を描く |  |  | ◯ |  |
-| IN | IN-2.2 | └ `/stay` を描き、最初の効果の後に印を立て、同じ道に留まってから `/other` へ移る |  |  |  | ◯ |
-| OU | OU-1 | **[印]** |  |  |  |  |
-| OU | OU-1.1 | └ 読んでも消えず、取り出しは1回だけ true、その後は false | ◯ |  |  |  |
-| OU | OU-1.2 | └ 印が消える |  | ◯ |  |  |
-| OU | OU-1.3 | └ `/logout` では印が残る |  |  | ◯ |  |
-| OU | OU-1.4 | └ 同じ道の間は残り、道が変わると消える |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[操作]** |  |  |  |
+| IN | IN-1.1 | └ 印を立て、2回読み、2回取り出す | ◯ |  |  |
+| IN | IN-1.2 | └ 印を立て、提供元の `clearLogoutIntent` を呼ぶ |  | ◯ |  |
+| IN | IN-2 | **[シェルの道（AppRouter）]** |  |  |  |
+| IN | IN-2.2 | └ `/stay` を描き、最初の効果の後に印を立て、同じ道に留まってから `/other` へ移る |  |  | ◯ |
+| OU | OU-1 | **[印]** |  |  |  |
+| OU | OU-1.1 | └ 読んでも消えず、取り出しは1回だけ true、その後は false | ◯ |  |  |
+| OU | OU-1.2 | └ 印が消える |  | ◯ |  |
+| OU | OU-1.4 | └ 同じ道の間は残り、道が変わると消える |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `logoutIntent#marks, peeks without clearing and consumes once` [UI]
 - C02: `logoutIntent#is cleared through the provider hook of the shell` [UI]
-- C03: `logoutIntent with the router of the shell#keeps the intent on /logout` [UI]
 - C04: `logoutIntent with the router of the shell#leaves the intent while staying on the same path and clears it on the next path change` [UI] — 留まる・移るの一連を1列にした。CI で2度落ちた不安定さの直し（効果を待ってから印を立てる）を含む
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。C04 は不安定なテストを直したもので、消す候補にしない。
+- 消した（3巡目 層の重なり）: C03（`logoutIntent#keeps the intent on /logout`）は `AppRouter#keeps the intent on /logout and clears it after moving to another path` に含まれる。
 
 ### ログインのフォーム（`LoginForm`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[画面の言語]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 日本語 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |  | ◯ | ◯ |
-| IN | IN-1.2 | └ 英語 |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |
-| IN | IN-2 | **[入力と送信]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 何も入れずに送る | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.2 | └ メールアドレスだけ入れて送る |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 両方入れて送る |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 描いただけ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-3 | **[ログインの結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 成功 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 401（`AUTHENTICATION_FAILED`、誤ったパスワード） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.3 | └ 401（`AUTHENTICATION_FAILED`、ロックされた利用者を想定） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.4 | └ 接続の失敗 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-3.5 | └ 応答を待っている間 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-4 | **[登録完了からの受け渡し]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ 受け渡しなし |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-4.2 | └ メールアドレスの受け渡しあり（1回目の表示） |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ | ◯ |
-| IN | IN-4.3 | └ 受け渡しの後の2回目の表示 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1 | **[入力の誤り]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ メールアドレスの欄の横に誤り | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.2 | └ パスワードの欄の横に誤り | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ ログインの API を呼ばない | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[ログインの結果の表示]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ ホーム（`/`）へ移る |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 認証の失敗は1つの文言（alert）で示す |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ パスワードの欄を空にする |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 接続の失敗は一般の文言 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.5 | └ 待つ間はボタンを使えず、終わると使える |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-3 | **[言語]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 英語の文言（誤り・ボタン） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-4 | **[登録完了の知らせ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 知らせ（日本語）を出し、メールアドレスを入れ、受け渡しを取り出し済みにする |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-4.2 | └ 知らせを出さず、メールアドレスは空 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-4.3 | └ 知らせ（英語） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-4.4 | └ メールアドレスが URL にも、ブラウザの保存にも無い |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-5 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.1 | └ axe の違反が無い |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C11 | C14 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[画面の言語]** |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 日本語 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ 英語 |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2 | **[入力と送信]** |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 何も入れずに送る | ◯ |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.2 | └ メールアドレスだけ入れて送る |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 両方入れて送る |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
+| IN | IN-2.4 | └ 描いただけ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
+| IN | IN-3 | **[ログインの結果]** |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 成功 |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-3.2 | └ 401（`AUTHENTICATION_FAILED`、誤ったパスワード） |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-3.3 | └ 401（`AUTHENTICATION_FAILED`、ロックされた利用者を想定） |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-3.4 | └ 接続の失敗 |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-3.5 | └ 応答を待っている間 |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-4 | **[登録完了からの受け渡し]** |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 受け渡しなし |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-4.2 | └ メールアドレスの受け渡しあり（1回目の表示） |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-4.3 | └ 受け渡しの後の2回目の表示 |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[入力の誤り]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ メールアドレスの欄の横に誤り | ◯ |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.2 | └ パスワードの欄の横に誤り | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ ログインの API を呼ばない | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[ログインの結果の表示]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ ホーム（`/`）へ移る |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 認証の失敗は1つの文言（alert）で示す |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-2.3 | └ パスワードの欄を空にする |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 接続の失敗は一般の文言 |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.5 | └ 待つ間はボタンを使えず、終わると使える |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-3 | **[言語]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 英語の文言（誤り・ボタン） |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-4 | **[登録完了の知らせ]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.2 | └ 知らせを出さず、メールアドレスは空 |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-5 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5.1 | └ axe の違反が無い |  |  |  |  |  |  |  |  | ◯ |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `LoginForm#does not submit an empty form and shows a message next to each field` [UI]
@@ -328,10 +324,7 @@
 - C07: `LoginForm#disables the button while the request is running` [UI]
 - C08: `LoginForm#shows the English texts when the browser prefers English` [UI]
 - C09: `LoginForm#has no accessibility violations $state`（without a notice） [UI] — 段4で C14 と it.each の2行にした（元は `#has no accessibility violations`）
-- C10: `LoginForm after the registration is completed#shows the notice and fills in the handed-off email address` [UI]
 - C11: `LoginForm after the registration is completed#does not show the notice on the second display or without a hand-off` [UI] — 1回目を描いて外した後の2回目を確かめる。名前にある「受け渡しなし」の場合は、2回目の表示で受け渡しが空になっている状態と同じとして1列にした
-- C12: `LoginForm after the registration is completed#shows the notice in English for the English screen` [UI]
-- C13: `LoginForm after the registration is completed#puts the email address neither in the URL nor in the browser storage` [UI]
 - C14: `LoginForm#has no accessibility violations $state`（with the registration notice） [UI] — 元は `LoginForm after the registration is completed#has no accessibility violations with the notice`
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
@@ -339,6 +332,9 @@
 - 重複候補: C01 の判定は `validateLoginInput` の C01 と同じ。画面の層は文言の表示と送らないことを足して確かめるため、価値は別。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C09 は `LoginPage` の C04（フォームを含む画面の axe）に含まれる。部品ごとのアクセシビリティの確かめのため「まとめる候補」。C14 は知らせを出した状態で、描くものが違う。 → C09 と `LoginPage` の C04 は残した（まとめない）。理由: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。同じファイルの C09・C14 は、まとめた: `LoginForm#has no accessibility violations $state` の it.each の2行（without a notice・with the registration notice）にした（部品は同じ `LoginForm` で、受け渡しの有無だけが違う）。
 - C09 の IN-4.1（受け渡しなし）は、受け渡しを用意していない描画として付けた。
+- 消した（3巡目 層の重なり）: C10（`LoginForm#shows the notice and fills in the handed-off email address`）は `RegistrationPage#saves the choices, hands the email to the login page and does not log in (AC3.2.5, AC3.2.17, AC3.2.18)` に含まれる。
+- 消した（3巡目 層の重なり）: C12（`LoginForm#shows the notice in English for the English screen`）は `RegistrationPage#saves the choices, hands the email to the login page and does not log in (AC3.2.5, AC3.2.17, AC3.2.18)` に含まれる。
+- 消した（3巡目 層の重なり）: C13（`LoginForm#puts the email address neither in the URL nor in the browser storage`）は `RegistrationPage#saves the choices, hands the email to the login page and does not log in (AC3.2.5, AC3.2.17, AC3.2.18)` に含まれる。
 
 ### ログイン画面（`LoginPage`）
 

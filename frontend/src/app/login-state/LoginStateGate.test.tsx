@@ -39,27 +39,6 @@ function Probe() {
 }
 
 describe('LoginStateGate', () => {
-  it('treats the user as logged out when no provider is registered', () => {
-    render(
-      <LoginStateGate>
-        <Probe />
-      </LoginStateGate>,
-    )
-    expect(screen.getByTestId('state')).toHaveTextContent('false/false/-')
-  })
-
-  it('passes the state of the provider to its children', async () => {
-    const provider: LoginStateProvider = {
-      getLoginState: () => ({ loggedIn: true, admin: true, displayName: '管理者' }),
-    }
-    render(
-      <LoginStateGate provider={provider}>
-        <Probe />
-      </LoginStateGate>,
-    )
-    expect(await screen.findByTestId('state')).toHaveTextContent('true/true/管理者')
-  })
-
   it('never reports admin when the provider says logged out', async () => {
     render(
       <LoginStateGate provider={{ getLoginState: async () => ({ loggedIn: false, admin: true }) }}>
@@ -185,28 +164,6 @@ async function pressLogout(): Promise<string> {
 const loggedIn = () => ({ loggedIn: true, admin: false })
 
 describe('useLogout', () => {
-  it('calls the logout of the provider and answers true', async () => {
-    const logout = vi.fn(() => Promise.resolve())
-    render(
-      <LoginStateGate provider={{ getLoginState: loggedIn, logout }}>
-        <LogoutProbe />
-      </LoginStateGate>,
-    )
-
-    expect(await pressLogout()).toBe('true')
-    expect(logout).toHaveBeenCalledTimes(1)
-  })
-
-  it('does nothing and answers false when the provider has no logout', async () => {
-    render(
-      <LoginStateGate provider={{ getLoginState: loggedIn }}>
-        <LogoutProbe />
-      </LoginStateGate>,
-    )
-
-    expect(await pressLogout()).toBe('false')
-  })
-
   it('keeps a failing logout inside and answers true because it was called', async () => {
     const logout = vi.fn(() => Promise.reject(new Error('network down')))
     render(
@@ -241,19 +198,6 @@ function ClearIntentProbe() {
 }
 
 describe('useClearLogoutIntent', () => {
-  it('calls the clearLogoutIntent of the provider', async () => {
-    const user = userEvent.setup()
-    const clearLogoutIntent = vi.fn()
-    render(
-      <LoginStateGate provider={{ getLoginState: loggedIn, clearLogoutIntent }}>
-        <ClearIntentProbe />
-      </LoginStateGate>,
-    )
-
-    await user.click(await screen.findByTestId('clear-intent-probe'))
-    expect(clearLogoutIntent).toHaveBeenCalledTimes(1)
-  })
-
   it('does nothing when the provider has no clearLogoutIntent or no provider is registered', async () => {
     const user = userEvent.setup()
     const { unmount } = render(

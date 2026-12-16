@@ -36,17 +36,6 @@ describe('HomeCard', () => {
     expect(icon).toHaveAttribute('aria-hidden', 'true')
   })
 
-  it('renders a hostile label as text and does not turn it into markup or a link target', () => {
-    const label = '<script>alert(1)</script><img src=x onerror=alert(2)>&"\'javascript:alert(3)'
-    const { container } = renderWithProviders(
-      <HomeCard card={{ id: 'biz:1', label, icon: 'view', path: '/tables?x=1' }} testId="card-1" />,
-    )
-
-    expect(screen.getByRole('link')).toHaveTextContent(label)
-    expect(container.querySelector('script, img')).toBeNull()
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/tables?x=1')
-  })
-
   it('has no accessibility violations', async () => {
     const { container } = renderWithProviders(
       <HomeCard

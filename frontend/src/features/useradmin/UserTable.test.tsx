@@ -95,11 +95,6 @@ describe('UserTable', () => {
     expect(document.querySelector('b')).toBeNull()
   })
 
-  it('formats the dates in the screen language and the time zone', () => {
-    renderTable({ rows: [userOf({ userId: 1 })] })
-    expect(screen.getByText('2026-09-25 12:00 +09:00')).toBeInTheDocument()
-  })
-
   it('shows the page status and the pager in the screen language', () => {
     renderTable({ rows: rowsOf(20, 21), total: 43, page: 2 })
     expect(screen.getByText('2 / 3ページ（全43件）')).toBeInTheDocument()

@@ -17,8 +17,6 @@ package cherry.mastersmith.auth.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -28,7 +26,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import cherry.mastersmith.auth.domain.LockView;
 import cherry.mastersmith.auth.domain.LoginAttemptState;
 import cherry.mastersmith.auth.repository.LoginAttemptStateRepository;
 import cherry.mastersmith.common.persistence.RowLockAttempt;
@@ -36,7 +33,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -55,38 +51,6 @@ class LockAdministrationServiceTest {
             new LockAdministrationService(repository, Clock.fixed(NOW, ZoneOffset.UTC), barrier);
 
     @Test
-    @DisplayName("each requested user gets a view judged at the clock's time, in the requested order")
-    void judgesWithClock() {
-        when(repository.findBySubjectIds(List.of(3L, 1L, 2L)))
-                .thenReturn(List.of(
-                        new LoginAttemptState(1L, 5, NOW.plusSeconds(60)),
-                        new LoginAttemptState(2L, 5, NOW),
-                        new LoginAttemptState(3L, 2, null)));
-
-        Map<Long, LockView> views = service.lockViewsOf(List.of(3L, 1L, 2L));
-
-        assertThat(views.keySet()).containsExactly(3L, 1L, 2L);
-        assertThat(views.get(1L)).isEqualTo(new LockView(true, NOW.plusSeconds(60), true));
-        assertThat(views.get(2L)).isEqualTo(new LockView(false, null, true));
-        assertThat(views.get(3L)).isEqualTo(new LockView(false, null, true));
-    }
-
-    @Test
-    @DisplayName("a user without a row gets the empty view")
-    void missingRow() {
-        when(repository.findBySubjectIds(List.of(9L))).thenReturn(List.of());
-
-        assertThat(service.lockViewsOf(List.of(9L))).containsExactly(Map.entry(9L, LockView.NONE));
-    }
-
-    @Test
-    @DisplayName("an empty id list issues no query")
-    void emptyIds() {
-        assertThat(service.lockViewsOf(List.of())).isEmpty();
-        verifyNoInteractions(repository);
-    }
-
-    @Test
     @DisplayName("duplicate ids are queried once and non-positive ids are rejected")
     void duplicatesAndDummyIds() {
         when(repository.findBySubjectIds(List.of(4L))).thenReturn(List.of());
@@ -100,32 +64,6 @@ class LockAdministrationServiceTest {
 
     private void givenLockedRow(LoginAttemptState row) {
         when(repository.tryLockForUpdate(7L)).thenReturn(RowLockAttempt.acquired(Optional.ofNullable(row)));
-    }
-
-    @Test
-    @DisplayName("the first step is Ready for failures of one or more, and also for zero failures with an unlock time")
-    void prepareReady() {
-        givenLockedRow(new LoginAttemptState(7L, 1, null));
-        assertThat(service.prepareFailureReset(7L)).isEqualTo(new LoginFailureResetPreparation.Ready());
-
-        givenLockedRow(new LoginAttemptState(7L, 5, NOW.minusSeconds(1)));
-        assertThat(service.prepareFailureReset(7L)).isEqualTo(new LoginFailureResetPreparation.Ready());
-
-        givenLockedRow(new LoginAttemptState(7L, 0, NOW.plusSeconds(60)));
-        assertThat(service.prepareFailureReset(7L)).isEqualTo(new LoginFailureResetPreparation.Ready());
-    }
-
-    @Test
-    @DisplayName("the first step is NothingToReset for a missing row and for zero failures without an unlock time")
-    void prepareNothingToReset() {
-        givenLockedRow(null);
-        assertThat(service.prepareFailureReset(7L)).isEqualTo(new LoginFailureResetPreparation.NothingToReset());
-
-        givenLockedRow(new LoginAttemptState(7L, 0, null));
-        assertThat(service.prepareFailureReset(7L)).isEqualTo(new LoginFailureResetPreparation.NothingToReset());
-
-        verify(repository, never()).update(anyLong(), anyInt(), any());
-        verify(repository, never()).createIfAbsent(anyLong());
     }
 
     @Test
@@ -149,17 +87,6 @@ class LockAdministrationServiceTest {
         givenLockedRow(null);
         service.prepareFailureReset(7L);
         verify(barrier, times(1)).afterLock(anyLong());
-    }
-
-    @Test
-    @DisplayName("the second step writes zero and no unlock time with one explicit update and never creates a row")
-    void complete() {
-        when(repository.update(7L, 0, null)).thenReturn(1);
-
-        service.completeFailureReset(7L);
-
-        verify(repository).update(7L, 0, null);
-        verify(repository, never()).createIfAbsent(anyLong());
     }
 
     @Test

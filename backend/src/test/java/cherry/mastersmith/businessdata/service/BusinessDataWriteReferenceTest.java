@@ -25,7 +25,6 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import cherry.mastersmith.businessdata.domain.BusinessDataAuditReason;
-import cherry.mastersmith.businessdata.domain.BusinessDataAuditResult;
 import cherry.mastersmith.businessdata.domain.BusinessDataChangedEvent;
 import cherry.mastersmith.businessdata.domain.BusinessDataFieldError;
 import cherry.mastersmith.businessdata.domain.BusinessDataFieldErrorReason;
@@ -69,7 +68,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
@@ -340,33 +338,6 @@ class BusinessDataWriteReferenceTest {
     }
 
     @Test
-    @DisplayName("BR2.7: every rejected reference is listed, 409 is audited once with an empty detail and no warning")
-    void listsEveryRejection() {
-        ports.executor.referenceResults.add(count("code", 3));
-        ports.executor.referenceResults.add(rows("code"));
-        ports.executor.referenceResults.add(rows("code", "D2"));
-        ports.executor.referenceResults.add(rows("id"));
-
-        try (LogEvents logs = LogEvents.capture(BusinessDataWriteService.class)) {
-            WriteResult result = create("orders", body("dept_code", SECRET, "dept_alt", "D2", "team_id", "7"));
-
-            assertThat(rejected(result).rejection()).isEqualTo(WriteRejection.REFERENCE_NOT_FOUND);
-            assertThat(rejected(result).fieldErrors())
-                    .containsExactly(
-                            error("dept_code", BusinessDataFieldErrorReason.REFERENCE_NOT_FOUND),
-                            error("team_id", BusinessDataFieldErrorReason.REFERENCE_NOT_FOUND));
-            assertThat(logs.list()).as("拒否では診断の WARN を出さない").isEmpty();
-        }
-        assertThat(writes()).isZero();
-        assertThat(events()).singleElement().satisfies(event -> {
-            assertThat(event.result()).isEqualTo(BusinessDataAuditResult.FAILURE);
-            assertThat(event.reason()).isEqualTo(BusinessDataAuditReason.BUSINESS_REFERENCE_NOT_FOUND);
-            assertThat(event.detail()).isNull();
-        });
-        assertThat(ports.calls.indexOf("event")).isGreaterThan(ports.calls.indexOf("withRead:REFERENCE"));
-    }
-
-    @Test
     @DisplayName("functional-spec 4.3: an unreadable required reference with a value is 409 without any check query")
     void noPermissionWithValue() {
         ports.executor.referenceResults.add(rows("id", "S1"));
@@ -394,20 +365,6 @@ class BusinessDataWriteReferenceTest {
                 .containsExactly(
                         error("dept_code", BusinessDataFieldErrorReason.NOT_EDITABLE_NOT_NULL),
                         error("dept_alt", BusinessDataFieldErrorReason.NOT_EDITABLE_NOT_NULL));
-    }
-
-    @Test
-    @DisplayName("functional-spec 4.3: a too many required reference with a value is rejected even if it exists")
-    void tooManyWithValue() {
-        ports.executor.referenceResults.add(count("code", ReferenceReadSpec.OPTION_ROWS));
-
-        WriteResult result = create("orders", body("dept_code", "V1", "dept_alt", "V2"));
-
-        assertThat(rejected(result).fieldErrors())
-                .containsExactly(
-                        error("dept_code", BusinessDataFieldErrorReason.REFERENCE_NOT_FOUND),
-                        error("dept_alt", BusinessDataFieldErrorReason.REFERENCE_NOT_FOUND));
-        assertThat(specKinds()).as("check を流さない").containsExactly(OPTIONS);
     }
 
     @Test
@@ -458,27 +415,6 @@ class BusinessDataWriteReferenceTest {
         assertThat(specKinds()).containsExactly(OPTIONS, CHECK, CHECK);
         assertThat(rejected(result).fieldErrors())
                 .containsExactly(error("hid_req", BusinessDataFieldErrorReason.REFERENCE_NOT_FOUND));
-    }
-
-    @Test
-    @DisplayName("BR2.4: an update checks only the references whose value changed")
-    void updateChecksOnlyChanged() {
-        ports.executor.detailResult = previous(body("dept_code", "D1", "team_id", "007"));
-        ports.executor.referenceResults.add(rows("code"));
-
-        WriteResult unchanged = update(body("dept_code", "D1", "team_id", "7", "memo", "新しい"));
-        assertThat(unchanged).isInstanceOf(WriteResult.Written.class);
-        assertThat(specKinds()).as("値の変わらない参照は確かめない").isEmpty();
-
-        WriteResult changed = update(body("dept_code", "D9"));
-        assertThat(rejected(changed).fieldErrors())
-                .containsExactly(error("dept_code", BusinessDataFieldErrorReason.REFERENCE_NOT_FOUND));
-        assertThat(specKinds()).containsExactly(CHECK);
-        assertThat(events())
-                .filteredOn(event -> event.result() == BusinessDataAuditResult.FAILURE)
-                .singleElement()
-                .satisfies(event ->
-                        assertThat(event.detail()).contains("\"id\":\"5\"").doesNotContain("D9"));
     }
 
     @Test
@@ -762,22 +698,5 @@ class BusinessDataWriteReferenceTest {
                     .singleElement()
                     .satisfies(event -> assertUnexpectedWarning(event, "UNKNOWN", false));
         }
-    }
-
-    @Test
-    @DisplayName("a delete never reads references")
-    void deleteNeverReads() {
-        WriteResult result = service.write(
-                1L,
-                new WriteRequest(
-                        new TableQuery("sample", "orders", CURRENT),
-                        WriteOperation.DELETE,
-                        new KeyInput(Map.of("id", "5")),
-                        null),
-                ORIGIN);
-
-        assertThat(result).isInstanceOf(WriteResult.Written.class);
-        assertThat(reads()).isZero();
-        assertThat(Optional.ofNullable(ports.executor.values)).isEmpty();
     }
 }

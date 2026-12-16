@@ -21,17 +21,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 要求の送り手の情報（security-design 2節）の単体テスト。 */
+/**
+ * 要求の送り手の情報（security-design 2節）の単体テスト。
+ *
+ * <p>3巡目 層の重なりで、User-Agent を 512 文字に切る確かめを消した（513 文字の User-Agent が監査の行で 512 文字になることを
+ * {@code InvitationAuditIT}・{@code PasswordChangedAuditIT} が確かめる）。ここに残るのは、結合テストが与えない入力（User-Agent と
+ * トレースID が無い、送り元の IP が無い）の確かめ。
+ */
 class RequestOriginTest {
-
-    @Test
-    @DisplayName("a 513-character User-Agent is cut to 512 characters and a 512-character one is kept")
-    void userAgentIsCut() {
-        assertThat(new RequestOrigin("192.0.2.1", "u".repeat(513), null).userAgent())
-                .hasSize(512);
-        assertThat(new RequestOrigin("192.0.2.1", "u".repeat(512), null).userAgent())
-                .hasSize(512);
-    }
 
     @Test
     @DisplayName("the User-Agent and the trace id may be absent")

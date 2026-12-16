@@ -47,17 +47,6 @@ function renderProbe(
 }
 
 describe('I18nProvider', () => {
-  // 受けた言語で辞書を引く（土台の文言・表示の設定の文言）。
-  it.each<[string, DisplayLanguage, string, string]>([
-    ['English text for the English language', 'en', 'home.heading', 'Home'],
-    ['Japanese text for the Japanese language', 'ja', 'home.heading', 'ホーム'],
-    ['the display theme text in English', 'en', 'display.theme.system', 'Match OS'],
-  ])('shows %s', (_name, language, messageKey, text) => {
-    renderProbe(language, messageKey)
-    expect(screen.getByTestId('probe-text')).toHaveTextContent(text)
-    expect(screen.getByTestId('probe-language')).toHaveTextContent(language)
-  })
-
   it('switches the text in the same render when the language changes', () => {
     const { rerender } = renderProbe('ja', 'notFound.heading')
     expect(screen.getByTestId('probe-text')).toHaveTextContent('ページが見つかりません')
@@ -76,13 +65,6 @@ describe('I18nProvider', () => {
     document.documentElement.lang = 'ja'
     renderProbe('en')
     expect(document.documentElement.lang).toBe('ja')
-  })
-
-  it('looks up feature messages by key', () => {
-    renderProbe('ja', 'users.title', [
-      { ja: { 'users.title': '利用者' }, en: { 'users.title': 'Users' } },
-    ])
-    expect(screen.getByTestId('probe-text')).toHaveTextContent('利用者')
   })
 
   it('has no accessibility violations', async () => {

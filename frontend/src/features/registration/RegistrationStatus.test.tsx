@@ -15,8 +15,6 @@
  */
 //
 // 確かめ中・読み込めないの表示のテスト（W4、D5、NFR6.2・NFR7.2・NFR8.1）。
-import { screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
@@ -28,29 +26,6 @@ beforeEach(() => {
 })
 
 describe('RegistrationStatus', () => {
-  it('shows the checking text as a status while verifying', () => {
-    renderRegistration(<RegistrationStatus kind="verifying" onReload={vi.fn()} />)
-    expect(screen.getByRole('status')).toHaveTextContent('リンクを確かめています')
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
-  })
-
-  it('shows the load failure as an alert with the reload button', () => {
-    renderRegistration(<RegistrationStatus kind="loadFailed" onReload={vi.fn()} />)
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      '読み込めませんでした。しばらくしてから、もう一度お試しください。',
-    )
-    expect(screen.getByRole('button', { name: 'もう一度読み込む' })).toBeInTheDocument()
-  })
-
-  it('calls onReload when the reload button is pressed', async () => {
-    const user = userEvent.setup()
-    const onReload = vi.fn()
-    renderRegistration(<RegistrationStatus kind="loadFailed" onReload={onReload} />)
-    await user.click(screen.getByRole('button', { name: 'もう一度読み込む' }))
-    expect(onReload).toHaveBeenCalledTimes(1)
-  })
-
   it('has no accessibility violations in both kinds', async () => {
     const { container, unmount } = renderRegistration(
       <RegistrationStatus kind="verifying" onReload={vi.fn()} />,

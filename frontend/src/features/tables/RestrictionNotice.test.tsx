@@ -51,24 +51,6 @@ describe('RestrictionNotice', () => {
     expect(await screen.findByText('このビューは読み取りだけです。')).toBeInTheDocument()
   })
 
-  it('shows the write configuration notice when writing is not configured', async () => {
-    renderWithProviders(<RestrictionNotice reason={null} writeConfigured={false} writeAllowed />, {
-      registrations: [registration],
-    })
-    expect(await screen.findByText(/書き込みの設定がありません/)).toBeInTheDocument()
-  })
-
-  it('does not show the write configuration notice to someone who could not write anyway (N-5)', async () => {
-    renderWithProviders(
-      <main>
-        <RestrictionNotice reason={null} writeConfigured={false} writeAllowed={false} />
-      </main>,
-      { registrations: [registration] },
-    )
-    await screen.findByRole('main')
-    expect(screen.queryByTestId('tables-restriction')).toBeNull()
-  })
-
   it('decides who could write from the editable detail columns of a table that is not a view', () => {
     const editable = sampleDefinition({
       detailColumns: [wireColumn('code', { editableOnUpdate: true, formPart: 'text' })],

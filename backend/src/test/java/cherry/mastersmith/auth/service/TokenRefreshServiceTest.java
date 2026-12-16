@@ -32,7 +32,6 @@ import cherry.mastersmith.auth.repository.RefreshTokenRepository;
 import cherry.mastersmith.auth.testsupport.MutableClock;
 import cherry.mastersmith.common.error.domain.BusinessException;
 import cherry.mastersmith.user.service.UserAccountService;
-import cherry.mastersmith.user.service.UserSummary;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
@@ -44,9 +43,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 class TokenRefreshServiceTest {
 
     private static final Instant ISSUED = Instant.parse("2026-09-22T00:00:00Z");
-
-    private static final UserSummary USER =
-            new UserSummary(7, "user@example.com", true, "テスト 利用者", "ja", "system", "md", false);
 
     private final RefreshTokenRepository repository = mock(RefreshTokenRepository.class);
 
@@ -68,7 +64,6 @@ class TokenRefreshServiceTest {
         token = new RefreshToken(7, RefreshTokenValues.hash(value), ISSUED, ISSUED.plus(Duration.ofHours(24)));
         ReflectionTestUtils.setField(token, "tokenId", 100L);
         when(repository.findByTokenHash(any())).thenReturn(Optional.of(token));
-        when(users.findById(7)).thenReturn(Optional.of(USER));
     }
 
     private void assertFails() {
@@ -79,71 +74,12 @@ class TokenRefreshServiceTest {
     }
 
     @Test
-    @DisplayName("success revokes the used row and issues new tokens counted from now")
-    void success() {
-        clock.set(ISSUED.plus(Duration.ofHours(23)));
-        when(repository.revokeIfActive(100L, clock.instant())).thenReturn(1);
-        IssuedTokens issued = new IssuedTokens(null, RefreshTokenValues.generate(), Duration.ofHours(24), USER);
-        when(loginService.issueTokens(USER, clock.instant())).thenReturn(issued);
-
-        assertThat(service.refresh(value)).isSameAs(issued);
-        verify(repository).revokeIfActive(100L, clock.instant());
-    }
-
-    @Test
-    @DisplayName("the token is still usable at 23:59:59 and rejected at exactly 24 hours")
-    void expiryBoundary() {
-        clock.set(ISSUED.plus(Duration.ofHours(24)).minusSeconds(1));
-        when(repository.revokeIfActive(anyLong(), any())).thenReturn(1);
-        service.refresh(value);
-
-        clock.set(ISSUED.plus(Duration.ofHours(24)));
-        assertFails();
-    }
-
-    @Test
-    @DisplayName("losing the conditional revoke fails without issuing tokens")
-    void lostRace() {
-        when(repository.revokeIfActive(anyLong(), any())).thenReturn(0);
-
-        assertFails();
-        verify(loginService, never()).issueTokens(any(), any());
-    }
-
-    @Test
     @DisplayName("an unknown token fails and touches no row")
     void unknown() {
         when(repository.findByTokenHash(any())).thenReturn(Optional.empty());
 
         assertFails();
         verify(repository, never()).revokeIfActive(anyLong(), any());
-    }
-
-    @Test
-    @DisplayName("an already used token fails and does not revoke other tokens")
-    void used() {
-        ReflectionTestUtils.setField(token, "revokedAt", ISSUED);
-
-        assertFails();
-        verify(repository, never()).revokeIfActive(anyLong(), any());
-    }
-
-    @Test
-    @DisplayName("a missing cookie value fails")
-    void missing() {
-        assertThatThrownBy(() -> service.refresh(null)).isInstanceOf(BusinessException.class);
-    }
-
-    @Test
-    @DisplayName("a token of a suspended user fails with REFRESH_FAILED and issues no tokens")
-    void suspendedUser() {
-        when(repository.revokeIfActive(anyLong(), any())).thenReturn(1);
-        when(users.findById(7))
-                .thenReturn(Optional.of(
-                        new UserSummary(7, "user@example.com", true, "テスト 利用者", "ja", "system", "md", true)));
-
-        assertFails();
-        verify(loginService, never()).issueTokens(any(), any());
     }
 
     @Test

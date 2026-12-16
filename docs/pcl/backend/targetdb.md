@@ -47,7 +47,7 @@
 3. SqlDiagnosis（SQL の失敗の手がかり） — 5 列
 4. SqlFailures（例外の連なりの判定） — 14 列
 5. TargetReadOutcome・TargetWriteOutcome（読み取り・書き込みの口の結果と想定外の例外） — 8 列
-6. WriteStep（書き込みの口に渡す処理の答え） — 5 列
+6. WriteStep（書き込みの口に渡す処理の答え） — 2 列
 7. TargetReadSession・TargetWriteSession（口が貸す接続の組） — 12 列
 8. TargetSchema・TargetTable・TargetColumn・TargetDbType・TargetForeignKey（スキーマの写しの値） — 34 列
 9. SqlIdentifiers（識別子の引用符） — 12 列
@@ -55,14 +55,14 @@
 11. TargetDbSettings（設定の点検: 設定の有無と製品・接続先の値） — 34 列
 12. TargetDbSettings・TargetDataSourceConfig#targetDbSettings（設定の点検: 時間とプールの上限とログ） — 18 列
 13. TargetDbWriteSettings・TargetDataSourceConfig#targetDbWriteSettings（書き込みの設定の点検） — 12 列
-14. TargetDataSourceConfig（読み取りの接続の組み立て） — 29 列
-15. TargetWriteDataSourceConfig（書き込みの接続の組み立て） — 14 列
+14. TargetDataSourceConfig（読み取りの接続の組み立て） — 20 列
+15. TargetWriteDataSourceConfig（書き込みの接続の組み立て） — 10 列
 16. 対象DB の設定とアプリの起動（Spring の配線） — 12 列
 17. 読み取り・書き込みのプールの接続（実際の対象DB） — 4 列
 18. JdbcTargetReadAccess（業務データの読み取りの接続を貸す口） — 18 列
-19. JdbcTargetWriteAccess（業務データの書き込みの口） — 12 列
+19. JdbcTargetWriteAccess（業務データの書き込みの口） — 10 列
 20. JdbcTargetSchemaReader（スキーマの読み取りの口: 設定・上限・成功の読み取り） — 19 列
-21. JdbcTargetSchemaReader（スキーマの読み取りの口: 失敗の分類とログ） — 17 列
+21. JdbcTargetSchemaReader（スキーマの読み取りの口: 失敗の分類とログ） — 15 列
 22. SchemaQueries（情報スキーマの読み手: MysqlSchemaQueries・PostgresSchemaQueries） — 26 列
 23. 見本の対象DB の初期化の台本（`docker/targetdb/<種類>/`） — 6 列
 24. （2巡目 段3で `docs/pcl/backend/common.md` の「ContainerRuntimeRequirement」へ移した: ContainerRuntimeCheck（コンテナの実行環境の確かめ））
@@ -70,7 +70,7 @@
 
 ## 重複候補の要約
 
-重複が疑われる列の組は 22 組（うち同じ層で完全に同じか、片方が他方に含まれるもの 10 組、入口・層・製品が違い「まとめる候補」止まりのもの 12 組）。段3で、同じ層の候補を下のとおり消した・残した。あわせて、製品に依らない結合テスト1件を PostgreSQL だけで流すようにした。
+重複が疑われる列の組は 22 組（うち同じ層で完全に同じか、片方が他方に含まれるもの 10 組、入口・層・製品が違い「まとめる候補」止まりのもの 12 組。3巡目 層の重なりの前の数。消した列を含む組は、各表の変換メモの「消した（3巡目 層の重なり）」を参照）。段3で、同じ層の候補を下のとおり消した・残した。あわせて、製品に依らない結合テスト1件を PostgreSQL だけで流すようにした。
 
 段3の扱い:
 - 消した: `JdbcTargetReadAccessTest#unmarkedIsNotEvicted`（`#lendsWithNetworkTimeout` に含まれる）。
@@ -108,6 +108,11 @@
 - 消した・移した: `TargetDbSecretLeakIT` を消した。閉じた番号への読み取りの失敗（TRACE、CONNECTION_FAILED、ログに接続先・利用者・パスワードが無い）は `TargetDbStartupIT#readFromClosedPortFails`（表 16 の C13）へ移し、もとの列（C12）を外した。設定の型と点検の結果の文字列化の確かめ（もとの OU-6.4）は、本体の上書きを外したため移していない。読み取りの成功の流れは `ApplicationSecretLeakIT#targetSchemaRead`（architecture.md の「アプリ全体の漏えいの防止」の表）が受け持つ。
 - 今は 24 枚の表・349 列（前は 362 列。外した 14 列・足した 1 列）。
 
+3巡目 層の重なりの扱い（結合テストが同じ入力と結果を確かめる単体テストを消した。調べの報告で消す区分だったもののうち、IT が同じ結果を表明していないもの・IT では起こせない入力を含むものは残した）:
+- 消した（9 メソッド・20 列）: `WriteStepTest#keepsTheResults`、`TargetSchemaReaderTest#connectionFailures`、`JdbcTargetWriteAccessTest#rollback`・`#borrowFailure`、`TargetDataSourceConfigTest#urlAndDriverByType`・`#condition`・`#readConnectionInitSql`、`TargetWriteDataSourceConfigTest#connectionInitSql`・`#condition`。表 6・14・15・19・21 から外した。
+- 残した（11 メソッド）: `WriteStepTest#inspectionFunctionsAreRequired`、`TargetSchemaResultTest#threeKinds`・`#twoReasons`、`TargetSchemaReaderTest#unconfigured`・`#warningCarriesKindOnly`、`JdbcTargetWriteAccessTest#commit`・`#rollbackToSavepointThenInspect`、`TargetDataSourceConfigTest#poolSettings`・`#createDoesNotConnect`、`TargetWriteDataSourceConfigTest#poolSettings`・`#createDoesNotConnect`。理由は各表の変換メモの「残した（3巡目 層の重なり）」。
+- 今は 24 枚の表・329 列（前は 349 列）。
+
 
 ---
 
@@ -144,6 +149,7 @@
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。
+- 残した（3巡目 層の重なり）: 調べの報告で消す区分だった C01〜C04（`#threeKinds`）と C05〜C07（`#twoReasons`）は消さなかった。同じことを確かめる側に挙がっていたのは型の構造だけで、IT は読み取りの結果の値（`AbstractTargetSchemaReaderIT#readsWithReadOnlyAccount` の Success、`TargetDbStartupIT#startsWithoutSetting` の unconfigured、`AbstractTargetSchemaReaderIT#unresponsiveServer` の unavailable(TIMEOUT)、`#wrongPassword` の unavailable(CONNECTION_FAILED)）を表明するが、C01 の許す下位の型が Success・Unconfigured・Unavailable の3つだけであることと、C05 の使えない理由の列挙が TIMEOUT と CONNECTION_FAILED の2つだけであることを表明する IT は無い。C06・C07 の null の理由・null のスキーマでの NullPointerException は、読み取りの口がいつも理由とスキーマを渡すため IT では起こせない。C02〜C04 は C01 と同じメソッドのため、メソッドごと残した。
 
 ---
 
@@ -293,26 +299,22 @@
 ## WriteStep（書き込みの口に渡す処理の答え）
 
 ### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[答え]** |  |  |  |  |  |
-| IN | IN-1.1 | └ Commit | ◯ |  |  |  |  |
-| IN | IN-1.2 | └ Rollback |  | ◯ |  |  |  |
-| IN | IN-1.3 | └ RollbackToSavepointThenInspect（調べと失敗の答えあり） |  |  | ◯ |  |  |
-| IN | IN-1.4 | └ RollbackToSavepointThenInspect（調べが null） |  |  |  | ◯ |  |
-| IN | IN-1.5 | └ RollbackToSavepointThenInspect（失敗の答えが null） |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |
-| OU | OU-1.2 | └ 結果を持つ | ◯ | ◯ |  |  |  |
-| OU | OU-1.3 | └ 失敗の答えの関数を持ち、呼べる |  |  | ◯ |  |  |
-| OU | OU-1.4 | └ `NullPointerException` |  |  |  | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: |
+| IN | IN-1 | **[答え]** |  |  |
+| IN | IN-1.4 | └ RollbackToSavepointThenInspect（調べが null） | ◯ |  |
+| IN | IN-1.5 | └ RollbackToSavepointThenInspect（失敗の答えが null） |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |
+| OU | OU-1.4 | └ `NullPointerException` | ◯ | ◯ |
 
 ### 2. 列とテストの対応表
-- C04〜C06: `WriteStepTest#keepsTheResults` [Unit]
 - C07・C08: `WriteStepTest#inspectionFunctionsAreRequired` [Unit]
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。
 - 消した（3巡目 伏せ字）: C01〜C03（`WriteStepTest#stringFormShowsOnlyTheKind`。答えの文字列が種類の名前だけで結果を出さない）。本体の型ごとの toString の上書きを外したため、メソッドごと消した（OU-1.1 を外した）。
+- 消した（3巡目 層の重なり）: C04〜C06（`WriteStepTest#keepsTheResults`）と、それだけが ◯ を持っていた行 IN-1.1〜1.3・OU-1.2・OU-1.3 は、`JdbcTargetWriteAccess` の表の C01（`JdbcTargetWriteAccessTest#commit`。Commit の答えの値が Done の値になる）・C04（`#inspectWithoutSavepoint`。失敗の答えの関数が呼ばれ、その値が Done の値になる）と、業務データの書き込みの結合テスト（businessdata-web.md の `AbstractBusinessDataWriteIT#createSentColumnsOnly`。Commit の答えに入れた作った鍵が 201 の応答に載る。`#rowCounts`。Rollback の答えに入れた拒否が 409 の応答になる）に含まれる。どれも、答えが持つ値と関数を書き込みの口が取り出して返すことを確かめる。
+- 残した（3巡目 層の重なり）: 調べの報告でクラスごと消す区分だった `WriteStepTest` のうち、C07・C08（`#inspectionFunctionsAreRequired`。調べ・失敗の答えが null のときの NullPointerException）は消さなかった。業務データの書き込みの処理がいつも両方の関数を渡すため、null の関数を渡す答えは IT では起こせない（単体テストだけの確かめ）。
 
 ---
 
@@ -718,127 +720,114 @@
 ## TargetDataSourceConfig（読み取りの接続の組み立て）
 
 ### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C23 | C24 | C25 | C26 | C27 | C28 | C29 | C30 | C31 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[入口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ `hikariConfig` | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ `jdbcUrl` |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ `driverClassName` |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ `driverProperties` |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-1.5 | └ `targetDataSource` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ 条件 `TargetDbUsableCondition` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.7 | └ 定数 `READ_CONNECTION_INIT_SQL` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.8 | └ `connectionInitSql`（製品と目的の表） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
-| IN | IN-2 | **[製品]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ PostgreSQL | ◯ |  |  | ◯ |  |  |  |  | ◯ |  |  | ◯ |  | ◯ | ◯ |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  | ◯ |
-| IN | IN-2.2 | └ MySQL |  | ◯ |  |  | ◯ |  | ◯ |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  | ◯ |  | ◯ |  |
-| IN | IN-2.3 | └ MariaDB |  |  | ◯ |  |  | ◯ |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |
-| IN | IN-3 | **[設定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 既定の上限とプール | ◯ | ◯ |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 角括弧の IPv6 の接続先 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.3 | └ 一覧の上限が最長（30 秒） |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.4 | └ 詳細の上限が最長（21 秒） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.5 | └ 書き込みの上限だけ長い（90 秒） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-3.6 | └ 使えない設定（NotConfigured） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.7 | └ 環境に設定がそろう |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.8 | └ 環境にスキーマだけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.9 | └ 環境に設定なし |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.10 | └ 目的が読み取り |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |  |  |  |  |
-| IN | IN-3.11 | └ 目的が書き込み |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ |  |  |
-| OU | OU-1 | **[プール]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 名前・読み取り専用・最小 0・最大 10・接続の待ち 3 秒・確かめの待ちは接続の待ち以下・遊びの上限 60 秒・起動時に接続しない・PostgreSQL のドライバー | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ URL に資格情報を含まず、利用者とパスワードを別に渡す（ドライバーの設定にも含めない） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[URL とドライバー]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 製品ごとの URL の形 |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 製品ごとのドライバーのクラス | ◯ |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[ドライバーの設定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 接続の上限 5 秒（MySQL・MariaDB はミリ秒、PostgreSQL は秒と loginTimeout） |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 手元のファイルの読み込みを止める（MySQL・MariaDB） |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.3 | └ ソケットの上限が 25 秒（既定の最長 20 秒＋5 秒） |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| OU | OU-3.4 | └ ソケットの上限が最長の上限＋5 秒（35・26 秒）、PostgreSQL は秒の単位 |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4 | **[データソースと条件]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 作っても接続しない（プールの管理の口が無い） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.2 | └ `IllegalStateException` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.3 | └ 条件が成り立つ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.4 | └ 条件が成り立たない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5 | **[接続の最初の文]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.1 | └ MySQL・MariaDB の読み取りは時差を UTC にするだけ（定数と同じ） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  |
-| OU | OU-5.2 | └ PostgreSQL は UTC にする（読み取り・書き込みとも） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-5.3 | └ 読み取りの文に sql_mode を含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-5.4 | └ MySQL・MariaDB の書き込みは UTC に加え STRICT_ALL_TABLES を足す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C24 | C25 | C26 | C27 | C28 | C29 | C30 | C31 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[入口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ `hikariConfig` | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ `driverProperties` |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-1.5 | └ `targetDataSource` |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.8 | └ `connectionInitSql`（製品と目的の表） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
+| IN | IN-2 | **[製品]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ PostgreSQL | ◯ |  |  |  | ◯ |  |  | ◯ |  | ◯ | ◯ |  | ◯ | ◯ |  |  |  |  |  | ◯ |
+| IN | IN-2.2 | └ MySQL |  | ◯ | ◯ |  |  | ◯ |  |  | ◯ |  |  |  |  |  | ◯ |  | ◯ |  | ◯ |  |
+| IN | IN-2.3 | └ MariaDB |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |
+| IN | IN-3 | **[設定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 既定の上限とプール | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.3 | └ 一覧の上限が最長（30 秒） |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.4 | └ 詳細の上限が最長（21 秒） |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.5 | └ 書き込みの上限だけ長い（90 秒） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-3.6 | └ 使えない設定（NotConfigured） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-3.10 | └ 目的が読み取り |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |  |  |  |  |
+| IN | IN-3.11 | └ 目的が書き込み |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ |  |  |
+| OU | OU-1 | **[プール]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 名前・読み取り専用・最小 0・最大 10・接続の待ち 3 秒・確かめの待ちは接続の待ち以下・遊びの上限 60 秒・起動時に接続しない・PostgreSQL のドライバー | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ URL に資格情報を含まず、利用者とパスワードを別に渡す（ドライバーの設定にも含めない） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[URL とドライバー]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 製品ごとの URL の形 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 製品ごとのドライバーのクラス | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3 | **[ドライバーの設定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 接続の上限 5 秒（MySQL・MariaDB はミリ秒、PostgreSQL は秒と loginTimeout） |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.2 | └ 手元のファイルの読み込みを止める（MySQL・MariaDB） |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.3 | └ ソケットの上限が 25 秒（既定の最長 20 秒＋5 秒） |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| OU | OU-3.4 | └ ソケットの上限が最長の上限＋5 秒（35・26 秒）、PostgreSQL は秒の単位 |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4 | **[データソースと条件]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 作っても接続しない（プールの管理の口が無い） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.2 | └ `IllegalStateException` |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-5 | **[接続の最初の文]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5.1 | └ MySQL・MariaDB の読み取りは時差を UTC にするだけ（定数と同じ） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |
+| OU | OU-5.2 | └ PostgreSQL は UTC にする（読み取り・書き込みとも） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-5.4 | └ MySQL・MariaDB の書き込みは UTC に加え STRICT_ALL_TABLES を足す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
 
 ### 2. 列とテストの対応表
 - C01: `TargetDataSourceConfigTest#poolSettings` [Unit]
 - C02: `TargetDataSourceConfigTest#urlWithoutCredentials` [Unit]
-- C03〜C06: `TargetDataSourceConfigTest#urlAndDriverByType` [Unit]
 - C07〜C09: `TargetDataSourceConfigTest#driverProperties` [Unit]
 - C10〜C14: `TargetDataSourceConfigTest#socketTimeoutFollowsTheLongestLimit` [Unit]
 - C15・C16: `TargetDataSourceConfigTest#createDoesNotConnect` [Unit]
-- C17〜C19: `TargetDataSourceConfigTest#condition` [Unit]
-- C20・C23: `TargetDataSourceConfigTest#readConnectionInitSql`（MySQL の `hikariConfig` と定数） [Unit]
 - C24〜C29: `TargetDataSourceConfigTest#connectionInitSqlTable`（`@CsvSource` の6組） [Unit]
 - C30・C31: `TargetDataSourceConfigTest#readSocketTimeoutIgnoresTheWriteLimit` [Unit]
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した: C21（MariaDB の `hikariConfig` の最初の文。残す側は C20 と C27）・C22（PostgreSQL の `hikariConfig` の最初の文。残す側は C20 と C24）。`hikariConfig` は製品を分けずに `connectionInitSql(製品, READ)` を引くだけで、その配線は C20 が、製品ごとの値は表の C24・C27 が同じ枝で確かめる。C20 と C26 は、配線の確かめとして C20 を残した。
-- 重複候補: C28・C29（書き込みの最初の文）は `TargetWriteDataSourceConfig` の表の C04・C05 と同じ値を確かめる（あちらは `hikariConfig` 経由）。C25（PostgreSQL の書き込み）も `TargetWriteDataSourceConfig` の C01 と重なる。残した（まとめない）: テストのクラスと入口（定数の表と `hikariConfig` の配線）が別で、片方を消す形は段4のまとめ方に当たらない。
+- 消した: C21（MariaDB の `hikariConfig` の最初の文。残す側は C20 と C27）・C22（PostgreSQL の `hikariConfig` の最初の文。残す側は C20 と C24）。`hikariConfig` は製品を分けずに `connectionInitSql(製品, READ)` を引くだけで、その配線は C20 が、製品ごとの値は表の C24・C27 が同じ枝で確かめる。C20 と C26 は、配線の確かめとして C20 を残した。3巡目 層の重なりで C20 も消し、配線は `TargetDbTimeZoneIT#sessionsAreUtc`（表「読み取り・書き込みのプールの接続」の C01〜C03）が受け持つ（下の「消した（3巡目 層の重なり）」）。
+- 重複候補: C28・C29（書き込みの最初の文）は `TargetWriteDataSourceConfig` の表の C04・C05 と同じ値を確かめる（あちらは `hikariConfig` 経由。3巡目 層の重なりで、あちらの C04・C05 を消した）。C25（PostgreSQL の書き込み）も `TargetWriteDataSourceConfig` の C01 と重なる。残した（まとめない）: テストのクラスと入口（定数の表と `hikariConfig` の配線）が別で、片方を消す形は段4のまとめ方に当たらない。
 - 重複候補: C07・C09 と C30・C31 は、どちらもソケットの上限 25 秒を確かめる。C30・C31 は書き込みの上限を変えても変わらないことが主で、C07・C09 を含む。ただし C07 は接続の上限と手元のファイルの設定も見るため消せない。
 - 重複候補: C10〜C14 の最長の上限の選び方は、`TargetDbProperties` の表の C05・C06 と同じ入力（一覧 30 秒・詳細 21 秒）。こちらは＋5 秒と単位の変換を見るため価値がある。
-- C17〜C19 の条件は、点検（`TargetDbSettings.inspect`）を環境から呼ぶ形。設定の分類の網羅は `TargetDbSettings` の表に任せている。
+- C17〜C19 の条件は、点検（`TargetDbSettings.inspect`）を環境から呼ぶ形。設定の分類の網羅は `TargetDbSettings` の表に任せている（3巡目 層の重なりで C17〜C19 を消した）。
+- 消した（3巡目 層の重なり）: C03〜C06（`#urlAndDriverByType`）・C17〜C19（`#condition`）・C20・C23（`#readConnectionInitSql`）と、それだけが ◯ を持っていた行 IN-1.2・IN-1.3・IN-1.6・IN-1.7・IN-3.2・IN-3.7〜3.9・OU-4.3・OU-4.4・OU-5.3 は、次に含まれる。
+  - C03〜C06（製品ごとの URL の形とドライバーのクラス）は、`Mysql`・`Mariadb`・`Postgres` `TargetSchemaReaderIT#readsWithReadOnlyAccount`（表「JdbcTargetSchemaReader（スキーマの読み取りの口: 設定・上限・成功の読み取り）」の C15〜C17。3つの製品で、組み立てた URL とドライバーで実際に接続して読む）と、`TargetDbStartupIT#internalDatabaseStaysDefault`（表「対象DB の設定とアプリの起動」の C05。MariaDB の URL が `jdbc:mariadb://` と設定の接続先で始まる）に含まれる。PostgreSQL の URL の始まりは `TargetWriteTransactionManagerInjectionIT$WithWriteSettings#writeBeansByName`（同じ表の C10。読み取りと同じ組み立ての部品 `poolConfig` を通る書き込みの接続）も確かめる。C03 の角括弧の IPv6 の接続先は、本体が接続先をそのままつなぐだけで分岐が無い。
+  - C17〜C19（条件）は、`TargetDbStartupIT#startsWithUnreachableTarget`（同じ表の C02。そろうと読み取りの接続を作る）・`#startsWithoutSetting`（C01。設定なしで作らない）・`#missingItemWarnsOnce`（C03。スキーマが欠けると作らない）に含まれる。C18 の入力（スキーマだけ）と C03 の入力（スキーマだけが欠ける）は違うが、どちらも点検が Usable にならない同じ枝を通る。
+  - C20・C23（MySQL の読み取りの `hikariConfig` の最初の文と定数、sql_mode を含まない）は、`TargetDbTimeZoneIT#sessionsAreUtc`（表「読み取り・書き込みのプールの接続」の C01〜C03。`hikariConfig` で作った読み取りのプールで、3つの製品のセッションが UTC になり、最初の文は接続を作るときの1回だけ）と、残る C26・C27（`#connectionInitSqlTable`。MySQL・MariaDB の読み取りの文が時差を UTC にする文そのもので、sql_mode を含まない）に含まれる。
+- 残した（3巡目 層の重なり）: 調べの報告で消す区分だった C01（`#poolSettings`）と C15・C16（`#createDoesNotConnect`）は消さなかった。C01: IT（表「JdbcTargetSchemaReader（…成功の読み取り）」の C18〜C20 の読み取り専用・プールの名前・最大 10、表「…失敗の分類とログ」の C12〜C14 の接続の待ち 3 秒、`TargetDbStartupIT#startsWithUnreachableTarget` の起動時に接続しない）は、最小 0・遊びの上限 60 秒・確かめの待ちが接続の待ち以下であることを表明しない（プールの設定の値）。C16（使えない設定で `IllegalStateException`）は、条件が使える設定のときだけ部品を作るため IT では起こせない。C15（作っても接続しない）は `TargetDbStartupIT#startsWithUnreachableTarget`（表「対象DB の設定とアプリの起動」の C02 の OU-4.1）にあるが、C16 と同じメソッドのため、メソッドごと残した。
 
 ---
 
 ## TargetWriteDataSourceConfig（書き込みの接続の組み立て）
 
 ### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[入口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ `hikariConfig` | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ `driverProperties` |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
-| IN | IN-1.3 | └ `targetWriteDataSource` と `targetWriteTransactionManager` |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
-| IN | IN-1.4 | └ 条件 `TargetDbWriteUsableCondition` |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-2 | **[製品]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ PostgreSQL | ◯ |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |
-| IN | IN-2.2 | └ MySQL |  | ◯ |  | ◯ |  | ◯ |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.3 | └ MariaDB |  |  | ◯ |  | ◯ |  | ◯ |  |  | ◯ |  |  |  |  |
-| IN | IN-3 | **[設定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 既定の書き込みの上限とプール | ◯ |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  | ◯ |  |  |  |
-| IN | IN-3.2 | └ 書き込みのプール 2 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.3 | └ 接続の上限 3 秒・書き込みの上限 12 秒 |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-3.4 | └ 接続の上限 3 秒・書き込みの上限 5 秒 |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |
-| IN | IN-3.5 | └ 使えない書き込みの設定（NotConfigured） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-3.6 | └ 環境に読み取りの設定と書き込みの資格情報の両方 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-3.7 | └ 環境に読み取りの設定だけ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[プール]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 専用の名前・読み取り専用でない・最小 0・最大 5・接続と確かめの待ち 3 秒・遊びの上限 60 秒・起動時に接続しない | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 指定したプールの大きさ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ URL は読み取りと同じ接続先で資格情報を含まず、書き込みの利用者とパスワードを別に渡す・ドライバーのクラス |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[接続の最初の文]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ PostgreSQL は UTC にする | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ MySQL・MariaDB は UTC と STRICT_ALL_TABLES（定数と同じ） |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[ドライバーの設定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ ソケットの上限が書き込みの上限＋5 秒（10 秒・17 秒、PostgreSQL は秒） |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 接続の上限 5 秒（PostgreSQL は loginTimeout も） |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |
-| OU | OU-3.3 | └ 行の数は一致した行（useAffectedRows を false）・手元のファイルの読み込みを止める |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |
-| OU | OU-4 | **[データソースと条件]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 作っても接続せず、トランザクションの管理はそのデータソースだけを使う |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-4.2 | └ `IllegalStateException` |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-4.3 | └ 条件が成り立つ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-4.4 | └ 条件が成り立たない |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[入口]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ `hikariConfig` | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| IN | IN-1.2 | └ `driverProperties` |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |
+| IN | IN-1.3 | └ `targetWriteDataSource` と `targetWriteTransactionManager` |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-2 | **[製品]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ PostgreSQL | ◯ |  |  |  |  | ◯ |  |  | ◯ |  |
+| IN | IN-2.2 | └ MySQL |  | ◯ |  | ◯ |  |  | ◯ |  |  |  |
+| IN | IN-2.3 | └ MariaDB |  |  | ◯ |  | ◯ |  |  | ◯ |  |  |
+| IN | IN-3 | **[設定]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 既定の書き込みの上限とプール | ◯ |  | ◯ | ◯ |  |  |  |  | ◯ |  |
+| IN | IN-3.2 | └ 書き込みのプール 2 |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-3.3 | └ 接続の上限 3 秒・書き込みの上限 12 秒 |  |  |  |  | ◯ | ◯ |  |  |  |  |
+| IN | IN-3.4 | └ 接続の上限 3 秒・書き込みの上限 5 秒 |  |  |  |  |  |  | ◯ | ◯ |  |  |
+| IN | IN-3.5 | └ 使えない書き込みの設定（NotConfigured） |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[プール]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 専用の名前・読み取り専用でない・最小 0・最大 5・接続と確かめの待ち 3 秒・遊びの上限 60 秒・起動時に接続しない | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 指定したプールの大きさ |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ URL は読み取りと同じ接続先で資格情報を含まず、書き込みの利用者とパスワードを別に渡す・ドライバーのクラス |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2 | **[接続の最初の文]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ PostgreSQL は UTC にする | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-3 | **[ドライバーの設定]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ ソケットの上限が書き込みの上限＋5 秒（10 秒・17 秒、PostgreSQL は秒） |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |
+| OU | OU-3.2 | └ 接続の上限 5 秒（PostgreSQL は loginTimeout も） |  |  |  | ◯ |  | ◯ |  |  |  |  |
+| OU | OU-3.3 | └ 行の数は一致した行（useAffectedRows を false）・手元のファイルの読み込みを止める |  |  |  |  |  |  | ◯ | ◯ |  |  |
+| OU | OU-4 | **[データソースと条件]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 作っても接続せず、トランザクションの管理はそのデータソースだけを使う |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-4.2 | └ `IllegalStateException` |  |  |  |  |  |  |  |  |  | ◯ |
 
 ### 2. 列とテストの対応表
 - C01・C02: `TargetWriteDataSourceConfigTest#poolSettings` [Unit]
 - C03: `TargetWriteDataSourceConfigTest#writeCredentialsOutsideTheUrl` [Unit]
-- C04・C05: `TargetWriteDataSourceConfigTest#connectionInitSql` [Unit]
 - C06〜C08: `TargetWriteDataSourceConfigTest#socketTimeoutFollowsTheWriteLimit` [Unit]
 - C09・C10: `TargetWriteDataSourceConfigTest#matchedRowsAndNoLocalFiles` [Unit]
 - C11・C12: `TargetWriteDataSourceConfigTest#createDoesNotConnect` [Unit]
-- C13・C14: `TargetWriteDataSourceConfigTest#condition` [Unit]
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04・C05 と `TargetDataSourceConfig` の表の C28・C29（同じ書き込みの最初の文）。そちらのメモを参照。
-- 消した: C15（書き込みの利用者だけ）・C16（書き込みの資格情報だけ）。残す側は条件の配線の C14 と、分類の網羅の `TargetDbWriteSettings` の表の C11・C09。条件は `TargetDbWriteSettings.inspect` の結果が Usable かだけを見るため、成り立たない3つの入力は条件の中で同じ枝を通る。
+- 重複候補: C04・C05 と `TargetDataSourceConfig` の表の C28・C29（同じ書き込みの最初の文）。そちらのメモを参照（3巡目 層の重なりで C04・C05 を消した）。
+- 消した: C15（書き込みの利用者だけ）・C16（書き込みの資格情報だけ）。残す側は条件の配線の C14 と、分類の網羅の `TargetDbWriteSettings` の表の C11・C09（3巡目 層の重なりで C14 も消した。条件の配線は、表「対象DB の設定とアプリの起動」の C06（利用者だけで作らない）・C08〜C10（両方で作る）・C11（無いと作らない）が受け持つ）。条件は `TargetDbWriteSettings.inspect` の結果が Usable かだけを見るため、成り立たない3つの入力は条件の中で同じ枝を通る。
+- 消した（3巡目 層の重なり）: C04・C05（`#connectionInitSql`）・C13・C14（`#condition`）と、それだけが ◯ を持っていた行 IN-1.4・IN-3.6・IN-3.7・OU-2.2・OU-4.3・OU-4.4 は、次に含まれる。
+  - C04・C05（MySQL・MariaDB の書き込みの最初の文が UTC と STRICT_ALL_TABLES で、定数と同じ）は、`TargetDbTimeZoneIT#sessionsAreUtc`（表「読み取り・書き込みのプールの接続」の C01〜C03。`hikariConfig` で作った書き込みのプールのセッションが UTC）、`AbstractBusinessDataWriteIT#mysqlRanges`（businessdata-web.md。MySQL・MariaDB の書き込みで、範囲の外の TIMESTAMP と latin1 の外の文字が切り詰められずに 409 `BUSINESS_SAVE_REJECTED` で拒まれ、行が残らない。STRICT_ALL_TABLES が効いていることの確かめ）と、`TargetDataSourceConfig` の表の C28・C29（`#connectionInitSqlTable`。同じ文の値）に含まれる。
+  - C13・C14（条件）は、`TargetWriteTransactionManagerInjectionIT$WithWriteSettings`（表「対象DB の設定とアプリの起動」の C08〜C10。読み取りの設定と書き込みの資格情報の両方で、書き込みの部品を作る）・`#noWriteBeansWithoutSettings`（C11。読み取りの設定だけで作らない）と `TargetDbStartupIT#partialWriteSettingWarnsOnce`（C06）に含まれる。
+- 残した（3巡目 層の重なり）: 調べの報告で消す区分だった C01・C02（`#poolSettings`）と C11・C12（`#createDoesNotConnect`）は消さなかった。C01・C02: IT（表「対象DB の設定とアプリの起動」の C10 の専用のプール名と読み取り専用でないこと、C09 の書き込みのプールが始まっていないこと、`TargetDbTimeZoneIT` の PostgreSQL の書き込みのセッションが UTC）は、最小 0・最大 5・指定したプールの大きさ・接続と確かめの待ち 3 秒・遊びの上限 60 秒を表明しない（プールの設定の値）。C12（使えない書き込みの設定で `IllegalStateException`）は、条件が使える設定のときだけ部品を作るため IT では起こせない。C11 は C12 と同じメソッドのため、メソッドごと残した。
 
 
 ---
@@ -943,7 +932,7 @@
 - C04: `TargetDbInitFailureIT#initFailureIsUnavailable` [IT-TC] PostgreSQL
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C03 の最初の文の値の確かめは、`TargetDataSourceConfig` の表の C20〜C29 と同じ文の結果を実物で確かめる。実際の DB がセッションを UTC にすることは単体テストでは分からないため価値がある。決まりで必要な対象DB のコンテナのテストのため、消す候補にはしない。
+- 重複候補: C01〜C03 の最初の文の値の確かめは、`TargetDataSourceConfig` の表の C20〜C29 と同じ文の結果を実物で確かめる（3巡目 層の重なりで、あちらの C20・C23 と `TargetWriteDataSourceConfig` の表の C04・C05 を消し、`hikariConfig` の配線はこの C01〜C03 が受け持つ）。実際の DB がセッションを UTC にすることは単体テストでは分からないため価値がある。決まりで必要な対象DB のコンテナのテストのため、消す候補にはしない。
 - 重複候補: C04 の OU-1.4 は `TargetDataSourceConfig` の表の C24 と同じ確かめ（前提の確かめとして置いたもの。表の C22 は段3で消した）。
 - C04 の OU-2.2 は `JdbcTargetReadAccess` の借りる失敗の写し替えを実物で確かめる（`JdbcTargetReadAccess` の表を参照）。
 
@@ -1026,54 +1015,49 @@
 ## JdbcTargetWriteAccess（業務データの書き込みの口）
 
 ### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[設定と接続]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 使える書き込みの設定（PostgreSQL・書き込みの上限 4 秒）と H2 のメモリの DB | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ |  | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-1.2 | └ 書き込みの設定なし |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 借りられない接続 |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2 | **[処理の答え]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 行を足して Commit | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.2 | └ 行を足して Rollback |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ Rollback（行を足さない） |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.4 | └ 行・セーブポイント・行の後に RollbackToSavepointThenInspect |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ セーブポイントなしで RollbackToSavepointThenInspect |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ セーブポイントの後の調べが非検査例外（値を含む） |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ セーブポイントの後の調べが正常で、最後の巻き戻しが失敗 |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.8 | └ 処理が非検査例外（値を含む）を投げる |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.9 | └ `product` を呼ぶ |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-3 | **[トランザクションの管理]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 正常 | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ |  |  |  | ◯ |
-| IN | IN-3.2 | └ 確定が失敗（例外の文に値を含む） |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-3.3 | └ 巻き戻しが失敗（例外の文に値を含む） |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Done（処理の答えの値） | ◯ | ◯ |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.2 | └ Done（調べの値。セーブポイントの後の行だけが戻っている） |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ Done（失敗の答え: 段 ROLLBACK_TO_SAVEPOINT）で調べを呼ばない |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ Done（失敗の答え: 段 INSPECT とクラス名） |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ Done（失敗の答え: 段 ROLLBACK・中断あり） |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.6 | └ NotConfigured で処理を呼ばない・製品が空 |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.7 | └ 製品を設定から返す |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.8 | └ Unavailable で処理を呼ばない |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.9 | └ Failed（段 COMMIT・SQLSTATE・中断あり） |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.10 | └ Failed（段 WORK・クラス名・中断なし） |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1.11 | └ 文字列に値を出さない（型の名前だけ） |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |
-| OU | OU-2 | **[DB の状態（別の接続で数える）]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 1行が確定している | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 行が無い（巻き戻した） |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ |
-| OU | OU-3 | **[貸す組と接続]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 製品・文の上限 4 秒を貸し、返した後に接続が閉じている | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 調べは書き込みと同じ接続 |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.3 | └ 確定に失敗した接続をプールから捨てる |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 | C05 | C06 | C07 | C09 | C10 | C11 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[設定と接続]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 使える書き込みの設定（PostgreSQL・書き込みの上限 4 秒）と H2 のメモリの DB | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ 書き込みの設定なし |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2 | **[処理の答え]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 行を足して Commit | ◯ |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.3 | └ Rollback（行を足さない） |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.4 | └ 行・セーブポイント・行の後に RollbackToSavepointThenInspect |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ セーブポイントなしで RollbackToSavepointThenInspect |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ セーブポイントの後の調べが非検査例外（値を含む） |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.7 | └ セーブポイントの後の調べが正常で、最後の巻き戻しが失敗 |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.8 | └ 処理が非検査例外（値を含む）を投げる |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2.9 | └ `product` を呼ぶ |  |  |  |  | ◯ | ◯ |  |  |  |  |
+| IN | IN-3 | **[トランザクションの管理]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 正常 | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  | ◯ |
+| IN | IN-3.2 | └ 確定が失敗（例外の文に値を含む） |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-3.3 | └ 巻き戻しが失敗（例外の文に値を含む） |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Done（処理の答えの値） | ◯ |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.2 | └ Done（調べの値。セーブポイントの後の行だけが戻っている） |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ Done（失敗の答え: 段 ROLLBACK_TO_SAVEPOINT）で調べを呼ばない |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ Done（失敗の答え: 段 INSPECT とクラス名） |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.5 | └ Done（失敗の答え: 段 ROLLBACK・中断あり） |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.6 | └ NotConfigured で処理を呼ばない・製品が空 |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.7 | └ 製品を設定から返す |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.9 | └ Failed（段 COMMIT・SQLSTATE・中断あり） |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.10 | └ Failed（段 WORK・クラス名・中断なし） |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1.11 | └ 文字列に値を出さない（型の名前だけ） |  |  |  |  |  |  | ◯ |  |  | ◯ |
+| OU | OU-2 | **[DB の状態（別の接続で数える）]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 1行が確定している | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 行が無い（巻き戻した） |  | ◯ | ◯ | ◯ |  |  |  |  |  | ◯ |
+| OU | OU-3 | **[貸す組と接続]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 製品・文の上限 4 秒を貸し、返した後に接続が閉じている | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.2 | └ 調べは書き込みと同じ接続 |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-3.3 | └ 確定に失敗した接続をプールから捨てる |  |  |  |  |  |  | ◯ |  |  |  |
 
 ### 2. 列とテストの対応表
 - C01: `JdbcTargetWriteAccessTest#commit` [Unit]（H2 のメモリの DB を書き込みの先に見立てる。3巡目 伏せ字で、結果の文字列の形の表明を消した）
-- C02: `JdbcTargetWriteAccessTest#rollback` [Unit]
 - C03: `JdbcTargetWriteAccessTest#rollbackToSavepointThenInspect` [Unit]
 - C04: `JdbcTargetWriteAccessTest#inspectWithoutSavepoint` [Unit]
 - C05: `JdbcTargetWriteAccessTest#inspectionThrows` [Unit]
 - C06・C07: `JdbcTargetWriteAccessTest#notConfigured`（設定なし・使える設定の製品） [Unit]
-- C08: `JdbcTargetWriteAccessTest#borrowFailure` [Unit]
 - C09: `JdbcTargetWriteAccessTest#commitFailure` [Unit]
 - C10: `JdbcTargetWriteAccessTest#rollbackFailureKeepsTheAnswer` [Unit]
 - C11: `JdbcTargetWriteAccessTest#finalRollbackFailureAfterInspection` [Unit]
@@ -1081,9 +1065,11 @@
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 同じ層で同じ組は見つからなかった。
-- C08 は Unavailable の中身（手がかり）を確かめていない。[要確認: 借りる失敗の手がかりの中身の確かめが要るか]
+- C08 は Unavailable の中身（手がかり）を確かめていない。[要確認: 借りる失敗の手がかりの中身の確かめが要るか]（3巡目 層の重なりで C08 を消した）
 - 3種類の対象DB での書き込みの振る舞いは、このクラスのテストの外（`businessdata.repository` の結合テスト）にある。
 - 消した（3巡目 伏せ字）: C01 の、結果の文字列が値の型の名前だけ（`Done[valueType=String]`）であることの表明（OU-1.11 の C01 の ◯）。本体の型ごとの toString の上書きを外したため。C09・C12 の、失敗の結果の文字列に例外の文の値が出ないことの表明はテストに残るため、OU-1.11 の行は残した。
+- 消した（3巡目 層の重なり）: C02（`#rollback`）と C08（`#borrowFailure`）と、それだけが ◯ を持っていた行 IN-1.3・IN-2.2・OU-1.8 は、業務データの書き込みの結合テスト（businessdata-web.md）に含まれる。C02（行を足して Rollback の答え → 答えの値の Done、行が残らない）は `AbstractBusinessDataWriteIT#rowCounts`（2行に当たる更新は Rollback の答えになり、答えに入れた拒否の 409 `BUSINESS_ROW_NOT_UNIQUE` が返り、別の接続で数えて変更が残らない。3つの製品）。C08（借りられない接続 → Unavailable で処理を呼ばない）は `BusinessDataWriteTimeoutIT.Writes#unavailableTargets`（応答しない相手と接続を拒む番号への作成が、借りる段の 503 `BUSINESS_TARGET_DB_UNAVAILABLE` になり、処理が書くはずの行が残らない）。
+- 残した（3巡目 層の重なり）: 調べの報告で消す区分だった C01（`#commit`）と C03（`#rollbackToSavepointThenInspect`）は消さなかった。C01: 確定して行が残り、答えの値が返ることは `AbstractBusinessDataWriteIT#createSentColumnsOnly` が確かめるが、書き込みの設定の文の上限（4 秒）を貸す組に渡すこと（OU-3.1）を表明する IT は無い（書き込みの文の上限を設定で変えて確かめる IT が無い）。C03: 違反の後にセーブポイントへ戻して確かめることは `AbstractBusinessDataWriteIT#duplicateAfterPrecheck`・`#missingReference` と `BusinessDataWriteTimeoutIT.Writes#stallAfterConnecting` の INSPECT の段（`ROLLBACK TO SAVEPOINT` で止める）が通すが、調べが書き込みと同じ接続であること（OU-3.2）と、セーブポイントの前に足した行が調べの間は残り後の行だけが戻ること（OU-1.2）を表明する IT は無い（本番の処理はセーブポイントの前に行を足さない）。
 
 
 ---
@@ -1148,42 +1134,41 @@
 - 重複候補: C18〜C20 の読み取り専用・プール名・最大 10 は、`TargetDataSourceConfig` の表の C01（単体の組み立て）と同じ値。実物の接続が読み取り専用になることは単体では分からないため価値がある。決まりで必要な対象DB のコンテナのテストのため、消す候補にはしない。
 - 消した: C21・C22（MySQL・MariaDB の `nothingIsWrittenToTheTarget`。残す側は C23 の PostgreSQL）。ログインと監査は対象DB に触れず、内部DB の部品の配線（対象DB のデータソースを型で注入しない）は製品に依らないため、抽象クラスの中で `assumeTrue` を使い PostgreSQL だけで流す。
 - 重複候補: C23 の内部DB の住み分けは、`対象DB の設定とアプリの起動` の表の C05・C08（型で注入される部品が内部DB）と同じ決まりを、対象DB の側に表が無いことから確かめる。見る側が違うため重複ではない。
+- 残した（3巡目 層の重なり）: 調べの報告で消す区分だった C01〜C03（`TargetSchemaReaderTest#unconfigured`）は消さなかった。C01（設定なし・データソースなし）は `TargetDbStartupIT#startsWithoutSetting`（表「対象DB の設定とアプリの起動」の C01 の OU-5.1）にあるが、C02（使えない設定でデータソースがあり、データソースに触れない）と C03（使える設定でデータソースが無い）は、読み取りの接続が設定の使えるときだけ作られるため IT では起こせない（単体テストだけの確かめ）。同じメソッドのため、メソッドごと残した。
 
 ---
 
 ## JdbcTargetSchemaReader（スキーマの読み取りの口: 失敗の分類とログ）
 
 ### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ モックの JDBC | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ コンテナの対象DB（MySQL・MariaDB・PostgreSQL の順） |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[失敗]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 問い合わせが `SQLTimeoutException` | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 問い合わせが取り消しの SQLSTATE |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 接続の途中で応答を待ちきれない（原因に `SocketTimeoutException`） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ プールの待ちの打ち切り（原因に接続の失敗なし） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ プールの待ちの打ち切りの原因が認証の失敗（文言に利用者と接続先を含む場合を含む） |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ 接続の拒否（08 の SQLException） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 3つ目の問い合わせで表が無い |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.8 | └ 誤ったパスワードで起動したアプリ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-2.9 | └ 受け付けるが応答しない相手 |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
-| IN | IN-2.10 | └ 読み取りの途中で対象DB を止める（アプリと対象DB の間の中継を閉じて見立てる） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ unavailable（TIMEOUT） | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
-| OU | OU-1.2 | └ unavailable（CONNECTION_FAILED） |  |  |  |  | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ |
-| OU | OU-1.3 | └ 途中の写しを返さず、3回で止めて接続を閉じる |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 接続の待ち 3 秒で打ち切る（2.9〜8 秒） |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
-| OU | OU-2 | **[ログと結果の文字列]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ WARN を1件、例外の添付なし、キーは purpose・reason・sqlState だけ、理由と SQLSTATE を含み、文言・接続先・利用者・パスワードを含まない |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 読み取りの口の WARN を1件、reason CONNECTION_FAILED、exception の項目なし |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 結果の文字列とアプリのログに接続先・利用者・パスワードが無く、対象DB に関わるログに例外が無い |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-2.4 | └ アプリのログにドライバーの認証の失敗の文言が無い |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ モックの JDBC | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ コンテナの対象DB（MySQL・MariaDB・PostgreSQL の順） |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[失敗]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 問い合わせが `SQLTimeoutException` | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 問い合わせが取り消しの SQLSTATE |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 接続の途中で応答を待ちきれない（原因に `SocketTimeoutException`） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ プールの待ちの打ち切り（原因に接続の失敗なし） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ プールの待ちの打ち切りの原因が認証の失敗（文言に利用者と接続先を含む場合を含む） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ 3つ目の問い合わせで表が無い |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.8 | └ 誤ったパスワードで起動したアプリ |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| IN | IN-2.9 | └ 受け付けるが応答しない相手 |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-2.10 | └ 読み取りの途中で対象DB を止める（アプリと対象DB の間の中継を閉じて見立てる） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ unavailable（TIMEOUT） | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-1.2 | └ unavailable（CONNECTION_FAILED） |  |  |  |  | ◯ |  | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ |
+| OU | OU-1.3 | └ 途中の写しを返さず、3回で止めて接続を閉じる |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 接続の待ち 3 秒で打ち切る（2.9〜8 秒） |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-2 | **[ログと結果の文字列]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ WARN を1件、例外の添付なし、キーは purpose・reason・sqlState だけ、理由と SQLSTATE を含み、文言・接続先・利用者・パスワードを含まない |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 読み取りの口の WARN を1件、reason CONNECTION_FAILED、exception の項目なし |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 結果の文字列とアプリのログに接続先・利用者・パスワードが無く、対象DB に関わるログに例外が無い |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-2.4 | └ アプリのログにドライバーの認証の失敗の文言が無い |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
 
 ### 2. 列とテストの対応表
 - C01〜C04: `TargetSchemaReaderTest#timeouts`（4つの独立の入力） [Unit]
-- C05・C06: `TargetSchemaReaderTest#connectionFailures` [Unit]
 - C07: `TargetSchemaReaderTest#failureInTheMiddle` [Unit]
 - C08: `TargetSchemaReaderTest#warningCarriesKindOnly` [Unit]
 - C09〜C11: `Mysql`・`Mariadb`・`Postgres` `TargetSchemaReaderIT#wrongPassword` [IT-TC] MySQL・MariaDB・PostgreSQL
@@ -1191,10 +1176,12 @@
 - C15〜C17: 同上の `#stoppedDatabase` [IT-TC] MySQL・MariaDB・PostgreSQL（2巡目 段1で、このクラスだけのコンテナを止める形から、共有のコンテナの前に置いた中継（`StallingRelay`）を閉じる形にした）
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C05（モックの認証の失敗）と C09〜C11（実物の誤ったパスワード）。結果は同じ CONNECTION_FAILED。残した（まとめない）: 層（Unit と IT-TC）が違い、実物はドライバーごとの例外の形を通す。決まりで必要な認証の失敗・対象DB のコンテナのテスト。
+- 重複候補: C05（モックの認証の失敗）と C09〜C11（実物の誤ったパスワード）。結果は同じ CONNECTION_FAILED（3巡目 層の重なりで C05 を消した。下の「消した（3巡目 層の重なり）」）。残した（まとめない）: 層（Unit と IT-TC）が違い、実物はドライバーごとの例外の形を通す。決まりで必要な認証の失敗・対象DB のコンテナのテスト。
 - 重複候補: C08 と C09〜C11 は、どちらも認証の失敗で WARN を1件、例外の添付なしを見る。C08 はキーの並び、IT は実物の文言が出ないことを見る。
 - 重複候補: C01〜C04 の打ち切りの分類は、`SqlFailures` の表の C05〜C08 と同じ入力（取り消しの SQLSTATE・`SQLTimeoutException`・`SocketTimeoutException`）。分類を `SqlFailures` に任せているなら、こちらは写し替えの代表1〜2件に減らす候補。C04（プールの打ち切り）はこちらにしかない。[要確認: 読み取りの口が `SqlFailures` を使うか]
 - C15〜C17 はクラスの最後（`@Order(6)`）に、アプリが向く中継を閉じる（つないでいた接続が切れ、つなぎ直しも拒まれる）ため、順に頼る一連の流れ。2巡目 段1で、このクラスだけのコンテナ（`TargetDbTestDatabase#dedicated`）を起動して止める形から替えた（コンテナの起動を省くため。Testcontainers の止め方はコンテナを消すもので、アプリからは接続が切れてつなぎ直しが拒まれる点で、中継を閉じるのと同じに見える。分類は `JdbcTargetSchemaReader#classify` の時間切れでない側で決まる）。
+- 消した（3巡目 層の重なり）: C05・C06（`#connectionFailures`）と、それだけが ◯ を持っていた行 IN-2.6 は、C09〜C11（`#wrongPassword`。3つの製品の実物の認証の失敗が、プールの待ちの打ち切りの原因として CONNECTION_FAILED になる）と、C15〜C17（`#stoppedDatabase`。つなぎ直しを拒まれて CONNECTION_FAILED）・表「対象DB の設定とアプリの起動」の C13（`TargetDbStartupIT#readFromClosedPortFails`。閉じた番号への接続の拒否で CONNECTION_FAILED）に含まれる。単体はモックで作った例外の形、IT はドライバーが実際に投げる例外の形で、同じ分類の枝を通る。
+- 残した（3巡目 層の重なり）: 調べの報告で消す区分だった C08（`#warningCarriesKindOnly`）は消さなかった。C09〜C11 は WARN の水準・reason・例外の添付が無いこと・接続先・利用者・パスワード・ドライバーの文言が出ないことを表明するが、キーが purpose・reason・sqlState だけであることと、SQLSTATE（28P01）を載せることを表明する IT は無い。
 
 
 ---

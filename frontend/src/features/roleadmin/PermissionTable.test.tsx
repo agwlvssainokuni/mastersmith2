@@ -21,9 +21,9 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { applyChange, EMPTY_DRAFT, type PermissionDraft } from './permissionDraft'
+import { EMPTY_DRAFT } from './permissionDraft'
 import { PermissionTable, type PermissionTableProps } from './PermissionTable'
-import { columnNodeOf, explicitOf, nodeOf, SCRIPT_NAME, tableNodeOf } from './testing/fixtures'
+import { columnNodeOf, nodeOf, SCRIPT_NAME, tableNodeOf } from './testing/fixtures'
 import { renderRoleAdmin } from './testing/renderRoleAdmin'
 
 async function renderTable(props: Partial<PermissionTableProps> = {}) {
@@ -64,19 +64,6 @@ describe('PermissionTable', () => {
         .getAllByRole('option')
         .map((option) => option.textContent),
     ).toEqual(['設定なし', 'NONE', 'READ', 'FULL'])
-  })
-
-  it('shows the draft value in the select and marks the row unsaved', async () => {
-    const node = nodeOf()
-    const draft: PermissionDraft = applyChange(
-      EMPTY_DRAFT,
-      node.explicit,
-      node,
-      explicitOf({ main: 'FULL' }),
-    )
-    await renderTable({ node, draft })
-    expect(screen.getByRole('combobox', { name: '販売DBの主権限' })).toHaveValue('FULL')
-    expect(screen.getByTestId('roleadmin-node-row')).toHaveTextContent('（未保存）')
   })
 
   it('uses the physical name when the parent display name is missing, and shows the default source', async () => {

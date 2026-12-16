@@ -20,7 +20,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -55,7 +54,6 @@ import cherry.mastersmith.dslmanage.repository.DslPreviewRepository;
 import cherry.mastersmith.dslmanage.testsupport.DslYaml;
 import cherry.mastersmith.targetdb.domain.ReadPurpose;
 import cherry.mastersmith.targetdb.domain.TargetSchemaResult;
-import cherry.mastersmith.targetdb.domain.UnavailableReason;
 import cherry.mastersmith.targetdb.service.TargetSchemaReader;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.service.UserSummary;
@@ -77,8 +75,6 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.util.unit.DataSize;
 
@@ -203,19 +199,6 @@ class DslLifecycleTest {
         assertThat(active.current()).isInstanceOf(ActiveDsl.Absent.class);
     }
 
-    @ParameterizedTest
-    @EnumSource(UnavailableReason.class)
-    @DisplayName("an unavailable target database becomes 503 TARGET_DB_UNAVAILABLE for every reason")
-    void generateUnavailable(UnavailableReason reason) {
-        when(generator.generate()).thenReturn(new DefaultDslResult.TargetUnavailable(reason));
-
-        assertThatThrownBy(() -> lifecycle.generate(context(DisplayLanguage.JA)))
-                .isInstanceOfSatisfying(
-                        BusinessException.class,
-                        e -> assertThat(e.getProblemType()).isEqualTo(DslProblemTypes.TARGET_DB_UNAVAILABLE));
-        verify(previews, never()).place(any(), any(), any(), any(), anyLong(), any());
-    }
-
     @Test
     @DisplayName("an unexpected failure of the generator propagates and leaves the preview unchanged")
     void generateUnexpectedFailure() {
@@ -294,22 +277,6 @@ class DslLifecycleTest {
 
         assertThat(shown.summary().columnCount()).isEqualTo(1);
         assertThat(cache.get(ref.previewId())).isPresent();
-    }
-
-    @Test
-    @DisplayName("apply that deletes no preview row (lost the race) is 409 and changes nothing")
-    void applyLosingTheRace() {
-        DslPreviewRef ref = new DslPreviewRef(UUID.randomUUID(), "c".repeat(64), DslSource.UPLOAD, ADMIN, NOW);
-        when(previews.findRef()).thenReturn(Optional.of(ref));
-        when(revisions.copyFromPreview(any(), eq(ref.previewId()), eq(ADMIN), eq(NOW)))
-                .thenReturn(1);
-        when(previews.deleteByPreviewId(ref.previewId())).thenReturn(0);
-
-        assertThatThrownBy(() -> lifecycle.apply(ref.previewId(), context(DisplayLanguage.JA)))
-                .satisfies(e -> assertThat(status(e)).isEqualTo(409));
-        verify(revisions, never()).deleteOlderThanNewest(anyInt());
-        assertThat(active.current()).isInstanceOf(ActiveDsl.Absent.class);
-        assertThat(dslEvents()).isEmpty();
     }
 
     @Test

@@ -17,8 +17,6 @@ package cherry.mastersmith.targetdb.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
@@ -27,9 +25,7 @@ import com.zaxxer.hikari.HikariDataSource;
 import java.time.Duration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.context.annotation.ConditionContext;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.mock.env.MockEnvironment;
 
 /**
  * 対象DB の書き込みの接続の組み立ての単体テスト（Intent 261016-business-data-views の U2、BR8.2・BR9.1・BR9.2、NFR4.3、
@@ -99,21 +95,6 @@ class TargetWriteDataSourceConfigTest {
     }
 
     @Test
-    @DisplayName("MySQL and MariaDB set the time zone and add STRICT_ALL_TABLES when a connection is made")
-    void connectionInitSql() {
-        String expected =
-                "SET time_zone = '+00:00', sql_mode = CONCAT_WS(',', NULLIF(@@sql_mode, ''), 'STRICT_ALL_TABLES')";
-
-        assertThat(TargetWriteDataSourceConfig.hikariConfig(usable("mysql", null, null))
-                        .getConnectionInitSql())
-                .isEqualTo(expected)
-                .isEqualTo(TargetDataSourceConfig.WRITE_CONNECTION_INIT_SQL);
-        assertThat(TargetWriteDataSourceConfig.hikariConfig(usable("mariadb", null, null))
-                        .getConnectionInitSql())
-                .isEqualTo(expected);
-    }
-
-    @Test
     @DisplayName("the socket timeout is the write limit plus five seconds and follows a changed limit")
     void socketTimeoutFollowsTheWriteLimit() {
         assertThat(TargetWriteDataSourceConfig.hikariConfig(usable("mysql", null, null))
@@ -156,35 +137,5 @@ class TargetWriteDataSourceConfigTest {
         }
         assertThatThrownBy(() -> config.targetWriteDataSource(new TargetDbWriteSettings.NotConfigured()))
                 .isInstanceOf(IllegalStateException.class);
-    }
-
-    @Test
-    @DisplayName("the condition matches only when the read setting is usable and both write credentials are set")
-    void condition() {
-        TargetDbWriteUsableCondition condition = new TargetDbWriteUsableCondition();
-        MockEnvironment read = readEnvironment();
-        MockEnvironment both = readEnvironment()
-                .withProperty("mastersmith.target-db.write.username", "w")
-                .withProperty("mastersmith.target-db.write.password", WRITE_PASSWORD);
-
-        assertThat(condition.matches(context(both), null)).isTrue();
-        assertThat(condition.matches(context(read), null)).isFalse();
-    }
-
-    private static MockEnvironment readEnvironment() {
-        return new MockEnvironment()
-                .withProperty("mastersmith.target-db.type", "mysql")
-                .withProperty("mastersmith.target-db.host", "h")
-                .withProperty("mastersmith.target-db.port", "3306")
-                .withProperty("mastersmith.target-db.database", "d")
-                .withProperty("mastersmith.target-db.schema", "d")
-                .withProperty("mastersmith.target-db.username", "u")
-                .withProperty("mastersmith.target-db.password", "p");
-    }
-
-    private static ConditionContext context(MockEnvironment environment) {
-        ConditionContext context = mock(ConditionContext.class);
-        when(context.getEnvironment()).thenReturn(environment);
-        return context;
     }
 }

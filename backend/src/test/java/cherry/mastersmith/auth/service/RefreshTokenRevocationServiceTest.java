@@ -24,13 +24,11 @@ import static org.mockito.Mockito.when;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
-import ch.qos.logback.classic.spi.ILoggingEvent;
 import cherry.mastersmith.auth.repository.RefreshTokenRepository;
 import cherry.mastersmith.auth.testsupport.MutableClock;
 import cherry.mastersmith.common.testsupport.LogEvents;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -55,7 +53,6 @@ class RefreshTokenRevocationServiceTest {
     void setUp() {
         service = new RefreshTokenRevocationService(repository, clock);
         levelBefore = logger.getLevel();
-        logger.setLevel(Level.DEBUG);
     }
 
     @AfterEach
@@ -73,44 +70,6 @@ class RefreshTokenRevocationServiceTest {
         service.revokeAllRefreshTokens(7);
 
         verify(repository, times(1)).revokeAllActiveByUserId(7L, NOW.plus(Duration.ofMinutes(7)));
-    }
-
-    @Test
-    @DisplayName("the number of revoked rows is returned as the result")
-    void returnsCount() {
-        when(repository.revokeAllActiveByUserId(7L, NOW)).thenReturn(100);
-
-        assertThat(service.revokeAllRefreshTokens(7)).isEqualTo(new RevokeAllResult(100));
-    }
-
-    @Test
-    @DisplayName("no active row is still a success with zero")
-    void zeroIsSuccess() {
-        when(repository.revokeAllActiveByUserId(8L, NOW)).thenReturn(0);
-
-        assertThat(service.revokeAllRefreshTokens(8).revoked()).isZero();
-    }
-
-    @Test
-    @DisplayName("the debug log carries only the user id and the count, never a token value or hash")
-    void logsOnlyUserIdAndCount() {
-        when(repository.revokeAllActiveByUserId(7L, NOW)).thenReturn(3);
-
-        try (LogEvents events = LogEvents.capture(RefreshTokenRevocationService.class)) {
-            service.revokeAllRefreshTokens(7);
-
-            List<ILoggingEvent> logged = events.list();
-            assertThat(logged).singleElement().satisfies(event -> {
-                assertThat(event.getLevel()).isEqualTo(Level.DEBUG);
-                assertThat(event.getKeyValuePairs())
-                        .extracting(pair -> pair.key)
-                        .containsExactly("userId", "revoked");
-                assertThat(event.getKeyValuePairs())
-                        .extracting(pair -> pair.value)
-                        .containsExactly(7L, 3);
-                assertThat(event.getFormattedMessage()).doesNotContainIgnoringCase("hash");
-            });
-        }
     }
 
     @Test

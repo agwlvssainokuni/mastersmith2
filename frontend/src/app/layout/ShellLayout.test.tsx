@@ -17,11 +17,7 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-libra
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { useEffect, useLayoutEffect, type ReactNode } from 'react'
-import {
-  useDisplaySettings,
-  type DisplaySettingsValue,
-} from '../display-settings/DisplaySettingsProvider'
+import type { ReactNode } from 'react'
 import { registerAuthHandlers } from '../../shared/api-client/apiClient'
 import { useAdminForbidden } from '../admin-forbidden/AdminForbiddenProvider'
 import type { FeatureRegistration, LoginState, LoginStateProvider } from '../registry/types'
@@ -262,21 +258,6 @@ describe('ShellLayout', () => {
     expect(screen.getByTestId('shell-content')).toBeInTheDocument()
   })
 
-  it('hides the admin section from non-administrators', async () => {
-    renderPlainShell({ loggedIn: true, admin: false })
-    const nav = await screen.findByRole('navigation')
-    expect(within(nav).queryByTestId('sidebar-nav-adm:admin')).not.toBeInTheDocument()
-    expect(within(nav).queryByTestId('sidebar-nav-adm:reports')).not.toBeInTheDocument()
-    expect(within(nav).getByTestId('sidebar-nav-home')).toBeInTheDocument()
-  })
-
-  it('moves to the selected screen when a sidebar item is chosen', async () => {
-    const user = userEvent.setup()
-    renderPlainShell({ loggedIn: true, admin: true })
-    await user.click(await screen.findByTestId('sidebar-nav-adm:reports'))
-    expect(screen.getByTestId('location')).toHaveTextContent('/reports')
-  })
-
   it('leaves a sidebar link clicked with Ctrl, Cmd, Shift or the middle button to the browser', async () => {
     renderPlainShell({ loggedIn: true, admin: true })
     const link = await screen.findByTestId('sidebar-nav-adm:reports')
@@ -328,55 +309,6 @@ describe('ShellLayout', () => {
     })
     expect(await screen.findByRole('button', { name: /山田 花子/ })).toBeInTheDocument()
     expect(screen.queryByText(/hanako@example\.com/)).not.toBeInTheDocument()
-  })
-
-  it('shows the new name right after the preferences are saved', async () => {
-    const captured: { value?: DisplaySettingsValue; effectsFlushed?: boolean } = {}
-    function Capture() {
-      const settings = useDisplaySettings()
-      useLayoutEffect(() => {
-        captured.value = settings
-      })
-      // 描画の後の効果（useEffect）が流れたことの印。
-      useEffect(() => {
-        captured.effectsFlushed = true
-      })
-      return null
-    }
-    renderWithProviders(
-      <ShellLayout>
-        <Capture />
-        {content}
-      </ShellLayout>,
-      {
-        registrations: registrations(() => {}),
-        provider: fakeProvider({
-          loggedIn: true,
-          admin: false,
-          displayName: '山田 花子',
-          preferences: { language: 'ja', theme: 'light', fontSize: 'md' },
-        }),
-      },
-    )
-    await screen.findByRole('button', { name: /山田 花子/ })
-    // 保存の前に、氏名が出た描画の後の効果が流れ終わるのを待つ。LoginStateGate は提供元の答えを待ってから中身を描くため、
-    // DisplaySettingsProvider は氏名と同じ描画で作られ、表示の設定の保存先の購読（useSyncExternalStore）を描画の後の効果で
-    // 始める。負荷が高いと氏名が見えた直後にはまだ購読が始まっておらず、そこで同期の act で保存しても描き直されない
-    // （CI で1回落ちた。DisplaySettingsProvider.test.tsx の waitForEffects と同じ理由と待ち方）。Capture の useEffect は
-    // 同じ描画の効果としてまとめて流れるため、これが流れたことで購読が始まったとみなす。
-    await waitFor(() => expect(captured.effectsFlushed).toBe(true))
-
-    act(() =>
-      captured.value?.applyUserPreferences({
-        displayName: '佐藤 花子',
-        language: 'ja',
-        theme: 'light',
-        fontSize: 'md',
-      }),
-    )
-
-    expect(screen.getByRole('button', { name: /佐藤 花子/ })).toBeInTheDocument()
-    resetDisplayTestState()
   })
 
   describe('user menu items with a path (U7)', () => {
@@ -450,17 +382,6 @@ describe('ShellLayout', () => {
       return user
     }
 
-    it('replaces the content with the forbidden view and keeps the sidebar and the top bar', async () => {
-      const user = await renderReporter(fakeProvider(ADMIN))
-      await user.click(screen.getByTestId('report-403'))
-
-      expect(await screen.findByTestId('admin-forbidden-view')).toBeInTheDocument()
-      expect(screen.queryByTestId('report-403')).not.toBeInTheDocument()
-      expect(screen.getByRole('navigation')).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: /管理者/ })).toBeInTheDocument()
-      resetDisplayTestState()
-    })
-
     it('hides the admin menu after the reread that follows a 403', async () => {
       const login = switchableProvider(ADMIN)
       const refresh = vi.fn(() => {
@@ -477,20 +398,6 @@ describe('ShellLayout', () => {
       )
       expect(refresh).toHaveBeenCalledTimes(1)
       expect(screen.getByTestId('admin-forbidden-view')).toBeInTheDocument()
-      resetDisplayTestState()
-    })
-
-    it('hides the admin menu when a token refresh answers that the user is no longer an admin', async () => {
-      const login = switchableProvider(ADMIN)
-      await renderReporter(login.provider)
-
-      act(() => login.set(MEMBER))
-
-      await waitFor(() =>
-        expect(screen.queryByTestId('sidebar-nav-adm:admin')).not.toBeInTheDocument(),
-      )
-      expect(screen.queryByTestId('sidebar-nav-adm:reports')).not.toBeInTheDocument()
-      expect(screen.getByTestId('sidebar-nav-home')).toBeInTheDocument()
       resetDisplayTestState()
     })
 
@@ -714,33 +621,6 @@ describe('ShellLayout with the business menu (Intent 261004-role-menu U7)', () =
       '業務のメニューを読み込めませんでした',
     )
     expect(screen.queryByTestId('sidebar-toggle-biz:0')).toBeNull()
-  })
-
-  it('calls beforeNavigate of a path item once before moving', async () => {
-    const user = userEvent.setup()
-    const order: string[] = []
-    function Probe() {
-      return <output data-testid="probe" />
-    }
-    const feature: FeatureRegistration = {
-      featureId: 'me',
-      routes: [{ path: '/logout', screen: Probe, layout: 'STANDALONE', access: 'LOGGED_IN' }],
-      userMenuItems: [
-        {
-          id: 'logout',
-          labelKey: 'me.logout',
-          path: '/logout',
-          beforeNavigate: () => order.push(screen.getByTestId('location').textContent ?? ''),
-          order: 100,
-        },
-      ],
-      messages: { ja: { 'me.logout': 'ログアウト' }, en: { 'me.logout': 'Log out' } },
-    }
-    renderShell({ registrations: [feature] })
-    await user.click(await screen.findByRole('button', { name: /管理者/ }))
-    await user.click(screen.getByRole('menuitem', { name: 'ログアウト' }))
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/logout'))
-    expect(order).toEqual(['/'])
   })
 
   it('names the topbar toggle and the user menu trigger in Japanese and in English (FR2.4)', async () => {

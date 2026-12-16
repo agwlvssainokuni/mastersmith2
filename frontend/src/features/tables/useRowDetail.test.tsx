@@ -63,25 +63,6 @@ function render(token: unknown, load: GetRowFn) {
 }
 
 describe('useRowDetail', () => {
-  it('reports missing without a request when the token is not in the store', async () => {
-    const load = vi.fn<GetRowFn>()
-    const { latest } = render('0123456789abcdef0123456789abcdef', load)
-    await waitFor(() => expect(latest.state?.status).toBe('missing'))
-    await act(async () => Promise.resolve())
-    expect(load).not.toHaveBeenCalled()
-  })
-
-  it('reads the row with the key kept in the store', async () => {
-    const token = putRowKey({ code: 'A/1?#' }, SALES.roleId)
-    const load = vi.fn<GetRowFn>(() => Promise.resolve(detail('A/1?#')))
-    const { latest } = render(token, load)
-    await waitFor(() => expect(latest.state?.status).toBe('ready'))
-    expect(load).toHaveBeenCalledWith(SAMPLE_REF, sampleDefinition().definitionId, {
-      code: 'A/1?#',
-    })
-    expect(latest.state?.row?.values.code).toBe('A/1?#')
-  })
-
   it('asks for a definition reload when the answer says the definition changed', async () => {
     const token = putRowKey({ code: 'A01' }, SALES.roleId)
     const { latest, onStale } = render(token, () =>

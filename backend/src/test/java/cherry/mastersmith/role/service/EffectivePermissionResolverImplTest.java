@@ -17,7 +17,6 @@ package cherry.mastersmith.role.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -79,16 +78,6 @@ class EffectivePermissionResolverImplTest {
 
     private static PermissionSettingRow row(String schema, String table, String column, MainPermission main) {
         return new PermissionSettingRow(schema, table, column, main, null, null);
-    }
-
-    @Test
-    @DisplayName(
-            "the effective work role is the stored one while assigned, without reading the group roles of no group")
-    void effectiveWorkRole() {
-        assertThat(resolver.effectiveWorkRole(USER)).contains(new WorkRoleRef(9L, "総務"));
-
-        verify(assignments, never()).findRolesOfGroups(any());
-        assertThat(recording.definitions()).singleElement().matches(definition -> definition.isReadOnly());
     }
 
     @Test

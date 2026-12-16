@@ -22,7 +22,6 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -38,7 +37,6 @@ import cherry.mastersmith.auth.domain.AuthenticationEventType;
 import cherry.mastersmith.auth.domain.ClientInfo;
 import cherry.mastersmith.auth.domain.LoginAttemptState;
 import cherry.mastersmith.auth.domain.LoginFailureReason;
-import cherry.mastersmith.auth.domain.RefreshToken;
 import cherry.mastersmith.auth.repository.LoginAttemptStateRepository;
 import cherry.mastersmith.auth.repository.RefreshTokenRepository;
 import cherry.mastersmith.auth.testsupport.TestSigningKeyEnvironmentPostProcessor;
@@ -61,7 +59,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InOrder;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DuplicateKeyException;
@@ -137,36 +134,6 @@ class LoginServiceTest {
     }
 
     @Test
-    @DisplayName("success resets failures, issues two tokens and publishes LOGIN_SUCCEEDED")
-    void success() {
-        givenVerification(USER, true);
-        givenState(3, null);
-
-        IssuedTokens tokens = service.login(new LoginCommand("user@example.com", new Password("パスワード")), CLIENT);
-
-        verify(attempts).update(7, 0, null);
-        assertThat(tokens.accessToken().expiresAt()).isEqualTo(NOW.plus(Duration.ofMinutes(5)));
-        assertThat(tokens.refreshToken().value()).hasSize(43);
-        assertThat(tokens.user()).isEqualTo(USER);
-        ArgumentCaptor<RefreshToken> saved = ArgumentCaptor.forClass(RefreshToken.class);
-        verify(refreshTokens).save(saved.capture());
-        assertThat(saved.getValue().getExpiresAt()).isEqualTo(NOW.plus(Duration.ofHours(24)));
-        assertThat(event().eventType()).isEqualTo(AuthenticationEventType.LOGIN_SUCCEEDED);
-    }
-
-    @Test
-    @DisplayName("a wrong password counts one failure and publishes PASSWORD_MISMATCH")
-    void mismatch() {
-        givenVerification(USER, false);
-        givenState(1, null);
-
-        assertThat(fail().getProblemType()).isEqualTo(AuthProblemTypes.AUTHENTICATION_FAILED);
-        verify(attempts).update(7, 2, null);
-        assertThat(event().failureReason()).isEqualTo(LoginFailureReason.PASSWORD_MISMATCH);
-        verify(refreshTokens, never()).save(any());
-    }
-
-    @Test
     @DisplayName("the failure that reaches the threshold locks and logs only the user id at INFO")
     void locks() {
         givenVerification(USER, false);
@@ -180,108 +147,6 @@ class LoginServiceTest {
             });
         }
         verify(attempts).update(7, 5, NOW.plus(Duration.ofMinutes(30)));
-    }
-
-    @Test
-    @DisplayName("while locked a matching password is rejected and the same values are written once")
-    void locked() {
-        givenVerification(USER, true);
-        Instant until = NOW.plusSeconds(60);
-        givenState(5, until);
-
-        fail();
-
-        verify(attempts, times(1)).update(7, 5, until);
-        assertThat(event().failureReason()).isEqualTo(LoginFailureReason.ACCOUNT_LOCKED);
-    }
-
-    @Test
-    @DisplayName("after the unlock time the attempt is judged from zero")
-    void afterUnlock() {
-        givenVerification(USER, false);
-        givenState(5, NOW);
-
-        fail();
-
-        verify(attempts).update(7, 1, null);
-    }
-
-    @Test
-    @DisplayName("an unknown email reads and writes a dummy row and publishes USER_NOT_FOUND")
-    void unknownUser() {
-        givenVerification(null, false);
-        when(attempts.lockDummyForUpdate()).thenReturn(new LoginAttemptState(-3, 0, null));
-
-        fail();
-
-        verify(attempts).lockDummyForUpdate();
-        verify(attempts).update(-3, 0, null);
-        verify(attempts, never()).lockForUpdate(anyLong());
-        AuthenticationEvent event = event();
-        assertThat(event.failureReason()).isEqualTo(LoginFailureReason.USER_NOT_FOUND);
-        assertThat(event.userId()).isNull();
-    }
-
-    @Test
-    @DisplayName("events carry the time, email, client address, user agent and trace id")
-    void eventFields() {
-        givenVerification(USER, false);
-        givenState(0, null);
-
-        fail();
-
-        assertThat(event())
-                .isEqualTo(new AuthenticationEvent(
-                        AuthenticationEventType.LOGIN_FAILED,
-                        NOW,
-                        "user@example.com",
-                        7L,
-                        LoginFailureReason.PASSWORD_MISMATCH,
-                        "192.0.2.1",
-                        "テスト用のブラウザ",
-                        "trace-1"));
-    }
-
-    @Test
-    @DisplayName("the failure exception is the same regardless of the reason")
-    void sameFailure() {
-        givenVerification(null, false);
-        when(attempts.lockDummyForUpdate()).thenReturn(new LoginAttemptState(-1, 0, null));
-        BusinessException notFound = fail();
-
-        givenVerification(USER, false);
-        givenState(0, null);
-        BusinessException mismatch = fail();
-
-        assertThat(notFound.getProblemType()).isEqualTo(mismatch.getProblemType());
-        assertThat(notFound.getDetail()).isNull();
-        assertThat(mismatch.getDetail()).isNull();
-    }
-
-    @Test
-    @DisplayName("a missing lock row is created in its own transaction and the login is decided again")
-    void createsMissingRow() {
-        givenVerification(USER, true);
-        when(attempts.lockForUpdate(7))
-                .thenReturn(Optional.empty())
-                .thenReturn(Optional.of(new LoginAttemptState(7, 0, null)));
-
-        IssuedTokens tokens = service.login(new LoginCommand("user@example.com", new Password("パスワード")), CLIENT);
-
-        assertThat(tokens.user()).isEqualTo(USER);
-        InOrder order = inOrder(transactionManager, attempts);
-        order.verify(transactionManager).getTransaction(any());
-        order.verify(attempts).lockForUpdate(7);
-        order.verify(transactionManager).commit(any());
-        order.verify(transactionManager).getTransaction(any());
-        order.verify(attempts).createIfAbsent(7);
-        order.verify(transactionManager).commit(any());
-        order.verify(transactionManager).getTransaction(any());
-        order.verify(attempts).lockForUpdate(7);
-        order.verify(attempts).update(7, 0, null);
-        order.verify(transactionManager).commit(any());
-        verify(attempts, times(1)).update(anyLong(), anyInt(), any());
-        assertThat(event().eventType()).isEqualTo(AuthenticationEventType.LOGIN_SUCCEEDED);
     }
 
     @Test
@@ -309,24 +174,6 @@ class LoginServiceTest {
         }
         verify(attempts).update(7, 0, null);
         assertThat(event().eventType()).isEqualTo(AuthenticationEventType.LOGIN_SUCCEEDED);
-    }
-
-    @Test
-    @DisplayName("a wrong password for a user without a row counts as the first failure")
-    void missingRowFirstFailure() {
-        givenVerification(USER, false);
-        when(attempts.lockForUpdate(7))
-                .thenReturn(Optional.empty())
-                .thenReturn(Optional.of(new LoginAttemptState(7, 0, null)));
-
-        assertThat(fail().getProblemType()).isEqualTo(AuthProblemTypes.AUTHENTICATION_FAILED);
-
-        verify(attempts).createIfAbsent(7);
-        verify(attempts, times(1)).update(7, 1, null);
-        AuthenticationEvent event = event();
-        assertThat(event.eventType()).isEqualTo(AuthenticationEventType.LOGIN_FAILED);
-        assertThat(event.failureReason()).isEqualTo(LoginFailureReason.PASSWORD_MISMATCH);
-        verify(refreshTokens, never()).save(any());
     }
 
     @Test
@@ -396,51 +243,6 @@ class LoginServiceTest {
 
         verify(attempts, times(1)).update(anyLong(), anyInt(), any());
         verify(attempts).update(7, suspendedCase.failures(), suspendedCase.lockedUntil());
-    }
-
-    @Test
-    @DisplayName("a suspended user without a lock row gets the row created and is then rejected with one write")
-    void suspendedWithoutRow() {
-        givenVerification(SUSPENDED, true);
-        when(attempts.lockForUpdate(7))
-                .thenReturn(Optional.empty())
-                .thenReturn(Optional.of(new LoginAttemptState(7, 0, null)));
-
-        assertSuspendedFailure(fail());
-
-        InOrder order = inOrder(attempts);
-        order.verify(attempts).lockForUpdate(7);
-        order.verify(attempts).createIfAbsent(7);
-        order.verify(attempts).lockForUpdate(7);
-        order.verify(attempts).update(7, 0, null);
-        verify(attempts, times(1)).update(anyLong(), anyInt(), any());
-    }
-
-    @Test
-    @DisplayName("after the suspension is lifted the failures are counted on from the value before the suspension")
-    void countsOnAfterResume() {
-        givenVerification(USER, false);
-        givenState(4, null);
-
-        assertThat(fail().getProblemType()).isEqualTo(AuthProblemTypes.AUTHENTICATION_FAILED);
-
-        verify(attempts).update(7, 5, NOW.plus(Duration.ofMinutes(30)));
-        assertThat(event().failureReason()).isEqualTo(LoginFailureReason.PASSWORD_MISMATCH);
-    }
-
-    @Test
-    @DisplayName("the waiting point is passed once right after locking a real user's row (U3 B4, BR3.6)")
-    void barrierAfterRealUserLock() {
-        givenVerification(USER, false);
-        givenState(1, null);
-
-        fail();
-
-        InOrder order = inOrder(attempts, barrier);
-        order.verify(attempts).lockForUpdate(7);
-        order.verify(barrier).afterLock(7);
-        order.verify(attempts).update(7, 2, null);
-        verify(barrier, times(1)).afterLock(anyLong());
     }
 
     @Test

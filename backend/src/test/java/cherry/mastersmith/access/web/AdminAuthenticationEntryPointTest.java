@@ -16,15 +16,10 @@
 package cherry.mastersmith.access.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import cherry.mastersmith.access.domain.AccessDeniedReason;
@@ -43,10 +38,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.AuthenticationException;
 
 class AdminAuthenticationEntryPointTest {
@@ -94,70 +87,6 @@ class AdminAuthenticationEntryPointTest {
         assertThat(event.sourceIp()).isEqualTo("198.51.100.7");
         assertThat(event.traceId()).isEqualTo("0123456789abcdef0123456789abcdef");
         assertThat(event.enteredEmail()).isNull();
-    }
-
-    @Test
-    @DisplayName("an expired token on an admin-only path publishes no event")
-    void expiredTokenPublishesNoEvent() throws IOException {
-        entryPoint.commence(
-                request("/api/admin/check"),
-                response,
-                new TokenAuthenticationException(TokenFailureReason.TOKEN_EXPIRED));
-
-        verify(eventPublisher, never()).publish(any());
-    }
-
-    @Test
-    @DisplayName("a path that is not admin only publishes no event")
-    void otherPathPublishesNoEvent() throws IOException {
-        entryPoint.commence(
-                request("/api/test-fixture/number"),
-                response,
-                new TokenAuthenticationException(TokenFailureReason.TOKEN_INVALID));
-
-        verify(eventPublisher, never()).publish(any());
-        verifyNoInteractions(clientInfoResolver);
-    }
-
-    @Test
-    @DisplayName("an exception that is not a token failure is recorded as a missing token")
-    void otherExceptionIsMissingToken() throws IOException {
-        AdminAccessDeniedEvent event =
-                commenceAndCaptureEvent("/api/admin", new InsufficientAuthenticationException("認証が足りない"));
-
-        assertThat(event.failureReason()).isEqualTo(AccessDeniedReason.TOKEN_MISSING);
-        assertThat(event.requestPath()).isEqualTo("/api/admin");
-    }
-
-    @Test
-    @DisplayName("the response body and the debug log are left to the entry point of U2")
-    void responseIsDelegated() throws IOException {
-        MockHttpServletRequest request = request("/api/admin/check");
-        AuthenticationException exception = new TokenAuthenticationException(TokenFailureReason.TOKEN_MALFORMED);
-
-        entryPoint.commence(request, response, exception);
-
-        verify(delegate, times(1)).commence(eq(request), eq(response), eq(exception));
-        assertThat(response.getContentAsString()).isEmpty();
-    }
-
-    @Test
-    @DisplayName("the response is still written when a listener of the event fails")
-    void responseIsWrittenEvenWhenAListenerFails() throws IOException {
-        ApplicationEventPublisher failing = mock(ApplicationEventPublisher.class);
-        doThrow(new IllegalStateException("受け取り側の失敗")).when(failing).publishEvent(any(Object.class));
-        AdminAuthenticationEntryPoint realPublisherEntryPoint = new AdminAuthenticationEntryPoint(
-                delegate,
-                new AccessDeniedEventPublisher(failing),
-                clientInfoResolver,
-                Clock.fixed(NOW, ZoneOffset.UTC));
-        MockHttpServletRequest request = request("/api/admin/check");
-        AuthenticationException exception = new TokenAuthenticationException(TokenFailureReason.TOKEN_INVALID);
-
-        assertThatCode(() -> realPublisherEntryPoint.commence(request, response, exception))
-                .doesNotThrowAnyException();
-
-        verify(delegate, times(1)).commence(eq(request), eq(response), eq(exception));
     }
 
     @Test

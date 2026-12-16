@@ -30,7 +30,6 @@ import cherry.mastersmith.targetdb.domain.TargetWriteSession;
 import cherry.mastersmith.targetdb.domain.TargetWriteStage;
 import cherry.mastersmith.targetdb.domain.WriteStep;
 import com.zaxxer.hikari.HikariDataSource;
-import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -45,7 +44,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionSystemException;
@@ -63,9 +61,6 @@ class JdbcTargetWriteAccessTest {
     private static final String VALUE_IN_MESSAGE = "値-" + TestDatabase.randomSecret();
 
     private HikariDataSource dataSource;
-
-    @TempDir
-    Path tempDir;
 
     @BeforeEach
     void setUp() throws SQLException {
@@ -160,19 +155,6 @@ class JdbcTargetWriteAccessTest {
     }
 
     @Test
-    @DisplayName("a rollback answer rolls back and returns the result")
-    void rollback() throws SQLException {
-        TargetWriteOutcome<String> outcome = access(new DataSourceTransactionManager(dataSource))
-                .withWrite(session -> {
-                    insert(session, 1);
-                    return new WriteStep.Rollback<>("当たった行が 0");
-                });
-
-        assertThat(outcome).isEqualTo(new TargetWriteOutcome.Done<>("当たった行が 0"));
-        assertThat(countFromAnotherConnection()).isZero();
-    }
-
-    @Test
     @DisplayName("an inspect answer goes back to the savepoint, inspects on the same connection, then rolls back all")
     void rollbackToSavepointThenInspect() throws SQLException {
         AtomicReference<Connection> writing = new AtomicReference<>();
@@ -262,26 +244,6 @@ class JdbcTargetWriteAccessTest {
         assertThat(access.product()).isEmpty();
         assertThat(access(new DataSourceTransactionManager(dataSource)).product())
                 .contains(DatabaseProduct.POSTGRESQL);
-    }
-
-    @Test
-    @DisplayName("a connection that cannot be borrowed answers unavailable without calling the work")
-    void borrowFailure() {
-        try (HikariDataSource unreachable = new HikariDataSource()) {
-            unreachable.setJdbcUrl("jdbc:h2:file:" + tempDir.resolve("none") + ";IFEXISTS=TRUE");
-            unreachable.setConnectionTimeout(250);
-            unreachable.setInitializationFailTimeout(-1);
-            AtomicBoolean called = new AtomicBoolean();
-
-            TargetWriteOutcome<String> outcome = access(unreachable, new DataSourceTransactionManager(unreachable))
-                    .withWrite(session -> {
-                        called.set(true);
-                        return new WriteStep.Commit<>("x");
-                    });
-
-            assertThat(outcome).isInstanceOf(TargetWriteOutcome.Unavailable.class);
-            assertThat(called).isFalse();
-        }
     }
 
     @Test

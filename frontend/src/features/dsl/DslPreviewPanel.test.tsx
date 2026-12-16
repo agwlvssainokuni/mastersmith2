@@ -137,19 +137,6 @@ describe('DslPreviewPanel', () => {
     expect(screen.getByTestId('dsl-preview-missing-count')).toHaveTextContent('3件')
   })
 
-  it('downloads, discards and applies the shown preview', async () => {
-    const user = userEvent.setup()
-    const { props } = renderPanel()
-
-    await user.click(screen.getByRole('button', { name: 'ダウンロード' }))
-    await user.click(screen.getByRole('button', { name: '破棄する' }))
-    await user.click(screen.getByRole('button', { name: '適用する' }))
-
-    expect(props.onDownload).toHaveBeenCalledTimes(1)
-    expect(props.onDiscard).toHaveBeenCalledTimes(1)
-    expect(props.onApply).toHaveBeenCalledWith('preview-1')
-  })
-
   it('disables discard and apply while busy but keeps the download', () => {
     renderPanel({ busy: true, applying: true })
 
@@ -173,14 +160,6 @@ describe('DslPreviewPanel', () => {
     expect(props.onGoToSubmit).toHaveBeenCalledTimes(1)
   })
 
-  it('tells that another administrator discarded the preview', () => {
-    renderPanel({ preview: null, emptyReason: 'discardedByOther' })
-
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
-      'プレビューは別の管理者によって破棄されました',
-    )
-  })
-
   it('shows the rejection by a replaced preview with the focus and a way to the latest', async () => {
     const user = userEvent.setup()
     const { props } = renderPanel({ replacedByOther: true })
@@ -190,17 +169,6 @@ describe('DslPreviewPanel', () => {
     expect(message.closest('[tabindex="-1"]')).toHaveFocus()
     await user.click(screen.getByRole('button', { name: '最新のプレビューを表示する' }))
     expect(props.onShowLatest).toHaveBeenCalledTimes(1)
-  })
-
-  it('shows the loading and the failed states', async () => {
-    const user = userEvent.setup()
-    const loading = renderPanel({ preview: null, loadState: 'loading' })
-    expect(screen.getByTestId('dsl-preview-loading')).toBeInTheDocument()
-    loading.unmount()
-
-    const { props } = renderPanel({ preview: null, loadState: 'failed' })
-    await user.click(screen.getByRole('button', { name: 'もう一度読み込む' }))
-    expect(props.onRetry).toHaveBeenCalledTimes(1)
   })
 
   it('keeps server text that looks like HTML as text', () => {

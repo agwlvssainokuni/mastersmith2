@@ -34,7 +34,6 @@ import cherry.mastersmith.group.domain.GroupAuditDetail;
 import cherry.mastersmith.group.domain.GroupAuditEvent;
 import cherry.mastersmith.group.domain.GroupAuditFailure;
 import cherry.mastersmith.group.domain.GroupMember;
-import cherry.mastersmith.group.domain.GroupNameValidation;
 import cherry.mastersmith.group.domain.GroupOperation;
 import cherry.mastersmith.group.domain.GroupRejection;
 import cherry.mastersmith.group.repository.GroupMemberCount;
@@ -152,20 +151,6 @@ class GroupAdminServiceTest {
     }
 
     @Test
-    @DisplayName("an invalid name is refused before any transaction, store call or event")
-    void invalidNames() {
-        assertThat(service.create(ACTOR, ORIGIN, " 　 "))
-                .isEqualTo(new GroupCreateResult.Invalid(GroupNameValidation.Reason.INVALID_BLANK));
-        assertThat(service.rename(ACTOR, ORIGIN, GROUP, "a".repeat(65)))
-                .isEqualTo(new GroupChangeResult.Invalid(GroupNameValidation.Reason.INVALID_TOO_LONG));
-        assertThat(service.rename(ACTOR, ORIGIN, GROUP, "営業\n部"))
-                .isEqualTo(new GroupChangeResult.Invalid(GroupNameValidation.Reason.INVALID_CONTROL_CHARACTER));
-
-        assertThat(recording.definitions()).isEmpty();
-        verifyNoInteractions(store, publisher, barrier);
-    }
-
-    @Test
     @DisplayName("a creation checks the key, waits at the check and write points, writes and commits one success event")
     void createSucceeds() {
         Group created = group(GROUP, "営業部");
@@ -186,59 +171,6 @@ class GroupAdminServiceTest {
         assertThat(publishedAt).containsExactly("rollbacks=0,commits=0");
         assertThat(recording.commits()).isEqualTo(1);
         assertThat(recording.rollbackOnlyMarks()).isZero();
-    }
-
-    @Test
-    @DisplayName(
-            "a creation whose key exists, or that hits the unique violation, is a duplicate audited after rollback")
-    void createDuplicate() {
-        when(groups.findIdByNameKey("sales")).thenReturn(Optional.of(5L));
-
-        assertThat(service.create(ACTOR, ORIGIN, "Sales"))
-                .isEqualTo(new GroupCreateResult.Rejected(GroupRejection.NAME_DUPLICATE));
-        verify(store, never()).insertGroup(any(), any());
-        failurePublishedAfterRollback();
-        assertThat(onlyEvent())
-                .isEqualTo(GroupAuditEvent.failed(
-                        GroupOperation.CREATE,
-                        ACTOR,
-                        null,
-                        null,
-                        GroupAuditFailure.GROUP_NAME_DUPLICATE,
-                        new GroupAuditDetail.Name("Sales"),
-                        NOW,
-                        ORIGIN));
-
-        GroupAdminServiceTest violated = new GroupAdminServiceTest();
-        when(violated.groups.findIdByNameKey("sales")).thenReturn(Optional.empty());
-        when(violated.store.insertGroup(any(), any())).thenReturn(new StoreOutcome.NameTaken<>());
-        assertThat(violated.service.create(ACTOR, ORIGIN, "Sales"))
-                .isEqualTo(new GroupCreateResult.Rejected(GroupRejection.NAME_DUPLICATE));
-        violated.failurePublishedAfterRollback();
-        assertThat(violated.onlyEvent().failure()).isEqualTo(GroupAuditFailure.GROUP_NAME_DUPLICATE);
-        assertThat(violated.onlyEvent().targetGroupId()).isNull();
-        verify(violated.barrier, never()).afterWrite(any(), any());
-    }
-
-    @Test
-    @DisplayName("a wait timeout is Busy: rolled back, no event and no write point")
-    void busyHasNoEvent() {
-        when(groups.findIdByNameKey(any())).thenReturn(Optional.empty());
-        when(store.insertGroup(any(), any())).thenReturn(new StoreOutcome.Busy<>(GroupStore.GROUP_NAME_KEY));
-        when(store.lockGroup(GROUP)).thenReturn(new StoreOutcome.Busy<>(GroupStore.GROUP_ROW));
-
-        assertThat(service.create(ACTOR, ORIGIN, "営業部")).isEqualTo(new GroupCreateResult.Busy());
-        assertThat(service.rename(ACTOR, ORIGIN, GROUP, "総務部")).isEqualTo(new GroupChangeResult.Busy());
-        assertThat(service.delete(ACTOR, ORIGIN, GROUP)).isEqualTo(new GroupChangeResult.Busy());
-        assertThat(service.addMember(ACTOR, ORIGIN, GROUP, USER)).isEqualTo(new GroupChangeResult.Busy());
-        assertThat(service.removeMember(ACTOR, ORIGIN, GROUP, USER)).isEqualTo(new GroupChangeResult.Busy());
-
-        assertThat(events).isEmpty();
-        assertThat(recording.rollbackOnlyMarks()).isEqualTo(5);
-        assertThat(recording.rollbacks()).isEqualTo(5);
-        assertThat(recording.commits()).isZero();
-        verify(barrier, never()).afterLock(any(), anyLong());
-        verify(barrier, never()).afterWrite(any(), any());
     }
 
     @Test
@@ -288,20 +220,6 @@ class GroupAdminServiceTest {
         order.verify(caseOnly.barrier).afterWrite(GroupOperation.RENAME, "sales");
         assertThat(caseOnly.onlyEvent().detail()).isEqualTo(new GroupAuditDetail.Rename("Sales", "SALES"));
         assertThat(caseOnly.onlyEvent().succeeded()).isTrue();
-    }
-
-    @Test
-    @DisplayName("a rename that hits the unique violation is a duplicate with the before and requested names")
-    void renameViolation() {
-        locked("Sales");
-        when(groups.findIdByNameKey("総務部")).thenReturn(Optional.empty());
-        when(store.renameGroup(any(), any(), any())).thenReturn(new StoreOutcome.NameTaken<>());
-
-        assertThat(service.rename(ACTOR, ORIGIN, GROUP, "総務部"))
-                .isEqualTo(new GroupChangeResult.Rejected(GroupRejection.NAME_DUPLICATE));
-        failurePublishedAfterRollback();
-        assertThat(onlyEvent().detail()).isEqualTo(new GroupAuditDetail.Rename("Sales", "総務部"));
-        assertThat(onlyEvent().targetGroupId()).isEqualTo(GROUP);
     }
 
     @Test

@@ -46,7 +46,7 @@ public final class CountingResolver implements EffectivePermissionResolver {
 
     private final Map<PermissionTarget, PermissionValues> settings = new HashMap<>();
 
-    private WorkRoleRef workRole = new WorkRoleRef(1L, "作業ロール");
+    private final WorkRoleRef workRole = new WorkRoleRef(1L, "作業ロール");
 
     private RuntimeException failure;
 
@@ -69,17 +69,6 @@ public final class CountingResolver implements EffectivePermissionResolver {
      */
     public CountingResolver table(String schemaName, String tableName, MainPermission main) {
         settings.put(PermissionTarget.table(schemaName, tableName), new PermissionValues(main, null, null));
-        return this;
-    }
-
-    /**
-     * 作業ロールを無しにする（写しはすべて NONE）。
-     *
-     * @return この替え物
-     */
-    public CountingResolver withoutWorkRole() {
-        workRole = null;
-        settings.clear();
         return this;
     }
 

@@ -21,7 +21,6 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
-import type { Preferences } from './preferencesApi'
 import { PreferencesForm, type PreferencesFormProps } from './PreferencesForm'
 import { NAMED_PREFERENCES } from './testing/fixtures'
 import { renderPreferencesPart } from './testing/renderPreferences'
@@ -126,18 +125,6 @@ describe('PreferencesForm', () => {
     ).toBeInTheDocument()
   })
 
-  it('enables Revert only when changed and not saving', async () => {
-    const user = userEvent.setup()
-    const { unmount } = renderForm()
-    expect(await screen.findByRole('button', { name: '元に戻す' })).toBeDisabled()
-    unmount()
-    const { props: all } = renderForm({ dirty: true })
-    const revert = await screen.findByRole('button', { name: '元に戻す' })
-    expect(revert).toBeEnabled()
-    await user.click(revert)
-    expect(all.reset).toHaveBeenCalledTimes(1)
-  })
-
   it('shows the saving state without disabling the save button or the radios', async () => {
     const user = userEvent.setup()
     const { props: all } = renderForm({ dirty: true, saving: true })
@@ -155,14 +142,6 @@ describe('PreferencesForm', () => {
     expect(all.save).not.toHaveBeenCalled()
   })
 
-  it('submits with the save button and with Enter in the name field', async () => {
-    const user = userEvent.setup()
-    const { props: all } = renderForm()
-    await user.click(await screen.findByRole('button', { name: '保存する' }))
-    await user.type(screen.getByTestId('preferences-display-name-input'), '{Enter}')
-    expect(all.save).toHaveBeenCalledTimes(2)
-  })
-
   it('shows one alert with a localized close button', async () => {
     const user = userEvent.setup()
     const { props: all } = renderForm({ alert: 'preferences.save.failed' }, ['en-US'])
@@ -170,12 +149,6 @@ describe('PreferencesForm', () => {
     expect(alert).toHaveTextContent('The preferences could not be saved. Please try again later.')
     await user.click(screen.getByRole('button', { name: 'Close' }))
     expect(all.dismissAlert).toHaveBeenCalledTimes(1)
-  })
-
-  it('moves the focus to the chosen radio of a group when asked', async () => {
-    const form: Preferences = { ...NAMED_PREFERENCES, fontSize: 'lg' }
-    renderForm({ form, focusRequest: { target: 'fontSize', seq: 1 } })
-    expect(await screen.findByRole('radio', { name: '大' })).toHaveFocus()
   })
 
   it('has no accessibility violations with errors and an alert', async () => {

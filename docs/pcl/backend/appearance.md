@@ -8,7 +8,6 @@
 |---|---|
 | `appearance/config/AppearancePropertiesTest.java` | Unit |
 | `appearance/service/AppearanceResolverTest.java` | Unit・Prop |
-| `appearance/service/AppearanceServiceTest.java` | Unit |
 | `appearance/web/AppearanceApiIT.java` | IT |
 | `appearance/web/AppearanceSecurityContributorTest.java` | Unit |
 | `appearance/web/AppearanceStartupIT.java` | IT |
@@ -21,7 +20,7 @@
 1. AppearanceProperties（見た目の設定の値の結び付け）（5 列）
 2. AppearanceResolver（空・許される値）（20 列）
 3. AppearanceResolver（許されない値・ロケール・名前と既定）（18 列）
-4. AppearanceService・起動したアプリ（見た目の設定の起動時の解決と警告のログ）（11 列）
+4. AppearanceService・起動したアプリ（見た目の設定の起動時の解決と警告のログ）（4 列）
 5. GET /api/appearance（公開の範囲・応答・ヘッダー・監査・接続）（19 列）
 6. AppearanceSecurityContributor（公開の決まりの順）（2 列）
 
@@ -33,6 +32,7 @@
 - いちばんはっきりしたもの: 許されない値（red と mono）で既定に戻り項目ごとに1回警告することを、`AppearanceServiceTest#twoDisallowedValuesWarnTwice`・`#resolvesOnlyOnce`・`AppearanceStartupIT#disallowedValuesWarnOncePerItem` の3つが確かめる。単体の2つは同じ層で、`#resolvesOnlyOnce` が `#twoDisallowedValuesWarnTwice` の件数の確かめを含む（キーと値の中身だけが違う）。
 - 値の判定は `AppearanceResolverTest` の値の表（空・大文字と小文字の揺れ・許されない値）が、同じクラスの性質ベースのテスト3本に包まれる。性質ベースのテストは消す候補にしないため、値の表の列が消す候補（例の明示の役があるため弱い）。
 - `AppearanceServiceTest#defaultsWithoutSetting`（null）と `#blankValuesDoNotWarn`（空白）は、`AppearanceResolverTest#missingOrBlankTakesDefault` の同じ値と同じ結果を、警告のログまで含めて見る（層は同じ単体、対象のクラスが違う）。
+- 3巡目 層の重なりで、`AppearanceServiceTest`（表「AppearanceService・起動したアプリ」の 7 列。上の「いちばんはっきりしたもの」の単体の2つと、`#defaultsWithoutSetting`・`#blankValuesDoNotWarn` を含む）をクラスごと消し、同じ設定と警告を確かめる `AppearanceStartupIT` の4件と `AppearanceApiIT#anonymousGetReturnsTheDefaults` に任せた（その表の変換メモ）。今は 6 枚の表・68 列（前は 75 列）。値の判定は `AppearanceResolverTest` に残る。
 - `AppearanceApiIT#anonymousAnswerCarriesTheCommonHeaders` は `ExposureIT.SecurityHeaders`（config.md。段4で、もとの `SecurityHeadersIT` を組にまとめた）と同じヘッダーの組を、別の道で見る（道ごとの確かめのため重複は弱い）。2巡目 段3で消した（ヘッダーは道によらず付き、Cache-Control の道の判定は同じ `/api` の枝のため、残す側に含まれる）。`#healthStaysUnchanged` は `HealthEndpointIT#upWithoutDetails`（common.md）と同じ IN・OU の組（段3で消した）。
 
 ## 表
@@ -176,46 +176,30 @@
 ### AppearanceService・起動したアプリ（見た目の設定の起動時の解決と警告のログ）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 部品を直接作る | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
-| IN | IN-1.2 | └ アプリを起動し、GET /api/appearance を呼ぶ |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[設定の値（ブランドカラー・字体）]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 両方無い | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 両方空 |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.3 | └ 両方空白 |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.4 | └ 前後に空白のある許される値と、大文字の許される値 |  | ◯ |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.5 | └ 両方許されない（漏れの目印つき） |  |  | ◯ |  | ◯ |  |  |  | ◯ |  |  |
-| IN | IN-2.6 | └ 両方許されない（red・mono） |  |  |  |  |  | ◯ |  | ◯ |  |  |  |
-| IN | IN-2.7 | └ ブランドカラーだけ許されない |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-3 | **[呼び方]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ current() を何度も呼ぶ・要求を何度も送る |  |  |  |  |  | ◯ |  | ◯ |  |  |  |
-| OU | OU-1 | **[解決の結果・応答]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ blue と sans | ◯ |  | ◯ |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.2 | └ green と serif |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ blue と serif |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 毎回同じインスタンス |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.5 | └ 200 で本文が brandColor・fontFamily の2つだけ、blue と sans |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.6 | └ 200 で blue と sans |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.7 | └ 200 で本文が2つだけ、green と serif |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1.8 | └ 応答の本文に設定した値が出ない |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
-| OU | OU-2 | **[警告のログ]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 警告しない | ◯ | ◯ |  |  |  |  | ◯ |  |  | ◯ | ◯ |
-| OU | OU-2.2 | └ 項目ごとに1回（2回）で、キーと値が設定の名前・既定・許される値の並びだけ |  |  | ◯ |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.3 | └ 許されない項目だけ1回 |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ スタックトレース・引数が無く、設定した値を含まない |  |  |  |  | ◯ |  |  | ◯ |  |  |  |
-| OU | OU-2.5 | └ 2回の後、呼んでも要求しても増えない |  |  |  |  |  | ◯ |  | ◯ |  |  |  |
-| OU | OU-2.6 | └ ログの全体に設定した値が出ない |  |  |  |  |  |  |  |  | ◯ |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C08 | C09 | C10 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[層]** |  |  |  |  |
+| IN | IN-1.2 | └ アプリを起動し、GET /api/appearance を呼ぶ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[設定の値（ブランドカラー・字体）]** |  |  |  |  |
+| IN | IN-2.2 | └ 両方空 |  |  | ◯ |  |
+| IN | IN-2.4 | └ 前後に空白のある許される値と、大文字の許される値 |  |  |  | ◯ |
+| IN | IN-2.5 | └ 両方許されない（漏れの目印つき） |  | ◯ |  |  |
+| IN | IN-2.6 | └ 両方許されない（red・mono） | ◯ |  |  |  |
+| IN | IN-3 | **[呼び方]** |  |  |  |  |
+| IN | IN-3.1 | └ current() を何度も呼ぶ・要求を何度も送る | ◯ |  |  |  |
+| OU | OU-1 | **[解決の結果・応答]** |  |  |  |  |
+| OU | OU-1.5 | └ 200 で本文が brandColor・fontFamily の2つだけ、blue と sans | ◯ |  |  |  |
+| OU | OU-1.6 | └ 200 で blue と sans |  |  | ◯ |  |
+| OU | OU-1.7 | └ 200 で本文が2つだけ、green と serif |  |  |  | ◯ |
+| OU | OU-1.8 | └ 応答の本文に設定した値が出ない | ◯ | ◯ |  |  |
+| OU | OU-2 | **[警告のログ]** |  |  |  |  |
+| OU | OU-2.1 | └ 警告しない |  |  | ◯ | ◯ |
+| OU | OU-2.2 | └ 項目ごとに1回（2回）で、キーと値が設定の名前・既定・許される値の並びだけ | ◯ |  |  |  |
+| OU | OU-2.4 | └ スタックトレース・引数が無く、設定した値を含まない | ◯ |  |  |  |
+| OU | OU-2.5 | └ 2回の後、呼んでも要求しても増えない | ◯ |  |  |  |
+| OU | OU-2.6 | └ ログの全体に設定した値が出ない |  | ◯ |  |  |
 
 #### 2. 列とテストの対応表
-- C01: `AppearanceServiceTest#defaultsWithoutSetting` [Unit]
-- C02: `AppearanceServiceTest#allowedValuesAreTaken` [Unit]
-- C03: `AppearanceServiceTest#twoDisallowedValuesWarnTwice` [Unit]
-- C04: `AppearanceServiceTest#onlyTheDisallowedItemWarns` [Unit]
-- C05: `AppearanceServiceTest#warningRevealsNoConfiguredValue` [Unit]
-- C06: `AppearanceServiceTest#resolvesOnlyOnce` [Unit]
-- C07: `AppearanceServiceTest#blankValuesDoNotWarn` [Unit]
 - C08: `AppearanceStartupIT#disallowedValuesWarnOncePerItem` [IT] — 起動・要求のくり返し・停止の後のログの確かめを1列にした
 - C09: `AppearanceStartupIT#configuredStringsDoNotLeak` [IT]
 - C10: `AppearanceStartupIT#noSettingWarnsNothing` [IT]
@@ -226,6 +210,7 @@
 - 残した（まとめない）: C03 と C05 は同じ入力（漏れの目印つきの許されない値）で、OU だけが違う（同じ層。まとめる候補）。C05 と C09 は設定した値の非表示を単体と IT で見る（秘密の扱いに近い確かめのため、まとめる候補）。 段4の理由: C03 と C05 は同じ入力で別の確認事項を見るテストで、1つのメソッドにすると流れるケースの数が減る。C05 と C09 は層が違い（単体と、起動の引数から JSON のログまでを見る IT）、どちらも他方に含まれない。
 - C01（null）と C10（空）、C02 と C11 は単体と IT で近い組（値の形が少し違う）。IT は起動の引数からの結び付けと応答を見るため価値がある。
 - C01・C07 は `AppearanceResolverTest#missingOrBlankTakesDefault` の null・空白の列と同じ値（ここは警告のログまで見る）。
+- 消した（3巡目 層の重なり）: C01〜C07（`AppearanceServiceTest` の7件。クラスごと）と、それだけが ◯ を持っていた行 IN-1.1・IN-2.1・IN-2.3・IN-2.7・OU-1.1〜1.4・OU-2.3 は、C08〜C11（`AppearanceStartupIT` の4件）と `AppearanceApiIT#anonymousGetReturnsTheDefaults`（表「GET /api/appearance」）に含まれる。C03（許されない値で既定に戻り、項目ごとに1回、キーと値が設定の名前・既定・許される値）・C05（警告にスタックトレースと設定した値が出ない）・C06（くり返しても警告が増えない）は C08・C09、C01（設定が無い）と C07（空白）は C10（空で既定、警告なし）と `AppearanceApiIT#anonymousGetReturnsTheDefaults`（設定なしで blue と sans）、C02（前後の空白・大文字の許される値）は C11 に含まれる。C04（ブランドカラーだけ許されない）は、本体が2つの項目を別々に判定して警告するため、C08（許されない項目は既定と、その項目の名前の警告）と C11（許される項目はそのまま、警告なし）の組み合わせに含まれる。null・空白・前後の空白・大文字の揺れの値の判定そのものは `AppearanceResolverTest`（表「AppearanceResolver」。性質ベースのテストを含む）に残る。
 
 
 ### GET /api/appearance（公開の範囲・応答・ヘッダー・監査・接続）

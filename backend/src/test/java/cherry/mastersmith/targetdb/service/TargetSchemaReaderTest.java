@@ -207,21 +207,6 @@ class TargetSchemaReaderTest {
     }
 
     @Test
-    @DisplayName("authentication, connection and other query failures become CONNECTION_FAILED")
-    void connectionFailures() throws SQLException {
-        doThrow(new SQLTransientConnectionException(
-                        "pool timed out", "28P01", new SQLException("password authentication failed", "28P01")))
-                .when(dataSource)
-                .getConnection();
-        assertThat(reader().readSchema(ReadPurpose.GENERATE))
-                .isEqualTo(TargetSchemaResult.unavailable(UnavailableReason.CONNECTION_FAILED));
-
-        doThrow(new SQLException("refused", "08001")).when(dataSource).getConnection();
-        assertThat(reader().readSchema(ReadPurpose.COMPARE))
-                .isEqualTo(TargetSchemaResult.unavailable(UnavailableReason.CONNECTION_FAILED));
-    }
-
-    @Test
     @DisplayName("a failure in the middle of reading returns no partial copy")
     void failureInTheMiddle() throws SQLException {
         ResultSet empty = mock(ResultSet.class);

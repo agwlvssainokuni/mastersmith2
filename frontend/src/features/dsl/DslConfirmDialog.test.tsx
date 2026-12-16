@@ -134,34 +134,6 @@ describe('DslConfirmDialog', () => {
     }
   })
 
-  it('shows the counts of the differences and of the warnings before applying', async () => {
-    const onConfirm = vi.fn()
-    const { user } = await openWith({ confirm: apply, onConfirm })
-
-    expect(screen.getByTestId('dsl-confirm-diff')).toHaveTextContent(
-      'スキーマ 増えた 1・減った 0・変わった 1テーブル 増えた 1・減った 1・変わった 3カラム 増えた 12・減った 5・変わった 2',
-    )
-    expect(screen.getByTestId('dsl-confirm-warnings')).toHaveTextContent('対象DB との食い違い 2件')
-    await user.click(screen.getByRole('button', { name: '適用する' }))
-    expect(onConfirm).toHaveBeenCalledTimes(1)
-  })
-
-  it('shows the schema count row even when every schema count is 0', async () => {
-    await openWith({
-      confirm: { ...apply, schemas: { added: 0, removed: 0, changed: 0 } } as DslConfirm,
-    })
-
-    expect(screen.getByTestId('dsl-confirm-schema-counts')).toHaveTextContent(
-      'スキーマ 増えた 0・減った 0・変わった 0',
-    )
-  })
-
-  it('tells that there is no warning', async () => {
-    await openWith({ confirm: { ...apply, warningCount: 0 } as DslConfirm })
-
-    expect(screen.getByTestId('dsl-confirm-warnings')).toHaveTextContent('ありません')
-  })
-
   it('shows the discard confirmation with a destructive button', async () => {
     await openWith({
       confirm: { kind: 'discard', preview: previewRef({ by: { userId: '3', email: null } }) },

@@ -33,13 +33,6 @@ describe('StandaloneLayout', () => {
     expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { name: '中身' }))
   })
 
-  it('has no sidebar or topbar', () => {
-    renderLayout()
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
-    expect(screen.queryByRole('banner')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('app-shell')).not.toBeInTheDocument()
-  })
-
   it('has no accessibility violations', async () => {
     const { container } = renderLayout()
     expect(await axe(container)).toHaveNoViolations()

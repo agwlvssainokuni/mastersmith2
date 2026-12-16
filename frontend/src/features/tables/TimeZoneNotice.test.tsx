@@ -35,13 +35,6 @@ describe('TimeZoneNotice', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('shows the browser zone text', async () => {
-    renderNotice({ timeZone: 'America/New_York', source: 'browser' })
-    expect(await screen.findByTestId('tables-time-zone-notice')).toHaveTextContent(
-      '表示のタイムゾーン: ブラウザのタイムゾーン（America/New_York）（プリファレンスで変更）',
-    )
-  })
-
   it('shows the text for a saved zone that cannot be used', async () => {
     renderNotice({ timeZone: 'Asia/Kathmandu', source: 'saved-unresolvable' })
     expect(await screen.findByTestId('tables-time-zone-notice')).toHaveTextContent(

@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { render, screen } from '@testing-library/react'
+import { render } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
@@ -57,11 +57,6 @@ describe('AppIcon', () => {
     expect(
       svg.querySelectorAll('title, desc, script, style, use, image, foreignObject'),
     ).toHaveLength(0)
-  })
-
-  it('is not exposed to the accessibility tree', () => {
-    renderedSvg()
-    expect(screen.queryByRole('img')).not.toBeInTheDocument()
   })
 
   it('draws exactly the paths of public/app-icon.svg', () => {

@@ -36,8 +36,6 @@ const TOKYO: FieldTimeZone = { status: 'ready', timeZone: 'Asia/Tokyo' }
 const NEW_YORK: FieldTimeZone = { status: 'ready', timeZone: 'America/New_York' }
 /** 夏時間の間の今の時刻（New York は -04:00） */
 const SUMMER_NOW = '2026-07-01T00:00:00Z'
-/** 標準時の間の今の時刻（New York は -05:00） */
-const WINTER_NOW = '2026-12-01T00:00:00Z'
 const OVERLAP = { earlier: '-04:00', later: '-05:00' }
 const DANGEROUS = '<img src=x onerror="alert(1)">"\'javascript:'
 
@@ -106,18 +104,6 @@ describe('DateTimeField', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('shows the instant hint with the zone and the current offset, linked to the input', async () => {
-    renderField({ timeZone: NEW_YORK, now: WINTER_NOW })
-    const input = await screen.findByRole('textbox', { name: '受注の時刻' })
-    const hint =
-      'America/New_York (-05:00) で入力。例: 2026-11-02 09:30:15（秒の端数は .123 のように付けられます）'
-    expect(screen.getByText(hint)).toBeInTheDocument()
-    expect(input).toHaveAccessibleDescription(hint)
-    expect(input).toHaveAttribute('type', 'text')
-    expect(input).toHaveAttribute('autocomplete', 'off')
-    expect(input).not.toHaveAttribute('aria-invalid')
-  })
-
   it('shows the local hint without a time zone and stays usable while the zone is unavailable', async () => {
     renderField({ kind: 'local', timeZone: { status: 'error' } })
     const input = await screen.findByRole('textbox', { name: '受注の時刻' })
@@ -139,26 +125,6 @@ describe('DateTimeField', () => {
     expect(loading).toHaveAccessibleDescription('読み込み中')
     // 使えない欄には2択も出さない
     expect(screen.queryByRole('radio')).not.toBeInTheDocument()
-  })
-
-  it('marks the input invalid and shows the error instead of the hint', async () => {
-    renderField({ error: '日時を YYYY-MM-DD HH:mm:ss の形で入れてください' })
-    const input = await screen.findByRole('textbox', { name: '受注の時刻' })
-    expect(input).toHaveAttribute('aria-invalid', 'true')
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      '日時を YYYY-MM-DD HH:mm:ss の形で入れてください',
-    )
-    expect(screen.queryByText(/で入力。例/)).not.toBeInTheDocument()
-  })
-
-  it('shows the overlap choice only when offsets are given', async () => {
-    const first = renderField({ timeZone: NEW_YORK })
-    await screen.findByRole('textbox', { name: '受注の時刻' })
-    expect(screen.queryByRole('radio')).not.toBeInTheDocument()
-    first.unmount()
-    renderField({ timeZone: NEW_YORK, overlap: OVERLAP })
-    expect(await screen.findByRole('radio', { name: '先（-04:00）' })).not.toBeChecked()
-    expect(screen.getByRole('radio', { name: '後（-05:00）' })).not.toBeChecked()
   })
 
   it('chooses an overlap option with the keyboard only', async () => {

@@ -30,22 +30,6 @@ import org.junit.jupiter.api.Test;
 class FieldErrorsTest {
 
     @Test
-    @org.junit.jupiter.api.DisplayName("builds VALIDATION_FAILED with the field names and reasons in order")
-    void buildsValidationFailedInOrder() {
-        var exception = FieldErrors.validationFailed(List.of(
-                new FieldError("displayName", FieldErrorReason.REQUIRED),
-                new FieldError("language", FieldErrorReason.INVALID_VALUE)));
-
-        assertThat(exception.getProblemType()).isEqualTo(CommonProblemTypes.VALIDATION_FAILED);
-        assertThat(exception.getProperties())
-                .isEqualTo(Map.of(
-                        FieldErrors.FIELD_ERRORS,
-                        List.of(
-                                Map.of("field", "displayName", "reason", "REQUIRED"),
-                                Map.of("field", "language", "reason", "INVALID_VALUE"))));
-    }
-
-    @Test
     @org.junit.jupiter.api.DisplayName("builds VALIDATION_FAILED for a single field")
     void buildsValidationFailedForSingleField() {
         var exception = FieldErrors.validationFailed("name", FieldErrorReason.TOO_LONG);

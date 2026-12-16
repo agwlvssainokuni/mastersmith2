@@ -15,21 +15,12 @@
  */
 package cherry.mastersmith.user.domain;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class PasswordTest {
-
-    @Test
-    @DisplayName("the value is kept as given")
-    void keepsValue() {
-        Password password = new Password("ひみつのパスワード123");
-
-        assertThat(password.value()).isEqualTo("ひみつのパスワード123");
-    }
 
     @Test
     @DisplayName("null is rejected")

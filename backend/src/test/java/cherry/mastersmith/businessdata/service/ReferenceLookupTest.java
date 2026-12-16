@@ -267,16 +267,6 @@ class ReferenceLookupTest {
     }
 
     @Test
-    @DisplayName("VIEW reads nothing and makes no reference field")
-    void viewReadsNothing() {
-        ReferenceLookup.DefinitionReferences result = lookup.definitionReferences(source(), DefinitionPurpose.VIEW);
-
-        assertThat(result).isEqualTo(new ReferenceLookup.DefinitionReferences.Read(Map.of()));
-        assertThat(withReads()).isZero();
-        assertThat(ports.calls).doesNotContain("search");
-    }
-
-    @Test
     @DisplayName("CREATE borrows once, reads each target once and fills every reference column in the DSL order")
     void createReadsEachTargetOnce() {
         ports.executor.referenceResults.add(rows("code", "name", "D1", "D2"));
@@ -514,36 +504,6 @@ class ReferenceLookupTest {
                 new SqlDiagnosis(null, null, "java.lang.IllegalStateException"))));
         assertThatThrownBy(() -> lookup.definitionReferences(source(), DefinitionPurpose.CREATE))
                 .isInstanceOf(BusinessDataUnexpectedException.class);
-    }
-
-    @Test
-    @DisplayName(
-            "the read service maps the reference failures to the existing codes and passes the found references on")
-    void readServiceMapsFailures() {
-        BusinessDataReadService service =
-                new BusinessDataReadService(resolver, ports.readAccess, ports.executor, lookup);
-        TableQuery query = new TableQuery("sample", "orders", null);
-
-        for (var entry : Map.of(
-                        RowQueryFailureReason.TIMEOUT,
-                                cherry.mastersmith.businessdata.domain.ReadRejection.TARGET_DB_TIMEOUT,
-                        RowQueryFailureReason.UNAVAILABLE,
-                                cherry.mastersmith.businessdata.domain.ReadRejection.TARGET_DB_UNAVAILABLE,
-                        RowQueryFailureReason.MISMATCH,
-                                cherry.mastersmith.businessdata.domain.ReadRejection.TARGET_DB_MISMATCH)
-                .entrySet()) {
-            ports.executor.referenceResults.add(new RowSearchResult.Failed(new RowQueryFailure(
-                    entry.getKey(), RowQueryStage.EXECUTE, new SqlDiagnosis(null, null, "java.sql.SQLException"))));
-            assertThat(service.definition(1L, query, DefinitionPurpose.CREATE))
-                    .isEqualTo(ReadRejected.of(entry.getValue()));
-        }
-
-        ports.executor.referenceResults.add(rows("code", "name", "D1"));
-        assertThat(service.definition(1L, query, DefinitionPurpose.UPDATE))
-                .isInstanceOfSatisfying(DefinitionResult.Found.class, found -> {
-                    assertThat(found.purpose()).isEqualTo(DefinitionPurpose.UPDATE);
-                    assertThat(found.references()).containsKey("dept_code");
-                });
     }
 
     // ── B2: 検索・ラベルの1件読み・確かめの口 ──
@@ -854,29 +814,7 @@ class ReferenceLookupTest {
         assertThat(withReads()).isZero();
     }
 
-    @Test
-    @DisplayName("a label read of a value with a matching row is Found")
-    void labelReadIsFound() {
-        ports.executor.referenceResults.add(rows("code", "name", SECRET_LABEL));
-        ReferenceRowsResult result = lookup.label(1L, labelQuery("orders", "dept_code", SECRET_LABEL));
-
-        assertThat(result).isInstanceOf(ReferenceRowsResult.Found.class);
-    }
-
     // ── U2 の保存前の確かめに向けた口（Intent 261029-reference-lookup-cleanup の U2、計画の 9節 Q1） ──
-
-    @Test
-    @DisplayName("writeTargets lists only reference and lookup columns in the DSL order without reading")
-    void writeTargetsInOrder() {
-        Map<String, ReferenceTarget> targets = lookup.writeTargets(source());
-
-        assertThat(targets.keySet())
-                .containsExactly("dept_code", "dept_alt", "team_id", "shop_id", "dept_pick", "hidden_ref", "ro_ref");
-        assertThat(targets.get("dept_pick").kind()).isEqualTo(OptionSourceKind.LOOKUP);
-        assertThat(targets.get("team_id").valueColumn()).isEqualTo("id");
-        assertThat(withReads()).isZero();
-        assertThat(ports.calls).doesNotContain("search");
-    }
 
     @Test
     @DisplayName("accessOf answers with the same snapshot and never reads the target database")

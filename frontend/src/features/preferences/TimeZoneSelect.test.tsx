@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
@@ -60,20 +59,6 @@ describe('TimeZoneSelect', () => {
     expect(screen.getByLabelText('表示のタイムゾーン')).toBe(select())
   })
 
-  it('selects with the keyboard and passes the name, or null for the browser choice', async () => {
-    const user = userEvent.setup()
-    const { props } = renderSelect({ value: 'Asia/Tokyo' })
-    await user.selectOptions(
-      await screen.findByTestId('preferences-time-zone-select'),
-      'Asia/Kolkata',
-    )
-    expect(props.onChange).toHaveBeenLastCalledWith('Asia/Kolkata')
-
-    await user.selectOptions(select(), '')
-    expect(props.onChange).toHaveBeenLastCalledWith(null)
-    expect(select()).toHaveValue('Asia/Tokyo')
-  })
-
   it('shows a saved name that is not in the browser list, right after the browser choice', async () => {
     renderSelect({ value: 'Europe/Paris' })
 
@@ -105,12 +90,6 @@ describe('TimeZoneSelect', () => {
 
     expect(await screen.findByText('タイムゾーンを選び直してください')).toBeInTheDocument()
     expect(select()).toHaveAttribute('aria-invalid', 'true')
-  })
-
-  it('is disabled while saving', async () => {
-    renderSelect({ disabled: true })
-
-    expect(await screen.findByTestId('preferences-time-zone-select')).toBeDisabled()
   })
 
   it('draws a hostile name as text only: no element is added and no link is made', async () => {

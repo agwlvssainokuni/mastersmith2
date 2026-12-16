@@ -4,7 +4,6 @@
 
 ## 対象のテストのファイル
 
-- `backend/src/test/java/cherry/mastersmith/businessdata/repository/CellValueTest.java` [Unit]
 - `backend/src/test/java/cherry/mastersmith/businessdata/repository/ColumnValueCodecTest.java` [Unit]
 - `backend/src/test/java/cherry/mastersmith/businessdata/repository/RowDialectTest.java` [Unit]
 - `backend/src/test/java/cherry/mastersmith/businessdata/repository/RowSqlExecutorTest.java` [Unit]（モックの JDBC）
@@ -17,32 +16,31 @@
 
 ## 表の目次
 
-1. CellValue
-2. TemporalCells（整形: formatDateTime・formatDateTimeTz・formatTime・formatTimeTz・formatDate・clampDigits）
-3. TemporalCells（読み取り: readDateText・readDateTimeText・readDateTimeTzText・readTimeText・raw）
-4. TemporalCells（変換の費用）
-5. ColumnValueCodec（型の対応: valueType）
-6. ColumnValueCodec（ColumnKind: 等しさの比べと小数秒の桁）
-7. ColumnValueCodec（文字を型で読む: read）
-8. ColumnValueCodec（値を結び付ける: bind）
-9. ColumnValueCodec（セルを読む: readCell）
-10. ColumnValueCodec（長さで切る・値を文字にする: truncate・format）
-11. RowDialect（SQL の部品: orderTerm・selectExpression・keyExpression・comparisonTarget・insertWithoutValues・lengthWithin・sortExpression・castToText）
-12. RowDialect（判定と読み取り: readsGeneratedKeysByName・readsTemporalAsText・equalsSupported・readDateTimeTz・comparisonValue・isUnreadableSentinel）
-13. RowDialect（型の名前と小数秒の桁: baseName・fractionDigits）
-14. RowWriteSqlBuilder
-15. RowSqlFailureClassifier.classify（読み取りの SQL の失敗の分け方）
-16. RowSqlFailureClassifier.classifyWrite（書き込みの文の段の制約の違反と値の拒否）
-17. RowSqlFailureClassifier.classifyWrite（競合・食い違い・時間切れ・後の段・そのほか）
-18. RowSqlExecutor（一覧の読み取り: search）
-19. RowSqlExecutor（詳細の読み取り: detail）
-20. RowSqlExecutor（参照先の読み取り: search と ReferenceReadSpec）
-21. RowSqlExecutor（書き込み: insert・update・delete）
-22. RowSqlExecutor（書き込みの前後の問い: precheckUnique・inspectViolation）
+1. TemporalCells（整形: formatDateTime・formatDateTimeTz・formatTime・formatTimeTz・formatDate・clampDigits）
+2. TemporalCells（読み取り: readDateText・readDateTimeText・readDateTimeTzText・readTimeText・raw）
+3. TemporalCells（変換の費用）
+4. ColumnValueCodec（型の対応: valueType）
+5. ColumnValueCodec（ColumnKind: 等しさの比べと小数秒の桁）
+6. ColumnValueCodec（文字を型で読む: read）
+7. ColumnValueCodec（値を結び付ける: bind）
+8. ColumnValueCodec（セルを読む: readCell）
+9. ColumnValueCodec（長さで切る・値を文字にする: truncate・format）
+10. RowDialect（SQL の部品: orderTerm・selectExpression・keyExpression・comparisonTarget・insertWithoutValues・lengthWithin・sortExpression・castToText）
+11. RowDialect（判定と読み取り: readsGeneratedKeysByName・readsTemporalAsText・equalsSupported・readDateTimeTz・comparisonValue・isUnreadableSentinel）
+12. RowDialect（型の名前と小数秒の桁: baseName・fractionDigits）
+13. RowWriteSqlBuilder
+14. RowSqlFailureClassifier.classify（読み取りの SQL の失敗の分け方）
+15. RowSqlFailureClassifier.classifyWrite（書き込みの文の段の制約の違反と値の拒否）
+16. RowSqlFailureClassifier.classifyWrite（競合・食い違い・時間切れ・後の段・そのほか）
+17. RowSqlExecutor（一覧の読み取り: search）
+18. RowSqlExecutor（詳細の読み取り: detail）
+19. RowSqlExecutor（参照先の読み取り: search と ReferenceReadSpec）
+20. RowSqlExecutor（書き込み: insert・update・delete）
+21. RowSqlExecutor（書き込みの前後の問い: precheckUnique・inspectViolation）
 
 ## 重複候補の要約
 
-- 表は 22 枚、列は 406 本（3巡目 伏せ字で、本体の型ごとの toString の上書きを外したため、CellValue の表から文字列の形の2本を外し、readCell の C13・書き込みの C01 の文字列の形の表明を消した。前は 408 本。段3で 5 本を外し、1 本を足した。もとは 412 本）。変換メモの「重複候補」の記載は約 48 件で、そのうち同じ層で同じ組として「消す候補」にしたものは 5 組（ほかに、引数に依らない assert の繰り返し1件と、ベンダーのコードの扱いが [要確認] の1組）。段3で 6 件を消し、[要確認] の1組を残した。残りは「まとめる候補」で、多くは `RowSqlExecutor`・`ColumnValueCodec`・`RowWriteSqlBuilder` が、`RowDialect`・`TemporalCells`・`RowSqlFailureClassifier` の判定を通す配線の確かめと、下の部品のテストとの重なり。
+- 表は 21 枚、列は 399 本（3巡目 層の重なりで、結合テスト（または残る単体テスト）が同じ入力と結果を確かめる単体テストを消し、7 本を外した。`CellValueTest` をクラスごと消して「CellValue」の表（1 本）を表ごと外し、`RowSqlExecutorTest` の 3 件と `RowSqlExecutorWriteTest` の 3 件の 6 本を外した。調べの報告で消す区分だったもののうち、同じ結果を表明する結合テストが無いメソッドは残し、各表の変換メモに「残した（3巡目 層の重なり）」と理由を書いた。前は 22 枚・406 本。3巡目 伏せ字で、本体の型ごとの toString の上書きを外したため、CellValue の表から文字列の形の2本を外し、readCell の C13・書き込みの C01 の文字列の形の表明を消した。前は 408 本。段3で 5 本を外し、1 本を足した。もとは 412 本）。変換メモの「重複候補」の記載は約 48 件で、そのうち同じ層で同じ組として「消す候補」にしたものは 5 組（ほかに、引数に依らない assert の繰り返し1件と、ベンダーのコードの扱いが [要確認] の1組）。段3で 6 件を消し、[要確認] の1組を残した。残りは「まとめる候補」で、多くは `RowSqlExecutor`・`ColumnValueCodec`・`RowWriteSqlBuilder` が、`RowDialect`・`TemporalCells`・`RowSqlFailureClassifier` の判定を通す配線の確かめと、下の部品のテストとの重なり。
 - 「消す候補」の扱い（段3）:
   1. 消した: `ColumnValueCodecTest#truncation` の CellValue.Text の toString（残す側は `CellValueTest#textHidesText`。3巡目 伏せ字で残す側も消した）
   2. 消した: `ColumnValueCodecTest#mysqlRawAndUnreadable` の MySQL の DECIMAL の数の形の例外（残す側は `#uncheckedFailuresAreResults`）
@@ -53,25 +51,6 @@
   7. 残した: `RowSqlFailureClassifierTest#writeTable` の MySQL の `22001` の4行（本体はベンダーのコードを先に見て、表の要素ごとに分けるため）
 - 段4の扱い: 「まとめる候補」はすべて残した（まとめない）。多くは `RowSqlExecutor`・`ColumnValueCodec`・`RowWriteSqlBuilder` が下の部品の判定を通す配線の確かめ（入口が違い、どちらも他方に含まれない）で、ほかは1つのメソッドの中の表明のまとまり（`@ParameterizedTest` にするとケースの数が変わる）、既に `@CsvSource` の組の行、性質ベースのテストと具体例の重なり、SQL インジェクションの守り。理由は各表の変換メモに「段4の理由」として書いた。
 - 層をまたぐ重なり: このファイルの対象はすべて単体テスト（[Unit]・[Prop]。RowSqlExecutor はモックの JDBC）で、対象DB の結合テスト（[IT-TC]）との重なりは対象の外。
-
----
-
-### CellValue
-
-#### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 |
-| :--- | :--- | :--- | :---: |
-| IN | IN-1 | **[セルの値]** |  |
-| IN | IN-1.3 | └ Unreadable（例外のクラスの名前） | ◯ |
-| OU | OU-1 | **[toString]** |  |
-| OU | OU-1.3 | └ 例外のクラスの名前を出す | ◯ |
-
-#### 2. 列とテストの対応表
-- C03: `CellValueTest#unreadableHoldsClassNameOnly` [Unit]
-
-#### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した（3巡目 伏せ字）: C01（`CellValueTest#rawHidesText`。Raw の文字列の形が文字を出さず `***` で伏せる）・C02（`#textHidesText`。Text の文字列の形が文字を出さない）。本体の型ごとの toString の上書きを外したため、文字列の形の確かめを消した（IN-1.1・1.2、OU-1.1・1.2 を外した）。セルの値がログに出ないことは、宣言の型で一律に伏せる追跡の部品（common.md の「MaskingTraceInterceptor」）と `ApplicationSecretLeakIT.BusinessData#reads`（architecture.md の「アプリ全体の漏えいの防止」）が受け持つ。C03 は例外のクラスの名前を持つことを文字列の形で見る確かめで、残る。
-- 重複候補: なし。
 
 ---
 
@@ -476,7 +455,8 @@
 - 消した: C11（-1 は Unreadable。残す側は C10 の 5）。`readBooleanAsInteger` は `value != 0L && value != 1L` の1つの枝で負の数を別に扱わない。
 - 残した（まとめない）: C24〜C27（桁 0・3・6・null で小数秒をそろえる）は、`TemporalCells` の整形の表（「TemporalCells（整形: …）」の C01〜C04）と同じ組を、readCell を通して確かめる。readCell が桁を渡す配線の確かめとして価値があり、まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - 残した（まとめない）: C29・C30（MySQL の読めない日時の文字は Raw）と C15・C16（MariaDB）は、`TemporalCells` の読み取りの表（C02・C04・C05）と同じ文字の組を、方言を通して確かめる。まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
-- 消した（3巡目 伏せ字）: C13 の toString の確かめ（読めない日付の Raw の文字列に値が出ない。もとの OU-1.11）。本体の型ごとの toString の上書きを外したため、表明を消した。もとは「CellValue」の表の C01（Raw の伏せ字）と同じ組で、そちらも消した。C13 は Raw（OU-1.9）の確かめが残る。
+- 消した（3巡目 伏せ字）: C13 の toString の確かめ（読めない日付の Raw の文字列に値が出ない。もとの OU-1.11）。本体の型ごとの toString の上書きを外したため、表明を消した。もとは「CellValue」の表の C01（Raw の伏せ字）と同じ組で、そちらも消した。C13 は Raw（OU-1.9）の確かめが残る。「CellValue」の表は、3巡目 層の重なりで表ごと外した（`CellValueTest` を消した）。
+- 消した（3巡目 層の重なり）: `CellValueTest#unreadableHoldsClassNameOnly`（もとの「CellValue」の表の C03。読めないセルの値 Unreadable が例外のクラスの名前を持ち、文字列の形にその名前が出る）は、この表の C10（`ColumnValueCodecTest#readBooleanAsInteger`。tinyint の 5 のセルが `new CellValue.Unreadable("java.lang.IllegalStateException")` と等しい）と C14（`#uncheckedFailuresAreResults`。MySQL の小数の数の形の例外が `new CellValue.Unreadable("java.lang.NumberFormatException")` と等しい）に含まれる。Unreadable は例外のクラスの名前だけを部品に持つ record で、等しさの比べがその名前を確かめ、文字列の形はその部品から自動で作られる。`CellValueTest` をクラスごと消し、「CellValue」の表を表ごと外した（ファイルの一覧と目次からも外した）。調べの報告の「同じことを確かめる側」は結合テスト（IT が同じ行を通る）だったが、同じ結果を表明する残る単体テストを根拠にした。
 
 ---
 
@@ -516,7 +496,7 @@
 - C13: `ColumnValueCodecTest#zonedTypeNamesAndFormat`（format の assert） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した: C05（CellValue.Text の toString が値を出さない。残す側は「CellValue」の表の C02、`CellValueTest#textHidesText`）。同じ record の toString を確かめる。3巡目 伏せ字で、残す側の C02 も消した（本体の型ごとの toString の上書きを外したため）。
+- 消した: C05（CellValue.Text の toString が値を出さない。残す側は「CellValue」の表の C02、`CellValueTest#textHidesText`）。同じ record の toString を確かめる。3巡目 伏せ字で、残す側の C02 も消した（本体の型ごとの toString の上書きを外したため）。「CellValue」の表は、3巡目 層の重なりで表ごと外した（`CellValueTest` を消した）。
 
 ---
 
@@ -1018,53 +998,48 @@
 - 残した（まとめない）: C11（件数 0 で2つ目の文を作らない）は C04（総数以上の位置のページで2つ目の文を作らない）と同じ OU を、件数 0 の場合で確かめる。C11 の主な意図は「参照の仕様なしでは一覧の文が前のまま」で、件数の文の形は C01 にも出る。まとめる候補。段4の理由: C11 の主な意図（参照の仕様なしでは一覧の文が前のまま）は C04 に含まれない。
 - 失敗の分け方そのもの（`57014` → TIMEOUT など）は「RowSqlFailureClassifier.classify」の表にあり、こちらは executor が分け方と壊れた印をつなぐ配線の確かめ。
 - 部分一致のエスケープの値（`%50!%!_!!%`）は domain の `ContainsPatternTest` と同じ規則を、executor が使うことの確かめ。
+- 残した（3巡目 層の重なり）: 調べの報告で消す区分だった C05・C06（`RowSqlExecutorTest#timeoutMarksTheConnectionBroken`）と C09（`#countTimeout`）は消さなかった。C05 の時間切れで壊れた印を立てることは、結合テストの `BusinessDataReadTimeoutIT.Reads#nextRequestSucceedsAfterStallInsideCountQuery`（`docs/pcl/backend/businessdata-web.md`）が次の要求が読めることで示すが、同じメソッドの断絶（`08S01`。「詳細の読み取り」の表の C04）で印を立てることと、表の無い誤り（`42P01`。C06）で立てないことを表明する結合テストが無い。C09 の、件数の文の時間切れの後に2つ目の文を作らないこと（文の数）と EXECUTE の段は、結合テスト（`BusinessDataReadTimeoutIT.Reads#slowQueries` は 503 TIMEOUT と時間だけ）が見ない。
 
 ---
 
 ### RowSqlExecutor（詳細の読み取り: detail）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[DB の方言]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ PostgreSQL | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ MySQL |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[表]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 主キーのある表（詳細に出すカラムを含む） | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-2.2 | └ 日時（桁つきの型）のカラムを持つ表 |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |
-| IN | IN-2.3 | └ tinyint と CHECKBOX の真偽のカラムを持つ表 |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-3 | **[ドライバーの返す行]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 0 行 | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 2 行 |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-3.3 | └ 1 行（NULL の値を含む） |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-3.4 | └ 接続の断絶（`08S01`） |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-3.5 | └ 小数の取り出しで数の形の例外 |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-3.6 | └ 日時のカラムが 0 の日時の文字 |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-3.7 | └ 日時の文字（小数秒1桁）で、メタデータの precision が桁 3 に当たる |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-3.8 | └ 日時の文字（小数秒1桁）で、メタデータなし |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-3.9 | └ 真偽のカラムが整数 1 |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-3.10 | └ 真偽のカラムが整数 5 |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[組み立てる文]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 詳細のカラム（文字は上限+1 で SUBSTRING）を、型で結び付けた鍵で LIMIT 2 で読み、最大の行の数 2 | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[結果]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ NotFound | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ NotUnique |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ Found で、鍵と詳細のカラム（NULL をそのまま） |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ Found で、そのセルだけ DB の文字のまま |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.5 | └ Found で、メタデータの桁で整形（メタデータは結果ごとに1回だけ読む） |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.6 | └ Found で、桁を決めずに値のまま |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.7 | └ Found で、真偽の true |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-2.8 | └ Failed（READ_CONVERSION・READ の段、例外のクラスの名前） |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.9 | └ Failed（READ_CONVERSION、例外のクラスの名前）で、toString に値を出さない |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-3 | **[借りた接続の壊れた印]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 立てる |  |  |  | ◯ |  |  |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C07 | C08 | C09 | C10 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[DB の方言]** |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ PostgreSQL | ◯ | ◯ |  |  |  |  |  |  |
+| IN | IN-1.2 | └ MySQL |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[表]** |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 主キーのある表（詳細に出すカラムを含む） | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
+| IN | IN-2.2 | └ 日時（桁つきの型）のカラムを持つ表 |  |  |  |  | ◯ | ◯ |  |  |
+| IN | IN-2.3 | └ tinyint と CHECKBOX の真偽のカラムを持つ表 |  |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-3 | **[ドライバーの返す行]** |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 0 行 | ◯ |  |  |  |  |  |  |  |
+| IN | IN-3.2 | └ 2 行 |  | ◯ |  |  |  |  |  |  |
+| IN | IN-3.4 | └ 接続の断絶（`08S01`） |  |  | ◯ |  |  |  |  |  |
+| IN | IN-3.5 | └ 小数の取り出しで数の形の例外 |  |  |  | ◯ |  |  |  |  |
+| IN | IN-3.7 | └ 日時の文字（小数秒1桁）で、メタデータの precision が桁 3 に当たる |  |  |  |  | ◯ |  |  |  |
+| IN | IN-3.8 | └ 日時の文字（小数秒1桁）で、メタデータなし |  |  |  |  |  | ◯ |  |  |
+| IN | IN-3.9 | └ 真偽のカラムが整数 1 |  |  |  |  |  |  | ◯ |  |
+| IN | IN-3.10 | └ 真偽のカラムが整数 5 |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[組み立てる文]** |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 詳細のカラム（文字は上限+1 で SUBSTRING）を、型で結び付けた鍵で LIMIT 2 で読み、最大の行の数 2 | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2 | **[結果]** |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ NotFound | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ NotUnique |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.5 | └ Found で、メタデータの桁で整形（メタデータは結果ごとに1回だけ読む） |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2.6 | └ Found で、桁を決めずに値のまま |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.7 | └ Found で、真偽の true |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2.8 | └ Failed（READ_CONVERSION・READ の段、例外のクラスの名前） |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.9 | └ Failed（READ_CONVERSION、例外のクラスの名前）で、toString に値を出さない |  |  |  |  |  |  |  | ◯ |
+| OU | OU-3 | **[借りた接続の壊れた印]** |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 立てる |  |  | ◯ |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01・C02: `RowSqlExecutorTest#detail`（0 行・2 行） [Unit]
-- C03: `RowSqlExecutorTest#detailFound` [Unit]
 - C04: `RowSqlExecutorTest#timeoutMarksTheConnectionBroken`（MySQL の接続の断絶の詳細） [Unit]
 - C05: `RowSqlExecutorTest#unreadableValue` [Unit]
-- C06: `RowSqlExecutorTest#unreadableDateTimeCellKeepsTheRow` [Unit]
 - C07: `RowSqlExecutorTest#metadataIsReadOncePerResult` [Unit]
 - C08: `RowSqlExecutorTest#nullMetadataLeavesDigitsFree` [Unit]
 - C09・C10: `RowSqlExecutorTest#booleanTinyintOtherThanZeroAndOne`（1・5） [Unit]
@@ -1072,53 +1047,55 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C06（MySQL の 0 の日時は DB の文字のまま）・C10（真偽の 5 は読めない）は、「ColumnValueCodec（セルを読む: readCell）」の C29・C10 と近い組（C29 は時差つきの日時、こちらは時差なしの日時）を、executor を通して確かめる。executor が Raw を行の値に、Unreadable を READ_CONVERSION の失敗に写す配線の確かめとして価値があり、まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - 残した（まとめない）: C07・C08（メタデータの桁・メタデータなし）は「RowDialect（型の名前と小数秒の桁）」の C08・C17 と、「ColumnValueCodec（セルを読む）」の C25・C27 を組み合わせた配線の確かめ。メタデータを1回だけ読むこと（C07）は executor にしか無い。まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。メタデータを1回だけ読むこと（C07）は executor にしか無い。
+- 消した（3巡目 層の重なり）: C03（`RowSqlExecutorTest#detailFound`。1行の詳細で、鍵と詳細のカラムを NULL のまま返す）と C06（`#unreadableDateTimeCellKeepsTheRow`。MySQL の 0 の日時のセルは DB の文字のままで、行は失敗しない）と、それだけが ◯ を持っていた行 IN-3.3・IN-3.6・OU-2.3・OU-2.4 は、対象DB の結合テストに含まれる。C03 は `AbstractBusinessDataReadIT#boundaryValues`（詳細の値。NULL の値を null で返す）と `#oddKeyValues`（詳細の key）、C06 は `#temporalDigitsAndUnreadableCells` の詳細の部分（MySQL・MariaDB の 0 の日時が `0000-00-00` で始まる DB の文字のままで、詳細が 200）に含まれる（どれも `docs/pcl/backend/businessdata-web.md` の「POST /api/tables/rows/get（詳細）」の表）。上の「残した（まとめない）: C06…」の行の C06 は、今は無い。
+- 残した（3巡目 層の重なり）: 調べの報告で消す区分だった次の列は消さなかった。どれも同じ入力と結果を表明する結合テストが無いため。
+  - C01・C02（`#detail`）: 詳細の SQL の形（詳細のカラム、文字の SUBSTRING の上限+1、型で結び付けた鍵、LIMIT 2 と最大の行の数 2。OU-1.1）。結合テストは 0 行の 404 と 2 行の 409 を見るが、文の形は見ない。読み取りの SQL を組む部品には自分のテストが無く、ここが文の形の確かめ（調べの報告で残すとした SQL の形の確かめと同じ種類）。
+  - C04（`#timeoutMarksTheConnectionBroken` の MySQL の断絶の詳細）: 断絶（`08S01`）で壊れた印を立てることを表明する結合テストが無い（「一覧の読み取り」の表の変換メモ）。
+  - C05（`#unreadableValue`）: 小数の取り出しで数の形の例外（`NumberFormatException`）が起きる結合テストが無く、診断の例外のクラスの名前と READ の段も結合テストは見ない（`AbstractBusinessDataReadIT#booleanTinyint` は 409 と READ_CONVERSION の WARN があることだけを見る）。
+  - C09・C10（`#booleanTinyintOtherThanZeroAndOne`）: 結合テストの `AbstractBusinessDataReadIT#booleanTinyint` は 1 が true、5 が 409 と READ_CONVERSION の WARN を見るが、診断の例外のクラスの名前（`IllegalStateException`）と、失敗の値に読んだ値が出ないことは見ない。
 
 ---
 
 ### RowSqlExecutor（参照先の読み取り: search と ReferenceReadSpec）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[DB の方言]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ PostgreSQL | ◯ |  | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  | ◯ |
-| IN | IN-1.2 | └ MySQL |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |  |
-| IN | IN-2 | **[参照の読み取りの仕様]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 選択肢（文字列の値のカラム） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.2 | └ 選択肢（整数の値のカラム） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 主キーの無い表で、表示の列に無い名前と値と同じ列を含み、21 行・offset 40 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 値のカラムが password・DSL に無い名前・引用符・セミコロン・`--`・逆引用符・改行を含む名前 |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-2.5 | └ 並べ替えに SQL を含む名前 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.6 | └ ピッカー（LOOKUP、一覧の列に password を含む、offset 40）と、記号を含む部分一致と整数の一致の条件 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.7 | └ ラベル（値の一致の条件） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.8 | └ 確かめ（値の一致の条件） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-3 | **[ドライバーの振る舞い]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 普通に返す（NULL のラベルを含む） | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-3.2 | └ 0 行 |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
-| IN | IN-3.3 | └ 時間切れ（`57014`、メッセージに値） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[組み立てる文]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 件数の文なしの1つの文 | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.2 | └ 値のカラムは上限+1、表示の列は一覧の上限+1 で SUBSTRING し、値の NULL を外し、文字の値は CHAR_LENGTH で長さを絞る | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 固定の順（ラベル・値・主キー）を先頭 100 文字で、主キーの JOIN の内と外で並べる | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.4 | └ 逆引用符と `IS NULL` の並べ替え |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
-| OU | OU-1.5 | └ JOIN なしで、表示の列は DSL にあるものを順に |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ 条件を結び付け（エスケープした LIKE と型の値）、password の列を選ばない |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.7 | └ 表示の列（ラベル）を選ぶ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.8 | └ 値のカラムだけを選ぶ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.9 | └ 文を1つも作らない |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
-| OU | OU-2 | **[上限]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 最大の行の数 201・LIMIT 201・OFFSET 0 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-2.4 | └ 文の時間の上限（借りた session の値） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 最大の行の数 21・LIMIT 21・OFFSET 40 |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.3 | └ 最大の行の数 1・LIMIT 1・OFFSET 0 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-3 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ Rows（鍵は値、値はラベル、NULL のラベルは null） | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3.2 | └ Rows（空） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.3 | └ Failed（UNEXPECTED・BIND の段） |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-3.4 | └ Failed |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-3.5 | └ Failed（TIMEOUT）で、toString にメッセージの値を出さない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-4 | **[借りた接続の壊れた印]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 立てる |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[DB の方言]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ PostgreSQL | ◯ |  | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
+| IN | IN-1.2 | └ MySQL |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |
+| IN | IN-2 | **[参照の読み取りの仕様]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 選択肢（文字列の値のカラム） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 選択肢（整数の値のカラム） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 主キーの無い表で、表示の列に無い名前と値と同じ列を含み、21 行・offset 40 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 値のカラムが password・DSL に無い名前・引用符・セミコロン・`--`・逆引用符・改行を含む名前 |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
+| IN | IN-2.5 | └ 並べ替えに SQL を含む名前 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.6 | └ ピッカー（LOOKUP、一覧の列に password を含む、offset 40）と、記号を含む部分一致と整数の一致の条件 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.7 | └ ラベル（値の一致の条件） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.8 | └ 確かめ（値の一致の条件） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-3 | **[ドライバーの振る舞い]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 普通に返す（NULL のラベルを含む） | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-3.2 | └ 0 行 |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| OU | OU-1 | **[組み立てる文]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 件数の文なしの1つの文 | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.2 | └ 値のカラムは上限+1、表示の列は一覧の上限+1 で SUBSTRING し、値の NULL を外し、文字の値は CHAR_LENGTH で長さを絞る | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 固定の順（ラベル・値・主キー）を先頭 100 文字で、主キーの JOIN の内と外で並べる | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.4 | └ 逆引用符と `IS NULL` の並べ替え |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| OU | OU-1.5 | └ JOIN なしで、表示の列は DSL にあるものを順に |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ 条件を結び付け（エスケープした LIKE と型の値）、password の列を選ばない |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.7 | └ 表示の列（ラベル）を選ぶ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.8 | └ 値のカラムだけを選ぶ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1.9 | └ 文を1つも作らない |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-2 | **[上限]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 最大の行の数 201・LIMIT 201・OFFSET 0 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2.4 | └ 文の時間の上限（借りた session の値） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 最大の行の数 21・LIMIT 21・OFFSET 40 |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.3 | └ 最大の行の数 1・LIMIT 1・OFFSET 0 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-3 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ Rows（鍵は値、値はラベル、NULL のラベルは null） | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-3.2 | └ Rows（空） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.3 | └ Failed（UNEXPECTED・BIND の段） |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
+| OU | OU-3.4 | └ Failed |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `RowSqlExecutorTest#postgresReferenceShape` [Unit]
@@ -1128,74 +1105,63 @@
 - C12: `RowSqlExecutorTest#referenceUnknownNames`（並べ替えの名前） [Unit]
 - C13: `RowSqlExecutorTest#pickerShape` [Unit]
 - C14・C15: `RowSqlExecutorTest#labelAndCheckShapes`（ラベル・確かめ） [Unit]
-- C16: `RowSqlExecutorTest#referenceTimeout` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C04〜C11 は「文を作らずに UNEXPECTED」の同じ区分の8つの入力で、上の「RowSqlExecutor（一覧の読み取り）」の C08（DSL に無い名前）とも同じ OU。SQL インジェクションの守りの確かめのため消す候補にはせず、「まとめる候補」（代表の数件に絞る）とする。段4の理由: SQL インジェクションの守りの確かめで、代表の数件に絞ると確かめる中身が減る。
 - 残した（まとめない）: C16（参照の時間切れで壊れた印・メッセージを出さない）は、一覧の C05・C09 と同じ組を参照の経路で確かめる。経路が違う（件数の文が無い）ため残す価値があり、まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - 重複候補: C14・C15 の上限（1・201）は、domain の `ReferencePolicyTest#labelAndCheckSpecs`（`docs/pcl/backend/businessdata-domain.md` の「ReferencePolicy（読み取りの仕様）」の C10・C12）が仕様の値を確かめ、こちらはその仕様を SQL と setMaxRows に写す配線の確かめ。重複ではない。
+- 消した（3巡目 層の重なり）: C16（`RowSqlExecutorTest#referenceTimeout`。参照の読み取りの時間切れで TIMEOUT、メッセージを残さず、壊れた印を立てる）と、それだけが ◯ を持っていた行 IN-3.3・OU-3.5・OU-4（OU-4.1）は、結合テストに含まれる。TIMEOUT は `BusinessDataReadTimeoutIT.ReferenceReads#slowRows`（参照先の検索とラベルの1件読みで 503 BUSINESS_TARGET_DB_TIMEOUT、応答とログにドライバーの文が無い）、壊れた印は同じクラスの `Reads#nextRequestSucceedsAfterStallInsideCountQuery`（時間切れの接続を捨て、次の要求が読める）が示す。参照の仕様つきの読み取りも、一覧と同じ `RowSqlExecutor#search` の同じ例外の受け口（`classifyAndMark`）を通る。上の「残した（まとめない）: C16…」の行の C16 は、今は無い。
 
 ---
 
 ### RowSqlExecutor（書き込み: insert・update・delete）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ insert | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  | ◯ |
-| IN | IN-1.2 | └ update |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
-| IN | IN-1.3 | └ delete |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
-| IN | IN-2 | **[DB の方言]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ PostgreSQL | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |
-| IN | IN-2.2 | └ MySQL |  | ◯ |  | ◯ |  |  |  |  | ◯ | ◯ |  |  |
-| IN | IN-2.3 | └ MariaDB |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3 | **[送る値と表]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 主キーを送らない（主キーは1カラム） | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ |
-| IN | IN-3.2 | └ 主キーを送る |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.3 | └ 値なし |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.4 | └ 主キーが2カラムの表で値なし |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-3.5 | └ NULL の文字列の値 |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-4 | **[ドライバーの振る舞い]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ 生成された鍵を返す | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.2 | └ 生成された鍵が NULL |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-4.3 | └ 生成された鍵の取り出しで例外 |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-4.4 | └ 文が一意の違反（`23505`） |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-4.5 | └ セーブポイントを置けない（`08006`） |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-4.6 | └ 合った行の数を返す |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
-| IN | IN-4.7 | └ 文が外部キーの違反（`23503`） |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-4.8 | └ 値の結び付けで非検査の例外 |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[手順]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ セーブポイントの後に、鍵の名前を渡して文を作る | ◯ |  | ◯ |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ セーブポイントの後に、鍵の名前を渡さずに文を作る |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 文を作らない |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.4 | └ 削除ではセーブポイントを置かない |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.5 | └ 時間の上限と値を結び付ける | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ NULL は文字の型で setNull |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.7 | └ 値なしの作成は方言の既定の形 |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ Inserted で、鍵を名前で読む | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ Inserted で、送った鍵をそのまま返し、生成された鍵を読まない |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ Inserted で、鍵を位置で読む |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ Inserted で、鍵が空（失敗にしない） |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.5 | └ Changed（合った行の数） |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
-| OU | OU-2.6 | └ Failed（UNEXPECTED・READ_RESULT の段） |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.7 | └ Failed（DUPLICATE・WRITE の段）で、toString にメッセージの値を出さない |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.8 | └ Failed（UNAVAILABLE・PRECHECK の段） |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.9 | └ Failed（REJECTED。参照の欠けではない） |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-2.10 | └ Failed（UNEXPECTED、例外のクラスの名前） |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 | C08 | C09 | C10 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[操作]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ insert | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ |
+| IN | IN-1.2 | └ update |  |  |  |  |  | ◯ | ◯ |  |  |
+| IN | IN-1.3 | └ delete |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2 | **[DB の方言]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ PostgreSQL | ◯ |  |  | ◯ | ◯ | ◯ |  |  | ◯ |
+| IN | IN-2.2 | └ MySQL |  | ◯ | ◯ |  |  |  | ◯ | ◯ |  |
+| IN | IN-3 | **[送る値と表]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 主キーを送らない（主キーは1カラム） | ◯ |  |  | ◯ | ◯ | ◯ |  |  | ◯ |
+| IN | IN-3.2 | └ 主キーを送る |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-3.4 | └ 主キーが2カラムの表で値なし |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-3.5 | └ NULL の文字列の値 |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-4 | **[ドライバーの振る舞い]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 生成された鍵を返す | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-4.2 | └ 生成された鍵が NULL |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-4.3 | └ 生成された鍵の取り出しで例外 |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-4.5 | └ セーブポイントを置けない（`08006`） |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-4.6 | └ 合った行の数を返す |  |  |  |  |  |  | ◯ | ◯ |  |
+| IN | IN-4.8 | └ 値の結び付けで非検査の例外 |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[手順]** |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ セーブポイントの後に、鍵の名前を渡して文を作る | ◯ |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.2 | └ セーブポイントの後に、鍵の名前を渡さずに文を作る |  | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 文を作らない |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.4 | └ 削除ではセーブポイントを置かない |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.5 | └ 時間の上限と値を結び付ける | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ NULL は文字の型で setNull |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2 | **[結果]** |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ Inserted で、鍵を名前で読む | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ Inserted で、送った鍵をそのまま返し、生成された鍵を読まない |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ Inserted で、鍵が空（失敗にしない） |  |  | ◯ | ◯ |  |  |  |  |  |
+| OU | OU-2.5 | └ Changed（合った行の数） |  |  |  |  |  |  | ◯ | ◯ |  |
+| OU | OU-2.6 | └ Failed（UNEXPECTED・READ_RESULT の段） |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.8 | └ Failed（UNAVAILABLE・PRECHECK の段） |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2.10 | └ Failed（UNEXPECTED、例外のクラスの名前） |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `RowSqlExecutorWriteTest#insertReadsGeneratedKeysByName` [Unit]（モックの JDBC）
 - C02: `RowSqlExecutorWriteTest#insertWithSentKey` [Unit]
-- C03: `RowSqlExecutorWriteTest#insertMysqlGeneratedKeyAndDefaults` [Unit]
 - C04: `RowSqlExecutorWriteTest#insertMysqlCompositeKeyUnknown` [Unit]
 - C05: `RowSqlExecutorWriteTest#insertGeneratedKeyNotText` [Unit]
 - C06: `RowSqlExecutorWriteTest#insertResultReadFailure` [Unit]
-- C07: `RowSqlExecutorWriteTest#insertViolation` [Unit]
 - C08: `RowSqlExecutorWriteTest#savepointFailure` [Unit]
 - C09・C10: `RowSqlExecutorWriteTest#updateAndDeleteCount`（更新・削除。手順の記録は2つを通して確かめる） [Unit]
-- C11: `RowSqlExecutorWriteTest#deleteForeignKey` [Unit]
 - C12: `RowSqlExecutorWriteTest#inspectionAndBindFailures`（作成の値の結び付けの失敗） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
@@ -1203,6 +1169,14 @@
 - 残した（まとめない）: C07（PostgreSQL の作成で `23505` → DUPLICATE・WRITE）と C11（削除で `23503` → REJECTED）は、「RowSqlFailureClassifier.classifyWrite（書き込みの文の段の制約の違反と値の拒否）」の C01・C05 と同じ組を、executor が段と削除の印を渡す配線として確かめる。まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - 重複候補: C04（MySQL で2カラムの鍵は読めず空）と C05（生成された鍵が NULL で空）は、結果（OU-2.4）が同じで入力の区分が違う。重複ではない。
 - C03 の `MariaDB` の値なしの作成の形は「RowWriteSqlBuilder」の C02（MySQL）・「RowDialect（SQL の部品）」の C16（MariaDB）と同じ結果。executor の確かめの主な点は鍵を位置で読むことで、まとめる候補。段4: 残した（まとめない）。入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
+- 消した（3巡目 層の重なり）: 次の列と、それだけが ◯ を持っていた行 IN-2.3・IN-3.3・IN-4.4・IN-4.7・OU-1.7・OU-2.3・OU-2.7・OU-2.9 は、ほかのテストに含まれる。
+  - C03（`RowSqlExecutorWriteTest#insertMysqlGeneratedKeyAndDefaults`。MariaDB で生成された鍵を位置で読み、値なしの作成は方言の既定の形）: 生成された鍵を返すことは `AbstractBusinessDataWriteIT#createSentColumnsOnly`（3種類の DB。応答の鍵が主キーだけで自動の採番）、値なしの作成の文の形は「RowWriteSqlBuilder」の表（`RowWriteSqlBuilderTest` の MySQL の `() VALUES ()`）と「RowDialect（SQL の部品）」の表の C16（MariaDB）に含まれる。単体テストを根拠にした（調べの報告の「同じことを確かめる側」は結合テストだけ）。
+  - C07（`#insertViolation`。作成の文の `23505` を DUPLICATE・WRITE の段に分ける）: 結果は `AbstractBusinessDataWriteIT#duplicates`（DB の一意の制約の違反で 409 BUSINESS_DUPLICATE_VALUE）、段と理由の分け方は「RowSqlFailureClassifier.classifyWrite（書き込みの文の段の制約の違反と値の拒否）」の表の C01（`RowSqlFailureClassifierTest#writeTable` の PostgreSQL・WRITE・`23505` → DUPLICATE）に含まれる（上の「残した（まとめない）」の行に挙げた組）。
+  - C11（`#deleteForeignKey`。削除の `23503` は REJECTED）: 結果は `AbstractBusinessDataWriteIT#deleteAndReferences`（参照されている行の削除が 409 BUSINESS_SAVE_REJECTED で fieldErrors なし、巻き戻す）、分け方は同じ表の C05（`#writeTable` の PostgreSQL・WRITE・`23503`・削除 → REJECTED）に含まれる。
+- 残した（3巡目 層の重なり）: 調べの報告で消す区分だった次の列は消さなかった。
+  - C01（`#insertReadsGeneratedKeysByName`）: 書き込みの文に時間の上限を付けること（`setQueryTimeout`。OU-1.5）を確かめるテストがほかに無い。
+  - C02（`#insertWithSentKey`）: 送った主キーをそのまま返すことを表明する結合テストが無い（作成の結合テストは、送った鍵の値と応答の鍵を比べない）。
+  - C09・C10（`#updateAndDeleteCount`）: 削除ではセーブポイントを置かないこと（OU-1.4）を表明する結合テストが無い（行の数の 404・409 と NULL の保存は `AbstractBusinessDataWriteIT#rowCounts`・`#emptyAndNull` が見る）。
 
 ---
 
@@ -1249,4 +1223,5 @@
 - 残した（まとめない）: C03（PRECHECK の時間切れ → UNAVAILABLE）は「RowSqlFailureClassifier.classifyWrite（競合・…）」の C10（PRECHECK の `57014` → UNAVAILABLE）と近い組（時間切れの形が違う）。executor が段を PRECHECK として渡す配線の確かめで、まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - 残した（まとめない）: C07（INSPECT の段の誤り → REJECTED）は「RowSqlFailureClassifier.classifyWrite（競合・…）」の C21（INSPECT の `42P01` → REJECTED）と同じ区分（違反の後の段のほかの失敗）。まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - C05 と C06 は結果（候補なし）が同じで、入力の区分（一意のカラム・候補の無いカラム）が違う。重複ではない。
+- 残した（3巡目 層の重なり）: 調べの報告で消す区分だった C01〜C03（`RowSqlExecutorWriteTest#precheck`）と C04〜C06（`#inspection`）は消さなかった。`#precheck` の、一意の値が無いときに文を作らないことと、書き込みの文を送る前の時間切れが UNAVAILABLE になることを表明する結合テストが無い（重なりの 409 と項目は `AbstractBusinessDataWriteIT#duplicates` が見る）。`#inspection` の、外部キーの違反で候補の外部キーのカラムが無いときに field を空にすることを表明する結合テストが無い（外部キーのカラムを示す 409 と、一意の違反の空の field は結合テストが見る）。
 

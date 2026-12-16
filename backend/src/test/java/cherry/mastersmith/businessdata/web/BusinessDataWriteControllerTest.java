@@ -43,8 +43,6 @@ import cherry.mastersmith.common.error.domain.ProblemType;
 import cherry.mastersmith.common.error.service.ProblemTypeRegistry;
 import cherry.mastersmith.common.observability.TraceIdProvider;
 import cherry.mastersmith.common.request.web.RequestContextResolver;
-import cherry.mastersmith.common.security.ApiAccess;
-import cherry.mastersmith.common.security.ApiAccessLevel;
 import cherry.mastersmith.dsl.domain.DisplayName;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
@@ -56,8 +54,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ResponseStatus;
 
 /**
  * 書き込みの API の結果の型から応答・業務エラーへの変換の単体テスト（Intent 261016-business-data-views の U2、BR1.1〜BR1.9・BR12.1・
@@ -117,28 +113,6 @@ class BusinessDataWriteControllerTest {
         assertThat(origin.getValue())
                 .isEqualTo(new WriteOrigin("192.0.2.70", "agent", "/api/tables/rows", "trace-0070"));
         assertThat(response).isEqualTo(new RowCreatedResponse(DEFINITION, Map.of("id", "101")));
-    }
-
-    @org.junit.jupiter.api.DisplayName("a create without a returned key omits the key and the endpoints are login-only")
-    @Test
-    void createWithoutKeyAndAccessLevel() throws NoSuchMethodException {
-        when(service.write(eq(42L), any(), any()))
-                .thenReturn(
-                        new WriteResult.Created(BusinessDataDslFixture.DEFINITION, new RowValues(Map.of(), Set.of())));
-
-        assertThat(controller
-                        .create(new RowCreateRequest("sample", "log", DEFINITION, Map.of()), request)
-                        .key())
-                .isNull();
-        assertThat(BusinessDataWriteController.class
-                        .getAnnotation(ApiAccess.class)
-                        .value())
-                .isEqualTo(ApiAccessLevel.AUTHENTICATED);
-        assertThat(BusinessDataWriteController.class
-                        .getMethod("create", RowCreateRequest.class, HttpServletRequest.class)
-                        .getAnnotation(ResponseStatus.class)
-                        .value())
-                .isEqualTo(HttpStatus.CREATED);
     }
 
     @org.junit.jupiter.api.DisplayName("update and delete return 200 with the definition and send the key")
@@ -221,44 +195,5 @@ class BusinessDataWriteControllerTest {
         assertThat(rejected.getProperties())
                 .as("カラムを示さない 409 は fieldErrors を付けない")
                 .isEmpty();
-    }
-
-    @org.junit.jupiter.api.DisplayName(
-            "a reference rejection before saving is 409 BUSINESS_REFERENCE_NOT_FOUND with every field error as is")
-    @Test
-    void referenceRejectionBeforeSaving() {
-        BusinessException e = controller.toException(new WriteResult.Rejected(
-                WriteRejection.REFERENCE_NOT_FOUND,
-                List.of(
-                        new BusinessDataFieldError("dept_code", BusinessDataFieldErrorReason.REFERENCE_NOT_FOUND),
-                        new BusinessDataFieldError("team_id", BusinessDataFieldErrorReason.REFERENCE_NOT_FOUND))));
-
-        assertThat(e.getProblemType().code()).isEqualTo("BUSINESS_REFERENCE_NOT_FOUND");
-        assertThat(e.getProblemType().status()).isEqualTo(409);
-        assertThat(e.getProperties())
-                .containsEntry(
-                        "fieldErrors",
-                        List.of(
-                                Map.of("field", "dept_code", "reason", "REFERENCE_NOT_FOUND"),
-                                Map.of("field", "team_id", "reason", "REFERENCE_NOT_FOUND")));
-    }
-
-    @org.junit.jupiter.api.DisplayName(
-            "a required reference dead end keeps the column name in NOT_EDITABLE_NOT_NULL next to the empty field form")
-    @Test
-    void requiredReferenceDeadEnd() {
-        BusinessException deadEnd = controller.toException(new WriteResult.Rejected(
-                WriteRejection.REFERENCE_NOT_FOUND,
-                List.of(new BusinessDataFieldError("dept_code", BusinessDataFieldErrorReason.NOT_EDITABLE_NOT_NULL))));
-        BusinessException dbNotNull = controller.toException(new WriteResult.Rejected(
-                WriteRejection.SAVE_REJECTED,
-                List.of(new BusinessDataFieldError("", BusinessDataFieldErrorReason.NOT_EDITABLE_NOT_NULL))));
-
-        assertThat(deadEnd.getProblemType().code()).isEqualTo("BUSINESS_REFERENCE_NOT_FOUND");
-        assertThat(deadEnd.getProperties())
-                .containsEntry("fieldErrors", List.of(Map.of("field", "dept_code", "reason", "NOT_EDITABLE_NOT_NULL")));
-        assertThat(dbNotNull.getProperties())
-                .as("既存の DB の NOT NULL 違反の写しは field が空のまま")
-                .containsEntry("fieldErrors", List.of(Map.of("field", "", "reason", "NOT_EDITABLE_NOT_NULL")));
     }
 }

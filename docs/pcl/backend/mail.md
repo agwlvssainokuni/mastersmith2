@@ -72,6 +72,11 @@
 - 消した・移した: `MailSecretLeakIT` を消し、「メールの秘密の値がログに出ないこと（MailSecretLeakIT）」の表（6 列）を外した。成功の送信（もとの C01）は `ApplicationSecretLeakIT.InvitationsAndMail#directMail`（architecture.md の「アプリ全体の漏えいの防止」の表）が受け持つ（もとの C01 だけが見ていた、sample のテンプレートの件名と本文の文面がログに出ないことの確かめは移していない）。接続の失敗・応答しない受け手・認証と宛先の拒否（もとの C02〜C05）は `MailSendFailureIT` へ戻し、入力の誤り（もとの C06）は `MailHeaderInjectionIT` へ移した。どれも実際の SMTP への送信の表の C16〜C20 に足した（2巡目 段1でこの表から秘密の値の表へ移した C06・C07・C09・C11 と同じ場面）。
 - 移した先の準備: `MailSendFailureIT` の2本は、もとと同じく TRACE の設定で受け手ごとにアプリを起動し、止める前に水準を戻す（同じ JVM の後のテストへ TRACE を残さないため）。`MailHeaderInjectionIT#inputErrorLogsOnlyTheKeys` は、クラスで1回起動したアプリのまま送る間だけ TRACE にし、追跡が送信の入口を出していることの確かめを足した。
 
+3巡目 層の重なり（同じ入力と結果を結合テストが確かめる単体テストを消す）で、`SmtpMailTransportTest#composesHtmlOnlyMessage`（SmtpMailTransport の表の C01）を消した（実際の SMTP への送信の表の C01・C03・C04 に含まれる）。今は 19 枚の表・226 列（前は 227 列）。調べの報告で消す区分だった次のテストは、挙がった結合テストが同じ入力か結果を確かめていないため、消さなかった（各表の変換メモ）。
+- `MailRequestTest` の2件（作った後に元の Map を変えても及ばないこと・変えられないこと、Map そのものが null のとき空になること）
+- `SmtpMailSenderTest#notConfigured`・`#validationFailure`・`#sentResultIsReturned`・`#failureLogsOneWarning`（設定の無い送信の NOT_CONFIGURED、ログの鍵と件数、Observation のタグ）
+- `SmtpMailTransportTest#japaneseDisplayName`・`#classifiedFailure`（From のヘッダーの MIME の符号化、分類した失敗の例外の型の名前）
+
 段1より前からの候補は次のとおり。
 - `MailSendIT#oneConnectionPerSend` は `#sendsJapaneseMail` と同じ受け手・同じ依頼の形で、接続の数だけを見る。1本にまとめる候補。 段4でも残した（まとめない）: 1本にすると流れるケースの数が減るため。
 - `MailRequestValidationTest#unsupportedLanguage`・`#badRecipientFormat` は、`@ValueSource` の各回で同じ null の確かめを繰り返す（同じ組の重複の実行）。
@@ -105,6 +110,7 @@
 - 重複候補: なし。
 - C01 は `TraceAspect` のログに個人に関する値を出さない決まり（Code Style）の裏付けのため、消す候補にしない、としていた。
 - 消した（3巡目 伏せ字）: C01（`MailRequestTest#toStringHidesRecipientAndValues`。文字列の形はテンプレートの ID と言語だけで、宛先と差し込みの値が出ない）。本体の型ごとの toString の上書きを外したため、メソッドごと消した（IN-1.1 と OU-1 を外した）。追跡のログに宛先と値が出ないことは、宣言の型で一律に伏せる追跡の部品（common.md の「MaskingTraceInterceptor」）と、実際の SMTP への送信の表の C16〜C20・`ApplicationSecretLeakIT.InvitationsAndMail#directMail`（architecture.md）が受け持つ。
+- 残した（3巡目 層の重なり）: C02〜C04（`MailRequestTest` の2件）。調べの報告ではクラスごと消す区分（同じことを確かめる側は `MailHeaderInjectionIT`・`MailRequestValidationTest`）だったが、作った後に元の Map を変えても及ばないこと・変えられないこと（OU-2.1・2.2）と、Map そのものが null のとき空になること（OU-2.4）を確かめるテストはほかに無い。null の値の項目を残すこと（OU-2.3）は `MailRequestValidationTest#nullValuesAreRejected` が依頼を作って通すが、同じメソッドの中の null の Map の回が単体だけの確かめのため、メソッドごと残した。
 
 ### MailRequestValidation（送信の依頼の確かめ）：言語・テンプレート・規則の順
 
@@ -711,32 +717,26 @@
 ### SmtpMailTransport（メールの組み立てと1回だけの送信）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[送信の部品の振る舞い（send だけ差し替え）]** |  |  |  |  |  |
-| IN | IN-1.1 | └ 送信が成功する | ◯ |  |  |  | ◯ |
-| IN | IN-1.2 | └ 接続の失敗（ConnectException を包む MailSendException）を投げる |  |  | ◯ |  |  |
-| IN | IN-1.3 | └ MailPreparationException（文言に宛先）を投げる |  |  |  | ◯ |  |
-| IN | IN-2 | **[組み立ての入力]** |  |  |  |  |  |
-| IN | IN-2.1 | └ 日本語の件名・表示名 MasterSmith・正しい宛先 | ◯ |  | ◯ | ◯ |  |
-| IN | IN-2.2 | └ 日本語の表示名 |  | ◯ |  |  |  |
-| IN | IN-2.3 | └ 組み立てで解釈できない宛先 |  |  |  |  | ◯ |
-| OU | OU-1 | **[組み立てたメール]** |  |  |  |  |  |
-| OU | OU-1.1 | └ text/html・UTF-8 だけ（multipart でない） | ◯ |  |  |  |  |
-| OU | OU-1.2 | └ TO が宛先1件で CC が無い | ◯ |  |  |  |  |
-| OU | OU-1.3 | └ 件名は MIME の符号化（UTF-8）で、生のヘッダーに日本語が出ない | ◯ |  |  |  |  |
-| OU | OU-1.4 | └ From の表示名が設定どおり | ◯ |  |  |  |  |
-| OU | OU-1.5 | └ From のヘッダーが MIME の符号化された表示名と送り元のアドレス |  | ◯ |  |  |  |
-| OU | OU-2 | **[送信の結果]** |  |  |  |  |  |
-| OU | OU-2.1 | └ SENT で例外の型なし | ◯ |  |  |  |  |
-| OU | OU-2.2 | └ 分類した種類（CONNECTION_FAILED）と例外の型の名前を返す |  |  | ◯ |  |  |
-| OU | OU-2.3 | └ MailUnexpectedException（原因なし・文言に宛先なし・原因の型の名前を持つ） |  |  |  | ◯ | ◯ |
-| OU | OU-3 | **[送信の部品の呼び出し]** |  |  |  |  |  |
-| OU | OU-3.1 | └ 1回だけ（やり直さない） | ◯ |  | ◯ | ◯ |  |
-| OU | OU-3.2 | └ 呼ばない |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[送信の部品の振る舞い（send だけ差し替え）]** |  |  |  |  |
+| IN | IN-1.1 | └ 送信が成功する |  |  |  | ◯ |
+| IN | IN-1.2 | └ 接続の失敗（ConnectException を包む MailSendException）を投げる |  | ◯ |  |  |
+| IN | IN-1.3 | └ MailPreparationException（文言に宛先）を投げる |  |  | ◯ |  |
+| IN | IN-2 | **[組み立ての入力]** |  |  |  |  |
+| IN | IN-2.1 | └ 日本語の件名・表示名 MasterSmith・正しい宛先 |  | ◯ | ◯ |  |
+| IN | IN-2.2 | └ 日本語の表示名 | ◯ |  |  |  |
+| IN | IN-2.3 | └ 組み立てで解釈できない宛先 |  |  |  | ◯ |
+| OU | OU-1 | **[組み立てたメール]** |  |  |  |  |
+| OU | OU-1.5 | └ From のヘッダーが MIME の符号化された表示名と送り元のアドレス | ◯ |  |  |  |
+| OU | OU-2 | **[送信の結果]** |  |  |  |  |
+| OU | OU-2.2 | └ 分類した種類（CONNECTION_FAILED）と例外の型の名前を返す |  | ◯ |  |  |
+| OU | OU-2.3 | └ MailUnexpectedException（原因なし・文言に宛先なし・原因の型の名前を持つ） |  |  | ◯ | ◯ |
+| OU | OU-3 | **[送信の部品の呼び出し]** |  |  |  |  |
+| OU | OU-3.1 | └ 1回だけ（やり直さない） |  | ◯ | ◯ |  |
+| OU | OU-3.2 | └ 呼ばない |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `SmtpMailTransportTest#composesHtmlOnlyMessage` [Unit]
 - C02: `SmtpMailTransportTest#japaneseDisplayName`（`compose` を直接呼ぶ） [Unit]
 - C03: `SmtpMailTransportTest#classifiedFailure` [Unit]
 - C04: `SmtpMailTransportTest#unexpectedFailureIsWrapped` [Unit]
@@ -746,6 +746,8 @@
 - 残した（まとめない）: C01 は `MailSendIT#sendsJapaneseMail`（実際の SMTP への送信の表の C01）と「HTML・UTF-8・TO が1件・件名・表示名」が重なる。IT は実際に受けたメールで確かめるため価値あり。C01 の確かめを減らす候補（小さい）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - C02 の日本語の表示名の符号化は `MailSettingsTest#usableWithCredentials`（MailSettings の表の C05）とも重なる（片方は InternetAddress、片方は From のヘッダー）。小さい。
 - [要確認: C01 の CC が null の確かめは、BCC の無いことまでは見ていない]
+- 消した（3巡目 層の重なり）: C01（`SmtpMailTransportTest#composesHtmlOnlyMessage`）と、それだけが ◯ を持っていた行 OU-1.1（text/html・UTF-8 だけ）・OU-1.2（TO が宛先1件で CC が無い）・OU-1.3（件名の MIME の符号化）・OU-1.4（From の表示名）・OU-2.1（SENT）は、実際の SMTP への送信の表の C01（`MailSendIT#sendsJapaneseMail`。SENT、TO と封筒の宛先が1件、件名、text/html・UTF-8、本文を文字列で読める（multipart でない）、差出人のアドレスと表示名）・C03（`#oneConnectionPerSend`。接続が1回）・C04（`MailHeaderInjectionIT#multilineTitleBecomesOneLine`。生のヘッダーの件名が `=?UTF-8?` の符号化）に含まれる。CC のヘッダーが無いことは IT が見ないが、封筒の宛先が依頼の宛先だけであることは同じ表の C05（`#valuesStayInTheBody`）が見る。
+- 残した（3巡目 層の重なり）: C02（`#japaneseDisplayName`）・C03（`#classifiedFailure`）。調べの報告では消す区分（同じことを確かめる側は `MailSendIT`・`MailSendFailureIT`・`MailTlsIT`）だったが、IT は From の表示名を読み直した値だけを見て、生のヘッダーが MIME の符号化であること（OU-1.5）は見ない。分類した失敗の例外の型の名前（OU-2.2。入口の WARN の鍵 `exceptionType` の値になる）を見る IT も無い。単体だけが確かめる結果があるため、消さなかった。
 
 ### SmtpMailSender（MailSender.send の入口の流れ・ログ・Observation）
 
@@ -817,6 +819,7 @@
 - C01（NotConfigured で送らない）は、2巡目 段1で消した `MailConfigurationIT#startsWithoutSetting`（MailConfig の表の C06）の「送ると NOT_CONFIGURED・isConfigured が false」を受け持つ。
 - 残した（まとめない）: C08 の「WARN の4つの鍵・宛先とリンクが出ない」は、`MailSecretLeakIT#inputErrorLeaksNothing`（秘密の値の表の C06。3巡目 伏せ字で `MailHeaderInjectionIT#inputErrorLogsOnlyTheKeys`（実際の SMTP への送信の表の C20）へ移した）と重なる（入力の誤りでは exceptionType の鍵が無い点が違う）。SecretLeakIT は決まりで必要なため、まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - C04 の宛先の誤りは、確かめの単体の表で網羅している形の代表1件。
+- 残した（3巡目 層の重なり）: C01〜C03（`SmtpMailSenderTest#notConfigured`）・C04・C05（`#validationFailure`）・C07（`#sentResultIsReturned`）・C08（`#failureLogsOneWarning`）。調べの報告では消す区分（同じことを確かめる側は `MailHeaderInjectionIT`・`MailSendIT`・`MailSendFailureIT`）だったが、次の入力と結果を確かめる IT が無いため、消さなかった。C01・C02: 使える設定が無いときの送信が NOT_CONFIGURED で送信の部品を呼ばないこと（設定なしの起動の IT は2巡目 段1で消し、`MailConfigurationIT` の説明もこのテストに任せている）。C05: 一覧に無いテンプレートが TEMPLATE_ERROR で送らないこと（C04 の宛先の誤りは実際の SMTP への送信の表の C20 が同じ入力で確かめる）。C07: INFO が1件で鍵がテンプレートの ID と言語だけであることと、Observation の名前と4つのタグ（`MailSendIT` は送れたメールの中身だけを見る）。C08: WARN が1件・スタックトレースなし・4つの鍵であることと、Observation のタグ（`MailSendFailureIT#refusalLeaksNothing` は REJECTED と、宛先・SMTP の応答・資格情報がログに出ないことだけを見る）。
 
 ### MailSender.send（実際の SMTP への送信：成功・失敗の分類・TLS）
 

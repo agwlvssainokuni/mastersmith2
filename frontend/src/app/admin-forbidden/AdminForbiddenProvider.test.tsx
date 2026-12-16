@@ -122,16 +122,6 @@ afterEach(() => {
 })
 
 describe('AdminForbiddenProvider', () => {
-  it('turns the current URL forbidden and rereads the login state once', async () => {
-    renderProbe()
-    await screen.findByTestId('probe')
-
-    expect(await report(forbiddenError(), '/api/admin/check')).toBe(true)
-
-    expect(probeText()).toContain('forbidden')
-    expect(refresh).toHaveBeenCalledTimes(1)
-  })
-
   it('does not reread again for 403s repeated on the same URL', async () => {
     renderProbe()
     await screen.findByTestId('probe')
@@ -157,17 +147,6 @@ describe('AdminForbiddenProvider', () => {
 
     expect(probeText()).toContain('content')
     expect(refresh).not.toHaveBeenCalled()
-  })
-
-  it('drops the forbidden URL when the URL changes', async () => {
-    renderProbe()
-    await screen.findByTestId('probe')
-    await report(forbiddenError(), '/api/admin/dsl')
-    expect(probeText()).toContain('forbidden')
-
-    act(() => navigateTo('/home'))
-
-    expect(probeText()).toBe('/home content')
   })
 
   it('throws when the hooks are used outside the provider', () => {

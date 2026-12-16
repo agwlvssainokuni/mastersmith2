@@ -32,57 +32,6 @@ class AuditEventTest {
 
     private static final String EMAIL = "user@example.com";
 
-    private static AuditEvent loginFailed() {
-        return new AuditEvent(
-                OCCURRED_AT,
-                AuditEventType.LOGIN_FAILED,
-                AuditResult.FAILURE,
-                EMAIL,
-                AuditFailureReason.PASSWORD_MISMATCH,
-                "192.0.2.10",
-                "Mozilla/5.0",
-                null,
-                "trace-0001");
-    }
-
-    @Test
-    @DisplayName("every recorded field is available after construction")
-    void everyFieldIsAvailable() {
-        AuditEvent event = loginFailed();
-
-        assertThat(event.getAuditEventId()).isNull();
-        assertThat(event.getOccurredAt()).isEqualTo(OCCURRED_AT);
-        assertThat(event.getEventType()).isEqualTo(AuditEventType.LOGIN_FAILED);
-        assertThat(event.getResult()).isEqualTo(AuditResult.FAILURE);
-        assertThat(event.getEnteredEmail()).isEqualTo(EMAIL);
-        assertThat(event.getFailureReason()).isEqualTo(AuditFailureReason.PASSWORD_MISMATCH);
-        assertThat(event.getSourceIp()).isEqualTo("192.0.2.10");
-        assertThat(event.getUserAgent()).isEqualTo("Mozilla/5.0");
-        assertThat(event.getRequestPath()).isNull();
-        assertThat(event.getTraceId()).isEqualTo("trace-0001");
-    }
-
-    @Test
-    @DisplayName("the optional fields may be empty")
-    void optionalFieldsMayBeEmpty() {
-        AuditEvent event = new AuditEvent(
-                OCCURRED_AT,
-                AuditEventType.LOGIN_SUCCEEDED,
-                AuditResult.SUCCESS,
-                null,
-                null,
-                "192.0.2.10",
-                null,
-                null,
-                null);
-
-        assertThat(event.getEnteredEmail()).isNull();
-        assertThat(event.getFailureReason()).isNull();
-        assertThat(event.getUserAgent()).isNull();
-        assertThat(event.getRequestPath()).isNull();
-        assertThat(event.getTraceId()).isNull();
-    }
-
     @Test
     @DisplayName("the required fields are rejected when missing")
     void requiredFieldsAreRejected() {

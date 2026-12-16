@@ -30,18 +30,15 @@ import cherry.mastersmith.invitation.domain.InvitationEmail;
 import cherry.mastersmith.invitation.domain.InvitationToken;
 import cherry.mastersmith.invitation.domain.RegistrationUrl;
 import cherry.mastersmith.mail.domain.MailFailureKind;
-import cherry.mastersmith.mail.domain.MailRequest;
 import cherry.mastersmith.mail.domain.MailSendResult;
 import cherry.mastersmith.mail.domain.MailUnexpectedException;
 import cherry.mastersmith.mail.service.MailSender;
 import cherry.mastersmith.user.domain.Language;
 import java.security.SecureRandom;
 import java.time.Duration;
-import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -73,22 +70,6 @@ class InvitationMailDispatcherTest {
 
     private MailSendResult dispatch() {
         return dispatcher.dispatch(7, InvitationOperation.RESEND, new InvitationEmail(EMAIL), Language.EN, url);
-    }
-
-    @Test
-    @DisplayName("the request has the invitation template, the invitation language, the recipient and two variables")
-    void request() {
-        when(sender.send(any())).thenReturn(MailSendResult.sent());
-
-        assertThat(dispatch().isSent()).isTrue();
-
-        ArgumentCaptor<MailRequest> captor = ArgumentCaptor.forClass(MailRequest.class);
-        verify(sender).send(captor.capture());
-        MailRequest request = captor.getValue();
-        assertThat(request.templateId()).isEqualTo("invitation");
-        assertThat(request.language()).isEqualTo("en");
-        assertThat(request.to()).isEqualTo(EMAIL);
-        assertThat(request.variables()).isEqualTo(Map.of("registrationUrl", url.value(), "validityHours", "48"));
     }
 
     @Test

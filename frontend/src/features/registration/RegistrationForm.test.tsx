@@ -21,7 +21,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { resetDisplayTestState } from '../../app/testing/renderWithProviders'
-import type { RegistrationFocusTarget, RegistrationValues } from './formProblems'
+import type { RegistrationValues } from './formProblems'
 import { RegistrationForm, type RegistrationFormProps } from './RegistrationForm'
 import { renderRegistration } from './testing/renderRegistration'
 
@@ -99,19 +99,6 @@ describe('RegistrationForm', () => {
     expect(screen.getByLabelText(/^氏名/)).toHaveAccessibleDescription('そのままでも登録できます')
   })
 
-  it('passes typing and the submit up', async () => {
-    const user = userEvent.setup()
-    const { props } = renderForm()
-    await user.type(screen.getByLabelText(/^パスワード\*?$/), 'x')
-    expect(props.onPasswordChange).toHaveBeenCalledWith('x')
-    await user.type(screen.getByLabelText(/^パスワード（確かめ）/), 'y')
-    expect(props.onPasswordConfirmationChange).toHaveBeenCalledWith('y')
-    await user.type(screen.getByLabelText(/^氏名/), 'z')
-    expect(props.onDisplayNameChange).toHaveBeenCalledWith(`${EMAIL}z`)
-    await user.click(screen.getByRole('button', { name: '登録を完了する' }))
-    expect(props.onSubmit).toHaveBeenCalledTimes(1)
-  })
-
   it('ties the errors to the fields as text and keeps the values', () => {
     renderForm({
       values: valuesOf({ password: 'short', passwordConfirmation: 'other' }),
@@ -182,17 +169,6 @@ describe('RegistrationForm', () => {
     unmount()
     renderForm({ failure: 'submitFailed' }, ['en-US'])
     expect(screen.getByRole('alert')).toHaveTextContent('The registration failed.')
-  })
-
-  it.each<[RegistrationFocusTarget, string]>([
-    ['displayName', 'registration-display-name-input'],
-    ['password', 'registration-password-input'],
-    ['passwordConfirmation', 'registration-password-confirmation-input'],
-    ['failure', 'registration-failure-alert'],
-  ])('moves focus to %s after rendering and reports it', (target, testId) => {
-    const { props } = renderForm({ focusTarget: target, failure: 'submitFailed' })
-    expect(screen.getByTestId(testId)).toHaveFocus()
-    expect(props.onFocusHandled).toHaveBeenCalledTimes(1)
   })
 
   it('has no accessibility violations with errors and a failure notice', async () => {

@@ -19,11 +19,11 @@
 import { act, waitFor } from '@testing-library/react'
 import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { deferred, SALES } from '../../app/testing/frameTestSupport'
+import { deferred } from '../../app/testing/frameTestSupport'
 import { fakeProvider, renderWithProviders } from '../../app/testing/renderWithProviders'
 import type { SearchRowsRequest } from './businessDataApi'
 import { parseRowPage } from './businessDataParse'
-import { clearBusinessDataStore, readTableEntry } from './businessDataStore'
+import { clearBusinessDataStore } from './businessDataStore'
 import type { RowPage, TableDefinition } from './businessDataTypes'
 import * as timeZoneModule from '../../shared/format/timeZone'
 import { SAMPLE_REF, wirePage, wireRow, wireSearchField } from './testing/businessDataSamples'
@@ -86,22 +86,6 @@ function render(
 }
 
 describe('useRowSearch', () => {
-  it('sends one search with the default state and one more per state change', async () => {
-    const search = vi.fn((request: SearchRowsRequest) =>
-      Promise.resolve(page(['A01'], { page: request.page })),
-    )
-    const { latest } = render(search)
-    await waitFor(() => expect(latest.state?.status).toBe('ready'))
-    expect(search).toHaveBeenCalledTimes(1)
-    expect(search.mock.calls[0][0]).toMatchObject({ conditions: [], sort: null, page: 1, size: 20 })
-    const state = latest.state?.listState
-    if (!state) throw new Error('no list state')
-    act(() => latest.state?.setListState({ ...state, page: 2 }))
-    await waitFor(() => expect(latest.state?.page?.page).toBe(2))
-    expect(search).toHaveBeenCalledTimes(2)
-    expect(readTableEntry(SAMPLE_REF, SALES.roleId).listState?.page).toBe(2)
-  })
-
   it('drops a late older answer while reloading', async () => {
     const first = deferred<RowPage>()
     const second = deferred<RowPage>()
@@ -231,15 +215,5 @@ describe('useRowSearch', () => {
     await waitFor(() => expect(search).toHaveBeenCalledTimes(4))
     expect(search.mock.calls[3][0].conditions).toEqual(search.mock.calls[1][0].conditions)
     expect(vi.mocked(timeZoneModule.parseLocalDateTime).mock.calls.length).toBe(converted)
-  })
-
-  it('does not send a search while waiting for the display time zone', async () => {
-    const search = vi.fn((request: SearchRowsRequest) =>
-      Promise.resolve(page(['A01'], { page: request.page })),
-    )
-    const { latest } = render(search, sampleDefinition(), { timeZone: null, waiting: true })
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 30)))
-    expect(search).not.toHaveBeenCalled()
-    expect(latest.state?.status).toBe('idle')
   })
 })

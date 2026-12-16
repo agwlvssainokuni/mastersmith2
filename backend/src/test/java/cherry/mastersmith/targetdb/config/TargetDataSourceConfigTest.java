@@ -17,8 +17,6 @@ package cherry.mastersmith.targetdb.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
@@ -29,8 +27,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.springframework.context.annotation.ConditionContext;
-import org.springframework.mock.env.MockEnvironment;
 
 /** 対象DB の接続の組み立ての単体テスト（NFR4.5・NFR4.6、NFR7.2・NFR7.5〜NFR7.7、NFR 設計の接続の待ち 3 秒）。 */
 class TargetDataSourceConfigTest {
@@ -73,19 +69,6 @@ class TargetDataSourceConfigTest {
         assertThat(config.getUsername()).isEqualTo(USERNAME);
         assertThat(config.getPassword()).isEqualTo(PASSWORD);
         assertThat(config.getDataSourceProperties().values()).doesNotContain(USERNAME, PASSWORD);
-    }
-
-    @Test
-    @DisplayName("each database type gets its own URL scheme and driver")
-    void urlAndDriverByType() {
-        assertThat(TargetDataSourceConfig.jdbcUrl(DatabaseProduct.MARIADB, "[::1]", 3307, "db"))
-                .isEqualTo("jdbc:mariadb://[::1]:3307/db");
-        assertThat(TargetDataSourceConfig.jdbcUrl(DatabaseProduct.POSTGRESQL, "pg", 5432, "db"))
-                .isEqualTo("jdbc:postgresql://pg:5432/db");
-        assertThat(TargetDataSourceConfig.driverClassName(DatabaseProduct.MYSQL))
-                .isEqualTo("com.mysql.cj.jdbc.Driver");
-        assertThat(TargetDataSourceConfig.driverClassName(DatabaseProduct.MARIADB))
-                .isEqualTo("org.mariadb.jdbc.Driver");
     }
 
     @Test
@@ -150,42 +133,6 @@ class TargetDataSourceConfigTest {
         }
         assertThatThrownBy(() -> new TargetDataSourceConfig().targetDataSource(new TargetDbSettings.NotConfigured()))
                 .isInstanceOf(IllegalStateException.class);
-    }
-
-    @Test
-    @DisplayName("the condition matches only a usable setting in the environment")
-    void condition() {
-        TargetDbUsableCondition condition = new TargetDbUsableCondition();
-        MockEnvironment usable = new MockEnvironment()
-                .withProperty("mastersmith.target-db.type", "mariadb")
-                .withProperty("mastersmith.target-db.host", "h")
-                .withProperty("mastersmith.target-db.port", "3306")
-                .withProperty("mastersmith.target-db.database", "d")
-                .withProperty("mastersmith.target-db.schema", "d")
-                .withProperty("mastersmith.target-db.username", "u")
-                .withProperty("mastersmith.target-db.password", PASSWORD);
-        MockEnvironment partial = new MockEnvironment().withProperty("mastersmith.target-db.schema", "d");
-
-        assertThat(condition.matches(context(usable), null)).isTrue();
-        assertThat(condition.matches(context(partial), null)).isFalse();
-        assertThat(condition.matches(context(new MockEnvironment()), null)).isFalse();
-    }
-
-    private static ConditionContext context(MockEnvironment environment) {
-        ConditionContext context = mock(ConditionContext.class);
-        when(context.getEnvironment()).thenReturn(environment);
-        return context;
-    }
-
-    @Test
-    @DisplayName("the read pool of every product sets the session time zone to UTC once per connection")
-    void readConnectionInitSql() {
-        assertThat(TargetDataSourceConfig.hikariConfig(usable("mysql", "3306")).getConnectionInitSql())
-                .isEqualTo("SET time_zone = '+00:00'")
-                .isEqualTo(TargetDataSourceConfig.READ_CONNECTION_INIT_SQL);
-        assertThat(TargetDataSourceConfig.READ_CONNECTION_INIT_SQL)
-                .as("読み取りのプールには sql_mode を付けない（D5: A）")
-                .doesNotContain("sql_mode");
     }
 
     @ParameterizedTest(name = "{0} {1}")

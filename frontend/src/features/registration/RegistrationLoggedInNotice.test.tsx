@@ -45,15 +45,6 @@ describe('RegistrationLoggedInNotice', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('passes the two buttons up', async () => {
-    const user = userEvent.setup()
-    const { onLogout, onHome } = renderNotice()
-    await user.click(screen.getByRole('button', { name: 'ログアウトして続ける' }))
-    expect(onLogout).toHaveBeenCalledTimes(1)
-    await user.click(screen.getByRole('button', { name: 'ホームへ戻る' }))
-    expect(onHome).toHaveBeenCalledTimes(1)
-  })
-
   it('makes the logout button busy while logging out, keeps focus and ignores presses', async () => {
     const user = userEvent.setup()
     const { onLogout } = renderNotice(true)

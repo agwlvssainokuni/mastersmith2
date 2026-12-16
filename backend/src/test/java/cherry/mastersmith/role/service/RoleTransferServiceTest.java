@@ -271,22 +271,6 @@ class RoleTransferServiceTest {
     }
 
     @Test
-    @DisplayName("a different fingerprint is stale: rolled back and a failure audit in a second transaction")
-    void stale() {
-        TransferApplyResult result = service.apply(ACTOR, ORIGIN, body(YAML), "c".repeat(64));
-
-        assertThat(result).isEqualTo(new TransferApplyResult.Rejected(RoleRejection.TRANSFER_STALE));
-        verify(store, never()).applyTransfer(any(), any());
-        assertThat(recording.rollbackOnlyMarks()).isEqualTo(1);
-        assertThat(events).singleElement().satisfies(event -> {
-            assertThat(event.failure()).isEqualTo(RoleAuditFailure.ROLE_TRANSFER_STALE);
-            assertThat(((RoleAuditDetail.Transfer) event.detail()).fingerprint())
-                    .isEqualTo("c".repeat(64));
-        });
-        assertThat(publishedAt).as("1つ目を巻き戻した後、2つ目の確定の前に出す").containsExactly("rollbacks=1,commits=0");
-    }
-
-    @Test
     @DisplayName(
             "a file equal to the current settings is NO_CHANGE and a vanished role or DSL is refused in the transaction")
     void noChangeAndVanished() {
@@ -356,22 +340,5 @@ class RoleTransferServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
         verify(slot).tryAcquire();
         verify(store, never()).lockRole(anyLong());
-    }
-
-    @Test
-    @DisplayName("the export writes every role in id order with its settings and flags a body over the import limit")
-    void export() {
-        when(settings.findAllOrderByRole())
-                .thenReturn(List.of(new RoleSettingRow(7, "SALES", "", "", MainPermission.READ, true, null)));
-
-        TransferExport small = service.export();
-        TransferExport large = service(new RoleTransferLimits(10)).export();
-
-        assertThat(new String(small.yaml().bytes(), StandardCharsets.UTF_8))
-                .isEqualTo("version: 1\nroles:\n  Sales:\n    schemas:\n      SALES:\n        main: READ\n"
-                        + "        create: true\n  Other: {}\n");
-        assertThat(small.exceedsImportLimit()).isFalse();
-        assertThat(large.exceedsImportLimit()).isTrue();
-        verifyNoInteractions(slot, publisher, store);
     }
 }

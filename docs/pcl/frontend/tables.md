@@ -37,7 +37,6 @@
 | `searchConditions.test.ts` | UI |
 | `useRowDetail.test.tsx` | UI |
 | `useRowSearch.test.tsx` | UI |
-| `useRowWrite.test.tsx` | UI |
 | `useScreenPresence.test.tsx` | UI |
 | `useTableDefinition.test.tsx` | UI |
 | `useTablesTimeZone.test.tsx` | UI |
@@ -88,29 +87,29 @@
 29. 書き込みの失敗の種類と文言のキー（`writeProblemKind`・`writeProblemMessageKey`）（19 列）
 30. 定義の読み直しの判定（`needsDefinitionReload`）（6 列）
 31. 項目の誤りの文言のキー（`fieldErrorMessageKey`・`referenceErrorKey`）（10 列）
-32. 送った画面にまだ居るかの確かめ（`useScreenPresence`）（3 列）
-33. 行の詳細の状態（`useRowDetail`）（5 列）
-34. 行の書き込みの送信（`useRowWrite`）（1 列）
+32. 送った画面にまだ居るかの確かめ（`useScreenPresence`）（1 列）
+33. 行の詳細の状態（`useRowDetail`）（3 列）
+34. 行の書き込みの送信（`useRowWrite`）（0 列。3巡目 層の重なりでテストのファイルごと消した）
 35. 業務データの画面の表示のタイムゾーン（`useTablesTimeZone`・`columnsNeedTimeZone`・`searchFieldsNeedTimeZone`）（17 列）
 36. テーブルの定義の状態（`useTableDefinition`）（10 列）
-37. 一覧と検索の状態（`useRowSearch`）（10 列）
-38. 表示のタイムゾーンの案内（`TimeZoneNotice`）（4 列）
-39. 行の「操作」（`RowActionsMenu`・`rowActionItems`）（7 列）
-40. 開けない・つながらないときの表示（`BusinessDataProblemView`）（7 列）
-41. 行えない操作の理由の表示（`RestrictionNotice`・`canWriteWhenConfigured`）（10 列）
+37. 一覧と検索の状態（`useRowSearch`）（8 列）
+38. 表示のタイムゾーンの案内（`TimeZoneNotice`）（3 列）
+39. 行の「操作」（`RowActionsMenu`・`rowActionItems`）（4 列）
+40. 開けない・つながらないときの表示（`BusinessDataProblemView`）（5 列）
+41. 行えない操作の理由の表示（`RestrictionNotice`・`canWriteWhenConfigured`）（8 列）
 42. 削除の確かめ（`DeleteConfirmModal`・詳細の画面からの削除の流れ）（8 列）
-43. 業務データの一覧の表（`BusinessDataTable`）（11 列）
-44. 日時の欄（`DateTimeField`・`dateTimeHint`・`isDateTimeUsable`）（20 列）
-45. 一覧の検索の領域（`SearchPanel`）（13 列）
-46. 入力不可の参照の項目（`ReadonlyReferenceField`）（9 列）
+43. 業務データの一覧の表（`BusinessDataTable`）（10 列）
+44. 日時の欄（`DateTimeField`・`dateTimeHint`・`isDateTimeUsable`）（16 列）
+45. 一覧の検索の領域（`SearchPanel`）（12 列）
+46. 入力不可の参照の項目（`ReadonlyReferenceField`）（6 列）
 47. 参照ピッカーの検索の欄の選び方（`searchInputFor`）（24 列）
 48. 参照ピッカーの検索の条件と頁の表示（`validatePickerInputs`・`buildPickerConditions`・`pickerPaging`）（18 列）
 49. 参照の項目の部品の選び方（`chooseFieldKind`・`isBlockedRequired`・`readonlyReason`・`lockedReferenceColumns`）（23 列）
 50. 参照の選択肢の文（`optionText`・`formatReferenceText`）（17 列）
 51. 参照のラベルの1件読み（`useReferenceLabels`）（10 列）
-52. カラムごとの部品の選び分け（`ReferenceColumnField`）（7 列）
-53. LOOKUP の項目（`LookupField`）（22 列）
-54. REFERENCE の選択（`ReferenceSelectField`）（14 列）
+52. カラムごとの部品の選び分け（`ReferenceColumnField`）（2 列）
+53. LOOKUP の項目（`LookupField`）（21 列）
+54. REFERENCE の選択（`ReferenceSelectField`）（13 列）
 55. 参照ピッカーのダイアログ（`LookupPickerDialog`）（27 列）
 56. 一覧・詳細の画面の作成・更新・削除の入口（`BusinessDataListPage` の書き込み・詳細の画面を離れたときの削除）（9 列）
 57. 行の詳細の画面（`BusinessDataDetailPage`）（13 列）
@@ -121,7 +120,8 @@
 
 ## 重複候補の要約
 
-- 全体で 61 枚の表・884 列（段3 で重複を消す前は 946 列で、段3 で 55 列、段4 で 4 列、2巡目 段3 で 3 列を外した）。
+- 全体で 61 枚の表（うち `useRowWrite` の表は列なし）・853 列（段3 で重複を消す前は 946 列で、段3 で 55 列、段4 で 4 列、2巡目 段3 で 3 列を外した）。
+- 3巡目（層の重なり）の結果: 消した 31 列（15 枚の表）。部品・フックのテストのうち、画面のテストが同じ入力と結果を確かめる件を消した（全体は 884 列から 853 列）。消した列と同じことを確かめる側は、各表の変換メモの「消した（3巡目 層の重なり）」に書いた。`useRowWrite` の表は、最後の列（C03）を消してテストのファイル（`useRowWrite.test.tsx`）も消したため、列なしにし、表の番号を保つため見出しだけを残した。
 - 2巡目 段3（重なったテストを消す・まとめる）の結果: 消した 3 列。`listPaging` の C01（既定の行数 20。定数を写しただけで、`listState` の C01 に含まれる）、`TimeZoneNotice` の C04 と `DateTimeField` の C14（英語の辞書を引くだけ。`tablesMessages` の C01・C02 に含まれる）。足したもの: `tablesMessages` の C02 に、すべての鍵で ja と en の差し込みの名前が同じことの確かめ。理由は各表の変換メモに書いた。
 - 重複が疑われる列の組（各表の「重複候補」で消す候補・まとめる候補として挙げたもの）は、段3 の前に約 110 組。消す候補の記述は 64 か所、まとめる候補の記述は 47 か所だった。
 - 段3（重複を消す）の結果（消した・残したの理由は各表の変換メモに書いた）:
@@ -2022,49 +2022,41 @@
 ### 送った画面にまだ居るかの確かめ（`useScreenPresence`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| IN | IN-1 | **[送った後の変化]** |  |  |  |
-| IN | IN-1.1 | └ 画面も場所も変わらない | ◯ |  |  |
-| IN | IN-1.2 | └ 同じ画面で場所（クエリ）が変わる |  | ◯ |  |
-| IN | IN-1.4 | └ 画面が外される（unmount） |  |  | ◯ |
-| OU | OU-1 | **[確かめの結果]** |  |  |  |
-| OU | OU-1.1 | └ true のまま（何度呼んでも） | ◯ |  |  |
-| OU | OU-1.2 | └ false |  | ◯ | ◯ |
-| OU | OU-1.3 | └ 変わった後に始め直した確かめは true |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 |
+| :--- | :--- | :--- | :---: |
+| IN | IN-1 | **[送った後の変化]** |  |
+| IN | IN-1.2 | └ 同じ画面で場所（クエリ）が変わる | ◯ |
+| OU | OU-1 | **[確かめの結果]** |  |
+| OU | OU-1.2 | └ false | ◯ |
+| OU | OU-1.3 | └ 変わった後に始め直した確かめは true | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `useScreenPresence#stays true while the screen and the location do not change` [UI]
 - C02: `useScreenPresence#becomes false after the location changes even on the same screen` [UI]
-- C04: `useScreenPresence#becomes false after the screen is unmounted` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 消した: C03（別の画面へ移る）。画面が外れて偽になる分岐は C04 と同じで、同じ IN（別の画面へ移り、画面が外れる）を `BusinessDataFormPage` の表の C21〜C23（離れた後の答え）と一覧・詳細の書き込みの表の C09 が、画面を移さない・トーストを出さない結果で見る（残す側は C04 とそれらの画面のテスト）。
+- 消した（3巡目 層の重なり）: C01（`useScreenPresence#stays true while the screen and the location do not change`）は `BusinessDataFormPage#creates with only non empty values and moves to the detail without the leave dialog` に含まれる。
+- 消した（3巡目 層の重なり）: C04（`useScreenPresence#becomes false after the screen is unmounted`）は `BusinessDataFormPage#does not move or show a toast when a create answer arrives after leaving by the sidebar`・`BusinessDataFormPage#does not move or show a toast when an update answer arrives after going back`・`BusinessDataListPage.write#does not move or show a toast when a delete answer arrives after going back` に含まれる。
 
 ---
 
 ### 行の詳細の状態（`useRowDetail`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 | C05 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[札（引き換えの値）]** |  |  |  |  |  |
-| IN | IN-1.1 | └ 記憶に無い32桁の札 | ◯ |  |  |  |  |
-| IN | IN-1.3 | └ 記憶にある札（記号を含むキー） |  | ◯ | ◯ | ◯ |  |
-| IN | IN-1.4 | └ 別の作業ロールでしまった札 |  |  |  |  | ◯ |
-| IN | IN-2 | **[読みの応答]** |  |  |  |  |  |
-| IN | IN-2.1 | └ 行の詳細 |  | ◯ |  |  |  |
-| IN | IN-2.2 | └ 定義の変更の印付きの詳細 |  |  | ◯ |  |  |
-| IN | IN-2.3 | └ 404 行なし、もう一度で行の詳細 |  |  |  | ◯ |  |
-| OU | OU-1 | **[状態]** |  |  |  |  |  |
-| OU | OU-1.1 | └ missing で、読みの要求を出さない | ◯ |  |  |  | ◯ |
-| OU | OU-1.2 | └ ready で、記憶のキーで読み、行の値を持つ |  | ◯ |  |  |  |
-| OU | OU-1.3 | └ ready で、定義の読み直しを1回求める |  |  | ◯ |  |  |
-| OU | OU-1.4 | └ 失敗の種類は行なし、もう一度で ready（読みは2回） |  |  |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C04 | C05 | C06 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[札（引き換えの値）]** |  |  |  |
+| IN | IN-1.3 | └ 記憶にある札（記号を含むキー） | ◯ | ◯ |  |
+| IN | IN-1.4 | └ 別の作業ロールでしまった札 |  |  | ◯ |
+| IN | IN-2 | **[読みの応答]** |  |  |  |
+| IN | IN-2.2 | └ 定義の変更の印付きの詳細 | ◯ |  |  |
+| IN | IN-2.3 | └ 404 行なし、もう一度で行の詳細 |  | ◯ |  |
+| OU | OU-1 | **[状態]** |  |  |  |
+| OU | OU-1.1 | └ missing で、読みの要求を出さない |  |  | ◯ |
+| OU | OU-1.3 | └ ready で、定義の読み直しを1回求める | ◯ |  |  |
+| OU | OU-1.4 | └ 失敗の種類は行なし、もう一度で ready（読みは2回） |  | ◯ |  |
 
 #### 2. 列とテストの対応表
-- C01: `useRowDetail#reports missing without a request when the token is not in the store`（知らない札） [UI]
-- C03: `useRowDetail#reads the row with the key kept in the store` [UI]
 - C04: `useRowDetail#asks for a definition reload when the answer says the definition changed` [UI]
 - C05: `useRowDetail#shows a missing row and retries once more on request`（一連の流れのため1列） [UI]
 - C06: `useRowDetail#treats the key as missing after the store was cleared for another work role` [UI]
@@ -2072,25 +2064,23 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 残した: C06。`businessDataStore` の表の C05〜C07 と同じ札の消え方だが、フックが今の作業ロールの ID を記憶の読み口に渡すことを見る唯一のテストのため。
 - 消した: C02（札なし）。詳細の画面の表の C06（札なしで開くと行を読まずに一覧へ戻す）が同じ IN・同じ分岐（札が文字でない）で、missing の結果（一覧へ戻す）と読みの要求が無いことを見る（残す側は詳細の画面の C06）。残した: C01（記憶に無い札の文字。入力の画面（作成・更新・離れたとき）の表の C18 は一覧へ移ることしか見ず、読みの要求が無いことを見ない）・C03（定義の ID を渡すことは画面の側で見ない）・C04・C05（もう一度で ready になることは画面の側で見ない）。
+- 消した（3巡目 層の重なり）: C01（`useRowDetail#reports missing without a request when the token is not in the store`）は `BusinessDataDetailPage#goes back to the list when the token is not in the store, without asking for a row` に含まれる。
+- 消した（3巡目 層の重なり）: C03（`useRowDetail#reads the row with the key kept in the store`）は `BusinessDataDetailPage#round-trips a composite key with special characters through the store only`・`BusinessDataListPage#opens a row without putting the key in the URL or the history state and keeps the list on back` に含まれる。
 
 ---
 
 ### 行の書き込みの送信（`useRowWrite`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 |
-| :--- | :--- | :--- | :---: |
-| IN | IN-1 | **[操作]** |  |
-| IN | IN-1.3 | └ 作成・更新・削除を順に送る | ◯ |
-| OU | OU-1 | **[送信]** |  |
-| OU | OU-1.4 | └ 作成・更新・削除の引数（テーブル・定義の ID・キー・値）をそのまま API に渡す | ◯ |
+（列なし。3巡目 層の重なりで最後の列を消し、テストのファイルも消した。表の番号を保つため見出しを残す）
 
 #### 2. 列とテストの対応表
-- C03: `useRowWrite#passes the create, update and delete arguments` [UI] — 段4で作成も渡すことを足し、名前を直した（元は `#passes the update and delete arguments`）
+（なし）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 段4で消した: C01（作成の送信中に更新を押す → 一度に1つだけ送り、送信中は saving）と C02（5 秒で遅い知らせ、答えの後に消す）。本体の `useRowWrite` は `useSlowNotice` の `run` に送信を任せるだけで（`saving` は `submitting`、`slow` はそのまま返す）、自身の分岐を持たない。二度押しを捨てる分岐は `docs/pcl/frontend/shared.md` の `useSlowNotice` の表の C02、5 秒の時計は同じ表の C01（5 秒の境と答えの後に消すこと、submitting が戻ること）が同じ分岐で確かめる（残す側は `useSlowNotice` の C01・C02）。消した C01 だけが通していた作成の配線（`create` → `createRow`）は、C03 に作成を足して残した。
 - 重複候補: 入力の画面・一覧の削除のテスト（`BusinessDataFormPage`・`BusinessDataListPage.write`）が「二度押しを無視」「5 秒で遅い知らせ」を画面で見ていれば、`useSlowNotice` の表と重なる（各表で記す）。
+- 消した（3巡目 層の重なり）: C03（`useRowWrite#passes the create, update and delete arguments`）は `BusinessDataFormPage#creates with only non empty values and moves to the detail without the leave dialog`・`BusinessDataFormPage#reads the current values, shows key and read-only columns as text and sends only changed columns`・`BusinessDataListPage.write#deletes from the row actions and reads the list again` に含まれる。
 ---
 
 ### 業務データの画面の表示のタイムゾーン（`useTablesTimeZone`・`columnsNeedTimeZone`・`searchFieldsNeedTimeZone`）
@@ -2213,39 +2203,33 @@
 ### 一覧と検索の状態（`useRowSearch`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[応答の並び]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 毎回正しい頁 | ◯ |  |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-1.2 | └ 2つの要求の答えが逆の順に届く |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 定義の変更の印付きの頁、次に知らない項目の 400 |  |  | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 正しい頁、次に知っている項目の誤りの 400、次に項目の誤りの無い 400 |  |  |  |  | ◯ | ◯ |  |  |  |  |
-| IN | IN-1.5 | └ 403 |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.6 | └ 通信の失敗、もう一度で正しい頁 |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2 | **[状態の変化・操作]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 既定の状態で開き、頁を変える | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 頁を2回続けて変える |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 行数を変えて画面を外し、開き直す |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.4 | └ 時点の一致の条件を入れて検索し、頁・並べ替え・行数を変える |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.5 | └ 表示のタイムゾーンを待っている |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[検索の要求]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 既定の状態（条件なし・並べ替えなし・1 頁目・20 行）で1回、状態の変化ごとに1回 | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 一覧の状態を記憶にしまう | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 403 の後は検索を出さない |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.4 | └ 時点の条件は1回だけ変換し、頁・並べ替え・行数の変更では変換し直さず同じ条件を送る |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.5 | └ タイムゾーンを待つ間は検索を出さず idle |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[表示の状態]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 遅れた古い答えを捨て、新しい答えの後に busy を解く |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 定義の読み直しを求める（応答の印・知らない項目の 400 の両方） |  |  | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 知らない項目の 400 でも前の表を残す |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 400 の項目の誤りを検索の項目に結び、前の表を残す |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.5 | └ 項目の誤りの無い 400 は bad-request の知らせで ready のまま |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.6 | └ 403 は forbidden の問題で表なし、メニューと作業ロールを読み直す |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.7 | └ network、もう一度で ready |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.8 | └ 開き直すとしまった一覧の状態（行数）を戻す |  |  |  |  |  |  |  | ◯ |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[応答の並び]** |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 毎回正しい頁 |  |  |  |  |  |  |  | ◯ |
+| IN | IN-1.2 | └ 2つの要求の答えが逆の順に届く | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 定義の変更の印付きの頁、次に知らない項目の 400 |  | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-1.4 | └ 正しい頁、次に知っている項目の誤りの 400、次に項目の誤りの無い 400 |  |  |  | ◯ | ◯ |  |  |  |
+| IN | IN-1.5 | └ 403 |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.6 | └ 通信の失敗、もう一度で正しい頁 |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2 | **[状態の変化・操作]** |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 頁を2回続けて変える | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 行数を変えて画面を外し、開き直す |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.4 | └ 時点の一致の条件を入れて検索し、頁・並べ替え・行数を変える |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[検索の要求]** |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 403 の後は検索を出さない |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.4 | └ 時点の条件は1回だけ変換し、頁・並べ替え・行数の変更では変換し直さず同じ条件を送る |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2 | **[表示の状態]** |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 遅れた古い答えを捨て、新しい答えの後に busy を解く | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 定義の読み直しを求める（応答の印・知らない項目の 400 の両方） |  | ◯ | ◯ |  |  |  |  |  |
+| OU | OU-2.3 | └ 知らない項目の 400 でも前の表を残す |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.4 | └ 400 の項目の誤りを検索の項目に結び、前の表を残す |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.5 | └ 項目の誤りの無い 400 は bad-request の知らせで ready のまま |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2.6 | └ 403 は forbidden の問題で表なし、メニューと作業ロールを読み直す |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.7 | └ network、もう一度で ready |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2.8 | └ 開き直すとしまった一覧の状態（行数）を戻す |  |  |  |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
-- C01: `useRowSearch#sends one search with the default state and one more per state change` [UI]
 - C02: `useRowSearch#drops a late older answer while reloading`（一連の流れのため1列） [UI]
 - C03: `useRowSearch#asks for a definition reload when the answer or a 400 says the definition changed`（応答の印） [UI]
 - C04: 同上（知らない項目の 400） [UI]
@@ -2254,7 +2238,6 @@
 - C07: `useRowSearch#shows a 403 as a problem, reloads the menu and work role, and sends no more searches` [UI]
 - C08: `useRowSearch#restores the list state kept in the store for the table and retries after a failure`（一連の流れのため1列） [UI]
 - C09: `useRowSearch#converts an instant condition once and not again on paging, sorting or resizing`（一連の流れのため1列） [UI]
-- C10: `useRowSearch#does not send a search while waiting for the display time zone` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 残した: C07。`useTableDefinition` の表の C04 と同じ 403 の扱いで、読み直しには同じ補助（`tableHookSupport` の `useForbiddenFollowUp`）を使うが、403 のときに補助を呼ぶ分岐と、要求を出し直さないことは各フックに別々にあるため。
@@ -2262,6 +2245,8 @@
 - C09 の「頁送りでは変換し直さない」は `searchConditions` の表（日時の条件）の C25（数えるだけの関数は変換しない）と目的が同じで、フックの側は条件を持ち回ることの確かめ（重なりは弱い）。
 - C01・C08 の記憶へのしまい方は `businessDataStore` の表の C03 と経路が違う（重複ではない）。
 - 消した: C02 の、読み直しの間に前の表を busy で残す段。一覧の画面の表の C06 が同じ IN（次の頁の答えを止める）・同じ分岐で、aria-busy と前の行を見る（残す側は一覧の画面の C06）。残した: C10（一覧の画面の表の C18 は定義の要求を待った直後に検索の数を見るため、帯を待つから検索を送らないことを決まって確かめるのは C10）。C01・C03〜C09 は、画面の側に同じ組が無いか、画面の側が見ない確かめ（要求の本文・定義の読み直し・項目の誤り・もう一度など）を含むため残した。
+- 消した（3巡目 層の重なり）: C01（`useRowSearch#sends one search with the default state and one more per state change`）は `BusinessDataListPage#shows the table name, the rows and the count, sending the definition and one search`・`BusinessDataListPage#keeps the previous table with aria-busy while the next page is loading`・`BusinessDataListPage#opens a row without putting the key in the URL or the history state and keeps the list on back` に含まれる。
+- 消した（3巡目 層の重なり）: C10（`useRowSearch#does not send a search while waiting for the display time zone`）は `BusinessDataListPage#waits without sending a search while the display time zone is loading` に含まれる。
 
 ---
 
@@ -2270,30 +2255,28 @@
 ### 表示のタイムゾーンの案内（`TimeZoneNotice`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[出どころ（source）]** |  |  |  |  |
-| IN | IN-1.1 | └ 保存したタイムゾーン（saved） | ◯ |  |  | ◯ |
-| IN | IN-1.2 | └ ブラウザのタイムゾーン（browser） |  | ◯ |  |  |
-| IN | IN-1.3 | └ 保存したタイムゾーンが使えない（saved-unresolvable） |  |  | ◯ |  |
-| IN | IN-2 | **[言語]** |  |  |  |  |
-| IN | IN-2.1 | └ 日本語 | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-3 | **[タイムゾーンの名前]** |  |  |  |  |
-| IN | IN-3.1 | └ 通常の名前 | ◯ | ◯ | ◯ |  |
-| IN | IN-3.2 | └ HTML・スクリプト・javascript: を含む危険な文字列 |  |  |  | ◯ |
-| OU | OU-1 | **[文言]** |  |  |  |  |
-| OU | OU-1.1 | └ 出どころに応じた案内の文（タイムゾーンの名前を含む） | ◯ | ◯ | ◯ |  |
-| OU | OU-1.2 | └ 危険な文字列を文字のまま出す |  |  |  | ◯ |
-| OU | OU-2 | **[リンク]** |  |  |  |  |
-| OU | OU-2.1 | └ プリファレンスの画面への固定のリンク先 |  |  |  | ◯ |
-| OU | OU-2.2 | └ リンクの名前が表示の言語の文言 | ◯ |  |  |  |
-| OU | OU-3 | **[安全・アクセシビリティ]** |  |  |  |  |
-| OU | OU-3.1 | └ script・img の要素が作られない |  |  |  | ◯ |
-| OU | OU-3.2 | └ axe の違反なし | ◯ |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[出どころ（source）]** |  |  |  |
+| IN | IN-1.1 | └ 保存したタイムゾーン（saved） | ◯ |  | ◯ |
+| IN | IN-1.3 | └ 保存したタイムゾーンが使えない（saved-unresolvable） |  | ◯ |  |
+| IN | IN-2 | **[言語]** |  |  |  |
+| IN | IN-2.1 | └ 日本語 | ◯ | ◯ | ◯ |
+| IN | IN-3 | **[タイムゾーンの名前]** |  |  |  |
+| IN | IN-3.1 | └ 通常の名前 | ◯ | ◯ |  |
+| IN | IN-3.2 | └ HTML・スクリプト・javascript: を含む危険な文字列 |  |  | ◯ |
+| OU | OU-1 | **[文言]** |  |  |  |
+| OU | OU-1.1 | └ 出どころに応じた案内の文（タイムゾーンの名前を含む） | ◯ | ◯ |  |
+| OU | OU-1.2 | └ 危険な文字列を文字のまま出す |  |  | ◯ |
+| OU | OU-2 | **[リンク]** |  |  |  |
+| OU | OU-2.1 | └ プリファレンスの画面への固定のリンク先 |  |  | ◯ |
+| OU | OU-2.2 | └ リンクの名前が表示の言語の文言 | ◯ |  |  |
+| OU | OU-3 | **[安全・アクセシビリティ]** |  |  |  |
+| OU | OU-3.1 | └ script・img の要素が作られない |  |  | ◯ |
+| OU | OU-3.2 | └ axe の違反なし | ◯ |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `TimeZoneNotice#shows the saved zone with a link to the preferences` [UI]
-- C02: `TimeZoneNotice#shows the browser zone text` [UI]
 - C03: `TimeZoneNotice#shows the text for a saved zone that cannot be used` [UI]
 - C05: `TimeZoneNotice#renders a dangerous zone name as text and keeps the fixed link target` [UI]
 
@@ -2303,88 +2286,76 @@
 - アクセシビリティの確かめは C01 の1件（部品ごとに1件の決まりどおり）。
 - 消した: C01 のリンク先の確かめ（OU-2.1）。C05 が同じ保存したタイムゾーンでリンク先を見る（残す側は C05。`useTablesTimeZone` の表の C17 も同じ値を見る）。
 - C02・C03 の文言は、一覧・詳細・入力の画面のテストで案内の1行を見ていれば重なる（各画面の表で記す）。
+- 消した（3巡目 層の重なり）: C02（`TimeZoneNotice#shows the browser zone text`）は `BusinessDataDetailPage#shows the time zone notice under the heading and the instant in the display time zone` に含まれる。
+- 残した（3巡目 層の重なり）: C01 も消す候補（`BusinessDataListPage#shows the notice and the instants in the display time zone with the fraction kept` に含まれる）だったが、この部品の唯一の axe の確かめ（OU-3.2）を含むため残した（部品ごとに axe を1件の決まり）。
 
 ---
 
 ### 行の「操作」（`RowActionsMenu`・`rowActionItems`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C08 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[許される操作]** |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 一覧・詳細 | ◯ | ◯ |  | ◯ |  |  | ◯ |
-| IN | IN-1.2 | └ 一覧・詳細・更新・削除 |  |  | ◯ |  |  |  |  |
-| IN | IN-1.3 | └ 一覧だけ |  |  |  |  | ◯ |  |  |
-| IN | IN-1.4 | └ 一覧・更新・削除（詳細なし） |  |  |  |  |  | ◯ |  |
-| IN | IN-2 | **[状態・操作]** |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 描いただけ | ◯ |  |  |  | ◯ |  | ◯ |
-| IN | IN-2.2 | └ ボタンを押して項目を選ぶ |  | ◯ | ◯ |  |  |  |  |
-| IN | IN-2.3 | └ 処理中にボタンを押す |  |  |  | ◯ |  |  |  |
-| IN | IN-2.4 | └ 描かずに `rowActionItems` だけを呼ぶ |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[ボタン]** |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 名前は「操作: 行のラベル」、見える文字は「操作」、行ごとの test id の中にある | ◯ |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 処理中は名前に「（処理中）」が付き、押しても開かない |  |  |  | ◯ |  |  |  |
-| OU | OU-1.3 | └ ボタンを出さない |  |  |  |  | ◯ |  |  |
-| OU | OU-2 | **[メニューの項目]** |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 詳細だけ |  | ◯ |  |  |  |  |  |
-| OU | OU-2.2 | └ 詳細・更新・削除の順 |  |  | ◯ |  |  |  |  |
-| OU | OU-2.3 | └ 項目なし（空の一覧） |  |  |  |  |  | ◯ |  |
-| OU | OU-3 | **[選んだ知らせ]** |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 選んだ項目（detail・delete）を知らせる |  | ◯ | ◯ |  |  |  |  |
-| OU | OU-3.2 | └ 知らせない |  |  |  | ◯ |  |  |  |
-| OU | OU-4 | **[アクセシビリティ]** |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ axe の違反なし |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C10 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[許される操作]** |  |  |  |  |
+| IN | IN-1.1 | └ 一覧・詳細 | ◯ |  | ◯ | ◯ |
+| IN | IN-1.2 | └ 一覧・詳細・更新・削除 |  | ◯ |  |  |
+| IN | IN-2 | **[状態・操作]** |  |  |  |  |
+| IN | IN-2.1 | └ 描いただけ |  |  |  | ◯ |
+| IN | IN-2.2 | └ ボタンを押して項目を選ぶ | ◯ | ◯ |  |  |
+| IN | IN-2.3 | └ 処理中にボタンを押す |  |  | ◯ |  |
+| OU | OU-1 | **[ボタン]** |  |  |  |  |
+| OU | OU-1.2 | └ 処理中は名前に「（処理中）」が付き、押しても開かない |  |  | ◯ |  |
+| OU | OU-2 | **[メニューの項目]** |  |  |  |  |
+| OU | OU-2.1 | └ 詳細だけ | ◯ |  |  |  |
+| OU | OU-2.2 | └ 詳細・更新・削除の順 |  | ◯ |  |  |
+| OU | OU-3 | **[選んだ知らせ]** |  |  |  |  |
+| OU | OU-3.1 | └ 選んだ項目（detail・delete）を知らせる | ◯ | ◯ |  |  |
+| OU | OU-3.2 | └ 知らせない |  |  | ◯ |  |
+| OU | OU-4 | **[アクセシビリティ]** |  |  |  |  |
+| OU | OU-4.1 | └ axe の違反なし |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `RowActionsMenu#names the trigger with the visible text and the row label` [UI]
 - C02: `RowActionsMenu#opens the menu with only the allowed items and tells the choice` [UI]
 - C03: `RowActionsMenu#adds edit and delete only when they are allowed (B6)` [UI]
 - C04: `RowActionsMenu#adds the processing suffix while busy and does not open` [UI]
-- C05: `RowActionsMenu#shows nothing without allowed operations`（描画） [UI]
-- C08: 同上（`rowActionItems`・詳細なし） [UI]
 - C10: `RowActionsMenu#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 消した: C06（残す側は C02）・C09（残す側は C03）。描画の側は `rowActionItems` の結果で項目を作るだけ。C07（一覧だけで空）も、C05（一覧だけでボタンを出さない）と同じ IN で、項目が空のときにボタンを出さない同じ分岐を通る（残す側は C05）。残した: C08（詳細なしの組は描画の側に無い）。
 - アクセシビリティの確かめは C10 の1件。
 - 一覧の画面のテスト（`BusinessDataListPage`・`.write`）が行の操作のメニューを開いて詳細・更新・削除を選んでいれば、C02・C03 と重なる（その表で記す）。
+- 消した（3巡目 層の重なり）: C01（`RowActionsMenu#names the trigger with the visible text and the row label`）は `BusinessDataListPage.write#opens the edit screen from the row actions without the key in the path` に含まれる。
+- 消した（3巡目 層の重なり）: C05・C08（`RowActionsMenu#shows nothing without allowed operations`）は `BusinessDataListPage#shows the restriction and write notices and hides row actions for a table without a key` に含まれる。
 
 ---
 
 ### 開けない・つながらないときの表示（`BusinessDataProblemView`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[問題の種類]** |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 権限なし（forbidden） | ◯ | ◯ |  |  |  |  | ◯ |
-| IN | IN-1.2 | └ 対象DB につながらない（unavailable） |  |  | ◯ |  |  |  |  |
-| IN | IN-1.3 | └ 行が無い（row-not-found） |  |  |  | ◯ |  |  |  |
-| IN | IN-1.4 | └ テーブルが無い（table-not-found） |  |  |  |  | ◯ |  |  |
-| IN | IN-1.5 | └ DSL が未適用（dsl-not-applied） |  |  |  |  |  | ◯ |  |
-| IN | IN-2 | **[作業ロール]** |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 2つ以上を持つ | ◯ |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 1つだけ |  | ◯ |  |  |  |  | ◯ |
-| IN | IN-3 | **[操作]** |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 「作業ロールを切り替える」を押す | ◯ |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 「もう一度」を押す |  |  | ◯ |  |  |  |  |
-| OU | OU-1 | **[見出し・文]** |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 種類に応じた h1 の見出し | ◯ |  |  |  | ◯ | ◯ |  |
-| OU | OU-1.2 | └ 今の作業ロールを示す | ◯ | ◯ |  |  |  |  | ◯ |
-| OU | OU-1.3 | └ 作業ロールが1つなら切り替えを出さず、メニューから選び直す案内 |  | ◯ |  |  |  |  |  |
-| OU | OU-2 | **[行き先・操作]** |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 切り替えを押すと作業ロールの切り替えのボタンにフォーカスが移る | ◯ |  |  |  |  |  |  |
-| OU | OU-2.2 | └ ホームへのリンク | ◯ |  |  |  | ◯ |  |  |
-| OU | OU-2.3 | └ 「もう一度」で再試行の知らせを1回 |  |  | ◯ |  |  |  |  |
-| OU | OU-2.4 | └ 一覧へ戻るリンク（渡した道）・「もう一度」は出さない |  |  |  | ◯ |  |  |  |
-| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ axe の違反なし |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C05 | C06 | C07 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[問題の種類]** |  |  |  |  |  |
+| IN | IN-1.1 | └ 権限なし（forbidden） | ◯ | ◯ |  |  | ◯ |
+| IN | IN-1.4 | └ テーブルが無い（table-not-found） |  |  | ◯ |  |  |
+| IN | IN-1.5 | └ DSL が未適用（dsl-not-applied） |  |  |  | ◯ |  |
+| IN | IN-2 | **[作業ロール]** |  |  |  |  |  |
+| IN | IN-2.1 | └ 2つ以上を持つ | ◯ |  |  |  |  |
+| IN | IN-2.2 | └ 1つだけ |  | ◯ |  |  | ◯ |
+| IN | IN-3 | **[操作]** |  |  |  |  |  |
+| IN | IN-3.1 | └ 「作業ロールを切り替える」を押す | ◯ |  |  |  |  |
+| OU | OU-1 | **[見出し・文]** |  |  |  |  |  |
+| OU | OU-1.1 | └ 種類に応じた h1 の見出し | ◯ |  | ◯ | ◯ |  |
+| OU | OU-1.2 | └ 今の作業ロールを示す | ◯ | ◯ |  |  | ◯ |
+| OU | OU-1.3 | └ 作業ロールが1つなら切り替えを出さず、メニューから選び直す案内 |  | ◯ |  |  |  |
+| OU | OU-2 | **[行き先・操作]** |  |  |  |  |  |
+| OU | OU-2.1 | └ 切り替えを押すと作業ロールの切り替えのボタンにフォーカスが移る | ◯ |  |  |  |  |
+| OU | OU-2.2 | └ ホームへのリンク | ◯ |  | ◯ |  |  |
+| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |
+| OU | OU-3.1 | └ axe の違反なし |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `BusinessDataProblemView#shows the forbidden text with the work role and a way to switch it` [UI]
 - C02: `BusinessDataProblemView#offers no switch with a single work role` [UI]
-- C03: `BusinessDataProblemView#offers a retry for an unreachable database and a way back to the list for a missing row`（unavailable） [UI]
-- C04: 同上（row-not-found） [UI]
 - C05: `BusinessDataProblemView#shows the home link for a missing table and a missing DSL`（table-not-found） [UI]
 - C06: 同上（dsl-not-applied。見出しだけを見る） [UI]
 - C07: `BusinessDataProblemView#has no accessibility violations` [UI]
@@ -2393,44 +2364,41 @@
 - 重複候補: C07 の入力（権限なし・作業ロール1つ）は C02 と同じで、C02 に axe を足せば足りる（アクセシビリティは部品ごとに1件の決まりのため、まとめる候補）。 → 残した（まとめない）: C02 に axe を足して C07 を消す案で、ケースの数が減る。この部品の axe は既に1件。
 - 消した: `tablesMessages` の表の C03 の権限なしの ja の文言の一致（C01 が同じ文を見る。残す側は C01）。
 - 一覧・詳細・入力の画面のテストが問題の表示（見出し・もう一度・一覧へ戻る）を見ていれば重なる（各画面の表で記す）。
+- 消した（3巡目 層の重なり）: C03・C04（`BusinessDataProblemView#offers a retry for an unreachable database and a way back to the list for a missing row`）は `BusinessDataDetailPage#shows a missing row with a way back to the list`・`BusinessDataDetailPage#shows the mismatch text for a 409 and offers a retry for an unreachable database` に含まれる。
 
 ---
 
 ### 行えない操作の理由の表示（`RestrictionNotice`・`canWriteWhenConfigured`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[理由]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 主キーが無い（NO_PRIMARY_KEY） | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 主キーが見えない（PRIMARY_KEY_HIDDEN） |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ ビュー（VIEW） |  |  | ◯ |  |  |  |  |  |  | ◯ |
-| IN | IN-1.4 | └ 理由なし |  |  |  | ◯ | ◯ |  |  |  | ◯ |  |
-| IN | IN-2 | **[書き込みの設定・権限]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 書き込みの設定あり・書ける | ◯ | ◯ | ◯ |  |  |  |  |  | ◯ |  |
-| IN | IN-2.2 | └ 書き込みの設定なし・設定があれば書ける |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 書き込みの設定なし・設定があっても書けない |  |  |  |  | ◯ |  |  |  |  | ◯ |
-| IN | IN-3 | **[`canWriteWhenConfigured` の定義]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 更新で編集できる詳細の列があるテーブル |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-3.2 | └ 編集できる列が無い |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-3.3 | └ 編集できる列があるがビュー |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[表示]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 行を1件に決められない旨の文（C01 は描画、C02 は主キーなしと同じ文言のキー） | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ ビューは読み取りだけの文 |  |  | ◯ |  |  |  |  |  |  | ◯ |
-| OU | OU-1.3 | └ 書き込みの設定が無い旨の案内 |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 何も出さない |  |  |  |  | ◯ |  |  |  | ◯ |  |
-| OU | OU-2 | **[書けるかの判定]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ true |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.2 | └ false |  |  |  |  |  |  | ◯ | ◯ |  |  |
-| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ axe の違反なし |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C06 | C07 | C08 | C09 | C10 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[理由]** |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 主キーが無い（NO_PRIMARY_KEY） | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 主キーが見えない（PRIMARY_KEY_HIDDEN） |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.3 | └ ビュー（VIEW） |  |  | ◯ |  |  |  |  | ◯ |
+| IN | IN-1.4 | └ 理由なし |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2 | **[書き込みの設定・権限]** |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 書き込みの設定あり・書ける | ◯ | ◯ | ◯ |  |  |  | ◯ |  |
+| IN | IN-2.3 | └ 書き込みの設定なし・設定があっても書けない |  |  |  |  |  |  |  | ◯ |
+| IN | IN-3 | **[`canWriteWhenConfigured` の定義]** |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 更新で編集できる詳細の列があるテーブル |  |  |  | ◯ |  |  |  |  |
+| IN | IN-3.2 | └ 編集できる列が無い |  |  |  |  | ◯ |  |  |  |
+| IN | IN-3.3 | └ 編集できる列があるがビュー |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1 | **[表示]** |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 行を1件に決められない旨の文（C01 は描画、C02 は主キーなしと同じ文言のキー） | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-1.2 | └ ビューは読み取りだけの文 |  |  | ◯ |  |  |  |  | ◯ |
+| OU | OU-1.4 | └ 何も出さない |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2 | **[書けるかの判定]** |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ true |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.2 | └ false |  |  |  |  | ◯ | ◯ |  |  |
+| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ axe の違反なし |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `RestrictionNotice#shows the same text for a table without a key and with a hidden key`（NO_PRIMARY_KEY） [UI]
 - C02: 同上（PRIMARY_KEY_HIDDEN の文言のキーが NO_PRIMARY_KEY と同じ） [UI]
 - C03: `RestrictionNotice#shows the read-only text for a view` [UI]
-- C04: `RestrictionNotice#shows the write configuration notice when writing is not configured` [UI]
-- C05: `RestrictionNotice#does not show the write configuration notice to someone who could not write anyway (N-5)` [UI]
 - C06: `RestrictionNotice#decides who could write from the editable detail columns of a table that is not a view`（編集できる列あり） [UI]
 - C07: 同上（列なし） [UI]
 - C08: 同上（ビュー） [UI]
@@ -2441,6 +2409,8 @@
 - 重複候補: C10 は C03 と同じ表示（ビューの文）を、書き込みの設定なし・書けないの組で見る。IN-2.3 は理由が VIEW のときは表示に響かない [要確認: 理由があるときに書き込みの設定の案内を併せて出すか] → アクセシビリティの1件としてまとめる候補（C03 に axe を足す）。 → 残した（まとめない）: C03 に axe を足して C10 を消す案で、ケースの数が減る。この部品の axe は既に1件。
 - 消した: C02 の PRIMARY_KEY_HIDDEN の描画。描画は `restrictionMessageKey` の結果を出すだけで、同じ文言のキーは C02 の一致の確かめが見る（残す側は C01 の描画と C02 の文言のキーの一致）。
 - 一覧・詳細の画面のテストが理由の表示を見ていれば重なる（各画面の表で記す）。
+- 消した（3巡目 層の重なり）: C04（`RestrictionNotice#shows the write configuration notice when writing is not configured`）は `BusinessDataListPage#shows the restriction and write notices and hides row actions for a table without a key`・`BusinessDataListPage.write#shows the write notice to someone who could write when writing is not configured (N-5)` に含まれる。
+- 消した（3巡目 層の重なり）: C05（`RestrictionNotice#does not show the write configuration notice to someone who could not write anyway (N-5)`）は `BusinessDataListPage.write#hides the create button and the write notice for someone who can only read (N-5)` に含まれる。
 
 ---
 
@@ -2495,43 +2465,38 @@
 ### 業務データの一覧の表（`BusinessDataTable`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[行と値]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 見本の2行（マークアップの値・大きい数・伏せ字・NULL・切り詰め） | ◯ | ◯ |  | ◯ |  |  | ◯ | ◯ |  |  | ◯ |
-| IN | IN-1.2 | └ スクリプト・img・引用符・javascript: の値の行（5 種） |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 100 文字の切り詰めた値の行 |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-1.4 | └ 全 45 件の1行の頁 |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
-| IN | IN-2 | **[状態・操作]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 描くだけ | ◯ | ◯ | ◯ |  | ◯ |  |  |  |  |  | ◯ |
-| IN | IN-2.2 | └ 行のリンクを押す |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 切り詰めた値に重ねる（hover） |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.4 | └ 並べ替えなしで並べ替えのできる見出しを押す |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.5 | └ 昇順で同じ見出しを押す |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.6 | └ 処理中に「次へ」を押す |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.7 | └ 処理中でなく「次へ」を押す |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[表示]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 一覧の列の順の見出し（表示名のマークアップは文字のまま）と操作の列、書式の値、伏せ字、値なしの文 | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ id・test id に列名・キー・値・スキーマ・テーブルの名前を使わない（行の番号だけ） |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ マークアップ・スクリプトの URL を文字のまま出し、script・img を作らず、リンクは詳細の道だけ |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 切り詰めの印を付け、全文を DOM に残す |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.5 | └ ツールチップに全文 |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2 | **[行のリンクと操作]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ リンクの名前は「詳細: 表示名 ラベル」で見える文字はラベル、押すと行の番号とリンクで開く知らせ |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 行の操作のボタンの名前は「操作: ラベル」 |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-3 | **[並べ替え・頁]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 並べ替えなし→昇順→降順に回す |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
-| OU | OU-3.2 | └ 並べ替えできない列はボタンにしない |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3.3 | └ 処理中は頁のボタンを無視 |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-3.4 | └ 次の頁の番号を知らせる |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-4 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ axe の違反なし |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[行と値]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 見本の2行（マークアップの値・大きい数・伏せ字・NULL・切り詰め） | ◯ | ◯ |  |  |  | ◯ | ◯ |  |  | ◯ |
+| IN | IN-1.2 | └ スクリプト・img・引用符・javascript: の値の行（5 種） |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 100 文字の切り詰めた値の行 |  |  |  | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-1.4 | └ 全 45 件の1行の頁 |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| IN | IN-2 | **[状態・操作]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 描くだけ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  | ◯ |
+| IN | IN-2.3 | └ 切り詰めた値に重ねる（hover） |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.4 | └ 並べ替えなしで並べ替えのできる見出しを押す |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.5 | └ 昇順で同じ見出しを押す |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.6 | └ 処理中に「次へ」を押す |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.7 | └ 処理中でなく「次へ」を押す |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[表示]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 一覧の列の順の見出し（表示名のマークアップは文字のまま）と操作の列、書式の値、伏せ字、値なしの文 | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ id・test id に列名・キー・値・スキーマ・テーブルの名前を使わない（行の番号だけ） |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ マークアップ・スクリプトの URL を文字のまま出し、script・img を作らず、リンクは詳細の道だけ |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 切り詰めの印を付け、全文を DOM に残す |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.5 | └ ツールチップに全文 |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-3 | **[並べ替え・頁]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 並べ替えなし→昇順→降順に回す |  |  |  |  |  | ◯ | ◯ |  |  |  |
+| OU | OU-3.2 | └ 並べ替えできない列はボタンにしない |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3.3 | └ 処理中は頁のボタンを無視 |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-3.4 | └ 次の頁の番号を知らせる |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-4 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ axe の違反なし |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `BusinessDataTable#shows the list columns in order with formatted values and the NULL text` [UI]
 - C02: `BusinessDataTable#never puts column names, keys or values into ids and test ids` [UI]
 - C03: `BusinessDataTable#shows markup and script URLs in values as plain text and links only to the detail path` [UI]
-- C04: `BusinessDataTable#names the row link and the actions with the visible text and the row label` [UI]
 - C05: `BusinessDataTable#marks truncated cells and keeps the full value in the DOM` [UI]
 - C06: `BusinessDataTable#keeps the full value of a truncated cell in the tooltip` [UI]
 - C07: `BusinessDataTable#cycles the sort of sortable columns and ignores clicks while busy`（並べ替えなしから） [UI]
@@ -2546,71 +2511,64 @@
 - C04 のリンクと操作の名前は `rowLabel` の表の C13（性質）と `RowActionsMenu` の表の C01 と同じ名前の作り方を表の側から見る。
 - [要確認: C07・C08 のテスト名は「処理中の押下を無視する」を含むが、処理中の並べ替えの押下を確かめる式は無い。OU に「処理中の並べ替えの無視」の行を立てていない]
 - 一覧の画面（`BusinessDataListPage`）のテストが並べ替え・頁送りを画面から見ていれば、C07〜C10 と重なる（その表で記す）。
+- 消した（3巡目 層の重なり）: C04（`BusinessDataTable#names the row link and the actions with the visible text and the row label`）は `BusinessDataListPage#opens a row without putting the key in the URL or the history state and keeps the list on back`・`BusinessDataListPage#uses the English texts`・`BusinessDataListPage.write#opens the edit screen from the row actions without the key in the path` に含まれる。
 
 ---
 
 ### 日時の欄（`DateTimeField`・`dateTimeHint`・`isDateTimeUsable`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C15 | C16 | C17 | C18 | C19 | C20 | C21 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[対象]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 部品を描く | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ `dateTimeHint` |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| IN | IN-1.3 | └ `isDateTimeUsable` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[種類と用途]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 時点・入力の欄 | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ |  |  |  |
-| IN | IN-2.2 | └ 時差を持たない日時 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |
-| IN | IN-2.3 | └ 時点・範囲の始め・一致 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-2.4 | └ 時点（用途は問わない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-3 | **[表示のタイムゾーン]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 夏時間のある西の帯（夏・冬の今の時刻） | ◯ | ◯ | ◯ |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 端数の時差の帯 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-3.3 | └ 東の帯（既定） |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
-| IN | IN-3.4 | └ 読み込みの失敗 |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
-| IN | IN-3.5 | └ 読み込み中 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
-| IN | IN-3.6 | └ 危険な文字列の名前 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-4 | **[値・誤り・重なり]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ 重なる時刻と2つの時差、選択なしの誤り | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.2 | └ 重なる時刻、後を選んだ状態、欄の誤り |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.3 | └ 欄の誤り |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.4 | └ 重なりなし |  |  | ◯ | ◯ | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.5 | └ 2つの時差あり（読み込み中・選択なし） |  |  |  |  |  | ◯ |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.6 | └ 危険な文字列の題と値 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-4.7 | └ 外の説明の id と誤りの印（案内を出さない） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-5 | **[操作・言語]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5.1 | └ 欄から Tab、空白、下の矢印 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1 | **[欄と案内]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 時点の案内（帯と今の時差と例）を出して欄に結び、文字の欄・autocomplete off・誤りなし |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 時差を持たない日時は帯なしの案内で、帯の失敗でも使える |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 帯の失敗・読み込み中の時点は欄を無効にし、短い文を説明にし、2択を出さない |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 誤りは aria-invalid と alert で、案内を出さない |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ 外の説明に結び、案内を出さない |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ 題・値・帯の名前の危険な文字列を文字のまま出し、img・script を作らない |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[重なりの2択]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 帯の名前付きの組の名前で2択を出す | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 時差が無ければ出さず、あれば選ばれていない「先・後」を出す |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ キーボードだけで選び、選んだ方を知らせる |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 選択なしの誤りを組に結ぶ（aria-invalid と説明） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.5 | └ 選んだ方に印 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[`dateTimeHint`・`isDateTimeUsable`]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 用途と種類で案内の文言のキーを選び、今の時刻の時差を使う |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |
-| OU | OU-3.2 | └ 帯の失敗の時点はタイムゾーンが使えない旨のキー |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3.3 | └ 使える（日時は読み込み中でも、時点は決まったときだけ） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |
-| OU | OU-3.4 | └ 使えない（時点で読み込み中） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-4 | **[言語・アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.2 | └ axe の違反なし | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 | C10 | C11 | C12 | C13 | C15 | C16 | C17 | C18 | C19 | C20 | C21 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[対象]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 部品を描く | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ `dateTimeHint` |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-1.3 | └ `isDateTimeUsable` |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[種類と用途]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 時点・入力の欄 | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ |  |  |  |
+| IN | IN-2.2 | └ 時差を持たない日時 |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |
+| IN | IN-2.3 | └ 時点・範囲の始め・一致 |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-2.4 | └ 時点（用途は問わない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-3 | **[表示のタイムゾーン]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 夏時間のある西の帯（夏・冬の今の時刻） | ◯ | ◯ |  |  |  | ◯ | ◯ |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-3.2 | └ 端数の時差の帯 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-3.3 | └ 東の帯（既定） |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
+| IN | IN-3.4 | └ 読み込みの失敗 |  |  | ◯ | ◯ |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
+| IN | IN-3.5 | └ 読み込み中 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| IN | IN-3.6 | └ 危険な文字列の名前 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-4 | **[値・誤り・重なり]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 重なる時刻と2つの時差、選択なしの誤り | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.2 | └ 重なる時刻、後を選んだ状態、欄の誤り |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.4 | └ 重なりなし |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.5 | └ 2つの時差あり（読み込み中・選択なし） |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.6 | └ 危険な文字列の題と値 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-4.7 | └ 外の説明の id と誤りの印（案内を出さない） |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-5 | **[操作・言語]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.1 | └ 欄から Tab、空白、下の矢印 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1 | **[欄と案内]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 時差を持たない日時は帯なしの案内で、帯の失敗でも使える |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 帯の失敗・読み込み中の時点は欄を無効にし、短い文を説明にし、2択を出さない |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ 外の説明に結び、案内を出さない |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ 題・値・帯の名前の危険な文字列を文字のまま出し、img・script を作らない |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[重なりの2択]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 帯の名前付きの組の名前で2択を出す | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ キーボードだけで選び、選んだ方を知らせる |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 選択なしの誤りを組に結ぶ（aria-invalid と説明） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.5 | └ 選んだ方に印 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3 | **[`dateTimeHint`・`isDateTimeUsable`]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 用途と種類で案内の文言のキーを選び、今の時刻の時差を使う |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |
+| OU | OU-3.2 | └ 帯の失敗の時点はタイムゾーンが使えない旨のキー |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3.3 | └ 使える（日時は読み込み中でも、時点は決まったときだけ） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |
+| OU | OU-3.4 | └ 使えない（時点で読み込み中） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-4 | **[言語・アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.2 | └ axe の違反なし | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `DateTimeField#has no axe violations with %s`（the overlap choice in a separate field and its error shown） [UI] — 段4で C02 と it.each の2行にした
 - C02: 同上（a field error and with a chosen overlap option） [UI]
-- C03: `DateTimeField#shows the instant hint with the zone and the current offset, linked to the input` [UI]
 - C04: `DateTimeField#shows the local hint without a time zone and stays usable while the zone is unavailable` [UI]
 - C05: `DateTimeField#disables an instant field with a short text while the zone is loading or failed`（失敗） [UI]
 - C06: 同上（読み込み中） [UI]
-- C07: `DateTimeField#marks the input invalid and shows the error instead of the hint` [UI]
-- C08: `DateTimeField#shows the overlap choice only when offsets are given`（時差なし） [UI]
-- C09: 同上（時差あり） [UI]
 - C10: `DateTimeField#chooses an overlap option with the keyboard only` [UI]
 - C11: `DateTimeField#links the overlap group to its error when nothing is chosen` [UI]
 - C12: `DateTimeField#renders dangerous texts in the label, value and zone name as plain text` [UI]
@@ -2630,56 +2588,57 @@
 - C14 は英語の文言だけを見るテスト（分岐は C03・C09・C01 と同じ）。英語の文の固定としてしか価値が無く、消す候補。 → 2巡目 段3 で消した（下）。
 - 消した（2巡目 段3）: C14（英語の案内・2択・組の名前）は、`tablesMessages#has the same keys in Japanese and English without the removed placeholder text`（`tablesMessages` の表の C01・C02。ja と en の鍵の組の一致・空でないこと・差し込みの名前の一致）に含まれる。部品は案内・2択・組の名前を `tables.dateTime.*` の鍵に帯の名前と時差を差し込んで引くだけで、時差は言語によらず同じ計算（C03・C09・C01 が日本語で確かめる）。
 - `LookupPickerDialog` の表の C23（重なりの選択の radio にフォーカス）・C24、`SearchPanel`・入力の画面の日時の欄の確かめと重なりうる（各表で記す）。
+- 消した（3巡目 層の重なり）: C03（`DateTimeField#shows the instant hint with the zone and the current offset, linked to the input`）は `BusinessDataFormPage#creates with an instant in UTC and a local date time with T, using text inputs and hints` に含まれる。
+- 消した（3巡目 層の重なり）: C07（`DateTimeField#marks the input invalid and shows the error instead of the hint`）は `BusinessDataFormPage#shows a skipped time error when leaving the field and does not save it`・`BusinessDataListPage#keeps an old T separated condition in the field with an error and does not send it` に含まれる。
+- 消した（3巡目 層の重なり）: C08・C09（`DateTimeField#shows the overlap choice only when offsets are given`）は `BusinessDataFormPage#asks which time an overlapping time means, blocks the save until chosen and sends the choice`・`BusinessDataFormPage#does not send unchanged date times, nor ask about an unchanged overlapping time (D22・D35)` に含まれる。
 
 ---
 
 ### 一覧の検索の領域（`SearchPanel`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[検索の項目]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 一致・部分一致・小数の範囲・真偽の選択肢 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 時点の範囲・時点の一致・日時の範囲 |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[表示のタイムゾーン・状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 東の帯・開いている | ◯ |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  | ◯ |  |  |
-| IN | IN-2.2 | └ 閉じていて2件の条件 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 夏時間のある西の帯（冬の今の時刻） |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  | ◯ |
-| IN | IN-2.4 | └ 帯の失敗 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-3 | **[入力・操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 描くだけ | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 開閉のボタンを押す |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.3 | └ % と _ を含む部分一致の値で Enter、選択肢を選んでボタン |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.4 | └ 範囲の下限を上限より大きくして検索 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.5 | └ サーバーの項目の誤りを受け、条件をクリア |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-3.6 | └ サーバーの範囲の逆転の誤りを受ける |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-3.7 | └ 一致に重なる時刻を入れて欄を出て、後を選んで検索 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-3.8 | └ 一致に重なる時刻を入れて Enter、先を選び、欄を書き換える |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-3.9 | └ 範囲に飛ぶ時刻、次に SQL らしい後ろの付いた値を入れて検索 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-3.10 | └ 送った値が今の帯で読めない（T 区切り） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-3.11 | └ 日時の範囲に値を入れて検索 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-3.12 | └ 一致に重なる時刻、範囲に読めない値を入れて検索 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[欄]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 欄の名前に演算子、範囲と選択肢は組（fieldset）、autocomplete off、小数は入力モード decimal、真偽は一覧の書式の語 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 日時は文字の欄で、範囲の案内は両端で1つ（帯と時差と両端を含む旨）、一致は端数の注意付きの案内、日時の範囲は帯なしの案内 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 帯の失敗では時点の欄を無効にし、日時の欄は使える |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-2 | **[開閉]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ aria-expanded と閉じた中身、閉じている間は条件の数を出し、押すと開閉を知らせる |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[検索]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ Enter とボタンで検索を知らせ、% と _ を文字のまま渡す |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 選んだ方を入力に含めて検索を知らせる |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-3.3 | └ 時点の欄を除いて検索を知らせる |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3.4 | └ 検索を知らせない |  |  |  | ◯ |  |  |  |  | ◯ | ◯ |  |  |  |
-| OU | OU-4 | **[誤り]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 範囲の逆転を欄に結び（aria-invalid と説明）、フォーカスを移し、id に列名を使わない |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.2 | └ サーバーの誤りを欄に出す |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
-| OU | OU-4.3 | └ 条件のクリアを知らせ、欄を空にする |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-4.4 | └ 重なる時刻は欄を出るまで2択を出さず、出ると選ばれていない2択 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-4.5 | └ 選ばずに検索すると先の選択にフォーカスし選ぶよう促し、選ぶと消え、書き換えると2択が消える |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-4.6 | └ 飛ぶ時刻は帯の名前付きの誤りで欄にフォーカス、読めない値は書式の誤り |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-4.7 | └ 送った値を保ったまま書式の誤り（aria-invalid と alert） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-5 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.1 | └ axe の違反なし |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C12 | C13 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[検索の項目]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 一致・部分一致・小数の範囲・真偽の選択肢 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 時点の範囲・時点の一致・日時の範囲 |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[表示のタイムゾーン・状態]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 東の帯・開いている | ◯ |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 閉じていて2件の条件 |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 夏時間のある西の帯（冬の今の時刻） |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  | ◯ |
+| IN | IN-2.4 | └ 帯の失敗 |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-3 | **[入力・操作]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 描くだけ | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-3.2 | └ 開閉のボタンを押す |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.3 | └ % と _ を含む部分一致の値で Enter、選択肢を選んでボタン |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.4 | └ 範囲の下限を上限より大きくして検索 |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-3.5 | └ サーバーの項目の誤りを受け、条件をクリア |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-3.6 | └ サーバーの範囲の逆転の誤りを受ける |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-3.7 | └ 一致に重なる時刻を入れて欄を出て、後を選んで検索 |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-3.8 | └ 一致に重なる時刻を入れて Enter、先を選び、欄を書き換える |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-3.9 | └ 範囲に飛ぶ時刻、次に SQL らしい後ろの付いた値を入れて検索 |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-3.11 | └ 日時の範囲に値を入れて検索 |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-3.12 | └ 一致に重なる時刻、範囲に読めない値を入れて検索 |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[欄]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 欄の名前に演算子、範囲と選択肢は組（fieldset）、autocomplete off、小数は入力モード decimal、真偽は一覧の書式の語 | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 日時は文字の欄で、範囲の案内は両端で1つ（帯と時差と両端を含む旨）、一致は端数の注意付きの案内、日時の範囲は帯なしの案内 |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.3 | └ 帯の失敗では時点の欄を無効にし、日時の欄は使える |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2 | **[開閉]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ aria-expanded と閉じた中身、閉じている間は条件の数を出し、押すと開閉を知らせる |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3 | **[検索]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ Enter とボタンで検索を知らせ、% と _ を文字のまま渡す |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.2 | └ 選んだ方を入力に含めて検索を知らせる |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-3.3 | └ 時点の欄を除いて検索を知らせる |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-3.4 | └ 検索を知らせない |  |  |  | ◯ |  |  |  |  | ◯ | ◯ |  |  |
+| OU | OU-4 | **[誤り]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 範囲の逆転を欄に結び（aria-invalid と説明）、フォーカスを移し、id に列名を使わない |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-4.2 | └ サーバーの誤りを欄に出す |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-4.3 | └ 条件のクリアを知らせ、欄を空にする |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-4.4 | └ 重なる時刻は欄を出るまで2択を出さず、出ると選ばれていない2択 |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-4.5 | └ 選ばずに検索すると先の選択にフォーカスし選ぶよう促し、選ぶと消え、書き換えると2択が消える |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-4.6 | └ 飛ぶ時刻は帯の名前付きの誤りで欄にフォーカス、読めない値は書式の誤り |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-5 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5.1 | └ axe の違反なし |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `SearchPanel#names the fields with the operator and groups ranges and choices in fieldsets` [UI]
@@ -2692,7 +2651,6 @@
 - C08: `SearchPanel with date and time conditions#shows the overlap choice after leaving an exact match field and searches with the choice` [UI]
 - C09: `SearchPanel with date and time conditions#does not search an unchosen overlap, focuses the first choice and clears the choice on edit`（一連の流れのため1列） [UI]
 - C10: `SearchPanel with date and time conditions#rejects a skipped time and an unreadable value with the zone in the text`（一連の流れのため1列） [UI]
-- C11: `SearchPanel with date and time conditions#shows an error for a sent value that the current zone cannot read, keeping the value` [UI]
 - C12: `SearchPanel with date and time conditions#disables instant fields while the zone failed but still searches without them` [UI]
 - C13: `SearchPanel with date and time conditions#has no accessibility violations with a date time error and an overlap choice` [UI]
 
@@ -2702,6 +2660,7 @@
 - C08・C09 の2択は `DateTimeField` の表の C08〜C11 と同じ部品の振る舞いを検索の領域の中から見る（2択の出し方の確かめは `DateTimeField` の側で足り、ここは欄を出た時・Enter の時の出し方と検索の止め方に絞れる）。
 - C03 の % と _ は `searchConditions` の表（日時以外）の C05 と同じ観点。
 - 一覧の画面（`BusinessDataListPage`）が検索の領域を通して検索・誤りを見ていれば重なる（その表で記す）。
+- 消した（3巡目 層の重なり）: C11（`SearchPanel#shows an error for a sent value that the current zone cannot read, keeping the value`）は `BusinessDataListPage#keeps an old T separated condition in the field with an error and does not send it` に含まれる。
 
 ---
 
@@ -2710,35 +2669,30 @@
 ### 入力不可の参照の項目（`ReadonlyReferenceField`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[入力不可の理由]** |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 参照先を読む権限が無い（permission） | ◯ | ◯ |  |  |  | ◯ |  |  |  |
-| IN | IN-1.2 | └ 候補が多い（too-many） |  |  | ◯ |  |  |  | ◯ |  |  |
-| IN | IN-1.3 | └ 必須なのに値を入れられない（blockedRequired） |  |  |  | ◯ | ◯ |  |  | ◯ | ◯ |
-| IN | IN-2 | **[時点]** |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 開いた直後（誤りなし） | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |  |
-| IN | IN-2.2 | └ 保存を押した後（誤りあり） |  |  |  |  | ◯ |  |  |  | ◯ |
-| IN | IN-3 | **[値]** |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 保存済みの値あり | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |  |  |
-| IN | IN-3.2 | └ 空 |  |  |  | ◯ | ◯ |  |  | ◯ | ◯ |
-| IN | IN-4 | **[操作]** |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ Tab で移る | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1 | **[入力欄]** |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 保存済みの値を出す・readonly と aria-readonly・無効にしない | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ Tab の順に残りフォーカスが当たる | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[説明・誤り]** |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 理由の説明文をアクセシブルな説明にする（aria-invalid なし） |  | ◯ | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-2.2 | └ 開いた直後は alert を出さない |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.3 | └ 保存の後は aria-invalid と alert、説明に alert の id を含む |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ axe の違反なし |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C05 | C06 | C07 | C08 | C09 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[入力不可の理由]** |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 参照先を読む権限が無い（permission） | ◯ |  | ◯ |  |  |  |
+| IN | IN-1.2 | └ 候補が多い（too-many） |  |  |  | ◯ |  |  |
+| IN | IN-1.3 | └ 必須なのに値を入れられない（blockedRequired） |  | ◯ |  |  | ◯ | ◯ |
+| IN | IN-2 | **[時点]** |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 開いた直後（誤りなし） | ◯ |  | ◯ | ◯ | ◯ |  |
+| IN | IN-2.2 | └ 保存を押した後（誤りあり） |  | ◯ |  |  |  | ◯ |
+| IN | IN-3 | **[値]** |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 保存済みの値あり | ◯ |  | ◯ | ◯ |  |  |
+| IN | IN-3.2 | └ 空 |  | ◯ |  |  | ◯ | ◯ |
+| IN | IN-4 | **[操作]** |  |  |  |  |  |  |
+| IN | IN-4.1 | └ Tab で移る | ◯ |  |  |  |  |  |
+| OU | OU-1 | **[入力欄]** |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 保存済みの値を出す・readonly と aria-readonly・無効にしない | ◯ |  |  |  |  |  |
+| OU | OU-1.2 | └ Tab の順に残りフォーカスが当たる | ◯ |  |  |  |  |  |
+| OU | OU-2 | **[説明・誤り]** |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 保存の後は aria-invalid と alert、説明に alert の id を含む |  | ◯ |  |  |  |  |
+| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |  |
+| OU | OU-3.1 | └ axe の違反なし |  |  | ◯ | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `ReadonlyReferenceField#is a read-only input that stays in the tab order and shows the stored value` [UI]
-- C02: `ReadonlyReferenceField#describes the reason %s with the helper text`（permission） [UI]
-- C03: 同上（too-many） [UI]
-- C04: `ReadonlyReferenceField#shows the blocked required text as a helper without an alert right after opening` [UI]
 - C05: `ReadonlyReferenceField#binds the error after saving and marks the input invalid` [UI]
 - C06: `ReadonlyReferenceField#has no accessibility violations (%s)`（permission） [UI]
 - C07: 同上（too many） [UI]
@@ -2748,6 +2702,8 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C06〜C09 は1つの部品に4件のアクセシビリティの確かめ（部品ごとに1件の決まりを超える）。C06・C07 は同じ形（説明文あり・aria-invalid なし）で文だけが違う → まとめる候補。状態で aria の形が変わる C08（説明）と C09（alert）は残す価値がある。 → 残した（まとめない）: 既に1つの it.each（部品ごとに1か所）。C06・C07 を1行にするのは行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - C06〜C09 の入力の組は C02〜C05 と同じで、各列に axe を足せば別の列は要らない（まとめる候補）。 → 残した（まとめない）: 各列に axe を足して別の列を消す案で、ケースの数が減る。
+- 消した（3巡目 層の重なり）: C02・C03（`ReadonlyReferenceField#describes the reason %s with the helper text`）は `BusinessDataFormPage#does not show the blocked text on the update screen and does not send readonly references`・`BusinessDataFormPage#shows a readonly reference with the value alone and the reason (AC2.5.4)` に含まれる。
+- 消した（3巡目 層の重なり）: C04（`ReadonlyReferenceField#shows the blocked required text as a helper without an alert right after opening`）は `BusinessDataFormPage#shows the blocked required text as a helper on opening, then blocks the save and focuses the summary` に含まれる。
 
 ---
 
@@ -3078,81 +3034,72 @@
 ### カラムごとの部品の選び分け（`ReferenceColumnField`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[列と画面]** |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 作成の画面で作成時に入力できない列 | ◯ |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 更新の画面で先頭だけを受けた、権限なしの参照の列 |  | ◯ |  |  |  |  |  |
-| IN | IN-1.3 | └ 参照なしの列 |  |  | ◯ |  |  |  |  |
-| IN | IN-1.4 | └ 更新の画面で候補が多い参照の列 |  |  |  | ◯ |  |  |  |
-| IN | IN-1.5 | └ 使える REFERENCE の列 |  |  |  |  | ◯ |  | ◯ |
-| IN | IN-1.6 | └ 使える LOOKUP の列（値とラベルあり） |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[描くもの]** |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 何も描かない（欄も読み取りの表示も無い） | ◯ |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 既存の読み取りの表示で、入力不可の説明を出さない |  | ◯ |  |  |  |  |  |
-| OU | OU-1.3 | └ 既存の入力 |  |  | ◯ |  |  |  |  |
-| OU | OU-1.4 | └ 入力不可の参照（保存済みの値の textbox） |  |  |  | ◯ |  |  |  |
-| OU | OU-1.5 | └ 選択の部品（combobox） |  |  |  |  | ◯ |  | ◯ |
-| OU | OU-1.6 | └ ルックアップ（「ラベル (値)」の textbox と「選ぶ…」のボタン） |  |  |  |  |  | ◯ |  |
-| OU | OU-2 | **[アクセシビリティ]** |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ axe の違反なし |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C07 |
+| :--- | :--- | :--- | :---: | :---: |
+| IN | IN-1 | **[列と画面]** |  |  |
+| IN | IN-1.1 | └ 作成の画面で作成時に入力できない列 | ◯ |  |
+| IN | IN-1.5 | └ 使える REFERENCE の列 |  | ◯ |
+| OU | OU-1 | **[描くもの]** |  |  |
+| OU | OU-1.1 | └ 何も描かない（欄も読み取りの表示も無い） | ◯ |  |
+| OU | OU-1.5 | └ 選択の部品（combobox） |  | ◯ |
+| OU | OU-2 | **[アクセシビリティ]** |  |  |
+| OU | OU-2.1 | └ axe の違反なし |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `ReferenceColumnField#renders nothing for a column that cannot be entered on the create screen` [UI]
-- C02: `ReferenceColumnField#renders the existing readonly display on the update screen, whatever the status (R-05)` [UI]
-- C03: `ReferenceColumnField#renders the existing input for a column without a reference` [UI]
-- C04: `ReferenceColumnField#renders the readonly reference with the stored value` [UI]
-- C05: `ReferenceColumnField#renders the REFERENCE select and the LOOKUP field`（REFERENCE） [UI]
-- C06: 同上（LOOKUP） [UI]
 - C07: `ReferenceColumnField#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01〜C06 は `chooseFieldKind` の表の C01〜C09（hidden・locked・plain・reference-readonly・reference-select・lookup）を描画の側から見る（同じ層）。描画の側は選んだ種類で部品を出し分ける確かめとして1件ずつ必要で、重複は弱い。C07 は C05 と同じ入力の組（使える REFERENCE）で、C05 に axe を足せば足りる（アクセシビリティは1件の決まり。まとめる候補）。 → 残した（まとめない）: C05 に axe を足して C07 を消す案で、ケースの数が減る。この部品の axe は既に1件。
 - C04 は `ReadonlyReferenceField` の表の C01（保存済みの値の textbox）と同じ OU を親の部品から見る（消す候補は弱い。選び分けの確かめとして残る）。
 - C06 の「ラベル (値)」の文は `optionText` の表の C01 と同じ文の形（`LookupField` の表でも記す）。
+- 消した（3巡目 層の重なり）: C02（`ReferenceColumnField#renders the existing readonly display on the update screen, whatever the status (R-05)`）は `BusinessDataFormPage#shows a column that cannot be entered as the existing readonly display without the permission text (R-05)` に含まれる。
+- 消した（3巡目 層の重なり）: C03（`ReferenceColumnField#renders the existing input for a column without a reference`）は `BusinessDataFormPage#shows the editable columns with required marks, aria-required and the length hint` に含まれる。
+- 消した（3巡目 層の重なり）: C04（`ReferenceColumnField#renders the readonly reference with the stored value`）は `BusinessDataFormPage#shows a readonly reference with the value alone and the reason (AC2.5.4)` に含まれる。
+- 消した（3巡目 層の重なり）: C05・C06（`ReferenceColumnField#renders the REFERENCE select and the LOOKUP field`）は `BusinessDataFormPage#does not show the blocked text on the update screen and does not send readonly references`・`BusinessDataFormPage#reads the stored lookup label, then picks and clears with the picker and sends the value` に含まれる。
 
 ---
 
 ### LOOKUP の項目（`LookupField`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[値とラベル]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 空 | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |
-| IN | IN-1.2 | └ 値とラベル |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |
-| IN | IN-1.3 | └ 値だけでラベルの読み中 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 値だけ |  |  |  | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.5 | └ スクリプト・img・引用符・javascript: のラベル（5 種） |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2 | **[項目の性質]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 消せる（NULL 可） | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |  | ◯ |  |
-| IN | IN-2.2 | └ 消せない（必須） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |  | ◯ |
-| IN | IN-2.3 | └ 保存中（無効） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 誤りあり |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  | ◯ |
-| IN | IN-3 | **[操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ クリアを押す |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 「選ぶ…」でピッカーを開き、検索して1行を選ぶ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.3 | └ 値を入れた状態で描き直す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[欄の表示]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 空の欄に「検索して選びます」の説明 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 「ラベル (値)」 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 値だけで aria-busy |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ ラベルを文字のまま「ラベル (値)」で、script・img の要素を作らない |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[ボタン]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 名前が見える文字で始まる（「選ぶ…（項目名）」「クリア（項目名）」） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ クリアで空の値と null のラベルを知らせ、欄にフォーカスを移す |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 消せない項目にはクリアを出さない |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 保存中は「選ぶ…」とクリアを無効にする |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.5 | └ ピッカーで選んだ値とラベルを知らせ、閉じて「選ぶ…」にフォーカスを戻す |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[aria の結び付け]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 誤りは欄だけに結び（aria-invalid と説明）、ボタンには結ばない |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-3.2 | └ id が重ならない |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.3 | └ 必須の印（*必須）と aria-required |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |
-| OU | OU-3.4 | └ 消せる項目は印も aria-required も無い |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-3.5 | └ ラベルの for で欄に結ぶ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3.6 | └ 空の間は説明（案内）に結び、値を入れると外す。ボタンには結ばない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-4 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ axe の違反なし |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C18 | C19 | C20 | C21 | C22 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[値とラベル]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 空 | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ | ◯ | ◯ |  | ◯ |  |
+| IN | IN-1.2 | └ 値とラベル |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |
+| IN | IN-1.3 | └ 値だけでラベルの読み中 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ 値だけ |  |  |  | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.5 | └ スクリプト・img・引用符・javascript: のラベル（5 種） |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2 | **[項目の性質]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 消せる（NULL 可） | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ |  |
+| IN | IN-2.2 | └ 消せない（必須） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  | ◯ |
+| IN | IN-2.3 | └ 保存中（無効） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 誤りあり |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  | ◯ |
+| IN | IN-3 | **[操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ クリアを押す |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.2 | └ 「選ぶ…」でピッカーを開き、検索して1行を選ぶ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.3 | └ 値を入れた状態で描き直す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[欄の表示]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 空の欄に「検索して選びます」の説明 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 「ラベル (値)」 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 値だけで aria-busy |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ ラベルを文字のまま「ラベル (値)」で、script・img の要素を作らない |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2 | **[ボタン]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 名前が見える文字で始まる（「選ぶ…（項目名）」「クリア（項目名）」） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ クリアで空の値と null のラベルを知らせ、欄にフォーカスを移す |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 消せない項目にはクリアを出さない |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 保存中は「選ぶ…」とクリアを無効にする |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.5 | └ ピッカーで選んだ値とラベルを知らせ、閉じて「選ぶ…」にフォーカスを戻す |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3 | **[aria の結び付け]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 誤りは欄だけに結び（aria-invalid と説明）、ボタンには結ばない |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-3.2 | └ id が重ならない |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.3 | └ 必須の印（*必須）と aria-required |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3.4 | └ 消せる項目は印も aria-required も無い |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-3.5 | └ ラベルの for で欄に結ぶ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3.6 | └ 空の間は説明（案内）に結び、値を入れると外す。ボタンには結ばない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-4 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ axe の違反なし |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `LookupField#shows an empty field with the hint, "label (value)" and the value alone`（空） [UI]
@@ -3171,7 +3118,6 @@
 - C14: 同上（javascript:） [UI]
 - C15: `LookupField#has no accessibility violations %s`（without an error） [UI] — 段4で、1つの it の2つの描画（C15・C16）と C22 を it.each の3行にした
 - C16: 同上（with an error） [UI]
-- C17: `LookupField required mark and field binding#marks a required field (not clearable) and sets aria-required on the field (R-01)` [UI]
 - C18: `LookupField required mark and field binding#has no mark and no aria-required for a clearable field` [UI]
 - C19: `LookupField required mark and field binding#returns the field for the label text through the label for attribute (R-02)` [UI]
 - C20: `LookupField required mark and field binding#points aria-describedby at the error text and sets aria-invalid on the field only (R-02)` [UI]
@@ -3184,49 +3130,49 @@
 - アクセシビリティの確かめが C15・C16・C22 の3件ある（部品ごとに1件の決まりを超える）。C16 と C22 は誤りありの状態で消せるかだけが違う → まとめた: `LookupField#has no accessibility violations %s` の it.each の3行（値あり・誤りあり・必須で誤りあり）。部品ごとの検査を1か所にし、行は状態ごとに残した（C16 と C22 は消せるかが違う別の状態のため、どちらも残した）。
 - C10〜C14 は同じ分岐（ラベルを文字のまま出す）の値違い。`optionText` の表の C08 と C23（性質）と同じ値を描画の側から見る（`optionText` の C04〜C07 は消した）（描画で script・img が作られないことの確かめは描画の側にしか無いため、1件に絞る候補）。
 - C09 のピッカーでの選び方は `LookupPickerDialog` の表と重なる（そちらで記す）。
+- 消した（3巡目 層の重なり）: C17（`LookupField#marks a required field (not clearable) and sets aria-required on the field (R-01)`）は `BusinessDataFormPage#does not send a create without a picked lookup value and focuses the summary` に含まれる。
 
 ---
 
 ### REFERENCE の選択（`ReferenceSelectField`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[入力の部品と選択肢]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 選択で、ラベル null を含む候補 | ◯ |  | ◯ | ◯ |  |  | ◯ |  | ◯ |  | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-1.2 | └ 選択で、時点のラベルと時点の値の候補 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 選択で、候補が0 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 選択で、スクリプト・img・引用符・javascript: のラベルの候補 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ ラジオで、候補が 200 |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |
-| IN | IN-2 | **[列の決まり]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ NULL 可・必須の決まりなし | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |  | ◯ |  |  |  | ◯ |  |
-| IN | IN-2.2 | └ 必須の決まりあり |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ NULL 不可で必須 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ NULL 不可で必須の決まりなし |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  | ◯ |
-| IN | IN-2.5 | └ ラジオの列（決まりは既定） |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |
-| IN | IN-3 | **[値・状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 空 | ◯ | ◯ |  |  | ◯ | ◯ | ◯ |  | ◯ |  |  | ◯ |  |  |
-| IN | IN-3.2 | └ 候補にある値 |  |  |  | ◯ |  |  |  | ◯ |  | ◯ | ◯ |  | ◯ | ◯ |
-| IN | IN-3.3 | └ 更新で候補に無い保存済みの値 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.4 | └ 誤りあり |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-4 | **[操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ 候補を選ぶ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.2 | └ Tab で入り、下の矢印 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1 | **[選択肢]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ サーバーの順に「ラベル (値)」、ラベル null は値だけ、先頭に「選ばない」 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 時点のラベルと値を表示の帯で書式し、選ぶと元の文字を知らせる |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 選んだ値を知らせる | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 候補に無い保存済みの値を値だけで先頭に足し、選んだ状態にする |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ 値のある必須の項目では「選ばない」を出さず aria-required |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.6 | └ 値が空なら「選ばない」を残す |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.7 | └ NULL 可の項目は印も aria-required も無く「選ばない」がある |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.8 | └ 候補が無い旨と必須の旨の説明（選択肢は「選ばない」だけ） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.9 | └ ラベルを文字のまま出し、script・img を作らず、test id・id に値やラベルを使わない |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[誤り・ラジオ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 誤りを選択に結ぶ（aria-invalid と説明） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 200 のラジオを1つの組にし、矢印で移れ、誤りを組（fieldset）に結ぶ |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ axe の違反なし |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[入力の部品と選択肢]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 選択で、ラベル null を含む候補 | ◯ |  | ◯ | ◯ |  |  |  | ◯ |  | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ 選択で、時点のラベルと時点の値の候補 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 選択で、候補が0 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ 選択で、スクリプト・img・引用符・javascript: のラベルの候補 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ ラジオで、候補が 200 |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |
+| IN | IN-2 | **[列の決まり]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ NULL 可・必須の決まりなし | ◯ | ◯ | ◯ |  |  | ◯ |  | ◯ |  |  |  | ◯ |  |
+| IN | IN-2.2 | └ 必須の決まりあり |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ NULL 不可で必須 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ NULL 不可で必須の決まりなし |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  | ◯ |
+| IN | IN-2.5 | └ ラジオの列（決まりは既定） |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |
+| IN | IN-3 | **[値・状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 空 | ◯ | ◯ |  |  | ◯ | ◯ |  | ◯ |  |  | ◯ |  |  |
+| IN | IN-3.2 | └ 候補にある値 |  |  |  | ◯ |  |  | ◯ |  | ◯ | ◯ |  | ◯ | ◯ |
+| IN | IN-3.3 | └ 更新で候補に無い保存済みの値 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.4 | └ 誤りあり |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-4 | **[操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 候補を選ぶ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.2 | └ Tab で入り、下の矢印 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1 | **[選択肢]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ サーバーの順に「ラベル (値)」、ラベル null は値だけ、先頭に「選ばない」 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 時点のラベルと値を表示の帯で書式し、選ぶと元の文字を知らせる |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 選んだ値を知らせる | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 候補に無い保存済みの値を値だけで先頭に足し、選んだ状態にする |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ 値のある必須の項目では「選ばない」を出さず aria-required |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.6 | └ 値が空なら「選ばない」を残す |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.7 | └ NULL 可の項目は印も aria-required も無く「選ばない」がある |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.8 | └ 候補が無い旨と必須の旨の説明（選択肢は「選ばない」だけ） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.9 | └ ラベルを文字のまま出し、script・img を作らず、test id・id に値やラベルを使わない |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2 | **[誤り・ラジオ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 200 のラジオを1つの組にし、矢印で移れ、誤りを組（fieldset）に結ぶ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ axe の違反なし |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `ReferenceSelectField#shows "label (value)" and the value alone for a null label, in the server order` [UI]
@@ -3235,7 +3181,6 @@
 - C04: `ReferenceSelectField#omits the unselected option for a required field with a value` [UI]
 - C05: `ReferenceSelectField#shows the no-options text and the required text for zero options (D9)` [UI]
 - C06: `ReferenceSelectField#shows XSS labels as text (AC1.1.10)`（5 種を1つの選択で描くため1列） [UI]
-- C07: `ReferenceSelectField#binds the error to the select (R-02)` [UI]
 - C08: `ReferenceSelectField#renders 200 radio options in one group reachable by the arrow keys and binds the error to the fieldset` [UI]
 - C09: `ReferenceSelectField#has no accessibility violations %s`（for select） [UI] — 段4で、1つの it の2つの描画（C09・C10）と C14 を it.each の3行にした
 - C10: 同上（for 200 radios） [UI]
@@ -3249,6 +3194,7 @@
 - C13 は C01 と同じ列の決まり（NULL 可・必須なし）で、印と aria-required が無いことを足して見る（まとめる候補）。→ 残した（まとめない）: 確かめる OU が違う2つの it で、1つにするとケースの数が減る。
 - アクセシビリティの確かめが C09・C10・C14 の3件ある（部品ごとに1件の決まりを超える）。C09 と C14 は選択の部品で必須の印の有無だけが違う → まとめた: `ReferenceSelectField#has no accessibility violations %s` の it.each の3行（選択・200 のラジオ・必須の形）。部品ごとの検査を1か所にし、行は状態ごとに残した。
 - C01・C02 の文は `optionText` の表の C01・C02・C13 と同じ文を描画の側から見る（重なりは弱い）。
+- 消した（3巡目 層の重なり）: C07（`ReferenceSelectField#binds the error to the select (R-02)`）は `BusinessDataFormPage#binds REQUIRED to the select when it is left without a choice`・`BusinessDataFormPage#shows %s bound to the field` に含まれる。
 
 ---
 

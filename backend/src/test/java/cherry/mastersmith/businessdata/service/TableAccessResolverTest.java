@@ -70,17 +70,6 @@ class TableAccessResolverTest {
     }
 
     @Test
-    @DisplayName("without write settings the view says writing is not configured and allows no write operation")
-    void writeNotConfigured() {
-        ports.writeAccess.product = Optional.empty();
-
-        TableAccessView view = ((TableAccessResolution.Resolved) resolve("sample", "item")).view();
-
-        assertThat(view.writeConfigured()).isFalse();
-        assertThat(view.operations()).doesNotContain(AllowedOperation.CREATE, AllowedOperation.UPDATE);
-    }
-
-    @Test
     @DisplayName("the view carries the write rules and the definition items of every visible column (BR14.1)")
     void writeRulesAndDefinitionItems() {
         TableAccessView view = ((TableAccessResolution.Resolved) resolve("sample", "item")).view();
@@ -99,15 +88,6 @@ class TableAccessResolverTest {
         assertThat(view.knownIdentifiers().schemas()).containsExactly("sample");
         assertThat(view.knownIdentifiers().tables()).containsExactlyInAnyOrder("item", "log", "secret");
         assertThat(view.knownIdentifiers().columns()).containsExactlyInAnyOrder("code", "name", "cost");
-    }
-
-    @Test
-    @DisplayName("without an applied DSL the request is DSL_NOT_APPLIED")
-    void noDsl() {
-        ports.resolver.snapshot = PermissionSnapshot.of(BusinessDataServiceFixture.WORK_ROLE, null, null, Map.of());
-
-        assertThat(resolve("sample", "item"))
-                .isEqualTo(new TableAccessResolution.Rejected(ReadRejection.DSL_NOT_APPLIED));
     }
 
     @ParameterizedTest(name = "[{0}].[{1}]")
@@ -133,13 +113,6 @@ class TableAccessResolverTest {
         assertThat(resolve("sample", "item\nitem"))
                 .isEqualTo(new TableAccessResolution.Rejected(ReadRejection.TABLE_NOT_FOUND));
         assertThat(resolve(null, null)).isEqualTo(new TableAccessResolution.Rejected(ReadRejection.TABLE_NOT_FOUND));
-    }
-
-    @Test
-    @DisplayName("a table whose main permission is NONE is ACCESS_DENIED")
-    void noneTable() {
-        assertThat(resolve("sample", "secret"))
-                .isEqualTo(new TableAccessResolution.Rejected(ReadRejection.ACCESS_DENIED));
     }
 
     @Test

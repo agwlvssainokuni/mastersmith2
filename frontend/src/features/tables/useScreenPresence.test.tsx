@@ -43,18 +43,11 @@ function renderProbe() {
     ],
     { initialEntries: ['/form'] },
   )
-  const view = render(<RouterProvider router={router} />)
-  return { router, view }
+  render(<RouterProvider router={router} />)
+  return { router }
 }
 
 describe('useScreenPresence', () => {
-  it('stays true while the screen and the location do not change', () => {
-    renderProbe()
-    const stillHere = begin()
-    expect(stillHere()).toBe(true)
-    expect(stillHere()).toBe(true)
-  })
-
   it('becomes false after the location changes even on the same screen', async () => {
     const { router } = renderProbe()
     const stillHere = begin()
@@ -63,12 +56,5 @@ describe('useScreenPresence', () => {
     })
     expect(stillHere()).toBe(false)
     expect(begin()()).toBe(true)
-  })
-
-  it('becomes false after the screen is unmounted', () => {
-    const { view } = renderProbe()
-    const stillHere = begin()
-    view.unmount()
-    expect(stillHere()).toBe(false)
   })
 })

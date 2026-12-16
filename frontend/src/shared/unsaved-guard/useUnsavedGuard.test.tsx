@@ -17,7 +17,8 @@
 // 未保存の変更の確かめの口のテスト（Intent 261004-role-menu の U6 の D15、7.2、L6）。data router（createMemoryRouter）で
 // 描き、写しがある間だけ道の移動を止める・道が同じ移動は止めない・留まる・移る（写しを捨ててから移る）、beforeunload の
 // 張り外しを確かめる。Intent 261016-business-data-views の U3 で src/shared/ へ移し、markClean と入力の版の数の確かめを足した
-// （D25、計画 4.3 の R-08、U3-NFR7.11）。
+// （D25、計画 4.3 の R-08、U3-NFR7.11）。写しがある間に止めて留まる・移る流れと、markClean の直後に止めないことは、画面の
+// テスト（BusinessDataFormPage.test.tsx・RoleDetailPage.test.tsx）に任せた（3巡目 層の重なりで、ここから消した）。
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
@@ -62,30 +63,6 @@ function renderProbe(initialDirty = true) {
 }
 
 describe('useUnsavedGuard', () => {
-  it('blocks a navigation to another path while dirty, and stays on reset', async () => {
-    const user = userEvent.setup()
-    const { router, onDiscard } = renderProbe()
-    await act(async () => {
-      await router.navigate('/admin/roles')
-    })
-    expect(screen.getByTestId('blocked')).toHaveTextContent('true')
-    await user.click(screen.getByRole('button', { name: 'stay' }))
-    expect(screen.getByTestId('blocked')).toHaveTextContent('false')
-    expect(router.state.location.pathname).toBe('/admin/roles/7')
-    expect(onDiscard).not.toHaveBeenCalled()
-  })
-
-  it('discards the changes and proceeds on leave', async () => {
-    const user = userEvent.setup()
-    const { router, onDiscard } = renderProbe()
-    await act(async () => {
-      await router.navigate('/admin/roles')
-    })
-    await user.click(screen.getByRole('button', { name: 'leave' }))
-    expect(onDiscard).toHaveBeenCalledTimes(1)
-    expect(await screen.findByTestId('list')).toBeInTheDocument()
-  })
-
   it('does not block when clean or when only the query changes', async () => {
     const { router } = renderProbe()
     await act(async () => {
@@ -191,15 +168,6 @@ function renderFormProbe() {
 }
 
 describe('useUnsavedGuard markClean', () => {
-  it('does not block the navigation right after markClean', async () => {
-    const user = userEvent.setup()
-    const { router } = renderFormProbe()
-    await user.click(screen.getByRole('button', { name: 'edit' }))
-    await user.click(screen.getByRole('button', { name: 'saveAndGo' }))
-    expect(await screen.findByTestId('done')).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/done')
-  })
-
   it('blocks again when an input changes after markClean', async () => {
     const user = userEvent.setup()
     const { router } = renderFormProbe()
@@ -211,16 +179,6 @@ describe('useUnsavedGuard markClean', () => {
     })
     expect(screen.getByTestId('blocked')).toHaveTextContent('true')
     expect(router.state.location.pathname).toBe('/form')
-  })
-
-  it('still blocks without markClean', async () => {
-    const user = userEvent.setup()
-    const { router } = renderFormProbe()
-    await user.click(screen.getByRole('button', { name: 'edit' }))
-    await act(async () => {
-      await router.navigate('/other')
-    })
-    expect(screen.getByTestId('blocked')).toHaveTextContent('true')
   })
 
   it('skips only one navigation even when the blocker function is called many times', async () => {

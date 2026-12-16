@@ -29,14 +29,10 @@ import cherry.mastersmith.mail.config.MailSettings;
 import cherry.mastersmith.mail.domain.MailFailureKind;
 import cherry.mastersmith.mail.domain.MailUnexpectedException;
 import cherry.mastersmith.mail.template.RenderedMail;
-import jakarta.mail.Message;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
-import java.io.ByteArrayOutputStream;
-import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.mail.MailPreparationException;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
@@ -44,6 +40,10 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 /**
  * メールの組み立てと1回だけの送信の単体テスト（BR5.1・BR5.2、NFR6.3）。送信の部品の {@code send} だけを差し替え、組み立ては
  * 部品の {@code createMimeMessage} で行う。SMTP での実際の送信は結合テスト（MailSendIT ほか）で確かめる。
+ *
+ * <p>3巡目 層の重なりで、送れたメールの組み立て（HTML だけ・UTF-8・宛先1件・件名と表示名）と1回だけの送信の確かめを消した（同じ
+ * 入力と結果を {@code MailSendIT#sendsJapaneseMail}・{@code #oneConnectionPerSend} と
+ * {@code MailHeaderInjectionIT#multilineTitleBecomesOneLine}（件名の MIME の符号化）が確かめる）。
  */
 class SmtpMailTransportTest {
 
@@ -59,32 +59,6 @@ class SmtpMailTransportTest {
         JavaMailSenderImpl sender = spy(new JavaMailSenderImpl());
         doNothing().when(sender).send(any(MimeMessage.class));
         return sender;
-    }
-
-    @Test
-    @DisplayName("the message is HTML only in UTF-8 with one recipient and encoded subject and display name")
-    void composesHtmlOnlyMessage() throws Exception {
-        JavaMailSenderImpl sender = stubbedSender();
-
-        SendAttempt attempt = new SmtpMailTransport().send(usable(sender, "MasterSmith"), MAIL, "taro@example.com");
-
-        assertThat(attempt.result().isSent()).isTrue();
-        assertThat(attempt.exceptionType()).isNull();
-        ArgumentCaptor<MimeMessage> captor = ArgumentCaptor.forClass(MimeMessage.class);
-        verify(sender, times(1)).send(captor.capture());
-        MimeMessage message = captor.getValue();
-        message.saveChanges();
-        assertThat(message.getContentType()).startsWith("text/html").containsIgnoringCase("charset=UTF-8");
-        assertThat(message.getRecipients(Message.RecipientType.TO))
-                .extracting(Object::toString)
-                .containsExactly("taro@example.com");
-        assertThat(message.getRecipients(Message.RecipientType.CC)).isNull();
-        assertThat(message.getSubject()).isEqualTo("山田 さんへのお知らせ");
-        assertThat(message.getHeader("Subject")[0]).startsWith("=?UTF-8?").doesNotContain("山田");
-        assertThat(((InternetAddress) message.getFrom()[0]).getPersonal()).isEqualTo("MasterSmith");
-        ByteArrayOutputStream raw = new ByteArrayOutputStream();
-        message.writeTo(raw);
-        assertThat(raw.toString(StandardCharsets.UTF_8)).doesNotContain("multipart");
     }
 
     @Test

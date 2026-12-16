@@ -22,7 +22,7 @@ import { axe } from 'vitest-axe'
 import { renderWithProviders } from '../../app/testing/renderWithProviders'
 import { registration } from './registration'
 import type { Operation } from './businessDataTypes'
-import { RowActionsMenu, rowActionItems } from './RowActionsMenu'
+import { RowActionsMenu } from './RowActionsMenu'
 
 function renderMenu(props: { busy?: boolean; operations?: Operation[] } = {}) {
   const onSelect = vi.fn()
@@ -42,13 +42,6 @@ function renderMenu(props: { busy?: boolean; operations?: Operation[] } = {}) {
 }
 
 describe('RowActionsMenu', () => {
-  it('names the trigger with the visible text and the row label', async () => {
-    renderMenu()
-    const trigger = await screen.findByRole('button', { name: '操作: A01 見本の品' })
-    expect(trigger).toHaveTextContent('操作')
-    expect(screen.getByTestId('tables-row-actions-r3')).toContainElement(trigger)
-  })
-
   it('opens the menu with only the allowed items and tells the choice', async () => {
     const user = userEvent.setup()
     const { onSelect } = renderMenu()
@@ -78,13 +71,6 @@ describe('RowActionsMenu', () => {
     await user.click(trigger)
     expect(screen.queryByRole('menuitem')).toBeNull()
     expect(onSelect).not.toHaveBeenCalled()
-  })
-
-  it('shows nothing without allowed operations', async () => {
-    renderMenu({ operations: ['LIST'] })
-    await screen.findByRole('main')
-    expect(screen.queryByRole('button')).toBeNull()
-    expect(rowActionItems(['LIST', 'UPDATE', 'DELETE'])).toEqual([])
   })
 
   it('has no accessibility violations', async () => {

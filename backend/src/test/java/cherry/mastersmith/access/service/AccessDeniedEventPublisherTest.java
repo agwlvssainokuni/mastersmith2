@@ -16,12 +16,9 @@
 package cherry.mastersmith.access.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 
 import ch.qos.logback.classic.Level;
 import cherry.mastersmith.access.domain.AccessDeniedReason;
@@ -48,24 +45,6 @@ class AccessDeniedEventPublisherTest {
                 "member@example.com",
                 "/api/admin/check",
                 new ClientInfo("198.51.100.7", "agent", "0123456789abcdef0123456789abcdef"));
-    }
-
-    @Test
-    @DisplayName("the event is published exactly once")
-    void publishesOnce() {
-        AdminAccessDeniedEvent event = event();
-
-        publisher.publish(event);
-
-        verify(eventPublisher, times(1)).publishEvent(event);
-    }
-
-    @Test
-    @DisplayName("a failing listener does not propagate to the caller")
-    void listenerFailureIsNotPropagated() {
-        doThrow(new IllegalStateException(SECRET_MESSAGE)).when(eventPublisher).publishEvent(any(Object.class));
-
-        assertThatCode(() -> publisher.publish(event())).doesNotThrowAnyException();
     }
 
     @Test

@@ -115,20 +115,6 @@ describe('DslSubmitForm', () => {
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
-  it('submits the pasted text as PASTE and judges it by UTF-8 bytes', async () => {
-    const user = userEvent.setup()
-    const onSubmit = vi.fn()
-    renderDsl(<Harness onSubmit={onSubmit} />)
-
-    await user.click(screen.getByRole('radio', { name: '貼り付ける' }))
-    await user.type(screen.getByLabelText('DSL（YAML、10MB まで）'), 'version: 2')
-    await user.click(screen.getByRole('button', { name: '投入する' }))
-
-    await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith({ text: 'version: 2', source: 'PASTE' }),
-    )
-  })
-
   it('tells that a pasted Japanese text over 10MB in bytes is too large', () => {
     const pasteText = 'あ'.repeat(MAX_SUBMIT_BYTES / 3 + 1)
     renderDsl(<Harness initial={{ mode: 'paste', file: null, pasteText }} onSubmit={vi.fn()} />)

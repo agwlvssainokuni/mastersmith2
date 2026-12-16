@@ -17,7 +17,7 @@
 // 権限が無いときの表示 S6 のテスト（U4 の D11・D12、R-05、NFR3.1・NFR7.1・NFR7.2・NFR8.1）。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { FeatureRegistration } from '../registry/types'
 import {
@@ -105,18 +105,6 @@ describe('AdminForbiddenView', () => {
     await user.keyboard('{Enter}')
 
     expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/)
-  })
-
-  it('writes nothing to the console', async () => {
-    const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((name) =>
-      vi.spyOn(console, name),
-    )
-    renderView()
-    await screen.findByTestId('admin-forbidden-view')
-
-    for (const spy of spies) {
-      expect(spy).not.toHaveBeenCalled()
-    }
   })
 
   it('has no accessibility violations', async () => {
