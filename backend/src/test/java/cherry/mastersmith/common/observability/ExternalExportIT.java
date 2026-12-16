@@ -50,6 +50,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.ApplicationContext;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
@@ -59,7 +60,12 @@ import org.springframework.test.context.TestPropertySource;
  *
  * <p>送り先は、テストの中で起動する受け手（受け取った要求を覚えるだけの HTTP サーバー）か、使っていない localhost の番号にする。
  * 外部のサービスには接続しない。
+ *
+ * <p>クラスの終わりにアプリを閉じる（{@link DirtiesContext}）。閉じないと、テストの文脈の置き場に残ったアプリが、片付けた受け手へ指標を
+ * 60 秒ごとに送り続け、送り先の URL（{@code 127.0.0.1}）を含む WARN を同じ JVM の後のテストの出力に混ぜる（CI で
+ * {@code MailConfigurationIT#invalidSettingWarnsOnce} が、その行を秘密の値と取り違えて落ちた）。
  */
+@DirtiesContext
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {"mastersmith.test-fixture.error-endpoints=true", "mastersmith.test-fixture.public-api=true"})

@@ -122,10 +122,12 @@ class MailConfigurationIT {
     @DisplayName("an invalid mail setting keeps the application running with exactly one warning of item names only")
     void invalidSettingWarnsOnce(CapturedOutput output) throws IOException {
         // 資格情報があり暗号化が無い設定（値の漏れを確かめられる行）。点検の表のほかの行は MailSettingsTest#invalidRows が受け持つ。
+        // 接続先は、ほかのログと重ならない値にする（使えない予約の名前。この設定では接続しない）。127.0.0.1 にすると、同じ JVM の
+        // ほかのアプリのログ（送り先の URL など）に偶然出た 127.0.0.1 を、秘密の値の漏れと取り違える（CI で一度落ちた）。
         String port = Integer.toString(closedPort());
         Map<String, String> settings = Map.of(
                 "spring.mail.host",
-                "127.0.0.1",
+                "smtp-" + port + ".invalid",
                 "spring.mail.port",
                 port,
                 "spring.mail.username",
