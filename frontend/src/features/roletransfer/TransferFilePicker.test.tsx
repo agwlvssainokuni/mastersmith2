@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ファイルの選択のテスト（Intent 261004-role-menu の U6 の D23、AC3.1.7）。見える label と結んだ input、名前と大きさの
+// ファイルの選択のテスト。見える label と結んだ input、名前と大きさの
 // 文字、上限を超えた文言（上限の値は定数から）、選んだファイルを渡す、押せない形を確かめる。
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

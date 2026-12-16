@@ -173,7 +173,7 @@ describe('ReferenceSelectField', () => {
   })
 })
 
-// 直しの Bolt B7（U3 R-01）: NULL を許さない項目は REQUIRED の規則が無くても必須として描く
+// 直しの Bolt B7: NULL を許さない項目は REQUIRED の規則が無くても必須として描く
 describe('ReferenceSelectField for a NOT NULL column without the REQUIRED rule', () => {
   const notNull = () => column(SAMPLE_OPTIONS, { nullable: false, required: false })
 

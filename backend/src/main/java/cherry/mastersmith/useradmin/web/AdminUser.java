@@ -23,18 +23,6 @@ import java.time.Instant;
 /**
  * 利用者の一覧の1行の応答（契約 C3 の AdminUser、BR1.8・BR7.5）。決めた 11 の項目だけを持ち、失敗回数・パスワードのハッシュ値・
  * トークン・ダミーの行の印を持たない。日時は ISO 8601 の UTC。
- *
- * @param userId 利用者 ID
- * @param email メールアドレス
- * @param displayName 氏名
- * @param language 言語（{@code ja}・{@code en}）
- * @param admin 管理者の印
- * @param suspended 利用停止中か
- * @param locked 今の時刻で判定したロック中か
- * @param lockedUntil 解除の予定の時刻（ロック中のときだけ。ほかは null）
- * @param resettable 失敗回数を戻す操作を出せるか
- * @param registeredAt 登録した日時
- * @param self 操作している管理者自身の行か
  */
 public record AdminUser(
         long userId,
@@ -49,12 +37,7 @@ public record AdminUser(
         Instant registeredAt,
         boolean self) {
 
-    /**
-     * 業務処理の1行から作る。
-     *
-     * @param entry 一覧の1行
-     * @return 応答の1行
-     */
+    /** 業務処理の1行から作る。 */
     static AdminUser from(UserAdminEntry entry) {
         UserAdminSummary summary = entry.summary();
         LockView lock = entry.lock();

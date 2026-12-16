@@ -81,13 +81,7 @@ public class JdbcTargetWriteAccess implements TargetWriteAccess {
 
     private final Optional<TransactionTemplate> template;
 
-    /**
-     * 作る。
-     *
-     * @param settings 起動時に点検した書き込みの設定
-     * @param dataSource 対象DB の書き込みの接続（書き込みの設定が「使える」ときだけある）
-     * @param transactionManager 書き込みの接続だけを扱う管理者（書き込みの設定が「使える」ときだけある）
-     */
+    /** 作る。 */
     public JdbcTargetWriteAccess(
             TargetDbWriteSettings settings,
             @Qualifier(TargetWriteDataSourceConfig.TARGET_WRITE_DATA_SOURCE) Optional<DataSource> dataSource,

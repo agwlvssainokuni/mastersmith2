@@ -25,11 +25,7 @@ import java.util.Optional;
  */
 public sealed interface UserRowLock permits UserRowLock.Locked, UserRowLock.Busy {
 
-    /**
-     * 排他を取れた。
-     *
-     * @param target 対象の要約（排他の後に読んだ値。いなければ空）
-     */
+    /** 排他を取れた。 */
     record Locked(Optional<UserAdminSummary> target) implements UserRowLock {
 
         /** 値が null でないことを確かめる。 */

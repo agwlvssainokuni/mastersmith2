@@ -35,22 +35,13 @@ public interface TargetReadAccess {
     /**
      * 接続を1本借りて処理に貸す。
      *
-     * @param purpose 目的（{@link ReadPurpose#LIST}・{@link ReadPurpose#DETAIL}・{@link ReadPurpose#REFERENCE}。スキーマの読み取りの
-     *     目的は受け付けない）
-     * @param work 貸し出しの間だけ接続を使う処理（接続を保存しない・戻り値にしない）
-     * @param <T> 処理の結果の型
-     * @return 処理を呼んで終えた・設定が無い・接続を借りられない のどれか
      * @throws IllegalArgumentException スキーマの読み取りの目的を渡したとき
      * @throws cherry.mastersmith.targetdb.domain.TargetReadUnexpectedException 処理が非検査の例外を投げたとき（メッセージと原因を
      *     持たない）
      */
     <T> TargetReadOutcome<T> withRead(ReadPurpose purpose, Function<TargetReadSession, T> work);
 
-    /**
-     * 接続せずに、設定から DB の種類を返す（定義の API の型の扱い。BR7.9・F3: A）。
-     *
-     * @return DB の種類（設定が無ければ空）
-     */
+    /** 接続せずに、設定から DB の種類を返す（定義の API の型の扱い。BR7.9・F3: A）。 */
     Optional<DatabaseProduct> product();
 
     /**
@@ -60,7 +51,6 @@ public interface TargetReadAccess {
      * <p>{@link #withRead} の処理（work）の中でだけ呼ぶ。そこでは設定が「使える」ことが決まっている。設定が「使える」でないとき
      * （使わない・不正）に呼ぶのは呼び出し側の誤りで、{@link IllegalStateException} を投げる（NFR 設計 U1 のレビュー R-05）。
      *
-     * @return 全体の待ちの上限（1 秒以上）
      * @throws IllegalStateException 設定が「使える」でないとき
      */
     Duration referenceReadTotal();

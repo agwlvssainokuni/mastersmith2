@@ -31,7 +31,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 /**
- * 内部DB の移行の SQL から、表・名前付きの制約・索引の名前を取り出す、テストの補助（BR2.8）。H2 用と PostgreSQL 用の移行の
+ * 内部DB の移行の SQL から、表・名前付きの制約・索引の名前を取り出す、テストの補助。H2 用と PostgreSQL 用の移行の
  * 突き合わせに使う。名前の無い主キーは取り出さない（比べない）。
  */
 public final class MigrationObjectNames {
@@ -45,12 +45,7 @@ public final class MigrationObjectNames {
 
     private MigrationObjectNames() {}
 
-    /**
-     * SQL の {@code --} 行のコメント（行頭の空白を許す）と行末のコメントを取り除く。
-     *
-     * @param sql SQL の文字列
-     * @return コメントを除いた SQL
-     */
+    /** SQL の {@code --} 行のコメント（行頭の空白を許す）と行末のコメントを取り除く。 */
     public static String stripComments(String sql) {
         StringBuilder out = new StringBuilder();
         for (String line : sql.split("\n", -1)) {
@@ -60,12 +55,7 @@ public final class MigrationObjectNames {
         return out.toString();
     }
 
-    /**
-     * SQL から、表・名前付きの制約・索引の名前の集まり（小文字）を取り出す。コメントは先に取り除く。
-     *
-     * @param sql SQL の文字列
-     * @return 名前の集まり（整列済み）
-     */
+    /** SQL から、表・名前付きの制約・索引の名前の集まり（小文字）を取り出す。コメントは先に取り除く。 */
     public static Set<String> objectNames(String sql) {
         String body = stripComments(sql);
         Set<String> names = new TreeSet<>();
@@ -78,12 +68,7 @@ public final class MigrationObjectNames {
         return names;
     }
 
-    /**
-     * 置き場（クラスパスの場所。例: {@code db/migration}）の移行のファイルを、版の番号の順に読む。置き場の下を再帰して探す。
-     *
-     * @param location クラスパスの場所（先頭・末尾にスラッシュを付けない）
-     * @return 版の番号 → ファイル
-     */
+    /** 置き場（クラスパスの場所。例: {@code db/migration}）の移行のファイルを、版の番号の順に読む。置き場の下を再帰して探す。 */
     public static SortedMap<Integer, MigrationFile> load(String location) {
         SortedMap<Integer, MigrationFile> files = new TreeMap<>();
         try {
@@ -105,12 +90,7 @@ public final class MigrationObjectNames {
         return files;
     }
 
-    /**
-     * 置き場にあるすべての {@code .sql} の名前（再帰して探す。名前の形を問わない）。
-     *
-     * @param location クラスパスの場所
-     * @return ファイル名の一覧
-     */
+    /** 置き場にあるすべての {@code .sql} の名前（再帰して探す。名前の形を問わない）。 */
     public static List<String> allSqlFileNames(String location) {
         List<String> names = new ArrayList<>();
         try {
@@ -125,13 +105,6 @@ public final class MigrationObjectNames {
         return names;
     }
 
-    /**
-     * 移行のファイル 1 本。
-     *
-     * @param version 版の番号
-     * @param description 説明（ファイル名の {@code __} の後ろ）
-     * @param fileName ファイル名
-     * @param sql 中身
-     */
+    /** 移行のファイル 1 本。 */
     public record MigrationFile(int version, String description, String fileName, String sql) {}
 }

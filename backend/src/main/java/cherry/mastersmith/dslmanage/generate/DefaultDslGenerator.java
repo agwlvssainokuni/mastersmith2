@@ -20,14 +20,13 @@ package cherry.mastersmith.dslmanage.generate;
  *
  * <p>対象DB のスキーマを U1 から読み（{@code readSchema(GENERATE)}）、U2 の書式の YAML の本文を作り、U2 で検証して返す。想定内の
  * 失敗（対象DB の設定が無い・接続できない）は結果の型で返す。生成した本文が大きさの上限（10MB）を超えたときと、U2 の検証を
- * 通らないとき（作りの誤り）は想定外の失敗として例外にし、部分的な DSL を返さない（BR5.2、NFR2.5）。保存と監査はしない（U4）。
+ * 通らないとき（作りの誤り）は想定外の失敗として例外にし、部分的な DSL を返さない。保存と監査はしない。
  */
 public interface DefaultDslGenerator {
 
     /**
      * 既定の DSL を生成する。
      *
-     * @return 生成できた・設定が無い・接続できない のどれか
      * @throws IllegalStateException 生成した本文が上限を超えた、または U2 の検証を通らなかった（想定外の失敗）
      */
     DefaultDslResult generate();

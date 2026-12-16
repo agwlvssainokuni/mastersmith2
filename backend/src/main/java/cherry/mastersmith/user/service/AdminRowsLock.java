@@ -28,12 +28,7 @@ import java.util.Set;
  */
 public sealed interface AdminRowsLock permits AdminRowsLock.Locked, AdminRowsLock.Busy {
 
-    /**
-     * 排他を取れた。対象の要約と有効な管理者の集合は、排他の後に別の問い合わせで読んだ値（待つ間に確定した変更を含む）。
-     *
-     * @param target 対象の要約（いなければ空）
-     * @param activeAdminIds 排他の後に数えた有効な管理者（印あり・停止中でない。ロック中も含む）の利用者 ID
-     */
+    /** 排他を取れた。対象の要約と有効な管理者の集合は、排他の後に別の問い合わせで読んだ値（待つ間に確定した変更を含む）。 */
     record Locked(Optional<UserAdminSummary> target, Set<Long> activeAdminIds) implements AdminRowsLock {
 
         /** 値が null でないことを確かめ、集合を変えられない写しにする。 */

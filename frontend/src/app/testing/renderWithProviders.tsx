@@ -17,7 +17,7 @@
 // ブラウザの希望言語・画面の URL・登録・ログイン状態の提供元を与えて、部品を骨組みの Provider の中に描画する。
 // 並びは App と同じ ThemeProvider → LoginStateGate → DisplaySettingsProvider → I18nProvider → FeatureRegistryProvider →
 // AdminForbiddenProvider。
-// 見た目の設定は既定で答え済み（当てる値なし）の約束を渡すため、/api/appearance の要求を用意せずに描ける（NFR9.10）。
+// 見た目の設定は既定で答え済み（当てる値なし）の約束を渡すため、/api/appearance の要求を用意せずに描ける。
 import { render, type RenderResult } from '@testing-library/react'
 import { ThemeProvider } from 'make-you-chic-ui'
 import type { ReactElement, ReactNode } from 'react'

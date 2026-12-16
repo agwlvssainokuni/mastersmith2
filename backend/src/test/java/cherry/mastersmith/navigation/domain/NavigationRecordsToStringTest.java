@@ -25,7 +25,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * navigation の6つの record の単体テスト（Intent 261015-deps-ui-carryover の FR4.1）。DSL の表示名とスキーマ・テーブルの名前と表の種類が、
+ * navigation の6つの record の単体テスト。DSL の表示名とスキーマ・テーブルの名前と表の種類が、
  * 応答の項目から読めることを確かめる。
  *
  * <p>3巡目で、文字列化（{@code toString}）の確かめを消した。値を伏せることは {@code TraceAspect} の側で一律に行う形に変えたため。

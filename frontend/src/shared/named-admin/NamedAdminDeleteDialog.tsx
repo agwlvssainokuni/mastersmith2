@@ -17,7 +17,7 @@
 // グループ・ロールの削除の確かめ（Intent 261004-role-menu の U6 の D8・D4・D3、functional-spec.md の W3.5）。groupadmin と
 // roleadmin が同じ形を持っていたため、ここに1つにまとめた。文言の鍵・data-testid・class の名前は機能の接頭辞（prefix）から
 // 組む。make-you-chic-ui の Modal（role="alertdialog"、背景のクリックで閉じない、はじめのフォーカスは「やめる」、閉じたら
-// 開いた所へ戻す）。「やめる」では何も送らない（AC1.1.7）。送信中は閉じず、BUSY とほかの失敗は Modal の中に出して開いた
+// 開いた所へ戻す）。「やめる」では何も送らない。送信中は閉じず、BUSY とほかの失敗は Modal の中に出して開いた
 // ままにする。
 import { Alert, Button, Modal } from 'make-you-chic-ui'
 import { useRef, type RefObject } from 'react'

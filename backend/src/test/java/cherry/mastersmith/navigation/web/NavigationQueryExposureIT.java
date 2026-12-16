@@ -121,7 +121,7 @@ class NavigationQueryExposureIT {
         int before = auditRows();
         SpanCollector.clear();
 
-        // 削除した道（FR3.3）に名前を付けて送っても、名前はどこにも残らない。
+        // 削除した道に名前を付けて送っても、名前はどこにも残らない。
         HttpResponse<String> removed =
                 actors.get("/api/me/table-access?schema=" + SCHEMA_MARK + "&table=" + HIDDEN_MARK, member.token());
         HttpResponse<String> menu = actors.navigation(member.token());

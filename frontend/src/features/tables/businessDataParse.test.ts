@@ -325,7 +325,7 @@ describe('parseReference (Intent 261029-reference-lookup-cleanup U3, D3, X-1)', 
     },
   )
 
-  // ラベルの列の型（Intent 261102-timezone-ui-polish の U4、計画 Step 6、D30・D31）
+  // ラベルの列の型
   it.each([
     ['missing from the body', undefined, null],
     ['null', null, null],

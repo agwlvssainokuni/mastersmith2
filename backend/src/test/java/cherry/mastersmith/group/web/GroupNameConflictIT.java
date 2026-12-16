@@ -167,24 +167,10 @@ class GroupNameConflictIT {
         return jdbc.queryForObject("SELECT COALESCE(MAX(audit_event_id), 0) FROM audit_events", Long.class);
     }
 
-    /**
-     * 待たない違反（#2・#4）の結果。
-     *
-     * @param earlier 先に確定させた側の応答
-     * @param later 書く前の判定の後で止めた側の応答
-     * @param auditBefore 重なりを起こす前の監査の行の番号の最大
-     */
+    /** 待たない違反（#2・#4）の結果。 */
     private record Race(HttpResponse<String> earlier, HttpResponse<String> later, long auditBefore) {}
 
-    /**
-     * 後の側を書く前の判定の後（{@code AFTER_CHECK}）で止め、その間に先の側を確定させてから後の側を放す。
-     *
-     * @param operation 止める操作
-     * @param name 重なる名前（鍵は小文字にした名前）
-     * @param later 止める側の要求（別のスレッドで送る）
-     * @param earlier 先に確定させる側の要求
-     * @return 結果
-     */
+    /** 後の側を書く前の判定の後（{@code AFTER_CHECK}）で止め、その間に先の側を確定させてから後の側を放す。 */
     private Race violation(
             GroupOperation operation,
             String name,
@@ -200,15 +186,7 @@ class GroupNameConflictIT {
         return new Race(a, result(b), before);
     }
 
-    /**
-     * 名前の鍵の待ちの上限切れ（#3・#4）の結果。
-     *
-     * @param busy 待って上限で切れた側の応答
-     * @param firstDoneWhileHeld 上限で切れた時点で、先の側の要求が終わっていたか
-     * @param auditAfterBusy 上限で切れた時点（先の側を放す前）の監査の行の番号の最大
-     * @param first 先の側の応答（放した後）
-     * @param auditBefore 重なりを起こす前の監査の行の番号の最大
-     */
+    /** 名前の鍵の待ちの上限切れ（#3・#4）の結果。 */
     private record Timeout(
             HttpResponse<String> busy,
             boolean firstDoneWhileHeld,
@@ -216,15 +194,7 @@ class GroupNameConflictIT {
             HttpResponse<String> first,
             long auditBefore) {}
 
-    /**
-     * 先の側を書いた後（{@code AFTER_WRITE}）で未確定のまま止め、その間に後の側を名前の鍵の待ちの上限で切らせてから先の側を放す。
-     *
-     * @param operation 止める操作
-     * @param name 重なる名前（鍵は小文字にした名前）
-     * @param first 止める先の側の要求（別のスレッドで送る）
-     * @param second 待たされる後の側の要求
-     * @return 結果
-     */
+    /** 先の側を書いた後（{@code AFTER_WRITE}）で未確定のまま止め、その間に後の側を名前の鍵の待ちの上限で切らせてから先の側を放す。 */
     private Timeout keyTimeout(
             GroupOperation operation,
             String name,

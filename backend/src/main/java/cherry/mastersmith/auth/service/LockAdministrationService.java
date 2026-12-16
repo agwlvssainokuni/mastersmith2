@@ -37,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Authentication の、利用者の管理に向けた口（Intent 260930-user-admin の U3、契約 C8 の Authentication の口）。
  *
  * <p>一覧のロックの判定（{@link #lockViewsOf(Collection)}、B3）と、失敗回数を戻す操作の2段の口（{@link #prepareFailureReset(long)}・
- * {@link #completeFailureReset(long)}、B4。FS の D6）を持つ。失敗回数そのものとダミーの行は外へ渡さない（BR1.7・BR4.5）。
+ * {@link #completeFailureReset(long)}、B4。FS の D6）を持つ。失敗回数そのものとダミーの行は外へ渡さない。
  */
 @Service
 public class LockAdministrationService {
@@ -48,13 +48,7 @@ public class LockAdministrationService {
 
     private final LoginAttemptBarrier barrier;
 
-    /**
-     * 作る。
-     *
-     * @param repository ロックの状態の DB アクセス
-     * @param clock 時計
-     * @param barrier ロックの状態の行を排他した直後の待ち合わせの口
-     */
+    /** 作る。 */
     public LockAdministrationService(LoginAttemptStateRepository repository, Clock clock, LoginAttemptBarrier barrier) {
         this.repository = repository;
         this.clock = clock;
@@ -62,13 +56,11 @@ public class LockAdministrationService {
     }
 
     /**
-     * 利用者ごとのロックの判定の結果を返す（BR1.7）。排他なしの1回の問い合わせで読み、今の時刻は注入した時計から取る。
+     * 利用者ごとのロックの判定の結果を返す。排他なしの1回の問い合わせで読み、今の時刻は注入した時計から取る。
      *
      * <p>呼び出し元の読み取りだけのトランザクションに入る（無ければ新しく始める）。行の無い利用者は {@link LockView#NONE}。空の集まりでは
      * 問い合わせない。
      *
-     * @param userIds 利用者 ID（正の値）
-     * @return 利用者 ID ごとの判定（渡した ID をすべて含む。順は渡した順）
      * @throws IllegalArgumentException 正でない ID があるとき（ダミーの行を読まないため）
      */
     @Transactional(readOnly = true)
@@ -99,8 +91,6 @@ public class LockAdministrationService {
      * 待ち合わせの口を通る（BR3.6。行が無いときは排他した行が無いため通らない）。排他を取れなかったときは例外ではなく
      * {@link LoginFailureResetPreparation.Busy} を返す（巻き戻しの印は呼び出し元が付ける。BR3.5）。
      *
-     * @param userId 対象の利用者 ID（正の値。呼び出し元が利用者の表でいると確かめた ID）
-     * @return 戻せる・戻せない・排他を取れなかった
      * @throws IllegalArgumentException 正でない ID のとき（ダミーの行に触れないため）
      */
     @Transactional(propagation = Propagation.MANDATORY)
@@ -118,7 +108,6 @@ public class LockAdministrationService {
      *
      * <p>呼び出し元のトランザクションの中で、1段目が {@link LoginFailureResetPreparation.Ready} を返した後にだけ呼ぶ。
      *
-     * @param userId 対象の利用者 ID（正の値）
      * @throws IllegalArgumentException 正でない ID のとき
      * @throws IllegalStateException 行が無かったとき（1段目の後には起きない想定外の誤り。メッセージには利用者 ID だけを載せる）
      */

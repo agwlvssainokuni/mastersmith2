@@ -17,12 +17,7 @@ package cherry.mastersmith.dsl.domain;
 
 import java.util.Objects;
 
-/**
- * 参照ピッカーの専用の検索条件1つ（値）。
- *
- * @param column 参照先のカラムの物理名
- * @param operator 演算子
- */
+/** 参照ピッカーの専用の検索条件1つ（値）。 */
 public record LookupSearchItem(String column, SearchOperator operator) {
 
     /** カラムと演算子が必須であることを確かめる。 */

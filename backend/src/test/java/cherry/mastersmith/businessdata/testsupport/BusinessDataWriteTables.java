@@ -39,7 +39,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 3種類の対象DB の書き込みの結合テストの表と DSL（Intent 261016-business-data-views の U2、計画の Step 17）。テストのクラスごとに名前の
+ * 3種類の対象DB の書き込みの結合テストの表と DSL。テストのクラスごとに名前の
  * 重ならないスキーマに作り、終わったらスキーマごと消す（表を作る操作は巻き戻せないため、巻き戻しに頼らない。team.md の Testing Posture）。
  * 値はすべて架空。書いた後の値は、アプリとは別の接続（管理者）で読み直す（{@link #row}・{@link #count}）。
  *
@@ -102,7 +102,7 @@ public final class BusinessDataWriteTables {
     public static final String RESERVED_KEY_COLUMN = "select";
 
     /**
-     * 整数の符号を確かめる表（Intent 261025-deps-perf-carryover の FR3.1）。MySQL・MariaDB は符号なしの列（{@code u}・{@code bu}）と
+     * 整数の符号を確かめる表。MySQL・MariaDB は符号なしの列（{@code u}・{@code bu}）と
      * 符号つきの列（{@code s}）を持ち、PostgreSQL は符号なしが無いため同じ形の符号つきの列だけで作る。
      */
     public static final String SIGN = "w_sign";
@@ -126,12 +126,7 @@ public final class BusinessDataWriteTables {
 
     private final String schema;
 
-    /**
-     * 作る。
-     *
-     * @param db テストの DB（起動済み）
-     * @param schema スキーマ（作成済み）
-     */
+    /** 作る。 */
     public BusinessDataWriteTables(TargetDbTestDatabase db, String schema) {
         this.db = db;
         this.schema = schema;
@@ -230,11 +225,7 @@ public final class BusinessDataWriteTables {
         return postgres() ? escaped : escaped.replace("\\", "\\\\");
     }
 
-    /**
-     * DSL のモデルを作る（表は DB の型の名前で書く）。
-     *
-     * @return モデル
-     */
+    /** DSL のモデルを作る（表は DB の型の名前で書く）。 */
     public DslModel model() {
         boolean pg = postgres();
         String integer = pg ? "int4" : "int";
@@ -339,7 +330,7 @@ public final class BusinessDataWriteTables {
                         // DSL では NULL を許す（DB の NOT NULL と食い違わせ、DB の違反の経路を確かめる）。
                         column("v").length(20).build(),
                         column("w").length(20).build(),
-                        // 詳細に出さないため入力できない（BR2.4）。DB の既定値も無い。
+                        // 詳細に出さないため入力できない。DB の既定値も無い。
                         column("locked").length(20).detail(false).build()));
         tables.put(
                 STUCK_VIEW,
@@ -375,26 +366,12 @@ public final class BusinessDataWriteTables {
                 List.of());
     }
 
-    /**
-     * 管理者の接続で、表の行の数を数える（アプリとは別の接続）。
-     *
-     * @param where 条件（無ければ null。テストの架空の値だけ）
-     * @param table テーブル
-     * @return 行の数
-     */
+    /** 管理者の接続で、表の行の数を数える（アプリとは別の接続）。 */
     public long count(String table, String where) {
         return count(db, schema, table, where);
     }
 
-    /**
-     * 管理者の接続で、表の行の数を数える（アプリとは別の接続）。
-     *
-     * @param db テストの DB
-     * @param schema スキーマ
-     * @param table テーブル
-     * @param where 条件（無ければ null。テストの架空の値だけ）
-     * @return 行の数
-     */
+    /** 管理者の接続で、表の行の数を数える（アプリとは別の接続）。 */
     public static long count(TargetDbTestDatabase db, String schema, String table, String where) {
         List<Map<String, String>> rows = query(
                 db,
@@ -403,24 +380,12 @@ public final class BusinessDataWriteTables {
         return Long.parseLong(rows.getFirst().get("n"));
     }
 
-    /**
-     * 管理者の接続で、条件に合う行を文字にして読む（アプリとは別の接続。日時は UTC のセッションで読む）。
-     *
-     * @param table テーブル
-     * @param where 条件（テストの架空の値だけ）
-     * @return 行（カラムの名前は小文字）
-     */
+    /** 管理者の接続で、条件に合う行を文字にして読む（アプリとは別の接続。日時は UTC のセッションで読む）。 */
     public List<Map<String, String>> rows(String table, String where) {
         return query(db, "SELECT * FROM " + t(table) + (where == null ? "" : " WHERE " + where));
     }
 
-    /**
-     * 管理者の接続で、条件に合うちょうど1行を読む。
-     *
-     * @param table テーブル
-     * @param where 条件（テストの架空の値だけ）
-     * @return 行（カラムの名前は小文字。無ければ例外）
-     */
+    /** 管理者の接続で、条件に合うちょうど1行を読む。 */
     public Map<String, String> row(String table, String where) {
         List<Map<String, String>> rows = rows(table, where);
         if (rows.size() != 1) {
@@ -429,13 +394,7 @@ public final class BusinessDataWriteTables {
         return rows.getFirst();
     }
 
-    /**
-     * 管理者の接続で問い合わせ、値を文字にして返す（UTC のセッション）。
-     *
-     * @param db テストの DB
-     * @param sql 文（テストの架空の値だけ）
-     * @return 行（カラムの名前は小文字）
-     */
+    /** 管理者の接続で問い合わせ、値を文字にして返す（UTC のセッション）。 */
     public static List<Map<String, String>> query(TargetDbTestDatabase db, String sql) {
         try (Connection connection = db.admin();
                 Statement statement = connection.createStatement()) {

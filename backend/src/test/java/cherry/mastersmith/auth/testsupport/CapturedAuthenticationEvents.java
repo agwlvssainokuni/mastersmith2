@@ -30,23 +30,13 @@ public class CapturedAuthenticationEvents {
 
     private final List<Object> events = new CopyOnWriteArrayList<>();
 
-    /**
-     * 確定の後の出来事を記録する。
-     *
-     * @param event 出来事
-     */
+    /** 確定の後の出来事を記録する。 */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onEvent(Object event) {
         events.add(event);
     }
 
-    /**
-     * 指定した型の出来事を、知らされた順に返す。
-     *
-     * @param <T> 出来事の型
-     * @param type 出来事の型
-     * @return 出来事の一覧
-     */
+    /** 指定した型の出来事を、知らされた順に返す。 */
     public <T> List<T> ofType(Class<T> type) {
         return events.stream().filter(type::isInstance).map(type::cast).toList();
     }

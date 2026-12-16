@@ -20,11 +20,7 @@ import java.util.Objects;
 /** ロール1件の読み取りの結果（FS の 2.4a、BR3.7）。 */
 public sealed interface RoleDetailResult permits RoleDetailResult.Found, RoleDetailResult.NotFound {
 
-    /**
-     * 見つかった。
-     *
-     * @param role ロール
-     */
+    /** 見つかった。 */
     record Found(RoleDetail role) implements RoleDetailResult {
 
         /** 値が null でないことを確かめる。 */

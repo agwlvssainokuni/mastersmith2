@@ -74,14 +74,7 @@ export interface LookupSearch {
   retry: () => void
 }
 
-/**
- * 参照ピッカーの検索の状態を返す。
- *
- * @param source 参照元のスキーマ・テーブル・カラム
- * @param picker ピッカーの情報
- * @param search 検索の関数（テストで差し替える）
- * @param timeZone 表示のタイムゾーンの名前（時点を表す型の一致の条件に使う。読み込めないときは null で、その条件は誤り）
- */
+/** 参照ピッカーの検索の状態を返す。 */
 export function useLookupSearch(
   source: ReferenceSource,
   picker: PickerInfo,
@@ -208,7 +201,7 @@ export function useLookupSearch(
     if (searching.current) {
       return null
     }
-    // 日時の一致の条件は、表示のタイムゾーンで時点に直す（Intent 261102-timezone-ui-polish の U4、D34）
+    // 日時の一致の条件は、表示のタイムゾーンで時点に直す
     const checked = validatePickerInputs(picker.searchFields, inputs, { timeZone, overlapChoices })
     if (checked.kind === 'empty') {
       setErrors({})

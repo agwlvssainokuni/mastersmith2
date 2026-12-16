@@ -31,20 +31,12 @@ public class TraceIdProvider {
 
     private final Tracer tracer;
 
-    /**
-     * トレースIDの参照の仕組みを作る。
-     *
-     * @param tracer 分散トレースの仕組み
-     */
+    /** トレースIDの参照の仕組みを作る。 */
     public TraceIdProvider(Tracer tracer) {
         this.tracer = tracer;
     }
 
-    /**
-     * 現在のスパンのトレースIDを返す。
-     *
-     * @return トレースID（現在のスパンが無い、または取得できなければ空）
-     */
+    /** 現在のスパンのトレースIDを返す。 */
     public Optional<String> currentTraceId() {
         try {
             Span span = tracer.currentSpan();

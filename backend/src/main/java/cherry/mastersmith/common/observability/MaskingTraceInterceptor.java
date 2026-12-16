@@ -54,13 +54,7 @@ public class MaskingTraceInterceptor extends LockFailureSafeTraceInterceptor {
                 message, new MaskedInvocation(methodInvocation), shownReturnValue, throwable, invocationTime);
     }
 
-    /**
-     * 1つの値を、宣言の型で判断して追跡の文字にする。
-     *
-     * @param declaredType 宣言の型（引数の型か戻り値の型）
-     * @param value 値
-     * @return そのまま出す型なら値の文字、{@code null} なら {@code null}、それ以外は {@code 型の単純名[***]}
-     */
+    /** 1つの値を、宣言の型で判断して追跡の文字にする。 */
     static String render(Class<?> declaredType, Object value) {
         if (value == null) {
             return "null";

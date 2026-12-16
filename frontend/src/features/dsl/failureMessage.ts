@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 失敗から文言の鍵を選ぶ（BR5.5、NFR5.6）。サーバーの code から選び、知らない code・code の無い応答・通信の失敗は、
+// 失敗から文言の鍵を選ぶ。サーバーの code から選び、知らない code・code の無い応答・通信の失敗は、
 // 状態コードの種類に応じた一般の文言にする。`detail`・内部の文言・接続先は使わない。
 import { codeMatcher, responseStatus } from '../../shared/api-client/apiError'
 

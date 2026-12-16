@@ -24,7 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 利用者の管理の API（Intent 260930-user-admin の U3、契約 C3）を呼ぶテストの補助（実際の番号で待ち受けるアプリへ送る）。ヘッダーは
+ * 利用者の管理の APIを呼ぶテストの補助（実際の番号で待ち受けるアプリへ送る）。ヘッダーは
  * 名前と値の組（名前, 値, 名前, 値, ...）で足せる。
  */
 public final class UserAdminApi {
@@ -34,58 +34,27 @@ public final class UserAdminApi {
 
     private final HttpTestClient client;
 
-    /**
-     * 作る。
-     *
-     * @param port アプリの待ち受けの番号
-     */
+    /** 作る。 */
     public UserAdminApi(int port) {
         this.client = new HttpTestClient(port);
     }
 
-    /**
-     * 問い合わせの値を URL の形にする（UTF-8）。
-     *
-     * @param value 値
-     * @return URL の形にした値
-     */
+    /** 問い合わせの値を URL の形にする（UTF-8）。 */
     public static String encode(String value) {
         return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
     }
 
-    /**
-     * 一覧を読む。
-     *
-     * @param accessToken アクセストークン（無ければ null）
-     * @param query 問い合わせ（例 {@code ?page=2}。無ければ空。値は呼び出し側で {@link #encode(String)} する）
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** 一覧を読む。 */
     public HttpResponse<String> list(String accessToken, String query, String... headers) {
         return client.send(builder(PATH + query, accessToken, headers).GET().build());
     }
 
-    /**
-     * 検索の文字を付けて一覧を読む（1ページ目）。
-     *
-     * @param accessToken アクセストークン（無ければ null）
-     * @param q 検索の文字
-     * @return 応答
-     */
+    /** 検索の文字を付けて一覧を読む（1ページ目）。 */
     public HttpResponse<String> search(String accessToken, String q) {
         return list(accessToken, "?q=" + encode(q));
     }
 
-    /**
-     * 氏名と言語を変える。
-     *
-     * @param accessToken アクセストークン（無ければ null）
-     * @param userId 対象の利用者 ID（道に入れる文字列）
-     * @param displayName 氏名
-     * @param language 言語
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** 氏名と言語を変える。 */
     public HttpResponse<String> putProfile(
             String accessToken, String userId, String displayName, String language, String... headers) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -94,15 +63,7 @@ public final class UserAdminApi {
         return putProfileJson(accessToken, userId, HttpTestClient.toJson(body), headers);
     }
 
-    /**
-     * 本文をそのまま送って氏名と言語を変える。
-     *
-     * @param accessToken アクセストークン（無ければ null）
-     * @param userId 対象の利用者 ID（道に入れる文字列）
-     * @param json 本文
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** 本文をそのまま送って氏名と言語を変える。 */
     public HttpResponse<String> putProfileJson(String accessToken, String userId, String json, String... headers) {
         return client.send(builder(PATH + "/" + userId + "/profile", accessToken, headers)
                 .header("Content-Type", "application/json")
@@ -110,31 +71,14 @@ public final class UserAdminApi {
                 .build());
     }
 
-    /**
-     * 5つの操作のどれかを送る（B4。本文なしの POST）。
-     *
-     * @param accessToken アクセストークン（無ければ null）
-     * @param userId 対象の利用者 ID（道に入れる文字列）
-     * @param action 操作の道の最後（{@code grant-admin}・{@code revoke-admin}・{@code suspend}・{@code resume}・
-     *     {@code reset-login-failures}）
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** 5つの操作のどれかを送る（B4。本文なしの POST）。 */
     public HttpResponse<String> operate(String accessToken, String userId, String action, String... headers) {
         return client.send(builder(PATH + "/" + userId + "/" + action, accessToken, headers)
                 .POST(HttpRequest.BodyPublishers.noBody())
                 .build());
     }
 
-    /**
-     * 5つの操作のどれかを送る（B4。対象を利用者 ID の数で渡す）。
-     *
-     * @param accessToken アクセストークン（無ければ null）
-     * @param userId 対象の利用者 ID
-     * @param action 操作の道の最後
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** 5つの操作のどれかを送る（B4。対象を利用者 ID の数で渡す）。 */
     public HttpResponse<String> operate(String accessToken, long userId, String action, String... headers) {
         return operate(accessToken, String.valueOf(userId), action, headers);
     }

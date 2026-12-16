@@ -26,13 +26,11 @@ import java.util.Objects;
  * メソッドを持たない（検索のパターンも {@link RedactedText} で返す）。
  *
  * <ul>
- *   <li>前後の空白は Unicode の White_Space の文字（氏名の保存と同じ範囲、{@link DisplayName#strip(String)}）で除く（BR1.4）
- *   <li>除いた後のコードポイントの数が {@value #MAX_CODE_POINTS} を超えれば長すぎる（BR1.4）
+ *   <li>前後の空白は Unicode の White_Space の文字（氏名の保存と同じ範囲、{@link DisplayName#strip(String)}）で除く
+ *   <li>除いた後のコードポイントの数が {@value #MAX_CODE_POINTS} を超えれば長すぎる
  *   <li>検索のパターンは、除いた後の値を {@link Locale#ROOT} で小文字にし、{@code \}・{@code %}・{@code _} を {@code \} でエスケープし、
- *       前後に {@code %} を付ける（BR1.5、R-07）
+ *       前後に {@code %} を付ける
  * </ul>
- *
- * @param value 要求の q の生の値
  */
 public record SearchText(String value) {
 
@@ -47,30 +45,18 @@ public record SearchText(String value) {
         Objects.requireNonNull(value, "value");
     }
 
-    /**
-     * 前後の空白を除いた後が空かを返す（空なら検索なし。BR1.4）。
-     *
-     * @return 空なら true
-     */
+    /** 前後の空白を除いた後が空かを返す（空なら検索なし。BR1.4）。 */
     public boolean isBlank() {
         return DisplayName.strip(value).isEmpty();
     }
 
-    /**
-     * 前後の空白を除いた後のコードポイントの数が上限を超えるかを返す（BR1.4）。
-     *
-     * @return 長すぎれば true
-     */
+    /** 前後の空白を除いた後のコードポイントの数が上限を超えるかを返す（BR1.4）。 */
     public boolean isTooLong() {
         String stripped = DisplayName.strip(value);
         return stripped.codePointCount(0, stripped.length()) > MAX_CODE_POINTS;
     }
 
-    /**
-     * 検索のパターン（部分一致、大文字と小文字を区別しない比べ方の右辺）を返す（BR1.5）。
-     *
-     * @return 小文字にそろえ、{@code \}・{@code %}・{@code _} をエスケープし、前後に {@code %} を付けた値
-     */
+    /** 検索のパターン（部分一致、大文字と小文字を区別しない比べ方の右辺）を返す（BR1.5）。 */
     public RedactedText likePattern() {
         String lower = DisplayName.strip(value).toLowerCase(Locale.ROOT);
         StringBuilder pattern = new StringBuilder(lower.length() + 2).append('%');

@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 表示の書式のテスト（BR5.10・BR6.3）。日時の書式のテストは src/shared/format/formatDateTime.test.ts へ移した。
+// 表示の書式のテスト。日時の書式のテストは src/shared/format/formatDateTime.test.ts へ移した。
 import { describe, expect, it } from 'vitest'
 import { formatBytes, shortHash } from './format'
 

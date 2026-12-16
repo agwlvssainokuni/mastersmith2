@@ -18,7 +18,7 @@ package cherry.mastersmith.dsl.domain;
 import java.util.List;
 
 /**
- * DSL の誤りの文言の鍵の一覧（BR4.3）。U2 は鍵と埋める値だけを返し、ja・en の文言は U4 が鍵から用意する。U4 が文言を漏れなく
+ * DSL の誤りの文言の鍵の一覧。U2 は鍵と埋める値だけを返し、ja・en の文言は U4 が鍵から用意する。U4 が文言を漏れなく
  * 用意できるよう、U2 が使う鍵はすべてここに置き、{@link #all()} で一覧を返す。
  *
  * <p>各鍵の説明の「埋める値」は {@link DslError#messageArgs()} の並びの順。
@@ -176,11 +176,7 @@ public final class DslMessageKeys {
 
     private DslMessageKeys() {}
 
-    /**
-     * U2 が使う文言の鍵をすべて返す。
-     *
-     * @return 鍵の一覧（変更できない）
-     */
+    /** U2 が使う文言の鍵をすべて返す。 */
     public static List<String> all() {
         return ALL;
     }

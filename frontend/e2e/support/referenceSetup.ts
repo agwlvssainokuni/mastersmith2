@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 //
-// 他テーブル参照の E2E（190・195）の前提を API で作る（Intent 261029-reference-lookup-cleanup の U3、D39、F8）。
+// 他テーブル参照の E2E（190・195）の前提を API で作る。
 // - 共有の DSL（businessDataDsl.ts）を毎回投入して適用する（適用済みかを判定しない。R-02）。
 // - 自作のロール（注文は FULL・作成あり、顧客・商品は READ）と、招待から登録を済ませた自作の利用者を作って割り当てる。
-//   初期管理者・見本の行・見本の DSL は変えない（team.md）。
+//   初期管理者・見本の行・見本の DSL は変えない。
 // - 利用者の値・実行の印・参照先のラベルを値のファイルに書く（報告に漏れたら見つける）。資格情報はプロセスの環境変数で受ける。
 // - 記録と失敗の文に値を出さない（状態コードと道の名前だけ）。
 import { expect, type APIRequestContext } from '@playwright/test'
@@ -62,12 +62,7 @@ async function expectStatus(
   expect(response.status(), `${what}の状態コード`).toBe(expected)
 }
 
-/**
- * 共有の DSL を適用し、自作のロールと利用者を作る。登録の前提（招待・Mailpit）が無ければ理由を返す。
- *
- * @param request API の要求
- * @param roleTag ロールの名前に入れる短い印（190・195 で分ける）
- */
+/** 共有の DSL を適用し、自作のロールと利用者を作る。登録の前提（招待・Mailpit）が無ければ理由を返す。 */
 export async function prepareReferenceRun(
   request: APIRequestContext,
   roleTag: string,

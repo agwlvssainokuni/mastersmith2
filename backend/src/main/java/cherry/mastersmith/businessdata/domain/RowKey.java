@@ -20,11 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * 行を指す主キーのカラムと、型として読んだ値の組（entities.md の RowKey、BR6.2）。カラムは DSL の主キーの順。
- *
- * @param values カラムの名前と値（主キーの順。変更できない）
- */
+/** 行を指す主キーのカラムと、型として読んだ値の組（entities.md の RowKey、BR6.2）。カラムは DSL の主キーの順。 */
 public record RowKey(Map<String, BoundValue> values) {
 
     /** 対応表を、順を保ったまま変更できないものにする。 */

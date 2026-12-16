@@ -58,15 +58,7 @@ interface Result {
   failure: ReadFailure | null
 }
 
-/**
- * 行の詳細の状態を返す。
- *
- * @param ref スキーマ名とテーブル名（無ければ null）
- * @param token 履歴の状態から読んだ印（無ければ undefined）
- * @param definition テーブルの定義（読み終えるまで null。null の間は要求を送らない）
- * @param onDefinitionStale 定義が変わったと分かったとき（F6）
- * @param load 詳細を読む関数（テストで差し替える）
- */
+/** 行の詳細の状態を返す。 */
 export function useRowDetail(
   ref: TableRef | null,
   token: unknown,

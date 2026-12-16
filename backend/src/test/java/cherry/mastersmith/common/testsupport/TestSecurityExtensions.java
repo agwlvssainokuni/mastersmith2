@@ -58,7 +58,6 @@ public final class TestSecurityExtensions {
         /**
          * 決まりを足す。
          *
-         * @param http フィルターの連鎖の設定
          * @throws Exception 設定に失敗したとき
          */
         protected abstract void addRules(org.springframework.security.config.annotation.web.builders.HttpSecurity http)
@@ -70,11 +69,7 @@ public final class TestSecurityExtensions {
     @ConditionalOnBooleanProperty("mastersmith.test-fixture.security-contributors")
     public static class Contributors {
 
-        /**
-         * order 100: 数値の窓口だけを許可する（order 200 の拒否より先に当たる）。
-         *
-         * @return 決まり
-         */
+        /** order 100: 数値の窓口だけを許可する（order 200 の拒否より先に当たる）。 */
         @Bean
         public SecurityRuleContributor permitNumberContributor() {
             return new RecordingContributor(100) {
@@ -88,11 +83,7 @@ public final class TestSecurityExtensions {
             };
         }
 
-        /**
-         * order 200: テスト用の窓口をすべて拒否する。
-         *
-         * @return 決まり
-         */
+        /** order 200: テスト用の窓口をすべて拒否する。 */
         @Bean
         public SecurityRuleContributor denyFixtureContributor() {
             return new RecordingContributor(200) {

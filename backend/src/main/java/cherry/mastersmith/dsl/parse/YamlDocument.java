@@ -18,12 +18,7 @@ package cherry.mastersmith.dsl.parse;
 import java.util.Objects;
 import tools.jackson.databind.JsonNode;
 
-/**
- * 読み込んだ YAML の、検証用の JSON の形と位置の対応表。
- *
- * @param json 検証用の JSON の形（空の文書は null の節）
- * @param positions 位置の対応表
- */
+/** 読み込んだ YAML の、検証用の JSON の形と位置の対応表。 */
 public record YamlDocument(JsonNode json, PositionMap positions) {
 
     /** 両方が必須であることを確かめる。 */

@@ -34,20 +34,12 @@ import net.jqwik.api.constraints.IntRange;
  * （2巡目 段3でまとめた。もとは型ごとに同じ性質を写していた。片方の型だけの性質は、その型のテストに置く）。
  *
  * <p>失敗のときの乱数の種は、既存のテストの出力の設定（{@code exceptionFormat = FULL}）で残る。
- *
- * @param <N> 名前の値の型
- * @param <V> 検証の結果の型
- * @param <R> 誤りの理由の型
  */
 public abstract class AbstractEntityNamePropertyTest<N, V, R> {
 
     private final EntityNameType<N, V, R> type;
 
-    /**
-     * 名前の値の型を受け取る。
-     *
-     * @param type 名前の値の型
-     */
+    /** 名前の値の型を受け取る。 */
     protected AbstractEntityNamePropertyTest(EntityNameType<N, V, R> type) {
         this.type = type;
     }

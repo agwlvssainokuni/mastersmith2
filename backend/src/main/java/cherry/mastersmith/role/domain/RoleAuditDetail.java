@@ -25,7 +25,7 @@ import java.util.Objects;
  * 持ち、メールアドレス・氏名・パスワード・トークン・ハッシュ値は型に無い。自由な対応表や任意の文字列の連結は受けない。B4 の形は
  * {@link Name}・{@link Rename}・{@link InUse}・{@link PermissionChanges}・{@link PermissionChangesSummary}、B5 の形は割り当ての
  * {@link Assignment} と作業ロールの切り替えの {@link WorkRoleSwitch}、B6 の形は権限の YAML の適用の {@link Transfer} と
- * {@link TransferSummary}（BR11.7）。
+ * {@link TransferSummary}。
  */
 public sealed interface RoleAuditDetail
         permits RoleAuditDetail.Name,
@@ -38,11 +38,7 @@ public sealed interface RoleAuditDetail
                 RoleAuditDetail.Transfer,
                 RoleAuditDetail.TransferSummary {
 
-    /**
-     * 作成・削除・名前の重なり・同じ名前への変更・権限の操作の拒否の detail。
-     *
-     * @param name ロールの名前
-     */
+    /** 作成・削除・名前の重なり・同じ名前への変更・権限の操作の拒否の detail。 */
     record Name(String name) implements RoleAuditDetail {
 
         /** 値が null でないことを確かめる。 */
@@ -51,12 +47,7 @@ public sealed interface RoleAuditDetail
         }
     }
 
-    /**
-     * 名前の変更の detail（重なりで断った変更では、after に要求の名前を入れる）。
-     *
-     * @param before 変える前の名前
-     * @param after 変えた後（要求）の名前
-     */
+    /** 名前の変更の detail（重なりで断った変更では、after に要求の名前を入れる）。 */
     record Rename(String before, String after) implements RoleAuditDetail {
 
         /** 値が null でないことを確かめる。 */
@@ -66,13 +57,7 @@ public sealed interface RoleAuditDetail
         }
     }
 
-    /**
-     * 割り当てが残る削除の拒否の detail（BR3.2 の直接の割り当ての数）。
-     *
-     * @param name ロールの名前
-     * @param assignedUsers 利用者への直接の割り当ての数
-     * @param assignedGroups グループへの割り当ての数
-     */
+    /** 割り当てが残る削除の拒否の detail（BR3.2 の直接の割り当ての数）。 */
     record InUse(String name, int assignedUsers, int assignedGroups) implements RoleAuditDetail {
 
         /** 値が null でなく、数が負でないことを確かめる。 */
@@ -84,13 +69,7 @@ public sealed interface RoleAuditDetail
         }
     }
 
-    /**
-     * 1つの対象の前後の値（BR11.6）。
-     *
-     * @param target 対象
-     * @param before 前の値（すべて設定なしは行が無かった）
-     * @param after 後の値（すべて設定なしは行を消した）
-     */
+    /** 1つの対象の前後の値（BR11.6）。 */
     record PermissionChange(PermissionTarget target, PermissionValues before, PermissionValues after) {
 
         /** 値が null でないことを確かめる。 */
@@ -101,12 +80,7 @@ public sealed interface RoleAuditDetail
         }
     }
 
-    /**
-     * 権限の保存・消す操作の detail（変わった対象ごとの前後の値の全件。BR11.6）。
-     *
-     * @param roleName ロールの名前
-     * @param changes 変わった対象（保存の要求の順）
-     */
+    /** 権限の保存・消す操作の detail（変わった対象ごとの前後の値の全件。BR11.6）。 */
     record PermissionChanges(String roleName, List<PermissionChange> changes) implements RoleAuditDetail {
 
         /** 値を写して持つ。 */
@@ -115,12 +89,7 @@ public sealed interface RoleAuditDetail
             changes = List.copyOf(changes);
         }
 
-        /**
-         * 先頭の何件かと変わった数の要約にする（全件の JSON が上限を超えるとき。BR11.5）。
-         *
-         * @param first 要約に入れる先頭の件数（0 以上。全件より多ければ全件）
-         * @return 要約
-         */
+        /** 先頭の何件かと変わった数の要約にする（全件の JSON が上限を超えるとき。BR11.5）。 */
         public PermissionChangesSummary summarize(int first) {
             if (first < 0) {
                 throw new IllegalArgumentException("件数は 0 以上です");
@@ -130,13 +99,7 @@ public sealed interface RoleAuditDetail
         }
     }
 
-    /**
-     * 権限の保存・消す操作の detail の要約（全件の JSON が 16,384 文字を超えるとき。BR11.5、計画の D-11）。
-     *
-     * @param roleName ロールの名前
-     * @param changedCount 変わった対象の数
-     * @param firstChanges 先頭の何件か
-     */
+    /** 権限の保存・消す操作の detail の要約（全件の JSON が 16,384 文字を超えるとき。BR11.5、計画の D-11）。 */
     record PermissionChangesSummary(String roleName, int changedCount, List<PermissionChange> firstChanges)
             implements RoleAuditDetail {
 
@@ -153,9 +116,6 @@ public sealed interface RoleAuditDetail
     /**
      * 割り当て・外しと、その業務の拒否の detail（BR11.4。B5）。対象の利用者・グループは監査の行の対象の列に ID で入れ、ここには
      * ロールとグループの名前だけを持つ（利用者の氏名・メールアドレスは持たない。BR11.8）。
-     *
-     * @param roleName ロールの名前
-     * @param groupName グループの名前（利用者への割り当て・相手のグループがいない拒否では null）
      */
     record Assignment(String roleName, String groupName) implements RoleAuditDetail {
 
@@ -168,11 +128,6 @@ public sealed interface RoleAuditDetail
     /**
      * 作業ロールの切り替えの detail（BR7.6・BR7.7・BR11.4。B5）。有効な作業ロールと同じロールを明示で選び、読み替え中の保存を書き直した
      * ときは、前の作業ロールと選んだロールが同じになる（{@code storedBeforeRoleId} で書く前の保存が分かる）。
-     *
-     * @param fromRoleId 切り替えの前の有効な作業ロールの ID（無ければ null）
-     * @param fromRoleName 切り替えの前の有効な作業ロールの名前（無ければ null）
-     * @param toRoleName 選んだロールの名前
-     * @param storedBeforeRoleId 書く前の保存のロールの ID（保存が無ければ null）
      */
     record WorkRoleSwitch(Long fromRoleId, String fromRoleName, String toRoleName, Long storedBeforeRoleId)
             implements RoleAuditDetail {
@@ -186,17 +141,7 @@ public sealed interface RoleAuditDetail
         }
     }
 
-    /**
-     * 権限の YAML の適用の1つのロールの要約（BR11.7。前後の値の全件は残さない）。
-     *
-     * @param name ロールの名前（作るときはファイルの名前、置き換えるときは今の名前）
-     * @param roleId 置き換えるロールの ID（作るときは null）
-     * @param action 作るか置き換えるか
-     * @param added 足す対象の数
-     * @param changed 値が変わる対象の数
-     * @param cleared 設定なしになる対象の数
-     * @param notInDsl 変わる対象のうち今の DSL に無いものの数
-     */
+    /** 権限の YAML の適用の1つのロールの要約（BR11.7。前後の値の全件は残さない）。 */
     record TransferRole(
             String name, Long roleId, TransferAction action, int added, int changed, int cleared, int notInDsl) {
 
@@ -216,13 +161,7 @@ public sealed interface RoleAuditDetail
         }
     }
 
-    /**
-     * 権限の YAML の適用と、その業務の拒否の detail（BR11.7・BR11.4。監査の行の対象の列は空で、ロールはここに書く）。
-     *
-     * @param fileSha256 読み込んだファイル（本文のバイト列）の SHA-256 の 16 進数の小文字（本文を読む前の拒否では null）
-     * @param fingerprint 指紋（成功は一致した指紋、拒否は要求の指紋）
-     * @param roles ロールごとの要約（ロールの鍵の順。本文を読む前の拒否では空）
-     */
+    /** 権限の YAML の適用と、その業務の拒否の detail（BR11.7・BR11.4。監査の行の対象の列は空で、ロールはここに書く）。 */
     record Transfer(String fileSha256, String fingerprint, List<TransferRole> roles) implements RoleAuditDetail {
 
         /** 値を写して持つ。 */
@@ -231,12 +170,7 @@ public sealed interface RoleAuditDetail
             roles = List.copyOf(roles);
         }
 
-        /**
-         * 先頭の何件かとロールの数の要約にする（全件の JSON が上限を超えるとき。BR11.5）。
-         *
-         * @param first 要約に入れる先頭の件数（0 以上。全件より多ければ全件）
-         * @return 要約
-         */
+        /** 先頭の何件かとロールの数の要約にする（全件の JSON が上限を超えるとき。BR11.5）。 */
         public TransferSummary summarize(int first) {
             if (first < 0) {
                 throw new IllegalArgumentException("件数は 0 以上です");
@@ -246,14 +180,7 @@ public sealed interface RoleAuditDetail
         }
     }
 
-    /**
-     * 権限の YAML の適用の detail の要約（全件の JSON が 16,384 文字を超えるとき。BR11.5、計画の D-11）。
-     *
-     * @param fileSha256 読み込んだファイルの SHA-256（本文を読む前の拒否では null）
-     * @param fingerprint 指紋
-     * @param roleCount ロールの数
-     * @param firstRoles 先頭の何件か
-     */
+    /** 権限の YAML の適用の detail の要約（全件の JSON が 16,384 文字を超えるとき。BR11.5、計画の D-11）。 */
     record TransferSummary(String fileSha256, String fingerprint, int roleCount, List<TransferRole> firstRoles)
             implements RoleAuditDetail {
 

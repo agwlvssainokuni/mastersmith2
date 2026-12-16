@@ -22,10 +22,7 @@ import java.util.Objects;
  * 初期管理者を作成した出来事（アプリの中の知らせ、保存しない。Intent 261004-safety-carryover の FR1.4・FR1.5）。
  *
  * <p>初期管理者の自動作成が、作成の確定の後に出し、AuditLog が受けて監査イベントを1件追記する。メールアドレス・パスワード・
- * パスワードのハッシュを持たない（FR1.5・NFR1）。
- *
- * @param userId 作った利用者 ID
- * @param occurredAt 出来事が起きた日時（注入できる時計の値）
+ * パスワードのハッシュを持たない。
  */
 public record InitialAdminCreatedEvent(long userId, Instant occurredAt) {
 

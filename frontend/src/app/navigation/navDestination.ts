@@ -14,20 +14,15 @@
  * limitations under the License.
  */
 //
-// 業務の項目のカードの移り先の道を決める純粋な関数（Intent 261102-timezone-ui-polish の U5、functional-spec.md の D17・D29）。
+// 業務の項目のカードの移り先の道を決める純粋な関数。
 // - 移れる項目（navigable かつ table あり）は自分の道。移れる項目が子を持つときも自分の道（子へは移らない）。
 // - 移れない項目（まとまり）は、子を応答の順に深さ優先でたどり、最初に見つかる移れる項目の道。見つからなければ null。
 // - 道を作るのは toTablePlaceholderPath の 1 か所だけ（文字列の連結で作らない）。
-// - 最初の移れる項目で打ち切るため、訪問する項目の数は木の項目数を超えない（NFR2.2.2）。
+// - 最初の移れる項目で打ち切るため、訪問する項目の数は木の項目数を超えない。
 import type { NavNode } from './navigationApi'
 import { toTablePlaceholderPath } from './tablePlaceholderPath'
 
-/**
- * カードの移り先の道を返す。
- *
- * @param node 応答の項目
- * @returns 道。移れる項目が自分にも子孫にも無ければ null
- */
+/** カードの移り先の道を返す。 */
 export function firstNavigablePath(node: NavNode): string | null {
   if (node.navigable && node.table !== null) {
     return toTablePlaceholderPath(node.table, node.id)

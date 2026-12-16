@@ -23,8 +23,6 @@ import cherry.mastersmith.dsl.service.SafeYamlLimits;
  * （{@code RequestBodyLimitRoute}）と同じ値（計画の D-21。値は設定 {@code mastersmith.role-transfer.max-bytes}、既定 5 MiB）。深さ・
  * コレクションの別名・展開後の節の数・1行の長さの上限は決まった値（1行の長さは DSL と同じ {@link DslFormat#MAX_LINE_LENGTH}。
  * Intent 261015-deps-ui-carryover の FR9.2。超えたら大きさの区分 {@code TOO_LARGE} で拒否する。計画の D-3）。
- *
- * @param maxBytes 本文の大きさの上限（バイト）
  */
 public record RoleTransferLimits(int maxBytes) {
 
@@ -50,20 +48,12 @@ public record RoleTransferLimits(int maxBytes) {
         }
     }
 
-    /**
-     * 既定の上限を返す。
-     *
-     * @return 上限
-     */
+    /** 既定の上限を返す。 */
     public static RoleTransferLimits defaults() {
         return new RoleTransferLimits(DEFAULT_MAX_BYTES);
     }
 
-    /**
-     * 上限つきの読み込みに渡す上限にする。
-     *
-     * @return 読み込みの上限
-     */
+    /** 上限つきの読み込みに渡す上限にする。 */
     public SafeYamlLimits toSafeYamlLimits() {
         return new SafeYamlLimits(maxBytes, MAX_DEPTH, MAX_ALIASES, MAX_EXPANDED_NODES, MAX_LINE_LENGTH);
     }

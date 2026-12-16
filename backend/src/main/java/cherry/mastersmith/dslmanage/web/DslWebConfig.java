@@ -24,7 +24,7 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * DSL の管理の画面入出力の設定（U4）。投入の API だけの本文の上限（決定 A、NFR2.6）を共通の本文の上限の仕組みに渡し、重い道の
+ * DSL の管理の画面入出力の設定。投入の API だけの本文の上限（決定 A、NFR2.6）を共通の本文の上限の仕組みに渡し、重い道の
  * 同時の数の制限（{@link DslHeavyOperationGate}）を DSL の API の下に置く。
  */
 @Configuration(proxyBeanMethods = false)
@@ -32,11 +32,7 @@ public class DslWebConfig implements WebMvcConfigurer {
 
     private final DslHeavyOperationGate heavyOperationGate;
 
-    /**
-     * 作る。
-     *
-     * @param heavyOperationGate 重い道の同時の数の制限
-     */
+    /** 作る。 */
     public DslWebConfig(DslHeavyOperationGate heavyOperationGate) {
         this.heavyOperationGate = heavyOperationGate;
     }
@@ -49,9 +45,6 @@ public class DslWebConfig implements WebMvcConfigurer {
     /**
      * 投入の API（{@code POST /api/admin/dsl/preview}）の本文の上限（{@code mastersmith.dsl.max-submit-size}、既定 10MB）と、
      * 超えたときの code（{@code DSL_TOO_LARGE}）。ほかの API は既定の上限（1MB）のまま。
-     *
-     * @param properties DSL の管理の設定
-     * @return 道ごとの本文の上限
      */
     @Bean
     public static RequestBodyLimitRoute dslSubmitBodyLimitRoute(DslManageProperties properties) {

@@ -22,40 +22,19 @@ import java.util.Objects;
  * logical-components.md の L8）。処理の答えに従って終えた・設定が無い・接続を借りられない・口が受け持つ段で失敗した のどれか。
  *
  * <p>どの場合も、接続先・ユーザー名・パスワード・例外のメッセージと原因を持たない（型にその項目が無い）。
- *
- * @param <T> 処理の結果の型
  */
 public sealed interface TargetWriteOutcome<T> {
 
-    /**
-     * 処理の答えに従って終えた（確定した・巻き戻した・確かめた）。
-     *
-     * @param value 処理の結果
-     * @param <T> 処理の結果の型
-     */
+    /** 処理の答えに従って終えた（確定した・巻き戻した・確かめた）。 */
     record Done<T>(T value) implements TargetWriteOutcome<T> {}
 
-    /**
-     * 対象DB の書き込みの接続の設定が無い。処理は呼んでいない。
-     *
-     * @param <T> 処理の結果の型
-     */
+    /** 対象DB の書き込みの接続の設定が無い。処理は呼んでいない。 */
     record NotConfigured<T>() implements TargetWriteOutcome<T> {}
 
-    /**
-     * 接続を借りられない（書き込みの文は送っていない）。処理は呼んでいない。
-     *
-     * @param diagnosis 手がかり（SQLState・業者のエラーの番号・例外のクラスの名前）
-     * @param <T> 処理の結果の型
-     */
+    /** 接続を借りられない（書き込みの文は送っていない）。処理は呼んでいない。 */
     record Unavailable<T>(SqlDiagnosis diagnosis) implements TargetWriteOutcome<T> {}
 
-    /**
-     * 口が受け持つ段（確定・処理の想定外の例外）で失敗した。
-     *
-     * @param failure 失敗
-     * @param <T> 処理の結果の型
-     */
+    /** 口が受け持つ段（確定・処理の想定外の例外）で失敗した。 */
     record Failed<T>(TargetWriteFailure failure) implements TargetWriteOutcome<T> {
 
         /** 失敗が必須であることを確かめる。 */

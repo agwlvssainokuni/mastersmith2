@@ -20,15 +20,7 @@ import java.util.Objects;
 
 /**
  * 検索の条件1つ（entities.md の SearchCondition、BR4）。値は型として読んだ後の形で持ち、演算子は要求からではなくカラムの検索の
- * 設定（{@link ColumnAccess#search()}）から決める。条件はすべて AND で組む（BR4.1）。
- *
- * @param column カラムの名前（照らした後の名前）
- * @param mode 演算子
- * @param valueType カラムの受け渡しの型
- * @param value EQUALS・CONTAINS の値（ほかは null）
- * @param from RANGE の下限（無ければ null）
- * @param to RANGE の上限（無ければ null）
- * @param values CHOICE の値（重複を除いた後。ほかは空）
+ * 設定（{@link ColumnAccess#search()}）から決める。条件はすべて AND で組む。
  */
 public record SearchCondition(
         String column,
@@ -55,24 +47,12 @@ public record SearchCondition(
         }
     }
 
-    /**
-     * 完全一致の条件を作る。
-     *
-     * @param column カラムの名前
-     * @param value 値
-     * @return 条件
-     */
+    /** 完全一致の条件を作る。 */
     public static SearchCondition equalTo(String column, BoundValue value) {
         return new SearchCondition(column, SearchMode.EQUALS, value.valueType(), value, null, null, List.of());
     }
 
-    /**
-     * 部分一致の条件を作る（値はエスケープする前の文字）。
-     *
-     * @param column カラムの名前
-     * @param value 値（STRING）
-     * @return 条件
-     */
+    /** 部分一致の条件を作る（値はエスケープする前の文字）。 */
     public static SearchCondition contains(String column, BoundValue value) {
         if (value.valueType() != ValueType.STRING) {
             throw new IllegalArgumentException("部分一致は STRING だけです");
@@ -80,27 +60,12 @@ public record SearchCondition(
         return new SearchCondition(column, SearchMode.CONTAINS, ValueType.STRING, value, null, null, List.of());
     }
 
-    /**
-     * 範囲の条件を作る。
-     *
-     * @param column カラムの名前
-     * @param valueType 受け渡しの型
-     * @param from 下限（無ければ null）
-     * @param to 上限（無ければ null）
-     * @return 条件
-     */
+    /** 範囲の条件を作る。 */
     public static SearchCondition range(String column, ValueType valueType, BoundValue from, BoundValue to) {
         return new SearchCondition(column, SearchMode.RANGE, valueType, null, from, to, List.of());
     }
 
-    /**
-     * 選択肢の条件を作る。
-     *
-     * @param column カラムの名前
-     * @param valueType 受け渡しの型
-     * @param values 値（1件以上）
-     * @return 条件
-     */
+    /** 選択肢の条件を作る。 */
     public static SearchCondition choice(String column, ValueType valueType, List<BoundValue> values) {
         return new SearchCondition(column, SearchMode.CHOICE, valueType, null, null, null, values);
     }

@@ -55,12 +55,7 @@ export const ALL_ICONS_COVERED: [MissingIcons] extends [never] ? true : never = 
 
 const ALLOWED_ICON_SET: ReadonlySet<string> = new Set(ALLOWED_ICONS)
 
-/**
- * 登録で使えるアイコンの名前かを返す（型の外から来た値も扱う）。
- *
- * @param name アイコンの名前
- * @returns 一覧にある名前なら true
- */
+/** 登録で使えるアイコンの名前かを返す（型の外から来た値も扱う）。 */
 export function isAllowedIcon(name: unknown): name is IconName {
   return typeof name === 'string' && ALLOWED_ICON_SET.has(name)
 }

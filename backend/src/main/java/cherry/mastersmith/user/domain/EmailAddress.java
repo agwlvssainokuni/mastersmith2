@@ -32,20 +32,12 @@ public final class EmailAddress {
      * 前後の空白を除き、小文字にそろえる。
      *
      * <p>除く空白は {@link String#trim()} の範囲（U+0020 以下の文字）に限る。全角の空白（U+3000）は除かない。
-     *
-     * @param email 入力されたメールアドレス
-     * @return そろえた値（null なら null）
      */
     public static String normalize(String email) {
         return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 
-    /**
-     * そろえた値がメールアドレスの形式に合うかを返す（初期管理者の設定の検査に使う）。
-     *
-     * @param normalized {@link #normalize(String)} でそろえた値
-     * @return 形式に合えば true
-     */
+    /** そろえた値がメールアドレスの形式に合うかを返す（初期管理者の設定の検査に使う）。 */
     public static boolean isValid(String normalized) {
         return normalized != null
                 && normalized.length() <= MAX_LENGTH
@@ -53,7 +45,7 @@ public final class EmailAddress {
     }
 
     /**
-     * ログに載せるための伏せ字を返す（Intent 260929-log-deps-cleanup の FR1.2）。
+     * ログに載せるための伏せ字を返す。
      *
      * <p>形は「ローカル部の先頭の1文字＋{@code ***}＋{@code @}＋ドメイン」（例 {@code admin@example.com} →
      * {@code a***@example.com}）。ローカル部とドメインは最後の {@code @} で分け、先頭の1文字は Unicode のコードポイントで数える
@@ -68,9 +60,6 @@ public final class EmailAddress {
      * {@code project.md} の Forbidden（メールアドレスをアプリのログに含めない）に反しないとみなす（要件の追加の質問 F1: A）。
      * ただし、ローカル部が1文字のとき（例 {@code a@example.com}）は、先頭の1文字でローカル部が全部見える。要件のレビューの
      * 指摘 R-03 を受け入れた扱いで、形は変えない（計画の依頼者の答え Q-A: A）。
-     *
-     * @param email メールアドレス（そろえた値を想定する）
-     * @return 伏せ字（null・空なら null）
      */
     public static String mask(String email) {
         if (email == null || email.isEmpty()) {

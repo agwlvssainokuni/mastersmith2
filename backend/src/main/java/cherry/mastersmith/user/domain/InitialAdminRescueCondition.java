@@ -42,8 +42,6 @@ public enum InitialAdminRescueCondition {
      * <p>渡された順に依らず、宣言の順（{@code SUSPENDED}・{@code NO_ADMIN}・{@code PASSWORD}）に {@code +} でつなぐ。3つすべてで
      * {@code SUSPENDED+NO_ADMIN+PASSWORD}（27 文字）になり、監査の列（32 文字）に収まる。DB にも時計にも触れない純粋な関数である。
      *
-     * @param conditions 当たった条件の集まり（空でないこと）
-     * @return つないだ値
      * @throws NullPointerException 集まりまたはその要素が null のとき
      * @throws IllegalArgumentException 集まりが空のとき（救済の条件の無い値は作らない）
      */

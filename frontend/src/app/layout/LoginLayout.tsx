@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// ログイン画面のレイアウト（BR7.7）。アプリ名と表示言語に応じた見出しを持ち、入力欄とボタンは U2 が子として置く。
+// ログイン画面のレイアウト。アプリ名と表示言語に応じた見出しを持ち、入力欄とボタンは U2 が子として置く。
 // アプリ名の直前に、飾りのアイコン（読み上げに出さない。U6）を置く。
 // 右上の置き場（topRight）には、AuthUi がログインの画面の言語の切り替えを置く（U4 の W7）。
 import type { ReactNode } from 'react'

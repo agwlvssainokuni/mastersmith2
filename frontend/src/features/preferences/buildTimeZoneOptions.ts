@@ -19,7 +19,7 @@
 //   ブラウザが解釈できない名前を除き、時差（±HH:mm）を求める。結果は WeakMap で配列の参照に結び付ける。
 // - 先頭は「ブラウザに合わせる」（値は空の文字列）。保存済みの名前が一覧に無く解釈できるときは、その次に足す。
 // - ラベルは `名前 (±HH:mm)`。時差は画面を開いた時点の時刻（now）で 1 回だけ求める。名前は React の文字のノードとしてだけ描く。
-// - 時差は共有の timeZoneOffsetText で求める（Intent 261104-tz-options-perf）。時点の秒は組み立てごとに 1 回だけ求めて渡す。
+// - 時差は共有の timeZoneOffsetText で求める。時点の秒は組み立てごとに 1 回だけ求めて渡す。
 //   Temporal がある環境では整形器を作らず、無い環境では名前ごとに整形器の生成 1 回・formatToParts 1 回で求める。どちらの道も、
 //   表示のタイムゾーンの共有の整形器のキャッシュを使わず、入れもしない（解釈できない名前は時差が求まらないため除く）。
 
@@ -81,14 +81,7 @@ function compareCodePoints(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0
 }
 
-/**
- * 選択肢を組み立てる。
- *
- * @param names ブラウザの Intl が答える名前の一覧（同じ配列の参照では 1 回だけ組み立てる）
- * @param saved 保存済みの名前（未設定は null）
- * @param now 画面を開いた時点の時刻
- * @param browserLabel 先頭の「ブラウザに合わせる」の文言
- */
+/** 選択肢を組み立てる。 */
 export function buildTimeZoneOptions(
   names: readonly string[],
   saved: string | null,

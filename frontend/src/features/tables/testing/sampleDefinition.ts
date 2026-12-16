@@ -60,7 +60,7 @@ export function searchField(column: string, overrides: Partial<SearchField> = {}
 }
 
 /**
- * 参照の項目を含むカラムの見本（Intent 261029-reference-lookup-cleanup の U3、AC3.4.3）。見本の商品のカラムに、REFERENCE の
+ * 参照の項目を含むカラムの見本。見本の商品のカラムに、REFERENCE の
  * 選択・LOOKUP・入力不可（候補が多い）の3つを足す。一覧・詳細・作成・更新の画面のテストに同じ見本を流しても通ることを確かめる。
  */
 export function referenceColumnsWire(): WireObject[] {

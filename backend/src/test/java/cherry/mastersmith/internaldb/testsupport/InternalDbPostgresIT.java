@@ -25,7 +25,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 
 /**
- * 内部DB の PostgreSQL の結合テストのクラスに付ける注釈（BR6.1）。JUnit のタグ {@value #TAG} を付け、通常の
+ * 内部DB の PostgreSQL の結合テストのクラスに付ける注釈。JUnit のタグ {@value #TAG} を付け、通常の
  * {@code integrationTest} から外し、専用のタスク {@code internalDbPostgresTest} だけで流す。
  *
  * <p>拡張の登録の順は、ログの取り込み（{@link OutputCaptureExtension}）を先、コンテナの実行環境の確かめ

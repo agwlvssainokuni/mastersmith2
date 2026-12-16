@@ -26,11 +26,7 @@ public sealed interface RoleCreateResult
                 RoleCreateResult.Rejected,
                 RoleCreateResult.Busy {
 
-    /**
-     * 作った（201）。
-     *
-     * @param role 作ったロール
-     */
+    /** 作った（201）。 */
     record Created(RoleDetail role) implements RoleCreateResult {
 
         /** 値が null でないことを確かめる。 */
@@ -39,11 +35,7 @@ public sealed interface RoleCreateResult
         }
     }
 
-    /**
-     * 名前の入力の誤り（400。監査なし）。
-     *
-     * @param reason 理由
-     */
+    /** 名前の入力の誤り（400。監査なし）。 */
     record InvalidName(RoleNameValidation.Reason reason) implements RoleCreateResult {
 
         /** 値が null でないことを確かめる。 */
@@ -52,11 +44,7 @@ public sealed interface RoleCreateResult
         }
     }
 
-    /**
-     * 業務の拒否（名前の重なり。監査に FAILURE）。
-     *
-     * @param rejection 理由
-     */
+    /** 業務の拒否（名前の重なり。監査に FAILURE）。 */
     record Rejected(RoleRejection rejection) implements RoleCreateResult {
 
         /** 値が null でないことを確かめる。 */

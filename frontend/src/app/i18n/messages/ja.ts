@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// 骨組み（U1）の画面の文言（日本語）。鍵は en.ts とそろえる（BR6.2）。
+// 骨組みの画面の文言（日本語）。鍵は en.ts とそろえる。
 export const ja = {
   'app.name': 'MasterSmith',
   'login.heading': 'ログイン',

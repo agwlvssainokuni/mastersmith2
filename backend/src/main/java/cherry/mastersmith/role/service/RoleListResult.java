@@ -21,11 +21,7 @@ import java.util.Objects;
 /** ロールの一覧の結果（FS の 2.4、BR3.4・BR3.5）。 */
 public sealed interface RoleListResult permits RoleListResult.Listed, RoleListResult.InvalidPage {
 
-    /**
-     * 1ページ。
-     *
-     * @param page ページ
-     */
+    /** 1ページ。 */
     record Listed(Page page) implements RoleListResult {
 
         /** 値が null でないことを確かめる。 */
@@ -37,14 +33,7 @@ public sealed interface RoleListResult permits RoleListResult.Listed, RoleListRe
     /** {@code page} が 1 以上の整数でない（400。監査なし）。 */
     record InvalidPage() implements RoleListResult {}
 
-    /**
-     * 一覧の1ページ（BR3.5。size は 20 に固定）。
-     *
-     * @param items 行（ロールの ID の順）
-     * @param page ページ
-     * @param size 1ページの件数
-     * @param total 全体の件数
-     */
+    /** 一覧の1ページ（BR3.5。size は 20 に固定）。 */
     record Page(List<Row> items, int page, int size, long total) {
 
         /** 行を写して持つ。 */
@@ -53,14 +42,7 @@ public sealed interface RoleListResult permits RoleListResult.Listed, RoleListRe
         }
     }
 
-    /**
-     * 一覧の1行（BR3.4。数は直接の割り当ての数で、グループ経由の利用者は数えない）。
-     *
-     * @param roleId ロールの ID
-     * @param name 名前
-     * @param userCount 利用者への直接の割り当ての数
-     * @param groupCount グループへの割り当ての数
-     */
+    /** 一覧の1行（BR3.4。数は直接の割り当ての数で、グループ経由の利用者は数えない）。 */
     record Row(long roleId, String name, long userCount, long groupCount) {
 
         /** 名前が null でないことを確かめる。 */

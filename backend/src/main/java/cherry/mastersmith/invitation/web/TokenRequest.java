@@ -15,9 +15,5 @@
  */
 package cherry.mastersmith.invitation.web;
 
-/**
- * リンクの確かめの要求（{@code POST /api/registration/verify}、契約 C6 の TokenRequest）。トークンは本文だけで受け取る（BR3.5）。
- *
- * @param token 招待のトークン
- */
+/** リンクの確かめの要求（{@code POST /api/registration/verify}、契約 C6 の TokenRequest）。トークンは本文だけで受け取る（BR3.5）。 */
 public record TokenRequest(String token) {}

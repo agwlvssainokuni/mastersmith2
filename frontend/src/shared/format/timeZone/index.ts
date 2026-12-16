@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 日時変換（U1、契約 C1）の公開の入口。名前付きのエクスポートだけ。内部の部品（壁時計・名前の門のキャッシュなど）は出さない。
+// 日時変換の公開の入口。名前付きのエクスポートだけ。内部の部品（壁時計・名前の門のキャッシュなど）は出さない。
 
 export { formatInstant } from './formatInstant'
 export { compareInstants, preserveInstant } from './instantText'

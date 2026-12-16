@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// DSL の管理画面の文言（BR6.1・BR6.2、NFR9.1、NFR5.6）。鍵は `dsl.` で始め、ja・en を対で置く。
+// DSL の管理画面の文言。鍵は `dsl.` で始め、ja・en を対で置く。
 // サーバーの code ごとは `dsl.error.<code>`、誤りの種類は `dsl.errorKind.<kind>`、警告の種類は `dsl.warningKind.<kind>`、
 // 出どころは `dsl.source.<source>`、違いの区分は `dsl.change.<change>`。物理名・識別・場所は文言に入れず、値として埋める。
 // 大きさの上限は 10MB（U5 の NFR 要件 tech-stack-decisions.md 2節。承認済みの機能設計の 5MB との差）。

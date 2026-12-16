@@ -61,13 +61,7 @@ public class AccessTokenService {
 
     private final Clock clock;
 
-    /**
-     * 発行と検証の仕組みを作る。
-     *
-     * @param signingKeyProvider 署名鍵
-     * @param properties 認証の設定
-     * @param clock 時計
-     */
+    /** 発行と検証の仕組みを作る。 */
     public AccessTokenService(SigningKeyProvider signingKeyProvider, AuthProperties properties, Clock clock) {
         this.encoder =
                 NimbusJwtEncoder.withSecretKey(signingKeyProvider.secretKey()).build();
@@ -80,12 +74,7 @@ public class AccessTokenService {
         this.clock = clock;
     }
 
-    /**
-     * アクセストークンを発行する（時刻は秒の単位にそろえる）。
-     *
-     * @param userId 利用者ID
-     * @return 発行したトークンと有効期限
-     */
+    /** アクセストークンを発行する（時刻は秒の単位にそろえる）。 */
     public IssuedAccessToken issue(long userId) {
         Instant issuedAt = clock.instant().truncatedTo(ChronoUnit.SECONDS);
         Instant expiresAt = issuedAt.plus(ttl);
@@ -102,8 +91,6 @@ public class AccessTokenService {
     /**
      * アクセストークンを検証し、利用者IDを返す。
      *
-     * @param token トークン
-     * @return 利用者ID
      * @throws TokenAuthenticationException 形式の誤り（{@code TOKEN_MALFORMED}）、署名・方式の不一致（{@code TOKEN_INVALID}）、
      *     有効期限切れ（{@code TOKEN_EXPIRED}）のとき
      */

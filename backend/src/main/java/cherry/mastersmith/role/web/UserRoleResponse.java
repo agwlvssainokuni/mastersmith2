@@ -18,13 +18,7 @@ package cherry.mastersmith.role.web;
 import cherry.mastersmith.role.domain.UserRoleView;
 import java.util.List;
 
-/**
- * 利用者のロールと出どころの応答（契約 C7 の UserRole、BR6.5）。
- *
- * @param roleId ロールの ID
- * @param name ロールの名前
- * @param sources 出どころ（直接を先に、グループはグループの ID の順）
- */
+/** 利用者のロールと出どころの応答（契約 C7 の UserRole、BR6.5）。 */
 public record UserRoleResponse(long roleId, String name, List<RoleSourceResponse> sources) {
 
     static UserRoleResponse from(UserRoleView view) {

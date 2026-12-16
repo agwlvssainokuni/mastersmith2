@@ -319,7 +319,7 @@ describe('BusinessDataListPage', () => {
   })
 })
 
-// Intent 261029-reference-lookup-cleanup の U3（AC3.4.3・AC3.4.5）: 参照の項目を含む定義でも一覧は今のまま
+// Intent 261029-reference-lookup-cleanup の U3: 参照の項目を含む定義でも一覧は今のまま
 describe('BusinessDataListPage with references', () => {
   it('lists a definition with reference columns without the readonly look or label requests', async () => {
     const { calls } = renderTablesScreen(ROUTE, (path) => {

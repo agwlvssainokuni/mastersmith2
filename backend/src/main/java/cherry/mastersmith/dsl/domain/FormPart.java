@@ -35,11 +35,7 @@ public enum FormPart {
         this.dslName = dslName;
     }
 
-    /**
-     * DSL に書く名前を返す。
-     *
-     * @return DSL に書く名前
-     */
+    /** DSL に書く名前を返す。 */
     public String dslName() {
         return dslName;
     }
@@ -47,8 +43,6 @@ public enum FormPart {
     /**
      * DSL に書いた名前から引く。
      *
-     * @param dslName DSL に書いた名前
-     * @return フォーム部品
      * @throws IllegalArgumentException 知らない名前のとき
      */
     public static FormPart fromDslName(String dslName) {

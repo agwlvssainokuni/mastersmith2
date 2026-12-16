@@ -48,19 +48,19 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <ul>
  *   <li>{@code GET /api/admin/groups?page=}: 200 と1ページ（BR7.1〜BR7.3）
- *   <li>{@code POST /api/admin/groups}: 201 と作ったグループ（BR1）
- *   <li>{@code GET /api/admin/groups/{groupId}}: 200 と詳細（BR7.4）
+ *   <li>{@code POST /api/admin/groups}: 201 と作ったグループ
+ *   <li>{@code GET /api/admin/groups/{groupId}}: 200 と詳細
  *   <li>{@code PUT /api/admin/groups/{groupId}}: 204（名前の変更）
- *   <li>{@code DELETE /api/admin/groups/{groupId}}: 204（BR4）
- *   <li>{@code POST /api/admin/groups/{groupId}/members}: 204（BR3）
- *   <li>{@code DELETE /api/admin/groups/{groupId}/members/{userId}}: 204（BR3.4）
+ *   <li>{@code DELETE /api/admin/groups/{groupId}}: 204
+ *   <li>{@code POST /api/admin/groups/{groupId}/members}: 204
+ *   <li>{@code DELETE /api/admin/groups/{groupId}/members/{userId}}: 204
  * </ul>
  *
  * <p>業務処理の結果の型を場合を尽くす {@code switch} で応答か業務エラーにし、エラーの応答は共通の変換（{@code @RestControllerAdvice} の
- * 1か所）で作る（BR10.1）: 400 {@code VALIDATION_FAILED}（名前・{@code userId} の誤りは {@code fieldErrors}、page の誤りは項目なし）、
+ * 1か所）で作る: 400 {@code VALIDATION_FAILED}（名前・{@code userId} の誤りは {@code fieldErrors}、page の誤りは項目なし）、
  * 404 {@code GROUP_NOT_FOUND}・{@code USER_NOT_FOUND}、409 {@code GROUP_NAME_DUPLICATE}・{@code GROUP_IN_USE}（{@code members}・
  * {@code assignedRoles} を載せる）・{@code GROUP_NO_CHANGE}・{@code GROUP_BUSY}。道の ID が整数でないときは既存の型の誤りの扱いで 400、
- * 0 以下は存在しない ID として扱う（BR2.3）。要求の本文は決めた項目だけの DTO で受ける（BR2.2）。
+ * 0 以下は存在しない ID として扱う。要求の本文は決めた項目だけの DTO で受ける。
  */
 @RestController
 @ApiAccess(ApiAccessLevel.ADMIN)
@@ -80,23 +80,13 @@ public class GroupAdminController {
 
     private final RequestContextResolver context;
 
-    /**
-     * 作る。
-     *
-     * @param service グループの管理の業務処理
-     * @param context 要求の文脈の読み取り
-     */
+    /** 作る。 */
     public GroupAdminController(GroupAdminService service, RequestContextResolver context) {
         this.service = service;
         this.context = context;
     }
 
-    /**
-     * グループの一覧を読む（BR7.1〜BR7.3）。
-     *
-     * @param page ページ（無ければ 1）
-     * @return 1ページ
-     */
+    /** グループの一覧を読む（BR7.1〜BR7.3）。 */
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public GroupPageResponse list(@RequestParam(name = "page", required = false) String page) {
         return switch (service.list(page)) {
@@ -105,13 +95,7 @@ public class GroupAdminController {
         };
     }
 
-    /**
-     * グループを作る（BR1.1〜BR1.4）。
-     *
-     * @param body 名前
-     * @param request 要求
-     * @return 201 と作ったグループ
-     */
+    /** グループを作る（BR1.1〜BR1.4）。 */
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<GroupResponse> create(@RequestBody GroupNameRequest body, HttpServletRequest request) {
         long actor = context.currentUserId();
@@ -125,12 +109,7 @@ public class GroupAdminController {
         };
     }
 
-    /**
-     * グループの詳細を読む（BR7.4）。
-     *
-     * @param groupId グループの ID
-     * @return 詳細
-     */
+    /** グループの詳細を読む（BR7.4）。 */
     @GetMapping(path = "/{groupId}", produces = MediaType.APPLICATION_JSON_VALUE)
     public GroupDetailResponse detail(@PathVariable("groupId") long groupId) {
         return switch (service.detail(groupId)) {
@@ -139,14 +118,7 @@ public class GroupAdminController {
         };
     }
 
-    /**
-     * グループの名前を変える（BR1.4・BR1.5）。
-     *
-     * @param groupId グループの ID
-     * @param body 名前
-     * @param request 要求
-     * @return 204
-     */
+    /** グループの名前を変える（BR1.4・BR1.5）。 */
     @PutMapping(path = "/{groupId}", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> rename(
             @PathVariable("groupId") long groupId, @RequestBody GroupNameRequest body, HttpServletRequest request) {
@@ -154,27 +126,14 @@ public class GroupAdminController {
         return respond(service.rename(actor, context.origin(request), groupId, body.name()));
     }
 
-    /**
-     * グループを消す（BR4）。
-     *
-     * @param groupId グループの ID
-     * @param request 要求
-     * @return 204
-     */
+    /** グループを消す（BR4）。 */
     @DeleteMapping(path = "/{groupId}")
     public ResponseEntity<Void> delete(@PathVariable("groupId") long groupId, HttpServletRequest request) {
         long actor = context.currentUserId();
         return respond(service.delete(actor, context.origin(request), groupId));
     }
 
-    /**
-     * メンバーを足す（BR3.1〜BR3.3・BR3.5）。
-     *
-     * @param groupId グループの ID
-     * @param body 利用者 ID
-     * @param request 要求
-     * @return 204
-     */
+    /** メンバーを足す（BR3.1〜BR3.3・BR3.5）。 */
     @PostMapping(path = "/{groupId}/members", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> addMember(
             @PathVariable("groupId") long groupId, @RequestBody MemberAddRequest body, HttpServletRequest request) {
@@ -185,14 +144,7 @@ public class GroupAdminController {
         return respond(service.addMember(actor, context.origin(request), groupId, body.userId()));
     }
 
-    /**
-     * メンバーを外す（BR3.4）。
-     *
-     * @param groupId グループの ID
-     * @param userId 利用者 ID
-     * @param request 要求
-     * @return 204
-     */
+    /** メンバーを外す（BR3.4）。 */
     @DeleteMapping(path = "/{groupId}/members/{userId}")
     public ResponseEntity<Void> removeMember(
             @PathVariable("groupId") long groupId, @PathVariable("userId") long userId, HttpServletRequest request) {

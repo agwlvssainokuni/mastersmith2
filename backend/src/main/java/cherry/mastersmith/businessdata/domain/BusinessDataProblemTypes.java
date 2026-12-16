@@ -20,7 +20,7 @@ import cherry.mastersmith.common.error.domain.ProblemType;
 import java.util.List;
 
 /**
- * 業務データの問題の種類（BR1.9）。1つの code に1つの状態コードを固定し、code は一度決めたら変えない。403 と 400 は共通の
+ * 業務データの問題の種類。1つの code に1つの状態コードを固定し、code は一度決めたら変えない。403 と 400 は共通の
  * {@code ACCESS_DENIED}・{@code VALIDATION_FAILED} を使い回し、ここには置かない。U2 は書き込みの code を足し、
  * {@code BUSINESS_TARGET_DB_*} を使い回す。
  *
@@ -170,11 +170,7 @@ public final class BusinessDataProblemTypes {
 
     private BusinessDataProblemTypes() {}
 
-    /**
-     * 業務データの問題の種類をすべて返す（U1 の8つと U2 の5つ）。
-     *
-     * @return 問題の種類の一覧
-     */
+    /** 業務データの問題の種類をすべて返す（U1 の8つと U2 の5つ）。 */
     public static List<ProblemType> all() {
         return List.of(
                 BUSINESS_DSL_NOT_APPLIED,

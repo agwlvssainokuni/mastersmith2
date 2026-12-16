@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 確かめる表示のテスト（BR7.1、NFR9.1・NFR10.1、AC1.1.6・AC2.1.3・AC3.3.1・AC4.1.2・AC5.1.4）。
+// 確かめる表示のテスト。
 import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'

@@ -55,12 +55,7 @@ public class TestFixtureEndpoints {
     /** 本文の受け取りの確かめに使う応答。 */
     public record EchoResponse(String name) {}
 
-    /**
-     * JSON の本文を受け取り、そのまま返す。
-     *
-     * @param request 要求
-     * @return 応答
-     */
+    /** JSON の本文を受け取り、そのまま返す。 */
     @PostMapping(
             path = "/api/test-fixture/echo",
             consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -69,33 +64,19 @@ public class TestFixtureEndpoints {
         return new EchoResponse(request.name());
     }
 
-    /**
-     * 数値の問い合わせの値を受け取る（JSON だけで応答する）。
-     *
-     * @param value 数値
-     * @return 数値
-     */
+    /** 数値の問い合わせの値を受け取る（JSON だけで応答する）。 */
     @GetMapping(path = "/api/test-fixture/number", produces = MediaType.APPLICATION_JSON_VALUE)
     public int number(@RequestParam int value) {
         return value;
     }
 
-    /**
-     * 業務エラーを起こす。
-     *
-     * @return 返らない
-     */
+    /** 業務エラーを起こす。 */
     @GetMapping("/api/test-fixture/business")
     public String business() {
         throw new BusinessException(TEST_CONFLICT, "表示してよい説明");
     }
 
-    /**
-     * 想定外の例外を起こす（メッセージに秘密の役の値を含める）。
-     *
-     * @param secret 例外のメッセージに入れる値
-     * @return 返らない
-     */
+    /** 想定外の例外を起こす（メッセージに秘密の役の値を含める）。 */
     @GetMapping("/api/test-fixture/boom")
     public String boom(@RequestParam String secret) {
         throw new IllegalStateException("内部の情報 " + secret);
@@ -106,11 +87,7 @@ public class TestFixtureEndpoints {
     @ConditionalOnBooleanProperty("mastersmith.test-fixture.error-endpoints")
     public static class Catalog {
 
-        /**
-         * テスト用の問題の種類の一覧。
-         *
-         * @return 一覧
-         */
+        /** テスト用の問題の種類の一覧。 */
         @Bean
         public ProblemTypeCatalog testFixtureCatalog() {
             return () -> List.of(TEST_CONFLICT);

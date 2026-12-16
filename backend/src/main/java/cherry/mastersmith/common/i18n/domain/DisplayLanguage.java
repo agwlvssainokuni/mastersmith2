@@ -28,11 +28,7 @@ public enum DisplayLanguage {
         this.tag = tag;
     }
 
-    /**
-     * 言語の値（{@code ja}・{@code en}）を返す。
-     *
-     * @return 言語の値
-     */
+    /** 言語の値（{@code ja}・{@code en}）を返す。 */
     public String tag() {
         return tag;
     }

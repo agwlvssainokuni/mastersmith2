@@ -89,11 +89,7 @@ abstract class AbstractReferenceWriteIT {
 
     private PausingTargetWriteAccess pausing;
 
-    /**
-     * 確かめる DB の種類を返す。
-     *
-     * @return 種類
-     */
+    /** 確かめる DB の種類を返す。 */
     abstract DatabaseProduct product();
 
     private boolean mysqlFamily() {
@@ -394,7 +390,7 @@ abstract class AbstractReferenceWriteIT {
         assertThat(response.statusCode()).as("参照先に無い 5・2.5 でも同じ値なので確かめない").isEqualTo(200);
     }
 
-    // ── 比べ方と型（NFR1.28） ──
+    // ── 比べ方と型 ──
 
     @Test
     @DisplayName("NFR1.28: types, number forms, case, trailing spaces and boundary values answer the same on every DB")

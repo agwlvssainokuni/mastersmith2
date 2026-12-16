@@ -20,9 +20,5 @@ package cherry.mastersmith.user.web;
  *
  * <p>項目はすべて文字列で受け、Bean Validation の注釈を付けない（まとめて検証するため）。業務処理へは {@code Password} の型で
  * 渡す。
- *
- * @param currentPassword 今のパスワード
- * @param newPassword 新しいパスワード
- * @param newPasswordConfirmation 確かめの値
  */
 public record PasswordChangeRequest(String currentPassword, String newPassword, String newPasswordConfirmation) {}

@@ -18,23 +18,13 @@ package cherry.mastersmith.role.web;
 import cherry.mastersmith.role.domain.TransferError;
 
 /**
- * 権限の YAML の確かめ・適用の拒否（{@code ROLE_TRANSFER_INVALID}）の応答の {@code errors} の1件（BR9.5）。入れた値は載せない。
+ * 権限の YAML の確かめ・適用の拒否（{@code ROLE_TRANSFER_INVALID}）の応答の {@code errors} の1件。入れた値は載せない。
  *
- * <p>場所はロールと対象の名前を含みうる（NFR1.9）。応答の JSON には4つの項目がそのまま入る。
- *
- * @param reason 理由
- * @param line 行（無ければ null）
- * @param column 列（無ければ null）
- * @param path YAML の中の場所（キーを点でつないだ形。無ければ null）
+ * <p>場所はロールと対象の名前を含みうる。応答の JSON には4つの項目がそのまま入る。
  */
 public record TransferErrorItem(String reason, Integer line, Integer column, String path) {
 
-    /**
-     * 誤りから作る。
-     *
-     * @param error 誤り
-     * @return 応答の1件
-     */
+    /** 誤りから作る。 */
     static TransferErrorItem from(TransferError error) {
         return new TransferErrorItem(error.reason().name(), error.line(), error.column(), error.path());
     }

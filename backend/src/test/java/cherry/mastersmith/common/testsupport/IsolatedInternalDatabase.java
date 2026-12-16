@@ -58,12 +58,7 @@ public final class IsolatedInternalDatabase {
 
     private IsolatedInternalDatabase() {}
 
-    /**
-     * {@code @Nested} のクラスなら外側のクラスを、そうでなければそのクラスを返す。
-     *
-     * @param testClass テストのクラス
-     * @return 内部DB を分ける単位のクラス
-     */
+    /** {@code @Nested} のクラスなら外側のクラスを、そうでなければそのクラスを返す。 */
     static Class<?> ownerOf(Class<?> testClass) {
         Class<?> current = testClass;
         while (ClassUtils.isInnerClass(current)) {
@@ -103,8 +98,6 @@ public final class IsolatedInternalDatabase {
     /**
      * 内部DB の接続先を、外側のテストのクラスの一時ディレクトリの H2 のファイルにする設定。外側のクラスで等しさを決めるため、文脈の
      * 使い回しの鍵がクラスごとに分かれる。
-     *
-     * @param owner 外側のテストのクラス
      */
     record Customizer(Class<?> owner) implements ContextCustomizer {
 

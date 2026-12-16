@@ -17,10 +17,6 @@ package cherry.mastersmith.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/**
- * 応答のヘッダーの設定（{@code mastersmith.security.*}）。
- *
- * @param contentSecurityPolicy 応答に付ける Content-Security-Policy の値
- */
+/** 応答のヘッダーの設定（{@code mastersmith.security.*}）。 */
 @ConfigurationProperties("mastersmith.security")
 public record SecurityHeaderProperties(String contentSecurityPolicy) {}

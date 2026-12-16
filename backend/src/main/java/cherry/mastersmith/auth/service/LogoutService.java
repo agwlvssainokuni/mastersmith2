@@ -47,14 +47,7 @@ public class LogoutService {
 
     private final Clock clock;
 
-    /**
-     * ログアウトの処理を作る。
-     *
-     * @param refreshTokenRepository リフレッシュトークンの DB アクセス
-     * @param userAccountService UserAccount の業務処理
-     * @param eventPublisher 出来事の知らせ
-     * @param clock 時計
-     */
+    /** ログアウトの処理を作る。 */
     public LogoutService(
             RefreshTokenRepository refreshTokenRepository,
             UserAccountService userAccountService,
@@ -66,13 +59,7 @@ public class LogoutService {
         this.clock = clock;
     }
 
-    /**
-     * ログアウトする。
-     *
-     * @param value Cookie で届いたリフレッシュトークンの値（無ければ null）
-     * @param client 送り手の情報
-     * @return 無効にしたら true（無い・無効なら false）
-     */
+    /** ログアウトする。 */
     @Transactional
     public boolean logout(RefreshTokenValue value, ClientInfo client) {
         if (value == null) {

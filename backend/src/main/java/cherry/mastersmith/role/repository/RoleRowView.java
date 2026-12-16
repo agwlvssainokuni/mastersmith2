@@ -17,12 +17,7 @@ package cherry.mastersmith.role.repository;
 
 import java.util.Objects;
 
-/**
- * 一覧の1行の射影（ロールの ID と名前。BR3.5）。
- *
- * @param roleId ロールの ID
- * @param name 名前
- */
+/** 一覧の1行の射影（ロールの ID と名前。BR3.5）。 */
 public record RoleRowView(long roleId, String name) {
 
     /** 名前が null でないことを確かめる。 */

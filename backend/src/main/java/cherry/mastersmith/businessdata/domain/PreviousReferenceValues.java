@@ -27,8 +27,6 @@ import java.util.Optional;
  * （「読めない」として扱い、本文の値と「違う」とする。BR2.5）。
  *
  * <p>{@code Map} のまま層をまたがないための型。
- *
- * @param readable 読めたカラムの値（NULL は {@link BoundValue#value()} が null。並びは DSL の並び。変更できない）
  */
 public record PreviousReferenceValues(Map<String, BoundValue> readable) {
 
@@ -38,12 +36,7 @@ public record PreviousReferenceValues(Map<String, BoundValue> readable) {
         readable = Collections.unmodifiableMap(new LinkedHashMap<>(readable));
     }
 
-    /**
-     * 更新前の値を返す。
-     *
-     * @param column 参照元のカラムの名前
-     * @return 型つきの値（読めない・切られたときは空）
-     */
+    /** 更新前の値を返す。 */
     public Optional<BoundValue> previous(String column) {
         return Optional.ofNullable(readable.get(column));
     }

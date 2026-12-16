@@ -23,18 +23,12 @@ import java.util.Objects;
  * 定義の応答のカラムの項目に足す参照の情報（Intent 261029-reference-lookup-cleanup の U1、契約 C2 の ReferenceField、entities.md の
  * ReferenceField）。用途が VIEW のときと参照でないカラムでは作らない。
  *
- * <p>状態が {@link ReferenceStatus#AVAILABLE} でないときは選択肢もピッカーの情報も持たない（BR3.6）。REFERENCE の AVAILABLE は
+ * <p>状態が {@link ReferenceStatus#AVAILABLE} でないときは選択肢もピッカーの情報も持たない。REFERENCE の AVAILABLE は
  * 選択肢（0〜200）を、LOOKUP の AVAILABLE はピッカーの情報を持つ。
  *
  * <p>ラベルの列の受け渡しの型（{@code labelValueType}）は、AVAILABLE のときだけ持つ（Intent 261102-timezone-ui-polish の U4、
  * functional-spec.md D30・security-design.md 2.1）。型の名前だけで、値・ラベルを足さない。参照先の権限を欠く利用者に参照先のカラム
  * の型を明かさないため、AVAILABLE でない項目は持たない。
- *
- * @param kind 種類（{@code REFERENCE} か {@code LOOKUP}）
- * @param status 状態
- * @param options 選択肢（REFERENCE で AVAILABLE のときだけ。ほかは空）
- * @param picker ピッカーの情報（LOOKUP で AVAILABLE のときだけ。ほかは null）
- * @param labelValueType ラベルの列の受け渡しの型（AVAILABLE のときだけ。ほかと、型が決まらないときは null）
  */
 public record ReferenceField(
         OptionSourceKind kind,
@@ -73,43 +67,22 @@ public record ReferenceField(
         }
     }
 
-    /**
-     * 読めない（または用途で入力できない）項目を作る（ラベルの列の型を持たない）。
-     *
-     * @param kind 種類
-     * @return 項目
-     */
+    /** 読めない（または用途で入力できない）項目を作る（ラベルの列の型を持たない）。 */
     public static ReferenceField noPermission(OptionSourceKind kind) {
         return new ReferenceField(kind, ReferenceStatus.NO_PERMISSION, List.of(), null, null);
     }
 
-    /**
-     * 候補が多すぎる REFERENCE の項目を作る（ラベルの列の型を持たない）。
-     *
-     * @return 項目
-     */
+    /** 候補が多すぎる REFERENCE の項目を作る（ラベルの列の型を持たない）。 */
     public static ReferenceField tooMany() {
         return new ReferenceField(OptionSourceKind.REFERENCE, ReferenceStatus.TOO_MANY, List.of(), null, null);
     }
 
-    /**
-     * 選択肢を持つ REFERENCE の項目を作る。
-     *
-     * @param options 選択肢（同じ値を落とした後。0〜200）
-     * @param labelValueType ラベルの列の受け渡しの型（{@link ReferencePolicy#labelValueTypeOf} で決めたもの。決まらなければ null）
-     * @return 項目
-     */
+    /** 選択肢を持つ REFERENCE の項目を作る。 */
     public static ReferenceField choices(List<ReferenceOption> options, ValueType labelValueType) {
         return new ReferenceField(OptionSourceKind.REFERENCE, ReferenceStatus.AVAILABLE, options, null, labelValueType);
     }
 
-    /**
-     * ピッカーの情報を持つ LOOKUP の項目を作る。
-     *
-     * @param picker ピッカーの情報
-     * @param labelValueType ラベルの列の受け渡しの型（{@link ReferencePolicy#labelValueTypeOf} で決めたもの。決まらなければ null）
-     * @return 項目
-     */
+    /** ピッカーの情報を持つ LOOKUP の項目を作る。 */
     public static ReferenceField lookup(PickerInfo picker, ValueType labelValueType) {
         return new ReferenceField(
                 OptionSourceKind.LOOKUP,

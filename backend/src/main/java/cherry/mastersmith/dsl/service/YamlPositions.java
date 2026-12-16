@@ -30,40 +30,22 @@ public final class YamlPositions {
 
     private final PositionMap positions;
 
-    /**
-     * 作る（このパッケージの中だけで作る）。
-     *
-     * @param positions 位置の対応表
-     */
+    /** 作る（このパッケージの中だけで作る）。 */
     YamlPositions(PositionMap positions) {
         this.positions = Objects.requireNonNull(positions, "positions は必須です");
     }
 
-    /**
-     * 場所の位置を引く。
-     *
-     * @param pointer 場所（JSON Pointer の形）
-     * @return 位置（記録が無ければ空）
-     */
+    /** 場所の位置を引く。 */
     public Optional<Location> find(String pointer) {
         return positions.find(pointer).map(position -> new Location(position.line(), position.column()));
     }
 
-    /**
-     * 記録した場所の数を返す。
-     *
-     * @return 場所の数
-     */
+    /** 記録した場所の数を返す。 */
     public int size() {
         return positions.size();
     }
 
-    /**
-     * YAML の中の位置。
-     *
-     * @param line 行（1 から）
-     * @param column 列（1 から）
-     */
+    /** YAML の中の位置。 */
     public record Location(int line, int column) {
 
         /** 行・列が 1 以上であることを確かめる。 */

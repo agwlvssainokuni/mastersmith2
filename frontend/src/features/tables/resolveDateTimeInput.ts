@@ -21,7 +21,7 @@
 //   一致の検索は2択の選択で決める（未選択は overlap-pending）。表示のタイムゾーンが無い（読み込みの失敗）ときは unavailable。
 // - 時差を持たない日時（local）: 変換せず、U1 と同じ書式と範囲の確かめだけを当て、区切りの空白を T にして送る（D14）。
 //   タイムゾーンの有無・値によらない。
-// - 誤りは種類だけで返し、入力の値を誤りに入れない（NFR5.1.4）。例外は投げない。
+// - 誤りは種類だけで返し、入力の値を誤りに入れない。例外は投げない。
 import { formatInstant, parseLocalDateTime, type OverlapChoice } from '../../shared/format/timeZone'
 import { isLocalDateTimeText, toLocalDateTimeWire } from '../../shared/format/dateTimeInput'
 import type { ValueType } from './businessDataTypes'
@@ -67,11 +67,7 @@ export interface DateTimeInput {
 export type DateTimeErrorReason =
   'DATE_TIME_FORMAT' | 'DATE_TIME_GAP' | 'DATE_TIME_OVERLAP' | 'TIME_ZONE_UNAVAILABLE'
 
-/**
- * 判定の結果を誤りの理由にする（ok は undefined）。
- *
- * @param resolution resolveDateTimeInput の結果
- */
+/** 判定の結果を誤りの理由にする（ok は undefined）。 */
 export function dateTimeErrorReason(
   resolution: DateTimeResolution,
 ): DateTimeErrorReason | undefined {
@@ -89,11 +85,7 @@ export function dateTimeErrorReason(
   }
 }
 
-/**
- * 受け渡しの型から日時の欄の種類を決める（DATETIME_TZ は instant、DATETIME は local、ほかは日時の欄ではない）。
- *
- * @param valueType カラム・検索の項目の受け渡しの型
- */
+/** 受け渡しの型から日時の欄の種類を決める（DATETIME_TZ は instant、DATETIME は local、ほかは日時の欄ではない）。 */
 export function dateTimeKindOf(valueType: ValueType): DateTimeKind | null {
   switch (valueType) {
     case 'DATETIME_TZ':
@@ -108,12 +100,7 @@ export function dateTimeKindOf(valueType: ValueType): DateTimeKind | null {
 /** formatInstant の ok の文字の末尾の時差 */
 const OFFSET_AT_END = / ([+-]\d{2}:\d{2}(?::\d{2})?)$/
 
-/**
- * 時点を表示のタイムゾーンで書式にしたときの時差（±HH:mm。読めなければ空の文字）。入力の案内の今の時差（D15・D24）にも使う。
- *
- * @param instant 時点の文字（今の時刻の ISO 8601 など）
- * @param timeZone 表示のタイムゾーンの名前
- */
+/** 時点を表示のタイムゾーンで書式にしたときの時差（±HH:mm。読めなければ空の文字）。入力の案内の今の時差（D15・D24）にも使う。 */
 export function offsetOf(instant: string, timeZone: string): string {
   const result = formatInstant(instant, timeZone)
   return result.kind === 'ok' ? (OFFSET_AT_END.exec(result.text)?.[1] ?? '') : ''
@@ -131,11 +118,7 @@ function automaticChoice(purpose: DateTimePurpose): OverlapChoice | null {
   }
 }
 
-/**
- * 日時の入力を判定する。
- *
- * @param input 文字・種類・タイムゾーン・用途・2択の選択
- */
+/** 日時の入力を判定する。 */
 export function resolveDateTimeInput(input: DateTimeInput): DateTimeResolution {
   if (input.kind === 'local') {
     return isLocalDateTimeText(input.text)

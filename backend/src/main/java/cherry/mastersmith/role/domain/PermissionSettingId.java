@@ -36,12 +36,7 @@ public class PermissionSettingId implements Serializable {
     /** JPA が使う。 */
     protected PermissionSettingId() {}
 
-    /**
-     * 主キーを作る。
-     *
-     * @param roleId ロールの ID
-     * @param target 対象
-     */
+    /** 主キーを作る。 */
     public PermissionSettingId(long roleId, PermissionTarget target) {
         Objects.requireNonNull(target, "target");
         this.roleId = roleId;
@@ -50,20 +45,12 @@ public class PermissionSettingId implements Serializable {
         this.columnName = target.storedColumnName();
     }
 
-    /**
-     * ロールの ID を返す。
-     *
-     * @return ロールの ID
-     */
+    /** ロールの ID を返す。 */
     public Long getRoleId() {
         return roleId;
     }
 
-    /**
-     * 対象を返す。
-     *
-     * @return 対象
-     */
+    /** 対象を返す。 */
     public PermissionTarget target() {
         return PermissionTarget.fromStored(schemaName, tableName, columnName);
     }

@@ -40,51 +40,29 @@ public final class LogCapture implements AutoCloseable {
         root.addAppender(appender);
     }
 
-    /**
-     * ルートのロガーへアペンダーを付けて集め始める。
-     *
-     * @return 集めている間だけ有効な補助
-     */
+    /** ルートのロガーへアペンダーを付けて集め始める。 */
     public static LogCapture start() {
         return new LogCapture();
     }
 
-    /**
-     * 集めた出来事。
-     *
-     * @return 出来事の一覧（コピー）
-     */
+    /** 集めた出来事。 */
     public List<ILoggingEvent> events() {
         return List.copyOf(appender.list);
     }
 
-    /**
-     * 集めた ERROR の出来事のうち、メッセージが指定の文のもの。
-     *
-     * @param message メッセージ
-     * @return 出来事の一覧
-     */
+    /** 集めた ERROR の出来事のうち、メッセージが指定の文のもの。 */
     public List<ILoggingEvent> errorsWithMessage(String message) {
         return events().stream()
                 .filter(e -> e.getLevel() == Level.ERROR && message.equals(e.getFormattedMessage()))
                 .toList();
     }
 
-    /**
-     * 集めた出来事を、メッセージ・キーと値・例外の連なり（型と文）まで含めて 1 つの文字列にしたもの。値が出ていないことの検索に使う。
-     *
-     * @return すべての出力
-     */
+    /** 集めた出来事を、メッセージ・キーと値・例外の連なり（型と文）まで含めて 1 つの文字列にしたもの。値が出ていないことの検索に使う。 */
     public String allText() {
         return events().stream().map(LogCapture::text).collect(Collectors.joining("\n"));
     }
 
-    /**
-     * 1 件の出来事をメッセージ・キーと値・例外の連なりまで文字列にする。
-     *
-     * @param event 出来事
-     * @return 文字列
-     */
+    /** 1 件の出来事をメッセージ・キーと値・例外の連なりまで文字列にする。 */
     public static String text(ILoggingEvent event) {
         StringBuilder out = new StringBuilder(event.getLoggerName()).append(' ').append(event.getFormattedMessage());
         if (event.getKeyValuePairs() != null) {

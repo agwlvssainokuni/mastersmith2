@@ -23,12 +23,7 @@ import java.util.Objects;
 /** 一覧と検索の読み取りの結果（件数とページ、または失敗）。 */
 public sealed interface RowSearchResult {
 
-    /**
-     * 読めた。
-     *
-     * @param total 条件に合う全体の件数
-     * @param rows ページの行（最後のページを超えたら空）
-     */
+    /** 読めた。 */
     record Page(long total, List<RowRecord> rows) implements RowSearchResult {
 
         /** 一覧を変更できないものにする。 */
@@ -40,8 +35,6 @@ public sealed interface RowSearchResult {
     /**
      * 件数を数えずに読めた（参照先の読み取り。Intent 261029-reference-lookup-cleanup の U1、BR11.4）。行の主キーの側に値のカラムの値
      * （切らない）を、値の側に表示の列（一覧の上限で切る）を持つ。
-     *
-     * @param rows 読んだ行（読む行の上限まで）
      */
     record Rows(List<RowRecord> rows) implements RowSearchResult {
 
@@ -51,11 +44,7 @@ public sealed interface RowSearchResult {
         }
     }
 
-    /**
-     * 失敗した。
-     *
-     * @param failure 失敗
-     */
+    /** 失敗した。 */
     record Failed(RowQueryFailure failure) implements RowSearchResult {
 
         /** 失敗が必須であることを確かめる。 */

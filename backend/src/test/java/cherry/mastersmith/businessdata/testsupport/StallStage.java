@@ -32,9 +32,6 @@ public final class StallStage {
     /**
      * 止める前に対象DB に届いた文が、想定と同じかを確かめる。
      *
-     * @param expected 想定の文（止める前に届くはずの文を古い順に。何も届かないはずなら空）
-     * @param actual 実際に届いた文（古い順）
-     * @param report 中継の診断（{@link StallingRelay#stallReport()}）
      * @throws AssertionError 違うとき（届いた文と診断を文に入れる）
      */
     public static void require(List<String> expected, List<String> actual, String report) {

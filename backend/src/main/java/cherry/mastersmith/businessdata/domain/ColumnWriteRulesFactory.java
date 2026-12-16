@@ -36,13 +36,7 @@ public final class ColumnWriteRulesFactory {
 
     private ColumnWriteRulesFactory() {}
 
-    /**
-     * 検証の材料を作る。
-     *
-     * @param column 写しの DSL のカラム
-     * @param kind DB の種類と DSL の型から決めた受け渡しの型
-     * @return 検証の材料
-     */
+    /** 検証の材料を作る。 */
     public static ColumnWriteRules create(DslColumn column, ColumnKind kind) {
         ValueType type = kind.valueType();
         FormPart formPart = column.formPart() == FormPart.LOOKUP ? FormPart.TEXT : column.formPart();

@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * 変わる点の一覧の指紋（BR9.9）と、本文の SHA-256（BR11.7）。
+ * 変わる点の一覧の指紋と、本文の SHA-256。
  *
  * <p>指紋は、ロールの鍵の順に並べたロールごとに「名前・作るか置き換えるか・置き換えるロールの ID」と、対象の順に並べた変わる対象ごとに
  * 「スキーマ・テーブル・カラムの名前・前の値・後の値・変わり方・今の DSL にあるか」を並べ、最後に適用中の DSL の識別（無ければ無し）を
@@ -40,13 +40,7 @@ public final class TransferFingerprint {
 
     private TransferFingerprint() {}
 
-    /**
-     * 指紋を作る。
-     *
-     * @param roles ロールごとの変わる点（並べた後のもの）
-     * @param dslHash 適用中の DSL の識別（無ければ null）
-     * @return 指紋（16 進数の小文字 64 文字）
-     */
+    /** 指紋を作る。 */
     public static String of(List<TransferRolePlan> roles, String dslHash) {
         StringBuilder text = new StringBuilder();
         for (TransferRolePlan role : roles) {
@@ -71,22 +65,12 @@ public final class TransferFingerprint {
         return sha256Hex(text.toString().getBytes(StandardCharsets.UTF_8));
     }
 
-    /**
-     * 指紋の形（16 進数の小文字 64 文字）かを確かめる。
-     *
-     * @param value 値（null は偽）
-     * @return 指紋の形なら真
-     */
+    /** 指紋の形（16 進数の小文字 64 文字）かを確かめる。 */
     public static boolean isWellFormed(String value) {
         return value != null && WELL_FORMED.matcher(value).matches();
     }
 
-    /**
-     * バイト列の SHA-256 の 16 進数の小文字を返す。
-     *
-     * @param bytes バイト列
-     * @return 16 進数の小文字 64 文字
-     */
+    /** バイト列の SHA-256 の 16 進数の小文字を返す。 */
     public static String sha256Hex(byte[] bytes) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));

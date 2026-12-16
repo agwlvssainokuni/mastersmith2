@@ -27,7 +27,7 @@ import java.util.List;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * 内部DB の PostgreSQL の結合テストが使う、実行ごとに一意の名前（{@code msidb_<乱数>}）の専用の空のデータベース（BR6.6）。同じ
+ * 内部DB の PostgreSQL の結合テストが使う、実行ごとに一意の名前（{@code msidb_<乱数>}）の専用の空のデータベース。同じ
  * コンテナの中に作り、閉じると {@code DROP DATABASE} で消す。途中で止まった前の実行の残りに頼らない。
  */
 public final class InternalDbPostgresDatabase implements AutoCloseable {
@@ -49,11 +49,7 @@ public final class InternalDbPostgresDatabase implements AutoCloseable {
         this.password = password;
     }
 
-    /**
-     * 専用の空のデータベースを作る。
-     *
-     * @return 作ったデータベース
-     */
+    /** 専用の空のデータベースを作る。 */
     public static InternalDbPostgresDatabase create() {
         byte[] bytes = new byte[8];
         RANDOM.nextBytes(bytes);
@@ -75,38 +71,22 @@ public final class InternalDbPostgresDatabase implements AutoCloseable {
         return new InternalDbPostgresDatabase(name, url, user, password);
     }
 
-    /**
-     * データベースの名前。
-     *
-     * @return 名前
-     */
+    /** データベースの名前。 */
     public String name() {
         return name;
     }
 
-    /**
-     * 接続先の URL。
-     *
-     * @return JDBC の URL
-     */
+    /** 接続先の URL。 */
     public String jdbcUrl() {
         return jdbcUrl;
     }
 
-    /**
-     * 接続の利用者名。
-     *
-     * @return 利用者名
-     */
+    /** 接続の利用者名。 */
     public String user() {
         return user;
     }
 
-    /**
-     * 接続のパスワード（コンテナの起動ごとの乱数）。
-     *
-     * @return パスワード
-     */
+    /** 接続のパスワード（コンテナの起動ごとの乱数）。 */
     public String password() {
         return password;
     }
@@ -114,18 +94,13 @@ public final class InternalDbPostgresDatabase implements AutoCloseable {
     /**
      * 専用のデータベースへの管理者の接続。
      *
-     * @return 接続（呼び出し側が閉じる）
      * @throws SQLException 接続の失敗
      */
     public Connection connect() throws SQLException {
         return DriverManager.getConnection(jdbcUrl, user, password);
     }
 
-    /**
-     * アプリの起動の引数のうち、内部DB の接続先・利用者・パスワード。
-     *
-     * @return {@code --spring.datasource.*} の引数
-     */
+    /** アプリの起動の引数のうち、内部DB の接続先・利用者・パスワード。 */
     public String[] datasourceArgs() {
         return new String[] {
             "--spring.datasource.url=" + jdbcUrl,
@@ -134,11 +109,7 @@ public final class InternalDbPostgresDatabase implements AutoCloseable {
         };
     }
 
-    /**
-     * アプリの起動の引数（接続先・利用者・パスワードに、ランダムな番号の待ち受けと低い bcrypt の cost を足したもの）。
-     *
-     * @return 引数
-     */
+    /** アプリの起動の引数（接続先・利用者・パスワードに、ランダムな番号の待ち受けと低い bcrypt の cost を足したもの）。 */
     public String[] applicationArgs() {
         List<String> args = new ArrayList<>(List.of(datasourceArgs()));
         args.add("--server.port=0");

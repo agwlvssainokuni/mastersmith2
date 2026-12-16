@@ -42,7 +42,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 時刻（BR7.1・BR7.2）。専用のクラス（クラスごとのアプリ。NFR 設計 DD-3）で、JVM の既定の時差を変えてからアプリを起動し、終わりに元へ戻す
+ * 時刻。専用のクラス（クラスごとのアプリ。NFR 設計 DD-3）で、JVM の既定の時差を変えてからアプリを起動し、終わりに元へ戻す
  * （戻せたことを {@code @AfterAll} で確かめる）。(1) 書いた時点と読み出した時点が、JVM の時差（UTC・Asia/Tokyo・America/New_York）と PostgreSQL のセッションの
  * {@code TimeZone} の組によらず同じ（夏時間の境の時刻と、マイクロ秒の端数を含む）。(2) 注入した時計（{@code MutableClock}）を期限の直前・ちょうど・直後に進めて、
  * リフレッシュトークン・招待の有効期限とログインのロックの解除が、H2 の参照のテスト（{@code TokenApiIT}・{@code RegistrationApiIT}・{@code LoginApiIT}）と同じ結果になる

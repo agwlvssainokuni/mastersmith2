@@ -21,11 +21,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
 
-/**
- * パスワードのハッシュの設定（{@code mastersmith.auth.password.*}）。
- *
- * @param bcryptCost bcrypt の cost（既定 12、4〜31）
- */
+/** パスワードのハッシュの設定（{@code mastersmith.auth.password.*}）。 */
 @Validated
 @ConfigurationProperties("mastersmith.auth.password")
 public record PasswordProperties(

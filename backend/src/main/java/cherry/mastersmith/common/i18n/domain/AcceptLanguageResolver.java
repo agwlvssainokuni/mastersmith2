@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 要求の Accept-Language から表示言語を決める（BR6.3）。
+ * 要求の Accept-Language から表示言語を決める。
  *
  * <p>各言語を q 値の大きい順に並べ（q=0 は除く、q 値が同じなら書かれた順）、先頭の言語部分（{@code ja-JP} なら {@code ja}）が
  * 最初に ja または en に当たったものを使う。ヘッダーが無い、形式が正しくない、どれにも当たらない場合は日本語にする。
@@ -33,12 +33,7 @@ public final class AcceptLanguageResolver {
 
     private AcceptLanguageResolver() {}
 
-    /**
-     * Accept-Language から表示言語を決める。
-     *
-     * @param header Accept-Language の値（無ければ null）
-     * @return 表示言語（既定は日本語）
-     */
+    /** Accept-Language から表示言語を決める。 */
     public static DisplayLanguage resolve(String header) {
         if (header == null || header.isBlank()) {
             return DisplayLanguage.JA;

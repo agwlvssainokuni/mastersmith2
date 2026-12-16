@@ -30,11 +30,7 @@ public sealed interface ReferenceCheckResult {
     /** 参照先に無い・読めない・型として読めない値（区別しない。BR9.2〜BR9.4）。 */
     record NotFoundOrDenied() implements ReferenceCheckResult {}
 
-    /**
-     * 対象DB の失敗（BR9.5）。理由は {@code failure().reason()} で読む（reliability-design.md 5.2）。
-     *
-     * @param failure メッセージを捨てた失敗の値
-     */
+    /** 対象DB の失敗（BR9.5）。理由は {@code failure().reason()} で読む（reliability-design.md 5.2）。 */
     record Failed(ReferenceReadFailure failure) implements ReferenceCheckResult {
 
         /** 失敗が必須であることを確かめる。 */

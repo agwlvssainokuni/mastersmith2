@@ -42,7 +42,7 @@ import tools.jackson.databind.json.JsonMapper;
 /** 監査イベントとアプリのログのトレースIDが一致することの結合テスト（FR10.2、BR2.4、NFR10.4）。 */
 @AuthApiSpringBootTest(
         properties = {
-            // メソッドの呼び出しの追跡（U1）で、記録の処理のログを同じ要求のトレースIDつきで出す。
+            // メソッドの呼び出しの追跡で、記録の処理のログを同じ要求のトレースIDつきで出す。
             "logging.level.cherry.mastersmith.audit=TRACE"
         })
 @ExtendWith(OutputCaptureExtension.class)

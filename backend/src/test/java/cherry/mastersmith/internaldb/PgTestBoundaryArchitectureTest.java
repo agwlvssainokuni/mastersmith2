@@ -37,7 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
 /**
- * 内部DB が PostgreSQL のテスト（Intent 261114-internal-db-postgresql の U3）の構造の検査（計画の Step 4。BR9.1・BR9.2・NFR3.1・NFR9.x）。
+ * 内部DB が PostgreSQL のテストの構造の検査（計画の Step 4。BR9.1・BR9.2・NFR3.1・NFR9.x）。
  * コンテナを使わず、普段の {@code verify} の単体テストの中で流れる。対象は、{@link InternalDbPostgresIT} の付いたクラスと、U3 の
  * PostgreSQL 用の部品（{@code internaldb/testsupport}）。既存の境界テストは緩めない。
  */

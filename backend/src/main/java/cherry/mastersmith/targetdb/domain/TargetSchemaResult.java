@@ -24,11 +24,7 @@ import java.util.Objects;
  */
 public sealed interface TargetSchemaResult {
 
-    /**
-     * 成功。
-     *
-     * @param schema スキーマの写し
-     */
+    /** 成功。 */
     record Success(TargetSchema schema) implements TargetSchemaResult {
 
         /** 写しが必須であることを確かめる。 */
@@ -40,11 +36,7 @@ public sealed interface TargetSchemaResult {
     /** 対象DB の設定が無い（必須の項目の欠け・種類が対応外を含む）。 */
     record Unconfigured() implements TargetSchemaResult {}
 
-    /**
-     * 対象DB に接続できない・応答しない。
-     *
-     * @param reason 理由
-     */
+    /** 対象DB に接続できない・応答しない。 */
     record Unavailable(UnavailableReason reason) implements TargetSchemaResult {
 
         /** 理由が必須であることを確かめる。 */
@@ -53,31 +45,17 @@ public sealed interface TargetSchemaResult {
         }
     }
 
-    /**
-     * 成功の結果を作る。
-     *
-     * @param schema スキーマの写し
-     * @return 成功
-     */
+    /** 成功の結果を作る。 */
     static TargetSchemaResult success(TargetSchema schema) {
         return new Success(schema);
     }
 
-    /**
-     * 設定が無い結果を作る。
-     *
-     * @return 設定が無い
-     */
+    /** 設定が無い結果を作る。 */
     static TargetSchemaResult unconfigured() {
         return new Unconfigured();
     }
 
-    /**
-     * 接続できない結果を作る。
-     *
-     * @param reason 理由
-     * @return 接続できない
-     */
+    /** 接続できない結果を作る。 */
     static TargetSchemaResult unavailable(UnavailableReason reason) {
         return new Unavailable(reason);
     }

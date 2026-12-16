@@ -46,7 +46,7 @@ import tools.jackson.databind.JsonNode;
  *       （空の対応表を許す）
  *   <li>主権限は文字列の {@code NONE}・{@code READ}・{@code FULL} だけ、{@code create}・{@code delete} は真偽の値だけを受ける（文字列の
  *       {@code 'true'}・null・数は {@code INVALID_VALUE}）。{@code yes}・{@code on}・{@code no} は読み込みの部品が真偽として読むため受ける
- *   <li>ロールの名前は名前の規則（BR1）で正規化し、鍵が重なるロールは {@code DUPLICATE_ROLE}。対象の名前は BR4.1 の規則。名前の誤りが
+ *   <li>ロールの名前は名前の規則で正規化し、鍵が重なるロールは {@code DUPLICATE_ROLE}。対象の名前は BR4.1 の規則。名前の誤りが
  *       あったロール・対象の下は確かめない（同じ名前の誤りを重ねて出さない）
  *   <li>誤りは見つけた順に最大 {@value TransferError#MAX_ERRORS} 件まで集め、それ以上は探さない
  * </ul>
@@ -74,11 +74,7 @@ public final class RoleTransferReader {
     /** 検証の結果。 */
     public sealed interface Result permits Valid, Invalid {}
 
-    /**
-     * 検証を通った。
-     *
-     * @param document 中身
-     */
+    /** 検証を通った。 */
     public record Valid(RoleTransferDocument document) implements Result {
 
         /** 中身が必須であることを確かめる。 */
@@ -87,11 +83,7 @@ public final class RoleTransferReader {
         }
     }
 
-    /**
-     * 中身に誤りがある。
-     *
-     * @param errors 誤りの一覧
-     */
+    /** 中身に誤りがある。 */
     public record Invalid(TransferErrors errors) implements Result {
 
         /** 一覧が必須であることを確かめる。 */
@@ -101,10 +93,8 @@ public final class RoleTransferReader {
     }
 
     /**
-     * 読み込みの部品の拒否を、誤りの一覧（1件）に写す（BR9.3）。大きさの上限の超過は 413 で返すため、ここでは受けない。
+     * 読み込みの部品の拒否を、誤りの一覧（1件）に写す。大きさの上限の超過は 413 で返すため、ここでは受けない。
      *
-     * @param rejected 読み込みの拒否
-     * @return 誤りの一覧
      * @throws IllegalArgumentException 大きさの上限の超過を渡したとき
      */
     public static TransferErrors rejected(SafeYamlResult.Rejected rejected) {
@@ -120,12 +110,7 @@ public final class RoleTransferReader {
         return TransferErrors.of(new TransferError(reason, rejected.line(), rejected.column(), rejected.path()));
     }
 
-    /**
-     * 木を検証する。
-     *
-     * @param tree 読めた木と位置を引く口
-     * @return 中身か誤りの一覧
-     */
+    /** 木を検証する。 */
     public static Result read(RoleTransferTree tree) {
         Objects.requireNonNull(tree, "tree");
         Walk walk = new Walk(tree.positions());

@@ -17,8 +17,7 @@ package cherry.mastersmith.dslmanage.generate;
 
 /**
  * DB 上の型の分類（{@code entities.md} の {@code TypeCategory}）。3種類の DB の型の名前をこの分類に対応させ、分類から
- * フォーム部品・検索・一覧・詳細・書式の初期値を決める（{@link TypeCategoryMapping}、BR2.2〜BR2.5）。分類は DSL に書かない
- * （BR2.1）。
+ * フォーム部品・検索・一覧・詳細・書式の初期値を決める（{@link TypeCategoryMapping}、BR2.2〜BR2.5）。分類は DSL に書かない。
  */
 public enum TypeCategory {
     /** 短い文字列（長さ 255 以下）。 */

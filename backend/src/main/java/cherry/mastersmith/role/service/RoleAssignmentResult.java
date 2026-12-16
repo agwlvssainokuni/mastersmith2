@@ -19,7 +19,7 @@ import cherry.mastersmith.role.domain.RoleRejection;
 import java.util.Objects;
 
 /**
- * 割り当てと外しの結果（FS の 2.8、BR6）。web の層が {@code switch} で場合を尽くして応答に変える（BR13.1）。文字列は種類だけ（計画の D-5）。
+ * 割り当てと外しの結果（FS の 2.8、BR6）。web の層が {@code switch} で場合を尽くして応答に変える。文字列は種類だけ（計画の D-5）。
  */
 public sealed interface RoleAssignmentResult
         permits RoleAssignmentResult.Done,
@@ -32,8 +32,6 @@ public sealed interface RoleAssignmentResult
 
     /**
      * 業務の拒否（{@code ROLE_NOT_FOUND}・{@code USER_NOT_FOUND}・{@code GROUP_NOT_FOUND}・{@code ROLE_NO_CHANGE}。監査に FAILURE）。
-     *
-     * @param rejection 理由
      */
     record Rejected(RoleRejection rejection) implements RoleAssignmentResult {
 

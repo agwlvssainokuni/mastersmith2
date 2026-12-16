@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 他テーブル参照の E2E の見本の単体のテスト（Intent 261029-reference-lookup-cleanup の U3、計画 Step 15）。見本が画面の写しの関数を
+// 他テーブル参照の E2E の見本の単体のテスト。見本が画面の写しの関数を
 // 通ること（型と形が画面の側と合うこと）と、値が目印を含む架空の値であることを確かめる（businessDataFixtures.test.ts と同じ形）。
 import { describe, expect, it } from 'vitest'
 import {

@@ -21,7 +21,7 @@
 // - 送る値の書き方は一覧の検索（searchConditions.ts）と同じで、入力をそのまま送る。値が空の条件は送らない
 //   （空白だけは空とみなさない。D23）。
 // - 長さはコードポイントで数える（1,000 まで）。EQUALS は isReadableAs で型として読めるかを確かめる（D23）。
-// - 日時の一致の条件（Intent 261102-timezone-ui-polish の U4、計画 Step 11、D34）: 時点を表す型（DATETIME_TZ）は表示の
+// - 日時の一致の条件: 時点を表す型（DATETIME_TZ）は表示の
 //   タイムゾーンの壁時計を文字の入力で受け、resolveDateTimeInput（用途 equals）で時点（UTC の時差つき）に直して送る。
 //   夏時間で存在しない時刻は誤り、2回ある時刻は2択の選択が要る（D26・D27）。時差を持たない日時（DATETIME）は変換せず
 //   区切りを T にして送る。「UTC で入れる」の案内は出さない（文言は Step 12 で消した）。変換は「検索」の押下1回につき条件1つあたり1回
@@ -58,11 +58,7 @@ export type SearchInputSpec =
 /** ピッカーの条件の日時の受け渡し（表示のタイムゾーンと、条件ごとの2択の選択。フォームと同じ形） */
 export type PickerTime = FormTime
 
-/**
- * 条件の入力の部品を選ぶ（D22）。
- *
- * @param field 検索の条件
- */
+/** 条件の入力の部品を選ぶ（D22）。 */
 export function searchInputFor(field: PickerSearchField): SearchInputSpec {
   if (field.operator === 'CONTAINS') {
     return { kind: 'text', type: 'text', hintKeys: [] }
@@ -101,12 +97,7 @@ function inputOf(inputs: PickerInputs, column: string): string {
   return Object.hasOwn(inputs, column) ? inputs[column] : ''
 }
 
-/**
- * 送る条件を作る（値が空の条件は送らない）。
- *
- * @param fields 検索の条件
- * @param inputs 入力
- */
+/** 送る条件を作る（値が空の条件は送らない）。 */
 export function buildPickerConditions(
   fields: readonly PickerSearchField[],
   inputs: PickerInputs,
@@ -137,10 +128,6 @@ export type PickerValidation =
 /**
  * 「検索」を押したときに確かめる（D23）。すべて空なら送らない、1,000 コードポイントを超える・EQUALS で型として読めない
  * 値は条件の誤りにして送らない。日時の一致の条件は表示のタイムゾーンの壁時計を時点に直して送る（D34）。
- *
- * @param fields 検索の条件
- * @param inputs 入力
- * @param time 表示のタイムゾーンと条件ごとの2択の選択
  */
 export function validatePickerInputs(
   fields: readonly PickerSearchField[],
@@ -213,10 +200,6 @@ export type PickerPaging =
 /**
  * ページの表示を決める（D25・D26）。Table の総ページ max(1, ceil(totalCount / 20)) が、続きがあれば page＋1、無ければ page に
  * なる件数を渡す（U1 は件数を返さない）。
- *
- * @param page 今のページ（1 から）
- * @param rowCount 今のページの行の数
- * @param hasNext 続きがあるか
  */
 export function pickerPaging(page: number, rowCount: number, hasNext: boolean): PickerPaging {
   if (rowCount === 0) {

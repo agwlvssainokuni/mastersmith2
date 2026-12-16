@@ -16,7 +16,7 @@
 package cherry.mastersmith.internaldb.platform;
 
 /**
- * 内部DB の接続先の URL の先頭から、種類を判断する純粋な関数（BR1.1・BR1.3・BR1.4）。例外を投げず、値を記録しない。
+ * 内部DB の接続先の URL の先頭から、種類を判断する純粋な関数。例外を投げず、値を記録しない。
  *
  * <p>前方一致で、大文字と小文字を区別し、前後の空白は取らない。起動の入口の部品（{@link InternalDbPoolCustomizer}）と
  * {@link InternalDbSettings} が同じ関数を呼ぶため、判断は 1 か所に決まる。
@@ -25,12 +25,7 @@ public final class InternalDbUrlResolver {
 
     private InternalDbUrlResolver() {}
 
-    /**
-     * 接続先の URL から種類を判断する。
-     *
-     * @param url 接続先の URL（{@code null} 可）
-     * @return 判断の結果
-     */
+    /** 接続先の URL から種類を判断する。 */
     public static InternalDbUrlResolution resolve(String url) {
         if (url == null || url.isBlank()) {
             return new InternalDbUrlResolution.Empty();

@@ -38,20 +38,12 @@ public class DslRequestContextResolver {
 
     private final ClientInfoResolver clientInfoResolver;
 
-    /**
-     * 作る。
-     *
-     * @param clientInfoResolver 送り手の情報の組み立て
-     */
+    /** 作る。 */
     public DslRequestContextResolver(ClientInfoResolver clientInfoResolver) {
         this.clientInfoResolver = clientInfoResolver;
     }
 
-    /**
-     * 認証の結果から、操作した管理者を返す。
-     *
-     * @return 操作した管理者（認証されていなければ空）
-     */
+    /** 認証の結果から、操作した管理者を返す。 */
     public Optional<AuthenticatedUser> currentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication != null && authentication.getPrincipal() instanceof AuthenticatedUser user
@@ -59,13 +51,7 @@ public class DslRequestContextResolver {
                 : Optional.empty();
     }
 
-    /**
-     * 要求の文脈を作る。
-     *
-     * @param request 要求
-     * @param user 操作した管理者
-     * @return 要求の文脈
-     */
+    /** 要求の文脈を作る。 */
     public DslRequestContext resolve(HttpServletRequest request, AuthenticatedUser user) {
         ClientInfo client = clientInfoResolver.resolve(request);
         return new DslRequestContext(

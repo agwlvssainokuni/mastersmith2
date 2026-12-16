@@ -814,7 +814,7 @@ class ReferenceLookupTest {
         assertThat(withReads()).isZero();
     }
 
-    // ── U2 の保存前の確かめに向けた口（Intent 261029-reference-lookup-cleanup の U2、計画の 9節 Q1） ──
+    // ── U2 の保存前の確かめに向けた口 ──
 
     @Test
     @DisplayName("accessOf answers with the same snapshot and never reads the target database")

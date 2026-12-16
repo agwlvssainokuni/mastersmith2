@@ -34,8 +34,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p>グループへのロールの割り当ての表（{@code group_role_assignments}）を、グループの ID の集合でまとめて1回で数える。{@link #canDelete}
  * は数が 0 なら {@link DeletionDecision.Allowed}、1 以上なら {@link DeletionDecision.Blocked}（数）で答え、{@link #assignedRoleCounts}
  * と同じ数で答える。読み取りだけで、呼び出し元（group）のトランザクションが有ればそれに入る。グループの削除はグループの行を排他してから
- * この口を呼び、グループへの割り当ては role がロールの行 → グループの行の順に排他するため、両者が重なってもグループの行で順が決まる
- * （AC2.1.5）。
+ * この口を呼び、グループへの割り当ては role がロールの行 → グループの行の順に排他するため、両者が重なってもグループの行で順が決まる。
  */
 @Component
 public class RoleGroupDeletionGuard implements GroupDeletionGuard {
@@ -44,12 +43,7 @@ public class RoleGroupDeletionGuard implements GroupDeletionGuard {
 
     private final TransactionTemplate readOnly;
 
-    /**
-     * 作る。
-     *
-     * @param assignments 割り当ての表の読み取り
-     * @param transactionManager トランザクションの管理
-     */
+    /** 作る。 */
     public RoleGroupDeletionGuard(RoleAssignmentRepository assignments, PlatformTransactionManager transactionManager) {
         this.assignments = assignments;
         this.readOnly = new TransactionTemplate(transactionManager);

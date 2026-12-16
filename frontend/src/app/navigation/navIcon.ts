@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務の項目のアイコンを決める純粋な関数（Intent 261102-timezone-ui-polish の U5、functional-spec.md の D10・D13・D29）。
+// 業務の項目のアイコンを決める純粋な関数。
 // - サイドバーの業務の項目とホームの業務のカードが、この 1 つの関数を使う（同じ規則・同じ値）。
 // - 順: 1) icon が許す一覧にあり list でなければその名前、2) tableKind が TABLE なら table・VIEW なら view（子を持っていても
 //   種類を先にする）、3) 移れない項目は folder、4) 移れる項目で種類が分からなければ list。
@@ -36,12 +36,7 @@ export interface ItemIconInput {
 /** 指定なしを表す既定のアイコン（D13） */
 const UNSPECIFIED_ICON: IconName = 'list'
 
-/**
- * 業務の項目のアイコンを決める（D10）。
- *
- * @param input 項目の icon・tableKind・navigable
- * @returns 許す一覧の名前
- */
+/** 業務の項目のアイコンを決める（D10）。 */
 export function resolveItemIcon(input: ItemIconInput): IconName {
   if (isAllowedIcon(input.icon) && input.icon !== UNSPECIFIED_ICON) {
     return input.icon

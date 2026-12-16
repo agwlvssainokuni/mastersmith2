@@ -159,8 +159,8 @@ class BusinessDataWriteTimeoutIT extends AbstractBusinessDataTimeoutIT {
      * 送らないため、確定は INSERT の次のまとまりで止める（{@link StallingRelay#armAfter(String)}）。MySQL は既定で TLS のため、手元の
      * 確かめ（DB の general_log と中継のまとまりの大きさ）で、1回の作成が「分離の水準の読み・READ COMMITTED・autocommit=0・SAVEPOINT・
      * INSERT・COMMIT・autocommit=1・REPEATABLE READ」の8つの 40 バイト以上のまとまりになると分かった（Connector/J 9.7）。書き込みの文は
-     * 4つ、確定と違反の後の戻しは5つを通した次で止める（U2 の generation-notes.md）。止めた位置は {@link StallingRelay#stallReport()} を
-     * 表明の説明に残す（U1 のレビューの R-05）。どの応答とログにも、接続先・ユーザー名・パスワード・例外の文・入れた値が無い。時間は
+     * 4つ、確定と違反の後の戻しは5つを通した次で止める。止めた位置は {@link StallingRelay#stallReport()} を
+     * 表明の説明に残す。どの応答とログにも、接続先・ユーザー名・パスワード・例外の文・入れた値が無い。時間は
      * 上限の側だけを見る（実測の時間は generation-notes.md に DB ごとに記録する。NFR 設計のレビューの R-07）。
      */
     @Nested

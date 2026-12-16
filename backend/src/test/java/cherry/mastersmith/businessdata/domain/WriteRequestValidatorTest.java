@@ -404,7 +404,7 @@ class WriteRequestValidatorTest {
                 .containsExactly(new BusinessDataFieldError("k", BusinessDataFieldErrorReason.INVALID_VALUE));
     }
 
-    // ── 作成の必須の参照項目の空の誤りの保留（Intent 261029-reference-lookup-cleanup の U2、BR3.6） ──
+    // ── 作成の必須の参照項目の空の誤りの保留 ──
 
     private static WriteValidation createHeld(Map<String, String> values, Set<String> held, Set<String> dropped) {
         return WriteRequestValidator.validate(

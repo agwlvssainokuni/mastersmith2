@@ -19,10 +19,7 @@ import java.util.List;
 
 /**
  * LOOKUP のピッカーの情報（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の PickerInfo）。参照先のスキーマ名・
- * テーブル名を持たない（BR3.6）。
- *
- * @param searchFields 使える検索の条件（1件以上。DSL の並び。BR3.2・BR5.1）
- * @param listColumns 一覧の列（1件以上。{@code order} の順。主権限が NONE のカラムを含めない。BR3.5・BR5.1）
+ * テーブル名を持たない。
  */
 public record PickerInfo(List<PickerSearchField> searchFields, List<PickerListColumn> listColumns) {
 

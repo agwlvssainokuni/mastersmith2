@@ -47,10 +47,6 @@ public final class CommittableWrite implements AutoCloseable {
     /**
      * 別の接続で書き込みを行い、確定させずに持つ。
      *
-     * @param url 接続の URL（{@code TestDatabase.url(dir)} の値）
-     * @param sql 書き込みの文（引数は {@code ?}）
-     * @param parameters 引数
-     * @return 持つ手伝い
      * @throws SQLException 接続か書き込みに失敗したとき
      */
     public static CommittableWrite hold(String url, String sql, Object... parameters) throws SQLException {

@@ -34,7 +34,7 @@ import org.slf4j.spi.LoggingEventBuilder;
  *
  * <p>出すのは、例外のクラス名・SQLState・版の番号・設定の名前・対応する種類の名前だけ。接続先・利用者名・パスワード・ホスト・ポート・
  * 例外の文は、どのキーにも入れない。例外の文を読むのは、版の番号の数字を取り出す 1 か所（{@link #versionOf}）だけで、数字以外の
- * 文は出力に入れない（BR5.2・BR5.3）。
+ * 文は出力に入れない。
  */
 public final class StartupFailureReporter {
 
@@ -65,9 +65,6 @@ public final class StartupFailureReporter {
     /**
      * 例外の連なりから、失敗の区分を決める。分類の順: 接続の失敗 → 移行の文の失敗（版の番号つき）→ 待ちの上限（SQLState 55P03。
      * 版の番号なし）→ 検証の失敗 → それ以外。
-     *
-     * @param failure 失敗の例外
-     * @return 報告
      */
     public static StartupFailureReport classify(Throwable failure) {
         List<Throwable> chain = chainOf(failure);
@@ -106,12 +103,7 @@ public final class StartupFailureReporter {
         return report(StartupFailureKind.UNKNOWN, types, firstSqlState, null);
     }
 
-    /**
-     * 接続先の種類の判断が成り立たなかった（空・対応しない）ときの報告。
-     *
-     * @param resolution 判断の結果（{@link InternalDbUrlResolution.Supported} は渡さない）
-     * @return 報告（直す設定の名前と対応する種類の名前を持つ）
-     */
+    /** 接続先の種類の判断が成り立たなかった（空・対応しない）ときの報告。 */
     public static StartupFailureReport forResolution(InternalDbUrlResolution resolution) {
         StartupFailureKind kind = resolution instanceof InternalDbUrlResolution.Empty
                 ? StartupFailureKind.EMPTY_URL
@@ -121,11 +113,7 @@ public final class StartupFailureReporter {
         return new StartupFailureReport(kind, List.of(), null, null, InternalDbSettings.URL_PROPERTY, supported);
     }
 
-    /**
-     * 失敗の報告を ERROR 1 件で記録する（キーと値で渡す。文字列を連結しない）。
-     *
-     * @param report 報告
-     */
+    /** 失敗の報告を ERROR 1 件で記録する（キーと値で渡す。文字列を連結しない）。 */
     public static void log(StartupFailureReport report) {
         LoggingEventBuilder builder =
                 LOGGER.atError().addKeyValue("failureKind", report.failureKind().name());

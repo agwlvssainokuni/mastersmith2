@@ -23,14 +23,7 @@ import java.util.Objects;
  * 登録の完了の要求のリンクを拒否したことの出来事（アプリの中の知らせ、保存しない。契約 C8 の REGISTRATION_FAILED、BR8.3）。
  *
  * <p>トランザクションが巻き戻った後（または何も書かなかった後）に要求の中で知らせ、AuditLog がその場で結果 FAILURE と理由で1件追記する。
- * リンクの確かめ（verify）の失敗と入力の誤りでは出さない。トークン・ハッシュ・URL・パスワード・メールアドレスを持たない（BR8.6）。
- *
- * @param invitationId 招待の ID（トークンから招待が見つかったときだけ。見つからないときは null）
- * @param reason 拒否の理由（BR7.6）
- * @param occurredAt 出来事が起きた日時（注入できる時計の値）
- * @param sourceIp 接続元IP
- * @param userAgent User-Agent（512 文字で切った値。無ければ null）
- * @param traceId トレースID（無ければ null）
+ * リンクの確かめ（verify）の失敗と入力の誤りでは出さない。トークン・ハッシュ・URL・パスワード・メールアドレスを持たない。
  */
 public record RegistrationFailedEvent(
         Long invitationId,
@@ -53,15 +46,7 @@ public record RegistrationFailedEvent(
         }
     }
 
-    /**
-     * 出来事を作る。
-     *
-     * @param invitationId 招待の ID（見つからないときは null）
-     * @param reason 拒否の理由
-     * @param occurredAt 出来事が起きた日時
-     * @param origin 要求の送り手の情報
-     * @return 出来事
-     */
+    /** 出来事を作る。 */
     public static RegistrationFailedEvent of(
             Long invitationId, LinkRejection reason, Instant occurredAt, RequestOrigin origin) {
         return new RegistrationFailedEvent(

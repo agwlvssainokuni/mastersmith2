@@ -22,15 +22,6 @@ import java.time.Instant;
  *
  * <p>U2 のトランザクションの中で {@code ApplicationEventPublisher} で知らせる。受け取り側は
  * {@code @TransactionalEventListener(phase = AFTER_COMMIT)} で確定の後に同じスレッドで記録する（取り消されたら記録しない）。
- *
- * @param eventType 種類
- * @param occurredAt 日時
- * @param enteredEmail 入力されたメールアドレス（前後の空白を除き小文字にそろえた値）
- * @param userId 利用者ID（分からなければ null）
- * @param failureReason 失敗の理由（失敗のときだけ）
- * @param sourceIp 接続元IP
- * @param userAgent User-Agent（512 文字で切ったもの）
- * @param traceId トレースID（無ければ null）
  */
 public record AuthenticationEvent(
         AuthenticationEventType eventType,
@@ -42,17 +33,7 @@ public record AuthenticationEvent(
         String userAgent,
         String traceId) {
 
-    /**
-     * 送り手の情報を使って出来事を作る。
-     *
-     * @param eventType 種類
-     * @param occurredAt 日時
-     * @param enteredEmail 入力されたメールアドレス
-     * @param userId 利用者ID（分からなければ null）
-     * @param failureReason 失敗の理由（失敗のときだけ）
-     * @param client 送り手の情報
-     * @return 出来事
-     */
+    /** 送り手の情報を使って出来事を作る。 */
     public static AuthenticationEvent of(
             AuthenticationEventType eventType,
             Instant occurredAt,

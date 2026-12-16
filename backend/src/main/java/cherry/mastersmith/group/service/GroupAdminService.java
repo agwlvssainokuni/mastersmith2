@@ -55,17 +55,17 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p>このクラスには {@code @Transactional} を付けず、トランザクションを {@link TransactionTemplate} で作る（{@code UserAdminService}
  * と同じ形）。変える操作は、store を呼ぶ1つ目のトランザクションを {@link GroupStoreTransactions} で組み、入力の判定 → グループの行の
- * 排他 → 待ち合わせの口 → 業務の判定 → 書き込みと flush → 成功の出来事の順に進む（BR5.1）。排他の前に書き込みは無い。
+ * 排他 → 待ち合わせの口 → 業務の判定 → 書き込みと flush → 成功の出来事の順に進む。排他の前に書き込みは無い。
  *
  * <ul>
- *   <li>成功の出来事は1つ目のトランザクションの中で出し、確定の後に {@code audit} が記録する（BR8.1）
+ *   <li>成功の出来事は1つ目のトランザクションの中で出し、確定の後に {@code audit} が記録する
  *   <li>業務の拒否（書き込みの前の判定と、違反の読み替え）は、1つ目を巻き戻した後に、2つ目の {@link TransactionTemplate}（書き込み
  *       なし）で失敗の出来事だけを出す（BR5.7・BR8.2、{@code reliability-design.md} 2.3）
- *   <li>待ちの上限切れ（{@code GROUP_BUSY}）・入力の誤り・読み取りは出来事を出さない（BR5.2・BR8.3）
+ *   <li>待ちの上限切れ（{@code GROUP_BUSY}）・入力の誤り・読み取りは出来事を出さない
  * </ul>
  *
  * <p>入れ子の REQUIRES_NEW は使わない。一覧と詳細は読み取りだけの1つのトランザクションで読む。個人に関する値は伏せる型のまま受け渡し、
- * 業務のログは出さない（上限切れの WARN は store が出す）。操作した人の管理者の印は、要求の入口の決まりだけで確かめる（BR5.6）。
+ * 業務のログは出さない（上限切れの WARN は store が出す）。操作した人の管理者の印は、要求の入口の決まりだけで確かめる。
  */
 @Service
 public class GroupAdminService {
@@ -90,19 +90,7 @@ public class GroupAdminService {
 
     private final TransactionTemplate readOnly;
 
-    /**
-     * 作る。
-     *
-     * @param transactions store を呼ぶ1つ目のトランザクションの入口
-     * @param groups グループの表の読み取り
-     * @param members メンバーの表の読み取り
-     * @param userAccounts UserAccount の口（利用者の有無とまとめて読む口）
-     * @param deletionGuard role が実装する問う口
-     * @param barrier 待ち合わせの口
-     * @param eventPublisher 監査の出来事の知らせ
-     * @param clock 時計
-     * @param transactionManager トランザクションの管理
-     */
+    /** 作る。 */
     public GroupAdminService(
             GroupStoreTransactions transactions,
             GroupRepository groups,
@@ -126,14 +114,7 @@ public class GroupAdminService {
         this.readOnly.setReadOnly(true);
     }
 
-    /**
-     * グループを作る（FS の 2.1、BR1.1〜BR1.4・BR5.2・BR5.5・BR5.7）。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID（認証の主体から読んだ値）
-     * @param origin 要求の送り手の情報
-     * @param rawName 要求の名前（正規化の前の値）
-     * @return 結果
-     */
+    /** グループを作る（FS の 2.1、BR1.1〜BR1.4・BR5.2・BR5.5・BR5.7）。 */
     public GroupCreateResult create(long actorUserId, RequestOrigin origin, String rawName) {
         Objects.requireNonNull(origin, "origin");
         if (!(GroupName.parse(rawName) instanceof GroupNameValidation.Valid(GroupName name))) {
@@ -180,15 +161,7 @@ public class GroupAdminService {
         };
     }
 
-    /**
-     * グループの名前を変える（FS の 2.2、BR1.4・BR1.5・BR5.1・BR5.2・BR5.5・BR5.7）。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param groupId グループの ID（要求の値のまま）
-     * @param rawName 要求の名前（正規化の前の値）
-     * @return 結果
-     */
+    /** グループの名前を変える（FS の 2.2、BR1.4・BR1.5・BR5.1・BR5.2・BR5.5・BR5.7）。 */
     public GroupChangeResult rename(long actorUserId, RequestOrigin origin, long groupId, String rawName) {
         Objects.requireNonNull(origin, "origin");
         if (!(GroupName.parse(rawName) instanceof GroupNameValidation.Valid(GroupName name))) {
@@ -216,14 +189,7 @@ public class GroupAdminService {
         return changeResult(step, operation, actorUserId, groupId, null, origin);
     }
 
-    /**
-     * グループを消す（FS の 2.3、BR4.1〜BR4.4・BR5.1・BR5.4・BR5.7）。メンバーが残っていても問う口に必ず聞く（BR4.3）。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param groupId グループの ID（要求の値のまま）
-     * @return 結果
-     */
+    /** グループを消す（FS の 2.3、BR4.1〜BR4.4・BR5.1・BR5.4・BR5.7）。メンバーが残っていても問う口に必ず聞く（BR4.3）。 */
     public GroupChangeResult delete(long actorUserId, RequestOrigin origin, long groupId) {
         Objects.requireNonNull(origin, "origin");
         GroupOperation operation = GroupOperation.DELETE;
@@ -249,13 +215,7 @@ public class GroupAdminService {
 
     /**
      * メンバーを足す（FS の 2.4、BR3.1〜BR3.3・BR3.5・BR5.1・BR5.4・BR5.5・BR5.7）。判定の順はグループの有無 → 利用者の有無 →
-     * すでにメンバーか（BR3.5）。停止中の利用者も足せる（BR3.2）。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param groupId グループの ID（要求の値のまま）
-     * @param userId 足す利用者 ID（要求の値のまま）
-     * @return 結果
+     * すでにメンバーか。停止中の利用者も足せる。
      */
     public GroupChangeResult addMember(long actorUserId, RequestOrigin origin, long groupId, long userId) {
         Objects.requireNonNull(origin, "origin");
@@ -280,15 +240,7 @@ public class GroupAdminService {
         return changeResult(step, operation, actorUserId, groupId, userId, origin);
     }
 
-    /**
-     * メンバーを外す（FS の 2.5、BR3.4〜BR3.6・BR5.1）。メンバーでなければ（存在しない利用者を含む）変えるものが無い。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param groupId グループの ID（要求の値のまま）
-     * @param userId 外す利用者 ID（要求の値のまま）
-     * @return 結果
-     */
+    /** メンバーを外す（FS の 2.5、BR3.4〜BR3.6・BR5.1）。メンバーでなければ（存在しない利用者を含む）変えるものが無い。 */
     public GroupChangeResult removeMember(long actorUserId, RequestOrigin origin, long groupId, long userId) {
         Objects.requireNonNull(origin, "origin");
         GroupOperation operation = GroupOperation.REMOVE_MEMBER;
@@ -311,9 +263,6 @@ public class GroupAdminService {
     /**
      * グループの一覧の1ページを読む（FS の 2.6、BR7.1〜BR7.3）。全体の件数・ページの行・メンバーの数・ロールの数を読み取りだけの1つの
      * トランザクションで読む。監査の出来事は出さない。
-     *
-     * @param rawPage 要求の page（無ければ null）
-     * @return 結果
      */
     public GroupListResult list(String rawPage) {
         OptionalInt parsed = Paging.parsePage(rawPage);
@@ -328,9 +277,6 @@ public class GroupAdminService {
     /**
      * グループの詳細を読む（FS の 2.7、BR7.4・BR9.1）。メンバーは足した順に全件で、氏名・メールアドレス・停止を {@code user} の口で
      * まとめて読む。監査の出来事は出さない。
-     *
-     * @param groupId グループの ID（要求の値のまま）
-     * @return 結果
      */
     public GroupDetailResult detail(long groupId) {
         return Objects.requireNonNull(readOnly.execute(status -> readDetail(groupId)), "result");

@@ -21,12 +21,7 @@ import java.util.Objects;
 /** DSL の読み込みの結果（契約 C4 の {@code DslReadResult}）。検証を通った（{@link Valid}）か、通らなかった（{@link Invalid}）か。 */
 public sealed interface DslReadResult {
 
-    /**
-     * 検証を通った。
-     *
-     * @param model モデル
-     * @param dslHash 本文のバイト列の識別（モデルの識別と同じ）
-     */
+    /** 検証を通った。 */
     record Valid(DslModel model, String dslHash) implements DslReadResult {
 
         /** モデルと識別が必須で、互いに合っていることを確かめる。 */
@@ -39,11 +34,7 @@ public sealed interface DslReadResult {
         }
     }
 
-    /**
-     * 検証を通らなかった。
-     *
-     * @param errors 誤りの一覧（1件以上。件数の上限を設けない。絞るのは U4）
-     */
+    /** 検証を通らなかった。 */
     record Invalid(List<DslError> errors) implements DslReadResult {
 
         /** 誤りが1件以上あることを確かめ、変更できない一覧にする。 */
@@ -55,22 +46,12 @@ public sealed interface DslReadResult {
         }
     }
 
-    /**
-     * 検証を通った結果を作る。
-     *
-     * @param model モデル
-     * @return 検証を通った結果
-     */
+    /** 検証を通った結果を作る。 */
     static DslReadResult valid(DslModel model) {
         return new Valid(model, model.dslHash());
     }
 
-    /**
-     * 検証を通らなかった結果を作る。
-     *
-     * @param errors 誤りの一覧
-     * @return 検証を通らなかった結果
-     */
+    /** 検証を通らなかった結果を作る。 */
     static DslReadResult invalid(List<DslError> errors) {
         return new Invalid(errors);
     }

@@ -42,8 +42,8 @@ import org.springframework.web.bind.annotation.RestController;
  *   <li>{@code POST /api/registration/complete}: 204。入力の誤りは 400 VALIDATION_FAILED（{@code fieldErrors}）
  * </ul>
  *
- * <p>リンクの拒否は理由によらず1つの経路（{@code REGISTRATION_LINK_INVALID}、追加の項目なし）で応答を作る（BR7.5、NFR3.1）。トークンは
- * 要求の本文の {@code token} だけで受け取る（BR3.5）。自動ではログインしない（トークンを発行しない）。
+ * <p>リンクの拒否は理由によらず1つの経路（{@code REGISTRATION_LINK_INVALID}、追加の項目なし）で応答を作る。トークンは
+ * 要求の本文の {@code token} だけで受け取る。自動ではログインしない（トークンを発行しない）。
  */
 @RestController
 @ApiAccess(ApiAccessLevel.PUBLIC)
@@ -63,23 +63,13 @@ public class RegistrationController {
 
     private final RequestContextResolver context;
 
-    /**
-     * 作る。
-     *
-     * @param service 登録の完了の業務処理
-     * @param context 要求の文脈の読み取り（送り手の情報）
-     */
+    /** 作る。 */
     public RegistrationController(RegistrationService service, RequestContextResolver context) {
         this.service = service;
         this.context = context;
     }
 
-    /**
-     * リンクを確かめる（招待を消費しない。監査しない）。
-     *
-     * @param body トークン
-     * @return 招待のメールアドレスと言語
-     */
+    /** リンクを確かめる（招待を消費しない。監査しない）。 */
     @PostMapping(
             path = "/verify",
             consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -91,13 +81,7 @@ public class RegistrationController {
         };
     }
 
-    /**
-     * 登録を完了する。
-     *
-     * @param body 入力
-     * @param request 要求（送り手の情報を監査に載せる）
-     * @return 204
-     */
+    /** 登録を完了する。 */
     @PostMapping(path = "/complete", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> complete(@RequestBody CompleteRequest body, HttpServletRequest request) {
         RegistrationCommand command = new RegistrationCommand(

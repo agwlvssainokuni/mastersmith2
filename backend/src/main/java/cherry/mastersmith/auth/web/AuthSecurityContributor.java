@@ -48,13 +48,7 @@ public class AuthSecurityContributor implements SecurityRuleContributor {
 
     private final TokenAuthenticationEntryPoint entryPoint;
 
-    /**
-     * 作る。
-     *
-     * @param accessTokenService アクセストークンの検証
-     * @param userAccountService 利用者の読み取り
-     * @param entryPoint 401 の入口の処理
-     */
+    /** 作る。 */
     public AuthSecurityContributor(
             AccessTokenService accessTokenService,
             UserAccountService userAccountService,
@@ -81,11 +75,7 @@ public class AuthSecurityContributor implements SecurityRuleContributor {
         http.exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(entryPoint));
     }
 
-    /**
-     * Authorization ヘッダーからだけトークンを取り出し、{@code /api/auth/**} では取り出さない。
-     *
-     * @return トークンの取り出し
-     */
+    /** Authorization ヘッダーからだけトークンを取り出し、{@code /api/auth/**} では取り出さない。 */
     static BearerTokenResolver bearerTokenResolver() {
         DefaultBearerTokenResolver header = new DefaultBearerTokenResolver();
         header.setAllowFormEncodedBodyParameter(false);

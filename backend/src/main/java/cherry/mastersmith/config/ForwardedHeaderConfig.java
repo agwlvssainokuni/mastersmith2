@@ -23,7 +23,7 @@ import org.springframework.core.Ordered;
 import org.springframework.web.filter.ForwardedHeaderFilter;
 
 /**
- * 転送元のヘッダー（X-Forwarded-*）の扱い（BR5.10、NFR3.8）。
+ * 転送元のヘッダー（X-Forwarded-*）の扱い。
  *
  * <p>{@code mastersmith.web.trust-forwarded-headers=true} のときだけ、Spring の {@link ForwardedHeaderFilter} を最初に通る
  * フィルターとして登録し、要求のスキーム・Host・ポート・接続元に反映する。既定では登録せず、転送元のヘッダーは使わない。
@@ -36,11 +36,7 @@ import org.springframework.web.filter.ForwardedHeaderFilter;
 @Configuration(proxyBeanMethods = false)
 public class ForwardedHeaderConfig {
 
-    /**
-     * 転送元のヘッダーを要求に反映するフィルターを登録する。
-     *
-     * @return フィルターの登録
-     */
+    /** 転送元のヘッダーを要求に反映するフィルターを登録する。 */
     @Bean
     @ConditionalOnBooleanProperty("mastersmith.web.trust-forwarded-headers")
     public FilterRegistrationBean<ForwardedHeaderFilter> forwardedHeaderFilter() {

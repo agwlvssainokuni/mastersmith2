@@ -17,12 +17,7 @@ package cherry.mastersmith.businessdata.domain;
 
 import java.util.Objects;
 
-/**
- * REFERENCE の選択肢1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の ReferenceOption）。
- *
- * @param value 値のカラムの値（既存の型の対応で文字にしたもの。切らない。BR7.2・BR7.3）
- * @param label ラベル（一覧の上限で切ったもの。NULL・バイナリ・password は null。BR7.3〜BR7.5）
- */
+/** REFERENCE の選択肢1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の ReferenceOption）。 */
 public record ReferenceOption(String value, String label) {
 
     /** 値が必須であることを確かめる。 */

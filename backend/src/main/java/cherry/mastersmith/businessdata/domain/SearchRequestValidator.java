@@ -42,14 +42,7 @@ public final class SearchRequestValidator {
 
     private SearchRequestValidator() {}
 
-    /**
-     * 一覧と検索の本文を確かめる。
-     *
-     * @param view 判定の材料
-     * @param input 本文
-     * @param reader 型として読む口
-     * @return 確かめの結果
-     */
+    /** 一覧と検索の本文を確かめる。 */
     public static SearchValidation validateSearch(TableAccessView view, SearchInput input, ColumnValueReader reader) {
         Objects.requireNonNull(view, "view は必須です");
         Objects.requireNonNull(input, "input は必須です");
@@ -79,14 +72,7 @@ public final class SearchRequestValidator {
         return new SearchValidation.Valid(conditions, new PageRequest(page, size, sort));
     }
 
-    /**
-     * 詳細の本文の主キーを確かめる（BR6.2）。DETAIL が許されるテーブルだけで呼ぶ。
-     *
-     * @param view 判定の材料
-     * @param input 本文の主キー
-     * @param reader 型として読む口
-     * @return 確かめの結果
-     */
+    /** 詳細の本文の主キーを確かめる（BR6.2）。DETAIL が許されるテーブルだけで呼ぶ。 */
     public static KeyValidation validateKey(TableAccessView view, KeyInput input, ColumnValueReader reader) {
         Objects.requireNonNull(view, "view は必須です");
         Objects.requireNonNull(input, "input は必須です");

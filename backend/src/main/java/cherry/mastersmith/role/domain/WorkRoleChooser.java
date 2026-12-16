@@ -28,19 +28,13 @@ import java.util.OptionalLong;
  *   <li>利用者のロールが無ければ無し
  * </ul>
  *
- * <p>読み替えは保存を書き換えない（BR7.3）。この関数は値を返すだけで、保存の書き込みは切り替えの操作だけが行う。
+ * <p>読み替えは保存を書き換えない。この関数は値を返すだけで、保存の書き込みは切り替えの操作だけが行う。
  */
 public final class WorkRoleChooser {
 
     private WorkRoleChooser() {}
 
-    /**
-     * 有効な作業ロールの ID を決める。
-     *
-     * @param roleIds 利用者のロールの ID（直接 ∪ グループ経由。重なりは1つとして扱う）
-     * @param stored 保存した作業ロールの ID（無ければ空）
-     * @return 有効な作業ロールの ID（ロールが無ければ空）
-     */
+    /** 有効な作業ロールの ID を決める。 */
     public static OptionalLong choose(Collection<Long> roleIds, OptionalLong stored) {
         Objects.requireNonNull(roleIds, "roleIds");
         Objects.requireNonNull(stored, "stored");

@@ -18,8 +18,5 @@ package cherry.mastersmith.invitation.web;
 /**
  * 招待の要求（{@code POST /api/admin/invitations}、契約 C5 の InvitationRequest）。項目はすべて文字列で受け、Bean Validation の注釈を
  * 付けない（まとめて検証して項目ごとの誤りを返すため）。
- *
- * @param email 招待先のメールアドレス
- * @param language 招待の言語
  */
 public record InvitationRequest(String email, String language) {}

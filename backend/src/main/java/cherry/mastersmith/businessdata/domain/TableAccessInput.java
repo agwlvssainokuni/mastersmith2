@@ -22,22 +22,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-/**
- * 出し分けの関数（{@link TableAccessPolicy}）の入力。権限の写しとその写しの DSL、DB の種類から作る（BR2・BR3.1）。
- *
- * @param schema 照らしたスキーマ名
- * @param table 照らしたテーブルの DSL の定義
- * @param definitionId 今の定義の識別
- * @param tableMain テーブルの実効の主権限
- * @param canCreate 補助権限 CREATE
- * @param canDelete 補助権限 DELETE
- * @param columnMain カラムの名前ごとの実効の主権限（無いカラムは NONE として扱う）
- * @param kinds カラムの名前ごとの受け渡しの型（無いカラムは OTHER・完全一致に使えない として扱う）
- * @param writeConfigured 書き込みの接続の設定があるか
- * @param knownIdentifiers SQL の部品に渡す名前の一覧
- * @param referencedColumns 外部キーの参照先のテーブル（同じスキーマ）ごとの DSL のカラムの名前（U2 の違反の後の確かめに使う。無い参照先の
- *     外部キーは確かめに使わない）
- */
+/** 出し分けの関数（{@link TableAccessPolicy}）の入力。権限の写しとその写しの DSL、DB の種類から作る（BR2・BR3.1）。 */
 public record TableAccessInput(
         String schema,
         DslTable table,
@@ -66,20 +51,7 @@ public record TableAccessInput(
         referencedColumns = Map.copyOf(copied);
     }
 
-    /**
-     * 外部キーの参照先の名前を持たない入力を作る（違反の後の確かめに外部キーを使わない）。
-     *
-     * @param schema 照らしたスキーマ名
-     * @param table 照らしたテーブルの DSL の定義
-     * @param definitionId 今の定義の識別
-     * @param tableMain テーブルの実効の主権限
-     * @param canCreate 補助権限 CREATE
-     * @param canDelete 補助権限 DELETE
-     * @param columnMain カラムの名前ごとの実効の主権限
-     * @param kinds カラムの名前ごとの受け渡しの型
-     * @param writeConfigured 書き込みの接続の設定があるか
-     * @param knownIdentifiers SQL の部品に渡す名前の一覧
-     */
+    /** 外部キーの参照先の名前を持たない入力を作る（違反の後の確かめに外部キーを使わない）。 */
     public TableAccessInput(
             String schema,
             DslTable table,

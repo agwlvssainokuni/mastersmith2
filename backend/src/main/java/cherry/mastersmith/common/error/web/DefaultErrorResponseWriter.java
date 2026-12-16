@@ -33,7 +33,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter;
 
 /**
- * フィルターの段階のエラー応答を書く（BR5.1）。{@link ErrorResponseWriter} の U1 の実装。
+ * フィルターの段階のエラー応答を書く。{@link ErrorResponseWriter} の U1 の実装。
  *
  * <p>本文は {@link ErrorResponseFactory} で組み立て、Spring MVC と同じメッセージの変換器で {@code application/problem+json} に
  * 書くため、コントローラーの中の例外の変換と同じ形になる。
@@ -45,24 +45,14 @@ public class DefaultErrorResponseWriter implements ErrorResponseWriter {
 
     private final Supplier<List<HttpMessageConverter<?>>> converters;
 
-    /**
-     * Spring MVC の変換器を使う書き方を作る。
-     *
-     * @param factory ErrorResponse の組み立て
-     * @param handlerAdapter Spring MVC の要求の処理（変換器の取得に使う。遅れて取得する）
-     */
+    /** Spring MVC の変換器を使う書き方を作る。 */
     @Autowired
     public DefaultErrorResponseWriter(
             ErrorResponseFactory factory, ObjectProvider<RequestMappingHandlerAdapter> handlerAdapter) {
         this(factory, () -> handlerAdapter.getObject().getMessageConverters());
     }
 
-    /**
-     * 変換器を指定して書き方を作る（テストで使う）。
-     *
-     * @param factory ErrorResponse の組み立て
-     * @param converters メッセージの変換器
-     */
+    /** 変換器を指定して書き方を作る（テストで使う）。 */
     DefaultErrorResponseWriter(ErrorResponseFactory factory, Supplier<List<HttpMessageConverter<?>>> converters) {
         this.factory = factory;
         this.converters = converters;

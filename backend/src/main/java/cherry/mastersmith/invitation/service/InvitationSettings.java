@@ -66,9 +66,6 @@ public class InvitationSettings {
     /**
      * 設定を確かめて作る。
      *
-     * @param properties 招待の設定
-     * @param webProperties Web の設定（ベース URL）
-     * @param mailSender メールの送信（設定の有無だけを読む）
      * @throws IllegalStateException 有効期限の長さ・保存の日数が決まりに合わないとき（起動を止める）
      */
     public InvitationSettings(
@@ -101,47 +98,29 @@ public class InvitationSettings {
         return value;
     }
 
-    /**
-     * 招待の有効期限の長さを返す。
-     *
-     * @return 長さ（1 時間の整数倍）
-     */
+    /** 招待の有効期限の長さを返す。 */
     public Duration validity() {
         return validity;
     }
 
-    /**
-     * 招待メールに差し込む有効期限の時間の数を返す（符号と先頭のゼロの無い10進の文字列。BR1.6・BR4.2）。
-     *
-     * @return 時間の数（既定 {@code "24"}）
-     */
+    /** 招待メールに差し込む有効期限の時間の数を返す（符号と先頭のゼロの無い10進の文字列。BR1.6・BR4.2）。 */
     public String validityHours() {
         return Long.toString(validity.toHours());
     }
 
-    /**
-     * 終わった招待・期限切れの招待中を残す長さを返す。
-     *
-     * @return 長さ（1 日の整数倍）
-     */
+    /** 終わった招待・期限切れの招待中を残す長さを返す。 */
     public Duration retention() {
         return retention;
     }
 
-    /**
-     * 招待を使える設定かの判定を返す。
-     *
-     * @return 判定
-     */
+    /** 招待を使える設定かの判定を返す。 */
     public InvitationAvailability availability() {
         return availability;
     }
 
     /**
-     * 招待の URL をベース URL だけから組み立てる（BR3.4）。
+     * 招待の URL をベース URL だけから組み立てる。
      *
-     * @param token 招待のトークン
-     * @return 招待の URL
      * @throws IllegalStateException ベース URL に使える値が無いとき（先に {@link #availability()} で確かめる）
      */
     public RegistrationUrl registrationUrl(InvitationToken token) {

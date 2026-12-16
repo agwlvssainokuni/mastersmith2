@@ -60,11 +60,7 @@ public class TestRoleBarrier extends OperationGateBarrier<RoleOperation> impleme
     @TestConfiguration(proxyBeanMethods = false)
     public static class Config {
 
-        /**
-         * 本番の何もしない待ち合わせの口の代わりに使う。
-         *
-         * @return 待ち合わせの口
-         */
+        /** 本番の何もしない待ち合わせの口の代わりに使う。 */
         @Bean
         @Primary
         public TestRoleBarrier testRoleBarrier() {

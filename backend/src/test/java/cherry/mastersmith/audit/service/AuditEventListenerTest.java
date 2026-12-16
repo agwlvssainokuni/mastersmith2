@@ -108,11 +108,7 @@ class AuditEventListenerTest {
         return new AuditEventListener(recorder, nanoTime);
     }
 
-    /**
-     * 書き込みに 1 ミリ秒かかる受け手（DSL 以外の組が使う。もとの各クラスの準備と同じ）。
-     *
-     * @return 受け手
-     */
+    /** 書き込みに 1 ミリ秒かかる受け手（DSL 以外の組が使う。もとの各クラスの準備と同じ）。 */
     private AuditEventListener timedListener() {
         elapsedMillis(1);
         return listener();

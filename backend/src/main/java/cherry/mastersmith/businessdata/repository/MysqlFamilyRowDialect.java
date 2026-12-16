@@ -28,7 +28,7 @@ import java.time.ZoneOffset;
 import java.util.Set;
 
 /**
- * MySQL・MariaDB の行の SQL の方言（BR5.5・BR7.3・BR7.7・BR7.9）。時差つきの型（{@code timestamp}）は、接続を作るときの初期化の文
+ * MySQL・MariaDB の行の SQL の方言。時差つきの型（{@code timestamp}）は、接続を作るときの初期化の文
  * （{@code connectionInitSql} の {@code SET time_zone = '+00:00'}。読み取りのプールと書き込みのプールの両方。U2 の D5: A）の上で、UTC の
  * 時差の無い日時として読み書きする（T1）。
  */

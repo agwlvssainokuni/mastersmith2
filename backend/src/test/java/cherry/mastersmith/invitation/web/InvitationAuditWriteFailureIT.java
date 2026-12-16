@@ -53,7 +53,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 /**
- * 招待と登録の監査の書き込みの失敗の結合テスト（BR8.5、NFR9.4）。既存の {@code FailingAuditEventRepositoryConfig} の形で、5つの出来事
+ * 招待と登録の監査の書き込みの失敗の結合テスト。既存の {@code FailingAuditEventRepositoryConfig} の形で、5つの出来事
  * それぞれの記録を失敗させ、応答が変わらず、ERROR に秘密（メールアドレス・トークン）が無いことを確かめる。
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)

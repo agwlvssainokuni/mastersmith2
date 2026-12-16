@@ -27,7 +27,7 @@ import tools.jackson.databind.json.JsonMapper;
  * 標準出力に出た1行1件の JSON のログを読み、項目を取り出すためのテストの補助。
  *
  * <p>Spring Boot の {@code OutputCaptureExtension} で捕まえた出力を渡して使う。U2 以降のテストも、ログに秘密情報
- * （パスワード・トークン・署名鍵）の値が出ないことをこの補助で確かめる（NFR3.15）。
+ * （パスワード・トークン・署名鍵）の値が出ないことをこの補助で確かめる。
  */
 public final class JsonLogRecords {
 
@@ -35,12 +35,7 @@ public final class JsonLogRecords {
 
     private JsonLogRecords() {}
 
-    /**
-     * 出力を行に分け、JSON のログの1件ずつを項目の対応表にする。JSON でない行は含めない。
-     *
-     * @param output 捕まえた標準出力
-     * @return ログの各件の項目
-     */
+    /** 出力を行に分け、JSON のログの1件ずつを項目の対応表にする。JSON でない行は含めない。 */
     public static List<Map<String, Object>> parse(String output) {
         List<Map<String, Object>> records = new ArrayList<>();
         for (String line : output.split("\n", -1)) {
@@ -52,11 +47,7 @@ public final class JsonLogRecords {
         return records;
     }
 
-    /**
-     * 出力の空でない行が、すべて1行1件の JSON であることを確かめる。
-     *
-     * @param output 捕まえた標準出力
-     */
+    /** 出力の空でない行が、すべて1行1件の JSON であることを確かめる。 */
     public static void assertAllLinesAreJson(String output) {
         for (String line : output.split("\n", -1)) {
             if (line.isBlank()) {
@@ -71,12 +62,7 @@ public final class JsonLogRecords {
         }
     }
 
-    /**
-     * 指定した秘密の値が、出力のどこにも含まれないことを確かめる。
-     *
-     * @param output 捕まえた標準出力
-     * @param secrets 出てはならない値
-     */
+    /** 指定した秘密の値が、出力のどこにも含まれないことを確かめる。 */
     public static void assertContainsNoSecret(String output, String... secrets) {
         for (String secret : secrets) {
             assertThat(secret).as("秘密の値が空では確かめられない").isNotBlank();

@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 登録のテスト（BR8.1、BR8.6、BR8.7、NFR7.1）。
+// 登録のテスト。
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { baseMessageKeys } from '../../app/i18n/i18n'
 import { validateRegistrations } from '../../app/registry/validateRegistrations'

@@ -32,7 +32,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 
 /**
- * 内部DB の起動の入口の部品（{@code internaldb.platform}）の境界の構造の検査（NFR9.2・T10）。依存してよい先を JDK・Spring・Flyway・
+ * 内部DB の起動の入口の部品（{@code internaldb.platform}）の境界の構造の検査。依存してよい先を JDK・Spring・Flyway・
  * Hikari・SLF4J・{@code internaldb} の中だけに固定し、業務の機能と {@code targetdb} へ依存せず、依存もされない（Spring が自動で
  * 組み立てる分を除く）。既存の {@code ArchitectureTest} と他の機能の境界テストは変えない。
  *

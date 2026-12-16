@@ -19,11 +19,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * 詳細の本文の主キー（確かめる前。契約 C2 の {@code key}、BR6.2）。カラムごとに分けて受け、区切りの文字で連結しない。
- *
- * @param values カラムの名前と値（照らす前。値は null を許す）
- */
+/** 詳細の本文の主キー（確かめる前。契約 C2 の {@code key}、BR6.2）。カラムごとに分けて受け、区切りの文字で連結しない。 */
 public record KeyInput(Map<String, String> values) {
 
     /** 対応表を、順を保ったまま変更できないものにする。 */

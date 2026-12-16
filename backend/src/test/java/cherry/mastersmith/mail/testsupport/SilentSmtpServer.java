@@ -58,20 +58,12 @@ public final class SilentSmtpServer implements AutoCloseable {
         });
     }
 
-    /**
-     * 待ち受けている番号を返す。
-     *
-     * @return 番号
-     */
+    /** 待ち受けている番号を返す。 */
     public int port() {
         return serverSocket.getLocalPort();
     }
 
-    /**
-     * 受けた接続の数を返す。
-     *
-     * @return 接続の数
-     */
+    /** 受けた接続の数を返す。 */
     public int connections() {
         return connections.get();
     }

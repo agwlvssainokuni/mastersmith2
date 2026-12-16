@@ -41,7 +41,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * 管理者の自分自身への操作（AC2.2.12・AC2.2.13、BR6.10、計画の 8.3）の結合テスト。管理者は自分の作業ロールに無い権限を持つロールも自分に
+ * 管理者の自分自身への操作の結合テスト。管理者は自分の作業ロールに無い権限を持つロールも自分に
  * 割り当てられ、自分のロールをすべて外せる。管理の可否と最後の管理者の保護は管理者の印のままで、ロールに左右されない。
  */
 @AuthApiSpringBootTest

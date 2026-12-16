@@ -53,11 +53,7 @@ class AuditRollbackIT {
 
             private final AtomicBoolean failing = new AtomicBoolean(false);
 
-            /**
-             * 確定の直前に受け取り、指定されていれば例外を投げる。
-             *
-             * @param event 認証の出来事
-             */
+            /** 確定の直前に受け取り、指定されていれば例外を投げる。 */
             @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
             public void onEvent(AuthenticationEvent event) {
                 if (failing.get()) {
@@ -76,11 +72,7 @@ class AuditRollbackIT {
             }
         }
 
-        /**
-         * 取り消しの引き金を置く。
-         *
-         * @return 引き金
-         */
+        /** 取り消しの引き金を置く。 */
         @Bean
         public RollbackTrigger rollbackTrigger() {
             return new RollbackTrigger();

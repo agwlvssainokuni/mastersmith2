@@ -30,11 +30,7 @@ public final class CountingDslProvider implements ActiveDslModelProvider {
 
     private final DslModel model;
 
-    /**
-     * 作る。
-     *
-     * @param model 返すモデル（null は「無い」）
-     */
+    /** 作る。 */
     public CountingDslProvider(DslModel model) {
         this.model = model;
     }
@@ -45,11 +41,7 @@ public final class CountingDslProvider implements ActiveDslModelProvider {
         return ActiveDsl.of(model);
     }
 
-    /**
-     * 呼ばれた回数を返す。
-     *
-     * @return 回数
-     */
+    /** 呼ばれた回数を返す。 */
     public int calls() {
         return calls.get();
     }

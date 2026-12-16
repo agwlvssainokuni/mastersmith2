@@ -17,12 +17,7 @@ package cherry.mastersmith.group.service;
 
 import java.util.Objects;
 
-/**
- * グループの要約（契約 C4 の {@code summaries}、BR6.4）。
- *
- * @param groupId グループの ID
- * @param name 名前
- */
+/** グループの要約（契約 C4 の {@code summaries}、BR6.4）。 */
 public record GroupSummary(long groupId, String name) {
 
     /** 名前が null でないことを確かめる。 */

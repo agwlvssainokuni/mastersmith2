@@ -29,19 +29,10 @@ public sealed interface TransferApplyResult
                 TransferApplyResult.Rejected,
                 TransferApplyResult.Busy {
 
-    /**
-     * まとめて確定した（{@code ROLE_TRANSFER_APPLIED} の成功）。
-     *
-     * @param created 作ったロールの数
-     * @param replaced 置き換えたロールの数
-     */
+    /** まとめて確定した（{@code ROLE_TRANSFER_APPLIED} の成功）。 */
     record Applied(int created, int replaced) implements TransferApplyResult {}
 
-    /**
-     * 読み込みの拒否か中身の誤り（400 {@code ROLE_TRANSFER_INVALID}、監査に残さない）。
-     *
-     * @param errors 誤りの一覧
-     */
+    /** 読み込みの拒否か中身の誤り（400 {@code ROLE_TRANSFER_INVALID}、監査に残さない）。 */
     record Invalid(TransferErrors errors) implements TransferApplyResult {
 
         /** 一覧が必須であることを確かめる。 */
@@ -56,8 +47,6 @@ public sealed interface TransferApplyResult
     /**
      * 業務の拒否（{@code ROLE_TRANSFER_STALE}・{@code DSL_NOT_APPLIED}・{@code ROLE_NO_CHANGE}・{@code ROLE_NAME_DUPLICATE}。
      * 監査に FAILURE）。
-     *
-     * @param rejection 理由
      */
     record Rejected(RoleRejection rejection) implements TransferApplyResult {
 

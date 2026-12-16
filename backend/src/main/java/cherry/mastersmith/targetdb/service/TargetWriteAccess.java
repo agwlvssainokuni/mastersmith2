@@ -32,19 +32,9 @@ import java.util.function.Function;
  */
 public interface TargetWriteAccess {
 
-    /**
-     * 書き込みの接続を1本借りて処理に貸す。
-     *
-     * @param work 貸し出しの間だけ接続を使い、答えを返す処理（接続を保存しない・戻り値にしない・例外を投げない）
-     * @param <T> 処理の結果の型
-     * @return 答えに従って終えた・設定が無い・借りられない・口が受け持つ段で失敗した のどれか
-     */
+    /** 書き込みの接続を1本借りて処理に貸す。 */
     <T> TargetWriteOutcome<T> withWrite(Function<TargetWriteSession, WriteStep<T>> work);
 
-    /**
-     * 接続せずに、書き込みの設定から DB の種類を返す（書き込みの設定があるかの判定にも使う。BR1.7）。
-     *
-     * @return DB の種類（書き込みの設定が無ければ空）
-     */
+    /** 接続せずに、書き込みの設定から DB の種類を返す（書き込みの設定があるかの判定にも使う。BR1.7）。 */
     Optional<DatabaseProduct> product();
 }

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// API の失敗の振り分け（frontend-components.md の 5節、functional-spec.md の 6節）。ApiClient の ApiError のうち、
+// API の失敗の振り分け。ApiClient の ApiError のうち、
 // サーバーが応答を返したものの code を読む。形の誤り（PreferencesShapeError）と通信の失敗は undefined。
 import type { ApiResponseError } from '../../shared/api-client/apiError'
 

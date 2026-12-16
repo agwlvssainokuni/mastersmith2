@@ -19,7 +19,7 @@
 // ページは 0）。画面の文言（訳の鍵）は持たず、使う機能が自分で持つ。
 
 /**
- * 1ページの件数（BR1.1・BR2.1）。サーバーの `cherry.mastersmith.common.paging.Paging.PAGE_SIZE` と同じ値にする
+ * 1ページの件数。サーバーの `cherry.mastersmith.common.paging.Paging.PAGE_SIZE` と同じ値にする
  * （変えるときは両方を同じ変更で直す）。
  */
 export const PAGE_SIZE = 20
@@ -38,12 +38,7 @@ export function pageCount(total: number): number {
   return total <= 0 ? 0 : Math.ceil(total / PAGE_SIZE)
 }
 
-/**
- * そのページの件数の範囲（BR2.2）。例: 2ページ目・全 43 件なら 21〜40 件目、3ページ目なら 41〜43 件目。
- *
- * @param page ページ（1 から）
- * @param total 全件数
- */
+/** そのページの件数の範囲（BR2.2）。例: 2ページ目・全 43 件なら 21〜40 件目、3ページ目なら 41〜43 件目。 */
 export function pageRange(page: number, total: number): PageRange {
   if (total <= 0) {
     return { from: 0, to: 0 }
@@ -53,13 +48,9 @@ export function pageRange(page: number, total: number): PageRange {
 }
 
 /**
- * ページの補正（BR2.3）。応答の行が空で全件数が 1 以上のとき（ほかの操作で今のページが最後を超えた）は、
+ * ページの補正。応答の行が空で全件数が 1 以上のとき（ほかの操作で今のページが最後を超えた）は、
  * 最後のページを返す。補正しないとき（行がある・全件数が 0・すでに最後のページを読んだ）は undefined。
  * すでに最後のページを読んで行が空だったときに同じページを読み続けないよう、今のページと同じなら補正しない。
- *
- * @param page 読んだページ
- * @param total 応答の全件数
- * @param itemCount 応答の行の数
  */
 export function correctedPage(page: number, total: number, itemCount: number): number | undefined {
   if (itemCount > 0 || total <= 0) {
@@ -70,12 +61,8 @@ export function correctedPage(page: number, total: number, itemCount: number): n
 }
 
 /**
- * ページ送りで押したボタンが、読んだ先のページで押せなくなるか（BR2.4）。押せなくなるときは、フォーカスを一覧の見出しへ
+ * ページ送りで押したボタンが、読んだ先のページで押せなくなるか。押せなくなるときは、フォーカスを一覧の見出しへ
  * 移す。「前へ」は1ページ目、「次へ」は最後のページに着いたとき押せなくなる。
- *
- * @param direction 押したボタン
- * @param page 読んだ先のページ
- * @param total 全件数
  */
 export function pagerButtonDisabledAfter(
   direction: PagerDirection,

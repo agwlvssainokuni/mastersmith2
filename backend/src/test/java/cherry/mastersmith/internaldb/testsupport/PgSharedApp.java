@@ -26,11 +26,7 @@ public final class PgSharedApp {
 
     private PgSharedApp() {}
 
-    /**
-     * 共有のアプリを返す（まだなら起動し、起動の時間を 1 行で出す）。
-     *
-     * @return 共有のアプリ（呼び出し側が閉じない）
-     */
+    /** 共有のアプリを返す（まだなら起動し、起動の時間を 1 行で出す）。 */
     public static synchronized PgApp get() {
         if (app == null) {
             PgApp started = PgApp.start();

@@ -26,7 +26,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * 利用者（表 {@code users}）。パスワードはハッシュ（bcrypt の形式）だけを持つ（BR1.5）。
+ * 利用者（表 {@code users}）。パスワードはハッシュ（bcrypt の形式）だけを持つ。
  *
  * <p>パスワードのハッシュは {@code user} パッケージの中だけで読み、外へ出さない（ADR-001）。ほかの機能には
  * {@code user.service} の利用者の要約を渡す。文字列化は既定のまま（中身を出さない）。
@@ -35,7 +35,7 @@ import java.util.Objects;
  * 書き換える更新の問い合わせ（{@code user.repository}）で行う（全列を書いて相手の列を古い値で上書きしないため。BR3.4）。
  *
  * <p>停止の状態（V9、Intent 260930-user-admin の U1）を持つ。作るときは停止していない（false）。外から書き換えるメソッドは持たず、
- * 書き換えは {@code user.repository} の停止の列だけの更新の問い合わせで行う（NFR1.4）。
+ * 書き換えは {@code user.repository} の停止の列だけの更新の問い合わせで行う。
  */
 @Entity
 @Table(name = "users")
@@ -83,15 +83,7 @@ public class User {
     /** JPA が使う。 */
     protected User() {}
 
-    /**
-     * 新しい利用者を作る。
-     *
-     * @param email メールアドレス（小文字にそろえた値）
-     * @param passwordHash パスワードのハッシュ
-     * @param adminFlag 管理者か
-     * @param createdAt 作成の日時
-     * @param preferences 氏名と表示の設定
-     */
+    /** 新しい利用者を作る。 */
     public User(String email, String passwordHash, boolean adminFlag, Instant createdAt, Preferences preferences) {
         this.email = Objects.requireNonNull(email, "email");
         this.passwordHash = Objects.requireNonNull(passwordHash, "passwordHash");
@@ -105,110 +97,62 @@ public class User {
         this.suspended = false;
     }
 
-    /**
-     * 利用者IDを返す。
-     *
-     * @return 利用者ID（保存前は null）
-     */
+    /** 利用者IDを返す。 */
     public Long getUserId() {
         return userId;
     }
 
-    /**
-     * メールアドレスを返す。
-     *
-     * @return メールアドレス（小文字にそろえた値）
-     */
+    /** メールアドレスを返す。 */
     public String getEmail() {
         return email;
     }
 
-    /**
-     * パスワードのハッシュを返す。{@code user} パッケージの中だけで使う（構造の検査で確かめる）。
-     *
-     * @return パスワードのハッシュ
-     */
+    /** パスワードのハッシュを返す。{@code user} パッケージの中だけで使う（構造の検査で確かめる）。 */
     public String getPasswordHash() {
         return passwordHash;
     }
 
-    /**
-     * 管理者かを返す。
-     *
-     * @return 管理者なら true
-     */
+    /** 管理者かを返す。 */
     public boolean isAdminFlag() {
         return adminFlag;
     }
 
-    /**
-     * 作成の日時を返す。
-     *
-     * @return 作成の日時
-     */
+    /** 作成の日時を返す。 */
     public Instant getCreatedAt() {
         return createdAt;
     }
 
-    /**
-     * 氏名を返す。
-     *
-     * @return 氏名（前後の空白を除いた値）
-     */
+    /** 氏名を返す。 */
     public String getDisplayName() {
         return displayName;
     }
 
-    /**
-     * 言語を返す。
-     *
-     * @return 言語
-     */
+    /** 言語を返す。 */
     public Language getLanguage() {
         return language;
     }
 
-    /**
-     * テーマを返す。
-     *
-     * @return テーマ
-     */
+    /** テーマを返す。 */
     public Theme getTheme() {
         return theme;
     }
 
-    /**
-     * 文字の大きさを返す。
-     *
-     * @return 文字の大きさ
-     */
+    /** 文字の大きさを返す。 */
     public FontSize getFontSize() {
         return fontSize;
     }
 
-    /**
-     * 利用停止中かを返す。書き換えは {@code user.repository} の停止の列だけの更新の問い合わせで行う。
-     *
-     * @return 利用停止中なら true
-     */
+    /** 利用停止中かを返す。書き換えは {@code user.repository} の停止の列だけの更新の問い合わせで行う。 */
     public boolean isSuspended() {
         return suspended;
     }
 
-    /**
-     * 表示のタイムゾーンの名前を返す。
-     *
-     * @return 名前（未設定は null。「ブラウザに合わせる」）
-     */
+    /** 表示のタイムゾーンの名前を返す。 */
     public String getDisplayTimeZone() {
         return displayTimeZone;
     }
 
-    /**
-     * 氏名と表示の設定の4つの組を返す。
-     *
-     * @return 4つの組
-     */
+    /** 氏名と表示の設定の4つの組を返す。 */
     public Preferences getPreferences() {
         return new Preferences(displayName, language, theme, fontSize);
     }

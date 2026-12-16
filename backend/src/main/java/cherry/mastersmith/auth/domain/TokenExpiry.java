@@ -22,13 +22,7 @@ public final class TokenExpiry {
 
     private TokenExpiry() {}
 
-    /**
-     * 現在時刻が有効期限より前のときだけ有効とする（期限ちょうどは無効）。
-     *
-     * @param now 現在時刻
-     * @param expiresAt 有効期限
-     * @return 有効なら true
-     */
+    /** 現在時刻が有効期限より前のときだけ有効とする（期限ちょうどは無効）。 */
     public static boolean isValid(Instant now, Instant expiresAt) {
         return now.isBefore(expiresAt);
     }

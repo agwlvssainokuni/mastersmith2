@@ -21,12 +21,7 @@ import java.util.Objects;
 /** 一覧と検索の本文の確かめの結果（BR1.6・BR4・BR5.1・BR5.2）。 */
 public sealed interface SearchValidation {
 
-    /**
-     * 確かめを通った。
-     *
-     * @param conditions 型として読んだ条件（値が空の条件は含めない）
-     * @param page ページの指定
-     */
+    /** 確かめを通った。 */
     record Valid(List<SearchCondition> conditions, PageRequest page) implements SearchValidation {
 
         /** 一覧を変更できないものにする。 */
@@ -36,11 +31,7 @@ public sealed interface SearchValidation {
         }
     }
 
-    /**
-     * 誤りがある（400 {@code VALIDATION_FAILED}）。ページ・件数だけの誤りは fieldErrors を付けない（空）。
-     *
-     * @param errors カラムに関わる誤り（要求の順）
-     */
+    /** 誤りがある（400 {@code VALIDATION_FAILED}）。ページ・件数だけの誤りは fieldErrors を付けない（空）。 */
     record Invalid(List<BusinessDataFieldError> errors) implements SearchValidation {
 
         /** 一覧を変更できないものにする。 */

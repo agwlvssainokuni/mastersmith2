@@ -39,37 +39,17 @@ public final class MeApi {
 
     private final HttpTestClient client;
 
-    /**
-     * 作る。
-     *
-     * @param port アプリの待ち受けの番号
-     */
+    /** 作る。 */
     public MeApi(int port) {
         this.client = new HttpTestClient(port);
     }
 
-    /**
-     * プリファレンスを読む。
-     *
-     * @param accessToken アクセストークン（無ければ null）
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** プリファレンスを読む。 */
     public HttpResponse<String> getPreferences(String accessToken, String... headers) {
         return client.send(builder(PREFERENCES, accessToken, headers).GET().build());
     }
 
-    /**
-     * プリファレンスを保存する。
-     *
-     * @param accessToken アクセストークン（無ければ null）
-     * @param displayName 氏名
-     * @param language 言語
-     * @param theme テーマ
-     * @param fontSize 文字の大きさ
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** プリファレンスを保存する。 */
     public HttpResponse<String> putPreferences(
             String accessToken, String displayName, String language, String theme, String fontSize, String... headers) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -80,18 +60,7 @@ public final class MeApi {
         return putPreferencesRaw(accessToken, MAPPER.writeValueAsString(body), headers);
     }
 
-    /**
-     * プリファレンスを保存する（表示のタイムゾーンの項目つき。Intent 261102-timezone-ui-polish の U2）。
-     *
-     * @param accessToken アクセストークン（無ければ null）
-     * @param displayName 氏名
-     * @param language 言語
-     * @param theme テーマ
-     * @param fontSize 文字の大きさ
-     * @param displayTimeZone 表示のタイムゾーン（本文の値そのまま。null は明示の null、文字列でない型も渡せる）
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** プリファレンスを保存する（表示のタイムゾーンの項目つき。Intent 261102-timezone-ui-polish の U2）。 */
     public HttpResponse<String> putPreferencesWithZone(
             String accessToken,
             String displayName,
@@ -109,14 +78,7 @@ public final class MeApi {
         return putPreferencesRaw(accessToken, MAPPER.writeValueAsString(body), headers);
     }
 
-    /**
-     * プリファレンスの保存に、本文をそのまま送る。
-     *
-     * @param accessToken アクセストークン（無ければ null）
-     * @param json 本文
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** プリファレンスの保存に、本文をそのまま送る。 */
     public HttpResponse<String> putPreferencesRaw(String accessToken, String json, String... headers) {
         return client.send(builder(PREFERENCES, accessToken, headers)
                 .header("Content-Type", "application/json")
@@ -124,16 +86,7 @@ public final class MeApi {
                 .build());
     }
 
-    /**
-     * パスワードを変える。
-     *
-     * @param accessToken アクセストークン（無ければ null）
-     * @param currentPassword 今のパスワード
-     * @param newPassword 新しいパスワード
-     * @param confirmation 確かめの値
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** パスワードを変える。 */
     public HttpResponse<String> changePassword(
             String accessToken, String currentPassword, String newPassword, String confirmation, String... headers) {
         Map<String, Object> body = new LinkedHashMap<>();

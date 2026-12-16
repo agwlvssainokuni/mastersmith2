@@ -17,14 +17,7 @@ package cherry.mastersmith.useradmin.service;
 
 import java.util.List;
 
-/**
- * 利用者の一覧の1ページ（Intent 260930-user-admin の U3、契約 C3 の AdminUserPage、BR1.1・BR1.8）。
- *
- * @param items 行（最後のページより後では空）
- * @param page 受けたページの番号
- * @param size 1ページの件数（20）
- * @param total 検索の条件に当たる全体の件数
- */
+/** 利用者の一覧の1ページ（Intent 260930-user-admin の U3、契約 C3 の AdminUserPage、BR1.1・BR1.8）。 */
 public record UserAdminPage(List<UserAdminEntry> items, int page, int size, long total) {
 
     /** 一覧を変えられない写しにする。 */

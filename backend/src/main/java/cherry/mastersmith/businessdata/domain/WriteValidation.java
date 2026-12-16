@@ -21,14 +21,7 @@ import java.util.Objects;
 /** 書き込みの要求の確かめの結果（Intent 261016-business-data-views の U2、BR2・BR3・BR4）。 */
 public sealed interface WriteValidation {
 
-    /**
-     * 確かめを通った。
-     *
-     * @param values 型つきの値（送った順。作成は送ったカラムだけ、更新は変えたカラムだけ、削除は空）
-     * @param key 型として読んだ主キー（更新・削除。作成では null）
-     * @param held 保留した誤り（作成の必須の参照項目の空の誤り。Intent 261029-reference-lookup-cleanup の U2、BR3.6。保留が無ければ
-     *     空）
-     */
+    /** 確かめを通った。 */
     record Valid(List<TypedValue> values, RowKey key, List<BusinessDataFieldError> held) implements WriteValidation {
 
         /** 一覧を変更できないものにする。 */
@@ -37,22 +30,13 @@ public sealed interface WriteValidation {
             held = held == null ? List.of() : List.copyOf(held);
         }
 
-        /**
-         * 保留した誤りの無い結果を作る。
-         *
-         * @param values 型つきの値
-         * @param key 型として読んだ主キー
-         */
+        /** 保留した誤りの無い結果を作る。 */
         public Valid(List<TypedValue> values, RowKey key) {
             this(values, key, List.of());
         }
     }
 
-    /**
-     * 誤りがある（400 {@code VALIDATION_FAILED}）。
-     *
-     * @param errors カラムに関わる誤り（カラムごとに最初の1つ）
-     */
+    /** 誤りがある（400 {@code VALIDATION_FAILED}）。 */
     record Invalid(List<BusinessDataFieldError> errors) implements WriteValidation {
 
         /** 誤りが1つ以上あり、一覧を変更できないものにする。 */

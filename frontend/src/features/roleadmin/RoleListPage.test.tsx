@@ -17,7 +17,7 @@
 // S3 ロールの一覧のテスト（useRoleList を通す。Intent 261004-role-menu の U6、functional-spec.md の 3.1・4.1・4.2・5節・
 // 8.1、D5〜D9・D29・D30、NFR2.10・NFR2.11）。groupadmin の一覧と同じ形のため、共通のテスト（describeNamedAdminListPage）に
 // ロールの違い（使用中の知らせの割り当てへのリンクを含む）を渡して流す。一覧の画面が描く名前の Modal（D7・D4、
-// NFR1.4）・削除の確かめ（D8・D4、AC1.1.7）・行の操作（D6、Intent 261016-business-data-views の U4 の D1〜D4）も、共通の
+// NFR1.4）・削除の確かめ・行の操作（D6、Intent 261016-business-data-views の U4 の D1〜D4）も、共通の
 // テスト（describeNamedAdminNameDialog・describeNamedAdminDeleteDialog・describeNamedAdminRowActions）にロールの違いを
 // 渡して流す（2巡目 段2 で、包み RoleNameDialog・DeleteConfirmDialog・RoleRowActions とそれぞれのテストのファイルを消し、
 // ここへ移した）。

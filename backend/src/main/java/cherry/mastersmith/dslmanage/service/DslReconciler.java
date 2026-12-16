@@ -40,10 +40,10 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * プレビューのモデルを対象DB の写し（U1）と照合し、食い違いを警告にする（BR2.4）。DB にも時計にも触れない純粋な関数。
+ * プレビューのモデルを対象DB の写しと照合し、食い違いを警告にする。DB にも時計にも触れない純粋な関数。
  *
  * <p>無いテーブル（{@code TABLE_MISSING}）・無いカラム（{@code COLUMN_MISSING}）・型の違い（{@code TYPE_MISMATCH}）を DSL の順に
- * 並べる。名前は大文字・小文字を区別して比べる（U1 の BR2.3）。型は、名前を大文字・小文字を区別せずに比べ、長さ・精度・桁は DSL に
+ * 並べる。名前は大文字・小文字を区別して比べる。型は、名前を大文字・小文字を区別せずに比べ、長さ・精度・桁は DSL に
  * 書かれているもの（null でないもの）だけを比べる（U3 は DSL の整数に収まらない長さを書かないため、そのときの対象DB の長さは比べない）。
  * U1 が設定なし・接続できないを返したときは、その警告を1件だけにする。どれも失敗にしない。警告には DSL の中の名前と型だけを入れ、
  * 接続先と内部の例外の文言を入れない。
@@ -84,14 +84,7 @@ public final class DslReconciler {
 
     private DslReconciler() {}
 
-    /**
-     * 照合の警告を求める。
-     *
-     * @param model プレビューのモデル
-     * @param target 対象DB の読み取りの結果（U1 の {@code readSchema(COMPARE)}）
-     * @param language 文言の表示言語
-     * @return 警告（食い違いが無ければ空）
-     */
+    /** 照合の警告を求める。 */
     public static List<Warning> reconcile(DslModel model, TargetSchemaResult target, DisplayLanguage language) {
         return switch (target) {
             case TargetSchemaResult.Success success -> compare(model, success.schema(), language);
@@ -161,13 +154,7 @@ public final class DslReconciler {
         }
     }
 
-    /**
-     * DSL の型が対象DB の型と合うかを返す。
-     *
-     * @param dsl DSL の型
-     * @param target 対象DB の型
-     * @return 合えば true
-     */
+    /** DSL の型が対象DB の型と合うかを返す。 */
     static boolean typeMatches(DbType dsl, TargetDbType target) {
         if (!dsl.name().toLowerCase(Locale.ROOT).equals(target.typeName().toLowerCase(Locale.ROOT))) {
             return false;
@@ -204,13 +191,7 @@ public final class DslReconciler {
         return name;
     }
 
-    /**
-     * 文言の {@code {0}}・{@code {1}} … を値で置き換える。
-     *
-     * @param template 文言
-     * @param args 埋める値
-     * @return 置き換えた文言
-     */
+    /** 文言の {@code {0}}・{@code {1}} … を値で置き換える。 */
     static String format(String template, String... args) {
         String result = Objects.requireNonNull(template);
         for (int i = 0; i < args.length; i++) {

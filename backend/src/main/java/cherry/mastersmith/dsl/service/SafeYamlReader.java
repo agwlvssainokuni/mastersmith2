@@ -34,12 +34,6 @@ package cherry.mastersmith.dsl.service;
  */
 public interface SafeYamlReader {
 
-    /**
-     * YAML を上限つきで安全に読む。
-     *
-     * @param yamlBytes UTF-8 の YAML の本文（文字列で受けない。{@code TraceAspect} が引数を文字列にしても中身が出ないため）
-     * @param limits 上限
-     * @return 読めた（木と位置を引く口）か、拒否した（区分と位置）か
-     */
+    /** YAML を上限つきで安全に読む。 */
     SafeYamlResult read(byte[] yamlBytes, SafeYamlLimits limits);
 }

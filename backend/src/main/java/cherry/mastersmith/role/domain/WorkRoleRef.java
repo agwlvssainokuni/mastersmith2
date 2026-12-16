@@ -17,12 +17,7 @@ package cherry.mastersmith.role.domain;
 
 import java.util.Objects;
 
-/**
- * 作業ロールの参照（契約 C5 の WorkRoleRef、{@code entities.md}）。ロールの ID と名前だけを持つ（個人に関する値を持たない）。
- *
- * @param roleId ロールの ID
- * @param name ロールの名前
- */
+/** 作業ロールの参照（契約 C5 の WorkRoleRef、{@code entities.md}）。ロールの ID と名前だけを持つ（個人に関する値を持たない）。 */
 public record WorkRoleRef(long roleId, String name) {
 
     /** 名前が null でないことを確かめる。 */

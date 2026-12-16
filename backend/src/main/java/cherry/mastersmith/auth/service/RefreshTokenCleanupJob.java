@@ -44,14 +44,7 @@ public class RefreshTokenCleanupJob {
 
     private final TransactionTemplate transaction;
 
-    /**
-     * 削除の処理を作る。
-     *
-     * @param repository リフレッシュトークンの DB アクセス
-     * @param properties 認証の設定
-     * @param clock 時計
-     * @param transactionManager トランザクションの管理
-     */
+    /** 削除の処理を作る。 */
     public RefreshTokenCleanupJob(
             RefreshTokenRepository repository,
             AuthProperties properties,
@@ -63,11 +56,7 @@ public class RefreshTokenCleanupJob {
         this.transaction = new TransactionTemplate(transactionManager);
     }
 
-    /**
-     * 設定の時刻に削除を行う。
-     *
-     * @return 消した行の数（失敗したら -1）
-     */
+    /** 設定の時刻に削除を行う。 */
     @Scheduled(cron = "${mastersmith.auth.refresh-token-cleanup.cron}")
     public int run() {
         try {

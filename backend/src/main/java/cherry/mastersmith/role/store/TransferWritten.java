@@ -15,12 +15,5 @@
  */
 package cherry.mastersmith.role.store;
 
-/**
- * 権限の YAML の適用で書いた結果の数（{@code reliability-design.md} 2.5）。
- *
- * @param created 作ったロールの数
- * @param replaced 置き換えたロールの数
- * @param settingRows 書いた設定の行の数
- * @param batches 設定の行の書き込みのバッチの数（1 バッチは {@value RoleStore#TRANSFER_BATCH_SIZE} 件まで）
- */
+/** 権限の YAML の適用で書いた結果の数（{@code reliability-design.md} 2.5）。 */
 public record TransferWritten(int created, int replaced, int settingRows, int batches) {}

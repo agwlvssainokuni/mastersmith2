@@ -41,11 +41,7 @@ import org.springframework.test.context.TestPropertySource;
 @Import(AuthApiTestConfig.class)
 public @interface AuthApiSpringBootTest {
 
-    /**
-     * 足す設定（{@link SpringBootTest#properties()}）。
-     *
-     * @return {@code key=value} の形の設定
-     */
+    /** 足す設定（{@link SpringBootTest#properties()}）。 */
     @AliasFor(annotation = InternalDbSpringBootTest.class)
     String[] properties() default {};
 }

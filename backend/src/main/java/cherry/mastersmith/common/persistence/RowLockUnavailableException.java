@@ -33,21 +33,13 @@ public class RowLockUnavailableException extends RuntimeException {
 
     private final String lockKind;
 
-    /**
-     * 例外を作る。
-     *
-     * @param lockKind 排他の種類（例 {@code LOGIN_ATTEMPT_ROW}）
-     */
+    /** 例外を作る。 */
     public RowLockUnavailableException(String lockKind) {
         super(MESSAGE, null, false, true);
         this.lockKind = lockKind;
     }
 
-    /**
-     * 排他の種類を返す。
-     *
-     * @return 排他の種類
-     */
+    /** 排他の種類を返す。 */
     public String getLockKind() {
         return lockKind;
     }

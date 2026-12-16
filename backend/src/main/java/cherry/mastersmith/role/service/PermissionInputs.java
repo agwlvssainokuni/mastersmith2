@@ -32,7 +32,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * 権限の保存と消す操作の入力の判定（BR4.1・BR4.3・BR4.4・BR4.7、BR2.3）。DB にも時計にも触れない。誤りは最初に当たった項目の名前と
+ * 権限の保存と消す操作の入力の判定。DB にも時計にも触れない。誤りは最初に当たった項目の名前と
  * 理由だけを返し、入れた値を持たない（400 {@code VALIDATION_FAILED}、監査なし）。
  *
  * <ul>
@@ -47,34 +47,14 @@ public final class PermissionInputs {
 
     private PermissionInputs() {}
 
-    /**
-     * 保存の1件の入力（要求の値のまま）。
-     *
-     * @param schemaName スキーマの名前
-     * @param tableName テーブルの名前（スキーマの対象は null）
-     * @param columnName カラムの名前（スキーマ・テーブルの対象は null）
-     * @param main 主権限の名前（null は設定なし）
-     * @param create CREATE（null は設定なし）
-     * @param delete DELETE（null は設定なし）
-     */
+    /** 保存の1件の入力（要求の値のまま）。 */
     public record EntryInput(
             String schemaName, String tableName, String columnName, String main, Boolean create, Boolean delete) {}
 
-    /**
-     * 消す操作の1件の入力（要求の値のまま）。
-     *
-     * @param schemaName スキーマの名前
-     * @param tableName テーブルの名前（スキーマの対象は null）
-     * @param columnName カラムの名前（スキーマ・テーブルの対象は null）
-     */
+    /** 消す操作の1件の入力（要求の値のまま）。 */
     public record TargetInput(String schemaName, String tableName, String columnName) {}
 
-    /**
-     * 判定した保存の要求。
-     *
-     * @param scope 範囲（スキーマかテーブルの対象）
-     * @param entries 対象ごとの要求の値（要求の順）
-     */
+    /** 判定した保存の要求。 */
     public record SaveCommand(PermissionTarget scope, Map<PermissionTarget, PermissionValues> entries) {
 
         /** 値を写して持つ。 */
@@ -84,11 +64,7 @@ public final class PermissionInputs {
         }
     }
 
-    /**
-     * 判定した消す操作の要求。
-     *
-     * @param targets 対象（要求の順、重なりなし）
-     */
+    /** 判定した消す操作の要求。 */
     public record ClearCommand(List<PermissionTarget> targets) {
 
         /** 値を写して持つ。 */
@@ -97,38 +73,17 @@ public final class PermissionInputs {
         }
     }
 
-    /**
-     * 判定の結果。
-     *
-     * @param <T> 正しいときの値の型
-     */
+    /** 判定の結果。 */
     public sealed interface Validation<T> permits Validation.Valid, Validation.Invalid {
 
-        /**
-         * 正しい。
-         *
-         * @param <T> 値の型
-         * @param value 値
-         */
+        /** 正しい。 */
         record Valid<T>(T value) implements Validation<T> {}
 
-        /**
-         * 正しくない。
-         *
-         * @param <T> 値の型
-         * @param field 項目の名前
-         * @param reason 理由
-         */
+        /** 正しくない。 */
         record Invalid<T>(String field, FieldErrorReason reason) implements Validation<T> {}
     }
 
-    /**
-     * 保存の入力を判定する。
-     *
-     * @param scope 範囲の入力（無ければ null）
-     * @param entries 対象ごとの入力（無ければ null）
-     * @return 判定の結果
-     */
+    /** 保存の入力を判定する。 */
     public static Validation<SaveCommand> save(TargetInput scope, List<EntryInput> entries) {
         if (scope == null) {
             return new Validation.Invalid<>("scope", FieldErrorReason.REQUIRED);
@@ -171,12 +126,7 @@ public final class PermissionInputs {
         return new Validation.Valid<>(new SaveCommand(scopeValue, values));
     }
 
-    /**
-     * 消す操作の入力を判定する（今の DSL との照らし合わせは業務処理が行う）。
-     *
-     * @param targets 対象の入力（無ければ null）
-     * @return 判定の結果
-     */
+    /** 消す操作の入力を判定する（今の DSL との照らし合わせは業務処理が行う）。 */
     public static Validation<ClearCommand> clear(List<TargetInput> targets) {
         if (targets == null || targets.isEmpty()) {
             return new Validation.Invalid<>("targets", FieldErrorReason.REQUIRED);

@@ -68,20 +68,12 @@ public class DslPreviewRecord {
     /** JPA が使う。 */
     protected DslPreviewRecord() {}
 
-    /**
-     * 本文を持たない参照を返す。
-     *
-     * @return 参照
-     */
+    /** 本文を持たない参照を返す。 */
     public DslPreviewRef toRef() {
         return new DslPreviewRef(previewId, dslHash, source, placedByUserId, placedAt);
     }
 
-    /**
-     * 本文と参照の組を返す（本文は写す）。
-     *
-     * @return 本文と参照
-     */
+    /** 本文と参照の組を返す（本文は写す）。 */
     public DslContent<DslPreviewRef> toContent() {
         return new DslContent<>(toRef(), yamlBytes);
     }

@@ -22,9 +22,6 @@ import java.util.Objects;
 /**
  * 招待を使える設定かの判定の結果（BR1.4、{@code entities.md} の InvitationAvailability）。起動のときに1回決まり、動いている間は
  * 変わらない。設定の値そのものは持たない。
- *
- * @param enabled 使えるなら true
- * @param unavailableReasons 使えない理由（使えるときは空。並びは BASE_URL_NOT_CONFIGURED、SMTP_NOT_CONFIGURED の順）
  */
 public record InvitationAvailability(boolean enabled, List<UnavailableReason> unavailableReasons) {
 
@@ -36,13 +33,7 @@ public record InvitationAvailability(boolean enabled, List<UnavailableReason> un
         }
     }
 
-    /**
-     * 2つの設定の有無から判定する。
-     *
-     * @param baseUrlUsable ベース URL に使える値があるなら true
-     * @param smtpConfigured メールの送信の設定があるなら true
-     * @return 判定の結果
-     */
+    /** 2つの設定の有無から判定する。 */
     public static InvitationAvailability of(boolean baseUrlUsable, boolean smtpConfigured) {
         List<UnavailableReason> reasons = new ArrayList<>();
         if (!baseUrlUsable) {

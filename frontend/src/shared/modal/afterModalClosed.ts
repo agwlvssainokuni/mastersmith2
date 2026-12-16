@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// Modal が閉じ終わった後に処理を始める口（Intent 261003-user-admin-followup の G1）。
+// Modal が閉じ終わった後に処理を始める口。
 // make-you-chic-ui の ModalStackProvider は、Modal を閉じた後の描画の効果で背景（body の直下の要素）の inert を外し、
 // 続けて開く前の要素（または finalFocusRef）へフォーカスを戻す。閉じると同時に一覧の読み直しを始めると、読み直しの後に
 // 当てたフォーカス（見出し・行）を、後から来るこの戻しが上書きしうる。そこで、背景の inert がすべて外れたことを
@@ -30,9 +30,6 @@ function backgroundInert(): boolean {
 /**
  * Modal が閉じ終わった後（背景の inert が外れ、フォーカスの戻しが済んだ後）に callback を1回呼ぶ。
  * 閉じる操作（Modal を描かなくする状態の更新）と同じ時点で呼ぶ。
- *
- * @param callback 閉じ終わった後に始める処理
- * @returns 待ちをやめる関数（画面を離れるときに呼ぶ。呼んだ後は callback を呼ばない）
  */
 export function runAfterModalClosed(callback: () => void): () => void {
   if (!backgroundInert()) {

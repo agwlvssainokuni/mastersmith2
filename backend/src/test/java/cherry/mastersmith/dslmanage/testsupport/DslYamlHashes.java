@@ -24,12 +24,7 @@ public final class DslYamlHashes {
 
     private DslYamlHashes() {}
 
-    /**
-     * SHA-256 を求める。
-     *
-     * @param bytes 本文
-     * @return 16 進数の小文字 64 文字
-     */
+    /** SHA-256 を求める。 */
     public static String sha256(byte[] bytes) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));

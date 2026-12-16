@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// DSL の管理画面を画面の骨組みに登録する（BR1.1・BR1.2・BR6.1、NFR9.1）。骨組み（src/app/）のファイルは書き換えない。
+// DSL の管理画面を画面の骨組みに登録する。骨組み（src/app/）のファイルは書き換えない。
 // サイドバーの「DSL」は管理者にだけ示す（「管理」の 200 の次）。隠すのは表示の切り替えにすぎず、判定はサーバー側で行う。
 import { lazy } from 'react'
 import type { FeatureRegistration } from '../../app/registry/types'

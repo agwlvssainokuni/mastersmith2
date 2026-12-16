@@ -19,15 +19,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * 適用の履歴の1件の参照（本文を持たない。今の状態と履歴の一覧に使う）。
- *
- * @param revisionId 版の識別
- * @param dslHash DSL の識別
- * @param source 出どころ
- * @param appliedByUserId 適用した管理者の利用者 ID
- * @param appliedAt 適用した日時（UTC）
- */
+/** 適用の履歴の1件の参照（本文を持たない。今の状態と履歴の一覧に使う）。 */
 public record DslAppliedRef(
         UUID revisionId, String dslHash, DslSource source, long appliedByUserId, Instant appliedAt) {
 

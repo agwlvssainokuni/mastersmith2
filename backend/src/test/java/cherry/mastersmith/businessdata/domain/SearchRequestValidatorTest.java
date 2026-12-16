@@ -323,7 +323,7 @@ class SearchRequestValidatorTest {
         assertThatThrownBy(
                         () -> SearchRequestValidator.validateKey(view, new KeyInput(Map.of("a", "1")), simpleReader()))
                 .isInstanceOf(IllegalStateException.class);
-        // 読み取りの理由は5つのまま（NFR4.5）。U2（Intent 261016-business-data-views の B4）は書き込みの理由をこの後ろに足した。
+        // 読み取りの理由は5つのまま。U2は書き込みの理由をこの後ろに足した。
         assertThat(EnumSet.range(BusinessDataFieldErrorReason.NOT_ALLOWED, BusinessDataFieldErrorReason.KEY_MISMATCH))
                 .containsExactly(
                         BusinessDataFieldErrorReason.NOT_ALLOWED,

@@ -18,16 +18,7 @@ package cherry.mastersmith.invitation.web;
 import cherry.mastersmith.invitation.service.InvitationPage;
 import java.util.List;
 
-/**
- * 招待の一覧の応答（契約 C5 の InvitationPage）。
- *
- * @param items 招待
- * @param page ページ
- * @param size 1ページの件数（20）
- * @param total 招待中の件数
- * @param invitationEnabled 招待を使える設定なら true
- * @param unavailableReasons 使えない理由
- */
+/** 招待の一覧の応答（契約 C5 の InvitationPage）。 */
 public record InvitationPageResponse(
         List<InvitationResponse> items,
         int page,
@@ -36,12 +27,7 @@ public record InvitationPageResponse(
         boolean invitationEnabled,
         List<String> unavailableReasons) {
 
-    /**
-     * 業務処理の1ページから作る。
-     *
-     * @param page 1ページ
-     * @return 応答
-     */
+    /** 業務処理の1ページから作る。 */
     public static InvitationPageResponse from(InvitationPage page) {
         return new InvitationPageResponse(
                 page.items().stream().map(InvitationResponse::from).toList(),

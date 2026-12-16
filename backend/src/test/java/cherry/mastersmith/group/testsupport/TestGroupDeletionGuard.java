@@ -33,12 +33,7 @@ public class TestGroupDeletionGuard implements GroupDeletionGuard {
 
     private final Map<Long, Integer> counts = new ConcurrentHashMap<>();
 
-    /**
-     * グループの割り当ての数を決める。
-     *
-     * @param groupId グループの ID
-     * @param assignedRoles 割り当ての数
-     */
+    /** グループの割り当ての数を決める。 */
     public void assign(long groupId, int assignedRoles) {
         counts.put(groupId, assignedRoles);
     }
@@ -67,11 +62,7 @@ public class TestGroupDeletionGuard implements GroupDeletionGuard {
     @TestConfiguration(proxyBeanMethods = false)
     public static class Config {
 
-        /**
-         * B3 の仮の実装の代わりに使う。
-         *
-         * @return 問う口
-         */
+        /** B3 の仮の実装の代わりに使う。 */
         @Bean
         @Primary
         public TestGroupDeletionGuard testGroupDeletionGuard() {

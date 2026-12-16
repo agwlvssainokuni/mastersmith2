@@ -17,12 +17,7 @@ package cherry.mastersmith.businessdata.domain;
 
 import java.util.Objects;
 
-/**
- * 読んだ1行（一覧の1件・詳細）。行を指す主キーの値（切らない）と、応答に出すカラムの値を持つ（BR2.2）。
- *
- * @param key 主キーのカラムと値（DETAIL が許されないテーブルでは null）
- * @param values 応答に出すカラムの値
- */
+/** 読んだ1行（一覧の1件・詳細）。行を指す主キーの値（切らない）と、応答に出すカラムの値を持つ（BR2.2）。 */
 public record RowRecord(RowValues key, RowValues values) {
 
     /** 値が必須であることを確かめる。 */

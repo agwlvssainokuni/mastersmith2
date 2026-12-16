@@ -17,7 +17,7 @@
 // 利用者の管理の画面の文言（functional-spec.md の 7節、W11、NFR8.1・NFR8.2）。鍵は `useradmin.` で始め、ja・en を対で置く。
 // make-you-chic-ui の Table の labels・Modal の closeLabel・Alert の dismissLabel・読み上げの名前の文言もここに持ち、
 // en の画面に部品の日本語の既定の文言を出さない。差し込む値（氏名・メールアドレス・検索の文字・時刻）は React の文字として
-// 描き、HTML として解釈しない（NFR3.2）。en の見出しと効き目の文は ja と同じ中身にする。
+// 描き、HTML として解釈しない。en の見出しと効き目の文は ja と同じ中身にする。
 // 言語の選択肢の名前は U4 の LANGUAGE_NAMES を使い、ここには持たない。
 import type { FeatureMessages } from '../../app/registry/types'
 

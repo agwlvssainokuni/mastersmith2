@@ -32,7 +32,7 @@ import {
 import { wireBlocked, wireLookup, wireReference } from './testing/referenceSamples'
 import { editableColumn as column } from './testing/sampleDefinition'
 
-// 変換（parseLocalDateTime）の呼び出しの回数を数える。中身は本物のまま（NFR2.1.4、performance-design.md 2.2）
+// 変換（parseLocalDateTime）の呼び出しの回数を数える。中身は本物のまま
 vi.mock('../../shared/format/timeZone', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../shared/format/timeZone')>()
   return { ...actual, parseLocalDateTime: vi.fn(actual.parseLocalDateTime) }

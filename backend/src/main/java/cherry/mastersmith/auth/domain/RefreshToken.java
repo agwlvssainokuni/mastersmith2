@@ -27,10 +27,9 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /**
- * リフレッシュトークン（表 {@code refresh_tokens}）。値は持たず、SHA-256 のハッシュ（32 バイト）だけを持つ（BR5.1）。
+ * リフレッシュトークン（表 {@code refresh_tokens}）。値は持たず、SHA-256 のハッシュ（32 バイト）だけを持つ。
  *
- * <p>利用者は ID だけで指し、{@code user} のエンティティを参照しない（ADR-001）。無効化は repository の条件付きの更新で行う
- * （BR5.6）。
+ * <p>利用者は ID だけで指し、{@code user} のエンティティを参照しない（ADR-001）。無効化は repository の条件付きの更新で行う。
  */
 @Entity
 @Table(name = "refresh_tokens")
@@ -60,14 +59,7 @@ public class RefreshToken {
     /** JPA が使う。 */
     protected RefreshToken() {}
 
-    /**
-     * 新しいリフレッシュトークンの行を作る。
-     *
-     * @param userId 利用者ID
-     * @param tokenHash 値の SHA-256 のハッシュ（32 バイト）
-     * @param issuedAt 発行の日時
-     * @param expiresAt 有効期限
-     */
+    /** 新しいリフレッシュトークンの行を作る。 */
     public RefreshToken(long userId, byte[] tokenHash, Instant issuedAt, Instant expiresAt) {
         this.userId = userId;
         this.tokenHash = Objects.requireNonNull(tokenHash, "tokenHash").clone();
@@ -75,56 +67,32 @@ public class RefreshToken {
         this.expiresAt = Objects.requireNonNull(expiresAt, "expiresAt");
     }
 
-    /**
-     * トークンの行の ID を返す。
-     *
-     * @return ID（保存前は null）
-     */
+    /** トークンの行の ID を返す。 */
     public Long getTokenId() {
         return tokenId;
     }
 
-    /**
-     * 利用者IDを返す。
-     *
-     * @return 利用者ID
-     */
+    /** 利用者IDを返す。 */
     public Long getUserId() {
         return userId;
     }
 
-    /**
-     * 値のハッシュの写しを返す。
-     *
-     * @return ハッシュ（32 バイト）
-     */
+    /** 値のハッシュの写しを返す。 */
     public byte[] getTokenHash() {
         return tokenHash.clone();
     }
 
-    /**
-     * 発行の日時を返す。
-     *
-     * @return 発行の日時
-     */
+    /** 発行の日時を返す。 */
     public Instant getIssuedAt() {
         return issuedAt;
     }
 
-    /**
-     * 有効期限を返す。
-     *
-     * @return 有効期限
-     */
+    /** 有効期限を返す。 */
     public Instant getExpiresAt() {
         return expiresAt;
     }
 
-    /**
-     * 無効にした日時を返す。
-     *
-     * @return 無効にした日時（有効なら null）
-     */
+    /** 無効にした日時を返す。 */
     public Instant getRevokedAt() {
         return revokedAt;
     }

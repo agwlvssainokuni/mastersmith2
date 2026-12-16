@@ -22,15 +22,7 @@ import cherry.mastersmith.businessdata.domain.WriteRequest;
 import cherry.mastersmith.businessdata.domain.WriteValues;
 import java.util.Map;
 
-/**
- * 更新の API の本文（{@code PATCH /api/tables/rows}、Intent 261016-business-data-views の U2）。値は変えたカラムだけ。
- *
- * @param schema スキーマ名
- * @param table テーブル名
- * @param definitionId 画面が持っている定義の識別（書き込みでは必須）
- * @param key 主キーのカラムと値
- * @param values 変えたカラムと値
- */
+/** 更新の API の本文（{@code PATCH /api/tables/rows}、Intent 261016-business-data-views の U2）。値は変えたカラムだけ。 */
 public record RowUpdateRequest(
         String schema,
         String table,
@@ -38,11 +30,7 @@ public record RowUpdateRequest(
         Map<String, String> key,
         Map<String, String> values) {
 
-    /**
-     * 確かめる前の要求にする。
-     *
-     * @return 要求
-     */
+    /** 確かめる前の要求にする。 */
     WriteRequest toRequest() {
         return new WriteRequest(
                 new TableQuery(schema, table, DefinitionIdBody.toRequested(definitionId)),

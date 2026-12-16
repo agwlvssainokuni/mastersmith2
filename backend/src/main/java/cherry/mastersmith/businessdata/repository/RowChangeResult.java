@@ -21,18 +21,10 @@ import java.util.Objects;
 /** 更新・削除の文の結果（Intent 261016-business-data-views の U2、BR8.1・BR8.2）。 */
 public sealed interface RowChangeResult {
 
-    /**
-     * 文を流した。
-     *
-     * @param count 当たった行の数（一致した行で数える）
-     */
+    /** 文を流した。 */
     record Changed(long count) implements RowChangeResult {}
 
-    /**
-     * 失敗した。
-     *
-     * @param failure 失敗
-     */
+    /** 失敗した。 */
     record Failed(RowWriteFailure failure) implements RowChangeResult {
 
         /** 失敗が必須であることを確かめる。 */

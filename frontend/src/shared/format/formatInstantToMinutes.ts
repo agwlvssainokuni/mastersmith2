@@ -23,12 +23,7 @@ import { formatInstant } from './timeZone'
 const FORMATTED =
   /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)? ([+-]\d{2}:\d{2}(?::\d{2})?)$/
 
-/**
- * 時点を分までの文字にする。
- *
- * @param instant 時点の文字
- * @param timeZone IANA の名前（必ず明示に渡す）
- */
+/** 時点を分までの文字にする。 */
 export function formatInstantToMinutes(instant: string, timeZone: string): string {
   const result = formatInstant(instant, timeZone)
   if (result.kind === 'unreadable') {

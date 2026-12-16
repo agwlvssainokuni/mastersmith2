@@ -54,31 +54,19 @@ public final class StatementCounter implements BeanPostProcessor, Ordered {
     @TestConfiguration(proxyBeanMethods = false)
     public static class Config {
 
-        /**
-         * 数えを作る（{@link BeanPostProcessor} のため static）。
-         *
-         * @return 数え
-         */
+        /** 数えを作る（{@link BeanPostProcessor} のため static）。 */
         @Bean
         public static StatementCounter statementCounter() {
             return new StatementCounter();
         }
     }
 
-    /**
-     * これまでに流れた文の本数を返す。
-     *
-     * @return 本数
-     */
+    /** これまでに流れた文の本数を返す。 */
     public long statements() {
         return statements.get();
     }
 
-    /**
-     * これまでに接続を借りた回数を返す。
-     *
-     * @return 回数
-     */
+    /** これまでに接続を借りた回数を返す。 */
     public long connections() {
         return connections.get();
     }
@@ -89,12 +77,7 @@ public final class StatementCounter implements BeanPostProcessor, Ordered {
         connections.set(0);
     }
 
-    /**
-     * 渡した {@link DataSource} を包む（Spring を使わずに数え方を確かめるための口）。
-     *
-     * @param dataSource 元の {@link DataSource}
-     * @return 数える {@link DataSource}
-     */
+    /** 渡した {@link DataSource} を包む（Spring を使わずに数え方を確かめるための口）。 */
     public DataSource wrap(DataSource dataSource) {
         Objects.requireNonNull(dataSource, "dataSource");
         return proxy(DataSource.class, dataSource, (method, target, args) -> {

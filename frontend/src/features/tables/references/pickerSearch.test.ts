@@ -119,7 +119,7 @@ describe('validatePickerInputs (D23)', () => {
   })
 })
 
-// 日時の一致の条件（Intent 261102-timezone-ui-polish の U4、計画 Step 11、D23・D26・D27・D34）
+// 日時の一致の条件
 describe('validatePickerInputs for date time conditions', () => {
   const at = field('at', 'EQUALS', 'DATETIME_TZ')
   const local = field('local', 'EQUALS', 'DATETIME')

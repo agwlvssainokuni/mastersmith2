@@ -23,11 +23,11 @@ import java.util.Optional;
  * 同じ関数を使う。
  *
  * <ul>
- *   <li>前後から Unicode の White_Space の文字を除いてから判定し、除いた値を保存する。内側の空白は除かない・まとめない（BR1.1）
- *   <li>除いた後が空なら {@link FieldErrorReason#REQUIRED}（BR1.2）
- *   <li>除いた後のコードポイントの数が 254 を超えれば {@link FieldErrorReason#TOO_LONG}（BR1.3）
- *   <li>制御文字（Cc）か見えない書式の文字（Cf）があれば {@link FieldErrorReason#INVALID_CHARACTER}（BR1.4）
- *   <li>Unicode の正規化・大文字小文字の変換をしない（BR1.5）
+ *   <li>前後から Unicode の White_Space の文字を除いてから判定し、除いた値を保存する。内側の空白は除かない・まとめない
+ *   <li>除いた後が空なら {@link FieldErrorReason#REQUIRED}
+ *   <li>除いた後のコードポイントの数が 254 を超えれば {@link FieldErrorReason#TOO_LONG}
+ *   <li>制御文字（Cc）か見えない書式の文字（Cf）があれば {@link FieldErrorReason#INVALID_CHARACTER}
+ *   <li>Unicode の正規化・大文字小文字の変換をしない
  * </ul>
  *
  * <p>理由は上の順で最初に当たったものだけを返す。
@@ -39,22 +39,12 @@ public final class DisplayName {
 
     private DisplayName() {}
 
-    /**
-     * 前後から Unicode の White_Space の文字を除く。
-     *
-     * @param raw 入力された氏名（null でもよい）
-     * @return 除いた値（null は null のまま）
-     */
+    /** 前後から Unicode の White_Space の文字を除く。 */
     public static String strip(String raw) {
         return UnicodeText.strip(raw);
     }
 
-    /**
-     * 氏名が決まりに合うかを判定する。
-     *
-     * @param raw 入力された氏名（null でもよい。前後の空白を除く前の値）
-     * @return 合わなければ理由（合えば空）
-     */
+    /** 氏名が決まりに合うかを判定する。 */
     public static Optional<FieldErrorReason> check(String raw) {
         String stripped = strip(raw);
         if (stripped == null || stripped.isEmpty()) {
@@ -72,8 +62,6 @@ public final class DisplayName {
     /**
      * 決まりに合う氏名を、前後の空白を除いた値にして返す。合わなければ想定外の誤りとする（利用者の作成の前提。BR5.1）。
      *
-     * @param raw 入力された氏名
-     * @return 前後の空白を除いた値
      * @throws IllegalArgumentException 決まりに合わないとき（値は例外のメッセージに載せない）
      */
     public static String requireValid(String raw) {

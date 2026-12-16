@@ -29,7 +29,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.mock.env.MockEnvironment;
 
 /**
- * アプリを止めずに内部DB を詰め直すための HikariCP の設定の確かめ（Intent 260925-storage-memory-fixes の FR1.1）。
+ * アプリを止めずに内部DB を詰め直すための HikariCP の設定の確かめ。
  *
  * <p>運用の道具（{@code docker/hikari-pool.sh}）は、プールの MBean の標準の操作（一時停止・接続の破棄・再開）と、接続先の
  * {@code DEFRAG_ALWAYS=TRUE} に頼る。どれかの設定が消えると詰め直せなくなるため、{@code application.yaml} の値を確かめる。

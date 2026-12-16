@@ -20,13 +20,8 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * 違反の後の確かめに使う、写しの DSL の外部キー1つ（Intent 261016-business-data-views の U2、BR6.2）。参照先は同じスキーマのテーブルで、
+ * 違反の後の確かめに使う、写しの DSL の外部キー1つ。参照先は同じスキーマのテーブルで、
  * 参照先のカラムは参照先のテーブルの DSL のカラムの一覧と照らしてから引用する（種類ごとの名前の一覧）。
- *
- * @param columns このテーブルのカラム（順は参照先のカラムと対応）
- * @param referencedTable 参照先のテーブル（同じスキーマ）
- * @param referencedColumns 参照先のカラム
- * @param referencedKnownColumns 参照先のテーブルの DSL のカラムの名前（引用してよい名前の一覧）
  */
 public record ForeignKeyRef(
         List<String> columns,

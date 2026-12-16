@@ -31,10 +31,6 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface HeavyDslOperation {
 
-    /**
-     * 断ったときに指標に記録する操作。
-     *
-     * @return 操作
-     */
+    /** 断ったときに指標に記録する操作。 */
     DslOperation value();
 }

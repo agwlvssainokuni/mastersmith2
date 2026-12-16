@@ -27,11 +27,7 @@ import java.util.Objects;
 public sealed interface GroupAuditDetail
         permits GroupAuditDetail.Name, GroupAuditDetail.Rename, GroupAuditDetail.Membership, GroupAuditDetail.InUse {
 
-    /**
-     * 作成・削除・名前の重なり・同じ名前への変更の detail。
-     *
-     * @param name グループの名前
-     */
+    /** 作成・削除・名前の重なり・同じ名前への変更の detail。 */
     record Name(String name) implements GroupAuditDetail {
 
         /** 値が null でないことを確かめる。 */
@@ -40,12 +36,7 @@ public sealed interface GroupAuditDetail
         }
     }
 
-    /**
-     * 名前の変更の detail（重なりで断った変更では、after に要求の名前を入れる）。
-     *
-     * @param before 変える前の名前
-     * @param after 変えた後（要求）の名前
-     */
+    /** 名前の変更の detail（重なりで断った変更では、after に要求の名前を入れる）。 */
     record Rename(String before, String after) implements GroupAuditDetail {
 
         /** 値が null でないことを確かめる。 */
@@ -55,11 +46,7 @@ public sealed interface GroupAuditDetail
         }
     }
 
-    /**
-     * メンバーの追加・外しの detail（対象の利用者は監査の行の {@code target_user_id} だけで示す）。
-     *
-     * @param groupName グループの名前
-     */
+    /** メンバーの追加・外しの detail（対象の利用者は監査の行の {@code target_user_id} だけで示す）。 */
     record Membership(String groupName) implements GroupAuditDetail {
 
         /** 値が null でないことを確かめる。 */
@@ -68,13 +55,7 @@ public sealed interface GroupAuditDetail
         }
     }
 
-    /**
-     * 使用中の削除の拒否の detail（BR4.2 の残りの数）。
-     *
-     * @param name グループの名前
-     * @param members 残りのメンバーの数
-     * @param assignedRoles 残りのロールの割り当ての数
-     */
+    /** 使用中の削除の拒否の detail（BR4.2 の残りの数）。 */
     record InUse(String name, int members, int assignedRoles) implements GroupAuditDetail {
 
         /** 値が null でなく、数が負でないことを確かめる。 */

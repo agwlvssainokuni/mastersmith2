@@ -18,11 +18,7 @@ package cherry.mastersmith.invitation.domain;
 import cherry.mastersmith.user.domain.EmailAddress;
 import java.util.Objects;
 
-/**
- * 招待先のメールアドレス（正規化済み。BR1.1、NFR2.1）。問い合わせでは SpEL（{@code :#{#email.value()}}）で取り出す。
- *
- * @param value 前後の空白を除き小文字にそろえた、決まりに合う値
- */
+/** 招待先のメールアドレス（正規化済み。BR1.1、NFR2.1）。問い合わせでは SpEL（{@code :#{#email.value()}}）で取り出す。 */
 public record InvitationEmail(String value) {
 
     /** 決まりに合う値であることを確かめる（値は例外のメッセージに載せない）。 */

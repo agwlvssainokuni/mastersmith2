@@ -18,11 +18,7 @@ package cherry.mastersmith.invitation.service;
 /** 一覧の結果（契約 C5 の GET）。 */
 public sealed interface ListResult {
 
-    /**
-     * 読んだ。
-     *
-     * @param page 1ページ
-     */
+    /** 読んだ。 */
     record Listed(InvitationPage page) implements ListResult {}
 
     /** page が 1 以上の整数でない（BR5.2）。 */

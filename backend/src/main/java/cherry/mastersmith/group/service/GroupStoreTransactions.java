@@ -38,24 +38,13 @@ public class GroupStoreTransactions {
 
     private final TransactionTemplate transaction;
 
-    /**
-     * 作る。
-     *
-     * @param store グループの排他と書き込み
-     * @param transactionManager トランザクションの管理
-     */
+    /** 作る。 */
     public GroupStoreTransactions(GroupStore store, PlatformTransactionManager transactionManager) {
         this.store = store;
         this.transaction = new TransactionTemplate(transactionManager);
     }
 
-    /**
-     * 1つ目のトランザクションで store を使う処理を行う（排他 → 待ち合わせの口 → 業務の判定 → 書き込みと flush）。
-     *
-     * @param <T> 成功のときの値の型
-     * @param work store を受けて結果を返す処理
-     * @return 結果（{@link FirstStep.Done} 以外なら巻き戻した後）
-     */
+    /** 1つ目のトランザクションで store を使う処理を行う（排他 → 待ち合わせの口 → 業務の判定 → 書き込みと flush）。 */
     public <T> FirstStep<T> inFirst(Function<GroupStore, FirstStep<T>> work) {
         Objects.requireNonNull(work, "work");
         return Objects.requireNonNull(

@@ -43,7 +43,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 待ちの上限切れ（SQLState {@code 55P03}）の分類（BR5.3）。(1) 実際の PostgreSQL が投げる生の {@code SQLException}（{@code KeyedUpsertExecutor} が
+ * 待ちの上限切れ（SQLState {@code 55P03}）の分類。(1) 実際の PostgreSQL が投げる生の {@code SQLException}（{@code KeyedUpsertExecutor} が
  * JDBC で受ける形）と、それを JPA の例外で包んだ形の両方が {@code RowLockFailures} に当たる。(2) アプリの経路では、作業ロールの保存は
  * {@code Busy} になる（プレビューを置くが排他の失敗として分類できる例外になることは、待ちの窓と合わせて {@code PgWriteWaitIT}
  * が確かめる）。(3) {@code KeyedUpsertExecutor} の中で行き詰まり（{@code 40P01}）が起きて、アプリの側が犠牲になったとき、

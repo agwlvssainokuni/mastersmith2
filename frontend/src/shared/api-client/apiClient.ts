@@ -37,11 +37,11 @@ export interface AuthHandlers {
 }
 
 /**
- * トークンを付けず、401 でも更新と送り直しをしない API のパス（D10、NFR9.1）。
+ * トークンを付けず、401 でも更新と送り直しをしない API のパス。
  * 判定は問い合わせの部分を除いた完全な一致で、前方一致・大文字小文字・末尾の `/` の揺れは直さない。
  */
 export const TOKENLESS_API_PATHS = [
-  // 認証の API（BR8.5）
+  // 認証の API
   '/api/auth/login',
   '/api/auth/session/refresh',
   '/api/auth/session/logout',

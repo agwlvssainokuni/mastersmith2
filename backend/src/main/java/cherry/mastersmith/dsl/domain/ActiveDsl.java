@@ -20,12 +20,7 @@ import java.util.Objects;
 /** 適用中のモデルの提供口の結果（契約 C8 の {@code ActiveDsl}）。適用中の DSL がある（{@link Present}）か、無い（{@link Absent}）か。 */
 public sealed interface ActiveDsl {
 
-    /**
-     * 適用中の DSL がある。
-     *
-     * @param model 適用中のモデル（変更できない値の木）
-     * @param dslHash 適用中の DSL の識別
-     */
+    /** 適用中の DSL がある。 */
     record Present(DslModel model, String dslHash) implements ActiveDsl {
 
         /** モデルと識別が必須で、互いに合っていることを確かめる。 */
@@ -41,12 +36,7 @@ public sealed interface ActiveDsl {
     /** 適用中の DSL が無い（初めての導入、または起動の途中）。 */
     record Absent() implements ActiveDsl {}
 
-    /**
-     * モデルから結果を作る。
-     *
-     * @param model モデル（null は「無い」）
-     * @return ある・無い のどちらか
-     */
+    /** モデルから結果を作る。 */
     static ActiveDsl of(DslModel model) {
         return model == null ? new Absent() : new Present(model, model.dslHash());
     }

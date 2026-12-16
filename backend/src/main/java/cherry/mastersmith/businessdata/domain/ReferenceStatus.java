@@ -18,7 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 /**
  * 参照の項目の状態（Intent 261029-reference-lookup-cleanup の U1、契約 C2 の {@code reference.status}、entities.md の
  * ReferenceStatus）。{@link ReferencePolicy#accessOf} は {@link #AVAILABLE}・{@link #NO_PERMISSION} だけを返し、{@link #TOO_MANY}
- * は REFERENCE で 201 行目を読んだときに重ねる（BR3.1・BR4.3）。
+ * は REFERENCE で 201 行目を読んだときに重ねる。
  */
 public enum ReferenceStatus {
     /** 参照先を読める（選択肢・ピッカーの情報を返す）。 */

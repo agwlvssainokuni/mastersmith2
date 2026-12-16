@@ -58,38 +58,22 @@ public enum KeyedUpsert {
         this.notConflictMarker = notConflictMarker;
     }
 
-    /**
-     * 更新の文を返す。
-     *
-     * @return 更新の文（位置の引数）
-     */
+    /** 更新の文を返す。 */
     String updateSql() {
         return updateSql;
     }
 
-    /**
-     * 挿入の文を返す。
-     *
-     * @return 挿入の文（位置の引数）
-     */
+    /** 挿入の文を返す。 */
     String insertSql() {
         return insertSql;
     }
 
-    /**
-     * 鍵の重なりとみなす印（大文字の表の名前）を返す。
-     *
-     * @return 印
-     */
+    /** 鍵の重なりとみなす印（大文字の表の名前）を返す。 */
     String conflictMarker() {
         return conflictMarker;
     }
 
-    /**
-     * 鍵の重なりでないとみなす印（大文字）を返す。
-     *
-     * @return 印（無ければ null）
-     */
+    /** 鍵の重なりでないとみなす印（大文字）を返す。 */
     String notConflictMarker() {
         return notConflictMarker;
     }

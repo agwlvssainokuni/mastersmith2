@@ -21,11 +21,7 @@ import java.util.Objects;
 /** 詳細の本文の主キーの確かめの結果（BR6.2）。 */
 public sealed interface KeyValidation {
 
-    /**
-     * 確かめを通った。
-     *
-     * @param key 型として読んだ主キー
-     */
+    /** 確かめを通った。 */
     record Valid(RowKey key) implements KeyValidation {
 
         /** 主キーが必須であることを確かめる。 */
@@ -34,11 +30,7 @@ public sealed interface KeyValidation {
         }
     }
 
-    /**
-     * 誤りがある（400 {@code VALIDATION_FAILED}）。
-     *
-     * @param errors カラムに関わる誤り
-     */
+    /** 誤りがある（400 {@code VALIDATION_FAILED}）。 */
     record Invalid(List<BusinessDataFieldError> errors) implements KeyValidation {
 
         /** 一覧を変更できないものにする。 */

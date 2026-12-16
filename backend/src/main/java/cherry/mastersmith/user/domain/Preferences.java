@@ -21,11 +21,6 @@ import java.util.Objects;
  * 氏名と表示の設定の4つの組（契約 C4 の Preferences と同じ形。読み書きの単位）。
  *
  * <p>作れるのは決まりに合った値だけ（氏名は前後の空白を除いた後の値）。
- *
- * @param displayName 氏名（前後の空白を除いた値）
- * @param language 言語
- * @param theme テーマ
- * @param fontSize 文字の大きさ
  */
 public record Preferences(String displayName, Language language, Theme theme, FontSize fontSize) {
 

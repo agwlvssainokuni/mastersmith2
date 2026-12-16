@@ -21,11 +21,7 @@ public sealed interface DeletionDecision permits DeletionDecision.Allowed, Delet
     /** 割り当てが無く、消してよい。 */
     record Allowed() implements DeletionDecision {}
 
-    /**
-     * 割り当てが残り、消せない。
-     *
-     * @param assignedRoles 割り当ての数（1 以上）
-     */
+    /** 割り当てが残り、消せない。 */
     record Blocked(int assignedRoles) implements DeletionDecision {
 
         /** 数が 1 以上であることを確かめる。 */
@@ -36,11 +32,7 @@ public sealed interface DeletionDecision permits DeletionDecision.Allowed, Delet
         }
     }
 
-    /**
-     * 割り当ての数を返す（{@link Allowed} なら 0）。
-     *
-     * @return 割り当ての数
-     */
+    /** 割り当ての数を返す（{@link Allowed} なら 0）。 */
     default int assignedRoles() {
         return this instanceof Blocked blocked ? blocked.assignedRoles() : 0;
     }

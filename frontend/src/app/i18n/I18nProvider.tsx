@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// 文言の鍵から文言を引く手段を提供する（WF6、BR6.2）。表示言語は外（表示の設定の土台）から受け取る（U4 の D14）。
+// 文言の鍵から文言を引く手段を提供する（WF6、BR6.2）。表示言語は外（表示の設定の土台）から受け取る。
 // ブラウザの言語設定の読み取りと <html lang> の切り替えは、表示の設定の土台（DisplaySettingsProvider）が受け持つ。
 import { useMemo, type ReactNode } from 'react'
 import { I18nextProvider, useTranslation } from 'react-i18next'

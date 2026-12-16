@@ -39,11 +39,7 @@ public final class SilentServer implements AutoCloseable {
         Thread.ofVirtual().name("silent-server").start(this::acceptForever);
     }
 
-    /**
-     * 手元（ループバック）の空いた番号で待ち受けを始める。
-     *
-     * @return 待ち受け
-     */
+    /** 手元（ループバック）の空いた番号で待ち受けを始める。 */
     public static SilentServer start() {
         try {
             return new SilentServer(new ServerSocket(0, 50, InetAddress.getLoopbackAddress()));
@@ -52,11 +48,7 @@ public final class SilentServer implements AutoCloseable {
         }
     }
 
-    /**
-     * 待ち受けの番号を返す。
-     *
-     * @return 番号
-     */
+    /** 待ち受けの番号を返す。 */
     public int port() {
         return server.getLocalPort();
     }

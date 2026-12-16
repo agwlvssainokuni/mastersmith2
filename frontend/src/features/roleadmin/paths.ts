@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ロールの管理の画面の道（Intent 261004-role-menu の U6 の D1、functional-spec.md の 1.1）。登録と画面の中のリンクが同じ
+// ロールの管理の画面の道。登録と画面の中のリンクが同じ
 // 関数で道を組む。道の中の ID は encodeURIComponent してから入れる。ほかの機能の画面への道は文字列で持つ（機能どうしの
 // import の禁止）。
 

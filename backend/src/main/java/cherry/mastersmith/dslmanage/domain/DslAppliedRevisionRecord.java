@@ -65,20 +65,12 @@ public class DslAppliedRevisionRecord {
     /** JPA が使う。 */
     protected DslAppliedRevisionRecord() {}
 
-    /**
-     * 本文を持たない参照を返す。
-     *
-     * @return 参照
-     */
+    /** 本文を持たない参照を返す。 */
     public DslAppliedRef toRef() {
         return new DslAppliedRef(revisionId, dslHash, source, appliedByUserId, appliedAt);
     }
 
-    /**
-     * 本文と参照の組を返す（本文は写す）。
-     *
-     * @return 本文と参照
-     */
+    /** 本文と参照の組を返す（本文は写す）。 */
     public DslContent<DslAppliedRef> toContent() {
         return new DslContent<>(toRef(), yamlBytes);
     }

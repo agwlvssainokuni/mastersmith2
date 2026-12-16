@@ -27,13 +27,7 @@ final class ModelValues {
 
     private ModelValues() {}
 
-    /**
-     * 名前が空でないことを確かめる。
-     *
-     * @param value 名前
-     * @param field 項目の名前（誤りの文に使う）
-     * @return 名前
-     */
+    /** 名前が空でないことを確かめる。 */
     static String requireName(String value, String field) {
         if (value == null || value.isEmpty()) {
             throw new IllegalArgumentException(field + " は必須です");
@@ -41,40 +35,19 @@ final class ModelValues {
         return value;
     }
 
-    /**
-     * 一覧を変更できない写しにする。
-     *
-     * @param <T> 要素の型
-     * @param values 一覧
-     * @param field 項目の名前（誤りの文に使う）
-     * @return 変更できない写し
-     */
+    /** 一覧を変更できない写しにする。 */
     static <T> List<T> copyList(List<T> values, String field) {
         return List.copyOf(Objects.requireNonNull(values, field + " は必須です"));
     }
 
-    /**
-     * 名前の一覧を変更できない写しにし、どの要素も空でないことを確かめる。
-     *
-     * @param names 名前の一覧
-     * @param field 項目の名前（誤りの文に使う）
-     * @return 変更できない写し
-     */
+    /** 名前の一覧を変更できない写しにし、どの要素も空でないことを確かめる。 */
     static List<String> copyNames(List<String> names, String field) {
         List<String> copy = copyList(names, field);
         copy.forEach(name -> requireName(name, field + " の要素"));
         return copy;
     }
 
-    /**
-     * 対応表を、順を保つ変更できない写しにする。値の名前が対応表のキーと同じであることを確かめる。
-     *
-     * @param <V> 値の型
-     * @param values 対応表（キーは物理名）
-     * @param nameOf 値から名前を取り出す処理
-     * @param field 項目の名前（誤りの文に使う）
-     * @return 順を保つ変更できない写し
-     */
+    /** 対応表を、順を保つ変更できない写しにする。値の名前が対応表のキーと同じであることを確かめる。 */
     static <V> Map<String, V> copyNamedMap(Map<String, V> values, Function<V, String> nameOf, String field) {
         Objects.requireNonNull(values, field + " は必須です");
         Map<String, V> copy = new LinkedHashMap<>();

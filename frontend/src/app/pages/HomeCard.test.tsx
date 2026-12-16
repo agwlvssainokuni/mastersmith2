@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ホームのカード 1 枚のテスト（Intent 261102-timezone-ui-polish の U5、D17・D21・D29）。
+// ホームのカード 1 枚のテスト。
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'

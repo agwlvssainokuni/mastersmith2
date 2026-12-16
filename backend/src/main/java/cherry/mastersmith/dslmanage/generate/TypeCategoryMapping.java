@@ -100,15 +100,7 @@ public final class TypeCategoryMapping {
 
     private TypeCategoryMapping() {}
 
-    /**
-     * 分類ごとの初期値。
-     *
-     * @param formPart フォーム部品（BR2.3）
-     * @param searchOperator 検索の演算子（null は検索しない。BR2.4）
-     * @param listed 一覧に表示し、並べ替えできるなら true（BR2.5）
-     * @param detailVisible 詳細に表示するなら true（BR2.5）
-     * @param format 一覧の書式（無ければ null。BR2.5）
-     */
+    /** 分類ごとの初期値。 */
     public record Defaults(
             FormPart formPart,
             SearchOperator searchOperator,
@@ -122,12 +114,7 @@ public final class TypeCategoryMapping {
         }
     }
 
-    /**
-     * 型を分類する（BR2.2）。
-     *
-     * @param type U1 の写しの型
-     * @return 分類
-     */
+    /** 型を分類する（BR2.2）。 */
     public static TypeCategory categorize(TargetDbType type) {
         String name = type.typeName().toLowerCase(Locale.ROOT);
         if (SIZED_TEXT_TYPES.contains(name)) {
@@ -155,22 +142,12 @@ public final class TypeCategoryMapping {
         return TypeCategory.UNSUPPORTED;
     }
 
-    /**
-     * 文字列の型か（BR4.1 の「文字列で長さがあれば maxLength」の文字列）。
-     *
-     * @param category 分類
-     * @return 短い・長い文字列なら true
-     */
+    /** 文字列の型か（BR4.1 の「文字列で長さがあれば maxLength」の文字列）。 */
     public static boolean isText(TypeCategory category) {
         return category == TypeCategory.SHORT_TEXT || category == TypeCategory.LONG_TEXT;
     }
 
-    /**
-     * 分類ごとの初期値を返す（BR2.3〜BR2.5）。
-     *
-     * @param category 分類
-     * @return 初期値
-     */
+    /** 分類ごとの初期値を返す（BR2.3〜BR2.5）。 */
     public static Defaults defaults(TypeCategory category) {
         return DEFAULTS.get(Objects.requireNonNull(category, "category は必須です"));
     }

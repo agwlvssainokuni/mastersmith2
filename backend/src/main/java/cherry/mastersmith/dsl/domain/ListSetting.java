@@ -15,16 +15,7 @@
  */
 package cherry.mastersmith.dsl.domain;
 
-/**
- * 一覧表示（値）。
- *
- * @param visible 一覧に出すなら true
- * @param order 並び順（1 から。{@code visible} が true のとき必須。無ければ null）
- * @param width 幅（1 以上。無ければ null）
- * @param sortable 並べ替えられるなら true
- * @param defaultSort 既定の並びの向き（無ければ null）
- * @param format 表示の書式（無ければ null）
- */
+/** 一覧表示（値）。 */
 public record ListSetting(
         boolean visible, Integer order, Integer width, boolean sortable, SortDirection defaultSort, ListFormat format) {
 

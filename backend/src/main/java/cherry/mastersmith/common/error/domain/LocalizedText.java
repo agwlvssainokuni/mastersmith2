@@ -18,12 +18,7 @@ package cherry.mastersmith.common.error.domain;
 import cherry.mastersmith.common.i18n.domain.DisplayLanguage;
 import java.util.Objects;
 
-/**
- * 日本語と英語の両方を持つ文言（BR5.14、BR6.2）。
- *
- * @param ja 日本語の文言（空は不可）
- * @param en 英語の文言（空は不可）
- */
+/** 日本語と英語の両方を持つ文言（BR5.14、BR6.2）。 */
 public record LocalizedText(String ja, String en) {
 
     /** 両方の言語の文言がそろっていることを確かめる。 */
@@ -36,12 +31,7 @@ public record LocalizedText(String ja, String en) {
         }
     }
 
-    /**
-     * 表示言語に応じた文言を返す。
-     *
-     * @param language 表示言語
-     * @return 文言
-     */
+    /** 表示言語に応じた文言を返す。 */
     public String in(DisplayLanguage language) {
         return Objects.requireNonNull(language) == DisplayLanguage.EN ? en : ja;
     }

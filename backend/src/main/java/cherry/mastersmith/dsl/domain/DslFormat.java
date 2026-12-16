@@ -20,11 +20,11 @@ import java.time.Duration;
 /**
  * DSL の書式の版と、読み込みの上限（契約 C4 の {@code DslFormat}、U2 の NFR 要件の NFR2.1〜NFR2.4・NFR3.6・NFR5.2）。
  *
- * <p>大きさの上限は 10MB（10,485,760 バイト）。承認済みの要件（NFR2）・機能設計（BR1.1）・契約 C4 の 5MB は、U3 の NFR 要件の
+ * <p>大きさの上限は 10MB（10,485,760 バイト）。承認済みの要件・機能設計・契約 C4 の 5MB は、U3 の NFR 要件の
  * 決定で 10MB に上げた（U2 の NFR 要件の NFR2.1）。
  *
  * <p>Intent 261004-role-menu の U2 dsl-v2 で、書式の版を 2（スキーマの階層あり。版 1 は読み替えない）にし、メニューの深さの上限を
- * 足した（BR1.1・BR1.7・BR2.1）。読み込みの上限の値は変えない（BR6.6）。
+ * 足した。読み込みの上限の値は変えない。
  */
 public final class DslFormat {
 

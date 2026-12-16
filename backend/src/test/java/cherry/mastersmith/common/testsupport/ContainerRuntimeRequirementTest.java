@@ -47,15 +47,7 @@ class ContainerRuntimeRequirementTest {
         void decide(boolean dockerAvailable, boolean required);
     }
 
-    /**
-     * 包む型1つ。
-     *
-     * @param name 名前（テストの表示）
-     * @param loggerType 警告を出すロガーの名前のクラス
-     * @param skipMessage 開発中にコンテナの実行環境が無いときの警告の文
-     * @param decide 進む・失敗・中断を決める口
-     * @param requires コンテナの実行環境を必ず求めるかを決める口（環境変数 {@code CI} とシステムプロパティの値）
-     */
+    /** 包む型1つ。 */
     record Wrapper(
             String name, Class<?> loggerType, String skipMessage, Decide decide, BiPredicate<String, String> requires) {
 

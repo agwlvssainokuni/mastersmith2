@@ -24,10 +24,6 @@ package cherry.mastersmith.auth.service;
  */
 public interface LoginAttemptBarrier {
 
-    /**
-     * ロックの状態の行の排他を得た直後に呼ばれる（行を排他したトランザクションの中）。
-     *
-     * @param userId 排他した行の利用者 ID
-     */
+    /** ロックの状態の行の排他を得た直後に呼ばれる（行を排他したトランザクションの中）。 */
     void afterLock(long userId);
 }

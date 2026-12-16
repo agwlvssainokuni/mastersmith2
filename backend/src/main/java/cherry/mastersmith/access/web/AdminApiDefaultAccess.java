@@ -19,7 +19,7 @@ import cherry.mastersmith.common.security.ApiDefaultAccess;
 import org.springframework.stereotype.Component;
 
 /**
- * {@code /api/**} の既定をログイン必須にする（BR1.3、NFR3.2）。U1 の差し込み口「API の既定の扱い」にアプリで1つだけ置く。
+ * {@code /api/**} の既定をログイン必須にする。U1 の差し込み口「API の既定の扱い」にアプリで1つだけ置く。
  *
  * <p>これにより、ログインなしで呼べる API は U1（{@code /actuator/health}・{@code /api/problems/**}）と
  * U2（{@code /api/auth/login}・{@code /api/auth/session/**}）が明示した一覧だけになる。既定の拒否は設定で切り替えられない

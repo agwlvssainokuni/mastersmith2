@@ -42,8 +42,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * 管理の API の外から、要求の本文の値を変えて自分の管理者の印・停止・失敗回数を変えられないこと（一括代入の防止）の結合テスト
- * （Intent 260930-user-admin の U3、NFR1.5、AC2.1.7、BR7.2）。team.md の必須のテスト（要求の改ざん）にあたる。
+ * 管理の API の外から、要求の本文の値を変えて自分の管理者の印・停止・失敗回数を変えられないこと（一括代入の防止）の結合テスト。
+ * team.md の必須のテスト（要求の改ざん）にあたる。
  */
 @AuthApiSpringBootTest
 class UserAdminMassAssignmentIT {
@@ -108,13 +108,7 @@ class UserAdminMassAssignmentIT {
                 .isEqualTo(403);
     }
 
-    /**
-     * 表示の設定の保存に余分な項目を足す表の1行（ロックの状態の行の組）。
-     *
-     * @param name 行の名前
-     * @param failures 失敗の数
-     * @param lockMinutes ロックの残りの分（ロックしていなければ null）
-     */
+    /** 表示の設定の保存に余分な項目を足す表の1行（ロックの状態の行の組）。 */
     record LockRow(String name, int failures, Integer lockMinutes) {
 
         @Override

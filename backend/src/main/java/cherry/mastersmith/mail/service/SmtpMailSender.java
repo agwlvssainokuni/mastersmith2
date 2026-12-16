@@ -36,12 +36,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * メールの送信の入口（契約 C1、functional-spec.md の 4節、logical-components.md の 2節・6節）。
+ * メールの送信の入口。
  *
  * <p>設定の状態 → 依頼の確かめ → 描画 → 件名と lang の確かめ → 送信の順に呼び、送信ごとにログを1件（成功は INFO、失敗は WARN）
  * 出し、Observation {@code mastersmith.mail.send} を1つ作る。ログとタグには templateId・language（未知は {@code unknown}）・結果の
- * 種類・例外の型の名前だけを出し、宛先・差し込んだ値・件名・本文・SMTP の応答は出さない（BR6.2・BR6.3）。監査ログには書かず
- * （BR6.4）、トランザクションを持たない（BR5.4）。
+ * 種類・例外の型の名前だけを出し、宛先・差し込んだ値・件名・本文・SMTP の応答は出さない。監査ログには書かず、
+ * トランザクションを持たない。
  */
 @Service
 public class SmtpMailSender implements MailSender {
@@ -65,14 +65,7 @@ public class SmtpMailSender implements MailSender {
 
     private final ObservationRegistry observationRegistry;
 
-    /**
-     * 入口を作る。
-     *
-     * @param settings 起動時に点検した設定
-     * @param registry 準備したテンプレート
-     * @param transport 組み立てと送信の部品
-     * @param observationRegistry 観測の登録先
-     */
+    /** 入口を作る。 */
     public SmtpMailSender(
             MailSettings settings,
             MailTemplateRegistry registry,
@@ -107,7 +100,7 @@ public class SmtpMailSender implements MailSender {
             log(template, language, attempt);
             return result;
         } catch (MailUnexpectedException e) {
-            // 想定外の失敗のログは呼び出し元の変換の境界で出す（BR6.2）。観測には包んだ例外だけを渡す（原因の文言を載せない）。
+            // 想定外の失敗のログは呼び出し元の変換の境界で出す。観測には包んだ例外だけを渡す（原因の文言を載せない）。
             observation
                     .lowCardinalityKeyValue("mail.outcome", "failed")
                     .lowCardinalityKeyValue("mail.failure.kind", UNEXPECTED);

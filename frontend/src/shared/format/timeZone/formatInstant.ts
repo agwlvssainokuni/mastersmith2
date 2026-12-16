@@ -38,13 +38,7 @@ export function formatOffset(offsetSeconds: number): string {
   return seconds === 0 ? base : `${base}:${pad(seconds, 2)}`
 }
 
-/**
- * 時点を表示のタイムゾーンの文字に直す。
- *
- * @param instant 時点の文字（YYYY-MM-DDTHH:mm:ss[.fraction](Z|z|±hh:mm)）
- * @param timeZone IANA の名前（必ず明示に渡す。解釈できなければ invalid-time-zone）
- * @param fractionDigits 端数の桁（省略すると文字の桁のまま。元の桁が短いときだけ 0 を足す）
- */
+/** 時点を表示のタイムゾーンの文字に直す。 */
 export function formatInstant(
   instant: string,
   timeZone: string,

@@ -16,7 +16,7 @@
 package cherry.mastersmith.group.domain;
 
 /**
- * グループの操作の監査の失敗の理由（BR8.2、契約 C10）。{@code audit} が監査の失敗の理由に写す（{@code USER_NOT_FOUND}・
+ * グループの操作の監査の失敗の理由。{@code audit} が監査の失敗の理由に写す（{@code USER_NOT_FOUND}・
  * {@code NO_CHANGE} は既存の値、ほかは足した値）。
  */
 public enum GroupAuditFailure {

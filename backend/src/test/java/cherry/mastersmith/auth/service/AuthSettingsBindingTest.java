@@ -34,7 +34,7 @@ import org.springframework.core.env.PropertySource;
 import org.springframework.core.io.ClassPathResource;
 
 /**
- * 認証の設定の既定値と、範囲外の値で起動が止まることの単体テスト（NFR6.3、BR3.7）。
+ * 認証の設定の既定値と、範囲外の値で起動が止まることの単体テスト。
  *
  * <p>2巡目 段1で、アプリ全体を起動していた {@code AuthSettingsIT#defaults}・{@code #outOfRange} をここへ移した。判定は設定の型
  * （{@link AuthProperties}・{@link PasswordProperties}）の {@code @DefaultValue} と Bean Validation だけで決まり、内部DB・Web は

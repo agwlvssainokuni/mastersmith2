@@ -18,21 +18,10 @@ package cherry.mastersmith.businessdata.web;
 import cherry.mastersmith.businessdata.domain.KeyInput;
 import java.util.Map;
 
-/**
- * 詳細の API の本文（{@code POST /api/tables/rows/get}、契約 C2 の {@code RowKeyRequest}）。主キーの値はカラムごとに分けて受ける。
- *
- * @param schema スキーマ名
- * @param table テーブル名
- * @param definitionId 画面が持っている定義の識別（任意）
- * @param key 主キーのカラムと値
- */
+/** 詳細の API の本文（{@code POST /api/tables/rows/get}、契約 C2 の {@code RowKeyRequest}）。主キーの値はカラムごとに分けて受ける。 */
 public record RowGetRequest(String schema, String table, DefinitionIdBody definitionId, Map<String, String> key) {
 
-    /**
-     * 確かめる前の主キーにする。
-     *
-     * @return 主キー
-     */
+    /** 確かめる前の主キーにする。 */
     KeyInput toInput() {
         return new KeyInput(key);
     }

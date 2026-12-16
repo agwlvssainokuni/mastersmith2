@@ -36,20 +36,14 @@ export function useValueTexts(): ValueTexts {
       no: t('tables.value.no'),
       on: t('tables.value.on'),
       off: t('tables.value.off'),
-      // 時点のセルの短い文は U2 の DisplayTime と同じ文（Intent 261102-timezone-ui-polish の U4、D11）
+      // 時点のセルの短い文は U2 の DisplayTime と同じ文
       timeZoneUnavailable: t('displayTime.error'),
     }),
     [t],
   )
 }
 
-/**
- * 表示名を画面の言語で選ぶ。
- *
- * @param text 日英の表示名
- * @param language 画面の言語
- * @param fallback どちらも空のときの名前
- */
+/** 表示名を画面の言語で選ぶ。 */
 export function localizedName(
   text: LocalizedText,
   language: DisplayLanguage,

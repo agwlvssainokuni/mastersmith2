@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 110・120 の失敗のときの、値を伏せた手がかり（Intent 260930-user-admin の U5、security-design.md 3.6）。110・120 は trace を
+// 110・120 の失敗のときの、値を伏せた手がかり。110・120 は trace を
 // 残さないため、テストの間に値を含まない記録を集め、テストが期待と違う結果になったときだけ注記と添付
 // （名前 user-admin-diagnostics）に残す。成功したテストには残さない。
 // - 通った手順の題（step で通した test.step の題。題には値を入れない決まり）

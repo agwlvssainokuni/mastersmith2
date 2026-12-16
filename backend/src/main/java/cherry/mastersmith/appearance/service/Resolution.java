@@ -15,11 +15,5 @@
  */
 package cherry.mastersmith.appearance.service;
 
-/**
- * 1つの項目の判定の結果。
- *
- * @param value 採った値（許される値のどれか。{@code null} にならない）
- * @param warned 許されない値を既定に置き換えたか（警告のログを出すべきか）
- * @param <T> 値の型
- */
+/** 1つの項目の判定の結果。 */
 public record Resolution<T>(T value, boolean warned) {}

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// Modal が閉じ終わった後に処理を始める口を、画面の部品の寿命に結ぶフック（Intent 261003-user-admin-followup の G1）。
+// Modal が閉じ終わった後に処理を始める口を、画面の部品の寿命に結ぶフック。
 // 返す関数は runAfterModalClosed（afterModalClosed.ts）で待ち、前に頼んだ待ちが残っていればやめてから待ち直す。
 // 画面を離れたら待ちをやめ、離れた後は処理を始めない。groupadmin・roleadmin・invitation と共通の一覧
 // （named-admin）の4つのフックが同じ参照と後片付けを写していたものを、2巡目 段2 でまとめた。

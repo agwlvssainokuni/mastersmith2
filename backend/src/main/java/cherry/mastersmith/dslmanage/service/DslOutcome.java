@@ -32,11 +32,7 @@ public enum DslOutcome {
         this.tag = tag;
     }
 
-    /**
-     * タグの値を返す。
-     *
-     * @return タグの値
-     */
+    /** タグの値を返す。 */
     public String tag() {
         return tag;
     }

@@ -25,7 +25,7 @@
 //   範囲の始まりは先・終わりは後（2回ある時刻。Q4: A）、一致は2択の選択（SearchInput.overlapChoice）が要る。範囲の向きは
 //   U1 の compareInstants で比べる。時差を持たない日時（DATETIME）は変換せず、区切りを T にして送る（Q2: A）。
 //   CONTAINS・CHOICE は日時の型でも変換しない（今のまま文字として扱う）。
-// - 変換は resolveSearch の1回の呼び出しで、日時の条件1つあたり1回（範囲は始まりと終わりの2回）だけ行う（NFR2.1.5）。
+// - 変換は resolveSearch の1回の呼び出しで、日時の条件1つあたり1回（範囲は始まりと終わりの2回）だけ行う。
 //   作った条件はその結果を持ち回り、ページ送り・並べ替えで作り直さないのは呼ぶ側（一覧の状態）の受け持ち。
 import {
   formatInstantForInput,
@@ -88,12 +88,7 @@ function defaultText(field: SearchField, value: string, timeZone: string | null)
   }
 }
 
-/**
- * 既定の値を入れた入力を作る。
- *
- * @param fields 検索の項目
- * @param timeZone 表示のタイムゾーン（時点を表す型の既定の値に使う。まだ無ければ null で、その項目は空にする）
- */
+/** 既定の値を入れた入力を作る。 */
 export function defaultSearchInputs(
   fields: readonly SearchField[],
   timeZone: string | null,
@@ -336,13 +331,7 @@ function resolveField(
   }
 }
 
-/**
- * 検索の入力を確かめ、送る条件を作る（1回の呼び出しで、日時の条件1つあたり1回だけ変換する。NFR2.1.5）。
- *
- * @param fields 今の定義の検索の項目
- * @param inputs 入力
- * @param timeZone 表示のタイムゾーン（時点を表す型の条件に使う。読み込みの失敗・読み込み中は null）
- */
+/** 検索の入力を確かめ、送る条件を作る（1回の呼び出しで、日時の条件1つあたり1回だけ変換する。NFR2.1.5）。 */
 export function resolveSearch(
   fields: readonly SearchField[],
   inputs: SearchInputs,
@@ -366,10 +355,6 @@ export function resolveSearch(
 /**
  * 送る条件を作る。空の入力の項目は送らない。誤りのある項目（resolveSearch の invalid）は送らない
  * （呼ぶ側は先に validateSearchInputs・resolveSearch で確かめ、誤りがあれば検索させない）。
- *
- * @param fields 今の定義の検索の項目
- * @param inputs 入力
- * @param timeZone 表示のタイムゾーン（時点を表す型の条件に使う）
  */
 export function buildConditions(
   fields: readonly SearchField[],
@@ -406,14 +391,7 @@ export function countActiveConditions(
   return fields.filter((field) => isFilled(field, inputOf(inputs, field.column))).length
 }
 
-/**
- * 検索の入力を画面で確かめる。
- *
- * @param fields 今の定義の検索の項目
- * @param inputs 入力
- * @param timeZone 表示のタイムゾーン（時点を表す型の条件に使う）
- * @returns 誤りのある項目（カラムの名前と誤り）。無ければ空
- */
+/** 検索の入力を画面で確かめる。 */
 export function validateSearchInputs(
   fields: readonly SearchField[],
   inputs: SearchInputs,

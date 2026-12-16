@@ -19,13 +19,7 @@ import cherry.mastersmith.auth.domain.LockView;
 import cherry.mastersmith.user.domain.UserAdminSummary;
 import java.util.Objects;
 
-/**
- * 利用者の一覧の1行（Intent 260930-user-admin の U3、BR1.7・BR1.8）。文字列にするとメールアドレスと氏名を伏せる（要約の文字列の形を使う）。
- *
- * @param summary 利用者の要約
- * @param lock ロックの判定の結果
- * @param self 操作している管理者自身の行か
- */
+/** 利用者の一覧の1行（Intent 260930-user-admin の U3、BR1.7・BR1.8）。文字列にするとメールアドレスと氏名を伏せる（要約の文字列の形を使う）。 */
 public record UserAdminEntry(UserAdminSummary summary, LockView lock, boolean self) {
 
     /** 値が null でないことを確かめる。 */

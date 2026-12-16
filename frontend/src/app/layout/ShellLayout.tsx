@@ -13,9 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// アプリシェルの中の配置（make-you-chic-ui の AppShell。サイドバー・トップバー・コンテンツ）（BR7.6）。
+// アプリシェルの中の配置（make-you-chic-ui の AppShell。サイドバー・トップバー・コンテンツ）。
 // 今の URL が権限が無い URL のときは、コンテンツの領域の子の代わりに S6 を描く。サイドバー・トップバー・ユーザーメニューは
-// そのまま（U4 の D3）。
+// そのまま。
 // Intent 261004-role-menu の U7（D10〜D17、frontend-components.md の 4.5、L8・L15）:
 // - サイドバーは navSections（buildNavSections の区画）と開閉の状態（navExpandedIds）・文言（navLabels）で描く。
 // - 開閉の状態はこの部品が持ち、sessionStorage に覚える（navExpansion）。業務のメニューの木を読み終えたとき（loaded の
@@ -166,7 +166,7 @@ export function ShellLayout({ children }: ShellLayoutProps) {
     }
     return { label, onClick: item.action }
   })
-  // ユーザーメニューの名前は氏名（保存の直後は保存の後の氏名。無ければログイン状態の氏名）（U4 の D8、AC4.1.8）。
+  // ユーザーメニューの名前は氏名（保存の直後は保存の後の氏名。無ければログイン状態の氏名）。
   const name = displayName ?? loginState.displayName
   const user = name ? { name } : undefined
 

@@ -23,7 +23,7 @@ import { expect } from '@playwright/test'
 
 /**
  * Mailpit の API の場所（compose.yaml の公開の番号 8025）。Gradle の e2eTest の前提の確かめ（build.gradle.kts の
- * mailpitInfoUrl）と同じ場所で、変えるときは両方をそろえる（U6 の計画の9節の決定 3）。
+ * mailpitInfoUrl）と同じ場所で、変えるときは両方をそろえる。
  */
 export const MAILPIT_API_URL = 'http://127.0.0.1:8025'
 

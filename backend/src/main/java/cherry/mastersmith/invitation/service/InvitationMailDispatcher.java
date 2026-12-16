@@ -55,12 +55,7 @@ public class InvitationMailDispatcher {
 
     private final InvitationSettings settings;
 
-    /**
-     * 作る。
-     *
-     * @param mailSender メールの送信（U1）
-     * @param settings 招待の設定（有効期限の時間の数）
-     */
+    /** 作る。 */
     public InvitationMailDispatcher(MailSender mailSender, InvitationSettings settings) {
         this.mailSender = mailSender;
         this.settings = settings;
@@ -69,12 +64,6 @@ public class InvitationMailDispatcher {
     /**
      * 招待メールを1回送る。
      *
-     * @param invitationId 招待の ID（失敗の INFO に載せる）
-     * @param operation 操作の種類
-     * @param to 招待先のメールアドレス
-     * @param language 招待の言語
-     * @param url 招待の URL
-     * @return 送信の結果
      * @throws IllegalStateException トランザクションの中で呼ばれたとき
      */
     public MailSendResult dispatch(

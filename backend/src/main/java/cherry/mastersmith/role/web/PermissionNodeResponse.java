@@ -28,17 +28,6 @@ import cherry.mastersmith.role.domain.PermissionValues;
  *
  * <p>{@code displayName} は DSL の表示名を要求の言語（Accept-Language）で選んだ文字列で、今の DSL に無い節は物理名。
  * {@code inheritedFrom} は主権限の継承の元（契約 C7 の1つの項目。計画との差は {@code generation-notes.md}）。
- *
- * @param schemaName スキーマの名前
- * @param tableName テーブルの名前（スキーマの節は null）
- * @param columnName カラムの名前（スキーマ・テーブルの節は null）
- * @param displayName 表示名
- * @param explicit 明示の値（null は設定なし）
- * @param effective 実効の値
- * @param inheritedFrom 主権限の継承の元
- * @param inMenu 業務のメニューに出るか（テーブルの節だけ）
- * @param inCurrentDsl 今の DSL にあるか
- * @param hasChildren 下の階層があるか
  */
 public record PermissionNodeResponse(
         String schemaName,
@@ -52,31 +41,13 @@ public record PermissionNodeResponse(
         boolean inCurrentDsl,
         boolean hasChildren) {
 
-    /**
-     * 明示の値（null は設定なし）。
-     *
-     * @param main 主権限
-     * @param create CREATE
-     * @param delete DELETE
-     */
+    /** 明示の値（null は設定なし）。 */
     public record Explicit(MainPermission main, Boolean create, Boolean delete) {}
 
-    /**
-     * 実効の値。
-     *
-     * @param main 主権限
-     * @param create CREATE
-     * @param delete DELETE
-     */
+    /** 実効の値。 */
     public record Effective(MainPermission main, boolean create, boolean delete) {}
 
-    /**
-     * 節から作る。
-     *
-     * @param node 節
-     * @param language 表示の言語
-     * @return 応答
-     */
+    /** 節から作る。 */
     static PermissionNodeResponse from(PermissionNode node, DisplayLanguage language) {
         PermissionValues explicit = node.explicit();
         EffectivePermission effective = node.effective();

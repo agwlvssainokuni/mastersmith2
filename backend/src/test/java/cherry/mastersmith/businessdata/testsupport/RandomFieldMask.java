@@ -46,12 +46,7 @@ public final class RandomFieldMask {
 
     private RandomFieldMask() {}
 
-    /**
-     * 乱数の欄を伏せた文字を返す。
-     *
-     * @param text 応答の本文かログ
-     * @return トレースID・スパンIDの値を {@code <id>}、Problem Details の type の URL の番号を {@code <port>} に置き換えた文字
-     */
+    /** 乱数の欄を伏せた文字を返す。 */
     public static String mask(String text) {
         String masked = ID_FIELDS.matcher(text).replaceAll("\"$1\":\"<id>\"");
         masked = ID_PROPERTIES.matcher(masked).replaceAll("$1=<id>");

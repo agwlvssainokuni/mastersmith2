@@ -22,7 +22,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * 初期管理者の救済の結果（Intent 261004-safety-carryover の FR1.1・FR1.3）。想定内の場合を例外にせず、この型で返す。
+ * 初期管理者の救済の結果。想定内の場合を例外にせず、この型で返す。
  *
  * <p>メールアドレスを持たない（メソッドの呼び出しの追跡が戻り値を TRACE に文字列で出すため）。
  */
@@ -34,12 +34,7 @@ public sealed interface InitialAdminRescueResult {
     /** 利用者はいて、救済の条件のどれにも当たらない（何も書かない）。 */
     record NotNeeded() implements InitialAdminRescueResult {}
 
-    /**
-     * 救済した。
-     *
-     * @param userId 救済した利用者 ID
-     * @param conditions 当たった条件の集まり（空でない。宣言の順の変えられない写しで持つ）
-     */
+    /** 救済した。 */
     record Rescued(long userId, Set<InitialAdminRescueCondition> conditions) implements InitialAdminRescueResult {
 
         /** 条件が空でないことを確かめ、変えられない写しにする。 */

@@ -29,7 +29,7 @@ import java.util.Optional;
  *
  * <p>作業ロールの明示の設定を対象の名前の組をキーにした対応表で持ち、継承の関数（{@link PermissionInheritance}）で実効の値を求める。
  * 作業ロールが無い・適用済みの DSL が無い・対象が今の DSL に無いときは NONE・不可を返す（BR5.3。DSL に無い対象の設定は使わない）。
- * ほかのロールの設定を合算せず、管理者の印も使わない（BR5.5）。要求をまたいで持ち越さない（BR5.4）。
+ * ほかのロールの設定を合算せず、管理者の印も使わない。要求をまたいで持ち越さない。
  */
 public final class PermissionSnapshot {
 
@@ -49,15 +49,7 @@ public final class PermissionSnapshot {
         this.settings = Map.copyOf(settings);
     }
 
-    /**
-     * 写しを作る。
-     *
-     * @param workRole 有効な作業ロール（無ければ null）
-     * @param dsl 適用中の DSL のモデル（無ければ null）
-     * @param dslHash 適用中の DSL の識別（無ければ null。DSL があるときは必須）
-     * @param settings 作業ロールの明示の設定（作業ロールが無ければ空）
-     * @return 写し
-     */
+    /** 写しを作る。 */
     public static PermissionSnapshot of(
             WorkRoleRef workRole, DslModel dsl, String dslHash, Map<PermissionTarget, PermissionValues> settings) {
         Objects.requireNonNull(settings, "settings");
@@ -70,20 +62,12 @@ public final class PermissionSnapshot {
         return new PermissionSnapshot(workRole, dsl, dslHash, settings);
     }
 
-    /**
-     * 有効な作業ロールを返す。
-     *
-     * @return 作業ロール（無ければ空）
-     */
+    /** 有効な作業ロールを返す。 */
     public Optional<WorkRoleRef> workRole() {
         return Optional.ofNullable(workRole);
     }
 
-    /**
-     * 読んだ時点の適用中の DSL の識別を返す。
-     *
-     * @return DSL の識別（無ければ空）
-     */
+    /** 読んだ時点の適用中の DSL の識別を返す。 */
     public Optional<String> dslHash() {
         return Optional.ofNullable(dslHash);
     }
@@ -91,19 +75,12 @@ public final class PermissionSnapshot {
     /**
      * 読んだ時点の適用中の DSL のモデルを、読み取りだけで返す（Intent 261016-business-data-views の U1、BR3.1・BR11.3、契約 C7 との差
      * X6）。業務データの判定と SQL の識別子の照合を、この写しと同じ DSL で行うために使う。モデルは変更できない値の木。
-     *
-     * @return DSL のモデル（無ければ空）
      */
     public Optional<DslModel> dsl() {
         return Optional.ofNullable(dsl);
     }
 
-    /**
-     * 対象の実効の権限を返す（BR5.1〜BR5.3）。カラムの補助権限は、そのカラムのテーブルの実効の値。
-     *
-     * @param target 対象
-     * @return 実効の権限（作業ロールが無い・DSL が無い・対象が今の DSL に無いときは NONE・不可）
-     */
+    /** 対象の実効の権限を返す（BR5.1〜BR5.3）。カラムの補助権限は、そのカラムのテーブルの実効の値。 */
     public EffectivePermission effective(PermissionTarget target) {
         Objects.requireNonNull(target, "target");
         if (workRole == null || dsl == null || !PermissionTreeBuilder.inCurrentDsl(dsl, target)) {
@@ -118,46 +95,23 @@ public final class PermissionSnapshot {
                 .effective();
     }
 
-    /**
-     * 対象の実効の主権限を返す（契約 C5 の main）。
-     *
-     * @param schemaName スキーマの名前
-     * @param tableName テーブルの名前（スキーマの対象は null）
-     * @param columnName カラムの名前（スキーマ・テーブルの対象は null）
-     * @return 実効の主権限
-     */
+    /** 対象の実効の主権限を返す（契約 C5 の main）。 */
     public MainPermission main(String schemaName, String tableName, String columnName) {
         return effective(new PermissionTarget(schemaName, tableName, columnName))
                 .main();
     }
 
-    /**
-     * 対象の実効の CREATE を返す（契約 C5 の create）。
-     *
-     * @param schemaName スキーマの名前
-     * @param tableName テーブルの名前（スキーマの対象は null）
-     * @return 実効の CREATE
-     */
+    /** 対象の実効の CREATE を返す（契約 C5 の create）。 */
     public boolean create(String schemaName, String tableName) {
         return effective(new PermissionTarget(schemaName, tableName, null)).create();
     }
 
-    /**
-     * 対象の実効の DELETE を返す（契約 C5 の delete）。
-     *
-     * @param schemaName スキーマの名前
-     * @param tableName テーブルの名前（スキーマの対象は null）
-     * @return 実効の DELETE
-     */
+    /** 対象の実効の DELETE を返す（契約 C5 の delete）。 */
     public boolean delete(String schemaName, String tableName) {
         return effective(new PermissionTarget(schemaName, tableName, null)).delete();
     }
 
-    /**
-     * 自分の権限の木の1段目（今の DSL のスキーマ）を返す（FS の 2.11）。DSL が無ければ空。
-     *
-     * @return 節の一覧（DSL の順）
-     */
+    /** 自分の権限の木の1段目（今の DSL のスキーマ）を返す（FS の 2.11）。DSL が無ければ空。 */
     public List<EffectiveNode> schemaNodes() {
         if (dsl == null) {
             return List.of();
@@ -170,12 +124,7 @@ public final class PermissionSnapshot {
                 .toList();
     }
 
-    /**
-     * スキーマの下のテーブルの節を返す（FS の 2.11）。DSL が無い・スキーマが今の DSL に無ければ空。
-     *
-     * @param schemaName スキーマの名前
-     * @return 節の一覧（DSL の順）
-     */
+    /** スキーマの下のテーブルの節を返す（FS の 2.11）。DSL が無い・スキーマが今の DSL に無ければ空。 */
     public List<EffectiveNode> tableNodes(String schemaName) {
         Objects.requireNonNull(schemaName, "schemaName");
         return schema(schemaName)
@@ -188,13 +137,7 @@ public final class PermissionSnapshot {
                 .orElse(List.of());
     }
 
-    /**
-     * テーブルの下のカラムの節を返す（FS の 2.11）。DSL が無い・テーブルが今の DSL に無ければ空。
-     *
-     * @param schemaName スキーマの名前
-     * @param tableName テーブルの名前
-     * @return 節の一覧（DSL の順）
-     */
+    /** テーブルの下のカラムの節を返す（FS の 2.11）。DSL が無い・テーブルが今の DSL に無ければ空。 */
     public List<EffectiveNode> columnNodes(String schemaName, String tableName) {
         Objects.requireNonNull(schemaName, "schemaName");
         Objects.requireNonNull(tableName, "tableName");
@@ -223,11 +166,7 @@ public final class PermissionSnapshot {
         return new EffectiveNode(target, label, permission, inMenu, children);
     }
 
-    /**
-     * 写しが持つ明示の設定の行の数を返す。
-     *
-     * @return 行の数
-     */
+    /** 写しが持つ明示の設定の行の数を返す。 */
     public int settingCount() {
         return settings.size();
     }

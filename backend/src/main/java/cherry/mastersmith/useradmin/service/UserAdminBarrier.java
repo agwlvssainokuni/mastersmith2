@@ -26,11 +26,6 @@ import cherry.mastersmith.useradmin.domain.AdminOperation;
  */
 public interface UserAdminBarrier {
 
-    /**
-     * 有効な管理者を数えて判定する直前に呼ばれる（行を排他したトランザクションの中）。
-     *
-     * @param operation 操作の区分
-     * @param targetUserId 対象の利用者 ID
-     */
+    /** 有効な管理者を数えて判定する直前に呼ばれる（行を排他したトランザクションの中）。 */
     void beforeCount(AdminOperation operation, long targetUserId);
 }

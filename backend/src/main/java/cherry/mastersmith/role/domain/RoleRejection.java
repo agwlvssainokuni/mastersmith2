@@ -16,8 +16,8 @@
 package cherry.mastersmith.role.domain;
 
 /**
- * ロールの操作の業務の拒否の理由（BR1.4・BR1.5・BR3.2・BR4.5〜BR4.8・BR6.1・BR6.3・BR6.4・BR6.6・BR7.5・BR9.10・BR9.12・BR9.13）。1つの理由に1つの code（BR13.1）と1つの監査の失敗の理由
- * （BR11.2）が当たる。排他の待ちの上限切れ（{@code ROLE_BUSY}）は業務の拒否ではないため、ここに置かない（BR8.3）。
+ * ロールの操作の業務の拒否の理由（BR1.4・BR1.5・BR3.2・BR4.5〜BR4.8・BR6.1・BR6.3・BR6.4・BR6.6・BR7.5・BR9.10・BR9.12・BR9.13）。1つの理由に1つの codeと1つの監査の失敗の理由
+ * が当たる。排他の待ちの上限切れ（{@code ROLE_BUSY}）は業務の拒否ではないため、ここに置かない。
  */
 public enum RoleRejection {
     /** 操作の対象のロールがいない（404）。 */
@@ -47,11 +47,7 @@ public enum RoleRejection {
         this.auditFailure = auditFailure;
     }
 
-    /**
-     * 監査に残す失敗の理由を返す（BR11.2）。
-     *
-     * @return 監査の失敗の理由
-     */
+    /** 監査に残す失敗の理由を返す（BR11.2）。 */
     public RoleAuditFailure auditFailure() {
         return auditFailure;
     }

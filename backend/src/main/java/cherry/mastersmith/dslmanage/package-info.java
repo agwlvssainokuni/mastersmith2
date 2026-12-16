@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 /**
- * DSL の管理（U3・U4）。既定の DSL の生成（{@code generate}。U3）と、DSL の投入・プレビュー・適用・履歴の管理（U4）を受け持つ。
+ * DSL の管理。既定の DSL の生成（{@code generate}。U3）と、DSL の投入・プレビュー・適用・履歴の管理を受け持つ。
  *
- * <p>DSL の書式と検証は {@code cherry.mastersmith.dsl}（U2）、対象DB の読み取りは {@code cherry.mastersmith.targetdb}（U1）に
+ * <p>DSL の書式と検証は {@code cherry.mastersmith.dsl}、対象DB の読み取りは {@code cherry.mastersmith.targetdb}に
  * 任せ、どちらも {@code service} のインターフェースと {@code domain} の型だけを使う（ADR-001）。
  */
 package cherry.mastersmith.dslmanage;

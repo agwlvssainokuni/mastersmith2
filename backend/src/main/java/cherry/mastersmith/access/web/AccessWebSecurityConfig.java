@@ -28,12 +28,7 @@ import org.springframework.security.config.annotation.web.configuration.WebSecur
 @Configuration(proxyBeanMethods = false)
 public class AccessWebSecurityConfig {
 
-    /**
-     * 要求の検査の拒否の処理を差し込む。
-     *
-     * @param handler 拒否の処理
-     * @return 連鎖の入口の設定
-     */
+    /** 要求の検査の拒否の処理を差し込む。 */
     @Bean
     public WebSecurityCustomizer accessRequestRejectedCustomizer(AccessRequestRejectedHandler handler) {
         return web -> web.requestRejectedHandler(handler);

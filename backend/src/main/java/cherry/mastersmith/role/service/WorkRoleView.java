@@ -20,12 +20,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-/**
- * 自分の作業ロールの読み取りの結果（契約 C8 の {@code GET /api/me/work-role}、FS の 2.10、BR7.1・BR7.2）。
- *
- * @param roles 利用者のロール（ロールの ID の順。先頭が「最初のロール」）
- * @param current 有効な作業ロール（無ければ空。読み替えは保存を書き換えない）
- */
+/** 自分の作業ロールの読み取りの結果（契約 C8 の {@code GET /api/me/work-role}、FS の 2.10、BR7.1・BR7.2）。 */
 public record WorkRoleView(List<WorkRoleRef> roles, Optional<WorkRoleRef> current) {
 
     /** 値を写して持つ。 */

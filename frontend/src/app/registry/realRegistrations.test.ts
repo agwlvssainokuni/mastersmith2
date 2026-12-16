@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 実際に読み込まれる機能の登録を通しで確かめるテスト（Intent 261102-timezone-ui-polish の U5、D11・D22・D23・D24）。
+// 実際に読み込まれる機能の登録を通しで確かめるテスト。
 // - 管理の仮の画面（登録 admin、道 /admin）が無く、サイドバーの管理の区画は実際の 6 項目だけになる。
 // - 6 項目はそれぞれ別のアイコンを持ち、許す一覧の名前だけを使う。
 import { describe, expect, it } from 'vitest'

@@ -20,9 +20,7 @@ import java.util.Objects;
 /**
  * 保存されたパスワードのハッシュ（bcrypt の形式）を包む型。
  *
- * <p>ハッシュを {@code String} のまま問い合わせの引数に使わない（NFR2.2、BR7.4）。{@code user} パッケージの外へ出さない（ADR-001）。
- *
- * @param value ハッシュの文字列
+ * <p>ハッシュを {@code String} のまま問い合わせの引数に使わない。{@code user} パッケージの外へ出さない（ADR-001）。
  */
 public record PasswordHash(String value) {
 

@@ -61,12 +61,7 @@ public class CacheControlFilter extends OncePerRequestFilter implements Ordered 
         return false;
     }
 
-    /**
-     * パスに対応するキャッシュの指定を返す。
-     *
-     * @param path アプリの中のパス
-     * @return Cache-Control の値
-     */
+    /** パスに対応するキャッシュの指定を返す。 */
     static String cacheControlFor(String path) {
         if (startsWithSegment(path, "/api") || startsWithSegment(path, "/actuator")) {
             return NO_STORE;

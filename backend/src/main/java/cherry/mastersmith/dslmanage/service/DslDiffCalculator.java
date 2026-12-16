@@ -32,7 +32,7 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * プレビューと適用中の DSL の違いを求める（BR2.2）。DB にも時計にも触れない純粋な関数。
+ * プレビューと適用中の DSL の違いを求める。DB にも時計にも触れない純粋な関数。
  *
  * <p>テーブルは表示名・ビューかどうか・主キー・外部キーと、カラムの違いの有無で比べ、変わらないテーブルも含めてすべて並べる（プレビューの
  * DSL の順、続けて減ったテーブルを適用中の順）。カラムは表示名・DB 上の型・フォーム部品・検索・一覧・詳細・バリデーション・選択肢を比べ、
@@ -71,13 +71,7 @@ public final class DslDiffCalculator {
 
     private DslDiffCalculator() {}
 
-    /**
-     * 違いを求める。
-     *
-     * @param preview プレビューのモデル
-     * @param applied 適用中のモデル（無ければ null。すべて増えたにする）
-     * @return 違い
-     */
+    /** 違いを求める。 */
     public static Diff diff(DslModel preview, DslModel applied) {
         Map<String, DslSchema> appliedSchemas = new LinkedHashMap<>();
         if (applied != null) {
@@ -155,13 +149,7 @@ public final class DslDiffCalculator {
         return new TableDiff(after.name(), tableChanged ? DiffChange.CHANGED : DiffChange.UNCHANGED, columns);
     }
 
-    /**
-     * カラムの変わった項目の名前を求める。
-     *
-     * @param before 適用中のカラム
-     * @param after プレビューのカラム
-     * @return 変わった項目の名前（比べる項目の順）
-     */
+    /** カラムの変わった項目の名前を求める。 */
     static List<String> changedItems(DslColumn before, DslColumn after) {
         List<String> changed = new ArrayList<>();
         for (Item item : COLUMN_ITEMS) {

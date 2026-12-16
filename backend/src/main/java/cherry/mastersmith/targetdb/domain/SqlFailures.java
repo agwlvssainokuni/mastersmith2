@@ -37,12 +37,7 @@ public final class SqlFailures {
 
     private SqlFailures() {}
 
-    /**
-     * 連なりで最初の {@link SQLException} を返す。
-     *
-     * @param failure 失敗
-     * @return 最初の SQL の例外（無ければ null）
-     */
+    /** 連なりで最初の {@link SQLException} を返す。 */
     public static SQLException firstSql(Throwable failure) {
         for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
             if (cause instanceof SQLException e) {
@@ -58,9 +53,6 @@ public final class SqlFailures {
     /**
      * 時間切れか（{@link SQLTimeoutException}・{@link SocketTimeoutException}・SQLState {@value #QUERY_CANCELED}・
      * {@value #QUERY_INTERRUPTED} が連なりにある）。
-     *
-     * @param failure 失敗
-     * @return 時間切れなら真
      */
     public static boolean timedOut(Throwable failure) {
         for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
@@ -78,12 +70,7 @@ public final class SqlFailures {
         return false;
     }
 
-    /**
-     * 通信の失敗か（SQLState がクラス 08 の SQL の例外が連なりにある）。
-     *
-     * @param failure 失敗
-     * @return 通信の失敗なら真
-     */
+    /** 通信の失敗か（SQLState がクラス 08 の SQL の例外が連なりにある）。 */
     public static boolean connectionFailed(Throwable failure) {
         for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
             if (cause instanceof SQLException e

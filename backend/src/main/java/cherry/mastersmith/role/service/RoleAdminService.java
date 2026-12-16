@@ -65,18 +65,18 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p>このクラスには {@code @Transactional} を付けず、トランザクションを {@link TransactionTemplate} で作る。変える操作は、store を呼ぶ
  * 1つ目のトランザクションを {@link RoleStoreTransactions} で組み、入力の判定 → ロールの行の排他 → 待ち合わせの口 → 業務の判定 → 書き込みと
- * flush → 成功の出来事の順に進む（BR8.1）。排他の前に書き込みは無い。
+ * flush → 成功の出来事の順に進む。排他の前に書き込みは無い。
  *
  * <ul>
- *   <li>成功の出来事は1つ目のトランザクションの中で出し、確定の後に {@code audit} が記録する（BR11.1）
+ *   <li>成功の出来事は1つ目のトランザクションの中で出し、確定の後に {@code audit} が記録する
  *   <li>業務の拒否（書き込みの前の判定と、違反の読み替え）は、1つ目を巻き戻した後に、2つ目の {@link TransactionTemplate}（書き込み
  *       なし）で失敗の出来事だけを出す（BR8.5・BR11.2、計画の 4.3・13節 Q2: A）
- *   <li>待ちの上限切れ（{@code ROLE_BUSY}）・入力の誤り・読み取りは出来事を出さない（BR8.3・BR11.3）
+ *   <li>待ちの上限切れ（{@code ROLE_BUSY}）・入力の誤り・読み取りは出来事を出さない
  * </ul>
  *
  * <p>入れ子の REQUIRES_NEW は使わない。一覧・1件・木は読み取りだけの1つのトランザクションで読む。適用中の DSL は
  * {@link ActiveDslModelProvider} で読み（保存では排他の後に読む）、業務のログは出さない（上限切れの WARN は store が出す）。操作した人の
- * 管理者の印は、要求の入口の決まりだけで確かめる（BR2.1）。
+ * 管理者の印は、要求の入口の決まりだけで確かめる。
  */
 @Service
 public class RoleAdminService {
@@ -101,19 +101,7 @@ public class RoleAdminService {
 
     private final TransactionTemplate readOnly;
 
-    /**
-     * 作る。
-     *
-     * @param transactions store を呼ぶ1つ目のトランザクションの入口
-     * @param roles ロールの表の読み取り
-     * @param settings 権限の設定の表の読み取り
-     * @param assignments 割り当ての表の読み取り（削除の確かめと一覧の数。B5）
-     * @param activeDsl 適用中の DSL の提供口
-     * @param barrier 待ち合わせの口
-     * @param eventPublisher 監査の出来事の知らせ
-     * @param clock 時計
-     * @param transactionManager トランザクションの管理
-     */
+    /** 作る。 */
     public RoleAdminService(
             RoleStoreTransactions transactions,
             RoleRepository roles,
@@ -137,14 +125,7 @@ public class RoleAdminService {
         this.readOnly.setReadOnly(true);
     }
 
-    /**
-     * ロールを作る（FS の 2.1、BR1.1〜BR1.4・BR3.1・BR8.4・BR8.5）。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID（認証の主体から読んだ値）
-     * @param origin 要求の送り手の情報
-     * @param rawName 要求の名前（正規化の前の値）
-     * @return 結果
-     */
+    /** ロールを作る（FS の 2.1、BR1.1〜BR1.4・BR3.1・BR8.4・BR8.5）。 */
     public RoleCreateResult create(long actorUserId, RequestOrigin origin, String rawName) {
         Objects.requireNonNull(origin, "origin");
         if (!(RoleName.parse(rawName) instanceof RoleNameValidation.Valid(RoleName name))) {
@@ -192,13 +173,7 @@ public class RoleAdminService {
 
     /**
      * ロールの名前を変える（FS の 2.2、BR1.4・BR1.5・BR3.6・BR8.1・BR8.3〜BR8.5）。判定の順は入力 → ロールの有無 → 変えるものが無い →
-     * 名前の重なり（BR3.6）。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param roleId ロールの ID（要求の値のまま。0 以下は無いロール）
-     * @param rawName 要求の名前（正規化の前の値）
-     * @return 結果
+     * 名前の重なり。
      */
     public RoleChangeResult rename(long actorUserId, RequestOrigin origin, long roleId, String rawName) {
         Objects.requireNonNull(origin, "origin");
@@ -230,12 +205,7 @@ public class RoleAdminService {
     /**
      * ロールを消す（FS の 2.3、BR3.2〜BR3.4・BR8.1）。ロールの行を排他した後に、利用者への直接の割り当ての数とグループへの割り当ての数を
      * 数え、どちらかが 1 以上なら {@code ROLE_IN_USE}（応答と detail に数）で断る。通れば、権限の設定 → そのロールを指す作業ロールの保存 →
-     * ロールの順に消す（store）。割り当ての側も同じロールの行を先に排他するため、削除と割り当ての重なりはどちらかが先に確定する（AC1.1.6）。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param roleId ロールの ID（要求の値のまま）
-     * @return 結果
+     * ロールの順に消す（store）。割り当ての側も同じロールの行を先に排他するため、削除と割り当ての重なりはどちらかが先に確定する。
      */
     public RoleChangeResult delete(long actorUserId, RequestOrigin origin, long roleId) {
         Objects.requireNonNull(origin, "origin");
@@ -262,12 +232,6 @@ public class RoleAdminService {
     /**
      * 権限を保存する（FS の 2.6、BR4.2・BR4.4〜BR4.6・BR4.8・BR4.9・BR8.1・BR11.6）。判定の順は排他 → 待ち合わせの口 → DSL が無い →
      * 今の DSL に無い対象への値の設定 → 変わる対象が無い。載せた対象だけを置き換える差分の保存で、変わった対象の前後の値を監査に残す。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param roleId ロールの ID（要求の値のまま）
-     * @param command 判定した保存の要求
-     * @return 結果
      */
     public RoleChangeResult savePermissions(
             long actorUserId, RequestOrigin origin, long roleId, PermissionInputs.SaveCommand command) {
@@ -320,12 +284,6 @@ public class RoleAdminService {
     /**
      * 今の DSL に無い対象の設定を消す（FS の 2.7、BR4.7。Should）。DSL の有無によらず受け付け、今の DSL にある対象を指したら入力の誤り。
      * 消す行が1つも無ければ変えるものが無い。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param roleId ロールの ID（要求の値のまま）
-     * @param command 判定した消す操作の要求
-     * @return 結果
      */
     public RoleChangeResult clearPermissions(
             long actorUserId, RequestOrigin origin, long roleId, PermissionInputs.ClearCommand command) {
@@ -369,12 +327,7 @@ public class RoleAdminService {
         return changeResult(step, operation, actorUserId, roleId, origin);
     }
 
-    /**
-     * ロールの一覧の1ページを読む（FS の 2.4、BR3.4・BR3.5）。監査の出来事は出さない。
-     *
-     * @param rawPage 要求の page（無ければ null）
-     * @return 結果
-     */
+    /** ロールの一覧の1ページを読む（FS の 2.4、BR3.4・BR3.5）。監査の出来事は出さない。 */
     public RoleListResult list(String rawPage) {
         OptionalInt parsed = Paging.parsePage(rawPage);
         if (parsed.isEmpty()) {
@@ -385,12 +338,7 @@ public class RoleAdminService {
         return new RoleListResult.Listed(Objects.requireNonNull(result, "result"));
     }
 
-    /**
-     * ロール1件を読む（FS の 2.4a、BR3.7）。監査の出来事は出さない。
-     *
-     * @param roleId ロールの ID（要求の値のまま）
-     * @return 結果
-     */
+    /** ロール1件を読む（FS の 2.4a、BR3.7）。監査の出来事は出さない。 */
     public RoleDetailResult detail(long roleId) {
         Optional<RoleView> view = Objects.requireNonNull(readOnly.execute(status -> roles.findView(roleId)), "result");
         return view.<RoleDetailResult>map(found -> new RoleDetailResult.Found(
@@ -398,12 +346,7 @@ public class RoleAdminService {
                 .orElseGet(RoleDetailResult.NotFound::new);
     }
 
-    /**
-     * 権限の設定の木の1段目（スキーマ）を読む（FS の 2.5、BR4.5・BR4.10・BR4.11）。
-     *
-     * @param roleId ロールの ID（要求の値のまま）
-     * @return 結果
-     */
+    /** 権限の設定の木の1段目（スキーマ）を読む（FS の 2.5、BR4.5・BR4.10・BR4.11）。 */
     public PermissionTreeResult schemas(long roleId) {
         return readTree(roleId, dsl -> {
             Map<String, StoredChild> stored = new LinkedHashMap<>();
@@ -414,13 +357,7 @@ public class RoleAdminService {
         });
     }
 
-    /**
-     * スキーマの下のテーブルを読む（FS の 2.5、BR4.10〜BR4.12）。
-     *
-     * @param roleId ロールの ID（要求の値のまま）
-     * @param schemaName スキーマの名前（問い合わせの引数のまま。長さで拒否しない）
-     * @return 結果
-     */
+    /** スキーマの下のテーブルを読む（FS の 2.5、BR4.10〜BR4.12）。 */
     public PermissionTreeResult tables(long roleId, String schemaName) {
         Objects.requireNonNull(schemaName, "schemaName");
         return readTree(roleId, dsl -> {
@@ -437,14 +374,7 @@ public class RoleAdminService {
         });
     }
 
-    /**
-     * テーブルの下のカラムを読む（FS の 2.5、BR4.10〜BR4.12）。今の DSL に無いテーブルでも、設定があればそのカラムを返す。
-     *
-     * @param roleId ロールの ID（要求の値のまま）
-     * @param schemaName スキーマの名前（問い合わせの引数のまま）
-     * @param tableName テーブルの名前（問い合わせの引数のまま）
-     * @return 結果
-     */
+    /** テーブルの下のカラムを読む（FS の 2.5、BR4.10〜BR4.12）。今の DSL に無いテーブルでも、設定があればそのカラムを返す。 */
     public PermissionTreeResult columns(long roleId, String schemaName, String tableName) {
         Objects.requireNonNull(schemaName, "schemaName");
         Objects.requireNonNull(tableName, "tableName");

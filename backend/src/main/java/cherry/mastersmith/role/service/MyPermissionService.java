@@ -33,45 +33,23 @@ public class MyPermissionService {
 
     private final EffectivePermissionResolver resolver;
 
-    /**
-     * 作る。
-     *
-     * @param resolver 解決の口
-     */
+    /** 作る。 */
     public MyPermissionService(EffectivePermissionResolver resolver) {
         this.resolver = resolver;
     }
 
-    /**
-     * 木の1段目（スキーマ）を読む。
-     *
-     * @param userId 主体の利用者 ID（要求の文脈から読んだ値）
-     * @return 1階層
-     */
+    /** 木の1段目（スキーマ）を読む。 */
     public MyPermissionTree schemas(long userId) {
         return tree(userId, PermissionSnapshot::schemaNodes);
     }
 
-    /**
-     * スキーマの下のテーブルを読む（名前は問い合わせの引数のまま。今の DSL に無ければ空）。
-     *
-     * @param userId 主体の利用者 ID
-     * @param schemaName スキーマの名前
-     * @return 1階層
-     */
+    /** スキーマの下のテーブルを読む（名前は問い合わせの引数のまま。今の DSL に無ければ空）。 */
     public MyPermissionTree tables(long userId, String schemaName) {
         Objects.requireNonNull(schemaName, "schemaName");
         return tree(userId, snapshot -> snapshot.tableNodes(schemaName));
     }
 
-    /**
-     * テーブルの下のカラムを読む（名前は問い合わせの引数のまま。今の DSL に無ければ空）。
-     *
-     * @param userId 主体の利用者 ID
-     * @param schemaName スキーマの名前
-     * @param tableName テーブルの名前
-     * @return 1階層
-     */
+    /** テーブルの下のカラムを読む（名前は問い合わせの引数のまま。今の DSL に無ければ空）。 */
     public MyPermissionTree columns(long userId, String schemaName, String tableName) {
         Objects.requireNonNull(schemaName, "schemaName");
         Objects.requireNonNull(tableName, "tableName");

@@ -21,9 +21,6 @@ import java.util.Objects;
 /**
  * 詳細のメンバーの行の投影（利用者 ID と足した日時だけ。氏名・メールアドレスは {@code user.service} のまとめて読む口が伏せる型で返す。
  * BR7.4・BR9.1）。
- *
- * @param userId 利用者 ID
- * @param addedAt 足した日時
  */
 public record GroupMemberRow(long userId, Instant addedAt) {
 

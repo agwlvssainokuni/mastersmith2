@@ -18,7 +18,7 @@ package cherry.mastersmith.user.domain;
 import java.nio.charset.StandardCharsets;
 
 /**
- * パスワードの決まり（BR1.3、BR2.8、NFR2.2）。DB を使わない純粋な関数。
+ * パスワードの決まり。DB を使わない純粋な関数。
  *
  * <p>作成時は「12 文字以上（コードポイントで数える）かつ UTF-8 で 72 バイト以内」。ログインでは長さの規則は検査せず、72 バイトの
  * 確認だけに使う（bcrypt が扱えるのは 72 バイトまでのため）。
@@ -33,42 +33,22 @@ public final class PasswordPolicy {
 
     private PasswordPolicy() {}
 
-    /**
-     * 文字数（コードポイント）が最小以上かを返す。
-     *
-     * @param password パスワード
-     * @return 12 文字以上なら true
-     */
+    /** 文字数（コードポイント）が最小以上かを返す。 */
     public static boolean hasMinimumLength(String password) {
         return password.codePointCount(0, password.length()) >= MIN_LENGTH;
     }
 
-    /**
-     * UTF-8 のバイト数が上限以内かを返す。
-     *
-     * @param password パスワード
-     * @return 72 バイト以内なら true
-     */
+    /** UTF-8 のバイト数が上限以内かを返す。 */
     public static boolean fitsMaxBytes(String password) {
         return utf8Bytes(password) <= MAX_BYTES;
     }
 
-    /**
-     * UTF-8 のバイト数を返す。
-     *
-     * @param password パスワード
-     * @return バイト数
-     */
+    /** UTF-8 のバイト数を返す。 */
     public static int utf8Bytes(String password) {
         return password.getBytes(StandardCharsets.UTF_8).length;
     }
 
-    /**
-     * 作成時の規則を満たすかを返す。
-     *
-     * @param password パスワード
-     * @return 12 文字以上かつ 72 バイト以内なら true
-     */
+    /** 作成時の規則を満たすかを返す。 */
     public static boolean isAcceptableForCreation(String password) {
         return hasMinimumLength(password) && fitsMaxBytes(password);
     }

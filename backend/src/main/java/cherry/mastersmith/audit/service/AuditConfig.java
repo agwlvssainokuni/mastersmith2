@@ -28,11 +28,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 public class AuditConfig {
 
-    /**
-     * 書き込みの時間の測り方（ナノ秒）。
-     *
-     * @return 経過時間の測り方
-     */
+    /** 書き込みの時間の測り方（ナノ秒）。 */
     @Bean
     public LongSupplier auditWriteNanoTime() {
         return System::nanoTime;

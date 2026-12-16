@@ -33,11 +33,8 @@ import java.util.Optional;
 public interface InvitationLockQueries {
 
     /**
-     * 同じメールアドレスの招待中を行の排他つきで読む（BR2.2・BR2.4）。
+     * 同じメールアドレスの招待中を行の排他つきで読む。
      *
-     * @param email 正規化したメールアドレス
-     * @param state 招待中（{@link InvitationState#PENDING}）
-     * @return 招待中の招待（無ければ空。常に1件まで）
      * @throws RowLockUnavailableException 排他を取れなかったとき
      */
     Optional<Invitation> findByEmailAndStateForUpdate(InvitationEmail email, InvitationState state);
@@ -45,8 +42,6 @@ public interface InvitationLockQueries {
     /**
      * 招待を ID で行の排他つきで読む（送り直し・取り消し。BR6.4）。
      *
-     * @param invitationId 招待の ID
-     * @return 招待（無ければ空）
      * @throws RowLockUnavailableException 排他を取れなかったとき
      */
     Optional<Invitation> findByIdForUpdate(long invitationId);
@@ -54,8 +49,6 @@ public interface InvitationLockQueries {
     /**
      * 招待をトークンのハッシュで行の排他つきで読む（登録の完了。BR6.4・BR7.3）。
      *
-     * @param tokenHash トークンのハッシュ
-     * @return 招待（無ければ空）
      * @throws RowLockUnavailableException 排他を取れなかったとき
      */
     Optional<Invitation> findByTokenHashForUpdate(byte[] tokenHash);

@@ -53,13 +53,7 @@ public class InitialAdminRescueListener {
 
     private final Clock clock;
 
-    /**
-     * 処理を作る。
-     *
-     * @param loginAttemptStateRepository ロックの状態の DB アクセス
-     * @param refreshTokenRepository リフレッシュトークンの DB アクセス
-     * @param clock 時計
-     */
+    /** 処理を作る。 */
     public InitialAdminRescueListener(
             LoginAttemptStateRepository loginAttemptStateRepository,
             RefreshTokenRepository refreshTokenRepository,
@@ -72,8 +66,6 @@ public class InitialAdminRescueListener {
     /**
      * 救済した利用者の失敗回数を 0 にしてロックを解き（ロックの状態の行が無ければ作って 0 にする）、まだ無効でないリフレッシュトークンを
      * 今の時刻ですべて無効にする。
-     *
-     * @param event 救済の知らせ
      */
     @Order(0)
     @EventListener

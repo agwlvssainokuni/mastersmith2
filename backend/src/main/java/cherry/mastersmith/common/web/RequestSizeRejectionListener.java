@@ -26,11 +26,6 @@ import jakarta.servlet.http.HttpServletRequest;
 @FunctionalInterface
 public interface RequestSizeRejectionListener {
 
-    /**
-     * 断ったことを受け取る。
-     *
-     * @param request 断った要求（本文は読まないこと）
-     * @param rejection 断ったことの知らせ
-     */
+    /** 断ったことを受け取る。 */
     void onRejected(HttpServletRequest request, RequestSizeRejection rejection);
 }

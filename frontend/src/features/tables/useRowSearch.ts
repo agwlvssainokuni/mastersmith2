@@ -64,13 +64,7 @@ export interface RowSearchTime {
 /** 表示のタイムゾーンが無いとき（既定の引数。時点を表す型の条件は送らない） */
 export const NO_ROW_SEARCH_TIME: RowSearchTime = { timeZone: null, waiting: false }
 
-/**
- * 送る条件を、検索の項目・検索の入力の文字（JSON）・表示のタイムゾーンが変わったときだけ作り直す（NFR2.1.5）。
- *
- * @param fields 今の定義の検索の項目（定義を読む前は null）
- * @param searchKey 検索の入力の JSON（一覧の状態が無ければ null）
- * @param timeZone 表示のタイムゾーン
- */
+/** 送る条件を、検索の項目・検索の入力の文字（JSON）・表示のタイムゾーンが変わったときだけ作り直す（NFR2.1.5）。 */
 function useSearchConditions(
   fields: readonly SearchField[] | null,
   searchKey: string | null,
@@ -119,15 +113,7 @@ interface Result {
   fieldErrors: readonly BusinessFieldError[]
 }
 
-/**
- * 一覧と検索の状態を返す。
- *
- * @param ref スキーマ名とテーブル名（無ければ null）
- * @param definition テーブルの定義（読み終えるまで null。null の間は要求を送らない）
- * @param onDefinitionStale 定義が変わったと分かったとき（F6）
- * @param search 一覧を読む関数（テストで差し替える）
- * @param time 表示のタイムゾーン（時点を表す型の条件と既定の値に使う）と、画面が待っているか
- */
+/** 一覧と検索の状態を返す。 */
 export function useRowSearch(
   ref: TableRef | null,
   definition: TableDefinition | null,
@@ -156,7 +142,7 @@ export function useRowSearch(
       ? null
       : sanitizeListState(stored ?? defaultListState(definition, timeZone), definition)
   // 送る条件は、検索の入力の文字と表示のタイムゾーンが変わったときだけ作り直す（記憶から読んだ状態は描くたびに別の物に
-  // なるため、入力の文字を鍵にする）。ページ送り・並べ替え・件数の変更では変換しない（NFR2.1.5）。
+  // なるため、入力の文字を鍵にする）。ページ送り・並べ替え・件数の変更では変換しない。
   const searchKey = listState === null ? null : JSON.stringify(listState.search)
   const conditions = useSearchConditions(definition?.searchFields ?? null, searchKey, timeZone)
   const key = JSON.stringify([

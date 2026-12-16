@@ -18,22 +18,10 @@ package cherry.mastersmith.group.web;
 import cherry.mastersmith.group.service.GroupView;
 import java.time.Instant;
 
-/**
- * 作ったグループの応答（契約 C6 の Group）。
- *
- * @param groupId グループの ID
- * @param name 名前
- * @param createdAt 作成の日時
- * @param updatedAt 更新の日時
- */
+/** 作ったグループの応答（契約 C6 の Group）。 */
 public record GroupResponse(long groupId, String name, Instant createdAt, Instant updatedAt) {
 
-    /**
-     * 業務処理の値から作る。
-     *
-     * @param view 作ったグループ
-     * @return 応答
-     */
+    /** 業務処理の値から作る。 */
     static GroupResponse from(GroupView view) {
         return new GroupResponse(view.groupId(), view.name(), view.createdAt(), view.updatedAt());
     }

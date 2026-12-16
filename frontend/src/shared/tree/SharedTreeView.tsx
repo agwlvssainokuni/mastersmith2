@@ -17,7 +17,7 @@
 // 共有の木（契約 C2、frontend-components.md 2節、functional-spec.md W6・5.1、BR4.1〜BR4.12）。
 // 開閉と選びは呼ぶ側が持ち、木は節ごとの子の読み込みの状態だけを持つ。nodes が新しい配列に替わったら、持っていた子を捨て、
 // 開いている節を読み直す。読み込み中に替わったときや部品が外れた後に届いた古い結果は捨てる。
-// 入れ子の ul と button で表し、tree の役割と矢印のキーの決まりは持たない（BR4.10）。
+// 入れ子の ul と button で表し、tree の役割と矢印のキーの決まりは持たない。
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SharedTreeNodeItem, type SharedTreeContextValue } from './SharedTreeNodeItem'
 import type { SharedTreeChildState, SharedTreeNode, SharedTreeViewProps } from './types'
@@ -112,7 +112,7 @@ export function SharedTreeView({
             }
           },
           () => {
-            // 拒否の理由（例外の文・応答の中身）は画面に出さない（BR4.6・NFR1.9）。
+            // 拒否の理由（例外の文・応答の中身）は画面に出さない。
             if (mounted.current && source === latestNodes.current) {
               setChildState(source, { nodeId: id, status: 'failed' })
             }

@@ -17,13 +17,7 @@ package cherry.mastersmith.role.repository;
 
 import java.util.Objects;
 
-/**
- * グループに割り当てられたロールの射影（グループの ID・ロールの ID・ロールの名前。BR6.5、計画の D-15）。
- *
- * @param groupId グループの ID
- * @param roleId ロールの ID
- * @param name ロールの名前
- */
+/** グループに割り当てられたロールの射影（グループの ID・ロールの ID・ロールの名前。BR6.5、計画の D-15）。 */
 public record GroupAssignedRoleRow(long groupId, long roleId, String name) {
 
     /** 名前が null でないことを確かめる。 */

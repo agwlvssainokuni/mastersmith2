@@ -33,7 +33,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 3種類の対象DB の結合テストの表と DSL（Step 15、unit-test-instructions.md の 7節）。100 カラムまでの小さな表と数行だけを作り、
+ * 3種類の対象DB の結合テストの表と DSL。100 カラムまでの小さな表と数行だけを作り、
  * 100,000 行の種は入れない。値はすべて架空。DB の種類ごとの型と値の書き方の差を、この1か所にまとめる。
  */
 public final class BusinessDataReadTables {
@@ -102,12 +102,7 @@ public final class BusinessDataReadTables {
 
     private final String schema;
 
-    /**
-     * 作る。
-     *
-     * @param db テストの DB（起動済み）
-     * @param schema スキーマ（作成済み）
-     */
+    /** 作る。 */
     public BusinessDataReadTables(TargetDbTestDatabase db, String schema) {
         this.db = db;
         this.schema = schema;
@@ -238,11 +233,7 @@ public final class BusinessDataReadTables {
         return postgres() ? escaped : escaped.replace("\\", "\\\\");
     }
 
-    /**
-     * DSL のモデルを作る（表は DB の型の名前で書く）。
-     *
-     * @return モデル
-     */
+    /** DSL のモデルを作る（表は DB の型の名前で書く）。 */
     public DslModel model() {
         boolean pg = postgres();
         String json = db.product() == DatabaseProduct.MARIADB ? "longtext" : "json";

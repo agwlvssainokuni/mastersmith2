@@ -18,10 +18,6 @@ package cherry.mastersmith.user.domain;
 /** 表示の設定の値（言語・テーマ・文字の大きさ）の共通の形。API と内部DB では小文字の文字列で表す（BR2.1）。 */
 public interface PreferenceValue {
 
-    /**
-     * API と内部DB で使う小文字の文字列を返す。
-     *
-     * @return 値の文字列（例: {@code ja}）
-     */
+    /** API と内部DB で使う小文字の文字列を返す。 */
     String value();
 }

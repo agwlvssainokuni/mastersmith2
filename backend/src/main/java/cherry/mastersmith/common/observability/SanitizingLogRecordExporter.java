@@ -49,11 +49,7 @@ public class SanitizingLogRecordExporter implements LogRecordExporter {
 
     private final LogRecordExporter delegate;
 
-    /**
-     * 送信の仕組みを包む。
-     *
-     * @param delegate 包む送信の仕組み
-     */
+    /** 送信の仕組みを包む。 */
     public SanitizingLogRecordExporter(LogRecordExporter delegate) {
         this.delegate = Objects.requireNonNull(delegate, "delegate");
     }
@@ -79,12 +75,7 @@ public class SanitizingLogRecordExporter implements LogRecordExporter {
         delegate.close();
     }
 
-    /**
-     * 1件のログの属性のうち、個人に関する値を伏せる。伏せる属性が無ければ元の記録をそのまま返す。
-     *
-     * @param log 元のログ
-     * @return 伏せた後のログ
-     */
+    /** 1件のログの属性のうち、個人に関する値を伏せる。伏せる属性が無ければ元の記録をそのまま返す。 */
     static LogRecordData sanitize(LogRecordData log) {
         Attributes original = log.getAttributes();
         if (original.asMap().keySet().stream().noneMatch(key -> MASKED_KEYS.contains(key.getKey()))) {

@@ -18,17 +18,7 @@ package cherry.mastersmith.role.domain;
 import cherry.mastersmith.dsl.domain.DisplayName;
 import java.util.Objects;
 
-/**
- * 権限の設定の木の1つの節（契約 C7 の PermissionNodes の1件、BR4.10・BR4.11）。
- *
- * @param target 対象
- * @param label DSL の表示名（今の DSL に無い節は null。応答では物理名で代える）
- * @param explicit 明示の値（行が無ければすべて設定なし）
- * @param inheritance 実効の値と継承の元（主権限・CREATE・DELETE ごと。今の DSL に無い節は NONE・不可・DEFAULT）
- * @param inMenu 業務のメニューに出るか（テーブルの節だけ。実効の主権限が NONE でないとき真）
- * @param inCurrentDsl 今の DSL にあるか
- * @param hasChildren 下の階層に DSL の節か設定があるか
- */
+/** 権限の設定の木の1つの節（契約 C7 の PermissionNodes の1件、BR4.10・BR4.11）。 */
 public record PermissionNode(
         PermissionTarget target,
         DisplayName label,
@@ -48,20 +38,12 @@ public record PermissionNode(
         }
     }
 
-    /**
-     * 実効の値を返す。
-     *
-     * @return 実効の値
-     */
+    /** 実効の値を返す。 */
     public EffectivePermission effective() {
         return inheritance.effective();
     }
 
-    /**
-     * 名前（その階層の物理名）を返す。
-     *
-     * @return 名前
-     */
+    /** 名前（その階層の物理名）を返す。 */
     public String name() {
         return switch (target.level()) {
             case SCHEMA -> target.schemaName();

@@ -35,13 +35,7 @@ public final class InvitationApps {
 
     private InvitationApps() {}
 
-    /**
-     * アプリを起動する。内部DB は一時ディレクトリの組み込みの H2、差出人・時間切れ（1 秒）・bcrypt の cost 4、定期の削除は止める。
-     *
-     * @param dir 内部DB の置き場
-     * @param settings 追加・上書きする設定（{@code spring.mail.host}・{@code spring.mail.port}・{@code mastersmith.web.base-url} など）
-     * @return 起動したアプリ
-     */
+    /** アプリを起動する。内部DB は一時ディレクトリの組み込みの H2、差出人・時間切れ（1 秒）・bcrypt の cost 4、定期の削除は止める。 */
     public static ConfigurableApplicationContext start(Path dir, Map<String, String> settings) {
         Map<String, String> all = new LinkedHashMap<>();
         all.put("spring.datasource.url", TestDatabase.url(dir));
@@ -60,13 +54,7 @@ public final class InvitationApps {
         return new SpringApplicationBuilder(MastersmithApplication.class).run(args.toArray(String[]::new));
     }
 
-    /**
-     * SMTP の受け手の設定を返す。
-     *
-     * @param port 受け手の番号
-     * @param baseUrl ベース URL（null なら設定しない）
-     * @return 設定
-     */
+    /** SMTP の受け手の設定を返す。 */
     public static Map<String, String> mail(int port, String baseUrl) {
         Map<String, String> settings = new LinkedHashMap<>();
         settings.put("spring.mail.host", "localhost");
@@ -77,22 +65,12 @@ public final class InvitationApps {
         return settings;
     }
 
-    /**
-     * 起動したアプリの待ち受けの番号を返す。
-     *
-     * @param context アプリ
-     * @return 番号
-     */
+    /** 起動したアプリの待ち受けの番号を返す。 */
     public static int port(ConfigurableApplicationContext context) {
         return Integer.parseInt(context.getEnvironment().getProperty("local.server.port"));
     }
 
-    /**
-     * 起動したアプリで管理者を作ってログインし、アクセストークンを返す。
-     *
-     * @param context アプリ
-     * @return アクセストークン
-     */
+    /** 起動したアプリで管理者を作ってログインし、アクセストークンを返す。 */
     public static String adminToken(ConfigurableApplicationContext context) {
         AdminTestUsers users = new AdminTestUsers(context.getBean(UserAccountService.class), port(context));
         return users.accessToken(users.createAdmin());

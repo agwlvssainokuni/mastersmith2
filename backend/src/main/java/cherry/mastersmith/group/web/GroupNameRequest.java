@@ -16,9 +16,7 @@
 package cherry.mastersmith.group.web;
 
 /**
- * グループの作成・名前の変更の要求の本文（契約 C6、BR2.2）。{@code name} だけを受け、ID・時刻などのほかの項目は型に無いため読まれない
+ * グループの作成・名前の変更の要求の本文。{@code name} だけを受け、ID・時刻などのほかの項目は型に無いため読まれない
  * （一括代入の防止。NFR1.4）。グループの名前は個人に関する値として扱わない。
- *
- * @param name 名前（正規化の前の値。無ければ null）
  */
 public record GroupNameRequest(String name) {}

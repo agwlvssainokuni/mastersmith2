@@ -21,10 +21,6 @@ import java.util.Set;
 /**
  * SQL の部品が引用してよい名前の一覧（entities.md の KnownIdentifiers、BR3.3）。スキーマ・テーブル・カラムの種類ごとに別の集合で
  * 持ち、種類をまたいで照合を通さない。どれも写しの DSL の名前だけ。
- *
- * @param schemas 写しの DSL のスキーマ名
- * @param tables 照らしたスキーマのテーブル名
- * @param columns 照らしたテーブルのカラム名（ほかのテーブルのカラムを含めない）
  */
 public record KnownIdentifiers(Set<String> schemas, Set<String> tables, Set<String> columns) {
 

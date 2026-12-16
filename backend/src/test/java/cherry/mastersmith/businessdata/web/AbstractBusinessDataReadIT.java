@@ -104,11 +104,7 @@ abstract class AbstractBusinessDataReadIT {
 
     private Actor member;
 
-    /**
-     * 確かめる DB の種類を返す。
-     *
-     * @return 種類
-     */
+    /** 確かめる DB の種類を返す。 */
     abstract DatabaseProduct product();
 
     private boolean postgres() {
@@ -645,7 +641,7 @@ abstract class AbstractBusinessDataReadIT {
         Map<String, Object> zeroDate = values(get(LEGACY, Map.of("id", "1")));
         Map<String, Object> longTime = values(get(LEGACY, Map.of("id", "2")));
 
-        // 読めないセルだけ DB の文字のまま（BR3.10）。同じ行のほかのセルは普通に読める。行も一覧も失敗しない。
+        // 読めないセルだけ DB の文字のまま。同じ行のほかのセルは普通に読める。行も一覧も失敗しない。
         assertThat(ids(list)).containsExactly("1", "2");
         assertThat(zeroDate).containsEntry("d", "0000-00-00").containsEntry("tm", "10:00:00");
         assertThat(longTime).containsEntry("d", "2026-01-01").containsEntry("tm", "838:59:59");
@@ -701,7 +697,7 @@ abstract class AbstractBusinessDataReadIT {
     @Test
     @DisplayName("reads and their rejections from the database (404, 409) leave no audit row at all")
     void readsLeaveNoAudit() {
-        // AC3.4.5（FR12.2）: 業務データの読み取り（定義・一覧・詳細）とその拒否は、監査に1行も残さない。対象DB を読んで決まる成功と
+        // AC3.4.5: 業務データの読み取り（定義・一覧・詳細）とその拒否は、監査に1行も残さない。対象DB を読んで決まる成功と
         // 拒否（行が無い・行が重なる・DSL と食い違う）は、製品ごとの SQL と例外の写しを通るため3種類の DB で流す。
         JdbcTemplate internal = app.bean(JdbcTemplate.class);
         int before = auditRows(internal);
@@ -727,7 +723,7 @@ abstract class AbstractBusinessDataReadIT {
     @DisplayName("rejections before the database (401, 400, 403, 404, 409) leave no audit row at all")
     void rejectionsBeforeTheDatabaseLeaveNoAudit() {
         assumeTrue(postgres(), "製品に依らないため PostgreSQL だけで流す");
-        // AC3.4.5（FR12.2）: 利用者の用意（ロールの作成・割り当て）は監査に残りうるため、数え始める前に済ませる。403 の利用者は ITEM
+        // AC3.4.5: 利用者の用意（ロールの作成・割り当て）は監査に残りうるため、数え始める前に済ませる。403 の利用者は ITEM
         // だけを NONE にし、ほかは READ を持つ。
         Map<PermissionTarget, PermissionValues> withoutItem = new LinkedHashMap<>();
         withoutItem.put(PermissionTarget.schema(schema), new PermissionValues(MainPermission.READ, false, false));

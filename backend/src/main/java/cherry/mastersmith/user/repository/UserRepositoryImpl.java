@@ -42,11 +42,7 @@ public class UserRepositoryImpl implements UserRepositoryCustom {
 
     private final EntityManager entityManager;
 
-    /**
-     * 作る。
-     *
-     * @param entityManager JPA のエンティティの管理
-     */
+    /** 作る。 */
     public UserRepositoryImpl(EntityManager entityManager) {
         this.entityManager = entityManager;
     }

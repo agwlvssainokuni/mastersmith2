@@ -41,11 +41,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 public class ObservabilityConfig {
 
-    /**
-     * 外部へ送るトレースから例外のメッセージとスタックトレースを取り除くよう、送信の仕組みを包む。
-     *
-     * @return 送信の仕組みを包む後処理
-     */
+    /** 外部へ送るトレースから例外のメッセージとスタックトレースを取り除くよう、送信の仕組みを包む。 */
     @Bean
     public static BeanPostProcessor sanitizingSpanExporterPostProcessor() {
         return new BeanPostProcessor() {
@@ -62,8 +58,6 @@ public class ObservabilityConfig {
     /**
      * 外部へ送るログから個人に関する値（メールアドレス・送り元の IP・User-Agent）を伏せるよう、ログの送信の仕組みを包む
      * （260924-followup-fixes の FR1.2）。送り出す直前の1か所で効くため、処理の部品の並びに頼らない。
-     *
-     * @return 送信の仕組みを包む後処理
      */
     @Bean
     public static BeanPostProcessor sanitizingLogRecordExporterPostProcessor() {
@@ -81,9 +75,6 @@ public class ObservabilityConfig {
     /**
      * 外部エクスポートを有効にしたときだけ、ログを OTLP で送る出力（OpenTelemetry の logback 用の出力）を加える。
      * 標準出力への出力はそのまま残す。
-     *
-     * @param openTelemetry OpenTelemetry の仕組み
-     * @return 出力の取り付け
      */
     @Bean
     @ConditionalOnBooleanProperty("mastersmith.observability.export.enabled")
@@ -104,11 +95,7 @@ public class ObservabilityConfig {
 
         private OpenTelemetryAppender appender;
 
-        /**
-         * 取り付けの仕組みを作る。
-         *
-         * @param openTelemetry OpenTelemetry の仕組み
-         */
+        /** 取り付けの仕組みを作る。 */
         public OtlpLogAppenderInstaller(OpenTelemetry openTelemetry) {
             this.openTelemetry = openTelemetry;
         }

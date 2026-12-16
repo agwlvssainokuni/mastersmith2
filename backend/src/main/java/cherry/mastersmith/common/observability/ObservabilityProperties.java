@@ -18,11 +18,7 @@ package cherry.mastersmith.common.observability;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
-/**
- * 観測性の設定（{@code mastersmith.observability.*}）。
- *
- * @param export 外部エクスポートの設定
- */
+/** 観測性の設定（{@code mastersmith.observability.*}）。 */
 @ConfigurationProperties("mastersmith.observability")
 public record ObservabilityProperties(@DefaultValue Export export) {
 
@@ -30,9 +26,6 @@ public record ObservabilityProperties(@DefaultValue Export export) {
      * 外部エクスポート（トレース・ログ・指標の OTLP の送信）の設定。
      *
      * <p>{@code enabled} の1つで3つの信号の送信をまとめて切り替える（application.yaml で Spring Boot の設定に対応づける）。
-     *
-     * @param enabled 有効にするか（既定は無効）
-     * @param endpoint OTLP の受け手（HTTP）のベースURL
      */
     public record Export(
             @DefaultValue("false") boolean enabled,

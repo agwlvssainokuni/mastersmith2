@@ -55,17 +55,17 @@ import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 利用者の管理の業務処理（Intent 260930-user-admin の U3、契約 C3）。一覧と氏名・言語の変更（B3）と、状態を変える5つの操作（B4）を持つ。
+ * 利用者の管理の業務処理。一覧と氏名・言語の変更（B3）と、状態を変える5つの操作（B4）を持つ。
  *
  * <p>このクラスには {@code @Transactional} を付けず、トランザクションを {@link TransactionTemplate} で作る。一覧は読み取りだけの
- * 1つのトランザクションで、全体の件数・行・ロックの判定を読む（BR1.6）。一覧と氏名・言語の変更は監査の出来事を出さない（BR1.9・BR5.3）。
+ * 1つのトランザクションで、全体の件数・行・ロックの判定を読む。一覧と氏名・言語の変更は監査の出来事を出さない。
  *
  * <p>5つの操作は、それぞれ1つのトランザクションで、行の排他 → 待ち合わせの口 → 拒否の判定 → 操作した人の確かめ直し → 書き換え →
  * 監査の出来事の順に進む（FS の 2.2〜2.7、BR4.6）。排他の前に書き込みは無い。排他を取れなかったとき（Busy）は、口の形にかかわらず
  * 必ず先に {@link TransactionStatus#setRollbackOnly()} を付け、その後に DB に触れずに {@link OperationResult.Busy} を返す（BR3.5、
- * {@code reliability-design.md} 5.1 の決まり 3）。拒否は書き込みなしで確定させ、失敗の監査の出来事を出す（BR2.4・BR6.3）。値は投影
+ * {@code reliability-design.md} 5.1 の決まり 3）。拒否は書き込みなしで確定させ、失敗の監査の出来事を出す。値は投影
  * （{@link UserAdminSummary}）と ID だけで持ち、JPA のエンティティを持たない。C1 の口（停止の書き換え）の後に、先に読んだ値で書くことは
- * しない（U1 のレビュー R-03）。業務のログは出さない（{@code observability-design.md} 3節）。ただし、止める操作のリフレッシュトークンの
+ * しない。業務のログは出さない（{@code observability-design.md} 3節）。ただし、止める操作のリフレッシュトークンの
  * 書き込みの待ちの上限切れだけは、ここで受けて排他の種類の WARN を出す（コード生成のレビューの R-01）。
  */
 @Service
@@ -95,17 +95,7 @@ public class UserAdminService {
 
     private final TransactionTemplate readOnly;
 
-    /**
-     * 作る。
-     *
-     * @param userAccounts UserAccount の口（C8・C1）
-     * @param locks Authentication の利用者の管理に向けた口（C8）
-     * @param revocations リフレッシュトークンのまとめての無効化（C1）
-     * @param barrier 有効な管理者を数える直前の待ち合わせの口
-     * @param eventPublisher 監査の出来事の知らせ
-     * @param clock 時計
-     * @param transactionManager トランザクションの管理
-     */
+    /** 作る。 */
     public UserAdminService(
             UserAccountService userAccounts,
             LockAdministrationService locks,
@@ -125,14 +115,7 @@ public class UserAdminService {
         this.readOnly.setReadOnly(true);
     }
 
-    /**
-     * 利用者の一覧の1ページを読む（BR1.1〜BR1.9）。判定の順は page → q（どちらも誤りなら page の誤り。BR1.4）。
-     *
-     * @param actorId 操作している管理者の利用者 ID（self の判定に使う）
-     * @param rawPage 要求の page（無ければ null）
-     * @param search 検索の文字（無ければ null）
-     * @return 結果
-     */
+    /** 利用者の一覧の1ページを読む（BR1.1〜BR1.9）。判定の順は page → q（どちらも誤りなら page の誤り。BR1.4）。 */
     public UserAdminListResult list(long actorId, String rawPage, SearchText search) {
         OptionalInt parsed = Paging.parsePage(rawPage);
         if (parsed.isEmpty()) {
@@ -149,10 +132,6 @@ public class UserAdminService {
     /**
      * 管理者による氏名と言語の変更（BR5.1〜BR5.4）。1つのトランザクションで UserAccount の口を呼ぶ。行の排他・操作した人の
      * 確かめ直し・監査はしない。
-     *
-     * @param userId 対象の利用者 ID
-     * @param command 氏名と言語（検証の前の値）
-     * @return 結果
      */
     public ProfileUpdateResult updateProfile(long userId, ProfileCommand command) {
         Objects.requireNonNull(command, "command");
@@ -160,26 +139,12 @@ public class UserAdminService {
                 transaction.execute(status -> userAccounts.updateProfile(userId, command)), "result");
     }
 
-    /**
-     * 管理者の印を付ける（POST /api/admin/users/{userId}/grant-admin、FS の 2.3、BR4.1）。トークンには触れない。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID（認証の主体から読んだ値）
-     * @param origin 要求の送り手の情報
-     * @param targetUserId 対象の利用者 ID（要求の値のまま）
-     * @return 結果
-     */
+    /** 管理者の印を付ける（POST /api/admin/users/{userId}/grant-admin、FS の 2.3、BR4.1）。トークンには触れない。 */
     public OperationResult grantAdmin(long actorUserId, RequestOrigin origin, long targetUserId) {
         return adminRowsOperation(AdminOperation.GRANT_ADMIN, actorUserId, origin, targetUserId);
     }
 
-    /**
-     * 管理者の印を外す（revoke-admin、FS の 2.4、BR4.2・BR3.2）。トークンには触れない。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param targetUserId 対象の利用者 ID
-     * @return 結果
-     */
+    /** 管理者の印を外す（revoke-admin、FS の 2.4、BR4.2・BR3.2）。トークンには触れない。 */
     public OperationResult revokeAdmin(long actorUserId, RequestOrigin origin, long targetUserId) {
         return adminRowsOperation(AdminOperation.REVOKE_ADMIN, actorUserId, origin, targetUserId);
     }
@@ -187,24 +152,12 @@ public class UserAdminService {
     /**
      * 利用を止める（suspend、FS の 2.5、BR4.3・BR3.2）。同じトランザクションで停止の状態を書き換え、リフレッシュトークンをすべて無効に
      * する。失敗回数とロックの状態は変えない。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param targetUserId 対象の利用者 ID
-     * @return 結果
      */
     public OperationResult suspend(long actorUserId, RequestOrigin origin, long targetUserId) {
         return adminRowsOperation(AdminOperation.SUSPEND, actorUserId, origin, targetUserId);
     }
 
-    /**
-     * 停止を解く（resume、FS の 2.6、BR4.4・BR3.3）。対象の行だけを排他し、トークンは戻さない。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param targetUserId 対象の利用者 ID
-     * @return 結果
-     */
+    /** 停止を解く（resume、FS の 2.6、BR4.4・BR3.3）。対象の行だけを排他し、トークンは戻さない。 */
     public OperationResult resume(long actorUserId, RequestOrigin origin, long targetUserId) {
         Objects.requireNonNull(origin, "origin");
         AdminOperation operation = AdminOperation.RESUME;
@@ -231,11 +184,6 @@ public class UserAdminService {
     /**
      * ログインの失敗回数を戻す（reset-login-failures、FS の 2.7、BR4.5・BR3.4）。利用者の行は排他せず、ロックの状態の行だけを排他する
      * （2段の口）。自分自身と停止中の利用者にも許す。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param targetUserId 対象の利用者 ID
-     * @return 結果
      */
     public OperationResult resetLoginFailures(long actorUserId, RequestOrigin origin, long targetUserId) {
         Objects.requireNonNull(origin, "origin");
@@ -266,7 +214,7 @@ public class UserAdminService {
 
     /**
      * 印を付ける・外す・止めるの共通の流れ（FS の 2.3〜2.5）。管理者の行と対象の行を利用者 ID の昇順に排他し、排他の後の有効な管理者の
-     * 集合で判定と確かめ直しを行う（BR3.1・BR2.5）。
+     * 集合で判定と確かめ直しを行う。
      */
     private OperationResult adminRowsOperation(
             AdminOperation operation, long actorUserId, RequestOrigin origin, long targetUserId) {
@@ -296,7 +244,7 @@ public class UserAdminService {
                 case SUSPEND -> {
                     userAccounts.setSuspended(targetUserId, true);
                     if (!revokeAllRefreshTokens(targetUserId)) {
-                        // 停止の書き換えの後でも、巻き戻しの印を付けて巻き戻すため、停止もトークンも残らない（BR3.5）。
+                        // 停止の書き換えの後でも、巻き戻しの印を付けて巻き戻すため、停止もトークンも残らない。
                         return busy(status);
                     }
                 }
@@ -314,9 +262,6 @@ public class UserAdminService {
      *
      * <p>WARN には排他の種類と例外のクラスの名前だけを出し、例外そのもの（行の値を含みうる連なりの文）は渡さない
      * （{@code security-design.md} 7節）。排他の失敗でない例外はそのまま外へ出す（想定外の誤り）。
-     *
-     * @param targetUserId 対象の利用者 ID
-     * @return 無効にできたら真、待ちの上限切れなら偽
      */
     private boolean revokeAllRefreshTokens(long targetUserId) {
         try {

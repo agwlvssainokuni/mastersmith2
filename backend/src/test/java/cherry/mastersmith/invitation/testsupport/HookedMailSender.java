@@ -35,20 +35,12 @@ public class HookedMailSender implements MailSender {
 
     private final AtomicReference<Supplier<MailSendResult>> next = new AtomicReference<>();
 
-    /**
-     * 作る。
-     *
-     * @param delegate 本物の送信の部品
-     */
+    /** 作る。 */
     public HookedMailSender(SmtpMailSender delegate) {
         this.delegate = delegate;
     }
 
-    /**
-     * 次の1回の送信の代わりに行う操作を決める（操作の結果を送信の結果として返す）。
-     *
-     * @param action 操作
-     */
+    /** 次の1回の送信の代わりに行う操作を決める（操作の結果を送信の結果として返す）。 */
     public void onNextSend(Supplier<MailSendResult> action) {
         next.set(action);
     }
@@ -68,12 +60,7 @@ public class HookedMailSender implements MailSender {
     @TestConfiguration(proxyBeanMethods = false)
     public static class Config {
 
-        /**
-         * 本物の送信の部品を包む。
-         *
-         * @param delegate 本物の送信の部品
-         * @return 包んだ送信の部品
-         */
+        /** 本物の送信の部品を包む。 */
         @Bean
         @Primary
         public HookedMailSender hookedMailSender(SmtpMailSender delegate) {

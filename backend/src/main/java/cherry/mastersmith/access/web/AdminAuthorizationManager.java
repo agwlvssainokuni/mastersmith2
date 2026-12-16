@@ -28,7 +28,7 @@ import org.springframework.security.web.access.intercept.RequestAuthorizationCon
  *
  * <p>U2 の {@code AuthenticatedUserToken} は権限の一覧を持たないため、役割の文字列ではなく主体の値で判断する。主体は、U2 が
  * 要求ごとに内部DBから読んだ {@link AuthenticatedUser} である（画面から送られた値・トークンの中身は使わない）。U3 は DB を
- * 読まない（NFR1.2）。
+ * 読まない。
  *
  * <p>後続 Intent F で役割・権限の判定を足す場所はここになる（ADR-003）。
  */

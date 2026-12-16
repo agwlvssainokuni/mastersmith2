@@ -31,20 +31,12 @@ public class LoginAttemptStateInitializer {
 
     private final LoginAttemptStateRepository repository;
 
-    /**
-     * 処理を作る。
-     *
-     * @param repository ロックの状態の DB アクセス
-     */
+    /** 処理を作る。 */
     public LoginAttemptStateInitializer(LoginAttemptStateRepository repository) {
         this.repository = repository;
     }
 
-    /**
-     * 作った利用者のロックの状態の行を作る。
-     *
-     * @param event 利用者の作成の知らせ
-     */
+    /** 作った利用者のロックの状態の行を作る。 */
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void onUserCreated(UserCreatedEvent event) {

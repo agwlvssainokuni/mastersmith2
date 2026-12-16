@@ -25,14 +25,6 @@ import java.util.Objects;
  * <p>一覧と1人の要約の問い合わせは、この型を JPQL の {@code select new} で直接作り、パスワードのハッシュの列を読まない。前は DB アクセスの
  * 層の投影（{@code UserAdminRow}）と業務処理の層の要約の2つに分け、業務処理の層で写していた（2巡目 段2 で、同じ形の2つを1つにした。
  * {@code user.domain} に置くと {@code user.repository} と {@code user.service} の両方から循環なしに使える）。
- *
- * @param userId 利用者 ID
- * @param email メールアドレス（小文字にそろえた値）
- * @param displayName 氏名
- * @param language 言語
- * @param admin 管理者の印
- * @param suspended 利用停止中か
- * @param registeredAt 登録した日時（{@code users.created_at}）
  */
 public record UserAdminSummary(
         long userId,

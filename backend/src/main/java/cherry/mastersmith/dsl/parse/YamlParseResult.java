@@ -21,11 +21,7 @@ import java.util.Objects;
 /** YAML の読み込みの結果。読めた（{@link Parsed}）か、読み込みの段で止めた（{@link Rejected}）か。 */
 public sealed interface YamlParseResult {
 
-    /**
-     * 読めた。
-     *
-     * @param document 検証用の JSON の形と位置の対応表
-     */
+    /** 読めた。 */
     record Parsed(YamlDocument document) implements YamlParseResult {
 
         /** 文書が必須であることを確かめる。 */
@@ -34,11 +30,7 @@ public sealed interface YamlParseResult {
         }
     }
 
-    /**
-     * 読み込みの段で止めた（上限・タグ・重複キー・YAML として読めない）。
-     *
-     * @param error 誤り（読み込みの段は最初の1件で止める）
-     */
+    /** 読み込みの段で止めた（上限・タグ・重複キー・YAML として読めない）。 */
     record Rejected(DslError error) implements YamlParseResult {
 
         /** 誤りが必須であることを確かめる。 */

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 適用の履歴のテスト（AC5.1.1・AC5.1.2・AC5.2.1、BR6.3・BR7.3、NFR9.1・NFR10.1）。
+// 適用の履歴のテスト。
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'

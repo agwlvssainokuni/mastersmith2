@@ -21,15 +21,7 @@ import cherry.mastersmith.role.domain.TransferAction;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * 権限の YAML の読み込みの1つのロールの変わる点（BR9.6〜BR9.8、{@code entities.md} の TransferRolePlan）。
- *
- * @param name ロールの名前（作るときはファイルの名前、置き換えるときは今の名前。BR9.6 で名前は変えない）
- * @param fileName ファイルの中の名前（作るときに使う。名前の規則で正規化した値）
- * @param roleId 置き換えるロールの ID（作るときは null）
- * @param action 作るか置き換えるか
- * @param changes 変わる対象（対象の順）
- */
+/** 権限の YAML の読み込みの1つのロールの変わる点（BR9.6〜BR9.8、{@code entities.md} の TransferRolePlan）。 */
 public record TransferRolePlan(
         String name, RoleName fileName, Long roleId, TransferAction action, List<TransferChange> changes) {
 
@@ -44,31 +36,18 @@ public record TransferRolePlan(
         }
     }
 
-    /**
-     * 変わり方ごとの数を返す。
-     *
-     * @param reason 変わり方
-     * @return 数
-     */
+    /** 変わり方ごとの数を返す。 */
     public int count(TransferChange.Reason reason) {
         return (int)
                 changes.stream().filter(change -> change.reason() == reason).count();
     }
 
-    /**
-     * 変わる対象のうち今の DSL に無いものの数を返す（BR9.8）。
-     *
-     * @return 数
-     */
+    /** 変わる対象のうち今の DSL に無いものの数を返す（BR9.8）。 */
     public int notInDsl() {
         return (int) changes.stream().filter(change -> !change.inCurrentDsl()).count();
     }
 
-    /**
-     * 監査の detail のロールの要約にする（BR11.7）。
-     *
-     * @return 要約
-     */
+    /** 監査の detail のロールの要約にする（BR11.7）。 */
     public RoleAuditDetail.TransferRole toAuditRole() {
         return new RoleAuditDetail.TransferRole(
                 name,

@@ -41,32 +41,17 @@ public class TestLoginAttemptBarrier implements LoginAttemptBarrier {
 
     private final RowLockWaitBarrier<Long> barrier;
 
-    /**
-     * 作る。
-     *
-     * @param dataSource 内部DB（セッションの一覧を読むため）
-     */
+    /** 作る。 */
     public TestLoginAttemptBarrier(DataSource dataSource) {
         this.barrier = new RowLockWaitBarrier<>(dataSource, "%from login_attempt_states%for update%", HOLD_LIMIT);
     }
 
-    /**
-     * 次に、指定した利用者のロックの状態の行を1つ目が排他した直後に、別のスレッドで2つ目の操作を始めるように決める。
-     *
-     * @param <T> 2つ目の結果の型
-     * @param userId 1つ目が排他する行の利用者 ID
-     * @param second 2つ目の操作
-     * @return 2つ目の結果
-     */
+    /** 次に、指定した利用者のロックの状態の行を1つ目が排他した直後に、別のスレッドで2つ目の操作を始めるように決める。 */
     public <T> CompletableFuture<T> whileLocked(long userId, Callable<T> second) {
         return barrier.arm(userId, second);
     }
 
-    /**
-     * 1つ目を続けた時点で、2つ目がもう終わっていたかを返す。
-     *
-     * @return 終わっていたら真、待ちに入っていたら偽、待ち合わせが起きていなければ null
-     */
+    /** 1つ目を続けた時点で、2つ目がもう終わっていたかを返す。 */
     public Boolean secondDoneAtRelease() {
         return barrier.secondDoneAtRelease();
     }
@@ -85,12 +70,7 @@ public class TestLoginAttemptBarrier implements LoginAttemptBarrier {
     @TestConfiguration(proxyBeanMethods = false)
     public static class Config {
 
-        /**
-         * 本番の何もしない待ち合わせの口の代わりに使う。
-         *
-         * @param dataSource 内部DB
-         * @return 待ち合わせの口
-         */
+        /** 本番の何もしない待ち合わせの口の代わりに使う。 */
         @Bean
         @Primary
         public TestLoginAttemptBarrier testLoginAttemptBarrier(DataSource dataSource) {

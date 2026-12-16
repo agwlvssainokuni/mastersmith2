@@ -22,8 +22,7 @@ import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 
 /**
- * Spring を起動するすべてのテストで、内部DB の接続プール（HikariCP）の MBean の登録を既定で無効にする
- * （Intent 260925-storage-memory-fixes の計画 D8・Step 2）。
+ * Spring を起動するすべてのテストで、内部DB の接続プール（HikariCP）の MBean の登録を既定で無効にする。
  *
  * <p>本番の設定（{@code application.yaml}）は、アプリを止めずに内部DB を詰め直すため、プールの MBean を登録する
  * （{@code spring.datasource.hikari.register-mbeans: true}）。テストでは、同じ JVM の中にキャッシュされた複数の Spring の文脈が

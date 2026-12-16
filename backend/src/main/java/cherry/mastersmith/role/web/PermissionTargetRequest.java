@@ -15,11 +15,5 @@
  */
 package cherry.mastersmith.role.web;
 
-/**
- * 権限の設定の対象の要求（保存の {@code scope} と、消す操作の {@code targets} の1件。契約 C7）。
- *
- * @param schemaName スキーマの名前
- * @param tableName テーブルの名前（スキーマの対象は null）
- * @param columnName カラムの名前（スキーマ・テーブルの対象は null。{@code scope} では受けない）
- */
+/** 権限の設定の対象の要求（保存の {@code scope} と、消す操作の {@code targets} の1件。契約 C7）。 */
 public record PermissionTargetRequest(String schemaName, String tableName, String columnName) {}

@@ -26,7 +26,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * UserAdministration の問題の種類（BR2.3・BR7.5・NFR8.1）の単体テスト。
+ * UserAdministration の問題の種類の単体テスト。
  *
  * <p>日英の文言と値の差し込みの印が無いこと・一覧が定義をそのまま返すこと・ほかの一覧と code・slug が重ならないことは、機能をまたぐ表
  * {@code ProblemTypeCatalogsTest}（ルートのパッケージ）が確かめる（段4でまとめた）。

@@ -33,21 +33,12 @@ public enum DatabaseProduct {
         this.identifierQuote = identifierQuote;
     }
 
-    /**
-     * 識別子を囲む引用符を返す。
-     *
-     * @return MySQL・MariaDB は {@code `}、PostgreSQL は {@code "}
-     */
+    /** 識別子を囲む引用符を返す。 */
     public char identifierQuote() {
         return identifierQuote;
     }
 
-    /**
-     * 設定の値（{@code mysql}・{@code mariadb}・{@code postgresql}。大文字・小文字は問わない）から種類を得る。
-     *
-     * @param value 設定の値
-     * @return 種類（対応外・空なら空）
-     */
+    /** 設定の値（{@code mysql}・{@code mariadb}・{@code postgresql}。大文字・小文字は問わない）から種類を得る。 */
     public static Optional<DatabaseProduct> fromSetting(String value) {
         if (value == null) {
             return Optional.empty();

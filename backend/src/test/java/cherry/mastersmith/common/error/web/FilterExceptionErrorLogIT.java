@@ -132,11 +132,7 @@ class FilterExceptionErrorLogIT {
     @Autowired
     ServletWebServerApplicationContext webServerContext;
 
-    /**
-     * {@code application.yaml} の {@code [Tomcat]} の鍵のレベルを読み、動いている Tomcat の実際のエンジン名のロガーに当てる。
-     *
-     * @return レベルを当てたロガーの名前（実際のエンジン名が {@code Tomcat} なら当てる必要が無いため null）
-     */
+    /** {@code application.yaml} の {@code [Tomcat]} の鍵のレベルを読み、動いている Tomcat の実際のエンジン名のロガーに当てる。 */
     private String applyConfiguredTomcatLevel() {
         Map<String, LogLevel> levels = Binder.get(environment)
                 .bind("logging.level", Bindable.mapOf(String.class, LogLevel.class))

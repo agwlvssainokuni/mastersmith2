@@ -44,7 +44,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 書き込みの待ち（BR3.1）。別の接続が確定せずに持つ行へアプリが書くと、接続の待ちの上限（{@code lock_timeout} 2 秒）で、呼び出しの開始から 2 秒以上 3 秒未満で
+ * 書き込みの待ち。別の接続が確定せずに持つ行へアプリが書くと、接続の待ちの上限（{@code lock_timeout} 2 秒）で、呼び出しの開始から 2 秒以上 3 秒未満で
  * 切れ、H2 と同じ排他の失敗の応答になる。作業ロールの保存は 409 {@code ROLE_BUSY}（{@code WorkRoleSwitchApiIT} の区分）、プレビューを置くは排他の失敗として
  * 分類できる例外（{@code DslPreviewPlaceConcurrencyIT} の確かめ）。表示の設定の保存は上限切れが 500 になる既存の挙動（H2 も同じ）のため、区分の
  * 確かめには使わず、書き込みの窓で切れることだけを確かめる（{@link #holderMakesAppWriteWait()}）。

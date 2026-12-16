@@ -17,15 +17,7 @@ package cherry.mastersmith.invitation.web;
 
 /**
  * 登録の完了の要求（{@code POST /api/registration/complete}、契約 C6 の CompleteRequest）。項目はすべて文字列で受け、トークンは本文だけで
- * 受け取る（BR3.5）。
- *
- * @param token 招待のトークン
- * @param displayName 氏名
- * @param password パスワード
- * @param passwordConfirmation 確かめの値
- * @param language 言語
- * @param theme テーマ
- * @param fontSize 文字の大きさ
+ * 受け取る。
  */
 public record CompleteRequest(
         String token,

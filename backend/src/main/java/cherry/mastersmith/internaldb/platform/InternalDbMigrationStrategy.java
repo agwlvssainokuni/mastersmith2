@@ -23,7 +23,7 @@ import org.springframework.boot.flyway.autoconfigure.FlywayMigrationStrategy;
 
 /**
  * 起動時の移行を行い、失敗を {@link StartupFailureReporter} で 1 件だけ記録して、{@link InternalDbStartupException}（原因を連ねない）で
- * 起動を止める（BR2.9・BR5.1・NFR1.2）。成功したときは、移行にかかった時間と件数を INFO で 1 行出す（値は時間と件数だけ）。
+ * 起動を止める。成功したときは、移行にかかった時間と件数を INFO で 1 行出す（値は時間と件数だけ）。
  */
 public class InternalDbMigrationStrategy implements FlywayMigrationStrategy {
 

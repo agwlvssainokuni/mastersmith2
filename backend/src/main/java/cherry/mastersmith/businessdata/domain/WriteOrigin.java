@@ -23,11 +23,6 @@ import java.util.Objects;
  * {@code RequestOrigin} と同じ取り方（接続元IP、User-Agent を上限の長さで切る、トレースID）の値を自分で持った。
  * {@code RequestOrigin} は 2巡目 段2 で {@code common.request.domain}（businessdata が依存してよい先）へ移したが、要求の道
  * （{@code requestPath}）を持たない。
- *
- * @param sourceIp 接続元IP
- * @param userAgent User-Agent（無ければ null。上限の長さで切る）
- * @param requestPath 要求の道（固定の道のため値を含まない。無ければ null）
- * @param traceId トレースID（無ければ null）
  */
 public record WriteOrigin(String sourceIp, String userAgent, String requestPath, String traceId) {
 

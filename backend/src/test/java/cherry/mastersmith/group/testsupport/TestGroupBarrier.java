@@ -60,11 +60,7 @@ public class TestGroupBarrier extends OperationGateBarrier<GroupOperation> imple
     @TestConfiguration(proxyBeanMethods = false)
     public static class Config {
 
-        /**
-         * 本番の何もしない待ち合わせの口の代わりに使う。
-         *
-         * @return 待ち合わせの口
-         */
+        /** 本番の何もしない待ち合わせの口の代わりに使う。 */
         @Bean
         @Primary
         public TestGroupBarrier testGroupBarrier() {

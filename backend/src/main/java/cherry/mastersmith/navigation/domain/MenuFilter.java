@@ -47,13 +47,7 @@ public final class MenuFilter {
 
     private MenuFilter() {}
 
-    /**
-     * メニューを絞る。
-     *
-     * @param menus DSL の最上位のメニュー
-     * @param input 主権限とアイコンの操作
-     * @return 絞った後の最上位の項目（DSL の順。空を許す）
-     */
+    /** メニューを絞る。 */
     public static List<NavNode> filter(List<DslMenuItem> menus, MenuFilterInput input) {
         Objects.requireNonNull(menus, "menus は必須です");
         Objects.requireNonNull(input, "input は必須です");

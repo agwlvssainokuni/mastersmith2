@@ -18,14 +18,7 @@ package cherry.mastersmith.group.web;
 import cherry.mastersmith.group.service.GroupListResult;
 import java.util.List;
 
-/**
- * 一覧の1ページの応答（契約 C6 の GroupPage、BR7.1。size は 20 に固定）。
- *
- * @param items 行（グループの ID の順）
- * @param page ページ
- * @param size 1ページの件数
- * @param total 全体の件数
- */
+/** 一覧の1ページの応答（契約 C6 の GroupPage、BR7.1。size は 20 に固定）。 */
 public record GroupPageResponse(List<GroupRowResponse> items, int page, int size, long total) {
 
     /** 行を写して持つ。 */
@@ -33,12 +26,7 @@ public record GroupPageResponse(List<GroupRowResponse> items, int page, int size
         items = List.copyOf(items);
     }
 
-    /**
-     * 業務処理の1ページから作る。
-     *
-     * @param page 1ページ
-     * @return 応答
-     */
+    /** 業務処理の1ページから作る。 */
     static GroupPageResponse from(GroupListResult.Page page) {
         return new GroupPageResponse(
                 page.items().stream().map(GroupRowResponse::from).toList(), page.page(), page.size(), page.total());

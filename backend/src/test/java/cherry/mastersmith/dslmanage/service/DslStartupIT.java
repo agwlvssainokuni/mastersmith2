@@ -48,7 +48,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 /**
- * 起動時の適用中の DSL の読み込み（BR5.1・BR5.2、AC4.1.5・AC4.1.6、NFR8.4）の結合テスト。同じ内部DB でアプリを起動し直して確かめる。
+ * 起動時の適用中の DSL の読み込みの結合テスト。同じ内部DB でアプリを起動し直して確かめる。
  */
 @ExtendWith(OutputCaptureExtension.class)
 class DslStartupIT {

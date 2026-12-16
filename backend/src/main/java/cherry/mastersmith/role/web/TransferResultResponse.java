@@ -15,10 +15,5 @@
  */
 package cherry.mastersmith.role.web;
 
-/**
- * 権限の YAML の適用の応答（契約 C7 の TransferResult）。
- *
- * @param created 作ったロールの数
- * @param replaced 置き換えたロールの数
- */
+/** 権限の YAML の適用の応答（契約 C7 の TransferResult）。 */
 public record TransferResultResponse(int created, int replaced) {}

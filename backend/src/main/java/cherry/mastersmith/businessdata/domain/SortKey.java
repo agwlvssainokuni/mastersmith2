@@ -18,12 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import cherry.mastersmith.dsl.domain.SortDirection;
 import java.util.Objects;
 
-/**
- * 並べ替えのカラムと向き（entities.md の SortKey）。
- *
- * @param column カラムの名前（照らした後の名前）
- * @param direction 向き
- */
+/** 並べ替えのカラムと向き（entities.md の SortKey）。 */
 public record SortKey(String column, SortDirection direction) {
 
     /** 必須の値を確かめる。 */

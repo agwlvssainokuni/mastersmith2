@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 自分の権限の画面の登録のテスト（Intent 261004-role-menu の U7 の D1・D26、計画 11節）。
+// 自分の権限の画面の登録のテスト。
 import { describe, expect, it } from 'vitest'
 import { baseMessageKeys } from '../../app/i18n/i18n'
 import { buildUserMenuItems } from '../../app/navigation/navigationItems'

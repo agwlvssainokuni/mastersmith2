@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 /**
- * 対象DB（U1）。利用者の業務データの DB（MySQL・MariaDB・PostgreSQL）の接続の設定と、読み取り専用の接続でのスキーマの
+ * 対象DB。利用者の業務データの DB（MySQL・MariaDB・PostgreSQL）の接続の設定と、読み取り専用の接続でのスキーマの
  * メタデータの読み取りを受け持つ。
  *
  * <p>ほかの機能が使ってよいのは {@code service} の {@code TargetSchemaReader}・{@code TargetReadAccess}（業務データの読み取りの

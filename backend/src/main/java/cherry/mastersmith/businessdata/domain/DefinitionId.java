@@ -18,12 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import java.util.HexFormat;
 import java.util.Objects;
 
-/**
- * テーブルの定義の識別（契約 C2）。適用中の DSL の識別と作業ロールの組で、画面が古い定義を使っているかを見分ける（BR9.1）。
- *
- * @param dslHash 適用中の DSL の識別（16 進数の小文字 64 文字）
- * @param workRoleId 作業ロールの ID（無ければ null）
- */
+/** テーブルの定義の識別（契約 C2）。適用中の DSL の識別と作業ロールの組で、画面が古い定義を使っているかを見分ける（BR9.1）。 */
 public record DefinitionId(String dslHash, Long workRoleId) {
 
     /** 識別の形を確かめる。 */
@@ -35,12 +30,7 @@ public record DefinitionId(String dslHash, Long workRoleId) {
         }
     }
 
-    /**
-     * 要求の識別が今の識別と違うかを返す（BR9.1・BR9.2）。形の正しくない識別も、今と違うものとして扱う。
-     *
-     * @param requested 要求の識別（無ければ null）
-     * @return 要求の識別があり、今と違えば true
-     */
+    /** 要求の識別が今の識別と違うかを返す（BR9.1・BR9.2）。形の正しくない識別も、今と違うものとして扱う。 */
     public boolean changedFrom(RequestedDefinitionId requested) {
         return requested != null
                 && !(dslHash.equals(requested.dslHash()) && Objects.equals(workRoleId, requested.workRoleId()));

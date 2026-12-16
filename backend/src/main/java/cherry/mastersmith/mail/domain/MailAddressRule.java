@@ -19,7 +19,7 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * メールアドレスの決まり（BR3.1）。宛先の確かめと、差出人の設定の点検（BR1.3）で使う純粋な関数。
+ * メールアドレスの決まり。宛先の確かめと、差出人の設定の点検で使う純粋な関数。
  *
  * <p>既存の利用者のメールアドレスの決まり（{@code user.domain.EmailAddress}）と同じ決まりだが、部品 Mail は他の部品に依存しない
  * （components.md の depends_on が空）ため、U1 の中に同じ決まりを持つ（機能設計の U1 R-02、依頼者が受け入れた）。
@@ -38,9 +38,6 @@ public final class MailAddressRule {
      * 正規化済み（前後の空白が無く小文字）で、254 文字まで・形式に合うメールアドレスかを返す。
      *
      * <p>前後の空白の判定は既存の決まりと同じく {@link String#trim()} の範囲（U+0020 以下の文字）とする。
-     *
-     * @param value 確かめる値
-     * @return 決まりに合えば true
      */
     public static boolean isValid(String value) {
         return value != null

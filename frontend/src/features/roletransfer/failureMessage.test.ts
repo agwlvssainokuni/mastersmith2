@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 権限の受け渡しの画面の失敗の文言の鍵のテスト（Intent 261004-role-menu の U6 の D3・D4・D25・D26、NFR1.8）。
+// 権限の受け渡しの画面の失敗の文言の鍵のテスト。
 import { describe, expect, it } from 'vitest'
 import { networkError } from '../../shared/api-client/apiError'
 import { apiError } from '../../shared/testing/apiResponses'

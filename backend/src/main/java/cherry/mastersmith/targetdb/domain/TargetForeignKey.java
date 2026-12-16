@@ -19,12 +19,7 @@ import java.util.List;
 
 /**
  * 外部キー1つ（契約 C1 の {@code TargetForeignKey}）。参照先は同じスキーマのテーブルだけで、別のスキーマを参照する外部キーは
- * 写しに含めない（BR2.6）。
- *
- * @param name 制約の名前（無ければ null）
- * @param columns 参照元のカラム名（外部キーの中の順、1件以上）
- * @param referencedTable 参照先のテーブル名
- * @param referencedColumns 参照先のカラム名（{@code columns} と同じ件数・同じ順）
+ * 写しに含めない。
  */
 public record TargetForeignKey(
         String name, List<String> columns, String referencedTable, List<String> referencedColumns) {

@@ -18,7 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import java.util.Objects;
 
 /**
- * 部分一致（{@code LIKE ? ESCAPE '!'}）に渡す値を作る純粋な関数（BR4.3、security-design.md の 2節）。値の中の {@code !}・{@code %}・
+ * 部分一致（{@code LIKE ? ESCAPE '!'}）に渡す値を作る純粋な関数。値の中の {@code !}・{@code %}・
  * {@code _} に {@code !} を前置し、前後に {@code %} を付ける。バックスラッシュは文字のまま。
  */
 public final class ContainsPattern {
@@ -28,12 +28,7 @@ public final class ContainsPattern {
 
     private ContainsPattern() {}
 
-    /**
-     * 部分一致の値を作る。
-     *
-     * @param value 検索の値
-     * @return {@code LIKE} に渡す値
-     */
+    /** 部分一致の値を作る。 */
     public static String of(String value) {
         Objects.requireNonNull(value, "value は必須です");
         StringBuilder pattern = new StringBuilder(value.length() + 8).append('%');

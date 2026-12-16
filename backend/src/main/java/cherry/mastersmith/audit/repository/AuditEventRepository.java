@@ -21,7 +21,7 @@ import java.util.Optional;
 import org.springframework.data.repository.Repository;
 
 /**
- * 監査イベントの表の DB アクセス（BR4.1、NFR1.3、NFR3.2）。
+ * 監査イベントの表の DB アクセス。
  *
  * <p>Spring Data の既定の部品（{@code JpaRepository} など、削除をまとめて持つもの）は継承せず、最小の {@link Repository} から
  * <strong>追記と読み取りだけ</strong>を宣言する。更新・削除の操作と、表を変える問い合わせ（{@code @Modifying}）は置かない。
@@ -31,27 +31,12 @@ import org.springframework.data.repository.Repository;
  */
 public interface AuditEventRepository extends Repository<AuditEvent, Long> {
 
-    /**
-     * 監査イベントを1件追記する。
-     *
-     * @param <S> 監査イベントの型
-     * @param auditEvent 監査イベント（ID を持たない新しい行）
-     * @return 追記した監査イベント（ID が入る）
-     */
+    /** 監査イベントを1件追記する。 */
     <S extends AuditEvent> S save(S auditEvent);
 
-    /**
-     * ID で監査イベントを読む。
-     *
-     * @param auditEventId 監査イベントの ID
-     * @return 監査イベント（無ければ空）
-     */
+    /** ID で監査イベントを読む。 */
     Optional<AuditEvent> findById(Long auditEventId);
 
-    /**
-     * 発生の日時の順に監査イベントを読む。
-     *
-     * @return 監査イベントの一覧
-     */
+    /** 発生の日時の順に監査イベントを読む。 */
     List<AuditEvent> findAllByOrderByOccurredAtAsc();
 }

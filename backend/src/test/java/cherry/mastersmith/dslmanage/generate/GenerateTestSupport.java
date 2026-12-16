@@ -55,68 +55,34 @@ final class GenerateTestSupport {
 
     private GenerateTestSupport() {}
 
-    /**
-     * 正規表現の確かめの部品を作る（使うクラスの終わりに閉じる）。
-     *
-     * @return 正規表現の確かめの部品
-     */
+    /** 正規表現の確かめの部品を作る（使うクラスの終わりに閉じる）。 */
     static PatternChecker newPatternChecker() {
         return new PatternChecker();
     }
 
-    /**
-     * U2 の本物の読み込みの口を作る。
-     *
-     * @param patterns 正規表現の確かめの部品
-     * @return 読み込みの口
-     */
+    /** U2 の本物の読み込みの口を作る。 */
     static DslReader newReader(PatternChecker patterns) {
         return new DefaultDslReader(new SafeYamlParser(), new DslSchemaValidator(), new DslSemanticValidator(patterns));
     }
 
-    /**
-     * 写しから本文を作る（組み立てと書き出し）。
-     *
-     * @param schema 写し
-     * @return 本文
-     */
+    /** 写しから本文を作る（組み立てと書き出し）。 */
     static byte[] generate(TargetSchema schema) {
         return new DslYamlWriter().write(new DslTreeBuilder().build(schema));
     }
 
-    /**
-     * 本文を U2 で検証し、通ったモデルを返す（通らなければ誤りの一覧つきで失敗させる）。
-     *
-     * @param reader 読み込みの口
-     * @param yaml 本文
-     * @return モデル
-     */
+    /** 本文を U2 で検証し、通ったモデルを返す（通らなければ誤りの一覧つきで失敗させる）。 */
     static DslModel valid(DslReader reader, byte[] yaml) {
         DslReadResult result = reader.read(yaml);
         assertThat(result).as(() -> "U2 の検証を通ること: " + result).isInstanceOf(DslReadResult.Valid.class);
         return ((DslReadResult.Valid) result).model();
     }
 
-    /**
-     * MySQL のスキーマの写しを作る。
-     *
-     * @param tables テーブル
-     * @return 写し
-     */
+    /** MySQL のスキーマの写しを作る。 */
     static TargetSchema schema(TargetTable... tables) {
         return new TargetSchema(DatabaseProduct.MYSQL, "sales", List.of(tables));
     }
 
-    /**
-     * テーブルを作る。
-     *
-     * @param name 物理名
-     * @param comment コメント
-     * @param primaryKey 主キー
-     * @param foreignKeys 外部キー
-     * @param columns カラム
-     * @return テーブル
-     */
+    /** テーブルを作る。 */
     static TargetTable table(
             String name,
             String comment,
@@ -126,24 +92,12 @@ final class GenerateTestSupport {
         return new TargetTable(name, false, comment, List.of(columns), primaryKey, foreignKeys);
     }
 
-    /**
-     * NULL を許すカラムを作る。
-     *
-     * @param name 物理名
-     * @param type 型
-     * @return カラム
-     */
+    /** NULL を許すカラムを作る。 */
     static TargetColumn nullable(String name, TargetDbType type) {
         return new TargetColumn(name, type, true, null, null);
     }
 
-    /**
-     * NOT NULL で既定値の無いカラムを作る。
-     *
-     * @param name 物理名
-     * @param type 型
-     * @return カラム
-     */
+    /** NOT NULL で既定値の無いカラムを作る。 */
     static TargetColumn notNull(String name, TargetDbType type) {
         return new TargetColumn(name, type, false, null, null);
     }
@@ -151,9 +105,6 @@ final class GenerateTestSupport {
     /**
      * テストの資源（{@code src/test/resources/cherry/mastersmith/dslmanage/generate/}）の期待する本文を読む。先頭の見出しの
      * コメントから最初の空行までを取り除く。
-     *
-     * @param name ファイルの名前
-     * @return 期待する本文
      */
     static String expected(String name) {
         String path = "cherry/mastersmith/dslmanage/generate/" + name;

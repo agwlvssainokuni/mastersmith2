@@ -20,12 +20,7 @@ import java.util.Objects;
 
 /**
  * ピッカーの検索の条件1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の PickerSearchField）。使える条件
- * （BR3.2）だけを作る。
- *
- * @param column 参照先のカラムの名前
- * @param displayName 参照先の DSL の表示名
- * @param operator 演算子（{@code EQUALS} か {@code CONTAINS}）
- * @param valueType そのカラムの受け渡しの型（BR5.1）
+ * だけを作る。
  */
 public record PickerSearchField(String column, DisplayName displayName, SearchMode operator, ValueType valueType) {
 

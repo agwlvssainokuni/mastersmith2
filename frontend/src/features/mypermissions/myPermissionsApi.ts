@@ -87,11 +87,7 @@ function parseNode(value: unknown): MyPermissionNode | undefined {
   }
 }
 
-/**
- * 自分の権限の応答を写す。形が違えば undefined。
- *
- * @param body 応答の本文
- */
+/** 自分の権限の応答を写す。形が違えば undefined。 */
 export function parseMyPermissions(body: unknown): MyPermissionNodes | undefined {
   if (!isObject(body) || !Array.isArray(body.items)) {
     return undefined

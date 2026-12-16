@@ -22,11 +22,7 @@ import java.util.List;
 public sealed interface PermissionTreeResult
         permits PermissionTreeResult.Found, PermissionTreeResult.RoleNotFound, PermissionTreeResult.DslNotApplied {
 
-    /**
-     * 節の一覧（DSL の順、今の DSL に無い節はその後）。
-     *
-     * @param nodes 節
-     */
+    /** 節の一覧（DSL の順、今の DSL に無い節はその後）。 */
     record Found(List<PermissionNode> nodes) implements PermissionTreeResult {
 
         /** 節を写して持つ。 */

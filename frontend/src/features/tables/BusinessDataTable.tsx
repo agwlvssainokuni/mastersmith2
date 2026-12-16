@@ -18,7 +18,7 @@
 // performance-design.md の 1節、U3-NFR1.7・2.10・2.11・4.20・4.21・5.6・5.9）。
 // - make-you-chic-ui の Table に、列の定義（定義ごとに useMemo で1回）と行（ページの中の番号つき）を渡す。React.memo にする。
 // - Table の列の鍵・getRowId には、ページの中の番号（c<n>・r<n>）だけを渡す。Table は鍵を data-testid に使うため、
-//   カラム名・主キー・行の値を DOM の id・data-testid に入れない（D8・U4 の R-02）。
+//   カラム名・主キー・行の値を DOM の id・data-testid に入れない。
 // - セルは書式の後の文字（valueFormat）を素の span に入れ、Tooltip で包む。省略は CSS の1行の省略だけで行い、DOM の文字は
 //   切らない（D17。読み上げは DOM の文字で値の全体を読むため、セルに aria-label を付けない）。切ったカラムは印を付ける。
 // - 行のリンク（rowLabelColumns の最初のカラムのセル）: 見える文字は rowLinkText、名前は「詳細: <表示名> <行のラベル>」。

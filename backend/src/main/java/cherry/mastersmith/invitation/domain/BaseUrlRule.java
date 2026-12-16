@@ -21,7 +21,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * 招待のリンクのベース URL の決まり（BR1.3、NFR1.4）。DB を使わない純粋な関数。
+ * 招待のリンクのベース URL の決まり。DB を使わない純粋な関数。
  *
  * <ul>
  *   <li>無い・空白だけ: 使える値が無い（警告なし。招待を使わない使い方を許す）
@@ -36,30 +36,16 @@ public final class BaseUrlRule {
 
     private BaseUrlRule() {}
 
-    /**
-     * 判定の結果。
-     *
-     * @param value 使える値（末尾の {@code /} を除いた値。無ければ null）
-     * @param invalid 値があったが形が合わなかった（起動のときに警告を出す）なら true
-     */
+    /** 判定の結果。 */
     public record Check(String value, boolean invalid) {
 
-        /**
-         * 使える値を返す。
-         *
-         * @return 使える値（無ければ空）
-         */
+        /** 使える値を返す。 */
         public Optional<String> usable() {
             return Optional.ofNullable(value);
         }
     }
 
-    /**
-     * 設定の値を判定する。
-     *
-     * @param raw 設定の値（null でもよい）
-     * @return 判定の結果
-     */
+    /** 設定の値を判定する。 */
     public static Check evaluate(String raw) {
         if (raw == null || raw.isBlank()) {
             return new Check(null, false);

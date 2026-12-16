@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 /**
- * 見た目の設定の判定と保持（U8）。起動時に1回だけ判定し、許されない値は既定に置き換えて項目ごとに警告のログを1件出す
+ * 見た目の設定の判定と保持。起動時に1回だけ判定し、許されない値は既定に置き換えて項目ごとに警告のログを1件出す
  * （BR1.1〜BR1.6・BR2.1）。
  */
 package cherry.mastersmith.appearance.service;

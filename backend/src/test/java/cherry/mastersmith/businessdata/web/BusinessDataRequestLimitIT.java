@@ -39,7 +39,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * 本文の大きさ・値の長さ・ページの番号の上限の境界（NFR4.5、security-design.md の 6節）。PostgreSQL のコンテナ。どの応答にも入れた値が
+ * 本文の大きさ・値の長さ・ページの番号の上限の境界。PostgreSQL のコンテナ。どの応答にも入れた値が
  * 入らないことも確かめる。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)

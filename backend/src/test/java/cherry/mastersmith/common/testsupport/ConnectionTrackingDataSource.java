@@ -34,11 +34,7 @@ import org.springframework.jdbc.datasource.DelegatingDataSource;
  */
 public abstract class ConnectionTrackingDataSource extends DelegatingDataSource {
 
-    /**
-     * 包む。
-     *
-     * @param target 本物の接続を貸す部品
-     */
+    /** 包む。 */
     protected ConnectionTrackingDataSource(DataSource target) {
         super(target);
     }
@@ -53,11 +49,7 @@ public abstract class ConnectionTrackingDataSource extends DelegatingDataSource 
         return track(super.getConnection(username, password));
     }
 
-    /**
-     * 接続を借りたときに、借りたスレッドで呼ぶ。
-     *
-     * @return その接続を返したとき（{@code close} の最初の1回）に呼ぶ後始末
-     */
+    /** 接続を借りたときに、借りたスレッドで呼ぶ。 */
     protected abstract Runnable borrowed();
 
     private Connection track(Connection connection) {

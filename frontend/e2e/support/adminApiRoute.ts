@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 120 の差し替えの口（Intent 260930-user-admin の U5、security-design.md 4節、NFR3.5）。page ごとに page.route の口を
+// 120 の差し替えの口。page ごとに page.route の口を
 // 1つだけ張り、アプリと同じオリジンで、パスを正規化（続くスラッシュを1つにまとめ、% の符号を一度だけ戻す）した後に
 // /api/admin ちょうどか /api/admin/ の下に当たる要求をすべて受ける（context.route は使わない）。
 // - 見本があれば見本で返す。測りの前半（measure-first）だけ GET を本物へ通す。見本の無い GET は本物へ通さず、決まった失敗

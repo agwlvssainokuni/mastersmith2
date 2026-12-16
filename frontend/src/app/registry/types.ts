@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 // 画面の骨組みの4つの差し込み口に登録する中身の型（entities.md、BR7.1〜BR7.9）。
-// 後の単位（U2・U3）は frontend/src/features/<featureId>/registration.ts に
+// 後の単位は frontend/src/features/<featureId>/registration.ts に
 // `export const registration: FeatureRegistration = { ... }` を名前付きで置く。U1 のファイルは書き換えない。
 import type { ComponentType } from 'react'
 import type { IconName } from 'make-you-chic-ui'
@@ -33,7 +33,7 @@ export type RouteRole = 'LOGIN'
 export type VisibleWhen = 'LOGGED_IN' | 'ADMIN'
 
 /**
- * サイドバーの項目の区画（見出しの区分）。見出しの文言と区画の並びは骨組みが持つ（BR5.6）。
+ * サイドバーの項目の区画（見出しの区分）。見出しの文言と区画の並びは骨組みが持つ。
  * 今は管理のメニューの区画 ADMIN だけ。業務のメニューは登録ではなく API から作るため、ここに足さない（契約 C2）。
  * 管理者でない利用者向けの項目はサイドバーに登録せず、自分向けの画面はユーザーメニューに置く（区画を足さない。
  * Intent 261015-deps-ui-carryover の FR5.2、features/README.md の「サイドバーの項目の区画とアイコン」）。

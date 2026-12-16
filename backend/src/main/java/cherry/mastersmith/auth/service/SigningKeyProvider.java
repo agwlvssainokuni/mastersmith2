@@ -21,7 +21,7 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Component;
 
 /**
- * アクセストークンの署名鍵（NFR3.3、NFR6.2）。{@code mastersmith.auth.signing-key} を Base64 から戻し、無い・戻せない・
+ * アクセストークンの署名鍵。{@code mastersmith.auth.signing-key} を Base64 から戻し、無い・戻せない・
  * 32 バイト未満なら起動を止める。例外のメッセージには設定の名前と必要な長さだけを載せ、値を載せない。
  */
 @Component
@@ -41,7 +41,6 @@ public class SigningKeyProvider {
     /**
      * 設定から鍵を作る。
      *
-     * @param properties 認証の設定
      * @throws IllegalStateException 鍵が無い・Base64 でない・32 バイト未満のとき
      */
     public SigningKeyProvider(AuthProperties properties) {
@@ -65,11 +64,7 @@ public class SigningKeyProvider {
         return new SecretKeySpec(bytes, "HmacSHA256");
     }
 
-    /**
-     * 署名鍵を返す。
-     *
-     * @return HMAC-SHA256 の鍵
-     */
+    /** 署名鍵を返す。 */
     public SecretKey secretKey() {
         return secretKey;
     }

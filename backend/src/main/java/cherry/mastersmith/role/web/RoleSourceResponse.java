@@ -17,13 +17,7 @@ package cherry.mastersmith.role.web;
 
 import cherry.mastersmith.role.domain.RoleSource;
 
-/**
- * ロールの出どころの応答（契約 C7 の {@code DIRECT | GROUP(groupId, name)}、BR6.5）。
- *
- * @param type 出どころの種類（{@code DIRECT}・{@code GROUP}）
- * @param groupId グループの ID（{@code DIRECT} では null）
- * @param name グループの名前（{@code DIRECT} では null）
- */
+/** ロールの出どころの応答（契約 C7 の {@code DIRECT | GROUP(groupId, name)}、BR6.5）。 */
 public record RoleSourceResponse(String type, Long groupId, String name) {
 
     static RoleSourceResponse from(RoleSource source) {

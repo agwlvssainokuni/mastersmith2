@@ -574,15 +574,7 @@ class NavigationApiIT {
             NO_DSL
         }
 
-        /**
-         * 組の用意。
-         *
-         * @param schemas DSL のスキーマ（{@code dsl} が false なら、問い合わせに使う名前の出どころだけ）
-         * @param menus メニュー
-         * @param dsl DSL を置くか
-         * @param settings 作業ロールの明示の設定を入れる操作（null は作業ロールなし）
-         * @param expected 全テーブルの期待の主権限
-         */
+        /** 組の用意。 */
         private record Case(
                 List<DslSchema> schemas,
                 List<DslMenuItem> menus,

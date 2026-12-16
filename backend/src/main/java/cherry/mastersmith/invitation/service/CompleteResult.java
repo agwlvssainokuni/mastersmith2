@@ -24,11 +24,7 @@ public sealed interface CompleteResult {
     /** 登録を完了した。 */
     record Completed() implements CompleteResult {}
 
-    /**
-     * 入力の誤り（招待は消費していない。BR7.2）。
-     *
-     * @param errors 項目ごとの誤り
-     */
+    /** 入力の誤り（招待は消費していない。BR7.2）。 */
     record Invalid(List<FieldError> errors) implements CompleteResult {}
 
     /** 使えないリンク（期限切れ・使用済み・取り消し済み・置き換え済み・存在しない・同じメールアドレスの利用者がいる）。 */

@@ -21,11 +21,7 @@ import java.util.List;
 /** 利用者のロールの読み取りの結果（契約 C7 の {@code GET /api/admin/users/{userId}/roles}、FS の 2.8、BR6.5）。 */
 public sealed interface UserRolesResult permits UserRolesResult.Found, UserRolesResult.UserNotFound {
 
-    /**
-     * 利用者のロールと出どころ。
-     *
-     * @param roles ロール（ロールの ID の順）
-     */
+    /** 利用者のロールと出どころ。 */
     record Found(List<UserRoleView> roles) implements UserRolesResult {
 
         /** 値を写して持つ。 */

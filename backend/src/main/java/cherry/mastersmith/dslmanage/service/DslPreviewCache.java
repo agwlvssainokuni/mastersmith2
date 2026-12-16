@@ -31,12 +31,7 @@ public class DslPreviewCache {
 
     private final AtomicReference<Entry> entry = new AtomicReference<>();
 
-    /**
-     * previewId のモデルを返す。
-     *
-     * @param previewId プレビューの識別
-     * @return モデル（持っているのが別の previewId、または何も持っていなければ空）
-     */
+    /** previewId のモデルを返す。 */
     public Optional<DslModel> get(UUID previewId) {
         Entry current = entry.get();
         return current != null && current.previewId().equals(previewId)
@@ -44,12 +39,7 @@ public class DslPreviewCache {
                 : Optional.empty();
     }
 
-    /**
-     * previewId のモデルを持つ（前に持っていたものは捨てる）。
-     *
-     * @param previewId プレビューの識別
-     * @param model モデル
-     */
+    /** previewId のモデルを持つ（前に持っていたものは捨てる）。 */
     public void put(UUID previewId, DslModel model) {
         entry.set(new Entry(previewId, model));
     }

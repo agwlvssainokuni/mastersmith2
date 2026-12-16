@@ -40,29 +40,17 @@ public enum InternalDbKind {
         this.connectionInitSql = connectionInitSql;
     }
 
-    /**
-     * 接続先の URL の先頭（大文字と小文字を区別する）。
-     *
-     * @return URL の先頭
-     */
+    /** 接続先の URL の先頭（大文字と小文字を区別する）。 */
     public String urlPrefix() {
         return urlPrefix;
     }
 
-    /**
-     * Flyway の移行の置き場（クラスパスの場所）。
-     *
-     * @return 移行の置き場
-     */
+    /** Flyway の移行の置き場（クラスパスの場所）。 */
     public String migrationLocation() {
         return migrationLocation;
     }
 
-    /**
-     * 接続のたびに流す文（定数。利用者の入力を含まない）。無い種類は空。
-     *
-     * @return 接続のたびの文
-     */
+    /** 接続のたびに流す文（定数。利用者の入力を含まない）。無い種類は空。 */
     public Optional<String> connectionInitSql() {
         return Optional.ofNullable(connectionInitSql);
     }

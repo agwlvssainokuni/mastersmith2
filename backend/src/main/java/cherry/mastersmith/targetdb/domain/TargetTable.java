@@ -20,16 +20,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-/**
- * テーブルまたはビュー1つ（契約 C1 の {@code TargetTable}）。
- *
- * @param name 物理名（DB が返した大文字・小文字のまま。BR2.3）
- * @param view ビューなら true
- * @param comment コメント（無ければ null。空の文字列・空白だけは null に揃える。BR2.5）
- * @param columns カラム（定義の順、1件以上）
- * @param primaryKey 主キーのカラム名（主キーの中の順。無ければ空。ビューは空）
- * @param foreignKeys 外部キー（無ければ空）
- */
+/** テーブルまたはビュー1つ（契約 C1 の {@code TargetTable}）。 */
 public record TargetTable(
         String name,
         boolean view,

@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 時差のラベル（offsetLabel.ts）のテスト（Intent 261104-tz-options-perf の Step 5）。Temporal の道と Intl の道を、道を選ぶ口
+// 時差のラベル（offsetLabel.ts）のテスト。Temporal の道と Intl の道を、道を選ぶ口
 // （timeZoneOffsetTextWith）に Temporal を渡すか null を渡すかで切り替えて、両方を流す（globalThis.Temporal は触らない）。
 // 性質ベースのテストは、失敗すると fast-check が乱数の種（seed）と反例を出力に含めるため、同じ種を fc.assert の seed に渡せば再現できる。
 import fc from 'fast-check'

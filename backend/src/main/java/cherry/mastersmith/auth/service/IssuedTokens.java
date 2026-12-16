@@ -19,13 +19,6 @@ import cherry.mastersmith.auth.domain.RefreshTokenValue;
 import cherry.mastersmith.user.service.UserSummary;
 import java.time.Duration;
 
-/**
- * ログイン・更新で発行したトークンと利用者の要約。トークンの値は文字列化で伏せる（値の型が {@code ***} を返す）。
- *
- * @param accessToken アクセストークン
- * @param refreshToken リフレッシュトークンの値（Cookie で渡す）
- * @param refreshTokenTtl リフレッシュトークンの有効期限の長さ（Cookie の Max-Age）
- * @param user 利用者の要約
- */
+/** ログイン・更新で発行したトークンと利用者の要約。トークンの値は文字列化で伏せる（値の型が {@code ***} を返す）。 */
 public record IssuedTokens(
         IssuedAccessToken accessToken, RefreshTokenValue refreshToken, Duration refreshTokenTtl, UserSummary user) {}

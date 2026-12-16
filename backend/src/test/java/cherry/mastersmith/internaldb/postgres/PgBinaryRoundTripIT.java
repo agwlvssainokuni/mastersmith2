@@ -50,7 +50,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 大きなバイナリとハッシュ（BR6.1・BR6.2）。(1) DSL の本文は上限 10,485,760 バイトちょうどまで、全バイト値を含む本文が長さと SHA-256 を変えずに往復し、
+ * 大きなバイナリとハッシュ。(1) DSL の本文は上限 10,485,760 バイトちょうどまで、全バイト値を含む本文が長さと SHA-256 を変えずに往復し、
  * API でも上限ちょうどは受け付けて +1 バイトは 413 {@code DSL_TOO_LARGE}（{@code DslAdminApiIT} の応答）。(2) 全バイト値のうち先頭が 0x00・末尾が 0xFF
  * （と、その逆）の 32 バイトのハッシュを、リフレッシュトークンと招待の両方で保存して照合できる。ハッシュ・本文の値は出力に出さない（長さ・一致の真偽・SHA-256 の
  * 一致だけを使う）。テストの JVM のヒープは 1g のまま。

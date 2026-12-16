@@ -45,11 +45,7 @@ public class InternalDbPoolCustomizer implements BeanPostProcessor, PriorityOrde
 
     private final InternalDbSettings settings;
 
-    /**
-     * 種類の判断の結果から作る。
-     *
-     * @param settings 種類の判断の結果
-     */
+    /** 種類の判断の結果から作る。 */
     public InternalDbPoolCustomizer(InternalDbSettings settings) {
         this.settings = settings;
     }

@@ -39,25 +39,14 @@ public final class NavigationDslFixture {
 
     private NavigationDslFixture() {}
 
-    /**
-     * モデルを適用中にする。
-     *
-     * @param holder 適用中のモデルの差し替えの口
-     * @param schemas スキーマ（この順）
-     * @param menus 最上位のメニュー（この順）
-     * @return 置いたモデル
-     */
+    /** モデルを適用中にする。 */
     public static DslModel install(ActiveDslModelHolder holder, List<DslSchema> schemas, List<DslMenuItem> menus) {
         DslModel model = NavigationModels.model(schemas, menus);
         holder.replace(model);
         return model;
     }
 
-    /**
-     * 適用中の DSL を外す（適用済みの DSL が無い状態にする）。
-     *
-     * @param holder 適用中のモデルの差し替えの口
-     */
+    /** 適用中の DSL を外す（適用済みの DSL が無い状態にする）。 */
     public static void remove(ActiveDslModelHolder holder) {
         holder.replace(null);
     }
@@ -65,10 +54,6 @@ public final class NavigationDslFixture {
     /**
      * 悪い側のメニュー（1,000 項目・深さ 5）を作る。最上位のまとまり 40 個のそれぞれに、4 段のまとまりの鎖と、鎖の各段に表の項目を
      * 置く。各まとまりの最も深い段（5 段目）は表を指す。表は {@code tables} を順に回して指す。
-     *
-     * @param schema スキーマの名前
-     * @param tables テーブルの名前（順に回す）
-     * @return 最上位のメニュー（項目の総数 1,000）
      */
     public static List<DslMenuItem> worstMenus(String schema, List<String> tables) {
         int[] next = {0};
@@ -95,27 +80,13 @@ public final class NavigationDslFixture {
         return tables.get(next[0]++ % tables.size());
     }
 
-    /**
-     * ロールのテーブルの階層の明示の主権限を、SQL でまとめて入れる。
-     *
-     * @param jdbc 内部DB への SQL の部品
-     * @param roleId ロール ID
-     * @param schema スキーマの名前
-     * @param mains テーブルの名前ごとの主権限
-     */
+    /** ロールのテーブルの階層の明示の主権限を、SQL でまとめて入れる。 */
     public static void insertTableSettings(
             JdbcTemplate jdbc, long roleId, String schema, Map<String, MainPermission> mains) {
         insert(jdbc, roleId, schema, mains, null);
     }
 
-    /**
-     * ロールのカラムの階層の明示の主権限を、SQL でまとめて入れる（各テーブルのカラムに同じ値）。
-     *
-     * @param jdbc 内部DB への SQL の部品
-     * @param roleId ロール ID
-     * @param schema スキーマの名前
-     * @param columnsByTable テーブルの名前ごとのカラムの名前と主権限
-     */
+    /** ロールのカラムの階層の明示の主権限を、SQL でまとめて入れる（各テーブルのカラムに同じ値）。 */
     public static void insertColumnSettings(
             JdbcTemplate jdbc, long roleId, String schema, Map<String, Map<String, MainPermission>> columnsByTable) {
         List<Object[]> rows = new ArrayList<>();

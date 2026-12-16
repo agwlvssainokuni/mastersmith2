@@ -17,13 +17,7 @@ package cherry.mastersmith.dsl.domain;
 
 import java.util.List;
 
-/**
- * 外部キー（値）。
- *
- * @param columns 自分のテーブルのカラムの物理名（1件以上）
- * @param referencedTable 参照先のテーブルの物理名
- * @param referencedColumns 参照先のカラムの物理名（1件以上）
- */
+/** 外部キー（値）。 */
 public record DslForeignKey(List<String> columns, String referencedTable, List<String> referencedColumns) {
 
     /** 必須の値を確かめ、一覧を変更できないものにする。 */

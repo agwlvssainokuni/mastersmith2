@@ -27,8 +27,6 @@ import java.util.Objects;
 /**
  * 検証を通った権限の YAML の中身（BR9.1、{@code entities.md} の RoleTransferDocument）。ロールはファイルの順、設定は対象ごとの値（設定の
  * ある対象だけ。すべて設定なしの対象は持たない）。
- *
- * @param roles ファイルの中のロール（名前の鍵は重ならない）
  */
 public record RoleTransferDocument(List<Role> roles) {
 
@@ -37,12 +35,7 @@ public record RoleTransferDocument(List<Role> roles) {
         roles = List.copyOf(roles);
     }
 
-    /**
-     * ファイルの中の1つのロール。
-     *
-     * @param name ロールの名前（名前の規則で正規化した値）
-     * @param settings 対象ごとの値（設定のある対象だけ。読み込みの順）
-     */
+    /** ファイルの中の1つのロール。 */
     public record Role(RoleName name, Map<PermissionTarget, PermissionValues> settings) {
 
         /** 写して持ち、設定なしの値が無いことを確かめる。 */

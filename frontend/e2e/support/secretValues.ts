@@ -78,7 +78,7 @@ export interface SecretValueShape {
 /**
  * 110 が作る値の形（registeredUser.ts の createRegisteredUser・newRunPassword の形）。
  * 宛先は u7-perf- で始まり @example.com で終わる（@ が %40 の URL の形を含む）。パスワードは e2e-u7-pw- と 24 文字の16進。
- * 手伝いの形を変えるときは、この表も合わせて直す（security-design.md 11節）。
+ * 手伝いの形を変えるときは、この表も合わせて直す。
  */
 export const SECRET_VALUE_SHAPES: readonly SecretValueShape[] = [
   { kind: 'email', pattern: /u7-perf-[0-9A-Za-z._-]+(?:@|%40)example\.com/i },

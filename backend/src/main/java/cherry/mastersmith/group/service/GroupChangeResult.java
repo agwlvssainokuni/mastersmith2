@@ -20,8 +20,7 @@ import cherry.mastersmith.group.domain.GroupRejection;
 import java.util.Objects;
 
 /**
- * グループの名前の変更・削除・メンバーの追加と外しの結果（FS の 2.2〜2.5）。web の層が {@code switch} で場合を尽くして応答に変える
- * （BR10.1）。
+ * グループの名前の変更・削除・メンバーの追加と外しの結果（FS の 2.2〜2.5）。web の層が {@code switch} で場合を尽くして応答に変える。
  */
 public sealed interface GroupChangeResult
         permits GroupChangeResult.Done,
@@ -33,11 +32,7 @@ public sealed interface GroupChangeResult
     /** 変えた（204）。 */
     record Done() implements GroupChangeResult {}
 
-    /**
-     * 名前の入力の誤り（400。名前の変更だけ。監査なし）。
-     *
-     * @param reason 理由
-     */
+    /** 名前の入力の誤り（400。名前の変更だけ。監査なし）。 */
     record Invalid(GroupNameValidation.Reason reason) implements GroupChangeResult {
 
         /** 値が null でないことを確かめる。 */
@@ -46,11 +41,7 @@ public sealed interface GroupChangeResult
         }
     }
 
-    /**
-     * 業務の拒否（使用中の削除を除く。監査に FAILURE）。
-     *
-     * @param rejection 理由（{@code IN_USE} は {@link InUse} で返す）
-     */
+    /** 業務の拒否（使用中の削除を除く。監査に FAILURE）。 */
     record Rejected(GroupRejection rejection) implements GroupChangeResult {
 
         /** 値が null でなく、使用中でないことを確かめる。 */
@@ -62,12 +53,7 @@ public sealed interface GroupChangeResult
         }
     }
 
-    /**
-     * メンバーかロールの割り当てが残る削除の拒否（409 {@code GROUP_IN_USE}、応答に残りの数。BR4.1・BR4.2。監査に FAILURE）。
-     *
-     * @param members 残りのメンバーの数
-     * @param assignedRoles 残りのロールの割り当ての数
-     */
+    /** メンバーかロールの割り当てが残る削除の拒否（409 {@code GROUP_IN_USE}、応答に残りの数。BR4.1・BR4.2。監査に FAILURE）。 */
     record InUse(int members, int assignedRoles) implements GroupChangeResult {
 
         /**

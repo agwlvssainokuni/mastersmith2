@@ -506,7 +506,7 @@ class InvitationAdminApiIT {
     }
 
     /**
-     * 設定が無いときの 503（BR9.1・BR9.3）。2巡目 段1で、SMTP だけが無い場合の起動をやめた（理由の組み合わせの3通りは
+     * 設定が無いときの 503。2巡目 段1で、SMTP だけが無い場合の起動をやめた（理由の組み合わせの3通りは
      * {@code InvitationSettingsTest} が確かめ、503 と理由の一覧の応答はベース URL だけが無い場合と両方が無い場合で確かめる）。あわせて、
      * 同じ設定（SMTP あり・ベース URL なし）で起動していた {@code InvitationMailIT#noBaseUrlWithHost}（Host ヘッダーを変えても 503 で
      * メールを送らない。BR3.4）を、ベース URL だけが無い場合の起動の中で確かめる。

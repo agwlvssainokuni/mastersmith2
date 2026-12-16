@@ -18,32 +18,14 @@ package cherry.mastersmith.role.web;
 import cherry.mastersmith.role.service.RoleAssignmentsResult;
 import java.util.List;
 
-/**
- * ロールの割り当ての一覧の応答（契約 C7 の RoleAssignments、BR6.5・BR6.11・BR12.1・BR12.2）。
- *
- * @param users 利用者（利用者 ID の順、出どころつき）
- * @param groups ロールを割り当てたグループ（グループの ID の順）
- */
+/** ロールの割り当ての一覧の応答（契約 C7 の RoleAssignments、BR6.5・BR6.11・BR12.1・BR12.2）。 */
 public record RoleAssignmentsResponse(List<User> users, List<Group> groups) {
 
-    /**
-     * 利用者1人分（氏名とメールアドレスの値を取り出すのはここだけ。パスワードのハッシュ値・ロックの内部の値を型に持たない）。
-     *
-     * @param userId 利用者 ID
-     * @param displayName 氏名
-     * @param email メールアドレス
-     * @param suspended 利用停止中か
-     * @param sources 出どころ
-     */
+    /** 利用者1人分（氏名とメールアドレスの値を取り出すのはここだけ。パスワードのハッシュ値・ロックの内部の値を型に持たない）。 */
     public record User(
             long userId, String displayName, String email, boolean suspended, List<RoleSourceResponse> sources) {}
 
-    /**
-     * グループ1つ分。
-     *
-     * @param groupId グループの ID
-     * @param name 名前
-     */
+    /** グループ1つ分。 */
     public record Group(long groupId, String name) {}
 
     static RoleAssignmentsResponse from(RoleAssignmentsResult.Found found) {

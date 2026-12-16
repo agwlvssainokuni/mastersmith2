@@ -14,6 +14,6 @@
  * limitations under the License.
  */
 /**
- * 見た目の設定の設定の型（U8）。値は任意の文字列として受け取り、判定は {@code appearance.service} で行う（BR1.7）。
+ * 見た目の設定の設定の型。値は任意の文字列として受け取り、判定は {@code appearance.service} で行う。
  */
 package cherry.mastersmith.appearance.config;

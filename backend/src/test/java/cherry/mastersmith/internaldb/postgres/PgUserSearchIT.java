@@ -36,7 +36,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 利用者の検索（BR8.1）。日本語・全角半角・カナ・{@code %}・{@code _}・{@code \}・大文字と小文字違い・連続空白・ß・結合文字などの見本の利用者に対し、
+ * 利用者の検索。日本語・全角半角・カナ・{@code %}・{@code _}・{@code \}・大文字と小文字違い・連続空白・ß・結合文字などの見本の利用者に対し、
  * 検索の結果の集合が固定の期待（{@code PgUserSearchSamples}。H2 でも同じ結果になることを確かめた値）と同じで、検索語の {@code %}・{@code _}・{@code \} は
  * 一致の条件として働かない。Unicode の端の 3 つ（{@code İ}・語末シグマ・{@code ǅ}）は対象に入れない（U2 の Q3: A。U4 の文書に書く）。
  * 氏名は出力に出さない（失敗の文は検索語の長さと件数だけ）。

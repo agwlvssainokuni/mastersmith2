@@ -21,11 +21,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * インスタンスの見た目の設定（{@code mastersmith.appearance.*}、U8）。
  *
  * <p>どちらの値も任意の文字列のまま受け、既定値を持たせず、{@code @Validated}・検証の注釈を付けず、列挙に結び付けない。値が
- * 無い・不正でも Spring の結び付けで起動を止めず、判定は {@code appearance.service} の {@code AppearanceResolver} で行うため
- * （BR1.7、NFR9.1）。
- *
- * @param brandColor ブランドカラーの設定の値（無ければ {@code null} または空）
- * @param fontFamily フォントファミリーの設定の値（無ければ {@code null} または空）
+ * 無い・不正でも Spring の結び付けで起動を止めず、判定は {@code appearance.service} の {@code AppearanceResolver} で行うため。
  */
 @ConfigurationProperties(AppearanceProperties.PREFIX)
 public record AppearanceProperties(String brandColor, String fontFamily) {

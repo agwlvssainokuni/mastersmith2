@@ -69,38 +69,22 @@ public final class RecordingTransactionManager implements PlatformTransactionMan
         rollbacks++;
     }
 
-    /**
-     * 巻き戻しの印が付けられた回数を返す。
-     *
-     * @return 回数
-     */
+    /** 巻き戻しの印が付けられた回数を返す。 */
     public int rollbackOnlyMarks() {
         return rollbackOnlyMarks;
     }
 
-    /**
-     * 確定した回数を返す。
-     *
-     * @return 回数
-     */
+    /** 確定した回数を返す。 */
     public int commits() {
         return commits;
     }
 
-    /**
-     * 巻き戻した回数（印の付いた確定を含む）を返す。
-     *
-     * @return 回数
-     */
+    /** 巻き戻した回数（印の付いた確定を含む）を返す。 */
     public int rollbacks() {
         return rollbacks;
     }
 
-    /**
-     * 始めたトランザクションの定義を返す。
-     *
-     * @return 定義の一覧（始めた順）
-     */
+    /** 始めたトランザクションの定義を返す。 */
     public List<TransactionDefinition> definitions() {
         return List.copyOf(definitions);
     }

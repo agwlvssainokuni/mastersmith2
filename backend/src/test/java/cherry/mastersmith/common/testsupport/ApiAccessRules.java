@@ -57,7 +57,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>道は、クラスと方法の RequestMapping の道をつないで作り、設定値の置き換えの形 {@code ${名前:既定値}} は既定値で読む。そのため、
  * 設定で道を変えた環境とのずれは、ここ（静的な検査）では見えず、実際の道を読む実行時の検査だけが見る。
  *
- * <p>違反の文には、口のクラス名・方法名・道だけを出す（NFR1.10）。
+ * <p>違反の文には、口のクラス名・方法名・道だけを出す。
  */
 public final class ApiAccessRules {
 
@@ -73,11 +73,7 @@ public final class ApiAccessRules {
 
     private ApiAccessRules() {}
 
-    /**
-     * 口に効く印が1つだけ（方法かクラスのどちらか一方だけに印がある）ことの規則（NFR1.1、BR1.1）。
-     *
-     * @return 規則
-     */
+    /** 口に効く印が1つだけ（方法かクラスのどちらか一方だけに印がある）ことの規則（NFR1.1、BR1.1）。 */
     public static ArchRule markedExactlyOnce() {
         return methods()
                 .that(ENDPOINT)
@@ -100,11 +96,9 @@ public final class ApiAccessRules {
     }
 
     /**
-     * ADMIN の印と管理者の道（{@link AdminPaths#isAdminOnly}）が両方向で一致することの規則（NFR1.2、BR1.2）。
+     * ADMIN の印と管理者の道（{@link AdminPaths#isAdminOnly}）が両方向で一致することの規則。
      *
      * <p>印が無い・二重の口は {@link #markedExactlyOnce()} が受け持つため、ここでは場合分けで通す。
-     *
-     * @return 規則
      */
     public static ArchRule adminMatchesAdminPaths() {
         return methods()
@@ -132,11 +126,7 @@ public final class ApiAccessRules {
                 .allowEmptyShould(false);
     }
 
-    /**
-     * AUTHENTICATED の口の道が {@code /api/} の下で、管理者の道の外にあることの規則（NFR1.2、BR1.3）。
-     *
-     * @return 規則
-     */
+    /** AUTHENTICATED の口の道が {@code /api/} の下で、管理者の道の外にあることの規則（NFR1.2、BR1.3）。 */
     public static ArchRule authenticatedPathsInsideApi() {
         return methods()
                 .that(ENDPOINT)
@@ -160,11 +150,9 @@ public final class ApiAccessRules {
     }
 
     /**
-     * {@code common.security} が機能のパッケージに依存しないことの規則（BR1.8）。本番のクラスだけに当てる。
+     * {@code common.security} が機能のパッケージに依存しないことの規則。本番のクラスだけに当てる。
      *
      * <p>{@code cherry.mastersmith} の中で依存してよいのは {@code cherry.mastersmith.common} の下だけとする。
-     *
-     * @return 規則
      */
     public static ArchRule commonSecurityIndependentOfFeatures() {
         return noClasses()
@@ -178,12 +166,7 @@ public final class ApiAccessRules {
                 .allowEmptyShould(false);
     }
 
-    /**
-     * 口の一覧を返す（クラス名と方法の順）。
-     *
-     * @param classes 読み込んだクラス
-     * @return 口
-     */
+    /** 口の一覧を返す（クラス名と方法の順）。 */
     public static List<JavaMethod> endpoints(JavaClasses classes) {
         List<JavaMethod> endpoints = new ArrayList<>();
         for (JavaClass javaClass : classes) {
@@ -197,34 +180,17 @@ public final class ApiAccessRules {
         return endpoints;
     }
 
-    /**
-     * 口の集合を、クラス名・方法名・引数の型の組の文字の集合で返す（実行時の検査の集合と比べるため）。
-     *
-     * @param classes 読み込んだクラス
-     * @return 口の鍵の集合
-     */
+    /** 口の集合を、クラス名・方法名・引数の型の組の文字の集合で返す（実行時の検査の集合と比べるため）。 */
     public static Set<String> endpointKeys(JavaClasses classes) {
         return endpoints(classes).stream().map(ApiAccessRules::key).collect(Collectors.toCollection(TreeSet::new));
     }
 
-    /**
-     * 口の鍵（クラス名#方法名(引数の型,...)）を作る。実行時の検査の口の鍵と同じ形。
-     *
-     * @param className クラスの完全な名前
-     * @param methodName 方法の名前
-     * @param parameterTypeNames 引数の型の完全な名前
-     * @return 口の鍵
-     */
+    /** 口の鍵（クラス名#方法名(引数の型,...)）を作る。実行時の検査の口の鍵と同じ形。 */
     public static String key(String className, String methodName, List<String> parameterTypeNames) {
         return className + "#" + methodName + "(" + String.join(",", parameterTypeNames) + ")";
     }
 
-    /**
-     * 口に効く印の値を返す（方法かクラスの一方だけに印があるときだけ）。
-     *
-     * @param method 口
-     * @return 印の値。印が無い・二重なら空
-     */
+    /** 口に効く印の値を返す（方法かクラスの一方だけに印があるときだけ）。 */
     public static Optional<ApiAccessLevel> effectiveLevel(JavaMethod method) {
         Optional<ApiAccessLevel> onMethod = levelOf(method);
         Optional<ApiAccessLevel> onClass = levelOf(method.getOwner());
@@ -234,12 +200,7 @@ public final class ApiAccessRules {
         return onMethod.isPresent() ? onMethod : onClass;
     }
 
-    /**
-     * 口の道を返す（クラスと方法の道をつなぎ、{@code ${名前:既定値}} は既定値で読む）。
-     *
-     * @param method 口
-     * @return 道の一覧
-     */
+    /** 口の道を返す（クラスと方法の道をつなぎ、{@code ${名前:既定値}} は既定値で読む）。 */
     public static List<String> paths(JavaMethod method) {
         List<String> classPaths =
                 mappingPaths(method.getOwner().tryGetAnnotationOfType(RequestMapping.class.getName()));

@@ -56,10 +56,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 同時の適用・適用の途中の失敗・重い処理の重なりの結合テスト（AC4.2.3・AC4.2.4、NFR8.1・NFR8.2・NFR1.13・NFR1.14）。重なりは
+ * 同時の適用・適用の途中の失敗・重い処理の重なりの結合テスト。重なりは
  * テスト用の差し込み口（{@link DslManageTestHooks}）で確実に作る。
  *
- * <p>監査の書き込みに失敗しても DSL の操作は成功し、アプリのログに1件出ること（AC6.3.3、NFR8.5、BR7.3）も確かめる
+ * <p>監査の書き込みに失敗しても DSL の操作は成功し、アプリのログに1件出ることも確かめる
  * （{@link #applySucceedsDespiteAuditFailure()}。2巡目 段1で、もとの {@code DslAuditWriteFailureIT} をここへ移した。文脈の違いは、監査の
  * 書き込みを失敗させる差し込み口（{@link FailingAuditEventRepositoryConfig}）だけで、ほかのテストでは {@link Mode#NONE}（本物の保存に
  * 渡すだけ）にする）。

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ホームのカードの一覧を作る純粋な関数（Intent 261102-timezone-ui-polish の U5、functional-spec.md の D16・D18・D29）。
+// ホームのカードの一覧を作る純粋な関数。
 // - 業務のカードは、業務のメニューが読み込み済み（loaded・reloading）のときだけ、最上位の項目ごとに作る（応答の順のまま）。
 //   名前はサイドバーと同じ決め方、アイコンは resolveItemIcon、移り先は firstNavigablePath。移り先が無い項目は出さない。
 // - 管理のカードは、サイドバーの管理の区画と同じ項目（selectAdminSidebarItems）から作る。管理者だけに order の順。
@@ -64,11 +64,7 @@ export function isInAppPath(path: string): boolean {
   return path.startsWith('/') && !path.startsWith('//')
 }
 
-/**
- * ホームのカードを作る。
- *
- * @param input 業務のメニューの状態・ログイン状態・画面の登録・表示の言語・文言を引く関数
- */
+/** ホームのカードを作る。 */
 export function buildHomeCards(input: BuildHomeCardsInput): HomeCards {
   const { business, loginState, registrations, language, t } = input
   const untitled = t('nav.untitled')

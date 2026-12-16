@@ -38,7 +38,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * 意味の検証（BR3.1〜BR3.7）。構文（JSON Schema）の検証を通った形だけを受け取る。誤りは見つかったものをすべて返し（件数の上限を
- * 設けない）、場所から位置の対応表で行・列を引く（BR4.1）。
+ * 設けない）、場所から位置の対応表で行・列を引く。
  *
  * <ul>
  *   <li>BR3.1: メニューは DSL にあるテーブルだけを指す
@@ -72,32 +72,17 @@ public class DslSemanticValidator {
 
     private final PatternChecker patternChecker;
 
-    /**
-     * 作る。
-     *
-     * @param patternChecker 正規表現の確かめ
-     */
+    /** 作る。 */
     public DslSemanticValidator(PatternChecker patternChecker) {
         this.patternChecker = patternChecker;
     }
 
-    /**
-     * 意味を検証する（メニューの深さを含むすべての決まり。投入・復元・プレビューの読み直しの読み方。BR2.2）。
-     *
-     * @param document 構文の検証を通った JSON の形と位置の対応表
-     * @return 意味の誤り（無ければ空）
-     */
+    /** 意味を検証する（メニューの深さを含むすべての決まり。投入・復元・プレビューの読み直しの読み方。BR2.2）。 */
     public List<DslError> validate(YamlDocument document) {
         return validate(document, true);
     }
 
-    /**
-     * 意味を検証する。
-     *
-     * @param document 構文の検証を通った JSON の形と位置の対応表
-     * @param checkMenuDepth メニューの深さを確かめるなら true（起動時の読み直しだけが false。BR2.3）
-     * @return 意味の誤り（無ければ空）
-     */
+    /** 意味を検証する。 */
     public List<DslError> validate(YamlDocument document, boolean checkMenuDepth) {
         JsonNode schemas = document.json().path("schemas");
         Check check = new Check(schemas, document.positions());
@@ -367,13 +352,7 @@ public class DslSemanticValidator {
         }
     }
 
-    /**
-     * フォーム部品と選択肢の出どころが合うかを判定する（BR3.5）。
-     *
-     * @param formPart フォーム部品
-     * @param source 選択肢の出どころ（無ければ null）
-     * @return 合えば true
-     */
+    /** フォーム部品と選択肢の出どころが合うかを判定する（BR3.5）。 */
     static boolean matches(String formPart, String source) {
         return switch (formPart) {
             case "select", "radio" -> FIXED.equals(source) || REFERENCE.equals(source);
@@ -393,12 +372,6 @@ public class DslSemanticValidator {
         return new Bound(value.decimalValue(), pointer, index);
     }
 
-    /**
-     * 最初に見つかった上限・下限の値と、その場所。
-     *
-     * @param value 値
-     * @param pointer 場所
-     * @param index バリデーションの並びの中の位置（0 から。後の方を誤りの場所にするため）
-     */
+    /** 最初に見つかった上限・下限の値と、その場所。 */
     private record Bound(BigDecimal value, String pointer, int index) {}
 }

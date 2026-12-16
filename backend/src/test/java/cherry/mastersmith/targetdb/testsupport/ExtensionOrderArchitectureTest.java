@@ -78,12 +78,7 @@ class ExtensionOrderArchitectureTest {
             .doNotHaveFullyQualifiedName(RightOrderFixture.class.getName())
             .should(REGISTER_OUTPUT_CAPTURE_FIRST);
 
-    /**
-     * クラスに直接付いた {@code @ExtendWith}（繰り返しの {@code @Extensions} を含む）の拡張を、登録の順に返す。
-     *
-     * @param javaClass クラス
-     * @return 拡張のクラスの名前（登録の順）
-     */
+    /** クラスに直接付いた {@code @ExtendWith}（繰り返しの {@code @Extensions} を含む）の拡張を、登録の順に返す。 */
     static List<String> registeredExtensions(JavaClass javaClass) {
         List<String> names = new ArrayList<>();
         javaClass.tryGetAnnotationOfType(EXTEND_WITH).ifPresent(annotation -> addValues(annotation, names));

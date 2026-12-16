@@ -21,11 +21,6 @@ import java.util.Objects;
  * 保存前に確かめる参照1つ（Intent 261029-reference-lookup-cleanup の U2、entities.md の ReferenceCheckItem、BR2.1・BR2.2・BR2.4・
  * BR4.6）。参照先は要求1件の権限の写しの DSL から引き、利用者の入力からは作らない。値は検証を通った型つきの値から作り、NULL の値は
  * 作らない。
- *
- * @param column 参照元のカラムの名前
- * @param target 参照先（DSL の options から引いたもの）
- * @param value 確かめる値
- * @param origin 由来
  */
 public record ReferenceCheckItem(String column, ReferenceTarget target, ReferenceValue value, Origin origin) {
 

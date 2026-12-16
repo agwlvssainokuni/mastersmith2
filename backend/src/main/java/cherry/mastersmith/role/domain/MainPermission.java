@@ -26,12 +26,7 @@ public enum MainPermission {
     /** 見られる・直せる。 */
     FULL;
 
-    /**
-     * 名前から主権限を読む（大文字と小文字を区別する。許していない値は空）。
-     *
-     * @param raw 名前（null でもよい）
-     * @return 主権限（null・許していない値は空）
-     */
+    /** 名前から主権限を読む（大文字と小文字を区別する。許していない値は空）。 */
     public static Optional<MainPermission> parse(String raw) {
         if (raw == null) {
             return Optional.empty();

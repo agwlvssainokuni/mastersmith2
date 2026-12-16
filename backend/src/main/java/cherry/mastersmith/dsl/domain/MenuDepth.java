@@ -39,15 +39,7 @@ public final class MenuDepth {
 
     private MenuDepth() {}
 
-    /**
-     * 上限を超えた最初の段の項目の道を返す（DSL の順）。
-     *
-     * @param <T> 項目の型
-     * @param roots 最上位の項目
-     * @param children 項目から子の一覧を取り出す処理
-     * @param limit 深さの上限（1 以上）
-     * @return 道の一覧。道は最上位からの位置（0 から）の並び（例 {@code [0, 2]} は {@code menus[0].items[2]}）
-     */
+    /** 上限を超えた最初の段の項目の道を返す（DSL の順）。 */
     public static <T> List<List<Integer>> overDepth(List<T> roots, Function<T, List<T>> children, int limit) {
         requireLimit(limit);
         List<List<Integer>> found = new ArrayList<>();
@@ -55,23 +47,12 @@ public final class MenuDepth {
         return found;
     }
 
-    /**
-     * モデルのメニューで、上限を超えた最初の段の項目の道を返す。
-     *
-     * @param menus 最上位のメニュー
-     * @param limit 深さの上限（1 以上）
-     * @return 道の一覧（{@link #overDepth(List, Function, int)} と同じ形）
-     */
+    /** モデルのメニューで、上限を超えた最初の段の項目の道を返す。 */
     public static List<List<Integer>> overDepth(List<DslMenuItem> menus, int limit) {
         return overDepth(menus, DslMenuItem::items, limit);
     }
 
-    /**
-     * メニューの木の深さ（最も深い項目の段の数。項目が無ければ 0）を返す。
-     *
-     * @param menus 最上位のメニュー
-     * @return 深さ
-     */
+    /** メニューの木の深さ（最も深い項目の段の数。項目が無ければ 0）を返す。 */
     public static int depth(List<DslMenuItem> menus) {
         int deepest = 0;
         for (DslMenuItem item : menus) {
@@ -80,13 +61,7 @@ public final class MenuDepth {
         return deepest;
     }
 
-    /**
-     * 深すぎる枝を落とした木と、落とした項目の数を返す。上限の内の木はそのまま返す（落とした数 0）。
-     *
-     * @param menus 最上位のメニュー
-     * @param limit 深さの上限（1 以上）
-     * @return 落とした後の木と落とした数
-     */
+    /** 深すぎる枝を落とした木と、落とした項目の数を返す。上限の内の木はそのまま返す（落とした数 0）。 */
     public static Pruned prune(List<DslMenuItem> menus, int limit) {
         requireLimit(limit);
         int[] dropped = {0};
@@ -160,12 +135,7 @@ public final class MenuDepth {
         }
     }
 
-    /**
-     * 深すぎる枝を落とした結果。
-     *
-     * @param menus 落とした後の最上位のメニュー
-     * @param prunedCount 落とした項目の数（子孫とさかのぼって落としたまとまりを含む）
-     */
+    /** 深すぎる枝を落とした結果。 */
     public record Pruned(List<DslMenuItem> menus, int prunedCount) {
 
         /** 一覧を変更できないものにし、数が 0 以上であることを確かめる。 */

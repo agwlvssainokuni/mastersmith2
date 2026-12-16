@@ -18,12 +18,7 @@ package cherry.mastersmith.mail.transport;
 import cherry.mastersmith.mail.domain.MailSendResult;
 import java.util.Objects;
 
-/**
- * 1回の送信の試みの結果。送信の結果と、失敗したときの例外の型の名前（ログの exceptionType。BR6.2）だけを持つ。
- *
- * @param result 送信の結果
- * @param exceptionType 失敗の例外の型の名前（成功・例外の無い失敗のときは null）
- */
+/** 1回の送信の試みの結果。送信の結果と、失敗したときの例外の型の名前（ログの exceptionType。BR6.2）だけを持つ。 */
 public record SendAttempt(MailSendResult result, String exceptionType) {
 
     /** 必須の値を確かめる。 */

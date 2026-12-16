@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ホームの入口のカード 1 枚（Intent 261102-timezone-ui-polish の U5、functional-spec.md の D17・D21・D29）。
+// ホームの入口のカード 1 枚。
 // - react-router の Link の中に make-you-chic-ui の Card を置く。押せる範囲は Link（名前が読み上げられ、Tab で届き、Enter で押せる）。
 // - アイコンは飾りで読み上げから外す（aria-hidden）。名前は文字として描く（HTML として描かない）。
 import { Card, Icon } from 'make-you-chic-ui'

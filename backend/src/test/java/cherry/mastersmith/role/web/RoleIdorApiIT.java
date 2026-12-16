@@ -45,7 +45,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * ID の差し替え（IDOR）と 0 以下の ID（BR2.4・NFR1.10、AC1.1.12、計画の D-13）の結合テスト。存在しない・0・負のロールの ID を指した要求は
+ * ID の差し替え（IDOR）と 0 以下の IDの結合テスト。存在しない・0・負のロールの ID を指した要求は
  * 404 {@code ROLE_NOT_FOUND} で拒否され、ほかのロールの状態が変わらないことを、読み直して確かめる。変える操作の拒否は要求の ID のまま
  * 監査に FAILURE が残り、読み取りは残らない。
  */

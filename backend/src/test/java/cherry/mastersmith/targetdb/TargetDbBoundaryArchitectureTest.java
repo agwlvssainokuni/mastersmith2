@@ -29,7 +29,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * U1 の境界の構造の検査（NFR4.1・NFR4.6、BR1.1・BR1.6、unit-of-work.md の U1）。{@code AuditBoundaryArchitectureTest} と
+ * U1 の境界の構造の検査。{@code AuditBoundaryArchitectureTest} と
  * 同じ置き方で、U1 のパッケージの下に置く。
  */
 class TargetDbBoundaryArchitectureTest {

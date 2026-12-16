@@ -19,10 +19,6 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
-/**
- * ヘルスチェックの設定（{@code mastersmith.health.*}）。
- *
- * @param dbTimeout 内部DBの確認の制限時間（既定 2 秒）
- */
+/** ヘルスチェックの設定（{@code mastersmith.health.*}）。 */
 @ConfigurationProperties("mastersmith.health")
 public record HealthProperties(@DefaultValue("2s") Duration dbTimeout) {}

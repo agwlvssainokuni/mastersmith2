@@ -66,13 +66,7 @@ function group(id: string, label: { ja: string; en: string }, items: NavNode[]):
   return { id, label, icon: 'menu', table: null, navigable: false, items, tableKind: null }
 }
 
-/**
- * 末端までの1本の枝（1段目〜4段目のまとまりと5段目の末端）。各段のまとまりに、filler 件の移れる項目を足す。
- *
- * @param base 1段目の位置の番号
- * @param filler 各段のまとまりに足す移れる項目の数
- * @returns 1段目のまとまりと、作った項目の数
- */
+/** 末端までの1本の枝（1段目〜4段目のまとまりと5段目の末端）。各段のまとまりに、filler 件の移れる項目を足す。 */
 function chain(base: number, filler: number): { node: NavNode; count: number } {
   let count = 0
   const build = (path: string, depth: number): NavNode => {
@@ -119,11 +113,7 @@ export function inspectionTree(): NavigationResponse {
   return { items, emptyReason: null }
 }
 
-/**
- * 目安の木（100 項目・深さ 1）。marker があれば最後に印の項目を足す（切り替えの後の木の見分け）。
- *
- * @param marker 印の項目を足すか
- */
+/** 目安の木（100 項目・深さ 1）。marker があれば最後に印の項目を足す（切り替えの後の木の見分け）。 */
 export function typicalTree(marker: boolean): NavigationResponse {
   const items: NavNode[] = []
   for (let index = 0; index < 100; index += 1) {
@@ -138,11 +128,7 @@ export function typicalTree(marker: boolean): NavigationResponse {
 /** 目安の木の印の項目の id */
 export const TYPICAL_MARKER_ID = '100'
 
-/**
- * 悪い側の木（1,000 項目・深さ 5・40 文字の名前・末端までの1本の枝）。marker があれば最後に印の項目を足す。
- *
- * @param marker 印の項目を足すか
- */
+/** 悪い側の木（1,000 項目・深さ 5・40 文字の名前・末端までの1本の枝）。marker があれば最後に印の項目を足す。 */
 export function worstTree(marker: boolean): NavigationResponse {
   const { node, count } = chain(0, 20)
   const items: NavNode[] = [node]

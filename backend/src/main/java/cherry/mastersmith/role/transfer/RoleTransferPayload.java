@@ -18,44 +18,28 @@ package cherry.mastersmith.role.transfer;
 import java.util.Objects;
 
 /**
- * 確かめ・適用で受けた権限の YAML の本文のバイト列（NFR1.9）。読み込みの部品にはバイト列のまま渡し、文字列にしない。
+ * 確かめ・適用で受けた権限の YAML の本文のバイト列。読み込みの部品にはバイト列のまま渡し、文字列にしない。
  */
 public final class RoleTransferPayload {
 
     private final byte[] bytes;
 
-    /**
-     * 作る。
-     *
-     * @param bytes 本文のバイト列（写して持つ）
-     */
+    /** 作る。 */
     public RoleTransferPayload(byte[] bytes) {
         this.bytes = Objects.requireNonNull(bytes, "bytes").clone();
     }
 
-    /**
-     * 本文のバイト列を返す（写しを返す）。
-     *
-     * @return 本文のバイト列
-     */
+    /** 本文のバイト列を返す（写しを返す）。 */
     public byte[] bytes() {
         return bytes.clone();
     }
 
-    /**
-     * 本文のバイト数を返す。
-     *
-     * @return バイト数
-     */
+    /** 本文のバイト数を返す。 */
     public int size() {
         return bytes.length;
     }
 
-    /**
-     * 本文の SHA-256 の 16 進数の小文字を返す（監査の detail の {@code fileSha256}。BR11.7）。
-     *
-     * @return SHA-256 の 16 進数の小文字 64 文字
-     */
+    /** 本文の SHA-256 の 16 進数の小文字を返す（監査の detail の {@code fileSha256}。BR11.7）。 */
     public String sha256() {
         return TransferFingerprint.sha256Hex(bytes);
     }

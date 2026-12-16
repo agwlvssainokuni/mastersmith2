@@ -110,7 +110,7 @@ function fractionKey(fraction: string): string {
 }
 
 /**
- * 2つの時点を、時点として比べる（BR1.15）。a が前なら負、同じなら 0、後なら正。端は含む。
+ * 2つの時点を、時点として比べる。a が前なら負、同じなら 0、後なら正。端は含む。
  * 読めない側があれば unreadable と、どちら側かを返す。
  */
 export function compareInstants(a: unknown, b: unknown): CompareResult {

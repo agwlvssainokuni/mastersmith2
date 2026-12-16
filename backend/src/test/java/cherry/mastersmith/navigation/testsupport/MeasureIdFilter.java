@@ -34,11 +34,7 @@ public final class MeasureIdFilter extends OncePerRequestFilter {
 
     private final ConnectionCountingDataSource counter;
 
-    /**
-     * 作る。
-     *
-     * @param counter 接続の数えの包み
-     */
+    /** 作る。 */
     public MeasureIdFilter(ConnectionCountingDataSource counter) {
         this.counter = counter;
     }

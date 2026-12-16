@@ -391,7 +391,7 @@ export function describeNamedAdminListPage<
 }
 
 /**
- * 英語の表示のテスト（Intent 261004-role-menu の U6 の D28、NFR4.3）。en で一覧・ページ送り・メニュー・削除の確かめ・
+ * 英語の表示のテスト。en で一覧・ページ送り・メニュー・削除の確かめ・
  * 使用中の知らせ・名前の Modal の文言がすべて英語で、make-you-chic-ui の部品の日本語の既定（Table の「前へ」・Modal の
  * 「閉じる」など）が出ない（名前は訳さない）。呼ぶ側の describe の中で呼ぶ。
  */
@@ -449,7 +449,7 @@ interface ForbiddenListRow<A> {
 }
 
 /**
- * 一覧の画面の 403 の表（Intent 261004-role-menu の U6 の D2、NFR1.1）。一覧の読み込みと作成・名前の変更・削除の API が
+ * 一覧の画面の 403 の表。一覧の読み込みと作成・名前の変更・削除の API が
  * 403 ACCESS_DENIED を返すと、useAdminForbidden に要求の道を添えて1回渡し、画面は独自の文言を出さない。recordedPaths は、
  * 呼ぶ側のテストのファイルが useAdminForbidden を包んで記録した道（vi.mock はファイルごとのため、呼ぶ側に置く）。
  * 呼ぶ側の describe の中で呼ぶ。

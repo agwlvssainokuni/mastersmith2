@@ -30,11 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 @ConditionalOnBooleanProperty("mastersmith.test-fixture.api-access-samples")
 public class AuthenticatedOutsideApiSample {
 
-    /**
-     * {@code /other} の AUTHENTICATED の口。
-     *
-     * @return 文字
-     */
+    /** {@code /other} の AUTHENTICATED の口。 */
     @ApiAccess(ApiAccessLevel.AUTHENTICATED)
     @GetMapping("/other")
     public String authenticatedOutsideApi() {

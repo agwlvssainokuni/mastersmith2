@@ -33,7 +33,7 @@ import org.slf4j.Logger;
  * </ol>
  *
  * <p>制約の名前は、Hibernate の {@link ConstraintViolationException#getConstraintName()} と、連なりの {@link SQLException} の文から
- * 探す。文には行の値（名前・ID）が入るため、このクラスの中で照らすだけで、ログ・例外・戻り値に載せない（BR9.3）。
+ * 探す。文には行の値（名前・ID）が入るため、このクラスの中で照らすだけで、ログ・例外・戻り値に載せない。
  */
 public final class StoreFailureClassifier {
 
@@ -72,12 +72,7 @@ public final class StoreFailureClassifier {
 
     private StoreFailureClassifier() {}
 
-    /**
-     * 例外を区分する。
-     *
-     * @param failure 例外
-     * @return 区分
-     */
+    /** 例外を区分する。 */
     public static Kind classify(Throwable failure) {
         if (RowLockFailures.isLockFailure(failure)) {
             return Kind.LOCK_TIMEOUT;
@@ -102,11 +97,6 @@ public final class StoreFailureClassifier {
      * 例外を結果の型に変える。上限切れは WARN（排他の種類と例外のクラスの名前だけ）を1回出してから {@link StoreOutcome.Busy} を返し、
      * 想定外はクラスの名前だけを持つ例外に包み直して投げる。
      *
-     * @param <T> 結果の値の型
-     * @param failure 例外
-     * @param lockKind 上限切れのときの排他の種類
-     * @param logger WARN を出す先
-     * @return 結果
      * @throws GroupStoreUnexpectedException 想定外のとき
      */
     public static <T> StoreOutcome<T> toOutcome(Throwable failure, String lockKind, Logger logger) {

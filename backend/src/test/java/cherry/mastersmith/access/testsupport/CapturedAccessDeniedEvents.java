@@ -28,7 +28,7 @@ import org.springframework.context.event.EventListener;
  * <p>受け取るのは U3 の出来事だけにする（枠組みの出来事まで受けると、テストの下ごしらえの出来事にも当たってしまうため）。
  *
  * <p>{@link #failOnNextEvents()} を呼ぶと、以降の受け取りで例外を投げる。これで「受け取り側の失敗で 401／403 の応答が変わら
- * ない」ことを確かめる（BR3.5、NFR10.1）。
+ * ない」ことを確かめる。
  */
 public class CapturedAccessDeniedEvents {
 
@@ -36,11 +36,7 @@ public class CapturedAccessDeniedEvents {
 
     private final AtomicBoolean failing = new AtomicBoolean(false);
 
-    /**
-     * 出来事を記録する。失敗の役にしているときは、記録した後に例外を投げる。
-     *
-     * @param event 出来事
-     */
+    /** 出来事を記録する。失敗の役にしているときは、記録した後に例外を投げる。 */
     @EventListener
     public void onAccessDenied(AdminAccessDeniedEvent event) {
         events.add(event);
@@ -49,13 +45,7 @@ public class CapturedAccessDeniedEvents {
         }
     }
 
-    /**
-     * 指定した型の出来事を、知らされた順に返す。
-     *
-     * @param <T> 出来事の型
-     * @param type 出来事の型
-     * @return 出来事の一覧
-     */
+    /** 指定した型の出来事を、知らされた順に返す。 */
     public <T> List<T> ofType(Class<T> type) {
         return events.stream().filter(type::isInstance).map(type::cast).toList();
     }

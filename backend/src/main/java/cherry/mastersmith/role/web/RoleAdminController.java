@@ -47,18 +47,18 @@ import org.springframework.web.bind.annotation.RestController;
  * （{@link ApiAccessLevel#ADMIN}、既存の {@code /api/admin/**} の決まり。BR2.1・NFR1.1〜NFR1.3）。
  *
  * <ul>
- *   <li>{@code GET /api/admin/roles?page=}: 200 と1ページ（BR3.4・BR3.5）
- *   <li>{@code POST /api/admin/roles}: 201 と作ったロール（BR3.1）
- *   <li>{@code GET /api/admin/roles/{roleId}}: 200 とロール（BR3.7）
+ *   <li>{@code GET /api/admin/roles?page=}: 200 と1ページ
+ *   <li>{@code POST /api/admin/roles}: 201 と作ったロール
+ *   <li>{@code GET /api/admin/roles/{roleId}}: 200 とロール
  *   <li>{@code PUT /api/admin/roles/{roleId}}: 204（名前の変更。BR1.4・BR1.5・BR3.6）
- *   <li>{@code DELETE /api/admin/roles/{roleId}}: 204（BR3.2・BR3.3）
+ *   <li>{@code DELETE /api/admin/roles/{roleId}}: 204
  * </ul>
  *
  * <p>業務処理の結果の型を場合を尽くす {@code switch} で応答か業務エラーにし、エラーの応答は共通の変換（{@code @RestControllerAdvice} の
- * 1か所）で作る（BR13.1）: 400 {@code VALIDATION_FAILED}（名前の誤りは {@code fieldErrors}、page の誤りは項目なし）、404
+ * 1か所）で作る: 400 {@code VALIDATION_FAILED}（名前の誤りは {@code fieldErrors}、page の誤りは項目なし）、404
  * {@code ROLE_NOT_FOUND}、409 {@code ROLE_NAME_DUPLICATE}・{@code ROLE_IN_USE}（{@code assignedUsers}・{@code assignedGroups} を
  * 載せる）・{@code ROLE_NO_CHANGE}・{@code ROLE_BUSY}。道の ID が整数でないときは既存の型の誤りの扱いで 400、0 以下は存在しない ID
- * として 404（計画の D-13）。要求の本文は決めた項目だけの DTO で受ける（BR2.3）。
+ * として 404（計画の D-13）。要求の本文は決めた項目だけの DTO で受ける。
  */
 @RestController
 @ApiAccess(ApiAccessLevel.ADMIN)
@@ -78,23 +78,13 @@ public class RoleAdminController {
 
     private final RequestContextResolver context;
 
-    /**
-     * 作る。
-     *
-     * @param service ロールの管理の業務処理
-     * @param context 要求の文脈の読み取り
-     */
+    /** 作る。 */
     public RoleAdminController(RoleAdminService service, RequestContextResolver context) {
         this.service = service;
         this.context = context;
     }
 
-    /**
-     * ロールの一覧を読む（BR3.4・BR3.5）。
-     *
-     * @param page ページ（無ければ 1）
-     * @return 1ページ
-     */
+    /** ロールの一覧を読む（BR3.4・BR3.5）。 */
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public RolePageResponse list(@RequestParam(name = "page", required = false) String page) {
         return switch (service.list(page)) {
@@ -103,13 +93,7 @@ public class RoleAdminController {
         };
     }
 
-    /**
-     * ロールを作る（BR1.1〜BR1.4・BR3.1）。
-     *
-     * @param body 名前
-     * @param request 要求
-     * @return 201 と作ったロール
-     */
+    /** ロールを作る（BR1.1〜BR1.4・BR3.1）。 */
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<RoleResponse> create(@RequestBody RoleNameRequest body, HttpServletRequest request) {
         long actor = context.currentUserId();
@@ -123,12 +107,7 @@ public class RoleAdminController {
         };
     }
 
-    /**
-     * ロール1件を読む（BR3.7）。
-     *
-     * @param roleId ロールの ID
-     * @return ロール
-     */
+    /** ロール1件を読む（BR3.7）。 */
     @GetMapping(path = "/{roleId}", produces = MediaType.APPLICATION_JSON_VALUE)
     public RoleResponse detail(@PathVariable("roleId") long roleId) {
         return switch (service.detail(roleId)) {
@@ -137,14 +116,7 @@ public class RoleAdminController {
         };
     }
 
-    /**
-     * ロールの名前を変える（BR1.4・BR1.5・BR3.6）。
-     *
-     * @param roleId ロールの ID
-     * @param body 名前
-     * @param request 要求
-     * @return 204
-     */
+    /** ロールの名前を変える（BR1.4・BR1.5・BR3.6）。 */
     @PutMapping(path = "/{roleId}", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> rename(
             @PathVariable("roleId") long roleId, @RequestBody RoleNameRequest body, HttpServletRequest request) {
@@ -152,25 +124,14 @@ public class RoleAdminController {
         return respond(service.rename(actor, context.origin(request), roleId, body.name()));
     }
 
-    /**
-     * ロールを消す（BR3.2・BR3.3）。
-     *
-     * @param roleId ロールの ID
-     * @param request 要求
-     * @return 204
-     */
+    /** ロールを消す（BR3.2・BR3.3）。 */
     @DeleteMapping(path = "/{roleId}")
     public ResponseEntity<Void> delete(@PathVariable("roleId") long roleId, HttpServletRequest request) {
         long actor = context.currentUserId();
         return respond(service.delete(actor, context.origin(request), roleId));
     }
 
-    /**
-     * 変える操作の結果を応答か業務エラーにする（BR13.1・BR3.2・BR8.3）。権限の保存と消す操作でも使う。
-     *
-     * @param result 結果
-     * @return 204
-     */
+    /** 変える操作の結果を応答か業務エラーにする（BR13.1・BR3.2・BR8.3）。権限の保存と消す操作でも使う。 */
     static ResponseEntity<Void> respond(RoleChangeResult result) {
         return switch (result) {
             case RoleChangeResult.Done _ -> ResponseEntity.noContent().build();

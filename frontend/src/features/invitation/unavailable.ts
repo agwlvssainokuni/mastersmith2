@@ -43,11 +43,7 @@ export function knownReasons(reasons: readonly unknown[]): UnavailableReason[] {
   return result
 }
 
-/**
- * 理由の一覧から警告の文の形を決める。
- *
- * @param reasons 応答の unavailableReasons（知らない値を含みうる）
- */
+/** 理由の一覧から警告の文の形を決める。 */
 export function unavailableNotice(reasons: readonly unknown[]): UnavailableNotice {
   const known = knownReasons(reasons)
   if (known.length === 0) {

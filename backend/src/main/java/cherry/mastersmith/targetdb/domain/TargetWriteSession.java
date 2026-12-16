@@ -25,11 +25,6 @@ import java.util.Objects;
  *
  * <p>貸し出しの処理が戻ったら使えない。保存しない・戻り値にしない・口の外へ持ち出さない。接続を閉じ、確定・巻き戻しをするのは貸した口
  * だけで、文を作るのは {@code businessdata.repository} の {@code RowSqlExecutor} だけ。
- *
- * @param product DB の種類
- * @param connection 貸している書き込みの接続
- * @param queryTimeoutSeconds 書き込みの文1回の待ちの上限（秒。1 以上）
- * @param savepoints セーブポイントの操作の口
  */
 public record TargetWriteSession(
         DatabaseProduct product, Connection connection, int queryTimeoutSeconds, SavepointMarker savepoints) {

@@ -19,12 +19,7 @@ import cherry.mastersmith.dsl.service.YamlPositions;
 import java.util.Objects;
 import tools.jackson.databind.JsonNode;
 
-/**
- * 上限つきの読み込み（{@code SafeYamlReader}）で読めた権限の YAML の木と、位置を引く口（NFR1.9）。中身の検証の前の形。
- *
- * @param tree JSON の木（空の文書は null の節）
- * @param positions 位置を引く口
- */
+/** 上限つきの読み込み（{@code SafeYamlReader}）で読めた権限の YAML の木と、位置を引く口（NFR1.9）。中身の検証の前の形。 */
 public record RoleTransferTree(JsonNode tree, YamlPositions positions) {
 
     /** 両方が必須であることを確かめる。 */

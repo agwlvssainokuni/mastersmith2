@@ -17,12 +17,7 @@ package cherry.mastersmith.user.domain;
 
 import java.util.Objects;
 
-/**
- * 入力の誤りの1件（項目の名前と理由。{@code nfr-design/security-design.md} 3節）。入れた値は持たない（NFR2.3）。
- *
- * @param field 要求の項目の名前（契約の項目名そのまま。例: {@code displayName}）
- * @param reason 理由
- */
+/** 入力の誤りの1件（項目の名前と理由。{@code nfr-design/security-design.md} 3節）。入れた値は持たない（NFR2.3）。 */
 public record FieldError(String field, FieldErrorReason reason) {
 
     /** 値が null でないことを確かめる。 */

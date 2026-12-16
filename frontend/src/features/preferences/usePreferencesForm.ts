@@ -20,10 +20,10 @@
 //   答えで状態を移す。副作用の中で同期に状態を変えない（StrictMode の二重の実行でも使う答えは1つ）。
 // - 読み込みの成功で、読んだ値が当たっている値と違えば applyUserPreferences でそろえる（D2。知らせない）。
 // - テーマ・文字の大きさを選ぶとフォームの2つで setPreview（D4）。言語・氏名は値だけを変える。送信中の変更は受け付けない。
-// - 保存は送信中の印（useRef）で二重の送信を防ぐ（NFR6.5）。200 で applyUserPreferences と今の設定の置き換え、次の描画で
+// - 保存は送信中の印（useRef）で二重の送信を防ぐ。200 で applyUserPreferences と今の設定の置き換え、次の描画で
 //   その描画の文言の Toast（D12）。400 VALIDATION_FAILED は項目ごとの誤り、ほかは画面の知らせ（値と見せ方は残す）。
 // - 部品が外れるとき clearPreview（D6）。外れた後の保存の 200 は applyUserPreferences だけを行い、失敗は捨てる（W6 の3）。
-// - 誤りと知らせは文言の鍵で持つ。氏名・応答の値を console・ブラウザの保存・URL に出さない（NFR2.1）。
+// - 誤りと知らせは文言の鍵で持つ。氏名・応答の値を console・ブラウザの保存・URL に出さない。
 import { useToast } from 'make-you-chic-ui'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useDisplaySettings } from '../../app/display-settings/DisplaySettingsProvider'

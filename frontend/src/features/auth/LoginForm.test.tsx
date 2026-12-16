@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ログインのフォームのテスト（BR8.2、BR8.8、NFR4.3、NFR8.1）。
+// ログインのフォームのテスト。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'

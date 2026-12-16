@@ -16,7 +16,7 @@
 package cherry.mastersmith.useradmin.domain;
 
 /**
- * 状態を変える5つの管理の操作の区分（Intent 260930-user-admin の U3、BR2.1・BR2.2・BR6.1）。拒否の判定と監査の種類の鍵。
+ * 状態を変える5つの管理の操作の区分。拒否の判定と監査の種類の鍵。
  */
 public enum AdminOperation {
     /** 管理者の印を付ける（POST /api/admin/users/{userId}/grant-admin）。 */

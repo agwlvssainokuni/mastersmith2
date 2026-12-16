@@ -113,14 +113,7 @@ function formatInstantCell(
   }
 }
 
-/**
- * セルの値を書式にする。
- *
- * @param column カラムの型と書式
- * @param value 値（無い・null は NULL）
- * @param texts 決まった文
- * @param timeZone 表示のタイムゾーンの状態（時点を表す型の書式に使う。必ず明示に渡す）
- */
+/** セルの値を書式にする。 */
 export function formatCell(
   column: FormatColumn,
   value: CellValue | undefined,

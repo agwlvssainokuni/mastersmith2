@@ -15,14 +15,7 @@
  */
 package cherry.mastersmith.dsl.domain;
 
-/**
- * 検索条件（値）。
- *
- * @param enabled 検索条件に出すなら true
- * @param operator 演算子（{@code enabled} が true のとき必須。無ければ null）
- * @param defaultValue 既定の値（DSL の {@code default}。無ければ null）
- * @param collapsed 折りたたんだ欄に置くなら true
- */
+/** 検索条件（値）。 */
 public record SearchSetting(boolean enabled, SearchOperator operator, String defaultValue, boolean collapsed) {
 
     /** 検索条件に出すときは演算子があることを確かめる。 */

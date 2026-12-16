@@ -28,9 +28,6 @@ import java.util.Optional;
  * 文の上限を絞った session を作る。空なら文を流さず {@link ReferenceReadFailure#ofBudgetExceeded()} の失敗にする。
  *
  * <p>時計は注入したもの（{@code team.md}）。{@code targetdb.config} を読まず、文1回の上限は渡された session から取る。
- *
- * @param clock 時計
- * @param deadline 締め切りの時点
  */
 public record ReferenceReadDeadline(Clock clock, Instant deadline) {
 
@@ -43,13 +40,7 @@ public record ReferenceReadDeadline(Clock clock, Instant deadline) {
         Objects.requireNonNull(deadline, "deadline は必須です");
     }
 
-    /**
-     * 今の時点から全体の上限だけ先を締め切りにする。
-     *
-     * @param clock 時計
-     * @param total 全体の上限（{@code TargetReadAccess.referenceReadTotal()}。点検で 1 秒以上と決まっている）
-     * @return 締め切り
-     */
+    /** 今の時点から全体の上限だけ先を締め切りにする。 */
     public static ReferenceReadDeadline start(Clock clock, Duration total) {
         Objects.requireNonNull(clock, "clock は必須です");
         Objects.requireNonNull(total, "total は必須です");
@@ -59,9 +50,6 @@ public record ReferenceReadDeadline(Clock clock, Instant deadline) {
     /**
      * 次の文の上限を残りの時間で絞った session を作る。残りを秒に切り上げ（1.2 秒は 2 秒）、session の上限と小さい方を上限にする。
      * 同じ DB の種類・接続・壊れた印（同じ {@code AtomicBoolean}）を持つため、絞った session で立てた印は元の session にも見える。
-     *
-     * @param session 借りた session（上限は REFERENCE の目的の上限）
-     * @return 絞った session（残りが {@link #MIN_REMAINING} 未満なら空）
      */
     public Optional<TargetReadSession> narrow(TargetReadSession session) {
         Objects.requireNonNull(session, "session は必須です");

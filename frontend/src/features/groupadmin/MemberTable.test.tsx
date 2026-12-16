@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S6 のメンバーの表のテスト（Intent 261004-role-menu の U6 の D21、AC2.1.9）。列・利用停止の印・外すの名前・送信中の
+// S6 のメンバーの表のテスト。列・利用停止の印・外すの名前・送信中の
 // 押せない形・空のとき・記号の氏名が文字のまま出ることを確かめる。
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

@@ -27,7 +27,7 @@ import java.util.List;
 
 /**
  * MySQL・MariaDB の一般ログ（{@code general_log}。出力先は表）を使い、あるアカウントが対象DB に届けた文を、時刻の印の後から順に読む
- * テストだけの道具（Intent 261025-deps-perf-carryover の FR3.7 R-05）。
+ * テストだけの道具。
  *
  * <p>{@link StallingRelay} は暗号化された通信（MySQL・MariaDB の既定の TLS）では文の文字が見えず、止める段を「大きなまとまりの何番目」で
  * 指すしかない。まとまりの分け方はドライバーの版で変わるため、止めた後に、対象DB に届いた文を読んで止まった段が想定どおりかを確かめる
@@ -46,11 +46,7 @@ public final class StatementLog implements AutoCloseable {
     /** 有効にする前の {@code general_log}（{@code 0} か {@code 1}）。 */
     private final String originalGeneralLog;
 
-    /**
-     * 一般ログを表に出す設定で有効にする。
-     *
-     * @param database テストの DB（MySQL・MariaDB。起動済み）
-     */
+    /** 一般ログを表に出す設定で有効にする。 */
     public StatementLog(TargetDbTestDatabase database) {
         this.database = database;
         this.originalLogOutput = database.queryForString("SELECT @@GLOBAL.log_output");
@@ -61,11 +57,7 @@ public final class StatementLog implements AutoCloseable {
         database.execute("SET GLOBAL log_output = 'TABLE'", "SET GLOBAL general_log = 'ON'");
     }
 
-    /**
-     * 対象DB の今の時刻を、後で読む範囲の始まりの印として返す。
-     *
-     * @return 印（対象DB の時刻の文字）
-     */
+    /** 対象DB の今の時刻を、後で読む範囲の始まりの印として返す。 */
     public String mark() {
         try (Connection connection = database.admin();
                 Statement statement = connection.createStatement();
@@ -77,13 +69,7 @@ public final class StatementLog implements AutoCloseable {
         }
     }
 
-    /**
-     * 印の後に、指定のアカウントが対象DB に届けた文（問い合わせ）を古い順に返す。取り消し（{@code KILL ...}）は含めない。
-     *
-     * @param mark {@link #mark()} の印
-     * @param user アカウントの名前
-     * @return 文
-     */
+    /** 印の後に、指定のアカウントが対象DB に届けた文（問い合わせ）を古い順に返す。取り消し（{@code KILL ...}）は含めない。 */
     public List<String> queriesSince(String mark, String user) {
         String sql = "SELECT CAST(argument AS CHAR) FROM mysql.general_log"
                 + " WHERE event_time >= CAST(? AS DATETIME(6)) AND command_type = 'Query' AND user_host LIKE ?"

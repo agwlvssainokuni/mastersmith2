@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// ログイン状態を得て、画面の部品へ渡す（ST2、BR7.3）。骨組みはログイン状態を自分で持たず、提供元（U2）の値に従う。
+// ログイン状態を得て、画面の部品へ渡す（ST2、BR7.3）。骨組みはログイン状態を自分で持たず、提供元の値に従う。
 // あわせて、提供元のログアウトの手続きを別の文脈で渡し、機能が useLogout からだけログアウトできるようにする（BR3.1・BR3.2。
 // 機能どうしの直接の import をしないため）。
 // ログイン⇄未ログインの切り替わりのたびに、ログインの範囲の知らせ（loginScope）を鳴らす（Intent 261016-business-data-views の
@@ -155,11 +155,11 @@ export function useLoginState(): LoginState {
 }
 
 /**
- * ログアウトする関数を返す（BR3.2、計画 D-7）。返す関数は、提供元の logout を呼べたら true、提供元またはその logout が
+ * ログアウトする関数を返す。返す関数は、提供元の logout を呼べたら true、提供元またはその logout が
  * 無ければ何もせずに false を返す。
  *
  * logout の失敗は外へ出さず true を返す（呼べたため）。画面の側のトークンの破棄は、ログインの機能（auth）の logout が
- * API の失敗でも必ず行う（BR3.2）。未ログインになったことは、ログイン状態の知らせで伝わる。
+ * API の失敗でも必ず行う。未ログインになったことは、ログイン状態の知らせで伝わる。
  */
 export function useLogout(): () => Promise<boolean> {
   const logout = useContext(LogoutContext)
@@ -170,7 +170,7 @@ export function useLogout(): () => Promise<boolean> {
     try {
       await logout()
     } catch {
-      // 失敗を外へ出さない（BR3.2）。画面の側の破棄は auth の logout が行う。
+      // 失敗を外へ出さない。画面の側の破棄は auth の logout が行う。
     }
     return true
   }, [logout])

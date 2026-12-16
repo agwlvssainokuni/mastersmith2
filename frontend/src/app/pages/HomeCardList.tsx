@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ホームのカードの並び（Intent 261102-timezone-ui-polish の U5、functional-spec.md の D21）。
+// ホームのカードの並び。
 // 番号なしのリスト（ul・li）で、見出し（h2）と aria-labelledby で結ぶ。
 import { HomeCard } from './HomeCard'
 import type { HomeCardModel } from './homeCards'

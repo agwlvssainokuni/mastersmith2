@@ -27,12 +27,7 @@ public enum BusinessDataAuditResult {
     /** 確定の段の時間切れで、確定したか分からない（{@link BusinessDataAuditReason#BUSINESS_TARGET_DB_TIMEOUT} だけ）。 */
     UNKNOWN;
 
-    /**
-     * 監査の理由の値から結果を決める（時間切れだけ {@link #UNKNOWN}。計画の D3: A）。
-     *
-     * @param reason 監査の理由の値
-     * @return 結果
-     */
+    /** 監査の理由の値から結果を決める（時間切れだけ {@link #UNKNOWN}。計画の D3: A）。 */
     public static BusinessDataAuditResult failureOf(BusinessDataAuditReason reason) {
         return reason == BusinessDataAuditReason.BUSINESS_TARGET_DB_TIMEOUT ? UNKNOWN : FAILURE;
     }

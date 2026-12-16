@@ -27,22 +27,12 @@ import org.springframework.stereotype.Service;
 @ConditionalOnBooleanProperty("mastersmith.test-fixture.trace-target")
 public class TraceTargetService {
 
-    /**
-     * あいさつの文を返す。
-     *
-     * @param name 名前
-     * @return あいさつの文
-     */
+    /** あいさつの文を返す。 */
     public String greet(String name) {
         return "こんにちは、" + name;
     }
 
-    /**
-     * 例外を起こす。
-     *
-     * @param reason 例外のメッセージ
-     * @return 返らない
-     */
+    /** 例外を起こす。 */
     public String fail(String reason) {
         throw new IllegalStateException(reason);
     }

@@ -426,7 +426,7 @@ class UserAccountServiceTest {
         assertThat(missing).isEqualTo(new ProfileUpdateResult.NotFound());
     }
 
-    // --- B4: 排他の口・印の書き換え（Intent 260930-user-admin の U3、契約 C8、BR3.1・BR3.3・BR4.1・BR4.2）
+    // --- B4: 排他の口・印の書き換え
 
     private static UserAdminSummary adminRow(long id, boolean admin, boolean suspended) {
         return new UserAdminSummary(id, "row" + id + "@example.com", "行 " + id, Language.JA, admin, suspended, NOW);
@@ -545,7 +545,7 @@ class UserAccountServiceTest {
         assertThat(newHash.getValue().value()).isEqualTo(RESCUE_NEW_HASH);
         assertThat(event.getValue())
                 .isEqualTo(new InitialAdminRescuedEvent(21L, EnumSet.allOf(InitialAdminRescueCondition.class), NOW));
-        // 照合は1回だけ（NFR3）。
+        // 照合は1回だけ。
         verify(encoder, times(1)).matches(anyString(), anyString());
     }
 

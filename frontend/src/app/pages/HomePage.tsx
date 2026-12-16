@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// ホーム（ログイン後の最初の画面）（BR7.9）。見出しと短い説明に加え、業務のメニューの状態で案内を出す
+// ホーム（ログイン後の最初の画面）。見出しと短い説明に加え、業務のメニューの状態で案内を出す
 // （Intent 261004-role-menu の U7 の D19・D26、W4.1、計画 12節 D-6）。
 // - 読み込み中・idle は出さない。NOT_CONFIGURED・NOTHING_VISIBLE（作業ロールの有無で文を分ける）・読み込みの失敗の
 //   案内は make-you-chic-ui の Alert（info、role="status"）。失敗のときは［もう一度］で業務のメニューと作業ロールを読み直す。

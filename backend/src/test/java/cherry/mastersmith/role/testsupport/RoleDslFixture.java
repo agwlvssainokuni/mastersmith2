@@ -54,12 +54,7 @@ public final class RoleDslFixture {
 
     private RoleDslFixture() {}
 
-    /**
-     * カラムの定義を作る（表示名は日本語と英語で名前を含む）。
-     *
-     * @param name 名前
-     * @return カラム
-     */
+    /** カラムの定義を作る（表示名は日本語と英語で名前を含む）。 */
     public static DslColumn column(String name) {
         return new DslColumn(
                 name,
@@ -73,13 +68,7 @@ public final class RoleDslFixture {
                 null);
     }
 
-    /**
-     * テーブルの定義を作る。
-     *
-     * @param name 名前
-     * @param columnNames カラムの名前（1つ以上、この順）
-     * @return テーブル
-     */
+    /** テーブルの定義を作る。 */
     public static DslTable table(String name, String... columnNames) {
         Map<String, DslColumn> columns = new LinkedHashMap<>();
         for (String columnName : columnNames) {
@@ -94,13 +83,7 @@ public final class RoleDslFixture {
                 columns);
     }
 
-    /**
-     * スキーマの定義を作る。
-     *
-     * @param name 名前
-     * @param tables テーブル（この順）
-     * @return スキーマ
-     */
+    /** スキーマの定義を作る。 */
     public static DslSchema schema(String name, DslTable... tables) {
         Map<String, DslTable> map = new LinkedHashMap<>();
         for (DslTable table : tables) {
@@ -109,53 +92,31 @@ public final class RoleDslFixture {
         return new DslSchema(name, new DisplayName("スキーマ " + name, "Schema " + name), map);
     }
 
-    /**
-     * スキーマからモデルを作る。
-     *
-     * @param schemas スキーマ（この順）
-     * @return モデル
-     */
+    /** スキーマからモデルを作る。 */
     public static DslModel model(DslSchema... schemas) {
         return new DslModel(HASH, 2, List.of(schemas), List.of());
     }
 
-    /**
-     * 小さな DSL のモデルを返す。
-     *
-     * @return モデル
-     */
+    /** 小さな DSL のモデルを返す。 */
     public static DslModel sample() {
         return model(
                 schema("SALES", table("ORDER_LINE", "ORDER_NO", "UNIT_PRICE", "QTY"), table("ORDER_HEAD", "ID")),
                 schema("HR", table("EMPLOYEE", "ID", "NAME")));
     }
 
-    /**
-     * 名前に記号を含む DSL のモデルを返す（小さな DSL のスキーマも持つ）。
-     *
-     * @return モデル
-     */
+    /** 名前に記号を含む DSL のモデルを返す（小さな DSL のスキーマも持つ）。 */
     public static DslModel withSymbols() {
         return model(
                 schema("SALES", table("ORDER_LINE", "ORDER_NO", "UNIT_PRICE", "QTY"), table("ORDER_HEAD", "ID")),
                 schema(SYMBOL_SCHEMA, table(SYMBOL_TABLE, SYMBOL_COLUMNS.toArray(String[]::new))));
     }
 
-    /**
-     * モデルを適用中にする。
-     *
-     * @param holder 適用中のモデルの差し替えの口
-     * @param model モデル
-     */
+    /** モデルを適用中にする。 */
     public static void install(ActiveDslModelHolder holder, DslModel model) {
         holder.replace(model);
     }
 
-    /**
-     * 適用中の DSL を外す（適用済みの DSL が無い状態にする）。
-     *
-     * @param holder 適用中のモデルの差し替えの口
-     */
+    /** 適用中の DSL を外す（適用済みの DSL が無い状態にする）。 */
     public static void remove(ActiveDslModelHolder holder) {
         holder.replace(null);
     }

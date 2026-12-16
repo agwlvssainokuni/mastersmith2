@@ -67,12 +67,7 @@ class H2DefragOnCloseTest {
     @TempDir
     Path tempDir;
 
-    /**
-     * 閉じた後と、開き直して閉じた後のファイルの大きさ。
-     *
-     * @param closed 行を足しては消すことを繰り返して閉じた後の大きさ
-     * @param reopened もう一度開いて閉じた後の大きさ（起動し直しに当たる）
-     */
+    /** 閉じた後と、開き直して閉じた後のファイルの大きさ。 */
     private record Sizes(long closed, long reopened) {}
 
     private Sizes addAndPruneHistory(String name, String settings) throws SQLException, IOException {

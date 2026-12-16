@@ -23,39 +23,25 @@ import java.util.Optional;
  * 位置の対応表（ADR-008）。場所（JSON Pointer の形）から、YAML の行・列を引く。
  *
  * <p>対応表の項目は、その項目のキーの位置を持つ（値の位置ではない）。並びの要素はその要素が始まる位置、文書の根は文書が始まる
- * 位置を持つ。別名で参照した値の中は、参照を書いた場所の位置を持つ（BR4.2）。
+ * 位置を持つ。別名で参照した値の中は、参照を書いた場所の位置を持つ。
  */
 public final class PositionMap {
 
     private final Map<String, YamlPosition> positions = new HashMap<>();
 
-    /**
-     * 場所の位置を記録する（すでにあれば変えない）。
-     *
-     * @param pointer 場所
-     * @param position 位置（null なら記録しない）
-     */
+    /** 場所の位置を記録する（すでにあれば変えない）。 */
     void put(String pointer, YamlPosition position) {
         if (position != null) {
             positions.putIfAbsent(pointer, position);
         }
     }
 
-    /**
-     * 場所の位置を引く。
-     *
-     * @param pointer 場所（JSON Pointer の形）
-     * @return 位置（記録が無ければ空）
-     */
+    /** 場所の位置を引く。 */
     public Optional<YamlPosition> find(String pointer) {
         return Optional.ofNullable(positions.get(pointer));
     }
 
-    /**
-     * 記録した場所の数を返す。
-     *
-     * @return 場所の数
-     */
+    /** 記録した場所の数を返す。 */
     public int size() {
         return positions.size();
     }

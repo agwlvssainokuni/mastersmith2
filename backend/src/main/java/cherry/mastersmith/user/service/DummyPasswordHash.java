@@ -26,7 +26,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * ダミーのハッシュ（BR2.5）。起動時に、設定の cost で1つ作る。利用者がいない・パスワードが 72 バイトを超えるときの照合に使い、
+ * ダミーのハッシュ。起動時に、設定の cost で1つ作る。利用者がいない・パスワードが 72 バイトを超えるときの照合に使い、
  * 照合の時間をそろえる。
  *
  * <p>作ったときに照合1回の時間を測って INFO（{@code bcryptCost}・{@code elapsedMs}）で出し、100〜500 ミリ秒の外なら WARN で
@@ -49,24 +49,13 @@ public class DummyPasswordHash {
 
     private final String input;
 
-    /**
-     * ダミーのハッシュを作り、照合の時間を測る。
-     *
-     * @param encoder パスワードのハッシュの仕組み
-     * @param properties パスワードのハッシュの設定
-     */
+    /** ダミーのハッシュを作り、照合の時間を測る。 */
     @Autowired
     public DummyPasswordHash(PasswordEncoder encoder, PasswordProperties properties) {
         this(encoder, properties, System::nanoTime);
     }
 
-    /**
-     * 時間の測り方を指定して作る（テストで使う）。
-     *
-     * @param encoder パスワードのハッシュの仕組み
-     * @param properties パスワードのハッシュの設定
-     * @param nanoTime 経過時間の測り方
-     */
+    /** 時間の測り方を指定して作る（テストで使う）。 */
     DummyPasswordHash(PasswordEncoder encoder, PasswordProperties properties, LongSupplier nanoTime) {
         byte[] bytes = new byte[16];
         RANDOM.nextBytes(bytes);
@@ -88,20 +77,12 @@ public class DummyPasswordHash {
         }
     }
 
-    /**
-     * ダミーのハッシュを返す。
-     *
-     * @return ダミーのハッシュ
-     */
+    /** ダミーのハッシュを返す。 */
     public String hash() {
         return hash;
     }
 
-    /**
-     * 72 バイトを超えるパスワードの代わりに照合に渡す入力を返す（照合の仕組みに長すぎる入力を渡さないため）。
-     *
-     * @return 代わりの入力
-     */
+    /** 72 バイトを超えるパスワードの代わりに照合に渡す入力を返す（照合の仕組みに長すぎる入力を渡さないため）。 */
     public String substituteInput() {
         return input;
     }

@@ -29,8 +29,6 @@ import java.util.regex.Pattern;
  *
  * <p>暗号学的な乱数 32 バイト（256 ビット）を URL で使える Base64（埋め草なし、43 文字）にした文字列。内部DB には UTF-8 の SHA-256
  * （32 バイト）だけを保存する（既存のリフレッシュトークンと同じ作り方）。
- *
- * @param value トークンの文字列（43 文字、URL で使える Base64 の文字だけ）
  */
 public record InvitationToken(String value) {
 
@@ -49,12 +47,7 @@ public record InvitationToken(String value) {
         }
     }
 
-    /**
-     * 新しいトークンを作る。
-     *
-     * @param random 暗号学的に安全な乱数
-     * @return 新しいトークン
-     */
+    /** 新しいトークンを作る。 */
     public static InvitationToken generate(SecureRandom random) {
         Objects.requireNonNull(random, "random");
         byte[] bytes = new byte[RANDOM_BYTES];
@@ -62,12 +55,7 @@ public record InvitationToken(String value) {
         return new InvitationToken(Base64.getUrlEncoder().withoutPadding().encodeToString(bytes));
     }
 
-    /**
-     * 入力されたトークンの形を確かめる。DB を引かない（BR3.2）。
-     *
-     * @param raw 入力された値（null でもよい）
-     * @return 43 文字で URL で使える Base64 の文字だけならトークン（合わなければ空）
-     */
+    /** 入力されたトークンの形を確かめる。DB を引かない（BR3.2）。 */
     public static Optional<InvitationToken> parse(String raw) {
         return isWellFormed(raw) ? Optional.of(new InvitationToken(raw)) : Optional.empty();
     }
@@ -76,11 +64,7 @@ public record InvitationToken(String value) {
         return raw != null && FORMAT.matcher(raw).matches();
     }
 
-    /**
-     * トークンの UTF-8 の SHA-256 のハッシュを返す。内部DB にはこれだけを保存する。
-     *
-     * @return ハッシュ（32 バイト）
-     */
+    /** トークンの UTF-8 の SHA-256 のハッシュを返す。内部DB にはこれだけを保存する。 */
     public byte[] hash() {
         try {
             return MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));

@@ -32,7 +32,7 @@ export type RouteDecision =
   | { kind: 'NOT_FOUND' }
   /**
    * ログインしていて管理者でない利用者が ADMIN の画面を開いた。登録の画面と同じ形の木の中に、
-   * 画面の部品の代わりに権限が無いときの表示（S6）を出す（U4 の D6）。画面の部品は作らない
+   * 画面の部品の代わりに権限が無いときの表示（S6）を出す。画面の部品は作らない
    */
   | { kind: 'ADMIN_FORBIDDEN'; route: RouteRegistration }
 
@@ -46,13 +46,7 @@ export function allRoutes(registrations: readonly FeatureRegistration[]): RouteR
   return registrations.flatMap((registration) => registration.routes ?? [])
 }
 
-/**
- * 開かれた URL・登録・ログイン状態から、表示する画面を決める。
- *
- * @param pathname 開かれた URL のパス
- * @param registrations 検査済みの登録
- * @param loginState ログイン状態
- */
+/** 開かれた URL・登録・ログイン状態から、表示する画面を決める。 */
 export function decideRoute(
   pathname: string,
   registrations: readonly FeatureRegistration[],

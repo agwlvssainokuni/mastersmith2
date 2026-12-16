@@ -64,23 +64,13 @@ public final class PortableFixture {
 
     private long adminTokenAt;
 
-    /**
-     * 作る。
-     *
-     * @param app 前提を作る先のアプリ
-     */
+    /** 作る。 */
     public PortableFixture(PgApp app) {
         this.app = app;
         this.client = app.client();
     }
 
-    /**
-     * 作った利用者（資格情報は出力に出さない）。
-     *
-     * @param userId 利用者の ID
-     * @param email メールアドレス
-     * @param password パスワード
-     */
+    /** 作った利用者（資格情報は出力に出さない）。 */
     public record Account(long userId, String email, String password) {
         @Override
         public String toString() {
@@ -88,13 +78,7 @@ public final class PortableFixture {
         }
     }
 
-    /**
-     * 作った招待（トークンは出力に出さない）。
-     *
-     * @param invitationId 招待の ID
-     * @param email 招待したメールアドレス
-     * @param token リンクのトークン（43 文字）
-     */
+    /** 作った招待（トークンは出力に出さない）。 */
     public record Invitation(long invitationId, String email, String token) {
         @Override
         public String toString() {
@@ -104,12 +88,7 @@ public final class PortableFixture {
 
     // ---- 利用者・ログイン ----
 
-    /**
-     * 利用者を標準の SQL で作る（表示の設定は初期値）。
-     *
-     * @param admin 管理者の印を付けるか
-     * @return 作った利用者
-     */
+    /** 利用者を標準の SQL で作る（表示の設定は初期値）。 */
     public Account createUser(boolean admin) {
         byte[] bytes = new byte[8];
         RANDOM.nextBytes(bytes);
@@ -135,32 +114,17 @@ public final class PortableFixture {
         }
     }
 
-    /**
-     * ログインの応答を返す。
-     *
-     * @param email メールアドレス
-     * @param password パスワード
-     * @return 応答
-     */
+    /** ログインの応答を返す。 */
     public HttpResponse<String> loginResponse(String email, String password) {
         return send("POST", "/api/auth/login", null, json(Map.of("email", email, "password", password)));
     }
 
-    /**
-     * ログインして、アクセストークンを返す（200 でなければ失敗にする）。
-     *
-     * @param account 利用者
-     * @return アクセストークン
-     */
+    /** ログインして、アクセストークンを返す（200 でなければ失敗にする）。 */
     public String login(Account account) {
         return loginToken(account.email(), account.password());
     }
 
-    /**
-     * 初期管理者のアクセストークン（期限の前に作り直す）。
-     *
-     * @return アクセストークン
-     */
+    /** 初期管理者のアクセストークン（期限の前に作り直す）。 */
     public synchronized String adminToken() {
         long now = System.nanoTime();
         if (adminToken == null || now - adminTokenAt > TOKEN_REUSE_NANOS) {
@@ -180,64 +144,34 @@ public final class PortableFixture {
 
     // ---- ロール・グループ・割り当て（初期管理者の API） ----
 
-    /**
-     * ロールを作る。
-     *
-     * @param name ロールの名前
-     * @return ロールの ID
-     */
+    /** ロールを作る。 */
     public long createRole(String name) {
         return idOf(expectStatus(adminCall("POST", "/api/admin/roles", json(Map.of("name", name))), 201));
     }
 
-    /**
-     * グループを作る。
-     *
-     * @param name グループの名前
-     * @return グループの ID
-     */
+    /** グループを作る。 */
     public long createGroup(String name) {
         return idOf(expectStatus(adminCall("POST", "/api/admin/groups", json(Map.of("name", name))), 201));
     }
 
-    /**
-     * 乱数の入った、重ならない名前を作る（ロール・グループの名前用）。
-     *
-     * @param prefix 先頭の語
-     * @return 名前
-     */
+    /** 乱数の入った、重ならない名前を作る（ロール・グループの名前用）。 */
     public static String uniqueName(String prefix) {
         byte[] bytes = new byte[6];
         RANDOM.nextBytes(bytes);
         return prefix + "-" + HexFormat.of().formatHex(bytes);
     }
 
-    /**
-     * グループに利用者を加える。
-     *
-     * @param groupId グループの ID
-     * @param userId 利用者の ID
-     */
+    /** グループに利用者を加える。 */
     public void addMember(long groupId, long userId) {
         expectSuccess(adminCall("POST", "/api/admin/groups/" + groupId + "/members", json(Map.of("userId", userId))));
     }
 
-    /**
-     * ロールを利用者に割り当てる。
-     *
-     * @param roleId ロールの ID
-     * @param userId 利用者の ID
-     */
+    /** ロールを利用者に割り当てる。 */
     public void assignRoleToUser(long roleId, long userId) {
         expectSuccess(adminCall("POST", "/api/admin/roles/" + roleId + "/assignments", json(Map.of("userId", userId))));
     }
 
-    /**
-     * ロールをグループに割り当てる。
-     *
-     * @param roleId ロールの ID
-     * @param groupId グループの ID
-     */
+    /** ロールをグループに割り当てる。 */
     public void assignRoleToGroup(long roleId, long groupId) {
         expectSuccess(
                 adminCall("POST", "/api/admin/roles/" + roleId + "/assignments", json(Map.of("groupId", groupId))));
@@ -245,13 +179,7 @@ public final class PortableFixture {
 
     // ---- 招待（標準の SQL。メールの送信に頼らない） ----
 
-    /**
-     * 待ち中の招待を標準の SQL で作る（メールは送らない。トークンのハッシュは SHA-256）。
-     *
-     * @param invitedBy 招待した利用者の ID
-     * @param expiresAt 有効期限
-     * @return 作った招待
-     */
+    /** 待ち中の招待を標準の SQL で作る（メールは送らない。トークンのハッシュは SHA-256）。 */
     public Invitation insertInvitation(long invitedBy, Instant expiresAt) {
         byte[] bytes = new byte[8];
         RANDOM.nextBytes(bytes);
@@ -263,15 +191,7 @@ public final class PortableFixture {
         return new Invitation(id, email, token);
     }
 
-    /**
-     * 待ち中の招待を、トークンのハッシュを指定して標準の SQL で作る。
-     *
-     * @param email 招待するメールアドレス（そろえた小文字）
-     * @param tokenHash トークンのハッシュ（バイト列）
-     * @param invitedBy 招待した利用者の ID
-     * @param expiresAt 有効期限
-     * @return 招待の ID
-     */
+    /** 待ち中の招待を、トークンのハッシュを指定して標準の SQL で作る。 */
     public long insertInvitation(String email, byte[] tokenHash, long invitedBy, Instant expiresAt) {
         try (Connection connection = app.database().connect();
                 PreparedStatement statement = connection.prepareStatement(
@@ -295,12 +215,7 @@ public final class PortableFixture {
 
     // ---- DSL（初期管理者の API） ----
 
-    /**
-     * 検証を通る最小の DSL（表が 1 つ・列が 2 つ）の本文を作る。
-     *
-     * @param table 表の名前
-     * @return YAML の本文（UTF-8）
-     */
+    /** 検証を通る最小の DSL（表が 1 つ・列が 2 つ）の本文を作る。 */
     public static byte[] minimalDsl(String table) {
         String yaml = "version: 2\n"
                 + "menus:\n"
@@ -332,12 +247,7 @@ public final class PortableFixture {
                 + "            validations: []\n";
     }
 
-    /**
-     * DSL をプレビューに置く（201 でなければ失敗にする）。
-     *
-     * @param yaml DSL の本文
-     * @return プレビューの ID
-     */
+    /** DSL をプレビューに置く（201 でなければ失敗にする）。 */
     public String placePreview(byte[] yaml) {
         HttpRequest request = client.request("/api/admin/dsl/preview?source=PASTE")
                 .header("Authorization", "Bearer " + adminToken())
@@ -348,22 +258,12 @@ public final class PortableFixture {
         return (String) HttpTestClient.json(response).get("previewId");
     }
 
-    /**
-     * プレビューを適用する（200 でなければ失敗にする）。
-     *
-     * @param previewId プレビューの ID
-     */
+    /** プレビューを適用する（200 でなければ失敗にする）。 */
     public void applyPreview(String previewId) {
         expectStatus(adminCall("POST", "/api/admin/dsl/apply", json(Map.of("previewId", previewId))), 200);
     }
 
-    /**
-     * 氏名とメールアドレスを指定して利用者を標準の SQL で作る（検索の見本用。パスワードは乱数で、ログインには使わない）。
-     *
-     * @param email メールアドレス（そろえた小文字）
-     * @param displayName 氏名
-     * @return 利用者の ID
-     */
+    /** 氏名とメールアドレスを指定して利用者を標準の SQL で作る（検索の見本用。パスワードは乱数で、ログインには使わない）。 */
     public long createUserNamed(String email, String displayName) {
         String hash = new BCryptPasswordEncoder(4).encode(TestDatabase.randomSecret());
         try (Connection connection = app.database().connect();
@@ -384,12 +284,7 @@ public final class PortableFixture {
         }
     }
 
-    /**
-     * リフレッシュトークンの行を、ハッシュを指定して標準の SQL で作る（1 時間有効）。
-     *
-     * @param userId 利用者の ID
-     * @param tokenHash トークンのハッシュ（32 バイト）
-     */
+    /** リフレッシュトークンの行を、ハッシュを指定して標準の SQL で作る（1 時間有効）。 */
     public void insertRefreshToken(long userId, byte[] tokenHash) {
         try (Connection connection = app.database().connect();
                 PreparedStatement statement = connection.prepareStatement(
@@ -403,45 +298,24 @@ public final class PortableFixture {
         }
     }
 
-    /**
-     * 値の SHA-256（UTF-8 のバイト列）。
-     *
-     * @param value 値
-     * @return 32 バイトのハッシュ
-     */
+    /** 値の SHA-256（UTF-8 のバイト列）。 */
     public static byte[] sha256Of(String value) {
         return sha256(value.getBytes(StandardCharsets.UTF_8));
     }
 
     // ---- 認証・監査・権限の補助 ----
 
-    /**
-     * 自分の配信元（更新・ログアウトの Origin に入れる値）。
-     *
-     * @return 配信元
-     */
+    /** 自分の配信元（更新・ログアウトの Origin に入れる値）。 */
     public String origin() {
         return "http://localhost:" + app.port();
     }
 
-    /**
-     * リフレッシュトークンの Cookie で更新する。
-     *
-     * @param cookie Cookie の値（無ければ null）
-     * @param origin Origin（無ければ null）
-     * @return 応答
-     */
+    /** リフレッシュトークンの Cookie で更新する。 */
     public HttpResponse<String> refresh(String cookie, String origin) {
         return cookiePost("/api/auth/session/refresh", cookie, origin);
     }
 
-    /**
-     * リフレッシュトークンの Cookie でログアウトする。
-     *
-     * @param cookie Cookie の値（無ければ null）
-     * @param origin Origin（無ければ null）
-     * @return 応答
-     */
+    /** リフレッシュトークンの Cookie でログアウトする。 */
     public HttpResponse<String> logout(String cookie, String origin) {
         return cookiePost("/api/auth/session/logout", cookie, origin);
     }
@@ -457,12 +331,7 @@ public final class PortableFixture {
         return client.send(builder.build());
     }
 
-    /**
-     * 応答の {@code Set-Cookie} のうち、リフレッシュトークンの Cookie の行（無ければ空の文字列）。
-     *
-     * @param response 応答
-     * @return {@code Set-Cookie} の行
-     */
+    /** 応答の {@code Set-Cookie} のうち、リフレッシュトークンの Cookie の行（無ければ空の文字列）。 */
     public static String setCookieLine(HttpResponse<String> response) {
         return response.headers().allValues("Set-Cookie").stream()
                 .filter(line -> line.startsWith(REFRESH_COOKIE + "="))
@@ -470,44 +339,23 @@ public final class PortableFixture {
                 .orElse("");
     }
 
-    /**
-     * 応答の {@code Set-Cookie} から、リフレッシュトークンの値を取り出す。
-     *
-     * @param response 応答
-     * @return 値
-     */
+    /** 応答の {@code Set-Cookie} から、リフレッシュトークンの値を取り出す。 */
     public static String cookieValue(HttpResponse<String> response) {
         String line = setCookieLine(response);
         return line.substring(REFRESH_COOKIE.length() + 1, line.indexOf(';'));
     }
 
-    /**
-     * ログイン・更新の応答のアクセストークン。
-     *
-     * @param response 応答
-     * @return アクセストークン
-     */
+    /** ログイン・更新の応答のアクセストークン。 */
     public static String accessToken(HttpResponse<String> response) {
         return (String) HttpTestClient.json(response).get("accessToken");
     }
 
-    /**
-     * 監査の行の数（種類と結果で数える）。
-     *
-     * @param eventType 種類（{@code AuditEventType} の名前）
-     * @param result 結果（{@code SUCCESS}・{@code FAILURE} など）
-     * @return 件数
-     */
+    /** 監査の行の数（種類と結果で数える）。 */
     public int auditCount(String eventType, String result) {
         return count("SELECT COUNT(*) FROM audit_events WHERE event_type = ? AND result = ?", eventType, result);
     }
 
-    /**
-     * 監査の行の数（種類で数える）。
-     *
-     * @param eventType 種類
-     * @return 件数
-     */
+    /** 監査の行の数（種類で数える）。 */
     public int auditCount(String eventType) {
         return count("SELECT COUNT(*) FROM audit_events WHERE event_type = ?", eventType);
     }
@@ -527,11 +375,7 @@ public final class PortableFixture {
         }
     }
 
-    /**
-     * 初期管理者の利用者 ID。
-     *
-     * @return 利用者 ID
-     */
+    /** 初期管理者の利用者 ID。 */
     public long adminUserId() {
         try (Connection connection = app.database().connect();
                 PreparedStatement statement =
@@ -546,14 +390,7 @@ public final class PortableFixture {
         }
     }
 
-    /**
-     * ロールに、表の主権限を標準の SQL で与える（メニューの出し分けの前提）。
-     *
-     * @param roleId ロールの ID
-     * @param schema スキーマ名
-     * @param table 表の名前
-     * @param main 主権限（{@code NONE}・{@code READ}・{@code FULL}）
-     */
+    /** ロールに、表の主権限を標準の SQL で与える（メニューの出し分けの前提）。 */
     public void grantTable(long roleId, String schema, String table, String main) {
         try (Connection connection = app.database().connect();
                 PreparedStatement statement = connection.prepareStatement(
@@ -569,13 +406,7 @@ public final class PortableFixture {
         }
     }
 
-    /**
-     * 問題の応答（状態コードと {@code code}）を確かめる。失敗の文は状態コードと {@code code} だけを出す。
-     *
-     * @param response 応答
-     * @param status 期待する状態コード
-     * @param code 期待する {@code code}
-     */
+    /** 問題の応答（状態コードと {@code code}）を確かめる。失敗の文は状態コードと {@code code} だけを出す。 */
     public static void assertProblem(HttpResponse<String> response, int status, String code) {
         String actual = describe(response);
         if (response.statusCode() != status || !actual.endsWith(" code=" + code)) {
@@ -585,11 +416,7 @@ public final class PortableFixture {
 
     // ---- 標準の SQL の補助 ----
 
-    /**
-     * 自動確定の接続で文を 1 つ流す（前提の作成・後始末用。値を含む文は出力に出さない）。
-     *
-     * @param sql 文
-     */
+    /** 自動確定の接続で文を 1 つ流す（前提の作成・後始末用。値を含む文は出力に出さない）。 */
     public void executeSql(String sql) {
         try (Connection connection = app.database().connect();
                 Statement statement = connection.createStatement()) {
@@ -599,12 +426,7 @@ public final class PortableFixture {
         }
     }
 
-    /**
-     * 1 行 1 列の数を返す問い合わせを流す。
-     *
-     * @param sql 問い合わせ
-     * @return 値
-     */
+    /** 1 行 1 列の数を返す問い合わせを流す。 */
     public long queryLong(String sql) {
         try (Connection connection = app.database().connect();
                 Statement statement = connection.createStatement();
@@ -616,12 +438,7 @@ public final class PortableFixture {
         }
     }
 
-    /**
-     * 1 行 1 列の文字列を返す問い合わせを流す（行が無ければ null）。
-     *
-     * @param sql 問い合わせ
-     * @return 値
-     */
+    /** 1 行 1 列の文字列を返す問い合わせを流す（行が無ければ null）。 */
     public String queryString(String sql) {
         try (Connection connection = app.database().connect();
                 Statement statement = connection.createStatement();
@@ -634,15 +451,7 @@ public final class PortableFixture {
 
     // ---- 呼び出しの共通 ----
 
-    /**
-     * JSON の本文の要求を送る。
-     *
-     * @param method HTTP のメソッド
-     * @param path パス（問い合わせを含んでよい）
-     * @param token アクセストークン（無ければ null）
-     * @param jsonBody JSON の本文（無ければ null）
-     * @return 応答
-     */
+    /** JSON の本文の要求を送る。 */
     public HttpResponse<String> send(String method, String path, String token, String jsonBody) {
         HttpRequest.Builder builder = client.request(path);
         if (token != null) {
@@ -656,34 +465,17 @@ public final class PortableFixture {
         return client.send(builder.method(method, body).build());
     }
 
-    /**
-     * 初期管理者のトークンで要求を送る。
-     *
-     * @param method HTTP のメソッド
-     * @param path パス
-     * @param jsonBody JSON の本文（無ければ null）
-     * @return 応答
-     */
+    /** 初期管理者のトークンで要求を送る。 */
     public HttpResponse<String> adminCall(String method, String path, String jsonBody) {
         return send(method, path, adminToken(), jsonBody);
     }
 
-    /**
-     * 値を JSON の文字列にする。
-     *
-     * @param value 値
-     * @return JSON
-     */
+    /** 値を JSON の文字列にする。 */
     public static String json(Object value) {
         return MAPPER.writeValueAsString(value);
     }
 
-    /**
-     * 応答の本文から、作ったものの ID（{@code roleId}・{@code groupId} など、名前が {@code Id} で終わる最初の項目）を取り出す。
-     *
-     * @param response 応答
-     * @return ID
-     */
+    /** 応答の本文から、作ったものの ID（{@code roleId}・{@code groupId} など、名前が {@code Id} で終わる最初の項目）を取り出す。 */
     public static long idOf(HttpResponse<String> response) {
         for (Map.Entry<String, Object> entry : HttpTestClient.json(response).entrySet()) {
             if ((entry.getKey().endsWith("Id") || entry.getKey().equals("id"))
@@ -694,12 +486,7 @@ public final class PortableFixture {
         throw new IllegalStateException("the response has no id field");
     }
 
-    /**
-     * 応答の状態コードと {@code code} 項目だけを文にする（本文のほかの値は出さない）。
-     *
-     * @param response 応答
-     * @return 文
-     */
+    /** 応答の状態コードと {@code code} 項目だけを文にする（本文のほかの値は出さない）。 */
     public static String describe(HttpResponse<String> response) {
         String code = "";
         try {
@@ -724,12 +511,7 @@ public final class PortableFixture {
         }
     }
 
-    /**
-     * バイト列の SHA-256 を返す（段4で、{@code PgBinaryRoundTripIT} にあった同じ写しを共通にした）。
-     *
-     * @param value バイト列
-     * @return SHA-256
-     */
+    /** バイト列の SHA-256 を返す（段4で、{@code PgBinaryRoundTripIT} にあった同じ写しを共通にした）。 */
     public static byte[] sha256(byte[] value) {
         try {
             return MessageDigest.getInstance("SHA-256").digest(value);

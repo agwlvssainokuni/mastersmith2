@@ -50,14 +50,7 @@ public class GroupMembershipQueryImpl implements GroupMembershipQuery {
 
     private final TransactionTemplate readOnly;
 
-    /**
-     * 作る。
-     *
-     * @param groups グループの表の読み取り
-     * @param members メンバーの表の読み取り
-     * @param store グループの排他と書き込み
-     * @param transactionManager トランザクションの管理
-     */
+    /** 作る。 */
     public GroupMembershipQueryImpl(
             GroupRepository groups,
             GroupMemberRepository members,

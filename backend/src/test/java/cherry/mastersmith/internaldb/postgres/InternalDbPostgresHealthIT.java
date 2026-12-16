@@ -30,7 +30,7 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
 /**
- * 内部DB を PostgreSQL で動かす経路の、ヘルスチェックの結合テスト（FR3.9・BR3.6）。{@code /actuator/health} が UP、内部DB に届かない
+ * 内部DB を PostgreSQL で動かす経路の、ヘルスチェックの結合テスト。{@code /actuator/health} が UP、内部DB に届かない
  * （コンテナを一時停止）とき DOWN（503）、再開すると UP に戻る。
  */
 @InternalDbPostgresIT

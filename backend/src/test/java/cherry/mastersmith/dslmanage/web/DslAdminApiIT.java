@@ -798,15 +798,7 @@ class DslAdminApiIT {
         /** 事前に用意したデータ（適用した版が1つと、それとは別のプレビューが1つ）。 */
         private record Fixture(String previewId, String revisionId) {}
 
-        /**
-         * 一覧の1本の API。
-         *
-         * @param name 名前（テストの表示）
-         * @param path 監査に記録される要求のパス（問い合わせの部分を除く）
-         * @param call 呼び出し
-         * @param adminStatus 管理者の成功の状態コード
-         * @param adminCode 管理者の結果の code（成功なら null）
-         */
+        /** 一覧の1本の API。 */
         private record Endpoint(
                 String name,
                 Function<Fixture, String> path,

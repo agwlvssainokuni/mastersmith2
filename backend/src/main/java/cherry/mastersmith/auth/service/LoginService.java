@@ -58,7 +58,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  *       260930-user-admin の U1、BR2.1〜BR2.5）。停止の状態は照合のときに読んだ利用者の要約の値で判定し、このトランザクションで
  *       読み直さない
  *   <li>同じトランザクションの中で出来事を知らせる（受け取り側は確定の後に記録する。BR7.3）
- *   <li>失敗は理由によらず {@code AUTHENTICATION_FAILED}（BR2.4）
+ *   <li>失敗は理由によらず {@code AUTHENTICATION_FAILED}
  * </ol>
  *
  * <p>利用者のロックの状態の行が無いとき（初めてのログインなど）は、判定のトランザクションでは何も書かず、出来事も知らせずに終え、
@@ -89,19 +89,7 @@ public class LoginService {
 
     private final LoginAttemptBarrier barrier;
 
-    /**
-     * ログインの処理を作る。
-     *
-     * @param userAccountService UserAccount の業務処理
-     * @param attemptRepository ロックの状態の DB アクセス
-     * @param refreshTokenRepository リフレッシュトークンの DB アクセス
-     * @param accessTokenService アクセストークンの発行
-     * @param eventPublisher 出来事の知らせ
-     * @param properties 認証の設定
-     * @param clock 時計
-     * @param transactionManager トランザクションの管理
-     * @param barrier ロックの状態の行を排他した直後の待ち合わせの口（本番は何もしない。Intent 260930-user-admin の U3、BR3.6）
-     */
+    /** ログインの処理を作る。 */
     public LoginService(
             UserAccountService userAccountService,
             LoginAttemptStateRepository attemptRepository,
@@ -126,9 +114,6 @@ public class LoginService {
     /**
      * ログインする。
      *
-     * @param command メールアドレスとパスワード
-     * @param client 送り手の情報
-     * @return 発行したトークンと利用者の要約
      * @throws BusinessException 失敗のとき（理由によらず {@code AUTHENTICATION_FAILED}）
      */
     public IssuedTokens login(LoginCommand command, ClientInfo client) {
@@ -187,7 +172,7 @@ public class LoginService {
             return Decision.FAILED;
         }
         if (user.suspended()) {
-            // 停止中はロックの判定より前に失敗とし、失敗回数とロックの期限を読んだ値のまま書く（BR2.2・BR2.3）。
+            // 停止中はロックの判定より前に失敗とし、失敗回数とロックの期限を読んだ値のまま書く。
             attemptRepository.update(user.userId(), current.consecutiveFailures(), current.lockedUntil());
             publishFailure(verification.email(), user.userId(), LoginFailureReason.ACCOUNT_SUSPENDED, now, client);
             return Decision.FAILED;
@@ -221,13 +206,7 @@ public class LoginService {
                 AuthenticationEvent.of(AuthenticationEventType.LOGIN_FAILED, now, email, userId, reason, client));
     }
 
-    /**
-     * アクセストークンを発行し、新しいリフレッシュトークンを保存する（ログインと更新で共通）。
-     *
-     * @param user 利用者の要約
-     * @param now 現在時刻
-     * @return 発行したトークン
-     */
+    /** アクセストークンを発行し、新しいリフレッシュトークンを保存する（ログインと更新で共通）。 */
     public IssuedTokens issueTokens(UserSummary user, Instant now) {
         IssuedAccessToken accessToken = accessTokenService.issue(user.userId());
         RefreshTokenValue refreshToken = RefreshTokenValues.generate();
@@ -236,12 +215,7 @@ public class LoginService {
         return new IssuedTokens(accessToken, refreshToken, properties.refreshTokenTtl(), user);
     }
 
-    /**
-     * 判定の1回の結果。
-     *
-     * @param rowMissing 利用者のロックの状態の行が無く、判定しなかったとき true
-     * @param tokens 成功のときに発行したトークン（失敗・行が無いときは null）
-     */
+    /** 判定の1回の結果。 */
     private record Decision(boolean rowMissing, IssuedTokens tokens) {
 
         /** 利用者の行が無く、判定しなかった。 */

@@ -36,8 +36,8 @@ import org.springframework.stereotype.Component;
  * ログは U2 の {@link TokenAuthenticationEntryPoint} に任せる（401 の応答の形を1か所に保ち、U2 のソースとテストを変えない
  * ため）。
  *
- * <p>管理者のみのパスで、理由が有効期限切れでないときだけ出来事を知らせる（BR3.2）。管理者のみ以外のパスの 401 は知らせない
- * （BR3.3）。出来事の通知で例外が戻っても応答は変わらない（通知の側で受け止める）。
+ * <p>管理者のみのパスで、理由が有効期限切れでないときだけ出来事を知らせる。管理者のみ以外のパスの 401 は知らせない。
+ * 出来事の通知で例外が戻っても応答は変わらない（通知の側で受け止める）。
  */
 @Component
 public class AdminAuthenticationEntryPoint implements AuthenticationEntryPoint {
@@ -50,14 +50,7 @@ public class AdminAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     private final Clock clock;
 
-    /**
-     * 作る。
-     *
-     * @param delegate 401 の応答の書き出しと区分の DEBUG（U2）
-     * @param eventPublisher アクセス拒否の出来事の通知
-     * @param clientInfoResolver 送り手の情報の取り出し（U2）
-     * @param clock 現在時刻の時計（U2 の Bean）
-     */
+    /** 作る。 */
     public AdminAuthenticationEntryPoint(
             TokenAuthenticationEntryPoint delegate,
             AccessDeniedEventPublisher eventPublisher,

@@ -16,7 +16,7 @@
 //
 // 業務データの API の応答を unknown から型へ写す純粋な関数（Intent 261016-business-data-views の U3 の L2、D5、
 // U3-NFR4.24、計画 1.5）。
-// - 例外を投げず、形が違えば undefined を返す（画面は通信の失敗の表示にする）。行の値を含む Error を作らない（NFR4.2）。
+// - 例外を投げず、形が違えば undefined を返す（画面は通信の失敗の表示にする）。行の値を含む Error を作らない。
 // - 列挙はすべて既知の一覧と照らす。知らない値は形の崩れ（参照の status・kind だけは入力不可に倒す。Intent
 //   261029-reference-lookup-cleanup の U3 の D3）。
 // - 値は文字か null のまま写し、数に直さない（BIGINT・DECIMAL の桁を失わない）。
@@ -262,8 +262,6 @@ function parseLabelValueType(value: unknown): ValueType | null {
  * - `options`・`picker` は null のとき本文に無い（NON_NULL）。欠けは空の並び・null と読み、REFERENCE・AVAILABLE の
  *   `options` の欠けと LOOKUP・AVAILABLE の `picker` の欠けだけを形の崩れにする（X-1）。
  * - 知らない `status` は NO_PERMISSION に倒す。知らない `kind`（`FIXED` を含む）も同じく入力不可にする（D3）。
- *
- * @param value 参照の項目の本文
  */
 export function parseReference(value: unknown): ReferenceField | undefined {
   if (!isObject(value)) {
@@ -302,7 +300,7 @@ export function parseReference(value: unknown): ReferenceField | undefined {
     status: knownStatus ? (value.status as ReferenceStatus) : 'NO_PERMISSION',
     options: options ?? [],
     picker,
-    // ラベルの列の型（Intent 261102-timezone-ui-polish の U4、D30・D31）。AVAILABLE のときだけ読む。無い・null・知らない値は
+    // ラベルの列の型。AVAILABLE のときだけ読む。無い・null・知らない値は
     // null として読み、応答を拒否しない
     labelValueType: available ? parseLabelValueType(value.labelValueType) : null,
   }
@@ -325,8 +323,6 @@ function parseReferenceRow(value: unknown): ReferenceRow | undefined {
 /**
  * 参照先の検索の応答を写す。形が違えば undefined。page は 1〜MAX_PAGE の整数（null は形の崩れ）、行は 20 件まで、
  * hasNext が真なら行はちょうど 20 件（ページ送りの総ページを今のページより小さくしない。D25）。
- *
- * @param body 応答の本文
  */
 export function parseReferenceRowPage(body: unknown): ReferenceRowPage | undefined {
   if (!isObject(body)) {
@@ -350,8 +346,6 @@ export function parseReferenceRowPage(body: unknown): ReferenceRowPage | undefin
 /**
  * ラベルの1件読みの応答を写す（検索の写しと別。D18・R-01）。page・hasNext・cells は見ず、rows がちょうど1件で
  * value（文字）・label（文字か null）の形が正しいことだけを確かめる。
- *
- * @param body 応答の本文
  */
 export function parseReferenceLabel(body: unknown): ReferenceLabel | undefined {
   if (!isObject(body) || !Array.isArray(body.rows) || body.rows.length !== 1) {
@@ -365,11 +359,7 @@ export function parseReferenceLabel(body: unknown): ReferenceLabel | undefined {
   return label === INVALID ? undefined : { value: row.value, label }
 }
 
-/**
- * カラムの定義を写す。形が違えば undefined。
- *
- * @param value カラムの定義の本文
- */
+/** カラムの定義を写す。形が違えば undefined。 */
 export function parseColumnDefinition(value: unknown): ColumnDefinition | undefined {
   if (!isObject(value)) {
     return undefined
@@ -453,8 +443,6 @@ function parseSortKey(value: unknown): SortKey | undefined {
  * 入力にするカラム（作成か更新で入力できる詳細のカラム）が、フォームを作る材料を持つか（機能設計の承認の場の U2 R-07・U3 R-09、
  * D19、U3-NFR4.24）。formPart・required・nullable のどれかが欠ければ形の崩れ（黙って文字の入力にしない）。
  * 入力にしないカラムの `formPart: null` は正しい形。知らない formPart と、参照の無い `lookup` は parseValidation が先に弾く。
- *
- * @param column 写したカラムの定義
  */
 export function hasWriteMaterial(column: ColumnDefinition): boolean {
   if (!column.editableOnCreate && !column.editableOnUpdate) {
@@ -474,12 +462,7 @@ export interface RequestedTable {
   tableName: string
 }
 
-/**
- * 定義の応答を写す。形が違うか、要求したテーブルと違えば undefined。
- *
- * @param body 応答の本文
- * @param requested 要求したスキーマ名とテーブル名
- */
+/** 定義の応答を写す。形が違うか、要求したテーブルと違えば undefined。 */
 export function parseTableDefinition(
   body: unknown,
   requested: RequestedTable,
@@ -581,11 +564,7 @@ function parseRowItem(value: unknown): RowItem | undefined {
   return { key, values, truncatedColumns }
 }
 
-/**
- * 一覧と検索の応答を写す。形が違えば undefined。page・total が Number の安全な範囲を外れたら形の崩れ。
- *
- * @param body 応答の本文
- */
+/** 一覧と検索の応答を写す。形が違えば undefined。page・total が Number の安全な範囲を外れたら形の崩れ。 */
 export function parseRowPage(body: unknown): RowPage | undefined {
   if (!isObject(body)) {
     return undefined
@@ -615,11 +594,7 @@ export function parseRowPage(body: unknown): RowPage | undefined {
   }
 }
 
-/**
- * 詳細の応答を写す。形が違えば undefined。
- *
- * @param body 応答の本文
- */
+/** 詳細の応答を写す。形が違えば undefined。 */
 export function parseRowDetail(body: unknown): RowDetail | undefined {
   if (!isObject(body)) {
     return undefined
@@ -659,8 +634,6 @@ function parseFieldError(value: unknown): BusinessFieldError | undefined {
 /**
  * API の失敗を、業務データの誤りの形に写す。サーバーの応答でなければ（通信の失敗など）undefined。
  * fieldErrors の形の違う要素は捨てる。definitionChanged は true のときだけ true。
- *
- * @param error API の呼び出しの失敗
  */
 export function parseBusinessProblem(error: unknown): BusinessProblem | undefined {
   if (!isObject(error) || error.kind !== 'response' || typeof error.status !== 'number') {
@@ -689,11 +662,9 @@ export function parseBusinessProblem(error: unknown): BusinessProblem | undefine
 
 /**
  * 書き込みの成功の応答を写す（作成の 201 の `RowCreatedResponse`・更新と削除の 200 の `RowWrittenResponse`）。
- * 作成の `key` は、DETAIL が許され主キーを作れたときだけ来る（U2 の G8・R-03）。`key` が無い・形が違うときは null
+ * 作成の `key` は、DETAIL が許され主キーを作れたときだけ来る。`key` が無い・形が違うときは null
  * （一覧へ戻る。D24）。成功の状態コードを受けた後の写しのため、本文の形が違っても undefined にはしない
  * （保存したとみなす。計画 4.3 の R-03）。
- *
- * @param body 応答の本文（読めなかったときは undefined）
  */
 export function parseCreatedKey(body: unknown): RowKey | null {
   if (!isObject(body) || body.key === undefined || body.key === null) {

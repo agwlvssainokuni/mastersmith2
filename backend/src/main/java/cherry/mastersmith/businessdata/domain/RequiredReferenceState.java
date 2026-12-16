@@ -20,10 +20,6 @@ import java.util.Objects;
 /**
  * 作成の必須の参照項目（参照のカラムで、作成で入力でき、NULL を許さないもの）の状態（Intent 261029-reference-lookup-cleanup の U2、
  * entities.md の RequiredReferenceState、BR3.1〜BR3.5）。値を入れられるか（入力不可の行き止まりか）を表す。値を持たない。
- *
- * @param column 参照元のカラムの名前
- * @param status 参照先の状態（REFERENCE は {@code countState}、LOOKUP は {@code accessOf} で決めたもの）
- * @param bodyState 本文の状態（{@code ⑨} の既存の検証の結果で決める。状態によって変わらない）
  */
 public record RequiredReferenceState(String column, ReferenceStatus status, BodyState bodyState) {
 

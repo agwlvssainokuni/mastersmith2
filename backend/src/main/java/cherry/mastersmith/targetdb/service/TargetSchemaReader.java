@@ -30,11 +30,6 @@ import cherry.mastersmith.targetdb.domain.TargetSchemaResult;
  */
 public interface TargetSchemaReader {
 
-    /**
-     * 設定したスキーマを読む。
-     *
-     * @param purpose 読み取りの目的（U3 は {@link ReadPurpose#GENERATE}、U4 の照合は {@link ReadPurpose#COMPARE}）
-     * @return 成功・設定が無い・接続できない のどれか
-     */
+    /** 設定したスキーマを読む。 */
     TargetSchemaResult readSchema(ReadPurpose purpose);
 }

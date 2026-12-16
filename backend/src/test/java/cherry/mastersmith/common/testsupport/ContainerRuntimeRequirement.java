@@ -45,13 +45,7 @@ public final class ContainerRuntimeRequirement {
 
     private final String requiredMessage;
 
-    /**
-     * 作る。
-     *
-     * @param loggerType 警告を出すロガーの名前のクラス（拡張のクラス）
-     * @param skipMessage 開発中にコンテナの実行環境が無いときの警告の文（中断の理由にも使う）
-     * @param requiredMessage コンテナの実行環境を必ず求めるのに無いときの失敗の文
-     */
+    /** 作る。 */
     public ContainerRuntimeRequirement(Class<?> loggerType, String skipMessage, String requiredMessage) {
         this.logger = LoggerFactory.getLogger(Objects.requireNonNull(loggerType, "loggerType"));
         this.skipMessage = Objects.requireNonNull(skipMessage, "skipMessage");
@@ -65,13 +59,7 @@ public final class ContainerRuntimeRequirement {
                 requiresContainerRuntime(System.getenv("CI"), System.getProperty(REQUIRE_PROPERTY)));
     }
 
-    /**
-     * 環境変数 {@code CI} とシステムプロパティ {@value #REQUIRE_PROPERTY} の値から、コンテナの実行環境を必ず求めるかを決める。
-     *
-     * @param ciEnv 環境変数 {@code CI} の値（無ければ {@code null}）
-     * @param requireProperty システムプロパティ {@value #REQUIRE_PROPERTY} の値（無ければ {@code null}）
-     * @return どちらかが {@code true}（大文字と小文字を問わない）なら {@code true}
-     */
+    /** 環境変数 {@code CI} とシステムプロパティ {@value #REQUIRE_PROPERTY} の値から、コンテナの実行環境を必ず求めるかを決める。 */
     public static boolean requiresContainerRuntime(String ciEnv, String requireProperty) {
         return "true".equalsIgnoreCase(ciEnv) || "true".equalsIgnoreCase(requireProperty);
     }
@@ -79,8 +67,6 @@ public final class ContainerRuntimeRequirement {
     /**
      * 届くかどうかと、コンテナの実行環境を必ず求めるかから、進む・失敗・中断を決める。
      *
-     * @param dockerAvailable コンテナの実行環境に届くか
-     * @param required コンテナの実行環境を必ず求めるか
      * @throws IllegalStateException 必ず求めるのに届かないとき
      * @throws TestAbortedException 開発中に届かないとき（そのクラスのテストを飛ばした扱いにする）
      */

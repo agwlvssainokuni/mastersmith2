@@ -25,7 +25,7 @@ import java.sql.SQLException;
  * 1回ずつ問い合わせ（テーブルの数に比例しない。BR2.2、NFR1.3）、同じ形の写しに揃える。
  *
  * <p>問い合わせの文は固定の文字列（テキストブロックの定数。識別子を組み込まない）で、スキーマの名前は {@code PreparedStatement}
- * の値で渡す（NFR6.2）。書き込み・DDL は発行しない（BR1.6）。待ちの上限は問い合わせ1回ごとに当て、読み取りの全体では
+ * の値で渡す。書き込み・DDL は発行しない。待ちの上限は問い合わせ1回ごとに当て、読み取りの全体では
  * 打ち切らない（照合の全体の上限は作らない。決定 B）。途中で失敗したら例外を投げ、途中までの写しは返さない。
  */
 public interface SchemaQueries {
@@ -33,20 +33,11 @@ public interface SchemaQueries {
     /**
      * スキーマを読む。
      *
-     * @param connection 読み取り専用の接続
-     * @param schemaName 読むスキーマの名前
-     * @param queryTimeoutSeconds 問い合わせ1回ごとの待ちの上限（秒、1 以上。{@code Statement.setQueryTimeout} に当てる）
-     * @return スキーマの写し
      * @throws SQLException 問い合わせの失敗・打ち切り
      */
     TargetSchema read(Connection connection, String schemaName, int queryTimeoutSeconds) throws SQLException;
 
-    /**
-     * 種類に合った読み手を返す。MariaDB は MySQL と同じ読み手を使う。
-     *
-     * @param product DB の種類
-     * @return 読み手
-     */
+    /** 種類に合った読み手を返す。MariaDB は MySQL と同じ読み手を使う。 */
     static SchemaQueries of(DatabaseProduct product) {
         return switch (product) {
             case MYSQL, MARIADB -> new MysqlSchemaQueries(product);

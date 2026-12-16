@@ -29,29 +29,17 @@ public enum FontFamily {
     private static final String ALLOWED_VALUES =
             Arrays.stream(values()).map(FontFamily::value).collect(Collectors.joining(", "));
 
-    /**
-     * 画面へ渡す名前（小文字）を返す。
-     *
-     * @return 小文字の名前（例 {@code sans}）
-     */
+    /** 画面へ渡す名前（小文字）を返す。 */
     public String value() {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    /**
-     * 既定の値を返す。
-     *
-     * @return {@link #SANS}
-     */
+    /** 既定の値を返す。 */
     public static FontFamily defaultValue() {
         return SANS;
     }
 
-    /**
-     * 許される値の一覧を、警告のログに出す形の文字列で返す。
-     *
-     * @return {@code sans, serif}
-     */
+    /** 許される値の一覧を、警告のログに出す形の文字列で返す。 */
     public static String allowedValues() {
         return ALLOWED_VALUES;
     }

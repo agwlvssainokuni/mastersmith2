@@ -18,14 +18,7 @@ package cherry.mastersmith.group.service;
 import java.time.Instant;
 import java.util.Objects;
 
-/**
- * 作ったグループの値（作成の応答の元。FS の 2.1 の手順 4）。JPA のエンティティを業務処理の外へ出さないための写し。
- *
- * @param groupId グループの ID
- * @param name 名前
- * @param createdAt 作成の日時
- * @param updatedAt 更新の日時
- */
+/** 作ったグループの値（作成の応答の元。FS の 2.1 の手順 4）。JPA のエンティティを業務処理の外へ出さないための写し。 */
 public record GroupView(long groupId, String name, Instant createdAt, Instant updatedAt) {
 
     /** 値が null でないことを確かめる。 */

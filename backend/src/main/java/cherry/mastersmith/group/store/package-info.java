@@ -20,7 +20,7 @@
  * <p>メソッドの呼び出しの追跡（{@code TraceAspect}）の対象の層（{@code web}・{@code service}・{@code domain}・{@code repository}）の
  * 外の用途名の下位パッケージ。一意・主キー・外部キーの違反の文と、行の排他の上限切れの例外の連なりの奥には、行の値（名前・ID）が入る
  * （捨ての試しの T6）。例外をこのパッケージの中で受けて結果の型（{@link cherry.mastersmith.group.store.StoreOutcome}）に変え、例外の文を
- * 追跡・応答・ログに出さない（BR9.3、NFR1.8）。既存の {@code invitation.lock} と同じ形。
+ * 追跡・応答・ログに出さない。既存の {@code invitation.lock} と同じ形。
  *
  * <p>呼び出し元（{@code group.service}）のトランザクションの中で使い、自分ではトランザクションを始めない。巻き戻しの印は呼び出し元の
  * {@code GroupStoreTransactions} が付ける。使ってよいのは {@code group.service} だけ（{@code GroupBoundaryArchitectureTest}）。

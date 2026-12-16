@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 投入のテスト（BR2.2・BR2.3、NFR1.20・NFR3.11・NFR9.1・NFR10.1、AC2.1.4・AC2.1.5・AC2.2.9）。
+// 投入のテスト。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'

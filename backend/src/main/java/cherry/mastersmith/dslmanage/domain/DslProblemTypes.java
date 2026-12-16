@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * U4 の問題の種類（契約 C6 の code の一覧、BR8.2、NFR5.5）。1つの code の状態コードは1つだけ。
  *
- * <p>説明には、接続先・内部の例外の文言・要求の内容を載せない（NFR5.4）。
+ * <p>説明には、接続先・内部の例外の文言・要求の内容を載せない。
  */
 public final class DslProblemTypes {
 
@@ -119,11 +119,7 @@ public final class DslProblemTypes {
 
     private DslProblemTypes() {}
 
-    /**
-     * U4 の問題の種類をすべて返す。
-     *
-     * @return 問題の種類の一覧
-     */
+    /** U4 の問題の種類をすべて返す。 */
     public static List<ProblemType> all() {
         return List.of(
                 DSL_INVALID,

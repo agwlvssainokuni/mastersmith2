@@ -55,19 +55,12 @@ public final class MailUnexpectedException extends RuntimeException {
      *
      * <p>Jakarta Mail の {@code MessagingException} は {@code getCause()} で次の例外（{@code getNextException()}）を返すため、
      * この連なりに含まれる。
-     *
-     * @param cause 包む失敗
-     * @return 包んだ例外（原因を付けない）
      */
     public static MailUnexpectedException of(Throwable cause) {
         return new MailUnexpectedException(causeTypeNames(cause));
     }
 
-    /**
-     * 原因の連なりの型の名前を返す。
-     *
-     * @return 型の名前（外側から順）
-     */
+    /** 原因の連なりの型の名前を返す。 */
     public List<String> causeTypeNames() {
         return causeTypeNames == null ? List.of() : causeTypeNames;
     }

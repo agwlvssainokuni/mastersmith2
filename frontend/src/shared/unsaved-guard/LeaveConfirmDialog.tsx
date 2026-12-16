@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 未保存の変更の確かめ（Intent 261004-role-menu の U6 の D15、frontend-components.md の 8節）。make-you-chic-ui の
+// 未保存の変更の確かめ。make-you-chic-ui の
 // Modal（role="alertdialog"、背景のクリックで閉じない、はじめのフォーカスは「留まる」）。Escape・[×] は「留まる」と
 // 同じ。閉じた後のフォーカスは、開いたときにフォーカスのあった要素がタブなら選んでいるタブへ戻す（矢印のキーで
 // 別のタブへ移ろうとして止めたとき、選ばれていないタブにフォーカスが残らないため）。それ以外は Modal の既定の戻し。

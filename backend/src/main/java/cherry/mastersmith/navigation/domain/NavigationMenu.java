@@ -18,12 +18,7 @@ package cherry.mastersmith.navigation.domain;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * 業務のメニューの業務処理の結果（{@code entities.md} の ENT-001、BR3.3）。{@code emptyReason} は {@code items} が空のときだけ値を持つ。
- *
- * @param items 絞った後の木（DSL の順）
- * @param emptyReason 空の理由（{@code items} が空でなければ null）
- */
+/** 業務のメニューの業務処理の結果（{@code entities.md} の ENT-001、BR3.3）。{@code emptyReason} は {@code items} が空のときだけ値を持つ。 */
 public record NavigationMenu(List<NavNode> items, EmptyReason emptyReason) {
 
     /** 一覧を変更できないものにし、空の理由が項目の有無と合うことを確かめる。 */
@@ -34,21 +29,12 @@ public record NavigationMenu(List<NavNode> items, EmptyReason emptyReason) {
         }
     }
 
-    /**
-     * 絞った結果から作る（空なら NOTHING_VISIBLE）。
-     *
-     * @param items 絞った後の木
-     * @return 結果
-     */
+    /** 絞った結果から作る（空なら NOTHING_VISIBLE）。 */
     public static NavigationMenu filtered(List<NavNode> items) {
         return new NavigationMenu(items, items.isEmpty() ? EmptyReason.NOTHING_VISIBLE : null);
     }
 
-    /**
-     * DSL が無い・menus が空のときの結果を作る。
-     *
-     * @return 空の木と NOT_CONFIGURED
-     */
+    /** DSL が無い・menus が空のときの結果を作る。 */
     public static NavigationMenu notConfigured() {
         return new NavigationMenu(List.of(), EmptyReason.NOT_CONFIGURED);
     }

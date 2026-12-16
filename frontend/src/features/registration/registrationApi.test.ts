@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// registrationApi のテスト（frontend-components.md の 3節、security-design.md の 3.1、NFR1.1・NFR9.1）。
+// registrationApi のテスト。
 // fetch を差し替えて、要求の形と応答の読み取りを確かめる。ApiClient は本物で動かす。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {

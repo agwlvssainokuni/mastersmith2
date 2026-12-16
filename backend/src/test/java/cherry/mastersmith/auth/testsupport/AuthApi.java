@@ -34,32 +34,18 @@ public final class AuthApi {
 
     private final int port;
 
-    /**
-     * 作る。
-     *
-     * @param port アプリの待ち受けの番号
-     */
+    /** 作る。 */
     public AuthApi(int port) {
         this.client = new HttpTestClient(port);
         this.port = port;
     }
 
-    /**
-     * 自分の配信元（Origin に入れる値）を返す。
-     *
-     * @return 配信元
-     */
+    /** 自分の配信元（Origin に入れる値）を返す。 */
     public String origin() {
         return "http://localhost:" + port;
     }
 
-    /**
-     * ログインする。
-     *
-     * @param email メールアドレス
-     * @param password パスワード
-     * @return 応答
-     */
+    /** ログインする。 */
     public HttpResponse<String> login(String email, String password) {
         String body = MAPPER.writeValueAsString(java.util.Map.of("email", email, "password", password));
         return client.send(client.request("/api/auth/login")
@@ -68,34 +54,17 @@ public final class AuthApi {
                 .build());
     }
 
-    /**
-     * 更新する。
-     *
-     * @param cookie Cookie の値（無ければ null）
-     * @param origin Origin の値（無ければ null）
-     * @return 応答
-     */
+    /** 更新する。 */
     public HttpResponse<String> refresh(String cookie, String origin) {
         return post("/api/auth/session/refresh", cookie, origin);
     }
 
-    /**
-     * ログアウトする。
-     *
-     * @param cookie Cookie の値（無ければ null）
-     * @param origin Origin の値（無ければ null）
-     * @return 応答
-     */
+    /** ログアウトする。 */
     public HttpResponse<String> logout(String cookie, String origin) {
         return post("/api/auth/session/logout", cookie, origin);
     }
 
-    /**
-     * 保護されたテスト用の窓口を呼ぶ。
-     *
-     * @param accessToken アクセストークン（無ければ null）
-     * @return 応答
-     */
+    /** 保護されたテスト用の窓口を呼ぶ。 */
     public HttpResponse<String> me(String accessToken) {
         HttpRequest.Builder builder = client.request(ProtectedTestEndpoint.PATH).GET();
         if (accessToken != null) {
@@ -115,34 +84,19 @@ public final class AuthApi {
         return client.send(builder.build());
     }
 
-    /**
-     * 応答の Set-Cookie のうち、リフレッシュトークンの Cookie の行を返す。
-     *
-     * @param response 応答
-     * @return Set-Cookie の行（無ければ空）
-     */
+    /** 応答の Set-Cookie のうち、リフレッシュトークンの Cookie の行を返す。 */
     public static Optional<String> setCookie(HttpResponse<String> response) {
         List<String> values = response.headers().allValues("Set-Cookie");
         return values.stream().filter(value -> value.startsWith(COOKIE + "=")).findFirst();
     }
 
-    /**
-     * 応答の Set-Cookie から、リフレッシュトークンの値を取り出す。
-     *
-     * @param response 応答
-     * @return 値
-     */
+    /** 応答の Set-Cookie から、リフレッシュトークンの値を取り出す。 */
     public static String cookieValue(HttpResponse<String> response) {
         String line = setCookie(response).orElseThrow();
         return line.substring(COOKIE.length() + 1, line.indexOf(';'));
     }
 
-    /**
-     * 応答の本文からアクセストークンを取り出す。
-     *
-     * @param response 応答
-     * @return アクセストークン
-     */
+    /** 応答の本文からアクセストークンを取り出す。 */
     public static String accessToken(HttpResponse<String> response) {
         return (String) HttpTestClient.json(response).get("accessToken");
     }

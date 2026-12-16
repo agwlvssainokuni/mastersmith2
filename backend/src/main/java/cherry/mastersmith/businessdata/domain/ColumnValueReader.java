@@ -18,18 +18,12 @@ package cherry.mastersmith.businessdata.domain;
 import java.util.Optional;
 
 /**
- * 要求の文字をカラムの型として読む口（BR4.7・BR6.2・BR7.8）。実装は {@code repository} の {@code ColumnValueCodec} の1か所で、
+ * 要求の文字をカラムの型として読む口。実装は {@code repository} の {@code ColumnValueCodec} の1か所で、
  * 読めない値（桁あふれを含む）は例外にせず空を返す。
  */
 @FunctionalInterface
 public interface ColumnValueReader {
 
-    /**
-     * 文字をカラムの型として読む。
-     *
-     * @param column カラム
-     * @param text 要求の文字（null でない）
-     * @return 型として読んだ値（読めなければ空）
-     */
+    /** 文字をカラムの型として読む。 */
     Optional<BoundValue> read(ColumnAccess column, String text);
 }

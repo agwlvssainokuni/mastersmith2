@@ -49,10 +49,10 @@ import org.springframework.stereotype.Component;
 
 /**
  * 業務データの行の SQL を組み立てて実行する唯一の部品（BR3.5、logical-components.md の L10）。引数は貸し出し中の
- * {@link TargetReadSession} で、{@code java.sql.Connection} を直接受けない（BR10.1）。
+ * {@link TargetReadSession} で、{@code java.sql.Connection} を直接受けない。
  *
- * <p>識別子は判定の材料の種類ごとの名前の一覧で引用し、値はすべて {@link ColumnValueCodec} の型ごとのセッターでバインドする
- * （BR3.3・BR3.4・BR7.8）。{@code SQLException} と非検査の例外は各メソッドの中で受け、メッセージと原因を捨てた
+ * <p>識別子は判定の材料の種類ごとの名前の一覧で引用し、値はすべて {@link ColumnValueCodec} の型ごとのセッターでバインドする。
+ * {@code SQLException} と非検査の例外は各メソッドの中で受け、メッセージと原因を捨てた
  * {@link RowQueryFailure} にして返す（BR10.2、NFR 設計のレビュー R-02）。時間切れの後は同じ接続で続けて問い合わせない。
  *
  * <p>文（{@code prepareStatement}・{@code createStatement}）を作るのは {@link #search}・{@link #detail} と、書き込みの
@@ -72,17 +72,10 @@ public class RowSqlExecutor {
     /**
      * 一覧と検索を読む（件数とページ。BR5.6〜BR5.8）。件数が読み飛ばす行の数以下なら、行を読まずに空のページを返す。
      *
-     * <p>参照先の読み取りの指定（Intent 261029-reference-lookup-cleanup の U1、BR11.2・BR11.4）があるときは、件数の文を作らず、指定の
+     * <p>参照先の読み取りの指定があるときは、件数の文を作らず、指定の
      * 値のカラム・表示の列・NULL の除外・長さの条件・固定の並び・読む行・読み飛ばす数で1文だけ流し、{@link RowSearchResult.Rows} を
-     * 返す（{@code page} は使わない）。指定が無いときは今までと同じ文（BR12.4）。どちらも文ごとの上限は
+     * 返す（{@code page} は使わない）。指定が無いときは今までと同じ文。どちらも文ごとの上限は
      * {@code session.queryTimeoutSeconds()}（参照先では呼ぶ側が締め切りで絞った session を渡す。BR8.4）。
-     *
-     * @param session 貸し出し中の接続
-     * @param view 判定の材料
-     * @param conditions 型として読んだ条件
-     * @param page ページの指定（参照先の読み取りでは使わない。null でよい）
-     * @param reference 参照先の読み取りの指定（一覧と検索では空）
-     * @return 件数とページ・件数を数えない行、または失敗
      */
     public RowSearchResult search(
             TargetReadSession session,
@@ -176,14 +169,7 @@ public class RowSqlExecutor {
         return failure;
     }
 
-    /**
-     * 詳細を読む（主キーの条件、最大2行。BR6.3）。
-     *
-     * @param session 貸し出し中の接続
-     * @param view 判定の材料（DETAIL が許されるもの）
-     * @param key 型として読んだ主キー
-     * @return 1行・0行・2行以上・失敗
-     */
+    /** 詳細を読む（主キーの条件、最大2行。BR6.3）。 */
     public RowDetailResult detail(TargetReadSession session, TableAccessView view, RowKey key) {
         RowDialect dialect = RowDialect.of(session.product());
         RowQueryStage stage = RowQueryStage.BIND;
@@ -215,15 +201,7 @@ public class RowSqlExecutor {
         }
     }
 
-    /**
-     * 送った unique のカラムを、1文で事前に問い合わせる（BR5.1、W1）。更新では自分の行を除く。問い合わせるカラムが無ければ文を流さない。
-     *
-     * @param session 貸し出し中の書き込みの接続
-     * @param view 判定の材料
-     * @param values 送った型つきの値
-     * @param self 自分の行の主キー（作成では null）
-     * @return 重なりが無い・重なった・失敗
-     */
+    /** 送った unique のカラムを、1文で事前に問い合わせる（BR5.1、W1）。更新では自分の行を除く。問い合わせるカラムが無ければ文を流さない。 */
     public RowPrecheckResult precheckUnique(
             TargetWriteSession session, TableAccessView view, List<TypedValue> values, RowKey self) {
         RowDialect dialect = RowDialect.of(session.product());
@@ -257,15 +235,10 @@ public class RowSqlExecutor {
     }
 
     /**
-     * 送ったカラムだけで1行を作り、作った行の主キーの値を読む（BR2.2・BR7.1・BR7.2）。文の直前にセーブポイントを置く（違反の後の確かめの
+     * 送ったカラムだけで1行を作り、作った行の主キーの値を読む。文の直前にセーブポイントを置く（違反の後の確かめの
      * ため）。送らなかった主キーは、主キーのカラムの名前を渡して生成された鍵として読む（W8。全部のカラムを受け取らない）。値で送った
      * 主キーで鍵が空なのは失敗に数えない。生成された鍵を文字として読めないときも鍵を返さず、失敗にしない（コードのレビューの R-03）。
      * 結果の読みの例外は想定外の失敗（R-02）。
-     *
-     * @param session 貸し出し中の書き込みの接続
-     * @param view 判定の材料
-     * @param values 送った型つきの値
-     * @return 作った・失敗
      */
     public RowInsertResult insert(TargetWriteSession session, TableAccessView view, List<TypedValue> values) {
         RowDialect dialect = RowDialect.of(session.product());
@@ -308,14 +281,8 @@ public class RowSqlExecutor {
     }
 
     /**
-     * 送ったカラムだけを SET し、主キーで行を指して更新する（BR2.3・BR8.1）。文の直前にセーブポイントを置く。件数は一致した行で数える
+     * 送ったカラムだけを SET し、主キーで行を指して更新する。文の直前にセーブポイントを置く。件数は一致した行で数える
      * （BR8.2。書き込みの接続の設定で固定）。
-     *
-     * @param session 貸し出し中の書き込みの接続
-     * @param view 判定の材料
-     * @param values 変えた型つきの値（1つ以上）
-     * @param key 主キー
-     * @return 件数・失敗
      */
     public RowChangeResult update(
             TargetWriteSession session, TableAccessView view, List<TypedValue> values, RowKey key) {
@@ -336,14 +303,7 @@ public class RowSqlExecutor {
         }
     }
 
-    /**
-     * 主キーで行を指して削除する（BR8.1）。外部キーの {@code ON DELETE CASCADE} は DB に任せる。外部キーの違反は保存の拒否（BR6.3）。
-     *
-     * @param session 貸し出し中の書き込みの接続
-     * @param view 判定の材料
-     * @param key 主キー
-     * @return 件数・失敗
-     */
+    /** 主キーで行を指して削除する（BR8.1）。外部キーの {@code ON DELETE CASCADE} は DB に任せる。外部キーの違反は保存の拒否（BR6.3）。 */
     public RowChangeResult delete(TargetWriteSession session, TableAccessView view, RowKey key) {
         RowDialect dialect = RowDialect.of(session.product());
         try {
@@ -361,14 +321,7 @@ public class RowSqlExecutor {
 
     /**
      * 違反の後に、同じ接続・同じトランザクションの中で、違反のカラムを1文で確かめる（BR6.2。口がセーブポイントへ戻した後に呼ぶ）。候補が
-     * ちょうど1つならそのカラム、0 か 2 以上なら空。失敗は段 {@link RowWriteStage#INSPECT} の失敗（BR6.4）。
-     *
-     * @param session 貸し出し中の書き込みの接続
-     * @param view 判定の材料
-     * @param reference 外部キーの違反なら true、一意の違反なら false
-     * @param values 送った型つきの値
-     * @param self 自分の行の主キー（作成では null。一意の確かめで自分の行を除く）
-     * @return 確かめた・失敗
+     * ちょうど1つならそのカラム、0 か 2 以上なら空。失敗は段 {@link RowWriteStage#INSPECT} の失敗。
      */
     public RowInspectResult inspectViolation(
             TargetWriteSession session, TableAccessView view, boolean reference, List<TypedValue> values, RowKey self) {

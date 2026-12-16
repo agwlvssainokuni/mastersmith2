@@ -28,24 +28,6 @@ import java.util.Map;
 /**
  * 定義の API の応答（契約 C2 の {@code TableDefinition} に、機能設計の X3 の {@code rowLabelColumns} と BR9.1 の
  * {@code definitionChanged} を足した形）。名前と設定だけを持ち、行の値を持たない。
- *
- * @param definitionId 今の定義の識別
- * @param definitionChanged 要求の識別が今と違うか
- * @param schema スキーマ名
- * @param table テーブル名
- * @param displayName テーブルの表示名
- * @param view ビューか
- * @param hasPrimaryKey 主キー（ビューは主キーの設定）があるか
- * @param primaryKeyColumns 行を指す主キーのカラム（DETAIL が許されるときだけ。ほかは空）
- * @param operations 許す操作
- * @param restrictionReason 行えない操作の理由（無ければ null）
- * @param writeConfigured 書き込みの接続の設定があるか（U1 では常に false）
- * @param rowLabelColumns 行を見分ける値のカラム
- * @param listColumns 一覧の列
- * @param detailColumns 詳細の列
- * @param searchFields 検索の項目
- * @param sortableColumns 並べ替えに使えるカラム
- * @param defaultSort 既定の並び
  */
 public record TableDefinitionResponse(
         DefinitionIdBody definitionId,
@@ -66,26 +48,12 @@ public record TableDefinitionResponse(
         List<String> sortableColumns,
         List<SortKeyBody> defaultSort) {
 
-    /**
-     * 判定の材料から作る。
-     *
-     * @param view 判定の材料
-     * @param definitionChanged 要求の識別が今と違うか
-     * @return 応答
-     */
+    /** 判定の材料から作る。 */
     static TableDefinitionResponse from(TableAccessView view, boolean definitionChanged) {
         return from(view, definitionChanged, DefinitionPurpose.VIEW, Map.of());
     }
 
-    /**
-     * 判定の材料と参照の項目から作る（Intent 261029-reference-lookup-cleanup の U1。各カラムに {@code reference} を載せる）。
-     *
-     * @param view 判定の材料
-     * @param definitionChanged 要求の識別が今と違うか
-     * @param purpose 用途
-     * @param references カラムの名前ごとの参照の項目（VIEW では空）
-     * @return 応答
-     */
+    /** 判定の材料と参照の項目から作る（Intent 261029-reference-lookup-cleanup の U1。各カラムに {@code reference} を載せる）。 */
     static TableDefinitionResponse from(
             TableAccessView view,
             boolean definitionChanged,

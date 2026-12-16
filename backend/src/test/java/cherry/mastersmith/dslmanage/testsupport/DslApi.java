@@ -48,12 +48,7 @@ public final class DslApi {
 
     private final int port;
 
-    /**
-     * 作る。
-     *
-     * @param port アプリの待ち受けの番号
-     * @param accessToken アクセストークン（無ければ null。未認証の要求）
-     */
+    /** 作る。 */
     public DslApi(int port, String accessToken) {
         this(port, accessToken, null);
     }
@@ -65,12 +60,7 @@ public final class DslApi {
         this.port = port;
     }
 
-    /**
-     * 表示言語（Accept-Language）を変えた補助を返す。
-     *
-     * @param acceptLanguage Accept-Language の値
-     * @return 補助
-     */
+    /** 表示言語（Accept-Language）を変えた補助を返す。 */
     public DslApi withLanguage(String acceptLanguage) {
         return new DslApi(port, accessToken, acceptLanguage);
     }
@@ -86,22 +76,12 @@ public final class DslApi {
         return builder;
     }
 
-    /**
-     * GET を送る。
-     *
-     * @param path {@code /api/admin/dsl} からのパス
-     * @return 応答
-     */
+    /** GET を送る。 */
     public HttpResponse<String> get(String path) {
         return client.send(request(path).GET().build());
     }
 
-    /**
-     * GET を送り、本文をバイト列で受け取る。
-     *
-     * @param path {@code /api/admin/dsl} からのパス
-     * @return 応答
-     */
+    /** GET を送り、本文をバイト列で受け取る。 */
     public HttpResponse<byte[]> getBytes(String path) {
         try {
             return HttpClient.newHttpClient()
@@ -114,25 +94,12 @@ public final class DslApi {
         }
     }
 
-    /**
-     * DSL を投入する（{@code application/yaml}）。
-     *
-     * @param body 本文
-     * @param source 出どころ（UPLOAD・PASTE）
-     * @return 応答
-     */
+    /** DSL を投入する（{@code application/yaml}）。 */
     public HttpResponse<String> submit(byte[] body, String source) {
         return submit(body, source, "application/yaml");
     }
 
-    /**
-     * 本文の形を指定して DSL を投入する。
-     *
-     * @param body 本文
-     * @param source 出どころ
-     * @param contentType 本文の形
-     * @return 応答
-     */
+    /** 本文の形を指定して DSL を投入する。 */
     public HttpResponse<String> submit(byte[] body, String source, String contentType) {
         return client.send(request("/preview?source=" + source)
                 .header("Content-Type", contentType)
@@ -143,10 +110,6 @@ public final class DslApi {
     /**
      * 本文を送らずに、{@code Content-Length} のヘッダーだけで投入の要求を送り、応答を受け取る。本文を読まずに断ること（413・401）を
      * 確かめるために使う（アプリが本文を読もうとすれば、送られないため応答が返らず、読み取りの待ちの上限で失敗する）。
-     *
-     * @param contentLength 名乗る本文の大きさ
-     * @param source 出どころ
-     * @return 状態コードと本文
      */
     public RawResponse submitHeadersOnly(long contentLength, String source) {
         try (Socket socket = new Socket("localhost", port)) {
@@ -214,63 +177,34 @@ public final class DslApi {
         return line.toString(StandardCharsets.UTF_8);
     }
 
-    /**
-     * 本文を送らない要求の応答。
-     *
-     * @param status 状態コード
-     * @param body 本文
-     */
+    /** 本文を送らない要求の応答。 */
     public record RawResponse(int status, String body) {}
 
-    /**
-     * スキーマを読み込む。
-     *
-     * @return 応答
-     */
+    /** スキーマを読み込む。 */
     public HttpResponse<String> generate() {
         return client.send(request("/preview/generate")
                 .POST(HttpRequest.BodyPublishers.noBody())
                 .build());
     }
 
-    /**
-     * プレビューを破棄する。
-     *
-     * @return 応答
-     */
+    /** プレビューを破棄する。 */
     public HttpResponse<String> discard() {
         return client.send(request("/preview").DELETE().build());
     }
 
-    /**
-     * 適用する。
-     *
-     * @param previewId 見たプレビューの識別
-     * @return 応答
-     */
+    /** 適用する。 */
     public HttpResponse<String> apply(String previewId) {
         return post("/apply", MAPPER.writeValueAsString(Map.of("previewId", previewId)));
     }
 
-    /**
-     * 履歴の版をプレビューに戻す（本文なし）。
-     *
-     * @param revisionId 戻す版の識別
-     * @return 応答
-     */
+    /** 履歴の版をプレビューに戻す（本文なし）。 */
     public HttpResponse<String> restore(String revisionId) {
         return client.send(request("/history/" + revisionId + "/restore")
                 .POST(HttpRequest.BodyPublishers.noBody())
                 .build());
     }
 
-    /**
-     * JSON の本文で POST を送る。
-     *
-     * @param path {@code /api/admin/dsl} からのパス
-     * @param json 本文
-     * @return 応答
-     */
+    /** JSON の本文で POST を送る。 */
     public HttpResponse<String> post(String path, String json) {
         return client.send(request(path)
                 .header("Content-Type", "application/json")
@@ -278,12 +212,7 @@ public final class DslApi {
                 .build());
     }
 
-    /**
-     * 投入して、置かれたプレビューの識別を返す（201 でなければ失敗させる）。
-     *
-     * @param body 本文
-     * @return previewId
-     */
+    /** 投入して、置かれたプレビューの識別を返す（201 でなければ失敗させる）。 */
     public String submitOk(byte[] body) {
         HttpResponse<String> response = submit(body, "PASTE");
         if (response.statusCode() != 201) {
@@ -292,22 +221,12 @@ public final class DslApi {
         return (String) json(response).get("previewId");
     }
 
-    /**
-     * JSON の対応表にする。
-     *
-     * @param response 応答
-     * @return 対応表
-     */
+    /** JSON の対応表にする。 */
     public static Map<String, Object> json(HttpResponse<String> response) {
         return HttpTestClient.json(response);
     }
 
-    /**
-     * JSON の並びにする。
-     *
-     * @param response 応答
-     * @return 並び
-     */
+    /** JSON の並びにする。 */
     public static List<Map<String, Object>> jsonList(HttpResponse<String> response) {
         return MAPPER.readValue(response.body(), new TypeReference<List<Map<String, Object>>>() {});
     }

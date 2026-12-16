@@ -33,8 +33,8 @@ import org.springframework.web.bind.annotation.RestController;
  *   <li>{@code GET /api/me/navigation}: 200 と作業ロールで絞った業務のメニューの木（空のときは空の理由）
  * </ul>
  *
- * <p>主体は要求の文脈の {@link AuthenticatedUser} の利用者 ID だけを読み、利用者を指す値を要求から受け取らない（BR1.1・NFR1.4）。監査に
- * 残さない（BR5.5・BR7.3）。テーブルの置き場を問い合わせる {@code GET /api/me/table-access} は、画面が呼ばなくなった（業務データの API
+ * <p>主体は要求の文脈の {@link AuthenticatedUser} の利用者 ID だけを読み、利用者を指す値を要求から受け取らない。監査に
+ * 残さない。テーブルの置き場を問い合わせる {@code GET /api/me/table-access} は、画面が呼ばなくなった（業務データの API
  * の定義が置き場の権限を返す）ため、Intent 261025-deps-perf-carryover の FR3.3 で削除した。
  */
 @RestController
@@ -47,21 +47,12 @@ public class NavigationController {
 
     private final NavigationService service;
 
-    /**
-     * 作る。
-     *
-     * @param service 業務のメニューの業務処理
-     */
+    /** 作る。 */
     public NavigationController(NavigationService service) {
         this.service = service;
     }
 
-    /**
-     * 自分の業務のメニューを読む。
-     *
-     * @param user 要求の文脈の主体
-     * @return 絞った木と空の理由
-     */
+    /** 自分の業務のメニューを読む。 */
     @GetMapping(path = "/navigation", produces = MediaType.APPLICATION_JSON_VALUE)
     public NavigationResponse navigation(@AuthenticationPrincipal AuthenticatedUser user) {
         return NavigationResponse.from(service.menu(user.userId()));

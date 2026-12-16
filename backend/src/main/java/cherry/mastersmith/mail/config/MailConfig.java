@@ -41,10 +41,6 @@ public class MailConfig {
      * 起動時に1回だけ設定を点検する。欠け・不正があれば、項目の名前だけを WARN で1件出す（値は出さない。BR1.3、NFR2.1）。
      * あわせて、設定の状態（設定がない・不正・ある）と方式だけを INFO で1行出す（接続先・差出人・資格情報の値は出さない。
      * 計画の 8節の P2）。
-     *
-     * @param senderProvider 送信の部品（無ければ空）
-     * @param properties 差出人の設定
-     * @return 点検の結果
      */
     @Bean
     public MailSettings mailSettings(
@@ -63,11 +59,8 @@ public class MailConfig {
     }
 
     /**
-     * 起動のときに本番の一覧と置き場のテンプレートを準備する。欠け・壊れ・名前の誤りがあれば起動を止める（BR2.3）。準備した
+     * 起動のときに本番の一覧と置き場のテンプレートを準備する。欠け・壊れ・名前の誤りがあれば起動を止める。準備した
      * テンプレートの件数と名前（templateId と language）だけを INFO で1行出す（計画の 8節の P2）。
-     *
-     * @param resolver リソースの数え上げと読み込み（アプリの文脈）
-     * @return 準備したテンプレート
      */
     @Bean
     public MailTemplateRegistry mailTemplateRegistry(ResourcePatternResolver resolver) {
@@ -80,12 +73,7 @@ public class MailConfig {
         return registry;
     }
 
-    /**
-     * 設定の状態の名前を返す（ログに出す値。設定の値は含めない）。
-     *
-     * @param settings 点検の結果
-     * @return {@code NOT_CONFIGURED}・{@code INVALID}・{@code CONFIGURED} のどれか
-     */
+    /** 設定の状態の名前を返す（ログに出す値。設定の値は含めない）。 */
     static String stateName(MailSettings settings) {
         return switch (settings) {
             case MailSettings.NotConfigured notConfigured -> "NOT_CONFIGURED";
@@ -94,12 +82,7 @@ public class MailConfig {
         };
     }
 
-    /**
-     * 使う暗号化の方式の名前を返す。使えない設定では {@code UNUSED}（送らないため）。
-     *
-     * @param settings 点検の結果
-     * @return 方式の名前
-     */
+    /** 使う暗号化の方式の名前を返す。使えない設定では {@code UNUSED}（送らないため）。 */
     static String encryptionName(MailSettings settings) {
         return settings instanceof MailSettings.Usable usable ? usable.mode().name() : "UNUSED";
     }

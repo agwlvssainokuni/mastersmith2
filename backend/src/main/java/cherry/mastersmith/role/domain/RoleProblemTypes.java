@@ -23,12 +23,12 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * RoleManagement の問題の種類（Intent 261004-role-menu の U4、BR13.1、計画の 4.2）。1つの code に1つの状態コードを固定し、code は一度
+ * RoleManagement の問題の種類。1つの code に1つの状態コードを固定し、code は一度
  * 決めたら変えない。B4 の7つ、B5 の {@code ROLE_NOT_ASSIGNED}、B6 の {@code ROLE_TRANSFER_INVALID}・{@code ROLE_TRANSFER_STALE}。
- * 割り当ての相手がいないときは、user の {@code USER_NOT_FOUND} と group の {@code GROUP_NOT_FOUND} を使い回す（BR13.2）。
+ * 割り当ての相手がいないときは、user の {@code USER_NOT_FOUND} と group の {@code GROUP_NOT_FOUND} を使い回す。
  *
  * <p>入力の誤りは既存の {@code VALIDATION_FAILED}（400）、未認証は既存の {@code AUTHENTICATION_REQUIRED}（401）、管理者でないは既存の
- * {@code ACCESS_DENIED}（403）を使うため、ここには置かない（BR13.2）。{@code DSL_NOT_APPLIED} は今のアプリに同じ code が無いため
+ * {@code ACCESS_DENIED}（403）を使うため、ここには置かない。{@code DSL_NOT_APPLIED} は今のアプリに同じ code が無いため
  * role に定義し、U5 navigation が使うときはこの定義を使い回す（計画の D-36）。説明文にロールの名前・ID・対象の名前を載せない。
  */
 public final class RoleProblemTypes {
@@ -135,12 +135,7 @@ public final class RoleProblemTypes {
 
     private RoleProblemTypes() {}
 
-    /**
-     * 業務の拒否の理由に当たる問題の種類を返す（BR13.1。1つの理由に1つの code）。
-     *
-     * @param rejection 業務の拒否の理由
-     * @return 問題の種類
-     */
+    /** 業務の拒否の理由に当たる問題の種類を返す（BR13.1。1つの理由に1つの code）。 */
     public static ProblemType of(RoleRejection rejection) {
         Objects.requireNonNull(rejection, "rejection");
         return switch (rejection) {
@@ -157,11 +152,7 @@ public final class RoleProblemTypes {
         };
     }
 
-    /**
-     * RoleManagement の問題の種類をすべて返す。
-     *
-     * @return 問題の種類の一覧
-     */
+    /** RoleManagement の問題の種類をすべて返す。 */
     public static List<ProblemType> all() {
         return List.of(
                 ROLE_NOT_FOUND,

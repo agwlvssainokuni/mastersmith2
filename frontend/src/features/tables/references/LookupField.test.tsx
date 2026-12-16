@@ -131,7 +131,7 @@ describe('LookupField', () => {
   })
 })
 
-// 直しの Bolt B7（U3 R-01・R-02）: 必須の印と、FormField の文脈による欄への結び付け
+// 直しの Bolt B7: 必須の印と、FormField の文脈による欄への結び付け
 describe('LookupField required mark and field binding', () => {
   it('has no mark and no aria-required for a clearable field', async () => {
     renderField({ clearable: true })

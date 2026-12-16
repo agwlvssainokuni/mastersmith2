@@ -18,19 +18,7 @@ package cherry.mastersmith.dsl.domain;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * カラム1つの定義。
- *
- * @param name 物理名
- * @param label 表示名
- * @param dbType DB 上の型
- * @param formPart フォーム部品
- * @param search 検索条件
- * @param list 一覧表示
- * @param detail 詳細・編集の画面に出すか
- * @param validations バリデーション（0件以上。DSL の順）
- * @param options 選択肢の出どころ（無ければ null）
- */
+/** カラム1つの定義。 */
 public record DslColumn(
         String name,
         DisplayName label,

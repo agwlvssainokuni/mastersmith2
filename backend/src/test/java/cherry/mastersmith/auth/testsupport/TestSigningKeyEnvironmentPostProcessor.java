@@ -54,12 +54,7 @@ public class TestSigningKeyEnvironmentPostProcessor implements EnvironmentPostPr
                 .addFirst(new MapPropertySource("testSigningKey", Map.of(SIGNING_KEY, randomKey(32))));
     }
 
-    /**
-     * 指定したバイト数の乱数を Base64 にした鍵を作る。
-     *
-     * @param bytes バイト数
-     * @return Base64 の鍵
-     */
+    /** 指定したバイト数の乱数を Base64 にした鍵を作る。 */
     public static String randomKey(int bytes) {
         byte[] key = new byte[bytes];
         RANDOM.nextBytes(key);

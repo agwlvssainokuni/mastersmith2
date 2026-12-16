@@ -19,7 +19,7 @@ import java.util.Collection;
 import java.util.Objects;
 
 /**
- * 識別子を SQL に組み込むときの、唯一の入り口（BR2.4、NFR6.1）。
+ * 識別子を SQL に組み込むときの、唯一の入り口。
  *
  * <p>今の読み取りの問い合わせは固定の文で識別子を組み込まないため使わない。後で識別子を組み込む問い合わせが要るときは、
  * 読み取った名前の一覧にあるものだけを {@link #quoteKnown} で囲む。利用者の入力から識別子を作らない。
@@ -28,13 +28,7 @@ public final class SqlIdentifiers {
 
     private SqlIdentifiers() {}
 
-    /**
-     * 識別子を DB の種類に合った引用符で囲む。中の引用符は二重にする。
-     *
-     * @param product DB の種類
-     * @param identifier 識別子（空・NUL を含むものは受け付けない）
-     * @return 囲んだ識別子
-     */
+    /** 識別子を DB の種類に合った引用符で囲む。中の引用符は二重にする。 */
     public static String quote(DatabaseProduct product, String identifier) {
         Objects.requireNonNull(product, "product は必須です");
         if (identifier == null || identifier.isEmpty()) {
@@ -56,12 +50,8 @@ public final class SqlIdentifiers {
     }
 
     /**
-     * 読み取った名前の一覧にある識別子だけを、DB の種類に合った引用符で囲む（BR2.4）。
+     * 読み取った名前の一覧にある識別子だけを、DB の種類に合った引用符で囲む。
      *
-     * @param product DB の種類
-     * @param identifier 識別子
-     * @param knownNames 読み取った名前の一覧
-     * @return 囲んだ識別子
      * @throws IllegalArgumentException 一覧に無いとき（問い合わせをせずに想定外の失敗とする）
      */
     public static String quoteKnown(DatabaseProduct product, String identifier, Collection<String> knownNames) {

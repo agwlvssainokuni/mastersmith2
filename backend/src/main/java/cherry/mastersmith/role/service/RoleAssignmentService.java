@@ -55,12 +55,12 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p>このクラスには {@code @Transactional} を付けず、トランザクションを {@link TransactionTemplate} で作る。変える操作は、store を呼ぶ
  * 1つ目のトランザクションを {@link RoleStoreTransactions} で組み、入力 → ロールの行の排他 → 待ち合わせの口 → 相手の有無（グループは
  * group の {@code lockForAssignment} でグループの行を排他。ロール → グループの順。BR8.2）→ すでに割り当て済み → 書き込みと flush → 成功の
- * 出来事の順に進む（BR6.9）。業務の拒否と違反の読み替えは、1つ目を巻き戻した後に2つ目のトランザクション（書き込みなし）で失敗の出来事を
+ * 出来事の順に進む。業務の拒否と違反の読み替えは、1つ目を巻き戻した後に2つ目のトランザクション（書き込みなし）で失敗の出来事を
  * 出す（計画の 4.3、13節 Q2: A）。待ちの上限切れは出来事を出さない（ロールの行と割り当ての主キーは {@code ROLE_BUSY}、グループの行は
  * {@code GROUP_BUSY}）。
  *
  * <p>割り当ての相手の利用者は {@code user.service} で有無だけを確かめ（招待中の人は行が無く {@code USER_NOT_FOUND}、停止中は受け付ける。
- * BR6.1）、操作する人の業務データの権限では縛らない（BR6.10）。読み取りの利用者の氏名・メールアドレスは伏せ字の型のまま受け渡す（BR12.1）。
+ * BR6.1）、操作する人の業務データの権限では縛らない。読み取りの利用者の氏名・メールアドレスは伏せ字の型のまま受け渡す。
  */
 @Service
 public class RoleAssignmentService {
@@ -90,20 +90,7 @@ public class RoleAssignmentService {
 
     private final TransactionTemplate readOnly;
 
-    /**
-     * 作る。
-     *
-     * @param transactions store を呼ぶ1つ目のトランザクションの入口
-     * @param roles ロールの表の読み取り
-     * @param assignments 割り当ての表の読み取り
-     * @param userAccounts UserAccount の口（利用者の有無とまとめて読む口）
-     * @param groups group の読み取りと排他の口
-     * @param userRoles 利用者のロールを決める読み取り
-     * @param barrier 待ち合わせの口
-     * @param eventPublisher 監査の出来事の知らせ
-     * @param clock 時計
-     * @param transactionManager トランザクションの管理
-     */
+    /** 作る。 */
     public RoleAssignmentService(
             RoleStoreTransactions transactions,
             RoleRepository roles,
@@ -129,15 +116,7 @@ public class RoleAssignmentService {
         this.readOnly.setReadOnly(true);
     }
 
-    /**
-     * ロールを利用者に割り当てる（FS の 2.8、BR6.1〜BR6.3・BR6.9）。判定の順は ロールの有無 → 利用者の有無 → すでに割り当て済み。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID（認証の主体から読んだ値）
-     * @param origin 要求の送り手の情報
-     * @param roleId ロールの ID（要求の値のまま。0 以下は無いロール）
-     * @param userId 相手の利用者 ID（要求の値のまま）
-     * @return 結果
-     */
+    /** ロールを利用者に割り当てる（FS の 2.8、BR6.1〜BR6.3・BR6.9）。判定の順は ロールの有無 → 利用者の有無 → すでに割り当て済み。 */
     public RoleAssignmentResult assignUser(long actorUserId, RequestOrigin origin, long roleId, long userId) {
         Objects.requireNonNull(origin, "origin");
         Target target = Target.user(userId);
@@ -164,12 +143,6 @@ public class RoleAssignmentService {
     /**
      * ロールをグループに割り当てる（FS の 2.8、BR6.2・BR6.3・BR6.6・BR6.9・BR8.2）。ロールの行の後にグループの行を排他する。判定の順は
      * ロールの有無 → グループの有無 → すでに割り当て済み。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param roleId ロールの ID（要求の値のまま）
-     * @param groupId 相手のグループの ID（要求の値のまま）
-     * @return 結果
      */
     public RoleAssignmentResult assignGroup(long actorUserId, RequestOrigin origin, long roleId, long groupId) {
         Objects.requireNonNull(origin, "origin");
@@ -206,13 +179,7 @@ public class RoleAssignmentService {
 
     /**
      * 利用者への直接の割り当てを外す（FS の 2.8、BR6.4）。割り当てていない組（存在しない利用者を含む）は {@code ROLE_NO_CHANGE}。作業ロールの
-     * 保存は書き換えない（BR7.3・BR7.4）。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param roleId ロールの ID（要求の値のまま）
-     * @param userId 相手の利用者 ID（要求の値のまま）
-     * @return 結果
+     * 保存は書き換えない。
      */
     public RoleAssignmentResult unassignUser(long actorUserId, RequestOrigin origin, long roleId, long userId) {
         Objects.requireNonNull(origin, "origin");
@@ -229,12 +196,6 @@ public class RoleAssignmentService {
     /**
      * グループへの割り当てを外す（FS の 2.8、BR6.4・BR6.6・BR8.2）。ロールの行の後にグループの行を排他する。グループがいなくても続け、組の行が
      * 無いため {@code ROLE_NO_CHANGE} になる。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param roleId ロールの ID（要求の値のまま）
-     * @param groupId 相手のグループの ID（要求の値のまま）
-     * @return 結果
      */
     public RoleAssignmentResult unassignGroup(long actorUserId, RequestOrigin origin, long roleId, long groupId) {
         Objects.requireNonNull(origin, "origin");
@@ -258,9 +219,6 @@ public class RoleAssignmentService {
     /**
      * ロールの割り当ての一覧を読む（FS の 2.8 の読み取り、BR6.5・BR6.11・BR12.1）。直接の割り当ての利用者と、そのロールを持つグループの
      * メンバー（{@code memberUserIds} でまとめて1回）を合わせ、利用者ごとに出どころを並べる。監査の出来事は出さない。
-     *
-     * @param roleId ロールの ID（要求の値のまま）
-     * @return 結果
      */
     public RoleAssignmentsResult assignments(long roleId) {
         return Objects.requireNonNull(
@@ -292,12 +250,7 @@ public class RoleAssignmentService {
                 "result");
     }
 
-    /**
-     * グループに割り当てたロールを読む（FS の 2.8 の読み取り）。監査の出来事は出さない。
-     *
-     * @param groupId グループの ID（要求の値のまま）
-     * @return 結果
-     */
+    /** グループに割り当てたロールを読む（FS の 2.8 の読み取り）。監査の出来事は出さない。 */
     public GroupRolesResult rolesOfGroup(long groupId) {
         return Objects.requireNonNull(
                 readOnly.execute(status -> {
@@ -315,9 +268,6 @@ public class RoleAssignmentService {
     /**
      * 利用者のロールと出どころを読む（FS の 2.8 の読み取り、BR6.5）。招待中の人は利用者の行が無く {@code USER_NOT_FOUND}。監査の出来事は
      * 出さない。
-     *
-     * @param userId 利用者 ID（要求の値のまま）
-     * @return 結果
      */
     public UserRolesResult rolesOfUser(long userId) {
         return Objects.requireNonNull(
@@ -460,12 +410,7 @@ public class RoleAssignmentService {
                 .orElse(null);
     }
 
-    /**
-     * 割り当ての相手（利用者かグループのちょうど一方）。
-     *
-     * @param userId 利用者 ID（グループのときは null）
-     * @param groupId グループの ID（利用者のときは null）
-     */
+    /** 割り当ての相手（利用者かグループのちょうど一方）。 */
     record Target(Long userId, Long groupId) {
 
         static Target user(long userId) {

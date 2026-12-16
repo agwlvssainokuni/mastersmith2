@@ -24,19 +24,6 @@ import java.util.Objects;
  * {@code audit} が確定の後の受け取り（トランザクションが無いときも受ける）で監査の行に写す。
  *
  * <p>主キー以外の値・更新の前後の値・JDBC の例外のメッセージ・接続先を持たない。
- *
- * @param actorUserId 操作した人の利用者 ID（要求の文脈から読んだ値）
- * @param workRoleId 作業ロールの ID（無ければ null）
- * @param schema スキーマ名（写しの DSL の名前）
- * @param table テーブル名（写しの DSL の名前）
- * @param operation 操作
- * @param result 結果
- * @param reason 監査の理由の値（成功のときは null）
- * @param detail 主キーの JSON（{@link AuditDetailBuilder} が作ったもの。主キーの無いテーブルの作成・主キーの決まらない失敗では null）
- * @param keyColumnCount 主キーのカラムの数
- * @param keyTruncated 主キーの値を切り詰めたなら true
- * @param occurredAt 出来事が起きた日時（注入した時計の値）
- * @param origin 要求の送り手の情報
  */
 public record BusinessDataChangedEvent(
         long actorUserId,
@@ -68,20 +55,7 @@ public record BusinessDataChangedEvent(
         }
     }
 
-    /**
-     * 出来事を作る。
-     *
-     * @param actorUserId 操作した人の利用者 ID
-     * @param workRoleId 作業ロールの ID（無ければ null）
-     * @param schema スキーマ名
-     * @param table テーブル名
-     * @param operation 操作
-     * @param reason 監査の理由の値（成功のときは null）
-     * @param detail 主キーの detail
-     * @param occurredAt 日時
-     * @param origin 要求の送り手の情報
-     * @return 出来事
-     */
+    /** 出来事を作る。 */
     public static BusinessDataChangedEvent of(
             long actorUserId,
             Long workRoleId,

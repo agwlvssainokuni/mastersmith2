@@ -40,13 +40,7 @@ public class UserRoleReader {
 
     private final WorkRoleSelectionRepository selections;
 
-    /**
-     * 作る。
-     *
-     * @param assignments 割り当ての表の読み取り
-     * @param groups group の読み取りの口
-     * @param selections 作業ロールの保存の表の読み取り
-     */
+    /** 作る。 */
     public UserRoleReader(
             RoleAssignmentRepository assignments, GroupMembershipQuery groups, WorkRoleSelectionRepository selections) {
         this.assignments = assignments;
@@ -54,12 +48,7 @@ public class UserRoleReader {
         this.selections = selections;
     }
 
-    /**
-     * 利用者のロールと作業ロールの保存を読む。
-     *
-     * @param userId 利用者 ID
-     * @return 読み取りの結果
-     */
+    /** 利用者のロールと作業ロールの保存を読む。 */
     public UserRoles read(long userId) {
         var direct = assignments.findDirectRolesOfUser(userId);
         Set<Long> groupIds = groups.groupIdsOfUser(userId);

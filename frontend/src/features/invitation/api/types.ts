@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 招待の管理の API（契約 C5）の型（frontend-components.md の 2節・5節、NFR1.1）。
+// 招待の管理の API（契約 C5）の型。
 // 招待のトークン・招待の URL の項目は持たない（応答に無く、画面でも扱わない）。応答の知らない項目は型に書かず捨てる。
 // 日時（invitedAt・expiresAt）は ISO 8601 の UTC の文字列のまま持ち、表示のときに書式にする。
 

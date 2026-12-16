@@ -14,11 +14,10 @@
  * limitations under the License.
  */
 /**
- * 既定の DSL の生成（U3、契約 C5 の {@code DefaultDslGenerator}）。対象DB のスキーマの写し（U1）から、U2 の書式の YAML の本文を
- * 作り、U2 で検証して返す。保存と監査はしない（U4）。
+ * 既定の DSL の生成（U3、契約 C5 の {@code DefaultDslGenerator}）。対象DB のスキーマの写しから、U2 の書式の YAML の本文を
+ * 作り、U2 で検証して返す。保存と監査はしない。
  *
  * <p>U1 の {@code targetdb.service}・{@code targetdb.domain} と、U2 の {@code dsl.service}・{@code dsl.domain} だけを使う
- * （{@code DslManageGenerateBoundaryArchitectureTest}）。生成した DSL・結果・ログに、接続先・ユーザー名・パスワードを含めない
- * （NFR4.9、BR5.3）。
+ * （{@code DslManageGenerateBoundaryArchitectureTest}）。生成した DSL・結果・ログに、接続先・ユーザー名・パスワードを含めない。
  */
 package cherry.mastersmith.dslmanage.generate;

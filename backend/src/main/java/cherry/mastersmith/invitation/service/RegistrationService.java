@@ -72,16 +72,7 @@ public class RegistrationService {
 
     private final TransactionTemplate readOnly;
 
-    /**
-     * 作る。
-     *
-     * @param repository 招待の DB アクセス
-     * @param userAccountService 利用者の確かめと作成（契約 C2）
-     * @param barrier 同時の操作の待ち合わせの口
-     * @param eventPublisher 出来事の知らせ
-     * @param clock 時計
-     * @param transactionManager トランザクションの管理
-     */
+    /** 作る。 */
     public RegistrationService(
             InvitationRepository repository,
             UserAccountService userAccountService,
@@ -109,12 +100,7 @@ public class RegistrationService {
         record Refused(Long invitationId, LinkRejection reason) implements Outcome {}
     }
 
-    /**
-     * リンクを確かめる（BR7.1）。
-     *
-     * @param command 入力（トークン）
-     * @return 結果
-     */
+    /** リンクを確かめる（BR7.1）。 */
     public VerifyResult verify(TokenCommand command) {
         Optional<InvitationToken> token = InvitationToken.parse(command.token());
         if (token.isEmpty()) {
@@ -131,13 +117,7 @@ public class RegistrationService {
         return view == null || view.isEmpty() ? new VerifyResult.Rejected() : new VerifyResult.Valid(view.get());
     }
 
-    /**
-     * 登録を完了する（BR7.2〜BR7.6・BR8.2・BR8.3）。
-     *
-     * @param origin 要求の送り手の情報
-     * @param command 入力
-     * @return 結果
-     */
+    /** 登録を完了する（BR7.2〜BR7.6・BR8.2・BR8.3）。 */
     public CompleteResult complete(RequestOrigin origin, RegistrationCommand command) {
         List<FieldError> errors = RegistrationValidation.validate(
                 command.displayName(),

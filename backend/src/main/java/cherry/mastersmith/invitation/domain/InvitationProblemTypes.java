@@ -81,11 +81,7 @@ public final class InvitationProblemTypes {
 
     private InvitationProblemTypes() {}
 
-    /**
-     * Invitation の問題の種類をすべて返す。
-     *
-     * @return 問題の種類の一覧
-     */
+    /** Invitation の問題の種類をすべて返す。 */
     public static List<ProblemType> all() {
         return List.of(
                 INVITATION_EMAIL_REGISTERED,

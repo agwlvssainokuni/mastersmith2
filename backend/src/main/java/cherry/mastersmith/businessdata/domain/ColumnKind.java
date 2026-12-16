@@ -18,13 +18,8 @@ package cherry.mastersmith.businessdata.domain;
 import java.util.Objects;
 
 /**
- * カラム1つの受け渡しの型と、等しさで行を指せるか（BR7.1・BR7.9）。DB の種類と DSL の型から {@code repository} の層が決め、出し分けの
+ * カラム1つの受け渡しの型と、等しさで行を指せるか。DB の種類と DSL の型から {@code repository} の層が決め、出し分けの
  * 関数（{@link TableAccessPolicy}）に渡す。
- *
- * @param valueType 受け渡しの型
- * @param equalsSupported 完全一致の検索と主キーの指し方に使えるなら true（BR7.9 の型は false）
- * @param fractionDigits 日時・時刻の型の秒の端数の桁の上限（DB の型の精度。ほかの型は null。Intent 261016-business-data-views の U2、
- *     NFR 設計 Q6: A）
  */
 public record ColumnKind(ValueType valueType, boolean equalsSupported, Integer fractionDigits) {
 
@@ -33,12 +28,7 @@ public record ColumnKind(ValueType valueType, boolean equalsSupported, Integer f
         Objects.requireNonNull(valueType, "valueType は必須です");
     }
 
-    /**
-     * 秒の端数の桁の上限を持たない型を作る。
-     *
-     * @param valueType 受け渡しの型
-     * @param equalsSupported 完全一致の検索と主キーの指し方に使えるなら true
-     */
+    /** 秒の端数の桁の上限を持たない型を作る。 */
     public ColumnKind(ValueType valueType, boolean equalsSupported) {
         this(valueType, equalsSupported, null);
     }

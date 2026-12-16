@@ -73,12 +73,7 @@ public class JdbcTargetReadAccess implements TargetReadAccess {
         return thread;
     });
 
-    /**
-     * 作る。
-     *
-     * @param settings 起動時に点検した対象DB の設定
-     * @param dataSource 対象DB の読み取り専用の接続（設定が「使える」ときだけある）
-     */
+    /** 作る。 */
     public JdbcTargetReadAccess(
             TargetDbSettings settings,
             @Qualifier(TargetDataSourceConfig.TARGET_DATA_SOURCE) Optional<DataSource> dataSource) {
@@ -149,13 +144,7 @@ public class JdbcTargetReadAccess implements TargetReadAccess {
         executor.shutdownNow();
     }
 
-    /**
-     * 通信の待ちを元に戻して閉じる。戻す処理が失敗した接続は、プールから明示して捨ててから閉じる（R-04）。
-     *
-     * @param connection 借りた接続
-     * @param original 元の通信の待ち（読めなかったら null）
-     * @param evict 戻すかによらず捨てるなら true
-     */
+    /** 通信の待ちを元に戻して閉じる。戻す処理が失敗した接続は、プールから明示して捨ててから閉じる（R-04）。 */
     private void giveBack(Connection connection, Integer original, boolean evict) {
         boolean discard = evict || original == null;
         if (!discard) {

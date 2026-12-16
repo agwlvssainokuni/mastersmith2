@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 確かめの結果の表のテスト（Intent 261004-role-menu の U6 の D24、AC3.1.2・AC3.1.6・AC3.1.9・AC3.1.14）。列、行の開閉の
+// 確かめの結果の表のテスト。列、行の開閉の
 // 名前（aria-expanded・aria-controls）、100 件ずつのページ送り、理由と ⚠ の文字、表の下の文、名前が文字のまま出ることを
 // 確かめる。
 import { screen, within } from '@testing-library/react'

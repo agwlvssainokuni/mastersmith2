@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 今の状態のテスト（BR3.1・BR5.10・BR6.3、AC3.1.6・AC3.1.7、NFR3.9・NFR9.1・NFR10.1）。
+// 今の状態のテスト。
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'

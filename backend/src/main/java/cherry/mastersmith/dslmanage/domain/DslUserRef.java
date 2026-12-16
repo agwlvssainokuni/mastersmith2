@@ -15,10 +15,5 @@
  */
 package cherry.mastersmith.dslmanage.domain;
 
-/**
- * 操作した管理者（今の状態・履歴・プレビューの表示の {@code by}）。
- *
- * @param userId 利用者 ID
- * @param email メールアドレス（利用者が見つからなければ null。「不明」として示す。BR6.3）
- */
+/** 操作した管理者（今の状態・履歴・プレビューの表示の {@code by}）。 */
 public record DslUserRef(long userId, String email) {}

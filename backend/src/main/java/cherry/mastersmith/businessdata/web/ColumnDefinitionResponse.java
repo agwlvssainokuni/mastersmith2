@@ -32,29 +32,6 @@ import java.util.List;
  * B4、BR14.1・BR14.2）が検証の材料（{@code formPart} から {@code hasPattern} まで）を、すべてのカラムで省かずに足す。{@code required}・
  * {@code nullable} は必ず値を持ち、型に当たらない項目は {@code null} で出す（機能設計の承認の場の U2 R-07・U3 R-09 の決定）。値はサーバーの
  * 検証と同じ材料（{@link ColumnAccess#validation()}）から写すだけで、別に計算しない。
- *
- * @param column カラムの名前
- * @param displayName 表示名
- * @param valueType 受け渡しの型
- * @param listFormat 一覧の書式（無ければ null）
- * @param width 一覧の幅（無ければ null）
- * @param editableOnCreate 作成で入力できるか
- * @param editableOnUpdate 更新で入力できるか
- * @param masked password のカラムか
- * @param formPart フォーム部品（検証の材料。{@code lookup} は {@code text}。ただし用途が作成・更新の定義では DSL の値の
- *     {@code lookup} のまま返す。Intent 261029-reference-lookup-cleanup の U1、BR12.1・BR12.2、契約との差 D2）
- * @param required 必須か（書けないカラムは偽）
- * @param nullable NULL を許すか（DB の値のまま）
- * @param minLength 文字数の下限（STRING だけ。ほかは null）
- * @param maxLength 文字数の上限（STRING だけ。ほかは null）
- * @param precision 精度（DECIMAL だけ。ほかは null）
- * @param scale 小数の桁（DECIMAL だけ。ほかは null）
- * @param min 値の下限（数の型だけ。ほかは null）
- * @param max 値の上限（数の型だけ。ほかは null）
- * @param choices 固定の選択肢（select・radio だけ。ほかは空）
- * @param hasPattern 正規表現の検証があるか（式そのものは返さない）
- * @param reference 参照の項目（Intent 261029-reference-lookup-cleanup の U1。用途が作成・更新で参照のカラムのときだけ。ほかは
- *     {@code null}。BR12.1・BR12.3）
  */
 public record ColumnDefinitionResponse(
         String column,
@@ -78,24 +55,12 @@ public record ColumnDefinitionResponse(
         boolean hasPattern,
         @JsonInclude(JsonInclude.Include.ALWAYS) ReferenceFieldResponse reference) {
 
-    /**
-     * カラムの見せ方から作る（用途が VIEW の形。{@code reference} は {@code null}）。
-     *
-     * @param column カラム
-     * @return 応答の項目
-     */
+    /** カラムの見せ方から作る（用途が VIEW の形。{@code reference} は {@code null}）。 */
     static ColumnDefinitionResponse from(ColumnAccess column) {
         return from(column, DefinitionPurpose.VIEW, null);
     }
 
-    /**
-     * カラムの見せ方と参照の項目から作る。
-     *
-     * @param column カラム
-     * @param purpose 用途
-     * @param reference 参照の項目（参照でないカラム・VIEW では null）
-     * @return 応答の項目
-     */
+    /** カラムの見せ方と参照の項目から作る。 */
     static ColumnDefinitionResponse from(ColumnAccess column, DefinitionPurpose purpose, ReferenceField reference) {
         ColumnValidation v = column.validation();
         // 作成・更新の定義では、LOOKUP の参照のカラムの formPart を DSL の値の lookup で返す（D2。DSL の検証で lookup の部品と

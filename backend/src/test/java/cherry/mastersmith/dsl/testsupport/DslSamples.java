@@ -37,11 +37,7 @@ public final class DslSamples {
 
     private DslSamples() {}
 
-    /**
-     * 正しい見本の DSL を返す。
-     *
-     * @return YAML の本文
-     */
+    /** 正しい見本の DSL を返す。 */
     public static String validYaml() {
         try (InputStream in = DslSamples.class.getClassLoader().getResourceAsStream(VALID)) {
             if (in == null) {
@@ -53,13 +49,7 @@ public final class DslSamples {
         }
     }
 
-    /**
-     * 正しい見本の一部を置き換えた DSL を返す。置き換える文字が見本に無ければ失敗させる（見本の変更に気付くため）。
-     *
-     * @param target 置き換える文字
-     * @param replacement 置き換えた後の文字
-     * @return YAML の本文
-     */
+    /** 正しい見本の一部を置き換えた DSL を返す。置き換える文字が見本に無ければ失敗させる（見本の変更に気付くため）。 */
     public static String validYamlReplacing(String target, String replacement) {
         String yaml = validYaml();
         if (!yaml.contains(target)) {
@@ -73,9 +63,6 @@ public final class DslSamples {
      *
      * <p>2巡目 段3で、{@code DefaultDslReaderTest#withMenuDepth} と {@code DslSemanticValidatorTest#menusOfDepth}・{@code #withMenus}
      * の同じ写しをここへ寄せた。
-     *
-     * @param depth 深さ（1 以上）
-     * @return {@code menus:} から始まるメニューの YAML
      */
     public static String menusOfDepth(int depth) {
         StringBuilder yaml = new StringBuilder("menus:\n");
@@ -96,24 +83,13 @@ public final class DslSamples {
         return yaml.toString();
     }
 
-    /**
-     * 正しい見本のメニューを、渡したメニューの YAML に置き換えた DSL を返す。
-     *
-     * @param menus {@code menus:} から始まるメニューの YAML
-     * @return YAML の本文
-     */
+    /** 正しい見本のメニューを、渡したメニューの YAML に置き換えた DSL を返す。 */
     public static String validYamlWithMenus(String menus) {
         String yaml = validYaml();
         return yaml.substring(0, yaml.indexOf("menus:\n")) + menus + yaml.substring(yaml.indexOf("schemas:\n"));
     }
 
-    /**
-     * 文字の行番号（1 から）を返す。
-     *
-     * @param yaml YAML の本文
-     * @param text 探す文字（最初に現れる行）
-     * @return 行番号
-     */
+    /** 文字の行番号（1 から）を返す。 */
     public static int lineOf(String yaml, String text) {
         int index = yaml.indexOf(text);
         if (index < 0) {

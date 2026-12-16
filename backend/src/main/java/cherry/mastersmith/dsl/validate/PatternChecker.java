@@ -35,7 +35,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * 正規表現（DSL の {@code pattern}）が正しいかの確かめ（BR3.6、NFR3.6）。
+ * 正規表現（DSL の {@code pattern}）が正しいかの確かめ。
  *
  * <p>正しい正規表現かを組み立て（{@link Pattern#compile}）で確かめるだけで、DSL の値に当てはめない。長さは
  * {@link DslFormat#MAX_PATTERN_LENGTH} 文字まで。組み立ては、アプリで1つの小さな実行器（スレッド 2 本、待ち行列 16 件まで）で
@@ -74,25 +74,14 @@ public class PatternChecker implements AutoCloseable {
         this(newExecutor(), DslFormat.PATTERN_CHECK_TIMEOUT, Pattern::compile);
     }
 
-    /**
-     * 実行器・待ちの時間・組み立ての処理を指定して作る（テストで差し替えるために使う）。
-     *
-     * @param executor 実行器
-     * @param timeout 待ちの時間
-     * @param compiler 組み立ての処理（正しくなければ例外を投げる）
-     */
+    /** 実行器・待ちの時間・組み立ての処理を指定して作る（テストで差し替えるために使う）。 */
     PatternChecker(ExecutorService executor, Duration timeout, Consumer<String> compiler) {
         this.executor = Objects.requireNonNull(executor, "executor は必須です");
         this.timeout = Objects.requireNonNull(timeout, "timeout は必須です");
         this.compiler = Objects.requireNonNull(compiler, "compiler は必須です");
     }
 
-    /**
-     * 正規表現を確かめる。
-     *
-     * @param pattern 正規表現
-     * @return 確かめの結果
-     */
+    /** 正規表現を確かめる。 */
     public Outcome check(String pattern) {
         Objects.requireNonNull(pattern, "pattern は必須です");
         if (pattern.codePointCount(0, pattern.length()) > DslFormat.MAX_PATTERN_LENGTH) {

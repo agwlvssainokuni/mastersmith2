@@ -17,12 +17,7 @@ package cherry.mastersmith.role.repository;
 
 import java.util.Objects;
 
-/**
- * 割り当てられたロールの射影（ロールの ID と名前。直接の割り当ての読み取りと、グループの割り当ての読み取りで使う。計画の D-15）。
- *
- * @param roleId ロールの ID
- * @param name ロールの名前
- */
+/** 割り当てられたロールの射影（ロールの ID と名前。直接の割り当ての読み取りと、グループの割り当ての読み取りで使う。計画の D-15）。 */
 public record AssignedRoleRow(long roleId, String name) {
 
     /** 名前が null でないことを確かめる。 */

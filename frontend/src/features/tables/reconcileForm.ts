@@ -78,12 +78,7 @@ export type FormReconciliation =
   /** 定義が変わったので起点を作り直す（知らせも置き換える） */
   | { kind: 'rebase'; form: FormState; notice: TopNotice | null }
 
-/**
- * 今のフォームと読み終えた材料から、フォームを開く・作り直す・そのままにするを決める。
- *
- * @param form 今のフォーム（まだ開いていなければ null）
- * @param input 定義・作成か更新か・今の値・先頭だけを受けたカラム・今の表示のタイムゾーン
- */
+/** 今のフォームと読み終えた材料から、フォームを開く・作り直す・そのままにするを決める。 */
 export function reconcileForm(
   form: FormState | null,
   input: ReconcileFormInput,

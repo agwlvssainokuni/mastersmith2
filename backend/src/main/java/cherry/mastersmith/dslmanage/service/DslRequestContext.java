@@ -18,15 +18,7 @@ package cherry.mastersmith.dslmanage.service;
 import cherry.mastersmith.common.i18n.domain.DisplayLanguage;
 import java.util.Objects;
 
-/**
- * DSL の操作の要求の文脈（操作した管理者、送り手、文言の表示言語）。画面入出力の層が要求から作る。
- *
- * @param actorUserId 操作した管理者の利用者 ID
- * @param sourceIp 接続元IP
- * @param userAgent User-Agent（無ければ null）
- * @param traceId トレースID（無ければ null）
- * @param language 文言の表示言語
- */
+/** DSL の操作の要求の文脈（操作した管理者、送り手、文言の表示言語）。画面入出力の層が要求から作る。 */
 public record DslRequestContext(
         long actorUserId, String sourceIp, String userAgent, String traceId, DisplayLanguage language) {
 

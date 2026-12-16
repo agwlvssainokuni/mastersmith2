@@ -17,13 +17,7 @@ package cherry.mastersmith.businessdata.domain;
 
 import java.util.List;
 
-/**
- * 参照先の検索 API の成功の結果（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の ReferenceRows）。
- *
- * @param rows 行（検索は 0〜20、ラベルの1件読みはちょうど1）
- * @param page 検索のページの番号（ラベルの1件読みでは null）
- * @param hasNext 21 行目を読んだら true（ラベルの1件読みでは false。BR5.7）
- */
+/** 参照先の検索 API の成功の結果（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の ReferenceRows）。 */
 public record ReferenceRows(List<ReferenceRow> rows, Long page, boolean hasNext) {
 
     /** 一覧を変更できないものにし、行の数と組を確かめる。 */
@@ -37,24 +31,12 @@ public record ReferenceRows(List<ReferenceRow> rows, Long page, boolean hasNext)
         }
     }
 
-    /**
-     * 検索の結果を作る。
-     *
-     * @param rows 行（0〜20）
-     * @param page ページの番号
-     * @param hasNext 次のページがあるか
-     * @return 結果
-     */
+    /** 検索の結果を作る。 */
     public static ReferenceRows search(List<ReferenceRow> rows, long page, boolean hasNext) {
         return new ReferenceRows(rows, page, hasNext);
     }
 
-    /**
-     * ラベルの1件読みの結果を作る（{@code page} は null、次は無い。BR6.3）。
-     *
-     * @param row 行（セルは空）
-     * @return 結果
-     */
+    /** ラベルの1件読みの結果を作る（{@code page} は null、次は無い。BR6.3）。 */
     public static ReferenceRows label(ReferenceRow row) {
         return new ReferenceRows(List.of(row), null, false);
     }

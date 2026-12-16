@@ -53,23 +53,12 @@ public class ContainerRuntimeCheck implements BeforeAllCallback {
         REQUIREMENT.check();
     }
 
-    /**
-     * 環境変数 {@code CI} とシステムプロパティ {@value #REQUIRE_PROPERTY} の値から、コンテナの実行環境を必ず求めるかを決める。
-     *
-     * @param ciEnv 環境変数 {@code CI} の値（無ければ {@code null}）
-     * @param requireProperty システムプロパティ {@value #REQUIRE_PROPERTY} の値（無ければ {@code null}）
-     * @return どちらかが {@code true}（大文字と小文字を問わない）なら {@code true}
-     */
+    /** 環境変数 {@code CI} とシステムプロパティ {@value #REQUIRE_PROPERTY} の値から、コンテナの実行環境を必ず求めるかを決める。 */
     public static boolean requiresContainerRuntime(String ciEnv, String requireProperty) {
         return ContainerRuntimeRequirement.requiresContainerRuntime(ciEnv, requireProperty);
     }
 
-    /**
-     * 届くかどうかと、コンテナの実行環境を必ず求めるか（CI か、{@code -PitTests} で絞った結合テストか）から、進む・失敗・中断を決める。
-     *
-     * @param dockerAvailable コンテナの実行環境に届くか
-     * @param ci コンテナの実行環境を必ず求めるか（CI、または {@code -PitTests} で絞った結合テスト）
-     */
+    /** 届くかどうかと、コンテナの実行環境を必ず求めるか（CI か、{@code -PitTests} で絞った結合テストか）から、進む・失敗・中断を決める。 */
     public static void decide(boolean dockerAvailable, boolean ci) {
         REQUIREMENT.decide(dockerAvailable, ci);
     }

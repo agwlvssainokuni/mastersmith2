@@ -15,6 +15,6 @@
  */
 /**
  * 業務データの読み取りの業務処理（判定の順・権限の写し・読み取りの口に処理を渡す・結果の型を code に変える）。内部DB のトランザクション
- * を開かない（BR8.3）。
+ * を開かない。
  */
 package cherry.mastersmith.businessdata.service;

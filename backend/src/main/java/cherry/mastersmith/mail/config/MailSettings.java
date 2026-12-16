@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 /**
- * 起動時に1回だけ点検した、メールの設定の状態（functional-spec.md の 1節、security-design.md の 2.2）。設定がない・不正・使える
+ * 起動時に1回だけ点検した、メールの設定の状態。設定がない・不正・使える
  * のどれかで、動いている間は変わらない。
  *
  * <p>U1 は送信の部品（Spring Boot の自動設定が作る {@link JavaMailSenderImpl}）の設定を読むだけで書き換えない。資格情報の値は
@@ -68,11 +68,7 @@ public sealed interface MailSettings {
     /** SMTP の項目が無く、送らない（WARN は出さない。BR1.2）。 */
     record NotConfigured() implements MailSettings {}
 
-    /**
-     * 設定に欠け・不正があるため送らない（BR1.3・BR1.4、NFR2.5・NFR2.6・NFR6.2）。
-     *
-     * @param problemItems 問題のある項目の名前（値は含めない）
-     */
+    /** 設定に欠け・不正があるため送らない（BR1.3・BR1.4、NFR2.5・NFR2.6・NFR6.2）。 */
     record Invalid(List<String> problemItems) implements MailSettings {
 
         /** 一覧を変更できないものにする。 */
@@ -81,13 +77,7 @@ public sealed interface MailSettings {
         }
     }
 
-    /**
-     * 使える。SMTP にはまだ接続していない（functional-spec.md の 1節の手順 5）。
-     *
-     * @param sender 送信の部品（設定は読むだけ）
-     * @param from 表示名つきの差出人
-     * @param mode 暗号化の方式
-     */
+    /** 使える。SMTP にはまだ接続していない（functional-spec.md の 1節の手順 5）。 */
     record Usable(JavaMailSenderImpl sender, InternetAddress from, EncryptionMode mode) implements MailSettings {
 
         /** 必須の値を確かめる。 */
@@ -101,10 +91,6 @@ public sealed interface MailSettings {
     /**
      * 設定を点検する（security-design.md の 2.2 の表）。問題をすべて集め、1つでもあれば {@link Invalid} にする。ログは出さない
      * （WARN は呼び出し側が1回だけ出す）。
-     *
-     * @param senderOrNull 送信の部品（接続先の設定が無く、自動設定が作らなかったときは null）
-     * @param properties 差出人の設定
-     * @return 点検の結果
      */
     static MailSettings inspect(JavaMailSenderImpl senderOrNull, MastersmithMailProperties properties) {
         String from = properties == null ? null : properties.from();

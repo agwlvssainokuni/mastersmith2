@@ -46,20 +46,12 @@ public final class PausingTargetWriteAccess implements TargetWriteAccess {
 
     private final AtomicBoolean timedOut = new AtomicBoolean();
 
-    /**
-     * 包む。
-     *
-     * @param delegate 元の書き込みの口
-     */
+    /** 包む。 */
     public PausingTargetWriteAccess(TargetWriteAccess delegate) {
         this.delegate = delegate;
     }
 
-    /**
-     * 次の1回の要求を入口で止める合図を立てる。
-     *
-     * @return 合図（着いたかを待ち、進めさせる）
-     */
+    /** 次の1回の要求を入口で止める合図を立てる。 */
     public Gate arm() {
         Gate gate = new Gate(new CountDownLatch(1), new CountDownLatch(1));
         armed.set(gate);
@@ -75,11 +67,7 @@ public final class PausingTargetWriteAccess implements TargetWriteAccess {
         timedOut.set(false);
     }
 
-    /**
-     * 止めた要求の「進め」の待ちが上限で切れたかを返す。
-     *
-     * @return 切れたなら true
-     */
+    /** 止めた要求の「進め」の待ちが上限で切れたかを返す。 */
     public boolean timedOut() {
         return timedOut.get();
     }
@@ -108,18 +96,12 @@ public final class PausingTargetWriteAccess implements TargetWriteAccess {
         return delegate.product();
     }
 
-    /**
-     * 一度きりの合図の組。
-     *
-     * @param arrived 入口に着いた
-     * @param proceed 進めさせる
-     */
+    /** 一度きりの合図の組。 */
     public record Gate(CountDownLatch arrived, CountDownLatch proceed) {
 
         /**
          * 入口に着くのを上限つきで待つ。
          *
-         * @return 着いたなら true
          * @throws InterruptedException 中断されたとき
          */
         public boolean awaitArrival() throws InterruptedException {

@@ -16,9 +16,7 @@
 package cherry.mastersmith.role.web;
 
 /**
- * ロールの作成・名前の変更の要求の本文（契約 C7、BR2.3）。{@code name} だけを受け、ID・作成者・時刻・組み込みの印などのほかの項目は
+ * ロールの作成・名前の変更の要求の本文。{@code name} だけを受け、ID・作成者・時刻・組み込みの印などのほかの項目は
  * 型に無いため読まれない（一括代入の防止。NFR1.4）。ロールの名前は個人に関する値として扱わない。
- *
- * @param name 名前（正規化の前の値。無ければ null）
  */
 public record RoleNameRequest(String name) {}

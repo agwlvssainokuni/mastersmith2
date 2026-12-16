@@ -17,14 +17,6 @@ package cherry.mastersmith.user.service;
 
 import cherry.mastersmith.user.domain.DisplayTimeZoneInput;
 
-/**
- * プリファレンスの保存の入力（検証する前の値。どれも null でもよい）。
- *
- * @param displayName 氏名（前後の空白を除く前の値）
- * @param language 言語
- * @param theme テーマ
- * @param fontSize 文字の大きさ
- * @param displayTimeZone 表示のタイムゾーン（3 状態。検証の前の値）
- */
+/** プリファレンスの保存の入力（検証する前の値。どれも null でもよい）。 */
 public record PreferencesCommand(
         String displayName, String language, String theme, String fontSize, DisplayTimeZoneInput displayTimeZone) {}

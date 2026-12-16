@@ -36,22 +36,10 @@ public final class ConstraintViolations {
 
     private ConstraintViolations() {}
 
-    /**
-     * 連なりから読み取った手がかり。
-     *
-     * @param unique 一意・主キーの違反の SQLState があったか
-     * @param foreignKey 外部キーの違反の SQLState があったか
-     * @param sqlState 連なりで最初に見つかった SQLState（無ければ null）
-     * @param text 制約の名前と SQL の例外の文を大文字にしてつないだ文（照らすためだけに使う）
-     */
+    /** 連なりから読み取った手がかり。 */
     public record Evidence(boolean unique, boolean foreignKey, String sqlState, String text) {}
 
-    /**
-     * 例外の連なりから手がかりを読み取る（同じ例外を2度たどらない）。
-     *
-     * @param failure 例外（null なら手がかりなし）
-     * @return 手がかり
-     */
+    /** 例外の連なりから手がかりを読み取る（同じ例外を2度たどらない）。 */
     public static Evidence evidenceOf(Throwable failure) {
         boolean unique = false;
         boolean foreignKey = false;
@@ -76,13 +64,7 @@ public final class ConstraintViolations {
         return new Evidence(unique, foreignKey, sqlState, names.toString().toUpperCase(Locale.ROOT));
     }
 
-    /**
-     * 連なりで最初に見つかった Hibernate の制約の違反が、その名前を含む制約の違反かを返す（同じ例外を2度たどらない）。
-     *
-     * @param failure 例外（null なら偽）
-     * @param constraintName 大文字の制約の名前
-     * @return 最初の違反の制約の名前が含めば真（違反が無い・名前が無いときは偽）
-     */
+    /** 連なりで最初に見つかった Hibernate の制約の違反が、その名前を含む制約の違反かを返す（同じ例外を2度たどらない）。 */
     public static boolean firstViolationMentions(Throwable failure, String constraintName) {
         Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         for (Throwable current = failure; current != null && seen.add(current); current = current.getCause()) {

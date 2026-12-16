@@ -19,7 +19,7 @@ import cherry.mastersmith.useradmin.domain.RejectionReason;
 import java.util.Objects;
 
 /**
- * 5つの管理の操作の結果（Intent 260930-user-admin の U3、BR2.3）。業務処理は想定内の失敗をこの型で返し、画面入出力の層が場合を尽くす
+ * 5つの管理の操作の結果。業務処理は想定内の失敗をこの型で返し、画面入出力の層が場合を尽くす
  * {@code switch} で応答に変える。
  */
 public sealed interface OperationResult
@@ -28,11 +28,7 @@ public sealed interface OperationResult
     /** 状態を書き換えて確定した（204）。 */
     record Done() implements OperationResult {}
 
-    /**
-     * 業務の理由で拒否した（404 か 409）。状態は変えず、書き込みなしで確定した（失敗の監査を残す）。
-     *
-     * @param reason 拒否の理由
-     */
+    /** 業務の理由で拒否した（404 か 409）。状態は変えず、書き込みなしで確定した（失敗の監査を残す）。 */
     record Rejected(RejectionReason reason) implements OperationResult {
 
         /** 理由が有ることを確かめる。 */

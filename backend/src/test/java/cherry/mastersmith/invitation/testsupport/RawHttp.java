@@ -25,30 +25,16 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * 要求の Host ヘッダーを自由に決めて HTTP/1.1 の POST を送るテストの補助（Java の HttpClient は Host を変えられないため、ソケットで
- * 直接送る）。招待の URL が要求の Host から組み立てられないことの確かめに使う（BR3.4、NFR1.4）。
+ * 直接送る）。招待の URL が要求の Host から組み立てられないことの確かめに使う。
  */
 public final class RawHttp {
 
     private RawHttp() {}
 
-    /**
-     * 応答。
-     *
-     * @param status 状態コード
-     * @param raw 応答の全文（ヘッダーと本文）
-     */
+    /** 応答。 */
     public record Response(int status, String raw) {}
 
-    /**
-     * POST を送る。
-     *
-     * @param port アプリの待ち受けの番号
-     * @param path 道
-     * @param host Host ヘッダーの値
-     * @param accessToken アクセストークン
-     * @param json 本文
-     * @return 応答
-     */
+    /** POST を送る。 */
     public static Response post(int port, String path, String host, String accessToken, String json) {
         byte[] body = json.getBytes(StandardCharsets.UTF_8);
         String head = "POST " + path + " HTTP/1.1\r\n"

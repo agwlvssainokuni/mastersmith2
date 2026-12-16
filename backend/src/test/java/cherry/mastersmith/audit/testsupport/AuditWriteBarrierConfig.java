@@ -36,22 +36,13 @@ import org.springframework.context.annotation.Primary;
 @TestConfiguration(proxyBeanMethods = false)
 public class AuditWriteBarrierConfig {
 
-    /**
-     * 待ち合わせの仕組みを置く。
-     *
-     * @return 待ち合わせの仕組み
-     */
+    /** 待ち合わせの仕組みを置く。 */
     @Bean
     public AuditWriteBarrier auditWriteBarrier() {
         return new AuditWriteBarrier();
     }
 
-    /**
-     * 書き込みの時間の測り方を、待ち合わせを挟むものに差し替える。
-     *
-     * @param barrier 待ち合わせの仕組み
-     * @return 経過時間の測り方
-     */
+    /** 書き込みの時間の測り方を、待ち合わせを挟むものに差し替える。 */
     @Bean
     @Primary
     public LongSupplier barrierAuditWriteNanoTime(AuditWriteBarrier barrier) {
@@ -76,12 +67,7 @@ public class AuditWriteBarrierConfig {
 
         private final Set<Thread> arrived = ConcurrentHashMap.newKeySet();
 
-        /**
-         * 待ち合わせを始める。
-         *
-         * @param parties そろえる要求の件数（1以上）
-         * @param maxWait 待ちの上限
-         */
+        /** 待ち合わせを始める。 */
         public void arm(int parties, Duration maxWait) {
             if (parties < 1) {
                 throw new IllegalArgumentException("そろえる件数は1以上にしてください: " + parties);
@@ -104,20 +90,12 @@ public class AuditWriteBarrierConfig {
             arrived.clear();
         }
 
-        /**
-         * 待ち合わせにそろった件数を返す。
-         *
-         * @return そろった件数
-         */
+        /** 待ち合わせにそろった件数を返す。 */
         public int arrivedCount() {
             return arrived.size();
         }
 
-        /**
-         * 前回の待ち合わせで、決めた件数がすべてそろったかを返す。
-         *
-         * @return すべてそろったとき true
-         */
+        /** 前回の待ち合わせで、決めた件数がすべてそろったかを返す。 */
         public boolean allArrived() {
             CountDownLatch current = latch;
             return current != null && current.getCount() == 0;

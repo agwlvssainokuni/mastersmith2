@@ -48,12 +48,7 @@ public final class PermissionTreeBuilder {
 
     private PermissionTreeBuilder() {}
 
-    /**
-     * 設定の表から読んだ1つの子の分。
-     *
-     * @param explicit その子の階層の明示の値（行が無ければすべて設定なし）
-     * @param deeperRows その子より下の階層の設定の行の数
-     */
+    /** 設定の表から読んだ1つの子の分。 */
     public record StoredChild(PermissionValues explicit, long deeperRows) {
 
         /** 値が null でなく、数が負でないことを確かめる。 */
@@ -67,13 +62,7 @@ public final class PermissionTreeBuilder {
 
     private record DslChild(String name, DisplayName label, boolean hasChildren) {}
 
-    /**
-     * 1段目（スキーマ）の節を作る。
-     *
-     * @param dsl 適用中の DSL のモデル
-     * @param stored スキーマの名前ごとの設定
-     * @return 節の一覧
-     */
+    /** 1段目（スキーマ）の節を作る。 */
     public static List<PermissionNode> schemas(DslModel dsl, Map<String, StoredChild> stored) {
         Objects.requireNonNull(dsl, "dsl");
         List<DslChild> dslChildren = dsl.schemas().stream()
@@ -87,15 +76,7 @@ public final class PermissionTreeBuilder {
                 (target, values) -> PermissionInheritance.resolve(PermissionLevel.SCHEMA, values, null, null));
     }
 
-    /**
-     * スキーマの下のテーブルの節を作る。
-     *
-     * @param dsl 適用中の DSL のモデル
-     * @param schemaName スキーマの名前
-     * @param schemaValues スキーマの明示の値（継承に使う）
-     * @param stored テーブルの名前ごとの設定
-     * @return 節の一覧
-     */
+    /** スキーマの下のテーブルの節を作る。 */
     public static List<PermissionNode> tables(
             DslModel dsl, String schemaName, PermissionValues schemaValues, Map<String, StoredChild> stored) {
         Objects.requireNonNull(dsl, "dsl");
@@ -112,17 +93,7 @@ public final class PermissionTreeBuilder {
                 (target, values) -> PermissionInheritance.resolve(PermissionLevel.TABLE, schemaValues, values, null));
     }
 
-    /**
-     * テーブルの下のカラムの節を作る。
-     *
-     * @param dsl 適用中の DSL のモデル
-     * @param schemaName スキーマの名前
-     * @param tableName テーブルの名前
-     * @param schemaValues スキーマの明示の値（継承に使う）
-     * @param tableValues テーブルの明示の値（継承に使う）
-     * @param stored カラムの名前ごとの設定
-     * @return 節の一覧
-     */
+    /** テーブルの下のカラムの節を作る。 */
     public static List<PermissionNode> columns(
             DslModel dsl,
             String schemaName,
@@ -146,13 +117,7 @@ public final class PermissionTreeBuilder {
                         PermissionInheritance.resolve(PermissionLevel.COLUMN, schemaValues, tableValues, values));
     }
 
-    /**
-     * 名前のコードポイントの順で比べる。
-     *
-     * @param left 左
-     * @param right 右
-     * @return 比べた結果
-     */
+    /** 名前のコードポイントの順で比べる。 */
     static int compareCodePoints(String left, String right) {
         int i = 0;
         int j = 0;
@@ -219,13 +184,7 @@ public final class PermissionTreeBuilder {
                 .findFirst();
     }
 
-    /**
-     * 対象が今の DSL にあるかを返す（大文字と小文字を区別して完全一致で照らす。BR4.3・BR4.6）。
-     *
-     * @param dsl 適用中の DSL のモデル
-     * @param target 対象
-     * @return 今の DSL にあれば true
-     */
+    /** 対象が今の DSL にあるかを返す（大文字と小文字を区別して完全一致で照らす。BR4.3・BR4.6）。 */
     public static boolean inCurrentDsl(DslModel dsl, PermissionTarget target) {
         Objects.requireNonNull(dsl, "dsl");
         Objects.requireNonNull(target, "target");

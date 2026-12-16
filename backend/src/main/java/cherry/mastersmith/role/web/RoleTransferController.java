@@ -48,10 +48,9 @@ import org.springframework.web.bind.annotation.RestController;
  * 2.13〜2.15）。3つの口はすべて管理者だけ（{@link ApiAccessLevel#ADMIN}。BR2.1）。
  *
  * <ul>
- *   <li>{@code GET /api/admin/role-transfer/export}: 200 と {@code application/yaml} の添付（BR9.14）。本文が読み込みの上限を超えたら
- *       {@value #EXCEEDS_HEADER}{@code : true} を付ける（NFR2.9）
+ *   <li>{@code GET /api/admin/role-transfer/export}: 200 と {@code application/yaml} の添付。本文が読み込みの上限を超えたら
+ *       {@value #EXCEEDS_HEADER}{@code : true} を付ける
  *   <li>{@code POST /api/admin/role-transfer/check}: 本文は {@code application/yaml}（ほかは 415）。200 と変わる点の一覧・指紋
- *       （BR9.2・BR9.15）
  *   <li>{@code POST /api/admin/role-transfer/apply}: 本文は {@code application/yaml}、指紋は {@value #FINGERPRINT_HEADER}（無い・16 進数の
  *       小文字 64 文字でないときは 400）。200 と作成・置き換えの数（BR9.10〜BR9.12）
  * </ul>
@@ -85,22 +84,13 @@ public class RoleTransferController {
 
     private final RequestContextResolver context;
 
-    /**
-     * 作る。
-     *
-     * @param service 権限の YAML の受け渡しの業務処理
-     * @param context 要求の文脈の読み取り
-     */
+    /** 作る。 */
     public RoleTransferController(RoleTransferService service, RequestContextResolver context) {
         this.service = service;
         this.context = context;
     }
 
-    /**
-     * 権限の YAML を書き出す（BR9.13・BR9.14、NFR2.9）。
-     *
-     * @return 添付の YAML
-     */
+    /** 権限の YAML を書き出す（BR9.13・BR9.14、NFR2.9）。 */
     @GetMapping(path = RoleTransferPaths.EXPORT, produces = APPLICATION_YAML)
     public ResponseEntity<byte[]> export() {
         TransferExport export = service.export();
@@ -121,8 +111,6 @@ public class RoleTransferController {
     /**
      * 権限の YAML を確かめる（BR9.2〜BR9.9・BR9.13・BR9.15）。
      *
-     * @param request 要求（本文の流れ）
-     * @return 変わる点の一覧と指紋
      * @throws IOException 本文の流れを開けないとき
      */
     @PostMapping(
@@ -142,9 +130,6 @@ public class RoleTransferController {
     /**
      * 権限の YAML を適用する（BR9.2・BR9.10〜BR9.13、BR11.7）。
      *
-     * @param fingerprint 確かめの指紋（要求のヘッダー）
-     * @param request 要求（本文の流れ）
-     * @return 作成・置き換えの数
      * @throws IOException 本文の流れを開けないとき
      */
     @PostMapping(

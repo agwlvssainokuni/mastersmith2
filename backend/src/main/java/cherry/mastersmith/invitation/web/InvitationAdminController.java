@@ -70,24 +70,13 @@ public class InvitationAdminController {
 
     private final RequestContextResolver context;
 
-    /**
-     * 作る。
-     *
-     * @param service 招待の管理の業務処理
-     * @param context 要求の文脈の読み取り
-     */
+    /** 作る。 */
     public InvitationAdminController(InvitationService service, RequestContextResolver context) {
         this.service = service;
         this.context = context;
     }
 
-    /**
-     * 招待する。
-     *
-     * @param body 招待先と言語
-     * @param request 要求（送り手の情報を監査に載せる）
-     * @return 201 と招待
-     */
+    /** 招待する。 */
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<InvitationResponse> invite(@RequestBody InvitationRequest body, HttpServletRequest request) {
         long actor = context.currentUserId();
@@ -104,12 +93,7 @@ public class InvitationAdminController {
         };
     }
 
-    /**
-     * 招待中の招待の一覧を読む。
-     *
-     * @param page ページ（無ければ 1）
-     * @return 1ページ
-     */
+    /** 招待中の招待の一覧を読む。 */
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public InvitationPageResponse list(@RequestParam(name = "page", required = false) String page) {
         return switch (service.list(page)) {
@@ -118,13 +102,7 @@ public class InvitationAdminController {
         };
     }
 
-    /**
-     * 招待を送り直す。
-     *
-     * @param invitationId 招待の ID
-     * @param request 要求
-     * @return 200 と招待
-     */
+    /** 招待を送り直す。 */
     @PostMapping(path = "/{invitationId}/resend", produces = MediaType.APPLICATION_JSON_VALUE)
     public InvitationResponse resend(@PathVariable("invitationId") long invitationId, HttpServletRequest request) {
         long actor = context.currentUserId();
@@ -135,13 +113,7 @@ public class InvitationAdminController {
         };
     }
 
-    /**
-     * 招待を取り消す。
-     *
-     * @param invitationId 招待の ID
-     * @param request 要求
-     * @return 204
-     */
+    /** 招待を取り消す。 */
     @PostMapping(path = "/{invitationId}/cancel")
     public ResponseEntity<Void> cancel(@PathVariable("invitationId") long invitationId, HttpServletRequest request) {
         long actor = context.currentUserId();

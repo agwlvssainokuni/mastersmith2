@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 失敗から文言の鍵を選ぶ（functional-spec.md の D4、NFR9.1）。サーバーの code から選び、知らない code・code の無い応答・
+// 失敗から文言の鍵を選ぶ。サーバーの code から選び、知らない code・code の無い応答・
 // 通信の失敗は、状態コードの種類（4xx・5xx・通信の失敗）に応じた一般の文言にする。`detail`・`title` は使わない
 // （DSL の failureMessage.ts と同じ考え方で、この機能の code を持つ）。
 import { codeMatcher, responseStatus } from '../../shared/api-client/apiError'

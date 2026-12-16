@@ -23,8 +23,6 @@ import java.util.Objects;
  * <p>{@link Done} 以外を受けたら、呼び出し元は1つ目のトランザクションに必ず巻き戻しの印を付ける（{@code RoleStoreTransactions}）。
  * 文字列にしたときは種類（と排他の種類・相手）だけを出し、値を出さない（呼び出し元の {@code role.service} はメソッドの呼び出しの追跡の
  * 対象のため。NFR 設計の読み直しの R-13、計画の D-5）。
- *
- * @param <T> 成功のときの値の型
  */
 public sealed interface RoleStoreOutcome<T>
         permits RoleStoreOutcome.Done,
@@ -34,12 +32,7 @@ public sealed interface RoleStoreOutcome<T>
                 RoleStoreOutcome.Referenced,
                 RoleStoreOutcome.Busy {
 
-    /**
-     * 成功した。
-     *
-     * @param <T> 値の型
-     * @param value 値（値の無い操作では null）
-     */
+    /** 成功した。 */
     record Done<T>(T value) implements RoleStoreOutcome<T> {
 
         /** 種類だけを出す（値を出さない）。 */
@@ -49,11 +42,7 @@ public sealed interface RoleStoreOutcome<T>
         }
     }
 
-    /**
-     * 排他の読み取りで、ロールの行が無かった。
-     *
-     * @param <T> 値の型
-     */
+    /** 排他の読み取りで、ロールの行が無かった。 */
     record RoleMissing<T>() implements RoleStoreOutcome<T> {
 
         @Override
@@ -62,11 +51,7 @@ public sealed interface RoleStoreOutcome<T>
         }
     }
 
-    /**
-     * 名前の鍵の一意の制約（{@code uk_roles_name_key}）の違反（SQLState 23505）。
-     *
-     * @param <T> 値の型
-     */
+    /** 名前の鍵の一意の制約（{@code uk_roles_name_key}）の違反（SQLState 23505）。 */
     record NameTaken<T>() implements RoleStoreOutcome<T> {
 
         @Override
@@ -75,11 +60,7 @@ public sealed interface RoleStoreOutcome<T>
         }
     }
 
-    /**
-     * 割り当ての主キーの違反（SQLState 23505。{@code pk_user_role_assignments}・{@code pk_group_role_assignments}）。
-     *
-     * @param <T> 値の型
-     */
+    /** 割り当ての主キーの違反（SQLState 23505。{@code pk_user_role_assignments}・{@code pk_group_role_assignments}）。 */
     record AlreadyAssigned<T>() implements RoleStoreOutcome<T> {
 
         @Override
@@ -88,12 +69,7 @@ public sealed interface RoleStoreOutcome<T>
         }
     }
 
-    /**
-     * 外部キーの違反（削除の 23503、追加の 23506）。読み替え先は操作ごとに決める（計画の 4.3）。
-     *
-     * @param <T> 値の型
-     * @param who 違反の相手
-     */
+    /** 外部キーの違反（削除の 23503、追加の 23506）。読み替え先は操作ごとに決める（計画の 4.3）。 */
     record Referenced<T>(Referent who) implements RoleStoreOutcome<T> {
 
         /** 相手が null でないことを確かめる。 */
@@ -107,13 +83,7 @@ public sealed interface RoleStoreOutcome<T>
         }
     }
 
-    /**
-     * 行の排他・一意の鍵の待ちの上限切れ（BR8.3・BR8.4）と、作業ロールの保存の主キーの違反。WARN は store が1回出し済み。
-     *
-     * @param <T> 値の型
-     * @param lockKind 排他の種類（{@code ROLE_ROW}・{@code ROLE_NAME_KEY}・{@code ROLE_ASSIGNMENT_KEY}・
-     *     {@code WORK_ROLE_SELECTION_KEY}）
-     */
+    /** 行の排他・一意の鍵の待ちの上限切れ（BR8.3・BR8.4）と、作業ロールの保存の主キーの違反。WARN は store が1回出し済み。 */
     record Busy<T>(String lockKind) implements RoleStoreOutcome<T> {
 
         /** 排他の種類が null でないことを確かめる。 */
@@ -127,11 +97,7 @@ public sealed interface RoleStoreOutcome<T>
         }
     }
 
-    /**
-     * 成功したかを返す。
-     *
-     * @return {@link Done} なら true
-     */
+    /** 成功したかを返す。 */
     default boolean isDone() {
         return this instanceof Done<T>;
     }

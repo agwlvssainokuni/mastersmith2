@@ -73,14 +73,7 @@ class ProblemTypeCatalogsTest {
             new UserProblemTypeCatalog(),
             new UserAdminProblemTypeCatalog());
 
-    /**
-     * 機能ごとの組。
-     *
-     * @param name 機能の名前（表の行の名前）
-     * @param catalog 起動時の一覧
-     * @param definitions 機能の定義（{@code XxxProblemTypes.all()}）
-     * @param withoutResolution 解決の手順（resolution）を持たない種類
-     */
+    /** 機能ごとの組。 */
     record Feature(
             String name,
             ProblemTypeCatalog catalog,

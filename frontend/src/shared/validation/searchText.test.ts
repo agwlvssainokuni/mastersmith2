@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 検索の文字の確かめのテスト（functional-spec.md の D15、AC1.1.4・AC1.1.11、NFR9.6）。境目の値と性質ベースのテスト。
+// 検索の文字の確かめのテスト。境目の値と性質ベースのテスト。
 // 失敗したときの再現の仕方: fast-check は失敗の報告に seed と path を出すため、その fc.assert(property) を
 // fc.assert(property, { seed: <seed>, path: '<path>' }) に一時的に替えてこのファイルだけを流す（原因を直した後に元に戻し、
 // git diff で指定が残っていないことを確かめる）。

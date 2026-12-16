@@ -23,7 +23,7 @@ import java.util.List;
  * U3 の問題の種類（BR6.1。{@code REQUEST_REJECTED} は NFR Design の {@code security-design.md} 2章で加えたもので、計画の
  * D3 で依頼者の承認を得ている）。
  *
- * <p>説明には、判定の詳細・要求のパス・内部の情報を載せない（NFR3.6）。
+ * <p>説明には、判定の詳細・要求のパス・内部の情報を載せない。
  */
 public final class AccessProblemTypes {
 
@@ -49,11 +49,7 @@ public final class AccessProblemTypes {
 
     private AccessProblemTypes() {}
 
-    /**
-     * U3 の問題の種類をすべて返す。
-     *
-     * @return 問題の種類の一覧
-     */
+    /** U3 の問題の種類をすべて返す。 */
     public static List<ProblemType> all() {
         return List.of(ACCESS_DENIED, REQUEST_REJECTED);
     }

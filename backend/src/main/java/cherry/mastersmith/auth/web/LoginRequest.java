@@ -18,10 +18,7 @@ package cherry.mastersmith.auth.web;
 import jakarta.validation.constraints.NotBlank;
 
 /**
- * ログインの要求（{@code POST /api/auth/login}）。空は 400 / {@code VALIDATION_FAILED}（BR2.2）。長さなどの形式はログインでは
+ * ログインの要求（{@code POST /api/auth/login}）。空は 400 / {@code VALIDATION_FAILED}。長さなどの形式はログインでは
  * 検査しない。
- *
- * @param email メールアドレス
- * @param password パスワード
  */
 public record LoginRequest(@NotBlank String email, @NotBlank String password) {}

@@ -22,36 +22,19 @@ import cherry.mastersmith.businessdata.domain.ValueType;
 import cherry.mastersmith.dsl.domain.DisplayName;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-/**
- * ピッカーの検索の条件・一覧の列1つの応答（Intent 261029-reference-lookup-cleanup の U1、契約 C2、BR5.1）。一覧の列は演算子を持たない。
- *
- * @param column 参照先のカラムの名前
- * @param displayName 参照先の DSL の表示名
- * @param operator 演算子（検索の条件だけ。{@code EQUALS} か {@code CONTAINS}）
- * @param valueType 受け渡しの型
- */
+/** ピッカーの検索の条件・一覧の列1つの応答（Intent 261029-reference-lookup-cleanup の U1、契約 C2、BR5.1）。一覧の列は演算子を持たない。 */
 public record PickerFieldResponse(
         String column,
         DisplayName displayName,
         @JsonInclude(JsonInclude.Include.NON_NULL) SearchMode operator,
         ValueType valueType) {
 
-    /**
-     * 検索の条件から作る。
-     *
-     * @param field 検索の条件
-     * @return 応答
-     */
+    /** 検索の条件から作る。 */
     static PickerFieldResponse from(PickerSearchField field) {
         return new PickerFieldResponse(field.column(), field.displayName(), field.operator(), field.valueType());
     }
 
-    /**
-     * 一覧の列から作る。
-     *
-     * @param column 一覧の列
-     * @return 応答
-     */
+    /** 一覧の列から作る。 */
     static PickerFieldResponse from(PickerListColumn column) {
         return new PickerFieldResponse(column.column(), column.displayName(), null, column.valueType());
     }

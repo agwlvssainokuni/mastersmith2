@@ -37,8 +37,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * <p>2つ目が待ちに入ったかは、H2 のセッションの一覧で、自分以外のセッションの排他の読み取りの文（{@code statementPattern}）が
  * 実行中になったかで確かめる（{@link H2SessionWaits#otherSessionExecuting}）。1つ目を止めておく時間の上限を過ぎたら、渡した文で
  * 失敗にする。sleep に頼らない。
- *
- * @param <K> 待ち合わせを起こす相手を見分ける鍵の型（利用者 ID、操作の区分と対象など）
  */
 public final class RowLockWaitBarrier<K> {
 
@@ -54,39 +52,20 @@ public final class RowLockWaitBarrier<K> {
 
     private volatile Boolean secondDoneAtRelease;
 
-    /**
-     * 作る。
-     *
-     * @param dataSource 内部DB（セッションの一覧を読むため）
-     * @param statementPattern 2つ目が待ちに入ったときに実行中になる文の絞り込み（{@code LIKE} の型。小文字で書く）
-     * @param holdLimit 1つ目を止めておく時間の上限
-     */
+    /** 作る。 */
     public RowLockWaitBarrier(DataSource dataSource, String statementPattern, Duration holdLimit) {
         this.jdbc = new JdbcTemplate(dataSource);
         this.statementPattern = Objects.requireNonNull(statementPattern, "statementPattern");
         this.holdLimit = Objects.requireNonNull(holdLimit, "holdLimit");
     }
 
-    /**
-     * 次に、鍵が等しい1つ目が待ち合わせの点に来たら、別のスレッドで2つ目の操作を始めるように決める。
-     *
-     * @param <T> 2つ目の結果の型
-     * @param key 1つ目の鍵
-     * @param second 2つ目の操作
-     * @return 2つ目の結果
-     */
+    /** 次に、鍵が等しい1つ目が待ち合わせの点に来たら、別のスレッドで2つ目の操作を始めるように決める。 */
     public <T> CompletableFuture<T> arm(K key, Callable<T> second) {
         Objects.requireNonNull(key, "key");
         return arm(key::equals, second);
     }
 
-    /**
-     * 次に、どの1つ目でも待ち合わせの点に来たら、別のスレッドで2つ目の操作を始めるように決める。
-     *
-     * @param <T> 2つ目の結果の型
-     * @param second 2つ目の操作
-     * @return 2つ目の結果
-     */
+    /** 次に、どの1つ目でも待ち合わせの点に来たら、別のスレッドで2つ目の操作を始めるように決める。 */
     public <T> CompletableFuture<T> armForAny(Callable<T> second) {
         return arm(key -> true, second);
     }
@@ -105,11 +84,7 @@ public final class RowLockWaitBarrier<K> {
         return result;
     }
 
-    /**
-     * 1つ目を続けた時点で、2つ目がもう終わっていたかを返す。
-     *
-     * @return 終わっていたら真、待ちに入っていたら偽、待ち合わせが起きていなければ null
-     */
+    /** 1つ目を続けた時点で、2つ目がもう終わっていたかを返す。 */
     public Boolean secondDoneAtRelease() {
         return secondDoneAtRelease;
     }
@@ -124,8 +99,6 @@ public final class RowLockWaitBarrier<K> {
      * 1つ目が待ち合わせの点に来たことを知らせる。決めた鍵に当たれば2つ目を別のスレッドで始め、2つ目が行の排他の待ちに入るか終わる
      * まで待つ。当たらなければ何もしない。
      *
-     * @param key 1つ目の鍵
-     * @param timeoutMessage 上限の時間のうちに2つ目が待ちに入らなかったときの文（何を待っていたかを書く）
      * @throws IllegalStateException 上限の時間のうちに2つ目が待ちに入らず、終わりもしなかったとき
      */
     public void arrive(K key, Supplier<String> timeoutMessage) {

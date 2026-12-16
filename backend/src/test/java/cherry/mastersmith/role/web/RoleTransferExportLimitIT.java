@@ -41,7 +41,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * 書き出しの大きさと読み込みの上限（NFR2.9、計画の D-21）の結合テスト。上限をテストだけで小さくし
+ * 書き出しの大きさと読み込みの上限の結合テスト。上限をテストだけで小さくし
  * （{@code mastersmith.role-transfer.max-bytes}）、上限ちょうどの書き出しにはヘッダーが無く、1 バイト超えには
  * {@code X-Role-Transfer-Exceeds-Import-Limit: true} が付くこと、超えたファイルを2つに分けてそれぞれ確かめと適用ができることを確かめる。
  * 1つの内部DB の中のロールの数で書き出しの大きさが決まるため、1つのテストの中で順に確かめる。

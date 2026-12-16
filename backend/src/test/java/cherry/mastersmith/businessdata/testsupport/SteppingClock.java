@@ -30,31 +30,18 @@ public final class SteppingClock extends Clock {
 
     private final long step;
 
-    /**
-     * 作る。
-     *
-     * @param startMillis 始めの値（ms）
-     * @param step 読むたびに進める ms
-     */
+    /** 作る。 */
     public SteppingClock(long startMillis, long step) {
         this.millis = new AtomicLong(startMillis);
         this.step = step;
     }
 
-    /**
-     * 読んだ回数に関わらず、時計を進める。
-     *
-     * @param amount 進める ms
-     */
+    /** 読んだ回数に関わらず、時計を進める。 */
     public void advance(long amount) {
         millis.addAndGet(amount);
     }
 
-    /**
-     * 今の値（ms）を、進めずに返す。
-     *
-     * @return 今の値
-     */
+    /** 今の値（ms）を、進めずに返す。 */
     public long peek() {
         return millis.get();
     }

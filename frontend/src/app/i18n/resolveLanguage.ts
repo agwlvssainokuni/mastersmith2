@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// 表示言語の決め方（BR6.1）。
+// 表示言語の決め方。
 
 /** 表示言語 */
 export type DisplayLanguage = 'ja' | 'en'

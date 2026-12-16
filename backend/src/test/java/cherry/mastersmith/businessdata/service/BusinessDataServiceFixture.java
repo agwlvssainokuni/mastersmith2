@@ -58,11 +58,7 @@ final class BusinessDataServiceFixture {
 
     private BusinessDataServiceFixture() {}
 
-    /**
-     * スキーマを READ、{@code item.cost} を NONE、{@code secret} を NONE にした写しを作る。
-     *
-     * @return 写し
-     */
+    /** スキーマを READ、{@code item.cost} を NONE、{@code secret} を NONE にした写しを作る。 */
     static PermissionSnapshot snapshot() {
         Map<PermissionTarget, PermissionValues> settings = new LinkedHashMap<>();
         settings.put(PermissionTarget.schema("sample"), new PermissionValues(MainPermission.READ, false, false));

@@ -18,7 +18,7 @@
 // 既定では違いのあるテーブルだけを示し、「すべて表示」で変わらないテーブルも示す。区分は文字のバッジで示す。
 // カラムの違いは、行を開いたときだけ描く（開いていない行のカラムは描かない）。
 // make-you-chic-ui の Table には行の開閉が無く、ページ送りの文言が日本語に固定されているため、同じ見た目の
-// 素の表（mycui-table の見た目）で作る（design-system-mapping.md の 2節）。
+// 素の表（mycui-table の見た目）で作る。
 // 書式の版 2（U2 dsl-v2 の BR7.5・BR5.2、frontend-components.md の F5）では、スキーマごとに tbody を分け、先頭に見出しの行
 // （th scope="rowgroup"、全列、スキーマ名・表示名・区分）を置く。開閉はテーブルの行だけで、鍵は「スキーマ名/テーブル名」。
 import { Badge, Icon, Switch, type BadgeProps } from 'make-you-chic-ui'

@@ -16,9 +16,7 @@
 package cherry.mastersmith.group.web;
 
 /**
- * メンバーの追加の要求の本文（契約 C6、BR2.2・BR2.3）。{@code userId} だけを受け、ほかの項目は型に無いため読まれない（一括代入の防止。
+ * メンバーの追加の要求の本文。{@code userId} だけを受け、ほかの項目は型に無いため読まれない（一括代入の防止。
  * NFR1.4）。整数でない値は既存の本文の読み取りの誤りの扱い（400）。
- *
- * @param userId 足す利用者 ID（無ければ null）
  */
 public record MemberAddRequest(Long userId) {}

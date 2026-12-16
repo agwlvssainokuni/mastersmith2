@@ -58,7 +58,7 @@ import org.mockito.Mockito;
 import org.springframework.context.ApplicationEventPublisher;
 
 /**
- * businessdata の業務処理の層のテストで使う、手で書いた小さな偽物（unit-test-instructions.md の 6節）。呼んだ順と回数を1つの記録に
+ * businessdata の業務処理の層のテストで使う、手で書いた小さな偽物。呼んだ順と回数を1つの記録に
  * 残す。
  */
 public final class FakeBusinessDataPorts {

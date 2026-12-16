@@ -26,7 +26,7 @@ import java.util.Objects;
  * 状態コードを固定する。B4（Intent 260930-user-admin の U3 後半）で5つの操作の 409 を足した。
  *
  * <p>入力の誤りは既存の {@code VALIDATION_FAILED}（400）、未認証は既存の {@code AUTHENTICATION_REQUIRED}（401）、管理者でないは既存の
- * {@code ACCESS_DENIED}（403）を使うため、ここには置かない。説明文に対象の利用者のメールアドレス・氏名・ID を載せない（BR7.5）。
+ * {@code ACCESS_DENIED}（403）を使うため、ここには置かない。説明文に対象の利用者のメールアドレス・氏名・ID を載せない。
  *
  * <p>対象の利用者がいない（{@code USER_NOT_FOUND}、404）は、Intent 261004-role-menu の U3 で {@link UserProblemTypes} へ移した（U3 の
  * BR10.2。code・状態コード・文言は変えていない）。{@link #of(RejectionReason)} はその定義を返し、{@link #all()} には含めない（起動時の
@@ -81,12 +81,7 @@ public final class UserAdminProblemTypes {
 
     private UserAdminProblemTypes() {}
 
-    /**
-     * 業務の拒否の理由に当たる問題の種類を返す（BR2.3。1つの理由に1つの code）。
-     *
-     * @param reason 業務の拒否の理由
-     * @return 問題の種類
-     */
+    /** 業務の拒否の理由に当たる問題の種類を返す（BR2.3。1つの理由に1つの code）。 */
     public static ProblemType of(RejectionReason reason) {
         Objects.requireNonNull(reason, "reason");
         return switch (reason) {
@@ -98,11 +93,7 @@ public final class UserAdminProblemTypes {
         };
     }
 
-    /**
-     * UserAdministration の問題の種類をすべて返す。
-     *
-     * @return 問題の種類の一覧
-     */
+    /** UserAdministration の問題の種類をすべて返す。 */
     public static List<ProblemType> all() {
         return List.of(SELF_OPERATION, TARGET_SUSPENDED, NO_CHANGE, LAST_ADMIN, BUSY);
     }

@@ -44,8 +44,8 @@ import org.springframework.stereotype.Component;
 /**
  * スキーマの写しから DSL の値の木を組み立てる（BR1.2〜BR1.5・BR2.1〜BR2.5・BR3.1・BR3.2・BR4.1、functional-spec.md の 1節）。
  *
- * <p>木は順序を持つ対応表（{@link LinkedHashMap}）と一覧で作り、項目の並びを U2 の書式の例の順に固定する（BR5.1）。写しの外の
- * 値（接続先・ユーザー名・パスワード）は入れない（BR5.3）。
+ * <p>木は順序を持つ対応表（{@link LinkedHashMap}）と一覧で作り、項目の並びを U2 の書式の例の順に固定する。写しの外の
+ * 値（接続先・ユーザー名・パスワード）は入れない。
  *
  * <p>書式の版 2（Intent 261004-role-menu の U2 dsl-v2、BR4.1〜BR4.3）では、{@code schemas} に写しのスキーマ名（対象DB の設定の
  * スキーマ名。MySQL・MariaDB ではデータベース名と同じ値）を1つ置き、表示名は ja・en ともスキーマ名にする。その下のテーブルは
@@ -73,12 +73,7 @@ public class DslTreeBuilder {
     /** 名前を大文字・小文字を区別せずに Unicode の符号の順で比べ、同じなら元の名前の符号の順で比べる（BR1.3・BR1.4）。 */
     static final Comparator<String> NAME_ORDER = DslTreeBuilder::compareNames;
 
-    /**
-     * 写しから DSL の値の木を作る。
-     *
-     * @param schema スキーマの写し
-     * @return DSL の値の木（{@code version}・{@code menus}・{@code schemas} の順）
-     */
+    /** 写しから DSL の値の木を作る。 */
     public Map<String, Object> build(TargetSchema schema) {
         String schemaName = schema.schemaName();
         List<TargetTable> tables = schema.tables().stream()
@@ -204,7 +199,7 @@ public class DslTreeBuilder {
             Set.of("tinyint", "smallint", "mediumint", "int", "integer", "bigint");
 
     /**
-     * DB 上の型を変換せずに写す（BR2.1）。長さが DSL の整数の範囲を超えるときだけ、長さを無しにする。MySQL・MariaDB の符号なしの整数
+     * DB 上の型を変換せずに写す。長さが DSL の整数の範囲を超えるときだけ、長さを無しにする。MySQL・MariaDB の符号なしの整数
      * （{@code COLUMN_TYPE} に {@code unsigned} を含む）は、名前を {@code int unsigned} のように書く（Intent
      * 261025-deps-perf-carryover の FR3.1。書き込みの値の範囲を符号なしの範囲で判定できるようにする）。
      */
@@ -220,7 +215,7 @@ public class DslTreeBuilder {
     }
 
     /**
-     * DSL の {@code dbType.precision} に書く値（BR3.8）。日時・時刻の分類（{@code DATETIME}・{@code TIME}）の列は、秒の端数の桁が
+     * DSL の {@code dbType.precision} に書く値。日時・時刻の分類（{@code DATETIME}・{@code TIME}）の列は、秒の端数の桁が
      * その製品の既定（PostgreSQL 6、MySQL・MariaDB 0）と違うときだけ書く。日付・間隔など日時・時刻でない分類の列には、桁を書かない
      * （DB が日付の桁を返しても書かない）。数値の型などは今までどおり DB が返した精度。
      */
@@ -270,7 +265,7 @@ public class DslTreeBuilder {
     }
 
     /**
-     * 表示名（BR1.2・NFR9.2）。ja はコメント（制御文字を除き、{@link #MAX_LABEL_CODE_POINTS} で切ったもの。NFR4.8・FR9.2）があれば
+     * 表示名。ja はコメント（制御文字を除き、{@link #MAX_LABEL_CODE_POINTS} で切ったもの。NFR4.8・FR9.2）があれば
      * コメント、無ければ物理名。en は物理名。
      */
     private static Map<String, Object> label(String name, String comment) {
@@ -281,12 +276,7 @@ public class DslTreeBuilder {
         return result;
     }
 
-    /**
-     * 文字列をコードポイントの数で上限までに切る（サロゲートの組を分けない）。
-     *
-     * @param value 文字列（null 可）
-     * @return 上限までの文字列（null なら null）
-     */
+    /** 文字列をコードポイントの数で上限までに切る（サロゲートの組を分けない）。 */
     static String truncate(String value) {
         if (value == null || value.codePointCount(0, value.length()) <= MAX_LABEL_CODE_POINTS) {
             return value;
@@ -336,15 +326,7 @@ public class DslTreeBuilder {
         return Character.toLowerCase(Character.toUpperCase(codePoint));
     }
 
-    /**
-     * カラム1つの初期値の決め方（BR2.3〜BR2.5・BR3.2）。
-     *
-     * @param category 型の分類
-     * @param defaults 分類ごとの初期値
-     * @param formPart フォーム部品（1カラムの外部キーは select）
-     * @param searchOperator 検索の演算子（null は検索しない）
-     * @param reference 1カラムの外部キー（無ければ null）
-     */
+    /** カラム1つの初期値の決め方（BR2.3〜BR2.5・BR3.2）。 */
     private record ColumnPlan(
             TypeCategory category,
             TypeCategoryMapping.Defaults defaults,

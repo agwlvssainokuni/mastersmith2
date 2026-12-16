@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 //
-// 利用者の管理の画面を画面の骨組みに登録する（frontend-components.md の 6節、functional-spec.md の 2節）。
+// 利用者の管理の画面を画面の骨組みに登録する。
 // 骨組み（src/app/）のファイルは書き換えない（registrationModules.ts がこのファイルを読み込む）。
 // サイドバーの「利用者の管理」は管理者にだけ示す（「管理」200・「DSL」210・「利用者の招待」220 の次）。隠すのは表示の
 // 切り替えにすぎず、判定はサーバー側で行う（project.md の Mandated、FR8.2、NFR1.1）。画面は遅延読み込み（lazy）で、
-// 入口の JavaScript に入れない（NFR5.6）。
+// 入口の JavaScript に入れない。
 import { lazy } from 'react'
 import type { FeatureRegistration } from '../../app/registry/types'
 import { userAdminMessages } from './messages'

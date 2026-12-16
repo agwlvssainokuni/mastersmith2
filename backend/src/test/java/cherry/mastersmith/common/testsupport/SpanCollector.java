@@ -45,29 +45,17 @@ public class SpanCollector {
         NAMES.clear();
     }
 
-    /**
-     * 集めた属性（{@code キー=値}）を返す。
-     *
-     * @return 属性の写し
-     */
+    /** 集めた属性（{@code キー=値}）を返す。 */
     public static List<String> attributes() {
         return List.copyOf(ATTRIBUTES);
     }
 
-    /**
-     * 集めたスパンの名前を返す。
-     *
-     * @return 名前の写し
-     */
+    /** 集めたスパンの名前を返す。 */
     public static List<String> names() {
         return List.copyOf(NAMES);
     }
 
-    /**
-     * 終わったスパンを集める部品。
-     *
-     * @return 部品
-     */
+    /** 終わったスパンを集める部品。 */
     @Bean
     SpanProcessor collectingSpanProcessor() {
         return new SpanProcessor() {

@@ -18,11 +18,7 @@ package cherry.mastersmith.user.service;
 /** 利用者の作成の結果（契約 C2、BR5.2）。想定内の失敗（登録済みのメールアドレス）は例外にせず、この型で返す。 */
 public sealed interface CreateUserResult {
 
-    /**
-     * 作った。
-     *
-     * @param userId 作った利用者の ID
-     */
+    /** 作った。 */
     record Created(long userId) implements CreateUserResult {}
 
     /**

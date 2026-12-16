@@ -50,21 +50,12 @@ public class RoleLookupController {
 
     private final RoleAssignmentService service;
 
-    /**
-     * 作る。
-     *
-     * @param service 割り当ての業務処理
-     */
+    /** 作る。 */
     public RoleLookupController(RoleAssignmentService service) {
         this.service = service;
     }
 
-    /**
-     * グループに割り当てたロールを読む。
-     *
-     * @param groupId グループの ID
-     * @return ロールの参照
-     */
+    /** グループに割り当てたロールを読む。 */
     @GetMapping(path = GROUP_ROLES, produces = MediaType.APPLICATION_JSON_VALUE)
     public List<RoleRefResponse> groupRoles(@PathVariable("groupId") long groupId) {
         return switch (service.rolesOfGroup(groupId)) {
@@ -74,12 +65,7 @@ public class RoleLookupController {
         };
     }
 
-    /**
-     * 利用者のロールと出どころを読む（BR6.5）。
-     *
-     * @param userId 利用者 ID
-     * @return ロールと出どころ
-     */
+    /** 利用者のロールと出どころを読む（BR6.5）。 */
     @GetMapping(path = USER_ROLES, produces = MediaType.APPLICATION_JSON_VALUE)
     public List<UserRoleResponse> userRoles(@PathVariable("userId") long userId) {
         return switch (service.rolesOfUser(userId)) {

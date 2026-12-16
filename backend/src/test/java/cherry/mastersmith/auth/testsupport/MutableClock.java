@@ -27,29 +27,17 @@ public class MutableClock extends Clock {
 
     private final AtomicReference<Instant> now;
 
-    /**
-     * 始めの時刻を指定して作る。
-     *
-     * @param start 始めの時刻
-     */
+    /** 始めの時刻を指定して作る。 */
     public MutableClock(Instant start) {
         this.now = new AtomicReference<>(start);
     }
 
-    /**
-     * 時刻を指定した時点にする。
-     *
-     * @param instant 時点
-     */
+    /** 時刻を指定した時点にする。 */
     public void set(Instant instant) {
         now.set(instant);
     }
 
-    /**
-     * 時刻を進める。
-     *
-     * @param duration 進める時間
-     */
+    /** 時刻を進める。 */
     public void advance(Duration duration) {
         now.updateAndGet(current -> current.plus(duration));
     }

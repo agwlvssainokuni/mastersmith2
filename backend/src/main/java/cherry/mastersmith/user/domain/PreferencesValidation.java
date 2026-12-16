@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * プリファレンスの保存の入力の検証（BR3.2）。DB を使わない純粋な関数。
+ * プリファレンスの保存の入力の検証。DB を使わない純粋な関数。
  *
  * <p>4つすべてを検証し、誤りのある項目を要求の項目の順（displayName・language・theme・fontSize）ですべて集める。1つの項目には
  * 最初に当たった理由だけを載せ、入れた値は載せない（{@code nfr-design/security-design.md} 3節）。
@@ -45,17 +45,10 @@ public final class PreferencesValidation {
     private PreferencesValidation() {}
 
     /**
-     * 4つに表示のタイムゾーンを加えた5つを検証する。誤りの並びは 氏名・言語・テーマ・文字の大きさ・表示のタイムゾーン（BR2.4）。
+     * 4つに表示のタイムゾーンを加えた5つを検証する。誤りの並びは 氏名・言語・テーマ・文字の大きさ・表示のタイムゾーン。
      *
      * <p>{@link DisplayTimeZoneInput.Keep}・{@link DisplayTimeZoneInput.Clear} は誤りなし。{@link DisplayTimeZoneInput.NotText} と
      * 名前の門を通らない {@link DisplayTimeZoneInput.Text} は {@code displayTimeZone} の {@link FieldErrorReason#INVALID_VALUE}。
-     *
-     * @param displayName 氏名
-     * @param language 言語
-     * @param theme テーマ
-     * @param fontSize 文字の大きさ
-     * @param displayTimeZone 表示のタイムゾーン（3 状態）
-     * @return 項目ごとの誤り（誤りが無ければ空）
      */
     public static List<FieldError> validate(
             String displayName, String language, String theme, String fontSize, DisplayTimeZoneInput displayTimeZone) {
@@ -69,15 +62,7 @@ public final class PreferencesValidation {
         return List.copyOf(errors);
     }
 
-    /**
-     * 4つを検証する。
-     *
-     * @param displayName 氏名（前後の空白を除く前の値。null でもよい）
-     * @param language 言語（null でもよい）
-     * @param theme テーマ（null でもよい）
-     * @param fontSize 文字の大きさ（null でもよい）
-     * @return 項目ごとの誤り（誤りが無ければ空）
-     */
+    /** 4つを検証する。 */
     public static List<FieldError> validate(String displayName, String language, String theme, String fontSize) {
         List<FieldError> errors = new ArrayList<>();
         add(errors, DISPLAY_NAME, DisplayName.check(displayName));
@@ -90,11 +75,6 @@ public final class PreferencesValidation {
     /**
      * 検証を通った4つから組を作る（氏名は前後の空白を除いた値にする）。
      *
-     * @param displayName 氏名
-     * @param language 言語
-     * @param theme テーマ
-     * @param fontSize 文字の大きさ
-     * @return 4つの組
      * @throws IllegalArgumentException 決まりに合わない値があるとき（先に {@link #validate} で確かめる）
      */
     public static Preferences toPreferences(String displayName, String language, String theme, String fontSize) {

@@ -18,8 +18,5 @@ package cherry.mastersmith.group.repository;
 /**
  * グループごとのメンバーの数の投影（一覧の1ページの分を {@code GROUP BY} の1回で読む。BR7.3・NFR2.6）。メンバーが 0 のグループは行が
  * 無い（呼び出し元が 0 で埋める）。
- *
- * @param groupId グループの ID
- * @param members メンバーの数
  */
 public record GroupMemberCount(long groupId, long members) {}

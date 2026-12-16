@@ -32,12 +32,7 @@ public class GroupRoleAssignmentId implements Serializable {
     /** JPA が使う。 */
     protected GroupRoleAssignmentId() {}
 
-    /**
-     * 主キーを作る。
-     *
-     * @param roleId ロールの ID
-     * @param groupId グループの ID
-     */
+    /** 主キーを作る。 */
     public GroupRoleAssignmentId(long roleId, long groupId) {
         this.roleId = roleId;
         this.groupId = groupId;

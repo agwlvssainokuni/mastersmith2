@@ -19,7 +19,7 @@ import cherry.mastersmith.common.text.UnicodeText;
 import java.util.Optional;
 
 /**
- * 権限の設定の対象の名前（スキーマ・テーブル・カラムの名前の1つ）の検証（BR4.3）。DB を使わない純粋な関数である。
+ * 権限の設定の対象の名前（スキーマ・テーブル・カラムの名前の1つ）の検証。DB を使わない純粋な関数である。
  *
  * <ul>
  *   <li>前後の空白を取り除かない（DSL の名前と完全一致で照らすため）。大文字と小文字を区別する
@@ -28,7 +28,7 @@ import java.util.Optional;
  *   <li>制御文字（Cc）と行・段落の区切りの文字（Zl・Zp）が1つでもあれば {@link Reason#CONTROL_CHARACTER}（{@link RoleName} と同じ範囲）
  * </ul>
  *
- * <p>保存・消す・import の確かめで使う。木の読み取りの引数には長さの上限を当てない（BR4.12）。
+ * <p>保存・消す・import の確かめで使う。木の読み取りの引数には長さの上限を当てない。
  */
 public final class PermissionTargetName {
 
@@ -47,12 +47,7 @@ public final class PermissionTargetName {
 
     private PermissionTargetName() {}
 
-    /**
-     * 名前を検証する。理由は上の順で最初に当たったものだけを返す。
-     *
-     * @param name 名前（null でもよい）
-     * @return 正しくなければ理由、正しければ空
-     */
+    /** 名前を検証する。理由は上の順で最初に当たったものだけを返す。 */
     public static Optional<Reason> problemOf(String name) {
         if (name == null || name.isEmpty()) {
             return Optional.of(Reason.BLANK);
@@ -66,12 +61,7 @@ public final class PermissionTargetName {
         return Optional.empty();
     }
 
-    /**
-     * 対象のすべての名前を検証する。
-     *
-     * @param target 対象
-     * @return 最初に当たった理由（正しければ空）
-     */
+    /** 対象のすべての名前を検証する。 */
     public static Optional<Reason> problemOf(PermissionTarget target) {
         Optional<Reason> schema = problemOf(target.schemaName());
         if (schema.isPresent() || target.tableName() == null) {

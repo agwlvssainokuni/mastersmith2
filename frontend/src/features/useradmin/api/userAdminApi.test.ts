@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// userAdminApi のテスト（frontend-components.md の 5節、security-design.md の 6.3、NFR3.3・NFR5.3、計画 8節の D-4）。
+// userAdminApi のテスト。
 // fetch を差し替えて ApiClient を通し、要求の形と応答の読み取りを確かめる。ApiClient の中（トークン・401 の更新・
 // Accept-Language）は既存と U4 のテストが確かめるため、ここでは見ない。
 import { beforeEach, describe, expect, it } from 'vitest'

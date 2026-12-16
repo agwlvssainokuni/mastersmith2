@@ -24,9 +24,6 @@ import org.springframework.util.unit.DataSize;
  * DSL の管理の設定（{@code mastersmith.dsl.*}。U4 の Infrastructure Design 3節）。
  *
  * <p>値が正しくないとき（上限が 1 バイト未満、履歴の件数が 1 未満）は、起動を止める（設定の誤りを黙って既定値にしない）。
- *
- * @param maxSubmitSize 投入の API（{@code POST /api/admin/dsl/preview}）だけの要求の本文の上限（既定 10MB = 10,485,760 バイト）
- * @param historyLimit 適用の履歴の件数の上限（既定 20、1 以上。BR4.4）
  */
 @ConfigurationProperties("mastersmith.dsl")
 public record DslManageProperties(

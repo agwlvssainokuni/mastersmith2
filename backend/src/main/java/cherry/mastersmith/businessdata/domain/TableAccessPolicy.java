@@ -41,12 +41,7 @@ public final class TableAccessPolicy {
 
     private TableAccessPolicy() {}
 
-    /**
-     * 判定の材料を作る。
-     *
-     * @param input 入力
-     * @return 判定の材料
-     */
+    /** 判定の材料を作る。 */
     public static TableAccessView evaluate(TableAccessInput input) {
         DslTable table = input.table();
         boolean readable = input.tableMain() != MainPermission.NONE;
@@ -111,7 +106,7 @@ public final class TableAccessPolicy {
         boolean masked = column.formPart() == FormPart.PASSWORD;
         ValueType type = kind.valueType();
         boolean binary = type == ValueType.BINARY;
-        // password・BINARY・OTHER は並べ替えに使わない（BR5.2）。既定の並びにも同じ決まりを当てる。
+        // password・BINARY・OTHER は並べ替えに使わない。既定の並びにも同じ決まりを当てる。
         boolean orderable = !masked && !binary && type != ValueType.OTHER;
         boolean editableOnCreate =
                 column.detail().visible() && main == MainPermission.FULL && !binary && type != ValueType.OTHER;
@@ -136,7 +131,7 @@ public final class TableAccessPolicy {
                 editableOnCreate,
                 editableOnCreate && !key,
                 masked,
-                // 検証の材料はサーバーの検証と同じ材料から写す（U2 の BR14.1・BR14.2）。
+                // 検証の材料はサーバーの検証と同じ材料から写す。
                 ColumnValidation.from(rules, editableOnCreate));
     }
 
@@ -177,7 +172,7 @@ public final class TableAccessPolicy {
     }
 
     /**
-     * 行えない操作の理由（BR2.7）。ビュー → VIEW、主キーが無い → NO_PRIMARY_KEY、主キーのカラムのどれかが NONE →
+     * 行えない操作の理由。ビュー → VIEW、主キーが無い → NO_PRIMARY_KEY、主キーのカラムのどれかが NONE →
      * PRIMARY_KEY_HIDDEN、それ以外は null。主キーの型（BINARY・BR7.9 の型）で DETAIL を許さないときの理由の値は設計で決めていない
      * ため、null のままにする（generation-notes.md に記録した）。
      */
@@ -197,7 +192,7 @@ public final class TableAccessPolicy {
     }
 
     /**
-     * 行を見分ける値のカラム（BR2.6）。DETAIL が許されなければ空。主キーのカラムがすべて一覧の列にあれば主キーのカラム、無ければ
+     * 行を見分ける値のカラム。DETAIL が許されなければ空。主キーのカラムがすべて一覧の列にあれば主キーのカラム、無ければ
      * 一覧の列のうち最初のカラム（password・BINARY を除く）。
      */
     private static List<String> rowLabelColumns(

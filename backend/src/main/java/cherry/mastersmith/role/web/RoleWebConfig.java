@@ -29,35 +29,20 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 public class RoleWebConfig {
 
-    /**
-     * 業務処理の上限。
-     *
-     * @param properties 上限の設定値
-     * @return 上限
-     */
+    /** 業務処理の上限。 */
     @Bean
     public static RoleTransferLimits roleTransferLimits(RoleTransferLimitProperties properties) {
         return properties.toLimits();
     }
 
-    /**
-     * 確かめの道（{@code POST /api/admin/role-transfer/check}）の本文の上限。
-     *
-     * @param properties 上限の設定値
-     * @return 道ごとの本文の上限
-     */
+    /** 確かめの道（{@code POST /api/admin/role-transfer/check}）の本文の上限。 */
     @Bean
     public static RequestBodyLimitRoute roleTransferCheckBodyLimitRoute(RoleTransferLimitProperties properties) {
         return new RequestBodyLimitRoute(
                 "POST", RoleTransferPaths.CHECK, properties.maxBytes(), CommonProblemTypes.PAYLOAD_TOO_LARGE);
     }
 
-    /**
-     * 適用の道（{@code POST /api/admin/role-transfer/apply}）の本文の上限。
-     *
-     * @param properties 上限の設定値
-     * @return 道ごとの本文の上限
-     */
+    /** 適用の道（{@code POST /api/admin/role-transfer/apply}）の本文の上限。 */
     @Bean
     public static RequestBodyLimitRoute roleTransferApplyBodyLimitRoute(RoleTransferLimitProperties properties) {
         return new RequestBodyLimitRoute(

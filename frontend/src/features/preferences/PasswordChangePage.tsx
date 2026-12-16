@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 //
-// パスワードの変更の画面（S5、frontend-components.md の 1節・4節、functional-spec.md の 4.2）。見出し h1 とフォーム。
-// 開いても API を呼ばない（NFR6.4）。状態と API は usePasswordChangeForm にまとめる。
+// パスワードの変更の画面。見出し h1 とフォーム。
+// 開いても API を呼ばない。状態と API は usePasswordChangeForm にまとめる。
 import { useId } from 'react'
 import { useMessages } from '../../app/i18n/I18nProvider'
 import { PasswordChangeForm } from './PasswordChangeForm'

@@ -15,11 +15,5 @@
  */
 package cherry.mastersmith.auth.domain;
 
-/**
- * ロックの判定の結果と、書き込む状態。
- *
- * @param outcome 判定の結果
- * @param next 書き込む状態（ロック中の拒否では元の状態のまま）
- * @param lockedNow この試みでロックしたか
- */
+/** ロックの判定の結果と、書き込む状態。 */
 public record LockDecision(LoginOutcome outcome, LockState next, boolean lockedNow) {}

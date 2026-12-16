@@ -59,15 +59,7 @@ const HINT_KEYS: Readonly<Record<DateTimePurpose, { instant: string; local: stri
   },
 }
 
-/**
- * 日時の欄の案内の文を作る（D15・D24）。時点を表す型で表示のタイムゾーンを使えない間は短い文（D11）。
- *
- * @param t 文言を引く関数
- * @param kind 欄の種類
- * @param purpose 欄の用途
- * @param timeZone 表示のタイムゾーンの状態
- * @param now 今の時刻（ISO 8601。今の時差に使う）
- */
+/** 日時の欄の案内の文を作る（D15・D24）。時点を表す型で表示のタイムゾーンを使えない間は短い文（D11）。 */
 export function dateTimeHint(
   t: Translate,
   kind: DateTimeKind,
@@ -92,12 +84,7 @@ export function dateTimeHint(
   }
 }
 
-/**
- * 日時の欄を使えるか（時点を表す型は表示のタイムゾーンが ready のときだけ。時差を持たない日時はいつでも）。
- *
- * @param kind 欄の種類
- * @param timeZone 表示のタイムゾーンの状態
- */
+/** 日時の欄を使えるか（時点を表す型は表示のタイムゾーンが ready のときだけ。時差を持たない日時はいつでも）。 */
 export function isDateTimeUsable(kind: DateTimeKind, timeZone: FieldTimeZone): boolean {
   return kind === 'local' || timeZone.status === 'ready'
 }

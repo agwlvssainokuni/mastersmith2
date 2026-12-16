@@ -28,11 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 @ConditionalOnBooleanProperty("mastersmith.test-fixture.api-access-samples")
 public class NoMarkSample {
 
-    /**
-     * 印の無い口。
-     *
-     * @return 文字
-     */
+    /** 印の無い口。 */
     @GetMapping("/api/sample/no-mark")
     public String noMark() {
         return "sample";

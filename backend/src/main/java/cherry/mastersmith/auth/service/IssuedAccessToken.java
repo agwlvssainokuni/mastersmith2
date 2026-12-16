@@ -18,10 +18,5 @@ package cherry.mastersmith.auth.service;
 import cherry.mastersmith.auth.domain.AccessTokenValue;
 import java.time.Instant;
 
-/**
- * 発行したアクセストークン。
- *
- * @param value トークンの値（文字列化で伏せる）
- * @param expiresAt 有効期限
- */
+/** 発行したアクセストークン。 */
 public record IssuedAccessToken(AccessTokenValue value, Instant expiresAt) {}

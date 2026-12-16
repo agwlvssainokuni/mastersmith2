@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// メニューの木のテスト（BR5.9、NFR1.19・NFR3.9・NFR9.1・NFR10.1、AC6.2.5）。
+// メニューの木のテスト。
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'

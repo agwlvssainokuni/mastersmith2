@@ -35,22 +35,12 @@ public enum Language implements PreferenceValue {
         return value;
     }
 
-    /**
-     * 小文字の文字列の完全な一致で値を返す。
-     *
-     * @param raw 入力された値（null でもよい）
-     * @return 値（一致しなければ空）
-     */
+    /** 小文字の文字列の完全な一致で値を返す。 */
     public static Optional<Language> fromValue(String raw) {
         return PreferenceValueRules.find(values(), raw);
     }
 
-    /**
-     * 値が決まりに合うかを判定する。
-     *
-     * @param raw 入力された値（null でもよい）
-     * @return 合わなければ理由（合えば空）
-     */
+    /** 値が決まりに合うかを判定する。 */
     public static Optional<FieldErrorReason> check(String raw) {
         return PreferenceValueRules.check(values(), raw);
     }

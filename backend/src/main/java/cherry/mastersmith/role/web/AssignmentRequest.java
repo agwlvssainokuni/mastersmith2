@@ -16,10 +16,7 @@
 package cherry.mastersmith.role.web;
 
 /**
- * 割り当ての要求の本文（契約 C7、BR2.3）。{@code userId} と {@code groupId} のちょうど一方だけを受け、ほかの項目は型に無いため読まれない
+ * 割り当ての要求の本文。{@code userId} と {@code groupId} のちょうど一方だけを受け、ほかの項目は型に無いため読まれない
  * （一括代入の防止）。整数でない値は既存の本文の読み取りの誤りの扱い（400）。
- *
- * @param userId 割り当てる利用者 ID（グループのときは null）
- * @param groupId 割り当てるグループの ID（利用者のときは null）
  */
 public record AssignmentRequest(Long userId, Long groupId) {}

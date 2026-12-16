@@ -17,18 +17,7 @@ package cherry.mastersmith.invitation.service;
 
 import java.time.Instant;
 
-/**
- * 招待の要約（一覧・招待・送り直しの応答に渡す。契約 C5 の Invitation、BR5.3・BR5.4）。トークン・ハッシュ・招待の URL を持たない。
- *
- * @param invitationId 招待の ID
- * @param email 招待先のメールアドレス（正規化済み）
- * @param language 招待の言語（{@code ja}・{@code en}）
- * @param invitedBy 招待した管理者の氏名（利用者の行が無ければ空の文字列）
- * @param invitedAt 招待した時点
- * @param expiresAt 有効期限
- * @param sendResult 送信の結果（{@code SENT}・{@code FAILED}）
- * @param expired 期限切れなら true
- */
+/** 招待の要約（一覧・招待・送り直しの応答に渡す。契約 C5 の Invitation、BR5.3・BR5.4）。トークン・ハッシュ・招待の URL を持たない。 */
 public record InvitationSummary(
         long invitationId,
         String email,

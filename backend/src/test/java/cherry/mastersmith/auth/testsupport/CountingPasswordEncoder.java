@@ -25,11 +25,7 @@ public class CountingPasswordEncoder implements PasswordEncoder {
 
     private final AtomicInteger matches = new AtomicInteger();
 
-    /**
-     * 包む対象を指定して作る。
-     *
-     * @param delegate 実際の照合の仕組み
-     */
+    /** 包む対象を指定して作る。 */
     public CountingPasswordEncoder(PasswordEncoder delegate) {
         this.delegate = delegate;
     }
@@ -45,11 +41,7 @@ public class CountingPasswordEncoder implements PasswordEncoder {
         return delegate.matches(rawPassword, encodedPassword);
     }
 
-    /**
-     * 照合の回数を返し、0 に戻す。
-     *
-     * @return 前に戻してからの照合の回数
-     */
+    /** 照合の回数を返し、0 に戻す。 */
     public int takeMatchCount() {
         return matches.getAndSet(0);
     }

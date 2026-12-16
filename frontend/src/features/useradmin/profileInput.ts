@@ -17,7 +17,7 @@
 // 氏名・言語の入力（S4）の確かめと、誤りの理由から文言の鍵を選ぶ純粋な関数（functional-spec.md の D16・W7・7.6、
 // frontend-components.md の 7節）。画面の確かめ（validateDisplayName の理由）とサーバーの項目ごとの誤り（U2 の reason）を
 // 同じ理由の種類に寄せてから、1つの表で文言の鍵にする（プリファレンスの errorMessages.ts と同じ考え方。機能どうしで
-// 読み込まないため、表はこの機能の中に持つ）。サーバーの detail は使わない。判定はサーバーが正（FR6.2）。
+// 読み込まないため、表はこの機能の中に持つ）。サーバーの detail は使わない。判定はサーバーが正。
 import { validateDisplayName } from '../../shared/validation/validateDisplayName'
 
 /** 入力の項目の値（サーバーの fieldErrors の field と同じ名前） */

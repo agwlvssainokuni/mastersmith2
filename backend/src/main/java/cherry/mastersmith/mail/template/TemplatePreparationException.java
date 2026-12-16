@@ -16,7 +16,7 @@
 package cherry.mastersmith.mail.template;
 
 /**
- * 起動のときのテンプレートの準備の失敗（BR2.3）。起動を止める。
+ * 起動のときのテンプレートの準備の失敗。起動を止める。
  *
  * <p>templateId・language・原因の種類だけを持ち、部品（Mustache のエンジン）の例外の文言とテンプレートの中身は持たない。
  */
@@ -42,13 +42,7 @@ public final class TemplatePreparationException extends RuntimeException {
 
     private final Reason reason;
 
-    /**
-     * 準備の失敗を作る。
-     *
-     * @param templateId テンプレートの識別（名前の形が違うときは null）
-     * @param language 言語（名前の形が違うときは null）
-     * @param reason 原因の種類
-     */
+    /** 準備の失敗を作る。 */
     public TemplatePreparationException(String templateId, String language, Reason reason) {
         super("メールのテンプレートを準備できません（templateId=" + templateId + ", language=" + language + ", reason=" + reason + "）");
         this.templateId = templateId;
@@ -56,29 +50,17 @@ public final class TemplatePreparationException extends RuntimeException {
         this.reason = reason;
     }
 
-    /**
-     * templateId を返す。
-     *
-     * @return templateId（不明なら null）
-     */
+    /** templateId を返す。 */
     public String templateId() {
         return templateId;
     }
 
-    /**
-     * 言語を返す。
-     *
-     * @return 言語（不明なら null）
-     */
+    /** 言語を返す。 */
     public String language() {
         return language;
     }
 
-    /**
-     * 原因の種類を返す。
-     *
-     * @return 原因の種類
-     */
+    /** 原因の種類を返す。 */
     public Reason reason() {
         return reason;
     }

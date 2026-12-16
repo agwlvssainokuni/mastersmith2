@@ -28,16 +28,7 @@ final class DslErrors {
 
     private DslErrors() {}
 
-    /**
-     * 場所から位置の対応表で行・列を引いて誤りを作る（BR4.1）。
-     *
-     * @param kind 種類
-     * @param positions 位置の対応表
-     * @param pointer 場所（JSON Pointer の形）
-     * @param messageKey 文言の鍵
-     * @param messageArgs 埋める値
-     * @return 誤り
-     */
+    /** 場所から位置の対応表で行・列を引いて誤りを作る（BR4.1）。 */
     static DslError at(
             DslErrorKind kind, PositionMap positions, String pointer, String messageKey, String... messageArgs) {
         YamlPosition position = positions.find(pointer).orElse(null);
@@ -53,9 +44,6 @@ final class DslErrors {
     /**
      * 利用者が書いた値を、埋める値にする。文字・数・真偽値・null はその値の先頭 100 文字、対応表と並びは中身を埋めずに
      * {@code object}・{@code array} とする（知らない項目の値を埋めないため。NFR5.2）。
-     *
-     * @param value 値（null 可）
-     * @return 埋める値
      */
     static String valueOf(JsonNode value) {
         if (value == null || value.isNull()) {

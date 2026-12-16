@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 英語の表示と漏えいの横断のテスト（Intent 261004-role-menu の U6 の D28・D3、NFR4.3・NFR4.6・NFR1.6）。en で S6 の
+// 英語の表示と漏えいの横断のテスト。en で S6 の
 // 一覧・詳細・候補の文言がすべて英語で、部品の日本語の既定が出ない（名前と氏名は訳さない）。操作の後に console が
 // 呼ばれず、ブラウザの保存に書かれず、URL に検索の文字が入らない。一覧の側は roleadmin と同じ形のため、共通のテスト
 // （itShowsNamedAdminListInEnglish）で流す。

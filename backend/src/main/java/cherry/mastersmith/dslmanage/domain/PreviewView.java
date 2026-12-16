@@ -21,14 +21,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * プレビューの表示の中身（{@code entities.md} の PreviewView、契約 C6 の {@code Preview}）。表示のたびに求める値で、保存しない
- * （BR2.1）。接続先・内部の例外の文言を持たない。
- *
- * @param preview プレビューの参照
- * @param placedBy 置いた管理者
- * @param summary 要約（BR2.3）
- * @param diff 適用中との違い（BR2.2）
- * @param warnings 対象DB との照合の警告（BR2.4）
+ * プレビューの表示の中身（{@code entities.md} の PreviewView、契約 C6 の {@code Preview}）。表示のたびに求める値で、保存しない。
+ * 接続先・内部の例外の文言を持たない。
  */
 public record PreviewView(
         DslPreviewRef preview, DslUserRef placedBy, Summary summary, Diff diff, List<Warning> warnings) {
@@ -45,17 +39,7 @@ public record PreviewView(
     /** 表示名の未設定の一覧に返す件数の上限（先頭の100件。BR2.3）。 */
     public static final int MAX_MISSING_DISPLAY_NAMES = 100;
 
-    /**
-     * 要約（BR2.3。書式の版 2 でスキーマの数を足した。U2 dsl-v2 の BR5.3）。
-     *
-     * @param schemaCount スキーマの数
-     * @param tableCount テーブルの数（ビューを除く）
-     * @param viewCount ビューの数
-     * @param columnCount カラムの数（テーブルとビューの合計）
-     * @param menuTree メニューの木（DSL の順）
-     * @param missingDisplayNames 表示名が空の場所（先頭の100件まで）
-     * @param missingDisplayNameTotal 表示名が空の場所の総数
-     */
+    /** 要約（BR2.3。書式の版 2 でスキーマの数を足した。U2 dsl-v2 の BR5.3）。 */
     public record Summary(
             int schemaCount,
             int tableCount,
@@ -78,13 +62,7 @@ public record PreviewView(
         }
     }
 
-    /**
-     * メニューの木の節。
-     *
-     * @param label 表示名
-     * @param table 紐付くテーブルの組（スキーマ名とテーブル名。無ければ null。U2 dsl-v2 の BR5.3）
-     * @param children 子（DSL の順）
-     */
+    /** メニューの木の節。 */
     public record MenuNode(DisplayName label, TableRef table, List<MenuNode> children) {
 
         /** 子を変更できない一覧にする。 */
@@ -94,20 +72,10 @@ public record PreviewView(
         }
     }
 
-    /**
-     * 表示名が空の場所。
-     *
-     * @param path DSL の中の場所（点でつないだ形。例 {@code schemas.sales.tables.dept_mst.columns.code.label}）
-     * @param language 空の言語（{@code ja} または {@code en}）
-     */
+    /** 表示名が空の場所。 */
     public record MissingDisplayName(String path, String language) {}
 
-    /**
-     * 適用中との違い（BR2.2。書式の版 2 でスキーマの階層にした。U2 dsl-v2 の BR5.2）。
-     *
-     * @param appliedExists 適用中の DSL があるか
-     * @param schemas スキーマの違い（変わらないスキーマも含めてすべて。プレビューの順、続けて減ったスキーマを適用中の順）
-     */
+    /** 適用中との違い（BR2.2。書式の版 2 でスキーマの階層にした。U2 dsl-v2 の BR5.2）。 */
     public record Diff(boolean appliedExists, List<SchemaDiff> schemas) {
 
         /** 一覧を変更できないものにする。 */
@@ -116,14 +84,7 @@ public record PreviewView(
         }
     }
 
-    /**
-     * スキーマ1つの違い（U2 dsl-v2 の BR5.2、entities.md の SchemaDiff）。
-     *
-     * @param name スキーマ名
-     * @param label 表示名（プレビューの表示名。減ったスキーマは適用中の表示名）
-     * @param change 区分（{@link DiffChange#CHANGED} は表示名の違いだけ。テーブルの違いはテーブルの行で示す）
-     * @param tables その下のテーブルの違い（変わらないテーブルも含めてすべて）
-     */
+    /** スキーマ1つの違い（U2 dsl-v2 の BR5.2、entities.md の SchemaDiff）。 */
     public record SchemaDiff(String name, DisplayName label, DiffChange change, List<TableDiff> tables) {
 
         /** 必須の値を確かめ、一覧を変更できないものにする。 */
@@ -135,13 +96,7 @@ public record PreviewView(
         }
     }
 
-    /**
-     * テーブル1つの違い。
-     *
-     * @param name 物理名
-     * @param change 区分
-     * @param columns カラムの違い（増えた・減った・変わったものだけ）
-     */
+    /** テーブル1つの違い。 */
     public record TableDiff(String name, DiffChange change, List<ColumnDiff> columns) {
 
         /** 一覧を変更できないものにする。 */
@@ -150,13 +105,7 @@ public record PreviewView(
         }
     }
 
-    /**
-     * カラム1つの違い。
-     *
-     * @param name 物理名
-     * @param change 区分（{@link DiffChange#UNCHANGED} は使わない。契約 C6）
-     * @param changedItems 変わった項目の名前（例 {@code label.ja}・{@code list.order}。増えた・減ったときは空）
-     */
+    /** カラム1つの違い。 */
     public record ColumnDiff(String name, DiffChange change, List<String> changedItems) {
 
         /** 区分と一覧を確かめる。 */
@@ -180,13 +129,7 @@ public record PreviewView(
         UNCHANGED
     }
 
-    /**
-     * 照合の警告1件（BR2.4）。
-     *
-     * @param kind 種類
-     * @param path DSL の中の場所（照合できないときは null）
-     * @param message 要求の表示言語の文言（接続先・内部の例外の文言を含めない）
-     */
+    /** 照合の警告1件（BR2.4）。 */
     public record Warning(WarningKind kind, String path, String message) {
 
         /** 必須の値を確かめる。 */

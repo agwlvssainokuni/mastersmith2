@@ -96,12 +96,7 @@ final class TemporalCells {
 
     private TemporalCells() {}
 
-    /**
-     * 日時・時刻の型かを返す。
-     *
-     * @param type 受け渡しの型
-     * @return 日付・日時・時刻のどれかなら true
-     */
+    /** 日時・時刻の型かを返す。 */
     static boolean isTemporal(ValueType type) {
         return switch (type) {
             case DATE, DATETIME, DATETIME_TZ, TIME, TIME_TZ -> true;
@@ -109,12 +104,7 @@ final class TemporalCells {
         };
     }
 
-    /**
-     * 桁を 0〜6 に収める（範囲外は丸めずに端へ寄せる）。
-     *
-     * @param digits 桁
-     * @return 収めた桁
-     */
+    /** 桁を 0〜6 に収める（範囲外は丸めずに端へ寄せる）。 */
     static int clampDigits(int digits) {
         return Math.min(Math.max(digits, 0), MAX_DIGITS);
     }
@@ -209,12 +199,7 @@ final class TemporalCells {
         }
     }
 
-    /**
-     * MySQL・MariaDB が文字で送る日時（{@code 2026-03-08 02:30:00.123456}）を読む。
-     *
-     * @param text 文字
-     * @return 日時
-     */
+    /** MySQL・MariaDB が文字で送る日時（{@code 2026-03-08 02:30:00.123456}）を読む。 */
     static LocalDateTime parseLocalDateTime(String text) {
         return LocalDateTime.parse(text.replace(' ', 'T'));
     }

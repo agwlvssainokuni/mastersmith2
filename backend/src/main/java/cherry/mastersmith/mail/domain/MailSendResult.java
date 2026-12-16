@@ -21,9 +21,6 @@ import java.util.Objects;
  * 送信の結果（契約 C1 の MailSendResult、BR6.1）。成功か、失敗とその種類だけを持つ。
  *
  * <p>宛先・SMTP の応答・例外のメッセージ・資格情報・差し込んだ値・件名は持たない。
- *
- * @param outcome 成否
- * @param failureKind 失敗の種類（成功のときは null、失敗のときは必須）
  */
 public record MailSendResult(MailOutcome outcome, MailFailureKind failureKind) {
 
@@ -40,30 +37,17 @@ public record MailSendResult(MailOutcome outcome, MailFailureKind failureKind) {
         }
     }
 
-    /**
-     * 成功の結果を返す。
-     *
-     * @return 成功の結果
-     */
+    /** 成功の結果を返す。 */
     public static MailSendResult sent() {
         return SENT;
     }
 
-    /**
-     * 失敗の結果を作る。
-     *
-     * @param failureKind 失敗の種類
-     * @return 失敗の結果
-     */
+    /** 失敗の結果を作る。 */
     public static MailSendResult failed(MailFailureKind failureKind) {
         return new MailSendResult(MailOutcome.FAILED, Objects.requireNonNull(failureKind, "failureKind は必須です"));
     }
 
-    /**
-     * 成功かを返す。
-     *
-     * @return 成功なら true
-     */
+    /** 成功かを返す。 */
     public boolean isSent() {
         return outcome == MailOutcome.SENT;
     }

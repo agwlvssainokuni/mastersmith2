@@ -32,7 +32,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 検証の全体の実時間の単体テスト（Intent 261016-business-data-views の U2、NFR1.6、performance-design.md の 3節）。締め切りの判定は
+ * 検証の全体の実時間の単体テスト。締め切りの判定は
  * 注入した時計で確かめ、ここでは実時間の線（400 ms）だけを測る。
  */
 class DeadlinePatternTimingTest {

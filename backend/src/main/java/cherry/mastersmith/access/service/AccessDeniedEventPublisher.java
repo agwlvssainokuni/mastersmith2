@@ -22,7 +22,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 /**
- * アクセス拒否の出来事をアプリの中に知らせる（BR3.5、ADR-004）。受け取り側（U4）を知らない。
+ * アクセス拒否の出来事をアプリの中に知らせる（BR3.5、ADR-004）。受け取り側を知らない。
  *
  * <p>受け取りは要求と同じスレッドで、応答を書く前に行われる。受け取り側の失敗は U4 の中で受け止める決まりだが、念のためここでも
  * 例外を捕まえて WARN を1回出し、呼び出し元に伝えない（受け止めの二重の備え。{@code reliability-design.md} 1章）。例外を
@@ -36,20 +36,12 @@ public class AccessDeniedEventPublisher {
 
     private final ApplicationEventPublisher eventPublisher;
 
-    /**
-     * 作る。
-     *
-     * @param eventPublisher アプリ内の出来事の通知
-     */
+    /** 作る。 */
     public AccessDeniedEventPublisher(ApplicationEventPublisher eventPublisher) {
         this.eventPublisher = eventPublisher;
     }
 
-    /**
-     * 出来事を知らせる。受け取り側で例外が起きても、呼び出し元には伝えない。
-     *
-     * @param event アクセス拒否の出来事
-     */
+    /** 出来事を知らせる。受け取り側で例外が起きても、呼び出し元には伝えない。 */
     public void publish(AdminAccessDeniedEvent event) {
         try {
             eventPublisher.publishEvent(event);

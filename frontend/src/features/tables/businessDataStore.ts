@@ -94,13 +94,7 @@ function touch(ref: TableRef): { definition: TableDefinition | null; listState: 
   return entry
 }
 
-/**
- * テーブルの記憶を読む。
- *
- * @param ref スキーマ名とテーブル名
- * @param roleId 今の作業ロールの ID（無ければ null）
- * @returns 定義と一覧の状態（無いものは null）
- */
+/** テーブルの記憶を読む。 */
 export function readTableEntry(ref: TableRef, roleId: number | null): TableEntry {
   syncWorkRole(roleId)
   const entry = tables.get(tableKey(ref))
@@ -116,11 +110,7 @@ export function readTableEntry(ref: TableRef, roleId: number | null): TableEntry
   return { definition, listState: entry.listState }
 }
 
-/**
- * 定義を記憶に書く。要求を送った時の世代と今の世代が違えば書かない。
- *
- * @returns 書いたら true
- */
+/** 定義を記憶に書く。要求を送った時の世代と今の世代が違えば書かない。 */
 export function saveDefinition(
   ref: TableRef,
   roleId: number | null,
@@ -136,12 +126,7 @@ export function saveDefinition(
   return true
 }
 
-/**
- * 一覧の状態を記憶に書く。
- *
- * @param requestGeneration 状態を作った時の世代（省けば今の世代）
- * @returns 書いたら true
- */
+/** 一覧の状態を記憶に書く。 */
 export function saveListState(
   ref: TableRef,
   roleId: number | null,
@@ -157,11 +142,7 @@ export function saveListState(
   return true
 }
 
-/**
- * テーブルの定義を記憶から外す（定義が変わったときの読み直し F6 の前に呼ぶ）。一覧の状態は残す。
- *
- * @param ref スキーマ名とテーブル名
- */
+/** テーブルの定義を記憶から外す（定義が変わったときの読み直し F6 の前に呼ぶ）。一覧の状態は残す。 */
 export function forgetDefinition(ref: TableRef): void {
   const entry = tables.get(tableKey(ref))
   if (entry !== undefined) {
@@ -176,13 +157,7 @@ function newToken(): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
-/**
- * 主キーを記憶に置き、印を返す。作った順に最大 100 件で、超えたら最も古いものを捨てる。
- *
- * @param key 行を指す主キー
- * @param roleId 今の作業ロールの ID
- * @returns 履歴の状態に置く印
- */
+/** 主キーを記憶に置き、印を返す。作った順に最大 100 件で、超えたら最も古いものを捨てる。 */
 export function putRowKey(key: RowKey, roleId: number | null): string {
   syncWorkRole(roleId)
   let token = newToken()
@@ -201,13 +176,7 @@ export function putRowKey(key: RowKey, roleId: number | null): string {
   return token
 }
 
-/**
- * 印から主キーを引く。読んでも消さず、順も変えない（機能設計の takeRowKey を、NFR 設計の R-07 の答えで peekRowKey にした）。
- *
- * @param token 印（履歴の状態から読んだもの。文字でなければ無いものとする）
- * @param roleId 今の作業ロールの ID
- * @returns 主キー（無ければ undefined）
- */
+/** 印から主キーを引く。読んでも消さず、順も変えない（機能設計の takeRowKey を、NFR 設計の R-07 の答えで peekRowKey にした）。 */
 export function peekRowKey(token: unknown, roleId: number | null): RowKey | undefined {
   syncWorkRole(roleId)
   if (typeof token !== 'string') {

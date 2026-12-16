@@ -66,10 +66,6 @@ public class BusinessDataWriteController {
     /**
      * 作る。
      *
-     * @param service 業務データの書き込みの業務処理
-     * @param context 要求の文脈
-     * @param traceIdProvider 要求中のトレースIDの参照
-     * @param registry 問題の種類の一覧
      * @throws IllegalStateException 403 の問題の種類が一覧に無いとき（起動を止める）
      */
     public BusinessDataWriteController(
@@ -85,13 +81,7 @@ public class BusinessDataWriteController {
                         "問題の種類 " + BusinessDataReadController.ACCESS_DENIED_CODE + " が一覧にありません（認可の機能の定義が要ります）"));
     }
 
-    /**
-     * 行を作る。
-     *
-     * @param body 本文
-     * @param request 要求（送り手の情報だけを読む）
-     * @return 作った行
-     */
+    /** 行を作る。 */
     @PostMapping(
             path = BusinessDataPaths.ROWS,
             consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -105,13 +95,7 @@ public class BusinessDataWriteController {
         };
     }
 
-    /**
-     * 行を更新する。
-     *
-     * @param body 本文
-     * @param request 要求（送り手の情報だけを読む）
-     * @return 定義の識別
-     */
+    /** 行を更新する。 */
     @PatchMapping(
             path = BusinessDataPaths.ROWS,
             consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -120,13 +104,7 @@ public class BusinessDataWriteController {
         return written(write(body.toRequest(), request));
     }
 
-    /**
-     * 行を削除する。
-     *
-     * @param body 本文
-     * @param request 要求（送り手の情報だけを読む）
-     * @return 定義の識別
-     */
+    /** 行を削除する。 */
     @PostMapping(
             path = BusinessDataPaths.DELETE,
             consumes = MediaType.APPLICATION_JSON_VALUE,

@@ -18,16 +18,12 @@ package cherry.mastersmith.common.error.domain;
 import java.util.List;
 
 /**
- * 問題の種類の定義の一覧。各機能は、この型の Bean を自分のパッケージに置いて自分の問題の種類を加える（BR5.16）。
+ * 問題の種類の定義の一覧。各機能は、この型の Bean を自分のパッケージに置いて自分の問題の種類を加える。
  *
  * <p>U1 は起動時にすべての一覧を集め、code・slug が重複していれば起動を失敗させる。U1 のファイルは書き換えない。
  */
 public interface ProblemTypeCatalog {
 
-    /**
-     * この機能が定義する問題の種類を返す。
-     *
-     * @return 問題の種類の一覧
-     */
+    /** この機能が定義する問題の種類を返す。 */
     List<ProblemType> problemTypes();
 }

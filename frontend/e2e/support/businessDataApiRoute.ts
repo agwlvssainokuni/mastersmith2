@@ -112,10 +112,6 @@ export function requestedPage(body: unknown): { page: number; size: 20 | 50 | 10
 /**
  * 1つのテーブルの見本を答える関数を作る。ほかのテーブルの定義の要求には 403 ACCESS_DENIED を返す。
  * 本文は前もって直列化して覚えておく（同じ page・size の2回目からは直列化しない）。
- *
- * @param definition 見本の定義
- * @param page 一覧の見本を作る関数
- * @param detail 詳細の見本を作る関数（無ければ詳細の要求は打ち切る）
  */
 export function tableResponder(
   definition: TableDefinition,

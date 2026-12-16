@@ -22,13 +22,7 @@ import java.util.Objects;
 /** グループの詳細の結果（FS の 2.7、BR7.4・BR9.1）。 */
 public sealed interface GroupDetailResult permits GroupDetailResult.Found, GroupDetailResult.NotFound {
 
-    /**
-     * 見つかった。メンバーは足した順に全件（ページ送りしない）。メンバーの文字列は氏名とメールアドレスを伏せる。
-     *
-     * @param groupId グループの ID
-     * @param name 名前
-     * @param members メンバー
-     */
+    /** 見つかった。メンバーは足した順に全件（ページ送りしない）。メンバーの文字列は氏名とメールアドレスを伏せる。 */
     record Found(long groupId, String name, List<GroupMember> members) implements GroupDetailResult {
 
         /** 値を写して持つ。 */

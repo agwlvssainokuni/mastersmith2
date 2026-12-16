@@ -21,9 +21,9 @@ import java.util.Optional;
 import org.springframework.security.core.AuthenticationException;
 
 /**
- * アクセス拒否の理由（BR3.1、BR3.2）。監査ログの記録項目（U4）の理由にそろえる。
+ * アクセス拒否の理由。監査ログの記録項目の理由にそろえる。
  *
- * <p>有効期限切れ（U2 の {@link TokenFailureReason#TOKEN_EXPIRED}）は、通常の利用で起きるため出来事にしない（BR3.2）。
+ * <p>有効期限切れ（U2 の {@link TokenFailureReason#TOKEN_EXPIRED}）は、通常の利用で起きるため出来事にしない。
  * 利用停止中（{@link TokenFailureReason#USER_SUSPENDED}）も、有効期限切れと同じく出来事にしない（契約 C7 の not_recorded）。
  * そのため、U2 の区分からの変換は「出来事にしない」を表せる {@link Optional} で返す。
  */
@@ -39,12 +39,7 @@ public enum AccessDeniedReason {
     /** アクセストークンの利用者が DB にいない（401）。 */
     USER_NOT_FOUND;
 
-    /**
-     * U2 のアクセストークンの失敗の区分を、アクセス拒否の理由に変える。
-     *
-     * @param reason U2 の失敗の区分
-     * @return アクセス拒否の理由。有効期限切れ・利用停止中（出来事にしない）なら空
-     */
+    /** U2 のアクセストークンの失敗の区分を、アクセス拒否の理由に変える。 */
     public static Optional<AccessDeniedReason> of(TokenFailureReason reason) {
         return switch (reason) {
             case TOKEN_MALFORMED -> Optional.of(TOKEN_MALFORMED);
@@ -61,9 +56,6 @@ public enum AccessDeniedReason {
      *
      * <p>U2 の {@link TokenAuthenticationException} ならその区分を、そうでなければ（トークンが無い要求）
      * {@link #TOKEN_MISSING} を返す。
-     *
-     * @param exception 認証の失敗の例外（null でもよい）
-     * @return アクセス拒否の理由。有効期限切れ（出来事にしない）なら空
      */
     public static Optional<AccessDeniedReason> of(AuthenticationException exception) {
         if (exception instanceof TokenAuthenticationException token) {

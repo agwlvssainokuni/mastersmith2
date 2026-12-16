@@ -65,12 +65,7 @@ final class LimitingParser implements Parser {
 
     private int collectionAliases;
 
-    /**
-     * 作る。
-     *
-     * @param delegate SnakeYAML の読み込み
-     * @param limits 読み込みの上限（深さと別名の数を使う）
-     */
+    /** 作る。 */
     LimitingParser(Parser delegate, YamlLimits limits) {
         this.delegate = delegate;
         this.maxDepth = limits.maxDepth();
@@ -93,11 +88,7 @@ final class LimitingParser implements Parser {
         return inspect(delegate.getEvent());
     }
 
-    /**
-     * 別名を書いた位置を文書の順に返す。
-     *
-     * @return 別名の位置の一覧
-     */
+    /** 別名を書いた位置を文書の順に返す。 */
     List<YamlPosition> aliasPositions() {
         return aliasPositions;
     }

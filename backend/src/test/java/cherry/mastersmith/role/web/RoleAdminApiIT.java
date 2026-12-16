@@ -41,7 +41,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * ロールの管理の5つの口（契約 C7、BR1・BR3・BR13、AC1.1.1・AC1.1.2・AC1.1.4・AC1.1.9・AC1.1.14・AC1.1.17）の結合テスト。成功の応答の
+ * ロールの管理の5つの口の結合テスト。成功の応答の
  * 形、業務の拒否の code、入力の誤りの {@code fieldErrors}、Problem Details の形を確かめる。削除は割り当てが無い前提（B4）。
  */
 @AuthApiSpringBootTest

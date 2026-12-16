@@ -26,7 +26,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * GroupManagement の問題の種類と拒否の理由（BR10.1・BR10.2・BR8.2）の単体テスト。
+ * GroupManagement の問題の種類と拒否の理由の単体テスト。
  *
  * <p>日英の文言と値の差し込みの印が無いこと・一覧が定義をそのまま返すこと・ほかの一覧と code・slug が重ならないことは、機能をまたぐ表
  * {@code ProblemTypeCatalogsTest}（ルートのパッケージ）が確かめる（段4でまとめた）。

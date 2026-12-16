@@ -22,10 +22,6 @@ import java.util.Objects;
  * 保存した DSL の本文と、その参照の組（プレビュー・適用の履歴の1件）。本文は受け取ったバイト列のまま（ADR-003）。
  *
  * <p>本文は写して持ち、写して返す。
- *
- * @param <R> 参照の型（{@link DslPreviewRef} または {@link DslAppliedRef}）
- * @param ref 参照
- * @param yamlBytes 本文のバイト列
  */
 public record DslContent<R>(R ref, byte[] yamlBytes) {
 
@@ -35,11 +31,7 @@ public record DslContent<R>(R ref, byte[] yamlBytes) {
         yamlBytes = Objects.requireNonNull(yamlBytes, "yamlBytes は必須です").clone();
     }
 
-    /**
-     * 本文の写しを返す。
-     *
-     * @return 本文のバイト列
-     */
+    /** 本文の写しを返す。 */
     @Override
     public byte[] yamlBytes() {
         return yamlBytes.clone();

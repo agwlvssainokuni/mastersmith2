@@ -118,7 +118,7 @@ describe('formValidation properties', () => {
   })
 })
 
-// ---- 日時の欄（Intent 261102-timezone-ui-polish の U4、計画 Step 9、D43） ----
+// ---- 日時の欄 ----
 
 const ZONES = ['Asia/Tokyo', 'America/New_York', 'Europe/London', 'Asia/Kathmandu', 'UTC']
 

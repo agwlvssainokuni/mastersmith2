@@ -74,7 +74,7 @@ public final class RowSqlFailureClassifier {
 
     /**
      * MySQL・MariaDB の形の誤りの SQLState（22007・22018。D2: A）。MySQL の Connector/J は、サーバーの類 22 の失敗を
-     * {@code MysqlDataTruncation}（SQLState 22001）にまとめて返すため、22001 も含める（U2 の generation-notes.md の G14）。
+     * {@code MysqlDataTruncation}（SQLState 22001）にまとめて返すため、22001 も含める。
      */
     static final Set<String> MYSQL_FORMAT_STATES = Set.of("22007", "22018", "22001");
 
@@ -87,12 +87,6 @@ public final class RowSqlFailureClassifier {
      * <p>順: 借りる段 → UNAVAILABLE。競合（D1）→ CONFLICT。時間切れ・断絶 → 確定の段は TIMEOUT、ほかの段は UNAVAILABLE（D3・D4）。
      * 結果の読み → UNEXPECTED（R-02）。非検査の例外 → UNEXPECTED。違反の後の段（戻し・確かめ・巻き戻し）→ REJECTED（D4）。確定の段の
      * 類 23（遅延の制約の違反）→ REJECTED（D3）。表・カラムが無い → MISMATCH。そのあと番号の表で分け、表に無いものは UNEXPECTED。
-     *
-     * @param product DB の種類
-     * @param stage 失敗した段
-     * @param deleting 削除の文なら true（外部キーの違反を参照されている行の拒否として扱う）
-     * @param failure 失敗（{@link SQLException} か非検査の例外）
-     * @return 失敗（メッセージと原因を持たない）
      */
     public static RowWriteFailure classifyWrite(
             DatabaseProduct product, RowWriteStage stage, boolean deleting, Throwable failure) {
@@ -190,13 +184,7 @@ public final class RowSqlFailureClassifier {
                 : RowWriteFailureReason.UNEXPECTED;
     }
 
-    /**
-     * 失敗の理由を決める。
-     *
-     * @param stage 失敗した段階
-     * @param failure 失敗（{@link SQLException} か非検査の例外）
-     * @return 失敗（メッセージと原因を持たない）
-     */
+    /** 失敗の理由を決める。 */
     public static RowQueryFailure classify(RowQueryStage stage, Throwable failure) {
         Objects.requireNonNull(stage, "stage は必須です");
         Objects.requireNonNull(failure, "failure は必須です");

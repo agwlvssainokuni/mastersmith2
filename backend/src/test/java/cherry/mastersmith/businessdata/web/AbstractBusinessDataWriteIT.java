@@ -107,11 +107,7 @@ abstract class AbstractBusinessDataWriteIT {
 
     private Map<String, Object> definitionId;
 
-    /**
-     * 確かめる DB の種類を返す。
-     *
-     * @return 種類
-     */
+    /** 確かめる DB の種類を返す。 */
     abstract DatabaseProduct product();
 
     private boolean postgres() {
@@ -667,7 +663,7 @@ abstract class AbstractBusinessDataWriteIT {
             assertThat(fieldErrors(over)).containsExactly(fieldError("big", "OUT_OF_RANGE"));
         } else {
             // MySQL・MariaDB の bigint は DSL の型の名前から符号なしかが分からず、サーバーの検証は符号なしの上限まで通す。符号つきの
-            // カラムでは DB が拒む（generation-notes.md の G13）。
+            // カラムでは DB が拒む。
             problem(overResponse, 409, "BUSINESS_SAVE_REJECTED");
         }
         assertThat(tables.count(ITEM, "name = '超え'")).isZero();

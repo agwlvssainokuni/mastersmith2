@@ -18,13 +18,7 @@ package cherry.mastersmith.role.domain;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * 利用者のロールと出どころ（{@code entities.md} の UserRoleView、契約 C7 の UserRole・C8 の roles の元、BR6.5）。
- *
- * @param roleId ロールの ID
- * @param name ロールの名前
- * @param sources 出どころ（直接を先に、グループはグループの ID の順。1つ以上）
- */
+/** 利用者のロールと出どころ（{@code entities.md} の UserRoleView、契約 C7 の UserRole・C8 の roles の元、BR6.5）。 */
 public record UserRoleView(long roleId, String name, List<RoleSource> sources) {
 
     /** 値が null でなく、出どころが1つ以上あることを確かめ、写して持つ。 */
@@ -36,11 +30,7 @@ public record UserRoleView(long roleId, String name, List<RoleSource> sources) {
         }
     }
 
-    /**
-     * 作業ロールの参照にする。
-     *
-     * @return 参照
-     */
+    /** 作業ロールの参照にする。 */
     public WorkRoleRef toRef() {
         return new WorkRoleRef(roleId, name);
     }

@@ -47,24 +47,12 @@ public class DslAppliedRevisionRepository {
 
     private final EntityManager entityManager;
 
-    /**
-     * DB アクセスを作る。
-     *
-     * @param entityManager JPA のエンティティの管理
-     */
+    /** DB アクセスを作る。 */
     public DslAppliedRevisionRepository(EntityManager entityManager) {
         this.entityManager = entityManager;
     }
 
-    /**
-     * previewId のプレビューの行を、履歴に1行写す（本文を読み直さない。BR4.2 の (1)）。
-     *
-     * @param revisionId 新しい版の識別
-     * @param previewId 写すプレビューの識別
-     * @param appliedByUserId 適用した管理者の利用者 ID
-     * @param appliedAt 適用した日時
-     * @return 足した行の数（プレビューが一致すれば 1、無ければ 0）
-     */
+    /** previewId のプレビューの行を、履歴に1行写す（本文を読み直さない。BR4.2 の (1)）。 */
     public int copyFromPreview(UUID revisionId, UUID previewId, long appliedByUserId, Instant appliedAt) {
         return entityManager
                 .createNativeQuery(COPY_SQL)
@@ -75,11 +63,7 @@ public class DslAppliedRevisionRepository {
                 .executeUpdate();
     }
 
-    /**
-     * 適用中の版の参照を、本文を読まずに返す。
-     *
-     * @return 参照（履歴が無ければ空）
-     */
+    /** 適用中の版の参照を、本文を読まずに返す。 */
     public Optional<DslAppliedRef> findCurrentRef() {
         List<DslAppliedRef> rows = entityManager
                 .createQuery(REF_SELECT + CURRENT_ORDER, DslAppliedRef.class)
@@ -88,22 +72,14 @@ public class DslAppliedRevisionRepository {
         return rows.stream().findFirst();
     }
 
-    /**
-     * 履歴の参照を、追加の順の新しい順に、本文を読まずに返す（BR6.1）。
-     *
-     * @return 参照の一覧
-     */
+    /** 履歴の参照を、追加の順の新しい順に、本文を読まずに返す（BR6.1）。 */
     public List<DslAppliedRef> findRefsNewestFirst() {
         return entityManager
                 .createQuery(REF_SELECT + " order by r.sequenceNo desc", DslAppliedRef.class)
                 .getResultList();
     }
 
-    /**
-     * 適用中の版の本文と参照を返す（起動時の読み込み。BR5.1）。
-     *
-     * @return 本文と参照（履歴が無ければ空）
-     */
+    /** 適用中の版の本文と参照を返す（起動時の読み込み。BR5.1）。 */
     public Optional<DslContent<DslAppliedRef>> findCurrentContent() {
         List<DslAppliedRevisionRecord> rows = entityManager
                 .createQuery("select r from DslAppliedRevisionRecord r" + CURRENT_ORDER, DslAppliedRevisionRecord.class)
@@ -112,12 +88,7 @@ public class DslAppliedRevisionRepository {
         return detach(rows);
     }
 
-    /**
-     * 版の識別を指定して、本文と参照を返す。
-     *
-     * @param revisionId 版の識別
-     * @return 本文と参照（無ければ空）
-     */
+    /** 版の識別を指定して、本文と参照を返す。 */
     public Optional<DslContent<DslAppliedRef>> findContent(UUID revisionId) {
         List<DslAppliedRevisionRecord> rows = entityManager
                 .createQuery(
@@ -128,12 +99,7 @@ public class DslAppliedRevisionRepository {
         return detach(rows);
     }
 
-    /**
-     * 追加の順の新しいものから {@code keep} 件を残し、それより古い行を消す（BR4.4）。
-     *
-     * @param keep 残す件数（1 以上）
-     * @return 消した行の数
-     */
+    /** 追加の順の新しいものから {@code keep} 件を残し、それより古い行を消す（BR4.4）。 */
     public int deleteOlderThanNewest(int keep) {
         if (keep < 1) {
             throw new IllegalArgumentException("残す件数は 1 以上にしてください: " + keep);
@@ -153,11 +119,7 @@ public class DslAppliedRevisionRepository {
                 .executeUpdate();
     }
 
-    /**
-     * 履歴の件数を返す。
-     *
-     * @return 件数
-     */
+    /** 履歴の件数を返す。 */
     public long count() {
         return entityManager
                 .createQuery("select count(r) from DslAppliedRevisionRecord r", Long.class)

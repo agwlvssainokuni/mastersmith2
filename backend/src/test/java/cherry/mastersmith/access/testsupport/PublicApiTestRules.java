@@ -43,11 +43,7 @@ public final class PublicApiTestRules {
     @ConditionalOnBooleanProperty("mastersmith.test-fixture.public-api")
     public static class Rules {
 
-        /**
-         * {@code /api/**} を公開にする（管理者のみの決まりより後に当たる）。
-         *
-         * @return 決まり
-         */
+        /** {@code /api/**} を公開にする（管理者のみの決まりより後に当たる）。 */
         @Bean
         public SecurityRuleContributor publicApiTestContributor() {
             return new SecurityRuleContributor() {

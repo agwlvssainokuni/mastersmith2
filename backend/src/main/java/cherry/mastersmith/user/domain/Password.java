@@ -20,9 +20,7 @@ import java.util.Objects;
 /**
  * 入力されたパスワード（平文）を包む型。
  *
- * <p>パスワードを {@code String} のまま業務処理の引数に使わない（NFR3.1、NFR3.6）。
- *
- * @param value 平文のパスワード
+ * <p>パスワードを {@code String} のまま業務処理の引数に使わない。
  */
 public record Password(String value) {
 

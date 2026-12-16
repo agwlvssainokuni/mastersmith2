@@ -16,7 +16,7 @@
 //
 // 行の操作のメニューに出す項目と押せなさを決める純粋な関数（functional-spec.md の W4・D5・D6、frontend-components.md の
 // 4.1）。行の admin・suspended・resettable・self の4つの値だけから決め、ほかの値（locked など）や画面の外の状態を見ない。
-// 並びは W4 の表の上からの順。画面で押せない形にするのは表示だけで、サーバーの拒否（U3）の代わりにしない（NFR1.1）。
+// 並びは W4 の表の上からの順。画面で押せない形にするのは表示だけで、サーバーの拒否の代わりにしない。
 
 /** 行の操作の種類の値 */
 export const ROW_ACTION_KINDS = [
@@ -33,7 +33,7 @@ export const ROW_ACTION_KINDS = [
 export type RowActionKind = (typeof ROW_ACTION_KINDS)[number]
 
 /**
- * 確かめの表示（S3）を出す操作（editProfile と viewRoles を除く5つ）。viewRoles（Intent 261004-role-menu の U6 の D27）は
+ * 確かめの表示（S3）を出す操作（editProfile と viewRoles を除く5つ）。viewRolesは
  * 読み取りの Modal を開くだけで確かめを出さない（計画 2.4・11節 D-5）。
  */
 export type ConfirmActionKind = Exclude<RowActionKind, 'editProfile' | 'viewRoles'>

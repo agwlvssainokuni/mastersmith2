@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 画面と API の組の 403 の表のテスト（Intent 261004-role-menu の U6 の D2、NFR1.1、security-design.md 1節）。読み込みと
+// 画面と API の組の 403 の表のテスト。読み込みと
 // 各操作の API が 403 ACCESS_DENIED を返すと、useAdminForbidden に要求の道を添えて1回渡し、画面は独自の文言を出さない。
 // 骨組みの ShellLayout の中では権限なしの表示に置き換わる。判定の正はサーバー（group のサーバー側のテストが確かめる）。
 // 一覧の側（読み込み・作成・名前の変更・削除と骨組みの中の置き換え）は roleadmin と同じ形のため、共通のテスト

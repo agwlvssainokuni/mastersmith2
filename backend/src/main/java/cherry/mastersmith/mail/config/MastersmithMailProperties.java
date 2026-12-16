@@ -22,10 +22,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * {@code spring.mail.*} で受け取り、ここでは差出人と表示名だけを受ける（Spring Boot の {@code MailProperties} と名前を分ける）。
  *
  * <p>文字列で受け、{@code @Validated} を付けない。値が不正でも起動を続け、起動時の点検（{@link MailSettings#inspect}）で
- * 「設定がない」にするため（BR1.3）。設定は環境変数だけから受け取る（BR1.1）。
- *
- * @param from 差出人のメールアドレス
- * @param fromName 差出人の表示名（無ければ {@code MasterSmith}）
+ * 「設定がない」にするため。設定は環境変数だけから受け取る。
  */
 @ConfigurationProperties("mastersmith.mail")
 public record MastersmithMailProperties(String from, String fromName) {

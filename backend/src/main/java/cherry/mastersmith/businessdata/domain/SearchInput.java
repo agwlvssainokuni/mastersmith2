@@ -24,11 +24,6 @@ import java.util.List;
  * 一覧と検索の本文のうち、条件・並べ替え・ページ（確かめる前。BR4・BR5.1・BR5.2）。
  *
  * <p>ページの番号と件数は、整数でない値も見分けられるよう数のまま受ける。
- *
- * @param conditions 条件（無ければ空）
- * @param sort 並べ替え（無ければ null）
- * @param page ページの番号（無ければ null で、1 として扱う）
- * @param size 1ページの件数（無ければ null で、20 として扱う）
  */
 public record SearchInput(List<RawCondition> conditions, RawSort sort, BigDecimal page, BigDecimal size) {
 

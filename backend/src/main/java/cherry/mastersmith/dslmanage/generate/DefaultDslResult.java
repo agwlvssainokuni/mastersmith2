@@ -27,12 +27,7 @@ import java.util.Objects;
  */
 public sealed interface DefaultDslResult {
 
-    /**
-     * 生成できた（U2 の検証を通った本文）。
-     *
-     * @param yamlBytes UTF-8 の YAML の本文
-     * @param dslHash 本文の識別（U2 の {@code DslReader.hash} と同じ SHA-256 の16進数）
-     */
+    /** 生成できた（U2 の検証を通った本文）。 */
     record Generated(byte[] yamlBytes, String dslHash) implements DefaultDslResult {
 
         /** 本文と識別が必須であることを確かめ、本文を写して持つ。 */
@@ -41,11 +36,7 @@ public sealed interface DefaultDslResult {
             Objects.requireNonNull(dslHash, "dslHash は必須です");
         }
 
-        /**
-         * 本文の写しを返す（持っている配列を外から変えられないようにする）。
-         *
-         * @return UTF-8 の YAML の本文
-         */
+        /** 本文の写しを返す（持っている配列を外から変えられないようにする）。 */
         @Override
         public byte[] yamlBytes() {
             return yamlBytes.clone();
@@ -67,11 +58,7 @@ public sealed interface DefaultDslResult {
     /** 対象DB の設定が無い（BR1.1、U1 の {@code Unconfigured}）。 */
     record TargetUnconfigured() implements DefaultDslResult {}
 
-    /**
-     * 対象DB に接続できない・応答しない（BR1.1、U1 の {@code Unavailable} の理由をそのまま）。
-     *
-     * @param reason 理由
-     */
+    /** 対象DB に接続できない・応答しない（BR1.1、U1 の {@code Unavailable} の理由をそのまま）。 */
     record TargetUnavailable(UnavailableReason reason) implements DefaultDslResult {
 
         /** 理由が必須であることを確かめる。 */

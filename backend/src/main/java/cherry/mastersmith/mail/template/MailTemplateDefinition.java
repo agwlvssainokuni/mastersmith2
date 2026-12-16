@@ -22,9 +22,6 @@ import java.util.regex.Pattern;
 /**
  * テンプレートの一覧の1行（entities.md の MailTemplateDefinition、BR2.2）。templateId と、テンプレートが受け取る差し込みの名前の
  * 集合を持つ。
- *
- * @param templateId テンプレートの識別（英小文字で始まり英小文字・数字・ハイフンだけ。下線はファイル名の区切りに使うため不可）
- * @param variableNames 差し込みの名前の集合（英字で始まり英数字だけ。0件もありうる）
  */
 public record MailTemplateDefinition(String templateId, Set<String> variableNames) {
 

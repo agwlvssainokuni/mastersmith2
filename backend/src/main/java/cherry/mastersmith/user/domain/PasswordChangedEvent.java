@@ -23,15 +23,7 @@ import java.util.Objects;
  * パスワードの変更の出来事（アプリの中の知らせ、保存しない。契約 C8 の PASSWORD_CHANGED、BR7.2・BR7.3）。
  *
  * <p>UserAccount が成功と今のパスワードの誤りのときに出し、AuditLog が確定の後に受けて監査イベントを1件追記する。入力の誤りでは出さない。
- * パスワードの値・ハッシュ・メールアドレスを持たない（BR7.4）。
- *
- * @param userId 変えた（変えようとした）本人の利用者 ID
- * @param result 結果
- * @param failureReason 失敗の理由（結果が失敗のときだけ。成功なら null）
- * @param occurredAt 出来事が起きた日時（注入できる時計の値）
- * @param sourceIp 接続元IP
- * @param userAgent User-Agent（512 文字で切った値。無ければ null）
- * @param traceId トレースID（無ければ null）
+ * パスワードの値・ハッシュ・メールアドレスを持たない。
  */
 public record PasswordChangedEvent(
         long userId,
@@ -55,14 +47,7 @@ public record PasswordChangedEvent(
         }
     }
 
-    /**
-     * 成功の出来事を作る。
-     *
-     * @param userId 本人の利用者 ID
-     * @param occurredAt 出来事が起きた日時
-     * @param origin 要求の送り手の情報
-     * @return 出来事
-     */
+    /** 成功の出来事を作る。 */
     public static PasswordChangedEvent succeeded(long userId, Instant occurredAt, RequestOrigin origin) {
         return new PasswordChangedEvent(
                 userId,
@@ -74,15 +59,7 @@ public record PasswordChangedEvent(
                 origin.traceId());
     }
 
-    /**
-     * 失敗の出来事を作る。
-     *
-     * @param userId 本人の利用者 ID
-     * @param reason 失敗の理由
-     * @param occurredAt 出来事が起きた日時
-     * @param origin 要求の送り手の情報
-     * @return 出来事
-     */
+    /** 失敗の出来事を作る。 */
     public static PasswordChangedEvent failed(
             long userId, PasswordChangeFailureReason reason, Instant occurredAt, RequestOrigin origin) {
         return new PasswordChangedEvent(

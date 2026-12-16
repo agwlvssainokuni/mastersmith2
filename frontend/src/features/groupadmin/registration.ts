@@ -16,7 +16,7 @@
 //
 // グループの管理の画面を骨組みに登録する（Intent 261004-role-menu の U6 の D1、functional-spec.md の 1.1、
 // frontend-components.md の 4節、L1）。道は S6 の一覧 `/admin/groups` と詳細 `/admin/groups/:groupId`。
-// サイドバーの「グループ」は管理の区画（250、管理者にだけ示す）。隠すのは見せ方だけで、判定はサーバー（NFR1.1）。
+// サイドバーの「グループ」は管理の区画（250、管理者にだけ示す）。隠すのは見せ方だけで、判定はサーバー。
 // 画面は遅延読み込み（lazy）で、入口の JavaScript に入れない（計画 10節）。このファイルは文言と道だけを静的に読む。
 import { lazy } from 'react'
 import type { FeatureRegistration } from '../../app/registry/types'

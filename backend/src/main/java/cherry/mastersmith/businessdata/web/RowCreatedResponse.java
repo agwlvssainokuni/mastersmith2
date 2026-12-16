@@ -20,22 +20,14 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.Map;
 
 /**
- * 作成の API の応答（201、Intent 261016-business-data-views の U2、BR7.2）。{@code key} は DETAIL が許され、作った行の主キーが分かるとき
+ * 作成の API の応答。{@code key} は DETAIL が許され、作った行の主キーが分かるとき
  * だけ返す（無ければ項目を出さない。画面は一覧へ戻る。AC2.1.4）。
- *
- * @param definitionId 今の定義の識別
- * @param key 作った行の主キー（無ければ null）
  */
 public record RowCreatedResponse(
         DefinitionIdBody definitionId,
         @JsonInclude(JsonInclude.Include.NON_NULL) Map<String, String> key) {
 
-    /**
-     * 結果から作る。
-     *
-     * @param created 作った結果
-     * @return 応答
-     */
+    /** 結果から作る。 */
     static RowCreatedResponse from(WriteResult.Created created) {
         Map<String, String> key = created.key().values();
         return new RowCreatedResponse(DefinitionIdBody.from(created.definitionId()), key.isEmpty() ? null : key);

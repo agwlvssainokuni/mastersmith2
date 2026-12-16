@@ -30,7 +30,7 @@ public final class TargetDbImages {
 
     /**
      * MySQL の版（26.10 の系列）。長く支援される版（8.4 の系列）に限る決まりを外し、Dependabot の更新を結合テストで確かめて
-     * 上げた（Intent 260928-quality-followup の FR5.2）。
+     * 上げた。
      */
     public static final String MYSQL_VERSION = "26.10.0";
 
@@ -39,7 +39,7 @@ public final class TargetDbImages {
 
     /**
      * MariaDB の版（13.1 の系列）。長く支援される版（11.8 の系列）に限る決まりを外し、Dependabot の更新を結合テストで確かめて
-     * 上げた（Intent 260928-quality-followup の FR5.2）。
+     * 上げた。
      */
     public static final String MARIADB_VERSION = "13.1.2";
 
@@ -56,29 +56,17 @@ public final class TargetDbImages {
 
     private TargetDbImages() {}
 
-    /**
-     * MySQL のイメージを返す。
-     *
-     * @return イメージ（ダイジェストで固定）
-     */
+    /** MySQL のイメージを返す。 */
     public static DockerImageName mysql() {
         return DockerImageName.parse("mysql@" + MYSQL_DIGEST);
     }
 
-    /**
-     * MariaDB のイメージを返す。
-     *
-     * @return イメージ（ダイジェストで固定）
-     */
+    /** MariaDB のイメージを返す。 */
     public static DockerImageName mariadb() {
         return DockerImageName.parse("mariadb@" + MARIADB_DIGEST);
     }
 
-    /**
-     * PostgreSQL のイメージを返す。
-     *
-     * @return イメージ（ダイジェストで固定）
-     */
+    /** PostgreSQL のイメージを返す。 */
     public static DockerImageName postgres() {
         return DockerImageName.parse("postgres@" + POSTGRES_DIGEST);
     }

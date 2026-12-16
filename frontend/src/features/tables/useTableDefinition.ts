@@ -70,13 +70,7 @@ interface Result {
   failure: ReadFailure | null
 }
 
-/**
- * テーブルの定義の状態を返す。
- *
- * @param ref 道の引数のスキーマ名とテーブル名（無ければ null）
- * @param load 定義を読む関数（テストで差し替える）
- * @param purpose 用途（作成・更新の画面だけが渡す。あれば記憶を読まず書かない）
- */
+/** テーブルの定義の状態を返す。 */
 export function useTableDefinition(
   ref: TableRef | null,
   load: LoadDefinition = getDefinition,

@@ -20,20 +20,10 @@ import cherry.mastersmith.group.domain.GroupMember;
 /**
  * 詳細のメンバー1人分の応答（契約 C6 の Member、BR7.4・BR9.1・BR9.2）。氏名とメールアドレスの値を取り出すのはここだけ。パスワードの
  * ハッシュ値・ロックの判定の内部の値を型に持たない。
- *
- * @param userId 利用者 ID
- * @param displayName 氏名
- * @param email メールアドレス
- * @param suspended 利用停止中か
  */
 public record GroupMemberResponse(long userId, String displayName, String email, boolean suspended) {
 
-    /**
-     * 業務処理のメンバーから作る。
-     *
-     * @param member メンバー
-     * @return 応答
-     */
+    /** 業務処理のメンバーから作る。 */
     static GroupMemberResponse from(GroupMember member) {
         return new GroupMemberResponse(member.userId(), member.displayName(), member.email(), member.suspended());
     }

@@ -31,22 +31,14 @@ public class AdminAccessTestConfig {
     /** テストの基準の時刻。 */
     public static final Instant START = Instant.parse("2026-09-22T00:00:00Z");
 
-    /**
-     * 時刻を進める時計。
-     *
-     * @return 時計
-     */
+    /** 時刻を進める時計。 */
     @Bean
     @Primary
     public MutableClock mutableClock() {
         return new MutableClock(START);
     }
 
-    /**
-     * アクセス拒否の出来事の受け取り。
-     *
-     * @return 出来事の受け取り
-     */
+    /** アクセス拒否の出来事の受け取り。 */
     @Bean
     public CapturedAccessDeniedEvents capturedAccessDeniedEvents() {
         return new CapturedAccessDeniedEvents();

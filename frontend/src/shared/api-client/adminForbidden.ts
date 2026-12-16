@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 //
-// 管理の API の「権限が無い」の判定（U4 の D1、frontend-components.md 3.1、security-design.md 2.2）。
+// 管理の API の「権限が無い」の判定。
 // - 「権限が無い」は、要求のパスが `/api/admin/`（末尾の `/` まで含む）で始まり、状態が 403 で、
-//   code が `ACCESS_DENIED` のときだけとする。判定はこの関数の1か所だけで行う（NFR1.2）。
+//   code が `ACCESS_DENIED` のときだけとする。判定はこの関数の1か所だけで行う。
 // - 失敗の値は `unknown` で受け、中で形を確かめる（FS の G4）。知らない値では例外を出さず false を返す。
 // - パスは呼び出し元の定数（各画面の API の根のパス）で、利用者の入力ではないため、正規化しない。
 // - ApiClient の要求の流れには入れない（ApiClient は 403 を知らせない、FS の G3）。副作用は無い。

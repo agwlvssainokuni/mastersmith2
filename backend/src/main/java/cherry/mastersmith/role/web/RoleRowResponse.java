@@ -17,22 +17,10 @@ package cherry.mastersmith.role.web;
 
 import cherry.mastersmith.role.service.RoleListResult;
 
-/**
- * 一覧の1行の応答（契約 C7 の RoleRow、BR3.4）。
- *
- * @param roleId ロールの ID
- * @param name 名前
- * @param userCount 利用者への直接の割り当ての数
- * @param groupCount グループへの割り当ての数
- */
+/** 一覧の1行の応答（契約 C7 の RoleRow、BR3.4）。 */
 public record RoleRowResponse(long roleId, String name, long userCount, long groupCount) {
 
-    /**
-     * 業務処理の1行から作る。
-     *
-     * @param row 一覧の1行
-     * @return 応答の1行
-     */
+    /** 業務処理の1行から作る。 */
     static RoleRowResponse from(RoleListResult.Row row) {
         return new RoleRowResponse(row.roleId(), row.name(), row.userCount(), row.groupCount());
     }

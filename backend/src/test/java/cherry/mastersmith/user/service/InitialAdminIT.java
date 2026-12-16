@@ -84,7 +84,7 @@ class InitialAdminIT {
         }
         try (ConfigurableApplicationContext context = start(dir, args)) {
             JdbcTemplate jdbc = new JdbcTemplate(context.getBean(DataSource.class));
-            // 作成の監査の行がちょうど1行で、2回目の起動では行が増えない（Intent 261004-safety-carryover の FR1.4・FR1.5）
+            // 作成の監査の行がちょうど1行で、2回目の起動では行が増えない
             assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM audit_events", Integer.class))
                     .isEqualTo(auditRowsAfterFirstStartup);
             assertThat(
@@ -126,7 +126,7 @@ class InitialAdminIT {
                     .isZero();
             assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM users", Integer.class))
                     .isEqualTo(1);
-            // 初期値（BR2.2・BR5.4）: 氏名＝そろえたメールアドレス・ja・system・md
+            // 初期値: 氏名＝そろえたメールアドレス・ja・system・md
             assertThat(jdbc.queryForMap("SELECT display_name, language, theme, font_size FROM users"))
                     .containsEntry("DISPLAY_NAME", "admin@example.com")
                     .containsEntry("LANGUAGE", "ja")
@@ -135,7 +135,7 @@ class InitialAdminIT {
         }
         assertThat(output.getOut()).contains("初期管理者を作成しました").contains("初期管理者は既にいるため");
         JsonLogRecords.assertContainsNoSecret(output.getAll(), password);
-        // メールアドレスそのもの（そろえた値・設定の値）はどのログにも出ない（Intent 260929-log-deps-cleanup の FR1.1・NFR1）
+        // メールアドレスそのもの（そろえた値・設定の値）はどのログにも出ない
         JsonLogRecords.assertContainsNoSecret(output.getAll(), "admin@example.com", "Admin@Example.COM");
         // 作成（1回目）と既にいる（2回目）の INFO は、キー maskedEmail に伏せ字だけを持ち、キー email を持たない
         List<Map<String, Object>> records = JsonLogRecords.parse(output.getAll()).stream()

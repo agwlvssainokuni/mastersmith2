@@ -15,9 +15,5 @@
  */
 package cherry.mastersmith.businessdata.web;
 
-/**
- * 更新・削除の API の応答（200、Intent 261016-business-data-views の U2）。
- *
- * @param definitionId 今の定義の識別
- */
+/** 更新・削除の API の応答（200、Intent 261016-business-data-views の U2）。 */
 public record RowWrittenResponse(DefinitionIdBody definitionId) {}

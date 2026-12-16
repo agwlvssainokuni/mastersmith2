@@ -22,11 +22,7 @@ import java.util.Objects;
 /** 詳細の読み取りの結果（1行・0行・2行以上・失敗。BR6.3）。 */
 public sealed interface RowDetailResult {
 
-    /**
-     * 1行が当たった。
-     *
-     * @param row 行
-     */
+    /** 1行が当たった。 */
     record Found(RowRecord row) implements RowDetailResult {
 
         /** 行が必須であることを確かめる。 */
@@ -41,11 +37,7 @@ public sealed interface RowDetailResult {
     /** 2行以上が当たった。 */
     record NotUnique() implements RowDetailResult {}
 
-    /**
-     * 失敗した。
-     *
-     * @param failure 失敗
-     */
+    /** 失敗した。 */
     record Failed(RowQueryFailure failure) implements RowDetailResult {
 
         /** 失敗が必須であることを確かめる。 */

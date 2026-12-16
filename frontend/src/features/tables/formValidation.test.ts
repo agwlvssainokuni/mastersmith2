@@ -179,7 +179,7 @@ describe('validateForm with locked reference columns', () => {
   })
 })
 
-// Intent 261029-reference-lookup-cleanup の直しの Bolt B7（U3 R-01）: 参照の項目の必須は isRequiredColumn で見る
+// Intent 261029-reference-lookup-cleanup の直しの Bolt B7: 参照の項目の必須は isRequiredColumn で見る
 describe('required reference columns that are NOT NULL without the REQUIRED rule', () => {
   const reference = column('customer', {
     formPart: 'select',

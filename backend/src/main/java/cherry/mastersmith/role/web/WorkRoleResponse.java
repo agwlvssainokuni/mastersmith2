@@ -18,12 +18,7 @@ package cherry.mastersmith.role.web;
 import cherry.mastersmith.role.service.WorkRoleView;
 import java.util.List;
 
-/**
- * 自分のロールと今の作業ロールの応答（契約 C8 の {@code GET /api/me/work-role}、BR7.1・BR7.2）。
- *
- * @param roles ロール（ロールの ID の順。先頭が「最初のロール」）
- * @param current 有効な作業ロール（無ければ null）
- */
+/** 自分のロールと今の作業ロールの応答（契約 C8 の {@code GET /api/me/work-role}、BR7.1・BR7.2）。 */
 public record WorkRoleResponse(List<RoleRefResponse> roles, RoleRefResponse current) {
 
     static WorkRoleResponse from(WorkRoleView view) {

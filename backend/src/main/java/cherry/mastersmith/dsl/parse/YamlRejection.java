@@ -35,16 +35,7 @@ final class YamlRejection extends RuntimeException {
         this.error = error;
     }
 
-    /**
-     * 止める理由を作る。
-     *
-     * @param kind 種類
-     * @param position 位置（無ければ null）
-     * @param pointer 場所（JSON Pointer の形。無ければ null）
-     * @param messageKey 文言の鍵
-     * @param messageArgs 埋める値
-     * @return 例外
-     */
+    /** 止める理由を作る。 */
     static YamlRejection of(
             DslErrorKind kind, YamlPosition position, String pointer, String messageKey, String... messageArgs) {
         return new YamlRejection(new DslError(
@@ -56,11 +47,7 @@ final class YamlRejection extends RuntimeException {
                 List.of(messageArgs)));
     }
 
-    /**
-     * 誤りを返す。
-     *
-     * @return 誤り
-     */
+    /** 誤りを返す。 */
     DslError error() {
         return error;
     }

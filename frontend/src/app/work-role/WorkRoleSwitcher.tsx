@@ -20,7 +20,7 @@
 // - Dropdown は `work-role-switcher` の入れ物で包む（Dropdown がトリガーの data-testid を上書きするため。R-01）。
 // - 項目（D6）: 2つ以上はロールを応答の順に並べ、今のロールに「（使用中）」。1つ・無いは押せない項目と説明（R-03）。
 //   S8 の道が登録されていれば最後に「自分の権限を見る」（D-6）。
-// - 送信の待ちの間は Dropdown を押せないボタンに差し替える（NFR2.11）。結果は Toast だけで伝え（NFR 要件の差 (b)）、
+// - 送信の待ちの間は Dropdown を押せないボタンに差し替える。結果は Toast だけで伝え（NFR 要件の差 (b)）、
 //   フォーカスはトリガーに戻す（D7・D8）。名前は React の文字として描く。
 import { Dropdown, useToast, type MenuItem } from 'make-you-chic-ui'
 import { useCallback, useEffect, useRef, useState } from 'react'

@@ -33,7 +33,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 利用者の管理の結合テストで、利用者とロックの状態の行を用意するテストの補助（Intent 260930-user-admin の U3）。
+ * 利用者の管理の結合テストで、利用者とロックの状態の行を用意するテストの補助。
  *
  * <p>利用者は契約 C2 の {@code createUser} で作り（登録した日時は注入した時計の今）、停止は契約 C1 の口（{@link TestUserSuspension}）で
  * 入れる。ロックの状態の行だけは、ログインの失敗を重ねずに状態を作るため JDBC で書く（{@code users} は JDBC で書き換えない）。
@@ -54,15 +54,7 @@ public final class UserAdminFixtures {
 
     private final AuthApi auth;
 
-    /**
-     * 作る。
-     *
-     * @param userAccountService 利用者の業務処理
-     * @param revocationService リフレッシュトークンのまとめての無効化
-     * @param transactionManager トランザクションの管理
-     * @param jdbc 内部DB への問い合わせ
-     * @param port アプリの待ち受けの番号
-     */
+    /** 作る。 */
     public UserAdminFixtures(
             UserAccountService userAccountService,
             RefreshTokenRevocationService revocationService,
@@ -76,53 +68,27 @@ public final class UserAdminFixtures {
         this.auth = new AuthApi(port);
     }
 
-    /**
-     * テストごとの印（乱数の英数字）を作る。検索で自分が作った利用者だけに当てるために使う。
-     *
-     * @return 印
-     */
+    /** テストごとの印（乱数の英数字）を作る。検索で自分が作った利用者だけに当てるために使う。 */
     public static String marker() {
         return "m" + UUID.randomUUID().toString().replace("-", "");
     }
 
-    /**
-     * 利用者を作る（言語 ja・テーマ system・文字の大きさ md）。
-     *
-     * @param email メールアドレス
-     * @param displayName 氏名
-     * @param admin 管理者か
-     * @return 利用者 ID
-     */
+    /** 利用者を作る（言語 ja・テーマ system・文字の大きさ md）。 */
     public long create(String email, String displayName, boolean admin) {
         return TestUserAccounts.create(userAccountService, email, displayName, PASSWORD, admin);
     }
 
-    /**
-     * ログインしてアクセストークンを得る。
-     *
-     * @param email メールアドレス
-     * @return アクセストークン
-     */
+    /** ログインしてアクセストークンを得る。 */
     public String login(String email) {
         return AuthApi.accessToken(auth.login(email, PASSWORD));
     }
 
-    /**
-     * 利用者を止め、リフレッシュトークンをまとめて無効にする。
-     *
-     * @param userId 利用者 ID
-     */
+    /** 利用者を止め、リフレッシュトークンをまとめて無効にする。 */
     public void suspend(long userId) {
         suspension.suspend(userId);
     }
 
-    /**
-     * ロックの状態の行を入れる（あれば置き換える）。
-     *
-     * @param userId 利用者 ID
-     * @param failures 連続の失敗回数
-     * @param lockedUntil 解除の予定の時刻（無ければ null）
-     */
+    /** ロックの状態の行を入れる（あれば置き換える）。 */
     public void lockState(long userId, int failures, Instant lockedUntil) {
         jdbc.update(
                 "MERGE INTO login_attempt_states (subject_id, consecutive_failures, locked_until) KEY (subject_id)"
@@ -132,11 +98,7 @@ public final class UserAdminFixtures {
                 lockedUntil == null ? null : OffsetDateTime.ofInstant(lockedUntil, ZoneOffset.UTC));
     }
 
-    /**
-     * ロックの状態の行を消す（B4。利用者を作ると行が作られるため、行が無い利用者の確かめに使う。{@code users} は書き換えない）。
-     *
-     * @param userId 利用者 ID
-     */
+    /** ロックの状態の行を消す（B4。利用者を作ると行が作られるため、行が無い利用者の確かめに使う。{@code users} は書き換えない）。 */
     public void removeLockState(long userId) {
         jdbc.update("DELETE FROM login_attempt_states WHERE subject_id = ?", userId);
     }
@@ -150,44 +112,25 @@ public final class UserAdminFixtures {
         transaction.executeWithoutResult(status -> admins.forEach(id -> userAccountService.setAdmin(id, false)));
     }
 
-    /**
-     * 有効な管理者（印あり・停止中でない）の利用者 ID を返す（B4）。
-     *
-     * @return 利用者 ID の集合
-     */
+    /** 有効な管理者（印あり・停止中でない）の利用者 ID を返す（B4）。 */
     public Set<Long> activeAdminIds() {
         return Set.copyOf(jdbc.queryForList(
                 "SELECT user_id FROM users WHERE admin_flag = TRUE AND suspended = FALSE", Long.class));
     }
 
-    /**
-     * 利用者の行の状態の列（管理者の印・停止・氏名・言語）を返す（B4。列の名前は大文字）。
-     *
-     * @param userId 利用者 ID
-     * @return 列の名前と値
-     */
+    /** 利用者の行の状態の列（管理者の印・停止・氏名・言語）を返す（B4。列の名前は大文字）。 */
     public Map<String, Object> userColumns(long userId) {
         return jdbc.queryForMap(
                 "SELECT admin_flag, suspended, display_name, language FROM users WHERE user_id = ?", userId);
     }
 
-    /**
-     * 利用者のまだ無効でないリフレッシュトークンの数を返す（B4）。
-     *
-     * @param userId 利用者 ID
-     * @return 数
-     */
+    /** 利用者のまだ無効でないリフレッシュトークンの数を返す（B4）。 */
     public int activeRefreshTokens(long userId) {
         return Objects.requireNonNull(jdbc.queryForObject(
                 "SELECT COUNT(*) FROM refresh_tokens WHERE user_id = ? AND revoked_at IS NULL", Integer.class, userId));
     }
 
-    /**
-     * 利用者のロックの状態の行（失敗回数と解除の予定の時刻）を返す（B4。列の名前は大文字。行が無ければ空）。
-     *
-     * @param userId 利用者 ID
-     * @return 列の名前と値
-     */
+    /** 利用者のロックの状態の行（失敗回数と解除の予定の時刻）を返す（B4。列の名前は大文字。行が無ければ空）。 */
     public Map<String, Object> lockColumns(long userId) {
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT consecutive_failures, locked_until FROM login_attempt_states WHERE subject_id = ?", userId);

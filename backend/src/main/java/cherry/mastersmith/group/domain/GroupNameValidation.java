@@ -30,11 +30,7 @@ public sealed interface GroupNameValidation permits GroupNameValidation.Valid, G
         INVALID_CONTROL_CHARACTER
     }
 
-    /**
-     * 正しい名前。
-     *
-     * @param name 名前
-     */
+    /** 正しい名前。 */
     record Valid(GroupName name) implements GroupNameValidation {
 
         /** 名前が null でないことを確かめる。 */
@@ -43,11 +39,7 @@ public sealed interface GroupNameValidation permits GroupNameValidation.Valid, G
         }
     }
 
-    /**
-     * 正しくない名前。入力の値を持たない（入力の誤りは監査にもログにも残さない。BR1.1〜BR1.3）。
-     *
-     * @param reason 理由
-     */
+    /** 正しくない名前。入力の値を持たない（入力の誤りは監査にもログにも残さない。BR1.1〜BR1.3）。 */
     record Invalid(Reason reason) implements GroupNameValidation {
 
         /** 理由が null でないことを確かめる。 */

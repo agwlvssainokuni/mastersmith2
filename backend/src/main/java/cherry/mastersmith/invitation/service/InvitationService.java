@@ -86,19 +86,7 @@ public class InvitationService {
 
     private final TransactionTemplate readOnly;
 
-    /**
-     * 作る。
-     *
-     * @param repository 招待の DB アクセス
-     * @param userAccountService 利用者の確かめ（契約 C2）
-     * @param dispatcher 招待メールの送信の入口
-     * @param tokenIssuer トークンの発行
-     * @param settings 招待の設定
-     * @param barrier 同時の操作の待ち合わせの口
-     * @param eventPublisher 出来事の知らせ
-     * @param clock 時計
-     * @param transactionManager トランザクションの管理
-     */
+    /** 作る。 */
     public InvitationService(
             InvitationRepository repository,
             UserAccountService userAccountService,
@@ -135,14 +123,7 @@ public class InvitationService {
         record Pending(long invitationId, int page) implements Issue {}
     }
 
-    /**
-     * 招待する（BR1.1〜BR1.5・BR2.1〜BR2.6・BR4.1〜BR4.5・BR8.1）。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param command 入力
-     * @return 結果
-     */
+    /** 招待する（BR1.1〜BR1.5・BR2.1〜BR2.6・BR4.1〜BR4.5・BR8.1）。 */
     public InviteResult invite(long actorUserId, RequestOrigin origin, InviteCommand command) {
         List<FieldError> errors = InvitationRequestValidation.validate(command.email(), command.language());
         if (!errors.isEmpty()) {
@@ -236,12 +217,7 @@ public class InvitationService {
         return summaryOf(invitation, sendResult, clock.instant(), Map.of(displayUserId, displayName(displayUserId)));
     }
 
-    /**
-     * 招待中の招待の一覧を読む（BR5.1〜BR5.4）。
-     *
-     * @param rawPage 問い合わせの page（無ければ null）
-     * @return 結果
-     */
+    /** 招待中の招待の一覧を読む（BR5.1〜BR5.4）。 */
     public ListResult list(String rawPage) {
         OptionalInt parsed = Paging.parsePage(rawPage);
         if (parsed.isEmpty()) {
@@ -291,14 +267,7 @@ public class InvitationService {
                 InvitationValidity.isExpired(invitation.getState(), invitation.getExpiresAt(), now));
     }
 
-    /**
-     * 招待を送り直す（BR1.5・BR6.1・BR6.3・BR4.1〜BR4.5・BR8.1）。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param invitationId 招待の ID
-     * @return 結果
-     */
+    /** 招待を送り直す（BR1.5・BR6.1・BR6.3・BR4.1〜BR4.5・BR8.1）。 */
     public ResendResult resend(long actorUserId, RequestOrigin origin, long invitationId) {
         InvitationAvailability availability = settings.availability();
         if (!availability.enabled()) {
@@ -329,14 +298,7 @@ public class InvitationService {
         return Optional.of(new Issue.Issued(invitation, token));
     }
 
-    /**
-     * 招待を取り消す（設定を確かめない。BR6.2・BR6.3・BR8.1）。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param origin 要求の送り手の情報
-     * @param invitationId 招待の ID
-     * @return 結果
-     */
+    /** 招待を取り消す（設定を確かめない。BR6.2・BR6.3・BR8.1）。 */
     public CancelResult cancel(long actorUserId, RequestOrigin origin, long invitationId) {
         Boolean cancelled = transaction.execute(status -> {
             Optional<Invitation> found = repository.findByIdForUpdate(invitationId);

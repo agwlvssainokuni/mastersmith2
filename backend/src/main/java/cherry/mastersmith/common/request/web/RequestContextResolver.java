@@ -61,8 +61,6 @@ public class RequestContextResolver {
     /**
      * 作る。
      *
-     * @param registry 問題の種類の一覧
-     * @param traceIdProvider 要求中のトレースIDの参照
      * @throws IllegalStateException 401 の問題の種類が一覧に無いとき（起動を止める）
      */
     public RequestContextResolver(ProblemTypeRegistry registry, TraceIdProvider traceIdProvider) {
@@ -75,7 +73,6 @@ public class RequestContextResolver {
     /**
      * 要求の利用者 ID（本人・操作した管理者）を返す。
      *
-     * @return 利用者 ID
      * @throws BusinessException 認証が無い・匿名・利用者 ID として読めないとき（401 {@code AUTHENTICATION_REQUIRED}）
      */
     public long currentUserId() {
@@ -92,12 +89,7 @@ public class RequestContextResolver {
         }
     }
 
-    /**
-     * 要求から送り手の情報を作る（監査の出来事に使う）。
-     *
-     * @param request 要求
-     * @return 送り手の情報
-     */
+    /** 要求から送り手の情報を作る（監査の出来事に使う）。 */
     public RequestOrigin origin(HttpServletRequest request) {
         return new RequestOrigin(
                 request.getRemoteAddr(),
@@ -105,11 +97,7 @@ public class RequestContextResolver {
                 traceIdProvider.currentTraceId().orElse(null));
     }
 
-    /**
-     * 401 の問題の種類を返す（認証の後に本人の行が消えていたときに使う）。
-     *
-     * @return 問題の種類 {@code AUTHENTICATION_REQUIRED}
-     */
+    /** 401 の問題の種類を返す（認証の後に本人の行が消えていたときに使う）。 */
     public ProblemType authenticationRequired() {
         return authenticationRequired;
     }

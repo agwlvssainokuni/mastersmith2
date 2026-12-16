@@ -24,12 +24,7 @@ import org.springframework.data.repository.query.Param;
 /** 作業ロールの保存の表の読み取り（{@code logical-components.md} の L10、BR7.2・BR7.6）。書き込みの方法を持たない。 */
 public interface WorkRoleSelectionRepository extends Repository<WorkRoleSelection, Long> {
 
-    /**
-     * 利用者の保存した作業ロールの ID を読む（有効な作業ロールを決める4回の読み取りの1つ。NFR2.3）。
-     *
-     * @param userId 利用者 ID
-     * @return ロールの ID（保存が無ければ空）
-     */
+    /** 利用者の保存した作業ロールの ID を読む（有効な作業ロールを決める4回の読み取りの1つ。NFR2.3）。 */
     @Query("select w.roleId from WorkRoleSelection w where w.userId = :userId")
     Optional<Long> findRoleIdOfUser(@Param("userId") long userId);
 }

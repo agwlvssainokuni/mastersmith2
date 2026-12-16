@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// 画面の起動の失敗の表示（BR7.2）。登録の問題を示して、画面の起動を止める。
+// 画面の起動の失敗の表示。登録の問題を示して、画面の起動を止める。
 import { useMessages } from '../i18n/I18nProvider'
 import './Page.css'
 

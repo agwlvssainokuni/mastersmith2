@@ -30,21 +30,12 @@ public enum SendResult {
     /** 送れなかった（種類によらない）。 */
     FAILED;
 
-    /**
-     * 送信の成否から、記録する結果を返す。
-     *
-     * @param sent 送れたなら true
-     * @return {@link #SENT} か {@link #FAILED}
-     */
+    /** 送信の成否から、記録する結果を返す。 */
     public static SendResult of(boolean sent) {
         return sent ? SENT : FAILED;
     }
 
-    /**
-     * API（契約 C5）で渡す値を返す（{@link #PENDING} は {@code FAILED}。BR4.4）。
-     *
-     * @return {@code SENT} か {@code FAILED}
-     */
+    /** API（契約 C5）で渡す値を返す（{@link #PENDING} は {@code FAILED}。BR4.4）。 */
     public String apiValue() {
         return this == SENT ? SENT.name() : FAILED.name();
     }

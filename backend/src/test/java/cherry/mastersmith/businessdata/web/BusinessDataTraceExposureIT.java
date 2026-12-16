@@ -59,7 +59,7 @@ import org.junit.jupiter.api.io.TempDir;
  * タグはアプリの起動からのもの（ほかの組の要求のタグを含む）を見る。
  *
  * <ul>
- *   <li>{@link Reads}（もとの {@code BusinessDataTraceExposureIT}）: 読み取りの3本の道（BR10.4、NFR4.2、observability-design.md）
+ *   <li>{@link Reads}（もとの {@code BusinessDataTraceExposureIT}）: 読み取りの3本の道
  *   <li>{@link Writes}（もとの {@code BusinessDataWriteTraceExposureIT}）: 書き込みの2本の道（Intent 261016-business-data-views の U2、
  *       計画の Step 23、BR12.3、NFR4.2）
  *   <li>{@link ReferenceReads}（もとの {@code ReferenceTraceExposureIT}）: 参照先の検索とラベルの1件読み（Intent

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S4 の右の表のテスト（Intent 261004-role-menu の U6 の D11・D13・D28、NFR4.1・NFR4.3）。Select の名前に対象が入る、
+// S4 の右の表のテスト。Select の名前に対象が入る、
 // 補助権限の欄はスキーマとテーブルだけ、実効の値は文字（継承の元の表示名・無ければ物理名）、写しの値が Select に出る、
 // 名前は文字として描く、busy で押せない、カラムの読み込みの状態を確かめる。
 import { screen, within } from '@testing-library/react'

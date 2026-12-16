@@ -39,13 +39,13 @@ import org.springframework.transaction.support.TransactionTemplate;
  * ログインした利用者の自分の設定（契約 C4）の業務処理: プリファレンスの取得・保存と、パスワードの変更（ADR-004）。
  *
  * <ul>
- *   <li>入力の検証は DB を使わない純粋な関数で先に済ませ、誤りがあれば内部DB に触れない（BR3.2・BR4.1）
+ *   <li>入力の検証は DB を使わない純粋な関数で先に済ませ、誤りがあれば内部DB に触れない
  *   <li>トランザクションの境界は {@link TransactionTemplate} で短く取る。パスワードの照合と新しいハッシュの計算（bcrypt）は
  *       トランザクションの外で行い、その間は内部DB の接続を持たない（NFR5.1、{@code performance-design.md} 2節）
  *   <li>書き込みは書き換える列だけの更新の問い合わせで行う。パスワードは読んだときのハッシュのままなら書き換える条件つきの更新とし、
  *       照合の後にほかの変更が確定していれば今のパスワードの誤りにする（{@code reliability-design.md} 2節・3節）
- *   <li>パスワードの変更の成功と今のパスワードの誤りだけ出来事を知らせ（監査はその受け取り側）、プリファレンスの保存では知らせない
- *       （BR3.5・BR7.2・BR7.3）。リフレッシュトークン・アクセストークン・ロックの状態には触れない（BR4.5）
+ *   <li>パスワードの変更の成功と今のパスワードの誤りだけ出来事を知らせ（監査はその受け取り側）、プリファレンスの保存では知らせない。
+ *       リフレッシュトークン・アクセストークン・ロックの状態には触れない
  *   <li>HTTP の状態は知らず、結果の型で返す。成功の場面で新しいログを出さない（{@code observability-design.md} 2節）
  * </ul>
  */
@@ -66,16 +66,7 @@ public class UserPreferencesService {
 
     private final TransactionTemplate readOnlyTransaction;
 
-    /**
-     * 業務処理を作る。
-     *
-     * @param userRepository 利用者の DB アクセス
-     * @param passwordEncoder パスワードのハッシュの仕組み（照合と新しいハッシュ）
-     * @param eventPublisher 出来事の知らせ
-     * @param clock 時計
-     * @param transactionManager トランザクションの管理
-     * @param barrier 照合の後・書き込みの前の待ち合わせの口（本番は何もしない）
-     */
+    /** 業務処理を作る。 */
     public UserPreferencesService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
@@ -93,12 +84,7 @@ public class UserPreferencesService {
         this.readOnlyTransaction.setReadOnly(true);
     }
 
-    /**
-     * 本人の氏名と表示の設定を読む（BR3.1。要求ごとに内部DB から読み、テーマ system は解決せずに返す）。
-     *
-     * @param userId 本人の利用者 ID
-     * @return 結果（{@link PreferencesResult.Ok} か {@link PreferencesResult.UserNotFound}）
-     */
+    /** 本人の氏名と表示の設定を読む（BR3.1。要求ごとに内部DB から読み、テーマ system は解決せずに返す）。 */
     public PreferencesResult getPreferences(long userId) {
         Optional<PreferencesResult.Ok> found = readOnlyTransaction.execute(status -> userRepository
                 .findById(userId)
@@ -112,10 +98,6 @@ public class UserPreferencesService {
     /**
      * 本人の氏名と表示の設定の4つと表示のタイムゾーンを、まとめて検証して 1 つの文で置き換える（BR3.2〜BR3.5、BR2.3〜BR2.9）。
      * 表示のタイムゾーンの項目が無い（{@link DisplayTimeZoneInput.Keep}）ときは、その列を書き換えない。誤りがあれば内部DB に触れない。
-     *
-     * @param userId 本人の利用者 ID
-     * @param command 保存の入力
-     * @return 結果（保存した値、入力の誤り、または本人がいない）
      */
     public PreferencesResult savePreferences(long userId, PreferencesCommand command) {
         List<FieldError> errors = PreferencesValidation.validate(
@@ -139,14 +121,7 @@ public class UserPreferencesService {
         return new PreferencesResult.Ok(preferences, saved.get().getDisplayTimeZone());
     }
 
-    /**
-     * 今のパスワードを確かめて、本人のパスワードを変える（BR4.1〜BR4.5、{@code performance-design.md} 2節の流れ）。
-     *
-     * @param userId 本人の利用者 ID
-     * @param command 変更の入力
-     * @param origin 要求の送り手の情報（監査に載せる）
-     * @return 結果（変えた、入力の誤り、今のパスワードの誤り、または本人がいない）
-     */
+    /** 今のパスワードを確かめて、本人のパスワードを変える（BR4.1〜BR4.5、{@code performance-design.md} 2節の流れ）。 */
     public PasswordChangeResult changePassword(long userId, PasswordChangeCommand command, RequestOrigin origin) {
         List<FieldError> errors = PasswordChangeValidation.validate(
                 command.currentPassword().value(),

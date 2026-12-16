@@ -225,12 +225,7 @@ function findAdminCurrent(
   return best?.item
 }
 
-/**
- * サイドバーの区画を作る（W3.1）。
- *
- * @param input 区画を作る入力
- * @returns 区画・今の項目の祖先の id・業務の項目の id
- */
+/** サイドバーの区画を作る（W3.1）。 */
 export function buildNavSections(input: BuildNavInput): BuildNavOutput {
   const { loginState, registrations, business, location, t, navigate } = input
   if (!loginState.loggedIn) {
@@ -287,7 +282,7 @@ export function buildNavSections(input: BuildNavInput): BuildNavOutput {
   if (location.pathname === HOME_PATH) {
     homeItem.current = true
   } else if (isTablePath(location.pathname)) {
-    // 業務データの一覧・詳細・作成・更新のどの道でも、そのテーブルの項目を今の項目にする（D1・AC1.1.6）。
+    // 業務データの一覧・詳細・作成・更新のどの道でも、そのテーブルの項目を今の項目にする。
     const entry = findBusinessCurrent(navigable, location.search)
     if (entry !== undefined) {
       entry.item.current = true

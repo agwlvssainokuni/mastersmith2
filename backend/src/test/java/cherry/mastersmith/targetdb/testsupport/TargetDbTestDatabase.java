@@ -66,9 +66,6 @@ public abstract class TargetDbTestDatabase {
     /**
      * 種類ごとに JVM で共有するテストの DB を返す（まだ起動していないことがある。{@link #start()} で起動する）。
      * {@link #stop()} を呼んでもコンテナは止まらない。
-     *
-     * @param product DB の種類
-     * @return 共有のテストの DB
      */
     public static TargetDbTestDatabase of(DatabaseProduct product) {
         synchronized (SHARED) {
@@ -83,30 +80,17 @@ public abstract class TargetDbTestDatabase {
         };
     }
 
-    /**
-     * 名前の重ならない名前（接頭辞＋16進数8桁）を作る。
-     *
-     * @param prefix 接頭辞（英数字と {@code _}）
-     * @return 名前
-     */
+    /** 名前の重ならない名前（接頭辞＋16進数8桁）を作る。 */
     public static String uniqueName(String prefix) {
         byte[] bytes = new byte[4];
         RANDOM.nextBytes(bytes);
         return prefix + HexFormat.of().formatHex(bytes);
     }
 
-    /**
-     * DB の種類を返す。
-     *
-     * @return 種類
-     */
+    /** DB の種類を返す。 */
     public abstract DatabaseProduct product();
 
-    /**
-     * コンテナを返す。
-     *
-     * @return コンテナ
-     */
+    /** コンテナを返す。 */
     protected abstract JdbcDatabaseContainer<?> container();
 
     /** コンテナを起動する（起動済みなら何もしない）。 */
@@ -124,73 +108,42 @@ public abstract class TargetDbTestDatabase {
         // 共有のコンテナは止めない。
     }
 
-    /**
-     * アプリから接続するホストを返す。
-     *
-     * @return ホスト
-     */
+    /** アプリから接続するホストを返す。 */
     public String host() {
         return container().getHost();
     }
 
-    /**
-     * アプリから接続する番号を返す。
-     *
-     * @return 番号
-     */
+    /** アプリから接続する番号を返す。 */
     public abstract int port();
 
-    /**
-     * アプリの設定の {@code database} の項目に入れる値を返す。
-     *
-     * @param schema 読むスキーマ
-     * @return DB の名前（MySQL・MariaDB はスキーマと同じ）
-     */
+    /** アプリの設定の {@code database} の項目に入れる値を返す。 */
     public abstract String connectDatabase(String schema);
 
     /**
      * 管理者で接続する。
      *
-     * @return 接続
      * @throws SQLException 接続の失敗
      */
     public Connection admin() throws SQLException {
         return DriverManager.getConnection(container().getJdbcUrl(), adminUser(), adminPassword);
     }
 
-    /**
-     * 管理者のユーザー名を返す。
-     *
-     * @return ユーザー名
-     */
+    /** 管理者のユーザー名を返す。 */
     protected abstract String adminUser();
 
     /**
      * 指定したアカウントで、スキーマを読むための接続を作る。
      *
-     * @param schema スキーマ
-     * @param user ユーザー名
-     * @param password パスワード
-     * @return 接続
      * @throws SQLException 接続の失敗
      */
     public abstract Connection connect(String schema, String user, String password) throws SQLException;
 
-    /**
-     * 識別子を種類に合った引用符で囲む（テストの DDL を組み立てるため）。
-     *
-     * @param identifier 識別子
-     * @return 囲んだ識別子
-     */
+    /** 識別子を種類に合った引用符で囲む（テストの DDL を組み立てるため）。 */
     public String q(String identifier) {
         return SqlIdentifiers.quote(product(), identifier);
     }
 
-    /**
-     * 管理者で SQL を順に実行する。
-     *
-     * @param sql SQL
-     */
+    /** 管理者で SQL を順に実行する。 */
     public void execute(String... sql) {
         try (Connection connection = admin();
                 Statement statement = connection.createStatement()) {
@@ -202,12 +155,7 @@ public abstract class TargetDbTestDatabase {
         }
     }
 
-    /**
-     * 管理者で問い合わせ、最初の行の最初の列を文字で返す（サーバー全体の設定を変える前の値を読んで、後で戻すため）。
-     *
-     * @param sql 問い合わせ
-     * @return 値（{@code NULL} なら {@code null}）
-     */
+    /** 管理者で問い合わせ、最初の行の最初の列を文字で返す（サーバー全体の設定を変える前の値を読んで、後で戻すため）。 */
     public String queryForString(String sql) {
         try (Connection connection = admin();
                 Statement statement = connection.createStatement();
@@ -221,52 +169,25 @@ public abstract class TargetDbTestDatabase {
         }
     }
 
-    /**
-     * 空のスキーマを作る。
-     *
-     * @param schema スキーマ
-     */
+    /** 空のスキーマを作る。 */
     public abstract void createSchema(String schema);
 
-    /**
-     * スキーマを中のものごと消す。
-     *
-     * @param schema スキーマ
-     */
+    /** スキーマを中のものごと消す。 */
     public abstract void dropSchema(String schema);
 
-    /**
-     * スキーマの読み取りの権限だけを持つアカウントを作る（スキーマの表・ビューを作った後に呼ぶ）。
-     *
-     * @param user ユーザー名
-     * @param password パスワード
-     * @param schema スキーマ
-     */
+    /** スキーマの読み取りの権限だけを持つアカウントを作る（スキーマの表・ビューを作った後に呼ぶ）。 */
     public abstract void createReadOnlyAccount(String user, String password, String schema);
 
     /**
      * スキーマの行の操作（{@code SELECT}・{@code INSERT}・{@code UPDATE}・{@code DELETE}）だけを持つ書き込みのアカウントを作る
      * （Intent 261016-business-data-views の U2。DDL を与えない。PostgreSQL は sequence の USAGE も与える）。スキーマの表を作った後に
      * 呼ぶ。
-     *
-     * @param user ユーザー名
-     * @param password パスワード
-     * @param schema スキーマ
      */
     public abstract void createWriterAccount(String user, String password, String schema);
 
-    /**
-     * アカウントを消す。
-     *
-     * @param user ユーザー名
-     */
+    /** アカウントを消す。 */
     public abstract void dropAccount(String user);
 
-    /**
-     * 標準のテストの表・ビュー・外部キー・コメント・記号を含む名前を作る（{@link TargetDbFixture}）。
-     *
-     * @param schema 読むスキーマ
-     * @param otherSchema 別のスキーマ（外部キーの参照先の表を置く）
-     */
+    /** 標準のテストの表・ビュー・外部キー・コメント・記号を含む名前を作る（{@link TargetDbFixture}）。 */
     public abstract void createStandardFixture(String schema, String otherSchema);
 }

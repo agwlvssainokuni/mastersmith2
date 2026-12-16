@@ -19,18 +19,14 @@ import org.flywaydb.core.api.configuration.FluentConfiguration;
 import org.springframework.boot.flyway.autoconfigure.FlywayConfigurationCustomizer;
 
 /**
- * 内部DB の種類に応じた移行の置き場を Flyway に渡す（BR2.2）。種類が決まらないとき（環境に接続先が無い・空・対応しない）は何も
+ * 内部DB の種類に応じた移行の置き場を Flyway に渡す。種類が決まらないとき（環境に接続先が無い・空・対応しない）は何も
  * しない（設定の {@code spring.flyway.locations} のまま。空・対応しない種類は {@link InternalDbPoolCustomizer} が先に起動を止める）。
  */
 public class InternalDbFlywayCustomizer implements FlywayConfigurationCustomizer {
 
     private final InternalDbSettings settings;
 
-    /**
-     * 種類の判断の結果から作る。
-     *
-     * @param settings 種類の判断の結果
-     */
+    /** 種類の判断の結果から作る。 */
     public InternalDbFlywayCustomizer(InternalDbSettings settings) {
         this.settings = settings;
     }

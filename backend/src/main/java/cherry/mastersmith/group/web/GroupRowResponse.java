@@ -17,22 +17,10 @@ package cherry.mastersmith.group.web;
 
 import cherry.mastersmith.group.service.GroupListResult;
 
-/**
- * 一覧の1行の応答（契約 C6 の GroupRow、BR7.3）。
- *
- * @param groupId グループの ID
- * @param name 名前
- * @param memberCount メンバーの数
- * @param assignedRoleCount 割り当てたロールの数
- */
+/** 一覧の1行の応答（契約 C6 の GroupRow、BR7.3）。 */
 public record GroupRowResponse(long groupId, String name, long memberCount, int assignedRoleCount) {
 
-    /**
-     * 業務処理の1行から作る。
-     *
-     * @param row 一覧の1行
-     * @return 応答の1行
-     */
+    /** 業務処理の1行から作る。 */
     static GroupRowResponse from(GroupListResult.Row row) {
         return new GroupRowResponse(row.groupId(), row.name(), row.memberCount(), row.assignedRoleCount());
     }

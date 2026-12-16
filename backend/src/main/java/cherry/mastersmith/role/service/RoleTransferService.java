@@ -70,19 +70,19 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 権限の YAML の書き出し・確かめ・適用の業務処理（Intent 261004-role-menu の U4、{@code logical-components.md} の L3、FS の 2.13〜2.15、
  * BR9・BR11.7、{@code reliability-design.md} 2.5・2.6）。
  *
- * <p>確かめと適用の判定の順（NFR3.8）: 本文の型・大きさ（画面入出力の層と既存のフィルター）→ 入口（{@link RoleTransferSlot}。取れなければ
+ * <p>確かめと適用の判定の順: 本文の型・大きさ（画面入出力の層と既存のフィルター）→ 入口（{@link RoleTransferSlot}。取れなければ
  * {@code ROLE_BUSY} と WARN）→ DSL の有無 → 本文を上限まで読む → 上限つきの読み込み → 中身の検証 →（適用だけ）置き換えるロールの行の
  * 排他（ID の昇順）→ 一覧の作り直し → DSL の有無（もう一度）→ 指紋 → 変える点の有無。入口は {@code finally} で必ず放す。
  *
  * <ul>
  *   <li>書き出しは読み取りだけのトランザクション1つで、入口に入らない（受け入れた制約）。監査に残さない
- *   <li>確かめは読み取りだけのトランザクションで一覧と指紋を作り、保存しない。監査に残さない（BR9.15・BR11.3）
+ *   <li>確かめは読み取りだけのトランザクションで一覧と指紋を作り、保存しない。監査に残さない
  *   <li>適用は1つ目のトランザクション（{@link RoleStoreTransactions}）で、排他・作り直し・書き込みをまとめて確定し、成功の出来事を1件出す。
  *       業務の拒否（指紋の不一致・DSL が無い・変える点が無い・名前の重なり）は巻き戻した後に2つ目のトランザクションで失敗の出来事を出す
  *       （計画の 4.3）。排他・鍵の待ちの上限切れと、読み込みの拒否・中身の誤り・大きさの超過は監査に残さない
  * </ul>
  *
- * <p>本文・木・一覧・誤りは中身を伏せる型で受け渡し、業務のログは出さない（NFR1.9）。
+ * <p>本文・木・一覧・誤りは中身を伏せる型で受け渡し、業務のログは出さない。
  */
 @Service
 public class RoleTransferService {
@@ -111,21 +111,7 @@ public class RoleTransferService {
 
     private final TransactionTemplate readOnly;
 
-    /**
-     * 作る。
-     *
-     * @param transactions store を呼ぶ1つ目のトランザクションの入口
-     * @param roles ロールの表の読み取り
-     * @param settings 権限の設定の表の読み取り
-     * @param activeDsl 適用中の DSL の提供口
-     * @param yamlReader 上限つきの YAML の読み込み
-     * @param slot 確かめと適用の入口
-     * @param limits 上限
-     * @param barrier 待ち合わせの口
-     * @param eventPublisher 監査の出来事の知らせ
-     * @param clock 時計
-     * @param transactionManager トランザクションの管理
-     */
+    /** 作る。 */
     public RoleTransferService(
             RoleStoreTransactions transactions,
             RoleRepository roles,
@@ -153,11 +139,7 @@ public class RoleTransferService {
         this.readOnly.setReadOnly(true);
     }
 
-    /**
-     * 権限の YAML を書き出す（FS の 2.13、BR9.14・NFR2.9）。DSL の有無によらず、今ある設定を書く（BR9.13）。
-     *
-     * @return 書き出した本文と、読み込みの上限を超えたか
-     */
+    /** 権限の YAML を書き出す（FS の 2.13、BR9.14・NFR2.9）。DSL の有無によらず、今ある設定を書く（BR9.13）。 */
     public TransferExport export() {
         String yaml = Objects.requireNonNull(readOnly.execute(status -> {
             Map<Long, Map<PermissionTarget, PermissionValues>> byRole = new HashMap<>();
@@ -174,12 +156,7 @@ public class RoleTransferService {
         return new TransferExport(payload, payload.size() > limits.maxBytes());
     }
 
-    /**
-     * 権限の YAML を確かめる（FS の 2.14、BR9.3〜BR9.9・BR9.13・BR9.15）。設定を変えず、指紋を保存しない。
-     *
-     * @param body 要求の本文の流れ
-     * @return 結果
-     */
+    /** 権限の YAML を確かめる（FS の 2.14、BR9.3〜BR9.9・BR9.13・BR9.15）。設定を変えず、指紋を保存しない。 */
     public TransferCheckResult check(RoleTransferBody body) {
         Objects.requireNonNull(body, "body");
         if (!slot.tryAcquire()) {
@@ -208,15 +185,7 @@ public class RoleTransferService {
         }
     }
 
-    /**
-     * 権限の YAML を適用する（FS の 2.15、BR9.6・BR9.7・BR9.10〜BR9.13、BR11.7）。
-     *
-     * @param actorUserId 操作した管理者の利用者 ID（認証の主体から読んだ値）
-     * @param origin 要求の送り手の情報
-     * @param body 要求の本文の流れ
-     * @param fingerprint 確かめの指紋（要求のヘッダーの値。16 進数の小文字 64 文字であることを画面入出力の層が確かめ済み）
-     * @return 結果
-     */
+    /** 権限の YAML を適用する（FS の 2.15、BR9.6・BR9.7・BR9.10〜BR9.13、BR11.7）。 */
     public TransferApplyResult apply(
             long actorUserId, RequestOrigin origin, RoleTransferBody body, String fingerprint) {
         Objects.requireNonNull(origin, "origin");
@@ -397,18 +366,10 @@ public class RoleTransferService {
         /** 大きさの上限を超えた。 */
         record TooLarge() implements Parsed {}
 
-        /**
-         * 読み込みの拒否か中身の誤り。
-         *
-         * @param errors 誤りの一覧
-         */
+        /** 読み込みの拒否か中身の誤り。 */
         record Invalid(TransferErrors errors) implements Parsed {}
 
-        /**
-         * 検証を通った。
-         *
-         * @param document 中身
-         */
+        /** 検証を通った。 */
         record Valid(RoleTransferDocument document) implements Parsed {}
     }
 }

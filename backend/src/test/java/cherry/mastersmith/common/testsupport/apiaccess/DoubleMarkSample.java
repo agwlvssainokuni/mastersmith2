@@ -31,11 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 @ConditionalOnBooleanProperty("mastersmith.test-fixture.api-access-samples")
 public class DoubleMarkSample {
 
-    /**
-     * 印が二重の口。
-     *
-     * @return 文字
-     */
+    /** 印が二重の口。 */
     @ApiAccess(ApiAccessLevel.AUTHENTICATED)
     @GetMapping("/api/sample/double-mark")
     public String doubleMark() {

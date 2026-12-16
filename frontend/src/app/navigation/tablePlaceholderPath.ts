@@ -40,11 +40,7 @@ export type TableScreen = keyof typeof TABLE_PATHS
 
 const TABLE_PATH_SET: ReadonlySet<string> = new Set(Object.values(TABLE_PATHS))
 
-/**
- * 道（pathname）が業務データの4つの道のどれかか（サイドバーの今の項目の判定に使う。AC1.1.6）。
- *
- * @param pathname 道（問い合わせの部分を含まない）
- */
+/** 道（pathname）が業務データの4つの道のどれかか（サイドバーの今の項目の判定に使う。AC1.1.6）。 */
 export function isTablePath(pathname: string): boolean {
   return TABLE_PATH_SET.has(pathname)
 }
@@ -63,25 +59,12 @@ export interface TablePlaceholderParams {
   itemId: string | null
 }
 
-/**
- * テーブルの置き場の道を作る。
- *
- * @param ref スキーマ名とテーブル名
- * @param itemId 押したメニューの項目の位置の道（無ければ item を付けない）
- * @returns `/tables?` で始まる道
- */
+/** テーブルの置き場の道を作る。 */
 export function toTablePlaceholderPath(ref: TableRef, itemId?: string | null): string {
   return toTablePath('list', ref, itemId)
 }
 
-/**
- * 業務データの画面の道を作る（4つの道を作るのはこの関数の1か所だけ。D1）。
- *
- * @param screen 画面の種類
- * @param ref スキーマ名とテーブル名
- * @param itemId 押したメニューの項目の位置の道（無ければ item を付けない）
- * @returns `/tables` か `/tables/row`・`/tables/new`・`/tables/edit` に `?` が続く道
- */
+/** 業務データの画面の道を作る（4つの道を作るのはこの関数の1か所だけ。D1）。 */
 export function toTablePath(screen: TableScreen, ref: TableRef, itemId?: string | null): string {
   const query = new URLSearchParams({ schema: ref.schemaName, table: ref.tableName })
   if (itemId !== undefined && itemId !== null && itemId !== '') {
@@ -90,12 +73,7 @@ export function toTablePath(screen: TableScreen, ref: TableRef, itemId?: string 
   return `${TABLE_PATHS[screen]}?${query.toString()}`
 }
 
-/**
- * 置き場の道の問い合わせの部分（`?` で始まってもよい）から引数を読む。
- *
- * @param search 問い合わせの部分（location.search）
- * @returns 読んだ引数
- */
+/** 置き場の道の問い合わせの部分（`?` で始まってもよい）から引数を読む。 */
 export function readTablePlaceholderParams(search: string): TablePlaceholderParams {
   const query = new URLSearchParams(search)
   const schemaName = query.get('schema')

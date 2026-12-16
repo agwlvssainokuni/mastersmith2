@@ -35,44 +35,28 @@ import org.springframework.web.bind.annotation.RestController;
 @ConditionalOnBooleanProperty("mastersmith.test-fixture.api-access-samples")
 public class ValidSample {
 
-    /**
-     * 設定値の置き換えの道（既定値 {@code /error}）の PUBLIC の口。
-     *
-     * @return 文字
-     */
+    /** 設定値の置き換えの道（既定値 {@code /error}）の PUBLIC の口。 */
     @ApiAccess(ApiAccessLevel.PUBLIC)
     @RequestMapping(path = "${server.error.path:/error}", method = RequestMethod.GET)
     public String publicOnPlaceholderPath() {
         return "sample";
     }
 
-    /**
-     * 管理者の道そのものの ADMIN の口。
-     *
-     * @return 文字
-     */
+    /** 管理者の道そのものの ADMIN の口。 */
     @ApiAccess(ApiAccessLevel.ADMIN)
     @GetMapping("/api/admin")
     public String adminOnAdminRoot() {
         return "sample";
     }
 
-    /**
-     * {@code /api/} の下の AUTHENTICATED の口。
-     *
-     * @return 文字
-     */
+    /** {@code /api/} の下の AUTHENTICATED の口。 */
     @ApiAccess(ApiAccessLevel.AUTHENTICATED)
     @GetMapping("/api/sample")
     public String authenticatedUnderApi() {
         return "sample";
     }
 
-    /**
-     * 管理者の道に似た名前（管理者の道ではない）の AUTHENTICATED の口。
-     *
-     * @return 文字
-     */
+    /** 管理者の道に似た名前（管理者の道ではない）の AUTHENTICATED の口。 */
     @ApiAccess(ApiAccessLevel.AUTHENTICATED)
     @GetMapping("/api/administrator")
     public String authenticatedOnSimilarName() {

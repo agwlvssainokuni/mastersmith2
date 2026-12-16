@@ -28,10 +28,6 @@ import cherry.mastersmith.dsl.domain.ActiveDsl;
  */
 public interface ActiveDslModelProvider {
 
-    /**
-     * 今の適用中のモデルを返す。
-     *
-     * @return ある（モデルと識別）か、無いか（BR5.4）
-     */
+    /** 今の適用中のモデルを返す。 */
     ActiveDsl current();
 }

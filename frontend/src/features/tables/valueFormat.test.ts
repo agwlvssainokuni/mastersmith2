@@ -24,7 +24,7 @@ import type { CellTimeZone, FormatColumn } from './valueFormat'
 import { MASKED_TEXT, formatCell, groupDigits } from './valueFormat'
 import { JA_TEXTS } from './testing/valueTexts'
 
-// 整形（formatInstant）の呼び出しの回数を数える。中身は本物のまま（NFR2.1.3）
+// 整形（formatInstant）の呼び出しの回数を数える。中身は本物のまま
 vi.mock('../../shared/format/timeZone', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../shared/format/timeZone')>()
   return { ...actual, formatInstant: vi.fn(actual.formatInstant) }

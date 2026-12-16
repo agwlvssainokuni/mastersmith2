@@ -33,11 +33,7 @@ public class TokenAuthenticationException extends OAuth2AuthenticationException 
 
     private final TokenFailureReason reason;
 
-    /**
-     * 区分を指定して作る。
-     *
-     * @param reason 失敗の区分
-     */
+    /** 区分を指定して作る。 */
     public TokenAuthenticationException(TokenFailureReason reason) {
         super(
                 new OAuth2Error(
@@ -48,11 +44,7 @@ public class TokenAuthenticationException extends OAuth2AuthenticationException 
         this.reason = reason;
     }
 
-    /**
-     * 失敗の区分を返す。
-     *
-     * @return 失敗の区分
-     */
+    /** 失敗の区分を返す。 */
     public TokenFailureReason reason() {
         return reason;
     }

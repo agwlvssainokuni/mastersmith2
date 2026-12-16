@@ -36,12 +36,12 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 自分の作業ロールの読み取りと切り替えの業務処理（Intent 261004-role-menu の U4、{@code logical-components.md} の L3、FS の 2.10、
  * BR7.1〜BR7.8・BR11.3・BR11.4）。
  *
- * <p>主体（利用者 ID）は要求の文脈から読んだ値だけを受け、他人を指す値は受け取らない（BR2.2）。有効な作業ロールは {@link UserRoles} の
- * 決め方（解決の口と同じ {@code WorkRoleChooser}）で決める。読み取りは保存を書き換えず、監査に残さない（BR7.3）。
+ * <p>主体（利用者 ID）は要求の文脈から読んだ値だけを受け、他人を指す値は受け取らない。有効な作業ロールは {@link UserRoles} の
+ * 決め方（解決の口と同じ {@code WorkRoleChooser}）で決める。読み取りは保存を書き換えず、監査に残さない。
  *
- * <p>切り替えはロールの行の排他を取らない（BR7.8）。1つ目のトランザクションを {@link RoleStoreTransactions} で組み、利用者のロールを読む →
+ * <p>切り替えはロールの行の排他を取らない。1つ目のトランザクションを {@link RoleStoreTransactions} で組み、利用者のロールを読む →
  * 含まれなければ {@code ROLE_NOT_ASSIGNED}（存在しないロールも同じ。BR7.5）→ 待ち合わせの口 → 保存がすでに選んだロールを指していれば
- * 書かずに終わる（監査なし。BR7.6）→ それ以外は保存を書き（無ければ作り）、{@code WORK_ROLE_SWITCHED} を出す（BR7.6・BR7.7）。拒否は
+ * 書かずに終わる（監査なし。BR7.6）→ それ以外は保存を書き（無ければ作り）、{@code WORK_ROLE_SWITCHED} を出す。拒否は
  * 1つ目を巻き戻した後に2つ目のトランザクションで失敗の出来事を出す。同じ利用者の保存の主キーの待ちの上限切れと違反は {@code ROLE_BUSY}
  * （監査なし。BR8.4）。
  */
@@ -62,16 +62,7 @@ public class WorkRoleService {
 
     private final TransactionTemplate readOnly;
 
-    /**
-     * 作る。
-     *
-     * @param transactions store を呼ぶ1つ目のトランザクションの入口
-     * @param userRoles 利用者のロールを決める読み取り
-     * @param barrier 待ち合わせの口
-     * @param eventPublisher 監査の出来事の知らせ
-     * @param clock 時計
-     * @param transactionManager トランザクションの管理
-     */
+    /** 作る。 */
     public WorkRoleService(
             RoleStoreTransactions transactions,
             UserRoleReader userRoles,
@@ -92,9 +83,6 @@ public class WorkRoleService {
     /**
      * 自分のロールと今の作業ロールを読む（契約 C8 の GET、BR7.1・BR7.2）。{@code current} は解決の口の {@code effectiveWorkRole} と同じ
      * 決め方の結果（同じ読み取りから求めるため、問い合わせを重ねない）。
-     *
-     * @param userId 主体の利用者 ID（要求の文脈から読んだ値）
-     * @return ロール（ID の順）と有効な作業ロール
      */
     public WorkRoleView read(long userId) {
         return Objects.requireNonNull(
@@ -105,14 +93,7 @@ public class WorkRoleService {
                 "result");
     }
 
-    /**
-     * 作業ロールを切り替える（契約 C8 の PUT、BR7.5〜BR7.8）。
-     *
-     * @param userId 主体の利用者 ID（要求の文脈から読んだ値。監査の操作した人と対象の利用者）
-     * @param origin 要求の送り手の情報
-     * @param roleId 選んだロールの ID（要求の値のまま）
-     * @return 結果
-     */
+    /** 作業ロールを切り替える（契約 C8 の PUT、BR7.5〜BR7.8）。 */
     public WorkRoleSwitchResult switchTo(long userId, RequestOrigin origin, long roleId) {
         Objects.requireNonNull(origin, "origin");
         RoleOperation operation = RoleOperation.SWITCH_WORK_ROLE;

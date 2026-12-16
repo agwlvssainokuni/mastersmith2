@@ -17,6 +17,6 @@
  * 招待の行の排他の読み取りの実装（Spring Data の独自の断片 {@code InvitationLockQueries} の実装）。
  *
  * <p>メソッドの呼び出しの追跡（{@code TraceAspect}）の対象の層の外の用途名の下位パッケージ。引数の招待のトークンのハッシュ値
- * （{@code byte[]}）が追跡のログに出ないようにするため、ここに置く（Intent 260930-user-admin の U3）。
+ * （{@code byte[]}）が追跡のログに出ないようにするため、ここに置く。
  */
 package cherry.mastersmith.invitation.lock;

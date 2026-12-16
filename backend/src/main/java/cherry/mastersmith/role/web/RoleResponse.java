@@ -18,22 +18,10 @@ package cherry.mastersmith.role.web;
 import cherry.mastersmith.role.service.RoleDetail;
 import java.time.Instant;
 
-/**
- * ロール1件の応答（契約 C7 の Role。作成と1件の読み取り）。
- *
- * @param roleId ロールの ID
- * @param name 名前
- * @param createdAt 作成の日時
- * @param updatedAt 更新の日時
- */
+/** ロール1件の応答（契約 C7 の Role。作成と1件の読み取り）。 */
 public record RoleResponse(long roleId, String name, Instant createdAt, Instant updatedAt) {
 
-    /**
-     * 業務処理の値から作る。
-     *
-     * @param role ロール
-     * @return 応答
-     */
+    /** 業務処理の値から作る。 */
     static RoleResponse from(RoleDetail role) {
         return new RoleResponse(role.roleId(), role.name(), role.createdAt(), role.updatedAt());
     }

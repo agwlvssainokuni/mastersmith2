@@ -25,23 +25,6 @@ import java.util.function.Function;
  * <p>2巡目 段3（テストの見直し）で、2つの型の単体テストと性質ベースのテストが、型の名前と説明文のほかは同じ確かめを写していたため、
  * 確かめを共通の抽象テストに寄せ、型ごとのテストはこの口を渡すだけにした。本体の2つの型は別のまま（同じ決まりを別々に持つ）で、テスト
  * だけで同じ確かめを両方の型に流す。
- *
- * @param parse 名前を検証する（{@code XxxName.parse}）
- * @param validType 正しい結果の型
- * @param invalidType 誤りの結果の型
- * @param nameOf 正しい結果から名前を取り出す
- * @param reasonOf 誤りの結果から理由を取り出す
- * @param validOf 名前から正しい結果を作る
- * @param value 名前の値
- * @param key 名前の鍵
- * @param sameAs 今の名前と文字どおり同じか
- * @param maxCodePoints 名前の長さの上限（コードポイントの数）
- * @param blank 空の理由
- * @param tooLong 長すぎる理由
- * @param controlCharacter 制御文字を含む理由
- * @param <N> 名前の値の型
- * @param <V> 検証の結果の型
- * @param <R> 誤りの理由の型
  */
 public record EntityNameType<N, V, R>(
         Function<String, V> parse,

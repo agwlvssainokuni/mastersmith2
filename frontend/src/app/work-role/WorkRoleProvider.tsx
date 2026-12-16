@@ -18,8 +18,8 @@
 // 4.1、frontend-components.md の 3.1、NFR2.2・NFR2.9・NFR2.11、計画 12節 D-4・D-8）。
 // - ログインしている間だけ GET /api/me/work-role を読む。読み直しのきっかけは useReloadTriggers（D4 の (a)・(d)）と、
 //   切り替えの後・拒否の後（(b)・(c)）。要求の世代で比べ、古い答えは捨てる。読み直しの間は今の値を残す。
-// - 切り替え（switchTo）は、今のロールと同じなら要求を送らずに 'unchanged'。送信の最中の2回目は送らずに 'ignored'
-//   （NFR2.11）。成功は 'switched'、ROLE_NOT_ASSIGNED・ROLE_BUSY・VALIDATION_FAILED は 'rejected'（D8・D-4）、
+// - 切り替え（switchTo）は、今のロールと同じなら要求を送らずに 'unchanged'。送信の最中の2回目は送らずに 'ignored'。
+//   成功は 'switched'、ROLE_NOT_ASSIGNED・ROLE_BUSY・VALIDATION_FAILED は 'rejected'（D8・D-4）、
 //   ほかの失敗は 'failed'。どの結果でも作業ロールを読み直す。成功と拒否は切り替えの回数（revision）を1つ進め、業務の
 //   メニューと S2・S8 の読み直しのきっかけにする。Toast と読み上げは部品（WorkRoleSwitcher）が出す。
 // - 未ログインになったら値と世代を捨てる（D2）。

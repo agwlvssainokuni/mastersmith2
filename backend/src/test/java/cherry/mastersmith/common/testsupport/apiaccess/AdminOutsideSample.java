@@ -30,11 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 @ConditionalOnBooleanProperty("mastersmith.test-fixture.api-access-samples")
 public class AdminOutsideSample {
 
-    /**
-     * {@code /api/other} の ADMIN の口。
-     *
-     * @return 文字
-     */
+    /** {@code /api/other} の ADMIN の口。 */
     @ApiAccess(ApiAccessLevel.ADMIN)
     @GetMapping("/api/other")
     public String adminOutside() {

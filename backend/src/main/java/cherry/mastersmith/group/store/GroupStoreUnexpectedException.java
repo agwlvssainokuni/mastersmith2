@@ -31,21 +31,13 @@ public class GroupStoreUnexpectedException extends RuntimeException {
     /** 包み直した元の例外のクラスの名前。 */
     private final String originalClass;
 
-    /**
-     * 作る。
-     *
-     * @param original 元の例外（クラスの名前だけを使う）
-     */
+    /** 作る。 */
     public GroupStoreUnexpectedException(Throwable original) {
         super("グループの排他と書き込みで想定外の DB の失敗が起きました: " + original.getClass().getName());
         this.originalClass = original.getClass().getName();
     }
 
-    /**
-     * 包み直した元の例外のクラスの名前を返す。
-     *
-     * @return クラスの名前
-     */
+    /** 包み直した元の例外のクラスの名前を返す。 */
     public String getOriginalClass() {
         return originalClass;
     }

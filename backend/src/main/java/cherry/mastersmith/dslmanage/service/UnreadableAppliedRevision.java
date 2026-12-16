@@ -46,30 +46,16 @@ class UnreadableAppliedRevision {
 
     private final AtomicReference<Pruned> pruned = new AtomicReference<>();
 
-    /**
-     * 深すぎる枝を落とした版の ID と落とした項目の数。
-     *
-     * @param revisionId 版の ID
-     * @param count 落とした項目の数（1 以上）
-     */
+    /** 深すぎる枝を落とした版の ID と落とした項目の数。 */
     private record Pruned(UUID revisionId, int count) {}
 
-    /**
-     * 起動時に読めなかった版の ID を覚える（{@link DslStartupLoader} だけが呼ぶ）。
-     *
-     * @param id 読めなかった適用中の版の ID
-     */
+    /** 起動時に読めなかった版の ID を覚える（{@link DslStartupLoader} だけが呼ぶ）。 */
     void remember(UUID id) {
         revisionId.set(id);
         pruned.set(null);
     }
 
-    /**
-     * 起動時に読めたが深すぎる枝を落とした版の ID と、落とした項目の数を覚える（{@link DslStartupLoader} だけが呼ぶ）。
-     *
-     * @param id 適用中の版の ID
-     * @param count 落とした項目の数（1 以上）
-     */
+    /** 起動時に読めたが深すぎる枝を落とした版の ID と、落とした項目の数を覚える（{@link DslStartupLoader} だけが呼ぶ）。 */
     void rememberPruned(UUID id, int count) {
         if (count < 1) {
             throw new IllegalArgumentException("count は 1 以上です");
@@ -84,22 +70,12 @@ class UnreadableAppliedRevision {
         pruned.set(null);
     }
 
-    /**
-     * 今の適用中の版が、起動時に読めなかった版かを判定する。
-     *
-     * @param currentRevisionId 今の適用中の版の ID（無ければ null）
-     * @return 覚えた ID と同じなら true
-     */
+    /** 今の適用中の版が、起動時に読めなかった版かを判定する。 */
     boolean isUnreadable(UUID currentRevisionId) {
         return currentRevisionId != null && currentRevisionId.equals(revisionId.get());
     }
 
-    /**
-     * 今の適用中の版について、起動時に落とした深すぎるメニューの項目の数を返す。
-     *
-     * @param currentRevisionId 今の適用中の版の ID（無ければ null）
-     * @return 覚えた版と同じなら落とした項目の数、違えば 0
-     */
+    /** 今の適用中の版について、起動時に落とした深すぎるメニューの項目の数を返す。 */
     int prunedMenuItems(UUID currentRevisionId) {
         Pruned value = pruned.get();
         return currentRevisionId != null && value != null && currentRevisionId.equals(value.revisionId())

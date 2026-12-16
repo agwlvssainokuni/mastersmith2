@@ -58,7 +58,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * businessdata のテストで使う DSL の定義と判定の材料（unit-test-instructions.md の 7節）。値はすべて架空。
+ * businessdata のテストで使う DSL の定義と判定の材料。値はすべて架空。
  */
 public final class BusinessDataDslFixture {
 
@@ -73,25 +73,12 @@ public final class BusinessDataDslFixture {
 
     private BusinessDataDslFixture() {}
 
-    /**
-     * カラムの定義を組み立てる（既定は VARCHAR(100)・text・検索なし・一覧と詳細に出す・並べ替えできる）。
-     *
-     * @param name カラムの名前
-     * @return 組み立て
-     */
+    /** カラムの定義を組み立てる（既定は VARCHAR(100)・text・検索なし・一覧と詳細に出す・並べ替えできる）。 */
     public static ColumnBuilder column(String name) {
         return new ColumnBuilder(name);
     }
 
-    /**
-     * テーブルの定義を作る。
-     *
-     * @param name テーブルの名前
-     * @param view ビューなら true
-     * @param primaryKey 主キーのカラムの名前
-     * @param columns カラム（この順）
-     * @return テーブル
-     */
+    /** テーブルの定義を作る。 */
     public static DslTable table(String name, boolean view, List<String> primaryKey, DslColumn... columns) {
         Map<String, DslColumn> map = new LinkedHashMap<>();
         for (DslColumn column : columns) {
@@ -100,15 +87,7 @@ public final class BusinessDataDslFixture {
         return new DslTable(name, new DisplayName("表 " + name, "Table " + name), view, primaryKey, List.of(), map);
     }
 
-    /**
-     * 外部キーのあるテーブルの定義を作る（U2）。
-     *
-     * @param name テーブルの名前
-     * @param primaryKey 主キーのカラムの名前
-     * @param foreignKeys 外部キー
-     * @param columns カラム（この順）
-     * @return テーブル
-     */
+    /** 外部キーのあるテーブルの定義を作る（U2）。 */
     public static DslTable tableWithForeignKeys(
             String name, List<String> primaryKey, List<DslForeignKey> foreignKeys, DslColumn... columns) {
         Map<String, DslColumn> map = new LinkedHashMap<>();
@@ -118,13 +97,7 @@ public final class BusinessDataDslFixture {
         return new DslTable(name, new DisplayName("表 " + name, "Table " + name), false, primaryKey, foreignKeys, map);
     }
 
-    /**
-     * 1つのスキーマの DSL のモデルを作る。
-     *
-     * @param schema スキーマの名前
-     * @param tables テーブル
-     * @return モデル
-     */
+    /** 1つのスキーマの DSL のモデルを作る。 */
     public static DslModel model(String schema, DslTable... tables) {
         Map<String, DslTable> map = new LinkedHashMap<>();
         for (DslTable table : tables) {
@@ -133,44 +106,20 @@ public final class BusinessDataDslFixture {
         return new DslModel(HASH, 2, List.of(new DslSchema(schema, new DisplayName("スキーマ", "Schema"), map)), List.of());
     }
 
-    /**
-     * 名前の一覧を作る（スキーマ1つ、テーブル1つ）。
-     *
-     * @param schema スキーマの名前
-     * @param table テーブル
-     * @return 名前の一覧
-     */
+    /** 名前の一覧を作る（スキーマ1つ、テーブル1つ）。 */
     public static KnownIdentifiers identifiers(String schema, DslTable table) {
         return new KnownIdentifiers(
                 Set.of(schema), Set.of(table.name()), table.columns().keySet());
     }
 
-    /**
-     * 判定の材料を作る（すべてのカラムに同じ主権限、受け渡しの型は {@code kinds} に無ければ STRING）。
-     *
-     * @param table テーブル
-     * @param main テーブルとカラムの主権限
-     * @param kinds カラムの受け渡しの型（無いものは STRING・完全一致に使える）
-     * @return 判定の材料
-     */
+    /** 判定の材料を作る（すべてのカラムに同じ主権限、受け渡しの型は {@code kinds} に無ければ STRING）。 */
     public static TableAccessView view(DslTable table, MainPermission main, Map<String, ColumnKind> kinds) {
         Map<String, MainPermission> columnMain = new HashMap<>();
         table.columns().keySet().forEach(name -> columnMain.put(name, main));
         return TableAccessPolicy.evaluate(input(table, main, columnMain, kinds, true, true, false));
     }
 
-    /**
-     * 出し分けの関数の入力を作る。
-     *
-     * @param table テーブル
-     * @param tableMain テーブルの主権限
-     * @param columnMain カラムの主権限
-     * @param kinds カラムの受け渡しの型（無いものは STRING・完全一致に使える）
-     * @param canCreate 補助権限 CREATE
-     * @param canDelete 補助権限 DELETE
-     * @param writeConfigured 書き込みの設定があるか
-     * @return 入力
-     */
+    /** 出し分けの関数の入力を作る。 */
     public static TableAccessInput input(
             DslTable table,
             MainPermission tableMain,
@@ -194,13 +143,7 @@ public final class BusinessDataDslFixture {
                 identifiers("sample", table));
     }
 
-    /**
-     * 読み取りだけのカラムを1つ作る（型の部品のテスト用）。
-     *
-     * @param type 受け渡しの型
-     * @param dbTypeName DSL の型の名前
-     * @return カラム
-     */
+    /** 読み取りだけのカラムを1つ作る（型の部品のテスト用）。 */
     public static ColumnAccess access(ValueType type, String dbTypeName) {
         return new ColumnAccess(
                 "c",
@@ -225,21 +168,12 @@ public final class BusinessDataDslFixture {
                 null);
     }
 
-    /**
-     * 完全一致に使える受け渡しの型を作る。
-     *
-     * @param type 受け渡しの型
-     * @return 型
-     */
+    /** 完全一致に使える受け渡しの型を作る。 */
     public static ColumnKind kind(ValueType type) {
         return new ColumnKind(type, true);
     }
 
-    /**
-     * テスト用の型として読む口（数・日付・真偽値だけを読む小さな実装。本物は ColumnValueCodec）。
-     *
-     * @return 読む口
-     */
+    /** テスト用の型として読む口（数・日付・真偽値だけを読む小さな実装。本物は ColumnValueCodec）。 */
     public static ColumnValueReader simpleReader() {
         return (column, text) -> {
             try {
@@ -262,12 +196,7 @@ public final class BusinessDataDslFixture {
         };
     }
 
-    /**
-     * 固定の選択肢を作る。
-     *
-     * @param values 値
-     * @return 選択肢の出どころ
-     */
+    /** 固定の選択肢を作る。 */
     public static OptionSource fixed(String... values) {
         List<OptionItem> items = Arrays.stream(values)
                 .map(v -> new OptionItem(v, new DisplayName("選択 " + v, "Choice " + v)))
@@ -275,11 +204,7 @@ public final class BusinessDataDslFixture {
         return new OptionSource(OptionSourceKind.FIXED, items, null, null, null, List.of(), List.of());
     }
 
-    /**
-     * 参照の選択肢を作る。
-     *
-     * @return 選択肢の出どころ
-     */
+    /** 参照の選択肢を作る。 */
     public static OptionSource reference() {
         return new OptionSource(OptionSourceKind.REFERENCE, List.of(), "other", "id", "name", List.of(), List.of());
     }
@@ -321,196 +246,106 @@ public final class BusinessDataDslFixture {
             this.name = name;
         }
 
-        /**
-         * DB の型の名前を決める。
-         *
-         * @param value 型の名前
-         * @return この組み立て
-         */
+        /** DB の型の名前を決める。 */
         public ColumnBuilder dbType(String value) {
             this.dbTypeName = value;
             return this;
         }
 
-        /**
-         * DB の型の名前と精度を決める。
-         *
-         * @param value 型の名前
-         * @param precisionValue 精度
-         * @return この組み立て
-         */
+        /** DB の型の名前と精度を決める。 */
         public ColumnBuilder dbType(String value, Integer precisionValue) {
             this.dbTypeName = value;
             this.precision = precisionValue;
             return this;
         }
 
-        /**
-         * フォーム部品を決める。
-         *
-         * @param value フォーム部品
-         * @return この組み立て
-         */
+        /** フォーム部品を決める。 */
         public ColumnBuilder form(FormPart value) {
             this.formPart = value;
             return this;
         }
 
-        /**
-         * 検索の演算子を決める（検索に出す）。
-         *
-         * @param operator 演算子
-         * @return この組み立て
-         */
+        /** 検索の演算子を決める（検索に出す）。 */
         public ColumnBuilder search(SearchOperator operator) {
             this.search = new SearchSetting(true, operator, null, false);
             return this;
         }
 
-        /**
-         * 検索の設定を決める。
-         *
-         * @param value 検索の設定
-         * @return この組み立て
-         */
+        /** 検索の設定を決める。 */
         public ColumnBuilder search(SearchSetting value) {
             this.search = value;
             return this;
         }
 
-        /**
-         * 一覧に出すかと並び順を決める。
-         *
-         * @param visible 出すなら true
-         * @param order 並び順
-         * @return この組み立て
-         */
+        /** 一覧に出すかと並び順を決める。 */
         public ColumnBuilder list(boolean visible, Integer order) {
             this.listVisible = visible;
             this.listOrder = order;
             return this;
         }
 
-        /**
-         * 並べ替えできるかを決める。
-         *
-         * @param value できるなら true
-         * @return この組み立て
-         */
+        /** 並べ替えできるかを決める。 */
         public ColumnBuilder sortable(boolean value) {
             this.sortable = value;
             return this;
         }
 
-        /**
-         * 既定の並びの向きを決める。
-         *
-         * @param value 向き
-         * @return この組み立て
-         */
+        /** 既定の並びの向きを決める。 */
         public ColumnBuilder defaultSort(SortDirection value) {
             this.defaultSort = value;
             return this;
         }
 
-        /**
-         * 詳細に出すかを決める。
-         *
-         * @param value 出すなら true
-         * @return この組み立て
-         */
+        /** 詳細に出すかを決める。 */
         public ColumnBuilder detail(boolean value) {
             this.detailVisible = value;
             return this;
         }
 
-        /**
-         * 選択肢の出どころを決める。
-         *
-         * @param value 選択肢の出どころ
-         * @return この組み立て
-         */
+        /** 選択肢の出どころを決める。 */
         public ColumnBuilder options(OptionSource value) {
             this.options = value;
             return this;
         }
 
-        /**
-         * DB の型の長さを決める（U2）。
-         *
-         * @param value 長さ
-         * @return この組み立て
-         */
+        /** DB の型の長さを決める（U2）。 */
         public ColumnBuilder length(Integer value) {
             this.length = value;
             return this;
         }
 
-        /**
-         * DB の型の精度と小数の桁を決める（U2）。
-         *
-         * @param precisionValue 精度
-         * @param scaleValue 小数の桁
-         * @return この組み立て
-         */
+        /** DB の型の精度と小数の桁を決める（U2）。 */
         public ColumnBuilder decimal(Integer precisionValue, Integer scaleValue) {
             this.precision = precisionValue;
             this.scale = scaleValue;
             return this;
         }
 
-        /**
-         * NULL を許すかを決める（U2。既定は許す）。
-         *
-         * @param value 許すなら true
-         * @return この組み立て
-         */
+        /** NULL を許すかを決める（U2。既定は許す）。 */
         public ColumnBuilder nullable(boolean value) {
             this.nullable = value;
             return this;
         }
 
-        /**
-         * 値を持たない検証（required・unique）を足す（U2）。
-         *
-         * @param type 種類
-         * @param origin 出どころ
-         * @return この組み立て
-         */
+        /** 値を持たない検証（required・unique）を足す（U2）。 */
         public ColumnBuilder validation(ValidationType type, ValidationOrigin origin) {
             validations.add(new Validation(type, null, null, origin, null));
             return this;
         }
 
-        /**
-         * 数の値を持つ検証（minLength・maxLength・min・max）を足す（U2）。
-         *
-         * @param type 種類
-         * @param number 値
-         * @return この組み立て
-         */
+        /** 数の値を持つ検証（minLength・maxLength・min・max）を足す（U2）。 */
         public ColumnBuilder validation(ValidationType type, String number) {
             validations.add(new Validation(type, new BigDecimal(number), null, ValidationOrigin.MANUAL, null));
             return this;
         }
 
-        /**
-         * 正規表現の検証を足す（U2）。
-         *
-         * @param regex 式
-         * @param message 合わないときの文（無ければ null）
-         * @return この組み立て
-         */
+        /** 正規表現の検証を足す（U2）。 */
         public ColumnBuilder pattern(String regex, DisplayName message) {
             validations.add(new Validation(ValidationType.PATTERN, null, regex, ValidationOrigin.MANUAL, message));
             return this;
         }
 
-        /**
-         * カラムの定義を作る。
-         *
-         * @return カラム
-         */
+        /** カラムの定義を作る。 */
         public DslColumn build() {
             return new DslColumn(
                     name,

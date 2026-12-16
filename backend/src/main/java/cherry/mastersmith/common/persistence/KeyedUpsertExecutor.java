@@ -54,11 +54,7 @@ public final class KeyedUpsertExecutor {
 
     private final EntityManager entityManager;
 
-    /**
-     * 作る。
-     *
-     * @param entityManager JPA のエンティティの管理（同じトランザクションの接続を借りる）
-     */
+    /** 作る。 */
     public KeyedUpsertExecutor(EntityManager entityManager) {
         this.entityManager = Objects.requireNonNull(entityManager, "entityManager");
     }
@@ -66,10 +62,6 @@ public final class KeyedUpsertExecutor {
     /**
      * 行を書く（あれば更新、無ければ挿入）。
      *
-     * @param upsert 表の定義
-     * @param updateArguments 更新の文の引数（値はすべて非 null）
-     * @param insertArguments 挿入の文の引数（値はすべて非 null）
-     * @return どの経路で書いたか
      * @throws KeyedUpsertLostException 重なりの後の更新が 0 行だったとき
      */
     public UpsertOutcome upsert(KeyedUpsert upsert, Object[] updateArguments, Object[] insertArguments) {
@@ -85,11 +77,6 @@ public final class KeyedUpsertExecutor {
     /**
      * 手順の本体（単体テストが本物の接続で直接呼ぶ）。トランザクションの中（自動確定でない）の接続で呼ぶ。
      *
-     * @param connection 接続
-     * @param upsert 表の定義
-     * @param updateArguments 更新の文の引数
-     * @param insertArguments 挿入の文の引数
-     * @return どの経路で書いたか
      * @throws SQLException 重なりでない失敗（セーブポイントまで戻した後）
      */
     static UpsertOutcome execute(
@@ -118,10 +105,6 @@ public final class KeyedUpsertExecutor {
     /**
      * 失敗が、この表の鍵の重なりかを判定する（SQLState {@code 23505}、かつ文を大文字にして重なりの印を含み、重なりでない印を含まない。
      * 例外の連なりを 10 段までたどる）。文は読むだけで、保持も出力もしない。
-     *
-     * @param upsert 表の定義
-     * @param failure 失敗（null なら偽）
-     * @return 鍵の重なりなら真
      */
     static boolean isKeyConflict(KeyedUpsert upsert, Throwable failure) {
         Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());

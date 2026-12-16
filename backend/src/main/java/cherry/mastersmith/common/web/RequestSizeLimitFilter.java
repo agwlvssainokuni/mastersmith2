@@ -40,7 +40,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * 要求の本文の大きさを確かめる（NFR3.12）。Spring Security のフィルターの連鎖の中、認証（アクセストークンの検証）と認可の後に置く
+ * 要求の本文の大きさを確かめる。Spring Security のフィルターの連鎖の中、認証（アクセストークンの検証）と認可の後に置く
  * （Intent 260923-dsl-schema-loader の U4 の NFR 設計の決定 A。本文を読むのは、ログインしていてその道を使える人の要求だけになる）。
  *
  * <p>{@code Content-Length} が上限を超えれば、本文を読まずに 413 を返す。{@code Content-Length} が無い送り方（分割の送信）では、
@@ -65,24 +65,12 @@ public class RequestSizeLimitFilter extends OncePerRequestFilter {
 
     private final ErrorResponseWriter errorResponseWriter;
 
-    /**
-     * 道ごとの決まりの無い本文の大きさの確認を作る。
-     *
-     * @param maxBytes 本文の大きさの上限（バイト）
-     * @param errorResponseWriter フィルターの段階のエラー応答の書き方
-     */
+    /** 道ごとの決まりの無い本文の大きさの確認を作る。 */
     public RequestSizeLimitFilter(long maxBytes, ErrorResponseWriter errorResponseWriter) {
         this(maxBytes, List.of(), List.of(), errorResponseWriter);
     }
 
-    /**
-     * 本文の大きさの確認を作る。
-     *
-     * @param maxBytes 既定の本文の大きさの上限（バイト）
-     * @param routes 道ごとの上限と code（先に当たったものを使う）
-     * @param listeners 断ったことの受け取り
-     * @param errorResponseWriter フィルターの段階のエラー応答の書き方
-     */
+    /** 本文の大きさの確認を作る。 */
     public RequestSizeLimitFilter(
             long maxBytes,
             List<RequestBodyLimitRoute> routes,
@@ -168,12 +156,7 @@ public class RequestSizeLimitFilter extends OncePerRequestFilter {
         errorResponseWriter.write(request, response, limit.problemType());
     }
 
-    /**
-     * 要求の URI からコンテキストパスを除いた、アプリの中のパスを返す。
-     *
-     * @param request 要求
-     * @return アプリの中のパス
-     */
+    /** 要求の URI からコンテキストパスを除いた、アプリの中のパスを返す。 */
     static String relativePath(HttpServletRequest request) {
         String uri = request.getRequestURI();
         String contextPath = request.getContextPath();

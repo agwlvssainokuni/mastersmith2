@@ -21,7 +21,7 @@ import java.net.http.HttpResponse;
 import java.util.Map;
 
 /**
- * グループの管理の API の要求を組み立てる手伝い（Intent 261004-role-menu の U3）。ID は文字列でも受け、整数でない値の確かめにも使う。
+ * グループの管理の API の要求を組み立てる手伝い。ID は文字列でも受け、整数でない値の確かめにも使う。
  * どの方法もスレッドから同時に呼んでよい。
  */
 public final class GroupApi {
@@ -31,46 +31,22 @@ public final class GroupApi {
 
     private final HttpTestClient client;
 
-    /**
-     * 作る。
-     *
-     * @param port アプリのポート
-     */
+    /** 作る。 */
     public GroupApi(int port) {
         this.client = new HttpTestClient(port);
     }
 
-    /**
-     * 一覧を読む。
-     *
-     * @param token アクセストークン（無ければ null）
-     * @param query 問い合わせ（{@code ?page=2} など。無ければ空）
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** 一覧を読む。 */
     public HttpResponse<String> list(String token, String query, String... headers) {
         return client.send(builder(PATH + query, token, headers).GET().build());
     }
 
-    /**
-     * 名前でグループを作る。
-     *
-     * @param token アクセストークン
-     * @param name 名前
-     * @return 応答
-     */
+    /** 名前でグループを作る。 */
     public HttpResponse<String> create(String token, String name) {
         return createJson(token, HttpTestClient.toJson(Map.of("name", name)));
     }
 
-    /**
-     * 本文の JSON でグループを作る。
-     *
-     * @param token アクセストークン
-     * @param body 本文の JSON
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** 本文の JSON でグループを作る。 */
     public HttpResponse<String> createJson(String token, String body, String... headers) {
         return client.send(builder(PATH, token, headers)
                 .header("Content-Type", "application/json")
@@ -78,37 +54,17 @@ public final class GroupApi {
                 .build());
     }
 
-    /**
-     * 詳細を読む。
-     *
-     * @param token アクセストークン
-     * @param groupId グループの ID
-     * @return 応答
-     */
+    /** 詳細を読む。 */
     public HttpResponse<String> detail(String token, Object groupId) {
         return client.send(builder(PATH + "/" + groupId, token).GET().build());
     }
 
-    /**
-     * 名前を変える。
-     *
-     * @param token アクセストークン
-     * @param groupId グループの ID
-     * @param name 名前
-     * @return 応答
-     */
+    /** 名前を変える。 */
     public HttpResponse<String> rename(String token, Object groupId, String name) {
         return renameJson(token, groupId, HttpTestClient.toJson(Map.of("name", name)));
     }
 
-    /**
-     * 本文の JSON で名前を変える。
-     *
-     * @param token アクセストークン
-     * @param groupId グループの ID
-     * @param body 本文の JSON
-     * @return 応答
-     */
+    /** 本文の JSON で名前を変える。 */
     public HttpResponse<String> renameJson(String token, Object groupId, String body) {
         return client.send(builder(PATH + "/" + groupId, token)
                 .header("Content-Type", "application/json")
@@ -116,37 +72,17 @@ public final class GroupApi {
                 .build());
     }
 
-    /**
-     * グループを消す。
-     *
-     * @param token アクセストークン
-     * @param groupId グループの ID
-     * @return 応答
-     */
+    /** グループを消す。 */
     public HttpResponse<String> delete(String token, Object groupId) {
         return client.send(builder(PATH + "/" + groupId, token).DELETE().build());
     }
 
-    /**
-     * メンバーを足す。
-     *
-     * @param token アクセストークン
-     * @param groupId グループの ID
-     * @param userId 利用者 ID
-     * @return 応答
-     */
+    /** メンバーを足す。 */
     public HttpResponse<String> addMember(String token, Object groupId, long userId) {
         return addMemberJson(token, groupId, HttpTestClient.toJson(Map.of("userId", userId)));
     }
 
-    /**
-     * 本文の JSON でメンバーを足す。
-     *
-     * @param token アクセストークン
-     * @param groupId グループの ID
-     * @param body 本文の JSON
-     * @return 応答
-     */
+    /** 本文の JSON でメンバーを足す。 */
     public HttpResponse<String> addMemberJson(String token, Object groupId, String body) {
         return client.send(builder(PATH + "/" + groupId + "/members", token)
                 .header("Content-Type", "application/json")
@@ -154,14 +90,7 @@ public final class GroupApi {
                 .build());
     }
 
-    /**
-     * メンバーを外す。
-     *
-     * @param token アクセストークン
-     * @param groupId グループの ID
-     * @param userId 利用者 ID
-     * @return 応答
-     */
+    /** メンバーを外す。 */
     public HttpResponse<String> removeMember(String token, Object groupId, Object userId) {
         return client.send(builder(PATH + "/" + groupId + "/members/" + userId, token)
                 .DELETE()

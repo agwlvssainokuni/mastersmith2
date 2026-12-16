@@ -33,7 +33,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 /**
- * 一意の判定の大文字と小文字の扱い（BR2.2）。期待は、H2 と PostgreSQL の両方で実測した表（{@code code-summary.md} の Step 2 の 3）:
+ * 一意の判定の大文字と小文字の扱い。期待は、H2 と PostgreSQL の両方で実測した表（{@code code-summary.md} の Step 2 の 3）:
  * 大文字と小文字だけが違うロール・グループの名前は、後の作成が 409 の重なり。メールアドレスは小文字にそろえて照らす（ログインは大文字の
  * メールアドレスでも 200）。同じ名前の2回目と、大文字にした登録済みのメールアドレスの招待の 409 は {@link PgViolationClassificationIT}
  * が確かめる。

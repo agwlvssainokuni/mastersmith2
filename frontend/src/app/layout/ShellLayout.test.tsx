@@ -92,7 +92,7 @@ function renderPlainShell(
   })
 }
 
-// 利用者のメニューに道の項目を持つ登録（U7）
+// 利用者のメニューに道の項目を持つ登録
 function pathRegistrations(logout: () => void): FeatureRegistration[] {
   return [
     {
@@ -122,7 +122,7 @@ async function openMenu(logout: () => void = vi.fn()) {
   return user
 }
 
-// 業務のメニュー（Intent 261004-role-menu U7）
+// 業務のメニュー
 const LONG = (prefix: string) => `${prefix}${'長'.repeat(40 - prefix.length)}`
 
 /** 5 段の入れ子（末端が T1）と、記号を含む名前の T2 */

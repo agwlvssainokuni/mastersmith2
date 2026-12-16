@@ -28,7 +28,7 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 
 /**
- * 401 の入口の処理（BR4.4、NFR10.5、計画の D2）。U1 の {@link ErrorResponseWriter} で 401 / {@code AUTHENTICATION_REQUIRED}
+ * 401 の入口の処理。U1 の {@link ErrorResponseWriter} で 401 / {@code AUTHENTICATION_REQUIRED}
  * を書き、区分（{@link TokenAuthenticationException} ならその区分、そうでなければ {@code TOKEN_MISSING}）を DEBUG で出す。トーク
  * ンの値は出さない。access の決まり（order 210、{@code AdminSecurityContributor}）が入口の処理を置き換え、応答の書き出しは
  * この処理に任せる。
@@ -43,11 +43,7 @@ public class TokenAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     private final ErrorResponseWriter errorResponseWriter;
 
-    /**
-     * 作る。
-     *
-     * @param errorResponseWriter フィルターの段階のエラー応答の書き方
-     */
+    /** 作る。 */
     public TokenAuthenticationEntryPoint(ErrorResponseWriter errorResponseWriter) {
         this.errorResponseWriter = errorResponseWriter;
     }

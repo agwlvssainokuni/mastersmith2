@@ -57,7 +57,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InOrder;
 
 /**
- * 読み取りの口の単体テスト（BR1.6・BR1.8・BR1.9、NFR1.1・NFR1.2、NFR4.4）。
+ * 読み取りの口の単体テスト。
  *
  * <p>JDBC の接続・問い合わせは Mockito で差し替え、打ち切り・接続の失敗・途中の失敗を作る。照合の全体の上限は作らない
  * （NFR 設計の承認の場の決定 B）ため、待ちの上限は問い合わせ1回ごとに当たり、回を重ねても減らないことを、差し替えた

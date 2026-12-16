@@ -18,20 +18,10 @@ package cherry.mastersmith.businessdata.web;
 import cherry.mastersmith.dsl.domain.DisplayName;
 import cherry.mastersmith.dsl.domain.OptionItem;
 
-/**
- * 選択肢1つ（契約 C2 の {@code Option}）。
- *
- * @param value 値
- * @param label 表示名
- */
+/** 選択肢1つ（契約 C2 の {@code Option}）。 */
 public record OptionResponse(String value, DisplayName label) {
 
-    /**
-     * DSL の選択肢から作る。
-     *
-     * @param item 選択肢
-     * @return 応答の選択肢
-     */
+    /** DSL の選択肢から作る。 */
     static OptionResponse from(OptionItem item) {
         return new OptionResponse(item.value(), item.label());
     }

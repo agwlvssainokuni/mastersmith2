@@ -56,11 +56,7 @@ const READ_CODE_KINDS: Readonly<Record<string, ReadProblemKind>> = {
   MALFORMED_REQUEST: 'bad-request',
 }
 
-/**
- * 読み取りの失敗の種類を決める。
- *
- * @param problem 業務データの誤り（通信の失敗は undefined）
- */
+/** 読み取りの失敗の種類を決める。 */
 export function readProblemKind(problem: BusinessProblem | undefined): ReadProblemKind {
   if (problem === undefined) {
     return 'network'
@@ -138,11 +134,7 @@ export function fieldErrorMessageKey(reason: string): string {
   return `tables.error.${known ? reason : 'INVALID_VALUE'}`
 }
 
-/**
- * 作成の必須の入力不可の参照の項目の文の鍵（D13。理由ごと）。
- *
- * @param reason 入力不可の理由
- */
+/** 作成の必須の入力不可の参照の項目の文の鍵（D13。理由ごと）。 */
 export function requiredBlockedMessageKey(reason: 'permission' | 'too-many'): string {
   return reason === 'too-many'
     ? 'tables.reference.requiredBlocked.tooMany'
@@ -150,14 +142,9 @@ export function requiredBlockedMessageKey(reason: 'permission' | 'too-many'): st
 }
 
 /**
- * 保存の項目の誤りの文の鍵（Intent 261029-reference-lookup-cleanup の U3、D31・D32）。入力不可の参照の項目
+ * 保存の項目の誤りの文の鍵。入力不可の参照の項目
  * （その用途で入力できるカラムで、定義の状態が NO_PERMISSION・TOO_MANY）の REQUIRED・NOT_EDITABLE_NOT_NULL は D13 の
  * 理由ごとの文、ほかは既存の文（REFERENCE_NOT_FOUND は差し替えた既存の鍵）。用途で入力できないカラムは既存の文のまま。
- *
- * @param column カラムの定義
- * @param reason 項目の誤りの理由
- * @param mode 作成か更新か
- * @param truncated 更新で先頭だけを受けたカラム
  */
 export function referenceErrorKey(
   column: ColumnDefinition,
@@ -186,12 +173,7 @@ function knownFields(definition: TableDefinition): Set<string> {
   ])
 }
 
-/**
- * 定義を読み直す（F6）べき誤りか。
- *
- * @param problem 業務データの誤り
- * @param definition 今の定義
- */
+/** 定義を読み直す（F6）べき誤りか。 */
 export function needsDefinitionReload(
   problem: BusinessProblem | undefined,
   definition: TableDefinition,
@@ -242,11 +224,7 @@ const WRITE_CODE_KINDS: Readonly<Record<string, WriteProblemKind>> = {
   PAYLOAD_TOO_LARGE: 'payload-too-large',
 }
 
-/**
- * 書き込みの失敗（writeOutcome で「保存されていない」に分けたもの）の種類を決める。
- *
- * @param problem 業務データの誤り（code は NOT_SAVED_CODES のどれか）
- */
+/** 書き込みの失敗（writeOutcome で「保存されていない」に分けたもの）の種類を決める。 */
 export function writeProblemKind(problem: BusinessProblem): WriteProblemKind {
   if (problem.code !== undefined && Object.hasOwn(WRITE_CODE_KINDS, problem.code)) {
     return WRITE_CODE_KINDS[problem.code]
@@ -261,9 +239,6 @@ export type WriteMessageOperation = 'save' | 'delete'
 /**
  * 書き込みの失敗の文言の鍵（フォームの上・削除の Modal の中に出す文）。
  * validation・definition-changed は項目ごとの文と F6 で扱い、フォームの上の文は補いに使う。
- *
- * @param kind 書き込みの失敗の種類
- * @param operation 保存（作成・更新）か削除か
  */
 export function writeProblemMessageKey(
   kind: WriteProblemKind,

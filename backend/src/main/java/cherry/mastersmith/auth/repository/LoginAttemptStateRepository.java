@@ -32,7 +32,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 /**
- * ロックの状態の DB アクセス（BR2.7、BR3.8、NFR1.5、NFR9.1）。呼び出し側（業務処理）のトランザクションの中で使う。
+ * ロックの状態の DB アクセス。呼び出し側（業務処理）のトランザクションの中で使う。
  *
  * <p>読み取りは行の排他つき（{@code SELECT ... FOR UPDATE}）で、待ちの上限は 3 秒。書き込みは JPA の変更の検出に頼らず、
  * 明示の更新の問い合わせを1回行う（値が変わらない場合も1回）。存在しないメールアドレスの試みは、ダミーの行のうちほかの試みが
@@ -63,11 +63,7 @@ public class LoginAttemptStateRepository {
 
     private final EntityManager entityManager;
 
-    /**
-     * DB アクセスを作る。
-     *
-     * @param entityManager JPA のエンティティの管理
-     */
+    /** DB アクセスを作る。 */
     public LoginAttemptStateRepository(EntityManager entityManager) {
         this.entityManager = entityManager;
     }
@@ -78,8 +74,6 @@ public class LoginAttemptStateRepository {
      * <p>排他を取れなかった（待ちの上限切れ・行き詰まり）ときは、WARN（排他の種類とクラスの名前）を出してから、値を含まない
      * {@link RowLockUnavailableException} を投げる（想定外の誤り）。排他の失敗でない例外はそのまま投げる。
      *
-     * @param subjectId 利用者ID
-     * @return 状態（行が無ければ空）
      * @throws RowLockUnavailableException 排他を取れなかったとき
      */
     public Optional<LoginAttemptState> lockForUpdate(long subjectId) {
@@ -93,9 +87,6 @@ public class LoginAttemptStateRepository {
     /**
      * 利用者の行を排他つきで読み、排他を取れなかった（待ちの上限切れ・行き詰まり）ときは例外ではなく結果（Busy）で返す（Intent
      * 260930-user-admin の U3、失敗回数を戻す操作の1段目）。問い合わせと判定は {@link #lockForUpdate(long)} と同じ。
-     *
-     * @param subjectId 利用者ID
-     * @return 取れたら状態（行が無ければ空）、取れなければ Busy
      */
     public RowLockAttempt<Optional<LoginAttemptState>> tryLockForUpdate(long subjectId) {
         try {
@@ -118,8 +109,6 @@ public class LoginAttemptStateRepository {
     /**
      * ダミーの行のうち、ほかの試みが排他を持っていない行を1つ、待たずに排他つきで読む。すべて排他を持たれていれば、乱数で
      * 選んだ行を待ちの上限つきで読む。
-     *
-     * @return ダミーの行の状態
      */
     public LoginAttemptState lockDummyForUpdate() {
         List<LoginAttemptState> free = entityManager
@@ -141,9 +130,6 @@ public class LoginAttemptStateRepository {
      * 指定した利用者の行を、排他なしの1回の問い合わせで読む（Intent 260930-user-admin の U3、利用者の一覧のロックの判定。BR1.7）。
      *
      * <p>呼び出し元は正の利用者 ID だけを渡す（ダミーの行を読まない）。行の無い利用者は結果に含まれない。
-     *
-     * @param subjectIds 利用者 ID（空なら問い合わせない）
-     * @return 行（順は決めない）
      */
     public List<LoginAttemptState> findBySubjectIds(Collection<Long> subjectIds) {
         if (subjectIds.isEmpty()) {
@@ -155,11 +141,7 @@ public class LoginAttemptStateRepository {
                 .getResultList();
     }
 
-    /**
-     * 利用者の行が無ければ、失敗回数 0 の行を作る（既にあれば何もしない）。
-     *
-     * @param subjectId 利用者ID
-     */
+    /** 利用者の行が無ければ、失敗回数 0 の行を作る（既にあれば何もしない）。 */
     public void createIfAbsent(long subjectId) {
         entityManager
                 .createNativeQuery("MERGE INTO login_attempt_states t USING (VALUES (CAST(?1 AS BIGINT))) s(id)"
@@ -170,14 +152,7 @@ public class LoginAttemptStateRepository {
                 .executeUpdate();
     }
 
-    /**
-     * 状態を明示の更新の問い合わせ1回で書き込む（値が変わらない場合も1回行う）。
-     *
-     * @param subjectId 利用者ID、またはダミーの行の ID
-     * @param consecutiveFailures 連続失敗回数
-     * @param lockedUntil ロックの解除時刻（無ければ null）
-     * @return 更新した行の数
-     */
+    /** 状態を明示の更新の問い合わせ1回で書き込む（値が変わらない場合も1回行う）。 */
     public int update(long subjectId, int consecutiveFailures, Instant lockedUntil) {
         int updated = entityManager
                 .createQuery("update LoginAttemptState s set s.consecutiveFailures = :failures,"

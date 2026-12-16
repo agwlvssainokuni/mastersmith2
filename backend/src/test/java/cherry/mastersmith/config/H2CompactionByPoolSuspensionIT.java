@@ -69,7 +69,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 内部DB（組み込みの H2）のファイルが動いている間に伸び続ける不具合の再現と、HikariCP の標準の MBean の操作だけで
- * アプリを止めずに詰め直せることの確かめ（Intent 260925-storage-memory-fixes の FR1.1・FR1.2・FR1.4・FR1.5・FR1.8・FR1.11）。
+ * アプリを止めずに詰め直せることの確かめ。
  *
  * <p>H2 は接続が1本でも開いている間は消した行の場所を詰め直さず、DSL の投入と適用を重ねるたびにファイルが伸びる。
  * 運用の道具（{@code docker/hikari-pool.sh} の compact）と同じ順に、プールの MBean で一時停止 → 接続の破棄 → 0 本を待つ →
@@ -133,7 +133,7 @@ class H2CompactionByPoolSuspensionIT {
      * 接続の数が決めた数になるまで（0 本になるまで など）と、一時停止の待ちに入るまでの待ちの上限。
      *
      * <p>運用の道具（{@code docker/hikari-pool.sh} の {@code --zero-wait}）の既定は 10 秒で、道具の既定は変えない。テストの上限だけを
-     * 30 秒にするのは、CI（GitHub Actions）で 10 秒の待ちが時間切れになって失敗したため（Intent 260928-quality-followup の FR3.1）。
+     * 30 秒にするのは、CI（GitHub Actions）で 10 秒の待ちが時間切れになって失敗したため。
      * 原因は確かめておらず（要件の F1: B）、上限を延ばしたうえで、時間切れのときにプールの接続の数を失敗の知らせに入れる
      * （{@link #awaitPool}。FR3.3）。4 か所の待ちはどれも CI の速さに左右される同じ種類の待ちのため、すべてこの値を使う。
      */
@@ -220,7 +220,7 @@ class H2CompactionByPoolSuspensionIT {
         // 再現: 接続が開いている間は、消した本文の場所が残り、詰め直しの上限を大きく超える。
         assertThat(grown).as("伸びた大きさ %d", grown).isGreaterThan(COMPACTED_LIMIT_BYTES * 2);
 
-        // 操作しなければ縮まない（FR1.2）。書き出しを確定させても変わらない。
+        // 操作しなければ縮まない。書き出しを確定させても変わらない。
         jdbc.execute("CHECKPOINT SYNC");
         assertThat(Files.size(dbFile)).isGreaterThanOrEqualTo(grown);
 
@@ -241,7 +241,7 @@ class H2CompactionByPoolSuspensionIT {
                 .log("詰め直しの前と後の大きさ");
         assertThat(compacted).isLessThanOrEqualTo(COMPACTED_LIMIT_BYTES);
 
-        // 再開の後に使え、本文が壊れていない（FR1.8）。
+        // 再開の後に使え、本文が壊れていない。
         List<String> readHashes = readAllBodiesVerifyingHashes();
         assertThat(readHashes).containsExactlyInAnyOrderElementsOf(storedHashes);
     }
@@ -308,7 +308,7 @@ class H2CompactionByPoolSuspensionIT {
      *
      * <p>時間切れのときは、プールの全体・使用中・空きの接続の数と、接続を待っているスレッドの数を ERROR のログに出し、同じ値を
      * 文言に入れた {@link AssertionError}（元の例外を原因に付ける）を投げ直す。CI では試験の標準出力が見えないため、失敗の知らせ
-     * そのものにも値を入れる（FR3.3）。出すのは数だけで、接続先・利用者・SQL・スレッドの名前は出さない（NFR5）。
+     * そのものにも値を入れる。出すのは数だけで、接続先・利用者・SQL・スレッドの名前は出さない。
      */
     private static void awaitPool(String expectation, Callable<Boolean> condition) {
         try {

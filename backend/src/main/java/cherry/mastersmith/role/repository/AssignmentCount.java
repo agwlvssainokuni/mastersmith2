@@ -15,10 +15,5 @@
  */
 package cherry.mastersmith.role.repository;
 
-/**
- * 割り当ての数の集計の1行（キーはロールの ID かグループの ID。BR3.4・BR10.2）。
- *
- * @param id 集計のキーの ID
- * @param count 割り当ての数
- */
+/** 割り当ての数の集計の1行（キーはロールの ID かグループの ID。BR3.4・BR10.2）。 */
 public record AssignmentCount(long id, long count) {}

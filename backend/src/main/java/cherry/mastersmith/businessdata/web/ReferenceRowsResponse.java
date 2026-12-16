@@ -21,23 +21,14 @@ import java.util.List;
 
 /**
  * 参照先の検索とラベルの1件読みの応答（Intent 261029-reference-lookup-cleanup の U1、契約 C2 の {@code ReferenceRows}）。ラベルの1件読み
- * では {@code rows} がちょうど1件、{@code page} は null、{@code hasNext} は false（functional-spec.md 2節）。
- *
- * @param rows 行
- * @param page 検索のページの番号（ラベルの1件読みでは null）
- * @param hasNext 次のページがあるか
+ * では {@code rows} がちょうど1件、{@code page} は null、{@code hasNext} は false。
  */
 public record ReferenceRowsResponse(
         List<ReferenceRowResponse> rows,
         @JsonInclude(JsonInclude.Include.ALWAYS) Long page,
         boolean hasNext) {
 
-    /**
-     * 結果から作る。
-     *
-     * @param rows 結果
-     * @return 応答
-     */
+    /** 結果から作る。 */
     static ReferenceRowsResponse from(ReferenceRows rows) {
         return new ReferenceRowsResponse(
                 rows.rows().stream().map(ReferenceRowResponse::from).toList(), rows.page(), rows.hasNext());

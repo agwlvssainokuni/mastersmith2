@@ -25,11 +25,7 @@ public class InvitationTokenIssuer {
 
     private final SecureRandom random = new SecureRandom();
 
-    /**
-     * 新しいトークンを作る。
-     *
-     * @return 新しいトークン（文字列にすると伏せる）
-     */
+    /** 新しいトークンを作る。 */
     public InvitationToken issue() {
         return InvitationToken.generate(random);
     }

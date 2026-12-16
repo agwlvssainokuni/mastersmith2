@@ -17,12 +17,7 @@ package cherry.mastersmith.auth.domain;
 
 import java.time.Instant;
 
-/**
- * ロックの判定の入力と出力の状態。
- *
- * @param consecutiveFailures 連続失敗回数
- * @param lockedUntil ロックの解除時刻（ロックしていなければ null）
- */
+/** ロックの判定の入力と出力の状態。 */
 public record LockState(int consecutiveFailures, Instant lockedUntil) {
 
     /** 失敗回数 0・ロックなしの状態。 */

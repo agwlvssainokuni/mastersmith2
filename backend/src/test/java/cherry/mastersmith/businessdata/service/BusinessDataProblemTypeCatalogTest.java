@@ -25,7 +25,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 業務データの問題の種類（BR1.9）の単体テスト。
+ * 業務データの問題の種類の単体テスト。
  *
  * <p>日英の文言（解決の手順を持たないのは {@code BUSINESS_ROW_OPERATION_NOT_ALLOWED} だけ）・一覧が定義をそのまま返すこと・共通の code を
  * 重ねて定義しないこと（ほかの一覧と code・slug が重ならないこと）は、機能をまたぐ表 {@code ProblemTypeCatalogsTest}（ルートのパッケージ）
@@ -38,7 +38,7 @@ class BusinessDataProblemTypeCatalogTest {
     @Test
     @DisplayName("the catalog has the eight read codes and the five write codes with one status each")
     void codesAndStatuses() {
-        // Intent 261029-reference-lookup-cleanup の U1 は新しい code を作らず、参照先の失敗を既存の code に写す（BR1.5・BR1.6、T-C3、NFR6.1）。
+        // Intent 261029-reference-lookup-cleanup の U1 は新しい code を作らず、参照先の失敗を既存の code に写す。
         Map<String, Integer> statuses =
                 types.stream().collect(Collectors.toMap(ProblemType::code, ProblemType::status));
 
@@ -52,7 +52,7 @@ class BusinessDataProblemTypeCatalogTest {
                         Map.entry("BUSINESS_TARGET_DB_MISMATCH", 409),
                         Map.entry("BUSINESS_TARGET_DB_UNAVAILABLE", 503),
                         Map.entry("BUSINESS_TARGET_DB_TIMEOUT", 503),
-                        // U2（Intent 261016-business-data-views の B4、BR1.9）が足した書き込みの code（どれも 409）
+                        // U2が足した書き込みの code（どれも 409）
                         Map.entry("BUSINESS_DEFINITION_CHANGED", 409),
                         Map.entry("BUSINESS_WRITE_NOT_CONFIGURED", 409),
                         Map.entry("BUSINESS_DUPLICATE_VALUE", 409),

@@ -25,7 +25,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * U8（インスタンスの見た目の設定）の境界の構造の検査（NFR5.1、reliability-design.md の 3.1節）。
+ * U8（インスタンスの見た目の設定）の境界の構造の検査。
  *
  * <p>{@code appearance} は内部DB に触れず、{@code common} の外のほかの機能と依存し合わない。既存の {@code ArchitectureTest} と
  * ほかの機能の境界テストは変えない。

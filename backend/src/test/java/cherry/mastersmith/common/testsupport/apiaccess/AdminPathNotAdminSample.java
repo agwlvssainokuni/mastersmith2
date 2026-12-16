@@ -32,22 +32,14 @@ import org.springframework.web.bind.annotation.RestController;
 @ConditionalOnBooleanProperty("mastersmith.test-fixture.api-access-samples")
 public class AdminPathNotAdminSample {
 
-    /**
-     * {@code /api/admin/x} の AUTHENTICATED の口。
-     *
-     * @return 文字
-     */
+    /** {@code /api/admin/x} の AUTHENTICATED の口。 */
     @ApiAccess(ApiAccessLevel.AUTHENTICATED)
     @GetMapping("/x")
     public String authenticatedOnAdminPath() {
         return "sample";
     }
 
-    /**
-     * {@code /api/admin/y} の PUBLIC の口。
-     *
-     * @return 文字
-     */
+    /** {@code /api/admin/y} の PUBLIC の口。 */
     @ApiAccess(ApiAccessLevel.PUBLIC)
     @GetMapping("/y")
     public String publicOnAdminPath() {

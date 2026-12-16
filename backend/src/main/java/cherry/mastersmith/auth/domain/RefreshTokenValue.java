@@ -17,11 +17,7 @@ package cherry.mastersmith.auth.domain;
 
 import java.util.Objects;
 
-/**
- * リフレッシュトークンの値（平文）を包む型。値は Cookie で渡す直前と、受け取った直後にハッシュにするまでだけ持つ。
- *
- * @param value トークンの値
- */
+/** リフレッシュトークンの値（平文）を包む型。値は Cookie で渡す直前と、受け取った直後にハッシュにするまでだけ持つ。 */
 public record RefreshTokenValue(String value) {
 
     /** 値が null でないことを確かめる。 */

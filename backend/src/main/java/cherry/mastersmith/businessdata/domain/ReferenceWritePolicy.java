@@ -27,7 +27,6 @@ import java.util.Objects;
  *   <li>更新前と本文の値が同じか（BR2.5。U1 の {@link ReferencePolicy#sameReferenceValue} を使い回す）
  *   <li>作成の必須の参照項目の状態と本文から、どうするかを決める（BR3.2〜BR3.5、functional-spec.md 4.3節）
  *   <li>確かめ・状態の結果の写しと、⑩ の結果のまとめ（失敗 → 行が無い → 400 → 409 → 進む。BR1.3）と、既存の拒否への写し
- *       （BR1.4・BR4.4）
  * </ul>
  */
 public final class ReferenceWritePolicy {
@@ -49,24 +48,14 @@ public final class ReferenceWritePolicy {
     }
 
     /**
-     * 更新前の値と本文の値が同じか（BR2.5）。更新前の値が読めない・切られた（{@code null}）とき、どちらかが NULL のときは「違う」
+     * 更新前の値と本文の値が同じか。更新前の値が読めない・切られた（{@code null}）とき、どちらかが NULL のときは「違う」
      * （安全側）。
-     *
-     * @param previous 更新前の値（読めなければ null）
-     * @param body 本文の型つきの値
-     * @return 同じなら true（確かめない）
      */
     public static boolean unchanged(BoundValue previous, BoundValue body) {
         return ReferencePolicy.sameReferenceValue(previous, body);
     }
 
-    /**
-     * 作成の必須の参照項目について、状態と本文から決める（BR3.3〜BR3.5）。
-     *
-     * @param state 状態と本文の状態
-     * @param held ⑨ で保留した誤りがあるなら true
-     * @return 決めたこと
-     */
+    /** 作成の必須の参照項目について、状態と本文から決める（BR3.3〜BR3.5）。 */
     public static RequiredDecision decide(RequiredReferenceState state, boolean held) {
         Objects.requireNonNull(state, "state は必須です");
         boolean value = state.bodyState() == RequiredReferenceState.BodyState.VALUE;
@@ -82,13 +71,7 @@ public final class ReferenceWritePolicy {
         };
     }
 
-    /**
-     * 確かめの結果を ⑩ の部分の結果に写す（BR4.4）。
-     *
-     * @param column 参照元のカラムの名前
-     * @param result {@code check} の結果
-     * @return 進む・拒否（{@code REFERENCE_NOT_FOUND}）・失敗
-     */
+    /** 確かめの結果を ⑩ の部分の結果に写す（BR4.4）。 */
     public static ReferenceStepOutcome ofCheck(String column, ReferenceCheckResult result) {
         Objects.requireNonNull(column, "column は必須です");
         Objects.requireNonNull(result, "result は必須です");
@@ -104,10 +87,6 @@ public final class ReferenceWritePolicy {
     /**
      * 決めたことを ⑩ の部分の結果に写す（{@link RequiredDecision#CHECK} は確かめの後で決まるため写さない）。
      *
-     * @param column 参照元のカラムの名前
-     * @param decision 決めたこと（{@code CHECK} 以外）
-     * @param heldErrors そのカラムの保留した誤り（{@code RETURN_HELD} のとき1つ以上）
-     * @return 部分の結果
      * @throws IllegalArgumentException {@code CHECK} を渡したとき
      */
     public static ReferenceStepOutcome ofDecision(
@@ -126,8 +105,6 @@ public final class ReferenceWritePolicy {
     /**
      * 必須の参照項目の件数の状態を参照先の状態に写す（BR3.2。{@code Failed} は呼ぶ側が先に扱う）。
      *
-     * @param state {@code countState} の結果（{@code Failed} 以外）
-     * @return 状態
      * @throws IllegalArgumentException {@code Failed} を渡したとき
      */
     public static ReferenceStatus statusOf(ReferenceCountState state) {
@@ -141,11 +118,8 @@ public final class ReferenceWritePolicy {
     }
 
     /**
-     * ⑩ の部分の結果をまとめる（BR1.3）。失敗 → 行が無い → 400（保留した誤りを並べた順に）→ 409（拒否をすべて並べた順に）→ 進む。
+     * ⑩ の部分の結果をまとめる。失敗 → 行が無い → 400（保留した誤りを並べた順に）→ 409（拒否をすべて並べた順に）→ 進む。
      * 失敗・行が無いが2つ以上あれば最初のもの。
-     *
-     * @param partials 部分の結果（並びは DSL の並び）
-     * @return まとめた結果
      */
     public static ReferenceStepOutcome combine(List<ReferenceStepOutcome> partials) {
         Objects.requireNonNull(partials, "partials は必須です");
@@ -180,8 +154,6 @@ public final class ReferenceWritePolicy {
     /**
      * ⑩ の結果を既存の拒否に写す（BR1.4・BR4.4。新しい code を作らない）。理由の写しは既定の枝を置かずに尽くす。
      *
-     * @param outcome ⑩ の結果（{@code Proceed} 以外）
-     * @return 拒否
      * @throws IllegalArgumentException {@code Proceed} を渡したとき
      */
     public static WriteRejection rejectionOf(ReferenceStepOutcome outcome) {
@@ -196,12 +168,7 @@ public final class ReferenceWritePolicy {
         };
     }
 
-    /**
-     * 失敗の理由を既存の拒否に写す（BR1.4。TIMEOUT → 503、UNAVAILABLE → 503、MISMATCH → 409）。
-     *
-     * @param reason 理由
-     * @return 拒否
-     */
+    /** 失敗の理由を既存の拒否に写す（BR1.4。TIMEOUT → 503、UNAVAILABLE → 503、MISMATCH → 409）。 */
     public static WriteRejection rejectionOf(ReferenceFailureReason reason) {
         Objects.requireNonNull(reason, "reason は必須です");
         return switch (reason) {
@@ -211,12 +178,7 @@ public final class ReferenceWritePolicy {
         };
     }
 
-    /**
-     * ⑩ の結果の項目の誤り（400・409 のときだけ。ほかは空）。
-     *
-     * @param outcome ⑩ の結果
-     * @return 項目の誤り
-     */
+    /** ⑩ の結果の項目の誤り（400・409 のときだけ。ほかは空）。 */
     public static List<BusinessDataFieldError> fieldErrorsOf(ReferenceStepOutcome outcome) {
         Objects.requireNonNull(outcome, "outcome は必須です");
         return switch (outcome) {

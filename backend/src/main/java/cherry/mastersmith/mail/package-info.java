@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 /**
- * メールの描画と送信（U1、契約 C1）。テンプレートを描いて HTML のメールを作り、SMTP で1回だけ送る共通の部品。
+ * メールの描画と送信。テンプレートを描いて HTML のメールを作り、SMTP で1回だけ送る共通の部品。
  *
  * <p>外から使えるのは {@code mail.service}（{@code MailSender}）と {@code mail.domain}（値の型）だけ。設定の点検は
  * {@code mail.config}、テンプレートの一覧・準備・描画は {@code mail.template}、メールの組み立てと送信は {@code mail.transport} に
- * 置く（MailBoundaryArchitectureTest で守る）。内部DB に触れず、トランザクションを持たない（BR5.4）。
+ * 置く（MailBoundaryArchitectureTest で守る）。内部DB に触れず、トランザクションを持たない。
  */
 package cherry.mastersmith.mail;

@@ -45,11 +45,7 @@ public final class ConnectionCountingDataSource extends ConnectionTrackingDataSo
 
     private final ThreadLocal<String> measure = new ThreadLocal<>();
 
-    /**
-     * 包む。
-     *
-     * @param target 本物の接続を貸す部品
-     */
+    /** 包む。 */
     public ConnectionCountingDataSource(DataSource target) {
         super(target);
     }
@@ -61,11 +57,7 @@ public final class ConnectionCountingDataSource extends ConnectionTrackingDataSo
         startByMeasure.clear();
     }
 
-    /**
-     * 今のスレッドで測る要求を始める（印を置く）。
-     *
-     * @param measureId 印
-     */
+    /** 今のスレッドで測る要求を始める（印を置く）。 */
     public void begin(String measureId) {
         measure.set(measureId);
         startByMeasure.put(measureId, inUse(Thread.currentThread().threadId()));
@@ -77,22 +69,12 @@ public final class ConnectionCountingDataSource extends ConnectionTrackingDataSo
         measure.remove();
     }
 
-    /**
-     * 印の要求の処理中に同時に借りた数の最大を返す。
-     *
-     * @param measureId 印
-     * @return 最大（印の要求が来ていなければ空）
-     */
+    /** 印の要求の処理中に同時に借りた数の最大を返す。 */
     public Optional<Integer> peak(String measureId) {
         return Optional.ofNullable(peakByMeasure.get(measureId));
     }
 
-    /**
-     * 印の要求の始まりに、そのスレッドが借りていた数を返す。
-     *
-     * @param measureId 印
-     * @return 借りていた数（印の要求が来ていなければ空）
-     */
+    /** 印の要求の始まりに、そのスレッドが借りていた数を返す。 */
     public Optional<Integer> startInUse(String measureId) {
         return Optional.ofNullable(startByMeasure.get(measureId));
     }

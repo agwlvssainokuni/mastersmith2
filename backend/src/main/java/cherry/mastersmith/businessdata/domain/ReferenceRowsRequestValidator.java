@@ -39,17 +39,7 @@ public final class ReferenceRowsRequestValidator {
 
     private ReferenceRowsRequestValidator() {}
 
-    /**
-     * 本文の形を確かめる。
-     *
-     * @param schema 参照元のスキーマ
-     * @param table 参照元のテーブル
-     * @param column 参照元のカラム
-     * @param conditions 検索の条件（本文に無ければ null。要素の null を含みうる）
-     * @param page ページの番号（本文に無ければ null）
-     * @param value ラベルを引く値（本文に無ければ null）
-     * @return 形の正しい要求（誤りなら空）
-     */
+    /** 本文の形を確かめる。 */
     public static Optional<ReferenceRowsQuery> validate(
             String schema, String table, String column, List<RawCondition> conditions, BigDecimal page, String value) {
         if (schema == null || table == null || column == null) {

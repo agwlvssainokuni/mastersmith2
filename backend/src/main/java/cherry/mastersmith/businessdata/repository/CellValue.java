@@ -18,25 +18,12 @@ package cherry.mastersmith.businessdata.repository;
 /** 結果の1つの値を文字にした結果（BR7.2・BR7.6、NFR 設計のレビュー R-02）。 */
 public sealed interface CellValue {
 
-    /**
-     * 文字にできた。
-     *
-     * @param text 文字（NULL は null）
-     * @param truncated 上限の文字数で切ったなら true
-     */
+    /** 文字にできた。 */
     record Text(String text, boolean truncated) implements CellValue {}
 
-    /**
-     * 日時・時刻の型として読めなかったが、DB が送った文字を取り出せた（ゼロの日時・無限大など。そのセルだけ DB の文字のまま返す。BR3.10）。
-     *
-     * @param text DB が送った文字
-     */
+    /** 日時・時刻の型として読めなかったが、DB が送った文字を取り出せた（ゼロの日時・無限大など。そのセルだけ DB の文字のまま返す。BR3.10）。 */
     record Raw(String text) implements CellValue {}
 
-    /**
-     * DSL の型で読めなかった（ゼロ日付・範囲の外の値など。D1: A の 409 {@code BUSINESS_TARGET_DB_MISMATCH}）。
-     *
-     * @param exceptionClass 例外のクラスの名前（メッセージは持たない）
-     */
+    /** DSL の型で読めなかった（ゼロ日付・範囲の外の値など。D1: A の 409 {@code BUSINESS_TARGET_DB_MISMATCH}）。 */
     record Unreadable(String exceptionClass) implements CellValue {}
 }

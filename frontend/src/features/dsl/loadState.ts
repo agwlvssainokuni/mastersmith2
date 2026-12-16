@@ -14,6 +14,6 @@
  * limitations under the License.
  */
 //
-// 読み込みの状態（BR3.1）。status・preview・history のそれぞれで持つ。
+// 読み込みの状態。status・preview・history のそれぞれで持つ。
 /** 読み込みの状態。読んでいる・読めた・読めなかった（プレビューは無いときの empty もある）。 */
 export type LoadState = 'loading' | 'loaded' | 'failed'

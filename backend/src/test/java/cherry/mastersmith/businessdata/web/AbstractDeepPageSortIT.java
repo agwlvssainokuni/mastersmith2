@@ -91,11 +91,7 @@ abstract class AbstractDeepPageSortIT {
 
     private Actor member;
 
-    /**
-     * 確かめる DB の種類を返す。
-     *
-     * @return 種類
-     */
+    /** 確かめる DB の種類を返す。 */
     abstract DatabaseProduct product();
 
     private boolean postgres() {

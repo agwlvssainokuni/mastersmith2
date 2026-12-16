@@ -46,21 +46,12 @@ public final class CountingHttpServer implements AutoCloseable {
         server.start();
     }
 
-    /**
-     * 受け口の URL を返す。
-     *
-     * @param path パス（先頭の {@code /} を含む）
-     * @return URL
-     */
+    /** 受け口の URL を返す。 */
     public String url(String path) {
         return "http://127.0.0.1:" + server.getAddress().getPort() + path;
     }
 
-    /**
-     * 受けた要求の数を返す。
-     *
-     * @return 要求の数
-     */
+    /** 受けた要求の数を返す。 */
     public int requests() {
         return requests.get();
     }

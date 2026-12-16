@@ -26,11 +26,7 @@ public class AuthenticatedUserToken extends AbstractAuthenticationToken {
 
     private final AuthenticatedUser user;
 
-    /**
-     * 作る。
-     *
-     * @param user 検証済みの利用者
-     */
+    /** 作る。 */
     public AuthenticatedUserToken(AuthenticatedUser user) {
         super(List.of());
         this.user = user;

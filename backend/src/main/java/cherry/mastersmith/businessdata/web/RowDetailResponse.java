@@ -19,15 +19,7 @@ import cherry.mastersmith.businessdata.service.RowReadResult;
 import java.util.List;
 import java.util.Map;
 
-/**
- * 詳細の API の応答（契約 C2 の {@code RowDetail} に、機能設計の X3 の {@code truncatedColumns} を足した形）。
- *
- * @param definitionId 今の定義の識別
- * @param definitionChanged 要求の識別が今と違うか
- * @param key 行を指す主キー
- * @param values 詳細の列の値（password と BINARY のカラムは含めない）
- * @param truncatedColumns 上限の文字数で切ったカラム
- */
+/** 詳細の API の応答（契約 C2 の {@code RowDetail} に、機能設計の X3 の {@code truncatedColumns} を足した形）。 */
 public record RowDetailResponse(
         DefinitionIdBody definitionId,
         boolean definitionChanged,
@@ -35,12 +27,7 @@ public record RowDetailResponse(
         Map<String, String> values,
         List<String> truncatedColumns) {
 
-    /**
-     * 詳細の結果から作る。
-     *
-     * @param found 結果
-     * @return 応答
-     */
+    /** 詳細の結果から作る。 */
     static RowDetailResponse from(RowReadResult.Found found) {
         return new RowDetailResponse(
                 DefinitionIdBody.from(found.view().definitionId()),

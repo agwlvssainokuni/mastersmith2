@@ -19,15 +19,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * 今のプレビューの参照（本文を持たない。今の状態・プレビューの表示・適用の確かめに使う）。
- *
- * @param previewId プレビューの識別（置くたびに新しくなる）
- * @param dslHash DSL の識別（本文のバイト列の SHA-256 の 16 進数）
- * @param source 出どころ
- * @param placedByUserId 置いた管理者の利用者 ID
- * @param placedAt 置いた日時（UTC）
- */
+/** 今のプレビューの参照（本文を持たない。今の状態・プレビューの表示・適用の確かめに使う）。 */
 public record DslPreviewRef(UUID previewId, String dslHash, DslSource source, long placedByUserId, Instant placedAt) {
 
     /** 必須の値を確かめる。 */

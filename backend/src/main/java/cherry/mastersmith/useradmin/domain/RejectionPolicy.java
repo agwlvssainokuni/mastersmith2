@@ -36,13 +36,7 @@ public final class RejectionPolicy {
 
     private RejectionPolicy() {}
 
-    /**
-     * 拒否の理由を決める。
-     *
-     * @param operation 操作の区分
-     * @param facts 事実の組
-     * @return 最初に当たった理由（拒否しなければ空）
-     */
+    /** 拒否の理由を決める。 */
     public static Optional<RejectionReason> decide(AdminOperation operation, OperationFacts facts) {
         Objects.requireNonNull(operation, "operation");
         Objects.requireNonNull(facts, "facts");
@@ -54,13 +48,7 @@ public final class RejectionPolicy {
         return Optional.empty();
     }
 
-    /**
-     * 操作に当たりうる理由かを返す（BR2.2）。
-     *
-     * @param operation 操作の区分
-     * @param reason 理由
-     * @return 当たりうるなら真
-     */
+    /** 操作に当たりうる理由かを返す（BR2.2）。 */
     public static boolean applies(AdminOperation operation, RejectionReason reason) {
         Objects.requireNonNull(operation, "operation");
         Objects.requireNonNull(reason, "reason");

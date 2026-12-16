@@ -32,31 +32,18 @@ public class GroupMembershipId implements Serializable {
     /** JPA が使う。 */
     protected GroupMembershipId() {}
 
-    /**
-     * 主キーを作る。
-     *
-     * @param groupId グループの ID
-     * @param userId 利用者 ID
-     */
+    /** 主キーを作る。 */
     public GroupMembershipId(long groupId, long userId) {
         this.groupId = groupId;
         this.userId = userId;
     }
 
-    /**
-     * グループの ID を返す。
-     *
-     * @return グループの ID
-     */
+    /** グループの ID を返す。 */
     public Long getGroupId() {
         return groupId;
     }
 
-    /**
-     * 利用者 ID を返す。
-     *
-     * @return 利用者 ID
-     */
+    /** 利用者 ID を返す。 */
     public Long getUserId() {
         return userId;
     }

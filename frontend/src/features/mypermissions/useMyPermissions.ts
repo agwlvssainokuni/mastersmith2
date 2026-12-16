@@ -91,11 +91,7 @@ function toTreeNode(node: MyPermissionNode): SharedTreeNode {
   }
 }
 
-/**
- * S8 の状態と操作を返す。
- *
- * @param api API の関数（既定は myPermissionsApi）
- */
+/** S8 の状態と操作を返す。 */
 export function useMyPermissions(api: MyPermissionsApi = DEFAULT_API) {
   const workRole = useWorkRole()
   const language = useDisplayLanguage()

@@ -20,14 +20,10 @@ import cherry.mastersmith.dsl.domain.DslModel;
 /**
  * 適用中のモデルの差し替えの口（契約 C4 の {@code ActiveDslModelHolder}）。呼ぶのは U4 だけ（起動時と、適用の確定の後）。
  *
- * <p>差し替えは、読み手（{@link ActiveDslModelProvider}）から見て一度に切り替わる（BR5.3）。
+ * <p>差し替えは、読み手（{@link ActiveDslModelProvider}）から見て一度に切り替わる。
  */
 public interface ActiveDslModelHolder {
 
-    /**
-     * 適用中のモデルを差し替える。
-     *
-     * @param model 新しい適用中のモデル（null は「適用中の DSL が無い」）
-     */
+    /** 適用中のモデルを差し替える。 */
     void replace(DslModel model);
 }

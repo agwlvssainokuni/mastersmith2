@@ -23,13 +23,7 @@ final class DomainValues {
 
     private DomainValues() {}
 
-    /**
-     * 名前が空でないことを確かめる。物理名は DB が返したまま扱うため、前後の空白は取らない（BR2.3）。
-     *
-     * @param value 名前
-     * @param field 項目の名前（誤りの文に使う）
-     * @return 名前
-     */
+    /** 名前が空でないことを確かめる。物理名は DB が返したまま扱うため、前後の空白は取らない（BR2.3）。 */
     static String requireName(String value, String field) {
         if (value == null || value.isEmpty()) {
             throw new IllegalArgumentException(field + " は必須です");
@@ -37,23 +31,12 @@ final class DomainValues {
         return value;
     }
 
-    /**
-     * コメントを揃える。空の文字列・空白だけは、コメント無し（null）として扱う（BR2.5）。
-     *
-     * @param comment DB が返したコメント
-     * @return コメント（無ければ null）
-     */
+    /** コメントを揃える。空の文字列・空白だけは、コメント無し（null）として扱う（BR2.5）。 */
     static String normalizeComment(String comment) {
         return comment == null || comment.isBlank() ? null : comment;
     }
 
-    /**
-     * 名前の一覧を変更できない一覧にし、どの要素も空でないことを確かめる。
-     *
-     * @param names 名前の一覧
-     * @param field 項目の名前（誤りの文に使う）
-     * @return 変更できない一覧
-     */
+    /** 名前の一覧を変更できない一覧にし、どの要素も空でないことを確かめる。 */
     static List<String> copyNames(List<String> names, String field) {
         Objects.requireNonNull(names, field + " は必須です");
         for (String name : names) {
@@ -62,12 +45,7 @@ final class DomainValues {
         return List.copyOf(names);
     }
 
-    /**
-     * 0 以上であることを確かめる（null は「無し」として通す）。
-     *
-     * @param value 値
-     * @param field 項目の名前（誤りの文に使う）
-     */
+    /** 0 以上であることを確かめる（null は「無し」として通す）。 */
     static void requireNotNegative(Number value, String field) {
         if (value != null && value.longValue() < 0) {
             throw new IllegalArgumentException(field + " は 0 以上です");

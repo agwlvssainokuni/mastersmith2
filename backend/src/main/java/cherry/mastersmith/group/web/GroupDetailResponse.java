@@ -21,10 +21,6 @@ import java.util.List;
 /**
  * グループの詳細の応答（契約 C6 の GroupDetail、BR7.4）。メンバーは足した順に全件。文字列にするとメンバーの氏名とメールアドレスを
  * 伏せる（{@link GroupMemberResponse#toString()}）。
- *
- * @param groupId グループの ID
- * @param name 名前
- * @param members メンバー
  */
 public record GroupDetailResponse(long groupId, String name, List<GroupMemberResponse> members) {
 
@@ -33,12 +29,7 @@ public record GroupDetailResponse(long groupId, String name, List<GroupMemberRes
         members = List.copyOf(members);
     }
 
-    /**
-     * 業務処理の詳細から作る。
-     *
-     * @param found 詳細
-     * @return 応答
-     */
+    /** 業務処理の詳細から作る。 */
     static GroupDetailResponse from(GroupDetailResult.Found found) {
         return new GroupDetailResponse(
                 found.groupId(),

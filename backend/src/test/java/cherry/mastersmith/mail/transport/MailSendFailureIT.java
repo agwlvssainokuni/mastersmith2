@@ -42,7 +42,7 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ConfigurableApplicationContext;
 
 /**
- * 送信の失敗の結合テスト（NFR9.2・NFR6.1・NFR6.3、BR1.5・BR5.3）。受け手の側で失敗を作り、失敗の種類と、受け手が受けた接続が
+ * 送信の失敗の結合テスト。受け手の側で失敗を作り、失敗の種類と、受け手が受けた接続が
  * 1回だけであること（自動でやり直さない）を確かめる。時間切れはテストの設定で短い値（1 秒）にする。
  *
  * <p>2巡目 段1で、{@code MailSecretLeakIT} と同じ受け手・同じ設定で同じ失敗を起こしていた4つ（閉じた番号・応答しない受け手・認証の

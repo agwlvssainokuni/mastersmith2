@@ -20,12 +20,7 @@ import cherry.mastersmith.role.domain.PermissionValues;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * 書き出す1つのロールの名前と設定（BR9.14）。
- *
- * @param name ロールの名前
- * @param settings 対象ごとの値（設定のある対象だけ。どの順でもよい）
- */
+/** 書き出す1つのロールの名前と設定（BR9.14）。 */
 public record TransferRoleSettings(String name, Map<PermissionTarget, PermissionValues> settings) {
 
     /** 写して持つ。 */

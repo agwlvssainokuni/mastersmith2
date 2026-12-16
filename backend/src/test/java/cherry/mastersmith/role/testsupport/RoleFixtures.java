@@ -44,42 +44,23 @@ public final class RoleFixtures {
 
     private final JdbcTemplate jdbc;
 
-    /**
-     * 作る。
-     *
-     * @param jdbc 内部DB への問い合わせ
-     */
+    /** 作る。 */
     public RoleFixtures(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
-    /**
-     * 重ならないロールの名前を作る。
-     *
-     * @param prefix 名前の頭
-     * @return 名前
-     */
+    /** 重ならないロールの名前を作る。 */
     public static String uniqueName(String prefix) {
         return prefix + "-" + SEQUENCE.incrementAndGet() + "-"
                 + UUID.randomUUID().toString().substring(0, 8);
     }
 
-    /**
-     * 名前を検証済みの値にする。
-     *
-     * @param raw 名前（規則に合う値）
-     * @return 名前
-     */
+    /** 名前を検証済みの値にする。 */
     public static RoleName name(String raw) {
         return ((RoleNameValidation.Valid) RoleName.parse(raw)).name();
     }
 
-    /**
-     * ロールを作る（作成と更新の日時は決まった値）。
-     *
-     * @param raw 名前（{@link RoleName} の規則に合う値）
-     * @return ロールの ID
-     */
+    /** ロールを作る（作成と更新の日時は決まった値）。 */
     public long role(String raw) {
         RoleName roleName = name(raw);
         KeyHolder keys = new GeneratedKeyHolder();
@@ -99,13 +80,7 @@ public final class RoleFixtures {
         return keys.getKeyAs(Long.class);
     }
 
-    /**
-     * 設定の行を足す。
-     *
-     * @param roleId ロールの ID
-     * @param target 対象
-     * @param values 値の組（少なくとも1つが設定されていること）
-     */
+    /** 設定の行を足す。 */
     public void setting(long roleId, PermissionTarget target, PermissionValues values) {
         MainPermission main = values.main();
         jdbc.update(
@@ -121,56 +96,30 @@ public final class RoleFixtures {
                 OffsetDateTime.ofInstant(CREATED_AT, ZoneOffset.UTC));
     }
 
-    /**
-     * 主権限だけの設定の行を足す。
-     *
-     * @param roleId ロールの ID
-     * @param target 対象
-     * @param main 主権限
-     */
+    /** 主権限だけの設定の行を足す。 */
     public void setting(long roleId, PermissionTarget target, MainPermission main) {
         setting(roleId, target, new PermissionValues(main, null, null));
     }
 
-    /**
-     * ロールの行の数を返す。
-     *
-     * @param roleId ロールの ID
-     * @return 行があれば 1、無ければ 0
-     */
+    /** ロールの行の数を返す。 */
     public int roleRows(long roleId) {
         Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM roles WHERE role_id = ?", Integer.class, roleId);
         return count == null ? 0 : count;
     }
 
-    /**
-     * ロールの設定の行の数を返す。
-     *
-     * @param roleId ロールの ID
-     * @return 行の数
-     */
+    /** ロールの設定の行の数を返す。 */
     public int settingRows(long roleId) {
         Integer count = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM permission_settings WHERE role_id = ?", Integer.class, roleId);
         return count == null ? 0 : count;
     }
 
-    /**
-     * ロールの名前と更新の日時を読む。
-     *
-     * @param roleId ロールの ID
-     * @return 列の名前（大文字）と値
-     */
+    /** ロールの名前と更新の日時を読む。 */
     public Map<String, Object> roleRow(long roleId) {
         return jdbc.queryForMap("SELECT name, name_key, updated_at FROM roles WHERE role_id = ?", roleId);
     }
 
-    /**
-     * 利用者への直接の割り当ての行を足す（B5）。
-     *
-     * @param roleId ロールの ID
-     * @param userId 利用者 ID
-     */
+    /** 利用者への直接の割り当ての行を足す（B5）。 */
     public void assignUser(long roleId, long userId) {
         jdbc.update(
                 "INSERT INTO user_role_assignments (role_id, user_id, assigned_at) VALUES (?, ?, ?)",
@@ -179,12 +128,7 @@ public final class RoleFixtures {
                 OffsetDateTime.ofInstant(CREATED_AT, ZoneOffset.UTC));
     }
 
-    /**
-     * グループへの割り当ての行を足す（B5）。
-     *
-     * @param roleId ロールの ID
-     * @param groupId グループの ID
-     */
+    /** グループへの割り当ての行を足す（B5）。 */
     public void assignGroup(long roleId, long groupId) {
         jdbc.update(
                 "INSERT INTO group_role_assignments (role_id, group_id, assigned_at) VALUES (?, ?, ?)",
@@ -193,12 +137,7 @@ public final class RoleFixtures {
                 OffsetDateTime.ofInstant(CREATED_AT, ZoneOffset.UTC));
     }
 
-    /**
-     * 作業ロールの保存の行を書く（無ければ足し、あれば書き換える。B5）。
-     *
-     * @param userId 利用者 ID
-     * @param roleId 選んだロールの ID
-     */
+    /** 作業ロールの保存の行を書く（無ければ足し、あれば書き換える。B5）。 */
     public void selectWorkRole(long userId, long roleId) {
         jdbc.update(
                 "MERGE INTO work_role_selections (user_id, role_id, updated_at) KEY (user_id) VALUES (?, ?, ?)",
@@ -207,24 +146,14 @@ public final class RoleFixtures {
                 OffsetDateTime.ofInstant(CREATED_AT, ZoneOffset.UTC));
     }
 
-    /**
-     * 利用者の作業ロールの保存のロールの ID を読む（B5）。
-     *
-     * @param userId 利用者 ID
-     * @return ロールの ID（保存が無ければ null）
-     */
+    /** 利用者の作業ロールの保存のロールの ID を読む（B5）。 */
     public Long storedWorkRole(long userId) {
         List<Long> ids =
                 jdbc.queryForList("SELECT role_id FROM work_role_selections WHERE user_id = ?", Long.class, userId);
         return ids.isEmpty() ? null : ids.getFirst();
     }
 
-    /**
-     * ロールの割り当ての行の数を返す（利用者とグループの合計。B5）。
-     *
-     * @param roleId ロールの ID
-     * @return 行の数
-     */
+    /** ロールの割り当ての行の数を返す（利用者とグループの合計。B5）。 */
     public int assignmentRows(long roleId) {
         Integer users = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM user_role_assignments WHERE role_id = ?", Integer.class, roleId);

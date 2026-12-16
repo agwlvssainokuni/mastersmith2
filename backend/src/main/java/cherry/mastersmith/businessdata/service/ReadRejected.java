@@ -23,10 +23,6 @@ import java.util.Objects;
 /**
  * 読み取りの API の想定内の拒否（定義・一覧と検索・詳細に共通。判定の順 BR1.1）。画面入出力の層が {@code switch} で場合を尽くして
  * 問題の種類に変える。
- *
- * @param rejection 拒否
- * @param fieldErrors カラムに関わる入力の誤り（400 だけ。ほかは空）
- * @param definitionChanged 要求の定義の識別が今と違うなら true（400 の応答にだけ載せる。BR9.2）
  */
 public record ReadRejected(ReadRejection rejection, List<BusinessDataFieldError> fieldErrors, boolean definitionChanged)
         implements DefinitionResult, SearchResult, RowReadResult {
@@ -37,12 +33,7 @@ public record ReadRejected(ReadRejection rejection, List<BusinessDataFieldError>
         fieldErrors = List.copyOf(fieldErrors);
     }
 
-    /**
-     * 入力の誤りの無い拒否を作る。
-     *
-     * @param rejection 拒否
-     * @return 拒否
-     */
+    /** 入力の誤りの無い拒否を作る。 */
     public static ReadRejected of(ReadRejection rejection) {
         return new ReadRejected(rejection, List.of(), false);
     }

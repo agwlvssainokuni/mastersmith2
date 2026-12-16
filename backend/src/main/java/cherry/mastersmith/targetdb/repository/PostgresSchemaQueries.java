@@ -23,17 +23,17 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
- * PostgreSQL の読み手。{@code information_schema} と {@code pg_catalog} を読む（BR2.7）。
+ * PostgreSQL の読み手。{@code information_schema} と {@code pg_catalog} を読む。
  *
  * <ul>
  *   <li>テーブル・カラムは、読める権限のものだけを返す {@code information_schema} の {@code tables}・{@code columns} を
  *       使い、見分けとコメントは {@code pg_class} の {@code relkind}・{@code obj_description}・{@code col_description} で得る。
  *       テーブルは {@code r}（通常）・{@code p}（パーティションの親）、ビューは {@code v}。パーティションの子・マテリアライズド
- *       ビュー・外部テーブルは含めない（BR2.1）。
+ *       ビュー・外部テーブルは含めない。
  *   <li>型の名前は {@code udt_name}（例: {@code int4}・{@code varchar}）。
  *   <li>主キー・外部キーは {@code pg_constraint} から読む。{@code information_schema.table_constraints} は、SELECT だけの
  *       権限のアカウントには制約を返さないため使わない（AC1.1.10 の読み取りだけのアカウント）。
- *   <li>外部キーは、参照先のスキーマが同じもので、パーティションの親の制約から作られた子の制約を除いたもの（BR2.6）。
+ *   <li>外部キーは、参照先のスキーマが同じもので、パーティションの親の制約から作られた子の制約を除いたもの。
  * </ul>
  */
 public final class PostgresSchemaQueries implements SchemaQueries {

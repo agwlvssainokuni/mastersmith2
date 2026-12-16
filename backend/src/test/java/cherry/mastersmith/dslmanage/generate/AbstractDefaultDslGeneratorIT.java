@@ -84,34 +84,16 @@ abstract class AbstractDefaultDslGeneratorIT {
 
     private final DslReader dslReader = GenerateTestSupport.newReader(patterns);
 
-    /**
-     * 確かめる DB の種類を返す。
-     *
-     * @return 種類
-     */
+    /** 確かめる DB の種類を返す。 */
     abstract DatabaseProduct product();
 
-    /**
-     * 見本のスキーマを作る SQL を返す（{@code %s} は引用符つきのスキーマの名前に置き換える）。
-     *
-     * @param q 識別子を引用符で囲む関数
-     * @return SQL
-     */
+    /** 見本のスキーマを作る SQL を返す（{@code %s} は引用符つきのスキーマの名前に置き換える）。 */
     abstract List<String> fixtureSql(UnaryOperator<String> q);
 
-    /**
-     * 種類ごとの型の分類の確かめ（真偽値の型など）。
-     *
-     * @param dept 見本の {@code Dept_Mst}
-     */
+    /** 種類ごとの型の分類の確かめ（真偽値の型など）。 */
     abstract void assertProductSpecificColumns(DslTable dept);
 
-    /**
-     * MySQL・MariaDB の見本のスキーマを作る SQL（2つの DB で同じ）。
-     *
-     * @param q 識別子を引用符で囲む関数
-     * @return SQL
-     */
+    /** MySQL・MariaDB の見本のスキーマを作る SQL（2つの DB で同じ）。 */
     static List<String> mysqlFamilySql(UnaryOperator<String> q) {
         String dept = "%s." + q.apply("Dept_Mst");
         return List.of(
@@ -128,11 +110,7 @@ abstract class AbstractDefaultDslGeneratorIT {
                 "CREATE VIEW %s.v_emp AS SELECT id, dept_code FROM %s.emp");
     }
 
-    /**
-     * MySQL・MariaDB の型の分類の確かめ（{@code tinyint(1)}・{@code bit(1)} は真偽値、{@code tinyint} は数値）。
-     *
-     * @param dept 見本の {@code Dept_Mst}
-     */
+    /** MySQL・MariaDB の型の分類の確かめ（{@code tinyint(1)}・{@code bit(1)} は真偽値、{@code tinyint} は数値）。 */
     static void assertMysqlFamilyColumns(DslTable dept) {
         assertThat(dept.columns().get("flag").dbType().name())
                 .as("型の名前は DATA_TYPE のまま")

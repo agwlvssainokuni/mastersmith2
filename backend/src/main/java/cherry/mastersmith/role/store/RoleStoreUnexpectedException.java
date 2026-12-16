@@ -38,13 +38,7 @@ public class RoleStoreUnexpectedException extends RuntimeException {
     /** role の既知の制約の名前の一覧に当たった名前（無ければ null）。 */
     private final String constraintName;
 
-    /**
-     * 作る。
-     *
-     * @param original 元の例外（クラスの名前だけを使う）
-     * @param sqlState 連なりの SQLState（無ければ null）
-     * @param constraintName role の既知の制約の名前（無ければ null）
-     */
+    /** 作る。 */
     public RoleStoreUnexpectedException(Throwable original, String sqlState, String constraintName) {
         super("ロールの排他と書き込みで想定外の DB の失敗が起きました: class=" + original.getClass().getName() + ", sqlState=" + sqlState
                 + ", constraint=" + constraintName);
@@ -53,29 +47,17 @@ public class RoleStoreUnexpectedException extends RuntimeException {
         this.constraintName = constraintName;
     }
 
-    /**
-     * 包み直した元の例外のクラスの名前を返す。
-     *
-     * @return クラスの名前
-     */
+    /** 包み直した元の例外のクラスの名前を返す。 */
     public String getOriginalClass() {
         return originalClass;
     }
 
-    /**
-     * 連なりの SQLState を返す。
-     *
-     * @return SQLState（無ければ null）
-     */
+    /** 連なりの SQLState を返す。 */
     public String getSqlState() {
         return sqlState;
     }
 
-    /**
-     * role の既知の制約の名前の一覧に当たった名前を返す。
-     *
-     * @return 制約の名前（無ければ null）
-     */
+    /** role の既知の制約の名前の一覧に当たった名前を返す。 */
     public String getConstraintName() {
         return constraintName;
     }

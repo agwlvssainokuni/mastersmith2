@@ -21,12 +21,7 @@ import java.util.Objects;
  * 権限の YAML の確かめの拒否（{@code ROLE_TRANSFER_INVALID}）の誤りの1件（BR9.3・BR9.5、{@code entities.md} の TransferError）。
  *
  * <p>位置（行・列）と YAML の中の場所だけを持ち、入れた値（主権限の文字列・真偽の値など）は持たない。場所はロールの名前・対象の名前を
- * 含みうる（NFR1.9）。
- *
- * @param reason 理由
- * @param line 行（1 から。位置が得られないときは null）
- * @param column 列（1 から。位置が得られないときは null）
- * @param path YAML の中の場所（キーを点でつないだ形。例 {@code roles.営業.schemas.SALES}。文書の根や得られないときは null）
+ * 含みうる。
  */
 public record TransferError(Reason reason, Integer line, Integer column, String path) {
 

@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 失敗の文言の鍵のテスト（D4、NFR9.1）。知っている code はその文言、ほかは状態コードの種類ごとの一般の文言。
+// 失敗の文言の鍵のテスト。知っている code はその文言、ほかは状態コードの種類ごとの一般の文言。
 // `detail`・`title` は見ない。
 import { describe, expect, it } from 'vitest'
 import type { ApiError } from '../../shared/api-client/apiError'

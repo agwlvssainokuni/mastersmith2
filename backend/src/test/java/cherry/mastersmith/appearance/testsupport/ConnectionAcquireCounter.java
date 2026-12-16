@@ -44,12 +44,7 @@ public final class ConnectionAcquireCounter {
 
     private final DataSource dataSource;
 
-    /**
-     * 作る。
-     *
-     * @param registry テストの Spring の文脈の指標の置き場
-     * @param dataSource 内部DB の接続の元
-     */
+    /** 作る。 */
     public ConnectionAcquireCounter(MeterRegistry registry, DataSource dataSource) {
         this.registry = registry;
         this.dataSource = dataSource;
@@ -58,7 +53,6 @@ public final class ConnectionAcquireCounter {
     /**
      * これまでに接続を借りた回数を返す。
      *
-     * @return 回数
      * @throws IllegalStateException タイマーが見つからないとき（数えられない）
      */
     public long count() {

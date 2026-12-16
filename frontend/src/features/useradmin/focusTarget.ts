@@ -27,13 +27,7 @@ export type FocusTarget =
   /** 読み込みの失敗の「もう一度読み込む」 */
   | { kind: 'retry' }
 
-/**
- * 読み直しの後に実際に当てる行き先を決める。
- *
- * @param target 求めた行き先（無ければ null）
- * @param rowIds 読み直した後の今のページの行の userId（空の一覧なら空）
- * @returns 当てる行き先（求めた行き先が無ければ null）
- */
+/** 読み直しの後に実際に当てる行き先を決める。 */
 export function focusAfterReload(
   target: FocusTarget | null,
   rowIds: readonly number[],

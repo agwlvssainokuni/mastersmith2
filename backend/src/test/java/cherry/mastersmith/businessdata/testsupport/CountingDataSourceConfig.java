@@ -31,11 +31,7 @@ import org.springframework.context.annotation.Bean;
 @TestConfiguration(proxyBeanMethods = false)
 public class CountingDataSourceConfig {
 
-    /**
-     * 3つの接続を貸す部品を包む。
-     *
-     * @return 包む処理
-     */
+    /** 3つの接続を貸す部品を包む。 */
     @Bean
     public static BeanPostProcessor businessDataCountingWrapper() {
         return new BeanPostProcessor() {

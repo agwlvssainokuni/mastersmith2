@@ -15,10 +15,5 @@
  */
 package cherry.mastersmith.invitation.service;
 
-/**
- * 招待の入力（契約 C5 の InvitationRequest。値は検証の前のまま）。
- *
- * @param email 招待先のメールアドレス（正規化の前）
- * @param language 招待の言語
- */
+/** 招待の入力（契約 C5 の InvitationRequest。値は検証の前のまま）。 */
 public record InviteCommand(String email, String language) {}

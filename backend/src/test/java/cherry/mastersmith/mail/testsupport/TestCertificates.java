@@ -47,11 +47,7 @@ public final class TestCertificates implements AutoCloseable {
         this.password = password;
     }
 
-    /**
-     * 証明書を作る。
-     *
-     * @return 作った証明書（使い終えたら {@link #close()} で消す）
-     */
+    /** 証明書を作る。 */
     public static TestCertificates create() {
         try {
             Path dir = Files.createTempDirectory("mastersmith-mail-tls");
@@ -147,30 +143,17 @@ public final class TestCertificates implements AutoCloseable {
         return dir.resolve(name + ".p12");
     }
 
-    /**
-     * 名前の合う・合わない証明書の両方を信頼する信頼の一覧（PKCS12）の場所を返す。
-     *
-     * @return 信頼の一覧のファイル
-     */
+    /** 名前の合う・合わない証明書の両方を信頼する信頼の一覧（PKCS12）の場所を返す。 */
     public Path trustStore() {
         return dir.resolve("trust.p12");
     }
 
-    /**
-     * 鍵の一覧と信頼の一覧のパスワード（テストの実行ごとの乱数）を返す。
-     *
-     * @return パスワード
-     */
+    /** 鍵の一覧と信頼の一覧のパスワード（テストの実行ごとの乱数）を返す。 */
     public String password() {
         return password;
     }
 
-    /**
-     * 受け手の側の TLS の文脈を作る。
-     *
-     * @param matching 名前の合う証明書なら true、合わない証明書なら false
-     * @return TLS の文脈
-     */
+    /** 受け手の側の TLS の文脈を作る。 */
     public SSLContext serverContext(boolean matching) {
         try (InputStream in = Files.newInputStream(keyStore(matching ? "matching" : "mismatching"))) {
             KeyStore keyStore = KeyStore.getInstance("PKCS12");
@@ -187,9 +170,7 @@ public final class TestCertificates implements AutoCloseable {
 
     /**
      * 送る側（アプリ）に、テストの設定の中だけで信頼の一覧を渡す設定（Spring Boot の SSL の bundle）を返す。本番の設定では bundle を
-     * 使わない（security-design.md の 3節）。
-     *
-     * @return 設定の名前と値
+     * 使わない。
      */
     public java.util.Map<String, String> clientTrustSettings() {
         return java.util.Map.of(

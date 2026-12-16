@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 /**
- * 業務データの行の SQL を組み立てて実行する唯一の部品（{@code RowSqlExecutor}）と、DB の種類ごとの方言・値の型の対応・失敗の分け方
- * （BR3.5・BR7.1・BR8.5）。
+ * 業務データの行の SQL を組み立てて実行する唯一の部品（{@code RowSqlExecutor}）と、DB の種類ごとの方言・値の型の対応・失敗の分け方。
  */
 package cherry.mastersmith.businessdata.repository;

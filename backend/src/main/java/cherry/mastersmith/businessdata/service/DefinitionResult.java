@@ -26,14 +26,7 @@ import java.util.Objects;
 /** 定義の API の結果（functional-spec.md の 3.1節）。 */
 public sealed interface DefinitionResult permits DefinitionResult.Found, ReadRejected {
 
-    /**
-     * 定義を返す。
-     *
-     * @param view 判定の材料
-     * @param definitionChanged 要求の定義の識別が今と違うなら true（BR9.1）
-     * @param purpose 用途（Intent 261029-reference-lookup-cleanup の U1、BR4.1・BR12.1）
-     * @param references カラムの名前ごとの参照の項目（用途が VIEW なら空。参照でないカラムは含めない）
-     */
+    /** 定義を返す。 */
     record Found(
             TableAccessView view,
             boolean definitionChanged,
@@ -48,12 +41,7 @@ public sealed interface DefinitionResult permits DefinitionResult.Found, ReadRej
             references = Collections.unmodifiableMap(new LinkedHashMap<>(references));
         }
 
-        /**
-         * 用途が VIEW の定義を作る（参照の項目を作らない）。
-         *
-         * @param view 判定の材料
-         * @param definitionChanged 要求の定義の識別が今と違うなら true
-         */
+        /** 用途が VIEW の定義を作る（参照の項目を作らない）。 */
         public Found(TableAccessView view, boolean definitionChanged) {
             this(view, definitionChanged, DefinitionPurpose.VIEW, Map.of());
         }

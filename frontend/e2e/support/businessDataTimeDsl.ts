@@ -45,21 +45,12 @@ export interface BusinessDataTimeLabels {
   menu: string
 }
 
-/**
- * 表とメニューの表示名を作る（「E2ET …」で始める）。
- *
- * @param tag ファイルごとの印
- */
+/** 表とメニューの表示名を作る（「E2ET …」で始める）。 */
 export function businessDataTimeLabels(tag: string): BusinessDataTimeLabels {
   return { table: `E2ET 出来事 ${tag}`, menu: `E2ET 出来事のメニュー ${tag}` }
 }
 
-/**
- * 版 2 の DSL（実行のスキーマの日時の表とメニュー）。
- *
- * @param schema 実行のスキーマ（./gradlew e2eTest が渡す E2E_BIZ_SCHEMA）
- * @param labels 表とメニューの表示名
- */
+/** 版 2 の DSL（実行のスキーマの日時の表とメニュー）。 */
 export function businessDataTimeDsl(schema: string, labels: BusinessDataTimeLabels): string {
   const quoted = (value: string) => JSON.stringify(value)
   return `version: 2

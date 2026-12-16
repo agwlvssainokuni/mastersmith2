@@ -18,14 +18,6 @@ package cherry.mastersmith.dsl.service;
 /**
  * 上限つきの安全な YAML の読み込みの口（{@link SafeYamlReader}）に呼ぶ側が渡す上限（U2 の機能設計の BR6.1、entities.md の
  * SafeYamlLimits）。作るときに範囲を確かめ、外れたら呼ぶ側の誤りとして例外にする。
- *
- * @param maxBytes 本文の大きさの上限（バイト。1 以上。ちょうどは受け付ける）
- * @param maxDepth 入れ子の深さの上限（文書の根から数えた対応表と並びの段の数。1 以上）
- * @param maxAliases コレクション（対応表・並び）を指す別名の数の上限（0 以上。0 ならコレクションを指す別名を1つも許さない。
- *     文字などの単独の値を指す別名は数えない）
- * @param maxExpandedNodes 別名を展開した後の節の数の上限（キーと値の節を数える。1 以上）
- * @param maxLineLength 1行の長さの上限（UTF-8 を解読した後の1行のコードポイントの数。改行は数えない。1 以上。ちょうどは受け付ける。
- *     超えたら大きさの区分 {@link SafeYamlRejectionKind#TOO_LARGE} で拒否する。Intent 261015-deps-ui-carryover の FR9.2）
  */
 public record SafeYamlLimits(int maxBytes, int maxDepth, int maxAliases, int maxExpandedNodes, int maxLineLength) {
 

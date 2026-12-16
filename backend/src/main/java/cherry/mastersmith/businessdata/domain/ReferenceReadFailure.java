@@ -22,14 +22,9 @@ import java.util.Objects;
  * 参照先の読み取りの失敗の値（Intent 261029-reference-lookup-cleanup の U1、NFR 設計 reliability-design.md 5.2。U2 との継ぎ目）。
  * {@code check}・{@code countState} の {@code Failed} と、定義の取得の失敗の WARN の1行の元になる。
  *
- * <p>例外のメッセージ・原因・行の値・識別子の名前を持たない（BR10.2）。全体の上限で流さずに止めたとき（例外が無い）は
+ * <p>例外のメッセージ・原因・行の値・識別子の名前を持たない。全体の上限で流さずに止めたとき（例外が無い）は
  * {@link #ofBudgetExceeded()} で作る（設計の文書の名前 {@code budgetExceeded()} は項目の読み出しと重なり Java の型で作れないため、
  * 依頼者の決定でこの名前にした。U2 もこの名前を使う）。
- *
- * @param reason 理由
- * @param diagnosis 手がかり（SQLState・業者のエラーの番号・例外のクラスの名前。例外のクラスの名前は {@code budgetExceeded} が偽のとき
- *     必須、真のとき null）
- * @param budgetExceeded 全体の上限で流さずに止めたときだけ真（そのとき理由は {@link ReferenceFailureReason#TIMEOUT}）
  */
 public record ReferenceReadFailure(ReferenceFailureReason reason, SqlDiagnosis diagnosis, boolean budgetExceeded) {
 
@@ -49,8 +44,6 @@ public record ReferenceReadFailure(ReferenceFailureReason reason, SqlDiagnosis d
     /**
      * 行の SQL の失敗から作る（{@code MISMATCH}・{@code READ_CONVERSION} は {@code MISMATCH} に写す）。
      *
-     * @param failure 行の SQL の失敗
-     * @return 失敗の値
      * @throws IllegalArgumentException 理由が {@code INVALID_VALUE}・{@code UNEXPECTED} のとき（呼ぶ側は想定外の 500 として扱う）
      */
     public static ReferenceReadFailure of(RowQueryFailure failure) {
@@ -65,11 +58,7 @@ public record ReferenceReadFailure(ReferenceFailureReason reason, SqlDiagnosis d
         return new ReferenceReadFailure(reason, failure.diagnosis(), false);
     }
 
-    /**
-     * 全体の上限（残り 1 秒未満）で文を流さずに止めた失敗を作る（BR8.4）。
-     *
-     * @return 失敗の値（{@code TIMEOUT}・{@code budgetExceeded} が真）
-     */
+    /** 全体の上限（残り 1 秒未満）で文を流さずに止めた失敗を作る（BR8.4）。 */
     public static ReferenceReadFailure ofBudgetExceeded() {
         return new ReferenceReadFailure(ReferenceFailureReason.TIMEOUT, SqlDiagnosis.NONE, true);
     }

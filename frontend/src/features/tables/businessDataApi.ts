@@ -25,9 +25,9 @@
 // - 書き込みの3本（B6）は、例外を投げずに結果を「保存した」「保存されていない」「分からない」に分けて返す（writeOutcome.ts）。
 //   definitionId は必ず送る（無いと 409 BUSINESS_DEFINITION_CHANGED。U2 の G12）。本文の上限は作成・更新が 4,194,304 バイト、
 //   削除が 65,536 バイト。上限を超えたら送らずに「保存されていない」（413）にする。
-// - 他テーブル参照（Intent 261029-reference-lookup-cleanup の U3、frontend-components.md の 3.3）: 定義の用途（purpose）、
+// - 他テーブル参照: 定義の用途（purpose）、
 //   参照先の検索とラベルの1件読み。参照元の名前・条件の値・ラベルを引く値は本文だけに置く。ラベルの1件読みだけが
-//   取り消しの signal を受ける（performance-design.md 2.1・R-01）。
+//   取り消しの signal を受ける。
 import type { TableRef } from '../../app/navigation/tablePlaceholderPath'
 import { apiRequest } from '../../shared/api-client/apiClient'
 import { networkError, type ApiResponseError } from '../../shared/api-client/apiError'
@@ -81,14 +81,7 @@ export function payloadTooLargeError(): ApiResponseError {
   return { kind: 'response', status: 413, code: 'PAYLOAD_TOO_LARGE' }
 }
 
-/**
- * 本文を1回だけ直列化し、上限の中なら POST で送り、応答の本文を unknown で返す。
- *
- * @param path API の道
- * @param payload 送る本文
- * @param limit 本文の上限（バイト）
- * @param signal 取り消しの合図（ラベルの1件読みだけが渡す。無ければ今までと同じ）
- */
+/** 本文を1回だけ直列化し、上限の中なら POST で送り、応答の本文を unknown で返す。 */
 export async function postWithinLimit(
   path: string,
   payload: unknown,
@@ -120,13 +113,7 @@ function orNetworkError<T>(value: T | undefined): T {
   return value
 }
 
-/**
- * テーブルの定義を読む。
- *
- * @param ref スキーマ名とテーブル名
- * @param definitionId 記憶にある定義の識別（あれば送り、変わっていれば definitionChanged が true で返る）
- * @param purpose 用途（作成・更新の画面だけが付ける。無ければ今の本文のまま。D1）
- */
+/** テーブルの定義を読む。 */
 export async function getDefinition(
   ref: TableRef,
   definitionId?: DefinitionId,
@@ -142,13 +129,7 @@ export async function getDefinition(
   return orNetworkError(parseTableDefinition(body, ref))
 }
 
-/**
- * 参照先を検索する（ピッカー。D22〜D27）。値が空の条件は送らない。
- *
- * @param source 参照元のスキーマ・テーブル・カラム
- * @param conditions 検索の条件
- * @param page ページ（1 から）
- */
+/** 参照先を検索する（ピッカー。D22〜D27）。値が空の条件は送らない。 */
 export async function searchReferenceRows(
   source: ReferenceSource,
   conditions: readonly ReferenceCondition[],
@@ -171,13 +152,7 @@ export async function searchReferenceRows(
   return orNetworkError(parseReferenceRowPage(body))
 }
 
-/**
- * 参照先のラベルを1件読む（D18）。写せなければ（0件・2件以上・形の崩れ）通信の失敗にする。
- *
- * @param source 参照元のスキーマ・テーブル・カラム
- * @param value 保存されている値
- * @param signal 取り消しの合図（画面を離れた・読み直したとき）
- */
+/** 参照先のラベルを1件読む（D18）。写せなければ（0件・2件以上・形の崩れ）通信の失敗にする。 */
 export async function getReferenceLabel(
   source: ReferenceSource,
   value: string,
@@ -209,11 +184,7 @@ export interface SearchRowsRequest {
   size: PageSize
 }
 
-/**
- * 行を検索する（一覧）。
- *
- * @param request 一覧と検索の要求
- */
+/** 行を検索する（一覧）。 */
 export async function searchRows(request: SearchRowsRequest): Promise<RowPage> {
   const payload = {
     schema: request.ref.schemaName,
@@ -228,13 +199,7 @@ export async function searchRows(request: SearchRowsRequest): Promise<RowPage> {
   return orNetworkError(parseRowPage(body))
 }
 
-/**
- * 行の詳細を読む。
- *
- * @param ref スキーマ名とテーブル名
- * @param definitionId 定義の識別
- * @param key 行を指す主キー
- */
+/** 行の詳細を読む。 */
 export async function getRow(
   ref: TableRef,
   definitionId: DefinitionId,
@@ -245,15 +210,7 @@ export async function getRow(
   return orNetworkError(parseRowDetail(body))
 }
 
-/**
- * 書き込みの要求を送り、結果を分ける（例外を投げない）。
- *
- * @param operation 書き込みの操作
- * @param method HTTP のメソッド
- * @param path API の道
- * @param payload 送る本文
- * @param limit 本文の上限（バイト）
- */
+/** 書き込みの要求を送り、結果を分ける（例外を投げない）。 */
 async function sendWrite(
   operation: WriteOperation,
   method: 'POST' | 'PATCH',
@@ -289,13 +246,7 @@ async function sendWrite(
   })
 }
 
-/**
- * 行を作る。
- *
- * @param ref スキーマ名とテーブル名
- * @param definitionId 定義の識別
- * @param values 送るカラムの値（変えたカラムだけ。formDiff で作る）
- */
+/** 行を作る。 */
 export function createRow(
   ref: TableRef,
   definitionId: DefinitionId,
@@ -305,14 +256,7 @@ export function createRow(
   return sendWrite('create', 'POST', BUSINESS_DATA_PATHS.rows, payload, MAX_WRITE_BODY_BYTES)
 }
 
-/**
- * 行を更新する。
- *
- * @param ref スキーマ名とテーブル名
- * @param definitionId 定義の識別
- * @param key 行を指す主キー
- * @param values 送るカラムの値（変えたカラムだけ）
- */
+/** 行を更新する。 */
 export function updateRow(
   ref: TableRef,
   definitionId: DefinitionId,
@@ -323,13 +267,7 @@ export function updateRow(
   return sendWrite('update', 'PATCH', BUSINESS_DATA_PATHS.rows, payload, MAX_WRITE_BODY_BYTES)
 }
 
-/**
- * 行を削除する。
- *
- * @param ref スキーマ名とテーブル名
- * @param definitionId 定義の識別
- * @param key 行を指す主キー
- */
+/** 行を削除する。 */
 export function deleteRow(
   ref: TableRef,
   definitionId: DefinitionId,

@@ -46,13 +46,7 @@ public final class InvitationRequestValidation {
 
     private InvitationRequestValidation() {}
 
-    /**
-     * 2つを検証する。
-     *
-     * @param email メールアドレス（正規化の前の値。null でもよい）
-     * @param language 言語（null でもよい）
-     * @return 項目ごとの誤り（誤りが無ければ空）
-     */
+    /** 2つを検証する。 */
     public static List<FieldError> validate(String email, String language) {
         List<FieldError> errors = new ArrayList<>();
         checkEmail(email).ifPresent(reason -> errors.add(new FieldError(EMAIL, reason)));
@@ -60,12 +54,7 @@ public final class InvitationRequestValidation {
         return List.copyOf(errors);
     }
 
-    /**
-     * メールアドレスが決まりに合うかを判定する。
-     *
-     * @param raw 入力された値（正規化の前。null でもよい）
-     * @return 合わなければ理由（合えば空）
-     */
+    /** メールアドレスが決まりに合うかを判定する。 */
     public static Optional<FieldErrorReason> checkEmail(String raw) {
         if (raw == null || raw.isEmpty()) {
             return Optional.of(FieldErrorReason.REQUIRED);
@@ -89,8 +78,6 @@ public final class InvitationRequestValidation {
     /**
      * 検証を通ったメールアドレスを正規化した値にする。
      *
-     * @param raw 入力された値
-     * @return 正規化した値
      * @throws IllegalArgumentException 決まりに合わないとき（先に {@link #validate} で確かめる）
      */
     public static InvitationEmail toEmail(String raw) {
@@ -103,8 +90,6 @@ public final class InvitationRequestValidation {
     /**
      * 検証を通った言語を値にする。
      *
-     * @param raw 入力された値
-     * @return 言語
      * @throws IllegalArgumentException 決まりに合わないとき（先に {@link #validate} で確かめる）
      */
     public static Language toLanguage(String raw) {

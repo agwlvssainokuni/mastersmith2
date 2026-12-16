@@ -18,7 +18,7 @@ package cherry.mastersmith.targetdb.domain;
 import java.sql.SQLException;
 
 /**
- * 書き込みの文の直前にセーブポイントを置く口（Intent 261016-business-data-views の U2、reliability-design.md の 3節）。実装は書き込みの口
+ * 書き込みの文の直前にセーブポイントを置く口。実装は書き込みの口
  * （{@code TargetWriteAccess}）が持ち、トランザクションの管理者の {@code createSavepoint} を呼ぶ。文の文字列を組み立てない。
  */
 @FunctionalInterface

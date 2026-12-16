@@ -134,6 +134,7 @@
 ### 言語と命名
 
 - コード中のコメント（Javadoc・JSDoc を含む）、コミットメッセージ、ドキュメントは日本語で書く。画面の文言は日本語と英語の両方を用意し、既定を日本語とする。テストの説明文は英語（Testing Posture を参照）。
+- コメントには、名前と型から分からないこと（理由・制約・仕様の ID（`docs/spec` の PLT-064 など））を書く。Javadoc・JSDoc の `@param`・`@return`（`@returns`）は書かない（どんなときに失敗するかを書く `@throws` は書いてよい）。設計の記録の番号（Intent・U・BR・NFR・計画の番号）と変更の経緯は、コメントに書かない（`aidlc/` の記録と git の履歴に残る）。（2026-12-17 3巡目のリファクタリングで追加。依頼者の決定）
 - 命名は言語の慣習に従う。Java はクラスが PascalCase、メソッドと変数が camelCase、定数が UPPER_SNAKE_CASE。TypeScript は camelCase、React の部品・画面は PascalCase のファイル名、フックは `useXxx`、Props は `XxxProps`。
 - ソースファイルの先頭の Apache License 2.0 ヘッダーは `/* ... */` の形式で書く（`/** ... */` は使わない）。ヘッダーの有無は CI で検査する（Java は Spotless の `licenseHeader`、TypeScript・CSS は検査スクリプト等）。
 - 自作の SVG（アプリのアイコン・favicon など）は、先頭に HTML と同じ `<!-- ... -->` の形の Apache License 2.0 ヘッダーを置き、`frontend/scripts/check-license-header.mjs` の対象の拡張子に `.svg` を足す。favicon の `.ico`・`.png` などのバイナリはヘッダーを置けないため検査の対象の外とし、元の SVG から作る手順を README か記録に書く。SVG には `<script>`・イベントの属性（`onload` など）・外部の参照（外部の URL の `href`・読み込み）を入れない（固い制約は `project.md` の Forbidden）。

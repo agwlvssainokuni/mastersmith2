@@ -18,13 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * 一覧の1ページの指定（entities.md の PageRequest、BR5.1・BR5.7、NFR 設計の Q4: A）。
- *
- * @param page ページの番号（1〜{@value #MAX_PAGE}）
- * @param size 1ページの件数（20・50・100）
- * @param sort 要求の並べ替え（無ければ null）
- */
+/** 一覧の1ページの指定（entities.md の PageRequest、BR5.1・BR5.7、NFR 設計の Q4: A）。 */
 public record PageRequest(long page, int size, SortKey sort) {
 
     /** ページの番号の上限（NFR4.5、Q4: A）。 */
@@ -46,20 +40,12 @@ public record PageRequest(long page, int size, SortKey sort) {
         }
     }
 
-    /**
-     * 読み飛ばす行の数を、桁あふれしない整数で返す（BR5.7。最大は 99,999,900）。
-     *
-     * @return 読み飛ばす行の数
-     */
+    /** 読み飛ばす行の数を、桁あふれしない整数で返す（BR5.7。最大は 99,999,900）。 */
     public long offset() {
         return (page - 1) * size;
     }
 
-    /**
-     * 要求の並べ替えを返す。
-     *
-     * @return 並べ替え（無ければ空）
-     */
+    /** 要求の並べ替えを返す。 */
     public Optional<SortKey> sortKey() {
         return Optional.ofNullable(sort);
     }

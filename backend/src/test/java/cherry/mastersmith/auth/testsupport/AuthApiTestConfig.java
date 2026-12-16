@@ -30,33 +30,21 @@ public class AuthApiTestConfig {
     /** テストの基準の時刻。 */
     public static final Instant START = Instant.parse("2026-09-22T00:00:00Z");
 
-    /**
-     * 時刻を進める時計。
-     *
-     * @return 時計
-     */
+    /** 時刻を進める時計。 */
     @Bean
     @Primary
     public MutableClock mutableClock() {
         return new MutableClock(START);
     }
 
-    /**
-     * 照合の回数を数える包み。
-     *
-     * @return パスワードのハッシュの仕組み
-     */
+    /** 照合の回数を数える包み。 */
     @Bean
     @Primary
     public CountingPasswordEncoder countingPasswordEncoder() {
         return new CountingPasswordEncoder(new BCryptPasswordEncoder(4));
     }
 
-    /**
-     * 出来事の受け取り。
-     *
-     * @return 出来事の受け取り
-     */
+    /** 出来事の受け取り。 */
     @Bean
     public CapturedAuthenticationEvents capturedAuthenticationEvents() {
         return new CapturedAuthenticationEvents();

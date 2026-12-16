@@ -49,10 +49,10 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * U2 の認証の出来事と U3 のアクセス拒否の出来事、DSL の操作の出来事（Intent 260923-dsl-schema-loader の U4）、パスワードの変更の
- * 出来事（Intent 260925-user-management の U2）、招待と登録の出来事（同じ Intent の U3）、利用者の管理の操作の出来事（Intent
- * 260930-user-admin の U3）、初期管理者の作成と救済の出来事（Intent 261004-safety-carryover の FR1.5）、グループの操作の出来事
- * （Intent 261004-role-menu の U3）、ロールの操作の出来事（同じ Intent の U4）、業務データの操作の出来事（Intent
+ * U2 の認証の出来事と U3 のアクセス拒否の出来事、DSL の操作の出来事、パスワードの変更の
+ * 出来事、招待と登録の出来事（同じ Intent の U3）、利用者の管理の操作の出来事（Intent
+ * 260930-user-admin の U3）、初期管理者の作成と救済の出来事、グループの操作の出来事、
+ * ロールの操作の出来事（同じ Intent の U4）、業務データの操作の出来事（Intent
  * 261016-business-data-views の U2）を受け取り、監査イベントを1件ずつ追記する（BR1.1〜BR1.6、BR3.1、BR3.2）。
  *
  * <p>どちらの受け取りも {@link TransactionalEventListener} の確定の後（{@link TransactionPhase#AFTER_COMMIT}）で、
@@ -61,13 +61,13 @@ import org.springframework.transaction.event.TransactionalEventListener;
  *
  * <ul>
  *   <li>U2 の出来事はトランザクションの中で知らされるため、確定の後に同じスレッドで受け取る。取り消されたら受け取りは呼ばれず、
- *       記録もされない（BR1.4）。
+ *       記録もされない。
  *   <li>U3 の出来事は 401／403 の処理（トランザクションの外）で知らされるため、要求と同じスレッドで、応答を書く前にその場で
  *       受け取る。
  * </ul>
  *
  * <p>ほかの受け取り側の失敗で監査の記録が飛ばないよう、最優先の順番で受け取る。組み立て・トランザクションの開始・追記・確定の
- * すべてを受け止め、呼び出し元へ伝えない。再試行しない（BR3.1、NFR10.1）。
+ * すべてを受け止め、呼び出し元へ伝えない。再試行しない。
  *
  * <p>組み立て（出来事から監査イベントを作ること）に失敗したときの ERROR には、どの出来事でも、監査の種類（{@code auditEventType}）と
  * 例外のクラスの名前（{@code exceptionType}）だけを載せ、出来事の値は写さない。出来事の側が作る時点で値を確かめている（必須の値・
@@ -94,33 +94,20 @@ public class AuditEventListener {
 
     private final LongSupplier nanoTime;
 
-    /**
-     * 作る。
-     *
-     * @param recorder 新しいトランザクションでの追記
-     * @param nanoTime 書き込みの時間の測り方
-     */
+    /** 作る。 */
     public AuditEventListener(AuditEventRecorder recorder, LongSupplier nanoTime) {
         this.recorder = recorder;
         this.nanoTime = nanoTime;
     }
 
-    /**
-     * U2 の認証の出来事を受け取り、監査イベントを追記する。
-     *
-     * @param event 認証の出来事
-     */
+    /** U2 の認証の出来事を受け取り、監査イベントを追記する。 */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onAuthenticationEvent(AuthenticationEvent event) {
         record(() -> AuditEventFactory.from(event), () -> event == null ? null : event.eventType());
     }
 
-    /**
-     * U3 のアクセス拒否の出来事を受け取り、監査イベントを追記する。
-     *
-     * @param event アクセス拒否の出来事
-     */
+    /** U3 のアクセス拒否の出来事を受け取り、監査イベントを追記する。 */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onAdminAccessDeniedEvent(AdminAccessDeniedEvent event) {
@@ -132,8 +119,6 @@ public class AuditEventListener {
      *
      * <p>U4 は出来事を元の操作の確定の後に、トランザクションの外で知らせるため、要求と同じスレッドでその場で受け取る。巻き戻った操作の
      * 出来事は知らされない。
-     *
-     * @param event DSL の操作の出来事
      */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
@@ -142,14 +127,12 @@ public class AuditEventListener {
     }
 
     /**
-     * パスワードの変更の出来事を受け取り、監査イベントを追記する（Intent 260925-user-management の U2、契約 C8、BR7.2・BR7.3）。
+     * パスワードの変更の出来事を受け取り、監査イベントを追記する。
      *
      * <ul>
      *   <li>成功は変更のトランザクションの中で知らされるため、確定の後に受け取る。巻き戻った変更の出来事は受け取らない
      *   <li>今のパスワードの誤りはトランザクションの外で知らされるため、要求と同じスレッドでその場で受け取る
      * </ul>
-     *
-     * @param event パスワードの変更の出来事
      */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
@@ -158,10 +141,8 @@ public class AuditEventListener {
     }
 
     /**
-     * 招待したことの出来事を受け取り、監査イベントを追記する（Intent 260925-user-management の U3、契約 C8、BR8.1・BR8.5）。招待の
+     * 招待したことの出来事を受け取り、監査イベントを追記する。招待の
      * トランザクションの中で知らされるため、確定の後に受け取る。
-     *
-     * @param event 出来事
      */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
@@ -169,33 +150,21 @@ public class AuditEventListener {
         record(() -> AuditEventFactory.from(event), () -> AuditEventType.INVITATION_ISSUED);
     }
 
-    /**
-     * 招待を送り直したことの出来事を受け取り、監査イベントを追記する（U3、BR8.1・BR8.5）。
-     *
-     * @param event 出来事
-     */
+    /** 招待を送り直したことの出来事を受け取り、監査イベントを追記する（U3、BR8.1・BR8.5）。 */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onInvitationResentEvent(InvitationResentEvent event) {
         record(() -> AuditEventFactory.from(event), () -> AuditEventType.INVITATION_RESENT);
     }
 
-    /**
-     * 招待を取り消したことの出来事を受け取り、監査イベントを追記する（U3、BR8.1・BR8.5）。
-     *
-     * @param event 出来事
-     */
+    /** 招待を取り消したことの出来事を受け取り、監査イベントを追記する（U3、BR8.1・BR8.5）。 */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onInvitationCancelledEvent(InvitationCancelledEvent event) {
         record(() -> AuditEventFactory.from(event), () -> AuditEventType.INVITATION_CANCELLED);
     }
 
-    /**
-     * 登録を完了したことの出来事を受け取り、監査イベントを追記する（U3、BR8.2・BR8.5）。巻き戻った完了の出来事は受け取らない。
-     *
-     * @param event 出来事
-     */
+    /** 登録を完了したことの出来事を受け取り、監査イベントを追記する（U3、BR8.2・BR8.5）。巻き戻った完了の出来事は受け取らない。 */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onRegistrationCompletedEvent(RegistrationCompletedEvent event) {
@@ -203,10 +172,8 @@ public class AuditEventListener {
     }
 
     /**
-     * 登録の完了の要求のリンクの拒否の出来事を受け取り、監査イベントを追記する（U3、BR8.3・BR8.5）。トランザクションの外で知らされる
+     * 登録の完了の要求のリンクの拒否の出来事を受け取り、監査イベントを追記する。トランザクションの外で知らされる
      * ため、要求と同じスレッドでその場で受け取る。
-     *
-     * @param event 出来事
      */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
@@ -219,8 +186,6 @@ public class AuditEventListener {
      *
      * <p>成功も業務の拒否も、業務処理のトランザクションの中で知らされ、確定の後に受け取る（拒否は書き込みなしで確定する）。巻き戻った
      * 操作の出来事は受け取らない。書き込みの失敗は応答を変えず、ERROR を1回出す。
-     *
-     * @param event 出来事
      */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
@@ -231,12 +196,10 @@ public class AuditEventListener {
     }
 
     /**
-     * グループの操作の出来事を受け取り、監査イベントを追記する（Intent 261004-role-menu の U3、契約 C10、BR8.1・BR8.2、NFR3.5）。
+     * グループの操作の出来事を受け取り、監査イベントを追記する。
      *
      * <p>成功は操作のトランザクションの中で、業務の拒否は1つ目を巻き戻した後の2つ目のトランザクション（書き込みなし）の中で知らされ、
      * どちらも確定の後に受け取る。巻き戻った操作の出来事は受け取らない。書き込みの失敗は応答を変えず、ERROR を1回出す（既存の扱い）。
-     *
-     * @param event 出来事
      */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
@@ -247,13 +210,11 @@ public class AuditEventListener {
     }
 
     /**
-     * ロールの操作の出来事を受け取り、監査イベントを追記する（Intent 261004-role-menu の U4、契約 C10、BR11.1・BR11.2、NFR3.5）。
+     * ロールの操作の出来事を受け取り、監査イベントを追記する。
      *
      * <p>成功は操作のトランザクションの中で、業務の拒否と違反の読み替えは1つ目を巻き戻した後の2つ目のトランザクション（書き込みなし）の
      * 中で知らされ、どちらも確定の後に受け取る。巻き戻った操作の出来事は受け取らない。書き込みの失敗は応答を変えず、ERROR を1回出す
      * （既存の扱い）。
-     *
-     * @param event 出来事
      */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
@@ -271,8 +232,6 @@ public class AuditEventListener {
      * 1回出す。ERROR には {@code detail}・主キーの値・例外（原因）を載せず、主キーのカラムの数・{@code keyTruncated}・例外のクラスの
      * 名前だけを載せる（BR11.5、NFR8.4。H2 の例外の文に detail の値が入るため。試しの W11）。ほかの出来事の ERROR は変えない。組み立てに
      * 失敗したときは、ほかの出来事と同じく種類と例外のクラスの名前だけを載せ、例外（原因）は載せない。
-     *
-     * @param event 出来事
      */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
@@ -286,7 +245,7 @@ public class AuditEventListener {
     }
 
     /**
-     * 業務データの出来事の書き込みに失敗したときに ERROR に載せる項目（BR11.5）。{@code detail}・主キーの値を載せず、主キーの
+     * 業務データの出来事の書き込みに失敗したときに ERROR に載せる項目。{@code detail}・主キーの値を載せず、主キーの
      * カラムの数と {@code keyTruncated} だけを載せる。
      */
     private static Map<String, Object> businessDataFields(BusinessDataChangedEvent event) {
@@ -310,12 +269,10 @@ public class AuditEventListener {
     }
 
     /**
-     * 初期管理者の作成の出来事を受け取り、監査イベントを追記する（Intent 261004-safety-carryover の FR1.5・FR1.8）。
+     * 初期管理者の作成の出来事を受け取り、監査イベントを追記する。
      *
      * <p>作成の確定の後に、トランザクションの外で知らされるため、起動と同じスレッドでその場で受け取る。書き込みの失敗は起動を止めず、
      * ERROR を1回出す。
-     *
-     * @param event 出来事
      */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
@@ -328,8 +285,6 @@ public class AuditEventListener {
      *
      * <p>救済のトランザクションの中で知らされるため、確定の後に受け取る。巻き戻った救済の出来事は受け取らない（FR1.2a）。書き込みの
      * 失敗は救済を巻き戻さず、起動も止めず、ERROR を1回出す。
-     *
-     * @param event 出来事
      */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
@@ -340,9 +295,6 @@ public class AuditEventListener {
     /**
      * 監査イベントを組み立てて追記し、失敗を受け止めて ERROR を1回出す（例外（原因）を載せる）。書き込みに失敗したときは、組み立てた
      * 監査イベントの項目を載せる。
-     *
-     * @param builder 監査イベントの組み立て
-     * @param eventType 組み立てに失敗したときに ERROR に載せる種類（出来事が無いときは null）
      */
     private void record(Supplier<AuditEvent> builder, Supplier<?> eventType) {
         record(builder, eventType, AuditEventListener::fields, true);
@@ -350,17 +302,12 @@ public class AuditEventListener {
 
     /**
      * 監査イベントを組み立てて追記し、失敗を受け止めて ERROR を1回出す。メッセージは固定の文で、例外のメッセージは使わない。最後に例外の
-     * クラスの名前を載せる（NFR10.3）。
+     * クラスの名前を載せる。
      *
      * <ul>
      *   <li>組み立てに失敗したときは、種類だけを載せる（出来事の値は写さない。2巡目のリファクタリング。クラスの説明を参照）
      *   <li>書き込みに失敗したときは、記録しようとした項目（メールアドレスを含む）をキーと値で載せる
      * </ul>
-     *
-     * @param builder 監査イベントの組み立て
-     * @param eventType 組み立てに失敗したときに ERROR に載せる種類（出来事が無いときは null）
-     * @param writeFailureFields 書き込みに失敗したときに ERROR に載せる項目（組み立てた監査イベントを受ける）
-     * @param withCause ERROR に例外（原因）を載せるか
      */
     private void record(
             Supplier<AuditEvent> builder,

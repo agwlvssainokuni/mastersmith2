@@ -42,12 +42,7 @@ public final class TimeZoneName {
 
     private TimeZoneName() {}
 
-    /**
-     * 名前が決まりに合うかを判定する。
-     *
-     * @param raw 入力された名前（null でもよい）
-     * @return 合わなければ理由（合えば空）
-     */
+    /** 名前が決まりに合うかを判定する。 */
     public static Optional<FieldErrorReason> check(String raw) {
         if (raw == null || raw.isEmpty() || raw.length() > MAX_LENGTH) {
             return Optional.of(FieldErrorReason.INVALID_VALUE);
@@ -55,11 +50,7 @@ public final class TimeZoneName {
         return NAMES.contains(raw) ? Optional.empty() : Optional.of(FieldErrorReason.INVALID_VALUE);
     }
 
-    /**
-     * 作り置きの不変の名前の集合を返す（毎回同じ参照。変更できない）。
-     *
-     * @return 名前の集合
-     */
+    /** 作り置きの不変の名前の集合を返す（毎回同じ参照。変更できない）。 */
     public static Set<String> names() {
         return NAMES;
     }

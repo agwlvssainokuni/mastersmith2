@@ -23,7 +23,7 @@ import java.sql.SQLException;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * 内部DB の PostgreSQL の結合テストが使うコンテナ（BR6.5）。JVM ごとに 1 つ起動して使い回し、JVM の終わりで止める。イメージは対象DB の
+ * 内部DB の PostgreSQL の結合テストが使うコンテナ。JVM ごとに 1 つ起動して使い回し、JVM の終わりで止める。イメージは対象DB の
  * PostgreSQL と同じ版とダイジェスト（{@link TargetDbImages#postgres()}）。管理者のパスワードは起動ごとの乱数。
  */
 public final class InternalDbPostgresContainer {
@@ -36,11 +36,7 @@ public final class InternalDbPostgresContainer {
 
     private InternalDbPostgresContainer() {}
 
-    /**
-     * 起動済みのコンテナを返す（まだなら起動する）。
-     *
-     * @return コンテナ
-     */
+    /** 起動済みのコンテナを返す（まだなら起動する）。 */
     public static synchronized PostgreSQLContainer get() {
         if (container == null) {
             PostgreSQLContainer started =
@@ -55,7 +51,6 @@ public final class InternalDbPostgresContainer {
     /**
      * コンテナの管理者の接続（コンテナ既定のデータベースへ）。
      *
-     * @return 接続
      * @throws SQLException 接続の失敗
      */
     static Connection adminConnection() throws SQLException {
@@ -63,20 +58,12 @@ public final class InternalDbPostgresContainer {
         return DriverManager.getConnection(c.getJdbcUrl(), c.getUsername(), ADMIN_PASSWORD);
     }
 
-    /**
-     * 管理者のパスワード。
-     *
-     * @return パスワード（起動ごとの乱数）
-     */
+    /** 管理者のパスワード。 */
     static String adminPassword() {
         return ADMIN_PASSWORD;
     }
 
-    /**
-     * コンテナ内の PostgreSQL のポート（ホストへ写した番号）。
-     *
-     * @return ポート番号
-     */
+    /** コンテナ内の PostgreSQL のポート（ホストへ写した番号）。 */
     public static int mappedPort() {
         return get().getMappedPort(PORT);
     }

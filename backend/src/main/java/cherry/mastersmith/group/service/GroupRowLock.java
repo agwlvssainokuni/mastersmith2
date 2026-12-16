@@ -18,11 +18,7 @@ package cherry.mastersmith.group.service;
 /** グループの行の排他の結果（{@code entities.md} の GroupRowLock、BR5.3）。 */
 public sealed interface GroupRowLock permits GroupRowLock.Locked, GroupRowLock.Busy {
 
-    /**
-     * 排他を取れた（行が無ければ {@code exists} が偽で、何も排他していない）。
-     *
-     * @param exists グループがいるか
-     */
+    /** 排他を取れた（行が無ければ {@code exists} が偽で、何も排他していない）。 */
     record Locked(boolean exists) implements GroupRowLock {}
 
     /** 待ちの上限切れ（呼び出し元は巻き戻して {@code GROUP_BUSY} で断る）。 */

@@ -33,7 +33,6 @@ public final class NavIconPolicy {
     /**
      * 許した名前の集まりから作る。
      *
-     * @param allowed 許した名前（{@link #DEFAULT_ICON} を含む）
      * @throws IllegalArgumentException 既定のアイコンを含まないとき
      */
     public NavIconPolicy(Set<String> allowed) {
@@ -43,21 +42,12 @@ public final class NavIconPolicy {
         }
     }
 
-    /**
-     * DSL の {@code icon} を照らす。
-     *
-     * @param icon DSL の値（null でもよい）
-     * @return 一覧の名前と文字どおり一致すればそのまま、そうでなければ {@link #DEFAULT_ICON}
-     */
+    /** DSL の {@code icon} を照らす。 */
     public String iconOf(String icon) {
         return icon != null && allowed.contains(icon) ? icon : DEFAULT_ICON;
     }
 
-    /**
-     * 許した名前の集まりを返す。
-     *
-     * @return 許した名前（変更できない）
-     */
+    /** 許した名前の集まりを返す。 */
     public Set<String> allowed() {
         return allowed;
     }

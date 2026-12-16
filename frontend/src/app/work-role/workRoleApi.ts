@@ -50,11 +50,7 @@ function parseRef(value: unknown): WorkRoleRef | undefined {
   return { roleId, name }
 }
 
-/**
- * 作業ロールの応答を写す。形が違えば undefined。
- *
- * @param body 応答の本文
- */
+/** 作業ロールの応答を写す。形が違えば undefined。 */
 export function parseWorkRole(body: unknown): WorkRoleState | undefined {
   if (!isObject(body) || !Array.isArray(body.roles)) {
     return undefined
@@ -90,11 +86,7 @@ export async function getWorkRole(): Promise<WorkRoleState> {
   return state
 }
 
-/**
- * 作業ロールを切り替える（204）。拒否は ApiError（ROLE_NOT_ASSIGNED・ROLE_BUSY・VALIDATION_FAILED）。
- *
- * @param roleId 切り替える先のロールの ID
- */
+/** 作業ロールを切り替える（204）。拒否は ApiError（ROLE_NOT_ASSIGNED・ROLE_BUSY・VALIDATION_FAILED）。 */
 export async function switchWorkRole(roleId: number): Promise<void> {
   const body: { roleId: number } = { roleId }
   await apiRequest(WORK_ROLE_API, {

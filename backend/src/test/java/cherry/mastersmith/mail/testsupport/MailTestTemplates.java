@@ -43,11 +43,7 @@ public final class MailTestTemplates {
 
     private MailTestTemplates() {}
 
-    /**
-     * テスト用の一覧と置き場で準備したテンプレートを返す。
-     *
-     * @return 準備したテンプレート
-     */
+    /** テスト用の一覧と置き場で準備したテンプレートを返す。 */
     public static MailTemplateRegistry registry() {
         return MailTemplateRegistry.prepare(CATALOG, LOCATION, new PathMatchingResourcePatternResolver());
     }

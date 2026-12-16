@@ -33,7 +33,7 @@ import org.springframework.stereotype.Repository;
 /**
  * プレビューの表（{@code dsl_previews}、最大1行）の DB アクセス。呼び出し側（業務処理）のトランザクションの中で使う。
  *
- * <p>置くのは固定の鍵の1行への「あれば更新・無ければ挿入」（{@link KeyedUpsertExecutor}）で、2人がほぼ同時に置いたときは後に確定した方が残る（BR1.4、NFR8.3）。今の状態の読み取りは
+ * <p>置くのは固定の鍵の1行への「あれば更新・無ければ挿入」（{@link KeyedUpsertExecutor}）で、2人がほぼ同時に置いたときは後に確定した方が残る。今の状態の読み取りは
  * 本文の列を取らない（NFR 設計の performance-design.md 3節）。
  */
 @Repository
@@ -43,27 +43,13 @@ public class DslPreviewRepository {
 
     private final KeyedUpsertExecutor upsertExecutor;
 
-    /**
-     * DB アクセスを作る。
-     *
-     * @param entityManager JPA のエンティティの管理
-     */
+    /** DB アクセスを作る。 */
     public DslPreviewRepository(EntityManager entityManager) {
         this.entityManager = entityManager;
         this.upsertExecutor = new KeyedUpsertExecutor(entityManager);
     }
 
-    /**
-     * プレビューを置く（行が無ければ入れ、あれば置き換える。共通の「あれば更新・無ければ挿入」の手順）。
-     *
-     * @param previewId 新しいプレビューの識別
-     * @param yamlBytes 本文のバイト列
-     * @param dslHash DSL の識別
-     * @param source 出どころ
-     * @param placedByUserId 置いた管理者の利用者 ID
-     * @param placedAt 置いた日時
-     * @return 書いた行の数（1）
-     */
+    /** プレビューを置く（行が無ければ入れ、あれば置き換える。共通の「あれば更新・無ければ挿入」の手順）。 */
     public int place(
             UUID previewId, byte[] yamlBytes, String dslHash, DslSource source, long placedByUserId, Instant placedAt) {
         // 本文のバイト列は複製せずにそのまま束縛する。どの経路で書いたかは呼び出し元に要らないため読み捨てる。
@@ -79,11 +65,7 @@ public class DslPreviewRepository {
         return 1;
     }
 
-    /**
-     * 今のプレビューの参照を、本文を読まずに返す。
-     *
-     * @return 参照（プレビューが無ければ空）
-     */
+    /** 今のプレビューの参照を、本文を読まずに返す。 */
     public Optional<DslPreviewRef> findRef() {
         List<DslPreviewRef> rows = entityManager
                 .createQuery(
@@ -95,11 +77,7 @@ public class DslPreviewRepository {
         return rows.stream().findFirst();
     }
 
-    /**
-     * 今のプレビューの本文と参照を返す。
-     *
-     * @return 本文と参照（プレビューが無ければ空）
-     */
+    /** 今のプレビューの本文と参照を返す。 */
     public Optional<DslContent<DslPreviewRef>> findContent() {
         List<DslPreviewRecord> rows = entityManager
                 .createQuery("select p from DslPreviewRecord p", DslPreviewRecord.class)
@@ -110,12 +88,7 @@ public class DslPreviewRepository {
         return content;
     }
 
-    /**
-     * previewId を指定してプレビューの行を消す。
-     *
-     * @param previewId プレビューの識別
-     * @return 消した行の数（一致すれば 1、違えば 0。BR4.3）
-     */
+    /** previewId を指定してプレビューの行を消す。 */
     public int deleteByPreviewId(UUID previewId) {
         return entityManager
                 .createQuery("delete from DslPreviewRecord p where p.previewId = :previewId")

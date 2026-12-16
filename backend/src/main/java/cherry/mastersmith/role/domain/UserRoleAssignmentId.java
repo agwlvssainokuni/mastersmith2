@@ -32,12 +32,7 @@ public class UserRoleAssignmentId implements Serializable {
     /** JPA が使う。 */
     protected UserRoleAssignmentId() {}
 
-    /**
-     * 主キーを作る。
-     *
-     * @param roleId ロールの ID
-     * @param userId 利用者 ID
-     */
+    /** 主キーを作る。 */
     public UserRoleAssignmentId(long roleId, long userId) {
         this.roleId = roleId;
         this.userId = userId;

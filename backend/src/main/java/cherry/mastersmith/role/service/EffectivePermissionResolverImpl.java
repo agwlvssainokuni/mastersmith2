@@ -53,14 +53,7 @@ public class EffectivePermissionResolverImpl implements EffectivePermissionResol
 
     private final TransactionTemplate readOnly;
 
-    /**
-     * 作る。
-     *
-     * @param reader 利用者のロールを決める読み取り
-     * @param settings 権限の設定の表の読み取り
-     * @param activeDsl 適用中の DSL の提供口
-     * @param transactionManager トランザクションの管理
-     */
+    /** 作る。 */
     public EffectivePermissionResolverImpl(
             UserRoleReader reader,
             PermissionSettingRepository settings,

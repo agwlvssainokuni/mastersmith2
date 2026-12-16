@@ -30,7 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * プレビューの要約を求める（BR2.3）。DB にも時計にも触れない純粋な関数。
+ * プレビューの要約を求める。DB にも時計にも触れない純粋な関数。
  *
  * <p>表示名が空（空の文字列・空白だけ）の場所は、メニューの項目・テーブル・カラム・固定の選択肢の表示名を DSL の順に数え、言語ごとに
  * 1件とする。一覧は先頭の100件まで、総数は別に返す。
@@ -42,12 +42,7 @@ public final class DslSummaryCalculator {
 
     private DslSummaryCalculator() {}
 
-    /**
-     * 要約を求める。
-     *
-     * @param model プレビューのモデル
-     * @return 要約
-     */
+    /** 要約を求める。 */
     public static Summary summarize(DslModel model) {
         int tableCount = 0;
         int viewCount = 0;

@@ -37,21 +37,10 @@ public final class AuditDetailBuilder {
 
     private AuditDetailBuilder() {}
 
-    /**
-     * 作った {@code detail} と、主キーのカラムの数・切り詰めたか。
-     *
-     * @param json {@code detail} の JSON（主キーが無ければ null）
-     * @param keyColumnCount 主キーのカラムの数
-     * @param keyTruncated 値を切り詰めたなら true
-     */
+    /** 作った {@code detail} と、主キーのカラムの数・切り詰めたか。 */
     public record AuditDetail(String json, int keyColumnCount, boolean keyTruncated) {}
 
-    /**
-     * 主キーの値から {@code detail} を作る。
-     *
-     * @param key 主キーのカラムと文字の値（主キーの順。無ければ空。値は null を許す）
-     * @return {@code detail}（主キーが空なら JSON は null）
-     */
+    /** 主キーの値から {@code detail} を作る。 */
     public static AuditDetail build(Map<String, String> key) {
         Objects.requireNonNull(key, "key は必須です");
         if (key.isEmpty()) {

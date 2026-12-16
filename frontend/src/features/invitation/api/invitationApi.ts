@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 招待の管理の API（契約 C5 の4本）を呼ぶ関数（frontend-components.md の 5節、security-design.md の 1節・3.3・3.4）。
+// 招待の管理の API（契約 C5 の4本）を呼ぶ関数。
 // すべて既存の ApiClient を通し、アクセストークン・401 での更新・Accept-Language は ApiClient に任せる。
 // 失敗は ApiClient の ApiError（kind・status・code、本文が Problem Details なら problem）としてそのまま投げる。
 // 成功の本文は一覧・招待・送り直しだけ JSON として読み、決まった項目だけの値を作る（知らない項目は捨てる。

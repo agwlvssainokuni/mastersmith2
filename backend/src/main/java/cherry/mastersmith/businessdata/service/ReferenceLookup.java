@@ -72,10 +72,10 @@ import org.springframework.stereotype.Service;
  * 参照の項目（REFERENCE の選択肢・LOOKUP のピッカーの情報。B1）と、参照先の検索 API の検索・ラベルの1件読み、U2 が保存の前に呼ぶ
  * 確かめの口 {@link #check}・{@link #countState}（B2）を受け持つ。
  *
- * <p>参照先は参照元のカラムの DSL の options から引き（BR2.1）、参照先の判定の材料は参照元の判定で取った写しで作る（BR2.2）。REFERENCE
- * で読める項目があるときだけ、{@code REFERENCE} の目的で対象DB の読み取りの接続を1回借り（BR8.2）、その中で全体の締め切り
- * （{@link ReferenceReadDeadline}）を決めて文ごとに上限を絞る（BR8.4）。同じ参照先は1回だけ読み（BR4.7）、失敗の後は残りを読まない
- * （BR8.5）。トランザクションを開かない。
+ * <p>参照先は参照元のカラムの DSL の options から引き、参照先の判定の材料は参照元の判定で取った写しで作る。REFERENCE
+ * で読める項目があるときだけ、{@code REFERENCE} の目的で対象DB の読み取りの接続を1回借り、その中で全体の締め切り
+ * （{@link ReferenceReadDeadline}）を決めて文ごとに上限を絞る。同じ参照先は1回だけ読み、失敗の後は残りを読まない。
+ * トランザクションを開かない。
  *
  * <p>対象DB の失敗を写す所で、診断の WARN を1行だけ出す（キー {@code purpose}・{@code reason}・{@code sqlState}・
  * {@code vendorCode}・{@code exceptionClass}・{@code budgetExceeded}。名前・値・メッセージを出さない。BR8.7・observability-design.md
@@ -96,14 +96,7 @@ public class ReferenceLookup {
 
     private final ColumnValueCodec codec = new ColumnValueCodec();
 
-    /**
-     * 作る。
-     *
-     * @param resolver 判定の材料を作る口（参照先の判定の材料を同じ写しで作る）
-     * @param readAccess 業務データの読み取りの口
-     * @param executor 行の SQL の部品
-     * @param clock 時計（全体の締め切りに使う）
-     */
+    /** 作る。 */
     public ReferenceLookup(
             TableAccessResolver resolver, TargetReadAccess readAccess, RowSqlExecutor executor, Clock clock) {
         this.resolver = resolver;
@@ -115,11 +108,7 @@ public class ReferenceLookup {
     /** 定義の取得の参照の項目の結果。 */
     public sealed interface DefinitionReferences {
 
-        /**
-         * 項目を作れた。
-         *
-         * @param fields カラムの名前ごとの参照の項目（参照でないカラムは含めない。DSL の並び）
-         */
+        /** 項目を作れた。 */
         record Read(Map<String, ReferenceField> fields) implements DefinitionReferences {
 
             /** 対応表を、順を保ったまま変更できないものにする。 */
@@ -128,11 +117,7 @@ public class ReferenceLookup {
             }
         }
 
-        /**
-         * 対象DB の失敗で定義の取得ごと失敗した（BR1.5。どの項目かは持たない）。
-         *
-         * @param reason 理由
-         */
+        /** 対象DB の失敗で定義の取得ごと失敗した（BR1.5。どの項目かは持たない）。 */
         record Failed(ReferenceFailureReason reason) implements DefinitionReferences {
 
             /** 理由が必須であることを確かめる。 */
@@ -143,11 +128,8 @@ public class ReferenceLookup {
     }
 
     /**
-     * 定義の取得の参照の項目を作る（BR4.1・BR3.3・BR3.1・BR4・BR5.1）。用途が VIEW なら何も作らず、対象DB を読まない。
+     * 定義の取得の参照の項目を作る。用途が VIEW なら何も作らず、対象DB を読まない。
      *
-     * @param source 参照元の判定の材料と写し
-     * @param purpose 用途
-     * @return 項目、または失敗
      * @throws BusinessDataUnexpectedException 想定外の失敗（メッセージも原因も持たない）
      */
     public DefinitionReferences definitionReferences(TableAccessResolution.Resolved source, DefinitionPurpose purpose) {
@@ -169,7 +151,7 @@ public class ReferenceLookup {
             }
             ReferenceTarget t = target.get();
             if (!purpose.editable(column)) {
-                // 入力できない項目のために参照先を読まない（BR3.3）。
+                // 入力できない項目のために参照先を読まない。
                 fields.put(column.column(), ReferenceField.noPermission(t.kind()));
                 continue;
             }
@@ -179,7 +161,7 @@ public class ReferenceLookup {
                 continue;
             }
             if (t.kind() == OptionSourceKind.LOOKUP) {
-                // ラベルの列の型はピッカーの列の型と同じ材料から決め、問い合わせを足さない（D30・NFR2.1.1）。
+                // ラベルの列の型はピッカーの列の型と同じ材料から決め、問い合わせを足さない。
                 fields.put(
                         column.column(),
                         ReferenceField.lookup(
@@ -196,7 +178,7 @@ public class ReferenceLookup {
                     .add(column.column());
         }
         if (pending.isEmpty()) {
-            // 読む REFERENCE が無ければ借りない（BR8.2）。
+            // 読む REFERENCE が無ければ借りない。
             return new DefinitionReferences.Read(fields);
         }
         TargetReadOutcome<ReadOutcome> outcome =
@@ -239,7 +221,7 @@ public class ReferenceLookup {
                     try {
                         return new ReadOutcome.Failed(ReferenceReadFailure.of(failed.failure()));
                     } catch (IllegalArgumentException e) {
-                        // INVALID_VALUE・UNEXPECTED は写さず想定外にする（reliability-design.md 5.2）。
+                        // INVALID_VALUE・UNEXPECTED は写さず想定外にする。
                         return new ReadOutcome.Unexpected();
                     }
                 }
@@ -276,11 +258,8 @@ public class ReferenceLookup {
     /**
      * ピッカーの検索（判定の順の ③〜⑤。BR1.2・BR1.3・BR5.2〜BR5.9）。写しを1回取り、参照元のカラムが LOOKUP で FULL、参照先が
      * {@code AVAILABLE} で、条件のカラムがすべて {@code searchFields} にあるときだけ、{@code REFERENCE} の目的で接続を1回借りて文を
-     * 1つ流す（件数を数えない。BR8.2）。値が空の条件は SQL に使わない（BR5.4）。
+     * 1つ流す（件数を数えない。BR8.2）。値が空の条件は SQL に使わない。
      *
-     * @param userId 利用者 ID（要求の文脈から読んだもの）
-     * @param query 本文の形を確かめた検索の要求
-     * @return 行・同じ応答の拒否・値の型の誤り・失敗
      * @throws BusinessDataUnexpectedException 想定外の失敗（メッセージも原因も持たない）
      */
     public ReferenceRowsResult search(long userId, ReferenceRowsQuery query) {
@@ -290,7 +269,7 @@ public class ReferenceLookup {
         }
         Optional<Located> located = locateForApi(userId, query);
         if (located.isEmpty() || located.get().target().kind() != OptionSourceKind.LOOKUP) {
-            // REFERENCE に検索は送れない（BR5.2）。
+            // REFERENCE に検索は送れない。
             return new ReferenceRowsResult.Denied();
         }
         ReferenceTarget target = located.get().target();
@@ -340,9 +319,6 @@ public class ReferenceLookup {
      * カラムの型に変えられなければ問い合わせずに 403 の同じ応答にする。一致は DB の比べ方に従い、並びの最初の1行のラベルを返す。行が
      * 無ければ 403 の同じ応答。
      *
-     * @param userId 利用者 ID（要求の文脈から読んだもの）
-     * @param query 本文の形を確かめたラベルの1件読みの要求
-     * @return 1行・同じ応答の拒否・失敗
      * @throws BusinessDataUnexpectedException 想定外の失敗（メッセージも原因も持たない）
      */
     public ReferenceRowsResult label(long userId, ReferenceRowsQuery query) {
@@ -378,11 +354,6 @@ public class ReferenceLookup {
      * DB の比べ方で値の一致する行を 201 行まで読み、最初の 200 行の中に型つきの値として厳密に一致する行があるときだけ {@code Found}。
      * WARN を出さず、値をログに出さない。
      *
-     * @param source 参照元の判定の材料と写し（U2 が取ったもの）
-     * @param column 参照元のカラム
-     * @param value 確かめる値
-     * @param session U2 が借りた読み取りの接続
-     * @return 結果
      * @throws BusinessDataUnexpectedException 想定外の失敗（メッセージも原因も持たない）
      */
     public ReferenceCheckResult check(
@@ -428,10 +399,6 @@ public class ReferenceLookup {
      * ずに {@code NoPermission}、LOOKUP は数えず {@code Available}、REFERENCE は選択肢と同じ読み方で 201 行まで読み、201 行目が
      * あれば {@code TooMany}。WARN を出さず、値・ラベルを返さない。
      *
-     * @param source 参照元の判定の材料と写し（U2 が取ったもの）
-     * @param column 参照元のカラム
-     * @param session U2 が借りた読み取りの接続
-     * @return 結果
      * @throws BusinessDataUnexpectedException 想定外の失敗（メッセージも原因も持たない）
      */
     public ReferenceCountState countState(
@@ -461,12 +428,9 @@ public class ReferenceLookup {
     }
 
     /**
-     * 保存前の確かめに向けた口（Intent 261029-reference-lookup-cleanup の U2、計画の 9節 Q1）。参照元のテーブルの REFERENCE・LOOKUP
+     * 保存前の確かめに向けた口。参照元のテーブルの REFERENCE・LOOKUP
      * のカラムと参照先を、判定の材料のカラムの並び（DSL の並び）で返す。参照先は同じ写しの DSL から引き、FIXED と参照でないカラムを
      * 含めない。対象DB を読まない。
-     *
-     * @param source 参照元の判定の材料と写し
-     * @return カラムの名前ごとの参照先（並びを保つ。変更できない）
      */
     public Map<String, ReferenceTarget> writeTargets(TableAccessResolution.Resolved source) {
         Objects.requireNonNull(source, "source は必須です");
@@ -486,12 +450,8 @@ public class ReferenceLookup {
     }
 
     /**
-     * 参照先を読めるかを、参照元と同じ写しで判定する（Intent 261029-reference-lookup-cleanup の U2、計画の 9節 Q1、BR3.2）。対象DB を
+     * 参照先を読めるかを、参照元と同じ写しで判定する。対象DB を
      * 読まない。
-     *
-     * @param source 参照元の判定の材料と写し
-     * @param target 参照先（{@link #writeTargets} で引いたもの）
-     * @return {@link ReferenceStatus#AVAILABLE} か {@link ReferenceStatus#NO_PERMISSION}
      */
     public ReferenceStatus accessOf(TableAccessResolution.Resolved source, ReferenceTarget target) {
         Objects.requireNonNull(source, "source は必須です");
@@ -501,7 +461,7 @@ public class ReferenceLookup {
     }
 
     /**
-     * 検索 API の ③ の判定（BR1.3・BR3.3・BR6.1）。写しを1回取り、参照元のテーブル・カラムを DSL と照らし、参照元のカラムの主権限が
+     * 検索 API の ③ の判定。写しを1回取り、参照元のテーブル・カラムを DSL と照らし、参照元のカラムの主権限が
      * FULL で、参照先が {@code AVAILABLE} のときだけ参照先を返す。
      */
     private Optional<Located> locateForApi(long userId, ReferenceRowsQuery query) {
@@ -602,12 +562,7 @@ public class ReferenceLookup {
         };
     }
 
-    /**
-     * 照らした参照先と、その判定の材料（{@code AVAILABLE} のもの）。
-     *
-     * @param target 参照先
-     * @param view 参照先のテーブルの判定の材料
-     */
+    /** 照らした参照先と、その判定の材料（{@code AVAILABLE} のもの）。 */
     private record Located(ReferenceTarget target, TableAccessView view) {}
 
     private Optional<DslTable> dslTable(TableAccessResolution.Resolved source) {
@@ -637,13 +592,7 @@ public class ReferenceLookup {
                 .log("対象DB の参照先を読めませんでした");
     }
 
-    /**
-     * 読む参照先1つ（同じ参照先を指す参照元のカラムをまとめる）。
-     *
-     * @param target 参照先
-     * @param view 参照先の判定の材料
-     * @param columns 参照元のカラムの名前
-     */
+    /** 読む参照先1つ（同じ参照先を指す参照元のカラムをまとめる）。 */
     private record Pending(ReferenceTarget target, TableAccessView view, List<String> columns) {
 
         Pending(ReferenceTarget target, TableAccessView view) {

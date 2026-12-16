@@ -55,12 +55,7 @@ final class RowSqlBuilder {
 
     private final String table;
 
-    /**
-     * 作る。
-     *
-     * @param dialect 方言
-     * @param view 判定の材料
-     */
+    /** 作る。 */
     RowSqlBuilder(RowDialect dialect, TableAccessView view) {
         this.dialect = dialect;
         this.view = view;
@@ -69,31 +64,13 @@ final class RowSqlBuilder {
                 + SqlIdentifiers.quoteKnown(dialect.product(), view.table(), names.tables());
     }
 
-    /**
-     * 選ぶ列1つ。
-     *
-     * @param column カラム
-     * @param expression 選ぶ式（{@link RowDialect} が組み立てたもの。別名は付けない）
-     * @param key 主キーの値として返すなら true
-     * @param limit 文字数の上限
-     */
+    /** 選ぶ列1つ。 */
     record Selected(ColumnAccess column, String expression, boolean key, int limit) {}
 
-    /**
-     * WHERE の句とバインドする値。
-     *
-     * @param sql 句（条件が無ければ空の文字）
-     * @param values バインドする値（句の ? の順）
-     */
+    /** WHERE の句とバインドする値。 */
     record Where(String sql, List<BoundValue> values) {}
 
-    /**
-     * 組み立てた文と、選んだ列とバインドする値。
-     *
-     * @param sql 文
-     * @param selected 選んだ列（結果の位置の順）
-     * @param values バインドする値（文の ? の順。ページの上限と読み飛ばす数は含めない）
-     */
+    /** 組み立てた文と、選んだ列とバインドする値。 */
     record Query(String sql, List<Selected> selected, List<BoundValue> values) {}
 
     String column(String name) {
@@ -174,12 +151,8 @@ final class RowSqlBuilder {
     }
 
     /**
-     * 参照先の読み取りの WHERE の句（Intent 261029-reference-lookup-cleanup の U1、BR4.2・BR11.4、performance-design.md 1.1）。検索の
+     * 参照先の読み取りの WHERE の句。検索の
      * 条件の句に、値のカラムの {@code IS NOT NULL}（指定のとき）と、文字の型の値の長さの条件を AND で足す。
-     *
-     * @param base 検索の条件の句
-     * @param spec 参照先の読み取りの指定
-     * @return 句
      */
     Where referenceWhere(Where base, ReferenceReadSpec spec) {
         ColumnAccess value = referenceValueColumn(spec);
@@ -202,14 +175,10 @@ final class RowSqlBuilder {
     }
 
     /**
-     * 参照先の読み取りの文（Intent 261029-reference-lookup-cleanup の U1、BR7.3・BR11.4、performance-design.md 1.2）。値のカラムを
+     * 参照先の読み取りの文。値のカラムを
      * 主キーの値の側（{@code Selected.key} が真）に {@code SUBSTRING(…,1,上限+1)} で、表示の列を一覧の上限で切って選び、固定の並びを
      * 先頭の 100 字の項で付ける。主キーのある参照先は既存の {@link #page} と同じく主キーで結ぶ形、無い参照先は結ばない形。末尾に
      * {@code LIMIT ? OFFSET ?} を置く。件数の文は作らない。
-     *
-     * @param where {@link #referenceWhere} の句
-     * @param spec 参照先の読み取りの指定
-     * @return 文
      */
     Query referencePage(Where where, ReferenceReadSpec spec) {
         List<String> primaryKey = view.primaryKey();

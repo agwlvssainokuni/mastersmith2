@@ -32,110 +32,55 @@ import org.springframework.data.repository.query.Param;
  */
 public interface RoleAssignmentRepository extends Repository<UserRoleAssignment, UserRoleAssignmentId> {
 
-    /**
-     * 利用者への直接の割り当てのロールを、ロールの ID の順に読む（BR6.5・BR7.1）。
-     *
-     * @param userId 利用者 ID
-     * @return ロールの ID と名前
-     */
+    /** 利用者への直接の割り当てのロールを、ロールの ID の順に読む（BR6.5・BR7.1）。 */
     @Query("select new cherry.mastersmith.role.repository.AssignedRoleRow(r.roleId, r.name)"
             + " from UserRoleAssignment a join Role r on r.roleId = a.roleId"
             + " where a.userId = :userId order by r.roleId")
     List<AssignedRoleRow> findDirectRolesOfUser(@Param("userId") long userId);
 
-    /**
-     * グループの ID の集合で、グループへの割り当てのロールを読む（ロールの ID・グループの ID の順。BR6.5）。
-     *
-     * @param groupIds グループの ID の集合（空でないこと）
-     * @return グループの ID・ロールの ID・名前
-     */
+    /** グループの ID の集合で、グループへの割り当てのロールを読む（ロールの ID・グループの ID の順。BR6.5）。 */
     @Query("select new cherry.mastersmith.role.repository.GroupAssignedRoleRow(a.groupId, r.roleId, r.name)"
             + " from GroupRoleAssignment a join Role r on r.roleId = a.roleId"
             + " where a.groupId in :groupIds order by r.roleId, a.groupId")
     List<GroupAssignedRoleRow> findRolesOfGroups(@Param("groupIds") Collection<Long> groupIds);
 
-    /**
-     * ロールに直接割り当てた利用者の ID を、利用者 ID の順に読む（割り当ての一覧。BR6.11）。
-     *
-     * @param roleId ロールの ID
-     * @return 利用者 ID
-     */
+    /** ロールに直接割り当てた利用者の ID を、利用者 ID の順に読む（割り当ての一覧。BR6.11）。 */
     @Query("select a.userId from UserRoleAssignment a where a.roleId = :roleId order by a.userId")
     List<Long> findUserIdsOfRole(@Param("roleId") long roleId);
 
-    /**
-     * ロールを割り当てたグループの ID を、グループの ID の順に読む（割り当ての一覧。BR6.11）。
-     *
-     * @param roleId ロールの ID
-     * @return グループの ID
-     */
+    /** ロールを割り当てたグループの ID を、グループの ID の順に読む（割り当ての一覧。BR6.11）。 */
     @Query("select a.groupId from GroupRoleAssignment a where a.roleId = :roleId order by a.groupId")
     List<Long> findGroupIdsOfRole(@Param("roleId") long roleId);
 
-    /**
-     * 利用者への割り当ての組があるかを返す（BR6.3・BR6.4）。
-     *
-     * @param roleId ロールの ID
-     * @param userId 利用者 ID
-     * @return あれば true
-     */
+    /** 利用者への割り当ての組があるかを返す（BR6.3・BR6.4）。 */
     @Query("select count(a) > 0 from UserRoleAssignment a where a.roleId = :roleId and a.userId = :userId")
     boolean existsUserAssignment(@Param("roleId") long roleId, @Param("userId") long userId);
 
-    /**
-     * グループへの割り当ての組があるかを返す（BR6.3・BR6.4）。
-     *
-     * @param roleId ロールの ID
-     * @param groupId グループの ID
-     * @return あれば true
-     */
+    /** グループへの割り当ての組があるかを返す（BR6.3・BR6.4）。 */
     @Query("select count(a) > 0 from GroupRoleAssignment a where a.roleId = :roleId and a.groupId = :groupId")
     boolean existsGroupAssignment(@Param("roleId") long roleId, @Param("groupId") long groupId);
 
-    /**
-     * ロールの ID の集合で、利用者への直接の割り当ての数をまとめて1回で数える（一覧の userCount。BR3.4）。割り当てが無いロールは行を持たない。
-     *
-     * @param roleIds ロールの ID の集合（空でないこと）
-     * @return ロールの ID ごとの数
-     */
+    /** ロールの ID の集合で、利用者への直接の割り当ての数をまとめて1回で数える（一覧の userCount。BR3.4）。割り当てが無いロールは行を持たない。 */
     @Query("select new cherry.mastersmith.role.repository.AssignmentCount(a.roleId, count(a))"
             + " from UserRoleAssignment a where a.roleId in :roleIds group by a.roleId")
     List<AssignmentCount> countUsersByRoles(@Param("roleIds") Collection<Long> roleIds);
 
-    /**
-     * ロールの ID の集合で、グループへの割り当ての数をまとめて1回で数える（一覧の groupCount。BR3.4）。割り当てが無いロールは行を持たない。
-     *
-     * @param roleIds ロールの ID の集合（空でないこと）
-     * @return ロールの ID ごとの数
-     */
+    /** ロールの ID の集合で、グループへの割り当ての数をまとめて1回で数える（一覧の groupCount。BR3.4）。割り当てが無いロールは行を持たない。 */
     @Query("select new cherry.mastersmith.role.repository.AssignmentCount(a.roleId, count(a))"
             + " from GroupRoleAssignment a where a.roleId in :roleIds group by a.roleId")
     List<AssignmentCount> countGroupsByRoles(@Param("roleIds") Collection<Long> roleIds);
 
-    /**
-     * ロールの利用者への直接の割り当ての数を返す（削除の確かめ。BR3.2・BR3.4）。
-     *
-     * @param roleId ロールの ID
-     * @return 数
-     */
+    /** ロールの利用者への直接の割り当ての数を返す（削除の確かめ。BR3.2・BR3.4）。 */
     @Query("select count(a) from UserRoleAssignment a where a.roleId = :roleId")
     long countUsersOfRole(@Param("roleId") long roleId);
 
-    /**
-     * ロールのグループへの割り当ての数を返す（削除の確かめ。BR3.2・BR3.4）。
-     *
-     * @param roleId ロールの ID
-     * @return 数
-     */
+    /** ロールのグループへの割り当ての数を返す（削除の確かめ。BR3.2・BR3.4）。 */
     @Query("select count(a) from GroupRoleAssignment a where a.roleId = :roleId")
     long countGroupsOfRole(@Param("roleId") long roleId);
 
     /**
      * グループの ID の集合で、グループへの割り当ての数をまとめて1回で数える（group の問う口。BR10.1・BR10.2）。割り当てが無いグループは
      * 行を持たない。
-     *
-     * @param groupIds グループの ID の集合（空でないこと）
-     * @return グループの ID ごとの数
      */
     @Query("select new cherry.mastersmith.role.repository.AssignmentCount(a.groupId, count(a))"
             + " from GroupRoleAssignment a where a.groupId in :groupIds group by a.groupId")

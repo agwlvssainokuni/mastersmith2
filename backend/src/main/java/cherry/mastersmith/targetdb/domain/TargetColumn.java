@@ -17,15 +17,7 @@ package cherry.mastersmith.targetdb.domain;
 
 import java.util.Objects;
 
-/**
- * カラム1つ（契約 C1 の {@code TargetColumn}）。
- *
- * @param name 物理名（DB が返した大文字・小文字のまま。BR2.3）
- * @param dbType DB 上の型
- * @param nullable NULL を許すか
- * @param defaultValue DB が返した既定値の式をそのまま（無ければ null）
- * @param comment コメント（無ければ null。空の文字列・空白だけは null に揃える。BR2.5）
- */
+/** カラム1つ（契約 C1 の {@code TargetColumn}）。 */
 public record TargetColumn(String name, TargetDbType dbType, boolean nullable, String defaultValue, String comment) {
 
     /** 名前と型が必須であることを確かめ、コメントを揃える。 */

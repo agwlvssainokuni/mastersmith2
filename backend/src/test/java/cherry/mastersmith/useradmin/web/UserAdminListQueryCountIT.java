@@ -38,7 +38,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * 利用者の一覧の内部DB への問い合わせの回数の結合テスト（Intent 260930-user-admin の U3、NFR5.2・BR1.6）。
+ * 利用者の一覧の内部DB への問い合わせの回数の結合テスト。
  *
  * <p>認証と認可の入口（アクセストークンの利用者の確かめ・管理者の印）も同じ要求の中で問い合わせるため、業務処理に入らずに返る要求
  * （page の誤りの 400）の回数を基準にし、一覧の要求との差を一覧の問い合わせの回数とする。

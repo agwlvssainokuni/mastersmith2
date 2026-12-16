@@ -23,28 +23,12 @@ public final class DslAuditRows {
 
     private final JdbcTemplate jdbc;
 
-    /**
-     * 作る。
-     *
-     * @param jdbc 内部DBへの問い合わせ
-     */
+    /** 作る。 */
     public DslAuditRows(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
-    /**
-     * DSL の操作の監査の1行。
-     *
-     * @param eventType 種類
-     * @param result 結果
-     * @param actorUserId 操作した管理者
-     * @param dslHash DSL の識別
-     * @param dslSource 出どころ
-     * @param rejectionKind 理由の種類
-     * @param sourceIp 接続元IP
-     * @param occurredAt 日時（文字列）
-     * @param all 行のすべての列をつないだ文字列（含まれないことの確かめに使う）
-     */
+    /** DSL の操作の監査の1行。 */
     public record Row(
             String eventType,
             String result,
@@ -56,11 +40,7 @@ public final class DslAuditRows {
             String occurredAt,
             String all) {}
 
-    /**
-     * DSL の操作の行を追記の順に返す。
-     *
-     * @return 行の一覧
-     */
+    /** DSL の操作の行を追記の順に返す。 */
     public List<Row> dslRows() {
         return jdbc.query(
                 "SELECT * FROM audit_events WHERE event_type LIKE 'DSL_%' ORDER BY audit_event_id",
@@ -83,11 +63,7 @@ public final class DslAuditRows {
                 });
     }
 
-    /**
-     * 最後の DSL の操作の行を返す。
-     *
-     * @return 行
-     */
+    /** 最後の DSL の操作の行を返す。 */
     public Row last() {
         List<Row> rows = dslRows();
         if (rows.isEmpty()) {
@@ -96,11 +72,7 @@ public final class DslAuditRows {
         return rows.getLast();
     }
 
-    /**
-     * 監査の表の行の数を返す。
-     *
-     * @return 行の数
-     */
+    /** 監査の表の行の数を返す。 */
     public int count() {
         Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM audit_events", Integer.class);
         return count == null ? 0 : count;

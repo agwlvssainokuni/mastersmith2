@@ -23,7 +23,7 @@ package cherry.mastersmith.targetdb.testsupport;
  *       長さ・精度・桁数のある型、1行のデータ。
  *   <li>{@link #ORDER_ITEMS}: カラムの順と違う順の複合の主キー、同じスキーマへの外部キー（{@link #FK_CUSTOMER}）、別のスキーマ
  *       （{@link #OTHER_TABLE}）への外部キー（写しに含めない）。コメント無し。
- *   <li>{@link #SYMBOL_TABLE}: 引用符・空白・セミコロンなど SQL の記号を含む名前の表とカラム（AC1.1.9）。
+ *   <li>{@link #SYMBOL_TABLE}: 引用符・空白・セミコロンなど SQL の記号を含む名前の表とカラム。
  *   <li>{@link #CUSTOMER_VIEW}: ビュー。
  * </ul>
  */

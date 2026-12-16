@@ -49,10 +49,6 @@ public final class RowLockHolder implements AutoCloseable {
     /**
      * 別の接続で、問い合わせに合う行を排他つきで読み、持ち続ける。
      *
-     * @param url 接続の URL（{@code TestDatabase.url(dir)} の値）
-     * @param selectForUpdate {@code SELECT ... FOR UPDATE} の文（引数は {@code ?}）
-     * @param parameters 引数
-     * @return 行を持つ手伝い（閉じると放す）
      * @throws SQLException 接続か問い合わせに失敗したとき
      */
     public static RowLockHolder hold(String url, String selectForUpdate, Object... parameters) throws SQLException {
@@ -79,11 +75,7 @@ public final class RowLockHolder implements AutoCloseable {
         }
     }
 
-    /**
-     * 持っている行の数を返す（行を持てたことの確かめに使う）。
-     *
-     * @return 行の数
-     */
+    /** 持っている行の数を返す（行を持てたことの確かめに使う）。 */
     public int lockedRows() {
         return lockedRows;
     }

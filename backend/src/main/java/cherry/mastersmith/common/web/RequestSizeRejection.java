@@ -18,16 +18,7 @@ package cherry.mastersmith.common.web;
 import cherry.mastersmith.common.error.domain.ProblemType;
 import java.util.Objects;
 
-/**
- * 要求の本文の大きさの上限で断ったことの知らせ（{@link RequestSizeRejectionListener} に渡す）。本文の中身は持たない。
- *
- * @param method HTTP メソッド
- * @param path アプリの中のパス
- * @param maxBytes 当てた上限（バイト）
- * @param contentLength 送られた大きさ（{@code Content-Length}。分割の送信で分からないときは -1）
- * @param problemType 応答の問題の種類
- * @param route 当たった道ごとの決まり（既定の上限のときは null）
- */
+/** 要求の本文の大きさの上限で断ったことの知らせ（{@link RequestSizeRejectionListener} に渡す）。本文の中身は持たない。 */
 public record RequestSizeRejection(
         String method,
         String path,

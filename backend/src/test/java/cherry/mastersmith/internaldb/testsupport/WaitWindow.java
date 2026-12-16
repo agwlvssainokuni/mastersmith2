@@ -40,22 +40,10 @@ public final class WaitWindow {
 
     private WaitWindow() {}
 
-    /**
-     * 呼び出しの結果と、呼び出しの開始から終わりまでの時間。
-     *
-     * @param value 呼び出しの結果
-     * @param millis 時間（ミリ秒）
-     * @param <T> 結果の型
-     */
+    /** 呼び出しの結果と、呼び出しの開始から終わりまでの時間。 */
     public record Timed<T>(T value, long millis) {}
 
-    /**
-     * 呼び出しを実行し、開始から終わりまでの時間を測る。
-     *
-     * @param call 呼び出し（待つ側の要求）
-     * @param <T> 結果の型
-     * @return 結果と時間
-     */
+    /** 呼び出しを実行し、開始から終わりまでの時間を測る。 */
     public static <T> Timed<T> measure(Callable<T> call) {
         long start = System.nanoTime();
         T value;
@@ -70,22 +58,12 @@ public final class WaitWindow {
         return new Timed<>(value, (System.nanoTime() - start) / 1_000_000L);
     }
 
-    /**
-     * 時間を出して、書き込みの待ちの幅（2 秒以上 3 秒未満）に入ることを確かめる。
-     *
-     * @param name テストの名前
-     * @param millis 呼び出しの開始からの時間
-     */
+    /** 時間を出して、書き込みの待ちの幅（2 秒以上 3 秒未満）に入ることを確かめる。 */
     public static void expectWrite(String name, long millis) {
         expect(name, millis, WRITE_MIN_MILLIS, WRITE_MAX_MILLIS);
     }
 
-    /**
-     * 時間を出して、行の排他の読み取りの待ちの幅（3 秒以上 4 秒未満）に入ることを確かめる。
-     *
-     * @param name テストの名前
-     * @param millis 呼び出しの開始からの時間
-     */
+    /** 時間を出して、行の排他の読み取りの待ちの幅（3 秒以上 4 秒未満）に入ることを確かめる。 */
     public static void expectRowLock(String name, long millis) {
         expect(name, millis, ROW_LOCK_MIN_MILLIS, ROW_LOCK_MAX_MILLIS);
     }

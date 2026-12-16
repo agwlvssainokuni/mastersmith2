@@ -20,7 +20,7 @@ import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 /**
- * 内部DB の PostgreSQL の結合テストのクラスの前に、コンテナの実行環境（Docker）に届くかを確かめる JUnit 5 の拡張（BR6.4）。判定の
+ * 内部DB の PostgreSQL の結合テストのクラスの前に、コンテナの実行環境（Docker）に届くかを確かめる JUnit 5 の拡張。判定の
  * 仕組みは {@link ContainerRuntimeRequirement} に置き、ここでは内部DB の PostgreSQL のテストの文を渡す。
  *
  * <ul>
@@ -50,23 +50,12 @@ public class InternalDbPostgresRuntimeCheck implements BeforeAllCallback {
         REQUIREMENT.check();
     }
 
-    /**
-     * 環境変数 {@code CI} とシステムプロパティの値から、コンテナの実行環境を必ず求めるかを決める。
-     *
-     * @param ciEnv 環境変数 {@code CI} の値（無ければ {@code null}）
-     * @param requireProperty システムプロパティ {@value #REQUIRE_PROPERTY} の値（無ければ {@code null}）
-     * @return どちらかが {@code true}（大文字と小文字を問わない）なら {@code true}
-     */
+    /** 環境変数 {@code CI} とシステムプロパティの値から、コンテナの実行環境を必ず求めるかを決める。 */
     public static boolean requiresContainerRuntime(String ciEnv, String requireProperty) {
         return ContainerRuntimeRequirement.requiresContainerRuntime(ciEnv, requireProperty);
     }
 
-    /**
-     * 届くかどうかと、必ず求めるかから、進む・失敗・中断を決める。
-     *
-     * @param dockerAvailable コンテナの実行環境に届くか
-     * @param required コンテナの実行環境を必ず求めるか
-     */
+    /** 届くかどうかと、必ず求めるかから、進む・失敗・中断を決める。 */
     public static void decide(boolean dockerAvailable, boolean required) {
         REQUIREMENT.decide(dockerAvailable, required);
     }

@@ -208,11 +208,7 @@ class UserAdminOperationsIT {
             super(repository, clock);
         }
 
-        /**
-         * 失敗させる利用者を決める（代理を通して本体に届くよう、項目ではなくメソッドで渡す）。
-         *
-         * @param userId 失敗させる利用者 ID（null なら失敗させない）
-         */
+        /** 失敗させる利用者を決める（代理を通して本体に届くよう、項目ではなくメソッドで渡す）。 */
         public void failFor(Long userId) {
             failFor = userId;
         }

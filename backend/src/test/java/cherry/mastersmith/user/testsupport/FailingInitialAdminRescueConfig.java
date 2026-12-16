@@ -48,29 +48,17 @@ public class FailingInitialAdminRescueConfig {
 
         private final AtomicInteger calls = new AtomicInteger();
 
-        /**
-         * 失敗回数を返す。
-         *
-         * @return 投げる前に読んだ失敗回数（呼ばれていなければ null）
-         */
+        /** 失敗回数を返す。 */
         public Integer failuresSeen() {
             return failuresSeen;
         }
 
-        /**
-         * まだ無効でないリフレッシュトークンの数を返す。
-         *
-         * @return 投げる前に読んだ数（呼ばれていなければ null）
-         */
+        /** まだ無効でないリフレッシュトークンの数を返す。 */
         public Integer activeTokensSeen() {
             return activeTokensSeen;
         }
 
-        /**
-         * 呼ばれた回数を返す。
-         *
-         * @return 回数
-         */
+        /** 呼ばれた回数を返す。 */
         public int calls() {
             return calls.get();
         }
@@ -83,22 +71,13 @@ public class FailingInitialAdminRescueConfig {
 
         private final Probe probe;
 
-        /**
-         * 作る。
-         *
-         * @param dataSource 内部DB
-         * @param probe 読んだ値の置き場
-         */
+        /** 作る。 */
         public FailingRescueListener(DataSource dataSource, Probe probe) {
             this.jdbc = new JdbcTemplate(dataSource);
             this.probe = probe;
         }
 
-        /**
-         * 同じトランザクションの中で読み取り、例外を投げる。
-         *
-         * @param event 救済の知らせ
-         */
+        /** 同じトランザクションの中で読み取り、例外を投げる。 */
         @Order(Ordered.LOWEST_PRECEDENCE)
         @EventListener
         public void onInitialAdminRescued(InitialAdminRescuedEvent event) {
@@ -115,23 +94,13 @@ public class FailingInitialAdminRescueConfig {
         }
     }
 
-    /**
-     * 読んだ値の置き場を作る。
-     *
-     * @return 置き場
-     */
+    /** 読んだ値の置き場を作る。 */
     @Bean
     public Probe failingInitialAdminRescueProbe() {
         return new Probe();
     }
 
-    /**
-     * 失敗させる受け手を作る。
-     *
-     * @param dataSource 内部DB
-     * @param probe 読んだ値の置き場
-     * @return 受け手
-     */
+    /** 失敗させる受け手を作る。 */
     @Bean
     public FailingRescueListener failingInitialAdminRescueListener(DataSource dataSource, Probe probe) {
         return new FailingRescueListener(dataSource, probe);

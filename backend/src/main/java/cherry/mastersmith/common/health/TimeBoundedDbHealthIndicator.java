@@ -54,12 +54,7 @@ public class TimeBoundedDbHealthIndicator implements HealthIndicator, Disposable
 
     private final AtomicBoolean inFlight = new AtomicBoolean(false);
 
-    /**
-     * 確認の仕組みを作る。
-     *
-     * @param dataSource 内部DBの接続
-     * @param properties ヘルスチェックの設定
-     */
+    /** 確認の仕組みを作る。 */
     @Autowired
     public TimeBoundedDbHealthIndicator(DataSource dataSource, HealthProperties properties) {
         this(dataSource, properties, Executors.newSingleThreadExecutor(runnable -> {
@@ -69,13 +64,7 @@ public class TimeBoundedDbHealthIndicator implements HealthIndicator, Disposable
         }));
     }
 
-    /**
-     * 実行の枠を指定して確認の仕組みを作る（テストで確認の終わりを待つために使う）。
-     *
-     * @param dataSource 内部DBの接続
-     * @param properties ヘルスチェックの設定
-     * @param executor 確認を行う実行の枠（スレッド1本）
-     */
+    /** 実行の枠を指定して確認の仕組みを作る（テストで確認の終わりを待つために使う）。 */
     TimeBoundedDbHealthIndicator(DataSource dataSource, HealthProperties properties, ExecutorService executor) {
         this.dataSource = dataSource;
         this.timeout = properties.dbTimeout();

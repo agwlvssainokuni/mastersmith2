@@ -36,51 +36,28 @@ public final class NavigationActors {
 
     private final HttpTestClient client;
 
-    /**
-     * 作る。
-     *
-     * @param actors role の利用者の部品
-     * @param fixtures role のデータの部品
-     * @param port アプリの待ち受けの番号
-     */
+    /** 作る。 */
     public NavigationActors(RoleActors actors, RoleFixtures fixtures, int port) {
         this.actors = actors;
         this.fixtures = fixtures;
         this.client = new HttpTestClient(port);
     }
 
-    /**
-     * ロールを作り、テーブルの階層の明示の主権限を置く。
-     *
-     * @param schema スキーマの名前
-     * @param tables テーブルの名前ごとの主権限
-     * @return ロール ID
-     */
+    /** ロールを作り、テーブルの階層の明示の主権限を置く。 */
     public long role(String schema, Map<String, MainPermission> tables) {
         long roleId = fixtures.role(RoleFixtures.uniqueName("業務のメニュー"));
         tables.forEach((table, main) -> fixtures.setting(roleId, PermissionTarget.table(schema, table), main));
         return roleId;
     }
 
-    /**
-     * ロールを作り、スキーマの階層の明示の主権限を置く（テーブルは継承する）。
-     *
-     * @param schema スキーマの名前
-     * @param main 主権限
-     * @return ロール ID
-     */
+    /** ロールを作り、スキーマの階層の明示の主権限を置く（テーブルは継承する）。 */
     public long schemaRole(String schema, MainPermission main) {
         long roleId = fixtures.role(RoleFixtures.uniqueName("業務のメニュー"));
         fixtures.setting(roleId, PermissionTarget.schema(schema), main);
         return roleId;
     }
 
-    /**
-     * ログインした利用者を作り、ロールを割り当てて作業ロールにする。
-     *
-     * @param roleId ロール ID
-     * @return 利用者
-     */
+    /** ログインした利用者を作り、ロールを割り当てて作業ロールにする。 */
     public Actor memberWithWorkRole(long roleId) {
         Actor member = actors.member();
         fixtures.assignUser(roleId, member.userId());
@@ -88,34 +65,17 @@ public final class NavigationActors {
         return member;
     }
 
-    /**
-     * ロールの無いログインした利用者を作る。
-     *
-     * @return 利用者
-     */
+    /** ロールの無いログインした利用者を作る。 */
     public Actor member() {
         return actors.member();
     }
 
-    /**
-     * 業務のメニューを読む。
-     *
-     * @param token アクセストークン（無ければ null）
-     * @param headers 足すヘッダー（名前, 値, ...）
-     * @return 応答
-     */
+    /** 業務のメニューを読む。 */
     public HttpResponse<String> navigation(String token, String... headers) {
         return get("/api/me/navigation", token, headers);
     }
 
-    /**
-     * 道と問い合わせをそのまま送る。
-     *
-     * @param pathAndQuery 道と問い合わせ
-     * @param token アクセストークン（無ければ null）
-     * @param headers 足すヘッダー（名前, 値, ...）
-     * @return 応答
-     */
+    /** 道と問い合わせをそのまま送る。 */
     public HttpResponse<String> get(String pathAndQuery, String token, String... headers) {
         var builder = client.request(pathAndQuery).GET();
         if (token != null) {

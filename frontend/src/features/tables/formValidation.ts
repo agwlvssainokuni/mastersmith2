@@ -98,11 +98,7 @@ function compareMagnitude(
   return fa === fb ? 0 : fa < fb ? -1 : 1
 }
 
-/**
- * 2つの小数の文字を比べる（数に直さない）。どちらかが小数の形でなければ undefined。
- *
- * @returns a が小さければ負、等しければ 0、大きければ正
- */
+/** 2つの小数の文字を比べる（数に直さない）。どちらかが小数の形でなければ undefined。 */
 export function compareDecimalText(a: string, b: string): number | undefined {
   if (!DECIMAL_TEXT.test(a) || !DECIMAL_TEXT.test(b)) {
     return undefined
@@ -161,8 +157,6 @@ function readable(column: ColumnDefinition, text: string): boolean {
 /**
  * 値を入れなければならない項目か（空の値・作成で値が無いときに REQUIRED にする条件）。参照の項目は isRequiredColumn
  * （NULL を許さないか required が真）、参照でない項目は required だけで見る（直しの Bolt B7、U3 R-01）。
- *
- * @param column カラムの定義
  */
 export function isRequiredInput(column: ColumnDefinition): boolean {
   if (column.reference !== undefined && column.reference !== null) {
@@ -171,12 +165,7 @@ export function isRequiredInput(column: ColumnDefinition): boolean {
   return column.required === true
 }
 
-/**
- * 送る値1つを確かめる（U2 の WriteRequestValidator.check と同じ順。最初に当たった誤りだけ）。
- *
- * @param column カラムの定義
- * @param value 送る値（null は NULL）
- */
+/** 送る値1つを確かめる（U2 の WriteRequestValidator.check と同じ順。最初に当たった誤りだけ）。 */
 export function validateValue(
   column: ColumnDefinition,
   value: CellValue,
@@ -230,16 +219,7 @@ export function validateValue(
   return undefined
 }
 
-/**
- * フォーム全体を確かめる（保存のとき）。送る値を確かめ、作成では送らない必須のカラムを REQUIRED にする。
- *
- * @param columns 詳細のカラム
- * @param mode 作成か更新か
- * @param values 送る値（diffForm の結果）
- * @param truncatedColumns 先頭だけを受けたカラム
- * @param lockedColumns 入力不可の参照の項目（X-5）
- * @param dateTimes 日時の欄の判定の結果（resolveFormDateTimes の結果。D18〜D22）
- */
+/** フォーム全体を確かめる（保存のとき）。送る値を確かめ、作成では送らない必須のカラムを REQUIRED にする。 */
 export function validateForm(
   columns: readonly ColumnDefinition[],
   mode: FormMode,

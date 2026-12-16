@@ -45,31 +45,17 @@ public final class LogEvents implements AutoCloseable {
         logger.addAppender(appender);
     }
 
-    /**
-     * 指定したクラスのロガーのログを捕まえ始める。
-     *
-     * @param type ロガーの名前のクラス
-     * @return 捕まえたログ
-     */
+    /** 指定したクラスのロガーのログを捕まえ始める。 */
     public static LogEvents capture(Class<?> type) {
         return new LogEvents(type);
     }
 
-    /**
-     * 捕まえたログの出来事を返す。
-     *
-     * @return ログの出来事
-     */
+    /** 捕まえたログの出来事を返す。 */
     public List<ILoggingEvent> list() {
         return List.copyOf(appender.list);
     }
 
-    /**
-     * 1件の出来事のキーと値を、値を文字列（{@link String#valueOf(Object)}）にした対応表にする。キーと値が無ければ空の対応表。
-     *
-     * @param event ログの出来事
-     * @return キーと値の対応表（同じキーが2回あれば {@link IllegalStateException}）
-     */
+    /** 1件の出来事のキーと値を、値を文字列（{@link String#valueOf(Object)}）にした対応表にする。キーと値が無ければ空の対応表。 */
     public static Map<String, String> keyValues(ILoggingEvent event) {
         List<KeyValuePair> pairs = event.getKeyValuePairs();
         return pairs == null
@@ -77,12 +63,7 @@ public final class LogEvents implements AutoCloseable {
                 : pairs.stream().collect(Collectors.toMap(pair -> pair.key, pair -> String.valueOf(pair.value)));
     }
 
-    /**
-     * 1件の出来事のキーと値を、値を渡したままの型（数・真偽など）で持つ対応表にする。キーと値が無ければ空の対応表。
-     *
-     * @param event ログの出来事
-     * @return キーと値の対応表（渡した順。同じキーが2回あれば後の値）
-     */
+    /** 1件の出来事のキーと値を、値を渡したままの型（数・真偽など）で持つ対応表にする。キーと値が無ければ空の対応表。 */
     public static Map<String, Object> keyValueObjects(ILoggingEvent event) {
         Map<String, Object> values = new LinkedHashMap<>();
         List<KeyValuePair> pairs = event.getKeyValuePairs();

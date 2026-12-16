@@ -80,8 +80,6 @@ public final class H2SessionWaits {
      * <p>待つのは「待ちに入った接続が 1 本以上ある」ことだけで、上限を超えても入らなければ {@link AssertionError} にする。調べる
      * 間隔は短い一定の時間で、合否は経過の時間ではなく、待ちに入ったかで決める。
      *
-     * @param url 接続の URL（{@code TestDatabase.url(dir)} の値）
-     * @param limit 待つ上限
      * @throws SQLException 調べられなかったとき
      * @throws AssertionError 上限までに待ちに入った接続が現れなかったとき
      */
@@ -111,10 +109,6 @@ public final class H2SessionWaits {
      *
      * <p>絞り込みは引数で渡す（文の中に書くと、この問い合わせ自身の文が絞り込みに当たってしまうため）。自分のセッションは除く
      * （Intent 260930-user-admin の B4 で直した）。
-     *
-     * @param jdbc 内部DB（アプリの DataSource）
-     * @param statementPattern 実行中の文の絞り込み（{@code LIKE} の型。小文字で書く）
-     * @return 1 件以上あれば真
      */
     public static boolean otherSessionExecuting(JdbcTemplate jdbc, String statementPattern) {
         Integer count = jdbc.queryForObject(OTHER_EXECUTING, Integer.class, statementPattern);
@@ -127,10 +121,6 @@ public final class H2SessionWaits {
      * <p>待っている側（排他の確定を待つはずの処理）が先に終わったとき、または上限の時間を過ぎても実行中にならなかったときは、
      * 何を待っていたか（絞り込みの文字だけ）を書いた {@link AssertionError} で失敗にする。
      *
-     * @param url 接続の URL（{@code TestDatabase.url(dir)} の値）
-     * @param statementPattern 実行中の文の絞り込み（{@code LIKE} の型。大文字・小文字をそろえて比べる）
-     * @param timeout 上限の時間
-     * @param waiterDone 待っている側が終わったかの判定（例: {@code future::isDone}）
      * @throws SQLException セッションの一覧を読めなかったとき
      */
     public static void awaitExecuting(String url, String statementPattern, Duration timeout, BooleanSupplier waiterDone)
@@ -164,10 +154,6 @@ public final class H2SessionWaits {
      * 取り終えている（Intent 261108-ci-checks-release で、結合テストを並べた CI で {@code UserRowLockRepositoryIT} が
      * 落ちたのを受けて足した）。
      *
-     * @param url 接続の URL（{@code TestDatabase.url(dir)} の値）
-     * @param statementPattern 実行中の文の絞り込み（{@code LIKE} の型。大文字・小文字をそろえて比べる）
-     * @param timeout 上限の時間
-     * @param waiterDone 待っている側が終わったかの判定（例: {@code future::isDone}）
      * @throws SQLException セッションの一覧を読めなかったとき
      */
     public static void awaitBlocked(String url, String statementPattern, Duration timeout, BooleanSupplier waiterDone)

@@ -32,11 +32,7 @@ public sealed interface ReferenceCountState {
     /** 参照でないカラム、または参照先を読めない（BR3.1）。 */
     record NoPermission() implements ReferenceCountState {}
 
-    /**
-     * 対象DB の失敗（BR9.5 と同じ）。理由は {@code failure().reason()} で読む。
-     *
-     * @param failure メッセージを捨てた失敗の値
-     */
+    /** 対象DB の失敗（BR9.5 と同じ）。理由は {@code failure().reason()} で読む。 */
     record Failed(ReferenceReadFailure failure) implements ReferenceCountState {
 
         /** 失敗が必須であることを確かめる。 */

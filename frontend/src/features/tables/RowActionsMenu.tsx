@@ -19,9 +19,9 @@
 // - トリガーの読み上げの名前は U4 の rowActionsName で「操作: <行のラベル>」にする（見える文字で始める。WCAG 2.5.3）。
 //   busy のときは末尾に「（処理中）」を足し、Button を loading にする（メニューは開かない。フォーカスは残る）。
 // - data-testid は Dropdown を包む span に tables-row-actions-r<n>（ページの中の番号）で置く。Dropdown はトリガーの
-//   data-testid を上書きするため、トリガーには置けない。行の値・主キーを data-testid・id に入れない（U4 の R-02）。
+//   data-testid を上書きするため、トリガーには置けない。行の値・主キーを data-testid・id に入れない。
 // - 項目は許す操作だけ（「詳細」「更新」「削除」。B6 で更新・削除を足した）。画面で出し分けるのは表示だけで、判定はサーバー。
-//   サーバーは書き込みの設定が無いとき・ビューのとき・入力できるカラムが無いときに UPDATE・DELETE を返さない（U2）。
+//   サーバーは書き込みの設定が無いとき・ビューのとき・入力できるカラムが無いときに UPDATE・DELETE を返さない。
 import { Button, Dropdown, type MenuItem } from 'make-you-chic-ui'
 import { useTranslation } from 'react-i18next'
 import { rowActionsName } from '../../shared/row-actions/rowActionsName'

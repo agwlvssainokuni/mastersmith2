@@ -36,7 +36,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 /**
- * 指標のバケットの境界の結合テスト（Intent 260928-quality-followup の FR4.1・FR4.2・NFR3）。
+ * 指標のバケットの境界の結合テスト。
  *
  * <p>{@code application.yaml} の {@code management.metrics.distribution.slo} が、実際の要求と送信で記録された Timer に当たり、
  * 決めた境界だけのバケットが付くこと（既定のバケットが出ていないこと）を、Spring の文脈の {@link MeterRegistry} で確かめる。

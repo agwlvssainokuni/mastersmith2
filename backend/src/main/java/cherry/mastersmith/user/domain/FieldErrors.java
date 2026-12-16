@@ -33,12 +33,7 @@ public final class FieldErrors {
 
     private FieldErrors() {}
 
-    /**
-     * 入力の誤りの業務エラーを作る。
-     *
-     * @param errors 項目ごとの誤り（並びのまま載せる）
-     * @return 業務エラー（400 {@code VALIDATION_FAILED}）
-     */
+    /** 入力の誤りの業務エラーを作る。 */
     public static BusinessException validationFailed(List<FieldError> errors) {
         List<Map<String, String>> fieldErrors = errors.stream()
                 .map(error -> {
@@ -51,13 +46,7 @@ public final class FieldErrors {
         return new BusinessException(CommonProblemTypes.VALIDATION_FAILED, null, Map.of(FIELD_ERRORS, fieldErrors));
     }
 
-    /**
-     * 1つの項目の誤りの業務エラーを作る。
-     *
-     * @param field 項目の名前
-     * @param reason 理由
-     * @return 業務エラー（400 {@code VALIDATION_FAILED}）
-     */
+    /** 1つの項目の誤りの業務エラーを作る。 */
     public static BusinessException validationFailed(String field, FieldErrorReason reason) {
         return validationFailed(List.of(new FieldError(field, reason)));
     }

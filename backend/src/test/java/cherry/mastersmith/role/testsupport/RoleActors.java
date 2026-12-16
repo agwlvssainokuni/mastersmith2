@@ -30,7 +30,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * ロールの管理の API の結合テストの主体（管理者・管理者の印を持たない利用者・停止中の管理者、B5 で足した「要る権限だけを欠く利用者」）を作る
- * 手伝い（Intent 261004-role-menu の U4、計画の 7.3・8.3）。利用者は本番の作成の口で作り、メールアドレスは予約のドメイン（{@code example.com}）だけ、氏名は
+ * 手伝い。利用者は本番の作成の口で作り、メールアドレスは予約のドメイン（{@code example.com}）だけ、氏名は
  * 明らかな見本の値にする。
  *
  * <p>グループの管理の API の結合テストも、この主体を使う（もとの {@code group/testsupport/GroupActors} は、このクラスの一部と同じ
@@ -41,20 +41,12 @@ public final class RoleActors {
     /** テストで使うパスワード（明らかにテスト用と分かる値）。 */
     public static final String PASSWORD = "ロールの管理のテスト-0000";
 
-    /**
-     * テストの主体。
-     *
-     * @param userId 利用者 ID
-     * @param email メールアドレス
-     * @param token アクセストークン
-     */
+    /** テストの主体。 */
     public record Actor(long userId, String email, String token) {
 
         /**
          * 利用者 ID だけを出し、メールアドレスとアクセストークンを伏せる（Intent 261016-business-data-views の U5、
          * {@code security-design.md} S4.2）。失敗の文や記録に主体が文字列で渡っても、値が出ないようにする。
-         *
-         * @return 伏せた文字列
          */
         @Override
         public String toString() {
@@ -68,14 +60,7 @@ public final class RoleActors {
 
     private final AuthApi auth;
 
-    /**
-     * 作る。
-     *
-     * @param userAccountService UserAccount の口
-     * @param revocationService リフレッシュトークンのまとめての無効化
-     * @param transactionManager トランザクションの管理
-     * @param port アプリのポート
-     */
+    /** 作る。 */
     public RoleActors(
             UserAccountService userAccountService,
             RefreshTokenRevocationService revocationService,
@@ -87,20 +72,12 @@ public final class RoleActors {
         this.auth = new AuthApi(port);
     }
 
-    /**
-     * 管理者を作り、ログインする。
-     *
-     * @return 主体
-     */
+    /** 管理者を作り、ログインする。 */
     public Actor admin() {
         return login(create("role-admin", "見本 管理者", true));
     }
 
-    /**
-     * 管理者の印を持たない利用者を作り、ログインする。
-     *
-     * @return 主体
-     */
+    /** 管理者の印を持たない利用者を作り、ログインする。 */
     public Actor member() {
         return login(create("role-member", "見本 一般", false));
     }
@@ -111,9 +88,6 @@ public final class RoleActors {
     /**
      * 管理者の印だけを欠く利用者を作り、ログインする（group の読み直しの R-04、計画の 13節 Q3: A）。テストの DSL のすべてのスキーマに FULL・
      * CREATE と DELETE を可にしたロールを割り当て、作業ロールに選んだ利用者で、業務データの権限はすべて持つ。
-     *
-     * @param fixtures 内部DB の行を作る手伝い
-     * @return 主体
      */
     public Actor adminFlagMissingFullRole(RoleFixtures fixtures) {
         Actor actor = member();
@@ -127,42 +101,24 @@ public final class RoleActors {
         return actor;
     }
 
-    /**
-     * 利用者の利用を止める（トークンは止める前に出したもののまま）。
-     *
-     * @param userId 利用者 ID
-     */
+    /** 利用者の利用を止める（トークンは止める前に出したもののまま）。 */
     public void suspend(long userId) {
         suspension.suspend(userId);
     }
 
-    /**
-     * ログインした後に利用を止めた管理者を作る（トークンは止める前に出したもの）。
-     *
-     * @return 主体
-     */
+    /** ログインした後に利用を止めた管理者を作る（トークンは止める前に出したもの）。 */
     public Actor suspendedAdmin() {
         Actor actor = admin();
         suspension.suspend(actor.userId());
         return actor;
     }
 
-    /**
-     * ログインしない利用者（管理者の印なし）を作る。
-     *
-     * @param displayName 氏名（見本の値）
-     * @return 主体（ログインしない。トークンは null）
-     */
+    /** ログインしない利用者（管理者の印なし）を作る。 */
     public Actor user(String displayName) {
         return create("role-user", displayName, false);
     }
 
-    /**
-     * 管理者の印を持たない利用者を作り、ログインする（氏名を指定する）。
-     *
-     * @param displayName 氏名（見本の値）
-     * @return 主体
-     */
+    /** 管理者の印を持たない利用者を作り、ログインする（氏名を指定する）。 */
     public Actor member(String displayName) {
         return login(create("role-member", displayName, false));
     }

@@ -23,7 +23,7 @@ import java.time.Instant;
 
 /**
  * ログインの試みの状態（表 {@code login_attempt_states}）。利用者ごとに1行と、存在しないメールアドレスの試みに使うダミーの行
- * （負の ID）がある（BR2.7、BR3.9）。
+ * （負の ID）がある。
  *
  * <p>書き込みは JPA の変更の検出に頼らず、repository の明示の更新の問い合わせで行う（読み書きの回数をそろえるため）。
  */
@@ -44,42 +44,24 @@ public class LoginAttemptState {
     /** JPA が使う。 */
     protected LoginAttemptState() {}
 
-    /**
-     * 状態を作る。
-     *
-     * @param subjectId 利用者ID、またはダミーの行の ID（負の値）
-     * @param consecutiveFailures 連続失敗回数（0 以上）
-     * @param lockedUntil ロックの解除時刻（ロックしていなければ null）
-     */
+    /** 状態を作る。 */
     public LoginAttemptState(long subjectId, int consecutiveFailures, Instant lockedUntil) {
         this.subjectId = subjectId;
         this.consecutiveFailures = consecutiveFailures;
         this.lockedUntil = lockedUntil;
     }
 
-    /**
-     * 利用者ID、またはダミーの行の ID を返す。
-     *
-     * @return ID
-     */
+    /** 利用者ID、またはダミーの行の ID を返す。 */
     public Long getSubjectId() {
         return subjectId;
     }
 
-    /**
-     * 連続失敗回数を返す。
-     *
-     * @return 連続失敗回数
-     */
+    /** 連続失敗回数を返す。 */
     public int getConsecutiveFailures() {
         return consecutiveFailures;
     }
 
-    /**
-     * ロックの解除時刻を返す。
-     *
-     * @return ロックの解除時刻（ロックしていなければ null）
-     */
+    /** ロックの解除時刻を返す。 */
     public Instant getLockedUntil() {
         return lockedUntil;
     }

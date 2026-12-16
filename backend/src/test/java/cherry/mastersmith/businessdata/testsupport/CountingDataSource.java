@@ -36,20 +36,12 @@ public final class CountingDataSource extends ConnectionTrackingDataSource {
 
     private volatile CountingDataSource peer;
 
-    /**
-     * 包む。
-     *
-     * @param target 本物の接続を貸す部品
-     */
+    /** 包む。 */
     public CountingDataSource(DataSource target) {
         super(target);
     }
 
-    /**
-     * 相手（内部DB に対する対象DB、またはその逆）を決める。
-     *
-     * @param other 相手
-     */
+    /** 相手（内部DB に対する対象DB、またはその逆）を決める。 */
     public void pairWith(CountingDataSource other) {
         this.peer = other;
         other.peer = this;
@@ -62,38 +54,22 @@ public final class CountingDataSource extends ConnectionTrackingDataSource {
         peerInUseAtBorrow.set(0);
     }
 
-    /**
-     * 今借りている数を返す。
-     *
-     * @return 数
-     */
+    /** 今借りている数を返す。 */
     public int inUse() {
         return inUse.get();
     }
 
-    /**
-     * 同時に借りた数の最大を返す。
-     *
-     * @return 最大
-     */
+    /** 同時に借りた数の最大を返す。 */
     public int peak() {
         return peak.get();
     }
 
-    /**
-     * 借りた回数を返す。
-     *
-     * @return 回数
-     */
+    /** 借りた回数を返す。 */
     public int borrows() {
         return borrows.get();
     }
 
-    /**
-     * 借りたときに相手が借りていた数の最大を返す。
-     *
-     * @return 最大
-     */
+    /** 借りたときに相手が借りていた数の最大を返す。 */
     public int peerInUseAtBorrow() {
         return peerInUseAtBorrow.get();
     }

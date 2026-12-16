@@ -24,7 +24,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * 結合テストで利用者を止める・解くテストの補助（契約 C1 の口だけを使う。Intent 260930-user-admin の U1）。
  *
- * <p>止めるときは、利用を止める操作（U3）と同じ組で、1つのトランザクションの中で停止の状態の書き換えとリフレッシュトークンの
+ * <p>止めるときは、利用を止める操作と同じ組で、1つのトランザクションの中で停止の状態の書き換えとリフレッシュトークンの
  * まとめての無効化を行う。解くときは停止の状態の書き換えだけを行う（無効にしたトークンは戻らない）。テストの中で停止の状態を入れる口は
  * これだけにし、JDBC で {@code users} を直接書き換えない。
  */
@@ -36,13 +36,7 @@ public final class TestUserSuspension {
 
     private final RefreshTokenRevocationService revocationService;
 
-    /**
-     * 補助を作る。
-     *
-     * @param transaction トランザクションの雛形
-     * @param userAccountService 利用者の業務処理
-     * @param revocationService リフレッシュトークンのまとめての無効化
-     */
+    /** 補助を作る。 */
     public TestUserSuspension(
             TransactionTemplate transaction,
             UserAccountService userAccountService,
@@ -52,12 +46,7 @@ public final class TestUserSuspension {
         this.revocationService = Objects.requireNonNull(revocationService, "revocationService");
     }
 
-    /**
-     * 利用者を止め、リフレッシュトークンをまとめて無効にする（同じトランザクション）。
-     *
-     * @param userId 利用者 ID
-     * @return 無効にしたリフレッシュトークンの数
-     */
+    /** 利用者を止め、リフレッシュトークンをまとめて無効にする（同じトランザクション）。 */
     public int suspend(long userId) {
         RevokeAllResult result = transaction.execute(status -> {
             userAccountService.setSuspended(userId, true);
@@ -66,11 +55,7 @@ public final class TestUserSuspension {
         return Objects.requireNonNull(result, "result").revoked();
     }
 
-    /**
-     * 利用者の停止を解く（停止の状態の書き換えだけ）。
-     *
-     * @param userId 利用者 ID
-     */
+    /** 利用者の停止を解く（停止の状態の書き換えだけ）。 */
     public void resume(long userId) {
         transaction.executeWithoutResult(status -> userAccountService.setSuspended(userId, false));
     }

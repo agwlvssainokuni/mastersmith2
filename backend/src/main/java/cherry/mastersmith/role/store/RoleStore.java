@@ -53,13 +53,13 @@ import org.springframework.stereotype.Component;
  * ため、違反は確定の前に起きる。
  *
  * <p>行の排他の待ちの上限は既存の排他と同じ 3,000 ミリ秒（問い合わせのヒント）。一意の鍵の書き込みの待ちはヒントが効かず H2 の既定
- * （約 2 秒）で切れる（{@code reliability-design.md} 2.1。設定は変えない）。問い合わせは定数の JPQL と名前の付いた引数だけで組む
- * （NFR1.11）。{@link EntityManager} はコンストラクターで受ける。
+ * （約 2 秒）で切れる（{@code reliability-design.md} 2.1。設定は変えない）。問い合わせは定数の JPQL と名前の付いた引数だけで組む。
+ * {@link EntityManager} はコンストラクターで受ける。
  *
  * <p>権限の YAML の適用（B6、{@code reliability-design.md} 2.5）だけは、設定の行を Spring の JDBC の部品（{@link JdbcTemplate}）の
  * バッチで書く。JPA のトランザクションと同じ接続を使い、書く前に {@link EntityManager#flush()} を呼ぶ。同じトランザクションの中で、JDBC で
  * 書いた設定の行をエンティティとして読まない。文の上限は {@value #TRANSFER_QUERY_TIMEOUT_SECONDS} 秒を明示する
- * （{@code jakarta.persistence.query.timeout} は JDBC の部品に効かないため）。SQL は定数と位置の引数だけで組む（NFR1.11）。
+ * （{@code jakarta.persistence.query.timeout} は JDBC の部品に効かないため）。SQL は定数と位置の引数だけで組む。
  */
 @Component
 public class RoleStore {
@@ -118,12 +118,7 @@ public class RoleStore {
 
     private final KeyedUpsertExecutor upsertExecutor;
 
-    /**
-     * 作る。
-     *
-     * @param entityManager JPA のエンティティの管理
-     * @param jdbcTemplate Spring の JDBC の部品（権限の YAML の適用だけで使う。文の上限を付けた写しを持ち、受けた部品は書き換えない）
-     */
+    /** 作る。 */
     public RoleStore(EntityManager entityManager, JdbcTemplate jdbcTemplate) {
         this.entityManager = entityManager;
         this.upsertExecutor = new KeyedUpsertExecutor(entityManager);
@@ -131,22 +126,12 @@ public class RoleStore {
         this.transferJdbc.setQueryTimeout(TRANSFER_QUERY_TIMEOUT_SECONDS);
     }
 
-    /**
-     * 権限の YAML の適用の JDBC の文の上限を返す（確かめのテストで使う）。
-     *
-     * @return 文の上限（秒）
-     */
+    /** 権限の YAML の適用の JDBC の文の上限を返す（確かめのテストで使う）。 */
     int transferQueryTimeoutSeconds() {
         return transferJdbc.getQueryTimeout();
     }
 
-    /**
-     * ロールの行を排他して読む（BR8.1・BR8.3）。
-     *
-     * @param roleId ロールの ID（0 以下も「無い」として扱う）
-     * @return 取れたらロール、行が無ければ {@link RoleStoreOutcome.RoleMissing}、上限切れなら {@link RoleStoreOutcome.Busy}
-     *     （{@value #ROLE_ROW}）
-     */
+    /** ロールの行を排他して読む（BR8.1・BR8.3）。 */
     public RoleStoreOutcome<Role> lockRole(long roleId) {
         return attempt(ROLE_ROW, () -> {
             List<Role> rows = entityManager
@@ -159,40 +144,21 @@ public class RoleStore {
         });
     }
 
-    /**
-     * ロールを足し、その場で DB へ送る（BR8.5）。
-     *
-     * @param name 名前
-     * @param now 今の日時
-     * @return 足したロール（ID が振られた値）、名前の鍵の違反なら {@link RoleStoreOutcome.NameTaken}、鍵の待ちの上限切れなら
-     *     {@link RoleStoreOutcome.Busy}（{@value #ROLE_NAME_KEY}）
-     */
+    /** ロールを足し、その場で DB へ送る（BR8.5）。 */
     public RoleStoreOutcome<Role> insertRole(RoleName name, Instant now) {
         Role role = new Role(Objects.requireNonNull(name, "name"), now);
         return flushed(ROLE_NAME_KEY, () -> entityManager.persist(role), role);
     }
 
-    /**
-     * 排他したロールの名前を変え、その場で DB へ送る（BR8.5）。
-     *
-     * @param role 排他したロール（{@link #lockRole(long)} の結果）
-     * @param name 新しい名前
-     * @param now 今の日時
-     * @return 成功ならロール、名前の鍵の違反なら {@link RoleStoreOutcome.NameTaken}、鍵の待ちの上限切れなら
-     *     {@link RoleStoreOutcome.Busy}（{@value #ROLE_NAME_KEY}）
-     */
+    /** 排他したロールの名前を変え、その場で DB へ送る（BR8.5）。 */
     public RoleStoreOutcome<Role> renameRole(Role role, RoleName name, Instant now) {
         Objects.requireNonNull(role, "role");
         return flushed(ROLE_NAME_KEY, () -> role.rename(name, now), role);
     }
 
     /**
-     * 排他したロールを、その権限の設定 → そのロールを指す作業ロールの保存 → ロールの順に消し、その場で DB へ送る（BR3.3）。割り当てが残る
-     * ときは呼び出し元が先に断る（BR3.2）。残っていれば割り当ての表の外部キーが最後の守りになる。
-     *
-     * @param role 排他したロール（{@link #lockRole(long)} の結果）
-     * @return 成功なら値なし、外部キーの違反なら {@link RoleStoreOutcome.Referenced}、待ちの上限切れなら
-     *     {@link RoleStoreOutcome.Busy}（{@value #ROLE_ROW}）
+     * 排他したロールを、その権限の設定 → そのロールを指す作業ロールの保存 → ロールの順に消し、その場で DB へ送る。割り当てが残る
+     * ときは呼び出し元が先に断る。残っていれば割り当ての表の外部キーが最後の守りになる。
      */
     public RoleStoreOutcome<Void> deleteRole(Role role) {
         Objects.requireNonNull(role, "role");
@@ -212,14 +178,8 @@ public class RoleStore {
     }
 
     /**
-     * 排他したロールの設定を、対象ごとの後の値に書き換え、ロールの更新の日時を書き、その場で DB へ送る（BR4.2・BR4.4）。後の値が
+     * 排他したロールの設定を、対象ごとの後の値に書き換え、ロールの更新の日時を書き、その場で DB へ送る。後の値が
      * すべて設定なしの対象は行を消し、行の無い対象は行を足し、ある対象は値を書き換える。
-     *
-     * @param role 排他したロール（{@link #lockRole(long)} の結果）
-     * @param afters 対象ごとの後の値（変わる対象だけ）
-     * @param now 今の日時
-     * @return 成功なら値なし、外部キーの違反なら {@link RoleStoreOutcome.Referenced}、待ちの上限切れなら
-     *     {@link RoleStoreOutcome.Busy}（{@value #ROLE_ROW}）
      */
     public RoleStoreOutcome<Void> writePermissions(
             Role role, Map<PermissionTarget, PermissionValues> afters, Instant now) {
@@ -247,14 +207,7 @@ public class RoleStore {
         });
     }
 
-    /**
-     * 排他したロールの指定の対象の設定の行を消し、ロールの更新の日時を書き、その場で DB へ送る（BR4.7）。
-     *
-     * @param role 排他したロール（{@link #lockRole(long)} の結果）
-     * @param targets 消す対象
-     * @param now 今の日時
-     * @return 消した行の数、待ちの上限切れなら {@link RoleStoreOutcome.Busy}（{@value #ROLE_ROW}）
-     */
+    /** 排他したロールの指定の対象の設定の行を消し、ロールの更新の日時を書き、その場で DB へ送る（BR4.7）。 */
     public RoleStoreOutcome<Integer> clearPermissions(Role role, List<PermissionTarget> targets, Instant now) {
         Objects.requireNonNull(role, "role");
         Objects.requireNonNull(targets, "targets");
@@ -277,16 +230,7 @@ public class RoleStore {
         });
     }
 
-    /**
-     * 排他したロールを利用者に割り当て、その場で DB へ送る（BR6.1〜BR6.3・BR6.7・BR8.5）。
-     *
-     * @param role 排他したロール（{@link #lockRole(long)} の結果）
-     * @param userId 利用者 ID
-     * @param now 今の日時
-     * @return 成功なら値なし、組の主キーの違反なら {@link RoleStoreOutcome.AlreadyAssigned}、外部キーの違反なら
-     *     {@link RoleStoreOutcome.Referenced}（ロールか利用者）、主キーの待ちの上限切れなら {@link RoleStoreOutcome.Busy}
-     *     （{@value #ROLE_ASSIGNMENT_KEY}）
-     */
+    /** 排他したロールを利用者に割り当て、その場で DB へ送る（BR6.1〜BR6.3・BR6.7・BR8.5）。 */
     public RoleStoreOutcome<Void> assignToUser(Role role, long userId, Instant now) {
         Objects.requireNonNull(role, "role");
         return flushed(
@@ -296,15 +240,8 @@ public class RoleStore {
     }
 
     /**
-     * 排他したロールをグループに割り当て、その場で DB へ送る（BR6.2・BR6.3・BR6.6・BR6.7・BR8.5）。グループの行の排他は呼び出し元が先に
-     * 取る（BR8.2）。
-     *
-     * @param role 排他したロール（{@link #lockRole(long)} の結果）
-     * @param groupId グループの ID
-     * @param now 今の日時
-     * @return 成功なら値なし、組の主キーの違反なら {@link RoleStoreOutcome.AlreadyAssigned}、外部キーの違反なら
-     *     {@link RoleStoreOutcome.Referenced}（ロールかグループ）、主キーの待ちの上限切れなら {@link RoleStoreOutcome.Busy}
-     *     （{@value #ROLE_ASSIGNMENT_KEY}）
+     * 排他したロールをグループに割り当て、その場で DB へ送る。グループの行の排他は呼び出し元が先に
+     * 取る。
      */
     public RoleStoreOutcome<Void> assignToGroup(Role role, long groupId, Instant now) {
         Objects.requireNonNull(role, "role");
@@ -314,13 +251,7 @@ public class RoleStore {
                 null);
     }
 
-    /**
-     * 排他したロールの利用者への割り当てを外し、その場で DB へ送る（BR6.4）。作業ロールの保存は書き換えない（BR7.3・BR7.4）。
-     *
-     * @param role 排他したロール（{@link #lockRole(long)} の結果）
-     * @param userId 利用者 ID
-     * @return 消した行があれば true、無ければ false。待ちの上限切れなら {@link RoleStoreOutcome.Busy}（{@value #ROLE_ASSIGNMENT_KEY}）
-     */
+    /** 排他したロールの利用者への割り当てを外し、その場で DB へ送る（BR6.4）。作業ロールの保存は書き換えない（BR7.3・BR7.4）。 */
     public RoleStoreOutcome<Boolean> unassignFromUser(Role role, long userId) {
         Objects.requireNonNull(role, "role");
         return attempt(ROLE_ASSIGNMENT_KEY, () -> {
@@ -333,13 +264,7 @@ public class RoleStore {
         });
     }
 
-    /**
-     * 排他したロールのグループへの割り当てを外し、その場で DB へ送る（BR6.4・BR6.6）。グループの行の排他は呼び出し元が先に取る（BR8.2）。
-     *
-     * @param role 排他したロール（{@link #lockRole(long)} の結果）
-     * @param groupId グループの ID
-     * @return 消した行があれば true、無ければ false。待ちの上限切れなら {@link RoleStoreOutcome.Busy}（{@value #ROLE_ASSIGNMENT_KEY}）
-     */
+    /** 排他したロールのグループへの割り当てを外し、その場で DB へ送る（BR6.4・BR6.6）。グループの行の排他は呼び出し元が先に取る（BR8.2）。 */
     public RoleStoreOutcome<Boolean> unassignFromGroup(Role role, long groupId) {
         Objects.requireNonNull(role, "role");
         return attempt(ROLE_ASSIGNMENT_KEY, () -> {
@@ -352,15 +277,7 @@ public class RoleStore {
         });
     }
 
-    /**
-     * 利用者の作業ロールの保存を書き（無ければ作り）、その場で DB へ送る（BR7.6・BR7.7）。ロールの行の排他は取らない（BR7.8）。
-     *
-     * @param userId 利用者 ID
-     * @param roleId 選んだロールの ID
-     * @param now 今の日時
-     * @return 成功なら値なし、同じ利用者の保存の主キーの待ちの上限切れか違反なら {@link RoleStoreOutcome.Busy}
-     *     （{@value #WORK_ROLE_SELECTION_KEY}）、利用者への外部キーの違反なら {@link RoleStoreOutcome.Referenced}（利用者）
-     */
+    /** 利用者の作業ロールの保存を書き（無ければ作り）、その場で DB へ送る（BR7.6・BR7.7）。ロールの行の排他は取らない（BR7.8）。 */
     public RoleStoreOutcome<Void> saveWorkRoleSelection(long userId, long roleId, Instant now) {
         Objects.requireNonNull(now, "now");
         return attempt(WORK_ROLE_SELECTION_KEY, () -> {
@@ -385,12 +302,7 @@ public class RoleStore {
      *   <li>置き換えるロールの更新の日時を書く
      * </ol>
      *
-     * <p>どれも呼び出し元のトランザクションの中で行い、途中で失敗したら呼び出し元が全体を巻き戻す（BR9.11）。
-     *
-     * @param writes 書くロール（置き換えは排他したもの）
-     * @param now 今の日時
-     * @return 書いた数、名前の鍵の違反なら {@link RoleStoreOutcome.NameTaken}、鍵の待ちの上限切れなら {@link RoleStoreOutcome.Busy}
-     *     （{@value #ROLE_NAME_KEY}）、設定の行の待ちの上限切れなら {@link RoleStoreOutcome.Busy}（{@value #ROLE_ROW}）
+     * <p>どれも呼び出し元のトランザクションの中で行い、途中で失敗したら呼び出し元が全体を巻き戻す。
      */
     public RoleStoreOutcome<TransferWritten> applyTransfer(List<TransferWrite> writes, Instant now) {
         Objects.requireNonNull(writes, "writes");

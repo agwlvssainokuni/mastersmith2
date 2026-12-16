@@ -34,7 +34,7 @@ export async function loginAsAdmin(page: Page): Promise<void> {
 
 /**
  * サイドバー（ナビゲーションの領域）のリンクを名前で押す。
- * ホームの入口のカードに同じ名前のリンクが並ぶため、探す範囲をサイドバーに絞る（Intent 261102-timezone-ui-polish の U5）。
+ * ホームの入口のカードに同じ名前のリンクが並ぶため、探す範囲をサイドバーに絞る。
  */
 export async function openSidebarItem(page: Page, name: string): Promise<void> {
   await page.getByRole('navigation').getByRole('link', { name, exact: true }).click()

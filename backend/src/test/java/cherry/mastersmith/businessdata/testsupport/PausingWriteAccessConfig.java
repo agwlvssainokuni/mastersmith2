@@ -31,11 +31,7 @@ public class PausingWriteAccessConfig {
     /** 包む Bean の名前。 */
     public static final String BEAN = "jdbcTargetWriteAccess";
 
-    /**
-     * 書き込みの口を包む。
-     *
-     * @return 包む処理
-     */
+    /** 書き込みの口を包む。 */
     @Bean
     public static BeanPostProcessor businessDataPausingWriteWrapper() {
         return new BeanPostProcessor() {

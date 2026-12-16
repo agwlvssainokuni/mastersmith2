@@ -74,12 +74,7 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 @ExtendWith({OutputCaptureExtension.class, ContainerRuntimeCheck.class})
 abstract class AbstractBusinessDataTimeoutIT {
 
-    /**
-     * DB の種類ごとの環境（組の間で使い回すもの）。
-     *
-     * @param sample 見本のスキーマ（子のクラスの組の表・ビューを置く）
-     * @param model 子のクラスの組の表を足した DSL
-     */
+    /** DB の種類ごとの環境（組の間で使い回すもの）。 */
     record Env(BusinessDataSampleSchema sample, DslModel model) {}
 
     /** 時間を測った応答。 */
@@ -100,12 +95,7 @@ abstract class AbstractBusinessDataTimeoutIT {
     /** 接続を拒む番号（ホストの 1 番）へ向けたアプリ（書き込みのアカウントあり。PostgreSQL）。 */
     BusinessDataTestApp refusedApp;
 
-    /**
-     * 見本のスキーマに、子のクラスの組が使う表・ビューを足す（管理者で流す）。
-     *
-     * @param sample 見本のスキーマ（起動済み）
-     * @return DSL に足すテーブル・ビューの定義（見本の {@code item}・{@code other} と同じ名前なら置き換える）
-     */
+    /** 見本のスキーマに、子のクラスの組が使う表・ビューを足す（管理者で流す）。 */
     abstract DslTable[] prepare(BusinessDataSampleSchema sample);
 
     @BeforeAll
@@ -144,26 +134,12 @@ abstract class AbstractBusinessDataTimeoutIT {
         }
     }
 
-    /**
-     * 整数のカラムの型の名前（DB の種類ごと）。
-     *
-     * @param sample 見本のスキーマ
-     * @return 型の名前
-     */
+    /** 整数のカラムの型の名前（DB の種類ごと）。 */
     static String integerType(BusinessDataSampleSchema sample) {
         return sample.database().product() == DatabaseProduct.POSTGRESQL ? "int4" : "int";
     }
 
-    /**
-     * 他テーブル参照（REFERENCE・選択の部品）のカラム。
-     *
-     * @param name カラムの名前
-     * @param dbType カラムの型の名前
-     * @param table 参照先
-     * @param value 値のカラム
-     * @param label ラベルのカラム
-     * @return カラム
-     */
+    /** 他テーブル参照（REFERENCE・選択の部品）のカラム。 */
     static DslColumn ref(String name, String dbType, String table, String value, String label) {
         return column(name)
                 .dbType(dbType)
@@ -185,13 +161,7 @@ abstract class AbstractBusinessDataTimeoutIT {
         return settings;
     }
 
-    /**
-     * アプリの接続を貸す部品（{@link CountingDataSourceConfig} で包んだもの）を返す。
-     *
-     * @param app アプリ
-     * @param name 部品の名前（{@code dataSource}・{@code targetDataSource}・{@code targetWriteDataSource}）
-     * @return 数える部品
-     */
+    /** アプリの接続を貸す部品（{@link CountingDataSourceConfig} で包んだもの）を返す。 */
     static CountingDataSource counter(BusinessDataTestApp app, String name) {
         return (CountingDataSource) app.bean(name, DataSource.class);
     }

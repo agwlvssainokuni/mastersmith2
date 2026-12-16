@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 投入の入力のテスト（BR2.2・BR2.3、NFR1.20）。UTF-8 のバイト数は性質ベースのテスト（fast-check）で
+// 投入の入力のテスト。UTF-8 のバイト数は性質ベースのテスト（fast-check）で
 // TextEncoder と比べる。失敗したときは fast-check が乱数の種（seed）を示すので、その値で再現できる。
 import fc from 'fast-check'
 import { describe, expect, it, vi } from 'vitest'

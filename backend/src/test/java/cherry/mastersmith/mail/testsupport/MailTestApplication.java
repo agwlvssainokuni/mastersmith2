@@ -47,11 +47,7 @@ public class MailTestApplication {
     /** テストの差出人。 */
     public static final String FROM = "noreply@example.com";
 
-    /**
-     * テスト用の一覧と置き場で準備したテンプレート（本番のものより優先する）。
-     *
-     * @return 準備したテンプレート
-     */
+    /** テスト用の一覧と置き場で準備したテンプレート（本番のものより優先する）。 */
     @Bean
     @Primary
     public MailTemplateRegistry testMailTemplateRegistry() {
@@ -61,11 +57,6 @@ public class MailTestApplication {
     /**
      * アプリを起動する。内部DB は一時ディレクトリの組み込みの H2、メールの接続先は {@code 127.0.0.1} の指定した番号、時間切れは
      * 短い値（テストの設定の既定 1 秒）にする。
-     *
-     * @param dir 内部DB の置き場
-     * @param port SMTP の受け手の番号
-     * @param settings 追加・上書きする設定
-     * @return 起動したアプリ
      */
     public static ConfigurableApplicationContext start(Path dir, int port, Map<String, String> settings) {
         Map<String, String> all = new java.util.LinkedHashMap<>();
@@ -90,7 +81,6 @@ public class MailTestApplication {
     /**
      * 閉じた（何も待ち受けていない）手元の番号を返す。
      *
-     * @return 番号
      * @throws IOException 番号を得られないとき
      */
     public static int closedPort() throws IOException {

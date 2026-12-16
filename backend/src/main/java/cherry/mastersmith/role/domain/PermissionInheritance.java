@@ -21,10 +21,10 @@ import java.util.Objects;
  * 継承の解決（{@code logical-components.md} の L6、BR5.1・BR5.2・BR5.6・BR4.11）。DB にも時計にも触れない純粋な関数である。
  *
  * <ul>
- *   <li>主権限は column ?? table ?? schema ?? NONE（BR5.1）
- *   <li>補助権限は table ?? schema ?? false を CREATE と DELETE で別々に求める。カラムの補助権限はそのテーブルの値（BR5.2）
+ *   <li>主権限は column ?? table ?? schema ?? NONE
+ *   <li>補助権限は table ?? schema ?? false を CREATE と DELETE で別々に求める。カラムの補助権限はそのテーブルの値
  *   <li>継承の元は、値を決めた階層（求める対象の階層なら EXPLICIT、上位なら TABLE・SCHEMA、どこも設定なしなら DEFAULT）を主権限・
- *       CREATE・DELETE で別々に求める（BR4.11）
+ *       CREATE・DELETE で別々に求める
  * </ul>
  *
  * <p>下位の階層の明示の値が上位を上書きする。求める対象より下位の値は使わない（スキーマの対象にテーブルの値を渡しても使わない）。
@@ -33,14 +33,7 @@ public final class PermissionInheritance {
 
     private PermissionInheritance() {}
 
-    /**
-     * 解決の結果。
-     *
-     * @param effective 実効の値
-     * @param mainFrom 主権限の継承の元
-     * @param createFrom CREATE の継承の元
-     * @param deleteFrom DELETE の継承の元
-     */
+    /** 解決の結果。 */
     public record Resolution(
             EffectivePermission effective, InheritedFrom mainFrom, InheritedFrom createFrom, InheritedFrom deleteFrom) {
 
@@ -53,15 +46,7 @@ public final class PermissionInheritance {
         }
     }
 
-    /**
-     * 対象の実効の値と継承の元を求める。
-     *
-     * @param level 求める対象の階層
-     * @param schema スキーマの明示の値（行が無ければ null か {@link PermissionValues#NOT_SET}）
-     * @param table テーブルの明示の値（同上。スキーマの対象では使わない）
-     * @param column カラムの明示の値（同上。カラムの対象だけで使う）
-     * @return 解決の結果
-     */
+    /** 対象の実効の値と継承の元を求める。 */
     public static Resolution resolve(
             PermissionLevel level, PermissionValues schema, PermissionValues table, PermissionValues column) {
         Objects.requireNonNull(level, "level");
@@ -92,14 +77,7 @@ public final class PermissionInheritance {
                 new EffectivePermission(main, create.value(), delete.value()), mainFrom, create.from(), delete.from());
     }
 
-    /**
-     * 主権限だけを求める（column ?? table ?? schema ?? NONE。BR5.1）。
-     *
-     * @param schema スキーマの主権限（null は設定なし）
-     * @param table テーブルの主権限（同上）
-     * @param column カラムの主権限（同上）
-     * @return 実効の主権限
-     */
+    /** 主権限だけを求める（column ?? table ?? schema ?? NONE。BR5.1）。 */
     public static MainPermission main(MainPermission schema, MainPermission table, MainPermission column) {
         if (column != null) {
             return column;
@@ -110,13 +88,7 @@ public final class PermissionInheritance {
         return schema != null ? schema : MainPermission.NONE;
     }
 
-    /**
-     * 補助権限を1つ求める（table ?? schema ?? false。BR5.2）。
-     *
-     * @param schema スキーマの値（null は設定なし）
-     * @param table テーブルの値（同上）
-     * @return 実効の値
-     */
+    /** 補助権限を1つ求める（table ?? schema ?? false。BR5.2）。 */
     public static boolean auxiliary(Boolean schema, Boolean table) {
         if (table != null) {
             return table;

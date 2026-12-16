@@ -41,7 +41,7 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 
 /**
- * {@link DslReader} の実装（functional-spec.md の 1節・2節、BR1.1・BR2.1・BR2.3・BR5.1・BR5.2、NFR2.1）。
+ * {@link DslReader} の実装。
  *
  * <p>段の順は 大きさ（10MB。読まずに止める）→ 読み込み（{@link SafeYamlParser}）→ 書式の版 → 構文（{@link DslSchemaValidator}）→
  * 意味（{@link DslSemanticValidator}）で、ある段で誤りが見つかればその段の誤りだけを返す。通れば、本文のバイト列の SHA-256 を
@@ -69,13 +69,7 @@ public class DefaultDslReader implements DslReader {
 
     private final DslSemanticValidator semanticValidator;
 
-    /**
-     * 作る。
-     *
-     * @param parser YAML の安全な読み込み
-     * @param schemaValidator 構文の検証
-     * @param semanticValidator 意味の検証
-     */
+    /** 作る。 */
     public DefaultDslReader(
             SafeYamlParser parser, DslSchemaValidator schemaValidator, DslSemanticValidator semanticValidator) {
         this.parser = parser;
@@ -107,13 +101,7 @@ public class DefaultDslReader implements DslReader {
         };
     }
 
-    /**
-     * 段の順に読み、検証する。
-     *
-     * @param yamlBytes 本文
-     * @param checkMenuDepth 意味の検証でメニューの深さを確かめるなら true
-     * @return 通った（モデル）か、通らなかった（誤りの一覧）か
-     */
+    /** 段の順に読み、検証する。 */
     private Stages readStages(byte[] yamlBytes, boolean checkMenuDepth) {
         Objects.requireNonNull(yamlBytes, "yamlBytes は必須です");
         if (yamlBytes.length > DslFormat.MAX_BYTES) {
@@ -170,9 +158,6 @@ public class DefaultDslReader implements DslReader {
     /**
      * 書式の版を確かめる（BR2.1、U2 dsl-v2 の BR1.1）。版が無い（本文が空・根が対応表でないときを含む）か、整数の
      * {@link DslFormat#CURRENT_VERSION}（2）でなければ誤りを返す。版 1 は読み替えない。
-     *
-     * @param document 読み込んだ文書
-     * @return 誤り（版が対応していれば null）
      */
     static DslError checkVersion(YamlDocument document) {
         String pointer = JsonPointers.child(JsonPointers.ROOT, VERSION);

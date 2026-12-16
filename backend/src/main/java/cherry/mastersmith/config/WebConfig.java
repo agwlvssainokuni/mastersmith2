@@ -56,12 +56,7 @@ public class WebConfig implements WebMvcConfigurer {
             return index.exists() && index.isReadable() ? index : null;
         }
 
-        /**
-         * 画面の URL ではなくサーバーの窓口のパスかを判定する。
-         *
-         * @param resourcePath 先頭の {@code /} を除いたパス
-         * @return サーバーの窓口のパスなら true
-         */
+        /** 画面の URL ではなくサーバーの窓口のパスかを判定する。 */
         static boolean isServerPath(String resourcePath) {
             return resourcePath.equals("api")
                     || resourcePath.startsWith("api/")

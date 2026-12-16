@@ -43,7 +43,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 業務エラーの追加の項目（BR8.1）と、想定内の 5xx のログ（NFR5.3）の単体テスト（Intent 260923-dsl-schema-loader の U4）。
+ * 業務エラーの追加の項目と、想定内の 5xx のログの単体テスト。
  *
  * <p>3巡目 層の重なりで、追加の項目を渡さない業務例外の項目が空であることの確かめを消した（追加の項目を持たない業務例外の応答に
  * 追加の項目が載らないことを {@code InvitationAdminApiIT#conflicts} が確かめる）。

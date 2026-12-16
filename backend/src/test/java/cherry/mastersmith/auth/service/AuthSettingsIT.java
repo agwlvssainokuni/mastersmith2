@@ -37,7 +37,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 設定を変えた起動が効くことの結合テスト（NFR6.3、BR3.7）。
+ * 設定を変えた起動が効くことの結合テスト。
  *
  * <p>既定値と、範囲外の値で起動が止まることは、2巡目 段1で設定の束ねだけを行う {@link AuthSettingsBindingTest} へ移した（アプリ全体の
  * 起動が要らないため）。

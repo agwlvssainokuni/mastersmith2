@@ -59,11 +59,7 @@ public final class ConflictProbe implements AutoCloseable {
 
     private Connection observer;
 
-    /**
-     * 作る。
-     *
-     * @param database 観測する専用のデータベース
-     */
+    /** 作る。 */
     public ConflictProbe(InternalDbPostgresDatabase database) {
         this.database = database;
     }
@@ -71,7 +67,6 @@ public final class ConflictProbe implements AutoCloseable {
     /**
      * 保持側の接続を開く（自動確定でない。{@link #release(Connection)} か {@link #close()} で {@code ROLLBACK} して閉じる）。
      *
-     * @return 保持側の接続
      * @throws SQLException 接続の失敗
      */
     public Connection openHolder() throws SQLException {
@@ -84,8 +79,6 @@ public final class ConflictProbe implements AutoCloseable {
     /**
      * 保持側の接続で文を流す（失敗は例外で出る）。
      *
-     * @param holder 保持側の接続
-     * @param sql 文（行の排他の読み取り・更新など）
      * @throws SQLException 文の失敗
      */
     public static void execute(Connection holder, String sql) throws SQLException {
@@ -94,13 +87,7 @@ public final class ConflictProbe implements AutoCloseable {
         }
     }
 
-    /**
-     * 保持側の接続で文を流し、失敗したときは SQLState を返す（行き詰まりの犠牲側の確かめ用）。
-     *
-     * @param holder 保持側の接続
-     * @param sql 文
-     * @return 成功なら null、失敗なら SQLState
-     */
+    /** 保持側の接続で文を流し、失敗したときは SQLState を返す（行き詰まりの犠牲側の確かめ用）。 */
     public static String tryExecute(Connection holder, String sql) {
         try {
             execute(holder, sql);
@@ -110,11 +97,7 @@ public final class ConflictProbe implements AutoCloseable {
         }
     }
 
-    /**
-     * 保持側の接続を {@code ROLLBACK} して閉じる。
-     *
-     * @param holder 保持側の接続
-     */
+    /** 保持側の接続を {@code ROLLBACK} して閉じる。 */
     public void release(Connection holder) {
         holders.remove(holder);
         try {
@@ -137,33 +120,17 @@ public final class ConflictProbe implements AutoCloseable {
         }
     }
 
-    /**
-     * 待つ側の呼び出しを別のスレッドで走らせる。
-     *
-     * @param call 呼び出し
-     * @param <T> 結果の型
-     * @return 結果
-     */
+    /** 待つ側の呼び出しを別のスレッドで走らせる。 */
     public <T> Future<T> async(Callable<T> call) {
         return executor.submit(call);
     }
 
-    /**
-     * 待つ側の呼び出しを別のスレッドで走らせ、呼び出しの開始からの時間も測る（DD-1）。
-     *
-     * @param call 呼び出し
-     * @param <T> 結果の型
-     * @return 結果と時間
-     */
+    /** 待つ側の呼び出しを別のスレッドで走らせ、呼び出しの開始からの時間も測る（DD-1）。 */
     public <T> Future<WaitWindow.Timed<T>> asyncTimed(Callable<T> call) {
         return executor.submit(() -> WaitWindow.measure(call));
     }
 
-    /**
-     * 排他の待ち（{@code wait_event_type = 'Lock'}）の数。
-     *
-     * @return 待っているセッションの数
-     */
+    /** 排他の待ち（{@code wait_event_type = 'Lock'}）の数。 */
     public int waiterCount() {
         try (Statement statement = observer().createStatement();
                 ResultSet rs = statement.executeQuery(WAITERS_SQL)) {
@@ -174,11 +141,7 @@ public final class ConflictProbe implements AutoCloseable {
         }
     }
 
-    /**
-     * 排他を待つセッションが、指定の数以上になるまで観測する（50 ms の間隔で最大 10 秒）。
-     *
-     * @param expected 待ちの数
-     */
+    /** 排他を待つセッションが、指定の数以上になるまで観測する（50 ms の間隔で最大 10 秒）。 */
     public void awaitWaiters(int expected) {
         long deadline = System.nanoTime() + LIMIT_MILLIS * 1_000_000L;
         int seen = waiterCount();

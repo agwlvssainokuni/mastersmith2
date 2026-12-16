@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// アプリシェルの外の独立した配置（ログイン画面など）（BR7.7）。
+// アプリシェルの外の独立した配置（ログイン画面など）。
 import type { ReactNode } from 'react'
 import './StandaloneLayout.css'
 

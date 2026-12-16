@@ -24,18 +24,6 @@ import java.util.Objects;
  * 入力の検証の材料（契約 C2 の {@code ColumnDefinition} の検証の項目、entities.md の ColumnValidation、BR2.8）。持ち主は U2（Intent
  * 261016-business-data-views の B4、BR14.1・BR14.2）で、すべてのカラムで {@link ColumnWriteRules} から写して入れる
  * （{@link #from}）。{@code nullable} の持ち主も U2 で、DB の値を入れる。
- *
- * @param formPart フォーム部品
- * @param required 必須なら true
- * @param nullable NULL を許すなら true
- * @param minLength 文字数の下限（無ければ null）
- * @param maxLength 文字数の上限（無ければ null）
- * @param precision 精度（無ければ null）
- * @param scale 小数の桁（無ければ null）
- * @param min 値の下限（文字。無ければ null）
- * @param max 値の上限（文字。無ければ null）
- * @param choices 固定の選択肢（無ければ空）
- * @param hasPattern 正規表現の検証があれば true（式そのものは返さない）
  */
 public record ColumnValidation(
         FormPart formPart,
@@ -59,10 +47,6 @@ public record ColumnValidation(
     /**
      * サーバーの検証と同じ材料から写す（BR14.2。別に計算しない）。作成でも更新でも書けないカラムは、フォーム部品と {@code nullable}
      * のほかを既定（{@code null}・偽・空）にし、{@code required} は偽にする（機能設計の承認の場の U2 R-07・U3 R-09 の決定）。
-     *
-     * @param rules 検証の材料
-     * @param writable 作成か更新で書けるなら true
-     * @return 定義の API の検証の材料
      */
     public static ColumnValidation from(ColumnWriteRules rules, boolean writable) {
         if (!writable) {

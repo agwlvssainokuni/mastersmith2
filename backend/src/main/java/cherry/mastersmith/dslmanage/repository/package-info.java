@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 /**
- * DSL の管理の内部DB へのアクセス（U4）。プレビューの表（最大1行）と適用の履歴の表。呼び出し側（業務処理）のトランザクションの
+ * DSL の管理の内部DB へのアクセス。プレビューの表（最大1行）と適用の履歴の表。呼び出し側（業務処理）のトランザクションの
  * 中で使う。
  */
 package cherry.mastersmith.dslmanage.repository;

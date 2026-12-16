@@ -17,12 +17,7 @@ package cherry.mastersmith.dsl.domain;
 
 import java.util.Objects;
 
-/**
- * 固定の選択肢1つ（値）。
- *
- * @param value 値
- * @param label 表示名
- */
+/** 固定の選択肢1つ（値）。 */
 public record OptionItem(String value, DisplayName label) {
 
     /** 値と表示名が必須であることを確かめる。 */

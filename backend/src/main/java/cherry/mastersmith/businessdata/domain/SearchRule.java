@@ -19,12 +19,7 @@ import cherry.mastersmith.dsl.domain.OptionItem;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * カラム1つの検索の決まり（読み替えと演算子と型の表を当てた後。BR4.6・BR4.9）。
- *
- * @param mode 演算子
- * @param options CHOICE の選択肢（固定の選択肢、または真偽値の {@code true}・{@code false}。値は重ならない。ほかは空）
- */
+/** カラム1つの検索の決まり（読み替えと演算子と型の表を当てた後。BR4.6・BR4.9）。 */
 public record SearchRule(SearchMode mode, List<OptionItem> options) {
 
     /** 演算子が必須で、CHOICE だけが選択肢を持つことを確かめる。 */
@@ -36,11 +31,7 @@ public record SearchRule(SearchMode mode, List<OptionItem> options) {
         }
     }
 
-    /**
-     * 選択肢の値を返す。
-     *
-     * @return 値（選択肢の順）
-     */
+    /** 選択肢の値を返す。 */
     public List<String> choices() {
         return options.stream().map(OptionItem::value).toList();
     }

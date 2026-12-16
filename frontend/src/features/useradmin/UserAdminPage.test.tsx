@@ -166,7 +166,7 @@ beforeEach(() => {
   }
 })
 
-// 個人の値（メールアドレス・氏名・検索の文字）を保存・URL・履歴・console に出さないこと（security-design.md の 6節）を、
+// 個人の値（メールアドレス・氏名・検索の文字）を保存・URL・履歴・console に出さないことを、
 // このファイルのすべてのテストの後に確かめる（2巡目 段3 で、すべての流れをもう一度操作する1件から移した）。
 // 確かめは expect.soft にし、外れても共通の準備の afterEach（描画の片付け・保存の初期化・差し替えの戻し）がこの後に必ず走る
 // ようにする（投げると後の afterEach が走らず、次のテストに描画と保存が残る）。
@@ -618,7 +618,7 @@ describe('UserAdminPage operation results', () => {
     },
   )
 
-  // 行から開いた確かめと氏名・言語の入力を、やめるのボタンか Escape で閉じる（FR1.2）。
+  // 行から開いた確かめと氏名・言語の入力を、やめるのボタンか Escape で閉じる。
   it.each(['the cancel button', 'Escape'])(
     'cancels the confirm and the edit with %s without requests and returns the focus to the row (FR1.2)',
     async (how) => {

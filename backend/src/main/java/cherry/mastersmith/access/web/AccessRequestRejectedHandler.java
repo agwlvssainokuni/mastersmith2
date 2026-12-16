@@ -30,7 +30,7 @@ import org.springframework.security.web.header.writers.frameoptions.XFrameOption
 import org.springframework.stereotype.Component;
 
 /**
- * 正規化されていないパスの要求の拒否の処理（BR1.6、BR6.1、NFR3.3、NFR3.6）。
+ * 正規化されていないパスの要求の拒否の処理。
  *
  * <p>Spring Security の要求の検査（エンコードされた区切り、{@code ;}、{@code ..}、{@code //} などを含むパスの拒否）は既定の
  * まま外さずに使い、その拒否を U1 の {@link ErrorResponseWriter} で 400 / {@code REQUEST_REJECTED} の共通の形にする。
@@ -52,12 +52,7 @@ public class AccessRequestRejectedHandler implements RequestRejectedHandler {
 
     private final SecurityHeaderProperties headerProperties;
 
-    /**
-     * 作る。
-     *
-     * @param errorResponseWriter フィルターの段階のエラー応答の書き方（U1）
-     * @param headerProperties 応答のヘッダーの設定（U1）
-     */
+    /** 作る。 */
     public AccessRequestRejectedHandler(
             ErrorResponseWriter errorResponseWriter, SecurityHeaderProperties headerProperties) {
         this.errorResponseWriter = errorResponseWriter;

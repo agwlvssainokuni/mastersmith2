@@ -36,7 +36,7 @@ import org.slf4j.LoggerFactory;
  * <p>メソッドの呼び出しの追跡（{@code TraceAspect}）の対象の層（{@code web}・{@code service}・{@code domain}・{@code repository}）の
  * 外の用途名の下位パッケージに置く。追跡は引数を文字列にし、{@code byte[]} の招待のトークンのハッシュ値は中身が出るため（Intent
  * 260930-user-admin の U3、依頼者の決定 案 1）。インターフェースは {@code invitation.repository} に置き、口は変えない。問い合わせは名前つきの引数だけで
- * 組み立て、文字列の連結を使わない（NFR9.3）。メールアドレスは伏せる値の型で受け、文字列はこの本体の中でだけ取り出す。
+ * 組み立て、文字列の連結を使わない。メールアドレスは伏せる値の型で受け、文字列はこの本体の中でだけ取り出す。
  */
 public class InvitationLockQueriesImpl implements InvitationLockQueries {
 
@@ -52,11 +52,7 @@ public class InvitationLockQueriesImpl implements InvitationLockQueries {
 
     private final EntityManager entityManager;
 
-    /**
-     * 断片を作る。
-     *
-     * @param entityManager JPA のエンティティの管理
-     */
+    /** 断片を作る。 */
     public InvitationLockQueriesImpl(EntityManager entityManager) {
         this.entityManager = entityManager;
     }

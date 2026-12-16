@@ -53,11 +53,7 @@ public class AllowedNavIconList {
         this.policy = new NavIconPolicy(load(new ClassPathResource(LOCATION)));
     }
 
-    /**
-     * 照らし合わせの決まりを返す。
-     *
-     * @return 照らし合わせ
-     */
+    /** 照らし合わせの決まりを返す。 */
     public NavIconPolicy policy() {
         return policy;
     }
@@ -65,8 +61,6 @@ public class AllowedNavIconList {
     /**
      * 一覧のファイルを読み、名前の集まりにする。誤りのときは ERROR に理由の種類だけを出す。
      *
-     * @param resource 一覧のファイル
-     * @return 名前の集まり（ファイルの順）
      * @throws InvalidIconListException 一覧のファイルの誤りのとき
      */
     public static Set<String> load(Resource resource) {
@@ -90,8 +84,6 @@ public class AllowedNavIconList {
     /**
      * 一覧のファイルの中身を名前の集まりにする（ログは出さない）。
      *
-     * @param content ファイルの中身
-     * @return 名前の集まり（ファイルの順）
      * @throws InvalidIconListException 名前が0個・{@code list} が無い・名前が重なるとき
      */
     public static Set<String> parse(String content) {
@@ -135,21 +127,13 @@ public class AllowedNavIconList {
 
         private final Failure failure;
 
-        /**
-         * 作る。
-         *
-         * @param failure 誤りの種類
-         */
+        /** 作る。 */
         public InvalidIconListException(Failure failure) {
             super("業務のメニューのアイコンの一覧のファイルに誤りがあります: " + failure);
             this.failure = failure;
         }
 
-        /**
-         * 誤りの種類を返す。
-         *
-         * @return 誤りの種類
-         */
+        /** 誤りの種類を返す。 */
         public Failure failure() {
             return failure;
         }

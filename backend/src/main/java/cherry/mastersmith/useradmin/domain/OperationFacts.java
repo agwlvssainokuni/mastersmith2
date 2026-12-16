@@ -16,15 +16,8 @@
 package cherry.mastersmith.useradmin.domain;
 
 /**
- * 拒否の判定の純粋な関数（{@link RejectionPolicy#decide}）に渡す事実の組（BR2.1・BR2.2）。業務処理が排他の後に読んだ値から作る。
+ * 拒否の判定の純粋な関数（{@link RejectionPolicy#decide}）に渡す事実の組。業務処理が排他の後に読んだ値から作る。
  * 値は真偽だけで、個人に関する値を持たない。
- *
- * @param targetExists 対象の利用者がいるか
- * @param targetIsOperator 対象が操作した人自身か
- * @param targetSuspended 対象が停止中か
- * @param targetAdmin 対象が管理者の印を持つか
- * @param targetResettable 対象の失敗回数を戻せるか（失敗回数を戻す操作だけで使う。LockView の resettable と同じ定義）
- * @param leavesNoActiveAdmin 排他の後の有効な管理者から対象を除くと 0 人になるか（印を外す・止めるだけで使う。BR3.2）
  */
 public record OperationFacts(
         boolean targetExists,
@@ -34,11 +27,7 @@ public record OperationFacts(
         boolean targetResettable,
         boolean leavesNoActiveAdmin) {
 
-    /**
-     * 対象がいないときの事実の組を作る（対象についての事実はどれも偽）。
-     *
-     * @return 事実の組
-     */
+    /** 対象がいないときの事実の組を作る（対象についての事実はどれも偽）。 */
     public static OperationFacts targetMissing() {
         return new OperationFacts(false, false, false, false, false, false);
     }

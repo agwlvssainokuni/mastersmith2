@@ -34,8 +34,6 @@ import java.util.concurrent.atomic.AtomicReference;
  * </ul>
  *
  * <p>どの待ちにも上限 {@link #WAIT_LIMIT} を置き、上限に届いたらテストの作りの誤りとして例外にする。鍵の決まりは機能ごとの口に書く。
- *
- * @param <O> 操作の区分の型
  */
 public abstract class OperationGateBarrier<O> {
 
@@ -92,11 +90,7 @@ public abstract class OperationGateBarrier<O> {
             released.countDown();
         }
 
-        /**
-         * 点に来て止まったスレッドを返す（Intent 261016-business-data-views の U5、{@code logical-components.md} 4.3）。
-         *
-         * @return 止まったスレッド。まだ来ていなければ null
-         */
+        /** 点に来て止まったスレッドを返す（Intent 261016-business-data-views の U5、{@code logical-components.md} 4.3）。 */
         public Thread arrivedThread() {
             return arrivedThread;
         }
@@ -135,11 +129,7 @@ public abstract class OperationGateBarrier<O> {
             await(passed, "点を通らなかった: " + point + " " + operation + " " + key);
         }
 
-        /**
-         * 最初に点を通ったスレッドを返す（Intent 261016-business-data-views の U5、{@code logical-components.md} 4.3）。
-         *
-         * @return 最初に通ったスレッド。まだ通っていなければ null
-         */
+        /** 最初に点を通ったスレッドを返す（Intent 261016-business-data-views の U5、{@code logical-components.md} 4.3）。 */
         public Thread passedThread() {
             return passedThread.get();
         }
@@ -153,28 +143,14 @@ public abstract class OperationGateBarrier<O> {
 
     private final List<Signal> signals = new CopyOnWriteArrayList<>();
 
-    /**
-     * 点に最初に来た1件を止める。
-     *
-     * @param point 点
-     * @param operation 操作の区分
-     * @param key 鍵
-     * @return 止める点
-     */
+    /** 点に最初に来た1件を止める。 */
     public Gate hold(Point point, O operation, String key) {
         Gate gate = new Gate(point, operation, key);
         gates.add(gate);
         return gate;
     }
 
-    /**
-     * 点を通ったことを知らせる。
-     *
-     * @param point 点
-     * @param operation 操作の区分
-     * @param key 鍵
-     * @return 知らせ
-     */
+    /** 点を通ったことを知らせる。 */
     public Signal signal(Point point, O operation, String key) {
         Signal signal = new Signal(point, operation, key);
         signals.add(signal);
@@ -188,13 +164,7 @@ public abstract class OperationGateBarrier<O> {
         signals.clear();
     }
 
-    /**
-     * 操作が点に来たことを受ける。当たる知らせをすべて通し、当たる止める点のうち最初の1つで止まる（放されるまで戻らない）。
-     *
-     * @param point 点
-     * @param operation 操作の区分
-     * @param key 鍵
-     */
+    /** 操作が点に来たことを受ける。当たる知らせをすべて通し、当たる止める点のうち最初の1つで止まる（放されるまで戻らない）。 */
     protected final void pass(Point point, O operation, String key) {
         for (Signal signal : signals) {
             if (signal.matches(point, operation, key)) {

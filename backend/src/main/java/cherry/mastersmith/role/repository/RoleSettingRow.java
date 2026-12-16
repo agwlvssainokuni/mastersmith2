@@ -20,17 +20,7 @@ import cherry.mastersmith.role.domain.PermissionTarget;
 import cherry.mastersmith.role.domain.PermissionValues;
 import java.util.Objects;
 
-/**
- * ロールの ID つきの権限の設定の行の値（権限の YAML の書き出しと照らし合わせ。エンティティにしない射影。BR9.6・BR9.14）。
- *
- * @param roleId ロールの ID
- * @param schemaName スキーマの名前
- * @param tableName テーブルの名前（スキーマの階層は空の文字列）
- * @param columnName カラムの名前（スキーマ・テーブルの階層は空の文字列）
- * @param main 主権限（設定なしは null）
- * @param create 補助権限 CREATE（設定なしは null）
- * @param delete 補助権限 DELETE（設定なしは null）
- */
+/** ロールの ID つきの権限の設定の行の値（権限の YAML の書き出しと照らし合わせ。エンティティにしない射影。BR9.6・BR9.14）。 */
 public record RoleSettingRow(
         long roleId,
         String schemaName,
@@ -47,20 +37,12 @@ public record RoleSettingRow(
         Objects.requireNonNull(columnName, "columnName");
     }
 
-    /**
-     * 対象を返す。
-     *
-     * @return 対象
-     */
+    /** 対象を返す。 */
     public PermissionTarget target() {
         return PermissionTarget.fromStored(schemaName, tableName, columnName);
     }
 
-    /**
-     * 値を返す。
-     *
-     * @return 値
-     */
+    /** 値を返す。 */
     public PermissionValues values() {
         return new PermissionValues(main, create, delete);
     }

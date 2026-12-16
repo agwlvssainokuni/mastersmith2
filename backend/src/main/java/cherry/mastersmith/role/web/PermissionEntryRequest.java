@@ -15,15 +15,6 @@
  */
 package cherry.mastersmith.role.web;
 
-/**
- * 権限の保存の1件の要求（契約 C7 の entries の1件。BR4.1・BR4.4）。null は「設定なし」。
- *
- * @param schemaName スキーマの名前
- * @param tableName テーブルの名前（スキーマの対象は null）
- * @param columnName カラムの名前（スキーマ・テーブルの対象は null）
- * @param main 主権限（{@code NONE}・{@code READ}・{@code FULL}、null は設定なし）
- * @param create CREATE（null は設定なし。カラムでは受けない）
- * @param delete DELETE（null は設定なし。カラムでは受けない）
- */
+/** 権限の保存の1件の要求（契約 C7 の entries の1件。BR4.1・BR4.4）。null は「設定なし」。 */
 public record PermissionEntryRequest(
         String schemaName, String tableName, String columnName, String main, Boolean create, Boolean delete) {}

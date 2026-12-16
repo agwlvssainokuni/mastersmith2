@@ -44,7 +44,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 業務データの結合テストで起動するアプリ（内部DB は組み込みの H2、対象DB は引数で渡す接続先）。利用者・ロール・作業ロールを作り、
- * 業務データの API を送る（unit-test-instructions.md の 7節）。値はすべて架空。
+ * 業務データの API を送る。値はすべて架空。
  */
 public final class BusinessDataTestApp implements AutoCloseable {
 
@@ -72,41 +72,19 @@ public final class BusinessDataTestApp implements AutoCloseable {
         this.fixtures = new RoleFixtures(context.getBean(JdbcTemplate.class));
     }
 
-    /**
-     * 対象DB の接続先を設定して起動する。
-     *
-     * @param dir 内部DB のファイルを置くディレクトリ
-     * @param target 接続先
-     * @param extra 足す起動の引数（{@code --name=value}）
-     * @return 起動したアプリ
-     */
+    /** 対象DB の接続先を設定して起動する。 */
     public static BusinessDataTestApp start(Path dir, Target target, String... extra) {
         return start(dir, target, new Class<?>[0], extra);
     }
 
-    /**
-     * 対象DB の接続先と、足す部品（テストだけの設定のクラス）を渡して起動する。
-     *
-     * @param dir 内部DB のファイルを置くディレクトリ
-     * @param target 接続先（無ければ null で、対象DB の設定を渡さない）
-     * @param sources 足す部品
-     * @param extra 足す起動の引数（{@code --name=value}）
-     * @return 起動したアプリ
-     */
+    /** 対象DB の接続先と、足す部品（テストだけの設定のクラス）を渡して起動する。 */
     public static BusinessDataTestApp start(Path dir, Target target, Class<?>[] sources, String... extra) {
         return start(dir, target, null, sources, extra);
     }
 
     /**
-     * 対象DB の接続先・書き込みのアカウント・足す部品を渡して起動する（Intent 261016-business-data-views の U2）。書き込みのアカウントが
+     * 対象DB の接続先・書き込みのアカウント・足す部品を渡して起動する。書き込みのアカウントが
      * 無ければ、書き込みの資格情報を空の値で渡す（開発者の環境変数に書き込みの設定があっても、書き込みを使わない形で起動する）。
-     *
-     * @param dir 内部DB のファイルを置くディレクトリ
-     * @param target 接続先（無ければ null で、対象DB の設定を渡さない）
-     * @param writer 書き込みのアカウント（無ければ null）
-     * @param sources 足す部品
-     * @param extra 足す起動の引数（{@code --name=value}。後に置くため、同じ名前の既定を上書きできる）
-     * @return 起動したアプリ
      */
     public static BusinessDataTestApp start(
             Path dir, Target target, Writer writer, Class<?>[] sources, String... extra) {
@@ -116,14 +94,6 @@ public final class BusinessDataTestApp implements AutoCloseable {
     /**
      * 対象DB の接続先・書き込みのアカウント・足す部品に加えて、起動の出来事の受け手を渡して起動する（3巡目 伏せ字の
      * {@code ApplicationSecretLeakIT}。ログの初期化の直後にログの捕まえ方を差し替えるため）。
-     *
-     * @param dir 内部DB のファイルを置くディレクトリ
-     * @param target 接続先（無ければ null で、対象DB の設定を渡さない）
-     * @param writer 書き込みのアカウント（無ければ null）
-     * @param sources 足す部品
-     * @param listeners 足す起動の出来事の受け手
-     * @param extra 足す起動の引数（{@code --name=value}。後に置くため、同じ名前の既定を上書きできる）
-     * @return 起動したアプリ
      */
     public static BusinessDataTestApp start(
             Path dir,
@@ -155,17 +125,7 @@ public final class BusinessDataTestApp implements AutoCloseable {
                 .run(args.toArray(String[]::new)));
     }
 
-    /**
-     * 対象DB の接続先。
-     *
-     * @param product DB の種類
-     * @param host ホスト
-     * @param port 番号
-     * @param database DB の名前
-     * @param schema スキーマ
-     * @param user ユーザー名
-     * @param password パスワード
-     */
+    /** 対象DB の接続先。 */
     public record Target(
             DatabaseProduct product,
             String host,
@@ -182,12 +142,7 @@ public final class BusinessDataTestApp implements AutoCloseable {
         }
     }
 
-    /**
-     * 対象DB の書き込みのアカウント（U2）。
-     *
-     * @param user ユーザー名
-     * @param password パスワード
-     */
+    /** 対象DB の書き込みのアカウント（U2）。 */
     public record Writer(String user, String password) {
 
         /** 資格情報を出さない。 */
@@ -197,71 +152,37 @@ public final class BusinessDataTestApp implements AutoCloseable {
         }
     }
 
-    /**
-     * 待ち受けの番号を返す。
-     *
-     * @return 番号
-     */
+    /** 待ち受けの番号を返す。 */
     public int port() {
         return port;
     }
 
-    /**
-     * Bean を返す。
-     *
-     * @param type 型
-     * @param <T> 型
-     * @return Bean
-     */
+    /** Bean を返す。 */
     public <T> T bean(Class<T> type) {
         return context.getBean(type);
     }
 
-    /**
-     * Bean を名前で返す。
-     *
-     * @param name 名前
-     * @param type 型
-     * @param <T> 型
-     * @return Bean
-     */
+    /** Bean を名前で返す。 */
     public <T> T bean(String name, Class<T> type) {
         return context.getBean(name, type);
     }
 
-    /**
-     * role の利用者の部品を返す。
-     *
-     * @return 部品
-     */
+    /** role の利用者の部品を返す。 */
     public RoleActors roleActors() {
         return roleActors;
     }
 
-    /**
-     * role のデータの部品を返す。
-     *
-     * @return 部品
-     */
+    /** role のデータの部品を返す。 */
     public RoleFixtures fixtures() {
         return fixtures;
     }
 
-    /**
-     * DSL を適用中にする。
-     *
-     * @param model モデル（null なら外す）
-     */
+    /** DSL を適用中にする。 */
     public void installDsl(DslModel model) {
         context.getBean(ActiveDslModelHolder.class).replace(model);
     }
 
-    /**
-     * ロールを作って設定を置き、ログインした利用者に割り当てて作業ロールにする。
-     *
-     * @param settings 対象ごとの設定
-     * @return 利用者
-     */
+    /** ロールを作って設定を置き、ログインした利用者に割り当てて作業ロールにする。 */
     public Actor reader(Map<PermissionTarget, PermissionValues> settings) {
         long roleId = role(settings);
         Actor member = roleActors.member();
@@ -270,38 +191,19 @@ public final class BusinessDataTestApp implements AutoCloseable {
         return member;
     }
 
-    /**
-     * ロールを作って設定を置く。
-     *
-     * @param settings 対象ごとの設定
-     * @return ロール ID
-     */
+    /** ロールを作って設定を置く。 */
     public long role(Map<PermissionTarget, PermissionValues> settings) {
         long roleId = fixtures.role(RoleFixtures.uniqueName("業務データ"));
         settings.forEach((target, values) -> fixtures.setting(roleId, target, values));
         return roleId;
     }
 
-    /**
-     * 本文を JSON にして POST する。
-     *
-     * @param path 道
-     * @param token アクセストークン（無ければ null）
-     * @param body 本文（JSON にする値）
-     * @return 応答
-     */
+    /** 本文を JSON にして POST する。 */
     public HttpResponse<String> post(String path, String token, Object body) {
         return postRaw(path, token, MAPPER.writeValueAsString(body));
     }
 
-    /**
-     * 本文をそのまま POST する。
-     *
-     * @param path 道
-     * @param token アクセストークン（無ければ null）
-     * @param json 本文
-     * @return 応答
-     */
+    /** 本文をそのまま POST する。 */
     public HttpResponse<String> postRaw(String path, String token, String json) {
         HttpRequest.Builder builder = client.request(path)
                 .header("Content-Type", "application/json")
@@ -312,14 +214,7 @@ public final class BusinessDataTestApp implements AutoCloseable {
         return client.send(builder.build());
     }
 
-    /**
-     * 本文を JSON にして PATCH する（U2 の更新の API）。
-     *
-     * @param path 道
-     * @param token アクセストークン（無ければ null）
-     * @param body 本文（JSON にする値）
-     * @return 応答
-     */
+    /** 本文を JSON にして PATCH する（U2 の更新の API）。 */
     public HttpResponse<String> patch(String path, String token, Object body) {
         HttpRequest.Builder builder = client.request(path)
                 .header("Content-Type", "application/json")
@@ -330,14 +225,7 @@ public final class BusinessDataTestApp implements AutoCloseable {
         return client.send(builder.build());
     }
 
-    /**
-     * 定義の API を読み、書き込みの本文に入れる定義の識別（{@code dslHash}・{@code workRoleId}）を返す（U2）。
-     *
-     * @param token アクセストークン
-     * @param schema スキーマ
-     * @param table テーブル
-     * @return 定義の識別（定義を読めなければ例外）
-     */
+    /** 定義の API を読み、書き込みの本文に入れる定義の識別（{@code dslHash}・{@code workRoleId}）を返す（U2）。 */
     @SuppressWarnings("unchecked")
     public Map<String, Object> definitionId(String token, String schema, String table) {
         HttpResponse<String> response = post("/api/tables/definition", token, Map.of("schema", schema, "table", table));

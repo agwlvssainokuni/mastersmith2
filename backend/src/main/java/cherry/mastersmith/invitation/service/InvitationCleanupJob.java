@@ -47,14 +47,7 @@ public class InvitationCleanupJob {
 
     private final TransactionTemplate transaction;
 
-    /**
-     * 作る。
-     *
-     * @param repository 招待の DB アクセス
-     * @param settings 招待の設定（保存の日数）
-     * @param clock 時計
-     * @param transactionManager トランザクションの管理
-     */
+    /** 作る。 */
     public InvitationCleanupJob(
             InvitationRepository repository,
             InvitationSettings settings,
@@ -66,11 +59,7 @@ public class InvitationCleanupJob {
         this.transaction = new TransactionTemplate(transactionManager);
     }
 
-    /**
-     * 設定の時刻に削除を行う。
-     *
-     * @return 消した行の数（失敗したら -1）
-     */
+    /** 設定の時刻に削除を行う。 */
     @Scheduled(cron = "${mastersmith.invitation.cleanup.cron:0 45 3 * * *}")
     public int run() {
         try {

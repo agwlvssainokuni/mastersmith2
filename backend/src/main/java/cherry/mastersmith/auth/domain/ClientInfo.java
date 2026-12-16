@@ -15,13 +15,7 @@
  */
 package cherry.mastersmith.auth.domain;
 
-/**
- * 要求の送り手の情報（出来事に載せる。BR7.1）。
- *
- * @param sourceIp 接続元IP
- * @param userAgent User-Agent（512 文字で切る。無ければ null）
- * @param traceId トレースID（無ければ null）
- */
+/** 要求の送り手の情報（出来事に載せる。BR7.1）。 */
 public record ClientInfo(String sourceIp, String userAgent, String traceId) {
 
     /** User-Agent の長さの上限。 */

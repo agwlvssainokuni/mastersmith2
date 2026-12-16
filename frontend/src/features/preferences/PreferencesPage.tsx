@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// プリファレンスの画面（S4、frontend-components.md の 1節・4節、functional-spec.md の 4.1）。見出し h1 と、状態に応じて
+// プリファレンスの画面。見出し h1 と、状態に応じて
 // 読み込み中・読み込みの失敗・フォームを出し分ける。状態と API と U4 の口は usePreferencesForm にまとめる。
 import { useId } from 'react'
 import { useMessages } from '../../app/i18n/I18nProvider'

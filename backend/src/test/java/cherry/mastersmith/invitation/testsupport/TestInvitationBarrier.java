@@ -54,41 +54,23 @@ public class TestInvitationBarrier implements InvitationBarrier {
 
     private final RowLockWaitBarrier<Long> lockBarrier;
 
-    /**
-     * 作る。
-     *
-     * @param dataSource 内部DB（セッションの一覧を読むため）
-     */
+    /** 作る。 */
     public TestInvitationBarrier(DataSource dataSource) {
         this.lockBarrier = new RowLockWaitBarrier<>(
                 dataSource, "%from invitations%for update%", Duration.ofSeconds(TIMEOUT_SECONDS));
     }
 
-    /**
-     * 次の招待の追記の直前で、指定した数の要求をそろえる。
-     *
-     * @param parties そろえる要求の数
-     */
+    /** 次の招待の追記の直前で、指定した数の要求をそろえる。 */
     public void insertTogether(int parties) {
         insertBarrier.set(new CyclicBarrier(parties));
     }
 
-    /**
-     * 次に行の排他を得た直後に、別のスレッドで行う操作を決める。
-     *
-     * @param <T> 操作の結果の型
-     * @param action 操作
-     * @return 操作の結果（元の操作の後に得る）
-     */
+    /** 次に行の排他を得た直後に、別のスレッドで行う操作を決める。 */
     public <T> CompletableFuture<T> whileLocked(Callable<T> action) {
         return lockBarrier.armForAny(action);
     }
 
-    /**
-     * 元の操作を続けた時点で、別の操作がもう終わっていたかを返す（待ちに入っていたことの確かめに使う）。
-     *
-     * @return 終わっていたら真、待ちに入っていたら偽、待ち合わせが起きていなければ null
-     */
+    /** 元の操作を続けた時点で、別の操作がもう終わっていたかを返す（待ちに入っていたことの確かめに使う）。 */
     public Boolean secondDoneAtRelease() {
         return lockBarrier.secondDoneAtRelease();
     }
@@ -126,12 +108,7 @@ public class TestInvitationBarrier implements InvitationBarrier {
     @TestConfiguration(proxyBeanMethods = false)
     public static class Config {
 
-        /**
-         * 本番の何もしない待ち合わせの口の代わりに使う。
-         *
-         * @param dataSource 内部DB
-         * @return 待ち合わせの口
-         */
+        /** 本番の何もしない待ち合わせの口の代わりに使う。 */
         @Bean
         @Primary
         public TestInvitationBarrier testInvitationBarrier(DataSource dataSource) {

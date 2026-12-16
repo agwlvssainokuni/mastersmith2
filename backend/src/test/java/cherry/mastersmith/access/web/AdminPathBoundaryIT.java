@@ -144,7 +144,7 @@ class AdminPathBoundaryIT {
         HttpResponse<String> member = get("/API/admin/check", memberToken);
         HttpResponse<String> anonymous = get("/API/admin/check", null);
 
-        // /api/ の外であるため、U1 の画面の配信（公開）に当たる。管理者のみの API には決して届かない（BR1.6）。
+        // /api/ の外であるため、U1 の画面の配信（公開）に当たる。管理者のみの API には決して届かない。
         assertThat(admin.statusCode()).isEqualTo(200);
         assertThat(member.statusCode()).isEqualTo(200);
         assertThat(anonymous.statusCode()).isEqualTo(200);

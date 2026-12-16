@@ -55,12 +55,7 @@ public final class RowLockFailures {
 
     private RowLockFailures() {}
 
-    /**
-     * 例外が排他の失敗（待ちの上限切れ・行き詰まり）かを判定する。
-     *
-     * @param failure 例外（null なら偽）
-     * @return 排他の失敗なら真
-     */
+    /** 例外が排他の失敗（待ちの上限切れ・行き詰まり）かを判定する。 */
     public static boolean isLockFailure(Throwable failure) {
         Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         for (Throwable current = failure; current != null && seen.add(current); current = current.getCause()) {
@@ -87,10 +82,6 @@ public final class RowLockFailures {
     /**
      * 排他を取れなかったことを WARN で出す。キーと値は排他の種類（{@code lockKind}）と例外のクラスの名前（{@code exceptionClass}）
      * だけで、例外そのもの（文・原因・スタックトレース）はログに渡さない（連なりの文に行の値が入りうるため）。
-     *
-     * @param logger 出す先のロガー
-     * @param lockKind 排他の種類（例 {@code LOGIN_ATTEMPT_ROW}）
-     * @param failure 排他の失敗の例外（クラスの名前だけを使う）
      */
     public static void warn(Logger logger, String lockKind, Throwable failure) {
         logger.atWarn()

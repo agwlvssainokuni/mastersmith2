@@ -37,7 +37,7 @@ import org.springframework.stereotype.Service;
  * </ul>
  *
  * <p>トランザクションを開かず、写しを要求をまたいで持たない（キャッシュを置かない）。解決の口の DB の誤りは例外のまま投げる（想定外の
- * 失敗）。受け渡す値は利用者 ID・名前・表示名・権限の値だけ（BR7.4）。
+ * 失敗）。受け渡す値は利用者 ID・名前・表示名・権限の値だけ。
  */
 @Service
 public class NavigationService {
@@ -50,14 +50,7 @@ public class NavigationService {
 
     private final NavigationBarrier barrier;
 
-    /**
-     * 作る。
-     *
-     * @param dslProvider 適用中の DSL の提供口
-     * @param resolver 実効の権限の解決の口
-     * @param iconList アイコンの許した名前の一覧
-     * @param barrier 待ち合わせの口（本番は何もしない）
-     */
+    /** 作る。 */
     public NavigationService(
             ActiveDslModelProvider dslProvider,
             EffectivePermissionResolver resolver,
@@ -69,12 +62,7 @@ public class NavigationService {
         this.barrier = barrier;
     }
 
-    /**
-     * 利用者の作業ロールで絞った業務のメニューを返す。
-     *
-     * @param userId 利用者 ID（要求の文脈の主体）
-     * @return 絞った木と空の理由
-     */
+    /** 利用者の作業ロールで絞った業務のメニューを返す。 */
     public NavigationMenu menu(long userId) {
         if (!(dslProvider.current() instanceof ActiveDsl.Present present)
                 || present.model().menus().isEmpty()) {

@@ -51,14 +51,7 @@ public class TargetSchemaDslGenerator implements DefaultDslGenerator {
 
     private final DslYamlWriter yamlWriter;
 
-    /**
-     * 作る。
-     *
-     * @param schemaReader 対象DB のスキーマの読み取りの口（U1）
-     * @param dslReader DSL の読み込みの口（U2）
-     * @param treeBuilder DSL の値の木の組み立て
-     * @param yamlWriter YAML の書き出し
-     */
+    /** 作る。 */
     public TargetSchemaDslGenerator(
             TargetSchemaReader schemaReader,
             DslReader dslReader,

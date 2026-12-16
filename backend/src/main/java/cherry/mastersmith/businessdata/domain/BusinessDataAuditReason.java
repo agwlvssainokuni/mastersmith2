@@ -45,9 +45,6 @@ public enum BusinessDataAuditReason {
     /**
      * 拒否から監査の理由の値を返す（BR11.3・BR11.6 の写しの1か所。名前が同じことに頼らない）。監査に残さない拒否（401・403・400・
      * DSL とテーブルの 404・定義が古い・設定が無い）は空。
-     *
-     * @param rejection 拒否
-     * @return 監査の理由の値（残さない拒否は空）
      */
     public static Optional<BusinessDataAuditReason> of(WriteRejection rejection) {
         return switch (rejection) {

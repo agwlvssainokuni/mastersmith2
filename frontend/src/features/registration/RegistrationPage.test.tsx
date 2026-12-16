@@ -16,7 +16,7 @@
 //
 // 登録の完了の画面のテスト（useRegistration を通す。frontend-components.md の 8節、unit-test-instructions.md の 3節）。
 // API は fetch の差し替え、U4 の口（表示の設定・受け渡し）とログイン状態（AuthUi の authSession）は本物で動かす。
-// どの流れでも console が呼ばれないこと（NFR9.3）を、各テストの後に確かめる。
+// どの流れでも console が呼ばれないことを、各テストの後に確かめる。
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactElement } from 'react'

@@ -24,12 +24,7 @@ public final class UnicodeText {
 
     private UnicodeText() {}
 
-    /**
-     * 前後から Unicode の White_Space の文字を取り除く。
-     *
-     * @param raw 入力された値（null でもよい）
-     * @return 取り除いた値（null は null のまま）
-     */
+    /** 前後から Unicode の White_Space の文字を取り除く。 */
     public static String strip(String raw) {
         if (raw == null) {
             return null;
@@ -45,12 +40,7 @@ public final class UnicodeText {
         return raw.substring(start, end);
     }
 
-    /**
-     * Unicode の White_Space の性質を持つ文字かを返す（{@link Character#isWhitespace(int)} とは範囲が違うため自前で持つ）。
-     *
-     * @param codePoint コードポイント
-     * @return White_Space の文字なら true
-     */
+    /** Unicode の White_Space の性質を持つ文字かを返す（{@link Character#isWhitespace(int)} とは範囲が違うため自前で持つ）。 */
     public static boolean isWhiteSpace(int codePoint) {
         return (codePoint >= 0x0009 && codePoint <= 0x000D)
                 || codePoint == 0x0020
@@ -65,12 +55,7 @@ public final class UnicodeText {
                 || codePoint == 0x3000;
     }
 
-    /**
-     * 名前に使えない文字（制御文字 Cc と、行・段落の区切りの文字 Zl・Zp）かを返す（ロール・グループの名前の BR1.3）。
-     *
-     * @param codePoint コードポイント
-     * @return 使えない文字なら true
-     */
+    /** 名前に使えない文字（制御文字 Cc と、行・段落の区切りの文字 Zl・Zp）かを返す（ロール・グループの名前の BR1.3）。 */
     public static boolean isNameControl(int codePoint) {
         int type = Character.getType(codePoint);
         return type == Character.CONTROL || type == Character.LINE_SEPARATOR || type == Character.PARAGRAPH_SEPARATOR;
@@ -79,9 +64,6 @@ public final class UnicodeText {
     /**
      * 目に見えない文字（Unicode の White_Space の文字と、書式文字 Cf）かを返す。これだけでできた名前は空とみなす（Build and Test の
      * Q3 B）。画面の側の {@code validateAdminName} と同じ判定にする。
-     *
-     * @param codePoint コードポイント
-     * @return 目に見えない文字なら true
      */
     public static boolean isInvisible(int codePoint) {
         return isWhiteSpace(codePoint) || Character.getType(codePoint) == Character.FORMAT;

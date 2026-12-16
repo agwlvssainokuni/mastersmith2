@@ -26,12 +26,12 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * 検索の演算子と型の表（BR4.6・BR4.9・BR4.10）の純粋な関数。DB の種類によらない（BR7.9 の型は {@link ColumnKind#equalsSupported()}
+ * 検索の演算子と型の表の純粋な関数。DB の種類によらない（BR7.9 の型は {@link ColumnKind#equalsSupported()}
  * で受ける）。
  *
  * <p>手順: (1) 検索の設定が無い・password・BINARY は外す。(2) DSL の {@code IN} を {@code CHOICE} に読み替え、REFERENCE・LOOKUP の
- * 選択肢を持つカラムと、選択肢が無く真偽値でないカラムの {@code CHOICE} を {@code EQUALS} に読み替える（BR4.6）。(3) 読み替えた後の
- * 演算子と型の組を表に当て、表に無い組は外す（BR4.9・BR4.10）。
+ * 選択肢を持つカラムと、選択肢が無く真偽値でないカラムの {@code CHOICE} を {@code EQUALS} に読み替える。(3) 読み替えた後の
+ * 演算子と型の組を表に当て、表に無い組は外す。
  */
 public final class SearchOperatorPolicy {
 
@@ -42,15 +42,7 @@ public final class SearchOperatorPolicy {
 
     private SearchOperatorPolicy() {}
 
-    /**
-     * カラムの検索の決まりを求める。
-     *
-     * @param search DSL の検索の設定
-     * @param options DSL の選択肢の出どころ（無ければ null）
-     * @param kind カラムの受け渡しの型
-     * @param masked フォーム部品が password なら true
-     * @return 検索の決まり（検索の項目に出さないなら空）
-     */
+    /** カラムの検索の決まりを求める。 */
     public static Optional<SearchRule> rule(
             SearchSetting search, OptionSource options, ColumnKind kind, boolean masked) {
         if (search == null || !search.enabled() || search.operator() == null) {
@@ -85,14 +77,7 @@ public final class SearchOperatorPolicy {
         return Optional.of(new SearchRule(mode, choices));
     }
 
-    /**
-     * 読み替えた後の演算子と型の組が表にあるかを返す（BR4.9）。password・BINARY は呼ぶ前に外している。
-     *
-     * @param mode 演算子
-     * @param type 受け渡しの型
-     * @param equalsSupported 完全一致に使える型なら true（BR7.9）
-     * @return 表にある組なら true
-     */
+    /** 読み替えた後の演算子と型の組が表にあるかを返す（BR4.9）。password・BINARY は呼ぶ前に外している。 */
     public static boolean allowed(SearchMode mode, ValueType type, boolean equalsSupported) {
         if (type == ValueType.BINARY) {
             return false;

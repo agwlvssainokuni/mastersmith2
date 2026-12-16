@@ -18,25 +18,13 @@ package cherry.mastersmith.user.web;
 import cherry.mastersmith.user.domain.Preferences;
 
 /**
- * プリファレンスの応答（契約 C4 の Preferences）。メールアドレス・管理者か・パスワードのハッシュを含めない（BR3.1）。テーマ
+ * プリファレンスの応答（契約 C4 の Preferences）。メールアドレス・管理者か・パスワードのハッシュを含めない。テーマ
  * {@code system} は解決せずにそのまま返す。
- *
- * @param displayName 氏名
- * @param language 言語
- * @param theme テーマ
- * @param fontSize 文字の大きさ
- * @param displayTimeZone 表示のタイムゾーンの名前（常に出す。未設定は null）
  */
 public record PreferencesResponse(
         String displayName, String language, String theme, String fontSize, String displayTimeZone) {
 
-    /**
-     * 4つの組と表示のタイムゾーンから応答を作る（名前は保存済みの値で、再検証しない）。
-     *
-     * @param preferences 4つの組
-     * @param displayTimeZone 表示のタイムゾーンの名前（未設定は null）
-     * @return 応答
-     */
+    /** 4つの組と表示のタイムゾーンから応答を作る（名前は保存済みの値で、再検証しない）。 */
     public static PreferencesResponse from(Preferences preferences, String displayTimeZone) {
         return new PreferencesResponse(
                 preferences.displayName(),

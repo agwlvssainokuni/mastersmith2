@@ -19,7 +19,7 @@ import cherry.mastersmith.user.domain.SearchText;
 import org.springframework.core.convert.converter.Converter;
 
 /**
- * 要求の q の文字列を、伏せ字の型 {@link SearchText} に包む型の変換（Intent 260930-user-admin の U3、BR1.3）。
+ * 要求の q の文字列を、伏せ字の型 {@link SearchText} に包む型の変換。
  *
  * <p>値を包むだけで、検証・空白の除去・ログの出力をせず、例外を出さない（検証は業務処理の層で行う）。Spring の Bean にせず、
  * {@link UserAdminWebConfig} が {@code new} して登録する（メソッドの呼び出しの追跡の対象にしないため）。

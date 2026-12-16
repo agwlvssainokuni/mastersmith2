@@ -43,11 +43,7 @@ public class SanitizingSpanExporter implements SpanExporter {
 
     private final SpanExporter delegate;
 
-    /**
-     * 送信の仕組みを包む。
-     *
-     * @param delegate 包む送信の仕組み
-     */
+    /** 送信の仕組みを包む。 */
     public SanitizingSpanExporter(SpanExporter delegate) {
         this.delegate = Objects.requireNonNull(delegate, "delegate");
     }
@@ -73,12 +69,7 @@ public class SanitizingSpanExporter implements SpanExporter {
         delegate.close();
     }
 
-    /**
-     * 1つのスパンから秘密情報になりうる値を取り除く。
-     *
-     * @param span 元のスパン
-     * @return 取り除いた後のスパン
-     */
+    /** 1つのスパンから秘密情報になりうる値を取り除く。 */
     static SpanData sanitize(SpanData span) {
         List<EventData> events = span.getEvents().stream()
                 .map(event -> EventData.create(

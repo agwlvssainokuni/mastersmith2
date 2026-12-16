@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// 登録の検査（BR7.2）。重複や決まりに合わない登録があれば、どの登録が問題かを示して起動を止める。
+// 登録の検査。重複や決まりに合わない登録があれば、どの登録が問題かを示して起動を止める。
 import { isAllowedIcon } from './allowedIcons'
 import { RegistrationError, type FeatureRegistration, type SidebarSection } from './types'
 
@@ -59,12 +59,7 @@ function checkMessages(registration: FeatureRegistration, baseKeys: ReadonlySet<
   return problems
 }
 
-/**
- * 登録を検査する。問題があれば、すべての問題を示す {@link RegistrationError} を投げる。
- *
- * @param registrations 読み込んだ登録の一覧
- * @param baseMessageKeys 骨組み（U1）の文言の鍵（機能の文言の鍵と重複させない）
- */
+/** 登録を検査する。問題があれば、すべての問題を示す {@link RegistrationError} を投げる。 */
 export function validateRegistrations(
   registrations: readonly FeatureRegistration[],
   baseMessageKeys: ReadonlySet<string> = new Set(),
@@ -131,8 +126,8 @@ export function validateRegistrations(
         `${owner}: サイドバーの項目 "${item.id}" の URL "${item.path}" は登録されていません`,
       )
     }
-    // 区画・アイコンは型の外から来た値も扱う（BR5.1・BR5.3・BR5.4）。区画と visibleWhen は見せ方だけを決め、
-    // 管理の API はサーバー側の判定で守る（BR5.5）。区画は管理だけで、管理者でない利用者向けの項目はサイドバーに登録しない
+    // 区画・アイコンは型の外から来た値も扱う。区画と visibleWhen は見せ方だけを決め、
+    // 管理の API はサーバー側の判定で守る。区画は管理だけで、管理者でない利用者向けの項目はサイドバーに登録しない
     // （自分向けの画面はユーザーメニューに置く。Intent 261015-deps-ui-carryover の FR5.2）ため、visibleWhen は ADMIN だけが通る。
     const { section, icon } = item as { section?: unknown; icon?: unknown }
     if (typeof section !== 'string' || !SIDEBAR_SECTIONS.has(section)) {

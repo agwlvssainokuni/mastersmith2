@@ -17,20 +17,10 @@ package cherry.mastersmith.invitation.web;
 
 import cherry.mastersmith.invitation.service.InvitationView;
 
-/**
- * リンクの確かめの応答（契約 C6 の InvitationView）。
- *
- * @param email 招待先のメールアドレス
- * @param language 招待の言語
- */
+/** リンクの確かめの応答（契約 C6 の InvitationView）。 */
 public record InvitationViewResponse(String email, String language) {
 
-    /**
-     * 業務処理の結果から作る。
-     *
-     * @param view 結果
-     * @return 応答
-     */
+    /** 業務処理の結果から作る。 */
     public static InvitationViewResponse from(InvitationView view) {
         return new InvitationViewResponse(view.email(), view.language());
     }

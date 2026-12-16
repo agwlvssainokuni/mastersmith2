@@ -44,7 +44,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 書き直した SQL の結果と文の数（BR5.1）。{@code savePreferences}・作業ロールの保存・プレビューを置くが、PostgreSQL でも H2 の参照のテスト
+ * 書き直した SQL の結果と文の数。{@code savePreferences}・作業ロールの保存・プレビューを置くが、PostgreSQL でも H2 の参照のテスト
  * （{@code SavePreferencesStatementCountIT}・{@code WorkRoleSelectionStatementCountIT}・{@code DslPreviewStatementCountIT}）と同じ結果と文の数・接続の数になる。
  * 文の数は、アプリに足した {@code StatementCounter}（U2 の部品。読むだけで使う）で数える。
  */

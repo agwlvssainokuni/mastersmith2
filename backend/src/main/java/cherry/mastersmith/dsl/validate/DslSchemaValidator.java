@@ -40,11 +40,11 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 同梱の JSON Schema による構文の検証（BR1.6・BR2.2、NFR3.3・NFR3.4・NFR5.1・NFR5.2）。
+ * 同梱の JSON Schema による構文の検証。
  *
  * <p>JSON Schema は 2020-12 で、同梱の正本（{@link DslFormat#SCHEMA_RESOURCE}）だけを起動時に1回読み、組み立てた検証器を
  * 使い回す。外部の参照を取りに行かない設定（{@code fetchRemoteResources(false)}）を明示する。外部を指す {@code $ref} を
- * 含むスキーマは、取りに行かずに組み立ての時点で失敗する（AC2.3.7）。
+ * 含むスキーマは、取りに行かずに組み立ての時点で失敗する。
  *
  * <p>誤りは見つかったものをすべて返す。誤りは JSON Schema のキーワード・場所・埋める値から文言の鍵にし、部品の文言は使わない。
  * 埋める値は、項目の名前と、利用者が書いた値の先頭 100 文字まで。知らない項目の値は埋めない。DSL の中の {@code $ref} は
@@ -60,11 +60,7 @@ public class DslSchemaValidator {
         this(readBundledSchema());
     }
 
-    /**
-     * 与えた JSON Schema で作る（テストで、外部を指す {@code $ref} を含むスキーマを与えるために使う）。
-     *
-     * @param schemaJson JSON Schema（JSON の文字列）
-     */
+    /** 与えた JSON Schema で作る（テストで、外部を指す {@code $ref} を含むスキーマを与えるために使う）。 */
     DslSchemaValidator(String schemaJson) {
         SchemaRegistry registry = SchemaRegistry.withDefaultDialect(
                 SpecificationVersion.DRAFT_2020_12,
@@ -74,12 +70,7 @@ public class DslSchemaValidator {
         this.schema.initializeValidators();
     }
 
-    /**
-     * 構文を検証する。
-     *
-     * @param document 検証用の JSON の形と位置の対応表
-     * @return 構文の誤り（無ければ空）
-     */
+    /** 構文を検証する。 */
     public List<DslError> validate(YamlDocument document) {
         LinkedHashSet<DslError> errors = new LinkedHashSet<>();
         for (com.networknt.schema.Error error : schema.validate(document.json())) {
@@ -142,12 +133,7 @@ public class DslSchemaValidator {
         };
     }
 
-    /**
-     * networknt の誤りの場所を、位置の対応表と同じ JSON Pointer の形にする。
-     *
-     * @param path 誤りの場所
-     * @return JSON Pointer の形の場所
-     */
+    /** networknt の誤りの場所を、位置の対応表と同じ JSON Pointer の形にする。 */
     static String pointerOf(NodePath path) {
         String pointer = JsonPointers.ROOT;
         if (path == null) {

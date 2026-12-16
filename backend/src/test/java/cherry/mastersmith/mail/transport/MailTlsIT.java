@@ -35,7 +35,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.context.ConfigurableApplicationContext;
 
 /**
- * TLS の結合テスト（NFR2.7、BR1.5）。自己署名の証明書はテストの設定の中だけで信頼させ（SSL の bundle）、証明書を無条件に信じる
+ * TLS の結合テスト。自己署名の証明書はテストの設定の中だけで信頼させ（SSL の bundle）、証明書を無条件に信じる
  * 指定（{@code mail.smtp.ssl.trust}）は使わない。名前の確かめは本番と同じ {@code checkserveridentity} の既定の設定で行う。
  *
  * <p>2巡目 段1で、名前の合う証明書の STARTTLS で送れること（もとの {@code #sendsOverStarttls}）を消した。同じ受け手（STARTTLS 必須・

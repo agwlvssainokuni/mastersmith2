@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * U2 の誤りの文言の鍵（{@link DslMessageKeys}）から、表示言語の文言を作る（BR1.5、NFR5.4）。
+ * U2 の誤りの文言の鍵（{@link DslMessageKeys}）から、表示言語の文言を作る。
  *
  * <p>文言の {@code {0}}・{@code {1}} … には、U2 が渡す埋める値（DSL の中の名前と、利用者が書いた値の先頭の一部）を順に埋める。
  * 部品の例外の文言は U2 が渡さないため、文言にも入らない。知らない鍵は、場所だけを示す汎用の文言にする（鍵の抜けは単体テストで
@@ -208,23 +208,12 @@ public final class DslErrorMessages {
         texts.put(key, new LocalizedText(ja, en));
     }
 
-    /**
-     * 鍵の文言を返す。
-     *
-     * @param messageKey 文言の鍵
-     * @return 文言（知らない鍵なら空）
-     */
+    /** 鍵の文言を返す。 */
     static Optional<LocalizedText> text(String messageKey) {
         return Optional.ofNullable(TEXTS.get(messageKey));
     }
 
-    /**
-     * 誤りの文言を作る。
-     *
-     * @param error U2 の誤り
-     * @param language 表示言語
-     * @return 文言
-     */
+    /** 誤りの文言を作る。 */
     public static String message(DslError error, DisplayLanguage language) {
         if (DslMessageKeys.VERSION_UNSUPPORTED.equals(error.messageKey())
                 && !error.messageArgs().isEmpty()
@@ -243,23 +232,12 @@ public final class DslErrorMessages {
         return DslReconciler.format(template, error.messageArgs().toArray(String[]::new));
     }
 
-    /**
-     * 誤りを応答の1件にする。
-     *
-     * @param error U2 の誤り
-     * @param language 表示言語
-     * @return 応答の1件
-     */
+    /** 誤りを応答の1件にする。 */
     public static DslErrorItem item(DslError error, DisplayLanguage language) {
         return new DslErrorItem(error.kind(), error.line(), error.column(), error.path(), message(error, language));
     }
 
-    /**
-     * 最初の誤りの種類（受け付けなかった投入の理由の種類。BR7.4）を返す。
-     *
-     * @param errors 誤りの一覧（1件以上）
-     * @return 最初の誤りの種類
-     */
+    /** 最初の誤りの種類（受け付けなかった投入の理由の種類。BR7.4）を返す。 */
     public static DslErrorKind firstKind(List<DslError> errors) {
         return errors.getFirst().kind();
     }

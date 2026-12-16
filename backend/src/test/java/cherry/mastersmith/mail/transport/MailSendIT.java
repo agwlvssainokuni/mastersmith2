@@ -35,7 +35,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.context.ConfigurableApplicationContext;
 
 /**
- * 送信の成功の結合テスト（NFR9.1、AC3.1.1・AC3.1.10、BR5.1）。JVM の中の SubEtha SMTP で実際に受け、宛先・件名・本文・言語・
+ * 送信の成功の結合テスト。JVM の中の SubEtha SMTP で実際に受け、宛先・件名・本文・言語・
  * Content-Type・差出人の表示名を確かめる。送信の部品はモックにしない。宛先は予約されたドメインだけ。
  */
 class MailSendIT {

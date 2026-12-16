@@ -37,8 +37,6 @@ public class ConnectionCountingConfig {
     /**
      * 包んだ接続を貸す部品から、数えの包みを取り出す。
      *
-     * @param dataSource 接続を貸す部品（この設定で包んだもの）
-     * @return 数えの包み
      * @throws IllegalStateException 包まれていないとき（テストの用意の誤り）
      */
     public static ConnectionCountingDataSource counter(DataSource dataSource) {
@@ -48,11 +46,7 @@ public class ConnectionCountingConfig {
         throw new IllegalStateException("接続を貸す部品が数えの包みで包まれていません");
     }
 
-    /**
-     * 内部DB の接続を貸す部品を包む。
-     *
-     * @return 包む処理
-     */
+    /** 内部DB の接続を貸す部品を包む。 */
     @Bean
     public static BeanPostProcessor connectionCountingWrapper() {
         return new BeanPostProcessor() {
@@ -68,12 +62,7 @@ public class ConnectionCountingConfig {
         };
     }
 
-    /**
-     * 測る要求に印を付けるフィルターを登録する。
-     *
-     * @param dataSource 接続を貸す部品（包んだもの）
-     * @return 登録
-     */
+    /** 測る要求に印を付けるフィルターを登録する。 */
     @Bean
     public FilterRegistrationBean<MeasureIdFilter> measureIdFilter(DataSource dataSource) {
         FilterRegistrationBean<MeasureIdFilter> registration =

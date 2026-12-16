@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 //
-// 他テーブル参照のテストの見本（Intent 261029-reference-lookup-cleanup の U3、unit-test-instructions.md 6節）。テストからだけ使う。
-// - 形は U1 の本物の応答（code-generation-plan.md 1.1節）と同じ JSON で作る。options・picker は null のとき本文に無い
+// 他テーブル参照のテストの見本。テストからだけ使う。
+// - 形は U1 の本物の応答と同じ JSON で作る。options・picker は null のとき本文に無い
 //   （NON_NULL）、listColumns の operator も本文に無い、ラベルの1件読みは page: null・cells は空。
 // - XSS の見本・100 文字以上の名前・200 件の選択肢はここの1か所に置き、選択肢・ダイアログ・ラベルのテストで共有する（D37）。
 // - 値はすべて架空。

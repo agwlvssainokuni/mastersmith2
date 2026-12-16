@@ -469,13 +469,7 @@ class ApplicationSecretLeakIT {
         return jdbc().queryForObject("SELECT password_hash FROM users WHERE user_id = ?", String.class, userId);
     }
 
-    /**
-     * テストの終わりに、ためた行を取り出し、このテストの秘密の値を全体に足して、すべての秘密の値と照らす。
-     *
-     * @param scope 確かめの名前（失敗の文に出す）
-     * @param secrets このテストの秘密の値
-     * @return 取り出した行
-     */
+    /** テストの終わりに、ためた行を取り出し、このテストの秘密の値を全体に足して、すべての秘密の値と照らす。 */
     private List<String> drainAndCheck(String scope, Secrets secrets) {
         List<String> lines = capture.drain();
         secrets.values.forEach((label, value) -> allSecrets.put(scope + ": " + label, value));
@@ -487,10 +481,6 @@ class ApplicationSecretLeakIT {
      * 確かめの範囲の行（{@link #inScope(String)}）の中に秘密の値が無いことを確かめる。見つかったら、ロガーの名前と値の種類を並べて
      * 失敗する（値は出さない）。行は先に乱数の欄（トレースID・スパンID・Problem Details の type の URL の番号）を伏せてから照らす
      * （{@link RandomFieldMask}）。
-     *
-     * @param scope 確かめの名前
-     * @param lines 行
-     * @param secrets 秘密の値（ラベル → 値）
      */
     static void assertNoLeak(String scope, List<String> lines, Map<String, String> secrets) {
         secrets.forEach((label, value) ->
@@ -537,9 +527,6 @@ class ApplicationSecretLeakIT {
     /**
      * 確かめの範囲のロガーか。{@code cherry.mastersmith} で始まるロガーと、OFF に固定したロガー（{@link #FIXED_OFF_LOGGERS}）とその
      * 下のロガー。JSON としてロガーの名前が読めない行も、念のため範囲に入れる。
-     *
-     * @param logger ロガーの名前
-     * @return 範囲なら true
      */
     static boolean inScope(String logger) {
         return isOrUnder(logger, APPLICATION_LOGGER_PREFIX)
@@ -564,14 +551,7 @@ class ApplicationSecretLeakIT {
         return text.length() > 400 ? text.substring(0, 400) + "…" : text;
     }
 
-    /**
-     * 行の中から、メッセージが条件に合うものを取り出す。
-     *
-     * @param lines 行
-     * @param needle 行に含まれる文字（JSON を読む行を絞る）
-     * @param condition メッセージの条件
-     * @return メッセージ
-     */
+    /** 行の中から、メッセージが条件に合うものを取り出す。 */
     static List<String> messages(List<String> lines, String needle, Predicate<String> condition) {
         List<String> messages = new ArrayList<>();
         for (String line : lines) {
@@ -590,9 +570,6 @@ class ApplicationSecretLeakIT {
     /**
      * 追跡の行（メッセージが指定の頭で始まるもの）が出ていて、伏せ字を含む行があることを確かめる（引数や戻り値が null の行は伏せ字を
      * 含まないため、すべての行には求めない。値が出ていないことは秘密の値の照らし合わせが確かめる）。
-     *
-     * @param lines 行
-     * @param prefixes メッセージの頭（例 {@code ENTER LoginService#login(}）
      */
     static void assertMaskedTrace(List<String> lines, String... prefixes) {
         for (String prefix : prefixes) {
@@ -606,9 +583,6 @@ class ApplicationSecretLeakIT {
     /**
      * 追跡の行（メッセージが指定の頭で始まるもの）が出ていることを確かめる（引数と戻り値が数や列挙だけのメソッドなど、伏せ字を
      * 含まないことがあるもの）。
-     *
-     * @param lines 行
-     * @param prefixes メッセージの頭
      */
     static void assertTrace(List<String> lines, String... prefixes) {
         for (String prefix : prefixes) {
@@ -618,12 +592,7 @@ class ApplicationSecretLeakIT {
         }
     }
 
-    /**
-     * Spring Data の repository の入るときの追跡の行（実体のクラスの名前で出る）が出ていて、伏せ字を含むことを確かめる。
-     *
-     * @param lines 行
-     * @param method {@code Repository#メソッドの名前(} の形
-     */
+    /** Spring Data の repository の入るときの追跡の行（実体のクラスの名前で出る）が出ていて、伏せ字を含むことを確かめる。 */
     static void assertMaskedRepositoryTrace(List<String> lines, String method) {
         assertThat(messages(lines, method, message -> message.startsWith("ENTER ") && message.contains(method)))
                 .as("追跡の行がある: %s", method)
@@ -1831,11 +1800,7 @@ class ApplicationSecretLeakIT {
             }
         }
 
-        /**
-         * ためた行を取り出して空にする。
-         *
-         * @return 行
-         */
+        /** ためた行を取り出して空にする。 */
         List<String> drain() {
             synchronized (lines) {
                 List<String> drained = new ArrayList<>(lines);

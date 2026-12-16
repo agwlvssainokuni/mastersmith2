@@ -58,12 +58,7 @@ export interface RowWriteState {
   slow: boolean
 }
 
-/**
- * 行の書き込みの送信を返す。
- *
- * @param ref スキーマ名とテーブル名
- * @param api 書き込みの API の関数（テストで差し替える）
- */
+/** 行の書き込みの送信を返す。 */
 export function useRowWrite(ref: TableRef, api: RowWriteApi = DEFAULT_API): RowWriteState {
   const { submitting, slow, run } = useSlowNotice()
   const create = useCallback(

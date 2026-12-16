@@ -35,7 +35,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * U4 role への読み取りと排他の口（契約 C4、BR3.6・BR5.3・BR6.4・BR6.5、AC2.1.9・AC2.1.10・AC2.2.1・AC2.2.10）の結合テスト。
+ * U4 role への読み取りと排他の口の結合テスト。
  *
  * <p>行の排他の上限切れは、別の接続でグループの行を持ち続けて H2 の上限（3 秒）で切らせる。合否は経過の時間ではなく結果の型で決める。
  */

@@ -29,34 +29,17 @@ public final class JsonPointers {
 
     private JsonPointers() {}
 
-    /**
-     * 対応表の子の場所を作る。
-     *
-     * @param parent 親の場所
-     * @param key キー
-     * @return 子の場所
-     */
+    /** 対応表の子の場所を作る。 */
     public static String child(String parent, String key) {
         return parent + "/" + key.replace("~", "~0").replace("/", "~1");
     }
 
-    /**
-     * 並びの要素の場所を作る。
-     *
-     * @param parent 親の場所
-     * @param index 位置（0 から）
-     * @return 要素の場所
-     */
+    /** 並びの要素の場所を作る。 */
     public static String child(String parent, int index) {
         return parent + "/" + index;
     }
 
-    /**
-     * 利用者に返す、点でつないだ場所にする。
-     *
-     * @param pointer 場所（JSON Pointer の形）
-     * @return 点でつないだ場所（文書の根は null）
-     */
+    /** 利用者に返す、点でつないだ場所にする。 */
     public static String toPath(String pointer) {
         if (pointer == null || pointer.isEmpty()) {
             return null;

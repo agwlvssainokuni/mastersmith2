@@ -18,11 +18,7 @@ package cherry.mastersmith.dslmanage.web;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
-/**
- * 適用の要求（契約 C6 の {@code POST /apply}）。見たプレビューの識別を必ず受け取る（BR4.1）。
- *
- * @param previewId 見たプレビューの識別（UUID の形）
- */
+/** 適用の要求（契約 C6 の {@code POST /apply}）。見たプレビューの識別を必ず受け取る（BR4.1）。 */
 public record ApplyRequest(
         @NotBlank @Pattern(regexp = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
         String previewId) {}

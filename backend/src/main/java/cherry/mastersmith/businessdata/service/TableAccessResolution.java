@@ -28,9 +28,6 @@ public sealed interface TableAccessResolution {
      *
      * <p>取った権限の写しも一緒に返し、参照先の判定の材料を同じ写しで作る（取り直さない。Intent 261029-reference-lookup-cleanup の
      * U1、BR2.2）。写しは DSL と権限の設定だけを持ち、行の値を持たない。
-     *
-     * @param view 判定の材料
-     * @param snapshot この要求で1回だけ取った権限の写し
      */
     record Resolved(TableAccessView view, PermissionSnapshot snapshot) implements TableAccessResolution {
 
@@ -41,11 +38,7 @@ public sealed interface TableAccessResolution {
         }
     }
 
-    /**
-     * 拒否した（DSL が無い・DSL に無い名前・テーブルが NONE）。
-     *
-     * @param rejection 拒否
-     */
+    /** 拒否した（DSL が無い・DSL に無い名前・テーブルが NONE）。 */
     record Rejected(ReadRejection rejection) implements TableAccessResolution {
 
         /** 拒否が必須であることを確かめる。 */

@@ -31,23 +31,14 @@ public final class RefreshTokenValues {
 
     private RefreshTokenValues() {}
 
-    /**
-     * 暗号学的な乱数 32 バイトを、URL で使える Base64（埋め草なし）にした値を作る。
-     *
-     * @return 新しい値
-     */
+    /** 暗号学的な乱数 32 バイトを、URL で使える Base64（埋め草なし）にした値を作る。 */
     public static RefreshTokenValue generate() {
         byte[] bytes = new byte[RANDOM_BYTES];
         RANDOM.nextBytes(bytes);
         return new RefreshTokenValue(Base64.getUrlEncoder().withoutPadding().encodeToString(bytes));
     }
 
-    /**
-     * 値の SHA-256 のハッシュを返す。DB にはこれだけを保存する。
-     *
-     * @param value 値
-     * @return ハッシュ（32 バイト）
-     */
+    /** 値の SHA-256 のハッシュを返す。DB にはこれだけを保存する。 */
     public static byte[] hash(RefreshTokenValue value) {
         try {
             return MessageDigest.getInstance("SHA-256").digest(value.value().getBytes(StandardCharsets.UTF_8));

@@ -36,7 +36,7 @@ export interface ConfirmActionDialogProps {
   onCancel: () => void
   /**
    * 閉じた後にフォーカスを戻す先（行の「操作」のボタンなど）。Dropdown の項目から開くと、開く前にフォーカスのあった
-   * 項目はメニューごと消えるため、Modal の既定の戻し先が無くなり body に落ちる。開いた元を指す ref を渡す（FR1.2）。
+   * 項目はメニューごと消えるため、Modal の既定の戻し先が無くなり body に落ちる。開いた元を指す ref を渡す。
    */
   finalFocusRef?: RefObject<HTMLElement | null>
 }

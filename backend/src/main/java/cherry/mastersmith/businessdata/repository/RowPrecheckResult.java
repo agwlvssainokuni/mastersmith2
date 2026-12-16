@@ -25,11 +25,7 @@ public sealed interface RowPrecheckResult {
     /** 重なる行は無い（問い合わせるカラムが無いときを含む）。 */
     record Clear() implements RowPrecheckResult {}
 
-    /**
-     * 同じ値のほかの行がある。
-     *
-     * @param columns 重なったカラム（送った順）
-     */
+    /** 同じ値のほかの行がある。 */
     record Duplicate(List<String> columns) implements RowPrecheckResult {
 
         /** 一覧を変更できないものにし、1つ以上であることを確かめる。 */
@@ -41,11 +37,7 @@ public sealed interface RowPrecheckResult {
         }
     }
 
-    /**
-     * 失敗した。
-     *
-     * @param failure 失敗
-     */
+    /** 失敗した。 */
     record Failed(RowWriteFailure failure) implements RowPrecheckResult {
 
         /** 失敗が必須であることを確かめる。 */

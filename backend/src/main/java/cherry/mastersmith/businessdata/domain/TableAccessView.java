@@ -32,24 +32,6 @@ import java.util.Set;
 /**
  * 1要求の判定の材料（契約 C1 の accessFor の結果、entities.md の TableAccessView）。権限の写し1つとその写しの DSL から、
  * {@link TableAccessPolicy} だけが作る。
- *
- * @param schema 写しの DSL にあるスキーマ名
- * @param table 写しの DSL にあるテーブル名
- * @param displayName テーブルの表示名（DSL のまま）
- * @param definitionId 今の定義の識別
- * @param view ビューなら true
- * @param primaryKey DSL の主キーのカラム名（無ければ空。NONE のカラムを含みうる）
- * @param tableMain テーブルの実効の主権限
- * @param canCreate 補助権限 CREATE
- * @param canDelete 補助権限 DELETE
- * @param columns カラム（NONE のカラムは含めない。DSL の順）
- * @param operations 許す操作
- * @param restrictionReason 行えない操作の理由（無ければ null）
- * @param writeConfigured 書き込みの接続の設定があるか
- * @param rowLabelColumns 行を見分ける値のカラム（BR2.6）
- * @param knownIdentifiers SQL の部品に渡す名前の一覧（BR3.3）
- * @param writeRules カラムの名前ごとの書き込みの検証の材料（NONE のカラムは含めない。U2 の BR3・BR4・BR5・BR14.2）
- * @param foreignKeys 違反の後の確かめに使う外部キー（参照先の名前が分かるものだけ。U2 の BR6.2）
  */
 public record TableAccessView(
         String schema,
@@ -88,41 +70,22 @@ public record TableAccessView(
         foreignKeys = List.copyOf(foreignKeys);
     }
 
-    /**
-     * 名前でカラムの書き込みの検証の材料を引く（NONE のカラムと DSL に無いカラムは無い）。
-     *
-     * @param name カラムの名前
-     * @return 検証の材料（無ければ空）
-     */
+    /** 名前でカラムの書き込みの検証の材料を引く（NONE のカラムと DSL に無いカラムは無い）。 */
     public Optional<ColumnWriteRules> writeRules(String name) {
         return Optional.ofNullable(writeRules.get(name));
     }
 
-    /**
-     * 操作が許されるかを返す。
-     *
-     * @param operation 操作
-     * @return 許されるなら true
-     */
+    /** 操作が許されるかを返す。 */
     public boolean allows(AllowedOperation operation) {
         return operations.contains(operation);
     }
 
-    /**
-     * 名前でカラムを引く（NONE のカラムと DSL に無いカラムは無い）。
-     *
-     * @param name カラムの名前
-     * @return カラム（無ければ空）
-     */
+    /** 名前でカラムを引く（NONE のカラムと DSL に無いカラムは無い）。 */
     public Optional<ColumnAccess> column(String name) {
         return columns.stream().filter(c -> c.column().equals(name)).findFirst();
     }
 
-    /**
-     * 一覧の列（{@code list.visible} のカラムを {@code list.order} の順。同じ順は DSL の順）を返す（BR2.2）。
-     *
-     * @return 一覧の列
-     */
+    /** 一覧の列（{@code list.visible} のカラムを {@code list.order} の順。同じ順は DSL の順）を返す（BR2.2）。 */
     public List<ColumnAccess> listColumns() {
         return columns.stream()
                 .filter(ColumnAccess::listVisible)
@@ -130,29 +93,17 @@ public record TableAccessView(
                 .toList();
     }
 
-    /**
-     * 詳細の列（{@code detail.visible} のカラムを DSL の順）を返す（BR2.2）。
-     *
-     * @return 詳細の列
-     */
+    /** 詳細の列（{@code detail.visible} のカラムを DSL の順）を返す（BR2.2）。 */
     public List<ColumnAccess> detailColumns() {
         return columns.stream().filter(ColumnAccess::detailVisible).toList();
     }
 
-    /**
-     * 検索の項目に出すカラム（DSL の順）を返す（BR4.10）。
-     *
-     * @return 検索の項目
-     */
+    /** 検索の項目に出すカラム（DSL の順）を返す（BR4.10）。 */
     public List<ColumnAccess> searchColumns() {
         return columns.stream().filter(c -> c.search() != null).toList();
     }
 
-    /**
-     * 行を指す主キーのカラムを返す（DETAIL が許されるときだけ。DSL の主キーの順）。
-     *
-     * @return 主キーのカラム（DETAIL が許されなければ空）
-     */
+    /** 行を指す主キーのカラムを返す（DETAIL が許されるときだけ。DSL の主キーの順）。 */
     public List<ColumnAccess> keyColumns() {
         if (!allows(AllowedOperation.DETAIL)) {
             return List.of();
@@ -160,11 +111,7 @@ public record TableAccessView(
         return primaryKey.stream().map(name -> column(name).orElseThrow()).toList();
     }
 
-    /**
-     * 既定の並び（{@code defaultSort} のカラムを {@code list.order} の順）を返す（BR5.3）。
-     *
-     * @return 既定の並びのキー
-     */
+    /** 既定の並び（{@code defaultSort} のカラムを {@code list.order} の順）を返す（BR5.3）。 */
     public List<SortKey> defaultSortKeys() {
         return columns.stream()
                 .filter(c -> c.defaultSort() != null)
@@ -174,11 +121,8 @@ public record TableAccessView(
     }
 
     /**
-     * 一覧の並びのキーを返す（BR5.3・BR5.4）。要求の並べ替え → 既定の並び → 主キーの順で決め、主キーがあれば、まだキーに無い
+     * 一覧の並びのキーを返す。要求の並べ替え → 既定の並び → 主キーの順で決め、主キーがあれば、まだキーに無い
      * 主キーのカラムを昇順で足す。主キーの無いテーブルでは順を約束しない（空になりうる）。
-     *
-     * @param requested 要求の並べ替え（確かめた後）
-     * @return 並びのキー
      */
     public List<SortKey> orderKeys(Optional<SortKey> requested) {
         List<SortKey> keys = new ArrayList<>(requested.map(List::of).orElseGet(this::defaultSortKeys));

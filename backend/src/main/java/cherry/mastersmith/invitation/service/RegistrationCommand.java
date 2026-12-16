@@ -15,17 +15,7 @@
  */
 package cherry.mastersmith.invitation.service;
 
-/**
- * 登録の完了の入力（契約 C6 の CompleteRequest。値は検証の前のまま）。
- *
- * @param token 招待のトークン
- * @param displayName 氏名
- * @param password パスワード
- * @param passwordConfirmation 確かめの値
- * @param language 言語
- * @param theme テーマ
- * @param fontSize 文字の大きさ
- */
+/** 登録の完了の入力（契約 C6 の CompleteRequest。値は検証の前のまま）。 */
 public record RegistrationCommand(
         String token,
         String displayName,

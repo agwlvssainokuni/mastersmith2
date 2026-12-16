@@ -20,9 +20,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * 初期管理者の設定（{@code mastersmith.auth.initial-admin.*}）。どちらも任意で、無い・正しくないときは作らずに警告する
  * （{@code InitialAdminInitializer}。BR1.3）。
- *
- * @param email 初期管理者のメールアドレス
- * @param password 初期管理者のパスワード（秘密）
  */
 @ConfigurationProperties("mastersmith.auth.initial-admin")
 public record InitialAdminProperties(String email, String password) {}

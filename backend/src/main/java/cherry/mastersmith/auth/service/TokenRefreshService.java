@@ -34,7 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 有効期限を数える）とアクセストークンを発行する。無効化と新しい行の保存は同じトランザクション。ほかのトークンは無効にしない。
  *
  * <p>利用停止中の利用者のトークンは、ほかの失敗と同じ {@code REFRESH_FAILED} で拒否する。例外で巻き戻るため、使ったトークンの
- * 無効化も残らない。監査の出来事は出さない（Intent 260930-user-admin の U1、BR3.1・BR3.2）。
+ * 無効化も残らない。監査の出来事は出さない。
  */
 @Service
 public class TokenRefreshService {
@@ -47,14 +47,7 @@ public class TokenRefreshService {
 
     private final Clock clock;
 
-    /**
-     * 更新の処理を作る。
-     *
-     * @param refreshTokenRepository リフレッシュトークンの DB アクセス
-     * @param userAccountService UserAccount の業務処理
-     * @param loginService トークンの発行（ログインと共通）
-     * @param clock 時計
-     */
+    /** 更新の処理を作る。 */
     public TokenRefreshService(
             RefreshTokenRepository refreshTokenRepository,
             UserAccountService userAccountService,
@@ -69,8 +62,6 @@ public class TokenRefreshService {
     /**
      * リフレッシュトークンで更新する。
      *
-     * @param value Cookie で届いたリフレッシュトークンの値（無ければ null）
-     * @return 新しいトークンと利用者の要約
      * @throws BusinessException 無い・存在しない・使用済み・期限切れ・同時の更新に負けた・利用者が利用停止中のとき（理由によらず
      *     {@code REFRESH_FAILED}）
      */

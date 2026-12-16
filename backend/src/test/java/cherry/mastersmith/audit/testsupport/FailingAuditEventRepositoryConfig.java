@@ -56,11 +56,7 @@ public class FailingAuditEventRepositoryConfig {
 
         private final AtomicInteger saveCalls = new AtomicInteger();
 
-        /**
-         * 作る。
-         *
-         * @param delegate 本物の保存の部品
-         */
+        /** 作る。 */
         public FailingAuditEventRepository(AuditEventRepository delegate) {
             this.delegate = delegate;
         }
@@ -90,31 +86,18 @@ public class FailingAuditEventRepositoryConfig {
             return delegate.findAllByOrderByOccurredAtAsc();
         }
 
-        /**
-         * 失敗のさせ方を決める。
-         *
-         * @param mode 失敗のさせ方
-         */
+        /** 失敗のさせ方を決める。 */
         public void mode(Mode mode) {
             this.mode = mode;
         }
 
-        /**
-         * これまでの追記の呼び出しの回数を返して 0 に戻す（再試行が無いことの確かめに使う）。
-         *
-         * @return 追記の呼び出しの回数
-         */
+        /** これまでの追記の呼び出しの回数を返して 0 に戻す（再試行が無いことの確かめに使う）。 */
         public int takeSaveCalls() {
             return saveCalls.getAndSet(0);
         }
     }
 
-    /**
-     * 失敗する保存の部品を、本物の代わりに置く。
-     *
-     * @param delegate 本物の保存の部品（Spring Data が作る Bean）
-     * @return 失敗する保存の部品
-     */
+    /** 失敗する保存の部品を、本物の代わりに置く。 */
     @Bean
     @Primary
     public FailingAuditEventRepository failingAuditEventRepository(

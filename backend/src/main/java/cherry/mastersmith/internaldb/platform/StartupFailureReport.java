@@ -17,16 +17,7 @@ package cherry.mastersmith.internaldb.platform;
 
 import java.util.List;
 
-/**
- * 起動時の失敗の報告（ENT-005）。接続先・利用者名・パスワード・ホスト・ポート・例外の文を持たない。
- *
- * @param failureKind 失敗の区分
- * @param exceptionTypes 例外の連なりのクラス名（外側から順に。深さの上限 10）
- * @param sqlState 例外の連なりで最初に見つかった SQLState（無ければ {@code null}）
- * @param migrationVersion 失敗した移行の版の番号（取れなければ {@code null}）
- * @param settingName 直す設定の名前（接続先の種類・空の失敗のときだけ。それ以外は {@code null}）
- * @param supportedKinds 対応する種類の名前（接続先の種類・空の失敗のときだけ。それ以外は空）
- */
+/** 起動時の失敗の報告（ENT-005）。接続先・利用者名・パスワード・ホスト・ポート・例外の文を持たない。 */
 public record StartupFailureReport(
         StartupFailureKind failureKind,
         List<String> exceptionTypes,

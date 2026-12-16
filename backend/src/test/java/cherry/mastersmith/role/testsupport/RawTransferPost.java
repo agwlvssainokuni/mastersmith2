@@ -32,19 +32,10 @@ public final class RawTransferPost {
 
     private RawTransferPost() {}
 
-    /**
-     * 応答。
-     *
-     * @param status 状態コード
-     * @param raw 応答の全体（ヘッダーと本文）
-     */
+    /** 応答。 */
     public record Response(int status, String raw) {
 
-        /**
-         * 応答の本文を返す。
-         *
-         * @return 本文（ヘッダーの後。分割の転送の符号は外す）
-         */
+        /** 応答の本文を返す。 */
         public String body() {
             int separator = raw.indexOf("\r\n\r\n");
             if (separator < 0) {
@@ -76,15 +67,7 @@ public final class RawTransferPost {
         }
     }
 
-    /**
-     * POST を送る（{@code Connection: close}、本文は {@code application/yaml}、長さは {@code Content-Length}）。
-     *
-     * @param port アプリの待ち受けの番号
-     * @param path 道
-     * @param accessToken アクセストークン
-     * @param body 本文
-     * @return 応答
-     */
+    /** POST を送る（{@code Connection: close}、本文は {@code application/yaml}、長さは {@code Content-Length}）。 */
     public static Response post(int port, String path, String accessToken, byte[] body) {
         String head = "POST " + path + " HTTP/1.1\r\n"
                 + "Host: localhost:" + port + "\r\n"

@@ -21,10 +21,6 @@ import java.util.Objects;
 /**
  * 書き込みの SQL の失敗（Intent 261016-business-data-views の U2、logical-components.md の L7・L10）。理由・段・SQLState・業者のエラーの
  * 番号・例外のクラスの名前だけを持ち、例外のメッセージと原因を持たない（例外の文には入力の値が入るため。BR12.2）。
- *
- * @param reason 理由
- * @param stage 段
- * @param diagnosis 手がかり（SQLState・業者のエラーの番号・例外のクラスの名前。例外のクラスの名前は必須）
  */
 public record RowWriteFailure(RowWriteFailureReason reason, RowWriteStage stage, SqlDiagnosis diagnosis) {
 

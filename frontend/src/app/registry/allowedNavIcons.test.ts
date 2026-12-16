@@ -17,7 +17,7 @@
 //
 //
 // 業務のメニューのアイコンの一覧のファイル（backend/src/main/resources/navigation/allowed-icons.txt）と、画面の登録のアイコンの
-// 一覧（ALLOWED_ICONS）が集まりとして一致することの確かめ（Intent 261004-role-menu の U5、BR4.4、NFR6.7）。
+// 一覧（ALLOWED_ICONS）が集まりとして一致することの確かめ。
 // make-you-chic-ui の固定先を上げてアイコンが増減したときに、片方だけを直す誤りを止める。
 // ファイルの道は実行の場所（cwd）に頼らず、このファイルの場所（import.meta.dirname）から組み立てる（基盤の設計の読み直しの R-04。
 // 画面のテストの環境 jsdom では import.meta.url が file の形にならないため、既存の eslintImportRules.test.ts と同じ dirname を使う）。

@@ -19,15 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * 要求の検索の条件1つ（確かめる前。契約 C2 の {@code conditions[]}）。使う項目はカラムの演算子で決まり、ほかの項目は使わない。
- *
- * @param column カラムの名前（照らす前）
- * @param value EQUALS・CONTAINS の値
- * @param from RANGE の下限
- * @param to RANGE の上限
- * @param values CHOICE の値
- */
+/** 要求の検索の条件1つ（確かめる前。契約 C2 の {@code conditions[]}）。使う項目はカラムの演算子で決まり、ほかの項目は使わない。 */
 public record RawCondition(String column, String value, String from, String to, List<String> values) {
 
     /** 値の一覧を、null の要素を許したまま変更できないものにする。 */

@@ -62,11 +62,7 @@ public final class BusinessDataSampleSchema {
 
     private final String writerPassword = TestDatabase.randomSecret();
 
-    /**
-     * 作る（まだ起動しない）。
-     *
-     * @param product DB の種類
-     */
+    /** 作る（まだ起動しない）。 */
     public BusinessDataSampleSchema(DatabaseProduct product) {
         this.database = TargetDbTestDatabase.of(product);
     }
@@ -85,15 +81,11 @@ public final class BusinessDataSampleSchema {
                         + "', 100.00), (2, 'ノート', 250.50), (3, NULL, NULL)",
                 "INSERT INTO " + s + database.q(OTHER) + " (id, title) VALUES (1, '見本')");
         database.createReadOnlyAccount(reader, readerPassword, schema);
-        // 書き込みのアカウント（U2）。行の操作だけを持ち、DDL を持たない。読み取りだけのテストでは使わない。
+        // 書き込みのアカウント。行の操作だけを持ち、DDL を持たない。読み取りだけのテストでは使わない。
         database.createWriterAccount(writer, writerPassword, schema);
     }
 
-    /**
-     * 表・ビューを足す（管理者で流す）。足した後に、読み取りだけのアカウントにも読む権限を与える。
-     *
-     * @param sql 文（{@code %s} はスキーマで修飾した名前の頭。例 {@code "CREATE VIEW %sv AS ..."}）
-     */
+    /** 表・ビューを足す（管理者で流す）。足した後に、読み取りだけのアカウントにも読む権限を与える。 */
     public void addObjects(String... sql) {
         String prefix = database.q(schema) + ".";
         String[] statements = new String[sql.length];
@@ -121,29 +113,17 @@ public final class BusinessDataSampleSchema {
         }
     }
 
-    /**
-     * テストの DB を返す。
-     *
-     * @return テストの DB
-     */
+    /** テストの DB を返す。 */
     public TargetDbTestDatabase database() {
         return database;
     }
 
-    /**
-     * スキーマの名前を返す。
-     *
-     * @return スキーマの名前
-     */
+    /** スキーマの名前を返す。 */
     public String schema() {
         return schema;
     }
 
-    /**
-     * 読み取りだけのアカウントの接続先を返す。
-     *
-     * @return 接続先
-     */
+    /** 読み取りだけのアカウントの接続先を返す。 */
     public Target target() {
         return new Target(
                 database.product(),
@@ -155,38 +135,22 @@ public final class BusinessDataSampleSchema {
                 readerPassword);
     }
 
-    /**
-     * 読み取りだけのアカウントのユーザー名を返す。
-     *
-     * @return ユーザー名
-     */
+    /** 読み取りだけのアカウントのユーザー名を返す。 */
     public String reader() {
         return reader;
     }
 
-    /**
-     * 読み取りだけのアカウントのパスワードを返す。
-     *
-     * @return パスワード
-     */
+    /** 読み取りだけのアカウントのパスワードを返す。 */
     public String readerPassword() {
         return readerPassword;
     }
 
-    /**
-     * 書き込みのアカウントを返す（U2）。
-     *
-     * @return 書き込みのアカウント
-     */
+    /** 書き込みのアカウントを返す（U2）。 */
     public Writer writer() {
         return new Writer(writer, writerPassword);
     }
 
-    /**
-     * スキーマを READ、{@code item} を FULL にし、補助権限 CREATE・DELETE を与えた設定を返す（U2 の書き込みの利用者）。
-     *
-     * @return 設定
-     */
+    /** スキーマを READ、{@code item} を FULL にし、補助権限 CREATE・DELETE を与えた設定を返す（U2 の書き込みの利用者）。 */
     public Map<PermissionTarget, PermissionValues> writeSettings() {
         Map<PermissionTarget, PermissionValues> settings = new LinkedHashMap<>();
         settings.put(PermissionTarget.schema(schema), new PermissionValues(MainPermission.READ, false, false));
@@ -194,23 +158,12 @@ public final class BusinessDataSampleSchema {
         return settings;
     }
 
-    /**
-     * 管理者の接続で、表の行の数を数える（アプリとは別の接続。書いた後の確かめ）。
-     *
-     * @param table テーブル
-     * @param where 条件（無ければ null。値はテストの架空の値だけ）
-     * @return 行の数
-     */
+    /** 管理者の接続で、表の行の数を数える（アプリとは別の接続。書いた後の確かめ）。 */
     public long count(String table, String where) {
         return BusinessDataWriteTables.count(database, schema, table, where);
     }
 
-    /**
-     * 見本のスキーマの DSL のモデルを作る。
-     *
-     * @param extra 足すテーブル・ビューの定義
-     * @return モデル
-     */
+    /** 見本のスキーマの DSL のモデルを作る。 */
     public DslModel model(DslTable... extra) {
         boolean postgres = database.product() == DatabaseProduct.POSTGRESQL;
         String integer = postgres ? "int4" : "int";
@@ -254,12 +207,7 @@ public final class BusinessDataSampleSchema {
                 List.of());
     }
 
-    /**
-     * スキーマを READ にした設定を返す（{@code item} だけを {@code itemMain} にする）。
-     *
-     * @param itemMain {@code item} の主権限
-     * @return 設定
-     */
+    /** スキーマを READ にした設定を返す（{@code item} だけを {@code itemMain} にする）。 */
     public Map<PermissionTarget, PermissionValues> settings(MainPermission itemMain) {
         Map<PermissionTarget, PermissionValues> settings = new LinkedHashMap<>();
         settings.put(PermissionTarget.schema(schema), new PermissionValues(MainPermission.READ, false, false));
@@ -267,13 +215,7 @@ public final class BusinessDataSampleSchema {
         return settings;
     }
 
-    /**
-     * 本文の共通の部分（スキーマ・テーブル）に項目を足した対応表を作る。
-     *
-     * @param table テーブル
-     * @param extra 足す項目（名前, 値, ...）
-     * @return 本文
-     */
+    /** 本文の共通の部分（スキーマ・テーブル）に項目を足した対応表を作る。 */
     public Map<String, Object> body(String table, Object... extra) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("schema", schema);

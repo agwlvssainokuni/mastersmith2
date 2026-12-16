@@ -28,7 +28,7 @@
 // - 応答の値をコンソール・ブラウザの保存に出さない。
 // - 表示（Modal）を閉じてからフォーカスを動かす経路（取り消しの成功・404、招待中の行へ移る）は、Modal が閉じ終わった後
 //   （背景の inert が外れ、Modal のフォーカスの戻しが済んだ後）に一覧を読み直す。閉じると同時に読み直すと、読み直しの後に
-//   当てたフォーカスを Modal の戻しが上書きしうるため（Intent 261003-user-admin-followup の G1）。
+//   当てたフォーカスを Modal の戻しが上書きしうるため。
 import { useToast } from 'make-you-chic-ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAdminForbidden } from '../../app/admin-forbidden/AdminForbiddenProvider'
@@ -103,13 +103,7 @@ function message(key: string): FailureNotice {
   return { kind: 'message', key }
 }
 
-/**
- * 画面の状態と操作。
- *
- * @param api API の関数の集まり（テストで差し替える）
- * @param t 文言を引く関数（件数の範囲の読み上げと Toast に使う）
- * @param language 画面の言語（招待の言語の初期値）
- */
+/** 画面の状態と操作。 */
 export function useInvitationAdmin(
   api: InvitationApi,
   t: FeatureText,

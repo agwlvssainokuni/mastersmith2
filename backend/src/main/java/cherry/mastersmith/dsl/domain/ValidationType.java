@@ -31,11 +31,7 @@ public enum ValidationType {
         this.dslName = dslName;
     }
 
-    /**
-     * DSL に書く名前を返す。
-     *
-     * @return DSL に書く名前
-     */
+    /** DSL に書く名前を返す。 */
     public String dslName() {
         return dslName;
     }
@@ -43,8 +39,6 @@ public enum ValidationType {
     /**
      * DSL に書いた名前から引く。
      *
-     * @param dslName DSL に書いた名前
-     * @return バリデーションの種類
      * @throws IllegalArgumentException 知らない名前のとき
      */
     public static ValidationType fromDslName(String dslName) {
@@ -56,11 +50,7 @@ public enum ValidationType {
         throw new IllegalArgumentException("知らないバリデーションの種類です");
     }
 
-    /**
-     * 値（{@code value}）を持つ種類かを返す。
-     *
-     * @return {@code required}・{@code unique} 以外なら true
-     */
+    /** 値（{@code value}）を持つ種類かを返す。 */
     public boolean hasValue() {
         return this != REQUIRED && this != UNIQUE;
     }

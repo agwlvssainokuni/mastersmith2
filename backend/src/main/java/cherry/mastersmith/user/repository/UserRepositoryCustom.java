@@ -22,8 +22,7 @@ import java.util.Optional;
 public interface UserRepositoryCustom {
 
     /**
-     * 本人の氏名と表示の設定の4列を書き換え、同じ文で表示のタイムゾーンを書き換えるか変えないかを決め、保存した後の2列を返す
-     * （BR3.3・BR3.4、Intent 261102-timezone-ui-polish の U2 の BR2.3・BR2.6・BR2.7）。
+     * 本人の氏名と表示の設定の4列を書き換え、同じ文で表示のタイムゾーンを書き換えるか変えないかを決め、保存した後の2列を返す。
      *
      * <p>更新と結果の取り出しが 1 つの文で、5 項目が 1 つの文で確定する（内部DB の文の数は変えない。NFR2.1.2）。結果は JDBC の生成キー
      * （更新した行の 2 列）で受けるため、H2 でも PostgreSQL でも同じ書き方で動く。表示のタイムゾーンは {@code change} が真のときだけ
@@ -31,12 +30,6 @@ public interface UserRepositoryCustom {
      *
      * <p>書く前に持続化の文脈を書き出し（flush）、書いた後も文脈は書き換えない。同じトランザクションで先に読み込んだエンティティは古い値の
      * ままになる（呼び出し側はこの文の後に {@code findById} で読み直さない）。
-     *
-     * @param userId 本人の利用者 ID
-     * @param preferences 決まりに合う4つの組
-     * @param change 表示のタイムゾーンを書き換えるか（項目が無いときは偽）
-     * @param zone 書き換えるときの名前（空にするときは null）
-     * @return 保存した後の2列（本人がいなければ空）
      */
     Optional<UserRepository.SavedPreferences> savePreferences(
             long userId, Preferences preferences, boolean change, String zone);

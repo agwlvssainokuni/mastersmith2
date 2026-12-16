@@ -20,11 +20,7 @@ import java.util.List;
 /** グループに割り当てたロールの読み取りの結果（契約 C7 の {@code GET /api/admin/groups/{groupId}/roles}、FS の 2.8）。 */
 public sealed interface GroupRolesResult permits GroupRolesResult.Found, GroupRolesResult.GroupNotFound {
 
-    /**
-     * 割り当てたロール。
-     *
-     * @param roles ロール（ロールの ID の順）
-     */
+    /** 割り当てたロール。 */
     record Found(List<RoleRef> roles) implements GroupRolesResult {
 
         /** 値を写して持つ。 */

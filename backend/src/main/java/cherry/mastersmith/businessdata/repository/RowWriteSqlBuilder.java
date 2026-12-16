@@ -48,12 +48,7 @@ final class RowWriteSqlBuilder {
 
     private final String table;
 
-    /**
-     * 作る。
-     *
-     * @param dialect 方言
-     * @param view 判定の材料
-     */
+    /** 作る。 */
     RowWriteSqlBuilder(RowDialect dialect, TableAccessView view) {
         this.dialect = dialect;
         this.view = view;
@@ -61,13 +56,7 @@ final class RowWriteSqlBuilder {
         this.table = qualified(view.table());
     }
 
-    /**
-     * 組み立てた文とバインドする値。
-     *
-     * @param sql 文
-     * @param values バインドする値（文の ? の順）
-     * @param probes 問い合わせの結果の位置ごとの、確かめたカラム（事前の問い合わせ・確かめのとき。ほかは空）
-     */
+    /** 組み立てた文とバインドする値。 */
     record Statement(String sql, List<BoundValue> values, List<String> probes) {}
 
     private String qualified(String tableName) {
@@ -79,13 +68,7 @@ final class RowWriteSqlBuilder {
         return SqlIdentifiers.quoteKnown(dialect.product(), name, names.columns());
     }
 
-    /**
-     * 送った unique のカラムのうち値が NULL でないものを、1文でまとめて問い合わせる文を作る（BR5.1、W1）。更新では自分の行を除く。
-     *
-     * @param values 送った値
-     * @param self 自分の行の主キー（作成では null）
-     * @return 文（問い合わせるカラムが無ければ空）
-     */
+    /** 送った unique のカラムのうち値が NULL でないものを、1文でまとめて問い合わせる文を作る（BR5.1、W1）。更新では自分の行を除く。 */
     Optional<Statement> uniqueProbe(List<TypedValue> values, RowKey self) {
         List<String> terms = new ArrayList<>();
         List<BoundValue> bound = new ArrayList<>();
@@ -116,11 +99,8 @@ final class RowWriteSqlBuilder {
     }
 
     /**
-     * 送ったカラムを含む外部キーごとに、参照先の行の有無を1文でまとめて問い合わせる文を作る（BR6.2）。外部キーのカラムをすべて送り、
+     * 送ったカラムを含む外部キーごとに、参照先の行の有無を1文でまとめて問い合わせる文を作る。外部キーのカラムをすべて送り、
      * どれも NULL でない外部キーだけを確かめる（ほかの外部キーは候補にしない）。
-     *
-     * @param values 送った値
-     * @return 文（確かめる外部キーが無ければ空）
      */
     Optional<Statement> referenceProbe(List<TypedValue> values) {
         List<String> terms = new ArrayList<>();
@@ -158,12 +138,7 @@ final class RowWriteSqlBuilder {
         return Optional.of(new Statement("SELECT " + String.join(", ", terms), bound, probes));
     }
 
-    /**
-     * 送ったカラムだけの作成の文を作る（BR2.2）。値が無ければ、すべてを DB の既定値に任せる形にする。
-     *
-     * @param values 送った値
-     * @return 文
-     */
+    /** 送ったカラムだけの作成の文を作る（BR2.2）。値が無ければ、すべてを DB の既定値に任せる形にする。 */
     Statement insert(List<TypedValue> values) {
         if (values.isEmpty()) {
             return new Statement(dialect.insertWithoutValues(table), List.of(), List.of());
@@ -179,13 +154,7 @@ final class RowWriteSqlBuilder {
         return new Statement("INSERT INTO " + table + columns + placeholders, bound, List.of());
     }
 
-    /**
-     * 送ったカラムだけを SET し、主キーで行を指す更新の文を作る（BR2.3）。
-     *
-     * @param values 変えたカラム（1つ以上）
-     * @param key 主キー
-     * @return 文
-     */
+    /** 送ったカラムだけを SET し、主キーで行を指す更新の文を作る（BR2.3）。 */
     Statement update(List<TypedValue> values, RowKey key) {
         if (values.isEmpty()) {
             throw new IllegalArgumentException("変えるカラムが無い更新の文は作りません");
@@ -200,24 +169,14 @@ final class RowWriteSqlBuilder {
         return new Statement("UPDATE " + table + " SET " + set + " WHERE " + where, bound, List.of());
     }
 
-    /**
-     * 主キーで行を指す削除の文を作る。
-     *
-     * @param key 主キー
-     * @return 文
-     */
+    /** 主キーで行を指す削除の文を作る。 */
     Statement delete(RowKey key) {
         List<BoundValue> bound = new ArrayList<>();
         String where = keyCondition(key, bound);
         return new Statement("DELETE FROM " + table + " WHERE " + where, bound, List.of());
     }
 
-    /**
-     * 作成で送らなかった主キーのカラムの名前を返す（生成された鍵として読むもの）。
-     *
-     * @param values 送った値
-     * @return 送らなかった主キーのカラム（主キーの順）
-     */
+    /** 作成で送らなかった主キーのカラムの名前を返す（生成された鍵として読むもの）。 */
     List<String> missingKeyColumns(List<TypedValue> values) {
         return view.primaryKey().stream()
                 .filter(name -> values.stream().noneMatch(v -> v.column().equals(name)))

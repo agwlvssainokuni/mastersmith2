@@ -15,10 +15,5 @@
  */
 package cherry.mastersmith.appearance.service;
 
-/**
- * 起動時に解決した見た目の設定の2つの値（BR1.6）。どちらも許される値のどれかで、{@code null} にならない。
- *
- * @param brandColor ブランドカラー
- * @param fontFamily フォントファミリー
- */
+/** 起動時に解決した見た目の設定の2つの値（BR1.6）。どちらも許される値のどれかで、{@code null} にならない。 */
 public record ResolvedAppearance(BrandColor brandColor, FontFamily fontFamily) {}

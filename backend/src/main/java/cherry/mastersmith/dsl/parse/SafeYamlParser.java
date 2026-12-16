@@ -45,9 +45,9 @@ import org.yaml.snakeyaml.resolver.Resolver;
  * 値。U2 の機能設計の BR6.6）。深さと別名の上限は {@code LoaderOptions} と {@link LimitingParser} に同じ値を渡す（NFR 設計の
  * 試し T1'）。
  *
- * <p>部品の例外は種類ごとに誤りの種類へ写し、部品の文言は使わない。大きさの上限（BR1.1）は呼び出し側が読む前に確かめる。
+ * <p>部品の例外は種類ごとに誤りの種類へ写し、部品の文言は使わない。大きさの上限は呼び出し側が読む前に確かめる。
  *
- * <p>1行の長さの上限（Intent 261015-deps-ui-carryover の FR9.2）は、UTF-8 を解読した後、SnakeYAML に渡す前に確かめる。改行
+ * <p>1行の長さの上限は、UTF-8 を解読した後、SnakeYAML に渡す前に確かめる。改行
  * （{@code \n}・{@code \r}。{@code \r\n} は1つの改行）で区切った1行のコードポイントの数（改行は数えない）が上限を超えた最初の行で、
  * 大きさの種類（{@link DslErrorKind#SIZE_LIMIT}）の誤りにする。位置はその行と上限＋1 の列、埋める値は上限の値だけで、本文は誤りに
  * 入れない。1行が長い文書は、読む前に止めないと部品の中で大きな文字列を何度も作るため。
@@ -59,13 +59,7 @@ public class SafeYamlParser {
 
     private final YamlTreeConverter converter = new YamlTreeConverter();
 
-    /**
-     * 本文を読み、検証用の JSON の形と位置の対応表を作る。
-     *
-     * @param yamlBytes UTF-8 の YAML の本文（大きさの上限は確かめ済みであること）
-     * @param limits 読み込みの上限
-     * @return 読めた、または読み込みの段で止めた
-     */
+    /** 本文を読み、検証用の JSON の形と位置の対応表を作る。 */
     public YamlParseResult parse(byte[] yamlBytes, YamlLimits limits) {
         try {
             String text = decode(yamlBytes);
@@ -85,12 +79,7 @@ public class SafeYamlParser {
         }
     }
 
-    /**
-     * 安全な読み込みの設定を作る。深さ・別名・大きさの上限は {@link LimitingParser} と読む前の判定に渡す値と同じにする。
-     *
-     * @param limits 読み込みの上限
-     * @return 読み込みの設定
-     */
+    /** 安全な読み込みの設定を作る。深さ・別名・大きさの上限は {@link LimitingParser} と読む前の判定に渡す値と同じにする。 */
     static LoaderOptions loaderOptions(YamlLimits limits) {
         LoaderOptions options = new LoaderOptions();
         options.setNestingDepthLimit(limits.maxDepth());
@@ -121,8 +110,6 @@ public class SafeYamlParser {
     /**
      * 1行の長さ（コードポイント。改行は数えない）が上限の内であることを確かめる。
      *
-     * @param text 解読した本文（先頭のバイト順の印は除いたもの）
-     * @param maxLineLength 1行の長さの上限
      * @throws YamlRejection 上限を超えた最初の行で
      */
     static void checkLineLength(String text, int maxLineLength) {

@@ -17,11 +17,7 @@ package cherry.mastersmith.role.web;
 
 import java.util.List;
 
-/**
- * 権限の設定の木の1階層の応答（契約 C7 の PermissionNodes）。
- *
- * @param items 節（DSL の順、今の DSL に無い節はその後）
- */
+/** 権限の設定の木の1階層の応答（契約 C7 の PermissionNodes）。 */
 public record PermissionNodesResponse(List<PermissionNodeResponse> items) {
 
     /** 節を写して持つ。 */

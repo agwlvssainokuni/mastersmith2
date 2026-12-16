@@ -21,12 +21,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-/**
- * 自分の権限の木の1階層（契約 C8 の MyPermissionNodes、FS の 2.11）。
- *
- * @param workRole 有効な作業ロール（無ければ空。すべて NONE・不可）
- * @param nodes 節（DSL の順。DSL が無ければ空）
- */
+/** 自分の権限の木の1階層（契約 C8 の MyPermissionNodes、FS の 2.11）。 */
 public record MyPermissionTree(Optional<WorkRoleRef> workRole, List<EffectiveNode> nodes) {
 
     /** 値を写して持つ。 */

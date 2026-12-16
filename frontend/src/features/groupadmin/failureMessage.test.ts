@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// グループの管理の画面の失敗の文言の鍵のテスト（Intent 261004-role-menu の U6 の D3・D9、NFR1.8）。
+// グループの管理の画面の失敗の文言の鍵のテスト。
 import { describe, expect, it } from 'vitest'
 import { networkError, type ApiResponseError } from '../../shared/api-client/apiError'
 import { failureMessageKey, GENERAL_FAILURE_KEY, inUseCounts } from './failureMessage'

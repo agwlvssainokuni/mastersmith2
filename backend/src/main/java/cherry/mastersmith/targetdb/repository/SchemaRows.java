@@ -46,26 +46,12 @@ final class SchemaRows {
 
     private SchemaRows() {}
 
-    /**
-     * テーブル・ビューの行（項目の並び: 名前、ビューなら 1、コメント）。
-     *
-     * @param name 名前
-     * @param view ビューなら true
-     * @param comment コメント
-     */
+    /** テーブル・ビューの行（項目の並び: 名前、ビューなら 1、コメント）。 */
     record TableRow(String name, boolean view, String comment) {}
 
     /**
      * カラムの行（項目の並び: テーブル名、カラム名、定義の順、型の名前、長さ、精度、桁数、NULL を許すなら 1、既定値、
      * コメント、型の全体の表記（MySQL・MariaDB の {@code COLUMN_TYPE}。PostgreSQL は null））。
-     *
-     * @param table テーブル名
-     * @param name カラム名
-     * @param position 定義の順
-     * @param type DB 上の型
-     * @param nullable NULL を許すか
-     * @param defaultValue 既定値
-     * @param comment コメント
      */
     record ColumnRow(
             String table,
@@ -79,13 +65,6 @@ final class SchemaRows {
     /**
      * 主キー・外部キーの1カラムの行（項目の並び: テーブル名、制約名、カラム名、キーの中の順、外部キーなら参照先のテーブル名と
      * カラム名）。
-     *
-     * @param table テーブル名
-     * @param constraint 制約名
-     * @param column カラム名
-     * @param position キーの中の順
-     * @param referencedTable 参照先のテーブル名（主キーなら null）
-     * @param referencedColumn 参照先のカラム名（主キーなら null）
      */
     record KeyRow(
             String table,
@@ -98,10 +77,6 @@ final class SchemaRows {
     /**
      * スキーマの名前を値で渡し、待ちの上限を当てて、テーブル・ビューの問い合わせを実行する。
      *
-     * @param statement 固定の文の問い合わせ
-     * @param schemaName スキーマの名前
-     * @param queryTimeoutSeconds 待ちの上限（秒）
-     * @return 行
      * @throws SQLException 問い合わせの失敗・打ち切り
      */
     static List<TableRow> tables(PreparedStatement statement, String schemaName, int queryTimeoutSeconds)
@@ -118,10 +93,6 @@ final class SchemaRows {
     /**
      * カラムの問い合わせを実行する。
      *
-     * @param statement 固定の文の問い合わせ
-     * @param schemaName スキーマの名前
-     * @param queryTimeoutSeconds 待ちの上限（秒）
-     * @return 行
      * @throws SQLException 問い合わせの失敗・打ち切り
      */
     static List<ColumnRow> columns(PreparedStatement statement, String schemaName, int queryTimeoutSeconds)
@@ -147,10 +118,6 @@ final class SchemaRows {
     /**
      * 主キーの問い合わせを実行する。
      *
-     * @param statement 固定の文の問い合わせ
-     * @param schemaName スキーマの名前
-     * @param queryTimeoutSeconds 待ちの上限（秒）
-     * @return 行
      * @throws SQLException 問い合わせの失敗・打ち切り
      */
     static List<KeyRow> primaryKeys(PreparedStatement statement, String schemaName, int queryTimeoutSeconds)
@@ -167,10 +134,6 @@ final class SchemaRows {
     /**
      * 外部キーの問い合わせを実行する。
      *
-     * @param statement 固定の文の問い合わせ
-     * @param schemaName スキーマの名前
-     * @param queryTimeoutSeconds 待ちの上限（秒）
-     * @return 行
      * @throws SQLException 問い合わせの失敗・打ち切り
      */
     static List<KeyRow> foreignKeys(PreparedStatement statement, String schemaName, int queryTimeoutSeconds)
@@ -211,14 +174,6 @@ final class SchemaRows {
      * 行からスキーマの写しを組み立てる。テーブル・ビューの一覧に無いテーブルの行（シーケンスなど、読み取りの範囲の外）は
      * 使わない。読める権限のカラムが1つも無いテーブルは写しに入れられないため除き、除いた数を WARN で出す。主キー・外部キーは、
      * カラムの一覧に出るカラムだけで組み立てる（隠れたカラムを含む主キーは読めるカラムだけ、外部キーは入れない）。
-     *
-     * @param product DB の種類
-     * @param schemaName スキーマの名前
-     * @param tables テーブル・ビューの行
-     * @param columns カラムの行
-     * @param primaryKeys 主キーの行
-     * @param foreignKeys 外部キーの行（同じスキーマを参照するものだけ）
-     * @return スキーマの写し
      */
     static TargetSchema assemble(
             DatabaseProduct product,

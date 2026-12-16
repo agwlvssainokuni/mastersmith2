@@ -50,7 +50,7 @@ import org.springframework.transaction.TransactionSystemException;
 import org.springframework.transaction.support.DefaultTransactionStatus;
 
 /**
- * 業務データの書き込みの口の単体テスト（Intent 261016-business-data-views の U2、BR9.3・BR10.1、reliability-design.md の 3節・7節）。
+ * 業務データの書き込みの口の単体テスト。
  *
  * <p>組み込みの H2 のメモリの DB を書き込みの DataSource に見立て、口の確定・巻き戻し・セーブポイントの手順だけを確かめる（対象DB の
  * 振る舞いの確かめではない。それは3種類の DB の結合テスト）。確定・巻き戻しの失敗は、管理者を継いだテスト用の部品で起こす。

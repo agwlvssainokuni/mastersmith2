@@ -15,15 +15,7 @@
  */
 package cherry.mastersmith.dsl.domain;
 
-/**
- * DB 上の型（値）。
- *
- * @param name 型の名前（DB が返したまま。例 {@code VARCHAR}）
- * @param length 長さ（無ければ null）
- * @param precision 精度（無ければ null）
- * @param scale 小数の桁（無ければ null）
- * @param nullable NULL を許すなら true
- */
+/** DB 上の型（値）。 */
 public record DbType(String name, Integer length, Integer precision, Integer scale, boolean nullable) {
 
     /** 名前が必須で、長さ・精度・小数の桁が 0 以上であることを確かめる。 */

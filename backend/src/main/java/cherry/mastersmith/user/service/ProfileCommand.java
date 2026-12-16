@@ -18,8 +18,5 @@ package cherry.mastersmith.user.service;
 /**
  * 管理者による氏名と言語の変更の入力（Intent 260930-user-admin の U3、契約 C8 の updateProfile の入力、FS の D13）。検証する前の値で、
  * どれも null でもよい。
- *
- * @param displayName 氏名（前後の空白を除く前の値）
- * @param language 言語
  */
 public record ProfileCommand(String displayName, String language) {}

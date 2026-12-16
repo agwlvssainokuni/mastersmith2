@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 理由の寄せ方と文言の鍵の選び方のテスト（security-design.md の 3.3、NFR8.2、D13）。
+// 理由の寄せ方と文言の鍵の選び方のテスト。
 import { describe, expect, it } from 'vitest'
 import {
   CURRENT_MISMATCH_KEY,

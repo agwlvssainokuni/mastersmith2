@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 氏名・言語の入力の確かめと文言の鍵のテスト（functional-spec.md の D16・7.6、frontend-components.md の 7節）。
+// 氏名・言語の入力の確かめと文言の鍵のテスト。
 import { describe, expect, it } from 'vitest'
 import { checkProfileName, profileMessageKey, toProfileReason } from './profileInput'
 

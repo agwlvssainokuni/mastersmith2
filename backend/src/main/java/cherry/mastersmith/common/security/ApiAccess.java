@@ -47,10 +47,6 @@ import java.lang.annotation.Target;
 @Target({ElementType.TYPE, ElementType.METHOD})
 public @interface ApiAccess {
 
-    /**
-     * 分類の値。
-     *
-     * @return 分類の値
-     */
+    /** 分類の値。 */
     ApiAccessLevel value();
 }

@@ -50,7 +50,7 @@ export interface ViewportContainment {
 }
 
 /**
- * 渡した要素（開いたメニューなど）の矩形が表示の中に収まるかを測る（FR2.2）。
+ * 渡した要素（開いたメニューなど）の矩形が表示の中に収まるかを測る。
  * 位置を固定で置く部品は文書の横の大きさ（scrollWidth）に出ないため、measureHorizontalOverflow では拾えない。
  * 左端が 0 以上、右端が innerWidth 以下、下端が innerHeight 以下のときに収まるとみなす。
  */

@@ -29,7 +29,7 @@ import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.stereotype.Component;
 
 /**
- * 起動時（要求を受ける前）に、適用中の DSL を読んで適用中のモデルに入れる（BR5.1・BR5.2、NFR8.4）。
+ * 起動時（要求を受ける前）に、適用中の DSL を読んで適用中のモデルに入れる。
  *
  * <p>すべての部品を作り終えた後、Web の待ち受けを始める前に呼ばれる（{@link SmartInitializingSingleton}）。適用中の DSL が今の検証を
  * 通らないとき（書式の版が変わった など）は、ERROR を1件（識別の先頭12文字と誤りの種類だけ。本文は出さない）出し、「無い」で
@@ -60,14 +60,7 @@ public class DslStartupLoader implements SmartInitializingSingleton {
 
     private final UnreadableAppliedRevision unreadableAppliedRevision;
 
-    /**
-     * 作る。
-     *
-     * @param store 保存
-     * @param dslReader DSL の読み込み（U2）
-     * @param activeDslModelHolder 適用中のモデルの差し替え（U2）
-     * @param unreadableAppliedRevision 起動時に読めなかった適用中の版の ID の置き場
-     */
+    /** 作る。 */
     DslStartupLoader(
             DslRecordStore store,
             DslReader dslReader,

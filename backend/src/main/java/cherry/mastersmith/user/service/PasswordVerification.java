@@ -15,11 +15,5 @@
  */
 package cherry.mastersmith.user.service;
 
-/**
- * 照合の結果（ハッシュを含まない。ADR-001）。
- *
- * @param email 前後の空白を除き小文字にそろえたメールアドレス
- * @param user 利用者の要約（いなければ null）
- * @param matched パスワードが一致したか（利用者がいない・72 バイトを超えるときは false）
- */
+/** 照合の結果（ハッシュを含まない。ADR-001）。 */
 public record PasswordVerification(String email, UserSummary user, boolean matched) {}

@@ -82,38 +82,22 @@ public final class SmtpTestServer implements AutoCloseable {
         }
     }
 
-    /**
-     * 受け手の作り方を始める。
-     *
-     * @return 作り方
-     */
+    /** 受け手の作り方を始める。 */
     public static Builder builder() {
         return new Builder();
     }
 
-    /**
-     * 待ち受けている番号を返す。
-     *
-     * @return 番号
-     */
+    /** 待ち受けている番号を返す。 */
     public int port() {
         return wiser.getServer().getPortAllocated();
     }
 
-    /**
-     * 受けたメールを返す。
-     *
-     * @return 受けたメール
-     */
+    /** 受けたメールを返す。 */
     public List<WiserMessage> messages() {
         return List.copyOf(wiser.getMessages());
     }
 
-    /**
-     * 受けた接続の数を返す。
-     *
-     * @return 接続の数
-     */
+    /** 受けた接続の数を返す。 */
     public int connections() {
         return connections.get();
     }
@@ -153,47 +137,27 @@ public final class SmtpTestServer implements AutoCloseable {
 
         private Builder() {}
 
-        /**
-         * 暗号化の受け付け方を決める。
-         *
-         * @param mode 受け付け方
-         * @param context 受け手の TLS の文脈（NONE のときは使わない）
-         * @return この作り方
-         */
+        /** 暗号化の受け付け方を決める。 */
         public Builder tls(Tls mode, SSLContext context) {
             this.tls = mode;
             this.sslContext = context;
             return this;
         }
 
-        /**
-         * 認証を必須にする。
-         *
-         * @param user 受け付けるユーザー名
-         * @param pass 受け付けるパスワード
-         * @return この作り方
-         */
+        /** 認証を必須にする。 */
         public Builder requireAuth(String user, String pass) {
             this.username = user;
             this.password = pass;
             return this;
         }
 
-        /**
-         * すべての宛先を拒否する。
-         *
-         * @return この作り方
-         */
+        /** すべての宛先を拒否する。 */
         public Builder rejectRecipients() {
             this.rejectRecipients = true;
             return this;
         }
 
-        /**
-         * 起動する。
-         *
-         * @return 起動した受け手
-         */
+        /** 起動する。 */
         public SmtpTestServer start() {
             return new SmtpTestServer(this);
         }

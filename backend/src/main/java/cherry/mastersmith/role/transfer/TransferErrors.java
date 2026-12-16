@@ -18,11 +18,7 @@ package cherry.mastersmith.role.transfer;
 import cherry.mastersmith.role.domain.TransferError;
 import java.util.List;
 
-/**
- * 権限の YAML の確かめの拒否（{@code ROLE_TRANSFER_INVALID}）の誤りの一覧（BR9.5、最大 {@value TransferError#MAX_ERRORS} 件）。
- *
- * @param errors 誤り（見つけた順。1 件以上 {@value TransferError#MAX_ERRORS} 件以下）
- */
+/** 権限の YAML の確かめの拒否（{@code ROLE_TRANSFER_INVALID}）の誤りの一覧（BR9.5、最大 {@value TransferError#MAX_ERRORS} 件）。 */
 public record TransferErrors(List<TransferError> errors) {
 
     /** 写して持ち、件数を確かめる。 */
@@ -33,12 +29,7 @@ public record TransferErrors(List<TransferError> errors) {
         }
     }
 
-    /**
-     * 1件だけの一覧を作る（読み込みの拒否）。
-     *
-     * @param error 誤り
-     * @return 一覧
-     */
+    /** 1件だけの一覧を作る（読み込みの拒否）。 */
     public static TransferErrors of(TransferError error) {
         return new TransferErrors(List.of(error));
     }

@@ -18,20 +18,12 @@ package cherry.mastersmith.appearance.web;
 import cherry.mastersmith.appearance.service.ResolvedAppearance;
 
 /**
- * {@code GET /api/appearance} の応答（契約 C7）。2項目だけを持ち、値は許される値の小文字の名前（BR3.1・BR3.4、NFR4.5）。
+ * {@code GET /api/appearance} の応答（契約 C7）。2項目だけを持ち、値は許される値の小文字の名前。
  * 業務処理が持つ列挙の値から写すため、設定された元の文字列は応答に届かない。
- *
- * @param brandColor ブランドカラー（{@code blue}・{@code green}・{@code purple}・{@code orange}）
- * @param fontFamily フォントファミリー（{@code sans}・{@code serif}）
  */
 public record AppearanceResponse(String brandColor, String fontFamily) {
 
-    /**
-     * 解決した値から作る。
-     *
-     * @param appearance 解決した値
-     * @return 応答
-     */
+    /** 解決した値から作る。 */
     public static AppearanceResponse from(ResolvedAppearance appearance) {
         return new AppearanceResponse(
                 appearance.brandColor().value(), appearance.fontFamily().value());

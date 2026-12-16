@@ -21,7 +21,7 @@ import java.util.Objects;
 
 /**
  * 業務データの読み取りの想定外の失敗（500。logical-components.md の L3）。行の値・JDBC の例外の文を含みうるため、メッセージも原因も
- * 持たない（BR10.2）。手がかり（SQLState・業者の番号・例外のクラスの名前）は、投げる前に業務処理の層が WARN で1行出す。
+ * 持たない。手がかり（SQLState・業者の番号・例外のクラスの名前）は、投げる前に業務処理の層が WARN で1行出す。
  *
  * <p>保存の前の参照の確かめ（⑩）の中で投げるものは、借りた接続の口の外で WARN を出すために、値を含まない手がかりだけを持つ
  * （{@link #withDiagnosis}。Intent 261029-reference-lookup-cleanup の直しの Bolt B7、U2 の NFR1.32）。手がかりは文字列にしない
@@ -45,12 +45,7 @@ public final class BusinessDataUnexpectedException extends RuntimeException {
         this.diagnosis = Objects.requireNonNull(diagnosis, "diagnosis は必須です");
     }
 
-    /**
-     * 値を含まない手がかりを持つものを作る（メッセージも原因も持たない）。
-     *
-     * @param diagnosis 手がかり（SQLState・業者のエラーの番号・元の例外のクラスの名前。無いものは null）
-     * @return 例外
-     */
+    /** 値を含まない手がかりを持つものを作る（メッセージも原因も持たない）。 */
     static BusinessDataUnexpectedException withDiagnosis(SqlDiagnosis diagnosis) {
         return new BusinessDataUnexpectedException(diagnosis);
     }

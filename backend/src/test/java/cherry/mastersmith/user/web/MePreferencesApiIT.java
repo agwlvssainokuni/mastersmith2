@@ -328,13 +328,7 @@ class MePreferencesApiIT {
         assertAuthenticationRequired(me.getPreferences(token));
     }
 
-    /**
-     * 本文に足す余分な項目の組（一括代入の表の1行）。
-     *
-     * @param name 行の名前
-     * @param withZone 5 つ目の項目（表示のタイムゾーン）も送るか
-     * @param extras 足す項目（他の利用者を受け取って作る）
-     */
+    /** 本文に足す余分な項目の組（一括代入の表の1行）。 */
     record ExtraFields(String name, boolean withZone, Function<AdminTestUsers.TestUser, Map<String, Object>> extras) {
 
         @Override
@@ -389,12 +383,7 @@ class MePreferencesApiIT {
         assertThat(me.getPreferences(token).statusCode()).isEqualTo(200);
     }
 
-    /**
-     * 監査に残らないことを確かめる保存の組（表の1行）。
-     *
-     * @param name 行の名前
-     * @param requests 送る保存の要求（アクセストークンを受け取る）
-     */
+    /** 監査に残らないことを確かめる保存の組（表の1行）。 */
     record Saves(String name, BiConsumer<MeApi, String> requests) {
 
         @Override

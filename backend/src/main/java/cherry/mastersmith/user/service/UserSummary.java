@@ -19,15 +19,6 @@ package cherry.mastersmith.user.service;
  * 利用者の要約（UserAccount の外へ渡す形。パスワードのハッシュを含まない。ADR-001、BR5.5）。
  *
  * <p>氏名と表示の設定は文字列で持つ（{@code auth} は {@code user.domain} のエンティティに依存しないため。値は小文字の文字列）。
- *
- * @param userId 利用者ID
- * @param email メールアドレス
- * @param admin 管理者か
- * @param displayName 氏名
- * @param language 言語（{@code ja}・{@code en}）
- * @param theme テーマ（{@code light}・{@code dark}・{@code system}）
- * @param fontSize 文字の大きさ（{@code sm}・{@code md}・{@code lg}）
- * @param suspended 利用停止中か（Intent 260930-user-admin の U1、BR1.3。認証の3つの入口が判定に使う）
  */
 public record UserSummary(
         long userId,

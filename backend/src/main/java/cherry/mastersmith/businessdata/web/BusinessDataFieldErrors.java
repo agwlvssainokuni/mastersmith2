@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 読み取りと書き込みの API の入力の誤りの応答（400 {@code VALIDATION_FAILED}。BR1.6・BR9.2・BR10.3）と、書き込みのカラムを示す 409（U2）。
+ * 読み取りと書き込みの API の入力の誤りの応答（400 {@code VALIDATION_FAILED}。BR1.6・BR9.2・BR10.3）と、書き込みのカラムを示す 409。
  * {@code fieldErrors} にはカラムの名前と理由（と正規表現に合わないときの DSL の文。U2）だけを載せ、入れた値を載せない。カラムに関わる誤りが無い（ページ・件数の誤り、DB の値の型の誤り）ときは {@code fieldErrors} を付けない。
  * {@code definitionChanged} は真偽値で必ず付ける。
  */
@@ -38,13 +38,7 @@ final class BusinessDataFieldErrors {
 
     private BusinessDataFieldErrors() {}
 
-    /**
-     * 入力の誤りの業務エラーを作る。
-     *
-     * @param errors カラムに関わる誤り（無ければ空）
-     * @param definitionChanged 要求の識別が今と違うか
-     * @return 業務エラー
-     */
+    /** 入力の誤りの業務エラーを作る。 */
     static BusinessException of(List<BusinessDataFieldError> errors, boolean definitionChanged) {
         Map<String, Object> properties = new LinkedHashMap<>();
         if (!errors.isEmpty()) {
@@ -57,10 +51,6 @@ final class BusinessDataFieldErrors {
     /**
      * カラムを示す業務の失敗（409 の同じ値・参照先に無い値・保存の拒否。U2）の業務エラーを作る。誤りが無ければ {@code fieldErrors} を
      * 付けない。
-     *
-     * @param type 問題の種類
-     * @param errors カラムに関わる誤り（無ければ空）
-     * @return 業務エラー
      */
     static BusinessException withFieldErrors(ProblemType type, List<BusinessDataFieldError> errors) {
         if (errors.isEmpty()) {

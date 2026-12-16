@@ -41,32 +41,17 @@ public final class HttpTestClient {
 
     private final String baseUrl;
 
-    /**
-     * 送り先の番号を指定して作る。
-     *
-     * @param port アプリの待ち受けの番号
-     */
+    /** 送り先の番号を指定して作る。 */
     public HttpTestClient(int port) {
         this.baseUrl = "http://localhost:" + port;
     }
 
-    /**
-     * 要求の組み立てを始める。
-     *
-     * @param path パス（問い合わせを含んでよい）
-     * @return 要求の組み立て
-     */
+    /** 要求の組み立てを始める。 */
     public HttpRequest.Builder request(String path) {
         return HttpRequest.newBuilder(URI.create(baseUrl + path)).timeout(Duration.ofSeconds(30));
     }
 
-    /**
-     * GET の要求を送る。
-     *
-     * @param path パス
-     * @param headers ヘッダーの名前と値の組（名前, 値, 名前, 値, ...）
-     * @return 応答
-     */
+    /** GET の要求を送る。 */
     public HttpResponse<String> get(String path, String... headers) {
         HttpRequest.Builder builder = request(path).GET();
         if (headers.length > 0) {
@@ -75,12 +60,7 @@ public final class HttpTestClient {
         return send(builder.build());
     }
 
-    /**
-     * 要求を送る。
-     *
-     * @param request 要求
-     * @return 応答（本文は文字列）
-     */
+    /** 要求を送る。 */
     public HttpResponse<String> send(HttpRequest request) {
         try {
             return client.send(request, HttpResponse.BodyHandlers.ofString());
@@ -92,22 +72,12 @@ public final class HttpTestClient {
         }
     }
 
-    /**
-     * JSON の本文を項目の対応表にする。
-     *
-     * @param response 応答
-     * @return 項目の対応表
-     */
+    /** JSON の本文を項目の対応表にする。 */
     public static Map<String, Object> json(HttpResponse<String> response) {
         return MAPPER.readValue(response.body(), new TypeReference<Map<String, Object>>() {});
     }
 
-    /**
-     * 要求の本文の JSON を作る（もとは機能ごとの API の手伝いに、同じ設定の {@code JsonMapper} を写していたもの）。
-     *
-     * @param body 本文にする値（項目の対応表など）
-     * @return JSON の文字列
-     */
+    /** 要求の本文の JSON を作る（もとは機能ごとの API の手伝いに、同じ設定の {@code JsonMapper} を写していたもの）。 */
     public static String toJson(Object body) {
         return MAPPER.writeValueAsString(body);
     }

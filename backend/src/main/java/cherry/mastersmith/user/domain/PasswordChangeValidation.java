@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * パスワードの変更の入力の検証（BR4.1、NFR9.1）。DB を使わない純粋な関数。
+ * パスワードの変更の入力の検証。DB を使わない純粋な関数。
  *
  * <ul>
  *   <li>今のパスワード: 空なら {@link FieldErrorReason#REQUIRED}。長さは入力の誤りにしない（72 バイトを超えても照合の結果だけを返す。
@@ -46,14 +46,7 @@ public final class PasswordChangeValidation {
 
     private PasswordChangeValidation() {}
 
-    /**
-     * 3つを検証する。
-     *
-     * @param currentPassword 今のパスワード（null でもよい）
-     * @param newPassword 新しいパスワード（null でもよい）
-     * @param confirmation 確かめの値（null でもよい）
-     * @return 項目ごとの誤り（誤りが無ければ空）
-     */
+    /** 3つを検証する。 */
     public static List<FieldError> validate(String currentPassword, String newPassword, String confirmation) {
         List<FieldError> errors = new ArrayList<>();
         PreferencesValidation.add(errors, CURRENT_PASSWORD, isEmpty(currentPassword) ? required() : Optional.empty());
@@ -62,12 +55,7 @@ public final class PasswordChangeValidation {
         return List.copyOf(errors);
     }
 
-    /**
-     * 新しいパスワードが作成時の規則に合うかを判定する。
-     *
-     * @param newPassword 新しいパスワード（null でもよい）
-     * @return 合わなければ理由（合えば空）
-     */
+    /** 新しいパスワードが作成時の規則に合うかを判定する。 */
     public static Optional<FieldErrorReason> checkNewPassword(String newPassword) {
         if (isEmpty(newPassword)) {
             return required();

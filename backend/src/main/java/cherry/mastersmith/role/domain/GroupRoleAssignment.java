@@ -49,42 +49,24 @@ public class GroupRoleAssignment {
     /** JPA が使う。 */
     protected GroupRoleAssignment() {}
 
-    /**
-     * 割り当ての行を作る。
-     *
-     * @param roleId ロールの ID
-     * @param groupId グループの ID
-     * @param assignedAt 割り当てた日時（注入した時計の値）
-     */
+    /** 割り当ての行を作る。 */
     public GroupRoleAssignment(long roleId, long groupId, Instant assignedAt) {
         this.roleId = roleId;
         this.groupId = groupId;
         this.assignedAt = Objects.requireNonNull(assignedAt, "assignedAt");
     }
 
-    /**
-     * ロールの ID を返す。
-     *
-     * @return ロールの ID
-     */
+    /** ロールの ID を返す。 */
     public Long getRoleId() {
         return roleId;
     }
 
-    /**
-     * グループの ID を返す。
-     *
-     * @return グループの ID
-     */
+    /** グループの ID を返す。 */
     public Long getGroupId() {
         return groupId;
     }
 
-    /**
-     * 割り当てた日時を返す。
-     *
-     * @return 日時
-     */
+    /** 割り当てた日時を返す。 */
     public Instant getAssignedAt() {
         return assignedAt;
     }

@@ -61,13 +61,7 @@ interface Results {
   values: Readonly<Record<string, string | null>>
 }
 
-/**
- * LOOKUP の保存済みの値のラベルを読む。
- *
- * @param items 読む項目（値が空でない AVAILABLE の LOOKUP の項目を定義の順に）
- * @param key 世代の鍵（変わったら古い世代を捨てて読み直す。空の文字なら読まない）
- * @param load ラベルを読む関数（テストで差し替える）
- */
+/** LOOKUP の保存済みの値のラベルを読む。 */
 export function useReferenceLabels(
   items: readonly LabelItem[],
   key: string,

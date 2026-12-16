@@ -20,7 +20,7 @@
 //   ホームへ読み込み直しなしで移るリンク「ホームへ戻る」を置く。原因は書かない（FS の G8）。
 // - 部品が作られたときだけ見出しへフォーカスを移す。ForbiddenByApi から ForbiddenByRoute へ移るときは
 //   部品が作り直されないため、移し直しは起きない（R-05）。
-// - Props も失敗の値も受け取らず、応答の値を画面に出さない（NFR3.1）。HTML の直接の埋め込みは使わない（NFR9.5）。
+// - Props も失敗の値も受け取らず、応答の値を画面に出さない。HTML の直接の埋め込みは使わない。
 import { Alert } from 'make-you-chic-ui'
 import { useEffect, useId, useRef } from 'react'
 import { Link, useLocation } from 'react-router'

@@ -24,12 +24,7 @@ import java.util.Objects;
 /** ロールの割り当ての一覧の結果（FS の 2.8 の読み取り、契約 C7 の RoleAssignments、BR6.5・BR6.11・BR12.1）。 */
 public sealed interface RoleAssignmentsResult permits RoleAssignmentsResult.Found, RoleAssignmentsResult.RoleNotFound {
 
-    /**
-     * 割り当ての一覧。
-     *
-     * @param users 利用者（利用者 ID の順。直接とグループ経由の和で、出どころを並べる）
-     * @param groups ロールを割り当てたグループ（グループの ID の順）
-     */
+    /** 割り当ての一覧。 */
     record Found(List<AssignedUser> users, List<GroupSummary> groups) implements RoleAssignmentsResult {
 
         /** 値を写して持つ。 */
@@ -42,12 +37,7 @@ public sealed interface RoleAssignmentsResult permits RoleAssignmentsResult.Foun
     /** ロールがいない（404 {@code ROLE_NOT_FOUND}。監査なし）。 */
     record RoleNotFound() implements RoleAssignmentsResult {}
 
-    /**
-     * 割り当ての一覧の利用者の1行（BR12.1。氏名・メールアドレスを取り出すのは応答の DTO の組み立ての時だけ）。
-     *
-     * @param user 利用者の要約
-     * @param sources 出どころ（直接を先に、グループはグループの ID の順）
-     */
+    /** 割り当ての一覧の利用者の1行（BR12.1。氏名・メールアドレスを取り出すのは応答の DTO の組み立ての時だけ）。 */
     record AssignedUser(UserAdminSummary user, List<RoleSource> sources) {
 
         /** 値を写して持つ。 */

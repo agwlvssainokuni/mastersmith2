@@ -21,7 +21,7 @@ import java.util.Locale;
 import org.springframework.stereotype.Component;
 
 /**
- * エラー応答の type の URL の元になるベースURLを決める（BR5.10、NFR3.8）。
+ * エラー応答の type の URL の元になるベースURLを決める。
  *
  * <p>設定のベースURL（{@code mastersmith.web.base-url}）があればそれを使い、無ければ要求のスキーム・Host・ポートから組み立てる。
  * 転送元のヘッダーは、信頼する設定を有効にしたときだけ、Spring の {@code ForwardedHeaderFilter} が要求に反映する（既定では
@@ -32,22 +32,13 @@ public class ProblemBaseUrlResolver {
 
     private final String configuredBaseUrl;
 
-    /**
-     * ベースURLの決め方を作る。
-     *
-     * @param properties Web の設定
-     */
+    /** ベースURLの決め方を作る。 */
     public ProblemBaseUrlResolver(MastersmithWebProperties properties) {
         String baseUrl = properties.baseUrl();
         this.configuredBaseUrl = baseUrl == null || baseUrl.isBlank() ? null : stripTrailingSlash(baseUrl.strip());
     }
 
-    /**
-     * ベースURL（末尾の {@code /} なし）を返す。
-     *
-     * @param request 要求
-     * @return ベースURL
-     */
+    /** ベースURL（末尾の {@code /} なし）を返す。 */
     public String resolve(HttpServletRequest request) {
         if (configuredBaseUrl != null) {
             return configuredBaseUrl;

@@ -32,7 +32,7 @@ import java.util.Objects;
  *
  * <p>作成・名前の変更・削除の書き込みは {@code group.store} の {@code GroupStore} だけが行う（違反の例外の文に行の値が入るため、
  * メソッドの呼び出しの追跡の対象の外にまとめる。{@code security-design.md} 4.1）。名前と鍵は {@link GroupName} からだけ受け取り、
- * 鍵を自分で作らない（BR1.4）。
+ * 鍵を自分で作らない。
  */
 @Entity(name = "UserGroup")
 @Table(name = "groups")
@@ -58,12 +58,7 @@ public class Group {
     /** JPA が使う。 */
     protected Group() {}
 
-    /**
-     * 新しいグループを作る（作成の日時と更新の日時は同じ値）。
-     *
-     * @param name 名前
-     * @param now 今の日時（注入した時計の値）
-     */
+    /** 新しいグループを作る（作成の日時と更新の日時は同じ値）。 */
     public Group(GroupName name, Instant now) {
         Objects.requireNonNull(name, "name");
         this.name = name.value();
@@ -72,12 +67,7 @@ public class Group {
         this.updatedAt = now;
     }
 
-    /**
-     * 名前を変える（名前・鍵・更新の日時を書き換える。メンバーの足し外しでは呼ばない）。
-     *
-     * @param newName 新しい名前
-     * @param now 今の日時（注入した時計の値）
-     */
+    /** 名前を変える（名前・鍵・更新の日時を書き換える。メンバーの足し外しでは呼ばない）。 */
     public void rename(GroupName newName, Instant now) {
         Objects.requireNonNull(newName, "newName");
         this.name = newName.value();
@@ -85,47 +75,27 @@ public class Group {
         this.updatedAt = Objects.requireNonNull(now, "now");
     }
 
-    /**
-     * グループの ID を返す。
-     *
-     * @return ID（作成の前は null）
-     */
+    /** グループの ID を返す。 */
     public Long getGroupId() {
         return groupId;
     }
 
-    /**
-     * 名前を返す。
-     *
-     * @return 名前
-     */
+    /** 名前を返す。 */
     public String getName() {
         return name;
     }
 
-    /**
-     * 大文字と小文字を区別しない比べのための鍵を返す。
-     *
-     * @return 鍵
-     */
+    /** 大文字と小文字を区別しない比べのための鍵を返す。 */
     public String getNameKey() {
         return nameKey;
     }
 
-    /**
-     * 作成の日時を返す。
-     *
-     * @return 日時
-     */
+    /** 作成の日時を返す。 */
     public Instant getCreatedAt() {
         return createdAt;
     }
 
-    /**
-     * 更新の日時を返す。
-     *
-     * @return 日時
-     */
+    /** 更新の日時を返す。 */
     public Instant getUpdatedAt() {
         return updatedAt;
     }

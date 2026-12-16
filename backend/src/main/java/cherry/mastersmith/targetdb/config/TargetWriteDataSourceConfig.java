@@ -52,12 +52,7 @@ public class TargetWriteDataSourceConfig {
     /** 対象DB の書き込みの接続のプールの名前（監視の系列 {@code pool="mastersmith-target-db-write"}）。 */
     static final String POOL_NAME = "mastersmith-target-db-write";
 
-    /**
-     * 対象DB の書き込みの接続を作る。書き込みの設定が「使える」ときだけ作り、起動時には接続しない。
-     *
-     * @param writeSettings 書き込みの設定の点検の結果
-     * @return 対象DB の書き込みの接続（HikariCP）
-     */
+    /** 対象DB の書き込みの接続を作る。書き込みの設定が「使える」ときだけ作り、起動時には接続しない。 */
     @Bean(name = TARGET_WRITE_DATA_SOURCE, defaultCandidate = false)
     @Conditional(TargetDbWriteUsableCondition.class)
     public HikariDataSource targetWriteDataSource(TargetDbWriteSettings writeSettings) {
@@ -70,12 +65,7 @@ public class TargetWriteDataSourceConfig {
         return dataSource;
     }
 
-    /**
-     * 書き込みの接続だけを扱うトランザクションの管理者を作る（BR9.2）。既定の候補にしないため、内部DB の管理者は退かない。
-     *
-     * @param dataSource 対象DB の書き込みの接続
-     * @return トランザクションの管理者
-     */
+    /** 書き込みの接続だけを扱うトランザクションの管理者を作る（BR9.2）。既定の候補にしないため、内部DB の管理者は退かない。 */
     @Bean(name = TARGET_WRITE_TRANSACTION_MANAGER, defaultCandidate = false)
     @Conditional(TargetDbWriteUsableCondition.class)
     public DataSourceTransactionManager targetWriteTransactionManager(
@@ -83,12 +73,7 @@ public class TargetWriteDataSourceConfig {
         return new DataSourceTransactionManager(dataSource);
     }
 
-    /**
-     * 書き込みのプールの設定を組み立てる。資格情報は URL に入れず、ユーザー名とパスワードの項目で渡す（NFR4.3）。
-     *
-     * @param usable 使える書き込みの設定
-     * @return プールの設定
-     */
+    /** 書き込みのプールの設定を組み立てる。資格情報は URL に入れず、ユーザー名とパスワードの項目で渡す（NFR4.3）。 */
     static HikariConfig hikariConfig(TargetDbWriteSettings.Usable usable) {
         TargetDbProperties properties = usable.read().properties();
         DatabaseProduct product = usable.product();
@@ -109,11 +94,6 @@ public class TargetWriteDataSourceConfig {
     /**
      * 種類ごとのドライバーの設定を返す。通信の待ちは、書き込みの文の上限 + 5 秒を計算で求める（既定 10 秒。U1 の基盤の設計のレビュー
      * R-01 を先に避ける）。件数は「一致した行」に固定し（{@code useAffectedRows=false}。BR8.2）、手元のファイルを送る機能を無効にする。
-     *
-     * @param product DB の種類
-     * @param connectTimeout 接続の待ちの上限
-     * @param writeTimeout 書き込みの文1回の待ちの上限
-     * @return ドライバーの設定の名前と値
      */
     static Map<String, String> driverProperties(
             DatabaseProduct product, Duration connectTimeout, Duration writeTimeout) {

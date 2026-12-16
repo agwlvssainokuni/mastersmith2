@@ -79,12 +79,7 @@ public final class GroupProblemTypes {
 
     private GroupProblemTypes() {}
 
-    /**
-     * 業務の拒否の理由に当たる問題の種類を返す（BR10.1。1つの理由に1つの code）。利用者がいないは user の定義を返す（BR10.2）。
-     *
-     * @param rejection 業務の拒否の理由
-     * @return 問題の種類
-     */
+    /** 業務の拒否の理由に当たる問題の種類を返す（BR10.1。1つの理由に1つの code）。利用者がいないは user の定義を返す（BR10.2）。 */
     public static ProblemType of(GroupRejection rejection) {
         Objects.requireNonNull(rejection, "rejection");
         return switch (rejection) {
@@ -96,11 +91,7 @@ public final class GroupProblemTypes {
         };
     }
 
-    /**
-     * GroupManagement の問題の種類をすべて返す（{@code USER_NOT_FOUND} は user の一覧が持つため含めない）。
-     *
-     * @return 問題の種類の一覧
-     */
+    /** GroupManagement の問題の種類をすべて返す（{@code USER_NOT_FOUND} は user の一覧が持つため含めない）。 */
     public static List<ProblemType> all() {
         return List.of(GROUP_NOT_FOUND, GROUP_NAME_DUPLICATE, GROUP_IN_USE, GROUP_NO_CHANGE, GROUP_BUSY);
     }

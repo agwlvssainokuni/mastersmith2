@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 表示のタイムゾーンの案内の1行のテスト（Intent 261102-timezone-ui-polish の U4、計画 Step 12、D9・D40、security-design.md 2.3）。
+// 表示のタイムゾーンの案内の1行のテスト。
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'

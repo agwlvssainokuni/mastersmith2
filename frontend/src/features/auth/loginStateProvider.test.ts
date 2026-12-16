@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// ログイン状態の提供元のテスト（BR8.7）。
+// ログイン状態の提供元のテスト。
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetApiClient } from '../../shared/api-client/apiClient'
 import { deferred } from '../../shared/testing/deferred'

@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// サイドバーの管理の区画の項目と、ユーザーメニューの項目を選ぶ（BR7.6）。ホーム・業務の区画は buildNavSections が作る
+// サイドバーの管理の区画の項目と、ユーザーメニューの項目を選ぶ。ホーム・業務の区画は buildNavSections が作る
 // （Intent 261004-role-menu の U7、計画 14節 Q5: A。サイドバーの平らな一覧 buildSidebarEntries・HOME_ENTRY は消した）。
 import type {
   FeatureRegistration,

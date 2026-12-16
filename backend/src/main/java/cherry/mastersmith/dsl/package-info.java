@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 /**
- * DSL の定義（U2）。DSL の書式（同梱の JSON Schema と書式の版）、YAML の安全な読み込みと位置の対応表、構文と意味の検証、
+ * DSL の定義。DSL の書式（同梱の JSON Schema と書式の版）、YAML の安全な読み込みと位置の対応表、構文と意味の検証、
  * 変更できないモデル、適用中のモデルの保持と提供口を受け持つ。
  *
  * <p>ほかの機能が使ってよいのは {@code service} のインターフェース（{@code DslReader}・{@code ActiveDslModelHolder}・

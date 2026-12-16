@@ -134,7 +134,7 @@ const locationArb = fc.oneof(
       }
       return { pathname: '/tables', search: `?${query.toString()}` }
     }),
-  // 業務データの詳細・作成・更新の道（Intent 261016-business-data-views の U3 の D1）
+  // 業務データの詳細・作成・更新の道
   fc
     .record({
       pathname: fc.constantFrom('/tables/row', '/tables/new', '/tables/edit'),

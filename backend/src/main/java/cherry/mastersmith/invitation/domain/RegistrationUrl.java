@@ -18,12 +18,10 @@ package cherry.mastersmith.invitation.domain;
 import java.util.Objects;
 
 /**
- * 招待の URL（BR3.4・BR3.5、NFR1.4）。使えるベース URL だけから「ベース URL ＋ {@code /register#token=} ＋ トークン」で組み立て、要求の
+ * 招待の URL。使えるベース URL だけから「ベース URL ＋ {@code /register#token=} ＋ トークン」で組み立て、要求の
  * Host ヘッダーから組み立てない。トークンは URL のフラグメントにだけ載る。
  *
  * <p>保存・応答・ログに出さず、招待メールの依頼（差し込み {@code registrationUrl}）にだけ渡す。
- *
- * @param value URL の文字列
  */
 public record RegistrationUrl(String value) {
 
@@ -35,13 +33,7 @@ public record RegistrationUrl(String value) {
         Objects.requireNonNull(value, "value");
     }
 
-    /**
-     * 招待の URL を組み立てる。
-     *
-     * @param baseUrl {@link BaseUrlRule} で確かめた使える値（末尾の {@code /} を除いた値）
-     * @param token 招待のトークン
-     * @return 招待の URL
-     */
+    /** 招待の URL を組み立てる。 */
     public static RegistrationUrl of(String baseUrl, InvitationToken token) {
         Objects.requireNonNull(baseUrl, "baseUrl");
         Objects.requireNonNull(token, "token");

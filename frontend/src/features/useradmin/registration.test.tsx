@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 利用者の管理の画面の登録と文言のテスト（frontend-components.md の 6節、NFR8.1・NFR5.6）。画面でメニューを隠すことは
+// 利用者の管理の画面の登録と文言のテスト。画面でメニューを隠すことは
 // サーバー側の判定の代わりにしない（401・403・200 は U3 のサーバー側のテストが確かめる、NFR1.1）。
 import { screen } from '@testing-library/react'
 import { Suspense, type ComponentType } from 'react'

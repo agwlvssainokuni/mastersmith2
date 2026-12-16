@@ -45,13 +45,7 @@ public class DslPreviewAnalysis {
 
     private final DslOperationMetrics metrics;
 
-    /**
-     * 作る。
-     *
-     * @param targetSchemaReader 対象DB のスキーマの読み取り（U1）
-     * @param activeDslModelProvider 適用中のモデルの提供口（U2）
-     * @param metrics 指標とログ
-     */
+    /** 作る。 */
     public DslPreviewAnalysis(
             TargetSchemaReader targetSchemaReader,
             ActiveDslModelProvider activeDslModelProvider,
@@ -61,16 +55,7 @@ public class DslPreviewAnalysis {
         this.metrics = metrics;
     }
 
-    /**
-     * プレビューの中身を求める。
-     *
-     * @param preview プレビューの参照
-     * @param placedBy 置いた管理者
-     * @param model プレビューのモデル
-     * @param language 警告の文言の表示言語
-     * @param recordCompare 照合の時間を指標とログ（{@code operation=compare}）に記録するか（プレビューの表示のときだけ true）
-     * @return プレビューの中身
-     */
+    /** プレビューの中身を求める。 */
     public PreviewView analyze(
             DslPreviewRef preview,
             DslUserRef placedBy,

@@ -36,7 +36,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 定義の API の検証の材料と、サーバーの検証の境界が同じことの単体テスト（Intent 261016-business-data-views の U2、BR14.2）。同じ DSL
+ * 定義の API の検証の材料と、サーバーの検証の境界が同じことの単体テスト。同じ DSL
  * から作った定義の項目の値をそのまま境界に使い、サーバーの検証が同じ所で分かれることを確かめる。
  */
 class ColumnDefinitionWriteItemsConsistencyTest {

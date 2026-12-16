@@ -18,14 +18,9 @@ package cherry.mastersmith.targetdb.domain;
 import java.util.Objects;
 
 /**
- * 業務データの書き込みの口が受け持つ段の失敗（Intent 261016-business-data-views の U2、security-design.md の 2節）。段・SQLState・
+ * 業務データの書き込みの口が受け持つ段の失敗。段・SQLState・
  * 業者のエラーの番号・例外のクラスの名前と、時間切れ・通信の断絶だったかだけを持ち、例外のメッセージと原因を持たない（例外の文には
  * 入力の値が入りうるため）。
- *
- * @param stage 失敗した段
- * @param diagnosis 手がかり（SQLState・業者のエラーの番号・例外のクラスの名前。例外のクラスの名前は必須）
- * @param interrupted 時間切れ・通信の断絶（{@code SQLTimeoutException}・{@code SocketTimeoutException}・57014・70100・類 08）なら
- *     true
  */
 public record TargetWriteFailure(TargetWriteStage stage, SqlDiagnosis diagnosis, boolean interrupted) {
 

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// API のエラー応答を、画面が扱いやすい形（状態コードと code）に変える（U1 の frontend-components.md、BR8.5）。
+// API のエラー応答を、画面が扱いやすい形（状態コードと code）に変える。
 // 本文が Problem Details でなければ code は持たない。通信の失敗は別の種類にする。
 // Problem Details の本文全体（problem）も渡し、呼び出し元が型を決めて追加の項目を読めるようにする
 // （DSL の管理画面の BR2.6・BR2.7）。problem は列挙されない項目として足すため、kind・status・code の形は変わらない。

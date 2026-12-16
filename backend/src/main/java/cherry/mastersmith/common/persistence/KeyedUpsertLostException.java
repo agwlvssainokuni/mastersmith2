@@ -27,11 +27,7 @@ public class KeyedUpsertLostException extends PersistenceException {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 作る。
-     *
-     * @param upsert 失敗した表の定義
-     */
+    /** 作る。 */
     public KeyedUpsertLostException(KeyedUpsert upsert) {
         super("鍵の重なりの後の更新が行に届きませんでした（" + upsert.name() + "）");
     }

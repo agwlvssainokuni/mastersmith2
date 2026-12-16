@@ -95,7 +95,7 @@ describe('BusinessDataDetailPage', () => {
     expect(list.tagName).toBe('DL')
     expect(within(list).getByText('<script>alert(1)</script>')).toBeInTheDocument()
     expect(document.querySelector('script')).toBeNull()
-    // 時点は表示のタイムゾーン（テストの固定の Asia/Tokyo）の formatInstant の書式（Intent 261102-timezone-ui-polish の U4、D1）
+    // 時点は表示のタイムゾーン（テストの固定の Asia/Tokyo）の formatInstant の書式
     expect(within(list).getByText('2026-10-18 09:30:00 +09:00')).toBeInTheDocument()
     expect(within(list).getByText('••••••')).toBeInTheDocument()
     expect(within(list).getByText('伏せた値')).toBeInTheDocument()
@@ -252,7 +252,7 @@ describe('BusinessDataDetailPage', () => {
   })
 })
 
-// Intent 261029-reference-lookup-cleanup の U3（AC3.4.3・AC3.4.5）: 参照の項目を含む定義でも詳細は今のまま
+// Intent 261029-reference-lookup-cleanup の U3: 参照の項目を含む定義でも詳細は今のまま
 describe('BusinessDataDetailPage with references', () => {
   it('shows a definition with reference columns without the readonly look or label requests', async () => {
     const { calls } = renderTablesScreen(ROUTE, (path, body) => {

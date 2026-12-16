@@ -218,7 +218,7 @@ export function useRegistration(): RegistrationController {
     }
     loggingOut.current = true
     setState((current) => ({ ...current, phase: 'loggingOut' }))
-    // ログアウトは骨組みの useLogout から行う（BR3.2）。提供元の logout は API の失敗でも画面の側の破棄を行い、例外を
+    // ログアウトは骨組みの useLogout から行う。提供元の logout は API の失敗でも画面の側の破棄を行い、例外を
     // 外へ出さない。未ログインの知らせで確かめへ移る。提供元が logout を持たず呼べなかったときは、案内に戻して押し直せる
     // ようにする（計画 D-7）。
     void logout().then((called) => {

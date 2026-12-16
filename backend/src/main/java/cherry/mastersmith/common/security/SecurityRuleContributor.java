@@ -38,7 +38,6 @@ public interface SecurityRuleContributor extends Ordered {
     /**
      * フィルターの連鎖に決まりを足す。
      *
-     * @param http フィルターの連鎖の設定
      * @throws Exception 設定に失敗したとき
      */
     void contribute(HttpSecurity http) throws Exception;

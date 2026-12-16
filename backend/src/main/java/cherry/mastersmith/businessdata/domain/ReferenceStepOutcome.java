@@ -39,11 +39,7 @@ public sealed interface ReferenceStepOutcome {
     /** 拒否が無く、書き込みへ進む。 */
     record Proceed() implements ReferenceStepOutcome {}
 
-    /**
-     * 保留した既存の検証の誤りを戻した（400 {@code VALIDATION_FAILED}。BR3.5）。
-     *
-     * @param fieldErrors カラムごとの誤り（1つ以上。値を持たない）
-     */
+    /** 保留した既存の検証の誤りを戻した（400 {@code VALIDATION_FAILED}。BR3.5）。 */
     record Invalid(List<BusinessDataFieldError> fieldErrors) implements ReferenceStepOutcome {
 
         /** 誤りが1つ以上あり、一覧を変更できないものにする。 */
@@ -52,11 +48,7 @@ public sealed interface ReferenceStepOutcome {
         }
     }
 
-    /**
-     * 参照の確かめで拒否した（409 {@code BUSINESS_REFERENCE_NOT_FOUND}。BR2.7・BR3.3・BR3.4・BR4.4）。
-     *
-     * @param fieldErrors カラムごとの誤り（{@code REFERENCE_NOT_FOUND}・{@code NOT_EDITABLE_NOT_NULL}。1つ以上）
-     */
+    /** 参照の確かめで拒否した（409 {@code BUSINESS_REFERENCE_NOT_FOUND}。BR2.7・BR3.3・BR3.4・BR4.4）。 */
     record Rejected(List<BusinessDataFieldError> fieldErrors) implements ReferenceStepOutcome {
 
         /** 誤りが1つ以上あり、一覧を変更できないものにする。 */
@@ -65,11 +57,7 @@ public sealed interface ReferenceStepOutcome {
         }
     }
 
-    /**
-     * 更新前の行が無い・2行以上（BR2.6）。
-     *
-     * @param rejection {@link WriteRejection#ROW_NOT_FOUND} か {@link WriteRejection#ROW_NOT_UNIQUE}
-     */
+    /** 更新前の行が無い・2行以上（BR2.6）。 */
     record RowMissing(WriteRejection rejection) implements ReferenceStepOutcome {
 
         /** 行が無い・2行以上の拒否だけを受け付ける。 */
@@ -81,12 +69,7 @@ public sealed interface ReferenceStepOutcome {
         }
     }
 
-    /**
-     * 対象DB の失敗（BR4.5）。
-     *
-     * @param failure メッセージを捨てた失敗の値
-     * @param stage 失敗が起きた読み取り
-     */
+    /** 対象DB の失敗（BR4.5）。 */
     record Failed(ReferenceReadFailure failure, Stage stage) implements ReferenceStepOutcome {
 
         /** 必須の値を確かめる。 */

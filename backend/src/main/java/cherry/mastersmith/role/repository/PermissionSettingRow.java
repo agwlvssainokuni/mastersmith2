@@ -20,16 +20,7 @@ import cherry.mastersmith.role.domain.PermissionTarget;
 import cherry.mastersmith.role.domain.PermissionValues;
 import java.util.Objects;
 
-/**
- * 設定の1行の射影（エンティティにしない。表に保存した空の文字列のまま持つ）。
- *
- * @param schemaName スキーマの名前
- * @param tableName テーブルの名前（スキーマの行は空の文字列）
- * @param columnName カラムの名前（スキーマ・テーブルの行は空の文字列）
- * @param main 主権限（null は設定なし）
- * @param create CREATE（同上）
- * @param delete DELETE（同上）
- */
+/** 設定の1行の射影（エンティティにしない。表に保存した空の文字列のまま持つ）。 */
 public record PermissionSettingRow(
         String schemaName, String tableName, String columnName, MainPermission main, Boolean create, Boolean delete) {
 
@@ -40,20 +31,12 @@ public record PermissionSettingRow(
         Objects.requireNonNull(columnName, "columnName");
     }
 
-    /**
-     * 対象を返す。
-     *
-     * @return 対象
-     */
+    /** 対象を返す。 */
     public PermissionTarget target() {
         return PermissionTarget.fromStored(schemaName, tableName, columnName);
     }
 
-    /**
-     * 値の組を返す。
-     *
-     * @return 値の組
-     */
+    /** 値の組を返す。 */
     public PermissionValues values() {
         return new PermissionValues(main, create, delete);
     }

@@ -18,17 +18,7 @@ package cherry.mastersmith.dsl.domain;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * 選択肢の出どころ（値）。種類ごとに使う項目が決まり、使わない項目は null か空。
- *
- * @param source 種類
- * @param items 固定の選択肢（{@code FIXED} のとき1件以上。ほかは空）
- * @param table 参照先のテーブルの物理名（{@code REFERENCE}・{@code LOOKUP} のとき。ほかは null）
- * @param valueColumn 値のカラム（{@code REFERENCE}・{@code LOOKUP} のとき。ほかは null）
- * @param labelColumn 表示のカラム（{@code REFERENCE} のとき必須。ほかは null を許す）
- * @param lookupSearch 参照ピッカーの専用の検索条件（{@code LOOKUP} のとき1件以上。ほかは空）
- * @param lookupList 参照ピッカーの専用の一覧表示（{@code LOOKUP} のとき1件以上。ほかは空）
- */
+/** 選択肢の出どころ（値）。種類ごとに使う項目が決まり、使わない項目は null か空。 */
 public record OptionSource(
         OptionSourceKind source,
         List<OptionItem> items,

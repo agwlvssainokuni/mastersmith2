@@ -36,7 +36,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 /**
- * 初期管理者の救済の条件のつなぎ方（Intent 261004-safety-carryover の FR1.6a）と、救済の出来事の形（FR1.5）の単体テスト。
+ * 初期管理者の救済の条件のつなぎ方（Intent 261004-safety-carryover の FR1.6a）と、救済の出来事の形の単体テスト。
  *
  * <p>性質ベースのテスト（jqwik）を含む。失敗時の乱数の種は失敗の報告に出るため、{@code @Property(seed = "...")} に与えて再現する
  * （{@code junit-platform.properties}）。

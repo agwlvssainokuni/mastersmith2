@@ -26,14 +26,6 @@ import java.util.List;
 /**
  * 一覧と検索の API の本文（{@code POST /api/tables/rows/search}、契約 C2 の {@code SearchRequest}）。ページの番号と件数は、整数でない値も
  * 見分けられるよう数のまま受ける。
- *
- * @param schema スキーマ名
- * @param table テーブル名
- * @param definitionId 画面が持っている定義の識別（任意）
- * @param conditions 条件（無ければ空）
- * @param sort 並べ替え（無ければ null）
- * @param page ページの番号（無ければ 1）
- * @param size 1ページの件数（無ければ 20）
  */
 public record SearchRequest(
         String schema,
@@ -44,11 +36,7 @@ public record SearchRequest(
         BigDecimal page,
         BigDecimal size) {
 
-    /**
-     * 確かめる前の本文にする。
-     *
-     * @return 本文
-     */
+    /** 確かめる前の本文にする。 */
     SearchInput toInput() {
         List<RawCondition> raw = new ArrayList<>();
         if (conditions != null) {

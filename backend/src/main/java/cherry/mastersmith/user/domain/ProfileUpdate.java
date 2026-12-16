@@ -18,13 +18,10 @@ package cherry.mastersmith.user.domain;
 import java.util.Objects;
 
 /**
- * 管理者による氏名と言語の変更の、検証を通った組（Intent 260930-user-admin の U3、BR5.1・BR5.2）。
+ * 管理者による氏名と言語の変更の、検証を通った組。
  *
  * <p>作れるのは決まりに合った値だけ（氏名は前後の空白を除いた後の値）。UserRepository の更新の口はこの型で受け、問い合わせの SpEL の中で
  * だけ値を取り出す。
- *
- * @param displayName 氏名（前後の空白を除いた値）
- * @param language 言語
  */
 public record ProfileUpdate(String displayName, Language language) {
 

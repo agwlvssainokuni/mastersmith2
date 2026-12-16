@@ -26,9 +26,6 @@ import java.util.Set;
  * 1行のカラムと、文字にした値の組（entities.md の RowValues、BR7.2・BR7.6）。値は文字か NULL で、NULL と空の文字列を見分ける。
  *
  * <p>行を {@code Map} などの汎用の型のまま層をまたいで渡さないための型。
- *
- * @param values カラムの名前と値（選んだ順。値は null を許す。変更できない）
- * @param truncatedColumns 上限の文字数で切ったカラムの名前（変更できない）
  */
 public record RowValues(Map<String, String> values, Set<String> truncatedColumns) {
 

@@ -20,13 +20,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * 参照先の行1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の ReferenceRow）。
- *
- * @param value 値のカラムの値（切らない。BR7.2・BR7.3）
- * @param label ラベル（一覧の上限で切ったもの。NULL・バイナリ・password は null。BR7.3〜BR7.5）
- * @param cells 一覧の列の値（検索のときピッカーの一覧の列の並び。null を含む。ラベルの1件読みでは空。BR5.9・BR6.3）
- */
+/** 参照先の行1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の ReferenceRow）。 */
 public record ReferenceRow(String value, String label, List<String> cells) {
 
     /** 値が必須で、セルを null の要素を許したまま変更できないものにする。 */

@@ -44,7 +44,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 /**
- * 前の版が作った内部DB（H2 のファイル）へ、接続先を変えずに起動できることの結合テスト（BR1.7・FR2.2・T6）。前の版と同じ移行
+ * 前の版が作った内部DB（H2 のファイル）へ、接続先を変えずに起動できることの結合テスト。前の版と同じ移行
  * （{@code db/migration} の V1〜V14 だけ）で作ったファイルへ、新しい部品の入ったアプリが起動し、移行の検証が通り、前の版で作った
  * 利用者でログインできる。
  */

@@ -21,10 +21,6 @@ import java.util.Objects;
 /**
  * 行の SQL の失敗（logical-components.md の L7）。理由・段階・SQLState・業者のエラーの番号・例外のクラスの名前だけを持ち、例外の
  * メッセージと原因を持たない（BR10.2。PostgreSQL の例外の文には入力の値が入るため）。
- *
- * @param reason 理由
- * @param stage 段階
- * @param diagnosis 手がかり（SQLState・業者のエラーの番号・例外のクラスの名前。例外のクラスの名前は必須）
  */
 public record RowQueryFailure(RowQueryFailureReason reason, RowQueryStage stage, SqlDiagnosis diagnosis) {
 

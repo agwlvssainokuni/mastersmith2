@@ -61,10 +61,6 @@ final class YamlTreeConverter {
     /**
      * 節の木を変換する。
      *
-     * @param root 文書の根（空の文書は null）
-     * @param aliasPositions 別名を書いた位置（文書の順）
-     * @param maxExpandedNodes 別名を展開した後の節の数の上限
-     * @return 検証用の JSON の形と位置の対応表
      * @throws YamlRejection 重複キー・展開後の節の数の上限・自分自身を含む別名・対応表のキーが単独の値でないとき
      */
     YamlDocument convert(Node root, List<YamlPosition> aliasPositions, int maxExpandedNodes) {
@@ -100,14 +96,7 @@ final class YamlTreeConverter {
             this.maxExpandedNodes = maxExpandedNodes;
         }
 
-        /**
-         * 節を変換する。
-         *
-         * @param node 節
-         * @param pointer 節の場所
-         * @param aliasAt 別名で参照した値の中なら、参照を書いた場所の位置（そうでなければ null）
-         * @return JSON の値
-         */
+        /** 節を変換する。 */
         JsonNode node(Node node, String pointer, YamlPosition aliasAt) {
             count(node, aliasAt);
             if (!onPath.add(node)) {
@@ -151,7 +140,7 @@ final class YamlTreeConverter {
                 positions.put(childPointer, keyPosition);
                 Node valueNode = tuple.getValueNode();
                 YamlPosition valueAlias = aliasOccurrence(valueNode, aliasAt);
-                // 別名で参照した値の中は、参照を書いたキーの位置で示す（BR4.2）。
+                // 別名で参照した値の中は、参照を書いたキーの位置で示す。
                 YamlPosition childAliasAt = aliasAt != null ? aliasAt : valueAlias == null ? null : keyPosition;
                 object.set(key, node(valueNode, childPointer, childAliasAt));
             }
@@ -176,8 +165,6 @@ final class YamlTreeConverter {
         /**
          * 節が別名の参照として現れたかを判定する。アンカーを持つ節の2回目以降の出現が別名の参照で、文書の順に記録した
          * 別名の位置を1つ進める。別名で参照した値の中（{@code aliasAt} がある）は、文書に書かれた別名ではないため数えない。
-         *
-         * @return 別名の参照なら、別名を書いた位置（記録が足りなければ節の位置）。そうでなければ null
          */
         private YamlPosition aliasOccurrence(Node node, YamlPosition aliasAt) {
             if (aliasAt != null || node.getAnchor() == null || definedAnchors.add(node)) {
@@ -204,12 +191,7 @@ final class YamlTreeConverter {
         }
     }
 
-    /**
-     * スカラーを、YAML が暗黙に決めた型の JSON の値にする。
-     *
-     * @param scalar スカラー
-     * @return JSON の値
-     */
+    /** スカラーを、YAML が暗黙に決めた型の JSON の値にする。 */
     static JsonNode scalar(ScalarNode scalar) {
         String value = scalar.getValue();
         Tag tag = scalar.getTag();
@@ -230,12 +212,7 @@ final class YamlTreeConverter {
         return FACTORY.stringNode(value);
     }
 
-    /**
-     * YAML 1.1 の整数の書き方（符号、{@code _} の区切り、{@code 0b}・{@code 0x}・先頭の {@code 0} の 8 進数）を読む。
-     *
-     * @param value 書かれた値
-     * @return 整数（60 進数など数にしない書き方は null）
-     */
+    /** YAML 1.1 の整数の書き方（符号、{@code _} の区切り、{@code 0b}・{@code 0x}・先頭の {@code 0} の 8 進数）を読む。 */
     static BigInteger parseInteger(String value) {
         String text = value.replace("_", "");
         if (text.contains(":")) {
@@ -262,12 +239,7 @@ final class YamlTreeConverter {
         }
     }
 
-    /**
-     * YAML 1.1 の小数の書き方を読む。
-     *
-     * @param value 書かれた値
-     * @return 小数（無限大・非数・60 進数など数にしない書き方は null）
-     */
+    /** YAML 1.1 の小数の書き方を読む。 */
     static BigDecimal parseDecimal(String value) {
         String text = value.replace("_", "");
         if (text.contains(":")

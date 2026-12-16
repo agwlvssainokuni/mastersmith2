@@ -15,9 +15,5 @@
  */
 package cherry.mastersmith.user.service;
 
-/**
- * 利用者を作ったことの知らせ。作成と同じトランザクションの中で知らせ、Authentication がロックの状態の行を作る（計画の C8）。
- *
- * @param userId 作った利用者の ID
- */
+/** 利用者を作ったことの知らせ。作成と同じトランザクションの中で知らせ、Authentication がロックの状態の行を作る（計画の C8）。 */
 public record UserCreatedEvent(long userId) {}

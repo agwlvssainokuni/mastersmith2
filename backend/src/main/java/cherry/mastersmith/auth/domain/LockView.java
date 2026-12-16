@@ -26,10 +26,6 @@ import java.util.Objects;
  *   <li>{@code lockedUntil}: {@code locked} が真のときだけ解除の予定の時刻
  *   <li>{@code resettable}: 失敗回数が 1 以上、または解除の予定の時刻がある（R-05 の守り）。行が無ければ偽
  * </ul>
- *
- * @param locked ロック中か
- * @param lockedUntil 解除の予定の時刻（ロック中でなければ null）
- * @param resettable 失敗回数を戻せるか
  */
 public record LockView(boolean locked, Instant lockedUntil, boolean resettable) {
 
@@ -46,13 +42,7 @@ public record LockView(boolean locked, Instant lockedUntil, boolean resettable) 
         }
     }
 
-    /**
-     * ロックの状態の行と今の時刻から判定する（DB を使わない純粋な関数）。
-     *
-     * @param state ロックの状態の行（無ければ null）
-     * @param now 今の時刻
-     * @return 判定の結果
-     */
+    /** ロックの状態の行と今の時刻から判定する（DB を使わない純粋な関数）。 */
     public static LockView of(LoginAttemptState state, Instant now) {
         Objects.requireNonNull(now, "now");
         if (state == null) {

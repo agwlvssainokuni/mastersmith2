@@ -62,11 +62,7 @@ public class TraceAspect extends AbstractPointcutAdvisor {
 
     private final transient CustomizableTraceInterceptor interceptor;
 
-    /**
-     * 追跡の仕組みを作る。
-     *
-     * @param properties 追跡の設定
-     */
+    /** 追跡の仕組みを作る。 */
     public TraceAspect(TraceProperties properties) {
         this.pointcut = new AspectJExpressionPointcut();
         this.pointcut.setExpression(EXPRESSION);
@@ -79,9 +75,6 @@ public class TraceAspect extends AbstractPointcutAdvisor {
      * <p>引数と戻り値を宣言の型で一律に伏せ字にする {@link MaskingTraceInterceptor}（3巡目 伏せ字）を使う。行の排他の失敗（待ちの上限切れ・
      * 行き詰まり）の例外の連なりを出さない扱い（{@link LockFailureSafeTraceInterceptor}。Intent 260930-user-admin の U3、I-D1）は、その
      * 親のクラスが受け持つ。設定の項目と既定値は変えない。
-     *
-     * @param properties 追跡の設定
-     * @return 追跡の処理
      */
     static CustomizableTraceInterceptor createInterceptor(TraceProperties properties) {
         CustomizableTraceInterceptor traceInterceptor = new MaskingTraceInterceptor();

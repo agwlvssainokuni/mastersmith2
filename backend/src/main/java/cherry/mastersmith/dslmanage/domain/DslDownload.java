@@ -17,12 +17,7 @@ package cherry.mastersmith.dslmanage.domain;
 
 import java.util.Objects;
 
-/**
- * ダウンロードする DSL（BR6.2）。本文は保存したバイト列のまま。
- *
- * @param fileName ファイル名（種類と識別の先頭12文字が分かる名前）
- * @param content 本文と参照
- */
+/** ダウンロードする DSL（BR6.2）。本文は保存したバイト列のまま。 */
 public record DslDownload(String fileName, DslContent<?> content) {
 
     /** 識別の先頭の文字数。 */
@@ -34,32 +29,17 @@ public record DslDownload(String fileName, DslContent<?> content) {
         Objects.requireNonNull(content, "content は必須です");
     }
 
-    /**
-     * プレビュー中の DSL のダウンロードを作る（ファイル名は {@code dsl-preview-<識別の先頭12文字>.yaml}）。
-     *
-     * @param content プレビューの本文と参照
-     * @return ダウンロード
-     */
+    /** プレビュー中の DSL のダウンロードを作る（ファイル名は {@code dsl-preview-<識別の先頭12文字>.yaml}）。 */
     public static DslDownload preview(DslContent<DslPreviewRef> content) {
         return new DslDownload("dsl-preview-" + prefix(content.ref().dslHash()) + ".yaml", content);
     }
 
-    /**
-     * 適用中の DSL のダウンロードを作る（ファイル名は {@code dsl-applied-<識別の先頭12文字>.yaml}。プレビュー中のものと名前で区別できる）。
-     *
-     * @param content 適用中の版の本文と参照
-     * @return ダウンロード
-     */
+    /** 適用中の DSL のダウンロードを作る（ファイル名は {@code dsl-applied-<識別の先頭12文字>.yaml}。プレビュー中のものと名前で区別できる）。 */
     public static DslDownload applied(DslContent<DslAppliedRef> content) {
         return new DslDownload("dsl-applied-" + prefix(content.ref().dslHash()) + ".yaml", content);
     }
 
-    /**
-     * 識別の先頭12文字を返す（ログ・ファイル名に使う）。
-     *
-     * @param dslHash 識別（無ければ null）
-     * @return 先頭12文字（無ければ null）
-     */
+    /** 識別の先頭12文字を返す（ログ・ファイル名に使う）。 */
     public static String prefix(String dslHash) {
         if (dslHash == null) {
             return null;

@@ -21,20 +21,13 @@ import org.springframework.core.env.Environment;
 /**
  * 内部DB の種類の判断の結果を持つ値（起動時に 1 回だけ作る）。{@code spring.datasource.url} が環境に無いときは、判断をしない（空）。
  * URL の値そのものは持たない。
- *
- * @param resolution 判断の結果（{@code spring.datasource.url} が環境に無いときは空）
  */
 public record InternalDbSettings(Optional<InternalDbUrlResolution> resolution) {
 
     /** 内部DB の接続先を読む設定の名前。 */
     public static final String URL_PROPERTY = "spring.datasource.url";
 
-    /**
-     * 環境から {@code spring.datasource.url} を 1 回読み、種類を判断する。
-     *
-     * @param environment Spring の環境
-     * @return 判断の結果を持つ値
-     */
+    /** 環境から {@code spring.datasource.url} を 1 回読み、種類を判断する。 */
     public static InternalDbSettings from(Environment environment) {
         String url = environment.getProperty(URL_PROPERTY);
         if (url == null && !environment.containsProperty(URL_PROPERTY)) {
@@ -43,11 +36,7 @@ public record InternalDbSettings(Optional<InternalDbUrlResolution> resolution) {
         return new InternalDbSettings(Optional.of(InternalDbUrlResolver.resolve(url)));
     }
 
-    /**
-     * 対応する種類と判断できたときの種類。
-     *
-     * @return 種類（判断をしていない・対応しない・空のときは空）
-     */
+    /** 対応する種類と判断できたときの種類。 */
     public Optional<InternalDbKind> kind() {
         return resolution
                 .filter(InternalDbUrlResolution.Supported.class::isInstance)

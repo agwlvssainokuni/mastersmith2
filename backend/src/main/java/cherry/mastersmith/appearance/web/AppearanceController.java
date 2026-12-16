@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
  * インスタンスの見た目の設定を返す API（{@code GET /api/appearance}、契約 C7、BR3.1）。
  *
  * <p>ログインなしで読める（{@link AppearanceSecurityContributor}）。起動時に解決した値を返すだけで、業務のエラーを返さず、要求ごとの
- * ログと監査の出来事を出さない（BR3.5）。GET 以外のメソッドは受け付けず、既存の共通の扱い（401・405）に任せる（BR3.2）。
+ * ログと監査の出来事を出さない。GET 以外のメソッドは受け付けず、既存の共通の扱い（401・405）に任せる。
  */
 @RestController
 @ApiAccess(ApiAccessLevel.PUBLIC)
@@ -36,20 +36,12 @@ public class AppearanceController {
 
     private final AppearanceService appearanceService;
 
-    /**
-     * 作る。
-     *
-     * @param appearanceService 見た目の設定
-     */
+    /** 作る。 */
     public AppearanceController(AppearanceService appearanceService) {
         this.appearanceService = appearanceService;
     }
 
-    /**
-     * 見た目の設定を返す。
-     *
-     * @return 2項目の応答（200）
-     */
+    /** 見た目の設定を返す。 */
     @GetMapping(PATH)
     public AppearanceResponse get() {
         return AppearanceResponse.from(appearanceService.current());

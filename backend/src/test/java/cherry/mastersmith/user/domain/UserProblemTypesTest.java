@@ -23,7 +23,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * UserAccount の問題の種類（BR8.2、NFR8.1）の単体テスト。
+ * UserAccount の問題の種類の単体テスト。
  *
  * <p>日英の文言・一覧（{@code UserProblemTypeCatalog}）が定義をそのまま返すこと・ほかの一覧と code・slug が重ならないことは、機能を
  * またぐ表 {@code ProblemTypeCatalogsTest}（ルートのパッケージ）が確かめる。段4で、一覧の code と状態コードの組と順の確かめ（もとの

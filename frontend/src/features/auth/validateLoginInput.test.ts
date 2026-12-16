@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 空の入力の検査のテスト（BR8.2）。
+// 空の入力の検査のテスト。
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { isValidLoginInput, validateLoginInput } from './validateLoginInput'

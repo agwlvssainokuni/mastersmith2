@@ -52,35 +52,35 @@ import cherry.mastersmith.useradmin.domain.UserAdminAuditFailure;
 import java.time.Instant;
 
 /**
- * 受け取った出来事から監査イベントを作る（BR1.1、BR1.2、BR1.5、BR2.1）。DB にも時計にも触れない純粋な関数である。
+ * 受け取った出来事から監査イベントを作る。DB にも時計にも触れない純粋な関数である。
  *
- * <p>種類から結果を決め（BR1.2）、日時は出来事の日時をそのまま使う（BR1.5）。攻撃者が決められる値（メールアドレス・
+ * <p>種類から結果を決め、日時は出来事の日時をそのまま使う。攻撃者が決められる値（メールアドレス・
  * User-Agent・要求のパス）は {@link AuditText} で切り詰める。要求のパスはアクセスの拒否のときだけ記録し、認証の出来事では
  * 空にする（{@code nfr-design/security-design.md} 1章・6章）。
  *
  * <p>U2 の出来事の利用者IDは、監査ログの記録項目に含まれないため記録しない（{@code functional-design/entities.md}）。
  * U3 の出来事のメールアドレスは、文字列化が伏せ字になるため必ず {@link AdminAccessDeniedEvent#enteredEmail()} で取る。
  *
- * <p>パスワードの変更（Intent 260925-user-management の U2）の出来事は、操作した人と対象の利用者に本人を記録する。
+ * <p>パスワードの変更の出来事は、操作した人と対象の利用者に本人を記録する。
  *
- * <p>招待と登録（Intent 260925-user-management の U3）の出来事は、招待の管理は操作した管理者と対象の招待、登録の完了は対象の招待と
+ * <p>招待と登録の出来事は、招待の管理は操作した管理者と対象の招待、登録の完了は対象の招待と
  * 作った利用者、登録の失敗は対象の招待（見つかったときだけ）と理由を記録する。メールアドレス・トークンは出来事が持たないため、記録にも
  * 入らない（U3 の BR8.1〜BR8.3・BR8.6）。
  *
- * <p>利用者の管理の操作（Intent 260930-user-admin の U3、契約 C6）の出来事は、操作した管理者と要求の利用者 ID（いない ID のまま）、
+ * <p>利用者の管理の操作の出来事は、操作した管理者と要求の利用者 ID（いない ID のまま）、
  * 成否と理由を記録する。メールアドレス（{@code enteredEmail}）は空で、氏名・検索の文字・失敗回数・トークンは出来事が持たないため、
- * 記録にも入らない（BR6.2）。
+ * 記録にも入らない。
  *
  * <p>初期管理者の作成と救済（Intent 261004-safety-carryover の FR1.5・FR1.6・FR1.6a）の出来事は、要求を持たないため接続元に
  * {@link #SYSTEM_SOURCE_IP} を入れ、操作した人は空、対象の利用者に初期管理者を記録する。救済の行は当たった条件を決まった順につないだ値
  * （{@link InitialAdminRescueCondition#code(java.util.Set)}）を {@code rejection_kind} の列に入れる。メールアドレス・パスワードは
  * 出来事が持たないため、記録にも入らない。
  *
- * <p>グループの操作（Intent 261004-role-menu の U3、契約 C10）の出来事は、操作した管理者・対象のグループ・対象の利用者（メンバーの追加と
+ * <p>グループの操作の出来事は、操作した管理者・対象のグループ・対象の利用者（メンバーの追加と
  * 外しだけ）と、決めた型から作った {@code detail} の JSON（{@link AuditDetailJson}）を記録する。メールアドレス・氏名・秘密は出来事が
  * 持たないため、記録にも入らない（BR8.4〜BR8.7）。
  *
- * <p>ロールの操作（Intent 261004-role-menu の U4、契約 C10）の出来事は、操作した管理者・対象のロール（と、割り当てでは対象の利用者・
+ * <p>ロールの操作の出来事は、操作した管理者・対象のロール（と、割り当てでは対象の利用者・
  * グループ）と、決めた型から作った {@code detail} の JSON（{@link AuditDetailJson}。上限を超える権限の変更は要約）を記録する。
  * メールアドレス・氏名・秘密は出来事が持たないため、記録にも入らない（BR11.4〜BR11.8）。
  *
@@ -89,19 +89,14 @@ import java.time.Instant;
 public final class AuditEventFactory {
 
     /**
-     * 起動時の出来事の接続元に入れる決まった値（Intent 261004-safety-carryover の FR1.6）。要求が無いため IP を持たない。
+     * 起動時の出来事の接続元に入れる決まった値。要求が無いため IP を持たない。
      * 列（{@code source_ip}、45 文字）に収まり、IP の形でないため要求の行と見分けられる。
      */
     public static final String SYSTEM_SOURCE_IP = "system";
 
     private AuditEventFactory() {}
 
-    /**
-     * U2 の認証の出来事から監査イベントを作る。
-     *
-     * @param event 認証の出来事
-     * @return 監査イベント
-     */
+    /** U2 の認証の出来事から監査イベントを作る。 */
     public static AuditEvent from(AuthenticationEvent event) {
         AuditEventType eventType = eventTypeOf(event.eventType());
         return new AuditEvent(
@@ -116,12 +111,7 @@ public final class AuditEventFactory {
                 event.traceId());
     }
 
-    /**
-     * U3 のアクセス拒否の出来事から監査イベントを作る。
-     *
-     * @param event アクセス拒否の出来事
-     * @return 監査イベント
-     */
+    /** U3 のアクセス拒否の出来事から監査イベントを作る。 */
     public static AuditEvent from(AdminAccessDeniedEvent event) {
         return new AuditEvent(
                 event.occurredAt(),
@@ -136,12 +126,9 @@ public final class AuditEventFactory {
     }
 
     /**
-     * DSL の操作の出来事から監査イベントを作る（Intent 260923-dsl-schema-loader の U4、契約 C7、BR7.1・BR7.2）。
+     * DSL の操作の出来事から監査イベントを作る。
      *
      * <p>DSL の本文と対象DB の接続先は出来事が持たないため、記録にも入らない。User-Agent は上限まで切り詰める。
-     *
-     * @param event DSL の操作の出来事
-     * @return 監査イベント
      */
     public static AuditEvent from(DslOperationEvent event) {
         AuditEventType eventType = eventTypeOf(event.type());
@@ -159,13 +146,10 @@ public final class AuditEventFactory {
     }
 
     /**
-     * パスワードの変更の出来事から監査イベントを作る（Intent 260925-user-management の U2、契約 C8、BR7.2）。
+     * パスワードの変更の出来事から監査イベントを作る。
      *
      * <p>操作した人と対象の利用者の両方に本人を記録する（契約 C8 の PASSWORD_CHANGED の項目に対象の利用者を足した差は、U2 のコード生成の
      * 記録に書く）。メールアドレス・要求のパス・対象の招待・DSL の項目は空。User-Agent は上限まで切り詰める。
-     *
-     * @param event パスワードの変更の出来事
-     * @return 監査イベント
      */
     public static AuditEvent from(PasswordChangedEvent event) {
         return AuditEvent.withTarget(
@@ -181,12 +165,7 @@ public final class AuditEventFactory {
                 null);
     }
 
-    /**
-     * 招待したことの出来事から監査イベントを作る（U3 の BR8.1）。
-     *
-     * @param event 出来事
-     * @return 監査イベント
-     */
+    /** 招待したことの出来事から監査イベントを作る（U3 の BR8.1）。 */
     public static AuditEvent from(InvitationIssuedEvent event) {
         return invitationAdmin(
                 AuditEventType.INVITATION_ISSUED,
@@ -198,12 +177,7 @@ public final class AuditEventFactory {
                 event.traceId());
     }
 
-    /**
-     * 招待を送り直したことの出来事から監査イベントを作る（U3 の BR8.1）。
-     *
-     * @param event 出来事
-     * @return 監査イベント
-     */
+    /** 招待を送り直したことの出来事から監査イベントを作る（U3 の BR8.1）。 */
     public static AuditEvent from(InvitationResentEvent event) {
         return invitationAdmin(
                 AuditEventType.INVITATION_RESENT,
@@ -215,12 +189,7 @@ public final class AuditEventFactory {
                 event.traceId());
     }
 
-    /**
-     * 招待を取り消したことの出来事から監査イベントを作る（U3 の BR8.1）。
-     *
-     * @param event 出来事
-     * @return 監査イベント
-     */
+    /** 招待を取り消したことの出来事から監査イベントを作る（U3 の BR8.1）。 */
     public static AuditEvent from(InvitationCancelledEvent event) {
         return invitationAdmin(
                 AuditEventType.INVITATION_CANCELLED,
@@ -232,12 +201,7 @@ public final class AuditEventFactory {
                 event.traceId());
     }
 
-    /**
-     * 登録を完了したことの出来事から監査イベントを作る（U3 の BR8.2。操作した人は空）。
-     *
-     * @param event 出来事
-     * @return 監査イベント
-     */
+    /** 登録を完了したことの出来事から監査イベントを作る（U3 の BR8.2。操作した人は空）。 */
     public static AuditEvent from(RegistrationCompletedEvent event) {
         return AuditEvent.withTarget(
                 event.occurredAt(),
@@ -252,12 +216,7 @@ public final class AuditEventFactory {
                 event.invitationId());
     }
 
-    /**
-     * 登録の完了の要求のリンクの拒否の出来事から監査イベントを作る（U3 の BR8.3。操作した人は空、対象の招待は見つかったときだけ）。
-     *
-     * @param event 出来事
-     * @return 監査イベント
-     */
+    /** 登録の完了の要求のリンクの拒否の出来事から監査イベントを作る（U3 の BR8.3。操作した人は空、対象の招待は見つかったときだけ）。 */
     public static AuditEvent from(RegistrationFailedEvent event) {
         return AuditEvent.withTarget(
                 event.occurredAt(),
@@ -273,13 +232,10 @@ public final class AuditEventFactory {
     }
 
     /**
-     * 利用者の管理の操作の出来事から監査イベントを作る（Intent 260930-user-admin の U3、契約 C6、BR6.1・BR6.2）。
+     * 利用者の管理の操作の出来事から監査イベントを作る。
      *
      * <p>成功も失敗も操作ごとの同じ種類で、結果は出来事が持つ。操作した人に操作した管理者、対象の利用者に要求の利用者 ID（いない ID の
      * まま）を記録する。メールアドレス・要求のパス・対象の招待・DSL の項目は空。User-Agent は上限まで切り詰める。
-     *
-     * @param event 利用者の管理の操作の出来事
-     * @return 監査イベント
      */
     public static AuditEvent from(UserAdminAuditEvent event) {
         return AuditEvent.withTarget(
@@ -301,9 +257,6 @@ public final class AuditEventFactory {
      * <p>成功も失敗も操作ごとの同じ種類で、結果は出来事が持つ。操作した人に操作した管理者、対象のグループと対象の利用者（メンバーの追加と
      * 外しだけ。いない ID のまま）を記録し、対象のロールは空。{@code detail} は決めたキーだけの JSON（グループ・利用者が無い拒否では空）。
      * メールアドレス・要求のパス・対象の招待・DSL の項目は空。User-Agent は上限まで切り詰める。
-     *
-     * @param event グループの操作の出来事
-     * @return 監査イベント
      */
     public static AuditEvent from(GroupAuditEvent event) {
         return AuditEvent.withRoleGroupTarget(
@@ -327,9 +280,6 @@ public final class AuditEventFactory {
      * <p>成功も失敗も操作ごとの同じ種類で、結果は出来事が持つ。操作した人に操作した管理者、対象のロール（いない ID のまま）・対象の
      * 利用者・対象のグループを記録する。{@code detail} は決めたキーだけの JSON（ロールが無い拒否では空、上限を超える権限の変更は要約。
      * 計画の D-11）。メールアドレス・要求のパス・対象の招待・DSL の項目は空。User-Agent は上限まで切り詰める。
-     *
-     * @param event ロールの操作の出来事
-     * @return 監査イベント
      */
     public static AuditEvent from(RoleAuditEvent event) {
         return AuditEvent.withRoleGroupTarget(
@@ -347,23 +297,13 @@ public final class AuditEventFactory {
                 AuditDetailJson.ofRole(event.detail()));
     }
 
-    /**
-     * 初期管理者の作成の出来事から監査イベントを作る（Intent 261004-safety-carryover の FR1.5・FR1.6）。
-     *
-     * @param event 出来事
-     * @return 監査イベント（条件の列は空）
-     */
+    /** 初期管理者の作成の出来事から監査イベントを作る（Intent 261004-safety-carryover の FR1.5・FR1.6）。 */
     public static AuditEvent from(InitialAdminCreatedEvent event) {
         return AuditEvent.ofStartup(
                 event.occurredAt(), AuditEventType.INITIAL_ADMIN_CREATED, SYSTEM_SOURCE_IP, event.userId(), null);
     }
 
-    /**
-     * 初期管理者の救済の出来事から監査イベントを作る（Intent 261004-safety-carryover の FR1.5・FR1.6・FR1.6a）。
-     *
-     * @param event 出来事
-     * @return 監査イベント（条件の列は当たった条件を決まった順につないだ値）
-     */
+    /** 初期管理者の救済の出来事から監査イベントを作る（Intent 261004-safety-carryover の FR1.5・FR1.6・FR1.6a）。 */
     public static AuditEvent from(InitialAdminRescuedEvent event) {
         return AuditEvent.ofStartup(
                 event.occurredAt(),
@@ -379,9 +319,6 @@ public final class AuditEventFactory {
      * <p>操作ごとの種類で、結果（成功・失敗・確定したか分からない）と理由の値は出来事が持つ。対象のスキーマ・テーブル・作業ロールは足した
      * 列に、主キーは {@code detail}（出来事が上限に収めて作ったもの）に置く。メールアドレス・対象の利用者・招待・ロール・グループ・DSL の
      * 項目は空。User-Agent は上限まで切り詰める。
-     *
-     * @param event 業務データの操作の出来事
-     * @return 監査イベント
      */
     public static AuditEvent from(BusinessDataChangedEvent event) {
         return AuditEvent.forBusinessData(
@@ -400,12 +337,7 @@ public final class AuditEventFactory {
                 event.detail());
     }
 
-    /**
-     * 業務データの操作から監査イベントの種類を決める（Intent 261016-business-data-views の U2）。
-     *
-     * @param operation 操作
-     * @return 種類
-     */
+    /** 業務データの操作から監査イベントの種類を決める（Intent 261016-business-data-views の U2）。 */
     public static AuditEventType businessDataEventTypeOf(WriteOperation operation) {
         return switch (operation) {
             case CREATE -> AuditEventType.BUSINESS_ROW_CREATED;
@@ -414,12 +346,7 @@ public final class AuditEventFactory {
         };
     }
 
-    /**
-     * 業務データの操作の結果を監査の結果に写す（Intent 261016-business-data-views の U2、NFR 設計 Q5: A）。
-     *
-     * @param result 業務データの操作の結果
-     * @return 監査の結果
-     */
+    /** 業務データの操作の結果を監査の結果に写す（Intent 261016-business-data-views の U2、NFR 設計 Q5: A）。 */
     public static AuditResult businessDataResultOf(BusinessDataAuditResult result) {
         return switch (result) {
             case SUCCESS -> AuditResult.SUCCESS;
@@ -431,9 +358,6 @@ public final class AuditEventFactory {
     /**
      * 業務データの操作の監査の理由の値を、監査の失敗の理由に写す（Intent 261016-business-data-views の U2、BR11.6。場合を尽くし、名前が
      * 同じことに頼らない）。
-     *
-     * @param reason 監査の理由の値（成功のときは null）
-     * @return 監査の失敗の理由（成功のときは null）
      */
     public static AuditFailureReason businessDataFailureReasonOf(BusinessDataAuditReason reason) {
         if (reason == null) {
@@ -486,9 +410,6 @@ public final class AuditEventFactory {
     /**
      * 利用者の管理の操作の区分を監査の種類に写す。監査イベントの組み立てに失敗したときの ERROR の項目でも、組み立てに成功したときと
      * 同じ値の形にするために使う。
-     *
-     * @param operation 操作の区分（null でもよい）
-     * @return 監査の種類（操作の区分が null のときは null）
      */
     public static AuditEventType userAdminEventTypeOf(AdminOperation operation) {
         if (operation == null) {
@@ -506,9 +427,6 @@ public final class AuditEventFactory {
     /**
      * 利用者の管理の操作の失敗の理由を監査の失敗の理由に写す。監査イベントの組み立てに失敗したときの ERROR の項目でも、組み立てに
      * 成功したときと同じ値の形にするために使う。
-     *
-     * @param failure 失敗の理由（null でもよい）
-     * @return 監査の失敗の理由（失敗の理由が null のときは null）
      */
     public static AuditFailureReason userAdminFailureReasonOf(UserAdminAuditFailure failure) {
         if (failure == null) {
@@ -527,9 +445,6 @@ public final class AuditEventFactory {
     /**
      * グループの操作の区分を監査の種類に写す。監査イベントの組み立てに失敗したときの ERROR の項目でも、組み立てに成功したときと同じ値の
      * 形にするために使う。
-     *
-     * @param operation 操作の区分（null でもよい）
-     * @return 監査の種類（操作の区分が null のときは null）
      */
     public static AuditEventType groupEventTypeOf(GroupOperation operation) {
         if (operation == null) {
@@ -544,12 +459,7 @@ public final class AuditEventFactory {
         };
     }
 
-    /**
-     * グループの操作の失敗の理由を監査の失敗の理由に写す（{@code USER_NOT_FOUND}・{@code NO_CHANGE} は既存の値。BR8.2）。
-     *
-     * @param failure 失敗の理由（null でもよい）
-     * @return 監査の失敗の理由（失敗の理由が null のときは null）
-     */
+    /** グループの操作の失敗の理由を監査の失敗の理由に写す（{@code USER_NOT_FOUND}・{@code NO_CHANGE} は既存の値。BR8.2）。 */
     public static AuditFailureReason groupFailureReasonOf(GroupAuditFailure failure) {
         if (failure == null) {
             return null;
@@ -566,9 +476,6 @@ public final class AuditEventFactory {
     /**
      * ロールの操作の区分を監査の種類に写す。監査イベントの組み立てに失敗したときの ERROR の項目でも、組み立てに成功したときと同じ値の
      * 形にするために使う。
-     *
-     * @param operation 操作の区分（null でもよい）
-     * @return 監査の種類（操作の区分が null のときは null）
      */
     public static AuditEventType roleEventTypeOf(RoleOperation operation) {
         if (operation == null) {
@@ -586,12 +493,7 @@ public final class AuditEventFactory {
         };
     }
 
-    /**
-     * ロールの操作の失敗の理由を監査の失敗の理由に写す（{@code NO_CHANGE} は既存の値。BR11.2）。
-     *
-     * @param failure 失敗の理由（null でもよい）
-     * @return 監査の失敗の理由（失敗の理由が null のときは null）
-     */
+    /** ロールの操作の失敗の理由を監査の失敗の理由に写す（{@code NO_CHANGE} は既存の値。BR11.2）。 */
     public static AuditFailureReason roleFailureReasonOf(RoleAuditFailure failure) {
         if (failure == null) {
             return null;
@@ -635,15 +537,13 @@ public final class AuditEventFactory {
     }
 
     /**
-     * 監査イベントの種類から結果を決める（BR1.2）。
+     * 監査イベントの種類から結果を決める。
      *
      * <p>パスワードの変更（{@link AuditEventType#PASSWORD_CHANGED}）と利用者の管理の操作の5つの種類、グループの操作の5つの種類
-     * （Intent 261004-role-menu の U3）とロールの操作の8つの種類（同じ Intent の U4）、業務データの操作の3つの種類（Intent
+     * とロールの操作の8つの種類（同じ Intent の U4）、業務データの操作の3つの種類（Intent
      * 261016-business-data-views の U2）は成功も失敗も同じ種類で、結果は出来事が持つため、種類からは決められない（呼び出すと想定外の
      * 誤り）。どの種類がどれに当たるかは、種類の定数の引数（{@code AuditEventType.ResultRule}）で決める。
      *
-     * @param eventType 種類
-     * @return 結果
      * @throws IllegalArgumentException 種類から結果を決められないとき
      */
     public static AuditResult resultOf(AuditEventType eventType) {

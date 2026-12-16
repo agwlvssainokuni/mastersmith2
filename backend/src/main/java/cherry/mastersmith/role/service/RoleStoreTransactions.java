@@ -44,24 +44,13 @@ public class RoleStoreTransactions {
 
     private final TransactionTemplate transaction;
 
-    /**
-     * 作る。
-     *
-     * @param store ロールの排他と書き込み
-     * @param transactionManager トランザクションの管理
-     */
+    /** 作る。 */
     public RoleStoreTransactions(RoleStore store, PlatformTransactionManager transactionManager) {
         this.store = store;
         this.transaction = new TransactionTemplate(transactionManager);
     }
 
-    /**
-     * 1つ目のトランザクションで store を使う処理を行う（排他 → 待ち合わせの口 → 業務の判定 → 書き込みと flush）。
-     *
-     * @param <T> 成功のときの値の型
-     * @param work store を受けて結果を返す処理
-     * @return 結果（{@link RoleFirstStep.Done} 以外なら巻き戻した後）
-     */
+    /** 1つ目のトランザクションで store を使う処理を行う（排他 → 待ち合わせの口 → 業務の判定 → 書き込みと flush）。 */
     public <T> RoleFirstStep<T> inFirst(Function<RoleStore, RoleFirstStep<T>> work) {
         Objects.requireNonNull(work, "work");
         return Objects.requireNonNull(
@@ -79,12 +68,6 @@ public class RoleStoreTransactions {
      * 1つ目のトランザクションで、ロールの行を排他してから処理を行う（{@link #inFirst} と同じ巻き戻しの扱い）。待ち合わせの口は排他の前と
      * 排他が取れた後に通す。行が無ければ {@code ROLE_NOT_FOUND} の拒否、上限切れは store の結果のまま返す（2巡目 段2で、
      * {@code RoleAdminService} と {@code RoleAssignmentService} が持っていた同じ形の排他の手順をここにまとめた）。
-     *
-     * @param barrier 待ち合わせの口
-     * @param operation 操作
-     * @param roleId ロールの ID（要求の値のまま）
-     * @param work store と排他したロールを受けて結果を返す処理
-     * @return 結果（{@link RoleFirstStep.Done} 以外なら巻き戻した後）
      */
     public RoleFirstStep<Void> inFirstWithLockedRole(
             RoleBarrier barrier,

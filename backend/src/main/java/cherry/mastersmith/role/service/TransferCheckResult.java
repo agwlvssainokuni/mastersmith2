@@ -30,11 +30,7 @@ public sealed interface TransferCheckResult
                 TransferCheckResult.DslNotApplied,
                 TransferCheckResult.Busy {
 
-    /**
-     * 変わる点の一覧と指紋を作った（保存しない）。
-     *
-     * @param plan 変わる点の一覧
-     */
+    /** 変わる点の一覧と指紋を作った（保存しない）。 */
     record Checked(TransferPlan plan) implements TransferCheckResult {
 
         /** 一覧が必須であることを確かめる。 */
@@ -43,11 +39,7 @@ public sealed interface TransferCheckResult
         }
     }
 
-    /**
-     * 読み込みの拒否か中身の誤り（400 {@code ROLE_TRANSFER_INVALID}）。
-     *
-     * @param errors 誤りの一覧
-     */
+    /** 読み込みの拒否か中身の誤り（400 {@code ROLE_TRANSFER_INVALID}）。 */
     record Invalid(TransferErrors errors) implements TransferCheckResult {
 
         /** 一覧が必須であることを確かめる。 */

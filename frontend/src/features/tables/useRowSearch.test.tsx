@@ -31,7 +31,7 @@ import { sampleDefinition } from './testing/sampleDefinition'
 import { tableFrame } from './testing/tableProviders'
 import { useRowSearch, type RowSearchState, type RowSearchTime } from './useRowSearch'
 
-// 変換（parseLocalDateTime）の呼び出しの回数を数える。中身は本物のまま（NFR2.1.5）
+// 変換（parseLocalDateTime）の呼び出しの回数を数える。中身は本物のまま
 vi.mock('../../shared/format/timeZone', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../shared/format/timeZone')>()
   return { ...actual, parseLocalDateTime: vi.fn(actual.parseLocalDateTime) }
@@ -177,7 +177,7 @@ describe('useRowSearch', () => {
     expect(second.latest.state?.listState?.size).toBe(50)
   })
 
-  // Intent 261102-timezone-ui-polish の U4（計画 Step 13、D23・D28、NFR2.1.5）
+  // Intent 261102-timezone-ui-polish の U4
   it('converts an instant condition once and not again on paging, sorting or resizing', async () => {
     const definition = sampleDefinition({
       searchFields: [wireSearchField('at', { operator: 'EQUALS', valueType: 'DATETIME_TZ' })],

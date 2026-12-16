@@ -25,7 +25,7 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * 起動時に1回だけ点検した、対象DB の設定の状態（functional-spec.md の 1節・3節）。使わない・不正・使える のどれかで、動いている
+ * 起動時に1回だけ点検した、対象DB の設定の状態。使わない・不正・使える のどれかで、動いている
  * 間は変わらない。
  */
 public sealed interface TargetDbSettings {
@@ -80,7 +80,7 @@ public sealed interface TargetDbSettings {
 
     /**
      * ホスト名として受け付ける形（名前・IPv4 の英数字と {@code .}・{@code -}・{@code _}、または {@code [...]} の IPv6）。JDBC の
-     * URL に別の項目（資格情報や接続の設定）を差し込まれないよう、URL で意味を持つ記号を受け付けない（NFR4.5）。
+     * URL に別の項目（資格情報や接続の設定）を差し込まれないよう、URL で意味を持つ記号を受け付けない。
      */
     Pattern HOST_PATTERN = Pattern.compile("[A-Za-z0-9._-]+|\\[[0-9A-Fa-f:.]+\\]");
 
@@ -90,11 +90,7 @@ public sealed interface TargetDbSettings {
     /** 対象DB を使わない（7つの項目がすべて空）。WARN は出さない（BR1.2）。 */
     record NotConfigured() implements TargetDbSettings {}
 
-    /**
-     * 設定に欠け・不正があるため使わない（BR1.3）。
-     *
-     * @param problemItems 問題のある項目の名前（値は含めない）
-     */
+    /** 設定に欠け・不正があるため使わない（BR1.3）。 */
     record Invalid(List<String> problemItems) implements TargetDbSettings {
 
         /** 一覧を変更できないものにする。 */
@@ -103,13 +99,7 @@ public sealed interface TargetDbSettings {
         }
     }
 
-    /**
-     * 使える。対象DB にはまだ接続していない（BR1.7）。
-     *
-     * @param product DB の種類
-     * @param port 接続先の番号
-     * @param properties 設定（文字列にするときは接続先・資格情報を伏せる）
-     */
+    /** 使える。対象DB にはまだ接続していない（BR1.7）。 */
     record Usable(DatabaseProduct product, int port, TargetDbProperties properties) implements TargetDbSettings {
 
         /** 必須の値を確かめる。 */
@@ -118,21 +108,12 @@ public sealed interface TargetDbSettings {
             Objects.requireNonNull(properties, "properties は必須です");
         }
 
-        /**
-         * 読み取るスキーマの名前を返す。
-         *
-         * @return スキーマの名前
-         */
+        /** 読み取るスキーマの名前を返す。 */
         public String schema() {
             return properties.schema();
         }
 
-        /**
-         * 目的ごとの問い合わせ1回の待ちの上限を返す。
-         *
-         * @param purpose 読み取りの目的
-         * @return 待ちの上限
-         */
+        /** 目的ごとの問い合わせ1回の待ちの上限を返す。 */
         public Duration queryTimeout(ReadPurpose purpose) {
             return switch (purpose) {
                 case GENERATE -> properties.queryTimeout().generate();
@@ -144,22 +125,15 @@ public sealed interface TargetDbSettings {
         }
 
         /**
-         * 定義の取得で参照先を読む全体の待ちの上限を返す（Intent 261029-reference-lookup-cleanup の U1、NFR3.5）。点検を通った値の
+         * 定義の取得で参照先を読む全体の待ちの上限を返す。点検を通った値の
          * ため 1 秒以上。
-         *
-         * @return 全体の待ちの上限
          */
         public Duration referenceReadTotal() {
             return properties.referenceReadTotal();
         }
     }
 
-    /**
-     * 設定を点検する（functional-spec.md の 1節）。ログは出さない（WARN は呼び出し側が1回だけ出す）。
-     *
-     * @param properties 設定
-     * @return 点検の結果
-     */
+    /** 設定を点検する（functional-spec.md の 1節）。ログは出さない（WARN は呼び出し側が1回だけ出す）。 */
     static TargetDbSettings inspect(TargetDbProperties properties) {
         List<String> connectionItems = List.of(
                 nullToEmpty(properties.type()),

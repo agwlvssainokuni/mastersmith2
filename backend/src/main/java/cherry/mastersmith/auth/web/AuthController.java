@@ -61,16 +61,7 @@ public class AuthController {
 
     private final OriginVerifier originVerifier;
 
-    /**
-     * 作る。
-     *
-     * @param loginService ログインの処理
-     * @param refreshService 更新の処理
-     * @param logoutService ログアウトの処理
-     * @param cookies リフレッシュトークンの Cookie
-     * @param clientInfoResolver 送り手の情報の取り出し
-     * @param originVerifier Origin の確認
-     */
+    /** 作る。 */
     public AuthController(
             LoginService loginService,
             TokenRefreshService refreshService,
@@ -86,14 +77,7 @@ public class AuthController {
         this.originVerifier = originVerifier;
     }
 
-    /**
-     * ログインする。
-     *
-     * @param body メールアドレスとパスワード
-     * @param request 要求
-     * @param response 応答（Cookie を付ける）
-     * @return アクセストークンと利用者
-     */
+    /** ログインする。 */
     @PostMapping(
             path = "/login",
             consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -106,13 +90,7 @@ public class AuthController {
         return TokenResponse.from(tokens);
     }
 
-    /**
-     * Cookie のリフレッシュトークンで更新する。失敗のときは、例外を起こす前に Cookie を消す指示を応答に入れる。
-     *
-     * @param request 要求
-     * @param response 応答（Cookie を付ける・消す）
-     * @return 新しいアクセストークンと利用者
-     */
+    /** Cookie のリフレッシュトークンで更新する。失敗のときは、例外を起こす前に Cookie を消す指示を応答に入れる。 */
     @PostMapping(path = "/session/refresh", produces = MediaType.APPLICATION_JSON_VALUE)
     public TokenResponse refresh(HttpServletRequest request, HttpServletResponse response) {
         originVerifier.verify(request);
@@ -127,13 +105,7 @@ public class AuthController {
         return TokenResponse.from(tokens);
     }
 
-    /**
-     * ログアウトする（アクセストークンは失効させない。BR4.6）。
-     *
-     * @param request 要求
-     * @param response 応答（Cookie を消す）
-     * @return 204（内容なし）
-     */
+    /** ログアウトする（アクセストークンは失効させない。BR4.6）。 */
     @PostMapping("/session/logout")
     public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response) {
         originVerifier.verify(request);

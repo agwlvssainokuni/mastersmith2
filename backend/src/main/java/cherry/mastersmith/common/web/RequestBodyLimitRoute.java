@@ -25,11 +25,6 @@ import java.util.Objects;
  *
  * <p>各機能が Bean として置き、{@code SecurityConfig} が集めて本文の上限の仕組みに渡す。共通の部品（{@code common.web}）は、
  * どの機能の道かを知らない。パスはコンテキストパスを除いたアプリの中のパスで、完全に一致したときだけ当たる。
- *
- * @param method HTTP メソッド（大文字）
- * @param path アプリの中のパス（例 {@code /api/admin/dsl/preview}）
- * @param maxBytes 本文の大きさの上限（バイト、1 以上）
- * @param problemType 上限を超えたときの問題の種類（状態コードは 413）
  */
 public record RequestBodyLimitRoute(String method, String path, long maxBytes, ProblemType problemType) {
 
@@ -46,12 +41,7 @@ public record RequestBodyLimitRoute(String method, String path, long maxBytes, P
         }
     }
 
-    /**
-     * 要求がこの道に当たるかを返す。
-     *
-     * @param request 要求
-     * @return 当たれば true
-     */
+    /** 要求がこの道に当たるかを返す。 */
     public boolean matches(HttpServletRequest request) {
         return method.equals(request.getMethod()) && path.equals(RequestSizeLimitFilter.relativePath(request));
     }

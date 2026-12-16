@@ -22,10 +22,6 @@ package cherry.mastersmith.common.security;
  */
 public interface ApiDefaultAccess {
 
-    /**
-     * {@code /api/**} にログインを求めるか。
-     *
-     * @return ログイン必須なら true
-     */
+    /** {@code /api/**} にログインを求めるか。 */
     boolean requireAuthentication();
 }

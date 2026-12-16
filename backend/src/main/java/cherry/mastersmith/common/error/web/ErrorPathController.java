@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Spring MVC の外（サーブレットコンテナやフィルター）で起きたエラーの応答（{@code /error}）を、共通のエラー応答の形にする（BR5.1）。
+ * Spring MVC の外（サーブレットコンテナやフィルター）で起きたエラーの応答（{@code /error}）を、共通のエラー応答の形にする。
  *
  * <p>Spring Boot の既定のエラー応答（BasicErrorController）の代わりに使う。状態コードに対応する問題の種類を当て、対応の無いものは
  * 500 / {@code INTERNAL_ERROR} にする。例外のメッセージとスタックトレースは応答に載せない。
@@ -45,21 +45,12 @@ public class ErrorPathController implements ErrorController {
 
     private final ErrorResponseFactory factory;
 
-    /**
-     * エラーの応答を作る。
-     *
-     * @param factory ErrorResponse の組み立て
-     */
+    /** エラーの応答を作る。 */
     public ErrorPathController(ErrorResponseFactory factory) {
         this.factory = factory;
     }
 
-    /**
-     * 読み取りのメソッド（GET・HEAD・OPTIONS）の要求のエラーの応答を返す。
-     *
-     * @param request エラーの転送（ERROR の dispatch）の要求
-     * @return エラー応答
-     */
+    /** 読み取りのメソッド（GET・HEAD・OPTIONS）の要求のエラーの応答を返す。 */
     @RequestMapping(
             path = "${server.error.path:/error}",
             method = {RequestMethod.GET, RequestMethod.HEAD, RequestMethod.OPTIONS})
@@ -70,9 +61,6 @@ public class ErrorPathController implements ErrorController {
     /**
      * 更新のメソッド（POST・PUT・PATCH・DELETE）の要求のエラーの応答を返す。エラーの転送は元の要求のメソッドのまま届くため、
      * 読み取りのメソッドと分けて受ける（どちらも状態は変えず、エラー応答を返すだけ）。
-     *
-     * @param request エラーの転送（ERROR の dispatch）の要求
-     * @return エラー応答
      */
     @RequestMapping(
             path = "${server.error.path:/error}",
@@ -102,12 +90,7 @@ public class ErrorPathController implements ErrorController {
                 .body(factory.create(request, type, null));
     }
 
-    /**
-     * 状態コードに対応する問題の種類を返す。
-     *
-     * @param status 状態コード
-     * @return 問題の種類
-     */
+    /** 状態コードに対応する問題の種類を返す。 */
     static ProblemType toProblemType(int status) {
         return switch (status) {
             case 400 -> CommonProblemTypes.MALFORMED_REQUEST;

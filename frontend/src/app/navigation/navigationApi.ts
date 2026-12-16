@@ -128,11 +128,7 @@ function parseNode(value: unknown): NavNode | undefined {
   }
 }
 
-/**
- * 業務のメニューの応答を写す。形が違えば undefined。
- *
- * @param body 応答の本文
- */
+/** 業務のメニューの応答を写す。形が違えば undefined。 */
 export function parseNavigation(body: unknown): NavigationResponse | undefined {
   if (!isObject(body)) {
     return undefined

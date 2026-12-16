@@ -18,8 +18,5 @@ package cherry.mastersmith.businessdata.domain;
 /**
  * 画面が要求で送った定義の識別（確かめる前。契約 C2 の {@code definitionId}）。今の識別（{@link DefinitionId}）と比べるだけに使い、形を
  * 確かめない（形の正しくない値も「今と違う」として扱い、判定の順を変えない。BR1.1・BR9.1）。
- *
- * @param dslHash DSL の識別（無ければ null）
- * @param workRoleId 作業ロールの ID（無ければ null）
  */
 public record RequestedDefinitionId(String dslHash, Long workRoleId) {}

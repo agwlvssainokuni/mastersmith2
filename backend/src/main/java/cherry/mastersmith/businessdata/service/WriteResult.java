@@ -28,12 +28,7 @@ import java.util.Objects;
  */
 public sealed interface WriteResult {
 
-    /**
-     * 1行を作った。
-     *
-     * @param definitionId 今の定義の識別
-     * @param key 作った行の主キー（DETAIL が許されるときだけ。無ければ空）
-     */
+    /** 1行を作った。 */
     record Created(DefinitionId definitionId, RowValues key) implements WriteResult {
 
         /** 必須の値を確かめる。 */
@@ -43,11 +38,7 @@ public sealed interface WriteResult {
         }
     }
 
-    /**
-     * 1行を更新した・削除した。
-     *
-     * @param definitionId 今の定義の識別
-     */
+    /** 1行を更新した・削除した。 */
     record Written(DefinitionId definitionId) implements WriteResult {
 
         /** 必須の値を確かめる。 */
@@ -56,12 +47,7 @@ public sealed interface WriteResult {
         }
     }
 
-    /**
-     * 拒否した（判定の順の ②〜⑩）。
-     *
-     * @param rejection 拒否
-     * @param fieldErrors カラムに関わる誤り（400 と、カラムを示す 409 だけ。ほかは空。値は持たない）
-     */
+    /** 拒否した（判定の順の ②〜⑩）。 */
     record Rejected(WriteRejection rejection, List<BusinessDataFieldError> fieldErrors) implements WriteResult {
 
         /** 拒否が必須で、一覧を変更できないものにする。 */
@@ -70,12 +56,7 @@ public sealed interface WriteResult {
             fieldErrors = List.copyOf(fieldErrors);
         }
 
-        /**
-         * 誤りの無い拒否を作る。
-         *
-         * @param rejection 拒否
-         * @return 拒否
-         */
+        /** 誤りの無い拒否を作る。 */
         public static Rejected of(WriteRejection rejection) {
             return new Rejected(rejection, List.of());
         }

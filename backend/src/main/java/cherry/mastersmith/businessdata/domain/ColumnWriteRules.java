@@ -29,26 +29,6 @@ import java.util.Objects;
  *
  * <p>型に合わない検証は持たない（BR3.6 の表。{@code minLength}・{@code maxLength}・{@code pattern} は STRING だけ、{@code min}・
  * {@code max} は数の型だけ、{@code precision}・{@code scale} は DECIMAL だけ、{@code fractionDigits} は日時・時刻の型だけ）。
- *
- * @param column カラムの名前
- * @param valueType 受け渡しの型
- * @param dbTypeName DSL の型の名前
- * @param formPart フォーム部品（{@code lookup} は {@code text}）
- * @param nullable NULL を許すなら true（DSL の {@code dbType.nullable}）
- * @param required 必須なら true（DSL の {@code required}）
- * @param requiredOrigin 必須の出どころ（必須でなければ null。定義の API には出さない）
- * @param minLength 文字数の下限（コードポイント。無ければ null）
- * @param maxLength 文字数の上限（コードポイント。DSL・DB の長さと 10,000 字の小さい方。STRING 以外は null）
- * @param precision 全体の桁（DECIMAL だけ。無ければ null）
- * @param scale 小数の桁（DECIMAL だけ。無ければ null）
- * @param fractionDigits 秒の端数の桁の上限（日時・時刻の型だけ。無ければ null）
- * @param min 値の下限（数の型だけ。10進の文字。無ければ null）
- * @param max 値の上限（数の型だけ。10進の文字。無ければ null）
- * @param pattern 正規表現（STRING だけ。式は応答に出さない。無ければ null）
- * @param patternMessage 正規表現に合わないときの DSL の文（無ければ null）
- * @param unique DSL で unique なら true（定義の API には出さない）
- * @param choices 固定の選択肢（select・radio の FIXED だけ。ほかは空）
- * @param masked フォーム部品が password なら true
  */
 public record ColumnWriteRules(
         String column,

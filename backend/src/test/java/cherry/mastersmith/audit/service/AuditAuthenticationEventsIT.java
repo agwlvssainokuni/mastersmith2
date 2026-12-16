@@ -47,7 +47,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 認証の出来事から監査イベントまでの結合テスト（FR9.1、FR9.2、BR1.1〜BR1.3、BR1.5、BR1.6、NFR1.3、NFR9.1）。監査の記録をアプリの
- * ログで代用していないこと（BR3.2、NFR9.2）も確かめる（2巡目 段1で、もとの {@code AuditNotInAppLogIT} の確かめを
+ * ログで代用していないことも確かめる（2巡目 段1で、もとの {@code AuditNotInAppLogIT} の確かめを
  * {@link #eventsAreOnlyInTheTable(CapturedOutput)} にまとめて移した。文脈の違いは出力の取り込みだけだった）。
  *
  * <p>2巡目 段3（テストの見直し）で、成功のログインの監査の追記が要求と同じスレッドで1回の INSERT だけであることの確かめ
@@ -228,7 +228,7 @@ class AuditAuthenticationEventsIT {
     }
 
     /**
-     * 監査の記録は表だけにあり、アプリのログに出さない（BR3.2、NFR9.2）。もとの {@code AuditNotInAppLogIT} の3つ（成功のログイン・
+     * 監査の記録は表だけにあり、アプリのログに出さない。もとの {@code AuditNotInAppLogIT} の3つ（成功のログイン・
      * 失敗のログインとログアウト・表の行の順）を、1つの流れにまとめた。
      */
     @Test

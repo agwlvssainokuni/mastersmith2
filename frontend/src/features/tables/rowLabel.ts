@@ -21,7 +21,7 @@
 //   そのため、行のリンクの見える文字（最初の部分）は、行のラベル（部分を半角の空白でつないだもの）に必ず含まれる
 //   （WCAG 2.5.3。axe-core 4.14 の label-content-name-mismatch）。DOM の文字は切らず、省略は CSS だけで行う（D17）。
 // - rowLabelColumns が空のとき（DETAIL が許されない）、または最初のカラムが一覧の列に無いときは、行のリンクを出さない。
-// - 時点を表す型の部分は、表示のタイムゾーンの状態を引数で受けて formatCell に渡す（Intent 261102-timezone-ui-polish の U4、D6）。
+// - 時点を表す型の部分は、表示のタイムゾーンの状態を引数で受けて formatCell に渡す。
 import type { ColumnDefinition, RowValues, TableDefinition } from './businessDataTypes'
 import { formatCell, type CellTimeZone, type ValueTexts } from './valueFormat'
 
@@ -37,14 +37,7 @@ function findColumn(definition: TableDefinition, column: string): ColumnDefiniti
   )
 }
 
-/**
- * 行のラベルの部分（rowLabelColumns の順に、書式の後の見えている文字）。
- *
- * @param definition テーブルの定義
- * @param values 行の値
- * @param texts 決まった文
- * @param timeZone 表示のタイムゾーンの状態（時点を表す型の部分の書式に使う）
- */
+/** 行のラベルの部分（rowLabelColumns の順に、書式の後の見えている文字）。 */
 export function rowLabelParts(
   definition: TableDefinition,
   values: RowValues,
@@ -63,32 +56,17 @@ export function rowLabelParts(
   })
 }
 
-/**
- * 行のラベル（部分を半角の空白でつなぐ。部分が無ければ「（空）」）。
- *
- * @param parts rowLabelParts の結果
- * @param texts 決まった文
- */
+/** 行のラベル（部分を半角の空白でつなぐ。部分が無ければ「（空）」）。 */
 export function rowLabelText(parts: readonly string[], texts: ValueTexts): string {
   return parts.length === 0 ? texts.empty : parts.join(' ')
 }
 
-/**
- * 行のリンクの見える文字（最初の部分。行のラベルに必ず含まれる）。
- *
- * @param parts rowLabelParts の結果
- * @param texts 決まった文
- */
+/** 行のリンクの見える文字（最初の部分。行のラベルに必ず含まれる）。 */
 export function rowLinkText(parts: readonly string[], texts: ValueTexts): string {
   return parts[0] ?? texts.empty
 }
 
-/**
- * 行のリンクを置くカラム。DETAIL が許され、rowLabelColumns の最初のカラムが一覧の列にあるときだけ、その名前を返す。
- *
- * @param definition テーブルの定義
- * @returns カラムの名前（リンクを出さないときは null）
- */
+/** 行のリンクを置くカラム。DETAIL が許され、rowLabelColumns の最初のカラムが一覧の列にあるときだけ、その名前を返す。 */
 export function rowLinkColumn(definition: TableDefinition): string | null {
   const first = definition.rowLabelColumns[0]
   if (first === undefined || !definition.operations.includes('DETAIL')) {

@@ -75,13 +75,7 @@ public final class StallingRelay implements AutoCloseable {
         Thread.ofVirtual().name("stalling-relay").start(this::acceptForever);
     }
 
-    /**
-     * 手元（ループバック）の空いた番号で待ち受けを始める。
-     *
-     * @param targetHost 本物の対象DB のホスト
-     * @param targetPort 本物の対象DB の番号
-     * @return 中継
-     */
+    /** 手元（ループバック）の空いた番号で待ち受けを始める。 */
     public static StallingRelay start(String targetHost, int targetPort) {
         try {
             return new StallingRelay(new ServerSocket(0, 50, InetAddress.getLoopbackAddress()), targetHost, targetPort);
@@ -90,11 +84,7 @@ public final class StallingRelay implements AutoCloseable {
         }
     }
 
-    /**
-     * 待ち受けの番号を返す。
-     *
-     * @return 番号
-     */
+    /** 待ち受けの番号を返す。 */
     public int port() {
         return server.getLocalPort();
     }
@@ -108,20 +98,13 @@ public final class StallingRelay implements AutoCloseable {
     /**
      * 大きなまとまり（{@value #LARGE_CHUNK} バイト以上）を {@code pass} 個通した次の大きなまとまりで、流れを止める合図を置く。通信が
      * 暗号化されていて目印の文字が見えない DB（MySQL・MariaDB の既定の TLS）で使う。
-     *
-     * @param pass 先に通す大きなまとまりの数（止めたい文の前の {@code SET sql_select_limit} などの分。数は DB とドライバーの版で
-     *     決まる）
      */
     public void armAfterLargeChunks(int pass) {
         largeChunksSinceArm.set(0);
         largeChunksToPass.set(pass);
     }
 
-    /**
-     * 次に目印を含むまとまりが届いたら流れを止める合図を置く（平文の通信の DB で使う）。
-     *
-     * @param text 目印（ASCII）
-     */
+    /** 次に目印を含むまとまりが届いたら流れを止める合図を置く（平文の通信の DB で使う）。 */
     public void arm(String text) {
         largeChunksSinceArm.set(0);
         marker.set(text.getBytes(StandardCharsets.US_ASCII));
@@ -131,8 +114,6 @@ public final class StallingRelay implements AutoCloseable {
      * 目印を含むまとまりを通し、その次に送り手から届いたまとまり（大きさを問わない）で流れを止める合図を置く（Intent
      * 261016-business-data-views の U2）。文の文字を送らない文（PostgreSQL のドライバーが名前つきで準備した {@code COMMIT} など）を、
      * 前の文の目印で止めるときに使う。
-     *
-     * @param text 目印（ASCII）
      */
     public void armAfter(String text) {
         largeChunksSinceArm.set(0);
@@ -140,20 +121,12 @@ public final class StallingRelay implements AutoCloseable {
         markerBeforeStall.set(text.getBytes(StandardCharsets.US_ASCII));
     }
 
-    /**
-     * 止めた位置の診断を返す（合図の後の大きなまとまりの何番目で、何バイトだったか。止めた文の段を確かめるとき、表明の説明に入れる）。
-     *
-     * @return 診断（止めていなければ空の一覧の文字）
-     */
+    /** 止めた位置の診断を返す（合図の後の大きなまとまりの何番目で、何バイトだったか。止めた文の段を確かめるとき、表明の説明に入れる）。 */
     public String stallReport() {
         return "stalled=" + stallReports;
     }
 
-    /**
-     * 止めた接続の数を返す。
-     *
-     * @return 数
-     */
+    /** 止めた接続の数を返す。 */
     public int stalledCount() {
         return stalled.size();
     }

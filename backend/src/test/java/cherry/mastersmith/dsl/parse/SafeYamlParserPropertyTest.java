@@ -31,7 +31,7 @@ import net.jqwik.api.constraints.Size;
 import net.jqwik.api.constraints.StringLength;
 
 /**
- * YAML の読み込みの性質ベースのテスト（NFR5.1）。任意の入力でも、想定外の例外が漏れず、読めた結果か誤り1件が返る。
+ * YAML の読み込みの性質ベースのテスト。任意の入力でも、想定外の例外が漏れず、読めた結果か誤り1件が返る。
  * 失敗したときの乱数の種は jqwik の報告に出る（{@code @Property(seed = "...")} に与えて再現する）。
  */
 class SafeYamlParserPropertyTest {

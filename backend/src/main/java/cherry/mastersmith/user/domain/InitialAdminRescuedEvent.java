@@ -26,11 +26,7 @@ import java.util.Set;
  *
  * <p>UserAccount の救済の操作が、停止を解く・印を付ける・パスワードを置き換えた同じトランザクションの中で出す。auth の受け手が同じ
  * トランザクションで失敗回数とリフレッシュトークンを扱い、AuditLog が確定の後に受けて監査イベントを1件追記する。
- * メールアドレス・パスワード・パスワードのハッシュを持たない（FR1.5・NFR1）。
- *
- * @param userId 救済した利用者 ID
- * @param conditions 当たった条件の集まり（空でない。宣言の順の変えられない写しで持つ）
- * @param occurredAt 出来事が起きた日時（注入できる時計の値）
+ * メールアドレス・パスワード・パスワードのハッシュを持たない。
  */
 public record InitialAdminRescuedEvent(long userId, Set<InitialAdminRescueCondition> conditions, Instant occurredAt) {
 

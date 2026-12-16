@@ -28,7 +28,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 変換の費用の測り（NFR2.1.3・NFR2.1.4）。コンテナ・ネットワーク・モックの {@code ResultSet} を含めず、{@link TemporalCells} だけで、
+ * 変換の費用の測り。コンテナ・ネットワーク・モックの {@code ResultSet} を含めず、{@link TemporalCells} だけで、
  * 固定の1万個のセルを整形・読み取りする。暖機の後に5回測り、中央値で合計 500 ミリ秒・平均 0.05 ミリ秒以内を判定する。
  */
 class TemporalCellCostTest {

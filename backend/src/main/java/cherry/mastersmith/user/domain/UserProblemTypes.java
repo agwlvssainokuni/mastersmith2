@@ -41,7 +41,7 @@ public final class UserProblemTypes {
      * 操作・変更の対象の利用者がいない（404）。利用者の管理（useradmin）とグループのメンバーの追加（group）が使う。
      *
      * <p>Intent 260930-user-admin で {@code useradmin.domain} に置いた定義を、Intent 261004-role-menu の U3 で code・状態コード・文言を
-     * 変えずにここへ移した（U3 の BR10.2）。ほかの機能が {@code useradmin} に依存せずに同じ code を使えるようにするため。説明文に対象の
+     * 変えずにここへ移した。ほかの機能が {@code useradmin} に依存せずに同じ code を使えるようにするため。説明文に対象の
      * 利用者のメールアドレス・氏名・ID を載せない。
      */
     public static final ProblemType USER_NOT_FOUND = new ProblemType(
@@ -53,11 +53,7 @@ public final class UserProblemTypes {
 
     private UserProblemTypes() {}
 
-    /**
-     * UserAccount の問題の種類をすべて返す。
-     *
-     * @return 問題の種類の一覧
-     */
+    /** UserAccount の問題の種類をすべて返す。 */
     public static List<ProblemType> all() {
         return List.of(PASSWORD_CURRENT_MISMATCH, USER_NOT_FOUND);
     }

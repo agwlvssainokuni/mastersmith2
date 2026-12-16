@@ -16,7 +16,7 @@
 //
 // 使えないリンクの表示（functional-spec.md の W11、Q4 B、AC3.2.2・AC3.2.11、NFR3、CR6.5）。理由によらず同じ文と導線で、
 // トークン・メールアドレス・有効期限の長さを含めない。「ログインの画面へ」は移動の操作のため、ボタンの見た目にしないリンク。
-// 外部の URL を置かない（NFR1.4）。
+// 外部の URL を置かない。
 import { Alert } from 'make-you-chic-ui'
 import { Link } from 'react-router'
 import { useMessages } from '../../app/i18n/I18nProvider'

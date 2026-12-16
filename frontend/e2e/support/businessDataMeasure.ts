@@ -156,15 +156,7 @@ export interface PaintRecord extends MeasureRecord {
   paint: { runs: number[]; median: number | null; max: number | null; first: number | null }
 }
 
-/**
- * 5 回の値から記録を作る（判定は判定の値の中央値。「塗りまで」は参考として並べるだけ）。
- *
- * @param id 判定の名前（記録の名前）
- * @param runs 測った値
- * @param targetMs 目標
- * @param expectedRuns 測るはずだった回数
- * @param note 測れなかった回の知らせ
- */
+/** 5 回の値から記録を作る（判定は判定の値の中央値。「塗りまで」は参考として並べるだけ）。 */
 export function summarizePaintRuns(
   id: string,
   runs: readonly PaintRun[],

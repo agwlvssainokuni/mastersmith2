@@ -15,10 +15,5 @@
  */
 package cherry.mastersmith.businessdata.web;
 
-/**
- * 並べ替えのカラムと向き（契約 C2 の {@code SortKey}）。要求と応答の両方に使う。
- *
- * @param column カラムの名前
- * @param direction 向き（{@code ASC}・{@code DESC}）
- */
+/** 並べ替えのカラムと向き（契約 C2 の {@code SortKey}）。要求と応答の両方に使う。 */
 public record SortKeyBody(String column, String direction) {}

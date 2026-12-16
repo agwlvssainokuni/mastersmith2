@@ -24,10 +24,10 @@ import org.springframework.stereotype.Component;
  * U3 がフィルターの連鎖に足す決まり（order 210。計画の C1）。
  *
  * <ul>
- *   <li>{@code /api/admin} と {@code /api/admin/**} を管理者のみにする（BR1.1、BR1.6）
+ *   <li>{@code /api/admin} と {@code /api/admin/**} を管理者のみにする
  *   <li>401 の入口の処理を、Bearer の検証の失敗と未認証の両方について U3 のものに置き換える（U2 の order 110 の設定を、後から
  *       当たるこの設定で置き換える。計画の D2）
- *   <li>403 のアクセス拒否の処理を U3 のものにする（BR3.6）
+ *   <li>403 のアクセス拒否の処理を U3 のものにする
  * </ul>
  *
  * <p>ヘッダー・セッション・CSRF の設定は変えない（U1 だけが決める）。
@@ -42,12 +42,7 @@ public class AdminSecurityContributor implements SecurityRuleContributor {
 
     private final AdminAccessDeniedHandler accessDeniedHandler;
 
-    /**
-     * 作る。
-     *
-     * @param authenticationEntryPoint 401 の入口の処理
-     * @param accessDeniedHandler 403 のアクセス拒否の処理
-     */
+    /** 作る。 */
     public AdminSecurityContributor(
             AdminAuthenticationEntryPoint authenticationEntryPoint, AdminAccessDeniedHandler accessDeniedHandler) {
         this.authenticationEntryPoint = authenticationEntryPoint;

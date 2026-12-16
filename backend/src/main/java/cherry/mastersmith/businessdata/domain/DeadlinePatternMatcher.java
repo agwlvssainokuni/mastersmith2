@@ -60,11 +60,7 @@ public final class DeadlinePatternMatcher {
         }
     };
 
-    /**
-     * 作る。
-     *
-     * @param clock 締め切りを決める時計（テストでは進め方を決めた時計を渡す）
-     */
+    /** 作る。 */
     public DeadlinePatternMatcher(Clock clock) {
         this.clock = Objects.requireNonNull(clock, "clock は必須です");
     }
@@ -90,34 +86,18 @@ public final class DeadlinePatternMatcher {
             this.remainingMillis = remainingMillis;
         }
 
-        /**
-         * 残りの ms を返す。
-         *
-         * @return 残り（0 以下なら使い切った）
-         */
+        /** 残りの ms を返す。 */
         public long remainingMillis() {
             return remainingMillis;
         }
     }
 
-    /**
-     * 1要求の照合の時間の合計を作る。
-     *
-     * @return 合計の残り
-     */
+    /** 1要求の照合の時間の合計を作る。 */
     public Budget budget() {
         return new Budget(TOTAL_MILLIS);
     }
 
-    /**
-     * 値の全体が式に合うかを、締め切りつきで確かめる。
-     *
-     * @param dslHash 式を取っておく DSL の識別
-     * @param regex DSL の式
-     * @param value 値（null でない）
-     * @param budget 1要求の合計の残り
-     * @return 結果
-     */
+    /** 値の全体が式に合うかを、締め切りつきで確かめる。 */
     public MatchResult match(String dslHash, String regex, String value, Budget budget) {
         Objects.requireNonNull(value, "value は必須です");
         Objects.requireNonNull(budget, "budget は必須です");
@@ -163,11 +143,7 @@ public final class DeadlinePatternMatcher {
         return compiled;
     }
 
-    /**
-     * 取っておいた式の数を返す（テスト用）。
-     *
-     * @return 数
-     */
+    /** 取っておいた式の数を返す（テスト用）。 */
     int cachedPatterns() {
         synchronized (cache) {
             return cache.size();
@@ -176,14 +152,7 @@ public final class DeadlinePatternMatcher {
 
     private record CacheKey(String dslHash, String regex) {}
 
-    /**
-     * 締め切りを見る文字の並び。文字列にするときは値を伏せる（{@code ***}）。
-     *
-     * @param value 値
-     * @param clock 時計
-     * @param deadline 締め切り（ms）
-     * @param count 読んだ文字の数（部分の並びと共有する）
-     */
+    /** 締め切りを見る文字の並び。文字列にするときは値を伏せる（{@code ***}）。 */
     private record DeadlineSequence(CharSequence value, Clock clock, long deadline, int[] count)
             implements CharSequence {
 

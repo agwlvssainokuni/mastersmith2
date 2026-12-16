@@ -16,8 +16,8 @@
 //
 // パスワードの変更の画面の状態を持つフック（frontend-components.md の 3.2、functional-spec.md の W9〜W12、D7〜D11、
 // security-design.md の 2節・4節、performance-design.md の 3節）。
-// - 開いても API を呼ばない（NFR6.4）。3つの値は部品の状態（メモリ）だけに持ち、ブラウザの保存・URL・console に出さない。
-// - 送信中の印（useRef）で二重の送信を防ぐ（NFR6.5）。204 で3つを空にして Toast、フォーカスは動かさない。
+// - 開いても API を呼ばない。3つの値は部品の状態（メモリ）だけに持ち、ブラウザの保存・URL・console に出さない。
+// - 送信中の印（useRef）で二重の送信を防ぐ。204 で3つを空にして Toast、フォーカスは動かさない。
 //   400 PASSWORD_CURRENT_MISMATCH は今のパスワードの項目に誤りを結び付けてフォーカス（値は残す。ApiClient の 401 の更新の
 //   流れに乗らないため、ログインしたまま）。400 VALIDATION_FAILED は項目ごとの誤り、ほかは画面の知らせ（値は残す）。
 // - 部品が外れた後の答えは捨てる（W10 の5）。
@@ -114,7 +114,7 @@ export function usePasswordChangeForm(): PasswordChangeController {
   const busy = useRef(false)
 
   // 部品が外れた印は、描画の後の効果（useEffect）ではなく commit と同時に下りる useLayoutEffect で持つ。画面を離れた直後
-  // （新しい画面の DOM が置かれた直後）に答えが届いても、Toast を出さないため（Intent 261025-deps-perf-carryover の C5）。
+  // （新しい画面の DOM が置かれた直後）に答えが届いても、Toast を出さないため。
   useLayoutEffect(() => {
     mounted.current = true
     return () => {

@@ -39,32 +39,17 @@ public class RefreshCookies {
     /** Cookie を送る先（更新とログアウトの API だけ）。 */
     public static final String PATH = "/api/auth/session";
 
-    /**
-     * リフレッシュトークンの Cookie を応答に付ける。
-     *
-     * @param response 応答
-     * @param value トークンの値
-     * @param ttl 有効期限の長さ
-     */
+    /** リフレッシュトークンの Cookie を応答に付ける。 */
     public void issue(HttpServletResponse response, RefreshTokenValue value, Duration ttl) {
         response.addHeader(HttpHeaders.SET_COOKIE, cookie(value.value(), ttl).toString());
     }
 
-    /**
-     * Cookie を消す指示を応答に付ける。
-     *
-     * @param response 応答
-     */
+    /** Cookie を消す指示を応答に付ける。 */
     public void clear(HttpServletResponse response) {
         response.addHeader(HttpHeaders.SET_COOKIE, cookie("", Duration.ZERO).toString());
     }
 
-    /**
-     * 要求の Cookie からトークンの値を読む。
-     *
-     * @param request 要求
-     * @return トークンの値（無ければ null）
-     */
+    /** 要求の Cookie からトークンの値を読む。 */
     public RefreshTokenValue read(HttpServletRequest request) {
         Cookie[] cookies = request.getCookies();
         if (cookies == null) {

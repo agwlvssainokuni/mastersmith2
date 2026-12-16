@@ -22,15 +22,7 @@ import cherry.mastersmith.user.domain.Theme;
 
 /**
  * 利用者の作成の入力（契約 C2）。値は決まりに合うことを前提とし、呼び出し元が先に同じ決まり（氏名の {@code DisplayName}、表示の設定の
- * 値、{@code PasswordPolicy}）で入力を検証する（BR5.1）。
- *
- * @param email メールアドレス（そろえる前の値でよい。作成の中で小文字にそろえる）
- * @param displayName 氏名（前後の空白を除く前の値でよい。作成の中で除く）
- * @param password パスワード（作成時の規則に合う値）
- * @param language 言語
- * @param theme テーマ
- * @param fontSize 文字の大きさ
- * @param admin 管理者か（招待からの作成は false、初期管理者は true）
+ * 値、{@code PasswordPolicy}）で入力を検証する。
  */
 public record NewUser(
         String email,

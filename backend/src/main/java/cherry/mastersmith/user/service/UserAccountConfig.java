@@ -24,12 +24,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Configuration(proxyBeanMethods = false)
 public class UserAccountConfig {
 
-    /**
-     * bcrypt のパスワードのハッシュの仕組みを作る。
-     *
-     * @param properties パスワードのハッシュの設定
-     * @return パスワードのハッシュの仕組み
-     */
+    /** bcrypt のパスワードのハッシュの仕組みを作る。 */
     @Bean
     public PasswordEncoder passwordEncoder(PasswordProperties properties) {
         return new BCryptPasswordEncoder(properties.bcryptCost());

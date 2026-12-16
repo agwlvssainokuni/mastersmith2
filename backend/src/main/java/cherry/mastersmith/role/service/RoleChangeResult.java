@@ -22,7 +22,7 @@ import java.util.Objects;
 
 /**
  * ロールの名前の変更・削除・権限の保存・消す操作の結果（FS の 2.2・2.3・2.6・2.7）。web の層が {@code switch} で場合を尽くして応答に
- * 変える（BR13.1）。文字列は種類と数だけ（D-5）。
+ * 変える。文字列は種類と数だけ（D-5）。
  */
 public sealed interface RoleChangeResult
         permits RoleChangeResult.Done,
@@ -35,11 +35,7 @@ public sealed interface RoleChangeResult
     /** 変えた（204）。 */
     record Done() implements RoleChangeResult {}
 
-    /**
-     * 名前の入力の誤り（400。名前の変更だけ。監査なし）。
-     *
-     * @param reason 理由
-     */
+    /** 名前の入力の誤り（400。名前の変更だけ。監査なし）。 */
     record InvalidName(RoleNameValidation.Reason reason) implements RoleChangeResult {
 
         /** 値が null でないことを確かめる。 */
@@ -48,12 +44,7 @@ public sealed interface RoleChangeResult
         }
     }
 
-    /**
-     * 権限の保存・消す操作の入力の誤り（400。監査なし。入れた値は持たない）。
-     *
-     * @param field 項目の名前（{@code entries[0].main} など）
-     * @param reason 理由
-     */
+    /** 権限の保存・消す操作の入力の誤り（400。監査なし。入れた値は持たない）。 */
     record InvalidInput(String field, FieldErrorReason reason) implements RoleChangeResult {
 
         /** 値が null でないことを確かめる。 */
@@ -63,11 +54,7 @@ public sealed interface RoleChangeResult
         }
     }
 
-    /**
-     * 業務の拒否（割り当てが残る削除を除く。監査に FAILURE）。
-     *
-     * @param rejection 理由（{@code IN_USE} は {@link InUse} で返す）
-     */
+    /** 業務の拒否（割り当てが残る削除を除く。監査に FAILURE）。 */
     record Rejected(RoleRejection rejection) implements RoleChangeResult {
 
         /** 値が null でなく、使用中でないことを確かめる。 */
@@ -79,12 +66,7 @@ public sealed interface RoleChangeResult
         }
     }
 
-    /**
-     * 割り当てが残る削除の拒否（409 {@code ROLE_IN_USE}、応答に残りの数。BR3.2。監査に FAILURE）。
-     *
-     * @param assignedUsers 利用者への直接の割り当ての数
-     * @param assignedGroups グループへの割り当ての数
-     */
+    /** 割り当てが残る削除の拒否（409 {@code ROLE_IN_USE}、応答に残りの数。BR3.2。監査に FAILURE）。 */
     record InUse(int assignedUsers, int assignedGroups) implements RoleChangeResult {
 
         /** 数が負でないことを確かめる。 */

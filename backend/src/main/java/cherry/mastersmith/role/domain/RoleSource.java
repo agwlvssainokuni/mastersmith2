@@ -25,12 +25,7 @@ public sealed interface RoleSource permits RoleSource.Direct, RoleSource.Group {
     /** 利用者への直接の割り当て。 */
     record Direct() implements RoleSource {}
 
-    /**
-     * 所属するグループへの割り当て。
-     *
-     * @param groupId グループの ID
-     * @param groupName グループの名前
-     */
+    /** 所属するグループへの割り当て。 */
     record Group(long groupId, String groupName) implements RoleSource {
 
         /** 名前が null でないことを確かめる。 */

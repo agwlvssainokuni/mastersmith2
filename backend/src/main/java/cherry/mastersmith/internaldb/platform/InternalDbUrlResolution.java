@@ -20,11 +20,7 @@ package cherry.mastersmith.internaldb.platform;
  */
 public sealed interface InternalDbUrlResolution {
 
-    /**
-     * 対応する種類と判断できた。
-     *
-     * @param kind 内部DB の種類
-     */
+    /** 対応する種類と判断できた。 */
     record Supported(InternalDbKind kind) implements InternalDbUrlResolution {}
 
     /** 設定されているが空（空白だけを含む）。 */

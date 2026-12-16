@@ -60,12 +60,7 @@ public class DslYamlWriter {
 
     private static final char C1_LAST = '\u009F';
 
-    /**
-     * 値の木を YAML の本文（UTF-8）にする。
-     *
-     * @param tree DSL の値の木（{@link DslTreeBuilder} が作ったもの）
-     * @return 先頭のコメント1行と YAML の本文のバイト列
-     */
+    /** 値の木を YAML の本文（UTF-8）にする。 */
     public byte[] write(Map<String, Object> tree) {
         DumperOptions options = dumperOptions();
         StringWriter out = new StringWriter();
@@ -83,11 +78,7 @@ public class DslYamlWriter {
         return out.toString().getBytes(StandardCharsets.UTF_8);
     }
 
-    /**
-     * 固定の書き出しの形を返す（呼ぶたびに新しく作る。書き出しの部品はスレッドの間で共有しない）。
-     *
-     * @return 書き出しの形
-     */
+    /** 固定の書き出しの形を返す（呼ぶたびに新しく作る。書き出しの部品はスレッドの間で共有しない）。 */
     static DumperOptions dumperOptions() {
         DumperOptions options = new DumperOptions();
         options.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
@@ -109,12 +100,9 @@ public class DslYamlWriter {
     }
 
     /**
-     * 対象DB のコメントから制御文字を取り除く（NFR4.8）。改行（LF）とタブを除く C0（U+0000〜U+001F）の制御文字、U+007F、C1
+     * 対象DB のコメントから制御文字を取り除く。改行（LF）とタブを除く C0（U+0000〜U+001F）の制御文字、U+007F、C1
      * （U+0080〜U+009F）の制御文字を取り除き、長さは切り詰めない。取り除いた後に空・空白だけになったら、コメントが無いもの（null）
      * として扱う。
-     *
-     * @param comment 対象DB のコメント（無ければ null）
-     * @return 制御文字を取り除いたコメント（無ければ null）
      */
     public static String stripControlCharacters(String comment) {
         if (comment == null) {
@@ -131,12 +119,7 @@ public class DslYamlWriter {
         return result.isBlank() ? null : result;
     }
 
-    /**
-     * YAML の改行の文字（LF・CR・U+0085・U+2028・U+2029）を含むか。
-     *
-     * @param value 文字列
-     * @return 含むなら true
-     */
+    /** YAML の改行の文字（LF・CR・U+0085・U+2028・U+2029）を含むか。 */
     static boolean containsLineBreak(String value) {
         for (int i = 0; i < value.length(); i++) {
             switch (value.charAt(i)) {

@@ -36,12 +36,7 @@ public class ProtectedTestEndpoint {
     /** テスト用の窓口のパス。 */
     public static final String PATH = "/api/test-fixture/auth/me";
 
-    /**
-     * 検証済みの利用者を返す。
-     *
-     * @param user 検証済みの利用者
-     * @return 利用者の項目
-     */
+    /** 検証済みの利用者を返す。 */
     @GetMapping(PATH)
     public Map<String, Object> me(@AuthenticationPrincipal AuthenticatedUser user) {
         return Map.of("userId", user.userId(), "email", user.email(), "admin", user.admin());
@@ -52,11 +47,7 @@ public class ProtectedTestEndpoint {
     @ConditionalOnBooleanProperty("mastersmith.test-fixture.auth-protected")
     public static class Rules {
 
-        /**
-         * テスト用の窓口にログインを求める。
-         *
-         * @return 決まり
-         */
+        /** テスト用の窓口にログインを求める。 */
         @Bean
         public SecurityRuleContributor protectedTestEndpointRule() {
             return new SecurityRuleContributor() {

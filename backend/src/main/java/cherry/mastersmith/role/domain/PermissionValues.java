@@ -15,42 +15,23 @@
  */
 package cherry.mastersmith.role.domain;
 
-/**
- * 1つの対象の明示の値の組（BR4.1・BR4.2）。どの値も null は「設定なし」。
- *
- * @param main 主権限（null は設定なし）
- * @param create 補助権限 CREATE（null は設定なし、true は可、false は不可）
- * @param delete 補助権限 DELETE（同上）
- */
+/** 1つの対象の明示の値の組（BR4.1・BR4.2）。どの値も null は「設定なし」。 */
 public record PermissionValues(MainPermission main, Boolean create, Boolean delete) {
 
     /** すべて設定なし。 */
     public static final PermissionValues NOT_SET = new PermissionValues(null, null, null);
 
-    /**
-     * すべての値が設定なしかを返す（行を持たない状態。BR4.2）。
-     *
-     * @return すべて設定なしなら true
-     */
+    /** すべての値が設定なしかを返す（行を持たない状態。BR4.2）。 */
     public boolean isEmpty() {
         return main == null && create == null && delete == null;
     }
 
-    /**
-     * 補助権限が設定されているかを返す（カラムでは持てない。BR4.1）。
-     *
-     * @return CREATE か DELETE のどちらかが設定されていれば true
-     */
+    /** 補助権限が設定されているかを返す（カラムでは持てない。BR4.1）。 */
     public boolean hasAuxiliary() {
         return create != null || delete != null;
     }
 
-    /**
-     * null を設定なしに読み替える。
-     *
-     * @param values 値の組（null は行が無い）
-     * @return 値の組
-     */
+    /** null を設定なしに読み替える。 */
     public static PermissionValues orNotSet(PermissionValues values) {
         return values == null ? NOT_SET : values;
     }

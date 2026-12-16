@@ -28,10 +28,6 @@ public final class InvitedPersonIds {
     /**
      * 指定したメールアドレスの招待の ID を書き換え、書き換えた ID を返す。ID は、下限・内部DB の招待の ID の最大＋1・利用者の ID の最大＋1 の
      * うち最も大きい値にする。メールアドレスのハッシュ値で選ぶと、同じ内部DB の別の招待の ID と重なり主キーの違反で落ちうるため。
-     *
-     * @param jdbc 内部DB への接続
-     * @param email 招待のメールアドレス
-     * @return 書き換えた招待の ID
      */
     public static long reassign(JdbcTemplate jdbc, String email) {
         Long id = jdbc.queryForObject(

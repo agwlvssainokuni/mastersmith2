@@ -28,12 +28,12 @@ import java.util.Objects;
 import org.hibernate.annotations.Immutable;
 
 /**
- * 監査イベント（表 {@code audit_events}）。認証とアクセス制御の出来事を1件ずつ記録する（FR9.1、FR9.2）。
+ * 監査イベント（表 {@code audit_events}）。認証とアクセス制御の出来事を1件ずつ記録する。
  *
  * <p>追記だけの記録であり、作ったあとに値を変える手段を持たない。JPA でも更新させないため、{@link Immutable} と各列の
- * {@code updatable = false} を指定する（BR4.1、NFR3.2）。
+ * {@code updatable = false} を指定する。
  *
- * <p>DSL の操作の出来事（Intent 260923-dsl-schema-loader の U4、契約 C7）では、操作した管理者の利用者 ID・DSL の識別・出どころ・
+ * <p>DSL の操作の出来事では、操作した管理者の利用者 ID・DSL の識別・出どころ・
  * 受け付けなかった投入の理由の種類も記録する（V6 で足した NULL を許す列）。DSL の本文と対象DB の接続先は持たない。
  *
  * <p>対象の利用者・対象の招待（V7 で足した NULL を許す列。Intent 260925-user-management の契約 C8）を持つ。パスワードの変更では
@@ -45,11 +45,11 @@ import org.hibernate.annotations.Immutable;
  * （受け付けなかった投入の理由の種類）と使い方がずれるが、結果が成功の行に失敗の理由（{@code failure_reason}）を入れないため、また列を
  * 足さないため（依頼者の決定 D1: A）。列の使い方は出来事の種類ごとに読む。
  *
- * <p>ロールとグループの操作の出来事（Intent 261004-role-menu の U3・U4、契約 C10）は、対象のロール・対象のグループ・決めた型から作った
+ * <p>ロールとグループの操作の出来事は、対象のロール・対象のグループ・決めた型から作った
  * JSON の {@code detail}（V10 で足した NULL を許す列）を持つ。{@code detail} は Java の文字列の長さ（UTF-16 の単位）で
  * {@value #MAX_DETAIL_LENGTH} までで、超える値はファクトリーで断る（切り詰めない。U3 の BR8.6）。既存の出来事では空のまま。
  *
- * <p>パスワード・トークン・パスワードのハッシュ値・Authorization ヘッダーの項目を持たない（BR2.3、NFR3.1）。
+ * <p>パスワード・トークン・パスワードのハッシュ値・Authorization ヘッダーの項目を持たない。
  */
 @Entity
 @Immutable
@@ -138,19 +138,7 @@ public class AuditEvent {
     /** JPA が使う。 */
     protected AuditEvent() {}
 
-    /**
-     * 監査イベントを作る。値の切り詰めは {@link AuditEventFactory} が済ませたものを受け取る。
-     *
-     * @param occurredAt 出来事が起きた日時（BR1.5）
-     * @param eventType 種類
-     * @param result 結果（BR1.2）
-     * @param enteredEmail 入力された（または特定できた）メールアドレス（分からなければ null）
-     * @param failureReason 失敗の理由（成功なら null）
-     * @param sourceIp 接続元IP
-     * @param userAgent User-Agent（無ければ null）
-     * @param requestPath 要求のパス（アクセスの拒否のときだけ。それ以外は null）
-     * @param traceId トレースID（無ければ null）
-     */
+    /** 監査イベントを作る。値の切り詰めは {@link AuditEventFactory} が済ませたものを受け取る。 */
     public AuditEvent(
             Instant occurredAt,
             AuditEventType eventType,
@@ -172,20 +160,7 @@ public class AuditEvent {
         this.traceId = traceId;
     }
 
-    /**
-     * DSL の操作の監査イベントを作る（Intent 260923-dsl-schema-loader の U4、契約 C7）。
-     *
-     * @param occurredAt 出来事が起きた日時
-     * @param eventType 種類
-     * @param result 結果
-     * @param sourceIp 接続元IP
-     * @param userAgent User-Agent（無ければ null）
-     * @param traceId トレースID（無ければ null）
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param dslHash DSL の識別（無ければ null）
-     * @param dslSource DSL の出どころ（無ければ null）
-     * @param rejectionKind 受け付けなかった投入の理由の種類（無ければ null）
-     */
+    /** DSL の操作の監査イベントを作る（Intent 260923-dsl-schema-loader の U4、契約 C7）。 */
     public AuditEvent(
             Instant occurredAt,
             AuditEventType eventType,
@@ -207,18 +182,6 @@ public class AuditEvent {
     /**
      * 対象を持つ監査イベントを作る（Intent 260925-user-management の契約 C8。例: パスワードの変更）。メールアドレス・要求のパス・
      * DSL の項目は空にする。
-     *
-     * @param occurredAt 出来事が起きた日時
-     * @param eventType 種類
-     * @param result 結果
-     * @param failureReason 失敗の理由（成功なら null）
-     * @param sourceIp 接続元IP
-     * @param userAgent User-Agent（無ければ null）
-     * @param traceId トレースID（無ければ null）
-     * @param actorUserId 操作した人の利用者 ID（無ければ null）
-     * @param targetUserId 対象の利用者 ID（無ければ null）
-     * @param targetInvitationId 対象の招待の ID（無ければ null）
-     * @return 監査イベント
      */
     public static AuditEvent withTarget(
             Instant occurredAt,
@@ -247,19 +210,6 @@ public class AuditEvent {
      * {@value #MAX_DETAIL_LENGTH} を超えたら作らない（切り詰めない。超えそうな中身は呼び出し元が要約にしてから渡す）。例外の文には
      * 長さだけを載せ、中身を載せない。
      *
-     * @param occurredAt 出来事が起きた日時
-     * @param eventType 種類
-     * @param result 結果
-     * @param failureReason 失敗の理由（成功なら null）
-     * @param sourceIp 接続元IP
-     * @param userAgent User-Agent（無ければ null）
-     * @param traceId トレースID（無ければ null）
-     * @param actorUserId 操作した人の利用者 ID（無ければ null）
-     * @param targetUserId 対象の利用者 ID（無ければ null）
-     * @param targetRoleId 対象のロールの ID（無ければ null）
-     * @param targetGroupId 対象のグループの ID（無ければ null）
-     * @param detail 決めた型から作った JSON の文字列（無ければ null）
-     * @return 監査イベント
      * @throws IllegalArgumentException {@code detail} が上限を超えるとき
      */
     public static AuditEvent withRoleGroupTarget(
@@ -291,20 +241,6 @@ public class AuditEvent {
      * 作業ロールは足した列に、主キーは {@code detail} に置く。{@code detail} の切り詰めは呼び出し側（businessdata）が行い、上限を超える
      * 値は作らない（切り詰めない。NFR 要件の承認の場の U2 R-01）。
      *
-     * @param occurredAt 起きた日時
-     * @param eventType 種類
-     * @param result 結果
-     * @param failureReason 失敗の理由（成功のときは null）
-     * @param sourceIp 接続元IP
-     * @param userAgent User-Agent
-     * @param requestPath 要求の道（固定の道で値を含まない）
-     * @param traceId トレースID
-     * @param actorUserId 操作した人
-     * @param targetSchema 対象のスキーマ
-     * @param targetTable 対象のテーブル
-     * @param workRoleId 作業ロール（無ければ null）
-     * @param detail 主キーの JSON（無ければ null）
-     * @return 監査イベント
      * @throws IllegalArgumentException detail が上限を超えるとき
      */
     public static AuditEvent forBusinessData(
@@ -337,13 +273,6 @@ public class AuditEvent {
      *
      * <p>結果は成功。操作した人・メールアドレス・失敗の理由・User-Agent・要求のパス・トレースID・DSL の項目・対象の招待は空にする。
      * {@code rejectionKind} には救済で当たった条件を入れる（作成では null。列の使い方はクラスの説明のとおり）。
-     *
-     * @param occurredAt 出来事が起きた日時
-     * @param eventType 種類
-     * @param sourceIp 接続元（要求が無いため決まった値）
-     * @param targetUserId 対象の利用者 ID
-     * @param rejectionKind 救済で当たった条件（無ければ null）
-     * @return 監査イベント
      */
     public static AuditEvent ofStartup(
             Instant occurredAt, AuditEventType eventType, String sourceIp, long targetUserId, String rejectionKind) {
@@ -358,7 +287,6 @@ public class AuditEvent {
      * {@code detail} が上限（Java の文字列の長さ、UTF-16 の単位で {@value #MAX_DETAIL_LENGTH}）に収まることを確かめる（切り詰めない。
      * U3 の BR8.6）。例外の文には長さだけを載せ、中身を載せない。
      *
-     * @param detail JSON の文字列（無ければ null）
      * @throws IllegalArgumentException {@code detail} が上限を超えるとき
      */
     private static void requireDetailWithinLimit(String detail) {
@@ -368,200 +296,112 @@ public class AuditEvent {
         }
     }
 
-    /**
-     * 監査イベントの ID を返す。
-     *
-     * @return ID（追記の前は null）
-     */
+    /** 監査イベントの ID を返す。 */
     public Long getAuditEventId() {
         return auditEventId;
     }
 
-    /**
-     * 出来事が起きた日時を返す。
-     *
-     * @return 日時
-     */
+    /** 出来事が起きた日時を返す。 */
     public Instant getOccurredAt() {
         return occurredAt;
     }
 
-    /**
-     * 種類を返す。
-     *
-     * @return 種類
-     */
+    /** 種類を返す。 */
     public AuditEventType getEventType() {
         return eventType;
     }
 
-    /**
-     * 結果を返す。
-     *
-     * @return 結果
-     */
+    /** 結果を返す。 */
     public AuditResult getResult() {
         return result;
     }
 
-    /**
-     * 入力されたメールアドレスを返す。
-     *
-     * @return メールアドレス（分からなければ null）
-     */
+    /** 入力されたメールアドレスを返す。 */
     public String getEnteredEmail() {
         return enteredEmail;
     }
 
-    /**
-     * 失敗の理由を返す。
-     *
-     * @return 失敗の理由（成功なら null）
-     */
+    /** 失敗の理由を返す。 */
     public AuditFailureReason getFailureReason() {
         return failureReason;
     }
 
-    /**
-     * 接続元IPを返す。
-     *
-     * @return 接続元IP
-     */
+    /** 接続元IPを返す。 */
     public String getSourceIp() {
         return sourceIp;
     }
 
-    /**
-     * User-Agent を返す。
-     *
-     * @return User-Agent（無ければ null）
-     */
+    /** User-Agent を返す。 */
     public String getUserAgent() {
         return userAgent;
     }
 
-    /**
-     * 要求のパスを返す。
-     *
-     * @return 要求のパス（アクセスの拒否のとき以外は null）
-     */
+    /** 要求のパスを返す。 */
     public String getRequestPath() {
         return requestPath;
     }
 
-    /**
-     * トレースIDを返す。
-     *
-     * @return トレースID（無ければ null）
-     */
+    /** トレースIDを返す。 */
     public String getTraceId() {
         return traceId;
     }
 
-    /**
-     * 操作した管理者の利用者 ID を返す。
-     *
-     * @return 利用者 ID（DSL の操作・パスワードの変更のとき以外は null）
-     */
+    /** 操作した管理者の利用者 ID を返す。 */
     public Long getActorUserId() {
         return actorUserId;
     }
 
-    /**
-     * DSL の識別を返す。
-     *
-     * @return DSL の識別（無ければ null）
-     */
+    /** DSL の識別を返す。 */
     public String getDslHash() {
         return dslDigest;
     }
 
-    /**
-     * DSL の出どころを返す。
-     *
-     * @return 出どころ（無ければ null）
-     */
+    /** DSL の出どころを返す。 */
     public String getDslSource() {
         return dslSource;
     }
 
-    /**
-     * 受け付けなかった投入の理由の種類を返す。
-     *
-     * @return 理由の種類（無ければ null）
-     */
+    /** 受け付けなかった投入の理由の種類を返す。 */
     public String getRejectionKind() {
         return rejectionKind;
     }
 
-    /**
-     * 対象の利用者 ID を返す。
-     *
-     * @return 利用者 ID（対象の利用者を持つ出来事のとき以外は null）
-     */
+    /** 対象の利用者 ID を返す。 */
     public Long getTargetUserId() {
         return targetUserId;
     }
 
-    /**
-     * 対象の招待の ID を返す。
-     *
-     * @return 招待の ID（対象の招待を持つ出来事のとき以外は null）
-     */
+    /** 対象の招待の ID を返す。 */
     public Long getTargetInvitationId() {
         return targetInvitationId;
     }
 
-    /**
-     * 対象のロールの ID を返す。
-     *
-     * @return ロールの ID（対象のロールを持つ出来事のとき以外は null）
-     */
+    /** 対象のロールの ID を返す。 */
     public Long getTargetRoleId() {
         return targetRoleId;
     }
 
-    /**
-     * 対象のグループの ID を返す。
-     *
-     * @return グループの ID（対象のグループを持つ出来事のとき以外は null）
-     */
+    /** 対象のグループの ID を返す。 */
     public Long getTargetGroupId() {
         return targetGroupId;
     }
 
-    /**
-     * 決めた型から作った JSON の文字列を返す。
-     *
-     * @return JSON の文字列（無ければ null）
-     */
+    /** 決めた型から作った JSON の文字列を返す。 */
     public String getDetail() {
         return detail;
     }
 
-    /**
-     * 業務データの操作の対象のスキーマを返す。
-     *
-     * @return スキーマ（業務データの出来事でなければ null）
-     */
+    /** 業務データの操作の対象のスキーマを返す。 */
     public String getTargetSchema() {
         return targetSchema;
     }
 
-    /**
-     * 業務データの操作の対象のテーブルを返す。
-     *
-     * @return テーブル（業務データの出来事でなければ null）
-     */
+    /** 業務データの操作の対象のテーブルを返す。 */
     public String getTargetTable() {
         return targetTable;
     }
 
-    /**
-     * 業務データの操作の作業ロールを返す。
-     *
-     * @return 作業ロール（無ければ null）
-     */
+    /** 業務データの操作の作業ロールを返す。 */
     public Long getWorkRoleId() {
         return workRoleId;
     }

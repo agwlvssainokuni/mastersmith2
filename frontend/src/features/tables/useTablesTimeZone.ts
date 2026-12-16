@@ -57,11 +57,7 @@ const INSTANT: ValueType = 'DATETIME_TZ'
  */
 export const PREFERENCES_LINK_PATH = '/me/preferences'
 
-/**
- * カラムの並びに、表示のタイムゾーンが要る値（時点を表す型の値・参照のラベル・ピッカーの列と条件）があるか。
- *
- * @param columns カラムの定義
- */
+/** カラムの並びに、表示のタイムゾーンが要る値（時点を表す型の値・参照のラベル・ピッカーの列と条件）があるか。 */
 export function columnsNeedTimeZone(columns: readonly ColumnDefinition[]): boolean {
   return columns.some((column) => {
     if (column.valueType === INSTANT) {
@@ -83,40 +79,24 @@ export function columnsNeedTimeZone(columns: readonly ColumnDefinition[]): boole
   })
 }
 
-/**
- * 検索の項目に時点を表す型の条件があるか。
- *
- * @param fields 検索の項目
- */
+/** 検索の項目に時点を表す型の条件があるか。 */
 export function searchFieldsNeedTimeZone(fields: readonly SearchField[]): boolean {
   return fields.some((field) => field.valueType === INSTANT)
 }
 
-/**
- * U2 の状態から、書式に渡す状態を作る（ready は名前、それ以外は error）。
- *
- * @param state U2 の状態
- */
+/** U2 の状態から、書式に渡す状態を作る（ready は名前、それ以外は error）。 */
 export function toCellTimeZone(state: DisplayTimeZoneState): CellTimeZone {
   return state.status === 'ready'
     ? { status: 'ready', timeZone: state.timeZone }
     : { status: 'error' }
 }
 
-/**
- * U2 の状態から、日時の欄に渡す状態を作る。
- *
- * @param state U2 の状態
- */
+/** U2 の状態から、日時の欄に渡す状態を作る。 */
 export function toFieldTimeZone(state: DisplayTimeZoneState): FieldTimeZone {
   return state.status === 'ready' ? { status: 'ready', timeZone: state.timeZone } : state
 }
 
-/**
- * 業務データの画面の表示のタイムゾーンを返す。
- *
- * @param needed 画面の定義に時点を表す型が要るか（定義を読む前は false）
- */
+/** 業務データの画面の表示のタイムゾーンを返す。 */
 export function useTablesTimeZone(needed: boolean): TablesTimeZone {
   const state = useDisplayTimeZone()
   // 同じ状態の間は同じ物を返す（呼ぶ側の useMemo・useCallback の依存を揺らさない）

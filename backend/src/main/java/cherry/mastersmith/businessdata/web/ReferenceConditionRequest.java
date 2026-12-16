@@ -17,19 +17,10 @@ package cherry.mastersmith.businessdata.web;
 
 import cherry.mastersmith.businessdata.domain.RawCondition;
 
-/**
- * 参照先の検索 API の本文の条件1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C2 の {@code conditions[]}）。
- *
- * @param column 条件のカラムの名前（参照先の {@code searchFields} のもの）
- * @param value 値
- */
+/** 参照先の検索 API の本文の条件1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C2 の {@code conditions[]}）。 */
 public record ReferenceConditionRequest(String column, String value) {
 
-    /**
-     * 確かめる前の条件にする。
-     *
-     * @return 条件
-     */
+    /** 確かめる前の条件にする。 */
     RawCondition toRaw() {
         return new RawCondition(column, value, null, null, null);
     }

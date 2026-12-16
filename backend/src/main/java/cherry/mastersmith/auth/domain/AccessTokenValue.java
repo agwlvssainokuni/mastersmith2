@@ -17,11 +17,7 @@ package cherry.mastersmith.auth.domain;
 
 import java.util.Objects;
 
-/**
- * アクセストークンの値（JWT）を包む型。
- *
- * @param value トークンの値
- */
+/** アクセストークンの値（JWT）を包む型。 */
 public record AccessTokenValue(String value) {
 
     /** 値が null でないことを確かめる。 */

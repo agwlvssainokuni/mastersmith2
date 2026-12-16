@@ -44,11 +44,7 @@ public enum ValueType {
     /** 型の分類の外の型。読み取りだけの文字（BR7.7）。 */
     OTHER;
 
-    /**
-     * 範囲の検索（RANGE）に使える型か（BR4.9）。
-     *
-     * @return 数・日付・日時・時刻なら true
-     */
+    /** 範囲の検索（RANGE）に使える型か（BR4.9）。 */
     public boolean rangeComparable() {
         return switch (this) {
             case INTEGER, BIG_INTEGER, DECIMAL, DATE, DATETIME, DATETIME_TZ, TIME, TIME_TZ -> true;

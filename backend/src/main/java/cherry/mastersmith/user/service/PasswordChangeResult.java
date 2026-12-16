@@ -26,11 +26,7 @@ public sealed interface PasswordChangeResult {
     /** 変えた（BR4.3）。 */
     record Changed() implements PasswordChangeResult {}
 
-    /**
-     * 入力の誤り（照合せず、監査もしていない。BR4.1）。
-     *
-     * @param errors 項目ごとの誤り（1件以上、要求の項目の順）
-     */
+    /** 入力の誤り（照合せず、監査もしていない。BR4.1）。 */
     record Invalid(List<FieldError> errors) implements PasswordChangeResult {
 
         /** 誤りの一覧を変えられない形で持つ。 */

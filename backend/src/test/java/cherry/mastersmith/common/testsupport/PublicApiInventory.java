@@ -35,32 +35,16 @@ import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
  */
 public final class PublicApiInventory {
 
-    /**
-     * 口1つ（宣言された方法の集合と道の型の集合の組）。
-     *
-     * @param methods 宣言された方法の集合（空ならすべての方法）
-     * @param patterns 道の型の集合
-     */
+    /** 口1つ（宣言された方法の集合と道の型の集合の組）。 */
     public record PublicApiEntry(Set<String> methods, Set<String> patterns) {
 
-        /**
-         * 作る（並びを決めた変えられない集合にする）。
-         *
-         * @param methods 宣言された方法の集合
-         * @param patterns 道の型の集合
-         */
+        /** 作る（並びを決めた変えられない集合にする）。 */
         public PublicApiEntry {
             methods = sorted(methods);
             patterns = sorted(patterns);
         }
 
-        /**
-         * 道の型が1つの口を作る。
-         *
-         * @param pattern 道の型
-         * @param methods 宣言された方法
-         * @return 口
-         */
+        /** 道の型が1つの口を作る。 */
         public static PublicApiEntry of(String pattern, String... methods) {
             return new PublicApiEntry(Set.of(methods), Set.of(pattern));
         }
@@ -70,19 +54,10 @@ public final class PublicApiInventory {
         }
     }
 
-    /**
-     * 比べた結果。
-     *
-     * @param added 一覧に無いのに PUBLIC の口（増えた行）
-     * @param removed 一覧にあるのに PUBLIC の口に無い（減った行）
-     */
+    /** 比べた結果。 */
     public record Diff(Set<PublicApiEntry> added, Set<PublicApiEntry> removed) {
 
-        /**
-         * 一致したか。
-         *
-         * @return 増えた行も減った行も無ければ true
-         */
+        /** 一致したか。 */
         public boolean isEmpty() {
             return added.isEmpty() && removed.isEmpty();
         }
@@ -114,12 +89,7 @@ public final class PublicApiInventory {
 
     private PublicApiInventory() {}
 
-    /**
-     * 口の対応づけから、宣言された方法の集合と道の型の集合の組を作る（暗黙の HEAD・OPTIONS は足さない）。
-     *
-     * @param info 口の対応づけ
-     * @return 口
-     */
+    /** 口の対応づけから、宣言された方法の集合と道の型の集合の組を作る（暗黙の HEAD・OPTIONS は足さない）。 */
     public static PublicApiEntry entryOf(RequestMappingInfo info) {
         Set<String> methods = info.getMethodsCondition().getMethods().stream()
                 .map(RequestMethod::name)
@@ -127,13 +97,7 @@ public final class PublicApiInventory {
         return new PublicApiEntry(methods, info.getPatternValues());
     }
 
-    /**
-     * 一覧と、実際の PUBLIC の口の集まりを比べる。
-     *
-     * @param expected 一覧
-     * @param actual 実際の PUBLIC の口
-     * @return 増えた行と減った行
-     */
+    /** 一覧と、実際の PUBLIC の口の集まりを比べる。 */
     public static Diff diff(Set<PublicApiEntry> expected, Set<PublicApiEntry> actual) {
         Set<PublicApiEntry> added =
                 actual.stream().filter(entry -> !expected.contains(entry)).collect(Collectors.toUnmodifiableSet());

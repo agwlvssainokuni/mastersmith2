@@ -16,7 +16,7 @@
 package cherry.mastersmith.role.domain;
 
 /**
- * ロールの操作の監査の失敗の理由（BR11.2、契約 C10）。{@code audit} が監査の失敗の理由に写す（{@code NO_CHANGE} は既存の値、ほかは
+ * ロールの操作の監査の失敗の理由。{@code audit} が監査の失敗の理由に写す（{@code NO_CHANGE} は既存の値、ほかは
  * 足した値）。B4・B5・B6 の分（{@code USER_NOT_FOUND}・{@code GROUP_NOT_FOUND} は既存の値に写す）。
  */
 public enum RoleAuditFailure {

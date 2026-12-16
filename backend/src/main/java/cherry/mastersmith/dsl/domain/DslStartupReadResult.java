@@ -24,12 +24,7 @@ import java.util.Objects;
  */
 public sealed interface DslStartupReadResult {
 
-    /**
-     * 深さ以外の検証を通った。
-     *
-     * @param model 深すぎる枝を落とした後のモデル
-     * @param prunedMenuItems 落としたメニューの項目の数（0 以上）
-     */
+    /** 深さ以外の検証を通った。 */
     record Valid(DslModel model, int prunedMenuItems) implements DslStartupReadResult {
 
         /** モデルが必須で、数が 0 以上であることを確かめる。 */
@@ -41,11 +36,7 @@ public sealed interface DslStartupReadResult {
         }
     }
 
-    /**
-     * 深さ以外の誤りで通らなかった（書式の版 1 を含む）。
-     *
-     * @param errors 誤りの一覧（1件以上）
-     */
+    /** 深さ以外の誤りで通らなかった（書式の版 1 を含む）。 */
     record Invalid(List<DslError> errors) implements DslStartupReadResult {
 
         /** 誤りが1件以上あることを確かめ、変更できない一覧にする。 */

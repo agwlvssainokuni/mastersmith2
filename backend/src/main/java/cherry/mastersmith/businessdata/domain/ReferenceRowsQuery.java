@@ -22,14 +22,6 @@ import java.util.Objects;
  * 参照先の検索 API の要求を、本文の形の確かめ（{@link ReferenceRowsRequestValidator}、BR1.4）の後に読んだもの（Intent
  * 261029-reference-lookup-cleanup の U1、entities.md の ReferenceRowsQuery）。検索（{@link Mode#SEARCH}）とラベルの1件読み
  * （{@link Mode#VALUE}）のどちらか一方。名前はまだ DSL と照らしていない（照らすまで SQL に使わない）。
- *
- * @param schema 参照元のスキーマ（照らす前）
- * @param table 参照元のテーブル（照らす前）
- * @param column 参照元のカラム（照らす前）
- * @param mode 検索かラベルの1件読みか
- * @param conditions 検索の条件（SEARCH のとき1件以上。値が空の条件を含む。VALUE では空）
- * @param page ページの番号（SEARCH のとき 1〜{@value PageRequest#MAX_PAGE}。VALUE では null）
- * @param value ラベルを引く値（VALUE のときだけ。SEARCH では null）
  */
 public record ReferenceRowsQuery(
         String schema,
@@ -73,39 +65,18 @@ public record ReferenceRowsQuery(
         }
     }
 
-    /**
-     * 検索の要求を作る。
-     *
-     * @param schema 参照元のスキーマ
-     * @param table 参照元のテーブル
-     * @param column 参照元のカラム
-     * @param conditions 条件
-     * @param page ページの番号
-     * @return 要求
-     */
+    /** 検索の要求を作る。 */
     public static ReferenceRowsQuery search(
             String schema, String table, String column, List<ReferenceCondition> conditions, long page) {
         return new ReferenceRowsQuery(schema, table, column, Mode.SEARCH, conditions, page, null);
     }
 
-    /**
-     * ラベルの1件読みの要求を作る。
-     *
-     * @param schema 参照元のスキーマ
-     * @param table 参照元のテーブル
-     * @param column 参照元のカラム
-     * @param value 値
-     * @return 要求
-     */
+    /** ラベルの1件読みの要求を作る。 */
     public static ReferenceRowsQuery label(String schema, String table, String column, ReferenceValue value) {
         return new ReferenceRowsQuery(schema, table, column, Mode.VALUE, List.of(), null, value);
     }
 
-    /**
-     * 検索で読み飛ばす行の数（{@code (page-1)×20}。最大 19,999,980 で int に収まる。BR5.7）。
-     *
-     * @return 読み飛ばす行の数（VALUE では 0）
-     */
+    /** 検索で読み飛ばす行の数（{@code (page-1)×20}。最大 19,999,980 で int に収まる。BR5.7）。 */
     public int offset() {
         return page == null ? 0 : Math.toIntExact((page - 1) * PAGE_SIZE);
     }

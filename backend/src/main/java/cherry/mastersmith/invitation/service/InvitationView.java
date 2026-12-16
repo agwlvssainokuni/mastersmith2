@@ -15,10 +15,5 @@
  */
 package cherry.mastersmith.invitation.service;
 
-/**
- * リンクの確かめの結果（契約 C6 の InvitationView）。
- *
- * @param email 招待先のメールアドレス
- * @param language 招待の言語（{@code ja}・{@code en}）
- */
+/** リンクの確かめの結果（契約 C6 の InvitationView）。 */
 public record InvitationView(String email, String language) {}

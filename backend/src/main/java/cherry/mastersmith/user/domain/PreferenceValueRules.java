@@ -18,7 +18,7 @@ package cherry.mastersmith.user.domain;
 import java.util.Optional;
 
 /**
- * 表示の設定の値（言語・テーマ・文字の大きさ）の共通の判定（BR2.1）。DB を使わない純粋な関数。
+ * 表示の設定の値（言語・テーマ・文字の大きさ）の共通の判定。DB を使わない純粋な関数。
  *
  * <p>一致は小文字の文字列の完全な一致とし、大文字や前後の空白を含む値はそろえずに拒否する。値が無い（null・空の文字列）ときは
  * {@link FieldErrorReason#REQUIRED}、決めた値のどれでもないときは {@link FieldErrorReason#INVALID_VALUE}
@@ -28,14 +28,7 @@ final class PreferenceValueRules {
 
     private PreferenceValueRules() {}
 
-    /**
-     * 値を決めた値の一覧から探す。
-     *
-     * @param <E> 値の列挙
-     * @param values 決めた値の一覧
-     * @param raw 入力された値（null でもよい）
-     * @return 一致した値（無ければ空）
-     */
+    /** 値を決めた値の一覧から探す。 */
     static <E extends Enum<E> & PreferenceValue> Optional<E> find(E[] values, String raw) {
         if (raw == null) {
             return Optional.empty();
@@ -48,14 +41,7 @@ final class PreferenceValueRules {
         return Optional.empty();
     }
 
-    /**
-     * 値が決まりに合うかを判定する。
-     *
-     * @param <E> 値の列挙
-     * @param values 決めた値の一覧
-     * @param raw 入力された値（null でもよい）
-     * @return 合わなければ理由（合えば空）
-     */
+    /** 値が決まりに合うかを判定する。 */
     static <E extends Enum<E> & PreferenceValue> Optional<FieldErrorReason> check(E[] values, String raw) {
         if (raw == null || raw.isEmpty()) {
             return Optional.of(FieldErrorReason.REQUIRED);
@@ -66,10 +52,6 @@ final class PreferenceValueRules {
     /**
      * 内部DB に保存された値から列挙に戻す（表の列との対応。知らない値は想定外の誤り）。
      *
-     * @param <E> 値の列挙
-     * @param values 決めた値の一覧
-     * @param column 表の列の値（null なら null）
-     * @return 列挙の値
      * @throws IllegalStateException 決めた値のどれでもないとき
      */
     static <E extends Enum<E> & PreferenceValue> E fromColumn(E[] values, String column) {

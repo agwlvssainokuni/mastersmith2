@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 新しいパスワードとその確かめの画面の側の確かめ（U6 の functional-spec.md の 6節、U2 の BR4.1・U3 の BR7.2）。
+// 新しいパスワードとその確かめの画面の側の確かめ。
 // 誤りの種類だけを返し、文言は機能ごとに持つ。判定はサーバーが正。U6 の登録の完了と U7 のパスワードの変更が使う。
 import { countCodePoints, utf8ByteLength } from './codePoints'
 import { PASSWORD_MAX_UTF8_BYTES, PASSWORD_MIN_CODE_POINTS } from './limits'

@@ -111,7 +111,7 @@ describe('rowActions', () => {
       fc.property(inputArbitrary, (input) => {
         const actions = rowActions(input)
         expect(find(actions, 'editProfile')).toEqual({ kind: 'editProfile' })
-        // 「ロールを見る」はどの行でも押せる形で最後に出る（Intent 261004-role-menu の U6 の D27）。
+        // 「ロールを見る」はどの行でも押せる形で最後に出る。
         expect(actions.at(-1)).toEqual({ kind: 'viewRoles' })
         const adminItems = actions.filter(
           (a) => a.kind === 'grantAdmin' || a.kind === 'revokeAdmin',

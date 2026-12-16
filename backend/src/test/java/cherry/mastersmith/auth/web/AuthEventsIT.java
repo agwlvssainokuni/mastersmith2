@@ -54,22 +54,14 @@ class AuthEventsIT {
         /** 例外を起こす受け取りを置く。 */
         static class FailingListener {
 
-            /**
-             * 出来事を受け取って例外を起こす。
-             *
-             * @param event 出来事
-             */
+            /** 出来事を受け取って例外を起こす。 */
             @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
             public void onEvent(AuthenticationEvent event) {
                 throw new IllegalStateException("監査の記録に失敗しました");
             }
         }
 
-        /**
-         * 受け取りを作る。
-         *
-         * @return 受け取り
-         */
+        /** 受け取りを作る。 */
         @Bean
         public FailingListener failingListener() {
             return new FailingListener();

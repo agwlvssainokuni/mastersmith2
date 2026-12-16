@@ -49,39 +49,21 @@ public class ErrorResponseFactory {
 
     private final TraceIdProvider traceIdProvider;
 
-    /**
-     * 組み立ての仕組みを作る。
-     *
-     * @param baseUrlResolver ベースURLの決め方
-     * @param traceIdProvider 要求中のトレースIDの参照
-     */
+    /** 組み立ての仕組みを作る。 */
     public ErrorResponseFactory(ProblemBaseUrlResolver baseUrlResolver, TraceIdProvider traceIdProvider) {
         this.baseUrlResolver = baseUrlResolver;
         this.traceIdProvider = traceIdProvider;
     }
 
-    /**
-     * ErrorResponse を組み立てる。
-     *
-     * @param request 要求
-     * @param type 問題の種類
-     * @param detail 利用者に見せてよい説明（無ければ null。問題の種類の説明を使う）
-     * @return ErrorResponse
-     */
+    /** ErrorResponse を組み立てる。 */
     public ProblemDetail create(HttpServletRequest request, ProblemType type, String detail) {
         return create(request, type, detail, Map.of());
     }
 
     /**
-     * 追加の項目を持つ ErrorResponse を組み立てる（Intent 260923-dsl-schema-loader の U4、BR8.1）。
+     * 追加の項目を持つ ErrorResponse を組み立てる。
      *
      * <p>追加の項目は、既存の項目名（{@link #RESERVED_PROPERTIES}）を上書きしない（その名前の項目は載せない）。
-     *
-     * @param request 要求
-     * @param type 問題の種類
-     * @param detail 利用者に見せてよい説明（無ければ null。問題の種類の説明を使う）
-     * @param properties 追加の項目（名前と値）
-     * @return ErrorResponse
      */
     public ProblemDetail create(
             HttpServletRequest request, ProblemType type, String detail, Map<String, Object> properties) {

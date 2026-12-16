@@ -20,9 +20,6 @@ import java.util.Objects;
 /**
  * グループの ID と名前の投影（一覧の行・詳細・要約の読み取り）。{@code group.service} が業務処理の型に写す（web の層が DB アクセスの
  * 層の型に触れないため）。
- *
- * @param groupId グループの ID
- * @param name 名前
  */
 public record GroupRowView(long groupId, String name) {
 

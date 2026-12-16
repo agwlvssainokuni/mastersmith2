@@ -15,9 +15,5 @@
  */
 package cherry.mastersmith.dsl.domain;
 
-/**
- * 詳細・編集の画面に出すか（値）。
- *
- * @param visible 出すなら true
- */
+/** 詳細・編集の画面に出すか（値）。 */
 public record DetailSetting(boolean visible) {}

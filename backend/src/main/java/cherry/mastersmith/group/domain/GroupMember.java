@@ -22,13 +22,7 @@ import java.util.Objects;
  * グループの詳細のメンバー1人分（{@code entities.md} の GroupMember、BR7.4・BR9.1）。
  *
  * <p>氏名とメールアドレスは個人に関する値（{@code security-design.md} 4.2）。値を取り出すのは応答の DTO を作る web の層だけ。
- * パスワードのハッシュ値・ロックの判定の内部の値を持たない（BR9.2）。
- *
- * @param userId 利用者 ID
- * @param displayName 氏名
- * @param email メールアドレス
- * @param suspended 利用停止中か
- * @param addedAt メンバーに足した日時
+ * パスワードのハッシュ値・ロックの判定の内部の値を持たない。
  */
 public record GroupMember(long userId, String displayName, String email, boolean suspended, Instant addedAt) {
 

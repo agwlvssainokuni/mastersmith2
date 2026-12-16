@@ -31,20 +31,12 @@ public final class ArchClasses {
 
     private ArchClasses() {}
 
-    /**
-     * {@code cherry.mastersmith} の本番のクラス（テストのクラスを除く）を返す。
-     *
-     * @return 本番のクラス
-     */
+    /** {@code cherry.mastersmith} の本番のクラス（テストのクラスを除く）を返す。 */
     public static JavaClasses production() {
         return Production.CLASSES;
     }
 
-    /**
-     * {@code cherry.mastersmith} のテストのクラスだけを返す（テストの部品の構造の検査に使う）。
-     *
-     * @return テストのクラス
-     */
+    /** {@code cherry.mastersmith} のテストのクラスだけを返す（テストの部品の構造の検査に使う）。 */
     public static JavaClasses tests() {
         return Tests.CLASSES;
     }

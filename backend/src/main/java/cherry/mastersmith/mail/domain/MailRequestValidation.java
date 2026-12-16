@@ -33,14 +33,7 @@ public final class MailRequestValidation {
 
     private MailRequestValidation() {}
 
-    /**
-     * 依頼を確かめる。
-     *
-     * @param request 送信の依頼
-     * @param templateKnown templateId がテンプレートの一覧に有るか
-     * @param expectedVariableNames 一覧の差し込みの名前の集合（一覧に無いときは使わない）
-     * @return 確かめを通れば空、通らなければ失敗の種類（INVALID_INPUT または TEMPLATE_ERROR）
-     */
+    /** 依頼を確かめる。 */
     public static Optional<MailFailureKind> validate(
             MailRequest request, boolean templateKnown, Set<String> expectedVariableNames) {
         if (request.language() == null || !SUPPORTED_LANGUAGES.contains(request.language())) {
@@ -62,18 +55,13 @@ public final class MailRequestValidation {
         return Optional.empty();
     }
 
-    /**
-     * CR か LF を含むかを返す（BR3.2）。null は含まないとみなす（null は別の確かめで拒否する）。
-     *
-     * @param value 値
-     * @return CR か LF を含めば true
-     */
+    /** CR か LF を含むかを返す（BR3.2）。null は含まないとみなす（null は別の確かめで拒否する）。 */
     static boolean containsLineBreak(String value) {
         return value != null && (value.indexOf('\r') >= 0 || value.indexOf('\n') >= 0);
     }
 
     /**
-     * 差し込みの名前の集合が一覧と一致し、どの値も null・空・空白だけでないかを返す（BR3.3）。空白の判定は
+     * 差し込みの名前の集合が一覧と一致し、どの値も null・空・空白だけでないかを返す。空白の判定は
      * {@link String#strip()} と同じ（{@link Character#isWhitespace(int)}。半角の空白・タブ・全角の空白を含む）。
      */
     private static boolean variablesMatch(Map<String, String> variables, Set<String> expectedNames) {

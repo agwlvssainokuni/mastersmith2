@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 違いの数え方（BR5.7、AC4.1.2）。表示と確かめる表示で同じ数を使う。
+// 違いの数え方。表示と確かめる表示で同じ数を使う。
 import type { DslDiff, TableChange, TableDiff } from './api/types'
 
 /** 区分ごとの数 */

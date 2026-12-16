@@ -18,9 +18,9 @@ package cherry.mastersmith.mail.config;
 import java.util.Properties;
 
 /**
- * SMTP の暗号化の方式（BR1.5、NFR2.6）。Spring Boot の {@code spring.mail.*} の設定から分類する（U1 の項目は持たない。F1 B）。
+ * SMTP の暗号化の方式。Spring Boot の {@code spring.mail.*} の設定から分類する（U1 の項目は持たない。F1 B）。
  *
- * <p>分類の順（security-design.md の 2.3）: (1) {@code protocol} が {@code smtps}、または使う方式の {@code ssl.enable} が true なら
+ * <p>分類の順: (1) {@code protocol} が {@code smtps}、または使う方式の {@code ssl.enable} が true なら
  * SMTPS、(2) {@code mail.smtp.starttls.enable} と {@code mail.smtp.starttls.required} がどちらも true なら STARTTLS（必須）、
  * (3) そのほか（何も無い、{@code starttls.enable} だけの組を含む）は NONE。
  */
@@ -38,13 +38,7 @@ public enum EncryptionMode {
     /** SMTP の {@code protocol} の値（既定）。 */
     static final String PROTOCOL_SMTP = "smtp";
 
-    /**
-     * 設定から方式を分類する。純粋な関数。
-     *
-     * @param protocol 送信の部品の {@code protocol}（null・空は {@code smtp} とみなす）
-     * @param javaMailProperties 送信の部品の Jakarta Mail の設定
-     * @return 方式
-     */
+    /** 設定から方式を分類する。純粋な関数。 */
     public static EncryptionMode classify(String protocol, Properties javaMailProperties) {
         String used = protocol == null || protocol.isEmpty() ? PROTOCOL_SMTP : protocol;
         if (PROTOCOL_SMTPS.equals(used) || isTrue(javaMailProperties, "mail." + used + ".ssl.enable")) {

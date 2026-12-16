@@ -28,44 +28,25 @@ import org.springframework.core.env.Environment;
 @Configuration(proxyBeanMethods = false)
 public class InternalDbPlatformConfiguration {
 
-    /**
-     * 内部DB の接続プールに、種類ごとの接続のたびの文を設定する後処理。
-     *
-     * @param environment Spring の環境
-     * @return 後処理
-     */
+    /** 内部DB の接続プールに、種類ごとの接続のたびの文を設定する後処理。 */
     @Bean
     public static InternalDbPoolCustomizer internalDbPoolCustomizer(Environment environment) {
         return new InternalDbPoolCustomizer(InternalDbSettings.from(environment));
     }
 
-    /**
-     * 内部DB の種類の判断の結果（起動時に 1 回）。
-     *
-     * @param environment Spring の環境
-     * @return 判断の結果を持つ値
-     */
+    /** 内部DB の種類の判断の結果（起動時に 1 回）。 */
     @Bean
     public InternalDbSettings internalDbSettings(Environment environment) {
         return InternalDbSettings.from(environment);
     }
 
-    /**
-     * Flyway に種類に応じた移行の置き場を渡す部品。
-     *
-     * @param settings 種類の判断の結果
-     * @return Flyway の設定の差し替え
-     */
+    /** Flyway に種類に応じた移行の置き場を渡す部品。 */
     @Bean
     public InternalDbFlywayCustomizer internalDbFlywayCustomizer(InternalDbSettings settings) {
         return new InternalDbFlywayCustomizer(settings);
     }
 
-    /**
-     * 起動時の移行の入口（失敗の記録つき）。
-     *
-     * @return 移行の入口
-     */
+    /** 起動時の移行の入口（失敗の記録つき）。 */
     @Bean
     public InternalDbMigrationStrategy internalDbMigrationStrategy() {
         return new InternalDbMigrationStrategy();

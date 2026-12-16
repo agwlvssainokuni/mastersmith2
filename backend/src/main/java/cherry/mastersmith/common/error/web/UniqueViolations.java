@@ -44,12 +44,7 @@ final class UniqueViolations {
 
     private UniqueViolations() {}
 
-    /**
-     * 例外の連なりに一意の制約の違反があるかを判定する。
-     *
-     * @param failure 例外（null なら偽）
-     * @return 違反があれば真
-     */
+    /** 例外の連なりに一意の制約の違反があるかを判定する。 */
     static boolean isUniqueViolation(Throwable failure) {
         Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         for (Throwable current = failure; current != null && seen.add(current); current = current.getCause()) {

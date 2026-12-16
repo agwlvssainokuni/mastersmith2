@@ -28,18 +28,11 @@ public final class LockPolicy {
      * ログインの試みの結果と、書き込む状態を決める。
      *
      * <ol>
-     *   <li>解除時刻より前（{@code now < lockedUntil}）はロック中として拒否し、状態を変えない（BR3.3）
-     *   <li>解除時刻ちょうど・以後はロックを解き、失敗回数を 0 に戻してから判定する（BR3.4）
-     *   <li>一致すれば成功で、失敗回数を 0 にする（BR3.6）
-     *   <li>一致しなければ失敗回数を1増やし、しきい値に達したら解除時刻＝現在＋ロックの時間でロックする（BR3.1、BR3.2）
+     *   <li>解除時刻より前（{@code now < lockedUntil}）はロック中として拒否し、状態を変えない
+     *   <li>解除時刻ちょうど・以後はロックを解き、失敗回数を 0 に戻してから判定する
+     *   <li>一致すれば成功で、失敗回数を 0 にする
+     *   <li>一致しなければ失敗回数を1増やし、しきい値に達したら解除時刻＝現在＋ロックの時間でロックする
      * </ol>
-     *
-     * @param state 排他を取った後の最新の状態
-     * @param matched パスワードが一致したか
-     * @param now 現在時刻
-     * @param threshold ロックのしきい値（1 以上）
-     * @param lockDuration ロックの時間
-     * @return 判定の結果
      */
     public static LockDecision decide(
             LockState state, boolean matched, Instant now, int threshold, Duration lockDuration) {

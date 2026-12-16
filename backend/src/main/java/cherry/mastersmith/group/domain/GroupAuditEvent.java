@@ -24,22 +24,9 @@ import java.util.Objects;
  *
  * <p>業務処理がトランザクションの中で知らせ、確定の後に AuditLog（{@code audit}）が受けて監査の行を1行追記する。成功は操作の
  * トランザクションの中、業務の拒否は1つ目のトランザクションを巻き戻した後の2つ目のトランザクション（書き込みなし）の中で知らせる
- * （BR5.7、{@code reliability-design.md} 2.3）。入力の誤り・排他の待ちの上限切れ・読み取りでは出さない（BR8.3）。
+ * （BR5.7、{@code reliability-design.md} 2.3）。入力の誤り・排他の待ちの上限切れ・読み取りでは出さない。
  *
- * <p>メールアドレス・氏名・パスワード・トークン・ハッシュ値を持たない（BR8.7）。対象の利用者は ID だけで示す。
- *
- * @param operation 操作の区分
- * @param actorUserId 操作した管理者の利用者 ID（認証の主体から読んだ値）
- * @param targetGroupId 対象のグループの ID（作成の成功では作った ID、作成の名前の重なりでは null、存在しない ID の拒否では要求の ID。
- *     BR8.4）
- * @param targetUserId 対象の利用者 ID（メンバーの追加・外しだけ。存在しない利用者の拒否でも要求の ID。ほかの操作では null）
- * @param succeeded 成功したか
- * @param failure 失敗の理由（成功のときは null）
- * @param detail detail の中身（グループ・利用者が無い拒否では null。BR8.5）
- * @param occurredAt 出来事が起きた日時（注入した時計の値）
- * @param sourceIp 接続元IP
- * @param userAgent User-Agent（無ければ null）
- * @param traceId トレースID（無ければ null）
+ * <p>メールアドレス・氏名・パスワード・トークン・ハッシュ値を持たない。対象の利用者は ID だけで示す。
  */
 public record GroupAuditEvent(
         GroupOperation operation,
@@ -79,18 +66,7 @@ public record GroupAuditEvent(
         }
     }
 
-    /**
-     * 成功の出来事を作る。
-     *
-     * @param operation 操作の区分
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param targetGroupId 対象のグループの ID
-     * @param targetUserId 対象の利用者 ID（メンバーの追加・外しだけ。ほかは null）
-     * @param detail detail の中身
-     * @param occurredAt 日時
-     * @param origin 要求の送り手の情報
-     * @return 出来事
-     */
+    /** 成功の出来事を作る。 */
     public static GroupAuditEvent succeeded(
             GroupOperation operation,
             long actorUserId,
@@ -113,19 +89,7 @@ public record GroupAuditEvent(
                 origin.traceId());
     }
 
-    /**
-     * 業務の拒否の出来事を作る。
-     *
-     * @param operation 操作の区分
-     * @param actorUserId 操作した管理者の利用者 ID
-     * @param targetGroupId 対象のグループの ID（作成の名前の重なりでは null）
-     * @param targetUserId 対象の利用者 ID（メンバーの追加・外しだけ。ほかは null）
-     * @param failure 失敗の理由
-     * @param detail detail の中身（グループ・利用者が無い拒否では null）
-     * @param occurredAt 日時
-     * @param origin 要求の送り手の情報
-     * @return 出来事
-     */
+    /** 業務の拒否の出来事を作る。 */
     public static GroupAuditEvent failed(
             GroupOperation operation,
             long actorUserId,

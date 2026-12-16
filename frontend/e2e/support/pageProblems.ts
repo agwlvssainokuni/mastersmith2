@@ -36,7 +36,7 @@ export function mentionsPath(message: ConsoleMessage, fragment: string): boolean
 }
 
 /**
- * 未ログインで画面を開くと、ログイン状態の復元がトークンの更新を1回試みて 401 になる（BR8.4）。ブラウザはこれを
+ * 未ログインで画面を開くと、ログイン状態の復元がトークンの更新を1回試みて 401 になる。ブラウザはこれを
  * 「資源の読み込みの失敗」として表示するため、その1件だけを数えない（watchPage の既定）。
  */
 export function isRefreshFailure(message: ConsoleMessage): boolean {

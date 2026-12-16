@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 /**
- * 同梱の JSON Schema による構文の検証と、意味の検証（BR2.2・BR3.1〜BR3.7）。外部の URL を取りに行かない（BR1.6）。
+ * 同梱の JSON Schema による構文の検証と、意味の検証（BR2.2・BR3.1〜BR3.7）。外部の URL を取りに行かない。
  * {@code dsl} の外から使わない。
  */
 package cherry.mastersmith.dsl.validate;

@@ -24,19 +24,10 @@ import java.util.Map;
 /**
  * 作成の API の本文（{@code POST /api/tables/rows}、Intent 261016-business-data-views の U2、契約 C3 を X1 の形にしたもの）。値は文字か
  * null で受け、サーバーが型として読む。
- *
- * @param schema スキーマ名
- * @param table テーブル名
- * @param definitionId 画面が持っている定義の識別（書き込みでは必須。無ければ定義が古い扱い）
- * @param values カラムと値（入れたカラムだけ）
  */
 public record RowCreateRequest(String schema, String table, DefinitionIdBody definitionId, Map<String, String> values) {
 
-    /**
-     * 確かめる前の要求にする。
-     *
-     * @return 要求
-     */
+    /** 確かめる前の要求にする。 */
     WriteRequest toRequest() {
         return new WriteRequest(
                 new TableQuery(schema, table, DefinitionIdBody.toRequested(definitionId)),

@@ -195,7 +195,7 @@ const ja: Record<string, string> = {
   'tables.error.DATE_TIME_OVERLAP': 'どちらの時刻かを選んでください',
   'tables.error.TIME_ZONE_UNAVAILABLE': '時刻を表示できません',
 
-  // 表示のタイムゾーンの案内の1行と日時の欄（Intent 261102-timezone-ui-polish の U4、frontend-components.md の 5節、D9・D15・D21・D24）
+  // 表示のタイムゾーンの案内の1行と日時の欄
   'tables.timeZone.notice.saved': '表示のタイムゾーン: {{zone}}',
   'tables.timeZone.notice.browser': '表示のタイムゾーン: ブラウザのタイムゾーン（{{zone}}）',
   'tables.timeZone.notice.savedUnresolvable':
@@ -219,7 +219,7 @@ const ja: Record<string, string> = {
   'tables.dateTime.earlier': '先（{{offset}}）',
   'tables.dateTime.later': '後（{{offset}}）',
 
-  // 他テーブル参照（Intent 261029-reference-lookup-cleanup の U3、frontend-components.md の 5節、D36）
+  // 他テーブル参照
   'tables.reference.noPermission': '参照先を読む権限がないため変更できません',
   'tables.reference.tooMany':
     '候補が多いため選べません。管理者に、検索（ピッカー）への切り替えを依頼してください',
@@ -428,14 +428,14 @@ const en: Record<string, string> = {
     'Creating a row in this table requires values for fields you cannot enter. Contact your administrator.',
   'tables.error.NO_CHANGE': 'No fields were changed.',
 
-  // 日時の欄の画面だけの誤り（Intent 261102-timezone-ui-polish の U4）
+  // 日時の欄の画面だけの誤り
   'tables.error.DATE_TIME_FORMAT': 'Enter the date and time as YYYY-MM-DD HH:mm:ss',
   'tables.error.DATE_TIME_GAP':
     'This time does not exist in {{zone}} (it is skipped by a daylight saving time change)',
   'tables.error.DATE_TIME_OVERLAP': 'Choose which time you mean',
   'tables.error.TIME_ZONE_UNAVAILABLE': 'Time unavailable',
 
-  // 表示のタイムゾーンの案内の1行と日時の欄（Intent 261102-timezone-ui-polish の U4）
+  // 表示のタイムゾーンの案内の1行と日時の欄
   'tables.timeZone.notice.saved': 'Display time zone: {{zone}}',
   'tables.timeZone.notice.browser': 'Display time zone: browser time zone ({{zone}})',
   'tables.timeZone.notice.savedUnresolvable':
@@ -460,7 +460,7 @@ const en: Record<string, string> = {
   'tables.dateTime.earlier': 'Earlier ({{offset}})',
   'tables.dateTime.later': 'Later ({{offset}})',
 
-  // 他テーブル参照（Intent 261029-reference-lookup-cleanup の U3、frontend-components.md の 5節、D36）
+  // 他テーブル参照
   'tables.reference.noPermission':
     'You cannot change this because you do not have permission to read the referenced data',
   'tables.reference.tooMany':

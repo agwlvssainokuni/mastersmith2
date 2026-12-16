@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// E2E の trace の設定の読み方を1か所に置く（Intent 260930-user-admin の U5、security-design.md 3.2・3.7）。
+// E2E の trace の設定の読み方を1か所に置く。
 // playwright.config.ts の use.trace と、110・120 の test.use({ trace: e2eTraceMode() }) が同じ読み方を使う。
 // - 既定は off（trace を残さない）。手元で調べるときだけ E2E_TRACE=on か retain-on-failure で有効にし、その実行は
 //   合否に使わず、見た後に frontend/test-results/ を消す（docs/verification.md の手順）。

@@ -34,9 +34,6 @@ final class RoleFieldErrors {
     /**
      * 名前の誤りの業務エラーを作る。理由は既存の入力の誤りの理由に写す（空 → {@code REQUIRED}、長すぎ → {@code TOO_LONG}、使えない
      * 文字 → {@code INVALID_CHARACTER}）。
-     *
-     * @param reason 名前の誤りの理由
-     * @return 業務エラー
      */
     static BusinessException name(RoleNameValidation.Reason reason) {
         FieldErrorReason fieldReason = switch (reason) {
@@ -47,13 +44,7 @@ final class RoleFieldErrors {
         return of(NAME, fieldReason);
     }
 
-    /**
-     * 項目の誤りの業務エラーを作る。
-     *
-     * @param field 項目の名前
-     * @param reason 理由
-     * @return 業務エラー
-     */
+    /** 項目の誤りの業務エラーを作る。 */
     static BusinessException of(String field, FieldErrorReason reason) {
         return FieldErrors.validationFailed(field, reason);
     }

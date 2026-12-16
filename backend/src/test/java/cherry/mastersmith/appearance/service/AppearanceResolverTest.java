@@ -129,7 +129,7 @@ class AppearanceResolverTest {
         assertThat(FontFamily.allowedValues()).isEqualTo("sans, serif");
     }
 
-    // ---- 性質ベースのテスト（NFR9.8） ----
+    // ---- 性質ベースのテスト ----
 
     /** 任意の文字列（空・空白・記号・全角・制御文字を含む）と null。 */
     @Provide

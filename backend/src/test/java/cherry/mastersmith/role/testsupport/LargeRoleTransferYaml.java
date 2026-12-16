@@ -58,19 +58,7 @@ public final class LargeRoleTransferYaml {
 
     private LargeRoleTransferYaml() {}
 
-    /**
-     * 作る形の指定。
-     *
-     * @param roleCount ロールの数（1 以上）
-     * @param columnsPerRole ロールあたりの明示するカラムの数（0 以上）
-     * @param nameLength カラムの名前の長さ（基の名前より短ければ基の名前のまま。128 以下。0 なら基の名前のまま）
-     * @param targetBytes 目標のバイト数（UTF-8）
-     * @param schemaName スキーマの名前
-     * @param tablePrefix テーブルの名前の頭
-     * @param columnsPerTable テーブルあたりのカラムの数（1 以上）
-     * @param rolePrefix ロールの名前の頭
-     * @param columnPrefix カラムの名前の頭
-     */
+    /** 作る形の指定。 */
     public record Spec(
             int roleCount,
             int columnsPerRole,
@@ -89,15 +77,7 @@ public final class LargeRoleTransferYaml {
             }
         }
 
-        /**
-         * 既定のスキーマ・テーブル・ロールの名前で作る。
-         *
-         * @param roleCount ロールの数
-         * @param columnsPerRole ロールあたりのカラムの数
-         * @param nameLength カラムの名前の長さ
-         * @param targetBytes 目標のバイト数
-         * @return 指定
-         */
+        /** 既定のスキーマ・テーブル・ロールの名前で作る。 */
         public static Spec of(int roleCount, int columnsPerRole, int nameLength, long targetBytes) {
             return new Spec(
                     roleCount,
@@ -115,8 +95,6 @@ public final class LargeRoleTransferYaml {
     /**
      * 目標のバイト数ちょうどの YAML を作る。
      *
-     * @param spec 作る形
-     * @return YAML の文字列（UTF-8 でちょうど目標のバイト数）
      * @throws IllegalArgumentException 中身だけで目標のバイト数を超えるとき
      */
     public static String generate(Spec spec) {
@@ -164,12 +142,7 @@ public final class LargeRoleTransferYaml {
         return yaml.toString();
     }
 
-    /**
-     * 目標のバイト数ちょうどの YAML のバイト列を作る。
-     *
-     * @param spec 作る形
-     * @return UTF-8 のバイト列
-     */
+    /** 目標のバイト数ちょうどの YAML のバイト列を作る。 */
     public static byte[] generateBytes(Spec spec) {
         return generate(spec).getBytes(StandardCharsets.UTF_8);
     }
@@ -182,7 +155,6 @@ public final class LargeRoleTransferYaml {
     /**
      * 1ファイルのソースの起動で YAML を作り、指定の道に書く。
      *
-     * @param args 引数（クラスの説明のとおり）
      * @throws IOException 書けないとき
      */
     public static void main(String[] args) throws IOException {

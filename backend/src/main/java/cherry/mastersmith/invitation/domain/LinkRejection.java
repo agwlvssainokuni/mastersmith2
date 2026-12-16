@@ -17,7 +17,7 @@ package cherry.mastersmith.invitation.domain;
 
 /**
  * リンクを拒否した理由（内部だけ。BR7.6、{@code entities.md} の LinkRejection）。監査の失敗の理由にだけ使い、応答は理由によらず
- * {@code REGISTRATION_LINK_INVALID} にする（BR7.5）。
+ * {@code REGISTRATION_LINK_INVALID} にする。
  */
 public enum LinkRejection {
     /** トークンの形が合わない・ハッシュが無い（送り直しで古くなった・改ざん・定期の削除で消えたを含む）。 */

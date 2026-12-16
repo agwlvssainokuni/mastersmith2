@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 英語の表示と漏えいの横断のテスト（Intent 261004-role-menu の U6 の D28・D3、NFR4.3・NFR4.6・NFR1.6）。
+// 英語の表示と漏えいの横断のテスト。
 // - en で S3・S4・S5 の文言がすべて英語で、make-you-chic-ui の部品の日本語の既定（Table の「前へ」・Modal の「閉じる」など）が
 //   出ない。名前（ロール・スキーマ・氏名）は訳さない。S3（一覧）は groupadmin と同じ形のため、共通のテスト
 //   （itShowsNamedAdminListInEnglish）で流す。

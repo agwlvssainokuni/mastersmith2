@@ -18,14 +18,7 @@ package cherry.mastersmith.role.service;
 import java.time.Instant;
 import java.util.Objects;
 
-/**
- * ロール1件の値（作成の応答と1件の読み取りの元。契約 C7 の Role、BR3.1・BR3.7）。JPA のエンティティを業務処理の外へ出さないための写し。
- *
- * @param roleId ロールの ID
- * @param name 名前
- * @param createdAt 作成の日時
- * @param updatedAt 更新の日時
- */
+/** ロール1件の値（作成の応答と1件の読み取りの元。契約 C7 の Role、BR3.1・BR3.7）。JPA のエンティティを業務処理の外へ出さないための写し。 */
 public record RoleDetail(long roleId, String name, Instant createdAt, Instant updatedAt) {
 
     /** 値が null でないことを確かめる。 */

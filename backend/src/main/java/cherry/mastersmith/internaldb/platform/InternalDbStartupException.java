@@ -16,7 +16,7 @@
 package cherry.mastersmith.internaldb.platform;
 
 /**
- * 内部DB の起動の失敗で、起動を止める例外（BR5.1）。文は失敗の区分と固定の説明だけで、原因（cause）を連ねない（原因の連なりには
+ * 内部DB の起動の失敗で、起動を止める例外。文は失敗の区分と固定の説明だけで、原因（cause）を連ねない（原因の連なりには
  * 接続先・利用者名・パスワードを含む文が入りうるため）。
  */
 public class InternalDbStartupException extends RuntimeException {
@@ -25,21 +25,13 @@ public class InternalDbStartupException extends RuntimeException {
 
     private final StartupFailureKind failureKind;
 
-    /**
-     * 失敗の区分から作る。
-     *
-     * @param failureKind 失敗の区分
-     */
+    /** 失敗の区分から作る。 */
     public InternalDbStartupException(StartupFailureKind failureKind) {
         super("Internal DB startup failed: " + failureKind);
         this.failureKind = failureKind;
     }
 
-    /**
-     * 失敗の区分。
-     *
-     * @return 失敗の区分
-     */
+    /** 失敗の区分。 */
     public StartupFailureKind failureKind() {
         return failureKind;
     }

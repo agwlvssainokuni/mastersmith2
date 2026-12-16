@@ -56,23 +56,12 @@ public final class DslYaml {
 
     private DslYaml() {}
 
-    /**
-     * 組み立てを始める。
-     *
-     * @return 組み立て
-     */
+    /** 組み立てを始める。 */
     public static DslYaml dsl() {
         return new DslYaml();
     }
 
-    /**
-     * スキーマの名前と表示名を変える（メニューの組もこの名前で書く）。
-     *
-     * @param name スキーマ名
-     * @param ja 表示名（日本語）
-     * @param en 表示名（英語）
-     * @return この組み立て
-     */
+    /** スキーマの名前と表示名を変える（メニューの組もこの名前で書く）。 */
     public DslYaml schema(String name, String ja, String en) {
         this.schemaName = name;
         this.schemaJa = ja;
@@ -80,27 +69,14 @@ public final class DslYaml {
         return this;
     }
 
-    /**
-     * 最上位のメニューの項目（このスキーマのテーブルに紐付く）を足す。
-     *
-     * @param ja 表示名（日本語）
-     * @param en 表示名（英語）
-     * @param table 紐付くテーブル
-     * @return この組み立て
-     */
+    /** 最上位のメニューの項目（このスキーマのテーブルに紐付く）を足す。 */
     public DslYaml menu(String ja, String en, String table) {
         menus.add("  - label: { ja: " + quote(ja) + ", en: " + quote(en) + " }\n    table: { schema: "
                 + quote(schemaName) + ", name: " + quote(table) + " }\n");
         return this;
     }
 
-    /**
-     * 深さ depth の1本の枝のメニュー（最も深い項目だけがテーブルに紐付く）を足す。
-     *
-     * @param depth 深さ（1 以上）
-     * @param table 紐付くテーブル
-     * @return この組み立て
-     */
+    /** 深さ depth の1本の枝のメニュー（最も深い項目だけがテーブルに紐付く）を足す。 */
     public DslYaml deepMenu(int depth, String table) {
         StringBuilder yaml = new StringBuilder();
         for (int level = 1; level <= depth; level++) {
@@ -126,27 +102,12 @@ public final class DslYaml {
         return this;
     }
 
-    /**
-     * 表示名が物理名のテーブルを足す。
-     *
-     * @param name 物理名
-     * @param columns カラム（1件以上）
-     * @return この組み立て
-     */
+    /** 表示名が物理名のテーブルを足す。 */
     public DslYaml table(String name, Column... columns) {
         return table(name, name, name, false, columns);
     }
 
-    /**
-     * テーブルまたはビューを足す。
-     *
-     * @param name 物理名
-     * @param ja 表示名（日本語）
-     * @param en 表示名（英語）
-     * @param view ビューなら true
-     * @param columns カラム（1件以上）
-     * @return この組み立て
-     */
+    /** テーブルまたはビューを足す。 */
     public DslYaml table(String name, String ja, String en, boolean view, Column... columns) {
         StringBuilder yaml = new StringBuilder();
         yaml.append("      ").append(name).append(":\n");
@@ -164,11 +125,7 @@ public final class DslYaml {
         return this;
     }
 
-    /**
-     * YAML の本文を返す。
-     *
-     * @return 本文
-     */
+    /** YAML の本文を返す。 */
     public String yaml() {
         StringBuilder yaml = new StringBuilder("version: 2\n");
         yaml.append(menus.isEmpty() ? "menus: []\n" : "menus:\n");
@@ -185,37 +142,17 @@ public final class DslYaml {
         return yaml.toString();
     }
 
-    /**
-     * YAML の本文を UTF-8 のバイト列で返す。
-     *
-     * @return 本文のバイト列
-     */
+    /** YAML の本文を UTF-8 のバイト列で返す。 */
     public byte[] bytes() {
         return yaml().getBytes(StandardCharsets.UTF_8);
     }
 
-    /**
-     * 表示名が物理名で、型が VARCHAR(10) のカラムを作る。
-     *
-     * @param name 物理名
-     * @return カラム
-     */
+    /** 表示名が物理名で、型が VARCHAR(10) のカラムを作る。 */
     public static Column column(String name) {
         return new Column(name, name, name, "VARCHAR", 10, null, null, null);
     }
 
-    /**
-     * カラムの定義。
-     *
-     * @param name 物理名
-     * @param ja 表示名（日本語）
-     * @param en 表示名（英語）
-     * @param typeName DB 上の型の名前
-     * @param length 長さ（無ければ null）
-     * @param precision 精度（無ければ null）
-     * @param scale 小数の桁（無ければ null）
-     * @param listOrder 一覧の並び順（一覧に出さなければ null）
-     */
+    /** カラムの定義。 */
     public record Column(
             String name,
             String ja,
@@ -226,36 +163,17 @@ public final class DslYaml {
             Integer scale,
             Integer listOrder) {
 
-        /**
-         * 表示名を変える。
-         *
-         * @param newJa 日本語
-         * @param newEn 英語
-         * @return 変えたカラム
-         */
+        /** 表示名を変える。 */
         public Column label(String newJa, String newEn) {
             return new Column(name, newJa, newEn, typeName, length, precision, scale, listOrder);
         }
 
-        /**
-         * 型を変える。
-         *
-         * @param newTypeName 型の名前
-         * @param newLength 長さ
-         * @param newPrecision 精度
-         * @param newScale 小数の桁
-         * @return 変えたカラム
-         */
+        /** 型を変える。 */
         public Column type(String newTypeName, Integer newLength, Integer newPrecision, Integer newScale) {
             return new Column(name, ja, en, newTypeName, newLength, newPrecision, newScale, listOrder);
         }
 
-        /**
-         * 一覧に出す。
-         *
-         * @param order 並び順
-         * @return 変えたカラム
-         */
+        /** 一覧に出す。 */
         public Column listed(int order) {
             return new Column(name, ja, en, typeName, length, precision, scale, order);
         }
@@ -280,23 +198,12 @@ public final class DslYaml {
         }
     }
 
-    /**
-     * U2 の本物の読み込みの口を作る（正規表現の確かめの部品は使う側で閉じる）。
-     *
-     * @param patterns 正規表現の確かめの部品
-     * @return 読み込みの口
-     */
+    /** U2 の本物の読み込みの口を作る（正規表現の確かめの部品は使う側で閉じる）。 */
     public static DslReader newReader(PatternChecker patterns) {
         return new DefaultDslReader(new SafeYamlParser(), new DslSchemaValidator(), new DslSemanticValidator(patterns));
     }
 
-    /**
-     * 本文を U2 で読み、検証を通ったモデルを返す（通らなければ失敗させる）。
-     *
-     * @param reader 読み込みの口
-     * @param yaml 本文
-     * @return モデル
-     */
+    /** 本文を U2 で読み、検証を通ったモデルを返す（通らなければ失敗させる）。 */
     public static DslModel model(DslReader reader, byte[] yaml) {
         DslReadResult result = reader.read(yaml);
         if (result instanceof DslReadResult.Valid valid) {

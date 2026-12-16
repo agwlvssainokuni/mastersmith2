@@ -86,16 +86,7 @@ public class Invitation {
     /** JPA が使う。 */
     protected Invitation() {}
 
-    /**
-     * 新しい招待を作る（状態と送信の結果は招待中・送信中。BR2.6）。
-     *
-     * @param email 正規化した招待先のメールアドレス
-     * @param language 招待の言語
-     * @param tokenHash トークンのハッシュ（32 バイト）
-     * @param invitedByUserId 招待した管理者の利用者 ID
-     * @param invitedAt 招待した時点
-     * @param expiresAt 有効期限（招待した時点より後）
-     */
+    /** 新しい招待を作る（状態と送信の結果は招待中・送信中。BR2.6）。 */
     public Invitation(
             InvitationEmail email,
             Language language,
@@ -135,24 +126,14 @@ public class Invitation {
         }
     }
 
-    /**
-     * 期限切れの招待中を置き換え済みにする（BR2.4）。
-     *
-     * @param now 今
-     */
+    /** 期限切れの招待中を置き換え済みにする（BR2.4）。 */
     public void replace(Instant now) {
         requirePending();
         this.state = InvitationState.REPLACED;
         this.endedAt = Objects.requireNonNull(now, "now");
     }
 
-    /**
-     * 送り直す（トークン・有効期限・送信の結果だけを置き換える。BR6.1）。
-     *
-     * @param newTokenHash 新しいトークンのハッシュ
-     * @param now 今
-     * @param newExpiresAt 新しい有効期限（今より後）
-     */
+    /** 送り直す（トークン・有効期限・送信の結果だけを置き換える。BR6.1）。 */
     public void resend(byte[] newTokenHash, Instant now, Instant newExpiresAt) {
         requirePending();
         this.tokenHash = requireHash(newTokenHash);
@@ -160,23 +141,14 @@ public class Invitation {
         this.sendResult = SendResult.PENDING;
     }
 
-    /**
-     * 取り消す（トークンのハッシュは残す。BR6.2）。
-     *
-     * @param now 今
-     */
+    /** 取り消す（トークンのハッシュは残す。BR6.2）。 */
     public void cancel(Instant now) {
         requirePending();
         this.state = InvitationState.CANCELLED;
         this.endedAt = Objects.requireNonNull(now, "now");
     }
 
-    /**
-     * 登録を完了した状態にする（BR7.3）。
-     *
-     * @param userId 作った利用者の ID
-     * @param now 今
-     */
+    /** 登録を完了した状態にする（BR7.3）。 */
     public void complete(long userId, Instant now) {
         requirePending();
         this.state = InvitationState.COMPLETED;
@@ -184,111 +156,62 @@ public class Invitation {
         this.endedAt = Objects.requireNonNull(now, "now");
     }
 
-    /**
-     * 今の時点で有効かを返す（BR3.3）。
-     *
-     * @param now 今
-     * @return 有効なら true
-     */
+    /** 今の時点で有効かを返す（BR3.3）。 */
     public boolean isValidAt(Instant now) {
         return InvitationValidity.isValid(state, expiresAt, now);
     }
 
-    /**
-     * 招待の ID を返す。
-     *
-     * @return ID（保存の前は null）
-     */
+    /** 招待の ID を返す。 */
     public Long getInvitationId() {
         return invitationId;
     }
 
-    /**
-     * 招待先のメールアドレスを返す。
-     *
-     * @return 正規化したメールアドレス（伏せ字の値の型）
-     */
+    /** 招待先のメールアドレスを返す。 */
     public InvitationEmail getEmail() {
         return new InvitationEmail(email);
     }
 
-    /**
-     * 招待の言語を返す。
-     *
-     * @return 言語
-     */
+    /** 招待の言語を返す。 */
     public Language getLanguage() {
         return language;
     }
 
-    /**
-     * トークンのハッシュの写しを返す。
-     *
-     * @return ハッシュ（32 バイト）
-     */
+    /** トークンのハッシュの写しを返す。 */
     public byte[] getTokenHash() {
         return tokenHash.clone();
     }
 
-    /**
-     * 招待した管理者の利用者 ID を返す。
-     *
-     * @return 利用者 ID
-     */
+    /** 招待した管理者の利用者 ID を返す。 */
     public long getInvitedByUserId() {
         return invitedByUserId;
     }
 
-    /**
-     * 招待した時点を返す。
-     *
-     * @return 時点
-     */
+    /** 招待した時点を返す。 */
     public Instant getInvitedAt() {
         return invitedAt;
     }
 
-    /**
-     * 有効期限を返す。
-     *
-     * @return 有効期限
-     */
+    /** 有効期限を返す。 */
     public Instant getExpiresAt() {
         return expiresAt;
     }
 
-    /**
-     * 送信の結果を返す。
-     *
-     * @return 送信の結果
-     */
+    /** 送信の結果を返す。 */
     public SendResult getSendResult() {
         return sendResult;
     }
 
-    /**
-     * 状態を返す。
-     *
-     * @return 状態
-     */
+    /** 状態を返す。 */
     public InvitationState getState() {
         return state;
     }
 
-    /**
-     * 終わった時点を返す。
-     *
-     * @return 時点（招待中は null）
-     */
+    /** 終わった時点を返す。 */
     public Instant getEndedAt() {
         return endedAt;
     }
 
-    /**
-     * 登録の完了で作った利用者の ID を返す。
-     *
-     * @return 利用者 ID（完了していなければ null）
-     */
+    /** 登録の完了で作った利用者の ID を返す。 */
     public Long getCompletedUserId() {
         return completedUserId;
     }

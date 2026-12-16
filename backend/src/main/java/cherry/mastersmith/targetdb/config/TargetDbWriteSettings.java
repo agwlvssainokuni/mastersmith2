@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * 起動時に1回だけ点検した、対象DB の書き込みの接続の設定の状態（Intent 261016-business-data-views の U2、BR9.1・NFR4.11）。
+ * 起動時に1回だけ点検した、対象DB の書き込みの接続の設定の状態。
  * 使わない・欠けがある・使える のどれかで、動いている間は変わらない。
  *
  * <p>読み取りの設定が使えて（{@link TargetDbSettings.Usable}）、書き込みのユーザー名とパスワードの両方があるときだけ「使える」に
@@ -45,11 +45,7 @@ public sealed interface TargetDbWriteSettings {
     /** 書き込みを使わない（読み取りが使えない、または書き込みの資格情報が両方とも空）。WARN は出さない。 */
     record NotConfigured() implements TargetDbWriteSettings {}
 
-    /**
-     * 書き込みの設定に欠け・不正があるため使わない（片方だけの資格情報など）。
-     *
-     * @param problemItems 問題のある項目の名前（値は含めない）
-     */
+    /** 書き込みの設定に欠け・不正があるため使わない（片方だけの資格情報など）。 */
     record Incomplete(List<String> problemItems) implements TargetDbWriteSettings {
 
         /** 一覧を変更できないものにする。 */
@@ -58,11 +54,7 @@ public sealed interface TargetDbWriteSettings {
         }
     }
 
-    /**
-     * 使える。対象DB にはまだ接続していない。
-     *
-     * @param read 読み取りの設定（接続先はこれをそのまま使う。BR9.1）
-     */
+    /** 使える。対象DB にはまだ接続していない。 */
     record Usable(TargetDbSettings.Usable read) implements TargetDbWriteSettings {
 
         /** 読み取りの設定が必須であることを確かめる。 */
@@ -70,41 +62,23 @@ public sealed interface TargetDbWriteSettings {
             Objects.requireNonNull(read, "read は必須です");
         }
 
-        /**
-         * DB の種類を返す。
-         *
-         * @return DB の種類
-         */
+        /** DB の種類を返す。 */
         public DatabaseProduct product() {
             return read.product();
         }
 
-        /**
-         * 書き込みの文1回の待ちの上限を返す。
-         *
-         * @return 待ちの上限
-         */
+        /** 書き込みの文1回の待ちの上限を返す。 */
         public Duration queryTimeout() {
             return read.properties().queryTimeout().write();
         }
 
-        /**
-         * 書き込みの設定を返す。
-         *
-         * @return 書き込みの設定（文字列にするときは資格情報を伏せる）
-         */
+        /** 書き込みの設定を返す。 */
         public TargetDbProperties.Write write() {
             return read.properties().write();
         }
     }
 
-    /**
-     * 書き込みの設定を点検する。ログは出さない（WARN は呼び出し側が1回だけ出す）。
-     *
-     * @param settings 読み取りの設定の点検の結果
-     * @param properties 設定
-     * @return 点検の結果
-     */
+    /** 書き込みの設定を点検する。ログは出さない（WARN は呼び出し側が1回だけ出す）。 */
     static TargetDbWriteSettings inspect(TargetDbSettings settings, TargetDbProperties properties) {
         TargetDbProperties.Write write = properties.write();
         boolean hasUsername = !isBlank(write.username());

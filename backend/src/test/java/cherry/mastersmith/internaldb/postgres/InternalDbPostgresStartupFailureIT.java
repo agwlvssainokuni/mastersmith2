@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.system.CapturedOutput;
 
 /**
- * 内部DB を PostgreSQL で動かす経路の、接続の失敗の結合テスト（FR3.10・NFR2.6・NFR4.4）。パスワードが違うと起動が止まり、
+ * 内部DB を PostgreSQL で動かす経路の、接続の失敗の結合テスト。パスワードが違うと起動が止まり、
  * {@code CONNECTION_FAILED} の ERROR がちょうど 1 件で、アプリの全ロガー（Hikari・Spring を含む）の出力に URL・利用者名・パスワード・
  * ホスト・ポートが出ない。
  */

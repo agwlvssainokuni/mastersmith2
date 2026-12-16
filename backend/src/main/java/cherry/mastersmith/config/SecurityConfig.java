@@ -67,15 +67,6 @@ public class SecurityConfig {
     /**
      * フィルターの連鎖を作る。
      *
-     * @param http フィルターの連鎖の設定
-     * @param contributors 追加の決まり（U2・U3）
-     * @param defaultAccesses API の既定の扱い（U3、0個か1個）
-     * @param headerProperties 応答のヘッダーの設定
-     * @param webProperties Web の設定
-     * @param bodyLimitRoutes 本文の上限の道ごとの決まり（各機能）
-     * @param sizeRejectionListeners 本文の上限で断ったことの受け取り（各機能）
-     * @param errorResponseWriter フィルターの段階のエラー応答の書き方
-     * @return フィルターの連鎖
      * @throws Exception 設定に失敗したとき、または差し込み口の検査に失敗したとき
      */
     @Bean

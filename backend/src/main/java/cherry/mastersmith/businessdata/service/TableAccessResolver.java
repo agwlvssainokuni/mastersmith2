@@ -45,7 +45,7 @@ import org.springframework.stereotype.Service;
 /**
  * 権限の写しを1回だけ取り、その写しの DSL で名前を照らして判定の材料を作る（契約 C1 の accessFor、BR1.2〜BR1.4・BR3.1〜BR3.3、
  * logical-components.md の L2）。U2 は、書き込みの設定があるかと、書き込みの検証の材料（{@code TableAccessPolicy} が写しの DSL から作る）、
- * 違反の後の確かめに使う外部キーの参照先の名前を、同じ材料に載せる（BR1.7・BR6.2・BR14.1）。
+ * 違反の後の確かめに使う外部キーの参照先の名前を、同じ材料に載せる。
  *
  * <p>内部DB のトランザクションを開かない（写しは解決の口の中の短い読み取りで取り終える。BR8.3）。対象DB には接続しない（DB の
  * 種類は設定から読む。BR8.4）。管理者の印は使わない。
@@ -59,13 +59,7 @@ public class TableAccessResolver {
 
     private final TargetWriteAccess writeAccess;
 
-    /**
-     * 作る。
-     *
-     * @param permissions 実効の権限の解決の口
-     * @param readAccess 業務データの読み取りの口（DB の種類だけを使う）
-     * @param writeAccess 業務データの書き込みの口（書き込みの設定があるかだけを使う。U2 の BR1.7）
-     */
+    /** 作る。 */
     public TableAccessResolver(
             EffectivePermissionResolver permissions, TargetReadAccess readAccess, TargetWriteAccess writeAccess) {
         this.permissions = permissions;
@@ -73,13 +67,7 @@ public class TableAccessResolver {
         this.writeAccess = writeAccess;
     }
 
-    /**
-     * 要求が指すテーブルの判定の材料を作る（判定の順の ②〜④）。
-     *
-     * @param userId 利用者 ID（要求の文脈から読んだもの）
-     * @param query 要求が指すテーブル
-     * @return 判定の材料、または拒否
-     */
+    /** 要求が指すテーブルの判定の材料を作る（判定の順の ②〜④）。 */
     public TableAccessResolution resolve(long userId, TableQuery query) {
         PermissionSnapshot snapshot = permissions.snapshotFor(userId);
         Optional<DslModel> dsl = snapshot.dsl();
@@ -106,13 +94,8 @@ public class TableAccessResolver {
     }
 
     /**
-     * 参照先のテーブルの判定の材料を、参照元と同じ写しで作る（Intent 261029-reference-lookup-cleanup の U1、BR2.2・BR2.3）。写しを
+     * 参照先のテーブルの判定の材料を、参照元と同じ写しで作る。写しを
      * 取り直さず、内部DB にも対象DB にも接続しない。参照先は参照元と同じスキーマに限る。
-     *
-     * @param snapshot 参照元の判定で取った写し
-     * @param schemaName 参照先のスキーマ（参照元のスキーマ）
-     * @param tableName 参照先のテーブル（DSL の {@code options.table}）
-     * @return 判定の材料（DSL が無い・DSL に無い名前・テーブルが NONE なら空）
      */
     public Optional<TableAccessView> referenceView(PermissionSnapshot snapshot, String schemaName, String tableName) {
         Optional<DslModel> dsl = snapshot.dsl();
@@ -156,7 +139,7 @@ public class TableAccessResolver {
         dsl.schemas().forEach(s -> schemaNames.add(s.name()));
         KnownIdentifiers names = new KnownIdentifiers(
                 schemaNames, schema.tables().keySet(), table.columns().keySet());
-        // 違反の後の確かめに使う、外部キーの参照先（同じスキーマ）の DSL のカラムの名前（U2 の BR6.2）。
+        // 違反の後の確かめに使う、外部キーの参照先（同じスキーマ）の DSL のカラムの名前。
         Map<String, Set<String>> referencedColumns = new HashMap<>();
         table.foreignKeys().forEach(key -> {
             DslTable referenced = schema.tables().get(key.referencedTable());

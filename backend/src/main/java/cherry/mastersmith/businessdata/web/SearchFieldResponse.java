@@ -21,17 +21,7 @@ import cherry.mastersmith.businessdata.domain.ValueType;
 import cherry.mastersmith.dsl.domain.DisplayName;
 import java.util.List;
 
-/**
- * 定義の応答の検索の項目（契約 C2 の {@code SearchField}、BR4.6・BR4.8・BR4.10）。
- *
- * @param column カラムの名前
- * @param displayName 表示名
- * @param operator 読み替えの後の演算子
- * @param valueType 受け渡しの型
- * @param defaultValue 既定の値（DSL のまま。無ければ null）
- * @param collapsed 折りたたみの欄に置くか
- * @param options CHOICE の選択肢（ほかは空）
- */
+/** 定義の応答の検索の項目（契約 C2 の {@code SearchField}、BR4.6・BR4.8・BR4.10）。 */
 public record SearchFieldResponse(
         String column,
         DisplayName displayName,
@@ -41,12 +31,7 @@ public record SearchFieldResponse(
         boolean collapsed,
         List<OptionResponse> options) {
 
-    /**
-     * 検索に使えるカラムから作る。
-     *
-     * @param column カラム（{@link ColumnAccess#search()} があるもの）
-     * @return 応答の項目
-     */
+    /** 検索に使えるカラムから作る。 */
     static SearchFieldResponse from(ColumnAccess column) {
         return new SearchFieldResponse(
                 column.column(),

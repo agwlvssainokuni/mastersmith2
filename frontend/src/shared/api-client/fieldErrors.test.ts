@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 項目ごとの誤りの読み取りのテスト（security-design.md の 3.2、NFR9.2・NFR9.6）。
+// 項目ごとの誤りの読み取りのテスト。
 // 性質ベースのテスト（fast-check）は、失敗したときに seed と path をテストの出力に示す（再現は fc.assert の第2引数に渡す）。
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'

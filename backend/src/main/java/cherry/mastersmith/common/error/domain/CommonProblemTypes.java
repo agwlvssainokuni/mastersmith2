@@ -102,11 +102,7 @@ public final class CommonProblemTypes {
 
     private CommonProblemTypes() {}
 
-    /**
-     * U1 が定義する問題の種類をすべて返す。
-     *
-     * @return 問題の種類の一覧
-     */
+    /** U1 が定義する問題の種類をすべて返す。 */
     public static List<ProblemType> all() {
         return List.of(
                 VALIDATION_FAILED,

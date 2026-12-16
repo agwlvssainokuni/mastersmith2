@@ -326,7 +326,7 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
                 // MySQL 9.7（Connector/J）が「SET sql_select_limit=1・件数・SET sql_select_limit=20・ページ」、MariaDB（3.5）が「件数・
                 // ページ」のまとまりになった。どちらも最初のまとまり（MySQL は件数の前の SET、MariaDB は件数）で止める（U1 の G23 の続き、
                 // U2 の generation-notes.md の N20）。MySQL で件数の問い合わせそのものを止めると、Connector/J の文の上限で 503 TIMEOUT
-                // になった後に壊れた接続がプールに戻り、次の1回が 503 UNAVAILABLE になる（U2 の G15）。止めた段が件数の段であることは、
+                // になった後に壊れた接続がプールに戻り、次の1回が 503 UNAVAILABLE になる。止めた段が件数の段であることは、
                 // 503 TIMEOUT（貸し出しの始めで止めると UNAVAILABLE）で確かめる。
                 r.relay().armAfterLargeChunks(0);
             }
@@ -371,7 +371,7 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
         }
 
         /**
-         * 件数の問い合わせそのものを止める（Intent 261025-deps-perf-carryover の FR3.2）。時間切れの後に壊れた接続をプールへ戻すと、次の
+         * 件数の問い合わせそのものを止める。時間切れの後に壊れた接続をプールへ戻すと、次の
          * 1回が同じ接続を借りて 503 UNAVAILABLE になった（261016-business-data-views の U2 の G15。MySQL の不具合）。直す前はこのテストの
          * 最後の表明が落ちる。
          *

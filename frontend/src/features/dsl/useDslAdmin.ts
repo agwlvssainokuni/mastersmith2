@@ -182,7 +182,7 @@ export function useDslAdmin(api: DslApi, save: (file: DslFile) => void, t: Featu
     )
   }, [api, checkForbidden])
 
-  // 画面を開いたら、今の状態とプレビューを同時に要求する（NFR1.18）。
+  // 画面を開いたら、今の状態とプレビューを同時に要求する。
   useEffect(() => {
     void loadStatus()
     void loadPreview()

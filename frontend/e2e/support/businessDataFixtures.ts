@@ -19,7 +19,7 @@
 // - 型は画面の側の型（src/features/tables/businessDataTypes.ts）を import type で読み、見本はその型で縛る。項目の名前と型が
 //   本物の応答と合うことは、180（B6）の中で shapeCompare で毎回確かめる（project.md の学び）。
 // - 値は架空の固定の文字と番号だけ。見本の行の値（主キー・セルの値）は、すべて目印 BUSINESS_VALUE_MARK を含む形で作り、
-//   報告に漏れたら secretValues の確かめで見つかるようにする（security-design.md の 8節）。
+//   報告に漏れたら secretValues の確かめで見つかるようにする。
 // - 列の名前も架空の固定の名前（code・name・note・price と c001〜c100）。行の数・列の数・長い値は引数で決める。
 import type { NavigationResponse } from '../../src/app/navigation/navigationApi'
 import type {
@@ -246,14 +246,7 @@ function rowItem(definition: TableDefinition, number: number): RowItem {
   }
 }
 
-/**
- * 一覧の見本（page ページ目の size 件。全体は total 件）。
- *
- * @param definition 定義
- * @param page ページの番号
- * @param size 1ページの件数
- * @param total 全体の件数
- */
+/** 一覧の見本（page ページ目の size 件。全体は total 件）。 */
 export function fixturePage(
   definition: TableDefinition,
   page: number,
@@ -391,14 +384,7 @@ function timeRowValues(number: number): Record<string, string | null> {
   }
 }
 
-/**
- * 時刻の表の一覧の見本（page ページ目の size 件。全体は total 件）。
- *
- * @param definition 時刻の表の定義
- * @param page ページの番号
- * @param size 1ページの件数
- * @param total 全体の件数
- */
+/** 時刻の表の一覧の見本（page ページ目の size 件。全体は total 件）。 */
 export function timePage(
   definition: TableDefinition,
   page: number,

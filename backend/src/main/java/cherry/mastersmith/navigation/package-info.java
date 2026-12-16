@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 /**
- * 業務のメニュー（Intent 261004-role-menu の U5、契約 C9）。作業ロールの実効の主権限で絞った業務のメニューの木を返す読み取りの API を
+ * 業務のメニュー。作業ロールの実効の主権限で絞った業務のメニューの木を返す読み取りの API を
  * 持つ。テーブルの置き場の問い合わせ（{@code GET /api/me/table-access}）は、画面が呼ばなくなったため Intent
  * 261025-deps-perf-carryover の FR3.3 で削除した。
  *
@@ -25,6 +25,6 @@
  * </ul>
  *
  * <p>依存してよい先は {@code dsl.service}・{@code dsl.domain}・{@code role.service}・{@code role.domain}・{@code auth.domain}・
- * {@code common} だけ（BR7.1）。どの機能も navigation に依存しない。repository の層と内部DB の表を持たず、読み取りだけ（BR6.2）。
+ * {@code common} だけ。どの機能も navigation に依存しない。repository の層と内部DB の表を持たず、読み取りだけ。
  */
 package cherry.mastersmith.navigation;

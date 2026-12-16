@@ -18,22 +18,12 @@ package cherry.mastersmith.businessdata.web;
 import cherry.mastersmith.businessdata.domain.ReferenceOption;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-/**
- * REFERENCE の選択肢1つの応答（Intent 261029-reference-lookup-cleanup の U1、契約 C2）。
- *
- * @param value 値（切らない）
- * @param label ラベル（NULL・バイナリ・password は null）
- */
+/** REFERENCE の選択肢1つの応答（Intent 261029-reference-lookup-cleanup の U1、契約 C2）。 */
 public record ReferenceOptionResponse(
         String value,
         @JsonInclude(JsonInclude.Include.ALWAYS) String label) {
 
-    /**
-     * 選択肢から作る。
-     *
-     * @param option 選択肢
-     * @return 応答
-     */
+    /** 選択肢から作る。 */
     static ReferenceOptionResponse from(ReferenceOption option) {
         return new ReferenceOptionResponse(option.value(), option.label());
     }

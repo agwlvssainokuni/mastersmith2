@@ -42,11 +42,7 @@ public class RoleTransferSlot {
 
     private final Semaphore permit = new Semaphore(1);
 
-    /**
-     * 入口を待たずに取る。取れなければ WARN を1回出す。
-     *
-     * @return 取れたら真
-     */
+    /** 入口を待たずに取る。取れなければ WARN を1回出す。 */
     public boolean tryAcquire() {
         if (permit.tryAcquire()) {
             return true;

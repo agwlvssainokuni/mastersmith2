@@ -43,23 +43,14 @@ import org.springframework.dao.DataAccessResourceFailureException;
 @TestConfiguration(proxyBeanMethods = false)
 public class DslManageTestHooks {
 
-    /**
-     * 差し込み口つきの履歴の表の DB アクセスを、本物の代わりに置く。
-     *
-     * @param entityManager JPA のエンティティの管理
-     * @return 差し込み口つきの DB アクセス
-     */
+    /** 差し込み口つきの履歴の表の DB アクセスを、本物の代わりに置く。 */
     @Bean
     @Primary
     public ControlledRevisionRepository controlledRevisionRepository(EntityManager entityManager) {
         return new ControlledRevisionRepository(entityManager);
     }
 
-    /**
-     * 止められる既定の DSL の生成を、本物の代わりに置く（対象DB を設定しないテストで使う）。
-     *
-     * @return 止められる生成
-     */
+    /** 止められる既定の DSL の生成を、本物の代わりに置く（対象DB を設定しないテストで使う）。 */
     @Bean
     @Primary
     public BlockingGenerator blockingGenerator() {
@@ -75,41 +66,24 @@ public class DslManageTestHooks {
 
         private volatile boolean failAfterCopy;
 
-        /**
-         * 作る。
-         *
-         * @param entityManager JPA のエンティティの管理
-         */
+        /** 作る。 */
         public ControlledRevisionRepository(EntityManager entityManager) {
             super(entityManager);
         }
 
-        /**
-         * 写しの直後の待ち合わせを始める。
-         *
-         * @param parties そろえる件数
-         * @param wait 待ちの上限
-         */
+        /** 写しの直後の待ち合わせを始める。 */
         public void arm(int parties, Duration wait) {
             maxWait = wait;
             barrier = new CountDownLatch(parties);
         }
 
-        /**
-         * 前回の待ち合わせで、決めた件数がそろったかを返す。
-         *
-         * @return そろったとき true
-         */
+        /** 前回の待ち合わせで、決めた件数がそろったかを返す。 */
         public boolean allArrived() {
             CountDownLatch current = barrier;
             return current != null && current.getCount() == 0;
         }
 
-        /**
-         * 写しの直後に失敗させるかを決める。
-         *
-         * @param fail 失敗させるなら true
-         */
+        /** 写しの直後に失敗させるかを決める。 */
         public void failAfterCopy(boolean fail) {
             failAfterCopy = fail;
         }
@@ -165,7 +139,6 @@ public class DslManageTestHooks {
         /**
          * 止めた生成に入るのを待つ。
          *
-         * @return 上限（20 秒）までに入れば true
          * @throws InterruptedException 割り込まれたとき
          */
         public boolean awaitEntered() throws InterruptedException {

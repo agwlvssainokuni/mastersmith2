@@ -21,9 +21,6 @@ import java.util.Objects;
 /**
  * 表示名の組（{@code entities.md} の ENT-004、BR3.2）。DSL の値をそのまま持ち、エスケープも空白の除去もしない。空の文字列（未設定）を
  * 許す。
- *
- * @param ja 日本語の表示名
- * @param en 英語の表示名
  */
 public record DisplayLabel(String ja, String en) {
 
@@ -33,12 +30,7 @@ public record DisplayLabel(String ja, String en) {
         Objects.requireNonNull(en, "en は必須です");
     }
 
-    /**
-     * DSL の表示名から作る（値をそのまま写す）。
-     *
-     * @param name DSL の表示名
-     * @return 表示名の組
-     */
+    /** DSL の表示名から作る（値をそのまま写す）。 */
     public static DisplayLabel of(DisplayName name) {
         Objects.requireNonNull(name, "name は必須です");
         return new DisplayLabel(name.ja(), name.en());

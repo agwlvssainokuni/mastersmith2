@@ -26,32 +26,22 @@ import java.util.function.Function;
  *
  * <ol>
  *   <li>{@code null} → 既定・警告なし
- *   <li>前後の空白（{@link String#strip()}。全角の空白・タブを含む）を除いて空 → 既定・警告なし（BR1.3）
+ *   <li>前後の空白（{@link String#strip()}。全角の空白・タブを含む）を除いて空 → 既定・警告なし
  *   <li>{@link Locale#ROOT} で小文字にして許される値の名前と一致 → その値・警告なし（BR1.1・BR1.2。実行環境の言語の設定に
  *       左右されない）
- *   <li>一致しない → 既定・警告あり（BR1.4）
+ *   <li>一致しない → 既定・警告あり
  * </ol>
  */
 public final class AppearanceResolver {
 
     private AppearanceResolver() {}
 
-    /**
-     * ブランドカラーを判定する。
-     *
-     * @param raw 設定の値（{@code null} 可）
-     * @return 判定の結果
-     */
+    /** ブランドカラーを判定する。 */
     public static Resolution<BrandColor> resolveBrandColor(String raw) {
         return resolve(raw, BrandColor.values(), BrandColor::value, BrandColor.defaultValue());
     }
 
-    /**
-     * フォントファミリーを判定する。
-     *
-     * @param raw 設定の値（{@code null} 可）
-     * @return 判定の結果
-     */
+    /** フォントファミリーを判定する。 */
     public static Resolution<FontFamily> resolveFontFamily(String raw) {
         return resolve(raw, FontFamily.values(), FontFamily::value, FontFamily.defaultValue());
     }

@@ -25,9 +25,6 @@ import java.util.Objects;
  * {@code LocalTime}、DATETIME_TZ は UTC の {@code OffsetDateTime}、TIME_TZ は要求の時差を保つ {@code OffsetTime}
  * （比較に使うときだけ方言が UTC に直す）。値を読むのは
  * {@code ColumnValueCodec} の1か所だけ。
- *
- * @param valueType 受け渡しの型（BINARY を除く）
- * @param value 型ごとの Java の値（NULL は null）
  */
 public record BoundValue(ValueType valueType, Object value) {
 

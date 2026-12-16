@@ -50,34 +50,18 @@ public final class CountingResolver implements EffectivePermissionResolver {
 
     private RuntimeException failure;
 
-    /**
-     * 作る。
-     *
-     * @param dsl 写しを作るときの適用中のモデル（null は「無い」）を返す操作
-     */
+    /** 作る。 */
     public CountingResolver(Supplier<DslModel> dsl) {
         this.dsl = dsl;
     }
 
-    /**
-     * テーブルの明示の主権限を置く。
-     *
-     * @param schemaName スキーマの名前
-     * @param tableName テーブルの名前
-     * @param main 主権限
-     * @return この替え物
-     */
+    /** テーブルの明示の主権限を置く。 */
     public CountingResolver table(String schemaName, String tableName, MainPermission main) {
         settings.put(PermissionTarget.table(schemaName, tableName), new PermissionValues(main, null, null));
         return this;
     }
 
-    /**
-     * 写し・解決の呼び出しで投げる例外を置く。
-     *
-     * @param failure 例外
-     * @return この替え物
-     */
+    /** 写し・解決の呼び出しで投げる例外を置く。 */
     public CountingResolver failWith(RuntimeException failure) {
         this.failure = failure;
         return this;
@@ -112,20 +96,12 @@ public final class CountingResolver implements EffectivePermissionResolver {
                 workRole, model, model == null ? null : model.dslHash(), workRole == null ? Map.of() : settings);
     }
 
-    /**
-     * 写しの呼び出しの回数を返す。
-     *
-     * @return 回数
-     */
+    /** 写しの呼び出しの回数を返す。 */
     public int snapshotCalls() {
         return snapshotCalls.get();
     }
 
-    /**
-     * 解決の呼び出しの回数を返す。
-     *
-     * @return 回数
-     */
+    /** 解決の呼び出しの回数を返す。 */
     public int resolveCalls() {
         return resolveCalls.get();
     }

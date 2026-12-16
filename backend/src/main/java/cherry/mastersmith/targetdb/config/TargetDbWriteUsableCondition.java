@@ -21,7 +21,7 @@ import org.springframework.context.annotation.ConditionContext;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 
 /**
- * 対象DB の書き込みの設定が「使える」ときだけ一致する条件（Intent 261016-business-data-views の U2、BR9.1・BR9.2）。書き込みの接続
+ * 対象DB の書き込みの設定が「使える」ときだけ一致する条件。書き込みの接続
  * （{@code targetWriteDataSource}）とその管理者（{@code targetWriteTransactionManager}）は、このときだけ作る。
  *
  * <p>点検は {@link TargetDbWriteSettings#inspect} と同じで、ログは出さない（WARN は {@link TargetDataSourceConfig} が1回だけ出す）。

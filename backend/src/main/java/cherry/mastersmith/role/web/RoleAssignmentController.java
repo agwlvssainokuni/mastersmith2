@@ -43,8 +43,8 @@ import org.springframework.web.bind.annotation.RestController;
  * <ul>
  *   <li>{@code GET /api/admin/roles/{roleId}/assignments}: 200 と割り当ての一覧（利用者は出どころつき、グループ。BR6.5・BR6.11）
  *   <li>{@code POST /api/admin/roles/{roleId}/assignments}: 204（本文は {@code userId} と {@code groupId} のちょうど一方。BR6.1〜BR6.3）
- *   <li>{@code DELETE /api/admin/roles/{roleId}/assignments/users/{userId}}: 204（BR6.4）
- *   <li>{@code DELETE /api/admin/roles/{roleId}/assignments/groups/{groupId}}: 204（BR6.4・BR6.6）
+ *   <li>{@code DELETE /api/admin/roles/{roleId}/assignments/users/{userId}}: 204
+ *   <li>{@code DELETE /api/admin/roles/{roleId}/assignments/groups/{groupId}}: 204
  * </ul>
  *
  * <p>誤りは 400 {@code VALIDATION_FAILED}（本文の項目は {@code fieldErrors}）、404 {@code ROLE_NOT_FOUND}・{@code USER_NOT_FOUND}・
@@ -69,23 +69,13 @@ public class RoleAssignmentController {
 
     private final RequestContextResolver context;
 
-    /**
-     * 作る。
-     *
-     * @param service 割り当ての業務処理
-     * @param context 要求の文脈の読み取り
-     */
+    /** 作る。 */
     public RoleAssignmentController(RoleAssignmentService service, RequestContextResolver context) {
         this.service = service;
         this.context = context;
     }
 
-    /**
-     * 割り当ての一覧を読む（BR6.5・BR6.11・BR12.1）。
-     *
-     * @param roleId ロールの ID
-     * @return 一覧
-     */
+    /** 割り当ての一覧を読む（BR6.5・BR6.11・BR12.1）。 */
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public RoleAssignmentsResponse list(@PathVariable("roleId") long roleId) {
         return switch (service.assignments(roleId)) {
@@ -94,14 +84,7 @@ public class RoleAssignmentController {
         };
     }
 
-    /**
-     * 利用者かグループにロールを割り当てる（BR6.1〜BR6.3・BR6.6・BR6.9）。
-     *
-     * @param roleId ロールの ID
-     * @param body 相手（ちょうど一方）
-     * @param request 要求
-     * @return 204
-     */
+    /** 利用者かグループにロールを割り当てる（BR6.1〜BR6.3・BR6.6・BR6.9）。 */
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> assign(
             @PathVariable("roleId") long roleId, @RequestBody AssignmentRequest body, HttpServletRequest request) {
@@ -118,14 +101,7 @@ public class RoleAssignmentController {
         return respond(result);
     }
 
-    /**
-     * 利用者への直接の割り当てを外す（BR6.4）。
-     *
-     * @param roleId ロールの ID
-     * @param userId 利用者 ID
-     * @param request 要求
-     * @return 204
-     */
+    /** 利用者への直接の割り当てを外す（BR6.4）。 */
     @DeleteMapping(path = "/users/{userId}")
     public ResponseEntity<Void> unassignUser(
             @PathVariable("roleId") long roleId, @PathVariable("userId") long userId, HttpServletRequest request) {
@@ -133,14 +109,7 @@ public class RoleAssignmentController {
         return respond(service.unassignUser(actor, context.origin(request), roleId, userId));
     }
 
-    /**
-     * グループへの割り当てを外す（BR6.4・BR6.6）。
-     *
-     * @param roleId ロールの ID
-     * @param groupId グループの ID
-     * @param request 要求
-     * @return 204
-     */
+    /** グループへの割り当てを外す（BR6.4・BR6.6）。 */
     @DeleteMapping(path = "/groups/{groupId}")
     public ResponseEntity<Void> unassignGroup(
             @PathVariable("roleId") long roleId, @PathVariable("groupId") long groupId, HttpServletRequest request) {

@@ -336,7 +336,7 @@ class BusinessDataReadControllerTest {
         assertThat(tooMany).isEqualTo("{\"kind\":\"REFERENCE\",\"status\":\"TOO_MANY\"}");
     }
 
-    // ── 参照先の検索とラベルの1件読み（Intent 261029-reference-lookup-cleanup の U1、B2） ──
+    // ── 参照先の検索とラベルの1件読み ──
 
     private static ReferenceRowsRequest searchBody(String column, String value, Object page) {
         return new ReferenceRowsRequest(

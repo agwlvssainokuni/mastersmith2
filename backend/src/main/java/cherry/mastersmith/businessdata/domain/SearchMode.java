@@ -16,7 +16,7 @@
 package cherry.mastersmith.businessdata.domain;
 
 /**
- * 読み替え（BR4.6）と演算子と型の表（BR4.9）を当てた後の検索の演算子（契約 C2 の {@code SearchField.operator}）。DSL の
+ * 読み替えと演算子と型の表を当てた後の検索の演算子（契約 C2 の {@code SearchField.operator}）。DSL の
  * {@code IN} は {@link #CHOICE} として扱う。
  */
 public enum SearchMode {

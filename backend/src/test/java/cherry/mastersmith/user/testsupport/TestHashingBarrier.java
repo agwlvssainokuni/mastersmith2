@@ -39,11 +39,7 @@ public class TestHashingBarrier implements PasswordEncoder {
 
     private volatile CyclicBarrier barrier;
 
-    /**
-     * 次からのハッシュの計算で待ち合わせる相手を決める。
-     *
-     * @param value 待ち合わせ（null なら待ち合わせない）
-     */
+    /** 次からのハッシュの計算で待ち合わせる相手を決める。 */
     public void barrier(CyclicBarrier value) {
         this.barrier = value;
     }
@@ -73,11 +69,7 @@ public class TestHashingBarrier implements PasswordEncoder {
     @TestConfiguration(proxyBeanMethods = false)
     public static class Config {
 
-        /**
-         * 本番のパスワードのハッシュの仕組みの代わりに使う。
-         *
-         * @return 待ち合わせられるハッシュの仕組み
-         */
+        /** 本番のパスワードのハッシュの仕組みの代わりに使う。 */
         @Bean
         @Primary
         public TestHashingBarrier testHashingBarrier() {

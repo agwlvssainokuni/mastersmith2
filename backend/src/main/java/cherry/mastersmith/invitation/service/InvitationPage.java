@@ -18,16 +18,7 @@ package cherry.mastersmith.invitation.service;
 import cherry.mastersmith.invitation.domain.UnavailableReason;
 import java.util.List;
 
-/**
- * 招待の一覧の1ページ（契約 C5 の InvitationPage、BR5.1〜BR5.4）。
- *
- * @param items 招待の要約（最後を超えたページでは空）
- * @param page ページ
- * @param size 1ページの件数（20）
- * @param total 招待中の件数
- * @param invitationEnabled 招待を使える設定なら true
- * @param unavailableReasons 使えない理由
- */
+/** 招待の一覧の1ページ（契約 C5 の InvitationPage、BR5.1〜BR5.4）。 */
 public record InvitationPage(
         List<InvitationSummary> items,
         int page,

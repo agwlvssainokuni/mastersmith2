@@ -39,7 +39,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 /**
- * V10（Intent 261004-role-menu の U3）の前の版との互換の結合テスト（計画の 11節 Q4: A、D-14、NFR3.6・BR8.8、基盤の設計の読み直しの
+ * V10の前の版との互換の結合テスト（計画の 11節 Q4: A、D-14、NFR3.6・BR8.8、基盤の設計の読み直しの
  * R-02・R-03）。
  *
  * <p>前の版のアプリは V1〜V9 だけを持つ。前の版と同じ Flyway の設定（{@code validate-on-migrate: true}、既定の

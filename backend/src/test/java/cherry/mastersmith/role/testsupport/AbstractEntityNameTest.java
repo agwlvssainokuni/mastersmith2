@@ -25,10 +25,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 /**
  * 名前の値（ロール・グループの名前。BR1.1〜BR1.5）の単体テストの共通の確かめ。型ごとのテスト（{@code RoleNameTest}・{@code GroupNameTest}）
  * が {@link EntityNameType} を渡して、同じ確かめを両方の型に流す（2巡目 段3でまとめた。もとは型ごとに同じ確かめを写していた）。
- *
- * @param <N> 名前の値の型
- * @param <V> 検証の結果の型
- * @param <R> 誤りの理由の型
  */
 public abstract class AbstractEntityNameTest<N, V, R> {
 
@@ -37,11 +33,7 @@ public abstract class AbstractEntityNameTest<N, V, R> {
 
     private final EntityNameType<N, V, R> type;
 
-    /**
-     * 名前の値の型を受け取る。
-     *
-     * @param type 名前の値の型
-     */
+    /** 名前の値の型を受け取る。 */
     protected AbstractEntityNameTest(EntityNameType<N, V, R> type) {
         this.type = type;
     }

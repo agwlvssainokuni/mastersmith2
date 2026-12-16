@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 日時変換（U1）の結果の型（LC6）。関数は例外を投げず、kind で分岐できる結果だけを返す。
+// 日時変換の結果の型（LC6）。関数は例外を投げず、kind で分岐できる結果だけを返す。
 // 呼ぶ側は kind を switch で尽くす。text・raw・instant は HTML ではない、ただの文字として扱う（SD2.1）。
 
 /** 夏時間で2回ある時刻のうち、どちらの時点を選ぶか（earlier は先、later は後） */

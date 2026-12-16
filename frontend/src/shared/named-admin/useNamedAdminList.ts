@@ -195,7 +195,7 @@ export function useNamedAdminList<A, R extends NamedAdminRow, P extends NamedAdm
     const load = latest.current
     mounted.current = true
     return () => {
-      // 画面を離れたら世代を進め、後から届いた答えをすべて捨てる（NFR2.11）。
+      // 画面を離れたら世代を進め、後から届いた答えをすべて捨てる。
       mounted.current = false
       load.invalidate()
     }

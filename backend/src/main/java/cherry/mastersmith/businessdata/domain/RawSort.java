@@ -15,10 +15,5 @@
  */
 package cherry.mastersmith.businessdata.domain;
 
-/**
- * 要求の並べ替え（確かめる前。契約 C2 の {@code sort}）。
- *
- * @param column カラムの名前（照らす前）
- * @param direction 向き（{@code ASC}・{@code DESC}。無ければ昇順）
- */
+/** 要求の並べ替え（確かめる前。契約 C2 の {@code sort}）。 */
 public record RawSort(String column, String direction) {}

@@ -67,10 +67,6 @@ public final class MailTemplateRegistry {
     /**
      * 一覧と置き場からテンプレートを準備する。
      *
-     * @param catalog テンプレートの一覧
-     * @param location 置き場（例 {@code classpath:mail/templates/}。末尾は {@code /}）
-     * @param resolver リソースの数え上げと読み込み
-     * @return 準備したテンプレート
      * @throws TemplatePreparationException 欠け・壊れ・名前の誤り・一覧に無い templateId があるとき
      */
     public static MailTemplateRegistry prepare(
@@ -134,34 +130,17 @@ public final class MailTemplateRegistry {
         return templateId + "_" + language;
     }
 
-    /**
-     * templateId が一覧に有るかを返す。
-     *
-     * @param templateId テンプレートの識別（null を含む）
-     * @return 一覧に有れば true
-     */
+    /** templateId が一覧に有るかを返す。 */
     public boolean contains(String templateId) {
         return templateId != null && definitions.containsKey(templateId);
     }
 
-    /**
-     * templateId の差し込みの名前の集合を返す。
-     *
-     * @param templateId テンプレートの識別（null を含む）
-     * @return 差し込みの名前の集合。一覧に無ければ空
-     */
+    /** templateId の差し込みの名前の集合を返す。 */
     public Optional<Set<String>> variableNames(String templateId) {
         return contains(templateId) ? Optional.of(definitions.get(templateId).variableNames()) : Optional.empty();
     }
 
-    /**
-     * 依頼の言語のテンプレートだけで描く（BR4.1）。差し込む値はエンジンの {@code {{ }}} でエスケープされる（BR2.4）。
-     *
-     * @param templateId テンプレートの識別
-     * @param language 言語
-     * @param variables 差し込む値
-     * @return 描いた本文。一覧に無い・描く途中で失敗したときは空（TEMPLATE_ERROR。BR4.4）
-     */
+    /** 依頼の言語のテンプレートだけで描く（BR4.1）。差し込む値はエンジンの {@code {{ }}} でエスケープされる（BR2.4）。 */
     public Optional<String> render(String templateId, String language, Map<String, String> variables) {
         Template template = templates.get(key(String.valueOf(templateId), String.valueOf(language)));
         if (template == null) {
@@ -174,11 +153,7 @@ public final class MailTemplateRegistry {
         }
     }
 
-    /**
-     * 準備したテンプレートの一覧（templateId と language の組の名前）を返す。起動の時の INFO に使う。
-     *
-     * @return {@code <templateId>_<language>} の名前の並び
-     */
+    /** 準備したテンプレートの一覧（templateId と language の組の名前）を返す。起動の時の INFO に使う。 */
     public List<String> preparedTemplateNames() {
         return new ArrayList<>(new TreeSet<>(templates.keySet()));
     }

@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.util.HtmlUtils;
 
 /**
- * 問題の種類の説明ページの HTML を作る（BR5.11、BR5.15、NFR3.9）。
+ * 問題の種類の説明ページの HTML を作る。
  *
  * <p>決まった形のひな形に、問題の種類の定義の値だけを HTML としてエスケープして埋め込む。要求から受け取った値（slug を含む）を
  * 受け取る口は持たない。埋め込みのスタイル・スクリプトは持たない（CSP の {@code 'self'} に合わせる）。
@@ -29,13 +29,7 @@ import org.springframework.web.util.HtmlUtils;
 @Component
 public class ProblemTypeHtmlRenderer {
 
-    /**
-     * 説明ページの HTML を作る。
-     *
-     * @param type 問題の種類
-     * @param language 表示言語
-     * @return HTML
-     */
+    /** 説明ページの HTML を作る。 */
     public String render(ProblemType type, DisplayLanguage language) {
         boolean en = language == DisplayLanguage.EN;
         String title = escape(type.title().in(language));

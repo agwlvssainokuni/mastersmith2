@@ -21,18 +21,8 @@ import java.util.Objects;
 /**
  * DSL の操作の出来事（契約 C7。AuditLog が元の操作の確定の後に受けて監査の表に記録する）。
  *
- * <p>DSL の本文と対象DB の接続先を持たない（BR7.2）。契約 C7 の項目に、監査の表の必須の列（接続元IP）と User-Agent を足した
+ * <p>DSL の本文と対象DB の接続先を持たない。契約 C7 の項目に、監査の表の必須の列（接続元IP）と User-Agent を足した
  * （項目の追加は安全な変更。契約の決まり）。
- *
- * @param type 種類
- * @param actorUserId 操作した管理者の利用者 ID
- * @param occurredAt 日時（UTC の時計から得た時点）
- * @param dslHash DSL の識別（読む前に大きさで断った投入では null）
- * @param source 出どころ（無ければ null）
- * @param rejectionKind 受け付けなかった投入の理由の種類（最初の誤りの種類、または {@code SIZE_LIMIT}。ほかは null。BR7.4）
- * @param sourceIp 接続元IP
- * @param userAgent User-Agent（無ければ null）
- * @param traceId トレースID（無ければ null）
  */
 public record DslOperationEvent(
         DslOperationType type,

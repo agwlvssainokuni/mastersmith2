@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * U2 の問題の種類（BR9.1。{@code ORIGIN_NOT_ALLOWED} は NFR Design の security-design 8章で加えたもの）。
  *
- * <p>説明には失敗の理由（存在しないメールアドレス・パスワード誤り・ロック中など）を載せない（BR2.4）。
+ * <p>説明には失敗の理由（存在しないメールアドレス・パスワード誤り・ロック中など）を載せない。
  */
 public final class AuthProblemTypes {
 
@@ -70,11 +70,7 @@ public final class AuthProblemTypes {
 
     private AuthProblemTypes() {}
 
-    /**
-     * U2 の問題の種類をすべて返す。
-     *
-     * @return 問題の種類の一覧
-     */
+    /** U2 の問題の種類をすべて返す。 */
     public static List<ProblemType> all() {
         return List.of(AUTHENTICATION_FAILED, AUTHENTICATION_REQUIRED, REFRESH_FAILED, ORIGIN_NOT_ALLOWED);
     }

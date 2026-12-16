@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 投入の入力（BR2.2・BR2.3、NFR1.20・NFR3.11）。入力のしかたと、送る前の大きさの判定、送る本文の読み出し。
+// 投入の入力。入力のしかたと、送る前の大きさの判定、送る本文の読み出し。
 // 大きさの判定は案内だけで、サーバー側の上限（413 DSL_TOO_LARGE）の代わりにしない。
 // 上限は 10 × 1024 × 1024 バイト（U5 の NFR 要件 tech-stack-decisions.md 2節。承認済みの機能設計の 5MB との差）。
 import type { SubmitSource } from './api/types'
@@ -89,7 +89,7 @@ export function submitReadiness(input: SubmitInput): SubmitReadiness {
 }
 
 /**
- * 送る本文を読み出す。選んでいる方だけを使い、上限の内のファイルはテキスト（UTF-8）として読む（BR2.2）。
+ * 送る本文を読み出す。選んでいる方だけを使い、上限の内のファイルはテキスト（UTF-8）として読む。
  * 入力が無い・上限を超えるときは読まずに null を返す。
  */
 export async function readSubmitPayload(input: SubmitInput): Promise<SubmitPayload | null> {

@@ -43,19 +43,11 @@ public @interface InternalDbSpringBootTest {
     /** パスワードのハッシュの計算を軽くする設定（bcrypt の cost 4）。 */
     String FAST_BCRYPT = "mastersmith.auth.password.bcrypt-cost=4";
 
-    /**
-     * Web の環境（{@link SpringBootTest#webEnvironment()}）。
-     *
-     * @return Web の環境
-     */
+    /** Web の環境（{@link SpringBootTest#webEnvironment()}）。 */
     @AliasFor(annotation = SpringBootTest.class)
     SpringBootTest.WebEnvironment webEnvironment() default SpringBootTest.WebEnvironment.MOCK;
 
-    /**
-     * 足す設定（{@link SpringBootTest#properties()}）。
-     *
-     * @return {@code key=value} の形の設定
-     */
+    /** 足す設定（{@link SpringBootTest#properties()}）。 */
     @AliasFor(annotation = SpringBootTest.class)
     String[] properties() default {};
 }

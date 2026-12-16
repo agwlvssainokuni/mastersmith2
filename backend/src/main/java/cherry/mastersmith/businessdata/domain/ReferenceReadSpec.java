@@ -20,19 +20,10 @@ import java.util.Objects;
 
 /**
  * 既存の行の SQL の部品の {@code search} に渡す、参照先の読み取りの指定（Intent 261029-reference-lookup-cleanup の U1、ADR-002、
- * BR11.2・BR11.4、NFR 設計 performance-design.md 1.1、entities.md の ReferenceReadSpec）。指定が無いときは今の一覧と同じ動き
- * （BR12.4）。新しい SQL のメソッドは作らず、文ごとの時間の上限は持たない（渡す session の上限で絞る。BR8.4）。
+ * BR11.2・BR11.4、NFR 設計 performance-design.md 1.1、entities.md の ReferenceReadSpec）。指定が無いときは今の一覧と同じ動き。
+ * 新しい SQL のメソッドは作らず、文ごとの時間の上限は持たない（渡す session の上限で絞る。BR8.4）。
  *
  * <p>名前（カラムの名前）だけを持ち、値を持たない。
- *
- * @param valueColumn 値のカラム（{@code SUBSTRING(…,1,10001)} で選ぶ。文字の型なら長さの条件を足す）
- * @param displayColumns ラベルのカラムと LOOKUP の一覧の列（一覧の上限で切って選ぶ。バイナリ・password は入れない。BR7.4）
- * @param excludeNullValue 値のカラムが NULL の行を読まない条件を足すなら true（BR4.2・BR5.8）
- * @param order 固定の並び（{@link ReferencePolicy#fixedOrder} で作る。利用者の並べ替えからは作らない）
- * @param count 件数の文を流すなら true（参照先の読み取りでは常に偽。BR5.7）
- * @param maxRows 読む行の上限（{@code LIMIT} と {@code setMaxRows}。BR8.6）
- * @param offset 読み飛ばす行の数（ピッカーの検索だけ。ほかは 0）
- * @param maxValueLength 値のカラムが文字の型のときの長さ（文字の数）の上限（{@code CHAR_LENGTH(値) <= この値}。NFR2.8）
  */
 public record ReferenceReadSpec(
         String valueColumn,
@@ -66,14 +57,7 @@ public record ReferenceReadSpec(
         }
     }
 
-    /**
-     * REFERENCE の選択肢を読む指定を作る（値が NULL の行を除く・件数の文を流さない・201 行・読み飛ばさない。BR4.2）。
-     *
-     * @param valueColumn 値のカラム
-     * @param displayColumns ラベルのカラム（バイナリ・password なら空）
-     * @param order 固定の並び
-     * @return 指定
-     */
+    /** REFERENCE の選択肢を読む指定を作る（値が NULL の行を除く・件数の文を流さない・201 行・読み飛ばさない。BR4.2）。 */
     public static ReferenceReadSpec options(String valueColumn, List<String> displayColumns, List<SortKey> order) {
         return new ReferenceReadSpec(valueColumn, displayColumns, true, order, false, OPTION_ROWS, 0, MAX_VALUE_LENGTH);
     }
@@ -90,40 +74,19 @@ public record ReferenceReadSpec(
     /** 保存前の確かめ（{@code check}）で読む行の上限（比べる 200 行と、まだあるかを知るだけの 1 行。BR8.6・BR9.4）。 */
     public static final int CHECK_ROWS = CHECK_COMPARED_ROWS + 1;
 
-    /**
-     * ピッカーの検索の指定を作る（値が NULL の行を除く・件数の文を流さない・21 行・{@code (page-1)×20} を読み飛ばす。BR5.7・BR5.8）。
-     *
-     * @param valueColumn 値のカラム
-     * @param displayColumns ラベルのカラムと一覧の列（バイナリ・password は入れない）
-     * @param order 固定の並び
-     * @param offset 読み飛ばす行の数
-     * @return 指定
-     */
+    /** ピッカーの検索の指定を作る（値が NULL の行を除く・件数の文を流さない・21 行・{@code (page-1)×20} を読み飛ばす。BR5.7・BR5.8）。 */
     public static ReferenceReadSpec picker(
             String valueColumn, List<String> displayColumns, List<SortKey> order, int offset) {
         return new ReferenceReadSpec(
                 valueColumn, displayColumns, true, order, false, PICKER_ROWS, offset, MAX_VALUE_LENGTH);
     }
 
-    /**
-     * ラベルの1件読みの指定を作る（値の一致の条件は呼ぶ側が渡す。1行・読み飛ばさない。BR6.3）。
-     *
-     * @param valueColumn 値のカラム
-     * @param displayColumns ラベルのカラム（バイナリ・password なら空）
-     * @param order 固定の並び
-     * @return 指定
-     */
+    /** ラベルの1件読みの指定を作る（値の一致の条件は呼ぶ側が渡す。1行・読み飛ばさない。BR6.3）。 */
     public static ReferenceReadSpec label(String valueColumn, List<String> displayColumns, List<SortKey> order) {
         return new ReferenceReadSpec(valueColumn, displayColumns, true, order, false, LABEL_ROWS, 0, MAX_VALUE_LENGTH);
     }
 
-    /**
-     * 保存前の確かめの指定を作る（出すのは値のカラムだけ・201 行・読み飛ばさない。値の一致の条件は呼ぶ側が渡す。BR9.4）。
-     *
-     * @param valueColumn 値のカラム
-     * @param order 固定の並び
-     * @return 指定
-     */
+    /** 保存前の確かめの指定を作る（出すのは値のカラムだけ・201 行・読み飛ばさない。値の一致の条件は呼ぶ側が渡す。BR9.4）。 */
     public static ReferenceReadSpec check(String valueColumn, List<SortKey> order) {
         return new ReferenceReadSpec(valueColumn, List.of(), true, order, false, CHECK_ROWS, 0, MAX_VALUE_LENGTH);
     }

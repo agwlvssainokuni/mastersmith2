@@ -18,15 +18,7 @@ package cherry.mastersmith.role.domain;
 import cherry.mastersmith.dsl.domain.DisplayName;
 import java.util.Objects;
 
-/**
- * 自分の権限の木の1つの節（契約 C8 の MyPermissionNodes の1件、FS の 2.11）。今の DSL の節だけで、実効の値と {@code inMenu} を持つ。
- *
- * @param target 対象
- * @param label DSL の表示名
- * @param effective 実効の値
- * @param inMenu 業務のメニューに出るか（テーブルの節だけ。実効の主権限が NONE でないとき真）
- * @param hasChildren 下の階層に DSL の節があるか
- */
+/** 自分の権限の木の1つの節（契約 C8 の MyPermissionNodes の1件、FS の 2.11）。今の DSL の節だけで、実効の値と {@code inMenu} を持つ。 */
 public record EffectiveNode(
         PermissionTarget target,
         DisplayName label,

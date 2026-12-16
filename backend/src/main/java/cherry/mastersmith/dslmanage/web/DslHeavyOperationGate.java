@@ -42,11 +42,7 @@ public class DslHeavyOperationGate implements HandlerInterceptor {
 
     private final DslLifecycle lifecycle;
 
-    /**
-     * 作る。
-     *
-     * @param lifecycle DSL の管理の業務処理（断ったことの指標）
-     */
+    /** 作る。 */
     public DslHeavyOperationGate(DslLifecycle lifecycle) {
         this.lifecycle = lifecycle;
     }

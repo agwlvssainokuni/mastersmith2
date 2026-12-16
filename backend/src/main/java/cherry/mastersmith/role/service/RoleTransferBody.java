@@ -21,8 +21,6 @@ import java.util.Objects;
 /**
  * 確かめ・適用の要求の本文の流れ（{@code reliability-design.md} 2.6、NFR1.9）。画面入出力の層は本文を読まずにこの型で業務処理に渡し、
  * 業務処理が入口（{@link RoleTransferSlot}）を取った後に上限まで読む。
- *
- * @param stream 本文の流れ（閉じるのは渡した側）
  */
 public record RoleTransferBody(InputStream stream) {
 

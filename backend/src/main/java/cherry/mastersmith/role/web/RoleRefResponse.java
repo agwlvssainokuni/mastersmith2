@@ -18,12 +18,7 @@ package cherry.mastersmith.role.web;
 import cherry.mastersmith.role.domain.WorkRoleRef;
 import cherry.mastersmith.role.service.RoleRef;
 
-/**
- * ロールの参照の応答（契約 C7 の RoleRef・C8 の roles と current の1件）。
- *
- * @param roleId ロールの ID
- * @param name ロールの名前
- */
+/** ロールの参照の応答（契約 C7 の RoleRef・C8 の roles と current の1件）。 */
 public record RoleRefResponse(long roleId, String name) {
 
     static RoleRefResponse from(RoleRef role) {

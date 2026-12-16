@@ -33,7 +33,7 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 
 /**
- * グループの結合テストの前提を作る手伝い（Intent 261004-role-menu の U3）。利用者・グループ・メンバーを本番のコードの書き込みを
+ * グループの結合テストの前提を作る手伝い。利用者・グループ・メンバーを本番のコードの書き込みを
  * 通さずに作る（テストのためだけの API・操作を本番のコードに足さないため）。
  *
  * <p>利用者のメールアドレスは予約のドメイン（{@code example.com}）だけ、氏名は明らかな見本の値にする。グループの名前はテストごとに
@@ -47,34 +47,19 @@ public final class GroupFixtures {
 
     private final JdbcTemplate jdbc;
 
-    /**
-     * 作る。
-     *
-     * @param users 利用者の表
-     * @param jdbc 内部DB への問い合わせ
-     */
+    /** 作る。 */
     public GroupFixtures(UserRepository users, JdbcTemplate jdbc) {
         this.users = users;
         this.jdbc = jdbc;
     }
 
-    /**
-     * 重ならないグループの名前を作る。
-     *
-     * @param prefix 名前の頭
-     * @return 名前
-     */
+    /** 重ならないグループの名前を作る。 */
     public static String uniqueName(String prefix) {
         return prefix + "-" + SEQUENCE.incrementAndGet() + "-"
                 + UUID.randomUUID().toString().substring(0, 8);
     }
 
-    /**
-     * 登録の終わった利用者を作る（管理者の印なし・停止なし）。
-     *
-     * @param displayName 氏名（見本の値）
-     * @return 利用者 ID
-     */
+    /** 登録の終わった利用者を作る（管理者の印なし・停止なし）。 */
     public long user(String displayName) {
         User user = users.save(new User(
                 "group-member-" + UUID.randomUUID() + "@example.com",
@@ -85,13 +70,7 @@ public final class GroupFixtures {
         return user.getUserId();
     }
 
-    /**
-     * グループを作る（作成と更新の日時は同じ値）。
-     *
-     * @param name 名前（{@link GroupName} の規則に合う値）
-     * @param createdAt 作成の日時
-     * @return グループの ID
-     */
+    /** グループを作る（作成と更新の日時は同じ値）。 */
     public long group(String name, Instant createdAt) {
         GroupName groupName = ((GroupNameValidation.Valid) GroupName.parse(name)).name();
         KeyHolder keys = new GeneratedKeyHolder();
@@ -110,23 +89,12 @@ public final class GroupFixtures {
         return keys.getKeyAs(Long.class);
     }
 
-    /**
-     * グループを作る（作成の日時は決まった値）。
-     *
-     * @param name 名前
-     * @return グループの ID
-     */
+    /** グループを作る（作成の日時は決まった値）。 */
     public long group(String name) {
         return group(name, Instant.parse("2026-10-02T00:00:00Z"));
     }
 
-    /**
-     * メンバーの行を足す。
-     *
-     * @param groupId グループの ID
-     * @param userId 利用者 ID
-     * @param addedAt 足した日時
-     */
+    /** メンバーの行を足す。 */
     public void member(long groupId, long userId, Instant addedAt) {
         jdbc.update(
                 "INSERT INTO group_members (group_id, user_id, added_at) VALUES (?, ?, ?)",
@@ -135,23 +103,13 @@ public final class GroupFixtures {
                 OffsetDateTime.ofInstant(addedAt, ZoneOffset.UTC));
     }
 
-    /**
-     * グループの数を返す。
-     *
-     * @param groupId グループの ID
-     * @return 行があれば 1、無ければ 0
-     */
+    /** グループの数を返す。 */
     public int groupRows(long groupId) {
         Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM groups WHERE group_id = ?", Integer.class, groupId);
         return count == null ? 0 : count;
     }
 
-    /**
-     * グループのメンバーの数を返す。
-     *
-     * @param groupId グループの ID
-     * @return メンバーの行の数
-     */
+    /** グループのメンバーの数を返す。 */
     public int memberRows(long groupId) {
         Integer count =
                 jdbc.queryForObject("SELECT COUNT(*) FROM group_members WHERE group_id = ?", Integer.class, groupId);

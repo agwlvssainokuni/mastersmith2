@@ -18,7 +18,7 @@ package cherry.mastersmith.role.testsupport;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * テストだけで内部DB に置く H2 のトリガー（計画の D-25、NFR3.2）。権限の設定の表に、カラムの名前が目印（{@value #MARK}）の行を書くと
+ * テストだけで内部DB に置く H2 のトリガー。権限の設定の表に、カラムの名前が目印（{@value #MARK}）の行を書くと
  * 失敗させる。適用の途中（JDBC のバッチの中）の失敗を、本番のコードに失敗の口を足さずに起こすために使う。
  *
  * <p>H2 はテストのコンパイルの依存に無い（実行時だけの依存）ため、トリガーは H2 のソースのトリガー（{@code CREATE TRIGGER … AS $$…$$}。
@@ -39,21 +39,13 @@ public final class FailingSettingTrigger {
 
     private FailingSettingTrigger() {}
 
-    /**
-     * トリガーを置く。
-     *
-     * @param jdbc 内部DB
-     */
+    /** トリガーを置く。 */
     public static void install(JdbcTemplate jdbc) {
         jdbc.execute("CREATE TRIGGER IF NOT EXISTS " + NAME + " BEFORE INSERT ON permission_settings FOR EACH ROW AS $$"
                 + SOURCE + "$$");
     }
 
-    /**
-     * トリガーを外す。
-     *
-     * @param jdbc 内部DB
-     */
+    /** トリガーを外す。 */
     public static void remove(JdbcTemplate jdbc) {
         jdbc.execute("DROP TRIGGER IF EXISTS " + NAME);
     }

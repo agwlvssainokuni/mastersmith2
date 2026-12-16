@@ -27,7 +27,7 @@ import java.util.TreeSet;
 import org.springframework.stereotype.Component;
 
 /**
- * 問題の種類の一覧。起動時にすべての {@link ProblemTypeCatalog} を集め、code・slug で引けるようにする（BR5.16）。
+ * 問題の種類の一覧。起動時にすべての {@link ProblemTypeCatalog} を集め、code・slug で引けるようにする。
  *
  * <p>code または slug が重複していれば、重複した値を示して起動を失敗させる。
  */
@@ -41,7 +41,6 @@ public class ProblemTypeRegistry {
     /**
      * すべての定義を集めて重複を確かめる。
      *
-     * @param catalogs 各機能の問題の種類の定義の一覧
      * @throws IllegalStateException code または slug が重複しているとき
      */
     public ProblemTypeRegistry(List<ProblemTypeCatalog> catalogs) {
@@ -73,31 +72,17 @@ public class ProblemTypeRegistry {
         this.bySlug = Collections.unmodifiableMap(slugs);
     }
 
-    /**
-     * code で問題の種類を引く。
-     *
-     * @param code code
-     * @return 問題の種類（無ければ空）
-     */
+    /** code で問題の種類を引く。 */
     public Optional<ProblemType> findByCode(String code) {
         return Optional.ofNullable(byCode.get(code));
     }
 
-    /**
-     * slug で問題の種類を引く。
-     *
-     * @param slug slug
-     * @return 問題の種類（無ければ空）
-     */
+    /** slug で問題の種類を引く。 */
     public Optional<ProblemType> findBySlug(String slug) {
         return Optional.ofNullable(bySlug.get(slug));
     }
 
-    /**
-     * 集めたすべての問題の種類を返す。
-     *
-     * @return 問題の種類の一覧（登録の順）
-     */
+    /** 集めたすべての問題の種類を返す。 */
     public List<ProblemType> all() {
         return List.copyOf(byCode.values());
     }

@@ -15,7 +15,7 @@
  */
 // @vitest-environment node
 //
-// 解き方の純粋な関数のテスト（D1・D2・D4・D7、NFR9.2・NFR9.3・NFR9.9）。
+// 解き方の純粋な関数のテスト。
 // 性質ベースのテスト（fast-check）は、失敗したときに seed と path を出力に示す。再現はその値を
 // fc.assert の第2引数に一時的に書いて行う。
 import fc from 'fast-check'

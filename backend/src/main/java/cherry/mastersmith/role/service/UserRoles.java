@@ -34,10 +34,6 @@ import java.util.TreeMap;
  *
  * <p>有効な作業ロールは {@link WorkRoleChooser} だけで決める（解決の口と作業ロールの API が同じ決め方を使う。契約 C5 の「有効な作業ロールを
  * 決める唯一の持ち主」）。
- *
- * @param direct 直接の割り当てのロール（ロールの ID の順）
- * @param viaGroups 所属グループへの割り当てのロール（ロールの ID・グループの ID の順）
- * @param stored 保存した作業ロールの ID（無ければ空）
  */
 public record UserRoles(List<AssignedRoleRow> direct, List<GroupAssignedRoleRow> viaGroups, OptionalLong stored) {
 
@@ -48,11 +44,7 @@ public record UserRoles(List<AssignedRoleRow> direct, List<GroupAssignedRoleRow>
         Objects.requireNonNull(stored, "stored");
     }
 
-    /**
-     * 利用者のロールを、ロールの ID の順に重なりなしで返す（BR6.5・BR7.1）。
-     *
-     * @return ロール（直接とグループ経由の和）
-     */
+    /** 利用者のロールを、ロールの ID の順に重なりなしで返す（BR6.5・BR7.1）。 */
     public List<WorkRoleRef> roles() {
         Map<Long, String> byId = new TreeMap<>();
         direct.forEach(row -> byId.put(row.roleId(), row.name()));
@@ -62,22 +54,14 @@ public record UserRoles(List<AssignedRoleRow> direct, List<GroupAssignedRoleRow>
         return List.copyOf(roles);
     }
 
-    /**
-     * 利用者のロールの ID を返す。
-     *
-     * @return ロールの ID（ID の順）
-     */
+    /** 利用者のロールの ID を返す。 */
     public Set<Long> roleIds() {
         Set<Long> ids = new LinkedHashSet<>();
         roles().forEach(role -> ids.add(role.roleId()));
         return ids;
     }
 
-    /**
-     * 有効な作業ロールを返す（BR7.2。読み替えは保存を書き換えない。BR7.3）。
-     *
-     * @return 有効な作業ロール（ロールが無ければ空）
-     */
+    /** 有効な作業ロールを返す（BR7.2。読み替えは保存を書き換えない。BR7.3）。 */
     public Optional<WorkRoleRef> effective() {
         List<WorkRoleRef> roles = roles();
         OptionalLong chosen =

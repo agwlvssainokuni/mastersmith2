@@ -28,12 +28,7 @@ public final class DslResponses {
 
     private DslResponses() {}
 
-    /**
-     * 操作した管理者（契約 C6 の {@code by}）。
-     *
-     * @param userId 利用者 ID（文字列）
-     * @param email メールアドレス（利用者が見つからなければ null）
-     */
+    /** 操作した管理者（契約 C6 の {@code by}）。 */
     public record UserResponse(String userId, String email) {
 
         static UserResponse from(DslUserRef user) {
@@ -41,15 +36,7 @@ public final class DslResponses {
         }
     }
 
-    /**
-     * 適用中の版の参照（契約 C6 の {@code AppliedRef}）。
-     *
-     * @param revisionId 版の識別
-     * @param dslHash DSL の識別
-     * @param source 出どころ
-     * @param by 適用した管理者
-     * @param at 適用した日時（UTC）
-     */
+    /** 適用中の版の参照（契約 C6 の {@code AppliedRef}）。 */
     public record AppliedRefResponse(String revisionId, String dslHash, String source, UserResponse by, Instant at) {
 
         static AppliedRefResponse from(DslStatus.Applied applied) {
@@ -63,15 +50,7 @@ public final class DslResponses {
         }
     }
 
-    /**
-     * 今のプレビューの参照（契約 C6 の {@code PreviewRef}）。
-     *
-     * @param previewId プレビューの識別
-     * @param dslHash DSL の識別
-     * @param source 出どころ
-     * @param by 置いた管理者
-     * @param at 置いた日時（UTC）
-     */
+    /** 今のプレビューの参照（契約 C6 の {@code PreviewRef}）。 */
     public record PreviewRefResponse(String previewId, String dslHash, String source, UserResponse by, Instant at) {
 
         static PreviewRefResponse from(DslPreviewRef ref, DslUserRef by) {
@@ -84,15 +63,7 @@ public final class DslResponses {
         }
     }
 
-    /**
-     * 今の状態（契約 C6 の {@code DslStatus}。U2 dsl-v2 で {@code appliedUnreadable} を足した。BR3.6）。
-     *
-     * @param applied 適用中の版（無ければ null）
-     * @param preview 今のプレビュー（無ければ null）
-     * @param appliedUnreadable 適用中の版を起動時に今の書式で読めず、適用中の DSL が使われていないなら true
-     * @param prunedMenuItems 適用中の版を起動時に読んだときに落とした、深さの上限を超えるメニューの項目の数（落としていなければ 0。
-     *     Intent 261015-deps-ui-carryover の FR3.2 で足した）
-     */
+    /** 今の状態（契約 C6 の {@code DslStatus}。U2 dsl-v2 で {@code appliedUnreadable} を足した。BR3.6）。 */
     public record DslStatusResponse(
             AppliedRefResponse applied, PreviewRefResponse preview, boolean appliedUnreadable, int prunedMenuItems) {
 
@@ -111,15 +82,6 @@ public final class DslResponses {
     /**
      * プレビューの中身（契約 C6 の {@code Preview}）。要約・違い・警告は保存しない値（エンティティではない）。書式の版 2（U2 dsl-v2 の
      * BR5.2・BR5.3）では、要約にスキーマの数、違いにスキーマの階層、メニューの木の節にテーブルの組（{@code {schema, name}}）が入る。
-     *
-     * @param previewId プレビューの識別
-     * @param dslHash DSL の識別
-     * @param source 出どころ
-     * @param by 置いた管理者
-     * @param at 置いた日時（UTC）
-     * @param summary 要約
-     * @param diff 適用中との違い
-     * @param warnings 照合の警告
      */
     public record PreviewResponse(
             String previewId,
@@ -145,16 +107,7 @@ public final class DslResponses {
         }
     }
 
-    /**
-     * 履歴の1件（契約 C6 の {@code HistoryEntry}）。
-     *
-     * @param revisionId 版の識別
-     * @param dslHash DSL の識別
-     * @param source 出どころ
-     * @param by 適用した管理者
-     * @param at 適用した日時（UTC）
-     * @param current 今適用中の版なら true
-     */
+    /** 履歴の1件（契約 C6 の {@code HistoryEntry}）。 */
     public record HistoryEntryResponse(
             String revisionId, String dslHash, String source, UserResponse by, Instant at, boolean current) {
 

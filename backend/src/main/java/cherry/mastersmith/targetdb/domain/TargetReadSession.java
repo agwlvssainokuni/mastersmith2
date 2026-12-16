@@ -25,23 +25,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * <p>貸し出しの処理が戻ったら使えない。保存しない・戻り値にしない・口の外へ持ち出さない。接続を閉じるのは貸した口だけで、文を
  * 作るのは {@code businessdata.repository} の {@code RowSqlExecutor} だけ。
- *
- * @param product DB の種類
- * @param connection 貸している接続
- * @param queryTimeoutSeconds 目的ごとの問い合わせ1回の待ちの上限（秒。1 以上）
- * @param brokenMark この接続は壊れたとみなす印（時間切れ・断絶の後に立てる。貸した口が返すときに見て、立っていれば接続を
- *     プールから捨てる。Intent 261025-deps-perf-carryover の FR3.2）
  */
 public record TargetReadSession(
         DatabaseProduct product, Connection connection, int queryTimeoutSeconds, AtomicBoolean brokenMark) {
 
-    /**
-     * 印が立っていない状態で作る。
-     *
-     * @param product DB の種類
-     * @param connection 貸している接続
-     * @param queryTimeoutSeconds 問い合わせ1回の待ちの上限（秒。1 以上）
-     */
+    /** 印が立っていない状態で作る。 */
     public TargetReadSession(DatabaseProduct product, Connection connection, int queryTimeoutSeconds) {
         this(product, connection, queryTimeoutSeconds, new AtomicBoolean());
     }
@@ -61,11 +49,7 @@ public record TargetReadSession(
         brokenMark.set(true);
     }
 
-    /**
-     * 壊れたとみなす印が立っているかを返す。
-     *
-     * @return 立っていれば true
-     */
+    /** 壊れたとみなす印が立っているかを返す。 */
     public boolean isBroken() {
         return brokenMark.get();
     }

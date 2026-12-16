@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 招待の管理の画面を画面の骨組みに登録する（frontend-components.md の 6節、NFR9.2）。骨組み（src/app/）のファイルは書き換えない。
+// 招待の管理の画面を画面の骨組みに登録する。骨組み（src/app/）のファイルは書き換えない。
 // サイドバーの「利用者の招待」は管理者にだけ示す（「管理」200・「DSL」210 の次）。隠すのは表示の切り替えにすぎず、
 // 判定はサーバー側で行う（D14）。画面は遅延読み込み（DSL と同じ lazy）で、入口の JavaScript に入れない。
 import { lazy } from 'react'

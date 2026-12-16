@@ -22,8 +22,6 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 /**
  * 権限の YAML の確かめ・適用の本文の大きさの上限の設定値（{@code mastersmith.role-transfer.max-bytes}、既定 5,242,880（Build and Test の Q1 で 10,485,760 から下げた）。計画の D-21、
  * NFR2.9）。本番の {@code application.yaml} には書かず既定の値のまま使い、テストで上限を小さくするためだけに置く設定値だけの record。
- *
- * @param maxBytes 本文の大きさの上限（バイト。1 以上）
  */
 @ConfigurationProperties("mastersmith.role-transfer")
 public record RoleTransferLimitProperties(
@@ -36,11 +34,7 @@ public record RoleTransferLimitProperties(
         }
     }
 
-    /**
-     * 業務処理に渡す上限にする。
-     *
-     * @return 上限
-     */
+    /** 業務処理に渡す上限にする。 */
     public RoleTransferLimits toLimits() {
         return new RoleTransferLimits(maxBytes);
     }

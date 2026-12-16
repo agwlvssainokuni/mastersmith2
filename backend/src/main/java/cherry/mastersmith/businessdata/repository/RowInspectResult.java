@@ -22,11 +22,7 @@ import java.util.Optional;
 /** 違反の後の確かめの結果（Intent 261016-business-data-views の U2、BR6.2・BR6.4）。 */
 public sealed interface RowInspectResult {
 
-    /**
-     * 確かめた。
-     *
-     * @param column 違反のカラム（候補がちょうど1つのときだけ。0 か 2 以上なら空）
-     */
+    /** 確かめた。 */
     record Inspected(Optional<String> column) implements RowInspectResult {
 
         /** 必須の値を確かめる。 */
@@ -35,11 +31,7 @@ public sealed interface RowInspectResult {
         }
     }
 
-    /**
-     * 確かめの問い合わせが失敗した（BR6.4）。
-     *
-     * @param failure 失敗
-     */
+    /** 確かめの問い合わせが失敗した（BR6.4）。 */
     record Failed(RowWriteFailure failure) implements RowInspectResult {
 
         /** 失敗が必須であることを確かめる。 */

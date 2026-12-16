@@ -34,7 +34,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.system.CapturedOutput;
 
 /**
- * 違反の区分（BR2.1）。一意の重なり・親の無い子の追加・参照のある行の削除の応答が、H2 の参照のテスト（{@code InvitationAdminApiIT}・
+ * 違反の区分。一意の重なり・親の無い子の追加・参照のある行の削除の応答が、H2 の参照のテスト（{@code InvitationAdminApiIT}・
  * {@code RoleAdminApiIT}・{@code RoleAssignmentApiIT}・{@code GroupAdminApiIT}）と同じ状態コードと {@code code} になり、想定外（500）が出ない。
  * メールアドレスの重なりは招待の API で確かめるため、実際に受けるだけの SMTP の受け手を使う。
  */

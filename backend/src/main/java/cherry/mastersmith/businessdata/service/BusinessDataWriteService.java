@@ -90,7 +90,7 @@ import org.springframework.stereotype.Service;
  * 業務データの作成・更新・削除の業務処理（Intent 261016-business-data-views の U2、functional-spec.md の 2節・3節、
  * logical-components.md の L3・L10）。
  *
- * <p>判定の順（BR1.1）: ②〜④ は U1 の解決の口（権限の写しは要求1件で1回だけ取り、内部DB の短い読み取りで取り終える）→ ⑤ 定義が古い
+ * <p>判定の順: ②〜④ は U1 の解決の口（権限の写しは要求1件で1回だけ取り、内部DB の短い読み取りで取り終える）→ ⑤ 定義が古い
  * → ⑥ 主キーとビューの決まり → ⑦ 補助権限・FULL のカラム → ⑧ 書き込みの設定 → ⑨ 入力の誤り → ⑩ 対象DB の結果。⑤〜⑨ で拒んだときは
  * 対象DB に触れない。書き込みの口は1回だけ呼ぶ（事前の問い合わせ・書き込みの文・違反の後の確かめを同じ接続で行う。BR9.4）。
  *
@@ -99,15 +99,15 @@ import org.springframework.stereotype.Service;
  * {@code exceptionClass}。値・名前・メッセージを出さない。NFR8.4）。業務の失敗（同じ値・参照先に無い値・行が無い・2 以上）はログを
  * 出さない。想定外の失敗は、メッセージも原因も持たない {@link BusinessDataUnexpectedException} にして投げる。
  *
- * <p>監査の出来事は、書き込みの口から戻った後（対象DB の接続を返した後）か、⑥ で拒んだ直後に出す（BR11.1）。⑥ を残すのは、その操作の
- * 補助権限を持つ人の拒否だけ（NFR4.14）。
+ * <p>監査の出来事は、書き込みの口から戻った後（対象DB の接続を返した後）か、⑥ で拒んだ直後に出す。⑥ を残すのは、その操作の
+ * 補助権限を持つ人の拒否だけ。
  *
  * <p>作成・更新では、⑨ と書き込みの口の間に保存前の参照の段を置く（Intent 261029-reference-lookup-cleanup の U2、BR1.1〜BR1.4。
  * この文書では U2 の機能設計に合わせて「⑩ 保存前の参照の段」、書き込みを「⑪」と呼ぶ）。読むものがあるときだけ {@code REFERENCE} の
  * 目的で読み取りの接続を1回借り、全体の締め切りで絞った session で更新前の行・必須の参照項目の状態・参照の確かめを順に読み、返して
- * から書き込みの接続を借りる（BR4.1）。⑩ の対象DB の失敗では、このクラスのロガーで診断の WARN を1行（キーは {@code purpose}
+ * から書き込みの接続を借りる。⑩ の対象DB の失敗では、このクラスのロガーで診断の WARN を1行（キーは {@code purpose}
  * {@code =REFERENCE}・{@code stage}・{@code reason}・あるときだけ {@code sqlState}・{@code vendorCode}・{@code exceptionClass}・
- * {@code budgetExceeded}）だけ出す（NFR1.32）。参照の拒否と 400 は WARN を出さない。
+ * {@code budgetExceeded}）だけ出す。参照の拒否と 400 は WARN を出さない。
  */
 @Service
 public class BusinessDataWriteService {
@@ -122,7 +122,7 @@ public class BusinessDataWriteService {
     static final String UNEXPECTED_REASON = "UNEXPECTED";
 
     /**
-     * ⑩ の WARN の {@code stage} の、起きた読み取りが分からない想定外のときの値（Intent 261101-maintenance-update の T3、FR9.4）。
+     * ⑩ の WARN の {@code stage} の、起きた読み取りが分からない想定外のときの値。
      * 固定の名前で、行の値・参照先の値を含まない。{@link ReferenceStepOutcome.Stage} には足さない。
      */
     static final String UNKNOWN_STAGE = "UNKNOWN";
@@ -147,17 +147,7 @@ public class BusinessDataWriteService {
 
     private final ColumnValueCodec codec = new ColumnValueCodec();
 
-    /**
-     * 作る。
-     *
-     * @param resolver 判定の材料を作る口
-     * @param readAccess 業務データの読み取りの口（保存前の参照の段）
-     * @param writeAccess 業務データの書き込みの口
-     * @param lookup 他テーブル参照の確かめの口（U1 の {@code check}・{@code countState}）
-     * @param executor 行の SQL の部品
-     * @param events 出来事の発行
-     * @param clock 出来事の日時・pattern の締め切り・保存前の参照の段の締め切りの時計
-     */
+    /** 作る。 */
     public BusinessDataWriteService(
             TableAccessResolver resolver,
             TargetReadAccess readAccess,
@@ -179,10 +169,6 @@ public class BusinessDataWriteService {
     /**
      * 作成・更新・削除を行う。
      *
-     * @param userId 利用者 ID（要求の文脈から読んだもの）
-     * @param request 要求（確かめる前）
-     * @param origin 要求の送り手の情報
-     * @return 結果
      * @throws BusinessDataUnexpectedException 想定外の失敗（メッセージと原因を持たない）
      */
     public WriteResult write(long userId, WriteRequest request, WriteOrigin origin) {
@@ -207,7 +193,7 @@ public class BusinessDataWriteService {
             }
             return WriteResult.Rejected.of(WriteRejection.ROW_OPERATION_NOT_ALLOWED);
         }
-        // ⑦ 補助権限と FULL のカラム（BR1.6）。
+        // ⑦ 補助権限と FULL のカラム。
         if (!permitted(view, operation)) {
             return WriteResult.Rejected.of(WriteRejection.ACCESS_DENIED);
         }
@@ -288,7 +274,6 @@ public class BusinessDataWriteService {
      * ⑩ 保存前の参照の段（U2 の BR1.2〜BR1.4・BR2・BR3・BR4）。読むものが無ければ接続を借りずに空を返す。読むものがあれば
      * {@code REFERENCE} の目的で読み取りの接続を1回借り、中の結果を例外を投げずに返す。借りられない・失敗は診断の WARN を1行出す。
      *
-     * @return ⑩ の結果（読むものが無ければ空）
      * @throws BusinessDataUnexpectedException 想定外の失敗（メッセージも原因も持たない）
      */
     private Optional<ReferenceStepOutcome> referenceStep(
@@ -304,7 +289,7 @@ public class BusinessDataWriteService {
             }
         }
         if (bodyReferences.isEmpty() && required.isEmpty()) {
-            // 読むものが無ければ借りない（U2 の BR1.2）。
+            // 読むものが無ければ借りない。
             return Optional.empty();
         }
         TargetReadOutcome<StepAttempt> outcome = readAccess.withRead(ReadPurpose.REFERENCE, session -> {
@@ -328,7 +313,7 @@ public class BusinessDataWriteService {
                         ReferenceFailureReason.UNAVAILABLE,
                         SqlDiagnosis.NONE,
                         false);
-                // 例外の値が無いため失敗の値を作らず、借りられないときと同じ拒否にする（reliability-design.md 2節）。
+                // 例外の値が無いため失敗の値を作らず、借りられないときと同じ拒否にする。
                 yield new ReferenceStepOutcome.Failed(
                         new ReferenceReadFailure(
                                 ReferenceFailureReason.UNAVAILABLE,
@@ -350,7 +335,7 @@ public class BusinessDataWriteService {
                 ReferenceStepOutcome value = switch (done.value()) {
                     case StepAttempt.Completed completed -> completed.outcome();
                     case StepAttempt.Unexpected unexpected -> {
-                        // ⑪ の想定外と同じく、値を含まない手がかりの WARN を1行出してから 500 にする（U2 の NFR1.32）。
+                        // ⑪ の想定外と同じく、値を含まない手がかりの WARN を1行出してから 500 にする。
                         warnReference(unexpected.stage(), UNEXPECTED_REASON, unexpected.diagnosis(), false);
                         throw new BusinessDataUnexpectedException();
                     }
@@ -367,7 +352,7 @@ public class BusinessDataWriteService {
 
     /**
      * 作成の ⑩（借りた接続の中）。必須の参照項目の状態（REFERENCE は参照先ごとに1回の {@code countState}、LOOKUP と読めない参照先は
-     * 問い合わせない。U2 の BR3.2・BR4.7）→ 確かめ（DSL の並びで {@code check} を順に。BR2.2・BR2.7）。失敗はその場で止める（BR4.5）。
+     * 問い合わせない。U2 の BR3.2・BR4.7）→ 確かめ（DSL の並びで {@code check} を順に。BR2.2・BR2.7）。失敗はその場で止める。
      */
     private ReferenceStepOutcome createStep(
             TargetReadSession session,
@@ -443,7 +428,7 @@ public class BusinessDataWriteService {
 
     /**
      * 更新の ⑩（借りた接続の中）。同じ締め切りで絞った session で更新前の行を読み（0 行・2行以上は参照の拒否より先。U2 の BR2.6）、
-     * 値が変わった NULL でない参照だけを確かめる（BR2.4・BR2.5）。
+     * 値が変わった NULL でない参照だけを確かめる。
      */
     private ReferenceStepOutcome updateStep(
             TargetReadSession session,
@@ -677,7 +662,7 @@ public class BusinessDataWriteService {
     }
 
     /**
-     * NOT NULL の違反の誤り（BR6.3）。検証は入力できるカラムの NULL を通さないため、作成の違反は入力できないカラムが原因
+     * NOT NULL の違反の誤り。検証は入力できるカラムの NULL を通さないため、作成の違反は入力できないカラムが原因
      * （{@code NOT_EDITABLE_NOT_NULL}。カラムは示さない）。更新は、NULL を送ったカラムがちょうど1つならそのカラムの {@code NOT_NULL}。
      */
     private static BusinessDataFieldError notNullError(WriteOperation operation, List<TypedValue> values) {

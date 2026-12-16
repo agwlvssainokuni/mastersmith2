@@ -18,7 +18,7 @@ package cherry.mastersmith.useradmin.domain;
 import java.util.Objects;
 
 /**
- * 管理の操作の監査の失敗の理由（BR6.1）。業務の拒否の理由5つと、操作した人の確かめ直しで外れていたこと（{@link #NOT_ADMIN}）。
+ * 管理の操作の監査の失敗の理由。業務の拒否の理由5つと、操作した人の確かめ直しで外れていたこと（{@link #NOT_ADMIN}）。
  * {@code audit} が既存の監査の理由の列挙に写す。
  */
 public enum UserAdminAuditFailure {
@@ -35,12 +35,7 @@ public enum UserAdminAuditFailure {
     /** 操作した人の確かめ直しで、有効な管理者でなかった（BR2.6）。 */
     NOT_ADMIN;
 
-    /**
-     * 業務の拒否の理由を監査の理由に写す。
-     *
-     * @param reason 業務の拒否の理由
-     * @return 監査の理由
-     */
+    /** 業務の拒否の理由を監査の理由に写す。 */
     public static UserAdminAuditFailure of(RejectionReason reason) {
         Objects.requireNonNull(reason, "reason");
         return switch (reason) {

@@ -17,9 +17,5 @@ package cherry.mastersmith.role.web;
 
 import java.util.List;
 
-/**
- * 今の DSL に無い設定を消す要求の本文（契約 C7 の {@code POST .../permissions/clear}、BR4.7）。
- *
- * @param targets 消す対象
- */
+/** 今の DSL に無い設定を消す要求の本文（契約 C7 の {@code POST .../permissions/clear}、BR4.7）。 */
 public record PermissionClearRequest(List<PermissionTargetRequest> targets) {}

@@ -43,11 +43,7 @@ public class TestPasswordChangeBarrier implements PasswordChangeBarrier {
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-    /**
-     * 次の1回の書き込みの前に、別のスレッドで行う操作を決める。
-     *
-     * @param action 操作
-     */
+    /** 次の1回の書き込みの前に、別のスレッドで行う操作を決める。 */
     public void runOnce(Runnable action) {
         pending.set(action);
     }
@@ -73,11 +69,7 @@ public class TestPasswordChangeBarrier implements PasswordChangeBarrier {
     @TestConfiguration(proxyBeanMethods = false)
     public static class Config {
 
-        /**
-         * 本番の何もしない待ち合わせの口の代わりに使う。
-         *
-         * @return 待ち合わせの口
-         */
+        /** 本番の何もしない待ち合わせの口の代わりに使う。 */
         @Bean
         @Primary
         public TestPasswordChangeBarrier testPasswordChangeBarrier() {

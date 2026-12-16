@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// フラグメントからトークンを取り出す関数のテスト（D1、NFR1.1、NFR9.9）。
+// フラグメントからトークンを取り出す関数のテスト。
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { readRegistrationToken } from './registrationToken'

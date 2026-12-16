@@ -18,17 +18,7 @@ package cherry.mastersmith.navigation.web;
 import cherry.mastersmith.navigation.domain.NavNode;
 import java.util.List;
 
-/**
- * メニューの項目1つの応答（{@code entities.md} の ENT-002、BR3.4）。DSL の識別・ロールの ID・権限の値（{@code navigable} 以外）を載せない。
- *
- * @param id 絞る前の DSL の木での位置の道
- * @param label 表示名の組
- * @param icon 照らした後のアイコンの名前
- * @param table 移れる項目のテーブルの組（移れない項目は null）
- * @param navigable 移れるか
- * @param items 子
- * @param tableKind テーブルの種類（{@code TABLE}・{@code VIEW}。移れない項目と種類が分からない項目は null）
- */
+/** メニューの項目1つの応答（{@code entities.md} の ENT-002、BR3.4）。DSL の識別・ロールの ID・権限の値（{@code navigable} 以外）を載せない。 */
 public record NavNodeResponse(
         String id,
         DisplayLabelResponse label,
@@ -38,12 +28,7 @@ public record NavNodeResponse(
         List<NavNodeResponse> items,
         String tableKind) {
 
-    /**
-     * 項目から作る（子も同じく写す）。
-     *
-     * @param node 項目
-     * @return 応答
-     */
+    /** 項目から作る（子も同じく写す）。 */
     public static NavNodeResponse from(NavNode node) {
         return new NavNodeResponse(
                 node.id(),

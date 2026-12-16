@@ -27,31 +27,17 @@ public final class TestDatabase {
 
     private TestDatabase() {}
 
-    /**
-     * 指定したディレクトリの H2 のファイルの接続 URL を返す。
-     *
-     * @param dir H2 のファイルを置くディレクトリ
-     * @return 接続 URL
-     */
+    /** 指定したディレクトリの H2 のファイルの接続 URL を返す。 */
     public static String url(Path dir) {
         return "jdbc:h2:file:" + dir.toAbsolutePath().resolve("mastersmith");
     }
 
-    /**
-     * テストのクラスの内部DBの接続先を、指定したディレクトリの H2 のファイルにする。
-     *
-     * @param registry Spring のテストの設定の登録先
-     * @param dir H2 のファイルを置くディレクトリ
-     */
+    /** テストのクラスの内部DBの接続先を、指定したディレクトリの H2 のファイルにする。 */
     public static void register(DynamicPropertyRegistry registry, Path dir) {
         registry.add("spring.datasource.url", () -> url(dir));
     }
 
-    /**
-     * 秘密情報の役のテストの値（乱数の16進数の文字列）を作る。ソースに本物らしい秘密情報を書かないために使う。
-     *
-     * @return 乱数の文字列
-     */
+    /** 秘密情報の役のテストの値（乱数の16進数の文字列）を作る。ソースに本物らしい秘密情報を書かないために使う。 */
     public static String randomSecret() {
         byte[] bytes = new byte[16];
         RANDOM.nextBytes(bytes);

@@ -42,9 +42,6 @@ public final class InternalDbStartupProbe {
     /**
      * 捕まえた標準出力のログから、起動の失敗の ERROR（{@value #STARTUP_FAILED_MESSAGE}）だけを返す。段4（テストの見直し）で、H2 の経路と
      * PostgreSQL の経路の起動の失敗の結合テストにあった同じ写しをここに寄せた。
-     *
-     * @param output 捕まえた出力
-     * @return 起動の失敗の ERROR の記録（1件ずつのキーと値）
      */
     public static List<Map<String, Object>> startupErrors(CapturedOutput output) {
         return JsonLogRecords.parse(output.getOut()).stream()
@@ -53,12 +50,7 @@ public final class InternalDbStartupProbe {
                 .toList();
     }
 
-    /**
-     * 指定の引数でアプリを起動し、失敗の例外を返す。起動できてしまったときは文脈を閉じて {@link AssertionError} を投げる。
-     *
-     * @param extraArgs 追加の引数（{@code --spring.datasource.url=...} など）
-     * @return 起動の失敗の例外
-     */
+    /** 指定の引数でアプリを起動し、失敗の例外を返す。起動できてしまったときは文脈を閉じて {@link AssertionError} を投げる。 */
     public static Throwable startExpectingFailure(String... extraArgs) {
         List<String> args = new ArrayList<>(List.of("--server.port=0", "--mastersmith.auth.password.bcrypt-cost=4"));
         args.addAll(List.of(extraArgs));
@@ -72,12 +64,7 @@ public final class InternalDbStartupProbe {
         }
     }
 
-    /**
-     * 例外の連なりから、内部DB の起動の失敗の例外を探す。
-     *
-     * @param failure 例外
-     * @return 見つかった例外
-     */
+    /** 例外の連なりから、内部DB の起動の失敗の例外を探す。 */
     public static Optional<InternalDbStartupException> findStartupException(Throwable failure) {
         for (Throwable t = failure; t != null; t = t.getCause()) {
             if (t instanceof InternalDbStartupException found) {
@@ -87,12 +74,7 @@ public final class InternalDbStartupProbe {
         return Optional.empty();
     }
 
-    /**
-     * 例外の連なりのすべての型と文（抑制された例外を含む）を 1 つの文字列にする。値が出ていないことの検索に使う。
-     *
-     * @param failure 例外
-     * @return 文字列
-     */
+    /** 例外の連なりのすべての型と文（抑制された例外を含む）を 1 つの文字列にする。値が出ていないことの検索に使う。 */
     public static String chainText(Throwable failure) {
         StringBuilder out = new StringBuilder();
         collect(failure, out, 0);
@@ -113,11 +95,7 @@ public final class InternalDbStartupProbe {
         collect(failure.getCause(), out, depth + 1);
     }
 
-    /**
-     * 今は誰も待ち受けていない番号を返す（確保してすぐ閉じる）。
-     *
-     * @return 閉じたポートの番号
-     */
+    /** 今は誰も待ち受けていない番号を返す（確保してすぐ閉じる）。 */
     public static int closedPort() {
         try (ServerSocket socket = new ServerSocket(0)) {
             return socket.getLocalPort();

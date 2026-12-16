@@ -22,7 +22,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 
 /**
- * 要求から送り手の情報を作る（BR7.1）。接続元IPは要求の接続元（転送元のヘッダーは、U1 の信頼の設定があるときだけ
+ * 要求から送り手の情報を作る。接続元IPは要求の接続元（転送元のヘッダーは、U1 の信頼の設定があるときだけ
  * {@code ForwardedHeaderFilter} が反映したもの）。User-Agent は 512 文字で切る。トレースIDは U1 の仕組みから得る。
  */
 @Component
@@ -30,21 +30,12 @@ public class ClientInfoResolver {
 
     private final TraceIdProvider traceIdProvider;
 
-    /**
-     * 作る。
-     *
-     * @param traceIdProvider 要求中のトレースIDの参照
-     */
+    /** 作る。 */
     public ClientInfoResolver(TraceIdProvider traceIdProvider) {
         this.traceIdProvider = traceIdProvider;
     }
 
-    /**
-     * 要求から送り手の情報を作る。
-     *
-     * @param request 要求
-     * @return 送り手の情報
-     */
+    /** 要求から送り手の情報を作る。 */
     public ClientInfo resolve(HttpServletRequest request) {
         return new ClientInfo(
                 request.getRemoteAddr(),

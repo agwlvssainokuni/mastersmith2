@@ -41,12 +41,7 @@ function headingOrEmpty(context: FocusContext): FocusTarget {
   return context.total <= 0 ? { kind: 'empty' } : { kind: 'heading' }
 }
 
-/**
- * 実際にフォーカスを当てる所を決める。
- *
- * @param target 求めた行き先
- * @param context 今の一覧の様子
- */
+/** 実際にフォーカスを当てる所を決める。 */
 export function resolveFocusTarget(target: FocusTarget, context: FocusContext): FocusTarget {
   switch (target.kind) {
     case 'resend': {

@@ -23,10 +23,6 @@ package cherry.mastersmith.user.service;
  */
 public interface PasswordChangeBarrier {
 
-    /**
-     * 新しいハッシュを書き込む直前に呼ばれる（トランザクションの外、接続を持たない間）。
-     *
-     * @param userId 本人の利用者 ID
-     */
+    /** 新しいハッシュを書き込む直前に呼ばれる（トランザクションの外、接続を持たない間）。 */
     void beforeWrite(long userId);
 }

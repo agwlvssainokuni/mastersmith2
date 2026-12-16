@@ -42,10 +42,6 @@ public class SmtpMailTransport {
     /**
      * メールを組み立て、1回だけ送る。自動でやり直さない。
      *
-     * @param settings 使える設定（送信の部品・差出人）
-     * @param mail 描いた件名と本文
-     * @param to 宛先（確かめ済みの正規化されたメールアドレス）
-     * @return 送信の試みの結果
      * @throws MailUnexpectedException 組み立ての失敗や、分類できない送信の失敗のとき
      */
     public SendAttempt send(MailSettings.Usable settings, RenderedMail mail, String to) {
@@ -76,7 +72,7 @@ public class SmtpMailTransport {
             MimeMessageHelper helper = new MimeMessageHelper(message, false, StandardCharsets.UTF_8.name());
             helper.setFrom(settings.from());
             helper.setTo(to);
-            // 件名は title の文面から改行を除いて作ったもの（BR4.2）で、部品が RFC 2047 で符号化する。
+            // 件名は title の文面から改行を除いて作ったもので、部品が RFC 2047 で符号化する。
             helper.setSubject(mail.subject());
             helper.setText(mail.htmlBody(), true);
         } catch (MessagingException | RuntimeException e) {

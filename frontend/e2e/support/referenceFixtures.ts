@@ -189,13 +189,7 @@ export function orderColumns(variant: CustomerVariant = 'available'): ColumnWire
   return [orderNo, customer, product]
 }
 
-/**
- * 注文の表の定義（作成の用途。D1）。
- *
- * @param schema 実行のスキーマ
- * @param workRoleId 作業ロールの ID
- * @param variant 顧客の項目の差し替えの形
- */
+/** 注文の表の定義（作成の用途。D1）。 */
 export function orderDefinition(
   schema: string,
   workRoleId: number | null,

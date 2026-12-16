@@ -44,12 +44,7 @@ public class DslSubmitRejectionListener implements RequestSizeRejectionListener 
 
     private final DslRequestContextResolver contextResolver;
 
-    /**
-     * 作る。
-     *
-     * @param lifecycle DSL の管理の業務処理
-     * @param contextResolver 要求の文脈の組み立て
-     */
+    /** 作る。 */
     public DslSubmitRejectionListener(DslLifecycle lifecycle, DslRequestContextResolver contextResolver) {
         this.lifecycle = lifecycle;
         this.contextResolver = contextResolver;
@@ -70,12 +65,7 @@ public class DslSubmitRejectionListener implements RequestSizeRejectionListener 
                 source(request.getQueryString()), contextResolver.resolve(request, user.get()));
     }
 
-    /**
-     * 問い合わせの文字列から出どころ（UPLOAD・PASTE）を取り出す。
-     *
-     * @param queryString 問い合わせの文字列（無ければ null）
-     * @return 出どころ（無い・投入の出どころでなければ null）
-     */
+    /** 問い合わせの文字列から出どころ（UPLOAD・PASTE）を取り出す。 */
     static DslSource source(String queryString) {
         if (queryString == null) {
             return null;

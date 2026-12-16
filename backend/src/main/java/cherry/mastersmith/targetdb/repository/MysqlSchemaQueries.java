@@ -25,16 +25,16 @@ import java.util.Objects;
 
 /**
  * MySQL・MariaDB の読み手。{@code information_schema} の {@code TABLES}・{@code COLUMNS}・{@code TABLE_CONSTRAINTS}・
- * {@code KEY_COLUMN_USAGE} を読む（BR2.7）。
+ * {@code KEY_COLUMN_USAGE} を読む。
  *
  * <ul>
  *   <li>テーブルは {@code BASE TABLE} と MariaDB の {@code SYSTEM VERSIONED}、ビューは {@code VIEW}。シーケンス・一時表は
- *       含めない（BR2.1）。
+ *       含めない。
  *   <li>ビューの {@code TABLE_COMMENT} は、コメントではなく種類の名前（{@code VIEW}）が入るため、コメント無しにする。
  *   <li>型の名前は {@code DATA_TYPE}（例: {@code varchar}）、長さは {@code CHARACTER_MAXIMUM_LENGTH}、精度・桁数は
  *       {@code NUMERIC_PRECISION}・{@code NUMERIC_SCALE}。既定値は {@code COLUMN_DEFAULT} をそのまま入れる（MariaDB は文字列の
  *       既定値を引用符で囲んで返すなど、書き方は DB によって違う）。
- *   <li>外部キーは、参照先のスキーマが同じものだけ（BR2.6）。
+ *   <li>外部キーは、参照先のスキーマが同じものだけ。
  * </ul>
  */
 public final class MysqlSchemaQueries implements SchemaQueries {
@@ -96,11 +96,7 @@ public final class MysqlSchemaQueries implements SchemaQueries {
 
     private final DatabaseProduct product;
 
-    /**
-     * 作る。
-     *
-     * @param product {@link DatabaseProduct#MYSQL} または {@link DatabaseProduct#MARIADB}
-     */
+    /** 作る。 */
     public MysqlSchemaQueries(DatabaseProduct product) {
         if (Objects.requireNonNull(product) == DatabaseProduct.POSTGRESQL) {
             throw new IllegalArgumentException("MySQL・MariaDB の読み手です");

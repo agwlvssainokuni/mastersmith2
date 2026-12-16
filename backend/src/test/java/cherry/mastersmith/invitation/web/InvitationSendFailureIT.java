@@ -104,7 +104,7 @@ class InvitationSendFailureIT {
                     .containsExactly("INVITATION_ISSUED:SUCCESS", "INVITATION_RESENT:SUCCESS");
 
             String logs = output.getOut().substring(offset);
-            // 正常の応答（管理者だけが見る C5）の email は除き、失敗の種類の細部・SMTP の応答は応答に載せない（NFR2.2）。
+            // 正常の応答（管理者だけが見る C5）の email は除き、失敗の種類の細部・SMTP の応答は応答に載せない。
             for (HttpResponse<String> response : List.of(created, resent)) {
                 assertThat(response.body()).doesNotContain(kind).doesNotContain("failureKind");
             }

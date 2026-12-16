@@ -77,11 +77,7 @@ abstract class AbstractSchemaQueriesIT {
 
     private final String readerPassword = TestDatabase.randomSecret();
 
-    /**
-     * 確かめる DB の種類を返す。
-     *
-     * @return 種類
-     */
+    /** 確かめる DB の種類を返す。 */
     abstract DatabaseProduct product();
 
     /** 整数の型の名前（MySQL・MariaDB は int、PostgreSQL は int4）。 */
@@ -124,11 +120,7 @@ abstract class AbstractSchemaQueriesIT {
         }
     }
 
-    /**
-     * テストの DB を返す（子のクラスが、種類に固有の確かめで使う）。
-     *
-     * @return テストの DB
-     */
+    /** テストの DB を返す（子のクラスが、種類に固有の確かめで使う）。 */
     TargetDbTestDatabase database() {
         return database;
     }
@@ -136,8 +128,6 @@ abstract class AbstractSchemaQueriesIT {
     /**
      * 別に作ったスキーマで、種類に固有のものを作って読む。終わったらスキーマを消す。
      *
-     * @param sql スキーマの中にものを作る SQL（{@code %s} をスキーマの名前（引用符つき）に置き換える）
-     * @return 読んだ写し
      * @throws SQLException 読み取りの失敗
      */
     TargetSchema readExtraSchema(String... sql) throws SQLException {

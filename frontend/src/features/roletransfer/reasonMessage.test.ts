@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 権限の YAML の誤りの理由の文言の鍵のテスト（Intent 261004-role-menu の U6 の D26、NFR1.8）。13 個の理由に ja・en の
+// 権限の YAML の誤りの理由の文言の鍵のテスト。13 個の理由に ja・en の
 // 文言があること、知らない値は汎用であること。
 // 失敗したときの再現の仕方: fast-check の報告の seed と path を fc.assert の2つ目の引数に一時的に渡して流す。
 import fc from 'fast-check'

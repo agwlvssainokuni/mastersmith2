@@ -15,12 +15,7 @@
  */
 package cherry.mastersmith.dsl.domain;
 
-/**
- * 参照ピッカーの専用の一覧表示1つ（値）。
- *
- * @param column 参照先のカラムの物理名
- * @param order 並び順（1 から）
- */
+/** 参照ピッカーの専用の一覧表示1つ（値）。 */
 public record LookupListItem(String column, int order) {
 
     /** カラムが必須で、並び順が 1 以上であることを確かめる。 */

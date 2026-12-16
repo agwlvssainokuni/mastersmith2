@@ -35,12 +35,7 @@ public final class AdminTestUsers {
 
     private final AuthApi api;
 
-    /**
-     * 作る。
-     *
-     * @param userAccountService 利用者の作成
-     * @param port アプリの待ち受けの番号
-     */
+    /** 作る。 */
     public AdminTestUsers(UserAccountService userAccountService, int port) {
         this.userAccountService = userAccountService;
         this.api = new AuthApi(port);
@@ -49,30 +44,17 @@ public final class AdminTestUsers {
     /** テストで作った利用者。 */
     public record TestUser(long userId, String email, boolean admin) {}
 
-    /**
-     * 管理者を作る。
-     *
-     * @return 作った利用者
-     */
+    /** 管理者を作る。 */
     public TestUser createAdmin() {
         return create(true);
     }
 
-    /**
-     * 管理者でない利用者を作る。
-     *
-     * @return 作った利用者
-     */
+    /** 管理者でない利用者を作る。 */
     public TestUser createNonAdmin() {
         return create(false);
     }
 
-    /**
-     * ログインしてアクセストークンを得る。
-     *
-     * @param user 利用者
-     * @return アクセストークン
-     */
+    /** ログインしてアクセストークンを得る。 */
     public String accessToken(TestUser user) {
         return AuthApi.accessToken(api.login(user.email(), PASSWORD));
     }

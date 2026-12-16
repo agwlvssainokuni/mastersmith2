@@ -19,16 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * テーブルまたはビュー1つの定義。
- *
- * @param name 物理名
- * @param label 表示名
- * @param view ビューなら true
- * @param primaryKey 主キーのカラムの物理名（無ければ空）
- * @param foreignKeys 外部キー（無ければ空）
- * @param columns カラム（キーは物理名、1件以上。DSL の順を保つ）
- */
+/** テーブルまたはビュー1つの定義。 */
 public record DslTable(
         String name,
         DisplayName label,

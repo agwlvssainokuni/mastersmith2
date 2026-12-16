@@ -50,7 +50,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
  *
  * <p>ログは変換するここで1回だけ出す。想定内（4xx と業務エラー）は WARN でスタックトレースなし、想定外（5xx）は ERROR でスタックトレース
  * 付き。業務エラー（{@link BusinessException}）は、状態コードが 5xx（例: 対象DB に接続できない 503）でも想定内の失敗として WARN に
- * する（Intent 260923-dsl-schema-loader の U4 の NFR5.3）。業務エラーの追加の項目は応答に載せる（BR8.1）。
+ * する。業務エラーの追加の項目は応答に載せる。
  * 応答に例外のメッセージとスタックトレースを載せない。フレームワークの標準の 4xx は、状態コードを保って専用の code にする（計画の
  * P1 の決定）。変換の対象として決めていない例外は 500 / {@code INTERNAL_ERROR} にする。
  *
@@ -59,7 +59,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
  * 260930-user-admin の U3、I-D1）。応答（500 {@code INTERNAL_ERROR}）と ERROR の件数（1件）は変えない。
  *
  * <p>一意の制約の違反の連なり（{@link UniqueViolations}）を持つ想定外の例外も、同じ形でクラスの名前だけを出す。違反の文に重なった値
- * （メールアドレスなど）が入るため（Intent 261003-user-admin-followup の FR8.2）。
+ * （メールアドレスなど）が入るため。
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -68,35 +68,19 @@ public class GlobalExceptionHandler {
 
     private final ErrorResponseFactory factory;
 
-    /**
-     * 変換の仕組みを作る。
-     *
-     * @param factory ErrorResponse の組み立て
-     */
+    /** 変換の仕組みを作る。 */
     public GlobalExceptionHandler(ErrorResponseFactory factory) {
         this.factory = factory;
     }
 
-    /**
-     * 業務エラーを、その問題の種類のエラー応答にする。
-     *
-     * @param ex 業務エラー
-     * @param request 要求
-     * @return エラー応答
-     */
+    /** 業務エラーを、その問題の種類のエラー応答にする。 */
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ProblemDetail> handleBusiness(BusinessException ex, HttpServletRequest request) {
         log(ex, ex.getProblemType(), true);
         return build(request, ex.getProblemType(), ex.getDetail(), ex.getProperties(), null);
     }
 
-    /**
-     * 入力の検証の失敗を 400 / {@code VALIDATION_FAILED} にする（BR5.7）。
-     *
-     * @param ex 例外
-     * @param request 要求
-     * @return エラー応答
-     */
+    /** 入力の検証の失敗を 400 / {@code VALIDATION_FAILED} にする（BR5.7）。 */
     @ExceptionHandler({
         MethodArgumentNotValidException.class,
         HandlerMethodValidationException.class,
@@ -109,38 +93,20 @@ public class GlobalExceptionHandler {
         return respond(ex, request, CommonProblemTypes.VALIDATION_FAILED, null, null);
     }
 
-    /**
-     * 読み取れない要求の本文を 400 / {@code MALFORMED_REQUEST} にする。
-     *
-     * @param ex 例外
-     * @param request 要求
-     * @return エラー応答
-     */
+    /** 読み取れない要求の本文を 400 / {@code MALFORMED_REQUEST} にする。 */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ProblemDetail> handleMalformed(
             HttpMessageNotReadableException ex, HttpServletRequest request) {
         return respond(ex, request, CommonProblemTypes.MALFORMED_REQUEST, null, null);
     }
 
-    /**
-     * 存在しない API を 404 / {@code NOT_FOUND} にする（BR5.8）。
-     *
-     * @param ex 例外
-     * @param request 要求
-     * @return エラー応答
-     */
+    /** 存在しない API を 404 / {@code NOT_FOUND} にする（BR5.8）。 */
     @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
     public ResponseEntity<ProblemDetail> handleNotFound(Exception ex, HttpServletRequest request) {
         return respond(ex, request, CommonProblemTypes.NOT_FOUND, null, null);
     }
 
-    /**
-     * 許されない HTTP メソッドを 405 / {@code METHOD_NOT_ALLOWED} にし、使えるメソッドを Allow ヘッダーで示す。
-     *
-     * @param ex 例外
-     * @param request 要求
-     * @return エラー応答
-     */
+    /** 許されない HTTP メソッドを 405 / {@code METHOD_NOT_ALLOWED} にし、使えるメソッドを Allow ヘッダーで示す。 */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ProblemDetail> handleMethodNotAllowed(
             HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
@@ -152,52 +118,28 @@ public class GlobalExceptionHandler {
         return respond(ex, request, CommonProblemTypes.METHOD_NOT_ALLOWED, null, headers);
     }
 
-    /**
-     * 求められた形式で応答を返せない要求を 406 / {@code NOT_ACCEPTABLE} にする（本文は {@code application/problem+json}）。
-     *
-     * @param ex 例外
-     * @param request 要求
-     * @return エラー応答
-     */
+    /** 求められた形式で応答を返せない要求を 406 / {@code NOT_ACCEPTABLE} にする（本文は {@code application/problem+json}）。 */
     @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
     public ResponseEntity<ProblemDetail> handleNotAcceptable(
             HttpMediaTypeNotAcceptableException ex, HttpServletRequest request) {
         return respond(ex, request, CommonProblemTypes.NOT_ACCEPTABLE, null, null);
     }
 
-    /**
-     * 対応していない本文の形式を 415 / {@code UNSUPPORTED_MEDIA_TYPE} にする。
-     *
-     * @param ex 例外
-     * @param request 要求
-     * @return エラー応答
-     */
+    /** 対応していない本文の形式を 415 / {@code UNSUPPORTED_MEDIA_TYPE} にする。 */
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<ProblemDetail> handleUnsupportedMediaType(
             HttpMediaTypeNotSupportedException ex, HttpServletRequest request) {
         return respond(ex, request, CommonProblemTypes.UNSUPPORTED_MEDIA_TYPE, null, null);
     }
 
-    /**
-     * 本文の大きさの上限を超えた要求を 413 / {@code PAYLOAD_TOO_LARGE} にする。
-     *
-     * @param ex 例外
-     * @param request 要求
-     * @return エラー応答
-     */
+    /** 本文の大きさの上限を超えた要求を 413 / {@code PAYLOAD_TOO_LARGE} にする。 */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ProblemDetail> handlePayloadTooLarge(
             MaxUploadSizeExceededException ex, HttpServletRequest request) {
         return respond(ex, request, CommonProblemTypes.PAYLOAD_TOO_LARGE, null, null);
     }
 
-    /**
-     * 変換の対象として決めていない例外を 500 / {@code INTERNAL_ERROR} にする（BR5.6）。
-     *
-     * @param ex 例外
-     * @param request 要求
-     * @return エラー応答
-     */
+    /** 変換の対象として決めていない例外を 500 / {@code INTERNAL_ERROR} にする（BR5.6）。 */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> handleUnexpected(Exception ex, HttpServletRequest request) {
         return respond(ex, request, CommonProblemTypes.INTERNAL_ERROR, null, null);

@@ -17,7 +17,7 @@
 // ロールの管理の画面を骨組みに登録する（Intent 261004-role-menu の U6 の D1、functional-spec.md の 1.1、
 // frontend-components.md の 10節、L1、NFR4.7）。道は S3 `/admin/roles`・S4 `/admin/roles/:roleId`・
 // S5 `/admin/roles/:roleId/assignments` の3つで、S4 と S5 は同じ RoleDetailPage を描く（タブは道で選ぶ）。
-// サイドバーの「ロール」は管理の区画（240、管理者にだけ示す）。隠すのは見せ方だけで、判定はサーバー（NFR1.1）。
+// サイドバーの「ロール」は管理の区画（240、管理者にだけ示す）。隠すのは見せ方だけで、判定はサーバー。
 // 画面は遅延読み込み（lazy）で、入口の JavaScript に入れない（計画 10節）。このファイルは文言だけを静的に読む。
 import { lazy } from 'react'
 import type { FeatureRegistration } from '../../app/registry/types'

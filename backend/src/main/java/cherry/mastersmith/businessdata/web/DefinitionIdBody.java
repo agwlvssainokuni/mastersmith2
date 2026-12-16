@@ -18,30 +18,15 @@ package cherry.mastersmith.businessdata.web;
 import cherry.mastersmith.businessdata.domain.DefinitionId;
 import cherry.mastersmith.businessdata.domain.RequestedDefinitionId;
 
-/**
- * 定義の識別（契約 C2 の {@code DefinitionId}）。要求と応答の両方に使う。
- *
- * @param dslHash 適用中の DSL の識別
- * @param workRoleId 作業ロールの ID（無ければ null）
- */
+/** 定義の識別（契約 C2 の {@code DefinitionId}）。要求と応答の両方に使う。 */
 public record DefinitionIdBody(String dslHash, Long workRoleId) {
 
-    /**
-     * 今の識別から作る。
-     *
-     * @param id 今の識別
-     * @return 応答の識別
-     */
+    /** 今の識別から作る。 */
     static DefinitionIdBody from(DefinitionId id) {
         return new DefinitionIdBody(id.dslHash(), id.workRoleId());
     }
 
-    /**
-     * 要求の識別にする（形は確かめない）。
-     *
-     * @param body 要求の識別（無ければ null）
-     * @return 要求の識別（無ければ null）
-     */
+    /** 要求の識別にする（形は確かめない）。 */
     static RequestedDefinitionId toRequested(DefinitionIdBody body) {
         return body == null ? null : new RequestedDefinitionId(body.dslHash(), body.workRoleId());
     }

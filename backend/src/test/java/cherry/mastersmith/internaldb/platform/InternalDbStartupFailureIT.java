@@ -29,7 +29,7 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 
 /**
- * 内部DB の起動の失敗の結合テスト（FR1.2・FR1.3・FR3.10・NFR2.6・NFR4.4・T2・T3）。起動が止まり、ERROR がちょうど 1 件
+ * 内部DB の起動の失敗の結合テスト。起動が止まり、ERROR がちょうど 1 件
  * （{@code Internal DB startup failed}）になる。
  *
  * <p>対応しない種類の URL と、閉じたポートの PostgreSQL の URL の場合（起動の失敗の種類・ERROR・接続先・利用者名・パスワードが出ない

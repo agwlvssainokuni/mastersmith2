@@ -17,12 +17,7 @@ package cherry.mastersmith.dsl.domain;
 
 import java.util.Objects;
 
-/**
- * 表示名（日本語と英語）。空の文字列は許す（未設定として扱い、プレビューで「未設定」と示す）。
- *
- * @param ja 日本語
- * @param en 英語
- */
+/** 表示名（日本語と英語）。空の文字列は許す（未設定として扱い、プレビューで「未設定」と示す）。 */
 public record DisplayName(String ja, String en) {
 
     /** 両方が必須であることを確かめる。 */

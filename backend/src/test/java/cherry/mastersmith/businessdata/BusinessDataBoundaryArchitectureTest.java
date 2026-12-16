@@ -203,7 +203,7 @@ class BusinessDataBoundaryArchitectureTest {
     @DisplayName(
             "the write side of businessdata opens no transaction of the internal database and uses no JdbcTemplate")
     void noTransactionsOnTheWriteSide() {
-        // U2 の計画の 3節の足す決まり（BR9.4）。対象DB の書き込みのトランザクションは targetdb.service の書き込みの口だけが持つ。
+        // U2 の計画の 3節の足す決まり。対象DB の書き込みのトランザクションは targetdb.service の書き込みの口だけが持つ。
         noClasses()
                 .that()
                 .resideInAnyPackage(

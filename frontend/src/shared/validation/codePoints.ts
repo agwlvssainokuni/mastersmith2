@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 //
-// 文字の数え方と前後の空白の除き方（U6 の functional-spec.md の 6節、U2 の BR1.1）。React・window・ブラウザの保存に触れない
+// 文字の数え方と前後の空白の除き方。React・window・ブラウザの保存に触れない
 // 純粋な関数で、U6（登録の完了）と U7（パスワードの変更・プリファレンス）が共用する。
 
 /**
- * 前後から除く Unicode の White_Space の性質を持つ文字（U2 の BR1.1）。サーバーの
+ * 前後から除く Unicode の White_Space の性質を持つ文字。サーバーの
  * `backend/src/main/java/cherry/mastersmith/user/domain/DisplayName.java` の isWhiteSpace と同じ集合。
  * JavaScript の標準の trim とは集合が違う（trim は U+FEFF を除き、U+0085 を除かない）ため使わない。
  */

@@ -29,12 +29,7 @@ export interface DecidedTimeZone {
   readonly source: DisplayTimeZoneSource
 }
 
-/**
- * 保存済みの名前とブラウザの名前から、使う名前を決める。
- *
- * @param saved 保存済みの名前（未設定は null）
- * @param browser ブラウザのタイムゾーンの名前
- */
+/** 保存済みの名前とブラウザの名前から、使う名前を決める。 */
 export function decideDisplayTimeZone(saved: string | null, browser: string): DecidedTimeZone {
   const fallback = canInterpretTimeZone(browser) ? browser : 'UTC'
   if (saved === null) {

@@ -27,7 +27,7 @@ import java.util.Objects;
 
 /**
  * ロールの1つの対象への明示の設定（表 {@code permission_settings}。{@code entities.md} の PermissionSetting）。少なくとも1つの値が
- * 設定されている対象だけ行を持つ（BR4.2）。対象は名前で持ち、DSL への参照は持たない（ADR-004）。
+ * 設定されている対象だけ行を持つ。対象は名前で持ち、DSL への参照は持たない（ADR-004）。
  *
  * <p>主キーはロールの ID と対象の名前の組で、下位の名前の無い階層は空の文字列（Q2: A）。作成・値の書き換え・削除は
  * {@code role.store} の {@code RoleStore} だけが行う。値の組は {@link PermissionValues} で受け渡し、すべて設定なしの値では作らない・
@@ -70,14 +70,7 @@ public class PermissionSetting {
     /** JPA が使う。 */
     protected PermissionSetting() {}
 
-    /**
-     * 設定の行を作る。
-     *
-     * @param roleId ロールの ID
-     * @param target 対象
-     * @param values 値の組（少なくとも1つが設定されていること。カラムは補助権限を持たないこと）
-     * @param now 今の日時（注入した時計の値）
-     */
+    /** 設定の行を作る。 */
     public PermissionSetting(long roleId, PermissionTarget target, PermissionValues values, Instant now) {
         Objects.requireNonNull(target, "target");
         this.roleId = roleId;
@@ -87,12 +80,7 @@ public class PermissionSetting {
         assign(values, now);
     }
 
-    /**
-     * 値の組を書き換える。
-     *
-     * @param values 値の組（少なくとも1つが設定されていること。カラムは補助権限を持たないこと）
-     * @param now 今の日時（注入した時計の値）
-     */
+    /** 値の組を書き換える。 */
     public void update(PermissionValues values, Instant now) {
         assign(values, now);
     }
@@ -111,38 +99,22 @@ public class PermissionSetting {
         this.updatedAt = Objects.requireNonNull(now, "now");
     }
 
-    /**
-     * ロールの ID を返す。
-     *
-     * @return ロールの ID
-     */
+    /** ロールの ID を返す。 */
     public Long getRoleId() {
         return roleId;
     }
 
-    /**
-     * 対象を返す。
-     *
-     * @return 対象
-     */
+    /** 対象を返す。 */
     public PermissionTarget target() {
         return PermissionTarget.fromStored(schemaName, tableName, columnName);
     }
 
-    /**
-     * 値の組を返す。
-     *
-     * @return 値の組
-     */
+    /** 値の組を返す。 */
     public PermissionValues values() {
         return new PermissionValues(mainPermission, createPermission, deletePermission);
     }
 
-    /**
-     * 更新の日時を返す。
-     *
-     * @return 日時
-     */
+    /** 更新の日時を返す。 */
     public Instant getUpdatedAt() {
         return updatedAt;
     }

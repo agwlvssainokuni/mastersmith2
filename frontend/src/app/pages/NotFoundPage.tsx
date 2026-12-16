@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// 「ページが見つかりません」とホームへのリンク（BR7.5、BR7.8）。
+// 「ページが見つかりません」とホームへのリンク。
 import { Link } from 'react-router'
 import { useMessages } from '../i18n/I18nProvider'
 import { HOME_PATH } from '../registry/validateRegistrations'

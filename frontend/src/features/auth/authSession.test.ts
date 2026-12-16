@@ -15,7 +15,7 @@
  */
 // @vitest-environment node
 //
-// AuthSession のテスト（BR8.3、BR8.4、BR8.6）。認証の API の呼び出しを差し替えて状態の移り変わりを確かめる。
+// AuthSession のテスト。認証の API の呼び出しを差し替えて状態の移り変わりを確かめる。
 // 画面（DOM）を使わないため node の環境で流す。ブラウザの保存と Cookie に何も書かないことは、vi.stubGlobal で置いた
 // 書き込みを記録するだけの偽の localStorage・sessionStorage・document で確かめる（2巡目 段1）。
 import { beforeEach, describe, expect, it, vi } from 'vitest'

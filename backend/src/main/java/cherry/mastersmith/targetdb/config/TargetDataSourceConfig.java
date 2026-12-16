@@ -80,10 +80,6 @@ public class TargetDataSourceConfig {
     /**
      * 種類 × 用途から、接続を作るときに1回だけ流す初期化の文を引く（1か所の対応。BR3.1・BR3.2。文は定数で、利用者の入力・設定の値を
      * 含まない）。
-     *
-     * @param product DB の種類
-     * @param purpose 用途
-     * @return 初期化の文
      */
     static String connectionInitSql(DatabaseProduct product, ConnectionPurpose purpose) {
         return switch (product) {
@@ -95,12 +91,7 @@ public class TargetDataSourceConfig {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TargetDataSourceConfig.class);
 
-    /**
-     * 起動時に1回だけ設定を点検する。欠け・不正があれば、項目の名前だけを WARN で1件出す（値は出さない。BR1.3、NFR4.3）。
-     *
-     * @param properties 対象DB の設定
-     * @return 点検の結果
-     */
+    /** 起動時に1回だけ設定を点検する。欠け・不正があれば、項目の名前だけを WARN で1件出す（値は出さない。BR1.3、NFR4.3）。 */
     @Bean
     public TargetDbSettings targetDbSettings(TargetDbProperties properties) {
         TargetDbSettings settings = TargetDbSettings.inspect(properties);
@@ -113,12 +104,8 @@ public class TargetDataSourceConfig {
     }
 
     /**
-     * 起動時に1回だけ書き込みの設定を点検する（Intent 261016-business-data-views の U2、BR9.1・NFR4.11）。片方だけの資格情報など欠け
+     * 起動時に1回だけ書き込みの設定を点検する。片方だけの資格情報など欠け
      * があれば、項目の名前だけを WARN で1件出す（値は出さない）。どの場合も起動と読み取りは続ける。
-     *
-     * @param settings 読み取りの設定の点検の結果
-     * @param properties 対象DB の設定
-     * @return 書き込みの設定の点検の結果
      */
     @Bean
     public TargetDbWriteSettings targetDbWriteSettings(TargetDbSettings settings, TargetDbProperties properties) {
@@ -131,12 +118,7 @@ public class TargetDataSourceConfig {
         return writeSettings;
     }
 
-    /**
-     * 対象DB の読み取り専用の接続を作る。設定が「使える」ときだけ作り、起動時には接続しない。
-     *
-     * @param settings 設定の点検の結果
-     * @return 対象DB の接続（HikariCP）
-     */
+    /** 対象DB の読み取り専用の接続を作る。設定が「使える」ときだけ作り、起動時には接続しない。 */
     @Bean(name = TARGET_DATA_SOURCE, defaultCandidate = false)
     @Conditional(TargetDbUsableCondition.class)
     public HikariDataSource targetDataSource(TargetDbSettings settings) {
@@ -149,12 +131,7 @@ public class TargetDataSourceConfig {
         return dataSource;
     }
 
-    /**
-     * 接続のプールの設定を組み立てる。資格情報は URL に入れず、ユーザー名とパスワードの項目で渡す（NFR4.5）。
-     *
-     * @param usable 使える設定
-     * @return プールの設定
-     */
+    /** 接続のプールの設定を組み立てる。資格情報は URL に入れず、ユーザー名とパスワードの項目で渡す（NFR4.5）。 */
     static HikariConfig hikariConfig(TargetDbSettings.Usable usable) {
         TargetDbProperties properties = usable.properties();
         HikariConfig config = poolConfig(
@@ -201,15 +178,7 @@ public class TargetDataSourceConfig {
         return config;
     }
 
-    /**
-     * 接続の URL を、種類・ホスト・番号・DB の名前だけから組み立てる（資格情報を含めない。NFR4.5）。
-     *
-     * @param product DB の種類
-     * @param host ホスト
-     * @param port 番号
-     * @param database DB の名前
-     * @return 接続の URL
-     */
+    /** 接続の URL を、種類・ホスト・番号・DB の名前だけから組み立てる（資格情報を含めない。NFR4.5）。 */
     static String jdbcUrl(DatabaseProduct product, String host, int port, String database) {
         String scheme = switch (product) {
             case MYSQL -> "mysql";
@@ -219,12 +188,7 @@ public class TargetDataSourceConfig {
         return "jdbc:" + scheme + "://" + host + ":" + port + "/" + database;
     }
 
-    /**
-     * 種類ごとのドライバーのクラスの名前を返す。
-     *
-     * @param product DB の種類
-     * @return ドライバーのクラスの名前
-     */
+    /** 種類ごとのドライバーのクラスの名前を返す。 */
     static String driverClassName(DatabaseProduct product) {
         return switch (product) {
             case MYSQL -> "com.mysql.cj.jdbc.Driver";
@@ -235,11 +199,7 @@ public class TargetDataSourceConfig {
 
     /**
      * 種類ごとのドライバーの設定（接続・通信の待ちと、手元のファイルを送る機能の無効化）を返す。通信の待ちは、4つの目的の問い合わせの
-     * 上限のうち最も長いものに 5 秒を足す（BR8.2）。業務データの読み取りの口は、貸すたびに目的の上限 + 5 秒の通信の待ちを付け直す。
-     *
-     * @param product DB の種類
-     * @param properties 対象DB の設定
-     * @return ドライバーの設定の名前と値
+     * 上限のうち最も長いものに 5 秒を足す。業務データの読み取りの口は、貸すたびに目的の上限 + 5 秒の通信の待ちを付け直す。
      */
     static Map<String, String> driverProperties(DatabaseProduct product, TargetDbProperties properties) {
         // 生成・照合・一覧・詳細の4つの上限の最大 + 5 秒（基盤の設計のレビュー R-01）。既定のままなら 25 秒。

@@ -35,12 +35,7 @@ public final class ReceivedMails {
 
     private ReceivedMails() {}
 
-    /**
-     * 最後に受けたメールを返す。
-     *
-     * @param receiver 受け手
-     * @return メール
-     */
+    /** 最後に受けたメールを返す。 */
     public static MimeMessage last(SmtpTestServer receiver) {
         try {
             WiserMessage message = receiver.messages().getLast();
@@ -50,12 +45,7 @@ public final class ReceivedMails {
         }
     }
 
-    /**
-     * メールの本文（HTML）を返す。
-     *
-     * @param message メール
-     * @return 本文
-     */
+    /** メールの本文（HTML）を返す。 */
     public static String body(MimeMessage message) {
         try {
             Object content = message.getContent();
@@ -84,12 +74,7 @@ public final class ReceivedMails {
         }
     }
 
-    /**
-     * 本文のリンク（href の値）を返す。
-     *
-     * @param body 本文
-     * @return リンク
-     */
+    /** 本文のリンク（href の値）を返す。 */
     public static String link(String body) {
         Matcher matcher = HREF.matcher(body);
         if (!matcher.find()) {
@@ -98,12 +83,7 @@ public final class ReceivedMails {
         return matcher.group(1);
     }
 
-    /**
-     * 本文のリンクからトークンを取り出す。
-     *
-     * @param body 本文
-     * @return トークン
-     */
+    /** 本文のリンクからトークンを取り出す。 */
     public static String token(String body) {
         Matcher matcher = TOKEN.matcher(link(body));
         if (!matcher.find()) {
@@ -112,12 +92,7 @@ public final class ReceivedMails {
         return matcher.group(1);
     }
 
-    /**
-     * 最後に受けたメールのトークンを返す。
-     *
-     * @param receiver 受け手
-     * @return トークン
-     */
+    /** 最後に受けたメールのトークンを返す。 */
     public static String lastToken(SmtpTestServer receiver) {
         return token(body(last(receiver)));
     }

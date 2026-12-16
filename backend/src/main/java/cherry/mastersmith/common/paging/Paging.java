@@ -34,13 +34,7 @@ public final class Paging {
 
     private Paging() {}
 
-    /**
-     * 一覧の要求の page を読む（BR1.2）。
-     *
-     * @param raw 問い合わせの値（無ければ null）
-     * @return 1 以上の整数なら page（無ければ 1）。1 未満・整数でない・空は空。数字は 1〜9 桁だけを受け、10 桁以上
-     *     （{@code "9999999999"} や先頭に 0 を重ねた 10 桁以上の数字など）も空
-     */
+    /** 一覧の要求の page を読む（BR1.2）。 */
     public static OptionalInt parsePage(String raw) {
         if (raw == null) {
             return OptionalInt.of(1);
@@ -55,8 +49,6 @@ public final class Paging {
     /**
      * 一覧の並びでの位置（1 から数える）から、その行が載るページを返す（位置 ÷ 20 の切り上げ、BR1.4）。
      *
-     * @param position 位置（1 以上）
-     * @return ページ
      * @throws IllegalArgumentException 位置が 1 未満のとき
      * @throws ArithmeticException ページが int の範囲を超えるとき（{@code Math.toIntExact} による。位置が
      *     {@code (long) Integer.MAX_VALUE * 20} を超えるとき）
@@ -69,10 +61,8 @@ public final class Paging {
     }
 
     /**
-     * ページの読み始めの位置（0 から数える）を返す（BR1.3）。
+     * ページの読み始めの位置（0 から数える）を返す。
      *
-     * @param page ページ（1 以上）
-     * @return 読み始めの位置
      * @throws IllegalArgumentException ページが 1 未満のとき
      */
     public static long offsetOf(int page) {

@@ -46,7 +46,7 @@ const cellValue = fc.oneof(
   fc.string(),
   fc.stringMatching(/^-?[0-9]{1,30}(\.[0-9]{1,5})?$/),
   fc.constantFrom('true', 'false'),
-  // 時点の文字（Intent 261102-timezone-ui-polish の U4、計画 Step 7）
+  // 時点の文字
   fc.constantFrom('2026-11-01T15:00:00+00:00', '2026-11-01T05:30:00.123456+00:00'),
 )
 

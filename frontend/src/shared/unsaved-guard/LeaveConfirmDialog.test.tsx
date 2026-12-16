@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 未保存の変更の確かめの Modal のテスト（Intent 261004-role-menu の U6 の D15、frontend-components.md の 8節）。
+// 未保存の変更の確かめの Modal のテスト。
 // alertdialog・はじめのフォーカスは「留まる」・Escape は「留まる」と同じ・押した方の口が呼ばれる。「移る」を押す流れは、画面の
 // テスト（BusinessDataFormPage.test.tsx・RoleDetailPage.test.tsx）に任せた（3巡目 層の重なりで、ここから消した）。
 // Intent 261016-business-data-views の U3 で src/shared/ へ移し、文言と data-testid の頭を props で受ける形にした。

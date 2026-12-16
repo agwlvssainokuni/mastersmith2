@@ -57,23 +57,16 @@ public class UserRowLockRepository {
 
     private final EntityManager entityManager;
 
-    /**
-     * DB アクセスを作る。
-     *
-     * @param entityManager JPA のエンティティの管理
-     */
+    /** DB アクセスを作る。 */
     public UserRowLockRepository(EntityManager entityManager) {
         this.entityManager = entityManager;
     }
 
     /**
-     * 管理者の印を持つすべての行（停止中の管理者を含む）と対象の行を、利用者 ID の昇順に排他する（BR3.1）。
+     * 管理者の印を持つすべての行（停止中の管理者を含む）と対象の行を、利用者 ID の昇順に排他する。
      *
      * <p>H2 は主キーの走査の順に1行ずつ排他するため、どの操作も同じ順で取り、互いの行を待ち合っても行き詰まらない
      * （{@code reliability-design.md} 1.4・4節）。対象がいなくても管理者の行は排他する。
-     *
-     * @param targetUserId 対象の利用者 ID
-     * @return 取れたら排他した行の利用者 ID（昇順）、取れなければ Busy
      */
     public RowLockAttempt<List<Long>> lockAdminRowsAndTarget(long targetUserId) {
         return lockIds(
@@ -82,12 +75,7 @@ public class UserRowLockRepository {
                 query -> query.setParameter("target", targetUserId));
     }
 
-    /**
-     * 対象の利用者の行だけを排他する（BR3.3。停止を解く操作）。
-     *
-     * @param userId 対象の利用者 ID
-     * @return 取れたら対象がいたか、取れなければ Busy
-     */
+    /** 対象の利用者の行だけを排他する（BR3.3。停止を解く操作）。 */
     public RowLockAttempt<Boolean> lockUserRow(long userId) {
         return switch (lockIds(
                 USER_ROW,

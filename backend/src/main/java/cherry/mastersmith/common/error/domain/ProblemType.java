@@ -20,15 +20,9 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
- * 問題の種類。エラー応答の code と type の元であり、type の URL を開いたときに返す説明の内容（BR5.2、BR5.9、BR5.14）。
+ * 問題の種類。エラー応答の code と type の元であり、type の URL を開いたときに返す説明の内容。
  *
- * <p>各機能は自分の場所に {@link ProblemTypeCatalog} の Bean として定義を置き、U1 が起動時にすべて集める（BR5.16）。
- *
- * @param code 画面が分岐に使う安定した値。大文字とアンダースコアだけ（{@code ^[A-Z][A-Z0-9_]*$}）。一度決めたら変えない
- * @param status 状態コード（400〜599）
- * @param title 名前（日英）
- * @param description どんなときに起きるか（日英）。個々の要求の内容は含めない
- * @param resolution 利用者がすべきこと（日英）。無ければ null
+ * <p>各機能は自分の場所に {@link ProblemTypeCatalog} の Bean として定義を置き、U1 が起動時にすべて集める。
  */
 public record ProblemType(
         String code, int status, LocalizedText title, LocalizedText description, LocalizedText resolution) {
@@ -47,21 +41,12 @@ public record ProblemType(
         Objects.requireNonNull(description, "description");
     }
 
-    /**
-     * 説明ページの URL に使う slug（code を小文字にし、アンダースコアをハイフンにしたもの）を返す。
-     *
-     * @return slug（例: {@code VALIDATION_FAILED} → {@code validation-failed}）
-     */
+    /** 説明ページの URL に使う slug（code を小文字にし、アンダースコアをハイフンにしたもの）を返す。 */
     public String slug() {
         return toSlug(code);
     }
 
-    /**
-     * code から slug を導く。
-     *
-     * @param code 問題の種類の code
-     * @return slug
-     */
+    /** code から slug を導く。 */
     public static String toSlug(String code) {
         return code.toLowerCase(Locale.ROOT).replace('_', '-');
     }

@@ -21,11 +21,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * 見た目の設定を起動時に1回だけ解決して持つ（BR1.6、NFR6.2・NFR6.3）。
+ * 見た目の設定を起動時に1回だけ解決して持つ。
  *
  * <p>コンストラクターの中で2つの項目を {@link AppearanceResolver} で判定し、許されない値の項目ごとに WARN を1件出す（BR1.4・
- * BR2.1）。警告は項目の名前・使った既定の値・許される値の一覧だけをキーと値で出し、設定された値そのものとスタックトレースは出さない
- * （NFR9.4）。解決した値は変わらないため、ロック・同期・{@code volatile} を置かない。{@link #current()} は持った値を返すだけで、
+ * BR2.1）。警告は項目の名前・使った既定の値・許される値の一覧だけをキーと値で出し、設定された値そのものとスタックトレースは出さない。
+ * 解決した値は変わらないため、ロック・同期・{@code volatile} を置かない。{@link #current()} は持った値を返すだけで、
  * 設定を読み直さず判定もしない。
  */
 @Service
@@ -37,11 +37,7 @@ public class AppearanceService {
 
     private final ResolvedAppearance current;
 
-    /**
-     * 設定を判定して作る。
-     *
-     * @param properties 見た目の設定
-     */
+    /** 設定を判定して作る。 */
     public AppearanceService(AppearanceProperties properties) {
         Resolution<BrandColor> brandColor = AppearanceResolver.resolveBrandColor(properties.brandColor());
         Resolution<FontFamily> fontFamily = AppearanceResolver.resolveFontFamily(properties.fontFamily());
@@ -54,11 +50,7 @@ public class AppearanceService {
         this.current = new ResolvedAppearance(brandColor.value(), fontFamily.value());
     }
 
-    /**
-     * 起動時に解決した値を返す。
-     *
-     * @return 解決した値（呼ぶたびに同じインスタンス）
-     */
+    /** 起動時に解決した値を返す。 */
     public ResolvedAppearance current() {
         return current;
     }

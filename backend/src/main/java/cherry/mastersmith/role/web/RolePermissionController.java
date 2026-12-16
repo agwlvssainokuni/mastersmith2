@@ -74,37 +74,19 @@ public class RolePermissionController {
 
     private final RequestContextResolver context;
 
-    /**
-     * 作る。
-     *
-     * @param service ロールの管理の業務処理
-     * @param context 要求の文脈の読み取り
-     */
+    /** 作る。 */
     public RolePermissionController(RoleAdminService service, RequestContextResolver context) {
         this.service = service;
         this.context = context;
     }
 
-    /**
-     * 木の1段目（スキーマ）を読む（BR4.10・BR4.11）。
-     *
-     * @param roleId ロールの ID
-     * @param request 要求
-     * @return 節の一覧
-     */
+    /** 木の1段目（スキーマ）を読む（BR4.10・BR4.11）。 */
     @GetMapping(path = "/schemas", produces = MediaType.APPLICATION_JSON_VALUE)
     public PermissionNodesResponse schemas(@PathVariable("roleId") long roleId, HttpServletRequest request) {
         return nodes(service.schemas(roleId), request);
     }
 
-    /**
-     * スキーマの下のテーブルを読む（BR4.10〜BR4.12）。
-     *
-     * @param roleId ロールの ID
-     * @param schema スキーマの名前
-     * @param request 要求
-     * @return 節の一覧
-     */
+    /** スキーマの下のテーブルを読む（BR4.10〜BR4.12）。 */
     @GetMapping(path = "/tables", produces = MediaType.APPLICATION_JSON_VALUE)
     public PermissionNodesResponse tables(
             @PathVariable("roleId") long roleId,
@@ -113,15 +95,7 @@ public class RolePermissionController {
         return nodes(service.tables(roleId, required(SCHEMA, schema)), request);
     }
 
-    /**
-     * テーブルの下のカラムを読む（BR4.10〜BR4.12）。
-     *
-     * @param roleId ロールの ID
-     * @param schema スキーマの名前
-     * @param table テーブルの名前
-     * @param request 要求
-     * @return 節の一覧
-     */
+    /** テーブルの下のカラムを読む（BR4.10〜BR4.12）。 */
     @GetMapping(path = "/columns", produces = MediaType.APPLICATION_JSON_VALUE)
     public PermissionNodesResponse columns(
             @PathVariable("roleId") long roleId,
@@ -132,14 +106,7 @@ public class RolePermissionController {
         return nodes(service.columns(roleId, schemaName, required(TABLE, table)), request);
     }
 
-    /**
-     * 権限を保存する（BR4.1〜BR4.9）。
-     *
-     * @param roleId ロールの ID
-     * @param body 範囲と対象ごとの値
-     * @param request 要求
-     * @return 204
-     */
+    /** 権限を保存する（BR4.1〜BR4.9）。 */
     @PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> save(
             @PathVariable("roleId") long roleId, @RequestBody PermissionSaveRequest body, HttpServletRequest request) {
@@ -160,14 +127,7 @@ public class RolePermissionController {
         };
     }
 
-    /**
-     * 今の DSL に無い対象の設定を消す（BR4.7）。
-     *
-     * @param roleId ロールの ID
-     * @param body 消す対象
-     * @param request 要求
-     * @return 204
-     */
+    /** 今の DSL に無い対象の設定を消す（BR4.7）。 */
     @PostMapping(path = "/clear", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> clear(
             @PathVariable("roleId") long roleId, @RequestBody PermissionClearRequest body, HttpServletRequest request) {

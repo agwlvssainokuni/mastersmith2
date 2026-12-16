@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 時差のラベル（Intent 261104-tz-options-perf の FR1・FR2・FR3）。名前と時点（UTC の秒）から、その時点の時差の文字
+// 時差のラベル。名前と時点（UTC の秒）から、その時点の時差の文字
 // ±HH:mm（秒の端数があれば ±HH:mm:ss。formatInstant の末尾と同じ形）を求める。表示のタイムゾーンの選択肢の組み立てのための関数。
 // - Temporal の道: 実行環境に Temporal があれば、Temporal.Instant の toZonedDateTimeISO の offsetNanoseconds から時差を求める。
 //   Intl.DateTimeFormat は作らない（生成 0 回・formatToParts 0 回）。
@@ -41,11 +41,7 @@ export interface TemporalLike {
 
 const NANOSECONDS_PER_SECOND = 1_000_000_000
 
-/**
- * 値が、この関数の使う Temporal の形を持つか確かめて返す。持たなければ null（Intl の道に戻る）。
- *
- * @param candidate 実行環境の Temporal（globalThis.Temporal。無い環境では undefined）
- */
+/** 値が、この関数の使う Temporal の形を持つか確かめて返す。持たなければ null（Intl の道に戻る）。 */
 export function temporalFrom(candidate: unknown): TemporalLike | null {
   if (typeof candidate !== 'object' || candidate === null) {
     return null
@@ -95,13 +91,7 @@ function offsetSecondsByIntl(timeZone: string, epochSeconds: number): number | n
   return wall === null ? null : wallToSeconds(wall) - epochSeconds
 }
 
-/**
- * 時差のラベルを、道（Temporal を渡すか null か）を選んで求める。テストで 2 つの道を流すための口。
- *
- * @param timeZone IANA の名前
- * @param epochSeconds 時点（UTC の 1970-01-01T00:00:00 からの秒。整数）。呼ぶ側で 1 回だけ求めて渡す
- * @param temporal Temporal（null なら Intl の道）
- */
+/** 時差のラベルを、道（Temporal を渡すか null か）を選んで求める。テストで 2 つの道を流すための口。 */
 export function timeZoneOffsetTextWith(
   timeZone: unknown,
   epochSeconds: number,
@@ -128,9 +118,6 @@ export function timeZoneOffsetTextWith(
  * 名前の、その時点の時差のラベル（±HH:mm[:ss]）を返す。解釈できない名前などは null。実行環境に Temporal があれば
  * Temporal の道（整形器を作らない）、無ければ Intl の道（名前ごとに整形器の生成 1 回・formatToParts 1 回）で求める。
  * 共有の整形器のキャッシュには触れない。
- *
- * @param timeZone IANA の名前
- * @param epochSeconds 時点（UTC の秒。整数）
  */
 export function timeZoneOffsetText(timeZone: unknown, epochSeconds: number): string | null {
   return timeZoneOffsetTextWith(timeZone, epochSeconds, runtimeTemporal())

@@ -135,11 +135,7 @@ public enum AuditEventType {
         return resultRule;
     }
 
-    /**
-     * DSL の操作の種類かを返す（Intent 260923-dsl-schema-loader の U4。書き込みに失敗したときの ERROR に DSL の項目を載せる）。
-     *
-     * @return DSL の操作の種類なら true
-     */
+    /** DSL の操作の種類かを返す（Intent 260923-dsl-schema-loader の U4。書き込みに失敗したときの ERROR に DSL の項目を載せる）。 */
     public boolean isDslOperation() {
         return dslOperation;
     }

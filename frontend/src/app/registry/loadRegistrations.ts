@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// 登録用ファイルの読み込みの結果（import.meta.glob の結果の形）を、登録の一覧に変える（BR7.1）。
+// 登録用ファイルの読み込みの結果（import.meta.glob の結果の形）を、登録の一覧に変える。
 // glob の呼び出しは registrationModules.ts に分け、ここは試験できる純粋な関数にする。
 import { RegistrationError, type FeatureRegistration } from './types'
 

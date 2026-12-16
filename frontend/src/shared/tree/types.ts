@@ -15,7 +15,7 @@
  */
 //
 // 共有の木 SharedTreeView の型（契約 C2、機能設計 ENT-006〜ENT-009、frontend-components.md 2.2）。
-// 木は app/ と features/ を読まない（BR2.2）。文言は持たず、呼ぶ側が labels で渡す（BR4.9）。
+// 木は app/ と features/ を読まない。文言は持たず、呼ぶ側が labels で渡す。
 
 /** 節の横に添える短い印（ENT-007）。意味は text で示し、tone は見た目の補いだけ（BR4.11）。 */
 export interface SharedTreeBadge {

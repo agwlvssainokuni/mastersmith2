@@ -40,7 +40,7 @@ import org.springframework.web.bind.annotation.RestController;
  *   <li>{@code GET /api/me/permissions/columns?schema=&table=}: 200 とテーブルの下のカラム
  * </ul>
  *
- * <p>名前は問い合わせの引数で受け、欠け・空は 400、長さで拒否しない（BR4.12）。DSL が無いときは {@code items} が空、作業ロールが無いときは
+ * <p>名前は問い合わせの引数で受け、欠け・空は 400、長さで拒否しない。DSL が無いときは {@code items} が空、作業ロールが無いときは
  * {@code workRole} が null ですべて NONE・不可。表示名は要求の言語（Accept-Language）で選ぶ。
  */
 @RestController
@@ -55,35 +55,19 @@ public class MyPermissionsController {
 
     private final RequestContextResolver context;
 
-    /**
-     * 作る。
-     *
-     * @param service 自分の権限の木の業務処理
-     * @param context 要求の文脈の読み取り
-     */
+    /** 作る。 */
     public MyPermissionsController(MyPermissionService service, RequestContextResolver context) {
         this.service = service;
         this.context = context;
     }
 
-    /**
-     * 木の1段目を読む。
-     *
-     * @param request 要求
-     * @return 1階層
-     */
+    /** 木の1段目を読む。 */
     @GetMapping(path = "/schemas", produces = MediaType.APPLICATION_JSON_VALUE)
     public MyPermissionNodesResponse schemas(HttpServletRequest request) {
         return respond(service.schemas(context.currentUserId()), request);
     }
 
-    /**
-     * スキーマの下のテーブルを読む。
-     *
-     * @param schema スキーマの名前
-     * @param request 要求
-     * @return 1階層
-     */
+    /** スキーマの下のテーブルを読む。 */
     @GetMapping(path = "/tables", produces = MediaType.APPLICATION_JSON_VALUE)
     public MyPermissionNodesResponse tables(
             @RequestParam(name = RolePermissionController.SCHEMA, required = false) String schema,
@@ -92,14 +76,7 @@ public class MyPermissionsController {
         return respond(service.tables(context.currentUserId(), schemaName), request);
     }
 
-    /**
-     * テーブルの下のカラムを読む。
-     *
-     * @param schema スキーマの名前
-     * @param table テーブルの名前
-     * @param request 要求
-     * @return 1階層
-     */
+    /** テーブルの下のカラムを読む。 */
     @GetMapping(path = "/columns", produces = MediaType.APPLICATION_JSON_VALUE)
     public MyPermissionNodesResponse columns(
             @RequestParam(name = RolePermissionController.SCHEMA, required = false) String schema,

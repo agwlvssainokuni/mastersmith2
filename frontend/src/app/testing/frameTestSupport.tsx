@@ -13,8 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// 骨組みの作業ロール・業務のメニューのテストの補助（テストからだけ使う。アプリの画面からは読み込まない）
-// （Intent 261004-role-menu の U7、unit-test-instructions.md 6節）。
+// 骨組みの作業ロール・業務のメニューのテストの補助（テストからだけ使う。アプリの画面からは読み込まない）。
 // - 状態を差し替えて知らせる偽のログイン状態の提供元、解決を手で決める約束、道を変えるボタン。
 // - WorkRoleProvider・BusinessNavigationProvider に渡す偽の API（呼ばれた回数を数え、答えを順に返す）。
 import { useNavigate } from 'react-router'

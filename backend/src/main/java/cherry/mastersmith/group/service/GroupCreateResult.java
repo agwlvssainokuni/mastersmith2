@@ -26,11 +26,7 @@ public sealed interface GroupCreateResult
                 GroupCreateResult.Rejected,
                 GroupCreateResult.Busy {
 
-    /**
-     * 作った（201）。
-     *
-     * @param group 作ったグループ
-     */
+    /** 作った（201）。 */
     record Created(GroupView group) implements GroupCreateResult {
 
         /** 値が null でないことを確かめる。 */
@@ -39,11 +35,7 @@ public sealed interface GroupCreateResult
         }
     }
 
-    /**
-     * 名前の入力の誤り（400。監査なし）。
-     *
-     * @param reason 理由
-     */
+    /** 名前の入力の誤り（400。監査なし）。 */
     record Invalid(GroupNameValidation.Reason reason) implements GroupCreateResult {
 
         /** 値が null でないことを確かめる。 */
@@ -52,11 +44,7 @@ public sealed interface GroupCreateResult
         }
     }
 
-    /**
-     * 業務の拒否（名前の重なり。監査に FAILURE）。
-     *
-     * @param rejection 理由
-     */
+    /** 業務の拒否（名前の重なり。監査に FAILURE）。 */
     record Rejected(GroupRejection rejection) implements GroupCreateResult {
 
         /** 値が null でないことを確かめる。 */

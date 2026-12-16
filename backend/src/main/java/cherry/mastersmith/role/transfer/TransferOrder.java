@@ -20,7 +20,7 @@ import cherry.mastersmith.role.domain.PermissionTreeBuilder;
 import java.util.Comparator;
 
 /**
- * 権限の YAML の受け渡しで使う並び（BR9.9・BR9.14）。名前はどれもコードポイントの順（UTF-16 の単位の順ではない）。対象は
+ * 権限の YAML の受け渡しで使う並び。名前はどれもコードポイントの順（UTF-16 の単位の順ではない）。対象は
  * スキーマ → テーブル → カラムの順で、上の階層の対象（下位の名前が無いもの）を先に置く。
  */
 public final class TransferOrder {

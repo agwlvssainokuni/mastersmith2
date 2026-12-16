@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 認証の機能を U1 の画面の骨組みに登録する（BR8.1、BR8.7）。U1 のファイルは書き換えない。
+// 認証の機能を U1 の画面の骨組みに登録する。U1 のファイルは書き換えない。
 // 画面の部品は遅延読み込みにし、起動時にはログイン状態の提供元と文言だけを渡す。
 import { lazy } from 'react'
 import type { FeatureRegistration } from '../../app/registry/types'

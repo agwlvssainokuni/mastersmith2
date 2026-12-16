@@ -29,35 +29,15 @@ import cherry.mastersmith.group.domain.GroupOperation;
  */
 public interface GroupBarrier {
 
-    /**
-     * グループの行の排他の直前に呼ばれる（名前の変更・削除・メンバーの追加と外し）。
-     *
-     * @param operation 操作の区分
-     * @param groupId グループの ID
-     */
+    /** グループの行の排他の直前に呼ばれる（名前の変更・削除・メンバーの追加と外し）。 */
     void beforeLock(GroupOperation operation, long groupId);
 
-    /**
-     * グループの行の排他を取った直後に呼ばれる（同上）。
-     *
-     * @param operation 操作の区分
-     * @param groupId グループの ID
-     */
+    /** グループの行の排他を取った直後に呼ばれる（同上）。 */
     void afterLock(GroupOperation operation, long groupId);
 
-    /**
-     * 業務の判定（重なり・有無・メンバーか）の後、書き込みの前に呼ばれる（作成・名前の変更・メンバーの追加）。
-     *
-     * @param operation 操作の区分
-     * @param key 鍵
-     */
+    /** 業務の判定（重なり・有無・メンバーか）の後、書き込みの前に呼ばれる（作成・名前の変更・メンバーの追加）。 */
     void afterCheck(GroupOperation operation, String key);
 
-    /**
-     * 書き込みと flush の後、確定の前に呼ばれる（すべての変える操作）。
-     *
-     * @param operation 操作の区分
-     * @param key 鍵
-     */
+    /** 書き込みと flush の後、確定の前に呼ばれる（すべての変える操作）。 */
     void afterWrite(GroupOperation operation, String key);
 }

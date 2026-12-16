@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S8 の右の値の表（Intent 261004-role-menu の U7 の D25、frontend-components.md の 7節）。値は文字で意味を添え、色だけで
+// S8 の右の値の表。値は文字で意味を添え、色だけで
 // 表さない。テーブルには「業務のメニュー」（inMenu）を出す。カラムの行は主権限だけ。名前は React の文字として描く。
 import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'

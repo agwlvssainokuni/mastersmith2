@@ -38,13 +38,7 @@ export const MAX_LOCAL_DATE_TIME_LENGTH = 26
 const LOCAL_PATTERN =
   /^([0-9]{4})-([0-9]{2})-([0-9]{2}) ([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]{1,6}))?$/
 
-/**
- * ローカル時刻を時点に直す。
- *
- * @param text ローカル時刻の文字（YYYY-MM-DD HH:mm:ss[.1〜6桁]）
- * @param timeZone IANA の名前（必ず明示に渡す。解釈できなければ invalid-time-zone）
- * @param overlapChoice 重なる時刻のときだけ使う選択（重ならない時刻では無視する）
- */
+/** ローカル時刻を時点に直す。 */
 export function parseLocalDateTime(
   text: string,
   timeZone: string,

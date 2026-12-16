@@ -26,10 +26,6 @@ public interface InvitationBarrier {
     /** 招待の行を追記する直前に呼ばれる（招待のトランザクションの中）。 */
     void beforeInsert();
 
-    /**
-     * 招待の行の排他を得た直後に呼ばれる（送り直し・取り消し・登録の完了のトランザクションの中）。
-     *
-     * @param invitationId 排他を得た招待の ID
-     */
+    /** 招待の行の排他を得た直後に呼ばれる（送り直し・取り消し・登録の完了のトランザクションの中）。 */
     void afterLock(long invitationId);
 }

@@ -19,10 +19,7 @@ import java.util.Objects;
 
 /**
  * ピッカーの検索の条件1つ（Intent 261029-reference-lookup-cleanup の U1、entities.md の ReferenceCondition）。本文の形を確かめた後の
- * 要求の値で、カラムはまだ DSL と照らしていない（照らすのは {@code ReferenceLookup}。BR5.3）。値が空の条件は SQL に使わない（BR5.4）。
- *
- * @param column 条件のカラムの名前（照らす前）
- * @param value 値（空の文字を含む。1,000 文字まで。BR1.4）
+ * 要求の値で、カラムはまだ DSL と照らしていない（照らすのは {@code ReferenceLookup}。BR5.3）。値が空の条件は SQL に使わない。
  */
 public record ReferenceCondition(String column, String value) {
 
@@ -32,11 +29,7 @@ public record ReferenceCondition(String column, String value) {
         Objects.requireNonNull(value, "value は必須です");
     }
 
-    /**
-     * 値が空か（空の条件は SQL に使わない。BR5.4）。
-     *
-     * @return 空なら true
-     */
+    /** 値が空か（空の条件は SQL に使わない。BR5.4）。 */
     public boolean isEmpty() {
         return value.isEmpty();
     }

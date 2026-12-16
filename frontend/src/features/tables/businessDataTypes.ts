@@ -133,7 +133,7 @@ export interface ColumnDefinition {
   reference?: ReferenceField | null
 }
 
-// ---- 他テーブル参照（Intent 261029-reference-lookup-cleanup の U3、frontend-components.md の 3節） ----
+// ---- 他テーブル参照 ----
 
 /** 参照の種類（backend の OptionSourceKind のうち参照に載るもの） */
 export const REFERENCE_KINDS = ['REFERENCE', 'LOOKUP'] as const
@@ -182,7 +182,7 @@ export interface ReferenceField {
   /** LOOKUP・AVAILABLE のときだけ値がある（ほかは null。X-1） */
   picker: PickerInfo | null
   /**
-   * ラベルの列の受け渡しの型（Intent 261102-timezone-ui-polish の U4、D30・D31）。AVAILABLE のときだけ届く。
+   * ラベルの列の受け渡しの型。AVAILABLE のときだけ届く。
    * 項目が無い・null・知らない値は null（型が分からない。ラベルを文字のまま出す）。
    */
   labelValueType: ValueType | null
@@ -332,7 +332,7 @@ export interface SearchInput {
   to: string
   values: readonly string[]
   /**
-   * 時点を表す型の一致（EQUALS）の条件で、夏時間で2回ある時刻の2択の選択（Intent 261102-timezone-ui-polish の U4、D27）。
+   * 時点を表す型の一致（EQUALS）の条件で、夏時間で2回ある時刻の2択の選択。
    * 未選択は null か項目なし。範囲（RANGE）では使わない（始まりは先・終わりは後に自動で決める）。
    */
   overlapChoice?: 'earlier' | 'later' | null

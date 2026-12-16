@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 管理者による氏名と言語の変更の入力の検証（Intent 260930-user-admin の U3、BR5.1）。DB を使わない純粋な関数。
+ * 管理者による氏名と言語の変更の入力の検証。DB を使わない純粋な関数。
  *
  * <p>自分のプリファレンスの保存と同じ規則（{@link DisplayName#check(String)}・{@link Language#check(String)}）で2つを検証し、誤りのある
  * 項目を要求の項目の順（displayName・language）ですべて集める。1つの項目には最初に当たった理由だけを載せ、入れた値は載せない
@@ -29,13 +29,7 @@ public final class ProfileValidation {
 
     private ProfileValidation() {}
 
-    /**
-     * 2つを検証する。
-     *
-     * @param displayName 氏名（前後の空白を除く前の値。null でもよい）
-     * @param language 言語（null でもよい）
-     * @return 項目ごとの誤り（誤りが無ければ空）
-     */
+    /** 2つを検証する。 */
     public static List<FieldError> validate(String displayName, String language) {
         List<FieldError> errors = new ArrayList<>();
         PreferencesValidation.add(errors, PreferencesValidation.DISPLAY_NAME, DisplayName.check(displayName));
@@ -46,9 +40,6 @@ public final class ProfileValidation {
     /**
      * 検証を通った2つから組を作る（氏名は前後の空白を除いた値にする）。
      *
-     * @param displayName 氏名
-     * @param language 言語
-     * @return 組
      * @throws IllegalArgumentException 決まりに合わない値があるとき（先に {@link #validate} で確かめる。値はメッセージに載せない）
      */
     public static ProfileUpdate toProfileUpdate(String displayName, String language) {

@@ -48,7 +48,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 同時のログインの失敗でも取りこぼさず、ほかの利用者を待たせないことの結合テスト（NFR1.5、NFR9.1、BR3.8）。
+ * 同時のログインの失敗でも取りこぼさず、ほかの利用者を待たせないことの結合テスト。
  *
  * <p>ロックの状態の行が無い利用者の同時の初めてのログインが、内部の失敗（500）にならないことも確かめる（260924-followup-fixes の
  * FR2）。同時の本数（10）より多いスレッドを用意し、監査の2本目を含めても接続プールの上限（30）の内側に収める。

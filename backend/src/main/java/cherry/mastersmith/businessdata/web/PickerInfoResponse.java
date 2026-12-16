@@ -19,20 +19,12 @@ import cherry.mastersmith.businessdata.domain.PickerInfo;
 import java.util.List;
 
 /**
- * LOOKUP のピッカーの情報の応答（Intent 261029-reference-lookup-cleanup の U1、契約 C2、BR5.1）。参照先のスキーマ名・テーブル名を
- * 持たない（BR3.6）。
- *
- * @param searchFields 使える検索の条件
- * @param listColumns 一覧の列
+ * LOOKUP のピッカーの情報の応答。参照先のスキーマ名・テーブル名を
+ * 持たない。
  */
 public record PickerInfoResponse(List<PickerFieldResponse> searchFields, List<PickerFieldResponse> listColumns) {
 
-    /**
-     * ピッカーの情報から作る。
-     *
-     * @param picker ピッカーの情報
-     * @return 応答
-     */
+    /** ピッカーの情報から作る。 */
     static PickerInfoResponse from(PickerInfo picker) {
         return new PickerInfoResponse(
                 picker.searchFields().stream().map(PickerFieldResponse::from).toList(),

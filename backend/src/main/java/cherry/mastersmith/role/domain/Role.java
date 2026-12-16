@@ -30,7 +30,7 @@ import java.util.Objects;
  *
  * <p>JPQL のエンティティ名は {@code Role}（計画の D-2）。作成・名前の変更・削除・更新の日時の書き換えは {@code role.store} の
  * {@code RoleStore} だけが行う（違反の例外の文に行の値が入るため、メソッドの呼び出しの追跡の対象の外にまとめる。
- * {@code security-design.md} 4.1）。名前と鍵は {@link RoleName} からだけ受け取り、鍵を自分で作らない（BR1.4）。
+ * {@code security-design.md} 4.1）。名前と鍵は {@link RoleName} からだけ受け取り、鍵を自分で作らない。
  */
 @Entity(name = "Role")
 @Table(name = "roles")
@@ -56,12 +56,7 @@ public class Role {
     /** JPA が使う。 */
     protected Role() {}
 
-    /**
-     * 新しいロールを作る（作成の日時と更新の日時は同じ値）。
-     *
-     * @param name 名前
-     * @param now 今の日時（注入した時計の値）
-     */
+    /** 新しいロールを作る（作成の日時と更新の日時は同じ値）。 */
     public Role(RoleName name, Instant now) {
         Objects.requireNonNull(name, "name");
         this.name = name.value();
@@ -70,12 +65,7 @@ public class Role {
         this.updatedAt = now;
     }
 
-    /**
-     * 名前を変える（名前・鍵・更新の日時を書き換える）。
-     *
-     * @param newName 新しい名前
-     * @param now 今の日時（注入した時計の値）
-     */
+    /** 名前を変える（名前・鍵・更新の日時を書き換える）。 */
     public void rename(RoleName newName, Instant now) {
         Objects.requireNonNull(newName, "newName");
         this.name = newName.value();
@@ -83,56 +73,32 @@ public class Role {
         this.updatedAt = Objects.requireNonNull(now, "now");
     }
 
-    /**
-     * 中身（権限の設定）が変わったことを記録する（更新の日時だけを書き換える。権限の保存・消す・import の置き換え）。
-     *
-     * @param now 今の日時（注入した時計の値）
-     */
+    /** 中身（権限の設定）が変わったことを記録する（更新の日時だけを書き換える。権限の保存・消す・import の置き換え）。 */
     public void touch(Instant now) {
         this.updatedAt = Objects.requireNonNull(now, "now");
     }
 
-    /**
-     * ロールの ID を返す。
-     *
-     * @return ID（作成の前は null）
-     */
+    /** ロールの ID を返す。 */
     public Long getRoleId() {
         return roleId;
     }
 
-    /**
-     * 名前を返す。
-     *
-     * @return 名前
-     */
+    /** 名前を返す。 */
     public String getName() {
         return name;
     }
 
-    /**
-     * 大文字と小文字を区別しない比べのための鍵を返す。
-     *
-     * @return 鍵
-     */
+    /** 大文字と小文字を区別しない比べのための鍵を返す。 */
     public String getNameKey() {
         return nameKey;
     }
 
-    /**
-     * 作成の日時を返す。
-     *
-     * @return 日時
-     */
+    /** 作成の日時を返す。 */
     public Instant getCreatedAt() {
         return createdAt;
     }
 
-    /**
-     * 更新の日時を返す。
-     *
-     * @return 日時
-     */
+    /** 更新の日時を返す。 */
     public Instant getUpdatedAt() {
         return updatedAt;
     }

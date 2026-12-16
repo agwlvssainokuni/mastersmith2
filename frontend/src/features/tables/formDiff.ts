@@ -72,11 +72,9 @@ export interface FormTime {
 export const NO_FORM_TIME: FormTime = { timeZone: null, overlapChoices: {} }
 
 /**
- * 日時の文字の欄（DateTimeField）にするカラムの種類（Intent 261102-timezone-ui-polish の U4、D13・D14・D33）。時点を表す型・
+ * 日時の文字の欄（DateTimeField）にするカラムの種類。時点を表す型・
  * 時差を持たない日時で、部品が文字の入力（text・textarea・datetime か指定なし）のときだけ。参照の項目と、選択肢の部品
  * （select・radio・lookup）は今のまま変換しない（選択肢の値・参照の値は返された文字のまま送る）。
- *
- * @param column カラムの定義
  */
 export function dateTimeInputKind(column: ColumnDefinition): DateTimeKind | null {
   const kind = dateTimeKindOf(column.valueType)
@@ -106,13 +104,7 @@ export function isEditable(
   return column.editableOnUpdate && !truncatedColumns.includes(column.column)
 }
 
-/**
- * DB の値を入力の初めの値にする（D16）。
- *
- * @param column カラムの定義
- * @param value 詳細の値（無い・null は NULL）
- * @param timeZone フォームの表示のタイムゾーン（時点を表す型に使う。無ければ元の文字のまま）
- */
+/** DB の値を入力の初めの値にする（D16）。 */
 export function toInputValue(
   column: ColumnDefinition,
   value: CellValue | undefined,
@@ -131,13 +123,7 @@ export function toInputValue(
   }
 }
 
-/**
- * 日時の欄の入力を判定する（日時の欄でなければ null）。用途は作成・更新（form）。
- *
- * @param column カラムの定義
- * @param input 入力の文字（空でないもの）
- * @param time 表示のタイムゾーンと2択の選択
- */
+/** 日時の欄の入力を判定する（日時の欄でなければ null）。用途は作成・更新（form）。 */
 export function resolveFormDateTime(
   column: ColumnDefinition,
   input: string,
@@ -159,15 +145,7 @@ export function resolveFormDateTime(
   })
 }
 
-/**
- * フォームの初めの入力の値を作る（入力にするカラムだけ）。
- *
- * @param columns 詳細のカラム
- * @param mode 作成か更新か
- * @param values 更新のときの今の値（作成では渡さない）
- * @param truncatedColumns 先頭だけを受けたカラム（更新では読み取りにする）
- * @param timeZone フォームを開いたときに固定した表示のタイムゾーン（時点を表す型の初めの値に使う。D12・D16）
- */
+/** フォームの初めの入力の値を作る（入力にするカラムだけ）。 */
 export function initialInputs(
   columns: readonly ColumnDefinition[],
   mode: FormMode,
@@ -223,20 +201,7 @@ function inputOf(inputs: FormInputs, column: string): string {
   return Object.hasOwn(inputs, column) ? inputs[column] : ''
 }
 
-/**
- * 送る本文の値を作る（D20）。変えたカラムが無ければ空の組を返す（保存を押せない）。
- *
- * @param columns 詳細のカラム
- * @param mode 作成か更新か
- * @param initial 初めの入力の値
- * @param current 今の入力の値
- * @param truncatedColumns 先頭だけを受けたカラム
- * @param lockedColumns 入力不可の参照の項目（X-5）
- * @param time 表示のタイムゾーンと2択の選択（日時の欄の送る値に使う）
- * @param resolutions 同じ入力で先に求めた日時の欄の判定の結果（resolveFormDateTimes の結果）。渡すと、そこにある欄は
- *   変換し直さずに ok の送る値を使い回す（保存の押下で欄ごとの変換を1回にする。performance-design.md 2.2）。
- *   渡さなければ今と同じく、ここで変換する。
- */
+/** 送る本文の値を作る（D20）。変えたカラムが無ければ空の組を返す（保存を押せない）。 */
 export function diffForm(
   columns: readonly ColumnDefinition[],
   mode: FormMode,
@@ -280,15 +245,6 @@ export function diffForm(
 /**
  * 送る対象の日時の欄（作成は空でない欄、更新は初めの文字から変えた空でない欄）の判定の結果を返す（D18〜D22）。
  * 更新で初めの文字のままの欄は判定しない（送らない。2択も出さない。D22）。
- *
- * @param columns 詳細のカラム
- * @param mode 作成か更新か
- * @param initial 初めの入力の値
- * @param current 今の入力の値
- * @param truncatedColumns 先頭だけを受けたカラム
- * @param lockedColumns 入力不可の参照の項目
- * @param time 表示のタイムゾーンと2択の選択
- * @returns カラムの名前ごとの判定の結果
  */
 export function resolveFormDateTimes(
   columns: readonly ColumnDefinition[],

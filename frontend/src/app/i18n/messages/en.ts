@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// 骨組み（U1）の画面の文言（英語）。鍵は ja.ts とそろえる（BR6.2）。
+// 骨組みの画面の文言（英語）。鍵は ja.ts とそろえる。
 import type { MessageKey } from './ja'
 
 export const en: Record<MessageKey, string> = {

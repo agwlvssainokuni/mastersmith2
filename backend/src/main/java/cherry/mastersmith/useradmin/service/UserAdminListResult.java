@@ -21,21 +21,13 @@ import java.util.List;
 /** 利用者の一覧の結果（Intent 260930-user-admin の U3、契約 C3 の GET。HTTP の状態は画面入出力の層が決める）。 */
 public sealed interface UserAdminListResult {
 
-    /**
-     * 読んだ。
-     *
-     * @param page 1ページ
-     */
+    /** 読んだ。 */
     record Listed(UserAdminPage page) implements UserAdminListResult {}
 
     /** page が 1 以上の整数でない（BR1.1。項目ごとの誤りは載せない）。 */
     record InvalidPage() implements UserAdminListResult {}
 
-    /**
-     * 検索の文字の誤り（BR1.4）。
-     *
-     * @param errors 項目ごとの誤り（q・TOO_LONG。入れた値は持たない）
-     */
+    /** 検索の文字の誤り（BR1.4）。 */
     record Invalid(List<FieldError> errors) implements UserAdminListResult {
 
         /** 誤りの一覧を変えられない形で持つ。 */

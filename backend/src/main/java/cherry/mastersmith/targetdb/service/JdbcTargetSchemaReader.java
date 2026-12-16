@@ -55,12 +55,7 @@ public class JdbcTargetSchemaReader implements TargetSchemaReader {
 
     private final Optional<DataSource> dataSource;
 
-    /**
-     * 作る。
-     *
-     * @param settings 起動時に点検した対象DB の設定
-     * @param dataSource 対象DB の読み取り専用の接続（設定が「使える」ときだけある）
-     */
+    /** 作る。 */
     public JdbcTargetSchemaReader(
             TargetDbSettings settings,
             @Qualifier(TargetDataSourceConfig.TARGET_DATA_SOURCE) Optional<DataSource> dataSource) {
@@ -92,9 +87,6 @@ public class JdbcTargetSchemaReader implements TargetSchemaReader {
     /**
      * 問い合わせ1回の待ちの上限を、{@code Statement.setQueryTimeout} に当てる秒の数にする。設定の点検で 1 秒以上であることは
      * 確かめ済みで、秒に満たない端数は切り捨てる。
-     *
-     * @param queryTimeout 問い合わせ1回の待ちの上限
-     * @return 秒の数（1 以上）
      */
     static int toQueryTimeoutSeconds(Duration queryTimeout) {
         return (int) Math.min(queryTimeout.getSeconds(), Integer.MAX_VALUE);
@@ -111,9 +103,6 @@ public class JdbcTargetSchemaReader implements TargetSchemaReader {
      *   <li>CONNECTION_FAILED: 認証・接続・問い合わせのそのほかの失敗（プールの待ちの打ち切りで、原因に接続の失敗があるものを
      *       含む）。
      * </ul>
-     *
-     * @param e 失敗
-     * @return 理由
      */
     static UnavailableReason classify(SQLException e) {
         for (Throwable cause = e; cause != null; cause = cause.getCause()) {

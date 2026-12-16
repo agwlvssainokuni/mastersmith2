@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 外したときの影響の判定のテスト（Intent 261004-role-menu の U6 の D19、AC2.2.9、NFR6.2）。
+// 外したときの影響の判定のテスト。
 // 失敗したときの再現の仕方: fast-check の報告の seed と path を fc.assert の2つ目の引数に一時的に渡して流す。
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'

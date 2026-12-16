@@ -16,9 +16,9 @@
 package cherry.mastersmith.access.domain;
 
 /**
- * 管理者のみの API のパスの照合（BR1.1、BR1.6）。DB を使わない純粋な関数。
+ * 管理者のみの API のパスの照合。DB を使わない純粋な関数。
  *
- * <p>アクセスの決まり（フィルターの連鎖の設定）と、401・403 の処理での出来事の要否の判断（BR3.3、BR3.6）が、同じこの関数を
+ * <p>アクセスの決まり（フィルターの連鎖の設定）と、401・403 の処理での出来事の要否の判断が、同じこの関数を
  * 使う。判定と記録がずれないようにするためである。
  *
  * <p>大文字・小文字は区別する（{@code /API/admin/...} は管理者のみの対象にしない）。{@code /api/admin} そのものと
@@ -37,12 +37,7 @@ public final class AdminPaths {
 
     private AdminPaths() {}
 
-    /**
-     * 管理者のみの対象のパスかを返す。
-     *
-     * @param path 要求のパス（コンテキストパスを除いたもの。null なら false）
-     * @return 管理者のみの対象なら true
-     */
+    /** 管理者のみの対象のパスかを返す。 */
     public static boolean isAdminOnly(String path) {
         if (path == null) {
             return false;
@@ -50,13 +45,7 @@ public final class AdminPaths {
         return path.equals(ADMIN_ROOT) || path.startsWith(ADMIN_PREFIX);
     }
 
-    /**
-     * 要求の URI からコンテキストパスを除いた、アプリの中でのパスを返す。
-     *
-     * @param requestUri 要求の URI（問い合わせの部分を含まない）
-     * @param contextPath コンテキストパス（無ければ空文字）
-     * @return アプリの中でのパス
-     */
+    /** 要求の URI からコンテキストパスを除いた、アプリの中でのパスを返す。 */
     public static String relativePath(String requestUri, String contextPath) {
         if (requestUri == null) {
             return null;
@@ -67,11 +56,7 @@ public final class AdminPaths {
         return requestUri;
     }
 
-    /**
-     * アクセスの決まりに書く、管理者のみのパスの型を返す。
-     *
-     * @return パスの型
-     */
+    /** アクセスの決まりに書く、管理者のみのパスの型を返す。 */
     public static String[] adminPatterns() {
         return ADMIN_PATTERNS.clone();
     }

@@ -21,18 +21,10 @@ import java.util.List;
 /** 送り直しの結果（契約 C5 の POST resend）。 */
 public sealed interface ResendResult {
 
-    /**
-     * 送り直した（送信に失敗しても新しいトークンと有効期限は確定している。BR4.5）。
-     *
-     * @param summary 招待の要約
-     */
+    /** 送り直した（送信に失敗しても新しいトークンと有効期限は確定している。BR4.5）。 */
     record Resent(InvitationSummary summary) implements ResendResult {}
 
-    /**
-     * 招待を使えない設定（何も変えていない。BR1.5）。
-     *
-     * @param reasons 使えない理由
-     */
+    /** 招待を使えない設定（何も変えていない。BR1.5）。 */
     record NotConfigured(List<UnavailableReason> reasons) implements ResendResult {}
 
     /** 対象が無い・招待中でない（BR6.3）。 */

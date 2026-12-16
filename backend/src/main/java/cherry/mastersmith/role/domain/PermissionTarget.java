@@ -21,10 +21,6 @@ import java.util.Objects;
  * 権限の設定の対象の名前の組（{@code entities.md} の PermissionTarget）。下位の名前の無い階層は null で持ち、表には空の文字列で
  * 保存する（DSL の名前は1文字以上のため実の名前と重ならない。Q2: A）。名前の検証（長さ・制御文字）は
  * {@link PermissionTargetName} が受け持ち、この型は組の形（空の名前を持たない、カラムはテーブルの下だけ）だけを確かめる。
- *
- * @param schemaName スキーマの名前
- * @param tableName テーブルの名前（スキーマの階層は null）
- * @param columnName カラムの名前（スキーマ・テーブルの階層は null）
  */
 public record PermissionTarget(String schemaName, String tableName, String columnName) {
 
@@ -41,35 +37,17 @@ public record PermissionTarget(String schemaName, String tableName, String colum
         }
     }
 
-    /**
-     * スキーマの対象を作る。
-     *
-     * @param schemaName スキーマの名前
-     * @return 対象
-     */
+    /** スキーマの対象を作る。 */
     public static PermissionTarget schema(String schemaName) {
         return new PermissionTarget(schemaName, null, null);
     }
 
-    /**
-     * テーブルの対象を作る。
-     *
-     * @param schemaName スキーマの名前
-     * @param tableName テーブルの名前
-     * @return 対象
-     */
+    /** テーブルの対象を作る。 */
     public static PermissionTarget table(String schemaName, String tableName) {
         return new PermissionTarget(schemaName, Objects.requireNonNull(tableName, "tableName"), null);
     }
 
-    /**
-     * カラムの対象を作る。
-     *
-     * @param schemaName スキーマの名前
-     * @param tableName テーブルの名前
-     * @param columnName カラムの名前
-     * @return 対象
-     */
+    /** カラムの対象を作る。 */
     public static PermissionTarget column(String schemaName, String tableName, String columnName) {
         return new PermissionTarget(
                 schemaName,
@@ -77,23 +55,12 @@ public record PermissionTarget(String schemaName, String tableName, String colum
                 Objects.requireNonNull(columnName, "columnName"));
     }
 
-    /**
-     * 表に保存した名前の組から作る（空の文字列は下位の名前の無い階層）。
-     *
-     * @param schemaName スキーマの名前
-     * @param tableName テーブルの名前（空の文字列はスキーマの階層）
-     * @param columnName カラムの名前（空の文字列はスキーマ・テーブルの階層）
-     * @return 対象
-     */
+    /** 表に保存した名前の組から作る（空の文字列は下位の名前の無い階層）。 */
     public static PermissionTarget fromStored(String schemaName, String tableName, String columnName) {
         return new PermissionTarget(schemaName, emptyToNull(tableName), emptyToNull(columnName));
     }
 
-    /**
-     * 階層を返す（保存しない値。名前の有無から導く）。
-     *
-     * @return 階層
-     */
+    /** 階層を返す（保存しない値。名前の有無から導く）。 */
     public PermissionLevel level() {
         if (columnName != null) {
             return PermissionLevel.COLUMN;
@@ -101,20 +68,12 @@ public record PermissionTarget(String schemaName, String tableName, String colum
         return tableName != null ? PermissionLevel.TABLE : PermissionLevel.SCHEMA;
     }
 
-    /**
-     * 表に保存するテーブルの名前を返す。
-     *
-     * @return テーブルの名前（スキーマの階層は空の文字列）
-     */
+    /** 表に保存するテーブルの名前を返す。 */
     public String storedTableName() {
         return tableName == null ? "" : tableName;
     }
 
-    /**
-     * 表に保存するカラムの名前を返す。
-     *
-     * @return カラムの名前（スキーマ・テーブルの階層は空の文字列）
-     */
+    /** 表に保存するカラムの名前を返す。 */
     public String storedColumnName() {
         return columnName == null ? "" : columnName;
     }

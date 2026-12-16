@@ -15,7 +15,7 @@
  */
 //
 // 認証の API の呼び出し（WF2、WF4、WF5）。ApiClient を通して同じオリジンの API を呼ぶ。
-// リフレッシュトークンは Cookie でやり取りするため、画面では扱わない（BR8.3）。
+// リフレッシュトークンは Cookie でやり取りするため、画面では扱わない。
 import type {
   DisplayLanguage,
   FontSize,

@@ -16,7 +16,7 @@
 package cherry.mastersmith.user.domain;
 
 /**
- * 表示のタイムゾーンの保存の入力の 3 状態（Intent 261102-timezone-ui-polish の U2、BR2.3・BR2.4）。検証の前の値を運ぶ。
+ * 表示のタイムゾーンの保存の入力の 3 状態。検証の前の値を運ぶ。
  *
  * <ul>
  *   <li>{@link Keep}: 本文に項目が無い（前の版の画面と互換。列を書き換えない）
@@ -33,17 +33,9 @@ public sealed interface DisplayTimeZoneInput {
     /** 明示の null（列を空にする）。 */
     record Clear() implements DisplayTimeZoneInput {}
 
-    /**
-     * 文字列。
-     *
-     * @param value 検証の前の値
-     */
+    /** 文字列。 */
     record Text(String value) implements DisplayTimeZoneInput {}
 
-    /**
-     * 文字列でも null でもない型（値は持たない）。
-     *
-     * @param kind 型の名前（値は載せない。例: {@code NUMBER}）
-     */
+    /** 文字列でも null でもない型（値は持たない）。 */
     record NotText(String kind) implements DisplayTimeZoneInput {}
 }

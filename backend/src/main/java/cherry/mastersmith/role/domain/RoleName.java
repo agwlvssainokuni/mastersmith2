@@ -24,17 +24,17 @@ import java.util.Objects;
  *
  * <ul>
  *   <li>前後から Unicode の White_Space の文字（全角の空白を含む）を取り除いてから判定し、取り除いた値を保存する。内側の空白は
- *       取り除かない・まとめない（BR1.1）
- *   <li>取り除いた後が空なら {@link RoleNameValidation.Reason#INVALID_BLANK}（BR1.1）
+ *       取り除かない・まとめない
+ *   <li>取り除いた後が空なら {@link RoleNameValidation.Reason#INVALID_BLANK}
  *   <li>取り除いた後のコードポイントの数が {@value #MAX_CODE_POINTS} を超えれば {@link RoleNameValidation.Reason#INVALID_TOO_LONG}
  *       （BR1.2。ちょうどは受け付ける）
  *   <li>制御文字（一般の区分 Cc。改行・タブを含む）と、行・段落の区切りの文字（Zl・Zp。改行として扱う）が1つでもあれば
- *       {@link RoleNameValidation.Reason#INVALID_CONTROL_CHARACTER}（BR1.3）
+ *       {@link RoleNameValidation.Reason#INVALID_CONTROL_CHARACTER}
  * </ul>
  *
  * <p>理由は上の順で最初に当たったものだけを返す。
  *
- * <p>重なりの判定の鍵（{@link #key()}）は、言語に依らない小文字化（{@link Locale#ROOT}）で作る。全角と半角は変換しない（BR1.4）。
+ * <p>重なりの判定の鍵（{@link #key()}）は、言語に依らない小文字化（{@link Locale#ROOT}）で作る。全角と半角は変換しない。
  * 鍵を作るのはこのクラスだけで、書く前の重なりの判定と保存（列 {@code name_key}）の両方がこの値を使う（BR1.4、通常の列に
  * 保存し DB の生成列にしない）。名前の列は UTF-16 の 128 単位、鍵の列は 256 単位で、どちらも上限の名前で収まる（性質ベースのテスト
  * {@code RoleNameKeyPropertyTest} で確かめる）。
@@ -57,12 +57,7 @@ public final class RoleName {
         this.key = value.toLowerCase(Locale.ROOT);
     }
 
-    /**
-     * 入力された名前を正規化して検証する（BR1.1〜BR1.3）。
-     *
-     * @param raw 入力された名前（null でもよい）
-     * @return 正しければ名前、正しくなければ理由
-     */
+    /** 入力された名前を正規化して検証する（BR1.1〜BR1.3）。 */
     public static RoleNameValidation parse(String raw) {
         String stripped = UnicodeText.strip(raw);
         if (stripped == null || stripped.isEmpty()) {
@@ -82,30 +77,17 @@ public final class RoleName {
         return new RoleNameValidation.Valid(new RoleName(stripped));
     }
 
-    /**
-     * 名前の値を返す（前後の空白を取り除いた値）。
-     *
-     * @return 名前
-     */
+    /** 名前の値を返す（前後の空白を取り除いた値）。 */
     public String value() {
         return value;
     }
 
-    /**
-     * 大文字と小文字を区別しない比べのための鍵を返す（列 {@code name_key} に保存する値。BR1.4）。
-     *
-     * @return 鍵
-     */
+    /** 大文字と小文字を区別しない比べのための鍵を返す（列 {@code name_key} に保存する値。BR1.4）。 */
     public String key() {
         return key;
     }
 
-    /**
-     * 前の名前と文字どおり同じかを返す（BR1.5。大文字と小文字だけが違えば同じではない）。
-     *
-     * @param current 今の名前（保存されている値）
-     * @return 文字どおり同じなら true
-     */
+    /** 前の名前と文字どおり同じかを返す（BR1.5。大文字と小文字だけが違えば同じではない）。 */
     public boolean sameAs(String current) {
         return value.equals(current);
     }

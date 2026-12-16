@@ -76,12 +76,7 @@ public class TestNavigationBarrier implements NavigationBarrier {
 
     private final List<Gate> created = new CopyOnWriteArrayList<>();
 
-    /**
-     * 点に最初に来た1件を止める。
-     *
-     * @param point 点
-     * @return 止める点
-     */
+    /** 点に最初に来た1件を止める。 */
     public Gate hold(Point point) {
         Gate armed = new Gate(point);
         created.add(armed);
@@ -124,11 +119,7 @@ public class TestNavigationBarrier implements NavigationBarrier {
     @TestConfiguration(proxyBeanMethods = false)
     public static class Config {
 
-        /**
-         * テスト用の待ち合わせの口。
-         *
-         * @return 待ち合わせの口
-         */
+        /** テスト用の待ち合わせの口。 */
         @Bean
         @Primary
         public TestNavigationBarrier testNavigationBarrier() {

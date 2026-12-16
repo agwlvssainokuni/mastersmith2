@@ -30,7 +30,7 @@ export const invitationMessagesRegistration: FeatureRegistration = {
 }
 
 /**
- * 描き方の選択（U4 の R-03）。既定は今までどおり ShellLayout なし・文言だけの登録・ログイン状態の提供元なし。
+ * 描き方の選択。既定は今までどおり ShellLayout なし・文言だけの登録・ログイン状態の提供元なし。
  * 画面が「権限が無い」（S6）に置き換わることを確かめるテストだけが `withShell` を使う。
  */
 export interface RenderInvitationOptions {

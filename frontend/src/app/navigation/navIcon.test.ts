@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 業務の項目のアイコンの決め方のテスト（Intent 261102-timezone-ui-polish の U5、D10・D13・D29）。
+// 業務の項目のアイコンの決め方のテスト。
 import { describe, expect, it } from 'vitest'
 import { resolveItemIcon } from './navIcon'
 

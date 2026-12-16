@@ -15,11 +15,5 @@
  */
 package cherry.mastersmith.auth.domain;
 
-/**
- * 検証済みの利用者（BR4.5。U3 が使う）。要求ごとに DB から読んだ値で作り、Spring Security の認証の結果の主体として置く。
- *
- * @param userId 利用者ID
- * @param email メールアドレス
- * @param admin 管理者か（DB の値）
- */
+/** 検証済みの利用者（BR4.5。U3 が使う）。要求ごとに DB から読んだ値で作り、Spring Security の認証の結果の主体として置く。 */
 public record AuthenticatedUser(long userId, String email, boolean admin) {}

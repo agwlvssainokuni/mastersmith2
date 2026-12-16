@@ -48,12 +48,7 @@ public final class AuditDetailJson {
 
     private AuditDetailJson() {}
 
-    /**
-     * グループの操作の detail を JSON の文字列にする。
-     *
-     * @param detail detail の中身（無ければ null）
-     * @return JSON の文字列（中身が無ければ null）
-     */
+    /** グループの操作の detail を JSON の文字列にする。 */
     public static String of(GroupAuditDetail detail) {
         if (detail == null) {
             return null;
@@ -71,7 +66,7 @@ public final class AuditDetailJson {
     }
 
     /**
-     * ロールの操作の detail を JSON の文字列にする（Intent 261004-role-menu の U4、BR11.5・BR11.6・BR11.8、計画の D-11）。
+     * ロールの操作の detail を JSON の文字列にする。
      *
      * <p>キーは形ごとに決まっている（{@code Name} は {@code name}、{@code Rename} は {@code before}・{@code after}、{@code InUse} は
      * {@code name}・{@code assignedUsers}・{@code assignedGroups}、{@code PermissionChanges} は {@code roleName}・{@code changes}、
@@ -87,9 +82,6 @@ public final class AuditDetailJson {
      * <p>権限の変更と権限の YAML の適用は全件の JSON を作ってから長さ（{@link String#length()}）を見て、
      * {@link AuditEvent#MAX_DETAIL_LENGTH} を超えれば要約に切り替える。要約の先頭の件数は、権限の変更は
      * {@value #SUMMARY_FIRST_CHANGES} 件、適用は {@value #SUMMARY_FIRST_ROLES} 件から、上限に収まるまで減らす（途中で切らない）。
-     *
-     * @param detail detail の中身（無ければ null）
-     * @return JSON の文字列（中身が無ければ null）
      */
     public static String ofRole(RoleAuditDetail detail) {
         if (detail == null) {

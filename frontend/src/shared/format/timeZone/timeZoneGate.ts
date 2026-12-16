@@ -37,7 +37,7 @@ const formatterCache = new Map<string, Intl.DateTimeFormat>()
 
 /**
  * 名前が検査（型・長さ・文字・固定のオフセットの除外）を通るか。Intl には問い合わせず、整形器のキャッシュにも触れない。
- * 選択肢の組み立ての時差（offsetLabel.ts）も、同じ検査を使う（Intent 261104-tz-options-perf）。
+ * 選択肢の組み立ての時差（offsetLabel.ts）も、同じ検査を使う。
  */
 export function passesNameCheck(name: unknown): name is string {
   if (typeof name !== 'string') {
@@ -51,8 +51,7 @@ export function passesNameCheck(name: unknown): name is string {
 
 /**
  * 名前の整形器を、キャッシュに入れずに作る（呼ぶたびに新しい整形器を 1 つ作る）。検査を通らない・Intl が知らない名前は null
- * （例外は投げない）。getFormatter と同じロケール・項目で作る。選択肢の組み立てが共有のキャッシュを汚さないために使う
- * （Intent 261104-tz-options-perf の FR3.1）。
+ * （例外は投げない）。getFormatter と同じロケール・項目で作る。選択肢の組み立てが共有のキャッシュを汚さないために使う。
  */
 export function createUncachedFormatter(name: unknown): Intl.DateTimeFormat | null {
   if (!passesNameCheck(name)) {

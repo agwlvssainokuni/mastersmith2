@@ -24,12 +24,6 @@ import java.util.Objects;
  *
  * <p>{@code pattern} は正しい正規表現かを確かめただけで、U2 は値に当てはめない。当てはめる後続の Intent は、重い正規表現で
  * 止まらないよう時間の上限つきで当てはめる（U2 の NFR 要件の 4節）。
- *
- * @param type 種類
- * @param number 数の値（{@code minLength}・{@code maxLength}・{@code min}・{@code max} のとき。ほかは null）
- * @param text 文字の値（{@code pattern} のとき。ほかは null）
- * @param origin 出どころ
- * @param message 誤りの文言（無ければ null）
  */
 public record Validation(
         ValidationType type, BigDecimal number, String text, ValidationOrigin origin, DisplayName message) {

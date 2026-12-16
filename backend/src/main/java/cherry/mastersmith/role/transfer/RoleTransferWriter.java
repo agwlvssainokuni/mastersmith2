@@ -53,12 +53,7 @@ public final class RoleTransferWriter {
 
     private RoleTransferWriter() {}
 
-    /**
-     * 書き出しの文字列を作る。
-     *
-     * @param roles 書き出すロール（ID の順）
-     * @return YAML の文字列（UTF-8 で送る）
-     */
+    /** 書き出しの文字列を作る。 */
     public static String write(List<TransferRoleSettings> roles) {
         Objects.requireNonNull(roles, "roles");
         StringBuilder yaml = new StringBuilder();
@@ -153,22 +148,12 @@ public final class RoleTransferWriter {
         yaml.append(INDENT.repeat(depth)).append(scalar(name)).append(':');
     }
 
-    /**
-     * 名前を YAML のキーとして書く形にする（必要なら二重引用符で囲む）。
-     *
-     * @param name 名前
-     * @return 書く形
-     */
+    /** 名前を YAML のキーとして書く形にする（必要なら二重引用符で囲む）。 */
     static String scalar(String name) {
         return needsQuotes(name) ? quoted(name) : name;
     }
 
-    /**
-     * 名前を二重引用符で囲む必要があるかを判定する（{@code security-design.md} 5節）。
-     *
-     * @param name 名前
-     * @return 囲むなら真
-     */
+    /** 名前を二重引用符で囲む必要があるかを判定する（{@code security-design.md} 5節）。 */
     static boolean needsQuotes(String name) {
         if (name.isEmpty() || RESERVED_WORDS.contains(name.toLowerCase(Locale.ROOT))) {
             return true;

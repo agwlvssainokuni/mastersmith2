@@ -18,30 +18,15 @@ package cherry.mastersmith.navigation.web;
 import cherry.mastersmith.dsl.domain.DisplayName;
 import cherry.mastersmith.navigation.domain.DisplayLabel;
 
-/**
- * 表示名の組の応答（{@code entities.md} の ENT-004）。DSL の値をそのまま返す（BR3.2）。
- *
- * @param ja 日本語の表示名
- * @param en 英語の表示名
- */
+/** 表示名の組の応答（{@code entities.md} の ENT-004）。DSL の値をそのまま返す（BR3.2）。 */
 public record DisplayLabelResponse(String ja, String en) {
 
-    /**
-     * 表示名の組から作る。
-     *
-     * @param label 表示名の組
-     * @return 応答
-     */
+    /** 表示名の組から作る。 */
     public static DisplayLabelResponse from(DisplayLabel label) {
         return new DisplayLabelResponse(label.ja(), label.en());
     }
 
-    /**
-     * DSL の表示名から作る。
-     *
-     * @param name DSL の表示名
-     * @return 応答
-     */
+    /** DSL の表示名から作る。 */
     public static DisplayLabelResponse from(DisplayName name) {
         return from(DisplayLabel.of(name));
     }

@@ -41,24 +41,12 @@ public final class InvitationApi {
 
     private final HttpTestClient client;
 
-    /**
-     * 作る。
-     *
-     * @param port アプリの待ち受けの番号
-     */
+    /** 作る。 */
     public InvitationApi(int port) {
         this.client = new HttpTestClient(port);
     }
 
-    /**
-     * 招待する。
-     *
-     * @param accessToken アクセストークン（無ければ null）
-     * @param email 招待先
-     * @param language 言語
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** 招待する。 */
     public HttpResponse<String> invite(String accessToken, String email, String language, String... headers) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("email", email);
@@ -66,78 +54,34 @@ public final class InvitationApi {
         return post(ADMIN, accessToken, HttpTestClient.toJson(body), headers);
     }
 
-    /**
-     * 一覧を読む。
-     *
-     * @param accessToken アクセストークン（無ければ null）
-     * @param query 問い合わせ（例 {@code ?page=2}。無ければ空）
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** 一覧を読む。 */
     public HttpResponse<String> list(String accessToken, String query, String... headers) {
         return client.send(builder(ADMIN + query, accessToken, headers).GET().build());
     }
 
-    /**
-     * 送り直す。
-     *
-     * @param accessToken アクセストークン（無ければ null）
-     * @param invitationId 招待の ID
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** 送り直す。 */
     public HttpResponse<String> resend(String accessToken, long invitationId, String... headers) {
         return post(ADMIN + "/" + invitationId + "/resend", accessToken, null, headers);
     }
 
-    /**
-     * 取り消す。
-     *
-     * @param accessToken アクセストークン（無ければ null）
-     * @param invitationId 招待の ID
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** 取り消す。 */
     public HttpResponse<String> cancel(String accessToken, long invitationId, String... headers) {
         return post(ADMIN + "/" + invitationId + "/cancel", accessToken, null, headers);
     }
 
-    /**
-     * リンクを確かめる（ログインなし）。
-     *
-     * @param token トークン
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** リンクを確かめる（ログインなし）。 */
     public HttpResponse<String> verify(String token, String... headers) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("token", token);
         return post(VERIFY, null, HttpTestClient.toJson(body), headers);
     }
 
-    /**
-     * 登録を完了する（ログインなし。表示の設定は ja・system・md、パスワードは {@link #PASSWORD}）。
-     *
-     * @param token トークン
-     * @param displayName 氏名
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** 登録を完了する（ログインなし。表示の設定は ja・system・md、パスワードは {@link #PASSWORD}）。 */
     public HttpResponse<String> complete(String token, String displayName, String... headers) {
         return completeWith(token, displayName, PASSWORD, PASSWORD, "ja", headers);
     }
 
-    /**
-     * 登録を完了する（ログインなし）。
-     *
-     * @param token トークン
-     * @param displayName 氏名
-     * @param password パスワード
-     * @param confirmation 確かめ
-     * @param language 言語
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** 登録を完了する（ログインなし）。 */
     public HttpResponse<String> completeWith(
             String token,
             String displayName,
@@ -156,15 +100,7 @@ public final class InvitationApi {
         return post(COMPLETE, null, HttpTestClient.toJson(body), headers);
     }
 
-    /**
-     * 本文をそのまま POST する。
-     *
-     * @param path 道
-     * @param accessToken アクセストークン（無ければ null）
-     * @param json 本文（無ければ null）
-     * @param headers 足すヘッダー
-     * @return 応答
-     */
+    /** 本文をそのまま POST する。 */
     public HttpResponse<String> post(String path, String accessToken, String json, String... headers) {
         HttpRequest.Builder builder = builder(path, accessToken, headers);
         if (json == null) {
@@ -175,13 +111,7 @@ public final class InvitationApi {
         return client.send(builder.build());
     }
 
-    /**
-     * GET を送る。
-     *
-     * @param path 道
-     * @param accessToken アクセストークン（無ければ null）
-     * @return 応答
-     */
+    /** GET を送る。 */
     public HttpResponse<String> get(String path, String accessToken) {
         return client.send(builder(path, accessToken).GET().build());
     }

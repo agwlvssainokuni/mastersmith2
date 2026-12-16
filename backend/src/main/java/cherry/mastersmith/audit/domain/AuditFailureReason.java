@@ -16,11 +16,11 @@
 package cherry.mastersmith.audit.domain;
 
 /**
- * 監査イベントの失敗の理由（FR9.2）。結果が {@link AuditResult#FAILURE} のときだけ記録する。
+ * 監査イベントの失敗の理由。結果が {@link AuditResult#FAILURE} のときだけ記録する。
  *
  * <p>U2 の {@code LoginFailureReason} と U3 の {@code AccessDeniedReason} の値を、監査ログの区分としてまとめたもの。
  * {@link #USER_NOT_FOUND} は、ログインの失敗（入力されたメールアドレスの利用者がいない）とアクセスの拒否（アクセストークンの
- * 利用者が DB にいない）の両方で使う。利用者の管理の操作（Intent 260930-user-admin の U3）でも、対象の利用者がいないときに
+ * 利用者が DB にいない）の両方で使う。利用者の管理の操作でも、対象の利用者がいないときに
  * {@link #USER_NOT_FOUND}、操作した人の確かめ直しで外れていたときに {@link #NOT_ADMIN} を使う。
  */
 public enum AuditFailureReason {

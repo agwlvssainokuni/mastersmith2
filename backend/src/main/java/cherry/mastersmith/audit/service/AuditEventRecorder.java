@@ -27,27 +27,19 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>確定の後の経路では、元のトランザクションは既に確定しているため、そこに加わると書き込みが確定されない。そのため、どちらの
  * 経路でも {@link Propagation#REQUIRES_NEW} で元のトランザクションに加わらずに始める。
  *
- * <p>ここでは例外を受け止めない。受け止めと ERROR のログは受け取り側（{@link AuditEventListener}）の役目である（BR3.1）。
+ * <p>ここでは例外を受け止めない。受け止めと ERROR のログは受け取り側（{@link AuditEventListener}）の役目である。
  */
 @Service
 public class AuditEventRecorder {
 
     private final AuditEventRepository repository;
 
-    /**
-     * 作る。
-     *
-     * @param repository 監査イベントの保存の部品
-     */
+    /** 作る。 */
     public AuditEventRecorder(AuditEventRepository repository) {
         this.repository = repository;
     }
 
-    /**
-     * 監査イベントを1件追記する。
-     *
-     * @param auditEvent 監査イベント
-     */
+    /** 監査イベントを1件追記する。 */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void record(AuditEvent auditEvent) {
         repository.save(auditEvent);

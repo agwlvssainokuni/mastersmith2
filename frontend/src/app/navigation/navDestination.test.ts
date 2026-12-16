@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// カードの移り先の道を決める関数のテスト（Intent 261102-timezone-ui-polish の U5、D17）。
+// カードの移り先の道を決める関数のテスト。
 import { describe, expect, it } from 'vitest'
 import { firstNavigablePath } from './navDestination'
 import type { NavNode } from './navigationApi'

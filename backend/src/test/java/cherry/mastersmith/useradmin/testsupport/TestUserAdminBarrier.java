@@ -43,33 +43,17 @@ public class TestUserAdminBarrier implements UserAdminBarrier {
 
     private final RowLockWaitBarrier<Target> barrier;
 
-    /**
-     * 作る。
-     *
-     * @param dataSource 内部DB（セッションの一覧を読むため）
-     */
+    /** 作る。 */
     public TestUserAdminBarrier(DataSource dataSource) {
         this.barrier = new RowLockWaitBarrier<>(dataSource, "%from users%for update%", HOLD_LIMIT);
     }
 
-    /**
-     * 次に、指定した操作と対象の1つ目が数える直前に来たら、別のスレッドで2つ目の操作を始めるように決める。
-     *
-     * @param <T> 2つ目の結果の型
-     * @param operation 1つ目の操作の区分
-     * @param targetUserId 1つ目の対象の利用者 ID
-     * @param second 2つ目の操作
-     * @return 2つ目の結果
-     */
+    /** 次に、指定した操作と対象の1つ目が数える直前に来たら、別のスレッドで2つ目の操作を始めるように決める。 */
     public <T> CompletableFuture<T> whileCounting(AdminOperation operation, long targetUserId, Callable<T> second) {
         return barrier.arm(new Target(operation, targetUserId), second);
     }
 
-    /**
-     * 1つ目を続けた時点で、2つ目がもう終わっていたかを返す（待たずに通ったことの確かめに使う）。
-     *
-     * @return 終わっていたら真、待ちに入っていたら偽、待ち合わせが起きていなければ null
-     */
+    /** 1つ目を続けた時点で、2つ目がもう終わっていたかを返す（待たずに通ったことの確かめに使う）。 */
     public Boolean secondDoneAtRelease() {
         return barrier.secondDoneAtRelease();
     }
@@ -94,12 +78,7 @@ public class TestUserAdminBarrier implements UserAdminBarrier {
     @TestConfiguration(proxyBeanMethods = false)
     public static class Config {
 
-        /**
-         * 本番の何もしない待ち合わせの口の代わりに使う。
-         *
-         * @param dataSource 内部DB
-         * @return 待ち合わせの口
-         */
+        /** 本番の何もしない待ち合わせの口の代わりに使う。 */
         @Bean
         @Primary
         public TestUserAdminBarrier testUserAdminBarrier(DataSource dataSource) {

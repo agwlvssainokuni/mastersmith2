@@ -18,9 +18,6 @@ package cherry.mastersmith.navigation.domain;
 /**
  * メニューの項目が指すテーブルの組（{@code entities.md} の ENT-003、契約 C9）。名前はエンコードせずにそのまま持つ（道への組み立てと
  * エンコードは画面が行う）。
- *
- * @param schemaName スキーマの名前（1文字以上）
- * @param tableName テーブルの名前（1文字以上）
  */
 public record NavTableRef(String schemaName, String tableName) {
 

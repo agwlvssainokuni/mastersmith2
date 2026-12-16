@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 /**
- * 業務データ（Intent 261016-business-data-views の U1・U2）。適用中の DSL と作業ロールの権限に従って、対象DB の業務データの定義・
- * 一覧と検索・詳細を読む（U1）。
+ * 業務データ。適用中の DSL と作業ロールの権限に従って、対象DB の業務データの定義・
+ * 一覧と検索・詳細を読む。
  *
  * <p>権限は {@code role} の権限の写し（{@code PermissionSnapshot}）1つで判定し、同じ写しの DSL で名前を照らしてから SQL に使う。
  * 行の SQL を組み立てて実行するのは {@code repository} の {@code RowSqlExecutor} だけで、対象DB の接続は {@code targetdb.service}

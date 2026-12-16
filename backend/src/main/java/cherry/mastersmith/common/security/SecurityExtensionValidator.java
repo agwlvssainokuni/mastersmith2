@@ -36,8 +36,6 @@ public final class SecurityExtensionValidator {
     /**
      * 追加の決まりの order の重複を確かめ、呼ぶ順に並べる。
      *
-     * @param contributors 追加の決まり
-     * @return order の小さい順に並べた一覧
      * @throws IllegalStateException order が重複しているとき
      */
     public static List<SecurityRuleContributor> sortedContributors(List<SecurityRuleContributor> contributors) {
@@ -58,8 +56,6 @@ public final class SecurityExtensionValidator {
     /**
      * API の既定の扱いが0個か1個であることを確かめる。
      *
-     * @param accesses API の既定の扱い
-     * @return 1つあればそれ、無ければ空
      * @throws IllegalStateException 2つ以上あるとき
      */
     public static Optional<ApiDefaultAccess> singleDefaultAccess(List<ApiDefaultAccess> accesses) {

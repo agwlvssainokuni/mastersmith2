@@ -33,11 +33,7 @@ public class DefaultSafeYamlReader implements SafeYamlReader {
 
     private final SafeYamlParser parser;
 
-    /**
-     * 作る。
-     *
-     * @param parser YAML の安全な読み込み
-     */
+    /** 作る。 */
     public DefaultSafeYamlReader(SafeYamlParser parser) {
         this.parser = parser;
     }

@@ -201,14 +201,7 @@ class LoginServiceTest {
         verify(refreshTokens, never()).save(any());
     }
 
-    /**
-     * 停止中の利用者の表の1行（パスワードの一致とロックの状態の行の組）。
-     *
-     * @param name 行の名前
-     * @param matched パスワードが一致するか
-     * @param failures 失敗の数
-     * @param lockedUntil 解除の時刻（ロックしていなければ null）
-     */
+    /** 停止中の利用者の表の1行（パスワードの一致とロックの状態の行の組）。 */
     record SuspendedCase(String name, boolean matched, int failures, Instant lockedUntil) {
 
         @Override

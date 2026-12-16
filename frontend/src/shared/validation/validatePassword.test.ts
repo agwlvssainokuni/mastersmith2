@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 新しいパスワードとその確かめのテスト（AC3.2.4、U2 の BR4.1、U3 の BR7.2、NFR9.9）。
+// 新しいパスワードとその確かめのテスト。
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { PASSWORD_MAX_UTF8_BYTES, PASSWORD_MIN_CODE_POINTS } from './limits'

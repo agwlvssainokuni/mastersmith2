@@ -74,13 +74,7 @@ export function shouldBlockNavigation(
   return !skipOnce && dirty && currentPathname !== nextPathname
 }
 
-/**
- * 未保存の確かめを当てる。
- *
- * @param dirty 変更があるか
- * @param discard 変更を捨てる（［移る］のとき移る前に呼ぶ）
- * @param options 入力の版の数
- */
+/** 未保存の確かめを当てる。 */
 export function useUnsavedGuard(
   dirty: boolean,
   discard: () => void,

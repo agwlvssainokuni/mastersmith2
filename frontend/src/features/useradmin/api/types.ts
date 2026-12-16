@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 利用者の管理の API（契約 C3）の型（frontend-components.md の 5.1、security-design.md の 6.3、NFR3.3）。
+// 利用者の管理の API（契約 C3）の型。
 // 応答の知らない項目（passwordHash・failedAttempts・refreshToken など）は型に書かず捨てる。
 // 日時（registeredAt・lockedUntil）は ISO 8601 の UTC の文字列のまま持ち、表示のときに書式にする。
 // lockedUntil はロックしていないとき応答に null で来るが、画面の値では「持たない」に写す（計画 8節の D-4）。

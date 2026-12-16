@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 import org.springframework.web.util.HtmlUtils;
 
 /**
- * 描いた本文から件名と言語を決まった形で取り出す（BR4.2・BR4.3）。Bean ではない純粋な関数。
+ * 描いた本文から件名と言語を決まった形で取り出す。Bean ではない純粋な関数。
  *
  * <p>テンプレートは WAR に入る信頼できる入力のため、HTML の解析の部品は使わず、最初の {@code title} 要素と {@code html} 要素の
  * {@code lang} 属性だけを正規表現で取り出す。
@@ -44,14 +44,7 @@ public final class RenderedMailInspector {
 
     private RenderedMailInspector() {}
 
-    /**
-     * 描いた本文を確かめ、件名つきの描いた結果にする。
-     *
-     * @param templateId テンプレートの識別
-     * @param language 依頼の言語
-     * @param html 描いた本文
-     * @return 描いた結果。title が無い・件名が空・lang が無いか違うときは空（TEMPLATE_ERROR）
-     */
+    /** 描いた本文を確かめ、件名つきの描いた結果にする。 */
     public static Optional<RenderedMail> inspect(String templateId, String language, String html) {
         Optional<String> subject = subject(html);
         if (subject.isEmpty()) {
@@ -63,12 +56,7 @@ public final class RenderedMailInspector {
         return Optional.of(new RenderedMail(templateId, language, subject.get(), html));
     }
 
-    /**
-     * 最初の title 要素の文面から件名を作る（文字参照を戻し、空白と改行を1つの空白にまとめ、前後を除く）。
-     *
-     * @param html 描いた本文
-     * @return 件名。title が無い・空なら空
-     */
+    /** 最初の title 要素の文面から件名を作る（文字参照を戻し、空白と改行を1つの空白にまとめ、前後を除く）。 */
     static Optional<String> subject(String html) {
         Matcher matcher = TITLE.matcher(html);
         if (!matcher.find()) {
@@ -79,12 +67,7 @@ public final class RenderedMailInspector {
         return subject.isEmpty() ? Optional.empty() : Optional.of(subject);
     }
 
-    /**
-     * 最初の html 要素の lang 属性の値を返す。
-     *
-     * @param html 描いた本文
-     * @return lang 属性の値。html 要素か lang 属性が無ければ空
-     */
+    /** 最初の html 要素の lang 属性の値を返す。 */
     static Optional<String> lang(String html) {
         Matcher tag = HTML_TAG.matcher(html);
         if (!tag.find()) {

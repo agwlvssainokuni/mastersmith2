@@ -18,8 +18,5 @@ package cherry.mastersmith.group.repository;
 /**
  * グループとメンバーの組の投影（{@code memberUserIds} の1回の読み取り。BR6.5）。グループの表から左の外部結合で読むため、メンバーが 0 の
  * グループは利用者 ID が null の行が1つになり、存在しないグループは行が無い。
- *
- * @param groupId グループの ID
- * @param userId 利用者 ID（メンバーが 0 のグループでは null）
  */
 public record GroupMemberPair(long groupId, Long userId) {}

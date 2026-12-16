@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// DSL の管理画面の登録のテスト（BR1.1・BR1.2・BR6.1、NFR9.1、AC6.2.4）。
+// DSL の管理画面の登録のテスト。
 import { screen } from '@testing-library/react'
 import { Suspense, type ComponentType } from 'react'
 import { describe, expect, it, vi } from 'vitest'

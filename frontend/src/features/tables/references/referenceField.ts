@@ -50,22 +50,12 @@ export type FieldKind =
   /** LOOKUP のピッカー（LookupField） */
   | { kind: 'lookup' }
 
-/**
- * 入力不可の理由（TOO_MANY は候補が多い、ほかは権限不足。知らない値は写しが NO_PERMISSION に倒している。D3・D12）。
- *
- * @param status 参照の状態
- */
+/** 入力不可の理由（TOO_MANY は候補が多い、ほかは権限不足。知らない値は写しが NO_PERMISSION に倒している。D3・D12）。 */
 export function readonlyReason(status: ReferenceStatus): ReadonlyReason {
   return status === 'TOO_MANY' ? 'too-many' : 'permission'
 }
 
-/**
- * カラムの表示の種類を決める（D5。上から最初に当たるもの）。
- *
- * @param column カラムの定義
- * @param mode 作成か更新か
- * @param truncated 更新で先頭だけを受けたカラム
- */
+/** カラムの表示の種類を決める（D5。上から最初に当たるもの）。 */
 export function chooseFieldKind(
   column: ColumnDefinition,
   mode: FormMode,
@@ -98,13 +88,7 @@ export function isRequiredColumn(column: ColumnDefinition): boolean {
   return column.nullable === false || column.required === true
 }
 
-/**
- * 作成の画面で値を入れられない必須の参照の項目か（D13 の固定の誤りを出す。更新では出さない。D14）。
- *
- * @param column カラムの定義
- * @param mode 作成か更新か
- * @param truncated 更新で先頭だけを受けたカラム
- */
+/** 作成の画面で値を入れられない必須の参照の項目か（D13 の固定の誤りを出す。更新では出さない。D14）。 */
 export function isBlockedRequired(
   column: ColumnDefinition,
   mode: FormMode,
@@ -115,13 +99,7 @@ export function isBlockedRequired(
   )
 }
 
-/**
- * 入力不可の参照の項目の名前の集合（diffForm・hasFormChanges・validateForm に渡す。X-5）。
- *
- * @param columns 詳細のカラム
- * @param mode 作成か更新か
- * @param truncated 更新で先頭だけを受けたカラム
- */
+/** 入力不可の参照の項目の名前の集合（diffForm・hasFormChanges・validateForm に渡す。X-5）。 */
 export function lockedReferenceColumns(
   columns: readonly ColumnDefinition[],
   mode: FormMode,
@@ -157,13 +135,7 @@ export interface OptionTextFormat extends ReferenceTextFormat {
   readonly valueType: ValueType
 }
 
-/**
- * 参照の表示の文字1つを、型が日時なら表示のタイムゾーンの書式にする（D32）。日時でない型・null の型は文字のまま。
- *
- * @param text 値・ラベル・結果の列の文字
- * @param valueType その文字の受け渡しの型（分からなければ null）
- * @param format 決まった文と表示のタイムゾーン
- */
+/** 参照の表示の文字1つを、型が日時なら表示のタイムゾーンの書式にする（D32）。日時でない型・null の型は文字のまま。 */
 export function formatReferenceText(
   text: string,
   valueType: ValueType | null,
@@ -180,12 +152,7 @@ export function formatReferenceText(
   ).text
 }
 
-/**
- * 選択肢・欄の文（「ラベル (値)」、ラベルが null なら値だけ。D6・D16）。ラベルと値の日時は表示のタイムゾーンの書式（D32）。
- *
- * @param option 値とラベル（サーバーが返した文字）
- * @param format ラベルの列の型・参照元のカラムの型・決まった文・表示のタイムゾーン
- */
+/** 選択肢・欄の文（「ラベル (値)」、ラベルが null なら値だけ。D6・D16）。ラベルと値の日時は表示のタイムゾーンの書式（D32）。 */
 export function optionText(option: ReferenceOption, format: OptionTextFormat): string {
   const value = formatReferenceText(option.value, format.valueType, format)
   return option.label === null

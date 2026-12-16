@@ -26,12 +26,7 @@ import tools.jackson.databind.JsonNode;
  */
 public sealed interface SafeYamlResult {
 
-    /**
-     * 読めた。DSL の JSON Schema の検証はしていない（BR6.4）。
-     *
-     * @param tree JSON の木（空の文書は null の節）
-     * @param positions 位置を引く口
-     */
+    /** 読めた。DSL の JSON Schema の検証はしていない（BR6.4）。 */
     record Parsed(JsonNode tree, YamlPositions positions) implements SafeYamlResult {
 
         /** 両方が必須であることを確かめる。 */
@@ -41,14 +36,7 @@ public sealed interface SafeYamlResult {
         }
     }
 
-    /**
-     * 拒否した。部品の例外の文は持たない（BR6.3）。
-     *
-     * @param kind 区分
-     * @param line 行（1 から。位置が得られないときは null）
-     * @param column 列（1 から。位置が得られないときは null）
-     * @param path 場所（点でつないだ形。例 {@code roles.admin}。無ければ null）
-     */
+    /** 拒否した。部品の例外の文は持たない（BR6.3）。 */
     record Rejected(SafeYamlRejectionKind kind, Integer line, Integer column, String path) implements SafeYamlResult {
 
         /** 区分が必須で、行・列の組み合わせが正しいことを確かめる。 */

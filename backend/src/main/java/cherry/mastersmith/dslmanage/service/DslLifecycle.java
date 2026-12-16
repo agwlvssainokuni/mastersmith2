@@ -52,11 +52,11 @@ import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.stereotype.Service;
 
 /**
- * DSL の管理の業務処理（U4）。生成・投入・履歴からの戻し・プレビューの表示・破棄・適用・今の状態・履歴・ダウンロード。
+ * DSL の管理の業務処理。生成・投入・履歴からの戻し・プレビューの表示・破棄・適用・今の状態・履歴・ダウンロード。
  *
- * <p>内部DB の読み書きは {@link DslRecordStore} のトランザクションで行い、その確定の後にだけ、適用中のモデルの差し替え（U2）と
- * 監査の出来事（契約 C7）を行う（BR4.6、BR7.3）。巻き戻ったときは、どちらもしない。U1・U2・U3 の結果の型の想定内の失敗は、ここで
- * 業務の例外に変える（BR8.1）。応答は共通の変換が作る。
+ * <p>内部DB の読み書きは {@link DslRecordStore} のトランザクションで行い、その確定の後にだけ、適用中のモデルの差し替えと
+ * 監査の出来事（契約 C7）を行う。巻き戻ったときは、どちらもしない。U1・U2・U3 の結果の型の想定内の失敗は、ここで
+ * 業務の例外に変える。応答は共通の変換が作る。
  *
  * <p>操作ごとに指標と INFO のログを1件出す（{@link DslOperationMetrics}）。出来事・指標・ログに、DSL の本文と接続先を入れない。
  *
@@ -97,22 +97,7 @@ public class DslLifecycle {
 
     private final UnreadableAppliedRevision unreadableAppliedRevision;
 
-    /**
-     * 作る。
-     *
-     * @param store 保存
-     * @param dslReader DSL の読み込み（U2）
-     * @param activeDslModelHolder 適用中のモデルの差し替え（U2）
-     * @param generator 既定の DSL の生成（U3）
-     * @param analysis プレビューの中身
-     * @param cache プレビューの読み込みの結果の保持
-     * @param metrics 指標とログ
-     * @param userAccountService 利用者の読み取り（メールアドレス）
-     * @param eventPublisher アプリの中の出来事の通知
-     * @param clock 時計
-     * @param properties DSL の管理の設定
-     * @param unreadableAppliedRevision 起動時に読めなかった適用中の版の ID の置き場（判定だけを使う）
-     */
+    /** 作る。 */
     DslLifecycle(
             DslRecordStore store,
             DslReader dslReader,
@@ -141,10 +126,8 @@ public class DslLifecycle {
     }
 
     /**
-     * スキーマを読み込み、既定の DSL をプレビューに置く（BR1.1）。
+     * スキーマを読み込み、既定の DSL をプレビューに置く。
      *
-     * @param context 要求の文脈
-     * @return プレビューの中身
      * @throws BusinessException 対象DB の設定が無い（503 {@code TARGET_DB_UNCONFIGURED}）・接続できない（503
      *     {@code TARGET_DB_UNAVAILABLE}）。プレビューは変わらない
      */
@@ -170,12 +153,8 @@ public class DslLifecycle {
     }
 
     /**
-     * 投入された DSL を検証し、通ればプレビューに置く（BR1.2・BR1.5・BR7.4）。
+     * 投入された DSL を検証し、通ればプレビューに置く。
      *
-     * @param yamlBytes 本文
-     * @param source 出どころ（{@link DslSource#UPLOAD} または {@link DslSource#PASTE}）
-     * @param context 要求の文脈
-     * @return プレビューの中身
      * @throws BusinessException 検証を通らない（422 {@code DSL_INVALID}。誤りの先頭100件と総数を持つ。保存しない）
      */
     public PreviewView submit(byte[] yamlBytes, DslSource source, DslRequestContext context) {
@@ -198,14 +177,11 @@ public class DslLifecycle {
     }
 
     /**
-     * 履歴の版を、今の U2 の検証にかけ直してからプレビューに置く（BR1.3）。対象DB との照合の警告つきのプレビューの中身を返す。
+     * 履歴の版を、今の U2 の検証にかけ直してからプレビューに置く。対象DB との照合の警告つきのプレビューの中身を返す。
      *
      * <p>検証を通らないときは、投入と同じ誤りの一覧の 422 にし、プレビューは変えない。受け付けなかった投入の出来事は出さない（戻しの
      * 操作そのものの失敗で、利用者が外から投入した DSL ではないため。functional-spec.md 1節の注記）。
      *
-     * @param revisionId 戻す版の識別
-     * @param context 要求の文脈
-     * @return プレビューの中身
      * @throws BusinessException 版が無い（件数の上限で消えたものを含む。404 {@code DSL_REVISION_NOT_FOUND}）、今の検証を通らない（422
      *     {@code DSL_INVALID}。誤りの先頭100件と総数を持つ）。どちらもプレビューは変わらない
      */
@@ -237,32 +213,21 @@ public class DslLifecycle {
         });
     }
 
-    /**
-     * 要求の本文の大きさの上限で断った投入を記録する（受け付けなかった投入の出来事 {@code SIZE_LIMIT}、識別なし。BR7.4）。
-     *
-     * @param source 出どころ（要求から分からなければ null）
-     * @param context 要求の文脈
-     */
+    /** 要求の本文の大きさの上限で断った投入を記録する（受け付けなかった投入の出来事 {@code SIZE_LIMIT}、識別なし。BR7.4）。 */
     public void recordOversizedSubmission(DslSource source, DslRequestContext context) {
         long start = metrics.start();
         publish(DslOperationType.DSL_SUBMISSION_REJECTED, context, null, source, DslOperationEvent.SIZE_LIMIT);
         metrics.record(DslOperation.SUBMIT, DslOutcome.REJECTED, start, null, source);
     }
 
-    /**
-     * 重い処理の許可が取れずに断った要求を記録する（状態を変えず、監査の出来事も出さない。NFR1.14）。
-     *
-     * @param operation 断った操作
-     */
+    /** 重い処理の許可が取れずに断った要求を記録する（状態を変えず、監査の出来事も出さない。NFR1.14）。 */
     public void recordBusy(DslOperation operation) {
         metrics.record(operation, DslOutcome.BUSY, metrics.start(), null, null);
     }
 
     /**
-     * プレビューの中身を返す（BR2.1・BR2.5）。キャッシュにモデルが無ければ、保存した本文を今の検証で読み直す（U2 dsl-v2 の BR3.3）。
+     * プレビューの中身を返す。キャッシュにモデルが無ければ、保存した本文を今の検証で読み直す（U2 dsl-v2 の BR3.3）。
      *
-     * @param context 要求の文脈
-     * @return プレビューの中身
      * @throws BusinessException プレビューが無い（404 {@code DSL_PREVIEW_NOT_FOUND}）、保存した本文が今の検証を通らない（422
      *     {@code DSL_INVALID}。誤りの先頭100件と総数を持つ。プレビューの行は消さない）
      */
@@ -282,9 +247,8 @@ public class DslLifecycle {
     }
 
     /**
-     * プレビューを破棄する（BR3.1）。
+     * プレビューを破棄する。
      *
-     * @param context 要求の文脈
      * @throws BusinessException プレビューが無い（404 {@code DSL_PREVIEW_NOT_FOUND}）
      */
     public void discard(DslRequestContext context) {
@@ -308,9 +272,6 @@ public class DslLifecycle {
      * 確かめずに (3) へ進む（確定の手順が 409 を返す）。(3) 確定する。(4) 確定の後は (1)・(2) のモデルで差し替え、履歴の本文を
      * 読み直さない。(2) で確かめていないのに確定できたとき（想定外）だけ、履歴の本文を読む。
      *
-     * @param previewId 見たプレビューの識別
-     * @param context 要求の文脈
-     * @return 適用した後の今の状態
      * @throws BusinessException プレビューが無い・違う・同時の適用に負けた（409 {@code DSL_PREVIEW_CHANGED}）、見たプレビューの本文が
      *     今の検証を通らない（422 {@code DSL_INVALID}）。どちらも適用中とプレビューは変わらない
      */
@@ -325,7 +286,7 @@ public class DslLifecycle {
                 throw new BusinessException(DslProblemTypes.DSL_PREVIEW_CHANGED);
             }
         });
-        // ここから先は確定の後（BR4.6）。事前に確かめたモデルを使い、履歴の本文を読み直さない（計画の D-4）。
+        // ここから先は確定の後。事前に確かめたモデルを使い、履歴の本文を読み直さない（計画の D-4）。
         DslModel model = checked != null
                 ? checked
                 : readValid(store.findRevisionContent(applied.revisionId())
@@ -341,9 +302,6 @@ public class DslLifecycle {
     /**
      * 適用の前に、見たプレビューのモデルを得る（計画の D-4 の (1)・(2)）。
      *
-     * @param previewId 見たプレビューの識別
-     * @param context 要求の文脈
-     * @return 確かめたモデル（今のプレビューの識別が違う・プレビューが無いときは null。確定の手順が 409 を返す）
      * @throws BusinessException 今のプレビューが見たプレビューで、本文が今の検証を通らない（422 {@code DSL_INVALID}）
      */
     private DslModel checkBeforeApply(UUID previewId, DslRequestContext context) {
@@ -358,11 +316,7 @@ public class DslLifecycle {
         return readOrInvalid(content.get().yamlBytes(), context);
     }
 
-    /**
-     * 今の状態を返す（BR6.3、U2 dsl-v2 の BR3.6）。
-     *
-     * @return 今の状態
-     */
+    /** 今の状態を返す（BR6.3、U2 dsl-v2 の BR3.6）。 */
     public DslStatus status() {
         DslStatus.Applied applied = store.findCurrentRevision()
                 .map(ref -> new DslStatus.Applied(ref, user(ref.appliedByUserId())))
@@ -378,11 +332,7 @@ public class DslLifecycle {
         return new DslStatus(applied, preview, appliedUnreadable, prunedMenuItems);
     }
 
-    /**
-     * 適用の履歴を新しい順に、適用中の印をつけて返す（BR6.1）。
-     *
-     * @return 履歴
-     */
+    /** 適用の履歴を新しい順に、適用中の印をつけて返す（BR6.1）。 */
     public List<DslStatus.HistoryEntry> history() {
         Optional<UUID> current = store.findCurrentRevision().map(DslAppliedRef::revisionId);
         Map<Long, DslUserRef> users = new LinkedHashMap<>();
@@ -394,9 +344,8 @@ public class DslLifecycle {
     }
 
     /**
-     * プレビュー中の DSL をダウンロードする（BR6.2）。
+     * プレビュー中の DSL をダウンロードする。
      *
-     * @return ダウンロード
      * @throws BusinessException プレビューが無い（404 {@code DSL_PREVIEW_NOT_FOUND}）
      */
     public DslDownload downloadPreview() {
@@ -404,9 +353,8 @@ public class DslLifecycle {
     }
 
     /**
-     * 適用中の DSL（履歴の最新。今の状態の {@code applied} と同じ版）をダウンロードする（BR6.2）。
+     * 適用中の DSL（履歴の最新。今の状態の {@code applied} と同じ版）をダウンロードする。
      *
-     * @return ダウンロード
      * @throws BusinessException 適用中が無い（404 {@code DSL_APPLIED_NOT_FOUND}）
      */
     public DslDownload downloadApplied() {
@@ -427,12 +375,6 @@ public class DslLifecycle {
     /**
      * 投入・戻しの指標の共通の枠。業務の例外はそのまま投げ直し（成功・拒否の記録は本体が行う）、想定外の失敗だけを
      * {@link DslOutcome#FAILED}（識別なし）として記録してから投げ直す。
-     *
-     * @param <T> 結果の型
-     * @param operation 操作
-     * @param source 出どころ（指標に載せる）
-     * @param body 本体（計測の始まりを受け取る）
-     * @return 本体の結果
      */
     private <T> T metered(DslOperation operation, DslSource source, LongFunction<T> body) {
         long start = metrics.start();
@@ -449,11 +391,6 @@ public class DslLifecycle {
     /**
      * 適用の確定までの手順を行い、失敗を指標に記録してから投げ直す。業務の例外は {@link DslOutcome#REJECTED}、想定外の失敗は
      * {@link DslOutcome#FAILED} とする（どちらも識別・出どころなし）。
-     *
-     * @param <T> 結果の型
-     * @param start 計測の始まり
-     * @param step 手順
-     * @return 手順の結果
      */
     private <T> T rejectedOrFailed(long start, Supplier<T> step) {
         try {
@@ -470,9 +407,6 @@ public class DslLifecycle {
     /**
      * 保存した本文を今の検証で読む。通らなければ誤りの一覧の 422 {@code DSL_INVALID} にする。
      *
-     * @param yamlBytes 本文
-     * @param context 要求の文脈
-     * @return モデル
      * @throws BusinessException 今の検証を通らない（422 {@code DSL_INVALID}）
      */
     private DslModel readOrInvalid(byte[] yamlBytes, DslRequestContext context) {
@@ -522,7 +456,7 @@ public class DslLifecycle {
         try {
             eventPublisher.publishEvent(event);
         } catch (RuntimeException e) {
-            // 監査の受け取り側は自分で失敗を受け止める決まりだが、念のため元の操作に伝えない（BR7.3）。
+            // 監査の受け取り側は自分で失敗を受け止める決まりだが、念のため元の操作に伝えない。
             LOGGER.atWarn()
                     .addKeyValue("exceptionType", e.getClass().getName())
                     .addKeyValue("dslEventType", type)

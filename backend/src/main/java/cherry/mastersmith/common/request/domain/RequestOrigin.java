@@ -24,10 +24,6 @@ import java.util.Objects;
  * <p>取り方は既存の認証の送り手の情報と同じ（接続元IP、User-Agent を 512 文字で切る、トレースID）。{@code user} は {@code auth} に
  * 依存しないため、同じ形の値を {@code user} の中に持っていた。2巡目 段2 で、要求の文脈の読み取りを {@code common} の1つにまとめた
  * ときに、ここ（{@code common} は {@code user} に依存できない）へ移した。domain・service・web のどの層からも使えるよう、web の外に置く。
- *
- * @param sourceIp 接続元IP
- * @param userAgent User-Agent（512 文字で切る。無ければ null）
- * @param traceId トレースID（無ければ null）
  */
 public record RequestOrigin(String sourceIp, String userAgent, String traceId) {
 

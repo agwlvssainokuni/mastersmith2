@@ -18,11 +18,7 @@ package cherry.mastersmith.invitation.service;
 /** リンクの確かめの結果（契約 C6 の POST verify）。拒否の理由は持たない（理由によらず同じ応答。BR7.5）。 */
 public sealed interface VerifyResult {
 
-    /**
-     * 使えるリンク。
-     *
-     * @param view 画面の表示に要る値
-     */
+    /** 使えるリンク。 */
     record Valid(InvitationView view) implements VerifyResult {}
 
     /** 使えないリンク。 */

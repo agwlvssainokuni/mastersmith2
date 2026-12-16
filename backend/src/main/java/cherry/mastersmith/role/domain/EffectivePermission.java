@@ -17,13 +17,7 @@ package cherry.mastersmith.role.domain;
 
 import java.util.Objects;
 
-/**
- * 実効の権限（{@code entities.md} の EffectivePermission、契約 C5）。カラムの補助権限は、そのカラムのテーブルの実効の値。
- *
- * @param main 主権限
- * @param create 補助権限 CREATE
- * @param delete 補助権限 DELETE
- */
+/** 実効の権限（{@code entities.md} の EffectivePermission、契約 C5）。カラムの補助権限は、そのカラムのテーブルの実効の値。 */
 public record EffectivePermission(MainPermission main, boolean create, boolean delete) {
 
     /** 権限なし（NONE・不可。BR5.3）。 */

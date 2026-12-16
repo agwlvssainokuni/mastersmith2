@@ -24,24 +24,13 @@ import { formatInstantToMinutes } from '../../shared/format/formatInstantToMinut
 /** 分までの書式: 日付 時:分 時差 */
 const MINUTES = /^(\d{4,}-\d{2}-\d{2}) (\d{2}:\d{2}) ([+-]\d{2}:\d{2}(?::\d{2})?)$/
 
-/**
- * 表示のタイムゾーンでの「今日」の日付（YYYY-MM-DD）を求める。求められなければ null。
- *
- * @param now 今の時刻
- * @param timeZone 表示のタイムゾーン
- */
+/** 表示のタイムゾーンでの「今日」の日付（YYYY-MM-DD）を求める。求められなければ null。 */
 export function todayIn(now: Date, timeZone: string): string | null {
   const match = MINUTES.exec(formatInstantToMinutes(now.toISOString(), timeZone))
   return match === null ? null : (match[1] ?? null)
 }
 
-/**
- * 解除の予定の時刻を書式にする（「まで」は文言の側で添える）。
- *
- * @param iso 解除の予定の時刻（ISO 8601 の UTC）
- * @param timeZone 表示のタイムゾーン
- * @param today 表示のタイムゾーンでの今日の日付（{@link todayIn} の結果。求められなければ null）
- */
+/** 解除の予定の時刻を書式にする（「まで」は文言の側で添える）。 */
 export function lockedUntilInZone(iso: string, timeZone: string, today: string | null): string {
   const text = formatInstantToMinutes(iso, timeZone)
   const match = MINUTES.exec(text)

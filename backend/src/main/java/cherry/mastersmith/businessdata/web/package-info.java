@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 /**
- * 業務データの読み取りの API（定義・一覧と検索・詳細。どれも「ログインだけ」）。道は固定し、スキーマ名・テーブル名・行の値は本文で運ぶ
- * （BR10.4）。業務処理の層の結果の型を {@code switch} で場合を尽くして {@code BusinessException} に変える。
+ * 業務データの読み取りの API（定義・一覧と検索・詳細。どれも「ログインだけ」）。道は固定し、スキーマ名・テーブル名・行の値は本文で運ぶ。
+ * 業務処理の層の結果の型を {@code switch} で場合を尽くして {@code BusinessException} に変える。
  */
 package cherry.mastersmith.businessdata.web;

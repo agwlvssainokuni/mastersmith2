@@ -29,11 +29,7 @@ public sealed interface ProfileUpdateResult {
     /** 対象の利用者がいない（BR5.2）。 */
     record NotFound() implements ProfileUpdateResult {}
 
-    /**
-     * 入力の誤り（内部DB に触れていない。BR5.1）。
-     *
-     * @param errors 項目ごとの誤り（1件以上、displayName・language の順。入れた値は持たない）
-     */
+    /** 入力の誤り（内部DB に触れていない。BR5.1）。 */
     record Invalid(List<FieldError> errors) implements ProfileUpdateResult {
 
         /** 誤りの一覧を変えられない形で持つ。 */

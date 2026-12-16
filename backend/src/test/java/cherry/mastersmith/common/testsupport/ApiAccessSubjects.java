@@ -28,7 +28,7 @@ import org.springframework.security.core.authority.AuthorityUtils;
  * 実行時の検査（{@code ApiAccessConsistencyIT}）の主体と、印ごとの期待の表（security-design 4.3 手順 6・7、要件 NFR1.3）。
  *
  * <p>主体はトークンの値だけで作り、内部DB に利用者を作らない（判定は主体の値だけで決まるため）。利用者の値は検査の中で作る仮の値
- * （固定の利用者 ID と {@code example.com} の見本のメールアドレス）で、秘密の値は持たない（NFR1.10）。
+ * （固定の利用者 ID と {@code example.com} の見本のメールアドレス）で、秘密の値は持たない。
  *
  * <p>後の Intent が権限で守る API を足すときは、{@link Subject} に主体（権限を持つ・欠く利用者）を、{@link #EXPECTED} に印の値の
  * 行を足すだけで広げられる（security-design 7節）。
@@ -54,11 +54,7 @@ public final class ApiAccessSubjects {
             this.authentication = authentication;
         }
 
-        /**
-         * 判定に渡す認証の結果を返す。
-         *
-         * @return 認証の結果
-         */
+        /** 判定に渡す認証の結果を返す。 */
         public Authentication authentication() {
             return authentication;
         }
@@ -72,9 +68,6 @@ public final class ApiAccessSubjects {
     /**
      * 期待を返す。
      *
-     * @param level 印の値
-     * @param subject 主体
-     * @return 通るなら true
      * @throws IllegalStateException 期待の表に行が無いとき（印の値を足したのに表を足し忘れたとき）
      */
     public static boolean expected(ApiAccessLevel level, Subject subject) {

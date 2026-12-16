@@ -36,14 +36,7 @@ public final class InvitationTestProperties {
 
     private InvitationTestProperties() {}
 
-    /**
-     * 設定を登録する。
-     *
-     * @param registry Spring のテストの設定の登録先
-     * @param dir 内部DB の置き場
-     * @param smtpPort SMTP の受け手の番号
-     * @param baseUrl 招待のリンクのベース URL（null なら設定しない）
-     */
+    /** 設定を登録する。 */
     public static void register(DynamicPropertyRegistry registry, Path dir, int smtpPort, String baseUrl) {
         TestDatabase.register(registry, dir);
         registry.add("spring.mail.host", () -> "localhost");

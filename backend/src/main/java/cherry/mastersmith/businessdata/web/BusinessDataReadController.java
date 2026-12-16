@@ -75,10 +75,6 @@ public class BusinessDataReadController {
     /**
      * 作る。
      *
-     * @param service 業務データの読み取りの業務処理
-     * @param references 他テーブル参照の読み取りの流れ（Intent 261029-reference-lookup-cleanup の U1）
-     * @param context 要求の文脈
-     * @param registry 問題の種類の一覧
      * @throws IllegalStateException 403 の問題の種類が一覧に無いとき（起動を止める）
      */
     public BusinessDataReadController(
@@ -94,12 +90,7 @@ public class BusinessDataReadController {
                         () -> new IllegalStateException("問題の種類 " + ACCESS_DENIED_CODE + " が一覧にありません（認可の機能の定義が要ります）"));
     }
 
-    /**
-     * テーブルの定義を返す。
-     *
-     * @param body 本文
-     * @return 定義
-     */
+    /** テーブルの定義を返す。 */
     @PostMapping(
             path = BusinessDataPaths.DEFINITION,
             consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -118,12 +109,7 @@ public class BusinessDataReadController {
         };
     }
 
-    /**
-     * 一覧と検索を返す。
-     *
-     * @param body 本文
-     * @return 1ページ
-     */
+    /** 一覧と検索を返す。 */
     @PostMapping(
             path = BusinessDataPaths.SEARCH,
             consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -137,12 +123,7 @@ public class BusinessDataReadController {
         };
     }
 
-    /**
-     * 行の詳細を返す。
-     *
-     * @param body 本文
-     * @return 1行
-     */
+    /** 行の詳細を返す。 */
     @PostMapping(
             path = BusinessDataPaths.GET,
             consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -160,9 +141,6 @@ public class BusinessDataReadController {
      * 参照先の検索とラベルの1件読みを返す（Intent 261029-reference-lookup-cleanup の U1、判定の順 BR1.2）。本文の形の誤りは DSL を見る
      * 前に、{@code fieldErrors} を付けない 400 にする（②）。名前・権限・DSL・行の有無の拒否はすべて 403 の同じ応答（③・⑥、
      * {@code fieldErrors} なし）。検索の {@code EQUALS} の値の型の誤りは 400 の {@code INVALID_VALUE}（④）。
-     *
-     * @param body 本文（値は受け取る時点から伏せる型で受ける）
-     * @return 行
      */
     @PostMapping(
             path = BusinessDataPaths.REFERENCE_ROWS,

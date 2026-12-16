@@ -31,21 +31,13 @@ public final class TargetWriteUnexpectedException extends RuntimeException {
 
     private final String exceptionClass;
 
-    /**
-     * 作る。
-     *
-     * @param exceptionClass 元の例外のクラスの単純名
-     */
+    /** 作る。 */
     public TargetWriteUnexpectedException(String exceptionClass) {
         super(null, null, false, true);
         this.exceptionClass = exceptionClass;
     }
 
-    /**
-     * 元の例外のクラスの単純名を返す。
-     *
-     * @return クラスの単純名
-     */
+    /** 元の例外のクラスの単純名を返す。 */
     public String exceptionClass() {
         return exceptionClass;
     }

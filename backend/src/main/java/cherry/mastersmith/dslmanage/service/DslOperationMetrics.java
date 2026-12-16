@@ -26,7 +26,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * DSL の操作の指標とログ（NFR1.16・NFR1.17）。
+ * DSL の操作の指標とログ。
  *
  * <p>操作の終わりで1回、Timer {@code mastersmith.dsl.operation}（タグ {@code operation}・{@code outcome}、95 パーセンタイルを
  * 求められるよう分布のヒストグラムを出す）に記録し、INFO のログを1件、キーと値で出す（{@code dsl.operation}・{@code dsl.outcome}・
@@ -46,33 +46,17 @@ public class DslOperationMetrics {
 
     private final MeterRegistry registry;
 
-    /**
-     * 作る。
-     *
-     * @param registry 指標の登録先
-     */
+    /** 作る。 */
     public DslOperationMetrics(MeterRegistry registry) {
         this.registry = registry;
     }
 
-    /**
-     * 始まりの時刻を返す（{@link #record} に渡す）。
-     *
-     * @return 始まりの時刻（ナノ秒。経過時間の計算だけに使う）
-     */
+    /** 始まりの時刻を返す（{@link #record} に渡す）。 */
     public long start() {
         return System.nanoTime();
     }
 
-    /**
-     * 操作の終わりを記録する。
-     *
-     * @param operation 操作
-     * @param outcome 結果
-     * @param startNanos {@link #start()} の値
-     * @param dslHash DSL の識別（無ければ null。ログには先頭12文字だけ出す）
-     * @param source 出どころ（無ければ null）
-     */
+    /** 操作の終わりを記録する。 */
     public void record(DslOperation operation, DslOutcome outcome, long startNanos, String dslHash, DslSource source) {
         long elapsed = Math.max(0, System.nanoTime() - startNanos);
         Timer.builder(METRIC)

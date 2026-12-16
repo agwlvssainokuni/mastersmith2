@@ -27,7 +27,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * RoleManagement の問題の種類と拒否の理由（BR13.1・BR13.2・BR11.2、計画の 4.2）の単体テスト。
+ * RoleManagement の問題の種類と拒否の理由の単体テスト。
  *
  * <p>日英の文言と値の差し込みの印が無いこと・一覧が定義をそのまま返すこと・ほかの一覧と code・slug が重ならないことは、機能をまたぐ表
  * {@code ProblemTypeCatalogsTest}（ルートのパッケージ）が確かめる（段4でまとめた）。

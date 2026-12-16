@@ -45,12 +45,7 @@ public final class SendFailureClassifier {
 
     private SendFailureClassifier() {}
 
-    /**
-     * 失敗を分類する。
-     *
-     * @param failure 送信の失敗
-     * @return 失敗の種類。表の4行目（想定外）なら空
-     */
+    /** 失敗を分類する。 */
     public static Optional<MailFailureKind> classify(Throwable failure) {
         List<Throwable> chain = chain(failure);
         if (chain.stream().anyMatch(SocketTimeoutException.class::isInstance)) {

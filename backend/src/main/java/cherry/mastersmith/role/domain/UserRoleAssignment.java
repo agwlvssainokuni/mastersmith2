@@ -27,7 +27,7 @@ import java.util.Objects;
  * 利用者への直接のロールの割り当て（表 {@code user_role_assignments}。{@code entities.md} の UserRoleAssignment、BR6.1〜BR6.3・BR6.7）。
  *
  * <p>主キーはロールの ID と利用者 ID の組（重ねての割り当ては主キーの違反。BR6.3）。ロールと利用者への外部キー（削除の制限）は最後の
- * 守り（BR6.7）。足し外しは {@code role.store} の {@code RoleStore} だけが行う。作った後に値を変える手段を持たない。JPQL のエンティティ
+ * 守り。足し外しは {@code role.store} の {@code RoleStore} だけが行う。作った後に値を変える手段を持たない。JPQL のエンティティ
  * 名は {@code UserRoleAssignment}（計画の D-2）。
  */
 @Entity(name = "UserRoleAssignment")
@@ -49,42 +49,24 @@ public class UserRoleAssignment {
     /** JPA が使う。 */
     protected UserRoleAssignment() {}
 
-    /**
-     * 割り当ての行を作る。
-     *
-     * @param roleId ロールの ID
-     * @param userId 利用者 ID
-     * @param assignedAt 割り当てた日時（注入した時計の値）
-     */
+    /** 割り当ての行を作る。 */
     public UserRoleAssignment(long roleId, long userId, Instant assignedAt) {
         this.roleId = roleId;
         this.userId = userId;
         this.assignedAt = Objects.requireNonNull(assignedAt, "assignedAt");
     }
 
-    /**
-     * ロールの ID を返す。
-     *
-     * @return ロールの ID
-     */
+    /** ロールの ID を返す。 */
     public Long getRoleId() {
         return roleId;
     }
 
-    /**
-     * 利用者 ID を返す。
-     *
-     * @return 利用者 ID
-     */
+    /** 利用者 ID を返す。 */
     public Long getUserId() {
         return userId;
     }
 
-    /**
-     * 割り当てた日時を返す。
-     *
-     * @return 日時
-     */
+    /** 割り当てた日時を返す。 */
     public Instant getAssignedAt() {
         return assignedAt;
     }

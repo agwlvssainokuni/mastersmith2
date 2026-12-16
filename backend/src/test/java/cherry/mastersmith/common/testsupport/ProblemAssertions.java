@@ -27,13 +27,7 @@ public final class ProblemAssertions {
 
     private ProblemAssertions() {}
 
-    /**
-     * 応答の状態コードと、本文の {@code code} を確かめる。状態コードが違うときは、本文を失敗の説明に出す。
-     *
-     * @param response 応答
-     * @param status 期待する状態コード
-     * @param code 期待する {@code code}
-     */
+    /** 応答の状態コードと、本文の {@code code} を確かめる。状態コードが違うときは、本文を失敗の説明に出す。 */
     public static void assertCode(HttpResponse<String> response, int status, String code) {
         assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
         assertThat(HttpTestClient.json(response)).containsEntry("code", code);

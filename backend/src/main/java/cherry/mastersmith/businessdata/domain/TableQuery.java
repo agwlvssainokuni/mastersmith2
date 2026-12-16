@@ -18,9 +18,5 @@ package cherry.mastersmith.businessdata.domain;
 /**
  * 要求が指すテーブルと、画面が持っている定義の識別（定義・一覧と検索・詳細の本文に共通の部分。BR1.3・BR9.1）。名前はまだ DSL と
  * 照らしていない。
- *
- * @param schema スキーマ名（照らす前）
- * @param table テーブル名（照らす前）
- * @param definitionId 画面が持っている定義の識別（無ければ null）
  */
 public record TableQuery(String schema, String table, RequestedDefinitionId definitionId) {}

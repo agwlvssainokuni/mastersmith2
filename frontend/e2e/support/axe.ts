@@ -150,7 +150,7 @@ export async function runAxe(page: Page): Promise<AxeSummary> {
  * 既知の違反（依頼者が受け入れた制約）の一覧。組（ブランドカラー）・規則・名前（鍵の owner。正規化した data-testid）で
  * 指定した make-you-chic-ui の primary の Button だけを既知として扱い、ほかの規則・ほかの要素・ほかの組の違反は失敗にする。
  * Intent 260925-user-management の U4 で、primary の Button（green 3.30:1・orange 3.56:1）を既知の違反としていたが、
- * make-you-chic-ui の固定先を 310e1ec に上げて（Intent 260928-quality-followup の FR1）、050〜080 の実測で当たらなくなったため
+ * make-you-chic-ui の固定先を 310e1ec に上げて、050〜080 の実測で当たらなくなったため
  * 一覧を空にした。既知の違反が無い間は、どの違反も失敗にする。仕組み（splitKnownViolations）は、次に既知の制約を受け入れる
  * ときのために残す。
  */
@@ -197,8 +197,8 @@ export function splitKnownViolations(
 }
 
 /**
- * 招待の管理の画面（U5、060）の状態ごとの既知の違反の名前。make-you-chic-ui の固定先を 310e1ec に上げた後の 060 の実測で
- * 当たらなくなったため、すべての状態で空にした（Intent 260928-quality-followup の FR1.2）。
+ * 招待の管理の画面の状態ごとの既知の違反の名前。make-you-chic-ui の固定先を 310e1ec に上げた後の 060 の実測で
+ * 当たらなくなったため、すべての状態で空にした。
  */
 export const INVITATION_KNOWN_VIOLATIONS: Readonly<Record<InvitationAxeState, readonly string[]>> =
   {
@@ -212,8 +212,8 @@ export const INVITATION_KNOWN_VIOLATIONS: Readonly<Record<InvitationAxeState, re
 export type InvitationAxeState = 'list' | 'inviteDialog' | 'revokeDialog' | 'unavailable'
 
 /**
- * 登録の完了の画面（U6、070）の状態ごとの既知の違反の名前。make-you-chic-ui の固定先を 310e1ec に上げた後の 070 の実測で
- * 当たらなくなったため、すべての状態で空にした（Intent 260928-quality-followup の FR1.2）。
+ * 登録の完了の画面の状態ごとの既知の違反の名前。make-you-chic-ui の固定先を 310e1ec に上げた後の 070 の実測で
+ * 当たらなくなったため、すべての状態で空にした。
  */
 export const REGISTRATION_KNOWN_VIOLATIONS: Readonly<
   Record<RegistrationAxeState, readonly string[]>
@@ -226,8 +226,8 @@ export const REGISTRATION_KNOWN_VIOLATIONS: Readonly<
 export type RegistrationAxeState = 'ready' | 'unavailable'
 
 /**
- * プリファレンスとパスワードの変更の画面（U7、080）の状態ごとの既知の違反の名前。make-you-chic-ui の固定先を 310e1ec に
- * 上げた後の 080 の実測で当たらなくなったため、すべての状態で空にした（Intent 260928-quality-followup の FR1.2）。
+ * プリファレンスとパスワードの変更の画面の状態ごとの既知の違反の名前。make-you-chic-ui の固定先を 310e1ec に
+ * 上げた後の 080 の実測で当たらなくなったため、すべての状態で空にした。
  * あわせて、トップバーのアバター（2語の氏名の頭文字）と、dark の組の FormField の誤りの文字の既知の違反の扱いも、
  * 当たらなくなったため外した。
  */

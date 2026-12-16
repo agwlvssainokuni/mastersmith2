@@ -20,16 +20,12 @@ import cherry.mastersmith.businessdata.domain.ReferenceRows;
 import java.util.Objects;
 
 /**
- * 参照先の検索とラベルの1件読みの結果（Intent 261029-reference-lookup-cleanup の U1、BR1.2・BR1.3・BR1.5・BR5.6・BR6.4）。画面入出力の層が
+ * 参照先の検索とラベルの1件読みの結果。画面入出力の層が
  * {@code switch} で場合を尽くして応答か業務エラーに変える。
  */
 public sealed interface ReferenceRowsResult {
 
-    /**
-     * 読めた（200）。
-     *
-     * @param rows 行
-     */
+    /** 読めた（200）。 */
     record Found(ReferenceRows rows) implements ReferenceRowsResult {
 
         /** 行が必須であることを確かめる。 */
@@ -41,11 +37,7 @@ public sealed interface ReferenceRowsResult {
     /** 名前・権限・DSL・型として読めないラベルの値・行が無いラベル（403 の同じ応答。BR1.3・BR6.2・BR6.4）。 */
     record Denied() implements ReferenceRowsResult {}
 
-    /**
-     * 検索の {@code EQUALS} の値を型として読めない（400 {@code VALIDATION_FAILED} の {@code INVALID_VALUE}。BR5.6）。
-     *
-     * @param column 条件のカラム（ピッカーの {@code searchFields} で利用者に見せたもの）
-     */
+    /** 検索の {@code EQUALS} の値を型として読めない（400 {@code VALIDATION_FAILED} の {@code INVALID_VALUE}。BR5.6）。 */
     record InvalidValue(String column) implements ReferenceRowsResult {
 
         /** カラムが必須であることを確かめる。 */
@@ -54,11 +46,7 @@ public sealed interface ReferenceRowsResult {
         }
     }
 
-    /**
-     * 対象DB の失敗（BR1.5）。
-     *
-     * @param reason 理由
-     */
+    /** 対象DB の失敗（BR1.5）。 */
     record Failed(ReferenceFailureReason reason) implements ReferenceRowsResult {
 
         /** 理由が必須であることを確かめる。 */

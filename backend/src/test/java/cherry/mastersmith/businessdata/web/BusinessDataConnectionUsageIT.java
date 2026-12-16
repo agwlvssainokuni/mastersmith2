@@ -89,9 +89,9 @@ import org.junit.jupiter.params.provider.MethodSource;
  *
  * <ul>
  *   <li>{@link Requests}（もとの {@code BusinessDataConnectionUsageIT}）: 定義・一覧・詳細と作成・更新・削除（U1 の Step 18 と U2 の
- *       Step 24（NFR2.6）、BR8.3・BR8.4、NFR2.3、AC3.6.6・AC3.6.7、NFR 設計のレビュー R-03）。PostgreSQL と MySQL（MySQL は貸し出しの
+ *       Step 24、BR8.3・BR8.4、NFR2.3、AC3.6.6・AC3.6.7、NFR 設計のレビュー R-03）。PostgreSQL と MySQL（MySQL は貸し出しの
  *       始めの {@code SET time_zone} の文が増えても接続が増えないことを確かめる行）。書き込みは、書き込みの接続を1回だけ借り、借りている
- *       間に内部DB を借りず、読み取りの接続を借りない（scalability-design.md の 8節）
+ *       間に内部DB を借りず、読み取りの接続を借りない
  *   <li>{@link References}（もとの {@code ReferenceConnectionUsageIT}）: 定義の取得・参照先の検索・ラベルの1件読み・保存前の確かめの口で
  *       参照先を読むとき（Intent 261029-reference-lookup-cleanup の U1、B1 の Step 12 と B2 の Step 21、BR8.2・BR8.3・BR4.7・BR9.1・
  *       BR9.7、T-C2、(j)）。PostgreSQL と MySQL。文の数は MySQL の一般ログ（{@link StatementLog}）で数える
@@ -111,18 +111,7 @@ class BusinessDataConnectionUsageIT {
     /** {@link References} の参照先の表の数。 */
     private static final int TARGETS = 5;
 
-    /**
-     * DB の種類ごとの環境。
-     *
-     * @param sample 見本のスキーマ
-     * @param app アプリ
-     * @param itemWriter {@code item} を書ける利用者（{@link Requests}）
-     * @param referenceReader スキーマを FULL にした利用者（{@link References}）
-     * @param referenceWriter 書き込みの参照の組の利用者（{@link ReferenceWrites}）
-     * @param internal 内部DB の接続
-     * @param reads 対象DB の読み取りの接続
-     * @param writes 対象DB の書き込みの接続
-     */
+    /** DB の種類ごとの環境。 */
     private record Env(
             BusinessDataSampleSchema sample,
             BusinessDataTestApp app,
@@ -335,7 +324,7 @@ class BusinessDataConnectionUsageIT {
                 Call call, DatabaseProduct product, int internalPeak, int targetBorrows, int targetPeak) {
             Env env = envs.get(product);
             CountingDataSource internal = env.internal();
-            // 読み取りは読み取りの接続、書き込みは書き込みの接続を、内部DB と組にして数える（U2 の NFR2.6）。
+            // 読み取りは読み取りの接続、書き込みは書き込みの接続を、内部DB と組にして数える。
             CountingDataSource target = writes(call) ? env.writes() : env.reads();
             CountingDataSource other = writes(call) ? env.reads() : env.writes();
             internal.pairWith(target);
@@ -751,15 +740,7 @@ class BusinessDataConnectionUsageIT {
     @DisplayName("checking references before saving")
     class ReferenceWrites {
 
-        /**
-         * 1要求の接続の数。
-         *
-         * @param status 状態コード
-         * @param internal 内部DB を借りた回数
-         * @param reads 対象DB の読み取りを借りた回数
-         * @param writes 対象DB の書き込みを借りた回数
-         * @param readInUseAtWrite 書き込みを借りた時点の読み取りの使用中の最大
-         */
+        /** 1要求の接続の数。 */
         private record Usage(int status, int internal, int reads, int writes, int readInUseAtWrite) {}
 
         private final AtomicInteger ids = new AtomicInteger(3_000);

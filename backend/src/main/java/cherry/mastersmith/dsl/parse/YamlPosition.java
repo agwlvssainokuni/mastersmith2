@@ -17,12 +17,7 @@ package cherry.mastersmith.dsl.parse;
 
 import org.yaml.snakeyaml.error.Mark;
 
-/**
- * YAML の中の位置（1 から数えた行・列）。
- *
- * @param line 行（1 から）
- * @param column 列（1 から）
- */
+/** YAML の中の位置（1 から数えた行・列）。 */
 public record YamlPosition(int line, int column) {
 
     /** 行・列が 1 以上であることを確かめる。 */
@@ -32,12 +27,7 @@ public record YamlPosition(int line, int column) {
         }
     }
 
-    /**
-     * SnakeYAML の位置（0 から数える）から作る。
-     *
-     * @param mark SnakeYAML の位置（null 可）
-     * @return 位置（mark が null なら null）
-     */
+    /** SnakeYAML の位置（0 から数える）から作る。 */
     static YamlPosition of(Mark mark) {
         return mark == null ? null : new YamlPosition(mark.getLine() + 1, mark.getColumn() + 1);
     }

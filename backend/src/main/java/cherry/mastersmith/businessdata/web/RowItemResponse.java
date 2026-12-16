@@ -19,21 +19,10 @@ import cherry.mastersmith.businessdata.domain.RowRecord;
 import java.util.List;
 import java.util.Map;
 
-/**
- * 一覧の1件（契約 C2 の {@code RowItem} に、機能設計の X3 の {@code truncatedColumns} を足した形）。値は文字か null。
- *
- * @param key 行を指す主キー（DETAIL が許されないテーブルでは null）
- * @param values 一覧の列の値（password と BINARY のカラムは含めない）
- * @param truncatedColumns 上限の文字数で切ったカラム
- */
+/** 一覧の1件（契約 C2 の {@code RowItem} に、機能設計の X3 の {@code truncatedColumns} を足した形）。値は文字か null。 */
 public record RowItemResponse(Map<String, String> key, Map<String, String> values, List<String> truncatedColumns) {
 
-    /**
-     * 読んだ1行から作る。
-     *
-     * @param row 行
-     * @return 応答の1件
-     */
+    /** 読んだ1行から作る。 */
     static RowItemResponse from(RowRecord row) {
         return new RowItemResponse(
                 row.key() == null ? null : row.key().values(),

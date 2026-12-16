@@ -16,9 +16,7 @@
 package cherry.mastersmith.role.web;
 
 /**
- * 作業ロールの切り替えの要求の本文（契約 C8、BR2.2・BR2.3）。{@code roleId} だけを受け、利用者を指す値（{@code userId} など）は型に無いため
+ * 作業ロールの切り替えの要求の本文。{@code roleId} だけを受け、利用者を指す値（{@code userId} など）は型に無いため
  * 読まれない。整数でない値は既存の本文の読み取りの誤りの扱い（400）。
- *
- * @param roleId 選ぶロールの ID（無ければ null）
  */
 public record WorkRoleRequest(Long roleId) {}

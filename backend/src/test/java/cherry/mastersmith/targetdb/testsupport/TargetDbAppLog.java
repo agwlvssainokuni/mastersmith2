@@ -31,9 +31,6 @@ public final class TargetDbAppLog {
     /**
      * アプリのログ（1行1件の JSON）だけを取り出す。テストの道具（Testcontainers・Docker の部品）のログは、コンテナの接続先を出すため
      * 除く。
-     *
-     * @param output 捕まえた出力
-     * @return アプリのログ（1件ごとに1行）
      */
     public static String of(CapturedOutput output) {
         StringBuilder log = new StringBuilder();

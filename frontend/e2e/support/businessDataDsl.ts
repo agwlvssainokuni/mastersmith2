@@ -45,11 +45,7 @@ export interface BusinessDataDslLabels {
   productTable?: string
 }
 
-/**
- * 参照の表の既定の表示名（「E2ER …」で始める）。
- *
- * @param tag ファイルごとの印
- */
+/** 参照の表の既定の表示名（「E2ER …」で始める）。 */
 export function referenceLabels(
   tag: string,
 ): Required<
@@ -63,13 +59,7 @@ export function referenceLabels(
   }
 }
 
-/**
- * 版 2 の DSL（実行のスキーマの4つの表とメニュー）。
- *
- * @param schema 実行のスキーマ（./gradlew e2eTest が渡す E2E_BIZ_SCHEMA）
- * @param labels 表とメニューの表示名
- * @param tag 参照の表の既定の表示名に入れる印
- */
+/** 版 2 の DSL（実行のスキーマの4つの表とメニュー）。 */
 export function businessDataDsl(
   schema: string,
   labels: BusinessDataDslLabels,

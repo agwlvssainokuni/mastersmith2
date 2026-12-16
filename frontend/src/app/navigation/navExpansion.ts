@@ -72,12 +72,7 @@ export function clearExpanded(): void {
   }
 }
 
-/**
- * 今の業務の木に無い `biz:` の id を捨てる（ほかの id は変えない）。捨てるものが無ければ同じ集合を返す。
- *
- * @param ids 開閉の状態
- * @param businessIds 今の業務の木の項目の id（前置きつき）
- */
+/** 今の業務の木に無い `biz:` の id を捨てる（ほかの id は変えない）。捨てるものが無ければ同じ集合を返す。 */
 export function pruneExpanded(
   ids: ReadonlySet<string>,
   businessIds: Iterable<string>,
@@ -87,12 +82,7 @@ export function pruneExpanded(
   return kept.length === ids.size ? ids : new Set(kept)
 }
 
-/**
- * 今の項目の祖先を開いた状態に足す（ほかは変えない）。足すものが無ければ同じ集合を返す。
- *
- * @param ids 開閉の状態
- * @param ancestorIds 今の項目の祖先の id
- */
+/** 今の項目の祖先を開いた状態に足す（ほかは変えない）。足すものが無ければ同じ集合を返す。 */
 export function addAncestors(
   ids: ReadonlySet<string>,
   ancestorIds: readonly string[],

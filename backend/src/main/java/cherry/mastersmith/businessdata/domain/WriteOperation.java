@@ -27,11 +27,7 @@ public enum WriteOperation {
     /** 行の削除。 */
     DELETE;
 
-    /**
-     * 判定に使う許す操作を返す。
-     *
-     * @return 許す操作
-     */
+    /** 判定に使う許す操作を返す。 */
     public AllowedOperation allowedOperation() {
         return switch (this) {
             case CREATE -> AllowedOperation.CREATE;

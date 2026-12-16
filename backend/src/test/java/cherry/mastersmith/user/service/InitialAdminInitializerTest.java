@@ -53,7 +53,7 @@ class InitialAdminInitializerTest {
 
     /**
      * INFO のログにメールアドレスそのもの（そろえた値・設定の値）が無く、キー {@code email} が無く、キー {@code maskedEmail}
-     * に伏せ字だけが載ることを確かめる（Intent 260929-log-deps-cleanup の FR1.1）。
+     * に伏せ字だけが載ることを確かめる。
      */
     private static void assertMaskedEmailOnly(ILoggingEvent event, String... rawEmails) {
         assertThat(event.getLevel()).isEqualTo(Level.INFO);

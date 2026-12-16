@@ -23,14 +23,6 @@ import java.util.Objects;
  *
  * <p>形の決まり: 移れる項目（{@code navigable} が true）だけが {@code table} を持ち、移れない項目（まとまり）は子を1つ以上持つ（子の無い
  * まとまりを作れない）。
- *
- * @param id 絞る前の DSL の木での位置の道（例 {@code 2.0}。1文字以上）
- * @param label 表示名の組
- * @param icon 照らした後のアイコンの名前（1文字以上）
- * @param table 移れる項目のテーブルの組（移れない項目は null）
- * @param navigable テーブルを指し、実効の主権限が READ・FULL のとき true
- * @param items 子（DSL の順。移れる項目では空を許す）
- * @param tableKind テーブルの種類（移れる項目だけが持てる。移れない項目、および種類が分からない項目は null）
  */
 public record NavNode(
         String id,
@@ -41,16 +33,7 @@ public record NavNode(
         List<NavNode> items,
         NavTableKind tableKind) {
 
-    /**
-     * 種類を持たない作り方（{@code tableKind} は null）。
-     *
-     * @param id 位置の道
-     * @param label 表示名の組
-     * @param icon アイコンの名前
-     * @param table テーブルの組
-     * @param navigable 移れるか
-     * @param items 子
-     */
+    /** 種類を持たない作り方（{@code tableKind} は null）。 */
     public NavNode(
             String id, DisplayLabel label, String icon, NavTableRef table, boolean navigable, List<NavNode> items) {
         this(id, label, icon, table, navigable, items, null);

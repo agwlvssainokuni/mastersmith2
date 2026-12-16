@@ -37,24 +37,12 @@ public final class NavigationModels {
 
     private NavigationModels() {}
 
-    /**
-     * モデルを作る。
-     *
-     * @param schemas スキーマ（この順）
-     * @param menus 最上位のメニュー（この順）
-     * @return モデル
-     */
+    /** モデルを作る。 */
     public static DslModel model(List<DslSchema> schemas, List<DslMenuItem> menus) {
         return new DslModel(nextHash(), 2, schemas, menus);
     }
 
-    /**
-     * スキーマを1つ作る（テーブルごとにカラム {@code ID} を1つ持つ）。
-     *
-     * @param name スキーマの名前
-     * @param tableNames テーブルの名前（この順）
-     * @return スキーマ
-     */
+    /** スキーマを1つ作る（テーブルごとにカラム {@code ID} を1つ持つ）。 */
     public static DslSchema schema(String name, String... tableNames) {
         return RoleDslFixture.schema(
                 name,
@@ -63,14 +51,7 @@ public final class NavigationModels {
                         .toArray(cherry.mastersmith.dsl.domain.DslTable[]::new));
     }
 
-    /**
-     * スキーマを1つ作る。{@code viewNames} に挙げた名前はビュー、そのほかはテーブルとして定義する（各テーブルはカラム {@code ID} を1つ持つ）。
-     *
-     * @param name スキーマの名前
-     * @param viewNames ビューにするテーブルの名前
-     * @param tableNames テーブルの名前（この順。ビューを含めてよい）
-     * @return スキーマ
-     */
+    /** スキーマを1つ作る。{@code viewNames} に挙げた名前はビュー、そのほかはテーブルとして定義する（各テーブルはカラム {@code ID} を1つ持つ）。 */
     public static DslSchema schemaWithViews(String name, java.util.Set<String> viewNames, String... tableNames) {
         return RoleDslFixture.schema(
                 name,
@@ -88,39 +69,18 @@ public final class NavigationModels {
                         .toArray(cherry.mastersmith.dsl.domain.DslTable[]::new));
     }
 
-    /**
-     * テーブルを指す項目を作る（アイコンは無し）。
-     *
-     * @param label 表示名（日本語。英語は「-en」を付けた値）
-     * @param schema スキーマの名前
-     * @param table テーブルの名前
-     * @param children 子
-     * @return 項目
-     */
+    /** テーブルを指す項目を作る（アイコンは無し）。 */
     public static DslMenuItem tableItem(String label, String schema, String table, DslMenuItem... children) {
         return new DslMenuItem(
                 new DisplayName(label, label + "-en"), null, new TableRef(schema, table), List.of(children));
     }
 
-    /**
-     * まとまり（テーブルを持たない項目）を作る。
-     *
-     * @param label 表示名（日本語。英語は「-en」を付けた値）
-     * @param children 子（1つ以上）
-     * @return 項目
-     */
+    /** まとまり（テーブルを持たない項目）を作る。 */
     public static DslMenuItem group(String label, DslMenuItem... children) {
         return new DslMenuItem(new DisplayName(label, label + "-en"), "home", null, List.of(children));
     }
 
-    /**
-     * 同じテーブルの組を順に回して指す、最上位だけのメニューを作る。
-     *
-     * @param count 項目の数
-     * @param schema スキーマの名前
-     * @param tables テーブルの名前（順に回す）
-     * @return 最上位のメニュー
-     */
+    /** 同じテーブルの組を順に回して指す、最上位だけのメニューを作る。 */
     public static List<DslMenuItem> flatMenus(int count, String schema, String... tables) {
         List<DslMenuItem> menus = new ArrayList<>();
         for (int i = 0; i < count; i++) {

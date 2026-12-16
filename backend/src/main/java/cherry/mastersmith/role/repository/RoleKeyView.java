@@ -17,13 +17,7 @@ package cherry.mastersmith.role.repository;
 
 import java.util.Objects;
 
-/**
- * ロールの ID・名前・名前の鍵の読み取りの形（権限の YAML の照らし合わせ。BR9.6）。
- *
- * @param roleId ロールの ID
- * @param name 名前
- * @param nameKey 名前の鍵
- */
+/** ロールの ID・名前・名前の鍵の読み取りの形（権限の YAML の照らし合わせ。BR9.6）。 */
 public record RoleKeyView(long roleId, String name, String nameKey) {
 
     /** 値が null でないことを確かめる。 */

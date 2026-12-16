@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 適用の確かめのテスト（Intent 261004-role-menu の U6 の D25・D8、AC3.1.3・AC3.1.10）。alertdialog・文言の数・はじめの
+// 適用の確かめのテスト。alertdialog・文言の数・はじめの
 // フォーカスは「やめる」・送信中は閉じず2回目を送らない・待ちの案内を確かめる。やめると送らないことと適用の押下は、画面の
 // テスト（RoleTransferPage.test.tsx）に任せた（3巡目 層の重なりで、ここから消した）。
 import { screen, waitFor } from '@testing-library/react'

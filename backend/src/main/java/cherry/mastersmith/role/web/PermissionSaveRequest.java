@@ -19,9 +19,6 @@ import java.util.List;
 
 /**
  * 権限の保存の要求の本文（契約 C7 の {@code PUT .../permissions}、BR4.4）。{@code scope} の中の、{@code entries} に載せた対象だけを置き換える。
- * ほかの項目は型に無いため読まれない（NFR1.4）。
- *
- * @param scope 範囲（スキーマかテーブル）
- * @param entries 対象ごとの値
+ * ほかの項目は型に無いため読まれない。
  */
 public record PermissionSaveRequest(PermissionTargetRequest scope, List<PermissionEntryRequest> entries) {}

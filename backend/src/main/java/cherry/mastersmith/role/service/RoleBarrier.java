@@ -30,35 +30,15 @@ import cherry.mastersmith.role.domain.RoleOperation;
  */
 public interface RoleBarrier {
 
-    /**
-     * ロールの行の排他の直前に呼ばれる（排他を取る操作すべて）。
-     *
-     * @param operation 操作の区分
-     * @param roleId ロールの ID
-     */
+    /** ロールの行の排他の直前に呼ばれる（排他を取る操作すべて）。 */
     void beforeLock(RoleOperation operation, long roleId);
 
-    /**
-     * ロールの行の排他を取った直後に呼ばれる（同上）。
-     *
-     * @param operation 操作の区分
-     * @param roleId ロールの ID
-     */
+    /** ロールの行の排他を取った直後に呼ばれる（同上）。 */
     void afterLock(RoleOperation operation, long roleId);
 
-    /**
-     * 業務の判定（重なり・割り当ての有無）の後、書き込みの前に呼ばれる（作成・名前の変更・割り当て・作業ロールの切り替え）。
-     *
-     * @param operation 操作の区分
-     * @param key 鍵
-     */
+    /** 業務の判定（重なり・割り当ての有無）の後、書き込みの前に呼ばれる（作成・名前の変更・割り当て・作業ロールの切り替え）。 */
     void afterCheck(RoleOperation operation, String key);
 
-    /**
-     * 書き込みと flush の後、確定の前に呼ばれる（割り当ての外しを除く変える操作。作業ロールの切り替えは保存を書いたときだけ）。
-     *
-     * @param operation 操作の区分
-     * @param key 鍵
-     */
+    /** 書き込みと flush の後、確定の前に呼ばれる（割り当ての外しを除く変える操作。作業ロールの切り替えは保存を書いたときだけ）。 */
     void afterWrite(RoleOperation operation, String key);
 }

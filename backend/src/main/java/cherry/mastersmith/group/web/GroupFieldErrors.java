@@ -37,9 +37,6 @@ final class GroupFieldErrors {
     /**
      * 名前の誤りの業務エラーを作る。理由は既存の入力の誤りの理由に写す（空 → {@code REQUIRED}、長すぎ → {@code TOO_LONG}、使えない
      * 文字 → {@code INVALID_CHARACTER}）。
-     *
-     * @param reason 名前の誤りの理由
-     * @return 業務エラー
      */
     static BusinessException name(GroupNameValidation.Reason reason) {
         FieldErrorReason fieldReason = switch (reason) {
@@ -50,12 +47,7 @@ final class GroupFieldErrors {
         return FieldErrors.validationFailed(NAME, fieldReason);
     }
 
-    /**
-     * 項目が無いときの業務エラーを作る。
-     *
-     * @param field 項目の名前
-     * @return 業務エラー
-     */
+    /** 項目が無いときの業務エラーを作る。 */
     static BusinessException required(String field) {
         return FieldErrors.validationFailed(field, FieldErrorReason.REQUIRED);
     }

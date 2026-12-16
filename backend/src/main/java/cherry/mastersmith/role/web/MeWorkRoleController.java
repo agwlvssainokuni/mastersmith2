@@ -57,34 +57,19 @@ public class MeWorkRoleController {
 
     private final RequestContextResolver context;
 
-    /**
-     * 作る。
-     *
-     * @param service 作業ロールの業務処理
-     * @param context 要求の文脈の読み取り
-     */
+    /** 作る。 */
     public MeWorkRoleController(WorkRoleService service, RequestContextResolver context) {
         this.service = service;
         this.context = context;
     }
 
-    /**
-     * 自分のロールと今の作業ロールを読む（BR7.1〜BR7.3）。
-     *
-     * @return ロールと作業ロール
-     */
+    /** 自分のロールと今の作業ロールを読む（BR7.1〜BR7.3）。 */
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public WorkRoleResponse read() {
         return WorkRoleResponse.from(service.read(context.currentUserId()));
     }
 
-    /**
-     * 作業ロールを切り替える（BR7.5〜BR7.8）。
-     *
-     * @param body 選ぶロールの ID
-     * @param request 要求
-     * @return 204
-     */
+    /** 作業ロールを切り替える（BR7.5〜BR7.8）。 */
     @PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> switchTo(@RequestBody WorkRoleRequest body, HttpServletRequest request) {
         if (body.roleId() == null) {

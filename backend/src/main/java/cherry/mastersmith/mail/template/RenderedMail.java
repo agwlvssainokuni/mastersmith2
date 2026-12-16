@@ -15,12 +15,5 @@
  */
 package cherry.mastersmith.mail.template;
 
-/**
- * 描いた結果（entities.md の RenderedMail）。送信のために U1 の中だけで作り、呼び出し元には返さない。
- *
- * @param templateId テンプレートの識別
- * @param language 言語（本文の html 要素の lang 属性とも一致する）
- * @param subject 件名（本文の title 要素の文面から作る。空でなく改行を含まない）
- * @param htmlBody 描いた HTML の本文
- */
+/** 描いた結果（entities.md の RenderedMail）。送信のために U1 の中だけで作り、呼び出し元には返さない。 */
 public record RenderedMail(String templateId, String language, String subject, String htmlBody) {}

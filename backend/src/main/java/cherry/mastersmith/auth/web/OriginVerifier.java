@@ -25,7 +25,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 
 /**
- * 更新とログアウトの前の Origin の確認（NFR5.4）。要求の {@code Origin} を、U1 のエラー応答のベースURLと同じ決め方の自分の
+ * 更新とログアウトの前の Origin の確認。要求の {@code Origin} を、U1 のエラー応答のベースURLと同じ決め方の自分の
  * 配信元と比べ、無い・一致しないなら 403 / {@code ORIGIN_NOT_ALLOWED}。WARN には {@code originPresent} だけを出す（Cookie の
  * 値は出さない）。
  */
@@ -36,11 +36,7 @@ public class OriginVerifier {
 
     private final ProblemBaseUrlResolver baseUrlResolver;
 
-    /**
-     * 作る。
-     *
-     * @param baseUrlResolver 自分の配信元の決め方
-     */
+    /** 作る。 */
     public OriginVerifier(ProblemBaseUrlResolver baseUrlResolver) {
         this.baseUrlResolver = baseUrlResolver;
     }
@@ -48,7 +44,6 @@ public class OriginVerifier {
     /**
      * 要求の Origin を確かめる。
      *
-     * @param request 要求
      * @throws BusinessException 無い・一致しないとき（{@code ORIGIN_NOT_ALLOWED}）
      */
     public void verify(HttpServletRequest request) {

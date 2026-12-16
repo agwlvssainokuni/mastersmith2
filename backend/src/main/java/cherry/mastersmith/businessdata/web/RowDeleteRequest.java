@@ -21,21 +21,10 @@ import cherry.mastersmith.businessdata.domain.WriteOperation;
 import cherry.mastersmith.businessdata.domain.WriteRequest;
 import java.util.Map;
 
-/**
- * 削除の API の本文（{@code POST /api/tables/rows/delete}、Intent 261016-business-data-views の U2）。
- *
- * @param schema スキーマ名
- * @param table テーブル名
- * @param definitionId 画面が持っている定義の識別（書き込みでは必須）
- * @param key 主キーのカラムと値
- */
+/** 削除の API の本文（{@code POST /api/tables/rows/delete}、Intent 261016-business-data-views の U2）。 */
 public record RowDeleteRequest(String schema, String table, DefinitionIdBody definitionId, Map<String, String> key) {
 
-    /**
-     * 確かめる前の要求にする。
-     *
-     * @return 要求
-     */
+    /** 確かめる前の要求にする。 */
     WriteRequest toRequest() {
         return new WriteRequest(
                 new TableQuery(schema, table, DefinitionIdBody.toRequested(definitionId)),

@@ -26,7 +26,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * U4 の境界の構造の検査（BR4.1、NFR3.2、NFR3.5）。U2 の {@code AuthBoundaryArchitectureTest} と同じ置き方で、U4 の
+ * U4 の境界の構造の検査。U2 の {@code AuthBoundaryArchitectureTest} と同じ置き方で、U4 の
  * パッケージの下に置く（U1 の {@code ArchitectureTest} は変えない）。
  *
  * <p>audit の @Transactional を audit.service の外に付けない規則は、全体の {@code ArchitectureTest#transactionsOnlyInService}

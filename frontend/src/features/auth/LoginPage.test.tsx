@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ログイン画面のテスト（BR8.1、NFR8.1）。
+// ログイン画面のテスト。
 import { screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'

@@ -159,8 +159,6 @@ class RoleConcurrencyIT {
      * スレッドは、先の保存が止まった後に作った排他の直前の知らせを最初に通ったスレッド（先の保存も排他の直前を通るため、知らせは先の保存が
      * 止まった後に作る）。知らせが保証するのは、後の保存が排他の直前の点を通ったことまでで、排他を待っていることまでは保証しない
      * （このテストは監査の書き込みの順と中身の確かめで、排他の待ちが働いたことの確かめではない）。
-     *
-     * @param order 監査の書き込みの順
      */
     private void sameRoleSavedTwice(AuditOrder order) throws Exception {
         long roleId = fixtures.role(RoleFixtures.uniqueName("同時の保存"));
@@ -241,12 +239,7 @@ class RoleConcurrencyIT {
         return response.statusCode() == 409 ? HttpTestClient.json(response).get("code") : null;
     }
 
-    /**
-     * 監査の1行（ID と detail だけ）。
-     *
-     * @param id 監査の行の ID
-     * @param detail 前と後の権限の値
-     */
+    /** 監査の1行（ID と detail だけ）。 */
     private record AuditRow(long id, String detail) {
 
         boolean changes(String beforeMain, String afterMain) {

@@ -40,12 +40,7 @@ public class SingleLineMessageJsonProvider extends MessageJsonProvider {
         JsonWritingUtils.writeStringField(generator, getFieldName(), toSingleLine(event.getFormattedMessage()));
     }
 
-    /**
-     * 改行の並びを記号に置き換える。
-     *
-     * @param message 元のメッセージ（null 可）
-     * @return 改行を含まないメッセージ（元が null なら null）
-     */
+    /** 改行の並びを記号に置き換える。 */
     static String toSingleLine(String message) {
         if (message == null || (message.indexOf('\n') < 0 && message.indexOf('\r') < 0)) {
             return message;

@@ -15,7 +15,7 @@
  */
 //
 // DSL の管理の API（契約 C6 の 10 本）を呼ぶ関数（frontend-components.md の 1.2、BR2.1〜BR2.5・BR2.8）。
-// すべて既存の ApiClient を通し、アクセストークンは ApiClient の中だけで扱う（NFR3.10）。
+// すべて既存の ApiClient を通し、アクセストークンは ApiClient の中だけで扱う。
 // 失敗は ApiClient の ApiError（kind・status・code、本文が Problem Details なら problem）として投げる。
 import { apiDownload, apiRequest } from '../../../shared/api-client/apiClient'
 import { type ApiError } from '../../../shared/api-client/apiError'
@@ -84,7 +84,7 @@ export function generatePreview(): Promise<Preview> {
 }
 
 /**
- * DSL を投入する（POST /preview?source=...）。本文は `application/yaml` の文字列で送る（BR2.2）。
+ * DSL を投入する（POST /preview?source=...）。本文は `application/yaml` の文字列で送る。
  * 文字列の本文は UTF-8 で送られ、長さ（Content-Length）が付く。
  */
 export function submitPreview(text: string, source: SubmitSource): Promise<Preview> {
@@ -119,7 +119,7 @@ export function restoreRevision(revisionId: string): Promise<Preview> {
 
 /**
  * `Content-Disposition` からファイル名を取る（`filename*` を優先し、次に `filename`）。
- * 読めなければ {@link DEFAULT_DOWNLOAD_FILE_NAME}。画面でファイル名を組み立てない（BR2.4）。
+ * 読めなければ {@link DEFAULT_DOWNLOAD_FILE_NAME}。画面でファイル名を組み立てない。
  */
 export function fileNameFromContentDisposition(header: string | null): string {
   if (!header) {
@@ -173,7 +173,7 @@ function isErrorItem(value: unknown): value is DslErrorItem {
 }
 
 /**
- * 失敗から誤りの一覧を取り出す（BR2.8）。422 の本文に `total`（1以上の整数）と `errors`（誤りの配列）が
+ * 失敗から誤りの一覧を取り出す。422 の本文に `total`（1以上の整数）と `errors`（誤りの配列）が
  * あるときだけ返し、形が合わなければ undefined（画面は件数の分からない誤りとして一般の文言を出す）。
  */
 export function readErrorReport(error: unknown): DslErrorReport | undefined {

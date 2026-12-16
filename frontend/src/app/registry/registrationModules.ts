@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// 各機能の登録用ファイル（決まった場所・名前: src/features/<featureId>/registration.ts）をすべて読み込む（BR7.1）。
+// 各機能の登録用ファイル（決まった場所・名前: src/features/<featureId>/registration.ts）をすべて読み込む。
 // 登録用ファイルは画面の起動に必要なため最初に読み込む（performance-design 4章）。登録が指す画面の部品は、
 // 各機能が遅延読み込み（React.lazy）にしてよい。
 export const registrationModules: Readonly<Record<string, unknown>> = import.meta.glob(

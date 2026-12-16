@@ -21,12 +21,7 @@ import java.util.Objects;
 /**
  * スキーマ1つ（書式の版 2、契約 C3 の {@code DslSchema}、U2 dsl-v2 の entities.md の DslSchemaV2）。権限の対象の最上位の階層。
  *
- * <p>契約 C3 の {@code displayName: string} との差: 表示名はテーブル・カラムと同じ ja・en の {@link DisplayName} にした
- * （functional-spec.md の 9節）。
- *
- * @param name スキーマ名（1文字以上）
- * @param label 表示名
- * @param tables テーブル（キーは物理名で、このスキーマの中で一意。DSL の順を保つ。0 件を許す）
+ * <p>契約 C3 の {@code displayName: string} との差: 表示名はテーブル・カラムと同じ ja・en の {@link DisplayName} にした。
  */
 public record DslSchema(String name, DisplayName label, Map<String, DslTable> tables) {
 

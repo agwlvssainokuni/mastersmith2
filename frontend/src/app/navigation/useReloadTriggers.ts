@@ -18,7 +18,7 @@
 // - (a) ログイン状態の知らせ（ログイン・トークンの更新・ログアウト。LoginStateGate が知らせのたびに新しい値を渡す）、
 //   (d) 画面の道（pathname と問い合わせの引数）の変化、と呼ぶ側が渡すほかのきっかけ（extra。作業ロールの切り替えの回数
 //   など）を1つの効果にまとめる。同じ描画の中で重なったきっかけは効果の1回の実行になる（読み直しは1回）。
-// - 未ログインのときと、ログアウトの画面（`/logout`）の道では呼ばない（security-design.md 5.2）。
+// - 未ログインのときと、ログアウトの画面（`/logout`）の道では呼ばない。
 import { useEffect, useEffectEvent } from 'react'
 import { useLocation } from 'react-router'
 import { useLoginState } from '../login-state/LoginStateGate'
@@ -26,12 +26,7 @@ import { useLoginState } from '../login-state/LoginStateGate'
 /** ログアウトの画面の道（読み直さない） */
 export const LOGOUT_PATH = '/logout'
 
-/**
- * 読み直しのきっかけごとに onTrigger を1回呼ぶ。
- *
- * @param onTrigger 読み直す関数（最新のものを呼ぶ）
- * @param extra ほかのきっかけ（値が変わったら呼ぶ）
- */
+/** 読み直しのきっかけごとに onTrigger を1回呼ぶ。 */
 export function useReloadTriggers(onTrigger: () => void, extra?: unknown): void {
   const loginState = useLoginState()
   const { pathname, search } = useLocation()

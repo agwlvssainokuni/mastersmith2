@@ -18,21 +18,10 @@ package cherry.mastersmith.auth.web;
 import cherry.mastersmith.auth.service.IssuedTokens;
 import java.time.Instant;
 
-/**
- * ログインと更新の応答。リフレッシュトークンは本文に入れず、Cookie で渡す（計画の C2）。
- *
- * @param accessToken アクセストークン
- * @param expiresAt アクセストークンの有効期限
- * @param user ログイン中の利用者
- */
+/** ログインと更新の応答。リフレッシュトークンは本文に入れず、Cookie で渡す（計画の C2）。 */
 public record TokenResponse(String accessToken, Instant expiresAt, CurrentUserResponse user) {
 
-    /**
-     * 発行したトークンから応答を作る。
-     *
-     * @param tokens 発行したトークン
-     * @return 応答
-     */
+    /** 発行したトークンから応答を作る。 */
     public static TokenResponse from(IssuedTokens tokens) {
         return new TokenResponse(
                 tokens.accessToken().value().value(),

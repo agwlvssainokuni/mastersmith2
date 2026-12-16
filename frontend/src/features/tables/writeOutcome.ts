@@ -65,11 +65,7 @@ const SUCCESS_STATUS: Readonly<Record<WriteOperation, number>> = {
   delete: 200,
 }
 
-/**
- * 失敗（API の呼び出しが投げた値）を分ける。
- *
- * @param error API の呼び出しの失敗（ApiError か、それ以外の値）
- */
+/** 失敗（API の呼び出しが投げた値）を分ける。 */
 export function classifyWriteFailure(error: unknown): WriteOutcome {
   const problem = parseBusinessProblem(error)
   if (problem === undefined || problem.code === undefined) {
@@ -102,12 +98,7 @@ function isJsonContentType(contentType: string | null): boolean {
   return mediaType === 'application/json' || /^application\/[a-z0-9.+-]+\+json$/.test(mediaType)
 }
 
-/**
- * 成功の状態コード（2xx）の応答を分ける。
- *
- * @param operation 書き込みの操作
- * @param response 応答の状態コード・種類・本文
- */
+/** 成功の状態コード（2xx）の応答を分ける。 */
 export function classifyWriteSuccess(
   operation: WriteOperation,
   response: WriteSuccessResponse,

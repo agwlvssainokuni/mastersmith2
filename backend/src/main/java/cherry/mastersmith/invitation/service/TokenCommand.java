@@ -15,9 +15,5 @@
  */
 package cherry.mastersmith.invitation.service;
 
-/**
- * リンクの確かめの入力（契約 C6 の TokenRequest。値は形の確かめの前のまま）。
- *
- * @param token 招待のトークン
- */
+/** リンクの確かめの入力（契約 C6 の TokenRequest。値は形の確かめの前のまま）。 */
 public record TokenCommand(String token) {}

@@ -62,8 +62,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * 対象DB を使う DSL の管理の API の結合テスト（PostgreSQL のコンテナ。US1.1 は最初の1種類の DB で確かめる決まり）。
  *
  * <p>生成（201）と照合の警告、応答・ダウンロード・監査・ログに接続先が出ないこと、照合と適用で対象DB が変わらないこと、応答しない
- * 対象DB での生成の 503 と照合の警告（決定 B）、対象DB が使えなくてもほかの操作が使えること（NFR7.8）、履歴から戻したプレビューの
- * 照合の警告（AC5.1.5）を確かめる。
+ * 対象DB での生成の 503 と照合の警告（決定 B）、対象DB が使えなくてもほかの操作が使えること、履歴から戻したプレビューの
+ * 照合の警告を確かめる。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)

@@ -20,7 +20,7 @@ import org.springframework.format.FormatterRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * 利用者の管理の画面入出力の設定（Intent 260930-user-admin の U3、BR1.3）。要求の q を伏せ字の型で受けるための型の変換を登録する
+ * 利用者の管理の画面入出力の設定。要求の q を伏せ字の型で受けるための型の変換を登録する
  * （既存の {@code DslWebConfig} と同じく、Web MVC の設定のクラスに置く）。
  */
 @Configuration(proxyBeanMethods = false)

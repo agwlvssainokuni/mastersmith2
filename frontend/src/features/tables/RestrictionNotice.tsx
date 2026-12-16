@@ -24,11 +24,7 @@ import { Alert } from 'make-you-chic-ui'
 import { useTranslation } from 'react-i18next'
 import type { RestrictionReason, TableDefinition } from './businessDataTypes'
 
-/**
- * 書き込みの設定があれば書き込みの操作が許されるはずの人か（N-5 の近い判定）。
- *
- * @param definition テーブルの定義
- */
+/** 書き込みの設定があれば書き込みの操作が許されるはずの人か（N-5 の近い判定）。 */
 export function canWriteWhenConfigured(
   definition: Pick<TableDefinition, 'view' | 'detailColumns'>,
 ): boolean {

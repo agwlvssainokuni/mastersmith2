@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ファイルの保存のテスト（NFR3.10）。一時的な URL を作り、保存の後すぐに捨てることを確かめる。
+// ファイルの保存のテスト。一時的な URL を作り、保存の後すぐに捨てることを確かめる。
 import { describe, expect, it, vi } from 'vitest'
 import { saveFile } from './saveFile'
 describe('saveFile', () => {

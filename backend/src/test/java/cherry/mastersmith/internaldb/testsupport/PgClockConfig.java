@@ -31,11 +31,7 @@ public class PgClockConfig {
     /** 時計の始まりの時点（H2 の参照のテストと同じ値）。 */
     public static final Instant START = Instant.parse("2026-09-22T00:00:00Z");
 
-    /**
-     * 進められる時計。
-     *
-     * @return 時計
-     */
+    /** 進められる時計。 */
     @Bean
     @Primary
     public MutableClock mutableClock() {

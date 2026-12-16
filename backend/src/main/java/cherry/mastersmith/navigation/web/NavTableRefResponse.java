@@ -17,20 +17,10 @@ package cherry.mastersmith.navigation.web;
 
 import cherry.mastersmith.navigation.domain.NavTableRef;
 
-/**
- * 項目が指すテーブルの組の応答（{@code entities.md} の ENT-003）。名前はエンコードせずに返す。
- *
- * @param schemaName スキーマの名前
- * @param tableName テーブルの名前
- */
+/** 項目が指すテーブルの組の応答（{@code entities.md} の ENT-003）。名前はエンコードせずに返す。 */
 public record NavTableRefResponse(String schemaName, String tableName) {
 
-    /**
-     * テーブルの組から作る。
-     *
-     * @param ref テーブルの組（null なら null を返す）
-     * @return 応答（無ければ null）
-     */
+    /** テーブルの組から作る。 */
     public static NavTableRefResponse from(NavTableRef ref) {
         return ref == null ? null : new NavTableRefResponse(ref.schemaName(), ref.tableName());
     }

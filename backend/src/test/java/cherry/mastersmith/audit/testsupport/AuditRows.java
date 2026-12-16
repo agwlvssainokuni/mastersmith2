@@ -43,34 +43,12 @@ public final class AuditRows {
 
     private final JdbcTemplate jdbc;
 
-    /**
-     * 作る。
-     *
-     * @param jdbc 内部DBへの問い合わせ
-     */
+    /** 作る。 */
     public AuditRows(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
-    /**
-     * 監査イベントの表の1行。
-     *
-     * @param auditEventId 監査イベントの ID
-     * @param occurredAt 発生の日時
-     * @param eventType 種類
-     * @param result 結果
-     * @param enteredEmail 入力されたメールアドレス
-     * @param failureReason 失敗の理由
-     * @param sourceIp 接続元IP
-     * @param userAgent User-Agent
-     * @param requestPath 要求のパス
-     * @param traceId トレースID
-     * @param actorUserId 操作した人の利用者 ID
-     * @param targetUserId 対象の利用者 ID
-     * @param targetRoleId 対象のロールの ID
-     * @param targetGroupId 対象のグループの ID
-     * @param detail 決めた型から作った JSON の文字列
-     */
+    /** 監査イベントの表の1行。 */
     public record AuditRow(
             long auditEventId,
             Instant occurredAt,
@@ -88,30 +66,18 @@ public final class AuditRows {
             Long targetGroupId,
             String detail) {}
 
-    /**
-     * 行の数を返す。
-     *
-     * @return 行の数
-     */
+    /** 行の数を返す。 */
     public int count() {
         Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM audit_events", Integer.class);
         return count == null ? 0 : count;
     }
 
-    /**
-     * 発生の日時、同じ日時なら ID の順に、すべての行を返す。
-     *
-     * @return 行の一覧
-     */
+    /** 発生の日時、同じ日時なら ID の順に、すべての行を返す。 */
     public List<AuditRow> all() {
         return jdbc.query(SELECT + " ORDER BY occurred_at, audit_event_id", MAPPER);
     }
 
-    /**
-     * 最後に追記された行（ID が最大の行）を返す。
-     *
-     * @return 最後の行
-     */
+    /** 最後に追記された行（ID が最大の行）を返す。 */
     public AuditRow last() {
         List<AuditRow> rows = jdbc.query(SELECT + " ORDER BY audit_event_id DESC FETCH FIRST 1 ROWS ONLY", MAPPER);
         if (rows.isEmpty()) {

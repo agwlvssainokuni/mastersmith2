@@ -20,25 +20,10 @@ import cherry.mastersmith.role.domain.EffectiveNode;
 import cherry.mastersmith.role.service.MyPermissionTree;
 import java.util.List;
 
-/**
- * 自分の権限の木の1階層の応答（契約 C8 の MyPermissionNodes、FS の 2.11）。
- *
- * @param workRole 有効な作業ロール（無ければ null）
- * @param items 節（DSL の順。DSL が無ければ空）
- */
+/** 自分の権限の木の1階層の応答（契約 C8 の MyPermissionNodes、FS の 2.11）。 */
 public record MyPermissionNodesResponse(RoleRefResponse workRole, List<Item> items) {
 
-    /**
-     * 節1つ分。
-     *
-     * @param schemaName スキーマの名前
-     * @param tableName テーブルの名前（スキーマの節は null）
-     * @param columnName カラムの名前（スキーマ・テーブルの節は null）
-     * @param displayName 表示名（要求の言語で選んだ DSL の表示名）
-     * @param effective 実効の値
-     * @param inMenu 業務のメニューに出るか（テーブルの節だけ）
-     * @param hasChildren 下の階層に DSL の節があるか
-     */
+    /** 節1つ分。 */
     public record Item(
             String schemaName,
             String tableName,

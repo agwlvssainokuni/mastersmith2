@@ -18,14 +18,7 @@ package cherry.mastersmith.role.repository;
 import java.time.Instant;
 import java.util.Objects;
 
-/**
- * ロール1件の射影（契約 C7 の Role。BR3.7）。
- *
- * @param roleId ロールの ID
- * @param name 名前
- * @param createdAt 作成の日時
- * @param updatedAt 更新の日時
- */
+/** ロール1件の射影（契約 C7 の Role。BR3.7）。 */
 public record RoleView(long roleId, String name, Instant createdAt, Instant updatedAt) {
 
     /** 値が null でないことを確かめる。 */

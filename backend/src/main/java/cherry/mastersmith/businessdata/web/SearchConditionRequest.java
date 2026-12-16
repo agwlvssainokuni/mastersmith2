@@ -18,22 +18,10 @@ package cherry.mastersmith.businessdata.web;
 import cherry.mastersmith.businessdata.domain.RawCondition;
 import java.util.List;
 
-/**
- * 一覧と検索の本文の条件1つ（契約 C2 の {@code conditions[]}）。
- *
- * @param column カラムの名前
- * @param value EQUALS・CONTAINS の値
- * @param from RANGE の下限
- * @param to RANGE の上限
- * @param values CHOICE の値
- */
+/** 一覧と検索の本文の条件1つ（契約 C2 の {@code conditions[]}）。 */
 public record SearchConditionRequest(String column, String value, String from, String to, List<String> values) {
 
-    /**
-     * 確かめる前の条件にする。
-     *
-     * @return 条件
-     */
+    /** 確かめる前の条件にする。 */
     RawCondition toRaw() {
         return new RawCondition(column, value, from, to, values);
     }

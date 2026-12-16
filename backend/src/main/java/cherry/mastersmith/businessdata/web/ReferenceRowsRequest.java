@@ -25,15 +25,8 @@ import java.util.Optional;
 
 /**
  * 参照先の検索とラベルの1件読みの API の本文（{@code POST /api/tables/reference/rows}、Intent 261029-reference-lookup-cleanup の U1、
- * 契約 C2 の {@code ReferenceRowsRequest}）。参照先の名前は受け取らず、参照元の名前だけを受ける（BR2.1）。ページの番号は整数でない値も
- * 見分けられるよう数のまま受ける。本文の知らない項目は読み取りで捨てる（BR1.4）。
- *
- * @param schema 参照元のスキーマ
- * @param table 参照元のテーブル
- * @param column 参照元のカラム
- * @param conditions 検索の条件（検索のとき）
- * @param page ページの番号（検索のとき。1 から）
- * @param value ラベルを引く値（ラベルの1件読みのとき）
+ * 契約 C2 の {@code ReferenceRowsRequest}）。参照先の名前は受け取らず、参照元の名前だけを受ける。ページの番号は整数でない値も
+ * 見分けられるよう数のまま受ける。本文の知らない項目は読み取りで捨てる。
  */
 public record ReferenceRowsRequest(
         String schema,
@@ -43,11 +36,7 @@ public record ReferenceRowsRequest(
         BigDecimal page,
         String value) {
 
-    /**
-     * 本文の形を確かめて要求にする（BR1.4。DSL を見ない）。
-     *
-     * @return 形の正しい要求（誤りなら空）
-     */
+    /** 本文の形を確かめて要求にする（BR1.4。DSL を見ない）。 */
     Optional<ReferenceRowsQuery> toQuery() {
         List<RawCondition> raw = null;
         if (conditions != null) {

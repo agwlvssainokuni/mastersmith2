@@ -42,83 +42,37 @@ public final class AuthTestTokens {
 
     private final byte[] key;
 
-    /**
-     * 署名鍵を指定して作る。
-     *
-     * @param base64Key 署名鍵（Base64）
-     */
+    /** 署名鍵を指定して作る。 */
     public AuthTestTokens(String base64Key) {
         this.key = Base64.getDecoder().decode(base64Key);
     }
 
-    /**
-     * 利用者ID・発行時刻・有効期限を載せた HS256 のトークンを作る。
-     *
-     * @param userId 利用者ID
-     * @param issuedAt 発行時刻
-     * @param expiresAt 有効期限
-     * @return トークン
-     */
+    /** 利用者ID・発行時刻・有効期限を載せた HS256 のトークンを作る。 */
     public String hs256(long userId, Instant issuedAt, Instant expiresAt) {
         return mac(JWSAlgorithm.HS256, key, claims(userId, issuedAt, expiresAt));
     }
 
-    /**
-     * 別の鍵で署名した HS256 のトークンを作る。
-     *
-     * @param userId 利用者ID
-     * @param issuedAt 発行時刻
-     * @param expiresAt 有効期限
-     * @return トークン
-     */
+    /** 別の鍵で署名した HS256 のトークンを作る。 */
     public String hs256WithOtherKey(long userId, Instant issuedAt, Instant expiresAt) {
         return mac(JWSAlgorithm.HS256, randomBytes(32), claims(userId, issuedAt, expiresAt));
     }
 
-    /**
-     * 署名の最後の1文字を変えたトークンを作る。
-     *
-     * @param userId 利用者ID
-     * @param issuedAt 発行時刻
-     * @param expiresAt 有効期限
-     * @return トークン
-     */
+    /** 署名の最後の1文字を変えたトークンを作る。 */
     public String tamperedSignature(long userId, Instant issuedAt, Instant expiresAt) {
         return tamper(hs256(userId, issuedAt, expiresAt));
     }
 
-    /**
-     * 署名の無い（方式が none の）トークンを作る。
-     *
-     * @param userId 利用者ID
-     * @param issuedAt 発行時刻
-     * @param expiresAt 有効期限
-     * @return トークン
-     */
+    /** 署名の無い（方式が none の）トークンを作る。 */
     public static String algNone(long userId, Instant issuedAt, Instant expiresAt) {
         return new PlainJWT(claims(userId, issuedAt, expiresAt)).serialize();
     }
 
-    /**
-     * 別の方式（HS512、別の 64 バイトの鍵）で署名したトークンを作る。
-     *
-     * @param userId 利用者ID
-     * @param issuedAt 発行時刻
-     * @param expiresAt 有効期限
-     * @return トークン
-     */
+    /** 別の方式（HS512、別の 64 バイトの鍵）で署名したトークンを作る。 */
     public static String hs512(long userId, Instant issuedAt, Instant expiresAt) {
         return mac(JWSAlgorithm.HS512, randomBytes(64), claims(userId, issuedAt, expiresAt));
     }
 
-    /**
-     * 公開鍵の方式（RS256、テストの中で作った鍵）で署名したトークンを作る。
-     *
-     * @param userId 利用者ID
-     * @param issuedAt 発行時刻
-     * @param expiresAt 有効期限
-     * @return トークン
-     */
+    /** 公開鍵の方式（RS256、テストの中で作った鍵）で署名したトークンを作る。 */
     public static String rs256(long userId, Instant issuedAt, Instant expiresAt) {
         try {
             KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
@@ -138,9 +92,6 @@ public final class AuthTestTokens {
      * <p>署名の最後の1文字は詰め物のビットを含むため、書き換えても復号すると同じ値になることがある
      * （例: {@code A} と {@code B}）。その場合は改ざんにならず、テストが不安定になる。最初の1文字は
      * 詰め物を含まないため、必ず署名の値が変わる。
-     *
-     * @param token トークン
-     * @return 改ざんしたトークン
      */
     public static String tamper(String token) {
         int signatureStart = token.lastIndexOf('.') + 1;

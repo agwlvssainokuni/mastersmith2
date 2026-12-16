@@ -36,7 +36,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 他テーブル参照の結合テストの参照先・参照元の表と DSL（Intent 261029-reference-lookup-cleanup の U1、unit-test-instructions.md）。表は
+ * 他テーブル参照の結合テストの参照先・参照元の表と DSL。表は
  * {@link BusinessDataSampleSchema} がクラスごとに作る一意の名前のスキーマ（MySQL・MariaDB はデータベース）に作り、スキーマごと消える。
  * 値はすべて架空。DB の種類ごとの型と値の書き方の差を、この1か所にまとめる。
  *
@@ -104,11 +104,7 @@ public final class ReferenceTables {
 
     private final BusinessDataSampleSchema sample;
 
-    /**
-     * 作る。
-     *
-     * @param sample 見本のスキーマ（起動済み）
-     */
+    /** 作る。 */
     public ReferenceTables(BusinessDataSampleSchema sample) {
         this.sample = sample;
     }
@@ -277,11 +273,7 @@ public final class ReferenceTables {
         return column(name).form(FormPart.SELECT).options(options).build();
     }
 
-    /**
-     * 参照先・参照元の DSL のテーブルを返す（見本のスキーマの {@code model(...)} に足す）。
-     *
-     * @return テーブル
-     */
+    /** 参照先・参照元の DSL のテーブルを返す（見本のスキーマの {@code model(...)} に足す）。 */
     public DslTable[] tables() {
         String bigint = postgres() ? "int8" : "bigint";
         String decimal = postgres() ? "numeric" : "decimal";
@@ -393,11 +385,7 @@ public final class ReferenceTables {
         return table(name, false, List.of("id"), columns.toArray(DslColumn[]::new));
     }
 
-    /**
-     * スキーマを FULL（補助権限 CREATE・DELETE あり）にし、{@code secret} だけを NONE にした設定を返す。
-     *
-     * @return 設定
-     */
+    /** スキーマを FULL（補助権限 CREATE・DELETE あり）にし、{@code secret} だけを NONE にした設定を返す。 */
     public Map<PermissionTarget, PermissionValues> settings() {
         Map<PermissionTarget, PermissionValues> settings = new LinkedHashMap<>();
         settings.put(PermissionTarget.schema(sample.schema()), new PermissionValues(MainPermission.FULL, true, true));
@@ -428,8 +416,6 @@ public final class ReferenceTables {
      * 小さな参照先・参照元の DSL のテーブルを返す。参照元 {@link #SRC_API} のカラム: {@code pick}（LOOKUP。検索は {@code s}・{@code n}
      * の完全一致、一覧は {@code l}・{@code x}）、{@code ref}（REFERENCE）、{@code pickbin}（値がバイナリ）、{@code pickpw}（値が
      * password）、{@code refnum}（値が整数の REFERENCE）、{@code memo}（参照でない）。
-     *
-     * @return テーブル
      */
     public DslTable[] apiTables() {
         String binary = postgres() ? "bytea" : "longblob";
@@ -479,12 +465,7 @@ public final class ReferenceTables {
         };
     }
 
-    /**
-     * スキーマを FULL（補助権限 CREATE・DELETE あり）にし、与えた上書きを足した設定を返す。
-     *
-     * @param overrides 上書き（無ければ空）
-     * @return 設定
-     */
+    /** スキーマを FULL（補助権限 CREATE・DELETE あり）にし、与えた上書きを足した設定を返す。 */
     public Map<PermissionTarget, PermissionValues> apiSettings(Map<PermissionTarget, PermissionValues> overrides) {
         Map<PermissionTarget, PermissionValues> settings = new LinkedHashMap<>();
         settings.put(PermissionTarget.schema(sample.schema()), new PermissionValues(MainPermission.FULL, true, true));
@@ -647,11 +628,7 @@ public final class ReferenceTables {
                 List.of(new LookupListItem("l", 1)));
     }
 
-    /**
-     * 書き込みの組の DSL のテーブルを返す（見本のスキーマの {@code model(...)} に足す）。
-     *
-     * @return テーブル
-     */
+    /** 書き込みの組の DSL のテーブルを返す（見本のスキーマの {@code model(...)} に足す）。 */
     public DslTable[] writeTables() {
         String bigint = postgres() ? "int8" : "bigint";
         String decimal = postgres() ? "numeric" : "decimal";
@@ -764,12 +741,7 @@ public final class ReferenceTables {
                 column("memo").length(20).build());
     }
 
-    /**
-     * スキーマを FULL（補助権限 CREATE・DELETE あり）にし、{@link #W_HIDDEN} だけを NONE にし、与えた上書きを足した設定を返す。
-     *
-     * @param overrides 上書き（無ければ空）
-     * @return 設定
-     */
+    /** スキーマを FULL（補助権限 CREATE・DELETE あり）にし、{@link #W_HIDDEN} だけを NONE にし、与えた上書きを足した設定を返す。 */
     public Map<PermissionTarget, PermissionValues> writeSettings(Map<PermissionTarget, PermissionValues> overrides) {
         Map<PermissionTarget, PermissionValues> settings = new LinkedHashMap<>();
         settings.put(PermissionTarget.schema(sample.schema()), new PermissionValues(MainPermission.FULL, true, true));
@@ -798,11 +770,7 @@ public final class ReferenceTables {
                 "CREATE TABLE %s" + WS_MM + " (id INTEGER NOT NULL PRIMARY KEY, m VARCHAR(40) NULL)");
     }
 
-    /**
-     * 書き込みの組と、時間切れ・食い違いを起こす表の DSL のテーブルを返す（見本の {@code other} を ghost のカラムつきで置き換える）。
-     *
-     * @return テーブル
-     */
+    /** 書き込みの組と、時間切れ・食い違いを起こす表の DSL のテーブルを返す（見本の {@code other} を ghost のカラムつきで置き換える）。 */
     public DslTable[] failingTables() {
         List<DslTable> tables = new ArrayList<>(List.of(writeTables()));
         tables.add(table(

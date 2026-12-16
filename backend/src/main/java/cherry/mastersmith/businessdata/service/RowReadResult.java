@@ -22,13 +22,7 @@ import java.util.Objects;
 /** 詳細の API の結果（functional-spec.md の 3.3節）。 */
 public sealed interface RowReadResult permits RowReadResult.Found, ReadRejected {
 
-    /**
-     * 1行を返す。
-     *
-     * @param view 判定の材料
-     * @param row 行（主キーと詳細の列の値）
-     * @param definitionChanged 要求の定義の識別が今と違うなら true（BR9.1）
-     */
+    /** 1行を返す。 */
     record Found(TableAccessView view, RowRecord row, boolean definitionChanged) implements RowReadResult {
 
         /** 必須の値を確かめる。 */

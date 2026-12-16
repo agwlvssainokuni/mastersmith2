@@ -168,10 +168,6 @@ public final class ColumnValueCodec implements ColumnValueReader {
     /**
      * DB の種類と DSL のカラムから、受け渡しの型を決める（BR7.1、F3: A）。DB の種類が分からないときは、3種類のどれかで BINARY なら
      * BINARY、3種類で同じならその型、違えば OTHER にする（狭める向き）。
-     *
-     * @param product DB の種類（分からなければ空）
-     * @param column DSL のカラム
-     * @return 受け渡しの型
      */
     public static ValueType valueType(Optional<DatabaseProduct> product, DslColumn column) {
         if (product.isPresent()) {
@@ -187,13 +183,7 @@ public final class ColumnValueCodec implements ColumnValueReader {
         return types.size() == 1 ? types.iterator().next() : ValueType.OTHER;
     }
 
-    /**
-     * DB の種類と DSL のカラムから、受け渡しの型と完全一致に使えるかを決める（BR7.1・BR7.9）。
-     *
-     * @param product DB の種類（分からなければ空）
-     * @param column DSL のカラム
-     * @return 型
-     */
+    /** DB の種類と DSL のカラムから、受け渡しの型と完全一致に使えるかを決める（BR7.1・BR7.9）。 */
     public static ColumnKind kind(Optional<DatabaseProduct> product, DslColumn column) {
         ValueType type = valueType(product, column);
         return new ColumnKind(
@@ -205,11 +195,6 @@ public final class ColumnValueCodec implements ColumnValueReader {
     /**
      * 日時・時刻の型の秒の端数の桁の上限を決める（U2、NFR 設計 Q6: A、generation-notes.md の G1）。型の名前の {@code (n)} → DSL の精度 →
      * DB の種類の既定（PostgreSQL 6、MySQL・MariaDB 0）の順。DB の種類が分からないときは 0（狭める向き）。ほかの型は null。
-     *
-     * @param product DB の種類（分からなければ空）
-     * @param column DSL のカラム
-     * @param type 受け渡しの型
-     * @return 秒の端数の桁の上限（日時・時刻の型でなければ null）
      */
     static Integer fractionDigits(Optional<DatabaseProduct> product, DslColumn column, ValueType type) {
         if (type != ValueType.DATETIME
@@ -231,12 +216,7 @@ public final class ColumnValueCodec implements ColumnValueReader {
         return Math.min(Math.max(digits, 0), 9);
     }
 
-    /**
-     * 型として読んだ値を、結果の値と同じ形の文字にする（U2 の作成した主キーの応答・監査に使う）。
-     *
-     * @param value 値
-     * @return 文字（NULL は null）
-     */
+    /** 型として読んだ値を、結果の値と同じ形の文字にする（U2 の作成した主キーの応答・監査に使う）。 */
     public static String format(BoundValue value) {
         Object raw = value.value();
         if (raw == null) {
@@ -257,10 +237,10 @@ public final class ColumnValueCodec implements ColumnValueReader {
     }
 
     /**
-     * DB の種類が分かるときの受け渡しの型（BR7.1）。
+     * DB の種類が分かるときの受け渡しの型。
      *
      * <p>MySQL・MariaDB の {@code tinyint(1)} は BOOLEAN。既定の DSL の生成は型の名前に {@code DATA_TYPE}（{@code tinyint}）だけを
-     * 写し {@code (1)} を落とすため、フォーム部品が checkbox・switch の {@code tinyint} も BOOLEAN とする（generation-notes.md）。
+     * 写し {@code (1)} を落とすため、フォーム部品が checkbox・switch の {@code tinyint} も BOOLEAN とする。
      */
     static ValueType valueType(DatabaseProduct product, DslColumn column) {
         String name = column.dbType().name().strip().toLowerCase(Locale.ROOT);
@@ -352,7 +332,7 @@ public final class ColumnValueCodec implements ColumnValueReader {
     }
 
     /**
-     * 要求の文字をカラムの型として読む（BR4.7・BR6.2、NFR3.3）。読めない値・桁あふれは空。時差つきの型はオフセットが無ければ UTC、
+     * 要求の文字をカラムの型として読む。読めない値・桁あふれは空。時差つきの型はオフセットが無ければ UTC、
      * {@code Z}・{@code ±hh:mm} も受け付けて UTC にそろえる。
      */
     @Override
@@ -408,10 +388,10 @@ public final class ColumnValueCodec implements ColumnValueReader {
             return null;
         }
         BigInteger value = new BigInteger(text);
-        // PostgreSQL の int8 には符号なしが無いため、符号つきの上限を当てる（U2 の BR3.5）。MySQL・MariaDB の bigint は、DSL の型の
-        // 名前から符号なしかが分からないため、符号つきの下限と符号なしの上限の和のまま（U2 の generation-notes.md の G13）。
+        // PostgreSQL の int8 には符号なしが無いため、符号つきの上限を当てる。MySQL・MariaDB の bigint は、DSL の型の
+        // 名前から符号なしかが分からないため、符号つきの下限と符号なしの上限の和のまま。
         BigInteger max = POSTGRES_BIG_INTEGER.equals(base) ? BIG_INTEGER_SIGNED_MAX : BIG_INTEGER_MAX;
-        // 型の名前に unsigned を含むときは下限を 0 にする（FR3.1）。
+        // 型の名前に unsigned を含むときは下限を 0 にする。
         BigInteger min = isUnsigned(base) ? BigInteger.ZERO : BIG_INTEGER_MIN;
         if (value.compareTo(min) < 0 || value.compareTo(max) > 0) {
             return null;
@@ -443,7 +423,7 @@ public final class ColumnValueCodec implements ColumnValueReader {
 
     private static OffsetTime parseTimeTz(String text) {
         boolean hasOffset = text.endsWith("Z") || text.endsWith("z") || text.matches(".*[+-][0-9]{2}:[0-9]{2}$");
-        // 時差つきの文字は時差のまま保持し、時差の無い文字は UTC とみなす（BR3.13）。
+        // 時差つきの文字は時差のまま保持し、時差の無い文字は UTC とみなす。
         return hasOffset
                 ? OffsetTime.parse(text.replace('z', 'Z'))
                 : LocalTime.parse(text).atOffset(ZoneOffset.UTC);
@@ -452,10 +432,6 @@ public final class ColumnValueCodec implements ColumnValueReader {
     /**
      * 型として読んだ値を、型ごとのセッターでバインドする（BR7.8。OTHER と時差つきの日時は方言に任せる）。
      *
-     * @param statement 文
-     * @param index 位置
-     * @param value 値
-     * @param dialect 方言
      * @throws SQLException バインドの失敗
      */
     public void bind(PreparedStatement statement, int index, BoundValue value, RowDialect dialect) throws SQLException {
@@ -492,16 +468,9 @@ public final class ColumnValueCodec implements ColumnValueReader {
     }
 
     /**
-     * 結果の値を読み、文字にする（BR7.2・BR7.3・BR7.6）。STRING と OTHER は、上限の文字数（コードポイント）を超えたら先頭の上限の分
+     * 結果の値を読み、文字にする。STRING と OTHER は、上限の文字数（コードポイント）を超えたら先頭の上限の分
      * だけにして切った印を付ける。型の変換の非検査の例外は {@link CellValue.Unreadable} にする（例外を外へ出さない）。
      *
-     * @param resultSet 結果
-     * @param index 位置
-     * @param type 受け渡しの型（BINARY は呼ぶ前に外している）
-     * @param limit 文字数の上限（切らないなら {@link Integer#MAX_VALUE}）
-     * @param dialect 方言
-     * @param digits 日時・時刻の秒の端数の桁（列の桁。null なら固定しない）
-     * @return 文字にした値
      * @throws SQLException 読み取りの失敗（時間切れ・接続の失敗を含む）
      */
     public CellValue readCell(
@@ -579,7 +548,7 @@ public final class ColumnValueCodec implements ColumnValueReader {
             };
         } catch (RuntimeException e) {
             if (TemporalCells.isTemporal(type)) {
-                // 日時・時刻の型として読めない値は、そのセルだけ DB が送った文字のまま返す（BR3.10）。
+                // 日時・時刻の型として読めない値は、そのセルだけ DB が送った文字のまま返す。
                 return TemporalCells.raw(resultSet.getString(index));
             }
             return new CellValue.Unreadable(e.getClass().getName());
@@ -590,12 +559,6 @@ public final class ColumnValueCodec implements ColumnValueReader {
      * 結果の値を読み、文字にする。桁を固定しない呼び出し（{@link #readCell(ResultSet, int, ValueType, int, RowDialect, Integer)} の
      * {@code digits} が null）。
      *
-     * @param resultSet 結果
-     * @param index 位置
-     * @param type 受け渡しの型
-     * @param limit 文字数の上限
-     * @param dialect 方言
-     * @return 文字にした値
      * @throws SQLException 読み取りの失敗
      */
     public CellValue readCell(ResultSet resultSet, int index, ValueType type, int limit, RowDialect dialect)
@@ -621,21 +584,12 @@ public final class ColumnValueCodec implements ColumnValueReader {
     /**
      * MySQL・MariaDB が文字で送る日時（{@code 2026-03-08 02:30:00.123456}）を読む。区切りの空白と ISO の {@code T} の両方を受け付ける。
      * ゼロの日時・範囲の外の値は {@code DateTimeParseException}。
-     *
-     * @param text 文字
-     * @return 日時
      */
     static LocalDateTime parseLocalDateTime(String text) {
         return TemporalCells.parseLocalDateTime(text);
     }
 
-    /**
-     * 文字を上限のコードポイントで切る（BR7.6）。
-     *
-     * @param value 文字（null を許す）
-     * @param limit 上限
-     * @return 文字にした値
-     */
+    /** 文字を上限のコードポイントで切る（BR7.6）。 */
     static CellValue.Text truncate(String value, int limit) {
         if (value == null || value.length() <= limit || value.codePointCount(0, value.length()) <= limit) {
             return new CellValue.Text(value, false);

@@ -22,29 +22,8 @@ import cherry.mastersmith.role.domain.MainPermission;
 import java.util.Objects;
 
 /**
- * カラム1つの見せ方と入力の可否（契約 C1、entities.md の ColumnAccess、BR2）。主権限が NONE のカラムは作らない（BR2.1）。定義の
- * 応答のカラムの項目（契約 C2 の {@code ColumnDefinition}）の元になる（BR2.8）。
- *
- * @param column カラムの名前
- * @param displayName 表示名
- * @param main 実効の主権限（READ か FULL）
- * @param valueType 受け渡しの型（BR7.1）
- * @param dbTypeName DSL の型の名前（値を型として読むときの範囲の判定に使う）
- * @param primaryKey 主キーのカラムなら true
- * @param listVisible 一覧に出すなら true
- * @param listOrder 一覧の並び順（無ければ null）
- * @param width 一覧の幅（無ければ null）
- * @param listFormat 一覧の書式（無ければ null）
- * @param detailVisible 詳細に出すなら true
- * @param search 検索の決まり（検索の項目に出さないなら null。BR4.10）
- * @param searchDefault 検索の既定の値（DSL のまま。無ければ null。BR4.8）
- * @param searchCollapsed 検索の折りたたみの欄に置くなら true（BR4.8）
- * @param sortable 並べ替えに使えるなら true（BR5.2）
- * @param defaultSort 既定の並びの向き（無ければ null。BR5.3）
- * @param editableOnCreate 作成で入力できるなら true（BR2.4）
- * @param editableOnUpdate 更新で入力できるなら true（BR2.4）
- * @param masked フォーム部品が password なら true（値を返さない。BR7.4）
- * @param validation 入力の検証の材料（U2 が埋める。U1 は null）
+ * カラム1つの見せ方と入力の可否（契約 C1、entities.md の ColumnAccess、BR2）。主権限が NONE のカラムは作らない。定義の
+ * 応答のカラムの項目（契約 C2 の {@code ColumnDefinition}）の元になる。
  */
 public record ColumnAccess(
         String column,
@@ -80,11 +59,7 @@ public record ColumnAccess(
         }
     }
 
-    /**
-     * 値を対象DB から読むカラムか（password と BINARY は読まない。BR7.4・BR7.5）。
-     *
-     * @return 読むなら true
-     */
+    /** 値を対象DB から読むカラムか（password と BINARY は読まない。BR7.4・BR7.5）。 */
     public boolean readsValue() {
         return !masked && valueType != ValueType.BINARY;
     }

@@ -48,7 +48,7 @@ import java.util.function.Function;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 検証を通った JSON の形から、変更できないモデルを作る（BR5.2）。書式の版 2 では {@code schemas} → スキーマ → {@code tables} の木と、
+ * 検証を通った JSON の形から、変更できないモデルを作る。書式の版 2 では {@code schemas} → スキーマ → {@code tables} の木と、
  * メニューの {@code table} の組から作る（U2 dsl-v2 の BR1.2・BR1.6）。構文と意味の検証を通った形だけを受け取る前提で、形が合わない
  * ときはプログラムの誤りとして例外にする。
  */
@@ -56,13 +56,7 @@ final class DslModelMapper {
 
     private DslModelMapper() {}
 
-    /**
-     * モデルを作る。
-     *
-     * @param json 検証を通った JSON の形
-     * @param dslHash 本文のバイト列の識別
-     * @return モデル
-     */
+    /** モデルを作る。 */
     static DslModel toModel(JsonNode json, String dslHash) {
         List<DslSchema> schemas = new ArrayList<>();
         for (Map.Entry<String, JsonNode> schema : json.path("schemas").properties()) {

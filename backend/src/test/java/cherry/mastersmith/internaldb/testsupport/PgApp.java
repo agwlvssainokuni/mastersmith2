@@ -64,23 +64,12 @@ public final class PgApp implements AutoCloseable {
         this.startupMillis = startupMillis;
     }
 
-    /**
-     * 専用のデータベースを作ってアプリを起動する。
-     *
-     * @param extraArgs 起動の引数に足す {@code --name=value}（待ちの設定・ログの水準など）
-     * @return 起動したアプリ
-     */
+    /** 専用のデータベースを作ってアプリを起動する。 */
     public static PgApp start(String... extraArgs) {
         return startWithSources(new Class<?>[0], extraArgs);
     }
 
-    /**
-     * 追加の設定のクラス（文の数を数える {@code StatementCounter.Config} など）を足して、専用のデータベースにアプリを起動する。
-     *
-     * @param extraSources アプリの設定に足すクラス
-     * @param extraArgs 起動の引数に足す {@code --name=value}
-     * @return 起動したアプリ
-     */
+    /** 追加の設定のクラス（文の数を数える {@code StatementCounter.Config} など）を足して、専用のデータベースにアプリを起動する。 */
     public static PgApp startWithSources(Class<?>[] extraSources, String... extraArgs) {
         InternalDbPostgresDatabase database = InternalDbPostgresDatabase.create();
         byte[] bytes = new byte[6];
@@ -106,12 +95,7 @@ public final class PgApp implements AutoCloseable {
         return new PgApp(database, started, adminEmail, adminPassword, millis);
     }
 
-    /**
-     * メールの送信先を、指定の番号で待ち受ける SMTP の受け手にしてアプリを起動する（招待の API が要る。実在の宛先へは送らない）。
-     *
-     * @param smtpPort 受け手の待ち受けの番号
-     * @return 起動したアプリ
-     */
+    /** メールの送信先を、指定の番号で待ち受ける SMTP の受け手にしてアプリを起動する（招待の API が要る。実在の宛先へは送らない）。 */
     public static PgApp startWithMail(int smtpPort) {
         return start(
                 "--spring.mail.host=localhost",
@@ -136,65 +120,37 @@ public final class PgApp implements AutoCloseable {
         return names.toString();
     }
 
-    /**
-     * 専用のデータベースの接続の入口（保持側の接続・観測の接続を作る）。
-     *
-     * @return データベース
-     */
+    /** 専用のデータベースの接続の入口（保持側の接続・観測の接続を作る）。 */
     public InternalDbPostgresDatabase database() {
         return database;
     }
 
-    /**
-     * 起動したアプリの Spring の文脈。
-     *
-     * @return 文脈
-     */
+    /** 起動したアプリの Spring の文脈。 */
     public ConfigurableApplicationContext context() {
         return context;
     }
 
-    /**
-     * アプリの待ち受けの番号。
-     *
-     * @return 番号
-     */
+    /** アプリの待ち受けの番号。 */
     public int port() {
         return port;
     }
 
-    /**
-     * アプリへ HTTP の要求を送る部品。
-     *
-     * @return クライアント
-     */
+    /** アプリへ HTTP の要求を送る部品。 */
     public HttpTestClient client() {
         return client;
     }
 
-    /**
-     * 初期管理者のメールアドレス（実行ごとの乱数。予約のドメイン）。
-     *
-     * @return メールアドレス
-     */
+    /** 初期管理者のメールアドレス（実行ごとの乱数。予約のドメイン）。 */
     public String adminEmail() {
         return adminEmail;
     }
 
-    /**
-     * 初期管理者のパスワード（実行ごとの乱数。出力に出さない）。
-     *
-     * @return パスワード
-     */
+    /** 初期管理者のパスワード（実行ごとの乱数。出力に出さない）。 */
     public String adminPassword() {
         return adminPassword;
     }
 
-    /**
-     * 起動に掛かった時間。
-     *
-     * @return ミリ秒
-     */
+    /** 起動に掛かった時間。 */
     public long startupMillis() {
         return startupMillis;
     }

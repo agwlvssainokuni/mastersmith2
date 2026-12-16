@@ -20,19 +20,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 現在時刻を得る時計（UTC）。有効期限・ロックの解除・出来事の日時は、この時計から得た時点（{@code Instant}）で保存・比較する
- * （NFR9.4）。
+ * 現在時刻を得る時計（UTC）。有効期限・ロックの解除・出来事の日時は、この時計から得た時点（{@code Instant}）で保存・比較する。
  *
  * <p>アプリで1つだけ置き、U3・U4 もこの Bean を使う（別に定義しない）。テストでは {@code @Primary} の時計で差し替える。
  */
 @Configuration(proxyBeanMethods = false)
 public class AuthClockConfig {
 
-    /**
-     * UTC の時計を作る。
-     *
-     * @return 時計
-     */
+    /** UTC の時計を作る。 */
     @Bean
     public Clock clock() {
         return Clock.systemUTC();

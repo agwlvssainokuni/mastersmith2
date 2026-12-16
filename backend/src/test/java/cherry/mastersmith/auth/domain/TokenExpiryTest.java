@@ -44,12 +44,7 @@ class TokenExpiryTest {
         assertThat(TokenExpiry.isValid(now, expiresAt)).isEqualTo(nowOffset < expiryOffset);
     }
 
-    /**
-     * 期限の境目の表の1行（アクセストークンは発行から 5 分、リフレッシュトークンは 24 時間）。
-     *
-     * @param name 行の名前
-     * @param lifetime 発行から期限までの長さ
-     */
+    /** 期限の境目の表の1行（アクセストークンは発行から 5 分、リフレッシュトークンは 24 時間）。 */
     record Lifetime(String name, Duration lifetime) {
 
         @Override

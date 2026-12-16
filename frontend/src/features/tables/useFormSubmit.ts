@@ -299,7 +299,7 @@ export function useFormSubmit({
           : { ...previous, checks: { ...previous.checks, ...dateTimes } },
       )
     }
-    // 確かめた欄の結果を使い回し、保存の押下での変換を欄ごとに1回にする（performance-design.md 2.2、NFR2.1.4）
+    // 確かめた欄の結果を使い回し、保存の押下での変換を欄ごとに1回にする
     const values = diffForm(
       columns,
       mode,

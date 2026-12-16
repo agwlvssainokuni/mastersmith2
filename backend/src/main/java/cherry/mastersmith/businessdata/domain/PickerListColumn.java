@@ -18,13 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import cherry.mastersmith.dsl.domain.DisplayName;
 import java.util.Objects;
 
-/**
- * ピッカーの一覧の列1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の PickerListColumn）。
- *
- * @param column 参照先のカラムの名前
- * @param displayName 参照先の DSL の表示名
- * @param valueType そのカラムの受け渡しの型（BR5.1）
- */
+/** ピッカーの一覧の列1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の PickerListColumn）。 */
 public record PickerListColumn(String column, DisplayName displayName, ValueType valueType) {
 
     /** 必須の値を確かめる。 */

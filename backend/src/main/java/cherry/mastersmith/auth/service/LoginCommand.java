@@ -17,10 +17,5 @@ package cherry.mastersmith.auth.service;
 
 import cherry.mastersmith.user.domain.Password;
 
-/**
- * ログインの入力。
- *
- * @param email 入力されたメールアドレス
- * @param password 入力されたパスワード
- */
+/** ログインの入力。 */
 public record LoginCommand(String email, Password password) {}

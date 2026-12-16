@@ -24,12 +24,7 @@ type Listener = () => void
 
 const listeners = new Set<Listener>()
 
-/**
- * ログインの範囲が変わった知らせを購読する。
- *
- * @param listener 知らせを受ける関数
- * @returns 購読をやめる関数
- */
+/** ログインの範囲が変わった知らせを購読する。 */
 export function subscribeLoginScope(listener: Listener): () => void {
   listeners.add(listener)
   return () => {

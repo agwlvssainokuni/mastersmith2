@@ -60,11 +60,7 @@ public class SqlStatementCounter implements StatementInspector {
         recording = true;
     }
 
-    /**
-     * 記録を止め、スレッドごとの SQL の種類の一覧を返す。
-     *
-     * @return スレッドの名前ごとの SQL の種類（発行の順）
-     */
+    /** 記録を止め、スレッドごとの SQL の種類の一覧を返す。 */
     public static Map<String, List<String>> stop() {
         recording = false;
         Map<String, List<String>> byThread = new LinkedHashMap<>();
@@ -75,21 +71,12 @@ public class SqlStatementCounter implements StatementInspector {
         return byThread;
     }
 
-    /**
-     * 記録した SQL をそのまま返す（Intent 260930-user-admin の U3 で足した。問い合わせの文の形を確かめるため。値は {@code ?} のまま）。
-     *
-     * @return 記録した SQL（発行の順）
-     */
+    /** 記録した SQL をそのまま返す（Intent 260930-user-admin の U3 で足した。問い合わせの文の形を確かめるため。値は {@code ?} のまま）。 */
     public static List<Recorded> recorded() {
         return List.copyOf(RECORDED);
     }
 
-    /**
-     * SQL を「種類」（最初の語と対象の表、排他の指定の有無）にまとめる。
-     *
-     * @param sql SQL
-     * @return 種類（例: {@code select users}、{@code select login_attempt_states for update}）
-     */
+    /** SQL を「種類」（最初の語と対象の表、排他の指定の有無）にまとめる。 */
     public static String kind(String sql) {
         String normalized = sql.strip().toLowerCase(Locale.ROOT);
         String verb = normalized.split("\\s+", 2)[0];

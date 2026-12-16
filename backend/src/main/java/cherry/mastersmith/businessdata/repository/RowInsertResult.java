@@ -22,12 +22,7 @@ import java.util.Objects;
 /** 作成の文の結果（Intent 261016-business-data-views の U2、BR7.2）。 */
 public sealed interface RowInsertResult {
 
-    /**
-     * 1行を作った。
-     *
-     * @param key 作った行の主キーの文字の値（主キーの順。主キーの無いテーブル・生成された鍵を読めないときは空。文字列にするときは値を
-     *     伏せる）
-     */
+    /** 1行を作った。 */
     record Inserted(RowValues key) implements RowInsertResult {
 
         /** 主キーが必須であることを確かめる。 */
@@ -36,11 +31,7 @@ public sealed interface RowInsertResult {
         }
     }
 
-    /**
-     * 失敗した。
-     *
-     * @param failure 失敗
-     */
+    /** 失敗した。 */
     record Failed(RowWriteFailure failure) implements RowInsertResult {
 
         /** 失敗が必須であることを確かめる。 */

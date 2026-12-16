@@ -21,7 +21,7 @@ import org.springframework.context.annotation.ConditionContext;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 
 /**
- * 対象DB の設定が「使える」ときだけ一致する条件。対象DB の接続（{@code targetDataSource}）は、このときだけ作る（BR1.2・BR1.3）。
+ * 対象DB の設定が「使える」ときだけ一致する条件。対象DB の接続（{@code targetDataSource}）は、このときだけ作る。
  *
  * <p>点検は {@link TargetDbSettings#inspect} と同じで、ログは出さない（WARN は {@link TargetDataSourceConfig} が1回だけ出す）。
  */

@@ -43,10 +43,10 @@ import org.springframework.stereotype.Component;
  * 分ける。
  *
  * <ul>
- *   <li>救済した（設定のメールアドレスの利用者が停止中・印なし・パスワード不一致のどれかに当たった）: WARN を1行出す（FR1.7）。キーは
+ *   <li>救済した（設定のメールアドレスの利用者が停止中・印なし・パスワード不一致のどれかに当たった）: WARN を1行出す。キーは
  *       {@code maskedEmail} と {@code conditions}（当たった条件を決まった順につないだ値）だけ
- *   <li>救済が要らない: 既にいるため作成しなかった INFO を出す（FR1.3）
- *   <li>いない: 作成する。作ったら INFO の後に {@link InitialAdminCreatedEvent} を知らせ、監査に残す（FR1.4・FR1.5）
+ *   <li>救済が要らない: 既にいるため作成しなかった INFO を出す
+ *   <li>いない: 作成する。作ったら INFO の後に {@link InitialAdminCreatedEvent} を知らせ、監査に残す
  *   <li>救済が例外を投げた: 救済は巻き戻っている。ERROR を1行出して起動を続ける（FR1.2a）。キーは {@code maskedEmail} と
  *       {@code exceptionClass}（例外のクラスの名前）だけで、例外そのもの（メッセージ・スタックトレース・原因の連なり）は渡さない。
  *       H2 の例外の連なりの文には行の全部の列の値（メールアドレスを含む）が入りうるため。{@code team.md} の「想定外は ERROR で
@@ -54,7 +54,7 @@ import org.springframework.stereotype.Component;
  * </ul>
  *
  * <p>作るときは利用者の作成の操作（契約 C2）に、管理者・氏名＝そろえたメールアドレス・言語 ja・テーマ system・文字の大きさ md を渡し、
- * 結果の型で判定する（BR5.4）。
+ * 結果の型で判定する。
  *
  * <p>ログには、キー {@code maskedEmail} に伏せ字（先頭の1文字＋{@code ***}＋{@code @}＋ドメイン、
  * {@link EmailAddress#mask(String)}）だけを載せ、メールアドレスそのものは載せない。{@code maskedEmail} は外部エクスポートの
@@ -84,14 +84,7 @@ public class InitialAdminInitializer implements SmartInitializingSingleton {
 
     private final Clock clock;
 
-    /**
-     * 初期管理者の作成と救済の処理を作る。
-     *
-     * @param properties 初期管理者の設定
-     * @param userAccountService UserAccount の業務処理
-     * @param eventPublisher 出来事の知らせ（作成の監査のため）
-     * @param clock 時計
-     */
+    /** 初期管理者の作成と救済の処理を作る。 */
     public InitialAdminInitializer(
             InitialAdminProperties properties,
             UserAccountService userAccountService,
@@ -108,11 +101,7 @@ public class InitialAdminInitializer implements SmartInitializingSingleton {
         createIfNeeded();
     }
 
-    /**
-     * 設定を検査し、必要なら初期管理者を救済するか作る。
-     *
-     * @return 作ったら true（救済したとき・何もしなかったときは false）
-     */
+    /** 設定を検査し、必要なら初期管理者を救済するか作る。 */
     boolean createIfNeeded() {
         String email = EmailAddress.normalize(properties.email());
         String password = properties.password();
@@ -155,7 +144,7 @@ public class InitialAdminInitializer implements SmartInitializingSingleton {
 
     /** 初期管理者を作り、作ったら作成の出来事を知らせる。 */
     private boolean create(String email, String password) {
-        // 初期値は氏名＝そろえたメールアドレス・ja・system・md（BR2.2・BR5.4）。
+        // 初期値は氏名＝そろえたメールアドレス・ja・system・md。
         CreateUserResult result = userAccountService.createUser(
                 new NewUser(email, email, new Password(password), Language.JA, Theme.SYSTEM, FontSize.MD, true));
         return switch (result) {

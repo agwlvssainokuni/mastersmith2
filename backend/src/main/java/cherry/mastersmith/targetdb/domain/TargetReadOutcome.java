@@ -20,32 +20,18 @@ package cherry.mastersmith.targetdb.domain;
  * logical-components.md の L8）。処理を呼んで終えた・設定が無い・接続を借りられない のどれか。
  *
  * <p>どの場合も、接続先・ユーザー名・パスワード・例外のメッセージと原因を持たない（型にその項目が無い）。
- *
- * @param <T> 処理の結果の型
  */
 public sealed interface TargetReadOutcome<T> {
 
-    /**
-     * 処理を呼んで終えた。
-     *
-     * @param value 処理の結果
-     * @param <T> 処理の結果の型
-     */
+    /** 処理を呼んで終えた。 */
     record Done<T>(T value) implements TargetReadOutcome<T> {}
 
-    /**
-     * 対象DB の読み取りの接続の設定が無い（使わない・不正を含む）。処理は呼んでいない。
-     *
-     * @param <T> 処理の結果の型
-     */
+    /** 対象DB の読み取りの接続の設定が無い（使わない・不正を含む）。処理は呼んでいない。 */
     record NotConfigured<T>() implements TargetReadOutcome<T> {}
 
     /**
      * 接続を借りられない（接続できない・借りる待ちの時間切れ・通信の待ちを付けられない）。処理は呼んでいない。借りる失敗は理由で
      * 分けない（NFR 設計の Q3: A）。
-     *
-     * @param diagnosis 手がかり（SQLState・業者のエラーの番号・例外のクラスの名前）
-     * @param <T> 処理の結果の型
      */
     record Unavailable<T>(SqlDiagnosis diagnosis) implements TargetReadOutcome<T> {}
 }

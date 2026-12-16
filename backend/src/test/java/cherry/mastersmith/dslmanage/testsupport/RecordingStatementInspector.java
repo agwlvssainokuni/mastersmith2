@@ -47,11 +47,7 @@ public class RecordingStatementInspector implements StatementInspector {
         recording = true;
     }
 
-    /**
-     * 記録をやめ、記録した SQL を返す。
-     *
-     * @return 記録した SQL（発行の順）
-     */
+    /** 記録をやめ、記録した SQL を返す。 */
     public static List<String> stop() {
         recording = false;
         return List.copyOf(RECORDED);

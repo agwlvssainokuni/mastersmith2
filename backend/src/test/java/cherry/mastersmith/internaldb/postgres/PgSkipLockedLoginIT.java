@@ -35,7 +35,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * ログインの状態の {@code SKIP LOCKED} の経路（BR3.4）。存在しないメールアドレスのログインはダミーの行（8 つ）のうち排他を持たれていない行を待たずに
+ * ログインの状態の {@code SKIP LOCKED} の経路。存在しないメールアドレスのログインはダミーの行（8 つ）のうち排他を持たれていない行を待たずに
  * 選ぶ。8 つのうち 7 つを持たれても 401 {@code AUTHENTICATION_FAILED} で短時間に返り、8 つすべてを持たれると待つ行を 1 つ選んでヒントの 3 秒で切れる
  * （500 {@code INTERNAL_ERROR}。H2 も同じ。Step 2 の実測）。
  *

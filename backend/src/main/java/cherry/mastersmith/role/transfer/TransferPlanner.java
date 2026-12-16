@@ -37,25 +37,18 @@ import java.util.stream.Collectors;
  *
  * <ul>
  *   <li>ファイルのロールを名前の鍵で今のロールと照らし、当たれば置き換え（名前は変えない）、当たらなければ作る。ファイルに無いロールは
- *       残し、名前を {@code untouchedRoles} に並べる（BR9.6）
+ *       残し、名前を {@code untouchedRoles} に並べる
  *   <li>置き換えるロールは、今の行のうちファイルに無いものを CLEARED、値が違うものを CHANGED、無いものを ADDED にする。作るロールは
- *       ファイルの設定をすべて ADDED にする（BR9.7）
- *   <li>今の DSL に無い対象も名前で持つ設定として扱い、{@code inCurrentDsl} を付ける（BR9.8）
- *   <li>ロールは鍵のコードポイントの順、変わる対象は対象の順に並べ、指紋を作る（BR9.9）
+ *       ファイルの設定をすべて ADDED にする
+ *   <li>今の DSL に無い対象も名前で持つ設定として扱い、{@code inCurrentDsl} を付ける
+ *   <li>ロールは鍵のコードポイントの順、変わる対象は対象の順に並べ、指紋を作る
  * </ul>
  */
 public final class TransferPlanner {
 
     private TransferPlanner() {}
 
-    /**
-     * 今のロール（照らすための名前と鍵、置き換えに当たるときは設定）。
-     *
-     * @param roleId ロールの ID
-     * @param name 今の名前
-     * @param nameKey 名前の鍵
-     * @param settings 対象ごとの今の値（置き換えに当たらないロールは空でよい）
-     */
+    /** 今のロール（照らすための名前と鍵、置き換えに当たるときは設定）。 */
     public record CurrentRole(
             long roleId, String name, String nameKey, Map<PermissionTarget, PermissionValues> settings) {
 
@@ -67,15 +60,7 @@ public final class TransferPlanner {
         }
     }
 
-    /**
-     * 変わる点の一覧を作る。
-     *
-     * @param document 検証を通った YAML の中身
-     * @param current 今のロール（どの順でもよい）
-     * @param inCurrentDsl 今の DSL にある対象かの判定
-     * @param dslHash 適用中の DSL の識別（無ければ null）
-     * @return 変わる点の一覧と指紋
-     */
+    /** 変わる点の一覧を作る。 */
     public static TransferPlan plan(
             RoleTransferDocument document,
             List<CurrentRole> current,

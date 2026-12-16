@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 書き出しの保存の名前のテスト（Intent 261004-role-menu の U6、security-design.md 3節、NFR1.10）。
+// 書き出しの保存の名前のテスト。
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_EXPORT_FILE_NAME, safeFileName } from './safeFileName'
 

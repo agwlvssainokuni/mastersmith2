@@ -19,15 +19,7 @@ import cherry.mastersmith.role.domain.PermissionTarget;
 import cherry.mastersmith.role.domain.PermissionValues;
 import java.util.Objects;
 
-/**
- * 権限の YAML の読み込みで変わる1つの対象（BR9.7・BR9.8、{@code entities.md} の TransferChange）。
- *
- * @param target 対象
- * @param before 前の値（行が無ければすべて設定なし）
- * @param after 後の値（消えるならすべて設定なし）
- * @param reason 変わり方
- * @param inCurrentDsl 今の DSL にある対象か
- */
+/** 権限の YAML の読み込みで変わる1つの対象（BR9.7・BR9.8、{@code entities.md} の TransferChange）。 */
 public record TransferChange(
         PermissionTarget target, PermissionValues before, PermissionValues after, Reason reason, boolean inCurrentDsl) {
 

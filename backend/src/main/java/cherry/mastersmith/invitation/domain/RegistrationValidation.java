@@ -63,17 +63,7 @@ public final class RegistrationValidation {
 
     private RegistrationValidation() {}
 
-    /**
-     * 6つを検証する。
-     *
-     * @param displayName 氏名（null でもよい）
-     * @param password パスワード（null でもよい）
-     * @param passwordConfirmation 確かめの値（null でもよい）
-     * @param language 言語（null でもよい）
-     * @param theme テーマ（null でもよい）
-     * @param fontSize 文字の大きさ（null でもよい）
-     * @return 項目ごとの誤り（誤りが無ければ空）
-     */
+    /** 6つを検証する。 */
     public static List<FieldError> validate(
             String displayName,
             String password,

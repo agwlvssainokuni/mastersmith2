@@ -33,8 +33,8 @@ import org.slf4j.Logger;
  * </ol>
  *
  * <p>制約の名前は、Hibernate の {@link ConstraintViolationException#getConstraintName()} と、連なりの {@link SQLException} の文から
- * 探す。文には行の値（名前・ID）が入るため、このクラスの中で既知の名前の一覧と照らすだけで、文そのものをログ・例外・戻り値に載せない
- * （BR12.3）。H2 の主キーの索引の名前は {@code PRIMARY_KEY_xx} のため、主キーは表の名前で見分ける。
+ * 探す。文には行の値（名前・ID）が入るため、このクラスの中で既知の名前の一覧と照らすだけで、文そのものをログ・例外・戻り値に載せない。
+ * H2 の主キーの索引の名前は {@code PRIMARY_KEY_xx} のため、主キーは表の名前で見分ける。
  */
 public final class RoleStoreClassifier {
 
@@ -119,12 +119,7 @@ public final class RoleStoreClassifier {
 
     private RoleStoreClassifier() {}
 
-    /**
-     * 例外を区分する。
-     *
-     * @param failure 例外
-     * @return 区分
-     */
+    /** 例外を区分する。 */
     public static Kind classify(Throwable failure) {
         if (RowLockFailures.isLockFailure(failure)) {
             return Kind.LOCK_TIMEOUT;
@@ -163,11 +158,6 @@ public final class RoleStoreClassifier {
      * 例外を結果の型に変える。上限切れと作業ロールの保存の主キーの違反は WARN（排他の種類と例外のクラスの名前だけ）を1回出してから
      * {@link RoleStoreOutcome.Busy} を返し、想定外は SQLState と既知の制約の名前だけを持つ例外に包み直して投げる。
      *
-     * @param <T> 結果の値の型
-     * @param failure 例外
-     * @param lockKind 上限切れのときの排他の種類
-     * @param logger WARN を出す先
-     * @return 結果
      * @throws RoleStoreUnexpectedException 想定外のとき
      */
     public static <T> RoleStoreOutcome<T> toOutcome(Throwable failure, String lockKind, Logger logger) {
@@ -189,12 +179,7 @@ public final class RoleStoreClassifier {
         };
     }
 
-    /**
-     * 想定外の例外を包み直す（SQLState と既知の制約の名前だけを持つ。計画の 13節 Q5: A）。
-     *
-     * @param failure 元の例外
-     * @return 包み直した例外
-     */
+    /** 想定外の例外を包み直す（SQLState と既知の制約の名前だけを持つ。計画の 13節 Q5: A）。 */
     static RoleStoreUnexpectedException unexpected(Throwable failure) {
         ConstraintViolations.Evidence evidence = ConstraintViolations.evidenceOf(failure);
         String constraint = KNOWN_CONSTRAINTS.stream()

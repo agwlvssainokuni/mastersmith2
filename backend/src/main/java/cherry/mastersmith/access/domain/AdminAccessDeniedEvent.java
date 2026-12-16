@@ -25,17 +25,7 @@ import java.util.Objects;
  * <p>U3 は {@code ApplicationEventPublisher} で知らせるだけで、受け取り側を知らない（ADR-004、BR3.5）。受け取りは要求と同じ
  * スレッドで、応答を書く前に行われる（U3 は内部DBの更新を伴わないため、U2 の認証の出来事と異なり確定の後ではない）。
  *
- * <p>項目は監査ログの記録項目にそろえる。アクセストークン・Authorization ヘッダー・パスワードの項目は持たない（NFR3.7）。
- *
- * @param eventType 種類（{@link AccessEventType#ACCESS_DENIED}）
- * @param occurredAt 日時（UTC の時計から得た時点）
- * @param result 結果（{@link AccessResult#FAILURE}）
- * @param failureReason 拒否の理由
- * @param enteredEmail 利用者のメールアドレス（特定できたときだけ。分からなければ null）
- * @param sourceIp 接続元IP
- * @param userAgent User-Agent（512 文字で切ったもの。無ければ null）
- * @param requestPath 要求のパス（正規化済み、問い合わせの部分を除き、512 文字で切ったもの）
- * @param traceId トレースID（無ければ null）
+ * <p>項目は監査ログの記録項目にそろえる。アクセストークン・Authorization ヘッダー・パスワードの項目は持たない。
  */
 public record AdminAccessDeniedEvent(
         AccessEventType eventType,
@@ -60,16 +50,7 @@ public record AdminAccessDeniedEvent(
         requestPath = normalizeRequestPath(requestPath);
     }
 
-    /**
-     * 送り手の情報を使って出来事を作る。
-     *
-     * @param occurredAt 日時
-     * @param failureReason 拒否の理由
-     * @param enteredEmail 利用者のメールアドレス（分からなければ null）
-     * @param requestPath 要求のパス
-     * @param client 送り手の情報
-     * @return 出来事
-     */
+    /** 送り手の情報を使って出来事を作る。 */
     public static AdminAccessDeniedEvent of(
             Instant occurredAt,
             AccessDeniedReason failureReason,
@@ -88,12 +69,7 @@ public record AdminAccessDeniedEvent(
                 client.traceId());
     }
 
-    /**
-     * 要求のパスを、問い合わせの部分を除き、上限の長さで切りそろえる。
-     *
-     * @param requestPath 要求のパス（null でもよい）
-     * @return 正規化したパス
-     */
+    /** 要求のパスを、問い合わせの部分を除き、上限の長さで切りそろえる。 */
     public static String normalizeRequestPath(String requestPath) {
         if (requestPath == null) {
             return null;

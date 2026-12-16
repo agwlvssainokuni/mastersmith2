@@ -46,17 +46,7 @@ public final class WriteRequestValidator {
 
     private WriteRequestValidator() {}
 
-    /**
-     * 要求を確かめる。
-     *
-     * @param view 判定の材料（その操作が許されるもの）
-     * @param operation 操作
-     * @param key 本文の主キー（更新・削除）
-     * @param values 本文の値（作成・更新）
-     * @param reader 文字をカラムの型として読む口
-     * @param matcher 締め切りつきの正規表現の照合
-     * @return 確かめの結果
-     */
+    /** 要求を確かめる。 */
     public static WriteValidation validate(
             TableAccessView view,
             WriteOperation operation,
@@ -68,22 +58,13 @@ public final class WriteRequestValidator {
     }
 
     /**
-     * 作成の必須の参照項目の空の誤りを保留して要求を確かめる（Intent 261029-reference-lookup-cleanup の U2、BR3.6）。
+     * 作成の必須の参照項目の空の誤りを保留して要求を確かめる。
      *
      * <p>保留するのは、作成で {@link Hold#columns()} のカラムが空（本文に無い・null・空文字列）のときに出る {@code REQUIRED}・
      * {@code NOT_NULL}・{@code INVALID_VALUE} の誤りだけ（空でない不正な値の誤りは保留しない）。ほかのカラムに誤りがあれば、
      * {@link Hold#droppedOnInvalid()} のカラムの保留した誤りを落とし、残りの保留した誤りを元の位置に並べて
      * {@link WriteValidation.Invalid} を返す。保留した誤りしか無ければ、{@link WriteValidation.Valid#held()} に入れて返す。更新・削除では
      * 保留しない。
-     *
-     * @param view 判定の材料（その操作が許されるもの）
-     * @param operation 操作
-     * @param key 本文の主キー（更新・削除）
-     * @param values 本文の値（作成・更新）
-     * @param reader 文字をカラムの型として読む口
-     * @param matcher 締め切りつきの正規表現の照合
-     * @param hold 保留するカラム
-     * @return 確かめの結果
      */
     public static WriteValidation validate(
             TableAccessView view,
@@ -156,7 +137,7 @@ public final class WriteRequestValidator {
             }
         }
         if (errors.size() > heldErrors.size()) {
-            // ほかに誤りがあれば、読めない参照先のカラムの保留した誤りを落とし、残りを元の位置のまま返す（BR3.6）。
+            // ほかに誤りがあれば、読めない参照先のカラムの保留した誤りを落とし、残りを元の位置のまま返す。
             List<BusinessDataFieldError> shown = new ArrayList<>();
             for (BusinessDataFieldError error : errors) {
                 boolean dropped = heldErrors.stream().anyMatch(h -> h == error)
@@ -170,12 +151,7 @@ public final class WriteRequestValidator {
         return new WriteValidation.Valid(typed, rowKey, heldErrors);
     }
 
-    /**
-     * 作成の必須の参照項目の空の誤りを保留するカラム（Intent 261029-reference-lookup-cleanup の U2、BR3.6）。
-     *
-     * @param columns 保留するカラム（作成の必須の参照項目）
-     * @param droppedOnInvalid ほかに誤りがあるときに保留した誤りを落とすカラム（参照先が読めない {@code NO_PERMISSION} のもの）
-     */
+    /** 作成の必須の参照項目の空の誤りを保留するカラム（Intent 261029-reference-lookup-cleanup の U2、BR3.6）。 */
     public record Hold(Set<String> columns, Set<String> droppedOnInvalid) {
 
         /** 何も保留しない。 */

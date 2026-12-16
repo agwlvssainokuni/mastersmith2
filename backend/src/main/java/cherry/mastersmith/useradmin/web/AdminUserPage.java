@@ -18,14 +18,7 @@ package cherry.mastersmith.useradmin.web;
 import cherry.mastersmith.useradmin.service.UserAdminPage;
 import java.util.List;
 
-/**
- * 利用者の一覧の応答（契約 C3 の AdminUserPage、BR1.1・BR1.8）。
- *
- * @param items 行（最後のページより後では空）
- * @param page 受けたページの番号
- * @param size 1ページの件数（20）
- * @param total 検索の条件に当たる全体の件数
- */
+/** 利用者の一覧の応答（契約 C3 の AdminUserPage、BR1.1・BR1.8）。 */
 public record AdminUserPage(List<AdminUser> items, int page, int size, long total) {
 
     /** 一覧を変えられない写しにする。 */
@@ -33,12 +26,7 @@ public record AdminUserPage(List<AdminUser> items, int page, int size, long tota
         items = List.copyOf(items);
     }
 
-    /**
-     * 業務処理の1ページから作る。
-     *
-     * @param page 1ページ
-     * @return 応答
-     */
+    /** 業務処理の1ページから作る。 */
     static AdminUserPage from(UserAdminPage page) {
         return new AdminUserPage(
                 page.items().stream().map(AdminUser::from).toList(), page.page(), page.size(), page.total());

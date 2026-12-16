@@ -37,22 +37,13 @@ import org.springframework.context.annotation.Primary;
 @TestConfiguration(proxyBeanMethods = false)
 public class AuditWriteReorderBarrierConfig {
 
-    /**
-     * 待ち合わせを置く。
-     *
-     * @return 待ち合わせ
-     */
+    /** 待ち合わせを置く。 */
     @Bean
     public AuditWriteReorderBarrier auditWriteReorderBarrier() {
         return new AuditWriteReorderBarrier();
     }
 
-    /**
-     * 書き込みの時間の測り方を、待ち合わせを通してから時刻を返すものに差し替える。
-     *
-     * @param barrier 待ち合わせ
-     * @return 経過時間の測り方
-     */
+    /** 書き込みの時間の測り方を、待ち合わせを通してから時刻を返すものに差し替える。 */
     @Bean
     @Primary
     public LongSupplier reorderAuditWriteNanoTime(AuditWriteReorderBarrier barrier) {
@@ -104,9 +95,6 @@ public class AuditWriteReorderBarrierConfig {
         /**
          * 止める相手と放す相手を決めて準備する。前の回の状態（止めた・放した・上限で放した・止める相手が来た）は初めに戻す。
          *
-         * @param held 止める相手のスレッド
-         * @param releaser 放す相手のスレッド
-         * @param waitLimit 止める時間の上限（正の値）
          * @throws IllegalArgumentException 2つのスレッドが同じとき、上限が正でないとき
          */
         public void armFor(Thread held, Thread releaser, Duration waitLimit) {
@@ -135,22 +123,14 @@ public class AuditWriteReorderBarrierConfig {
             }
         }
 
-        /**
-         * 止める相手が、監査の書き込みの直前に来たかを返す。
-         *
-         * @return 来たとき true
-         */
+        /** 止める相手が、監査の書き込みの直前に来たかを返す。 */
         public boolean heldArrived() {
             synchronized (lock) {
                 return heldArrived;
             }
         }
 
-        /**
-         * 止める相手を上限の時間で放したか（放す相手の書き込みが上限までに終わらず、入れ替えが起きなかった）を返す。
-         *
-         * @return 上限で放したとき true
-         */
+        /** 止める相手を上限の時間で放したか（放す相手の書き込みが上限までに終わらず、入れ替えが起きなかった）を返す。 */
         public boolean releasedByTimeout() {
             synchronized (lock) {
                 return releasedByTimeout;

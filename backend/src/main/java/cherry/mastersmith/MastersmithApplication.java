@@ -26,11 +26,7 @@ import org.springframework.boot.web.servlet.support.SpringBootServletInitializer
 @ConfigurationPropertiesScan
 public class MastersmithApplication extends SpringBootServletInitializer {
 
-    /**
-     * アプリを起動する。
-     *
-     * @param args 起動の引数
-     */
+    /** アプリを起動する。 */
     public static void main(String[] args) {
         SpringApplication.run(MastersmithApplication.class, args);
     }

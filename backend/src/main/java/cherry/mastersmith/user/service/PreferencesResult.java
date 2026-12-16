@@ -24,19 +24,10 @@ import java.util.List;
  */
 public sealed interface PreferencesResult {
 
-    /**
-     * 読めた・保存した。
-     *
-     * @param preferences 保存されている（保存した）4つの組
-     * @param displayTimeZone 保存されている（保存した後の）表示のタイムゾーンの名前（未設定は null。個人に関する値ではない）
-     */
+    /** 読めた・保存した。 */
     record Ok(Preferences preferences, String displayTimeZone) implements PreferencesResult {}
 
-    /**
-     * 入力の誤り（内部DB は変えていない。BR3.2）。
-     *
-     * @param errors 項目ごとの誤り（1件以上、要求の項目の順）
-     */
+    /** 入力の誤り（内部DB は変えていない。BR3.2）。 */
     record Invalid(List<FieldError> errors) implements PreferencesResult {
 
         /** 誤りの一覧を変えられない形で持つ。 */

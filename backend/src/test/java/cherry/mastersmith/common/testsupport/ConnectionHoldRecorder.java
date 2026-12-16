@@ -48,22 +48,12 @@ public final class ConnectionHoldRecorder {
         perThread.clear();
     }
 
-    /**
-     * どのスレッドについても、同時に借りていた本数の最大を返す。
-     *
-     * @return 最大の本数（借りていなければ 0）
-     */
+    /** どのスレッドについても、同時に借りていた本数の最大を返す。 */
     public int maxHeldByOneThread() {
         return perThread.values().stream().mapToInt(counts -> counts[1]).max().orElse(0);
     }
 
-    /**
-     * 記録を消してから要求を1つ送り、状態コードを確かめて、その間にどのスレッドも同時に持った接続の数の最大を返す。
-     *
-     * @param call 要求を送る処理
-     * @param expectedStatus 期待する状態コード
-     * @return 最大の本数
-     */
+    /** 記録を消してから要求を1つ送り、状態コードを確かめて、その間にどのスレッドも同時に持った接続の数の最大を返す。 */
     public int held(Supplier<HttpResponse<String>> call, int expectedStatus) {
         reset();
         HttpResponse<String> response = call.get();
@@ -107,22 +97,13 @@ public final class ConnectionHoldRecorder {
     @TestConfiguration(proxyBeanMethods = false)
     public static class Config {
 
-        /**
-         * 記録の部品。
-         *
-         * @return 記録の部品
-         */
+        /** 記録の部品。 */
         @Bean
         public static ConnectionHoldRecorder connectionHoldRecorder() {
             return new ConnectionHoldRecorder();
         }
 
-        /**
-         * 内部DB の接続を貸す部品を包む。
-         *
-         * @param recorder 記録の部品
-         * @return 包む処理
-         */
+        /** 内部DB の接続を貸す部品を包む。 */
         @Bean
         public static BeanPostProcessor connectionHoldWrapper(ConnectionHoldRecorder recorder) {
             return new BeanPostProcessor() {

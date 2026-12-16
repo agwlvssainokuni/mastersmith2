@@ -72,16 +72,7 @@ public class UserAccountService {
 
     private final Clock clock;
 
-    /**
-     * 業務処理を作る。
-     *
-     * @param userRepository 利用者の DB アクセス
-     * @param rowLocks 利用者の行の排他の DB アクセス
-     * @param passwordEncoder パスワードのハッシュの仕組み
-     * @param dummyPasswordHash ダミーのハッシュ
-     * @param eventPublisher 出来事の知らせ
-     * @param clock 時計
-     */
+    /** 業務処理を作る。 */
     public UserAccountService(
             UserRepository userRepository,
             UserRowLockRepository rowLocks,
@@ -98,17 +89,13 @@ public class UserAccountService {
     }
 
     /**
-     * メールアドレスとパスワードを照合する。利用者の検索1回と照合1回を必ず行う（BR2.5、BR2.7）。
+     * メールアドレスとパスワードを照合する。利用者の検索1回と照合1回を必ず行う。
      *
      * <p>利用者がいない、またはパスワードが UTF-8 で 72 バイトを超えるときは、ダミーのハッシュで照合して不一致とする（BR2.8。
      * 72 バイトを超える入力は照合の仕組みに渡さない）。トランザクションと排他の外で呼ぶ。
      *
      * <p>メールアドレスは文字列にすると伏せる型で受け渡す（メソッドの呼び出しの追跡の TRACE に出さないため。Intent 260930-user-admin の
      * B1 のレビュー R-01 を受けた依頼者の決定）。
-     *
-     * @param email 入力されたメールアドレス（そろえる前の値でよい）
-     * @param password 入力されたパスワード
-     * @return 照合の結果（ハッシュを含まない）
      */
     public PasswordVerification verifyPassword(RedactedText email, Password password) {
         Objects.requireNonNull(email, "email");
@@ -127,22 +114,15 @@ public class UserAccountService {
                 normalized, user.map(UserAccountService::toSummary).orElse(null), matched);
     }
 
-    /**
-     * 利用者を ID で読む（要求ごとの読み取り。BR4.5）。
-     *
-     * @param userId 利用者ID
-     * @return 利用者の要約（いなければ空）
-     */
+    /** 利用者を ID で読む（要求ごとの読み取り。BR4.5）。 */
     @Transactional(readOnly = true)
     public Optional<UserSummary> findById(long userId) {
         return userRepository.findById(userId).map(UserAccountService::toSummary);
     }
 
     /**
-     * 利用停止中かを返す（契約 C1、Intent 260930-user-admin の U1）。読み取りだけを行う。
+     * 利用停止中かを返す。読み取りだけを行う。
      *
-     * @param userId 利用者ID
-     * @return 利用停止中なら true
      * @throws IllegalStateException 利用者がいないとき（例外のメッセージには利用者 ID だけを載せる）
      */
     @Transactional(readOnly = true)
@@ -154,7 +134,7 @@ public class UserAccountService {
     }
 
     /**
-     * 停止の状態を書き換える（契約 C1、Intent 260930-user-admin の U1、BR1.4・BR1.5）。停止の列だけを書く。
+     * 停止の状態を書き換える。停止の列だけを書く。
      *
      * <p>呼び出し元のトランザクションの中でだけ呼べる（無ければ {@code IllegalTransactionStateException}）。拒否の判定（最後の
      * 管理者の保護など）・監査・リフレッシュトークンの無効化はしない（呼び出し元の受け持ち）。
@@ -162,8 +142,6 @@ public class UserAccountService {
      * <p><strong>呼び出し元の約束</strong>: 書いた後に持続化の文脈を空にするため、呼ぶ前に同じトランザクションで読み込んだ
      * エンティティは切り離される。呼んだ後に状態を知りたいときは、読み直す（{@link #findById(long)}・{@link #isSuspended(long)}）。
      *
-     * @param userId 利用者ID
-     * @param suspended 停止するなら true、解くなら false
      * @throws IllegalStateException 利用者がいないとき（例外のメッセージには利用者 ID だけを載せる）
      */
     @Transactional(propagation = Propagation.MANDATORY)
@@ -177,13 +155,9 @@ public class UserAccountService {
      * 利用者の一覧の1ページを読む（Intent 260930-user-admin の U3、契約 C8 の findAdminPage、BR1.1・BR1.2・BR1.5・BR1.6）。
      *
      * <p>呼び出し元の読み取りだけのトランザクションに入り（無ければ新しく始める）、全体の件数と行を同じトランザクションで読む。検索の
-     * 文字は伏せる型のまま受け、問い合わせには伏せる型のパターンを渡す（BR7.4）。読み始めの位置が全体の件数以上なら行を読まない。
-     * 長さの検証は呼び出し元が先に行う（BR1.4）。
+     * 文字は伏せる型のまま受け、問い合わせには伏せる型のパターンを渡す。読み始めの位置が全体の件数以上なら行を読まない。
+     * 長さの検証は呼び出し元が先に行う。
      *
-     * @param search 検索の文字（null か、前後の空白を除いて空なら検索なし）
-     * @param offset 読み始めの位置（0 以上、{@code limit} の倍数。共通のページ送りの読み始めの位置）
-     * @param limit 1ページの件数（1 以上）
-     * @return 1ページの要約と全体の件数
      * @throws IllegalArgumentException 位置か件数が決まりに合わないとき
      */
     @Transactional(readOnly = true)
@@ -210,10 +184,6 @@ public class UserAccountService {
      * <p>呼び出し元のトランザクションの中でだけ呼べる（無ければ {@code IllegalTransactionStateException}）。先に検証し、誤りなら内部DB に
      * 触れずに返す。氏名と言語の2列だけを書き換え、行の排他・監査はしない。書いた後に持続化の文脈を空にするため、呼ぶ前に読み込んだ
      * エンティティは切り離される。
-     *
-     * @param userId 対象の利用者 ID
-     * @param command 氏名と言語（検証の前の値）
-     * @return 結果
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public ProfileUpdateResult updateProfile(long userId, ProfileCommand command) {
@@ -237,9 +207,6 @@ public class UserAccountService {
      * 集合は、排他とは別の問い合わせで投影として読む（待つ間に確定した変更を含めて数える。{@code reliability-design.md} 1.3・2.1）。
      * 排他を取れなかったときは例外ではなく {@link AdminRowsLock.Busy} を返し、その後に DB を読まない。巻き戻しの印は付けない（呼び出し元が
      * 付ける。BR3.5）。
-     *
-     * @param targetUserId 対象の利用者 ID
-     * @return 排他の結果
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public AdminRowsLock lockAdminRowsInIdOrder(long targetUserId) {
@@ -256,9 +223,6 @@ public class UserAccountService {
      * 停止を解く操作だけが使う）。
      *
      * <p>呼び出し元のトランザクションの中でだけ呼べる。排他を取れなかったときは {@link UserRowLock.Busy} を返し、その後に DB を読まない。
-     *
-     * @param userId 対象の利用者 ID
-     * @return 排他の結果
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public UserRowLock lockUserRow(long userId) {
@@ -272,9 +236,6 @@ public class UserAccountService {
     /**
      * 1人の利用者の要約を排他なしで読む（Intent 260930-user-admin の U3、FS の D8。失敗回数を戻す操作の対象の有無と、停止を解く・
      * 失敗回数を戻すの操作した人の確かめ直しに使う）。呼び出し元のトランザクションが有ればそれに入る。
-     *
-     * @param userId 利用者 ID
-     * @return 要約（いなければ空。ハッシュ値を持たない）
      */
     @Transactional(readOnly = true)
     public Optional<UserAdminSummary> findAdminSummary(long userId) {
@@ -288,8 +249,6 @@ public class UserAccountService {
      * 保護など）・監査・トークンの無効化はしない（呼び出し元の受け持ち。印を変えてもトークンは無効にしない）。書く前に持続化の文脈を
      * 書き出し、書いた後に文脈を空にする（{@link #setSuspended(long, boolean)} と同じ約束）。
      *
-     * @param userId 利用者 ID
-     * @param admin 印を付けるなら true、外すなら false
      * @throws IllegalStateException 利用者がいないとき（例外のメッセージには利用者 ID だけを載せる）
      */
     @Transactional(propagation = Propagation.MANDATORY)
@@ -306,9 +265,6 @@ public class UserAccountService {
      * <p>既存の主キーの読み取り（{@code findAllById}）の1回で読み、人数に比例して問い合わせの回数を増やさない。いない ID は結果に
      * 含めない。要約は文字列にするとメールアドレスと氏名を伏せる型（{@link UserAdminSummary}）で、パスワードのハッシュ値を持たない
      * （メソッドの呼び出しの追跡が戻り値を文字列にするため。U3 の BR9.1）。呼び出し元のトランザクションが有ればそれに入る。
-     *
-     * @param userIds 利用者 ID の集合（空なら DB を読まずに空を返す）
-     * @return 要約の一覧（利用者 ID の昇順）
      */
     @Transactional(readOnly = true)
     public List<UserAdminSummary> findSummariesByIds(Set<Long> userIds) {
@@ -327,9 +283,6 @@ public class UserAccountService {
      *
      * <p>メールアドレスは文字列にすると伏せる型で受け渡す（メソッドの呼び出しの追跡の TRACE に出さないため）。文字列で受ける口は
      * Intent 260930-user-admin の B1 で消した（レビュー R-01 を受けた依頼者の決定）。
-     *
-     * @param email メールアドレス（そろえる前の値でよい）
-     * @return いれば true
      */
     @Transactional(readOnly = true)
     public boolean existsByEmail(RedactedText email) {
@@ -342,9 +295,6 @@ public class UserAccountService {
      *
      * <p>氏名（既存の利用者の初期値はメールアドレス）は文字列にすると伏せる型で返す（U3 の計画の決定 3。契約 C2 の
      * {@code Optional<String>} との差は U3 のコード生成の記録に書く）。
-     *
-     * @param userId 利用者ID
-     * @return 氏名（いなければ空）
      */
     @Transactional(readOnly = true)
     public Optional<RedactedText> findDisplayName(long userId) {
@@ -356,10 +306,10 @@ public class UserAccountService {
      *
      * <ul>
      *   <li>受け取った値は決まりに合うことを前提とし、合わなければ作らずに想定外の誤り（{@link IllegalArgumentException}）とする。
-     *       呼び出し元の入力の検証の代わりにしない（BR5.1）
+     *       呼び出し元の入力の検証の代わりにしない
      *   <li>メールアドレスを小文字にそろえ、パスワードのハッシュを計算する前に、その利用者がいるかを1回読んで確かめる。いれば作らずに
-     *       {@link CreateUserResult.EmailAlreadyUsed} を返す。同時の作成で一意の制約に当たったときも同じ結果を返す（BR5.2）
-     *   <li>呼び出し元のトランザクションが有ればそれに参加し、無ければ新しく始める（BR5.3）
+     *       {@link CreateUserResult.EmailAlreadyUsed} を返す。同時の作成で一意の制約に当たったときも同じ結果を返す
+     *   <li>呼び出し元のトランザクションが有ればそれに参加し、無ければ新しく始める
      * </ul>
      *
      * <p><strong>呼び出し元の前提</strong>: {@link CreateUserResult.EmailAlreadyUsed} を返すとき、今のトランザクションに巻き戻しの印を
@@ -367,8 +317,6 @@ public class UserAccountService {
      * トランザクションなら例外なしで巻き戻る。呼び出し元のトランザクションに参加しているときは、呼び出し元は必ず巻き戻す（確定させようと
      * すると {@code UnexpectedRollbackException} になる）。
      *
-     * @param newUser 作成の入力
-     * @return 作成の結果
      * @throws IllegalArgumentException 決まりに合わない値が来たとき（値は例外のメッセージに載せない）
      */
     @Transactional
@@ -406,7 +354,7 @@ public class UserAccountService {
      *   <li>メールアドレスをそろえて利用者を1回読む。いなければ {@link InitialAdminRescueResult.NotFound}（何も書かない）
      *   <li>条件を判定する: 利用停止中なら {@link InitialAdminRescueCondition#SUSPENDED}、管理者の印が無ければ
      *       {@link InitialAdminRescueCondition#NO_ADMIN}、設定のパスワードと一致しなければ
-     *       {@link InitialAdminRescueCondition#PASSWORD}。照合は1回だけ（NFR3）。UTF-8 で 72 バイトを超える値は照合せずに不一致とする
+     *       {@link InitialAdminRescueCondition#PASSWORD}。照合は1回だけ。UTF-8 で 72 バイトを超える値は照合せずに不一致とする
      *       （{@link #verifyPassword(RedactedText, Password)} と同じ決まり）
      *   <li>どれにも当たらなければ書かずに {@link InitialAdminRescueResult.NotNeeded}
      *   <li>当たれば、停止を解き、管理者の印を付け、パスワードのハッシュを設定の値で作り直して置き換える。パスワードは条件
@@ -424,9 +372,6 @@ public class UserAccountService {
      *
      * <p>メールアドレスとパスワードは文字列にすると伏せる型で受ける。例外のメッセージには利用者 ID だけを載せる。
      *
-     * @param email 設定のメールアドレス（そろえる前の値でよい）
-     * @param password 設定のパスワード（作成時の規則に合うことは呼び出し元が確かめる）
-     * @return 救済の結果（メールアドレスを含まない）
      * @throws IllegalStateException 書き込みが1行にならなかったとき（同時の変更など。想定外）
      */
     @Transactional

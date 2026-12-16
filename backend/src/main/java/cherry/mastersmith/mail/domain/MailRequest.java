@@ -20,15 +20,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 送信の依頼（契約 C1 の MailRequest）。呼び出し元（U3）が作って渡す。
+ * 送信の依頼（契約 C1 の MailRequest）。呼び出し元が作って渡す。
  *
  * <p>値の確かめは {@link MailRequestValidation} が送信のときに行う（BR3.1〜BR3.4）。ここでは確かめず、渡された値をそのまま持つ
  * （null の差し込む値も、拒否するために持つ）。差し込む値の対応表は外から変えられない写しにする。
- *
- * @param templateId テンプレートの識別（例 {@code invitation}）
- * @param language 言語（{@code ja}・{@code en}）
- * @param to 宛先（正規化済みのメールアドレス、1人だけ）
- * @param variables 差し込む値（名前と値）
  */
 public record MailRequest(String templateId, String language, String to, Map<String, String> variables) {
 

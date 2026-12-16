@@ -38,7 +38,7 @@ import org.springframework.mail.MailSendException;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 /**
- * メールの組み立てと1回だけの送信の単体テスト（BR5.1・BR5.2、NFR6.3）。送信の部品の {@code send} だけを差し替え、組み立ては
+ * メールの組み立てと1回だけの送信の単体テスト。送信の部品の {@code send} だけを差し替え、組み立ては
  * 部品の {@code createMimeMessage} で行う。SMTP での実際の送信は結合テスト（MailSendIT ほか）で確かめる。
  *
  * <p>3巡目 層の重なりで、送れたメールの組み立て（HTML だけ・UTF-8・宛先1件・件名と表示名）と1回だけの送信の確かめを消した（同じ

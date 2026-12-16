@@ -27,7 +27,7 @@ import org.springframework.core.env.SystemEnvironmentPropertySource;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * 見た目の設定の設定の型の結び付け（BR1.7、NFR9.1）。Spring を起動せず、Spring Boot の {@link Binder} で結び付ける。
+ * 見た目の設定の設定の型の結び付け。Spring を起動せず、Spring Boot の {@link Binder} で結び付ける。
  *
  * <p>許されない文字列も変えずに結び付けることは、{@link #bindsBothItemsAsStrings()}（前後に空白のある値をそのまま結び付ける）が
  * 同じ経路で確かめる。設定の型は処理を持たない record で、Binder は文字列の中身を見ないため（段4で、許されない値の1件を確かめていた

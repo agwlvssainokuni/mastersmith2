@@ -18,20 +18,10 @@ package cherry.mastersmith.navigation.web;
 import cherry.mastersmith.navigation.domain.NavigationMenu;
 import java.util.List;
 
-/**
- * 業務のメニューの API の応答（{@code entities.md} の ENT-001、BR3.3）。
- *
- * @param items 作業ロールの実効の主権限で絞った木（DSL の順。空を許す）
- * @param emptyReason 空の理由（{@code NOT_CONFIGURED}・{@code NOTHING_VISIBLE}。{@code items} が空でなければ null）
- */
+/** 業務のメニューの API の応答（{@code entities.md} の ENT-001、BR3.3）。 */
 public record NavigationResponse(List<NavNodeResponse> items, String emptyReason) {
 
-    /**
-     * 業務処理の結果から作る。
-     *
-     * @param menu 業務処理の結果
-     * @return 応答
-     */
+    /** 業務処理の結果から作る。 */
     public static NavigationResponse from(NavigationMenu menu) {
         return new NavigationResponse(
                 menu.items().stream().map(NavNodeResponse::from).toList(),

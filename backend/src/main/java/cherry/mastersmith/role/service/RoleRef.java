@@ -17,12 +17,7 @@ package cherry.mastersmith.role.service;
 
 import java.util.Objects;
 
-/**
- * ロールの参照（契約 C7 の RoleRef。グループに割り当てたロールの読み取りの1件）。
- *
- * @param roleId ロールの ID
- * @param name ロールの名前
- */
+/** ロールの参照（契約 C7 の RoleRef。グループに割り当てたロールの読み取りの1件）。 */
 public record RoleRef(long roleId, String name) {
 
     /** 名前が null でないことを確かめる。 */
