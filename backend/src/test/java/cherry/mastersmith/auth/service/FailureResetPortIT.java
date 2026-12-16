@@ -18,20 +18,16 @@ package cherry.mastersmith.auth.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.RowLockHolder;
-import cherry.mastersmith.common.testsupport.TestDatabase;
-import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -40,19 +36,14 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p>1段目が Busy を返したとき、呼び出し元が巻き戻しの印を付ければ上限切れの前に書いたものが残らず例外も出ないこと、2段目が行を作らない
  * ことを確かめる。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class FailureResetPortIT {
 
     private static final String HOLD_ROW =
             "SELECT subject_id FROM login_attempt_states WHERE subject_id = ? FOR UPDATE";
 
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
+    @Value("${spring.datasource.url}")
+    String databaseUrl;
 
     @Autowired
     LockAdministrationService service;
@@ -99,7 +90,7 @@ class FailureResetPortIT {
         lockState(written, 3);
         lockState(target, 2);
         AtomicReference<LoginFailureResetPreparation> prepared = new AtomicReference<>();
-        try (RowLockHolder holder = RowLockHolder.hold(TestDatabase.url(tempDir), HOLD_ROW, target)) {
+        try (RowLockHolder holder = RowLockHolder.hold(databaseUrl, HOLD_ROW, target)) {
             tx.executeWithoutResult(status -> {
                 service.completeFailureReset(written);
                 LoginFailureResetPreparation result = service.prepareFailureReset(target);

@@ -15,39 +15,16 @@
  */
 // ビルドした WAR で、画面が CSP 違反なしに表示されることを確かめる（NFR3.10、security-design 9章）。
 // 文中の U1〜U3 と「計画」は、前の Intent（260922-auth-audit-base）の単位の番号とその Code Generation の計画を指す。
-import { expect, test, type Page } from '@playwright/test'
-
-/** 画面で起きた CSP 違反とスクリプトのエラーを集める。 */
-async function collectProblems(page: Page): Promise<string[]> {
-  const problems: string[] = []
-  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`))
-  page.on('console', (message) => {
-    if (message.type() !== 'error') {
-      return
-    }
-    // 未ログインで画面を開くと、U2 のログイン状態の復元がトークンの更新を1回試みて 401 になる（BR8.4）。
-    // ブラウザはこれを「資源の読み込みの失敗」として表示するため、その1件だけを除く（U2 計画の D1）。
-    if (
-      message.location().url.includes('/api/auth/session/refresh') ||
-      message.text().includes('/api/auth/session/refresh')
-    ) {
-      return
-    }
-    problems.push(`console: ${message.text()}`)
-  })
-  await page.addInitScript(() => {
-    document.addEventListener('securitypolicyviolation', (event) => {
-      console.error(`CSP violation: ${event.violatedDirective} ${event.blockedURI}`)
-    })
-  })
-  return problems
-}
+// 画面で起きた CSP 違反とスクリプトのエラーは support/pageProblems.ts の watchPage で集める。未ログインで画面を開くと、U2 の
+// ログイン状態の復元がトークンの更新を1回試みて 401 になる（BR8.4）ため、その1件だけを除く（watchPage の既定。U2 計画の D1）。
+import { expect, test } from '@playwright/test'
+import { watchPage } from './support/pageProblems'
 
 test.describe('010 skeleton on the built WAR', () => {
   test('shows the login layout at / with a CSP header and without violations or script errors', async ({
     page,
   }) => {
-    const problems = await collectProblems(page)
+    const { problems } = await watchPage(page)
 
     const response = await page.goto('/')
 
@@ -61,7 +38,7 @@ test.describe('010 skeleton on the built WAR', () => {
   })
 
   test('opening a screen URL directly also shows the login layout', async ({ page }) => {
-    const problems = await collectProblems(page)
+    const { problems } = await watchPage(page)
 
     const response = await page.goto('/admin/users')
 

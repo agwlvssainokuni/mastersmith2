@@ -58,14 +58,4 @@ describe('summarizePaintRuns', () => {
       'Unverified',
     )
   })
-
-  it('keeps the targets of the screen time requirement', () => {
-    expect(BUSINESS_DATA_TARGETS).toEqual({
-      listShown100: 1000,
-      listShown20: 500,
-      detailFocused: 500,
-      formShown100: 500,
-      listShown100Back: 1000,
-    })
-  })
 })

@@ -55,12 +55,6 @@ describe('RegistrationUnavailable', () => {
     expect(text).not.toMatch(/\d+ ?(時間|hours?)/)
   })
 
-  it('shows the texts in English for an English screen', () => {
-    renderRegistration(<RegistrationUnavailable />, { languages: ['en-US'] })
-    expect(screen.getByRole('alert')).toHaveTextContent('This link cannot be used.')
-    expect(screen.getByRole('link', { name: 'Go to the login page' })).toBeInTheDocument()
-  })
-
   it('has no accessibility violations', async () => {
     const { container } = renderRegistration(<RegistrationUnavailable />)
     expect(await axe(container)).toHaveNoViolations()

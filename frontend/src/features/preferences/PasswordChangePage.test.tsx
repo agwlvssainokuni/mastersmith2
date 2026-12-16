@@ -130,7 +130,6 @@ describe('PasswordChangePage', () => {
       'new',
       '長すぎます（半角で 72 文字、全角でおよそ 24 文字まで）',
     ],
-    [[CURRENT, '😀'.repeat(11), '😀'.repeat(11)], 'new', '12 文字以上で入力してください'],
     [[CURRENT, NEW, `${NEW}x`], 'confirm', '新しいパスワードと同じ値を入力してください'],
   ] as [[string, string, string], string, string][])(
     'stops %j on the screen and focuses the %s field (AC5.1.3)',

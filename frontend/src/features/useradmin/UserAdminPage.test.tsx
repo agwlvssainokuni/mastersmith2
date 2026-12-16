@@ -24,7 +24,6 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { axe } from 'vitest-axe'
-import { FONT_SIZES } from '../../app/display-settings/displaySettingsTypes'
 import type { ApiError } from '../../shared/api-client/apiError'
 import type { AdminUser, AdminUserPage, ProfileRequest } from './api/types'
 import type { UserAdminApi } from './api/userAdminApi'
@@ -145,12 +144,53 @@ function failureAlert(): HTMLElement {
 
 const TARGET = userOf({ userId: 11, email: 'sato.hanako@example.com', displayName: '佐藤 花子' })
 
+/** console の5つのメソッド */
+const CONSOLE_METHODS = ['log', 'info', 'warn', 'error', 'debug'] as const
+
+/** 保存に出てはいけない値（見本のメールアドレス・氏名と、検索で打つ文字の一部） */
+const PRIVATE_VALUES = [TARGET.email, '佐藤', '@example.com']
+
+/** テストの前の console の差し替えと、URL・履歴の長さ */
+let watched: {
+  spies: ReturnType<typeof vi.spyOn>[]
+  href: string
+  historyLength: number
+}
+
 beforeEach(() => {
   recorded.paths.length = 0
+  watched = {
+    spies: CONSOLE_METHODS.map((method) => vi.spyOn(console, method)),
+    href: window.location.href,
+    historyLength: window.history.length,
+  }
 })
 
-afterEach(() => {
+// 個人の値（メールアドレス・氏名・検索の文字）を保存・URL・履歴・console に出さないこと（security-design.md の 6節）を、
+// このファイルのすべてのテストの後に確かめる（2巡目 段3 で、すべての流れをもう一度操作する1件から移した）。
+// 確かめは expect.soft にし、外れても共通の準備の afterEach（描画の片付け・保存の初期化・差し替えの戻し）がこの後に必ず走る
+// ようにする（投げると後の afterEach が走らず、次のテストに描画と保存が残る）。
+afterEach(({ expect }) => {
   vi.useRealTimers()
+  const stored = [localStorage, sessionStorage].flatMap((storage) =>
+    Array.from({ length: storage.length }, (_, index) => {
+      const key = storage.key(index) ?? ''
+      return `${key}=${storage.getItem(key) ?? ''}`
+    }),
+  )
+  for (const value of stored) {
+    for (const secret of PRIVATE_VALUES) {
+      expect.soft(value).not.toContain(secret)
+    }
+  }
+  expect.soft(window.location.href).toBe(watched.href)
+  expect.soft(window.history.length).toBe(watched.historyLength)
+  for (const location of screen.queryAllByTestId('location')) {
+    expect.soft(location).toHaveTextContent('/admin/users')
+  }
+  for (const [index, spy] of watched.spies.entries()) {
+    expect.soft(spy, `console.${CONSOLE_METHODS[index]} was called`).not.toHaveBeenCalled()
+  }
 })
 
 describe('UserAdminPage states', () => {
@@ -672,18 +712,6 @@ describe('UserAdminPage operation results', () => {
     await user.click(screen.getByRole('button', { name: '知らせを閉じる' }))
     expect(screen.queryByTestId('useradmin-failure-alert')).toBeNull()
   })
-
-  it('does not start anything for a disabled item of the own row', async () => {
-    const user = userEvent.setup()
-    const self = selfRow()
-    const fake = fakeApi(pageOf({ items: [self] }))
-    renderPage(fake)
-    await rowsShown()
-    await user.click(actionsButton(self))
-    await user.click(screen.getByRole('menuitem', { name: '管理者の印を外す' }))
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(fake.revoke).not.toHaveBeenCalled()
-  })
 })
 
 describe('UserAdminPage profile', () => {
@@ -944,55 +972,6 @@ describe('UserAdminPage waiting', () => {
 })
 
 describe('UserAdminPage privacy, language and accessibility', () => {
-  it('keeps addresses, names and search text out of storage, the URL, the history and the console', async () => {
-    const user = userEvent.setup()
-    const methods = ['log', 'info', 'warn', 'error', 'debug'] as const
-    const spies = methods.map((method) => vi.spyOn(console, method))
-    const before = { href: window.location.href, length: window.history.length }
-    const fake = fakeApi(pageOf({ items: [TARGET, ...rowsOf(19, 40)], total: 43 }))
-    fake.suspend.mockRejectedValueOnce(apiError(409, 'USER_ADMIN_BUSY'))
-    fake.profile.mockRejectedValueOnce(NETWORK)
-    renderPage(fake)
-    await rowsShown()
-    await user.type(screen.getByRole('searchbox', { name: '検索' }), '佐藤 花子')
-    await user.keyboard('{Enter}')
-    await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(2))
-    await rowsShown()
-    await user.click(screen.getByRole('button', { name: '次へ' }))
-    await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(3))
-    await rowsShown()
-    await choose(user, TARGET, '利用を止める')
-    await user.click(screen.getByRole('button', { name: '利用を止める' }))
-    await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(4))
-    await rowsShown()
-    await choose(user, TARGET, '利用を止める')
-    await user.click(screen.getByRole('button', { name: '利用を止める' }))
-    await waitFor(() => expect(fake.list).toHaveBeenCalledTimes(5))
-    await rowsShown()
-    await choose(user, TARGET, '氏名・言語を直す')
-    await user.click(screen.getByRole('button', { name: '保存' }))
-    await screen.findByTestId('useradmin-edit-alert')
-    await user.click(screen.getByRole('button', { name: '保存' }))
-    await screen.findByText('佐藤 花子さんの氏名と言語を直しました')
-
-    const stored = [localStorage, sessionStorage].flatMap((storage) =>
-      Array.from({ length: storage.length }, (_, index) => {
-        const key = storage.key(index) ?? ''
-        return `${key}=${storage.getItem(key) ?? ''}`
-      }),
-    )
-    for (const value of stored) {
-      expect(value).not.toContain('sato.hanako@example.com')
-      expect(value).not.toContain('佐藤')
-    }
-    expect(window.location.href).toBe(before.href)
-    expect(window.history.length).toBe(before.length)
-    expect(screen.getByTestId('location')).toHaveTextContent('/admin/users')
-    for (const spy of spies) {
-      expect(spy).not.toHaveBeenCalled()
-    }
-  })
-
   it('shows every text in English on an English screen', async () => {
     const user = userEvent.setup()
     const fake = fakeApi(pageOf({ items: [TARGET] }))
@@ -1045,27 +1024,6 @@ describe('UserAdminPage privacy, language and accessibility', () => {
     await rowsShown()
     expect(failureAlert()).toBeInTheDocument()
     expect(await axe(shownView.container)).toHaveNoViolations()
-  })
-
-  it('has no accessibility violations for the six theme and font size combinations', async () => {
-    for (const theme of ['light', 'dark'] as const) {
-      for (const fontSize of FONT_SIZES) {
-        const fake = fakeApi()
-        const view = renderUserAdmin(<UserAdminPage api={fake.api} now={() => NOW} />, {
-          preferences: { language: 'ja', theme, fontSize },
-        })
-        await rowsShown()
-        // light は属性なし（DisplaySettingsProvider の applyHtmlAttributes）
-        await waitFor(() =>
-          expect(document.documentElement).toHaveAttribute('data-font-size', fontSize),
-        )
-        expect(document.documentElement.getAttribute('data-theme')).toBe(
-          theme === 'light' ? null : theme,
-        )
-        expect(await axe(view.container), `${theme}-${fontSize}`).toHaveNoViolations()
-        view.unmount()
-      }
-    }
   })
 })
 

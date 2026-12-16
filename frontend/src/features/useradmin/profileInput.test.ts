@@ -18,12 +18,7 @@
 //
 // 氏名・言語の入力の確かめと文言の鍵のテスト（functional-spec.md の D16・7.6、frontend-components.md の 7節）。
 import { describe, expect, it } from 'vitest'
-import {
-  checkProfileName,
-  PROFILE_FIELDS,
-  profileMessageKey,
-  toProfileReason,
-} from './profileInput'
+import { checkProfileName, profileMessageKey, toProfileReason } from './profileInput'
 
 describe('profileInput', () => {
   it('checks the name with the three screen reasons in order', () => {
@@ -64,9 +59,5 @@ describe('profileInput', () => {
     expect(profileMessageKey('displayName', 'unknown')).toBeUndefined()
     expect(profileMessageKey('language', 'unknown')).toBeUndefined()
     expect(profileMessageKey('displayName', 'invalidValue')).toBeUndefined()
-  })
-
-  it('knows only the two fields of the request', () => {
-    expect(PROFILE_FIELDS).toEqual(['displayName', 'language'])
   })
 })

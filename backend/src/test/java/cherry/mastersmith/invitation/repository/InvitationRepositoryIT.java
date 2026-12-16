@@ -19,8 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.common.paging.Paging;
 import cherry.mastersmith.common.persistence.RowLockUnavailableException;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.RowLockHolder;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.invitation.domain.Invitation;
 import cherry.mastersmith.invitation.domain.InvitationEmail;
 import cherry.mastersmith.invitation.domain.InvitationState;
@@ -28,7 +28,6 @@ import cherry.mastersmith.invitation.domain.SendResult;
 import cherry.mastersmith.user.domain.Language;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
@@ -40,30 +39,22 @@ import java.util.function.Consumer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** 招待の DB アクセスの結合テスト（組み込みの H2。BR2.3・BR4.3・BR5.1・BR5.2・BR11.1）。 */
-@SpringBootTest(properties = "mastersmith.auth.password.bcrypt-cost=4")
+@InternalDbSpringBootTest(properties = InternalDbSpringBootTest.FAST_BCRYPT)
 class InvitationRepositoryIT {
 
     private static final Instant T0 = Instant.parse("2026-09-22T00:00:00Z");
 
     private static final AtomicInteger SEQ = new AtomicInteger(1000);
 
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
+    @Value("${spring.datasource.url}")
+    String databaseUrl;
 
     @Autowired
     InvitationRepository repository;
@@ -236,7 +227,7 @@ class InvitationRepositoryIT {
                 r -> r.findByTokenHashForUpdate(hash(7)));
 
         try (RowLockHolder holder = RowLockHolder.hold(
-                TestDatabase.url(tempDir),
+                databaseUrl,
                 "SELECT invitation_id FROM invitations WHERE invitation_id = ? FOR UPDATE",
                 saved.getInvitationId())) {
             assertThat(holder.lockedRows()).isEqualTo(1);

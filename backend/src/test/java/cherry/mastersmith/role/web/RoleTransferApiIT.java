@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
+import cherry.mastersmith.common.testsupport.ConnectionHoldRecorder;
 import cherry.mastersmith.common.testsupport.OperationGateBarrier.Gate;
 import cherry.mastersmith.common.testsupport.OperationGateBarrier.Point;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
@@ -65,13 +66,20 @@ import tools.jackson.databind.json.JsonMapper;
  * {@code RoleTransferAuditIT} を、組 {@link Audit}（{@link Nested}）としてまとめた。文脈は1つで、待ち合わせの口（{@link TestRoleBarrier}）を
  * 取り込む（もとの {@code RoleTransferAuditIT} は取り込んでいなかった。待ち合わせの口は、止める点を決めない限り何もせずに通す）。テストの数と
  * 確かめはもとのまま。
+ *
+ * <p>2巡目 段3（テストの見直し）で、同じ入力の接続の数（もとの {@code RoleConnectionUsageIT#transfer}。{@code scalability-design.md}
+ * 2.1・2.2、計画の D-9）を組 {@link Audit} の同じテストへ移した。接続を貸す部品の包み（{@link ConnectionHoldRecorder}）は数えるほかは何も
+ * せずに通す。
  */
 @AuthApiSpringBootTest
-@Import(TestRoleBarrier.Config.class)
+@Import({TestRoleBarrier.Config.class, ConnectionHoldRecorder.Config.class})
 class RoleTransferApiIT {
 
     @Autowired
     TestRoleBarrier barrier;
+
+    @Autowired
+    ConnectionHoldRecorder recorder;
 
     @LocalServerPort
     int port;
@@ -312,7 +320,8 @@ class RoleTransferApiIT {
     /**
      * 権限の YAML の適用の監査（もとの {@code RoleTransferAuditIT}。BR11.4・BR11.5・BR11.7・BR11.3、NFR5.1・NFR5.5・NFR5.6、AC1.1.16・
      * AC3.1.9）。適用は1回を1行にし、対象の列を空にして detail にファイルの SHA-256・指紋・ロールごとの要約を書く。確かめと書き出しは行を
-     * 増やさない。ロールが多く detail が上限を超えるときは要約に切り替わる。
+     * 増やさない。ロールが多く detail が上限を超えるときは要約に切り替わる。同じ入力の接続の数（適用・業務の拒否は 2 本、確かめと書き出しは
+     * 1 本）も同じテストで確かめる。
      */
     @Nested
     @DisplayName("audit")
@@ -330,7 +339,8 @@ class RoleTransferApiIT {
 
         @Test
         @DisplayName(
-                "one apply is one row with the actor, empty targets and the file hash, fingerprint and per role counts")
+                "one apply is one row with the actor, empty targets and the file hash, fingerprint and per role counts,"
+                        + " holding two connections while a check and an export hold one")
         void applyRow() {
             String name = RoleFixtures.uniqueName("監査");
             long roleId = fixtures.role(name);
@@ -339,11 +349,18 @@ class RoleTransferApiIT {
                     + "\":\n    schemas:\n      SALES: {main: READ}\n      GONE: {main: FULL}\n";
             int before = transferRows().size();
 
+            recorder.reset();
             HttpResponse<String> checked = api.check(admin.token(), yaml);
-            api.export(admin.token());
+            assertThat(checked.statusCode()).as(checked.body()).isEqualTo(200);
+            assertThat(recorder.maxHeldByOneThread()).as("確かめ").isEqualTo(1);
+            assertThat(recorder.held(() -> api.export(admin.token()), 200))
+                    .as("書き出し")
+                    .isEqualTo(1);
             assertThat(transferRows()).as("確かめと書き出しは監査に残さない").hasSize(before);
             String fingerprint = RoleApi.fingerprintOf(checked);
-            assertThat(api.apply(admin.token(), yaml, fingerprint).statusCode()).isEqualTo(200);
+            assertThat(recorder.held(() -> api.apply(admin.token(), yaml, fingerprint), 200))
+                    .as("適用")
+                    .isEqualTo(2);
 
             List<Map<String, Object>> rows = transferRows();
             assertThat(rows).hasSize(before + 1);
@@ -370,13 +387,16 @@ class RoleTransferApiIT {
         }
 
         @Test
-        @DisplayName("a stale apply is one FAILURE row with the requested fingerprint and an empty target")
+        @DisplayName("a stale apply is one FAILURE row with the requested fingerprint and an empty target and holds two"
+                + " connections")
         void staleRow() {
             String name = RoleFixtures.uniqueName("監査 古い");
             String yaml = "version: 1\nroles:\n  \"" + name + "\":\n    schemas:\n      SALES: {main: READ}\n";
             String requested = "e".repeat(64);
 
-            assertThat(api.apply(admin.token(), yaml, requested).statusCode()).isEqualTo(409);
+            assertThat(recorder.held(() -> api.apply(admin.token(), yaml, requested), 409))
+                    .as("業務の拒否（2つ目のトランザクションで失敗の監査）")
+                    .isEqualTo(2);
 
             Map<String, Object> row = transferRows().getLast();
             assertThat(row.get("RESULT")).isEqualTo("FAILURE");

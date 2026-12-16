@@ -201,6 +201,7 @@
 - 重複候補: C21・C22（Prop）は C01〜C20 の判定を一般化したもの。Unit 側は境界と理由の順の具体例として価値がある。
 - C18 の7つの引数（改行・タブ・CR・NUL・BEL・DEL・U+2028）は、引数ごとに列を分けると同じ IN・OU の列が7つ並ぶため1列にした。
 - C15・C16・C17・C19・C20 は理由の判定の順（空白 → 長さ → 制御文字 → 見えない文字だけ）を確かめる。C15 と C02 は理由が同じだが入力の種類が違う。
+- まとめた（2巡目 段3）: `RoleNameTest`（Unit）と `RoleNameKeyPropertyTest`（Prop）の確かめは、group の `GroupNameTest`・`GroupNamePropertyTest` と型の名前のほかは同じ写しだったため、確かめの本体を共通の抽象テスト（`role/testsupport/AbstractEntityNameTest`・`AbstractEntityNamePropertyTest`。型ごとの口は `role/testsupport/EntityNameType`）に寄せ、`RoleNameTest`・`RoleNameKeyPropertyTest` はこのクラスの名前の値の型を渡して同じ確かめを流す形にした。本体の名前の値の型は変えていない。テストのメソッドの名前・説明文・入力の値・表明は抽象テストにそのまま残し、両方の型で流す（性質ベースのテストも両方の型で残す）ため、この表の列と対応表はそのまま。
 
 ### RoleName（キーと同値: `key`・`sameAs`・`equals`）
 
@@ -247,6 +248,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C01（Unit）と C09（Prop）は「大文字と小文字だけの違いは同じキー」。C09 は日本語・全角・サロゲートも含めて一般化している。性質ベースのテストは決まりで必要なため、まとめる候補（Unit 側を代表例に絞る）。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C02（Unit）と C10（Prop）は「全角と半角は違うキー」で同じ組。上と同じ扱い。
+- まとめた（2巡目 段3）: `RoleNameTest`（Unit）と `RoleNameKeyPropertyTest`（Prop）の確かめは、group の `GroupNameTest`・`GroupNamePropertyTest` と型の名前のほかは同じ写しだったため、確かめの本体を共通の抽象テスト（`role/testsupport/AbstractEntityNameTest`・`AbstractEntityNamePropertyTest`。型ごとの口は `role/testsupport/EntityNameType`）に寄せ、`RoleNameTest`・`RoleNameKeyPropertyTest` はこのクラスの名前の値の型を渡して同じ確かめを流す形にした。本体の名前の値の型は変えていない。テストのメソッドの名前・説明文・入力の値・表明は抽象テストにそのまま残し、両方の型で流す（性質ベースのテストも両方の型で残す）ため、この表の列と対応表はそのまま。ロールだけにある性質（全角は別の鍵。C10 `RoleNameKeyPropertyTest#fullWidthIsAnotherKey`）は `RoleNameKeyPropertyTest` に残した。
 
 ### RoleProblemTypes・RoleProblemTypeCatalog（問題の種類と拒否の理由）
 

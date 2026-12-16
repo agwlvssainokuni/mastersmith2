@@ -23,14 +23,12 @@
 | `backend/src/test/java/cherry/mastersmith/group/service/GroupMembershipQueryIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/group/service/GroupMembershipQueryCountIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/group/postgres/PgGroupFlowIT.java` | [Pg-IT] |
-| `backend/src/test/java/cherry/mastersmith/group/web/GroupAdminApiIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/group/web/GroupAdminApiIT.java` | [IT]（2巡目 段3で、もとの `GroupConnectionUsageIT` の成功・読み取り・同じ名前の接続の数を移した） |
 | `backend/src/test/java/cherry/mastersmith/group/web/GroupAdminAuthorizationApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/group/web/GroupAdminIdorApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/group/web/GroupAdminMassAssignmentIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/group/web/GroupNameConflictIT.java` | [IT]（段4で、もとの `GroupConflictAuditIT` を組 `Audit`（`@Nested`）にまとめた） |
-| `backend/src/test/java/cherry/mastersmith/group/web/GroupConcurrencyIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/group/web/GroupBusyLogIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/group/web/GroupConnectionUsageIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/group/web/GroupNameConflictIT.java` | [IT]（段4で、もとの `GroupConflictAuditIT` を組 `Audit`（`@Nested`）にまとめた。2巡目 段3で、もとの `GroupConnectionUsageIT#violation` と `GroupBusyLogIT` の名前の鍵の段を組 `Audit` の同じ入力のテストにまとめた） |
+| `backend/src/test/java/cherry/mastersmith/group/web/GroupConcurrencyIT.java` | [IT]（2巡目 段3で、もとの `GroupBusyLogIT` の行とメンバーの主キーの段と、`GroupConnectionUsageIT` の行を持たれた削除をまとめた） |
 | `backend/src/test/java/cherry/mastersmith/group/web/GroupSecretLeakIT.java` | [IT]（段4で、もとの `GroupSecretLeakIT`・`GroupUniqueViolationSecretLeakIT` の2クラスを、`Members`・`UniqueViolation` の組（`@Nested`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/group/web/GroupAdminMetricsIT.java` | [IT] |
 
@@ -78,6 +76,7 @@
 - 段3（重複を消す）で、下の 1・2 と、漏れの確かめの INFO の回（`GroupUniqueViolationSecretLeakIT#infoLevel`。残す側は同じクラスの TRACE の回で、本体にログの水準で分かれる経路は無い）を消した。表から外した列は 3 列で、今は 26 枚の表・304 列。列の番号は振り直していない。3・4 は消せる組か（片方がもう片方の IN・OU を含むか）を確かめたが、どちらも含まないため残した（まとめる候補のまま。作成の表と名前の変更の表の変換メモ）。
 - 段4（重複をまとめる）で、同じ文脈と同じ準備を持つクラスを1つにした。`GroupSecretLeakIT` と `GroupUniqueViolationSecretLeakIT` を `GroupSecretLeakIT` の組（`Members`・`UniqueViolation`）に、`GroupConflictAuditIT` を `GroupNameConflictIT` の組 `Audit` にまとめ（Spring のテストの文脈の起動が4回から2回になった）、重なりの起こし方を `GroupNameConflictIT` の2つの補助（待たない違反・名前の鍵の待ちの上限切れ）に寄せた。`GroupConnectionUsageIT` は、role と写していた準備（起動の決まり文句と内部DB の一時ディレクトリ・要求を1つ送って最大を返す補助）を `AuthApiSpringBootTest` と `common/testsupport/ConnectionHoldRecorder#held` に寄せた。流れるケースの数と確かめは変えていない（列は消していない）。ほかの「まとめる候補」は、共通の決まりのまとめ方に当たらないため、各表の変換メモに「残した（まとめない）」と理由を書いた。
 - 段4で、別の担当が問題の種類の表を扱った。機能をまたいで同じ形の確かめ（文言・一覧が `all()` と同じ・登録の表に重ならずに集まる）の3列をルートのパッケージの `ProblemTypeCatalogsTest` の group の行にまとめ、同じ一覧を2回登録したときの重なりの拒否（`GroupProblemTypeCatalogTest#duplicateIsRefused`）は common の `ProblemTypeRegistryTest` が同じ分岐を確かめるため消した（1 列を外し、今は 26 枚の表・303 列）。
+- 2巡目 段3（テストの見直し）で、同じ入力を応答・監査・接続の数・ログに分けて別のクラスで起こしていた `GroupConnectionUsageIT`・`GroupBusyLogIT` を、入力ごとに1つのテストで確かめる形にした（role の `RoleConnectionUsageIT`・`RoleBusyLogTraceIT` と同じ見直し）。違反の経路と名前の鍵の上限切れは `GroupNameConflictIT.Audit` の同じ入力のテストへ、行を持たれた削除とメンバーの主キーの上限切れは `GroupConcurrencyIT` へ、成功・読み取り・同じ名前の拒否の接続の数は `GroupAdminApiIT` へ移した（Spring のテストの文脈の起動が2回減った）。表から外した列は 4 列で、今は 26 枚の表・299 列。表明は移した先のテストにすべて残した（各表の変換メモの「まとめた（2巡目 段3）」）。あわせて、GroupName の単体テストと性質ベースのテストの確かめを、role と共通の抽象テスト（`role/testsupport/AbstractEntityNameTest`・`AbstractEntityNamePropertyTest`）に寄せた（GroupName の表の変換メモ）。
 - 同じ層で IN・OU が重なり、整理の効果がはっきりしているもの:
   1. `GroupAdminIdorApiIT#missingUsers` と `GroupAdminApiIT#memberRules`（存在しない利用者の追加）（メンバーの追加の表の C10・C04）。C10 が C04 を含む（ID の種類が多く、状態も読み直す） → 段3で C04 を消した。
   2. `GroupAdminIdorApiIT#removingOthers` と `GroupAdminApiIT#memberRules`（存在しない利用者の外し）（メンバーの外しの表の C08・C02）。C08 が C02 を含む → 段3で C02 を消した。
@@ -177,6 +176,7 @@
 - 重複候補: C21・C22（Prop）は C01〜C20 の判定を一般化したもの。Unit 側は境界と理由の順の具体例として価値がある。
 - C18 の7つの引数は、引数ごとに列を分けると同じ IN・OU の列が7つ並ぶため1列にした。
 - この表は `docs/pcl/backend/role-core.md` の RoleName（名前の検証）と列の並びまで同じ（末尾の「role との対応」を参照）。
+- まとめた（2巡目 段3）: `GroupNameTest`（Unit）と `GroupNamePropertyTest`（Prop）の確かめは、role の `RoleNameTest`・`RoleNameKeyPropertyTest` と型の名前のほかは同じ写しだったため、確かめの本体を共通の抽象テスト（`role/testsupport/AbstractEntityNameTest`・`AbstractEntityNamePropertyTest`。型ごとの口は `role/testsupport/EntityNameType`）に寄せ、`GroupNameTest`・`GroupNamePropertyTest` はこのクラスの名前の値の型を渡して同じ確かめを流す形にした。本体の名前の値の型は変えていない。テストのメソッドの名前・説明文・入力の値・表明は抽象テストにそのまま残し、両方の型で流す（性質ベースのテストも両方の型で残す）ため、この表の列と対応表はそのまま。
 
 ### GroupName（キーと同値: `key`・`sameAs`・`equals`）
 
@@ -222,6 +222,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C01（Unit）と C09（Prop）は「大文字と小文字だけの違いは同じキー」。C09 は日本語・全角・サロゲートも含めて一般化している。性質ベースのテストは決まりで必要なため、まとめる候補（Unit 側を代表例に絞る）。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - role の RoleName にある「全角は別のキー」の性質ベースのテスト（`RoleNameKeyPropertyTest#fullWidthIsAnotherKey`）に当たるものは group には無い。C02 の Unit だけで確かめている。
+- まとめた（2巡目 段3）: `GroupNameTest`（Unit）と `GroupNamePropertyTest`（Prop）の確かめは、role の `RoleNameTest`・`RoleNameKeyPropertyTest` と型の名前のほかは同じ写しだったため、確かめの本体を共通の抽象テスト（`role/testsupport/AbstractEntityNameTest`・`AbstractEntityNamePropertyTest`。型ごとの口は `role/testsupport/EntityNameType`）に寄せ、`GroupNameTest`・`GroupNamePropertyTest` はこのクラスの名前の値の型を渡して同じ確かめを流す形にした。本体の名前の値の型は変えていない。テストのメソッドの名前・説明文・入力の値・表明は抽象テストにそのまま残し、両方の型で流す（性質ベースのテストも両方の型で残す）ため、この表の列と対応表はそのまま。
 
 ### GroupProblemTypes・GroupProblemTypeCatalog（問題の種類と拒否の理由）
 
@@ -918,69 +919,68 @@
 ### グループの作成 `POST /api/admin/groups`
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C21 | C22 | C23 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[名前の入力]** | | | | | | | | | | | | | | | | | | | | | | |
-| IN | IN-1.1 | └ 有効な名前（前後の空白なし） | | | | | | | | | | | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | |
-| IN | IN-1.2 | └ 前後に半角・全角の空白を付けた有効な名前 | ◯ | | | | | | | | | | | | | | | | | | | | | |
-| IN | IN-1.3 | └ 空文字 | | ◯ | | | | | | | | | | | | | | | | | | | | |
-| IN | IN-1.4 | └ 空白だけ（半角・全角） | | | ◯ | | | | | | | | | | | | | | | | | | | |
-| IN | IN-1.5 | └ 65 コードポイントの名前 | | | | ◯ | | | | | | | | | | | | | | | | | | |
-| IN | IN-1.6 | └ 改行・タブを含む名前 | | | | | ◯ | | | | | | | | | | | | | | | | | |
-| IN | IN-1.7 | └ 本文に `name` が無い（`{}`） | | | | | | ◯ | | | | | | | | | | | | | | | | |
-| IN | IN-1.8 | └ 64 コードポイントの名前 | | | | | | | ◯ | | | | | | | | | | | | | | | |
-| IN | IN-1.9 | └ 既存のグループと大文字と小文字だけが違う名前 | | | | | | | | ◯ | | | | | | | | | | | | | | |
-| IN | IN-1.10 | └ 既存のグループと全角・半角が違う名前 | | | | | | | | | ◯ | | | | | | | | | | | | | |
-| IN | IN-1.11 | └ 既存のグループと同じ名前 | | | | | | | | | | ◯ | ◯ | | | | | | | | | | | ◯ |
-| IN | IN-2 | **[本文の余分な項目]** | | | | | | | | | | | | | | | | | | | | | | |
-| IN | IN-2.1 | └ `groupId`・`createdAt`・`nameKey`・`createdBy` を足す | | | | | | | | | | | | ◯ | | | | | | | | | | |
-| IN | IN-3 | **[言語]** | | | | | | | | | | | | | | | | | | | | | | |
-| IN | IN-3.1 | └ `Accept-Language` なし（既定の日本語） | | | | | | | | | | ◯ | | | | | | | | | | | | |
-| IN | IN-3.2 | └ `Accept-Language` が英語 | | | | | | | | | | | ◯ | | | | | | | | | | | |
-| IN | IN-4 | **[同時の操作・環境]** | | | | | | | | | | | | | | | | | | | | | | |
-| IN | IN-4.1 | └ 同じ名前の鍵の作成が重なり、後の側が確かめの後に止まる間に先の側が確定する（一意の違反の経路 #2） | | | | | | | | | | | | | ◯ | | ◯ | | | | ◯ | ◯ | | |
-| IN | IN-4.2 | └ 先の側が書いた後、確定させずに止まる（名前の鍵の待ちの上限切れ #3） | | | | | | | | | | | | | | ◯ | | ◯ | | | | | | |
-| IN | IN-4.3 | └ 別の接続が同じ名前の鍵の行を確定させずに挿入している | | | | | | | | | | | | | | | | | ◯ | | | | | |
-| IN | IN-4.5 | └ ログの水準が TRACE | | | | | | | | | | | | | | | | | | | | ◯ | | |
-| IN | IN-4.6 | └ 内部DB が PostgreSQL | | | | | | | | | | | | | | | | | | | | | ◯ | ◯ |
-| OU | OU-1 | **[応答]** | | | | | | | | | | | | | | | | | | | | | | |
-| OU | OU-1.1 | └ 201、項目は `groupId`・`name`・`createdAt`・`updatedAt` だけ | ◯ | | | | | | | | | | | | | | | | | | | | ◯ | |
-| OU | OU-1.2 | └ `name` は前後の空白を除いた値、`createdAt` と `updatedAt` が同じ | ◯ | | | | | | | | | | | | | | | | | | | | | |
-| OU | OU-1.3 | └ 201 | | | | | | | ◯ | | ◯ | | | ◯ | | | | | | ◯ | | | | |
-| OU | OU-1.4 | └ 400 `VALIDATION_FAILED`、`fieldErrors` が `name` の `REQUIRED` | | ◯ | ◯ | | | | | | | | | | | | | | | | | | | |
-| OU | OU-1.5 | └ 400 `VALIDATION_FAILED`、`fieldErrors` が `name` の `TOO_LONG` | | | | ◯ | | | | | | | | | | | | | | | | | | |
-| OU | OU-1.6 | └ 400 `VALIDATION_FAILED`、`fieldErrors` が `name` の `INVALID_CHARACTER` | | | | | ◯ | | | | | | | | | | | | | | | | | |
-| OU | OU-1.7 | └ 400 `VALIDATION_FAILED`（`fieldErrors` は見ない） | | | | | | ◯ | | | | | | | | | | | | | | | | |
-| OU | OU-1.8 | └ 409 `GROUP_NAME_DUPLICATE` | | | | | | | | ◯ | | ◯ | | | | | | | | | | | | ◯ |
-| OU | OU-1.9 | └ Problem Details（`application/problem+json`、`status`・`code`・`title`・`type`） | | | | | | | | | | ◯ | | | | | | | | | | | | |
-| OU | OU-1.10 | └ `title` が日本語の決まった文 | | | | | | | | | | ◯ | | | | | | | | | | | | |
-| OU | OU-1.11 | └ `title` が英語の決まった文 | | | | | | | | | | | ◯ | | | | | | | | | | | |
-| OU | OU-1.12 | └ `title`・`detail` に名前・ID を含まず、本文に `Exception`・`PUBLIC.` を含まない | | | | | | | | | | ◯ | ◯ | | | | | | | | | | | |
-| OU | OU-1.13 | └ 応答の `groupId`・`createdAt` はサーバーが決めた値 | | | | | | | | | | | | ◯ | | | | | | | | | | |
-| OU | OU-1.14 | └ 先の側は 201、後の側は 409 `GROUP_NAME_DUPLICATE` | | | | | | | | | | | | | ◯ | | ◯ | | | | | | | |
-| OU | OU-1.15 | └ 先の側は放すまで終わらず 201、後の側は 409 `GROUP_BUSY` | | | | | | | | | | | | | | ◯ | | | | | | | | |
-| OU | OU-1.16 | └ 後の側は 409 `GROUP_BUSY`、先の側は放した後に 201 | | | | | | | | | | | | | | | | ◯ | | | | | | |
-| OU | OU-1.17 | └ 409 `GROUP_BUSY` | | | | | | | | | | | | | | | | | ◯ | | | | | |
-| OU | OU-1.18 | └ 先の側は 201、後の側は 409（`code` は見ない） | | | | | | | | | | | | | | | | | | | ◯ | ◯ | | |
-| OU | OU-1.19 | └ 負けた側の応答の本文に一意の違反の文（制約の名前・違反の文・`could not execute statement`）を含まない | | | | | | | | | | | | | | | | | | | | ◯ | | |
-| OU | OU-2 | **[DB の状態]** | | | | | | | | | | | | | | | | | | | | | | |
-| OU | OU-2.1 | └ 作ったグループが詳細（`members` は空）と一覧（`items`・`page`・`size`=20・`total`）で読める | ◯ | | | | | | | | | | | | | | | | | | | | | |
-| OU | OU-2.2 | └ `name_key` は小文字にした名前、指定した `groupId` の行は無い | | | | | | | | | | | | ◯ | | | | | | | | | | |
-| OU | OU-2.3 | └ 同じ名前の鍵の行は1行だけ | | | | | | | | | | | | | ◯ | ◯ | | | | | | | | |
-| OU | OU-3 | **[監査]** | | | | | | | | | | | | | | | | | | | | | | |
-| OU | OU-3.1 | └ 入力の誤りでは GROUP_ の監査の行が増えない | | ◯ | ◯ | ◯ | ◯ | ◯ | | | | | | | | | | | | | | | | |
-| OU | OU-3.2 | └ 成功で GROUP_ の監査の行が1行増える | | | | | | | ◯ | | | | | | | | | | | | | | | |
-| OU | OU-3.3 | └ `GROUP_CREATED` の SUCCESS と FAILURE が1行ずつ、FAILURE は理由 `GROUP_NAME_DUPLICATE`・操作した人・対象のグループは空・detail に名前 | | | | | | | | | | | | | | | ◯ | | | | | | | |
-| OU | OU-3.4 | └ BUSY の時点で監査の行は増えず、後に先の側の SUCCESS の1行だけが残る | | | | | | | | | | | | | | | | ◯ | | | | | | |
-| OU | OU-3.5 | └ 監査の行に一意の違反の文を含まない | | | | | | | | | | | | | | | | | | | | ◯ | | |
-| OU | OU-3.6 | └ `GROUP_CREATED` の SUCCESS が1行増える | | | | | | | | | | | | | | | | | | | | | ◯ | |
-| OU | OU-4 | **[ログ]** | | | | | | | | | | | | | | | | | | | | | | |
-| OU | OU-4.1 | └ 応答の `traceId` の排他の WARN（`lockKind` は `GROUP_NAME_KEY`、`exceptionClass` あり）がちょうど1行、項目は決まったものだけ | | | | | | | | | | | | | | | | | ◯ | | | | | |
-| OU | OU-4.2 | └ ログに名前の鍵・排他や違反の例外の文を含まない | | | | | | | | | | | | | | | | | ◯ | | | | | |
-| OU | OU-4.3 | └ ログに一意の違反の文を含まない | | | | | | | | | | | | | | | | | | | | ◯ | | |
-| OU | OU-4.4 | └ ログにメソッドの呼び出しの追跡（`ENTER GroupAdminService#create`）が出ている | | | | | | | | | | | | | | | | | | | | ◯ | | |
-| OU | OU-5 | **[接続]** | | | | | | | | | | | | | | | | | | | | | | |
-| OU | OU-5.1 | └ 1つのスレッドが同時に持つ接続は最大 2 | | | | | | | | | | | | | | | | | | ◯ | ◯ | | | |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C18 | C21 | C22 | C23 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[名前の入力]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 有効な名前（前後の空白なし） |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-1.2 | └ 前後に半角・全角の空白を付けた有効な名前 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 空文字 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ 空白だけ（半角・全角） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ 65 コードポイントの名前 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ 改行・タブを含む名前 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.7 | └ 本文に `name` が無い（`{}`） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.8 | └ 64 コードポイントの名前 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.9 | └ 既存のグループと大文字と小文字だけが違う名前 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.10 | └ 既存のグループと全角・半角が違う名前 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.11 | └ 既存のグループと同じ名前 |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[本文の余分な項目]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ `groupId`・`createdAt`・`nameKey`・`createdBy` を足す |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-3 | **[言語]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ `Accept-Language` なし（既定の日本語） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.2 | └ `Accept-Language` が英語 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-4 | **[同時の操作・環境]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 同じ名前の鍵の作成が重なり、後の側が確かめの後に止まる間に先の側が確定する（一意の違反の経路 #2） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  | ◯ |  |  |
+| IN | IN-4.2 | └ 先の側が書いた後、確定させずに止まる（名前の鍵の待ちの上限切れ #3） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |
+| IN | IN-4.5 | └ ログの水準が TRACE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-4.6 | └ 内部DB が PostgreSQL |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| OU | OU-1 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 201、項目は `groupId`・`name`・`createdAt`・`updatedAt` だけ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.2 | └ `name` は前後の空白を除いた値、`createdAt` と `updatedAt` が同じ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 201 |  |  |  |  |  |  | ◯ |  | ◯ |  |  | ◯ |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.4 | └ 400 `VALIDATION_FAILED`、`fieldErrors` が `name` の `REQUIRED` |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ 400 `VALIDATION_FAILED`、`fieldErrors` が `name` の `TOO_LONG` |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ 400 `VALIDATION_FAILED`、`fieldErrors` が `name` の `INVALID_CHARACTER` |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.7 | └ 400 `VALIDATION_FAILED`（`fieldErrors` は見ない） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.8 | └ 409 `GROUP_NAME_DUPLICATE` |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1.9 | └ Problem Details（`application/problem+json`、`status`・`code`・`title`・`type`） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.10 | └ `title` が日本語の決まった文 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.11 | └ `title` が英語の決まった文 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.12 | └ `title`・`detail` に名前・ID を含まず、本文に `Exception`・`PUBLIC.` を含まない |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.13 | └ 応答の `groupId`・`createdAt` はサーバーが決めた値 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.14 | └ 先の側は 201、後の側は 409 `GROUP_NAME_DUPLICATE` |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |
+| OU | OU-1.15 | └ 先の側は放すまで終わらず 201、後の側は 409 `GROUP_BUSY` |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.16 | └ 後の側は 409 `GROUP_BUSY`、先の側は放した後に 201 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.17 | └ 409 `GROUP_BUSY` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.18 | └ 先の側は 201、後の側は 409（`code` は見ない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |
+| OU | OU-1.19 | └ 負けた側の応答の本文に一意の違反の文（制約の名前・違反の文・`could not execute statement`）を含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2 | **[DB の状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 作ったグループが詳細（`members` は空）と一覧（`items`・`page`・`size`=20・`total`）で読める | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ `name_key` は小文字にした名前、指定した `groupId` の行は無い |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 同じ名前の鍵の行は1行だけ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-3 | **[監査]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 入力の誤りでは GROUP_ の監査の行が増えない |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.2 | └ 成功で GROUP_ の監査の行が1行増える |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.3 | └ `GROUP_CREATED` の SUCCESS と FAILURE が1行ずつ、FAILURE は理由 `GROUP_NAME_DUPLICATE`・操作した人・対象のグループは空・detail に名前 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-3.4 | └ BUSY の時点で監査の行は増えず、後に先の側の SUCCESS の1行だけが残る |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-3.5 | └ 監査の行に一意の違反の文を含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-3.6 | └ `GROUP_CREATED` の SUCCESS が1行増える |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-4 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 応答の `traceId` の排他の WARN（`lockKind` は `GROUP_NAME_KEY`、`exceptionClass` あり）がちょうど1行、項目は決まったものだけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-4.2 | └ ログに名前の鍵・排他や違反の例外の文を含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-4.3 | └ ログに一意の違反の文を含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-4.4 | └ ログにメソッドの呼び出しの追跡（`ENTER GroupAdminService#create`）が出ている |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-5 | **[接続]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5.1 | └ 1つのスレッドが同時に持つ接続は最大 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `GroupAdminApiIT#create` [IT] — 作成の応答の形と、詳細・一覧での読み直し
@@ -997,11 +997,9 @@
 - C12: `GroupAdminMassAssignmentIT#createIgnoresExtraFields` [IT]
 - C13: `GroupNameConflictIT#createViolationWithoutWaiting` [IT]
 - C14: `GroupNameConflictIT#createKeyTimeout` [IT]
-- C15: `GroupNameConflictIT.Audit#createViolationIsAuditedOnce` [IT] — 段4で `GroupConflictAuditIT` から組 `Audit` へ移した
-- C16: `GroupNameConflictIT.Audit#busyIsNotAudited` [IT] — 段4で `GroupConflictAuditIT` から組 `Audit` へ移した
-- C17: `GroupBusyLogIT#oneWarningPerBusy`（名前の鍵） [IT] — 1つのメソッドで3つの待ちを順に起こす。待ちごとに列を分け、ほかは削除とメンバーの追加の表に置いた
-- C18: `GroupConnectionUsageIT#successAndReads`（作成） [IT]
-- C19: `GroupConnectionUsageIT#violation` [IT]
+- C15: `GroupNameConflictIT.Audit#createViolationIsAuditedOnce` [IT] — 段4で `GroupConflictAuditIT` から組 `Audit` へ移した。2巡目 段3で C19 `GroupConnectionUsageIT#violation`（接続の数）をまとめた
+- C16: `GroupNameConflictIT.Audit#busyIsNotAudited` [IT] — 段4で `GroupConflictAuditIT` から組 `Audit` へ移した。2巡目 段3で C17 `GroupBusyLogIT#oneWarningPerBusy`（名前の鍵）の WARN とログの確かめをまとめた
+- C18: `GroupAdminApiIT#connections`（作成） [IT] — 2巡目 段3で `GroupConnectionUsageIT#successAndReads` から移した
 - C21: `GroupSecretLeakIT.UniqueViolation#traceLevel` [IT] — 段4で `GroupUniqueViolationSecretLeakIT` から組 `UniqueViolation` へ移した
 - C22: `PgGroupFlowIT#createMembersAndDelete`（作成の段） [Pg-IT] — 作成・追加・詳細・外し・削除の一連の流れを段ごとに各表へ分けた
 - C23: `PgGroupFlowIT#failures`（同じ名前の作成） [Pg-IT]
@@ -1014,6 +1012,7 @@
 - 重複候補: C08（大文字と小文字だけ違う → 409）と C09（全角 → 201）は、名前のキーの決まりの両面で、GroupName の表（キーの C01・C02）と同じ決まりを API で確かめる。層が違う（IT は実際の DB の一意の制約まで通る）。
 - 重複候補: C10 と C23（Pg-IT）は「同じ名前 → 409 `GROUP_NAME_DUPLICATE`」の同じ組。Pg-IT は決まりで必要なため、まとめる候補にもしない。C01 と C22 も同じ。
 - 名前の入力の誤り（C02〜C06）は、名前の変更の表の C02〜C05 と同じ入力を同じテストのメソッドの中で流す。口ごとに確かめる価値はあるが、理由ごとの網羅は GroupName の単体の表に任せ、API では代表の1件に絞る候補。段4でも残した（まとめない）: 代表の1件に絞る形は流れる確かめが減り、共通の決まりの 4 に当たる（段4の依頼で個別に挙げたテストではない）。
+- まとめた（2巡目 段3）: 同じ入力を監査・接続の数・ログに分けて別のクラスで起こしていた列を、入力ごとに1つのテストにした。C15（監査）と C19（接続の数）は同じ名前の作成の「違反の経路 #2」（`AFTER_CHECK`）で、`GroupNameConflictIT.Audit#createViolationIsAuditedOnce` に接続の数を足してまとめた（C19 の列を C15 に寄せた）。C16（`busyIsNotAudited`）と C17（`GroupBusyLogIT` の名前の鍵）は、同じ名前の鍵を確定させずに持つ相手（アプリの作成の要求か別の接続か）を待つ上限切れで、本体の同じ書き込み（`GroupStore#insertGroup` の `flushed(GROUP_NAME_KEY, …)`）の上限切れの分岐（WARN を1行出して `Busy`）を通る。C16 に WARN とログの確かめを足し、C17 の列を C16 に寄せた。C13（大文字にした名前の違反）と C14（大文字にした名前の上限切れ）は入力が違うため残した。C18 は接続の数のテストを `GroupAdminApiIT#connections` へ移した。
 
 ### グループの一覧と詳細 `GET /api/admin/groups`・`GET /api/admin/groups/{groupId}`
 
@@ -1063,9 +1062,9 @@
 - C07: `GroupAdminIdorApiIT#missingGroups`（詳細） [IT] — 3 つの ID を1列にした
 - C08: `GroupAdminIdorApiIT#malformedGroupIds`（詳細） [IT]
 - C09: `GroupAdminIdorApiIT#missingGroupIsAudited`（詳細の段） [IT]
-- C10: `GroupConnectionUsageIT#successAndReads`（一覧） [IT]
-- C11: `GroupConnectionUsageIT#successAndReads`（詳細） [IT]
-- C12: `GroupConnectionUsageIT#rejectionAndBusy`（存在しない詳細） [IT]
+- C10: `GroupAdminApiIT#connections`（一覧） [IT] — 2巡目 段3で `GroupConnectionUsageIT#successAndReads` から移した
+- C11: `GroupAdminApiIT#connections`（詳細） [IT] — 同上
+- C12: `GroupAdminApiIT#connections`（存在しない詳細） [IT] — 2巡目 段3で `GroupConnectionUsageIT#rejectionAndBusy` から移した
 - C13: `PgGroupFlowIT#createMembersAndDelete`（詳細の段） [Pg-IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
@@ -1077,49 +1076,49 @@
 ### グループの名前の変更 `PUT /api/admin/groups/{groupId}`
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[名前の入力]** | | | | | | | | | | | | | | | | |
-| IN | IN-1.1 | └ 有効な名前 | ◯ | | | | | | | | ◯ | ◯ | ◯ | ◯ | ◯ | | ◯ | |
-| IN | IN-1.2 | └ 空文字 | | ◯ | | | | | | | | | | | | | | |
-| IN | IN-1.3 | └ 空白だけ | | | ◯ | | | | | | | | | | | | | |
-| IN | IN-1.4 | └ 65 コードポイントの名前 | | | | ◯ | | | | | | | | | | | | |
-| IN | IN-1.5 | └ 改行・タブを含む名前 | | | | | ◯ | | | | | | | | | | | |
-| IN | IN-1.6 | └ ほかのグループの名前の大文字 | | | | | | ◯ | | | | | | | | | | |
-| IN | IN-1.7 | └ 自分の名前の大文字（大文字と小文字だけの変更） | | | | | | | ◯ | | | | | | | | | |
-| IN | IN-1.8 | └ 今の名前と同じ | | | | | | | | ◯ | | | | | | | | ◯ |
-| IN | IN-2 | **[グループの ID]** | | | | | | | | | | | | | | | | |
-| IN | IN-2.1 | └ 存在するグループ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | | ◯ | ◯ |
-| IN | IN-2.2 | └ 存在しない・0・負の ID | | | | | | | | | | | | | ◯ | | | |
-| IN | IN-2.3 | └ 数でない ID | | | | | | | | | | | | | | ◯ | | |
-| IN | IN-3 | **[本文の余分な項目]** | | | | | | | | | | | | | | | | |
-| IN | IN-3.1 | └ `groupId`・`createdAt` を足す | | | | | | | | | ◯ | | | | | | | |
-| IN | IN-4 | **[同時の操作]** | | | | | | | | | | | | | | | | |
-| IN | IN-4.1 | └ 2 つのグループを同じ名前へ変える要求が重なり、後の側が確かめの後に止まる間に先の側が確定する（#4 の違反） | | | | | | | | | | ◯ | | ◯ | | | | |
-| IN | IN-4.2 | └ 先の側が書いた後、確定させずに止まる（名前の鍵の待ちの上限切れ #4） | | | | | | | | | | | ◯ | | | | | |
-| OU | OU-1 | **[応答]** | | | | | | | | | | | | | | | | |
-| OU | OU-1.1 | └ 204 | ◯ | | | | | | ◯ | | ◯ | | | | | | ◯ | ◯ |
-| OU | OU-1.2 | └ 400 `VALIDATION_FAILED`、`fieldErrors` が `name` の `REQUIRED` | | ◯ | ◯ | | | | | | | | | | | | | |
-| OU | OU-1.3 | └ 400 `VALIDATION_FAILED`、`fieldErrors` が `name` の `TOO_LONG` | | | | ◯ | | | | | | | | | | | | |
-| OU | OU-1.4 | └ 400 `VALIDATION_FAILED`、`fieldErrors` が `name` の `INVALID_CHARACTER` | | | | | ◯ | | | | | | | | | | | |
-| OU | OU-1.5 | └ 409 `GROUP_NAME_DUPLICATE` | | | | | | ◯ | | | | | | | | | | |
-| OU | OU-1.6 | └ 409 `GROUP_NO_CHANGE` | | | | | | | | ◯ | | | | | | | | |
-| OU | OU-1.7 | └ 404 `GROUP_NOT_FOUND` | | | | | | | | | | | | | ◯ | | | |
-| OU | OU-1.8 | └ 400 | | | | | | | | | | | | | | ◯ | | |
-| OU | OU-1.9 | └ 先の側は 204、後の側は 409 `GROUP_NAME_DUPLICATE` | | | | | | | | | | ◯ | | | | | | |
-| OU | OU-1.10 | └ 後の側は 409 `GROUP_BUSY`、先の側は放した後に 204 | | | | | | | | | | | ◯ | | | | | |
-| OU | OU-1.11 | └ 先の側は 204、後の側は 409（`code` は見ない） | | | | | | | | | | | | ◯ | | | | |
-| OU | OU-1.12 | └ 409（`code` は見ない） | | | | | | | | | | | | | | | | ◯ |
-| OU | OU-2 | **[DB の状態]** | | | | | | | | | | | | | | | | |
-| OU | OU-2.1 | └ 詳細の名前が変わる | ◯ | | | | | | | | | | | | | | | |
-| OU | OU-2.2 | └ 名前だけが変わり、ID と作成の時刻は変わらない | | | | | | | | | ◯ | | | | | | | |
-| OU | OU-2.3 | └ 先の側は新しい名前、後の側は元の名前のまま | | | | | | | | | | ◯ | ◯ | | | | | |
-| OU | OU-2.4 | └ グループとメンバーの行が変わらない | | | | | | | | | | | | | ◯ | | | |
-| OU | OU-3 | **[監査]** | | | | | | | | | | | | | | | | |
-| OU | OU-3.1 | └ 入力の誤りでは GROUP_ の監査の行が増えない | | ◯ | ◯ | ◯ | ◯ | | | | | | | | | | | |
-| OU | OU-3.2 | └ `GROUP_RENAMED` の FAILURE がちょうど1行（理由 `GROUP_NAME_DUPLICATE`、対象は後の側のグループ、detail に前と後の名前） | | | | | | | | | | | | ◯ | | | | |
-| OU | OU-4 | **[接続]** | | | | | | | | | | | | | | | | |
-| OU | OU-4.1 | └ 1つのスレッドが同時に持つ接続は最大 2 | | | | | | | | | | | | | | | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[名前の入力]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 有効な名前 | ◯ |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ |
+| IN | IN-1.2 | └ 空文字 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 空白だけ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ 65 コードポイントの名前 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ 改行・タブを含む名前 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ ほかのグループの名前の大文字 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.7 | └ 自分の名前の大文字（大文字と小文字だけの変更） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.8 | └ 今の名前と同じ |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2 | **[グループの ID]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 存在するグループ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ |
+| IN | IN-2.2 | └ 存在しない・0・負の ID |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.3 | └ 数でない ID |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-3 | **[本文の余分な項目]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ `groupId`・`createdAt` を足す |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-4 | **[同時の操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 2 つのグループを同じ名前へ変える要求が重なり、後の側が確かめの後に止まる間に先の側が確定する（#4 の違反） |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |
+| IN | IN-4.2 | └ 先の側が書いた後、確定させずに止まる（名前の鍵の待ちの上限切れ #4） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 204 | ◯ |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  | ◯ |
+| OU | OU-1.2 | └ 400 `VALIDATION_FAILED`、`fieldErrors` が `name` の `REQUIRED` |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 400 `VALIDATION_FAILED`、`fieldErrors` が `name` の `TOO_LONG` |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 400 `VALIDATION_FAILED`、`fieldErrors` が `name` の `INVALID_CHARACTER` |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ 409 `GROUP_NAME_DUPLICATE` |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ 409 `GROUP_NO_CHANGE` |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.7 | └ 404 `GROUP_NOT_FOUND` |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.8 | └ 400 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.9 | └ 先の側は 204、後の側は 409 `GROUP_NAME_DUPLICATE` |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.10 | └ 後の側は 409 `GROUP_BUSY`、先の側は放した後に 204 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.11 | └ 先の側は 204、後の側は 409（`code` は見ない） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.12 | └ 409（`code` は見ない） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2 | **[DB の状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 詳細の名前が変わる | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 名前だけが変わり、ID と作成の時刻は変わらない |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 先の側は新しい名前、後の側は元の名前のまま |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |
+| OU | OU-2.4 | └ グループとメンバーの行が変わらない |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-3 | **[監査]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 入力の誤りでは GROUP_ の監査の行が増えない |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.2 | └ `GROUP_RENAMED` の FAILURE がちょうど1行（理由 `GROUP_NAME_DUPLICATE`、対象は後の側のグループ、detail に前と後の名前） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-4 | **[接続]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 1つのスレッドが同時に持つ接続は最大 2 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `GroupAdminApiIT#lifecycle`（名前の変更の段） [IT]
@@ -1129,57 +1128,57 @@
 - C05: `GroupAdminApiIT#nameErrors`（改行・タブ・名前の変更） [IT]
 - C06: `GroupAdminApiIT#duplicatesAndNoChange`（ほかのグループの名前へ） [IT]
 - C07: `GroupAdminApiIT#duplicatesAndNoChange`（大文字と小文字だけの変更） [IT]
-- C08: `GroupAdminApiIT#duplicatesAndNoChange`（同じ名前へもう一度） [IT] — C07 の後の状態を使う
+- C08: `GroupAdminApiIT#duplicatesAndNoChange`（同じ名前へもう一度） [IT] — C07 の後の状態を使う。2巡目 段3で C16 `GroupConnectionUsageIT#rejectionAndBusy`（同じ名前。接続の数）をまとめた
 - C09: `GroupAdminMassAssignmentIT#renameIgnoresExtraFields` [IT]
 - C10: `GroupNameConflictIT#renameViolationWithoutWaiting` [IT]
 - C11: `GroupNameConflictIT#renameKeyTimeout` [IT]
 - C12: `GroupNameConflictIT.Audit#renameViolationIsAuditedOnce` [IT] — 段4で `GroupConflictAuditIT` から組 `Audit` へ移した
 - C13: `GroupAdminIdorApiIT#missingGroups`（名前の変更） [IT]
 - C14: `GroupAdminIdorApiIT#malformedGroupIds`（名前の変更） [IT]
-- C15: `GroupConnectionUsageIT#successAndReads`（名前の変更） [IT]
-- C16: `GroupConnectionUsageIT#rejectionAndBusy`（同じ名前） [IT]
+- C15: `GroupAdminApiIT#connections`（名前の変更） [IT] — 2巡目 段3で `GroupConnectionUsageIT#successAndReads` から移した
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - まとめた: C10（`GroupNameConflictIT#renameViolationWithoutWaiting`）と C12（`GroupNameConflictIT.Audit#renameViolationIsAuditedOnce`）は同じ「#4 の違反」を同じ起こし方で起こす。C10 は名前の状態、C12 は監査を確かめる → 1つにまとめる候補。C10 だけが負けた側の code と両方のグループの名前、C12 だけが監査の FAILURE の行を確かめ、どちらも相手の OU を含まないため、段3では消さなかった。段4で、2つのクラスを `GroupNameConflictIT` にまとめ、起こし方を補助 `violation` に寄せた（C11 `#renameKeyTimeout` も補助 `keyTimeout` を使う）。テストは2つのまま（1つのテストにすると流れるケースの数が減るため）。
 - 重複候補: C08 と C16 は「今の名前と同じ → 409」。C16 は接続の数を確かめるため OU が違う。
 - 名前の入力の誤り（C02〜C05）は作成の表の C02〜C05 と同じ入力で、同じテストのメソッドの中で流す（作成の表の変換メモを参照）。
 - グループの行の排他の上限切れによる `GROUP_BUSY` は、同時の操作の表（`GroupConcurrencyIT#rowLockTimeout`）で名前の変更が先の側になる形だけがあり、名前の変更が後の側で `GROUP_BUSY` になる確かめは API には無い（業務処理の単体の表の C08 にある）。
+- まとめた（2巡目 段3）: C08（今の名前と同じ → 409 `GROUP_NO_CHANGE`）と C16（同じ → 409 と接続 2）は、本体の名前の変更が排他の後に `GroupName#sameAs` で今の名前と文字どおり同じかを見て `NO_CHANGE` を返す（`GroupAdminService#rename`）同じ分岐を通る。`GroupAdminApiIT#duplicatesAndNoChange` の同じ段に接続の数を足してまとめた（C16 の列を C08 に寄せた）。
 
 ### グループの削除 `DELETE /api/admin/groups/{groupId}`
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[グループの ID]** | | | | | | | | | | | |
-| IN | IN-1.1 | └ 存在するグループ | ◯ | ◯ | ◯ | | | | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-1.2 | └ 存在しない・0・負の ID | | | | ◯ | | ◯ | | | | | |
-| IN | IN-1.3 | └ 数でない ID | | | | | ◯ | | | | | | |
-| IN | IN-2 | **[残るもの]** | | | | | | | | | | | |
-| IN | IN-2.1 | └ メンバーが 2 人 | ◯ | | | | | | | | | | |
-| IN | IN-2.2 | └ メンバーなし・ロールの割り当てが 2 つ | | | ◯ | | | | | | | | |
-| IN | IN-2.3 | └ ロールの割り当てが実際の表にある | | | | | | | | | | | ◯ |
-| IN | IN-2.4 | └ メンバーもロールの割り当ても無い | | ◯ | | | | | | ◯ | | ◯ | |
-| IN | IN-3 | **[環境]** | | | | | | | | | | | |
-| IN | IN-3.1 | └ 別の接続がグループの行を排他して持ち続ける | | | | | | | ◯ | | ◯ | | |
-| IN | IN-3.2 | └ 内部DB が PostgreSQL | | | | | | | | | | ◯ | ◯ |
-| OU | OU-1 | **[応答]** | | | | | | | | | | | |
-| OU | OU-1.1 | └ 409 `GROUP_IN_USE`、`members` と `assignedRoles` に残る数 | ◯ | | ◯ | | | | | | | | |
-| OU | OU-1.2 | └ 409 `GROUP_IN_USE`（数は見ない） | | | | | | | | | | | ◯ |
-| OU | OU-1.3 | └ 204 | | ◯ | | | | | | ◯ | | ◯ | |
-| OU | OU-1.4 | └ 404 `GROUP_NOT_FOUND` | | | | ◯ | | | | | | | |
-| OU | OU-1.5 | └ 400 | | | | | ◯ | | | | | | |
-| OU | OU-1.6 | └ 409 `GROUP_BUSY` | | | | | | | ◯ | | | | |
-| OU | OU-1.7 | └ 409（`code` は見ない） | | | | | | | | | ◯ | | |
-| OU | OU-2 | **[DB の状態]** | | | | | | | | | | | |
-| OU | OU-2.1 | └ 削除の後の詳細が 404 `GROUP_NOT_FOUND` | | ◯ | | | | | | | | ◯ | |
-| OU | OU-2.2 | └ グループとメンバーの行が変わらない | | | | ◯ | | | | | | | |
-| OU | OU-3 | **[監査]** | | | | | | | | | | | |
-| OU | OU-3.1 | └ `GROUP_DELETED` の FAILURE が1行（理由 `GROUP_NOT_FOUND`、対象は要求された ID、detail は空） | | | | | | ◯ | | | | | |
-| OU | OU-4 | **[ログ]** | | | | | | | | | | | |
-| OU | OU-4.1 | └ 応答の `traceId` の排他の WARN（`lockKind` は `GROUP_ROW`、`exceptionClass` あり）がちょうど1行、項目は決まったものだけ。ログにグループの名前・例外の文を含まない | | | | | | | ◯ | | | | |
-| OU | OU-5 | **[接続]** | | | | | | | | | | | |
-| OU | OU-5.1 | └ 1つのスレッドが同時に持つ接続は最大 2 | | | | | | | | ◯ | | | |
-| OU | OU-5.2 | └ 1つのスレッドが同時に持つ接続は 1 | | | | | | | | | ◯ | | |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C10 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[グループの ID]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 存在するグループ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ 存在しない・0・負の ID |  |  |  | ◯ |  | ◯ |  |  |  |  |
+| IN | IN-1.3 | └ 数でない ID |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2 | **[残るもの]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ メンバーが 2 人 | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ メンバーなし・ロールの割り当てが 2 つ |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ ロールの割り当てが実際の表にある |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2.4 | └ メンバーもロールの割り当ても無い |  | ◯ |  |  |  |  |  | ◯ | ◯ |  |
+| IN | IN-3 | **[環境]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 別の接続がグループの行を排他して持ち続ける |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-3.2 | └ 内部DB が PostgreSQL |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| OU | OU-1 | **[応答]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 409 `GROUP_IN_USE`、`members` と `assignedRoles` に残る数 | ◯ |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 409 `GROUP_IN_USE`（数は見ない） |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1.3 | └ 204 |  | ◯ |  |  |  |  |  | ◯ | ◯ |  |
+| OU | OU-1.4 | └ 404 `GROUP_NOT_FOUND` |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.5 | └ 400 |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.6 | └ 409 `GROUP_BUSY` |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.7 | └ 409（`code` は見ない） |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2 | **[DB の状態]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 削除の後の詳細が 404 `GROUP_NOT_FOUND` |  | ◯ |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2.2 | └ グループとメンバーの行が変わらない |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-3 | **[監査]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ `GROUP_DELETED` の FAILURE が1行（理由 `GROUP_NOT_FOUND`、対象は要求された ID、detail は空） |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-4 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 応答の `traceId` の排他の WARN（`lockKind` は `GROUP_ROW`、`exceptionClass` あり）がちょうど1行、項目は決まったものだけ。ログにグループの名前・例外の文を含まない |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-5 | **[接続]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5.1 | └ 1つのスレッドが同時に持つ接続は最大 2 |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-5.2 | └ 1つのスレッドが同時に持つ接続は 1 |  |  |  |  |  |  | ◯ |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `GroupAdminApiIT#lifecycle`（メンバーが残る削除の段） [IT]
@@ -1188,9 +1187,8 @@
 - C04: `GroupAdminIdorApiIT#missingGroups`（削除） [IT]
 - C05: `GroupAdminIdorApiIT#malformedGroupIds`（削除） [IT]
 - C06: `GroupAdminIdorApiIT#missingGroupIsAudited`（削除の段） [IT]
-- C07: `GroupBusyLogIT#oneWarningPerBusy`（グループの行） [IT]
-- C08: `GroupConnectionUsageIT#successAndReads`（削除） [IT]
-- C09: `GroupConnectionUsageIT#rejectionAndBusy`（グループの行の排他） [IT]
+- C07: `GroupConcurrencyIT#deleteWhileRowHeld` [IT] — 2巡目 段3で、もとの `GroupBusyLogIT#oneWarningPerBusy`（グループの行）と C09 `GroupConnectionUsageIT#rejectionAndBusy`（グループの行の排他）を1つのテストにまとめた
+- C08: `GroupAdminApiIT#connections`（削除） [IT] — 2巡目 段3で `GroupConnectionUsageIT#successAndReads` から移した
 - C10: `PgGroupFlowIT#createMembersAndDelete`（削除の段） [Pg-IT]
 - C11: `PgGroupFlowIT#failures`（ロールの割り当てのあるグループの削除） [Pg-IT]
 
@@ -1199,6 +1197,7 @@
 - 残した（まとめない）: C07（BusyLog）と C09（ConnectionUsage）は同じ「別の接続がグループの行を FOR UPDATE で持つ」削除を起こす。OU（ログと接続）は別 → 起こし方を共有する1つのテストにまとめる候補。 段4の理由: 同じ IN で別の確認事項（ログ・接続の数）を見るテストで、どちらも他方に含まれず、1つのテストにすると流れるケースの数が減る。クラスの文脈も違う（`GroupBusyLogIT` は出力を捕まえ、`GroupConnectionUsageIT` は接続を貸す部品を包む設定を取り込む）ため、1つのクラスにしない（共通の決まりの 2）。行を持つ部品は、どちらも既に `common/testsupport/RowLockHolder` を使う。
 - 重複候補: C03（テストの部品でロールの数を返す）と C11（実際のロールの割り当ての行）は IN が違う。実際の表での `GROUP_IN_USE` の確かめは H2 の API の IT には無く、Pg-IT だけにある（role の web の PCL の「グループの削除と一覧へのロールの割り当ての反映」の表に H2 の確かめがある）。
 - 削除の監査の成功の行（`GROUP_DELETED` の SUCCESS）の API での確かめは、このパッケージには無い。[要確認: 監査の全体のテスト（audit の PCL）にあるか]
+- まとめた（2巡目 段3）: C07（WARN のログ）と C09（接続の数）は同じ「別の接続がグループの行を FOR UPDATE で持つ」削除で、`GroupConcurrencyIT#deleteWhileRowHeld` の1つのテストにまとめた（C09 の列を C07 に寄せた）。出力の捕まえと接続を貸す部品の包み（`ConnectionHoldRecorder`）は、捕まえる・数えるほかは何もせずに通す。
 
 ### メンバーの追加 `POST /api/admin/groups/{groupId}/members`
 
@@ -1250,8 +1249,8 @@
 - C08: `GroupAdminIdorApiIT#missingGroups`（メンバーの追加） [IT]
 - C09: `GroupAdminIdorApiIT#malformedGroupIds`（メンバーの追加） [IT]
 - C10: `GroupAdminIdorApiIT#missingUsers` [IT] — 4 つの ID を1列にした
-- C11: `GroupBusyLogIT#oneWarningPerBusy`（メンバーの主キー） [IT]
-- C12: `GroupConnectionUsageIT#successAndReads`（メンバーの追加） [IT]
+- C11: `GroupConcurrencyIT#memberKeyTimeout` [IT] — 2巡目 段3で `GroupBusyLogIT#oneWarningPerBusy`（メンバーの主キー）から移した
+- C12: `GroupAdminApiIT#connections`（メンバーの追加） [IT] — 2巡目 段3で `GroupConnectionUsageIT#successAndReads` から移した
 - C13: `PgGroupFlowIT#createMembersAndDelete`（追加の段） [Pg-IT]
 - C14: `PgGroupFlowIT#failures`（存在しない利用者） [Pg-IT]
 
@@ -1297,7 +1296,7 @@
 - C07: `GroupAdminIdorApiIT#malformedGroupIds`（利用者の ID） [IT]
 - C08: `GroupAdminIdorApiIT#removingOthers` [IT] — 3 つの ID を1列にした
 - C09: `GroupAdminIdorApiIT#anotherGroupsMember` [IT]
-- C10: `GroupConnectionUsageIT#successAndReads`（メンバーの外し） [IT]
+- C10: `GroupAdminApiIT#connections`（メンバーの外し） [IT] — 2巡目 段3で `GroupConnectionUsageIT#successAndReads` から移した
 - C11: `PgGroupFlowIT#createMembersAndDelete`（外しの段） [Pg-IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
@@ -1496,8 +1495,8 @@ role のテストは group のテストをもとに作られたものが多く�
 
 | group の表（このファイル） | role の表 | 対応の度合い | 共通化の候補 |
 |---|---|---|---|
-| GroupName（名前の検証） | role-core: RoleName（名前の検証） | 列 C01〜C26 の IN・OU とメソッドの名前がすべて同じ（`GroupNameTest`・`GroupNamePropertyTest` と `RoleNameTest`・`RoleNameKeyPropertyTest`） | 最も強い候補。名前の値の型（parse・Valid・Invalid・理由）を引数にした1つの Unit と1つの Prop にまとめられる |
-| GroupName（キーと同値） | role-core: RoleName（キーと同値） | C01〜C09 が同じ。role には全角が別のキーになる性質ベースのテストが1つ多い | 上と同じ |
+| GroupName（名前の検証） | role-core: RoleName（名前の検証） | 列 C01〜C26 の IN・OU とメソッドの名前がすべて同じ（`GroupNameTest`・`GroupNamePropertyTest` と `RoleNameTest`・`RoleNameKeyPropertyTest`） | 最も強い候補。名前の値の型（parse・Valid・Invalid・理由）を引数にした1つの Unit と1つの Prop にまとめられる。2巡目 段3で、確かめの本体を `role/testsupport/AbstractEntityNameTest`・`AbstractEntityNamePropertyTest` に寄せ、型ごとのテストは型の口（`EntityNameType`）を渡す形にまとめた（本体は変えていない） |
+| GroupName（キーと同値） | role-core: RoleName（キーと同値） | C01〜C09 が同じ。role には全角が別のキーになる性質ベースのテストが1つ多い | 上と同じ（2巡目 段3でまとめた。全角が別のキーになる性質は role の `RoleNameKeyPropertyTest` に残した） |
 | GroupProblemTypes・GroupProblemTypeCatalog | role-core: RoleProblemTypes・RoleProblemTypeCatalog | 9 列のメソッドの名前と OU の形が同じ（code と状態コード・拒否の理由の写し・監査の失敗の理由・二言語・一覧・登録の表・重なりの拒否）。code の値だけが違う | 問題の種類の一覧と写しの表を引数にした共通のテスト。段4で、二言語・一覧・登録の表をルートのパッケージの `ProblemTypeCatalogsTest` の表にまとめ、重なりの拒否（C09）は消した（common の `ProblemTypeRegistryTest` が受け持つ）。code と状態コード・拒否の理由の写し・監査の失敗の理由は、拒否の理由の型が機能ごとに別のため残した |
 | GroupAuditEvent | role-core: RoleAuditEvent | 成功・失敗・組み合わせの不整合・個人の値の項目が無いことの形が同じ。role には割り当て・反映などの操作の列が多い | 共通の形（成功・失敗・不整合・項目名）だけを共通にする候補 |
 | GroupAuditDetail | role-core: RoleAuditDetail | Name・Rename・InUse の null と負の数の拒否が対応する。role の detail は形が多く、対応は一部 | 弱い |

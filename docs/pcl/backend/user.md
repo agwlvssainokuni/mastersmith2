@@ -49,8 +49,7 @@
 | `backend/src/test/java/cherry/mastersmith/ProblemTypeCatalogsTest.java` | [Unit]（段4で作った、機能をまたぐ問題の種類の表。もとの `UserProblemTypesTest#bilingual` と `UserProblemTypeCatalogTest` をまとめた。user の行だけをこの PCL に置く） |
 | `backend/src/test/java/cherry/mastersmith/user/service/UserSummariesByIdsIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/user/service/UserSuspensionIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/user/web/MePasswordApiIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/user/web/MePreferencesApiIT.java` | [IT]（段4で、もとの `MePreferencesDisplayTimeZoneApiIT` を組 `DisplayTimeZone`（`@Nested`）にまとめた） |
+| `backend/src/test/java/cherry/mastersmith/user/web/MePreferencesApiIT.java` | [IT]（段4で、もとの `MePreferencesDisplayTimeZoneApiIT` を組 `DisplayTimeZone`（`@Nested`）にまとめた。2巡目 段3で、もとの `MePasswordApiIT` を組 `Password`（`@Nested`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/user/web/MePreferencesQueryCountIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/user/web/PreferencesRequestTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/user/web/PreferencesTraceExposureIT.java` | [IT] |
@@ -81,7 +80,7 @@
 20. UserRepository.savePreferences（プリファレンスの保存の1文）（12 列）
 21. UserRepository.updatePasswordHashIfUnchanged（読んだハッシュが今の値のときだけ書く）（5 列）
 22. UserRepository.updateSuspended（停止の列の更新）（4 列）
-23. 利用者の表（users）のスキーマと移行（18 列）
+23. 利用者の表（users）のスキーマと移行（17 列）
 24. UserRepository（管理の一覧の問い合わせと検索）（17 列）
 25. UserRepository（管理の更新と1件の読み: updateProfile・updateAdminFlag・findAdminRow・findActiveAdminIds）（9 列）
 26. UserRowLockRepository（利用者の行の排他）（18 列）
@@ -108,9 +107,11 @@
 
 ## 重複候補の要約
 
-表ごとの「3. 変換メモ」に、重複が疑われる列の組を約 50 組挙げました（同じ層で完全に同じ組、一方が他方に含まれる組、層だけが違う組を含みます）。目立つものを、判断の強さの順に並べます。段3（重複を消す）で、下の「消した」の表の 6 組と、漏れの確かめの INFO の回 3 つ（`UserUniqueViolationSecretLeakIT#infoLevel`・`InitialAdminSecretLeakIT` の INFO の回・`MePreferencesLockTimeoutLeakIT#infoLevel`。残す側は同じクラスの TRACE の回で、本体にログの水準で分かれる経路は無い）を消しました（合わせて 14 列を外しました）。段4（重複をまとめる）で、5つの SecretLeakIT を `UserSecretLeakIT` の組（`@Nested`）にまとめ（Spring のテストの文脈の起動が4回から1回になった。初期管理者の組は、もとどおり自分でアプリを2回起こす。TRACE の確かめは全部残した）、同じ文脈と同じ準備の `MePreferencesDisplayTimeZoneApiIT` を `MePreferencesApiIT` の組 `DisplayTimeZone` にまとめ、`PUT /api/me/preferences` の一括代入の防止の3つの確かめと、保存が監査に残らない2つの確かめを、それぞれ1つの表（`#extraFieldsAreIgnored`・`#savingIsNotAudited`）にした。`MePasswordApiIT#changes` と `#adminCanChange` も、利用者の種類だけが違う同じ形のため1つの表にした。流れるケースの数は変わらない。そのほかのまとめる候補は、片方を消して他方に任せる形・代表の1件に絞る形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・同じ準備で別の確認事項を見る組・性質ベースのテストとの重なり・Pg-IT のため、各表の変換メモに「残した（まとめない）」と理由を書きました。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（文言・一覧が定義をそのまま返す・登録簿に重ならずに集まる）をルートのパッケージの `ProblemTypeCatalogsTest` の user の行にまとめ、同じカタログを2回登録したときの重なりの拒否（`UserProblemTypeCatalogTest#duplicateIsRefused`）は common の `ProblemTypeRegistryTest` が同じ分岐を確かめるため消しました（1 列を外した）。
+表ごとの「3. 変換メモ」に、重複が疑われる列の組を約 50 組挙げました（同じ層で完全に同じ組、一方が他方に含まれる組、層だけが違う組を含みます）。目立つものを、判断の強さの順に並べます。段3（重複を消す）で、下の「消した」の表の 6 組と、漏れの確かめの INFO の回 3 つ（`UserUniqueViolationSecretLeakIT#infoLevel`・`InitialAdminSecretLeakIT` の INFO の回・`MePreferencesLockTimeoutLeakIT#infoLevel`。残す側は同じクラスの TRACE の回で、本体にログの水準で分かれる経路は無い）を消しました（合わせて 14 列を外しました）。段4（重複をまとめる）で、5つの SecretLeakIT を `UserSecretLeakIT` の組（`@Nested`）にまとめ（Spring のテストの文脈の起動が4回から1回になった。初期管理者の組は、もとどおり自分でアプリを2回起こす。TRACE の確かめは全部残した）、同じ文脈と同じ準備の `MePreferencesDisplayTimeZoneApiIT` を `MePreferencesApiIT` の組 `DisplayTimeZone` にまとめ、`PUT /api/me/preferences` の一括代入の防止の3つの確かめと、保存が監査に残らない2つの確かめを、それぞれ1つの表（`#extraFieldsAreIgnored`・`#savingIsNotAudited`）にした。`MePreferencesApiIT.Password#changes` と `#adminCanChange` も、利用者の種類だけが違う同じ形のため1つの表にした。流れるケースの数は変わらない。そのほかのまとめる候補は、片方を消して他方に任せる形・代表の1件に絞る形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・同じ準備で別の確認事項を見る組・性質ベースのテストとの重なり・Pg-IT のため、各表の変換メモに「残した（まとめない）」と理由を書きました。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（文言・一覧が定義をそのまま返す・登録簿に重ならずに集まる）をルートのパッケージの `ProblemTypeCatalogsTest` の user の行にまとめ、同じカタログを2回登録したときの重なりの拒否（`UserProblemTypeCatalogTest#duplicateIsRefused`）は common の `ProblemTypeRegistryTest` が同じ分岐を確かめるため消しました（1 列を外した）。
 
 2巡目 段1（テストの時間）で、「InitialAdminInitializer」の表の8列（C13・C15〜C19・C22・C23）を消した。救済の結果の確かめは C25（`UserSecretLeakIT.InitialAdmin`）に、救済が要らない再起動の確かめは C12（`InitialAdminIT#createsOnce`）に、設定の検査で止まる WARN は C14（`InitialAdminIT#invalidPassword`）に寄せた（アプリの起動が 24 回から 9 回になった）。理由は表の変換メモ。
+
+2巡目 段3（テストの見直し）で、同じ文脈の `MePasswordApiIT` を `MePreferencesApiIT` の組 `Password`（`@Nested`）にまとめ（対応表のクラスの名前だけを変えた）、「利用者の表（users）のスキーマと移行」の表から移行の履歴の行だけを見る確かめ（C01 と、C06・C10・C12 の履歴の行）を消した（1 列。理由は表の変換メモ）。
 
 2巡目 段2（本体のコードの整理）で、`RequestOrigin` を `user.domain` から `common.request.domain` へ移し、本人の設定の `MeRequestContextResolver` をほかの機能の同じ形の写しとあわせて `common.request.web.RequestContextResolver` の1つにまとめた。「RequestOrigin」の表（4 列）は `docs/pcl/backend/common.md` へそのまま移し、「MeRequestContextResolver」の表（8 列）は利用者の管理の同じ表とあわせて common.md の「RequestContextResolver」の表にまとめた（確かめは全部残した）。あわせて、管理の一覧の投影 `UserAdminRow` を `UserAdminSummary`（`user.domain` へ移した）に1つにした（「UserAccountService（管理の一覧と氏名・言語の変更）」の表の変換メモ）。
 
@@ -138,14 +139,14 @@
 
 ### 同じ決まりを層ごとに繰り返す（境目は値の型の単体テストに寄せて、上の層は代表の1件に絞れる）
 
-- パスワードの長さの境目（12 文字・72 バイト）: `PasswordPolicyTest`、`PasswordChangeValidationTest#newPasswordBoundaries`（6件）、`MePasswordApiIT#ruleBoundariesRejected`・`#ruleBoundariesAccepted`（7件）。API の側は1件の起動ごとに利用者を作るため重い。 段4でも残した（まとめない）: 代表の1件に絞る形は流れるケースの数が減り、共通の決まりの 4 に当たるため。
+- パスワードの長さの境目（12 文字・72 バイト）: `PasswordPolicyTest`、`PasswordChangeValidationTest#newPasswordBoundaries`（6件）、`MePreferencesApiIT.Password#ruleBoundariesRejected`・`#ruleBoundariesAccepted`（7件）。API の側は1件の起動ごとに利用者を作るため重い。 段4でも残した（まとめない）: 代表の1件に絞る形は流れるケースの数が減り、共通の決まりの 4 に当たるため。
 - 表示のタイムゾーンの名前の拒否: `TimeZoneNameTest#invalidNamesAreRejected`（17件）と性質の P2〜P5、`MePreferencesApiIT.DisplayTimeZone#exactMatchOnly`（6件）・`#invalidValuesAreRejected`（7件。段4で `MePreferencesApiIT.DisplayTimeZone`）。 段4でも残した（まとめない）: 代表の1件に絞る形は流れるケースの数が減り、共通の決まりの 4 に当たるため。
 - 氏名の決まり（REQUIRED・TOO_LONG・INVALID_CHARACTER）: `DisplayNameTest`、`ProfileValidationTest`、`PreferencesValidationTest`、`UserAccountServiceTest#createUserRefusesInvalidValues`、`MePreferencesApiIT#nameLengthBoundary`。 段4でも残した（まとめない）: 代表の1件に絞る形は流れるケースの数が減り、共通の決まりの 4 に当たるため。
 - 表示のタイムゾーンの3つの状態（保つ・消す・書く）: `UserRepositoryIT`・`SavePreferencesStatementCountIT`（リポジトリ）、`UserPreferencesServiceTest`（サービス）、`MePreferencesApiIT.DisplayTimeZone#threeStates`（段4で `MePreferencesApiIT.DisplayTimeZone`）・`PreferencesRequestTest`（API）。 段4でも残した（まとめない）: 代表の1件に絞る形は流れるケースの数が減り、共通の決まりの 4 に当たるため。
 
 ### 内部DB だけが違う（決まりで要る Pg-IT のため、まとめる候補にとどめる）
 
-- `MePasswordApiIT#changes`・`#wrongCurrentPassword`・`#ruleBoundariesRejected` と `PgPasswordFlowIT#changes`・`#failures`。段4でも残した（まとめない）: Pg-IT は内部DB の種類が違うため1つの文脈にできない。
+- `MePreferencesApiIT.Password#changes`・`#wrongCurrentPassword`・`#ruleBoundariesRejected` と `PgPasswordFlowIT#changes`・`#failures`。段4でも残した（まとめない）: Pg-IT は内部DB の種類が違うため1つの文脈にできない。
 - `MePreferencesApiIT#memberReadsPreferences`・`#memberSavesPreferences`・`#unauthenticated` と `PgPreferencesFlowIT#readsAndSaves`・`#failures`。段4でも残した（まとめない）: 同じ理由。
 
 認証の失敗の場合（401）・機能ごとの SecretLeakIT・性質ベースのテスト・不具合の再現のテストは決まりで要るため、どれも消す候補にしていません。
@@ -358,7 +359,7 @@
 - C02: `FieldErrorsTest#buildsValidationFailedForSingleField` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 無し。API の応答の fieldErrors の形は `MePasswordApiIT`・`MePreferencesApiIT` などが結合で確かめる（層が違う）。
+- 重複候補: 無し。API の応答の fieldErrors の形は `MePreferencesApiIT.Password`・`MePreferencesApiIT` などが結合で確かめる（層が違う）。
 
 ### InitialAdminRescueCondition.code（救済の条件のつなぎ方）
 
@@ -503,7 +504,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C01〜C06 の長さの境目は、`PasswordPolicyTest` の C01〜C06（「PasswordPolicy」の表）と同じ境目（12 文字・72 バイト）を、変更の検証の口から確かめる。C16（性質）が PasswordPolicy との一致を確かめるため、C01〜C06 は「まとめる候補」（境目の例を 11/12 と 72/73 の2組に絞る）。C16 は性質のテストのため残す。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 残した（まとめない）: C14 と C15 は同じ入力で、確かめる結果（誤りの順と、誤りの文字列にパスワードが出ないこと）が違う。1つのメソッドにまとめられる（まとめる候補）。 段4の理由: 同じ準備で別の確認事項を見るテストで、どちらも他方に含まれない。1つのメソッドにすると流れるケースの数が減る。
-- API の層での同じ誤り（REQUIRED・TOO_SHORT・MISMATCH）は `MePasswordApiIT` が確かめる（「PUT /api/me/password」の表）。
+- API の層での同じ誤り（REQUIRED・TOO_SHORT・MISMATCH）は `MePreferencesApiIT.Password` が確かめる（「PUT /api/me/password」の表）。
 
 ### PasswordChangedEvent（パスワードの変更の出来事）
 
@@ -544,7 +545,7 @@
 - C09: `PasswordChangedEventTest#noSecret` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 無し。監査の行としての形（result・failure_reason）は `MePasswordApiIT` と `PgPasswordFlowIT` が確かめる。
+- 重複候補: 無し。監査の行としての形（result・failure_reason）は `MePreferencesApiIT.Password` と `PgPasswordFlowIT` が確かめる。
 
 ### PasswordPolicy（パスワードの長さの決まり）
 
@@ -1214,54 +1215,51 @@
 ### 利用者の表（users）のスキーマと移行
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[移行]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 起動のときに V2・V3 を当てた | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ V7（氏名と3つの表示の値の列） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ V9（停止の列） |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ V14（表示のタイムゾーンの列） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ | ◯ |
-| IN | IN-1.5 | └ V14 の移行のファイルの中身 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.6 | └ V14 まで当てた DB に、前の版（V1〜V13）の Flyway を当てる |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.7 | └ 前の版で V13 まで当てて行を書き、今の版で V14 を当てる |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2 | **[書き込み]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ エンティティで保存する |  | ◯ |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 同じメールアドレスを2回保存する |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ password_hash を NULL で追記する |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ email を NULL で追記する |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 254 コードポイント（サロゲートペア）の氏名と3つの表示の値をエンティティで保存する |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ display_name を省いて追記する |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ language・theme・font_size を省いて追記する |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.8 | └ テーマの列に想定外の大文字の値を追記する |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.9 | └ 停止の列を省いて追記する（V9 の前の形） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.10 | └ 前の版の列だけで追記する |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
-| IN | IN-2.11 | └ タイムゾーンが入っている行の、前の版の4列だけを更新する |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.12 | └ JVM のタイムゾーンが Asia/Tokyo で UTC の時刻を保存する |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1 | **[移行の記録]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 成功として記録される | ◯ |  |  |  |  | ◯ |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 前の版の検証と移行が成功し、何も当てず、最後の版は 14 のまま |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.3 | └ 今の版は V14 の1つだけを当てる |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2 | **[列の定義]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ VARCHAR(64)・NULL を許す・既定の値なし |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 移行は ADD COLUMN の1文だけで、drop・index・constraint・default を含まない |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-3 | **[保存と読み]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ id が振られ、読み直しで同じ値 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ ConstraintViolationException |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.3 | └ DataIntegrityViolationException（列の名前を含む） |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.4 | └ DataIntegrityViolationException |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.5 | └ エンティティの読み直しが同じ値、列は小文字の値、氏名は UTF-16 で 508 文字 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.6 | └ 既定の ja・system・md が入る |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.7 | └ 読むときに IllegalStateException（根本の原因）ですぐに失敗する |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.8 | └ 停止が false（保存した値と読み直し） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-3.9 | └ 停止の列が既定の false |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-3.10 | └ タイムゾーンの列が null |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |
-| OU | OU-3.11 | └ エンティティのタイムゾーンが null |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-3.12 | └ 前の版の行が読め、足した列が null |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-3.13 | └ タイムゾーンの列が元の値のまま |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-3.14 | └ 列とエンティティの時刻が保存した瞬間と同じ（JVM のタイムゾーンでずれない） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[移行]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ V7（氏名と3つの表示の値の列） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ V9（停止の列） |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ V14（表示のタイムゾーンの列） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ | ◯ |
+| IN | IN-1.5 | └ V14 の移行のファイルの中身 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.6 | └ V14 まで当てた DB に、前の版（V1〜V13）の Flyway を当てる |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.7 | └ 前の版で V13 まで当てて行を書き、今の版で V14 を当てる |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2 | **[書き込み]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ エンティティで保存する | ◯ |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 同じメールアドレスを2回保存する |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ password_hash を NULL で追記する |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ email を NULL で追記する |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 254 コードポイント（サロゲートペア）の氏名と3つの表示の値をエンティティで保存する |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ display_name を省いて追記する |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ language・theme・font_size を省いて追記する |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.8 | └ テーマの列に想定外の大文字の値を追記する |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.9 | └ 停止の列を省いて追記する（V9 の前の形） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.10 | └ 前の版の列だけで追記する |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| IN | IN-2.11 | └ タイムゾーンが入っている行の、前の版の4列だけを更新する |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2.12 | └ JVM のタイムゾーンが Asia/Tokyo で UTC の時刻を保存する |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1 | **[移行の記録]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 前の版の検証と移行が成功し、何も当てず、最後の版は 14 のまま |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.3 | └ 今の版は V14 の1つだけを当てる |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2 | **[列の定義]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ VARCHAR(64)・NULL を許す・既定の値なし |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 移行は ADD COLUMN の1文だけで、drop・index・constraint・default を含まない |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-3 | **[保存と読み]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ id が振られ、読み直しで同じ値 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.2 | └ ConstraintViolationException |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.3 | └ DataIntegrityViolationException（列の名前を含む） |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.4 | └ DataIntegrityViolationException |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.5 | └ エンティティの読み直しが同じ値、列は小文字の値、氏名は UTF-16 で 508 文字 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.6 | └ 既定の ja・system・md が入る |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.7 | └ 読むときに IllegalStateException（根本の原因）ですぐに失敗する |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.8 | └ 停止が false（保存した値と読み直し） |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-3.9 | └ 停止の列が既定の false |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-3.10 | └ タイムゾーンの列が null |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |
+| OU | OU-3.11 | └ エンティティのタイムゾーンが null |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-3.12 | └ 前の版の行が読め、足した列が null |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-3.13 | └ タイムゾーンの列が元の値のまま |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-3.14 | └ 列とエンティティの時刻が保存した瞬間と同じ（JVM のタイムゾーンでずれない） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
 
 #### 2. 列とテストの対応表
-- C01: `UserSchemaIT#migrationsApplied` [IT]
 - C02: `UserSchemaIT#entityMatchesSchema` [IT]
 - C03: `UserSchemaIT#emailIsUnique` [IT]
 - C04: `UserSchemaIT#requiredColumns（password_hash）` [IT]
@@ -1284,6 +1282,7 @@
 - 重複候補: 同じ IN・OU の組は無い。C12（新しい行のタイムゾーンが null）と C17（前の版の形の追記でタイムゾーンが null）は、書き込みの形が違うため別の条件。C09 の「想定外の保存値ですぐに失敗」は `PreferenceValuesTest#columnValues`（大文字）と同じ決まりを、実際のエンティティの読みで確かめる（層の違いに価値あり）。
 - 残した（まとめない）: C01・C06・C10・C12 の「移行が成功で記録される」は、同じ形の確かめが版ごとに散らばる。移行の記録の確かめを1つにまとめる候補（版ごとの列の確かめは残す）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。 版ごとの確かめは同じテストの中で列の確かめと続けて行っており、データだけが違う同じ形のテストではない。
 - C14 は JVM のタイムゾーンが Asia/Tokyo であることを前提として確かめる（テストの JVM の設定に依る）。
+- 消した（2巡目 段3）: C01（`UserSchemaIT#migrationsApplied`。V2・V3 の移行の履歴の行）と、C06・C10・C12 の移行の履歴の行の確かめ（OU-1.1。V7・V9・V14）。残す側は、すべての結合テストの起動（Flyway の移行と Hibernate の `validate`。`application.yaml` の `ddl-auto: validate`）と、同じ表の列・制約・エンティティの読み書きの列。移行が失敗すれば Flyway が起動を止め、移行が当たらなければ `validate` が表と列の不足で起動を止める。C06・C10・C12 の列・既定の値・エンティティの読み書きの確かめは残した。
 
 ### UserRepository（管理の一覧の問い合わせと検索）
 
@@ -2313,24 +2312,24 @@
 | OU | OU-4.1 | └ ログインのロックの状態の行に触れない（失敗の回数 0・期限なし） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
-- C01: `MePasswordApiIT#changes（member）` [IT]
-- C02: `MePasswordApiIT#wrongCurrentPassword` [IT]
-- C03: `MePasswordApiIT#ruleBoundariesRejected（11・1バイト文字）` [IT]
-- C04: `MePasswordApiIT#ruleBoundariesRejected（空）` [IT]
-- C05: `MePasswordApiIT#ruleBoundariesRejected（73 バイト）` [IT]
-- C06: `MePasswordApiIT#ruleBoundariesRejected（11・サロゲートペア）` [IT]
-- C07: `MePasswordApiIT#ruleBoundariesAccepted（12・1バイト文字）` [IT]
-- C08: `MePasswordApiIT#ruleBoundariesAccepted（72 バイト）` [IT]
-- C09: `MePasswordApiIT#ruleBoundariesAccepted（12・サロゲートペア）` [IT]
-- C10: `MePasswordApiIT#confirmationMismatch` [IT]
-- C11: `MePasswordApiIT#otherDevicesKeepTheirRefreshTokens` [IT]
-- C12: `MePasswordApiIT#issuedAccessTokenWorksUntilExpiry` [IT]
-- C13: `MePasswordApiIT#mismatchesAreNotLimited` [IT] — 7回の要求を1つの流れで見る
-- C14: `MePasswordApiIT#errorTextsFollowAcceptLanguage（不一致）` [IT]
-- C15: `MePasswordApiIT#errorTextsFollowAcceptLanguage（入力の誤り）` [IT]
-- C16: `MePasswordApiIT#changes（admin）` [IT]
-- C17: `MePasswordApiIT#suspensionAndAdminCannotBeSetThroughPasswordChange` [IT]
-- C18: `MePasswordApiIT#suspendedUserCannotResumeThroughPasswordChange` [IT]
+- C01: `MePreferencesApiIT.Password#changes（member）` [IT]
+- C02: `MePreferencesApiIT.Password#wrongCurrentPassword` [IT]
+- C03: `MePreferencesApiIT.Password#ruleBoundariesRejected（11・1バイト文字）` [IT]
+- C04: `MePreferencesApiIT.Password#ruleBoundariesRejected（空）` [IT]
+- C05: `MePreferencesApiIT.Password#ruleBoundariesRejected（73 バイト）` [IT]
+- C06: `MePreferencesApiIT.Password#ruleBoundariesRejected（11・サロゲートペア）` [IT]
+- C07: `MePreferencesApiIT.Password#ruleBoundariesAccepted（12・1バイト文字）` [IT]
+- C08: `MePreferencesApiIT.Password#ruleBoundariesAccepted（72 バイト）` [IT]
+- C09: `MePreferencesApiIT.Password#ruleBoundariesAccepted（12・サロゲートペア）` [IT]
+- C10: `MePreferencesApiIT.Password#confirmationMismatch` [IT]
+- C11: `MePreferencesApiIT.Password#otherDevicesKeepTheirRefreshTokens` [IT]
+- C12: `MePreferencesApiIT.Password#issuedAccessTokenWorksUntilExpiry` [IT]
+- C13: `MePreferencesApiIT.Password#mismatchesAreNotLimited` [IT] — 7回の要求を1つの流れで見る
+- C14: `MePreferencesApiIT.Password#errorTextsFollowAcceptLanguage（不一致）` [IT]
+- C15: `MePreferencesApiIT.Password#errorTextsFollowAcceptLanguage（入力の誤り）` [IT]
+- C16: `MePreferencesApiIT.Password#changes（admin）` [IT]
+- C17: `MePreferencesApiIT.Password#suspensionAndAdminCannotBeSetThroughPasswordChange` [IT]
+- C18: `MePreferencesApiIT.Password#suspendedUserCannotResumeThroughPasswordChange` [IT]
 - C19: `MePreferencesApiIT#unauthenticated（パスワード・トークンなし）` [IT]
 - C20: `MePreferencesApiIT#unauthenticated（パスワード・改ざん）` [IT]
 - C21: `PgPasswordFlowIT#changes` [Pg-IT]
@@ -2339,10 +2338,11 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C01（H2）と C21（PostgreSQL）は内部DB だけが違う同じ組。C02 と C22、C03 と C23 も同じ関係（Pg 側は「前のパスワードでログインできる」で変わらないことを見る）。Pg-IT は決まりで要る組のため「まとめる候補」にとどめる。 段4の理由: 内部DB を PostgreSQL にした経路の決まりで要るテスト（Pg-IT）で、内部DB の種類が違うため1つの文脈にできず、1クラスにしても起動は減らない。
-- まとめた: C16（管理者）は C01 の利用者の種類を変えただけの同じ形のテストだった（OU は 204 だけ）。段4で1つの表（`MePasswordApiIT#changes`、`@ValueSource` の member・admin の2行）にした。管理者の行も、204 で本文と Set-Cookie が無いこと、新しいパスワードでだけログインできることを確かめる（C16 に OU-1.1・OU-2.1 の ◯ を付け、OU-1.7 から外した）。
+- まとめた: C16（管理者）は C01 の利用者の種類を変えただけの同じ形のテストだった（OU は 204 だけ）。段4で1つの表（`MePreferencesApiIT.Password#changes`、`@ValueSource` の member・admin の2行）にした。管理者の行も、204 で本文と Set-Cookie が無いこと、新しいパスワードでだけログインできることを確かめる（C16 に OU-1.1・OU-2.1 の ◯ を付け、OU-1.7 から外した）。
 - 残した（まとめない）: C03〜C09 の境目は「PasswordChangeValidation」の表の C01〜C06 と「PasswordPolicy」の表と同じ境目を API の口から確かめる（API の側は 400 の形・ハッシュと監査が変わらないこと・実際のログインが固有）。値の型のテストで境目は十分なため、API の側は誤りと合格の代表の1件ずつに絞れる（まとめる候補）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C19・C20 は「GET /api/me/preferences」と「PUT /api/me/preferences（4項目）」の表の C01・C02 と同じテストのメソッドの中の別の口（認証の失敗の場合で決まりで要るため、まとめる候補にもしない）。
 - 秘密の漏れは「自分の設定の API の秘密の漏れ」の表の `UserSecretLeakIT.PasswordAndPreferences`（段4でもとの `MeSecretLeakIT` をまとめた）が、この API を含む一連の流れで確かめる。
+- まとめた（2巡目 段3）: 同じ文脈（組み込みの H2・`AuthApiTestConfig`）と同じ準備（自分の API・認証の API・利用者の手伝い）をそれぞれ起こしていた `MePasswordApiIT` を、`MePreferencesApiIT` の組 `Password`（`@Nested`）にまとめた（Spring のテストの文脈の起動が2回から1回）。時計はもとのとおりテストごとに基準の時刻へ戻す（外側の準備で戻すため、もとの `MePreferencesApiIT` のテストも基準の時刻のまま）。テストの数と確かめはもとのまま（対応表のクラスの名前だけを変えた）。
 
 ### GET /api/me/preferences（プリファレンスの読み取りの API）
 

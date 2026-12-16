@@ -35,11 +35,15 @@ import cherry.mastersmith.dslmanage.testsupport.DslApi;
 import cherry.mastersmith.dslmanage.testsupport.DslAuditRows;
 import cherry.mastersmith.dslmanage.testsupport.DslYaml;
 import cherry.mastersmith.user.service.UserAccountService;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -49,6 +53,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -61,6 +66,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
  *
  * <p>段4（テストの見直し）で、同じ文脈（{@link AdminAccessSpringBootTest}）と同じ準備（DSL の行の片付けと管理者）を起こしていた
  * {@code DslAccessControlIT} を、組 {@link AccessControl}（{@link Nested}）としてまとめた。表と確かめはもとのまま。
+ *
+ * <p>2巡目 段3（テストの見直し）で、誤りの先頭 100 件の切り詰め（{@code errorsAreCutAt100}。同じ切り詰めは業務処理の単体テストの
+ * {@code DslLifecycleTest#submitInvalid} が、応答の形は {@link #invalidSubmission()} が確かめる）と、HTTP でのメニューの深さの境
+ * （{@code menuDepthBoundaryOverHttp}。部品の {@code DslSemanticValidatorTest#menuDepthBoundary} と、版 2 の決まりの表の深さ 6 の行が
+ * 確かめる）を消した。業務処理の単体テストから消した 10 本の確かめのうち、ここに無かったもの（出来事を出さないこと・指標の
+ * {@code restore}・{@code apply} の {@code rejected}・断った適用の誤りの一覧）を、同じ入力のテストに足した。組 {@link AccessControl} の
+ * 一覧の名前を写して比べる確かめはやめた（401・403・200 の表は変えていない）。
  */
 @AdminAccessSpringBootTest
 class DslAdminApiIT {
@@ -85,6 +97,9 @@ class DslAdminApiIT {
 
     @Autowired
     ActiveDslModelHolder activeDslModelHolder;
+
+    @Autowired
+    MeterRegistry meterRegistry;
 
     private AdminTestUsers users;
 
@@ -125,6 +140,15 @@ class DslAdminApiIT {
         byte[] bytes = text.toString().getBytes(StandardCharsets.UTF_8);
         assertThat(bytes).hasSize(size);
         return bytes;
+    }
+
+    /** DSL の操作の指標（{@link DslOperationMetrics#METRIC}）の、操作と結果の組の件数（まだ記録が無ければ 0）。 */
+    private long operations(String operation, String outcome) {
+        Timer timer = meterRegistry
+                .find(DslOperationMetrics.METRIC)
+                .tags("operation", operation, "outcome", outcome)
+                .timer();
+        return timer == null ? 0 : timer.count();
     }
 
     @SuppressWarnings("unchecked")
@@ -285,25 +309,6 @@ class DslAdminApiIT {
     }
 
     @Test
-    @DisplayName("the first 100 errors and the total are returned when there are more")
-    void errorsAreCutAt100() {
-        DslYaml.Column[] columns = new DslYaml.Column[105];
-        for (int i = 0; i < columns.length; i++) {
-            columns[i] = column("c" + i);
-        }
-        byte[] invalid = DslYaml.dsl()
-                .table("t", columns)
-                .yaml()
-                .replace("formPart: text", "formPart: text\n            extra: 1")
-                .getBytes(StandardCharsets.UTF_8);
-
-        Map<String, Object> problem = DslApi.json(api.submit(invalid, "PASTE"));
-
-        assertThat(problem).containsEntry("total", 105);
-        assertThat(list(problem.get("errors"))).hasSize(100);
-    }
-
-    @Test
     @DisplayName("a body that is not application/yaml is rejected with 415")
     void unsupportedMediaType() {
         HttpResponse<String> response = api.submit(sample("t"), "PASTE", "text/plain");
@@ -369,17 +374,21 @@ class DslAdminApiIT {
     @DisplayName("discard removes the preview and is audited; afterwards display, download and discard are 404")
     void discard() {
         api.submitOk(sample("gone"));
+        int auditBefore = audit.dslRows().size();
 
         HttpResponse<String> discarded = api.discard();
 
         assertThat(discarded.statusCode()).isEqualTo(204);
+        assertThat(audit.dslRows()).as("破棄の出来事は1件だけ").hasSize(auditBefore + 1);
         assertThat(audit.last().eventType()).isEqualTo("DSL_PREVIEW_DISCARDED");
         assertThat(audit.last().dslHash()).isEqualTo(dslReader.hash(sample("gone")));
+        int auditAfterDiscard = audit.dslRows().size();
         for (HttpResponse<String> response :
                 List.of(api.discard(), api.get("/preview"), api.get("/preview/download"))) {
             assertThat(response.statusCode()).isEqualTo(404);
             assertThat(DslApi.json(response)).containsEntry("code", "DSL_PREVIEW_NOT_FOUND");
         }
+        assertThat(audit.dslRows()).as("プレビューが無いときの表示・ダウンロード・破棄は出来事を出さない").hasSize(auditAfterDiscard);
     }
 
     @Test
@@ -538,6 +547,7 @@ class DslAdminApiIT {
     void restoreUnknown() {
         String previewId = api.submitOk(sample("keep"));
         int auditBefore = audit.count();
+        long restoreRejected = operations("restore", "rejected");
 
         HttpResponse<String> unknown = api.restore("22222222-2222-2222-2222-222222222222");
         HttpResponse<String> malformed = api.restore("not-a-uuid");
@@ -548,6 +558,9 @@ class DslAdminApiIT {
         assertThat(DslApi.json(malformed)).containsEntry("code", "VALIDATION_FAILED");
         assertThat(DslApi.json(api.get("/preview"))).containsEntry("previewId", previewId);
         assertThat(audit.count()).isEqualTo(auditBefore);
+        assertThat(operations("restore", "rejected"))
+                .as("無い版の戻しは指標 restore・rejected（UUID の形でないものは戻しの処理に届かない）")
+                .isEqualTo(restoreRejected + 1);
     }
 
     @Test
@@ -606,11 +619,11 @@ class DslAdminApiIT {
         jdbc.update(
                 "INSERT INTO dsl_previews (preview_slot, preview_id, yaml_bytes, dsl_hash, source, placed_by_user_id,"
                         + " placed_at) VALUES (1, ?, ?, ?, 'UPLOAD', ?, ?)",
-                java.util.UUID.fromString(previewId),
+                UUID.fromString(previewId),
                 body,
                 dslReader.hash(body),
                 admin.userId(),
-                java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z"));
+                OffsetDateTime.parse("2026-01-01T00:00:00Z"));
     }
 
     private void insertRevision(String revisionId, byte[] body) {
@@ -618,11 +631,11 @@ class DslAdminApiIT {
                 "INSERT INTO dsl_applied_revisions"
                         + " (revision_id, yaml_bytes, dsl_hash, source, applied_by_user_id, applied_at)"
                         + " VALUES (?, ?, ?, 'UPLOAD', ?, ?)",
-                java.util.UUID.fromString(revisionId),
+                UUID.fromString(revisionId),
                 body,
                 dslReader.hash(body),
                 admin.userId(),
-                java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z"));
+                OffsetDateTime.parse("2026-01-01T00:00:00Z"));
     }
 
     private static byte[] twoSchemas() {
@@ -637,29 +650,28 @@ class DslAdminApiIT {
      * <p>段4（テストの見直し）で、版 1 の行の戻しと同じ要求だった {@code restoreNoLongerValid}（言語ごとの文言・総数・監査を
      * 出さないこと）を、この表の戻しの確かめに移して消した。
      */
-    static java.util.stream.Stream<org.junit.jupiter.params.provider.Arguments> rejectedVersionTwoBodies() {
-        return java.util.stream.Stream.of(
-                org.junit.jupiter.params.provider.Arguments.of(
+    static Stream<Arguments> rejectedVersionTwoBodies() {
+        return Stream.of(
+                Arguments.of(
                         "version 1",
                         DslYaml.VERSION_ONE_YAML.getBytes(StandardCharsets.UTF_8),
                         "UNSUPPORTED_VERSION",
                         "version 1"),
-                org.junit.jupiter.params.provider.Arguments.of(
+                Arguments.of(
                         "menu depth 6",
                         DslYaml.dsl().table("t", column("c")).deepMenu(6, "t").bytes(),
                         "SEMANTIC",
                         "The menu depth exceeds the limit (5 levels)."),
-                org.junit.jupiter.params.provider.Arguments.of(
+                Arguments.of(
                         "no schema",
                         "version: 2\nmenus: []\nschemas: {}\n".getBytes(StandardCharsets.UTF_8),
                         "SEMANTIC",
                         "(number of schemas written: 0)"),
-                org.junit.jupiter.params.provider.Arguments.of(
-                        "two schemas", twoSchemas(), "SEMANTIC", "(number of schemas written: 2)"));
+                Arguments.of("two schemas", twoSchemas(), "SEMANTIC", "(number of schemas written: 2)"));
     }
 
-    @org.junit.jupiter.params.ParameterizedTest(name = "{0}")
-    @org.junit.jupiter.params.provider.MethodSource("rejectedVersionTwoBodies")
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("rejectedVersionTwoBodies")
     @DisplayName("submitting and restoring a body against the version 2 rules is 422 with one localized error and"
             + " without component text, a rejected restore is not audited, and the applied DSL, the preview and the"
             + " history stay the same")
@@ -672,6 +684,7 @@ class DslAdminApiIT {
 
         HttpResponse<String> submitted = api.submit(body, "PASTE");
         int auditBeforeRestore = audit.count();
+        long restoreRejected = operations("restore", "rejected");
         HttpResponse<String> restoredEn = api.withLanguage("en").restore(revisionId);
         HttpResponse<String> restoredJa = api.restore(revisionId);
 
@@ -693,32 +706,15 @@ class DslAdminApiIT {
                 .contains(englishMessage);
         assertThat(restoredEn.body()).isNotEqualTo(restoredJa.body());
         assertThat(audit.count()).as("受け付けなかった戻しの出来事を出さない").isEqualTo(auditBeforeRestore);
+        assertThat(operations("restore", "rejected"))
+                .as("受け付けなかった戻しは2回とも指標 restore・rejected")
+                .isEqualTo(restoreRejected + 2);
         assertThat(storedState()).isEqualTo(before);
         assertThat(DslApi.json(api.get("/preview"))).containsEntry("previewId", previewId);
         assertThat(activeDslModelProvider.current())
                 .isInstanceOfSatisfying(
                         ActiveDsl.Present.class,
                         present -> assertThat(present.model().schema().tables()).containsOnlyKeys("applied"));
-    }
-
-    @Test
-    @DisplayName("a menu of depth 6 is reported at the sixth level with the limit, and depth 5 is accepted")
-    void menuDepthBoundaryOverHttp() {
-        byte[] five = DslYaml.dsl().table("t", column("c")).deepMenu(5, "t").bytes();
-        byte[] six = DslYaml.dsl().table("t", column("c")).deepMenu(6, "t").bytes();
-
-        HttpResponse<String> accepted = api.submit(five, "PASTE");
-        HttpResponse<String> rejected = api.withLanguage("en").submit(six, "PASTE");
-
-        assertThat(accepted.statusCode()).isEqualTo(201);
-        assertThat(rejected.statusCode()).isEqualTo(422);
-        assertThat(list(DslApi.json(rejected).get("errors")))
-                .singleElement()
-                .satisfies(error -> assertThat(error)
-                        .containsEntry("kind", "SEMANTIC")
-                        .containsEntry("path", "menus.0.items.0.items.0.items.0.items.0.items.0")
-                        .containsEntry("message", "The menu depth exceeds the limit (5 levels).")
-                        .containsKeys("line", "column"));
     }
 
     @Test
@@ -730,6 +726,8 @@ class DslAdminApiIT {
         String previewId = "55555555-5555-5555-5555-555555555555";
         insertPreview(previewId, DslYaml.VERSION_ONE_YAML.getBytes(StandardCharsets.UTF_8));
         List<Map<String, Object>> before = storedState();
+        int auditBefore = audit.dslRows().size();
+        long applyRejected = operations("apply", "rejected");
 
         HttpResponse<String> shown = api.get("/preview");
         HttpResponse<String> applied = api.apply(previewId);
@@ -742,11 +740,16 @@ class DslAdminApiIT {
                 .satisfies(error -> assertThat(error).containsEntry("kind", "UNSUPPORTED_VERSION"));
         assertThat(applied.statusCode()).isEqualTo(422);
         assertThat(DslApi.json(applied)).containsEntry("code", "DSL_INVALID");
+        assertThat(list(DslApi.json(applied).get("errors"))).isNotEmpty();
         assertThat(other.statusCode()).isEqualTo(409);
         assertThat(DslApi.json(other)).containsEntry("code", "DSL_PREVIEW_CHANGED");
         assertThat(storedState())
                 .as("the preview row stays and nothing is applied")
                 .isEqualTo(before);
+        assertThat(audit.dslRows()).as("断った適用（422・409）は出来事を出さない").hasSize(auditBefore);
+        assertThat(operations("apply", "rejected"))
+                .as("断った適用（422・409）は2回とも指標 apply・rejected")
+                .isEqualTo(applyRejected + 2);
         assertThat(activeDslModelProvider.current())
                 .isInstanceOfSatisfying(
                         ActiveDsl.Present.class,
@@ -941,20 +944,7 @@ class DslAdminApiIT {
         @Test
         @DisplayName("the list covers the ten APIs of contract C6")
         void coversEveryApi() {
-            assertThat(endpoints().map(Endpoint::name))
-                    .hasSize(10)
-                    .doesNotHaveDuplicates()
-                    .contains(
-                            "GET /status",
-                            "GET /preview",
-                            "POST /preview",
-                            "DELETE /preview",
-                            "POST /preview/generate",
-                            "GET /preview/download",
-                            "POST /apply",
-                            "GET /applied/download",
-                            "GET /history",
-                            "POST /history/{revisionId}/restore");
+            assertThat(endpoints().map(Endpoint::name)).hasSize(10).doesNotHaveDuplicates();
         }
     }
 }

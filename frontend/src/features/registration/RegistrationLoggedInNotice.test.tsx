@@ -27,12 +27,11 @@ beforeEach(() => {
   resetDisplayTestState()
 })
 
-function renderNotice(loggingOut = false, languages: readonly string[] = ['ja-JP']) {
+function renderNotice(loggingOut = false) {
   const onLogout = vi.fn()
   const onHome = vi.fn()
   const result = renderRegistration(
     <RegistrationLoggedInNotice loggingOut={loggingOut} onLogout={onLogout} onHome={onHome} />,
-    { languages },
   )
   return { onLogout, onHome, ...result }
 }
@@ -67,13 +66,6 @@ describe('RegistrationLoggedInNotice', () => {
     await user.keyboard('{Enter}')
     expect(onLogout).not.toHaveBeenCalled()
     expect(button).toHaveFocus()
-  })
-
-  it('shows the texts in English for an English screen', () => {
-    renderNotice(false, ['en-US'])
-    expect(screen.getByRole('status')).toHaveTextContent('You are logged in.')
-    expect(screen.getByRole('button', { name: 'Log out and continue' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Back to home' })).toBeInTheDocument()
   })
 
   it('has no accessibility violations', async () => {

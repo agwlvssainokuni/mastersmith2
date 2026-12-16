@@ -45,6 +45,7 @@
   - まとめた: 画面の権限なし（403）の3件（表 13 の C08〜C10）を、`InvitationAdminPage admin forbidden (U4)#shows the forbidden view when $when 403 ACCESS_DENIED` の it.each の3行にした（403 を返す API の関数と、そこまでの操作だけが違う）。
   - 補助の写しを共通の補助へ寄せた（確かめは変えない）: `invitationApi` の本文の無い 204 を `src/shared/testing/apiResponses` の `noContent` にした。
   - 残した（まとめない）候補: 各表の変換メモの 18 か所（まとめた: 1 か所）。多くは、別の層・別の部品の表との重なり、1つの it の中の列、性質ベースの例の列、G1 の不具合の再現のテスト。
+- 2巡目 段3（重なったテストを消す・まとめる）: 消した列は無い。表 13 の C12（メールアドレスと氏名を保存・URL・console に出さない）を、すべての流れをもう一度操作する1件から、ファイルの `afterEach`（すべてのテストの後に確かめる）へ移した（設計との差は表 13 の変換メモ）。
 - 目立つもの:
   - `InvitationAdminPage inviting#shows the general message inside the dialog for 403, unknown codes, 5xx and network failures` の 403（code なし）と 422（code なし）は、同じ「4xx の一般の文言」を画面で二重に確かめる（表 11 の C11・C12）。振り分けは `failureMessageKey` が受け持つため、片方は消す候補。→ 422 を消し、名前を `...for 403, 5xx and network failures` に直した。
   - `InvitationAdminPage resending and revoking#does not reload after 403, 5xx or network failures ...` の 403 と 502（表 12 の C05・C06）も、同じ OU（一般の文言・読み直さない・フォーカスが残る）。状態コードの種類の違いは純粋な関数が確かめるため、片方は消す候補。→ 502 を消し、名前を `...after 403 or network failures ...` に直した。
@@ -659,7 +660,7 @@ API の関数を差し替え、答えを返さない約束で途中の表示を�
 | IN | IN-4.3 | └ 送り直しが 403 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
 | IN | IN-5 | **[言語と漏えい]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-5.1 | └ 送り直しが 404 と `INVITATION_NOT_FOUND`（英語の画面） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-5.2 | └ 漏えいの確かめ用のメールアドレスと氏名の行で、ページ送り・招待3回（成功・招待中・通信の失敗）・送り直し2回・取り消し2回をすべて操作する |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-5.2 | └ このファイルのすべてのテスト（ページ送り・招待（成功・招待中・通信の失敗）・送り直し（送信の失敗・通信の失敗）・取り消し（成功・通信の失敗）を含む）の後 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
 | IN | IN-5.3 | └ 行のある一覧 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 | OU | OU-1 | **[401]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.1 | └ 失敗の知らせ・Modal の中の警告を出さず、ビジーを解き、一覧を読み直さない | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
@@ -674,7 +675,7 @@ API の関数を差し替え、答えを返さない約束で途中の表示を�
 | OU | OU-4.1 | └ 見出し・表・招待する・行のボタン・失敗の知らせ・知らせを閉じるが英語で、日時は時差付き |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
 | OU | OU-5 | **[漏えい]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-5.1 | └ ブラウザの保存にメールアドレスと氏名が無い |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-5.2 | └ アドレスと画面の中の位置が変わらない（URL に値が入らない） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-5.2 | └ アドレス・履歴の長さ・画面の中の位置が変わらない（URL に値が入らない） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
 | OU | OU-5.3 | └ console のどのメソッドも呼ばれない（値も渡らない） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
 | OU | OU-6 | **[アクセシビリティ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-6.1 | └ 行のある画面で axe の違反なし |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
@@ -686,14 +687,16 @@ API の関数を差し替え、答えを返さない約束で途中の表示を�
 - C09: 同上（inviting answers (closing the invite dialog)） [UI] — 元は `#closes the invite dialog and shows the forbidden view when inviting answers 403`
 - C10: 同上（resending answers (without reloading)） [UI] — 元は `#shows the forbidden view without reloading when resending answers 403`
 - C11: `InvitationAdminPage language, privacy and accessibility#shows every text in English on an English screen` [UI]
-- C12: `InvitationAdminPage language, privacy and accessibility#keeps addresses and names out of storage, the URL and the console in every flow` [UI]（すべての流れを操作する一連の確かめのため1列にした。時間の上限は 15 秒）
+- C12: `InvitationAdminPage.test.tsx` のファイルの `afterEach`（すべての it の後に確かめる） [UI] — 2巡目 段3 で、すべての流れを操作する一連の確かめの1件（`InvitationAdminPage language, privacy and accessibility#keeps addresses and names out of storage, the URL and the console in every flow`。時間の上限は 15 秒の特例）から移した
 - C13: `InvitationAdminPage language, privacy and accessibility#has no accessibility violations with rows` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C08〜C10 は権限なし（403）の確かめで、決まりで必要な認可の失敗の確かめのため「まとめる候補」（`describe.each` で操作だけを変える形）。取り消しの 403 の列は無い。[要確認: 取り消しが 403 と `ACCESS_DENIED` を返したときに権限なしの表示へ置き換わること] → まとめた: C08〜C10 を `InvitationAdminPage admin forbidden (U4)#shows the forbidden view when $when 403 ACCESS_DENIED` の it.each の3行（the list answers・inviting answers (closing the invite dialog)・resending answers (without reloading)）にした。403 を返す API の関数とそこまでの操作だけが違い、確かめ（権限なしの表示・その関数の呼び出しが1回・一覧を読み直さない）は3行とも同じ。取り消しの 403 の行が無いことは変わらない。
 - C01〜C04 は認証の失敗の確かめで、決まりで必要なため残す（まとめる候補）。 → 残した（まとめない）: 1つの it の中の一連の流れ（またはループ）を列に分けたもので、it.each に分けるとケースの数が変わる。
 - C05〜C07 は、表 10 の C05（一覧の答えを外した後に受ける）と同じ形を操作ごとに見る。まとめる候補。 → 残した（まとめない）: 1つの it の中の一連の流れ（またはループ）を列に分けたもので、it.each に分けるとケースの数が変わる。 表 10 の C05 とは別の it・別の入口。
-- C12 の漏えいの確かめと、C11 の英語の確かめは、ほかの列の流れを再び操作する。流れの OU（Toast・フォーカスなど）は確かめておらず、漏えいと言語だけを見るため、重複とはしない。
+- C12 の漏えいの確かめと、C11 の英語の確かめは、ほかの列の流れを再び操作する。流れの OU（Toast・フォーカスなど）は確かめておらず、漏えいと言語だけを見るため、重複とはしない。 → 2巡目 段3 で、C12 は流れを再び操作しない形にした（下）。
+- まとめた（2巡目 段3）: C12 の確かめを、すべての流れ（ページ送り・招待3回・送り直し2回・取り消し2回）をもう一度操作する1件から、このファイルの `afterEach` へ移した。すべてのテストの後に、console の5つのメソッドが呼ばれていないこと、ブラウザの保存（localStorage・sessionStorage）に見本のメールアドレス（見本のドメイン）と招待した管理者の氏名が無いこと、URL と履歴の長さが変わらないこと、骨組みの道が `/admin/invitations` のままであることを確かめる。元の1件が操作した流れは、同じファイルのほかのテスト（表 10〜12 と、この表の C01〜C11・C13）が1つずつ操作しており（ページ送りは表 10、招待の成功・招待中・通信の失敗は表 11、送り直しの送信の失敗・通信の失敗と取り消しの成功・通信の失敗は表 12）、その各テストの後に同じ確かめが当たる。確かめは `expect.soft` にし、外れても共通の準備の後片付け（描画・保存・差し替えの戻し）が走るようにした。元の1件だけの時間の上限 15 秒の特例（`LEAK_CHECK_TIMEOUT_MS`、Intent 260928-quality-followup の FR3.2）と、失敗したときに時間を出す診断（FR3.3）は、要らなくなったため消した。
+- 設計との差（2巡目 段3）: security-design.md の 2.2・3.5 の確かめ方を「流れの再操作」から「ファイルの全テストの後に確かめる」へ変えた。確かめる中身（保存・URL・console）は同じで、履歴の長さを足し、確かめる時点がファイルのすべてのテストの後に広がった。漏えいの確かめ用の専用の値（メールアドレスと氏名）は使わず、見本（`testing/fixtures.ts`）の値で確かめる。
 
 ## API
 

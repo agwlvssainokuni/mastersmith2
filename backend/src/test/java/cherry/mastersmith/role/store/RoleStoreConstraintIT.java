@@ -19,14 +19,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.qos.logback.classic.Level;
 import cherry.mastersmith.common.testsupport.CommittableWrite;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.LogEvents;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.role.domain.MainPermission;
 import cherry.mastersmith.role.domain.PermissionTarget;
 import cherry.mastersmith.role.domain.PermissionValues;
 import cherry.mastersmith.role.domain.Role;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -38,12 +37,9 @@ import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -53,18 +49,13 @@ import org.springframework.transaction.support.TransactionTemplate;
  * ロールの行の排他の上限切れ、ロールへの外部キー、通常の書き込みを確かめる。合否は経過の時間ではなく、結果の型・行の数・WARN で決める。
  * {@link RoleStoreOutcome.Done} 以外では、本番の {@code RoleStoreTransactions} と同じく巻き戻しの印を付ける。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class RoleStoreConstraintIT {
 
     private static final Instant NOW = Instant.parse("2026-10-08T07:00:00Z");
 
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
+    @Value("${spring.datasource.url}")
+    String databaseUrl;
 
     @Autowired
     RoleStore store;
@@ -126,7 +117,7 @@ class RoleStoreConstraintIT {
         RoleStoreOutcome<Role> outcome;
         try (LogEvents logs = LogEvents.capture(RoleStore.class);
                 CommittableWrite held = CommittableWrite.hold(
-                        TestDatabase.url(tempDir),
+                        databaseUrl,
                         "INSERT INTO roles (name, name_key, created_at, updated_at) VALUES (?, ?, ?, ?)",
                         raw,
                         RoleFixtures.name(raw).key(),
@@ -159,7 +150,7 @@ class RoleStoreConstraintIT {
         RoleStoreOutcome<Role> outcome;
         try (LogEvents logs = LogEvents.capture(RoleStore.class);
                 CommittableWrite held = CommittableWrite.hold(
-                        TestDatabase.url(tempDir),
+                        databaseUrl,
                         "UPDATE roles SET updated_at = ? WHERE role_id = ?",
                         OffsetDateTime.ofInstant(NOW, ZoneOffset.UTC),
                         roleId)) {

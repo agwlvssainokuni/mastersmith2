@@ -72,11 +72,8 @@ function Harness({ initialChoice = null, ...props }: HarnessProps) {
   )
 }
 
-function renderField(props: HarnessProps = {}, languages: string[] = ['ja-JP']) {
-  return renderWithProviders(<Harness {...props} />, {
-    registrations: [registration],
-    languages,
-  })
+function renderField(props: HarnessProps = {}) {
+  return renderWithProviders(<Harness {...props} />, { registrations: [registration] })
 }
 
 describe('DateTimeField', () => {
@@ -220,19 +217,6 @@ describe('DateTimeField', () => {
     expect(input).toHaveAccessibleDescription('外の案内')
     expect(input).toHaveAttribute('aria-invalid', 'true')
     expect(screen.queryByText(/で入力。例/)).not.toBeInTheDocument()
-  })
-
-  it('shows the texts in English', async () => {
-    renderField({ timeZone: NEW_YORK, now: SUMMER_NOW, overlap: OVERLAP }, ['en-US'])
-    expect(
-      await screen.findByText(
-        'Enter in America/New_York (-04:00). Example: 2026-11-02 09:30:15 (you can add fractional seconds such as .123)',
-      ),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: 'Earlier (-04:00)' })).toBeInTheDocument()
-    expect(
-      screen.getByRole('group', { name: 'This time occurs twice in America/New_York. Which one?' }),
-    ).toBeInTheDocument()
   })
 })
 

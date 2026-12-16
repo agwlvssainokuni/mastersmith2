@@ -42,6 +42,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 招待の表（V8）とエンティティの結合テスト（組み込みの H2、Hibernate の {@code validate} の上。{@code reliability-design.md} 2.3）。
+ *
+ * <p>2巡目 段3（テストの見直し）で、移行の履歴（Flyway の履歴の行）だけを見る確かめ（V8 が当たったこと）を消した。どの結合テストも起動の
+ * 時点で Flyway の移行と Hibernate の {@code validate} を通るため、移行が当たらなければ起動が止まる。
  */
 @InternalDbSpringBootTest(properties = InternalDbSpringBootTest.FAST_BCRYPT)
 class InvitationSchemaIT {
@@ -98,14 +101,6 @@ class InvitationSchemaIT {
             entityManager.persist(invitation);
             return invitation;
         });
-    }
-
-    @Test
-    @DisplayName("the application starts with Hibernate validate after V8 and V8 is recorded as applied")
-    void migrationApplied() {
-        assertThat(jdbc.queryForObject(
-                        "SELECT \"success\" FROM \"flyway_schema_history\" WHERE \"version\" = '8'", Boolean.class))
-                .isTrue();
     }
 
     @Test

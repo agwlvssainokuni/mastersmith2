@@ -28,7 +28,6 @@ import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
-import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.UUID;
@@ -40,7 +39,13 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** 利用者の表（V2）の結合テスト（組み込みの H2）。 */
+/**
+ * 利用者の表（V2）の結合テスト（組み込みの H2）。
+ *
+ * <p>2巡目 段3（テストの見直し）で、移行の履歴（Flyway の履歴の行）だけを見る確かめ（V2・V3・V7・V9・V14 が当たったこと）を消した。どの
+ * 結合テストも起動の時点で Flyway の移行と Hibernate の {@code validate} を通るため、移行が当たらなければ起動が止まる。列・制約・既定の値・
+ * エンティティの読み書きの確かめは残す。
+ */
 @InternalDbSpringBootTest
 class UserSchemaIT {
 
@@ -71,14 +76,6 @@ class UserSchemaIT {
             entityManager.persist(user);
             return user;
         });
-    }
-
-    @Test
-    @DisplayName("U2 migrations are applied successfully at startup")
-    void migrationsApplied() {
-        List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT \"version\", \"success\" FROM \"flyway_schema_history\" WHERE \"version\" IN ('2', '3')");
-        assertThat(rows).hasSize(2).allSatisfy(row -> assertThat(row).containsEntry("success", true));
     }
 
     @Test
@@ -123,11 +120,8 @@ class UserSchemaIT {
     }
 
     @Test
-    @DisplayName("the V7 migration is applied and the entity reads back the name and the three display values")
+    @DisplayName("the V7 columns are read back by the entity as the name and the three display values")
     void preferencesColumns() {
-        List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT \"version\", \"success\" FROM \"flyway_schema_history\" WHERE \"version\" = '7'");
-        assertThat(rows).hasSize(1).allSatisfy(row -> assertThat(row).containsEntry("success", true));
         String email = uniqueEmail();
         User saved = tx.execute(status -> {
             User user = new User(
@@ -194,11 +188,8 @@ class UserSchemaIT {
     }
 
     @Test
-    @DisplayName("the V9 migration is applied and a new user entity reads back as not suspended")
+    @DisplayName("a new user entity of the V9 column reads back as not suspended")
     void suspendedDefaultsToFalse() {
-        List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT \"version\", \"success\" FROM \"flyway_schema_history\" WHERE \"version\" = '9'");
-        assertThat(rows).hasSize(1).allSatisfy(row -> assertThat(row).containsEntry("success", true));
         User saved = persist(uniqueEmail(), Instant.parse("2026-10-02T00:00:00Z"));
 
         User found = tx.execute(status -> entityManager.find(User.class, saved.getUserId()));
@@ -242,8 +233,6 @@ class UserSchemaIT {
         Map<String, Object> column = jdbc.queryForMap(
                 "SELECT DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, IS_NULLABLE, COLUMN_DEFAULT FROM INFORMATION_SCHEMA.COLUMNS"
                         + " WHERE TABLE_NAME = 'USERS' AND COLUMN_NAME = 'DISPLAY_TIME_ZONE'");
-        List<Map<String, Object>> history = jdbc.queryForList(
-                "SELECT \"version\", \"success\" FROM \"flyway_schema_history\" WHERE \"version\" = '14'");
         User saved = persist(uniqueEmail(), Instant.parse("2026-11-03T00:00:00Z"));
 
         assertThat(column)
@@ -251,7 +240,6 @@ class UserSchemaIT {
                 .containsEntry("CHARACTER_MAXIMUM_LENGTH", 64L)
                 .containsEntry("IS_NULLABLE", "YES")
                 .containsEntry("COLUMN_DEFAULT", null);
-        assertThat(history).hasSize(1).allSatisfy(row -> assertThat(row).containsEntry("success", true));
         assertThat(jdbc.queryForObject(
                         "SELECT display_time_zone FROM users WHERE user_id = ?", String.class, saved.getUserId()))
                 .isNull();

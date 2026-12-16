@@ -23,8 +23,9 @@
 // （SCHEMA_MISMATCH。テーブルを比べない）の警告になる前提で書く。見本の PG の読み取りが失敗したときは TARGET_UNAVAILABLE になり、
 // この確かめは落ちる（見本の PG が応答しているか、e2eTest の前提の確かめと片付けのログを見る）。
 // 内部DB は実行ごとの一時ディレクトリで、ファイル名の順に1本ずつ実行するため、この確かめの始めは適用もプレビューも無い。
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type ConsoleMessage } from '@playwright/test'
 import { adminEmail, adminPassword } from '../playwright.config'
+import { mentionsPath, watchPage } from './support/pageProblems'
 
 /** 投入する小さな正しい DSL（書式の版 2。スキーマ1つ・テーブル1つ・カラム2つ・メニュー1つ。JSON Schema の必須の項目だけ） */
 const DSL_YAML = `version: 2
@@ -62,49 +63,36 @@ schemas:
 /** 書式の版 1 の DSL（版の誤りの 422 になる） */
 const VERSION_ONE_YAML = 'version: 1\nmenus: []\ntables: {}\n'
 
-/** 画面で起きた CSP 違反とスクリプトのエラーを集める（想定どおりの 401・404 の表示は除く）。 */
-async function collectProblems(page: Page): Promise<string[]> {
-  const problems: string[] = []
-  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`))
-  page.on('console', (message) => {
-    if (message.type() !== 'error') {
-      return
-    }
-    const url = message.location().url
-    // 起動時のトークンの更新（未ログイン）は 401 になる（020・030 と同じ）。
-    if (url.includes('/api/auth/') || message.text().includes('/api/auth/')) {
-      return
-    }
-    // プレビューが無いときの読み込み（GET /api/admin/dsl/preview）は 404 DSL_PREVIEW_NOT_FOUND になる。
-    // 画面は「プレビューはありません」として扱うが、ブラウザは資源の読み込みの失敗として表示するため、その分だけを除く。
-    if (url.endsWith('/api/admin/dsl/preview') && message.text().includes('404')) {
-      return
-    }
-    // 書式の版 1 の投入（POST /api/admin/dsl/preview）は 422 DSL_INVALID になる。画面は誤りの一覧として扱う。
-    let pathname = ''
-    try {
-      pathname = new URL(url).pathname
-    } catch {
-      pathname = ''
-    }
-    if (pathname === '/api/admin/dsl/preview' && message.text().includes('422')) {
-      return
-    }
-    problems.push(`console: ${message.text()}`)
-  })
-  await page.addInitScript(() => {
-    document.addEventListener('securitypolicyviolation', (event) => {
-      console.error(`CSP violation: ${event.violatedDirective} ${event.blockedURI}`)
-    })
-  })
-  return problems
+/**
+ * 数えない console の誤り（想定どおりの 401・404・422 の表示）を選ぶ。画面で起きた CSP 違反とスクリプトのエラーは
+ * support/pageProblems.ts の watchPage で集め、これに当たる表示だけを除く。
+ */
+function isExpectedFailure(message: ConsoleMessage): boolean {
+  // 起動時のトークンの更新（未ログイン）は 401 になる（020 と同じ）。
+  if (mentionsPath(message, '/api/auth/')) {
+    return true
+  }
+  const url = message.location().url
+  // プレビューが無いときの読み込み（GET /api/admin/dsl/preview）は 404 DSL_PREVIEW_NOT_FOUND になる。
+  // 画面は「プレビューはありません」として扱うが、ブラウザは資源の読み込みの失敗として表示するため、その分だけを除く。
+  if (url.endsWith('/api/admin/dsl/preview') && message.text().includes('404')) {
+    return true
+  }
+  // 書式の版 1 の投入（POST /api/admin/dsl/preview）は 422 DSL_INVALID になる。画面は誤りの一覧として扱う。
+  let pathname = ''
+  try {
+    pathname = new URL(url).pathname
+  } catch {
+    pathname = ''
+  }
+  return pathname === '/api/admin/dsl/preview' && message.text().includes('422')
 }
 
 test.describe('040 DSL administration on the built WAR', () => {
   test('logs in, submits a pasted DSL, applies it after confirmation and logs out', async ({
     page,
   }) => {
-    const problems = await collectProblems(page)
+    const { problems } = await watchPage(page, { ignoreConsoleError: isExpectedFailure })
 
     await page.goto('/')
     await expect(page.getByTestId('login-layout')).toBeVisible()

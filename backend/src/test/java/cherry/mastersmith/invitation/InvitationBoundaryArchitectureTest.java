@@ -31,6 +31,10 @@ import org.junit.jupiter.api.Test;
  * U3（招待と登録の完了）の境界の構造の検査（{@code logical-components.md} 2節、team.md の Code Style）。既存の
  * {@code DslBoundaryArchitectureTest} と同じ置き方で、U3 のパッケージの下に置く。既存の全体の決まり（ArchitectureTest）と機能ごとの
  * 境界テストは変えない。
+ *
+ * <p>2巡目 段3（テストの見直し）で、依頼者の承認を得て、{@code mail} の config・template・transport への依存の禁止
+ * （{@code mailOnlyThroughServiceAndDomain}）を消した。同じ先への依存は、{@code mail} の外のすべてのクラス（{@code invitation} を含む）を
+ * 元にする {@code MailBoundaryArchitectureTest#onlyServiceAndDomainAreUsedFromOutside} が禁じる。
  */
 class InvitationBoundaryArchitectureTest {
 
@@ -77,21 +81,6 @@ class InvitationBoundaryArchitectureTest {
                                 dependency.getTargetClass().getPackageName().equals("cherry.mastersmith.user.service")))
                 .as("規則が依存を見分けている（user.service は実際に使っている）")
                 .isTrue();
-    }
-
-    @Test
-    @DisplayName("invitation uses mail only through mail.service and mail.domain")
-    void mailOnlyThroughServiceAndDomain() {
-        noClasses()
-                .that()
-                .resideInAPackage(INVITATION)
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage(
-                        "cherry.mastersmith.mail.config..",
-                        "cherry.mastersmith.mail.template..",
-                        "cherry.mastersmith.mail.transport..")
-                .check(CLASSES);
     }
 
     @Test

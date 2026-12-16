@@ -18,6 +18,7 @@ package cherry.mastersmith.dslmanage.service;
 import static cherry.mastersmith.dslmanage.testsupport.DslYaml.column;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -34,7 +35,6 @@ import cherry.mastersmith.common.i18n.domain.DisplayLanguage;
 import cherry.mastersmith.common.testsupport.LogEvents;
 import cherry.mastersmith.dsl.domain.ActiveDsl;
 import cherry.mastersmith.dsl.domain.DslErrorKind;
-import cherry.mastersmith.dsl.domain.DslMessageKeys;
 import cherry.mastersmith.dsl.service.ActiveDslModelStore;
 import cherry.mastersmith.dsl.service.DslReader;
 import cherry.mastersmith.dsl.validate.PatternChecker;
@@ -60,6 +60,7 @@ import cherry.mastersmith.targetdb.service.TargetSchemaReader;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.service.UserSummary;
 import io.micrometer.core.instrument.Meter;
+import io.micrometer.core.instrument.Tag;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
@@ -78,10 +79,17 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.util.unit.DataSize;
 
 /**
  * DSL の管理の業務処理の単体テスト（BR1.1〜BR8.2）。U1・U3 の口と U4 のリポジトリを差し替え、U2 の読み込みと適用中のモデルの保持は
  * 本物を使う。
+ *
+ * <p>2巡目 段3（テストの見直し）で、API の結合テスト（{@code DslAdminApiIT}）が同じ入力を同じ分岐で通し、同じかそれ以上を確かめていた
+ * 10 本（対象DB の設定が無いときの生成・プレビューが無いときの 404・破棄・違う previewId の適用・読めないプレビューの適用の 422 と
+ * 409・空の状態と履歴の印・無い版と読めない版の戻し・適用中のダウンロード）を消した。結合テストの側に、出来事を出さないことと指標の
+ * 確かめを足してから消した。誤りの文言の確かめ2本は、確かめている対象に合わせて {@link DslErrorMessagesTest} へ移した。
  */
 class DslLifecycleTest {
 
@@ -140,7 +148,7 @@ class DslLifecycleTest {
                 users,
                 events::add,
                 Clock.fixed(NOW, ZoneOffset.UTC),
-                new DslManageProperties(org.springframework.util.unit.DataSize.ofMegabytes(10), 20),
+                new DslManageProperties(DataSize.ofMegabytes(10), 20),
                 unreadable);
         when(target.readSchema(ReadPurpose.COMPARE)).thenReturn(TargetSchemaResult.unconfigured());
         when(users.findById(ADMIN))
@@ -195,19 +203,6 @@ class DslLifecycleTest {
         assertThat(active.current()).isInstanceOf(ActiveDsl.Absent.class);
     }
 
-    @Test
-    @DisplayName("an unconfigured target database becomes 503 TARGET_DB_UNCONFIGURED without touching the preview")
-    void generateUnconfigured() {
-        when(generator.generate()).thenReturn(new DefaultDslResult.TargetUnconfigured());
-
-        assertThatThrownBy(() -> lifecycle.generate(context(DisplayLanguage.JA)))
-                .isInstanceOfSatisfying(
-                        BusinessException.class,
-                        e -> assertThat(e.getProblemType()).isEqualTo(DslProblemTypes.TARGET_DB_UNCONFIGURED));
-        verify(previews, never()).place(any(), any(), any(), any(), anyLong(), any());
-        assertThat(dslEvents()).isEmpty();
-    }
-
     @ParameterizedTest
     @EnumSource(UnavailableReason.class)
     @DisplayName("an unavailable target database becomes 503 TARGET_DB_UNAVAILABLE for every reason")
@@ -247,8 +242,7 @@ class DslLifecycleTest {
                         "detail: { visible: true, " + SECRET_HOST.replace('.', '_') + ": 1 }");
         byte[] body = yaml.getBytes(StandardCharsets.UTF_8);
 
-        Throwable thrown = org.assertj.core.api.Assertions.catchThrowable(
-                () -> lifecycle.submit(body, DslSource.PASTE, context(DisplayLanguage.EN)));
+        Throwable thrown = catchThrowable(() -> lifecycle.submit(body, DslSource.PASTE, context(DisplayLanguage.EN)));
 
         assertThat(status(thrown)).isEqualTo(422);
         BusinessException invalid = (BusinessException) thrown;
@@ -300,48 +294,6 @@ class DslLifecycleTest {
 
         assertThat(shown.summary().columnCount()).isEqualTo(1);
         assertThat(cache.get(ref.previewId())).isPresent();
-    }
-
-    @Test
-    @DisplayName("showing, downloading and discarding without a preview is 404 DSL_PREVIEW_NOT_FOUND")
-    void noPreview() {
-        assertThatThrownBy(() -> lifecycle.showPreview(context(DisplayLanguage.JA)))
-                .satisfies(e -> assertThat(status(e)).isEqualTo(404));
-        assertThatThrownBy(() -> lifecycle.downloadPreview())
-                .satisfies(e -> assertThat(status(e)).isEqualTo(404));
-        assertThatThrownBy(() -> lifecycle.discard(context(DisplayLanguage.JA)))
-                .satisfies(e -> assertThat(status(e)).isEqualTo(404));
-        assertThat(dslEvents()).isEmpty();
-    }
-
-    @Test
-    @DisplayName("discard removes the preview by its id and publishes DSL_PREVIEW_DISCARDED with its hash")
-    void discard() {
-        DslPreviewRef ref = new DslPreviewRef(UUID.randomUUID(), "c".repeat(64), DslSource.UPLOAD, ADMIN, NOW);
-        when(previews.findRef()).thenReturn(Optional.of(ref));
-        when(previews.deleteByPreviewId(ref.previewId())).thenReturn(1);
-
-        lifecycle.discard(context(DisplayLanguage.JA));
-
-        assertThat(dslEvents()).singleElement().satisfies(event -> {
-            assertThat(event.type()).isEqualTo(DslOperationType.DSL_PREVIEW_DISCARDED);
-            assertThat(event.dslHash()).isEqualTo(ref.dslHash());
-        });
-    }
-
-    @Test
-    @DisplayName("apply with another previewId is 409 and neither replaces the applied model nor publishes an event")
-    void applyWithOtherPreview() {
-        DslPreviewRef ref = new DslPreviewRef(UUID.randomUUID(), "c".repeat(64), DslSource.UPLOAD, ADMIN, NOW);
-        when(previews.findRef()).thenReturn(Optional.of(ref));
-
-        assertThatThrownBy(() -> lifecycle.apply(UUID.randomUUID(), context(DisplayLanguage.JA)))
-                .isInstanceOfSatisfying(
-                        BusinessException.class,
-                        e -> assertThat(e.getProblemType()).isEqualTo(DslProblemTypes.DSL_PREVIEW_CHANGED));
-        verify(revisions, never()).copyFromPreview(any(), any(), anyLong(), any());
-        assertThat(active.current()).isInstanceOf(ActiveDsl.Absent.class);
-        assertThat(dslEvents()).isEmpty();
     }
 
     @Test
@@ -413,22 +365,6 @@ class DslLifecycleTest {
     }
 
     @Test
-    @DisplayName("history marks only the current revision and status reports nothing when empty")
-    void historyAndStatus() {
-        DslAppliedRef newer = new DslAppliedRef(UUID.randomUUID(), "d".repeat(64), DslSource.PASTE, ADMIN, NOW);
-        DslAppliedRef older =
-                new DslAppliedRef(UUID.randomUUID(), "e".repeat(64), DslSource.UPLOAD, ADMIN, NOW.minusSeconds(60));
-        assertThat(lifecycle.status()).isEqualTo(new DslStatus(null, null, false, 0));
-
-        when(revisions.findCurrentRef()).thenReturn(Optional.of(newer));
-        when(revisions.findRefsNewestFirst()).thenReturn(List.of(newer, older));
-
-        assertThat(lifecycle.history())
-                .extracting(DslStatus.HistoryEntry::current)
-                .containsExactly(true, false);
-    }
-
-    @Test
     @DisplayName("an oversized submission is recorded as SIZE_LIMIT without a hash, and busy requests only as metrics")
     void oversizedAndBusy() {
         lifecycle.recordOversizedSubmission(DslSource.UPLOAD, context(DisplayLanguage.JA));
@@ -442,34 +378,6 @@ class DslLifecycleTest {
                 .contains(
                         Map.of("operation", "submit", "outcome", "rejected"),
                         Map.of("operation", "generate", "outcome", "busy"));
-    }
-
-    @Test
-    @DisplayName("every U2 message key has Japanese and English texts, and the arguments are filled in")
-    void everyMessageKeyHasTexts() {
-        assertThat(DslMessageKeys.all())
-                .allSatisfy(
-                        key -> assertThat(DslErrorMessages.text(key)).as(key).isPresent());
-        cherry.mastersmith.dsl.domain.DslError error = new cherry.mastersmith.dsl.domain.DslError(
-                DslErrorKind.SEMANTIC, 3, 5, "tables.t", DslMessageKeys.SEMANTIC_UNKNOWN_COLUMN, List.of("t", "c"));
-        assertThat(DslErrorMessages.message(error, DisplayLanguage.JA)).isEqualTo("テーブル「t」にカラム「c」がありません。");
-        assertThat(DslErrorMessages.message(error, DisplayLanguage.EN))
-                .isEqualTo("The table \"t\" has no column \"c\".");
-        cherry.mastersmith.dsl.domain.DslError unknown = new cherry.mastersmith.dsl.domain.DslError(
-                DslErrorKind.SEMANTIC, null, null, null, "dsl.unknown", List.of());
-        assertThat(DslErrorMessages.message(unknown, DisplayLanguage.EN)).isEqualTo("The DSL contains an error.");
-    }
-
-    @Test
-    @DisplayName("the line length message puts the line of the error first and the limit second")
-    void lineLimitMessageUsesTheLine() {
-        cherry.mastersmith.dsl.domain.DslError line = new cherry.mastersmith.dsl.domain.DslError(
-                DslErrorKind.SIZE_LIMIT, 7, 65_537, null, DslMessageKeys.LINE_LIMIT, List.of("65536"));
-
-        assertThat(DslErrorMessages.message(line, DisplayLanguage.JA)).isEqualTo("7 行目が1行の長さの上限（65536 文字）を超えています。");
-        assertThat(DslErrorMessages.message(line, DisplayLanguage.EN))
-                .isEqualTo("Line 7 exceeds the line length limit (65536 characters).");
-        assertThat(DslErrorMessages.item(line, DisplayLanguage.EN).line()).isEqualTo(7);
     }
 
     @Test
@@ -520,7 +428,7 @@ class DslLifecycleTest {
     @DisplayName("a lock conflict while applying becomes 409, and other failures propagate as failed")
     void applyConflictsAndFailures() {
         when(previews.findRef())
-                .thenThrow(new org.springframework.dao.CannotAcquireLockException("競合"))
+                .thenThrow(new CannotAcquireLockException("競合"))
                 .thenThrow(new IllegalStateException("内部DB の失敗"));
 
         assertThatThrownBy(() -> lifecycle.apply(UUID.randomUUID(), context(DisplayLanguage.JA)))
@@ -568,8 +476,7 @@ class DslLifecycleTest {
         DslPreviewRef ref = unreadablePreview();
 
         try (LogEvents logs = LogEvents.capture(DslLifecycle.class)) {
-            Throwable thrown = org.assertj.core.api.Assertions.catchThrowable(
-                    () -> lifecycle.showPreview(context(DisplayLanguage.EN)));
+            Throwable thrown = catchThrowable(() -> lifecycle.showPreview(context(DisplayLanguage.EN)));
 
             assertThat(status(thrown)).isEqualTo(422);
             assertThat(errorItems(thrown)).singleElement().satisfies(error -> {
@@ -580,35 +487,6 @@ class DslLifecycleTest {
         }
         verify(previews, never()).deleteByPreviewId(any());
         assertThat(cache.get(ref.previewId())).isEmpty();
-    }
-
-    @Test
-    @DisplayName("applying an uncached preview that no longer validates is 422 before anything is copied")
-    void applyUnreadablePreviewIs422() {
-        DslPreviewRef ref = unreadablePreview();
-
-        Throwable thrown = org.assertj.core.api.Assertions.catchThrowable(
-                () -> lifecycle.apply(ref.previewId(), context(DisplayLanguage.JA)));
-
-        assertThat(status(thrown)).isEqualTo(422);
-        assertThat(errorItems(thrown)).isNotEmpty();
-        verify(revisions, never()).copyFromPreview(any(), any(), anyLong(), any());
-        verify(previews, never()).deleteByPreviewId(any());
-        assertThat(active.current()).isInstanceOf(ActiveDsl.Absent.class);
-        assertThat(dslEvents()).isEmpty();
-        assertThat(meterTags()).contains(Map.of("operation", "apply", "outcome", "rejected"));
-    }
-
-    @Test
-    @DisplayName("applying with another previewId while the current preview is unreadable is 409, not 422")
-    void otherPreviewIdIs409BeforeReading() {
-        unreadablePreview();
-
-        assertThatThrownBy(() -> lifecycle.apply(UUID.randomUUID(), context(DisplayLanguage.JA)))
-                .isInstanceOfSatisfying(
-                        BusinessException.class,
-                        e -> assertThat(e.getProblemType()).isEqualTo(DslProblemTypes.DSL_PREVIEW_CHANGED));
-        verify(revisions, never()).deleteOlderThanNewest(anyInt());
     }
 
     @Test
@@ -664,7 +542,7 @@ class DslLifecycleTest {
                     throw new IllegalStateException("受け取り側の失敗");
                 },
                 Clock.fixed(NOW, ZoneOffset.UTC),
-                new DslManageProperties(org.springframework.util.unit.DataSize.ofMegabytes(10), 20),
+                new DslManageProperties(DataSize.ofMegabytes(10), 20),
                 unreadable);
 
         try (LogEvents logs = LogEvents.capture(DslLifecycle.class)) {
@@ -715,46 +593,6 @@ class DslLifecycleTest {
     }
 
     @Test
-    @DisplayName("restoring an unknown revision is 404 DSL_REVISION_NOT_FOUND and changes nothing")
-    void restoreUnknownRevision() {
-        UUID unknown = UUID.randomUUID();
-        when(revisions.findContent(unknown)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> lifecycle.restore(unknown, context(DisplayLanguage.JA)))
-                .isInstanceOfSatisfying(
-                        BusinessException.class,
-                        e -> assertThat(e.getProblemType()).isEqualTo(DslProblemTypes.DSL_REVISION_NOT_FOUND));
-        verify(previews, never()).place(any(), any(), any(), any(), anyLong(), any());
-        assertThat(dslEvents()).isEmpty();
-        assertThat(meterTags()).contains(Map.of("operation", "restore", "outcome", "rejected"));
-    }
-
-    @Test
-    @DisplayName(
-            "a revision that no longer validates is 422 with localized errors, keeps the preview and publishes nothing")
-    void restoreNoLongerValid() {
-        byte[] body = "version: 1\nbody_marker: 1\n".getBytes(StandardCharsets.UTF_8);
-        DslAppliedRef ref = revision(body);
-
-        Throwable thrown = org.assertj.core.api.Assertions.catchThrowable(
-                () -> lifecycle.restore(ref.revisionId(), context(DisplayLanguage.EN)));
-
-        assertThat(status(thrown)).isEqualTo(422);
-        BusinessException invalid = (BusinessException) thrown;
-        assertThat(invalid.getProblemType()).isEqualTo(DslProblemTypes.DSL_INVALID);
-        assertThat(invalid.getProperties()).containsEntry("total", 1);
-        @SuppressWarnings("unchecked")
-        List<DslErrorItem> errors = (List<DslErrorItem>) invalid.getProperties().get("errors");
-        assertThat(errors).singleElement().satisfies(error -> {
-            assertThat(error.kind()).isEqualTo(DslErrorKind.UNSUPPORTED_VERSION);
-            assertThat(error.message()).doesNotContain("Exception").doesNotContain("body_marker");
-        });
-        verify(previews, never()).place(any(), any(), any(), any(), anyLong(), any());
-        assertThat(dslEvents()).as("受け付けなかった投入の出来事も出さない").isEmpty();
-        assertThat(meterTags()).contains(Map.of("operation", "restore", "outcome", "rejected"));
-    }
-
-    @Test
     @DisplayName("an unexpected failure while restoring propagates, is counted as failed and publishes nothing")
     void restoreUnexpectedFailure() {
         DslAppliedRef ref = revision(sample());
@@ -767,32 +605,11 @@ class DslLifecycleTest {
         assertThat(meterTags()).contains(Map.of("operation", "restore", "outcome", "failed"));
     }
 
-    @Test
-    @DisplayName("the applied download is the current revision named dsl-applied, and without one it is 404")
-    void downloadApplied() {
-        assertThatThrownBy(() -> lifecycle.downloadApplied())
-                .isInstanceOfSatisfying(
-                        BusinessException.class,
-                        e -> assertThat(e.getProblemType()).isEqualTo(DslProblemTypes.DSL_APPLIED_NOT_FOUND));
-
-        byte[] body = sample();
-        DslAppliedRef ref = new DslAppliedRef(UUID.randomUUID(), READER.hash(body), DslSource.PASTE, ADMIN, NOW);
-        when(revisions.findCurrentContent()).thenReturn(Optional.of(new DslContent<>(ref, body)));
-
-        cherry.mastersmith.dslmanage.domain.DslDownload download = lifecycle.downloadApplied();
-
-        assertThat(download.fileName()).isEqualTo("dsl-applied-" + ref.dslHash().substring(0, 12) + ".yaml");
-        assertThat(download.content().yamlBytes()).isEqualTo(body);
-    }
-
     private List<Map<String, String>> meterTags() {
         return registry.getMeters().stream()
                 .map(Meter::getId)
                 .filter(id -> id.getName().equals(DslOperationMetrics.METRIC))
-                .map(id -> id.getTags().stream()
-                        .collect(Collectors.toMap(
-                                io.micrometer.core.instrument.Tag::getKey,
-                                io.micrometer.core.instrument.Tag::getValue)))
+                .map(id -> id.getTags().stream().collect(Collectors.toMap(Tag::getKey, Tag::getValue)))
                 .toList();
     }
 }

@@ -18,6 +18,8 @@ package cherry.mastersmith.role.web;
 import static cherry.mastersmith.common.testsupport.ProblemAssertions.assertCode;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.audit.testsupport.AuditRows;
+import cherry.mastersmith.audit.testsupport.AuditRows.AuditRow;
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
@@ -152,8 +154,14 @@ class WorkRoleSwitchApiIT {
         assertThat(fixtures.storedWorkRole(member.userId())).isEqualTo(second);
     }
 
+    /**
+     * 割り当ての外のロールと存在しないロールへの切り替え。2巡目 段3で、存在しないロールへの切り替えの FAILURE の監査（もとの
+     * {@code RoleAuditIT#assignmentRejections}）をここへ移した。
+     */
     @Test
-    @DisplayName("a role outside the assignments and a missing role are refused alike with ROLE_NOT_ASSIGNED")
+    @DisplayName(
+            "a role outside the assignments and a missing role are refused alike with ROLE_NOT_ASSIGNED, the missing"
+                    + " one with one FAILURE row")
     void notAssigned() {
         Actor member = actors.member();
         long assigned = fixtures.role(RoleFixtures.uniqueName("割り当て内"));
@@ -161,13 +169,23 @@ class WorkRoleSwitchApiIT {
         fixtures.assignUser(assigned, member.userId());
 
         HttpResponse<String> outside = api.switchWorkRole(member.token(), other);
+        AuditRows audit = new AuditRows(jdbc);
+        long before = audit.count() == 0 ? 0 : audit.last().auditEventId();
         HttpResponse<String> missing = api.switchWorkRole(member.token(), Long.MAX_VALUE);
+        List<AuditRow> added =
+                audit.all().stream().filter(row -> row.auditEventId() > before).toList();
 
         assertCode(outside, 409, "ROLE_NOT_ASSIGNED");
         assertCode(missing, 409, "ROLE_NOT_ASSIGNED");
         assertThat(HttpTestClient.json(outside).get("title"))
                 .isEqualTo(HttpTestClient.json(missing).get("title"));
         assertThat(fixtures.storedWorkRole(member.userId())).isNull();
+        assertThat(added).hasSize(1);
+        AuditRow notAssigned = added.getFirst();
+        assertThat(notAssigned.eventType()).isEqualTo("WORK_ROLE_SWITCHED");
+        assertThat(notAssigned.failureReason()).isEqualTo("ROLE_NOT_ASSIGNED");
+        assertThat(notAssigned.targetRoleId()).isEqualTo(Long.MAX_VALUE);
+        assertThat(notAssigned.detail()).isNull();
     }
 
     @Test

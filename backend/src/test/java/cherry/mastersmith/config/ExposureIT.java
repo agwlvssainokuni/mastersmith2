@@ -194,11 +194,7 @@ class ExposureIT {
     class StaticIconAssets {
 
         private HttpResponse<String> getUnauthenticated(String path) {
-            HttpResponse<String> response = client().get(path);
-            // 実際の Content-Type を出力に残す（コード生成の記録に使う）
-            System.out.println("ExposureIT.StaticIconAssets " + path + " Content-Type="
-                    + response.headers().firstValue("Content-Type"));
-            return response;
+            return client().get(path);
         }
 
         private static void assertServedAsImage(HttpResponse<String> response) {

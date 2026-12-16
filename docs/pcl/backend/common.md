@@ -1,6 +1,6 @@
 # 共通部品（common）のテストの PCL
 
-`backend/src/test/java/cherry/mastersmith/common/` の下のテストを、マトリクス型の PCL に書き起こしたものです（`testsupport/` はテストの部品のため表にしません）。書き方は `docs/pcl/README.md` に従います。`CommonPersistenceBoundaryArchitectureTest` は構造の検査のため、`docs/pcl/backend/architecture.md` の「構造の決まり」の表に置きます。
+`backend/src/test/java/cherry/mastersmith/common/` の下のテストを、マトリクス型の PCL に書き起こしたものです（`testsupport/` はテストの部品のため表にしません。ただし、その中の本物のテスト `ContainerRuntimeRequirementTest`（2巡目 段3）は表にしました）。書き方は `docs/pcl/README.md` に従います。`CommonPersistenceBoundaryArchitectureTest` は構造の検査のため、`docs/pcl/backend/architecture.md` の「構造の決まり」の表に置きます。
 
 ## 対象のテストのファイル
 
@@ -46,6 +46,7 @@
 | `common/text/UnicodeTextTest.java` | Unit |
 | `common/web/CacheControlFilterTest.java` | Unit |
 | `common/web/RequestSizeLimitFilterTest.java` | Unit（段4で、もとの `RequestSizeLimitRoutesTest` を組 `Routes`（`@Nested`）にまとめた） |
+| `common/testsupport/ContainerRuntimeRequirementTest.java` | Unit（2巡目 段3で、もとの `targetdb/testsupport/ContainerRuntimeCheckTest`・`internaldb/testsupport/InternalDbPostgresRuntimeCheckTest` をまとめた） |
 | `common/persistence/CommonPersistenceBoundaryArchitectureTest.java` | Arch（`architecture.md` に置く） |
 
 パスは `backend/src/test/java/cherry/mastersmith/` からの相対です。
@@ -60,7 +61,7 @@
 6. 例外のエラー応答への変換（GlobalExceptionHandler、4xx）（21 列）
 7. 例外のエラー応答への変換（GlobalExceptionHandler、5xx とログ）（9 列）
 8. ErrorPathController（/error への転送のエラー応答）（11 列）
-9. 問題の種類の説明ページ（ProblemTypeHtmlRenderer・GET /api/problems/{slug}）（19 列）
+9. 問題の種類の説明ページ（ProblemTypeHtmlRenderer・GET /api/problems/{slug}）（17 列）
 10. 内部DB のヘルスチェック（TimeBoundedDbHealthIndicator・GET /actuator/health）（13 列）
 11. AcceptLanguageResolver（表示の言語の判定）（25 列）
 12. 内部DB（組み込みの H2）の接続とスキーマの変更（3 列）
@@ -70,8 +71,8 @@
 16. SanitizingLogRecordExporter（外へ送るログから個人の値を伏せる）（4 列）
 17. メソッドの呼び出しの追跡（TraceAspect・LockFailureSafeTraceInterceptor）（10 列）
 18. JSON のログの形（logback-spring.xml）（10 列）
-19. 分散トレースとログの相関（traceparent・トレースID）（10 列）
-20. 指標のバケットの境界（management.metrics.distribution.slo）（3 列）
+19. 分散トレースとログの相関（traceparent・トレースID）（9 列）
+20. 指標のバケットの境界（management.metrics.distribution.slo）（2 列）
 21. 外部エクスポート（OTLP のトレース・ログ・指標）（7 列）
 22. Paging（管理の一覧のページ送りの計算）（26 列）
 23. UnicodeText（Unicode の空白・制御の文字の判定）（32 列）
@@ -86,18 +87,19 @@
 32. RequestSizeLimitFilter・RequestBodyLimitRoute（要求の本文の上限）（12 列）
 33. RequestOrigin（要求の送り手の情報）（4 列）
 34. RequestContextResolver（要求の文脈の読み取り）（8 列）
+35. ContainerRuntimeRequirement（コンテナの実行環境の確かめ。対象DB と内部DB の PostgreSQL のテストの拡張）（9 列）
 
 ## 重複候補の要約
 
-- 全体で 34 枚の表・381 列（段3で 6 列を消した。前は 380 列。2巡目 段1で 6 列を消した。表の見出しの行で数え直すと 375 列から 369 列。2巡目 段2で、user.md・useradmin.md から2枚の表（12 列）をここへ移した・まとめた）。重複が疑われる列の組は約 45 組だった（同じ層で包まれるもの・単体と IT で同じ組のものを含む）。
+- 全体で 35 枚の表・386 列（2巡目 段3で、説明ページ・分散トレース・指標のバケットの表から4列を消し、targetdb.md・internaldb.md から ContainerRuntimeRequirement の表（9 列）を移した。段3で 6 列を消した。前は 380 列。2巡目 段1で 6 列を消した。表の見出しの行で数え直すと 375 列から 369 列。2巡目 段2で、user.md・useradmin.md から2枚の表（12 列）をここへ移した・まとめた）。重複が疑われる列の組は約 45 組だった（同じ層で包まれるもの・単体と IT で同じ組のものを含む）。
 - 段3（重複を消す）で消したもの: `SanitizingLogRecordExporterTest#nonStringValueMasked`、`RequestSizeLimitFilterTest#chunkedLimitPlusOneRejected`、`HealthEndpointIT#noStore`（config.md の `SecurityHeadersIT#headersOnEveryResponse`（段4の後は `ExposureIT.SecurityHeaders#headersOnEveryResponse`）のヘルスの場合が同じ要求で no-store だけを確かめる）、`ErrorPathControllerTest#mapsKnownStatuses` の 404 と 413 の2行、`KeyedUpsertExecutorTest#noValueIsExposed` の判定の部分、`BusinessExceptionPropertiesTest#noExtraProperties` の detail の1行。
 - 段3で残したもの: `ErrorResponseIT` の4xx の種類ごとの列（単体は Spring を起動しない MockMvc で、Spring Boot の設定・セキュリティのフィルター・実際の Tomcat を通る価値が IT の側にだけある）、`TracingAndLoggingIT#newTraceWithoutHeader`（同じ構成で 32 桁の16進の形を見るほかのテストが無い）、`DefaultErrorResponseWriterTest#writesUtf8`（生のバイトが UTF-8 であることはこれだけが見る）、`HistogramBucketsIT#httpServerRequestsBuckets`（表の変換メモはまとめる候補）、`ProblemTypeRegistryTest`・`ProblemTypePageIT` に当たる候補（common.error.service の余裕が小さく、問題の種類の重なりは段4で扱う）。
 - いちばん多いのは、例外のエラー応答への変換（4xx）の単体（`GlobalExceptionHandlerTest`）と IT（`ErrorResponseIT`）の7組。405・406・415・壊れた JSON・空の名前・値の欠け・型の誤りを、同じ組で2回ずつ確かめている。IT の価値（実際の Tomcat・トレースID）は代表の数本で足りるため、IT の側の種類ごとの列が消す候補。
 - 同じ層で包まれる組（消す候補）の目立つもの:
-  - `TracingAndLoggingIT#newTraceWithoutHeader` は `#sameTraceIdWithinRequestOnly` と `NoSampling#traceIdsStillAssigned` に包まれる（段3では残した。分散トレースとログの相関の表の変換メモを参照）。
+  - `TracingAndLoggingIT#newTraceWithoutHeader` は `#sameTraceIdWithinRequestOnly` と `NoSampling#traceIdsStillAssigned` に包まれる（段3では残した。2巡目 段3で、`#sameTraceIdWithinRequestOnly` に 32 桁の16進の確かめを足して消した。分散トレースとログの相関の表の変換メモを参照）。
   - `SanitizingLogRecordExporterTest#nonStringValueMasked` は `#personalValuesMasked` に包まれる（段3で消した）。
   - `RequestSizeLimitFilterTest#chunkedLimitPlusOneRejected` は `#chunkedOverLimitRejected` に包まれる（段3で消した）。
-  - `HistogramBucketsIT#httpServerRequestsBuckets` の境界の確かめは `#noDefaultHistogram` に包まれる（表の変換メモはまとめる候補のため、段3では残した）。段4でも残した（まとめない。表の変換メモを参照）。
+  - `HistogramBucketsIT#httpServerRequestsBuckets` の境界の確かめは `#noDefaultHistogram` に包まれる（表の変換メモはまとめる候補のため、段3では残した）。段4でも残した（まとめない。表の変換メモを参照）。2巡目 段3で、`#noDefaultHistogram` に 401 とログインの道の Timer の確かめを足して消した。
   - `DefaultErrorResponseWriterTest#writesUtf8` は `#bodyMatchesFactory` にほぼ包まれる（生のバイトの確かめがあるため、段3では残した）。
 - まとめる候補（同じ入力を別のテストで見ている）: `GlobalExceptionHandlerTest#unexpectedException`・`#serverErrorLogging`・`#otherServerErrorsKeepTheCause`、`#businessException`・`#clientErrorLogging`、`OtlpLogExportIT#keyValuesExported`・`#personalValuesMasked`、`JsonLogFormatTest#mandatoryFields`・`#noCallerOrHost`。段4でも残した（まとめない）: どれも同じ入力で別の確認事項を見るテストで、1つのメソッドにすると流れるケースの数が減る（`OtlpLogExportIT#personalValuesMasked` は個人の値の漏れの確かめでもある）。
 - 単体と IT で同じ組だが、IT に配線の価値があるもの: 問題の種類の重複（`ProblemTypeRegistryTest` と `ProblemTypeDuplicateStartupIT`）、URL の基点（`ProblemBaseUrlResolverTest` と `ErrorResponseIT` の入れ子）、追跡（`LockFailureSafeTraceInterceptorTest` と `TraceAspectIT`）、ヘルスの時間切れ（`TimeBoundedDbHealthIndicatorTest` と `HealthEndpointIT`）。
@@ -107,6 +109,7 @@
 - 段4で残した（まとめない）もの: 下の「まとめる候補」と各表の変換メモの候補は、同じ入力で別の確認事項を見るテスト（1つのメソッドにすると流れるケースの数が減る）、層が違う組、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）、秘密・個人の値の漏れの確かめのいずれかのため、各表の変換メモに理由を書いた。
 
 - 2巡目 段2（本体のコードの整理）: 6つの機能（user・useradmin・invitation・group・role・businessdata）の web の層にあった要求の文脈の読み取りの写しを、`common.request.web.RequestContextResolver` の1つにまとめ、送り手の情報の値 `RequestOrigin` を `user.domain` から `common.request.domain` へ移した。テストは、`user.md` の「RequestOrigin」の表をそのまま「RequestOrigin」の表へ移し、`user.md` の「MeRequestContextResolver」と `useradmin.md` の「UserAdminRequestContextResolver」の2枚の表（同じ IN・OU の組の 8 列ずつ）を「RequestContextResolver」の表の 8 列にまとめた（両方の確かめを全部残した）。
+- 2巡目 段3（重なったテストを消す・まとめる）: 消した `TracingAndLoggingIT#newTraceWithoutHeader`（`#sameTraceIdWithinRequestOnly` に含まれる）・`ProblemTypePageIT#cspPresent`（config.md の `ExposureIT.SecurityHeaders` に含まれる）・`HistogramBucketsIT#httpServerRequestsBuckets`（`#noDefaultHistogram` に含まれる）。含む側に無かった確かめは足してから消した（各表の変換メモ）。対象DB と内部DB の PostgreSQL のテストの拡張の確かめ（もとの `ContainerRuntimeCheckTest`・`InternalDbPostgresRuntimeCheckTest`）は、包む型を引数にした `common/testsupport/ContainerRuntimeRequirementTest` にまとめ、表を targetdb.md・internaldb.md からここへ移した（表 35）。
 
 ## 表
 
@@ -562,49 +565,47 @@
 ### 問題の種類の説明ページ（ProblemTypeHtmlRenderer・GET /api/problems/{slug}）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 描画の部品の単体 | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 部品の公開のメソッドの形（反映で調べる） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 起動したアプリへの要求（ログインなし） |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[定義]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ HTML の特別な文字を含む定義 | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 共通の定義（U1） |  |  | ◯ | ◯ |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ |  | ◯ | ◯ | ◯ |
-| IN | IN-2.3 | └ すべきこと（resolution）の無い定義 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 定義の無い slug |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.5 | └ slug に script の文字 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-3 | **[言語]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 日本語（既定） | ◯ |  | ◯ |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 英語 |  | ◯ |  | ◯ |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-3.3 | └ 対応しない言語（fr） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.4 | └ 日本語と英語の両方 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-4 | **[Accept]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ 指定なし |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-4.2 | └ ブラウザの値（HTML を優先） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ | ◯ | ◯ |  |  |
-| IN | IN-4.3 | └ */* |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-4.4 | └ JSON を先、HTML を後 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-5 | **[要求の値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5.1 | └ 問い合わせの文字に script |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1 | **[HTML の中身]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 特別な文字がエスケープされる | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ lang の属性と見出しの文言が言語に従う |  |  | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ style・script を含まない |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ すべきことの項目が無い |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ 要求の値（問い合わせ・slug）が埋め込まれない |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
-| OU | OU-2 | **[部品の形]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 公開のメソッドが1つで、引数が定義と言語だけ |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 200 |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  | ◯ |
-| OU | OU-3.2 | └ Content-Type が application/json |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-3.3 | └ Content-Type が text/html の UTF-8 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-3.4 | └ Content-Language が ja |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.5 | └ JSON の code・status・title・language が定義どおり（日本語） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.6 | └ JSON の title と language が英語 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.7 | └ JSON の title が日本語に戻る |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.8 | └ 404 NOT_FOUND で、type が not-found のページ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-3.9 | └ CSP ヘッダー（default-src と script-src が 'self'） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-3.10 | └ CSP ヘッダーがある |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C19 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 描画の部品の単体 | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 部品の公開のメソッドの形（反映で調べる） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 起動したアプリへの要求（ログインなし） |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[定義]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ HTML の特別な文字を含む定義 | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 共通の定義（U1） |  |  | ◯ | ◯ |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ |  | ◯ |
+| IN | IN-2.3 | └ すべきこと（resolution）の無い定義 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 定義の無い slug |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.5 | └ slug に script の文字 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-3 | **[言語]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 日本語（既定） | ◯ |  | ◯ |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.2 | └ 英語 |  | ◯ |  | ◯ |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |
+| IN | IN-3.3 | └ 対応しない言語（fr） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-3.4 | └ 日本語と英語の両方 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-4 | **[Accept]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 指定なし |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ |
+| IN | IN-4.2 | └ ブラウザの値（HTML を優先） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ | ◯ |  |
+| IN | IN-4.3 | └ */* |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-4.4 | └ JSON を先、HTML を後 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-5 | **[要求の値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.1 | └ 問い合わせの文字に script |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1 | **[HTML の中身]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 特別な文字がエスケープされる | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ lang の属性と見出しの文言が言語に従う |  |  | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.3 | └ style・script を含まない |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ すべきことの項目が無い |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ 要求の値（問い合わせ・slug）が埋め込まれない |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| OU | OU-2 | **[部品の形]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 公開のメソッドが1つで、引数が定義と言語だけ |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 200 |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  | ◯ |
+| OU | OU-3.2 | └ Content-Type が application/json |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  |
+| OU | OU-3.3 | └ Content-Type が text/html の UTF-8 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-3.4 | └ Content-Language が ja |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.5 | └ JSON の code・status・title・language が定義どおり（日本語） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.6 | └ JSON の title と language が英語 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-3.7 | └ JSON の title が日本語に戻る |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-3.8 | └ 404 NOT_FOUND で、type が not-found のページ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `ProblemTypeHtmlRendererTest#escapesSpecialCharacters`（日本語） [Unit]
@@ -623,8 +624,6 @@
 - C14: `ProblemTypePageIT#undefinedSlug` [IT]
 - C15: `ProblemTypePageIT#requestValuesNotEmbedded`（問い合わせの文字） [IT]
 - C16: `ProblemTypePageIT#requestValuesNotEmbedded`（slug） [IT]
-- C17: `ProblemTypePageIT#cspPresent`（HTML） [IT]
-- C18: `ProblemTypePageIT#cspPresent`（JSON） [IT]
 - C19: `ProblemTypePageIT#everyU1TypeHasPage` [IT] — 8つの slug と2つの言語の繰り返しを1列にした
 - （列を置かない）`ProblemTypePageIT#featureProblemTypesArePublished`（6つの行）は、段4でもとの `AuthProblemTypesIT`・`AccessProblemTypesIT` をまとめた表で、列は auth.md・access.md の問題の種類の表（それぞれ C06〜C09・C08〜C09）に置く。
 
@@ -632,7 +631,7 @@
 - 残した（まとめない）: C04 と C11 は、英語の HTML の lang の属性と見出しを見る（単体と IT）。IT は Accept の振り分けと Content-Type も見るため価値がある。C04 の lang の確かめは C11 に包まれる（まとめる候補）。 段4の理由: 層が違い（単体と、Spring の配線・実際のログや応答を見る IT）、どちらも他方に含まれない。片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - C08 の 200 は C19 にも含まれる（C19 が `validation-failed` の日本語を含む）。C08 は Content-Type・Content-Language・項目まで見るため残す。
 - C15・C16 と C05 は、要求の値を埋め込まない決まりを、IT（実際の応答）と構造（口の形）で確かめる。別の層の価値がある。
-- CSP の値は `ExposureIT.SecurityHeaders`（config の表。段4で、もとの `SecurityHeadersIT` を組にまとめた）でも確かめる。[要確認: `ExposureIT.SecurityHeaders` の CSP の確かめと C17 の重なりは config.md の表を参照]
+- 消した（2巡目 段3）: C17・C18（`ProblemTypePageIT#cspPresent`。HTML と JSON の説明ページの応答に CSP がある）。CSP はセキュリティの決まり（`SecurityConfig` の headers）が Accept にかかわらずすべての応答に付け、同じ説明ページ（`/api/problems/not-found`）の応答の CSP の全体（決まった値そのもの）を `ExposureIT.SecurityHeaders#headersOnEveryResponse`（config.md）が確かめる。HTML の応答（画面の入口）の CSP も同じ組が確かめる。
 
 
 ### 内部DB のヘルスチェック（TimeBoundedDbHealthIndicator・GET /actuator/health）
@@ -1025,49 +1024,46 @@
 ### 分散トレースとログの相関（traceparent・トレースID）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[traceparent ヘッダー]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 正しい形（標本を取る印つき） | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 無い |  | ◯ |  |  |  |  |  | ◯ | ◯ |  |
-| IN | IN-1.3 | └ **形が壊れている** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3.1 | 　└ トレースIDが 31 桁 |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.3.2 | 　└ トレースIDに16進でない文字 |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.3.3 | 　└ トレースIDがすべて 0 |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.3.4 | 　└ 親のスパンIDがすべて 0 |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.3.5 | 　└ 形を成さない文字 |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.4 | └ 正しい形（標本を取らない印）で、標本の確率が 0 |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[要求]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 存在しない API への1要求 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ |
-| IN | IN-2.2 | └ 説明ページと存在しない API を5回くり返す |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.3 | └ 問い合わせ・Authorization・Cookie・本文にパスワードとトークン |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[トレースID]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ エラー応答の traceId が送ったトレースIDと同じ | ◯ |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1.2 | └ 新しい 32 桁の16進のトレースIDが付く |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ |
-| OU | OU-1.3 | └ 要求は拒まれない（404 のまま） |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| OU | OU-1.4 | └ すべて 0 のトレースIDにならず、送った値を引き継がない |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| OU | OU-2 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ アプリのログにそのトレースIDの行がある | ◯ | ◯ |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2.2 | └ スパンIDが 16 桁の16進で、親のスパンIDと違う | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 1要求のトレースIDの行が複数あり、要求ごとにトレースIDが違う |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.4 | └ 変換の WARN の行のトレースIDが、どれかの要求のものだけ（次の要求へ漏れない） |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.5 | └ パスワードとトークンがログに出ない |  |  |  |  |  |  |  |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[traceparent ヘッダー]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 正しい形（標本を取る印つき） | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 無い |  |  |  |  |  |  | ◯ | ◯ |  |
+| IN | IN-1.3.1 | └ トレースIDが 31 桁 |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.3.2 | └ トレースIDに16進でない文字 |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.3.3 | └ トレースIDがすべて 0 |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.3.4 | └ 親のスパンIDがすべて 0 |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.3.5 | └ 形を成さない文字 |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.4 | └ 正しい形（標本を取らない印）で、標本の確率が 0 |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[要求]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 存在しない API への1要求 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ |
+| IN | IN-2.2 | └ 説明ページと存在しない API を5回くり返す |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.3 | └ 問い合わせ・Authorization・Cookie・本文にパスワードとトークン |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[トレースID]** |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ エラー応答の traceId が送ったトレースIDと同じ | ◯ |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1.2 | └ 新しい 32 桁の16進のトレースIDが付く |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ |
+| OU | OU-1.3 | └ 要求は拒まれない（404 のまま） |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-1.4 | └ すべて 0 のトレースIDにならず、送った値を引き継がない |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-2 | **[ログ]** |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ アプリのログにそのトレースIDの行がある | ◯ |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2.2 | └ スパンIDが 16 桁の16進で、親のスパンIDと違う | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 1要求のトレースIDの行が複数あり、要求ごとにトレースIDが違う |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.4 | └ 変換の WARN の行のトレースIDが、どれかの要求のものだけ（次の要求へ漏れない） |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.5 | └ パスワードとトークンがログに出ない |  |  |  |  |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
 - C01: `TracingAndLoggingIT#validTraceparentContinued` [IT]
-- C02: `TracingAndLoggingIT#newTraceWithoutHeader` [IT]
 - C03: `TracingAndLoggingIT#malformedTraceparentStartsNewTrace`（31 桁） [IT]
 - C04: `TracingAndLoggingIT#malformedTraceparentStartsNewTrace`（16進でない文字） [IT]
 - C05: `TracingAndLoggingIT#malformedTraceparentStartsNewTrace`（すべて 0） [IT]
 - C06: `TracingAndLoggingIT#malformedTraceparentStartsNewTrace`（親のスパンIDが 0） [IT]
 - C07: `TracingAndLoggingIT#malformedTraceparentStartsNewTrace`（形を成さない） [IT]
-- C08: `TracingAndLoggingIT#sameTraceIdWithinRequestOnly` [IT] — 5回のくり返しを1列にした
+- C08: `TracingAndLoggingIT#sameTraceIdWithinRequestOnly` [IT] — 5回のくり返しを1列にした。2巡目 段3で、トレースIDが 32 桁の16進であることの確かめを足した
 - C09: `TracingAndLoggingIT#secretsNotLogged` [IT]
 - C10: `TracingAndLoggingIT.NoSampling#traceIdsStillAssigned` [IT] — 引き継ぐ要求と新しい要求の2本を1列にした
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 は C08（説明ページと存在しない API のくり返しで、ログにトレースIDの行がある）と C10 の後半（traceparent なしで新しいトレースID）に包まれる。どちらも同じ層のため、C02 は消す候補。
-- 残した: C02。C08 は同じ要求でログの行を見るが、トレースIDが 32 桁の16進であることを見ない。C10 は標本の確率を 0 にした別の構成（入れ子の文脈）のため、同じ前提ではない。1つのテストで C02 を含むものが無い。
+- 消した（2巡目 段3）: C02（`TracingAndLoggingIT#newTraceWithoutHeader`。traceparent なしの存在しない API への要求で、新しい 32 桁の16進のトレースIDが付き、ログにその行がある）。同じ構成・同じ要求（traceparent なしの `/api/no-such-api`）を C08 が5回送り、応答のトレースIDのログの行があること（1件より多い）を確かめる。C08 に、トレースIDが 32 桁の16進であることの確かめを足してから消した。
 - 応答の traceId の形（32 桁の16進）は `ErrorResponseIT` の4xx・5xx のすべての列でも確かめる（相関まで見るのはこの表だけ）。
 - C09 は秘密をログに出さない決まりの確かめのため、消す候補にしない。
 
@@ -1075,25 +1071,24 @@
 ### 指標のバケットの境界（management.metrics.distribution.slo）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| IN | IN-1 | **[指標]** |  |  |  |
-| IN | IN-1.1 | └ ログインの API の http.server.requests（存在しない利用者で失敗するログイン） | ◯ |  |  |
-| IN | IN-1.2 | └ メールの送信の mastersmith.mail.send（SMTP の接続先なし） |  | ◯ |  |
-| IN | IN-1.3 | └ http.server.requests のすべての Timer |  |  | ◯ |
-| OU | OU-1 | **[記録]** |  |  |  |
-| OU | OU-1.1 | └ ログインが 401 | ◯ |  |  |
-| OU | OU-1.2 | └ Timer が記録される | ◯ | ◯ | ◯ |
-| OU | OU-1.3 | └ 境界が決めた6つだけ（既定のバケットが無い） | ◯ |  | ◯ |
-| OU | OU-1.4 | └ 境界が決めた7つだけ（10 秒まで） |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 |
+| :--- | :--- | :--- | :---: | :---: |
+| IN | IN-1 | **[指標]** |  |  |
+| IN | IN-1.1 | └ ログインの API の http.server.requests（存在しない利用者で失敗するログイン） |  | ◯ |
+| IN | IN-1.2 | └ メールの送信の mastersmith.mail.send（SMTP の接続先なし） | ◯ |  |
+| IN | IN-1.3 | └ http.server.requests のすべての Timer |  | ◯ |
+| OU | OU-1 | **[記録]** |  |  |
+| OU | OU-1.1 | └ ログインが 401 |  | ◯ |
+| OU | OU-1.2 | └ Timer が記録される | ◯ | ◯ |
+| OU | OU-1.3 | └ 境界が決めた6つだけ（既定のバケットが無い） |  | ◯ |
+| OU | OU-1.4 | └ 境界が決めた7つだけ（10 秒まで） | ◯ |  |
 
 #### 2. 列とテストの対応表
-- C01: `HistogramBucketsIT#httpServerRequestsBuckets` [IT]
 - C02: `HistogramBucketsIT#mailSendBuckets` [IT]
-- C03: `HistogramBucketsIT#noDefaultHistogram` [IT]
+- C03: `HistogramBucketsIT#noDefaultHistogram` [IT] — 2巡目 段3で、ログインが 401 であることと、ログインの道の Timer が記録されることの確かめを足した
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C03 は同じ入力（失敗するログイン）で、C03 はすべての Timer の境界を見るため C01 の境界の確かめを包む。C01 の固有の価値はログインの道の Timer があること（uri の札）だけ（同じ層のため、まとめる候補）。段3では残した（まとめる候補として段4で扱う）。段4でも残した（まとめない）: C01 は C03 に含まれない（ログインの道の Timer があることは C01 だけが見る）。C01 の境界の確かめを外して絞る形は確かめる中身が減り、共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではない。
+- 消した（2巡目 段3）: C01（`HistogramBucketsIT#httpServerRequestsBuckets`）。同じ入力（存在しない利用者で失敗するログイン）の C03 が、すべての Timer の境界を確かめて C01 の境界の確かめを包む。C01 だけが見ていたログインが 401 であることと、ログインの道（uri の札）の Timer が記録されること（件数が正）を C03 に足してから消した。
 
 
 ### 外部エクスポート（OTLP のトレース・ログ・指標）
@@ -1784,3 +1779,51 @@
 - まとめた（2巡目 段2）: 6つの機能の web の層の写し（`MeRequestContextResolver`・`UserAdminRequestContextResolver`・`InvitationRequestContextResolver`・`GroupRequestContextResolver`・`RoleRequestContextResolver`・`BusinessDataRequestContext`。判定と作り方は同じで、違いはクラス名と説明だけ。`BusinessDataRequestContext` は利用者 ID の読み取りだけを、`MeRequestContextResolver` だけが `authenticationRequired()` を持っていた）を、この1つの部品にまとめた。単体テストがあったのは前の2つだけで、`user.md` の「MeRequestContextResolver」の表（C01〜C08）と `useradmin.md` の「UserAdminRequestContextResolver」の表（C01〜C08）は、同じ IN・OU の組の列を並べていた。両方の確かめの和を、この表の 8 列にした。C01 は利用者の id と `authenticationRequired` の 401（本人の側にだけあった確かめ）、C02〜C05 は code と状態コード 401（管理の側の確かめ。本人の側は code だけを見ていた）、C06 は値ありの送り手の情報、C07 は値なしの送り手の情報（管理の側は C06 と同じメソッドの後半で、本人の側は別のメソッドで、同じ確かめをしていた。同じ確かめのため1列にした）、C08 は起動の失敗。テストのメソッドは 12 から 6 になった。
 - 認証の失敗の場合（C02〜C05）は決まりで要るテスト。API の層では、各機能の PCL の 401 の表（例: `user.md` の「GET /api/me/preferences」、`useradmin.md` の認可の表）が対応する。
 - 残した（まとめない）: C06・C07 の User-Agent の切り詰めと空の値は「RequestOrigin」の表の C01・C03 と同じ決まり（切るのは RequestOrigin）。ここでは要求から値を写す配線が固有。User-Agent を 512 文字に切ることは、招待の監査（`docs/pcl/backend/invitation.md` の `InvitationAuditIT#adminEvents`）などの監査の IT とも同じ決まり。層が違うため消す候補にしない。
+
+### ContainerRuntimeRequirement（コンテナの実行環境の確かめ。対象DB と内部DB の PostgreSQL のテストの拡張）
+
+#### 1. マトリクス型PCL
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[包む型（`@MethodSource` の2つ）]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 対象DB のテストの拡張（`ContainerRuntimeCheck`） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ 内部DB の PostgreSQL のテストの拡張（`InternalDbPostgresRuntimeCheck`） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[確かめる口]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ decide(実行環境の有無, 必須か) | ◯ | ◯ | ◯ |  |  |  |  |  | ◯ |
+| IN | IN-2.2 | └ requiresContainerRuntime(CI の値, プロパティの値) |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-3 | **[実行環境]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ ある | ◯ | ◯ |  |  |  |  |  |  |  |
+| IN | IN-3.2 | └ 無い |  |  | ◯ |  |  |  |  |  | ◯ |
+| IN | IN-4 | **[必須か（decide の引数）]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 必須でない（開発中） | ◯ |  |  |  |  |  |  |  | ◯ |
+| IN | IN-4.2 | └ 必須（CI・結合テストを絞る指定） |  | ◯ | ◯ |  |  |  |  |  |  |
+| IN | IN-5 | **[CI・プロパティの値]** |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.1 | └ CI が true、プロパティ無し |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-5.2 | └ CI 無し、プロパティが true |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-5.3 | └ CI が大文字の TRUE、プロパティが false |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-5.4 | └ どちらも無し |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-5.5 | └ CI が false、プロパティが空 |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[判断]** |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 例外を出さない（テストを進める） | ◯ | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ IllegalStateException（飛ばさずに失敗） |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.3 | └ TestAbortedException（包む型ごとの決まった文言で中断） |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1.4 | └ 必須（true） |  |  |  | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-1.5 | └ 必須でない（false） |  |  |  |  |  |  | ◯ | ◯ |  |
+| OU | OU-2 | **[ログ]** |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 包む型のロガーに WARN が1件だけで、統合しないことを伝える文言を含む |  |  |  |  |  |  |  |  | ◯ |
+
+#### 2. 列とテストの対応表
+- C01: `ContainerRuntimeRequirementTest#available`（必須でない） [Unit] — `@MethodSource` の2つの包む型は同じ確かめのため1列にまとめた（以下の列も同じ）
+- C02: `ContainerRuntimeRequirementTest#available`（必須） [Unit]
+- C03: `ContainerRuntimeRequirementTest#failsWhenRequired` [Unit]
+- C04: `ContainerRuntimeRequirementTest#requiresContainerRuntime`（CI が true） [Unit]
+- C05: `ContainerRuntimeRequirementTest#requiresContainerRuntime`（プロパティが true） [Unit]
+- C06: `ContainerRuntimeRequirementTest#requiresContainerRuntime`（大文字の TRUE） [Unit]
+- C07: `ContainerRuntimeRequirementTest#requiresContainerRuntime`（どちらも無し） [Unit]
+- C08: `ContainerRuntimeRequirementTest#requiresContainerRuntime`（false と空） [Unit]
+- C09: `ContainerRuntimeRequirementTest#abortsWithWarningLocally` [Unit]
+
+#### 3. 変換メモ・抜け漏れ/要確認事項
+- まとめた（2巡目 段3）: もとの `targetdb/testsupport/ContainerRuntimeCheckTest`（targetdb.md の表「ContainerRuntimeCheck」の8列）と `internaldb/testsupport/InternalDbPostgresRuntimeCheckTest`（internaldb.md の表「InternalDbPostgresRuntimeCheck」の9列）は、どちらも `ContainerRuntimeRequirement` に判定を任せる薄い拡張を、同じ4つの形で確かめていた。包む型を引数にした1つのテストにし、2つの表の入力を合わせたもの（入力の和）を、どちらの包む型にも当てる。CI だけが true の入力（C04）は、もとは内部DB の側だけにあった（対象DB の側は段3で同じ値の読み方の代表に絞って外していた入力が戻る）。包む型ごとの飛ばしたときの文とロガーは C09 が包む型ごとに確かめる。どちらの表の確かめも減らしていない。拡張の判定の口（`decide`・`requiresContainerRuntime`）は、このテストから呼ぶために公開にした（テストの部品の変更。本体は変えていない）。
+- 重複候補: なし。C07 と C08 は同じ結果（false）だが、値が無い場合と false・空の場合で同値クラスが違う。
+- `testsupport/` の下にあるが、本物のテストのため表にした。決まり（コンテナの実行環境が無いときに警告して飛ばす・CI と結合テストを絞る指定では飛ばさない）を確かめる。

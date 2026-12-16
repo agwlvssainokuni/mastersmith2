@@ -200,24 +200,19 @@ class RolePermissionApiIT {
         assertCode(api.columns(admin.token(), roleId, "SALES", ""), 400, "VALIDATION_FAILED");
     }
 
+    /** DSL が無いときの木。保存（409 {@code DSL_NOT_APPLIED}）は、2巡目 段3で監査と接続の数と同じテスト（{@code RoleAuditIT#rejections}）へ移した。 */
     @Test
-    @DisplayName("without an applied DSL the tree and the save are DSL_NOT_APPLIED (AC1.2.6)")
+    @DisplayName("without an applied DSL the tree is DSL_NOT_APPLIED (AC1.2.6)")
     void noDsl() {
         RoleDslFixture.remove(holder);
 
         assertCode(api.schemas(admin.token(), roleId), 409, "DSL_NOT_APPLIED");
-        assertCode(
-                api.save(
-                        admin.token(),
-                        roleId,
-                        saveBody("SALES", null, List.of(entry("SALES", null, null, "READ", null, null)))),
-                409,
-                "DSL_NOT_APPLIED");
         assertCode(api.schemas(admin.token(), Long.MAX_VALUE), 404, "ROLE_NOT_FOUND");
     }
 
+    /** 保存と読み直し。同じ値の保存（409 {@code ROLE_NO_CHANGE}）は、2巡目 段3で {@code RoleAuditIT#rejections} へ移した。 */
     @Test
-    @DisplayName("a save replaces only the listed targets, is read back, and the same values again are no change")
+    @DisplayName("a save replaces only the listed targets and is read back, and clearing all values removes the row")
     void saveAndReadBack() {
         fixtures.setting(roleId, PermissionTarget.column("SALES", "ORDER_LINE", "QTY"), MainPermission.NONE);
         String body = saveBody(
@@ -233,7 +228,6 @@ class RolePermissionApiIT {
         assertThat(columns.stream().map(node -> explicit(node).get("main")).toList())
                 .containsExactly(null, "FULL", "NONE");
         assertThat(fixtures.settingRows(roleId)).isEqualTo(3);
-        assertCode(api.save(admin.token(), roleId, body), 409, "ROLE_NO_CHANGE");
         String clearing =
                 saveBody("SALES", "ORDER_LINE", List.of(entry("SALES", "ORDER_LINE", "UNIT_PRICE", null, null, null)));
         assertThat(api.save(admin.token(), roleId, clearing).statusCode()).isEqualTo(204);
@@ -268,18 +262,15 @@ class RolePermissionApiIT {
         assertThat(auditRows("ROLE_PERMISSION_CHANGED", "FAILURE")).isZero();
     }
 
+    /**
+     * 今の DSL に無い対象の設定の消去。DSL に無い対象への値の保存（409 {@code PERMISSION_TARGET_NOT_IN_DSL}）は、2巡目 段3で監査と接続の数と
+     * 同じテスト（{@code RoleAuditIT#rejections}）へ移した。
+     */
     @Test
-    @DisplayName("a value for a target not in the DSL is refused, and clearing removes only settings outside the DSL")
+    @DisplayName("clearing removes only settings outside the DSL")
     void targetsOutsideTheDsl() {
         fixtures.setting(roleId, PermissionTarget.table("SALES", "GONE"), MainPermission.READ);
 
-        assertCode(
-                api.save(
-                        admin.token(),
-                        roleId,
-                        saveBody("SALES", "GONE", List.of(entry("SALES", "GONE", null, "FULL", null, null)))),
-                409,
-                "PERMISSION_TARGET_NOT_IN_DSL");
         String target = HttpTestClient.toJson(
                 Map.of("targets", List.of(Map.of("schemaName", "SALES", "tableName", "ORDER_LINE"))));
         HttpResponse<String> inDsl = api.clear(admin.token(), roleId, target);

@@ -31,6 +31,9 @@ import org.junit.jupiter.api.extension.ExtensionContext;
  *       カバレッジの下限を判定せず、飛ばしても失敗にならないため（Intent 261107-verify-quick-local のコードのレビューの R-01）。
  *   <li>届かず、開発中: WARN を出し、そのクラスのテストを中断（飛ばした扱い）にする。黙って飛ばさない。この状態では統合しない。
  * </ul>
+ *
+ * <p>判定の口（{@link #decide}・{@link #requiresContainerRuntime}）は、2つの包む型を同じ表で確かめる
+ * {@code common/testsupport/ContainerRuntimeRequirementTest}（2巡目 段3）から呼ぶため公開にしている。
  */
 public class ContainerRuntimeCheck implements BeforeAllCallback {
 
@@ -57,7 +60,7 @@ public class ContainerRuntimeCheck implements BeforeAllCallback {
      * @param requireProperty システムプロパティ {@value #REQUIRE_PROPERTY} の値（無ければ {@code null}）
      * @return どちらかが {@code true}（大文字と小文字を問わない）なら {@code true}
      */
-    static boolean requiresContainerRuntime(String ciEnv, String requireProperty) {
+    public static boolean requiresContainerRuntime(String ciEnv, String requireProperty) {
         return ContainerRuntimeRequirement.requiresContainerRuntime(ciEnv, requireProperty);
     }
 
@@ -67,7 +70,7 @@ public class ContainerRuntimeCheck implements BeforeAllCallback {
      * @param dockerAvailable コンテナの実行環境に届くか
      * @param ci コンテナの実行環境を必ず求めるか（CI、または {@code -PitTests} で絞った結合テスト）
      */
-    static void decide(boolean dockerAvailable, boolean ci) {
+    public static void decide(boolean dockerAvailable, boolean ci) {
         REQUIREMENT.decide(dockerAvailable, ci);
     }
 }

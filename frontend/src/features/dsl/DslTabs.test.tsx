@@ -69,16 +69,6 @@ describe('DslTabs', () => {
     expect(screen.getByRole('tabpanel')).toHaveTextContent('履歴の中身')
   })
 
-  it('shows English labels', () => {
-    renderDsl(<Harness onSelect={vi.fn()} />, ['en-US'])
-
-    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
-      'Preview',
-      'Submit',
-      'History',
-    ])
-  })
-
   it('has no accessibility violations', async () => {
     const { container } = renderDsl(<Harness onSelect={vi.fn()} />)
 

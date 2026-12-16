@@ -188,14 +188,6 @@ describe('DslSubmitForm', () => {
     expect(link).toHaveAttribute('download')
   })
 
-  it('shows English text', () => {
-    renderDsl(<Harness onSubmit={vi.fn()} />, ['en-US'])
-
-    expect(screen.getByLabelText('DSL file (YAML, up to 10MB)')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'DSL format (JSON Schema)' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled()
-  })
-
   it('has no accessibility violations', async () => {
     const { container } = renderDsl(<Harness onSubmit={vi.fn()} />)
 

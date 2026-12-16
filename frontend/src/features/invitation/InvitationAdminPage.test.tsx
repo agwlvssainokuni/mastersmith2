@@ -21,7 +21,7 @@
 // S6 に置き換わることを確かめる（U4 の FC 6.2・R-03、AC2.2.1・AC2.2.4）。code の無い 403 は今までどおり一般の文言。
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
-import { afterEach, describe, expect, it, onTestFailed, vi, type Mock } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { axe } from 'vitest-axe'
 import { fakeProvider } from '../../app/testing/renderWithProviders'
 import type { ApiError } from '../../shared/api-client/apiError'
@@ -33,9 +33,6 @@ import { invitationOf, pageOf, rowsOf, sampleRows, unavailablePageOf } from './t
 import { renderInvitation } from './testing/renderInvitation'
 import { deferred } from '../../shared/testing/deferred'
 import { apiError, DETAIL_MARKER } from '../../shared/testing/apiResponses'
-
-/** 漏えいの確かめの1件（すべての流れを操作する）だけの上限。設定全体の既定は 5 秒のまま（FR3.2）。 */
-const LEAK_CHECK_TIMEOUT_MS = 15_000
 
 const NETWORK: ApiError = { kind: 'network' }
 
@@ -127,8 +124,52 @@ function failureAlert(): HTMLElement {
   return screen.getByTestId('invitation-failure-alert')
 }
 
-afterEach(() => {
+/** console の5つのメソッド */
+const CONSOLE_METHODS = ['log', 'info', 'warn', 'error', 'debug'] as const
+
+/** 保存に出てはいけない値（見本のメールアドレスのドメインと、招待した管理者の氏名） */
+const PRIVATE_VALUES = ['@example.test', '山田', '佐藤']
+
+/** テストの前の console の差し替えと、URL・履歴の長さ */
+let watched: {
+  spies: ReturnType<typeof vi.spyOn>[]
+  href: string
+  historyLength: number
+}
+
+beforeEach(() => {
+  watched = {
+    spies: CONSOLE_METHODS.map((method) => vi.spyOn(console, method)),
+    href: window.location.href,
+    historyLength: window.history.length,
+  }
+})
+
+// メールアドレスと氏名を保存・URL・履歴・console に出さないこと（security-design.md の 2.2・3.5、NFR5）を、このファイルの
+// すべてのテストの後に確かめる（2巡目 段3 で、すべての流れをもう一度操作する1件から移した）。
+// 確かめは expect.soft にし、外れても共通の準備の afterEach（描画の片付け・保存の初期化・差し替えの戻し）がこの後に必ず走る
+// ようにする（投げると後の afterEach が走らず、次のテストに描画と保存が残る）。
+afterEach(({ expect }) => {
   vi.useRealTimers()
+  const stored = [localStorage, sessionStorage].flatMap((storage) =>
+    Array.from({ length: storage.length }, (_, index) => {
+      const key = storage.key(index) ?? ''
+      return `${key}=${storage.getItem(key) ?? ''}`
+    }),
+  )
+  for (const entry of stored) {
+    for (const secret of PRIVATE_VALUES) {
+      expect.soft(entry).not.toContain(secret)
+    }
+  }
+  expect.soft(window.location.href).toBe(watched.href)
+  expect.soft(window.history.length).toBe(watched.historyLength)
+  for (const location of screen.queryAllByTestId('location')) {
+    expect.soft(location).toHaveTextContent('/admin/invitations')
+  }
+  for (const [index, spy] of watched.spies.entries()) {
+    expect.soft(spy, `console.${CONSOLE_METHODS[index]} was called`).not.toHaveBeenCalled()
+  }
 })
 
 describe('InvitationAdminPage loading', () => {
@@ -844,105 +885,6 @@ describe('InvitationAdminPage language, privacy and accessibility', () => {
     await waitFor(() => expect(failureAlert()).toHaveTextContent('This invitation was not found.'))
     expect(screen.getByRole('button', { name: 'Dismiss the message' })).toBeInTheDocument()
   })
-
-  // この1件だけ上限を 15 秒にする（設定全体の既定の 5 秒は変えない）。すべての流れ（ページ送り・招待3回・送り直し2回・
-  // 取り消し2回）を1件で操作するため時間がかかり、CI で既定の 5 秒を超えて失敗した（Intent 260928-quality-followup の
-  // FR3.2）。原因は確かめておらず（要件の F1: B）、失敗したときにかかった時間を出す（FR3.3）。
-  it(
-    'keeps addresses and names out of storage, the URL and the console in every flow',
-    async () => {
-      const startedAt = performance.now()
-      onTestFailed(() => {
-        // このテストは console の各メソッドが呼ばれないことを確かめるため、console ではなく標準エラーへ直接書く。
-        // 出すのはテストの名前と時間だけで、メールアドレス・氏名は出さない（NFR5）。
-        const elapsedMs = Math.round(performance.now() - startedAt)
-        process.stderr.write(
-          `[diagnostic] "keeps addresses and names out of storage, the URL and the console in every flow" failed after ${elapsedMs} ms (timeout ${LEAK_CHECK_TIMEOUT_MS} ms)\n`,
-        )
-      })
-      const user = userEvent.setup()
-      const leakEmail = 'invitation-leak-check@example.test'
-      const leakName = '招待確認用の氏名'
-      const methods = ['log', 'info', 'warn', 'error', 'debug'] as const
-      const spies = methods.map((method) => vi.spyOn(console, method))
-      localStorage.clear()
-      sessionStorage.clear()
-      const leakRow = invitationOf({ invitationId: 11, email: leakEmail, invitedBy: leakName })
-      const fake = fakeApi(pageOf({ items: [leakRow, ...rowsOf(19, 100)], total: 21 }))
-      fake.create
-        .mockResolvedValueOnce(invitationOf({ invitationId: 50, email: leakEmail }))
-        .mockRejectedValueOnce(
-          apiError(409, 'INVITATION_ALREADY_PENDING', { invitationId: 11, page: 1 }),
-        )
-        .mockRejectedValueOnce(NETWORK)
-      fake.resend
-        .mockResolvedValueOnce(
-          invitationOf({ invitationId: 11, email: leakEmail, sendResult: 'FAILED' }),
-        )
-        .mockRejectedValueOnce(NETWORK)
-      fake.cancel.mockRejectedValueOnce(NETWORK).mockResolvedValueOnce(undefined)
-      const href = window.location.href
-      renderPage(fake)
-      await rowsShown()
-      const location = screen.getByTestId('location').textContent
-
-      await user.click(screen.getByRole('button', { name: '次へ' }))
-      await user.click(screen.getByRole('button', { name: '前へ' }))
-      await screen.findByText(leakEmail)
-      for (let i = 0; i < 3; i++) {
-        await user.click(screen.getByRole('button', { name: '招待する' }))
-        await user.type(screen.getByLabelText('メールアドレス（必須）'), leakEmail)
-        await user.click(
-          within(screen.getByRole('dialog')).getByRole('button', { name: '招待する' }),
-        )
-        await waitFor(() =>
-          expect(
-            within(document.body).queryByRole('button', { name: '送信しています' }),
-          ).toBeNull(),
-        )
-        if (screen.queryByRole('dialog')) {
-          await user.click(
-            within(screen.getByRole('dialog')).getByRole('button', { name: 'やめる' }),
-          )
-        }
-        await rowsShown()
-      }
-      for (let i = 0; i < 2; i++) {
-        await user.click(
-          await screen.findByRole('button', { name: `${leakEmail} への招待を送り直す` }),
-        )
-        await waitFor(() => expect(screen.getByTestId('invitation-failure-alert')).toBeVisible())
-      }
-      for (let i = 0; i < 2; i++) {
-        await rowsShown()
-        await user.click(screen.getByRole('button', { name: `${leakEmail} への招待を取り消す` }))
-        await user.click(
-          within(screen.getByRole('alertdialog')).getByRole('button', { name: '取り消す' }),
-        )
-        await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
-      }
-
-      const stored = [localStorage, sessionStorage].flatMap((storage) =>
-        Array.from({ length: storage.length }, (_, index) => {
-          const key = storage.key(index) ?? ''
-          return `${key}=${storage.getItem(key) ?? ''}`
-        }),
-      )
-      for (const entry of stored) {
-        expect(entry).not.toContain(leakEmail)
-        expect(entry).not.toContain(leakName)
-      }
-      expect(window.location.href).toBe(href)
-      expect(screen.getByTestId('location').textContent).toBe(location)
-      for (const [index, spy] of spies.entries()) {
-        const args = JSON.stringify(spy.mock.calls)
-        expect(args, `console.${methods[index]} got an address or a name`).not.toContain(leakEmail)
-        expect(args, `console.${methods[index]} got an address or a name`).not.toContain(leakName)
-        expect(spy, `console.${methods[index]} was called`).not.toHaveBeenCalled()
-      }
-    },
-    LEAK_CHECK_TIMEOUT_MS,
-  )
 
   it('has no accessibility violations with rows', async () => {
     const fake = fakeApi()

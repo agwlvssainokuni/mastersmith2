@@ -22,9 +22,8 @@ import cherry.mastersmith.auth.testsupport.SqlStatementCounter;
 import cherry.mastersmith.common.persistence.RowLockAttempt;
 import cherry.mastersmith.common.persistence.RowLockUnavailableException;
 import cherry.mastersmith.common.testsupport.H2SessionWaits;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.RowLockHolder;
-import cherry.mastersmith.common.testsupport.TestDatabase;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -40,27 +39,19 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** ロックの状態の DB アクセスの結合テスト（行の排他、待ちの上限、ダミーの行、明示の更新）。 */
-@SpringBootTest(
+@InternalDbSpringBootTest(
         properties = "spring.jpa.properties.hibernate.session_factory.statement_inspector="
                 + "cherry.mastersmith.auth.testsupport.SqlStatementCounter")
 class LoginAttemptStateRepositoryIT {
 
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
+    @Value("${spring.datasource.url}")
+    String databaseUrl;
 
     @Autowired
     LoginAttemptStateRepository repository;
@@ -188,7 +179,7 @@ class LoginAttemptStateRepositoryIT {
                 () -> tx.execute(status -> repository.lockDummyForUpdate().getSubjectId()));
         // 空いたダミーの行が無いため、乱数で選んだ行の排他を待つ。待ちの上限（3 秒）より前に確かめを終える。
         H2SessionWaits.awaitExecuting(
-                TestDatabase.url(tempDir),
+                databaseUrl,
                 "%from login_attempt_states%subject_id=?%for update%",
                 Duration.ofSeconds(2),
                 waiter::isDone);
@@ -293,7 +284,7 @@ class LoginAttemptStateRepositoryIT {
             "a row held by another connection makes lockForUpdate fail with the value-free exception in about 3 s (U3)")
     void heldByAnotherConnectionThrowsValueFreeException() throws Exception {
         long subject = newSubject();
-        try (RowLockHolder holder = RowLockHolder.hold(TestDatabase.url(tempDir), HOLD_ROW, subject)) {
+        try (RowLockHolder holder = RowLockHolder.hold(databaseUrl, HOLD_ROW, subject)) {
             assertThat(holder.lockedRows()).isEqualTo(1);
 
             long start = System.nanoTime();
@@ -313,7 +304,7 @@ class LoginAttemptStateRepositoryIT {
     @DisplayName("a row held by another connection makes tryLockForUpdate return Busy in about 3 s (U3)")
     void heldByAnotherConnectionReturnsBusy() throws Exception {
         long subject = newSubject();
-        try (RowLockHolder holder = RowLockHolder.hold(TestDatabase.url(tempDir), HOLD_ROW, subject)) {
+        try (RowLockHolder holder = RowLockHolder.hold(databaseUrl, HOLD_ROW, subject)) {
             long start = System.nanoTime();
             RowLockAttempt<Optional<LoginAttemptState>> attempt =
                     tx.execute(status -> repository.tryLockForUpdate(subject));

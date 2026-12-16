@@ -32,7 +32,12 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** U4 のドメインの値（本文の持ち方・文字列化・値の確かめ・ファイル名）の単体テスト。 */
+/**
+ * U4 のドメインの値（本文の持ち方・文字列化・値の確かめ・ファイル名）の単体テスト。
+ *
+ * <p>2巡目 段3（テストの見直し）で、位置の無い誤りの項目の文字列（null をつなぐだけ）の確かめを消した。値を伏せることは
+ * {@link #errorItemToStringHidesValues()} が確かめる。
+ */
 class DslManageDomainTest {
 
     private static final Instant AT = Instant.parse("2026-09-24T00:00:00Z");
@@ -150,12 +155,5 @@ class DslManageDomainTest {
                 .doesNotContain("MARKER_PATH", "MARKER_MESSAGE");
         assertThat(item.path()).isEqualTo("schemas.MARKER_PATH");
         assertThat(item.message()).contains("MARKER_MESSAGE");
-    }
-
-    @Test
-    @org.junit.jupiter.api.DisplayName("an error item without a position prints null for the line and the column")
-    void errorItemWithoutPosition() {
-        assertThat(new DslErrorItem(DslErrorKind.SYNTAX, null, null, null, "文言").toString())
-                .isEqualTo("DslErrorItem[kind=SYNTAX, line=null, column=null]");
     }
 }

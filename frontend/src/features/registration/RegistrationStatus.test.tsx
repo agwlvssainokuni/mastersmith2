@@ -51,20 +51,6 @@ describe('RegistrationStatus', () => {
     expect(onReload).toHaveBeenCalledTimes(1)
   })
 
-  it('shows the texts in English for an English screen', () => {
-    const { unmount } = renderRegistration(
-      <RegistrationStatus kind="verifying" onReload={vi.fn()} />,
-      { languages: ['en-US'] },
-    )
-    expect(screen.getByRole('status')).toHaveTextContent('Checking your link')
-    unmount()
-    renderRegistration(<RegistrationStatus kind="loadFailed" onReload={vi.fn()} />, {
-      languages: ['en-US'],
-    })
-    expect(screen.getByRole('alert')).toHaveTextContent('The page could not be loaded.')
-    expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument()
-  })
-
   it('has no accessibility violations in both kinds', async () => {
     const { container, unmount } = renderRegistration(
       <RegistrationStatus kind="verifying" onReload={vi.fn()} />,

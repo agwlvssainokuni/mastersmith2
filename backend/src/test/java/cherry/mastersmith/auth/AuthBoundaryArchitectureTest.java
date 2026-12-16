@@ -30,6 +30,10 @@ import org.junit.jupiter.api.Test;
  * <p>依頼者の決定（Code Generation の問題3・案 A）により、{@code auth} から {@code user.domain} への依存は「エンティティ
  * （{@code User}）」に限って禁じる。秘密の値の型 {@code user.domain.Password} は {@code user.service} の公開の操作の引数として
  * {@code auth} から使う。
+ *
+ * <p>2巡目 段3（テストの見直し）で、依頼者の承認を得て、{@code user} から {@code auth} への依存の禁止（{@code userDoesNotDependOnAuth}）
+ * を消した。同じ元（{@code user..}）から同じ先（{@code auth..}）への依存は、{@code UserBoundaryArchitectureTest#dependsOnlyOnCommon} の
+ * 禁じる先の一覧が禁じる。
  */
 class AuthBoundaryArchitectureTest {
 
@@ -51,18 +55,6 @@ class AuthBoundaryArchitectureTest {
                 .orShould()
                 .dependOnClassesThat()
                 .resideInAPackage("cherry.mastersmith.user.repository..")
-                .check(CLASSES);
-    }
-
-    @Test
-    @DisplayName("user does not depend on auth")
-    void userDoesNotDependOnAuth() {
-        noClasses()
-                .that()
-                .resideInAPackage("cherry.mastersmith.user..")
-                .should()
-                .dependOnClassesThat()
-                .resideInAPackage("cherry.mastersmith.auth..")
                 .check(CLASSES);
     }
 

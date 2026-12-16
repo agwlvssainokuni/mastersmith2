@@ -16,10 +16,13 @@
 package cherry.mastersmith.dsl.service;
 
 import static cherry.mastersmith.dsl.testsupport.DslSamples.lineOf;
+import static cherry.mastersmith.dsl.testsupport.DslSamples.menusOfDepth;
 import static cherry.mastersmith.dsl.testsupport.DslSamples.validYaml;
 import static cherry.mastersmith.dsl.testsupport.DslSamples.validYamlReplacing;
+import static cherry.mastersmith.dsl.testsupport.DslSamples.validYamlWithMenus;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import cherry.mastersmith.dsl.domain.DslColumn;
 import cherry.mastersmith.dsl.domain.DslError;
@@ -39,7 +42,6 @@ import cherry.mastersmith.dsl.domain.TableRef;
 import cherry.mastersmith.dsl.domain.ValidationOrigin;
 import cherry.mastersmith.dsl.domain.ValidationType;
 import cherry.mastersmith.dsl.parse.SafeYamlParser;
-import cherry.mastersmith.dsl.testsupport.CountingHttpServer;
 import cherry.mastersmith.dsl.validate.DslSchemaValidator;
 import cherry.mastersmith.dsl.validate.DslSemanticValidator;
 import cherry.mastersmith.dsl.validate.PatternChecker;
@@ -56,6 +58,13 @@ import org.junit.jupiter.params.provider.ValueSource;
 /**
  * 読み込みの口の単体テスト（BR1.1・BR2.1・BR2.3・BR5.1・BR5.2、NFR2.1、AC2.2.5・AC2.2.7・AC2.2.8・AC2.3.1・AC2.3.8。書式の版 2 は
  * U2 dsl-v2 の BR1.1〜BR1.6・BR2.1〜BR2.3・BR6.6、AC5.2.1〜AC5.2.3・AC6.1.2・AC6.1.4・AC6.1.5）。
+ *
+ * <p>2巡目 段3（テストの見直し）で、部品のテストと同じ入力を口を通して確かめ直していた5本（スキーマの数・スキーマと表の名前の重なり・
+ * メニューの指す先の無いもの・メニューの深さの境・DSL に書いた外部の {@code $ref}）を消した。同じ入力は
+ * {@code DslSemanticValidatorTest#schemaCount}・{@code #menuUnknownSchema}・{@code #menuUnknownTable}・{@code #menuDepthBoundary}、
+ * {@code SafeYamlParserTest#duplicateKeyIsRejected}、{@code DslSchemaValidatorTest#refInDslIsUnknownAndNotFetched} が確かめる（重複キーと
+ * 外部の URL を読まないことの確かめは部品の側に残る）。口が読み込みの誤りと意味の誤りを返すことは {@link #readingErrorStopsEarly()}・
+ * {@link #semanticErrors()} が確かめる。
  */
 class DefaultDslReaderTest {
 
@@ -147,11 +156,9 @@ class DefaultDslReaderTest {
         assertThat(code.validations())
                 .extracting(v -> v.type(), v -> v.number(), v -> v.text(), v -> v.origin())
                 .containsExactly(
-                        org.assertj.core.groups.Tuple.tuple(ValidationType.REQUIRED, null, null, ValidationOrigin.DB),
-                        org.assertj.core.groups.Tuple.tuple(
-                                ValidationType.MAX_LENGTH, BigDecimal.TEN, null, ValidationOrigin.DB),
-                        org.assertj.core.groups.Tuple.tuple(
-                                ValidationType.PATTERN, null, "^[A-Z0-9]+$", ValidationOrigin.MANUAL));
+                        tuple(ValidationType.REQUIRED, null, null, ValidationOrigin.DB),
+                        tuple(ValidationType.MAX_LENGTH, BigDecimal.TEN, null, ValidationOrigin.DB),
+                        tuple(ValidationType.PATTERN, null, "^[A-Z0-9]+$", ValidationOrigin.MANUAL));
         assertThat(code.validations().get(2).message().en()).isEqualTo("Upper case and digits");
         assertThat(dept.columns().get("kind").options().items())
                 .extracting(item -> item.value())
@@ -321,97 +328,14 @@ class DefaultDslReaderTest {
         assertThatThrownBy(() -> READER.hash(null)).isInstanceOf(NullPointerException.class);
     }
 
-    /** 深さ depth の1本の枝のメニュー（最も深い項目だけがテーブルを指す）にした見本。 */
-    private static String withMenuDepth(int depth) {
-        StringBuilder menus = new StringBuilder("menus:\n");
-        for (int level = 1; level <= depth; level++) {
-            String indent = "    ".repeat(level - 1);
-            menus.append(indent)
-                    .append("  - label: { ja: 段")
-                    .append(level)
-                    .append(", en: level")
-                    .append(level)
-                    .append(" }\n");
-            menus.append(indent)
-                    .append(level == depth ? "    table: { schema: sales, name: dept_mst }\n" : "    items:\n");
-        }
-        String yaml = validYaml();
-        return yaml.substring(0, yaml.indexOf("menus:\n")) + menus + yaml.substring(yaml.indexOf("schemas:\n"));
-    }
-
     private static DslStartupReadResult readAtStartup(String yaml) {
         return READER.readAtStartup(yaml.getBytes(StandardCharsets.UTF_8));
     }
 
     @Test
-    @DisplayName("zero and two schemas are rejected as semantic errors at schemas, and one schema passes")
-    void schemaCountZeroOneTwo() {
-        String none = validYaml().substring(0, validYaml().indexOf("menus:\n")) + "menus: []\nschemas: {}\n";
-        String two = validYaml() + "  hr:\n    label: { ja: 人事, en: HR }\n    tables: {}\n";
-
-        assertThat(errors(none))
-                .singleElement()
-                .satisfies(error -> assertThat(error.messageKey()).isEqualTo(DslMessageKeys.SEMANTIC_SCHEMA_COUNT));
-        assertThat(errors(two)).singleElement().satisfies(error -> {
-            assertThat(error.kind()).isEqualTo(DslErrorKind.SEMANTIC);
-            assertThat(error.path()).isEqualTo("schemas");
-        });
-        assertThat(model(validYaml()).schemas()).hasSize(1);
-    }
-
-    @Test
-    @DisplayName("a repeated schema name and a repeated table name in a schema are DUPLICATE_KEY errors")
-    void duplicateSchemaAndTableNames() {
-        String schemaTwice = validYaml() + "  sales:\n    label: { ja: 販売2, en: Sales2 }\n    tables: {}\n";
-        String tableTwice = validYamlReplacing(
-                "    tables:\n      dept_mst:\n",
-                "    tables:\n      emp_view: { label: { ja: x, en: x }, view: true, primaryKey: [], foreignKeys: [],"
-                        + " columns: {} }\n      dept_mst:\n");
-
-        assertThat(errors(schemaTwice)).singleElement().satisfies(error -> {
-            assertThat(error.kind()).isEqualTo(DslErrorKind.DUPLICATE_KEY);
-            assertThat(error.path()).isEqualTo("schemas.sales");
-        });
-        assertThat(errors(tableTwice)).singleElement().satisfies(error -> {
-            assertThat(error.kind()).isEqualTo(DslErrorKind.DUPLICATE_KEY);
-            assertThat(error.path()).isEqualTo("schemas.sales.tables.emp_view");
-        });
-    }
-
-    @Test
-    @DisplayName("a menu pair pointing to a missing schema or table is a semantic error")
-    void menuPairToMissingTarget() {
-        assertThat(errors(validYamlReplacing("{ schema: sales, name: emp_view }", "{ schema: hr, name: emp_view }")))
-                .singleElement()
-                .satisfies(error -> {
-                    assertThat(error.messageKey()).isEqualTo(DslMessageKeys.SEMANTIC_MENU_UNKNOWN_TABLE);
-                    assertThat(error.path()).isEqualTo("menus.1.table");
-                });
-        assertThat(errors(validYamlReplacing("{ schema: sales, name: emp_view }", "{ schema: sales, name: nothing }")))
-                .singleElement()
-                .extracting(DslError::messageArgs)
-                .isEqualTo(List.of("sales.nothing"));
-    }
-
-    @Test
-    @DisplayName("a menu of depth 5 is read and depth 6 is rejected at the sixth level with the limit")
-    void menuDepthBoundary() {
-        assertThat(model(withMenuDepth(5)).menus()).hasSize(1);
-
-        String yaml = withMenuDepth(6);
-        assertThat(errors(yaml)).singleElement().satisfies(error -> {
-            assertThat(error.kind()).isEqualTo(DslErrorKind.SEMANTIC);
-            assertThat(error.messageKey()).isEqualTo(DslMessageKeys.SEMANTIC_MENU_DEPTH);
-            assertThat(error.messageArgs()).containsExactly(String.valueOf(DslFormat.MAX_MENU_DEPTH));
-            assertThat(error.line()).isEqualTo(lineOf(yaml, "- label: { ja: 段6"));
-            assertThat(error.path()).isEqualTo("menus.0.items.0.items.0.items.0.items.0.items.0");
-        });
-    }
-
-    @Test
     @DisplayName("reading at startup leaves out only the depth, prunes too deep branches and returns their count")
     void readAtStartupPrunes() {
-        DslStartupReadResult deep = readAtStartup(withMenuDepth(7));
+        DslStartupReadResult deep = readAtStartup(validYamlWithMenus(menusOfDepth(7)));
 
         assertThat(deep).isInstanceOfSatisfying(DslStartupReadResult.Valid.class, valid -> {
             // 6・7 段目の項目を落とし、子を失った 1〜5 段目のまとまりもさかのぼって落とす。
@@ -419,7 +343,7 @@ class DefaultDslReaderTest {
             assertThat(valid.model().menus()).isEmpty();
             assertThat(valid.model().schema().tables()).containsKeys("dept_mst", "emp_mst", "emp_view");
             assertThat(valid.model().dslHash())
-                    .isEqualTo(READER.hash(withMenuDepth(7).getBytes(StandardCharsets.UTF_8)));
+                    .isEqualTo(READER.hash(validYamlWithMenus(menusOfDepth(7)).getBytes(StandardCharsets.UTF_8)));
         });
         assertThat(readAtStartup(validYaml())).isInstanceOfSatisfying(DslStartupReadResult.Valid.class, valid -> {
             assertThat(valid.prunedMenuItems()).isZero();
@@ -437,7 +361,7 @@ class DefaultDslReaderTest {
                                 .singleElement()
                                 .extracting(DslError::kind)
                                 .isEqualTo(DslErrorKind.UNSUPPORTED_VERSION));
-        assertThat(readAtStartup(withMenuDepth(6).replace("name: emp_view }", "name: x }")
+        assertThat(readAtStartup(validYamlWithMenus(menusOfDepth(6)).replace("name: emp_view }", "name: x }")
                         + "  hr:\n    label: { ja: a, en: a }\n    tables: {}\n"))
                 .isInstanceOfSatisfying(
                         DslStartupReadResult.Invalid.class,
@@ -445,19 +369,5 @@ class DefaultDslReaderTest {
                                 .extracting(DslError::messageKey)
                                 .containsExactly(DslMessageKeys.SEMANTIC_SCHEMA_COUNT));
         assertThatThrownBy(() -> READER.readAtStartup(null)).isInstanceOf(NullPointerException.class);
-    }
-
-    @Test
-    @DisplayName("an external $ref written in the DSL is rejected and never fetched")
-    void externalRefIsNotFetched() {
-        try (CountingHttpServer server = new CountingHttpServer()) {
-            String yaml = validYaml() + "$ref: \"" + server.url("/dsl.json") + "\"\n";
-
-            assertThat(errors(yaml))
-                    .singleElement()
-                    .extracting(DslError::messageKey)
-                    .isEqualTo(DslMessageKeys.SYNTAX_UNKNOWN_PROPERTY);
-            assertThat(server.requests()).isZero();
-        }
     }
 }

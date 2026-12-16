@@ -38,6 +38,11 @@ import org.junit.jupiter.api.Test;
 /**
  * 業務データ（businessdata）の境界の構造の検査（BR3.5・BR11.2、ADR-001・ADR-002、team.md の Code Style、計画の 4.4）。既存の
  * {@code ArchitectureTest}・{@code TargetDbBoundaryArchitectureTest}・{@code RoleBoundaryArchitectureTest} は書き換えず、足す。
+ *
+ * <p>2巡目 段3（テストの見直し）で、依頼者の承認を得て、{@link #onlyRowSqlExecutorCreatesStatements()} の後半の規則（businessdata の
+ * 中で {@code RowSqlExecutor} の外のクラスが JDBC の文を作る・実行することの禁止）を消した。同じ呼び出しは、許す一覧の外のすべての
+ * クラスを元にする {@link #statementsOnlyInTheAllowedOwners()} が禁じる（businessdata で一覧にあるのは {@code RowSqlExecutor} だけ）。
+ * 前半の呼び出し元の確かめは変えていない。
  */
 class BusinessDataBoundaryArchitectureTest {
 
@@ -146,14 +151,6 @@ class BusinessDataBoundaryArchitectureTest {
                         "RowSqlExecutor#update",
                         "RowSqlExecutor#delete",
                         "RowSqlExecutor#inspectViolation");
-        noClasses()
-                .that()
-                .resideInAPackage(BUSINESSDATA)
-                .and()
-                .doNotHaveFullyQualifiedName("cherry.mastersmith.businessdata.repository.RowSqlExecutor")
-                .should()
-                .callMethodWhere(STATEMENT_CALL)
-                .check(CLASSES);
     }
 
     @Test

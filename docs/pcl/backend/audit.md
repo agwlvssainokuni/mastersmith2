@@ -68,14 +68,14 @@
 
 ## 重複候補の要約
 
-- 表は 26 枚、列は 289 列（段3で構造の決まり（audit の境界）の1列を消した。前は 297 列。2巡目 段1で7列を消し、296 列から 289 列にした）。段3では、ほかに名前の長さの確かめ（2か所）を列の中から消した。`重複候補` の記述は 71 件（「なし」とした 2 件を含む）。監査は「写し取り（AuditEventFactory）の Unit」「受け取り（AuditEventListener）の Unit」「API から行までの IT」の3段で同じ出来事を確かめるため、層をまたぐ重なりが多い。IT は Spring の出来事の配線・トランザクション・実際の行とログを見るため、多くは価値の差がある。
+- 表は 26 枚、列は 286 列（2巡目 段3で3列を消した。前は 289 列。段3で構造の決まり（audit の境界）の1列を消した。前は 297 列。2巡目 段1で7列を消し、296 列から 289 列にした）。段3では、ほかに名前の長さの確かめ（2か所）を列の中から消した。`重複候補` の記述は 71 件（「なし」とした 2 件を含む）。監査は「写し取り（AuditEventFactory）の Unit」「受け取り（AuditEventListener）の Unit」「API から行までの IT」の3段で同じ出来事を確かめるため、層をまたぐ重なりが多い。IT は Spring の出来事の配線・トランザクション・実際の行とログを見るため、多くは価値の差がある。
 - 同じ層で IN・OU が同じで、整理の効果がはっきりしているもの:
   1. `AuditBusinessDataEventListenerTest#mappingIsCompleteAndShort`（段4の後は `AuditEventListenerTest.BusinessData#mappingIsComplete`）の後半（すべての種類と理由の名前が 32 文字以下）と `AuditEventTest#namesFitIntoTheColumns`。Unit どうしで完全に同じ → 前者の後半は消す候補。段3で後半を消し、テストの名前を `mappingIsComplete` に変えた。
   2. `AuditRoleEventFactoryTest#namesFitTheColumns` は `AuditEventTest#namesFitIntoTheColumns` に含まれる（Unit どうし）→ 消す候補（ROLE_ の数の確かめだけを残すならまとめる）。段3で名前の長さの確かめを消し、ROLE_ の数の確かめだけを `sevenRoleEventTypes` として残した。
   3. `AuditSchemaIT#savedAndReadBack` と `AuditEventRepositoryIT#appendedEventIsReadBack`（H2 の IT どうし、保存して読み直す）。前者が後者を含む → 後者は消す候補。段3では残した（入口が EntityManager とリポジトリで違い、リポジトリの `findById` を通るのは後者だけ）。2巡目 段1で後者を消した（`findById` は本体が呼ばない。追記の文の確かめ2つは `AuditSchemaIT` へ移した）。
   4. `AuditNotInAppLogIT#theTableIsTheOnlyStore` と `AuditAuthenticationEventsIT#loginSucceededIsRecorded`・`#failureReasonsAreRecorded`（同じ要求で行が増える）→ 前者は消す候補。段3では残した（1つのテストで前者の IN・OU を含むものが無い）。2巡目 段1で、`AuditNotInAppLogIT` の3つを `AuditAuthenticationEventsIT#eventsAreOnlyInTheTable` の1つの流れにまとめた。
-  5. `AuditAuthenticationEventsIT#everyRowCarriesATraceId` は `AuditTraceIdIT#newTraceIsCarriedIntoTheAuditRow`・`#differentRequestsGetDifferentTraceIds` に含まれる → 消す候補。段3では残した（前者は表のすべての行を見るが、後者は自分で足した最後の行だけを見る）。
-- そのほかの目立つもの: `AuditSchemaIT#previousVersionInsertLeavesNewColumnsEmpty` と `AuditMigrationCompatibilityIT#previousVersionAppendsAfterTheMigration`（前の版の列だけの追記）、`AuditAuthenticationEventsIT#auditInsertRunsOnTheRequestThread` と `#suspendedLoginsAreRecorded`（同じスレッドの insert 1文）、`AuditWriteTimingIT#slowWriteLogsOneWarning` と `#eachSlowWriteLogsItsOwnWarning`、`AuditNotInAppLogIT#successfulRecordIsOnlyInTheTable` と `#otherEventsAreOnlyInTheTable`、受け手の宣言（`receivesAfterCommit`）を確かめる3つのテスト（グループ・ロール・業務データ）、null の出来事の扱い（`AuditGroupEventListenerTest#missingEventIsLoggedWithEmptyFields` と `AuditRoleEventListenerTest#missingEventIsLoggedWithEmptyFields`）、detail が長すぎる出来事（`AuditGroupEventListenerTest#tooLongDetailOfMemberEventFallsBackToEventFields` と `AuditRoleEventListenerTest#buildFailureFallsBackToEventFields`）、User-Agent の切り詰めを出来事の種類ごとに確かめる `AuditEventFactoryTest` の3つのテスト。段4で、受け手の宣言・null の出来事・detail が長すぎる出来事・User-Agent の切り詰めの4つは、それぞれ1つの表（`@ParameterizedTest`）にまとめた。ほかは残した（各表の変換メモを参照）。`AuditWriteTimingIT` と `AuditNotInAppLogIT` は、2巡目 段1で無くした（下の 2巡目 段1 の項目）。
+  5. `AuditAuthenticationEventsIT#everyRowCarriesATraceId` は `AuditTraceIdIT#newTraceIsCarriedIntoTheAuditRow`・`#differentRequestsGetDifferentTraceIds` に含まれる → 消す候補。段3では残した（前者は表のすべての行を見るが、後者は自分で足した最後の行だけを見る）。2巡目 段3で、このクラスのテストが足すすべての種類の行に追跡 ID の確かめを足して消した。
+- そのほかの目立つもの: `AuditSchemaIT#previousVersionInsertLeavesNewColumnsEmpty` と `AuditMigrationCompatibilityIT#previousVersionAppendsAfterTheMigration`（前の版の列だけの追記。2巡目 段3で前者を消した）、`AuditAuthenticationEventsIT#auditInsertRunsOnTheRequestThread` と `#suspendedLoginsAreRecorded`（同じスレッドの insert 1文。2巡目 段3で前者を消した）、`AuditWriteTimingIT#slowWriteLogsOneWarning` と `#eachSlowWriteLogsItsOwnWarning`、`AuditNotInAppLogIT#successfulRecordIsOnlyInTheTable` と `#otherEventsAreOnlyInTheTable`、受け手の宣言（`receivesAfterCommit`）を確かめる3つのテスト（グループ・ロール・業務データ）、null の出来事の扱い（`AuditGroupEventListenerTest#missingEventIsLoggedWithEmptyFields` と `AuditRoleEventListenerTest#missingEventIsLoggedWithEmptyFields`）、detail が長すぎる出来事（`AuditGroupEventListenerTest#tooLongDetailOfMemberEventFallsBackToEventFields` と `AuditRoleEventListenerTest#buildFailureFallsBackToEventFields`）、User-Agent の切り詰めを出来事の種類ごとに確かめる `AuditEventFactoryTest` の3つのテスト。段4で、受け手の宣言・null の出来事・detail が長すぎる出来事・User-Agent の切り詰めの4つは、それぞれ1つの表（`@ParameterizedTest`）にまとめた。ほかは残した（各表の変換メモを参照）。`AuditWriteTimingIT` と `AuditNotInAppLogIT` は、2巡目 段1で無くした（下の 2巡目 段1 の項目）。
 - 段4（重複をまとめる）で、受け取りの単体テストの5つのクラスを `AuditEventListenerTest` の1つ（組は `@Nested`）にまとめ、3つのクラスに写しがあった受け手の宣言（AFTER_COMMIT・fallbackExecution）の確かめを、メソッドの名前と出来事の型の一覧をリフレクションで回す1つの表（`#receivesAfterCommit`）にした。グループとロールで同じ形だった null の出来事の扱いと detail が長すぎる出来事の扱いも、それぞれ1つの表（`GroupAndRole#missingEventIsLoggedWithEmptyFields`・`#tooLongDetailFallsBackToEventFields`）にした。`AuditEventFactoryTest` の User-Agent の切り詰めの3つ（パスワード変更・招待・利用者の管理）も、出来事だけが違う同じ形のため1つの表（`#userAgentIsTruncated`）にした。監査の失敗の場合のテストの中身は減らしていない。流れるケースの数は変わらない（列は消していない）。結合テスト（`AuditNotInAppLogIT`・`AuditWriteTimingIT` など）は、クラスごとに取り込む部品か設定が違い（同じ文脈のクラスが audit の中に無い）、同じクラスの中のメソッドの重なりは入力と確認事項が違うため、まとめなかった。ほかの「まとめる候補」は、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・同じ入力で別の確認事項を見るテスト・層が違う組・性質ベースのテストとの重なり・決まりで要るテスト・Pg-IT のため、各表の変換メモに「残した（まとめない）」と理由を書いた。
 - 書き込みの失敗の扱い（`AuditWriteFailureIT`・`UserAdminAuditWriteFailureIT`・`GroupAuditWriteFailureIT`、`PasswordChangedAuditIT#failingWriteKeepsTheResponses`）は同じ形を出来事の種類ごとに IT で確かめる。受け手の共通の経路は Unit で確かめているため、IT は代表に絞る候補（応答と状態の確かめは操作ごとに意味がある）。段4でも残した（まとめない）: 4つのクラスは取り込む部品（失敗させる保存のほかに、待ち合わせの口・取り消しの役など）と起動の構成が違い、文脈が違う。代表に絞る形は流れる確かめが減り、監査の失敗の場合の確かめは決まりで要るため。
 - 決まりで必要なテスト（認証の失敗の場合、管理の操作の監査、`AuditSecretLeakIT`、性質ベースのテスト、`PgAuditFlowIT`）は、重なっても「まとめる候補」までにとどめ、Pg-IT は整理の対象にしない。
@@ -591,55 +591,52 @@
 ### 監査の表（`audit_events`）の定義と保存（AuditEvent の永続化・AuditEventRepository）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C14 | C15 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[入口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ JPA の実体を保存して読み直す（EntityManager） |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ |  | ◯ |  |  |
-| IN | IN-1.2 | └ リポジトリで追記する |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-1.3 | └ SQL を直接流す・表の定義を読む | ◯ |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| IN | IN-2 | **[行の中身]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ アクセス拒否の行（すべての列に値） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 任意の列が空の行 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ V7 の対象の列（実行者・対象の利用者）を持つ行と、既存の種類の行 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ V10 のロール・グループ・detail（UTF-16 で 16384 のサロゲートペア） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ V13 の業務データの列（長いスキーマ名・結果 UNKNOWN） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ 前の版の列だけの INSERT |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 必須の接続元が NULL の INSERT |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.8 | └ JVM のタイムゾーンが Asia/Tokyo で、時刻を保存 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.9 | └ 切り詰めの上限ちょうどの値（サロゲートペア）と IPv6 の長い接続元 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.11 | └ 1件を追記（SQL を数える） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.12 | └ 追記した行をもう一度保存（SQL を数える） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-3 | **[表の定義]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 移行の履歴（V4） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 索引 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1 | **[保存と読み直し]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ ID が振られ、読み直すと与えた値どおり |  | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 任意の列は空のまま |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 既存の種類の行は対象の列が空 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ ロールの列は空、グループと 16384 の detail を保つ |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ UNKNOWN は移行なしで結果の列に入り、スキーマ・表・作業ロール・道を保つ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ 足した3列（ロール・グループ・detail）は NULL のまま読める |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.7 | └ DataIntegrityViolationException |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.8 | └ 保存した時点は時差でずれず、読み直しても同じ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.9 | └ 上限の値（UTF-16 で 508・1024）が列に収まり、読み直しても同じ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2 | **[表の定義]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ V4 の移行が成功している | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ V7 の2列は NULL 可の BIGINT |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ V10 の3列は NULL 可・既定値なし、detail は 16384 の文字、ほかは BIGINT |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ V13 の3列は NULL 可・既定値なし、スキーマと表は 255 の文字、作業ロールは BIGINT |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.5 | └ 索引は発生時刻の1つだけ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3 | **[SQL]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 1つのスレッドで `insert audit_events` の1文だけ（ほかの表を読まない） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3.2 | └ 更新の SQL は出ない（追記だけ） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C08 | C09 | C10 | C11 | C14 | C15 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[入口]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ JPA の実体を保存して読み直す（EntityManager） |  | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ |  | ◯ |  |  |
+| IN | IN-1.2 | └ リポジトリで追記する |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-1.3 | └ SQL を直接流す・表の定義を読む | ◯ |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-2 | **[行の中身]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ アクセス拒否の行（すべての列に値） |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 任意の列が空の行 |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ V7 の対象の列（実行者・対象の利用者）を持つ行と、既存の種類の行 |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ V10 のロール・グループ・detail（UTF-16 で 16384 のサロゲートペア） |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ V13 の業務データの列（長いスキーマ名・結果 UNKNOWN） |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.7 | └ 必須の接続元が NULL の INSERT |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.8 | └ JVM のタイムゾーンが Asia/Tokyo で、時刻を保存 |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.9 | └ 切り詰めの上限ちょうどの値（サロゲートペア）と IPv6 の長い接続元 |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.11 | └ 1件を追記（SQL を数える） |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.12 | └ 追記した行をもう一度保存（SQL を数える） |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-3 | **[表の定義]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 移行の履歴（V4） | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.2 | └ 索引 |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1 | **[保存と読み直し]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ ID が振られ、読み直すと与えた値どおり |  | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 任意の列は空のまま |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 既存の種類の行は対象の列が空 |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ ロールの列は空、グループと 16384 の detail を保つ |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ UNKNOWN は移行なしで結果の列に入り、スキーマ・表・作業ロール・道を保つ |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.7 | └ DataIntegrityViolationException |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.8 | └ 保存した時点は時差でずれず、読み直しても同じ |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.9 | └ 上限の値（UTF-16 で 508・1024）が列に収まり、読み直しても同じ |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2 | **[表の定義]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ V4 の移行が成功している | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ V7 の2列は NULL 可の BIGINT |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ V10 の3列は NULL 可・既定値なし、detail は 16384 の文字、ほかは BIGINT |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ V13 の3列は NULL 可・既定値なし、スキーマと表は 255 の文字、作業ロールは BIGINT |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.5 | └ 索引は発生時刻の1つだけ |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3 | **[SQL]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 1つのスレッドで `insert audit_events` の1文だけ（ほかの表を読まない） |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-3.2 | └ 更新の SQL は出ない（追記だけ） |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `AuditSchemaIT#migrationApplied` [IT]
 - C02: `AuditSchemaIT#savedAndReadBack` [IT]
-- C03: `AuditSchemaIT#optionalColumnsMayStayEmpty` [IT]
+- C03: `AuditSchemaIT#optionalColumnsMayStayEmpty` [IT] — 2巡目 段3で、読み直した detail が空であることの確かめを足した
 - C04: `AuditSchemaIT#targetColumns` [IT]
 - C05: `AuditSchemaIT#roleGroupColumns` [IT]
 - C06: `AuditSchemaIT#businessDataColumns` [IT]
-- C07: `AuditSchemaIT#previousVersionInsertLeavesNewColumnsEmpty` [IT]
 - C08: `AuditSchemaIT#requiredColumnsAreRejected` [IT]
 - C09: `AuditSchemaIT#occurredAtIsAnInstant` [IT]
 - C10: `AuditSchemaIT#oneIndexOnOccurredAt` [IT]
@@ -649,7 +646,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した（2巡目 段1）: C12（`AuditEventRepositoryIT#appendedEventIsReadBack`）は C02（`AuditSchemaIT#savedAndReadBack`）に含まれる（同じ層で「保存して ID が振られ、読み直すと同じ」。C02 はすべての列を見る。リポジトリの `save` は JPA の永続化（EntityManager）に渡すだけで、追記の文は C14・C15 が確かめる）。C13（`#eventsAreReadInTimeOrder`）と、C12 の `findById` は、本体のコードがどこからも呼ばない読み取りのメソッド（`AuditEventRepository#findById`・`#findAllByOrderByOccurredAtAsc`。テストの `FailingAuditEventRepository` が渡すだけ）の確かめだったため消した（本体の読み取りのメソッドは本体を変えないため残した）。C14・C15 を `AuditSchemaIT` へ移し、文の数を数える部品をそのクラスの起動に足して、文脈を1つ減らした。
-- 重複候補: C07 は監査の移行の互換の表の C03（`AuditMigrationCompatibilityIT#previousVersionAppendsAfterTheMigration`）と同じ「前の版の列だけの INSERT → 足した列は NULL」。C07 は Spring を起動した内部DB、互換の表は Flyway だけで V13 の列も見る → C07 の確かめは互換の表にまとめる候補。 段4でも残した（まとめない）: 文脈が違い（Spring を起動した内部DB と、Flyway だけを動かす組み込みの H2）、1つのクラスにしても起動は減らない。C07 の確かめを互換の表に寄せて消す形は片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 消した（2巡目 段3）: C07（`AuditSchemaIT#previousVersionInsertLeavesNewColumnsEmpty`。前の版の列だけの INSERT で、V10 の3列（ロール・グループ・detail）が NULL のまま読める）。移行の互換は、監査の移行の互換の表の C03（`AuditMigrationCompatibilityIT#previousVersionAppendsAfterTheMigration`）に残る。C03 はすべての移行を当てた後に同じ前の版の列だけを追記し、V10 の3列と V13 の3列の6列が NULL であることを確かめる（C07 より多い）。C07 だけが見ていた「その行を今の実体（JPA）で読める」ことは、列が NULL の行の読み直しで、この表の C03（任意の列が空の行。2巡目 段3で detail が空であることを足した）・C04（対象の利用者の列）・C05（ロールの列が空）が確かめる。
 - 重複候補（表をまたぐ）: C05 の 16384 の detail は AuditEvent の表の C11（実体が受け付ける）と同じ値で、こちらは列の幅を見る。重複ではない。
 - C09 は JVM のタイムゾーンが Asia/Tokyo であることを前提にする（テストの JVM の設定）。
 
@@ -679,7 +676,7 @@
 - C04: `AuditMigrationCompatibilityIT#groupTablesAreCreated` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C03 と監査の表の C07（上の表に書いた）。
+- 監査の表の C07（`AuditSchemaIT#previousVersionInsertLeavesNewColumnsEmpty`）は C03 に含まれるため、2巡目 段3で消した（上の表の変換メモ）。
 - 広げてから縮める二段の決まり（Deployment）の、前の版が読める・書けることの結合テストの裏付けのため、C01〜C03 は消す候補にしない。
 - C04 は監査ではなくグループの表の定義を確かめる（V10 で同時に足した表のため、この置き場にある）。グループの機能の PCL と重なるかは `[要確認: group の PCL の表の定義の確かめ]`。
 
@@ -963,42 +960,41 @@
 ### 認証の出来事の監査の行（`POST /api/auth/login`・`POST /api/auth/logout` から `audit_events` まで）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[要求]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 正しいパスワードでログイン | ◯ |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |  |
-| IN | IN-1.2 | └ 登録の無いメールアドレスでログイン |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 誤ったパスワードでログイン |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
-| IN | IN-1.4 | └ 誤りが上限に達してロックされた後、正しいパスワードでログイン |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ 利用停止中の利用者が正しいパスワードでログイン |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ 利用停止中の利用者が誤ったパスワードでログイン |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.7 | └ ログアウト（有効な Cookie） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.8 | └ ログアウト（知らない Cookie） |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.9 | └ 正しいログインと誤ったログインを続けて送る |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2 | **[元の操作の確定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 確定の直前に例外を投げて取り消す |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |
-| IN | IN-2.2 | └ 取り消しをやめて同じログインを送り直す |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 200 | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.2 | └ 401 |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 204 |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-2 | **[監査の行]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 1行増える | ◯ | ◯ |  | ◯ | ◯ | ◯ |  | ◯ |  |  |  |  | ◯ |  |
-| OU | OU-2.2 | └ 増えない |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  | ◯ |
-| OU | OU-2.3 | └ LOGIN_SUCCEEDED・SUCCESS・発生時刻・メール・接続元・User-Agent・追跡 ID、理由と要求の道は空 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ LOGIN_FAILED・FAILURE・USER_NOT_FOUND と入れたメールアドレス |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.5 | └ 理由 PASSWORD_MISMATCH |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.6 | └ 理由 ACCOUNT_LOCKED |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.7 | └ LOGIN_FAILED・FAILURE・ACCOUNT_SUSPENDED、メールあり、ほかの項目は成功と同じ形、要求の道は空 |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.8 | └ 実行者と対象の利用者は空（パスワードの誤りと同じ形） |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.9 | └ LOGGED_OUT・SUCCESS・メール |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.10 | └ 種類が LOGIN_SUCCEEDED |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-2.11 | └ どの行も追跡 ID を持つ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3 | **[SQL]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 要求と同じスレッドで、監査の表への SQL は `insert audit_events` の1文だけ |  |  |  |  | ◯ | ◯ |  |  |  | ◯ |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C12 | C13 | C14 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[要求]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 正しいパスワードでログイン | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| IN | IN-1.2 | └ 登録の無いメールアドレスでログイン |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 誤ったパスワードでログイン |  |  | ◯ |  |  |  | ◯ |  |  |  |  | ◯ |
+| IN | IN-1.4 | └ 誤りが上限に達してロックされた後、正しいパスワードでログイン |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ 利用停止中の利用者が正しいパスワードでログイン |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ 利用停止中の利用者が誤ったパスワードでログイン |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.7 | └ ログアウト（有効な Cookie） |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.8 | └ ログアウト（知らない Cookie） |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2 | **[元の操作の確定]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 確定の直前に例外を投げて取り消す |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |
+| IN | IN-2.2 | └ 取り消しをやめて同じログインを送り直す |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 200 | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.2 | └ 401 |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 204 |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
+| OU | OU-2 | **[監査の行]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 1行増える | ◯ | ◯ |  | ◯ | ◯ | ◯ |  | ◯ |  |  | ◯ |  |
+| OU | OU-2.2 | └ 増えない |  |  |  |  |  |  |  |  | ◯ | ◯ |  | ◯ |
+| OU | OU-2.3 | └ LOGIN_SUCCEEDED・SUCCESS・発生時刻・メール・接続元・User-Agent・追跡 ID、理由と要求の道は空 | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ LOGIN_FAILED・FAILURE・USER_NOT_FOUND と入れたメールアドレス |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.5 | └ 理由 PASSWORD_MISMATCH |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.6 | └ 理由 ACCOUNT_LOCKED |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.7 | └ LOGIN_FAILED・FAILURE・ACCOUNT_SUSPENDED、メールあり、ほかの項目は成功と同じ形、要求の道は空 |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-2.8 | └ 実行者と対象の利用者は空（パスワードの誤りと同じ形） |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |
+| OU | OU-2.9 | └ LOGGED_OUT・SUCCESS・メール |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.10 | └ 種類が LOGIN_SUCCEEDED |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2.11 | └ どの行も追跡 ID を持つ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |  |  |  |
+| OU | OU-3 | **[SQL]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 要求と同じスレッドで、監査の表への SQL は `insert audit_events` の1文だけ | ◯ |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
-- C01: `AuditAuthenticationEventsIT#loginSucceededIsRecorded` [IT]
+- C01: `AuditAuthenticationEventsIT#loginSucceededIsRecorded` [IT] — 2巡目 段3で、要求と同じスレッドで insert の1文だけであることの確かめを足した
 - C02: `AuditAuthenticationEventsIT#unknownEmailIsRecorded` [IT]
 - C03: `AuditAuthenticationEventsIT#failureReasonsAreRecorded`（誤ったパスワード） [IT]
 - C04: `AuditAuthenticationEventsIT#failureReasonsAreRecorded`（ロック） [IT] — 前の段（4回の誤り）を引き継ぐ流れ
@@ -1007,17 +1003,14 @@
 - C07: `AuditAuthenticationEventsIT#suspendedLoginsAreRecorded`（停止していない利用者の誤り） [IT]
 - C08: `AuditAuthenticationEventsIT#logoutIsRecorded`（有効な Cookie） [IT]
 - C09: `AuditAuthenticationEventsIT#logoutIsRecorded`（知らない Cookie） [IT]
-- C10: `AuditAuthenticationEventsIT#auditInsertRunsOnTheRequestThread` [IT]
-- C11: `AuditAuthenticationEventsIT#everyRowCarriesATraceId` [IT]
 - C12: `AuditRollbackIT#rolledBackLoginRecordsNothing` [IT]
 - C13: `AuditRollbackIT#committedLoginRecordsAgain` [IT]
 - C14: `AuditRollbackIT#rolledBackFailedLoginRecordsNothing` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した（2巡目 段1）: C15（`AuditNotInAppLogIT#theTableIsTheOnlyStore`。正しいログインの後に誤ったログインを送り、2行が順に増える）は、「監査とアプリのログ」の表の C02（`AuditAuthenticationEventsIT#eventsAreOnlyInTheTable`。誤ったログイン・正しいログイン・ログアウトを送り、3行が LOGIN_FAILED・LOGIN_SUCCEEDED・LOGGED_OUT の順に増え、ログに出ない）に含まれる（要求ごとに1行ずつ、要求の順に増えることを、同じ受け取りの道で確かめる）。
-- 重複候補: C10 は C05・C06 の SQL の確かめ（同じスレッドで insert の1文）に含まれる。C10 は停止していない利用者の成功のログインで見る点だけが違う → まとめる候補（小さい）。リポジトリの表（監査の表の定義と保存の C14）の「insert の1文」とも重なる。 段4でも残した（まとめない）: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
-- 重複候補: C11（どの行も追跡 ID を持つ）は、監査とアプリのログの表の C04・C05（追跡 ID の値まで確かめる）に含まれる → C11 は消す候補。
-- 残した: C11。C11 は表のすべての行（同じ起動の文脈でこのクラスのほかのテストが先に足した、ログアウト・ロック・登録の無いメールアドレスの行を含みうる）を見るが、C04・C05 は自分で足した最後の行だけを見る。C05 は1行目の追跡 ID が空でないことも確かめない（2行目と違うことだけ）。1つのテストで C11 を含むものが無いため残した。
+- 消した（2巡目 段3）: C10（`AuditAuthenticationEventsIT#auditInsertRunsOnTheRequestThread`。停止していない利用者の成功のログインで、要求と同じスレッドに監査の表への SQL が insert の1文だけ）。同じ入力（成功のログイン）の C01 に、同じ数え方の確かめを足してから消した（C05・C06 は停止中の利用者のログインで同じ確かめをする）。
+- 消した（2巡目 段3）: C11（`AuditAuthenticationEventsIT#everyRowCarriesATraceId`。表のどの行も追跡 ID を持つ）。C11 が自分で足すのは成功と誤ったパスワードのログインの行で、ほかに、同じ文脈でこのクラスのほかのテストが先に足した行（実行の順による）も見ていた。このクラスのテストが足すすべての種類の行（C01 成功・C02 登録の無いメールアドレス・C03 パスワードの誤り・C04 ロック・C05・C06 停止中・C08 ログアウト）に、追跡 ID があることの確かめを足してから消した（OU-2.11）。追跡 ID の値は、監査とアプリのログの表の C04・C05 が確かめる。
 - 重複候補（Unit と IT）: C01〜C06・C08 は AuditEventFactory（認証・アクセス拒否）の写しと重なる。IT は出来事の配線と実際の行を見るため価値がある。認証の失敗の場合の監査は決まり（Mandated）で必要なため、まとめる候補にとどめる。 段4でも残した（まとめない）: 層が違い（Unit と、出来事の配線・トランザクション・実際の行やログを見る IT）、どちらも他方に含まれない。認証の失敗の場合の監査は決まりで要る。
 - 重複候補（Pg-IT）: C01・C03・C08 は `PgAuditFlowIT#successfulOperationsAreAudited` と同じ組（整理の対象にしない）。
 

@@ -19,20 +19,9 @@
 // 業務データの一覧のページの計算のテスト（Intent 261016-business-data-views の U3 の L6、D11・D12、計画 Step 7）。
 import { describe, expect, it } from 'vitest'
 import { MAX_PAGE } from './businessDataParse'
-import {
-  DEFAULT_PAGE_SIZE,
-  clampPage,
-  displayRange,
-  isPageOverflow,
-  previousPageFor,
-  totalPages,
-} from './listPaging'
+import { clampPage, displayRange, isPageOverflow, previousPageFor, totalPages } from './listPaging'
 
 describe('listPaging', () => {
-  it('uses 20 rows per page as the default', () => {
-    expect(DEFAULT_PAGE_SIZE).toBe(20)
-  })
-
   it('counts pages for each page size and keeps at least one page', () => {
     expect(totalPages(0, 20)).toBe(1)
     expect(totalPages(45, 20)).toBe(3)

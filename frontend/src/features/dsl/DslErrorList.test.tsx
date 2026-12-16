@@ -145,33 +145,19 @@ describe('DslErrorList', () => {
     expect(alert).toHaveAttribute('tabindex', '-1')
   })
 
-  // 辞書を引くだけの英語の確かめ（件数と残りの数の文言、表の領域の名前）。
-  it.each([
-    {
-      name: 'the count and the rest',
-      report: { total: 150, errors: errorReport(150, 100).errors },
-      expectEnglish: () => {
-        expect(screen.getByTestId('dsl-error-list-count')).toHaveTextContent(
-          'The DSL has 150 errors. It was not accepted.',
-        )
-        expect(screen.getByTestId('dsl-error-list-rest')).toHaveTextContent(
-          'Showing the first 100 (50 more).',
-        )
-      },
-    },
-    {
-      name: 'the name of the table region',
-      report: errorReport(2),
-      expectEnglish: () => {
-        expect(
-          screen.getByRole('region', { name: 'Table of errors (scroll sideways to read)' }),
-        ).toBeInTheDocument()
-      },
-    },
-  ])('shows $name in English', ({ report, expectEnglish }) => {
-    renderDsl(<DslErrorList report={report} />, ['en-US'])
+  // 全数（150）と一覧の数（サーバーが返した 100件）が違う場合に、全数と残りの数を全数から出すことを確かめる唯一の入力
+  // （英語の画面で確かめる。2巡目 段3 で、辞書を引くだけの表の領域の名前の行を消し、この行だけを残した）。
+  it('shows the count and the rest in English', () => {
+    renderDsl(<DslErrorList report={{ total: 150, errors: errorReport(150, 100).errors }} />, [
+      'en-US',
+    ])
 
-    expectEnglish()
+    expect(screen.getByTestId('dsl-error-list-count')).toHaveTextContent(
+      'The DSL has 150 errors. It was not accepted.',
+    )
+    expect(screen.getByTestId('dsl-error-list-rest')).toHaveTextContent(
+      'Showing the first 100 (50 more).',
+    )
   })
 
   it('lets the keyboard reach the table region, which has a name, so that a wide table can be scrolled', async () => {

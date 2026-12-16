@@ -15,7 +15,8 @@
  */
 // 横のはみ出しの判定（U4 の NFR 設計 logical-components.md 5.4）。文書の横の大きさが表示の幅を超えないこと。
 // 中で横に動く領域（表など）は包む要素の中だけで動くため、文書の横の大きさに出ない。
-import type { Locator, Page } from '@playwright/test'
+// 開いたメニュー・表示（Modal）の収まりの確かめ（expectContained）は、2巡目 段3で 140・160・185 の写しを寄せた。
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 /** 横の大きさの測定値 */
 export interface HorizontalOverflow {
@@ -72,4 +73,20 @@ export async function measureViewportContainment(locator: Locator): Promise<View
 /** 収まらなかったときの失敗の説明 */
 export function describeContainment(name: string, measured: ViewportContainment): string {
   return `${name}: 表示の外へはみ出しています（left ${measured.left}px・right ${measured.right}px / innerWidth ${measured.innerWidth}px・bottom ${measured.bottom}px / innerHeight ${measured.innerHeight}px）`
+}
+
+/**
+ * 開いたメニュー・表示（Modal）のうち最後のものの矩形が表示の中に収まることを確かめ、注記 rect に名前と矩形を残す
+ * （140・160・185。160・185 は menu だけ）。
+ */
+export async function expectContained(
+  page: Page,
+  role: 'menu' | 'dialog' | 'alertdialog',
+  name: string,
+): Promise<void> {
+  const target = page.getByRole(role).last()
+  await expect(target).toBeVisible()
+  const measured = await measureViewportContainment(target)
+  test.info().annotations.push({ type: 'rect', description: JSON.stringify({ name, ...measured }) })
+  expect(measured.contained, describeContainment(name, measured)).toBe(true)
 }

@@ -125,18 +125,6 @@ describe('UserRowActions', () => {
     expect(button).toHaveFocus()
   })
 
-  it('shows English items and reasons on an English screen', async () => {
-    const user = userEvent.setup()
-    renderUserAdmin(<UserRowActions user={selfRow()} busy={false} onSelect={vi.fn()} />, {
-      languages: ['en-US'],
-    })
-    await user.click(screen.getByRole('button', { name: /^Actions: / }))
-    expect(screen.getByRole('menuitem', { name: 'Revoke admin' })).toHaveAccessibleDescription(
-      'You cannot revoke your own admin role',
-    )
-    expect(screen.getByRole('menuitem', { name: 'Edit name and language' })).toBeInTheDocument()
-  })
-
   it('starts the English name with the visible label and keeps the space before processing', () => {
     const user = userOf({ userId: 3, displayName: 'Kensa Taro', email: 'kensa.taro@example.com' })
     const { unmount } = renderUserAdmin(

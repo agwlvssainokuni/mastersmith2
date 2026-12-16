@@ -27,7 +27,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** パスワードの変更の代表の流れ（BR1.1 の 2。期待は {@code MePasswordApiIT}）。 */
+/** パスワードの変更の代表の流れ（BR1.1 の 2。期待は {@code MePreferencesApiIT.Password}）。 */
 @InternalDbPostgresIT
 class PgPasswordFlowIT {
 

@@ -20,10 +20,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
+import cherry.mastersmith.common.testsupport.CommittableWrite;
+import cherry.mastersmith.common.testsupport.ConnectionHoldRecorder;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
+import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.common.testsupport.OperationGateBarrier.Gate;
 import cherry.mastersmith.common.testsupport.OperationGateBarrier.Point;
 import cherry.mastersmith.common.testsupport.OperationGateBarrier.Signal;
+import cherry.mastersmith.common.testsupport.RowLockHolder;
 import cherry.mastersmith.group.domain.GroupOperation;
 import cherry.mastersmith.group.testsupport.GroupApi;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
@@ -33,6 +37,10 @@ import cherry.mastersmith.role.testsupport.RoleActors;
 import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -42,7 +50,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -56,10 +68,27 @@ import org.springframework.transaction.PlatformTransactionManager;
  * <p>#1・#5 では、後の側が排他の待ちに入る前に先の側が放されうる（後の側が {@code beforeLock} を通った後、排他を取りに行く前に先の側が
  * 確定することがある）。どちらの順でも期待（最新の状態での判定）は同じで合否は決定的だが、「後の側が排他の待ちを通った」ことまでは保証
  * しない。待つ経路の確かめは #6（先の側を放さずに行の上限切れまで待たせる）が受け持つ（NFR 設計の読み直しの R-02 の残り）。
+ *
+ * <p>2巡目 段3（テストの見直し）で、別の接続が行・メンバーの主キーを持ち続ける形の {@code GROUP_BUSY} を、ログ（もとの
+ * {@code GroupBusyLogIT}。{@code observability-design.md} 3節、NFR5.3、BR5.2・BR9.3）と接続の数（もとの {@code GroupConnectionUsageIT}。
+ * {@code scalability-design.md} 2.2）に分けて別のクラスで起こしていた形をやめ、入力ごとに1つのテストでこのクラスに置いた。応答の
+ * {@code traceId} ごとに、排他の種類と例外のクラスの名前だけを持つ WARN がちょうど1行あること、名前・例外の文が無いことを確かめる。接続を
+ * 貸す部品の包み（{@link ConnectionHoldRecorder}）は数えるほかは何もせずに通す。
  */
 @AuthApiSpringBootTest
-@Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
+@Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class, ConnectionHoldRecorder.Config.class})
+@ExtendWith(OutputCaptureExtension.class)
 class GroupConcurrencyIT {
+
+    /** 排他の失敗の WARN の決まった文（{@code RowLockFailures.WARN_MESSAGE}）。 */
+    private static final String LOCK_WARN_MESSAGE = "行の排他を取れませんでした";
+
+    /** WARN に出てよい項目（ログの共通の項目と、排他の種類・例外のクラスの名前）。 */
+    private static final Set<String> ALLOWED_KEYS = Set.of(
+            "timestamp", "level", "logger", "thread", "message", "traceId", "spanId", "lockKind", "exceptionClass");
+
+    @Value("${spring.datasource.url}")
+    String databaseUrl;
 
     @LocalServerPort
     int port;
@@ -78,6 +107,9 @@ class GroupConcurrencyIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    ConnectionHoldRecorder recorder;
 
     private final ExecutorService executor = Executors.newCachedThreadPool();
 
@@ -119,6 +151,28 @@ class GroupConcurrencyIT {
 
     private int memberRows(long groupId) {
         return jdbc.queryForObject("SELECT COUNT(*) FROM group_members WHERE group_id = ?", Integer.class, groupId);
+    }
+
+    /**
+     * 捕まえたログのうち、応答の {@code traceId} の排他の WARN がちょうど1行で、排他の種類が期待どおり、例外のクラスの名前があり、項目は
+     * 決まったものだけであることを確かめる。
+     */
+    private static void assertOneLockWarning(String logs, HttpResponse<String> response, String lockKind) {
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(409);
+        Map<String, Object> body = HttpTestClient.json(response);
+        assertThat(body).containsEntry("code", "GROUP_BUSY");
+        String traceId = String.valueOf(body.get("traceId"));
+        List<Map<String, Object>> warnings = JsonLogRecords.parse(logs).stream()
+                .filter(record -> LOCK_WARN_MESSAGE.equals(record.get("message")))
+                .filter(record -> traceId.equals(record.get("traceId")))
+                .toList();
+        assertThat(warnings).as("応答の traceId の排他の WARN がちょうど1行").hasSize(1);
+        Map<String, Object> warning = warnings.getFirst();
+        assertThat(warning)
+                .containsEntry("level", "WARN")
+                .containsEntry("lockKind", lockKind)
+                .containsKey("exceptionClass");
+        assertThat(ALLOWED_KEYS).as("WARN の項目").containsAll(warning.keySet());
     }
 
     private int auditRows(String eventType, long groupId) {
@@ -226,5 +280,58 @@ class GroupConcurrencyIT {
         assertThat(jdbc.queryForObject("SELECT name FROM groups WHERE group_id = ?", String.class, groupId))
                 .isEqualTo(renamed)
                 .isNotEqualTo(originalName);
+    }
+
+    @Test
+    @DisplayName("a deletion of a group row held by another connection is GROUP_BUSY with exactly one GROUP_ROW warning"
+            + " carrying its trace id and holds one connection")
+    void deleteWhileRowHeld(CapturedOutput output) throws Exception {
+        String rowName = GroupFixtures.uniqueName("ログ 行");
+        HttpResponse<String> created = api.create(admin.token(), rowName);
+        long rowGroup = ((Number) HttpTestClient.json(created).get("groupId")).longValue();
+
+        int offset = output.getOut().length();
+        HttpResponse<String> response;
+        try (RowLockHolder held = RowLockHolder.hold(
+                databaseUrl, "SELECT group_id FROM groups WHERE group_id = ? FOR UPDATE", rowGroup)) {
+            assertThat(held.lockedRows()).isEqualTo(1);
+            recorder.reset();
+            response = api.delete(admin.token(), rowGroup);
+            assertThat(response.statusCode()).as(response.body()).isEqualTo(409);
+            assertThat(recorder.maxHeldByOneThread()).isEqualTo(1);
+        }
+
+        String logs = output.getOut().substring(offset) + output.getErr();
+        assertOneLockWarning(logs, response, "GROUP_ROW");
+        assertThat(logs)
+                .doesNotContain(rowName)
+                .doesNotContain("Timeout trying to lock")
+                .doesNotContain("Unique index or primary key violation");
+    }
+
+    @Test
+    @DisplayName("a member addition waiting on an uncommitted same member key is GROUP_BUSY with exactly one"
+            + " GROUP_MEMBER_KEY warning carrying its trace id")
+    void memberKeyTimeout(CapturedOutput output) throws Exception {
+        long memberGroup = group();
+        Actor user = actors.user("見本 ログ");
+        OffsetDateTime now = OffsetDateTime.parse("2026-10-08T00:00:00Z");
+
+        int offset = output.getOut().length();
+        HttpResponse<String> response;
+        try (CommittableWrite held = CommittableWrite.hold(
+                databaseUrl,
+                "INSERT INTO group_members (group_id, user_id, added_at) VALUES (?, ?, ?)",
+                memberGroup,
+                user.userId(),
+                now)) {
+            response = api.addMember(admin.token(), memberGroup, user.userId());
+        }
+
+        String logs = output.getOut().substring(offset) + output.getErr();
+        assertOneLockWarning(logs, response, "GROUP_MEMBER_KEY");
+        assertThat(logs)
+                .doesNotContain("Timeout trying to lock")
+                .doesNotContain("Unique index or primary key violation");
     }
 }

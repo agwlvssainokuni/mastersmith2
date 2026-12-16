@@ -24,6 +24,10 @@ import org.junit.jupiter.api.Test;
 /**
  * DSL の誤り1つ（{@link DslError}）の文字列化の単体テスト（Intent 261015-deps-ui-carryover の FR3.1）。利用者が書いた値（{@code path}
  * の中の名前と埋める値）が出ず、種類・位置・文言の鍵・埋める値の件数が出ることを確かめる。
+ *
+ * <p>2巡目 段3（テストの見直し）で、位置と埋める値の無い誤りの文字列（null と 0 をつなぐだけ）と、読み込みの結果
+ * {@code DslReadResult.Invalid}（{@code toString} を上書きしない record）の文字列の確かめを消した。どちらも Java の文字列の連結と record
+ * の既定の文字列化だけを見ていた。
  */
 class DslErrorTest {
 
@@ -45,31 +49,5 @@ class DslErrorTest {
                 .doesNotContain("MARKER_PATH", "MARKER_ARG_1", "MARKER_ARG_2");
         assertThat(error.path()).isEqualTo("schemas.MARKER_PATH");
         assertThat(error.messageArgs()).containsExactly("MARKER_ARG_1", "MARKER_ARG_2");
-    }
-
-    @Test
-    @DisplayName("toString of an error without a position or arguments prints null and zero")
-    void toStringWithoutPosition() {
-        DslError error = new DslError(DslErrorKind.SYNTAX, null, null, null, DslMessageKeys.DUPLICATE_KEY, List.of());
-
-        assertThat(error.toString())
-                .isEqualTo("DslError[kind=SYNTAX, line=null, column=null,"
-                        + " messageKey=dsl.key.duplicate, messageArgs=0 items]");
-    }
-
-    @Test
-    @DisplayName("the invalid read result prints the errors without their user-written values")
-    void invalidResultHidesUserValues() {
-        DslError error = new DslError(
-                DslErrorKind.SEMANTIC,
-                4,
-                5,
-                "menus.0.table",
-                DslMessageKeys.SEMANTIC_UNKNOWN_TABLE,
-                List.of("public.MARKER_TABLE"));
-
-        assertThat(DslReadResult.invalid(List.of(error)).toString())
-                .contains("DslError[kind=SEMANTIC, line=4, column=5")
-                .doesNotContain("MARKER_TABLE", "menus.0.table");
     }
 }

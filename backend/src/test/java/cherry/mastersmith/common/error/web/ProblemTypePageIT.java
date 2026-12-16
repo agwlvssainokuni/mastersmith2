@@ -34,6 +34,10 @@ import org.springframework.boot.test.web.server.LocalServerPort;
  * <p>段4（テストの見直し）で、同じ起動の構成で U2・U3 の問題の種類が日英で出ることを確かめていた2つのクラス（もとの
  * {@code AuthProblemTypesIT}・{@code AccessProblemTypesIT}。BR9.1・BR6.1、U1 の決まり 5.14）を、ここの表
  * {@link #featureProblemTypesArePublished} にまとめた。
+ *
+ * <p>2巡目 段3（テストの見直し）で、説明ページの応答に Content-Security-Policy が付くことの確かめ（{@code cspPresent}）を消した。CSP は
+ * Accept にかかわらずセキュリティの決まり（{@code SecurityConfig} の headers）がすべての応答に付け、同じ説明ページの応答の CSP の全体は
+ * {@code config.ExposureIT$SecurityHeaders} が確かめる。
  */
 @InternalDbSpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ProblemTypePageIT {
@@ -122,18 +126,6 @@ class ProblemTypePageIT {
         HttpResponse<String> unknown =
                 get("/api/problems/%3Cscript%3Ealert(1)%3C%2Fscript%3E", "Accept", BROWSER_ACCEPT);
         assertThat(unknown.body()).doesNotContain("<script");
-    }
-
-    @Test
-    @DisplayName("page responses carry the Content-Security-Policy header")
-    void cspPresent() {
-        assertThat(get("/api/problems/not-found", "Accept", BROWSER_ACCEPT)
-                        .headers()
-                        .firstValue("Content-Security-Policy"))
-                .hasValueSatisfying(
-                        csp -> assertThat(csp).contains("default-src 'self'").contains("script-src 'self'"));
-        assertThat(get("/api/problems/not-found").headers().firstValue("Content-Security-Policy"))
-                .isPresent();
     }
 
     @ParameterizedTest(name = "[{index}] {0}")

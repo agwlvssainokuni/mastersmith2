@@ -22,8 +22,7 @@
 //   状態は定義・検索・保存の答えを差し替えて作る。差し替えで作る状態は保存を起こさない（R-04）。
 // - 規則・要素は外さない（project.md の Forbidden）。記録には組と状態の名前と件数だけを残し、行の値・利用者の値を出さない。
 import { expect, test, type APIRequestContext, type Page, type Route } from '@playwright/test'
-import { runAxe, missingRequiredRules } from './support/axe'
-import { describeAxeNode } from './support/axeRuleChecks'
+import { inspectState } from './support/axe'
 import { REFERENCE_TABLES } from './support/businessDataDsl'
 import {
   DISPLAY_COMBOS,
@@ -32,12 +31,7 @@ import {
   type DisplayCombo,
 } from './support/displayCombos'
 import { routeLoginPreferences } from './support/loginPreferences'
-import {
-  describeContainment,
-  describeOverflow,
-  measureHorizontalOverflow,
-  measureViewportContainment,
-} from './support/overflow'
+import { describeContainment, measureViewportContainment } from './support/overflow'
 import {
   orderColumns,
   orderDefinition,
@@ -221,22 +215,12 @@ async function routeOverrides(page: Page, current: ReferenceRun): Promise<Overri
   return override
 }
 
-/** 1つの状態を検査し、注記に件数と規則の名前だけを残す */
-async function inspect(page: Page, combo: DisplayCombo, state: string): Promise<void> {
-  const summary = await runAxe(page)
-  const overflow = await measureHorizontalOverflow(page)
-  const violationRules = [...new Set(summary.violations.map((violation) => violation.id))]
-  test.info().annotations.push({
-    type: 'axe',
-    description: JSON.stringify({ combo: combo.name, state, violations: violationRules, overflow }),
-  })
-  const name = `${combo.name} ${state}`
-  expect(missingRequiredRules(summary), `${name}: 流れなかった規則`).toEqual([])
-  const targets = summary.violations.flatMap((violation) =>
-    violation.nodes.slice(0, 3).map((node) => describeAxeNode(violation.id, node.key)),
-  )
-  expect(violationRules, `${name}: 違反（${targets.join(' / ')}）`).toEqual([])
-  expect(overflow.overflows, describeOverflow(name, overflow)).toBe(false)
+/**
+ * 1つの状態を検査し、注記 axe に件数と規則の名前だけを残す（support/axe.ts の inspectState。違反の文に要素の鍵を添え、
+ * label-content-name-mismatch の確かめはしない）。
+ */
+function inspect(page: Page, combo: DisplayCombo, state: string): Promise<void> {
+  return inspectState(page, combo.name, state, { labelCategories: false, describeTargets: true })
 }
 
 /** 狭い幅の組では、開いたダイアログが表示の中に収まることを確かめる */

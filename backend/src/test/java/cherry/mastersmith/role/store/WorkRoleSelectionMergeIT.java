@@ -19,11 +19,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.common.testsupport.CommittableWrite;
 import cherry.mastersmith.common.testsupport.H2SessionWaits;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.repository.UserRepository;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -37,12 +36,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestReporter;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -52,7 +48,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 重なりなら更新やり直し」の手順に替わったため、新しい手順の期待を確かめる。別の接続を待ち合わせ（{@code INFORMATION_SCHEMA.SESSIONS}
  * の待ちの印）で確実に作り、実時刻の {@code sleep} は合否に使わない。上限切れの確かめだけ、H2 の待ちの上限（約 4 秒）を超えて持つ。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class WorkRoleSelectionMergeIT {
 
     private static final OffsetDateTime AT =
@@ -63,13 +59,8 @@ class WorkRoleSelectionMergeIT {
     /** 待ち合わせの上限（待ちに入るのを待つ。実アプリの待ちの上限（約 4 秒）より十分長い）。 */
     private static final Duration AWAIT = Duration.ofSeconds(30);
 
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
+    @Value("${spring.datasource.url}")
+    String databaseUrl;
 
     @Autowired
     RoleStore store;
@@ -129,13 +120,13 @@ class WorkRoleSelectionMergeIT {
 
         RoleStoreOutcome<Void> outcome;
         try (CommittableWrite earlier = CommittableWrite.hold(
-                TestDatabase.url(tempDir),
+                databaseUrl,
                 "INSERT INTO work_role_selections (user_id, role_id, updated_at) VALUES (?, ?, ?)",
                 userId,
                 earlierRole,
                 AT)) {
             Future<RoleStoreOutcome<Void>> later = executor.submit(() -> saveInTransaction(userId, laterRole));
-            H2SessionWaits.awaitAnyBlocked(TestDatabase.url(tempDir), AWAIT);
+            H2SessionWaits.awaitAnyBlocked(databaseUrl, AWAIT);
             earlier.commit();
             outcome = later.get(AWAIT.toSeconds(), TimeUnit.SECONDS);
         }
@@ -160,12 +151,9 @@ class WorkRoleSelectionMergeIT {
 
         RoleStoreOutcome<Void> outcome;
         try (CommittableWrite earlier = CommittableWrite.hold(
-                TestDatabase.url(tempDir),
-                "UPDATE work_role_selections SET role_id = ? WHERE user_id = ?",
-                earlierRole,
-                userId)) {
+                databaseUrl, "UPDATE work_role_selections SET role_id = ? WHERE user_id = ?", earlierRole, userId)) {
             Future<RoleStoreOutcome<Void>> later = executor.submit(() -> saveInTransaction(userId, laterRole));
-            H2SessionWaits.awaitAnyBlocked(TestDatabase.url(tempDir), AWAIT);
+            H2SessionWaits.awaitAnyBlocked(databaseUrl, AWAIT);
             earlier.commit();
             outcome = later.get(AWAIT.toSeconds(), TimeUnit.SECONDS);
         }
@@ -187,7 +175,7 @@ class WorkRoleSelectionMergeIT {
         RoleStoreOutcome<Void> busy;
         RoleStoreOutcome<Void> next;
         try (CommittableWrite earlier = CommittableWrite.hold(
-                TestDatabase.url(tempDir),
+                databaseUrl,
                 "INSERT INTO work_role_selections (user_id, role_id, updated_at) VALUES (?, ?, ?)",
                 userId,
                 heldRole,

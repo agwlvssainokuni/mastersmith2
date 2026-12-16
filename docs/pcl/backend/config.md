@@ -141,7 +141,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した（段3）: C08〜C11（`SecurityHeadersIT#noSessionCookie`）（残す側は C03・C02・C05・C01）。同じ道に同じ GET を送り、`assertSecurityHeaders` が Set-Cookie の無いことも確かめる（`noSessionCookie` は名前は「くり返しの要求」だが、道ごとに1回ずつしか送っていなかった）。
 - C05 の Cache-Control は `HealthEndpointIT#noStore`（common.md）と同じ組だった。段3で `noStore` を消した（C05 は同じ要求で no-store だけであることを見るため、`noStore` の `contains` を含む）。C01・C02・C03・C04・C06 の Cache-Control は `CacheControlFilterTest`（common.md）と同じ組を IT で見る（フィルターの登録の確かめの価値がある）。
-- C01 の CSP は `ProblemTypePageIT#cspPresent`（common.md の説明ページの表の C17・C18）と同じ道。ここは決まった値の全体を見るため、`cspPresent` は C01 に包まれる（`cspPresent` は消す候補。ただし HTML を求める Accept の場合は C01 に無い）。段3では残した（HTML を求める Accept の場合は C01 に無く、common.md の側の変換メモに [要確認] があり、説明ページの道は common.error.service の登録簿を通るため）。
+- C01 の CSP は `ProblemTypePageIT#cspPresent`（common.md の説明ページの表の C17・C18）と同じ道。ここは決まった値の全体を見るため、`cspPresent` は C01 に包まれる（`cspPresent` は消す候補。ただし HTML を求める Accept の場合は C01 に無い）。段3では残した（HTML を求める Accept の場合は C01 に無く、common.md の側の変換メモに [要確認] があり、説明ページの道は common.error.service の登録簿を通るため）。2巡目 段3で `cspPresent` を消した。CSP は `SecurityConfig` の headers が Accept と道によらずすべての応答に付け（説明ページの HTML と JSON は同じ要求の流れで、ヘッダーは登録簿ではなくセキュリティのフィルターが付ける）、HTML の応答の CSP は C03・C04（画面の入口と画面の道）が同じ全体を確かめる。`AppearanceApiIT#anonymousAnswerCarriesTheCommonHeaders`（appearance.md）も、ログインなしの `/api` の応答として C01・C02 に含まれるため消した。
 
 
 ### セキュリティの決まりの差し込み口（SecurityRuleContributor・ApiDefaultAccess）

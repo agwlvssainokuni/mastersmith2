@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
+import cherry.mastersmith.common.testsupport.ConnectionHoldRecorder;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.group.testsupport.GroupApi;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
@@ -45,9 +46,14 @@ import org.springframework.transaction.PlatformTransactionManager;
 /**
  * グループの管理の7つの口（契約 C6、BR1〜BR4・BR7・BR10、AC2.1.1〜AC2.1.4・AC2.1.7・AC2.1.8・AC2.1.13）の結合テスト。成功の応答の
  * 形、業務の拒否の code、入力の誤りの {@code fieldErrors}、Problem Details の形を確かめる。
+ *
+ * <p>2巡目 段3（テストの見直し）で、1つの要求が同時に持つ内部DB の接続の数（もとの {@code GroupConnectionUsageIT}。{@code
+ * scalability-design.md} 2.1・2.2、NFR2.7、計画の D-9）の成功・読み取り・同じ名前の拒否を、このクラスへ移した。見積もりは書き込み
+ * （成功・書き込みの前の拒否）が 2 本（操作と確定の後の監査）、読み取りが 1 本で、3 本以上は見積もりの誤りとする。同じ名前の拒否は、応答と
+ * 接続の数を同じテストで確かめる。接続を貸す部品の包み（{@link ConnectionHoldRecorder}）は数えるほかは何もせずに通す。
  */
 @AuthApiSpringBootTest
-@Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
+@Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class, ConnectionHoldRecorder.Config.class})
 class GroupAdminApiIT {
 
     @LocalServerPort
@@ -67,6 +73,9 @@ class GroupAdminApiIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    ConnectionHoldRecorder recorder;
 
     private GroupApi api;
 
@@ -203,7 +212,9 @@ class GroupAdminApiIT {
     }
 
     @Test
-    @DisplayName("names collide ignoring case, a case-only rename is accepted and the same name is no change")
+    @DisplayName(
+            "names collide ignoring case, a case-only rename is accepted and the same name is no change holding two"
+                    + " connections")
     void duplicatesAndNoChange() {
         String sales = GroupFixtures.uniqueName("Sales");
         long groupId = created(sales);
@@ -217,11 +228,34 @@ class GroupAdminApiIT {
         assertThat(api.rename(admin.token(), groupId, sales.toUpperCase(java.util.Locale.ROOT))
                         .statusCode())
                 .isEqualTo(204);
+        recorder.reset();
         assertCode(
                 api.rename(admin.token(), groupId, sales.toUpperCase(java.util.Locale.ROOT)), 409, "GROUP_NO_CHANGE");
+        assertThat(recorder.maxHeldByOneThread()).as("書き込みの前の拒否").isEqualTo(2);
         assertThat(api.create(admin.token(), "Ｓａｌｅｓ" + sales.substring(5)).statusCode())
                 .as("全角は別の名前")
                 .isEqualTo(201);
+    }
+
+    @Test
+    @DisplayName("successful writes hold at most two connections and reads hold one")
+    void connections() {
+        String name = GroupFixtures.uniqueName("接続");
+        Actor user = actors.user("見本 接続");
+
+        assertThat(recorder.held(() -> api.create(admin.token(), name), 201)).isEqualTo(2);
+        long groupId = created(GroupFixtures.uniqueName("接続 対象"));
+        assertThat(recorder.held(() -> api.rename(admin.token(), groupId, GroupFixtures.uniqueName("接続 改名")), 204))
+                .isEqualTo(2);
+        assertThat(recorder.held(() -> api.addMember(admin.token(), groupId, user.userId()), 204))
+                .isEqualTo(2);
+        assertThat(recorder.held(() -> api.list(admin.token(), ""), 200)).isEqualTo(1);
+        assertThat(recorder.held(() -> api.detail(admin.token(), groupId), 200)).isEqualTo(1);
+        assertThat(recorder.held(() -> api.detail(admin.token(), Long.MAX_VALUE), 404))
+                .isEqualTo(1);
+        assertThat(recorder.held(() -> api.removeMember(admin.token(), groupId, user.userId()), 204))
+                .isEqualTo(2);
+        assertThat(recorder.held(() -> api.delete(admin.token(), groupId), 204)).isEqualTo(2);
     }
 
     @Test

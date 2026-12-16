@@ -16,11 +16,10 @@
 //
 // 利用者の管理の画面のテストの補助（テストからだけ使う。画面からは読み込まない）。
 // 文言を登録した骨組みの Provider と、make-you-chic-ui の Toast・Modal の Provider の中に部品を描画する（招待の
-// testing/renderInvitation.tsx と同じ形）。ログイン状態の提供元（管理者・テーマと文字の大きさ・言語）を渡せ、
-// 骨組みの ShellLayout の中に描く選択（S6 と上の帯の確かめ）を持つ（計画 8節の D-6・D-7）。
+// testing/renderInvitation.tsx と同じ形）。ログイン状態の提供元を渡せ、骨組みの ShellLayout の中に描く選択（S6 と
+// 上の帯の確かめ）を持つ（計画 8節の D-6・D-7）。
 import type { RenderResult } from '@testing-library/react'
 import type { ReactElement } from 'react'
-import type { PartialDisplaySettings } from '../../../app/display-settings/displaySettingsTypes'
 import type { FeatureRegistration, LoginStateProvider } from '../../../app/registry/types'
 import { fakeProvider } from '../../../app/testing/renderWithProviders'
 import { userAdminMessages } from '../messages'
@@ -39,17 +38,15 @@ export interface RenderUserAdminOptions {
   languages?: readonly string[]
   /** 部品を骨組みの ShellLayout の中に描く（S6 と上の帯の確かめ） */
   withShell?: boolean
-  /** ログイン状態の提供元（既定はログインしていない状態。preferences を渡すと管理者の提供元を作る） */
+  /** ログイン状態の提供元（既定はログインしていない状態） */
   provider?: LoginStateProvider
-  /** 管理者の提供元を作るときの利用者の表示の設定（テーマと文字の大きさ・言語） */
-  preferences?: PartialDisplaySettings
   /** 登録（S6 の見出しを確かめるときは本物の登録を渡す。既定は文言だけの登録） */
   registrations?: readonly FeatureRegistration[]
 }
 
 /** 管理者のログイン状態の提供元（氏名は自分の行の見本と同じ） */
-export function adminProvider(preferences?: PartialDisplaySettings): LoginStateProvider {
-  return fakeProvider({ loggedIn: true, admin: true, displayName: '管理 一郎', preferences })
+export function adminProvider(): LoginStateProvider {
+  return fakeProvider({ loggedIn: true, admin: true, displayName: '管理 一郎' })
 }
 
 /** 部品を描画する。 */
@@ -60,11 +57,9 @@ export function renderUserAdmin(
   const {
     languages = ['ja-JP'],
     withShell = false,
-    preferences,
+    provider,
     registrations = [userAdminMessagesRegistration],
   } = options
-  const provider =
-    options.provider ?? (preferences !== undefined ? adminProvider(preferences) : undefined)
   return renderFeature(ui, {
     route: USER_ADMIN_PATH,
     registrations,

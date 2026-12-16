@@ -54,6 +54,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p>制約の名前（store の区分が読み替え先を決めるのに使う）、検査の制約、列の長さ、索引の名前、エンティティの読み書き（JPQL の
  * エンティティ名 {@code Role}・{@code PermissionSetting}・{@code UserRoleAssignment}・{@code GroupRoleAssignment}・
  * {@code WorkRoleSelection} が予約語に当たらないこと）、{@code users.admin_flag} が残ることを確かめる。
+ *
+ * <p>2巡目 段3（テストの見直し）で、移行の履歴（Flyway の履歴の行）だけを見る確かめ（V11・V12 が当たったこと）を消した。どの結合テストも
+ * 起動の時点で Flyway の移行と Hibernate の {@code validate} を通るため、移行が当たらなければ起動が止まる。表・列・制約・索引の確かめは残す。
  */
 @InternalDbSpringBootTest
 class RoleSchemaIT {
@@ -96,15 +99,6 @@ class RoleSchemaIT {
                 main,
                 create,
                 OffsetDateTime.ofInstant(NOW, ZoneOffset.UTC));
-    }
-
-    @Test
-    @DisplayName("V11 is applied at startup")
-    void migrationApplied() {
-        List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT \"version\", \"success\" FROM \"flyway_schema_history\" WHERE \"version\" = '11'");
-
-        assertThat(rows).containsExactly(Map.of("version", "11", "success", true));
     }
 
     @Test
@@ -254,11 +248,8 @@ class RoleSchemaIT {
     }
 
     @Test
-    @DisplayName(
-            "V12 is applied at startup, creates the named keys, foreign keys and indexes and keeps users.admin_flag")
+    @DisplayName("V12 creates the named keys, foreign keys and indexes and keeps users.admin_flag")
     void assignmentTablesApplied() {
-        List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT \"version\", \"success\" FROM \"flyway_schema_history\" WHERE \"version\" = '12'");
         List<String> constraints = jdbc.queryForList(
                 "SELECT CONSTRAINT_NAME FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = 'PUBLIC'"
                         + " AND TABLE_NAME IN ('USER_ROLE_ASSIGNMENTS', 'GROUP_ROLE_ASSIGNMENTS', 'WORK_ROLE_SELECTIONS')"
@@ -273,7 +264,6 @@ class RoleSchemaIT {
                 "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'PUBLIC' AND TABLE_NAME = 'USERS'",
                 String.class);
 
-        assertThat(rows).containsExactly(Map.of("version", "12", "success", true));
         assertThat(constraints)
                 .containsExactly(
                         "FK_GROUP_ROLE_ASSIGNMENTS_GROUP",

@@ -31,9 +31,9 @@
 4. 完了の失敗の振り分け（`completeFailureKind`）（10 列）
 5. フォームの誤りを集める（`checkRegistrationForm`）（9 列）
 6. 登録の完了の API（`registrationApi`）（12 列）
-7. 確かめ中・読み込めないの表示（`RegistrationStatus`）（6 列）
-8. 使えないリンクの表示（`RegistrationUnavailable`）（5 列）
-9. ログイン中の案内（`RegistrationLoggedInNotice`）（5 列）
+7. 確かめ中・読み込めないの表示（`RegistrationStatus`）（4 列）
+8. 使えないリンクの表示（`RegistrationUnavailable`）（4 列）
+9. ログイン中の案内（`RegistrationLoggedInNotice`）（4 列）
 10. 登録の完了のフォーム（`RegistrationForm`）（13 列）
 11. 登録の完了の画面（`RegistrationPage`）（開く・トークン・確かめ・ログイン中）（14 列）
 12. 登録の完了の画面（`RegistrationPage`）（選択・入力の検査・送信）（13 列）
@@ -41,11 +41,12 @@
 
 ## 重複候補の要約
 
-- 全体で 13 枚の表・124 列（重複を消す前は 127 列）。重複が疑われる列の組は 16 組（うち同じ層で消す候補は 3 組、ほかはまとめる候補）。段3で、消す候補の3組（`verifyFailureKind` の C10・C11、`completeFailureKind` の C10）をすべて消した。
+- 全体で 13 枚の表・120 列（重複を消す前は 127 列。2巡目 段3 で 4 列を外した）。重複が疑われる列の組は 16 組（うち同じ層で消す候補は 3 組、ほかはまとめる候補）。段3で、消す候補の3組（`verifyFailureKind` の C10・C11、`completeFailureKind` の C10）をすべて消した。
 - 段4（重複をまとめる）の結果（まとめた・残したの理由は各表の変換メモに書いた）:
   - まとめた: テストの条件のまとめは無し。テストのファイルの中の補助の写しを、既にある共通の補助に置き換えた（`failureKind.test.ts` の `response` → `src/shared/testing/apiResponses.ts` の `apiError`、`registrationApi.test.ts` の準備 → `src/shared/testing/fakeFetch.ts` の `installApiFetchMock`。列とケースの数は変えない）。
   - 残した（まとめない）: 各表の変換メモの 17 か所。多くは、別の層（部品・純粋な関数・API の包みと画面）の表との重なり、性質ベースの例の列、列を消す・代表に絞る案（段4で消すもの（依頼で個別に挙げたもの）ではない）。
   - 辞書を引くだけの英語の確かめと、axe を別の it で何度も呼ぶものは、同じファイルの中に並んでいなかった（どのファイルも1件か、1つの it の中）。
+- 2巡目 段3（重なったテストを消す・まとめる）の結果: 消した 4 列。部品ごとの英語の辞書を引くだけの列（`RegistrationStatus` の C04・C05、`RegistrationUnavailable` の C04、`RegistrationLoggedInNotice` の C04）。ja と en の鍵の組は表 1 の C04 が確かめ、画面ごとの英語の確かめ（`RegistrationPage` の表 12 の英語の画面と Accept-Language・`<html lang>`）は残した。理由は各表の変換メモに書いた。
 - 目立つもの:
   - `failureKind#does not change the result by the detail, title or type of the problem` の最初の確かめ（404 `REGISTRATION_LINK_INVALID` に detail あり → unavailable）は、`sends 404 REGISTRATION_LINK_INVALID to unavailable` と結果が同じ。detail を変えても結果が変わらないことが狙いのため、detail の違う2件を並べる最後の確かめ（completeFailureKind の C11）だけで足りる。同じ層・ほぼ同じ組で、消す候補。→ 消した（同じ it の目印を足した3つの確かめ）。
   - `registrationApi#sends the token only in the body of the verify request, without an access token` と `RegistrationPage#sends the token only in the body and removes the fragment ...` は、どちらも「トークンは本文だけ、パスに出さない」を確かめる。画面の側はフラグメントを消す置き換えも見るため残し、API の側は Authorization・Accept-Language の付け方の根拠として残す。まとめる候補（本文とパスの確かめを片方に寄せる）。 → 残した（まとめない）: 別の層（部品・純粋な関数・API の包みと画面）の表との重なりで、同じファイルの同じ形のテストではない。
@@ -285,30 +286,27 @@
 ### 確かめ中・読み込めないの表示（`RegistrationStatus`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[種類]** |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 確かめ中（verifying） | ◯ |  |  | ◯ |  | ◯ |
-| IN | IN-1.2 | └ 読み込めない（loadFailed） |  | ◯ | ◯ |  | ◯ | ◯ |
-| IN | IN-2 | **[画面の言語]** |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 日本語 | ◯ | ◯ | ◯ |  |  | ◯ |
-| IN | IN-2.2 | └ 英語 |  |  |  | ◯ | ◯ |  |
-| IN | IN-3 | **[操作]** |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 再読み込みのボタンを押す |  |  | ◯ |  |  |  |
-| OU | OU-1 | **[表示]** |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 確かめ中の文言を status で出し、alert とボタンを出さない | ◯ |  |  |  |  |  |
-| OU | OU-1.2 | └ 読み込めないの文言を alert で出し、再読み込みのボタンを出す |  | ◯ |  |  |  |  |
-| OU | OU-1.3 | └ 英語の文言で出す（status・alert・ボタン） |  |  |  | ◯ | ◯ |  |
-| OU | OU-2 | **[操作の受け渡し]** |  |  |  |  |  |  |
-| OU | OU-2.1 | └ onReload を1回呼ぶ |  |  | ◯ |  |  |  |
-| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |  |
-| OU | OU-3.1 | └ axe の違反なし |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C06 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[種類]** |  |  |  |  |
+| IN | IN-1.1 | └ 確かめ中（verifying） | ◯ |  |  | ◯ |
+| IN | IN-1.2 | └ 読み込めない（loadFailed） |  | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[画面の言語]** |  |  |  |  |
+| IN | IN-2.1 | └ 日本語 | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-3 | **[操作]** |  |  |  |  |
+| IN | IN-3.1 | └ 再読み込みのボタンを押す |  |  | ◯ |  |
+| OU | OU-1 | **[表示]** |  |  |  |  |
+| OU | OU-1.1 | └ 確かめ中の文言を status で出し、alert とボタンを出さない | ◯ |  |  |  |
+| OU | OU-1.2 | └ 読み込めないの文言を alert で出し、再読み込みのボタンを出す |  | ◯ |  |  |
+| OU | OU-2 | **[操作の受け渡し]** |  |  |  |  |
+| OU | OU-2.1 | └ onReload を1回呼ぶ |  |  | ◯ |  |
+| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |
+| OU | OU-3.1 | └ axe の違反なし |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `RegistrationStatus#shows the checking text as a status while verifying` [UI]
 - C02: `RegistrationStatus#shows the load failure as an alert with the reload button` [UI]
 - C03: `RegistrationStatus#calls onReload when the reload button is pressed` [UI]
-- C04・C05: `RegistrationStatus#shows the texts in English for an English screen` [UI]（2つの種類を列に分けた）
 - C06: `RegistrationStatus#has no accessibility violations in both kinds` [UI]（2つの種類を続けて見るため1列にした）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
@@ -316,72 +314,69 @@
 - C02・C03 は `RegistrationPage#shows the load failure for %s and verifies again with the same token`（表 11 の C08〜C10）とも重なる。画面の側は同じトークンで確かめ直すことを足して見る。
 - C04 は `RegistrationPage#shows the checking status in the screen language before the invitation is known`（表 11 の C02）と重なる（英語の確かめ中の文言）。画面の側は招待の言語に切り替わる流れを見るため、まとめる候補。 → 残した（まとめない）: 別の層（部品・純粋な関数・API の包みと画面）の表との重なりで、同じファイルの同じ形のテストではない。
 - C06 はアクセシビリティの確かめ（部品ごとに1件の決まり）のため、残す。
+- 消した（2巡目 段3）: C04・C05（英語の画面の確かめ中・読み込めないの文言とボタン）は、`registration feature#has every message in Japanese and in English, not empty, with keys starting with registration.`（表 1 の C04。ja と en の鍵の組の一致・空でないこと）に含まれる。部品は `registration.verifying`・`registration.loadFailed`・`registration.reload` の鍵を引くだけで、言語で書式や振る舞いを変えない。英語の確かめ中の文言は、画面の側の表 11 の C02 も確かめる。
 
 ### 使えないリンクの表示（`RegistrationUnavailable`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[画面の言語]** |  |  |  |  |  |
-| IN | IN-1.1 | └ 日本語 | ◯ | ◯ | ◯ |  | ◯ |
-| IN | IN-1.2 | └ 英語 |  |  |  | ◯ |  |
-| IN | IN-2 | **[操作]** |  |  |  |  |  |
-| IN | IN-2.1 | └ ログインの画面へのリンクを押す |  | ◯ |  |  |  |
-| OU | OU-1 | **[表示]** |  |  |  |  |  |
-| OU | OU-1.1 | └ 理由によらない同じ警告を alert で出し、フォームを出さない | ◯ |  |  |  |  |
-| OU | OU-1.2 | └ ログインの画面への画面の中のリンク（`/login`）で、ボタンを出さない |  | ◯ |  |  |  |
-| OU | OU-1.3 | └ 英語の警告とリンクの文言 |  |  |  | ◯ |  |
-| OU | OU-2 | **[移動]** |  |  |  |  |  |
-| OU | OU-2.1 | └ リンクを押すと `/login` へ移る |  | ◯ |  |  |  |
-| OU | OU-3 | **[漏えい]** |  |  |  |  |  |
-| OU | OU-3.1 | └ 表示にトークン・メールアドレス（`@`）・有効期限の長さを含まない |  |  | ◯ |  |  |
-| OU | OU-4 | **[アクセシビリティ]** |  |  |  |  |  |
-| OU | OU-4.1 | └ axe の違反なし |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[画面の言語]** |  |  |  |  |
+| IN | IN-1.1 | └ 日本語 | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[操作]** |  |  |  |  |
+| IN | IN-2.1 | └ ログインの画面へのリンクを押す |  | ◯ |  |  |
+| OU | OU-1 | **[表示]** |  |  |  |  |
+| OU | OU-1.1 | └ 理由によらない同じ警告を alert で出し、フォームを出さない | ◯ |  |  |  |
+| OU | OU-1.2 | └ ログインの画面への画面の中のリンク（`/login`）で、ボタンを出さない |  | ◯ |  |  |
+| OU | OU-2 | **[移動]** |  |  |  |  |
+| OU | OU-2.1 | └ リンクを押すと `/login` へ移る |  | ◯ |  |  |
+| OU | OU-3 | **[漏えい]** |  |  |  |  |
+| OU | OU-3.1 | └ 表示にトークン・メールアドレス（`@`）・有効期限の長さを含まない |  |  | ◯ |  |
+| OU | OU-4 | **[アクセシビリティ]** |  |  |  |  |
+| OU | OU-4.1 | └ axe の違反なし |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `RegistrationUnavailable#shows the same warning for every reason as an alert` [UI]
 - C02: `RegistrationUnavailable#links to the login page with an in-app link, not a button` [UI]
 - C03: `RegistrationUnavailable#does not show the token, an email address or the length of validity` [UI]
-- C04: `RegistrationUnavailable#shows the texts in English for an English screen` [UI]
 - C05: `RegistrationUnavailable#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 の「理由によらず同じ」は、部品が理由を受け取らないため部品の側では言い切れず、`RegistrationPage#shows the same unavailable display for 404 whatever the detail says`（表 11 の C07）が detail の違う2件を比べて裏付ける。C01 と表 11 の C07 は表示の存在とフォームを出さないことで重なる。まとめる候補。 → 残した（まとめない）: 別の層（部品・純粋な関数・API の包みと画面）の表との重なりで、同じファイルの同じ形のテストではない。
 - C02 のリンクの `href` は、表 11 の C07 でも確かめる。
+- 消した（2巡目 段3）: C04（英語の警告とリンクの文言）は、`registration feature#has every message in Japanese and in English, not empty, with keys starting with registration.`（表 1 の C04。ja と en の鍵の組の一致・空でないこと・有効期限の長さと HTML の印を含まないこと）に含まれる。部品は `registration.unavailable`・`registration.toLogin` の鍵を引くだけで、言語で書式や振る舞いを変えない。
 
 ### ログイン中の案内（`RegistrationLoggedInNotice`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[状態]** |  |  |  |  |  |
-| IN | IN-1.1 | └ ログアウト中でない | ◯ | ◯ |  | ◯ | ◯ |
-| IN | IN-1.2 | └ ログアウト中 |  |  | ◯ |  |  |
-| IN | IN-2 | **[画面の言語]** |  |  |  |  |  |
-| IN | IN-2.1 | └ 日本語 | ◯ | ◯ | ◯ |  | ◯ |
-| IN | IN-2.2 | └ 英語 |  |  |  | ◯ |  |
-| IN | IN-3 | **[操作]** |  |  |  |  |  |
-| IN | IN-3.1 | └ 「ログアウトして続ける」と「ホームへ戻る」を押す |  | ◯ |  |  |  |
-| IN | IN-3.2 | └ ログアウト中のボタンをクリックと Enter で押す |  |  | ◯ |  |  |
-| OU | OU-1 | **[表示]** |  |  |  |  |  |
-| OU | OU-1.1 | └ 案内を status で出し、alert を出さない | ◯ |  |  |  |  |
-| OU | OU-1.2 | └ 英語の案内と2つのボタンの文言 |  |  |  | ◯ |  |
-| OU | OU-2 | **[操作の受け渡し]** |  |  |  |  |  |
-| OU | OU-2.1 | └ onLogout と onHome をそれぞれ1回呼ぶ |  | ◯ |  |  |  |
-| OU | OU-2.2 | └ ログアウト中のボタンは `aria-disabled`・`aria-busy` で、disabled ではない |  |  | ◯ |  |  |
-| OU | OU-2.3 | └ 押しても onLogout を呼ばず、フォーカスが残る |  |  | ◯ |  |  |
-| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |
-| OU | OU-3.1 | └ axe の違反なし |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[状態]** |  |  |  |  |
+| IN | IN-1.1 | └ ログアウト中でない | ◯ | ◯ |  | ◯ |
+| IN | IN-1.2 | └ ログアウト中 |  |  | ◯ |  |
+| IN | IN-2 | **[画面の言語]** |  |  |  |  |
+| IN | IN-2.1 | └ 日本語 | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-3 | **[操作]** |  |  |  |  |
+| IN | IN-3.1 | └ 「ログアウトして続ける」と「ホームへ戻る」を押す |  | ◯ |  |  |
+| IN | IN-3.2 | └ ログアウト中のボタンをクリックと Enter で押す |  |  | ◯ |  |
+| OU | OU-1 | **[表示]** |  |  |  |  |
+| OU | OU-1.1 | └ 案内を status で出し、alert を出さない | ◯ |  |  |  |
+| OU | OU-2 | **[操作の受け渡し]** |  |  |  |  |
+| OU | OU-2.1 | └ onLogout と onHome をそれぞれ1回呼ぶ |  | ◯ |  |  |
+| OU | OU-2.2 | └ ログアウト中のボタンは `aria-disabled`・`aria-busy` で、disabled ではない |  |  | ◯ |  |
+| OU | OU-2.3 | └ 押しても onLogout を呼ばず、フォーカスが残る |  |  | ◯ |  |
+| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |
+| OU | OU-3.1 | └ axe の違反なし |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `RegistrationLoggedInNotice#shows the notice as an information status, not as an alert` [UI]
 - C02: `RegistrationLoggedInNotice#passes the two buttons up` [UI]
 - C03: `RegistrationLoggedInNotice#makes the logout button busy while logging out, keeps focus and ignores presses` [UI]
-- C04: `RegistrationLoggedInNotice#shows the texts in English for an English screen` [UI]
 - C05: `RegistrationLoggedInNotice#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし（同じ層の中では）。C02 の2つのボタンは、画面の側の表 11 の C12（ログアウトして続ける）・C14（ホームへ戻る）でも押す。画面の側は API の呼び出しの数と移動を見るため、価値は別。
+- 消した（2巡目 段3）: C04（英語の案内と2つのボタンの文言）は、`registration feature#has every message in Japanese and in English, not empty, with keys starting with registration.`（表 1 の C04。ja と en の鍵の組の一致・空でないこと）に含まれる。部品は `registration.loggedIn.*` の鍵を引くだけで、言語で書式や振る舞いを変えない。
 
 ### 登録の完了のフォーム（`RegistrationForm`）
 

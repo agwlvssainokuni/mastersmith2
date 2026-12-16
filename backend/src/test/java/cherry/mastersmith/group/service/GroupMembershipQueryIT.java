@@ -19,23 +19,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import cherry.mastersmith.common.request.domain.RequestOrigin;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.RowLockHolder;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.user.repository.UserRepository;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -43,20 +39,15 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p>行の排他の上限切れは、別の接続でグループの行を持ち続けて H2 の上限（3 秒）で切らせる。合否は経過の時間ではなく結果の型で決める。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class GroupMembershipQueryIT {
 
     private static final Instant T0 = Instant.parse("2026-10-08T12:00:00Z");
 
     private static final RequestOrigin ORIGIN = new RequestOrigin("192.0.2.100", null, null);
 
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
+    @Value("${spring.datasource.url}")
+    String databaseUrl;
 
     @Autowired
     GroupMembershipQuery query;
@@ -149,8 +140,8 @@ class GroupMembershipQueryIT {
         long groupId = fixtures.group(GroupFixtures.uniqueName("排他 待ち"));
 
         GroupRowLock result;
-        try (RowLockHolder held = RowLockHolder.hold(
-                TestDatabase.url(tempDir), "SELECT group_id FROM groups WHERE group_id = ? FOR UPDATE", groupId)) {
+        try (RowLockHolder held =
+                RowLockHolder.hold(databaseUrl, "SELECT group_id FROM groups WHERE group_id = ? FOR UPDATE", groupId)) {
             assertThat(held.lockedRows()).isEqualTo(1);
             result = tx.execute(status -> {
                 GroupRowLock lock = query.lockForAssignment(groupId);

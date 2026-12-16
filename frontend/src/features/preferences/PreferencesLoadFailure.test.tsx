@@ -64,14 +64,6 @@ describe('PreferencesLoadFailure', () => {
     expect(retry).toHaveFocus()
   })
 
-  it('uses English messages on an English screen', async () => {
-    renderPreferencesPart(<PreferencesLoadFailure onRetry={() => {}} />, ['en-US'])
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'The preferences could not be loaded.',
-    )
-    expect(screen.getByRole('button', { name: 'Load again' })).toBeInTheDocument()
-  })
-
   it('has no accessibility violations', async () => {
     const { container } = renderPreferencesPart(<PreferencesLoadFailure onRetry={() => {}} />)
     await screen.findByRole('alert')

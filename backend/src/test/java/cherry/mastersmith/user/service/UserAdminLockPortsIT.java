@@ -17,8 +17,8 @@ package cherry.mastersmith.user.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.RowLockHolder;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.domain.FontSize;
 import cherry.mastersmith.user.domain.Language;
 import cherry.mastersmith.user.domain.Preferences;
@@ -26,36 +26,27 @@ import cherry.mastersmith.user.domain.Theme;
 import cherry.mastersmith.user.domain.User;
 import cherry.mastersmith.user.domain.UserAdminSummary;
 import cherry.mastersmith.user.repository.UserRepository;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * UserAccount の排他の口が Busy を返したとき、呼び出し元が巻き戻しの印を付ければ、上限切れの前に同じトランザクションで書いたものが残らず、
  * 例外も出ないことの結合テスト（Intent 260930-user-admin の U3、{@code reliability-design.md} 5.3 の3行目、確かめ 4 の 4-1・4-3 の形）。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class UserAdminLockPortsIT {
 
     private static final String HOLD_USER = "SELECT user_id FROM users WHERE user_id = ? FOR UPDATE";
 
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
+    @Value("${spring.datasource.url}")
+    String databaseUrl;
 
     @Autowired
     UserAccountService service;
@@ -90,7 +81,7 @@ class UserAdminLockPortsIT {
         long written = save("書く前");
         long target = save("対象");
         AtomicReference<Object> lock = new AtomicReference<>();
-        try (RowLockHolder holder = RowLockHolder.hold(TestDatabase.url(tempDir), HOLD_USER, target)) {
+        try (RowLockHolder holder = RowLockHolder.hold(databaseUrl, HOLD_USER, target)) {
             tx.executeWithoutResult(status -> {
                 service.updateProfile(written, new ProfileCommand("書いた後", "en"));
                 AdminRowsLock result = service.lockAdminRowsInIdOrder(target);
@@ -111,7 +102,7 @@ class UserAdminLockPortsIT {
         long written = save("書く前");
         long target = save("対象");
         AtomicReference<Object> lock = new AtomicReference<>();
-        try (RowLockHolder holder = RowLockHolder.hold(TestDatabase.url(tempDir), HOLD_USER, target)) {
+        try (RowLockHolder holder = RowLockHolder.hold(databaseUrl, HOLD_USER, target)) {
             tx.executeWithoutResult(status -> {
                 service.updateProfile(written, new ProfileCommand("書いた後", "en"));
                 UserRowLock result = service.lockUserRow(target);

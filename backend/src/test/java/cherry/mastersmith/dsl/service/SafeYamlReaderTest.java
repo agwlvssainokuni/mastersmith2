@@ -21,27 +21,22 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import cherry.mastersmith.dsl.domain.DslFormat;
 import cherry.mastersmith.dsl.parse.SafeYamlParser;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-import java.util.Collections;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * 上限つきの安全な YAML の読み込みの口の単体テスト（U2 の機能設計の BR6.1〜BR6.5、NFR1.5・NFR1.11、NFR 設計の 4.1・4.2・R-05、
  * AC3.1.7・AC3.1.13 の土台）。部品はモックにせず、本物の部品に小さな上限の値を渡して境界を作る。
+ *
+ * <p>2巡目 段3（テストの見直し）で、部品（{@code SafeYamlParserTest}）と同じ入力を口を通して確かめ直していたものを外した。DSL の上限での
+ * 別名の展開の爆発（{@code #aliasExplosionStopsQuickly}）と、自分を含む別名（{@code #recursiveAliasIsRejected}）は部品の側に残り、口が
+ * 別名の上限の拒否を {@code TOO_MANY_ALIASES} に写すことは {@link #aliasLimitBoundary()} などが確かめる。タグは、部品の
+ * {@code #tagsAreRejected} と同じ2つの値を外して1つにした（タグを拒むことの確かめは部品の側に6つの値で残る）。YAML として正しくない文は、
+ * 同じ入力を {@link #rejectionHasNoComponentText()} が確かめるため、UTF-8 でないバイト列の確かめだけを残した。
  */
 class SafeYamlReaderTest {
 
     private static final String MARKER = "LEAK_MARKER_7f3a";
-
-    private static final SafeYamlLimits DSL_LIMITS = new SafeYamlLimits(
-            DslFormat.MAX_BYTES,
-            DslFormat.MAX_DEPTH,
-            DslFormat.MAX_COLLECTION_ALIASES,
-            DslFormat.MAX_EXPANDED_NODES,
-            DslFormat.MAX_LINE_LENGTH);
 
     private final SafeYamlReader reader = new DefaultSafeYamlReader(new SafeYamlParser());
 
@@ -80,21 +75,6 @@ class SafeYamlReaderTest {
         StringBuilder yaml = new StringBuilder("base: &b [1]\nuses:\n");
         for (int i = 0; i < count; i++) {
             yaml.append("  - *b\n");
-        }
-        return yaml.toString();
-    }
-
-    /** 別名の展開が爆発する YAML（9 段 × 9 個。約 3.9 億の節に展開する形、NFR 設計の試し T2）。 */
-    private static String aliasExplosion() {
-        StringBuilder yaml = new StringBuilder("l0: &l0 [a, a, a, a, a, a, a, a, a]\n");
-        for (int level = 1; level <= 8; level++) {
-            yaml.append("l")
-                    .append(level)
-                    .append(": &l")
-                    .append(level)
-                    .append(" [")
-                    .append(String.join(", ", Collections.nCopies(9, "*l" + (level - 1))))
-                    .append("]\n");
         }
         return yaml.toString();
     }
@@ -200,28 +180,10 @@ class SafeYamlReaderTest {
     }
 
     @Test
-    @DisplayName("an exploding alias expansion is rejected within 5 seconds with the DSL limits")
-    void aliasExplosionWithDslLimits() {
-        long start = System.nanoTime();
-        SafeYamlResult.Rejected error = rejected(aliasExplosion(), DSL_LIMITS);
-        Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
-
-        assertThat(error.kind()).isEqualTo(SafeYamlRejectionKind.TOO_MANY_ALIASES);
-        assertThat(elapsed).isLessThan(Duration.ofSeconds(5));
-    }
-
-    @Test
-    @DisplayName("an alias that contains itself is rejected as TOO_MANY_ALIASES")
-    void recursiveAlias() {
-        assertThat(rejected("a: &a\n  - *a\n", limits(1024, 10, 10, 100)).kind())
-                .isEqualTo(SafeYamlRejectionKind.TOO_MANY_ALIASES);
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"x: !!str value\n", "x: !custom value\n", "x: !!java.net.URL [\"http://127.0.0.1/\"]\n"})
     @DisplayName("a tag is rejected as TAG_NOT_ALLOWED at its position")
-    void tagIsRejected(String yaml) {
-        SafeYamlResult.Rejected error = rejected(yaml, limits(1024, 10, 10, 100));
+    void tagIsRejected() {
+        SafeYamlResult.Rejected error =
+                rejected("x: !!java.net.URL [\"http://127.0.0.1/\"]\n", limits(1024, 10, 10, 100));
 
         assertThat(error.kind()).isEqualTo(SafeYamlRejectionKind.TAG_NOT_ALLOWED);
         assertThat(error.line()).isEqualTo(1);
@@ -240,12 +202,8 @@ class SafeYamlReaderTest {
     }
 
     @Test
-    @DisplayName("text that is not valid YAML or not UTF-8 is rejected as SYNTAX")
-    void syntaxErrors() {
-        SafeYamlResult.Rejected malformed = rejected("a: [1, 2\n", limits(1024, 10, 10, 100));
-        assertThat(malformed.kind()).isEqualTo(SafeYamlRejectionKind.SYNTAX);
-        assertThat(malformed.line()).isNotNull();
-
+    @DisplayName("bytes that are not UTF-8 are rejected as SYNTAX")
+    void invalidEncodingIsSyntax() {
         SafeYamlResult encoding =
                 reader.read(new byte[] {'a', ':', ' ', (byte) 0xC3, (byte) 0x28}, limits(1024, 10, 10, 100));
         assertThat(encoding).isInstanceOf(SafeYamlResult.Rejected.class);

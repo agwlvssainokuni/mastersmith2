@@ -41,6 +41,10 @@ import org.springframework.boot.test.web.server.LocalServerPort;
  * <p>{@code application.yaml} の {@code management.metrics.distribution.slo} が、実際の要求と送信で記録された Timer に当たり、
  * 決めた境界だけのバケットが付くこと（既定のバケットが出ていないこと）を、Spring の文脈の {@link MeterRegistry} で確かめる。
  * 指標の窓口の公開の範囲（health だけ）は {@code cherry.mastersmith.config.ExposureIT} で確かめる。
+ *
+ * <p>2巡目 段3（テストの見直し）で、ログインの API の Timer の境界だけを確かめていた {@code httpServerRequestsBuckets} を消した。
+ * 同じ誤ったログインを送る {@link #noDefaultHistogram()} が、すべての {@code http.server.requests} の Timer の境界を確かめる。そこに、
+ * 応答が 401 であることと、ログインの道の Timer が記録されていることの確かめを足した。
  */
 @InternalDbSpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -63,25 +67,6 @@ class HistogramBucketsIT {
     MailSender mailSender;
 
     @Test
-    @DisplayName("http.server.requests of the login API has exactly the six configured buckets")
-    void httpServerRequestsBuckets() {
-        // 存在しない利用者で誤ったログインを送る（監査とロックの状態はこのテストの内部DB にだけ残る）。
-        int status = new AuthApi(port)
-                .login("histogram-" + System.nanoTime() + "@example.test", "誤ったパスワード-0000")
-                .statusCode();
-        assertThat(status).isEqualTo(401);
-
-        Timer timer = meterRegistry
-                .find("http.server.requests")
-                .tag("uri", "/api/auth/login")
-                .timer();
-
-        assertThat(timer).as("the login request is recorded").isNotNull();
-        assertThat(timer.count()).isPositive();
-        assertThat(boundariesInMillis(timer)).containsExactly(HTTP_BOUNDARIES_MS);
-    }
-
-    @Test
     @DisplayName("mastersmith.mail.send has exactly the seven configured buckets up to 10 seconds")
     void mailSendBuckets() {
         // テストの既定では SMTP の接続先が無いため、送らずに NOT_CONFIGURED で終わる（観測は記録される）。
@@ -95,13 +80,23 @@ class HistogramBucketsIT {
     }
 
     @Test
-    @DisplayName("no other timer of http.server.requests carries the default percentile histogram")
+    @DisplayName("every timer of http.server.requests, including the login API, has exactly the six configured buckets")
     void noDefaultHistogram() {
-        new AuthApi(port).login("histogram-other@example.test", "誤ったパスワード-0000");
+        // 存在しない利用者で誤ったログインを送る（監査とロックの状態はこのテストの内部DB にだけ残る）。
+        int status = new AuthApi(port)
+                .login("histogram-other@example.test", "誤ったパスワード-0000")
+                .statusCode();
+        assertThat(status).isEqualTo(401);
 
         List<Timer> timers =
                 List.copyOf(meterRegistry.find("http.server.requests").timers());
+        Timer login = meterRegistry
+                .find("http.server.requests")
+                .tag("uri", "/api/auth/login")
+                .timer();
 
+        assertThat(login).as("the login request is recorded").isNotNull();
+        assertThat(login.count()).isPositive();
         assertThat(timers).isNotEmpty();
         assertThat(timers)
                 .allSatisfy(timer -> assertThat(boundariesInMillis(timer)).containsExactly(HTTP_BOUNDARIES_MS));

@@ -70,13 +70,13 @@
 23. 招待と登録の監査（InvitationAuditIT・InvitationAuditWriteFailureIT）（9 列）
 24. 招待と登録の秘密の漏れ（InvitationSecretLeakIT.Flow#noSecretLeaks）（1 列）
 25. 招待の行の排他の読み取り（InvitationLockQueriesImpl と上限切れ）（11 列）
-26. 招待の DB アクセスと表（InvitationRepositoryIT#reads・InvitationSchemaIT）（5 列）
+26. 招待の DB アクセスと表（InvitationRepositoryIT#reads・InvitationSchemaIT）（4 列）
 27. 招待から登録・ログインまでの代表の流れ（2 列）
-28. 招待の機能の境界（InvitationBoundaryArchitectureTest）（6 列）
+28. 招待の機能の境界（InvitationBoundaryArchitectureTest）（5 列）
 
 ## 重複候補の要約
 
-この PCL 全体（28 枚の表・273 列）で、変換メモに「重複候補」として挙げた組は 49 件です（「重複ではない」と判断したものを除く）。段3（重複を消す）では、漏れの確かめの INFO の回の2つ（3. と 8.）を消しました（合わせて 2 列）。ほかの候補は、まとめる候補か、層の価値がある組のため残しました。段4（重複をまとめる）で、Spring のテストの文脈をそれぞれ起こしていた3つの SecretLeakIT を `InvitationSecretLeakIT` の組（`@Nested`。`Flow`・`LockTimeout`・`UniqueViolation`）にまとめ（文脈の起動が3回から1回になった。TRACE の確かめは全部残した）、招待の管理の API の認可の確かめを `team.md` の「権限ごとの API の認可のテストの共通の形」の表（`InvitationAdminApiIT#authorization`、4つの口 × 4つの主体 = 16 行）にした。そのほかのまとめる候補は、片方を消して他方に任せる形・表明を外して絞る形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組のため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
+この PCL 全体（28 枚の表・270 列。2巡目 段3で数え直した。境界の表の1列を消した）で、変換メモに「重複候補」として挙げた組は 49 件です（「重複ではない」と判断したものを除く）。段3（重複を消す）では、漏れの確かめの INFO の回の2つ（3. と 8.）を消しました（合わせて 2 列）。ほかの候補は、まとめる候補か、層の価値がある組のため残しました。段4（重複をまとめる）で、Spring のテストの文脈をそれぞれ起こしていた3つの SecretLeakIT を `InvitationSecretLeakIT` の組（`@Nested`。`Flow`・`LockTimeout`・`UniqueViolation`）にまとめ（文脈の起動が3回から1回になった。TRACE の確かめは全部残した）、招待の管理の API の認可の確かめを `team.md` の「権限ごとの API の認可のテストの共通の形」の表（`InvitationAdminApiIT#authorization`、4つの口 × 4つの主体 = 16 行）にした。そのほかのまとめる候補は、片方を消して他方に任せる形・表明を外して絞る形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組のため、各表の変換メモに「残した（まとめない）」と理由を書きました。2巡目 段3（テストの見直し）で、移行の履歴の行だけを見る確かめ（`InvitationSchemaIT#migrationApplied`）を消しました（1 列。表 26 の変換メモ）。目立つものは次のとおりです。
 
 2巡目 段1（テストの時間）で、招待の送信の失敗の IT のうち失敗の種類だけが違う2つ（`InvitationSendFailureIT#connectionRefused`・`#silentReceiver`）と、設定が無いときの 503 の SMTP なしの組（`InvitationAdminApiIT#notConfigured` の1つ）を消し、同じ設定で起動していた `InvitationMailIT#noBaseUrlWithHost` を `InvitationAdminApiIT#notConfigured` の起動の中へ移した（アプリの起動が4回減った）。理由はそれぞれの表の変換メモ。
 
@@ -1387,27 +1387,24 @@
 ### 招待の DB アクセスと表（InvitationRepositoryIT#reads・InvitationSchemaIT）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[対象]** | | | | | |
-| IN | IN-1.1 | └ 起動した後の移行の記録 | | ◯ | | | |
-| IN | IN-1.2 | └ 招待中の行を1つ保存し、アドレス・ID・トークンのハッシュで読む（排他あり・なし） | ◯ | | | | |
-| IN | IN-1.3 | └ エンティティを保存して読み直す | | | ◯ | | |
-| IN | IN-1.4 | └ 同じアドレスの招待中を2つ保存し、取り消し・完了と状態を変える | | | | ◯ | |
-| IN | IN-1.5 | └ 同じアドレスの終わった行3つと招待中1つ、知らない状態の行 | | | | | ◯ |
-| OU | OU-1 | **[結果]** | | | | | |
-| OU | OU-1.1 | └ どの読み方でも見つかり、違うハッシュ・無い ID は空、取り消した後の招待中の検索は空 | ◯ | | | | |
-| OU | OU-1.2 | └ 移行の版 8 が成功として記録され、Hibernate の validate で起動する | | ◯ | | | |
-| OU | OU-1.3 | └ 項目の値が保存どおり（状態 PENDING・送信の結果 PENDING・終わった時刻と完了の利用者なし）で、招待中のアドレスの列を DB が計算する | | | ◯ | | |
-| OU | OU-1.4 | └ 2つ目の招待中は一意の違反（23505・制約の名前） | | | | ◯ | |
-| OU | OU-1.5 | └ 取り消すと招待中のアドレスの列が空になり、同じアドレスの新しい招待中を保存できる | | | | ◯ | |
-| OU | OU-1.6 | └ 完了すると COMPLETED と完了の利用者、完了の後の取り消しは IllegalStateException | | | | ◯ | |
-| OU | OU-1.7 | └ 終わった行は同じアドレスでも並び、招待中のアドレスの列は空（招待中だけが値を持つ） | | | | | ◯ |
-| OU | OU-1.8 | └ 知らない状態は検査の制約の違反（23513）で行が入らない | | | | | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[対象]** |  |  |  |  |
+| IN | IN-1.2 | └ 招待中の行を1つ保存し、アドレス・ID・トークンのハッシュで読む（排他あり・なし） | ◯ |  |  |  |
+| IN | IN-1.3 | └ エンティティを保存して読み直す |  | ◯ |  |  |
+| IN | IN-1.4 | └ 同じアドレスの招待中を2つ保存し、取り消し・完了と状態を変える |  |  | ◯ |  |
+| IN | IN-1.5 | └ 同じアドレスの終わった行3つと招待中1つ、知らない状態の行 |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |
+| OU | OU-1.1 | └ どの読み方でも見つかり、違うハッシュ・無い ID は空、取り消した後の招待中の検索は空 | ◯ |  |  |  |
+| OU | OU-1.3 | └ 項目の値が保存どおり（状態 PENDING・送信の結果 PENDING・終わった時刻と完了の利用者なし）で、招待中のアドレスの列を DB が計算する |  | ◯ |  |  |
+| OU | OU-1.4 | └ 2つ目の招待中は一意の違反（23505・制約の名前） |  |  | ◯ |  |
+| OU | OU-1.5 | └ 取り消すと招待中のアドレスの列が空になり、同じアドレスの新しい招待中を保存できる |  |  | ◯ |  |
+| OU | OU-1.6 | └ 完了すると COMPLETED と完了の利用者、完了の後の取り消しは IllegalStateException |  |  | ◯ |  |
+| OU | OU-1.7 | └ 終わった行は同じアドレスでも並び、招待中のアドレスの列は空（招待中だけが値を持つ） |  |  |  | ◯ |
+| OU | OU-1.8 | └ 知らない状態は検査の制約の違反（23513）で行が入らない |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `InvitationRepositoryIT#reads` [IT]
-- C02: `InvitationSchemaIT#migrationApplied` [IT]
 - C03: `InvitationSchemaIT#entityMatchesSchema` [IT]
 - C04: `InvitationSchemaIT#stateChangesAndUniqueness`（一連の状態の変化を1列） [IT]
 - C05: `InvitationSchemaIT#endedRowsMayRepeat` [IT]
@@ -1415,6 +1412,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C04 の「2つ目の招待中は一意の違反」と、招待の発行の表の同時の招待の列（`InvitationConcurrencyIT`）は同じ制約に頼る。C04 は制約そのもの、同時の招待は業務処理の読み替えを見るため、重複ではない。
 - C02 の「移行が成功として記録される」は、ほかの機能の表の移行の確かめ（`docs/pcl/backend/common.md` など）と同じ形の可能性がある。[要確認: 移行の版ごとの確かめを1か所にまとめているテストがあるか]
+- 消した（2巡目 段3）: C02（`InvitationSchemaIT#migrationApplied`。V8 の移行の履歴の行）。残す側は、すべての結合テストの起動（Flyway の移行と Hibernate の `validate`。`application.yaml` の `ddl-auto: validate`）と、同じ表の列・制約・エンティティの読み書きの列。移行が失敗すれば Flyway が起動を止め、移行が当たらなければ `validate` が表と列の不足で起動を止める。招待の表の C03〜C05 は残した。
 
 ## 代表の流れと構造
 
@@ -1446,24 +1444,22 @@
 ### 招待の機能の境界（InvitationBoundaryArchitectureTest）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[対象のクラス]** | | | | | | |
-| IN | IN-1.1 | └ 招待の機能のクラス（テストを除く） | ◯ | ◯ | ◯ | ◯ | | ◯ |
-| IN | IN-1.2 | └ 招待の機能と監査の外のクラス | | | | | ◯ | |
-| IN | IN-1.3 | └ 監査の機能のクラス | | | | | ◯ | |
-| OU | OU-1 | **[決まり]** | | | | | | |
-| OU | OU-1.1 | └ auth・audit に依存しない | ◯ | | | | | |
-| OU | OU-1.2 | └ user の repository・web と user のエンティティに依存しない（user.service への依存が実際にあることも確かめる） | | ◯ | | | | |
-| OU | OU-1.3 | └ mail の config・template・transport に依存しない | | | ◯ | | | |
-| OU | OU-1.4 | └ dsl・dslmanage・targetdb・access・appearance に依存しない | | | | ◯ | | |
-| OU | OU-1.5 | └ 招待の機能に依存するのは監査だけで、監査は招待の domain の出来事と LinkRejection だけに依存する | | | | | ◯ | |
-| OU | OU-1.6 | └ トランザクションの注釈を使わず、TransactionTemplate への依存は service の中だけ | | | | | | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[対象のクラス]** | | | | | |
+| IN | IN-1.1 | └ 招待の機能のクラス（テストを除く） | ◯ | ◯ | ◯ | | ◯ |
+| IN | IN-1.2 | └ 招待の機能と監査の外のクラス | | | | ◯ | |
+| IN | IN-1.3 | └ 監査の機能のクラス | | | | ◯ | |
+| OU | OU-1 | **[決まり]** | | | | | |
+| OU | OU-1.1 | └ auth・audit に依存しない | ◯ | | | | |
+| OU | OU-1.2 | └ user の repository・web と user のエンティティに依存しない（user.service への依存が実際にあることも確かめる） | | ◯ | | | |
+| OU | OU-1.4 | └ dsl・dslmanage・targetdb・access・appearance に依存しない | | | ◯ | | |
+| OU | OU-1.5 | └ 招待の機能に依存するのは監査だけで、監査は招待の domain の出来事と LinkRejection だけに依存する | | | | ◯ | |
+| OU | OU-1.6 | └ トランザクションの注釈を使わず、TransactionTemplate への依存は service の中だけ | | | | | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `InvitationBoundaryArchitectureTest#noAuthOrAudit` [Arch]
 - C02: `InvitationBoundaryArchitectureTest#userOnlyThroughServiceAndValues` [Arch]
-- C03: `InvitationBoundaryArchitectureTest#mailOnlyThroughServiceAndDomain` [Arch]
 - C04: `InvitationBoundaryArchitectureTest#unrelatedFeatures` [Arch]
 - C05: `InvitationBoundaryArchitectureTest#onlyAuditDependsOnEvents` [Arch]
 - C06: `InvitationBoundaryArchitectureTest#transactionsOnlyInService` [Arch]
@@ -1471,3 +1467,4 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した: C06 の「トランザクションの境界は service だけ」。全体の `ArchitectureTest#transactionsOnlyInService` は service の外のクラスとメソッドの `@Transactional`（Spring と jakarta）だけを禁じる。C06 は招待の機能の中では service の中の注釈も禁じ、`TransactionTemplate` を service に限るため、全体の規則に含まれない（消してよいのは全体の規則に完全に含まれる規則だけ）。
 - C01 と C05 は「招待→audit の依存なし」と「audit→招待の出来事だけ」の向きの組で、重複ではない。
+- 消した（2巡目 段3、依頼者の承認による）: C03（`InvitationBoundaryArchitectureTest#mailOnlyThroughServiceAndDomain`。invitation は mail の config・template・transport に依存しない）。`MailBoundaryArchitectureTest#onlyServiceAndDomainAreUsedFromOutside` は、mail の外のすべてのクラス（invitation を含む）を元にして同じ3つの先を禁じる（空を許す指定は、元が空でないため違反の判定に効かない）ため、同じ依存はその規則が禁じる（`docs/pcl/backend/architecture.md` の被依存の表の C07）。

@@ -35,6 +35,10 @@ import org.junit.jupiter.api.Test;
  *
  * <p>B4（Intent 260930-user-admin の U3 後半）で、状態の書き換えの口を呼ぶのは {@code useradmin.service} だけであること（BR7.3・
  * NFR11.2）と、{@code audit} から {@code useradmin} への依存は {@code useradmin.domain} だけであることを足した。
+ *
+ * <p>2巡目 段3（テストの見直し）で、依頼者の承認を得て、{@code user} から {@code auth} への依存の禁止（{@code userDoesNotDependOnAuth}。
+ * useradmin のための口を足した後の確かめ）を消した。同じ元（{@code user..}）から同じ先（{@code auth..}）への依存は、
+ * {@code UserBoundaryArchitectureTest#dependsOnlyOnCommon} の禁じる先の一覧が禁じる。
  */
 class UserAdminBoundaryArchitectureTest {
 
@@ -126,18 +130,6 @@ class UserAdminBoundaryArchitectureTest {
                         "classes of access other than access.domain.AccessProblemTypes",
                         target -> target.getPackageName().startsWith("cherry.mastersmith.access")
                                 && !target.getName().equals("cherry.mastersmith.access.domain.AccessProblemTypes")))
-                .check(CLASSES);
-    }
-
-    @Test
-    @DisplayName("user still does not know auth after the ports added for useradmin")
-    void userDoesNotDependOnAuth() {
-        noClasses()
-                .that()
-                .resideInAPackage("cherry.mastersmith.user..")
-                .should()
-                .dependOnClassesThat()
-                .resideInAPackage("cherry.mastersmith.auth..")
                 .check(CLASSES);
     }
 

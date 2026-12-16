@@ -35,6 +35,10 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
  * 内部DB の起動の入口の部品（{@code internaldb.platform}）の境界の構造の検査（NFR9.2・T10）。依存してよい先を JDK・Spring・Flyway・
  * Hikari・SLF4J・{@code internaldb} の中だけに固定し、業務の機能と {@code targetdb} へ依存せず、依存もされない（Spring が自動で
  * 組み立てる分を除く）。既存の {@code ArchitectureTest} と他の機能の境界テストは変えない。
+ *
+ * <p>2巡目 段3（テストの見直し）で、依頼者の承認を得て、{@code internaldb.platform} から業務の機能・{@code targetdb}・{@code common}・
+ * {@code config} への依存の禁止（{@code platformDoesNotDependOnFeatures}）を消した。禁じていた先はどれも
+ * {@link #platformDependsOnlyOnAllowedLibraries()} の許す先の一覧の外で、元のクラスの集まりも同じため、同じ依存はその規則が禁じる。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class InternalDbBoundaryArchitectureTest {
@@ -60,35 +64,6 @@ class InternalDbBoundaryArchitectureTest {
                         "com.zaxxer.hikari..",
                         "org.slf4j..",
                         "cherry.mastersmith.internaldb..")
-                .check(classes);
-    }
-
-    @Test
-    @DisplayName("internaldb.platform depends on no business feature and not on targetdb")
-    void platformDoesNotDependOnFeatures() {
-        noClasses()
-                .that()
-                .resideInAPackage(PLATFORM)
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage(
-                        "cherry.mastersmith.auth..",
-                        "cherry.mastersmith.user..",
-                        "cherry.mastersmith.useradmin..",
-                        "cherry.mastersmith.audit..",
-                        "cherry.mastersmith.access..",
-                        "cherry.mastersmith.appearance..",
-                        "cherry.mastersmith.businessdata..",
-                        "cherry.mastersmith.dsl..",
-                        "cherry.mastersmith.dslmanage..",
-                        "cherry.mastersmith.group..",
-                        "cherry.mastersmith.invitation..",
-                        "cherry.mastersmith.mail..",
-                        "cherry.mastersmith.navigation..",
-                        "cherry.mastersmith.role..",
-                        "cherry.mastersmith.targetdb..",
-                        "cherry.mastersmith.common..",
-                        "cherry.mastersmith.config..")
                 .check(classes);
     }
 

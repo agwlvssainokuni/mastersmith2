@@ -20,7 +20,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiSpringBootTest;
+import cherry.mastersmith.common.testsupport.ConnectionHoldRecorder;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
+import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.common.testsupport.OperationGateBarrier.Gate;
 import cherry.mastersmith.common.testsupport.OperationGateBarrier.Point;
 import cherry.mastersmith.group.domain.GroupOperation;
@@ -35,6 +37,7 @@ import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -45,7 +48,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -61,10 +67,24 @@ import org.springframework.transaction.PlatformTransactionManager;
  *
  * <p>段4（テストの見直し）で、同じ文脈と同じ準備で同じ重なりを起こしていた {@code GroupConflictAuditIT} を、組 {@link Audit}（{@link
  * Nested}）としてまとめ、重なりの起こし方を2つの補助に寄せた。テストの数と確かめはもとのまま。
+ *
+ * <p>2巡目 段3（テストの見直し）で、同じ重なりを別のクラスで起こして接続の数・ログを分けて確かめていた {@code GroupConnectionUsageIT#violation}
+ * （違反で負けた側の接続の数）と {@code GroupBusyLogIT#oneWarningPerBusy} の名前の鍵の段（別の接続の未確定の挿入を待つ上限切れの WARN）を、
+ * 組 {@link Audit} の同じ入力のテストへ移した。名前の鍵の上限切れは、持ち方（アプリの要求か別の接続か）によらず、本体の同じ書き込み
+ * （{@code GroupStore#insertGroup}）の上限切れの分岐を通る。接続を貸す部品の包み（{@link ConnectionHoldRecorder}）は数えるほかは何もせずに
+ * 通す。
  */
 @AuthApiSpringBootTest
-@Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
+@Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class, ConnectionHoldRecorder.Config.class})
+@ExtendWith(OutputCaptureExtension.class)
 class GroupNameConflictIT {
+
+    /** 排他の失敗の WARN の決まった文（{@code RowLockFailures.WARN_MESSAGE}）。 */
+    private static final String LOCK_WARN_MESSAGE = "行の排他を取れませんでした";
+
+    /** WARN に出てよい項目（ログの共通の項目と、排他の種類・例外のクラスの名前）。 */
+    private static final Set<String> ALLOWED_KEYS = Set.of(
+            "timestamp", "level", "logger", "thread", "message", "traceId", "spanId", "lockKind", "exceptionClass");
 
     @LocalServerPort
     int port;
@@ -83,6 +103,9 @@ class GroupNameConflictIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    ConnectionHoldRecorder recorder;
 
     private final ExecutorService executor = Executors.newCachedThreadPool();
 
@@ -294,9 +317,12 @@ class GroupNameConflictIT {
         }
 
         @Test
-        @DisplayName("a creation that loses on the unique violation is 409 and leaves exactly one FAILURE row")
+        @DisplayName(
+                "a creation that loses on the unique violation is 409, leaves exactly one FAILURE row and holds at most"
+                        + " two connections in the losing request")
         void createViolationIsAuditedOnce() throws Exception {
             String name = GroupFixtures.uniqueName("監査 作成");
+            recorder.reset();
 
             Race race = violation(
                     GroupOperation.CREATE,
@@ -320,6 +346,7 @@ class GroupNameConflictIT {
                     .containsEntry("ACTOR_USER_ID", admin.userId())
                     .containsEntry("TARGET_GROUP_ID", null)
                     .containsEntry("DETAIL", "{\"name\":\"" + name + "\"}");
+            assertThat(recorder.maxHeldByOneThread()).isEqualTo(2);
         }
 
         @Test
@@ -351,9 +378,12 @@ class GroupNameConflictIT {
         }
 
         @Test
-        @DisplayName("a creation that times out on the key is GROUP_BUSY and leaves no audit row of its own")
-        void busyIsNotAudited() throws Exception {
+        @DisplayName(
+                "a creation that times out on the key is GROUP_BUSY, leaves no audit row of its own and has exactly one"
+                        + " GROUP_NAME_KEY warning with its trace id")
+        void busyIsNotAudited(CapturedOutput output) throws Exception {
             String name = GroupFixtures.uniqueName("監査 待ち");
+            int offset = output.getOut().length();
 
             Timeout timeout = keyTimeout(
                     GroupOperation.CREATE,
@@ -369,6 +399,23 @@ class GroupNameConflictIT {
             assertThat(auditSince(timeout.auditBefore()))
                     .singleElement()
                     .satisfies(row -> assertThat(row).containsEntry("RESULT", "SUCCESS"));
+            String logs = output.getOut().substring(offset) + output.getErr();
+            String traceId = String.valueOf(HttpTestClient.json(busy).get("traceId"));
+            List<Map<String, Object>> warnings = JsonLogRecords.parse(logs).stream()
+                    .filter(record -> LOCK_WARN_MESSAGE.equals(record.get("message")))
+                    .filter(record -> traceId.equals(record.get("traceId")))
+                    .toList();
+            assertThat(warnings).as("応答の traceId の排他の WARN がちょうど1行").hasSize(1);
+            Map<String, Object> warning = warnings.getFirst();
+            assertThat(warning)
+                    .containsEntry("level", "WARN")
+                    .containsEntry("lockKind", "GROUP_NAME_KEY")
+                    .containsKey("exceptionClass");
+            assertThat(ALLOWED_KEYS).as("WARN の項目").containsAll(warning.keySet());
+            assertThat(logs)
+                    .doesNotContain(key(name))
+                    .doesNotContain("Timeout trying to lock")
+                    .doesNotContain("Unique index or primary key violation");
         }
     }
 }

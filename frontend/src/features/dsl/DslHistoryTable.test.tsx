@@ -23,10 +23,7 @@ import { DslHistoryTable, type DslHistoryTableProps } from './DslHistoryTable'
 import { historyOf } from './testing/fixtures'
 import { renderDsl } from './testing/renderDsl'
 
-function renderTable(
-  overrides: Partial<DslHistoryTableProps> = {},
-  languages: readonly string[] = ['ja-JP'],
-) {
+function renderTable(overrides: Partial<DslHistoryTableProps> = {}) {
   const props: DslHistoryTableProps = {
     entries: historyOf(),
     loadState: 'loaded',
@@ -37,7 +34,7 @@ function renderTable(
     onRetry: vi.fn(),
     ...overrides,
   }
-  return { props, ...renderDsl(<DslHistoryTable {...props} />, languages) }
+  return { props, ...renderDsl(<DslHistoryTable {...props} />) }
 }
 
 describe('DslHistoryTable', () => {
@@ -97,18 +94,6 @@ describe('DslHistoryTable', () => {
     const { props } = renderTable({ loadState: 'failed' })
     await user.click(screen.getByRole('button', { name: 'もう一度読み込む' }))
     expect(props.onRetry).toHaveBeenCalledTimes(1)
-  })
-
-  it('shows English text', () => {
-    renderTable({}, ['en-US'])
-
-    expect(screen.getByRole('columnheader', { name: 'Applied at' })).toBeInTheDocument()
-    expect(screen.getByTestId('dsl-history-row-revision-2')).toHaveTextContent('Unknown')
-    expect(
-      screen.getByRole('button', {
-        name: 'Restore to preview the version of 2026-09-20 16:40 +09:00',
-      }),
-    ).toBeInTheDocument()
   })
 
   it('has no accessibility violations', async () => {

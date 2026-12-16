@@ -69,6 +69,45 @@ public final class DslSamples {
     }
 
     /**
+     * 深さ depth の1本の枝のメニュー（最も深い項目だけがテーブルを指す）の YAML を作る。
+     *
+     * <p>2巡目 段3で、{@code DefaultDslReaderTest#withMenuDepth} と {@code DslSemanticValidatorTest#menusOfDepth}・{@code #withMenus}
+     * の同じ写しをここへ寄せた。
+     *
+     * @param depth 深さ（1 以上）
+     * @return {@code menus:} から始まるメニューの YAML
+     */
+    public static String menusOfDepth(int depth) {
+        StringBuilder yaml = new StringBuilder("menus:\n");
+        for (int level = 1; level <= depth; level++) {
+            String indent = "    ".repeat(level - 1);
+            yaml.append(indent)
+                    .append("  - label: { ja: 段")
+                    .append(level)
+                    .append(", en: level")
+                    .append(level)
+                    .append(" }\n");
+            if (level == depth) {
+                yaml.append(indent).append("    table: { schema: sales, name: dept_mst }\n");
+            } else {
+                yaml.append(indent).append("    items:\n");
+            }
+        }
+        return yaml.toString();
+    }
+
+    /**
+     * 正しい見本のメニューを、渡したメニューの YAML に置き換えた DSL を返す。
+     *
+     * @param menus {@code menus:} から始まるメニューの YAML
+     * @return YAML の本文
+     */
+    public static String validYamlWithMenus(String menus) {
+        String yaml = validYaml();
+        return yaml.substring(0, yaml.indexOf("menus:\n")) + menus + yaml.substring(yaml.indexOf("schemas:\n"));
+    }
+
+    /**
      * 文字の行番号（1 から）を返す。
      *
      * @param yaml YAML の本文

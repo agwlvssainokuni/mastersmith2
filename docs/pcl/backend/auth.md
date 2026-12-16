@@ -87,15 +87,15 @@
 28. InitialAdminRescueListener（初期管理者の救済の知らせの受け手）（3 列）
 29. 認証の出来事（AuthenticationEvent の発行と監査の記録）（9 列）
 30. 認証の操作でログに秘密が出ないこと（SecretLeakIT）（3 列）
-31. 構造の決まり（auth の境界）（4 列）
+31. 構造の決まり（auth の境界）（3 列）
 
 ## 重複候補の要約
 
-この PCL 全体（31 枚の表・306 列）で、変換メモに「重複候補」として挙げた組は 68 件です（重複の無い表は 4 枚）。段3（重複を消す）で、そのうち 2 件の列を消し、2 件の列の一部（ログインの段）を消しました（下の「消した・残した」）。多くは「単体テストと結合テストで同じ組を見るが、結合テストに固有の価値がある」もので、決まりで必要なテスト（認証の失敗の場合・SecretLeakIT・性質ベースのテスト・Pg-IT・不具合の回帰）はまとめる候補にとどめています。段4（重複をまとめる）で、アプリをそれぞれ起こしていた3つの SecretLeakIT を `AuthSecretLeakIT` の組（`@Nested`）にまとめ（アプリの起動が3回から1回になった）、データだけが違う同じ形のテスト（`TokenAuthenticationExceptionTest` の2つ・`TokenExpiryTest` の2つ・`LoginServiceTest` の停止の4つ）を、それぞれ引数の組の表（`@ParameterizedTest`）にした。流れるケースの数は変わらない。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（日英の文言・一覧が定義をそのまま返すこと・登録簿に重ならずに集まること）をルートのパッケージの `ProblemTypeCatalogsTest` の auth の行に、説明ページの IT（もとの `AuthProblemTypesIT`）を `ProblemTypePageIT#featureProblemTypesArePublished`（common）の行にまとめた（列は消していない。表の変換メモを参照）。各表の変換メモの「まとめる候補」40 件のうち 6 件をまとめ、ほかの 34 件は、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・同じ準備で別の確認事項を見る組・構造の検査・回帰のテストのため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
+この PCL 全体（31 枚の表・305 列。2巡目 段3で構造の決まりの1列を消した）で、変換メモに「重複候補」として挙げた組は 68 件です（重複の無い表は 4 枚）。段3（重複を消す）で、そのうち 2 件の列を消し、2 件の列の一部（ログインの段）を消しました（下の「消した・残した」）。多くは「単体テストと結合テストで同じ組を見るが、結合テストに固有の価値がある」もので、決まりで必要なテスト（認証の失敗の場合・SecretLeakIT・性質ベースのテスト・Pg-IT・不具合の回帰）はまとめる候補にとどめています。段4（重複をまとめる）で、アプリをそれぞれ起こしていた3つの SecretLeakIT を `AuthSecretLeakIT` の組（`@Nested`）にまとめ（アプリの起動が3回から1回になった）、データだけが違う同じ形のテスト（`TokenAuthenticationExceptionTest` の2つ・`TokenExpiryTest` の2つ・`LoginServiceTest` の停止の4つ）を、それぞれ引数の組の表（`@ParameterizedTest`）にした。流れるケースの数は変わらない。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（日英の文言・一覧が定義をそのまま返すこと・登録簿に重ならずに集まること）をルートのパッケージの `ProblemTypeCatalogsTest` の auth の行に、説明ページの IT（もとの `AuthProblemTypesIT`）を `ProblemTypePageIT#featureProblemTypesArePublished`（common）の行にまとめた（列は消していない。表の変換メモを参照）。各表の変換メモの「まとめる候補」40 件のうち 6 件をまとめ、ほかの 34 件は、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・同じ準備で別の確認事項を見る組・構造の検査・回帰のテストのため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
 
 1. 消した: `LoginAttemptStateRepositoryIT#lockTimeout`（残す側は `#heldByAnotherConnectionThrowsValueFreeException`。どちらも行を持たれて約 3 秒で値を含まない例外になる同じ経路で、残す側は文言も見る）。
 2. 同じ層・同じ準備: `LoginServiceTest#locks` と `#countsOnAfterResume`（有効な利用者・失敗 4・不一致でロック。後者は停止を経ていない）。`#mismatch`・`#eventFields`・`#barrierAfterRealUserLock` も同じ準備で、観点だけが違う。
-3. 同じ規則の二重の構造の検査: `AuthBoundaryArchitectureTest#userDoesNotDependOnAuth`（と `#noDependencyOnAudit` の user の側）は `UserBoundaryArchitectureTest#dependsOnlyOnCommon` と同じ規則（境界のテストは決まりで足す方針のため、まとめる候補）。 段4でも残した（まとめない）: 段4では構造の検査（ArchUnit）に手を付けない。
+3. 同じ規則の二重の構造の検査: `AuthBoundaryArchitectureTest#userDoesNotDependOnAuth`（と `#noDependencyOnAudit` の user の側）は `UserBoundaryArchitectureTest#dependsOnlyOnCommon` と同じ規則（境界のテストは決まりで足す方針のため、まとめる候補）。 段4でも残した（まとめない）: 段4では構造の検査（ArchUnit）に手を付けない。2巡目 段3で、依頼者の承認を得て `#userDoesNotDependOnAuth` を消した（`#noDependencyOnAudit` は変えていない）。
 4. 3層で重なる確認: アクセストークンの期限の境界（`TokenExpiryTest`・`AccessTokenServiceTest`・`AccessTokenApiIT`）、リフレッシュトークンの同時の更新（`RefreshTokenRepositoryIT#concurrentRevoke`・`TokenRefreshServiceTest#lostRace`・`RefreshConcurrencyIT`）。
 5. まとめた: 同じ流れの確かめが2つの SecretLeakIT にあった（もとの `AuthSecretLeakIT` と `AuthSuspensionSecretLeakIT`。ログイン・失敗・更新でログに秘密が出ない）。段4で、もとの `AuthLockTimeoutLeakIT` とあわせて `AuthSecretLeakIT` の組（`Flow`・`Suspension`・`LockTimeout`）にまとめ、初期管理者と TRACE を付けたアプリをクラスの始めに1つ起こして使い回す。TRACE の確かめは3つとも残した。
 6. ログインの応答の user の6項目: `LoginApiIT#success` と `LoginResponsePreferencesIT#responsesCarryTheFourValues`（同じ層）。
@@ -1550,24 +1550,23 @@
 ### 構造の決まり（auth の境界）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[規則]** |   |   |   |   |
-| IN | IN-1.1 | └ auth から user.domain のエンティティと user.repository への依存 | ◯ |   |   |   |
-| IN | IN-1.2 | └ user から auth への依存 |   | ◯ |   |   |
-| IN | IN-1.3 | └ auth・user から audit への依存 |   |   | ◯ |   |
-| IN | IN-1.4 | └ user の外から User のパスワードのハッシュの読み出し |   |   |   | ◯ |
-| OU | OU-1 | **[結果]** |   |   |   |   |
-| OU | OU-1.1 | └ 無い（違反なし） | ◯ | ◯ | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[規則]** |   |   |   |
+| IN | IN-1.1 | └ auth から user.domain のエンティティと user.repository への依存 | ◯ |   |   |
+| IN | IN-1.3 | └ auth・user から audit への依存 |   | ◯ |   |
+| IN | IN-1.4 | └ user の外から User のパスワードのハッシュの読み出し |   |   | ◯ |
+| OU | OU-1 | **[結果]** |   |   |   |
+| OU | OU-1.1 | └ 無い（違反なし） | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `AuthBoundaryArchitectureTest#authUsesOnlyUserServiceOperations` [Arch]
-- C02: `AuthBoundaryArchitectureTest#userDoesNotDependOnAuth` [Arch]
 - C03: `AuthBoundaryArchitectureTest#noDependencyOnAudit` [Arch]
 - C04: `AuthBoundaryArchitectureTest#passwordHashStaysInUser` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 残した（まとめない）: C02（user から auth への依存なし）と C03 の user の側（user から audit への依存なし）は、`UserBoundaryArchitectureTest#dependsOnlyOnCommon`（user の表）の禁止の一覧に auth・audit が入っており、同じ規則を二重に確かめている（同じ層 [Arch]）。境界のテストは「足す・書き換えない」決まり（team.md の Code Style）のため、消す候補ではなくまとめる候補にとどめる。 段4の理由: 段4では構造の検査（ArchUnit）に手を付けない。
+- 消した（2巡目 段3、依頼者の承認による）: C02（`AuthBoundaryArchitectureTest#userDoesNotDependOnAuth`。user から auth への依存なし）。`UserBoundaryArchitectureTest#dependsOnlyOnCommon` と規則を当てる元（`user..`）が同じで、その禁止の一覧に `auth..` があり、例外の扱いも同じ（どちらも `noClasses`、空を許す指定なし）ため、同じ依存はその規則が禁じる（`docs/pcl/backend/architecture.md` の依存してよい先の表）。
+- 残した（まとめない）: C03 の user の側（user から audit への依存なし）は、`UserBoundaryArchitectureTest#dependsOnlyOnCommon` の禁止の一覧に audit が入っており、同じ規則を二重に確かめている（同じ層 [Arch]）。C03 は auth の側（auth から audit への依存なし）と同じ規則の中にあるため変えていない（2巡目 段3の依頼者の承認の範囲の外）。
 
 | `backend/src/test/java/cherry/mastersmith/auth/AuthBoundaryArchitectureTest.java` | [Arch] |
 | `backend/src/test/java/cherry/mastersmith/auth/domain/AuthProblemTypesTest.java` | [Unit] |

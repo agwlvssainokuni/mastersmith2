@@ -72,6 +72,13 @@ describe('dsl registration', () => {
     expect(
       ja.every((key) => registration.messages?.ja[key] && registration.messages?.en[key]),
     ).toBe(true)
+    // 差し込みの名前が ja と en で同じ（2巡目 段3 で、部品ごとの英語の確かめが見ていた差し込みを、すべての鍵に広げた）
+    const names = (value: string | undefined) => (value?.match(/\{\{\w+\}\}/g) ?? []).sort()
+    for (const key of ja) {
+      expect(names(registration.messages?.en[key]), key).toEqual(
+        names(registration.messages?.ja[key]),
+      )
+    }
   })
 
   it('has a message for each of the nine codes including DSL_BUSY and the 10MB limit', () => {

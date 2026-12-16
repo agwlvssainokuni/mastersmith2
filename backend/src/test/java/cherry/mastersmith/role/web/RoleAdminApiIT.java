@@ -153,9 +153,13 @@ class RoleAdminApiIT {
                 .isEqualTo(201);
     }
 
+    /**
+     * 名前の鍵の重なり。今と同じ名前への改名（409 {@code ROLE_NO_CHANGE}）は、2巡目 段3で監査と接続の数と同じテスト
+     * （{@code RoleAuditIT#rejections}）へ移した。
+     */
     @Test
-    @DisplayName("names collide ignoring case, a case-only rename is accepted and the same name is no change")
-    void duplicatesAndNoChange() {
+    @DisplayName("names collide ignoring case and a case-only rename is accepted")
+    void duplicates() {
         String sales = RoleFixtures.uniqueName("Sales");
         long roleId = created(sales);
         long other = created(RoleFixtures.uniqueName("Other"));
@@ -165,7 +169,6 @@ class RoleAdminApiIT {
         assertThat(api.rename(admin.token(), roleId, sales.toUpperCase(Locale.ROOT))
                         .statusCode())
                 .isEqualTo(204);
-        assertCode(api.rename(admin.token(), roleId, sales.toUpperCase(Locale.ROOT)), 409, "ROLE_NO_CHANGE");
         assertThat(api.create(admin.token(), "Ｓａｌｅｓ" + sales.substring(5)).statusCode())
                 .as("全角は別の名前")
                 .isEqualTo(201);

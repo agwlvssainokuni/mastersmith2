@@ -49,6 +49,12 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 認証の出来事から監査イベントまでの結合テスト（FR9.1、FR9.2、BR1.1〜BR1.3、BR1.5、BR1.6、NFR1.3、NFR9.1）。監査の記録をアプリの
  * ログで代用していないこと（BR3.2、NFR9.2）も確かめる（2巡目 段1で、もとの {@code AuditNotInAppLogIT} の確かめを
  * {@link #eventsAreOnlyInTheTable(CapturedOutput)} にまとめて移した。文脈の違いは出力の取り込みだけだった）。
+ *
+ * <p>2巡目 段3（テストの見直し）で、成功のログインの監査の追記が要求と同じスレッドで1回の INSERT だけであることの確かめ
+ * （{@code auditInsertRunsOnTheRequestThread}）を、同じ成功のログインを送る {@link #loginSucceededIsRecorded()} に移して消した。
+ * 行にトレースIDがあることの確かめ（{@code everyRowCarriesATraceId}。自分の送った成功と誤ったパスワードのログインのほか、同じ
+ * 文脈でこのクラスのほかのテストが先に足した行も見ていた）も、このクラスのテストが足すすべての種類の行（成功・登録の無い
+ * メールアドレス・パスワードの誤り・ロック・停止中・ログアウト）を確かめるテストに、トレースIDの確かめを足して消した。
  */
 @AuthApiSpringBootTest(
         properties = "spring.jpa.properties.hibernate.session_factory.statement_inspector="
@@ -92,11 +98,14 @@ class AuditAuthenticationEventsIT {
     }
 
     @Test
-    @DisplayName("a successful login records LOGIN_SUCCEEDED with every required field")
+    @DisplayName("a successful login records LOGIN_SUCCEEDED with every required field, with one insert on the request"
+            + " thread")
     void loginSucceededIsRecorded() {
         int before = rows.count();
 
+        SqlStatementCounter.start();
         assertThat(api.login(email, PASSWORD).statusCode()).isEqualTo(200);
+        Map<String, List<String>> byThread = SqlStatementCounter.stop();
 
         assertThat(rows.count()).isEqualTo(before + 1);
         AuditRows.AuditRow row = rows.last();
@@ -109,6 +118,10 @@ class AuditAuthenticationEventsIT {
         assertThat(row.userAgent()).isNotNull();
         assertThat(row.traceId()).isNotBlank();
         assertThat(row.requestPath()).as("認証の出来事では要求のパスを記録しない").isNull();
+        assertThat(byThread).as("記録は要求と同じスレッドで行う").hasSize(1);
+        assertThat(byThread.values().iterator().next())
+                .filteredOn(kind -> kind.contains("audit_events"))
+                .containsExactly("insert audit_events");
     }
 
     @Test
@@ -125,6 +138,7 @@ class AuditAuthenticationEventsIT {
         assertThat(row.result()).isEqualTo("FAILURE");
         assertThat(row.failureReason()).isEqualTo("USER_NOT_FOUND");
         assertThat(row.enteredEmail()).isEqualTo(unknown);
+        assertThat(row.traceId()).isNotBlank();
     }
 
     @Test
@@ -132,6 +146,7 @@ class AuditAuthenticationEventsIT {
     void failureReasonsAreRecorded() {
         assertThat(api.login(email, "まちがい").statusCode()).isEqualTo(401);
         assertThat(rows.last().failureReason()).isEqualTo("PASSWORD_MISMATCH");
+        assertThat(rows.last().traceId()).isNotBlank();
 
         for (int i = 0; i < 4; i++) {
             api.login(email, "まちがい");
@@ -142,6 +157,7 @@ class AuditAuthenticationEventsIT {
 
         assertThat(rows.count()).isEqualTo(before + 1);
         assertThat(rows.last().failureReason()).isEqualTo("ACCOUNT_LOCKED");
+        assertThat(rows.last().traceId()).isNotBlank();
     }
 
     @Test
@@ -204,34 +220,11 @@ class AuditAuthenticationEventsIT {
         assertThat(row.eventType()).isEqualTo("LOGGED_OUT");
         assertThat(row.result()).isEqualTo("SUCCESS");
         assertThat(row.enteredEmail()).isEqualTo(email);
+        assertThat(row.traceId()).isNotBlank();
 
         int afterLogout = rows.count();
         assertThat(api.logout("unknown-token-value", api.origin()).statusCode()).isEqualTo(204);
         assertThat(rows.count()).isEqualTo(afterLogout);
-    }
-
-    @Test
-    @DisplayName("the audit insert runs on the request thread and issues one insert only")
-    void auditInsertRunsOnTheRequestThread() {
-        SqlStatementCounter.start();
-        api.login(email, PASSWORD);
-        Map<String, List<String>> byThread = SqlStatementCounter.stop();
-
-        assertThat(byThread).as("記録は要求と同じスレッドで行う").hasSize(1);
-        assertThat(byThread.values().iterator().next())
-                .filteredOn(kind -> kind.contains("audit_events"))
-                .containsExactly("insert audit_events");
-    }
-
-    @Test
-    @DisplayName("every audit row of this unit carries the trace id of its request")
-    void everyRowCarriesATraceId() {
-        api.login(email, PASSWORD);
-        api.login(email, "まちがい");
-
-        assertThat(rows.all())
-                .isNotEmpty()
-                .allSatisfy(row -> assertThat(row.traceId()).isNotBlank());
     }
 
     /**

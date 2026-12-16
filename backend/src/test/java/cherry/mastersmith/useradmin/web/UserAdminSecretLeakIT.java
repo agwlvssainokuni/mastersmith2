@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.common.testsupport.RowLockHolder;
 import cherry.mastersmith.common.testsupport.TestDatabase;
@@ -27,7 +28,6 @@ import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.useradmin.testsupport.UserAdminApi;
 import cherry.mastersmith.useradmin.testsupport.UserAdminFixtures;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.time.Instant;
@@ -41,8 +41,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.logging.LogLevel;
 import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -51,8 +51,6 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
@@ -78,7 +76,7 @@ import org.springframework.transaction.PlatformTransactionManager;
  * 対象の ID が無いことを確かめる。止める操作では、ログイン済みの対象のリフレッシュトークンが無効にならないこと（利用者の行を持たれた場合と
  * トークンの行を持たれた場合）と、行を放した後は止められることも確かめる（放した後の操作は確かめの範囲の外）。
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@InternalDbSpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(AuthApiTestConfig.class)
 @ExtendWith(OutputCaptureExtension.class)
 class UserAdminSecretLeakIT {
@@ -116,13 +114,8 @@ class UserAdminSecretLeakIT {
      */
     private static final long WRITE_WAIT_MIN_MILLIS = 1000;
 
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
+    @Value("${spring.datasource.url}")
+    String databaseUrl;
 
     @LocalServerPort
     int port;
@@ -229,7 +222,7 @@ class UserAdminSecretLeakIT {
         int audit = auditCount();
         HttpResponse<String> response;
         long elapsedMillis;
-        try (RowLockHolder holder = RowLockHolder.hold(TestDatabase.url(tempDir), holdSql, target)) {
+        try (RowLockHolder holder = RowLockHolder.hold(databaseUrl, holdSql, target)) {
             assertThat(holder.lockedRows()).isEqualTo(1);
             long start = System.nanoTime();
             response = api.operate(admin, target, action);

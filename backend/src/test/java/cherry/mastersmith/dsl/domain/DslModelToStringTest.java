@@ -24,7 +24,12 @@ import org.junit.jupiter.api.Test;
 
 /**
  * DSL のモデル（{@link DslModel}）の文字列化の単体テスト（Intent 261015-deps-ui-carryover の依頼者の決定 A、FR4.1・NFR4）。名前と
- * 表示名が出ず、識別の先頭と件数だけが出ること、モデルを包む結果の型の文字列にも名前が出ないことを確かめる。
+ * 表示名が出ず、識別の先頭と件数だけが出ることを確かめる。
+ *
+ * <p>2巡目 段3（テストの見直し）で、モデルを包む結果の型（{@code ActiveDsl.Present}・{@code DslReadResult.Valid}・
+ * {@code DslStartupReadResult.Valid}。どれも {@code toString} を上書きしない record）の文字列と、メニューが0件のモデルの文字列の
+ * 確かめを消した。どちらも Java の record の既定の文字列化と文字列の連結だけを見ていた。値を伏せるのは {@link DslModel#toString()}
+ * だけで、それは {@link #toStringHidesNamesAndLabels()} が確かめる。
  */
 class DslModelToStringTest {
 
@@ -54,33 +59,5 @@ class DslModelToStringTest {
         assertThat(model().toString())
                 .isEqualTo("DslModel[dslHash=0123456789ab…, formatVersion=2, schemas=1, menus=2]")
                 .doesNotContain("MARKER");
-    }
-
-    @Test
-    @DisplayName("the present active DSL and the read results hide the names and labels of the model")
-    void wrappingResultsHideNamesAndLabels() {
-        DslModel model = model();
-
-        assertThat(ActiveDsl.of(model).toString())
-                .contains("DslModel[dslHash=0123456789ab…")
-                .doesNotContain("MARKER");
-        assertThat(DslReadResult.valid(model).toString())
-                .contains("DslModel[dslHash=0123456789ab…")
-                .doesNotContain("MARKER");
-        assertThat(new DslStartupReadResult.Valid(model, 3).toString())
-                .contains("prunedMenuItems=3")
-                .doesNotContain("MARKER");
-    }
-
-    @Test
-    @DisplayName("a model without menus prints zero menus")
-    void modelWithoutMenus() {
-        DslModel model = new DslModel(
-                DslModelTest.HASH,
-                DslFormat.CURRENT_VERSION,
-                List.of(DslModelTest.schema("sales", DslModelTest.table("dept", "code"))),
-                List.of());
-
-        assertThat(model.toString()).endsWith("schemas=1, menus=0]");
     }
 }

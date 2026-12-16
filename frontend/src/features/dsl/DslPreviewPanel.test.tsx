@@ -25,10 +25,7 @@ import { DslPreviewPanel, type DslPreviewPanelProps } from './DslPreviewPanel'
 import { errorReport, previewOf } from './testing/fixtures'
 import { renderDsl } from './testing/renderDsl'
 
-function renderPanel(
-  overrides: Partial<DslPreviewPanelProps> = {},
-  languages: readonly string[] = ['ja-JP'],
-) {
+function renderPanel(overrides: Partial<DslPreviewPanelProps> = {}) {
   const props: DslPreviewPanelProps = {
     preview: previewOf(),
     invalidReport: null,
@@ -48,7 +45,7 @@ function renderPanel(
     onShowLatest: vi.fn(),
     ...overrides,
   }
-  return { props, ...renderDsl(<DslPreviewPanel {...props} />, languages) }
+  return { props, ...renderDsl(<DslPreviewPanel {...props} />) }
 }
 
 function missing(n: number): MissingDisplayName[] {
@@ -228,16 +225,6 @@ describe('DslPreviewPanel', () => {
     expect(screen.getByText('<script>alert(1)</script>')).toBeInTheDocument()
     expect(screen.getByText('<img src=x onerror=alert(1)>')).toBeInTheDocument()
     expect(container.querySelector('script, img, b')).toBeNull()
-  })
-
-  it('shows English text', () => {
-    renderPanel({}, ['en-US'])
-
-    expect(screen.getByTestId('dsl-preview-valid')).toHaveTextContent('The DSL passed validation')
-    expect(screen.getByRole('button', { name: 'Apply' })).toBeInTheDocument()
-    expect(screen.getByTestId('dsl-menu-node-0.0')).toHaveTextContent(
-      'Departments (sales.dept_mst)',
-    )
   })
 
   it('shows the schema count before the table count', () => {

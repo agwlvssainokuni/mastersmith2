@@ -52,6 +52,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * {@code /api/**} を公開にするテスト用の決まり（{@code mastersmith.test-fixture.public-api}）は有効にしない。見た目の設定は空に
  * して、開発者の環境変数に影響されないようにする。定期の削除（{@code RefreshTokenCleanupJob}）は止め、接続の回数の比べに混ざらない
  * ようにする。
+ *
+ * <p>2巡目 段3（テストの見直し）で、ログインなしの応答の no-store と共通のセキュリティのヘッダーの確かめ
+ * （{@code anonymousAnswerCarriesTheCommonHeaders}）を消した。ヘッダーはセキュリティの決まり（{@code SecurityConfig} の headers）が
+ * すべての応答に、Cache-Control は道で決める {@code CacheControlFilter} が {@code /api} の下に no-store を付け、同じヘッダーをログインなし
+ * の {@code /api} の応答で {@code config.ExposureIT$SecurityHeaders} が確かめる。
  */
 @InternalDbSpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -197,19 +202,6 @@ class AppearanceApiIT {
     void trailingSlashIsNotPublic() {
         assertAuthenticationRequired(client.get(PATH + "/"));
         assertAuthenticationRequired(client.get(PATH + "/extra"));
-    }
-
-    @Test
-    @DisplayName("the anonymous answer carries no-store and the common security headers")
-    void anonymousAnswerCarriesTheCommonHeaders() {
-        HttpResponse<String> response = client.get(PATH);
-
-        assertThat(response.headers().allValues("Cache-Control")).containsExactly("no-store");
-        assertThat(response.headers().firstValue("Content-Security-Policy"))
-                .hasValueSatisfying(csp -> assertThat(csp).contains("font-src 'self'"));
-        assertThat(response.headers().firstValue("X-Content-Type-Options")).hasValue("nosniff");
-        assertThat(response.headers().firstValue("X-Frame-Options")).hasValue("DENY");
-        assertThat(response.headers().firstValue("Referrer-Policy")).hasValue("same-origin");
     }
 
     @Test

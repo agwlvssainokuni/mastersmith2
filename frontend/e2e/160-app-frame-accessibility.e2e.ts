@@ -34,14 +34,10 @@
 // - 幅（360px・768px・1280px と悪い側の lg・dark・360px）、英語、画面の時間の測りは既定の1組（light・md・blue）を基にする。
 //   測りの値は記録だけで成否にしない（NFR2.8）。
 // - test.step の題・注記・添付に、氏名・メールアドレス・パスワード・トークンを入れない（組と状態の名前と件数・時間だけ）。
-import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { loginAsAdmin } from './support/adminLogin'
-import { missingRequiredRules, runAxe } from './support/axe'
-import {
-  describeAxeNode,
-  labelContentNameProblems,
-  type LabelContentNameCategory,
-} from './support/axeRuleChecks'
+import { inspectState } from './support/axe'
+import type { LabelContentNameCategory } from './support/axeRuleChecks'
 import {
   DISPLAY_COMBOS,
   expectComboApplied,
@@ -82,13 +78,8 @@ import {
   worstMarkerId,
   worstTree,
 } from './support/navTreeFixtures'
-import {
-  describeContainment,
-  describeOverflow,
-  measureHorizontalOverflow,
-  measureViewportContainment,
-} from './support/overflow'
-import { watchPage, type PageWatch } from './support/pageProblems'
+import { expectContained } from './support/overflow'
+import { finishPage, watchExcludedConsole, watchPage, type PageWatch } from './support/pageProblems'
 import { e2eTraceMode } from './support/traceMode'
 import { summarizeRuns, type MeasureRecord } from './support/u6Measure'
 import { armU7Measure, installU7Done, readU7Measure, type U7DoneName } from './support/u7Measure'
@@ -136,75 +127,23 @@ function mockFrame(route: FrameApiRoute): void {
   route.setReply('GET', `${FRAME_API_PATHS.permissions}/columns`, jsonReply(200, myColumnsWire()))
 }
 
-/** 差し替えた失敗に出る読み込みの失敗の表示を集める（watchPage の後に張る）。 */
-function watchExcludedConsole(page: Page): string[] {
-  const excludedTexts: string[] = []
-  page.on('console', (message: ConsoleMessage) => {
-    if (message.type() !== 'error' || !message.text().startsWith('Failed to load resource:')) {
-      return
-    }
-    let pathname = ''
-    try {
-      pathname = new URL(message.location().url).pathname
-    } catch {
-      return
-    }
-    if (isFrameApiPath(pathname) || isBusinessDataApiPath(pathname)) {
-      excludedTexts.push(`console: ${message.text()}`)
-    }
-  })
-  return excludedTexts
-}
-
-/** 問題の一覧の写しから、除く表示を1件ずつ取り除いた残りを返す。 */
-function withoutExcluded(problems: readonly string[], excluded: readonly string[]): string[] {
-  const rest = [...problems]
-  for (const text of excluded) {
-    const index = rest.indexOf(text)
-    if (index >= 0) {
-      rest.splice(index, 1)
-    }
-  }
-  return rest
+/** 差し替えた失敗に出る読み込みの失敗の表示を除く道（骨組みの API・業務データの API） */
+function isExcludedPath(pathname: string): boolean {
+  return isFrameApiPath(pathname) || isBusinessDataApiPath(pathname)
 }
 
 /**
- * 1つの状態を検査し、注記に件数と規則の名前だけを残す。labelCategories を渡した状態では、規則
- * label-content-name-mismatch の区分ごとの passes を確かめる（Intent 261016-business-data-views の B7、U4-NFR5.3）。
+ * 1つの状態を検査し、注記 axe に件数と規則の名前だけを残す（support/axe.ts の inspectState。違反の文に要素の鍵を添える）。
+ * labelCategories を渡した状態では、規則 label-content-name-mismatch の区分ごとの passes を確かめる（Intent
+ * 261016-business-data-views の B7、U4-NFR5.3）。
  */
-async function inspect(
+function inspect(
   page: Page,
   label: string,
   state: string,
-  labelCategories: readonly LabelContentNameCategory[] = [],
+  labelCategories?: readonly LabelContentNameCategory[],
 ): Promise<void> {
-  const summary = await runAxe(page)
-  const overflow = await measureHorizontalOverflow(page)
-  const violationRules = [...new Set(summary.violations.map((violation) => violation.id))]
-  test.info().annotations.push({
-    type: 'axe',
-    description: JSON.stringify({ combo: label, state, violations: violationRules, overflow }),
-  })
-  const name = `${label} ${state}`
-  expect(missingRequiredRules(summary), `${name}: 流れなかった規則`).toEqual([])
-  const targets = summary.violations.flatMap((violation) =>
-    violation.nodes.slice(0, 3).map((node) => describeAxeNode(violation.id, node.key)),
-  )
-  expect(violationRules, `${name}: 違反（${targets.join(' / ')}）`).toEqual([])
-  expect(
-    labelContentNameProblems(summary, labelCategories),
-    `${name}: label-content-name-mismatch の passes`,
-  ).toEqual([])
-  expect(overflow.overflows, describeOverflow(name, overflow)).toBe(false)
-}
-
-/** 開いたメニューの矩形が表示の中に収まることを確かめる。 */
-async function expectContained(page: Page, name: string) {
-  const locator = page.getByRole('menu').last()
-  await expect(locator).toBeVisible()
-  const measured = await measureViewportContainment(locator)
-  test.info().annotations.push({ type: 'rect', description: JSON.stringify({ name, ...measured }) })
-  expect(measured.contained, describeContainment(name, measured)).toBe(true)
+  return inspectState(page, label, state, { labelCategories, describeTargets: true })
 }
 
 /**
@@ -287,44 +226,40 @@ function workRoleTrigger(page: Page) {
   return page.getByTestId('work-role-switcher').getByRole('button')
 }
 
-/** 終わりの確かめ（口・コンソール・CSP） */
-async function finish(
+/**
+ * 終わりの確かめ（口・コンソール・CSP。support/pageProblems.ts の finishPage、注記 u7-problems）。答えの無い業務データの
+ * 要求の確かめは、口の確かめとして除いた表示の件数の確かめの前に流す。
+ */
+function finish(
   page: Page,
   route: FrameApiRoute,
   watch: PageWatch,
   excludedTexts: readonly string[],
   label: string,
 ): Promise<void> {
-  await page.waitForLoadState('networkidle')
-  const business = businessRoutes.get(page)
-  const remaining = withoutExcluded(watch.problems, excludedTexts)
-  test.info().annotations.push({
-    type: 'u7-problems',
-    description: JSON.stringify({
-      combo: label,
-      routeSeen: route.seen,
-      blocked: route.blocked.length,
-      failedReplies: route.failedReplies,
-      businessFailedReplies: business?.failedReplies ?? 0,
-      excludedConsole: excludedTexts.length,
-      remainingProblems: remaining.length,
-      cspViolations: watch.cspViolations.length,
-    }),
+  return finishPage(page, watch, excludedTexts, label, 'u7-problems', () => {
+    const business = businessRoutes.get(page)
+    return {
+      counts: {
+        routeSeen: route.seen,
+        blocked: route.blocked.length,
+        failedReplies: route.failedReplies,
+        businessFailedReplies: business?.failedReplies ?? 0,
+      },
+      expectRoutesClean: () => {
+        expectFrameRouteClean(route, label)
+        expect(business?.blocked ?? [], `${label}: 答えの無い業務データの要求`).toEqual([])
+      },
+      allowedExcluded: route.failedReplies + (business?.failedReplies ?? 0),
+    }
   })
-  expectFrameRouteClean(route, label)
-  expect(excludedTexts.length, `${label}: 除いた表示の件数`).toBeLessThanOrEqual(
-    route.failedReplies + (business?.failedReplies ?? 0),
-  )
-  expect(business?.blocked ?? [], `${label}: 答えの無い業務データの要求`).toEqual([])
-  expect(watch.cspViolations, `${label}: CSP の違反`).toEqual([])
-  expect(remaining, `${label}: 画面の問題`).toEqual([])
 }
 
 /** 管理者でログインし、見本の口を張った状態にする（language を渡せばログインの応答の言語も替える）。 */
 async function startU7(page: Page, combo: DisplayCombo, language?: 'ja' | 'en') {
   const { baseURL } = test.info().project.use
   const watch = await watchPage(page)
-  const excludedTexts = watchExcludedConsole(page)
+  const excludedTexts = watchExcludedConsole(page, isExcludedPath)
   const route = await routeFrameApi(page, baseURL ?? '')
   mockFrame(route)
   businessRoutes.set(
@@ -403,7 +338,7 @@ test.describe('160 app frame accessibility on the built WAR', () => {
         await workRoleTrigger(page).click()
         await expect(page.getByRole('menuitem', { name: LONG_WORK_ROLE })).toBeVisible()
         await check('work-role-menu-3-roles', ['C6'])
-        await expectContained(page, `${combo.name} work-role-menu`)
+        await expectContained(page, 'menu', `${combo.name} work-role-menu`)
         await page.keyboard.press('Escape')
         await expect(page.getByRole('menu')).toHaveCount(0)
       })
@@ -450,7 +385,7 @@ test.describe('160 app frame accessibility on the built WAR', () => {
         await workRoleTrigger(page).click()
         await expect(page.getByRole('menuitem', { name: '切り替える先はありません' })).toBeVisible()
         await check('work-role-menu-single')
-        await expectContained(page, `${combo.name} work-role-single`)
+        await expectContained(page, 'menu', `${combo.name} work-role-single`)
         await page.keyboard.press('Escape')
         route.setWorkRole(jsonReply(200, workRoleWire([], null)))
         await page.goto('/')
@@ -523,7 +458,7 @@ test.describe('160 app frame widths, English and screen time', () => {
       await openLeaf(page)
       await workRoleTrigger(page).click()
       await inspect(page, label, 'work-role-menu-3-roles')
-      await expectContained(page, `${label} work-role-menu`)
+      await expectContained(page, 'menu', `${label} work-role-menu`)
       await page.keyboard.press('Escape')
 
       await page.goto('/me/permissions')

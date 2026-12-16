@@ -43,6 +43,12 @@ import org.springframework.transaction.support.TransactionTemplate;
  * {@code AuditEventRepositoryIT} からここへ移した（文脈を1つ減らすため。発行した SQL を数える {@link SqlStatementCounter} を足した）。
  * もとのクラスの ID・発生の日時の順での読み取りの確かめ2つは、本体が使わない読み取りのメソッド（{@code findById}・
  * {@code findAllByOrderByOccurredAtAsc}）の確かめだったため消した（保存して読み直すことは {@link #savedAndReadBack()} が確かめる）。
+ *
+ * <p>2巡目 段3（テストの見直し）で、前の版の列だけの追記で V10 の3列が空になることの確かめ（{@code previousVersionInsertLeavesNewColumnsEmpty}）
+ * を消した。すべての移行の後に前の版の列だけを追記し、V10 の3列を含む新しい6列が空になることは、移行の互換の
+ * {@code AuditMigrationCompatibilityIT#previousVersionAppendsAfterTheMigration} が確かめる。空の列を読んだときに詳細が null になることは、
+ * {@link #optionalColumnsMayStayEmpty()} に確かめを足した（ロール・グループの対象が空で読めることは {@link #roleGroupColumns()}、
+ * 対象の利用者を読めることは {@link #targetColumns()} が確かめる）。
  */
 @InternalDbSpringBootTest(
         properties = "spring.jpa.properties.hibernate.session_factory.statement_inspector="
@@ -132,6 +138,7 @@ class AuditSchemaIT {
         assertThat(found.getUserAgent()).isNull();
         assertThat(found.getRequestPath()).isNull();
         assertThat(found.getTraceId()).isNull();
+        assertThat(found.getDetail()).isNull();
     }
 
     @Test
@@ -265,31 +272,6 @@ class AuditSchemaIT {
                 .containsEntry("COLUMN_NAME", "TARGET_TABLE")
                 .containsEntry("CHARACTER_MAXIMUM_LENGTH", 255L);
         assertThat(columns.get(2)).containsEntry("COLUMN_NAME", "WORK_ROLE_ID").containsEntry("DATA_TYPE", "BIGINT");
-    }
-
-    @Test
-    @DisplayName("an insert with only the previous version's columns succeeds and leaves the three V10 columns empty")
-    void previousVersionInsertLeavesNewColumnsEmpty() {
-        jdbc.update(
-                "INSERT INTO audit_events (occurred_at, event_type, result, entered_email, failure_reason, source_ip,"
-                        + " user_agent, request_path, trace_id, actor_user_id, dsl_hash, dsl_source, rejection_kind,"
-                        + " target_user_id, target_invitation_id)"
-                        + " VALUES (?, 'USER_SUSPENDED', 'SUCCESS', NULL, NULL, '192.0.2.41', NULL, NULL, 'trace-0041',"
-                        + " 51, NULL, NULL, NULL, 52, NULL)",
-                OffsetDateTime.parse("2026-10-08T02:00:00Z"));
-
-        Map<String, Object> row =
-                jdbc.queryForMap("SELECT audit_event_id, target_role_id, target_group_id, detail FROM audit_events"
-                        + " WHERE trace_id = 'trace-0041'");
-        AuditEvent found = find(((Number) row.get("AUDIT_EVENT_ID")).longValue());
-
-        assertThat(row)
-                .containsEntry("TARGET_ROLE_ID", null)
-                .containsEntry("TARGET_GROUP_ID", null)
-                .containsEntry("DETAIL", null);
-        assertThat(found.getEventType()).isEqualTo(AuditEventType.USER_SUSPENDED);
-        assertThat(found.getTargetUserId()).isEqualTo(52L);
-        assertThat(found.getDetail()).isNull();
     }
 
     @Test

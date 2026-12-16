@@ -1,6 +1,6 @@
 # 内部DB（internaldb）のテストの PCL
 
-`backend/src/test/java/cherry/mastersmith/internaldb/` の下のテストを、マトリクス型の PCL に書き起こしたものです。書き方は `docs/pcl/README.md` に従います。テストの部品（`testsupport/`）は表にしていませんが、その中の本物のテスト（`InternalDbPostgresRuntimeCheckTest`）は表にしました。
+`backend/src/test/java/cherry/mastersmith/internaldb/` の下のテストを、マトリクス型の PCL に書き起こしたものです。書き方は `docs/pcl/README.md` に従います。テストの部品（`testsupport/`）は表にしていません。その中の本物のテスト（`InternalDbPostgresRuntimeCheckTest`）は表にしていましたが、2巡目 段3で対象DB の `ContainerRuntimeCheckTest` と1つの `common/testsupport/ContainerRuntimeRequirementTest` にまとめ、表を `docs/pcl/backend/common.md` の「ContainerRuntimeRequirement」へ移しました。
 
 ## 対象のテストのファイル
 
@@ -18,7 +18,6 @@
 | `internaldb/platform/InternalDbSecretLeakIT.java` | [IT] |
 | `internaldb/migration/H2MigrationFilesUnchangedTest.java` | [Unit] |
 | `internaldb/migration/MigrationSetsConsistencyTest.java` | [Unit] |
-| `internaldb/testsupport/InternalDbPostgresRuntimeCheckTest.java` | [Unit] |
 | `internaldb/postgres/InternalDbPostgresMigrationIT.java` | [Pg-IT] |
 | `internaldb/postgres/InternalDbPostgresMigrationFailureIT.java` | [Pg-IT] |
 | `internaldb/postgres/InternalDbPostgresStartupFailureIT.java` | [Pg-IT] |
@@ -45,7 +44,7 @@
 1. InternalDbUrlResolver・InternalDbSettings（内部DB の種類の判断）（19 列）
 2. InternalDbKind・InternalDbFlywayCustomizer（種類ごとの設定と移行の置き場）（5 列）
 3. application.yaml の内部DB の値（設定ファイル）（3 列）
-4. InternalDbPostgresRuntimeCheck（PostgreSQL のテストのコンテナの実行環境の確かめ）（9 列）
+4. （2巡目 段3で `docs/pcl/backend/common.md` の「ContainerRuntimeRequirement」へ移した: InternalDbPostgresRuntimeCheck（PostgreSQL のテストのコンテナの実行環境の確かめ））
 5. StartupFailureReporter・InternalDbStartupException（起動の失敗の分類と記録）（19 列）
 6. InternalDbPoolCustomizer・InternalDbPlatformConfiguration（接続プールへの設定）（14 列）
 7. アプリの起動の失敗（内部DB の判断・接続・移行の失敗と秘密の伏せ）（8 列）
@@ -59,9 +58,9 @@
 15. 利用者の検索（PostgreSQL の上の `GET /api/admin/users?q=`）（15 列）
 16. 大きなバイナリとハッシュの往復（PostgreSQL の bytea）（7 列）
 17. 時刻の往復と期限の境（PostgreSQL の上の時刻）（9 列）
-18. 構造の決まり（内部DB の起動の部品と PostgreSQL のテスト）（11 列）
+18. 構造の決まり（内部DB の起動の部品と PostgreSQL のテスト）（10 列）
 
-（合計 17 表・202 列。段3で9列を消した。2巡目 段1で4列を消し、表を1つ消した。206 列から 202 列）
+（合計 16 表・192 列。段3で9列を消した。2巡目 段1で4列を消し、表を1つ消した。206 列から 202 列。2巡目 段3で、表「InternalDbPostgresRuntimeCheck」（9 列）を common.md へ移し、構造の決まりの表から1列を消した）
 
 ## 重複候補の要約
 
@@ -79,14 +78,14 @@
 - 消した: 1（`PgLockFailureClassificationIT#previewPlaceIsALockFailure`）、2（`PgCaseSensitivityIT#emailAddresses` の招待の部分）、3（`PgCaseSensitivityIT` の名前の組の「同じ名前」の組）、4（`InternalDbPoolCustomizerTest#setterWorksBeforeTheFirstConnection`）、5（`#foreignKeysKeepTheirNames` の ON DELETE の確かめ）。
 - 消した（同じ枝の値を減らした）: `InternalDbUrlResolverTest` の MariaDB と空白3字、`StartupFailureReporterTest` の XX000、`PgTimeRoundTripIT#invitationExpiryBoundary` の期限の 1 マイクロ秒後。
 - 残した: 6（`PgSharedAppSmokeIT#holderMakesAppWriteWait`）。表示の設定の保存（利用者の行を握る・応答 500）は、作業ロールの保存（作業ロールの選択の行を握る・409 ROLE_BUSY）と本体の経路が違い、同じ経路を通る残す側が無いため。2巡目 段1で `PgWriteWaitIT` へ移した（クラスは消した）。
-- まとめる候補のまま: 7 と、決まりで必要な Pg-IT・SecretLeakIT・境界テストの組。境界テストの C02（表「構造の決まり」）は、`ArchitectureTest` の規則ではなく機能の境界テストの規則のため残した。
+- まとめる候補のまま: 7 と、決まりで必要な Pg-IT・SecretLeakIT・境界テストの組。境界テストの C02（表「構造の決まり」）は、`ArchitectureTest` の規則ではなく機能の境界テストの規則のため残した（2巡目 段3で、依頼者の承認を得て消した）。
 
 段4の扱い（確かめる中身を減らさずに、同じ形のテストをまとめた）:
 - まとめた: `PgCaseSensitivityIT#roleNames` と `#groupNames` → `#namesDifferingOnlyInCase`（`@CsvSource` の2行。作る先の API と code だけが違う）。
 - 残した（まとめない）: 7（`InternalDbStartupFailureIT` と `InternalDbSecretLeakIT`）。どちらも Spring のテストの文脈を持たず、テストごとに起動の引数が違うアプリを起動して失敗させるため、1クラスにしても起動は減らない。秘密の確かめを片方へ寄せて消す形は段4のまとめ方に当たらない。
 - 残した（まとめない）: `Pg*IT` の各クラス（同じ `PgApp.start()` の形のクラスが多い）。クラスごとに専用のデータベースのアプリを起動して、ほかのクラスが作った利用者・役割・行の握りから件数と待ちを切り離している（共有のアプリ `PgSharedApp` の説明の決まり）。1つのアプリにまとめるとクラスの間で状態が響くうえ、通常の結合テストと CI では流れないため、時間の得も明示して流すときだけ。
 - 2巡目 段1（テストの時間を短くする）: `PgCaseSensitivityIT`・`PgDeadlockIT`・`PgWriteWaitIT`・`PgSkipLockedLoginIT`・`PgLockFailureClassificationIT`・`PgBinaryRoundTripIT` の6つを、クラスごとのアプリから共有のアプリ（`PgSharedApp`）に替えた。どれも起動の設定を変えず、作る名前・利用者は実行ごとの値で、握りは各テストの後に解き、全体の状態（DSL の適用・メニュー・表の定義・トリガー・プールの設定・時差）を変えない（このタスクは1つの JVM で順に流れる）。全体の状態に触れる・起動の設定が違う・全体の件数を見るクラス（`PgUserSearchIT`・`PgKeyConflictIT`・`PgFailureTransactionIT`・`PgRowLockWaitIT`・`PgPortableSqlIT`・`PgViolationClassificationIT`・`PgTimeRoundTripIT`・`PgSecretLeakIT`・`PgDslFlowIT`・`PgNavigationFlowIT`・`PgInvitationFlowIT`）は、クラスごとのアプリのまま。あわせて、`InternalDbPostgresBaselineIT` を `InternalDbPostgresMigrationIT` に、`PgSharedAppSmokeIT` の待ちの確かめを `PgWriteWaitIT` に寄せ、7（`InternalDbStartupFailureIT` と `InternalDbSecretLeakIT`）をまとめた（各表の変換メモ）。列は表「PostgreSQL のテストの共有の部品」の2列と、表「アプリの起動の失敗」の2列が減った。
-- 部品の写し: `InternalDbPostgresRuntimeCheck` と対象DB の `ContainerRuntimeCheck` は、判定を段2で `common/testsupport/ContainerRuntimeRequirement` に寄せ済みで、文とロガーだけが違う薄い拡張のため残した（表「InternalDbPostgresRuntimeCheck」の変換メモ）。
+- 部品の写し: `InternalDbPostgresRuntimeCheck` と対象DB の `ContainerRuntimeCheck` は、判定を段2で `common/testsupport/ContainerRuntimeRequirement` に寄せ済みで、文とロガーだけが違う薄い拡張のため残した。2巡目 段3で、2つの単体テストを包む型を引数にした `common/testsupport/ContainerRuntimeRequirementTest` にまとめた（拡張のクラスは残す。表は common.md へ移した）。
 - 補助の写しを寄せた: `InternalDbStartupFailureIT` と `InternalDbPostgresMigrationFailureIT` の同じ `startupErrors` を `testsupport/InternalDbStartupProbe#startupErrors` に、`PgBinaryRoundTripIT` の `sha256` を `testsupport/PortableFixture#sha256`（同じ写しを公開にした）に寄せた。`PgBinaryRoundTripIT` と `DslAdminApiIT` の同じ `padded` は、PostgreSQL のテストが使ってよい補助の一覧（`PgTestBoundaryArchitectureTest`）に dslmanage の補助が無く、構造の検査に手を付けないため、残した（まとめない）。
 - そのほかの候補の理由は、各表の変換メモに書いた。
 
@@ -211,51 +210,6 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C03 の既定の置き場は、表「InternalDbKind・InternalDbFlywayCustomizer」の C01（H2 の置き場）と値が同じだが、こちらは設定ファイルの既定を見るため対象が違う。重複ではない。
 - C01 は、表「アプリの起動の失敗」でログに秘密が出ないことの前提（ロガーを止める）を設定の側から確かめる。
-
-### InternalDbPostgresRuntimeCheck（PostgreSQL のテストのコンテナの実行環境の確かめ）
-
-#### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[確かめる対象]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ decide(実行環境の有無, 必須か) | ◯ | ◯ | ◯ |   |   |   |   |   | ◯ |
-| IN | IN-1.2 | └ requiresContainerRuntime(CI の値, プロパティの値) |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |   |
-| IN | IN-2 | **[実行環境]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ ある | ◯ | ◯ |   |   |   |   |   |   |   |
-| IN | IN-2.2 | └ 無い |   |   | ◯ |   |   |   |   |   | ◯ |
-| IN | IN-3 | **[必須か（decide の引数）]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 必須でない | ◯ |   |   |   |   |   |   |   | ◯ |
-| IN | IN-3.2 | └ 必須 |   | ◯ | ◯ |   |   |   |   |   |   |
-| IN | IN-4 | **[CI・プロパティの値]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.1 | └ CI が true、プロパティ無し |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-4.2 | └ CI 無し、プロパティが true |   |   |   |   | ◯ |   |   |   |   |
-| IN | IN-4.3 | └ CI が大文字の TRUE、プロパティが false |   |   |   |   |   | ◯ |   |   |   |
-| IN | IN-4.4 | └ どちらも無し |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-4.5 | └ CI が false、プロパティが空 |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-1 | **[判断]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 例外を出さない（テストを進める） | ◯ | ◯ |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ IllegalStateException（飛ばさずに失敗） |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-1.3 | └ TestAbortedException（決まった文言で中断） |   |   |   |   |   |   |   |   | ◯ |
-| OU | OU-1.4 | └ 必須（true） |   |   |   | ◯ | ◯ | ◯ |   |   |   |
-| OU | OU-1.5 | └ 必須でない（false） |   |   |   |   |   |   | ◯ | ◯ |   |
-| OU | OU-2 | **[ログ]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ WARN が1件だけで、統合しないことを伝える文言を含む |   |   |   |   |   |   |   |   | ◯ |
-
-#### 2. 列とテストの対応表
-- C01: `InternalDbPostgresRuntimeCheckTest#available`（必須でない） [Unit]
-- C02: `InternalDbPostgresRuntimeCheckTest#available`（必須） [Unit]
-- C03: `InternalDbPostgresRuntimeCheckTest#failsWhenRequired` [Unit]
-- C04: `InternalDbPostgresRuntimeCheckTest#requiresContainerRuntime`（CI が true） [Unit]
-- C05: `InternalDbPostgresRuntimeCheckTest#requiresContainerRuntime`（プロパティが true） [Unit]
-- C06: `InternalDbPostgresRuntimeCheckTest#requiresContainerRuntime`（大文字の TRUE） [Unit]
-- C07: `InternalDbPostgresRuntimeCheckTest#requiresContainerRuntime`（どちらも無し） [Unit]
-- C08: `InternalDbPostgresRuntimeCheckTest#requiresContainerRuntime`（false と空） [Unit]
-- C09: `InternalDbPostgresRuntimeCheckTest#abortsWithWarningLocally` [Unit]
-
-#### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: なし。C07 と C08 は同じ結果（false）だが、値が無い場合と false・空の場合で同値クラスが違う。
-- `testsupport/` の下にあるが、本物のテストのため表にした。決まり（コンテナの実行環境が無いときに警告して飛ばす・CI では飛ばさない）を確かめる。
-- 部品の写し（段4の確かめ）: この拡張と対象DB の拡張 `targetdb/testsupport/ContainerRuntimeCheck` は、判定の仕組みを段2で `common/testsupport/ContainerRuntimeRequirement` に寄せてあり、残るのは飛ばしたときの文と警告のロガーだけ。残した（まとめない）: 中身の同じ写しではなく、拡張のクラスの名前を `@InternalDbPostgresIT` と構造の検査（`InternalDbBoundaryArchitectureTest`）が参照する。単体テストも、拡張ごとの文とロガーを確かめるため残した（表「ContainerRuntimeCheck」（`docs/pcl/backend/targetdb.md`）と同じ形）。
 
 ### StartupFailureReporter・InternalDbStartupException（起動の失敗の分類と記録）
 
@@ -488,7 +442,7 @@
 | IN | IN-1.1 | └ H2 のファイル（前の版の移行 V1〜V14 だけで作り、利用者を1人入れたもの） | ◯ |   |   |   |   |   |   |   |   |   |
 | IN | IN-1.2 | └ 空の PostgreSQL（コンテナ）。クラスで1回起動したアプリを共有 |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   | ◯ |
 | IN | IN-1.3 | └ 空の PostgreSQL に、初期管理者の設定を付けて2回起動 |   |   |   |   |   |   |   | ◯ |   |   |
-| IN | IN-1.4 | └ 空の PostgreSQL に起動 |   |   |   |   |   |   |   |   | ◯ |  |
+| IN | IN-1.4 | └ 空の PostgreSQL に起動 |   |   |   |   |   |   |   |   | ◯ |   |
 | IN | IN-2 | **[確かめの操作]** |   |   |   |   |   |   |   |   |   |   |
 | IN | IN-2.1 | └ 移行の履歴を読む | ◯ | ◯ |   |   |   |   |   |   |   |   |
 | IN | IN-2.2 | └ カタログの名前と H2 の移行に書いた名前を突き合わせる |   |   | ◯ |   |   |   |   |   |   |   |
@@ -1017,32 +971,30 @@
 ### 構造の決まり（内部DB の起動の部品と PostgreSQL のテスト）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[検査の対象]** |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 本体の `internaldb.platform` のクラス | ◯ | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.2 | └ 本体の `internaldb` の外のクラス |   |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-1.3 | └ テストの注釈 `@InternalDbPostgresIT` |   |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-1.4 | └ すべてのテストのクラス（注釈の外の `@ExtendWith`） |   |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-1.5 | └ `internaldb`・`postgres` の下のテストのクラス（Pg…IT と U3 の部品） |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1 | **[依存の向き]** |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ JDK・Spring・Flyway・Hikari・SLF4J・`internaldb` の中にだけ依存する | ◯ |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 業務の機能・`targetdb`・`common`・`config` に依存しない |   | ◯ |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ `internaldb` に依存しない（Spring が自動で組み立てる） |   |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-1.4 | └ H2 の型と H2 向けのテストの部品に依存しない |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-1.5 | └ 既存のテストの部品は決めた一覧のものだけを使う |   |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-2 | **[テストの登録の形]** |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 注釈が出力の捕まえを実行環境の確かめより先に登録する |   |   | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-2.2 | └ 実行環境の確かめを注釈の外で直に登録するクラスが無い |   |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-2.3 | └ 対象が見つかり、Pg…IT の名前のクラスはすべて注釈を持つ |   |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-2.4 | └ 注釈の付いたクラスはすべて …IT の名前で、1つ以上ある（Gradle の絞り込みから漏れない） |   |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-3 | **[ソースの書き方]** |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ H2 のテストの DB の URL・登録の呼び出し（`TestDatabase.url`・`register`）が無い |   |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-3.2 | └ コンテナのイメージの参照と H2 だけの SQL が無い |   |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[検査の対象]** |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 本体の `internaldb.platform` のクラス | ◯ |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.2 | └ 本体の `internaldb` の外のクラス |   |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-1.3 | └ テストの注釈 `@InternalDbPostgresIT` |   | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-1.4 | └ すべてのテストのクラス（注釈の外の `@ExtendWith`） |   |   | ◯ |   |   |   |   |   |   |   |
+| IN | IN-1.5 | └ `internaldb`・`postgres` の下のテストのクラス（Pg…IT と U3 の部品） |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[依存の向き]** |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ JDK・Spring・Flyway・Hikari・SLF4J・`internaldb` の中にだけ依存する | ◯ |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.3 | └ `internaldb` に依存しない（Spring が自動で組み立てる） |   |   |   | ◯ |   |   |   |   |   |   |
+| OU | OU-1.4 | └ H2 の型と H2 向けのテストの部品に依存しない |   |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-1.5 | └ 既存のテストの部品は決めた一覧のものだけを使う |   |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-2 | **[テストの登録の形]** |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 注釈が出力の捕まえを実行環境の確かめより先に登録する |   | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-2.2 | └ 実行環境の確かめを注釈の外で直に登録するクラスが無い |   |   | ◯ |   |   |   |   |   |   |   |
+| OU | OU-2.3 | └ 対象が見つかり、Pg…IT の名前のクラスはすべて注釈を持つ |   |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-2.4 | └ 注釈の付いたクラスはすべて …IT の名前で、1つ以上ある（Gradle の絞り込みから漏れない） |   |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-3 | **[ソースの書き方]** |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ H2 のテストの DB の URL・登録の呼び出し（`TestDatabase.url`・`register`）が無い |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-3.2 | └ コンテナのイメージの参照と H2 だけの SQL が無い |   |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `InternalDbBoundaryArchitectureTest#platformDependsOnlyOnAllowedLibraries` [Arch]
-- C02: `InternalDbBoundaryArchitectureTest#platformDoesNotDependOnFeatures` [Arch]
 - C03: `InternalDbBoundaryArchitectureTest#postgresItAnnotationRegistersOutputCaptureFirst` [Arch]
 - C04: `InternalDbBoundaryArchitectureTest#runtimeCheckIsRegisteredOnlyThroughTheAnnotation` [Arch]
 - C05: `InternalDbBoundaryArchitectureTest#nothingDependsOnInternalDb` [Arch]
@@ -1054,6 +1006,6 @@
 - C11: `PgTestBoundaryArchitectureTest#sourcesHaveNoImageReferenceNorH2Sql` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 は C01 に包まれる（C01 の許す先に業務の機能・`targetdb`・`common`・`config` が入っていないため、C01 が通れば C02 も通る）。同じ層のため、C02 は消す候補（ただし、禁じる先を明示する文書の役目を持たせるなら残してよい）。段3では残した（機能の境界テストの規則で、`ArchitectureTest` の規則に含まれるものではないため）。
+- 消した（2巡目 段3、依頼者の承認による）: C02（`InternalDbBoundaryArchitectureTest#platformDoesNotDependOnFeatures`。`internaldb.platform` は業務の機能・`targetdb`・`common`・`config` に依存しない）。C01 と規則を当てる元（`internaldb.platform..`）が同じで、C02 が禁じていた先はどれも C01 の許す先（JDK・Spring・Flyway・Hikari・SLF4J・`internaldb`）の外のため、同じ依存は C01 が禁じる（`docs/pcl/backend/architecture.md` の依存してよい先の表の C31）。
 - 重複候補: C08 の H2 向けのテストの部品の禁止と、C10 の許す一覧は重なる（C10 の一覧に無い部品は C10 で止まる）。C08 は `org.h2` の型と、U1 の注釈の付いたクラス（C10 の対象の外）も見るため、対象が違う。重複ではない。
 - 機能の境界テスト（`<機能>BoundaryArchitectureTest`）は決まりで必要なため、消す候補にしない。

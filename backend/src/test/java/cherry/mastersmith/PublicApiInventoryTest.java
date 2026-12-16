@@ -30,31 +30,16 @@ import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 /**
  * 検査の検査: PUBLIC の口の一覧の比べ（{@link PublicApiInventory}）が増減を本当に落とすことの確かめ（security-design 4.4.1、
  * 要件 NFR1.6 の境界）。Spring を起動しない。
+ *
+ * <p>2巡目 段3（テストの見直し）で、一覧の件数の定数を写して比べる確かめ（{@code holdsNineEntries}）と、道の変数の名前の変更・
+ * {@code /error} の方法の足し引きで増えた行と減った行が出る確かめ（{@code renamedPathVariableIsReported}・
+ * {@code addedErrorMethodIsReported}・{@code removedErrorMethodIsReported}）を消した。後の3本が見ていたのは、record と
+ * {@link Set} の等しさ（Java の振る舞い）だけで、比べの2つの枝（増えた行・減った行）は {@link #addedEndpointIsReported()}・
+ * {@link #removedEndpointIsReported()} が確かめる。
  */
 class PublicApiInventoryTest {
 
     private static final PublicApiEntry PROBLEM = PublicApiEntry.of("/api/problems/{slug}", "GET");
-
-    private static final PublicApiEntry ERROR_READ = PublicApiEntry.of("/error", "GET", "HEAD", "OPTIONS");
-
-    private static Set<PublicApiEntry> replace(PublicApiEntry from, PublicApiEntry to) {
-        Set<PublicApiEntry> copy = new HashSet<>(PublicApiInventory.EXPECTED);
-        assertThat(copy.remove(from)).as("見本の元の行が一覧にある").isTrue();
-        copy.add(to);
-        return copy;
-    }
-
-    @Test
-    @DisplayName("the inventory holds the nine PUBLIC endpoints counted per handler method")
-    void holdsNineEntries() {
-        assertThat(PublicApiInventory.EXPECTED).hasSize(9);
-        assertThat(PublicApiInventory.EXPECTED.stream()
-                        .mapToInt(entry ->
-                                entry.methods().size() * entry.patterns().size())
-                        .sum())
-                .as("方法と道の組では 14")
-                .isEqualTo(14);
-    }
 
     @Test
     @DisplayName("an unchanged set of PUBLIC endpoints shows no difference")
@@ -88,39 +73,6 @@ class PublicApiInventoryTest {
 
         assertThat(diff.added()).isEmpty();
         assertThat(diff.removed()).containsExactly(appearance);
-    }
-
-    @Test
-    @DisplayName("renaming a path variable shows one added and one removed row")
-    void renamedPathVariableIsReported() {
-        PublicApiEntry renamed = PublicApiEntry.of("/api/problems/{name}", "GET");
-
-        Diff diff = PublicApiInventory.diff(PublicApiInventory.EXPECTED, replace(PROBLEM, renamed));
-
-        assertThat(diff.added()).containsExactly(renamed);
-        assertThat(diff.removed()).containsExactly(PROBLEM);
-    }
-
-    @Test
-    @DisplayName("adding a declared method to /error shows one added and one removed row")
-    void addedErrorMethodIsReported() {
-        PublicApiEntry withTrace = PublicApiEntry.of("/error", "GET", "HEAD", "OPTIONS", "TRACE");
-
-        Diff diff = PublicApiInventory.diff(PublicApiInventory.EXPECTED, replace(ERROR_READ, withTrace));
-
-        assertThat(diff.added()).containsExactly(withTrace);
-        assertThat(diff.removed()).containsExactly(ERROR_READ);
-    }
-
-    @Test
-    @DisplayName("removing a declared method from /error shows one added and one removed row")
-    void removedErrorMethodIsReported() {
-        PublicApiEntry withoutHead = PublicApiEntry.of("/error", "GET", "OPTIONS");
-
-        Diff diff = PublicApiInventory.diff(PublicApiInventory.EXPECTED, replace(ERROR_READ, withoutHead));
-
-        assertThat(diff.added()).containsExactly(withoutHead);
-        assertThat(diff.removed()).containsExactly(ERROR_READ);
     }
 
     @Test

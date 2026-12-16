@@ -37,10 +37,9 @@
 | `backend/src/test/java/cherry/mastersmith/targetdb/service/MysqlTargetSchemaReaderIT.java` | [IT-TC] MySQL |
 | `backend/src/test/java/cherry/mastersmith/targetdb/service/MariadbTargetSchemaReaderIT.java` | [IT-TC] MariaDB |
 | `backend/src/test/java/cherry/mastersmith/targetdb/service/PostgresTargetSchemaReaderIT.java` | [IT-TC] PostgreSQL |
-| `backend/src/test/java/cherry/mastersmith/targetdb/testsupport/ContainerRuntimeCheckTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/targetdb/testsupport/ExtensionOrderArchitectureTest.java` | [Arch] |
 
-`testsupport/` のほかのファイル（`TargetDbTestDatabase`・`MysqlFamilyTestDatabase`・`PostgresTestDatabase`・`TargetDbImages`・`TargetDbFixture`・`SilentServer`・`StallingRelay`（2巡目 段1で `businessdata/testsupport` から移した）・`ContainerRuntimeCheck`・`TargetDbAppLog`）はテストの部品のため表にしない。`TargetDbAppLog`（アプリのログだけを取り出す補助）は、段4で `AbstractTargetSchemaReaderIT` と `DslTargetDbIT` の同じ写しを寄せたもの。`testsupport/` の中の `ContainerRuntimeCheckTest` と `ExtensionOrderArchitectureTest` はテストそのもののため表にした。
+`testsupport/` のほかのファイル（`TargetDbTestDatabase`・`MysqlFamilyTestDatabase`・`PostgresTestDatabase`・`TargetDbImages`・`TargetDbFixture`・`SilentServer`・`StallingRelay`（2巡目 段1で `businessdata/testsupport` から移した）・`ContainerRuntimeCheck`・`TargetDbAppLog`）はテストの部品のため表にしない。`TargetDbAppLog`（アプリのログだけを取り出す補助）は、段4で `AbstractTargetSchemaReaderIT` と `DslTargetDbIT` の同じ写しを寄せたもの。`testsupport/` の中の `ExtensionOrderArchitectureTest` はテストそのもののため表にした。同じく表にしていた `ContainerRuntimeCheckTest` は、2巡目 段3で内部DB の `InternalDbPostgresRuntimeCheckTest` と1つの `common/testsupport/ContainerRuntimeRequirementTest` にまとめ、表を `docs/pcl/backend/common.md` の「ContainerRuntimeRequirement」へ移した。
 
 ## 表の目次
 
@@ -67,7 +66,7 @@
 21. JdbcTargetSchemaReader（スキーマの読み取りの口: 失敗の分類とログ） — 17 列
 22. SchemaQueries（情報スキーマの読み手: MysqlSchemaQueries・PostgresSchemaQueries） — 26 列
 23. 見本の対象DB の初期化の台本（`docker/targetdb/<種類>/`） — 6 列
-24. ContainerRuntimeCheck（コンテナの実行環境の確かめ） — 8 列
+24. （2巡目 段3で `docs/pcl/backend/common.md` の「ContainerRuntimeRequirement」へ移した: ContainerRuntimeCheck（コンテナの実行環境の確かめ））
 25. 構造の決まり（targetdb の境界と、対象DB のテストの拡張の順） — 10 列
 
 ## 重複候補の要約
@@ -82,7 +81,7 @@
 - 消した: `TargetDbWriteSettingsTest#oneCredentialOnly` の利用者だけの組（`#oneWarningForIncomplete` に含まれる）。
 - 消した: `TargetDbSettingsTest#unsupportedType` の h2・sqlserver、`#referenceLimitsShorterThanOneSecond` の 0.5 秒（同じ枝の別の値が残る）。
 - 消した: `TargetWriteDataSourceConfigTest#condition` の成り立たない3つの入力のうち2つ（分類の網羅は `TargetDbWriteSettingsTest` に任せる）。
-- 消した: `ContainerRuntimeCheckTest#requiresContainerRuntime` の大文字・小文字の4つの入力のうち2つ。
+- 消した: `ContainerRuntimeCheckTest#requiresContainerRuntime` の大文字・小文字の4つの入力のうち2つ（2巡目 段3で、内部DB の側の同じ確かめとまとめたときに、CI だけが true の入力が戻った。`docs/pcl/backend/common.md` の「ContainerRuntimeRequirement」）。
 - PostgreSQL だけにした: `AbstractTargetSchemaReaderIT#nothingIsWrittenToTheTarget`（ログインと監査は対象DB に触れず、製品に依らない）。
 - 残した: `TargetSchemaReaderTest#generateTimeout` と `#generateHasNoOverallLimit`（どちらも他方を含まない。段4でまとめる候補）。
 - 残した: `TargetDbSettingsTest#invalidTimings` と `#listAndDetailLimitBoundary`、`TargetDbPropertiesTest#referenceDefaults` と `#bindsReferenceSettings`、`#longestIgnoresTheWriteLimit` と `#longestIncludesTheReferenceLimit`（まとめる候補、または経路・確かめが違う）。
@@ -100,6 +99,9 @@
 - 製品に依らない対象DB のケース: 段3の `nothingIsWrittenToTheTarget` のほかに、受け持ちの3製品のテスト（`AbstractSchemaQueriesIT`・`AbstractTargetSchemaReaderIT`・`TargetDbTimeZoneIT`・`TargetDbSampleInitScriptIT`）に残りは無い（どれも製品ごとの問い合わせ・ドライバー・台本・時差の SQL を通る）。
 
 3種類の対象DB の結合テスト（[IT-TC]）・`TargetDbSecretLeakIT`・性質ベースのテスト（`SqlIdentifiersTest`）・認証の失敗の場合は決まりで必要なため、重なりがあっても「まとめる候補」とした。
+
+2巡目 段3の扱い（重なったテストを消す・まとめる）:
+- まとめた: `testsupport/ContainerRuntimeCheckTest` と内部DB の `InternalDbPostgresRuntimeCheckTest` は、どちらも `common/testsupport/ContainerRuntimeRequirement` に判定を任せる薄い拡張を同じ4つの形で確かめていた。包む型を引数にした1つの `common/testsupport/ContainerRuntimeRequirementTest` にまとめ、表「ContainerRuntimeCheck」（8 列）を `docs/pcl/backend/common.md` の「ContainerRuntimeRequirement」へ移した（2つの表の入力を合わせて、どちらの包む型にも当てる。確かめは減らしていない）。表は 24 枚・362 列になった。
 
 
 ---
@@ -1305,43 +1307,6 @@
 - 重複候補: C01〜C03 と C04〜C06 の OU-1.1・OU-1.2（書き込みのアカウントの権限）は同じ確かめの部品（`assertWriterRights`）を通す。C04〜C06 は流し直しの後に2回呼ぶ。台本の流し方が違うため重複ではない。決まりで必要な対象DB のコンテナのテスト（書き込みのアカウントに DDL を与えない決まり）のため、消す候補にはしない。
 - まとめた（2巡目 段1）: もとの `#initScripts`（C01〜C03）と `#rerunOnExistingDatabase`（C04〜C06）は、製品ごとに別のコンテナを起動していた。1つのテスト（`#initScriptsAndRerun`）で同じコンテナを続けて使い、(a) の確かめの後に管理者で書き込みのアカウントを消して (b) の前提（01・02 だけの状態）を作る形にした（MySQL・MariaDB は `DROP USER`、PostgreSQL は `DROP OWNED BY` と `DROP ROLE`）。列（IN・OU の組）は変えていない。コンテナの起動が製品ごとに 2 回から 1 回になる。
 - OU-2.1 は `SchemaQueries` の表の C22〜C24（読み取りの権限だけのアカウントは書き込めない）と同じ決まりを、テストの部品のアカウントではなく、見本の台本が作るアカウントで確かめる。対象が違うため重複ではない。
-
----
-
-## ContainerRuntimeCheck（コンテナの実行環境の確かめ）
-
-### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 | C06 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[入口]** |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ `decide`（実行環境の有無・必須か） | ◯ | ◯ | ◯ |  |  |  |  | ◯ |
-| IN | IN-1.2 | └ `requiresContainerRuntime`（CI の印・結合テストを絞る指定） |  |  |  | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-2 | **[条件]** |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 実行環境あり・必須でない | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 実行環境あり・必須 |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 実行環境なし・必須（CI） |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.4 | └ 実行環境なし・必須でない（開発中） |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.6 | └ CI の印なし・指定が true |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.7 | └ CI の印が大文字の TRUE・指定が false |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.9 | └ どちらも無い |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.10 | └ CI の印が false・指定が空 |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 例外を投げない（テストを進める） | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-1.2 | └ `IllegalStateException`（失敗にする） |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.3 | └ `TestAbortedException`（決まった文言で飛ばす）と WARN を1件（統合しない旨を含む） |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1.4 | └ true |  |  |  | ◯ | ◯ |  |  |  |
-| OU | OU-1.5 | └ false |  |  |  |  |  | ◯ | ◯ |  |
-
-### 2. 列とテストの対応表
-- C01・C02: `ContainerRuntimeCheckTest#available` [Unit]
-- C03: `ContainerRuntimeCheckTest#failsOnCi` [Unit]
-- C05・C06・C08・C09: `ContainerRuntimeCheckTest#requiresContainerRuntime` [Unit]
-- C10: `ContainerRuntimeCheckTest#abortsWithWarningLocally` [Unit]
-
-### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した: C04（CI の印が小文字の true）・C07（指定が先頭だけ大文字の True）。残す側は C05（指定が小文字の true）と C06（CI の印が大文字の TRUE）。どちらの入力も同じ `equalsIgnoreCase` で読むため、2つの入力と大文字・小文字の違いを代表の2つで確かめる。
-- このテストは `testsupport/` に置かれているが、テストの部品ではなくテストそのもののため表にした。
-- 部品の写し（段4の確かめ）: この拡張 `ContainerRuntimeCheck` と内部DB の PostgreSQL の拡張 `InternalDbPostgresRuntimeCheck` は、判定の仕組みを段2で `common/testsupport/ContainerRuntimeRequirement` に寄せてあり、残るのは飛ばしたときの文と警告のロガーだけが違う薄い拡張。残した（まとめない）: 中身の同じ写しではない（文とロガーが違う）うえ、拡張のクラスの名前を業務データ・DSL の管理の結合テストと構造の検査（`ExtensionOrderArchitectureTest`・`InternalDbBoundaryArchitectureTest`）が参照する。単体テストも拡張ごとの文とロガーを確かめるため、クラスごとに残した。
 
 ---
 

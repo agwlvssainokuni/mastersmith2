@@ -46,6 +46,10 @@ import org.springframework.test.context.TestPropertySource;
  * 分散トレースとログの結合テスト（FR10.1〜FR10.3、BR3.1〜BR3.4、BR4.1、BR4.2、BR5.3、NFR10.5、NFR10.6）。
  *
  * <p>1要求の間に複数行のログが出るよう、エラー応答の部品の追跡（TRACE）を有効にして確かめる。
+ *
+ * <p>2巡目 段3（テストの見直し）で、traceparent なしの要求に新しいトレースIDが付くことの確かめ（{@code newTraceWithoutHeader}）を消した。
+ * 同じ要求（traceparent なしの {@code /api/no-such-api}）を {@link #sameTraceIdWithinRequestOnly(CapturedOutput)} が5回送り、ログに同じ
+ * トレースIDの行があることを確かめる。そこに、トレースIDが 32 桁の16進であることの確かめを足した。
  */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -97,16 +101,6 @@ class TracingAndLoggingIT {
                         .isNotEqualTo(PARENT_SPAN_ID));
     }
 
-    @Test
-    @DisplayName("without traceparent a new trace id is assigned and matches between logs and error response")
-    void newTraceWithoutHeader(CapturedOutput output) {
-        HttpResponse<String> response = new HttpTestClient(port).get("/api/no-such-api");
-
-        String traceId = traceIdOf(response);
-        assertThat(traceId).matches("[0-9a-f]{32}");
-        assertThat(appLogs(output, traceId)).isNotEmpty();
-    }
-
     @ParameterizedTest(name = "[{index}] {0}")
     @DisplayName("malformed traceparent is not rejected and a new trace is started")
     @ValueSource(
@@ -137,6 +131,7 @@ class TracingAndLoggingIT {
             assertThat(response.statusCode()).isEqualTo(200);
             HttpResponse<String> error = client.get("/api/no-such-api");
             String traceId = traceIdOf(error);
+            assertThat(traceId).matches("[0-9a-f]{32}");
             traceIds.add(traceId);
             List<Map<String, Object>> logs = appLogs(output, traceId);
             assertThat(logs).hasSizeGreaterThan(1);

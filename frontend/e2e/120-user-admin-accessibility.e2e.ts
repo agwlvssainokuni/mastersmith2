@@ -26,7 +26,7 @@
 //   各テストの終わりに、口が受けた件数 1 以上と打ち切りの記録 0 件を確かめる。口・見張りは page.goto とログインより前に張る。
 //   120 は request の口で /api/admin/ の下へ要求を送らない。内部DB・Mailpit に書かない。初期管理者の状態は変えない。
 // - 差し替えた失敗（409・通信の失敗）に Chrome が出す「Failed to load resource:」の表示は、位置の URL が管理の API の道の
-//   ものだけを数えて引く（この中だけの扱い。共有の support/pageProblems.ts は変えない。130 と同じ扱い）。
+//   ものだけを数えて引く（除く道はこの中で決め、support/pageProblems.ts の watchExcludedConsole に渡す。130 と同じ扱い）。
 // - 画面の時間の測りは既定の1組（light・md・blue・既定の幅）だけで1件。値は記録するだけで成否にしない（本番での判定は
 //   Unverified。基盤の設計の R-01）。nextPage は見本の応答での描画の時間で API の時間を含まず、list は差し替えの口の
 //   上乗せを含む。
@@ -36,7 +36,7 @@
 // - Intent 261003-user-admin-followup: 表示を閉じた後に行の「操作」へフォーカスが戻ること（FR1.3）と、開いたメニューの矩形が
 //   表示の中に収まること（FR2.2。support/overflow.ts に測る関数を足した）を確かめる。G2 の観察として、言語の選択肢で Enter を
 //   押して送信したときのフォーカスの行き先を注記 edit-enter-focus に記録する（送信の後に行の「操作」へ戻ることだけを確かめる）。
-import { expect, test, type ConsoleMessage, type Page, type Route } from '@playwright/test'
+import { expect, test, type Page, type Route } from '@playwright/test'
 import { loginAsAdmin, openSidebarItem } from './support/adminLogin'
 import {
   expectNoBlockedWrites,
@@ -45,8 +45,8 @@ import {
   routeAdminApi,
   type AdminApiRoute,
 } from './support/adminApiRoute'
-import { missingRequiredRules, runAxe } from './support/axe'
-import { labelContentNameProblems, type LabelContentNameCategory } from './support/axeRuleChecks'
+import { inspectState } from './support/axe'
+import type { LabelContentNameCategory } from './support/axeRuleChecks'
 import {
   DISPLAY_COMBOS,
   expectComboApplied,
@@ -55,13 +55,8 @@ import {
   type DisplayCombo,
 } from './support/displayCombos'
 import { routeLoginPreferences } from './support/loginPreferences'
-import {
-  describeContainment,
-  describeOverflow,
-  measureHorizontalOverflow,
-  measureViewportContainment,
-} from './support/overflow'
-import { watchPage } from './support/pageProblems'
+import { describeContainment, measureViewportContainment } from './support/overflow'
+import { finishPage, watchExcludedConsole, watchPage } from './support/pageProblems'
 import { e2eTraceMode } from './support/traceMode'
 import {
   startUserAdminDiagnostics,
@@ -126,67 +121,23 @@ function rowActionsButton(page: Page, userId: number) {
   return page.getByTestId(`useradmin-row-actions-${userId}`).getByRole('button')
 }
 
-/** 差し替えた失敗に出る読み込みの失敗の表示を集める（watchPage の後に張る）。 */
-function watchExcludedConsole(page: Page): string[] {
-  const excludedTexts: string[] = []
-  page.on('console', (message: ConsoleMessage) => {
-    if (message.type() !== 'error' || !message.text().startsWith('Failed to load resource:')) {
-      return
-    }
-    let pathname = ''
-    try {
-      pathname = new URL(message.location().url).pathname
-    } catch {
-      return
-    }
-    if (isAdminApiPath(normalizeAdminPath(pathname)) || pathname === ME_PREFERENCES_PATH) {
-      excludedTexts.push(`console: ${message.text()}`)
-    }
-  })
-  return excludedTexts
-}
-
-/** 問題の一覧の写しから、除く表示を1件ずつ取り除いた残りを返す。 */
-function withoutExcluded(problems: readonly string[], excluded: readonly string[]): string[] {
-  const rest = [...problems]
-  for (const text of excluded) {
-    const index = rest.indexOf(text)
-    if (index >= 0) {
-      rest.splice(index, 1)
-    }
-  }
-  return rest
+/** 差し替えた失敗に出る読み込みの失敗の表示を除く道（管理の API と、表示のタイムゾーンの読み取り） */
+function isExcludedPath(pathname: string): boolean {
+  return isAdminApiPath(normalizeAdminPath(pathname)) || pathname === ME_PREFERENCES_PATH
 }
 
 /**
- * 1つの状態を検査し、注記に件数と規則の名前だけを残す。labelCategories を渡した状態では、規則
- * label-content-name-mismatch の区分ごとの passes を確かめる（Intent 261016-business-data-views の B7、U4-NFR5.3）。
+ * 1つの状態を検査し、注記 axe に件数と規則の名前だけを残す（support/axe.ts の inspectState。注記は件数の形）。
+ * labelCategories を渡した状態では、規則 label-content-name-mismatch の区分ごとの passes を確かめる（Intent
+ * 261016-business-data-views の B7、U4-NFR5.3）。
  */
-async function inspect(
+function inspect(
   page: Page,
   combo: DisplayCombo,
   state: InspectionState,
   labelCategories: readonly LabelContentNameCategory[] = [],
 ): Promise<void> {
-  const summary = await runAxe(page)
-  const overflow = await measureHorizontalOverflow(page)
-  const record = {
-    combo: combo.name,
-    state,
-    violations: summary.violations.length,
-    violationRules: [...new Set(summary.violations.map((violation) => violation.id))],
-    incomplete: summary.incomplete,
-    overflow,
-  }
-  test.info().annotations.push({ type: 'axe', description: JSON.stringify(record) })
-  const label = `${combo.name} ${state}`
-  expect(missingRequiredRules(summary), `${label}: 流れなかった規則`).toEqual([])
-  expect(record.violationRules, `${label}: 違反`).toEqual([])
-  expect(
-    labelContentNameProblems(summary, labelCategories),
-    `${label}: label-content-name-mismatch の passes`,
-  ).toEqual([])
-  expect(overflow.overflows, describeOverflow(label, overflow)).toBe(false)
+  return inspectState(page, combo.name, state, { labelCategories, record: 'counts' })
 }
 
 /** 行の「操作」を開いて項目を選ぶ。 */
@@ -267,7 +218,7 @@ test.describe('120 user admin accessibility and screen time on the built WAR', (
       test.setTimeout(120_000)
       const { baseURL } = test.info().project.use
       const watch = await watchPage(page)
-      const excludedTexts = watchExcludedConsole(page)
+      const excludedTexts = watchExcludedConsole(page, isExcludedPath)
       diagnostics.watch('admin', page, watch)
       const route: AdminApiRoute = await routeAdminApi(page, baseURL ?? '', 'inspect')
       const list = { failing: false }
@@ -491,26 +442,15 @@ test.describe('120 user admin accessibility and screen time on the built WAR', (
         },
       )
 
-      await page.waitForLoadState('networkidle')
-      const remaining = withoutExcluded(watch.problems, excludedTexts)
-      test.info().annotations.push({
-        type: 'user-admin-problems',
-        description: JSON.stringify({
-          combo: combo.name,
+      await finishPage(page, watch, excludedTexts, combo.name, 'user-admin-problems', () => ({
+        counts: {
           routeSeen: route.seen,
           blocked: route.blocked.length,
           failedReplies: route.failedReplies,
-          excludedConsole: excludedTexts.length,
-          remainingProblems: remaining.length,
-          cspViolations: watch.cspViolations.length,
-        }),
-      })
-      expectNoBlockedWrites(route, combo.name)
-      expect(excludedTexts.length, `${combo.name}: 除いた表示の件数`).toBeLessThanOrEqual(
-        route.failedReplies + zone.aborted,
-      )
-      expect(watch.cspViolations, `${combo.name}: CSP の違反`).toEqual([])
-      expect(remaining, `${combo.name}: 画面の問題`).toEqual([])
+        },
+        expectRoutesClean: () => expectNoBlockedWrites(route, combo.name),
+        allowedExcluded: route.failedReplies + zone.aborted,
+      }))
     })
   }
 

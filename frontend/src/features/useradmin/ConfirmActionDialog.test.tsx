@@ -30,7 +30,7 @@ const TARGET = userOf({ userId: 3, displayName: '山田 太郎', email: 'yamada.
 
 function renderDialog(
   action: ConfirmActionKind,
-  options: { submitting?: boolean; slow?: boolean; languages?: readonly string[] } = {},
+  options: { submitting?: boolean; slow?: boolean } = {},
 ) {
   const onConfirm = vi.fn()
   const onCancel = vi.fn()
@@ -41,7 +41,6 @@ function renderDialog(
       onConfirm={onConfirm}
       onCancel={onCancel}
     />,
-    { languages: options.languages },
   )
   return { ...view, onConfirm, onCancel }
 }
@@ -184,16 +183,6 @@ describe('ConfirmActionDialog', () => {
     renderDialog('suspend', { submitting: true, slow: true })
     expect(screen.getByTestId('useradmin-confirm-slow')).toHaveTextContent(
       '時間がかかっています。そのままお待ちください。',
-    )
-  })
-
-  it('shows English text and the close label in the screen language', () => {
-    renderDialog('suspend', { languages: ['en-US'] })
-    expect(screen.getByRole('alertdialog', { name: 'Suspend this user?' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
-    expect(screen.getByTestId('useradmin-confirm-target')).toHaveTextContent(
-      'Target: 山田 太郎 (yamada.taro@example.com)',
     )
   })
 

@@ -29,7 +29,7 @@
 // - 幅（360px・768px・1280px）、道の扱い（深い道の読み込み直し・戻る・進む・未保存の戻る）、画面の時間の測りは既定の1組
 //   （light・md・blue）だけ。測りの値は記録だけで成否にしない（NFR2.9）。書き出しは押せる形だけを見る（13節 Q2: A）。
 // - test.step の題・注記・添付に、氏名・メールアドレス・パスワード・トークンを入れない（組と状態の名前と件数・時間だけ）。
-import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { loginAsAdmin, openSidebarItem } from './support/adminLogin'
 import {
   expectNoBlockedWrites,
@@ -38,8 +38,8 @@ import {
   routeAdminApi,
   type AdminApiRoute,
 } from './support/adminApiRoute'
-import { missingRequiredRules, runAxe } from './support/axe'
-import { labelContentNameProblems, type LabelContentNameCategory } from './support/axeRuleChecks'
+import { inspectState } from './support/axe'
+import type { LabelContentNameCategory } from './support/axeRuleChecks'
 import {
   DISPLAY_COMBOS,
   expectComboApplied,
@@ -47,13 +47,8 @@ import {
   type DisplayCombo,
 } from './support/displayCombos'
 import { routeLoginPreferences } from './support/loginPreferences'
-import {
-  describeContainment,
-  describeOverflow,
-  measureHorizontalOverflow,
-  measureViewportContainment,
-} from './support/overflow'
-import { watchPage, type PageWatch } from './support/pageProblems'
+import { expectContained } from './support/overflow'
+import { finishPage, watchExcludedConsole, watchPage, type PageWatch } from './support/pageProblems'
 import {
   assignmentsWire,
   candidateUsersWire,
@@ -161,109 +156,46 @@ export function initialMockState(): MockState {
   }
 }
 
-/** 差し替えた失敗に出る読み込みの失敗の表示を集める（watchPage の後に張る。120 と同じ扱い）。 */
-export function watchExcludedConsole(page: Page): string[] {
-  const excludedTexts: string[] = []
-  page.on('console', (message: ConsoleMessage) => {
-    if (message.type() !== 'error' || !message.text().startsWith('Failed to load resource:')) {
-      return
-    }
-    let pathname = ''
-    try {
-      pathname = new URL(message.location().url).pathname
-    } catch {
-      return
-    }
-    if (isAdminApiPath(normalizeAdminPath(pathname))) {
-      excludedTexts.push(`console: ${message.text()}`)
-    }
-  })
-  return excludedTexts
-}
-
-/** 問題の一覧の写しから、除く表示を1件ずつ取り除いた残りを返す。 */
-function withoutExcluded(problems: readonly string[], excluded: readonly string[]): string[] {
-  const rest = [...problems]
-  for (const text of excluded) {
-    const index = rest.indexOf(text)
-    if (index >= 0) {
-      rest.splice(index, 1)
-    }
-  }
-  return rest
-}
-
 /**
- * 1つの状態を検査し、注記に件数と規則の名前だけを残す。labelCategories を渡した状態では、規則
- * label-content-name-mismatch の区分ごとの passes を確かめる（Intent 261016-business-data-views の B7、U4-NFR5.3）。
+ * 1つの状態を検査し、注記 axe に件数と規則の名前だけを残す（support/axe.ts の inspectState）。labelCategories を渡した状態では、
+ * 規則 label-content-name-mismatch の区分ごとの passes を確かめる（Intent 261016-business-data-views の B7、U4-NFR5.3）。
  */
-async function inspect(
+function inspect(
   page: Page,
   label: string,
   state: string,
-  labelCategories: readonly LabelContentNameCategory[] = [],
+  labelCategories?: readonly LabelContentNameCategory[],
 ): Promise<void> {
-  const summary = await runAxe(page)
-  const overflow = await measureHorizontalOverflow(page)
-  const violationRules = [...new Set(summary.violations.map((violation) => violation.id))]
-  test.info().annotations.push({
-    type: 'axe',
-    description: JSON.stringify({ combo: label, state, violations: violationRules, overflow }),
-  })
-  const name = `${label} ${state}`
-  expect(missingRequiredRules(summary), `${name}: 流れなかった規則`).toEqual([])
-  expect(violationRules, `${name}: 違反`).toEqual([])
-  expect(
-    labelContentNameProblems(summary, labelCategories),
-    `${name}: label-content-name-mismatch の passes`,
-  ).toEqual([])
-  expect(overflow.overflows, describeOverflow(name, overflow)).toBe(false)
+  return inspectState(page, label, state, { labelCategories })
 }
 
-/** 開いたメニュー・表示（Modal）の矩形が表示の中に収まることを確かめる。 */
-async function expectContained(page: Page, role: 'menu' | 'dialog' | 'alertdialog', name: string) {
-  const target = page.getByRole(role).last()
-  await expect(target).toBeVisible()
-  const measured = await measureViewportContainment(target)
-  test.info().annotations.push({ type: 'rect', description: JSON.stringify({ name, ...measured }) })
-  expect(measured.contained, describeContainment(name, measured)).toBe(true)
-}
-
-/** 終わりの確かめ（口・コンソール・CSP） */
-async function finish(
+/** 終わりの確かめ（口・コンソール・CSP。support/pageProblems.ts の finishPage、注記 u6-problems） */
+function finish(
   page: Page,
   route: AdminApiRoute,
   watch: PageWatch,
   excludedTexts: readonly string[],
   label: string,
 ): Promise<void> {
-  await page.waitForLoadState('networkidle')
-  const remaining = withoutExcluded(watch.problems, excludedTexts)
-  test.info().annotations.push({
-    type: 'u6-problems',
-    description: JSON.stringify({
-      combo: label,
+  return finishPage(page, watch, excludedTexts, label, 'u6-problems', () => ({
+    counts: {
       routeSeen: route.seen,
       blocked: route.blocked.length,
       failedReplies: route.failedReplies,
-      excludedConsole: excludedTexts.length,
-      remainingProblems: remaining.length,
-      cspViolations: watch.cspViolations.length,
-    }),
-  })
-  expectNoBlockedWrites(route, label)
-  expect(excludedTexts.length, `${label}: 除いた表示の件数`).toBeLessThanOrEqual(
-    route.failedReplies,
-  )
-  expect(watch.cspViolations, `${label}: CSP の違反`).toEqual([])
-  expect(remaining, `${label}: 画面の問題`).toEqual([])
+    },
+    expectRoutesClean: () => expectNoBlockedWrites(route, label),
+    allowedExcluded: route.failedReplies,
+  }))
 }
 
 /** 管理者でログインし、見本の口を張った状態にする。 */
 async function startU6(page: Page, combo: DisplayCombo) {
   const { baseURL } = test.info().project.use
   const watch = await watchPage(page)
-  const excludedTexts = watchExcludedConsole(page)
+  // 差し替えた失敗に出る読み込みの失敗の表示を集める（watchPage の後に張る。120 と同じ扱い）。
+  const excludedTexts = watchExcludedConsole(page, (path) =>
+    isAdminApiPath(normalizeAdminPath(path)),
+  )
   const route = await routeAdminApi(page, baseURL ?? '', 'inspect')
   const state = initialMockState()
   mockU6Api(route, state)

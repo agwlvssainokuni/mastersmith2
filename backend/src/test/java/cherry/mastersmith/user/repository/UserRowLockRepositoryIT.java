@@ -20,15 +20,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import cherry.mastersmith.auth.testsupport.SqlStatementCounter;
 import cherry.mastersmith.common.persistence.RowLockAttempt;
 import cherry.mastersmith.common.testsupport.H2SessionWaits;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.RowLockHolder;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.user.domain.FontSize;
 import cherry.mastersmith.user.domain.Language;
 import cherry.mastersmith.user.domain.Preferences;
 import cherry.mastersmith.user.domain.Theme;
 import cherry.mastersmith.user.domain.User;
 import cherry.mastersmith.user.service.UserAccountService;
-import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -48,12 +47,9 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -63,18 +59,13 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p>内部DB はクラスごとの一時ディレクトリの H2 で、テストの間でデータを持ち越すため、各テストは自分で作った利用者の ID だけで確かめる。
  * 排他の上限切れは、別の接続で行を持ち続ける {@link RowLockHolder} で起こす。
  */
-@SpringBootTest(
+@InternalDbSpringBootTest(
         properties = "spring.jpa.properties.hibernate.session_factory.statement_inspector="
                 + "cherry.mastersmith.auth.testsupport.SqlStatementCounter")
 class UserRowLockRepositoryIT {
 
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
+    @Value("${spring.datasource.url}")
+    String databaseUrl;
 
     @Autowired
     UserRowLockRepository rowLocks;
@@ -118,8 +109,8 @@ class UserRowLockRepositoryIT {
     }
 
     /** 別の接続から、上限 50 ミリ秒で行の排他を試し、取れたかを返す（取れたらすぐ放す）。 */
-    private static boolean lockableNow(long userId) throws SQLException {
-        try (Connection probe = DriverManager.getConnection(TestDatabase.url(tempDir), "sa", "")) {
+    private boolean lockableNow(long userId) throws SQLException {
+        try (Connection probe = DriverManager.getConnection(databaseUrl, "sa", "")) {
             probe.setAutoCommit(false);
             try (Statement statement = probe.createStatement()) {
                 statement.execute("SET LOCK_TIMEOUT 50");
@@ -152,13 +143,12 @@ class UserRowLockRepositoryIT {
         long other = create(false, BASE);
 
         Future<RowLockAttempt<List<Long>>> locking;
-        try (RowLockHolder holder = RowLockHolder.hold(TestDatabase.url(tempDir), HOLD_USER, admin2)) {
+        try (RowLockHolder holder = RowLockHolder.hold(databaseUrl, HOLD_USER, admin2)) {
             assertThat(holder.lockedRows()).isEqualTo(1);
             locking = executor.submit(() -> lockAdminRows(target));
             // 文が admin2 の排他を待って止まるまで待つ（実行中になっただけでは、まだ admin1 を取っていないことがある。
             // 結合テストを並べた CI で落ちたため、Intent 261108-ci-checks-release で awaitExecuting から替えた）。
-            H2SessionWaits.awaitBlocked(
-                    TestDatabase.url(tempDir), "%from users%for update%", Duration.ofSeconds(2), locking::isDone);
+            H2SessionWaits.awaitBlocked(databaseUrl, "%from users%for update%", Duration.ofSeconds(2), locking::isDone);
 
             // admin2 で待っている間、それより小さい ID の行は排他され、大きい ID の行はまだ排他されていない。
             assertThat(lockableNow(admin1)).isFalse();
@@ -193,7 +183,7 @@ class UserRowLockRepositoryIT {
     @DisplayName("a row held by another connection makes the admin rows lock return Busy after at least 3000 ms")
     void adminRowsBusy() throws Exception {
         long target = create(false, BASE);
-        try (RowLockHolder holder = RowLockHolder.hold(TestDatabase.url(tempDir), HOLD_USER, target)) {
+        try (RowLockHolder holder = RowLockHolder.hold(databaseUrl, HOLD_USER, target)) {
             long start = System.nanoTime();
             RowLockAttempt<List<Long>> attempt = lockAdminRows(target);
             long elapsedMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
@@ -208,7 +198,7 @@ class UserRowLockRepositoryIT {
     void userRowOnly() throws Exception {
         long admin = create(true, BASE);
         long target = create(false, BASE);
-        try (RowLockHolder holder = RowLockHolder.hold(TestDatabase.url(tempDir), HOLD_USER, admin)) {
+        try (RowLockHolder holder = RowLockHolder.hold(databaseUrl, HOLD_USER, admin)) {
             long start = System.nanoTime();
             RowLockAttempt<Boolean> attempt = tx.execute(status -> rowLocks.lockUserRow(target));
             long elapsedMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
@@ -218,7 +208,7 @@ class UserRowLockRepositoryIT {
         }
         RowLockAttempt<Boolean> missing = tx.execute(status -> rowLocks.lockUserRow(Long.MAX_VALUE));
         assertThat(missing).isEqualTo(RowLockAttempt.acquired(false));
-        try (RowLockHolder holder = RowLockHolder.hold(TestDatabase.url(tempDir), HOLD_USER, target)) {
+        try (RowLockHolder holder = RowLockHolder.hold(databaseUrl, HOLD_USER, target)) {
             long start = System.nanoTime();
             RowLockAttempt<Boolean> attempt = tx.execute(status -> rowLocks.lockUserRow(target));
             long elapsedMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);

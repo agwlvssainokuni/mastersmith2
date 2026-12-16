@@ -156,14 +156,6 @@ describe('DslConfirmDialog', () => {
     )
   })
 
-  it('shows the schema count row in English', async () => {
-    await openWith({ confirm: apply }, ['en-US'])
-
-    expect(screen.getByTestId('dsl-confirm-schema-counts')).toHaveTextContent(
-      'Schemas added 1 · removed 0 · changed 1',
-    )
-  })
-
   it('tells that there is no warning', async () => {
     await openWith({ confirm: { ...apply, warningCount: 0 } as DslConfirm })
 

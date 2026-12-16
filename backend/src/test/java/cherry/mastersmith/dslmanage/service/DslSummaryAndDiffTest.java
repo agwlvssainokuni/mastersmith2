@@ -17,6 +17,7 @@ package cherry.mastersmith.dslmanage.service;
 
 import static cherry.mastersmith.dslmanage.testsupport.DslYaml.column;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import cherry.mastersmith.dsl.domain.DslModel;
 import cherry.mastersmith.dsl.domain.TableRef;
@@ -33,6 +34,7 @@ import cherry.mastersmith.dslmanage.domain.PreviewView.TableDiff;
 import cherry.mastersmith.dslmanage.testsupport.DslYaml;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -112,9 +114,7 @@ class DslSummaryAndDiffTest {
         assertThat(diff.appliedExists()).isFalse();
         assertThat(tables(diff))
                 .extracting(TableDiff::name, TableDiff::change)
-                .containsExactly(
-                        org.assertj.core.groups.Tuple.tuple("a", DiffChange.ADDED),
-                        org.assertj.core.groups.Tuple.tuple("b", DiffChange.ADDED));
+                .containsExactly(tuple("a", DiffChange.ADDED), tuple("b", DiffChange.ADDED));
         assertThat(tables(diff).getFirst().columns())
                 .containsExactly(
                         new ColumnDiff("x", DiffChange.ADDED, List.of()),
@@ -133,9 +133,9 @@ class DslSummaryAndDiffTest {
         assertThat(tables(diff))
                 .extracting(TableDiff::name, TableDiff::change)
                 .containsExactly(
-                        org.assertj.core.groups.Tuple.tuple("keep", DiffChange.UNCHANGED),
-                        org.assertj.core.groups.Tuple.tuple("new", DiffChange.ADDED),
-                        org.assertj.core.groups.Tuple.tuple("gone", DiffChange.REMOVED));
+                        tuple("keep", DiffChange.UNCHANGED),
+                        tuple("new", DiffChange.ADDED),
+                        tuple("gone", DiffChange.REMOVED));
         assertThat(tables(diff).getFirst().columns()).as("変わらないカラムは並べない").isEmpty();
         assertThat(tables(diff).get(2).columns()).containsExactly(new ColumnDiff("g", DiffChange.REMOVED, List.of()));
     }
@@ -233,13 +233,13 @@ class DslSummaryAndDiffTest {
     @DisplayName("the preview cache returns the model only for the same previewId")
     void cacheMatchesPreviewId() {
         DslPreviewCache cache = new DslPreviewCache();
-        java.util.UUID id = java.util.UUID.randomUUID();
+        UUID id = UUID.randomUUID();
         DslModel model = model(DslYaml.dsl().table("t", column("c")));
 
         assertThat(cache.get(id)).isEmpty();
         cache.put(id, model);
         assertThat(cache.get(id)).contains(model);
-        assertThat(cache.get(java.util.UUID.randomUUID())).isEmpty();
+        assertThat(cache.get(UUID.randomUUID())).isEmpty();
         cache.clear();
         assertThat(cache.get(id)).isEmpty();
     }
@@ -252,8 +252,8 @@ class DslSummaryAndDiffTest {
 
         assertThat(diff.schemas())
                 .extracting(SchemaDiff::name, SchemaDiff::label, SchemaDiff::change)
-                .containsExactly(org.assertj.core.groups.Tuple.tuple(
-                        "sales", new cherry.mastersmith.dsl.domain.DisplayName("販売", "Sales"), DiffChange.ADDED));
+                .containsExactly(
+                        tuple("sales", new cherry.mastersmith.dsl.domain.DisplayName("販売", "Sales"), DiffChange.ADDED));
         assertThat(diff.schemas().getFirst().tables())
                 .extracting(TableDiff::change)
                 .containsOnly(DiffChange.ADDED);
@@ -269,9 +269,7 @@ class DslSummaryAndDiffTest {
 
         assertThat(diff.schemas())
                 .extracting(SchemaDiff::name, schema -> schema.label().ja(), SchemaDiff::change)
-                .containsExactly(
-                        org.assertj.core.groups.Tuple.tuple("new", "新", DiffChange.ADDED),
-                        org.assertj.core.groups.Tuple.tuple("old", "旧", DiffChange.REMOVED));
+                .containsExactly(tuple("new", "新", DiffChange.ADDED), tuple("old", "旧", DiffChange.REMOVED));
         assertThat(diff.schemas().get(0).tables()).extracting(TableDiff::change).containsExactly(DiffChange.ADDED);
         assertThat(diff.schemas().get(1).tables()).extracting(TableDiff::change).containsExactly(DiffChange.REMOVED);
     }

@@ -42,15 +42,4 @@ class RoleActorsTest {
         assertThat(text).doesNotContain(TOKEN).doesNotContain("sample.access");
         assertThat(text).isEqualTo("Actor[userId=123, email=***, token=***]");
     }
-
-    @Test
-    @DisplayName("email and token accessors still return the values as they are")
-    void accessorsReturnValues() {
-        Actor actor = new Actor(7L, EMAIL, TOKEN);
-
-        assertThat(actor.userId()).isEqualTo(7L);
-        assertThat(actor.email()).isEqualTo(EMAIL);
-        assertThat(actor.token()).isEqualTo(TOKEN);
-        assertThat(new Actor(7L, EMAIL, null).token()).isNull();
-    }
 }

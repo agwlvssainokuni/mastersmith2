@@ -20,18 +20,23 @@
 // - 違反の要素は axe の選択子（target）ではなく鍵（axeElementKey.ts）で返す。選択子は page.evaluate の中でだけ使う。
 // - 規則 label-content-name-mismatch の passes・incomplete・violations の要素を鍵で返す（labelContentNameNodes）。
 // - 毎回、規則・鍵・件数だけを注記 axe-nodes に残す（計画の 10節の D5: A。選択子と値は持たない）。
+// - 状態ごとの検査（inspectState）は、2巡目 段3で 120・135・140・160・185・195 の写しを寄せた。ファイルごとの違い（注記 axe の
+//   項目・違反の文に要素の鍵を添えるか・label-content-name-mismatch の区分を確かめるか）は引数で渡す。
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { test, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { axeElementKey } from './axeElementKey'
 import {
   axeNodesAnnotation,
   describeAxeNode,
   LABEL_CONTENT_NAME_RULE,
+  labelContentNameProblems,
   UNRESOLVED_KEY,
   type AxeElementKey,
   type AxeRuleNode,
+  type LabelContentNameCategory,
 } from './axeRuleChecks'
+import { describeOverflow, measureHorizontalOverflow } from './overflow'
 
 const require = createRequire(import.meta.url)
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
@@ -247,4 +252,77 @@ export type PreferencesAxeState =
 /** 流れるべき規則のうち、結果に無いものを返す。 */
 export function missingRequiredRules(summary: AxeSummary): string[] {
   return REQUIRED_RULES.filter((rule) => !summary.ruleIds.includes(rule))
+}
+
+/** inspectState の選び方（ファイルごとの違い） */
+export interface InspectOptions {
+  /**
+   * 規則 label-content-name-mismatch の passes を確かめる区分（既定は空。空でも、開いた Dropdown のトリガーが2つ以上ある
+   * 確かめの作りの誤りは見る）。false のときは、この確かめをしない（135・195）。
+   */
+  labelCategories?: readonly LabelContentNameCategory[] | false
+  /** 違反の文に、規則ごとに先頭 3 件の要素の鍵を添える（160・185・195） */
+  describeTargets?: boolean
+  /**
+   * 注記 axe の項目の形（既定 'rules'）。
+   * - 'rules': combo・state・violations（規則の名前の一覧）・overflow（140・160・185・195）
+   * - 'counts': combo・state・violations（件数）・violationRules・incomplete・overflow（120）
+   * - 'nodes': combo・state・violationRules・violationNodes（規則 + 鍵）・overflow（135）
+   */
+  record?: 'rules' | 'counts' | 'nodes'
+}
+
+/**
+ * 1つの状態を検査し、注記 axe に組と状態の名前と件数・規則の名前だけを残す。axe の違反 0 件・REQUIRED_RULES が流れた・
+ * label-content-name-mismatch の区分ごとの passes（labelCategories が false でないとき）・横のはみ出しが無いことを確かめる。
+ */
+export async function inspectState(
+  page: Page,
+  comboName: string,
+  state: string,
+  options: InspectOptions = {},
+): Promise<void> {
+  const summary = await runAxe(page)
+  const overflow = await measureHorizontalOverflow(page)
+  const violationRules = [...new Set(summary.violations.map((violation) => violation.id))]
+  const record = options.record ?? 'rules'
+  const description =
+    record === 'counts'
+      ? {
+          combo: comboName,
+          state,
+          violations: summary.violations.length,
+          violationRules,
+          incomplete: summary.incomplete,
+          overflow,
+        }
+      : record === 'nodes'
+        ? {
+            combo: comboName,
+            state,
+            violationRules,
+            violationNodes: summary.violations.flatMap((violation) =>
+              violation.nodes.map((node) => describeAxeNode(violation.id, node.key)),
+            ),
+            overflow,
+          }
+        : { combo: comboName, state, violations: violationRules, overflow }
+  test.info().annotations.push({ type: 'axe', description: JSON.stringify(description) })
+  const name = `${comboName} ${state}`
+  expect(missingRequiredRules(summary), `${name}: 流れなかった規則`).toEqual([])
+  const targets = summary.violations.flatMap((violation) =>
+    violation.nodes.slice(0, 3).map((node) => describeAxeNode(violation.id, node.key)),
+  )
+  expect(
+    violationRules,
+    options.describeTargets === true ? `${name}: 違反（${targets.join(' / ')}）` : `${name}: 違反`,
+  ).toEqual([])
+  const labelCategories = options.labelCategories ?? []
+  if (labelCategories !== false) {
+    expect(
+      labelContentNameProblems(summary, labelCategories),
+      `${name}: label-content-name-mismatch の passes`,
+    ).toEqual([])
+  }
+  expect(overflow.overflows, describeOverflow(name, overflow)).toBe(false)
 }

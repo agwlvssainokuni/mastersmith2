@@ -30,6 +30,9 @@ import org.junit.jupiter.api.Test;
  * <p>B2 で {@code access.web} の口に API の分類の印を付けたため、今の依存をそのまま書いて足した。{@code access} が依存してよいのは
  * {@code auth.domain}・{@code auth.web}・{@code common}・{@code config} で、{@code access} に依存してよいのは {@code audit}・
  * {@code useradmin} だけ。既存の全体の決まり（ArchitectureTest）とほかの機能の境界テストは変えない。
+ *
+ * <p>2巡目 段3（テストの見直し）で、依頼者の承認を得て、{@code access} から {@code user} への依存の禁止（{@code noUserDependency}）を
+ * 消した。同じ元（{@code access..}）から同じ先（{@code user..}）への依存は、{@link #allowedDependencies()} の禁じる先の一覧が禁じる。
  */
 class AccessBoundaryArchitectureTest {
 
@@ -84,17 +87,5 @@ class AccessBoundaryArchitectureTest {
         assertThat(dependsOnPackage("cherry.mastersmith.audit", "cherry.mastersmith.access"))
                 .as("規則が依存を見分けている（audit は実際に access を使っている）")
                 .isTrue();
-    }
-
-    @Test
-    @DisplayName("access never depends on the user feature even after the ApiAccess marks")
-    void noUserDependency() {
-        noClasses()
-                .that()
-                .resideInAPackage(ACCESS)
-                .should()
-                .dependOnClassesThat()
-                .resideInAPackage("cherry.mastersmith.user..")
-                .check(CLASSES);
     }
 }

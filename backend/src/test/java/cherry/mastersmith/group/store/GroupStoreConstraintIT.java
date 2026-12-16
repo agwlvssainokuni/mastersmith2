@@ -19,14 +19,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.qos.logback.classic.Level;
 import cherry.mastersmith.common.testsupport.CommittableWrite;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.LogEvents;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.group.domain.Group;
 import cherry.mastersmith.group.domain.GroupName;
 import cherry.mastersmith.group.domain.GroupNameValidation;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.user.repository.UserRepository;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -34,12 +33,9 @@ import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -50,18 +46,13 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 先の側を未確定のまま放さずに H2 の上限で後の側を切らせる。合否は経過の時間ではなく、結果の型・行の数・WARN で決める。
  * {@link StoreOutcome.Done} 以外では、本番の {@code GroupStoreTransactions} と同じく巻き戻しの印を付ける。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class GroupStoreConstraintIT {
 
     private static final Instant NOW = Instant.parse("2026-10-08T07:00:00Z");
 
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
+    @Value("${spring.datasource.url}")
+    String databaseUrl;
 
     @Autowired
     GroupStore store;
@@ -119,7 +110,7 @@ class GroupStoreConstraintIT {
         StoreOutcome<Void> outcome;
         try (LogEvents logs = LogEvents.capture(GroupStore.class);
                 CommittableWrite held = CommittableWrite.hold(
-                        TestDatabase.url(tempDir),
+                        databaseUrl,
                         "INSERT INTO group_members (group_id, user_id, added_at) VALUES (?, ?, ?)",
                         groupId,
                         userId,

@@ -46,9 +46,12 @@ describe('tablesMessages', () => {
   it('has the same keys in Japanese and English without the removed placeholder text', () => {
     expect(Object.keys(tablesMessages.ja).sort()).toEqual(Object.keys(tablesMessages.en).sort())
     expect(tablesMessages.ja).not.toHaveProperty('tables.preparing')
+    // 差し込みの名前が ja と en で同じ（2巡目 段3 で、部品ごとの英語の確かめが見ていた差し込みを、すべての鍵に広げた）
+    const names = (value: string | undefined) => (value?.match(/\{\{\w+\}\}/g) ?? []).sort()
     for (const [key, text] of Object.entries(tablesMessages.ja)) {
       expect(text.trim(), key).not.toBe('')
       expect(tablesMessages.en[key]?.trim(), key).not.toBe('')
+      expect(names(tablesMessages.en[key]), key).toEqual(names(text))
     }
   })
 

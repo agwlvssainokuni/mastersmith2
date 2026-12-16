@@ -16,7 +16,8 @@
 //
 // 管理者のログインと、サイドバーの項目で画面を開く手伝い（Intent 260925-user-management の B5 の共用の手伝い。
 // U5 の NFR 設計 logical-components.md 5.4、Q3: A）。U5 の 060 が作り、U6・U7 の検査と E2E-1 も使う。
-// ログインは画面のフォームから、playwright.config.ts の初期管理者（実行ごとに作るパスワード）で行う（既存の 030・040 と同じ道）。
+// ログインは画面のフォームから、playwright.config.ts の初期管理者（実行ごとに作るパスワード）で行う（既存の 020・040 と同じ道。
+// もとの 030 は 2巡目 段3で 020 に寄せた）。
 // 初期管理者の設定は変えず読むだけ。メールアドレス・パスワードを test.step の題・注記・添付に入れない。
 import { expect, type Page } from '@playwright/test'
 import { adminEmail, adminPassword } from '../../playwright.config'

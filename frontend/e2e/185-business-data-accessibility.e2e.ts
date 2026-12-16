@@ -28,14 +28,10 @@
 //   たどる（既存のテストの状態と時間の上限は変えない）。表示のタイムゾーンは GET /api/me/preferences の答えを型を付けた見本
 //   （support/preferencesFixtures.ts）に差し替えて決め、読み込みの失敗は 503 で作る。表の見本は businessDataFixtures.ts の
 //   時刻の表（本物の応答と同じ形。形の一致は流れ 200 で確かめる）。
-import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { loginAsAdmin } from './support/adminLogin'
-import { missingRequiredRules, runAxe } from './support/axe'
-import {
-  describeAxeNode,
-  labelContentNameProblems,
-  type LabelContentNameCategory,
-} from './support/axeRuleChecks'
+import { inspectState } from './support/axe'
+import type { LabelContentNameCategory } from './support/axeRuleChecks'
 import {
   fixturePage,
   longDetail,
@@ -83,14 +79,9 @@ import {
 import type { NavigationResponse } from '../src/app/navigation/navigationApi'
 import { routeLoginPreferences } from './support/loginPreferences'
 import { preferencesSample } from './support/preferencesFixtures'
-import {
-  describeContainment,
-  describeOverflow,
-  measureHorizontalOverflow,
-  measureViewportContainment,
-} from './support/overflow'
+import { expectContained } from './support/overflow'
 import { THREE_ROLES, workRoleWire } from './support/navTreeFixtures'
-import { watchPage, type PageWatch } from './support/pageProblems'
+import { finishPage, watchExcludedConsole, watchPage, type PageWatch } from './support/pageProblems'
 import { e2eTraceMode } from './support/traceMode'
 
 test.use({ trace: e2eTraceMode() })
@@ -211,7 +202,7 @@ async function startBusinessData(
 }> {
   const { baseURL } = test.info().project.use
   const watch = await watchPage(page)
-  const excludedTexts = watchExcludedConsole(page)
+  const excludedTexts = watchExcludedConsole(page, isExcludedPath)
   const frame = await routeFrameApi(page, baseURL ?? '')
   frame.setWorkRole(jsonReply(200, workRoleWire(THREE_ROLES, SALES)))
   frame.setNavigation(jsonReply(200, options.navigation ?? wideNavigation()))
@@ -242,112 +233,52 @@ const TWO_WORD_NAME = 'Probe Sample'
 /** 見てよくないテーブルの一覧の道 */
 const FORBIDDEN_PATH = `/tables?${new URLSearchParams({ schema: WIDE_SCHEMA, table: 'SECRET_T' }).toString()}`
 
-/** 差し替えた失敗に出る読み込みの失敗の表示を集める（watchPage の後に張る。160 と同じ扱い） */
-function watchExcludedConsole(page: Page): string[] {
-  const excludedTexts: string[] = []
-  page.on('console', (message: ConsoleMessage) => {
-    if (message.type() !== 'error' || !message.text().startsWith('Failed to load resource:')) {
-      return
-    }
-    let pathname = ''
-    try {
-      pathname = new URL(message.location().url).pathname
-    } catch {
-      return
-    }
-    // プリファレンスの読み取りは、時刻の状態で差し替えた 503 だけが失敗する（ほかのテストは差し替えず失敗しない）
-    if (
-      isFrameApiPath(pathname) ||
-      isBusinessDataApiPath(pathname) ||
-      pathname === PREFERENCES_API_PATH
-    ) {
-      excludedTexts.push(`console: ${message.text()}`)
-    }
-  })
-  return excludedTexts
-}
-
-/** 問題の一覧の写しから、除く表示を1件ずつ取り除いた残りを返す。 */
-function withoutExcluded(problems: readonly string[], excluded: readonly string[]): string[] {
-  const rest = [...problems]
-  for (const text of excluded) {
-    const index = rest.indexOf(text)
-    if (index >= 0) {
-      rest.splice(index, 1)
-    }
-  }
-  return rest
+/**
+ * 差し替えた失敗に出る読み込みの失敗の表示を除く道（骨組みの API・業務データの API・プリファレンスの読み取り。160 と同じ扱いに
+ * プリファレンスを足した）。プリファレンスの読み取りは、時刻の状態で差し替えた 503 だけが失敗する（ほかのテストは差し替えず
+ * 失敗しない）。
+ */
+function isExcludedPath(pathname: string): boolean {
+  return (
+    isFrameApiPath(pathname) || isBusinessDataApiPath(pathname) || pathname === PREFERENCES_API_PATH
+  )
 }
 
 /**
- * 1つの状態を検査し、注記に件数と規則の名前だけを残す（160 と同じ形）。labelCategories を渡した状態では、規則
- * label-content-name-mismatch の区分ごとの passes を確かめる（B7、U4-NFR5.3・U3-NFR5.8）。
+ * 1つの状態を検査し、注記 axe に件数と規則の名前だけを残す（support/axe.ts の inspectState。160 と同じ形）。labelCategories
+ * を渡した状態では、規則 label-content-name-mismatch の区分ごとの passes を確かめる（B7、U4-NFR5.3・U3-NFR5.8）。
  */
-async function inspect(
+function inspect(
   page: Page,
   label: string,
   state: string,
-  labelCategories: readonly LabelContentNameCategory[] = [],
+  labelCategories?: readonly LabelContentNameCategory[],
 ): Promise<void> {
-  const summary = await runAxe(page)
-  const overflow = await measureHorizontalOverflow(page)
-  const violationRules = [...new Set(summary.violations.map((violation) => violation.id))]
-  test.info().annotations.push({
-    type: 'axe',
-    description: JSON.stringify({ combo: label, state, violations: violationRules, overflow }),
-  })
-  const name = `${label} ${state}`
-  expect(missingRequiredRules(summary), `${name}: 流れなかった規則`).toEqual([])
-  const targets = summary.violations.flatMap((violation) =>
-    violation.nodes.slice(0, 3).map((node) => describeAxeNode(violation.id, node.key)),
-  )
-  expect(violationRules, `${name}: 違反（${targets.join(' / ')}）`).toEqual([])
-  expect(
-    labelContentNameProblems(summary, labelCategories),
-    `${name}: label-content-name-mismatch の passes`,
-  ).toEqual([])
-  expect(overflow.overflows, describeOverflow(name, overflow)).toBe(false)
+  return inspectState(page, label, state, { labelCategories, describeTargets: true })
 }
 
-/** 開いたメニューの矩形が表示の中に収まることを確かめる。 */
-async function expectContained(page: Page, name: string): Promise<void> {
-  const locator = page.getByRole('menu').last()
-  await expect(locator).toBeVisible()
-  const measured = await measureViewportContainment(locator)
-  test.info().annotations.push({ type: 'rect', description: JSON.stringify({ name, ...measured }) })
-  expect(measured.contained, describeContainment(name, measured)).toBe(true)
-}
-
-/** 終わりの確かめ（口・コンソール・CSP） */
-async function finish(
+/** 終わりの確かめ（口・コンソール・CSP。support/pageProblems.ts の finishPage、注記 u3-problems） */
+function finish(
   page: Page,
   started: Awaited<ReturnType<typeof startBusinessData>>,
   label: string,
 ): Promise<void> {
   const { watch, frame, business, excludedTexts, preferences } = started
+  // プリファレンスの失敗の件数は、今までどおり画面が落ち着くのを待つ前に読む。
   const preferencesFailed = preferences?.failedReplies ?? 0
-  await page.waitForLoadState('networkidle')
-  const remaining = withoutExcluded(watch.problems, excludedTexts)
-  test.info().annotations.push({
-    type: 'u3-problems',
-    description: JSON.stringify({
-      combo: label,
+  return finishPage(page, watch, excludedTexts, label, 'u3-problems', () => ({
+    counts: {
       businessSeen: business.seen,
       businessFailed: business.failedReplies,
       frameFailed: frame.failedReplies,
       preferencesFailed,
-      excludedConsole: excludedTexts.length,
-      remainingProblems: remaining.length,
-      cspViolations: watch.cspViolations.length,
-    }),
-  })
-  expectBusinessDataRouteClean(business, label)
-  expect(frame.blocked, `${label}: 見本の無い骨組みの書き込み`).toEqual([])
-  expect(excludedTexts.length, `${label}: 除いた表示の件数`).toBeLessThanOrEqual(
-    frame.failedReplies + business.failedReplies + preferencesFailed,
-  )
-  expect(watch.cspViolations, `${label}: CSP の違反`).toEqual([])
-  expect(remaining, `${label}: 画面の問題`).toEqual([])
+    },
+    expectRoutesClean: () => {
+      expectBusinessDataRouteClean(business, label)
+      expect(frame.blocked, `${label}: 見本の無い骨組みの書き込み`).toEqual([])
+    },
+    allowedExcluded: frame.failedReplies + business.failedReplies + preferencesFailed,
+  }))
 }
 
 /** 一覧・詳細・作成・更新・削除・離れる確かめの状態を順にたどり、状態ごとに axe を流す（作成・更新・削除は B6 で足した） */
@@ -383,7 +314,7 @@ async function walkStates(
     await trigger.scrollIntoViewIfNeeded()
     await trigger.click()
     await check('row-actions-menu')
-    await expectContained(page, `${label} row-actions-menu`)
+    await expectContained(page, 'menu', `${label} row-actions-menu`)
     await page.keyboard.press('Escape')
     await expect(page.getByRole('menu')).toHaveCount(0)
   })

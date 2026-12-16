@@ -30,6 +30,11 @@ import org.junit.jupiter.api.TestInstance;
  *
  * <p>dslmanage の web が repository を使わない規則は、全体の {@code ArchitectureTest#webDoesNotUseRepository}（{@code ..web..} から
  * {@code ..repository..} への依存の禁止）に含まれるため、このクラスには置かない。
+ *
+ * <p>2巡目 段3（テストの見直し）で、依頼者の承認を得て、{@code targetdb} の config・repository と {@code dsl} の parse・validate への
+ * 依存の禁止（{@code onlyPublicPartsOfU1AndU2}）を消した。同じ先への依存は、{@code targetdb} の外のすべてのクラスを元にする
+ * {@code TargetDbBoundaryArchitectureTest#configAndRepositoryStayInside} と、{@code dsl} の外のすべてのクラス（{@code dslmanage} は
+ * {@code dsl..} の外）を元にする {@code DslBoundaryArchitectureTest#parseAndValidateStayInside} が禁じる。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class DslManageBoundaryArchitectureTest {
@@ -64,22 +69,6 @@ class DslManageBoundaryArchitectureTest {
                     .beAnnotatedWith(annotation)
                     .check(classes);
         }
-    }
-
-    @Test
-    @DisplayName("dslmanage uses neither the settings and queries of targetdb nor the parser and validators of dsl")
-    void onlyPublicPartsOfU1AndU2() {
-        noClasses()
-                .that()
-                .resideInAPackage("cherry.mastersmith.dslmanage..")
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage(
-                        "cherry.mastersmith.targetdb.config..",
-                        "cherry.mastersmith.targetdb.repository..",
-                        "cherry.mastersmith.dsl.parse..",
-                        "cherry.mastersmith.dsl.validate..")
-                .check(classes);
     }
 
     @Test

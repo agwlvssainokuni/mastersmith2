@@ -19,8 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.qos.logback.classic.Level;
 import cherry.mastersmith.common.testsupport.CommittableWrite;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.LogEvents;
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.domain.Role;
 import cherry.mastersmith.role.service.RoleFirstStep;
@@ -28,7 +28,6 @@ import cherry.mastersmith.role.service.RoleStoreTransactions;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.user.repository.UserRepository;
 import jakarta.persistence.EntityManager;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -36,12 +35,9 @@ import java.util.function.BiFunction;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 割り当ての主キーと作業ロールの保存の主キー、割り当ての表の外部キーの結合テスト（{@code reliability-design.md} 4.2 の #6・#9、
@@ -52,20 +48,15 @@ import org.springframework.test.context.DynamicPropertySource;
  * トランザクションは本番と同じ {@link RoleStoreTransactions} を通し、{@code UnexpectedRollbackException} が出ないことを確かめる。合否は
  * 経過の時間ではなく、結果の型・行の数・WARN で決める。
  */
-@SpringBootTest
+@InternalDbSpringBootTest
 class RoleStoreKeyGuardIT {
 
     private static final Instant NOW = Instant.parse("2026-10-09T02:00:00Z");
 
     private static final OffsetDateTime AT = OffsetDateTime.ofInstant(NOW, ZoneOffset.UTC);
 
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
+    @Value("${spring.datasource.url}")
+    String databaseUrl;
 
     @Autowired
     RoleStoreTransactions transactions;
@@ -155,7 +146,7 @@ class RoleStoreKeyGuardIT {
         RoleStoreOutcome<?> outcome;
         try (LogEvents logs = LogEvents.capture(RoleStore.class);
                 CommittableWrite held = CommittableWrite.hold(
-                        TestDatabase.url(tempDir),
+                        databaseUrl,
                         "INSERT INTO user_role_assignments (role_id, user_id, assigned_at) VALUES (?, ?, ?)",
                         roleId,
                         userId,
@@ -184,7 +175,7 @@ class RoleStoreKeyGuardIT {
         RoleStoreOutcome<?> outcome;
         try (LogEvents logs = LogEvents.capture(RoleStore.class);
                 CommittableWrite held = CommittableWrite.hold(
-                        TestDatabase.url(tempDir),
+                        databaseUrl,
                         "INSERT INTO work_role_selections (user_id, role_id, updated_at) VALUES (?, ?, ?)",
                         userId,
                         roleId,

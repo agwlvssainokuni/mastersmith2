@@ -24,10 +24,7 @@ import { DslStatusPanel, MENU_DEPTH_LIMIT, type DslStatusPanelProps } from './Ds
 import { hashOf, previewRef, statusOf } from './testing/fixtures'
 import { renderDsl } from './testing/renderDsl'
 
-function renderPanel(
-  overrides: Partial<DslStatusPanelProps> = {},
-  languages: readonly string[] = ['ja-JP'],
-) {
+function renderPanel(overrides: Partial<DslStatusPanelProps> = {}) {
   const props: DslStatusPanelProps = {
     status: statusOf(),
     loadState: 'loaded',
@@ -37,7 +34,7 @@ function renderPanel(
     onRetry: vi.fn(),
     ...overrides,
   }
-  return { props, ...renderDsl(<DslStatusPanel {...props} />, languages) }
+  return { props, ...renderDsl(<DslStatusPanel {...props} />) }
 }
 
 describe('DslStatusPanel', () => {
@@ -141,43 +138,6 @@ describe('DslStatusPanel', () => {
     )
     expect(within(alert).queryByRole('button')).not.toBeInTheDocument()
     expect(screen.getByTestId('dsl-status-applied')).toHaveTextContent('3f9a1c000000…')
-  })
-
-  // 辞書を引くだけの英語の確かめ（今の状態・ボタン、読めない警告、落とした項目の警告）。ID は訳さない。
-  it.each([
-    {
-      name: 'the state and the button without translating the IDs',
-      overrides: {},
-      expectEnglish: () => {
-        const region = screen.getByRole('region', { name: 'Current state' })
-        expect(within(region).getByTestId('dsl-status-applied')).toHaveTextContent('3f9a1c000000…')
-        expect(within(region).getByTestId('dsl-status-preview')).toHaveTextContent('Upload')
-        expect(screen.getByRole('button', { name: 'Load schema' })).toBeInTheDocument()
-      },
-    },
-    {
-      name: 'the unreadable warning',
-      overrides: { status: statusOf({ appliedUnreadable: true }) },
-      expectEnglish: () => {
-        expect(screen.getByRole('alert')).toHaveTextContent('The applied DSL is not in use')
-      },
-    },
-    {
-      name: 'the pruned warning',
-      overrides: { status: statusOf({ prunedMenuItems: 1 }) },
-      expectEnglish: () => {
-        expect(screen.getByRole('alert')).toHaveTextContent(
-          'Part of the menu of the applied DSL is not shown',
-        )
-        expect(screen.getByTestId('dsl-status-pruned')).toHaveTextContent(
-          '1 menu items deeper than the depth limit (5 levels) were dropped',
-        )
-      },
-    },
-  ])('shows $name in English', ({ overrides, expectEnglish }) => {
-    renderPanel(overrides, ['en-US'])
-
-    expectEnglish()
   })
 
   it.each([

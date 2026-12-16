@@ -22,14 +22,8 @@ import { renderWithProviders } from '../../app/testing/renderWithProviders'
 import { registration } from './registration'
 import { TimeZoneNotice } from './TimeZoneNotice'
 
-function renderNotice(
-  props: Parameters<typeof TimeZoneNotice>[0],
-  languages: string[] = ['ja-JP'],
-) {
-  return renderWithProviders(<TimeZoneNotice {...props} />, {
-    registrations: [registration],
-    languages,
-  })
+function renderNotice(props: Parameters<typeof TimeZoneNotice>[0]) {
+  return renderWithProviders(<TimeZoneNotice {...props} />, { registrations: [registration] })
 }
 
 describe('TimeZoneNotice', () => {
@@ -53,14 +47,6 @@ describe('TimeZoneNotice', () => {
     expect(await screen.findByTestId('tables-time-zone-notice')).toHaveTextContent(
       '保存したタイムゾーンを使えないため、ブラウザのタイムゾーン（Asia/Kathmandu）で表示しています（プリファレンスで変更）',
     )
-  })
-
-  it('shows the texts in English', async () => {
-    renderNotice({ timeZone: 'Asia/Tokyo', source: 'browser' }, ['en-US'])
-    expect(await screen.findByTestId('tables-time-zone-notice')).toHaveTextContent(
-      'Display time zone: browser time zone (Asia/Tokyo) (Change in Preferences)',
-    )
-    expect(screen.getByRole('link', { name: 'Change in Preferences' })).toBeInTheDocument()
   })
 
   it('renders a dangerous zone name as text and keeps the fixed link target', async () => {

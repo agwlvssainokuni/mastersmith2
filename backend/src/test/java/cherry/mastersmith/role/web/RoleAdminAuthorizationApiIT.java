@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.role.web;
 
+import static cherry.mastersmith.common.testsupport.ProblemAssertions.assertCode;
 import static cherry.mastersmith.role.testsupport.RoleApi.entry;
 import static cherry.mastersmith.role.testsupport.RoleApi.saveBody;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,6 +28,7 @@ import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.domain.MainPermission;
 import cherry.mastersmith.role.domain.PermissionTarget;
 import cherry.mastersmith.role.testsupport.RoleActors;
+import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.role.testsupport.RoleApi;
 import cherry.mastersmith.role.testsupport.RoleDslFixture;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
@@ -39,6 +41,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -55,6 +59,10 @@ import org.springframework.transaction.PlatformTransactionManager;
  * と DELETE を可にしたロールを作業ロールに持ち、管理者の印だけを欠く利用者（B5 で置き換えた。計画の 13節 Q3: A・D-17、group の読み直しの
  * R-04）。停止中の管理者は既存のアクセストークンの認証の入口で拒否されるため 401（計画の D-34）。拒否の後はロール・設定・割り当て・作業ロールの
  * 保存の行を読み直し、変わっていないことを確かめる。
+ *
+ * <p>自分の API の認可の表は組 {@link Me}。2巡目 段3（テストの見直し）で、同じ文脈（{@link AuthApiSpringBootTest}）と同じ準備（ロールの
+ * API・主体・行の手伝い・見本の DSL）をそれぞれ起こしていた {@code RoleMeAuthorizationApiIT} を、組 {@link Me}（{@link Nested}）として
+ * まとめた。表の行（401・403・200）と確かめはもとのまま。
  */
 @AuthApiSpringBootTest
 class RoleAdminAuthorizationApiIT {
@@ -235,6 +243,77 @@ class RoleAdminAuthorizationApiIT {
                 assertThat(HttpTestClient.json(response)).containsEntry("code", "ACCESS_DENIED");
                 assertThat(state()).as("拒否の後に状態は変わらない").isEqualTo(before);
             }
+        }
+    }
+
+    /**
+     * 自分の API の認可の表（もとの {@code RoleMeAuthorizationApiIT}。作業ロールの2つの口と自分の権限の木の3つの口 × 3つの主体 = 15 行。
+     * BR2.2、NFR1.4、AC4.1.12・AC4.1.19・AC4.2.3・AC4.2.5、計画の 8.3）。主体は未認証（401）・停止中の利用者（既存のアクセストークンの認証の
+     * 入口で 401）・ログインした利用者（200・204）。
+     */
+    @Nested
+    @DisplayName("own APIs")
+    class Me {
+
+        /** 自分の口と、ログインした利用者のときの成功の状態コード。 */
+        enum Endpoint {
+            WORK_ROLE_READ(200),
+            WORK_ROLE_SWITCH(204),
+            MY_SCHEMAS(200),
+            MY_TABLES(200),
+            MY_COLUMNS(200);
+
+            private final int success;
+
+            Endpoint(int success) {
+                this.success = success;
+            }
+        }
+
+        /** 主体。 */
+        enum Subject {
+            ANONYMOUS,
+            SUSPENDED,
+            SIGNED_IN
+        }
+
+        static Stream<Arguments> table() {
+            List<Arguments> rows = new ArrayList<>();
+            for (Endpoint endpoint : Endpoint.values()) {
+                for (Subject subject : Subject.values()) {
+                    rows.add(Arguments.of(endpoint, subject));
+                }
+            }
+            return rows.stream();
+        }
+
+        @ParameterizedTest(name = "{0} by {1}")
+        @MethodSource("table")
+        void authorization(Endpoint endpoint, Subject subject) {
+            long roleId = fixtures.role(RoleFixtures.uniqueName("自分の認可"));
+            Actor member = actors.member();
+            fixtures.assignUser(roleId, member.userId());
+            if (subject == Subject.SUSPENDED) {
+                actors.suspend(member.userId());
+            }
+            String token = subject == Subject.ANONYMOUS ? null : member.token();
+
+            HttpResponse<String> response = switch (endpoint) {
+                case WORK_ROLE_READ -> api.workRole(token);
+                case WORK_ROLE_SWITCH -> api.switchWorkRole(token, roleId);
+                case MY_SCHEMAS -> api.mySchemas(token);
+                case MY_TABLES -> api.myTables(token, "SALES");
+                case MY_COLUMNS -> api.myColumns(token, "SALES", "ORDER_LINE");
+            };
+
+            if (subject == Subject.SIGNED_IN) {
+                assertThat(response.statusCode()).as(response.body()).isEqualTo(endpoint.success);
+                return;
+            }
+            assertCode(response, 401, "AUTHENTICATION_REQUIRED");
+            assertThat(fixtures.storedWorkRole(member.userId()))
+                    .as("拒否の後に保存は変わらない")
+                    .isNull();
         }
     }
 }

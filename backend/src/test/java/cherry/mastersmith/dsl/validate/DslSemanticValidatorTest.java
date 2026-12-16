@@ -16,8 +16,10 @@
 package cherry.mastersmith.dsl.validate;
 
 import static cherry.mastersmith.dsl.testsupport.DslSamples.lineOf;
+import static cherry.mastersmith.dsl.testsupport.DslSamples.menusOfDepth;
 import static cherry.mastersmith.dsl.testsupport.DslSamples.validYaml;
 import static cherry.mastersmith.dsl.testsupport.DslSamples.validYamlReplacing;
+import static cherry.mastersmith.dsl.testsupport.DslSamples.validYamlWithMenus;
 import static cherry.mastersmith.dsl.validate.ValidationTestSupport.assertNoComponentText;
 import static cherry.mastersmith.dsl.validate.ValidationTestSupport.document;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -264,33 +266,6 @@ class DslSemanticValidatorTest {
         assertThat(validate(yaml)).hasSize(4);
     }
 
-    /** 深さ depth の1本の枝のメニュー（最も深い項目だけがテーブルを指す）の YAML を作る。 */
-    private static String menusOfDepth(int depth) {
-        StringBuilder yaml = new StringBuilder("menus:\n");
-        for (int level = 1; level <= depth; level++) {
-            String indent = "    ".repeat(level - 1);
-            yaml.append(indent)
-                    .append("  - label: { ja: 段")
-                    .append(level)
-                    .append(", en: level")
-                    .append(level)
-                    .append(" }\n");
-            if (level == depth) {
-                yaml.append(indent).append("    table: { schema: sales, name: dept_mst }\n");
-            } else {
-                yaml.append(indent).append("    items:\n");
-            }
-        }
-        return yaml.toString();
-    }
-
-    private static String withMenus(String menus) {
-        String yaml = validYaml();
-        int start = yaml.indexOf("menus:\n");
-        int end = yaml.indexOf("schemas:\n");
-        return yaml.substring(0, start) + menus + yaml.substring(end);
-    }
-
     @Test
     @DisplayName("zero schemas and two schemas are each one error at schemas, and one schema of any name passes")
     void schemaCount() {
@@ -346,9 +321,9 @@ class DslSemanticValidatorTest {
     @Test
     @DisplayName("a menu of depth 5 is accepted and depth 6 is one error at the sixth level with the limit")
     void menuDepthBoundary() {
-        assertThat(validate(withMenus(menusOfDepth(5)))).isEmpty();
+        assertThat(validate(validYamlWithMenus(menusOfDepth(5)))).isEmpty();
 
-        String yaml = withMenus(menusOfDepth(6));
+        String yaml = validYamlWithMenus(menusOfDepth(6));
         assertThat(validate(yaml))
                 .extracting(
                         DslError::messageKey, DslError::path, DslError::line, DslError::column, DslError::messageArgs)
@@ -364,11 +339,11 @@ class DslSemanticValidatorTest {
     @DisplayName("descendants of a too deep item are not reported again, and each too deep item is reported")
     void menuDepthReportsFirstLevelOnly() {
         String deep = menusOfDepth(8);
-        String twoAtSixth = withMenus(menusOfDepth(6)
+        String twoAtSixth = validYamlWithMenus(menusOfDepth(6)
                 + "                      - label: { ja: 段6b, en: level6b }\n"
                 + "                        table: { schema: sales, name: emp_mst }\n");
 
-        assertThat(validate(withMenus(deep)))
+        assertThat(validate(validYamlWithMenus(deep)))
                 .extracting(DslError::path)
                 .containsExactly("menus.0.items.0.items.0.items.0.items.0.items.0");
         assertThat(validate(twoAtSixth))
@@ -381,7 +356,7 @@ class DslSemanticValidatorTest {
     @Test
     @DisplayName("the depth check is left out only when asked, for reading at startup")
     void depthCheckCanBeLeftOut() {
-        String yaml = withMenus(menusOfDepth(6));
+        String yaml = validYamlWithMenus(menusOfDepth(6));
 
         assertThat(VALIDATOR.validate(document(yaml), false)).isEmpty();
         assertThat(VALIDATOR.validate(document(yaml), true)).hasSize(1);

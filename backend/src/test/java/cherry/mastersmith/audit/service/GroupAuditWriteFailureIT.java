@@ -28,8 +28,6 @@ import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.LogEvents;
 import cherry.mastersmith.group.testsupport.GroupApi;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
-import cherry.mastersmith.group.testsupport.TestGroupBarrier;
-import cherry.mastersmith.group.testsupport.TestGroupDeletionGuard;
 import cherry.mastersmith.role.testsupport.RoleActors;
 import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.user.service.UserAccountService;
@@ -51,7 +49,7 @@ import org.springframework.transaction.PlatformTransactionManager;
  * メールアドレス・氏名を含まない。
  */
 @AuthApiSpringBootTest
-@Import({FailingAuditEventRepositoryConfig.class, TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class})
+@Import(FailingAuditEventRepositoryConfig.class)
 class GroupAuditWriteFailureIT {
 
     @LocalServerPort

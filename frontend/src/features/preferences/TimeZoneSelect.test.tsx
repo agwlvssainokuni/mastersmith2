@@ -28,7 +28,7 @@ beforeEach(() => {
   resetDisplayTestState()
 })
 
-function renderSelect(overrides: Partial<TimeZoneSelectProps> = {}, languages = ['ja-JP']) {
+function renderSelect(overrides: Partial<TimeZoneSelectProps> = {}) {
   const props: TimeZoneSelectProps = {
     value: null,
     onChange: vi.fn(),
@@ -38,7 +38,7 @@ function renderSelect(overrides: Partial<TimeZoneSelectProps> = {}, languages = 
     now: NOW,
     ...overrides,
   }
-  return { props, ...renderPreferencesPart(<TimeZoneSelect {...props} />, languages) }
+  return { props, ...renderPreferencesPart(<TimeZoneSelect {...props} />) }
 }
 
 const select = () => screen.getByTestId('preferences-time-zone-select')
@@ -58,13 +58,6 @@ describe('TimeZoneSelect', () => {
       'UTC (+00:00)',
     ])
     expect(screen.getByLabelText('表示のタイムゾーン')).toBe(select())
-  })
-
-  it('shows English texts for an English browser', async () => {
-    renderSelect({}, ['en-US'])
-
-    expect(await screen.findByLabelText('Display time zone')).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: 'Match the browser' })).toBeInTheDocument()
   })
 
   it('selects with the keyboard and passes the name, or null for the browser choice', async () => {

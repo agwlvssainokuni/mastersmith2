@@ -109,12 +109,6 @@ describe('UserSearchBox', () => {
     expect(input()).toHaveFocus()
   })
 
-  it('shows English text on an English screen', () => {
-    renderUserAdmin(<Harness />, { languages: ['en-US'] })
-    expect(screen.getByRole('searchbox', { name: 'Search' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Clear search' })).toBeInTheDocument()
-  })
-
   it('has no accessibility violations by default and with an error', async () => {
     const { container, unmount } = renderUserAdmin(<Harness />)
     expect(await axe(container)).toHaveNoViolations()

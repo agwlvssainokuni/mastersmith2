@@ -27,8 +27,10 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 
 /**
- * 内部DB の接続を、スレッドごとに同時に何本借りているかの最大を記録するテストの補助（{@code scalability-design.md} 2.2 の
- * {@code GroupConnectionUsageIT}・{@code RoleConnectionUsageIT}、計画の D-9）。本番のコードは変えず、テストだけで接続を貸す部品
+ * 内部DB の接続を、スレッドごとに同時に何本借りているかの最大を記録するテストの補助（{@code scalability-design.md} 2.2、計画の
+ * D-9。使うのは {@code GroupAdminApiIT}・{@code GroupNameConflictIT}・{@code GroupConcurrencyIT}・{@code RoleAuditIT}・
+ * {@code RoleBusyApiIT}・{@code RoleTransferApiIT}。2巡目 段3で、もとの {@code GroupConnectionUsageIT}・
+ * {@code RoleConnectionUsageIT} の確かめを、同じ入力のテストへ移した）。本番のコードは変えず、テストだけで接続を貸す部品
  * （{@link DataSource}）を包む（包みの仕組みは {@link ConnectionTrackingDataSource}）。
  *
  * <p>要求は1つのスレッドで処理され、確定の後の監査の記録も同じスレッドで2本目を借りるため、スレッドごとの最大が「1つの要求が同時に

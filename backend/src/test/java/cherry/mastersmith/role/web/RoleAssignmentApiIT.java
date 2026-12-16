@@ -90,6 +90,10 @@ class RoleAssignmentApiIT {
         RoleDslFixture.install(holder, RoleDslFixture.sample());
     }
 
+    private long lastAuditId() {
+        return jdbc.queryForObject("SELECT COALESCE(MAX(audit_event_id), 0) FROM audit_events", Long.class);
+    }
+
     @SuppressWarnings("unchecked")
     private static List<Map<String, Object>> jsonList(HttpResponse<String> response) {
         return tools.jackson.databind.json.JsonMapper.shared().readValue(response.body(), List.class);
@@ -161,29 +165,35 @@ class RoleAssignmentApiIT {
         assertCode(api.unassignGroup(admin.token(), roleId, Long.MAX_VALUE), 409, "ROLE_NO_CHANGE");
     }
 
+    /**
+     * 停止中の利用者の割り当て。割り当て済みの組の割り当て（409 {@code ROLE_NO_CHANGE}）は、2巡目 段3で監査と接続の数と同じテスト
+     * （{@code RoleAuditIT#assignmentRejections}）へ移した。
+     */
     @Test
-    @DisplayName("an existing pair is ROLE_NO_CHANGE and a suspended user can be assigned")
-    void refusalsAndSuspendedUser() {
+    @DisplayName("a suspended user can be assigned")
+    void suspendedUser() {
         long roleId = fixtures.role(RoleFixtures.uniqueName("拒否"));
         long userId = groups.user("拒否 一郎");
         fixtures.assignUser(roleId, userId);
         Actor suspended = actors.user("停止中 一郎");
         actors.suspend(suspended.userId());
 
-        assertCode(api.assignUser(admin.token(), roleId, userId), 409, "ROLE_NO_CHANGE");
         assertThat(api.assignUser(admin.token(), roleId, suspended.userId()).statusCode())
                 .isEqualTo(204);
         assertThat(fixtures.assignmentRows(roleId)).isEqualTo(2);
     }
 
+    /** 本文の誤り。2巡目 段3で、本文 {@code {}} が監査に残らないこと（もとの {@code RoleAuditIT#assignmentRejections}）をここへ移した。 */
     @Test
-    @DisplayName("the body needs exactly one of userId and groupId, and the ids must be integers")
+    @DisplayName("the body needs exactly one of userId and groupId, and the ids must be integers, without audit")
     void bodyValidation() {
         long roleId = fixtures.role(RoleFixtures.uniqueName("本文"));
         long userId = groups.user("本文 一郎");
         long groupId = groups.group(GroupFixtures.uniqueName("本文"));
+        long auditBefore = lastAuditId();
 
         HttpResponse<String> neither = api.assignJson(admin.token(), roleId, "{}");
+        assertThat(lastAuditId()).as("本文 {} は監査に残さない").isEqualTo(auditBefore);
         HttpResponse<String> bothIds = api.assignJson(
                 admin.token(), roleId, HttpTestClient.toJson(Map.of("userId", userId, "groupId", groupId)));
         HttpResponse<String> notInteger = api.assignJson(admin.token(), roleId, "{\"userId\":\"abc\"}");

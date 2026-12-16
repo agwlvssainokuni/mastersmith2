@@ -24,18 +24,16 @@
 //   1つの見本）に差し替える。本物の応答と項目の名前・型が合うことは 040 の流れで確かめる（project.md の学び）。GET 以外は
 //   送らないことを確かめる。内部DB に書かず、初期管理者の状態は変えない。
 // - 差し替えた 422 に Chrome が出す「Failed to load resource:」の表示は、位置の URL がプレビューの API のものだけを数えて引く
-//   （この中だけの扱い。共有の support/ は変えない。130 と同じ扱い）。
+//   （除く道はこの中で決め、support/pageProblems.ts の watchExcludedConsole に渡す。130 と同じ扱い）。
 // - test.step の題・注記・添付に、メールアドレス・パスワード・トークンを入れない（組と状態の名前と件数だけ）。
 import { expect, test, type Page } from '@playwright/test'
 import type { BrandColor } from '../src/app/display-settings/displaySettingsTypes'
 import type { DslErrorReport, DslStatus, Preview } from '../src/features/dsl/api/types'
 import { loginAsAdmin, openSidebarItem } from './support/adminLogin'
 import { appearanceWith } from './support/appearanceFixture'
-import { missingRequiredRules, runAxe } from './support/axe'
-import { describeAxeNode } from './support/axeRuleChecks'
+import { inspectState } from './support/axe'
 import { routeLoginPreferences } from './support/loginPreferences'
-import { describeOverflow, measureHorizontalOverflow } from './support/overflow'
-import { watchPage } from './support/pageProblems'
+import { watchExcludedConsole, watchPage, withoutExcluded } from './support/pageProblems'
 
 /** 今の状態の API */
 const STATUS_PATH = '/api/admin/dsl/status'
@@ -233,21 +231,6 @@ async function routeDslApi(page: Page): Promise<DslRoute> {
   return state
 }
 
-/** 差し替えた 422 に出る読み込みの失敗の表示を集める（watchPage の後に張る）。 */
-function watchExcludedConsole(page: Page): string[] {
-  const excludedTexts: string[] = []
-  page.on('console', (message) => {
-    if (
-      message.type() === 'error' &&
-      pathOf(message.location().url) === PREVIEW_PATH &&
-      message.text().startsWith('Failed to load resource:')
-    ) {
-      excludedTexts.push(`console: ${message.text()}`)
-    }
-  })
-  return excludedTexts
-}
-
 /** 管理の API への GET 以外の要求を数える。 */
 function countAdminNonGet(page: Page): { count: number } {
   const counter = { count: 0 }
@@ -285,34 +268,20 @@ async function expectApplied(page: Page, combo: DslCombo): Promise<void> {
     .toBe(combo.theme === 'light' ? null : combo.theme)
 }
 
-/** axe とはみ出しを確かめ、注記に残す。 */
-async function inspect(page: Page, combo: DslCombo, state: string): Promise<void> {
-  const summary = await runAxe(page)
-  const overflow = await measureHorizontalOverflow(page)
-  const violationRules = [...new Set(summary.violations.map((violation) => violation.id))]
-  const violationNodes = summary.violations.flatMap((violation) =>
-    violation.nodes.map((node) => describeAxeNode(violation.id, node.key)),
-  )
-  test.info().annotations.push({
-    type: 'axe',
-    description: JSON.stringify({
-      combo: combo.name,
-      state,
-      violationRules,
-      violationNodes,
-      overflow,
-    }),
-  })
-  expect(missingRequiredRules(summary), `${combo.name} ${state}: 流れなかった規則`).toEqual([])
-  expect(violationRules, `${combo.name} ${state}: 違反`).toEqual([])
-  expect(overflow.overflows, describeOverflow(`${combo.name} ${state}`, overflow)).toBe(false)
+/**
+ * axe とはみ出しを確かめ、注記 axe に規則と要素の鍵を残す（support/axe.ts の inspectState。注記は鍵の形で、
+ * label-content-name-mismatch の確かめはしない）。
+ */
+function inspect(page: Page, combo: DslCombo, state: string): Promise<void> {
+  return inspectState(page, combo.name, state, { labelCategories: false, record: 'nodes' })
 }
 
 test.describe('135 DSL administration accessibility on the built WAR', () => {
   for (const combo of COMBOS) {
     test(`dsl admin ${combo.name}`, async ({ page }) => {
       const watch = await watchPage(page)
-      const excludedTexts = watchExcludedConsole(page)
+      // 差し替えた 422 に出る読み込みの失敗の表示を集める（watchPage の後に張る）。
+      const excludedTexts = watchExcludedConsole(page, (path) => path === PREVIEW_PATH)
       const nonGet = countAdminNonGet(page)
       await prepare(page, combo)
       await routeLoginPreferences(page, { theme: combo.theme, fontSize: 'md' })
@@ -349,13 +318,7 @@ test.describe('135 DSL administration accessibility on the built WAR', () => {
       })
 
       await page.waitForLoadState('networkidle')
-      const remaining = [...watch.problems]
-      for (const text of excludedTexts) {
-        const index = remaining.indexOf(text)
-        if (index >= 0) {
-          remaining.splice(index, 1)
-        }
-      }
+      const remaining = withoutExcluded(watch.problems, excludedTexts)
       test.info().annotations.push({
         type: 'dsl-admin-problems',
         description: JSON.stringify({

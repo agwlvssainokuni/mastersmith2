@@ -34,7 +34,6 @@ import cherry.mastersmith.dsl.domain.DslModel;
 import cherry.mastersmith.dsl.domain.DslSchema;
 import cherry.mastersmith.dsl.domain.DslTable;
 import cherry.mastersmith.dsl.domain.FormPart;
-import cherry.mastersmith.dsl.domain.ListFormat;
 import cherry.mastersmith.dsl.domain.ListSetting;
 import cherry.mastersmith.dsl.domain.OptionItem;
 import cherry.mastersmith.dsl.domain.OptionSource;
@@ -302,13 +301,9 @@ public final class BusinessDataDslFixture {
 
         private Integer listOrder = 1;
 
-        private Integer width;
-
         private boolean sortable = true;
 
         private SortDirection defaultSort;
-
-        private ListFormat format;
 
         private boolean detailVisible = true;
 
@@ -393,19 +388,6 @@ public final class BusinessDataDslFixture {
         public ColumnBuilder list(boolean visible, Integer order) {
             this.listVisible = visible;
             this.listOrder = order;
-            return this;
-        }
-
-        /**
-         * 一覧の幅と書式を決める。
-         *
-         * @param widthValue 幅
-         * @param formatValue 書式
-         * @return この組み立て
-         */
-        public ColumnBuilder look(Integer widthValue, ListFormat formatValue) {
-            this.width = widthValue;
-            this.format = formatValue;
             return this;
         }
 
@@ -537,7 +519,7 @@ public final class BusinessDataDslFixture {
                     formPart,
                     search,
                     new ListSetting(
-                            listVisible, listVisible ? listOrder : listOrder, width, sortable, defaultSort, format),
+                            listVisible, listVisible ? listOrder : listOrder, null, sortable, defaultSort, null),
                     new DetailSetting(detailVisible),
                     validations,
                     options);

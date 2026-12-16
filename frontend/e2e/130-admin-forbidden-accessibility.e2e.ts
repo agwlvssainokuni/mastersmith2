@@ -32,7 +32,7 @@
 // - 管理者でない利用者が URL を開いたときの S6（ForbiddenByRoute）は、ここでは確かめない。E2E には初期管理者しか
 //   いないため、部品のテスト（AppRouter.test.tsx・decideRoute.test.ts）で確かめる。
 // - 差し替えた 403 に Chrome が出す「Failed to load resource:」の表示は、位置の URL が /api/admin/dsl/ の下のものだけを
-//   数えて引く（この中だけの扱い。共有の support/pageProblems.ts は変えない。logical-components.md 6.3）。
+//   数えて引く（除く道はこの中で決め、support/pageProblems.ts の watchExcludedConsole に渡す。logical-components.md 6.3）。
 // - 画面の時間は測らず、記録もしない（NFR9.3）。test.step の題・注記・添付に、氏名・メールアドレス・パスワード・
 //   トークンを入れない。注記に残すのは組の名前と件数・規則の名前・はみ出し・Avatar の文字の数だけ。
 // - 既存の 010〜100 は変えない。
@@ -47,7 +47,7 @@ import { labelContentNameProblems } from './support/axeRuleChecks'
 import { DISPLAY_COMBOS, expectComboApplied, prepareCombo } from './support/displayCombos'
 import { routeLoginPreferences } from './support/loginPreferences'
 import { describeOverflow, measureHorizontalOverflow } from './support/overflow'
-import { watchPage } from './support/pageProblems'
+import { watchExcludedConsole, watchPage, withoutExcluded } from './support/pageProblems'
 
 /** DSL の管理の画面の読み込みの API の根（この下の GET を 403 の見本に差し替える） */
 const DSL_API_PREFIX = '/api/admin/dsl/'
@@ -99,24 +99,6 @@ async function routeAdminCheck(page: Page): Promise<{ answered: number }> {
   return counter
 }
 
-/** 差し替えた 403 に出る読み込みの失敗の表示を集める（watchPage の後に張る）。 */
-function watchExcludedConsole(page: Page): string[] {
-  const excludedTexts: string[] = []
-  page.on('console', (message) => {
-    if (message.type() !== 'error') {
-      return
-    }
-    if (!pathOf(message.location().url).startsWith(DSL_API_PREFIX)) {
-      return
-    }
-    if (!message.text().startsWith('Failed to load resource:')) {
-      return
-    }
-    excludedTexts.push(`console: ${message.text()}`)
-  })
-  return excludedTexts
-}
-
 /** 管理の API への GET 以外の要求を数える。 */
 function countAdminNonGet(page: Page): { count: number } {
   const counter = { count: 0 }
@@ -128,23 +110,12 @@ function countAdminNonGet(page: Page): { count: number } {
   return counter
 }
 
-/** 問題の一覧の写しから、除く表示を1件ずつ取り除いた残りを返す。 */
-function withoutExcluded(problems: readonly string[], excluded: readonly string[]): string[] {
-  const rest = [...problems]
-  for (const text of excluded) {
-    const index = rest.indexOf(text)
-    if (index >= 0) {
-      rest.splice(index, 1)
-    }
-  }
-  return rest
-}
-
 test.describe('130 admin forbidden view accessibility on the built WAR', () => {
   for (const combo of DISPLAY_COMBOS) {
     test(`admin forbidden ${combo.name}`, async ({ page }) => {
       const watch = await watchPage(page)
-      const excludedTexts = watchExcludedConsole(page)
+      // 差し替えた 403 に出る読み込みの失敗の表示を集める（watchPage の後に張る）。
+      const excludedTexts = watchExcludedConsole(page, (path) => path.startsWith(DSL_API_PREFIX))
       const nonGet = countAdminNonGet(page)
       await prepareCombo(page, combo)
       const login = await routeLoginPreferences(page, {
