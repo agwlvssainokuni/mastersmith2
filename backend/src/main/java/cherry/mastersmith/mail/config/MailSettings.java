@@ -31,7 +31,7 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
  * のどれかで、動いている間は変わらない。
  *
  * <p>U1 は送信の部品（Spring Boot の自動設定が作る {@link JavaMailSenderImpl}）の設定を読むだけで書き換えない。資格情報の値は
- * 持たず、文字列にするときは状態と方式だけを出す。
+ * 持たない。
  */
 public sealed interface MailSettings {
 
@@ -95,12 +95,6 @@ public sealed interface MailSettings {
             Objects.requireNonNull(sender, "sender は必須です");
             Objects.requireNonNull(from, "from は必須です");
             Objects.requireNonNull(mode, "mode は必須です");
-        }
-
-        /** 送信の部品と差出人を伏せ、状態と方式だけを文字列にする（部品の文字列化に頼らない）。 */
-        @Override
-        public String toString() {
-            return "Usable[mode=" + mode + "]";
         }
     }
 

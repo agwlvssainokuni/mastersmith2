@@ -31,7 +31,7 @@ import org.hibernate.type.SqlTypes;
  *
  * <p>行を足すのはプレビューの行からの1文の写し（{@code DslAppliedRevisionRepository#copyFromPreview}）、消すのは件数の上限を超えた
  * 古い行の削除で、このエンティティは読み取りだけに使う。主キーは追加の順（DB の連番）で、版の識別（{@code revisionId}）は一意の別の
- * 列に持つ。API の応答として直接返さない。文字列化では本文を出さない。
+ * 列に持つ。API の応答として直接返さない。
  */
 @Entity
 @Table(name = "dsl_applied_revisions")
@@ -81,13 +81,5 @@ public class DslAppliedRevisionRecord {
      */
     public DslContent<DslAppliedRef> toContent() {
         return new DslContent<>(toRef(), yamlBytes);
-    }
-
-    /** 本文を出さない文字列。 */
-    @Override
-    public String toString() {
-        return "DslAppliedRevisionRecord[sequenceNo=" + sequenceNo + ", revisionId=" + revisionId + ", dslHash="
-                + dslHash + ", source=" + source + ", appliedByUserId=" + appliedByUserId + ", appliedAt=" + appliedAt
-                + ", bytes=" + (yamlBytes == null ? 0 : yamlBytes.length) + "]";
     }
 }

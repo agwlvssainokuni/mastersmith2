@@ -24,8 +24,6 @@ import java.util.Objects;
 /**
  * 権限の YAML の読み込みの1つのロールの変わる点（BR9.6〜BR9.8、{@code entities.md} の TransferRolePlan）。
  *
- * <p>{@link #toString()} は作るか置き換えるかと数だけを出し、名前を出さない（NFR1.9）。
- *
  * @param name ロールの名前（作るときはファイルの名前、置き換えるときは今の名前。BR9.6 で名前は変えない）
  * @param fileName ファイルの中の名前（作るときに使う。名前の規則で正規化した値）
  * @param roleId 置き換えるロールの ID（作るときは null）
@@ -80,11 +78,5 @@ public record TransferRolePlan(
                 count(TransferChange.Reason.CHANGED),
                 count(TransferChange.Reason.CLEARED),
                 notInDsl());
-    }
-
-    /** 作るか置き換えるかと数だけを出す。 */
-    @Override
-    public String toString() {
-        return "TransferRolePlan[" + action + ", changes=" + changes.size() + "]";
     }
 }

@@ -88,10 +88,4 @@ public class UserRoleAssignment {
     public Instant getAssignedAt() {
         return assignedAt;
     }
-
-    /** ID だけを出す。 */
-    @Override
-    public String toString() {
-        return "UserRoleAssignment[roleId=" + roleId + ", userId=" + userId + "]";
-    }
 }

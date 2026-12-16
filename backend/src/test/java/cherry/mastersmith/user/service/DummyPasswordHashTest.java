@@ -60,13 +60,12 @@ class DummyPasswordHashTest {
     }
 
     @Test
-    @DisplayName("the dummy hash is a bcrypt hash with the configured cost and hides itself in toString")
+    @DisplayName("the dummy hash is a bcrypt hash with the configured cost")
     void configuredCost() {
         DummyPasswordHash dummy = new DummyPasswordHash(new BCryptPasswordEncoder(4), new PasswordProperties(4));
 
         assertThat(dummy.hash()).startsWith("$2a$04$");
         assertThat(new BCryptPasswordEncoder(4).matches(dummy.substituteInput(), dummy.hash()))
                 .isTrue();
-        assertThat(dummy.toString()).doesNotContain(dummy.hash());
     }
 }

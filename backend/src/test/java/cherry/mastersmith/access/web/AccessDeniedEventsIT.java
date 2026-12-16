@@ -30,18 +30,23 @@ import cherry.mastersmith.auth.testsupport.AuthTestTokens;
 import cherry.mastersmith.auth.testsupport.MutableClock;
 import cherry.mastersmith.auth.testsupport.TestUserSuspension;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
+import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -226,5 +231,35 @@ class AccessDeniedEventsIT {
                 .isEqualTo(unauthenticatedBefore.statusCode())
                 .isEqualTo(401);
         assertThat(HttpTestClient.json(unauthenticatedAfter)).containsEntry("code", "AUTHENTICATION_REQUIRED");
+    }
+
+    /**
+     * 拒否の要求のアプリのログは1行ずつの JSON で、{@code ACCESS_DENIED} の行がトレースID を持つ（もとは {@code AccessSecretLeakIT} の
+     * 確かめ。3巡目 伏せ字で移した。NFR10.3、NFR10.4）。トークン・メールアドレスがログに出ないことは {@code ApplicationSecretLeakIT} が
+     * 確かめる。
+     */
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    @DisplayName(
+            "the log of a denied, an unauthenticated and a crafted admin request is JSON and the ACCESS_DENIED line"
+                    + " carries a trace id")
+    void deniedLogLineCarriesTraceId(CapturedOutput output) {
+        AdminTestUsers.TestUser member = users.createNonAdmin();
+        String memberToken = users.accessToken(member);
+
+        HttpResponse<String> denied = call(AdminCheckController.PATH, memberToken);
+        HttpResponse<String> unauthenticated = call(AdminCheckController.PATH, null);
+        HttpResponse<String> rejected = client.get("/api/admin/..;/secret");
+
+        assertThat(denied.statusCode()).isEqualTo(403);
+        assertThat(unauthenticated.statusCode()).isEqualTo(401);
+        assertThat(rejected.statusCode()).isEqualTo(400);
+        JsonLogRecords.assertAllLinesAreJson(output.getOut());
+        List<Map<String, Object>> records = JsonLogRecords.parse(output.getOut());
+        assertThat(records).anySatisfy(record -> assertThat(record).containsEntry("code", "ACCESS_DENIED"));
+        assertThat(records)
+                .filteredOn(record -> "ACCESS_DENIED".equals(record.get("code")))
+                .allSatisfy(
+                        record -> assertThat(record.get("traceId")).asString().isNotBlank());
     }
 }

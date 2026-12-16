@@ -77,14 +77,6 @@ class ConstraintViolationsTest {
     }
 
     @Test
-    @DisplayName("the evidence string does not contain the violation message")
-    void toStringHidesMessage() {
-        var evidence = ConstraintViolations.evidenceOf(violation("23505", ROW_VALUE, "uk_x"));
-
-        assertThat(evidence.toString()).doesNotContain(ROW_VALUE.toUpperCase()).contains("23505");
-    }
-
-    @Test
     @DisplayName("the first constraint violation decides whether the named constraint was hit")
     void firstViolationMentions() {
         assertThat(ConstraintViolations.firstViolationMentions(

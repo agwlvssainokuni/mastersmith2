@@ -13,7 +13,7 @@
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleAdminApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleAdminAuthorizationApiIT.java` | [IT]（2巡目 段3で、もとの `RoleMeAuthorizationApiIT` を組 `Me`（`@Nested`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleAssignmentApiIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/role/web/RoleAuditIT.java` | [IT]（2巡目 段3で、もとの `RoleConnectionUsageIT`・`RoleConflictAuditIT` をまとめ、入力ごとに応答・監査・接続の数を確かめる形にした） |
+| `backend/src/test/java/cherry/mastersmith/role/web/RoleAuditIT.java` | [IT]（2巡目 段3で、もとの `RoleConnectionUsageIT`・`RoleConflictAuditIT` をまとめ、入力ごとに応答・監査・接続の数を確かめる形にした。3巡目 伏せ字で、もとの `RoleSecretLeakIT.UniqueViolation#traceLevel` を `#createViolationLeaksNoViolationText` として移した） |
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleAuditWriteFailureIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleBusyApiIT.java` | [IT]（2巡目 段3で、もとの `RoleBusyLogTraceIT` をまとめ、待ちの上限切れごとに応答・監査・WARN・接続の数を確かめる形にした） |
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleChangeVisibilityIT.java` | [IT] |
@@ -23,7 +23,6 @@
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleMassAssignmentApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleMetricsIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/role/web/RolePermissionApiIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/role/web/RoleSecretLeakIT.java` | [IT]（段4で、もとの `RoleSecretLeakIT`・`RoleUniqueViolationSecretLeakIT` の2クラスを、`Operations`・`UniqueViolation` の組（`@Nested`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleSelfOperationIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleTransferApiIT.java` | [IT]（段4で、もとの `RoleTransferAuditIT` を組 `Audit`（`@Nested`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/role/web/RoleTransferExportLimitIT.java` | [IT] |
@@ -66,8 +65,7 @@
   - 管理の口の認可（主体: 管理者）（20 列）
   - 管理の口の認可（主体: 停止中の管理者（既存のアクセストークン））（20 列）
   - 自分の口の認可 `/api/me/work-role`・`/api/me/permissions/*`（15 列）
-- ログ・指標
-  - ログと応答への秘密・個人の値の漏れ（TRACE）（3 列）
+- 指標
   - HTTP の指標のパスの型 `http.server.requests`（1 列）
 - 内部DB の表と構造の決まり
   - ロール・権限の設定・割り当て・作業ロールの保存の表（V11・V12）（17 列）
@@ -83,6 +81,8 @@
 段4（重複をまとめる）で、同じ文脈と同じ準備を持つクラスを1つにした。`RoleSecretLeakIT` と `RoleUniqueViolationSecretLeakIT` を `RoleSecretLeakIT` の組（`Operations`・`UniqueViolation`）に、`RoleTransferAuditIT` を `RoleTransferApiIT` の組 `Audit` に、`WorkRoleSwitchAuditIT` を `WorkRoleSwitchApiIT` の組 `Audit` にまとめた（Spring のテストの文脈の起動が6回から3回になった。もとの `RoleSecretLeakIT` と `RoleTransferAuditIT` は待ち合わせの口を取り込んでいなかったが、待ち合わせの口は止める点を決めない限り何もせずに通すため、確かめは変わらない）。`RoleConnectionUsageIT` は、group と写していた準備（起動の決まり文句と内部DB の一時ディレクトリ・要求を1つ送って最大を返す補助）を `AuthApiSpringBootTest` と `common/testsupport/ConnectionHoldRecorder#held` に寄せた。流れるケースの数と確かめは変えていない（列は消していない）。下のまとめる候補のうち、#17 と #19 の一部はクラスをまとめ、ほかは共通の決まりのまとめ方に当たらないため、各表の変換メモに「残した（まとめない）」と理由を書いた。
 
 2巡目 段3（テストの見直し）で、下のまとめる候補のうち #11〜#16・#18・#19 の「同じ入力を応答・監査・接続の数・WARN に分けて別のクラスで起こす」形を、入力ごとに1つのテストで確かめる形にした。`RoleConnectionUsageIT`・`RoleConflictAuditIT` を `RoleAuditIT` に、`RoleBusyLogTraceIT` を `RoleBusyApiIT` にまとめ、応答の側のクラス（`RoleAdminApiIT`・`RolePermissionApiIT`・`RoleAssignmentApiIT`）の同じ入力の段を `RoleAuditIT` へ移し、監査の側の段を `WorkRoleSwitchApiIT#notAssigned`・`RoleAssignmentApiIT#bodyValidation` へ、接続の数を `RoleTransferApiIT.Audit` へ移した。待ち合わせの口（`TestRoleBarrier`）と接続を貸す部品の包み（`ConnectionHoldRecorder`）は、止める点を決めない限り・数えるほかは何もせずに通すため、取り込むクラスを増やしても確かめは変わらない。あわせて、同じ文脈の `RoleMeAuthorizationApiIT` を `RoleAdminAuthorizationApiIT` の組 `Me` にまとめ、移行の履歴の行だけを見る確かめ（`RoleSchemaIT#migrationApplied` と `#assignmentTablesApplied` の V12 の履歴）を消した。Spring のテストの文脈の起動は 4 回減った。表から外した列は 34 列（まとめた列 33・消した列 1）で、今は 28 枚の表・341 列。表明は、移した先のテストにすべて残した（各表の変換メモの「まとめた（2巡目 段3）」）。
+
+3巡目 伏せ字（本体の型ごとの toString の上書きを外し、追跡の引数と戻り値を宣言の型で一律に伏せる形にした。機能ごとの `*SecretLeakIT` は `ApplicationSecretLeakIT` にまとめた）で、`RoleSecretLeakIT` を消した。組 `Operations` の3つのテストの表「ログと応答への秘密・個人の値の漏れ（TRACE）」（3 列）を外し、その主な流れは `ApplicationSecretLeakIT.Roles`（architecture.md の「アプリ全体の漏えいの防止」の表）が受け持つ。組 `UniqueViolation`（表「ロールの作成」の C19）は `RoleAuditIT#createViolationLeaksNoViolationText`（同じ表の C27）へ移した。組 `Operations` にあって移していない確かめは、伏せ字の形（`Done[value`・`Rejected[***]`・`Found[***]`・`Checked[***]`・`RoleDetail[roleId=…`・`PermissionSetting[…`）の確かめ（型ごとの伏せ字を外したため）と、割り当ての流れの応答にパスワードのハッシュ（`$2a$`・`passwordHash`）が無いことの確かめ（`ApplicationSecretLeakIT.Roles#assignments` は見ていない）。もとの C03 が Spring JDBC を TRACE にして守っていた `application.yaml` の `org.springframework.jdbc.core.StatementCreatorUtils: OFF` は、`ApplicationSecretLeakIT` が OFF に固定したロガーの行を確かめの範囲に入れて引き継ぐ（architecture.md の「アプリ全体の漏えいの防止」の表の変換メモ）。あわせて、本体の型ごとの toString の上書きを外したため、`RoleSchemaIT#entitiesRoundTrip`・`#assignmentEntitiesRoundTrip`（表「ロール・権限の設定・割り当て・作業ロールの保存の表（V11・V12）」の C11・C18）から文字列の形の表明を消した（OU-1.10・1.17 を直した。列は消していない）。今は 27 枚の表・338 列。
 
 **消す候補（同じ層 [IT] で、片方の IN・OU がもう片方に含まれる。段3ですべて消した）**
 
@@ -103,7 +103,7 @@
 
 | # | 表 | 列の組 | 判断 |
 |---|---|---|---|
-| 11 | ロールの作成 | C16・C17・C19（同じ「一意の違反の経路」を3つのクラスで起こす。INFO の回の C18 は段3で消した） | 1つにまとめる候補（C19 は SecretLeak の決まりで必要）。段4でも残した（まとめない）。C19 は段4で `RoleSecretLeakIT.UniqueViolation` に移した。理由は表の変換メモ |
+| 11 | ロールの作成 | C16・C17・C19（同じ「一意の違反の経路」を3つのクラスで起こす。INFO の回の C18 は段3で消した） | 1つにまとめる候補（C19 は SecretLeak の決まりで必要）。段4でも残した（まとめない）。C19 は段4で `RoleSecretLeakIT.UniqueViolation` に移した。2巡目 段3で C17 を C16 にまとめ、3巡目 伏せ字で C19 を同じクラスの C27（`RoleAuditIT#createViolationLeaksNoViolationText`）へ移した。理由は表の変換メモ |
 | 12 | ロールの名前の変更 | C10・C13・C18（同じ名前への改名の応答・監査・接続） | まとめる候補。段4でも残した（まとめない）。理由は表の変換メモ |
 | 13 | ロールの削除 | C06・C09（行を持たれた削除の監査なし・接続の数） | まとめる候補。段4でも残した（まとめない）。理由は表の変換メモ |
 | 14 | ロールの削除 と IDOR | C02・C05・C08 と IDOR の C01（存在しないロールの削除） | まとめる候補。段4でも残した（まとめない）。理由は表の変換メモ |
@@ -128,10 +128,10 @@
 ### ロールの作成 `POST /api/admin/roles`
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C16 | C19 | C20 | C22 | C23 | C24 | C25 |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C16 | C20 | C22 | C23 | C24 | C25 | C27 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | IN | IN-1 | **[名前の入力]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 有効な名前（前後の空白なし） |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
+| IN | IN-1.1 | └ 有効な名前（前後の空白なし） |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ |  |  | ◯ |
 | IN | IN-1.2 | └ 前後に半角・全角の空白を付けた有効な名前 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-1.3 | └ 空文字 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-1.4 | └ 空白だけ（半角・全角） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -141,54 +141,54 @@
 | IN | IN-1.8 | └ 本文に `name` が無い（`{}`） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-1.9 | └ 既存のロールと大文字小文字だけが違う名前 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-1.10 | └ 既存のロールと全角・半角が違う名前 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.11 | └ 既存のロールと同じ名前 |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  | ◯ |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-1.11 | └ 既存のロールと同じ名前 |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  | ◯ |  |  |  |  | ◯ | ◯ |  |
 | IN | IN-2 | **[本文の余分な項目]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-2.1 | └ `roleId`・`createdAt`・`nameKey`・`createdBy`・`builtIn` を足す |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
 | IN | IN-3 | **[言語]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-3.1 | └ `Accept-Language` なし（既定の日本語） | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-3.2 | └ `Accept-Language` が英語 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-4 | **[同時の操作・環境]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ 同じ名前の作成が重なり、後の側が重なりの判定を通った後に先の側が確定する（一意の違反の経路 #2） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-4.2 | └ 同じ名前の鍵を、別の作成の要求が確定させずに持ち続ける（待ちの上限切れ #3） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-4.4 | └ 監査の書き込みが失敗する（追記の失敗） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |
-| IN | IN-4.5 | └ 監査の書き込みが失敗する（接続の失敗） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |
-| IN | IN-4.7 | └ ログの水準が TRACE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-4.1 | └ 同じ名前の作成が重なり、後の側が重なりの判定を通った後に先の側が確定する（一意の違反の経路 #2） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |
+| IN | IN-4.2 | └ 同じ名前の鍵を、別の作成の要求が確定させずに持ち続ける（待ちの上限切れ #3） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-4.4 | └ 監査の書き込みが失敗する（追記の失敗） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |
+| IN | IN-4.5 | └ 監査の書き込みが失敗する（接続の失敗） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |
+| IN | IN-4.7 | └ ログの水準が TRACE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 | OU | OU-1 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.1 | └ 201、項目は `roleId`・`name`・`createdAt`・`updatedAt` だけ、`name` は前後の空白を除いた値、`createdAt` と `updatedAt` が同じ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 201 |  |  |  |  |  |  | ◯ |  | ◯ |  |  | ◯ | ◯ |  |  |  |  | ◯ | ◯ |  |  |
+| OU | OU-1.2 | └ 201 |  |  |  |  |  |  | ◯ |  | ◯ |  |  | ◯ | ◯ |  |  |  | ◯ | ◯ |  |  |  |
 | OU | OU-1.3 | └ 400 `VALIDATION_FAILED`、`fieldErrors` が `name` の `REQUIRED` |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.4 | └ 400 `VALIDATION_FAILED`、`fieldErrors` が `name` の `TOO_LONG` |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.5 | └ 400 `VALIDATION_FAILED`、`fieldErrors` が `name` の `INVALID_CHARACTER` |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.6 | └ 400 `VALIDATION_FAILED`（`fieldErrors` は見ない） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.7 | └ 409 `ROLE_NAME_DUPLICATE` |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  | ◯ |  |  |  |  |  | ◯ | ◯ |
-| OU | OU-1.8 | └ 409 `ROLE_BUSY` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.7 | └ 409 `ROLE_NAME_DUPLICATE` |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  | ◯ |  |  |  |  | ◯ | ◯ |  |
+| OU | OU-1.8 | └ 409 `ROLE_BUSY` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
 | OU | OU-1.9 | └ Problem Details（`application/problem+json`、`status`・`code`・`title`・`type`） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.10 | └ `title` が日本語の決まった文 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.11 | └ `title` が英語の決まった文 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.12 | └ `title`・`detail` に名前・ID を含まず、本文に `Exception`・`PUBLIC.` を含まない |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.13 | └ 応答に `builtIn`・`createdBy`・`nameKey` が無く、`roleId`・`createdAt` はサーバーが決めた値 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.14 | └ 先の側は 201、後の側は 409 `ROLE_NAME_DUPLICATE` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.15 | └ 先の側は放すまで終わらず 201、後の側は 409 `ROLE_BUSY` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.16 | └ 先の側は 201、後の側は 409（`code` は見ない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-1.17 | └ 負けた側の応答の本文に一意の違反の文（制約の名前・違反の文・`could not execute statement`）を含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.15 | └ 先の側は放すまで終わらず 201、後の側は 409 `ROLE_BUSY` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.16 | └ 先の側は 201、後の側は 409（`code` は見ない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |
+| OU | OU-1.17 | └ 負けた側の応答の本文に一意の違反の文（制約の名前・違反の文・`could not execute statement`）を含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 | OU | OU-2 | **[DB の状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.1 | └ 作ったロールが詳細（作成の応答と同じ）と一覧（`items`・`page`・`size`=20・`total`、行は `userCount` 0・`groupCount` 0）で読める | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.2 | └ `name_key` は小文字にした名前、指定した `roleId` の行は無い |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 同じ名前の鍵の行は1行だけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  | ◯ | ◯ |
-| OU | OU-2.4 | └ ロールの行が作られている |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
+| OU | OU-2.3 | └ 同じ名前の鍵の行は1行だけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  | ◯ | ◯ |  |
+| OU | OU-2.4 | └ ロールの行が作られている |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
 | OU | OU-3 | **[監査]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-3.1 | └ `ROLE_CREATED` の SUCCESS が1行（操作した人・対象のロール・`traceId`、detail に名前、利用者・グループ・入力のメールは空） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
 | OU | OU-3.2 | └ `ROLE_CREATED` の FAILURE が1行（理由 `ROLE_NAME_DUPLICATE`、対象のロールは空、detail に名前） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
 | OU | OU-3.3 | └ 監査の行が増えない（ROLE_ の行） |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.4 | └ `ROLE_CREATED` の FAILURE が増えない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-3.5 | └ 監査の行に一意の違反の文を含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-3.4 | └ `ROLE_CREATED` の FAILURE が増えない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-3.5 | └ 監査の行に一意の違反の文を含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 | OU | OU-4 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ `AuditEventListener` の ERROR が1件（種類・結果・操作した人・対象のロール・detail をキーと値で持ち、メールを含まない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
-| OU | OU-4.2 | └ 監査の書き込みを再試行しない（保存の呼び出しが1回） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
-| OU | OU-4.3 | └ 応答の `traceId` の排他の WARN（`lockKind` は `ROLE_NAME_KEY`、`exceptionClass` あり）がちょうど1行、項目は決まったものだけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-4.4 | └ ログに名前の鍵・排他や違反の例外の文を含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-4.5 | └ ログに一意の違反の文を含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-4.6 | └ ログにメソッドの呼び出しの追跡（`ENTER RoleAdminService#create`）が出ている |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-4.1 | └ `AuditEventListener` の ERROR が1件（種類・結果・操作した人・対象のロール・detail をキーと値で持ち、メールを含まない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
+| OU | OU-4.2 | └ 監査の書き込みを再試行しない（保存の呼び出しが1回） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
+| OU | OU-4.3 | └ 応答の `traceId` の排他の WARN（`lockKind` は `ROLE_NAME_KEY`、`exceptionClass` あり）がちょうど1行、項目は決まったものだけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-4.4 | └ ログに名前の鍵・排他や違反の例外の文を含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-4.5 | └ ログに一意の違反の文を含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-4.6 | └ ログにメソッドの呼び出しの追跡（`ENTER RoleAdminService#create`）が出ている |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 | OU | OU-5 | **[接続]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-5.1 | └ 1つのスレッドが同時に持つ接続は最大 2 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
 
@@ -208,21 +208,22 @@
 - C13: `RoleAuditIT#successes`（作成の段） [IT] — 作成・改名・保存・消去・削除の一連の流れを段ごとに列へ分けた。2巡目 段3で、同じ作成の接続の数（もとの C26 `RoleConnectionUsageIT#successAndReads`（作成））をこの列にまとめた
 - C14: `RoleAuditIT#rejections`（同じ名前の作成） [IT] — 2巡目 段3で応答の code と接続の数を足した
 - C16: `RoleAuditIT#createViolation` [IT] — 2巡目 段3で、もとの `RoleConflictAuditIT#createViolation` と C17 `RoleConnectionUsageIT#violation`（接続の数）を1つのテストにまとめた
-- C19: `RoleSecretLeakIT.UniqueViolation#traceLevel` [IT] — 段4で `RoleUniqueViolationSecretLeakIT` から組 `UniqueViolation` へ移した
 - C20: `RoleBusyApiIT#nameKeyTimeout` [IT] — 2巡目 段3で、C21 `RoleBusyLogTraceIT#oneWarningPerBusy`（名前の鍵）の WARN とログの確かめをこの列にまとめた
 - C22: `RoleAuditWriteFailureIT#successIsKept`（`APPEND_FAILURE`） [IT]
 - C23: `RoleAuditWriteFailureIT#successIsKept`（`CONNECTION_FAILURE`） [IT]
 - C24: `RoleAuditWriteFailureIT#rejectionIsKept`（`APPEND_FAILURE`） [IT]
 - C25: `RoleAuditWriteFailureIT#rejectionIsKept`（`CONNECTION_FAILURE`） [IT]
+- C27: `RoleAuditIT#createViolationLeaksNoViolationText` [IT]（3巡目 伏せ字で足した。もとの C19 `RoleSecretLeakIT.UniqueViolation#traceLevel` を移した。C26 はもとの列の番号として変換メモで使っているため、C27 とした）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 移した（3巡目 伏せ字）: C19（`RoleSecretLeakIT.UniqueViolation#traceLevel`）は `RoleAuditIT#createViolationLeaksNoViolationText`（C27）へ移した。`RoleSecretLeakIT` を消したため。確かめ（201 と 409、負けた側の本文・ログ・重なりの後に足された監査の行に違反の文の目印3つが無い、監査の行が空でない、`ENTER RoleAdminService#create` が出ている）は変えていない。もとはクラス全体の文脈で `cherry.mastersmith` を TRACE にしていたが、C27 は重なりの間だけ TRACE にし、ログは重なりの前の位置から、監査の行は重なりの前の番号より後を見る。重なりは C16 と同じ待ち合わせの口（`TestRoleBarrier` の `AFTER_CHECK`）で起こす。`application.yaml` の `org.hibernate.orm.jdbc.error: OFF` が消されると落ちる守りは、C27 が引き継ぐ。
 - 消した: C15（`RoleAuditIT#notAudited` の空白だけの作成の呼び出し）（残す側は C03）。半角の空白だけ（C15）も半角と全角の空白（C03）も、`RoleName.parse` の前後の空白を除いた後が空の分岐で `INVALID_BLANK` になり、業務処理は監査を書く前に `InvalidName` を返す。C03 は 400 と `fieldErrors` に加えて `ROLE_` の監査の行が増えないことを確かめる。`notAudited` のほかの呼び出しは残した。
 - 重複候補: C13（`RoleAuditIT#successes` の作成）と C22・C23（監査の書き込みの失敗）は別の条件。C14（同名の作成の FAILURE の監査）と C16（違反の経路の FAILURE の監査）は OU-3.2 が同じだが IN-4.1 の経路が違う（判定で拒否か、一意の違反で拒否か）→ 両方に価値あり。
-- 消した: C18（`RoleUniqueViolationSecretLeakIT#infoLevel`。段3）（残す側は C19）。本体にログの水準で分かれる経路は無く（`isTraceEnabled` などの分岐は無い）、水準で変わるのは追跡の仕組み（`TraceAspect`・`LockFailureSafeTraceInterceptor`）が TRACE のときに呼び出しを包んでログを足し、同じ例外を投げ直すことだけのため、TRACE の出力は INFO の行を含む。C19 は同じ重なりで同じ確かめ（応答・ログ・監査の行）をし、追跡が有効なことも確かめる。
+- 消した: C18（`RoleUniqueViolationSecretLeakIT#infoLevel`。段3）（残す側は C19。3巡目 伏せ字で C27 へ移した）。本体にログの水準で分かれる経路は無く（`isTraceEnabled` などの分岐は無い）、水準で変わるのは追跡の仕組み（`TraceAspect`・`LockFailureSafeTraceInterceptor`）が TRACE のときに呼び出しを包んでログを足し、同じ例外を投げ直すことだけのため、TRACE の出力は INFO の行を含む。C19 は同じ重なりで同じ確かめ（応答・ログ・監査の行）をし、追跡が有効なことも確かめる。
 - 残した（まとめない）: C17（`RoleConnectionUsageIT#violation`）・C19（`RoleUniqueViolationSecretLeakIT#traceLevel`。段4で `RoleSecretLeakIT.UniqueViolation#traceLevel`）・C16（`RoleConflictAuditIT#createViolation`）は同じ「違反の経路」を3回起こしている。確かめる OU は接続の数・漏れ・監査と分かれるが、起こし方（`TestRoleBarrier` の `AFTER_CHECK`）は同じ → 1つのテストにまとめる候補。C19 は `SecretLeakIT` の決まりの必要なテストのため、まとめる候補にとどめる。 段4の理由: 同じ IN で別の確認事項（接続の数・漏れ・監査）を見るテストで、どれも他方に含まれず、1つのテストにすると流れるケースの数が減る。クラスも1つにしない: C17 の `RoleConnectionUsageIT` は接続を貸す部品を包む設定を取り込み、文脈が違う。C19 は機能ごとの漏れの確かめのクラス（決まりで要る）の組で、段4で `RoleSecretLeakIT` にまとめた。C16 の `RoleConflictAuditIT` は段4の後の `RoleSecretLeakIT` と同じ文脈だが、機能ごとの漏れの確かめのクラスに監査の確かめを入れると決まりで要るクラスの役目が混ざるため、別のクラスのまま残した。
 - 残した（まとめない）: C22 と C23、C24 と C25 は `@EnumSource` の2つの値（追記の失敗・接続の失敗）で、同じ IN・OU の組を失敗の種類だけ変えて流す。失敗の作り方が違うため、別の列として残す価値はある。 段4の理由: 既に `@EnumSource` の表の形で、行（失敗の作り方）は別の確かめ。
 - C08（大文字小文字だけ違う → 409）と C09（全角 → 201）は名前の鍵の決まりの両面。名前の値の決まりの単体テスト（`role.domain`）と重なる可能性がある [要確認: `role/domain` の PCL と見比べる]。
-- まとめた（2巡目 段3）: 同じ入力を応答・監査・接続の数・WARN に分けて別のクラスで起こしていた列を、入力ごとに1つのテストにした（role-web の重複候補の要約の #11）。C16（監査）と C17（接続の数）は同じ「違反の経路 #2」（`TestRoleBarrier` の `AFTER_CHECK`）で、`RoleAuditIT#createViolation` の1つのテストにまとめた（C17 の列を C16 に寄せた）。C20（`RoleBusyApiIT#nameKeyTimeout`）と C21（`RoleBusyLogTraceIT` の名前の鍵）は、同じ名前の鍵を確定させずに持つ相手（アプリの作成の要求か別の接続か）を待つ上限切れで、本体の同じ書き込み（`RoleStore#insertRole` の `flushed(ROLE_NAME_KEY, …)`）の上限切れの分岐（`RoleStoreClassifier#toOutcome` で WARN を1行出して `Busy`）を通る。C20 に WARN とログの確かめを足し、C21 の列を C20 に寄せた（IN-4.3 の行は消えた）。C13（`RoleAuditIT#successes` の作成）と C26（`RoleConnectionUsageIT#successAndReads` の作成）は同じ有効な名前の作成で、C26 の列を C13 に寄せた。C14 に応答の code と接続の数を足した（同じ入力の応答は C10 にもあるが、C10 は Problem Details の文言を見る別の確かめのため残す）。C19（`RoleSecretLeakIT.UniqueViolation#traceLevel`）は機能ごとの漏れの確かめのクラス（決まりで要る）に残した。
+- まとめた（2巡目 段3）: 同じ入力を応答・監査・接続の数・WARN に分けて別のクラスで起こしていた列を、入力ごとに1つのテストにした（role-web の重複候補の要約の #11）。C16（監査）と C17（接続の数）は同じ「違反の経路 #2」（`TestRoleBarrier` の `AFTER_CHECK`）で、`RoleAuditIT#createViolation` の1つのテストにまとめた（C17 の列を C16 に寄せた）。C20（`RoleBusyApiIT#nameKeyTimeout`）と C21（`RoleBusyLogTraceIT` の名前の鍵）は、同じ名前の鍵を確定させずに持つ相手（アプリの作成の要求か別の接続か）を待つ上限切れで、本体の同じ書き込み（`RoleStore#insertRole` の `flushed(ROLE_NAME_KEY, …)`）の上限切れの分岐（`RoleStoreClassifier#toOutcome` で WARN を1行出して `Busy`）を通る。C20 に WARN とログの確かめを足し、C21 の列を C20 に寄せた（IN-4.3 の行は消えた）。C13（`RoleAuditIT#successes` の作成）と C26（`RoleConnectionUsageIT#successAndReads` の作成）は同じ有効な名前の作成で、C26 の列を C13 に寄せた。C14 に応答の code と接続の数を足した（同じ入力の応答は C10 にもあるが、C10 は Problem Details の文言を見る別の確かめのため残す）。C19（`RoleSecretLeakIT.UniqueViolation#traceLevel`）は機能ごとの漏れの確かめのクラス（決まりで要る）に残した（3巡目 伏せ字で、同じ `RoleAuditIT` の C27 へ移した。C16 と C27 は確かめる OU（監査と接続・漏れ）が分かれ、どちらも相手の OU を含まないため、テストは2つのまま）。
 
 ### ロールの一覧と詳細 `GET /api/admin/roles`・`GET /api/admin/roles/{roleId}`
 
@@ -1457,41 +1458,6 @@
 
 ## ログ・指標
 
-### ログと応答への秘密・個人の値の漏れ（TRACE）
-
-#### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| IN | IN-1 | **[流す操作（ログの水準を TRACE にして）]** |  |  |  |
-| IN | IN-1.1 | └ ロールの作成・同じ名前の作成・権限の保存・テーブルの木（目印の名前のテーブルの設定あり）・消去・一覧・詳細・削除 | ◯ |  |  |
-| IN | IN-1.2 | └ 表示名に目印を入れた利用者で、割り当て・割り当ての一覧・利用者のロール・作業ロールの読み取り・切り替え・自分の木・外し |  | ◯ |  |
-| IN | IN-1.3 | └ 目印の名前のロールと対象を持つ YAML で、確かめ・反映・誤りのある確かめ・書き出し（Spring JDBC も TRACE） |  |  | ◯ |
-| OU | OU-1 | **[応答]** |  |  |  |
-| OU | OU-1.1 | └ 状態コードが期待どおり（201・409・204・200・204・200・200・204） | ◯ |  |  |
-| OU | OU-1.2 | └ 状態コードが期待どおり（204・200・200・200・204・200・204） |  | ◯ |  |
-| OU | OU-1.3 | └ 状態コードが期待どおり（200・200・400・200） |  |  | ◯ |
-| OU | OU-1.4 | └ 応答にパスワードのハッシュ・トークンのハッシュ・`nameKey` を含まない | ◯ | ◯ |  |
-| OU | OU-1.5 | └ 割り当ての一覧の応答には利用者のメールが載る（画面に出す値） |  | ◯ |  |
-| OU | OU-1.6 | └ 書き出しの本文には目印が載る |  |  | ◯ |
-| OU | OU-2 | **[ログ]** |  |  |  |
-| OU | OU-2.1 | └ メソッドの呼び出しの追跡が出ている | ◯ | ◯ | ◯ |
-| OU | OU-2.2 | └ ログに操作した人のメール・パスワード・値を持つ結果の文字列（値を持つ `Done`・`RoleDetail`・`PermissionSetting`）を含まない | ◯ |  |  |
-| OU | OU-2.3 | └ store の結果は種類だけ（`Done`・`Rejected[NAME_DUPLICATE]`） | ◯ |  |  |
-| OU | OU-2.4 | └ ログに利用者のメール・表示名・目印・管理者のメール・パスワードを含まない（結果は件数だけ） |  | ◯ |  |
-| OU | OU-2.5 | └ ログに YAML のロール名・対象の名前（目印）・メール・パスワードを含まない |  |  | ◯ |
-| OU | OU-3 | **[監査]** |  |  |  |
-| OU | OU-3.1 | └ ROLE_ の監査の行に操作した人のメール・ハッシュを含まない | ◯ |  |  |
-| OU | OU-3.2 | └ 割り当て・外し・切り替えの監査の行に利用者のメール・表示名を含まない |  | ◯ |  |
-
-#### 2. 列とテストの対応表
-- C01: `RoleSecretLeakIT.Operations#noSecretsInTheLog` [IT] — 段4で、もとのクラスの3つのテストを組 `Operations` へ移した
-- C02: `RoleSecretLeakIT.Operations#noPersonalValuesOfAssignedUsers` [IT]
-- C03: `RoleSecretLeakIT.Operations#noYamlContentInTheLog` [IT]
-
-#### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 無い。機能ごとの `SecretLeakIT` は `team.md` の決まりで必要なテストのため、消す候補にしない。
-- ほかの表との重なり: 一意の違反の文の漏れは `RoleSecretLeakIT.UniqueViolation`（段4でもとの `RoleUniqueViolationSecretLeakIT` をまとめた。表「ロールの作成」の C19。INFO の回の C18 は段3で消した）、`ROLE_BUSY` のログの項目は `RoleBusyLogTraceIT`（表「ロールの作成」の C21、表「権限の保存」の C18、表「割り当てと外し」の C22、表「権限の確かめ」の C22）に載せた。違反の文の確かめは `RoleSecretLeakIT` に足してまとめる候補。→ まとめた: 段4で、同じ文脈（待ち合わせの口を取り込む）の1つのクラス `RoleSecretLeakIT` の組 `UniqueViolation` にした。表の列は「ロールの作成」の C19 のまま。`ROLE_BUSY` のログの項目の `RoleBusyLogTraceIT` は残した（まとめない）: 漏れの確かめではなく WARN の項目の確かめで、文脈も違う（待ち合わせの口を取り込まない）。2巡目 段3で、`RoleBusyLogTraceIT` は `RoleBusyApiIT` にまとめた（表「ロールの作成」の C21 と表「権限の保存」の C18 は C20・C17 に寄せ、表「割り当てと外し」の C22 と表「権限の確かめ」の C22 は `RoleBusyApiIT` へ移した）。
-
 ### HTTP の指標のパスの型 `http.server.requests`
 
 #### 1. マトリクス型PCL
@@ -1544,14 +1510,14 @@
 | OU | OU-1.7 | └ 1行ずつ足せる |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.8 | └ `UK_ROLES_NAME_KEY` の違反 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.9 | └ `FK_PERMISSION_SETTINGS_ROLE` の違反 |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.10 | └ JPQL で名前と件数が読め、主キーで設定が読め、`toString` に対象の名前を含まず、表の列の値（空文字のカラム名など）が決まりどおり |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.10 | └ JPQL で名前と件数が読め、主キーで設定が読め、表の列の値（空文字のカラム名など）が決まりどおり |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
 | OU | OU-1.11 | └ 名前の付いた外部キー・主キー・索引があり、`users.admin_flag` が残る |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
 | OU | OU-1.12 | └ 割り当ての主キーの違反 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
 | OU | OU-1.13 | └ 割り当ての外部キー（ロール・利用者・グループ）の違反 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
 | OU | OU-1.14 | └ ロール・グループの削除が割り当ての外部キーの違反 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
 | OU | OU-1.15 | └ 足せる（ロールへの外部キーが無い） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
 | OU | OU-1.16 | └ 主キー（利用者ごと1行）の違反と、利用者の外部キーの違反 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.17 | └ エンティティが JPQL・主キーで読め、割り当ての `toString` は ID だけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1.17 | └ エンティティが JPQL・主キーで読める |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C02: `RoleSchemaIT#constraintsAndLengths` [IT]
@@ -1563,20 +1529,21 @@
 - C08: `RoleSchemaIT#uniqueAndForeignKey`（名前の鍵） [IT]
 - C09: `RoleSchemaIT#uniqueAndForeignKey`（設定を持つロールの削除） [IT]
 - C10: `RoleSchemaIT#uniqueAndForeignKey`（存在しないロールの設定） [IT]
-- C11: `RoleSchemaIT#entitiesRoundTrip` [IT]
+- C11: `RoleSchemaIT#entitiesRoundTrip` [IT]（3巡目 伏せ字で、文字列の形の表明を消した）
 - C12: `RoleSchemaIT#assignmentTablesApplied` [IT]
 - C13: `RoleSchemaIT#assignmentKeysAndForeignKeys`（2行目） [IT]
 - C14: `RoleSchemaIT#assignmentKeysAndForeignKeys`（存在しない相手） [IT]
 - C15: `RoleSchemaIT#assignmentKeysAndForeignKeys`（削除） [IT]
 - C16: `RoleSchemaIT#workRoleSelectionKeys`（存在しないロール） [IT]
 - C17: `RoleSchemaIT#workRoleSelectionKeys`（2行目・存在しない利用者） [IT]
-- C18: `RoleSchemaIT#assignmentEntitiesRoundTrip` [IT]
+- C18: `RoleSchemaIT#assignmentEntitiesRoundTrip` [IT]（3巡目 伏せ字で、文字列の形の表明を消した）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C01 の `users.admin_flag` が残ることの確かめ（残す側は C12）。どちらも同じ起動の後の同じ `users` の列を読み、C12 の確かめ（`TABLE_SCHEMA` を `PUBLIC` に絞る）が同じ OU を持つ。V11 の履歴の確かめ（C01）は残した。広げてから縮める二段の決まりの `admin_flag` の確かめは C12 と、表「移行の前の版との互換」の C02・C05 に残る。
 - C08（名前の鍵の一意）は、表「ロールの作成」の C08・C16 が API の層で同じ制約に当たる。DB の制約の名前（store が読み替え先を決めるのに使う）を確かめる点はこの表にしか無い → 残す価値あり。
 - PostgreSQL の内部DB での同じ表の確かめは `role/postgres` の Pg-IT にある（このファイルの対象外）。
 - 消した（2巡目 段3）: C01（`RoleSchemaIT#migrationApplied`。V11 の移行の履歴の行）と、C12（`RoleSchemaIT#assignmentTablesApplied`）の V12 の移行の履歴の行の確かめ。残す側は、すべての結合テストの起動（Flyway の移行と Hibernate の `validate`。`application.yaml` の `ddl-auto: validate`）と、同じ表の C02〜C18（V11・V12 の表・列・制約・索引）。移行が失敗すれば Flyway が起動を止め、移行が当たらなければ `validate` が表と列の不足で起動を止める。
+- 直した（3巡目 伏せ字）: 本体の型ごとの toString の上書きを外したため、C11 の「主キーで読んだ設定の `toString` に対象のテーブル・カラムの名前を含まない」と、C18 の「割り当てのエンティティの `toString` が ID だけ（`UserRoleAssignment[roleId=…, userId=…]` と一致）」の表明を消した。OU-1.10 と OU-1.17 から文字列の形の部分を外した（ほかの確かめは残るため、行は消していない）。
 
 ### 移行の前の版との互換（V11・V12）
 

@@ -44,14 +44,7 @@ public final class AuditDetailBuilder {
      * @param keyColumnCount 主キーのカラムの数
      * @param keyTruncated 値を切り詰めたなら true
      */
-    public record AuditDetail(String json, int keyColumnCount, boolean keyTruncated) {
-
-        /** 値を伏せ、数と切り詰めたかだけを出す。 */
-        @Override
-        public String toString() {
-            return "AuditDetail[keyColumns=" + keyColumnCount + ", keyTruncated=" + keyTruncated + "]";
-        }
-    }
+    public record AuditDetail(String json, int keyColumnCount, boolean keyTruncated) {}
 
     /**
      * 主キーの値から {@code detail} を作る。

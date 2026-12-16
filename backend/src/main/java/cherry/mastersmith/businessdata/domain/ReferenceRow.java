@@ -23,8 +23,6 @@ import java.util.Objects;
 /**
  * 参照先の行1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の ReferenceRow）。
  *
- * <p>文字列にするときは値・ラベル・セルを伏せ、セルの数だけを出す（BR10.1）。
- *
  * @param value 値のカラムの値（切らない。BR7.2・BR7.3）
  * @param label ラベル（一覧の上限で切ったもの。NULL・バイナリ・password は null。BR7.3〜BR7.5）
  * @param cells 一覧の列の値（検索のときピッカーの一覧の列の並び。null を含む。ラベルの1件読みでは空。BR5.9・BR6.3）
@@ -35,11 +33,5 @@ public record ReferenceRow(String value, String label, List<String> cells) {
     public ReferenceRow {
         Objects.requireNonNull(value, "value は必須です");
         cells = cells == null ? List.of() : Collections.unmodifiableList(new ArrayList<>(cells));
-    }
-
-    /** 値・ラベル・セルを伏せる（BR10.1）。 */
-    @Override
-    public String toString() {
-        return "ReferenceRow[value=***, label=" + (label == null ? "null" : "***") + ", cells=" + cells.size() + "]";
     }
 }

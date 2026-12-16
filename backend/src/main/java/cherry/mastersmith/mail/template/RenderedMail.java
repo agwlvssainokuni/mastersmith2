@@ -18,18 +18,9 @@ package cherry.mastersmith.mail.template;
 /**
  * 描いた結果（entities.md の RenderedMail）。送信のために U1 の中だけで作り、呼び出し元には返さない。
  *
- * <p>文字列にするときは templateId と language だけを出し、件名と本文は伏せる（NFR1.2、security-design.md の 4.2 の二重の守り）。
- *
  * @param templateId テンプレートの識別
  * @param language 言語（本文の html 要素の lang 属性とも一致する）
  * @param subject 件名（本文の title 要素の文面から作る。空でなく改行を含まない）
  * @param htmlBody 描いた HTML の本文
  */
-public record RenderedMail(String templateId, String language, String subject, String htmlBody) {
-
-    /** 件名と本文を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "RenderedMail[templateId=" + templateId + ", language=" + language + "]";
-    }
-}
+public record RenderedMail(String templateId, String language, String subject, String htmlBody) {}

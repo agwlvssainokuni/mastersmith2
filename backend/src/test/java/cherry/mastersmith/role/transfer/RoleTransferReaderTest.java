@@ -93,7 +93,6 @@ class RoleTransferReaderTest {
                                 PermissionTarget.column("SALES", "ORDERS", "PRICE"),
                                 new PermissionValues(MainPermission.NONE, null, null)));
         assertThat(document.roles().get(1).settings()).isEmpty();
-        assertThat(document.toString()).doesNotContain("営業", "SALES", "READ");
     }
 
     @Test
@@ -313,7 +312,6 @@ class RoleTransferReaderTest {
         assertThat(error.line()).isEqualTo(6);
         assertThat(error.column()).isEqualTo(9);
         assertThat(error.path()).isEqualTo("roles.r.schemas.S.main");
-        assertThat(error.toString()).doesNotContain("SECRET_VALUE", "roles.r");
         assertThat(TransferError.class.getRecordComponents())
                 .extracting(component -> component.getName())
                 .containsExactly("reason", "line", "column", "path");
@@ -339,7 +337,6 @@ class RoleTransferReaderTest {
             assertThat(error.line()).isEqualTo(3);
             assertThat(error.path()).isEqualTo("roles.r");
         });
-        assertThat(errors.toString()).isEqualTo("TransferErrors[count=1]");
     }
 
     @Test

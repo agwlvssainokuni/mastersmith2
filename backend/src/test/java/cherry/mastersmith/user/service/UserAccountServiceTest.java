@@ -195,19 +195,6 @@ class UserAccountServiceTest {
     }
 
     @Test
-    @DisplayName("the string forms of the summary and the new user never carry the email, the name or the password")
-    void stringFormsMaskSecrets() {
-        assertThat(adminSummary(7).toString())
-                .doesNotContain("admin@example.com")
-                .doesNotContain("管理者")
-                .contains("theme=dark");
-        assertThat(newUser("new@example.com", "新しい 利用者").toString())
-                .doesNotContain("new@example.com")
-                .doesNotContain("新しい 利用者")
-                .doesNotContain(NEW_PASSWORD);
-    }
-
-    @Test
     @DisplayName(
             "creating a user stores the hash, the stripped name and the values, and publishes UserCreatedEvent once")
     void createUser() {
@@ -312,7 +299,6 @@ class UserAccountServiceTest {
         when(repository.findById(8L)).thenReturn(Optional.empty());
 
         assertThat(service.findDisplayName(7)).contains(new RedactedText("管理者"));
-        assertThat(service.findDisplayName(7).toString()).doesNotContain("管理者");
         assertThat(service.findDisplayName(8)).isEmpty();
     }
 
@@ -404,38 +390,6 @@ class UserAccountServiceTest {
         verify(repository, never()).save(any(User.class));
         verify(repository, never()).saveAndFlush(any(User.class));
         verifyNoInteractions(publisher, encoder);
-    }
-
-    @Test
-    @DisplayName("the string form of the summary shows the suspension but not the email or the name")
-    void summaryStringShowsSuspension() {
-        UserSummary suspended = new UserSummary(9, "suspended@example.com", false, "停止 中", "ja", "system", "md", true);
-
-        assertThat(suspended.toString())
-                .contains("suspended=true")
-                .contains("userId=9")
-                .doesNotContain("suspended@example.com")
-                .doesNotContain("停止 中");
-        assertThat(adminSummary(7).toString()).contains("suspended=false");
-    }
-
-    @Test
-    @DisplayName("the string form of a password verification hides the email and the name but shows the result")
-    void passwordVerificationStringHidesEmail() {
-        PasswordVerification found = new PasswordVerification("admin@example.com", adminSummary(7), true);
-        PasswordVerification unknown = new PasswordVerification("nobody@example.com", null, false);
-
-        assertThat(found.toString())
-                .doesNotContain("admin@example.com")
-                .doesNotContain("管理者")
-                .contains("email=***")
-                .contains("matched=true")
-                .contains("userId=7");
-        assertThat(unknown.toString())
-                .doesNotContain("nobody@example.com")
-                .contains("email=***")
-                .contains("user=null")
-                .contains("matched=false");
     }
 
     private static UserAdminSummary adminRow(long id) {
@@ -534,25 +488,6 @@ class UserAccountServiceTest {
         assertThat(missing).isEqualTo(new ProfileUpdateResult.NotFound());
     }
 
-    @Test
-    @DisplayName("the admin summary, the slice and the profile command hide emails and names in their strings (U3)")
-    void adminTypesHideValues() {
-        UserAdminSummary summary =
-                new UserAdminSummary(3, "leak-check@example.com", "漏れ確認 花子", Language.JA, true, false, NOW);
-
-        assertThat(summary.toString())
-                .doesNotContain("leak-check")
-                .doesNotContain("漏れ確認")
-                .contains("userId=3");
-        assertThat(new UserAdminSlice(List.of(summary), 1).toString())
-                .doesNotContain("leak-check")
-                .doesNotContain("漏れ確認");
-        assertThat(new ProfileCommand("漏れ確認 花子", "ja").toString())
-                .doesNotContain("漏れ確認")
-                .contains("language=ja");
-        assertThat(adminRow(4).toString()).doesNotContain("row@example.com").doesNotContain("一覧 太郎");
-    }
-
     // --- B4: 排他の口・印の書き換え（Intent 260930-user-admin の U3、契約 C8、BR3.1・BR3.3・BR4.1・BR4.2）
 
     private static UserAdminSummary adminRow(long id, boolean admin, boolean suspended) {
@@ -629,7 +564,6 @@ class UserAccountServiceTest {
 
         assertThat(service.findAdminSummary(9L)).get().satisfies(summary -> {
             assertThat(summary.admin()).isTrue();
-            assertThat(summary.toString()).doesNotContain("row9@example.com");
         });
         assertThat(service.findAdminSummary(10L)).isEmpty();
         verifyNoInteractions(rowLocks);

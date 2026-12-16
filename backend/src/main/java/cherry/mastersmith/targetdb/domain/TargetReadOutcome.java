@@ -31,18 +31,7 @@ public sealed interface TargetReadOutcome<T> {
      * @param value 処理の結果
      * @param <T> 処理の結果の型
      */
-    record Done<T>(T value) implements TargetReadOutcome<T> {
-
-        /**
-         * 値の型の単純名だけを出す（値そのものを出さない。{@code TraceAspect} が service の層の戻り値を TRACE に出すため。NFR 設計の
-         * レビュー R-02）。
-         */
-        @Override
-        public String toString() {
-            return "Done[valueType="
-                    + (value == null ? "null" : value.getClass().getSimpleName()) + "]";
-        }
-    }
+    record Done<T>(T value) implements TargetReadOutcome<T> {}
 
     /**
      * 対象DB の読み取りの接続の設定が無い（使わない・不正を含む）。処理は呼んでいない。

@@ -39,12 +39,6 @@ public sealed interface TableAccessResolution {
             Objects.requireNonNull(view, "view は必須です");
             Objects.requireNonNull(snapshot, "snapshot は必須です");
         }
-
-        /** 判定の材料だけを出す（写しの中身を出さない）。 */
-        @Override
-        public String toString() {
-            return "Resolved[view=" + view + "]";
-        }
     }
 
     /**

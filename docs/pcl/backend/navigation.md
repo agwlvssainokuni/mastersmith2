@@ -9,7 +9,7 @@
 | `navigation/NavigationBoundaryArchitectureTest.java` | [Arch] |
 | `navigation/domain/NavIconPolicyTest.java` | [Unit] |
 | `navigation/domain/NavNodeTest.java` | [Unit] |
-| `navigation/domain/NavigationRecordsToStringTest.java` | [Unit] |
+| `navigation/domain/NavigationRecordsToStringTest.java` | [Unit]（3巡目 伏せ字で文字列化の表明を消し、応答の項目を読める確かめだけが残る。クラスの名前は変えていない） |
 | `navigation/domain/MenuFilterTest.java` | [Unit] |
 | `navigation/domain/MenuFilterPropertyTest.java` | [Prop]（2巡目 段1で、性質ごとの試行の数を jqwik の既定の 1,000 から 200 にした。性質の数は変えていない。単体テストの記録（JaCoCo）で、navigation.domain の分岐（60 のうち 56）と行（81 のうち 81）が前後で同じことを確かめた） |
 | `navigation/service/AllowedNavIconListTest.java` | [Unit] |
@@ -19,7 +19,6 @@
 | `navigation/web/NavigationFailureIT.java` | [IT] |
 | `navigation/web/NavigationDslSwapIT.java` | [IT] |
 | `navigation/web/NavigationConnectionUsageIT.java` | [IT] |
-| `navigation/web/NavigationSecretLeakIT.java` | [IT] |
 | `navigation/web/NavigationQueryExposureIT.java` | [IT] |
 | `navigation/postgres/PgNavigationFlowIT.java` | [Pg-IT] |
 
@@ -30,19 +29,19 @@
 1. NavIconPolicy（アイコンの照らし合わせ）（12 列）
 2. AllowedNavIconList（アイコンの一覧のファイル）（10 列）
 3. NavNode・NavTableRef・DisplayLabel・NavigationMenu（値の型の形）（23 列）
-4. navigation の record の文字列化（表示名・スキーマ・テーブルの名前を伏せる）（3 列）
+4. navigation の record と応答の項目（表示名・スキーマ・テーブルの名前・種類）（3 列）
 5. MenuFilter（権限でメニューの木を絞る関数）（28 列）
 6. NavigationService（メニューを組み立てる業務処理）（12 列）
 7. メニューの API（`GET /api/me/navigation`）の応答の中身（25 列）
 8. メニューの API の認可（`GET /api/me/navigation` と削除した置き場の道）（8 列）
-9. メニューの API の失敗・DSL の差し替え・接続・記録（7 列）
+9. メニューの API の失敗・DSL の差し替え・接続・記録（6 列）
 10. 構造の決まり（navigation の境界）（5 列）
 
-（合計 10 表・133 列。段3で 5 列を消した。前は 138 列）
+（合計 10 表・132 列。段3で 5 列、3巡目 伏せ字で1列を消した。前は 138 列）
 
 ## 重複候補の要約
 
-重複が疑われる列の組は 26 組です（各表の「3. 変換メモ」の重複候補の数。性質ベースのテスト・認可の表・SecretLeakIT・Pg-IT・境界テストなど決まりで必要なものは「まとめる候補」として数えています）。目立つものは次のとおりです。
+重複が疑われる列の組は 24 組です（各表の「3. 変換メモ」の重複候補の数。性質ベースのテスト・認可の表・SecretLeakIT・Pg-IT・境界テストなど決まりで必要なものは「まとめる候補」として数えています。3巡目 伏せ字で、下の6と、`NavigationSecretLeakIT` と `NavigationQueryExposureIT` の組の2組が無くなった）。目立つものは次のとおりです。
 
 段3（重複を消す）で消したもの: `NavigationApiIT#tableKindOfAPlainTable`（下の1）、`NavIconPolicyTest` の引数の3つ（下の5と、許す名前の home）、`NavNodeTest#tableKindShape` の種類を null で明示する確かめ。残したもの: `NavigationApiIT#fiveLevels`（段4の後は `NavigationApiIT.Menu#fiveLevels`。`MenuFilterTest#fiveLevels` と同じ組だが、HTTP と応答の型への写しを通る。まとめる候補。段4でも残した）、境界テストの2つ目の規則（全体の `ArchitectureTest` に含まれないため、承認の範囲の外）、まとめる候補と書いたもの（段4で扱う）。
 
@@ -51,11 +50,15 @@
 3. `MenuFilterTest` の例と `MenuFilterPropertyTest` の性質: `hiddenTableWithoutChildren` と性質 d、`orderAndParentsAreKept` と性質 c、`emptyGroupsAreDroppedUpwards` と性質 b、`tableKindIsSetOnNavigableItemsOnly` と性質 i（表「MenuFilter」）。性質ベースのテストは決まりで必要なため、例の側をまとめる候補。段4でも残した（まとめない）: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 4. `NavigationApiIT#emptyReasons`（作業ロールが無い）と `#noAdminMenuAndNoAudit`・`NavigationMenuAccessConsistencyIT`（NO_WORK_ROLE）: 同じ IN・OU（項目が空で NOTHING_VISIBLE）（表「メニューの API の応答の中身」C10・C13・C20）。段4で、3つとも `NavigationApiIT` の組（`Menu`・`MenuAccessConsistency`）にまとめた（同じ起動の文脈）。テストは残した（表の変換メモを参照）。
 5. `NavIconPolicyTest#otherValuesBecomeList` の大文字の違い方の2行・前の空白とタブの2行: 同じ同値クラス（表「NavIconPolicy」C06・C07、C08・C10）。段3で C07・C10 を消した。
-6. `NavNodeTest#navigableItem` の toString と `NavigationRecordsToStringTest#nodesDoNotShowTheTableKind`: 同じ文字列の形を見る（表「NavNode…」C01 と表「navigation の record の文字列化」C02）。
+6. `NavNodeTest#navigableItem` の toString と `NavigationRecordsToStringTest#nodesDoNotShowTheTableKind`: 同じ文字列の形を見る（表「NavNode…」C01 と表「navigation の record の文字列化」C02）。3巡目 伏せ字で、どちらの文字列の表明も消したため無くなった（C02 は `#nodeResponseCarriesTheTableKind` に名前を変えた）。
 
 要確認は、メニューの API の認可で 403 の代わりに「項目が落ちる 200」と読み替えている点の記録の有無です（表「メニューの API の認可」）。
 
 段4（重複をまとめる）で、同じ起動の構成（`AuthApiSpringBootTest`）と同じ準備（役割の利用者を作る部品）を持つ4つのクラス（`NavigationApiIT`・`NavigationAuthorizationApiIT`・`NavigationUntrustedInputIT`・`NavigationMenuAccessConsistencyIT`）を、`NavigationApiIT` の組（`@Nested`。`Menu`・`Authorization`・`UntrustedInput`・`MenuAccessConsistency`）にまとめた。各組は確かめの前に自分の DSL を置く（文脈の起動が4回から1回になり、4つの合計の時間は約 6 秒から約 3 秒になった）。`NavigationQueryExposureIT` の中のスパンの集め手の写しは、業務データの写しとあわせて `common/testsupport/SpanCollector` の1つにした（部品のため表にしない）。権限ごとの認可の表（`Authorization`）の行はすべて残し、流れるケースの数は変わらない（列は消していない）。上の 1〜6 と各表の変換メモの「まとめる候補」は、性質ベースのテストとの重なり・片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・同じ入力で別の確認事項を見るテスト・層が違う組・決まりで要る表・Pg-IT のため、各表の変換メモに「残した（まとめない）」と理由を書いた。`NavigationApiIT.Menu#fiveLevels` と `MenuFilterTest#fiveLevels` は、段4の依頼で個別に挙げられたが、どちらも他方を含まないため残した（表「メニューの API の応答の中身」の変換メモ）。`NavigationSecretLeakIT`（機能ごとの漏れの確かめ）と `NavigationQueryExposureIT`（集め手と出力の捕まえを取り込む）は、文脈が違うか決まりで要るクラスのため、1つにしなかった。
+
+3巡目 伏せ字（本体の型ごとの `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にした。機能ごとの `*SecretLeakIT` は `ApplicationSecretLeakIT` にまとめた）で、次を変えた。
+- 消した: `NavigationSecretLeakIT`（クラスごと。表「メニューの API の失敗・DSL の差し替え・接続・記録」の C06）。TRACE でメニューを読み、表示名の目印がログに出ないことの主な流れは `ApplicationSecretLeakIT.NavigationAndDsl#navigation`（`docs/pcl/backend/architecture.md` の「アプリ全体の漏えいの防止」の C16）が受け持つ。
+- 表明だけを消した: `NavNodeTest#navigableItem`・`#menuEmptyReason` の文字列の形（表「NavNode…」の C01・C22）、`NavigationRecordsToStringTest` の3本の文字列の伏せ字（表「navigation の record と応答の項目」の C01〜C03。`@DisplayName` を変え、`#nodesDoNotShowTheTableKind` を `#nodeResponseCarriesTheTableKind` に名前を変えた）。
 
 ## 表
 
@@ -193,7 +196,6 @@
 | OU | OU-1 | **[生成の結果]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | OU | OU-1.1 | └ 子の一覧が生成の時点の写しで、変えられない（追加で UnsupportedOperationException） | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | OU | OU-1.2 | └ 子の一覧が空 |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ toString が id・移れるか・子の数だけ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | OU | OU-1.4 | └ IllegalArgumentException |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   | ◯ |   | ◯ | ◯ |   |   |   |   |   |   | ◯ | ◯ |
 | OU | OU-1.5 | └ NullPointerException |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
 | OU | OU-2 | **[テーブルの種類]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
@@ -206,7 +208,7 @@
 | OU | OU-4 | **[空の理由]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | OU | OU-4.1 | └ NOT_CONFIGURED |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
 | OU | OU-4.2 | └ NOTHING_VISIBLE |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-4.3 | └ null で、toString が子の数と理由だけ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-4.3 | └ null |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
 
 #### 2. 列とテストの対応表
 - C01: `NavNodeTest#navigableItem`（子を持つ） [Unit]
@@ -235,10 +237,10 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C11（種類を null で明示）（残す側は C12）。種類の無い生成は `this(..., null)` で正規の生成に null を渡す委譲のため、C12 が C11 の経路をすべて通り、同じ結果（null）を見る。
-- 重複候補: C01 の toString の確かめは、表「navigation の record の文字列化」の C02 と同じ形（id・移れるか・子の数）。同じ層のため、どちらかにまとめる候補。段4でも残した（まとめない）: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。C02 は応答の型と種類 VIEW も見るため、どちらも他方に含まれない。
+- 消した（3巡目 伏せ字）: C01 の OU-1.3（toString が id・移れるか・子の数だけ）と、C22 の OU-4.3 の「toString が子の数と理由だけ」の部分（OU-4.3 は「null」だけを残した）。本体の `NavNode`・`NavigationMenu` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、文字列の形の表明を消した。前にあった重複候補（C01 の toString と、表「navigation の record と応答の項目」の C02 の同じ文字列の形）は、どちらの表明も消したため無くなった。
 - C03 と C13 はどちらも移れない項目の形の誤りだが、子の有無と種類の有無が違う。重複ではない。
 
-### navigation の record の文字列化（表示名・スキーマ・テーブルの名前を伏せる）
+### navigation の record と応答の項目（表示名・スキーマ・テーブルの名前・種類）
 
 #### 1. マトリクス型PCL
 | 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
@@ -247,22 +249,18 @@
 | IN | IN-1.1 | └ DisplayLabel と DisplayLabelResponse | ◯ |   |   |
 | IN | IN-1.2 | └ NavNode と NavNodeResponse（移れる項目、種類 VIEW） |   | ◯ |   |
 | IN | IN-1.3 | └ NavTableRef と NavTableRefResponse |   |   | ◯ |
-| OU | OU-1 | **[toString]** |   |   |   |
-| OU | OU-1.1 | └ 日英の表示名を *** で伏せる | ◯ |   |   |
-| OU | OU-1.2 | └ id・移れるか・子の数だけで、種類を足しても形が変わらない |   | ◯ |   |
-| OU | OU-1.3 | └ スキーマ名とテーブル名を *** で伏せる |   |   | ◯ |
 | OU | OU-2 | **[項目の値]** |   |   |   |
 | OU | OU-2.1 | └ 項目からは元の値が読める | ◯ |   | ◯ |
 | OU | OU-2.2 | └ 応答の種類が VIEW |   | ◯ |   |
 
 #### 2. 列とテストの対応表
 - C01: `NavigationRecordsToStringTest#displayLabels` [Unit]
-- C02: `NavigationRecordsToStringTest#nodesDoNotShowTheTableKind` [Unit]
+- C02: `NavigationRecordsToStringTest#nodeResponseCarriesTheTableKind` [Unit]（3巡目 伏せ字で、もとの `#nodesDoNotShowTheTableKind` から名前を変えた）
 - C03: `NavigationRecordsToStringTest#tableRefs` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C02 の NavNode の toString は、表「NavNode・NavTableRef・DisplayLabel・NavigationMenu」の C01 と同じ形を見る。こちらは応答の型と種類 VIEW を足して見るため、NavNodeTest の toString の確かめをこちらにまとめる候補。段4でも残した（まとめない）: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
-- 文字列化で値を伏せる確かめは、表「メニューの API の失敗・差し替え・接続・記録」の C06（NavigationSecretLeakIT）の前提を単体で固める。SecretLeakIT は決まりで必要なため、まとめる候補にとどめる。段4でも残した（まとめない）: 層が違い（単体と、TRACE を有効にした漏れの確かめの IT）、機能ごとの SecretLeakIT は決まりで要るため。
+- 重複候補: なし（3巡目 伏せ字の前は、C02 の NavNode の toString と表「NavNode…」の C01 の組と、この表の伏せ字と `NavigationSecretLeakIT` の組があった）。
+- 消した（3巡目 伏せ字）: C01〜C03 の OU-1（toString。日英の表示名・スキーマ名・テーブル名を *** で伏せる、NavNode の形が種類を足しても変わらない）。本体の6つの record（`DisplayLabel`・`DisplayLabelResponse`・`NavNode`・`NavNodeResponse`・`NavTableRef`・`NavTableRefResponse`）の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため。残るのは、項目から元の値と種類を読める確かめ（OU-2）。表の名前を「navigation の record の文字列化（表示名・スキーマ・テーブルの名前を伏せる）」から変えた。
 
 ### MenuFilter（権限でメニューの木を絞る関数）
 
@@ -563,30 +561,27 @@
 ### メニューの API の失敗・DSL の差し替え・接続・記録
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[状況]** |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 権限の解決が例外を投げる（例外の文に目印） | ◯ |   |   |   |   |   |   |
-| IN | IN-1.2 | └ DSL を読んだ直後で要求を止め、テーブルを1つ除いた DSL に差し替えて放す |   | ◯ |   |   |   |   |   |
-| IN | IN-1.3 | └ 止める前は1つ目のテーブルがビューの DSL で、止めている間にテーブルの DSL に差し替えて放す |   |   | ◯ |   |   |   |   |
-| IN | IN-1.4 | └ 止めている間に、権限の無いテーブルを足した DSL に差し替えて放す |   |   |   | ◯ |   |   |   |
-| IN | IN-1.5 | └ 1要求の間に同時に持つ接続の数を数える（READ と NONE のテーブル） |   |   |   |   | ◯ |   |   |
-| IN | IN-1.6 | └ アプリのロガーを TRACE にする（テーブルとメニューの表示名に目印） |   |   |   |   |   | ◯ |   |
-| IN | IN-1.7 | └ 目印の名前のスキーマ・テーブルで、削除した置き場の道（名前を引数に付ける）とメニューを呼ぶ |   |   |   |   |   |   | ◯ |
-| OU | OU-1 | **[応答]** |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 500 INTERNAL_ERROR で、例外の文・型の名前・items を含まない | ◯ |   |   |   |   |   |   |
-| OU | OU-1.2 | └ 200 |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1.3 | └ 残る項目は1つで、表示名は古い値、テーブルと種類（TABLE）を持つ |   | ◯ |   |   |   |   |   |
-| OU | OU-1.4 | └ 種類が木と同じ古いモデルの値（VIEW・TABLE） |   |   | ◯ |   |   |   |   |
-| OU | OU-1.5 | └ 足したテーブルの項目を出さず、古いメニューと表示名を保つ |   |   |   | ◯ |   |   |   |
-| OU | OU-1.6 | └ 削除した道が 404 で、本文に目印が無い |   |   |   |   |   |   | ◯ |
-| OU | OU-1.7 | └ 応答は表示名をそのまま返す |   |   |   |   |   | ◯ |   |
-| OU | OU-2 | **[資源]** |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 同時に持つ接続の最大が1（0 は用意の誤り。始まりで借りている数が 0） |   |   |   |   | ◯ |   |   |
-| OU | OU-3 | **[記録]** |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ 呼び出しの追跡が働き、ログに表示名の目印が無い |   |   |   |   |   | ◯ |   |
-| OU | OU-3.2 | └ スパンの属性・`http.server.requests` のタグ・INFO 以上のログに目印が無い（集め手が働いている） |   |   |   |   |   |   | ◯ |
-| OU | OU-3.3 | └ 監査の行が増えない |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C07 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[状況]** |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 権限の解決が例外を投げる（例外の文に目印） | ◯ |   |   |   |   |   |
+| IN | IN-1.2 | └ DSL を読んだ直後で要求を止め、テーブルを1つ除いた DSL に差し替えて放す |   | ◯ |   |   |   |   |
+| IN | IN-1.3 | └ 止める前は1つ目のテーブルがビューの DSL で、止めている間にテーブルの DSL に差し替えて放す |   |   | ◯ |   |   |   |
+| IN | IN-1.4 | └ 止めている間に、権限の無いテーブルを足した DSL に差し替えて放す |   |   |   | ◯ |   |   |
+| IN | IN-1.5 | └ 1要求の間に同時に持つ接続の数を数える（READ と NONE のテーブル） |   |   |   |   | ◯ |   |
+| IN | IN-1.7 | └ 目印の名前のスキーマ・テーブルで、削除した置き場の道（名前を引数に付ける）とメニューを呼ぶ |   |   |   |   |   | ◯ |
+| OU | OU-1 | **[応答]** |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 500 INTERNAL_ERROR で、例外の文・型の名前・items を含まない | ◯ |   |   |   |   |   |
+| OU | OU-1.2 | └ 200 |   | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1.3 | └ 残る項目は1つで、表示名は古い値、テーブルと種類（TABLE）を持つ |   | ◯ |   |   |   |   |
+| OU | OU-1.4 | └ 種類が木と同じ古いモデルの値（VIEW・TABLE） |   |   | ◯ |   |   |   |
+| OU | OU-1.5 | └ 足したテーブルの項目を出さず、古いメニューと表示名を保つ |   |   |   | ◯ |   |   |
+| OU | OU-1.6 | └ 削除した道が 404 で、本文に目印が無い |   |   |   |   |   | ◯ |
+| OU | OU-2 | **[資源]** |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 同時に持つ接続の最大が1（0 は用意の誤り。始まりで借りている数が 0） |   |   |   |   | ◯ |   |
+| OU | OU-3 | **[記録]** |   |   |   |   |   |   |
+| OU | OU-3.2 | └ スパンの属性・`http.server.requests` のタグ・INFO 以上のログに目印が無い（集め手が働いている） |   |   |   |   |   | ◯ |
+| OU | OU-3.3 | └ 監査の行が増えない |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `NavigationFailureIT#unexpectedFailure` [IT]
@@ -594,13 +589,13 @@
 - C03: `NavigationDslSwapIT#tableKindComesFromTheSameModelAsTheTree` [IT]
 - C04: `NavigationDslSwapIT#menuWithAddedTable` [IT]
 - C05: `NavigationConnectionUsageIT#oneConnectionPerRequest` [IT]
-- C06: `NavigationSecretLeakIT#noDisplayLabelInTheLog` [IT]
 - C07: `NavigationQueryExposureIT#namesAreNotRecorded` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 消した（3巡目 伏せ字）: C06（`NavigationSecretLeakIT#noDisplayLabelInTheLog`。クラスごと消した）。主な流れ（アプリのロガーを TRACE にしてメニューを読み、200 で表示名をそのまま返し、呼び出しの追跡が働いてログに表示名の目印が無い）は、root を TRACE にした `ApplicationSecretLeakIT.NavigationAndDsl#navigation`（`docs/pcl/backend/architecture.md` の「アプリ全体の漏えいの防止」の C16）が受け持つ。行の IN-1.6・OU-1.7・OU-3.1 を消した。
 - 重複候補: C01 は表「NavigationService」の C07（解決の例外をそのまま投げる）と同じ IN。IT は共通の 500 の本文への写しを見るため、層の価値がある。
 - 重複候補: C02 は表「NavigationService」の C06（差し替え後の写しで絞る）と同じ IN・OU（層は Unit と IT）。IT は本物の待ち合わせの口と応答を見るため価値があるが、まとめる候補。段4でも残した（まとめない）: 層が違い（Unit と IT）、どちらも他方に含まれない。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
-- 重複候補: C06 と C07 は、どちらもログに DSL の名前が出ないことを見る。C06 は表示名と TRACE、C07 はスキーマ・テーブルの名前と INFO 以上・スパン・指標を見るため、IN が違う。SecretLeakIT は決まりで必要。
+- C07 は、ログ（INFO 以上）・スパン・指標にスキーマ・テーブルの名前が出ないことを見る。前にあった C06（TRACE で表示名）との重複候補は、C06 を消したため無くなった（TRACE の側は `ApplicationSecretLeakIT` が受け持つ）。
 - C07 の監査が増えない確かめは、表「メニューの API の応答の中身」の C13 と重なる（まとめる候補）。段4でも残した（まとめない）: C07 と C13 は入力（削除した道と、管理者のメニュー）が違い、どちらも他方に含まれない。C07 のクラスはスパンの集め手と出力の捕まえを取り込み、文脈も違う。
 
 ### 構造の決まり（navigation の境界）

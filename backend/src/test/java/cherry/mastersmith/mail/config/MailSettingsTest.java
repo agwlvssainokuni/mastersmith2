@@ -222,24 +222,4 @@ class MailSettingsTest {
         assertThat(from.toString()).startsWith("=?UTF-8?").endsWith("<" + FROM + ">");
         assertThat(((MailSettings.Usable) smtps).mode()).isEqualTo(EncryptionMode.SMTPS);
     }
-
-    @Test
-    @DisplayName("the text forms show neither the sender address, the display name nor the credentials")
-    void textFormsHideValues() {
-        JavaMailSenderImpl sender = sender(starttls().andThen(s -> {
-            s.setUsername("secret-user");
-            s.setPassword("secret-pass");
-        }));
-        MastersmithMailProperties properties = new MastersmithMailProperties(FROM, "秘密の表示名");
-        MailSettings usable = MailSettings.inspect(sender, properties);
-        MailSettings invalid = MailSettings.inspect(sender(s -> s.setUsername("secret-user")), properties);
-
-        assertThat(usable.toString()).isEqualTo("Usable[mode=STARTTLS]");
-        assertThat(invalid.toString()).doesNotContain("secret-user");
-        assertThat(properties.toString())
-                .isEqualTo("MastersmithMailProperties[from=***, fromName=***]")
-                .doesNotContain(FROM);
-        assertThat(new MastersmithMailProperties(null, "").toString())
-                .isEqualTo("MastersmithMailProperties[from=(empty), fromName=(empty)]");
-    }
 }

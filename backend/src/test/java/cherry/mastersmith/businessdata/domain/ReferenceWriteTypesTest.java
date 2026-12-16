@@ -18,7 +18,6 @@ package cherry.mastersmith.businessdata.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,24 +30,12 @@ class ReferenceWriteTypesTest {
     private static final String SECRET = "社外秘の参照値<script>";
 
     @Test
-    @DisplayName("the value holding types print only column names, origins and counts")
-    void textFormsHideValues() {
-        ReferenceTarget target = ReferenceTarget.from("secret_schema", BusinessDataDslFixture.reference())
-                .orElseThrow();
-        ReferenceCheckItem item = new ReferenceCheckItem(
-                "dept_code", target, new ReferenceValue(SECRET), ReferenceCheckItem.Origin.UPDATE_CHANGED);
+    @DisplayName("the previous reference values answer only for the columns they hold")
+    void previousValuesByColumn() {
         Map<String, BoundValue> previous = new LinkedHashMap<>();
         previous.put("dept_code", new BoundValue(ValueType.STRING, SECRET));
         PreviousReferenceValues values = new PreviousReferenceValues(previous);
-        ReferenceStepOutcome invalid = new ReferenceStepOutcome.Invalid(
-                List.of(new BusinessDataFieldError("dept_code", BusinessDataFieldErrorReason.REQUIRED)));
 
-        assertThat(item.toString())
-                .isEqualTo("ReferenceCheckItem[column=dept_code, origin=UPDATE_CHANGED]")
-                .doesNotContain(SECRET)
-                .doesNotContain("secret_schema");
-        assertThat(values.toString()).isEqualTo("PreviousReferenceValues[columns=[dept_code]]");
-        assertThat(invalid.toString()).isEqualTo("Invalid[fieldErrors=1]");
         assertThat(values.previous("dept_code")).isPresent();
         assertThat(values.previous("other")).isEmpty();
     }
@@ -67,14 +54,10 @@ class ReferenceWriteTypesTest {
     }
 
     @Test
-    @DisplayName("Valid keeps its old text form without held errors and adds only their number")
-    void validTextForm() {
+    @DisplayName("Valid without held errors has an empty held list")
+    void validWithoutHeldErrors() {
         WriteValidation.Valid plain = new WriteValidation.Valid(List.of(), null);
-        WriteValidation.Valid held = new WriteValidation.Valid(
-                List.of(), null, List.of(new BusinessDataFieldError("c", BusinessDataFieldErrorReason.REQUIRED)));
 
-        assertThat(plain.toString()).isEqualTo("Valid[values=0, key=null]");
         assertThat(plain.held()).isEmpty();
-        assertThat(held.toString()).isEqualTo("Valid[values=0, key=null, held=1]");
     }
 }

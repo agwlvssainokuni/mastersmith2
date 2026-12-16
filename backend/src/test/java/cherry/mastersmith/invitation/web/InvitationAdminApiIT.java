@@ -20,10 +20,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.access.testsupport.AdminTestUsers;
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
+import cherry.mastersmith.auth.testsupport.AuthApi;
 import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
 import cherry.mastersmith.auth.testsupport.MutableClock;
 import cherry.mastersmith.auth.testsupport.TestUserSuspension;
+import cherry.mastersmith.common.testsupport.JsonLogRecords;
+import cherry.mastersmith.common.testsupport.RowLockHolder;
+import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.invitation.domain.InvitationProblemTypes;
+import cherry.mastersmith.invitation.domain.InvitationToken;
 import cherry.mastersmith.invitation.testsupport.InvitationApi;
 import cherry.mastersmith.invitation.testsupport.InvitationApps;
 import cherry.mastersmith.invitation.testsupport.InvitationTestProperties;
@@ -38,20 +43,28 @@ import java.net.http.HttpResponse;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.logging.LogLevel;
+import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Import;
@@ -64,6 +77,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * 招待の管理の API（契約 C5、BR1.1〜BR1.5・BR2.1〜BR2.7・BR4.4・BR5.1〜BR5.4・BR6.1〜BR6.3・BR9.1・BR9.3、NFR4.1・NFR8.1）の結合テスト。
  * team.md の必須のテスト（認可の 401・403・成功）を含む（段4で、権限ごとの API の認可のテストの共通の形の表 {@link #authorization} にした）。
+ *
+ * <p>3巡目 伏せ字で、機能ごとの漏えいのテストを1つにまとめたとき、もとの {@code InvitationSecretLeakIT.LockTimeout}（招待の行の排他の
+ * 待ちの上限切れの応答・ログ・追跡）を、招待の管理の口を受け持つこのクラスの組 {@link LockTimeout} へ移した。
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(AuthApiTestConfig.class)
@@ -559,5 +575,117 @@ class InvitationAdminApiIT {
         assertThat(resend.statusCode()).isEqualTo(503);
         assertThat(other.verify(known).statusCode()).as("前のリンクは有効なまま").isEqualTo(200);
         assertThat(other.cancel(adminToken, id).statusCode()).as("取り消しは設定によらない").isEqualTo(204);
+    }
+
+    /**
+     * 招待の行の排他の待ちの上限切れ（もとは {@code InvitationSecretLeakIT.LockTimeout#traceLevel}、その前は
+     * {@code InvitationLockTimeoutLeakIT}。Intent 260930-user-admin の U3、{@code security-design.md} 7.2 の E2〜E4、
+     * NFR3.1・NFR3.4。3巡目 伏せ字で移した）。
+     *
+     * <p>別の接続（{@link RowLockHolder}）で招待の行を持ち続けて上限切れを起こし、{@code cherry.mastersmith} のロガーを要求の間だけ
+     * TRACE にして確かめる（もとはクラスの全体の設定で TRACE にしていた。確かめる間の水準は同じ。TRACE の出力は既定の INFO で出る行を
+     * すべて含み、本体にログの水準で分かれる経路は無いため、INFO の場合は別に流さない）。応答は今までどおり 500 {@code INTERNAL_ERROR}。
+     * 招待の行の値（メールアドレス・招待のトークンのハッシュ値の16進）と、招待のトークンそのものが出力のどの行にも無いことを確かめる。
+     * 登録の完了（公開の口）も同じ招待の行の排他を通るため、ここで一緒に確かめる。
+     *
+     * <p>外側の準備（{@link InvitationAdminApiIT#setUp()}）で時計を決めた時刻にし、招待の行をすべて消す。時計は進めないため、招待は有効期限の内のまま。
+     * 管理者は、出力に無いことを確かめるメールアドレスとパスワードで、ここで作ってログインする。ログは要求の前の位置から見る。
+     */
+    @Nested
+    @ExtendWith(OutputCaptureExtension.class)
+    @DisplayName("lock timeouts")
+    class LockTimeout {
+
+        private static final String ROOT_LOGGER = "cherry.mastersmith";
+
+        @Autowired
+        LoggingSystem loggingSystem;
+
+        /** 1回分の結果。 */
+        private record Run(String logs, List<HttpResponse<String>> responses, String[] secrets) {}
+
+        private Run run(CapturedOutput output) throws Exception {
+            String adminEmail = "lock-leak-admin-" + UUID.randomUUID() + "@example.com";
+            String adminPassword = TestDatabase.randomSecret();
+            TestUserAccounts.create(userAccountService, adminEmail, adminPassword, true);
+            String lockAdmin = AuthApi.accessToken(new AuthApi(port).login(adminEmail, adminPassword));
+            InvitationApi lockApi = new InvitationApi(port);
+            String invitee = "lock-leak-invitee-" + TestDatabase.randomSecret() + "@example.com";
+            HttpResponse<String> created = lockApi.invite(lockAdmin, invitee, "ja");
+            assertThat(created.statusCode()).isEqualTo(201);
+            String token = ReceivedMails.lastToken(RECEIVER);
+            long id = ((Number) json(created).get("invitationId")).longValue();
+            String password = TestDatabase.randomSecret() + "Aa";
+            String displayName = "Lock " + TestDatabase.randomSecret();
+            int offset = output.getOut().length();
+
+            List<HttpResponse<String>> responses = new ArrayList<>();
+            try (RowLockHolder holder = RowLockHolder.hold(
+                    TestDatabase.url(tempDir),
+                    "SELECT invitation_id FROM invitations WHERE invitation_id = ? FOR UPDATE",
+                    id)) {
+                assertThat(holder.lockedRows()).isEqualTo(1);
+                responses.add(lockApi.invite(lockAdmin, invitee, "ja"));
+                responses.add(lockApi.resend(lockAdmin, id));
+                responses.add(lockApi.cancel(lockAdmin, id));
+                responses.add(lockApi.completeWith(token, displayName, password, password, "ja"));
+            }
+            String logs = output.getOut().substring(offset) + output.getErr();
+
+            String hash = HexFormat.of().formatHex(new InvitationToken(token).hash());
+            String[] secrets = {
+                invitee, token, hash, hash.toUpperCase(Locale.ROOT), password, displayName, adminEmail, adminPassword
+            };
+            return new Run(logs, responses, secrets);
+        }
+
+        private static void assertNoLeak(Run run) {
+            assertThat(run.responses()).extracting(HttpResponse::statusCode).containsExactly(500, 500, 500, 500);
+            for (HttpResponse<String> response : run.responses()) {
+                assertThat(json(response)).containsEntry("code", "INTERNAL_ERROR");
+                assertThat(response.body()).doesNotContain(run.secrets());
+            }
+            JsonLogRecords.assertContainsNoSecret(run.logs(), run.secrets());
+            assertThat(run.logs()).doesNotContain("MVStoreException").doesNotContain("register#token");
+            List<Map<String, Object>> records = JsonLogRecords.parse(run.logs());
+            assertThat(records)
+                    .filteredOn(r -> "WARN".equals(r.get("level")) && "INVITATION_ROW".equals(r.get("lockKind")))
+                    .as("招待の行の排他の経路は WARN に排他の種類とクラスの名前を出す")
+                    .hasSize(4)
+                    .allSatisfy(r -> assertThat(r).containsKey("exceptionClass").doesNotContainKey("exception"));
+            List<Map<String, Object>> errors = records.stream()
+                    .filter(r -> "ERROR".equals(r.get("level")))
+                    .filter(r -> String.valueOf(r.get("logger")).endsWith("GlobalExceptionHandler"))
+                    .toList();
+            assertThat(errors).as("想定外の誤りの ERROR は要求ごとに1件").hasSize(4);
+            assertThat(errors)
+                    .allSatisfy(r -> assertThat(String.valueOf(r.get("exception")))
+                            .startsWith("cherry.mastersmith.common.persistence.RowLockUnavailableException")
+                            .doesNotContain("Caused by"));
+        }
+
+        @Test
+        @DisplayName(
+                "with TRACE, lock timeouts of invite, resend, cancel and registration leak no invitation row value")
+        void traceLevel(CapturedOutput output) throws Exception {
+            loggingSystem.setLogLevel(ROOT_LOGGER, LogLevel.TRACE);
+            Run run;
+            try {
+                run = run(output);
+            } finally {
+                loggingSystem.setLogLevel(ROOT_LOGGER, null);
+            }
+
+            assertNoLeak(run);
+            assertThat(run.logs()).as("メソッドの呼び出しの追跡が有効").contains("ENTER InvitationService#invite");
+            assertThat(run.logs())
+                    .contains("EXCEPTION InvitationService#invite")
+                    .contains("EXCEPTION InvitationService#resend")
+                    .contains("EXCEPTION InvitationService#cancel")
+                    .contains("EXCEPTION RegistrationService#complete");
+            assertThat(run.logs())
+                    .as("断片の実装（invitation.lock）は追跡の対象の外で、トークンのハッシュの引数が追跡に出ない")
+                    .doesNotContain("InvitationLockQueriesImpl#");
+        }
     }
 }

@@ -458,7 +458,6 @@ class RoleAdminServiceTest {
         assertThat(((PermissionTreeResult.Found) tables).nodes())
                 .extracting(node -> node.effective().main())
                 .containsExactly(MainPermission.READ, MainPermission.NONE);
-        assertThat(tables.toString()).isEqualTo("Found[nodes=2]");
 
         when(activeDsl.current()).thenReturn(new ActiveDsl.Absent());
         assertThat(service.columns(ROLE, "SALES", "ORDER_LINE")).isEqualTo(new PermissionTreeResult.DslNotApplied());

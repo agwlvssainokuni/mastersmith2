@@ -51,12 +51,6 @@ public sealed interface RoleListResult permits RoleListResult.Listed, RoleListRe
         public Page {
             items = List.copyOf(items);
         }
-
-        /** 件数だけを出す（D-5）。 */
-        @Override
-        public String toString() {
-            return "Page[items=" + items.size() + ", page=" + page + ", total=" + total + "]";
-        }
     }
 
     /**

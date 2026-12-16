@@ -24,8 +24,6 @@ import java.util.Objects;
  * 権限の YAML の確かめ・適用で作る変わる点の一覧と指紋（BR9.6〜BR9.9、{@code entities.md} の TransferPlan）。サーバーは保存しない
  * （BR9.15）。
  *
- * <p>{@link #toString()} はロールの数と変わる対象の数だけを出す（NFR1.9）。
- *
  * @param fingerprint 指紋（SHA-256 の 16 進数の小文字 64 文字。BR9.9）
  * @param roles ロールごとの変わる点（ロールの鍵のコードポイントの順）
  * @param untouchedRoles ファイルに無い今のロールの名前（ロールの ID の順）
@@ -87,12 +85,5 @@ public record TransferPlan(String fingerprint, List<TransferRolePlan> roles, Lis
                 fileSha256,
                 fingerprint,
                 roles.stream().map(TransferRolePlan::toAuditRole).toList());
-    }
-
-    /** ロールの数と変わる対象の数だけを出す。 */
-    @Override
-    public String toString() {
-        return "TransferPlan[roles=" + roles.size() + ", changes=" + changeCount() + ", untouched="
-                + untouchedRoles.size() + "]";
     }
 }

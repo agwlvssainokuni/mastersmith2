@@ -64,10 +64,4 @@ public record RoleSettingRow(
     public PermissionValues values() {
         return new PermissionValues(main, create, delete);
     }
-
-    /** ロールの ID だけを出す（権限の YAML の書き出しと照らし合わせで TRACE に出るため、名前と値を出さない。NFR1.9）。 */
-    @Override
-    public String toString() {
-        return "RoleSettingRow[roleId=" + roleId + "]";
-    }
 }

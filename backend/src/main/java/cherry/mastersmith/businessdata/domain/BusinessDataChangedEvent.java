@@ -23,7 +23,7 @@ import java.util.Objects;
  * BusinessDataChangedEvent）。書き込みの口から戻った後（対象DB の接続を返した後）か、⑥ で拒んだ直後に業務処理の層が出し、
  * {@code audit} が確定の後の受け取り（トランザクションが無いときも受ける）で監査の行に写す。
  *
- * <p>主キー以外の値・更新の前後の値・JDBC の例外のメッセージ・接続先を持たない。文字列にするときは主キー（{@code detail}）を伏せる。
+ * <p>主キー以外の値・更新の前後の値・JDBC の例外のメッセージ・接続先を持たない。
  *
  * @param actorUserId 操作した人の利用者 ID（要求の文脈から読んだ値）
  * @param workRoleId 作業ロールの ID（無ければ null）
@@ -105,13 +105,5 @@ public record BusinessDataChangedEvent(
                 detail.keyTruncated(),
                 occurredAt,
                 origin);
-    }
-
-    /** 主キー（detail）を伏せる。 */
-    @Override
-    public String toString() {
-        return "BusinessDataChangedEvent[schema=" + schema + ", table=" + table + ", operation=" + operation
-                + ", result=" + result + ", reason=" + reason + ", keyColumns=" + keyColumnCount + ", keyTruncated="
-                + keyTruncated + "]";
     }
 }

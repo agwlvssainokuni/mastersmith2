@@ -146,8 +146,9 @@ class AuditEventFactoryTest {
         assertThat(audit.getUserAgent()).isEqualTo("Mozilla/5.0");
         assertThat(audit.getTraceId()).isEqualTo("trace-0001");
         assertThat(audit.getFailureReason()).isNull();
-        // 利用者IDは記録項目に含まれないため、監査イベントに項目そのものが無い。
-        assertThat(audit.toString()).doesNotContain("42");
+        // 出来事の利用者ID（42）は写し取らない。
+        assertThat(audit.getActorUserId()).isNull();
+        assertThat(audit.getTargetUserId()).isNull();
     }
 
     @Test
@@ -174,7 +175,7 @@ class AuditEventFactoryTest {
     }
 
     @Test
-    @DisplayName("long values are truncated and the masked email of the source event is not copied")
+    @DisplayName("long values are truncated and the entered email is copied from the source event")
     void longValuesAreTruncatedAndEmailIsTakenFromTheAccessor() {
         String longEmail = "あ".repeat(300) + "@example.com";
         String longUserAgent = "u".repeat(700);
@@ -197,8 +198,6 @@ class AuditEventFactoryTest {
                 .isEqualTo(longEmail.substring(0, AuditText.MAX_ENTERED_EMAIL_LENGTH));
         assertThat(audit.getUserAgent()).hasSize(AuditText.MAX_USER_AGENT_LENGTH);
         assertThat(audit.getRequestPath()).hasSize(AuditText.MAX_REQUEST_PATH_LENGTH);
-        // 出来事の文字列化は伏せ字だが、写し取りは値そのものを取る。
-        assertThat(event.toString()).doesNotContain(longEmail.substring(0, 10));
         assertThat(audit.getEnteredEmail()).startsWith("あ");
     }
 

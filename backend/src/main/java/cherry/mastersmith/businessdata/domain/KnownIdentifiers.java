@@ -34,11 +34,4 @@ public record KnownIdentifiers(Set<String> schemas, Set<String> tables, Set<Stri
         tables = Set.copyOf(Objects.requireNonNull(tables, "tables は必須です"));
         columns = Set.copyOf(Objects.requireNonNull(columns, "columns は必須です"));
     }
-
-    /** 集合の大きさだけを出す（名前を出さない）。 */
-    @Override
-    public String toString() {
-        return "KnownIdentifiers[schemas=" + schemas.size() + ", tables=" + tables.size() + ", columns="
-                + columns.size() + "]";
-    }
 }

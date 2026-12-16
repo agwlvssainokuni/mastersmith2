@@ -35,14 +35,6 @@ class RegistrationUrlTest {
     }
 
     @Test
-    @DisplayName("the string form hides the URL and the token")
-    void toStringHidesValue() {
-        RegistrationUrl url = RegistrationUrl.of("http://localhost:8080", token);
-
-        assertThat(url.toString()).doesNotContain(token.value()).doesNotContain("localhost");
-    }
-
-    @Test
     @DisplayName("a missing base URL or token is an unexpected error")
     void requiresValues() {
         assertThatThrownBy(() -> RegistrationUrl.of(null, token)).isInstanceOf(NullPointerException.class);

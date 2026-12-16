@@ -20,19 +20,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture;
 import cherry.mastersmith.dsl.domain.DisplayName;
-import cherry.mastersmith.dsl.domain.LookupListItem;
-import cherry.mastersmith.dsl.domain.LookupSearchItem;
-import cherry.mastersmith.dsl.domain.OptionSource;
 import cherry.mastersmith.dsl.domain.OptionSourceKind;
-import cherry.mastersmith.dsl.domain.SearchOperator;
 import cherry.mastersmith.dsl.domain.SortDirection;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** 他テーブル参照の値の型の単体テスト（BR3.6・BR4.3・BR10.1、entities.md の制約）。 */
+/** 他テーブル参照の値の型の単体テスト（BR3.6・BR4.3、entities.md の制約）。 */
 class ReferenceTypesTest {
-
-    private static final String SECRET = "社外秘の値<script>";
 
     @Test
     @org.junit.jupiter.api.DisplayName("the definition purpose reads references only for create and update")
@@ -60,40 +54,6 @@ class ReferenceTypesTest {
         assertThat(reference.lookupList()).isEmpty();
         assertThatThrownBy(() -> new ReferenceTarget(OptionSourceKind.FIXED, "s", "t", "v", "l", List.of(), List.of()))
                 .isInstanceOf(IllegalArgumentException.class);
-    }
-
-    @Test
-    @org.junit.jupiter.api.DisplayName(
-            "value holding types never print values, labels or names other than table and kind")
-    void textFormsHideValues() {
-        ReferenceOption option = new ReferenceOption(SECRET, SECRET);
-        ReferenceTarget target = ReferenceTarget.from(
-                        "secret_schema",
-                        new OptionSource(
-                                OptionSourceKind.LOOKUP,
-                                List.of(),
-                                "dept",
-                                "secret_value_column",
-                                null,
-                                List.of(new LookupSearchItem("secret_search", SearchOperator.EQUALS)),
-                                List.of(new LookupListItem("secret_list", 1))))
-                .orElseThrow();
-        ReferenceField field =
-                ReferenceField.choices(List.of(option, new ReferenceOption(SECRET, null)), ValueType.DATETIME_TZ);
-
-        assertThat(option.toString()).doesNotContain(SECRET).contains("***");
-        assertThat(new ReferenceOption(SECRET, null).toString())
-                .contains("label=null")
-                .doesNotContain(SECRET);
-        assertThat(field.toString())
-                .doesNotContain(SECRET)
-                .contains("options=2")
-                .contains("labelValueType=DATETIME_TZ");
-        assertThat(target.toString())
-                .isEqualTo("ReferenceTarget[kind=LOOKUP, table=dept]")
-                .doesNotContain("secret");
-        assertThat(ReferenceReadSpec.options("v", List.of("l"), List.of()).toString())
-                .contains("maxRows=201");
     }
 
     @Test
@@ -159,8 +119,6 @@ class ReferenceTypesTest {
                         OptionSourceKind.REFERENCE, ReferenceStatus.TOO_MANY, List.of(), null, ValueType.STRING))
                 .as("TOO_MANY は型を持たない")
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(ReferenceField.noPermission(OptionSourceKind.LOOKUP).toString())
-                .contains("labelValueType=null");
     }
 
     @Test

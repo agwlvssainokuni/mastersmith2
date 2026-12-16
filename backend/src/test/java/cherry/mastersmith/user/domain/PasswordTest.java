@@ -24,11 +24,10 @@ import org.junit.jupiter.api.Test;
 class PasswordTest {
 
     @Test
-    @DisplayName("the value is hidden when converted to a string")
-    void hidden() {
+    @DisplayName("the value is kept as given")
+    void keepsValue() {
         Password password = new Password("ひみつのパスワード123");
 
-        assertThat(password.toString()).isEqualTo("***").doesNotContain("ひみつ");
         assertThat(password.value()).isEqualTo("ひみつのパスワード123");
     }
 

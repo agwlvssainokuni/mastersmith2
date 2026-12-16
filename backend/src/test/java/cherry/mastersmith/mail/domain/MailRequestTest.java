@@ -27,19 +27,6 @@ import org.junit.jupiter.api.Test;
 class MailRequestTest {
 
     @Test
-    @DisplayName("toString shows only the template id and the language, never the recipient or the values")
-    void toStringHidesRecipientAndValues() {
-        MailRequest request = new MailRequest(
-                "sample", "ja", "taro@example.com", Map.of("name", "山田太郎", "link", "https://example.com/t/abc"));
-
-        assertThat(request.toString())
-                .isEqualTo("MailRequest[templateId=sample, language=ja]")
-                .doesNotContain("taro@example.com")
-                .doesNotContain("山田太郎")
-                .doesNotContain("https://example.com/t/abc");
-    }
-
-    @Test
     @DisplayName("the variables are copied and cannot be changed from outside")
     void variablesAreAnUnmodifiableCopy() {
         Map<String, String> source = new HashMap<>();

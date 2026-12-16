@@ -389,4 +389,45 @@ class AuditSchemaIT {
                 .as("追記だけの表であり、更新の SQL は出ない")
                 .noneMatch(kind -> kind.startsWith("update"));
     }
+
+    /**
+     * 監査の表は、記録の項目の列だけを持つ（パスワード・トークン・ハッシュ・Authorization ヘッダーの列を持たない。もとは
+     * {@code AuditSecretLeakIT#recordedTypesAndColumns} の列の一覧の確かめ。3巡目 伏せ字で移した。BR2.3、NFR3.1）。
+     */
+    @Test
+    @DisplayName("the audit table has no column beyond the recorded fields")
+    void noColumnBeyondTheRecordedFields() {
+        List<String> columns = jdbc.queryForList(
+                "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'AUDIT_EVENTS'", String.class);
+        assertThat(columns)
+                .containsExactlyInAnyOrder(
+                        "AUDIT_EVENT_ID",
+                        "OCCURRED_AT",
+                        "EVENT_TYPE",
+                        "RESULT",
+                        "ENTERED_EMAIL",
+                        "FAILURE_REASON",
+                        "SOURCE_IP",
+                        "USER_AGENT",
+                        "REQUEST_PATH",
+                        "TRACE_ID",
+                        // Intent 260923-dsl-schema-loader の U4 の V6 で足した、DSL の操作の列（契約 C7。本文・接続先は持たない）
+                        "ACTOR_USER_ID",
+                        "DSL_HASH",
+                        "DSL_SOURCE",
+                        "REJECTION_KIND",
+                        // Intent 260925-user-management の U2 の V7 で足した、対象の列（契約 C8。パスワード・トークンは持たない）
+                        "TARGET_USER_ID",
+                        "TARGET_INVITATION_ID",
+                        // Intent 261004-role-menu の U3 の V10 で足した、ロール・グループの対象と detail の列（契約 C10。detail は
+                        // 決めた型からの JSON で、メールアドレス・氏名・パスワード・トークンを持たない）
+                        "TARGET_ROLE_ID",
+                        "TARGET_GROUP_ID",
+                        "DETAIL",
+                        // Intent 261016-business-data-views の U2 の V13 で足した、業務データの操作の対象の列（契約 C5。スキーマ・テーブルは
+                        // 写しの DSL の名前、作業ロールは ID で、行の値・接続先を持たない。主キーは detail）
+                        "TARGET_SCHEMA",
+                        "TARGET_TABLE",
+                        "WORK_ROLE_ID");
+    }
 }

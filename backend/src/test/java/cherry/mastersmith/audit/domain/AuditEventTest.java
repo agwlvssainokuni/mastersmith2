@@ -117,15 +117,6 @@ class AuditEventTest {
     }
 
     @Test
-    @DisplayName("the string form masks the email address and carries no secret")
-    void stringFormMasksTheEmail() {
-        AuditEvent event = loginFailed();
-
-        assertThat(event.toString()).doesNotContain(EMAIL).contains("enteredEmail=***");
-        assertThat(event.toString()).doesNotContain("$2a$").doesNotContain("Bearer ");
-    }
-
-    @Test
     @DisplayName("every event type and failure reason fits into the 32-character columns")
     void namesFitIntoTheColumns() {
         assertThat(Arrays.stream(AuditEventType.values()).map(Enum::name))

@@ -18,8 +18,8 @@ package cherry.mastersmith.group.web;
 import cherry.mastersmith.group.domain.GroupMember;
 
 /**
- * 詳細のメンバー1人分の応答（契約 C6 の Member、BR7.4・BR9.1・BR9.2）。氏名とメールアドレスの値を取り出すのはここだけで、文字列にすると
- * 伏せる。パスワードのハッシュ値・ロックの判定の内部の値を型に持たない。
+ * 詳細のメンバー1人分の応答（契約 C6 の Member、BR7.4・BR9.1・BR9.2）。氏名とメールアドレスの値を取り出すのはここだけ。パスワードの
+ * ハッシュ値・ロックの判定の内部の値を型に持たない。
  *
  * @param userId 利用者 ID
  * @param displayName 氏名
@@ -36,11 +36,5 @@ public record GroupMemberResponse(long userId, String displayName, String email,
      */
     static GroupMemberResponse from(GroupMember member) {
         return new GroupMemberResponse(member.userId(), member.displayName(), member.email(), member.suspended());
-    }
-
-    /** 氏名とメールアドレスを伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "GroupMemberResponse[userId=" + userId + ", displayName=***, email=***, suspended=" + suspended + "]";
     }
 }

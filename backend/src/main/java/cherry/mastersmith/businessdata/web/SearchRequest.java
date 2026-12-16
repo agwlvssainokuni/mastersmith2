@@ -25,7 +25,7 @@ import java.util.List;
 
 /**
  * 一覧と検索の API の本文（{@code POST /api/tables/rows/search}、契約 C2 の {@code SearchRequest}）。ページの番号と件数は、整数でない値も
- * 見分けられるよう数のまま受ける。文字列にするときは条件の数だけを出す（BR10.1）。
+ * 見分けられるよう数のまま受ける。
  *
  * @param schema スキーマ名
  * @param table テーブル名
@@ -61,12 +61,5 @@ public record SearchRequest(
                 sort == null ? null : new RawSort(sort.column(), sort.direction()),
                 page,
                 size);
-    }
-
-    /** テーブルの名前と条件の数だけを出す（値を出さない）。 */
-    @Override
-    public String toString() {
-        return "SearchRequest[schema=" + schema + ", table=" + table + ", conditions="
-                + (conditions == null ? 0 : conditions.size()) + ", page=" + page + ", size=" + size + "]";
     }
 }

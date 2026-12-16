@@ -19,13 +19,17 @@ import static cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture
 import static cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture.table;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.businessdata.service.BusinessDataReadService;
+import cherry.mastersmith.businessdata.service.ReferenceLookup;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataSampleSchema;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataTestApp;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataTestApp.Target;
 import cherry.mastersmith.businessdata.testsupport.CountingDataSource;
 import cherry.mastersmith.businessdata.testsupport.StallStage;
 import cherry.mastersmith.businessdata.testsupport.StatementLog;
+import cherry.mastersmith.common.error.web.GlobalExceptionHandler;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
+import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.dsl.domain.DslTable;
 import cherry.mastersmith.dsl.domain.FormPart;
 import cherry.mastersmith.dsl.domain.LookupListItem;
@@ -40,6 +44,7 @@ import cherry.mastersmith.targetdb.testsupport.SilentServer;
 import cherry.mastersmith.targetdb.testsupport.StallingRelay;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -199,6 +204,18 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
                 // 対象DB に無いカラムの名前は、ドライバーの例外の文にだけ入る（Flyway の「does not exist yet」は別の行）。
                 .doesNotContain("ghost")
                 .doesNotContain(target.password());
+    }
+
+    /** ログの1行に共通のキー（キーと値で出すもの以外）。 */
+    private static final List<String> COMMON_KEYS =
+            List.of("timestamp", "level", "logger", "thread", "message", "traceId", "spanId");
+
+    /** ログの区間から、指定のロガーの WARN の行を取り出す。 */
+    private static List<Map<String, Object>> warns(String segment, Class<?> logger) {
+        return JsonLogRecords.parse(segment).stream()
+                .filter(r -> logger.getName().equals(r.get("logger")))
+                .filter(r -> "WARN".equals(r.get("level")))
+                .toList();
     }
 
     /** 状態コード・code・時間（上限の側だけ）と、応答に接続先・ユーザー名・パスワード・例外の文・jdbc が無いこと。 */
@@ -407,9 +424,18 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
             assertThat(next.elapsed()).isLessThan(Duration.ofSeconds(5));
         }
 
+        /**
+         * 接続を拒む番号の詳細（{@code GET}）と、接続を拒む番号の一覧と詳細の診断の WARN のキーの限定は、もとは
+         * {@code BusinessDataSecretLeakIT.Reads#nothingLeaks} で確かめていたもの（3巡目 伏せ字で移した）。もとは 22P02 と接続を拒む先の
+         * 2つで WARN を 3 行以上と数えていたが、22P02 の WARN は {@code AbstractBusinessDataReadIT#unreadableOtherValue} へ分けた（ここは
+         * 接続を拒む先の 2 行以上）。WARN を数える区間は、接続を拒む番号への2つの要求の間に限る（応答しない対象DB と設定の無いアプリの
+         * WARN を数えない）。
+         */
         @Test
-        @DisplayName("a silent target, a refused port and a missing setting are 503 UNAVAILABLE")
-        void unavailableTargets() {
+        @DisplayName(
+                "a silent target, a refused port and a missing setting are 503 UNAVAILABLE, and the refused list and"
+                        + " detail log WARNs with only the diagnostic keys")
+        void unavailableTargets(CapturedOutput output) {
             BusinessDataSampleSchema sample =
                     envs.get(DatabaseProduct.POSTGRESQL).sample();
             Target base = sample.target();
@@ -417,12 +443,31 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
             Timed borrow = timed(() -> search(silentApp, silentMember, sample, BusinessDataSampleSchema.ITEM));
             assertProblem(borrow, 503, "BUSINESS_TARGET_DB_UNAVAILABLE", Duration.ofSeconds(8), base);
             Actor refusedMember = refusedApp.reader(sample.settings(MainPermission.READ));
+            int refusedStart = output.getOut().length();
             assertProblem(
                     timed(() -> search(refusedApp, refusedMember, sample, BusinessDataSampleSchema.ITEM)),
                     503,
                     "BUSINESS_TARGET_DB_UNAVAILABLE",
                     Duration.ofSeconds(8),
                     base);
+            assertProblem(
+                    timed(() -> refusedApp.post(
+                            BusinessDataPaths.GET,
+                            refusedMember.token(),
+                            sample.body(BusinessDataSampleSchema.ITEM, "key", Map.of("id", "1")))),
+                    503,
+                    "BUSINESS_TARGET_DB_UNAVAILABLE",
+                    Duration.ofSeconds(8),
+                    base);
+            List<Map<String, Object>> refusedWarns =
+                    warns(output.getOut().substring(refusedStart), BusinessDataReadService.class);
+            assertThat(refusedWarns).as("接続を拒む先の一覧と詳細で WARN").hasSizeGreaterThanOrEqualTo(2);
+            assertThat(refusedWarns).allSatisfy(record -> {
+                assertThat(record).doesNotContainKey("exception");
+                assertThat(record.keySet())
+                        .filteredOn(key -> !COMMON_KEYS.contains(key))
+                        .containsOnly("purpose", "reason", "sqlState", "vendorCode", "exceptionClass");
+            });
             Actor noTargetMember = noTargetApp.reader(sample.settings(MainPermission.READ));
             assertProblem(
                     timed(() -> search(noTargetApp, noTargetMember, sample, BusinessDataSampleSchema.ITEM)),
@@ -493,6 +538,31 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
         }
 
         /**
+         * 1つの失敗の要求の間のログから、参照先の読み取りの診断の WARN（{@link ReferenceLookup}）と変換の WARN
+         * （{@link GlobalExceptionHandler}）がちょうど1行ずつで、どちらも例外を持たず、診断の WARN は決めたキーだけを持つことを確かめる。
+         * もとは {@code BusinessDataSecretLeakIT.ReferenceReads#assertOneWarningEach}（3巡目 伏せ字で移した）。
+         */
+        private static void assertOneWarningEach(String segment, String label) {
+            List<Map<String, Object>> diagnostics = warns(segment, ReferenceLookup.class);
+            List<Map<String, Object>> conversions = warns(segment, GlobalExceptionHandler.class);
+            assertThat(diagnostics).as(label + " の診断の WARN").hasSize(1);
+            assertThat(conversions).as(label + " の変換の WARN").hasSize(1);
+            assertThat(diagnostics.get(0)).doesNotContainKey("exception");
+            assertThat(diagnostics.get(0).keySet())
+                    .filteredOn(key -> !COMMON_KEYS.contains(key))
+                    .containsAnyOf("purpose", "reason")
+                    .isSubsetOf("purpose", "reason", "sqlState", "vendorCode", "exceptionClass", "budgetExceeded");
+            assertThat(conversions.get(0)).doesNotContainKey("exception");
+        }
+
+        /** 要求を送り、その間のログを返す（{@link #assertOneWarningEach(String, String)} の区間）。 */
+        private static String segment(CapturedOutput output, Runnable request) {
+            int start = output.getOut().length();
+            request.run();
+            return output.getOut().substring(start);
+        }
+
+        /**
          * 2巡目 段1で PostgreSQL だけにした。参照先の読み取りは一覧と同じ {@code RowSqlExecutor#search} と
          * {@code RowSqlFailureClassifier#classify} を通り、製品で違うのはドライバーの文の上限の例外の当たり方だけ（一覧の
          * {@link Reads#slowQueries} が同じ形のビュー（眠る関数を列に置く）で 3 種類の DB を確かめる）。ドライバーの文がログに出ないことも
@@ -537,6 +607,49 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
                     Duration.ofMillis(4_500),
                     env.sample().target());
             assertThat(slow.elapsed()).isGreaterThanOrEqualTo(Duration.ofMillis(1_500));
+        }
+
+        /**
+         * もとは {@code BusinessDataSecretLeakIT.ReferenceReads#nothingLeaks} の接続を拒む番号の3つの要求（定義の取得・参照先の検索・ラベルの
+         * 1件読み）の 503 {@code BUSINESS_TARGET_DB_UNAVAILABLE} と、失敗ごとの WARN の数（3巡目 伏せ字で移した）。移すときに、参照元を
+         * もとの {@code src_api} からこのクラスの {@link #SRC_SLOW}（a → 参照先、p → LOOKUP）に替えた。接続を拒む番号は対象DB を借りる段で
+         * 決まり DB の種類に依らないため、PostgreSQL だけで流す（親のクラスの接続を拒む番号へ向けたアプリ）。
+         */
+        @Test
+        @DisplayName("a refused port makes the definition, the search and the label read 503 UNAVAILABLE with one"
+                + " diagnostic warning and one conversion warning each")
+        void refusedTarget(CapturedOutput output) {
+            BusinessDataSampleSchema sample =
+                    envs.get(DatabaseProduct.POSTGRESQL).sample();
+            Actor member = refusedApp.reader(schemaFull(sample));
+            List<HttpResponse<String>> errors = new ArrayList<>();
+            List<String> segments = new ArrayList<>();
+
+            segments.add(segment(
+                    output,
+                    () -> errors.add(refusedApp.post(
+                            BusinessDataPaths.DEFINITION,
+                            member.token(),
+                            sample.body(SRC_SLOW, "purpose", "UPDATE")))));
+            segments.add(segment(
+                    output,
+                    () -> errors.add(
+                            rows(refusedApp, member, slowSearch(sample)).response())));
+            segments.add(segment(
+                    output,
+                    () -> errors.add(rows(refusedApp, member, sample.body(SRC_SLOW, "column", "a", "value", "x"))
+                            .response())));
+
+            assertThat(errors).extracting(HttpResponse::statusCode).containsExactly(503, 503, 503);
+            assertThat(errors)
+                    .extracting(r -> HttpTestClient.json(r).get("code"))
+                    .containsExactly(
+                            "BUSINESS_TARGET_DB_UNAVAILABLE",
+                            "BUSINESS_TARGET_DB_UNAVAILABLE",
+                            "BUSINESS_TARGET_DB_UNAVAILABLE");
+            for (int i = 0; i < segments.size(); i++) {
+                assertOneWarningEach(segments.get(i), "接続を拒む先の失敗 " + i);
+            }
         }
 
         @ParameterizedTest(name = "{0}")
@@ -596,7 +709,11 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
                     SRC_SLOW, "column", "p", "conditions", List.of(Map.of("column", "l", "value", "見")), "page", 1);
         }
 
-        /** 2巡目 段1で PostgreSQL だけにした（理由は {@link #slowTarget(CapturedOutput)}）。 */
+        /**
+         * 2巡目 段1で PostgreSQL だけにした（理由は {@link #slowTarget(CapturedOutput)}）。失敗ごとの WARN の数
+         * （{@link #assertOneWarningEach(String, String)}）は、もとは {@code BusinessDataSecretLeakIT.ReferenceReads#nothingLeaks} の
+         * 時間切れの要求で確かめていたもの（3巡目 伏せ字で移した）。
+         */
         @Test
         @DisplayName("a slow target makes the search and the label read 503 TIMEOUT by the 5 second statement limit")
         void slowRows(CapturedOutput output) {
@@ -604,9 +721,18 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
             Env env = envs.get(product);
             Actor member = members.get(product);
 
-            Timed search = rows(apps.get(product), member, slowSearch(env.sample()));
-            Timed label = rows(apps.get(product), member, env.sample().body(SRC_SLOW, "column", "a", "value", "x"));
+            Timed[] sent = new Timed[2];
+            String searchLogs =
+                    segment(output, () -> sent[0] = rows(apps.get(product), member, slowSearch(env.sample())));
+            String labelLogs = segment(
+                    output,
+                    () -> sent[1] =
+                            rows(apps.get(product), member, env.sample().body(SRC_SLOW, "column", "a", "value", "x")));
+            Timed search = sent[0];
+            Timed label = sent[1];
 
+            assertOneWarningEach(searchLogs, "検索の時間切れ");
+            assertOneWarningEach(labelLogs, "ラベルの1件読みの時間切れ");
             for (Timed timed : List.of(search, label)) {
                 assertProblem(
                         timed,
@@ -619,17 +745,28 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
             assertNoDriverMessages(output, env.sample().target());
         }
 
+        /**
+         * 失敗ごとの WARN の数（{@link #assertOneWarningEach(String, String)}）は、もとは
+         * {@code BusinessDataSecretLeakIT.ReferenceReads#nothingLeaks} の食い違いの要求（PostgreSQL の LOOKUP の検索とラベルの1件読み）で
+         * 確かめていたもの（3巡目 伏せ字で移した）。検索とラベルの1件読みは同じ読み取りの口（{@code ReferenceLookup} の行の読み取り）を
+         * 通るため、ここではこのクラスの REFERENCE のラベルの1件読みの食い違いで、3 種類の DB で確かめる。
+         */
         @ParameterizedTest(name = "{0}")
         @EnumSource(DatabaseProduct.class)
         @DisplayName("a label column missing from the target database makes the label read 409 MISMATCH")
         void mismatchRows(DatabaseProduct product, CapturedOutput output) {
             Env env = envs.get(product);
 
-            Timed label = rows(
-                    apps.get(product),
-                    members.get(product),
-                    env.sample().body(SRC_MISMATCH, "column", "a", "value", "見本"));
+            Timed[] sent = new Timed[1];
+            String logs = segment(
+                    output,
+                    () -> sent[0] = rows(
+                            apps.get(product),
+                            members.get(product),
+                            env.sample().body(SRC_MISMATCH, "column", "a", "value", "見本")));
+            Timed label = sent[0];
 
+            assertOneWarningEach(logs, "ラベルの1件読みの食い違い");
             assertProblem(
                     label,
                     409,

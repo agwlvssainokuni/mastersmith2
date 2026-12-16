@@ -27,12 +27,12 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * （{@link TargetDbSettings#inspect}）で判定して、起動は続ける（BR1.3）。
  *
  * @param type DB の種類（{@code mysql}・{@code mariadb}・{@code postgresql}）
- * @param host 接続先のホスト名（秘密に準じる。文字列にするときは有無だけ）
- * @param port 接続先の番号（1〜65535。文字列にするときは有無だけ）
- * @param database 接続する DB の名前（文字列にするときは有無だけ）
+ * @param host 接続先のホスト名（秘密に準じる）
+ * @param port 接続先の番号（1〜65535）
+ * @param database 接続する DB の名前
  * @param schema 読み取るスキーマの名前
- * @param username 接続のユーザー名（文字列にするときは有無だけ）
- * @param password 接続のパスワード（秘密。文字列にするときは有無だけ。BR1.4）
+ * @param username 接続のユーザー名
+ * @param password 接続のパスワード（秘密。BR1.4）
  * @param connectTimeout 接続の待ちの上限（既定 3 秒）
  * @param queryTimeout 問い合わせ1回の待ちの上限（目的ごと）
  * @param referenceReadTotal 定義の取得で参照先（他テーブル参照の REFERENCE の選択肢）を読む全体の待ちの上限（既定 10 秒。1 秒以上。
@@ -145,8 +145,8 @@ public record TargetDbProperties(
      * 書き込みを使う（{@link TargetDbSettings#inspectWrite}）。使っていない接続を閉じるまでの時間は読み取りの
      * {@code pool.idle-timeout} を共用する。
      *
-     * @param username 書き込みのユーザー名（秘密に準じる。文字列にするときは有無だけ）
-     * @param password 書き込みのパスワード（秘密。文字列にするときは有無だけ）
+     * @param username 書き込みのユーザー名（秘密に準じる）
+     * @param password 書き込みのパスワード（秘密）
      * @param pool 書き込みの接続のプールの設定
      */
     public record Write(
@@ -155,12 +155,6 @@ public record TargetDbProperties(
         /** 空の値で null になった項目を既定値にする。 */
         public Write {
             pool = pool == null ? new WritePool(null) : pool;
-        }
-
-        /** 資格情報の有無だけを出す（NFR4.3・NFR4.4）。 */
-        @Override
-        public String toString() {
-            return "Write[username=" + presence(username) + ", password=" + presence(password) + ", pool=" + pool + "]";
         }
     }
 
@@ -175,35 +169,5 @@ public record TargetDbProperties(
         public WritePool {
             maximumSize = maximumSize == null ? Integer.valueOf(5) : maximumSize;
         }
-    }
-
-    /**
-     * 接続先・資格情報を伏せて文字列にする（BR1.4、NFR4.2）。種類・スキーマ名・待ち時間だけを値で出し、ホスト・番号・DB の
-     * 名前・ユーザー名・パスワードは値の有無だけにする。書き込みの資格情報も有無だけにする（U2 の NFR4.3）。
-     */
-    @Override
-    public String toString() {
-        return "TargetDbProperties[type=" + type
-                + ", host=" + presence(host)
-                + ", port=" + presence(port)
-                + ", database=" + presence(database)
-                + ", schema=" + schema
-                + ", username=" + presence(username)
-                + ", password=" + presence(password)
-                + ", connectTimeout=" + connectTimeout
-                + ", queryTimeout=" + queryTimeout
-                + ", referenceReadTotal=" + referenceReadTotal
-                + ", pool=" + pool
-                + ", write=" + write + "]";
-    }
-
-    /**
-     * 値の有無だけを表す文字列を返す。
-     *
-     * @param value 値
-     * @return {@code ***}（値がある）または {@code (empty)}
-     */
-    static String presence(String value) {
-        return value == null || value.isEmpty() ? "(empty)" : "***";
     }
 }

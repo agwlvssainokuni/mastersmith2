@@ -25,8 +25,10 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * navigation の6つの record の文字列化の単体テスト（Intent 261015-deps-ui-carryover の FR4.1）。DSL の表示名とスキーマ・テーブルの
- * 名前が出ず、値そのものは項目から読めることを確かめる。
+ * navigation の6つの record の単体テスト（Intent 261015-deps-ui-carryover の FR4.1）。DSL の表示名とスキーマ・テーブルの名前と表の種類が、
+ * 応答の項目から読めることを確かめる。
+ *
+ * <p>3巡目で、文字列化（{@code toString}）の確かめを消した。値を伏せることは {@code TraceAspect} の側で一律に行う形に変えたため。
  */
 class NavigationRecordsToStringTest {
 
@@ -37,21 +39,18 @@ class NavigationRecordsToStringTest {
     private static final DisplayName LABEL = new DisplayName("MARKER_JA", "MARKER_EN");
 
     @Test
-    @org.junit.jupiter.api.DisplayName("the display label and its response hide the labels")
+    @org.junit.jupiter.api.DisplayName("the display label and its response keep the labels")
     void displayLabels() {
         DisplayLabel label = DisplayLabel.of(LABEL);
         DisplayLabelResponse response = DisplayLabelResponse.from(label);
 
-        assertThat(label.toString()).isEqualTo("DisplayLabel[ja=***, en=***]");
-        assertThat(response.toString()).isEqualTo("DisplayLabelResponse[ja=***, en=***]");
         assertThat(label.ja()).isEqualTo("MARKER_JA");
         assertThat(response.en()).isEqualTo("MARKER_EN");
     }
 
     @Test
-    @org.junit.jupiter.api.DisplayName(
-            "the node and its response keep the same string form after adding the table kind")
-    void nodesDoNotShowTheTableKind() {
+    @org.junit.jupiter.api.DisplayName("the node response carries the table kind")
+    void nodeResponseCarriesTheTableKind() {
         NavNode node = new NavNode(
                 "0",
                 DisplayLabel.of(LABEL),
@@ -62,19 +61,15 @@ class NavigationRecordsToStringTest {
                 NavTableKind.VIEW);
         NavNodeResponse response = NavNodeResponse.from(node);
 
-        assertThat(node.toString()).isEqualTo("NavNode[id=0, navigable=true, items=0]");
-        assertThat(response.toString()).isEqualTo("NavNodeResponse[id=0, navigable=true, items=0]");
         assertThat(response.tableKind()).isEqualTo("VIEW");
     }
 
     @Test
-    @org.junit.jupiter.api.DisplayName("the table reference and its response hide the schema and table names")
+    @org.junit.jupiter.api.DisplayName("the table reference response keeps the schema and table names")
     void tableRefs() {
         NavTableRef ref = new NavTableRef(SCHEMA, TABLE);
         NavTableRefResponse response = NavTableRefResponse.from(ref);
 
-        assertThat(ref.toString()).isEqualTo("NavTableRef[schemaName=***, tableName=***]");
-        assertThat(response.toString()).isEqualTo("NavTableRefResponse[schemaName=***, tableName=***]");
         assertThat(response.schemaName()).isEqualTo(SCHEMA);
         assertThat(response.tableName()).isEqualTo(TABLE);
     }

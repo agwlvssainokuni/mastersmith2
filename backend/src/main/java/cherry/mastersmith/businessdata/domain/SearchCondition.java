@@ -22,8 +22,6 @@ import java.util.Objects;
  * 検索の条件1つ（entities.md の SearchCondition、BR4）。値は型として読んだ後の形で持ち、演算子は要求からではなくカラムの検索の
  * 設定（{@link ColumnAccess#search()}）から決める。条件はすべて AND で組む（BR4.1）。
  *
- * <p>文字列にするときはカラムの名前・演算子・値の数だけを出す（BR10.1）。
- *
  * @param column カラムの名前（照らした後の名前）
  * @param mode 演算子
  * @param valueType カラムの受け渡しの型
@@ -105,12 +103,5 @@ public record SearchCondition(
      */
     public static SearchCondition choice(String column, ValueType valueType, List<BoundValue> values) {
         return new SearchCondition(column, SearchMode.CHOICE, valueType, null, null, null, values);
-    }
-
-    /** カラムの名前・演算子・値の数だけを出す（値を出さない）。 */
-    @Override
-    public String toString() {
-        int count = (value == null ? 0 : 1) + (from == null ? 0 : 1) + (to == null ? 0 : 1) + values.size();
-        return "SearchCondition[column=" + column + ", mode=" + mode + ", values=" + count + "]";
     }
 }

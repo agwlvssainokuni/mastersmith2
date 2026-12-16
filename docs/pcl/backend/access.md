@@ -14,7 +14,6 @@
 | `backend/src/test/java/cherry/mastersmith/access/service/AccessDeniedEventPublisherTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AccessDeniedEventsIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AccessRequestRejectedHandlerTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/access/web/AccessSecretLeakIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AdminAccessDeniedHandlerTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AdminAccessIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AdminAuthenticationEntryPointTest.java` | [Unit] |
@@ -28,20 +27,19 @@
 
 1. AccessProblemTypes・AccessProblemTypeCatalog（入口の制御の問題の種類）（8 列）
 2. AccessDeniedReason（拒否の理由への写し）（10 列）
-3. AdminAccessDeniedEvent（管理の API のアクセスの拒否の出来事）（8 列）
+3. AdminAccessDeniedEvent（管理の API のアクセスの拒否の出来事）（6 列）
 4. AdminPaths（管理だけの道の判定）（13 列）
 5. AccessDeniedEventPublisher（拒否の出来事の発行）（5 列）
 6. 管理者の判定（AdminAuthorizationManager・管理の API の 401・403・204）（16 列）
-7. AdminAccessDeniedHandler（管理者でない要求の 403 の応答と出来事）（9 列）
+7. AdminAccessDeniedHandler（管理者でない要求の 403 の応答と出来事）（10 列）
 8. AdminAuthenticationEntryPoint（管理の API の 401 と拒否の出来事）（16 列）
 9. 正規化されていないパスの拒否（AccessRequestRejectedHandler・400 REQUEST_REJECTED）（13 列）
 10. /api の既定のアクセス（ApiDefaultAccessIT）（5 列）
-11. 入口の制御でログに秘密が出ないこと（AccessSecretLeakIT）（1 列）
-12. 構造の決まり（access の境界）（2 列）
+11. 構造の決まり（access の境界）（2 列）
 
 ## 重複候補の要約
 
-この PCL 全体（12 枚の表・106 列。2巡目 段3で構造の決まりの1列を消した）で、変換メモに「重複候補」として挙げた組は 34 件です。段3（重複を消す）で、下の 2.〜4. の組と `AdminPathsTest#adminOnlyPaths` の `/api/admin/nothing` の回を消しました（合わせて 8 列を外し、2 列の一部を消しました）。段4（重複をまとめる）で、`AccessDeniedEventsIT` の認証を通らないトークンの4つのテスト（形の壊れた値・別の鍵・alg none・内部DB にいない利用者）を、データ（トークンと理由）だけが違う同じ形のため1つの表（`#badTokenProducesAnEvent`、`@EnumSource` の4つの行）にした。流れるケースの数は変わらない。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（日英の文言・一覧が定義をそのまま返すこと・登録簿に重ならずに集まること）を、ルートのパッケージの `ProblemTypeCatalogsTest`（機能ごとの一覧を引数の組にした表）の access の行にまとめ、説明ページの IT（もとの `AccessProblemTypesIT`）を `ProblemTypePageIT#featureProblemTypesArePublished`（common）の表の行にまとめた（列は消していない）。ほかのまとめる候補は、同じ準備で別の確認事項を見る組・層が違う組・片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）のため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
+この PCL 全体（11 枚の表・104 列。3巡目 伏せ字で、本体の型ごとの toString の上書きを外したため AdminAccessDeniedEvent の表から文字列の形の2列を消し、機能ごとの漏えいのテスト（`AccessSecretLeakIT`）を消して `ApplicationSecretLeakIT`（architecture.md の「アプリ全体の漏えいの防止」）に任せたため、その表（1 列）を外し、移した確かめの1列を AdminAccessDeniedHandler の表に足した。前は 12 枚・106 列。2巡目 段3で構造の決まりの1列を消した）で、変換メモに「重複候補」として挙げた組は 34 件です。段3（重複を消す）で、下の 2.〜4. の組と `AdminPathsTest#adminOnlyPaths` の `/api/admin/nothing` の回を消しました（合わせて 8 列を外し、2 列の一部を消しました）。段4（重複をまとめる）で、`AccessDeniedEventsIT` の認証を通らないトークンの4つのテスト（形の壊れた値・別の鍵・alg none・内部DB にいない利用者）を、データ（トークンと理由）だけが違う同じ形のため1つの表（`#badTokenProducesAnEvent`、`@EnumSource` の4つの行）にした。流れるケースの数は変わらない。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（日英の文言・一覧が定義をそのまま返すこと・登録簿に重ならずに集まること）を、ルートのパッケージの `ProblemTypeCatalogsTest`（機能ごとの一覧を引数の組にした表）の access の行にまとめ、説明ページの IT（もとの `AccessProblemTypesIT`）を `ProblemTypePageIT#featureProblemTypesArePublished`（common）の表の行にまとめた（列は消していない）。ほかのまとめる候補は、同じ準備で別の確認事項を見る組・層が違う組・片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）のため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
 
 1. 残した: 同じクラスの中の二重の規則（いちばんはっきりした重複）: `AccessBoundaryArchitectureTest#noUserDependency` は `#allowedDependencies` の禁止の一覧（`user..` を含む）と同じ規則。消してよい ArchUnit の規則は全体の `ArchitectureTest` の規則に完全に含まれるものに限るため（同じクラスの中の重なりは当たらない）、残した。2巡目 段3で、依頼者の承認を得て消した（構造の決まりの表の変換メモ）。
 2. 消した: `AccessDeniedReasonTest#otherFailuresMap`・`#noReasonForSuspension` と、`#expiredProducesNoReason`・`#suspendedProducesNoReason` の値を渡す段（残す側は `#everyTokenFailureReasonIsCovered`（全理由の引数化）と `#reasonsMatchTheAuditLog`）。例外を渡す段は残した。
@@ -139,25 +137,22 @@
 ### AdminAccessDeniedEvent（管理の API のアクセスの拒否の出来事）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[入力]** |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ すべての項目（メールアドレス・User-Agent・追跡の ID あり） | ◯ |   |   |   |   |   | ◯ |   |
-| IN | IN-1.2 | └ メールアドレス・User-Agent・追跡の ID なし |   | ◯ |   |   |   |   |   | ◯ |
-| IN | IN-1.3 | └ User-Agent とパスが 600 文字 |   |   | ◯ |   |   |   |   |   |
-| IN | IN-1.4 | └ パスに問い合わせの部分（?…）がある |   |   |   | ◯ |   |   |   |   |
-| IN | IN-1.5 | └ パスが null（normalizeRequestPath） |   |   |   |   | ◯ |   |   |   |
-| IN | IN-1.6 | └ 記録の項目の名前（型の定義） |   |   |   |   |   | ◯ |   |   |
-| OU | OU-1 | **[項目]** |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 種類 ACCESS_DENIED・結果 FAILURE・時刻・理由・メールアドレス・送り元・User-Agent・パス・追跡の ID がそろう | ◯ |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ メールアドレス・User-Agent・追跡の ID が null で、理由は入る |   | ◯ |   |   |   |   |   |   |
-| OU | OU-1.3 | └ User-Agent とパスが 512 文字に切り詰められ、パスは元の先頭と一致 |   |   | ◯ |   |   |   |   |   |
-| OU | OU-1.4 | └ 問い合わせの部分が除かれる |   |   |   | ◯ |   |   |   |   |
-| OU | OU-1.5 | └ null のまま |   |   |   |   | ◯ |   |   |   |
-| OU | OU-1.6 | └ トークン・パスワード・秘密・Authorization・ハッシュの名前の項目が無い |   |   |   |   |   | ◯ |   |   |
-| OU | OU-2 | **[文字列の形]** |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ メールアドレスが伏せ字（***）で、理由とパスは出る |   |   |   |   |   |   | ◯ |   |
-| OU | OU-2.2 | └ メールアドレスが無いときは null と出る |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[入力]** |   |   |   |   |   |   |
+| IN | IN-1.1 | └ すべての項目（メールアドレス・User-Agent・追跡の ID あり） | ◯ |   |   |   |   |   |
+| IN | IN-1.2 | └ メールアドレス・User-Agent・追跡の ID なし |   | ◯ |   |   |   |   |
+| IN | IN-1.3 | └ User-Agent とパスが 600 文字 |   |   | ◯ |   |   |   |
+| IN | IN-1.4 | └ パスに問い合わせの部分（?…）がある |   |   |   | ◯ |   |   |
+| IN | IN-1.5 | └ パスが null（normalizeRequestPath） |   |   |   |   | ◯ |   |
+| IN | IN-1.6 | └ 記録の項目の名前（型の定義） |   |   |   |   |   | ◯ |
+| OU | OU-1 | **[項目]** |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 種類 ACCESS_DENIED・結果 FAILURE・時刻・理由・メールアドレス・送り元・User-Agent・パス・追跡の ID がそろう | ◯ |   |   |   |   |   |
+| OU | OU-1.2 | └ メールアドレス・User-Agent・追跡の ID が null で、理由は入る |   | ◯ |   |   |   |   |
+| OU | OU-1.3 | └ User-Agent とパスが 512 文字に切り詰められ、パスは元の先頭と一致 |   |   | ◯ |   |   |   |
+| OU | OU-1.4 | └ 問い合わせの部分が除かれる |   |   |   | ◯ |   |   |
+| OU | OU-1.5 | └ null のまま |   |   |   |   | ◯ |   |
+| OU | OU-1.6 | └ トークン・パスワード・秘密・Authorization・ハッシュの名前の項目が無い |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `AdminAccessDeniedEventTest#everyFieldIsPresent` [Unit]
@@ -166,10 +161,9 @@
 - C04: `AdminAccessDeniedEventTest#queryIsRemoved`（問い合わせあり） [Unit]
 - C05: `AdminAccessDeniedEventTest#queryIsRemoved`（null） [Unit]
 - C06: `AdminAccessDeniedEventTest#noSecretFields` [Unit]
-- C07: `AdminAccessDeniedEventTest#textFormHidesTheEmail`（メールアドレスあり） [Unit]
-- C08: `AdminAccessDeniedEventTest#textFormHidesTheEmail`（メールアドレスなし） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 消した（3巡目 伏せ字）: C07・C08（`AdminAccessDeniedEventTest#textFormHidesTheEmail`。文字列の形でメールアドレスが伏せ字（`enteredEmail=***`）になり、無いときは null と出る）。本体の型ごとの toString の上書きを外したため、文字列の形の表明（OU-2.1・2.2）を消した。追跡のログに値が出ないことは、宣言の型で一律に伏せる追跡の部品（common.md の「MaskingTraceInterceptor」）と `ApplicationSecretLeakIT`（architecture.md の「アプリ全体の漏えいの防止」）が受け持つ。
 - 重複候補: C03 の User-Agent の切り詰めは `ClientInfoTest#truncatesUserAgent`（auth の表）と同じ長さの決まり。出来事の側でも切ることを見るため、別の層の確認として残す。
 - 出来事が監査の行になることは AccessDeniedEventsIT（別の表）で確かめる。
 
@@ -321,31 +315,36 @@
 ### AdminAccessDeniedHandler（管理者でない要求の 403 の応答と出来事）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[層]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 単体（AdminAccessDeniedHandler） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |
-| IN | IN-1.2 | └ H2（管理の API を呼ぶ） |   |   |   |   |   |   | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[認証]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 検証済みの一般の利用者 | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2.2 | └ 認証の文脈が空 |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-3 | **[道]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 管理だけの道（`/api/admin/check`） | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-3.2 | └ 管理だけでない道（テスト用の業務の API） |   |   |   | ◯ |   |   |   |   |   |
-| IN | IN-4 | **[出来事の受け手]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.1 | └ 成功する | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ |   |
-| IN | IN-4.2 | └ 例外を投げる（本物の発行役を通す） |   |   |   |   |   | ◯ |   |   | ◯ |
-| OU | OU-1 | **[応答]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 共通の書き手で 403 ACCESS_DENIED を書く | ◯ |   |   | ◯ |   | ◯ |   |   |   |
-| OU | OU-1.2 | └ 本文が共通の形（type・code・title・status・traceId）で、type が access-denied の説明ページ、status 403 |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-1.3 | └ 本文にメールアドレス・トークン・例外のクラスの名前・パッケージの名前が出ない |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-1.4 | └ 応答が変わらず、例外も出ない |   |   |   |   |   | ◯ |   |   | ◯ |
-| OU | OU-2 | **[出来事]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 理由 NOT_ADMIN・ログインした利用者のメールアドレス・道・時刻の出来事を1回発行する |   | ◯ |   |   |   |   |   | ◯ |   |
-| OU | OU-2.2 | └ メールアドレスが空の出来事 |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-2.3 | └ 発行しない |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-3 | **[ログ]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ WARN を1件、キーは code（ACCESS_DENIED）だけで、メールアドレス・道・Bearer を含まない |   |   |   |   | ◯ |   |   |   |   |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[層]** |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 単体（AdminAccessDeniedHandler） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |
+| IN | IN-1.2 | └ H2（管理の API を呼ぶ） |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[認証]** |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 検証済みの一般の利用者 | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2.2 | └ 認証の文脈が空 |   |   | ◯ |   |   |   |   |   |   |   |
+| IN | IN-3 | **[道]** |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 管理だけの道（`/api/admin/check`） | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-3.2 | └ 管理だけでない道（テスト用の業務の API） |   |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-4 | **[出来事の受け手]** |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-4.1 | └ 成功する | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ |   | ◯ |
+| IN | IN-4.2 | └ 例外を投げる（本物の発行役を通す） |   |   |   |   |   | ◯ |   |   | ◯ |   |
+| IN | IN-5 | **[同じ流れで続けて送る要求]** |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-5.1 | └ ログインなしの管理の API（401）と、正規化されていない道（`..;`。400） |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-1 | **[応答]** |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 共通の書き手で 403 ACCESS_DENIED を書く | ◯ |   |   | ◯ |   | ◯ |   |   |   |   |
+| OU | OU-1.2 | └ 本文が共通の形（type・code・title・status・traceId）で、type が access-denied の説明ページ、status 403 |   |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-1.3 | └ 本文にメールアドレス・トークン・例外のクラスの名前・パッケージの名前が出ない |   |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-1.4 | └ 応答が変わらず、例外も出ない |   |   |   |   |   | ◯ |   |   | ◯ |   |
+| OU | OU-1.5 | └ 403（続けて送った要求は 401・400） |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-2 | **[出来事]** |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 理由 NOT_ADMIN・ログインした利用者のメールアドレス・道・時刻の出来事を1回発行する |   | ◯ |   |   |   |   |   | ◯ |   |   |
+| OU | OU-2.2 | └ メールアドレスが空の出来事 |   |   | ◯ |   |   |   |   |   |   |   |
+| OU | OU-2.3 | └ 発行しない |   |   |   | ◯ |   |   |   |   |   |   |
+| OU | OU-3 | **[ログ]** |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ WARN を1件、キーは code（ACCESS_DENIED）だけで、メールアドレス・道・Bearer を含まない |   |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-3.2 | └ その間のアプリのログの空でない行が、すべて1行1件の JSON |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-3.3 | └ code が ACCESS_DENIED の行があり、どれもトレースID を持つ |   |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `AdminAccessDeniedHandlerTest#responseIsWrittenByU1` [Unit]
@@ -357,8 +356,11 @@
 - C07: `AdminAccessIT#theDeniedBodyHasTheCommonShape` [IT]
 - C08: `AccessDeniedEventsIT#deniedMemberProducesAnEvent` [IT]
 - C09: `AccessDeniedEventsIT#aFailingListenerDoesNotChangeTheResponse`（403 の部分） [IT]
+- C10: `AccessDeniedEventsIT#deniedLogLineCarriesTraceId` [IT]（3巡目 伏せ字で足した。もとの `AccessSecretLeakIT#noSecretsInLog` から移した） — 403・401・400 の3つの要求を続けて送り、最後にログをまとめて確かめるため1列にした
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 移した（3巡目 伏せ字）: もとの表「入口の制御でログに秘密が出ないこと（AccessSecretLeakIT）」の C01（`AccessSecretLeakIT#noSecretsInLog`）は、クラスを消したため表ごと外した。その確かめのうち「すべての行が JSON」と「code ACCESS_DENIED の行があり、どれも追跡の ID を持つ」は C10（`AccessDeniedEventsIT#deniedLogLineCarriesTraceId`）へ移した（OU-3.2・3.3）。もとはログの水準を TRACE にして流していたが、C10 は既定の水準で流す。トークン・メールアドレス・パスワード・Bearer・拒否した道（`..;`）がログと応答の本文に出ないことは移していない。主な流れは `ApplicationSecretLeakIT.Authentication#loginFlow`（architecture.md の「アプリ全体の漏えいの防止」の表の C03）が root を TRACE にして受け持ち、拒否した道がログに出ないことは「正規化されていないパスの拒否」の表の `AccessRequestRejectedHandlerTest#warningHidesTheRejectedPath`・`AdminPathBoundaryIT#theRejectionLogSharesTheTraceIdAndHidesThePath` も確かめる。
+- 重複候補（3巡目 伏せ字）: C10 の OU-3.3（ACCESS_DENIED の行の追跡の ID）は、C05 の WARN（キーは code だけ）と同じ行を実際の要求で見る。C10 は全行が JSON であることと追跡の ID を足す。層が違うため重複ではない。
 - 残した（まとめない）: C01・C02・C05 は同じ IN（一般の利用者・管理だけの道・受け手は成功）で、確かめる OU を分けている。同じ準備のため、1つにまとめる候補（観点は残す）。 段4の理由: 同じ準備で別の確認事項を見るテストで、どちらも他方に含まれない。1つのメソッドにすると流れるケースの数が減る。
 - 残した（まとめない）: C02（Unit）と C08（IT）は出来事の項目の同じ組。IT は送り元・追跡の ID を実際の要求から取ることを見るため価値がある。Unit 側はまとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 残した（まとめない）: C06（Unit）と C09（IT）は「受け手の失敗で応答が変わらない」の同じ組で層が違う。さらに `AccessDeniedEventPublisherTest#listenerFailureIsNotPropagated` とも重なる（3層）。まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
@@ -474,7 +476,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C01〜C06 は同じ IN（`..;` の道）で OU を分けた6つのテスト。同じ準備のため1つにまとめる候補（観点は残す）。C01 と C06 は「書き手を1回呼ぶ」の確認が重なる。 段4の理由: 同じ準備で別の確認事項を見るテストで、どちらも他方に含まれない。1つのメソッドにすると流れるケースの数が減る。
 - 残した（まとめない）: C02（Unit）と C11（IT）は4つの見出しの同じ組。IT は実際の応答の値と no-store まで見るため価値がある。Unit 側はまとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
-- 残した（まとめない）: C04・C05（Unit）と C12（IT）はログの同じ組。IT は追跡の ID が応答と同じことを足す。Unit 側はまとめる候補。拒否の道がログに出ないことは AccessSecretLeakIT（別の表）でも見る（3つ目）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 残した（まとめない）: C04・C05（Unit）と C12（IT）はログの同じ組。IT は追跡の ID が応答と同じことを足す。Unit 側はまとめる候補。拒否の道がログに出ないことは AccessSecretLeakIT（別の表）でも見る（3つ目）（3巡目 伏せ字で `AccessSecretLeakIT` を消し、その表を外した。root を TRACE にした流れは `ApplicationSecretLeakIT.Authentication#loginFlow`（architecture.md）が受け持つ）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C07〜C10 は道の形だけが違い、同じ OU（同じ層の引数化）。形ごとに拒否の仕組みが違いうるため残す。
 
 
@@ -511,29 +513,6 @@
 - 重複候補: C04 の画面の公開は `AdminPathBoundaryIT#upperCasePathIsNotAdminOnly`（画面の配信で 200）と重なる。
 
 
-### 入口の制御でログに秘密が出ないこと（AccessSecretLeakIT）
-
-#### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 |
-| :--- | :--- | :--- | :---: |
-| IN | IN-1 | **[操作（TRACE を有効）]** |   |
-| IN | IN-1.1 | └ 一般の利用者の管理の API（403）・ログインなし（401）・正規化されていない道（400） | ◯ |
-| OU | OU-1 | **[応答]** |   |
-| OU | OU-1.1 | └ 403・401・400 | ◯ |
-| OU | OU-1.2 | └ 応答の本文にトークン・メールアドレス・Bearer が出ない | ◯ |
-| OU | OU-2 | **[ログ]** |   |
-| OU | OU-2.1 | └ 拒否した道（`..;`）が出ない | ◯ |
-| OU | OU-2.2 | └ すべての行が JSON で、トークン・メールアドレス・パスワード・Bearer が出ない | ◯ |
-| OU | OU-2.3 | └ code ACCESS_DENIED の行があり、どれも追跡の ID を持つ | ◯ |
-
-#### 2. 列とテストの対応表
-- C01: `AccessSecretLeakIT#noSecretsInLog` [IT]
-
-#### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: OU-2.1 は `AccessRequestRejectedHandlerTest#warningHidesTheRejectedPath`・`AdminPathBoundaryIT#theRejectionLogSharesTheTraceIdAndHidesThePath`（拒否の表）と重なる。機能ごとの SecretLeakIT は決まりで必要なため、まとめる候補にもしない。
-- 重複候補: OU-1.2 は `AdminAccessIT#theDeniedBodyHasTheCommonShape`（403 の表 C07）と重なる。
-
-
 ### 構造の決まり（access の境界）
 
 #### 1. マトリクス型PCL
@@ -562,7 +541,6 @@
 | `backend/src/test/java/cherry/mastersmith/access/service/AccessDeniedEventPublisherTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AccessDeniedEventsIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AccessRequestRejectedHandlerTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/access/web/AccessSecretLeakIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AdminAccessDeniedHandlerTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AdminAccessIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/access/web/AdminAuthenticationEntryPointTest.java` | [Unit] |

@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * 参照先の行1つの応答（Intent 261029-reference-lookup-cleanup の U1、契約 C2 の {@code ReferenceRows.rows[]}）。値・ラベル・セルは
- * 加工せずに文字列で返す（画面が文字として出す）。文字列にするときは値・ラベル・セルを伏せる（BR10.1）。
+ * 加工せずに文字列で返す（画面が文字として出す）。
  *
  * @param value 値（切らない）
  * @param label ラベル（NULL・バイナリ・password は null）
@@ -40,12 +40,5 @@ public record ReferenceRowResponse(
      */
     static ReferenceRowResponse from(ReferenceRow row) {
         return new ReferenceRowResponse(row.value(), row.label(), row.cells());
-    }
-
-    /** 値・ラベル・セルを伏せる（BR10.1）。 */
-    @Override
-    public String toString() {
-        return "ReferenceRowResponse[value=***, label=" + (label == null ? "null" : "***") + ", cells="
-                + (cells == null ? 0 : cells.size()) + "]";
     }
 }

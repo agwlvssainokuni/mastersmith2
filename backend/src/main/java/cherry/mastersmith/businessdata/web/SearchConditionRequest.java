@@ -19,7 +19,7 @@ import cherry.mastersmith.businessdata.domain.RawCondition;
 import java.util.List;
 
 /**
- * 一覧と検索の本文の条件1つ（契約 C2 の {@code conditions[]}）。文字列にするときはカラムの名前と値の数だけを出す（BR10.1）。
+ * 一覧と検索の本文の条件1つ（契約 C2 の {@code conditions[]}）。
  *
  * @param column カラムの名前
  * @param value EQUALS・CONTAINS の値
@@ -36,11 +36,5 @@ public record SearchConditionRequest(String column, String value, String from, S
      */
     RawCondition toRaw() {
         return new RawCondition(column, value, from, to, values);
-    }
-
-    /** カラムの名前と値の数だけを出す。 */
-    @Override
-    public String toString() {
-        return toRaw().toString();
     }
 }

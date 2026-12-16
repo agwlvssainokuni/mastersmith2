@@ -52,9 +52,9 @@
 13. ReferenceReadFailure
 14. ReferenceRowsRequestValidator.validate（参照先の検索 API の本文の形）
 15. 参照先の読み取りの結果の型（ReferenceRowsQuery・ReferenceRows・ReferenceRow・ReferenceValue・ReferenceCheckResult・ReferenceCountState）
-16. 参照の値の型（DefinitionPurpose・ReferenceTarget・文字列の形）
+16. 参照の値の型（DefinitionPurpose・ReferenceTarget）
 17. 参照の値の型（ReferenceField・PickerSearchField・ReferenceReadSpec の不変条件）
-18. 保存前の参照の段の値の型（ReferenceCheckItem・PreviousReferenceValues・ReferenceStepOutcome・RequiredReferenceState・WriteValidation.Valid）
+18. 保存前の参照の段の値の型（PreviousReferenceValues・ReferenceStepOutcome・RequiredReferenceState・WriteValidation.Valid）
 19. ReferenceWritePolicy（前の値との比べ: unchanged）
 20. ReferenceWritePolicy（必須の参照の判定: decide・ofDecision・ofCheck・statusOf）
 21. ReferenceWritePolicy（段の結果のまとめと写し: combine・rejectionOf・fieldErrorsOf・監査の理由）
@@ -62,7 +62,7 @@
 23. SearchRequestValidator.validateSearch（一覧と検索の本文）
 24. SearchRequestValidator.validateKey（詳細の主キー）
 25. TableAccessPolicy.evaluate（出し分けと許す操作）
-26. 読み取りの値の型（BoundValue・RowKey・RowValues・RowRecord・SearchCondition・入力の型）
+26. 読み取りの値の型（BoundValue・RowKey・RowValues・SearchCondition・入力の型）
 27. 読み取りの値の型（DefinitionId・PageRequest・RowQueryFailure・SearchRule・ColumnKind・ValueType）
 28. 書き込みの値の型（WriteValues・WriteRequest・TypedValue・BusinessDataChangedEvent・WriteOrigin・RowWriteFailure・ForeignKeyRef・WriteValidation・WriteOperation）
 29. WriteRequestValidator（書けるカラム・必須・鍵・誤りのまとめ）
@@ -71,11 +71,11 @@
 
 ## 重複候補の要約
 
-- 表は 31 枚、列は 477 本（段3で 8 本を外し、1 本の中身を減らした。もとは 485 本）。変換メモの「重複候補」の記載は約 50 件で、そのうち同じ層で同じ組（または一方が他方を完全に覆う）として「消す候補」にしたものは 10 組。段3で 9 組を消し、1 組を残した。残りは「まとめる候補」（性質ベースのテストと具体例の重なり、監査・認可などの決まりで必要なテスト、別の部品を通した配線の確かめ）。
+- 表は 31 枚、列は 448 本（3巡目 伏せ字で、本体の型ごとの toString の上書きを外したため、文字列の形の表明だけでできていた 29 本を外し、ほかの列の文字列の形の表明を消した。前は 477 本。段3で 8 本を外し、1 本の中身を減らした。もとは 485 本）。変換メモの「重複候補」の記載は約 50 件で、そのうち同じ層で同じ組（または一方が他方を完全に覆う）として「消す候補」にしたものは 10 組。段3で 9 組を消し、1 組を残した。残りは「まとめる候補」（性質ベースのテストと具体例の重なり、監査・認可などの決まりで必要なテスト、別の部品を通した配線の確かめ）。
 - 性質ベースのテスト（[Prop]）は決まりで必要なため、具体例との重なりはすべて「まとめる候補」とした（ContainsPattern・ReferencePolicy・ReferenceReadDeadline・ReferenceWritePolicy・SearchOperatorPolicy・TableAccessPolicy・WriteRequestValidator）。
 - 段4の扱い: 「まとめる候補」約 30 件のうち、`ContainsPatternTest` の値だけが違う同じ形の4つのメソッドを1つの `@ParameterizedTest` にまとめた（列も流れるケースの数も変わらない）。ほかは残した（まとめない）。多くは性質ベースのテストと具体例の重なり（性質ベースのテストは決まりで必要）で、ほかは入口の違う配線の確かめ、1つのメソッドの中の表明のまとまり（`@ParameterizedTest` にするとケースの数が変わる）、決まり（監査）で要るテスト。理由は各表の変換メモに「段4の理由」として書いた。
 - 「消す候補」の扱い（段3）:
-  1. 消した: `WriteValueTypesTest#failuresAndForeignKeys` の `Valid[values=0, key=null]`（残す側は `ReferenceWriteTypesTest#validTextForm`）
+  1. 消した: `WriteValueTypesTest#failuresAndForeignKeys` の `Valid[values=0, key=null]`（残す側は `ReferenceWriteTypesTest#validTextForm`。3巡目 伏せ字で、残す側の文字列の形の表明も消した）
   2. 消した: `ReferenceRowsRequestValidatorTest#acceptedPages` の `1000000` の行（残す側は `#lastPageOffset`）
   3. 消した: `SearchRequestValidatorTest#knownNamesAreEchoed` の検索の部分（残す側は `#notAllowedColumns`）
   4. 消した: `WriteRequestValidatorTest#unknownNameIsNotEchoed` の DSL にある書けないカラム（残す側は `#notAllowed`）
@@ -114,17 +114,16 @@
 | OU | OU-3 | **[keyColumnCount]** | | | | | |
 | OU | OU-3.1 | └ 主キーのカラムの数 | ◯ | | | ◯ | |
 | OU | OU-3.2 | └ 0 | | | | | ◯ |
-| OU | OU-4 | **[toString]** | | | | | |
-| OU | OU-4.1 | └ 値を含まない（伏せる） | ◯ | | | | |
 
 #### 2. 列とテストの対応表
-- C01: `AuditDetailBuilderTest#shortKey` [Unit] — 短いキーを JSON にし、値をエスケープする
+- C01: `AuditDetailBuilderTest#shortKey` [Unit] — 短いキーを JSON にし、値をエスケープする（3巡目 伏せ字で、detail の文字列に値が出ないことの表明を消した）
 - C02: `AuditDetailBuilderTest#exactlyTheLimit` [Unit] — 上限ちょうどは切らない
 - C03: `AuditDetailBuilderTest#overTheLimit` [Unit] — 上限を1文字超えると切って印を付ける
 - C04: `AuditDetailBuilderTest#compositeKeyFromTheBack` [Unit] — 複合キーは後ろのカラムから切り、サロゲートペアを割らない
 - C05: `AuditDetailBuilderTest#noKey` [Unit] — 主キーの無い表は detail なし
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 消した（3巡目 伏せ字）: C01 の、detail（AuditDetail）の文字列の形に主キーの値が出ないことの表明（もとの OU-4.1）。本体の型ごとの toString の上書きを外したため。OU-4（toString）の行を外した。
 - 重複候補: なし。C02 と C03 は境界の両側で、組として別。
 - C03 と C04 はどちらも「切る」場合だが、C04 は複合キー・サロゲートペアの観点を足しており、重なりは OU-1.3・OU-2.2 だけ。
 
@@ -252,7 +251,6 @@
 | OU | OU-1.2 | └ maxLength が DSL・DB・10,000 の最小 | ◯ | ◯ | ◯ | ◯ | | | | | | | | | | | | |
 | OU | OU-1.3 | └ maxLength が null（数の型） | | | | | ◯ | | | | | | | | | | | |
 | OU | OU-1.4 | └ pattern が DSL の値 | ◯ | | | | | | | | | | | | | | | |
-| OU | OU-1.5 | └ toString にパターンを出さない | ◯ | | | | | | | | | | | | | | | |
 | OU | OU-2 | **[ColumnWriteRules の数・日時]** | | | | | | | | | | | | | | | | |
 | OU | OU-2.1 | └ min が null（型に当てない） | ◯ | | | | | | ◯ | | | | | | | | | |
 | OU | OU-2.2 | └ precision が null | ◯ | | | | | ◯ | | | | | | | | | | |
@@ -271,7 +269,7 @@
 | OU | OU-5.2 | └ formPart と nullable は写し、required・choices・パターン・maxLength は外す | | | | | | | | | | | | | | | | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `ColumnWriteRulesFactoryTest#stringItems` [Unit] — 文字列には長さとパターンを当て、数の項目は当てない
+- C01: `ColumnWriteRulesFactoryTest#stringItems` [Unit] — 文字列には長さとパターンを当て、数の項目は当てない（3巡目 伏せ字で、規則の文字列にパターンを出さないことの表明を消した）
 - C02: `ColumnWriteRulesFactoryTest#maxLengthIsTheSmallest`（長さの指定なしの場合） [Unit]
 - C03: `ColumnWriteRulesFactoryTest#maxLengthIsTheSmallest`（DB の長さだけの場合） [Unit]
 - C04: `ColumnWriteRulesFactoryTest#maxLengthIsTheSmallest`（DSL の上限が 10,000 を超える場合） [Unit]
@@ -289,6 +287,7 @@
 - C16: `ColumnWriteRulesFactoryTest#validationCopy`（書けないカラム） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 消した（3巡目 伏せ字）: C01 の、規則（ColumnWriteRules）の文字列にパターンを出さないことの表明（もとの OU-1.5）。本体の型ごとの toString の上書きを外したため。
 - 重複候補: なし。C11 と C12 は OU-3.3 が同じだが、IN（参照の選択肢と TEXT の部品）が違う。
 - C15・C16 は同じ規則から2つの ColumnValidation を作るため、入力の組ごとに列を分けた。
 - `ColumnValidation.from` の書けるカラムの写しは、上の「定義の検証の材料とサーバーの検証の境界の一致」の表の前提（IN-1.1）でも通っているが、そちらは値を確かめず境界として使うだけで、重複ではない。
@@ -824,189 +823,156 @@
 ### 参照先の読み取りの結果の型（ReferenceRowsQuery・ReferenceRows・ReferenceRow・ReferenceValue・ReferenceCheckResult・ReferenceCountState）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[値]** | | | | | | | | | | | | | | | | |
-| IN | IN-1.1 | └ 検索の問い合わせ（伏せたい値と空の条件、page 2） | ◯ | ◯ | | | | | | | | | | | | | | |
-| IN | IN-1.2 | └ ラベルの問い合わせ（伏せたい値） | | | ◯ | | | | | | | | | | | | | |
-| IN | IN-1.3 | └ 行（値・ラベル・セルに伏せたい値と null） | | | | ◯ | | | | | | | | | | | | |
-| IN | IN-1.4 | └ 検索の結果（1行・次あり） | | | | | ◯ | | | | | | | | | | | |
-| IN | IN-1.5 | └ ReferenceValue（伏せたい値） | | | | | | ◯ | | | | | | | | | | |
-| IN | IN-1.6 | └ ラベルもセルも null の行 | | | | | | | ◯ | | | | | | | | | |
-| IN | IN-2 | **[組み立て]** | | | | | | | | | | | | | | | | |
-| IN | IN-2.1 | └ ReferenceRows.label（1行） | | | | | | | | ◯ | | | | | | | | |
-| IN | IN-2.2 | └ ReferenceRows を 0 行・page なしで作る | | | | | | | | | ◯ | | | | | | | |
-| IN | IN-2.3 | └ ReferenceRows を 21 行で作る | | | | | | | | | | ◯ | | | | | | |
-| IN | IN-2.4 | └ VALUE の問い合わせに page を付ける | | | | | | | | | | | ◯ | | | | | |
-| IN | IN-2.5 | └ 検索の問い合わせの条件がすべて空 | | | | | | | | | | | | ◯ | | | | |
-| IN | IN-2.6 | └ ReferenceCheckResult.Failed に null | | | | | | | | | | | | | ◯ | | | |
-| IN | IN-2.7 | └ ReferenceCountState.Failed に null | | | | | | | | | | | | | | ◯ | | |
-| IN | IN-2.8 | └ Failed に予算切れの失敗の値 | | | | | | | | | | | | | | | ◯ | |
-| IN | IN-2.9 | └ Found 同士、TooMany と Available | | | | | | | | | | | | | | | | ◯ |
-| OU | OU-1 | **[toString]** | | | | | | | | | | | | | | | | |
-| OU | OU-1.1 | └ 値を含まない | ◯ | | ◯ | ◯ | | ◯ | | | | | | | | | | |
-| OU | OU-1.2 | └ カラムの名前・条件の数・page を含む | ◯ | | | | | | | | | | | | | | | |
-| OU | OU-1.3 | └ 空の条件は empty と出る | | ◯ | | | | | | | | | | | | | | |
-| OU | OU-1.4 | └ セルの数を含む | | | | ◯ | | | ◯ | | | | | | | | | |
-| OU | OU-1.5 | └ 行の数と次の有無を含む（値を含まない） | | | | | ◯ | | | | | | | | | | | |
-| OU | OU-1.6 | └ label=null | | | | | | | ◯ | | | | | | | | | |
-| OU | OU-2 | **[組み立ての結果]** | | | | | | | | | | | | | | | | |
-| OU | OU-2.1 | └ page が null | | | | | | | | ◯ | | | | | | | | |
-| OU | OU-2.2 | └ IllegalArgumentException | | | | | | | | | ◯ | ◯ | ◯ | ◯ | | | | |
-| OU | OU-2.3 | └ NullPointerException | | | | | | | | | | | | | ◯ | ◯ | | |
-| OU | OU-2.4 | └ 失敗の値（理由・予算切れの印）を持つ | | | | | | | | | | | | | | | ◯ | |
-| OU | OU-2.5 | └ 値の等しさ（同じ種類は等しく、違う種類は等しくない） | | | | | | | | | | | | | | | | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-2 | **[組み立て]** | | | | | | | | | |
+| IN | IN-2.1 | └ ReferenceRows.label（1行） | ◯ | | | | | | | | |
+| IN | IN-2.2 | └ ReferenceRows を 0 行・page なしで作る | | ◯ | | | | | | | |
+| IN | IN-2.3 | └ ReferenceRows を 21 行で作る | | | ◯ | | | | | | |
+| IN | IN-2.4 | └ VALUE の問い合わせに page を付ける | | | | ◯ | | | | | |
+| IN | IN-2.5 | └ 検索の問い合わせの条件がすべて空 | | | | | ◯ | | | | |
+| IN | IN-2.6 | └ ReferenceCheckResult.Failed に null | | | | | | ◯ | | | |
+| IN | IN-2.7 | └ ReferenceCountState.Failed に null | | | | | | | ◯ | | |
+| IN | IN-2.8 | └ Failed に予算切れの失敗の値 | | | | | | | | ◯ | |
+| IN | IN-2.9 | └ Found 同士、TooMany と Available | | | | | | | | | ◯ |
+| OU | OU-2 | **[組み立ての結果]** | | | | | | | | | |
+| OU | OU-2.1 | └ page が null | ◯ | | | | | | | | |
+| OU | OU-2.2 | └ IllegalArgumentException | | ◯ | ◯ | ◯ | ◯ | | | | |
+| OU | OU-2.3 | └ NullPointerException | | | | | | ◯ | ◯ | | |
+| OU | OU-2.4 | └ 失敗の値（理由・予算切れの印）を持つ | | | | | | | | ◯ | |
+| OU | OU-2.5 | └ 値の等しさ（同じ種類は等しく、違う種類は等しくない） | | | | | | | | | ◯ |
 
 #### 2. 列とテストの対応表
-- C01〜C07: `ReferenceRowsRequestValidatorTest#textHidesValues`（値ごと） [Unit]
 - C08〜C14: `ReferenceRowsRequestValidatorTest#inconsistentCombinations`（assert ごとの組） [Unit]
 - C15・C16: `ReferenceRowsRequestValidatorTest#failedResults`（失敗の値・等しさ） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 消した（3巡目 伏せ字）: C01〜C07（`ReferenceRowsRequestValidatorTest#textHidesValues`。問い合わせ・行・結果・ReferenceValue の文字列の形が値を出さず、カラムの名前・数・page・行の数を出す）。本体の型ごとの toString の上書きを外したため、メソッドごと消した（IN-1・OU-1 の行を外した）。値がログに出ないことは、宣言の型で一律に伏せる追跡の部品（common.md の「MaskingTraceInterceptor」）と `ApplicationSecretLeakIT.BusinessData#referenceReads`（architecture.md の「アプリ全体の漏えいの防止」）が受け持つ。
 - 重複候補: なし。
 - C09 が IllegalArgumentException になる理由（0 行で page なしはラベルの結果として行が要る、など）は、テストのコードからは言い切れない。[要確認: ReferenceRows の不変条件]
 
 ---
 
-### 参照の値の型（DefinitionPurpose・ReferenceTarget・文字列の形）
+### 参照の値の型（DefinitionPurpose・ReferenceTarget）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[DefinitionPurpose]** | | | | | | | | | | | | |
-| IN | IN-1.1 | └ VIEW・CREATE・UPDATE それぞれの readsReferences | ◯ | | | | | | | | | | | |
-| IN | IN-1.2 | └ 作成のときだけ書けるカラムを VIEW・CREATE・UPDATE で判定 | | ◯ | | | | | | | | | | |
-| IN | IN-1.3 | └ 更新のときだけ書けるカラムを UPDATE で判定 | | | ◯ | | | | | | | | | |
-| IN | IN-2 | **[ReferenceTarget の作り方]** | | | | | | | | | | | | |
-| IN | IN-2.1 | └ from に選択肢の定義が null | | | | ◯ | | | | | | | | |
-| IN | IN-2.2 | └ from に固定の選択肢 | | | | | ◯ | | | | | | | |
-| IN | IN-2.3 | └ from に REFERENCE | | | | | | ◯ | | | | | | |
-| IN | IN-2.4 | └ コンストラクターに FIXED | | | | | | | ◯ | | | | | |
-| IN | IN-3 | **[文字列の形の対象（伏せたい値を含む）]** | | | | | | | | | | | | |
-| IN | IN-3.1 | └ ReferenceOption（値とラベル） | | | | | | | | ◯ | | | | |
-| IN | IN-3.2 | └ ReferenceOption（ラベルが null） | | | | | | | | | ◯ | | | |
-| IN | IN-3.3 | └ ReferenceField.choices（2件、ラベルの型あり） | | | | | | | | | | ◯ | | |
-| IN | IN-3.4 | └ LOOKUP の ReferenceTarget（スキーマ・カラムの名前に伏せたい文字） | | | | | | | | | | | ◯ | |
-| IN | IN-3.5 | └ ReferenceReadSpec.options | | | | | | | | | | | | ◯ |
-| OU | OU-1 | **[DefinitionPurpose]** | | | | | | | | | | | | |
-| OU | OU-1.1 | └ 参照を読むのは CREATE・UPDATE だけ | ◯ | | | | | | | | | | | |
-| OU | OU-1.2 | └ CREATE だけ書ける | | ◯ | | | | | | | | | | |
-| OU | OU-1.3 | └ 書ける | | | ◯ | | | | | | | | | |
-| OU | OU-2 | **[ReferenceTarget]** | | | | | | | | | | | | |
-| OU | OU-2.1 | └ 空 | | | | ◯ | ◯ | | | | | | | |
-| OU | OU-2.2 | └ 種類が REFERENCE で、LOOKUP の検索・一覧は空 | | | | | | ◯ | | | | | | |
-| OU | OU-2.3 | └ IllegalArgumentException | | | | | | | ◯ | | | | | |
-| OU | OU-3 | **[toString]** | | | | | | | | | | | | |
-| OU | OU-3.1 | └ 値・ラベルを含まず `***` で伏せる | | | | | | | | ◯ | | | | |
-| OU | OU-3.2 | └ label=null と出し、値を含まない | | | | | | | | | ◯ | | | |
-| OU | OU-3.3 | └ 値を含まず、選択肢の数とラベルの型を出す | | | | | | | | | | ◯ | | |
-| OU | OU-3.4 | └ 種類とテーブルだけ（スキーマ・カラムの名前を出さない） | | | | | | | | | | | ◯ | |
-| OU | OU-3.5 | └ maxRows=201 を出す | | | | | | | | | | | | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[DefinitionPurpose]** | | | | | | | |
+| IN | IN-1.1 | └ VIEW・CREATE・UPDATE それぞれの readsReferences | ◯ | | | | | | |
+| IN | IN-1.2 | └ 作成のときだけ書けるカラムを VIEW・CREATE・UPDATE で判定 | | ◯ | | | | | |
+| IN | IN-1.3 | └ 更新のときだけ書けるカラムを UPDATE で判定 | | | ◯ | | | | |
+| IN | IN-2 | **[ReferenceTarget の作り方]** | | | | | | | |
+| IN | IN-2.1 | └ from に選択肢の定義が null | | | | ◯ | | | |
+| IN | IN-2.2 | └ from に固定の選択肢 | | | | | ◯ | | |
+| IN | IN-2.3 | └ from に REFERENCE | | | | | | ◯ | |
+| IN | IN-2.4 | └ コンストラクターに FIXED | | | | | | | ◯ |
+| OU | OU-1 | **[DefinitionPurpose]** | | | | | | | |
+| OU | OU-1.1 | └ 参照を読むのは CREATE・UPDATE だけ | ◯ | | | | | | |
+| OU | OU-1.2 | └ CREATE だけ書ける | | ◯ | | | | | |
+| OU | OU-1.3 | └ 書ける | | | ◯ | | | | |
+| OU | OU-2 | **[ReferenceTarget]** | | | | | | | |
+| OU | OU-2.1 | └ 空 | | | | ◯ | ◯ | | |
+| OU | OU-2.2 | └ 種類が REFERENCE で、LOOKUP の検索・一覧は空 | | | | | | ◯ | |
+| OU | OU-2.3 | └ IllegalArgumentException | | | | | | | ◯ |
 
 #### 2. 列とテストの対応表
 - C01〜C03: `ReferenceTypesTest#definitionPurpose`（assert のまとまりごと） [Unit]
 - C04〜C07: `ReferenceTypesTest#targetFromOptions`（assert ごと） [Unit]
-- C08〜C12: `ReferenceTypesTest#textFormsHideValues`（対象ごと） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: なし。C12 の 201 は下の「ReferenceField・PickerSearchField・ReferenceReadSpec」の表の C24（定数 OPTION_ROWS）と、「ReferencePolicy（読み取りの仕様）」の C04 にも出るが、確かめる対象（文字列の形・定数・組み立て）が違う。
+- 消した（3巡目 伏せ字）: C08〜C12（`ReferenceTypesTest#textFormsHideValues`。ReferenceOption・ReferenceField・ReferenceTarget・ReferenceReadSpec の文字列の形が値・ラベル・スキーマ・カラムの名前を出さない）。本体の型ごとの toString の上書きを外したため、メソッドごと消した（IN-3・OU-3 の行を外し、表の名前から「文字列の形」を外した）。C12 の `maxRows=201` は、下の「ReferenceField・PickerSearchField・ReferenceReadSpec」の表の C24（定数 OPTION_ROWS）と「ReferencePolicy（読み取りの仕様）」の C04 が値で確かめる。
+- 重複候補: なし。
 
 ---
 
 ### 参照の値の型（ReferenceField・PickerSearchField・ReferenceReadSpec の不変条件）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[ReferenceField の作り方]** | | | | | | | | | | | | | | | | | | | | | | | | |
-| IN | IN-1.1 | └ noPermission（LOOKUP） | ◯ | | | | | | | | | | | ◯ | ◯ | | | | | | | | | | | |
-| IN | IN-1.2 | └ noPermission（REFERENCE） | | | | | | | | | | | | ◯ | | | | | | | | | | | | |
-| IN | IN-1.3 | └ tooMany | | ◯ | | | | | | | | | | ◯ | | | | | | | | | | | | |
-| IN | IN-1.4 | └ lookup（ピッカーとラベルの型） | | | ◯ | | | | | | | ◯ | | | | | | | | | | | | | | |
-| IN | IN-1.5 | └ choices（0件） | | | | ◯ | | | | | ◯ | | ◯ | | | | | | | | | | | | | |
-| IN | IN-1.6 | └ choices（200件） | | | | | | | | | | | | | | | | ◯ | | | | | | | | |
-| IN | IN-1.7 | └ choices（201件） | | | | | | | | | | | | | | | | | ◯ | | | | | | | |
-| IN | IN-1.8 | └ コンストラクターで NO_PERMISSION に選択肢 | | | | | ◯ | | | | | | | | | | | | | | | | | | | |
-| IN | IN-1.9 | └ コンストラクターで NO_PERMISSION にピッカー | | | | | | ◯ | | | | | | | | | | | | | | | | | | |
-| IN | IN-1.10 | └ コンストラクターで LOOKUP の TOO_MANY | | | | | | | ◯ | | | | | | | | | | | | | | | | | |
-| IN | IN-1.11 | └ コンストラクターで REFERENCE の AVAILABLE にピッカー | | | | | | | | ◯ | | | | | | | | | | | | | | | | |
-| IN | IN-1.12 | └ コンストラクターで NO_PERMISSION にラベルの型 | | | | | | | | | | | | | | ◯ | | | | | | | | | | |
-| IN | IN-1.13 | └ コンストラクターで TOO_MANY にラベルの型 | | | | | | | | | | | | | | | ◯ | | | | | | | | | |
-| IN | IN-2 | **[ラベルの型]** | | | | | | | | | | | | | | | | | | | | | | | | |
-| IN | IN-2.1 | └ 型あり | | | | | | | | | ◯ | ◯ | | | | | | | | | | | | | | |
-| IN | IN-2.2 | └ 型が null | | | | | | | | | | | ◯ | | | | | | | | | | | | | |
-| IN | IN-3 | **[PickerSearchField]** | | | | | | | | | | | | | | | | | | | | | | | | |
-| IN | IN-3.1 | └ RANGE（整数） | | | | | | | | | | | | | | | | | | ◯ | | | | | | |
-| IN | IN-3.2 | └ CONTAINS（整数） | | | | | | | | | | | | | | | | | | | ◯ | | | | | |
-| IN | IN-3.3 | └ EQUALS（整数） | | | | | | | | | | | | | | | | | | | | ◯ | | | | |
-| IN | IN-4 | **[ReferenceReadSpec]** | | | | | | | | | | | | | | | | | | | | | | | | |
-| IN | IN-4.1 | └ 最大の行の数 0 | | | | | | | | | | | | | | | | | | | | | ◯ | | | |
-| IN | IN-4.2 | └ offset が負 | | | | | | | | | | | | | | | | | | | | | | ◯ | | |
-| IN | IN-4.3 | └ 値の長さの上限 0 | | | | | | | | | | | | | | | | | | | | | | | ◯ | |
-| IN | IN-4.4 | └ 定数 | | | | | | | | | | | | | | | | | | | | | | | | ◯ |
-| OU | OU-1 | **[ReferenceField]** | | | | | | | | | | | | | | | | | | | | | | | | |
-| OU | OU-1.1 | └ ピッカーが null | ◯ | | | | | | | | | | | | | | | | | | | | | | | |
-| OU | OU-1.2 | └ 選択肢が空 | | ◯ | | | | | | | | | | | | | | | | | | | | | | |
-| OU | OU-1.3 | └ AVAILABLE | | | ◯ | ◯ | | | | | | | | | | | | | | | | | | | | |
-| OU | OU-1.4 | └ 渡したラベルの型を持つ | | | | | | | | | ◯ | ◯ | | | | | | | | | | | | | | |
-| OU | OU-1.5 | └ ラベルの型が null | | | | | | | | | | | ◯ | ◯ | | | | | | | | | | | | |
-| OU | OU-1.6 | └ toString に labelValueType=null | | | | | | | | | | | | | ◯ | | | | | | | | | | | |
-| OU | OU-1.7 | └ 選択肢が 200 件 | | | | | | | | | | | | | | | | ◯ | | | | | | | | |
-| OU | OU-1.8 | └ IllegalArgumentException | | | | | ◯ | ◯ | ◯ | ◯ | | | | | | ◯ | ◯ | | ◯ | | | | | | | |
-| OU | OU-2 | **[PickerSearchField]** | | | | | | | | | | | | | | | | | | | | | | | | |
-| OU | OU-2.1 | └ IllegalArgumentException | | | | | | | | | | | | | | | | | | ◯ | ◯ | | | | | |
-| OU | OU-2.2 | └ 作れて演算子が EQUALS | | | | | | | | | | | | | | | | | | | | ◯ | | | | |
-| OU | OU-3 | **[ReferenceReadSpec]** | | | | | | | | | | | | | | | | | | | | | | | | |
-| OU | OU-3.1 | └ IllegalArgumentException | | | | | | | | | | | | | | | | | | | | | ◯ | ◯ | ◯ | |
-| OU | OU-3.2 | └ 値の長さの上限が書き込みの上限と同じ、選択肢の行の数が 201 | | | | | | | | | | | | | | | | | | | | | | | | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[ReferenceField の作り方]** | | | | | | | | | | | | | | | | | | | | | | | |
+| IN | IN-1.1 | └ noPermission（LOOKUP） | ◯ | | | | | | | | | | | ◯ | | | | | | | | | | | |
+| IN | IN-1.2 | └ noPermission（REFERENCE） | | | | | | | | | | | | ◯ | | | | | | | | | | | |
+| IN | IN-1.3 | └ tooMany | | ◯ | | | | | | | | | | ◯ | | | | | | | | | | | |
+| IN | IN-1.4 | └ lookup（ピッカーとラベルの型） | | | ◯ | | | | | | | ◯ | | | | | | | | | | | | | |
+| IN | IN-1.5 | └ choices（0件） | | | | ◯ | | | | | ◯ | | ◯ | | | | | | | | | | | | |
+| IN | IN-1.6 | └ choices（200件） | | | | | | | | | | | | | | | ◯ | | | | | | | | |
+| IN | IN-1.7 | └ choices（201件） | | | | | | | | | | | | | | | | ◯ | | | | | | | |
+| IN | IN-1.8 | └ コンストラクターで NO_PERMISSION に選択肢 | | | | | ◯ | | | | | | | | | | | | | | | | | | |
+| IN | IN-1.9 | └ コンストラクターで NO_PERMISSION にピッカー | | | | | | ◯ | | | | | | | | | | | | | | | | | |
+| IN | IN-1.10 | └ コンストラクターで LOOKUP の TOO_MANY | | | | | | | ◯ | | | | | | | | | | | | | | | | |
+| IN | IN-1.11 | └ コンストラクターで REFERENCE の AVAILABLE にピッカー | | | | | | | | ◯ | | | | | | | | | | | | | | | |
+| IN | IN-1.12 | └ コンストラクターで NO_PERMISSION にラベルの型 | | | | | | | | | | | | | ◯ | | | | | | | | | | |
+| IN | IN-1.13 | └ コンストラクターで TOO_MANY にラベルの型 | | | | | | | | | | | | | | ◯ | | | | | | | | | |
+| IN | IN-2 | **[ラベルの型]** | | | | | | | | | | | | | | | | | | | | | | | |
+| IN | IN-2.1 | └ 型あり | | | | | | | | | ◯ | ◯ | | | | | | | | | | | | | |
+| IN | IN-2.2 | └ 型が null | | | | | | | | | | | ◯ | | | | | | | | | | | | |
+| IN | IN-3 | **[PickerSearchField]** | | | | | | | | | | | | | | | | | | | | | | | |
+| IN | IN-3.1 | └ RANGE（整数） | | | | | | | | | | | | | | | | | ◯ | | | | | | |
+| IN | IN-3.2 | └ CONTAINS（整数） | | | | | | | | | | | | | | | | | | ◯ | | | | | |
+| IN | IN-3.3 | └ EQUALS（整数） | | | | | | | | | | | | | | | | | | | ◯ | | | | |
+| IN | IN-4 | **[ReferenceReadSpec]** | | | | | | | | | | | | | | | | | | | | | | | |
+| IN | IN-4.1 | └ 最大の行の数 0 | | | | | | | | | | | | | | | | | | | | ◯ | | | |
+| IN | IN-4.2 | └ offset が負 | | | | | | | | | | | | | | | | | | | | | ◯ | | |
+| IN | IN-4.3 | └ 値の長さの上限 0 | | | | | | | | | | | | | | | | | | | | | | ◯ | |
+| IN | IN-4.4 | └ 定数 | | | | | | | | | | | | | | | | | | | | | | | ◯ |
+| OU | OU-1 | **[ReferenceField]** | | | | | | | | | | | | | | | | | | | | | | | |
+| OU | OU-1.1 | └ ピッカーが null | ◯ | | | | | | | | | | | | | | | | | | | | | | |
+| OU | OU-1.2 | └ 選択肢が空 | | ◯ | | | | | | | | | | | | | | | | | | | | | |
+| OU | OU-1.3 | └ AVAILABLE | | | ◯ | ◯ | | | | | | | | | | | | | | | | | | | |
+| OU | OU-1.4 | └ 渡したラベルの型を持つ | | | | | | | | | ◯ | ◯ | | | | | | | | | | | | | |
+| OU | OU-1.5 | └ ラベルの型が null | | | | | | | | | | | ◯ | ◯ | | | | | | | | | | | |
+| OU | OU-1.7 | └ 選択肢が 200 件 | | | | | | | | | | | | | | | ◯ | | | | | | | | |
+| OU | OU-1.8 | └ IllegalArgumentException | | | | | ◯ | ◯ | ◯ | ◯ | | | | | ◯ | ◯ | | ◯ | | | | | | | |
+| OU | OU-2 | **[PickerSearchField]** | | | | | | | | | | | | | | | | | | | | | | | |
+| OU | OU-2.1 | └ IllegalArgumentException | | | | | | | | | | | | | | | | | ◯ | ◯ | | | | | |
+| OU | OU-2.2 | └ 作れて演算子が EQUALS | | | | | | | | | | | | | | | | | | | ◯ | | | | |
+| OU | OU-3 | **[ReferenceReadSpec]** | | | | | | | | | | | | | | | | | | | | | | | |
+| OU | OU-3.1 | └ IllegalArgumentException | | | | | | | | | | | | | | | | | | | | ◯ | ◯ | ◯ | |
+| OU | OU-3.2 | └ 値の長さの上限が書き込みの上限と同じ、選択肢の行の数が 201 | | | | | | | | | | | | | | | | | | | | | | | ◯ |
 
 #### 2. 列とテストの対応表
 - C01〜C08: `ReferenceTypesTest#fieldInvariants`（assert ごと） [Unit]
-- C09〜C15: `ReferenceTypesTest#labelValueTypeOnlyWhenAvailable`（assert ごと。C12 は noPermission の2種と tooMany をまとめた） [Unit]
+- C09〜C12・C14・C15: `ReferenceTypesTest#labelValueTypeOnlyWhenAvailable`（assert ごと。C12 は noPermission の2種と tooMany をまとめた） [Unit]
 - C16・C17: `ReferenceTypesTest#choicesBoundary`（200 件・201 件） [Unit]
 - C18〜C20: `ReferenceTypesTest#pickerSearchFieldOperators`（assert ごと） [Unit]
 - C21〜C24: `ReferenceTypesTest#readSpecRanges`（assert ごと） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 消した（3巡目 伏せ字）: C13（`#labelValueTypeOnlyWhenAvailable` の、noPermission（LOOKUP）の文字列に `labelValueType=null` が出ることの表明。もとの OU-1.6）。本体の型ごとの toString の上書きを外したため。ラベルの型が null であることは C12 が値で確かめる。
 - 重複候補: C04（choices 0 件が AVAILABLE）と C09・C11（choices 0 件のラベルの型）は同じ入力で別の OU。重なりは無い。
 - 重複候補: C19（CONTAINS は文字列だけ）は「ReferencePolicy（ピッカーとラベル）」の C01（小数の CONTAINS を外す）と同じ決まりを別の層の部品（値の型の不変条件と、組み立ての関数）で確かめる。どちらも Unit。組み立ての関数が不変条件に頼っているなら一方でよいが、テストのコードからは言い切れない。[要確認: usableSearchFields が PickerSearchField の不変条件に頼っているか]
 - PickerSearchField の EQUALS に整数を許す（C20）のは、`usableSearchFields` で小数の EQUALS を残すこと（「ReferencePolicy（ピッカーとラベル）」の C01）と整合する。
 
 ---
 
-### 保存前の参照の段の値の型（ReferenceCheckItem・PreviousReferenceValues・ReferenceStepOutcome・RequiredReferenceState・WriteValidation.Valid）
+### 保存前の参照の段の値の型（PreviousReferenceValues・ReferenceStepOutcome・RequiredReferenceState・WriteValidation.Valid）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[値]** | | | | | | | | | | |
-| IN | IN-1.1 | └ ReferenceCheckItem（伏せたい値とスキーマ） | ◯ | | | | | | | | | |
-| IN | IN-1.2 | └ PreviousReferenceValues（伏せたい値） | | ◯ | | ◯ | | | | | | |
-| IN | IN-1.3 | └ ReferenceStepOutcome.Invalid（誤り1件） | | | ◯ | | | | | | | |
-| IN | IN-1.4 | └ ReferenceStepOutcome.Invalid（誤り0件） | | | | | ◯ | | | | | |
-| IN | IN-1.5 | └ ReferenceStepOutcome.Rejected（0件） | | | | | | ◯ | | | | |
-| IN | IN-1.6 | └ ReferenceStepOutcome.RowMissing に行の欠けでない拒否 | | | | | | | ◯ | | | |
-| IN | IN-1.7 | └ RequiredReferenceState の必須の項目に null | | | | | | | | ◯ | | |
-| IN | IN-1.8 | └ WriteValidation.Valid（持ち越しの誤りなし） | | | | | | | | | ◯ | |
-| IN | IN-1.9 | └ WriteValidation.Valid（持ち越しの誤り1件） | | | | | | | | | | ◯ |
-| OU | OU-1 | **[toString]** | | | | | | | | | | |
-| OU | OU-1.1 | └ カラムの名前と由来だけ（値・スキーマを出さない） | ◯ | | | | | | | | | |
-| OU | OU-1.2 | └ カラムの名前の一覧だけ | | ◯ | | | | | | | | |
-| OU | OU-1.3 | └ 誤りの数だけ | | | ◯ | | | | | | | |
-| OU | OU-1.4 | └ 前の形のまま（held を出さない）、held は空 | | | | | | | | | ◯ | |
-| OU | OU-1.5 | └ held の数を足す | | | | | | | | | | ◯ |
-| OU | OU-2 | **[読み取り]** | | | | | | | | | | |
-| OU | OU-2.1 | └ あるカラムは present、無いカラムは empty | | | | ◯ | | | | | | |
-| OU | OU-3 | **[拒否]** | | | | | | | | | | |
-| OU | OU-3.1 | └ IllegalArgumentException | | | | | ◯ | ◯ | ◯ | | | |
-| OU | OU-3.2 | └ NullPointerException | | | | | | | | ◯ | | |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C04 | C05 | C06 | C07 | C08 | C09 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[値]** | | | | | | |
+| IN | IN-1.2 | └ PreviousReferenceValues（1カラムの前の値） | ◯ | | | | | |
+| IN | IN-1.4 | └ ReferenceStepOutcome.Invalid（誤り0件） | | ◯ | | | | |
+| IN | IN-1.5 | └ ReferenceStepOutcome.Rejected（0件） | | | ◯ | | | |
+| IN | IN-1.6 | └ ReferenceStepOutcome.RowMissing に行の欠けでない拒否 | | | | ◯ | | |
+| IN | IN-1.7 | └ RequiredReferenceState の必須の項目に null | | | | | ◯ | |
+| IN | IN-1.8 | └ WriteValidation.Valid（持ち越しの誤りなし） | | | | | | ◯ |
+| OU | OU-2 | **[読み取り]** | | | | | | |
+| OU | OU-2.1 | └ あるカラムは present、無いカラムは empty | ◯ | | | | | |
+| OU | OU-2.2 | └ held が空（持ち越しの誤りなし） | | | | | | ◯ |
+| OU | OU-3 | **[拒否]** | | | | | | |
+| OU | OU-3.1 | └ IllegalArgumentException | | ◯ | ◯ | ◯ | | |
+| OU | OU-3.2 | └ NullPointerException | | | | | ◯ | |
 
 #### 2. 列とテストの対応表
-- C01〜C04: `ReferenceWriteTypesTest#textFormsHideValues`（値ごと） [Unit]
+- C04: `ReferenceWriteTypesTest#previousValuesByColumn` [Unit]（3巡目 伏せ字で、もとの `#textFormsHideValues` の名前を変え、文字列の形の表明を消した）
 - C05〜C08: `ReferenceWriteTypesTest#outcomeInvariants`（assert ごと） [Unit]
-- C09・C10: `ReferenceWriteTypesTest#validTextForm` [Unit]
+- C09: `ReferenceWriteTypesTest#validWithoutHeldErrors` [Unit]（3巡目 伏せ字で、もとの `#validTextForm` の名前を変え、文字列の形の表明を消した）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 消した・直した（3巡目 伏せ字）: 本体の型ごとの toString の上書きを外したため、文字列の形の表明（もとの OU-1 の5行）を消した。`#textFormsHideValues` は `#previousValuesByColumn` に名前を変え、C01（ReferenceCheckItem の文字列がカラムの名前と由来だけ）・C02（PreviousReferenceValues の文字列がカラムの名前の一覧だけ）・C03（ReferenceStepOutcome.Invalid の文字列が誤りの数だけ）を外した（C04 の前の値の読み取りが残る。IN-1.2 の文を直した）。`#validTextForm` は `#validWithoutHeldErrors` に名前を変え、C10（持ち越しの誤りがある Valid の文字列に held の数を足す）を外した。C09 は文字列の形（前の形のまま）の確かめが無くなり、held が空であることだけが残るため、OU-2.2 に付け直した。ReferenceCheckItem はこの表で確かめなくなったため、表の名前から外した。
 - 重複候補: なし。
 
 ---
@@ -1415,9 +1381,8 @@
 | OU | OU-5.1 | └ 主キーは作成だけ書ける、password は書けるが並べ替えられず伏せる、バイナリ・OTHER・詳細に出さないものは書けない | | | | | | | | | | | | | ◯ | | | | |
 | OU | OU-5.2 | └ すべてのカラムが検証の材料を持ち、書けるものは規則を写し、書けないものは既定 | | | | | | | | | | | | | ◯ | | | | |
 | OU | OU-5.3 | └ FULL でないカラムは書けない | | | | | | | | | | | | | | | | ◯ | |
-| OU | OU-6 | **[識別子と文字列の形]** | | | | | | | | | | | | | | | | | |
+| OU | OU-6 | **[識別子と検索のカラム]** | | | | | | | | | | | | | | | | | |
 | OU | OU-6.1 | └ 種類ごとの名前の一覧（スキーマ・テーブル・カラム） | | | | | | | | | | | | | | ◯ | | | |
-| OU | OU-6.2 | └ toString に表示の名前・カラムの名前を出さない | | | | | | | | | | | | | | ◯ | | | |
 | OU | OU-6.3 | └ 検索のカラムが設定のあるものだけ | | | | | | | | | | | | | | ◯ | | | |
 
 #### 2. 列とテストの対応表
@@ -1429,114 +1394,101 @@
 - C08〜C10: `TableAccessPolicyTest#unusableKeyTypes`（バイナリ・等しさの無い OTHER・等しさのある OTHER） [Unit]
 - C11・C12: `TableAccessPolicyTest#rowLabelColumns` [Unit]
 - C13: `TableAccessPolicyTest#editableAndSortableFlags` [Unit] — 1つの表の評価の結果を多くの点から確かめるため1列にした
-- C14: `TableAccessPolicyTest#identifiersAndStringForm` [Unit]
+- C14: `TableAccessPolicyTest#identifiersAndStringForm` [Unit]（3巡目 伏せ字で、見え方と識別子の一覧の文字列に名前を出さないことの表明を消し、`@DisplayName` を「the view lists the known identifiers by kind and the search columns」に変えた。メソッドの名前は変えていない）
 - C15: `TableAccessPolicyPropertyTest#monotone` [Prop]
 - C16: `TableAccessPolicyPropertyTest#noneAndInputs` [Prop]
 - C17: `TableAccessPolicyPropertyTest#keysAndViews` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C01（NONE のカラムを含めない）・C02（テーブル NONE）と C16（性質）。C03・C05・C06・C07 の「許さない操作」と C17（性質）。性質ベースのテストは決まりで必要なため、具体例の側を「まとめる候補」とする。具体例は理由（VIEW・NO_PRIMARY_KEY・PRIMARY_KEY_HIDDEN）と許す操作の全体を言い切る点で、性質より強い。段4の理由: 性質ベースのテストは決まり（team.md の Testing Posture）で必要で、具体例は出力・理由を言い切る。どちらも他方に含まれず、性質と具体例の別の形のテストのため、共通の決まりのまとめ方（データだけが違う同じ形のテスト）に当たらない。
+- 消した（3巡目 伏せ字）: C14 の、見え方（TableAccessView）と識別子の一覧の文字列に表示の名前・カラムの名前を出さないことの表明（もとの OU-6.2）。本体の型ごとの toString の上書きを外したため。OU-6 の見出しを「識別子と文字列の形」から変えた。
 - 残した（まとめない）: C13 の OU-5.2（書けるカラムは規則を写し、書けないカラムは既定）は、「ColumnWriteRulesFactory（と ColumnValidation.from）」の C15・C16 と同じ写しを、評価の関数を通して確かめる。同じ層（Unit）で、まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 
 ---
 
-### 読み取りの値の型（BoundValue・RowKey・RowValues・RowRecord・SearchCondition・入力の型）
+### 読み取りの値の型（BoundValue・RowKey・RowValues・SearchCondition・入力の型）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[BoundValue]** | | | | | | | | | | | | | | |
-| IN | IN-1.1 | └ 文字列の値（伏せたい値） | ◯ | | | | | | | | | | | | | |
-| IN | IN-1.2 | └ NULL の値 | | ◯ | | | | | | | | | | | | |
-| IN | IN-1.3 | └ 型が BINARY | | | ◯ | | | | | | | | | | | |
-| IN | IN-1.4 | └ 型が null | | | | ◯ | | | | | | | | | | |
-| IN | IN-2 | **[行の値]** | | | | | | | | | | | | | | |
-| IN | IN-2.1 | └ RowKey（2カラム、作った後に元の Map を空にする） | | | | | ◯ | | | | | | | | | |
-| IN | IN-2.2 | └ RowValues（NULL・空文字・切ったカラム）と RowRecord（鍵あり・なし） | | | | | | ◯ | | | | | | | | |
-| IN | IN-3 | **[SearchCondition]** | | | | | | | | | | | | | | |
-| IN | IN-3.1 | └ equalTo（文字列） | | | | | | | ◯ | | | | | | | |
-| IN | IN-3.2 | └ range（上の端だけ） | | | | | | | | ◯ | | | | | | |
-| IN | IN-3.3 | └ contains に小数 | | | | | | | | | ◯ | | | | | |
-| IN | IN-3.4 | └ choice に空の一覧 | | | | | | | | | | ◯ | | | | |
-| IN | IN-3.5 | └ range の両端が null | | | | | | | | | | | ◯ | | | |
-| IN | IN-4 | **[入力の型]** | | | | | | | | | | | | | | |
-| IN | IN-4.1 | └ RawCondition | | | | | | | | | | | | ◯ | | |
-| IN | IN-4.2 | └ SearchInput | | | | | | | | | | | | | ◯ | |
-| IN | IN-4.3 | └ KeyInput（値あり・null） | | | | | | | | | | | | | | ◯ |
-| OU | OU-1 | **[toString]** | | | | | | | | | | | | | | |
-| OU | OU-1.1 | └ 値を `***` で伏せ、型を出す | ◯ | | | | | | | | | | | | | |
-| OU | OU-1.2 | └ value=null と出す | | ◯ | | | | | | | | | | | | |
-| OU | OU-1.3 | └ カラムの数だけ（名前・値を出さない） | | | | | ◯ | | | | | | | | | ◯ |
-| OU | OU-1.4 | └ カラムの数と切った数だけ、RowRecord は値・名前を出さず鍵なしを key=none | | | | | | ◯ | | | | | | | | |
-| OU | OU-1.5 | └ カラム・演算子・値の数だけ | | | | | | | ◯ | ◯ | | | | ◯ | | |
-| OU | OU-1.6 | └ 値を出さない | | | | | | | | | | | | | ◯ | |
-| OU | OU-2 | **[不変・読み取り]** | | | | | | | | | | | | | | |
-| OU | OU-2.1 | └ 鍵の順を保ち、元の Map を写し、変えられない | | | | | ◯ | | | | | | | | | |
-| OU | OU-2.2 | └ NULL と空文字を分けて保ち、切ったカラムの集合は変えられない | | | | | | ◯ | | | | | | | | |
-| OU | OU-2.3 | └ null の KeyInput の値は空 | | | | | | | | | | | | | | ◯ |
-| OU | OU-3 | **[拒否]** | | | | | | | | | | | | | | |
-| OU | OU-3.1 | └ IllegalArgumentException | | | ◯ | | | | | | ◯ | ◯ | ◯ | | | |
-| OU | OU-3.2 | └ NullPointerException | | | | ◯ | | | | | | | | | | |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C05 | C06 | C09 | C10 | C11 | C14 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[BoundValue]** | | | | | | | | |
+| IN | IN-1.3 | └ 型が BINARY | ◯ | | | | | | | |
+| IN | IN-1.4 | └ 型が null | | ◯ | | | | | | |
+| IN | IN-2 | **[行の値]** | | | | | | | | |
+| IN | IN-2.1 | └ RowKey（2カラム、作った後に元の Map を空にする） | | | ◯ | | | | | |
+| IN | IN-2.2 | └ RowValues（NULL・空文字・切ったカラム） | | | | ◯ | | | | |
+| IN | IN-3 | **[SearchCondition]** | | | | | | | | |
+| IN | IN-3.3 | └ contains に小数 | | | | | ◯ | | | |
+| IN | IN-3.4 | └ choice に空の一覧 | | | | | | ◯ | | |
+| IN | IN-3.5 | └ range の両端が null | | | | | | | ◯ | |
+| IN | IN-4 | **[入力の型]** | | | | | | | | |
+| IN | IN-4.3 | └ KeyInput（null） | | | | | | | | ◯ |
+| OU | OU-2 | **[不変・読み取り]** | | | | | | | | |
+| OU | OU-2.1 | └ 鍵の順を保ち、元の Map を写し、変えられない | | | ◯ | | | | | |
+| OU | OU-2.2 | └ NULL と空文字を分けて保ち、切ったカラムの集合は変えられない | | | | ◯ | | | | |
+| OU | OU-2.3 | └ null の KeyInput の値は空 | | | | | | | | ◯ |
+| OU | OU-3 | **[拒否]** | | | | | | | | |
+| OU | OU-3.1 | └ IllegalArgumentException | ◯ | | | | ◯ | ◯ | ◯ | |
+| OU | OU-3.2 | └ NullPointerException | | ◯ | | | | | | |
 
 #### 2. 列とテストの対応表
-- C01〜C04: `ValueTypesTest#boundValue`（assert ごと） [Unit]
-- C05: `ValueTypesTest#rowKey` [Unit]
-- C06: `ValueTypesTest#rowValues` [Unit] — 同じ RowValues から作った RowRecord の確かめも含めて1列にした
-- C07〜C11: `ValueTypesTest#searchCondition`（assert ごと） [Unit]
-- C12〜C14: `ValueTypesTest#rawInputs`（型ごと） [Unit]
+- C03・C04: `ValueTypesTest#boundValue`（assert ごと） [Unit]（3巡目 伏せ字で、`@DisplayName` を「a bound value rejects the binary type and a missing type」に変えた）
+- C05: `ValueTypesTest#rowKey` [Unit]（3巡目 伏せ字で、`@DisplayName` を「a row key keeps the key order and cannot be changed」に変えた）
+- C06: `ValueTypesTest#rowValues` [Unit]（3巡目 伏せ字で、`@DisplayName` を「row values keep null apart from an empty string and the truncated columns cannot be changed」に変えた）
+- C09〜C11: `ValueTypesTest#searchCondition`（assert ごと） [Unit]（3巡目 伏せ字で、`@DisplayName` を「the shape of a search condition must match the operator」に変えた）
+- C14: `ValueTypesTest#rawInputs` [Unit]（3巡目 伏せ字で、`@DisplayName` を「a key input without values has an empty map」に変えた。メソッドの名前は変えていない）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: なし。C01 と「書き込みの値の型」の表の C05（TypedValue の伏せ字）は、TypedValue が BoundValue を持つため伏せ字が重なるが、TypedValue は自分の toString の形（カラムの名前）を確かめており、別の組。
+- 消した（3巡目 伏せ字）: 本体の型ごとの toString の上書きを外したため、文字列の形の表明（もとの OU-1 の6行）を消した。表明だけでできていた列を外した: C01・C02（BoundValue の値の伏せ字と value=null）、C07・C08（SearchCondition の equalTo・range の文字列がカラム・演算子・値の数だけ）、C12・C13（RawCondition・SearchInput の文字列）。C05（RowKey）・C06（RowValues と RowRecord）・C14（KeyInput）は文字列の形の表明を消し、不変と読み取りの確かめ（OU-2）が残る。C06 は RowRecord の確かめが無くなったため IN-2.2 の文を直し、表の名前から RowRecord を外した。C14 は値ありの KeyInput の確かめが無くなったため IN-4.3 の文を直した。値がログに出ないことは、宣言の型で一律に伏せる追跡の部品（common.md の「MaskingTraceInterceptor」）と `ApplicationSecretLeakIT.BusinessData#reads`（architecture.md の「アプリ全体の漏えいの防止」）が受け持つ。
+- 重複候補: なし（もとは C01 と「書き込みの値の型」の表の C05（TypedValue の伏せ字）の重なりを挙げていたが、3巡目 伏せ字で両方を消した）。
 
 ---
 
 ### 読み取りの値の型（DefinitionId・PageRequest・RowQueryFailure・SearchRule・ColumnKind・ValueType）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[DefinitionId.changedFrom の要求の識別子]** | | | | | | | | | | | | | | | | | |
-| IN | IN-1.1 | └ null | ◯ | | | | | | | | | | | | | | | | |
-| IN | IN-1.2 | └ 同じハッシュ・同じ版 | | ◯ | | | | | | | | | | | | | | | |
-| IN | IN-1.3 | └ 同じハッシュ・違う版 | | | ◯ | | | | | | | | | | | | | | |
-| IN | IN-1.4 | └ 違うハッシュ・同じ版 | | | | ◯ | | | | | | | | | | | | | |
-| IN | IN-1.5 | └ 形の正しくないハッシュ | | | | | ◯ | | | | | | | | | | | | |
-| IN | IN-1.6 | └ ハッシュも版も null | | | | | | ◯ | | | | | | | | | | | |
-| IN | IN-2 | **[識別子の作り方]** | | | | | | | | | | | | | | | | | |
-| IN | IN-2.1 | └ RequestedDefinitionId の toString | | | | | | | ◯ | | | | | | | | | | |
-| IN | IN-2.2 | └ DefinitionId に形の正しくないハッシュ・大文字のハッシュ | | | | | | | | ◯ | | | | | | | | | |
-| IN | IN-3 | **[PageRequest]** | | | | | | | | | | | | | | | | | |
-| IN | IN-3.1 | └ 最大の page・size 100 | | | | | | | | | ◯ | | | | | | | | |
-| IN | IN-3.2 | └ 並べ替えあり | | | | | | | | | | ◯ | | | | | | | |
-| IN | IN-3.3 | └ page 0 | | | | | | | | | | | ◯ | | | | | | |
-| IN | IN-3.4 | └ 最大の page+1 | | | | | | | | | | | | ◯ | | | | | |
-| IN | IN-3.5 | └ 許さない size（10） | | | | | | | | | | | | | ◯ | | | | |
-| IN | IN-4 | **[そのほかの型]** | | | | | | | | | | | | | | | | | |
-| IN | IN-4.1 | └ RowQueryFailure・SqlDiagnosis の項目 | | | | | | | | | | | | | | ◯ | | | |
-| IN | IN-4.2 | └ SearchRule（EQUALS に選択肢、CHOICE に空の選択肢） | | | | | | | | | | | | | | | ◯ | | |
-| IN | IN-4.3 | └ ColumnKind の型が null | | | | | | | | | | | | | | | | ◯ | |
-| IN | IN-4.4 | └ ValueType の TIME_TZ・OTHER | | | | | | | | | | | | | | | | | ◯ |
-| OU | OU-1 | **[changedFrom]** | | | | | | | | | | | | | | | | | |
-| OU | OU-1.1 | └ false（変わっていない） | ◯ | ◯ | | | | | | | | | | | | | | | |
-| OU | OU-1.2 | └ true（変わった） | | | ◯ | ◯ | ◯ | ◯ | | | | | | | | | | | |
-| OU | OU-2 | **[識別子]** | | | | | | | | | | | | | | | | | |
-| OU | OU-2.1 | └ toString にハッシュを出さない | | | | | | | ◯ | | | | | | | | | | |
-| OU | OU-3 | **[PageRequest]** | | | | | | | | | | | | | | | | | |
-| OU | OU-3.1 | └ offset があふれずに計算される | | | | | | | | | ◯ | | | | | | | | |
-| OU | OU-3.2 | └ 並べ替えを持つ | | | | | | | | | | ◯ | | | | | | | |
-| OU | OU-4 | **[そのほか]** | | | | | | | | | | | | | | | | | |
-| OU | OU-4.1 | └ 失敗の値はメッセージの項目を持たない（項目の名前が決まった3つ） | | | | | | | | | | | | | | ◯ | | | |
-| OU | OU-4.2 | └ TIME_TZ は範囲で比べられ、OTHER は比べられない | | | | | | | | | | | | | | | | | ◯ |
-| OU | OU-5 | **[拒否]** | | | | | | | | | | | | | | | | | |
-| OU | OU-5.1 | └ IllegalArgumentException | | | | | | | | ◯ | | | ◯ | ◯ | ◯ | | ◯ | | |
-| OU | OU-5.2 | └ NullPointerException | | | | | | | | | | | | | | | | ◯ | |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[DefinitionId.changedFrom の要求の識別子]** | | | | | | | | | | | | | | | | |
+| IN | IN-1.1 | └ null | ◯ | | | | | | | | | | | | | | | |
+| IN | IN-1.2 | └ 同じハッシュ・同じ版 | | ◯ | | | | | | | | | | | | | | |
+| IN | IN-1.3 | └ 同じハッシュ・違う版 | | | ◯ | | | | | | | | | | | | | |
+| IN | IN-1.4 | └ 違うハッシュ・同じ版 | | | | ◯ | | | | | | | | | | | | |
+| IN | IN-1.5 | └ 形の正しくないハッシュ | | | | | ◯ | | | | | | | | | | | |
+| IN | IN-1.6 | └ ハッシュも版も null | | | | | | ◯ | | | | | | | | | | |
+| IN | IN-2 | **[識別子の作り方]** | | | | | | | | | | | | | | | | |
+| IN | IN-2.2 | └ DefinitionId に形の正しくないハッシュ・大文字のハッシュ | | | | | | | ◯ | | | | | | | | | |
+| IN | IN-3 | **[PageRequest]** | | | | | | | | | | | | | | | | |
+| IN | IN-3.1 | └ 最大の page・size 100 | | | | | | | | ◯ | | | | | | | | |
+| IN | IN-3.2 | └ 並べ替えあり | | | | | | | | | ◯ | | | | | | | |
+| IN | IN-3.3 | └ page 0 | | | | | | | | | | ◯ | | | | | | |
+| IN | IN-3.4 | └ 最大の page+1 | | | | | | | | | | | ◯ | | | | | |
+| IN | IN-3.5 | └ 許さない size（10） | | | | | | | | | | | | ◯ | | | | |
+| IN | IN-4 | **[そのほかの型]** | | | | | | | | | | | | | | | | |
+| IN | IN-4.1 | └ RowQueryFailure・SqlDiagnosis の項目 | | | | | | | | | | | | | ◯ | | | |
+| IN | IN-4.2 | └ SearchRule（EQUALS に選択肢、CHOICE に空の選択肢） | | | | | | | | | | | | | | ◯ | | |
+| IN | IN-4.3 | └ ColumnKind の型が null | | | | | | | | | | | | | | | ◯ | |
+| IN | IN-4.4 | └ ValueType の TIME_TZ・OTHER | | | | | | | | | | | | | | | | ◯ |
+| OU | OU-1 | **[changedFrom]** | | | | | | | | | | | | | | | | |
+| OU | OU-1.1 | └ false（変わっていない） | ◯ | ◯ | | | | | | | | | | | | | | |
+| OU | OU-1.2 | └ true（変わった） | | | ◯ | ◯ | ◯ | ◯ | | | | | | | | | | |
+| OU | OU-3 | **[PageRequest]** | | | | | | | | | | | | | | | | |
+| OU | OU-3.1 | └ offset があふれずに計算される | | | | | | | | ◯ | | | | | | | | |
+| OU | OU-3.2 | └ 並べ替えを持つ | | | | | | | | | ◯ | | | | | | | |
+| OU | OU-4 | **[そのほか]** | | | | | | | | | | | | | | | | |
+| OU | OU-4.1 | └ 失敗の値はメッセージの項目を持たない（項目の名前が決まった3つ） | | | | | | | | | | | | | ◯ | | | |
+| OU | OU-4.2 | └ TIME_TZ は範囲で比べられ、OTHER は比べられない | | | | | | | | | | | | | | | | ◯ |
+| OU | OU-5 | **[拒否]** | | | | | | | | | | | | | | | | |
+| OU | OU-5.1 | └ IllegalArgumentException | | | | | | | ◯ | | | ◯ | ◯ | ◯ | | ◯ | | |
+| OU | OU-5.2 | └ NullPointerException | | | | | | | | | | | | | | | ◯ | |
 
 #### 2. 列とテストの対応表
-- C01〜C08: `ValueTypesTest#definitionId`（assert ごと。C08 は2つの拒否をまとめた） [Unit]
+- C01〜C06・C08: `ValueTypesTest#definitionId`（assert ごと。C08 は2つの拒否をまとめた） [Unit]
 - C09〜C13: `ValueTypesTest#pageRequest`（assert ごと） [Unit]
 - C14〜C17: `ValueTypesTest#failureAndRules`（型ごと。C15 は SearchRule の2つの拒否をまとめた） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 消した（3巡目 伏せ字）: C07（`#definitionId` の、RequestedDefinitionId の文字列にハッシュを出さないことの表明。もとの IN-2.1・OU-2.1）。本体の型ごとの toString の上書きを外したため。
 - 重複候補: なし。PageRequest の範囲の拒否（C11〜C13）は、`SearchRequestValidator.validateSearch` の page・size の列（C12・C13・C16）と同じ境界を別の部品で確かめる。検証の関数が誤りの項目として返すのに対し、こちらは不変条件で例外にする守りで、層の役割が違うため残す。
 
 ---
@@ -1544,59 +1496,49 @@
 ### 書き込みの値の型（WriteValues・WriteRequest・TypedValue・BusinessDataChangedEvent・WriteOrigin・RowWriteFailure・ForeignKeyRef・WriteValidation・WriteOperation）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C19 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[要求と値]** | | | | | | | | | | | | | | | | | | |
-| IN | IN-1.1 | └ WriteValues（伏せたい値） | ◯ | | | | | | | | | | | | | | | | | |
-| IN | IN-1.2 | └ UPDATE の WriteRequest（鍵と値に伏せたい値） | | ◯ | | | | | | | | | | | | | | | | |
-| IN | IN-1.3 | └ CREATE の WriteRequest で鍵と値が null | | | ◯ | | | | | | | | | | | | | | | |
-| IN | IN-1.4 | └ WriteValues を作った後に元の Map を変える | | | | ◯ | | | | | | | | | | | | | | |
-| IN | IN-2 | **[TypedValue]** | | | | | | | | | | | | | | | | | | |
-| IN | IN-2.1 | └ 文字列の値 | | | | | ◯ | | | | | | | | | | | | | |
-| IN | IN-2.2 | └ NULL の値 | | | | | | ◯ | | | | | | | | | | | | |
-| IN | IN-2.3 | └ 型が OTHER | | | | | | | ◯ | | | | | | | | | | | |
-| IN | IN-3 | **[変更の出来事]** | | | | | | | | | | | | | | | | | | |
-| IN | IN-3.1 | └ of で理由なし（DELETE、鍵の detail あり） | | | | | | | | ◯ | | | | | | | | | | |
-| IN | IN-3.2 | └ of で理由が時間切れ | | | | | | | | | ◯ | | | | | | | | | |
-| IN | IN-3.3 | └ コンストラクターで SUCCESS と理由 | | | | | | | | | | ◯ | | | | | | | | |
-| IN | IN-3.4 | └ コンストラクターで UNKNOWN と時間切れでない理由 | | | | | | | | | | | ◯ | | | | | | | |
-| IN | IN-4 | **[WriteOrigin]** | | | | | | | | | | | | | | | | | | |
-| IN | IN-4.1 | └ 600 文字の User-Agent | | | | | | | | | | | | ◯ | | | | | | |
-| IN | IN-4.2 | └ 送り元のアドレスが null | | | | | | | | | | | | | ◯ | | | | | |
-| IN | IN-5 | **[そのほか]** | | | | | | | | | | | | | | | | | | |
-| IN | IN-5.1 | └ RowWriteFailure（DUPLICATE） | | | | | | | | | | | | | | ◯ | | | | |
-| IN | IN-5.2 | └ ForeignKeyRef（1カラム） | | | | | | | | | | | | | | | ◯ | | | |
-| IN | IN-5.3 | └ ForeignKeyRef のカラムの数が参照先と合わない | | | | | | | | | | | | | | | | ◯ | | |
-| IN | IN-5.4 | └ WriteValidation.Invalid に空の誤り | | | | | | | | | | | | | | | | | ◯ | |
-| IN | IN-5.6 | └ WriteOperation.UPDATE | | | | | | | | | | | | | | | | | | ◯ |
-| OU | OU-1 | **[toString]** | | | | | | | | | | | | | | | | | | |
-| OU | OU-1.1 | └ カラムの数だけ | ◯ | | | | | | | | | | | | | | ◯ | | | |
-| OU | OU-1.2 | └ 操作と鍵・値のカラムの数だけ（値を出さない） | | ◯ | | | | | | | | | | | | | | | | |
-| OU | OU-1.3 | └ カラムの名前と型だけ（値を `***`） | | | | | ◯ | | | | | | | | | | | | | |
-| OU | OU-1.4 | └ value=null | | | | | | ◯ | | | | | | | | | | | | |
-| OU | OU-1.5 | └ 値を出さず、鍵のカラムの数を出す | | | | | | | | ◯ | | | | | | | | | | |
-| OU | OU-2 | **[値]** | | | | | | | | | | | | | | | | | | |
-| OU | OU-2.1 | └ 鍵が空 | | | ◯ | | | | | | | | | | | | | | | |
-| OU | OU-2.2 | └ 元の Map を写し、変えられない（NULL を保つ） | | | | ◯ | | | | | | | | | | | | | | |
-| OU | OU-2.3 | └ 結果が SUCCESS、detail は値を持つ | | | | | | | | ◯ | | | | | | | | | | |
-| OU | OU-2.4 | └ 結果が UNKNOWN | | | | | | | | | ◯ | | | | | | | | | |
-| OU | OU-2.5 | └ User-Agent を 512 文字に切る | | | | | | | | | | | | ◯ | | | | | | |
-| OU | OU-2.6 | └ 理由を保つ | | | | | | | | | | | | | | ◯ | | | | |
-| OU | OU-2.7 | └ 許す操作の UPDATE に対応する | | | | | | | | | | | | | | | | | | ◯ |
-| OU | OU-3 | **[拒否]** | | | | | | | | | | | | | | | | | | |
-| OU | OU-3.1 | └ IllegalArgumentException | | | | | | | ◯ | | | ◯ | ◯ | | | | | ◯ | ◯ | |
-| OU | OU-3.2 | └ NullPointerException | | | | | | | | | | | | | ◯ | | | | | |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C16 | C17 | C19 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[要求と値]** | | | | | | | | | | | | | |
+| IN | IN-1.3 | └ CREATE の WriteRequest で鍵と値が null | ◯ | | | | | | | | | | | | |
+| IN | IN-1.4 | └ WriteValues を作った後に元の Map を変える | | ◯ | | | | | | | | | | | |
+| IN | IN-2 | **[TypedValue]** | | | | | | | | | | | | | |
+| IN | IN-2.3 | └ 型が OTHER | | | ◯ | | | | | | | | | | |
+| IN | IN-3 | **[変更の出来事]** | | | | | | | | | | | | | |
+| IN | IN-3.1 | └ of で理由なし（DELETE、鍵の detail あり） | | | | ◯ | | | | | | | | | |
+| IN | IN-3.2 | └ of で理由が時間切れ | | | | | ◯ | | | | | | | | |
+| IN | IN-3.3 | └ コンストラクターで SUCCESS と理由 | | | | | | ◯ | | | | | | | |
+| IN | IN-3.4 | └ コンストラクターで UNKNOWN と時間切れでない理由 | | | | | | | ◯ | | | | | | |
+| IN | IN-4 | **[WriteOrigin]** | | | | | | | | | | | | | |
+| IN | IN-4.1 | └ 600 文字の User-Agent | | | | | | | | ◯ | | | | | |
+| IN | IN-4.2 | └ 送り元のアドレスが null | | | | | | | | | ◯ | | | | |
+| IN | IN-5 | **[そのほか]** | | | | | | | | | | | | | |
+| IN | IN-5.1 | └ RowWriteFailure（DUPLICATE） | | | | | | | | | | ◯ | | | |
+| IN | IN-5.3 | └ ForeignKeyRef のカラムの数が参照先と合わない | | | | | | | | | | | ◯ | | |
+| IN | IN-5.4 | └ WriteValidation.Invalid に空の誤り | | | | | | | | | | | | ◯ | |
+| IN | IN-5.6 | └ WriteOperation.UPDATE | | | | | | | | | | | | | ◯ |
+| OU | OU-2 | **[値]** | | | | | | | | | | | | | |
+| OU | OU-2.1 | └ 鍵が空 | ◯ | | | | | | | | | | | | |
+| OU | OU-2.2 | └ 元の Map を写し、変えられない（NULL を保つ） | | ◯ | | | | | | | | | | | |
+| OU | OU-2.3 | └ 結果が SUCCESS、detail は値を持つ | | | | ◯ | | | | | | | | | |
+| OU | OU-2.4 | └ 結果が UNKNOWN | | | | | ◯ | | | | | | | | |
+| OU | OU-2.5 | └ User-Agent を 512 文字に切る | | | | | | | | ◯ | | | | | |
+| OU | OU-2.6 | └ 理由を保つ | | | | | | | | | | ◯ | | | |
+| OU | OU-2.7 | └ 許す操作の UPDATE に対応する | | | | | | | | | | | | | ◯ |
+| OU | OU-3 | **[拒否]** | | | | | | | | | | | | | |
+| OU | OU-3.1 | └ IllegalArgumentException | | | ◯ | | | ◯ | ◯ | | | | ◯ | ◯ | |
+| OU | OU-3.2 | └ NullPointerException | | | | | | | | | ◯ | | | | |
 
 #### 2. 列とテストの対応表
-- C01〜C03: `WriteValueTypesTest#requestHidesValues`（assert のまとまりごと） [Unit]
+- C03: `WriteValueTypesTest#requestWithoutKey` [Unit]（3巡目 伏せ字で、もとの `#requestHidesValues` の名前を変え、文字列の形の表明を消した）
 - C04: `WriteValueTypesTest#valuesAreImmutable` [Unit]
-- C05〜C07: `WriteValueTypesTest#typedValue`（assert ごと） [Unit]
-- C08〜C11: `WriteValueTypesTest#changeEvent`（assert ごと） [Unit]
+- C07: `WriteValueTypesTest#typedValue` [Unit]（3巡目 伏せ字で、`@DisplayName` を「a typed value rejects OTHER」に変えた）
+- C08〜C11: `WriteValueTypesTest#changeEvent`（assert ごと） [Unit]（3巡目 伏せ字で、`@DisplayName` を「the change event keeps the key detail and checks that the result matches the reason」に変えた）
 - C12・C13: `WriteValueTypesTest#origin` [Unit]
-- C14〜C17・C19: `WriteValueTypesTest#failuresAndForeignKeys`（assert ごと） [Unit]
+- C14・C16・C17・C19: `WriteValueTypesTest#failuresAndForeignKeys`（assert ごと） [Unit]（3巡目 伏せ字で、`@DisplayName` を「a failure keeps its reason and foreign keys and validations check their arguments」に変えた）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した: C18（`Valid[values=0, key=null]`。残す側は「保存前の参照の段の値の型」の表の C09、`ReferenceWriteTypesTest#validTextForm`）。同じ入力・同じ期待の文字列。
+- 消した（3巡目 伏せ字）: 本体の型ごとの toString の上書きを外したため、文字列の形の表明（もとの OU-1 の5行）を消した。表明だけでできていた列を外した: C01・C02（WriteValues・WriteRequest の文字列がカラムの数だけ）、C05・C06（TypedValue の値の伏せ字と value=null）、C15（ForeignKeyRef の文字列がカラムの数だけ）。C08 は、出来事の文字列に鍵の値を出さないことの表明を消した（detail が値を持つこと（OU-2.3）が残る）。値がログに出ないことは、宣言の型で一律に伏せる追跡の部品（common.md の「MaskingTraceInterceptor」）と `ApplicationSecretLeakIT.BusinessData#writes`（architecture.md の「アプリ全体の漏えいの防止」）が受け持つ。
+- 消した: C18（`Valid[values=0, key=null]`。残す側は「保存前の参照の段の値の型」の表の C09、`ReferenceWriteTypesTest#validTextForm`）。同じ入力・同じ期待の文字列。3巡目 伏せ字で、残す側の C09 も文字列の形の表明を消した（`#validWithoutHeldErrors` に名前を変えた）。
 - 残した（まとめない）: C09（時間切れの理由なら UNKNOWN）は「BusinessDataAuditReason」の表の C04（failureOf）と同じ写しを、出来事の作り方を通して確かめる。監査の決まりに当たるため「まとめる候補」。段4の理由: 監査の決まりに当たるテストで、出来事の作り方（入口）が違う。中身を全部残す。
 
 ---

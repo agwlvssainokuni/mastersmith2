@@ -33,7 +33,7 @@ import java.util.TreeMap;
  * 利用者のロールを決める読み取りの結果（直接の割り当て・所属グループへの割り当て・作業ロールの保存。BR6.5・BR7.1・BR7.2、計画の D-15）。
  *
  * <p>有効な作業ロールは {@link WorkRoleChooser} だけで決める（解決の口と作業ロールの API が同じ決め方を使う。契約 C5 の「有効な作業ロールを
- * 決める唯一の持ち主」）。文字列にしたときは数だけを出す（計画の D-5）。
+ * 決める唯一の持ち主」）。
  *
  * @param direct 直接の割り当てのロール（ロールの ID の順）
  * @param viaGroups 所属グループへの割り当てのロール（ロールの ID・グループの ID の順）
@@ -87,12 +87,5 @@ public record UserRoles(List<AssignedRoleRow> direct, List<GroupAssignedRoleRow>
         }
         long id = chosen.getAsLong();
         return roles.stream().filter(role -> role.roleId() == id).findFirst();
-    }
-
-    /** 数だけを出す（ロールの名前を出さない）。 */
-    @Override
-    public String toString() {
-        return "UserRoles[direct=" + direct.size() + ", viaGroups=" + viaGroups.size() + ", stored="
-                + (stored.isPresent() ? stored.getAsLong() : null) + "]";
     }
 }

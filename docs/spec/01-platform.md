@@ -504,8 +504,10 @@ AC:
 | `org.hibernate.orm.jdbc.error` | 一意の制約の違反の文に重なった値（メールアドレス・名前）が入るため |
 | `org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/].[dispatcherServlet]` | フィルターの中の想定外の例外が、`traceId` を持たない行と `/error` の行の2行の ERROR になるため（`/error` の側の1行だけを残す） |
 | `org.springframework.jdbc.core.StatementCreatorUtils` | 文の引数の値（ロールの ID・権限の値など）を TRACE に出すため |
+| `org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor`・`org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor`・`org.springframework.web.method.HandlerMethod` | 要求と応答の本文・コントローラーの引数を、文字列にして DEBUG・TRACE に出すため（本文の型は値を伏せない。PLT-064） |
 
 - 既定のレベルは `root` が INFO です。
+- 依存のライブラリのロガー（Hibernate・Tomcat・Hikari・Spring のトランザクションと Security・`DispatcherServlet` など）は、DEBUG・TRACE にすると SQL に渡す値・要求の全文・接続先などを出しえます。これらは止めず、配備した環境では `root` を INFO 以上にして、これらのロガーを DEBUG 以下にしません。
 - 何をログに出してはいけないか（パスワード・トークン・メールアドレスなど）の共通の決まりは 02-errors-security.md の担当です。
 
 AC:
@@ -553,7 +555,7 @@ AC:
 
 - `web`・`service`・`domain`・`repository` の層の部品のメソッドの入る・出る・例外を、そのクラスの名前のロガーが **TRACE のときだけ**文字列で出します（既定の INFO では出ない）。文言は PLT-021 の `MASTERSMITH_TRACE_*` で変えられます。
 - 対象の外: フィルター、設定クラス、設定値の record、起動クラス、追跡の仕組み自身。
-- 引数と戻り値は文字列にされるため、個人に関する値・秘密を持つ型は、文字列にすると値を伏せる形にします（02-errors-security.md）。
+- 引数と戻り値は、宣言の型で一律に伏せて出します。そのまま出すのはプリミティブ・その包む型・列挙・`null` だけで、ほかの型（文字列・record・コレクション・`Object` など）は `toString` を呼ばずに `型の単純名[***]` にします（`Object` と宣言した所は、中身が数でも伏せます）。そのため、個人に関する値・秘密を持つ型の `toString` を伏せる形にする必要はありません（02-errors-security.md の SEC-017）。
 - 行の排他の失敗（待ちの上限切れ・行き詰まり）の例外は、文言を例外のクラスの名前だけにし、スタックトレースを出しません（例外の文に行の全部の列の値が入りうるため）。
 - 現行の作りは Spring の `CustomizableTraceInterceptor` です（参考）。
 

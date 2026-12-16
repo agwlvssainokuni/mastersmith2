@@ -42,9 +42,9 @@
 
 ## 重複候補の要約
 
-- 表は 22 枚、列は 408 本（段3で 5 本を外し、1 本を足した。もとは 412 本）。変換メモの「重複候補」の記載は約 48 件で、そのうち同じ層で同じ組として「消す候補」にしたものは 5 組（ほかに、引数に依らない assert の繰り返し1件と、ベンダーのコードの扱いが [要確認] の1組）。段3で 6 件を消し、[要確認] の1組を残した。残りは「まとめる候補」で、多くは `RowSqlExecutor`・`ColumnValueCodec`・`RowWriteSqlBuilder` が、`RowDialect`・`TemporalCells`・`RowSqlFailureClassifier` の判定を通す配線の確かめと、下の部品のテストとの重なり。
+- 表は 22 枚、列は 406 本（3巡目 伏せ字で、本体の型ごとの toString の上書きを外したため、CellValue の表から文字列の形の2本を外し、readCell の C13・書き込みの C01 の文字列の形の表明を消した。前は 408 本。段3で 5 本を外し、1 本を足した。もとは 412 本）。変換メモの「重複候補」の記載は約 48 件で、そのうち同じ層で同じ組として「消す候補」にしたものは 5 組（ほかに、引数に依らない assert の繰り返し1件と、ベンダーのコードの扱いが [要確認] の1組）。段3で 6 件を消し、[要確認] の1組を残した。残りは「まとめる候補」で、多くは `RowSqlExecutor`・`ColumnValueCodec`・`RowWriteSqlBuilder` が、`RowDialect`・`TemporalCells`・`RowSqlFailureClassifier` の判定を通す配線の確かめと、下の部品のテストとの重なり。
 - 「消す候補」の扱い（段3）:
-  1. 消した: `ColumnValueCodecTest#truncation` の CellValue.Text の toString（残す側は `CellValueTest#textHidesText`）
+  1. 消した: `ColumnValueCodecTest#truncation` の CellValue.Text の toString（残す側は `CellValueTest#textHidesText`。3巡目 伏せ字で残す側も消した）
   2. 消した: `ColumnValueCodecTest#mysqlRawAndUnreadable` の MySQL の DECIMAL の数の形の例外（残す側は `#uncheckedFailuresAreResults`）
   3. 消した: `ColumnValueCodecTest#readNumbers` の `int` で `4294967295`（残す側は `#unsignedFreeNamesKeepTheFormerRange` の `int` の行）
   4. 消した: `RowDialectTest#comparisonValue` の最後の comparisonTarget（残す側は `#comparisonTarget`）
@@ -59,25 +59,19 @@
 ### CellValue
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| IN | IN-1 | **[セルの値]** |  |  |  |
-| IN | IN-1.1 | └ Raw（DB が送った文字） | ◯ |  |  |
-| IN | IN-1.2 | └ Text（整形した文字） |  | ◯ |  |
-| IN | IN-1.3 | └ Unreadable（例外のクラスの名前） |  |  | ◯ |
-| OU | OU-1 | **[toString]** |  |  |  |
-| OU | OU-1.1 | └ 文字を出さず `***` で伏せる | ◯ |  |  |
-| OU | OU-1.2 | └ 文字を出さない |  | ◯ |  |
-| OU | OU-1.3 | └ 例外のクラスの名前を出す |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 |
+| :--- | :--- | :--- | :---: |
+| IN | IN-1 | **[セルの値]** |  |
+| IN | IN-1.3 | └ Unreadable（例外のクラスの名前） | ◯ |
+| OU | OU-1 | **[toString]** |  |
+| OU | OU-1.3 | └ 例外のクラスの名前を出す | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `CellValueTest#rawHidesText` [Unit]
-- C02: `CellValueTest#textHidesText` [Unit]
 - C03: `CellValueTest#unreadableHoldsClassNameOnly` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 消した（3巡目 伏せ字）: C01（`CellValueTest#rawHidesText`。Raw の文字列の形が文字を出さず `***` で伏せる）・C02（`#textHidesText`。Text の文字列の形が文字を出さない）。本体の型ごとの toString の上書きを外したため、文字列の形の確かめを消した（IN-1.1・1.2、OU-1.1・1.2 を外した）。セルの値がログに出ないことは、宣言の型で一律に伏せる追跡の部品（common.md の「MaskingTraceInterceptor」）と `ApplicationSecretLeakIT.BusinessData#reads`（architecture.md の「アプリ全体の漏えいの防止」）が受け持つ。C03 は例外のクラスの名前を持つことを文字列の形で見る確かめで、残る。
 - 重複候補: なし。
-- C02 は `***` を出すかを確かめていない（C01 だけが確かめる）。
 
 ---
 
@@ -468,12 +462,11 @@
 | OU | OU-1.8 | └ Text の null |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 | OU | OU-1.9 | └ Raw（DB の文字のまま、そのセルだけ） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ | ◯ |  |
 | OU | OU-1.10 | └ Unreadable（例外のクラスの名前） |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.11 | └ toString に値を出さない |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01〜C07: `ColumnValueCodecTest#readCells`（assert ごと。JVM の既定のタイムゾーンを変えた中で読む） [Unit]
 - C08〜C10・C12: `ColumnValueCodecTest#readBooleanAsInteger`（assert ごと） [Unit]
-- C13〜C17: `ColumnValueCodecTest#uncheckedFailuresAreResults`（readCell の assert ごと。C13 は toString の確かめも含む） [Unit]
+- C13〜C17: `ColumnValueCodecTest#uncheckedFailuresAreResults`（readCell の assert ごと） [Unit]
 - C18〜C23: `ColumnValueCodecTest#postgresSentinelsAreRaw`（assert ごと） [Unit]
 - C24〜C28: `ColumnValueCodecTest#digitsFixTheFraction`（assert ごと） [Unit]
 - C29〜C31: `ColumnValueCodecTest#mysqlRawAndUnreadable`（assert ごと） [Unit]
@@ -483,7 +476,7 @@
 - 消した: C11（-1 は Unreadable。残す側は C10 の 5）。`readBooleanAsInteger` は `value != 0L && value != 1L` の1つの枝で負の数を別に扱わない。
 - 残した（まとめない）: C24〜C27（桁 0・3・6・null で小数秒をそろえる）は、`TemporalCells` の整形の表（「TemporalCells（整形: …）」の C01〜C04）と同じ組を、readCell を通して確かめる。readCell が桁を渡す配線の確かめとして価値があり、まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - 残した（まとめない）: C29・C30（MySQL の読めない日時の文字は Raw）と C15・C16（MariaDB）は、`TemporalCells` の読み取りの表（C02・C04・C05）と同じ文字の組を、方言を通して確かめる。まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
-- 残した（まとめない）: C13 の toString の確かめは「CellValue」の表の C01（Raw の伏せ字）と同じ組。まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。伏せ字は漏えいの決まりの確かめでもある。
+- 消した（3巡目 伏せ字）: C13 の toString の確かめ（読めない日付の Raw の文字列に値が出ない。もとの OU-1.11）。本体の型ごとの toString の上書きを外したため、表明を消した。もとは「CellValue」の表の C01（Raw の伏せ字）と同じ組で、そちらも消した。C13 は Raw（OU-1.9）の確かめが残る。
 
 ---
 
@@ -523,7 +516,7 @@
 - C13: `ColumnValueCodecTest#zonedTypeNamesAndFormat`（format の assert） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した: C05（CellValue.Text の toString が値を出さない。残す側は「CellValue」の表の C02、`CellValueTest#textHidesText`）。同じ record の toString を確かめる。
+- 消した: C05（CellValue.Text の toString が値を出さない。残す側は「CellValue」の表の C02、`CellValueTest#textHidesText`）。同じ record の toString を確かめる。3巡目 伏せ字で、残す側の C02 も消した（本体の型ごとの toString の上書きを外したため）。
 
 ---
 
@@ -1181,7 +1174,7 @@
 | OU | OU-1.6 | └ NULL は文字の型で setNull |  |  |  |  |  |  |  |  | ◯ |  |  |  |
 | OU | OU-1.7 | └ 値なしの作成は方言の既定の形 |  |  | ◯ |  |  |  |  |  |  |  |  |  |
 | OU | OU-2 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ Inserted で、鍵を名前で読む（toString に鍵の値を出さない） | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ Inserted で、鍵を名前で読む | ◯ |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.2 | └ Inserted で、送った鍵をそのまま返し、生成された鍵を読まない |  | ◯ |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.3 | └ Inserted で、鍵を位置で読む |  |  | ◯ |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.4 | └ Inserted で、鍵が空（失敗にしない） |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
@@ -1206,6 +1199,7 @@
 - C12: `RowSqlExecutorWriteTest#inspectionAndBindFailures`（作成の値の結び付けの失敗） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 直した（3巡目 伏せ字）: C01 の、作成の結果の文字列に鍵の値が出ないことの表明を消した（本体の型ごとの toString の上書きを外したため）。OU-2.1 から「toString に鍵の値を出さない」を外した。C07 の OU-2.7（失敗の値の文字列にメッセージの値を出さない）は、テストに表明が残るため変えていない。
 - 残した（まとめない）: C07（PostgreSQL の作成で `23505` → DUPLICATE・WRITE）と C11（削除で `23503` → REJECTED）は、「RowSqlFailureClassifier.classifyWrite（書き込みの文の段の制約の違反と値の拒否）」の C01・C05 と同じ組を、executor が段と削除の印を渡す配線として確かめる。まとめる候補。段4の理由: 入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。
 - 重複候補: C04（MySQL で2カラムの鍵は読めず空）と C05（生成された鍵が NULL で空）は、結果（OU-2.4）が同じで入力の区分が違う。重複ではない。
 - C03 の `MariaDB` の値なしの作成の形は「RowWriteSqlBuilder」の C02（MySQL）・「RowDialect（SQL の部品）」の C16（MariaDB）と同じ結果。executor の確かめの主な点は鍵を位置で読むことで、まとめる候補。段4: 残した（まとめない）。入口（通す部品・関数）が違う配線の確かめで、どちらも他方に含まれない。データだけが違う同じ形のテストではなく、1つにすると流れるケースの数か確かめる中身が減る。

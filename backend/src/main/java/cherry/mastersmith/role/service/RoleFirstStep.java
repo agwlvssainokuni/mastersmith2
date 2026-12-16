@@ -25,7 +25,7 @@ import java.util.Objects;
  *
  * <p>{@link Done} 以外は、{@link RoleStoreTransactions} が必ず巻き戻しの印を付ける。書き込みの前の業務の拒否（{@link Rejected}）も、
  * 違反・上限切れ（{@link Store}）も、1つ目を巻き戻した後に、失敗の出来事を2つ目のトランザクション（書き込みなし）で出す（上限切れは
- * 出さない。BR8.3・BR8.5）。文字列にしたときは種類だけを出す（計画の D-5）。
+ * 出さない。BR8.3・BR8.5）。
  *
  * @param <T> 成功のときの値の型
  */
@@ -37,14 +37,7 @@ public sealed interface RoleFirstStep<T> permits RoleFirstStep.Done, RoleFirstSt
      * @param <T> 値の型
      * @param value 値（値の無い操作では null）
      */
-    record Done<T>(T value) implements RoleFirstStep<T> {
-
-        /** 種類だけを出す。 */
-        @Override
-        public String toString() {
-            return "Done";
-        }
-    }
+    record Done<T>(T value) implements RoleFirstStep<T> {}
 
     /**
      * 書き込みの前に業務の判定で拒否した。
@@ -58,12 +51,6 @@ public sealed interface RoleFirstStep<T> permits RoleFirstStep.Done, RoleFirstSt
         /** 理由が null でないことを確かめる。 */
         public Rejected {
             Objects.requireNonNull(rejection, "rejection");
-        }
-
-        /** 種類と理由だけを出す。 */
-        @Override
-        public String toString() {
-            return "Rejected[" + rejection + "]";
         }
     }
 
@@ -82,12 +69,6 @@ public sealed interface RoleFirstStep<T> permits RoleFirstStep.Done, RoleFirstSt
             if (outcome.isDone()) {
                 throw new IllegalArgumentException("成功の結果は Done で返します");
             }
-        }
-
-        /** 種類と store の結果の種類だけを出す。 */
-        @Override
-        public String toString() {
-            return "Store[" + outcome + "]";
         }
     }
 }

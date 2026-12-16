@@ -28,8 +28,7 @@ import java.util.regex.Pattern;
  * 招待のトークンの値（BR3.1・BR3.2、NFR1.1・NFR1.6、{@code security-design.md} 4節・5節）。保存しない。
  *
  * <p>暗号学的な乱数 32 バイト（256 ビット）を URL で使える Base64（埋め草なし、43 文字）にした文字列。内部DB には UTF-8 の SHA-256
- * （32 バイト）だけを保存する（既存のリフレッシュトークンと同じ作り方）。文字列にすると値を伏せる（メソッドの呼び出しの追跡が引数と
- * 戻り値を文字列にするため）。
+ * （32 バイト）だけを保存する（既存のリフレッシュトークンと同じ作り方）。
  *
  * @param value トークンの文字列（43 文字、URL で使える Base64 の文字だけ）
  */
@@ -88,11 +87,5 @@ public record InvitationToken(String value) {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 を使えません", e);
         }
-    }
-
-    /** 値を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "InvitationToken[****]";
     }
 }

@@ -102,20 +102,4 @@ class AdminAccessDeniedEventTest {
                         || name.contains("authorization")
                         || name.contains("hash"));
     }
-
-    @Test
-    @DisplayName("the text form hides the email address so that it never reaches the application log")
-    void textFormHidesTheEmail() {
-        AdminAccessDeniedEvent withEmail = AdminAccessDeniedEvent.of(
-                NOW, AccessDeniedReason.NOT_ADMIN, "member@example.com", "/api/admin/check", client("agent"));
-        AdminAccessDeniedEvent withoutEmail = AdminAccessDeniedEvent.of(
-                NOW, AccessDeniedReason.TOKEN_MISSING, null, "/api/admin/check", client("agent"));
-
-        assertThat(withEmail.toString())
-                .doesNotContain("member@example.com")
-                .contains("enteredEmail=***")
-                .contains("NOT_ADMIN")
-                .contains("/api/admin/check");
-        assertThat(withoutEmail.toString()).contains("enteredEmail=null");
-    }
 }

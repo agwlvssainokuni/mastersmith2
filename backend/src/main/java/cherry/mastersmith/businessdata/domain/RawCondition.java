@@ -22,8 +22,6 @@ import java.util.List;
 /**
  * 要求の検索の条件1つ（確かめる前。契約 C2 の {@code conditions[]}）。使う項目はカラムの演算子で決まり、ほかの項目は使わない。
  *
- * <p>文字列にするときはカラムの名前と値の数だけを出す（BR10.1）。
- *
  * @param column カラムの名前（照らす前）
  * @param value EQUALS・CONTAINS の値
  * @param from RANGE の下限
@@ -35,12 +33,5 @@ public record RawCondition(String column, String value, String from, String to, 
     /** 値の一覧を、null の要素を許したまま変更できないものにする。 */
     public RawCondition {
         values = values == null ? List.of() : Collections.unmodifiableList(new ArrayList<>(values));
-    }
-
-    /** カラムの名前と値の数だけを出す（値を出さない）。 */
-    @Override
-    public String toString() {
-        int count = (value == null ? 0 : 1) + (from == null ? 0 : 1) + (to == null ? 0 : 1) + values.size();
-        return "RawCondition[column=" + column + ", values=" + count + "]";
     }
 }

@@ -21,7 +21,7 @@ import java.time.Instant;
 /**
  * ログインと更新の応答。リフレッシュトークンは本文に入れず、Cookie で渡す（計画の C2）。
  *
- * @param accessToken アクセストークン（文字列化で伏せる）
+ * @param accessToken アクセストークン
  * @param expiresAt アクセストークンの有効期限
  * @param user ログイン中の利用者
  */
@@ -38,11 +38,5 @@ public record TokenResponse(String accessToken, Instant expiresAt, CurrentUserRe
                 tokens.accessToken().value().value(),
                 tokens.accessToken().expiresAt(),
                 CurrentUserResponse.from(tokens.user()));
-    }
-
-    /** アクセストークンを伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "TokenResponse[accessToken=***, expiresAt=" + expiresAt + ", user=" + user + "]";
     }
 }

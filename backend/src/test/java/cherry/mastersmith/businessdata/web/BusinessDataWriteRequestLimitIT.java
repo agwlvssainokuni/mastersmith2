@@ -44,6 +44,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.boot.logging.LogLevel;
+import org.springframework.boot.logging.LoggingSystem;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -52,10 +56,21 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <p>作成・更新の本文の上限は 4 MiB（4,194,304 バイト）、削除は 64 KB。100 カラムを 4 バイトの文字 10,000 字で埋めた最大の本文
  * （約 4,000,000 バイト）が通ることを確かめる。
+ *
+ * <p>値の対応表の長い名前・変わった名前が 400 の応答に写らず、ログにも出ないこと
+ * （{@link #longOrOddValueNamesLeaveNoTrace(CapturedOutput)}）は、もとは
+ * {@code BusinessDataSecretLeakIT.Writes#unknownValueNamesLeaveNoTrace} で確かめていたもの（3巡目 伏せ字で移した）。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@ExtendWith(ContainerRuntimeCheck.class)
+// 拡張の登録の順は、ログの取り込みを先、コンテナの実行環境の確かめを後にする（ExtensionOrderArchitectureTest）。
+@ExtendWith({OutputCaptureExtension.class, ContainerRuntimeCheck.class})
 class BusinessDataWriteRequestLimitIT {
+
+    /** メソッドの呼び出しの追跡（TRACE）を切り替えるロガー。 */
+    private static final String ROOT_LOGGER = "cherry.mastersmith";
+
+    /** 要求のカラムの名前の目印（DSL に無い名前。応答にもログにも出ない）。 */
+    private static final String NAME_MARK = "zz-leak-name-6b14";
 
     /** 100 カラムの文字のテーブル。 */
     private static final String WIDE = "wide";
@@ -244,5 +259,51 @@ class BusinessDataWriteRequestLimitIT {
         assertThat(tooLong.body()).doesNotContain("kkkkkkkkkk");
         assertThat(deleted.statusCode()).as(deleted.body()).isEqualTo(200);
         assertThat(sample.count(TEXT_KEY, "char_length(k) = 1000")).isZero();
+    }
+
+    /**
+     * もとは {@code BusinessDataSecretLeakIT.Writes#unknownValueNamesLeaveNoTrace}（B3 の前半の 1 の決定。3巡目 伏せ字で移した）。メソッドの
+     * 呼び出しの追跡（TRACE）を有効にして、DSL に無い長い名前（4万字）・変わった名前を値の対応表に入れた作成と更新が、どれも 400 で、応答に
+     * 名前が写らず（応答は 4,000 字未満で {@code fieldErrors} を持つ）、ログにも名前が出ない。移すときに、書き込む表を見本のスキーマの
+     * {@code item}（更新は既にある主キー 1 の行）に替えた。
+     */
+    @Test
+    @DisplayName("with TRACE, a long or odd name in values that is not in the DSL is not echoed in the 400"
+            + " nor written to the logs (decision on B3-first-half item 1)")
+    void longOrOddValueNamesLeaveNoTrace(CapturedOutput output) {
+        int offset = output.getOut().length();
+        // 値の対応表の名前は Jackson の名前の長さの上限（50,000 文字）に収まる長さにする。
+        String longName = NAME_MARK + "n".repeat(40_000);
+        String oddName = NAME_MARK + "`; DROP TABLE " + ITEM + "; --\n";
+        List<HttpResponse<String>> responses = new ArrayList<>();
+        LoggingSystem logging = app.bean(LoggingSystem.class);
+        logging.setLogLevel(ROOT_LOGGER, LogLevel.TRACE);
+        try {
+            responses.add(createItem(Map.of("id", "9701", longName, "x")));
+            responses.add(createItem(Map.of("id", "9702", oddName, "x")));
+            Map<String, Object> update = sample.body(ITEM);
+            update.put("definitionId", definitionId);
+            update.put("key", Map.of("id", "1"));
+            update.put("values", Map.of(longName, "x"));
+            responses.add(app.patch(BusinessDataPaths.ROWS, member.token(), update));
+        } finally {
+            logging.setLogLevel(ROOT_LOGGER, null);
+        }
+        String logs = output.getOut().substring(offset) + output.getErr();
+
+        assertThat(responses).extracting(HttpResponse::statusCode).containsExactly(400, 400, 400);
+        for (HttpResponse<String> response : responses) {
+            assertThat(response.body()).doesNotContain(NAME_MARK).hasSizeLessThan(4_000);
+            assertThat(HttpTestClient.json(response)).containsKey("fieldErrors");
+        }
+        assertThat(logs).as("メソッドの呼び出しの追跡が有効").contains("BusinessDataWriteController#");
+        assertThat(logs).doesNotContain(NAME_MARK);
+    }
+
+    private HttpResponse<String> createItem(Map<String, String> values) {
+        Map<String, Object> body = sample.body(ITEM);
+        body.put("definitionId", definitionId);
+        body.put("values", values);
+        return app.post(BusinessDataPaths.ROWS, member.token(), body);
     }
 }

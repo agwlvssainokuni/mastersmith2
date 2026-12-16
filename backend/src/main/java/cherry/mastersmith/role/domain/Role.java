@@ -136,10 +136,4 @@ public class Role {
     public Instant getUpdatedAt() {
         return updatedAt;
     }
-
-    /** ID だけを出す（メソッドの呼び出しの追跡で文字列にされるため。計画の 7.2）。 */
-    @Override
-    public String toString() {
-        return "Role[roleId=" + roleId + "]";
-    }
 }

@@ -21,8 +21,6 @@ import java.util.Objects;
  * 参照先の値1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C1、entities.md の ReferenceValue）。ラベルの1件読みと保存前の確かめ
  * （{@code check}）に使う。受け取ったままの文字で持ち、値のカラムの DSL の型に変えてから束ねる（BR7.1）。
  *
- * <p>文字列にするときは値を伏せる（BR10.1）。
- *
  * @param value 値（受け取ったままの文字）
  */
 public record ReferenceValue(String value) {
@@ -30,11 +28,5 @@ public record ReferenceValue(String value) {
     /** 値が必須であることを確かめる。 */
     public ReferenceValue {
         Objects.requireNonNull(value, "value は必須です");
-    }
-
-    /** 値を伏せる（BR10.1）。 */
-    @Override
-    public String toString() {
-        return "ReferenceValue[value=***]";
     }
 }

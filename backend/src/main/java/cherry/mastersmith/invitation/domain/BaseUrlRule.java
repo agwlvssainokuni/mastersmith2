@@ -52,12 +52,6 @@ public final class BaseUrlRule {
         public Optional<String> usable() {
             return Optional.ofNullable(value);
         }
-
-        /** 値を出さずに文字列にする（設定の値をログに出さないため）。 */
-        @Override
-        public String toString() {
-            return "BaseUrlRule.Check[usable=" + (value != null) + ", invalid=" + invalid + "]";
-        }
     }
 
     /**

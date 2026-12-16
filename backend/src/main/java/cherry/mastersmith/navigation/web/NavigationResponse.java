@@ -37,10 +37,4 @@ public record NavigationResponse(List<NavNodeResponse> items, String emptyReason
                 menu.items().stream().map(NavNodeResponse::from).toList(),
                 menu.emptyReason() == null ? null : menu.emptyReason().name());
     }
-
-    /** 項目の数と空の理由だけを出す（1,000 項目の木を毎回文字列にしないため。計画の D-6）。 */
-    @Override
-    public String toString() {
-        return "NavigationResponse[items=" + items.size() + ", emptyReason=" + emptyReason + "]";
-    }
 }

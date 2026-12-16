@@ -21,9 +21,9 @@ import java.util.Objects;
 /**
  * 利用者の一覧の検索の文字（Intent 260930-user-admin の U3、BR1.3〜BR1.5・BR7.4）。
  *
- * <p>要求の q の生の値を包む。画面入出力の層の引数の時点からこの型で受け、業務処理と UserAccount へもこの型のまま渡す。文字列にすると
- * 値を伏せる（メソッドの呼び出しの追跡が各層の引数を文字列にするため）。空白の除去・長さの判定・検索のパターンへの変換はこの record の
- * 中で行い、変換の途中の値を {@code String} で返す公開のメソッドを持たない（検索のパターンも伏せる型 {@link RedactedText} で返す）。
+ * <p>要求の q の生の値を包む。画面入出力の層の引数の時点からこの型で受け、業務処理と UserAccount へもこの型のまま渡す。
+ * 空白の除去・長さの判定・検索のパターンへの変換はこの record の中で行い、変換の途中の値を {@code String} で返す公開の
+ * メソッドを持たない（検索のパターンも {@link RedactedText} で返す）。
  *
  * <ul>
  *   <li>前後の空白は Unicode の White_Space の文字（氏名の保存と同じ範囲、{@link DisplayName#strip(String)}）で除く（BR1.4）
@@ -82,11 +82,5 @@ public record SearchText(String value) {
             pattern.append(c);
         }
         return new RedactedText(pattern.append('%').toString());
-    }
-
-    /** 値を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "SearchText[***]";
     }
 }

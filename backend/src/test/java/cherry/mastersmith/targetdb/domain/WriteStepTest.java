@@ -25,15 +25,6 @@ import org.junit.jupiter.api.Test;
 class WriteStepTest {
 
     @Test
-    @DisplayName("each answer shows only its kind, never the result")
-    void stringFormShowsOnlyTheKind() {
-        assertThat(new WriteStep.Commit<>("値-秘密").toString()).isEqualTo("Commit");
-        assertThat(new WriteStep.Rollback<>("値-秘密").toString()).isEqualTo("Rollback");
-        assertThat(new WriteStep.RollbackToSavepointThenInspect<String>(session -> "値-秘密", failure -> "失敗").toString())
-                .isEqualTo("RollbackToSavepointThenInspect");
-    }
-
-    @Test
     @DisplayName("the answers keep their results and functions")
     void keepsTheResults() {
         WriteStep.RollbackToSavepointThenInspect<String> inspect = new WriteStep.RollbackToSavepointThenInspect<>(

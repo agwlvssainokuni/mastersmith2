@@ -16,15 +16,8 @@
 package cherry.mastersmith.invitation.service;
 
 /**
- * リンクの確かめの入力（契約 C6 の TokenRequest。値は形の確かめの前のまま）。文字列にするとトークンを伏せる。
+ * リンクの確かめの入力（契約 C6 の TokenRequest。値は形の確かめの前のまま）。
  *
  * @param token 招待のトークン
  */
-public record TokenCommand(String token) {
-
-    /** トークンを伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "TokenCommand[token=***]";
-    }
-}
+public record TokenCommand(String token) {}

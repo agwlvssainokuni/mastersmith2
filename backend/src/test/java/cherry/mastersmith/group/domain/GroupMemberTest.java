@@ -32,17 +32,12 @@ class GroupMemberTest {
     }
 
     @Test
-    @DisplayName("the string form of a member hides the display name and the email address")
-    void stringFormIsRedacted() {
+    @DisplayName("a member keeps the display name and the email address")
+    void keepsDisplayNameAndEmail() {
         GroupMember member = new GroupMember(9L, "営業 太郎", "taro@example.com", true, ADDED_AT);
 
         assertThat(member.displayName()).isEqualTo("営業 太郎");
         assertThat(member.email()).isEqualTo("taro@example.com");
-        assertThat(member.toString())
-                .contains("userId=9")
-                .contains("suspended=true")
-                .doesNotContain("営業 太郎")
-                .doesNotContain("taro@example.com");
     }
 
     @Test

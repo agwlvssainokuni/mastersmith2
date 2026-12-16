@@ -45,9 +45,6 @@ class SigningKeyProviderTest {
 
         assertThat(provider.secretKey().getEncoded()).hasSize(32);
         assertThat(provider.secretKey().getAlgorithm()).isEqualTo("HmacSHA256");
-        assertThat(provider.toString())
-                .doesNotContain(
-                        new String(provider.secretKey().getEncoded(), java.nio.charset.StandardCharsets.ISO_8859_1));
     }
 
     @Test

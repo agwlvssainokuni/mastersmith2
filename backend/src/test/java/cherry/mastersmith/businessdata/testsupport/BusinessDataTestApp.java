@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.context.ApplicationListener;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -109,6 +110,28 @@ public final class BusinessDataTestApp implements AutoCloseable {
      */
     public static BusinessDataTestApp start(
             Path dir, Target target, Writer writer, Class<?>[] sources, String... extra) {
+        return start(dir, target, writer, sources, List.of(), extra);
+    }
+
+    /**
+     * 対象DB の接続先・書き込みのアカウント・足す部品に加えて、起動の出来事の受け手を渡して起動する（3巡目 伏せ字の
+     * {@code ApplicationSecretLeakIT}。ログの初期化の直後にログの捕まえ方を差し替えるため）。
+     *
+     * @param dir 内部DB のファイルを置くディレクトリ
+     * @param target 接続先（無ければ null で、対象DB の設定を渡さない）
+     * @param writer 書き込みのアカウント（無ければ null）
+     * @param sources 足す部品
+     * @param listeners 足す起動の出来事の受け手
+     * @param extra 足す起動の引数（{@code --name=value}。後に置くため、同じ名前の既定を上書きできる）
+     * @return 起動したアプリ
+     */
+    public static BusinessDataTestApp start(
+            Path dir,
+            Target target,
+            Writer writer,
+            Class<?>[] sources,
+            List<ApplicationListener<?>> listeners,
+            String... extra) {
         List<String> args = new ArrayList<>(List.of(
                 "--spring.datasource.url=" + TestDatabase.url(dir),
                 "--server.port=0",
@@ -128,6 +151,7 @@ public final class BusinessDataTestApp implements AutoCloseable {
         args.addAll(List.of(extra));
         return new BusinessDataTestApp(new SpringApplicationBuilder(MastersmithApplication.class)
                 .sources(sources)
+                .listeners(listeners.toArray(ApplicationListener<?>[]::new))
                 .run(args.toArray(String[]::new)));
     }
 

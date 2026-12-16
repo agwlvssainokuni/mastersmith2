@@ -19,8 +19,7 @@ import cherry.mastersmith.user.domain.EmailAddress;
 import java.util.Objects;
 
 /**
- * 招待先のメールアドレス（正規化済み。BR1.1、NFR2.1）。文字列にすると値を伏せる（メソッドの呼び出しの追跡が DB アクセスの層の引数も
- * 文字列にするため）。問い合わせでは SpEL（{@code :#{#email.value()}}）で取り出す。
+ * 招待先のメールアドレス（正規化済み。BR1.1、NFR2.1）。問い合わせでは SpEL（{@code :#{#email.value()}}）で取り出す。
  *
  * @param value 前後の空白を除き小文字にそろえた、決まりに合う値
  */
@@ -32,11 +31,5 @@ public record InvitationEmail(String value) {
         if (!value.equals(EmailAddress.normalize(value)) || !EmailAddress.isValid(value)) {
             throw new IllegalArgumentException("招待先のメールアドレスが決まりに合いません");
         }
-    }
-
-    /** 値を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "InvitationEmail[***]";
     }
 }

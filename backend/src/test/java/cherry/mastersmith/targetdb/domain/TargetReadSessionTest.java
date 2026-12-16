@@ -18,7 +18,6 @@ package cherry.mastersmith.targetdb.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import java.sql.Connection;
 import org.junit.jupiter.api.DisplayName;
@@ -26,21 +25,6 @@ import org.junit.jupiter.api.Test;
 
 /** 業務データの読み取りの口が貸す組（BR8.1・BR10.1）の単体テスト。 */
 class TargetReadSessionTest {
-
-    @Test
-    @DisplayName("the string form has the product and the seconds only, never the connection")
-    void stringFormHidesTheConnection() {
-        Connection connection = mock(Connection.class);
-        when(connection.toString()).thenReturn("jdbc:postgresql://db.example.com:5432/app?user=reader");
-
-        TargetReadSession session = new TargetReadSession(DatabaseProduct.POSTGRESQL, connection, 5);
-
-        assertThat(session.toString())
-                .isEqualTo("TargetReadSession[product=POSTGRESQL, queryTimeoutSeconds=5]")
-                .doesNotContain("jdbc")
-                .doesNotContain("example.com")
-                .doesNotContain("reader");
-    }
 
     @Test
     @DisplayName("the components are kept as given")
@@ -55,14 +39,13 @@ class TargetReadSessionTest {
     }
 
     @Test
-    @DisplayName("the broken mark starts down, goes up once marked and stays out of the string form")
+    @DisplayName("the broken mark starts down and goes up once marked")
     void brokenMark() {
         TargetReadSession session = new TargetReadSession(DatabaseProduct.MYSQL, mock(Connection.class), 5);
 
         assertThat(session.isBroken()).isFalse();
         session.markBroken();
         assertThat(session.isBroken()).isTrue();
-        assertThat(session.toString()).isEqualTo("TargetReadSession[product=MYSQL, queryTimeoutSeconds=5]");
     }
 
     @Test

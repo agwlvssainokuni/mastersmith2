@@ -26,7 +26,6 @@ import java.util.Objects;
  * スレッドで、応答を書く前に行われる（U3 は内部DBの更新を伴わないため、U2 の認証の出来事と異なり確定の後ではない）。
  *
  * <p>項目は監査ログの記録項目にそろえる。アクセストークン・Authorization ヘッダー・パスワードの項目は持たない（NFR3.7）。
- * 文字列化ではメールアドレスを伏せる（アプリのログにメールアドレスを出さない。NFR10.3）。
  *
  * @param eventType 種類（{@link AccessEventType#ACCESS_DENIED}）
  * @param occurredAt 日時（UTC の時計から得た時点）
@@ -106,20 +105,5 @@ public record AdminAccessDeniedEvent(
             return path;
         }
         return path.substring(0, path.offsetByCodePoints(0, MAX_REQUEST_PATH_LENGTH));
-    }
-
-    /** メールアドレスを伏せて文字列にする（アプリのログにメールアドレスを出さないため）。 */
-    @Override
-    public String toString() {
-        return "AdminAccessDeniedEvent[eventType=" + eventType
-                + ", occurredAt=" + occurredAt
-                + ", result=" + result
-                + ", failureReason=" + failureReason
-                + ", enteredEmail=" + (enteredEmail == null ? "null" : "***")
-                + ", sourceIp=" + sourceIp
-                + ", userAgent=" + userAgent
-                + ", requestPath=" + requestPath
-                + ", traceId=" + traceId
-                + "]";
     }
 }

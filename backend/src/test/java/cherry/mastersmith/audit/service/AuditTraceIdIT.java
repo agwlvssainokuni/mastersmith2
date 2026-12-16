@@ -136,4 +136,21 @@ class AuditTraceIdIT {
         assertThat(first).isNotEqualTo(second);
         assertThat(second).matches("[0-9a-f]{32}");
     }
+
+    /**
+     * アプリのログは1行ずつの JSON で、監査の記録の処理の行はどれもトレースID を持つ（もとは
+     * {@code AuditSecretLeakIT#everyLineIsJsonAndTheAuditLinesCarryATraceId}。3巡目 伏せ字で移した。NFR10.4）。
+     */
+    @Test
+    @DisplayName("every log line is one JSON object and the audit lines carry a trace id")
+    void everyLineIsJsonAndTheAuditLinesCarryATraceId(CapturedOutput output) {
+        api.login(email, PASSWORD);
+
+        JsonLogRecords.assertAllLinesAreJson(output.getOut());
+        List<Map<String, Object>> auditLines = auditLogs(output);
+        assertThat(auditLines).isNotEmpty();
+        assertThat(auditLines)
+                .allSatisfy(
+                        record -> assertThat(record.get("traceId")).asString().matches("[0-9a-f]{32}"));
+    }
 }

@@ -29,7 +29,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
  * パスワードのハッシュの計算で待ち合わせられるパスワードのハッシュの仕組み（cost 4）。同じメールアドレスの2つの利用者の作成の重なりを、
  * 登録済みの確かめとハッシュの保存の間（ハッシュの計算）で確実に作る（{@code sleep} に頼らない）。
  *
- * <p>段4（テストの見直し）で、{@code UserCreationIT} の中にあった部品を、{@code UserSecretLeakIT} からも使えるようにここへ移した。
+ * <p>段4（テストの見直し）で、{@code UserCreationIT} の中にあった部品を、{@code UserSecretLeakIT} からも使えるようにここへ移した
+ * （3巡目 伏せ字で {@code UserSecretLeakIT} を消し、今は {@code ApplicationSecretLeakIT} が使う）。
  * {@link #barrier(CyclicBarrier)} で待ち合わせを決めない限り、ハッシュの計算をそのまま元の仕組みに渡す。
  */
 public class TestHashingBarrier implements PasswordEncoder {

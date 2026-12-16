@@ -127,11 +127,4 @@ public record ReferenceReadSpec(
     public static ReferenceReadSpec check(String valueColumn, List<SortKey> order) {
         return new ReferenceReadSpec(valueColumn, List.of(), true, order, false, CHECK_ROWS, 0, MAX_VALUE_LENGTH);
     }
-
-    /** カラムの名前と数だけを出す（値を持たない）。 */
-    @Override
-    public String toString() {
-        return "ReferenceReadSpec[valueColumn=" + valueColumn + ", displayColumns=" + displayColumns + ", order="
-                + order.size() + ", count=" + count + ", maxRows=" + maxRows + ", offset=" + offset + "]";
-    }
 }

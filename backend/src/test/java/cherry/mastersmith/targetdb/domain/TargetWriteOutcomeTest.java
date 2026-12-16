@@ -24,17 +24,6 @@ import org.junit.jupiter.api.Test;
 /** 業務データの書き込みの口の結果（Intent 261016-business-data-views の U2、BR9.3）の単体テスト。 */
 class TargetWriteOutcomeTest {
 
-    private record Secret(String value) {}
-
-    @Test
-    @DisplayName("Done shows only the simple name of the value type, never the value")
-    void doneHidesTheValue() {
-        TargetWriteOutcome<Secret> done = new TargetWriteOutcome.Done<>(new Secret("行の値-秘密"));
-
-        assertThat(done.toString()).isEqualTo("Done[valueType=Secret]").doesNotContain("秘密");
-        assertThat(new TargetWriteOutcome.Done<>(null).toString()).isEqualTo("Done[valueType=null]");
-    }
-
     @Test
     @DisplayName("a failure keeps the stage, the codes and the class name and requires the stage and class")
     void failureKeepsCodesOnly() {

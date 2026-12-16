@@ -58,12 +58,6 @@ public final class YamlPositions {
         return positions.size();
     }
 
-    /** 場所の数だけを出す（場所の名前は利用者の書いたキーを含みうるため出さない）。 */
-    @Override
-    public String toString() {
-        return "YamlPositions[size=" + positions.size() + "]";
-    }
-
     /**
      * YAML の中の位置。
      *

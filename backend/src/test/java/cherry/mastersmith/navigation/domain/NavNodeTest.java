@@ -42,7 +42,6 @@ class NavNodeTest {
         assertThat(node.items()).hasSize(1);
         assertThatThrownBy(() -> node.items().add(leaf("0.1"))).isInstanceOf(UnsupportedOperationException.class);
         assertThat(leaf("1").items()).isEmpty();
-        assertThat(node.toString()).isEqualTo("NavNode[id=0, navigable=true, items=1]");
     }
 
     @Test
@@ -98,7 +97,6 @@ class NavNodeTest {
         assertThat(NavigationMenu.filtered(List.of()).emptyReason()).isEqualTo(EmptyReason.NOTHING_VISIBLE);
         NavigationMenu menu = NavigationMenu.filtered(List.of(leaf("0")));
         assertThat(menu.emptyReason()).isNull();
-        assertThat(menu.toString()).isEqualTo("NavigationMenu[items=1, emptyReason=null]");
         assertThatThrownBy(() -> new NavigationMenu(List.of(), null)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new NavigationMenu(List.of(leaf("0")), EmptyReason.NOTHING_VISIBLE))
                 .isInstanceOf(IllegalArgumentException.class);

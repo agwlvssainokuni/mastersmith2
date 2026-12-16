@@ -31,14 +31,13 @@
 | `backend/src/test/java/cherry/mastersmith/dslmanage/service/UnreadableAppliedRevisionTest.java` | Unit |
 | `backend/src/test/java/cherry/mastersmith/dslmanage/web/DslAdminApiIT.java` | IT |
 | `backend/src/test/java/cherry/mastersmith/dslmanage/web/DslConcurrencyIT.java` | IT |
-| `backend/src/test/java/cherry/mastersmith/dslmanage/web/DslSecretLeakIT.java` | IT |
 | `backend/src/test/java/cherry/mastersmith/dslmanage/web/DslSubmitRejectionListenerTest.java` | Unit |
 | `backend/src/test/java/cherry/mastersmith/dslmanage/web/DslTargetDbIT.java` | IT-TC |
 
 ## 表の目次
 
 - domain
-  - DslContent と本文を持つエンティティ（本文の持ち方と文字列化）
+  - DslContent（本文の持ち方と比較）
   - DslDownload（ダウンロードのファイル名）
   - プレビューの値（Summary・ColumnDiff・PreviewView の要素）
   - DslOperationEvent（操作の出来事）
@@ -67,7 +66,6 @@
   - DslErrorMessages（誤りの文言）
   - 操作のログと指標（DslOperationMetrics）
   - 重い処理の重なり（DSL_BUSY）
-  - DSL の誤りの値がログに出ないこと（DslSecretLeakIT）
 - プレビューの照合・要約・違い
   - DslReconciler（対象DB との照合の警告）
   - DslSummaryCalculator（プレビューの要約）
@@ -87,7 +85,7 @@
 
 ## 重複候補の要約
 
-各表の「重複候補」の記述は 68 件です（表をまたぐ組は両方の表から挙げたものを含みます。2巡目 段3で数え直した）。目立つものは次のとおりです。
+各表の「重複候補」の記述は 66 件です（表をまたぐ組は両方の表から挙げたものを含みます。2巡目 段3で数え直し、3巡目 伏せ字で `DslSecretLeakIT` の表の2件を外した）。表は 36 枚、列は 364 列です（3巡目 伏せ字で1枚と3列を消した）。目立つものは次のとおりです。
 
 - `TypeCategoryMappingTest#categoriesOfTheThreeDatabases` の PostgreSQL の varchar・長さ 255 の行と `#boundaryOfTheLength` の 255 は、IN も OU も完全に同じ（同じクラス）。片方は消す候補。段3で `@CsvSource` の行を消した。
 - `TargetSchemaDslGeneratorTest#emptySchema` と `DslTreeBuilderTest#emptySchema`、`TargetSchemaDslGeneratorTest#unknownTypes` と `DslTreeBuilderTest#initialSettings` の geometry は、同じ層（Unit）で同じ確かめ。生成の口の側を消す候補。段3で生成の口の側の2本を消した。あわせて、実際の対象DB の `AbstractDefaultDslGeneratorIT#emptySchema`（3つの製品）も消した（空の写しからの生成は製品に依らず、空のスキーマの読み取りは `AbstractSchemaQueriesIT#emptySchema` が製品ごとに確かめる）。
@@ -96,7 +94,7 @@
 - `DslLifecycleTest` と `DslAdminApiIT` は、操作ごとに同じ IN・OU の組が多い（例: `#noPreview` と `#discard` の 404、`#generateUnconfigured` と `#generateWithoutTargetDb`、`#applyUnreadablePreviewIs422` と `#unreadablePreviewShowAndApply`、`#restoreUnknownRevision` と `#restoreUnknown`）。IT は例外の変換と内部DB の状態を見るため価値があり、Unit の側を IT にまとめる候補（段3では残した）。段4: 残した（まとめない。下の「段4の扱い」）。2巡目 段3: Unit の側の 10 本を消した（下の「2巡目 段3の扱い」）。
 - `DslManageRepositoryIT#deleteOlderThanNewest` と `DslAdminApiIT#historyLimit` は「履歴は 20 件まで」が重なる（どちらも IT）。API の側は 21 回の適用で時間がかかるため、件数の確かめをリポジトリにまとめる候補（段3では残した）。段4: 残した（まとめない。下の「段4の扱い」）。
 - そのほか段3で消した小さいもの: `TypeCategoryMappingTest` の `@CsvSource` の tinyint(4) の行（`#tinyintOneNeedsTheFullColumnType` の tinyint(10) と同じ枝）と、`#unknownTypes` の interval（geometry などと同じ最後の枝）。
-- 決まりで必要なテスト（3種類の対象DB の生成の IT-TC・権限の 401/403/200 の表・`DslSecretLeakIT`・性質ベースのテスト・Pg-IT・境界の構造の検査）は、消す候補ではなく「まとめる候補」として挙げています。
+- 決まりで必要なテスト（3種類の対象DB の生成の IT-TC・権限の 401/403/200 の表・`DslSecretLeakIT`・性質ベースのテスト・Pg-IT・境界の構造の検査）は、消す候補ではなく「まとめる候補」として挙げています（`DslSecretLeakIT` は3巡目 伏せ字で消した。下の「3巡目 伏せ字の扱い」）。
 
 段4の扱い（確かめる中身を減らさずに、同じ形のテストをまとめた）:
 - まとめた: 権限の表のクラス `DslAccessControlIT` を、同じ文脈（`@AdminAccessSpringBootTest`）と同じ準備の `DslAdminApiIT` の組 `DslAdminApiIT$AccessControl`（`@Nested`）にまとめた。401・403・200 の行は全部残した。
@@ -115,34 +113,35 @@
 - 変えた: `DslAdminApiIT$AccessControl#coversEveryApi` の、一覧の 10 個の名前を写して比べる部分をやめた（10 本で重なりが無いことは残す）。401・403・200 の表の行は変えていない。
 - 消した（依頼者の承認による）: 構造の検査の `DslManageBoundaryArchitectureTest#onlyPublicPartsOfU1AndU2`（`TargetDb#configAndRepositoryStayInside` と `Dsl#parseAndValidateStayInside` に含まれる）。
 
+3巡目 伏せ字の扱い（本体の型ごとの `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にした。機能ごとの `*SecretLeakIT` は `ApplicationSecretLeakIT` にまとめた）:
+- 消した: `DslSecretLeakIT`（クラスごと）と、その表（DSL の誤りの値がログに出ないこと（DslSecretLeakIT）。C01 `#semanticErrorLeaksNothing`・C02 `#parseRejectionLeaksNothing`）。1段目で、追跡の引数と戻り値を宣言の型で一律に伏せる形にしたため、出口の行の確かめを `Invalid[***]` に変えていた。主な流れ（TRACE で誤りのある DSL を投入して 422 になり、目印の値がログに出ない）は `ApplicationSecretLeakIT.NavigationAndDsl#dslSubmit`（`docs/pcl/backend/architecture.md` の「アプリ全体の漏えいの防止」の C17）が受け持つ。
+- 消した: `DslManageDomainTest#entitiesToString`（DslContent の表の C03。本文を読み込まずに作ったエンティティの文字列のバイト数）。
+- 表明だけを消した: `DslManageDomainTest#content` の文字列に本文が出ないこと（DslContent の表の C01）、`#errorItemToStringHidesValues` の文字列の形と伏せ字（DslErrorItem の表の C01。名前を `#errorItemKeepsValues` に変えた）、`TargetSchemaDslGeneratorTest#generatedValue` の文字列がバイト数だけで本文が出ないこと（TargetSchemaDslGenerator.generate の表の C18）。
+
 ---
 
 ## domain
 
-### DslContent と本文を持つエンティティ（本文の持ち方と文字列化）
+### DslContent（本文の持ち方と比較）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| IN | IN-1 | **[値]** |  |  |  |
-| IN | IN-1.1 | └ 本文のバイト列を渡して作り、渡した配列と返した配列を外で書き換える | ◯ |  |  |
-| IN | IN-1.2 | └ 同じ参照と同じ本文の別の値・本文の違う値・参照の違う値・別の型と比べる |  | ◯ |  |
-| IN | IN-1.3 | └ 本文を読み込まずに作った反映済みの版と下書きのエンティティ |  |  | ◯ |
-| OU | OU-1 | **[本文]** |  |  |  |
-| OU | OU-1.1 | └ 作った時点の写しを持ち、外の書き換えが及ばない | ◯ |  |  |
-| OU | OU-2 | **[比較]** |  |  |  |
-| OU | OU-2.1 | └ 参照と本文が同じなら等しく、ハッシュの値も同じ・どちらかが違えば等しくない |  | ◯ |  |
-| OU | OU-3 | **[toString]** |  |  |  |
-| OU | OU-3.1 | └ バイト数だけが出て本文が出ない | ◯ |  |  |
-| OU | OU-3.2 | └ バイト数 0 と出る |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 |
+| :--- | :--- | :--- | :---: | :---: |
+| IN | IN-1 | **[値]** |  |  |
+| IN | IN-1.1 | └ 本文のバイト列を渡して作り、渡した配列と返した配列を外で書き換える | ◯ |  |
+| IN | IN-1.2 | └ 同じ参照と同じ本文の別の値・本文の違う値・参照の違う値・別の型と比べる |  | ◯ |
+| OU | OU-1 | **[本文]** |  |  |
+| OU | OU-1.1 | └ 作った時点の写しを持ち、外の書き換えが及ばない | ◯ |  |
+| OU | OU-2 | **[比較]** |  |  |
+| OU | OU-2.1 | └ 参照と本文が同じなら等しく、ハッシュの値も同じ・どちらかが違えば等しくない |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01・C02: `DslManageDomainTest#content`（写しと文字列化・比較） [Unit]
-- C03: `DslManageDomainTest#entitiesToString`（DslAppliedRevisionRecord・DslPreviewRecord） [Unit]
+- C01・C02: `DslManageDomainTest#content`（写しと比較） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。
-- 本文を文字列化で出さない確かめ（C01・C03）は、利用者が投入した DSL の中身を `TraceAspect` のログに出さないための裏付け。
+- 本文を文字列化で出さない確かめ（C01・C03）は、利用者が投入した DSL の中身を `TraceAspect` のログに出さないための裏付け、としていた。
+- 消した（3巡目 伏せ字）: C03（`DslManageDomainTest#entitiesToString`）と、C01 の OU-3.1（toString はバイト数だけで本文が出ない）。本体の `DslContent`・`DslAppliedRevisionRecord`・`DslPreviewRecord` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、文字列の形の表明を消した（`#content` の `@DisplayName` から「never prints the body」を外した）。行の IN-1.3・OU-3 を消し、表の名前から「本文を持つエンティティ」と「文字列化」を外した。
 
 ### DslDownload（ダウンロードのファイル名）
 
@@ -224,17 +223,16 @@
 | :--- | :--- | :--- | :---: |
 | IN | IN-1 | **[誤りの項目]** |  |
 | IN | IN-1.1 | └ 種類・行・桁・path・文言（どれも目印の値を含む） | ◯ |
-| OU | OU-1 | **[toString]** |  |
-| OU | OU-1.1 | └ 種類・行・桁だけが決まった形で出て、path と文言が出ない | ◯ |
 | OU | OU-2 | **[値]** |  |
 | OU | OU-2.1 | └ path と文言をそのまま持つ | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `DslManageDomainTest#errorItemToStringHidesValues` [Unit]
+- C01: `DslManageDomainTest#errorItemKeepsValues` [Unit] — path と文言をそのまま持つ（3巡目 伏せ字で、もとの `#errorItemToStringHidesValues` の文字列化の表明を消して名前を変えた）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補（ファイルをまたぐ）: `docs/pcl/backend/dsl.md` の DslError の表（`DslErrorTest#toStringHidesUserValues`）と同じ形の確かめ（型は別）。型が別のため残してよい。
+- 重複候補（ファイルをまたぐ）: `docs/pcl/backend/dsl.md` の DslError の表（`DslErrorTest#keepsUserValues`。3巡目 伏せ字の前は `#toStringHidesUserValues`）と同じ形の確かめ（型は別）。型が別のため残してよい。
 - 消した（2巡目 段3）: C02（`DslManageDomainTest#errorItemWithoutPosition`。位置の無い誤りの項目の文字列）は、null をつなぐだけの Java の文字列の連結を見ていた。値を伏せることは C01 が確かめる。
+- 消した（3巡目 伏せ字）: C01 の OU-1（toString。種類・行・桁だけが決まった形で出て、path と文言が出ない）。本体の `DslErrorItem#toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、文字列の形の表明を消した。TRACE のログに誤りの値が出ないことは `ApplicationSecretLeakIT.NavigationAndDsl#dslSubmit`（architecture.md の C17）が受け持つ。
 
 ## generate
 
@@ -657,7 +655,7 @@
 | OU | OU-5.2 | └ DEBUG に表の数・バイト数・時間の内訳の鍵だけ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
 | OU | OU-5.3 | └ ログに本文の値・表の名前・コメント・スキーマの名前が出ない |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |
 | OU | OU-6 | **[値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-6.1 | └ 写しを持ち外の書き換えが及ばない・本文とハッシュで比べる・toString はバイト数だけ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-6.1 | └ 写しを持ち外の書き換えが及ばない・本文とハッシュで比べる |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
 | OU | OU-6.2 | └ NullPointerException |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
@@ -678,6 +676,7 @@
 - 重複候補: C08〜C10・C11〜C13 は、同じ確かめを製品ごとに流す（抽象クラスの共通の確かめ）。どちらも製品ごとの情報スキーマの読み手を通すため、対象DB の結合テストを実際の3種類の DB で行う決まり（Mandated）に従い、消す候補にしない。
 - C03 の「スキーマの名前を schemas とメニューの組に書く」は C11〜C13 と重なる（Unit と IT-TC）。
 - C18 は `DslManageDomainTest#content`（DslContent の表の C01・C02）と同じ形の値の確かめ（型は別）。
+- 直した（3巡目 伏せ字）: C18 の OU-6.1 から「toString はバイト数だけ」を外した。本体の `DefaultDslResult.Generated#toString` の上書きを外したため、文字列の表明を消し、`@DisplayName` を「…and compares by value」に変えた。
 - 対象DB の値を DSL・ログに出さない決まり（Forbidden）の裏付けとして、C04・C07・C11〜C13・C17 は消す候補にしない。
 
 ## DSL の操作（DslLifecycle と管理の API）
@@ -1217,30 +1216,6 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし（Unit は指標の記録、IT は要求の断りを見る）。
-
-### DSL の誤りの値がログに出ないこと（DslSecretLeakIT）
-
-#### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 |
-| :--- | :--- | :--- | :---: | :---: |
-| IN | IN-1 | **[前提]** |  |  |
-| IN | IN-1.1 | └ cherry.mastersmith のロガーを TRACE にして呼び出しの追跡を有効にする | ◯ | ◯ |
-| IN | IN-2 | **[投入する誤りのある本文（目印の値を含む）]** |  |  |
-| IN | IN-2.1 | └ 利用者が書いた表の名前を指すメニュー（意味の誤り） | ◯ |  |
-| IN | IN-2.2 | └ 利用者が書いたキーの重なり（解析の誤り） |  | ◯ |
-| OU | OU-1 | **[応答]** |  |  |
-| OU | OU-1.1 | └ 422 DSL_INVALID | ◯ | ◯ |
-| OU | OU-2 | **[ログ]** |  |  |
-| OU | OU-2.1 | └ 読み込みの呼び出しの追跡と誤りの種類は出る | ◯ | ◯ |
-| OU | OU-2.2 | └ 目印の値がログに出ない | ◯ | ◯ |
-
-#### 2. 列とテストの対応表
-- C01: `DslSecretLeakIT#semanticErrorLeaksNothing` [IT]
-- C02: `DslSecretLeakIT#parseRejectionLeaksNothing` [IT]
-
-#### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: なし。機能ごとの SecretLeakIT は決まりで必要なため、消す候補にしない。
-- 重複候補（表をまたぐ）: 誤りの項目の文字列化で値を伏せることは、DslErrorItem の表（Unit）でも確かめる。IT は TraceAspect を通した実際のログを見るため価値あり。
 
 ## プレビューの照合・要約・違い
 

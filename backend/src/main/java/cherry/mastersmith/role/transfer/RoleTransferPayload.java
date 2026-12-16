@@ -19,8 +19,6 @@ import java.util.Objects;
 
 /**
  * 確かめ・適用で受けた権限の YAML の本文のバイト列（NFR1.9）。読み込みの部品にはバイト列のまま渡し、文字列にしない。
- *
- * <p>{@link #toString()} は大きさだけを出し、中身（ロールの名前・対象の名前・値）を出さない。
  */
 public final class RoleTransferPayload {
 
@@ -60,11 +58,5 @@ public final class RoleTransferPayload {
      */
     public String sha256() {
         return TransferFingerprint.sha256Hex(bytes);
-    }
-
-    /** 大きさだけを出す。 */
-    @Override
-    public String toString() {
-        return "RoleTransferPayload[bytes=" + bytes.length + "]";
     }
 }

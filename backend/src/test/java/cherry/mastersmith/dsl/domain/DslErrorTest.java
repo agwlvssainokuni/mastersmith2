@@ -22,19 +22,15 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * DSL の誤り1つ（{@link DslError}）の文字列化の単体テスト（Intent 261015-deps-ui-carryover の FR3.1）。利用者が書いた値（{@code path}
- * の中の名前と埋める値）が出ず、種類・位置・文言の鍵・埋める値の件数が出ることを確かめる。
+ * DSL の誤り1つ（{@link DslError}）の単体テスト。利用者が書いた値（{@code path} の中の名前と埋める値）を受け取ったまま持つことを確かめる。
  *
- * <p>2巡目 段3（テストの見直し）で、位置と埋める値の無い誤りの文字列（null と 0 をつなぐだけ）と、読み込みの結果
- * {@code DslReadResult.Invalid}（{@code toString} を上書きしない record）の文字列の確かめを消した。どちらも Java の文字列の連結と record
- * の既定の文字列化だけを見ていた。
+ * <p>3巡目で、文字列化（{@code toString}）の確かめを消した。値を伏せることは {@code TraceAspect} の側で一律に行う形に変えたため。
  */
 class DslErrorTest {
 
     @Test
-    @DisplayName(
-            "toString prints the kind, position, message key and the number of arguments but no user-written value")
-    void toStringHidesUserValues() {
+    @DisplayName("the error keeps the path and the arguments as given")
+    void keepsUserValues() {
         DslError error = new DslError(
                 DslErrorKind.DUPLICATE_KEY,
                 24,
@@ -43,10 +39,6 @@ class DslErrorTest {
                 DslMessageKeys.DUPLICATE_KEY,
                 List.of("MARKER_ARG_1", "MARKER_ARG_2"));
 
-        assertThat(error.toString())
-                .isEqualTo("DslError[kind=DUPLICATE_KEY, line=24, column=1, messageKey=dsl.key.duplicate,"
-                        + " messageArgs=2 items]")
-                .doesNotContain("MARKER_PATH", "MARKER_ARG_1", "MARKER_ARG_2");
         assertThat(error.path()).isEqualTo("schemas.MARKER_PATH");
         assertThat(error.messageArgs()).containsExactly("MARKER_ARG_1", "MARKER_ARG_2");
     }

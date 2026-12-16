@@ -21,8 +21,6 @@ import java.util.Objects;
 /**
  * 権限の YAML の書き出しの結果（FS の 2.13、BR9.14・NFR2.9）。
  *
- * <p>{@link #toString()} は大きさと上限を超えたかだけを出す（NFR1.9）。
- *
  * @param yaml 書き出した本文（UTF-8）
  * @param exceedsImportLimit 本文の大きさが読み込みの上限を超えたか（応答のヘッダーで知らせる）
  */
@@ -31,11 +29,5 @@ public record TransferExport(RoleTransferPayload yaml, boolean exceedsImportLimi
     /** 本文が必須であることを確かめる。 */
     public TransferExport {
         Objects.requireNonNull(yaml, "yaml");
-    }
-
-    /** 大きさと上限を超えたかだけを出す。 */
-    @Override
-    public String toString() {
-        return "TransferExport[bytes=" + yaml.size() + ", exceedsImportLimit=" + exceedsImportLimit + "]";
     }
 }

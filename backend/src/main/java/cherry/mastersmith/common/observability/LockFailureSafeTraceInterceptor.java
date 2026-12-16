@@ -34,7 +34,8 @@ import org.springframework.aop.interceptor.CustomizableTraceInterceptor;
  * </ul>
  *
  * <p>ほかの例外、入る・出るときの文言は今までどおり。設定の項目と既定値（{@code mastersmith.trace.*}）は変えない。
- * {@code log-exception-stack-trace} が true のままでも、排他の失敗の連なりの文は出ない。
+ * {@code log-exception-stack-trace} が true のままでも、排他の失敗の連なりの文は出ない。引数と戻り値の伏せ字は、子の
+ * {@link MaskingTraceInterceptor} が受け持つ（3巡目 伏せ字）。
  */
 public class LockFailureSafeTraceInterceptor extends CustomizableTraceInterceptor {
 

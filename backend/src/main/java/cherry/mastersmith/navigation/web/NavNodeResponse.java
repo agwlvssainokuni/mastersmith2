@@ -54,10 +54,4 @@ public record NavNodeResponse(
                 node.items().stream().map(NavNodeResponse::from).toList(),
                 node.tableKind() == null ? null : node.tableKind().name());
     }
-
-    /** 位置の道・移れるか・子の数だけを出す（木を毎回文字列にしないため。計画の D-6）。 */
-    @Override
-    public String toString() {
-        return "NavNodeResponse[id=" + id + ", navigable=" + navigable + ", items=" + items.size() + "]";
-    }
 }

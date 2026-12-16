@@ -88,12 +88,4 @@ class ProfileValidationTest {
         assertThatThrownBy(() -> new ProfileUpdate(" 前後に空白 ", Language.JA))
                 .isInstanceOf(IllegalArgumentException.class);
     }
-
-    @Test
-    @DisplayName("toString of the update hides the name")
-    void updateRedacted() {
-        ProfileUpdate update = new ProfileUpdate("漏れ確認 花子", Language.JA);
-
-        assertThat(update.toString()).doesNotContain("漏れ確認").contains("language=ja");
-    }
 }

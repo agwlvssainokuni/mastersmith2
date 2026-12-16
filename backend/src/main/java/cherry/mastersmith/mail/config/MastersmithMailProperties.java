@@ -24,22 +24,12 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * <p>文字列で受け、{@code @Validated} を付けない。値が不正でも起動を続け、起動時の点検（{@link MailSettings#inspect}）で
  * 「設定がない」にするため（BR1.3）。設定は環境変数だけから受け取る（BR1.1）。
  *
- * @param from 差出人のメールアドレス（文字列にするときは有無だけ）
- * @param fromName 差出人の表示名（無ければ {@code MasterSmith}。文字列にするときは有無だけ）
+ * @param from 差出人のメールアドレス
+ * @param fromName 差出人の表示名（無ければ {@code MasterSmith}）
  */
 @ConfigurationProperties("mastersmith.mail")
 public record MastersmithMailProperties(String from, String fromName) {
 
     /** 設定の接頭辞。 */
     public static final String PREFIX = "mastersmith.mail";
-
-    /** 差出人と表示名の値を伏せて、有無だけを文字列にする（security-design.md の 4.4）。 */
-    @Override
-    public String toString() {
-        return "MastersmithMailProperties[from=" + presence(from) + ", fromName=" + presence(fromName) + "]";
-    }
-
-    private static String presence(String value) {
-        return value == null || value.isEmpty() ? "(empty)" : "***";
-    }
 }

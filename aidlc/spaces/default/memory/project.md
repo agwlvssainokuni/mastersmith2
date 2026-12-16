@@ -71,7 +71,7 @@
 
 - ドキュメントや説明文中でファイル・ディレクトリのパスに言及する際は、絶対パスではなくプロジェクトルートからの相対パスで記述する（例: `aidlc/spaces/default/memory/project.md`）。 (learned 2026-09-22) <!-- cid:260922-auth-audit-base:intent-capture:64b945310a4c7f4ef0d40407fd6e745789656be88a6ef14e9a0b837f7f39aba8 -->
 - 機能設計のエンティティには、アプリが独自に持つデータだけを書く。フレームワーク（Spring Boot・Spring Security・Micrometer Tracing・Actuator・SLF4J など）が提供する仕組みや設定値（ログの1件、トレースの情報、接続設定、アクセス制御の設定など）はエンティティにせず、求める振る舞いを決まり（rules）として書く。 (learned 2026-09-22) <!-- cid:260922-auth-audit-base:functional-design:5b233759b75786707968b69af9d5714d020655d16743c718d001c1fbf9b747db -->
-- `TraceAspect` は web・service・domain・repository の層の引数と戻り値を TRACE のログに文字列で出す。個人に関する値（検索の文字・メールアドレス・氏名）と秘密（トークン・招待の URL・宛先）は、controller が受け取る時点の型から repository の口まで、すべての経路で文字列にすると伏せ字になる型のまま渡し（String で受けて中で包む形はログに出る）、どこで文字列にするかを設計に書く。または `TraceAspect` の対象の層の外の用途名の下位パッケージに置く。 (merged 2026-11-04)
+- `TraceAspect` は web・service・domain・repository の層の引数と戻り値を TRACE のログに出すが、宣言の型で一律に伏せる（プリミティブ・包む型・列挙・null のほかは `型名[***]`。`Object` と宣言した所は中身が数でも伏せる）。そのため、個人に関する値（検索の文字・メールアドレス・氏名）と秘密（トークン・招待の URL・宛先）を伏せ字の型で包んで渡す必要は無い。伏せずに出るのはプリミティブと包む型と列挙だけなので、業務データの値や個人に関する値を `long`・`Long` などの数の型や列挙で宣言して層をまたいで渡さない。 (merged 2026-11-04)（2026-12-16 3巡目のリファクタリングで書き換え。型ごとの伏せ字をやめ、一律の伏せ字にした）
 - 排他の上限切れなどの例外の連なり（H2 の MVStoreException の文など）には、行の全部の列の値が入りうる。行の排他の読み取り（FOR UPDATE・@Lock）だけでなく書き込みの問い合わせ（@Modifying）も含めて経路を洗い出し、例外は `TraceAspect` の対象の層の外へ出さず、受けた所でクラスの名前だけをログに出す。 (merged 2026-11-04)
 
 ## Tech Stack

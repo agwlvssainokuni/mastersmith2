@@ -20,7 +20,7 @@
 | `backend/src/test/java/cherry/mastersmith/invitation/repository/InvitationSchemaIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/invitation/service/InvitationCleanupIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/invitation/service/InvitationCleanupJobTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/invitation/service/InvitationConcurrencyIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/invitation/service/InvitationConcurrencyIT.java` | [IT]（3巡目 伏せ字で、もとの `InvitationSecretLeakIT.UniqueViolation#traceLevel` を `#overlapLeaksNothing` として移した） |
 | `backend/src/test/java/cherry/mastersmith/invitation/service/InvitationMailDispatcherTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/invitation/service/InvitationSendResultIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/invitation/service/InvitationServiceSupportTest.java` | [Unit] |
@@ -29,14 +29,13 @@
 | `backend/src/test/java/cherry/mastersmith/invitation/service/RegistrationConcurrencyIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/invitation/service/RegistrationRollbackIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/invitation/service/RegistrationServiceTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/invitation/web/InvitationAdminApiIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/invitation/web/InvitationAdminApiIT.java` | [IT]（3巡目 伏せ字で、もとの `InvitationSecretLeakIT.LockTimeout#traceLevel` を組 `LockTimeout`（`@Nested`）の `#traceLevel` として移した） |
 | `backend/src/test/java/cherry/mastersmith/invitation/web/InvitationAuditIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/invitation/web/InvitationAuditWriteFailureIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/invitation/web/InvitationFlowIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/invitation/web/InvitationMailIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/invitation/web/InvitationSecretLeakIT.java` | [IT]（段4で、もとの `InvitationSecretLeakIT`・`InvitationLockTimeoutLeakIT`・`InvitationUniqueViolationSecretLeakIT` の3クラスを、`Flow`・`LockTimeout`・`UniqueViolation` の組（`@Nested`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/invitation/web/InvitationSendConnectionIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/invitation/web/InvitationSendFailureIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/invitation/web/InvitationSendFailureIT.java` | [IT]（3巡目 伏せ字で、もとの `InvitationSecretLeakIT.Flow#sendFailureLeaksNothing` を `#refusedConnectionWithTrace` として移した） |
 | `backend/src/test/java/cherry/mastersmith/invitation/web/InvitedPersonAuthenticationIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/invitation/web/RegistrationApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/invitation/web/RegistrationPublicScopeIT.java` | [IT] |
@@ -45,11 +44,11 @@
 
 ## 表の目次
 
-1. InvitationToken（招待のトークン）（12 列）
+1. InvitationToken（招待のトークン）（11 列）
 2. InvitationRequestValidation（招待の要求の入力の検証）と InvitationEmail（19 列）
 3. InvitationValidity（有効の判定と拒否の理由）（9 列）
-4. BaseUrlRule（ベース URL の決まり）（16 列）
-5. RegistrationUrl（招待の URL）（3 列）
+4. BaseUrlRule（ベース URL の決まり）（15 列）
+5. RegistrationUrl（招待の URL）（2 列）
 6. RegistrationValidation（登録の完了の入力の検証）（16 列）
 7. InvitationDomainValues（使える設定・問題の種類・出来事・送信の結果・変換）（15 列）
 8. InvitationSettings（招待の設定の起動時の確かめ）（13 列）
@@ -61,33 +60,34 @@
 14. 招待の発行（InvitationService.invite・`POST /api/admin/invitations`）：置き換え・同時の招待・送信の最中の接続（7 列）
 15. 招待の一覧（InvitationService.list・`GET /api/admin/invitations`・一覧の問い合わせ）（14 列）
 16. 送り直しと取り消し（InvitationService.resend・cancel・`POST .../{id}/resend`・`DELETE .../{id}`）（11 列）
-17. 招待の管理の API の認可（2 列）
-18. リンクの確かめ（RegistrationService.verify・`POST /api/registration/verify`）（13 列）
+17. 招待の管理の API の認可（4 列）
+18. リンクの確かめ（RegistrationService.verify・`POST /api/registration/verify`）（12 列）
 19. 登録の完了（RegistrationService.complete・`POST /api/registration/complete`）（25 列）
 20. 同じ招待への同時の操作（RegistrationConcurrencyIT）（5 列）
 21. 登録の公開の範囲（RegistrationPublicScopeIT）（7 列）
 22. 招待中の人の認証（InvitedPersonAuthenticationIT）（4 列）
 23. 招待と登録の監査（InvitationAuditIT・InvitationAuditWriteFailureIT）（9 列）
-24. 招待と登録の秘密の漏れ（InvitationSecretLeakIT.Flow#noSecretLeaks）（1 列）
-25. 招待の行の排他の読み取り（InvitationLockQueriesImpl と上限切れ）（11 列）
-26. 招待の DB アクセスと表（InvitationRepositoryIT#reads・InvitationSchemaIT）（4 列）
-27. 招待から登録・ログインまでの代表の流れ（2 列）
-28. 招待の機能の境界（InvitationBoundaryArchitectureTest）（5 列）
+24. 招待の行の排他の読み取り（InvitationLockQueriesImpl と上限切れ）（11 列）
+25. 招待の DB アクセスと表（InvitationRepositoryIT#reads・InvitationSchemaIT）（4 列）
+26. 招待から登録・ログインまでの代表の流れ（2 列）
+27. 招待の機能の境界（InvitationBoundaryArchitectureTest）（5 列）
 
 ## 重複候補の要約
 
-この PCL 全体（28 枚の表・270 列。2巡目 段3で数え直した。境界の表の1列を消した）で、変換メモに「重複候補」として挙げた組は 49 件です（「重複ではない」と判断したものを除く）。段3（重複を消す）では、漏れの確かめの INFO の回の2つ（3. と 8.）を消しました（合わせて 2 列）。ほかの候補は、まとめる候補か、層の価値がある組のため残しました。段4（重複をまとめる）で、Spring のテストの文脈をそれぞれ起こしていた3つの SecretLeakIT を `InvitationSecretLeakIT` の組（`@Nested`。`Flow`・`LockTimeout`・`UniqueViolation`）にまとめ（文脈の起動が3回から1回になった。TRACE の確かめは全部残した）、招待の管理の API の認可の確かめを `team.md` の「権限ごとの API の認可のテストの共通の形」の表（`InvitationAdminApiIT#authorization`、4つの口 × 4つの主体 = 16 行）にした。そのほかのまとめる候補は、片方を消して他方に任せる形・表明を外して絞る形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組のため、各表の変換メモに「残した（まとめない）」と理由を書きました。2巡目 段3（テストの見直し）で、移行の履歴の行だけを見る確かめ（`InvitationSchemaIT#migrationApplied`）を消しました（1 列。表 26 の変換メモ）。目立つものは次のとおりです。
+この PCL 全体（27 枚の表・265 列。3巡目 伏せ字で数え直した。前は 28 枚の表・270 列。下の「3巡目 伏せ字」の段落）で、変換メモに「重複候補」として挙げた組は 49 件です（「重複ではない」と判断したものを除く）。段3（重複を消す）では、漏れの確かめの INFO の回の2つ（3. と 8.）を消しました（合わせて 2 列）。ほかの候補は、まとめる候補か、層の価値がある組のため残しました。段4（重複をまとめる）で、Spring のテストの文脈をそれぞれ起こしていた3つの SecretLeakIT を `InvitationSecretLeakIT` の組（`@Nested`。`Flow`・`LockTimeout`・`UniqueViolation`）にまとめ（文脈の起動が3回から1回になった。TRACE の確かめは全部残した）、招待の管理の API の認可の確かめを `team.md` の「権限ごとの API の認可のテストの共通の形」の表（`InvitationAdminApiIT#authorization`、4つの口 × 4つの主体 = 16 行）にした。そのほかのまとめる候補は、片方を消して他方に任せる形・表明を外して絞る形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組のため、各表の変換メモに「残した（まとめない）」と理由を書きました。2巡目 段3（テストの見直し）で、移行の履歴の行だけを見る確かめ（`InvitationSchemaIT#migrationApplied`）を消しました（1 列。表 25 の変換メモ。3巡目 伏せ字で表 24 を外す前は表 26）。目立つものは次のとおりです。
 
 2巡目 段1（テストの時間）で、招待の送信の失敗の IT のうち失敗の種類だけが違う2つ（`InvitationSendFailureIT#connectionRefused`・`#silentReceiver`）と、設定が無いときの 503 の SMTP なしの組（`InvitationAdminApiIT#notConfigured` の1つ）を消し、同じ設定で起動していた `InvitationMailIT#noBaseUrlWithHost` を `InvitationAdminApiIT#notConfigured` の起動の中へ移した（アプリの起動が4回減った）。理由はそれぞれの表の変換メモ。
 
+3巡目 伏せ字（本体の型ごとの toString の上書きを外し、追跡の引数と戻り値を宣言の型で一律に伏せる形にした。機能ごとの `*SecretLeakIT` は `ApplicationSecretLeakIT` にまとめた）で、次のとおり直した。文字列の形（伏せ字）を確かめていた単体テストの列を消した（InvitationToken の C11・BaseUrlRule の C16・RegistrationUrl の C02・リンクの確かめの C05 はメソッドごと、または表明のまとまりごと消した）。表明だけを消した列は OU を直した（InvitationEmail の C15 は値を読み出す確かめに変わった。招待の一覧の C01 はページの文字列の OU-2.4 を外した）。`InvitationSecretLeakIT` を消し、表 24「招待と登録の秘密の漏れ（InvitationSecretLeakIT.Flow#noSecretLeaks）」（1 列）を外した。その主な流れは `ApplicationSecretLeakIT.InvitationsAndMail#invitationFlow`（architecture.md の「アプリ全体の漏えいの防止」の表）が受け持つ。表 24 の確かめのうち、すべての行が JSON であること（もとの OU-1.2）、招待と登録の監査の行が5件であること（OU-3.1 の件数。招待の監査の件数は表 23 の `InvitationAuditIT` が別に確かめる）、送り直しの応答に `register#token` が無いこと（OU-2.2 の一部。招待の応答は招待の一覧の表の C13 `InvitationAdminApiIT#createsAndLists` が見る）は移していない。ほかの3つの組は、もとの機能の結合テストへ移した: 送信の失敗（送信の失敗の表の C09 → C10 `InvitationSendFailureIT#refusedConnectionWithTrace`）・排他の上限切れ（排他の表の C11 → C13 `InvitationAdminApiIT.LockTimeout#traceLevel`）・招待中の一意の違反（招待の発行の表（置き換え・同時の招待）の C07 → C09 `InvitationConcurrencyIT#overlapLeaksNothing`）。あわせて `InvitationConcurrencyIT#onlyOneIsCreated`（同じ表の C05）の発行の監査の数えを、このテストの始めの番号より後の行に絞った（同じ内部DB を使う新しいテストが行を足すため。期待の値の 1 は同じ）。表から外した列は 5 列（移した 3 列は外して足した）で、今は 27 枚の表・265 列。目次の番号は、表 24 を外して 25〜28 を 24〜27 に振り直した。あわせて、目次の表 17 の列の数を実際の 4 列に直した（前は 2 列と書いていた）。
+
 1. 同じ層で一方が他方の一部: `InvitationMailIT#lineBreakRecipient` は `InvitationAdminApiIT#inputErrors` の CRLF の回（400・行もメールも増えない）の一部。まとめる候補（メールが届かない確かめは残す）。 段4でも残した（まとめない）: 片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 2. 同じ層で同じ組の境目: `InvitationCleanupIT#endedBoundary`・`#expiredPendingBoundary`・`#resentRowIsKept` と `InvitationRepositoryIT#deleteEnded`・`#deleteExpiredPending`（境目ちょうど・1 マイクロ秒後・送り直した行）。境目の確かめを片方に寄せる候補。 段4でも残した（まとめない）: 境目の確かめを片方に寄せる形は共通の決まりの 4 に当たるため。
-3. 同じ準備の作り直し: `InvitationConcurrencyIT#onlyOneIsCreated` と `InvitationUniqueViolationSecretLeakIT#traceLevel`（段4で `InvitationSecretLeakIT.UniqueViolation#traceLevel` にまとめた）（同じアドレスへの同時の招待で1件が招待・1件が招待中）。結果の確かめをどちらかに寄せる候補（SecretLeakIT は決まりで必要なため残す）。段3で、同じクラスの `#infoLevel` を消した（本体にログの水準で分かれる経路は無く、TRACE の出力は INFO の行をすべて含む）。 段4でも残した（まとめない）: 結果の確かめを片方に寄せる形は共通の決まりの 4 に当たり、文脈（待ち合わせの部品と TRACE）も違うため。
+3. 同じ準備の作り直し: `InvitationConcurrencyIT#onlyOneIsCreated` と `InvitationUniqueViolationSecretLeakIT#traceLevel`（段4で `InvitationSecretLeakIT.UniqueViolation#traceLevel` にまとめた。3巡目 伏せ字で同じ `InvitationConcurrencyIT` の `#overlapLeaksNothing` へ移した）（同じアドレスへの同時の招待で1件が招待・1件が招待中）。結果の確かめをどちらかに寄せる候補（SecretLeakIT は決まりで必要なため残す）。段3で、同じクラスの `#infoLevel` を消した（本体にログの水準で分かれる経路は無く、TRACE の出力は INFO の行をすべて含む）。 段4でも残した（まとめない）: 結果の確かめを片方に寄せる形は共通の決まりの 4 に当たり、文脈（待ち合わせの部品と TRACE）も違うため。
 4. 同じ層で同じ組: `InvitationSendResultIT#pendingIsShownAsFailed` と `InvitationAdminApiIT#listFlags`（PENDING を FAILED と見せる）。`InvitationServiceTest#listRows`（ページ 3）と `InvitationAdminApiIT#listing`（ページ 3）。`RegistrationApiIT#verifyValid`（一致しない 43 文字）と `RegistrationPublicScopeIT#postsArePublic`。
 5. 同じ Unit の層の重なり: `InvitationServiceSupportTest#issuer`・`#catalog` と `InvitationTokenTest#generated`・`#distinctAndStable`、`InvitationDomainValuesTest#problemTypes`。
 6. 下の層と同じ境界の繰り返し: `RegistrationApiIT#rejectionsAreIdentical` の 42 文字・44 文字・使えない文字の3回（`InvitationTokenTest` の境界と同じ。API では1回に絞る候補）。 段4でも残した（まとめない）: 回数を絞る形は流れるケースの数が減り、共通の決まりの 4 に当たるため。
 7. 層の違う同じ組（価値ありと判断）: `InvitationServiceTest` と `InvitationAdminApiIT`、`RegistrationServiceTest` と `RegistrationApiIT`・`RegistrationRollbackIT` の多く。IT は実際の DB・Spring の配線・応答の形を見る。
-8. 決まりで必要なため消さない組: `InvitationFlowIT` と `PgInvitationFlowIT`、`RegistrationPublicScopeIT` と `PgInvitationFlowIT#unknownTokenIsRejected`（[Pg-IT]）、`InvitationLockTimeoutLeakIT` の TRACE（段4で `InvitationSecretLeakIT.LockTimeout` にまとめた）。同じクラスの INFO（`#infoLevel`）は段3で消した（3. と同じ理由）。
+8. 決まりで必要なため消さない組: `InvitationFlowIT` と `PgInvitationFlowIT`、`RegistrationPublicScopeIT` と `PgInvitationFlowIT#unknownTokenIsRejected`（[Pg-IT]）、`InvitationLockTimeoutLeakIT` の TRACE（段4で `InvitationSecretLeakIT.LockTimeout` にまとめた。3巡目 伏せ字で `InvitationAdminApiIT.LockTimeout` へ移した）。同じクラスの INFO（`#infoLevel`）は段3で消した（3. と同じ理由）。
 9. 残した: `InvitationBoundaryArchitectureTest#transactionsOnlyInService`（全体の `ArchitectureTest` は service の外の `@Transactional` だけを禁じ、招待の機能の中では service の中の注釈も禁じて `TransactionTemplate` を service に限るこちらの方が厳しい。全体の規則に含まれないため）。
 
 ## 表
@@ -97,35 +97,33 @@
 ### InvitationToken（招待のトークン）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[作り方]** | | | | | | | | | | | | |
-| IN | IN-1.1 | └ 乱数から生成する | ◯ | ◯ | | | | | | | | | ◯ | ◯ |
-| IN | IN-1.2 | └ 文字列から作る・読む | | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | |
-| IN | IN-2 | **[文字列の形]** | | | | | | | | | | | | |
-| IN | IN-2.1 | └ 許す文字だけで 43 文字（英大文字と末尾の `_`） | | | ◯ | ◯ | | | | | | | | |
-| IN | IN-2.2 | └ `-` だけで 43 文字 | | | | ◯ | | | | | | | | |
-| IN | IN-2.3 | └ null | | | | | ◯ | | | | | | | |
-| IN | IN-2.4 | └ 空文字 | | | | | | ◯ | | | | | | |
-| IN | IN-2.5 | └ 42 文字 | | | | | | | ◯ | | | | | |
-| IN | IN-2.6 | └ 44 文字 | | | | | | | | ◯ | | | | |
-| IN | IN-2.7 | └ 43 文字目が URL セーフの Base64 の外の文字（`+`・`/`・`=`・空白・全角・アクセント付き） | | | | | | | | | ◯ | | | |
-| IN | IN-2.8 | └ 任意の文字列（長さ 50 まで・41〜45 文字の Base64 系の文字） | | | | | | | | | | ◯ | | |
-| IN | IN-3 | 生成した値を読み直す | | ◯ | | | | | | | | | | ◯ |
-| OU | OU-1 | **[値とハッシュ]** | | | | | | | | | | | | |
-| OU | OU-1.1 | └ 値は 43 文字で URL セーフの文字だけ | ◯ | | | | | | | | | | | |
-| OU | OU-1.2 | └ ハッシュは 32 バイト | ◯ | | | | | | | | | | | |
-| OU | OU-1.3 | └ 2回の生成の値とハッシュが異なる | | ◯ | | | | | | | | | | |
-| OU | OU-1.4 | └ 同じ値を読み直すと同じハッシュ・同じトークン | | ◯ | | | | | | | | | | ◯ |
-| OU | OU-1.5 | └ ハッシュは値の UTF-8 の SHA-256 | | | ◯ | | | | | | | | | |
-| OU | OU-2 | **[parse]** | | | | | | | | | | | | |
-| OU | OU-2.1 | └ 読める | | | | ◯ | | | | | | | | ◯ |
-| OU | OU-2.2 | └ 読めない（空） | | | | | ◯ | ◯ | ◯ | ◯ | ◯ | | | |
-| OU | OU-2.3 | └ 43 文字ですべて許す文字のときに限り読める | | | | | | | | | | ◯ | | |
-| OU | OU-3 | **[コンストラクター]** | | | | | | | | | | | | |
-| OU | OU-3.1 | └ IllegalArgumentException で、例外の文に値が出ない | | | | | | | | | ◯ | | | |
-| OU | OU-4 | **[toString]** | | | | | | | | | | | | |
-| OU | OU-4.1 | └ 値とハッシュ（16進）が出ない | | | | | | | | | | | ◯ | |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[作り方]** | | | | | | | | | | | |
+| IN | IN-1.1 | └ 乱数から生成する | ◯ | ◯ | | | | | | | | | ◯ |
+| IN | IN-1.2 | └ 文字列から作る・読む | | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | |
+| IN | IN-2 | **[文字列の形]** | | | | | | | | | | | |
+| IN | IN-2.1 | └ 許す文字だけで 43 文字（英大文字と末尾の `_`） | | | ◯ | ◯ | | | | | | | |
+| IN | IN-2.2 | └ `-` だけで 43 文字 | | | | ◯ | | | | | | | |
+| IN | IN-2.3 | └ null | | | | | ◯ | | | | | | |
+| IN | IN-2.4 | └ 空文字 | | | | | | ◯ | | | | | |
+| IN | IN-2.5 | └ 42 文字 | | | | | | | ◯ | | | | |
+| IN | IN-2.6 | └ 44 文字 | | | | | | | | ◯ | | | |
+| IN | IN-2.7 | └ 43 文字目が URL セーフの Base64 の外の文字（`+`・`/`・`=`・空白・全角・アクセント付き） | | | | | | | | | ◯ | | |
+| IN | IN-2.8 | └ 任意の文字列（長さ 50 まで・41〜45 文字の Base64 系の文字） | | | | | | | | | | ◯ | |
+| IN | IN-3 | 生成した値を読み直す | | ◯ | | | | | | | | | ◯ |
+| OU | OU-1 | **[値とハッシュ]** | | | | | | | | | | | |
+| OU | OU-1.1 | └ 値は 43 文字で URL セーフの文字だけ | ◯ | | | | | | | | | | |
+| OU | OU-1.2 | └ ハッシュは 32 バイト | ◯ | | | | | | | | | | |
+| OU | OU-1.3 | └ 2回の生成の値とハッシュが異なる | | ◯ | | | | | | | | | |
+| OU | OU-1.4 | └ 同じ値を読み直すと同じハッシュ・同じトークン | | ◯ | | | | | | | | | ◯ |
+| OU | OU-1.5 | └ ハッシュは値の UTF-8 の SHA-256 | | | ◯ | | | | | | | | |
+| OU | OU-2 | **[parse]** | | | | | | | | | | | |
+| OU | OU-2.1 | └ 読める | | | | ◯ | | | | | | | ◯ |
+| OU | OU-2.2 | └ 読めない（空） | | | | | ◯ | ◯ | ◯ | ◯ | ◯ | | |
+| OU | OU-2.3 | └ 43 文字ですべて許す文字のときに限り読める | | | | | | | | | | ◯ | |
+| OU | OU-3 | **[コンストラクター]** | | | | | | | | | | | |
+| OU | OU-3.1 | └ IllegalArgumentException で、例外の文に値が出ない | | | | | | | | | ◯ | | |
 
 #### 2. 列とテストの対応表
 - C01: `InvitationTokenTest#generated` [Unit]
@@ -138,12 +136,12 @@
 - C08: `InvitationTokenTest#rejectsLength`（44 文字） [Unit]
 - C09: `InvitationTokenTest#rejectsCharacters`（6 文字の `@ValueSource` を1列にまとめた。どの文字も同じ IN・OU の組） [Unit]
 - C10: `InvitationTokenTest#parsedOnlyWhenWellFormed` [Prop]
-- C11: `InvitationTokenTest#toStringHidesValue` [Unit]
 - C12: `InvitationTokenTest#generatedIsAlwaysParsed` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C02 の「生成した値を読み直すと同じハッシュ」と C12（性質ベース）は、生成→parse の往復が重なる。C12 は 200 回の生成で確かめるため C02 の往復の部分は C12 にまとめる候補（小さい。性質ベースのテストは決まりで必要なため C12 は残す）。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C05〜C09 と C10（性質ベース）は「43 文字・許す文字以外は読めない」が重なる。C10 の乱数は境界（42・44・null・空）を必ず通るとは限らないため、例の列は境界の裏付けとして残す価値あり。
+- 消した（3巡目 伏せ字）: C11（`InvitationTokenTest#toStringHidesValue`。文字列の形に値とハッシュ（16進）が出ない）。本体の型ごとの toString の上書きを外したため、メソッドごと消した（OU-4 を外した）。追跡のログにトークンが出ないことは、宣言の型で一律に伏せる追跡の部品（common.md の「MaskingTraceInterceptor」）と `ApplicationSecretLeakIT.InvitationsAndMail#invitationFlow`（architecture.md）が受け持つ。
 
 ### InvitationRequestValidation（招待の要求の入力の検証）と InvitationEmail
 
@@ -188,7 +186,7 @@
 | OU | OU-2.3 | └ toEmail は IllegalArgumentException で、例外の文に値が出ない | | | | | ◯ | ◯ | ◯ | | | | | | | | | | | | |
 | OU | OU-2.4 | └ toLanguage は IllegalArgumentException | | | | | | | | | | | | | | | | | | ◯ | |
 | OU | OU-3 | **[InvitationEmail]** | | | | | | | | | | | | | | | | | | | |
-| OU | OU-3.1 | └ toString に値が出ない | | | | | | | | | | | | | | | ◯ | | | | |
+| OU | OU-3.1 | └ 値をそのまま持つ（`value()` が正規化済みの値） | | | | | | | | | | | | | | | ◯ | | | | |
 | OU | OU-3.2 | └ IllegalArgumentException | | | | | | | | | | | | | | | | ◯ | ◯ | | |
 
 #### 2. 列とテストの対応表
@@ -206,7 +204,7 @@
 - C12: `InvitationRequestValidationTest#languageExactMatch`（対応しない言語） [Unit]
 - C13: `InvitationRequestValidationTest#languageExactMatch`（後ろに空白） [Unit]
 - C14: `InvitationRequestValidationTest#lineBreakAlwaysRejected` [Prop]
-- C15: `InvitationRequestValidationTest#emailValueType`（正規化済み） [Unit]
+- C15: `InvitationRequestValidationTest#emailValueType`（正規化済み） [Unit]（3巡目 伏せ字で、文字列の形に値が出ないことの表明を、値をそのまま持つことの表明に変えた。`@DisplayName` を「the invitation email value type accepts only normalized valid values」に変えた）
 - C16: `InvitationRequestValidationTest#emailValueType`（大文字を含む） [Unit]
 - C17: `InvitationRequestValidationTest#emailValueType`（@ の無い値） [Unit]
 - C18: `InvitationRequestValidationTest#collectsBoth`（toLanguage("EN")） [Unit]
@@ -216,6 +214,7 @@
 - 重複候補: C05〜C07 と C14（性質ベース）は「CR・LF を含めば INVALID_CHARACTER」が重なる。C05〜C07 は validate と toEmail の両方を見て、端（先頭・末尾）の場合を確実に通すため残す価値あり。性質ベースのテストは決まりで必要なため C14 は残す。
 - 残した（まとめない）: C10〜C13 は同じ OU（language: INVALID_VALUE）で、入力の形だけが違う（大文字・前後の空白・別の言語）。`@ValueSource` の4件で、同じ層の同じ組の言い換えに近いが、前後の空白はそれぞれ別の扱いの抜けを捕まえるため、まとめる候補（小さい）にとどめる。 段4の理由: もとから引数の組の表（`@ValueSource` の4件）で、行を減らすと流れるケースの数が減る。
 - 言語の確かめは API の層では `InvitationAdminApiIT` の入力の誤りの列（後述）でも見る。
+- 直した（3巡目 伏せ字）: 本体の型ごとの toString の上書きを外したため、C15 の OU-3.1 を「toString に値が出ない」から「値をそのまま持つ（`value()` が正規化済みの値）」に変えた（テストの表明が変わった）。
 
 ### InvitationValidity（有効の判定と拒否の理由）
 
@@ -266,63 +265,58 @@
 ### BaseUrlRule（ベース URL の決まり）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[設定の値]** | | | | | | | | | | | | | | | | |
-| IN | IN-1.1 | └ http の localhost とポート | ◯ | | | | | | | | | | | | | | | |
-| IN | IN-1.2 | └ https のホストだけ | | ◯ | | | | | | | | | | | | | | |
-| IN | IN-1.3 | └ https のパスの末尾に / | | | ◯ | | | | | | | | | | | | | |
-| IN | IN-1.4 | └ 前後の空白と末尾の // | | | | ◯ | | | | | | | | | | | | |
-| IN | IN-1.5 | └ 大文字の HTTPS と末尾の / | | | | | ◯ | | | | | | | | | | | |
-| IN | IN-1.6 | └ null・空文字・空白だけ・タブだけ | | | | | | ◯ | | | | | | | | | | |
-| IN | IN-1.7 | └ ftp の URL | | | | | | | ◯ | | | | | | | | | |
-| IN | IN-1.8 | └ スキームの無い値 | | | | | | | | ◯ | | | | | | | | |
-| IN | IN-1.9 | └ 相対パス | | | | | | | | | ◯ | | | | | | | |
-| IN | IN-1.10 | └ ホストの無い http:// | | | | | | | | | | ◯ | | | | | | |
-| IN | IN-1.11 | └ / が1つだけの http: | | | | | | | | | | | ◯ | | | | | |
-| IN | IN-1.12 | └ 問い合わせ（?）を含む | | | | | | | | | | | | ◯ | | | | |
-| IN | IN-1.13 | └ 断片（#）を含む | | | | | | | | | | | | | ◯ | | | |
-| IN | IN-1.14 | └ 利用者の情報（user@）を含む | | | | | | | | | | | | | | ◯ | | |
-| IN | IN-1.15 | └ ホストに空白 | | | | | | | | | | | | | | | ◯ | |
-| IN | IN-1.16 | └ 秘密に見立てたホスト名 | | | | | | | | | | | | | | | | ◯ |
-| OU | OU-1 | **[判定]** | | | | | | | | | | | | | | | | |
-| OU | OU-1.1 | └ 使える（末尾の / を除き、前後の空白を除いた値） | ◯ | ◯ | ◯ | ◯ | ◯ | | | | | | | | | | | |
-| OU | OU-1.2 | └ 使えない・警告しない（invalid が false） | | | | | | ◯ | | | | | | | | | | |
-| OU | OU-1.3 | └ 使えない・警告する（invalid が true） | | | | | | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | |
-| OU | OU-2 | **[toString]** | | | | | | | | | | | | | | | | |
-| OU | OU-2.1 | └ 値が出ない | | | | | | | | | | | | | | | | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[設定の値]** | | | | | | | | | | | | | | | |
+| IN | IN-1.1 | └ http の localhost とポート | ◯ | | | | | | | | | | | | | | |
+| IN | IN-1.2 | └ https のホストだけ | | ◯ | | | | | | | | | | | | | |
+| IN | IN-1.3 | └ https のパスの末尾に / | | | ◯ | | | | | | | | | | | | |
+| IN | IN-1.4 | └ 前後の空白と末尾の // | | | | ◯ | | | | | | | | | | | |
+| IN | IN-1.5 | └ 大文字の HTTPS と末尾の / | | | | | ◯ | | | | | | | | | | |
+| IN | IN-1.6 | └ null・空文字・空白だけ・タブだけ | | | | | | ◯ | | | | | | | | | |
+| IN | IN-1.7 | └ ftp の URL | | | | | | | ◯ | | | | | | | | |
+| IN | IN-1.8 | └ スキームの無い値 | | | | | | | | ◯ | | | | | | | |
+| IN | IN-1.9 | └ 相対パス | | | | | | | | | ◯ | | | | | | |
+| IN | IN-1.10 | └ ホストの無い http:// | | | | | | | | | | ◯ | | | | | |
+| IN | IN-1.11 | └ / が1つだけの http: | | | | | | | | | | | ◯ | | | | |
+| IN | IN-1.12 | └ 問い合わせ（?）を含む | | | | | | | | | | | | ◯ | | | |
+| IN | IN-1.13 | └ 断片（#）を含む | | | | | | | | | | | | | ◯ | | |
+| IN | IN-1.14 | └ 利用者の情報（user@）を含む | | | | | | | | | | | | | | ◯ | |
+| IN | IN-1.15 | └ ホストに空白 | | | | | | | | | | | | | | | ◯ |
+| OU | OU-1 | **[判定]** | | | | | | | | | | | | | | | |
+| OU | OU-1.1 | └ 使える（末尾の / を除き、前後の空白を除いた値） | ◯ | ◯ | ◯ | ◯ | ◯ | | | | | | | | | | |
+| OU | OU-1.2 | └ 使えない・警告しない（invalid が false） | | | | | | ◯ | | | | | | | | | |
+| OU | OU-1.3 | └ 使えない・警告する（invalid が true） | | | | | | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01〜C05: `BaseUrlRuleTest#usable`（`@CsvSource` の5件） [Unit]
 - C06: `BaseUrlRuleTest#missing`（null・空・空白・タブの4件。同じ IN 区分・同じ OU のため1列） [Unit]
 - C07〜C15: `BaseUrlRuleTest#invalid`（`@ValueSource` の9件） [Unit]
-- C16: `BaseUrlRuleTest#toStringHidesValue` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。C01〜C05・C07〜C15 は形の違う入力ごとに1件で、同じ組は無い。
+- 消した（3巡目 伏せ字）: C16（`BaseUrlRuleTest#toStringHidesValue`。判定の結果の文字列の形に値が出ない）。本体の型ごとの toString の上書きを外したため、メソッドごと消した（IN-1.16 と OU-2 を外した）。
 - 設定の値から「使えない」理由が利用できるかの API（`GET` の使える設定）は `InvitationAdminApiIT`・`InvitationSettingsTest`（後述）で見る。
 
 ### RegistrationUrl（招待の URL）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| IN | IN-1 | **[ベース URL とトークン]** | | | |
-| IN | IN-1.1 | └ パス付きの https のベース URL とトークン | ◯ | | |
-| IN | IN-1.2 | └ http の localhost のベース URL とトークン | | ◯ | |
-| IN | IN-1.3 | └ ベース URL かトークンが null | | | ◯ |
-| OU | OU-1 | **[結果]** | | | |
-| OU | OU-1.1 | └ ベース URL + `/register#token=` + トークンの値 | ◯ | | |
-| OU | OU-1.2 | └ toString に URL とトークンが出ない | | ◯ | |
-| OU | OU-1.3 | └ NullPointerException | | | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 |
+| :--- | :--- | :--- | :---: | :---: |
+| IN | IN-1 | **[ベース URL とトークン]** | | |
+| IN | IN-1.1 | └ パス付きの https のベース URL とトークン | ◯ | |
+| IN | IN-1.3 | └ ベース URL かトークンが null | | ◯ |
+| OU | OU-1 | **[結果]** | | |
+| OU | OU-1.1 | └ ベース URL + `/register#token=` + トークンの値 | ◯ | |
+| OU | OU-1.3 | └ NullPointerException | | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `RegistrationUrlTest#builds` [Unit]
-- C02: `RegistrationUrlTest#toStringHidesValue` [Unit]
 - C03: `RegistrationUrlTest#requiresValues`（2つの null を1列） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。メールの本文に URL が入ることは `InvitationMailIT`（後述）で見る。
+- 消した（3巡目 伏せ字）: C02（`RegistrationUrlTest#toStringHidesValue`。文字列の形に URL とトークンが出ない）。本体の型ごとの toString の上書きを外したため、メソッドごと消した（IN-1.2 と OU-1.2 を外した）。招待の URL がログに出ないことは、送信の失敗の表の C10 と `ApplicationSecretLeakIT.InvitationsAndMail#invitationFlow`（architecture.md）が受け持つ。
 
 ### RegistrationValidation（登録の完了の入力の検証）
 
@@ -509,7 +503,7 @@
 ### InvitationMailDispatcher と招待メールの送信の失敗
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C08 | C09 |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C08 | C10 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | IN | IN-1 | **[送信の部品の結果]** | | | | | | | |
 | IN | IN-1.1 | └ 送れた | ◯ | ◯ | | | | | |
@@ -552,13 +546,15 @@
 - C04: `InvitationMailDispatcherTest#insideTransaction` [Unit]
 - C05: `InvitationMailDispatcherTest#unexpectedPassesThrough` [Unit]
 - C08: `InvitationSendFailureIT#rejectedRecipient`（招待→送り直しの一連の流れを1列） [IT]
-- C09: `InvitationSecretLeakIT.Flow#sendFailureLeaksNothing` [IT]
+- C10: `InvitationSendFailureIT#refusedConnectionWithTrace` [IT]（3巡目 伏せ字で足した。もとの C09 `InvitationSecretLeakIT.Flow#sendFailureLeaksNothing` を移した。`@DisplayName` はもとと同じ）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した（2巡目 段1）: C06（`InvitationSendFailureIT#connectionRefused`）・C07（`#silentReceiver`）は C08 に含まれる。招待の側は失敗の種類によらず同じ1つの分岐を通る（`InvitationService` は送れたかどうかだけで送信の結果を FAILED にし、`InvitationMailDispatcher` は送れなかったときに失敗の種類をそのまま INFO の項目に載せる）。C08 が同じ確かめ（201・200 と FAILED・DB の FAILED・監査・INFO が送信ごとに1件・WARN なし・宛先なし・接続が送信ごとに1回・応答に失敗の種類なし）を行う。失敗の種類の分類（接続を拒む・応答しない）はメールの結合テスト（`MailSecretLeakIT`）が、応答しない受け手で招待が FAILED になることは `InvitationSendConnectionIT`（招待の発行の表）が、閉じた番号での招待の FAILED は C09 が確かめる。
 - 残した（まとめない）: C03（Unit）と C08（IT）は「失敗で INFO が1件・キーは3つ・WARN なし・宛先なし」が重なる。IT は実際の SMTP の拒否を通し、JSON のログの出力までを見るため価値あり。C03 は IT にまとめる候補（小さい）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - （2巡目 段1で C06 を消す前の記録）残した（まとめない）: C06 と C09 は、閉じた番号への送信の失敗で「201・FAILED・宛先がログに無い・応答に失敗の種類が無い」が重なる。C09 は機能の `SecretLeakIT` で TRACE の追跡の中を見るため、決まりで必要。まとめる候補（C06 の宛先の確かめを C09 に寄せる）にとどめる。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。 C09 は機能の SecretLeakIT で決まりで要る（段4で `InvitationSecretLeakIT.Flow#sendFailureLeaksNothing` にまとめた）。
 - 送信の最中に DB の接続を持たないことは、下の「招待の発行」の表の `InvitationSendConnectionIT` の列で見る。
+- 移した（3巡目 伏せ字）: C09（`InvitationSecretLeakIT.Flow#sendFailureLeaksNothing`）は `InvitationSendFailureIT#refusedConnectionWithTrace`（C10）へ移した。`InvitationSecretLeakIT` を消したため。もとと同じく、`cherry.mastersmith` を TRACE にした設定で閉じた番号の受け手を相手にアプリを起こし、確かめ（201 で FAILED、`ENTER InvitationMailDispatcher#dispatch` が出る、ログに宛先と招待の URL が無い、応答に失敗の種類と `register#token` が無い）は変えていない。止める前に水準を戻すことを足した（同じ JVM の後のテストへ TRACE を残さないため）。上の「消した（2巡目 段1）」と「（2巡目 段1で C06 を消す前の記録）」の C09 は、今は C10。失敗の種類の分類は `MailSendFailureIT`（mail.md。もとの `MailSecretLeakIT` の確かめを3巡目 伏せ字で移した）が確かめる。
+- 重複候補（3巡目 伏せ字）: C08 と C10 は同じクラスで、どちらも送信の失敗で宛先がログに出ず応答に失敗の種類が無いことを見る（OU-4.4・OU-5.1）。失敗の作り方（宛先の拒否か、閉じた番号か）と、C10 だけが TRACE の追跡と URL を見るため、重複ではない。
 
 ### 送信の結果の記録（recordSendResult と送り直しの追い越し）
 
@@ -778,58 +774,60 @@
 ### 招待の発行（InvitationService.invite・`POST /api/admin/invitations`）：置き換え・同時の招待・送信の最中の接続
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C07 | C08 |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C08 | C09 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | IN | IN-1 | **[経路]** | | | | | | | |
 | IN | IN-1.1 | └ 業務処理を直接呼ぶ（DB・送信は差し替え） | ◯ | ◯ | ◯ | ◯ | | | |
 | IN | IN-1.2 | └ 業務処理を直接呼ぶ（実際の DB と SMTP の受け手・既定の INFO） | | | | | ◯ | | |
-| IN | IN-1.3 | └ API（応答しない SMTP の受け手） | | | | | | | ◯ |
-| IN | IN-1.4 | └ 業務処理を直接呼ぶ（実際の DB と SMTP の受け手・TRACE） | | | | | | ◯ | |
+| IN | IN-1.3 | └ API（応答しない SMTP の受け手） | | | | | | ◯ | |
+| IN | IN-1.4 | └ 業務処理を直接呼ぶ（実際の DB と SMTP の受け手・TRACE） | | | | | | | ◯ |
 | IN | IN-2 | **[同じアドレスの招待中]** | | | | | | | |
 | IN | IN-2.1 | └ 期限切れの招待中がある | ◯ | | | | | | |
 | IN | IN-2.2 | └ 無い（保存で招待中の一意の違反、勝った行がある） | | ◯ | | | | | |
 | IN | IN-2.3 | └ 無い（保存で招待中の一意の違反、勝った行が消えている） | | | ◯ | | | | |
 | IN | IN-2.4 | └ 無い（保存でほかの一意の違反） | | | | ◯ | | | |
-| IN | IN-2.5 | └ 2つの要求を待ち合わせで同時に追記する | | | | | ◯ | ◯ | |
-| IN | IN-2.6 | └ 無い | | | | | | | ◯ |
+| IN | IN-2.5 | └ 2つの要求を待ち合わせで同時に追記する | | | | | ◯ | | ◯ |
+| IN | IN-2.6 | └ 無い | | | | | | ◯ | |
 | IN | IN-3 | **[送信]** | | | | | | | |
 | IN | IN-3.1 | └ 送信の部品が REJECTED を返す | ◯ | | | | | | |
-| IN | IN-3.2 | └ 受け手が接続を受け付けて応答しない（読み取りの時間切れ 5 秒） | | | | | | | ◯ |
+| IN | IN-3.2 | └ 受け手が接続を受け付けて応答しない（読み取りの時間切れ 5 秒） | | | | | | ◯ | |
 | OU | OU-1 | **[結果]** | | | | | | | |
 | OU | OU-1.1 | └ 期限切れの招待中は REPLACED になり、終わった時刻が今 | ◯ | | | | | | |
 | OU | OU-1.2 | └ Invited（新しい ID・送信の結果 FAILED・招待した人の名前・期限・期限切れでない） | ◯ | | | | | | |
-| OU | OU-1.3 | └ AlreadyPending（勝った行の ID とページ 1） | | ◯ | | | ◯ | ◯ | |
+| OU | OU-1.3 | └ AlreadyPending（勝った行の ID とページ 1） | | ◯ | | | ◯ | | ◯ |
 | OU | OU-1.4 | └ 1回だけやり直し、それでも勝った行が無ければ IllegalStateException（保存は合わせて3回） | | | ◯ | | | | |
 | OU | OU-1.5 | └ ほかの違反は同じ例外のまま投げる | | | | ◯ | | | |
 | OU | OU-1.6 | └ 招待中の違反の見分けは厳密（素の例外は違反と見なさない） | | | | ◯ | | | |
-| OU | OU-1.7 | └ 1件は Invited | | | | | ◯ | ◯ | |
-| OU | OU-1.8 | └ 201 で sendResult が FAILED | | | | | | | ◯ |
+| OU | OU-1.7 | └ 1件は Invited | | | | | ◯ | | ◯ |
+| OU | OU-1.8 | └ 201 で sendResult が FAILED | | | | | | ◯ | |
 | OU | OU-2 | **[順と副作用]** | | | | | | | |
 | OU | OU-2.1 | └ 古い行の保存 → 新しい行の保存 → 発行の出来事 → 送信 → 送信の結果の記録の順 | ◯ | | | | | | |
 | OU | OU-2.2 | └ 送信・出来事を呼ばない | | ◯ | ◯ | | | | |
-| OU | OU-2.3 | └ 行は1件、メールは1通、発行の監査は1件 | | | | | ◯ | | |
+| OU | OU-2.3 | └ 行は1件、メールは1通、発行の監査はテストの始めの番号より後に1件 | | | | | ◯ | | |
 | OU | OU-3 | **[接続]** | | | | | | | |
-| OU | OU-3.1 | └ 送信の最中に接続プールの使用中の数が 0 | | | | | | | ◯ |
-| OU | OU-3.2 | └ 一覧の API が送信の時間切れを待たずに 200 を返す | | | | | | | ◯ |
-| OU | OU-3.3 | └ 送信の後も使用中の数が 0 | | | | | | | ◯ |
+| OU | OU-3.1 | └ 送信の最中に接続プールの使用中の数が 0 | | | | | | ◯ | |
+| OU | OU-3.2 | └ 一覧の API が送信の時間切れを待たずに 200 を返す | | | | | | ◯ | |
+| OU | OU-3.3 | └ 送信の後も使用中の数が 0 | | | | | | ◯ | |
 | OU | OU-4 | **[漏れ]** | | | | | | | |
-| OU | OU-4.1 | └ ログにアドレス（大文字・小文字とも）と H2 の違反の文の目印が出ない | | | | | | ◯ | |
-| OU | OU-4.2 | └ 監査の行（勝った側）があり、アドレスと違反の文が無い | | | | | | ◯ | |
-| OU | OU-4.4 | └ 追跡（ENTER InvitationService#invite）が出る | | | | | | ◯ | |
+| OU | OU-4.1 | └ ログにアドレス（大文字・小文字とも）と H2 の違反の文の目印が出ない | | | | | | | ◯ |
+| OU | OU-4.2 | └ 監査の行（勝った側）があり、アドレスと違反の文が無い | | | | | | | ◯ |
+| OU | OU-4.4 | └ 追跡（ENTER InvitationService#invite）が出る | | | | | | | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `InvitationServiceTest#replacesExpired` [Unit]
 - C02: `InvitationServiceTest#uniqueViolation`（1回目。勝った行がある） [Unit]
 - C03: `InvitationServiceTest#uniqueViolation`（2回目。勝った行が消えている） [Unit]
 - C04: `InvitationServiceTest#otherViolations` [Unit]
-- C05: `InvitationConcurrencyIT#onlyOneIsCreated` [IT]
-- C07: `InvitationSecretLeakIT.UniqueViolation#traceLevel` [IT]
+- C05: `InvitationConcurrencyIT#onlyOneIsCreated` [IT]（3巡目 伏せ字で、発行の監査の数えをこのテストの始めの番号より後の行に絞った。同じクラスに C09 を足したため）
 - C08: `InvitationSendConnectionIT#noConnectionDuringSend` [IT]
+- C09: `InvitationConcurrencyIT#overlapLeaksNothing` [IT]（3巡目 伏せ字で足した。もとの C07 `InvitationSecretLeakIT.UniqueViolation#traceLevel` を移した）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した: C06（もとの `InvitationUniqueViolationSecretLeakIT#infoLevel`。既定の INFO で同じ重なりを作る）（残す側は C07）。本体にログの水準で分かれる経路は無く、`cherry.mastersmith` を TRACE にしても Hibernate のロガーの水準は変わらないため、C07 の出力は INFO で出る行をすべて含み、同じ確かめ（1件が招待・1件が招待中、ログと監査の行にメールアドレスと違反の文が出ない）をする。C06 だけが見ていた「追跡の行が出ない」は既定の水準の確かめで、漏れの確かめではない。
-- 残した（まとめない）: C05・C07 は同じ IN（待ち合わせで同時に同じアドレスを招待する）で、OU-1.3・OU-1.7（1件が招待・1件が招待中）が重なる。C07 は漏れの確かめのために同じ重なりを作り直しており、C05 の結果の確かめは C07 の前置きと同じ。C05 は行・メール・監査の件数を数える点が独自のため、C05 の件数の確かめを C07 に寄せて C05 を消すか、C07 から結果の確かめを外す、のどちらかでまとめる候補（同じ IT の層）。`SecretLeakIT` の類は決まりで必要なため、C07 は残す。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。 C07 は段4で `InvitationSecretLeakIT.UniqueViolation#traceLevel` にまとめ、TRACE の確かめは残した。
+- 消した: C06（もとの `InvitationUniqueViolationSecretLeakIT#infoLevel`。既定の INFO で同じ重なりを作る）（残す側は C07。3巡目 伏せ字で C09 へ移した）。本体にログの水準で分かれる経路は無く、`cherry.mastersmith` を TRACE にしても Hibernate のロガーの水準は変わらないため、C07 の出力は INFO で出る行をすべて含み、同じ確かめ（1件が招待・1件が招待中、ログと監査の行にメールアドレスと違反の文が出ない）をする。C06 だけが見ていた「追跡の行が出ない」は既定の水準の確かめで、漏れの確かめではない。
+- 残した（まとめない）: C05・C07 は同じ IN（待ち合わせで同時に同じアドレスを招待する）で、OU-1.3・OU-1.7（1件が招待・1件が招待中）が重なる。C07 は漏れの確かめのために同じ重なりを作り直しており、C05 の結果の確かめは C07 の前置きと同じ。C05 は行・メール・監査の件数を数える点が独自のため、C05 の件数の確かめを C07 に寄せて C05 を消すか、C07 から結果の確かめを外す、のどちらかでまとめる候補（同じ IT の層）。`SecretLeakIT` の類は決まりで必要なため、C07 は残す。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。 C07 は段4で `InvitationSecretLeakIT.UniqueViolation#traceLevel` にまとめ、TRACE の確かめは残した。3巡目 伏せ字で、C07 を C05 と同じクラスの C09 へ移した。
 - 重複候補: C02（Unit）と C05（IT）は「一意の違反で勝った行の ID を返す」が重なる。C05 は実際の生成列の一意の制約を通すため価値あり。
+- 移した（3巡目 伏せ字）: C07（`InvitationSecretLeakIT.UniqueViolation#traceLevel`）は `InvitationConcurrencyIT#overlapLeaksNothing`（C09）へ移した。`InvitationSecretLeakIT` を消したため。確かめ（1件が招待・1件が招待中、ログにアドレス（大文字も）と違反の文の目印が無い、勝った側の監査の行があり、アドレスと違反の文が無い、`ENTER InvitationService#invite` が出る）は変えていない。もとはクラス全体の設定で `cherry.mastersmith` を TRACE にしていたが、C09 は重なりの間だけ TRACE にする（確かめる間の水準は同じ）。
+- 重複候補（3巡目 伏せ字）: C05 と C09 は同じクラスで同じ待ち合わせ（`TestInvitationBarrier#insertTogether(2)`）を使い、OU-1.3・OU-1.7 が重なる。C05 は行・メール・監査の件数、C09 は漏れを見るため、どちらも相手の OU を含まない。まとめる候補（1つのテストにすると流れるケースの数が減る）。
 - 置き換えのとき監査が新しい招待の1件だけになることは、監査の表（`InvitationAuditIT#notRecorded`）で見る。
 
 ### 招待の一覧（InvitationService.list・`GET /api/admin/invitations`・一覧の問い合わせ）
@@ -871,7 +869,6 @@
 | OU | OU-2.1 | └ 送信の結果の PENDING は FAILED に見せる | ◯ | | | ◯ | | | | | | | | | | ◯ |
 | OU | OU-2.2 | └ 期限切れは時計で判定する | ◯ | | | | | | | | | | | | | ◯ |
 | OU | OU-2.3 | └ 招待した人が見つからなければ名前は空 | ◯ | | | | | | | | | | | | | |
-| OU | OU-2.4 | └ ページの文字列にアドレスと名前が出ない | ◯ | | | | | | | | | | | | | |
 | OU | OU-2.5 | └ 行の ID と送信の結果 SENT | | | | | | | | | | | | | ◯ | |
 | OU | OU-2.6 | └ 応答にトークン・`register#token`・Hash が出ない | | | | | | | | | | | | | ◯ | |
 | OU | OU-3 | **[誤り]** | | | | | | | | | | | | | | |
@@ -896,6 +893,7 @@
 - 残した（まとめない）: C03（Unit）・C05 の3ページ目（問い合わせ）・C07（API）は「最後より後は空」が重なる。C07 は件数 21 と 200 の応答まで見るため、C03 は C07 にまとめる候補（小さい）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 残した（まとめない）: C05 と C06 は「20 件ずつ・新しい順」が重なる。C05 は同じ招待の時刻のときの ID の順と countBefore を見るため、C06 の順の確かめは C05 にまとめる候補（同じ IT の層。C06 は API の配線の確かめとして先頭と2ページ目の1件だけでよい）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 一覧の `invitationEnabled` が false になることは、招待の発行の表の `InvitationAdminApiIT#notConfigured`（C09・C11）の中で見ている（一覧の側の OU として数えていない）。[要確認: 一覧の表に列を立てるべきか]
+- 消した（3巡目 伏せ字）: C01 の、ページの文字列にアドレスと名前が出ないことの表明（もとの OU-2.4）。本体の型ごとの toString の上書きを外したため。C01 のほかの確かめは残る。
 
 ### 送り直しと取り消し（InvitationService.resend・cancel・`POST .../{id}/resend`・`DELETE .../{id}`）
 
@@ -1000,46 +998,43 @@
 ### リンクの確かめ（RegistrationService.verify・`POST /api/registration/verify`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[経路]** | | | | | | | | | | | | | |
-| IN | IN-1.1 | └ 業務処理（DB・利用者は差し替え） | ◯ | ◯ | ◯ | ◯ | ◯ | | | | | | | | |
-| IN | IN-1.2 | └ API（H2） | | | | | | ◯ | ◯ | ◯ | ◯ | | ◯ | ◯ | |
-| IN | IN-1.3 | └ 業務処理（実際の DB） | | | | | | | | | | ◯ | | | |
-| IN | IN-1.4 | └ API（内部DB が PostgreSQL） | | | | | | | | | | | | | ◯ |
-| IN | IN-2 | **[トークン]** | | | | | | | | | | | | | |
-| IN | IN-2.1 | └ 有効な招待のトークン | ◯ | ◯ | | ◯ | | ◯ | | ◯ | ◯ | ◯ | | | |
-| IN | IN-2.2 | └ 形の誤り | | | ◯ | | | | | | | | | | |
-| IN | IN-2.3 | └ 形はよいが一致する招待が無い（43 文字） | | | | | | | ◯ | | | | ◯ | | ◯ |
-| IN | IN-2.4 | └ 取り消して保存期間を過ぎ、定期の削除で消えた招待のトークン | | | | | | | | | | | | ◯ | |
-| IN | IN-2.5 | └ 確かめと完了の要求の値の型（トークン・パスワードを持つ） | | | | | ◯ | | | | | | | | |
-| IN | IN-3 | **[招待と時刻]** | | | | | | | | | | | | | |
-| IN | IN-3.1 | └ 招待中で期限の前 | ◯ | ◯ | | | | ◯ | | | | ◯ | | | |
-| IN | IN-3.2 | └ 期限の 1 マイクロ秒前 | | | | | | | | ◯ | | | | | |
-| IN | IN-3.3 | └ 期限ちょうど | | | | ◯ | | | | | ◯ | | | | |
-| IN | IN-4 | **[アドレス]** | | | | | | | | | | | | | |
-| IN | IN-4.1 | └ 利用者として登録済み（招待の後に登録された） | | ◯ | | | | | | | | ◯ | | | |
-| IN | IN-5 | **[アクセストークン]** | | | | | | | | | | | | | |
-| IN | IN-5.1 | └ 無し | | | | | | ◯ | ◯ | ◯ | ◯ | | ◯ | ◯ | ◯ |
-| OU | OU-1 | **[結果]** | | | | | | | | | | | | | |
-| OU | OU-1.1 | └ Valid（アドレスと招待の言語だけ） | ◯ | | | | | | | | | | | | |
-| OU | OU-1.2 | └ Rejected | | ◯ | ◯ | ◯ | | | | | | ◯ | | | |
-| OU | OU-1.3 | └ 200 で本文はアドレスと言語だけ | | | | | | ◯ | | ◯ | | | | | |
-| OU | OU-1.4 | └ 404 | | | | | | | ◯ | | ◯ | | | | |
-| OU | OU-1.5 | └ 404 REGISTRATION_LINK_INVALID | | | | | | | | | | | ◯ | ◯ | ◯ |
-| OU | OU-1.6 | └ toString にトークンとパスワードが出ない | | | | | ◯ | | | | | | | | |
-| OU | OU-2 | **[副作用]** | | | | | | | | | | | | | |
-| OU | OU-2.1 | └ 出来事を呼ばない | ◯ | ◯ | ◯ | ◯ | | | | | | | | | |
-| OU | OU-2.2 | └ 監査の行が増えない | | | | | | ◯ | ◯ | | | ◯ | | | |
-| OU | OU-2.3 | └ 招待は PENDING のまま | | | | | | ◯ | | | | | | | |
-| OU | OU-2.4 | └ 本文が登録の完了の拒否と同じ（トレースと instance を除く） | | | | | | | | | | | | ◯ | |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[経路]** | | | | | | | | | | | | |
+| IN | IN-1.1 | └ 業務処理（DB・利用者は差し替え） | ◯ | ◯ | ◯ | ◯ | | | | | | | | |
+| IN | IN-1.2 | └ API（H2） | | | | | ◯ | ◯ | ◯ | ◯ | | ◯ | ◯ | |
+| IN | IN-1.3 | └ 業務処理（実際の DB） | | | | | | | | | ◯ | | | |
+| IN | IN-1.4 | └ API（内部DB が PostgreSQL） | | | | | | | | | | | | ◯ |
+| IN | IN-2 | **[トークン]** | | | | | | | | | | | | |
+| IN | IN-2.1 | └ 有効な招待のトークン | ◯ | ◯ | | ◯ | ◯ | | ◯ | ◯ | ◯ | | | |
+| IN | IN-2.2 | └ 形の誤り | | | ◯ | | | | | | | | | |
+| IN | IN-2.3 | └ 形はよいが一致する招待が無い（43 文字） | | | | | | ◯ | | | | ◯ | | ◯ |
+| IN | IN-2.4 | └ 取り消して保存期間を過ぎ、定期の削除で消えた招待のトークン | | | | | | | | | | | ◯ | |
+| IN | IN-3 | **[招待と時刻]** | | | | | | | | | | | | |
+| IN | IN-3.1 | └ 招待中で期限の前 | ◯ | ◯ | | | ◯ | | | | ◯ | | | |
+| IN | IN-3.2 | └ 期限の 1 マイクロ秒前 | | | | | | | ◯ | | | | | |
+| IN | IN-3.3 | └ 期限ちょうど | | | | ◯ | | | | ◯ | | | | |
+| IN | IN-4 | **[アドレス]** | | | | | | | | | | | | |
+| IN | IN-4.1 | └ 利用者として登録済み（招待の後に登録された） | | ◯ | | | | | | | ◯ | | | |
+| IN | IN-5 | **[アクセストークン]** | | | | | | | | | | | | |
+| IN | IN-5.1 | └ 無し | | | | | ◯ | ◯ | ◯ | ◯ | | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[結果]** | | | | | | | | | | | | |
+| OU | OU-1.1 | └ Valid（アドレスと招待の言語だけ） | ◯ | | | | | | | | | | | |
+| OU | OU-1.2 | └ Rejected | | ◯ | ◯ | ◯ | | | | | ◯ | | | |
+| OU | OU-1.3 | └ 200 で本文はアドレスと言語だけ | | | | | ◯ | | ◯ | | | | | |
+| OU | OU-1.4 | └ 404 | | | | | | ◯ | | ◯ | | | | |
+| OU | OU-1.5 | └ 404 REGISTRATION_LINK_INVALID | | | | | | | | | | ◯ | ◯ | ◯ |
+| OU | OU-2 | **[副作用]** | | | | | | | | | | | | |
+| OU | OU-2.1 | └ 出来事を呼ばない | ◯ | ◯ | ◯ | ◯ | | | | | | | | |
+| OU | OU-2.2 | └ 監査の行が増えない | | | | | ◯ | ◯ | | | ◯ | | | |
+| OU | OU-2.3 | └ 招待は PENDING のまま | | | | | ◯ | | | | | | | |
+| OU | OU-2.4 | └ 本文が登録の完了の拒否と同じ（トレースと instance を除く） | | | | | | | | | | | ◯ | |
 
 #### 2. 列とテストの対応表
 - C01: `RegistrationServiceTest#verifyLink`（有効） [Unit]
 - C02: `RegistrationServiceTest#verifyLink`（登録済み） [Unit]
 - C03: `RegistrationServiceTest#verifyLink`（形の誤り） [Unit]
 - C04: `RegistrationServiceTest#verifyLink`（期限ちょうど） [Unit]
-- C05: `RegistrationServiceTest#verifyLink`（要求の値の型の toString） [Unit]
 - C06: `RegistrationApiIT#verifyValid`（有効） [IT]
 - C07: `RegistrationApiIT#verifyValid`（一致しない 43 文字） [IT]
 - C08: `RegistrationApiIT#expiryBoundary`（確かめの部分。直前） [IT]
@@ -1054,6 +1049,7 @@
 - 重複候補: C11（IT）と C13（Pg-IT）は IN・OU の組が同じ（層が違う）。Pg-IT は内部DB を PostgreSQL にした経路の決まりで必要なため、消す候補にしない。
 - 重複候補: C02（Unit）と C10（IT）は「登録済みのアドレスのリンクは Rejected」が同じ組。C10 は実際の DB で監査が増えないことまで見るため価値あり。
 - 重複候補: C04（Unit）と C09（IT）は「期限ちょうどは拒否」が同じ組。C09 は時計の 1 マイクロ秒の精度での境界（C08 と組）を見るため価値あり。
+- 消した（3巡目 伏せ字）: C05（`RegistrationServiceTest#verifyLink` の、確かめと完了の要求の値の型の文字列の形にトークンとパスワードが出ないことの表明）。本体の型ごとの toString の上書きを外したため、表明のまとまりごと消した（IN-2.5 と OU-1.6 を外した）。同じメソッドの C01〜C04 は残る。
 
 ### 登録の完了（RegistrationService.complete・`POST /api/registration/complete`）
 
@@ -1301,38 +1297,10 @@
 - 決まり（監査ログに関わる変更は失敗の場合を含める）の裏付けのため、C05〜C09 は消す候補にしない。
 - 操作した人・対象・結果を残す決まりは C01・C02 が受け持つ。
 
-### 招待と登録の秘密の漏れ（InvitationSecretLeakIT.Flow#noSecretLeaks）
-
-#### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 |
-| :--- | :--- | :--- | :---: |
-| IN | IN-1 | **[設定]** | |
-| IN | IN-1.1 | └ `cherry.mastersmith` のロガーが TRACE | ◯ |
-| IN | IN-2 | **[操作の一連（同じ招待）]** | |
-| IN | IN-2.1 | └ 招待（201）→ 送り直し（200）→ 招待中への招待（409）→ CRLF を含む招待（400）→ 確かめ（200）→ 前のトークンの確かめ（404）→ 前のトークンでの完了（404）→ 確認の違う完了（400）→ 完了（204）→ もう一度の完了（404） | ◯ |
-| OU | OU-1 | **[ログ]** | |
-| OU | OU-1.1 | └ 追跡（招待・利用者の作成・登録の完了の ENTER）が出る | ◯ |
-| OU | OU-1.2 | └ すべての行が JSON | ◯ |
-| OU | OU-1.3 | └ トークン（前と今）・ハッシュの16進（小文字・大文字）・招待の URL・パスワード・招待のアドレス・管理者のアドレスとパスワード・`register#token`・BCrypt のハッシュの印が出ない | ◯ |
-| OU | OU-2 | **[応答]** | |
-| OU | OU-2.1 | └ 誤りの応答に上の秘密が出ない | ◯ |
-| OU | OU-2.2 | └ 招待・送り直しの応答にトークンと `register#token` が出ない | ◯ |
-| OU | OU-3 | **[監査]** | |
-| OU | OU-3.1 | └ 招待と登録の監査の行は5件で、全列に上の秘密が出ない | ◯ |
-
-#### 2. 列とテストの対応表
-- C01: `InvitationSecretLeakIT.Flow#noSecretLeaks`（前の段の結果を引き継ぐ一連の流れのため1列） [IT]
-
-#### 3. 変換メモ・抜け漏れ/要確認事項
-- 残した（まとめない）: OU-2.2 は招待の発行の表の C19（`InvitationAdminApiIT#createsAndLists` の応答にトークンが出ない）と重なる。こちらは機能の `SecretLeakIT` で決まりで必要なため、まとめる場合は `createsAndLists` の側の確かめを外す候補（小さい）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
-- 送信の失敗の漏れ（`InvitationSecretLeakIT.Flow#sendFailureLeaksNothing`）は送信の失敗の表の C09 で見る。
-- 招待中の一意の違反の漏れ（`InvitationSecretLeakIT.UniqueViolation#traceLevel`）は招待の発行の表（置き換え・同時の招待）で見る。
-- 段4で、もとの3つの SecretLeakIT（この列・送信の失敗の表の C09・排他の表の C11・招待の発行の表の C07）を `InvitationSecretLeakIT` の組にまとめた。同じ文脈を使い回すため、C01 の監査の行の数え（5行）は、このテストの始めの番号より後の行に絞った（もとは新しい内部DB の全部の行を数えていた。数える行は同じ）。
-
 ### 招待の行の排他の読み取り（InvitationLockQueriesImpl と上限切れ）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C13 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | IN | IN-1 | **[経路]** | | | | | | | | | | | |
 | IN | IN-1.1 | └ 断片の実装を直接呼ぶ（EntityManager は差し替え。3つのメソッド） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | | | |
@@ -1377,12 +1345,13 @@
 - C08: `InvitationLockQueriesImplTest#emailParameter` [Unit]
 - C09: `InvitationLockQueriesImplTest#lockFailureIsLoggedWithoutValues` [Unit]
 - C10: `InvitationRepositoryIT#lockedReadsTimeOutWithValueFreeException` [IT]
-- C11: `InvitationSecretLeakIT.LockTimeout#traceLevel` [IT]
+- C13: `InvitationAdminApiIT.LockTimeout#traceLevel` [IT]（3巡目 伏せ字で足した。もとの C11 `InvitationSecretLeakIT.LockTimeout#traceLevel` を移した。C12 はもとの列の番号として変換メモで使っているため、C13 とした）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C02 と C09 は IN（PessimisticLockException）と OU-1.1 が重なる。C09 はログの確かめが主で、C02 の例外の確かめを含む。同じ Unit の層のため、C02 の ID で読む回は C09 にまとめる候補（小さい）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C01〜C05（Unit）と C10（IT）は「上限切れで値の無い例外になる」が重なる。C10 は実際の H2 の上限（約 3 秒）で起こすため価値あり。
-- 消した: C12（もとの `InvitationLockTimeoutLeakIT#infoLevel`。既定の INFO で同じ上限切れを起こす）（残す側は C11）。本体にログの水準で分かれる経路は無く、水準で変わるのは追跡の部品（`TraceAspect`）が TRACE のときに呼び出しを包んでログを足すことだけ（同じ例外をそのまま投げ直す）。C11 は INFO で出る行をすべて含む出力に同じ確かめ（OU-3.1・OU-4.2・OU-4.3）をする。C12 だけが見ていた「追跡の行が出ない」は既定の水準の確かめで、漏れの確かめではない。機能ごとの漏れの確かめは C11 で残る。
+- 消した: C12（もとの `InvitationLockTimeoutLeakIT#infoLevel`。既定の INFO で同じ上限切れを起こす）（残す側は C11）。本体にログの水準で分かれる経路は無く、水準で変わるのは追跡の部品（`TraceAspect`）が TRACE のときに呼び出しを包んでログを足すことだけ（同じ例外をそのまま投げ直す）。C11 は INFO で出る行をすべて含む出力に同じ確かめ（OU-3.1・OU-4.2・OU-4.3）をする。C12 だけが見ていた「追跡の行が出ない」は既定の水準の確かめで、漏れの確かめではない。機能ごとの漏れの確かめは C11 で残る（3巡目 伏せ字で C13 へ移した）。
+- 移した（3巡目 伏せ字）: C11（`InvitationSecretLeakIT.LockTimeout#traceLevel`）は `InvitationAdminApiIT` の組 `LockTimeout` の `#traceLevel`（C13）へ移した。`InvitationSecretLeakIT` を消したため。確かめ（4つとも 500 `INTERNAL_ERROR` で本文に秘密が無い、ログに秘密の値8つ・`MVStoreException`・`register#token` が無い、`INVITATION_ROW` の WARN が4件で `exceptionClass` があり `exception` が無い、`GlobalExceptionHandler` の ERROR が4件で原因の連なりが無い、業務処理の ENTER と EXCEPTION が出て `InvitationLockQueriesImpl#` が出ない）は変えていない。もとはクラス全体の設定で `cherry.mastersmith` を TRACE にしていたが、C13 は要求の間だけ TRACE にする（確かめる間の水準は同じ）。外側の準備（時計を決めた時刻にし、招待の行を消す）が先に走り、時計は `AuthApiTestConfig` の時計を使う（もとと違う。招待は有効期限の内のまま）。
 
 ### 招待の DB アクセスと表（InvitationRepositoryIT#reads・InvitationSchemaIT）
 

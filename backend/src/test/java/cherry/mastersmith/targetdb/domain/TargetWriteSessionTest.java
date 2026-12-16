@@ -18,7 +18,6 @@ package cherry.mastersmith.targetdb.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -30,21 +29,6 @@ import org.junit.jupiter.api.Test;
 class TargetWriteSessionTest {
 
     private static final SavepointMarker NO_OP = () -> {};
-
-    @Test
-    @DisplayName("the string form has the product and the seconds only, never the connection")
-    void stringFormHidesTheConnection() {
-        Connection connection = mock(Connection.class);
-        when(connection.toString()).thenReturn("jdbc:mysql://db.example.com:3306/app?user=writer");
-
-        TargetWriteSession session = new TargetWriteSession(DatabaseProduct.MYSQL, connection, 5, NO_OP);
-
-        assertThat(session.toString())
-                .isEqualTo("TargetWriteSession[product=MYSQL, queryTimeoutSeconds=5]")
-                .doesNotContain("jdbc")
-                .doesNotContain("example.com")
-                .doesNotContain("writer");
-    }
 
     @Test
     @DisplayName("marking a savepoint goes to the marker given by the access")

@@ -71,14 +71,4 @@ class RenderedMailInspectorTest {
         assertThat(RenderedMailInspector.lang("<HTML LANG=ja>")).contains("ja");
         assertThat(RenderedMailInspector.lang("<body lang=\"ja\">")).isEmpty();
     }
-
-    @Test
-    @DisplayName("RenderedMail prints neither the subject nor the body")
-    void renderedMailToStringHidesContent() {
-        RenderedMail mail = new RenderedMail("sample", "en", "secret subject", "<p>secret body</p>");
-
-        assertThat(mail.toString())
-                .isEqualTo("RenderedMail[templateId=sample, language=en]")
-                .doesNotContain("secret");
-    }
 }

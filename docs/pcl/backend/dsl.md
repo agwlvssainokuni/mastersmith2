@@ -10,7 +10,6 @@
 | `backend/src/test/java/cherry/mastersmith/config/ExposureIT.java`（組 `DslSchemaPublication`） | [IT]（2巡目 段1で、もとの `DslSchemaPublicationIT` を、同じ RANDOM_PORT の文脈の `ExposureIT` の組にした） |
 | `backend/src/test/java/cherry/mastersmith/dsl/domain/DslErrorTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/dsl/domain/DslModelTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/dsl/domain/DslModelToStringTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/dsl/domain/DslResultTypesTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/dsl/domain/MenuDepthTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/dsl/domain/MenuDepthPropertyTest.java` | [Prop] |
@@ -22,17 +21,18 @@
 | `backend/src/test/java/cherry/mastersmith/dsl/validate/DslSemanticValidatorTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/dsl/service/DefaultDslReaderTest.java` | [Unit]（2巡目 段3で、部品のテストと同じ入力を口を通して確かめ直していた内容の誤りの5本を消した。その表は消した） |
 | `backend/src/test/java/cherry/mastersmith/dsl/service/SafeYamlReaderTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/dsl/service/SafeYamlReaderSecretLeakIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/dsl/service/ActiveDslModelStoreTest.java` | [Unit] |
 
 `validate/ValidationTestSupport.java` はテストの補助（YAML の読み込みと、部品の文言が出ないことの確かめ）のため表にしない。補助の確かめは DslSchemaValidator・DslSemanticValidator の表の OU（部品の文言が出ない）に含めた。
 
+3巡目 伏せ字で、`DslModelToStringTest`（モデルの文字列化）を消し、`SafeYamlReaderSecretLeakIT`（TRACE のログの漏えい）を消した。TRACE のログに名前・値が出ないことの主な流れは `ApplicationSecretLeakIT`（`docs/pcl/backend/architecture.md` の「アプリ全体の漏えいの防止」）が受け持つ。
+
 ## 表の目次
 
 - domain
-  - DslError（誤り1つの値の検証と文字列化）
+  - DslError（誤り1つの値の検証）
   - 結果の型（DslReadResult・DslStartupReadResult・ActiveDsl）
-  - DslModel と部品の値（生成の検証・不変・表の探し方・文字列化）
+  - DslModel と部品の値（生成の検証・不変・表の探し方）
   - DslMessageKeys・DslFormat（文言の鍵と書式の定数）
   - MenuDepth（メニューの深さの数え方と枝の落とし方）
 - parse
@@ -55,32 +55,37 @@
 
 ## 重複候補の要約
 
-- 表は 18 枚、列は 210 列（段3と段4で1列ずつ、2巡目 段3で1枚と 20 列を消した）。`重複候補` の記述は 32 件（「なし」とした 5 件を含む）。dsl のテストはほとんどが Unit で、重複の多くは「部品のテスト」と「部品をつないだ口のテスト」（`DefaultDslReaderTest`・`SafeYamlReaderTest`）が同じ入力を確かめ直す形。
+- 表は 18 枚、列は 206 列（段3と段4で1列ずつ、2巡目 段3で1枚と 20 列、3巡目 伏せ字で 4 列を消した）。`重複候補` の記述は 32 件（「なし」とした 5 件を含む）。dsl のテストはほとんどが Unit で、重複の多くは「部品のテスト」と「部品をつないだ口のテスト」（`DefaultDslReaderTest`・`SafeYamlReaderTest`）が同じ入力を確かめ直す形。
 - 同じ層で IN・OU がほぼ同じで、整理の効果がはっきりしているもの:
   1. `SafeYamlReaderTest#aliasExplosionWithDslLimits` と `#aliasExplosionWithSmallLimits`（SafeYamlReader の C14・C15）。同じ入力・同じ OU（種類と 5 秒）で上限の値だけが違い、どの上限で止まったかを確かめない → 片方は消す候補。段3で C15 を消した（どちらも展開の節の数の上限の同じ枝で止まる）。
   2. `DslSemanticValidatorTest#depthCheckCanBeLeftOut`（指定なしの部分）と `#menuDepthBoundary`（深さ 6）（DslSemanticValidator（メニューとスキーマの数）の C12・C08）→ まとめる候補。段4: 残した（まとめない。下の「段4の扱い」）。
   3. `DefaultDslReaderTest` の内容の誤りの列（`#schemaCountZeroOneTwo`・`#duplicateSchemaAndTableNames`・`#menuPairToMissingTarget`・`#menuDepthBoundary`）と、部品の `DslSemanticValidatorTest#schemaCount`・`#menuUnknownSchema`・`#menuUnknownTable`・`#menuDepthBoundary`、`SafeYamlParserTest#duplicateSchemaIsRejected`。口のテストを代表の1件に絞る候補。段4: 残した（まとめない。下の「段4の扱い」）。2巡目 段3: 口の側の4本と `#externalRefIsNotFetched` を消した（下の「2巡目 段3の扱い」）。
   4. `SafeYamlParserTest#recursiveAliasIsRejected`・`#aliasExplosionStopsQuickly`・`#tagsAreRejected`・`#malformedYamlIsSyntaxError` と、`SafeYamlReaderTest#recursiveAlias`・`#aliasExplosionWithDslLimits`・`#tagIsRejected`・`#rejectionHasNoComponentText`。入力が同じで、口の側は種類の写しが加わるだけ → まとめる候補。段4: 残した（まとめない。下の「段4の扱い」）。2巡目 段3: 口の側の `#recursiveAlias`・`#aliasExplosionWithDslLimits` と、`#tagIsRejected` の3つの引数のうち2つを消した。
   5. `SafeYamlReaderTest#syntaxErrors`（YAML の誤りの部分）と `#rejectionHasNoComponentText`（同じ入力を含む）→ まとめる候補。段4: 残した（まとめない。下の「段4の扱い」）。2巡目 段3: YAML の誤りの部分を外し、`#invalidEncodingIsSyntax` に名前を変えた。
-- そのほかの小さいもの: `DslSchemaValidatorTest#validSamplePasses` と `#unsignedTypeNamesPass`（後者が見本そのままも確かめる）、`DslModelToStringTest#modelWithoutMenus` と `#toStringHidesNamesAndLabels`（2巡目 段3で `#modelWithoutMenus` を消した）、`PatternCheckerTest` と `DslSemanticValidatorTest#patterns`（同じ長さの境界）。段4: `validSamplePasses` は消した。ほかは残した（まとめない。下の「段4の扱い」）。
+- そのほかの小さいもの: `DslSchemaValidatorTest#validSamplePasses` と `#unsignedTypeNamesPass`（後者が見本そのままも確かめる）、`DslModelToStringTest#modelWithoutMenus` と `#toStringHidesNamesAndLabels`（2巡目 段3で `#modelWithoutMenus` を消し、3巡目 伏せ字でクラスごと消した）、`PatternCheckerTest` と `DslSemanticValidatorTest#patterns`（同じ長さの境界）。段4: `validSamplePasses` は消した。ほかは残した（まとめない。下の「段4の扱い」）。
 - 段3の扱い: 1 の C15 だけを消した。2〜5 とそのほかの小さいものは、PCL が「まとめる候補」とした組のため残した（段4で扱う）。`DslSchemaValidatorTest#validSamplePasses` は `#unsignedTypeNamesPass` の最後の確かめに完全に含まれ、確かめを足さずに消せる。
 - 性質ベースのテストと Unit の同じ組（まとめる候補にとどめる）: MenuDepth（上限内はそのまま・空のまとまりを上へ落とす）、SafeYamlParser（1行の長さの上限内・上限超え）。
 - 段4の扱い（確かめる中身を減らさずに、同じ形のテストをまとめた）:
   - 消した: `DslSchemaValidatorTest#validSamplePasses`（`#unsignedTypeNamesPass` が同じ見本を同じ部品に通し、誤り0件を確かめるため完全に含む）。
   - まとめた: `SafeYamlParserTest#duplicateKeyIsRejected`・`#duplicateSchemaIsRejected`・`#duplicateColumnIsRejected` → `#duplicateKeyIsRejected`（`@MethodSource` の3行。重複キーの確かめ（`project.md` の Mandated）は3行とも残し、文言の鍵と埋める値を3行とも確かめる）。
   - 残した（まとめない）: 2〜5 とそのほかの小さいもの、性質ベースのテストと Unit の組。どれも、テストのクラス・対象（部品と口）・層が違うか、片方の確かめを消す・移す形で、段4のまとめ方（データだけが違う同じ形・同じ文脈のクラス・補助の写し）に当たらない。DSL の上限・タグ・重複キーの確かめ（`project.md` の Mandated）は減らさない。理由は各表の変換メモに書いた。
-- `SafeYamlReaderSecretLeakIT` は機能ごとの SecretLeakIT の決まりで必要なため、Unit の `#toStringHasNoContent` と同じ入力でも整理の対象にしない。
+- `SafeYamlReaderSecretLeakIT` は機能ごとの SecretLeakIT の決まりで必要なため、Unit の `#toStringHasNoContent` と同じ入力でも整理の対象にしない（3巡目 伏せ字で、どちらも消した。下の「3巡目 伏せ字の扱い」）。
 - 2巡目 段3の扱い（重なったテストを消す・まとめる）:
   - 消した: `DefaultDslReaderTest` の5本（`#schemaCountZeroOneTwo`・`#duplicateSchemaAndTableNames`・`#menuPairToMissingTarget`・`#menuDepthBoundary`・`#externalRefIsNotFetched`）と、その表（DefaultDslReader（投稿の読み込み: DSL の内容の誤り））。同じ入力を部品の `DslSemanticValidatorTest#schemaCount`・`#menuUnknownSchema`・`#menuUnknownTable`・`#menuDepthBoundary`、`SafeYamlParserTest#duplicateKeyIsRejected`（スキーマと表の行）、`DslSchemaValidatorTest#refInDslIsUnknownAndNotFetched` が同じ枝で確かめる（部品のテストは構文の検証も通すことを確かめ、DSL の上限で読み込む）。口が読み込みの誤り・意味の誤りを返すつなぎは、DefaultDslReader（上限・版・誤りの段の順・ハッシュ）の表の C21〜C23 が確かめる。重複キーと外部の URL を読まないこと（`project.md` の Mandated）の確かめは部品の側に残る。深さ 5 のメニューを読めることは部品の側の誤りなしと、管理の API の結合テスト（`docs/pcl/backend/dslmanage.md`）が確かめる。
   - 消した: `SafeYamlReaderTest#aliasExplosionWithDslLimits`・`#recursiveAlias`、`#tagIsRejected` の引数2つ、`#syntaxErrors` の YAML の誤りの部分（残りは `#invalidEncodingIsSyntax`）。どれも部品の `SafeYamlParserTest` に同じ入力があり、口の側は拒否の種類の写しだけが加わる（写しは残る列が確かめる）。
   - 消した: 文字列化のうち Java の振る舞いだけを見る5本（`DslModelToStringTest#wrappingResultsHideNamesAndLabels`・`#modelWithoutMenus`、`DslErrorTest#toStringWithoutPosition`・`#invalidResultHidesUserValues`、`dslmanage` の `DslManageDomainTest#errorItemWithoutPosition`）。値を伏せる本体の文字列化の確かめは残る。
   - まとめた: テストの補助の写し（`DefaultDslReaderTest#withMenuDepth` と `DslSemanticValidatorTest#menusOfDepth`・`#withMenus`）を `dsl/testsupport/DslSamples` の `menusOfDepth`・`validYamlWithMenus` の1つにした（同じ YAML を作る。表は変わらない）。
+- 3巡目 伏せ字の扱い（本体の型ごとの `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にした。機能ごとの `*SecretLeakIT` は `ApplicationSecretLeakIT` にまとめた）:
+  - 消した: `DslModelToStringTest`（クラスごと。DslModel の表の C14）、`SafeYamlReaderTest#toStringHasNoContent` の読めた結果の部分（SafeYamlReader の表の C26）、`SafeYamlReaderSecretLeakIT`（クラスごと。SafeYamlReader の表の C28・C29）。
+  - 表明だけを消した: `DslErrorTest` の文字列の形と伏せ字（DslError の表の C01。名前を `#keepsUserValues` に変えた）、`SafeYamlReaderTest#lineLengthLimit` の拒否の文字列に行の中身が出ないこと（C04）、`#rejectionHasNoComponentText` の拒否の文字列に部品の文が出ないこと（C23）。
+  - 名前を変えた: `SafeYamlReaderTest#toStringHasNoContent` の拒否の部分を `#rejectionCarriesTheKeyAsPath` にした（SafeYamlReader の表の C27。path にキーの名前を持つことだけを確かめる）。
+  - TRACE のログに DSL の名前・値が出ないことの主な流れは、`ApplicationSecretLeakIT.NavigationAndDsl#safeYamlRead`・`#dslSubmit`（`docs/pcl/backend/architecture.md` の「アプリ全体の漏えいの防止」の C18・C17）が受け持つ。
 
 ---
 
 ## domain
 
-### DslError（誤り1つの値の検証と文字列化）
+### DslError（誤り1つの値の検証）
 
 #### 1. マトリクス型PCL
 | 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
@@ -102,16 +107,13 @@
 | OU | OU-1.1 | └ 作れて、行・path・埋める値をそのまま持つ | ◯ | ◯ | | | | | | | |
 | OU | OU-1.2 | └ IllegalArgumentException | | | ◯ | ◯ | ◯ | | | | |
 | OU | OU-1.3 | └ NullPointerException | | | | | | ◯ | | | |
-| OU | OU-2 | **[toString]** | | | | | | | | | |
-| OU | OU-2.1 | └ 種類・行・桁・文言の鍵・埋める値の件数だけが決まった形で出る | ◯ | | | | | | | | |
-| OU | OU-2.2 | └ path と埋める値（利用者が書いた値）が出ない | ◯ | | | | | | | | |
 | OU | OU-3 | **[excerpt の結果]** | | | | | | | | | |
 | OU | OU-3.1 | └ 空文字 | | | | | | | ◯ | | |
 | OU | OU-3.2 | └ 先頭の 100 文字に切る（100 以下はそのまま） | | | | | | | | ◯ | |
 | OU | OU-3.3 | └ サロゲートペアを1文字と数えて 100 コードポイントに切る | | | | | | | | | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `DslErrorTest#toStringHidesUserValues` [Unit]
+- C01: `DslErrorTest#keepsUserValues` [Unit] — path と埋める値をそのまま持つ（3巡目 伏せ字で、もとの `#toStringHidesUserValues` の文字列化の表明を消して名前を変えた）
 - C03: `DslResultTypesTest#errorPosition`（行・桁・path・埋める値のある誤り） [Unit]
 - C04: `DslResultTypesTest#errorPosition`（行だけ） [Unit]
 - C05: `DslResultTypesTest#errorPosition`（行が 0） [Unit]
@@ -122,8 +124,9 @@
 - C10: `DslResultTypesTest#excerptCutsTo100Characters`（サロゲートペア） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C03 は「位置と値のある誤りを作れる」が重なる（OU-1.1）。C01 は文字列化で値が伏せられることも確かめるため、C03 の生成の確かめは C01 にまとめる候補（小さい）。 残した（まとめない）: テストのクラスと確かめ（文字列化で伏せる・位置の検証）が違い、C03 の生成の確かめを消す形は段4のまとめ方に当たらない。
-- 値を伏せる確かめ（C01）は、個人に関する値・利用者の値を `TraceAspect` のログに出さない決まり（Code Style）の裏付けのため、消す候補にしない。
+- 重複候補: C01 と C03 は「位置と値のある誤りを作れる」が重なる（OU-1.1）。C01 は文字列化で値が伏せられることも確かめるため、C03 の生成の確かめは C01 にまとめる候補（小さい）。 残した（まとめない）: テストのクラスと確かめ（文字列化で伏せる・位置の検証）が違い、C03 の生成の確かめを消す形は段4のまとめ方に当たらない。3巡目 伏せ字で C01 の文字列化の確かめを消したため、今の C01 は path と埋める値を、C03 は行と埋める値を確かめる（OU-1.1 を分け合う。まとめる候補は変わらない）。
+- 値を伏せる確かめ（C01）は、個人に関する値・利用者の値を `TraceAspect` のログに出さない決まり（Code Style）の裏付けのため、消す候補にしない、としていた（3巡目 伏せ字で、伏せる場所を `TraceAspect` に移したため消した。次の行）。
+- 消した（3巡目 伏せ字）: C01 の OU-2（toString。種類・行・桁・文言の鍵・埋める値の件数だけが決まった形で出て、path と埋める値が出ない）。本体の `DslError#toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、文字列の形の表明を消した。TRACE のログに DSL の値が出ないことは `ApplicationSecretLeakIT`（architecture.md の C17・C18）が受け持つ。
 - 消した（2巡目 段3）: C02（`DslErrorTest#toStringWithoutPosition`。位置と埋める値の無い誤りの文字列）。伏せる値が無く、null と 0 をつなぐだけの Java の文字列の連結を見ていた。値を伏せる文字列化の形は C01 が確かめる。
 - 桁だけあり（行が null）の組は確かめていない（`[要確認: 桁だけの誤りも拒否されるか]`）。
 
@@ -173,52 +176,51 @@
 - 重複候補: C03 と C10（誤り0件の Invalid を拒否）は型が違う同じ決まり。どちらも型ごとの検証のため重複ではない。
 - 重複候補: C04 と C13（ハッシュの食い違いを拒否）も型が違う同じ決まり。重複ではない。
 - 消した（2巡目 段3）: C15（`DslErrorTest#invalidResultHidesUserValues`）・C16・C17（`DslModelToStringTest#wrappingResultsHideNamesAndLabels`）。包む型（`DslReadResult.Valid`・`Invalid`、`DslStartupReadResult.Valid`、`ActiveDsl.Present`）はどれも `toString` を上書きしない record で、中の値の文字列化に任せる Java の既定の振る舞いだけを見ていた。値を伏せるのは `DslError#toString`（DslError の表の C01）と `DslModel#toString`（DslModel の表の C14）で、どちらも残る。TRACE のログに名前・値が出ないことは `DslSecretLeakIT`（`docs/pcl/backend/dslmanage.md`）と `SafeYamlReaderSecretLeakIT` が確かめる。
+- （3巡目 伏せ字）上の行の `DslError#toString`・`DslModel#toString` の上書きを外し、DslError の表の C01 の文字列化の表明と DslModel の表の C14 を消した。`DslSecretLeakIT`・`SafeYamlReaderSecretLeakIT` も消し、TRACE のログに名前・値が出ないことは `ApplicationSecretLeakIT.NavigationAndDsl#dslSubmit`・`#safeYamlRead`（architecture.md の C17・C18）が受け持つ。
 - C12（`ActiveDsl.of(null)` → Absent）と C14（`new ActiveDsl.Present(null, …)` → NullPointerException）は、同じ「モデルが null」でも入口が違う。
 
-### DslModel と部品の値（生成の検証・不変・表の探し方・文字列化）
+### DslModel と部品の値（生成の検証・不変・表の探し方）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C16 | C17 | C18 | C19 | C20 | C21 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[DslModel の生成の値]** | | | | | | | | | | | | | | | | | | | | |
-| IN | IN-1.1 | └ 正しいハッシュ・版 2・スキーマ1つ | ◯ | | | | | ◯ | ◯ | ◯ | ◯ | | | | | ◯ | | | | | | |
-| IN | IN-1.2 | └ ハッシュが大文字・短い・null | | ◯ | | | | | | | | | | | | | | | | | | |
-| IN | IN-1.3 | └ 版 1 | | | ◯ | | | | | | | | | | | | | | | | | |
-| IN | IN-1.4 | └ 同じ名前のスキーマが2つ | | | | ◯ | | | | | | | | | | | | | | | | |
-| IN | IN-1.5 | └ スキーマ0個 | | | | | | | | | | ◯ | | | | | | | | | | |
-| IN | IN-1.6 | └ スキーマ2個（名前は別） | | | | | | | | | | | ◯ | | | | | | | | | |
-| IN | IN-2 | **[部品の生成の値]** | | | | | | | | | | | | | | | | | | | | |
-| IN | IN-2.1 | └ スキーマの表の鍵と表の名前が違う | | | | | ◯ | | | | | | | | | | | | | | | |
-| IN | IN-2.2 | └ TableRef・DslSchema の名前が空・null、表示名が null | | | | | | | | | | | | ◯ | | | | | | | | |
-| IN | IN-2.3 | └ 各部品の必須の値の欠け・範囲外（メニューの表と子の両方なし・表の主キーとカラムなし・DbType の負の長さと空の型・検索の演算子なし・一覧の表示に順なし・順と幅の 0・外部キーの列なし・LOOKUP の一覧の順 0・検索の演算子 null・選択肢の値 null・表示名の ja null） | | | | | | | | | | | | | ◯ | | | | | | | |
-| IN | IN-2.4 | └ 一覧に表示しない ListSetting に順を与えない | | | | | | | | | | | | | ◯ | | | | | | | |
-| IN | IN-2.5 | └ Validation の種類と値の組（PATTERN に文字、REQUIRED に値なし） | | | | | | | | | | | | | | | ◯ | | | | | |
-| IN | IN-2.6 | └ Validation の種類と値の食い違い（MIN に値なし・PATTERN に数・UNIQUE に数） | | | | | | | | | | | | | | | | ◯ | | | | |
-| IN | IN-2.7 | └ DSL の名前と列挙の写し（正しい名前・大文字・無い名前） | | | | | | | | | | | | | | | | | ◯ | | | |
-| IN | IN-2.8 | └ 選択肢の元（OptionSource）の種類ごとの必須の値が揃う（FIXED・LOOKUP） | | | | | | | | | | | | | | | | | | ◯ | | |
-| IN | IN-2.9 | └ 選択肢の元の種類ごとの必須の値の欠け（FIXED の項目0・REFERENCE の表示の列なし・LOOKUP の一覧なし・REFERENCE の表なし） | | | | | | | | | | | | | | | | | | | ◯ | |
-| IN | IN-3 | **[読み方]** | | | | | | | | | | | | | | | | | | | | |
-| IN | IN-3.1 | └ 生成の後に元の一覧・地図を変える | | | | | | ◯ | | | | | | | | | | | | | | |
-| IN | IN-3.2 | └ 返った一覧・地図を変える | | | | | | ◯ | | | | | | | | | | | | | | |
-| IN | IN-3.3 | └ findTable（あるスキーマと表・無い表・無いスキーマ・大文字小文字違い） | | | | | | | ◯ | | | | | | | | | | | | | |
-| IN | IN-3.4 | └ findTable に null | | | | | | | | ◯ | | | | | | | | | | | | |
-| IN | IN-3.5 | └ schema() | | | | | | | | | ◯ | ◯ | ◯ | | | | | | | | | |
-| IN | IN-3.6 | └ toString（名前・表示名に印の値） | | | | | | | | | | | | | | ◯ | | | | | | |
-| IN | IN-3.7 | └ TableRef の同値 | | | | | | | | | | | | | | | | | | | | ◯ |
-| OU | OU-1 | **[生成]** | | | | | | | | | | | | | | | | | | | | |
-| OU | OU-1.1 | └ IllegalArgumentException | | ◯ | ◯ | ◯ | ◯ | | | | | | | ◯ | ◯ | | | ◯ | ◯ | | ◯ | |
-| OU | OU-1.2 | └ NullPointerException（必須の値が null の部品） | | | | | | | | | | | | ◯ | ◯ | | | | | | | |
-| OU | OU-1.3 | └ 作れて、種類に合う値を持つ（合わない値は null） | | | | | | | | | | | | | ◯ | | ◯ | | ◯ | ◯ | | |
-| OU | OU-2 | **[不変と順]** | | | | | | | | | | | | | | | | | | | | |
-| OU | OU-2.1 | └ 元を変えても中身は変わらず、DSL の順（表・カラム）を保つ | | | | | | ◯ | | | | | | | | | | | | | | |
-| OU | OU-2.2 | └ 返った一覧・地図の変更は UnsupportedOperationException | | | | | | ◯ | | | | | | | | | | | | | | |
-| OU | OU-3 | **[読み方の結果]** | | | | | | | | | | | | | | | | | | | | |
-| OU | OU-3.1 | └ 名前の組が大文字小文字まで一致した表だけを返し、ほかは空 | | | | | | | ◯ | | | | | | | | | | | | | |
-| OU | OU-3.2 | └ NullPointerException | | | | | | | | ◯ | | | | | | | | | | | | |
-| OU | OU-3.3 | └ ただ1つのスキーマを返す（表0個のスキーマも可） | | | | | | | | | ◯ | | | | | | | | | | | |
-| OU | OU-3.4 | └ IllegalStateException | | | | | | | | | | ◯ | ◯ | | | | | | | | | |
-| OU | OU-3.5 | └ ハッシュの先頭・版・件数だけが出て、名前・表示名が出ない | | | | | | | | | | | | | | ◯ | | | | | | |
-| OU | OU-3.7 | └ 同じ名前の組は等しい | | | | | | | | | | | | | | | | | | | | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C16 | C17 | C18 | C19 | C20 | C21 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[DslModel の生成の値]** | | | | | | | | | | | | | | | | | | | |
+| IN | IN-1.1 | └ 正しいハッシュ・版 2・スキーマ1つ | ◯ | | | | | ◯ | ◯ | ◯ | ◯ | | | | | | | | | | |
+| IN | IN-1.2 | └ ハッシュが大文字・短い・null | | ◯ | | | | | | | | | | | | | | | | | |
+| IN | IN-1.3 | └ 版 1 | | | ◯ | | | | | | | | | | | | | | | | |
+| IN | IN-1.4 | └ 同じ名前のスキーマが2つ | | | | ◯ | | | | | | | | | | | | | | | |
+| IN | IN-1.5 | └ スキーマ0個 | | | | | | | | | | ◯ | | | | | | | | | |
+| IN | IN-1.6 | └ スキーマ2個（名前は別） | | | | | | | | | | | ◯ | | | | | | | | |
+| IN | IN-2 | **[部品の生成の値]** | | | | | | | | | | | | | | | | | | | |
+| IN | IN-2.1 | └ スキーマの表の鍵と表の名前が違う | | | | | ◯ | | | | | | | | | | | | | | |
+| IN | IN-2.2 | └ TableRef・DslSchema の名前が空・null、表示名が null | | | | | | | | | | | | ◯ | | | | | | | |
+| IN | IN-2.3 | └ 各部品の必須の値の欠け・範囲外（メニューの表と子の両方なし・表の主キーとカラムなし・DbType の負の長さと空の型・検索の演算子なし・一覧の表示に順なし・順と幅の 0・外部キーの列なし・LOOKUP の一覧の順 0・検索の演算子 null・選択肢の値 null・表示名の ja null） | | | | | | | | | | | | | ◯ | | | | | | |
+| IN | IN-2.4 | └ 一覧に表示しない ListSetting に順を与えない | | | | | | | | | | | | | ◯ | | | | | | |
+| IN | IN-2.5 | └ Validation の種類と値の組（PATTERN に文字、REQUIRED に値なし） | | | | | | | | | | | | | | ◯ | | | | | |
+| IN | IN-2.6 | └ Validation の種類と値の食い違い（MIN に値なし・PATTERN に数・UNIQUE に数） | | | | | | | | | | | | | | | ◯ | | | | |
+| IN | IN-2.7 | └ DSL の名前と列挙の写し（正しい名前・大文字・無い名前） | | | | | | | | | | | | | | | | ◯ | | | |
+| IN | IN-2.8 | └ 選択肢の元（OptionSource）の種類ごとの必須の値が揃う（FIXED・LOOKUP） | | | | | | | | | | | | | | | | | ◯ | | |
+| IN | IN-2.9 | └ 選択肢の元の種類ごとの必須の値の欠け（FIXED の項目0・REFERENCE の表示の列なし・LOOKUP の一覧なし・REFERENCE の表なし） | | | | | | | | | | | | | | | | | | ◯ | |
+| IN | IN-3 | **[読み方]** | | | | | | | | | | | | | | | | | | | |
+| IN | IN-3.1 | └ 生成の後に元の一覧・地図を変える | | | | | | ◯ | | | | | | | | | | | | | |
+| IN | IN-3.2 | └ 返った一覧・地図を変える | | | | | | ◯ | | | | | | | | | | | | | |
+| IN | IN-3.3 | └ findTable（あるスキーマと表・無い表・無いスキーマ・大文字小文字違い） | | | | | | | ◯ | | | | | | | | | | | | |
+| IN | IN-3.4 | └ findTable に null | | | | | | | | ◯ | | | | | | | | | | | |
+| IN | IN-3.5 | └ schema() | | | | | | | | | ◯ | ◯ | ◯ | | | | | | | | |
+| IN | IN-3.7 | └ TableRef の同値 | | | | | | | | | | | | | | | | | | | ◯ |
+| OU | OU-1 | **[生成]** | | | | | | | | | | | | | | | | | | | |
+| OU | OU-1.1 | └ IllegalArgumentException | | ◯ | ◯ | ◯ | ◯ | | | | | | | ◯ | ◯ | | ◯ | ◯ | | ◯ | |
+| OU | OU-1.2 | └ NullPointerException（必須の値が null の部品） | | | | | | | | | | | | ◯ | ◯ | | | | | | |
+| OU | OU-1.3 | └ 作れて、種類に合う値を持つ（合わない値は null） | | | | | | | | | | | | | ◯ | ◯ | | ◯ | ◯ | | |
+| OU | OU-2 | **[不変と順]** | | | | | | | | | | | | | | | | | | | |
+| OU | OU-2.1 | └ 元を変えても中身は変わらず、DSL の順（表・カラム）を保つ | | | | | | ◯ | | | | | | | | | | | | | |
+| OU | OU-2.2 | └ 返った一覧・地図の変更は UnsupportedOperationException | | | | | | ◯ | | | | | | | | | | | | | |
+| OU | OU-3 | **[読み方の結果]** | | | | | | | | | | | | | | | | | | | |
+| OU | OU-3.1 | └ 名前の組が大文字小文字まで一致した表だけを返し、ほかは空 | | | | | | | ◯ | | | | | | | | | | | | |
+| OU | OU-3.2 | └ NullPointerException | | | | | | | | ◯ | | | | | | | | | | | |
+| OU | OU-3.3 | └ ただ1つのスキーマを返す（表0個のスキーマも可） | | | | | | | | | ◯ | | | | | | | | | | |
+| OU | OU-3.4 | └ IllegalStateException | | | | | | | | | | ◯ | ◯ | | | | | | | | |
+| OU | OU-3.7 | └ 同じ名前の組は等しい | | | | | | | | | | | | | | | | | | | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `DslModelTest#immutableAndOrdered`（版の値） [Unit] — 正しい値で作れることの確かめ。OU は C06 にまとめて書いた
@@ -234,7 +236,6 @@
 - C11: `DslModelTest#onlySchema`（2個） [Unit]
 - C12: `DslModelTest#tableRefAndSchemaRequireValues`（拒否の5件） [Unit]
 - C13: `DslModelTest#rejectsMissingValues` [Unit] — 部品ごとの必須の値の欠けを1列にまとめた（14 件の拒否と1件の受理）
-- C14: `DslModelToStringTest#toStringHidesNamesAndLabels` [Unit]
 - C16: `DslModelTest#validationValueMatchesType`（受理の2件） [Unit]
 - C17: `DslModelTest#validationValueMatchesType`（拒否の3件） [Unit]
 - C18: `DslModelTest#validationValueMatchesType`（列挙の DSL の名前の写し） [Unit]
@@ -246,7 +247,7 @@
 - 重複候補: なし（同じ IN・OU の組の列は無い）。
 - 消した（2巡目 段3）: C15（`DslModelToStringTest#modelWithoutMenus`。メニュー0件のモデルの文字列）。メニューの一覧の件数を文字列につなぐだけで枝が無く、件数を出す形は C14 が確かめる。
 - C13 は1つのメソッドで十数個の部品を確かめる。部品ごとに列を分けると 15 列になり、すべて「必須の欠け → 例外」の同じ OU のため1列にした。部品ごとの決まりの抜けを探すときはテストのコードを見る。
-- 名前と表示名を伏せる確かめ（C14）は、TraceAspect のログに名前を出さない決まりの裏付け。
+- 消した（3巡目 伏せ字）: C14（`DslModelToStringTest#toStringHidesNamesAndLabels`。クラスごと消した）。本体の `DslModel#toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、文字列の形（ハッシュの先頭・版・件数だけが出て、名前・表示名が出ない）の表明を消した。TRACE のログに名前・表示名が出ないことは `ApplicationSecretLeakIT`（architecture.md の C17・C18）が受け持つ。
 
 ### DslMessageKeys・DslFormat（文言の鍵と書式の定数）
 
@@ -823,58 +824,54 @@
 ### SafeYamlReader（上限つきの安全な YAML の読み込みの口）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C19 | C20 | C22 | C23 | C24 | C25 | C26 | C27 | C28 | C29 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[上限の値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 小さな上限（大きさ・深さ・別名・展開の節・1行のどれかを境界に合わせる） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
-| IN | IN-1.3 | └ TRACE を有効にした本物の Spring の部品 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-1.4 | └ 上限の値が範囲外（大きさ 0・深さ 0・別名が負・節 0・1行 0） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2 | **[本文の大きさ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 上限ちょうど | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 上限＋1 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 上限を超え、かつ UTF-8 でない |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3 | **[1行の長さ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 上限ちょうど |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 上限超え（値に読まれたくない数を含む） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4 | **[入れ子の深さ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ 上限ちょうど |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.2 | └ 上限＋1 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5 | **[別名]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5.1 | └ コレクションを指す別名が上限ちょうど |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5.2 | └ コレクションを指す別名が上限＋1 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5.3 | └ 別名の上限 0 で対応表を指す別名 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5.4 | └ 別名の上限 0 でただの値を指す別名 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5.5 | └ 展開の節が上限ちょうど |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5.6 | └ 展開の節が上限＋1 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-6 | **[タグ・重複キー・構文]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-6.3 | └ 外部へつなぐ部品のタグ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-6.4 | └ 重複キー |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  | ◯ |
-| IN | IN-6.5 | └ 閉じていない流れの並び |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-6.6 | └ UTF-8 でない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-6.7 | └ 閉じていない引用・文書が2つ・定義の無い別名 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-7 | **[読めた結果の使い方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-7.1 | └ 位置を JSON Pointer で探す（ある道・無い道） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-7.2 | └ 読めた結果と拒否の文字列化（キー・値に印の文字列） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
-| IN | IN-7.3 | └ 読めた結果（値に印の文字列）を TRACE で読む |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Parsed（中身を読める） | ◯ |  | ◯ |  |  | ◯ |  | ◯ |  |  | ◯ | ◯ |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
-| OU | OU-1.2 | └ Rejected |  | ◯ |  | ◯ | ◯ |  | ◯ |  | ◯ | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ |  |  |
-| OU | OU-1.3 | └ IllegalArgumentException（上限 0 の別名は受ける） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2 | **[拒否の種類と位置]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ TOO_LARGE、位置・path なし（読む前に拒否） |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ TOO_LARGE、その行と上限＋1 の桁、path なし |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ TOO_DEEP、深すぎる段の行と桁（位置なしの SYNTAX ではない） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ TOO_MANY_ALIASES、別名の行と桁 |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.5 | └ TOO_MANY_ALIASES（展開の節） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.7 | └ TAG_NOT_ALLOWED、1行目の値の桁 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.8 | └ DUPLICATE_KEY、2つ目のキーの行・桁と path |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.9 | └ SYNTAX（UTF-8 でないときも SYNTAX） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-3 | **[漏れ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 拒否の文字列に部品の例外の文・行の中身が出ず、path なし |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 位置を探せて、口の型（Location）で返り、件数がある |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-3.3 | └ 読めた結果は節の数だけ、位置の対応表の文字列にも中身が出ない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3.4 | └ 拒否の文字列は種類と位置だけで、path（キーの名前）は出ない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-3.5 | └ TRACE のログに呼び出しの追跡は出て、本文・結果の木・拒否した所のキーの名前は出ない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C19 | C20 | C22 | C23 | C24 | C25 | C27 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[上限の値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 小さな上限（大きさ・深さ・別名・展開の節・1行のどれかを境界に合わせる） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.4 | └ 上限の値が範囲外（大きさ 0・深さ 0・別名が負・節 0・1行 0） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2 | **[本文の大きさ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 上限ちょうど | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 上限＋1 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 上限を超え、かつ UTF-8 でない |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3 | **[1行の長さ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 上限ちょうど |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.2 | └ 上限超え（値に読まれたくない数を含む） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4 | **[入れ子の深さ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 上限ちょうど |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.2 | └ 上限＋1 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5 | **[別名]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.1 | └ コレクションを指す別名が上限ちょうど |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.2 | └ コレクションを指す別名が上限＋1 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.3 | └ 別名の上限 0 で対応表を指す別名 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.4 | └ 別名の上限 0 でただの値を指す別名 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.5 | └ 展開の節が上限ちょうど |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-5.6 | └ 展開の節が上限＋1 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-6 | **[タグ・重複キー・構文]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-6.3 | └ 外部へつなぐ部品のタグ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-6.4 | └ 重複キー |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |
+| IN | IN-6.5 | └ 閉じていない流れの並び |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-6.6 | └ UTF-8 でない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-6.7 | └ 閉じていない引用・文書が2つ・定義の無い別名 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-6.8 | └ 重複したキーがトップレベル（キーに印の文字列） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-7 | **[読めた結果の使い方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-7.1 | └ 位置を JSON Pointer で探す（ある道・無い道） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Parsed（中身を読める） | ◯ |  | ◯ |  |  | ◯ |  | ◯ |  |  | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.2 | └ Rejected |  | ◯ |  | ◯ | ◯ |  | ◯ |  | ◯ | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ |
+| OU | OU-1.3 | └ IllegalArgumentException（上限 0 の別名は受ける） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2 | **[拒否の種類と位置]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ TOO_LARGE、位置・path なし（読む前に拒否） |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ TOO_LARGE、その行と上限＋1 の桁、path なし |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ TOO_DEEP、深すぎる段の行と桁（位置なしの SYNTAX ではない） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ TOO_MANY_ALIASES、別名の行と桁 |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.5 | └ TOO_MANY_ALIASES（展開の節） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.7 | └ TAG_NOT_ALLOWED、1行目の値の桁 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.8 | └ DUPLICATE_KEY、2つ目のキーの行・桁と path |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.9 | └ SYNTAX（UTF-8 でないときも SYNTAX） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
+| OU | OU-2.10 | └ path に重複したトップレベルのキーの名前をそのまま持つ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-3 | **[漏れ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ path なし |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3.2 | └ 位置を探せて、口の型（Location）で返り、件数がある |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
 - C01: `SafeYamlReaderTest#sizeLimitBoundary`（ちょうど） [Unit]
@@ -896,17 +893,18 @@
 - C23: `SafeYamlReaderTest#rejectionHasNoComponentText` [Unit] — 4件の入力をループで確かめる。同じ OU のため1列にした
 - C24: `SafeYamlReaderTest#limitsOutOfRange` [Unit]
 - C25: `SafeYamlReaderTest#positionsLookup` [Unit]
-- C26: `SafeYamlReaderTest#toStringHasNoContent`（読めた結果） [Unit]
-- C27: `SafeYamlReaderTest#toStringHasNoContent`（拒否） [Unit]
-- C28: `SafeYamlReaderSecretLeakIT#parsedResultLeaksNothing` [IT]
-- C29: `SafeYamlReaderSecretLeakIT#rejectedResultLeaksNothing` [IT]
+- C27: `SafeYamlReaderTest#rejectionCarriesTheKeyAsPath` [Unit] — トップレベルのキーの重複の拒否が、path にそのキーの名前を持つ（3巡目 伏せ字で、もとの `#toStringHasNoContent` の拒否の部分から文字列化の表明を消して名前を変えた）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 消した（3巡目 伏せ字）: C28・C29（`SafeYamlReaderSecretLeakIT#parsedResultLeaksNothing`・`#rejectedResultLeaksNothing`。クラスごと消した）。1段目で、追跡の引数と戻り値を宣言の型で一律に伏せる形にしたため、出口の行の確かめを `Parsed[***]`・`Rejected[***]` に変えていた。同じ2つの読み込み（読めた結果と重複キーの拒否）は、root を TRACE にした `ApplicationSecretLeakIT.NavigationAndDsl#safeYamlRead`（`docs/pcl/backend/architecture.md` の「アプリ全体の漏えいの防止」の C18）が受け持つ。行の IN-1.3・IN-7.3・OU-3.5 を消した。
+- 消した（3巡目 伏せ字）: C26（`#toStringHasNoContent` の読めた結果の部分）。本体の `SafeYamlResult.Parsed`・位置の対応表の `toString` の上書きを外したため、文字列の形（節の数だけ・中身が出ない）の表明を消した。行の OU-3.3 を消した。
+- 直した（3巡目 伏せ字）: C27 は、拒否の文字列が種類と位置だけで path を出さないこと（もとの OU-2.8 の種類・行・桁と OU-3.4）の表明を消し、path にキーの名前をそのまま持つこと（OU-2.10）だけを確かめる。入力を IN-7.2（文字列化）から IN-6.8（トップレベルのキーの重複）に書き直した。重複キーの拒否の種類・行・桁は C20 が確かめる。
+- 直した（3巡目 伏せ字）: C04・C23 は、拒否の文字列に行の中身・部品の例外の文が出ないことの表明を消した。OU-3.1 は「path なし」だけを残した（C04 の path なしは OU-2.2 に含まれる）。
 - 消した: C15（`aliasExplosionWithSmallLimits`。残す側は C14。C14 も2巡目 段3で消した）。爆発する別名の別名の数は 72 で、どちらの上限（別名 100）にも届かず、どちらも `YamlTreeConverter` の展開の節の数の上限（DSL の 100 万・小さな上限の 1,000）を超える同じ枝で止まり、同じ種類と 5 秒の確かめになる。本番と同じ上限で止まることを見る C14 を残した。
 - 消した（2巡目 段3）: C21（もとの `#syntaxErrors` の YAML の誤りの部分）。同じ入力（閉じていない流れの並び）を C23 が通して SYNTAX と部品の文が出ないことを確かめ、拒否に行があることは部品の `SafeYamlParserTest#malformedYamlIsSyntaxError`（同じ入力を含む）が確かめる。口は部品の行と桁をそのまま渡し、それは C07・C09 などが確かめる。
 - 消した（2巡目 段3）: C14（`#aliasExplosionWithDslLimits`）と C16（`#recursiveAlias`）。部品の `SafeYamlParserTest#aliasExplosionStopsQuickly`（DSL の上限で、より大きな爆発を1秒未満で止める）と `#recursiveAliasIsRejected`（同じ YAML）が同じ枝を確かめる。口の側で加わるのは拒否の種類の写し（ALIAS_LIMIT → TOO_MANY_ALIASES）だけで、それは C09・C10・C13 が確かめる。上限の値の渡し方は小さな上限の列が項目ごとに確かめる。
 - 消した（2巡目 段3）: C17・C18（`#tagIsRejected` の `!!str` とローカルタグの引数）。部品の `SafeYamlParserTest#tagsAreRejected` の6つの値に同じ入力があり、口の側は種類の写し（FORBIDDEN_TAG → TAG_NOT_ALLOWED）だけが加わる。写しの確かめは C19 で残る。タグを拒むことの確かめ（`project.md` の Mandated）は部品の側の6つの値で残る。
-- 重複候補（Unit と IT）: C27（拒否の文字列に path が出ない）と C29（TRACE のログに出ない）は同じ入力。C29 は TraceAspect と Spring の配線を通した実際のログを見るため価値がある。`SafeYamlReaderSecretLeakIT` は機能ごとの SecretLeakIT の決まりで必要なため、まとめる候補にとどめる。 残した（まとめない）: 層（Unit と IT）が違い、`SafeYamlReaderSecretLeakIT` は機能ごとの SecretLeakIT の決まりで必要。
+- 重複候補: C20 と C27 は、どちらも重複キーを拒否して path を確かめる（入れ子のキーとトップレベルのキー）。C20 は種類・行・桁も確かめ、C27 は path だけを確かめる → まとめる候補（小さい）。もとの C27 と C29（`SafeYamlReaderSecretLeakIT`）の組は、3巡目 伏せ字で C29 を消したため無くなった。
 - 重複候補（表をまたぐ）: SafeYamlParser の2つの表の列と入力が重なるものは、そちらの変換メモに書いた（深さ・別名・爆発・再帰・タグ・構文・UTF-8）。
 
 ### ActiveDslModelStore（適用中のモデルの保持と提供）

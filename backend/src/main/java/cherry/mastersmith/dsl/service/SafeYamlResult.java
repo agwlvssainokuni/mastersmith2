@@ -15,8 +15,6 @@
  */
 package cherry.mastersmith.dsl.service;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.Objects;
 import tools.jackson.databind.JsonNode;
 
@@ -24,8 +22,7 @@ import tools.jackson.databind.JsonNode;
  * 上限つきの安全な YAML の読み込みの口（{@link SafeYamlReader}）の結果（U2 の機能設計の BR6.2〜BR6.5、entities.md の
  * SafeYamlResult）。読めた（{@link Parsed}）か、拒否した（{@link Rejected}）か。
  *
- * <p>DSL の誤りの型（{@code DslError}）に依らない。文字列にしたときは、区分・位置・節の数だけを出し、木の中身と利用者が書いた
- * キーを出さない（{@code TraceAspect} が戻り値を TRACE のログに文字列で出すため。BR6.5）。
+ * <p>DSL の誤りの型（{@code DslError}）に依らない。
  */
 public sealed interface SafeYamlResult {
 
@@ -41,26 +38,6 @@ public sealed interface SafeYamlResult {
         public Parsed {
             Objects.requireNonNull(tree, "tree は必須です");
             Objects.requireNonNull(positions, "positions は必須です");
-        }
-
-        /** JSON の木の節の数（対応表・並び・値。キーは数えない）だけを出す（中身は出さない）。 */
-        @Override
-        public String toString() {
-            return "Parsed[nodes=" + countNodes(tree) + "]";
-        }
-
-        private static int countNodes(JsonNode root) {
-            int count = 0;
-            Deque<JsonNode> pending = new ArrayDeque<>();
-            pending.push(root);
-            while (!pending.isEmpty()) {
-                JsonNode node = pending.pop();
-                count++;
-                for (JsonNode child : node) {
-                    pending.push(child);
-                }
-            }
-            return count;
         }
     }
 
@@ -86,12 +63,6 @@ public sealed interface SafeYamlResult {
             if (path != null && path.isEmpty()) {
                 throw new IllegalArgumentException("path は空にしません（無いときは null）");
             }
-        }
-
-        /** 区分と位置（行・列）だけを出す（場所は利用者の書いたキーを含みうるため出さない）。 */
-        @Override
-        public String toString() {
-            return "Rejected[kind=" + kind + ", line=" + line + ", column=" + column + "]";
         }
     }
 }

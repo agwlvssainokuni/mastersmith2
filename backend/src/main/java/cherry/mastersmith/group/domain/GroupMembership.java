@@ -88,9 +88,4 @@ public class GroupMembership {
     public Instant getAddedAt() {
         return addedAt;
     }
-
-    @Override
-    public String toString() {
-        return "GroupMembership[groupId=" + groupId + ", userId=" + userId + ", addedAt=" + addedAt + "]";
-    }
 }

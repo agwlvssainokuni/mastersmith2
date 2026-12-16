@@ -24,7 +24,7 @@ import java.util.Objects;
  * ReferenceField）。用途が VIEW のときと参照でないカラムでは作らない。
  *
  * <p>状態が {@link ReferenceStatus#AVAILABLE} でないときは選択肢もピッカーの情報も持たない（BR3.6）。REFERENCE の AVAILABLE は
- * 選択肢（0〜200）を、LOOKUP の AVAILABLE はピッカーの情報を持つ。文字列にするときは選択肢の数だけを出す（BR10.1）。
+ * 選択肢（0〜200）を、LOOKUP の AVAILABLE はピッカーの情報を持つ。
  *
  * <p>ラベルの列の受け渡しの型（{@code labelValueType}）は、AVAILABLE のときだけ持つ（Intent 261102-timezone-ui-polish の U4、
  * functional-spec.md D30・security-design.md 2.1）。型の名前だけで、値・ラベルを足さない。参照先の権限を欠く利用者に参照先のカラム
@@ -117,12 +117,5 @@ public record ReferenceField(
                 List.of(),
                 Objects.requireNonNull(picker),
                 labelValueType);
-    }
-
-    /** 種類・状態・選択肢の数・ラベルの列の型の名前だけを出す（値とラベルを出さない。BR10.1・D30）。 */
-    @Override
-    public String toString() {
-        return "ReferenceField[kind=" + kind + ", status=" + status + ", options=" + options.size() + ", picker="
-                + (picker != null) + ", labelValueType=" + labelValueType + "]";
     }
 }

@@ -107,6 +107,7 @@
 - 段3（重複を消す）で、下の 2 と、RoleTransferService（確かめ・書き出し）の C10（`RoleTransferStaleIT#dslRemovedAfterCheck` の後の確かめの1行）を消した。1 は消せる条件を満たさないため残した（C07 が更新の時刻を確かめない）。表から外した列は 2 列で、今は 38 枚の表・403 列。列の番号は振り直していない。
 - 段4（重複をまとめる）で、下の 1 を消した（`WorkRoleSelectionStatementCountIT#statementCounts` に更新の時刻の確かめを足し、`RoleStoreKeyGuardIT#saveSelection` を消した。表から外した列は 1 列で、今は 38 枚の表・402 列）。ほかの「まとめる候補」は、共通の決まりのまとめ方に当たらないため、各表の変換メモに「残した（まとめない）」と理由を書いた（`RoleProblemTypes`・`RoleProblemTypeCatalog` の表と下の 5 は、後の担当が扱う）。
 - 段4で、後の担当が問題の種類の表を扱った。機能をまたいで同じ形の確かめ（文言・一覧が `all()` と同じ・登録簿に重ならずに集まる）の3列をルートのパッケージの `ProblemTypeCatalogsTest` の role の行にまとめ、同じ一覧を2回登録したときの重なりの拒否（`RoleProblemTypeCatalogTest#duplicateIsRefused`）は common の `ProblemTypeRegistryTest` が同じ分岐を確かめるため消した（表から外した列は 1 列で、今は 38 枚の表・401 列）。
+- 3巡目 伏せ字（本体の型ごとの `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にした）で、文字列の形・伏せ字の表明を消した。消したメソッドは `TransferPlannerTest#textHidesNames`（TransferPlanner の表の C05。表から外した列は 1 列で、今は 38 枚の表・400 列）。表明だけを消したのは、`AbstractEntityNameTest#valueSemantics`（RoleName の C07）・`PermissionTargetTest#settingValues`・`PermissionSnapshotTest#stringFormHasNoNames`（`#countsSettingRows` に名前を変えた）・`PermissionInputsTest#validTableScope`・`RoleAdminServiceTest#readings`・`RoleAssignmentServiceTest#assignmentList`・`RoleTransferServiceTest#check`・`#export`・`RoleTransferWriterTest#onlyColumns`・`RoleTransferReaderTest#allLevels`・`#positionsWithoutValues`・`#readerRefusals`・`TransferFingerprintTest#payload`。OU の ◯ を外すか、OU の記述から文字列の部分を外した（各表の変換メモ）。あわせて、`RoleStoreTransactionsIT#violationThenFailureEvent`（RoleStoreTransactions の表の C01）と `RoleStoreTransferBatchIT#limitsAndEmpty`（RoleStore（一括の反映の書き込み）の表の C05）の文字列の表明も消した（各表の変換メモ）。この PCL には機能ごとの `*SecretLeakIT` は無い（`RoleSecretLeakIT` は `docs/pcl/backend/role-web.md` の側）。
 - 同じ層で IN・OU がほぼ同じで、整理の効果がはっきりしているもの:
   1. `RoleStoreKeyGuardIT#saveSelection` と `WorkRoleSelectionStatementCountIT#statementCounts`（RoleStore（作業ロールの保存）の C01・C07）。C07 が C01 を含む（文の数も確かめる） → C01 は消す候補。段3で確かめたところ、C07 はロールだけを読み直し、2回目の保存で更新の時刻（`updated_at`）が後の値になることを確かめないため、C01 を残した。段4で、C07 に行が1件で後の側のロールと更新の時刻が残ることの確かめを足し、C01 を消した。
   2. `RoleStoreKeyGuardIT#foreignKeys` の作業ロールの保存の1件と `WorkRoleSelectionStatementCountIT#foreignKeyViolationIsReferenced`（同じ表の C03・C08）。どちらも H2 の IT で「無い利用者 → Referenced（USER）」 → 段3で C03 を消した。
@@ -219,7 +220,7 @@
 | IN | IN-2 | **[操作]** | | | | | | | | | | |
 | IN | IN-2.1 | └ `key()` | ◯ | ◯ | ◯ | ◯ | | | | | ◯ | ◯ |
 | IN | IN-2.2 | └ `sameAs(文字列)` | | | | | ◯ | ◯ | | | | |
-| IN | IN-2.3 | └ `equals`・`hashCode`・`toString` | | | | | | | ◯ | ◯ | | |
+| IN | IN-2.3 | └ `equals`・`hashCode` | | | | | | | ◯ | ◯ | | |
 | OU | OU-1 | **[キー]** | | | | | | | | | | |
 | OU | OU-1.1 | └ 同じキーになる | ◯ | | | | | | | | ◯ | |
 | OU | OU-1.2 | └ 違うキーになる | | ◯ | | | | | | | | ◯ |
@@ -231,7 +232,6 @@
 | OU | OU-3 | **[同値]** | | | | | | | | | | |
 | OU | OU-3.1 | └ 等しく、hashCode も同じ | | | | | | | ◯ | | | |
 | OU | OU-3.2 | └ 等しくない | | | | | | | | ◯ | | |
-| OU | OU-3.3 | └ toString は値 | | | | | | | ◯ | | | |
 
 #### 2. 列とテストの対応表
 - C01: `RoleNameTest#keyIgnoresCaseOnly`（ASCII の大文字・小文字・前後の空白） [Unit]
@@ -249,6 +249,7 @@
 - 残した（まとめない）: C01（Unit）と C09（Prop）は「大文字と小文字だけの違いは同じキー」。C09 は日本語・全角・サロゲートも含めて一般化している。性質ベースのテストは決まりで必要なため、まとめる候補（Unit 側を代表例に絞る）。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C02（Unit）と C10（Prop）は「全角と半角は違うキー」で同じ組。上と同じ扱い。
 - まとめた（2巡目 段3）: `RoleNameTest`（Unit）と `RoleNameKeyPropertyTest`（Prop）の確かめは、group の `GroupNameTest`・`GroupNamePropertyTest` と型の名前のほかは同じ写しだったため、確かめの本体を共通の抽象テスト（`role/testsupport/AbstractEntityNameTest`・`AbstractEntityNamePropertyTest`。型ごとの口は `role/testsupport/EntityNameType`）に寄せ、`RoleNameTest`・`RoleNameKeyPropertyTest` はこのクラスの名前の値の型を渡して同じ確かめを流す形にした。本体の名前の値の型は変えていない。テストのメソッドの名前・説明文・入力の値・表明は抽象テストにそのまま残し、両方の型で流す（性質ベースのテストも両方の型で残す）ため、この表の列と対応表はそのまま。ロールだけにある性質（全角は別の鍵。C10 `RoleNameKeyPropertyTest#fullWidthIsAnotherKey`）は `RoleNameKeyPropertyTest` に残した。
+- 消した（3巡目 伏せ字）: C07 の OU-3.3（toString は値）。本体の `RoleName` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、共通の抽象テスト `role/testsupport/AbstractEntityNameTest#valueSemantics` から文字列の表明を消した（`@DisplayName` から「and the string form is the value」を外した）。IN-2.3 から `toString` を外した。同じ抽象テストを使う group の `GroupNameTest` も同じく変わる（`docs/pcl/backend/group.md` の側）。
 
 ### RoleProblemTypes・RoleProblemTypeCatalog（問題の種類と拒否の理由）
 
@@ -450,7 +451,7 @@
 | OU | OU-1.2 | └ 保存の形では無い階層を空文字にし、読み直すと同じ対象 | ◯ |  |  |  |  |  |  |
 | OU | OU-1.3 | └ IllegalArgumentException |  | ◯ |  | ◯ | ◯ |  |  |
 | OU | OU-1.4 | └ 何も無い値は空・補助権限の有無を判定できる |  |  | ◯ |  |  |  |  |
-| OU | OU-1.5 | └ 値と更新の時刻が変わり、文字列の形に名前を出さず階層を出す |  |  |  |  |  | ◯ |  |
+| OU | OU-1.5 | └ 値と更新の時刻が変わる |  |  |  |  |  | ◯ |  |
 | OU | OU-1.6 | └ 大文字のちょうどの名前だけ読み、ほかは空 |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
@@ -464,6 +465,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。保存の形の読み書きが DB で成り立つことは repository の表で確かめる。
+- 直した（3巡目 伏せ字）: C06 の OU-1.5 から「文字列の形に名前を出さず階層を出す」を外した。本体の `PermissionSetting` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、文字列の表明を消した。
 
 ### PermissionTargetName（対象の名前の検証）
 
@@ -619,7 +621,7 @@
 | IN | IN-2.1 | └ DSL にある対象（明示・継承） | ◯ |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
 | IN | IN-2.2 | └ 設定は残るが今の DSL に無い対象・無いテーブル・大文字と小文字だけ違う名前 |  | ◯ |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-2.3 | └ DSL のモデルの受け渡し |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 文字列の形と件数 |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.4 | └ 設定の行の件数 |  |  |  |  |  |  | ◯ |  |  |  |  |  |
 | IN | IN-2.5 | └ 渡した設定の一覧を後で変える |  |  |  |  |  |  |  | ◯ |  |  |  |  |
 | IN | IN-2.6 | └ 各階層の節（スキーマ・テーブル・カラム） |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |
 | IN | IN-2.7 | └ DSL に無い名前の節 |  |  |  |  |  |  |  |  |  |  | ◯ |  |
@@ -631,7 +633,7 @@
 | OU | OU-2.1 | └ 作業ロールと DSL のハッシュの有無 |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
 | OU | OU-2.2 | └ 判定に使う同じ DSL を渡す（作業ロールなしでも） |  |  |  |  | ◯ |  |  |  |  |  |  |  |
 | OU | OU-2.3 | └ DSL なしでは DSL を渡さない |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 文字列は作業ロールの ID と件数だけで名前を含まない |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.4 | └ settingCount は設定の行の数 |  |  |  |  |  |  | ◯ |  |  |  |  |  |
 | OU | OU-2.5 | └ 写しを持ち元の変更に影響されない |  |  |  |  |  |  |  | ◯ |  |  |  |  |
 | OU | OU-2.6 | └ IllegalArgumentException・NullPointerException |  |  |  |  |  |  |  |  | ◯ |  |  |  |
 | OU | OU-3 | **[節]** |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -645,7 +647,7 @@
 - C04: `PermissionSnapshotTest#noWorkRoleOrNoDsl`（DSL なし） [Unit]
 - C05: `PermissionSnapshotTest#dslOfTheSnapshot` [Unit]
 - C06: `PermissionSnapshotTest#noDslOfTheSnapshot` [Unit]
-- C07: `PermissionSnapshotTest#stringFormHasNoNames` [Unit]
+- C07: `PermissionSnapshotTest#countsSettingRows` [Unit]（3巡目 伏せ字で、もとの `#stringFormHasNoNames` から文字列の表明を消して名前を変えた）
 - C08: `PermissionSnapshotTest#copiesAndValidates`（写し） [Unit]
 - C09: `PermissionSnapshotTest#copiesAndValidates`（食い違う引数） [Unit]
 - C10: `PermissionSnapshotTest#nodes` [Unit]
@@ -655,6 +657,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C02 と PermissionTreeBuilder の C04（今の DSL に無い対象は設定があっても NONE）、C10 と PermissionTreeBuilder の C01・C03（DSL の順・テーブルだけメニュー）は同じ決まりを別の入口で確かめる。写しが木の組み立てを使い回しているかで、まとめる候補 [要確認: 写しの節が PermissionTreeBuilder を呼ぶか]。 段4の理由: 入口（通す部品・関数・層）が違う配線の確かめで、どちらも他方に含まれない（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C06 と C04 の DSL なしの部分、C12 は同じ前提（DSL なし）で別の口を確かめる。
+- 直した（3巡目 伏せ字）: C07 は、文字列の形（作業ロールの ID と件数だけで名前を含まない）の表明を消し、`settingCount` が設定の行の数であることだけを確かめる。本体の `PermissionSnapshot` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため。IN-2.4・OU-2.4 の記述を書き直した。
 
 ### WorkRoleChooser（有効な作業ロールの決め方）
 
@@ -1036,7 +1039,7 @@
 | OU | OU-1.4 | └ 行に直接の利用者の数・グループの数 |  |  |  | ◯ |  |  |  |  | ◯ |  |
 | OU | OU-1.5 | └ Found・NotFound・RoleNotFound |  |  |  |  | ◯ | ◯ |  |  |  |  |
 | OU | OU-1.6 | └ DslNotApplied |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.7 | └ 木の節の実効の値（継承）と、文字列の形は件数だけ |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.7 | └ 木の節の実効の値（継承） |  |  |  |  |  |  | ◯ |  |  |  |
 | OU | OU-2 | **[処理]** |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.1 | └ 読み取り専用のトランザクション・出来事なし・store を呼ばない |  | ◯ |  |  | ◯ |  | ◯ |  |  |  |
 | OU | OU-2.2 | └ 数はページのロールの ID の集合で1回ずつ |  |  |  | ◯ |  |  |  |  |  |  |
@@ -1058,6 +1061,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C04（Unit）と C09（IT）は「一覧の行に利用者・グループの数」の同じ OU。C09 は問い合わせの数（NFR2.6）を実際の H2 で数えるため価値が違う。まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C07 の木の節の値は PermissionTreeBuilder の表の C03 と同じ決まりを業務処理の入口から確かめる。
+- 直した（3巡目 伏せ字）: C07 の OU-1.7 から「文字列の形は件数だけ」を外した。本体の `PermissionTreeResult` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、木の結果の文字列の表明を消した。
 
 ### RoleStoreTransactions（store を呼ぶ1つ目のトランザクションの入口）
 
@@ -1070,7 +1074,7 @@
 | IN | IN-1.3 | └ 成功（Done） |  |  | ◯ |  |
 | IN | IN-1.4 | └ 巻き戻しの印を付けずに同じ違反を起こす（入口を通さない） |  |  |  | ◯ |
 | OU | OU-1 | **[結果]** |  |  |  |  |
-| OU | OU-1.1 | └ Store（NameTaken）を返し、文字列の形は種類だけ | ◯ |  |  |  |
+| OU | OU-1.1 | └ Store（NameTaken）を返す | ◯ |  |  |  |
 | OU | OU-1.2 | └ 例外なく巻き戻り、続く2つ目で出した失敗の出来事が監査の行になる | ◯ |  |  |  |
 | OU | OU-1.3 | └ 書いたものも巻き戻る（行 0 件） |  | ◯ |  |  |
 | OU | OU-1.4 | └ 確定して行が1件 |  |  | ◯ |  |
@@ -1085,6 +1089,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 は RoleAdminService（作成・名前の変更）の表の C13 と同じテストを入口の側から見たもの（同じメソッドを2つの表に載せた）。
 - 重複候補: Unit の `RoleAdminServiceTest` の `failurePublishedAfterRollback`（記録だけのトランザクション管理で巻き戻し 1・確定 1）と C01 は同じ決まり。IT は本物の違反で確かめる価値がある。
+- 直した（3巡目 伏せ字）: C01 の OU-1.1 から「文字列の形は種類だけ」を外した。本体の `RoleFirstStep.Store` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、結果の文字列が `Store[NameTaken]` と一致することの表明を消した（結果の型と store の結果が NameTaken であることの確かめは残る）。
 
 ### RoleAssignmentService（割り当てと外し）
 
@@ -1168,7 +1173,6 @@
 | OU | OU-1 | **[結果]** |  |  |  |  |
 | OU | OU-1.1 | └ 利用者は ID の順で、出どころ（直接・グループ）を DIRECT を先にまとめる | ◯ |  |  |  |
 | OU | OU-1.2 | └ グループは ID の順 | ◯ |  |  |  |
-| OU | OU-1.3 | └ 文字列の形は件数だけで、メールアドレス・氏名を含まない | ◯ |  |  |  |
 | OU | OU-1.4 | └ RoleNotFound・GroupNotFound・UserNotFound |  | ◯ |  |  |
 | OU | OU-1.5 | └ グループのロールは ID の順・利用者のロールは DIRECT の後にグループ |  |  | ◯ |  |
 | OU | OU-2 | **[処理]** |  |  |  |  |
@@ -1185,6 +1189,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C01（所属者の読み取りは1回）と C04（問い合わせの数が利用者とグループの数に依らない）は似た性能の決まりを層を変えて確かめる。C04 は実際の SQL の数で、価値がある。まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 利用者のロールの出どころのまとめ方は EffectivePermissionResolver の表とも関わる（`UserRoleReader` を共有）。
+- 消した（3巡目 伏せ字）: C01 の OU-1.3（文字列の形は件数だけで、メールアドレス・氏名を含まない）。本体の `RoleAssignmentsResult` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、結果と利用者の行の文字列の表明を消した。
 
 ### RoleGroupDeletionGuard（group の削除を問う口の実装）
 
@@ -1368,7 +1373,7 @@
 | IN | IN-2.10 | └ 前後に空白のある名前 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
 | IN | IN-2.11 | └ 正しい消去の対象（カラム・スキーマ） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 | OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Valid（順を保ち、null は未設定。文字列の形に名前を出さない） | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1.1 | └ Valid（順を保ち、null は未設定） | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 | OU | OU-1.2 | └ Invalid（項目の位置と REQUIRED） |  |  |  | ◯ |  |  |  |  | ◯ |  | ◯ |  |  |  |
 | OU | OU-1.3 | └ Invalid（項目の位置と INVALID_VALUE） |  |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |  |
 | OU | OU-1.4 | └ Invalid（INVALID_CHARACTER・TOO_LONG） |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
@@ -1393,6 +1398,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C05 は domain の PermissionTarget の表の C07（主権限の名前は大文字のちょうどだけ）、C09 は PermissionTargetName の表と同じ決まりを入力の判定の入口で確かめる。項目の位置（`entries[0].main` など）を確かめる価値があり、残す。
 - 重複候補: C08 と C12 は「重なりを拒否」を保存と消去で、C04 と C11 は「無い」を保存と消去で確かめる。操作が別のため残す。
+- 直した（3巡目 伏せ字）: OU-1.1 から「文字列の形に名前を出さない」を外した（C01 の `#validTableScope` の文字列の表明を消した）。本体の `PermissionInputs` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため。
 
 ### RoleTransferSlot（確かめと適用の入口）
 
@@ -1438,7 +1444,7 @@
 | IN | IN-2.9 | └ 取り込みの上限より大きい書き出し |  |  |  |  |  |  |  |  |  | ◯ |
 | IN | IN-2.10 | └ 適用の最中（入口を持たれている） |  |  |  |  |  |  |  |  | ◯ |  |
 | OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Checked（ロールの並び・触れないロール・64 桁の指紋。文字列の形に名前を出さない） | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Checked（ロールの並び・触れないロール・64 桁の指紋） | ◯ |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.2 | └ Busy |  | ◯ |  |  |  |  |  |  | ◯ |  |
 | OU | OU-1.3 | └ DslNotApplied |  |  | ◯ |  |  |  |  |  |  |  |
 | OU | OU-1.4 | └ TooLarge |  |  |  | ◯ |  |  | ◯ |  |  |  |
@@ -1470,6 +1476,7 @@
 - 残した（まとめない）: C02（Unit。入口がモックで false）と C09（IT。適用の最中の本物の入口）は「入口が取られていれば Busy」の同じ組。IT は実際の重なりと WARN を確かめ、価値がある。まとめる候補。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 消した: C10（`RoleTransferStaleIT#dslRemovedAfterCheck` の、DSL を外した後の確かめの1行）（残す側は C03 と、role の web の PCL の表「権限の確かめ」の C21（`RoleTransferApiIT#dslAbsent` の確かめ））。本体の `RoleTransferService#check` は入口を取った直後に DSL の有無を見る1つの分岐で `DslNotApplied` を返し、前に確かめや適用をしたか（C10）どうかで分岐は変わらない。C03 は同じ結果に加えて本文を読まないこと・監査が無いことを、C21 は本物の DSL の提供口を外した状態で API から同じ分岐を通って 409 `DSL_NOT_APPLIED` になることを確かめる。`dslRemovedAfterCheck` の適用の確かめ（RoleTransferService（適用）の表の C21）は残した。
 - YAML の読み込みの細かい誤り（版・項目・名前など）は transfer の RoleTransferReader の表にある。
+- 直した（3巡目 伏せ字）: C01 の OU-1.1 から「文字列の形に名前を出さない」を外した。`TransferCheckResult` が持つ本体の `TransferPlan` と、書き出しの `TransferExport` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、結果の文字列の表明を消した。C11（`#export`）の書き出しの結果の文字列にロールの名前が出ないことの表明も消した（この表には行を立てていなかった）。
 
 ### RoleTransferService（適用）
 
@@ -1708,7 +1715,6 @@
 | OU | OU-1.3 | └ Done（すべて 0） |  |  |  |  | ◯ |  |
 | OU | OU-1.4 | └ IllegalArgumentException |  |  |  |  |  | ◯ |
 | OU | OU-1.5 | └ 文の時間の上限は 10 秒、バッチは 1,000 件 |  |  |  | ◯ |  |  |
-| OU | OU-1.6 | └ 書き込みの値の文字列の形は種類と件数だけ |  |  |  |  | ◯ |  |
 | OU | OU-2 | **[事後の DB]** |  |  |  |  |  |  |
 | OU | OU-2.1 | └ 置き換えたロールは古い行を失い新しい行だけ・更新の時刻が変わる・作ったロールに全件 | ◯ |  |  |  |  |  |
 | OU | OU-2.2 | └ 何も書かれない（既存のロールに設定なし・置き換えるロールの設定はそのまま） |  | ◯ |  |  |  |  |
@@ -1726,6 +1732,7 @@
 - 残した（まとめない）: C03 と RoleTransferService（適用）の表の C22（`RoleTransferAtomicityIT#failureRollsBackEverything`）は「バッチと作成が一緒に巻き戻る」の同じ OU。C03 は store の層で拒否による巻き戻し、C22 は業務処理の層で DB の失敗による巻き戻しで、前提が違う。まとめる候補。 段4の理由: 入口（通す部品・関数・層）が違う配線の確かめで、どちらも他方に含まれない（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。前提（拒否による巻き戻しと DB の失敗による巻き戻し）も違う。
 - 重複候補: C02 と RoleTransferService（適用）の表の C10（Unit。NameTaken をモックで返す）は層が違う。
 - C04〜C06 は Spring を起動しなくても確かめられる定数と値の検証で、IT に置く必要は薄い（Unit へ移す候補）。
+- 消した（3巡目 伏せ字）: C05 の OU-1.6（書き込みの値の文字列の形は種類と件数だけ）。本体の `TransferWrite` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、`RoleStoreTransferBatchIT#limitsAndEmpty` の文字列の表明を消した。行の OU-1.6 を消した。
 
 ### RoleStoreClassifier（排他と書き込みの例外の区分）
 
@@ -1794,40 +1801,38 @@
 ### TransferPlanner・TransferPlan（変わる点の一覧）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[ファイルと今の設定]** |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ ファイルのロールが名前のキーで今のロールに当たる（大文字と小文字だけ違う） | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-1.2 | └ ファイルにだけあるロール | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-1.3 | └ 今にだけあるロール | ◯ |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 値が変わる・足される・消える対象と、今の DSL に無い対象 | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-1.5 | └ 今の設定と同じファイル |  |  | ◯ |  |  |  |  |
-| IN | IN-1.6 | └ 設定の無いロールを作るだけのファイル・空のファイル |  |  |  | ◯ |  |  |  |
-| IN | IN-1.7 | └ 書き出した今の設定を読み直したファイル（ランダム） |  |  |  |  |  |  | ◯ |
-| IN | IN-1.8 | └ 名前に行の値の役の文字を含む |  |  |  |  | ◯ |  |  |
-| IN | IN-1.9 | └ 食い違う値（変更なのに前後が同じ・消すのに前が未設定・足すのに後が未設定・作るのに ID・指紋の形・未設定の値の設定） |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[計画]** |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 置き換え（今の名前と ID を保つ）と作成（ID なし） | ◯ |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 変わる点の理由（CLEARED・ADDED・CHANGED）・前後の値・今の DSL にあるかの印 | ◯ |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 触れないロールの一覧・置き換えるロールの ID | ◯ |  |  |  |  |  |  |
-| OU | OU-1.4 | └ ロールは名前のキーの順・監査の要約に数を渡す・変わる点の数 |  | ◯ |  |  |  |  |  |
-| OU | OU-1.5 | └ 空（変わる点なし） |  |  | ◯ | ◯ |  |  | ◯ |
-| OU | OU-1.6 | └ 作るロールがあれば空でない |  |  |  | ◯ |  |  |  |
-| OU | OU-1.7 | └ 文字列の形に名前と値を出さない |  |  |  |  | ◯ |  |  |
-| OU | OU-1.8 | └ IllegalArgumentException |  |  |  |  |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C06 | C07 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[ファイルと今の設定]** |  |  |  |  |  |  |
+| IN | IN-1.1 | └ ファイルのロールが名前のキーで今のロールに当たる（大文字と小文字だけ違う） | ◯ | ◯ |  |  |  |  |
+| IN | IN-1.2 | └ ファイルにだけあるロール | ◯ | ◯ |  |  |  |  |
+| IN | IN-1.3 | └ 今にだけあるロール | ◯ |  |  |  |  |  |
+| IN | IN-1.4 | └ 値が変わる・足される・消える対象と、今の DSL に無い対象 | ◯ | ◯ |  |  |  |  |
+| IN | IN-1.5 | └ 今の設定と同じファイル |  |  | ◯ |  |  |  |
+| IN | IN-1.6 | └ 設定の無いロールを作るだけのファイル・空のファイル |  |  |  | ◯ |  |  |
+| IN | IN-1.7 | └ 書き出した今の設定を読み直したファイル（ランダム） |  |  |  |  |  | ◯ |
+| IN | IN-1.9 | └ 食い違う値（変更なのに前後が同じ・消すのに前が未設定・足すのに後が未設定・作るのに ID・指紋の形・未設定の値の設定） |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[計画]** |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 置き換え（今の名前と ID を保つ）と作成（ID なし） | ◯ |  |  |  |  |  |
+| OU | OU-1.2 | └ 変わる点の理由（CLEARED・ADDED・CHANGED）・前後の値・今の DSL にあるかの印 | ◯ |  |  |  |  |  |
+| OU | OU-1.3 | └ 触れないロールの一覧・置き換えるロールの ID | ◯ |  |  |  |  |  |
+| OU | OU-1.4 | └ ロールは名前のキーの順・監査の要約に数を渡す・変わる点の数 |  | ◯ |  |  |  |  |
+| OU | OU-1.5 | └ 空（変わる点なし） |  |  | ◯ | ◯ |  | ◯ |
+| OU | OU-1.6 | └ 作るロールがあれば空でない |  |  |  | ◯ |  |  |
+| OU | OU-1.8 | └ IllegalArgumentException |  |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
 - C01: `TransferPlannerTest#replaceAndCreate` [Unit]
 - C02: `TransferPlannerTest#countsAndOrder` [Unit]
 - C03: `TransferPlannerTest#emptyPlan`（同じ設定） [Unit]
 - C04: `TransferPlannerTest#emptyPlan`（作るだけ・空） [Unit]
-- C05: `TransferPlannerTest#textHidesNames` [Unit]
 - C06: `TransferPlannerTest#invariants` [Unit]
 - C07: `RoleTransferRoundTripPropertyTest#noChangeAfterRoundTrip` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C03（Unit）と C07（Prop）は「今の設定と同じファイル → 空の計画」の同じ OU。C07 は書き出しと読み込みを通した一般化。性質ベースのテストは決まりで必要なため、まとめる候補。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C03 は RoleTransferService（適用）の表の C07（NO_CHANGE）の下の層。
+- 消した（3巡目 伏せ字）: C05（`TransferPlannerTest#textHidesNames`。計画と部品の文字列に名前と値を出さない）。本体の `TransferPlan`・`TransferRolePlan`・`TransferChange` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、メソッドごと消した。行の IN-1.8・OU-1.7 を消した。
 
 ### TransferFingerprint・RoleTransferPayload（指紋と本文のハッシュ）
 
@@ -1846,7 +1851,7 @@
 | OU | OU-1.2 | └ 違う指紋 |  | ◯ | ◯ |  |  |  |
 | OU | OU-1.3 | └ 小文字 64 桁だけを正しい形とする |  |  |  | ◯ |  |  |
 | OU | OU-1.4 | └ 既知の値と一致 |  |  |  |  | ◯ |  |
-| OU | OU-1.5 | └ 写しを持ち、文字列の形は大きさだけ |  |  |  |  |  | ◯ |
+| OU | OU-1.5 | └ 写しを持ち、大きさを返す |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `TransferFingerprintTest#orderIndependent` [Unit]
@@ -1854,10 +1859,11 @@
 - C03: `TransferFingerprintTest#noCollisions` [Unit]
 - C04: `TransferFingerprintTest#format`（指紋） [Unit]
 - C05: `TransferFingerprintTest#format`（SHA-256） [Unit]
-- C06: `TransferFingerprintTest#payload` [Unit]
+- C06: `TransferFingerprintTest#payload` [Unit]（3巡目 伏せ字で、`@DisplayName` を「…and knows its size」に変えた）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。指紋が変わる原因を DB の上で確かめる列は RoleTransferService（適用）の表の C17〜C20（`RoleTransferStaleIT`）。C02 はその下の層。
+- 直した（3巡目 伏せ字）: C06 の OU-1.5 を「写しを持ち、文字列の形は大きさだけ」から「写しを持ち、大きさを返す」にした。本体の `RoleTransferPayload` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、文字列の表明を消した。
 
 ### RoleTransferWriter（権限の YAML の書き出し）
 
@@ -1881,7 +1887,7 @@
 | OU | OU-1.4 | └ 二重引用符で書き、読み直すと同じ名前 |  |  |  | ◯ |  | ◯ |  |  |  |  |
 | OU | OU-1.5 | └ 引用符なしで書く |  |  |  |  | ◯ |  |  |  |  |  |
 | OU | OU-1.6 | └ 逃がして書き、アンカー・別名・タグを書かない |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.7 | └ カラムだけを書き、主権限の無いカラムは書かない・文字列の形に名前を出さない |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.7 | └ カラムだけを書き、主権限の無いカラムは書かない |  |  |  |  |  |  | ◯ |  |  |  |
 | OU | OU-1.8 | └ 1行の長さの上限の内で、読み直せる |  |  |  |  |  |  |  | ◯ | ◯ |  |
 | OU | OU-1.9 | └ 読み直すと同じロールの名前と設定 |  |  |  |  |  |  |  |  |  | ◯ |
 
@@ -1901,6 +1907,7 @@
 - 残した（まとめない）: C04（37 の具体例）と C10（Prop）は「特別な名前でも読み直すと同じ」の同じ OU。C10 が TRICKY の一覧でほぼ同じ名前を含む。性質ベースのテストは決まりで必要なため、C04 の引数を減らすまとめる候補。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 残した（まとめない）: C08 と C09 は同じ IN・OU の組（上限の長さの名前が行の上限に収まり読める）。逃がし方（引用符と逆斜線・U+2028）が違い、C09 は最も長い逃がし方の境界。同じ層のため、どちらかにまとめる候補。 段4の理由: 名前の作り方（引用符と逆斜線の逃がし・U+2028 の逃がし）と確かめる結果（読み直した名前と設定／最も長い行が 700 を超えることと読めること）が違い、データだけが違う同じ形のテスト（共通の決まりの 1）に当たらない。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C01 と RoleTransferService（確かめ・書き出し）の表の C11（`RoleTransferServiceTest#export`）は決まった形の YAML を確かめる点で重なる。C11 は業務処理の入口と取り込みの上限の印を確かめる。
+- 直した（3巡目 伏せ字）: C07 の OU-1.7 から「文字列の形に名前を出さない」を外した。本体の `TransferRoleSettings` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、文字列の表明を消した。
 
 ### RoleTransferReader（権限の YAML の木の検証）
 
@@ -1928,7 +1935,7 @@
 | IN | IN-1.18 | └ 展開後の節の数が 500,000 と 500,001 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
 | IN | IN-1.19 | └ 書き出した YAML（ランダム） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 | OU | OU-1 | **[Valid]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ ファイルの順のロールと設定（前後の空白を除いた名前）・文字列の形に名前と値を出さない | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1.1 | └ ファイルの順のロールと設定（前後の空白を除いた名前） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 | OU | OU-1.2 | └ 空のロール | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.3 | └ キーを書いたとおりの文字列で読み、真偽の値を読む |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.4 | └ 対象の名前は前後の空白と記号をそのまま |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
@@ -1941,9 +1948,9 @@
 | OU | OU-2.6 | └ INVALID_TARGET_NAME で、誤った名前の下は確かめない |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.7 | └ COLUMN_AUX_NOT_ALLOWED |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
 | OU | OU-2.8 | └ 誤りは 100 件まで |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.9 | └ 誤りは行・桁・パスを持ち、書いた値を持たない（文字列の形にパスも出さない） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.9 | └ 誤りは行・桁・パスを持ち、書いた値を持たない |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
 | OU | OU-2.10 | └ IllegalArgumentException |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |
-| OU | OU-2.11 | └ 拒否の種類ごとに1件の誤り（位置つき、文字列の形は件数だけ） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.11 | └ 拒否の種類ごとに1件の誤り（位置つき） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
 | OU | OU-2.12 | └ TAG_NOT_ALLOWED・TOO_MANY_ALIASES・TOO_DEEP・SYNTAX・TOO_LARGE（行つき） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
 | OU | OU-2.13 | └ 上限ちょうどは読める |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
 | OU | OU-2.14 | └ 500,000 は中身の確かめに届き、500,001 は TOO_MANY_ALIASES |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
@@ -1975,4 +1982,5 @@
 - 重複候補: C09 のロールの名前の誤りは RoleName の表の判定を読み込みの入口で使い回す確かめ、C10 は PermissionTargetName の表と同じ。パスの付き方を確かめる価値があり、残す。
 - 重複候補: C19 は RoleTransferWriter の表の C10 と同じメソッド（往復）を読み込みの側から見たもの。
 - 安全な読み込みの部品そのもの（`SafeYamlParser`）のテストは common のパッケージにあり、本ファイルの対象の外。
+- 直した（3巡目 伏せ字）: OU-1.1（C01）・OU-2.9（C13）・OU-2.11（C15）から文字列の形の部分（名前と値を出さない・パスも出さない・件数だけ）を外した。本体の `RoleTransferDocument`・`TransferError`・`TransferErrors` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、文字列の表明を消した。C13 の誤りの型が値の欄を持たないこと（record の欄の名前）の確かめは残る。
 

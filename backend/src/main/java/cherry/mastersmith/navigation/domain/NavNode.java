@@ -76,10 +76,4 @@ public record NavNode(
             throw new IllegalArgumentException("移れない項目（まとまり）は子を1つ以上持ちます");
         }
     }
-
-    /** 位置の道・移れるか・子の数だけを出す（1,000 項目の木を毎回文字列にしないため。計画の D-6）。 */
-    @Override
-    public String toString() {
-        return "NavNode[id=" + id + ", navigable=" + navigable + ", items=" + items.size() + "]";
-    }
 }

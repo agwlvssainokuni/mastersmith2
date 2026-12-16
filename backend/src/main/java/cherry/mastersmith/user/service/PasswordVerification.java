@@ -22,14 +22,4 @@ package cherry.mastersmith.user.service;
  * @param user 利用者の要約（いなければ null）
  * @param matched パスワードが一致したか（利用者がいない・72 バイトを超えるときは false）
  */
-public record PasswordVerification(String email, UserSummary user, boolean matched) {
-
-    /**
-     * メールアドレスを伏せて文字列にする（メソッドの呼び出しの追跡が業務処理の戻り値を文字列にするため）。利用者の要約は、その伏せた
-     * 文字列化のまま出す。
-     */
-    @Override
-    public String toString() {
-        return "PasswordVerification[email=***, user=" + user + ", matched=" + matched + "]";
-    }
-}
+public record PasswordVerification(String email, UserSummary user, boolean matched) {}

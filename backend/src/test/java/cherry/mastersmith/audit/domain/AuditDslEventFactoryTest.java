@@ -56,7 +56,6 @@ class AuditDslEventFactoryTest {
         assertThat(audit.getTraceId()).isEqualTo("t-1");
         assertThat(audit.getEnteredEmail()).isNull();
         assertThat(audit.getRequestPath()).isNull();
-        assertThat(audit.toString()).contains("actorUserId=7").contains("rejectionKind=");
     }
 
     @Test

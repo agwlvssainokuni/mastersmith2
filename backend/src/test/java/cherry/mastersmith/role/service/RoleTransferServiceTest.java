@@ -168,7 +168,6 @@ class RoleTransferServiceTest {
         assertThat(plan.roles()).extracting(role -> role.name()).containsExactly("Sales", "新規");
         assertThat(plan.untouchedRoles()).containsExactly("Other");
         assertThat(plan.fingerprint()).matches("[0-9a-f]{64}");
-        assertThat(result.toString()).doesNotContain("Sales", "SALES");
         verifyNoInteractions(store, barrier, publisher);
         verify(slot).release();
         assertThat(recording.definitions())
@@ -373,7 +372,6 @@ class RoleTransferServiceTest {
                         + "        create: true\n  Other: {}\n");
         assertThat(small.exceedsImportLimit()).isFalse();
         assertThat(large.exceedsImportLimit()).isTrue();
-        assertThat(small.toString()).doesNotContain("Sales");
         verifyNoInteractions(slot, publisher, store);
     }
 }

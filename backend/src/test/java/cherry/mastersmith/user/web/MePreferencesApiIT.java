@@ -46,12 +46,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -501,6 +504,31 @@ class MePreferencesApiIT {
                 assertThat(row(member.userId())).isEqualTo(before);
             }
             assertThat(auditCount()).isEqualTo(auditBefore);
+        }
+
+        /**
+         * 拒否した表示のタイムゾーン（名前の門を通らない文字と、文字でない値）は ERROR のログにならない（もとは
+         * {@code UserSecretLeakIT.DisplayTimeZone} の確かめ。3巡目 伏せ字で移した）。値と氏名がログに出ないことは
+         * {@code ApplicationSecretLeakIT} が確かめる。
+         */
+        @Test
+        @ExtendWith(OutputCaptureExtension.class)
+        @DisplayName("a rejected zone value is not logged as an ERROR")
+        void rejectionIsNotAnError(CapturedOutput output) {
+            String token = users.accessToken(users.createNonAdmin());
+            int offset = output.getOut().length();
+
+            List<HttpResponse<String>> responses = List.of(
+                    me.putPreferencesWithZone(token, "名前", "en", "dark", "lg", "Mars/Olympus"),
+                    me.putPreferencesWithZone(token, "名前", "en", "dark", "lg", 424242));
+
+            assertThat(responses).extracting(HttpResponse::statusCode).containsExactly(400, 400);
+            long warnOrAbove400 = output.getOut()
+                    .substring(offset)
+                    .lines()
+                    .filter(line -> line.contains("\"level\":\"ERROR\""))
+                    .count();
+            assertThat(warnOrAbove400).as("拒否は ERROR にならない").isZero();
         }
 
         @Test

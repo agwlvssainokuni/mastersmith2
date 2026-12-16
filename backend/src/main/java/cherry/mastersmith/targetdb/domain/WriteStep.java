@@ -22,8 +22,6 @@ import java.util.function.Function;
  * 書き込みの口に渡した処理の答え（Intent 261016-business-data-views の U2、BR9.3、logical-components.md の L8）。口はこの答えに従って、
  * 確定・巻き戻し・セーブポイントへ戻して確かめる のどれかをしてから接続を返す。処理は例外を投げずに、この答えで返す。
  *
- * <p>文字列にするときは答えの種類だけを出す（結果の値を出さない）。
- *
  * @param <T> 処理の結果の型
  */
 public sealed interface WriteStep<T> {
@@ -34,14 +32,7 @@ public sealed interface WriteStep<T> {
      * @param result 処理の結果
      * @param <T> 処理の結果の型
      */
-    record Commit<T>(T result) implements WriteStep<T> {
-
-        /** 答えの種類だけを出す。 */
-        @Override
-        public String toString() {
-            return "Commit";
-        }
-    }
+    record Commit<T>(T result) implements WriteStep<T> {}
 
     /**
      * 巻き戻す（件数が 1 でない・重なりの事前の問い合わせ・違反の確かめを要しない違反など）。巻き戻しが失敗しても、保存されていない
@@ -50,14 +41,7 @@ public sealed interface WriteStep<T> {
      * @param result 処理の結果
      * @param <T> 処理の結果の型
      */
-    record Rollback<T>(T result) implements WriteStep<T> {
-
-        /** 答えの種類だけを出す。 */
-        @Override
-        public String toString() {
-            return "Rollback";
-        }
-    }
+    record Rollback<T>(T result) implements WriteStep<T> {}
 
     /**
      * 書き込みの文の直前のセーブポイントへ戻し、同じ接続・同じトランザクションの中で確かめの処理（読み取りだけ）を行い、その後に全体を
@@ -78,12 +62,6 @@ public sealed interface WriteStep<T> {
         public RollbackToSavepointThenInspect {
             Objects.requireNonNull(inspect, "inspect は必須です");
             Objects.requireNonNull(onFailure, "onFailure は必須です");
-        }
-
-        /** 答えの種類だけを出す。 */
-        @Override
-        public String toString() {
-            return "RollbackToSavepointThenInspect";
         }
     }
 }

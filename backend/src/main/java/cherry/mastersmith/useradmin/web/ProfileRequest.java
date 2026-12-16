@@ -22,7 +22,6 @@ import cherry.mastersmith.user.service.ProfileCommand;
  *
  * <p>項目は氏名と言語の2つだけを文字列で受け、Bean Validation の注釈を付けない（まとめて検証し、項目ごとの誤りを返すため）。
  * メールアドレス・パスワード・テーマ・文字の大きさ・管理者の印・停止の状態・失敗回数の項目は持たない（本文に入れても読み捨てる）。
- * 文字列にすると氏名を伏せる。
  *
  * @param displayName 氏名
  * @param language 言語（{@code ja}・{@code en}）
@@ -36,11 +35,5 @@ public record ProfileRequest(String displayName, String language) {
      */
     ProfileCommand toCommand() {
         return new ProfileCommand(displayName, language);
-    }
-
-    /** 氏名を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "ProfileRequest[displayName=***, language=" + language + "]";
     }
 }

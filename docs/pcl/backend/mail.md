@@ -16,15 +16,14 @@
 | `backend/src/test/java/cherry/mastersmith/mail/domain/MailRequestValidationTest.java` | Unit |
 | `backend/src/test/java/cherry/mastersmith/mail/domain/MailSendResultTest.java` | Unit |
 | `backend/src/test/java/cherry/mastersmith/mail/domain/MailUnexpectedExceptionTest.java` | Unit |
-| `backend/src/test/java/cherry/mastersmith/mail/service/MailSecretLeakIT.java` | IT |
 | `backend/src/test/java/cherry/mastersmith/mail/service/SmtpMailSenderTest.java` | Unit |
 | `backend/src/test/java/cherry/mastersmith/mail/template/InvitationTemplateContentTest.java` | Unit |
 | `backend/src/test/java/cherry/mastersmith/mail/template/MailTemplateLintTest.java` | Unit |
 | `backend/src/test/java/cherry/mastersmith/mail/template/MailTemplateRegistryTest.java` | Unit |
 | `backend/src/test/java/cherry/mastersmith/mail/template/RenderedMailInspectorPropertyTest.java` | Prop |
 | `backend/src/test/java/cherry/mastersmith/mail/template/RenderedMailInspectorTest.java` | Unit |
-| `backend/src/test/java/cherry/mastersmith/mail/transport/MailHeaderInjectionIT.java` | IT |
-| `backend/src/test/java/cherry/mastersmith/mail/transport/MailSendFailureIT.java` | IT |
+| `backend/src/test/java/cherry/mastersmith/mail/transport/MailHeaderInjectionIT.java` | IT（3巡目 伏せ字で、もとの `MailSecretLeakIT#inputErrorLeaksNothing` を `#inputErrorLogsOnlyTheKeys` として移した） |
+| `backend/src/test/java/cherry/mastersmith/mail/transport/MailSendFailureIT.java` | IT（3巡目 伏せ字で、もとの `MailSecretLeakIT#connectionFailuresLeakNothing`・`#refusalLeaksNothing` を同じ名前で移した） |
 | `backend/src/test/java/cherry/mastersmith/mail/transport/MailSendIT.java` | IT |
 | `backend/src/test/java/cherry/mastersmith/mail/transport/MailTlsIT.java` | IT |
 | `backend/src/test/java/cherry/mastersmith/mail/transport/SendFailureClassifierTest.java` | Unit |
@@ -41,7 +40,7 @@
   - MailUnexpectedException（想定外の失敗の例外）
 - config
   - EncryptionMode.classify（暗号化の方式の分類）
-  - MailSettings.inspect（設定の点検）：未設定・使える・文字列化
+  - MailSettings.inspect（設定の点検）：未設定・使える
   - MailSettings.inspect（設定の点検）：誤りの行
   - MailConfig（起動のときの設定の点検と送信の部品の作成）
 - template
@@ -54,7 +53,6 @@
   - SmtpMailTransport（メールの組み立てと1回だけの送信）
   - SmtpMailSender（MailSender.send の入口の流れ・ログ・Observation）
   - MailSender.send（実際の SMTP への送信：成功・失敗の分類・TLS）
-  - メールの秘密の値がログに出ないこと（MailSecretLeakIT）
 - 構造の検査
   - 構造の決まり（mail の境界）
 
@@ -66,7 +64,13 @@
 
 - 消した: `MailTlsIT#sendsOverStarttls` は `MailSendFailureIT#authenticationAccepted` に含まれる（同じ STARTTLS 必須・名前の合う証明書で送れて1通届く。後者は認証も通す）。
 - 消した: `MailConfigurationIT#startsWithoutSetting`（`MailConfigTest#noHostNoSender` と `SmtpMailSenderTest` の NOT_CONFIGURED に含まれる）と、`MailConfigurationIT#invalidSettingWarnsOnce` の5行のうち4行（`MailSettingsTest#invalidRows` と残した1行（資格情報あり・暗号化なし。`MailConfigTest#invalidSettingLogsOneWarning` と同じ組）に含まれる）。
-- まとめた: `MailSendFailureIT` の4本（閉じた番号・応答なし・認証の拒否・宛先の拒否）を、同じ受け手・同じ結果の組の `MailSecretLeakIT` の同じ場面にまとめた（接続の数・メールが届かない・待ち続けないの確かめを移した）。`MailSecretLeakIT` の成功と入力の誤りは、クラスで1回起動したアプリで送る。
+- まとめた: `MailSendFailureIT` の4本（閉じた番号・応答なし・認証の拒否・宛先の拒否）を、同じ受け手・同じ結果の組の `MailSecretLeakIT` の同じ場面にまとめた（接続の数・メールが届かない・待ち続けないの確かめを移した）。`MailSecretLeakIT` の成功と入力の誤りは、クラスで1回起動したアプリで送る。（3巡目 伏せ字で `MailSecretLeakIT` を消し、4つの場面を `MailSendFailureIT` へ戻した。下の段落）
+
+3巡目 伏せ字（本体の型ごとの toString の上書きを外し、追跡の引数と戻り値を宣言の型で一律に伏せる形にした。機能ごとの `*SecretLeakIT` は `ApplicationSecretLeakIT` にまとめた）で、次の3つを行った。今は 19 枚の表・227 列（前は 20 枚・234 列）。
+
+- 消した: 文字列の形（伏せ字）を確かめていた単体テストの3つのメソッド（`MailRequestTest#toStringHidesRecipientAndValues`・`MailSettingsTest#textFormsHideValues`・`RenderedMailInspectorTest#renderedMailToStringHidesContent`。MailRequest の表の C01、MailSettings.inspect の表の C07〜C10、RenderedMailInspector の表の C13）。MailSettings.inspect の表は、文字列化の列が無くなったため名前から「・文字列化」を外した。
+- 消した・移した: `MailSecretLeakIT` を消し、「メールの秘密の値がログに出ないこと（MailSecretLeakIT）」の表（6 列）を外した。成功の送信（もとの C01）は `ApplicationSecretLeakIT.InvitationsAndMail#directMail`（architecture.md の「アプリ全体の漏えいの防止」の表）が受け持つ（もとの C01 だけが見ていた、sample のテンプレートの件名と本文の文面がログに出ないことの確かめは移していない）。接続の失敗・応答しない受け手・認証と宛先の拒否（もとの C02〜C05）は `MailSendFailureIT` へ戻し、入力の誤り（もとの C06）は `MailHeaderInjectionIT` へ移した。どれも実際の SMTP への送信の表の C16〜C20 に足した（2巡目 段1でこの表から秘密の値の表へ移した C06・C07・C09・C11 と同じ場面）。
+- 移した先の準備: `MailSendFailureIT` の2本は、もとと同じく TRACE の設定で受け手ごとにアプリを起動し、止める前に水準を戻す（同じ JVM の後のテストへ TRACE を残さないため）。`MailHeaderInjectionIT#inputErrorLogsOnlyTheKeys` は、クラスで1回起動したアプリのまま送る間だけ TRACE にし、追跡が送信の入口を出していることの確かめを足した。
 
 段1より前からの候補は次のとおり。
 - `MailSendIT#oneConnectionPerSend` は `#sendsJapaneseMail` と同じ受け手・同じ依頼の形で、接続の数だけを見る。1本にまとめる候補。 段4でも残した（まとめない）: 1本にすると流れるケースの数が減るため。
@@ -80,31 +84,27 @@
 ### MailRequest（送信の依頼の値の型）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[作るときの値]** | | | | |
-| IN | IN-1.1 | └ 宛先と、氏名・URL を含む差し込みの値あり | ◯ | | | |
-| IN | IN-1.2 | └ 外から変えられる Map を渡し、作った後に元の Map を変える | | ◯ | | |
-| IN | IN-1.3 | └ 値が null の項目を持つ Map | | | ◯ | |
-| IN | IN-1.4 | └ Map そのものが null | | | | ◯ |
-| OU | OU-1 | **[toString]** | | | | |
-| OU | OU-1.1 | └ テンプレートの ID と言語だけが決まった形で出る | ◯ | | | |
-| OU | OU-1.2 | └ 宛先・差し込みの値が出ない | ◯ | | | |
-| OU | OU-2 | **[variables]** | | | | |
-| OU | OU-2.1 | └ 作った時点の写しを持ち、元の Map の変更が及ばない | | ◯ | | |
-| OU | OU-2.2 | └ 変えようとすると UnsupportedOperationException | | ◯ | | |
-| OU | OU-2.3 | └ null の値の項目を残す（確かめの側で拒否させるため） | | | ◯ | |
-| OU | OU-2.4 | └ 空の Map になる | | | | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[作るときの値]** | | | |
+| IN | IN-1.2 | └ 外から変えられる Map を渡し、作った後に元の Map を変える | ◯ | | |
+| IN | IN-1.3 | └ 値が null の項目を持つ Map | | ◯ | |
+| IN | IN-1.4 | └ Map そのものが null | | | ◯ |
+| OU | OU-2 | **[variables]** | | | |
+| OU | OU-2.1 | └ 作った時点の写しを持ち、元の Map の変更が及ばない | ◯ | | |
+| OU | OU-2.2 | └ 変えようとすると UnsupportedOperationException | ◯ | | |
+| OU | OU-2.3 | └ null の値の項目を残す（確かめの側で拒否させるため） | | ◯ | |
+| OU | OU-2.4 | └ 空の Map になる | | | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `MailRequestTest#toStringHidesRecipientAndValues` [Unit]
 - C02: `MailRequestTest#variablesAreAnUnmodifiableCopy` [Unit]
 - C03: `MailRequestTest#nullValuesAreKept`（null の値の項目） [Unit]
 - C04: `MailRequestTest#nullValuesAreKept`（null の Map） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。
-- C01 は `TraceAspect` のログに個人に関する値を出さない決まり（Code Style）の裏付けのため、消す候補にしない。
+- C01 は `TraceAspect` のログに個人に関する値を出さない決まり（Code Style）の裏付けのため、消す候補にしない、としていた。
+- 消した（3巡目 伏せ字）: C01（`MailRequestTest#toStringHidesRecipientAndValues`。文字列の形はテンプレートの ID と言語だけで、宛先と差し込みの値が出ない）。本体の型ごとの toString の上書きを外したため、メソッドごと消した（IN-1.1 と OU-1 を外した）。追跡のログに宛先と値が出ないことは、宣言の型で一律に伏せる追跡の部品（common.md の「MaskingTraceInterceptor」）と、実際の SMTP への送信の表の C16〜C20・`ApplicationSecretLeakIT.InvitationsAndMail#directMail`（architecture.md）が受け持つ。
 
 ### MailRequestValidation（送信の依頼の確かめ）：言語・テンプレート・規則の順
 
@@ -324,52 +324,43 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし（分類の表の行ごとに1列）。`MailConfigTest#environmentVariablesForStarttls`（MailConfig の表の C02）は C03 と同じ分類を環境変数の結び付きを通して確かめるが、対象は結び付きのため別の表に置いた。
 
-### MailSettings.inspect（設定の点検）：未設定・使える・文字列化
+### MailSettings.inspect（設定の点検）：未設定・使える
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[送信の部品]** | | | | | | | | | | |
-| IN | IN-1.1 | └ 無い（null） | ◯ | ◯ | ◯ | | | | | | | |
-| IN | IN-1.2 | └ ホストと既定の時間切れあり・暗号化なし・資格情報なし | | | | ◯ | | | | | | |
-| IN | IN-1.3 | └ STARTTLS とユーザー名・パスワード | | | | | ◯ | | ◯ | | | |
-| IN | IN-1.4 | └ smtps とユーザー名・パスワード | | | | | | ◯ | | | | |
-| IN | IN-1.5 | └ ユーザー名だけ（パスワード無し） | | | | | | | | ◯ | | |
-| IN | IN-2 | **[送り元の設定（MastersmithMailProperties）]** | | | | | | | | | | |
-| IN | IN-2.1 | └ 送り元・表示名とも null | ◯ | | | | | | | | | |
-| IN | IN-2.2 | └ 空白の送り元と表示名だけ | | ◯ | | | | | | | | |
-| IN | IN-2.3 | └ 設定そのものが null | | | ◯ | | | | | | | |
-| IN | IN-2.4 | └ 正しい送り元・表示名なし | | | | ◯ | | ◯ | | | | |
-| IN | IN-2.5 | └ 正しい送り元・日本語の表示名 | | | | | ◯ | | ◯ | ◯ | ◯ | |
-| IN | IN-2.6 | └ 送り元 null・表示名が空文字 | | | | | | | | | | ◯ |
-| IN | IN-3 | **[確かめる対象]** | | | | | | | | | | |
-| IN | IN-3.1 | └ 点検の結果 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | | | |
-| IN | IN-3.2 | └ 点検の結果の toString | | | | | | | ◯ | ◯ | | |
-| IN | IN-3.3 | └ 送り元の設定の toString | | | | | | | | | ◯ | ◯ |
-| OU | OU-1 | **[点検の結果]** | | | | | | | | | | |
-| OU | OU-1.1 | └ NotConfigured | ◯ | ◯ | ◯ | | | | | | | |
-| OU | OU-1.2 | └ Usable・方式 NONE | | | | ◯ | | | | | | |
-| OU | OU-1.3 | └ Usable・方式 STARTTLS | | | | | ◯ | | | | | |
-| OU | OU-1.4 | └ Usable・方式 SMTPS | | | | | | ◯ | | | | |
-| OU | OU-2 | **[送り元のアドレス]** | | | | | | | | | | |
-| OU | OU-2.1 | └ アドレスは設定どおり・表示名は既定の MasterSmith | | | | ◯ | | | | | | |
-| OU | OU-2.2 | └ 表示名は設定どおりで、MIME の符号化（UTF-8）をした形 | | | | | ◯ | | | | | |
-| OU | OU-3 | **[文字列化]** | | | | | | | | | | |
-| OU | OU-3.1 | └ Usable は方式だけ出る | | | | | | | ◯ | | | |
-| OU | OU-3.2 | └ Invalid にユーザー名が出ない | | | | | | | | ◯ | | |
-| OU | OU-3.3 | └ 送り元・表示名は伏せ字で、送り元の値が出ない | | | | | | | | | ◯ | |
-| OU | OU-3.4 | └ 値の無い項目は (empty) と出る | | | | | | | | | | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[送信の部品]** | | | | | | |
+| IN | IN-1.1 | └ 無い（null） | ◯ | ◯ | ◯ | | | |
+| IN | IN-1.2 | └ ホストと既定の時間切れあり・暗号化なし・資格情報なし | | | | ◯ | | |
+| IN | IN-1.3 | └ STARTTLS とユーザー名・パスワード | | | | | ◯ | |
+| IN | IN-1.4 | └ smtps とユーザー名・パスワード | | | | | | ◯ |
+| IN | IN-2 | **[送り元の設定（MastersmithMailProperties）]** | | | | | | |
+| IN | IN-2.1 | └ 送り元・表示名とも null | ◯ | | | | | |
+| IN | IN-2.2 | └ 空白の送り元と表示名だけ | | ◯ | | | | |
+| IN | IN-2.3 | └ 設定そのものが null | | | ◯ | | | |
+| IN | IN-2.4 | └ 正しい送り元・表示名なし | | | | ◯ | | ◯ |
+| IN | IN-2.5 | └ 正しい送り元・日本語の表示名 | | | | | ◯ | |
+| IN | IN-3 | **[確かめる対象]** | | | | | | |
+| IN | IN-3.1 | └ 点検の結果 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[点検の結果]** | | | | | | |
+| OU | OU-1.1 | └ NotConfigured | ◯ | ◯ | ◯ | | | |
+| OU | OU-1.2 | └ Usable・方式 NONE | | | | ◯ | | |
+| OU | OU-1.3 | └ Usable・方式 STARTTLS | | | | | ◯ | |
+| OU | OU-1.4 | └ Usable・方式 SMTPS | | | | | | ◯ |
+| OU | OU-2 | **[送り元のアドレス]** | | | | | | |
+| OU | OU-2.1 | └ アドレスは設定どおり・表示名は既定の MasterSmith | | | | ◯ | | |
+| OU | OU-2.2 | └ 表示名は設定どおりで、MIME の符号化（UTF-8）をした形 | | | | | ◯ | |
 
 #### 2. 列とテストの対応表
 - C01〜C03: `MailSettingsTest#nothingConfigured`（3つの組） [Unit]
 - C04: `MailSettingsTest#usableWithDefaultName` [Unit]
 - C05・C06: `MailSettingsTest#usableWithCredentials`（STARTTLS・SMTPS） [Unit]
-- C07〜C10: `MailSettingsTest#textFormsHideValues`（4つの確かめ） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 と C03 は「部品も送り元も無ければ NotConfigured」でほぼ同じ（設定そのものが null か、中が null か）。小さい。
 - 重複候補: C04（Usable・NONE）は `MailConfigurationIT#usableSettingUsesSafeDefaults`（MailConfig の表の C12）・`MailConfigTest#environmentVariablesReachTheDottedKeys`（同 C01）と「使える設定は Usable」が重なる。IT はアプリ全体の起動と安全な既定を、MailConfigTest は環境変数の結び付きを確かめるため、どれも価値あり。
-- C07〜C10 は、設定の値（資格情報・送り元）を `TraceAspect` のログに出さない決まりの裏付けのため、消す候補にしない。
+- C07〜C10 は、設定の値（資格情報・送り元）を `TraceAspect` のログに出さない決まりの裏付けのため、消す候補にしない、としていた。
+- 消した（3巡目 伏せ字）: C07〜C10（`MailSettingsTest#textFormsHideValues`。点検の結果と送り元の設定の文字列の形）。本体の型ごとの toString の上書きを外したため、メソッドごと消した（IN-1.5・IN-2.6・IN-3.2・IN-3.3 と OU-3 を外した）。表の名前から「・文字列化」を外した。設定の値がログに出ないことは、宣言の型で一律に伏せる追跡の部品（common.md の「MaskingTraceInterceptor」）と `ApplicationSecretLeakIT`（architecture.md）の起動の確かめが受け持つ。
 
 ### MailSettings.inspect（設定の点検）：誤りの行
 
@@ -627,39 +618,35 @@
 ### RenderedMailInspector（件名と言語の取り出し）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[title]** | | | | | | | | | | | | | | |
-| IN | IN-1.1 | └ 改行・タブ・文字参照・日本語を含む | ◯ | | | | | | | | | | | | | |
-| IN | IN-1.2 | └ 改行の文字参照の後にヘッダーを足そうとする | | ◯ | | | | | | | | | | | | |
-| IN | IN-1.3 | └ title が無い | | | ◯ | | | | | | | | | | | |
-| IN | IN-1.4 | └ 空の title | | | | ◯ | | | | | | | | | | |
-| IN | IN-1.5 | └ 空白（全角を含む）だけの title | | | | | ◯ | | | | | | | | | |
-| IN | IN-1.6 | └ ふつうの件名 | | | | | | ◯ | ◯ | ◯ | ◯ | | | | | |
-| IN | IN-1.7 | └ 改行・タブ・全角や特別な空白・文字参照・日本語をランダムに組んだ文面 | | | | | | | | | | | | | | ◯ |
-| IN | IN-2 | **[html の lang 属性（依頼の言語は ja）]** | | | | | | | | | | | | | | |
-| IN | IN-2.1 | └ lang="ja" | ◯ | | ◯ | ◯ | ◯ | | | | | | | | | |
-| IN | IN-2.2 | └ lang が無い | | | | | | ◯ | | | | | | | | |
-| IN | IN-2.3 | └ 別の言語 | | | | | | | ◯ | | | | | | | |
-| IN | IN-2.4 | └ 空の lang | | | | | | | | ◯ | | | | | | |
-| IN | IN-2.5 | └ xml:lang だけ | | | | | | | | | ◯ | | | | | |
-| IN | IN-2.6 | └ 単一引用符の lang（ほかの属性の後） | | | | | | | | | | ◯ | | | | |
-| IN | IN-2.7 | └ 大文字の要素と属性・引用符なし | | | | | | | | | | | ◯ | | | |
-| IN | IN-2.8 | └ html 要素が無く body に lang | | | | | | | | | | | | ◯ | | |
-| IN | IN-3 | **[RenderedMail]** | | | | | | | | | | | | | | |
-| IN | IN-3.1 | └ 件名と本文を持つ値の toString | | | | | | | | | | | | | ◯ | |
-| OU | OU-1 | **[件名]** | | | | | | | | | | | | | | |
-| OU | OU-1.1 | └ 文字参照を戻し、空白を1つにまとめ、前後を削る | ◯ | | | | | | | | | | | | | |
-| OU | OU-1.2 | └ 改行の文字参照も空白1つになり、改行を含まない | | ◯ | | | | | | | | | | | | |
-| OU | OU-1.3 | └ 取り出せたときは空でなく CR・LF・連続の空白・前後の空白を含まない | | | | | | | | | | | | | | ◯ |
-| OU | OU-2 | **[inspect の結果]** | | | | | | | | | | | | | | |
-| OU | OU-2.1 | └ テンプレートの ID・言語・件名を持つ | ◯ | | | | | | | | | | | | | |
-| OU | OU-2.2 | └ 空 | | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | | | | |
-| OU | OU-3 | **[lang の取り出し]** | | | | | | | | | | | | | | |
-| OU | OU-3.1 | └ 属性の値を返す | | | | | | | | | | ◯ | ◯ | | | |
-| OU | OU-3.2 | └ 空 | | | | | | | | | | | | ◯ | | |
-| OU | OU-4 | **[toString]** | | | | | | | | | | | | | | |
-| OU | OU-4.1 | └ ID と言語だけで、件名と本文が出ない | | | | | | | | | | | | | ◯ | |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C14 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[title]** | | | | | | | | | | | | | |
+| IN | IN-1.1 | └ 改行・タブ・文字参照・日本語を含む | ◯ | | | | | | | | | | | | |
+| IN | IN-1.2 | └ 改行の文字参照の後にヘッダーを足そうとする | | ◯ | | | | | | | | | | | |
+| IN | IN-1.3 | └ title が無い | | | ◯ | | | | | | | | | | |
+| IN | IN-1.4 | └ 空の title | | | | ◯ | | | | | | | | | |
+| IN | IN-1.5 | └ 空白（全角を含む）だけの title | | | | | ◯ | | | | | | | | |
+| IN | IN-1.6 | └ ふつうの件名 | | | | | | ◯ | ◯ | ◯ | ◯ | | | | |
+| IN | IN-1.7 | └ 改行・タブ・全角や特別な空白・文字参照・日本語をランダムに組んだ文面 | | | | | | | | | | | | | ◯ |
+| IN | IN-2 | **[html の lang 属性（依頼の言語は ja）]** | | | | | | | | | | | | | |
+| IN | IN-2.1 | └ lang="ja" | ◯ | | ◯ | ◯ | ◯ | | | | | | | | |
+| IN | IN-2.2 | └ lang が無い | | | | | | ◯ | | | | | | | |
+| IN | IN-2.3 | └ 別の言語 | | | | | | | ◯ | | | | | | |
+| IN | IN-2.4 | └ 空の lang | | | | | | | | ◯ | | | | | |
+| IN | IN-2.5 | └ xml:lang だけ | | | | | | | | | ◯ | | | | |
+| IN | IN-2.6 | └ 単一引用符の lang（ほかの属性の後） | | | | | | | | | | ◯ | | | |
+| IN | IN-2.7 | └ 大文字の要素と属性・引用符なし | | | | | | | | | | | ◯ | | |
+| IN | IN-2.8 | └ html 要素が無く body に lang | | | | | | | | | | | | ◯ | |
+| OU | OU-1 | **[件名]** | | | | | | | | | | | | | |
+| OU | OU-1.1 | └ 文字参照を戻し、空白を1つにまとめ、前後を削る | ◯ | | | | | | | | | | | | |
+| OU | OU-1.2 | └ 改行の文字参照も空白1つになり、改行を含まない | | ◯ | | | | | | | | | | | |
+| OU | OU-1.3 | └ 取り出せたときは空でなく CR・LF・連続の空白・前後の空白を含まない | | | | | | | | | | | | | ◯ |
+| OU | OU-2 | **[inspect の結果]** | | | | | | | | | | | | | |
+| OU | OU-2.1 | └ テンプレートの ID・言語・件名を持つ | ◯ | | | | | | | | | | | | |
+| OU | OU-2.2 | └ 空 | | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | | | |
+| OU | OU-3 | **[lang の取り出し]** | | | | | | | | | | | | | |
+| OU | OU-3.1 | └ 属性の値を返す | | | | | | | | | | ◯ | ◯ | | |
+| OU | OU-3.2 | └ 空 | | | | | | | | | | | | ◯ | |
 
 #### 2. 列とテストの対応表
 - C01: `RenderedMailInspectorTest#subjectFromTitle` [Unit]
@@ -667,13 +654,13 @@
 - C03〜C05: `RenderedMailInspectorTest#missingOrEmptyTitle`（3つの引数） [Unit]
 - C06〜C09: `RenderedMailInspectorTest#missingOrDifferentLang`（4つの引数） [Unit]
 - C10〜C12: `RenderedMailInspectorTest#langForms`（3つの確かめ） [Unit]
-- C13: `RenderedMailInspectorTest#renderedMailToStringHidesContent` [Unit]
 - C14: `RenderedMailInspectorPropertyTest#subjectIsASingleCleanLine` [Prop]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C02 と C14 は「改行の文字参照を含んでも件名に改行が入らない」が重なる（Unit と Prop）。C02 はヘッダーを足そうとする具体の形を見る回帰に近い確かめのため、まとめる候補にとどめる。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。 C02 はヘッダーを足そうとする具体の形を見る回帰に近い確かめでもある。
 - 重複候補: C04（空の title）と C05（空白だけ）は同じ OU。境界の別の値のため残してよい（小さい）。
 - 件名のヘッダーへの差し込みを止める決まり（SMTP_HEADER_INJECTION）の裏付けのため、C02・C14 は消す候補にしない。
+- 消した（3巡目 伏せ字）: C13（`RenderedMailInspectorTest#renderedMailToStringHidesContent`。描いたメールの文字列の形に件名と本文が出ない）。本体の型ごとの toString の上書きを外したため、メソッドごと消した（IN-3 と OU-4 を外した）。
 
 ## transport と service
 
@@ -828,50 +815,68 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C12〜C14 は `MailRequestValidationTest#lineBreakInRecipient`・`#lineBreakInValue`（MailRequestValidation の表）と「改行は INVALID_INPUT」が重なる（Unit と IT）。IT は受け手に接続しないことまで見るため価値あり。メールのヘッダーへの差し込みの必須のテスト（team.md）のため、まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - C01（NotConfigured で送らない）は、2巡目 段1で消した `MailConfigurationIT#startsWithoutSetting`（MailConfig の表の C06）の「送ると NOT_CONFIGURED・isConfigured が false」を受け持つ。
-- 残した（まとめない）: C08 の「WARN の4つの鍵・宛先とリンクが出ない」は、`MailSecretLeakIT#inputErrorLeaksNothing`（秘密の値の表の C06）と重なる（入力の誤りでは exceptionType の鍵が無い点が違う）。SecretLeakIT は決まりで必要なため、まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 残した（まとめない）: C08 の「WARN の4つの鍵・宛先とリンクが出ない」は、`MailSecretLeakIT#inputErrorLeaksNothing`（秘密の値の表の C06。3巡目 伏せ字で `MailHeaderInjectionIT#inputErrorLogsOnlyTheKeys`（実際の SMTP への送信の表の C20）へ移した）と重なる（入力の誤りでは exceptionType の鍵が無い点が違う）。SecretLeakIT は決まりで必要なため、まとめる候補にとどめる。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - C04 の宛先の誤りは、確かめの単体の表で網羅している形の代表1件。
 
 ### MailSender.send（実際の SMTP への送信：成功・失敗の分類・TLS）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C08 | C10 | C13 | C14 | C15 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[受け手]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 平文の受け手 | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-1.4 | └ STARTTLS を持たない受け手 |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.6 | └ SMTPS・名前の合う証明書 |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.7 | └ STARTTLS 必須・名前の合わない証明書 |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.8 | └ SMTPS・名前の合わない証明書 |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-1.10 | └ STARTTLS 必須・名前の合う証明書・認証を求める |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2 | **[送り側の設定]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 暗号化なし | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-2.2 | └ STARTTLS の enable と required（テストの中だけで証明書を信頼） |  |  |  |  |  | ◯ | ◯ |  | ◯ |  |
-| IN | IN-2.3 | └ smtps（テストの中だけで証明書を信頼） |  |  |  |  |  |  |  | ◯ |  | ◯ |
-| IN | IN-2.4 | └ 正しい資格情報 |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.6 | └ 日本語の表示名 | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-3 | **[依頼]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ sample・ja | ◯ |  | ◯ |  |  | ◯ | ◯ |  |  |  |
-| IN | IN-3.2 | └ sample・en |  | ◯ |  |  |  |  |  | ◯ | ◯ | ◯ |
-| IN | IN-3.3 | └ title に改行を含む multiline・ja |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-3.4 | └ sample・en で、値に HTML のタグ・属性を閉じる形・ヘッダーの形を含む |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ SENT | ◯ | ◯ |  | ◯ | ◯ |  | ◯ | ◯ |  |  |
-| OU | OU-1.2 | └ CONNECTION_FAILED |  |  |  |  |  | ◯ |  |  | ◯ | ◯ |
-| OU | OU-2 | **[受け手の側]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ メールが届く（1通） | ◯ |  |  |  |  |  | ◯ | ◯ |  |  |
-| OU | OU-2.2 | └ メールが届かない |  |  |  |  |  | ◯ |  |  | ◯ | ◯ |
-| OU | OU-2.3 | └ 接続が1回だけ（やり直さない） |  |  | ◯ |  |  | ◯ |  |  |  |  |
-| OU | OU-3 | **[届いたメール]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 封筒の宛先と TO が依頼の宛先1件 | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 件名が title の文面 | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-3.3 | └ text/html・UTF-8 | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.4 | └ 本文が依頼の言語の lang と文面で、もう一方の言語の文面を含まない | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-3.5 | └ 本文にリンク（href）があり、ライセンスのヘッダーと {{ が無い | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.6 | └ 差出人のアドレスと日本語の表示名が設定どおり | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.7 | └ 件名が1行の MIME の符号化で、Bcc・足したヘッダーが無い |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-3.8 | └ 値がエスケープされて本文にとどまり、Bcc のヘッダーが無く、封筒の宛先は依頼の宛先だけ |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-4 | **[isConfigured]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ true |  |  | ◯ |  |  |  |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C08 | C10 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[受け手]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 平文の受け手 | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-1.2 | └ 閉じた番号（接続を拒む） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.3 | └ 接続を受けて応答しない受け手 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.4 | └ STARTTLS を持たない受け手 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ SMTPS・名前の合う証明書 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.7 | └ STARTTLS 必須・名前の合わない証明書 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.8 | └ SMTPS・名前の合わない証明書 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.9 | └ 宛先を拒否する受け手 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.10 | └ STARTTLS 必須・名前の合う証明書・認証を求める |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2 | **[送り側の設定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 暗号化なし | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  | ◯ | ◯ |  | ◯ | ◯ |
+| IN | IN-2.2 | └ STARTTLS の enable と required（テストの中だけで証明書を信頼） |  |  |  |  |  | ◯ | ◯ |  | ◯ |  |  |  | ◯ |  |  |
+| IN | IN-2.3 | └ smtps（テストの中だけで証明書を信頼） |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |
+| IN | IN-2.4 | └ 正しい資格情報 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 違うパスワード |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.6 | └ 日本語の表示名 | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3 | **[依頼]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ sample・ja | ◯ |  | ◯ |  |  | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-3.2 | └ sample・en |  | ◯ |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-3.3 | └ title に改行を含む multiline・ja |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.4 | └ sample・en で、値に HTML のタグ・属性を閉じる形・ヘッダーの形を含む |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.5 | └ sample・ja で、宛先が正規化されていない（大文字を含む） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-4 | **[ログの水準]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ `cherry.mastersmith` のロガーが TRACE（メソッドの呼び出しの追跡が有効） |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ SENT | ◯ | ◯ |  | ◯ | ◯ |  | ◯ | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ CONNECTION_FAILED |  |  |  |  |  | ◯ |  |  | ◯ | ◯ | ◯ |  |  |  |  |
+| OU | OU-1.3 | └ TIMEOUT |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.4 | └ REJECTED |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| OU | OU-1.5 | └ INVALID_INPUT |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2 | **[受け手の側]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ メールが届く（1通） | ◯ |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ メールが届かない |  |  |  |  |  | ◯ |  |  | ◯ | ◯ |  |  | ◯ | ◯ |  |
+| OU | OU-2.3 | └ 接続が1回だけ（やり直さない） |  |  | ◯ |  |  | ◯ |  |  |  |  |  | ◯ | ◯ | ◯ |  |
+| OU | OU-2.4 | └ 待ち続けない（起動を含めて 60 秒未満） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2.5 | └ 受け手に接続しない |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-3 | **[届いたメール]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 封筒の宛先と TO が依頼の宛先1件 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.2 | └ 件名が title の文面 | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.3 | └ text/html・UTF-8 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.4 | └ 本文が依頼の言語の lang と文面で、もう一方の言語の文面を含まない | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.5 | └ 本文にリンク（href）があり、ライセンスのヘッダーと {{ が無い | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.6 | └ 差出人のアドレスと日本語の表示名が設定どおり | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.7 | └ 件名が1行の MIME の符号化で、Bcc・足したヘッダーが無い |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.8 | └ 値がエスケープされて本文にとどまり、Bcc のヘッダーが無く、封筒の宛先は依頼の宛先だけ |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4 | **[isConfigured]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ true |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5.1 | └ 宛先・差し込みの値（トークン・氏名）がどの出力にも出ない |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-5.2 | └ パスワードが出ない |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| OU | OU-5.3 | └ SMTP の応答の番号の形が、メールの機能と部品のロガー（行は空でない）に出ない |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| OU | OU-5.4 | └ 送信の入口のロガーの TRACE 以外の行が WARN 1件で、キーは ID・言語・種類で、例外の型のキーが無い |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-5.5 | └ 追跡が送信の入口（`ENTER SmtpMailSender#send`）を出す |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `MailSendIT#sendsJapaneseMail` [IT]
@@ -883,6 +888,9 @@
 - C10: `MailSendFailureIT#authenticationAccepted` [IT]
 - C13: `MailTlsIT#smtps` [IT]
 - C14・C15: `MailTlsIT#mismatchingCertificate`（STARTTLS・SMTPS） [IT]
+- C16・C17: `MailSendFailureIT#connectionFailuresLeakNothing`（閉じた番号・応答しない受け手。ログの確かめは2件の後にまとめて行う） [IT]（3巡目 伏せ字で足した。もとの秘密の値の表の C02・C03 `MailSecretLeakIT#connectionFailuresLeakNothing` を移した）
+- C18・C19: `MailSendFailureIT#refusalLeaksNothing`（認証の拒否・宛先の拒否。ログの確かめは2件の後にまとめて行う） [IT]（3巡目 伏せ字で足した。もとの秘密の値の表の C04・C05 `MailSecretLeakIT#refusalLeaksNothing` を移した）
+- C20: `MailHeaderInjectionIT#inputErrorLogsOnlyTheKeys` [IT]（3巡目 伏せ字で足した。もとの秘密の値の表の C06 `MailSecretLeakIT#inputErrorLeaksNothing` を移した）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した（2巡目 段1）: C12（`MailTlsIT#sendsOverStarttls`）は C10 に含まれる（同じ受け手（STARTTLS 必須・名前の合う証明書）と同じ送り側の設定（STARTTLS の enable と required・テストの中だけの証明書の信頼）で送れて1通届く。C10 は認証も通す）。TLS の経路は `SmtpMailTransport` の同じ送信で、言語（en と ja）は TLS に関わらない。
@@ -890,55 +898,8 @@
 - 消した（2巡目 段1）: C06・C07・C09・C11（`MailSendFailureIT#closedPort`・`#silentReceiver`・`#authenticationRejected`・`#recipientRejected`）は、秘密の値の表の C02〜C05（`MailSecretLeakIT`）に含まれる。同じ受け手・同じ送り側の設定で同じ失敗を起こし（ログの水準が TRACE で違うだけ。本体にログの水準で分かれる経路は無い）、結果に加えて、メールが届かないこと・接続が1回だけ・待ち続けないことを秘密の値の表の側へ移して確かめる（秘密の値の表の OU-3）。アプリの起動が4回減った。
 - 重複候補（表をまたぐ）: C01・C02 の本文の言語・lang の確かめは `MailTemplateRegistryTest#rendersOnlyWithTheRequestedLanguage`（MailTemplateRegistry の表の C01・C02）と重なる。IT は実際に届いたメールを見るため価値あり。
 - C04・C05 はメールのヘッダーへの差し込みの必須のテスト（team.md）のため、消す候補にしない。
-
-### メールの秘密の値がログに出ないこと（MailSecretLeakIT）
-
-#### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[前提]** |  |  |  |  |  |  |
-| IN | IN-1.1 | └ cherry.mastersmith のロガーを TRACE にして呼び出しの追跡を有効にする | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[場面]** |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 平文の受け手に送れる | ◯ |  |  |  |  |  |
-| IN | IN-2.2 | └ 閉じた番号 |  | ◯ |  |  |  |  |
-| IN | IN-2.3 | └ 応答しない受け手 |  |  | ◯ |  |  |  |
-| IN | IN-2.4 | └ STARTTLS 必須で認証を求める受け手に違うパスワード |  |  |  | ◯ |  |  |
-| IN | IN-2.5 | └ 宛先を拒否する受け手 |  |  |  |  | ◯ |  |
-| IN | IN-2.6 | └ 正規化されていない宛先（入力の誤り） |  |  |  |  |  | ◯ |
-| IN | IN-3 | **[アプリ]** |  |  |  |  |  |  |
-| IN | IN-3.1 | └ クラスで1回起動したアプリ（既定の設定の受け手） | ◯ |  |  |  |  | ◯ |
-| IN | IN-3.2 | └ 場面ごとに起動したアプリ（受け手の番号と設定が場面ごとに違う） |  | ◯ | ◯ | ◯ | ◯ |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |
-| OU | OU-1.1 | └ SENT（1通届く） | ◯ |  |  |  |  |  |
-| OU | OU-1.2 | └ CONNECTION_FAILED |  | ◯ |  |  |  |  |
-| OU | OU-1.3 | └ TIMEOUT |  |  | ◯ |  |  |  |
-| OU | OU-1.4 | └ REJECTED |  |  |  | ◯ | ◯ |  |
-| OU | OU-1.5 | └ INVALID_INPUT |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[ログ]** |  |  |  |  |  |  |
-| OU | OU-2.1 | └ TRACE の追跡が送信の入口の出入りを、値を伏せた形で出す | ◯ |  |  |  |  |  |
-| OU | OU-2.2 | └ 宛先・トークン・氏名がどの出力にも出ない | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-2.3 | └ 件名・本文の文面が出ない | ◯ |  |  |  |  |  |
-| OU | OU-2.4 | └ パスワードが出ない |  |  |  | ◯ | ◯ |  |
-| OU | OU-2.5 | └ SMTP の応答の番号の形が、メールの機能と部品のロガーに出ない |  |  |  | ◯ | ◯ |  |
-| OU | OU-2.6 | └ 入口のロガーの TRACE 以外の行が WARN 1件で、4つの鍵（ID・言語・種類）だけで例外の型の鍵が無い |  |  |  |  |  | ◯ |
-| OU | OU-3 | **[受け手の側]** |  |  |  |  |  |  |
-| OU | OU-3.1 | └ メールが届かない |  |  |  | ◯ | ◯ |  |
-| OU | OU-3.2 | └ 接続が1回だけ（やり直さない） |  |  | ◯ | ◯ | ◯ |  |
-| OU | OU-3.3 | └ 待ち続けない（起動を含めて 60 秒未満） |  |  | ◯ |  |  |  |
-| OU | OU-3.4 | └ 受け手に接続しない |  |  |  |  |  | ◯ |
-
-#### 2. 列とテストの対応表
-- C01: `MailSecretLeakIT#successLeaksNothing` [IT]
-- C02・C03: `MailSecretLeakIT#connectionFailuresLeakNothing`（閉じた番号・応答しない受け手。ログの確かめは2件の後にまとめて行う） [IT]（2巡目 段1で、もとの `MailSendFailureIT#closedPort`・`#silentReceiver` の確かめを足した）
-- C04・C05: `MailSecretLeakIT#refusalLeaksNothing`（認証の拒否・宛先の拒否。ログの確かめは2件の後にまとめて行う） [IT]（2巡目 段1で、もとの `MailSendFailureIT#authenticationRejected`・`#recipientRejected` の確かめを足した）
-- C06: `MailSecretLeakIT#inputErrorLeaksNothing` [IT]
-
-#### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: なし（場面ごとに1列）。
-- まとめた（2巡目 段1）: C02〜C05 と同じ場面を起こしていた `MailSendFailureIT` の4本（実際の SMTP への送信の表の C06・C07・C09・C11）を消し、その確かめ（メールが届かない・接続が1回だけ・待ち続けない。OU-3.1〜OU-3.3）をこの表の列へ移した。C01 と C06 は既定の設定の受け手に送るため、クラスで1回起動した TRACE のアプリで送るようにした（テストごとの起動をやめた。IN-3.1）。C06 には、入力の誤りで受け手に接続しないこと（OU-3.4）を足した。起動の出力（クラスの始めの起動のログ）は、どのテストの出力の確かめにも含まれる（`OutputCaptureExtension` のクラスの単位の捕まえ）。
-- OU-2.6 の「4つの鍵」はテストの名前の言い方で、確かめている鍵は ID・言語・種類の3つと、例外の型の鍵が無いこと。
-
-## 構造の検査
+- 移した（3巡目 伏せ字）: `MailSecretLeakIT` を消し、秘密の値の表の C02〜C06 をこの表の C16〜C20 へ移した（その表は外した）。2巡目 段1でこの表から秘密の値の表へ移した C06・C07・C09・C11 と同じ場面で、IN の行（IN-1.2・1.3・1.9・2.5）と OU の行（OU-1.3・1.4・2.4）は、そのときと同じ番号で戻した。確かめ（失敗の種類・メールが届かない・接続が1回だけ・待ち続けない・宛先と値と資格情報と SMTP の応答の形がログに出ない・入力の誤りの WARN のキー）は変えていない。C20 だけ、追跡が送信の入口を出していることの確かめ（OU-5.5）を足した（もとは TRACE で起動したアプリで送っていたが、C20 は送る間だけ TRACE にするため、切り替えが効いたことを確かめる）。もとの秘密の値の表の C01（成功の送信）は移していない（`ApplicationSecretLeakIT.InvitationsAndMail#directMail` が受け持つ。件名と本文の文面がログに出ないことの確かめは無くなった）。
+- 重複候補（3巡目 伏せ字）: C16 と C08（`#starttlsNotOffered`）・C14・C15 は同じ CONNECTION_FAILED。受け手の作り方（閉じた番号か、TLS の不一致か）が違い、C16 だけがログを見るため重複ではない。C20 は SmtpMailSender の表の C08（入力の誤りの WARN のキー。Unit）と OU が重なる。IT は実際の JSON のログの行と、受け手に接続しないことを見るため、層の価値がある。
 
 ### 構造の決まり（mail の境界）
 

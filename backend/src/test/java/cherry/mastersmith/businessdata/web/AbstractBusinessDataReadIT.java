@@ -82,6 +82,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @SuppressWarnings("unchecked")
 abstract class AbstractBusinessDataReadIT {
 
+    /** ログの1行に共通のキー（キーと値で出すもの以外）。 */
+    private static final List<String> COMMON_KEYS =
+            List.of("timestamp", "level", "logger", "thread", "message", "traceId", "spanId");
+
     private final TargetDbTestDatabase database = TargetDbTestDatabase.of(product());
 
     private final String schema = TargetDbTestDatabase.uniqueName("biz_");
@@ -584,6 +588,38 @@ abstract class AbstractBusinessDataReadIT {
 
         assertThat(search(OTHER_KEY, eq("k", value))).containsEntry("total", 1);
         assertThat(values(get(OTHER_KEY, Map.of("k", value)))).containsEntry("v", "other");
+    }
+
+    /**
+     * もとは {@code BusinessDataSecretLeakIT.Reads#nothingLeaks} の 22P02 の確かめ（{@code fieldErrors} が無いこと）と、業務データの
+     * 読み取りの診断の WARN のキーの限定（3巡目 伏せ字で移した）。PostgreSQL が uuid として読めない値（22P02）は、カラムを示さない 400 で、
+     * WARN は例外を持たず、決めたキーだけを持つ。もとは 22P02 と接続を拒む先の 2 つの要求で WARN を 3 行以上と数えていたが、接続を拒む先の
+     * WARN は {@code BusinessDataReadTimeoutIT.Reads#unavailableTargets} へ分けた（ここは 22P02 の 1 行以上）。移すときに、OTHER の型の
+     * カラムを見本の {@code item.tag} からこのクラスの {@code other_key.k} に替えた（どちらも uuid の等しいの検索）。22P02 は PostgreSQL の
+     * uuid の型で起こすため、PostgreSQL だけで流す。
+     */
+    @Test
+    @DisplayName("a value PostgreSQL cannot read as uuid (22P02) is 400 without field errors and the WARN has only the"
+            + " diagnostic keys")
+    void unreadableOtherValue(CapturedOutput output) {
+        assumeTrue(postgres(), "22P02 は PostgreSQL の uuid の型で起こす");
+        int offset = output.getOut().length();
+
+        HttpResponse<String> response = searchResponse(OTHER_KEY, List.of(eq("k", "zz-leak-uuid-77ab")), null, 1, 20);
+
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(400);
+        assertThat(HttpTestClient.json(response)).as("22P02 は値を出さずに 400").doesNotContainKey("fieldErrors");
+        List<Map<String, Object>> warns = JsonLogRecords.parse(output.getOut().substring(offset)).stream()
+                .filter(r -> BusinessDataReadService.class.getName().equals(r.get("logger")))
+                .filter(r -> "WARN".equals(r.get("level")))
+                .toList();
+        assertThat(warns).as("22P02 で WARN").hasSizeGreaterThanOrEqualTo(1);
+        assertThat(warns).allSatisfy(record -> {
+            assertThat(record).doesNotContainKey("exception");
+            assertThat(record.keySet())
+                    .filteredOn(key -> !COMMON_KEYS.contains(key))
+                    .containsOnly("purpose", "reason", "sqlState", "vendorCode", "exceptionClass");
+        });
     }
 
     // ── 定義との食い違い ──

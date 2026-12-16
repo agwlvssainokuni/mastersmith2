@@ -23,8 +23,6 @@ import java.util.Objects;
  * 261029-reference-lookup-cleanup の U1、entities.md の ReferenceRowsQuery）。検索（{@link Mode#SEARCH}）とラベルの1件読み
  * （{@link Mode#VALUE}）のどちらか一方。名前はまだ DSL と照らしていない（照らすまで SQL に使わない）。
  *
- * <p>文字列にするときは名前・種類・条件の数・ページだけを出し、条件の値と値を伏せる（BR10.1）。
- *
  * @param schema 参照元のスキーマ（照らす前）
  * @param table 参照元のテーブル（照らす前）
  * @param column 参照元のカラム（照らす前）
@@ -110,13 +108,5 @@ public record ReferenceRowsQuery(
      */
     public int offset() {
         return page == null ? 0 : Math.toIntExact((page - 1) * PAGE_SIZE);
-    }
-
-    /** 名前・種類・条件の数・ページだけを出す（値を出さない）。 */
-    @Override
-    public String toString() {
-        return "ReferenceRowsQuery[schema=" + schema + ", table=" + table + ", column=" + column + ", mode=" + mode
-                + ", conditions=" + conditions.size() + ", page=" + page + ", value=" + (value == null ? "null" : "***")
-                + "]";
     }
 }

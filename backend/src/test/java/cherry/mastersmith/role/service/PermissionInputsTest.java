@@ -64,7 +64,6 @@ class PermissionInputsTest {
                         Map.entry(
                                 PermissionTarget.column("SALES", "ORDER_LINE", "QTY"),
                                 new PermissionValues(MainPermission.NONE, null, null)));
-        assertThat(command.toString()).doesNotContain("ORDER_LINE");
     }
 
     @Test

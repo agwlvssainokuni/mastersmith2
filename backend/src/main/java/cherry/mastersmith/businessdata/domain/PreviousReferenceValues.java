@@ -26,7 +26,7 @@ import java.util.Optional;
  * PreviousReferenceValues、BR2.4〜BR2.6）。比べるためだけに持ち、比べ終えたら捨てる。読めない・上限で切られた値は持たない
  * （「読めない」として扱い、本文の値と「違う」とする。BR2.5）。
  *
- * <p>{@code Map} のまま層をまたがないための型。文字列にするときはカラムの名前の一覧だけを出し、値を出さない（BR7.1）。
+ * <p>{@code Map} のまま層をまたがないための型。
  *
  * @param readable 読めたカラムの値（NULL は {@link BoundValue#value()} が null。並びは DSL の並び。変更できない）
  */
@@ -46,11 +46,5 @@ public record PreviousReferenceValues(Map<String, BoundValue> readable) {
      */
     public Optional<BoundValue> previous(String column) {
         return Optional.ofNullable(readable.get(column));
-    }
-
-    /** カラムの名前の一覧だけを出す（値を出さない）。 */
-    @Override
-    public String toString() {
-        return "PreviousReferenceValues[columns=" + readable.keySet() + "]";
     }
 }

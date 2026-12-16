@@ -45,17 +45,16 @@ class UserAdminWebTypesTest {
     }
 
     @Test
-    @DisplayName("an admin user row copies the eleven values and hides the email and the name as a string")
+    @DisplayName("an admin user row copies the eleven values")
     void adminUser() {
         AdminUser user = AdminUser.from(entry(new LockView(true, UNTIL, true), true));
 
         assertThat(user)
                 .isEqualTo(new AdminUser(7L, EMAIL, NAME, "en", true, false, true, UNTIL, true, REGISTERED, true));
-        assertThat(user.toString()).doesNotContain(EMAIL).doesNotContain(NAME).contains("userId=7");
     }
 
     @Test
-    @DisplayName("a row that is not locked has no unlock time, and a page copies its values and hides the rows")
+    @DisplayName("a row that is not locked has no unlock time, and a page copies its values")
     void notLockedAndPage() {
         AdminUserPage page = AdminUserPage.from(new UserAdminPage(List.of(entry(LockView.NONE, false)), 3, 20, 41));
 
@@ -68,17 +67,15 @@ class UserAdminWebTypesTest {
         assertThat(page.page()).isEqualTo(3);
         assertThat(page.size()).isEqualTo(20);
         assertThat(page.total()).isEqualTo(41);
-        assertThat(page.toString()).doesNotContain(EMAIL).doesNotContain(NAME).contains("items=1");
         assertThat(AdminUserPage.from(new UserAdminPage(List.of(), 9, 20, 41)).items())
                 .isEmpty();
     }
 
     @Test
-    @DisplayName("a profile request hides the name as a string and becomes the command with the raw values")
+    @DisplayName("a profile request becomes the command with the raw values")
     void profileRequest() {
         ProfileRequest request = new ProfileRequest("  " + NAME + " ", "ja");
 
-        assertThat(request.toString()).doesNotContain(NAME).contains("language=ja");
         assertThat(request.toCommand()).isEqualTo(new ProfileCommand("  " + NAME + " ", "ja"));
         assertThat(new ProfileRequest(null, null).toCommand()).isEqualTo(new ProfileCommand(null, null));
     }

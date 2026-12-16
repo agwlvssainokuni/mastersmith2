@@ -19,7 +19,7 @@ import cherry.mastersmith.businessdata.service.SearchResult;
 import java.util.List;
 
 /**
- * 一覧と検索の API の応答（契約 C2 の {@code RowPage}）。文字列にするときは件数だけを出す（BR10.1）。
+ * 一覧と検索の API の応答（契約 C2 の {@code RowPage}）。
  *
  * @param definitionId 今の定義の識別
  * @param definitionChanged 要求の識別が今と違うか
@@ -50,11 +50,5 @@ public record RowPageResponse(
                 found.page(),
                 found.size(),
                 found.total());
-    }
-
-    /** 件数だけを出す（値を出さない）。 */
-    @Override
-    public String toString() {
-        return "RowPageResponse[items=" + items.size() + ", page=" + page + ", size=" + size + ", total=" + total + "]";
     }
 }

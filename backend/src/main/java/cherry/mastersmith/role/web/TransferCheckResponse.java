@@ -26,9 +26,6 @@ import java.util.List;
 /**
  * 権限の YAML の確かめの応答（契約 C7 の TransferCheck。各ロールに {@code roleId}、各変更に {@code inCurrentDsl} を足した形。FS の 8節）。
  *
- * <p>ロールと対象の名前を含むため、{@link #toString()} はロールの数と変わる対象の数だけを出す（{@code TraceAspect} が画面入出力の層の
- * 戻り値を TRACE に出すため。NFR1.9）。
- *
  * @param fingerprint 指紋（適用のときに {@code X-Role-Transfer-Fingerprint} で送る）
  * @param roles ロールごとの変わる点（ロールの鍵の順）
  * @param untouchedRoles ファイルに無い今のロールの名前（ロールの ID の順）
@@ -124,12 +121,5 @@ public record TransferCheckResponse(String fingerprint, List<Role> roles, List<S
     private static Values values(PermissionValues values) {
         MainPermission main = values.main();
         return new Values(main == null ? null : main.name(), values.create(), values.delete());
-    }
-
-    /** ロールの数と変わる対象の数だけを出す。 */
-    @Override
-    public String toString() {
-        return "TransferCheckResponse[roles=" + roles.size() + ", changes="
-                + roles.stream().mapToInt(role -> role.changes().size()).sum() + "]";
     }
 }

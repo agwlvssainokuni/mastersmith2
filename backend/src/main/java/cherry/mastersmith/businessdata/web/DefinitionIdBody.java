@@ -45,11 +45,4 @@ public record DefinitionIdBody(String dslHash, Long workRoleId) {
     static RequestedDefinitionId toRequested(DefinitionIdBody body) {
         return body == null ? null : new RequestedDefinitionId(body.dslHash(), body.workRoleId());
     }
-
-    /** 長さだけを出す。 */
-    @Override
-    public String toString() {
-        return "DefinitionIdBody[dslHash=" + (dslHash == null ? "null" : dslHash.length() + "chars") + ", workRoleId="
-                + workRoleId + "]";
-    }
 }

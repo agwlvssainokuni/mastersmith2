@@ -220,19 +220,6 @@ class UserAdminServiceTest {
         verifyNoInteractions(publisher, barrier, revocations);
     }
 
-    @Test
-    @DisplayName("entries and pages hide emails and names in their strings")
-    void stringsHideValues() {
-        UserAdminSummary leak =
-                new UserAdminSummary(3, "leak-check@example.com", "漏れ確認 花子", Language.JA, true, false, NOW);
-        UserAdminPage page = new UserAdminPage(List.of(new UserAdminEntry(leak, LockView.NONE, true)), 1, 20, 1);
-
-        assertThat(page.toString())
-                .doesNotContain("leak-check")
-                .doesNotContain("漏れ確認")
-                .contains("self=true");
-    }
-
     // --- B4: 5つの操作（FS の 2.2〜2.7、BR2.1〜BR2.6・BR3.5・BR4.1〜BR4.6・BR6.1、reliability-design.md 5.3 の2行目）
 
     private static final RequestOrigin ORIGIN = new RequestOrigin("192.0.2.9", "Agent/9", "trace-9");

@@ -103,11 +103,11 @@ class InvitationRequestValidationTest {
     }
 
     @Test
-    @DisplayName("the invitation email value type hides the value and accepts only normalized valid values")
+    @DisplayName("the invitation email value type accepts only normalized valid values")
     void emailValueType() {
         InvitationEmail email = new InvitationEmail("hanako@example.com");
 
-        assertThat(email.toString()).doesNotContain("hanako");
+        assertThat(email.value()).isEqualTo("hanako@example.com");
         assertThatThrownBy(() -> new InvitationEmail("Hanako@example.com"))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new InvitationEmail("hanako")).isInstanceOf(IllegalArgumentException.class);

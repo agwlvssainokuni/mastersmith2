@@ -28,7 +28,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import tools.jackson.databind.json.JsonMapper;
 
-/** プリファレンスの要求・応答の単体テスト（表示のタイムゾーンの 3 状態の変換、文字列化。BR2.3・BR2.4、SD2）。 */
+/** プリファレンスの要求・応答の単体テスト（表示のタイムゾーンの 3 状態の変換。BR2.3・BR2.4）。 */
 class PreferencesRequestTest {
 
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
@@ -72,16 +72,7 @@ class PreferencesRequestTest {
     }
 
     @Test
-    @DisplayName("toString hides the name and the zone value")
-    void toStringHidesValues() {
-        PreferencesRequest request = read("{\"displayName\":\"SECRET-NAME\",\"displayTimeZone\":\"SECRET-ZONE\"}");
-
-        assertThat(request.toString()).doesNotContain("SECRET-NAME").doesNotContain("SECRET-ZONE");
-        assertThat(read("{}").toString()).contains("absent");
-    }
-
-    @Test
-    @DisplayName("the response always carries the fifth item, null when unset, and hides the name in toString")
+    @DisplayName("the response always carries the fifth item, null when unset")
     void responseCarriesTheFifthItem() {
         Preferences preferences = new Preferences("SECRET-NAME", Language.JA, Theme.SYSTEM, FontSize.MD);
 
@@ -90,6 +81,5 @@ class PreferencesRequestTest {
 
         assertThat(MAPPER.writeValueAsString(unset)).contains("\"displayTimeZone\":null");
         assertThat(MAPPER.writeValueAsString(set)).contains("\"displayTimeZone\":\"Asia/Tokyo\"");
-        assertThat(set.toString()).doesNotContain("SECRET-NAME").contains("Asia/Tokyo");
     }
 }

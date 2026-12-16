@@ -16,16 +16,9 @@
 package cherry.mastersmith.invitation.service;
 
 /**
- * リンクの確かめの結果（契約 C6 の InvitationView）。文字列にするとメールアドレスを伏せる。
+ * リンクの確かめの結果（契約 C6 の InvitationView）。
  *
  * @param email 招待先のメールアドレス
  * @param language 招待の言語（{@code ja}・{@code en}）
  */
-public record InvitationView(String email, String language) {
-
-    /** メールアドレスを伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "InvitationView[email=***, language=" + language + "]";
-    }
-}
+public record InvitationView(String email, String language) {}

@@ -19,7 +19,7 @@ import cherry.mastersmith.role.domain.RoleNameValidation;
 import cherry.mastersmith.role.domain.RoleRejection;
 import java.util.Objects;
 
-/** ロールの作成の結果（FS の 2.1）。web の層が {@code switch} で場合を尽くして応答に変える（BR13.1）。文字列は種類だけ（D-5）。 */
+/** ロールの作成の結果（FS の 2.1）。web の層が {@code switch} で場合を尽くして応答に変える（BR13.1）。 */
 public sealed interface RoleCreateResult
         permits RoleCreateResult.Created,
                 RoleCreateResult.InvalidName,
@@ -36,11 +36,6 @@ public sealed interface RoleCreateResult
         /** 値が null でないことを確かめる。 */
         public Created {
             Objects.requireNonNull(role, "role");
-        }
-
-        @Override
-        public String toString() {
-            return "Created[" + role + "]";
         }
     }
 

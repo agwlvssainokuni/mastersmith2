@@ -50,12 +50,6 @@ public sealed interface ReferenceStepOutcome {
         public Invalid {
             fieldErrors = nonEmpty(fieldErrors);
         }
-
-        /** 誤りの数だけを出す。 */
-        @Override
-        public String toString() {
-            return "Invalid[fieldErrors=" + fieldErrors.size() + "]";
-        }
     }
 
     /**
@@ -68,12 +62,6 @@ public sealed interface ReferenceStepOutcome {
         /** 誤りが1つ以上あり、一覧を変更できないものにする。 */
         public Rejected {
             fieldErrors = nonEmpty(fieldErrors);
-        }
-
-        /** 誤りの数だけを出す。 */
-        @Override
-        public String toString() {
-            return "Rejected[fieldErrors=" + fieldErrors.size() + "]";
         }
     }
 

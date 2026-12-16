@@ -21,7 +21,7 @@ import java.util.Objects;
  * 招待の URL（BR3.4・BR3.5、NFR1.4）。使えるベース URL だけから「ベース URL ＋ {@code /register#token=} ＋ トークン」で組み立て、要求の
  * Host ヘッダーから組み立てない。トークンは URL のフラグメントにだけ載る。
  *
- * <p>保存・応答・ログに出さず、招待メールの依頼（差し込み {@code registrationUrl}）にだけ渡す。文字列にすると値を伏せる。
+ * <p>保存・応答・ログに出さず、招待メールの依頼（差し込み {@code registrationUrl}）にだけ渡す。
  *
  * @param value URL の文字列
  */
@@ -46,11 +46,5 @@ public record RegistrationUrl(String value) {
         Objects.requireNonNull(baseUrl, "baseUrl");
         Objects.requireNonNull(token, "token");
         return new RegistrationUrl(baseUrl + PATH_AND_FRAGMENT + token.value());
-    }
-
-    /** 値を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "RegistrationUrl[****]";
     }
 }

@@ -233,7 +233,6 @@ class RoleSchemaIT {
         assertThat(names).containsExactly("エンティティ");
         assertThat(found.target()).isEqualTo(column);
         assertThat(found.values()).isEqualTo(new PermissionValues(MainPermission.NONE, null, null));
-        assertThat(found.toString()).doesNotContain("UNIT_PRICE").doesNotContain("ORDER_LINE");
         assertThat(count).isEqualTo(2L);
         assertThat(jdbc.queryForMap(
                         "SELECT table_name, column_name, main_permission, create_permission FROM permission_settings"
@@ -366,6 +365,5 @@ class RoleSchemaIT {
         assertThat(group.getGroupId()).isEqualTo(groupId);
         assertThat(selected).containsExactly(roleId);
         assertThat(assigned).isEqualTo(1L);
-        assertThat(user.toString()).isEqualTo("UserRoleAssignment[roleId=" + roleId + ", userId=" + userId + "]");
     }
 }

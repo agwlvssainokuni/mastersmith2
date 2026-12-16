@@ -243,7 +243,7 @@ class TargetSchemaDslGeneratorTest {
     }
 
     @Test
-    @DisplayName("the generated result keeps its own copy of the bytes and never prints the body")
+    @DisplayName("the generated result keeps its own copy of the bytes and compares by value")
     void generatedValue() {
         byte[] body = "version: 2\n".getBytes(StandardCharsets.UTF_8);
         DefaultDslResult.Generated generated = new DefaultDslResult.Generated(body, "h");
@@ -258,7 +258,6 @@ class TargetSchemaDslGeneratorTest {
         assertThat(generated).isNotEqualTo("h");
         assertThat(generated.hashCode())
                 .isEqualTo(new DefaultDslResult.Generated(generated.yamlBytes(), "h").hashCode());
-        assertThat(generated.toString()).doesNotContain("version").contains("bytes=11");
         assertThatThrownBy(() -> new DefaultDslResult.Generated(null, "h")).isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> new DefaultDslResult.Generated(new byte[0], null))
                 .isInstanceOf(NullPointerException.class);

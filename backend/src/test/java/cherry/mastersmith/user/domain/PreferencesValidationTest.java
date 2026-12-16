@@ -90,17 +90,6 @@ class PreferencesValidationTest {
     }
 
     @Test
-    @DisplayName("the string form masks the name, which may be an email address")
-    void stringFormMasksTheName() {
-        Preferences preferences = new Preferences("user@example.com", Language.JA, Theme.SYSTEM, FontSize.MD);
-
-        assertThat(preferences.toString())
-                .doesNotContain("user@example.com")
-                .contains("displayName=***")
-                .contains("language=ja");
-    }
-
-    @Test
     @DisplayName(
             "the display time zone is the fifth field: Keep and Clear add no error, a bad name or a non-text value does")
     void displayTimeZoneIsTheFifthField() {

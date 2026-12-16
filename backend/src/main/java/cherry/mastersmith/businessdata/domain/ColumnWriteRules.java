@@ -82,11 +82,4 @@ public record ColumnWriteRules(
         }
         choices = List.copyOf(choices == null ? List.of() : choices);
     }
-
-    /** カラムの名前と型と、検証の有無だけを出す（式・選択肢を出さない）。 */
-    @Override
-    public String toString() {
-        return "ColumnWriteRules[column=" + column + ", valueType=" + valueType + ", required=" + required + ", unique="
-                + unique + ", hasPattern=" + (pattern != null) + "]";
-    }
 }

@@ -46,13 +46,6 @@ public sealed interface WriteValidation {
         public Valid(List<TypedValue> values, RowKey key) {
             this(values, key, List.of());
         }
-
-        /** カラムの数だけを出す（保留した誤りがあるときだけ、その数を足す）。 */
-        @Override
-        public String toString() {
-            return "Valid[values=" + values.size() + ", key=" + key + (held.isEmpty() ? "" : ", held=" + held.size())
-                    + "]";
-        }
     }
 
     /**

@@ -20,16 +20,20 @@ import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.WS_MM;
 import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.WS_REQ_HID;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.businessdata.service.BusinessDataWriteService;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataSampleSchema;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataTestApp;
 import cherry.mastersmith.businessdata.testsupport.ReferenceTables;
+import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
 import cherry.mastersmith.targetdb.testsupport.ContainerRuntimeCheck;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -37,15 +41,22 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 保存前の参照の確かめの監査（Intent 261029-reference-lookup-cleanup の U2、計画の Step 10、BR5.1〜BR5.3、AC3.3.1〜AC3.3.3）。
  * PostgreSQL のコンテナ。拒否は既存の出来事に結果 {@code FAILURE}・理由 {@code BUSINESS_REFERENCE_NOT_FOUND} で1行（作成は空の
  * detail、更新は主キーだけ）、確かめの読み取りそのものと 400 は残らず、MISMATCH は既存の写しで残ることを確かめる。
+ *
+ * <p>成功・参照の拒否（409）・400 が保存前の参照の確かめの診断の WARN を出さないことは、もとは
+ * {@code BusinessDataSecretLeakIT.ReferenceWrites#nothingLeaksAndOneWarning} で確かめていたもの（3巡目 伏せ字で移した。失敗ごとに
+ * 診断の WARN が1行であることは {@code BusinessDataWriteTimeoutIT.ReferenceWrites} が確かめる）。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@ExtendWith(ContainerRuntimeCheck.class)
+// 拡張の登録の順は、ログの取り込みを先、コンテナの実行環境の確かめを後にする（ExtensionOrderArchitectureTest）。
+@ExtendWith({OutputCaptureExtension.class, ContainerRuntimeCheck.class})
 class ReferenceWriteAuditIT {
 
     /** 本文の参照の値の目印（監査に出ない）。 */
@@ -123,12 +134,31 @@ class ReferenceWriteAuditIT {
         assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
     }
 
+    /**
+     * 要求を送り、その間に出た保存前の参照の確かめの診断の WARN（{@link BusinessDataWriteService} のロガーの WARN）が無いことを確かめて、
+     * 応答を返す。もとは {@code BusinessDataSecretLeakIT.ReferenceWrites#nothingLeaksAndOneWarning}（3巡目 伏せ字で移した）。
+     */
+    private static HttpResponse<String> withoutDiagnosticWarning(
+            CapturedOutput output, String label, Supplier<HttpResponse<String>> request) {
+        int start = output.getOut().length();
+        HttpResponse<String> response = request.get();
+        List<Map<String, Object>> warns = JsonLogRecords.parse(output.getOut().substring(start)).stream()
+                .filter(r -> BusinessDataWriteService.class.getName().equals(r.get("logger")))
+                .filter(r -> "WARN".equals(r.get("level")))
+                .toList();
+        assertThat(warns).as(label + " は診断の WARN を出さない").isEmpty();
+        return response;
+    }
+
     @Test
     @DisplayName("a create rejection is one FAILURE row with BUSINESS_REFERENCE_NOT_FOUND and an empty detail")
-    void createRejection() {
+    void createRejection(CapturedOutput output) {
         int before = auditCount();
 
-        status(create(WS_MAIN, values("id", "8001", "ref", BODY_MARK)), 409);
+        status(
+                withoutDiagnosticWarning(
+                        output, "参照の拒否", () -> create(WS_MAIN, values("id", "8001", "ref", BODY_MARK))),
+                409);
 
         assertThat(auditCount()).isEqualTo(before + 1);
         assertThat(lastAudit())
@@ -164,10 +194,15 @@ class ReferenceWriteAuditIT {
 
     @Test
     @DisplayName("checks are not audited, a success with references leaves one success row as before")
-    void checksAreNotAudited() {
+    void checksAreNotAudited(CapturedOutput output) {
         int before = auditCount();
 
-        status(create(WS_MAIN, values("id", "8004", "ref", "V1", "num_ref", "7", "pick_ref", "V2")), 201);
+        status(
+                withoutDiagnosticWarning(
+                        output,
+                        "成功",
+                        () -> create(WS_MAIN, values("id", "8004", "ref", "V1", "num_ref", "7", "pick_ref", "V2"))),
+                201);
         status(create(WS_MAIN, values("id", "8005", "name", "参照なし")), 201);
 
         assertThat(auditCount()).isEqualTo(before + 2);
@@ -176,9 +211,9 @@ class ReferenceWriteAuditIT {
 
     @Test
     @DisplayName("a 400 is not audited and a MISMATCH keeps the existing reason")
-    void validationAndMismatch() {
+    void validationAndMismatch(CapturedOutput output) {
         int before = auditCount();
-        status(create(WS_MAIN, values("id", "abc", "ref", "V1")), 400);
+        status(withoutDiagnosticWarning(output, "400", () -> create(WS_MAIN, values("id", "abc", "ref", "V1"))), 400);
         assertThat(auditCount()).isEqualTo(before);
 
         status(create(WS_MM, values("id", "8006", "m", "x")), 409);

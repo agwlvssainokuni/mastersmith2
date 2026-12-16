@@ -126,12 +126,6 @@ public class ReferenceLookup {
             public Read {
                 fields = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(fields));
             }
-
-            /** 項目の数だけを出す。 */
-            @Override
-            public String toString() {
-                return "Read[fields=" + fields.size() + "]";
-            }
         }
 
         /**
@@ -665,12 +659,6 @@ public class ReferenceLookup {
         @Override
         public int hashCode() {
             return System.identityHashCode(this);
-        }
-
-        /** 参照先だけを出す（名前と値を出さない）。 */
-        @Override
-        public String toString() {
-            return "Pending[target=" + target + ", columns=" + columns.size() + "]";
         }
     }
 

@@ -73,10 +73,4 @@ public class SigningKeyProvider {
     public SecretKey secretKey() {
         return secretKey;
     }
-
-    /** 鍵を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "SigningKeyProvider[***]";
-    }
 }

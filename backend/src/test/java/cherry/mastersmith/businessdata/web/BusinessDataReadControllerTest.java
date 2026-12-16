@@ -259,9 +259,6 @@ class BusinessDataReadControllerTest {
         });
         assertThat(detail.definitionChanged()).isTrue();
         assertThat(detail.values()).containsEntry("name", "ペン");
-        assertThat(page.toString()).doesNotContain("ペン");
-        assertThat(detail.toString()).doesNotContain("ペン").doesNotContain("code");
-        assertThat(page.items().getFirst().toString()).doesNotContain("ペン");
     }
 
     @Test
@@ -274,12 +271,11 @@ class BusinessDataReadControllerTest {
         RowPageResponse page = controller.search(new SearchRequest("sample", "item", null, null, null, null, null));
 
         assertThat(page.items().getFirst().key()).isNull();
-        assertThat(page.items().getFirst().toString()).contains("key=none");
     }
 
     @Test
-    @DisplayName("the request records hide values in their string forms")
-    void requestStrings() {
+    @DisplayName("the request records convert to their inputs and missing parts become empty")
+    void requestsConvertToInputs() {
         SearchRequest search = new SearchRequest(
                 "sample",
                 "item",
@@ -288,13 +284,7 @@ class BusinessDataReadControllerTest {
                 null,
                 null,
                 null);
-        RowGetRequest get = new RowGetRequest("sample", "item", null, Map.of("code", "ペン"));
 
-        assertThat(search.toString()).doesNotContain("ペン").contains("conditions=1");
-        assertThat(search.conditions().getFirst().toString()).doesNotContain("ペン");
-        assertThat(get.toString()).doesNotContain("ペン").contains("keyColumns=1");
-        assertThat(new DefinitionIdBody(BusinessDataDslFixture.HASH, 7L).toString())
-                .doesNotContain(BusinessDataDslFixture.HASH);
         assertThat(search.toInput().conditions()).hasSize(1);
         assertThat(new RowGetRequest("s", "t", null, null).toInput().values()).isEmpty();
         assertThat(DefinitionIdBody.toRequested(null)).isNull();
@@ -386,7 +376,6 @@ class BusinessDataReadControllerTest {
         assertThat(code.reference().options()).singleElement().satisfies(o -> {
             assertThat(o.value()).isEqualTo("1");
             assertThat(o.label()).isNull();
-            assertThat(o.toString()).doesNotContain("\"1\"").contains("***");
         });
         assertThat(code.reference().picker()).isNull();
         assertThat(code.formPart()).isEqualTo("text");
@@ -400,7 +389,6 @@ class BusinessDataReadControllerTest {
                 .satisfies(f -> assertThat(f.operator()).isNull());
         assertThat(name.formPart()).as("作成・更新では lookup のまま（D2）").isEqualTo("lookup");
         assertThat(response.detailColumns().get(2).reference()).isNull();
-        assertThat(code.reference().toString()).contains("options=1").doesNotContain("value=1");
         assertThat(code.reference().labelValueType()).isEqualTo(ValueType.DATETIME_TZ);
         assertThat(name.reference().labelValueType()).isEqualTo(ValueType.STRING);
     }
@@ -432,12 +420,6 @@ class BusinessDataReadControllerTest {
         assertThat(untyped).doesNotContain("labelValueType").contains("\"options\":[]");
         assertThat(noPermission).isEqualTo("{\"kind\":\"LOOKUP\",\"status\":\"NO_PERMISSION\"}");
         assertThat(tooMany).isEqualTo("{\"kind\":\"REFERENCE\",\"status\":\"TOO_MANY\"}");
-        assertThat(ReferenceFieldResponse.from(cherry.mastersmith.businessdata.domain.ReferenceField.choices(
-                                List.of(secret), ValueType.DATETIME_TZ))
-                        .toString())
-                .contains("labelValueType=DATETIME_TZ")
-                .doesNotContain("2026-11-01")
-                .doesNotContain("script");
     }
 
     @Test
@@ -601,21 +583,8 @@ class BusinessDataReadControllerTest {
     }
 
     @Test
-    @DisplayName("the request and response types hide values and the body limit covers the new path")
-    void referenceTypesHideValues() {
-        String secret = "社外秘の値";
-        ReferenceRowsRequest search = searchBody("l", secret, 1);
-        ReferenceRowsRequest label = labelBody(secret);
-        ReferenceRowsResponse response = ReferenceRowsResponse.from(
-                ReferenceRows.search(List.of(new ReferenceRow(secret, secret, List.of(secret))), 1, false));
-
-        assertThat(List.of(
-                        search.toString(),
-                        label.toString(),
-                        response.toString(),
-                        response.rows().toString()))
-                .allSatisfy(text -> assertThat(text).doesNotContain(secret));
-        assertThat(search.toString()).contains("column=pick", "conditions=1");
+    @DisplayName("the body limit covers the reference rows path")
+    void referenceRowsBodyLimit() {
         assertThat(BusinessDataWebConfig.businessDataReferenceRowsBodyLimitRoute()
                         .path())
                 .isEqualTo("/api/tables/reference/rows");

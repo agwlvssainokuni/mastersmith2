@@ -50,6 +50,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.logging.LogLevel;
+import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -73,6 +75,10 @@ import org.springframework.transaction.PlatformTransactionManager;
  * 組 {@link Audit} の同じ入力のテストへ移した。名前の鍵の上限切れは、持ち方（アプリの要求か別の接続か）によらず、本体の同じ書き込み
  * （{@code GroupStore#insertGroup}）の上限切れの分岐を通る。接続を貸す部品の包み（{@link ConnectionHoldRecorder}）は数えるほかは何もせずに
  * 通す。
+ *
+ * <p>3巡目 伏せ字で、機能ごとの漏えいのテストを1つにまとめたとき、もとの {@code GroupSecretLeakIT.UniqueViolation}（同じ名前の作成の
+ * 重なりの違反の文が、応答・ログ・監査の行に出ないこと）を、同じ重なり（{@link #violation}）を起こすこのクラスへ移した
+ * （{@link #createViolationLeaksNoViolationText}）。
  */
 @AuthApiSpringBootTest
 @Import({TestGroupBarrier.Config.class, TestGroupDeletionGuard.Config.class, ConnectionHoldRecorder.Config.class})
@@ -85,6 +91,14 @@ class GroupNameConflictIT {
     /** WARN に出てよい項目（ログの共通の項目と、排他の種類・例外のクラスの名前）。 */
     private static final Set<String> ALLOWED_KEYS = Set.of(
             "timestamp", "level", "logger", "thread", "message", "traceId", "spanId", "lockKind", "exceptionClass");
+
+    /** メソッドの呼び出しの追跡を TRACE にするロガー。 */
+    private static final String ROOT_LOGGER = "cherry.mastersmith";
+
+    /** H2 の名前の鍵の一意の制約の違反の文の目印（もとの {@code GroupSecretLeakIT.UniqueViolation} と同じ）。 */
+    private static final String[] VIOLATION_MARKERS = {
+        "UK_GROUPS_NAME_KEY", "Unique index or primary key violation", "could not execute statement"
+    };
 
     @LocalServerPort
     int port;
@@ -106,6 +120,9 @@ class GroupNameConflictIT {
 
     @Autowired
     ConnectionHoldRecorder recorder;
+
+    @Autowired
+    LoggingSystem loggingSystem;
 
     private final ExecutorService executor = Executors.newCachedThreadPool();
 
@@ -240,6 +257,55 @@ class GroupNameConflictIT {
         assertThat(race.earlier().statusCode()).isEqualTo(201);
         assertCode(race.later(), 409, "GROUP_NAME_DUPLICATE");
         assertThat(groupsWithKey(name)).isEqualTo(1);
+    }
+
+    /**
+     * 同じ名前の作成の重なりによる名前の鍵の一意の制約（{@code uk_groups_name_key}）の違反で、H2 の違反の文（鍵の値を含む）が、応答・
+     * アプリのログ・監査の行に出ないこと（もとは {@code GroupSecretLeakIT.UniqueViolation#traceLevel}。BR9.3、NFR1.8、捨ての試しの T6、
+     * {@code security-design.md} 4.1。3巡目 伏せ字で移した）。
+     *
+     * <p>本番の {@code application.yaml} の {@code org.hibernate.orm.jdbc.error: OFF} が消されると、Hibernate が違反の文を WARN で
+     * 出して落ちる（NFR 設計の読み直しの R-09 の守り）。重なりは待ち合わせの口で確実に作り（{@link #violation}。
+     * {@code reliability-design.md} 4.2 の #2）、{@code cherry.mastersmith} のロガーを重なりの間だけ TRACE にして確かめる（TRACE の
+     * 出力は既定の INFO で出る行をすべて含み、本体にログの水準で分かれる経路は無いため、INFO の場合は別に流さない。Hibernate のロガーの
+     * 水準は変えない）。グループの名前は個人に関する値として扱わないため、TRACE の引数に名前が出ることは確かめの対象にしない。ログは重なりの
+     * 前の位置から、監査の行は重なりの前の番号より後を見る（同じ文脈のほかのテストの行を混ぜない）。
+     */
+    @Test
+    @DisplayName(
+            "with TRACE, an overlapping creation leaks no violation text to the response, the log or the audit rows")
+    void createViolationLeaksNoViolationText(CapturedOutput output) throws Exception {
+        String name = GroupFixtures.uniqueName("違反 漏えい");
+        int offset = output.getOut().length();
+        loggingSystem.setLogLevel(ROOT_LOGGER, LogLevel.TRACE);
+        Race race;
+        try {
+            race = violation(
+                    GroupOperation.CREATE,
+                    name,
+                    () -> api.create(admin.token(), name),
+                    () -> api.create(admin.token(), name));
+        } finally {
+            loggingSystem.setLogLevel(ROOT_LOGGER, null);
+        }
+
+        assertThat(race.earlier().statusCode()).isEqualTo(201);
+        HttpResponse<String> lost = race.later();
+        assertThat(lost.statusCode()).as("違反が起きたことの確かめ").isEqualTo(409);
+        String logs = output.getOut().substring(offset) + output.getErr();
+        assertThat(logs).as("メソッドの呼び出しの追跡が有効").contains("ENTER GroupAdminService#create");
+        JsonLogRecords.assertContainsNoSecret(logs, VIOLATION_MARKERS);
+        for (String marker : VIOLATION_MARKERS) {
+            assertThat(lost.body()).doesNotContainIgnoringCase(marker);
+        }
+        List<Map<String, Object>> rows =
+                jdbc.queryForList("SELECT * FROM audit_events WHERE audit_event_id > ?", race.auditBefore());
+        assertThat(rows).isNotEmpty();
+        for (Map<String, Object> row : rows) {
+            for (String marker : VIOLATION_MARKERS) {
+                assertThat(String.valueOf(row.values())).doesNotContainIgnoringCase(marker);
+            }
+        }
     }
 
     @Test

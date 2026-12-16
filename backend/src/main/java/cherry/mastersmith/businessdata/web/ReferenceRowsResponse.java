@@ -21,8 +21,7 @@ import java.util.List;
 
 /**
  * 参照先の検索とラベルの1件読みの応答（Intent 261029-reference-lookup-cleanup の U1、契約 C2 の {@code ReferenceRows}）。ラベルの1件読み
- * では {@code rows} がちょうど1件、{@code page} は null、{@code hasNext} は false（functional-spec.md 2節）。文字列にするときは行の数
- * だけを出す（BR10.1）。
+ * では {@code rows} がちょうど1件、{@code page} は null、{@code hasNext} は false（functional-spec.md 2節）。
  *
  * @param rows 行
  * @param page 検索のページの番号（ラベルの1件読みでは null）
@@ -42,12 +41,5 @@ public record ReferenceRowsResponse(
     static ReferenceRowsResponse from(ReferenceRows rows) {
         return new ReferenceRowsResponse(
                 rows.rows().stream().map(ReferenceRowResponse::from).toList(), rows.page(), rows.hasNext());
-    }
-
-    /** 行の数・ページ・次の有無だけを出す。 */
-    @Override
-    public String toString() {
-        return "ReferenceRowsResponse[rows=" + (rows == null ? 0 : rows.size()) + ", page=" + page + ", hasNext="
-                + hasNext + "]";
     }
 }

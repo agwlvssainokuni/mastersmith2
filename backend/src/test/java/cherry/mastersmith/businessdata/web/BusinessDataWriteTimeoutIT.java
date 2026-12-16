@@ -25,6 +25,7 @@ import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.W_SLOW
 import static cherry.mastersmith.businessdata.testsupport.ReferenceTables.W_TGT;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.businessdata.service.BusinessDataWriteService;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataSampleSchema;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataTestApp;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataTestApp.Target;
@@ -32,6 +33,7 @@ import cherry.mastersmith.businessdata.testsupport.CountingDataSource;
 import cherry.mastersmith.businessdata.testsupport.CountingDataSourceConfig;
 import cherry.mastersmith.businessdata.testsupport.ReferenceTables;
 import cherry.mastersmith.businessdata.testsupport.StatementLog;
+import cherry.mastersmith.common.error.web.GlobalExceptionHandler;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.dsl.domain.DslForeignKey;
@@ -90,6 +92,18 @@ class BusinessDataWriteTimeoutIT extends AbstractBusinessDataTimeoutIT {
 
     /** 参照元（{@link ReferenceWrites}。r1 → 小さな参照先、a → 眠るビュー、r3 → 整数の参照先。DSL の並びはこの順）。 */
     private static final String WS_THREE = "ws_three";
+
+    /** ログの1行に共通のキー（キーと値で出すもの以外）。 */
+    private static final List<String> COMMON_KEYS =
+            List.of("timestamp", "level", "logger", "thread", "message", "traceId", "spanId");
+
+    /** ログの区間から、指定のロガーの WARN の行を取り出す。 */
+    private static List<Map<String, Object>> warns(String segment, Class<?> logger) {
+        return JsonLogRecords.parse(segment).stream()
+                .filter(r -> logger.getName().equals(r.get("logger")))
+                .filter(r -> "WARN".equals(r.get("level")))
+                .toList();
+    }
 
     /** 2つの組の表・ビューを足し、その DSL のテーブルを返す（見本の {@code other} は ghost のカラムつきで置き換える）。 */
     @Override
@@ -328,9 +342,17 @@ class BusinessDataWriteTimeoutIT extends AbstractBusinessDataTimeoutIT {
                     .doesNotContain("jdbc:" + product.name().toLowerCase(Locale.ROOT));
         }
 
+        /**
+         * 接続を拒む番号への作成の診断の WARN のキーの限定は、もとは {@code BusinessDataSecretLeakIT.Writes#nothingLeaks} で確かめていたもの
+         * （3巡目 伏せ字で移した）。もとは CHECK の拒否と接続を拒む先の2つで WARN を 2 行以上と数えていたが、CHECK の拒否の WARN は
+         * {@code BusinessDataWriteAuditIT#recordedFailures} へ分けた（ここは接続を拒む先の 1 行以上）。WARN を数える区間は、接続を拒む番号への
+         * 要求の間に限る。
+         */
         @Test
-        @DisplayName("a silent target and a refused port are 503 UNAVAILABLE at the borrow stage without writing")
-        void unavailableTargets() {
+        @DisplayName(
+                "a silent target and a refused port are 503 UNAVAILABLE at the borrow stage without writing, and the"
+                        + " refused create logs WARNs with only the diagnostic keys")
+        void unavailableTargets(CapturedOutput output) {
             BusinessDataSampleSchema sample =
                     envs.get(DatabaseProduct.POSTGRESQL).sample();
             Target base = sample.target();
@@ -342,13 +364,23 @@ class BusinessDataWriteTimeoutIT extends AbstractBusinessDataTimeoutIT {
                     Duration.ofSeconds(8),
                     base);
             Client refusedClient = Client.of(refusedApp, sample);
+            int refusedStart = output.getOut().length();
             assertWriteProblem(
                     timed(() -> createItem(refusedClient, sample, "8002")),
                     503,
                     "BUSINESS_TARGET_DB_UNAVAILABLE",
                     Duration.ofSeconds(8),
                     base);
+            List<Map<String, Object>> refusedWarns =
+                    warns(output.getOut().substring(refusedStart), BusinessDataWriteService.class);
             assertThat(sample.count(ITEM, "id IN (8001, 8002)")).isZero();
+            assertThat(refusedWarns).as("接続を拒む先の作成で WARN").hasSizeGreaterThanOrEqualTo(1);
+            assertThat(refusedWarns).allSatisfy(record -> {
+                assertThat(record).doesNotContainKey("exception");
+                assertThat(record.keySet())
+                        .filteredOn(key -> !COMMON_KEYS.contains(key))
+                        .containsOnly("purpose", "stage", "reason", "sqlState", "vendorCode", "exceptionClass");
+            });
         }
     }
 
@@ -427,14 +459,43 @@ class BusinessDataWriteTimeoutIT extends AbstractBusinessDataTimeoutIT {
             return (CountingDataSource) app.bean("targetWriteDataSource", DataSource.class);
         }
 
+        /** 診断の WARN に出してよいキー。 */
+        private static final List<String> DIAGNOSTIC_KEYS =
+                List.of("purpose", "stage", "reason", "sqlState", "vendorCode", "exceptionClass", "budgetExceeded");
+
+        /**
+         * 1つの失敗の要求の間のログで、保存前の参照の確かめの診断の WARN（{@link BusinessDataWriteService} のロガー）がちょうど1行で、
+         * {@code purpose=REFERENCE}・例外を持たず・決めたキーだけを持ち、変換の WARN（{@link GlobalExceptionHandler} のロガー）が別の1行で
+         * あることを確かめ、診断の WARN を返す（NFR1.32。observability-design.md「承認の場の決定」の数え方）。もとは
+         * {@code BusinessDataSecretLeakIT.ReferenceWrites#nothingLeaksAndOneWarning}（3巡目 伏せ字で移した）。
+         */
+        private static Map<String, Object> assertOneDiagnosticWarning(String segment) {
+            List<Map<String, Object>> diagnostics = warns(segment, BusinessDataWriteService.class);
+            assertThat(diagnostics).singleElement().satisfies(record -> {
+                assertThat(record).containsEntry("purpose", "REFERENCE").doesNotContainKey("exception");
+                assertThat(record.keySet())
+                        .filteredOn(key -> !COMMON_KEYS.contains(key))
+                        .isSubsetOf(DIAGNOSTIC_KEYS)
+                        .contains("purpose", "stage", "reason", "budgetExceeded");
+            });
+            assertThat(warns(segment, GlobalExceptionHandler.class))
+                    .as("変換の WARN は既存の別の1行")
+                    .hasSize(1);
+            return diagnostics.getFirst();
+        }
+
         /**
          * 更新の保存前の確かめの時間切れ（T-T1 の更新）。2巡目 段1で、作成の部分を {@link #timeoutStopsTheRest(DatabaseProduct)}（作成で
          * 2つ目の確かめが時間切れになる同じ枝。書き込みを借りないことの確かめもそちらへ足した）へ寄せ、残る更新を PostgreSQL だけにした。
          * 製品で違うのはドライバーの文の上限の例外の当たり方だけで、{@code timeoutStopsTheRest} が 3 種類の DB で確かめる。
+         *
+         * <p>時間切れの診断の WARN が1行（{@code stage=CHECK}・{@code reason=TIMEOUT}）で、変換の WARN が別の1行であることは、もとは
+         * {@code BusinessDataSecretLeakIT.ReferenceWrites#nothingLeaksAndOneWarning} の作成の時間切れで確かめていたもの（3巡目 伏せ字で
+         * 移した。同じ PostgreSQL の時間切れを、ここでは更新で確かめる）。
          */
         @Test
         @DisplayName("T-T1: a statement timeout while checking an update is 503 TIMEOUT and saves nothing")
-        void timeoutSavesNothing() {
+        void timeoutSavesNothing(CapturedOutput output) {
             DatabaseProduct product = DatabaseProduct.POSTGRESQL;
             BusinessDataSampleSchema sample = envs.get(product).sample();
             Counted c = counted.get(product);
@@ -445,14 +506,17 @@ class BusinessDataWriteTimeoutIT extends AbstractBusinessDataTimeoutIT {
             Map<String, Object> update = body(c.app(), c.member(), sample, WS_THREE);
             update.put("key", Map.of("id", base));
             update.put("values", values("a", "new"));
-            assertReferenceProblem(
-                    c.app().patch(BusinessDataPaths.ROWS, c.member().token(), update),
-                    503,
-                    "BUSINESS_TARGET_DB_TIMEOUT",
-                    sample);
+            int start = output.getOut().length();
+            HttpResponse<String> response =
+                    c.app().patch(BusinessDataPaths.ROWS, c.member().token(), update);
+            String logs = output.getOut().substring(start);
+            assertReferenceProblem(response, 503, "BUSINESS_TARGET_DB_TIMEOUT", sample);
             assertThat(sample.count(WS_THREE, "id = " + base + " AND a = 'old'"))
                     .isEqualTo(1);
             assertThat(writes(c.app()).borrows()).as("書き込みを借りない").isZero();
+            assertThat(assertOneDiagnosticWarning(logs))
+                    .containsEntry("stage", "CHECK")
+                    .containsEntry("reason", "TIMEOUT");
         }
 
         /**
@@ -495,39 +559,54 @@ class BusinessDataWriteTimeoutIT extends AbstractBusinessDataTimeoutIT {
             assertThat(writes(c.app()).borrows()).as("書き込みを借りない").isZero();
         }
 
-        /** 接続を拒む番号への接続の失敗は、対象DB を借りる段で決まり（{@code JdbcTargetReadAccess}）、DB の種類に依らないため PostgreSQL だけで流す。 */
+        /**
+         * 接続を拒む番号への接続の失敗は、対象DB を借りる段で決まり（{@code JdbcTargetReadAccess}）、DB の種類に依らないため PostgreSQL だけで
+         * 流す。
+         *
+         * <p>診断の WARN が1行（{@code stage=BORROW}・{@code reason=UNAVAILABLE}）で、変換の WARN が別の1行であることは、もとは
+         * {@code BusinessDataSecretLeakIT.ReferenceWrites#nothingLeaksAndOneWarning} の接続を拒む先の作成で確かめていたもの（3巡目 伏せ字で
+         * 移した。参照元を {@code ws_main} からこのクラスの {@link #WS_THREE} に替えた）。
+         */
         @Test
         @DisplayName("T-F1: a refused connection is 503 UNAVAILABLE")
-        void refusedConnection() {
+        void refusedConnection(CapturedOutput output) {
             BusinessDataSampleSchema sample =
                     envs.get(DatabaseProduct.POSTGRESQL).sample();
             Actor member = refusedApp.reader(new ReferenceTables(sample).writeSettings(Map.of()));
             Map<String, Object> refused = body(refusedApp, member, sample, WS_THREE);
             refused.put("values", values("id", Integer.toString(ids.incrementAndGet()), "r1", "V1"));
 
-            assertReferenceProblem(
-                    refusedApp.post(BusinessDataPaths.ROWS, member.token(), refused),
-                    503,
-                    "BUSINESS_TARGET_DB_UNAVAILABLE",
-                    sample);
+            int start = output.getOut().length();
+            HttpResponse<String> response = refusedApp.post(BusinessDataPaths.ROWS, member.token(), refused);
+            String logs = output.getOut().substring(start);
+            assertReferenceProblem(response, 503, "BUSINESS_TARGET_DB_UNAVAILABLE", sample);
+            assertThat(assertOneDiagnosticWarning(logs))
+                    .containsEntry("stage", "BORROW")
+                    .containsEntry("reason", "UNAVAILABLE");
         }
 
+        /**
+         * 診断の WARN が1行（{@code reason=MISMATCH}）で、変換の WARN が別の1行であることは、もとは
+         * {@code BusinessDataSecretLeakIT.ReferenceWrites#nothingLeaksAndOneWarning} の食い違いの作成（PostgreSQL）で確かめていたもの
+         * （3巡目 伏せ字で移した）。WARN を出す口は DB の種類に依らないため、このテストの 3 種類の DB で確かめる。
+         */
         @ParameterizedTest(name = "{0}")
         @EnumSource(DatabaseProduct.class)
         @DisplayName("T-F1: a missing column is 409 MISMATCH")
-        void mismatch(DatabaseProduct product) {
+        void mismatch(DatabaseProduct product, CapturedOutput output) {
             BusinessDataSampleSchema sample = envs.get(product).sample();
             Counted c = counted.get(product);
             String id = Integer.toString(ids.incrementAndGet());
             Map<String, Object> mismatch = body(c.app(), c.member(), sample, WS_MM);
             mismatch.put("values", values("id", id, "m", "見本"));
 
-            assertReferenceProblem(
-                    c.app().post(BusinessDataPaths.ROWS, c.member().token(), mismatch),
-                    409,
-                    "BUSINESS_TARGET_DB_MISMATCH",
-                    sample);
+            int start = output.getOut().length();
+            HttpResponse<String> response =
+                    c.app().post(BusinessDataPaths.ROWS, c.member().token(), mismatch);
+            String logs = output.getOut().substring(start);
+            assertReferenceProblem(response, 409, "BUSINESS_TARGET_DB_MISMATCH", sample);
             assertThat(sample.count(WS_MM, "id = " + id)).isZero();
+            assertThat(assertOneDiagnosticWarning(logs)).containsEntry("reason", "MISMATCH");
         }
     }
 }

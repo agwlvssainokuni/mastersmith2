@@ -24,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import cherry.mastersmith.audit.testsupport.FailingAuditEventRepositoryConfig;
 import cherry.mastersmith.audit.testsupport.FailingAuditEventRepositoryConfig.FailingAuditEventRepository;
 import cherry.mastersmith.businessdata.domain.AuditDetailBuilder;
+import cherry.mastersmith.businessdata.service.BusinessDataWriteService;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataSampleSchema;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataTestApp;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
@@ -62,6 +63,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @ExtendWith({OutputCaptureExtension.class, ContainerRuntimeCheck.class})
 @SuppressWarnings("unchecked")
 class BusinessDataWriteAuditIT {
+
+    /** ログの1行に共通のキー（キーと値で出すもの以外）。 */
+    private static final List<String> COMMON_KEYS =
+            List.of("timestamp", "level", "logger", "thread", "message", "traceId", "spanId");
 
     /** 一意・外部キー・CHECK・DSL にだけあるカラムの表。 */
     private static final String AUDITED = "audited";
@@ -233,9 +238,17 @@ class BusinessDataWriteAuditIT {
                 .isZero();
     }
 
+    /**
+     * CHECK の拒否の診断の WARN のキーの限定は、もとは {@code BusinessDataSecretLeakIT.Writes#nothingLeaks} で確かめていたもの（3巡目
+     * 伏せ字で移した）。もとは CHECK の拒否と接続を拒む先の2つで WARN を 2 行以上と数えていたが、接続を拒む先の WARN は
+     * {@code BusinessDataWriteTimeoutIT.Writes#unavailableTargets} へ分けた（ここは CHECK の拒否の 1 行以上）。WARN を数える区間は、CHECK
+     * の拒否の要求の間に限る。
+     */
     @Test
-    @DisplayName("the failures of BR11.3 are recorded with their reasons")
-    void recordedFailures() {
+    @DisplayName(
+            "the failures of BR11.3 are recorded with their reasons and the CHECK rejection logs WARNs with only the"
+                    + " diagnostic keys")
+    void recordedFailures(CapturedOutput output) {
         Actor actor = writer();
         sample.database()
                 .execute("INSERT INTO " + sample.database().q(sample.schema()) + "." + AUDITED
@@ -251,9 +264,23 @@ class BusinessDataWriteAuditIT {
         status(create(actor, AUDITED, Map.of("id", "22", "item_id", "999")), 409);
         expected.put("BUSINESS_ROW_CREATED", "BUSINESS_REFERENCE_NOT_FOUND");
         assertFailure(expected);
+        int checkStart = output.getOut().length();
         status(create(actor, AUDITED, Map.of("id", "23", "qty", "-1")), 409);
+        List<Map<String, Object>> checkWarns = JsonLogRecords.parse(
+                        output.getOut().substring(checkStart))
+                .stream()
+                .filter(r -> BusinessDataWriteService.class.getName().equals(r.get("logger")))
+                .filter(r -> "WARN".equals(r.get("level")))
+                .toList();
         expected.put("BUSINESS_ROW_CREATED", "BUSINESS_SAVE_REJECTED");
         assertFailure(expected);
+        assertThat(checkWarns).as("CHECK の拒否で WARN").hasSizeGreaterThanOrEqualTo(1);
+        assertThat(checkWarns).allSatisfy(record -> {
+            assertThat(record).doesNotContainKey("exception");
+            assertThat(record.keySet())
+                    .filteredOn(key -> !COMMON_KEYS.contains(key))
+                    .containsOnly("purpose", "stage", "reason", "sqlState", "vendorCode", "exceptionClass");
+        });
         status(create(actor, AUDITED, Map.of("id", "24", "ghost", "x")), 409);
         expected.put("BUSINESS_ROW_CREATED", "BUSINESS_TARGET_DB_MISMATCH");
         assertFailure(expected);

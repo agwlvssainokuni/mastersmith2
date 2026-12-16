@@ -26,8 +26,6 @@ import java.util.Objects;
  * （比較に使うときだけ方言が UTC に直す）。値を読むのは
  * {@code ColumnValueCodec} の1か所だけ。
  *
- * <p>文字列にするときは値を伏せる（BR10.1）。
- *
  * @param valueType 受け渡しの型（BINARY を除く）
  * @param value 型ごとの Java の値（NULL は null）
  */
@@ -39,11 +37,5 @@ public record BoundValue(ValueType valueType, Object value) {
         if (valueType == ValueType.BINARY) {
             throw new IllegalArgumentException("BINARY の値はバインドしません");
         }
-    }
-
-    /** 型と、値の有無だけを出す（値を出さない）。 */
-    @Override
-    public String toString() {
-        return "BoundValue[valueType=" + valueType + ", value=" + (value == null ? "null" : "***") + "]";
     }
 }

@@ -32,12 +32,6 @@ public sealed interface UserRolesResult permits UserRolesResult.Found, UserRoles
         public Found {
             roles = List.copyOf(roles);
         }
-
-        /** 件数だけを出す。 */
-        @Override
-        public String toString() {
-            return "Found[roles=" + roles.size() + "]";
-        }
     }
 
     /** 利用者がいない（404 user の {@code USER_NOT_FOUND}。招待中の人を含む。監査なし）。 */

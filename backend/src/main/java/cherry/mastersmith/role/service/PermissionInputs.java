@@ -58,14 +58,7 @@ public final class PermissionInputs {
      * @param delete DELETE（null は設定なし）
      */
     public record EntryInput(
-            String schemaName, String tableName, String columnName, String main, Boolean create, Boolean delete) {
-
-        /** 値を出さない（D-5）。 */
-        @Override
-        public String toString() {
-            return "EntryInput";
-        }
-    }
+            String schemaName, String tableName, String columnName, String main, Boolean create, Boolean delete) {}
 
     /**
      * 消す操作の1件の入力（要求の値のまま）。
@@ -74,14 +67,7 @@ public final class PermissionInputs {
      * @param tableName テーブルの名前（スキーマの対象は null）
      * @param columnName カラムの名前（スキーマ・テーブルの対象は null）
      */
-    public record TargetInput(String schemaName, String tableName, String columnName) {
-
-        /** 値を出さない（D-5）。 */
-        @Override
-        public String toString() {
-            return "TargetInput";
-        }
-    }
+    public record TargetInput(String schemaName, String tableName, String columnName) {}
 
     /**
      * 判定した保存の要求。
@@ -96,12 +82,6 @@ public final class PermissionInputs {
             Objects.requireNonNull(scope, "scope");
             entries = Collections.unmodifiableMap(new LinkedHashMap<>(entries));
         }
-
-        /** 件数だけを出す（D-5）。 */
-        @Override
-        public String toString() {
-            return "SaveCommand[level=" + scope.level() + ", entries=" + entries.size() + "]";
-        }
     }
 
     /**
@@ -114,12 +94,6 @@ public final class PermissionInputs {
         /** 値を写して持つ。 */
         public ClearCommand {
             targets = List.copyOf(targets);
-        }
-
-        /** 件数だけを出す（D-5）。 */
-        @Override
-        public String toString() {
-            return "ClearCommand[targets=" + targets.size() + "]";
         }
     }
 

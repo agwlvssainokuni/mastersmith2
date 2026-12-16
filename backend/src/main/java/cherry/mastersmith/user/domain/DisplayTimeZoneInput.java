@@ -24,8 +24,6 @@ package cherry.mastersmith.user.domain;
  *   <li>{@link Text}: 文字列（名前の門で照らす）
  *   <li>{@link NotText}: 文字列でも {@code null} でもない型（数・真偽値・オブジェクト・配列。必ず拒否する）
  * </ul>
- *
- * <p>{@link Text}・{@link NotText} は検証の前の値を持つため、文字列化で中身を伏せる（SD2）。
  */
 public sealed interface DisplayTimeZoneInput {
 
@@ -40,26 +38,12 @@ public sealed interface DisplayTimeZoneInput {
      *
      * @param value 検証の前の値
      */
-    record Text(String value) implements DisplayTimeZoneInput {
-
-        /** 値を伏せて文字列にする。 */
-        @Override
-        public String toString() {
-            return "Text[value=***]";
-        }
-    }
+    record Text(String value) implements DisplayTimeZoneInput {}
 
     /**
      * 文字列でも null でもない型（値は持たない）。
      *
      * @param kind 型の名前（値は載せない。例: {@code NUMBER}）
      */
-    record NotText(String kind) implements DisplayTimeZoneInput {
-
-        /** 型の名前だけを文字列にする。 */
-        @Override
-        public String toString() {
-            return "NotText[kind=" + kind + "]";
-        }
-    }
+    record NotText(String kind) implements DisplayTimeZoneInput {}
 }

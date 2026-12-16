@@ -32,7 +32,6 @@ class SearchTextConverterTest {
         SearchText text = converter.convert("  Taro 太郎 ");
 
         assertThat(text).isEqualTo(new SearchText("  Taro 太郎 "));
-        assertThat(text.toString()).doesNotContain("Taro").doesNotContain("太郎");
     }
 
     @Test
@@ -50,6 +49,5 @@ class SearchTextConverterTest {
         SearchText text = converter.convert(value);
 
         assertThat(text.isTooLong()).isTrue();
-        assertThat(text.toString()).doesNotContain("xxx");
     }
 }

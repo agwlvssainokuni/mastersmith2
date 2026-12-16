@@ -20,8 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 一覧の1件（契約 C2 の {@code RowItem} に、機能設計の X3 の {@code truncatedColumns} を足した形）。値は文字か null。文字列にするときは
- * 値を伏せる（BR10.1）。
+ * 一覧の1件（契約 C2 の {@code RowItem} に、機能設計の X3 の {@code truncatedColumns} を足した形）。値は文字か null。
  *
  * @param key 行を指す主キー（DETAIL が許されないテーブルでは null）
  * @param values 一覧の列の値（password と BINARY のカラムは含めない）
@@ -40,12 +39,5 @@ public record RowItemResponse(Map<String, String> key, Map<String, String> value
                 row.key() == null ? null : row.key().values(),
                 row.values().values(),
                 List.copyOf(row.values().truncatedColumns()));
-    }
-
-    /** カラムの数だけを出す（名前と値を出さない）。 */
-    @Override
-    public String toString() {
-        return "RowItemResponse[key=" + (key == null ? "none" : key.size()) + ", values=" + values.size()
-                + ", truncated=" + truncatedColumns.size() + "]";
     }
 }

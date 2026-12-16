@@ -18,7 +18,7 @@ package cherry.mastersmith.auth.domain;
 import java.util.Objects;
 
 /**
- * アクセストークンの値（JWT）を包む型。文字列化では値を伏せる（{@code ***}）。
+ * アクセストークンの値（JWT）を包む型。
  *
  * @param value トークンの値
  */
@@ -27,11 +27,5 @@ public record AccessTokenValue(String value) {
     /** 値が null でないことを確かめる。 */
     public AccessTokenValue {
         Objects.requireNonNull(value, "value");
-    }
-
-    /** 値を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "***";
     }
 }

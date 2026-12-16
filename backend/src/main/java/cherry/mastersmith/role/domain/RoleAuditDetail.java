@@ -214,13 +214,6 @@ public sealed interface RoleAuditDetail
                 throw new IllegalArgumentException("今の DSL に無い数は変わる対象の数以下です");
             }
         }
-
-        /** 作るか置き換えるかと数だけを出す（YAML の中のロールの名前を出さない。NFR1.9）。 */
-        @Override
-        public String toString() {
-            return "TransferRole[" + action + ", added=" + added + ", changed=" + changed + ", cleared=" + cleared
-                    + ", notInDsl=" + notInDsl + "]";
-        }
     }
 
     /**
@@ -251,12 +244,6 @@ public sealed interface RoleAuditDetail
             return new TransferSummary(
                     fileSha256, fingerprint, roles.size(), roles.subList(0, Math.min(first, roles.size())));
         }
-
-        /** ロールの数だけを出す（YAML の中のロールの名前を出さない。NFR1.9）。 */
-        @Override
-        public String toString() {
-            return "Transfer[roles=" + roles.size() + "]";
-        }
     }
 
     /**
@@ -277,12 +264,6 @@ public sealed interface RoleAuditDetail
             if (roleCount < firstRoles.size()) {
                 throw new IllegalArgumentException("ロールの数は先頭の件数以上です");
             }
-        }
-
-        /** ロールの数だけを出す（YAML の中のロールの名前を出さない。NFR1.9）。 */
-        @Override
-        public String toString() {
-            return "TransferSummary[roleCount=" + roleCount + "]";
         }
     }
 }

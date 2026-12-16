@@ -19,7 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.security.SecureRandom;
-import java.util.HexFormat;
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import net.jqwik.api.ForAll;
@@ -92,16 +91,6 @@ class InvitationTokenTest {
         assertThatThrownBy(() -> new InvitationToken("A".repeat(42) + bad))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageNotContaining("AAAA");
-    }
-
-    @Test
-    @DisplayName("the string form hides the value and the hash")
-    void toStringHidesValue() {
-        InvitationToken token = InvitationToken.generate(RANDOM);
-
-        assertThat(token.toString())
-                .doesNotContain(token.value())
-                .doesNotContain(HexFormat.of().formatHex(token.hash()));
     }
 
     @Provide

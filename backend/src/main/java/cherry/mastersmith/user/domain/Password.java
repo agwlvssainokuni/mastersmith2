@@ -18,10 +18,9 @@ package cherry.mastersmith.user.domain;
 import java.util.Objects;
 
 /**
- * 入力されたパスワード（平文）を包む型。文字列化では値を伏せる（{@code ***}）。
+ * 入力されたパスワード（平文）を包む型。
  *
- * <p>メソッドの呼び出しの追跡（TraceAspect）が引数を文字列にするため、パスワードを {@code String} のまま業務処理の引数に
- * 使わない（NFR3.1、NFR3.6）。
+ * <p>パスワードを {@code String} のまま業務処理の引数に使わない（NFR3.1、NFR3.6）。
  *
  * @param value 平文のパスワード
  */
@@ -30,11 +29,5 @@ public record Password(String value) {
     /** 値が null でないことを確かめる。 */
     public Password {
         Objects.requireNonNull(value, "value");
-    }
-
-    /** 値を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "***";
     }
 }

@@ -36,15 +36,7 @@ public record RoleAssignmentsResponse(List<User> users, List<Group> groups) {
      * @param sources 出どころ
      */
     public record User(
-            long userId, String displayName, String email, boolean suspended, List<RoleSourceResponse> sources) {
-
-        /** 氏名とメールアドレスを伏せて文字列にする。 */
-        @Override
-        public String toString() {
-            return "User[userId=" + userId + ", displayName=***, email=***, suspended=" + suspended + ", sources="
-                    + sources.size() + "]";
-        }
-    }
+            long userId, String displayName, String email, boolean suspended, List<RoleSourceResponse> sources) {}
 
     /**
      * グループ1つ分。
@@ -69,11 +61,5 @@ public record RoleAssignmentsResponse(List<User> users, List<Group> groups) {
                 .map(group -> new Group(group.groupId(), group.name()))
                 .toList();
         return new RoleAssignmentsResponse(users, groups);
-    }
-
-    /** 件数だけを出す。 */
-    @Override
-    public String toString() {
-        return "RoleAssignmentsResponse[users=" + users.size() + ", groups=" + groups.size() + "]";
     }
 }

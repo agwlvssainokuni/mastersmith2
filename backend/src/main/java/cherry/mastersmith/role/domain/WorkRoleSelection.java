@@ -85,10 +85,4 @@ public class WorkRoleSelection {
     public Instant getUpdatedAt() {
         return updatedAt;
     }
-
-    /** ID だけを出す。 */
-    @Override
-    public String toString() {
-        return "WorkRoleSelection[userId=" + userId + ", roleId=" + roleId + "]";
-    }
 }

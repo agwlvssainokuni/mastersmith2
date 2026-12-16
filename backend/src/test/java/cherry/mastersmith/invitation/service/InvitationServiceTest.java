@@ -278,7 +278,6 @@ class InvitationServiceTest {
                     .containsExactly(
                             org.assertj.core.groups.Tuple.tuple("", "FAILED", false),
                             org.assertj.core.groups.Tuple.tuple("管理者", "FAILED", true));
-            assertThat(page.toString()).doesNotContain("hanako").doesNotContain("管理者");
         });
         assertThat(service.list("0")).isEqualTo(new ListResult.InvalidPage());
         assertThat(service.list("3"))

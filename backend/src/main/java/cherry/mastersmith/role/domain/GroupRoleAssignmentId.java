@@ -54,9 +54,4 @@ public class GroupRoleAssignmentId implements Serializable {
     public int hashCode() {
         return Objects.hash(roleId, groupId);
     }
-
-    @Override
-    public String toString() {
-        return "GroupRoleAssignmentId[roleId=" + roleId + ", groupId=" + groupId + "]";
-    }
 }

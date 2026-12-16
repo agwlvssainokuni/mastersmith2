@@ -16,17 +16,9 @@
 package cherry.mastersmith.invitation.service;
 
 /**
- * 招待の入力（契約 C5 の InvitationRequest。値は検証の前のまま）。文字列にするとメールアドレスを伏せる（メソッドの呼び出しの追跡が
- * 引数を文字列にするため）。
+ * 招待の入力（契約 C5 の InvitationRequest。値は検証の前のまま）。
  *
  * @param email 招待先のメールアドレス（正規化の前）
  * @param language 招待の言語
  */
-public record InviteCommand(String email, String language) {
-
-    /** メールアドレスを伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "InviteCommand[email=***, language=" + language + "]";
-    }
-}
+public record InviteCommand(String email, String language) {}

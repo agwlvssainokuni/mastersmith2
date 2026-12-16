@@ -114,7 +114,7 @@ public final class FakeBusinessDataPorts {
         public TargetWriteFailure failure = new TargetWriteFailure(
                 TargetWriteStage.COMMIT, new SqlDiagnosis("08006", 0, "java.sql.SQLException"), true);
 
-        /** 処理の答えの種類。 */
+        /** 処理の答えの種類（{@link WriteStep} の型の単純名。3巡目 伏せ字で、上書きを外した文字列化に頼らない形にした）。 */
         public final List<String> answers = new ArrayList<>();
 
         @Override
@@ -125,12 +125,12 @@ public final class FakeBusinessDataPorts {
                 case UNAVAILABLE ->
                     new TargetWriteOutcome.Unavailable<>(new SqlDiagnosis("08001", 0, "java.sql.SQLException"));
                 case FAILED -> {
-                    answers.add(work.apply(session()).toString());
+                    answers.add(work.apply(session()).getClass().getSimpleName());
                     yield new TargetWriteOutcome.Failed<>(failure);
                 }
                 case DONE, INSPECT_FAILS -> {
                     WriteStep<T> step = work.apply(session());
-                    answers.add(step.toString());
+                    answers.add(step.getClass().getSimpleName());
                     yield new TargetWriteOutcome.Done<>(
                             switch (step) {
                                 case WriteStep.Commit<T> commit -> commit.result();

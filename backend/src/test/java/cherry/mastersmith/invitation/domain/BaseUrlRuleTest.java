@@ -18,7 +18,6 @@ package cherry.mastersmith.invitation.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
@@ -73,12 +72,5 @@ class BaseUrlRuleTest {
 
         assertThat(check.usable()).isEmpty();
         assertThat(check.invalid()).isTrue();
-    }
-
-    @Test
-    @DisplayName("the string form of the result hides the value")
-    void toStringHidesValue() {
-        assertThat(BaseUrlRule.evaluate("https://secret-host.example.com").toString())
-                .doesNotContain("secret-host");
     }
 }

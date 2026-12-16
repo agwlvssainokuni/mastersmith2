@@ -49,8 +49,7 @@ import org.hibernate.annotations.Immutable;
  * JSON の {@code detail}（V10 で足した NULL を許す列）を持つ。{@code detail} は Java の文字列の長さ（UTF-16 の単位）で
  * {@value #MAX_DETAIL_LENGTH} までで、超える値はファクトリーで断る（切り詰めない。U3 の BR8.6）。既存の出来事では空のまま。
  *
- * <p>パスワード・トークン・パスワードのハッシュ値・Authorization ヘッダーの項目を持たない（BR2.3、NFR3.1）。文字列化ではメールアドレスを
- * 伏せる（U1 のメソッドの呼び出しの追跡が引数・戻り値を文字列にするため）。
+ * <p>パスワード・トークン・パスワードのハッシュ値・Authorization ヘッダーの項目を持たない（BR2.3、NFR3.1）。
  */
 @Entity
 @Immutable
@@ -565,34 +564,5 @@ public class AuditEvent {
      */
     public Long getWorkRoleId() {
         return workRoleId;
-    }
-
-    /** メールアドレスを伏せて文字列にする（アプリのログにメールアドレスを出さないため）。 */
-    @Override
-    public String toString() {
-        return "AuditEvent[auditEventId=" + auditEventId
-                + ", occurredAt=" + occurredAt
-                + ", eventType=" + eventType
-                + ", result=" + result
-                + ", enteredEmail=" + (enteredEmail == null ? "null" : "***")
-                + ", failureReason=" + failureReason
-                + ", sourceIp=" + sourceIp
-                + ", userAgent=" + userAgent
-                + ", requestPath=" + requestPath
-                + ", traceId=" + traceId
-                + ", actorUserId=" + actorUserId
-                + ", dslHash=" + dslDigest
-                + ", dslSource=" + dslSource
-                + ", rejectionKind=" + rejectionKind
-                + ", targetUserId=" + targetUserId
-                + ", targetInvitationId=" + targetInvitationId
-                + ", targetRoleId=" + targetRoleId
-                + ", targetGroupId=" + targetGroupId
-                + ", targetSchema=" + targetSchema
-                + ", targetTable=" + targetTable
-                + ", workRoleId=" + workRoleId
-                // detail の中身は出さず長さだけにする（TRACE の行が上限まで膨らむのを避ける。計画の D-10）。
-                + ", detailLength=" + (detail == null ? "null" : String.valueOf(detail.length()))
-                + "]";
     }
 }

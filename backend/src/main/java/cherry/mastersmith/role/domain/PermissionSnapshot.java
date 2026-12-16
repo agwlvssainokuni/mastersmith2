@@ -30,9 +30,6 @@ import java.util.Optional;
  * <p>作業ロールの明示の設定を対象の名前の組をキーにした対応表で持ち、継承の関数（{@link PermissionInheritance}）で実効の値を求める。
  * 作業ロールが無い・適用済みの DSL が無い・対象が今の DSL に無いときは NONE・不可を返す（BR5.3。DSL に無い対象の設定は使わない）。
  * ほかのロールの設定を合算せず、管理者の印も使わない（BR5.5）。要求をまたいで持ち越さない（BR5.4）。
- *
- * <p>文字列にしたときは作業ロールの ID と設定の行の数だけを出す（メソッドの呼び出しの追跡の対象の {@code role.service} の戻り値に
- * なるため。計画の D-5）。
  */
 public final class PermissionSnapshot {
 
@@ -233,12 +230,5 @@ public final class PermissionSnapshot {
      */
     public int settingCount() {
         return settings.size();
-    }
-
-    /** 作業ロールの ID と設定の行の数だけを出す（名前・対象の名前を出さない）。 */
-    @Override
-    public String toString() {
-        return "PermissionSnapshot[workRoleId=" + (workRole == null ? null : workRole.roleId()) + ", dsl="
-                + (dsl != null) + ", rows=" + settings.size() + "]";
     }
 }

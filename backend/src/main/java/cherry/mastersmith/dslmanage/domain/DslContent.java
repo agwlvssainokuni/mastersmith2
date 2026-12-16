@@ -21,7 +21,7 @@ import java.util.Objects;
 /**
  * 保存した DSL の本文と、その参照の組（プレビュー・適用の履歴の1件）。本文は受け取ったバイト列のまま（ADR-003）。
  *
- * <p>文字列化では本文を出さない（ログに本文を出さない。NFR1.17）。本文は写して持ち、写して返す。
+ * <p>本文は写して持ち、写して返す。
  *
  * @param <R> 参照の型（{@link DslPreviewRef} または {@link DslAppliedRef}）
  * @param ref 参照
@@ -53,11 +53,5 @@ public record DslContent<R>(R ref, byte[] yamlBytes) {
     @Override
     public int hashCode() {
         return 31 * ref.hashCode() + Arrays.hashCode(yamlBytes);
-    }
-
-    /** 本文を出さない文字列。 */
-    @Override
-    public String toString() {
-        return "DslContent[ref=" + ref + ", bytes=" + yamlBytes.length + "]";
     }
 }

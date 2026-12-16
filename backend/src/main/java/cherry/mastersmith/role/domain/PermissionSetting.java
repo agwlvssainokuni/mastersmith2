@@ -146,10 +146,4 @@ public class PermissionSetting {
     public Instant getUpdatedAt() {
         return updatedAt;
     }
-
-    /** ID と階層だけを出す（計画の 7.2）。 */
-    @Override
-    public String toString() {
-        return "PermissionSetting[roleId=" + roleId + ", level=" + target().level() + "]";
-    }
 }

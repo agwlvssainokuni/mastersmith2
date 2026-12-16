@@ -33,11 +33,4 @@ public record WorkRoleView(List<WorkRoleRef> roles, Optional<WorkRoleRef> curren
         roles = List.copyOf(roles);
         Objects.requireNonNull(current, "current");
     }
-
-    /** 件数と作業ロールの ID だけを出す。 */
-    @Override
-    public String toString() {
-        return "WorkRoleView[roles=" + roles.size() + ", current="
-                + current.map(WorkRoleRef::roleId).orElse(null) + "]";
-    }
 }

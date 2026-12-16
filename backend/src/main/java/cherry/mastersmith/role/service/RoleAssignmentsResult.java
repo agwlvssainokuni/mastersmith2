@@ -37,21 +37,15 @@ public sealed interface RoleAssignmentsResult permits RoleAssignmentsResult.Foun
             users = List.copyOf(users);
             groups = List.copyOf(groups);
         }
-
-        /** 件数だけを出す（氏名・メールアドレス・グループの名前を出さない）。 */
-        @Override
-        public String toString() {
-            return "Found[users=" + users.size() + ", groups=" + groups.size() + "]";
-        }
     }
 
     /** ロールがいない（404 {@code ROLE_NOT_FOUND}。監査なし）。 */
     record RoleNotFound() implements RoleAssignmentsResult {}
 
     /**
-     * 割り当ての一覧の利用者の1行（BR12.1。氏名・メールアドレスは伏せ字の型のまま持ち、文字列にするのは応答の DTO の組み立ての時だけ）。
+     * 割り当ての一覧の利用者の1行（BR12.1。氏名・メールアドレスを取り出すのは応答の DTO の組み立ての時だけ）。
      *
-     * @param user 利用者の要約（文字列にするとメールアドレスと氏名を伏せる型）
+     * @param user 利用者の要約
      * @param sources 出どころ（直接を先に、グループはグループの ID の順）
      */
     record AssignedUser(UserAdminSummary user, List<RoleSource> sources) {
@@ -60,12 +54,6 @@ public sealed interface RoleAssignmentsResult permits RoleAssignmentsResult.Foun
         public AssignedUser {
             Objects.requireNonNull(user, "user");
             sources = List.copyOf(sources);
-        }
-
-        /** 利用者 ID と出どころの数だけを出す。 */
-        @Override
-        public String toString() {
-            return "AssignedUser[userId=" + user.userId() + ", sources=" + sources.size() + "]";
         }
     }
 }

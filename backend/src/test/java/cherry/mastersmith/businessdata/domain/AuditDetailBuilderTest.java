@@ -40,7 +40,6 @@ class AuditDetailBuilderTest {
         assertThat(detail.json()).isEqualTo("{\"key\":{\"a\":\"1\",\"b\":\"x\\\"y\\\\z\\n\"},\"keyTruncated\":false}");
         assertThat(detail.keyColumnCount()).isEqualTo(2);
         assertThat(detail.keyTruncated()).isFalse();
-        assertThat(detail.toString()).doesNotContain("x\"y");
     }
 
     @Test

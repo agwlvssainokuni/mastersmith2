@@ -65,12 +65,6 @@ public final class TransferPlanner {
             Objects.requireNonNull(nameKey, "nameKey");
             settings = Map.copyOf(settings);
         }
-
-        /** ID と設定の数だけを出す。 */
-        @Override
-        public String toString() {
-            return "CurrentRole[roleId=" + roleId + ", settings=" + settings.size() + "]";
-        }
     }
 
     /**

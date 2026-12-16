@@ -17,7 +17,7 @@ package cherry.mastersmith.invitation.web;
 
 /**
  * 登録の完了の要求（{@code POST /api/registration/complete}、契約 C6 の CompleteRequest）。項目はすべて文字列で受け、トークンは本文だけで
- * 受け取る（BR3.5）。文字列にするとトークン・氏名・パスワードを伏せる。
+ * 受け取る（BR3.5）。
  *
  * @param token 招待のトークン
  * @param displayName 氏名
@@ -34,12 +34,4 @@ public record CompleteRequest(
         String passwordConfirmation,
         String language,
         String theme,
-        String fontSize) {
-
-    /** トークン・氏名・パスワードを伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "CompleteRequest[token=***, displayName=***, password=***, passwordConfirmation=***, language="
-                + language + ", theme=" + theme + ", fontSize=" + fontSize + "]";
-    }
-}
+        String fontSize) {}

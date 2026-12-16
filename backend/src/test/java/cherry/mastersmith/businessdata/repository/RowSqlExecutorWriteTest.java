@@ -166,7 +166,6 @@ class RowSqlExecutorWriteTest {
                 .prepareStatement("INSERT INTO \"sample\".\"item\" (\"code\") VALUES (?)", new String[] {"id"});
         verify(statement).setQueryTimeout(5);
         verify(statement).setString(1, "A");
-        assertThat(result.toString()).doesNotContain("101");
     }
 
     @Test

@@ -23,8 +23,6 @@ import java.util.Objects;
 /**
  * 書き出す1つのロールの名前と設定（BR9.14）。
  *
- * <p>{@link #toString()} は設定の数だけを出し、名前と値を出さない（NFR1.9）。
- *
  * @param name ロールの名前
  * @param settings 対象ごとの値（設定のある対象だけ。どの順でもよい）
  */
@@ -34,11 +32,5 @@ public record TransferRoleSettings(String name, Map<PermissionTarget, Permission
     public TransferRoleSettings {
         Objects.requireNonNull(name, "name");
         settings = Map.copyOf(settings);
-    }
-
-    /** 設定の数だけを出す。 */
-    @Override
-    public String toString() {
-        return "TransferRoleSettings[settings=" + settings.size() + "]";
     }
 }

@@ -372,7 +372,6 @@ class ColumnValueCodecTest {
 
         assertThat(date).as("日時・時刻の読めない値は、そのセルだけ DB の文字のまま").isEqualTo(new CellValue.Raw("0000-00-00"));
         assertThat(decimal).isEqualTo(new CellValue.Unreadable("java.lang.NumberFormatException"));
-        assertThat(date.toString()).doesNotContain("0000");
         assertThat(codec.read(access(ValueType.DECIMAL, "numeric"), "9".repeat(1000)))
                 .isPresent();
         verify(resultSet).getObject(any(Integer.class), eq(LocalDate.class));

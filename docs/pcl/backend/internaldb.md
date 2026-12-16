@@ -14,15 +14,13 @@
 | `internaldb/platform/StartupFailureReporterTest.java` | [Unit]（実際の Flyway と H2 のメモリを使う列を含む） |
 | `internaldb/platform/InternalDbPoolCustomizerTest.java` | [Unit] |
 | `internaldb/platform/InternalDbH2PreviousVersionIT.java` | [IT] |
-| `internaldb/platform/InternalDbStartupFailureIT.java` | [IT] |
-| `internaldb/platform/InternalDbSecretLeakIT.java` | [IT] |
+| `internaldb/platform/InternalDbStartupFailureIT.java` | [IT]（3巡目 伏せ字で、もとの `InternalDbSecretLeakIT` の2つのテストを同じ名前で戻した） |
 | `internaldb/migration/H2MigrationFilesUnchangedTest.java` | [Unit] |
 | `internaldb/migration/MigrationSetsConsistencyTest.java` | [Unit] |
-| `internaldb/postgres/InternalDbPostgresMigrationIT.java` | [Pg-IT] |
+| `internaldb/postgres/InternalDbPostgresMigrationIT.java` | [Pg-IT]（3巡目 伏せ字で、もとの `PgSecretLeakIT#startupOutputHasNoConnectionOrCredential` の確かめを `#initialAdministratorIsCreatedOnce` に足した） |
 | `internaldb/postgres/InternalDbPostgresMigrationFailureIT.java` | [Pg-IT] |
 | `internaldb/postgres/InternalDbPostgresStartupFailureIT.java` | [Pg-IT] |
 | `internaldb/postgres/InternalDbPostgresHealthIT.java` | [Pg-IT] |
-| `internaldb/postgres/PgSecretLeakIT.java` | [Pg-IT] |
 | `internaldb/postgres/PgRowLockWaitIT.java` | [Pg-IT] |
 | `internaldb/postgres/PgWriteWaitIT.java` | [Pg-IT] |
 | `internaldb/postgres/PgSkipLockedLoginIT.java` | [Pg-IT] |
@@ -47,7 +45,7 @@
 4. （2巡目 段3で `docs/pcl/backend/common.md` の「ContainerRuntimeRequirement」へ移した: InternalDbPostgresRuntimeCheck（PostgreSQL のテストのコンテナの実行環境の確かめ））
 5. StartupFailureReporter・InternalDbStartupException（起動の失敗の分類と記録）（19 列）
 6. InternalDbPoolCustomizer・InternalDbPlatformConfiguration（接続プールへの設定）（14 列）
-7. アプリの起動の失敗（内部DB の判断・接続・移行の失敗と秘密の伏せ）（8 列）
+7. アプリの起動の失敗（内部DB の判断・接続・移行の失敗と秘密の伏せ）（7 列）
 8. アプリの起動の成功と移行の結果（H2 の前の版・PostgreSQL の新しい DB）（10 列）
 9. 移行のファイル（H2 用の不変と、H2 用・PostgreSQL 用の突き合わせ）（27 列）
 10. （2巡目 段1で消した: PostgreSQL のテストの共有の部品（PgSharedAppSmokeIT）。列は「アプリの要求の待ちと行き詰まり」の変換メモを参照）
@@ -60,7 +58,7 @@
 17. 時刻の往復と期限の境（PostgreSQL の上の時刻）（9 列）
 18. 構造の決まり（内部DB の起動の部品と PostgreSQL のテスト）（10 列）
 
-（合計 16 表・192 列。段3で9列を消した。2巡目 段1で4列を消し、表を1つ消した。206 列から 202 列。2巡目 段3で、表「InternalDbPostgresRuntimeCheck」（9 列）を common.md へ移し、構造の決まりの表から1列を消した）
+（合計 16 表・191 列。段3で9列を消した。2巡目 段1で4列を消し、表を1つ消した。206 列から 202 列。2巡目 段3で、表「InternalDbPostgresRuntimeCheck」（9 列）を common.md へ移し、構造の決まりの表から1列を消した。3巡目 伏せ字で、表「アプリの起動の失敗」から3列を外し、2列を足した。192 列から 191 列）
 
 ## 重複候補の要約
 
@@ -88,6 +86,10 @@
 - 部品の写し: `InternalDbPostgresRuntimeCheck` と対象DB の `ContainerRuntimeCheck` は、判定を段2で `common/testsupport/ContainerRuntimeRequirement` に寄せ済みで、文とロガーだけが違う薄い拡張のため残した。2巡目 段3で、2つの単体テストを包む型を引数にした `common/testsupport/ContainerRuntimeRequirementTest` にまとめた（拡張のクラスは残す。表は common.md へ移した）。
 - 補助の写しを寄せた: `InternalDbStartupFailureIT` と `InternalDbPostgresMigrationFailureIT` の同じ `startupErrors` を `testsupport/InternalDbStartupProbe#startupErrors` に、`PgBinaryRoundTripIT` の `sha256` を `testsupport/PortableFixture#sha256`（同じ写しを公開にした）に寄せた。`PgBinaryRoundTripIT` と `DslAdminApiIT` の同じ `padded` は、PostgreSQL のテストが使ってよい補助の一覧（`PgTestBoundaryArchitectureTest`）に dslmanage の補助が無く、構造の検査に手を付けないため、残した（まとめない）。
 - そのほかの候補の理由は、各表の変換メモに書いた。
+
+3巡目 伏せ字の扱い（機能ごとの `*SecretLeakIT` を `ApplicationSecretLeakIT` にまとめて消した。内部DB の2つのクラスは、`ApplicationSecretLeakIT` が通さない起動の失敗と PostgreSQL の起動を見ていたため、確かめをもとの機能の結合テストへ移した）:
+- 移した: `InternalDbSecretLeakIT` の2つのテスト（`#unsupportedUrlLeaksNothingUnderTrace`・`#closedPortLeaksNothingUnderTrace`）を、同じ名前で `InternalDbStartupFailureIT` へ戻した（2巡目 段1の前の置き場）。表「アプリの起動の失敗」の C04・C05 を外し、C11・C12 を足した（確かめは変えていない）。上の 7 は、2つのクラスが1つになったため、まとめる候補ではなくなった。
+- 移した: `PgSecretLeakIT#startupOutputHasNoConnectionOrCredential` の確かめを、同じ場面（専用の空のデータベースに初期管理者を設定して起動する）の `InternalDbPostgresMigrationIT#initialAdministratorIsCreatedOnce` に足した（起動を増やさない）。表「アプリの起動の失敗」の C10 を外し、表「アプリの起動の成功と移行の結果」の C08 に OU を足した。
 
 要確認は、`StartupFailureReporterTest#findsSqlStateInsideAChain`（優先の判断を1つの連なりで確かめていない）、`InternalDbKindTest#flywayCustomizerDoesNothingWithoutAKind`（2つの入力を最後にまとめて確かめる）、`PgUserSearchIT`（H2 の側の同じ見本の表との重なり、400 の code を見ていない）などです。
 
@@ -296,7 +298,7 @@
 - 重複候補: C01・C02（08001・08006）、C03・C04（28P01・28000）は、それぞれ接続の失敗の SQLState の別の値で、分類の表を1行ずつ確かめるもの。分類の表の各行を固める意図なら残す。消すなら 08 系と 28 系から1つずつ残す形（まとめる候補）。 残した（まとめない）: 値を減らす形で、段4のまとめ方（形をまとめる）に当たらない。分類の表の各行を固める意図を保つ。
 - 消した: C08（XX000。残す側は C07 の 42P07）。どちらも接続の失敗の接頭辞に当たらず、移行・待ち・検証の印も無い同じ最後の枝で UNKNOWN になる。
 - 重複候補: C11（包みの奥の 55P03）と C06（単独の 55P03）は分類が同じ。C11 は「接続の失敗を待ちの上限切れより優先する」意図の名前だが、1つの連なりに両方の SQLState を入れていないため、優先の判断そのものは確かめていない。[要確認: 優先の確かめを1つの連なりで行うか]
-- C17・C19 のログの秘密の確かめは、ほかの表（InternalDbStartupFailureIT・InternalDbSecretLeakIT）の起動の経路の確かめと重なる。こちらは単体で、出力の形（キーの並び）を見る。
+- C17・C19 のログの秘密の確かめは、ほかの表（InternalDbStartupFailureIT・InternalDbSecretLeakIT。3巡目 伏せ字で後者を消し、確かめは前者へ移した）の起動の経路の確かめと重なる。こちらは単体で、出力の形（キーの並び）を見る。
 
 ### InternalDbPoolCustomizer・InternalDbPlatformConfiguration（接続プールへの設定）
 
@@ -364,72 +366,69 @@
 ### アプリの起動の失敗（内部DB の判断・接続・移行の失敗と秘密の伏せ）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[内部DB の URL]** |   |   |   |   |   |   |   |   |
-| IN | IN-1.2 | └ 対応しない種類（MySQL）。URL の中にも資格情報を入れる |   | ◯ |   |   |   |   |   |   |
-| IN | IN-1.3 | └ 空 | ◯ |   |   |   |   |   |   |   |
-| IN | IN-1.4 | └ PostgreSQL の閉じたポート |   |   | ◯ |   |   |   |   |   |
-| IN | IN-1.5 | └ 実際の PostgreSQL（コンテナ）の専用の DB |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[資格情報]** |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 作った利用者名・パスワードを設定で渡す |   | ◯ | ◯ |   |   |   |   |   |
-| IN | IN-2.2 | └ 誤ったパスワード |   |   |   | ◯ |   |   |   |   |
-| IN | IN-2.3 | └ 正しい資格情報 |   |   |   |   | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-3 | **[DB の前の状態]** |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ V2 まで当て、V3 が作る表を先に作っておく |   |   |   |   | ◯ |   |   |   |
-| IN | IN-3.2 | └ V13 まで当て、ほかの接続が V14 で変える表を排他で握る |   |   |   |   |   | ◯ |   |   |
-| IN | IN-3.3 | └ V13 まで当て、ほかの接続が移行の履歴の表を排他で握る |   |   |   |   |   |   | ◯ |   |
-| IN | IN-3.4 | └ 空 |   |   |   |   |   |   |   | ◯ |
-| IN | IN-4 | **[ログのレベル]** |   |   |   |   |   |   |   |   |
-| IN | IN-4.1 | └ 既定 | ◯ |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-4.2 | └ アプリのロガーの TRACE を有効にする |   | ◯ | ◯ |   |   |   |   |   |
-| IN | IN-5 | **[操作]** |   |   |   |   |   |   |   |   |
-| IN | IN-5.1 | └ 起動だけ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |
-| IN | IN-5.2 | └ 起動して初期管理者でログインする |   |   |   |   |   |   |   | ◯ |
-| OU | OU-1 | **[起動]** |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 起動が止まり、例外の連なりに InternalDbStartupException がある | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |
-| OU | OU-1.2 | └ 起動し、ログインが 200 |   |   |   |   |   |   |   | ◯ |
-| OU | OU-2 | **[分類（failureKind）]** |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ UNSUPPORTED_KIND |   | ◯ |   |   |   |   |   |   |
-| OU | OU-2.2 | └ EMPTY_URL | ◯ |   |   |   |   |   |   |   |
-| OU | OU-2.3 | └ CONNECTION_FAILED |   |   | ◯ | ◯ |   |   |   |   |
-| OU | OU-2.4 | └ MIGRATION_FAILED |   |   |   |   | ◯ | ◯ | ◯ |   |
-| OU | OU-3 | **[起動の失敗の ERROR]** |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ ちょうど1件 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |
-| OU | OU-3.2 | └ settingName が `spring.datasource.url` | ◯ | ◯ |   |   |   |   |   |   |
-| OU | OU-3.3 | └ supportedKinds が H2・POSTGRESQL |   | ◯ |   |   |   |   |   |   |
-| OU | OU-3.4 | └ sqlState が 08001 |   |   | ◯ |   |   |   |   |   |
-| OU | OU-3.5 | └ sqlState が 28P01 |   |   |   | ◯ |   |   |   |   |
-| OU | OU-3.6 | └ sqlState が 42P07、migrationVersion が 3 |   |   |   |   | ◯ |   |   |   |
-| OU | OU-3.7 | └ sqlState が 55P03、migrationVersion が 14 |   |   |   |   |   | ◯ |   |   |
-| OU | OU-3.8 | └ sqlState が 55P03、migrationVersion を持たない |   |   |   |   |   |   | ◯ |   |
-| OU | OU-3.9 | └ exceptionTypes に PostgreSQL のドライバーの例外の型 |   |   | ◯ | ◯ |   |   |   |   |
-| OU | OU-3.10 | └ settingName・supportedKinds・migrationVersion を持たない |   |   | ◯ |   |   |   |   |   |
-| OU | OU-4 | **[秘密が出ない]** |   |   |   |   |   |   |   |   |
-| OU | OU-4.1 | └ 接続先（ホスト・ポート）・DB 名・利用者名・パスワードが、すべてのロガーの出力に無い |   | ◯ | ◯ | ◯ |   |   |   |   |
-| OU | OU-4.2 | └ 同じ値が例外の連なりの文に無い |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |
-| OU | OU-4.3 | └ 利用者名・パスワードが出力に無く、URL・DB 名は Flyway の起動の INFO の1行を除いて出力に無い |   |   |   |   | ◯ | ◯ | ◯ |   |
-| OU | OU-4.4 | └ DB の利用者名・パスワード・初期管理者のメールアドレスとパスワードが出力に無い（資格情報の無い URL は観測だけ） |   |   |   |   |   |   |   | ◯ |
-| OU | OU-4.5 | └ TRACE の出力が空でない（確かめが空回りしない） |   | ◯ |   |   |   |   |   |   |
-| OU | OU-5 | **[待ち]** |   |   |   |   |   |   |   |   |
-| OU | OU-5.1 | └ 接続ごとの lock_timeout（2 秒）で、1.9〜3.9 秒の間に失敗する（ログの時刻で測る） |   |   |   |   |   | ◯ | ◯ |   |
-| OU | OU-6 | **[後の起動]** |   |   |   |   |   |   |   |   |
-| OU | OU-6.1 | └ 握りを解くと、次の起動で V14 まで当たる |   |   |   |   |   | ◯ |   |   |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C06 | C07 | C08 | C09 | C11 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[内部DB の URL]** |   |   |   |   |   |   |   |
+| IN | IN-1.2 | └ 対応しない種類（MySQL）。URL の中にも資格情報を入れる |   |   |   |   |   | ◯ |   |
+| IN | IN-1.3 | └ 空 | ◯ |   |   |   |   |   |   |
+| IN | IN-1.4 | └ PostgreSQL の閉じたポート |   |   |   |   |   |   | ◯ |
+| IN | IN-1.5 | └ 実際の PostgreSQL（コンテナ）の専用の DB |   | ◯ | ◯ | ◯ | ◯ |   |   |
+| IN | IN-2 | **[資格情報]** |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 作った利用者名・パスワードを設定で渡す |   |   |   |   |   | ◯ | ◯ |
+| IN | IN-2.2 | └ 誤ったパスワード |   | ◯ |   |   |   |   |   |
+| IN | IN-2.3 | └ 正しい資格情報 |   |   | ◯ | ◯ | ◯ |   |   |
+| IN | IN-3 | **[DB の前の状態]** |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ V2 まで当て、V3 が作る表を先に作っておく |   |   | ◯ |   |   |   |   |
+| IN | IN-3.2 | └ V13 まで当て、ほかの接続が V14 で変える表を排他で握る |   |   |   | ◯ |   |   |   |
+| IN | IN-3.3 | └ V13 まで当て、ほかの接続が移行の履歴の表を排他で握る |   |   |   |   | ◯ |   |   |
+| IN | IN-4 | **[ログのレベル]** |   |   |   |   |   |   |   |
+| IN | IN-4.1 | └ 既定 | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |
+| IN | IN-4.2 | └ アプリのロガーの TRACE を有効にする |   |   |   |   |   | ◯ | ◯ |
+| IN | IN-5 | **[操作]** |   |   |   |   |   |   |   |
+| IN | IN-5.1 | └ 起動だけ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[起動]** |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 起動が止まり、例外の連なりに InternalDbStartupException がある | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-2 | **[分類（failureKind）]** |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ UNSUPPORTED_KIND |   |   |   |   |   | ◯ |   |
+| OU | OU-2.2 | └ EMPTY_URL | ◯ |   |   |   |   |   |   |
+| OU | OU-2.3 | └ CONNECTION_FAILED |   | ◯ |   |   |   |   | ◯ |
+| OU | OU-2.4 | └ MIGRATION_FAILED |   |   | ◯ | ◯ | ◯ |   |   |
+| OU | OU-3 | **[起動の失敗の ERROR]** |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ ちょうど1件 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-3.2 | └ settingName が `spring.datasource.url` | ◯ |   |   |   |   | ◯ |   |
+| OU | OU-3.3 | └ supportedKinds が H2・POSTGRESQL |   |   |   |   |   | ◯ |   |
+| OU | OU-3.4 | └ sqlState が 08001 |   |   |   |   |   |   | ◯ |
+| OU | OU-3.5 | └ sqlState が 28P01 |   | ◯ |   |   |   |   |   |
+| OU | OU-3.6 | └ sqlState が 42P07、migrationVersion が 3 |   |   | ◯ |   |   |   |   |
+| OU | OU-3.7 | └ sqlState が 55P03、migrationVersion が 14 |   |   |   | ◯ |   |   |   |
+| OU | OU-3.8 | └ sqlState が 55P03、migrationVersion を持たない |   |   |   |   | ◯ |   |   |
+| OU | OU-3.9 | └ exceptionTypes に PostgreSQL のドライバーの例外の型 |   | ◯ |   |   |   |   | ◯ |
+| OU | OU-3.10 | └ settingName・supportedKinds・migrationVersion を持たない |   |   |   |   |   |   | ◯ |
+| OU | OU-4 | **[秘密が出ない]** |   |   |   |   |   |   |   |
+| OU | OU-4.1 | └ 接続先（ホスト・ポート）・DB 名・利用者名・パスワードが、すべてのロガーの出力に無い |   | ◯ |   |   |   | ◯ | ◯ |
+| OU | OU-4.2 | └ 同じ値が例外の連なりの文に無い |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-4.3 | └ 利用者名・パスワードが出力に無く、URL・DB 名は Flyway の起動の INFO の1行を除いて出力に無い |   |   | ◯ | ◯ | ◯ |   |   |
+| OU | OU-4.5 | └ TRACE の出力が空でない（確かめが空回りしない） |   |   |   |   |   | ◯ |   |
+| OU | OU-5 | **[待ち]** |   |   |   |   |   |   |   |
+| OU | OU-5.1 | └ 接続ごとの lock_timeout（2 秒）で、1.9〜3.9 秒の間に失敗する（ログの時刻で測る） |   |   |   | ◯ | ◯ |   |   |
+| OU | OU-6 | **[後の起動]** |   |   |   |   |   |   |   |
+| OU | OU-6.1 | └ 握りを解くと、次の起動で V14 まで当たる |   |   |   | ◯ |   |   |   |
 
 #### 2. 列とテストの対応表
 - C02: `InternalDbStartupFailureIT#emptyUrlStops` [IT]
-- C04: `InternalDbSecretLeakIT#unsupportedUrlLeaksNothingUnderTrace` [IT]（2巡目 段1で、C01 の分類と ERROR の確かめを足した）
-- C05: `InternalDbSecretLeakIT#closedPortLeaksNothingUnderTrace` [IT]（2巡目 段1で、C03 の分類と ERROR の確かめを足した）
 - C06: `InternalDbPostgresStartupFailureIT#wrongPasswordStopsTheStart` [Pg-IT]
 - C07: `InternalDbPostgresMigrationFailureIT#existingTableStopsTheMigration` [Pg-IT]
 - C08: `InternalDbPostgresMigrationFailureIT#lockedTargetTableFailsTheMigrationStatement` [Pg-IT] — 失敗の後に握りを解いて起動し直す一連の流れのため1列にした
 - C09: `InternalDbPostgresMigrationFailureIT#lockedHistoryTableFailsWithoutAVersion` [Pg-IT]
-- C10: `PgSecretLeakIT#startupOutputHasNoConnectionOrCredential` [Pg-IT]
+- C11: `InternalDbStartupFailureIT#unsupportedUrlLeaksNothingUnderTrace` [IT]（3巡目 伏せ字で足した。もとの C04 `InternalDbSecretLeakIT#unsupportedUrlLeaksNothingUnderTrace` を移した。もとの C04 は2巡目 段1で C01 の分類と ERROR の確かめを足したもの）
+- C12: `InternalDbStartupFailureIT#closedPortLeaksNothingUnderTrace` [IT]（3巡目 伏せ字で足した。もとの C05 `InternalDbSecretLeakIT#closedPortLeaksNothingUnderTrace` を移した。もとの C05 は2巡目 段1で C03 の分類と ERROR の確かめを足したもの）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - まとめた（2巡目 段1）: C01（`InternalDbStartupFailureIT#unsupportedKindStops`）は C04 に、C03（`#closedPortStops`）は C05 に含めた。どちらの組も同じ入力（C04 は URL の中にも資格情報を入れる点だけが違い、分類は同じ枝）で起動を試み、TRACE の出力は既定の出力を含むため、秘密が出ないことの確かめは C04・C05 の方が広い。C01・C03 にだけあった確かめ（分類・ERROR がちょうど1件・その項目）を C04・C05 に足し、C01・C03 を消した。段4の残した理由（1クラスにしても起動は減らない）は、1つのテストにまとめれば当たらない。起動の試みが4回から2回になる。
-- 重複候補: C05（H2 の起動の経路から閉じたポート。2巡目 段1の前は C03）と C06（実際の PostgreSQL に誤ったパスワード）は、どちらも CONNECTION_FAILED と PostgreSQL のドライバーの例外の型を見る。SQLState（08001 と 28P01）と、実際の DB の認証の失敗を通る点が違うため、重複ではない。
-- 重複候補: 内部DB の機能に SecretLeakIT が2つある（`InternalDbSecretLeakIT`（H2 の経路、起動の失敗）と `PgSecretLeakIT`（PostgreSQL の経路、起動とログインの成功））。入力の経路が違うため重ならないが、機能ごとに1つの決まりの読み方として、1つのクラスにまとめる候補。 残した（まとめない）: `PgSecretLeakIT` は内部DB を PostgreSQL にした結合テストで、`@InternalDbPostgresIT` の専用のタスク（`internalDbPostgresTest`）だけで流す。`InternalDbSecretLeakIT` は通常の結合テストで流すため、1クラスにすると流す場面が崩れる。
+- 移した（3巡目 伏せ字）: C04・C05 は `InternalDbStartupFailureIT#unsupportedUrlLeaksNothingUnderTrace`・`#closedPortLeaksNothingUnderTrace`（C11・C12）へ移した。`InternalDbSecretLeakIT` を消したため。テストの名前・入力・確かめは変えていない（起動の引数で `cherry.mastersmith` を TRACE にするのももとのまま）。上の「まとめた（2巡目 段1）」の C04・C05 は、今は C11・C12。
+- 移した（3巡目 伏せ字）: C10（`PgSecretLeakIT#startupOutputHasNoConnectionOrCredential`）は `InternalDbPostgresMigrationIT#initialAdministratorIsCreatedOnce`（表「アプリの起動の成功と移行の結果」の C08）へ移した。`PgSecretLeakIT` を消したため。もとは `PgApp.start()` で起動したアプリで初期管理者がログインし、その出力を見ていた。C08 は専用の空のデータベースに2回起動し、1回目の起動で初期管理者がログインして、2回の起動とログインの出力を見る。確かめ（出力が空でなく、DB の利用者名・パスワード・初期管理者のメールアドレスとパスワードが無い、資格情報の無い URL は観測だけ）は変えていない（IN-3.4・IN-5.2 と OU-1.2・OU-4.4 を外した）。
+- 重複候補: C12（H2 の起動の経路から閉じたポート。3巡目 伏せ字の前は C05、2巡目 段1の前は C03）と C06（実際の PostgreSQL に誤ったパスワード）は、どちらも CONNECTION_FAILED と PostgreSQL のドライバーの例外の型を見る。SQLState（08001 と 28P01）と、実際の DB の認証の失敗を通る点が違うため、重複ではない。
+- 重複候補（3巡目 伏せ字で解消）: 内部DB の機能に SecretLeakIT が2つある（`InternalDbSecretLeakIT`（H2 の経路、起動の失敗）と `PgSecretLeakIT`（PostgreSQL の経路、起動とログインの成功））。入力の経路が違うため重ならないが、機能ごとに1つの決まりの読み方として、1つのクラスにまとめる候補。 残した（まとめない）: `PgSecretLeakIT` は内部DB を PostgreSQL にした結合テストで、`@InternalDbPostgresIT` の専用のタスク（`internalDbPostgresTest`）だけで流す。`InternalDbSecretLeakIT` は通常の結合テストで流すため、1クラスにすると流す場面が崩れる。3巡目 伏せ字で両方のクラスを消し、確かめはそれぞれ同じ流す場面のクラス（`InternalDbStartupFailureIT` と `@InternalDbPostgresIT` の `InternalDbPostgresMigrationIT`）へ移した。
 - 起動の失敗の分類と記録の形は、表「StartupFailureReporter」と表「InternalDbPoolCustomizer」の単体テストとも重なる。こちらは起動の経路全体（Spring・Hikari・Flyway）の出力を見るため価値がある。
 - C08・C09 の待ちの時間の上限（3.9 秒）は、表「アプリの要求の待ちと行き詰まり」の待ちの上限の確かめと同じ lock_timeout の設定に頼る。
 
@@ -453,6 +452,7 @@
 | IN | IN-2.7 | └ 前の版の利用者でログインする | ◯ |   |   |   |   |   |   |   |   |   |
 | IN | IN-2.8 | └ ヘルスチェックを呼ぶ |   |   |   |   |   |   |   |   | ◯ | ◯ |
 | IN | IN-2.9 | └ コンテナを一時停止し、再開する |   |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-2.10 | └ 1回目の起動で初期管理者でログインする |   |   |   |   |   |   |   | ◯ |   |   |
 | OU | OU-1 | **[移行]** |   |   |   |   |   |   |   |   |   |   |
 | OU | OU-1.1 | └ 成功した版が 14 件のまま（検証が通り、何も足さない） | ◯ |   |   |   |   |   |   |   |   |   |
 | OU | OU-1.2 | └ V1〜V14 が順に成功として記録される |   | ◯ |   |   |   |   |   |   |   |   |
@@ -471,6 +471,8 @@
 | OU | OU-3.1 | └ 前の版の利用者でログインが 200 | ◯ |   |   |   |   |   |   |   |   |   |
 | OU | OU-3.2 | └ 初期管理者が1人だけで管理の印を持ち、2回目の起動で増えない |   |   |   |   |   |   |   | ◯ |   |   |
 | OU | OU-3.3 | └ 初期管理者のパスワードが出力に無い |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-3.4 | └ 初期管理者の最初のログインが 200 |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-3.5 | └ 2回の起動とログインの出力が空でなく、DB の利用者名・パスワード・初期管理者のメールアドレスとパスワードが無い（資格情報の無い接続先の URL は観測だけ） |   |   |   |   |   |   |   | ◯ |   |   |
 | OU | OU-4 | **[ヘルスチェック]** |   |   |   |   |   |   |   |   |   |   |
 | OU | OU-4.1 | └ UP（200） |   |   |   |   |   |   |   |   | ◯ | ◯ |
 | OU | OU-4.2 | └ 一時停止の間は DOWN（503）になり、再開すると UP に戻る |   |   |   |   |   |   |   |   | ◯ |   |
@@ -484,7 +486,7 @@
 - C05: `InternalDbPostgresMigrationIT#binaryColumnsAreBytea` [Pg-IT]
 - C06: `InternalDbPostgresMigrationIT#lockTimeoutIsTwoSeconds` [Pg-IT]
 - C07: `InternalDbPostgresMigrationIT#poolMetricsAreExposed` [Pg-IT]
-- C08: `InternalDbPostgresMigrationIT#initialAdministratorIsCreatedOnce` [Pg-IT] — 2回の起動を続けて行う一連の流れのため1列にした
+- C08: `InternalDbPostgresMigrationIT#initialAdministratorIsCreatedOnce` [Pg-IT] — 2回の起動を続けて行う一連の流れのため1列にした（3巡目 伏せ字で、もとの `PgSecretLeakIT#startupOutputHasNoConnectionOrCredential` の確かめを足し、`@DisplayName` を「the initial administrator is created once, a second startup on the same database adds none, and the startups and the first login print no database user, password or initial admin credential」に変えた）
 - C09: `InternalDbPostgresHealthIT#healthFollowsTheDatabase` [Pg-IT] — UP・DOWN・UP の一連の流れのため1列にした
 - C10: `InternalDbPostgresMigrationIT#startsHealthyAndLogsTheMigrationOnce` [Pg-IT]（時間の基準を測る。合否は UP と移行の件数だけ。2巡目 段1で、同じ場面（空の PostgreSQL に本番と同じ設定で起動）でアプリを別に起動していた `InternalDbPostgresBaselineIT#measuresStartupToHealth` を、このクラスの起動に寄せた）
 
@@ -492,6 +494,8 @@
 - 重複候補: C02 と C10 は、空の PostgreSQL への移行が 14 件当たることを、履歴の表とログの件数の別の形で見る。C10 は時間の基準を測るのが目的のため、移行の件数の確かめは C02 にまとめる候補。 残した（まとめない）: クラスと目的（移行の結果と時間の基準の測り）が違い、C10 の件数の確かめを消す形は段4のまとめ方に当たらない。2巡目 段1で、C10 のクラスを C02 のクラスにまとめた（起動を1回減らした。確かめは変えていない）。
 - 重複候補: C09 と C10 はどちらも空の PostgreSQL に起動してヘルスチェックが UP になることを見る。C09 は DOWN と回復も見るため、C10 の UP の確かめは C09 と重なる（C10 は測りが目的のため残してよい）。
 - 重複候補: C06（実際の接続の lock_timeout）は、表「InternalDbPoolCustomizer」の C01（Hikari に文を入れる）と表「InternalDbKind」の C02 と同じ値を確かめる。こちらは実際の DB に効いていることを見るため価値がある。
+- 足した（3巡目 伏せ字）: C08 に、もとの `PgSecretLeakIT#startupOutputHasNoConnectionOrCredential`（表「アプリの起動の失敗」の C10）の確かめを移した（IN-2.10、OU-3.4・OU-3.5）。移すときに、初期管理者のメールアドレスを固定の値から実行ごとの乱数（予約のドメイン）に替え、1回目の起動のアプリで初期管理者のログインを足した。
+- 重複候補（3巡目 伏せ字）: C08 の OU-3.3（初期管理者のパスワードが出力に無い）は OU-3.5 に含まれる（OU-3.5 は1回目の起動の前からの出力を見る。OU-3.3 は捕まえた出力の全体を見る）。どちらも同じテストの表明のため、まとめる候補（小さい）。
 
 ### 移行のファイル（H2 用の不変と、H2 用・PostgreSQL 用の突き合わせ）
 

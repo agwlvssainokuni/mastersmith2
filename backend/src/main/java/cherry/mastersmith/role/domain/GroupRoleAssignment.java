@@ -88,10 +88,4 @@ public class GroupRoleAssignment {
     public Instant getAssignedAt() {
         return assignedAt;
     }
-
-    /** ID だけを出す。 */
-    @Override
-    public String toString() {
-        return "GroupRoleAssignment[roleId=" + roleId + ", groupId=" + groupId + "]";
-    }
 }

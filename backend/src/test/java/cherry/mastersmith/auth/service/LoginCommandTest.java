@@ -24,17 +24,12 @@ import org.junit.jupiter.api.Test;
 class LoginCommandTest {
 
     @Test
-    @DisplayName("the string form hides both the email and the password while the values stay readable")
-    void stringFormHidesEmailAndPassword() {
+    @DisplayName("the command keeps the email and the password readable")
+    void valuesStayReadable() {
         String email = "login-command@example.com";
         String password = "ひみつのパスワード-9876";
         LoginCommand command = new LoginCommand(email, new Password(password));
 
-        assertThat(command.toString())
-                .doesNotContain(email)
-                .doesNotContain("login-command")
-                .doesNotContain(password)
-                .contains("email=***");
         assertThat(command.email()).isEqualTo(email);
         assertThat(command.password().value()).isEqualTo(password);
     }

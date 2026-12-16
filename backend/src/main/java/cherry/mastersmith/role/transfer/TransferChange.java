@@ -22,8 +22,6 @@ import java.util.Objects;
 /**
  * 権限の YAML の読み込みで変わる1つの対象（BR9.7・BR9.8、{@code entities.md} の TransferChange）。
  *
- * <p>{@link #toString()} は理由と階層だけを出し、対象の名前と値を出さない（NFR1.9）。
- *
  * @param target 対象
  * @param before 前の値（行が無ければすべて設定なし）
  * @param after 後の値（消えるならすべて設定なし）
@@ -57,11 +55,5 @@ public record TransferChange(
         if (!consistent) {
             throw new IllegalArgumentException("前後の値と変わり方が合いません: " + reason);
         }
-    }
-
-    /** 理由と階層だけを出す。 */
-    @Override
-    public String toString() {
-        return "TransferChange[" + reason + ", " + target.level() + "]";
     }
 }

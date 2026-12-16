@@ -115,19 +115,5 @@ class AuditEventGroupTargetTest {
         assertThat(event.getDetail()).isNull();
         assertThat(event.getTargetGroupId()).isNull();
         assertThat(event.getTargetUserId()).isNull();
-        assertThat(event.toString()).contains("detailLength=null");
-    }
-
-    @Test
-    @DisplayName("the string form shows the role and group targets and only the length of the detail")
-    void stringFormShowsOnlyTheDetailLength() {
-        AuditEvent event = groupEvent("{\"groupName\":\"営業部\"}");
-
-        assertThat(event.toString())
-                .contains("targetRoleId=null")
-                .contains("targetGroupId=33")
-                .contains("detailLength=19")
-                .doesNotContain("営業部")
-                .doesNotContain("groupName");
     }
 }

@@ -30,8 +30,6 @@ import java.util.Optional;
  * entities.md の ReferenceTarget）。利用者の入力からは作らず、要求1件の権限の写しの DSL から読み出しのたびに作る（BR2.1〜BR2.3）。
  * 参照先の形（複合の主キー・主キーの無いテーブル・ビュー・自己参照）では作ることを拒まない（BR2.4）。
  *
- * <p>文字列にするときは kind とテーブルの名前だけを出す（BR10.1）。
- *
  * @param kind 種類（{@code REFERENCE} か {@code LOOKUP}）
  * @param schema 参照先のスキーマ（参照元と同じ）
  * @param table 参照先のテーブル（DSL の {@code options.table}）
@@ -92,11 +90,5 @@ public record ReferenceTarget(
                 label,
                 options.source() == OptionSourceKind.LOOKUP ? options.lookupSearch() : List.of(),
                 options.source() == OptionSourceKind.LOOKUP ? ordered : List.of()));
-    }
-
-    /** kind とテーブルの名前だけを出す（BR10.1）。 */
-    @Override
-    public String toString() {
-        return "ReferenceTarget[kind=" + kind + ", table=" + table + "]";
     }
 }

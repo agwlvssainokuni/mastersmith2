@@ -62,12 +62,6 @@ public sealed interface DefaultDslResult {
         public int hashCode() {
             return 31 * Arrays.hashCode(yamlBytes) + dslHash.hashCode();
         }
-
-        /** 本文を出さない文字列（ログに本文が出ないようにする。NFR4.9）。 */
-        @Override
-        public String toString() {
-            return "Generated[bytes=" + yamlBytes.length + ", dslHash=" + dslHash + "]";
-        }
     }
 
     /** 対象DB の設定が無い（BR1.1、U1 の {@code Unconfigured}）。 */

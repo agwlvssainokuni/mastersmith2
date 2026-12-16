@@ -163,7 +163,6 @@ class TableAccessResolverTest {
         Optional<TableAccessView> log = resolver.referenceView(resolved.snapshot(), "sample", "log");
 
         assertThat(resolved.snapshot()).isSameAs(ports.resolver.snapshot);
-        assertThat(resolved.toString()).doesNotContain("PermissionSnapshot");
         assertThat(log).hasValueSatisfying(v -> assertThat(v.table()).isEqualTo("log"));
         assertThat(ports.calls.stream().filter(c -> c.startsWith("snapshotFor")).count())
                 .as("写しは取り直さない")

@@ -28,8 +28,6 @@ import java.util.Objects;
  * 検証を通った権限の YAML の中身（BR9.1、{@code entities.md} の RoleTransferDocument）。ロールはファイルの順、設定は対象ごとの値（設定の
  * ある対象だけ。すべて設定なしの対象は持たない）。
  *
- * <p>{@link #toString()} はロールの数と設定の数だけを出す（NFR1.9）。
- *
  * @param roles ファイルの中のロール（名前の鍵は重ならない）
  */
 public record RoleTransferDocument(List<Role> roles) {
@@ -55,26 +53,5 @@ public record RoleTransferDocument(List<Role> roles) {
                 throw new IllegalArgumentException("設定なしの値は持ちません");
             }
         }
-
-        /** 設定の数だけを出す。 */
-        @Override
-        public String toString() {
-            return "Role[settings=" + settings.size() + "]";
-        }
-    }
-
-    /**
-     * 設定の数の合計を返す。
-     *
-     * @return 設定の数
-     */
-    public int settingCount() {
-        return roles.stream().mapToInt(role -> role.settings().size()).sum();
-    }
-
-    /** ロールの数と設定の数だけを出す。 */
-    @Override
-    public String toString() {
-        return "RoleTransferDocument[roles=" + roles.size() + ", settings=" + settingCount() + "]";
     }
 }

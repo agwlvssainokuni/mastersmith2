@@ -157,7 +157,6 @@ class JdbcTargetWriteAccessTest {
         assertThat(lent.get().product()).isEqualTo(DatabaseProduct.POSTGRESQL);
         assertThat(lent.get().queryTimeoutSeconds()).isEqualTo(4);
         assertThat(lent.get().connection().isClosed()).as("接続は口が返した").isTrue();
-        assertThat(outcome.toString()).isEqualTo("Done[valueType=String]");
     }
 
     @Test

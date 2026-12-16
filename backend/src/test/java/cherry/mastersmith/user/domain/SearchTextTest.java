@@ -96,15 +96,6 @@ class SearchTextTest {
     }
 
     @Test
-    @DisplayName("toString and the pattern's toString never show the value")
-    void redacted() {
-        SearchText text = new SearchText("leak-check@example.com");
-
-        assertThat(text.toString()).doesNotContain("leak").doesNotContain("example");
-        assertThat(text.likePattern().toString()).isEqualTo("***");
-    }
-
-    @Test
     @DisplayName("a null value is rejected")
     void nullRejected() {
         assertThatThrownBy(() -> new SearchText(null)).isInstanceOf(NullPointerException.class);

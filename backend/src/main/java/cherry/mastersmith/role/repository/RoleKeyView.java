@@ -31,10 +31,4 @@ public record RoleKeyView(long roleId, String name, String nameKey) {
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(nameKey, "nameKey");
     }
-
-    /** ID だけを出す（権限の YAML の照らし合わせで TRACE に出るため、名前を出さない。NFR1.9）。 */
-    @Override
-    public String toString() {
-        return "RoleKeyView[roleId=" + roleId + "]";
-    }
 }

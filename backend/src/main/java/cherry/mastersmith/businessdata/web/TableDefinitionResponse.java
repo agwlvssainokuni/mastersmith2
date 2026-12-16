@@ -119,11 +119,4 @@ public record TableDefinitionResponse(
                         .map(k -> new SortKeyBody(k.column(), k.direction().name()))
                         .toList());
     }
-
-    /** テーブルの名前と数だけを出す。 */
-    @Override
-    public String toString() {
-        return "TableDefinitionResponse[schema=" + schema + ", table=" + table + ", listColumns=" + listColumns.size()
-                + ", operations=" + operations + "]";
-    }
 }

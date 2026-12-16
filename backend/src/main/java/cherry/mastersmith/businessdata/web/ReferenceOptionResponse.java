@@ -19,8 +19,7 @@ import cherry.mastersmith.businessdata.domain.ReferenceOption;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * REFERENCE の選択肢1つの応答（Intent 261029-reference-lookup-cleanup の U1、契約 C2）。文字列にするときは値とラベルを伏せる
- * （BR10.1）。
+ * REFERENCE の選択肢1つの応答（Intent 261029-reference-lookup-cleanup の U1、契約 C2）。
  *
  * @param value 値（切らない）
  * @param label ラベル（NULL・バイナリ・password は null）
@@ -37,11 +36,5 @@ public record ReferenceOptionResponse(
      */
     static ReferenceOptionResponse from(ReferenceOption option) {
         return new ReferenceOptionResponse(option.value(), option.label());
-    }
-
-    /** 値とラベルを伏せる（BR10.1）。 */
-    @Override
-    public String toString() {
-        return "ReferenceOptionResponse[value=***, label=" + (label == null ? "null" : "***") + "]";
     }
 }

@@ -22,7 +22,6 @@ import cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture;
 import cherry.mastersmith.dsl.domain.SortDirection;
 import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import java.math.BigDecimal;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,24 +29,20 @@ import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 値を持つ型（BoundValue・RowKey・RowValues・RowRecord・SearchCondition・入力の型）の伏せ字と不変の単体テスト（BR10.1）。 */
+/** 値を持つ型（BoundValue・RowKey・RowValues・SearchCondition・入力の型）の不変の単体テスト。 */
 class ValueTypesTest {
 
     private static final String SECRET = "ペン山田 090-0000-0000";
 
     @Test
-    @DisplayName("a bound value hides its value and rejects the binary type")
+    @DisplayName("a bound value rejects the binary type and a missing type")
     void boundValue() {
-        BoundValue value = new BoundValue(ValueType.STRING, SECRET);
-
-        assertThat(value.toString()).isEqualTo("BoundValue[valueType=STRING, value=***]");
-        assertThat(new BoundValue(ValueType.INTEGER, null).toString()).contains("value=null");
         assertThatThrownBy(() -> new BoundValue(ValueType.BINARY, "x")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new BoundValue(null, "x")).isInstanceOf(NullPointerException.class);
     }
 
     @Test
-    @DisplayName("a row key keeps the key order, cannot be changed and hides names and values")
+    @DisplayName("a row key keeps the key order and cannot be changed")
     void rowKey() {
         Map<String, BoundValue> source = new LinkedHashMap<>();
         source.put("b", new BoundValue(ValueType.STRING, SECRET));
@@ -56,12 +51,11 @@ class ValueTypesTest {
         source.clear();
 
         assertThat(key.values().keySet()).containsExactly("b", "a");
-        assertThat(key.toString()).isEqualTo("RowKey[columns=2]");
         assertThatThrownBy(() -> key.values().put("c", null)).isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test
-    @DisplayName("row values keep null apart from an empty string and hide the values")
+    @DisplayName("row values keep null apart from an empty string and the truncated columns cannot be changed")
     void rowValues() {
         Map<String, String> source = new LinkedHashMap<>();
         source.put("name", SECRET);
@@ -70,27 +64,12 @@ class ValueTypesTest {
         RowValues values = new RowValues(source, Set.of("name"));
 
         assertThat(values.values()).containsEntry("memo", null).containsEntry("note", "");
-        assertThat(values.toString())
-                .isEqualTo("RowValues[columns=3, truncated=1]")
-                .doesNotContain("ペン");
-        assertThat(new RowRecord(values, values).toString())
-                .doesNotContain("ペン")
-                .doesNotContain("name");
-        assertThat(new RowRecord(null, values).toString()).contains("key=none");
         assertThatThrownBy(() -> values.truncatedColumns().add("x")).isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test
-    @DisplayName("a search condition hides its values and its shape must match the operator")
+    @DisplayName("the shape of a search condition must match the operator")
     void searchCondition() {
-        BoundValue text = new BoundValue(ValueType.STRING, SECRET);
-
-        assertThat(SearchCondition.equalTo("name", text).toString())
-                .isEqualTo("SearchCondition[column=name, mode=EQUALS, values=1]");
-        assertThat(SearchCondition.range(
-                                "price", ValueType.DECIMAL, null, new BoundValue(ValueType.DECIMAL, BigDecimal.TEN))
-                        .toString())
-                .contains("values=1");
         assertThatThrownBy(() -> SearchCondition.contains("price", new BoundValue(ValueType.DECIMAL, BigDecimal.ONE)))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> SearchCondition.choice("kind", ValueType.STRING, List.of()))
@@ -100,17 +79,8 @@ class ValueTypesTest {
     }
 
     @Test
-    @DisplayName("the raw inputs hide their values in the string form")
+    @DisplayName("a key input without values has an empty map")
     void rawInputs() {
-        Map<String, String> key = new HashMap<>();
-        key.put("code", SECRET);
-
-        assertThat(new RawCondition("name", SECRET, null, null, null).toString())
-                .isEqualTo("RawCondition[column=name, values=1]");
-        assertThat(new SearchInput(List.of(new RawCondition("name", SECRET, null, null, null)), null, null, null)
-                        .toString())
-                .doesNotContain("ペン");
-        assertThat(new KeyInput(key).toString()).isEqualTo("KeyInput[columns=1]");
         assertThat(new KeyInput(null).values()).isEmpty();
     }
 
@@ -130,8 +100,6 @@ class ValueTypesTest {
                 .as("形の正しくない値も違うとする")
                 .isTrue();
         assertThat(current.changedFrom(new RequestedDefinitionId(null, null))).isTrue();
-        assertThat(new RequestedDefinitionId(BusinessDataDslFixture.HASH, 7L).toString())
-                .doesNotContain("0123");
         assertThatThrownBy(() -> new DefinitionId("ABC", null)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new DefinitionId(BusinessDataDslFixture.HASH.toUpperCase(), null))
                 .isInstanceOf(IllegalArgumentException.class);

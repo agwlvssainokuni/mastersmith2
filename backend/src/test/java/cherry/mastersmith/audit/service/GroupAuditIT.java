@@ -22,6 +22,7 @@ import cherry.mastersmith.audit.testsupport.AuditRows.AuditRow;
 import cherry.mastersmith.auth.service.RefreshTokenRevocationService;
 import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
+import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.common.testsupport.RowLockHolder;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.group.testsupport.GroupApi;
@@ -31,6 +32,7 @@ import cherry.mastersmith.group.testsupport.TestGroupDeletionGuard;
 import cherry.mastersmith.role.testsupport.RoleActors;
 import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.user.service.UserAccountService;
+import cherry.mastersmith.user.testsupport.TestUserAccounts;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
 import java.util.List;
@@ -38,9 +40,12 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -259,5 +264,58 @@ class GroupAuditIT {
         }
 
         assertThat(since(before)).isEmpty();
+    }
+
+    private static String render(AuditRow row) {
+        return String.valueOf(row.auditEventId())
+                + row.occurredAt()
+                + row.eventType()
+                + row.result()
+                + row.enteredEmail()
+                + row.failureReason()
+                + row.sourceIp()
+                + row.userAgent()
+                + row.requestPath()
+                + row.traceId()
+                + row.detail();
+    }
+
+    /**
+     * 改名・削除を含むグループの操作の流れの7行（detail を含む）に、メールアドレス・氏名・パスワード・ハッシュ・トークンが無い（もとは
+     * {@code AuditSecretLeakIT#groupRowsCarryNoPersonalValues}。3巡目 伏せ字で移した。BR2.3、NFR1.7）。利用者は管理の主体の部品で作る
+     * ため、パスワードはその部品の値で見る。
+     */
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    @DisplayName("the group audit rows including the detail carry no email, display name, password, hash or token")
+    void groupRowsCarryNoPersonalValues(CapturedOutput output) {
+        Actor member = actors.user(TestUserAccounts.DISPLAY_NAME);
+        long before = lastId();
+        HttpResponse<String> created = api.create(admin.token(), GroupFixtures.uniqueName("監査 漏えい"));
+        long groupId = ((Number) HttpTestClient.json(created).get("groupId")).longValue();
+        api.addMember(admin.token(), groupId, member.userId());
+        api.addMember(admin.token(), groupId, member.userId());
+        api.rename(admin.token(), groupId, GroupFixtures.uniqueName("監査 漏えい 改名"));
+        api.delete(admin.token(), groupId);
+        api.removeMember(admin.token(), groupId, member.userId());
+        api.delete(admin.token(), groupId);
+
+        List<AuditRow> groupRows = since(before).stream()
+                .filter(row -> row.eventType().startsWith("GROUP_"))
+                .toList();
+        assertThat(groupRows)
+                .hasSize(7)
+                .anySatisfy(row -> assertThat(row.detail()).isNotNull());
+        String rendered = groupRows.stream().map(GroupAuditIT::render).reduce("", String::concat);
+        assertThat(rendered)
+                .doesNotContain(member.email())
+                .doesNotContain(admin.email())
+                .doesNotContain(TestUserAccounts.DISPLAY_NAME)
+                .doesNotContain(RoleActors.PASSWORD)
+                .doesNotContain(admin.token())
+                .doesNotContain("$2a$")
+                .doesNotContain("Bearer ");
+        JsonLogRecords.assertContainsNoSecret(
+                output.getOut(), member.email(), TestUserAccounts.DISPLAY_NAME, RoleActors.PASSWORD, admin.token());
     }
 }

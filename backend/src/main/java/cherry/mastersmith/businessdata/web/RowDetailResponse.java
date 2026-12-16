@@ -20,8 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 詳細の API の応答（契約 C2 の {@code RowDetail} に、機能設計の X3 の {@code truncatedColumns} を足した形）。文字列にするときは値を伏せる
- * （BR10.1）。
+ * 詳細の API の応答（契約 C2 の {@code RowDetail} に、機能設計の X3 の {@code truncatedColumns} を足した形）。
  *
  * @param definitionId 今の定義の識別
  * @param definitionChanged 要求の識別が今と違うか
@@ -49,12 +48,5 @@ public record RowDetailResponse(
                 found.row().key() == null ? Map.of() : found.row().key().values(),
                 found.row().values().values(),
                 List.copyOf(found.row().values().truncatedColumns()));
-    }
-
-    /** カラムの数だけを出す（名前と値を出さない）。 */
-    @Override
-    public String toString() {
-        return "RowDetailResponse[key=" + key.size() + ", values=" + values.size() + ", truncated="
-                + truncatedColumns.size() + "]";
     }
 }

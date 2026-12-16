@@ -19,7 +19,6 @@ import java.time.Instant;
 
 /**
  * 招待の要約（一覧・招待・送り直しの応答に渡す。契約 C5 の Invitation、BR5.3・BR5.4）。トークン・ハッシュ・招待の URL を持たない。
- * 文字列にするとメールアドレスと招待した管理者の氏名を伏せる。
  *
  * @param invitationId 招待の ID
  * @param email 招待先のメールアドレス（正規化済み）
@@ -38,13 +37,4 @@ public record InvitationSummary(
         Instant invitedAt,
         Instant expiresAt,
         String sendResult,
-        boolean expired) {
-
-    /** メールアドレスと氏名を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "InvitationSummary[invitationId=" + invitationId + ", email=***, language=" + language
-                + ", invitedBy=***, invitedAt=" + invitedAt + ", expiresAt=" + expiresAt + ", sendResult=" + sendResult
-                + ", expired=" + expired + "]";
-    }
-}
+        boolean expired) {}

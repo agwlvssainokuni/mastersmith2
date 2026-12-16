@@ -54,9 +54,4 @@ public class UserRoleAssignmentId implements Serializable {
     public int hashCode() {
         return Objects.hash(roleId, userId);
     }
-
-    @Override
-    public String toString() {
-        return "UserRoleAssignmentId[roleId=" + roleId + ", userId=" + userId + "]";
-    }
 }

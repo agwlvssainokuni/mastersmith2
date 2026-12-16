@@ -21,8 +21,6 @@ import java.util.List;
 /**
  * 権限の YAML の確かめの拒否（{@code ROLE_TRANSFER_INVALID}）の誤りの一覧（BR9.5、最大 {@value TransferError#MAX_ERRORS} 件）。
  *
- * <p>{@link #toString()} は件数だけを出し、場所（ロールと対象の名前を含みうる）を出さない（NFR1.9）。
- *
  * @param errors 誤り（見つけた順。1 件以上 {@value TransferError#MAX_ERRORS} 件以下）
  */
 public record TransferErrors(List<TransferError> errors) {
@@ -43,11 +41,5 @@ public record TransferErrors(List<TransferError> errors) {
      */
     public static TransferErrors of(TransferError error) {
         return new TransferErrors(List.of(error));
-    }
-
-    /** 件数だけを出す。 */
-    @Override
-    public String toString() {
-        return "TransferErrors[count=" + errors.size() + "]";
     }
 }

@@ -120,7 +120,7 @@ class AuditBusinessDataEventFactoryTest {
     }
 
     @Test
-    @DisplayName("the entity still refuses a detail over the limit and shows the new columns in its string form")
+    @DisplayName("the entity still refuses a detail over the limit")
     void detailLimitAndStringForm() {
         assertThatThrownBy(() -> AuditEvent.forBusinessData(
                         NOW,
@@ -137,9 +137,5 @@ class AuditBusinessDataEventFactoryTest {
                         null,
                         "x".repeat(AuditEvent.MAX_DETAIL_LENGTH + 1)))
                 .isInstanceOf(IllegalArgumentException.class);
-        String text = AuditEventFactory.from(event(WriteOperation.DELETE, null)).toString();
-        assertThat(text)
-                .contains("targetSchema=sample", "targetTable=item", "workRoleId=7")
-                .doesNotContain("101");
     }
 }

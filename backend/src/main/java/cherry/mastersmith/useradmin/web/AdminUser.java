@@ -22,7 +22,7 @@ import java.time.Instant;
 
 /**
  * 利用者の一覧の1行の応答（契約 C3 の AdminUser、BR1.8・BR7.5）。決めた 11 の項目だけを持ち、失敗回数・パスワードのハッシュ値・
- * トークン・ダミーの行の印を持たない。日時は ISO 8601 の UTC。文字列にするとメールアドレスと氏名を伏せる。
+ * トークン・ダミーの行の印を持たない。日時は ISO 8601 の UTC。
  *
  * @param userId 利用者 ID
  * @param email メールアドレス
@@ -70,13 +70,5 @@ public record AdminUser(
                 lock.resettable(),
                 summary.registeredAt(),
                 entry.self());
-    }
-
-    /** メールアドレスと氏名を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "AdminUser[userId=" + userId + ", email=***, displayName=***, language=" + language + ", admin="
-                + admin + ", suspended=" + suspended + ", locked=" + locked + ", resettable=" + resettable + ", self="
-                + self + "]";
     }
 }

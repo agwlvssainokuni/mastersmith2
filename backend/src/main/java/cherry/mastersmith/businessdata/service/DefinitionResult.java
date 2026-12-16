@@ -57,12 +57,5 @@ public sealed interface DefinitionResult permits DefinitionResult.Found, ReadRej
         public Found(TableAccessView view, boolean definitionChanged) {
             this(view, definitionChanged, DefinitionPurpose.VIEW, Map.of());
         }
-
-        /** 判定の材料・用途・参照の項目の数だけを出す（値を出さない）。 */
-        @Override
-        public String toString() {
-            return "Found[view=" + view + ", definitionChanged=" + definitionChanged + ", purpose=" + purpose
-                    + ", references=" + references.size() + "]";
-        }
     }
 }

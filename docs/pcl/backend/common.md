@@ -27,9 +27,11 @@
 | `common/observability/HistogramBucketsIT.java` | IT |
 | `common/observability/JsonLogFormatTest.java` | Unit |
 | `common/observability/LockFailureSafeTraceInterceptorTest.java` | Unit |
+| `common/observability/MaskingTraceInterceptorTest.java` | Unit（3巡目 伏せ字で足した） |
 | `common/observability/OtlpLogExportIT.java` | IT |
 | `common/observability/SanitizingLogRecordExporterTest.java` | Unit |
 | `common/observability/SanitizingSpanExporterTest.java` | Unit |
+| `common/observability/SpringWebBodyLogIT.java` | IT（3巡目 伏せ字で足した） |
 | `common/observability/TraceAspectIT.java` | IT |
 | `common/observability/TraceIdProviderTest.java` | Unit |
 | `common/observability/TracingAndLoggingIT.java` | IT |
@@ -69,7 +71,7 @@
 14. UrlQueryStrippingObservationFilter（観測の属性から問い合わせの部分を除く）（6 列）
 15. SanitizingSpanExporter（外へ送るスパンから秘密を除く）（5 列）
 16. SanitizingLogRecordExporter（外へ送るログから個人の値を伏せる）（4 列）
-17. メソッドの呼び出しの追跡（TraceAspect・LockFailureSafeTraceInterceptor）（10 列）
+17. メソッドの呼び出しの追跡（TraceAspect・LockFailureSafeTraceInterceptor・MaskingTraceInterceptor）（13 列）
 18. JSON のログの形（logback-spring.xml）（10 列）
 19. 分散トレースとログの相関（traceparent・トレースID）（9 列）
 20. 指標のバケットの境界（management.metrics.distribution.slo）（2 列）
@@ -80,7 +82,7 @@
 25. SecurityExtensionValidator（セキュリティの決まりを足す部品の検査）（6 列）
 26. RowLockFailures（行の排他の失敗の判定とログ）（28 列）
 27. RowLockUnavailableException（行の排他を取れなかった例外）（3 列）
-28. ConstraintViolations（制約の違反の手がかりの集め方）（11 列）
+28. ConstraintViolations（制約の違反の手がかりの集め方）（10 列）
 29. KeyedUpsertExecutor（あれば更新・無ければ挿入。execute）（8 列）
 30. KeyedUpsertExecutor（鍵の衝突の判定。isKeyConflict と失った行の例外）（15 列）
 31. CacheControlFilter（応答の Cache-Control）（13 列）
@@ -88,10 +90,12 @@
 33. RequestOrigin（要求の送り手の情報）（4 列）
 34. RequestContextResolver（要求の文脈の読み取り）（8 列）
 35. ContainerRuntimeRequirement（コンテナの実行環境の確かめ。対象DB と内部DB の PostgreSQL のテストの拡張）（9 列）
+36. MaskingTraceInterceptor（引数と戻り値を宣言の型で一律に伏せる）（15 列）
+37. Spring MVC の本文のログ（application.yaml の OFF）（2 列）
 
 ## 重複候補の要約
 
-- 全体で 35 枚の表・386 列（2巡目 段3で、説明ページ・分散トレース・指標のバケットの表から4列を消し、targetdb.md・internaldb.md から ContainerRuntimeRequirement の表（9 列）を移した。段3で 6 列を消した。前は 380 列。2巡目 段1で 6 列を消した。表の見出しの行で数え直すと 375 列から 369 列。2巡目 段2で、user.md・useradmin.md から2枚の表（12 列）をここへ移した・まとめた）。重複が疑われる列の組は約 45 組だった（同じ層で包まれるもの・単体と IT で同じ組のものを含む）。
+- 全体で 37 枚の表・405 列（3巡目 伏せ字の2段目で、本体の型ごとの toString の上書きを外したため、ConstraintViolations の表から文字列の形の1列を消した。前は 406 列。3巡目 伏せ字で、追跡の表に3列を足し、2枚の表（15 列・2 列）を足した。前は 35 枚・386 列。2巡目 段3で、説明ページ・分散トレース・指標のバケットの表から4列を消し、targetdb.md・internaldb.md から ContainerRuntimeRequirement の表（9 列）を移した。段3で 6 列を消した。前は 380 列。2巡目 段1で 6 列を消した。表の見出しの行で数え直すと 375 列から 369 列。2巡目 段2で、user.md・useradmin.md から2枚の表（12 列）をここへ移した・まとめた）。重複が疑われる列の組は約 45 組だった（同じ層で包まれるもの・単体と IT で同じ組のものを含む）。
 - 段3（重複を消す）で消したもの: `SanitizingLogRecordExporterTest#nonStringValueMasked`、`RequestSizeLimitFilterTest#chunkedLimitPlusOneRejected`、`HealthEndpointIT#noStore`（config.md の `SecurityHeadersIT#headersOnEveryResponse`（段4の後は `ExposureIT.SecurityHeaders#headersOnEveryResponse`）のヘルスの場合が同じ要求で no-store だけを確かめる）、`ErrorPathControllerTest#mapsKnownStatuses` の 404 と 413 の2行、`KeyedUpsertExecutorTest#noValueIsExposed` の判定の部分、`BusinessExceptionPropertiesTest#noExtraProperties` の detail の1行。
 - 段3で残したもの: `ErrorResponseIT` の4xx の種類ごとの列（単体は Spring を起動しない MockMvc で、Spring Boot の設定・セキュリティのフィルター・実際の Tomcat を通る価値が IT の側にだけある）、`TracingAndLoggingIT#newTraceWithoutHeader`（同じ構成で 32 桁の16進の形を見るほかのテストが無い）、`DefaultErrorResponseWriterTest#writesUtf8`（生のバイトが UTF-8 であることはこれだけが見る）、`HistogramBucketsIT#httpServerRequestsBuckets`（表の変換メモはまとめる候補）、`ProblemTypeRegistryTest`・`ProblemTypePageIT` に当たる候補（common.error.service の余裕が小さく、問題の種類の重なりは段4で扱う）。
 - いちばん多いのは、例外のエラー応答への変換（4xx）の単体（`GlobalExceptionHandlerTest`）と IT（`ErrorResponseIT`）の7組。405・406・415・壊れた JSON・空の名前・値の欠け・型の誤りを、同じ組で2回ずつ確かめている。IT の価値（実際の Tomcat・トレースID）は代表の数本で足りるため、IT の側の種類ごとの列が消す候補。
@@ -924,39 +928,41 @@
 - 起動したアプリで OTLP のログに個人の値が載らないことは `OtlpLogExportIT`（別の表）が確かめる。
 
 
-### メソッドの呼び出しの追跡（TraceAspect・LockFailureSafeTraceInterceptor）
+### メソッドの呼び出しの追跡（TraceAspect・LockFailureSafeTraceInterceptor・MaskingTraceInterceptor）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C09 | C11 | C12 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 追跡の部品を直接作って呼ぶ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
-| IN | IN-1.2 | └ 起動したアプリ（追跡の対象に見立てた業務処理の部品） |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[追跡のログのレベル]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ TRACE |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |
-| IN | IN-2.2 | └ 既定（INFO） |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-3 | **[スタックトレースを出す設定]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 出す | ◯ | ◯ |  | ◯ |  | ◯ |  |  |  | ◯ |
-| IN | IN-3.2 | └ 出さない |  |  | ◯ |  | ◯ |  |  |  |  |  |
-| IN | IN-4 | **[呼び出しの結果]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ 正常に返る |  |  |  |  |  | ◯ | ◯ |  | ◯ |  |
-| IN | IN-4.2 | └ 排他の取得の失敗の連なり（CannotAcquireLockException、原因に行の値） |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-4.3 | └ JPA の排他の待ちの時間切れ（LockTimeoutException） |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-4.4 | └ そのほかの例外 |  |  |  | ◯ | ◯ |  |  |  |  | ◯ |
-| IN | IN-5 | **[起動したアプリの確かめ]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5.2 | └ 部品が代理（プロキシ）になるか |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[追跡の部品]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ TraceAspect が排他の失敗に強い部品を作る | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 例外の行がクラスの名前だけで、スタックトレースなし |  | ◯ | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 行の値がどの行にも出ない |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 例外の行が例外の文字とスタックトレースを持つ |  |  |  | ◯ |  |  |  |  |  | ◯ |
-| OU | OU-1.5 | └ 例外の行が例外の文字を持ち、スタックトレースなし |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.6 | └ 入口と出口の行が決めた形で、レベルが TRACE |  |  |  |  |  | ◯ |  |  | ◯ |  |
-| OU | OU-1.7 | └ 例外の行が決めた形 |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1.8 | └ 対象のクラスの名前のロガーに出る |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| OU | OU-2 | **[起動したアプリ]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 追跡の行が出ない（戻り値はそのまま） |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.3 | └ 層の部品（業務処理・コントローラー）は代理で、フィルター・設定・トレースIDの部品は代理でない |  |  |  |  |  |  |  | ◯ |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C09 | C11 | C12 | C13 | C14 | C15 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 追跡の部品を直接作って呼ぶ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ 起動したアプリ（追跡の対象に見立てた業務処理の部品） |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-2 | **[追跡のログのレベル]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ TRACE |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |  | ◯ | ◯ |
+| IN | IN-2.2 | └ 既定（INFO） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-3 | **[スタックトレースを出す設定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 出す | ◯ | ◯ |  | ◯ |  | ◯ |  |  |  | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-3.2 | └ 出さない |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-4 | **[呼び出しの結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 正常に返る |  |  |  |  |  | ◯ | ◯ |  | ◯ |  |  |  |  |
+| IN | IN-4.2 | └ 排他の取得の失敗の連なり（CannotAcquireLockException、原因に行の値） |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-4.3 | └ JPA の排他の待ちの時間切れ（LockTimeoutException） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.4 | └ そのほかの例外 |  |  |  | ◯ | ◯ |  |  |  |  | ◯ |  | ◯ |  |
+| IN | IN-5 | **[起動したアプリの確かめ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.2 | └ 部品が代理（プロキシ）になるか |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1 | **[追跡の部品]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ TraceAspect が排他の失敗に強い部品を作る | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.2 | └ 例外の行がクラスの名前だけで、スタックトレースなし |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1.3 | └ 行の値がどの行にも出ない |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1.4 | └ 例外の行が例外の文字とスタックトレースを持つ |  |  |  | ◯ |  |  |  |  |  | ◯ |  | ◯ |  |
+| OU | OU-1.5 | └ 例外の行が例外の文字を持ち、スタックトレースなし |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ 入口と出口の行が決めた形で、レベルが TRACE |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |
+| OU | OU-1.7 | └ 例外の行が決めた形 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.8 | └ 対象のクラスの名前のロガーに出る |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
+| OU | OU-1.9 | └ TraceAspect が一律の伏せ字の部品（MaskingTraceInterceptor）を作る |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.10 | └ 入口と出口の行の文字列の引数と戻り値が伏せ字（`String[***]`）で、値が出ない |  |  |  |  |  | ◯ |  |  | ◯ |  |  | ◯ | ◯ |
+| OU | OU-2 | **[起動したアプリ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 追跡の行が出ない（戻り値はそのまま） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 層の部品（業務処理・コントローラー）は代理で、フィルター・設定・トレースIDの部品は代理でない |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `LockFailureSafeTraceInterceptorTest#traceAspectUsesTheSafeInterceptor` [Unit]
@@ -964,13 +970,18 @@
 - C03: `LockFailureSafeTraceInterceptorTest#jpaLockTimeoutShowsOnlyTheClassName` [Unit]
 - C04: `LockFailureSafeTraceInterceptorTest#otherExceptionsUnchanged` [Unit]
 - C05: `LockFailureSafeTraceInterceptorTest#otherExceptionsWithoutStackTrace` [Unit]
-- C06: `LockFailureSafeTraceInterceptorTest#enterAndExitUnchanged` [Unit]
+- C06: `LockFailureSafeTraceInterceptorTest#enterAndExitUnchanged` [Unit]（3巡目 伏せ字で、文字列の引数と戻り値の期待を `String[***]` に変えた）
 - C07: `TraceAspectIT#silentByDefault` [IT]
 - C09: `TraceAspectIT#proxyTargets` [IT]
-- C11: `TraceAspectIT.TraceEnabled#enterAndExit` [IT]（2巡目 段1で、TRACE を設定で有効にした別の文脈から、同じ文脈のまま実行中に切り替える形にした）
+- C11: `TraceAspectIT.TraceEnabled#enterAndExit` [IT]（2巡目 段1で、TRACE を設定で有効にした別の文脈から、同じ文脈のまま実行中に切り替える形にした。3巡目 伏せ字で、文字列の引数と戻り値の期待を `String[***]` に変え、値が出ないことを足した）
 - C12: `TraceAspectIT.TraceEnabled#exception` [IT]（同上）
+- C13: `MaskingTraceInterceptorTest#traceAspectUsesTheMaskingInterceptor` [Unit]（3巡目 伏せ字で足した）
+- C14: `MaskingTraceInterceptorTest.Exceptions#otherExceptionsUnchanged` [Unit]（同上）
+- C15: `MaskingTraceInterceptorTest.Exceptions#lockFailureUnchanged` [Unit]（同上）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 足した・直した（3巡目 伏せ字）: 追跡の引数と戻り値を、宣言の型で一律に伏せる部品（`MaskingTraceInterceptor`。`LockFailureSafeTraceInterceptor` を親に持つ）に替えた。C06・C11 の文字列の引数と戻り値は `String[***]` と出る形に期待を変えた（OU-1.10）。C13〜C15 は新しい部品の単体テストのうち、この表と同じ対象（TraceAspect が作る部品・例外の行）を見るもの。判断の分岐（そのまま出す型・伏せる型・null・void・型の名前）は表「MaskingTraceInterceptor」に置いた。
+- 重複候補（3巡目 伏せ字）: C14 は C04 と、C15 は C02 と同じ IN・OU の組（どちらも TraceAspect が作る部品で、伏せ字の部品に替えた後も例外の出し方と排他の失敗の扱いが変わらないことを見る）。C14・C15 は入口の行の伏せ字（OU-1.10）も見る。親のクラスの確かめ（C02・C04）を残すため、まとめる候補にとどめる。
 - 重複候補: C06 と C11（入口と出口の行の形）、C04 と C12（そのほかの例外の行とスタックトレース）は同じ IN・OU の組を単体と IT で見る。IT は、設定の値の結び付けと、Spring の代理を通した実際の呼び出し・JSON のログを確かめるため、価値がある。単体の C04・C06 は、排他の失敗の分岐（C02・C03）と比べるための基準の役のため残してよい（まとめる候補）。段4でも残した（まとめない）: 層が違い（単体と、Spring の配線・実際のログや応答を見る IT）、どちらも他方に含まれない。片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 消した（2巡目 段1）: C08（`TraceAspectIT#defaultsBound`。設定の既定値を写して比べる）は C11・C12 に含まれる。既定値の働き（動的なロガー・代理の名前を隠す・スタックトレースを出す・入口・出口・例外の文の形）を、実際の出力で確かめる（ロガーの名前で絞るため、代理の名前を隠さなければ当たらない）。C10（`TraceAspectIT#filtersWork`。画面・説明ページ・ヘルスが 200）は `config.ExposureIT.SecurityHeaders#headersOnEveryResponse` に含まれる（同じ3つの道で 200 を見る。追跡の仕組みは本番の構成で常に効いているため、代理を置いてもフィルターが壊れないことは、そちらでも確かめられる）。
 
@@ -1458,32 +1469,30 @@
 ### ConstraintViolations（制約の違反の手がかりの集め方）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[確かめる口]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ evidenceOf | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-1.2 | └ firstViolationMentions |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[例外]** |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 一意の違反（23505）で、文に行の値、制約の名前が小文字 | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 外部キーの違反（23503） |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 外部キーの違反（23506） |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 原因が自分自身を指す連なり（SQLException なし） |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ null |  |  |  |  | ◯ |  |  |  |  |  | ◯ |
-| IN | IN-2.6 | └ 一意の違反で文に行の値（文字列の形を見る） |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.7 | └ 一意の違反で、名指しした制約と同じ名前 |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.8 | └ 一意の違反で、別の制約の名前 |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.9 | └ 一意の違反で、制約の名前が無い |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.10 | └ SQL の例外を持たない DataIntegrityViolationException |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[手がかり]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 一意の違反で、外部キーの違反でない | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ SQLState を持つ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 大文字にした制約の名前と文を含む | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 外部キーの違反 |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ 空の手がかり（違反なし・SQLState なし・文が空）で、輪にならない |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-1.6 | └ 文字列の形に文（行の値）を含まず、SQLState を含む |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2 | **[名指しの判定]** |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 当たる |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.2 | └ 当たらない |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C07 | C08 | C09 | C10 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[確かめる口]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ evidenceOf | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-1.2 | └ firstViolationMentions |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[例外]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 一意の違反（23505）で、文に行の値、制約の名前が小文字 | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 外部キーの違反（23503） |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 外部キーの違反（23506） |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 原因が自分自身を指す連なり（SQLException なし） |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.5 | └ null |  |  |  |  | ◯ |  |  |  |  | ◯ |
+| IN | IN-2.7 | └ 一意の違反で、名指しした制約と同じ名前 |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.8 | └ 一意の違反で、別の制約の名前 |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.9 | └ 一意の違反で、制約の名前が無い |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.10 | └ SQL の例外を持たない DataIntegrityViolationException |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[手がかり]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 一意の違反で、外部キーの違反でない | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ SQLState を持つ | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 大文字にした制約の名前と文を含む | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 外部キーの違反 |  | ◯ | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ 空の手がかり（違反なし・SQLState なし・文が空）で、輪にならない |  |  |  | ◯ | ◯ |  |  |  |  |  |
+| OU | OU-2 | **[名指しの判定]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 当たる |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.2 | └ 当たらない |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `ConstraintViolationsTest#collectsUniqueViolation` [Unit]
@@ -1491,7 +1500,6 @@
 - C03: `ConstraintViolationsTest#collectsForeignKeyViolation`（23506） [Unit]
 - C04: `ConstraintViolationsTest#emptyEvidence`（輪の連なり） [Unit]
 - C05: `ConstraintViolationsTest#emptyEvidence`（null） [Unit]
-- C06: `ConstraintViolationsTest#toStringHidesMessage` [Unit]
 - C07: `ConstraintViolationsTest#firstViolationMentions`（同じ名前） [Unit]
 - C08: `ConstraintViolationsTest#firstViolationMentions`（別の名前） [Unit]
 - C09: `ConstraintViolationsTest#firstViolationMentions`（名前なし） [Unit]
@@ -1500,7 +1508,8 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - （2巡目 段2）本体の `ConstraintViolations.Evidence#mentions`（文に名前が含まれるか）は本体のどこからも使われず、group・role の store の区分は `evidence.text().contains` で照らしていたため、`mentions` を消して `text()` に寄せた。C01 の OU-1.3 は、`text()` が名前を含むことを直接確かめる形にした（`mentions` は `text.contains` だけをしていたため、確かめる中身は変えていない）。
-- 重複候補: なし。C01 と C06 は同じ形の入力（一意の違反・文に行の値）で、手がかりの中身と文字列の形を分けて見る。同じ層のため1つにまとめられる（まとめる候補。C06 は個人の値の漏れの確かめのため消す候補にしない）。段4でも残した（まとめない）: 同じ入力で別の確認事項を見るテストで、どれも他方に含まれず、1つのメソッドにすると流れるケースの数が減る（データだけが違う同じ形のテストでもない）。片方の確かめを外して他方に寄せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 消した（3巡目 伏せ字）: C06（`ConstraintViolationsTest#toStringHidesMessage`。手がかりの文字列の形に違反の文（行の値）を含まず、SQLState を含む）。本体の型ごとの toString の上書きを外したため、文字列の形の表明を消した（IN-2.6・OU-1.6 を外した）。手がかりの文（`text()`）はもともと行の値を含みうる値で、ログに出ないことは宣言の型で一律に伏せる追跡の部品（表「MaskingTraceInterceptor」）が受け持つ。
+- 重複候補: なし。もとは C01 と C06 が同じ形の入力（一意の違反・文に行の値）で手がかりの中身と文字列の形を分けて見ていたが、3巡目 伏せ字で C06 を消した。
 
 
 ### KeyedUpsertExecutor（あれば更新・無ければ挿入。execute）
@@ -1827,3 +1836,84 @@
 - まとめた（2巡目 段3）: もとの `targetdb/testsupport/ContainerRuntimeCheckTest`（targetdb.md の表「ContainerRuntimeCheck」の8列）と `internaldb/testsupport/InternalDbPostgresRuntimeCheckTest`（internaldb.md の表「InternalDbPostgresRuntimeCheck」の9列）は、どちらも `ContainerRuntimeRequirement` に判定を任せる薄い拡張を、同じ4つの形で確かめていた。包む型を引数にした1つのテストにし、2つの表の入力を合わせたもの（入力の和）を、どちらの包む型にも当てる。CI だけが true の入力（C04）は、もとは内部DB の側だけにあった（対象DB の側は段3で同じ値の読み方の代表に絞って外していた入力が戻る）。包む型ごとの飛ばしたときの文とロガーは C09 が包む型ごとに確かめる。どちらの表の確かめも減らしていない。拡張の判定の口（`decide`・`requiresContainerRuntime`）は、このテストから呼ぶために公開にした（テストの部品の変更。本体は変えていない）。
 - 重複候補: なし。C07 と C08 は同じ結果（false）だが、値が無い場合と false・空の場合で同値クラスが違う。
 - `testsupport/` の下にあるが、本物のテストのため表にした。決まり（コンテナの実行環境が無いときに警告して飛ばす・CI と結合テストを絞る指定では飛ばさない）を確かめる。
+
+### MaskingTraceInterceptor（引数と戻り値を宣言の型で一律に伏せる）
+
+#### 1. マトリクス型PCL
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[呼び方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ TraceAspect が作る追跡の部品で、対象に見立てたクラスのメソッドを呼ぶ（TRACE） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-1.2 | └ 判断の関数（`render`）を直接呼ぶ |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[宣言の型]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ プリミティブ（int・boolean・char・double。戻り値は long） | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.2 | └ 包む型（Long・Boolean・Character・Integer） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 列挙（文字列化を上書きした本体つきの定数） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2.4 | └ String |  |  |  | ◯ |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  |
+| IN | IN-2.5 | └ record（文字列化を呼ぶと失敗する） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ List・Map・Optional |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ Object（中身が Integer・本体つきの列挙の定数） |  |  | ◯ |  | ◯ |  |  |  | ◯ |  |  | ◯ |  | ◯ |  |
+| IN | IN-2.8 | └ 配列（String[]）・無名のクラス（宣言は Runnable） |  |  |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.9 | └ 宣言の数より多い引数（宣言の無い位置） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-3 | **[値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ null（引数と戻り値） |  |  |  | ◯ | ◯ |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-3.2 | └ 戻り値が void |  |  |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1 | **[そのまま出るもの]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ プリミティブと包む型の値が、そのままの文字で出る | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.2 | └ 宣言が列挙なら名前で出て、列挙の文字列化は使わない |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1.3 | └ null は null、void の戻り値は void と出る |  |  |  | ◯ | ◯ |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2 | **[伏せるもの]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 値の実際のクラスの単純名と `[***]` で出る（String・record・ArrayList・HashMap・Optional・Integer・String[]） |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ |  |  |  |
+| OU | OU-2.2 | └ 宣言が Object なら、中身が Integer・列挙でも伏せる |  |  | ◯ |  |  |  |  |  | ◯ |  |  | ◯ |  | ◯ |  |
+| OU | OU-2.3 | └ 単純名が空（無名のクラス・本体つきの列挙の定数）なら、宣言の型の単純名で出る |  |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |
+| OU | OU-2.4 | └ 伏せる値の文字列化（toString）を呼ばない |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.5 | └ 宣言の無い位置の引数は Object として伏せる |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.6 | └ 値（数の 12345 など）がどの行にも出ない |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+
+#### 2. 列とテストの対応表
+- C01: `MaskingTraceInterceptorTest.KeptValues#primitives` [Unit]
+- C02: `MaskingTraceInterceptorTest.KeptValues#wrappers` [Unit]
+- C03: `MaskingTraceInterceptorTest.KeptValues#enums` [Unit]
+- C04: `MaskingTraceInterceptorTest.KeptValues#nullAndVoid`（null の引数と戻り値） [Unit]
+- C05: `MaskingTraceInterceptorTest.KeptValues#nullAndVoid`（すべて null の引数と void の戻り値） [Unit]
+- C06: `MaskingTraceInterceptorTest.MaskedValues#strings` [Unit]
+- C07: `MaskingTraceInterceptorTest.MaskedValues#records` [Unit]
+- C08: `MaskingTraceInterceptorTest.MaskedValues#containers` [Unit]
+- C09: `MaskingTraceInterceptorTest.MaskedValues#objects` [Unit]
+- C10: `MaskingTraceInterceptorTest.MaskedValues#extraArgument` [Unit]
+- C11: `MaskingTraceInterceptorTest.MaskedValues#render`（宣言が String で null） [Unit]
+- C12: `MaskingTraceInterceptorTest.MaskedValues#render`（宣言が Object で Integer） [Unit]
+- C13: `MaskingTraceInterceptorTest.MaskedValues#render`（宣言が int） [Unit]
+- C14: `MaskingTraceInterceptorTest.MaskedValues#render`（宣言が Object で本体つきの列挙の定数） [Unit]
+- C15: `MaskingTraceInterceptorTest.MaskedValues#render`（宣言が Enum で本体つきの列挙の定数） [Unit]
+
+#### 3. 変換メモ・抜け漏れ/要確認事項
+- 足した（3巡目 伏せ字）: 追跡の引数と戻り値を宣言の型で一律に伏せる部品の判断の分岐を、すべて通す単体テスト。例外の出し方と行の排他の失敗の扱いが変わらないことは、表「メソッドの呼び出しの追跡」の C14・C15 に置いた。
+- 重複候補: C12 は C09 の Integer の場合を、C14 は C03 の Object の場合を、判断の関数で直接見る（部品を通すか、関数を直接呼ぶかの違い）。C11〜C15 は分岐の網羅（JaCoCo の分岐）のための列で、小さいため残してよい。
+- 1つのメソッド（`#nullAndVoid`・`#render`）の中の独立した入力の組は、列を分けた。
+- 秘密・個人の値の漏れの確かめのため、消す候補にしない。
+
+### Spring MVC の本文のログ（application.yaml の OFF）
+
+#### 1. マトリクス型PCL
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 |
+| :--- | :--- | :--- | :---: | :---: |
+| IN | IN-1 | **[org.springframework.web のロガーの水準]** |  |  |
+| IN | IN-1.1 | └ TRACE | ◯ |  |
+| IN | IN-1.2 | └ DEBUG |  | ◯ |
+| IN | IN-2 | **[流す操作]** |  |  |
+| IN | IN-2.1 | └ ログイン（本文にメールアドレスとパスワード）・グループの作成（文字列化を上書きしない record の本文に目印の名前）・詳細・表示の設定の保存と読み取り（本文に目印の氏名） | ◯ | ◯ |
+| OU | OU-1 | **[応答]** |  |  |
+| OU | OU-1.1 | └ 状態コードが期待どおりで、詳細と表示の設定の応答の本文に目印の名前と氏名が載る（本文を値が通る） | ◯ | ◯ |
+| OU | OU-2 | **[ログ]** |  |  |
+| OU | OU-2.1 | └ DispatcherServlet のその水準の行が出ている（確かめになっている） | ◯ | ◯ |
+| OU | OU-2.2 | └ 目印（メールアドレス・グループの名前・氏名）・パスワード・アクセストークンがログに出ない | ◯ | ◯ |
+
+#### 2. 列とテストの対応表
+- C01: `SpringWebBodyLogIT#noBodyValueInTheLog`（TRACE） [IT]（3巡目 伏せ字で足した）
+- C02: `SpringWebBodyLogIT#noBodyValueInTheLog`（DEBUG） [IT]（同上）
+
+#### 3. 変換メモ・抜け漏れ/要確認事項
+- 足した（3巡目 伏せ字）: Spring MVC が本文と引数を文字列にして出すロガー（`RequestResponseBodyMethodProcessor`・`HttpEntityMethodProcessor`・`HandlerMethod`）を `application.yaml` で OFF に固定したことの確かめ。OFF を外すと、グループの作成の本文（`Read … to [GroupNameRequest[name=…]]`）・引数（`Arguments: [...]`）・応答（`Writing [GroupResponse[…]]`・`Writing [GroupDetailResponse[…]]`）に目印が出て落ちることを一度試した（試した後に戻した）。
+- 要求の道の問い合わせの部分（`?q=` など）は本文ではないため、この表では確かめない（DispatcherServlet の DEBUG・TRACE の行に出る。3巡目 伏せ字の報告を参照）。
+- 重複候補: 無い（C01 と C02 は `@EnumSource` の水準だけが違う。DEBUG は本文を 100 文字で切り、TRACE は全部を出すため、別の列として残す）。

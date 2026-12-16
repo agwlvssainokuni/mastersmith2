@@ -24,8 +24,7 @@ import java.util.List;
 
 /**
  * 定義の応答のカラムの {@code reference}（Intent 261029-reference-lookup-cleanup の U1、契約 C2 の ReferenceField）。選択肢は
- * REFERENCE で AVAILABLE のときだけ、ピッカーの情報は LOOKUP で AVAILABLE のときだけ持ち、ほかは載せない（BR3.6）。文字列にする
- * ときは選択肢の数だけを出す（BR10.1）。
+ * REFERENCE で AVAILABLE のときだけ、ピッカーの情報は LOOKUP で AVAILABLE のときだけ持ち、ほかは載せない（BR3.6）。
  *
  * <p>{@code labelValueType} は AVAILABLE のときだけ載せる（Intent 261102-timezone-ui-polish の U4、functional-spec.md D30・
  * security-design.md 2.1）。足すだけの項目で、ほかの項目の名前・型・値は変えない（NFR4.2.1）。
@@ -61,13 +60,5 @@ public record ReferenceFieldResponse(
                         : null,
                 field.picker() == null ? null : PickerInfoResponse.from(field.picker()),
                 field.status() == ReferenceStatus.AVAILABLE ? field.labelValueType() : null);
-    }
-
-    /** 種類・状態・選択肢の数・ラベルの列の型の名前だけを出す（値とラベルを出さない。BR10.1・D30）。 */
-    @Override
-    public String toString() {
-        return "ReferenceFieldResponse[kind=" + kind + ", status=" + status + ", options="
-                + (options == null ? "none" : options.size()) + ", picker=" + (picker != null) + ", labelValueType="
-                + labelValueType + "]";
     }
 }

@@ -33,8 +33,9 @@ import org.springframework.stereotype.Component;
  * record（{@code @ConfigurationProperties}。代理で包めないため）、起動クラス、追跡の仕組み自身（このパッケージ）。
  *
  * <p>対象のクラスの名前のロガーを使い、そのロガーが TRACE のときだけ文字列を組み立てて出す（既定の INFO では出さない）。
- * 追跡のログは文字列の組み立てで出す（キーと値の決まりの例外、NFR10.14）。引数と戻り値は文字列にされるため、秘密情報を持つ型は
- * 文字列化でその項目を伏せ字にする（U2 以降も同じ）。
+ * 追跡のログは文字列の組み立てで出す（キーと値の決まりの例外、NFR10.14）。引数と戻り値は、宣言の型で判断して一律に伏せ字にする
+ * （{@link MaskingTraceInterceptor}。3巡目 伏せ字）。そのまま出すのはプリミティブ・その包む型・列挙・{@code null}・{@code void} だけで、
+ * それ以外は値の文字列化を呼ばずに {@code 型の単純名[***]} にする。
  *
  * <p>自動の代理の仕組みより先に作られる部品のため、基盤の役割（{@code ROLE_INFRASTRUCTURE}）として宣言する。
  */
@@ -75,14 +76,15 @@ public class TraceAspect extends AbstractPointcutAdvisor {
     /**
      * 設定を当てた追跡の処理を作る。
      *
-     * <p>行の排他の失敗（待ちの上限切れ・行き詰まり）の例外の連なりを出さない {@link LockFailureSafeTraceInterceptor} を使う（Intent
-     * 260930-user-admin の U3、I-D1）。設定の項目と既定値は変えない。
+     * <p>引数と戻り値を宣言の型で一律に伏せ字にする {@link MaskingTraceInterceptor}（3巡目 伏せ字）を使う。行の排他の失敗（待ちの上限切れ・
+     * 行き詰まり）の例外の連なりを出さない扱い（{@link LockFailureSafeTraceInterceptor}。Intent 260930-user-admin の U3、I-D1）は、その
+     * 親のクラスが受け持つ。設定の項目と既定値は変えない。
      *
      * @param properties 追跡の設定
      * @return 追跡の処理
      */
     static CustomizableTraceInterceptor createInterceptor(TraceProperties properties) {
-        CustomizableTraceInterceptor traceInterceptor = new LockFailureSafeTraceInterceptor();
+        CustomizableTraceInterceptor traceInterceptor = new MaskingTraceInterceptor();
         traceInterceptor.setUseDynamicLogger(properties.useDynamicLogger());
         traceInterceptor.setHideProxyClassNames(properties.hideProxyClassNames());
         traceInterceptor.setLogExceptionStackTrace(properties.logExceptionStackTrace());

@@ -44,14 +44,7 @@ public final class ConstraintViolations {
      * @param sqlState 連なりで最初に見つかった SQLState（無ければ null）
      * @param text 制約の名前と SQL の例外の文を大文字にしてつないだ文（照らすためだけに使う）
      */
-    public record Evidence(boolean unique, boolean foreignKey, String sqlState, String text) {
-
-        /** 文には違反の値が入りうるため、SQLState と区分だけを出す。 */
-        @Override
-        public String toString() {
-            return "Evidence[unique=" + unique + ", foreignKey=" + foreignKey + ", sqlState=" + sqlState + "]";
-        }
-    }
+    public record Evidence(boolean unique, boolean foreignKey, String sqlState, String text) {}
 
     /**
      * 例外の連なりから手がかりを読み取る（同じ例外を2度たどらない）。

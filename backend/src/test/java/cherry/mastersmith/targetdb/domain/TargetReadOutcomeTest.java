@@ -26,22 +26,8 @@ import org.junit.jupiter.api.Test;
 /** 業務データの読み取りの口の結果（BR8.1、NFR 設計のレビュー R-02）の単体テスト。 */
 class TargetReadOutcomeTest {
 
-    /** 値を持つ型の偽物（文字列にすると値が出る）。 */
+    /** 値を持つ型の偽物。 */
     private record Secret(String value) {}
-
-    @Test
-    @DisplayName("done shows the simple name of the value type only, never the value")
-    void doneHidesTheValue() {
-        TargetReadOutcome<Secret> done = new TargetReadOutcome.Done<>(new Secret("ペン 100 円"));
-
-        assertThat(done.toString()).isEqualTo("Done[valueType=Secret]").doesNotContain("ペン");
-    }
-
-    @Test
-    @DisplayName("done with a null value says null")
-    void doneWithNull() {
-        assertThat(new TargetReadOutcome.Done<>(null).toString()).isEqualTo("Done[valueType=null]");
-    }
 
     @Test
     @DisplayName("done keeps the value for the caller")

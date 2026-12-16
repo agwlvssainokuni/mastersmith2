@@ -18,8 +18,7 @@ package cherry.mastersmith.auth.domain;
 import java.util.Objects;
 
 /**
- * リフレッシュトークンの値（平文）を包む型。文字列化では値を伏せる（{@code ***}）。値は Cookie で渡す直前と、受け取った直後に
- * ハッシュにするまでだけ持つ。
+ * リフレッシュトークンの値（平文）を包む型。値は Cookie で渡す直前と、受け取った直後にハッシュにするまでだけ持つ。
  *
  * @param value トークンの値
  */
@@ -28,11 +27,5 @@ public record RefreshTokenValue(String value) {
     /** 値が null でないことを確かめる。 */
     public RefreshTokenValue {
         Objects.requireNonNull(value, "value");
-    }
-
-    /** 値を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "***";
     }
 }

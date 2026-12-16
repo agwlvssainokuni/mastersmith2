@@ -51,7 +51,6 @@ class ColumnWriteRulesFactoryTest {
         assertThat(rules.pattern()).isEqualTo("[a-z]+");
         assertThat(rules.min()).as("文字の型に min は当てない").isNull();
         assertThat(rules.precision()).isNull();
-        assertThat(rules.toString()).doesNotContain("[a-z]+");
     }
 
     @Test

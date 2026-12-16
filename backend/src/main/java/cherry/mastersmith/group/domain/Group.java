@@ -129,10 +129,4 @@ public class Group {
     public Instant getUpdatedAt() {
         return updatedAt;
     }
-
-    @Override
-    public String toString() {
-        return "Group[groupId=" + groupId + ", name=" + name + ", createdAt=" + createdAt + ", updatedAt=" + updatedAt
-                + "]";
-    }
 }

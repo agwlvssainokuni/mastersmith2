@@ -17,15 +17,7 @@ package cherry.mastersmith.invitation.web;
 
 /**
  * リンクの確かめの要求（{@code POST /api/registration/verify}、契約 C6 の TokenRequest）。トークンは本文だけで受け取る（BR3.5）。
- * 文字列にするとトークンを伏せる。
  *
  * @param token 招待のトークン
  */
-public record TokenRequest(String token) {
-
-    /** トークンを伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "TokenRequest[token=***]";
-    }
-}
+public record TokenRequest(String token) {}

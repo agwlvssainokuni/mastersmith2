@@ -81,10 +81,4 @@ public class PermissionSettingId implements Serializable {
     public int hashCode() {
         return Objects.hash(roleId, schemaName, tableName, columnName);
     }
-
-    /** ID と階層だけを出す。 */
-    @Override
-    public String toString() {
-        return "PermissionSettingId[roleId=" + roleId + "]";
-    }
 }

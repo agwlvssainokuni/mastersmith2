@@ -22,12 +22,4 @@ package cherry.mastersmith.businessdata.domain;
  * @param dslHash DSL の識別（無ければ null）
  * @param workRoleId 作業ロールの ID（無ければ null）
  */
-public record RequestedDefinitionId(String dslHash, Long workRoleId) {
-
-    /** 長さだけを出す（形を確かめていない値をそのまま出さない）。 */
-    @Override
-    public String toString() {
-        return "RequestedDefinitionId[dslHash=" + (dslHash == null ? "null" : dslHash.length() + "chars")
-                + ", workRoleId=" + workRoleId + "]";
-    }
-}
+public record RequestedDefinitionId(String dslHash, Long workRoleId) {}

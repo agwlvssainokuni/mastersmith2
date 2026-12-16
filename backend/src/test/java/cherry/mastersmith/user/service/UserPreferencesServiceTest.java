@@ -403,17 +403,4 @@ class UserPreferencesServiceTest {
                 .isEqualTo(new PasswordChangeResult.UserNotFound());
         verifyNoInteractions(publisher);
     }
-
-    @Test
-    @DisplayName("the string forms of the inputs never carry the passwords or the name")
-    void inputsMaskSecrets() {
-        assertThat(PasswordChangeCommand.of(CURRENT, NEW, NEW).toString())
-                .doesNotContain(CURRENT)
-                .doesNotContain(NEW);
-        assertThat(new PreferencesCommand(
-                                "user@example.com", "ja", "system", "md", new DisplayTimeZoneInput.Text("SECRET-ZONE"))
-                        .toString())
-                .doesNotContain("user@example.com")
-                .doesNotContain("SECRET-ZONE");
-    }
 }

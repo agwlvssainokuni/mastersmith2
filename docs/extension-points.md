@@ -27,5 +27,5 @@
 | アクセス拒否の出来事（アクセス制御が提供） | `cherry.mastersmith.access.domain.AdminAccessDeniedEvent`（`eventType`＝`ACCESS_DENIED`・`occurredAt`・`result`＝`FAILURE`・`failureReason`・`enteredEmail`（分かるときだけ）・`sourceIp`・`userAgent`・`requestPath`・`traceId`）を `ApplicationEventPublisher` で知らせる。受け取りは `@EventListener` で**要求と同じスレッド・応答を書く前**に行う（内部DBの更新を伴わないため、認証の出来事と異なり確定の後ではない）。受け取り側の失敗で 401／403 の応答は変わらない | 監査ログ |
 | 役割・権限の判定の置き場所（アクセス制御が提供） | `cherry.mastersmith.access.web.AdminAuthorizationManager`。役割・権限の判定を足すときはここに足す | アクセス制御 |
 
-- 秘密情報を持つ型は、文字列化（`toString`）でその項目を伏せ字にしてください（メソッドの呼び出しの追跡が引数と戻り値を文字列にするため）。
+- メソッドの呼び出しの追跡は、引数と戻り値を宣言の型で一律に伏せます（プリミティブ・包む型・列挙のほかは `型名[***]`）。秘密情報を持つ型の `toString` を伏せる形にする必要はありませんが、秘密情報や個人に関する値を数の型や列挙で宣言して渡さないでください。アプリのロガーには、その型の値をそのまま渡さず、ID か伏せた値を渡してください。
 - 画面での表示の制御はサーバー側の権限の確認の代わりになりません。データは API の側で守ります。

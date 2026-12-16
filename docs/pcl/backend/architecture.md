@@ -1,6 +1,6 @@
 # 構造の決まり（ArchUnit）と API の分類の印のテストの PCL
 
-`backend/src/test/java/cherry/mastersmith/` の直下のテスト（`ApiAccessArchitectureTest`・`ApiAccessConsistencyIT`・`ApiAccessRulesTest`・`ArchitectureTest`・`PublicApiInventoryTest`）と、すべての機能のパッケージの境界の構造の検査（`*BoundaryArchitectureTest`・`PgTestBoundaryArchitectureTest`）を、マトリクス型の PCL に書き起こしたものです。書き方は `docs/pcl/README.md` に従います。
+`backend/src/test/java/cherry/mastersmith/` の直下のテスト（`ApiAccessArchitectureTest`・`ApiAccessConsistencyIT`・`ApiAccessRulesTest`・`ArchitectureTest`・`PublicApiInventoryTest`・`ApplicationSecretLeakIT`）と、すべての機能のパッケージの境界の構造の検査（`*BoundaryArchitectureTest`・`PgTestBoundaryArchitectureTest`）を、マトリクス型の PCL に書き起こしたものです。書き方は `docs/pcl/README.md` に従います。
 
 構造の検査は、機能ごとではなく「構造の決まり」の種類ごとの表にまとめます。全体の `ArchitectureTest` と機能ごとの境界テストの重なりや、「X は Y に依存しない」と「Y に依存してよいのは Z だけ」の両側から同じ向きを確かめている組が見えるようにするためです。各機能の PCL（`docs/pcl/backend/<機能>.md`）には境界テストを置きません。
 
@@ -13,6 +13,7 @@
 | `ApiAccessRulesTest.java` | Arch（検査の検査。違反の見本に規則を当てる） |
 | `ApiAccessConsistencyIT.java` | IT |
 | `PublicApiInventoryTest.java` | Unit（検査の検査） |
+| `ApplicationSecretLeakIT.java` | IT-TC PostgreSQL（3巡目 伏せ字で足した、アプリ全体の漏えいの防止。構造の検査ではないが、ルートの直下のテストのためここに置く） |
 | `access/AccessBoundaryArchitectureTest.java` | Arch |
 | `appearance/AppearanceBoundaryArchitectureTest.java` | Arch |
 | `audit/AuditBoundaryArchitectureTest.java` | Arch |
@@ -53,10 +54,11 @@
 5. 構造の決まり（内部DB の PostgreSQL の結合テストの部品）（8 列）
 6. API の分類の印（ApiAccess。印と道の規則）（15 列）
 7. API の分類の印（PUBLIC の口の一覧）（6 列）
+8. アプリ全体の漏えいの防止（root の TRACE。ApplicationSecretLeakIT）（22 列）
 
 ## 重複候補の要約
 
-- 全体で 7 枚の表・115 列（2巡目 段3で 10 列を消した。前は 125 列）。重複が疑われる組は約 30 組（同じ規則・同じ層で包まれるものが多い）。
+- 全体で 8 枚の表・137 列（3巡目 伏せ字で、アプリ全体の漏えいの防止の表（22 列）を足した。2段目で、その表の確かめの範囲（OU-1.1）を直し、C10 に確かめを1つ足した（列の数は変わらない）。前は 7 枚・115 列。2巡目 段3で 10 列を消した。その前は 125 列）。重複が疑われる組は約 30 組（同じ規則・同じ層で包まれるものが多い）。
 - 段4（重複をまとめる）では、構造の検査（`ArchitectureTest`・`*BoundaryArchitectureTest`・`ApiAccessArchitectureTest` など）に手を付けないため、この PCL の「まとめる候補」はすべて残した（各表の変換メモに書いた）。ルートの直下の `ApiAccessRulesTest`・`PublicApiInventoryTest`・`ApiAccessConsistencyIT` も変えていない。
 - 段3（重複を消す）で、3つを消した: `DslManageBoundaryArchitectureTest#webDoesNotUseRepository` と `AuditBoundaryArchitectureTest#transactionsOnlyInAuditService`（全体の `ArchitectureTest` に完全に含まれる。依頼者の承認による）、`ApiAccessConsistencyIT#evaluatorIsAvailable`（同じクラスの `sameSetAsStaticCheck` に含まれる）。`DslManageBoundaryArchitectureTest#transactionsOnlyInService` は書き方では全体の規則に完全には含まれないため残した。機能の境界テストどうしの包含（下の user → auth など）は、承認の範囲の外のため残した。
 - いちばんはっきりしたもの（同じ規則を2つのクラスに書いている）: `AuthBoundaryArchitectureTest#userDoesNotDependOnAuth` と `UserAdminBoundaryArchitectureTest#userDoesNotDependOnAuth` は同じ規則（user は auth に依存しない）。さらに `UserBoundaryArchitectureTest#dependsOnlyOnCommon` の一覧にも auth があり、2つとも包まれる。2巡目 段3で2つとも消した。
@@ -517,3 +519,79 @@
 - 消した（2巡目 段3）: C01（`PublicApiInventoryTest#holdsNineEntries`。一覧の件数の定数 9 と 14 を写して比べる）。一覧が実際の PUBLIC の口と一致することは C10 が確かめる。
 - 消した（2巡目 段3）: C05・C06・C07（`#renamedPathVariableIsReported`・`#addedErrorMethodIsReported`・`#removedErrorMethodIsReported`）。道の変数の名前や方法の集まりが変わると別の行として扱われることは、一覧の行（record）と `Set` の等しさ（Java の振る舞い）だけを見ていた。比べ（`PublicApiInventory#diff`）の2つの枝（増えた行・減った行）は C03・C04 が確かめ、方法の集まりが違えば別の行になることは C09 も確かめる。
 - PUBLIC の口の実際の応答（ログインなしで 200）は、各機能の IT（`ProblemTypePageIT`・`AppearanceApiIT` など）が確かめる。
+
+### アプリ全体の漏えいの防止（root の TRACE。ApplicationSecretLeakIT）
+
+#### 1. マトリクス型PCL
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[起動の構成]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ root のロガーを TRACE にした本物のアプリ1つ（内部DB は組み込みの H2、対象DB は PostgreSQL のコンテナ、メールの受け手は JVM の中の SMTP） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[流す操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 初期管理者を作る起動 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 対象DB のスキーマの読み取り |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ ログイン・失敗・更新・DSL のプレビュー・ログアウト・管理の口の拒否（403・401・細工した道の 400）・停止と停止中の3つの入口 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 監査の書き込みを失敗させたログイン |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ パスワードの変更（失敗2・成功）・表示の設定の保存（成功・拒否・表示のタイムゾーンの拒否2）と読み取り |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ 表示の設定の保存の書き込みで利用者の行の排他の上限切れ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ 同じメールアドレスの利用者の作成の重なり（一意の違反） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.8 | └ 招待・送り直し・重なり・改行入りの宛先・リンクの確かめ・登録の完了（成功と拒否） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.9 | └ メールの送信の成功と入力の誤り（本番のテンプレート） |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.10 | └ 利用者の一覧の検索（目印・氏名・長すぎる文字）・氏名と言語の変更（成功・拒否・無い利用者） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.11 | └ 利用者の5つの操作・拒否（管理者の重なり・自分）・無い利用者・停止の解除・ロックの解除 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.12 | └ グループの詳細・一覧・メンバーの足し外し |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.13 | └ ロールの作成・同じ名前の作成・権限の保存・テーブルの木・消去・一覧・詳細・削除 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.14 | └ ロールの割り当て・割り当ての一覧・利用者のロール・作業ロールの読み取りと切り替え・自分の木・外し |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.15 | └ 権限の YAML の確かめ・反映・誤りのある確かめ・書き出し |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.16 | └ メニューの読み取り（表示名に目印） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.17 | └ 誤りのある DSL の投入（意味の誤り・重なったキー） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.18 | └ 上限つきの YAML の読み込み（結果の木・重なったキーの拒否） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.19 | └ 業務データの一覧・詳細・400・404・22P02・DSL に無い名前 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.20 | └ 業務データの作成・更新・削除・一意と外部キーの違反・CHECK の拒否・不正な値・DSL に無い名前・監査の書き込みの失敗 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.21 | └ 他テーブル参照の定義・検索・ラベル・確かめ・数え・DSL と対象DB の食い違い・時間切れ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.22 | └ 保存の前の参照の確かめ（成功・拒否・時間切れ・食い違い） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ それまでに入れたすべての秘密の値（ほかのテストのものを含む）が、確かめの範囲のロガーの行に出ない。範囲は、名前が `cherry.mastersmith` で始まるロガーと、`application.yaml` で OFF に固定したすべてのロガー（仕様書 PLT-061 の表。その下のロガーを含む）。依存のライブラリの、固定していないロガーは範囲の外 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1.2 | └ メソッドの呼び出しの追跡の行が出ていて、伏せ字（`[***]`）を含む行がある（範囲の外の行も含めて見る） | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1.3 | └ メソッドの呼び出しの追跡の行が出ている（数や列挙だけの引数・例外の行・件数の問い合わせの行。伏せ字の有無は見ない） |  | ◯ |  |  |  | ◯ |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[応答・結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 状態コード・結果が期待どおり（確かめになっていること） |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-2.2 | └ 応答の本文に秘密の値・パスワードのハッシュ・内部の例外の名前が出ない |  |  | ◯ |  | ◯ | ◯ |  | ◯ |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-3 | **[監査]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 監査の行にパスワード・トークン・ハッシュ・個人の値が無い |  |  | ◯ |  | ◯ |  |  | ◯ |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  | ◯ |
+| OU | OU-3.2 | └ 監査の行が増えない |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+
+#### 2. 列とテストの対応表
+- C01: `ApplicationSecretLeakIT#startup` [IT-TC PostgreSQL] — もとの `AuthSecretLeakIT.Flow`（起動の分）・`UserSecretLeakIT.InitialAdmin`（作成の分）・`TargetDbSecretLeakIT`（資格情報）
+- C02: `ApplicationSecretLeakIT#targetSchemaRead` [IT-TC PostgreSQL] — もとの `TargetDbSecretLeakIT`（読み取りの成功の側）
+- C03: `ApplicationSecretLeakIT.Authentication#loginFlow` [IT-TC PostgreSQL] — もとの `AuthSecretLeakIT.Flow`・`.Suspension`・`AccessSecretLeakIT`
+- C04: `ApplicationSecretLeakIT.Authentication#auditWriteFailure` [IT-TC PostgreSQL] — もとの `AuditSecretLeakIT#noSecretInTheRowsOrTheLog`（監査の失敗の分）
+- C05: `ApplicationSecretLeakIT.Users#passwordAndPreferences` [IT-TC PostgreSQL] — もとの `UserSecretLeakIT.PasswordAndPreferences`・`.DisplayTimeZone`
+- C06: `ApplicationSecretLeakIT.Users#preferencesLockTimeout` [IT-TC PostgreSQL] — もとの `UserSecretLeakIT.LockTimeout`
+- C07: `ApplicationSecretLeakIT.Users#uniqueViolation` [IT-TC PostgreSQL] — もとの `UserSecretLeakIT.UniqueViolation`
+- C08: `ApplicationSecretLeakIT.InvitationsAndMail#invitationFlow` [IT-TC PostgreSQL] — もとの `InvitationSecretLeakIT.Flow#noSecretLeaks`
+- C09: `ApplicationSecretLeakIT.InvitationsAndMail#directMail` [IT-TC PostgreSQL] — もとの `MailSecretLeakIT#successLeaksNothing`・`#inputErrorLeaksNothing`
+- C10: `ApplicationSecretLeakIT.UserAdministration#listAndProfile` [IT-TC PostgreSQL] — もとの `UserAdminSecretLeakIT#traceLevel`（3巡目 伏せ字の2段目で、件数の問い合わせ（`Repository#countBySearch`）の追跡の行が出ていることの確かめを足した。OU-1.3）
+- C11: `ApplicationSecretLeakIT.UserAdministration#operations` [IT-TC PostgreSQL] — もとの `UserAdminSecretLeakIT#operationsTraceLevel`（上限切れの6つを除く）
+- C12: `ApplicationSecretLeakIT#groupMembers` [IT-TC PostgreSQL] — もとの `GroupSecretLeakIT.Members`・`AuditSecretLeakIT#groupRowsCarryNoPersonalValues`
+- C13: `ApplicationSecretLeakIT.Roles#operations` [IT-TC PostgreSQL] — もとの `RoleSecretLeakIT.Operations#noSecretsInTheLog`
+- C14: `ApplicationSecretLeakIT.Roles#assignments` [IT-TC PostgreSQL] — もとの `RoleSecretLeakIT.Operations#noPersonalValuesOfAssignedUsers`
+- C15: `ApplicationSecretLeakIT.Roles#transfer` [IT-TC PostgreSQL] — もとの `RoleSecretLeakIT.Operations#noYamlContentInTheLog`
+- C16: `ApplicationSecretLeakIT.NavigationAndDsl#navigation` [IT-TC PostgreSQL] — もとの `NavigationSecretLeakIT`
+- C17: `ApplicationSecretLeakIT.NavigationAndDsl#dslSubmit` [IT-TC PostgreSQL] — もとの `DslSecretLeakIT`
+- C18: `ApplicationSecretLeakIT.NavigationAndDsl#safeYamlRead` [IT-TC PostgreSQL] — もとの `SafeYamlReaderSecretLeakIT`
+- C19: `ApplicationSecretLeakIT.BusinessData#reads` [IT-TC PostgreSQL] — もとの `BusinessDataSecretLeakIT.Reads`（接続を拒む先を除く）
+- C20: `ApplicationSecretLeakIT.BusinessData#writes` [IT-TC PostgreSQL] — もとの `BusinessDataSecretLeakIT.Writes`（接続を拒む先を除く）
+- C21: `ApplicationSecretLeakIT.BusinessData#referenceReads` [IT-TC PostgreSQL] — もとの `BusinessDataSecretLeakIT.ReferenceReads`（接続を拒む先を除く）
+- C22: `ApplicationSecretLeakIT.BusinessData#referenceWrites` [IT-TC PostgreSQL] — もとの `BusinessDataSecretLeakIT.ReferenceWrites`（接続を拒む先を除く）
+
+#### 3. 変換メモ・抜け漏れ/要確認事項
+- 足した（3巡目 伏せ字の1段目）: 機能ごとの `*SecretLeakIT`（16 クラス）が通していた主な流れを、root を TRACE にした1つのアプリでまとめて通すテスト。2段目で型ごとの `toString` の伏せ字を外した後の安全の網にし、古い 16 クラスを2段目で消した（1段目の時点では、各機能の PCL の SecretLeakIT の表と重複候補だった。各機能の PCL の変換メモに書いた）。1つのテストのメソッドの中の一連の流れ（後の要求が前の結果を使う）は1列にまとめた。
+- ログは本番と同じ JSON の書き方でテストの受け手にため（アプリが起きている間は標準出力の受け手を外す）、各テストの終わりに、それまでに入れたすべての秘密の値と照らす（OU-1.1）。見つかったときはロガーの名前と値の種類だけを出す。JVM の中の SMTP の受け手（テストの部品）のロガーは INFO にした。
+- 1段目の時点では、root の TRACE で初めて見えた部品のロガー（Hibernate の値の書き出し・Tomcat の要求の生の受け取り・Hikari の設定の書き出し・Spring のトランザクションと Spring Security の DEBUG・TRACE など）から値が出るため、22 列のうち 20 列が OU-1.1 で落ちる（HTTP の要求と内部DB の読み書きを通らない C09・C18 は通る。行を確かめの対象から外さず、失敗のままにした。指揮役の判断を待つ）。それらの部品のロガーを INFO にした試しでは、Spring Data の repository の追跡の例外の行（C07）を除く 21 列が通った。
+- もとのクラスにあって、この表に入れていない確かめ（別のアプリの起動・別の受け手・接続を拒む先・決まった形のログの項目など）は、3巡目 伏せ字の報告に「移していないもの」として一覧にした。2段目で、古い 16 クラスを消す前に、それらをもとの機能の結合テストへ移した（移し先と、移さなかった確かめは各機能の PCL の変換メモ）。
+- 直した（3巡目 伏せ字の2段目）: 確かめの範囲を変えた（OU-1.1。依頼者の決定（案B）と2段目の指揮役の決定。テストのクラスの説明のとおり）。範囲は、名前が `cherry.mastersmith` で始まるロガーと、`application.yaml` で OFF に固定したすべてのロガー（仕様書 PLT-061 の表。その下のロガーを含む）の行。OFF に固定したロガーを範囲に入れるのは、固定が外されたら値が出て落ちる網にするため（機能ごとの古い `*SecretLeakIT` が見張っていた固定を引き継ぐ）。依存のライブラリの、固定していないロガー（Hibernate・Tomcat・Hikari・Spring のトランザクションと Security・`DispatcherServlet` など）が DEBUG・TRACE で値を出すことは範囲の外とし、追跡の行が出て伏せ字（`[***]`）を含むことの確かめ（OU-1.2）にだけ使う。上の「1段目の時点では」の 20 列の失敗は、この範囲で解いた。
+- 確かめた（3巡目 伏せ字の2段目。列ではなく記録として書く）: 本体の型ごとの `toString` の上書きを外した後も、22 列すべてが通る。`application.yaml` の OFF の固定を外すと落ちる: `HandlerMethod` の固定を外すと 22 列のうち 16 列、JDBC のドライバー・メールの部品・Hibernate の SQL の失敗・`StatementCreatorUtils`・Tomcat の固定を外すと 11 列が落ちた。MySQL・MariaDB のドライバーと Tomcat の行は、流れに当たる道が無く出なかった（その固定を外しても落ちない）。
+- 足した（3巡目 伏せ字の2段目）: C10 に、件数の問い合わせ（`Repository#countBySearch`）の追跡の行が出ていることの確かめを足した（OU-1.3。もとは `UserAdminSecretLeakIT#traceLevel`）。
+- C04 は、監査の書き込みの失敗の ERROR が記録しようとした項目として入力されたメールアドレスを載せる決まった振る舞い（`docs/spec/02-errors-security.md` の注「食い違い」）のため、メールアドレスを秘密の値に入れていない（もとの `AuditSecretLeakIT` と同じ範囲）。
+- C03 の監査の行の確かめは、ログインで入れたメールアドレスを `entered_email` に持つ決まった項目のため、パスワード・トークン・ハッシュだけを見る。

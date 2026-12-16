@@ -8,7 +8,6 @@
 |---|---|
 | `backend/src/test/java/cherry/mastersmith/user/UserBoundaryArchitectureTest.java` | [Arch] |
 | `backend/src/test/java/cherry/mastersmith/user/domain/DisplayNameTest.java` | [Unit]・[Prop] |
-| `backend/src/test/java/cherry/mastersmith/user/domain/DisplayTimeZoneInputTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/user/domain/EmailAddressTest.java` | [Unit]・[Prop] |
 | `backend/src/test/java/cherry/mastersmith/user/domain/FieldErrorsTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/user/domain/InitialAdminRescueConditionTest.java` | [Unit]・[Prop] |
@@ -37,8 +36,7 @@
 | `backend/src/test/java/cherry/mastersmith/user/service/DummyPasswordHashTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/user/service/InitialAdminIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/user/service/InitialAdminInitializerTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/user/service/InitialAdminPropertiesTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/user/service/InitialAdminRescueIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/user/service/InitialAdminRescueIT.java` | [IT]（3巡目 伏せ字で、`UserSecretLeakIT.InitialAdmin` の救済の確かめを `#rescuesAllThreeConditions` としてこのクラスへ戻した） |
 | `backend/src/test/java/cherry/mastersmith/user/service/PasswordChangeConcurrencyIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/user/service/PreferencesPartialUpdateIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/user/service/UserAccountServiceTest.java` | [Unit] |
@@ -49,71 +47,75 @@
 | `backend/src/test/java/cherry/mastersmith/ProblemTypeCatalogsTest.java` | [Unit]（段4で作った、機能をまたぐ問題の種類の表。もとの `UserProblemTypesTest#bilingual` と `UserProblemTypeCatalogTest` をまとめた。user の行だけをこの PCL に置く） |
 | `backend/src/test/java/cherry/mastersmith/user/service/UserSummariesByIdsIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/user/service/UserSuspensionIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/user/web/MePreferencesApiIT.java` | [IT]（段4で、もとの `MePreferencesDisplayTimeZoneApiIT` を組 `DisplayTimeZone`（`@Nested`）にまとめた。2巡目 段3で、もとの `MePasswordApiIT` を組 `Password`（`@Nested`）にまとめた） |
+| `backend/src/test/java/cherry/mastersmith/user/web/MePreferencesApiIT.java` | [IT]（段4で、もとの `MePreferencesDisplayTimeZoneApiIT` を組 `DisplayTimeZone`（`@Nested`）にまとめた。2巡目 段3で、もとの `MePasswordApiIT` を組 `Password`（`@Nested`）にまとめた。3巡目 伏せ字で、もとの `UserSecretLeakIT.DisplayTimeZone` の「拒否は ERROR にならない」を組 `DisplayTimeZone` の `#rejectionIsNotAnError` として移した） |
 | `backend/src/test/java/cherry/mastersmith/user/web/MePreferencesQueryCountIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/user/web/PreferencesRequestTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/user/web/PreferencesTraceExposureIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/user/web/UserSecretLeakIT.java` | [IT]（段4で、もとの `MeSecretLeakIT`・`PreferencesSecretLeakIT`・`MePreferencesLockTimeoutLeakIT`・`UserUniqueViolationSecretLeakIT`・`InitialAdminSecretLeakIT` の5クラスを、`PasswordAndPreferences`・`DisplayTimeZone`・`LockTimeout`・`UniqueViolation`・`InitialAdmin` の組（`@Nested`）にまとめた） |
 内部DB を PostgreSQL にした結合テスト（`[Pg-IT]`）は `@InternalDbPostgresIT` の付いた2つで、明示の指定を付けたときだけ流れます。Testcontainers の対象DB を使うテスト（`[IT-TC]`）はこの機能にはありません。
 
 ## 表の目次
 
 1. DisplayName（氏名の決まり）（26 列）
-2. DisplayTimeZoneInput（表示のタイムゾーンの保存の入力）（2 列）
-3. EmailAddress（メールアドレスの正規化・形の判定・伏せ字）（24 列）
-4. FieldErrors（入力の誤りの業務エラーの組み立て）（2 列）
-5. InitialAdminRescueCondition.code（救済の条件のつなぎ方）（10 列）
-6. InitialAdminRescuedEvent・InitialAdminCreatedEvent（初期管理者の出来事）（7 列）
-7. PasswordChangeValidation（パスワードの変更の入力の検証）（17 列）
-8. PasswordChangedEvent（パスワードの変更の出来事）（9 列）
-9. PasswordPolicy（パスワードの長さの決まり）（12 列）
-10. Password（パスワードの値）（2 列）
-11. Language・Theme・FontSize（言語・テーマ・文字の大きさの値の決まり）（20 列）
-12. PreferencesValidation・Preferences（プリファレンスの保存の入力の検証と値）（17 列）
-13. ProfileValidation・ProfileUpdate（管理者による氏名と言語の変更の検証）（13 列）
-14. RedactedText（伏せ字の文字列）（2 列）
-15. SearchText（一覧の検索の文字）（15 列）
-16. TimeZoneName（表示のタイムゾーンの名前の門）（28 列）
-17. UserProblemTypes・UserProblemTypeCatalog（利用者の問題の種類）（4 列）
-18. 構造の決まり（user の境界）（3 列）
-19. UserRepository（読み取り: findByEmail・findById・existsByRedactedEmail）（8 列）
-20. UserRepository.savePreferences（プリファレンスの保存の1文）（12 列）
-21. UserRepository.updatePasswordHashIfUnchanged（読んだハッシュが今の値のときだけ書く）（5 列）
-22. UserRepository.updateSuspended（停止の列の更新）（4 列）
-23. 利用者の表（users）のスキーマと移行（17 列）
-24. UserRepository（管理の一覧の問い合わせと検索）（17 列）
-25. UserRepository（管理の更新と1件の読み: updateProfile・updateAdminFlag・findAdminRow・findActiveAdminIds）（9 列）
-26. UserRowLockRepository（利用者の行の排他）（18 列）
-27. UserAccountService.verifyPassword（パスワードの照合）（10 列）
-28. UserAccountService.createUser（利用者の作成）（22 列）
-29. UserAccountService（読み取りの口: findById・findDisplayName・existsByEmail・findSummariesByIds）（15 列）
-30. UserAccountService（停止・再開: isSuspended・setSuspended）（11 列）
-31. UserAccountService（管理の一覧と氏名・言語の変更: findAdminPage・updateProfile）（14 列）
-32. UserAccountService（排他の口と管理の印: lockAdminRowsInIdOrder・lockUserRow・findAdminSummary・setAdmin）（13 列）
-33. UserAccountService.rescueInitialAdmin（初期管理者の救済）（15 列）
-34. InitialAdminInitializer（起動のときの初期管理者の作成と救済）（16 列）
-35. InitialAdminProperties（初期管理者の設定の文字列化）（3 列）
-36. DummyPasswordHash（未登録のときに照合するダミーのハッシュ）（6 列）
-37. UserPreferencesService（プリファレンスの読み書き: getPreferences・savePreferences）（13 列）
-38. UserPreferencesService.changePassword（パスワードの変更）（12 列）
-39. 表示のタイムゾーンの列がほかの更新で消えないこと（3 列）
-40. POST /api/me/password（パスワードの変更の API）（23 列）
-41. GET /api/me/preferences（プリファレンスの読み取りの API）（9 列）
-42. PUT /api/me/preferences（4項目の保存の API）（15 列）
-43. PUT /api/me/preferences（表示のタイムゾーンの項目）（24 列）
-44. PreferencesRequest・PreferencesResponse（プリファレンスの要求・応答の変換）（14 列）
-45. 自分の設定の API（/api/me/）の秘密の漏れ（4 列）
-46. GET・PUT /api/me/preferences の文の数と接続の数（2 列）
+2. EmailAddress（メールアドレスの正規化・形の判定・伏せ字）（24 列）
+3. FieldErrors（入力の誤りの業務エラーの組み立て）（2 列）
+4. InitialAdminRescueCondition.code（救済の条件のつなぎ方）（10 列）
+5. InitialAdminRescuedEvent・InitialAdminCreatedEvent（初期管理者の出来事）（7 列）
+6. PasswordChangeValidation（パスワードの変更の入力の検証）（17 列）
+7. PasswordChangedEvent（パスワードの変更の出来事）（9 列）
+8. PasswordPolicy（パスワードの長さの決まり）（12 列）
+9. Password（パスワードの値）（2 列）
+10. Language・Theme・FontSize（言語・テーマ・文字の大きさの値の決まり）（20 列）
+11. PreferencesValidation・Preferences（プリファレンスの保存の入力の検証と値）（16 列）
+12. ProfileValidation・ProfileUpdate（管理者による氏名と言語の変更の検証）（12 列）
+13. RedactedText（伏せ字の文字列）（2 列）
+14. SearchText（一覧の検索の文字）（14 列）
+15. TimeZoneName（表示のタイムゾーンの名前の門）（28 列）
+16. UserProblemTypes・UserProblemTypeCatalog（利用者の問題の種類）（4 列）
+17. 構造の決まり（user の境界）（3 列）
+18. UserRepository（読み取り: findByEmail・findById・existsByRedactedEmail）（8 列）
+19. UserRepository.savePreferences（プリファレンスの保存の1文）（12 列）
+20. UserRepository.updatePasswordHashIfUnchanged（読んだハッシュが今の値のときだけ書く）（5 列）
+21. UserRepository.updateSuspended（停止の列の更新）（4 列）
+22. 利用者の表（users）のスキーマと移行（17 列）
+23. UserRepository（管理の一覧の問い合わせと検索）（17 列）
+24. UserRepository（管理の更新と1件の読み: updateProfile・updateAdminFlag・findAdminRow・findActiveAdminIds）（9 列）
+25. UserRowLockRepository（利用者の行の排他）（18 列）
+26. UserAccountService.verifyPassword（パスワードの照合）（8 列）
+27. UserAccountService.createUser（利用者の作成）（20 列）
+28. UserAccountService（読み取りの口: findById・findDisplayName・existsByEmail・findSummariesByIds）（11 列）
+29. UserAccountService（停止・再開: isSuspended・setSuspended）（11 列）
+30. UserAccountService（管理の一覧と氏名・言語の変更: findAdminPage・updateProfile）（13 列）
+31. UserAccountService（排他の口と管理の印: lockAdminRowsInIdOrder・lockUserRow・findAdminSummary・setAdmin）（13 列）
+32. UserAccountService.rescueInitialAdmin（初期管理者の救済）（15 列）
+33. InitialAdminInitializer（起動のときの初期管理者の作成と救済）（16 列）
+34. DummyPasswordHash（未登録のときに照合するダミーのハッシュ）（6 列）
+35. UserPreferencesService（プリファレンスの読み書き: getPreferences・savePreferences）（12 列）
+36. UserPreferencesService.changePassword（パスワードの変更）（11 列）
+37. 表示のタイムゾーンの列がほかの更新で消えないこと（3 列）
+38. POST /api/me/password（パスワードの変更の API）（23 列）
+39. GET /api/me/preferences（プリファレンスの読み取りの API）（9 列）
+40. PUT /api/me/preferences（4項目の保存の API）（15 列）
+41. PUT /api/me/preferences（表示のタイムゾーンの項目）（25 列）
+42. PreferencesRequest・PreferencesResponse（プリファレンスの要求・応答の変換）（12 列）
+43. 自分の設定の API（/api/me/）の秘密の漏れ（1 列）
+44. GET・PUT /api/me/preferences の文の数と接続の数（2 列）
 
 ## 重複候補の要約
 
-表ごとの「3. 変換メモ」に、重複が疑われる列の組を約 50 組挙げました（同じ層で完全に同じ組、一方が他方に含まれる組、層だけが違う組を含みます）。目立つものを、判断の強さの順に並べます。段3（重複を消す）で、下の「消した」の表の 6 組と、漏れの確かめの INFO の回 3 つ（`UserUniqueViolationSecretLeakIT#infoLevel`・`InitialAdminSecretLeakIT` の INFO の回・`MePreferencesLockTimeoutLeakIT#infoLevel`。残す側は同じクラスの TRACE の回で、本体にログの水準で分かれる経路は無い）を消しました（合わせて 14 列を外しました）。段4（重複をまとめる）で、5つの SecretLeakIT を `UserSecretLeakIT` の組（`@Nested`）にまとめ（Spring のテストの文脈の起動が4回から1回になった。初期管理者の組は、もとどおり自分でアプリを2回起こす。TRACE の確かめは全部残した）、同じ文脈と同じ準備の `MePreferencesDisplayTimeZoneApiIT` を `MePreferencesApiIT` の組 `DisplayTimeZone` にまとめ、`PUT /api/me/preferences` の一括代入の防止の3つの確かめと、保存が監査に残らない2つの確かめを、それぞれ1つの表（`#extraFieldsAreIgnored`・`#savingIsNotAudited`）にした。`MePreferencesApiIT.Password#changes` と `#adminCanChange` も、利用者の種類だけが違う同じ形のため1つの表にした。流れるケースの数は変わらない。そのほかのまとめる候補は、片方を消して他方に任せる形・代表の1件に絞る形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・同じ準備で別の確認事項を見る組・性質ベースのテストとの重なり・Pg-IT のため、各表の変換メモに「残した（まとめない）」と理由を書きました。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（文言・一覧が定義をそのまま返す・登録簿に重ならずに集まる）をルートのパッケージの `ProblemTypeCatalogsTest` の user の行にまとめ、同じカタログを2回登録したときの重なりの拒否（`UserProblemTypeCatalogTest#duplicateIsRefused`）は common の `ProblemTypeRegistryTest` が同じ分岐を確かめるため消しました（1 列を外した）。
+表ごとの「3. 変換メモ」に、重複が疑われる列の組を約 50 組挙げました（同じ層で完全に同じ組、一方が他方に含まれる組、層だけが違う組を含みます。3巡目 伏せ字で、文字列化と `UserSecretLeakIT` に関わる数組が無くなった）。表は 44 枚、列は 524 列です（3巡目 伏せ字で2枚と 23 列を外し、1 列を足した。前は 46 枚・547 列）。目立つものを、判断の強さの順に並べます。段3（重複を消す）で、下の「消した」の表の 6 組と、漏れの確かめの INFO の回 3 つ（`UserUniqueViolationSecretLeakIT#infoLevel`・`InitialAdminSecretLeakIT` の INFO の回・`MePreferencesLockTimeoutLeakIT#infoLevel`。残す側は同じクラスの TRACE の回で、本体にログの水準で分かれる経路は無い）を消しました（合わせて 14 列を外しました）。段4（重複をまとめる）で、5つの SecretLeakIT を `UserSecretLeakIT` の組（`@Nested`）にまとめ（Spring のテストの文脈の起動が4回から1回になった。初期管理者の組は、もとどおり自分でアプリを2回起こす。TRACE の確かめは全部残した）、同じ文脈と同じ準備の `MePreferencesDisplayTimeZoneApiIT` を `MePreferencesApiIT` の組 `DisplayTimeZone` にまとめ、`PUT /api/me/preferences` の一括代入の防止の3つの確かめと、保存が監査に残らない2つの確かめを、それぞれ1つの表（`#extraFieldsAreIgnored`・`#savingIsNotAudited`）にした。`MePreferencesApiIT.Password#changes` と `#adminCanChange` も、利用者の種類だけが違う同じ形のため1つの表にした。流れるケースの数は変わらない。そのほかのまとめる候補は、片方を消して他方に任せる形・代表の1件に絞る形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・同じ準備で別の確認事項を見る組・性質ベースのテストとの重なり・Pg-IT のため、各表の変換メモに「残した（まとめない）」と理由を書きました。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（文言・一覧が定義をそのまま返す・登録簿に重ならずに集まる）をルートのパッケージの `ProblemTypeCatalogsTest` の user の行にまとめ、同じカタログを2回登録したときの重なりの拒否（`UserProblemTypeCatalogTest#duplicateIsRefused`）は common の `ProblemTypeRegistryTest` が同じ分岐を確かめるため消しました（1 列を外した）。
 
-2巡目 段1（テストの時間）で、「InitialAdminInitializer」の表の8列（C13・C15〜C19・C22・C23）を消した。救済の結果の確かめは C25（`UserSecretLeakIT.InitialAdmin`）に、救済が要らない再起動の確かめは C12（`InitialAdminIT#createsOnce`）に、設定の検査で止まる WARN は C14（`InitialAdminIT#invalidPassword`）に寄せた（アプリの起動が 24 回から 9 回になった）。理由は表の変換メモ。
+2巡目 段1（テストの時間）で、「InitialAdminInitializer」の表の8列（C13・C15〜C19・C22・C23）を消した。救済の結果の確かめは C25（`UserSecretLeakIT.InitialAdmin`。3巡目 伏せ字で `InitialAdminRescueIT#rescuesAllThreeConditions` の C26 へ戻した）に、救済が要らない再起動の確かめは C12（`InitialAdminIT#createsOnce`）に、設定の検査で止まる WARN は C14（`InitialAdminIT#invalidPassword`）に寄せた（アプリの起動が 24 回から 9 回になった）。理由は表の変換メモ。
 
 2巡目 段3（テストの見直し）で、同じ文脈の `MePasswordApiIT` を `MePreferencesApiIT` の組 `Password`（`@Nested`）にまとめ（対応表のクラスの名前だけを変えた）、「利用者の表（users）のスキーマと移行」の表から移行の履歴の行だけを見る確かめ（C01 と、C06・C10・C12 の履歴の行）を消した（1 列。理由は表の変換メモ）。
 
 2巡目 段2（本体のコードの整理）で、`RequestOrigin` を `user.domain` から `common.request.domain` へ移し、本人の設定の `MeRequestContextResolver` をほかの機能の同じ形の写しとあわせて `common.request.web.RequestContextResolver` の1つにまとめた。「RequestOrigin」の表（4 列）は `docs/pcl/backend/common.md` へそのまま移し、「MeRequestContextResolver」の表（8 列）は利用者の管理の同じ表とあわせて common.md の「RequestContextResolver」の表にまとめた（確かめは全部残した）。あわせて、管理の一覧の投影 `UserAdminRow` を `UserAdminSummary`（`user.domain` へ移した）に1つにした（「UserAccountService（管理の一覧と氏名・言語の変更）」の表の変換メモ）。
+
+3巡目 伏せ字（本体の型ごとの `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にした。機能ごとの `*SecretLeakIT` は `ApplicationSecretLeakIT` にまとめた）で、次を変えた。
+- 消した（クラスごと）: `DisplayTimeZoneInputTest`（「DisplayTimeZoneInput」の表。2 列）、`InitialAdminPropertiesTest`（「InitialAdminProperties」の表。3 列）、`UserSecretLeakIT`（「UserAccountService.createUser」の表の C23、「InitialAdminInitializer」の表の C25、「自分の設定の API（/api/me/）の秘密の漏れ」の表の C01・C02・C04）。TRACE のログに値が出ないことの主な流れは `ApplicationSecretLeakIT.Users#passwordAndPreferences`・`#preferencesLockTimeout`・`#uniqueViolation`、`ApplicationSecretLeakIT#startup`（`docs/pcl/backend/architecture.md` の「アプリ全体の漏えいの防止」の C05・C06・C07・C01）が受け持つ。
+- 移した: `UserSecretLeakIT.InitialAdmin#creationAndRescueLeakNoSecret`（C25）を `InitialAdminRescueIT#rescuesAllThreeConditions`（「InitialAdminInitializer」の表の C26。確かめは同じ）へ、`UserSecretLeakIT.DisplayTimeZone#rejectedValueDoesNotLeak` の「拒否は ERROR にならない」を `MePreferencesApiIT.DisplayTimeZone#rejectionIsNotAnError`（「PUT /api/me/preferences（表示のタイムゾーンの項目）」の表の C25）へ移した。`UserSecretLeakIT.PasswordAndPreferences` の「PASSWORD_CHANGED の監査の行が2件」は移していない（`audit/service/PasswordChangedAuditIT#recordsSuccessAndMismatch` が確かめる。`docs/pcl/backend/audit.md`）。
+- 消した（メソッドごと）: `PreferencesValidationTest#stringFormMasksTheName`・`ProfileValidationTest#updateRedacted`・`SearchTextTest#redacted`・`UserAccountServiceTest#stringFormsMaskSecrets`・`#summaryStringShowsSuspension`・`#passwordVerificationStringHidesEmail`・`#adminTypesHideValues`・`UserPreferencesServiceTest#inputsMaskSecrets`・`PreferencesRequestTest#toStringHidesValues`。
+- 表明だけを消した: `PasswordTest#hidden`（`#keepsValue` に名前を変えた）・`RedactedTextTest#hidesValue`（`#keepsValue` に名前を変えた）・`UserAccountServiceTest#findDisplayName`・`#findAdminSummary`・`PreferencesRequestTest#responseCarriesTheFifthItem` の文字列の表明。
+- 後から消した文字列の表明: `UserSummariesByIdsIT#stringFormIsRedacted`（メソッドごと。「UserAccountService（読み取りの口）」の表の C17）と、`DummyPasswordHashTest#configuredCost` の文字列の表明（「DummyPasswordHash」の表の C06。`@DisplayName` も変えた）。どちらも本体の `toString` の上書きを外した型を見ていた（各表の変換メモ）。
 
 ### 同じ層で IN・OU の組が完全に同じ（段3で消した）
 
@@ -130,12 +132,12 @@
 
 - `SavePreferencesStatementCountIT#unknownUserReturnsEmpty`・`#oneStatementOneConnection` と `UserRepositoryIT#unknownUser`・`#clearAndSet`（書く段）: 数えるクラスの側に列の確かめを足せば、`UserRepositoryIT` の側は消せる。 段4でも残した（まとめない）: 片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - `UserRepositoryIT#updateSuspendedTouchesOnlyTheSuspendedColumn`・`#readAfterUpdateSuspendedSeesNewValue` と `UserSchemaIT#suspendedIsWrittenAndReadBack`: 後者の固有の価値は「次のトランザクションで読める」ことだけ。 段4でも残した（まとめない）: 片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
-- `UserPreferencesServiceTest#changes` と `#bcryptRunsOutsideTransactions`、`PasswordChangeValidationTest#collectsEveryError` と `#errorsCarryNoPassword`、`UserAccountServiceTest#summaryStringShowsSuspension` と `#stringFormsMaskSecrets`: 同じ入力で見る点だけが違う。1つのメソッドにできる。 段4でも残した（まとめない）: 同じ入力で別の確認事項を見るテストで、1つのメソッドにすると流れるケースの数が減るため。
+- `UserPreferencesServiceTest#changes` と `#bcryptRunsOutsideTransactions`、`PasswordChangeValidationTest#collectsEveryError` と `#errorsCarryNoPassword`、`UserAccountServiceTest#summaryStringShowsSuspension` と `#stringFormsMaskSecrets`（3巡目 伏せ字で、この組はどちらも消した）: 同じ入力で見る点だけが違う。1つのメソッドにできる。 段4でも残した（まとめない）: 同じ入力で別の確認事項を見るテストで、1つのメソッドにすると流れるケースの数が減るため。
 - `PreferencesValidationTest#collectsEveryErrorInOrder` と `#displayTimeZoneErrorComesLast`、`MePreferencesApiIT#everyErrorIsReported` と `MePreferencesApiIT.DisplayTimeZone#errorsAreInOrder`: 4項目の誤りの順に5つ目を足した形。 段4でも残した（まとめない）: 入力（4つと5つの誤り、氏名の理由）と確かめ（値を返さないこと・行が変わらないこと）が違い、どちらも他方に含まれないため（`MePreferencesDisplayTimeZoneApiIT` は段4で `MePreferencesApiIT.DisplayTimeZone` にまとめた）。
 - まとめた: もとの `MePreferencesApiIT#savingIsNotAudited` と `MePreferencesDisplayTimeZoneApiIT#savingIsNotAudited`、`MePreferencesApiIT#onlyTheCallerChanges`・`#suspensionAndAdminCannotBeSetThroughPreferences` と `MePreferencesDisplayTimeZoneApiIT#onlyTheCallerChanges`: 同じ決まりを別のクラスで2回確かめていた。段4で、2つのクラスを `MePreferencesApiIT` にまとめ（組 `DisplayTimeZone`）、それぞれを1つの表（`#savingIsNotAudited` の2行・`#extraFieldsAreIgnored` の3行）にした。一括代入の表は、3つの行のすべてで、応答に停止の項目が無いこと・本人の値だけが変わること・停止と管理の印が変わらないこと・他の利用者の行が同じこと・次の要求も通ることを確かめる。
 - `MePreferencesApiIT#memberReadsPreferences` と `MePreferencesApiIT.DisplayTimeZone#getCarriesTheFifthItem`（前半）。 段4でも残した（まとめない）: 片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
-- `UserCreationIT#overlappingCreations` と `UserUniqueViolationSecretLeakIT#traceLevel`（段4で `UserSecretLeakIT.UniqueViolation`）、`InitialAdminIT#createsOnce` と `InitialAdminSecretLeakIT`（段4で `UserSecretLeakIT.InitialAdmin`）: 同じ重なり・同じ起動を2つのクラスで作る（SecretLeakIT の INFO の回は段3で消した）。漏れの確かめは決まりで要るため、通常のクラスの側の確かめを SecretLeakIT に寄せる形でまとめる候補。 段4でも残した（まとめない）: 通常のクラスの側の確かめを SecretLeakIT に寄せて消す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。待ち合わせの部品（ハッシュの計算の待ち合わせ）は、段4で `UserCreationIT` の中から `user/testsupport/TestHashingBarrier` に移し、2つのクラスで使う。
-- まとめた: `MeSecretLeakIT#noSecretLeaks` と `PreferencesSecretLeakIT#rejectedValueDoesNotLeak`（同じ API の漏れの確かめを、確かめる値を変えて2つのクラスで行っていた）。段4で、`MePreferencesLockTimeoutLeakIT`・`UserUniqueViolationSecretLeakIT`・`InitialAdminSecretLeakIT` とあわせて `UserSecretLeakIT` の組にまとめた。
+- `UserCreationIT#overlappingCreations` と `UserUniqueViolationSecretLeakIT#traceLevel`（段4で `UserSecretLeakIT.UniqueViolation`）、`InitialAdminIT#createsOnce` と `InitialAdminSecretLeakIT`（段4で `UserSecretLeakIT.InitialAdmin`）: 同じ重なり・同じ起動を2つのクラスで作る（SecretLeakIT の INFO の回は段3で消した。3巡目 伏せ字で `UserSecretLeakIT` を消し、初期管理者の確かめは `InitialAdminRescueIT#rescuesAllThreeConditions` へ戻した。作成の重なりの漏れは `ApplicationSecretLeakIT.Users#uniqueViolation` が受け持つ）。漏れの確かめは決まりで要るため、通常のクラスの側の確かめを SecretLeakIT に寄せる形でまとめる候補。 段4でも残した（まとめない）: 通常のクラスの側の確かめを SecretLeakIT に寄せて消す形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。待ち合わせの部品（ハッシュの計算の待ち合わせ）は、段4で `UserCreationIT` の中から `user/testsupport/TestHashingBarrier` に移し、2つのクラスで使う。
+- まとめた: `MeSecretLeakIT#noSecretLeaks` と `PreferencesSecretLeakIT#rejectedValueDoesNotLeak`（同じ API の漏れの確かめを、確かめる値を変えて2つのクラスで行っていた）。段4で、`MePreferencesLockTimeoutLeakIT`・`UserUniqueViolationSecretLeakIT`・`InitialAdminSecretLeakIT` とあわせて `UserSecretLeakIT` の組にまとめた。3巡目 伏せ字で `UserSecretLeakIT` を消した（上の「3巡目 伏せ字」）。
 
 ### 同じ決まりを層ごとに繰り返す（境目は値の型の単体テストに寄せて、上の層は代表の1件に絞れる）
 
@@ -245,25 +247,6 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: この表の中には同じ IN・OU の組の列は無い。C06〜C09 の長さの境目と C24（性質）は、合格の上限を両方から確かめる関係で、性質のテストは決まりで要るため「まとめる候補」にもしない。
 - 重複候補（表の外）: 氏名の REQUIRED・TOO_LONG・INVALID_CHARACTER は `ProfileValidationTest`・`UserCreationIT` などでも再び確かめている（「ProfileValidation」の表を参照）。対象の層が違う（入力のまとめ・作成の口）ため、どれも消す候補ではない。
-
-### DisplayTimeZoneInput（表示のタイムゾーンの保存の入力）
-
-#### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 |
-| :--- | :--- | :--- | :---: | :---: |
-| IN | IN-1 | **[入力の種類]** |  |  |
-| IN | IN-1.1 | └ Text（文字列の値） | ◯ |  |
-| IN | IN-1.2 | └ NotText（文字列でない値の種類） |  | ◯ |
-| OU | OU-1 | **[toString]** |  |  |
-| OU | OU-1.1 | └ 値を含まない | ◯ |  |
-| OU | OU-1.2 | └ 値の種類（例: NUMBER）だけを含む |  | ◯ |
-
-#### 2. 列とテストの対応表
-- C01: `DisplayTimeZoneInputTest#textHidesValue` [Unit]
-- C02: `DisplayTimeZoneInputTest#notTextShowsOnlyKind` [Unit]
-
-#### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 無し。TRACE のログに値が出ないことは `PreferencesTraceExposureIT` が結合で確かめる（「設定の API の秘密の漏れ」の表）。層と確かめ方が違うため重複とはしない。
 
 ### EmailAddress（メールアドレスの正規化・形の判定・伏せ字）
 
@@ -399,7 +382,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C01〜C06 の例は、C10（性質）が空でない部分集合の7通りを順と逆の両方で確かめるため、範囲が重なる（まとめる候補）。ただし C10 は「宣言の順・元に戻る」を確かめ、文字列の期待値（`+` でつなぐ形）そのものは C01・C06 だけが固定するため、C01 と C06 は残す価値がある。C02〜C05 は C10 に含まれる。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
-- 監査の detail に入る値としての形は `UserSecretLeakIT.InitialAdmin` が結合で確かめる（「InitialAdminInitializer」の表の C25。2巡目 段1で `InitialAdminRescueIT#rescuesAllThreeConditions`・`#rescuesSingleCondition` からまとめた）。
+- 監査の detail に入る値としての形は `UserSecretLeakIT.InitialAdmin` が結合で確かめる（「InitialAdminInitializer」の表の C25。2巡目 段1で `InitialAdminRescueIT#rescuesAllThreeConditions`・`#rescuesSingleCondition` からまとめた）。3巡目 伏せ字で `UserSecretLeakIT` を消し、同じ確かめを `InitialAdminRescueIT#rescuesAllThreeConditions`（同じ表の C26）へ戻した。
 
 ### InitialAdminRescuedEvent・InitialAdminCreatedEvent（初期管理者の出来事）
 
@@ -602,16 +585,16 @@
 | IN | IN-1.1 | └ パスワードの文字列 | ◯ |  |
 | IN | IN-1.2 | └ null |  | ◯ |
 | OU | OU-1 | **[結果]** |  |  |
-| OU | OU-1.1 | └ toString は *** で値を含まない | ◯ |  |
 | OU | OU-1.2 | └ value は元の値を返す | ◯ |  |
 | OU | OU-1.3 | └ NullPointerException |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `PasswordTest#hidden` [Unit]
+- C01: `PasswordTest#keepsValue` [Unit]（3巡目 伏せ字で、もとの `#hidden` から名前を変えた）
 - C02: `PasswordTest#rejectsNull` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 無し。
+- 消した（3巡目 伏せ字）: C01 の OU-1.1（toString は *** で値を含まない）。本体の `Password` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、文字列の表明を消した（`@DisplayName` も変えた）。
 
 ### Language・Theme・FontSize（言語・テーマ・文字の大きさの値の決まり）
 
@@ -681,54 +664,51 @@
 ### PreferencesValidation・Preferences（プリファレンスの保存の入力の検証と値）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[呼び出す口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ validate（4項目） | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ validate（表示のタイムゾーンを含む5項目） |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-1.3 | └ toPreferences |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ Preferences の作成 |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ Preferences の toString |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2 | **[氏名]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 正しい値 |  |  | ◯ |  |  |  |  | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-2.2 | └ 前後に空白のある正しい値 |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 空白だけ・空の文字列 |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 255 コードポイント | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.5 | └ 書式文字を含む |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ メールアドレスの形 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-3 | **[言語]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 正しい値 |  | ◯ | ◯ |  | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-3.2 | └ 大文字 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-3.3 | └ 未知の値 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.4 | └ null |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-4 | **[テーマ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ 正しい値 |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-4.2 | └ 空の文字列 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-4.3 | └ null |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-5 | **[文字の大きさ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5.1 | └ 正しい値 |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
-| IN | IN-5.2 | └ null | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
-| IN | IN-5.3 | └ 未知の値 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-6 | **[表示のタイムゾーン]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-6.1 | └ Keep（触れない） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-6.2 | └ Clear（消す） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-6.3 | └ Text（正しい地域の名前） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-6.4 | └ Text（時差の形） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-6.5 | └ NotText（文字列でない値） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-6.6 | └ Text（空の文字列） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[誤りの一覧]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 誤りなし |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
-| OU | OU-1.2 | └ displayName TOO_LONG・language INVALID_VALUE・theme REQUIRED・fontSize REQUIRED を要求の項目の順に | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ displayName REQUIRED と fontSize INVALID_VALUE だけ（1項目に1つの理由、正しい項目は載せない） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ displayTimeZone INVALID_VALUE だけ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
-| OU | OU-1.5 | └ 5項目の誤りの順で displayTimeZone が最後 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[値の作成]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 前後の空白を除いた氏名と列挙の Preferences |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ IllegalArgumentException |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ NullPointerException |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| OU | OU-3 | **[秘密]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 誤りの文字列に入力の値を含まない |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ toString は氏名を *** にし、言語は出す |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C12 | C13 | C14 | C15 | C16 | C17 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[呼び出す口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ validate（4項目） | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ validate（表示のタイムゾーンを含む5項目） |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.3 | └ toPreferences |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ Preferences の作成 |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| IN | IN-2 | **[氏名]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 正しい値 |  |  | ◯ |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-2.2 | └ 前後に空白のある正しい値 |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 空白だけ・空の文字列 |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 255 コードポイント | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2.5 | └ 書式文字を含む |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3 | **[言語]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 正しい値 |  | ◯ | ◯ |  | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-3.2 | └ 大文字 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-3.3 | └ 未知の値 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.4 | └ null |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-4 | **[テーマ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 正しい値 |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-4.2 | └ 空の文字列 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-4.3 | └ null |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-5 | **[文字の大きさ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.1 | └ 正しい値 |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-5.2 | └ null | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |
+| IN | IN-5.3 | └ 未知の値 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-6 | **[表示のタイムゾーン]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-6.1 | └ Keep（触れない） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-6.2 | └ Clear（消す） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-6.3 | └ Text（正しい地域の名前） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-6.4 | └ Text（時差の形） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-6.5 | └ NotText（文字列でない値） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-6.6 | └ Text（空の文字列） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[誤りの一覧]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 誤りなし |  |  | ◯ |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-1.2 | └ displayName TOO_LONG・language INVALID_VALUE・theme REQUIRED・fontSize REQUIRED を要求の項目の順に | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ displayName REQUIRED と fontSize INVALID_VALUE だけ（1項目に1つの理由、正しい項目は載せない） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ displayTimeZone INVALID_VALUE だけ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| OU | OU-1.5 | └ 5項目の誤りの順で displayTimeZone が最後 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2 | **[値の作成]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 前後の空白を除いた氏名と列挙の Preferences |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ IllegalArgumentException |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ NullPointerException |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-3 | **[秘密]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 誤りの文字列に入力の値を含まない |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `PreferencesValidationTest#collectsEveryErrorInOrder` [Unit]
@@ -741,7 +721,6 @@
 - C08: `PreferencesValidationTest#preferencesInvariants（言語が null）` [Unit]
 - C09: `PreferencesValidationTest#preferencesInvariants（テーマが null）` [Unit]
 - C10: `PreferencesValidationTest#preferencesInvariants（文字の大きさが null）` [Unit]
-- C11: `PreferencesValidationTest#stringFormMasksTheName` [Unit]
 - C12: `PreferencesValidationTest#displayTimeZoneIsTheFifthField（Keep）` [Unit]
 - C13: `PreferencesValidationTest#displayTimeZoneIsTheFifthField（Clear）` [Unit]
 - C14: `PreferencesValidationTest#displayTimeZoneIsTheFifthField（正しい名前）` [Unit]
@@ -752,45 +731,43 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C12（Keep）と C13（Clear）は IN が違う（タイムゾーンの種類）ため重複ではない。C01 と C17 は IN-6 の有無だけが違い、C17 は C01 の4項目の順に5つめを足したもの（まとめる候補: C17 が C01 の順も含めて確かめるなら C01 は不要。ただし C17 は field の名前だけを見て reason を見ないため、そのままでは置き換えられない）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補（表の外）: 氏名・言語の各誤りは DisplayName・PreferenceValues・ProfileValidation の表と重なる。ここでは「項目の順に集める」「1項目に1つの理由」の組み立てを確かめる点が固有。
+- 消した（3巡目 伏せ字）: C11（`PreferencesValidationTest#stringFormMasksTheName`。Preferences の toString が氏名を *** にし言語を出す）。本体の `Preferences` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、メソッドごと消した。行の IN-1.5・IN-2.6・OU-3.2 を消した。
 
 ### ProfileValidation・ProfileUpdate（管理者による氏名と言語の変更の検証）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[呼び出す口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ validate | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| IN | IN-1.2 | └ toProfileUpdate | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.3 | └ ProfileUpdate の作成 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.4 | └ ProfileUpdate の toString |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[氏名]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 前後に空白のある正しい値 | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-2.2 | └ 正しい値 |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  | ◯ |
-| IN | IN-2.3 | └ 空白（全角と半角）だけ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 空の文字列 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.5 | └ null |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ 254 コードポイント（3バイト文字） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 255 コードポイント（3バイト文字） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.8 | └ 制御文字（BEL）を含む |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |  |
-| IN | IN-3 | **[言語]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 正しい値（ja・en） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  | ◯ | ◯ | ◯ |
-| IN | IN-3.2 | └ 大文字 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-3.3 | └ 未知の値 |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |
-| IN | IN-3.4 | └ null |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1 | **[誤りの一覧]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 誤りなし | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ displayName REQUIRED だけ |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ displayName TOO_LONG だけ |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ displayName INVALID_CHARACTER だけ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ language INVALID_VALUE だけ |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-1.6 | └ language REQUIRED だけ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.7 | └ displayName REQUIRED・language INVALID_VALUE の順 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2 | **[更新の値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 前後の空白を除いた氏名と列挙の言語 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ IllegalArgumentException |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
-| OU | OU-2.3 | └ 例外の文に氏名を含まない |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-3 | **[toString]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 氏名を含まず、言語を含む |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[呼び出す口]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ validate | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
+| IN | IN-1.2 | └ toProfileUpdate | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.3 | └ ProfileUpdate の作成 |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[氏名]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 前後に空白のある正しい値 | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2.2 | └ 正しい値 |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-2.3 | └ 空白（全角と半角）だけ |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 空の文字列 |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.5 | └ null |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ 254 コードポイント（3バイト文字） |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ 255 コードポイント（3バイト文字） |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.8 | └ 制御文字（BEL）を含む |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |
+| IN | IN-3 | **[言語]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 正しい値（ja・en） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  | ◯ | ◯ |
+| IN | IN-3.2 | └ 大文字 |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-3.3 | └ 未知の値 |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |
+| IN | IN-3.4 | └ null |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1 | **[誤りの一覧]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 誤りなし | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ displayName REQUIRED だけ |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ displayName TOO_LONG だけ |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ displayName INVALID_CHARACTER だけ |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.5 | └ language INVALID_VALUE だけ |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |
+| OU | OU-1.6 | └ language REQUIRED だけ |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.7 | └ displayName REQUIRED・language INVALID_VALUE の順 |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2 | **[更新の値]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 前後の空白を除いた氏名と列挙の言語 | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ IllegalArgumentException |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| OU | OU-2.3 | └ 例外の文に氏名を含まない |  |  |  |  |  |  |  |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
 - C01: `ProfileValidationTest#valid` [Unit] — validate と toProfileUpdate の両方
@@ -805,12 +782,12 @@
 - C10: `ProfileValidationTest#bothErrorsInOrder` [Unit]
 - C11: `ProfileValidationTest#toProfileUpdateRejectsInvalid（制御文字）` [Unit]
 - C12: `ProfileValidationTest#toProfileUpdateRejectsInvalid（前後に空白で直接作る）` [Unit]
-- C13: `ProfileValidationTest#updateRedacted` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: この表の中には無い。C02〜C06 は DisplayName の表の C05・C03・C06（相当）・C07（相当）・C11〜C14（制御文字）と同じ決まりを、validate の口から確かめる。氏名の決まりの細部は `DisplayNameTest` が持つため、C04・C05 の長さの境目は「まとめる候補」（ProfileValidation では1つの誤りが displayName の項目名で返ることを1件確かめれば足りる）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 残した（まとめない）: C07〜C09 も PreferenceValues の表の C02・C06・C13 と同じ決まり（まとめる候補）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 管理の API の口（氏名と言語の変更）のテストは、この機能のテストのフォルダには無い（`admin` 機能の側）。[要確認: admin の PCL と合わせて読む]
+- 消した（3巡目 伏せ字）: C13（`ProfileValidationTest#updateRedacted`。ProfileUpdate の toString が氏名を出さず言語を出す）。本体の `ProfileUpdate` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、メソッドごと消した。行の IN-1.4・OU-3 を消した。
 
 ### RedactedText（伏せ字の文字列）
 
@@ -822,58 +799,54 @@
 | IN | IN-1.2 | └ null |  | ◯ |
 | OU | OU-1 | **[結果]** |  |  |
 | OU | OU-1.1 | └ value は元の値を返す | ◯ |  |
-| OU | OU-1.2 | └ toString は *** | ◯ |  |
-| OU | OU-1.3 | └ Optional で包んだ toString にも値が出ない | ◯ |  |
 | OU | OU-1.4 | └ NullPointerException |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `RedactedTextTest#hidesValue` [Unit]
+- C01: `RedactedTextTest#keepsValue` [Unit]（3巡目 伏せ字で、もとの `#hidesValue` から名前を変えた）
 - C02: `RedactedTextTest#rejectsNull` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 無し。`PasswordTest` と同じ形の確かめ（別の型）。
+- 消した（3巡目 伏せ字）: C01 の OU-1.2（toString は ***）・OU-1.3（Optional で包んだ toString にも値が出ない）。本体の `RedactedText` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、文字列の表明を消した。残るのは value が元の値を返すこと（OU-1.1）。
 
 ### SearchText（一覧の検索の文字）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[入力]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 前後に半角・全角空白とタブ、内側に空白、大文字を含む | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 空の文字列 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 空白だけ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 前後に空白のある1文字 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ 前後の空白を除いて 254 コードポイント（サロゲートペア） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ 255 コードポイント（サロゲートペア） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.7 | └ 254 コードポイント（1バイト文字） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.8 | └ 255 コードポイント（1バイト文字） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.9 | └ %・_・\ を含む |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.10 | └ 大文字（既定のロケールがトルコ語） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.11 | └ 全角英字とアクセント付きの大文字 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.12 | └ メールアドレスの形 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.13 | └ null |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.14 | └ 任意の文字列（性質） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-2 | **[呼び出す口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ isBlank | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ isTooLong |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ likePattern | ◯ |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |
-| IN | IN-2.4 | └ toString（SearchText と LikePattern） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1 | **[isBlank]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ true（検索しない） |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ false | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[isTooLong]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ false |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ true |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-3 | **[likePattern]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 前後に % を付け、前後の空白を除き内側の空白を保って小文字にする | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ %・_・\ を \ でエスケープする |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-3.3 | └ Locale.ROOT で小文字にする |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-3.4 | └ 全角英字とアクセント付きも小文字にする |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-3.5 | └ 前後の % の内側にエスケープされない % と _ が無い |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3.6 | └ エスケープを戻すと「前後の空白を除いて Locale.ROOT で小文字にした値」になる |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-4 | **[秘密・例外]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ toString に値が出ず、パターンの toString は *** |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-4.2 | └ NullPointerException |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C13 | C14 | C15 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[入力]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 前後に半角・全角空白とタブ、内側に空白、大文字を含む | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 空の文字列 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 空白だけ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ 前後に空白のある1文字 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ 前後の空白を除いて 254 コードポイント（サロゲートペア） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ 255 コードポイント（サロゲートペア） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.7 | └ 254 コードポイント（1バイト文字） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.8 | └ 255 コードポイント（1バイト文字） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.9 | └ %・_・\ を含む |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.10 | └ 大文字（既定のロケールがトルコ語） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.11 | └ 全角英字とアクセント付きの大文字 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.13 | └ null |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.14 | └ 任意の文字列（性質） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-2 | **[呼び出す口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ isBlank | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ isTooLong |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| IN | IN-2.3 | └ likePattern | ◯ |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  | ◯ | ◯ |
+| OU | OU-1 | **[isBlank]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ true（検索しない） |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ false | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[isTooLong]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ false |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ true |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |
+| OU | OU-3 | **[likePattern]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 前後に % を付け、前後の空白を除き内側の空白を保って小文字にする | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.2 | └ %・_・\ を \ でエスケープする |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-3.3 | └ Locale.ROOT で小文字にする |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-3.4 | └ 全角英字とアクセント付きも小文字にする |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3.5 | └ 前後の % の内側にエスケープされない % と _ が無い |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-3.6 | └ エスケープを戻すと「前後の空白を除いて Locale.ROOT で小文字にした値」になる |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-4 | **[秘密・例外]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.2 | └ NullPointerException |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `SearchTextTest#stripsOuterSpaces` [Unit]
@@ -887,7 +860,6 @@
 - C09: `SearchTextTest#escapesWildcards` [Unit]
 - C10: `SearchTextTest#rootLocale` [Unit]
 - C11: `SearchTextTest#unicodeLowerCase` [Unit]
-- C12: `SearchTextTest#redacted` [Unit]
 - C13: `SearchTextTest#nullRejected` [Unit]
 - C14: `SearchTextTest#noUnescapedWildcards` [Prop]
 - C15: `SearchTextTest#roundTrip` [Prop]
@@ -895,6 +867,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: 同じ IN・OU の組は無い。C09（エスケープの例）は C14・C15（性質）が任意の文字列で確かめる範囲に含まれる（まとめる候補。期待の文字列を文字どおりに固定する例として残す価値はある）。C01・C10・C11 の小文字化も C15 に含まれる（C10 は既定のロケールを変える条件が性質に無いため固有）。 段4の理由: 性質ベースのテスト（決まりで要る）と例の列は形が違い、例の列を外す・絞る形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 実際の DB での LIKE の当たり方（エスケープが効くか）は `UserAdminQueriesIT` が確かめる（「UserAdminQueries」の表）。
+- 消した（3巡目 伏せ字）: C12（`SearchTextTest#redacted`。SearchText とパターンの toString に値が出ない）。本体の `SearchText` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、メソッドごと消した。行の IN-1.12・IN-2.4・OU-4.1 を消した。
 
 ### TimeZoneName（表示のタイムゾーンの名前の門）
 
@@ -1481,43 +1454,39 @@
 ### UserAccountService.verifyPassword（パスワードの照合）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[メールアドレス]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 登録済み（前後の空白と大文字を含む） | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 登録済み（正規化済み） |  | ◯ |  | ◯ |  | ◯ |  |  |  |  |
-| IN | IN-1.3 | └ 未登録 |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ null |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2 | **[パスワード]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 正しい | ◯ |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.2 | └ 違う |  | ◯ | ◯ |  | ◯ |  |  |  |  |  |
-| IN | IN-2.3 | └ 72 バイトを超える |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-3 | **[利用者の状態]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 停止していない | ◯ | ◯ |  | ◯ |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 停止中 |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-4 | **[型の定義]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ 公開の口（verifyPassword・existsByEmail）の引数 |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-4.2 | └ PasswordVerification と UserSummary の record の項目 |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-4.3 | └ PasswordVerification の toString（利用者が見つかった） |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-4.4 | └ PasswordVerification の toString（見つからない） |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 一致 | ◯ |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.2 | └ 不一致 |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 正規化したメールアドレスを持つ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 4つの表示の値を持つ要約あり | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ 要約なし |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ 要約の停止が true（停止の判定は呼び出し元が行う） |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2 | **[照合と検索]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 照合は1回だけ |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ ダミーのハッシュと1回だけ照合する |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 入力のパスワードを照合に渡さず、ダミーの代わりの入力で1回照合する |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 検索も照合もしない（NullPointerException） |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.5 | └ メールアドレスの検索は1回 |  |  | ◯ |  |  | ◯ |  |  |  |  |
-| OU | OU-3 | **[型]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ メールアドレスは RedactedText だけで受け、String で受けない |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3.2 | └ PasswordVerification にハッシュの項目が無く、UserSummary の項目が決めた順 |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-3.3 | └ toString にメールと氏名を出さず、結果と id を出す |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3.4 | └ toString にメールを出さず、user=null と結果を出す |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[メールアドレス]** |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 登録済み（前後の空白と大文字を含む） | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 登録済み（正規化済み） |  | ◯ |  | ◯ |  | ◯ |  |  |
+| IN | IN-1.3 | └ 未登録 |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.4 | └ null |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2 | **[パスワード]** |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 正しい | ◯ |  |  |  |  | ◯ |  |  |
+| IN | IN-2.2 | └ 違う |  | ◯ | ◯ |  | ◯ |  |  |  |
+| IN | IN-2.3 | └ 72 バイトを超える |  |  |  | ◯ |  |  |  |  |
+| IN | IN-3 | **[利用者の状態]** |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 停止していない | ◯ | ◯ |  | ◯ |  |  |  |  |
+| IN | IN-3.2 | └ 停止中 |  |  |  |  |  | ◯ |  |  |
+| IN | IN-4 | **[型の定義]** |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 公開の口（verifyPassword・existsByEmail）の引数 |  |  |  |  |  |  | ◯ |  |
+| IN | IN-4.2 | └ PasswordVerification と UserSummary の record の項目 |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 一致 | ◯ |  |  |  |  | ◯ |  |  |
+| OU | OU-1.2 | └ 不一致 |  | ◯ | ◯ | ◯ |  |  |  |  |
+| OU | OU-1.3 | └ 正規化したメールアドレスを持つ | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 4つの表示の値を持つ要約あり | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-1.5 | └ 要約なし |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.6 | └ 要約の停止が true（停止の判定は呼び出し元が行う） |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2 | **[照合と検索]** |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 照合は1回だけ |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.2 | └ ダミーのハッシュと1回だけ照合する |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.3 | └ 入力のパスワードを照合に渡さず、ダミーの代わりの入力で1回照合する |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.4 | └ 検索も照合もしない（NullPointerException） |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2.5 | └ メールアドレスの検索は1回 |  |  | ◯ |  |  | ◯ |  |  |
+| OU | OU-3 | **[型]** |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ メールアドレスは RedactedText だけで受け、String で受けない |  |  |  |  |  |  | ◯ |  |
+| OU | OU-3.2 | └ PasswordVerification にハッシュの項目が無く、UserSummary の項目が決めた順 |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `UserAccountServiceTest#matches` [Unit]
@@ -1528,72 +1497,64 @@
 - C06: `UserAccountServiceTest#summaryCarriesSuspension（照合）` [Unit]
 - C07: `UserAccountServiceTest#emailLookupsTakeNoString` [Unit]
 - C08: `UserAccountServiceTest#summaryFields` [Unit]
-- C09: `UserAccountServiceTest#passwordVerificationStringHidesEmail（見つかった）` [Unit]
-- C10: `UserAccountServiceTest#passwordVerificationStringHidesEmail（見つからない）` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - （2巡目 段2）本体の `PasswordVerification#userSummary`（要約を Optional で返す口）は本体のどこからも使われず、本体は `user()` を読んでいたため消した。照合の結果の要約の確かめ（ある・ない）は、`user()` が同じ要約か null かを見る形にした（確かめる中身は変えていない）。
 - 重複候補: 無し。C01 と C06 は利用者の停止の有無が違う。ログインの API からの照合は auth の機能のテスト（この PCL の外）。
 - C03・C04 の「ダミーと1回照合」は、時間の差で登録の有無を推測させないための決まり（認証の失敗の場合のため、決まりで要るテスト）。
+- 消した（3巡目 伏せ字）: C09・C10（`UserAccountServiceTest#passwordVerificationStringHidesEmail` の見つかった・見つからない）。本体の `PasswordVerification` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、メソッドごと消した。行の IN-4.3・IN-4.4・OU-3.3・OU-3.4 を消した。
 
 ### UserAccountService.createUser（利用者の作成）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C23 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[メールアドレス]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 未登録（前後の空白と大文字を含む） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 未登録 |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ |  |  | ◯ | ◯ |
-| IN | IN-1.3 | └ 登録済み（大小が違う） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.4 | └ 登録済み（同じ） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.5 | └ メールアドレスの形でない |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2 | **[ほかの値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 正しい値（氏名の前後に空白） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 正しい値 |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2.3 | └ 氏名が空白だけ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 氏名が 255 コードポイント |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 氏名に書式文字 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ パスワードが短い |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ パスワードが null |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.8 | └ 言語が null |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.9 | └ テーマが null |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.10 | └ 文字の大きさが null |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3 | NewUser が null |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-4 | **[保存の結果（モック）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ メールアドレスの一意の制約の違反 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.2 | └ ほかの制約の違反 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.3 | └ 原因の無い DataIntegrityViolationException |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5 | **[トランザクション]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5.1 | └ 呼び出し元のトランザクションの中で、後で巻き戻す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-5.2 | └ 自分のトランザクション |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
-| IN | IN-5.3 | └ 呼び出し元のトランザクションの中で、登録済みの後に確定しようとする |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-6 | 同じメールアドレスの2つの作成がハッシュの計算で重なる |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-7 | **[ログの水準]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-7.2 | └ cherry.mastersmith を TRACE |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-8 | NewUser の toString |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Created(id) | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |
-| OU | OU-1.2 | └ EmailAlreadyUsed |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.3 | └ DataIntegrityViolationException をそのまま投げる |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ IllegalArgumentException（例外の文にメールアドレスとパスワードを含まない） |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ NullPointerException |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ UnexpectedRollbackException（呼び出し元は巻き戻す必要がある） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.7 | └ Created 1件と EmailAlreadyUsed 1件 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| OU | OU-2 | **[保存]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 正規化したメール・ハッシュ・管理の印なし・時計の時刻・除いた氏名と値で保存する | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ ハッシュの計算も保存もしない |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ DB を触らない |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 行に氏名・言語・テーマ・文字の大きさ・管理の印なしが入る |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.5 | └ ロックの状態の行が1件 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |
-| OU | OU-2.6 | └ 利用者の行もロックの状態の行も残らない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.7 | └ 利用者の行は1件のまま |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |
-| OU | OU-3 | **[出来事]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ UserCreatedEvent を1回出す | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 出さない |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-4 | **[漏れ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ ログと監査の行に、メールアドレス（大小とも）と一意の違反の文が出ない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-4.2 | └ TRACE の呼び出しの追跡が出る（ENTER） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-4.4 | └ toString にメール・氏名・パスワードを出さない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C17 | C18 | C19 | C20 | C21 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[メールアドレス]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 未登録（前後の空白と大文字を含む） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 未登録 |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |  |  | ◯ |
+| IN | IN-1.3 | └ 登録済み（大小が違う） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.4 | └ 登録済み（同じ） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.5 | └ メールアドレスの形でない |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2 | **[ほかの値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 正しい値（氏名の前後に空白） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 正しい値 |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2.3 | └ 氏名が空白だけ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 氏名が 255 コードポイント |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 氏名に書式文字 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ パスワードが短い |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ パスワードが null |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.8 | └ 言語が null |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.9 | └ テーマが null |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.10 | └ 文字の大きさが null |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-3 | NewUser が null |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-4 | **[保存の結果（モック）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ メールアドレスの一意の制約の違反 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.2 | └ ほかの制約の違反 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.3 | └ 原因の無い DataIntegrityViolationException |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5 | **[トランザクション]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.1 | └ 呼び出し元のトランザクションの中で、後で巻き戻す |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-5.2 | └ 自分のトランザクション |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
+| IN | IN-5.3 | └ 呼び出し元のトランザクションの中で、登録済みの後に確定しようとする |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-6 | 同じメールアドレスの2つの作成がハッシュの計算で重なる |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Created(id) | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
+| OU | OU-1.2 | └ EmailAlreadyUsed |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.3 | └ DataIntegrityViolationException をそのまま投げる |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ IllegalArgumentException（例外の文にメールアドレスとパスワードを含まない） |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-1.5 | └ NullPointerException |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.6 | └ UnexpectedRollbackException（呼び出し元は巻き戻す必要がある） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1.7 | └ Created 1件と EmailAlreadyUsed 1件 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-2 | **[保存]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 正規化したメール・ハッシュ・管理の印なし・時計の時刻・除いた氏名と値で保存する | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ ハッシュの計算も保存もしない |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ DB を触らない |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
+| OU | OU-2.4 | └ 行に氏名・言語・テーマ・文字の大きさ・管理の印なしが入る |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2.5 | └ ロックの状態の行が1件 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |
+| OU | OU-2.6 | └ 利用者の行もロックの状態の行も残らない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.7 | └ 利用者の行は1件のまま |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
+| OU | OU-3 | **[出来事]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ UserCreatedEvent を1回出す | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.2 | └ 出さない |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `UserAccountServiceTest#createUser` [Unit]
@@ -1611,81 +1572,73 @@
 - C13: `UserAccountServiceTest#createUserRefusesInvalidValues（文字の大きさが null）` [Unit]
 - C14: `UserAccountServiceTest#createUserRefusesInvalidValues（メールの形でない）` [Unit]
 - C15: `UserAccountServiceTest#createUserRefusesInvalidValues（null）` [Unit]
-- C16: `UserAccountServiceTest#stringFormsMaskSecrets（NewUser）` [Unit]
 - C17: `UserCreationIT#joinsCallerTransaction` [IT]
 - C18: `UserCreationIT#createsWithValues` [IT]
 - C19: `UserCreationIT#ownTransactionEmailAlreadyUsed` [IT]
 - C20: `UserCreationIT#callerMustRollBack` [IT]
 - C21: `UserCreationIT#overlappingCreations` [IT]
-- C23: `UserSecretLeakIT.UniqueViolation#traceLevel` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した: C22（もとの `UserUniqueViolationSecretLeakIT#infoLevel`。既定の INFO で同じ重なりを作る）（残す側は C23）。本体にログの水準で分かれる経路は無く、`cherry.mastersmith` を TRACE にしても Hibernate のロガーの水準は変わらないため、C23 の出力は INFO で出る行をすべて含み、同じ確かめ（OU-1.7・OU-4.1）をする。C22 だけが見ていた「追跡の行が出ない」は既定の水準の確かめで、漏れの確かめではない。
-- 残した（まとめない）: C21（`UserCreationIT#overlappingCreations`）と C23（`UserUniqueViolationSecretLeakIT#traceLevel`）は同じ重なりを同じ待ち合わせで作り、OU-1.7 を共に確かめる。漏れの検査は決まりで要るため「まとめる候補」（C21 の行の数の確かめを C23 に足せば C21 は消せる）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。 C23 は段4で `UserSecretLeakIT.UniqueViolation#traceLevel` にまとめ、TRACE の確かめは残した。
+- 消した（3巡目 伏せ字）: C23（`UserSecretLeakIT.UniqueViolation#traceLevel`。クラスごと消した）。同じメールアドレスの2つの作成をハッシュの計算で重ね、TRACE のログと監査の行にメールアドレスと一意の違反の文が出ないことの主な流れは、root を TRACE にした `ApplicationSecretLeakIT.Users#uniqueViolation`（`docs/pcl/backend/architecture.md` の「アプリ全体の漏えいの防止」の C07）が受け持つ。行の IN-7・IN-7.2・OU-4.1・OU-4.2 を消した。
+- 消した（3巡目 伏せ字）: C16（`UserAccountServiceTest#stringFormsMaskSecrets` の NewUser の部分。toString にメール・氏名・パスワードを出さない）。本体の `NewUser` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、メソッドごと消した（UserSummary の部分は「読み取りの口」の表の C13）。行の IN-8・OU-4.4 を消した。
+- 消した: C22（もとの `UserUniqueViolationSecretLeakIT#infoLevel`。既定の INFO で同じ重なりを作る）（残す側は C23）。本体にログの水準で分かれる経路は無く、`cherry.mastersmith` を TRACE にしても Hibernate のロガーの水準は変わらないため、C23 の出力は INFO で出る行をすべて含み、同じ確かめ（OU-1.7・OU-4.1）をする。C22 だけが見ていた「追跡の行が出ない」は既定の水準の確かめで、漏れの確かめではない。（3巡目 伏せ字で C23 も消した。上の行）
+- 残した（まとめない）: C21（`UserCreationIT#overlappingCreations`）と C23（`UserUniqueViolationSecretLeakIT#traceLevel`）は同じ重なりを同じ待ち合わせで作り、OU-1.7 を共に確かめる。漏れの検査は決まりで要るため「まとめる候補」（C21 の行の数の確かめを C23 に足せば C21 は消せる）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。 C23 は段4で `UserSecretLeakIT.UniqueViolation#traceLevel` にまとめ、TRACE の確かめは残した。 3巡目 伏せ字で C23 を消したため、この組は無くなった（OU-1.7 は C21 が確かめる）。
 - 残した（まとめない）: C02（Unit の登録済み）と C19（IT の登録済み）は、IT が自分のトランザクションで UnexpectedRollback にならないことも確かめるため、層の価値が違う。C03（Unit の一意の違反）は C21 の IT で実際に起こす違反と同じ場合を、モックで作る（まとめる候補: 違反の名前の見分けは Unit でしか細かく見ていない）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 残した（まとめない）: C06〜C13 の不正な値は、DisplayName・PasswordPolicy・PreferenceValues の各表の決まりを作成の口で再び確かめる。ここでは「想定外の誤りとして拒否し DB に触れない」ことが固有で、1件ずつの決まりの細部は値の型のテストに任せられる（まとめる候補: 代表の数件に絞れる）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 
 ### UserAccountService（読み取りの口: findById・findDisplayName・existsByEmail・findSummariesByIds）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 | C06 | C07 | C08 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[呼び出す口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ findById | ◯ | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ findDisplayName |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ existsByEmail |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ findSummariesByIds |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-1.6 | └ UserSummary の toString |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |
-| IN | IN-2 | **[対象]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ ある利用者（停止していない） | ◯ |  | ◯ |  |  |  |  |  |  | ◯ | ◯ |  |  |  | ◯ |
-| IN | IN-2.2 | └ 停止中の利用者 |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 無い id |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 登録済みのメールアドレス（前後の空白と大文字を含む） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 未登録のメールアドレス |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ null |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ ID の集合（3人を順不同で、1人は停止中） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.8 | └ 無い ID（0・負・最大値）を含む集合 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.9 | └ 空の集合 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 4つの表示の値を持つ要約 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 空 |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 伏せ字の型の氏名（toString は値を出さない） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ true（伏せ字の検索を使い、文字列の検索を使わない） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ false |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.7 | └ NullPointerException |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.8 | └ 要約の停止が false | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.9 | └ 要約の停止が true |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2 | **[まとめて読む]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ id の昇順で、氏名と停止を持つ要約 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.2 | └ 問い合わせは1文 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.3 | └ 無い ID を除く |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.4 | └ 空で、文を流さない |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3 | **[文字列の形]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ toString に停止と id を出し、メールと氏名を出さない |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-3.2 | └ toString に表示の値を出し、メールと氏名を出さない |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-3.3 | └ UserAdminSummary の toString に id を出し、メール・氏名・ハッシュを出さない |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 | C06 | C07 | C08 | C10 | C14 | C15 | C16 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[呼び出す口]** |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ findById | ◯ | ◯ |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.2 | └ findDisplayName |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ existsByEmail |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |
+| IN | IN-1.5 | └ findSummariesByIds |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[対象]** |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ ある利用者（停止していない） | ◯ |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 停止中の利用者 |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.3 | └ 無い id |  | ◯ |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 登録済みのメールアドレス（前後の空白と大文字を含む） |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 未登録のメールアドレス |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.6 | └ null |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.7 | └ ID の集合（3人を順不同で、1人は停止中） |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.8 | └ 無い ID（0・負・最大値）を含む集合 |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.9 | └ 空の集合 |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 4つの表示の値を持つ要約 | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 空 |  | ◯ |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 伏せ字の型の氏名 |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ true（伏せ字の検索を使い、文字列の検索を使わない） |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.6 | └ false |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.7 | └ NullPointerException |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.8 | └ 要約の停止が false | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.9 | └ 要約の停止が true |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2 | **[まとめて読む]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ id の昇順で、氏名と停止を持つ要約 |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.2 | └ 問い合わせは1文 |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.3 | └ 無い ID を除く |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2.4 | └ 空で、文を流さない |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `UserAccountServiceTest#findById（ある）` [Unit]
 - C02: `UserAccountServiceTest#findById（無い）` [Unit]
-- C03: `UserAccountServiceTest#findDisplayName（氏名）` [Unit]
+- C03: `UserAccountServiceTest#findDisplayName（氏名）` [Unit]（3巡目 伏せ字で、結果の文字列に氏名が出ないことの表明を消した）
 - C05: `UserAccountServiceTest#findDisplayName（無い）` [Unit]
 - C06: `UserAccountServiceTest#existsByRedactedEmail（登録済み）` [Unit]
 - C07: `UserAccountServiceTest#existsByRedactedEmail（未登録）` [Unit]
 - C08: `UserAccountServiceTest#existsByRedactedEmail（null）` [Unit]
 - C10: `UserAccountServiceTest#summaryCarriesSuspension（停止中）` [Unit] — 停止していない段は消した（C09）
-- C11: `UserAccountServiceTest#summaryStringShowsSuspension（停止中）` [Unit]
-- C12: `UserAccountServiceTest#summaryStringShowsSuspension（停止していない）` [Unit]
-- C13: `UserAccountServiceTest#stringFormsMaskSecrets（UserSummary）` [Unit]
 - C14: `UserSummariesByIdsIT#readsManyWithOneStatement` [IT]
 - C15: `UserSummariesByIdsIT#missingIdsAndEmptySet（無い ID）` [IT]
 - C16: `UserSummariesByIdsIT#missingIdsAndEmptySet（空の集合）` [IT]
-- C17: `UserSummariesByIdsIT#stringFormIsRedacted` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した（2巡目 段2）: C04（`findDisplayNameAndLanguage` の言語の段）と、C05 の言語の確かめ。本体の `UserAccountService#findLanguage` は、作った時から本体のどこからも呼ばれていなかったため消した。テストのメソッドは氏名だけを見る形になり、名前を `findDisplayName` にした（C03・C05 の氏名の確かめは変えていない）。IN-1.3（findLanguage）と OU-1.4（保存した言語）の行は、◯ が無くなったため外した。
 - 消した: C09（`UserAccountServiceTest#summaryCarriesSuspension` の停止していない利用者の段）（残す側は C01）。同じ入力（停止していない利用者の findById）で、C01 の要約の比較（record の全部の項目の一致）が停止の値（false）も含むため、C01 に OU-1.8 の ◯ を付けた。停止中の段（C10）と照合の段は残した。
-- 残した（まとめない）: C12 と C13 は同じ要約の toString を、別のメソッドで別の文字を見て確かめる（まとめる候補）。C11 も同じ形。 段4の理由: 同じ準備で別の確認事項を見るテストで、どちらも他方に含まれない。1つのメソッドにすると流れるケースの数が減る。
+- 消した（3巡目 伏せ字）: C11・C12（`UserAccountServiceTest#summaryStringShowsSuspension` の停止中・停止していない）と C13（`#stringFormsMaskSecrets` の UserSummary の部分）。本体の `UserSummary` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、メソッドごと消した。行の IN-1.6・OU-3.1・OU-3.2 を消した。前にあった重複候補（C11〜C13 の同じ要約の toString）は無くなった。あわせて、C03 の OU-1.3 から「toString は値を出さない」を外した（`findDisplayName` の文字列の表明を消した）。
+- 消した（3巡目 伏せ字）: C17（`UserSummariesByIdsIT#stringFormIsRedacted`。メソッドごと消した）。本体の `UserAdminSummary` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、UserAdminSummary の toString に userId が出てメール・氏名・ハッシュが出ないことの表明を消した。行の OU-3・OU-3.3 を消した。
 - 停止中の利用者の読みは `UserSuspensionIT`（「UserAccountService（停止・再開）」の表）でも確かめる。
 
 ### UserAccountService（停止・再開: isSuspended・setSuspended）
@@ -1747,51 +1700,48 @@
 ### UserAccountService（管理の一覧と氏名・言語の変更: findAdminPage・updateProfile）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[呼び出す口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ findAdminPage | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.2 | └ updateProfile |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  | ◯ | ◯ | ◯ |
-| IN | IN-1.3 | └ 管理の型（UserAdminSummary・UserAdminSlice・ProfileCommand）の toString |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2 | **[検索]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ なし（null） | ◯ |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 空白だけ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 記号と大文字と前後の空白を含む |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 2人に当たる印 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-3 | **[ページ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 2ページ目（offset 20・size 20）で総数より小さい | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.2 | └ offset が総数以上 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.3 | └ offset がページの大きさの倍数でない |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.4 | └ size が 0 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-3.5 | └ 1ページ目（offset 0・size 20） |  | ◯ | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-4 | **[プロフィールの入力]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ 正しい（氏名の前後に空白） |  |  |  |  |  |  |  | ◯ | ◯ |  |  | ◯ | ◯ |  |
-| IN | IN-4.2 | └ 氏名が空白か空で、言語が不正 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
-| IN | IN-5 | **[対象]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5.1 | └ ある |  |  |  |  |  |  | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ |
-| IN | IN-5.2 | └ 無い |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-6 | **[トランザクション]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-6.1 | └ 単体（モック） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-6.2 | └ 読み取り専用の1つのトランザクション |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-6.3 | └ 呼び出し元のトランザクションの外 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-6.4 | └ 呼び出し元のトランザクションの中 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| OU | OU-1 | **[一覧]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 全体の数と検索なしの行を読み、offset と size を渡す | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 検索の数と行に、同じエスケープ済みの小文字のパターンを渡す |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 検索の口を使わない | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 行を読まず空、総数は返す |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ IllegalArgumentException で DB を触らない |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ 1つのトランザクションで数と行の2文 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.7 | └ 総数と行が検索に当たる2件（登録の順） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2 | **[更新]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ Invalid（displayName REQUIRED・language INVALID_VALUE） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ DB を触らない（SQL を流さない） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
-| OU | OU-2.3 | └ 除いた氏名と言語を書いて Updated |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |
-| OU | OU-2.4 | └ NotFound |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.5 | └ IllegalTransactionStateException で書かない |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.6 | └ Invalid（種類だけを確かめる） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-3 | **[文字列の形]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ toString にメールと氏名を出さない |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C11 | C12 | C13 | C14 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[呼び出す口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ findAdminPage | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ |  |  |  |
+| IN | IN-1.2 | └ updateProfile |  |  |  |  |  |  | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[検索]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ なし（null） | ◯ |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 空白だけ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 記号と大文字と前後の空白を含む |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 2人に当たる印 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-3 | **[ページ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 2ページ目（offset 20・size 20）で総数より小さい | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.2 | └ offset が総数以上 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.3 | └ offset がページの大きさの倍数でない |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-3.4 | └ size が 0 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-3.5 | └ 1ページ目（offset 0・size 20） |  | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-4 | **[プロフィールの入力]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 正しい（氏名の前後に空白） |  |  |  |  |  |  |  | ◯ | ◯ |  | ◯ | ◯ |  |
+| IN | IN-4.2 | └ 氏名が空白か空で、言語が不正 |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |
+| IN | IN-5 | **[対象]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.1 | └ ある |  |  |  |  |  |  | ◯ | ◯ |  |  | ◯ | ◯ | ◯ |
+| IN | IN-5.2 | └ 無い |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-6 | **[トランザクション]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-6.1 | └ 単体（モック） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
+| IN | IN-6.2 | └ 読み取り専用の1つのトランザクション |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-6.3 | └ 呼び出し元のトランザクションの外 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-6.4 | └ 呼び出し元のトランザクションの中 |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| OU | OU-1 | **[一覧]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 全体の数と検索なしの行を読み、offset と size を渡す | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 検索の数と行に、同じエスケープ済みの小文字のパターンを渡す |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 検索の口を使わない | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 行を読まず空、総数は返す |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ IllegalArgumentException で DB を触らない |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ 1つのトランザクションで数と行の2文 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.7 | └ 総数と行が検索に当たる2件（登録の順） |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2 | **[更新]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ Invalid（displayName REQUIRED・language INVALID_VALUE） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.2 | └ DB を触らない（SQL を流さない） |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |
+| OU | OU-2.3 | └ 除いた氏名と言語を書いて Updated |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |
+| OU | OU-2.4 | └ NotFound |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.5 | └ IllegalTransactionStateException で書かない |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.6 | └ Invalid（種類だけを確かめる） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `UserAccountServiceTest#adminPageWithoutSearch` [Unit]
@@ -1803,7 +1753,6 @@
 - C07: `UserAccountServiceTest#updateProfileInvalid` [Unit]
 - C08: `UserAccountServiceTest#updateProfileWritesStrippedValue（ある）` [Unit]
 - C09: `UserAccountServiceTest#updateProfileWritesStrippedValue（無い）` [Unit]
-- C10: `UserAccountServiceTest#adminTypesHideValues` [Unit]
 - C11: `UserAdminAccountIT#countAndRowsInOneRead` [IT]
 - C12: `UserAdminAccountIT#updateProfileNeedsTransaction` [IT]
 - C13: `UserAdminAccountIT#updateProfileInTransaction（正しい）` [IT]
@@ -1813,6 +1762,7 @@
 - 残した（まとめない）: C08（Unit）と C13（IT）は同じ入力と同じ OU-2.3（IT は実際の列の値を読む）。C07（Unit）と C14（IT）も同じ（IT は SQL を数えて DB に触れないことを確かめる）。どちらも層の価値があるが、Unit の側は IT に含まれる（まとめる候補）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 管理の API からの一覧と変更は useradmin の機能のテスト（この PCL の外）。リポジトリの層は「UserRepository（管理の一覧の問い合わせと検索）」の表。
 - （2巡目 段2）DB アクセスの層の投影 `UserAdminRow` と業務処理の層の `UserAdminSummary` は同じ形（7項目・検証・伏せた toString）だったため、`UserAdminSummary` を `user.domain` に移して1つにし、問い合わせの `select new` で直接作る形にした（写しの `toAdminSummary(UserAdminRow)` は消した）。C10 の最後の表明（一覧の行の値の toString にメールと氏名を出さない）は、1つにした `UserAdminSummary` の値で確かめる形になった（表明は変えていない）。
+- 消した（3巡目 伏せ字）: C10（`UserAccountServiceTest#adminTypesHideValues`。UserAdminSummary・UserAdminSlice・ProfileCommand の toString にメールと氏名を出さない）。本体の `UserAdminSummary`・`ProfileCommand` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、メソッドごと消した。行の IN-1.3・OU-3 を消した。
 
 ### UserAccountService（排他の口と管理の印: lockAdminRowsInIdOrder・lockUserRow・findAdminSummary・setAdmin）
 
@@ -1844,7 +1794,7 @@
 | OU | OU-1.7 | └ Busy のときに対象と管理者を読まない | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.8 | └ 要約は対象があるときだけ読む |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
 | OU | OU-2 | **[排他なしの要約]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 管理の印を持つ要約で、toString にメールを出さず、排他を使わない |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 管理の印を持つ要約で、排他を使わない |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
 | OU | OU-2.2 | └ 空 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
 | OU | OU-3 | **[管理の印]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-3.1 | └ 管理の印の更新の口だけで書く |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
@@ -1860,7 +1810,7 @@
 - C04: `UserAccountServiceTest#lockUserRow（対象あり）` [Unit] — 要約の読みが1回であることはメソッド全体で確かめる
 - C05: `UserAccountServiceTest#lockUserRow（対象なし）` [Unit]
 - C06: `UserAccountServiceTest#lockUserRow（Busy）` [Unit]
-- C07: `UserAccountServiceTest#findAdminSummary（ある）` [Unit]
+- C07: `UserAccountServiceTest#findAdminSummary（ある）` [Unit]（3巡目 伏せ字で、要約の文字列にメールアドレスが出ないことの表明を消した）
 - C08: `UserAccountServiceTest#findAdminSummary（無い）` [Unit]
 - C09: `UserAccountServiceTest#setAdmin（ある）` [Unit]
 - C10: `UserAccountServiceTest#setAdmin（無い）` [Unit]
@@ -1870,6 +1820,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 同じ IN・OU の組は無い。C01・C06（Unit の Busy）と C11・C12（IT の Busy）は、IT が実際の排他の上限切れと巻き戻しを確かめるため層の価値あり。
+- 直した（3巡目 伏せ字）: C07 の OU-2.1 から「toString にメールを出さず」を外した。本体の `UserAdminSummary` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、文字列の表明を消した。
 
 ### UserAccountService.rescueInitialAdmin（初期管理者の救済）
 
@@ -1948,7 +1899,7 @@
 ### InitialAdminInitializer（起動のときの初期管理者の作成と救済）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C14 | C20 | C21 | C25 |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C14 | C20 | C21 | C26 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | IN | IN-1 | **[設定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-1.1 | └ メールアドレスが無い | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -2024,40 +1975,19 @@
 - C14: `InitialAdminIT#invalidPassword` [IT]（2巡目 段1で、設定の検査で止まる分岐の WARN「作成しませんでした」がちょうど1行であることを足した）
 - C20: `InitialAdminRescueIT#failureRollsBack` [IT]
 - C21: `InitialAdminRescueIT#auditFailureKeepsTheRescue` [IT]
-- C25: `UserSecretLeakIT.InitialAdmin#creationAndRescueLeakNoSecret`（TRACE） [IT] — 作成と救済の2回の起動を1つの流れで見る（2巡目 段1で、もとの C15 `InitialAdminRescueIT#rescuesAllThreeConditions` の準備（ロック中を足した）と確かめをまとめた）
+- C26: `InitialAdminRescueIT#rescuesAllThreeConditions`（TRACE） [IT] — 作成と救済の2回の起動を1つの流れで見る（3巡目 伏せ字で、C25 `UserSecretLeakIT.InitialAdmin#creationAndRescueLeakNoSecret` をこのクラスへ戻した。確かめは C25 と同じ）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 移した（3巡目 伏せ字）: C25（`UserSecretLeakIT.InitialAdmin#creationAndRescueLeakNoSecret`）は `InitialAdminRescueIT#rescuesAllThreeConditions` へ移した（C26。`UserSecretLeakIT` を消すため、2巡目 段1の前にあったクラスへ戻した）。準備（停止・管理の印なし・ロック中・別のパスワード・有効なリフレッシュトークン）と確かめ（OU-2.1〜OU-2.5・OU-2.10〜OU-2.12・OU-3.3・OU-3.4・OU-3.6〜OU-3.8）は C25 と同じで、◯ の付け方も変わらない。作成の起動のログに秘密が出ないことは、root を TRACE にした `ApplicationSecretLeakIT#startup`（architecture.md の C01）も通す。下の行の C25 は、今の C26 を指す。
 - 消した: C24（もとの `InitialAdminSecretLeakIT#creationAndRescueLeakNoSecret` の INFO の回）（残す側は C25。引数化をやめて TRACE の1回の `@Test` にした）。本体にログの水準で分かれる経路は無く、TRACE で起動した出力は INFO で出る行をすべて含むため、C25 が同じ確かめ（作成と救済の INFO の行・ログと監査の行に秘密が出ない）をする。
 - 消した（2巡目 段1）: C15（`InitialAdminRescueIT#rescuesAllThreeConditions`）は C25 に含まれる。同じ準備（作成 → ログイン → 停止・管理の印なし・パスワード違い → 救済の起動）で、C25 の準備にロック中（失敗5回・解除の時刻）を足し、救済の後の利用者の行・ロック・リフレッシュトークン・救済の監査の行の全項目・ログインと更新の応答・救済の WARN の項目（OU-2.1〜OU-2.5・OU-2.10〜OU-2.12・OU-3.4）を TRACE の起動で確かめる。C15 の INFO の起動の出力の全体に秘密が無いこと（OU-3.6）は、TRACE の起動の出力の全体（ログインと更新の区間を含む）にパスワード・前のパスワード・メールアドレスが無いことで確かめる（TRACE の出力は INFO の行をすべて含む）。
 - 消した（2巡目 段1）: C16〜C18（`InitialAdminRescueIT#rescuesSingleCondition` の3つ）は C25 と単体に含まれる。救済の書き込み（停止を解く・管理の印を付ける・ハッシュを作り直す・出来事を出す）は条件によらず同じ1つの道（`UserAccountService#rescueInitialAdmin` の条件の判定の後）で、条件の判定は「UserAccountService.rescueInitialAdmin」の表（`UserAccountServiceTest#rescueSingleConditions`）、監査の行の条件のコードは「InitialAdminRescueCondition.code」の表が確かめる。
 - 消した（2巡目 段1）: C19（`InitialAdminRescueIT#notNeeded`）は C12 に含まれる。同じ再起動（有効で設定のパスワードと一致する管理者。`InitialAdminInitializer` の NotNeeded の分岐）を C12 の2回目の起動で確かめるようにし、利用者の行（停止・管理の印・ハッシュ）とリフレッシュトークン（1回目の起動の後にログインして1件持たせる）が変わらないことを足した（監査の行が増えないこと・INFO「既にいる」・WARN「救済しました」が無いことは C12 がもとから見る）。
 - 消した（2巡目 段1）: C13（`InitialAdminIT#startsWithoutSettings`）・C22（`InitialAdminRescueIT#invalidPasswordRescuesNobody`）・C23（`InitialAdminRescueIT#withoutSettingsNothingHappens`）は C01〜C04 と C14 に含まれる。設定なし・設定の誤りは、既にいる利用者の有無によらず `InitialAdminInitializer#createIfNeeded` の設定の検査で WARN を出して戻る1つの分岐を通り（救済も作成も呼ばない。C01〜C05 が `never()` で確かめる）、実際の起動の WARN「作成しませんでした」（OU-3.9）は C14 に足した。設定なしで起動できることは、初期管理者の設定を持たないほかの結合テストの起動のすべてが確かめる。
-- 残した（まとめない）: C12（`InitialAdminIT#createsOnce`）と C25（`InitialAdminSecretLeakIT`）は、ともに実際の起動で作成し、ログにパスワードとメールが出ないことを確かめる（OU-3.3・OU-3.6 が重なる）。SecretLeakIT は決まりで要るため「まとめる候補」（C12 のログの確かめを SecretLeakIT に寄せられる）。C20 の OU-3.6 も同じ確かめの重なり。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。 C25 は段4で `UserSecretLeakIT.InitialAdmin` にまとめ、TRACE の確かめは残した。
+- 残した（まとめない）: C12（`InitialAdminIT#createsOnce`）と C25（`InitialAdminSecretLeakIT`）は、ともに実際の起動で作成し、ログにパスワードとメールが出ないことを確かめる（OU-3.3・OU-3.6 が重なる）。SecretLeakIT は決まりで要るため「まとめる候補」（C12 のログの確かめを SecretLeakIT に寄せられる）。C20 の OU-3.6 も同じ確かめの重なり。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。 C25 は段4で `UserSecretLeakIT.InitialAdmin` にまとめ、TRACE の確かめは残した。 3巡目 伏せ字で C25 は `InitialAdminRescueIT#rescuesAllThreeConditions`（C26）へ移し、SecretLeakIT ではなくなった（C12 と C26 の重なりは残る。まとめる候補）。
 - 残した（まとめない）: C04（Unit の 12 文字未満）と C14（IT の 12 文字未満、利用者なし）は、設定の誤りで何もしないことを2か所で確かめる。C04 は単体で理由の文を、C14 は実際の起動を確かめる。
-- C25 は「UserAccountService.rescueInitialAdmin」の表の3つの条件の列と同じ条件を実際の起動で確かめる（層の価値あり）。救済の監査の行の形は「InitialAdminRescueCondition.code」の表の値を使う。
+- C26（もとの C25）は「UserAccountService.rescueInitialAdmin」の表の3つの条件の列と同じ条件を実際の起動で確かめる（層の価値あり）。救済の監査の行の形は「InitialAdminRescueCondition.code」の表の値を使う。
 - 実際の起動を行うため、これらの IT は重い（1列に2回の起動）。2巡目 段1で、救済の起動を伴う列を C12・C20・C21・C25 の4つに減らした（この表の結合テストのアプリの起動は 24 回から 9 回になった）。
-
-### InitialAdminProperties（初期管理者の設定の文字列化）
-
-#### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| IN | IN-1 | **[設定の値]** |  |  |  |
-| IN | IN-1.1 | └ メールアドレスとパスワードあり | ◯ |  |  |
-| IN | IN-1.2 | └ 両方 null |  | ◯ |  |
-| IN | IN-1.3 | └ @ の無い値 |  |  | ◯ |
-| OU | OU-1 | **[toString]** |  |  |  |
-| OU | OU-1.1 | └ メールは伏せ字（先頭の1文字とドメイン）、パスワードは *** | ◯ |  |  |
-| OU | OU-1.2 | └ email=null と password=*** を例外なく出す |  | ◯ |  |
-| OU | OU-1.3 | └ メールの値を全部伏せる（email=***） |  |  | ◯ |
-
-#### 2. 列とテストの対応表
-- C01: `InitialAdminPropertiesTest#stringFormMasksEmailAndPassword` [Unit]
-- C02: `InitialAdminPropertiesTest#missingValues` [Unit]
-- C03: `InitialAdminPropertiesTest#valueWithoutAtSign` [Unit]
-
-#### 3. 変換メモ・抜け漏れ/要確認事項
-- 残した（まとめない）: C01・C03 の伏せ字の形は `EmailAddressTest#masks`（「EmailAddress」の表の C16・C20）と同じ決まり。設定の型が mask を使うかを確かめる配線として残す価値あり（まとめる候補）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 
 ### DummyPasswordHash（未登録のときに照合するダミーのハッシュ）
 
@@ -2076,7 +2006,7 @@
 | OU | OU-1.2 | └ INFO |  | ◯ | ◯ |  |  |  |
 | OU | OU-1.3 | └ WARN |  |  |  | ◯ | ◯ |  |
 | OU | OU-2 | **[ハッシュ]** |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 設定の cost の bcrypt のハッシュで、代わりの入力と一致し、toString にハッシュを出さない |  |  |  |  |  | ◯ |
+| OU | OU-2.1 | └ 設定の cost の bcrypt のハッシュで、代わりの入力と一致する |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `DummyPasswordHashTest#withinRange（250）` [Unit]
@@ -2084,60 +2014,58 @@
 - C03: `DummyPasswordHashTest#withinRange（500）` [Unit]
 - C04: `DummyPasswordHashTest#outOfRange（99）` [Unit]
 - C05: `DummyPasswordHashTest#outOfRange（501）` [Unit]
-- C06: `DummyPasswordHashTest#configuredCost` [Unit]
+- C06: `DummyPasswordHashTest#configuredCost` [Unit]（3巡目 伏せ字で、`@DisplayName` を「the dummy hash is a bcrypt hash with the configured cost」にした）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 無し（境目の両側を1つずつ）。照合の口での使われ方は「UserAccountService.verifyPassword」の表の C03・C04。
+- 直した（3巡目 伏せ字）: C06 の OU-2.1 から「toString にハッシュを出さない」を外した。本体の `DummyPasswordHash` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、文字列の表明を消した。
 
 ### UserPreferencesService（プリファレンスの読み書き: getPreferences・savePreferences）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[呼び出す口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ getPreferences | ◯ | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.2 | └ savePreferences |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |
-| IN | IN-1.3 | └ PreferencesCommand の toString |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2 | **[対象]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ ある | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ | ◯ | ◯ |
-| IN | IN-2.2 | └ 無い |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-3 | **[4項目]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 正しい（氏名の前後に空白） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 正しい |  |  |  |  | ◯ | ◯ |  | ◯ | ◯ |  |  | ◯ | ◯ |
-| IN | IN-3.3 | └ 氏名が空、言語が大文字 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.4 | └ 言語が未知 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-3.5 | └ 文字の大きさが未知 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-4 | **[表示のタイムゾーン]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ Keep |  |  | ◯ | ◯ |  |  |  |  | ◯ |  | ◯ | ◯ |  |
-| IN | IN-4.2 | └ Clear |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-4.3 | └ Text（正しい名前） |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  | ◯ |
-| IN | IN-4.4 | └ Text（時差の形） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-4.5 | └ NotText |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-5 | **[流れ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5.1 | └ 1回の呼び出し（単体・モック） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
-| IN | IN-5.2 | └ 1回の呼び出し（実際の DB） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-5.3 | └ 2回続けて保存する（実際の DB） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-5.4 | └ 2つの保存を同時に（10 回繰り返す） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Ok（保存した4項目、タイムゾーンなし） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ UserNotFound |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.3 | └ Invalid（displayName REQUIRED・language INVALID_VALUE） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ Ok（除いた4項目と、保存済みのタイムゾーン） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ Ok（タイムゾーンが null） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ Ok（書いたタイムゾーン） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.7 | └ Invalid（language・displayTimeZone の順） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.8 | └ Invalid（displayTimeZone だけ） |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.9 | └ Invalid（種類だけを確かめる） |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2 | **[DB]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ DB に触れない |  |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-2.2 | └ 保存の1文を「タイムゾーンを変えない」で呼び、読み直さない |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 4つの列が元のまま |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.4 | └ 後の保存の値が残り、読み直しも後の値 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-2.5 | └ 5項目が片方の要求の値でそろう（混ざらない） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-3 | **[出来事]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 出さない | ◯ | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-4 | **[文字列の形]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ toString に氏名（メールアドレスの形）とタイムゾーンを出さない |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C11 | C12 | C13 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[呼び出す口]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ getPreferences | ◯ | ◯ |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.2 | └ savePreferences |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[対象]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ ある | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |
+| IN | IN-2.2 | └ 無い |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-3 | **[4項目]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 正しい（氏名の前後に空白） |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-3.2 | └ 正しい |  |  |  |  | ◯ | ◯ |  | ◯ | ◯ |  | ◯ | ◯ |
+| IN | IN-3.3 | └ 氏名が空、言語が大文字 |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.4 | └ 言語が未知 |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-3.5 | └ 文字の大きさが未知 |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-4 | **[表示のタイムゾーン]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ Keep |  |  | ◯ | ◯ |  |  |  |  | ◯ | ◯ | ◯ |  |
+| IN | IN-4.2 | └ Clear |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-4.3 | └ Text（正しい名前） |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |
+| IN | IN-4.4 | └ Text（時差の形） |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-4.5 | └ NotText |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-5 | **[流れ]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.1 | └ 1回の呼び出し（単体・モック） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-5.2 | └ 1回の呼び出し（実際の DB） |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-5.3 | └ 2回続けて保存する（実際の DB） |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-5.4 | └ 2つの保存を同時に（10 回繰り返す） |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Ok（保存した4項目、タイムゾーンなし） | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ UserNotFound |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.3 | └ Invalid（displayName REQUIRED・language INVALID_VALUE） |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ Ok（除いた4項目と、保存済みのタイムゾーン） |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ Ok（タイムゾーンが null） |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ Ok（書いたタイムゾーン） |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.7 | └ Invalid（language・displayTimeZone の順） |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.8 | └ Invalid（displayTimeZone だけ） |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-1.9 | └ Invalid（種類だけを確かめる） |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2 | **[DB]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ DB に触れない |  |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  |
+| OU | OU-2.2 | └ 保存の1文を「タイムゾーンを変えない」で呼び、読み直さない |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 4つの列が元のまま |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.4 | └ 後の保存の値が残り、読み直しも後の値 |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2.5 | └ 5項目が片方の要求の値でそろう（混ざらない） |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-3 | **[出来事]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 出さない | ◯ | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |  |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `UserPreferencesServiceTest#getPreferences（ある）` [Unit]
@@ -2149,7 +2077,6 @@
 - C07: `UserPreferencesServiceTest#saveInvalidZone（時差の形）` [Unit]
 - C08: `UserPreferencesServiceTest#saveInvalidZone（文字列でない値）` [Unit]
 - C09: `UserPreferencesServiceTest#saveForMissingUser` [Unit]
-- C10: `UserPreferencesServiceTest#inputsMaskSecrets（PreferencesCommand）` [Unit]
 - C11: `PreferencesPartialUpdateIT#oneErrorChangesNothing` [IT]
 - C12: `PreferencesPartialUpdateIT#laterSaveWins` [IT]
 - C13: `DisplayTimeZoneKeptByOtherUpdatesIT#overlappingSavesLeaveOneRequestsValues` [IT]
@@ -2157,51 +2084,49 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: 同じ IN・OU の組は無い。C03（Unit の不正な値で DB に触れない）と C11（IT の不正な値で列が変わらない）は同じ決まりを別の層で確かめる（IT は実際の列を読むため価値あり、まとめる候補）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補（表の外）: 保存の1文の振る舞い（Keep・Clear・Text）は「UserRepository.savePreferences」の表の C04〜C06 と、API の層の「PUT /api/me/preferences」の表でも確かめる。サービスの層では、入力の種類からリポジトリの引数への写し方だけが固有。
+- 消した（3巡目 伏せ字）: C10（`UserPreferencesServiceTest#inputsMaskSecrets` の PreferencesCommand の部分。toString に氏名とタイムゾーンを出さない）。本体の `PreferencesCommand` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、メソッドごと消した（PasswordChangeCommand の部分は「UserPreferencesService.changePassword」の表の C10）。行の IN-1.3・OU-4 を消した。
 
 ### UserPreferencesService.changePassword（パスワードの変更）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[入力]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 今が空・新しいが短い・確認が違う | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 今が 73 バイト |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 今が違う |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 今が正しく、新しいと確認が同じ |  |  |  | ◯ | ◯ |  | ◯ | ◯ | ◯ |  | ◯ | ◯ |
-| IN | IN-1.5 | └ 新しいが今と同じ |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2 | **[対象]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ ある | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ |
-| IN | IN-2.2 | └ 読む前に無い |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.3 | └ 書く前に無くなる |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-3 | **[照合と書き込みの間]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 何も起きない |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-3.2 | └ 別の変更が確定している（モック: 条件付きの更新が 0 行） |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |
-| IN | IN-3.3 | └ 別のスレッドで同じ利用者のパスワードの変更が確定する（実際の DB） |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-3.4 | └ 別のスレッドでプリファレンスの保存が確定する（実際の DB） |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-4 | PasswordChangeCommand の toString |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Invalid（currentPassword REQUIRED・newPassword TOO_SHORT・newPasswordConfirmation MISMATCH） | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ CurrentMismatch |  | ◯ | ◯ |  |  |  | ◯ |  |  |  | ◯ |  |
-| OU | OU-1.3 | └ Changed |  |  |  | ◯ |  | ◯ |  |  |  |  | ◯ | ◯ |
-| OU | OU-1.4 | └ UserNotFound |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
-| OU | OU-2 | **[照合とハッシュの計算]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 照合しない | ◯ | ◯ |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.2 | └ 照合とハッシュの計算を1回ずつ、トランザクションの外で行う（接続を持たない） |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ ハッシュを計算しない |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-3 | **[書き込み]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 更新しない | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.2 | └ 読んだハッシュを条件に新しいパスワードのハッシュを書き、待ち合わせの口の後に書く |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-3.3 | └ 先に確定したパスワードだけが使え、後の要求と元のパスワードは使えない |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3.4 | └ 重なった保存の4項目と新しいハッシュの両方が残る |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-4 | **[出来事と監査]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ 出さない | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-4.2 | └ FAILURE（CURRENT_PASSWORD_MISMATCH）を1回 |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.3 | └ FAILURE を1回、利用者・時刻・送信元を持ち、トランザクションの外で出す |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-4.4 | └ SUCCESS を1回、トランザクションの中で出す |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-4.5 | └ 監査の行が SUCCESS と FAILURE:CURRENT_PASSWORD_MISMATCH の2行 |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-4.6 | └ FAILURE をトランザクションの外で出す |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-5 | **[文字列の形]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.1 | └ toString にパスワードを出さない |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C11 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[入力]** |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 今が空・新しいが短い・確認が違う | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 今が 73 バイト |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 今が違う |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ 今が正しく、新しいと確認が同じ |  |  |  | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.5 | └ 新しいが今と同じ |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2 | **[対象]** |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ ある | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |
+| IN | IN-2.2 | └ 読む前に無い |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.3 | └ 書く前に無くなる |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-3 | **[照合と書き込みの間]** |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 何も起きない |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-3.2 | └ 別の変更が確定している（モック: 条件付きの更新が 0 行） |  |  |  |  |  |  | ◯ |  | ◯ |  |  |
+| IN | IN-3.3 | └ 別のスレッドで同じ利用者のパスワードの変更が確定する（実際の DB） |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-3.4 | └ 別のスレッドでプリファレンスの保存が確定する（実際の DB） |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Invalid（currentPassword REQUIRED・newPassword TOO_SHORT・newPasswordConfirmation MISMATCH） | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ CurrentMismatch |  | ◯ | ◯ |  |  |  | ◯ |  |  | ◯ |  |
+| OU | OU-1.3 | └ Changed |  |  |  | ◯ |  | ◯ |  |  |  | ◯ | ◯ |
+| OU | OU-1.4 | └ UserNotFound |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
+| OU | OU-2 | **[照合とハッシュの計算]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 照合しない | ◯ | ◯ |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2.2 | └ 照合とハッシュの計算を1回ずつ、トランザクションの外で行う（接続を持たない） |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.3 | └ ハッシュを計算しない |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-3 | **[書き込み]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 更新しない | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-3.2 | └ 読んだハッシュを条件に新しいパスワードのハッシュを書き、待ち合わせの口の後に書く |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-3.3 | └ 先に確定したパスワードだけが使え、後の要求と元のパスワードは使えない |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-3.4 | └ 重なった保存の4項目と新しいハッシュの両方が残る |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-4 | **[出来事と監査]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 出さない | ◯ |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-4.2 | └ FAILURE（CURRENT_PASSWORD_MISMATCH）を1回 |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-4.3 | └ FAILURE を1回、利用者・時刻・送信元を持ち、トランザクションの外で出す |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-4.4 | └ SUCCESS を1回、トランザクションの中で出す |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-4.5 | └ 監査の行が SUCCESS と FAILURE:CURRENT_PASSWORD_MISMATCH の2行 |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-4.6 | └ FAILURE をトランザクションの外で出す |  |  |  |  |  |  | ◯ |  |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `UserPreferencesServiceTest#passwordInputError` [Unit]
@@ -2213,7 +2138,6 @@
 - C07: `UserPreferencesServiceTest#changedByOther` [Unit]
 - C08: `UserPreferencesServiceTest#userGone（読む前）` [Unit]
 - C09: `UserPreferencesServiceTest#userGone（書く前）` [Unit]
-- C10: `UserPreferencesServiceTest#inputsMaskSecrets（PasswordChangeCommand）` [Unit]
 - C11: `PasswordChangeConcurrencyIT#laterRequestLoses` [IT]
 - C12: `PreferencesPartialUpdateIT#overlappingSaveAndPasswordChangeKeepBoth` [IT]
 
@@ -2221,6 +2145,7 @@
 - 残した（まとめない）: C04 と C05 は同じ入力と準備で、確かめる OU（書き込みと出来事／照合の回数とトランザクションの外）が違う。1つのメソッドにまとめられる（まとめる候補）。 段4の理由: 同じ準備で別の確認事項を見るテストで、どちらも他方に含まれない。1つのメソッドにすると流れるケースの数が減る。
 - 重複候補: C07（Unit で別の変更が先に確定）と C11（IT で実際に重ねる）は同じ場合を別の層で確かめる。IT は待ち合わせで実際に重ね、監査の行まで見るため価値あり。
 - 重複候補（表の外）: C01 の入力の誤りは「PasswordChangeValidation」の表の C14 と同じ入力で、サービスが DB・照合・出来事に触れないことが固有。API の層は「PUT /api/me/password」の表。
+- 消した（3巡目 伏せ字）: C10（`UserPreferencesServiceTest#inputsMaskSecrets` の PasswordChangeCommand の部分。toString にパスワードを出さない）。PasswordChangeCommand が持つ本体の `Password` の `toString` の上書き（*** にする）を外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため、メソッドごと消した。行の IN-4・OU-5 を消した。
 
 ### 表示のタイムゾーンの列がほかの更新で消えないこと
 
@@ -2341,7 +2266,7 @@
 - まとめた: C16（管理者）は C01 の利用者の種類を変えただけの同じ形のテストだった（OU は 204 だけ）。段4で1つの表（`MePreferencesApiIT.Password#changes`、`@ValueSource` の member・admin の2行）にした。管理者の行も、204 で本文と Set-Cookie が無いこと、新しいパスワードでだけログインできることを確かめる（C16 に OU-1.1・OU-2.1 の ◯ を付け、OU-1.7 から外した）。
 - 残した（まとめない）: C03〜C09 の境目は「PasswordChangeValidation」の表の C01〜C06 と「PasswordPolicy」の表と同じ境目を API の口から確かめる（API の側は 400 の形・ハッシュと監査が変わらないこと・実際のログインが固有）。値の型のテストで境目は十分なため、API の側は誤りと合格の代表の1件ずつに絞れる（まとめる候補）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 重複候補: C19・C20 は「GET /api/me/preferences」と「PUT /api/me/preferences（4項目）」の表の C01・C02 と同じテストのメソッドの中の別の口（認証の失敗の場合で決まりで要るため、まとめる候補にもしない）。
-- 秘密の漏れは「自分の設定の API の秘密の漏れ」の表の `UserSecretLeakIT.PasswordAndPreferences`（段4でもとの `MeSecretLeakIT` をまとめた）が、この API を含む一連の流れで確かめる。
+- 秘密の漏れは「自分の設定の API の秘密の漏れ」の表の `UserSecretLeakIT.PasswordAndPreferences`（段4でもとの `MeSecretLeakIT` をまとめた）が、この API を含む一連の流れで確かめる。3巡目 伏せ字で `UserSecretLeakIT` を消し、この流れは `ApplicationSecretLeakIT.Users#passwordAndPreferences`（`docs/pcl/backend/architecture.md` の「アプリ全体の漏えいの防止」の C05）が受け持つ。
 - まとめた（2巡目 段3）: 同じ文脈（組み込みの H2・`AuthApiTestConfig`）と同じ準備（自分の API・認証の API・利用者の手伝い）をそれぞれ起こしていた `MePasswordApiIT` を、`MePreferencesApiIT` の組 `Password`（`@Nested`）にまとめた（Spring のテストの文脈の起動が2回から1回）。時計はもとのとおりテストごとに基準の時刻へ戻す（外側の準備で戻すため、もとの `MePreferencesApiIT` のテストも基準の時刻のまま）。テストの数と確かめはもとのまま（対応表のクラスの名前だけを変えた）。
 
 ### GET /api/me/preferences（プリファレンスの読み取りの API）
@@ -2461,58 +2386,60 @@
 ### PUT /api/me/preferences（表示のタイムゾーンの項目）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[認証]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 一般の利用者 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ |
-| IN | IN-1.2 | └ トークンなし |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.3 | └ 利用者の行を消した後の有効なトークン |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.4 | └ 停止中、その後に再開 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2 | **[タイムゾーンの項目]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 正しい名前 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2.2 | └ 項目なし | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ null | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.4 | └ 空の文字列 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ +hh:mm |  |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.6 | └ 未知の名前 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 数 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.8 | └ 真偽値 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.9 | └ オブジェクト |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.10 | └ 配列 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.11 | └ 小文字 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.12 | └ 前に空白 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.13 | └ 後に空白 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.14 | └ Z |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.15 | └ UTC+n |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.16 | └ -hh:mm |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.17 | └ UTC |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.18 | └ 項目が本文に2回現れる |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.19 | └ 10 万文字 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-3 | **[ほかの4項目]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 正しい | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-3.2 | └ 4つとも不正 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4 | 本文に他の利用者・メール・管理の印・停止を含む |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-5 | 保存の後にログインする |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 200 で応答にその名前、列に保存 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 200 で応答に前の名前、列はそのまま、ほかの4項目は変わる | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 200 で応答は null、列は null、後の GET も null | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 400 VALIDATION_FAILED で displayTimeZone の誤りだけ、値を返さない |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ 400 で5つの誤りを項目の順に、タイムゾーンが最後 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ 400 |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.7 | └ 200 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  | ◯ |  |  |  |  |  |
-| OU | OU-1.8 | └ 後の値が保存される |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.9 | └ 400 で値を返さず、列は null のまま（413 にはならない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.10 | └ 401 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
-| OU | OU-1.11 | └ 401 か 403 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.12 | └ ログインの応答にタイムゾーンを含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-2 | **[状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 利用者の行が変わらない |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.2 | └ 監査の行が増えない |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2.3 | └ 本人の列だけが変わり、他の利用者の行は同じ、管理の印と停止は false |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.4 | └ 利用者の行の数が増えない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.5 | └ 再開の直後の保存は 200 で保存される |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.6 | └ 応答に停止の項目が無く、次の GET も 200 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 | C25 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[認証]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 一般の利用者 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ トークンなし |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.3 | └ 利用者の行を消した後の有効なトークン |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.4 | └ 停止中、その後に再開 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2 | **[タイムゾーンの項目]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 正しい名前 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |
+| IN | IN-2.2 | └ 項目なし | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ null | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.4 | └ 空の文字列 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ +hh:mm |  |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.6 | └ 未知の名前 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2.7 | └ 数 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2.8 | └ 真偽値 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.9 | └ オブジェクト |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.10 | └ 配列 |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.11 | └ 小文字 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.12 | └ 前に空白 |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.13 | └ 後に空白 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.14 | └ Z |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.15 | └ UTC+n |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.16 | └ -hh:mm |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.17 | └ UTC |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.18 | └ 項目が本文に2回現れる |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.19 | └ 10 万文字 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-3 | **[ほかの4項目]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 正しい | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-3.2 | └ 4つとも不正 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4 | 本文に他の利用者・メール・管理の印・停止を含む |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-5 | 保存の後にログインする |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 200 で応答にその名前、列に保存 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 200 で応答に前の名前、列はそのまま、ほかの4項目は変わる | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 200 で応答は null、列は null、後の GET も null | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 400 VALIDATION_FAILED で displayTimeZone の誤りだけ、値を返さない |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ 400 で5つの誤りを項目の順に、タイムゾーンが最後 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ 400 |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1.7 | └ 200 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  | ◯ |  |  |  |  |  |  |
+| OU | OU-1.8 | └ 後の値が保存される |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.9 | └ 400 で値を返さず、列は null のまま（413 にはならない） |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.10 | └ 401 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |
+| OU | OU-1.11 | └ 401 か 403 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.12 | └ ログインの応答にタイムゾーンを含まない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2 | **[状態]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 利用者の行が変わらない |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.2 | └ 監査の行が増えない |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2.3 | └ 本人の列だけが変わり、他の利用者の行は同じ、管理の印と停止は false |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 利用者の行の数が増えない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.5 | └ 再開の直後の保存は 200 で保存される |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2.6 | └ 応答に停止の項目が無く、次の GET も 200 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-3 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 拒否は ERROR のログにならない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `MePreferencesApiIT.DisplayTimeZone#threeStates` [IT] — 名前を書く・項目なしで保つ・null で消すの一連の流れを1列にまとめた
@@ -2539,6 +2466,7 @@
 - C22: `MePreferencesApiIT.DisplayTimeZone#suspendedUserIsRejected` [IT] — 停止中の拒否と再開の後の保存を1つの流れで見る
 - C23: `MePreferencesApiIT.DisplayTimeZone#loginResponseHasNoZone` [IT]
 - C24: `MePreferencesApiIT#savingIsNotAudited（with the display time zone as a name, an offset and null）` [IT] — 正しい名前・不正な値・null の3回の後に数える
+- C25: `MePreferencesApiIT.DisplayTimeZone#rejectionIsNotAnError` [IT] — 未知の名前と数の2つの拒否の後に、その間のログの ERROR の行をまとめて1回数えるため、1列にした（3巡目 伏せ字で、もとの `UserSecretLeakIT.DisplayTimeZone#rejectedValueDoesNotLeak` の確かめを移した）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - invalidValuesAreRejected の監査の行の数は7つの値の後にまとめて1回確かめる（C02〜C08 の OU-2.2 は共通の1回の確かめ）。
@@ -2546,40 +2474,36 @@
 - 残した（まとめない）: C20（トークンなし）・C21（行を消した）は「PUT /api/me/preferences（4項目）」の表の C01・C11 と、タイムゾーンの項目の有無だけが違う同じ確かめ（認証の失敗の場合で決まりで要るため、まとめる候補）。C21 は利用者の行が増えないことを見る点が固有。 段4の理由: 認証の失敗の場合で決まりで要る。もとのメソッドは GET・パスワードの口も同じ流れで確かめ（C01・C11 の側）、C21 は利用者の行が増えないことも見るため、形が違い1つの表にできない。
 - まとめた: C24 は「PUT /api/me/preferences（4項目）」の表の C08 と同じ決まりで、段4で1つの表（`MePreferencesApiIT#savingIsNotAudited`）の行にした。C02〜C08 の OU-2.2 との重なりは残した（まとめない）: 同じテストの中で拒否の確かめと続けて数える形で、片方を外すと確かめる中身が減る。
 - 重複候補（表の外）: C01 の3つの状態は「UserRepository.savePreferences」の表の C04〜C06、「UserPreferencesService」の表の C04〜C06 と同じ決まりを、層を変えて3回確かめる（Unit・IT のリポジトリ・API）。API の側は JSON の「項目なし」と「null」の見分けが固有。
+- 足した（3巡目 伏せ字）: C25（`#rejectionIsNotAnError`）。もとの `UserSecretLeakIT.DisplayTimeZone#rejectedValueDoesNotLeak`（「自分の設定の API（/api/me/）の秘密の漏れ」の表の C02）の OU-2.5「拒否は ERROR にならない」を移した（`UserSecretLeakIT` を消すため）。値と氏名がログに出ないことは `ApplicationSecretLeakIT.Users#passwordAndPreferences`（architecture.md の C05）が受け持つ。行の OU-3（ログ）・OU-3.1 を足した。
+- 重複候補: C25 は C04（未知の名前）・C05（数）と同じ入力で、400 だけを確かめ（OU-1.6）、ログの水準を見る点が固有。C04・C05 は誤りの中身・行・監査を見るため、まとめない。
 
 ### PreferencesRequest・PreferencesResponse（プリファレンスの要求・応答の変換）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[要求の JSON の displayTimeZone]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 項目なし | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ null |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 正しい名前の文字列 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ 空の文字列 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ 前後に空白のある文字列 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ 整数 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.7 | └ 真偽値 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.8 | └ オブジェクト |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.9 | └ 配列 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.10 | └ 小数 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2 | **[文字列にする]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 氏名とタイムゾーンに目印を持つ要求の toString |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.2 | └ 空の要求の toString |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-3 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ タイムゾーンが未設定 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-3.2 | └ タイムゾーンが設定済み（氏名に目印） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[入力の種類]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ Keep | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ Clear |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ Text（送ったままの値） |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ NotText（値の種類だけ） |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
-| OU | OU-2 | **[文字列の形]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 氏名とタイムゾーンの値を出さない |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.2 | └ 項目なし（absent）と示す |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-3 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ JSON に displayTimeZone: null がある |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3.2 | └ JSON に設定した名前があり、toString は氏名を出さずタイムゾーンを出す |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C13 | C14 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[要求の JSON の displayTimeZone]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 項目なし | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ null |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 正しい名前の文字列 |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ 空の文字列 |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ 前後に空白のある文字列 |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.6 | └ 整数 |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.7 | └ 真偽値 |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.8 | └ オブジェクト |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.9 | └ 配列 |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.10 | └ 小数 |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-3 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ タイムゾーンが未設定 |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-3.2 | └ タイムゾーンが設定済み（氏名に目印） |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[入力の種類]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ Keep | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ Clear |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ Text（送ったままの値） |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ NotText（値の種類だけ） |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
+| OU | OU-3 | **[応答]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ JSON に displayTimeZone: null がある |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-3.2 | └ JSON に設定した名前がある |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `PreferencesRequestTest#absentIsKeep` [Unit]
@@ -2592,56 +2516,38 @@
 - C08: `PreferencesRequestTest#otherTypesAreNotText（オブジェクト）` [Unit]
 - C09: `PreferencesRequestTest#otherTypesAreNotText（配列）` [Unit]
 - C10: `PreferencesRequestTest#otherTypesAreNotText（小数）` [Unit]
-- C11: `PreferencesRequestTest#toStringHidesValues（目印）` [Unit]
-- C12: `PreferencesRequestTest#toStringHidesValues（空）` [Unit]
 - C13: `PreferencesRequestTest#responseCarriesTheFifthItem（未設定）` [Unit]
-- C14: `PreferencesRequestTest#responseCarriesTheFifthItem（設定済み）` [Unit]
+- C14: `PreferencesRequestTest#responseCarriesTheFifthItem（設定済み）` [Unit]（3巡目 伏せ字で、文字列の表明を消し、`@DisplayName` から「and hides the name in toString」を外した）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 同じ IN・OU の組は無い。C06〜C09 は「PUT /api/me/preferences（表示のタイムゾーン）」の表の C05〜C08（数・真偽値・オブジェクト・配列が 400）と、変換と API の層で対になる（層の価値あり）。C10（小数）は API の層に無い。
+- 消した（3巡目 伏せ字）: C11・C12（`PreferencesRequestTest#toStringHidesValues` の目印・空）と、C14 の OU-3.2 の「toString は氏名を出さずタイムゾーンを出す」の部分（OU-3.2 は「JSON に設定した名前がある」だけを残した）。本体の `PreferencesRequest`・`PreferencesResponse` の `toString` の上書きを外し、値を伏せることは `TraceAspect` の側で一律に行う形にしたため。行の IN-2・OU-2（文字列の形）を消した。
 - 残した（まとめない）: C13 は「GET /api/me/preferences」の表の C03（応答に null のタイムゾーン）と同じ結果を、変換の単体で確かめる（まとめる候補）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 
 ### 自分の設定の API（/api/me/）の秘密の漏れ
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[操作の並び]** |  |  |  |  |
-| IN | IN-1.1 | └ パスワードの変更（確認の違い・今が違う・成功）、プリファレンスの保存（成功・氏名にメールアドレスで言語が不正）、読み取り | ◯ |  |  |  |
-| IN | IN-1.2 | └ タイムゾーンの保存（目印の不正な名前・数・正しい名前、氏名に目印）と読み取り |  | ◯ |  |  |
-| IN | IN-1.3 | └ タイムゾーンの保存（目印の不正な名前・正しい名前、氏名に目印） |  |  | ◯ |  |
-| IN | IN-1.4 | └ 別の接続が利用者の行を持つ間のプリファレンスの保存（排他の上限切れ） |  |  |  | ◯ |
-| IN | IN-2 | **[ログ]** |  |  |  |  |
-| IN | IN-2.1 | └ cherry.mastersmith を TRACE | ◯ | ◯ |  | ◯ |
-| IN | IN-2.3 | └ 外へ送る設定を有効 |  |  | ◯ |  |
-| OU | OU-1 | **[応答]** |  |  |  |  |
-| OU | OU-1.1 | └ 状態コードが期待の並び | ◯ | ◯ |  |  |
-| OU | OU-1.2 | └ 本文に秘密・目印・行の値が出ない | ◯ | ◯ |  | ◯ |
-| OU | OU-1.3 | └ 500 INTERNAL_ERROR |  |  |  | ◯ |
-| OU | OU-2 | **[ログ]** |  |  |  |  |
-| OU | OU-2.1 | └ すべての行が JSON | ◯ | ◯ |  |  |
-| OU | OU-2.2 | └ パスワード・ハッシュ・トークン・メールアドレスが出ない | ◯ |  |  |  |
-| OU | OU-2.3 | └ 目印のタイムゾーン・氏名・数・メールアドレスが出ない |  | ◯ |  |  |
-| OU | OU-2.4 | └ 呼び出しの追跡（ENTER）が出る | ◯ | ◯ |  | ◯ |
-| OU | OU-2.5 | └ 拒否は ERROR にならない |  | ◯ |  |  |
-| OU | OU-2.6 | └ 行の値・保存しようとした氏名・H2 の内部の例外の文・ハッシュの形が出ない |  |  |  | ◯ |
-| OU | OU-2.7 | └ 想定外の誤りの ERROR が1件で、クラスの名前だけを持つ |  |  |  | ◯ |
-| OU | OU-2.9 | └ 例外の追跡（EXCEPTION）が出る |  |  |  | ◯ |
-| OU | OU-3 | **[監査]** |  |  |  |  |
-| OU | OU-3.1 | └ パスワードの変更の監査の行が2行で、秘密を含まない | ◯ |  |  |  |
-| OU | OU-4 | **[外へ送るもの]** |  |  |  |  |
-| OU | OU-4.1 | └ 送ったスパンとログに目印のタイムゾーンと氏名が無い |  |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 |
+| :--- | :--- | :--- | :---: |
+| IN | IN-1 | **[操作の並び]** |  |
+| IN | IN-1.3 | └ タイムゾーンの保存（目印の不正な名前・正しい名前、氏名に目印） | ◯ |
+| IN | IN-2 | **[ログ]** |  |
+| IN | IN-2.3 | └ 外へ送る設定を有効 | ◯ |
+| OU | OU-4 | **[外へ送るもの]** |  |
+| OU | OU-4.1 | └ 送ったスパンとログに目印のタイムゾーンと氏名が無い | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `UserSecretLeakIT.PasswordAndPreferences#noSecretLeaks` [IT] — 6つの要求の一連の流れを1列にまとめた
-- C02: `UserSecretLeakIT.DisplayTimeZone#rejectedValueDoesNotLeak` [IT] — 4つの要求の一連の流れを1列にまとめた
 - C03: `PreferencesTraceExposureIT#notExported` [IT]
-- C04: `UserSecretLeakIT.LockTimeout#traceLevel` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 消した（3巡目 伏せ字）: C01（`UserSecretLeakIT.PasswordAndPreferences#noSecretLeaks`）・C02（`UserSecretLeakIT.DisplayTimeZone#rejectedValueDoesNotLeak`）・C04（`UserSecretLeakIT.LockTimeout#traceLevel`）。`UserSecretLeakIT` をクラスごと消した。残る列は C03（外へ送る設定を有効にした別の文脈）だけ。
+  - C01・C02 の主な流れ（TRACE で /api/me/ の操作をして、ログと応答にパスワード・ハッシュ・トークン・メールアドレス・目印の値が出ない）は `ApplicationSecretLeakIT.Users#passwordAndPreferences`（`docs/pcl/backend/architecture.md` の「アプリ全体の漏えいの防止」の C05）、C04（利用者の行の排他の上限切れで 500、行の値と H2 の内部の例外の文が出ない）は `ApplicationSecretLeakIT.Users#preferencesLockTimeout`（同じ表の C06）が受け持つ。
+  - C02 の OU-2.5（拒否は ERROR にならない）は `MePreferencesApiIT.DisplayTimeZone#rejectionIsNotAnError`（「PUT /api/me/preferences（表示のタイムゾーンの項目）」の表の C25）へ移した。
+  - C01 の OU-3.1（パスワードの変更の監査の行が2行）は移していない。`audit/service/PasswordChangedAuditIT#recordsSuccessAndMismatch`（`docs/pcl/backend/audit.md`）が確かめる。
+  - 行の IN-1.1・IN-1.2・IN-1.4・IN-2.1・OU-1〜OU-3 を消した。
 - まとめた: C01 と C02 は同じ「TRACE で /api/me/ の操作をしてログと応答に値が出ない」決まりを、確かめる値を変えて2つのクラスで確かめていた。段4で、C04（もとの `MePreferencesLockTimeoutLeakIT`）と、作成の重なり（もとの `UserUniqueViolationSecretLeakIT`）・初期管理者（もとの `InitialAdminSecretLeakIT`）とあわせて `UserSecretLeakIT` の組にまとめた。Spring のテストの文脈は1つで、TRACE はクラス全体の設定で有効にする（もとの C04 と作成の重なりは、テストの間だけ TRACE にしていた。確かめる間の水準は同じ）。同じ文脈を使い回すため、C01 の監査の行の数え（2行）は、このテストの始めの番号より後の行に絞った（数える行は同じ）。C03（`PreferencesTraceExposureIT`）は、外へ送る設定を有効にした別の文脈のため、まとめない。
 - 消した: C05（もとの `MePreferencesLockTimeoutLeakIT#infoLevel`。既定の INFO で同じ上限切れを起こす）（残す側は C04）。本体にログの水準で分かれる経路は無く、水準で変わるのは追跡の部品（`TraceAspect`）が TRACE のときに呼び出しを包んでログを足すことだけ（同じ例外をそのまま投げ直す）。C04 は INFO で出る行をすべて含む出力に同じ確かめ（OU-1.2・1.3・2.6・2.7）をする。C05 だけが見ていた「追跡の行が出ない」は既定の水準の確かめで、漏れの確かめではない。
-- 作成の重なりと初期管理者の漏れは「UserAccountService.createUser」の表の C23 と「InitialAdminInitializer」の表の C25（INFO の回の C22・C24 は消した）。
+- 作成の重なりと初期管理者の漏れは「UserAccountService.createUser」の表の C23 と「InitialAdminInitializer」の表の C25（INFO の回の C22・C24 は消した）。3巡目 伏せ字で C23 を消し（`ApplicationSecretLeakIT.Users#uniqueViolation` が受け持つ）、C25 は `InitialAdminRescueIT#rescuesAllThreeConditions`（C26）へ移した。
 
 ### GET・PUT /api/me/preferences の文の数と接続の数
 

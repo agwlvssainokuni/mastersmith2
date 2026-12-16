@@ -104,10 +104,4 @@ public record TableAccessInput(
                 knownIdentifiers,
                 Map.of());
     }
-
-    /** テーブルの名前と数だけを出す。 */
-    @Override
-    public String toString() {
-        return "TableAccessInput[schema=" + schema + ", table=" + table.name() + ", tableMain=" + tableMain + "]";
-    }
 }

@@ -18,8 +18,7 @@ package cherry.mastersmith.businessdata.web;
 import cherry.mastersmith.businessdata.domain.RawCondition;
 
 /**
- * 参照先の検索 API の本文の条件1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C2 の {@code conditions[]}）。文字列にするときは
- * カラムの名前と値の数だけを出す（BR10.1）。
+ * 参照先の検索 API の本文の条件1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C2 の {@code conditions[]}）。
  *
  * @param column 条件のカラムの名前（参照先の {@code searchFields} のもの）
  * @param value 値
@@ -33,11 +32,5 @@ public record ReferenceConditionRequest(String column, String value) {
      */
     RawCondition toRaw() {
         return new RawCondition(column, value, null, null, null);
-    }
-
-    /** カラムの名前と値の数だけを出す。 */
-    @Override
-    public String toString() {
-        return toRaw().toString();
     }
 }

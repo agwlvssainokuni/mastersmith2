@@ -26,8 +26,7 @@ import java.util.Optional;
 /**
  * 参照先の検索とラベルの1件読みの API の本文（{@code POST /api/tables/reference/rows}、Intent 261029-reference-lookup-cleanup の U1、
  * 契約 C2 の {@code ReferenceRowsRequest}）。参照先の名前は受け取らず、参照元の名前だけを受ける（BR2.1）。ページの番号は整数でない値も
- * 見分けられるよう数のまま受ける。本文の知らない項目は読み取りで捨てる（BR1.4）。文字列にするときは名前と条件の数・値の有無だけを出す
- * （BR10.1）。
+ * 見分けられるよう数のまま受ける。本文の知らない項目は読み取りで捨てる（BR1.4）。
  *
  * @param schema 参照元のスキーマ
  * @param table 参照元のテーブル
@@ -58,13 +57,5 @@ public record ReferenceRowsRequest(
             }
         }
         return ReferenceRowsRequestValidator.validate(schema, table, column, raw, page, value);
-    }
-
-    /** 名前と条件の数・値の有無だけを出す（値を出さない）。 */
-    @Override
-    public String toString() {
-        return "ReferenceRowsRequest[schema=" + schema + ", table=" + table + ", column=" + column + ", conditions="
-                + (conditions == null ? "null" : conditions.size()) + ", page=" + page + ", value="
-                + (value == null ? "null" : "***") + "]";
     }
 }

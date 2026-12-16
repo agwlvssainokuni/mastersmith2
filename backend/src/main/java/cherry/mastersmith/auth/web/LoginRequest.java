@@ -21,14 +21,7 @@ import jakarta.validation.constraints.NotBlank;
  * ログインの要求（{@code POST /api/auth/login}）。空は 400 / {@code VALIDATION_FAILED}（BR2.2）。長さなどの形式はログインでは
  * 検査しない。
  *
- * @param email メールアドレス（文字列化で伏せる）
- * @param password パスワード（文字列化で伏せる）
+ * @param email メールアドレス
+ * @param password パスワード
  */
-public record LoginRequest(@NotBlank String email, @NotBlank String password) {
-
-    /** メールアドレスとパスワードを伏せて文字列にする（メソッドの呼び出しの追跡が引数を文字列にするため）。 */
-    @Override
-    public String toString() {
-        return "LoginRequest[email=***, password=***]";
-    }
-}
+public record LoginRequest(@NotBlank String email, @NotBlank String password) {}

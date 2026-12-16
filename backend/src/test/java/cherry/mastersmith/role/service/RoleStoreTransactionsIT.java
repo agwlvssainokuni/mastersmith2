@@ -105,7 +105,6 @@ class RoleStoreTransactionsIT {
 
         assertThat(step).isInstanceOf(RoleFirstStep.Store.class);
         assertThat(((RoleFirstStep.Store<Role>) step).outcome()).isEqualTo(new RoleStoreOutcome.NameTaken<>());
-        assertThat(step.toString()).isEqualTo("Store[NameTaken]");
         assertThat(jdbc.queryForObject(
                         "SELECT COUNT(*) FROM roles WHERE name_key = ?",
                         Integer.class,

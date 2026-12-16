@@ -72,11 +72,4 @@ public record AuthProperties(
             Duration retention,
 
             @DefaultValue("0 30 3 * * *") @NotBlank String cron) {}
-
-    /** 署名鍵の値を伏せて文字列にする（メソッドの呼び出しの追跡やログに値を出さないため）。 */
-    @Override
-    public String toString() {
-        return "AuthProperties[signingKey=***, accessTokenTtl=" + accessTokenTtl + ", refreshTokenTtl="
-                + refreshTokenTtl + ", lock=" + lock + ", refreshTokenCleanup=" + refreshTokenCleanup + "]";
-    }
 }

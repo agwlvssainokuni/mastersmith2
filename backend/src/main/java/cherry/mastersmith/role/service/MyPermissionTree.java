@@ -34,11 +34,4 @@ public record MyPermissionTree(Optional<WorkRoleRef> workRole, List<EffectiveNod
         Objects.requireNonNull(workRole, "workRole");
         nodes = List.copyOf(nodes);
     }
-
-    /** 作業ロールの ID と節の数だけを出す。 */
-    @Override
-    public String toString() {
-        return "MyPermissionTree[workRoleId="
-                + workRole.map(WorkRoleRef::roleId).orElse(null) + ", nodes=" + nodes.size() + "]";
-    }
 }

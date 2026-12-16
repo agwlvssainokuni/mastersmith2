@@ -33,12 +33,6 @@ public sealed interface PermissionTreeResult
         public Found {
             nodes = List.copyOf(nodes);
         }
-
-        /** 件数だけを出す（D-5）。 */
-        @Override
-        public String toString() {
-            return "Found[nodes=" + nodes.size() + "]";
-        }
     }
 
     /** ロールがいない（404 {@code ROLE_NOT_FOUND}）。 */

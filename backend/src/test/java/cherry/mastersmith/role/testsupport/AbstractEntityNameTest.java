@@ -179,10 +179,9 @@ public abstract class AbstractEntityNameTest<N, V, R> {
     }
 
     @Test
-    @DisplayName("equal values are equal names and the string form is the value")
+    @DisplayName("equal values are equal names")
     void valueSemantics() {
         assertThat(valid("営業部")).isEqualTo(valid(" 営業部 ")).hasSameHashCodeAs(valid("営業部"));
         assertThat(valid("営業部")).isNotEqualTo(valid("営業一部"));
-        assertThat(valid("営業部").toString()).isEqualTo("営業部");
     }
 }

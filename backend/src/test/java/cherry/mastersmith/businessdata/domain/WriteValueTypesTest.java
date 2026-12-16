@@ -34,19 +34,8 @@ class WriteValueTypesTest {
     private static final WriteOrigin ORIGIN = new WriteOrigin("192.0.2.1", "agent", "/api/tables/rows", null);
 
     @Test
-    @DisplayName("the request and its values show only counts, never names or values")
-    void requestHidesValues() {
-        WriteValues values = new WriteValues(Map.of("name", SECRET));
-        WriteRequest request = new WriteRequest(
-                new TableQuery("sample", "item", null),
-                WriteOperation.UPDATE,
-                new KeyInput(Map.of("id", SECRET)),
-                values);
-
-        assertThat(values.toString()).isEqualTo("WriteValues[columns=1]");
-        assertThat(request.toString())
-                .isEqualTo("WriteRequest[operation=UPDATE, keyColumns=1, valueColumns=1]")
-                .doesNotContain(SECRET);
+    @DisplayName("a request without a key has an empty key input")
+    void requestWithoutKey() {
         assertThat(new WriteRequest(new TableQuery("s", "t", null), WriteOperation.CREATE, null, null)
                         .key()
                         .values())
@@ -66,21 +55,14 @@ class WriteValueTypesTest {
     }
 
     @Test
-    @DisplayName("a typed value shows the column and the type only and rejects OTHER")
+    @DisplayName("a typed value rejects OTHER")
     void typedValue() {
-        TypedValue value = new TypedValue("name", new BoundValue(ValueType.STRING, SECRET));
-
-        assertThat(value.toString())
-                .isEqualTo("TypedValue[column=name, valueType=STRING, value=***]")
-                .doesNotContain(SECRET);
-        assertThat(new TypedValue("n", new BoundValue(ValueType.INTEGER, null)).toString())
-                .endsWith("value=null]");
         assertThatThrownBy(() -> new TypedValue("x", new BoundValue(ValueType.OTHER, "x")))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    @DisplayName("the change event hides the key detail and checks that the result matches the reason")
+    @DisplayName("the change event keeps the key detail and checks that the result matches the reason")
     void changeEvent() {
         AuditDetailBuilder.AuditDetail detail = AuditDetailBuilder.build(Map.of("id", SECRET));
         BusinessDataChangedEvent event = BusinessDataChangedEvent.of(
@@ -88,7 +70,6 @@ class WriteValueTypesTest {
 
         assertThat(event.result()).isEqualTo(BusinessDataAuditResult.SUCCESS);
         assertThat(event.detail()).contains(SECRET);
-        assertThat(event.toString()).doesNotContain(SECRET).contains("keyColumns=1");
         assertThat(BusinessDataChangedEvent.of(
                                 1L,
                                 null,
@@ -140,14 +121,12 @@ class WriteValueTypesTest {
     }
 
     @Test
-    @DisplayName("failures, foreign keys and validations keep only codes and counts")
+    @DisplayName("a failure keeps its reason and foreign keys and validations check their arguments")
     void failuresAndForeignKeys() {
         RowWriteFailure failure = new RowWriteFailure(
                 RowWriteFailureReason.DUPLICATE, RowWriteStage.WRITE, new SqlDiagnosis("23505", 0, "E"));
-        ForeignKeyRef key = new ForeignKeyRef(List.of("a"), "ref", List.of("id"), java.util.Set.of("id"));
 
         assertThat(failure.reason()).isEqualTo(RowWriteFailureReason.DUPLICATE);
-        assertThat(key.toString()).isEqualTo("ForeignKeyRef[columns=1]");
         assertThatThrownBy(() -> new ForeignKeyRef(List.of("a", "b"), "ref", List.of("id"), java.util.Set.of()))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new WriteValidation.Invalid(List.of())).isInstanceOf(IllegalArgumentException.class);

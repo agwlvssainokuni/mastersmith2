@@ -134,22 +134,6 @@ class TransferPlannerTest {
     }
 
     @Test
-    @DisplayName("the plan and its parts do not show names or values in their text")
-    void textHidesNames() {
-        TransferPlan plan = TransferPlanner.plan(
-                new RoleTransferDocument(List.of(fileRole("LEAKCHECK_ROLE_7f3a", Map.of(SALES, READ)))),
-                List.of(current(1, "SECRET_ROLE", Map.of())),
-                IN_DSL,
-                null);
-
-        assertThat(plan.toString()
-                        + plan.roles()
-                        + plan.roles().getFirst().changes()
-                        + new CurrentRole(1, "SECRET_ROLE", "secret_role", Map.of()))
-                .doesNotContain("LEAKCHECK", "SALES", "READ", "SECRET");
-    }
-
-    @Test
     @DisplayName("inconsistent values are refused")
     void invariants() {
         assertThatThrownBy(() -> new TransferChange(SALES, READ, READ, TransferChange.Reason.CHANGED, true))

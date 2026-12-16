@@ -26,9 +26,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * <p>貸し出しの処理が戻ったら使えない。保存しない・戻り値にしない・口の外へ持ち出さない。接続を閉じるのは貸した口だけで、文を
  * 作るのは {@code businessdata.repository} の {@code RowSqlExecutor} だけ。
  *
- * <p>文字列にするときは DB の種類と問い合わせの上限の秒だけを出し、接続の文字列（接続先・ユーザー名を含みうる）を出さない
- * （{@code TraceAspect} が repository の層の引数を TRACE に文字列で出すため）。
- *
  * @param product DB の種類
  * @param connection 貸している接続
  * @param queryTimeoutSeconds 目的ごとの問い合わせ1回の待ちの上限（秒。1 以上）
@@ -71,11 +68,5 @@ public record TargetReadSession(
      */
     public boolean isBroken() {
         return brokenMark.get();
-    }
-
-    /** DB の種類と問い合わせの上限の秒だけを出す（接続を出さない）。 */
-    @Override
-    public String toString() {
-        return "TargetReadSession[product=" + product + ", queryTimeoutSeconds=" + queryTimeoutSeconds + "]";
     }
 }

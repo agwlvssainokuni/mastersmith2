@@ -105,10 +105,4 @@ public class DummyPasswordHash {
     public String substituteInput() {
         return input;
     }
-
-    /** 中身を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "DummyPasswordHash[***]";
-    }
 }

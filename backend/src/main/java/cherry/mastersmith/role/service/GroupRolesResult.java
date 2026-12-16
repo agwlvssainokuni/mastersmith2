@@ -31,12 +31,6 @@ public sealed interface GroupRolesResult permits GroupRolesResult.Found, GroupRo
         public Found {
             roles = List.copyOf(roles);
         }
-
-        /** 件数だけを出す。 */
-        @Override
-        public String toString() {
-            return "Found[roles=" + roles.size() + "]";
-        }
     }
 
     /** グループがいない（404 group の {@code GROUP_NOT_FOUND}。監査なし）。 */

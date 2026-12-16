@@ -114,15 +114,10 @@ class PermissionSnapshotTest {
     }
 
     @Test
-    @DisplayName("the string form has the work role id and the row count only")
-    void stringFormHasNoNames() {
+    @DisplayName("the snapshot counts its setting rows")
+    void countsSettingRows() {
         PermissionSnapshot snapshot = PermissionSnapshot.of(WORK_ROLE, DSL, RoleDslFixture.HASH, settings());
 
-        assertThat(snapshot.toString())
-                .isEqualTo("PermissionSnapshot[workRoleId=7, dsl=true, rows=4]")
-                .doesNotContain("営業")
-                .doesNotContain("SALES")
-                .doesNotContain("UNIT_PRICE");
         assertThat(snapshot.settingCount()).isEqualTo(4);
     }
 

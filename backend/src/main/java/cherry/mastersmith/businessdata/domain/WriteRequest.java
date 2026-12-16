@@ -21,8 +21,6 @@ import java.util.Objects;
  * 作成・更新・削除の要求1件（確かめる前。Intent 261016-business-data-views の U2、entities.md の WriteRequest、BR12.1）。スキーマ名・
  * テーブル名・主キー・値はすべて本文で運び、操作は道から決める。
  *
- * <p>文字列にするときは主キーと値を伏せる（カラムの数だけを出す）。
- *
  * @param query 要求が指すテーブルと定義の識別
  * @param operation 操作
  * @param key 主キー（更新・削除。作成では空）
@@ -36,12 +34,5 @@ public record WriteRequest(TableQuery query, WriteOperation operation, KeyInput 
         Objects.requireNonNull(operation, "operation は必須です");
         key = key == null ? new KeyInput(null) : key;
         values = values == null ? new WriteValues(null) : values;
-    }
-
-    /** 操作と、主キー・値のカラムの数だけを出す。 */
-    @Override
-    public String toString() {
-        return "WriteRequest[operation=" + operation + ", keyColumns="
-                + key.values().size() + ", valueColumns=" + values.values().size() + "]";
     }
 }

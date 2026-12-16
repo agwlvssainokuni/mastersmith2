@@ -103,20 +103,4 @@ class UserSummariesByIdsIT {
         assertThat(empty).isEmpty();
         assertThat(statements).isEmpty();
     }
-
-    @Test
-    @DisplayName("the string form of a summary hides the email address and the display name")
-    void stringFormIsRedacted() {
-        User user = save("営業 四郎", false);
-
-        UserAdminSummary summary =
-                service.findSummariesByIds(Set.of(user.getUserId())).getFirst();
-
-        assertThat(summary.email()).isEqualTo(user.getEmail());
-        assertThat(summary.toString())
-                .contains("userId=" + user.getUserId())
-                .doesNotContain(user.getEmail())
-                .doesNotContain("営業 四郎")
-                .doesNotContain("$2a$04$hash");
-    }
 }

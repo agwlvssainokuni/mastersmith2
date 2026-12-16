@@ -23,8 +23,7 @@ import cherry.mastersmith.businessdata.domain.WriteValues;
 import java.util.Map;
 
 /**
- * 更新の API の本文（{@code PATCH /api/tables/rows}、Intent 261016-business-data-views の U2）。値は変えたカラムだけ。文字列にするときは
- * 主キーと値を伏せる（BR12.1）。
+ * 更新の API の本文（{@code PATCH /api/tables/rows}、Intent 261016-business-data-views の U2）。値は変えたカラムだけ。
  *
  * @param schema スキーマ名
  * @param table テーブル名
@@ -50,12 +49,5 @@ public record RowUpdateRequest(
                 WriteOperation.UPDATE,
                 new KeyInput(key),
                 new WriteValues(values));
-    }
-
-    /** テーブルの名前と、主キー・値のカラムの数だけを出す。 */
-    @Override
-    public String toString() {
-        return "RowUpdateRequest[schema=" + schema + ", table=" + table + ", keyColumns="
-                + (key == null ? 0 : key.size()) + ", valueColumns=" + (values == null ? 0 : values.size()) + "]";
     }
 }

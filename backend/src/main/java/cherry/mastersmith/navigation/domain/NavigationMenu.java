@@ -52,10 +52,4 @@ public record NavigationMenu(List<NavNode> items, EmptyReason emptyReason) {
     public static NavigationMenu notConfigured() {
         return new NavigationMenu(List.of(), EmptyReason.NOT_CONFIGURED);
     }
-
-    /** 項目の数と空の理由だけを出す（1,000 項目の木を毎回文字列にしないため。計画の D-6）。 */
-    @Override
-    public String toString() {
-        return "NavigationMenu[items=" + items.size() + ", emptyReason=" + emptyReason + "]";
-    }
 }

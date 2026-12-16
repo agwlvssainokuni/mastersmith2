@@ -85,7 +85,6 @@ class TargetDbSettingsTest {
             assertThat(usable.queryTimeout(ReadPurpose.DETAIL)).isEqualTo(Duration.ofSeconds(5));
             assertThat(usable.queryTimeout(ReadPurpose.REFERENCE)).isEqualTo(Duration.ofSeconds(5));
             assertThat(usable.referenceReadTotal()).isEqualTo(Duration.ofSeconds(10));
-            assertThat(usable.toString()).doesNotContain(PASSWORD).doesNotContain("target-db.internal");
         });
         assertThat(TargetDbSettings.inspect(
                         properties("mysql", "[::1]", "3306", "app_db", "app_db", "reader", PASSWORD)))

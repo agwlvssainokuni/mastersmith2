@@ -19,7 +19,7 @@ import cherry.mastersmith.useradmin.service.UserAdminPage;
 import java.util.List;
 
 /**
- * 利用者の一覧の応答（契約 C3 の AdminUserPage、BR1.1・BR1.8）。文字列にすると行の数だけを出す（行の値を出さない）。
+ * 利用者の一覧の応答（契約 C3 の AdminUserPage、BR1.1・BR1.8）。
  *
  * @param items 行（最後のページより後では空）
  * @param page 受けたページの番号
@@ -42,11 +42,5 @@ public record AdminUserPage(List<AdminUser> items, int page, int size, long tota
     static AdminUserPage from(UserAdminPage page) {
         return new AdminUserPage(
                 page.items().stream().map(AdminUser::from).toList(), page.page(), page.size(), page.total());
-    }
-
-    /** 行の値を出さずに文字列にする。 */
-    @Override
-    public String toString() {
-        return "AdminUserPage[items=" + items.size() + ", page=" + page + ", size=" + size + ", total=" + total + "]";
     }
 }

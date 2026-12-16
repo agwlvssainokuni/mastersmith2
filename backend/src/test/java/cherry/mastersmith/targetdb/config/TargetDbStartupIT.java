@@ -25,6 +25,7 @@ import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.targetdb.domain.ReadPurpose;
 import cherry.mastersmith.targetdb.domain.TargetSchemaResult;
+import cherry.mastersmith.targetdb.domain.UnavailableReason;
 import cherry.mastersmith.targetdb.service.TargetSchemaReader;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
@@ -45,6 +46,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.logging.LogLevel;
+import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -159,6 +162,54 @@ class TargetDbStartupIT {
         assertThat(configWarnings(output)).isEmpty();
         assertThat(output.getOut()).doesNotContain("mastersmith-target-db - Start");
         JsonLogRecords.assertContainsNoSecret(output.getAll(), password);
+    }
+
+    /**
+     * もとは {@code TargetDbSecretLeakIT#passwordNeverLogged} の閉じた番号への読み取りの失敗（BR1.9・NFR4.4。3巡目 伏せ字で移した）。
+     * メソッドの呼び出しの追跡（TRACE）を有効にして、届かない先（手元の閉じた番号）の読み取りが {@code CONNECTION_FAILED} になり、ログに
+     * パスワード・利用者名・接続先が出ない。設定の型の文字列化の確かめは、型ごとの {@code toString} の上書きを外したため移していない。移す
+     * ときに、TRACE をアプリの起動の引数から、読み取りの間だけ {@link LoggingSystem} で切り替える形に替えた。
+     */
+    @Test
+    @DisplayName("with TRACE, a read from a closed port is CONNECTION_FAILED and logs no password, user name or target")
+    void readFromClosedPortFails(CapturedOutput output) throws IOException {
+        String password = TestDatabase.randomSecret();
+        String username = "reader" + TestDatabase.randomSecret();
+        int port = closedPort();
+        Map<String, String> target = Map.of(
+                "type",
+                "postgresql",
+                "host",
+                "127.0.0.1",
+                "port",
+                Integer.toString(port),
+                "database",
+                "business",
+                "schema",
+                "sales",
+                "username",
+                username,
+                "password",
+                password,
+                "write.username",
+                username + "w",
+                "write.password",
+                password + "w");
+        TargetSchemaResult result;
+        try (ConfigurableApplicationContext context = start(tempDir, target)) {
+            LoggingSystem logging = context.getBean(LoggingSystem.class);
+            logging.setLogLevel("cherry.mastersmith", LogLevel.TRACE);
+            try {
+                result = context.getBean(TargetSchemaReader.class).readSchema(ReadPurpose.GENERATE);
+            } finally {
+                logging.setLogLevel("cherry.mastersmith", null);
+            }
+        }
+        assertThat(result).isEqualTo(TargetSchemaResult.unavailable(UnavailableReason.CONNECTION_FAILED));
+        assertThat(output.getOut())
+                .as("TRACE のメソッドの追跡が、読み取りの呼び出しの入りを出している")
+                .contains("ENTER JdbcTargetSchemaReader#readSchema(GENERATE)");
+        JsonLogRecords.assertContainsNoSecret(output.getAll(), password, username, "127.0.0.1:" + port);
     }
 
     @Test

@@ -18,7 +18,6 @@ package cherry.mastersmith.businessdata.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -158,27 +157,6 @@ class ReferenceRowsRequestValidatorTest {
     void lastPageOffset() {
         assertThat(search(List.of(condition("name", "x")), BigDecimal.valueOf(1_000_000)))
                 .hasValueSatisfying(q -> assertThat(q.offset()).isEqualTo(19_999_980));
-    }
-
-    @Test
-    @DisplayName("the query and its parts hide values and keep names and counts in their text")
-    void textHidesValues() {
-        String secret = "社外秘の値";
-        ReferenceRowsQuery search = search(
-                        new ArrayList<>(List.of(condition("name", secret), condition("code", ""))), BigDecimal.TWO)
-                .orElseThrow();
-        ReferenceRowsQuery label = label(secret).orElseThrow();
-        ReferenceRow row = new ReferenceRow(secret, secret, Arrays.asList(secret, null));
-        ReferenceRows rows = ReferenceRows.search(List.of(row), 2, true);
-
-        for (Object text : List.of(search, label, row, rows, new ReferenceValue(secret), search.conditions())) {
-            assertThat(text.toString()).doesNotContain(secret);
-        }
-        assertThat(search.toString()).contains("column=c", "conditions=2", "page=2");
-        assertThat(search.conditions().get(1).toString()).contains("empty");
-        assertThat(row.toString()).contains("cells=2");
-        assertThat(rows.toString()).contains("rows=1", "hasNext=true");
-        assertThat(new ReferenceRow("v", null, null).toString()).contains("label=null", "cells=0");
     }
 
     @Test

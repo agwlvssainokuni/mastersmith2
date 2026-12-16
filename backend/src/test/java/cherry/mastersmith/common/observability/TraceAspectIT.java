@@ -139,7 +139,12 @@ class TraceAspectIT {
             assertThat(logs)
                     .extracting(record -> record.get("message"))
                     .containsSubsequence(
-                            "ENTER TraceTargetService#greet(太郎)", "EXIT  TraceTargetService#greet(): こんにちは、太郎");
+                            "ENTER TraceTargetService#greet(String[***])",
+                            "EXIT  TraceTargetService#greet(): String[***]");
+            // 3巡目 伏せ字で、文字列の引数と戻り値は一律に伏せ字になった（文言の形は変えない）。
+            assertThat(logs)
+                    .extracting(record -> String.valueOf(record.get("message")))
+                    .noneMatch(message -> message.contains("太郎"));
         }
 
         @Test

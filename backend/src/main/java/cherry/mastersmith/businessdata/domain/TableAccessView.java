@@ -33,8 +33,6 @@ import java.util.Set;
  * 1要求の判定の材料（契約 C1 の accessFor の結果、entities.md の TableAccessView）。権限の写し1つとその写しの DSL から、
  * {@link TableAccessPolicy} だけが作る。
  *
- * <p>文字列にするときはテーブルの名前と数だけを出す（表示名・設定を出さない）。
- *
  * @param schema 写しの DSL にあるスキーマ名
  * @param table 写しの DSL にあるテーブル名
  * @param displayName テーブルの表示名（DSL のまま）
@@ -190,12 +188,5 @@ public record TableAccessView(
             }
         }
         return List.copyOf(keys);
-    }
-
-    /** テーブルの名前・カラムの数・許す操作だけを出す（表示名と設定を出さない）。 */
-    @Override
-    public String toString() {
-        return "TableAccessView[schema=" + schema + ", table=" + table + ", columns=" + columns.size() + ", operations="
-                + operations + "]";
     }
 }

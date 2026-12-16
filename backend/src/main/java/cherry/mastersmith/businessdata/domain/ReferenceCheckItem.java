@@ -22,8 +22,6 @@ import java.util.Objects;
  * BR4.6）。参照先は要求1件の権限の写しの DSL から引き、利用者の入力からは作らない。値は検証を通った型つきの値から作り、NULL の値は
  * 作らない。
  *
- * <p>文字列にするときはカラムの名前と由来だけを出し、参照先と値を出さない（BR7.1）。
- *
  * @param column 参照元のカラムの名前
  * @param target 参照先（DSL の options から引いたもの）
  * @param value 確かめる値
@@ -47,11 +45,5 @@ public record ReferenceCheckItem(String column, ReferenceTarget target, Referenc
         Objects.requireNonNull(target, "target は必須です");
         Objects.requireNonNull(value, "value は必須です");
         Objects.requireNonNull(origin, "origin は必須です");
-    }
-
-    /** カラムの名前と由来だけを出す（参照先と値を出さない。BR7.1）。 */
-    @Override
-    public String toString() {
-        return "ReferenceCheckItem[column=" + column + ", origin=" + origin + "]";
     }
 }

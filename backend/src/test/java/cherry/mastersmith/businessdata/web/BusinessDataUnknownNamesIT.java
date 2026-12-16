@@ -28,6 +28,7 @@ import cherry.mastersmith.targetdb.domain.DatabaseProduct;
 import cherry.mastersmith.targetdb.testsupport.ContainerRuntimeCheck;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +40,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.boot.logging.LogLevel;
+import org.springframework.boot.logging.LoggingSystem;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
 /**
  * 適用中の DSL に無い名前（スキーマ・テーブル・並べ替えの列・検索の列・主キーの列）を送った読み取りの要求は、対象DB に一度も届かずに
@@ -55,10 +60,20 @@ import org.junit.jupiter.api.io.TempDir;
  * <p>名前には {@code '}・{@code ;}・{@code "}・バッククォート・改行・{@code --} を含める。「対象DB に問い合わせが出ない」は、対象DB の
  * 接続を貸す部品（{@link CountingDataSource}）が借りた回数 0 で確かめる（文を作る部品は接続を借りてからしか文を作れないため、借りない
  * ことは文を出さないことと同じ）。最後に、正しい要求で借りた回数が 1 になる（数える部品が働いている）ことも確かめる。
+ *
+ * <p>長い名前・変わった名前が 400 の応答に写らず、ログにも出ないこと（{@link #longOrOddNamesLeaveNoTrace(CapturedOutput)}）は、もとは
+ * {@code BusinessDataSecretLeakIT.Reads#unknownNamesLeaveNoTrace} で確かめていたもの（3巡目 伏せ字で移した）。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@ExtendWith(ContainerRuntimeCheck.class)
+// 拡張の登録の順は、ログの取り込みを先、コンテナの実行環境の確かめを後にする（ExtensionOrderArchitectureTest）。
+@ExtendWith({OutputCaptureExtension.class, ContainerRuntimeCheck.class})
 class BusinessDataUnknownNamesIT {
+
+    /** メソッドの呼び出しの追跡（TRACE）を切り替えるロガー。 */
+    private static final String ROOT_LOGGER = "cherry.mastersmith";
+
+    /** 要求のカラムの名前の目印（DSL に無い名前。応答にもログにも出ない）。 */
+    private static final String NAME_MARK = "zz-leak-name-3c9d";
 
     /** 引用符・{@code ;}・{@code --}・バッククォート・改行を含む、DSL に無い名前。 */
     private static final List<String> NAMES = List.of(
@@ -201,5 +216,67 @@ class BusinessDataUnknownNamesIT {
                     404,
                     "BUSINESS_DSL_NOT_APPLIED");
         }
+    }
+
+    /**
+     * もとは {@code BusinessDataSecretLeakIT.Reads#unknownNamesLeaveNoTrace}（R-07。3巡目 伏せ字で移した）。メソッドの呼び出しの追跡
+     * （TRACE）を有効にして、長い名前（6万字）・変わった名前を検索の列・並べ替えの列・主キーの列に入れた要求が、どれも 400 で、応答に名前が
+     * 写らず（応答は 4,000 字未満で {@code fieldErrors} を持つ）、ログにも名前が出ない。移すときに、アプリを DSL を適用したこのクラスの
+     * アプリに替えた（見本のスキーマの {@code item} は同じ）。
+     */
+    @Test
+    @DisplayName("with TRACE, a long or odd name of a condition, a sort column or a key column is not echoed in the 400"
+            + " nor written to the logs (R-07)")
+    void longOrOddNamesLeaveNoTrace(CapturedOutput output) {
+        BusinessDataSampleSchema sample = env.sample();
+        BusinessDataTestApp app = env.app();
+        Actor member = env.member();
+        int offset = output.getOut().length();
+        String longName = NAME_MARK + "n".repeat(60 * 1000);
+        // 対象の名前の長さは Jackson の上限（50,000 文字）に収まる長さにする（主キーの対応表の名前）。
+        String keyName = NAME_MARK + "k".repeat(40_000);
+        String oddName = NAME_MARK + "'; DROP TABLE item; --";
+        List<HttpResponse<String>> responses = new ArrayList<>();
+        LoggingSystem logging = app.bean(LoggingSystem.class);
+        logging.setLogLevel(ROOT_LOGGER, LogLevel.TRACE);
+        try {
+            // 本文の上限は 64 KB のため、長い名前は 1 つの要求に 1 つだけ入れる。
+            responses.add(app.post(
+                    BusinessDataPaths.SEARCH,
+                    member.token(),
+                    sample.body("item", "conditions", List.of(Map.of("column", longName, "value", "x")))));
+            responses.add(app.post(
+                    BusinessDataPaths.SEARCH,
+                    member.token(),
+                    sample.body(
+                            "item",
+                            "conditions",
+                            List.of(Map.of("column", oddName, "value", "x")),
+                            "sort",
+                            Map.of("column", oddName, "direction", "ASC"))));
+            responses.add(app.post(
+                    BusinessDataPaths.SEARCH,
+                    member.token(),
+                    sample.body("item", "sort", Map.of("column", longName, "direction", "ASC"))));
+            responses.add(app.post(
+                    BusinessDataPaths.GET,
+                    member.token(),
+                    sample.body("item", "key", Map.of("id", "1", keyName, "1"))));
+            responses.add(app.post(
+                    BusinessDataPaths.GET,
+                    member.token(),
+                    sample.body("item", "key", Map.of("id", "1", oddName, "1"))));
+        } finally {
+            logging.setLogLevel(ROOT_LOGGER, null);
+        }
+        String logs = output.getOut().substring(offset) + output.getErr();
+
+        assertThat(responses).extracting(HttpResponse::statusCode).containsExactly(400, 400, 400, 400, 400);
+        for (HttpResponse<String> response : responses) {
+            assertThat(response.body()).doesNotContain(NAME_MARK).hasSizeLessThan(4_000);
+            assertThat(HttpTestClient.json(response)).containsKey("fieldErrors");
+        }
+        assertThat(logs).as("メソッドの呼び出しの追跡が有効").contains("BusinessDataReadController#");
+        assertThat(logs).doesNotContain(NAME_MARK);
     }
 }

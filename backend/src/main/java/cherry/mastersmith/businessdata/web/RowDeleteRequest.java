@@ -22,8 +22,7 @@ import cherry.mastersmith.businessdata.domain.WriteRequest;
 import java.util.Map;
 
 /**
- * 削除の API の本文（{@code POST /api/tables/rows/delete}、Intent 261016-business-data-views の U2）。文字列にするときは主キーを伏せる
- * （BR12.1）。
+ * 削除の API の本文（{@code POST /api/tables/rows/delete}、Intent 261016-business-data-views の U2）。
  *
  * @param schema スキーマ名
  * @param table テーブル名
@@ -43,12 +42,5 @@ public record RowDeleteRequest(String schema, String table, DefinitionIdBody def
                 WriteOperation.DELETE,
                 new KeyInput(key),
                 null);
-    }
-
-    /** テーブルの名前と主キーのカラムの数だけを出す。 */
-    @Override
-    public String toString() {
-        return "RowDeleteRequest[schema=" + schema + ", table=" + table + ", keyColumns="
-                + (key == null ? 0 : key.size()) + "]";
     }
 }

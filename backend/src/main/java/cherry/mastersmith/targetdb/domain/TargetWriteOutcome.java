@@ -33,15 +33,7 @@ public sealed interface TargetWriteOutcome<T> {
      * @param value 処理の結果
      * @param <T> 処理の結果の型
      */
-    record Done<T>(T value) implements TargetWriteOutcome<T> {
-
-        /** 値の型の単純名だけを出す（値そのものを出さない。{@code TraceAspect} が service の層の戻り値を TRACE に出すため）。 */
-        @Override
-        public String toString() {
-            return "Done[valueType="
-                    + (value == null ? "null" : value.getClass().getSimpleName()) + "]";
-        }
-    }
+    record Done<T>(T value) implements TargetWriteOutcome<T> {}
 
     /**
      * 対象DB の書き込みの接続の設定が無い。処理は呼んでいない。

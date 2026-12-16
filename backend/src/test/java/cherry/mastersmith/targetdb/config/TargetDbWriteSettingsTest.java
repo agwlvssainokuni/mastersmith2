@@ -62,7 +62,6 @@ class TargetDbWriteSettingsTest {
             assertThat(usable.product()).isEqualTo(DatabaseProduct.POSTGRESQL);
             assertThat(usable.queryTimeout()).isEqualTo(Duration.ofSeconds(5));
             assertThat(usable.write().username()).isEqualTo("writer");
-            assertThat(usable.toString()).doesNotContain(WRITE_PASSWORD).doesNotContain("writer");
         });
     }
 

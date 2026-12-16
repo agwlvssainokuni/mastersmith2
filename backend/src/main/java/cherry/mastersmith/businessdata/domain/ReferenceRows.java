@@ -20,8 +20,6 @@ import java.util.List;
 /**
  * 参照先の検索 API の成功の結果（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の ReferenceRows）。
  *
- * <p>文字列にするときは行の数・ページ・次の有無だけを出す（BR10.1）。
- *
  * @param rows 行（検索は 0〜20、ラベルの1件読みはちょうど1）
  * @param page 検索のページの番号（ラベルの1件読みでは null）
  * @param hasNext 21 行目を読んだら true（ラベルの1件読みでは false。BR5.7）
@@ -59,11 +57,5 @@ public record ReferenceRows(List<ReferenceRow> rows, Long page, boolean hasNext)
      */
     public static ReferenceRows label(ReferenceRow row) {
         return new ReferenceRows(List.of(row), null, false);
-    }
-
-    /** 行の数・ページ・次の有無だけを出す。 */
-    @Override
-    public String toString() {
-        return "ReferenceRows[rows=" + rows.size() + ", page=" + page + ", hasNext=" + hasNext + "]";
     }
 }

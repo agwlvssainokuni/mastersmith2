@@ -23,8 +23,6 @@ import java.util.Map;
  * 画面が送ったカラムと値の組（確かめる前。Intent 261016-business-data-views の U2、entities.md の WriteValues、BR12.1）。値は文字か
  * null で、null と空の文字列を見分ける。
  *
- * <p>文字列にするときはカラムの数だけを出す（名前と値を出さない。{@code TraceAspect} が service の層の引数を TRACE に出すため）。
- *
  * @param values カラムの名前と値（送った順。値は null を許す。変更できない）
  */
 public record WriteValues(Map<String, String> values) {
@@ -32,11 +30,5 @@ public record WriteValues(Map<String, String> values) {
     /** 対応表を、順を保ったまま変更できないものにする。 */
     public WriteValues {
         values = values == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(values));
-    }
-
-    /** カラムの数だけを出す。 */
-    @Override
-    public String toString() {
-        return "WriteValues[columns=" + values.size() + "]";
     }
 }

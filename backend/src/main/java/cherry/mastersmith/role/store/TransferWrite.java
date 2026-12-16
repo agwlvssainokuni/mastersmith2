@@ -26,8 +26,6 @@ import java.util.Objects;
  * 権限の YAML の適用で書く1つのロール（{@code reliability-design.md} 2.5、BR9.6・BR9.7）。置き換えるロールは排他したロールを、作るロールは
  * 名前を持ち、どちらも適用の後の設定をすべて持つ（置き換えは今の行をすべて消してから書く）。
  *
- * <p>{@link #toString()} は作るか置き換えるかと設定の数だけを出す（NFR1.9）。
- *
  * @param replaced 置き換えるロール（排他したもの。作るときは null）
  * @param created 作るロールの名前（置き換えるときは null）
  * @param settings 適用の後の対象ごとの値（設定のある対象だけ）
@@ -65,11 +63,5 @@ public record TransferWrite(Role replaced, RoleName created, Map<PermissionTarge
      */
     public static TransferWrite create(RoleName name, Map<PermissionTarget, PermissionValues> settings) {
         return new TransferWrite(null, Objects.requireNonNull(name, "name"), settings);
-    }
-
-    /** 作るか置き換えるかと設定の数だけを出す。 */
-    @Override
-    public String toString() {
-        return "TransferWrite[" + (replaced != null ? "REPLACE" : "CREATE") + ", settings=" + settings.size() + "]";
     }
 }

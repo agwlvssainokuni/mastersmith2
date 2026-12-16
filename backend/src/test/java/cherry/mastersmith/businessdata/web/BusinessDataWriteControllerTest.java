@@ -117,7 +117,6 @@ class BusinessDataWriteControllerTest {
         assertThat(origin.getValue())
                 .isEqualTo(new WriteOrigin("192.0.2.70", "agent", "/api/tables/rows", "trace-0070"));
         assertThat(response).isEqualTo(new RowCreatedResponse(DEFINITION, Map.of("id", "101")));
-        assertThat(response.toString()).doesNotContain("101");
     }
 
     @org.junit.jupiter.api.DisplayName("a create without a returned key omits the key and the endpoints are login-only")
@@ -222,18 +221,6 @@ class BusinessDataWriteControllerTest {
         assertThat(rejected.getProperties())
                 .as("カラムを示さない 409 は fieldErrors を付けない")
                 .isEmpty();
-    }
-
-    @org.junit.jupiter.api.DisplayName("the request records hide keys and values in their string form")
-    @Test
-    void requestStringForms() {
-        assertThat(new RowCreateRequest("sample", "item", DEFINITION, Map.of("name", SECRET)).toString())
-                .isEqualTo("RowCreateRequest[schema=sample, table=item, valueColumns=1]");
-        assertThat(new RowUpdateRequest("sample", "item", DEFINITION, Map.of("id", SECRET), Map.of("n", SECRET))
-                        .toString())
-                .isEqualTo("RowUpdateRequest[schema=sample, table=item, keyColumns=1, valueColumns=1]");
-        assertThat(new RowDeleteRequest("sample", "item", DEFINITION, null).toString())
-                .isEqualTo("RowDeleteRequest[schema=sample, table=item, keyColumns=0]");
     }
 
     @org.junit.jupiter.api.DisplayName(

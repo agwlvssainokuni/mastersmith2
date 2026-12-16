@@ -377,8 +377,6 @@ class RoleAssignmentServiceTest {
                         new RoleSource.Group(70L, "第一営業部"),
                         new RoleSource.Group(71L, "第二営業部"));
         assertThat(found.groups()).extracting(GroupSummary::groupId).containsExactly(70L, 71L);
-        assertThat(found.toString()).isEqualTo("Found[users=3, groups=2]").doesNotContain("example.com");
-        assertThat(found.users().getFirst().toString()).doesNotContain("@").doesNotContain("割り当て");
         assertThat(recording.definitions()).allMatch(definition -> definition.isReadOnly());
         verifyNoInteractions(publisher);
     }

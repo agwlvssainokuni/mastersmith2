@@ -25,6 +25,8 @@ import cherry.mastersmith.internaldb.testsupport.InternalDbPostgresDatabase;
 import cherry.mastersmith.internaldb.testsupport.InternalDbPostgresIT;
 import cherry.mastersmith.internaldb.testsupport.MigrationObjectNames;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -184,17 +186,38 @@ class InternalDbPostgresMigrationIT {
                 .isNotEmpty();
     }
 
+    /**
+     * 同じデータベースで2回起動しても、初期管理者は1人だけ作られる。
+     *
+     * <p>2回の起動と初期管理者の最初のログインの出力に、データベースの利用者・パスワードと初期管理者の資格情報（パスワード・メール
+     * アドレス）の文字列が無いことは、もとは {@code PgSecretLeakIT#startupOutputHasNoConnectionOrCredential}（NFR 設計 DD-12。計画の
+     * Step 9）で確かめていたもの（3巡目 伏せ字で移した）。同じ場面（専用の空のデータベースに初期管理者を設定して起動する）のアプリを使い、
+     * 起動を増やさない。移すときに、初期管理者のメールアドレスを固定の値から実行ごとの乱数（予約のドメイン）に替え、1回目の起動のアプリで
+     * 初期管理者のログインを足した。資格情報を含まない接続先の URL は Flyway の起動の INFO に出るため（{@code project.md} の Forbidden は
+     * 資格情報を含む URL を禁じる）、合否に入れず観測として出す（もとと同じ）。
+     */
     @Test
-    @DisplayName("the initial administrator is created once and a second startup on the same database adds none")
+    @DisplayName("the initial administrator is created once, a second startup on the same database adds none, and the"
+            + " startups and the first login print no database user, password or initial admin credential")
     void initialAdministratorIsCreatedOnce(CapturedOutput output) {
+        int logStart = output.getAll().length();
         String password = "初期管理者-" + TestDatabase.randomSecret();
+        String email = "pg-admin-" + TestDatabase.randomSecret() + "@example.com";
         try (InternalDbPostgresDatabase own = InternalDbPostgresDatabase.create()) {
             List<String> args = new ArrayList<>(List.of(own.applicationArgs()));
-            args.add("--mastersmith.auth.initial-admin.email=admin@example.com");
+            args.add("--mastersmith.auth.initial-admin.email=" + email);
             args.add("--mastersmith.auth.initial-admin.password=" + password);
             try (ConfigurableApplicationContext first =
                     new SpringApplicationBuilder(MastersmithApplication.class).run(args.toArray(String[]::new))) {
                 assertThat(first.isRunning()).isTrue();
+                HttpTestClient client = new HttpTestClient(
+                        Integer.parseInt(first.getEnvironment().getProperty("local.server.port")));
+                HttpResponse<String> login = client.send(client.request("/api/auth/login")
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(
+                                HttpTestClient.toJson(Map.of("email", email, "password", password))))
+                        .build());
+                assertThat(login.statusCode()).as("初期管理者の最初のログイン").isEqualTo(200);
             }
             try (ConfigurableApplicationContext second =
                     new SpringApplicationBuilder(MastersmithApplication.class).run(args.toArray(String[]::new))) {
@@ -202,8 +225,7 @@ class InternalDbPostgresMigrationIT {
                 assertThat(secondJdbc.queryForObject("SELECT COUNT(*) FROM users", Integer.class))
                         .isEqualTo(1);
                 assertThat(secondJdbc.queryForObject(
-                                "SELECT COUNT(*) FROM users WHERE email = 'admin@example.com' AND admin_flag",
-                                Integer.class))
+                                "SELECT COUNT(*) FROM users WHERE email = ? AND admin_flag", Integer.class, email))
                         .isEqualTo(1);
             }
             assertThat(output.getAll()).doesNotContain(password);
@@ -211,6 +233,26 @@ class InternalDbPostgresMigrationIT {
                     .filteredOn(record -> "Internal DB kind resolved".equals(record.get("message")))
                     .isNotEmpty()
                     .allSatisfy(record -> assertThat(record).containsEntry("internalDbKind", "POSTGRESQL"));
+
+            String printed = output.getAll().substring(logStart);
+            assertThat(printed).as("the startup output is not empty").isNotBlank();
+            // 資格情報を含まない接続先の URL は、Flyway の起動の INFO に出る。観測として出す（もとは PgSecretLeakIT）。
+            System.out.println(
+                    "INTERNAL_DB_PG_OBSERVE startupOutputContainsConnectionUrl=" + printed.contains(own.jdbcUrl()));
+            List<String> leaked = new ArrayList<>();
+            if (printed.contains(own.user())) {
+                leaked.add("database user");
+            }
+            if (printed.contains(own.password())) {
+                leaked.add("database password");
+            }
+            if (printed.contains(password)) {
+                leaked.add("initial admin password");
+            }
+            if (printed.contains(email)) {
+                leaked.add("initial admin email");
+            }
+            assertThat(leaked).as("values found in the output (names only)").isEmpty();
         }
     }
 }

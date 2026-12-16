@@ -18,18 +18,11 @@ package cherry.mastersmith.user.web;
 /**
  * パスワードの変更の要求（{@code POST /api/me/password}、契約 C4 の PasswordChangeRequest）。
  *
- * <p>項目はすべて文字列で受け、Bean Validation の注釈を付けない（まとめて検証するため）。業務処理へは文字列化で伏せる
- * {@code Password} の型で渡す。文字列化では3つのパスワードを伏せる（既存の {@code LoginRequest} と同じ扱い）。
+ * <p>項目はすべて文字列で受け、Bean Validation の注釈を付けない（まとめて検証するため）。業務処理へは {@code Password} の型で
+ * 渡す。
  *
  * @param currentPassword 今のパスワード
  * @param newPassword 新しいパスワード
  * @param newPasswordConfirmation 確かめの値
  */
-public record PasswordChangeRequest(String currentPassword, String newPassword, String newPasswordConfirmation) {
-
-    /** 3つのパスワードを伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "PasswordChangeRequest[currentPassword=***, newPassword=***, newPasswordConfirmation=***]";
-    }
-}
+public record PasswordChangeRequest(String currentPassword, String newPassword, String newPasswordConfirmation) {}

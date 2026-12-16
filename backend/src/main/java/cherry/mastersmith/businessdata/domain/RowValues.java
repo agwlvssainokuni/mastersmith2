@@ -25,8 +25,7 @@ import java.util.Set;
 /**
  * 1行のカラムと、文字にした値の組（entities.md の RowValues、BR7.2・BR7.6）。値は文字か NULL で、NULL と空の文字列を見分ける。
  *
- * <p>行を {@code Map} などの汎用の型のまま層をまたいで渡さないための型。文字列にするときはカラムの数と切ったカラムの数だけを出す
- * （BR10.1）。
+ * <p>行を {@code Map} などの汎用の型のまま層をまたいで渡さないための型。
  *
  * @param values カラムの名前と値（選んだ順。値は null を許す。変更できない）
  * @param truncatedColumns 上限の文字数で切ったカラムの名前（変更できない）
@@ -39,11 +38,5 @@ public record RowValues(Map<String, String> values, Set<String> truncatedColumns
         Objects.requireNonNull(truncatedColumns, "truncatedColumns は必須です");
         values = Collections.unmodifiableMap(new LinkedHashMap<>(values));
         truncatedColumns = Collections.unmodifiableSet(new LinkedHashSet<>(truncatedColumns));
-    }
-
-    /** カラムの数と切ったカラムの数だけを出す（名前と値を出さない）。 */
-    @Override
-    public String toString() {
-        return "RowValues[columns=" + values.size() + ", truncated=" + truncatedColumns.size() + "]";
     }
 }

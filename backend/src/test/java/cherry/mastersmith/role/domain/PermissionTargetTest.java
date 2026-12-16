@@ -68,7 +68,6 @@ class PermissionTargetTest {
         setting.update(new PermissionValues(MainPermission.FULL, null, null), now.plusSeconds(1));
         assertThat(setting.values()).isEqualTo(new PermissionValues(MainPermission.FULL, null, null));
         assertThat(setting.getUpdatedAt()).isEqualTo(now.plusSeconds(1));
-        assertThat(setting.toString()).doesNotContain("\"T\"").contains("TABLE");
     }
 
     @Test

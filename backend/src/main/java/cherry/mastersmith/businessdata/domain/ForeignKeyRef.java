@@ -44,10 +44,4 @@ public record ForeignKeyRef(
             throw new IllegalArgumentException("外部キーのカラムの数は参照先と同じで、1つ以上です");
         }
     }
-
-    /** カラムの数だけを出す。 */
-    @Override
-    public String toString() {
-        return "ForeignKeyRef[columns=" + columns.size() + "]";
-    }
 }

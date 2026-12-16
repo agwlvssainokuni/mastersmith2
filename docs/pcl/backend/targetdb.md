@@ -11,9 +11,8 @@
 | `backend/src/test/java/cherry/mastersmith/targetdb/config/TargetDbWriteSettingsTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/targetdb/config/TargetDataSourceConfigTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/targetdb/config/TargetWriteDataSourceConfigTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/targetdb/config/TargetDbStartupIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/targetdb/config/TargetDbStartupIT.java` | [IT]（3巡目 伏せ字で、もとの `TargetDbSecretLeakIT#passwordNeverLogged` の閉じた番号への読み取りの失敗を `#readFromClosedPortFails` として移した） |
 | `backend/src/test/java/cherry/mastersmith/targetdb/config/TargetWriteTransactionManagerInjectionIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/targetdb/config/TargetDbSecretLeakIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/targetdb/config/TargetDbTimeZoneIT.java` | [IT-TC] MySQL・MariaDB・PostgreSQL |
 | `backend/src/test/java/cherry/mastersmith/targetdb/config/TargetDbInitFailureIT.java` | [IT-TC] PostgreSQL |
 | `backend/src/test/java/cherry/mastersmith/targetdb/domain/TargetSchemaResultTest.java` | [Unit] |
@@ -47,12 +46,12 @@
 2. DatabaseProduct・ReadPurpose（設定の値からの製品の読み取りと読み取りの目的） — 8 列
 3. SqlDiagnosis（SQL の失敗の手がかり） — 5 列
 4. SqlFailures（例外の連なりの判定） — 14 列
-5. TargetReadOutcome・TargetWriteOutcome（読み取り・書き込みの口の結果と想定外の例外） — 12 列
-6. WriteStep（書き込みの口に渡す処理の答え） — 8 列
-7. TargetReadSession・TargetWriteSession（口が貸す接続の組） — 14 列
+5. TargetReadOutcome・TargetWriteOutcome（読み取り・書き込みの口の結果と想定外の例外） — 8 列
+6. WriteStep（書き込みの口に渡す処理の答え） — 5 列
+7. TargetReadSession・TargetWriteSession（口が貸す接続の組） — 12 列
 8. TargetSchema・TargetTable・TargetColumn・TargetDbType・TargetForeignKey（スキーマの写しの値） — 34 列
 9. SqlIdentifiers（識別子の引用符） — 12 列
-10. TargetDbProperties（対象DB の設定の型） — 15 列
+10. TargetDbProperties（対象DB の設定の型） — 11 列
 11. TargetDbSettings（設定の点検: 設定の有無と製品・接続先の値） — 34 列
 12. TargetDbSettings・TargetDataSourceConfig#targetDbSettings（設定の点検: 時間とプールの上限とログ） — 18 列
 13. TargetDbWriteSettings・TargetDataSourceConfig#targetDbWriteSettings（書き込みの設定の点検） — 12 列
@@ -98,10 +97,16 @@
 - 残した（まとめない）: そのほかの「まとめる候補」（各表の変換メモに理由を書いた）。多くは、対象・層・入口・起動の設定が違うか、片方の確かめを消す形で、段4のまとめ方に当たらないもの。
 - 製品に依らない対象DB のケース: 段3の `nothingIsWrittenToTheTarget` のほかに、受け持ちの3製品のテスト（`AbstractSchemaQueriesIT`・`AbstractTargetSchemaReaderIT`・`TargetDbTimeZoneIT`・`TargetDbSampleInitScriptIT`）に残りは無い（どれも製品ごとの問い合わせ・ドライバー・台本・時差の SQL を通る）。
 
-3種類の対象DB の結合テスト（[IT-TC]）・`TargetDbSecretLeakIT`・性質ベースのテスト（`SqlIdentifiersTest`）・認証の失敗の場合は決まりで必要なため、重なりがあっても「まとめる候補」とした。
+3種類の対象DB の結合テスト（[IT-TC]）・`TargetDbSecretLeakIT`（3巡目 伏せ字で消した）・性質ベースのテスト（`SqlIdentifiersTest`）・認証の失敗の場合は決まりで必要なため、重なりがあっても「まとめる候補」とした。
 
 2巡目 段3の扱い（重なったテストを消す・まとめる）:
 - まとめた: `testsupport/ContainerRuntimeCheckTest` と内部DB の `InternalDbPostgresRuntimeCheckTest` は、どちらも `common/testsupport/ContainerRuntimeRequirement` に判定を任せる薄い拡張を同じ4つの形で確かめていた。包む型を引数にした1つの `common/testsupport/ContainerRuntimeRequirementTest` にまとめ、表「ContainerRuntimeCheck」（8 列）を `docs/pcl/backend/common.md` の「ContainerRuntimeRequirement」へ移した（2つの表の入力を合わせて、どちらの包む型にも当てる。確かめは減らしていない）。表は 24 枚・362 列になった。
+
+3巡目 伏せ字の扱い（本体の型ごとの toString の上書きを外し、追跡の引数と戻り値を宣言の型で一律に伏せる形にした。機能ごとの `*SecretLeakIT` は `ApplicationSecretLeakIT` にまとめた）:
+- 消した: 文字列の形（伏せ字）を確かめていた単体テストのメソッド（`TargetReadOutcomeTest#doneHidesTheValue`・`#doneWithNull`、`TargetWriteOutcomeTest#doneHidesTheValue`、`WriteStepTest#stringFormShowsOnlyTheKind`、`TargetReadSessionTest#stringFormHidesTheConnection`、`TargetWriteSessionTest#stringFormHidesTheConnection`、`TargetDbPropertiesTest#toStringMasksConnectionTarget`・`#toStringShowsEmpty`・`#toStringMasksWriteCredentials`）。表 5・6・7・10 から 13 列を外した。
+- 表明だけを消した: `TargetReadSessionTest#brokenMark`（表 7 の C03。`@DisplayName` も変えた）、`TargetDbPropertiesTest#referenceDefaults`（表 10 の C13）、`TargetDbSettingsTest#usable`（表 11 の C03）、`TargetDbWriteSettingsTest#bothCredentials`（表 13 の C01）、`JdbcTargetWriteAccessTest#commit`（表 19 の C01）。各表の OU の ◯ を外した（◯ が無くなった行は消した）。
+- 消した・移した: `TargetDbSecretLeakIT` を消した。閉じた番号への読み取りの失敗（TRACE、CONNECTION_FAILED、ログに接続先・利用者・パスワードが無い）は `TargetDbStartupIT#readFromClosedPortFails`（表 16 の C13）へ移し、もとの列（C12）を外した。設定の型と点検の結果の文字列化の確かめ（もとの OU-6.4）は、本体の上書きを外したため移していない。読み取りの成功の流れは `ApplicationSecretLeakIT#targetSchemaRead`（architecture.md の「アプリ全体の漏えいの防止」の表）が受け持つ。
+- 今は 24 枚の表・349 列（前は 362 列。外した 14 列・足した 1 列）。
 
 
 ---
@@ -246,122 +251,111 @@
 ## TargetReadOutcome・TargetWriteOutcome（読み取り・書き込みの口の結果と想定外の例外）
 
 ### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[対象]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ `TargetReadOutcome.Done`（値あり） | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ `TargetReadOutcome.Done`（null） |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ `TargetReadOutcome.Unavailable` |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ `TargetReadOutcome.NotConfigured` |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.5 | └ `TargetReadUnexpectedException` |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.6 | └ `TargetWriteOutcome.Done`（値あり） |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.7 | └ `TargetWriteOutcome.Done`（null） |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.8 | └ `TargetWriteFailure` と `TargetWriteOutcome.Failed`（段・手がかり・中断の印） |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.9 | └ 段・クラス名・失敗が null |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.10 | └ `TargetWriteUnexpectedException` |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[文字列]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 値の型の名前だけを出し、値を出さない | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.2 | └ 値の型が null と出す |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.3 | └ SQLSTATE とクラス名を出す |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 段・手がかり・中断の印だけを出す |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2 | **[値と項目]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 値をそのまま返す |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 項目は手がかりだけ、手がかりは SQLSTATE・業者の番号・クラス名だけ |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 項目なし・等しい |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.4 | └ 失敗をそのまま返す |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.5 | └ `NullPointerException` |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3 | **[想定外の例外]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ メッセージと原因が null、クラス名を持つ |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |
-| OU | OU-3.2 | └ 文字列に「:」を含まない（メッセージなし） |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-3.3 | └ スタックトレースを持つ |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C05 | C06 | C07 | C10 | C11 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[対象]** |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ `TargetReadOutcome.Done`（値あり） | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ `TargetReadOutcome.Unavailable` |  | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-1.4 | └ `TargetReadOutcome.NotConfigured` |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.5 | └ `TargetReadUnexpectedException` |  |  |  |  | ◯ |  |  |  |
+| IN | IN-1.8 | └ `TargetWriteFailure` と `TargetWriteOutcome.Failed`（段・手がかり・中断の印） |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.9 | └ 段・クラス名・失敗が null |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.10 | └ `TargetWriteUnexpectedException` |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[文字列]** |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ SQLSTATE とクラス名を出す |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.4 | └ 段・手がかり・中断の印だけを出す |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2 | **[値と項目]** |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 値をそのまま返す | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 項目は手がかりだけ、手がかりは SQLSTATE・業者の番号・クラス名だけ |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 項目なし・等しい |  |  |  | ◯ |  |  |  |  |
+| OU | OU-2.4 | └ 失敗をそのまま返す |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.5 | └ `NullPointerException` |  |  |  |  |  |  | ◯ |  |
+| OU | OU-3 | **[想定外の例外]** |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ メッセージと原因が null、クラス名を持つ |  |  |  |  | ◯ |  |  | ◯ |
+| OU | OU-3.2 | └ 文字列に「:」を含まない（メッセージなし） |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3.3 | └ スタックトレースを持つ |  |  |  |  |  |  |  | ◯ |
 
 ### 2. 列とテストの対応表
-- C01: `TargetReadOutcomeTest#doneHidesTheValue` [Unit]
-- C02: `TargetReadOutcomeTest#doneWithNull` [Unit]
 - C03: `TargetReadOutcomeTest#doneKeepsTheValue` [Unit]
 - C04・C05: `TargetReadOutcomeTest#unavailableHasNoMessage`（項目・文字列） [Unit]
 - C06: `TargetReadOutcomeTest#notConfiguredCarriesNothing` [Unit]
 - C07: `TargetReadOutcomeTest#unexpectedExceptionHasNoMessage` [Unit]
-- C08・C09: `TargetWriteOutcomeTest#doneHidesTheValue` [Unit]
 - C10・C11: `TargetWriteOutcomeTest#failureKeepsCodesOnly` [Unit]
 - C12: `TargetWriteOutcomeTest#unexpectedExceptionHasNoMessage` [Unit]
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01・C02 と C08・C09、C07 と C12 は、読み取りと書き込みの別の型で同じ決まり（値を出さない・想定外の例外にメッセージが無い）を確かめる。残した（まとめない）: テストのクラスと対象の型が別で、共通の型（インターフェース）が無いため、表にすると行ごとに型を作り分ける分岐が要り、短くならない。
+- 重複候補: C07 と C12 は、読み取りと書き込みの別の型で同じ決まり（想定外の例外にメッセージが無い）を確かめる（3巡目 伏せ字の前は、C01・C02 と C08・C09 の「値を出さない」も同じ組だった）。残した（まとめない）: テストのクラスと対象の型が別で、共通の型（インターフェース）が無いため、表にすると行ごとに型を作り分ける分岐が要り、短くならない。
 - C04 の SqlDiagnosis の項目の確かめは `SqlDiagnosis` の型の確かめで、置き場は `SqlDiagnosisTest` が合う。
+- 消した（3巡目 伏せ字）: C01・C02（`TargetReadOutcomeTest#doneHidesTheValue`・`#doneWithNull`）と C08・C09（`TargetWriteOutcomeTest#doneHidesTheValue`）。Done の文字列の形が値の型の名前だけ（null のときは null）であることの確かめ。本体の型ごとの toString の上書きを外したため、メソッドごと消した（IN-1.2・1.6・1.7 と OU-1.1・1.2 を外した）。業務データの行の値がログに出ないことは、宣言の型で一律に伏せる追跡の部品（common.md の「MaskingTraceInterceptor」）と `ApplicationSecretLeakIT.BusinessData`（architecture.md）が受け持つ。
 
 ---
 
 ## WriteStep（書き込みの口に渡す処理の答え）
 
 ### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[答え]** |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ Commit | ◯ |  |  | ◯ |  |  |  |  |
-| IN | IN-1.2 | └ Rollback |  | ◯ |  |  | ◯ |  |  |  |
-| IN | IN-1.3 | └ RollbackToSavepointThenInspect（調べと失敗の答えあり） |  |  | ◯ |  |  | ◯ |  |  |
-| IN | IN-1.4 | └ RollbackToSavepointThenInspect（調べが null） |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.5 | └ RollbackToSavepointThenInspect（失敗の答えが null） |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 文字列は種類の名前だけで結果を出さない | ◯ | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-1.2 | └ 結果を持つ |  |  |  | ◯ | ◯ |  |  |  |
-| OU | OU-1.3 | └ 失敗の答えの関数を持ち、呼べる |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.4 | └ `NullPointerException` |  |  |  |  |  |  | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C04 | C05 | C06 | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[答え]** |  |  |  |  |  |
+| IN | IN-1.1 | └ Commit | ◯ |  |  |  |  |
+| IN | IN-1.2 | └ Rollback |  | ◯ |  |  |  |
+| IN | IN-1.3 | └ RollbackToSavepointThenInspect（調べと失敗の答えあり） |  |  | ◯ |  |  |
+| IN | IN-1.4 | └ RollbackToSavepointThenInspect（調べが null） |  |  |  | ◯ |  |
+| IN | IN-1.5 | └ RollbackToSavepointThenInspect（失敗の答えが null） |  |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |
+| OU | OU-1.2 | └ 結果を持つ | ◯ | ◯ |  |  |  |
+| OU | OU-1.3 | └ 失敗の答えの関数を持ち、呼べる |  |  | ◯ |  |  |
+| OU | OU-1.4 | └ `NullPointerException` |  |  |  | ◯ | ◯ |
 
 ### 2. 列とテストの対応表
-- C01〜C03: `WriteStepTest#stringFormShowsOnlyTheKind` [Unit]
 - C04〜C06: `WriteStepTest#keepsTheResults` [Unit]
 - C07・C08: `WriteStepTest#inspectionFunctionsAreRequired` [Unit]
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。
+- 消した（3巡目 伏せ字）: C01〜C03（`WriteStepTest#stringFormShowsOnlyTheKind`。答えの文字列が種類の名前だけで結果を出さない）。本体の型ごとの toString の上書きを外したため、メソッドごと消した（OU-1.1 を外した）。
 
 ---
 
 ## TargetReadSession・TargetWriteSession（口が貸す接続の組）
 
 ### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[対象]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ `TargetReadSession` | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ `TargetWriteSession` |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[組み立てと操作]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 接続の文字列に接続先と利用者を含む | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 正しい値 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 壊れた印を付ける |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 製品が null |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.5 | └ 接続が null |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.6 | └ 時間の上限 0 秒 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2.7 | └ 時間の上限 1 秒 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
-| IN | IN-2.8 | └ セーブポイントの印を2回付ける |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.9 | └ セーブポイントの印が SQLException で失敗 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.10 | └ セーブポイントの印の部品が null |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 文字列は製品と秒数だけで、接続の文字列を出さない | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 渡した値をそのまま持つ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 壊れた印は最初は無く、付けると立ち、文字列に出ない |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ `NullPointerException` |  |  |  | ◯ | ◯ |  |  |  |  |  | ◯ | ◯ | ◯ |  |
-| OU | OU-1.5 | └ `IllegalArgumentException`（0 秒） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1.6 | └ 1 秒を受け付ける |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
-| OU | OU-1.7 | └ 印の部品を回数どおり呼ぶ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.8 | └ 同じ SQLException が呼び出し側へ届く |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C05 | C06 | C07 | C09 | C10 | C11 | C12 | C13 | C14 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[対象]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ `TargetReadSession` | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
+| IN | IN-1.2 | └ `TargetWriteSession` |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[組み立てと操作]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 正しい値 | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 壊れた印を付ける |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 製品が null |  |  | ◯ |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.5 | └ 接続が null |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.6 | └ 時間の上限 0 秒 |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
+| IN | IN-2.7 | └ 時間の上限 1 秒 |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |
+| IN | IN-2.8 | └ セーブポイントの印を2回付ける |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.9 | └ セーブポイントの印が SQLException で失敗 |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.10 | └ セーブポイントの印の部品が null |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 渡した値をそのまま持つ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 壊れた印は最初は無く、付けると立つ |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ `NullPointerException` |  |  | ◯ | ◯ |  |  |  |  | ◯ | ◯ | ◯ |  |
+| OU | OU-1.5 | └ `IllegalArgumentException`（0 秒） |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |
+| OU | OU-1.6 | └ 1 秒を受け付ける |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |
+| OU | OU-1.7 | └ 印の部品を回数どおり呼ぶ |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.8 | └ 同じ SQLException が呼び出し側へ届く |  |  |  |  |  |  |  | ◯ |  |  |  |  |
 
 ### 2. 列とテストの対応表
-- C01: `TargetReadSessionTest#stringFormHidesTheConnection` [Unit]
 - C02: `TargetReadSessionTest#keepsTheComponents` [Unit]
-- C03: `TargetReadSessionTest#brokenMark` [Unit]
+- C03: `TargetReadSessionTest#brokenMark` [Unit]（3巡目 伏せ字で、文字列の形の表明を消し、`@DisplayName` を「the broken mark starts down and goes up once marked」に変えた）
 - C04: `TargetReadSessionTest#productIsRequired` [Unit]
 - C05: `TargetReadSessionTest#connectionIsRequired` [Unit]
 - C06・C07: `TargetReadSessionTest#timeoutBoundary` [Unit]
-- C08: `TargetWriteSessionTest#stringFormHidesTheConnection` [Unit]
 - C09: `TargetWriteSessionTest#markSavepointDelegates` [Unit]
 - C10: `TargetWriteSessionTest#markFailurePropagates` [Unit]
 - C11〜C14: `TargetWriteSessionTest#requiredValues`（C14 は 0 秒の拒否と 1 秒の受け付けを1列にまとめた） [Unit]
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C08、C04〜C07 と C11・C12・C14 は読み取りと書き込みの組で同じ決まりを確かめる。型が別のため重複ではない。
+- 重複候補: C04〜C07 と C11・C12・C14 は読み取りと書き込みの組で同じ決まりを確かめる。型が別のため重複ではない（3巡目 伏せ字の前は C01 と C08 も同じ組だった）。
+- 消した（3巡目 伏せ字）: C01・C08（`TargetReadSessionTest#stringFormHidesTheConnection`・`TargetWriteSessionTest#stringFormHidesTheConnection`。文字列が製品と秒数だけで接続の文字列を出さない）。本体の型ごとの toString の上書きを外したため、メソッドごと消した（IN-2.1 と OU-1.1 を外した）。C03 は、壊れた印が文字列に出ないことの表明を消した（OU-1.3 を直した）。
 - C14 は2つの境目の値（0 秒・1 秒）を含むが、`TargetReadSession` の C06・C07 と対にするため IN-2.6・IN-2.7 の両方に付けた。
 
 ---
@@ -489,49 +483,37 @@
 ## TargetDbProperties（対象DB の設定の型）
 
 ### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C11 | C12 | C13 | C14 | C15 | C16 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[作り方]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ コンストラクターで作る | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
-| IN | IN-1.2 | └ 設定のキーから結び付ける（Spring の Binder） |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-2 | **[値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 接続先・利用者・パスワードを持つ（実行ごとに乱数の値） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 接続先とパスワードが空 |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ すべて null・設定なし |  |  | ◯ |  |  |  |  |  | ◯ |  |  | ◯ |  |  | ◯ |
-| IN | IN-2.4 | └ 一覧の上限だけ指定 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 一覧の上限が最も長い |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ 詳細の上限が最も長い |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ 書き込みの利用者とパスワードを持つ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.8 | └ 書き込みの利用者が空・パスワードが null |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-2.10 | └ 書き込みのプールの大きさを指定 |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.11 | └ 書き込みの上限が読み取りの上限より長い |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.12 | └ 参照の上限が読み取りの中で最も長い（書き込みの上限はさらに長い） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.13 | └ 参照の上限と参照の読みの合計を設定のキーで変える |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[文字列]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 接続先・ポート・データベース・利用者・パスワードを出さず、*** と出す（種類とスキーマは出す） | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 空の値は (empty) と出す |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 書き込みの利用者とパスワードを出さず *** と出す（全体の文字列と書き込みの文字列の両方） |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 参照の読みの合計を出す |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2 | **[既定の値]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 接続の上限 3 秒・生成 20 秒・比較と一覧と詳細 5 秒・最長 20 秒・プール 10・遊びの上限 60 秒 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 指定しない上限だけ 5 秒に落ちる |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 書き込みの利用者とパスワードは null・書き込みのプール 5・書き込みの上限 5 秒 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.5 | └ 参照の上限 5 秒・参照の読みの合計 10 秒 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |
-| OU | OU-3 | **[値の扱い]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 最長の上限は、読み取りの目的（生成・比較・一覧・詳細・参照）の最長 |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-3.2 | └ 最長の上限に書き込みの上限を含めない |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |
-| OU | OU-3.3 | └ 指定した書き込みのプールの大きさを持つ |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-3.4 | └ 設定のキーの値を持つ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C05 | C06 | C09 | C11 | C12 | C13 | C14 | C15 | C16 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[作り方]** |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ コンストラクターで作る | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
+| IN | IN-1.2 | └ 設定のキーから結び付ける（Spring の Binder） |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-2 | **[値]** |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ すべて null・設定なし | ◯ |  |  |  | ◯ |  |  | ◯ |  |  | ◯ |
+| IN | IN-2.4 | └ 一覧の上限だけ指定 |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 一覧の上限が最も長い |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ 詳細の上限が最も長い |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.10 | └ 書き込みのプールの大きさを指定 |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.11 | └ 書き込みの上限が読み取りの上限より長い |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.12 | └ 参照の上限が読み取りの中で最も長い（書き込みの上限はさらに長い） |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.13 | └ 参照の上限と参照の読みの合計を設定のキーで変える |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-2 | **[既定の値]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 接続の上限 3 秒・生成 20 秒・比較と一覧と詳細 5 秒・最長 20 秒・プール 10・遊びの上限 60 秒 | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 指定しない上限だけ 5 秒に落ちる |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.3 | └ 書き込みの利用者とパスワードは null・書き込みのプール 5・書き込みの上限 5 秒 |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2.5 | └ 参照の上限 5 秒・参照の読みの合計 10 秒 |  |  |  |  |  |  |  | ◯ |  |  | ◯ |
+| OU | OU-3 | **[値の扱い]** |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 最長の上限は、読み取りの目的（生成・比較・一覧・詳細・参照）の最長 |  |  | ◯ | ◯ |  |  |  |  | ◯ |  |  |
+| OU | OU-3.2 | └ 最長の上限に書き込みの上限を含めない |  |  |  |  |  |  | ◯ |  | ◯ |  |  |
+| OU | OU-3.3 | └ 指定した書き込みのプールの大きさを持つ |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-3.4 | └ 設定のキーの値を持つ |  |  |  |  |  |  |  |  |  | ◯ |  |
 
 ### 2. 列とテストの対応表
-- C01: `TargetDbPropertiesTest#toStringMasksConnectionTarget` [Unit]
-- C02: `TargetDbPropertiesTest#toStringShowsEmpty` [Unit]
 - C03: `TargetDbPropertiesTest#defaults` [Unit]
 - C04〜C06: `TargetDbPropertiesTest#listAndDetailDefaults` [Unit]
-- C07・C08: `TargetDbPropertiesTest#toStringMasksWriteCredentials` [Unit]
 - C09・C11: `TargetDbPropertiesTest#writeDefaults` [Unit]
 - C12: `TargetDbPropertiesTest#longestCoversTheReadPurposesOnly`（`@MethodSource` の行「generation is the longest read limit」） [Unit]
-- C13: `TargetDbPropertiesTest#referenceDefaults` [Unit]
+- C13: `TargetDbPropertiesTest#referenceDefaults` [Unit]（3巡目 伏せ字で、文字列に参照の読みの合計が出ることの表明を消した）
 - C14: `TargetDbPropertiesTest#longestCoversTheReadPurposesOnly`（`@MethodSource` の行「the reference limit counts for the longest read limit」。書き込みの上限 60 秒の値も確かめる） [Unit]
 - C15・C16: `TargetDbPropertiesTest#bindsReferenceSettings` [Unit]
 
@@ -540,6 +522,7 @@
 - 消した: C10（`writeDefaults` の中の `new WritePool(null)` の既定 5。残す側は C09）。C09 の全体の既定は `Write(null, null, null)` から同じ `WritePool(null)` の既定の枝を通り、同じ 5 を確かめる。
 - まとめた: C12 と C14 は、どちらも書き込みの上限（60 秒）を最長に含めないことを確かめる同じ形で、上限の値だけが違うため、`@MethodSource` の2行の `#longestCoversTheReadPurposesOnly` にまとめた（段4）。もと C12 だけが見ていた書き込みの上限の値（60 秒）は、両方の行で確かめる。
 - 重複候補: C03 の既定の上限（生成 20 秒・一覧と詳細 5 秒など）は、`TargetDbSettings` の表（設定の有無と値）の C03 の使える設定でも同じ既定を確かめる。残した（まとめない）: 対象が違い（設定の型と点検の結果）、点検の側は目的ごとの上限の写しを見る。片方の確かめを消す形で、段4のまとめ方（形をまとめる）に当たらない。
+- 消した（3巡目 伏せ字）: C01・C02（`#toStringMasksConnectionTarget`・`#toStringShowsEmpty`）と C07・C08（`#toStringMasksWriteCredentials`）。設定の型の文字列の形（接続先・ポート・データベース・利用者・パスワード・書き込みの資格情報を *** と出し、空の値は (empty)）。本体の型ごとの toString の上書きを外したため、メソッドごと消した（IN-2.1・2.2・2.7・2.8 と OU-1 を外した）。C13 は、文字列に参照の読みの合計が出ることの表明（もとの OU-1.4）を消した。設定の値がログに出ないことは、宣言の型で一律に伏せる追跡の部品（common.md の「MaskingTraceInterceptor」）と `ApplicationSecretLeakIT#startup`（architecture.md）が受け持つ。
 
 
 ---
@@ -599,7 +582,6 @@
 | OU | OU-2 | **[使える設定の中身]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.1 | └ 製品・ポート・スキーマを設定から読む |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.2 | └ 目的ごとの上限（生成 20 秒・ほか 5 秒）と参照の読みの合計 10 秒 |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 文字列にパスワードと接続先を出さない |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-3 | **[問題の項目（設定のキーの名前）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-3.1 | └ schema |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-3.2 | └ type |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -611,7 +593,7 @@
 
 ### 2. 列とテストの対応表
 - C01・C02: `TargetDbSettingsTest#notConfigured` [Unit]
-- C03〜C05: `TargetDbSettingsTest#usable` [Unit]
+- C03〜C05: `TargetDbSettingsTest#usable` [Unit]（3巡目 伏せ字で、C03 の文字列の形の表明を消した）
 - C06〜C11: `TargetDbSettingsTest#missingItems` [Unit]
 - C12・C13: `TargetDbSettingsTest#unsupportedType`（`@ValueSource` の2つ） [Unit]
 - C16〜C22: `TargetDbSettingsTest#invalidPort`（`@ValueSource` の7つ） [Unit]
@@ -622,6 +604,7 @@
 - 消した: C14（h2）・C15（sqlserver）の `@ValueSource` の値（残す側は C12 の oracle）。点検は `DatabaseProduct.fromSetting` を使い、扱わない名前はどれも同じ「どの製品の名前とも一致しない」枝で空になり、同じ type の項目になる。C13（略称 postgres）は略称を受け付けないことの確かめとして残した。
 - 重複候補: C02 と C01 は値の形（null と空文字）が違うため重複ではない。
 - C03 の既定の上限の確かめは `TargetDbProperties` の表の C03 と重なる（そちらのメモを参照）。
+- 消した（3巡目 伏せ字）: C03 の、使える設定の文字列にパスワードと接続先を出さないことの表明（もとの OU-2.3）。本体の型ごとの toString の上書きを外したため。
 
 ---
 
@@ -709,13 +692,13 @@
 | OU | OU-1.6 | └ Incomplete（write.pool.maximum-size） |  |  |  |  |  | ◯ |  |  |  |  |  |  |
 | OU | OU-2 | **[中身と文字列]** |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.1 | └ 製品・書き込みの上限 5 秒・書き込みの利用者を持つ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 文字列にパスワードと利用者を出さない | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 文字列にパスワードと利用者を出さない |  |  |  | ◯ |  |  |  |  |  |  |  |  |
 | OU | OU-3 | **[ログ]** |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-3.1 | └ WARN を1件、キー items、値は項目名だけで利用者を含まない |  |  |  |  |  |  |  |  |  | ◯ |  |  |
 | OU | OU-3.2 | └ ログを出さない |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
 
 ### 2. 列とテストの対応表
-- C01: `TargetDbWriteSettingsTest#bothCredentials` [Unit]
+- C01: `TargetDbWriteSettingsTest#bothCredentials` [Unit]（3巡目 伏せ字で、文字列の形の表明を消した）
 - C02・C03: `TargetDbWriteSettingsTest#noCredentials` [Unit]
 - C05: `TargetDbWriteSettingsTest#oneCredentialOnly` [Unit]
 - C06〜C08: `TargetDbWriteSettingsTest#outOfRangeValues` [Unit]
@@ -728,6 +711,7 @@
 - 重複候補: C02 と C13（両方 null）も同じ分類。残した（まとめない）: 対象が違い（C02 は点検の分類、C13 は設定の部品のログ）、確かめも別のため、データだけが違う同じ形ではない。
 - 重複候補: C01 と C12（両方そろう）も同じ。C12 はログを見る。残した（まとめない）: C02 と C13 と同じ理由。
 - 読み取りの設定の点検（`TargetDbSettings` の表）と同じく、1つの入力の分類を「結果」と「ログ」で2回流す形になっている。
+- 消した（3巡目 伏せ字）: C01 の、使える書き込みの設定の文字列にパスワードと利用者を出さないことの表明（OU-2.2 の C01 の ◯）。本体の型ごとの toString の上書きを外したため。C05（`#oneCredentialOnly`）の、足りない設定（Incomplete）の文字列にパスワードを出さないことの表明はテストに残るため、OU-2.2 の行は残した。
 
 ---
 
@@ -862,7 +846,7 @@
 ## 対象DB の設定とアプリの起動（Spring の配線）
 
 ### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C13 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | IN | IN-1 | **[読み取りの設定（起動の引数）]** |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-1.1 | └ すべて空 | ◯ |  |  |  |  |  |  |  |  |  |  |  |
@@ -878,7 +862,7 @@
 | IN | IN-3.2 | └ スキーマの読み取りを呼ぶ | ◯ |  | ◯ |  |  |  |  |  |  |  |  | ◯ |
 | IN | IN-3.3 | └ 利用者を作ってログインする | ◯ |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-3.4 | └ 既存の `@Transactional` の操作（利用者を作る） |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-3.5 | └ アプリのロガーを TRACE にする |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-3.5 | └ アプリのロガーを読み取りの間だけ TRACE にする |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 | OU | OU-1 | **[起動と死活]** |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.1 | └ 起動し、ヘルスチェックが 200 で status UP だけを返す | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |  |  |  |  |  |
 | OU | OU-1.2 | └ ログインが 200 | ◯ |  |  |  |  |  |  |  |  |  |  |  |
@@ -888,7 +872,7 @@
 | OU | OU-2.3 | └ 設定の点検が NotConfigured・Usable・Invalid のどれか（入力どおり） | ◯ | ◯ |  | ◯ |  |  |  |  |  |  |  |  |
 | OU | OU-2.4 | └ 書き込みの接続を作らない・書き込みの設定が Incomplete |  |  |  |  |  | ◯ |  |  |  |  |  |  |
 | OU | OU-2.5 | └ 書き込みの接続とトランザクションの管理を作らない・書き込みの設定が NotConfigured |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-2.6 | └ 書き込みの設定が Usable |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |
+| OU | OU-2.6 | └ 書き込みの設定が Usable |  |  |  |  |  |  | ◯ |  |  |  |  |  |
 | OU | OU-3 | **[内部DB との住み分け]** |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-3.1 | └ 型で注入される DataSource・Flyway・JPA のトランザクションの管理が内部DB を使い、移行が当たっている |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |
 | OU | OU-3.2 | └ 死活の確かめが内部DB を使う |  |  |  |  | ◯ |  |  |  |  |  |  |  |
@@ -906,8 +890,7 @@
 | OU | OU-6.1 | └ 設定の部品の WARN を出さない | ◯ | ◯ |  |  |  |  | ◯ |  |  |  |  |  |
 | OU | OU-6.2 | └ 設定の部品の WARN を1件、items が欠けた・誤った項目 |  |  | ◯ | ◯ |  | ◯ |  |  |  |  |  |  |
 | OU | OU-6.3 | └ ログに接続先・利用者・パスワードを出さない |  | ◯ | ◯ | ◯ |  | ◯ | ◯ |  |  |  |  | ◯ |
-| OU | OU-6.4 | └ 設定の型と点検の結果の文字列にパスワードと利用者を出さない（書き込みを含む） |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-6.5 | └ TRACE の追跡が読み取りの出入りを出している（漏えいの確かめが空振りしない） |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-6.6 | └ TRACE の追跡が読み取りの入り（`ENTER JdbcTargetSchemaReader#readSchema(GENERATE)`）を出している（漏えいの確かめが空振りしない） |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 ### 2. 列とテストの対応表
 - C01: `TargetDbStartupIT#startsWithoutSetting` [IT]
@@ -921,13 +904,16 @@
 - C09: `TargetWriteTransactionManagerInjectionIT$WithWriteSettings#existingTransactionsUseTheInternalManager`（同上） [IT]
 - C10: `TargetWriteTransactionManagerInjectionIT$WithWriteSettings#writeBeansByName`（同上） [IT]
 - C11: `TargetWriteTransactionManagerInjectionIT#noWriteBeansWithoutSettings` [IT]
-- C12: `TargetDbSecretLeakIT#passwordNeverLogged` [IT] — 機能ごとの SecretLeakIT
+- C13: `TargetDbStartupIT#readFromClosedPortFails` [IT]（3巡目 伏せ字で足した。もとの C12 `TargetDbSecretLeakIT#passwordNeverLogged` の閉じた番号への読み取りの失敗を移した）
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C05 と C08。どちらも型で注入される DataSource・Flyway・JPA のトランザクションの管理が内部DB を使い、移行が当たっていることを確かめる（C05 は書き込みの設定なしで MariaDB、C08 は書き込みの設定ありで PostgreSQL）。残した（まとめない）: 起動の設定が違い（製品と書き込みの資格情報の有無）、1つの起動にできない。C05 の確かめを削って絞る形は確かめを減らす形で、段4のまとめ方に当たらない。
 - まとめた: C08〜C10 は同じ起動の設定（PostgreSQL・書き込みの資格情報の両方）でテストごとにアプリを起動していたため、1回の起動を分け合う組 `TargetWriteTransactionManagerInjectionIT$WithWriteSettings`（`@Nested`・`@TestInstance(PER_CLASS)`）にまとめた（段4）。起動は 3 回から 1 回になり、テストの数と確かめはもとのまま。起動の引数は `TargetDbStartupIT#start` を使う形にそろえた。C07（`TargetDbStartupIT`）は製品（MySQL）と確かめ（起動のログ）が違い、テストごとの起動のため残した（まとめない）。
 - 重複候補: C03・C04・C06 のログの確かめは、`TargetDbSettings` の表の C02（ログ）と `TargetDbWriteSettings` の表の C11 と同じ決まりを、起動の配線を通して確かめる。IT は構造化ログ（JSON）の出力と起動が止まらないことを見るため価値がある。残した（まとめない）: 起動の設定がテストごとに違い（欠けた項目・製品・書き込みの資格情報）、どれもテストごとにアプリを起動するため、1クラスにしても起動は減らない。
-- C12 は決まりで必要な機能ごとの SecretLeakIT のため、消す候補にはしない。
+- C12 は決まりで必要な機能ごとの SecretLeakIT のため、消す候補にはしない、としていた（3巡目 伏せ字で消した。下の「移した」）。
+- 直した（3巡目 伏せ字）: 追跡の引数と戻り値を宣言の型で一律に伏せる形にしたため、C12 の出口の行の確かめを `Unavailable[reason=CONNECTION_FAILED]` から `Unavailable[***]` に変えた（入口の行の `GENERATE` は列挙のためそのまま出る。OU-6.5 はそのまま当たる）。読み取りの成功の流れ（実際の PostgreSQL）は、root を TRACE にした `ApplicationSecretLeakIT`（architecture.md の表）でも通す。閉じた番号への読み取りの失敗と、設定の型の文字列化の確かめは、まとめたテストには入れていない。
+- 移した（3巡目 伏せ字）: C12（`TargetDbSecretLeakIT#passwordNeverLogged`）を消し、閉じた番号への読み取りの失敗を `TargetDbStartupIT#readFromClosedPortFails`（C13）へ移した。確かめ（CONNECTION_FAILED、TRACE の追跡が読み取りの入りを出している、ログにパスワード・利用者名・接続先が無い）は変えていない。もとはアプリの起動の引数で `cherry.mastersmith` を TRACE にしていたが、C13 は読み取りの間だけ `LoggingSystem` で TRACE にする（IN-3.5 を直した）。C13 は追跡の入りの行（ENTER）だけを見て、出の行（`EXIT … Unavailable[***]`）は見ない（OU-6.6。もとの OU-6.5 は外した）。もとの C12 にあって移していない確かめは、設定の型・点検の結果・書き込みの設定の文字列にパスワードと利用者を出さないこと（もとの OU-6.4。本体の上書きを外したため）と、書き込みの設定が Usable になること（OU-2.6。C07 が同じ書き込みの資格情報の両方で確かめる）。
+- 重複候補（3巡目 伏せ字）: C02 と C13 は同じ届かない先（閉じた番号）で起動する。C02 は起動とログの WARN が無いこと、C13 は読み取りの失敗と TRACE の追跡の中の漏えいを見るため、重複ではない。
 
 ---
 
@@ -1071,7 +1057,7 @@
 | OU | OU-1.8 | └ Unavailable で処理を呼ばない |  |  |  |  |  |  |  | ◯ |  |  |  |  |
 | OU | OU-1.9 | └ Failed（段 COMMIT・SQLSTATE・中断あり） |  |  |  |  |  |  |  |  | ◯ |  |  |  |
 | OU | OU-1.10 | └ Failed（段 WORK・クラス名・中断なし） |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1.11 | └ 文字列に値を出さない（型の名前だけ） | ◯ |  |  |  |  |  |  |  | ◯ |  |  | ◯ |
+| OU | OU-1.11 | └ 文字列に値を出さない（型の名前だけ） |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |
 | OU | OU-2 | **[DB の状態（別の接続で数える）]** |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.1 | └ 1行が確定している | ◯ |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-2.2 | └ 行が無い（巻き戻した） |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  | ◯ |
@@ -1081,7 +1067,7 @@
 | OU | OU-3.3 | └ 確定に失敗した接続をプールから捨てる |  |  |  |  |  |  |  |  | ◯ |  |  |  |
 
 ### 2. 列とテストの対応表
-- C01: `JdbcTargetWriteAccessTest#commit` [Unit]（H2 のメモリの DB を書き込みの先に見立てる）
+- C01: `JdbcTargetWriteAccessTest#commit` [Unit]（H2 のメモリの DB を書き込みの先に見立てる。3巡目 伏せ字で、結果の文字列の形の表明を消した）
 - C02: `JdbcTargetWriteAccessTest#rollback` [Unit]
 - C03: `JdbcTargetWriteAccessTest#rollbackToSavepointThenInspect` [Unit]
 - C04: `JdbcTargetWriteAccessTest#inspectWithoutSavepoint` [Unit]
@@ -1097,6 +1083,7 @@
 - 重複候補: 同じ層で同じ組は見つからなかった。
 - C08 は Unavailable の中身（手がかり）を確かめていない。[要確認: 借りる失敗の手がかりの中身の確かめが要るか]
 - 3種類の対象DB での書き込みの振る舞いは、このクラスのテストの外（`businessdata.repository` の結合テスト）にある。
+- 消した（3巡目 伏せ字）: C01 の、結果の文字列が値の型の名前だけ（`Done[valueType=String]`）であることの表明（OU-1.11 の C01 の ◯）。本体の型ごとの toString の上書きを外したため。C09・C12 の、失敗の結果の文字列に例外の文の値が出ないことの表明はテストに残るため、OU-1.11 の行は残した。
 
 
 ---

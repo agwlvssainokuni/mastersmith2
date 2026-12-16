@@ -18,7 +18,6 @@ package cherry.mastersmith.targetdb.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import java.time.Duration;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -32,39 +31,6 @@ import org.springframework.boot.context.properties.source.MapConfigurationProper
 
 /** 対象DB の設定の型の単体テスト（BR1.4、NFR4.2）。 */
 class TargetDbPropertiesTest {
-
-    @Test
-    @DisplayName("toString shows only whether the host, port, database, user name and password are set")
-    void toStringMasksConnectionTarget() {
-        String host = "db-" + TestDatabase.randomSecret() + ".example.com";
-        String database = "db" + TestDatabase.randomSecret();
-        String username = "user" + TestDatabase.randomSecret();
-        String password = TestDatabase.randomSecret();
-        TargetDbProperties properties = new TargetDbProperties(
-                "postgresql", host, "15432", database, "app", username, password, null, null, null, null, null);
-
-        String text = properties.toString();
-
-        assertThat(text)
-                .doesNotContain(host)
-                .doesNotContain("15432")
-                .doesNotContain(database)
-                .doesNotContain(username)
-                .doesNotContain(password)
-                .contains("type=postgresql")
-                .contains("schema=app")
-                .contains("password=***")
-                .contains("host=***");
-    }
-
-    @Test
-    @DisplayName("toString marks an empty password as empty without printing any value")
-    void toStringShowsEmpty() {
-        TargetDbProperties properties =
-                new TargetDbProperties(null, "", null, null, null, null, "", null, null, null, null, null);
-
-        assertThat(properties.toString()).contains("password=(empty)").contains("host=(empty)");
-    }
 
     @Test
     @DisplayName("timeouts and the pool fall back to the defaults when the values are empty")
@@ -108,35 +74,6 @@ class TargetDbPropertiesTest {
                                 null)
                         .longest())
                 .isEqualTo(Duration.ofSeconds(21));
-    }
-
-    @Test
-    @DisplayName("the write user name and password are shown only as present or empty")
-    void toStringMasksWriteCredentials() {
-        String username = "writer" + TestDatabase.randomSecret();
-        String password = TestDatabase.randomSecret();
-        TargetDbProperties properties = new TargetDbProperties(
-                "mysql",
-                "h",
-                "3306",
-                "d",
-                "d",
-                "reader",
-                "x",
-                null,
-                null,
-                null,
-                null,
-                new TargetDbProperties.Write(username, password, null));
-
-        assertThat(properties.toString())
-                .doesNotContain(username)
-                .doesNotContain(password)
-                .contains("write=Write[username=***, password=***, pool=WritePool[maximumSize=5]]");
-        assertThat(properties.write().toString()).doesNotContain(username).doesNotContain(password);
-        assertThat(new TargetDbProperties.Write("", null, null).toString())
-                .contains("username=(empty)")
-                .contains("password=(empty)");
     }
 
     @Test
@@ -190,7 +127,6 @@ class TargetDbPropertiesTest {
         assertThat(properties.referenceReadTotal()).isEqualTo(Duration.ofSeconds(10));
         assertThat(new TargetDbProperties.QueryTimeout(null, null, null, null, null, null).reference())
                 .isEqualTo(Duration.ofSeconds(5));
-        assertThat(properties.toString()).contains("referenceReadTotal=PT10S");
     }
 
     @Test

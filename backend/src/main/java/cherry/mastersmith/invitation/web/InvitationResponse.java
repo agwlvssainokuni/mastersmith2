@@ -19,7 +19,7 @@ import cherry.mastersmith.invitation.service.InvitationSummary;
 import java.time.Instant;
 
 /**
- * 招待の応答（契約 C5 の Invitation）。トークン・ハッシュ・招待の URL を持たない（BR5.4）。文字列にするとメールアドレスと氏名を伏せる。
+ * 招待の応答（契約 C5 の Invitation）。トークン・ハッシュ・招待の URL を持たない（BR5.4）。
  *
  * @param invitationId 招待の ID
  * @param email 招待先のメールアドレス
@@ -56,11 +56,5 @@ public record InvitationResponse(
                 summary.expiresAt(),
                 summary.sendResult(),
                 summary.expired());
-    }
-
-    /** メールアドレスと氏名を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "InvitationResponse[invitationId=" + invitationId + ", email=***, invitedBy=***]";
     }
 }

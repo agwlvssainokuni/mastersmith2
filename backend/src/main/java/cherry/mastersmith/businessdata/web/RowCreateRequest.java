@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * 作成の API の本文（{@code POST /api/tables/rows}、Intent 261016-business-data-views の U2、契約 C3 を X1 の形にしたもの）。値は文字か
- * null で受け、サーバーが型として読む。文字列にするときは値を伏せる（BR12.1）。
+ * null で受け、サーバーが型として読む。
  *
  * @param schema スキーマ名
  * @param table テーブル名
@@ -43,12 +43,5 @@ public record RowCreateRequest(String schema, String table, DefinitionIdBody def
                 WriteOperation.CREATE,
                 null,
                 new WriteValues(values));
-    }
-
-    /** テーブルの名前と値のカラムの数だけを出す（値を出さない）。 */
-    @Override
-    public String toString() {
-        return "RowCreateRequest[schema=" + schema + ", table=" + table + ", valueColumns="
-                + (values == null ? 0 : values.size()) + "]";
     }
 }

@@ -19,13 +19,13 @@ import cherry.mastersmith.user.domain.Preferences;
 
 /**
  * プリファレンスの応答（契約 C4 の Preferences）。メールアドレス・管理者か・パスワードのハッシュを含めない（BR3.1）。テーマ
- * {@code system} は解決せずにそのまま返す。文字列化では氏名を伏せる。
+ * {@code system} は解決せずにそのまま返す。
  *
  * @param displayName 氏名
  * @param language 言語
  * @param theme テーマ
  * @param fontSize 文字の大きさ
- * @param displayTimeZone 表示のタイムゾーンの名前（常に出す。未設定は null。個人に関する値ではないため文字列化に出す）
+ * @param displayTimeZone 表示のタイムゾーンの名前（常に出す。未設定は null）
  */
 public record PreferencesResponse(
         String displayName, String language, String theme, String fontSize, String displayTimeZone) {
@@ -44,12 +44,5 @@ public record PreferencesResponse(
                 preferences.theme().value(),
                 preferences.fontSize().value(),
                 displayTimeZone);
-    }
-
-    /** 氏名を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "PreferencesResponse[displayName=***, language=" + language + ", theme=" + theme + ", fontSize="
-                + fontSize + ", displayTimeZone=" + displayTimeZone + "]";
     }
 }

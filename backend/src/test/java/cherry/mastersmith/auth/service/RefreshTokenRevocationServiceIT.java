@@ -21,14 +21,24 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import cherry.mastersmith.auth.domain.ClientInfo;
 import cherry.mastersmith.auth.testsupport.TestUserSuspension;
 import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
+import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.user.domain.Password;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.logging.LogLevel;
+import org.springframework.boot.logging.LoggingSystem;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -40,6 +50,10 @@ class RefreshTokenRevocationServiceIT {
     private static final String PASSWORD = "正しいパスワード-1234";
 
     private static final ClientInfo CLIENT = new ClientInfo("127.0.0.1", "IT", null);
+
+    /** ログの1行に共通のキー（キーと値で出すもの以外）。 */
+    private static final List<String> COMMON_KEYS =
+            List.of("timestamp", "level", "logger", "thread", "message", "traceId", "spanId");
 
     @Autowired
     RefreshTokenRevocationService revocationService;
@@ -55,6 +69,9 @@ class RefreshTokenRevocationServiceIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    LoggingSystem loggingSystem;
 
     private TestUserSuspension suspension;
 
@@ -138,5 +155,37 @@ class RefreshTokenRevocationServiceIT {
         assertThat(activeTokens(userId)).isZero();
         // 止め直しても、無効にする行はもう無い（0 件も成功）。
         assertThat(suspension.suspend(userId)).isZero();
+    }
+
+    /**
+     * まとめての無効化の DEBUG の行は、キーが userId・revoked だけ（もとは {@code AuthSecretLeakIT.Suspension} の確かめ3。3巡目 伏せ字で
+     * 移した）。もとはメソッドの呼び出しの追跡の行のキーとの差で見ていたが、追跡を有効にしないため、ログの1行に共通のキーとの差で見る。
+     */
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    @DisplayName("the DEBUG line of a revocation carries only the user id and the number of revoked tokens as its keys")
+    void debugLineKeys(CapturedOutput output) {
+        String email = "revoke-debug-" + UUID.randomUUID() + "@example.com";
+        long userId = TestUserAccounts.create(userAccountService, email, PASSWORD, false);
+        loginService.login(new LoginCommand(email, new Password(PASSWORD)), CLIENT);
+        String logger = RefreshTokenRevocationService.class.getName();
+        int offset = output.getOut().length();
+        loggingSystem.setLogLevel(logger, LogLevel.DEBUG);
+        try {
+            suspension.suspend(userId);
+        } finally {
+            loggingSystem.setLogLevel(logger, null);
+        }
+
+        Map<String, Object> revoked = JsonLogRecords.parse(output.getOut().substring(offset)).stream()
+                .filter(record -> "DEBUG".equals(record.get("level"))
+                        && String.valueOf(record.get("logger")).endsWith("RefreshTokenRevocationService"))
+                .findFirst()
+                .orElseThrow();
+        Set<String> extraKeys = new HashSet<>(revoked.keySet());
+        extraKeys.removeAll(COMMON_KEYS);
+        assertThat(extraKeys).containsExactlyInAnyOrder("userId", "revoked");
+        assertThat(revoked).containsEntry("revoked", 1);
+        assertThat(String.valueOf(revoked.get("userId"))).isEqualTo(Long.toString(userId));
     }
 }

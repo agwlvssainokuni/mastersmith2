@@ -23,7 +23,7 @@ import java.util.List;
 /**
  * 一覧と検索の本文のうち、条件・並べ替え・ページ（確かめる前。BR4・BR5.1・BR5.2）。
  *
- * <p>ページの番号と件数は、整数でない値も見分けられるよう数のまま受ける。文字列にするときは条件の数だけを出す（BR10.1）。
+ * <p>ページの番号と件数は、整数でない値も見分けられるよう数のまま受ける。
  *
  * @param conditions 条件（無ければ空）
  * @param sort 並べ替え（無ければ null）
@@ -35,12 +35,5 @@ public record SearchInput(List<RawCondition> conditions, RawSort sort, BigDecima
     /** 条件の一覧を変更できないものにする（null の要素は確かめで弾く）。 */
     public SearchInput {
         conditions = conditions == null ? List.of() : Collections.unmodifiableList(new ArrayList<>(conditions));
-    }
-
-    /** 条件の数・並べ替えの有無・ページと件数だけを出す（値を出さない）。 */
-    @Override
-    public String toString() {
-        return "SearchInput[conditions=" + conditions.size() + ", sort=" + (sort != null) + ", page=" + page + ", size="
-                + size + "]";
     }
 }

@@ -34,10 +34,4 @@ public record RoleDetail(long roleId, String name, Instant createdAt, Instant up
         Objects.requireNonNull(createdAt, "createdAt");
         Objects.requireNonNull(updatedAt, "updatedAt");
     }
-
-    /** ID だけを出す（計画の D-5）。 */
-    @Override
-    public String toString() {
-        return "RoleDetail[roleId=" + roleId + "]";
-    }
 }

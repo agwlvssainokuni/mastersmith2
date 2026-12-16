@@ -19,8 +19,7 @@ import cherry.mastersmith.businessdata.domain.KeyInput;
 import java.util.Map;
 
 /**
- * 詳細の API の本文（{@code POST /api/tables/rows/get}、契約 C2 の {@code RowKeyRequest}）。主キーの値はカラムごとに分けて受ける。文字列に
- * するときはカラムの数だけを出す（BR10.1）。
+ * 詳細の API の本文（{@code POST /api/tables/rows/get}、契約 C2 の {@code RowKeyRequest}）。主キーの値はカラムごとに分けて受ける。
  *
  * @param schema スキーマ名
  * @param table テーブル名
@@ -36,12 +35,5 @@ public record RowGetRequest(String schema, String table, DefinitionIdBody defini
      */
     KeyInput toInput() {
         return new KeyInput(key);
-    }
-
-    /** テーブルの名前と主キーのカラムの数だけを出す（値を出さない）。 */
-    @Override
-    public String toString() {
-        return "RowGetRequest[schema=" + schema + ", table=" + table + ", keyColumns=" + (key == null ? 0 : key.size())
-                + "]";
     }
 }

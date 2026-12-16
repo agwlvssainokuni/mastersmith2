@@ -23,8 +23,6 @@ import java.util.Objects;
 /**
  * 行を指す主キーのカラムと、型として読んだ値の組（entities.md の RowKey、BR6.2）。カラムは DSL の主キーの順。
  *
- * <p>文字列にするときはカラムの数だけを出す（BR10.1）。
- *
  * @param values カラムの名前と値（主キーの順。変更できない）
  */
 public record RowKey(Map<String, BoundValue> values) {
@@ -33,11 +31,5 @@ public record RowKey(Map<String, BoundValue> values) {
     public RowKey {
         Objects.requireNonNull(values, "values は必須です");
         values = Collections.unmodifiableMap(new LinkedHashMap<>(values));
-    }
-
-    /** カラムの数だけを出す（名前と値を出さない）。 */
-    @Override
-    public String toString() {
-        return "RowKey[columns=" + values.size() + "]";
     }
 }

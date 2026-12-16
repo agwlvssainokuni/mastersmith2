@@ -33,10 +33,9 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 /**
- * U4 のドメインの値（本文の持ち方・文字列化・値の確かめ・ファイル名）の単体テスト。
+ * U4 のドメインの値（本文の持ち方・値の確かめ・ファイル名）の単体テスト。
  *
- * <p>2巡目 段3（テストの見直し）で、位置の無い誤りの項目の文字列（null をつなぐだけ）の確かめを消した。値を伏せることは
- * {@link #errorItemToStringHidesValues()} が確かめる。
+ * <p>3巡目で、文字列化（{@code toString}）の確かめを消した。値を伏せることは {@code TraceAspect} の側で一律に行う形に変えたため。
  */
 class DslManageDomainTest {
 
@@ -46,7 +45,7 @@ class DslManageDomainTest {
             new DslPreviewRef(UUID.randomUUID(), "a".repeat(64), DslSource.UPLOAD, 1L, AT);
 
     @Test
-    @org.junit.jupiter.api.DisplayName("content copies its bytes, compares by value and never prints the body")
+    @org.junit.jupiter.api.DisplayName("content copies its bytes and compares by value")
     void content() {
         byte[] bytes = "version: 2\n".getBytes(StandardCharsets.UTF_8);
         DslContent<DslPreviewRef> content = new DslContent<>(PREVIEW, bytes);
@@ -62,14 +61,6 @@ class DslManageDomainTest {
                 .isNotEqualTo(new DslContent<>(
                         new DslPreviewRef(UUID.randomUUID(), "a".repeat(64), DslSource.UPLOAD, 1L, AT), bytes))
                 .isNotEqualTo("version: 2");
-        assertThat(content.toString()).contains("bytes=11").doesNotContain("version");
-    }
-
-    @Test
-    @org.junit.jupiter.api.DisplayName("entities loaded without a body print a zero length and never the body")
-    void entitiesToString() {
-        assertThat(new DslAppliedRevisionRecord().toString()).contains("bytes=0");
-        assertThat(new DslPreviewRecord().toString()).contains("bytes=0");
     }
 
     @Test
@@ -144,15 +135,11 @@ class DslManageDomainTest {
     }
 
     @Test
-    @org.junit.jupiter.api.DisplayName(
-            "an error item prints its kind and position but neither the path nor the built message")
-    void errorItemToStringHidesValues() {
+    @org.junit.jupiter.api.DisplayName("an error item keeps the path and the built message")
+    void errorItemKeepsValues() {
         DslErrorItem item = new DslErrorItem(
                 DslErrorKind.DUPLICATE_KEY, 3, 1, "schemas.MARKER_PATH", "キー「MARKER_MESSAGE」が重なっています。");
 
-        assertThat(item.toString())
-                .isEqualTo("DslErrorItem[kind=DUPLICATE_KEY, line=3, column=1]")
-                .doesNotContain("MARKER_PATH", "MARKER_MESSAGE");
         assertThat(item.path()).isEqualTo("schemas.MARKER_PATH");
         assertThat(item.message()).contains("MARKER_MESSAGE");
     }

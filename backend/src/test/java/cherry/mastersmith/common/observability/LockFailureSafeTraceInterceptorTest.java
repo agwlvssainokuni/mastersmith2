@@ -161,16 +161,17 @@ class LockFailureSafeTraceInterceptorTest {
         assertThat(logged.get(1).getThrowableProxy()).isNull();
     }
 
+    /** 3巡目 伏せ字で、文字列の引数と戻り値は一律に伏せ字（{@code String[***]}）になった（文言の形は変えない）。 */
     @Test
-    @DisplayName("enter and exit lines are unchanged")
+    @DisplayName("enter and exit lines keep the configured format with the string argument and result masked")
     void enterAndExitUnchanged() throws Throwable {
         List<ILoggingEvent> logged = run(interceptor(true), null);
 
         assertThat(logged)
                 .extracting(ILoggingEvent::getFormattedMessage)
                 .containsExactly(
-                        "ENTER LockFailureSafeTraceInterceptorTest.Sample#run(arg)",
-                        "EXIT  LockFailureSafeTraceInterceptorTest.Sample#run(): result");
+                        "ENTER LockFailureSafeTraceInterceptorTest.Sample#run(String[***])",
+                        "EXIT  LockFailureSafeTraceInterceptorTest.Sample#run(): String[***]");
         assertThat(logged).allSatisfy(event -> assertThat(event.getLevel()).isEqualTo(Level.TRACE));
     }
 }

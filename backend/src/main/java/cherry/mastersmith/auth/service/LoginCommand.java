@@ -18,16 +18,9 @@ package cherry.mastersmith.auth.service;
 import cherry.mastersmith.user.domain.Password;
 
 /**
- * ログインの入力（パスワードは文字列化で伏せる型）。
+ * ログインの入力。
  *
  * @param email 入力されたメールアドレス
  * @param password 入力されたパスワード
  */
-public record LoginCommand(String email, Password password) {
-
-    /** メールアドレスを伏せて文字列にする（パスワードは {@link Password} の伏せた文字列化のまま）。 */
-    @Override
-    public String toString() {
-        return "LoginCommand[email=***, password=" + password + "]";
-    }
-}
+public record LoginCommand(String email, Password password) {}

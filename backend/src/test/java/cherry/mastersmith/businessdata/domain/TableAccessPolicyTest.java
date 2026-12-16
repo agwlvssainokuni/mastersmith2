@@ -290,7 +290,7 @@ class TableAccessPolicyTest {
     }
 
     @Test
-    @DisplayName("the view lists the known identifiers by kind and hides names in its string form")
+    @DisplayName("the view lists the known identifiers by kind and the search columns")
     void identifiersAndStringForm() {
         TableAccessView view = BusinessDataDslFixture.view(ITEM, MainPermission.READ, ITEM_KINDS);
 
@@ -298,8 +298,6 @@ class TableAccessPolicyTest {
         assertThat(view.knownIdentifiers().tables()).containsExactly("item");
         assertThat(view.knownIdentifiers().columns())
                 .containsExactlyInAnyOrder("code", "name", "secret", "memo", "price");
-        assertThat(view.toString()).doesNotContain("項目").doesNotContain("Item ");
-        assertThat(view.knownIdentifiers().toString()).doesNotContain("code");
         assertThat(view.searchColumns()).extracting(ColumnAccess::column).containsExactly("code", "name");
     }
 }

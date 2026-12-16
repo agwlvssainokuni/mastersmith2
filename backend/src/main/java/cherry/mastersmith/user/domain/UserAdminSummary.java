@@ -26,9 +26,6 @@ import java.util.Objects;
  * 層の投影（{@code UserAdminRow}）と業務処理の層の要約の2つに分け、業務処理の層で写していた（2巡目 段2 で、同じ形の2つを1つにした。
  * {@code user.domain} に置くと {@code user.repository} と {@code user.service} の両方から循環なしに使える）。
  *
- * <p>文字列にするとメールアドレスと氏名を伏せる（メソッドの呼び出しの追跡が DB アクセスの層と業務処理の層の戻り値を文字列にするため。
- * BR7.4）。
- *
  * @param userId 利用者 ID
  * @param email メールアドレス（小文字にそろえた値）
  * @param displayName 氏名
@@ -52,12 +49,5 @@ public record UserAdminSummary(
         Objects.requireNonNull(displayName, "displayName");
         Objects.requireNonNull(language, "language");
         Objects.requireNonNull(registeredAt, "registeredAt");
-    }
-
-    /** メールアドレスと氏名を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "UserAdminSummary[userId=" + userId + ", email=***, displayName=***, language=" + language.value()
-                + ", admin=" + admin + ", suspended=" + suspended + ", registeredAt=" + registeredAt + "]";
     }
 }

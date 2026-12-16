@@ -23,14 +23,13 @@ import tools.jackson.databind.JsonNode;
  *
  * <p>項目はすべて文字列で受け、Bean Validation の注釈を付けない（まとめて検証し、項目ごとの誤りを返すため。
  * {@code nfr-design/security-design.md} 3節）。利用者 ID・メールアドレスの項目は持たない（本文に入れても読み捨てる。NFR4.3）。
- * 文字列化では氏名を伏せる。
  *
  * @param displayName 氏名
  * @param language 言語（{@code ja}・{@code en}）
  * @param theme テーマ（{@code light}・{@code dark}・{@code system}）
  * @param fontSize 文字の大きさ（{@code sm}・{@code md}・{@code lg}）
- * @param displayTimeZone 表示のタイムゾーン（Intent 261102-timezone-ui-polish の U2、BR2.3）。3 状態を見分けるため JSON の
- *     ノードで受ける: 項目が無い（Java の {@code null}）・明示の {@code null}（{@code NullNode}）・値。文字列化で中身を伏せる
+ * @param displayTimeZone 表示のタイムゾーン（Intent 261102-timezone-ui-polish の U2、BR2.3）。3 状態を見分けるため JSON
+ *     の ノードで受ける: 項目が無い（Java の {@code null}）・明示の {@code null}（{@code NullNode}）・値。
  */
 public record PreferencesRequest(
         String displayName, String language, String theme, String fontSize, JsonNode displayTimeZone) {
@@ -51,12 +50,5 @@ public record PreferencesRequest(
             return new DisplayTimeZoneInput.Text(displayTimeZone.asString());
         }
         return new DisplayTimeZoneInput.NotText(displayTimeZone.getNodeType().name());
-    }
-
-    /** 氏名を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "PreferencesRequest[displayName=***, language=" + language + ", theme=" + theme + ", fontSize="
-                + fontSize + ", displayTimeZone=" + (displayTimeZone == null ? "absent" : "***") + "]";
     }
 }

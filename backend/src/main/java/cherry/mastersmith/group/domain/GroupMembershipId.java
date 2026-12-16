@@ -72,9 +72,4 @@ public class GroupMembershipId implements Serializable {
     public int hashCode() {
         return Objects.hash(groupId, userId);
     }
-
-    @Override
-    public String toString() {
-        return "GroupMembershipId[groupId=" + groupId + ", userId=" + userId + "]";
-    }
 }

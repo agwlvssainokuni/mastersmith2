@@ -21,7 +21,7 @@ import java.util.Objects;
  * 管理者による氏名と言語の変更の、検証を通った組（Intent 260930-user-admin の U3、BR5.1・BR5.2）。
  *
  * <p>作れるのは決まりに合った値だけ（氏名は前後の空白を除いた後の値）。UserRepository の更新の口はこの型で受け、問い合わせの SpEL の中で
- * だけ値を取り出す。文字列にすると氏名を伏せる（{@link Preferences} と同じ形）。
+ * だけ値を取り出す。
  *
  * @param displayName 氏名（前後の空白を除いた値）
  * @param language 言語
@@ -34,11 +34,5 @@ public record ProfileUpdate(String displayName, Language language) {
         if (!Objects.equals(DisplayName.requireValid(displayName), displayName)) {
             throw new IllegalArgumentException("氏名は前後の空白を除いた値で渡してください");
         }
-    }
-
-    /** 氏名を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "ProfileUpdate[displayName=***, language=" + language.value() + "]";
     }
 }

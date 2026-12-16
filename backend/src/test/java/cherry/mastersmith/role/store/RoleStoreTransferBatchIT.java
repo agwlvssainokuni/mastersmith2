@@ -190,8 +190,6 @@ class RoleStoreTransferBatchIT {
         assertThat(RoleStore.TRANSFER_BATCH_SIZE).isEqualTo(1_000);
         assertThat(apply(store -> List.of(), false))
                 .isEqualTo(new RoleStoreOutcome.Done<>(new TransferWritten(0, 0, 0, 0)));
-        assertThat(TransferWrite.create(RoleFixtures.name("x"), Map.of()).toString())
-                .isEqualTo("TransferWrite[CREATE, settings=0]");
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> new TransferWrite(null, null, Map.of()))
                 .isInstanceOf(IllegalArgumentException.class);
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> TransferWrite.create(

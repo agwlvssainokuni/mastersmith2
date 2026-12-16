@@ -182,7 +182,6 @@ class RoleTransferWriterTest {
         assertThat(yaml)
                 .contains("      S:\n        tables:\n          T:\n            columns:\n              C: READ\n");
         assertThat(yaml).doesNotContain("D:");
-        assertThat(new TransferRoleSettings("営業", Map.of()).toString()).doesNotContain("営業");
     }
 
     private static int longestLine(String yaml) {

@@ -381,7 +381,8 @@ logging:
     #   ロールと権限（Intent 261004-role-menu の U4）でも、名前の鍵 uk_roles_name_key・権限の設定の主キー
     #   pk_permission_settings・外部キー fk_permission_settings_role の違反の文に、ロールの名前と ID・対象の名前が入る。
     #   違反は role.store が結果の型（NameTaken・Referenced など）で受けるため、このログが無くても業務の扱いは変わらない
-    #   （security-design.md 4.1。消すと RoleSecretLeakIT.UniqueViolation が落ちる）。
+    #   （security-design.md 4.1。消すと ApplicationSecretLeakIT と、一意の違反の重なりを確かめる GroupNameConflictIT・RoleAuditIT・
+    #   InvitationConcurrencyIT が落ちる）。
     # 障害の調べ方: 受ける所の業務の結果の型と、想定外の誤りのときは GlobalExceptionHandler の ERROR の例外のクラスの名前で
     #   原因を絞る（一意の制約の違反は DataIntegrityViolationException・ConstraintViolationException、SQLState は 23505）。
     #   さらに調べるときは、内部DB の複写を読み取りで開いて制約と行を確かめる。配備した環境でこのロガーを有効にしない
@@ -400,7 +401,24 @@ logging:
     # Spring の JDBC の部品が文の引数の値を TRACE に出すログ（StatementCreatorUtils）は出さない（Intent 261004-role-menu の U4、
     #   security-design.md 4.3）。
     # なぜ: 権限の YAML の適用（role.store）は JdbcTemplate のバッチで設定の行を書き、引数にロールの ID・対象の名前・権限の値が入る。
-    #   TRACE を広げて調べるときにも、YAML の中身をログに出さない（NFR1.9。消すと RoleSecretLeakIT が落ちる）。
+    #   TRACE を広げて調べるときにも、YAML の中身をログに出さない（NFR1.9。消すと ApplicationSecretLeakIT が落ちる）。
     # 障害の調べ方: 適用の結果は監査の行（ROLE_TRANSFER_APPLIED の detail の要約）と、想定外の誤りのときは GlobalExceptionHandler の
     #   ERROR の例外のクラスの名前と SQLState で絞る。
     org.springframework.jdbc.core.StatementCreatorUtils: OFF
+    # Spring MVC が要求と応答の本文、コントローラーの引数を文字列にして出す DEBUG・TRACE のログは出さない（3巡目 伏せ字）。
+    # なぜ: ロガーが DEBUG 以下のとき、@RequestBody の読み取り（AbstractMessageConverterMethodArgumentResolver の「Read "…" to [本文]」）と
+    #   応答の書き出し（AbstractMessageConverterMethodProcessor の「Writing [本文]」）が、本文の値を toString で文字列にして出す。ロガーの名前は
+    #   具体のクラスで、このアプリでは @RequestBody・@ResponseBody の RequestResponseBodyMethodProcessor と、ResponseEntity の
+    #   HttpEntityMethodProcessor（@RequestPart の RequestPartMethodArgumentResolver は使っていない）。また、コントローラーの引数をまとめて
+    #   文字列にする TRACE（InvocableHandlerMethod の「Arguments: [...]」）と、戻り値の処理の失敗の TRACE（ServletInvocableHandlerMethod の
+    #   「Error handling return value=[...]」）は、HandlerMethod のロガーで出る（spring-web・spring-webmvc 7.1.0 のソースで確かめた）。本文と
+    #   引数には、パスワード・メールアドレス・トークン・業務データの値が入る（project.md の Forbidden）。org.springframework.web を DEBUG・TRACE
+    #   に広げて調べるときにも出さない（消すと SpringWebBodyLogIT と ApplicationSecretLeakIT が落ちる）。パッケージの全体は OFF にしない
+    #   （例外の解決や要求の受け付けのログを残すため。前例は上の StatementCreatorUtils）。
+    # 代わりに失うもの: HandlerMethod の WARN（@ResponseStatus の reason を戻り値のあるメソッドに付けたときの起動時の注意。今のアプリは
+    #   reason を使わない）と、引数の解決の失敗の DEBUG（例外の文言）。
+    # 障害の調べ方: 要求ごとの DispatcherServlet の DEBUG（道と状態コード。本文は出さない）と、GlobalExceptionHandler の WARN・ERROR（code・
+    #   例外のクラスの名前）で絞る。
+    org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor: OFF
+    org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor: OFF
+    org.springframework.web.method.HandlerMethod: OFF

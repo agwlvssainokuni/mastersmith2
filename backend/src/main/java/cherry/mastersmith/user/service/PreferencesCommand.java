@@ -18,22 +18,13 @@ package cherry.mastersmith.user.service;
 import cherry.mastersmith.user.domain.DisplayTimeZoneInput;
 
 /**
- * プリファレンスの保存の入力（検証する前の値。どれも null でもよい）。文字列化では氏名を伏せる（メソッドの呼び出しの追跡が業務処理の
- * 引数を文字列にするため）。
+ * プリファレンスの保存の入力（検証する前の値。どれも null でもよい）。
  *
  * @param displayName 氏名（前後の空白を除く前の値）
  * @param language 言語
  * @param theme テーマ
  * @param fontSize 文字の大きさ
- * @param displayTimeZone 表示のタイムゾーン（3 状態。検証の前の値で、文字列化で中身を伏せる）
+ * @param displayTimeZone 表示のタイムゾーン（3 状態。検証の前の値）
  */
 public record PreferencesCommand(
-        String displayName, String language, String theme, String fontSize, DisplayTimeZoneInput displayTimeZone) {
-
-    /** 氏名を伏せて文字列にする。 */
-    @Override
-    public String toString() {
-        return "PreferencesCommand[displayName=***, language=" + language + ", theme=" + theme + ", fontSize="
-                + fontSize + ", displayTimeZone=" + displayTimeZone + "]";
-    }
-}
+        String displayName, String language, String theme, String fontSize, DisplayTimeZoneInput displayTimeZone) {}
