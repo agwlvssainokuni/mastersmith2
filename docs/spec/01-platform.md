@@ -733,7 +733,7 @@ AC:
 
 - Java: 単体テストは名前が `Test` で終わるクラス、Spring や DB を起動する結合テストは名前が `IT` で終わるクラスとし、分けて流します。テストの JVM には `h2.compactThreads=1`・`user.timezone=Asia/Tokyo` を渡します（PLT-083）。
 - 内部DB を使うテストは、組み込みの H2 を基本にします。対象DB（MySQL・MariaDB・PostgreSQL）の結合テストは、版を固定したイメージのコンテナで起動した実際の DB で行い、H2 やモックで代えません。
-- 画面のテストは対象と同じ場所の `*.test.ts`・`*.test.tsx` に置き、Vitest＋Testing Library（jsdom）＋user-event＋vitest-axe で書きます。画面の部品ごとにアクセシビリティの検査を1件入れます。
+- 画面のテストは対象と同じ場所の `*.test.ts`・`*.test.tsx` に置き、Vitest＋Testing Library（jsdom）＋user-event＋vitest-axe で書きます。アクセシビリティの検査は画面ごとに、その画面が描く状態（Modal を開いた状態・誤りの表示など）で行います。
 - テストの説明文は英語、テストデータのメールアドレスは予約のドメイン（`example.com` など）だけにします。
 - 時刻に依る処理は注入できる時計で書き、テストで `sleep`・実時刻に頼りません。
 
