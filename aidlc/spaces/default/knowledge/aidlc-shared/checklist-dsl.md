@@ -25,3 +25,7 @@
 
 <!-- 元: project.md の ## Corrections -->
 - U5 の NFR 設計で、大きさの判定の順序（文字列にする前に判定）だけが求められていたのに、送り方（バイト列のまま送る）まで変えてしまい、承認済みの機能設計（テキストとして読んで送る）と食い違った。NFR 設計で承認済みの設計と違う作りにするときは、差の一覧に載せ、依頼者に確かめてから書く。 (learned 2026-09-23) <!-- cid:260923-dsl-schema-loader:nfr-design:57189423d73219a9a42678de200df1e2b60fdfaab2af61e8b30b01c09ff1253b -->
+
+<!-- 2026-12-17 の決まりの見直しで、project.md から文を変えずに移した -->
+<!-- 元: project.md の ## Tech Stack -->
+- 深さと別名の上限を LoaderOptions と LimitingParser の両方に同じ値で渡す形にした。試しの T1' で LoaderOptions の方が小さいと部品の例外（位置なし）が先に出て SYNTAX に写るため。値を2か所に渡す手間の代わりに、区分と位置を必ず保てる。 (learned 2026-10-06) <!-- cid:261004-role-menu:nfr-design:0abb2baa97c3474516c45beb3aba6c0e0d584e971be80c3cf81371297320ac26 -->

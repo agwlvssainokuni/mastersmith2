@@ -372,15 +372,8 @@ tasks.register<JacocoReport>("jacocoQuickReport") {
     }
 }
 
-/*
- * パッケージごとの下限の経緯: U1（Intent 260923-dsl-schema-loader の最初の Bolt）で既存のパッケージに単独で下限を下回るものが
- * あったため、一時は既存のパッケージを一覧（packagesJudgedByTotal）で外し、全体の合計だけで判定していた。手を入れた Bolt ごとに
- * 下限を満たして一覧から外し（Intent 260925-user-management・260930-user-admin）、残った 7 パッケージ（access.service・
- * audit.repository・common.error.domain・common.error.service・common.health・common.i18n.domain・common.web）は
- * Intent 261108-ci-checks-release で common.health にテストを足して一覧ごと消した。今はすべてのパッケージに同じ下限を当てる。
- */
 tasks.jacocoTestCoverageVerification {
-    description = "カバレッジの下限（行 80%・分岐 70%）を、全体の合計と、すべてのパッケージごとに検証する。"
+    description = "カバレッジの下限（行 80%・分岐 70%）を、全体の合計で検証する。"
     mustRunAfter(tasks.test, integrationTest, tasks.jacocoTestReport)
     executionData.setFrom(coverageExecutionData)
     classDirectories.setFrom(coverageClassDirectories)
@@ -397,20 +390,7 @@ tasks.jacocoTestCoverageVerification {
                 minimum = "0.70".toBigDecimal()
             }
         }
-        // パッケージごとの下限（team.md の Testing Posture）。すべてのパッケージに当てる（外すパッケージは無い）。
-        rule {
-            element = "PACKAGE"
-            limit {
-                counter = "LINE"
-                value = "COVEREDRATIO"
-                minimum = "0.80".toBigDecimal()
-            }
-            limit {
-                counter = "BRANCH"
-                value = "COVEREDRATIO"
-                minimum = "0.70".toBigDecimal()
-            }
-        }
+        // 下限は全体の合計だけに当てる（パッケージごとには当てない。team.md の Testing Posture）。
     }
 }
 

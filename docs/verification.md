@@ -19,7 +19,7 @@
 | 4 | ビルド（`verifyBuild`） | Java のコンパイル、`tsc --noEmit`、Vite のビルドと、`dist` の素材（アイコン・favicon）が `frontend/public/` と同じで `index.html` の favicon の指定が正しいことの確認（`npm run dist:check`） |
 | 5 | 単体テスト（`verifyUnitTest`） | JUnit（`*Test`）、Vitest（カバレッジを測る1回だけを流し、画面のカバレッジの下限もここで判定する） |
 | 6 | 結合テスト（`verifyIntegrationTest`） | Spring と組み込みの H2 を起動するテスト、対象DB（MySQL・MariaDB・PostgreSQL）のコンテナを使うテスト、JVM の中で起動するテスト用の SMTP の受け手（SubEtha SMTP）でメールを実際に受けるテスト（`*IT`） |
-| 7 | カバレッジの下限（`verifyCoverage`） | JaCoCo。行 80%・分岐 70% を下回ったら失敗（画面の `@vitest/coverage-v8` の下限は 5 の段で判定する）。バックエンドは全体の合計に加えて、すべてのパッケージごとにも同じ下限を当てる（外すパッケージは無い。前の一覧 `packagesJudgedByTotal` は Intent 261108-ci-checks-release で消した） |
+| 7 | カバレッジの下限（`verifyCoverage`） | JaCoCo。行 80%・分岐 70% を下回ったら失敗（画面の `@vitest/coverage-v8` の下限は 5 の段で判定する）。バックエンドも画面と同じく、下限は全体の合計にだけ当てる（パッケージごとには当てない） |
 | 8 | 安全の検査（`verifySecurity`） | SpotBugs＋FindSecBugs（重大度 High と、SQL インジェクション系（パターン名が `SQL_` で始まる）・予測できる乱数（`PREDICTABLE_RANDOM`）・メールのヘッダーへの差し込み（`SMTP_HEADER_INJECTION`）の指摘は priority によらず失敗。誤検知は `backend/config/spotbugs-exclude.xml` に理由を書いて外す）、OSV-Scanner（下の判定）、Gitleaks（リポジトリの履歴全体） |
 | 9 | 成果物と量の確認（`verifyArtifact`） | 画面を同梱した実行可能 WAR（`backend/build/libs/mastersmith.war`）、WAR の中の DSL の JSON Schema と正本の一致、WAR の中の素材（アイコン・favicon）と `frontend/public/` の一致（`verifyFaviconInWar`）、初回の読み込みの JavaScript の量（500KB を超えたら警告だけ） |
 
@@ -73,7 +73,7 @@
 - `-PitTests=<形>` は、テストのクラス名の形（Gradle のテストの絞り込みと同じワイルドカード）です。カンマで区切って複数を指定できます（例: `-PitTests=AuditTraceIdIT,*LoginIT`）。対象は結合テスト（`*IT` のクラス）だけです。
 - 当たる結合テストが1つも無いとき（打ち間違いなど）は失敗します。空・空白・カンマだけの値も、理由を示して失敗します。
 - `verify` には付けられません（付けると理由を示して失敗します。`verify` は結合テストを全件流す入口のため）。結合テストだけを流すときは `./gradlew :backend:integrationTest -PitTests=<形>` も使えます。
-- 対象DB のコンテナを使うテストを流すときは、`verify` と同じくコンテナの実行環境（colima）を動かし、`DOCKER_HOST`・`TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` をシェルに渡します（`docs/target-db.md`）。`-PitTests` を付けたときは、コンテナの実行環境が無いと、対象DB のテストを飛ばさずに失敗します（CI と同じ扱い。Gradle が結合テストの JVM にシステムプロパティ `mastersmith.requireContainerRuntime=true` を渡し、`ContainerRuntimeCheck` が失敗にする）。`verifyQuick` はバックエンドのカバレッジの下限を判定しないため、飛ばしを失敗で知らせるためです。失敗したら、colima を起動して流し直してから統合します。`-PitTests` を付けない全件の `verify` の手元の扱い（警告を出して飛ばし、パッケージごとのカバレッジの下限で失敗する）は変わりません。
+- 対象DB のコンテナを使うテストを流すときは、`verify` と同じくコンテナの実行環境（colima）を動かし、`DOCKER_HOST`・`TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` をシェルに渡します（`docs/target-db.md`）。`-PitTests` を付けたときは、コンテナの実行環境が無いと、対象DB のテストを飛ばさずに失敗します（CI と同じ扱い。Gradle が結合テストの JVM にシステムプロパティ `mastersmith.requireContainerRuntime=true` を渡し、`ContainerRuntimeCheck` が失敗にする）。`verifyQuick` はバックエンドのカバレッジの下限を判定しないため、飛ばしを失敗で知らせるためです。失敗したら、colima を起動して流し直してから統合します。`-PitTests` を付けない全件の `verify` の手元の扱い（警告を出して飛ばす）は変わりません。飛ばした状態では統合しません。
 
 #### 結合テストを並べる（`-PitForks`）
 
@@ -181,7 +181,7 @@ node scripts/program-size.mjs --base <commit> > build/program-size.md   # 大分
 | カバレッジ（バックエンド） | `backend/build/reports/jacoco/test/jacocoTestReport.xml`（全体と、畳んだパッケージごとの表）。下限は `backend/build.gradle.kts` から読みます |
 | カバレッジ（画面） | `frontend/coverage/coverage-summary.json`（全体と、畳んだ領域ごとの表。領域はファイルごとの値の和） |
 
-- 割合は小数 2 桁で切り捨てます（`coverage-summary.json` と同じ）。パッケージごとの表の「下限との差」はポイントで、印は「満たす」「下限まで 5 ポイント未満」「下限を下回る」のどれかです。パッケージごとの下限はすべてのパッケージに当たるため、「下限を下回る」のパッケージがあれば `verify` は失敗します。
+- 割合は小数 2 桁で切り捨てます（`coverage-summary.json` と同じ）。パッケージごとの表は、全体の下限を目安として比べた「目安との差」（ポイント）で、印は「目安を満たす」「目安まで 5 ポイント未満」「目安を下回る」のどれかです。下限は全体の合計にだけ当たるため、「目安を下回る」のパッケージがあっても `verify` は失敗しません。
 - **「—」**: 値が出せないことを表します。規模の差の列では、比べる元が無いとき（手動の実行・タグのプッシュ・ブランチの最初のプッシュ（0 が並ぶ値）・履歴に無いコミット）で、理由が「前の回との差は出せない: …」の1行に出ます。比べる元は、`develop` へのプッシュのときだけ、プッシュの前の先頭（`github.event.before`）です。分岐の無いパッケージの分岐も「—」です。
 - **「報告なし（./gradlew verify が途中で落ちた見込み）」**: その欄の報告のファイルが無いことを表します。`./gradlew verify` がテストやカバレッジの報告を作る前に落ちた回に出ます。あわせて、その手順に警告（`::warning::`）が出ます。cloc が入らなかったときは、規模の欄に「作れなかった（cloc が見つからない…）」と出ます。
 - 要約を書く手順は `./gradlew verify` が落ちた回にも流し（`if: always()`）、どの欄が作れなくても CI を失敗にしません（`continue-on-error: true`、台本の終了コードも 0）。CI の合否は今までどおり `./gradlew verify` で決まります。

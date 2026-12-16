@@ -31,8 +31,8 @@
 //   ファイルの絶対パスなど）は載せない。
 // - JaCoCo の XML は正規表現で読む（XML の部品を使わないため、DOCTYPE が指す外部の DTD・実体を読まない）。
 // - 割合は coverage-summary.json と同じく、小数 2 桁で切り捨てる（下限の近くで切り上げて「満たす」に見せないため）。
-// - バックエンドの下限（行・分岐）は backend/build.gradle.kts から読む。パッケージごとの下限はすべてのパッケージに当たる
-//   （外すパッケージの一覧 packagesJudgedByTotal は Intent 261108-ci-checks-release で消した）。
+// - バックエンドの下限（行・分岐）は backend/build.gradle.kts から読む。下限は全体の合計だけに当たる。パッケージごとの表は、
+//   全体の下限を目安として比べるだけで、判定ではない（build.gradle.kts にパッケージごとの規則があるときは、それを使って判定として出す）。
 import { appendFileSync, existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -187,12 +187,13 @@ export function parseGradleFloors(text) {
     return out
   }
   const total = limits(split < 0 ? block : block.slice(0, split))
-  const pkg = split < 0 ? {} : limits(block.slice(split))
   if (total.LINE === undefined || total.BRANCH === undefined)
     throw new Error('全体の下限（LINE・BRANCH）が読めない')
+  if (split < 0) return { total, pkg: total, pkgJudged: false }
+  const pkg = limits(block.slice(split))
   if (pkg.LINE === undefined || pkg.BRANCH === undefined)
     throw new Error('パッケージごとの下限（LINE・BRANCH）が読めない')
-  return { total, pkg }
+  return { total, pkg, pkgJudged: true }
 }
 
 function shortPackage(name) {
@@ -237,7 +238,8 @@ function renderBackendCoverage(backendDir) {
     '',
   )
 
-  // パッケージごと（名前の順）。パッケージごとの下限はすべてのパッケージに当たる。
+  // パッケージごと（名前の順）。パッケージごとの規則が無いときは、全体の下限を目安として比べるだけ（判定ではない）。
+  const judged = floors?.pkgJudged ?? false
   const rows = []
   let below = 0
   let near = 0
@@ -254,30 +256,38 @@ function renderBackendCoverage(backendDir) {
       ].filter((g) => g !== null)
       const min = gaps.length ? Math.min(...gaps) : null
       if (min !== null && min < 0) {
-        mark = '下限を下回る'
+        mark = judged ? '下限を下回る' : '目安を下回る'
         below += 1
       } else if (min !== null && min < 5) {
-        mark = '下限まで 5 ポイント未満'
+        mark = judged ? '下限まで 5 ポイント未満' : '目安まで 5 ポイント未満'
         near += 1
       } else {
-        mark = '満たす'
+        mark = judged ? '満たす' : '目安を満たす'
       }
     }
     rows.push(
       `| ${shortPackage(p.name)} | ${pctText(lp)} | ${gapText(lp, floors?.pkg.LINE ?? null)} | ${pctText(bp)} | ${gapText(bp, floors?.pkg.BRANCH ?? null)} | ${mark} |`,
     )
   }
-  if (floors) {
+  if (floors && judged) {
     out.push(
       `- パッケージ ${int(report.packages.length)} 個。` +
         `パッケージごとの下限（行 ${fixed(floors.pkg.LINE, 0)}%・分岐 ${fixed(floors.pkg.BRANCH, 0)}%）を下回るもの ${below} 個、下限まで 5 ポイント未満のもの ${near} 個。`,
+      '',
+    )
+  } else if (floors) {
+    out.push(
+      `- パッケージ ${int(report.packages.length)} 個。下限は全体の合計だけに当たり、パッケージごとには判定しない。` +
+        `目安として全体の下限（行 ${fixed(floors.pkg.LINE, 0)}%・分岐 ${fixed(floors.pkg.BRANCH, 0)}%）を下回るもの ${below} 個、目安まで 5 ポイント未満のもの ${near} 個。`,
       '',
     )
   }
   out.push(
     '<details><summary>パッケージごとの行・分岐（cherry.mastersmith. を省く）</summary>',
     '',
-    '| パッケージ | 行 | 行の下限との差 | 分岐 | 分岐の下限との差 | 印 |',
+    judged
+      ? '| パッケージ | 行 | 行の下限との差 | 分岐 | 分岐の下限との差 | 印 |'
+      : '| パッケージ | 行 | 行の目安との差 | 分岐 | 分岐の目安との差 | 印 |',
     '|---|---:|---:|---:|---:|---|',
     ...rows,
     '',

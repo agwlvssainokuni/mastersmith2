@@ -96,3 +96,28 @@
 
 <!-- 元: project.md の ## Corrections -->
 - 95 パーセンタイルの式を書く前に、その指標に +Inf 以外のバケット（le）があるかを確かめる。式が NaN を返すときは、要求が無いためと決めつけず、要求を送ってから式を流し直す（user-management の Observability Setup で、http.server.requests と mastersmith.mail.send にバケットが無く、ログインなどの p95 の警報3件が前から鳴らない状態だったと分かった。前の Intent は NaN を要求が無いためと誤って記録していた）。 (learned 2026-09-28) <!-- cid:260925-user-management:observability-setup:4962fa019abf98a8a9434901947eb969b172ef85029c5b9eb698a9a8746259fe -->
+
+<!-- 2026-12-17 の決まりの見直しで、project.md から文を変えずに移した -->
+<!-- 元: project.md の ## Deployment -->
+- CI の仕組みが既に実装されている段（ci-pipeline など）では、その段の文書を新しい設計ではなく、既にあるものの記録として書く（きっかけ・段の並び・関門の基準・成果物・固定している版）。 (learned 2026-09-23) <!-- cid:260922-auth-audit-base:ci-pipeline:389857be7b2081cfcb663fe5dd9db837e751334bfd6626a3f7df4b5df637d023 -->
+- CI が必要な検査を実行しているかの確認は、Build and Test が記録した検査の一覧（コマンド）と、CI の段との対応づけで判断する。意図して CI の外に置く検査（E2E など）は、その旨と代わりの実行の場を明記する。 (learned 2026-09-23) <!-- cid:260922-auth-audit-base:ci-pipeline:5db3d4deb009c3eebf80febf187717a0b22554d957e7ac8e86ec6cf6c71727a4 -->
+- 配備先が決まっていない間の配備の段（deployment-pipeline など）は、既にある Dockerfile・compose.yaml・README の手順を正として記録と整理を行い、決まっていない点だけを質問する。 (learned 2026-09-23) <!-- cid:260922-auth-audit-base:deployment-pipeline:b1a86e0f41aa6e3459a2de7b1a258188647faeed5d2b769ede422dbd9702e886 -->
+- 配備の前の「未コミットの変更が無い」確認は、アプリのソースを対象とし、監査ログとこの段の記録のディレクトリ（ワークフローの記録）は外して判断した。 (learned 2026-09-23) <!-- cid:260923-audit-pool-exhaustion:deployment-execution:3d67f0638e47408d3b6b0958e7ff3bc42f3084cbe4562be73c13e52a103f5a8e -->
+- Build and Test で、配備するものと同じソースのイメージを配備と同じ上限で負荷の試験済みのときは、依頼者の判断（Q1: A）で配備の前の k6 を省き、配備の後の healthy とスモークテストで確かめる。 (learned 2026-09-23) <!-- cid:260923-colima-spec-up:deployment-pipeline:7d388e8869c0f1041f0b6003ba34d70530499d4da273d77b23819e54cf862e1c -->
+- Dependabot の gradle の実行の failure は、composite build のサブモジュールの中の依存を更新できないことが原因だった。サブモジュールを Gradle の composite build で組むときは、dependabot.yml の gradle の設定に exclude-paths（vendor/**）を置く。 (learned 2026-09-28) <!-- cid:260925-user-management:ci-pipeline:a81bd5114a167f19a8fe787b4e3f9db0ff11a7b9388be4a58e649c196cc68179 -->
+- CI の時間は run の始めから終わりではなく、検査の job の始めから終わりで測った。a031ba1 の run は前の run の終わりまで約 31 分待ち、run の全体では 59 分だったが、検査の job は 28分37秒で 42 分の線の内だった。 (learned 2026-10-20) <!-- cid:261016-business-data-views:build-and-test:61c8c95d0bef093d17ae4b3d25a4d54b365e106c1b90b5937bacd770b29e3bc3 -->
+- CI Pipeline・Infrastructure Design の段が無い Intent の配備の段は、前の Intent の配備の手順（cd-config・deployment-strategy・rollback-runbook）を正として、今回の差だけを書く。スキーマと .env の変更が無いときは、戻しはイメージだけとし、バックアップと戻しの練習は行わない。 (merged 2026-11-04)
+- スモークテストの手順を書く前に、(1) 確かめる項目が画面で変えられるものか設定で変えるものかをソースと README で確かめ、(2) 「切り替える」「選ぶ」などの操作が成り立つ前提（候補が2つ以上ある、自動で選ばれない）を手順と監査の期待の件数に入れ、(3) 監査に残るか（AuditEventType）をソースで確かめる。依頼者が画面を触ったときは、監査に残る操作（管理の操作・ログインの失敗・保存を押した回数など）をその場で聞いて期待の件数を合わせ、「済んだ」の答えの後も配備の後の複写で行の数と監査を数えてから判定する。 (merged 2026-11-04)
+- CI の結果を記録するとき（Build and Test、main への取り込みの前）は、最後の結論だけでなく試行ごとの結果（`gh run view --json attempt,jobs`）を確かめ、再実行で通ったものは1回目の失敗とそのテストも書く。前の取り込みの後のすべてのコミットが対象で、記録だけのコミットの CI も含める（ソースを変えなくても、新しく公表された脆弱性で落ちる）。 (merged 2026-11-04)
+- Dockerfile は手元の WAR を写すだけで、イメージを作り直しても WAR は作り直さない。配備の手順を書く前にこのことを確かめ、配備の前に WAR の SHA-256 と中身（直しの値など）を確かめる。 (merged 2026-11-04)
+- 配備では、内部DB の複写は配備の前の1回（バックアップ）を基本とする。配備の後の複写と、その複写での件数の数え（監査の種類ごとの件数など）は、内部DB の移行があるとき、またはスモークテストで監査に残る操作を行ったときだけ行う。戻しの練習は、移行があるときだけ行う（2026-11-07 依頼者の決定で緩めた）。
+- 配備に響かない Intent（テスト・検査の道具・文書・記録だけを変え、WAR とイメージの中身が変わらない Intent）は、範囲を決めるときに配備の段（Deployment Pipeline・Deployment Execution）を飛ばしてよい。そのときは、配備の段で確かめる予定だったこと（戻しの練習・ブラウザの確かめ・スモークテストの項目など）を、その Intent の最後の段の成果物に「次の配備へ引き継ぐこと」として一覧にする。次に配備する Intent の Deployment Pipeline は、配備されていない前の Intent の一覧をすべて読んで手順に入れる（2026-11-07 依頼者の決定。Intent 261102 の配備の段の確かめが別の Intent の配備で初めて見つかったことを受けた）。
+- スモークテストでは、AI が未認証の要求・アプリのログ・内部DB と対象DB の件数で確かめられる項目を先に行い、依頼者には画面の見た目の確かめと、パスワードが要る操作（ログインなど）だけを頼む（2026-11-07 依頼者の決定で緩めた）。パスワードを AI が扱わない決まりは変えない。
+
+<!-- 元: project.md の ## Corrections -->
+- 警報やダッシュボードの式は、書く前に実際に起動して指標・ラベル・ログの項目の名前を確かめ、書いた後にすべての式を実行して正しいことを確かめる。 (learned 2026-09-23) <!-- cid:260922-auth-audit-base:observability-setup:29742d589973c4f5111245570e090fe1480ffcf5fdd38bc811adbe404efec989 -->
+- 設定のずれを確かめるときは、compose の既定値と各 PC の .env の値を分けて見る（メモリの上限は compose の既定が 1g で、2g はこの PC の .env の値だった）。承認済みの記録と食い違ったときは、記録を書き換えず、ずれの記録に根拠とともに明記して依頼者に諮る。 (learned 2026-09-24) <!-- cid:260923-dsl-schema-loader:feedback-optimization:f7aed2210bbb992c5bb115494a313c935d143971bc23f6d98823b1d3881904e4 -->
+- 警報・手順書・ログの問い合わせ・スモークテストの記録に「既存の警報で拾う」「監査に残る／残らない」と書く前に、その失敗の状態コード・ログのレベル・監査の種類（AuditEventType）をソースか実際の要求で確かめる。 (merged 2026-11-04)
+
+<!-- 元: team.md の ## Deployment -->
+- コンテナ（Mailpit・otel-lgtm など）を入れ替えた後は、毎回 `docker inspect` でコンテナのイメージの版とダイジェスト（`RepoDigests`）が `compose.yaml` の記述と一致することを確かめ、食い違うときは `--force-recreate --no-deps` で作り直す。止まっているコンテナは作り直されず、古い版が残ることがあるため。
