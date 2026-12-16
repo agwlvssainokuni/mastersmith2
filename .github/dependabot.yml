@@ -105,6 +105,8 @@ updates:
   # 対象DB・内部DB 用・TargetDbImages。大きな版）・mariadb 13.1.2・axllent/mailpit v1.35.1・otel/opentelemetry-collector 0.167.0・
   # grafana/otel-lgtm 0.43.0・grafana/k6 2.4.0 に上げ、版の変わらない mysql 26.10.0 は、同じタグの組み直しの新しい index の
   # ダイジェストに揃えた。
+  # 2026-12-16 の依存の更新（同じく Intent を作らずに行った）では、どのイメージも版は最新のままで、eclipse-temurin 25.0.5.1_2
+  # （jre・jdk）と postgres 19.0 だけを、同じタグの組み直し（2026-12-16）の新しい index のダイジェストに揃えた。
   - package-ecosystem: docker
     directory: /
     schedule:
