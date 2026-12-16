@@ -18,6 +18,7 @@ package cherry.mastersmith.internaldb.postgres;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.MastersmithApplication;
+import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.internaldb.testsupport.InternalDbPostgresDatabase;
@@ -43,6 +44,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /**
  * 内部DB を実際の PostgreSQL（コンテナ）で動かす経路の移行・起動の結合テスト（FR2.1・FR2.3・FR2.5・FR3.2・FR3.3・FR3.6・NFR4.11・
  * BR2.11）。専用の空のデータベースに、本番と同じ設定でアプリを起動する。
+ *
+ * <p>空の PostgreSQL での起動からヘルスチェックが UP になるまでの時間の基準も、ここで測って出す（NFR1.2・DD-6。合否には使わない）。
+ * 2巡目 段1で、同じ場面（空のデータベースに本番と同じ設定で起動する）でアプリを別に起動していた {@code InternalDbPostgresBaselineIT} を
+ * ここへ移した（{@link #startsHealthyAndLogsTheMigrationOnce()}）。
  */
 @InternalDbPostgresIT
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -54,11 +59,41 @@ class InternalDbPostgresMigrationIT {
 
     private JdbcTemplate jdbc;
 
+    /** 起動の直後のヘルスチェックの状態コード。 */
+    private int healthStatus;
+
+    /** 起動で出た移行の終わりの INFO（ほかのテストが別のデータベースで起動する分を含めないよう、起動の直後に取り出す）。 */
+    private List<Map<String, Object>> migrationFinished;
+
     @BeforeAll
-    void startApplication() {
+    void startApplication(CapturedOutput output) {
         database = InternalDbPostgresDatabase.create();
+        long start = System.nanoTime();
         context = new SpringApplicationBuilder(MastersmithApplication.class).run(database.applicationArgs());
+        healthStatus = new HttpTestClient(
+                        Integer.parseInt(context.getEnvironment().getProperty("local.server.port")))
+                .get("/actuator/health")
+                .statusCode();
+        System.out.println("INTERNAL_DB_PG_BASELINE startupToHealthMs=" + (System.nanoTime() - start) / 1_000_000L);
+        migrationFinished = JsonLogRecords.parse(output.getOut()).stream()
+                .filter(record -> "Internal DB migration finished".equals(record.get("message")))
+                .toList();
         jdbc = new JdbcTemplate(context.getBean(DataSource.class));
+    }
+
+    /**
+     * 空のデータベースでの起動の後、ヘルスチェックが UP（200）で、移行の終わりの INFO が1件（14 件の移行と移行の時間）出る。移行の時間は
+     * 基準として出す（もとの {@code InternalDbPostgresBaselineIT}）。
+     */
+    @Test
+    @DisplayName("the start on an empty PostgreSQL reaches a UP health check and logs the finished migration once")
+    void startsHealthyAndLogsTheMigrationOnce() {
+        assertThat(healthStatus).isEqualTo(200);
+        List<Map<String, Object>> finished = migrationFinished;
+        assertThat(finished).hasSize(1);
+        assertThat(finished.get(0)).containsEntry("migrationCount", 14).containsKey("migrationMillis");
+        System.out.println(
+                "INTERNAL_DB_PG_BASELINE migrationMillis=" + finished.get(0).get("migrationMillis"));
     }
 
     @AfterAll

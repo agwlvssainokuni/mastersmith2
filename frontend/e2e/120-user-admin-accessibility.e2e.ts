@@ -393,21 +393,6 @@ test.describe('120 user admin accessibility and screen time on the built WAR', (
         await expect(page.getByTestId('useradmin-failure-alert')).toBeHidden()
       })
 
-      await diagnostics.step('check the success toast', async () => {
-        route.setMock('POST', SUSPEND_PATH, { status: 204 })
-        await chooseRowAction(page, TARGET_ROW_ID, '利用を止める')
-        const dialog = page.getByRole('alertdialog', { name: '利用を止めますか？' })
-        await dialog.getByTestId('useradmin-confirm-submit').click()
-        const toast = page.getByTestId('toast-container').getByText('さんの利用を止めました')
-        await expect(toast).toBeVisible()
-        await expect(dialog).toBeHidden()
-        await expectFocusReturnedToRow(page, TARGET_ROW_ID)
-        await inspect(page, combo, '08-success-toast')
-        route.setMock('POST', SUSPEND_PATH, undefined)
-        await expect(toast).toHaveCount(0, { timeout: 10_000 })
-        await expectInspectionList(page)
-      })
-
       await diagnostics.step('check the edit dialog', async () => {
         await chooseRowAction(page, TARGET_ROW_ID, '氏名・言語を直す')
         const dialog = page.getByTestId('useradmin-edit-dialog')
@@ -458,6 +443,24 @@ test.describe('120 user admin accessibility and screen time on the built WAR', (
         await expect(page.getByTestId('useradmin-empty-search')).toBeVisible()
         await page.getByTestId('useradmin-search-clear').click()
         await expectInspectionList(page)
+      })
+
+      // 成功の Toast（make-you-chic-ui の既定で 4 秒後に消え、閉じるボタンは無い）は、次の段の page.reload() で消える。
+      // そのため、この段を読み込み直す段の直前に置き、Toast が消えるまで待たない（2巡目 段1。検査の状態と回数は変えない）。
+      await diagnostics.step('check the success toast', async () => {
+        route.setMock('POST', SUSPEND_PATH, { status: 204 })
+        await chooseRowAction(page, TARGET_ROW_ID, '利用を止める')
+        const dialog = page.getByRole('alertdialog', { name: '利用を止めますか？' })
+        await dialog.getByTestId('useradmin-confirm-submit').click()
+        const toast = page.getByTestId('toast-container').getByText('さんの利用を止めました')
+        await expect(toast).toBeVisible()
+        await expect(dialog).toBeHidden()
+        await expectFocusReturnedToRow(page, TARGET_ROW_ID)
+        await inspect(page, combo, '08-success-toast')
+        route.setMock('POST', SUSPEND_PATH, undefined)
+        await expectInspectionList(page)
+        // 成功の後の一覧の読み直しが終わってから、次の段で読み込み直す（Toast を待っていた間に済んでいたことを、ここで待つ）。
+        await expect(page.getByTestId('useradmin-table')).not.toHaveAttribute('aria-busy', 'true')
       })
 
       await diagnostics.step(

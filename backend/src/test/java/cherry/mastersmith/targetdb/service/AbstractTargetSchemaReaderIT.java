@@ -34,6 +34,7 @@ import cherry.mastersmith.targetdb.domain.TargetTable;
 import cherry.mastersmith.targetdb.domain.UnavailableReason;
 import cherry.mastersmith.targetdb.testsupport.ContainerRuntimeCheck;
 import cherry.mastersmith.targetdb.testsupport.SilentServer;
+import cherry.mastersmith.targetdb.testsupport.StallingRelay;
 import cherry.mastersmith.targetdb.testsupport.TargetDbAppLog;
 import cherry.mastersmith.targetdb.testsupport.TargetDbTestDatabase;
 import cherry.mastersmith.user.service.UserAccountService;
@@ -71,10 +72,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * 確かめは PostgreSQL だけで流す）。
  *
  * <p>アプリを起動し（内部DB は組み込みの H2）、読み取りの権限だけのアカウントでコンテナの対象DB を読む。誤ったパスワード・
- * 応答しない先はアプリを別に起動して確かめ、止めた DB は最後にコンテナを止めて確かめる。
+ * 応答しない先はアプリを別に起動して確かめ、止めた DB は最後に確かめる。
  *
- * <p>コンテナを止めるため、ほかのクラスと共有するコンテナではなく、このクラスだけのコンテナ（{@link TargetDbTestDatabase#dedicated}）を
- * 使う。
+ * <p>コンテナはほかのクラスと共有するもの（{@link TargetDbTestDatabase#of}）を使う。アプリは中継（{@link StallingRelay}。合図を置かず
+ * ただ流す）を通してコンテナへつなぎ、止めた DB は中継を閉じて作る（アプリからは、つないでいた DB が止まって接続が切れ、つなぎ直しも
+ * 拒まれるように見える）。2巡目 段1で、このクラスだけのコンテナを止める形から、この形にした（コンテナの起動を省くため）。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -85,8 +87,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @ExtendWith({OutputCaptureExtension.class, ContainerRuntimeCheck.class})
 abstract class AbstractTargetSchemaReaderIT {
 
-    /** 最後のテストでコンテナを止めるため、このクラスだけのコンテナにする。 */
-    private final TargetDbTestDatabase database = TargetDbTestDatabase.dedicated(product());
+    /** ほかのクラスと共有するコンテナ。 */
+    private final TargetDbTestDatabase database = TargetDbTestDatabase.of(product());
 
     private final String schema = TargetDbTestDatabase.uniqueName("Sales_");
 
@@ -99,9 +101,10 @@ abstract class AbstractTargetSchemaReaderIT {
     /** 内部DB（H2）のファイルを置く一時ディレクトリ（クラスの始めに受け取る）。 */
     private Path tempDir;
 
-    private ConfigurableApplicationContext app;
+    /** アプリからコンテナへの中継（最後のテストで閉じて、止めた DB にする）。 */
+    private StallingRelay relay;
 
-    private boolean stopped;
+    private ConfigurableApplicationContext app;
 
     /**
      * 確かめる DB の種類を返す。
@@ -118,7 +121,8 @@ abstract class AbstractTargetSchemaReaderIT {
         database.createSchema(schema);
         database.createStandardFixture(schema, otherSchema);
         database.createReadOnlyAccount(reader, readerPassword, schema);
-        app = startApp(tempDir.resolve("main"), database.host(), database.port(), reader, readerPassword);
+        relay = StallingRelay.start(database.host(), database.port());
+        app = startApp(tempDir.resolve("main"), "127.0.0.1", relay.port(), reader, readerPassword);
     }
 
     @AfterAll
@@ -127,13 +131,13 @@ abstract class AbstractTargetSchemaReaderIT {
             if (app != null) {
                 app.close();
             }
-            if (!stopped) {
-                database.dropAccount(reader);
-                database.dropSchema(schema);
-                database.dropSchema(otherSchema);
+            if (relay != null) {
+                relay.close();
             }
         } finally {
-            database.stop();
+            database.dropAccount(reader);
+            database.dropSchema(schema);
+            database.dropSchema(otherSchema);
         }
     }
 
@@ -306,9 +310,9 @@ abstract class AbstractTargetSchemaReaderIT {
     @Order(6)
     @DisplayName("after the database stops the same application gives CONNECTION_FAILED")
     void stoppedDatabase(CapturedOutput output) {
-        int port = database.port();
-        stopped = true;
-        database.stop();
+        int port = relay.port();
+        // アプリが向く先（中継）を閉じて、つないでいた接続を切り、つなぎ直しも拒む（止めた DB に見立てる）。
+        relay.close();
 
         TargetSchemaResult result = reader(app).readSchema(ReadPurpose.GENERATE);
 

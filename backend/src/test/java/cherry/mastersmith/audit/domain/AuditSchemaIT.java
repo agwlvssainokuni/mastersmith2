@@ -18,6 +18,8 @@ package cherry.mastersmith.audit.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import cherry.mastersmith.audit.repository.AuditEventRepository;
+import cherry.mastersmith.auth.testsupport.SqlStatementCounter;
 import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
@@ -36,8 +38,15 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * 監査イベントの表（V4）の結合テスト（組み込みの H2）。Intent 261004-role-menu の U3 で、V10 で足したロール・グループの対象と detail の
  * 3列（NULL 可・既定値なし）と、前の版の列だけの追記を足した（基盤の設計の読み直しの R-02）。
+ *
+ * <p>2巡目 段1で、監査イベントの保存の部品（{@link AuditEventRepository}。BR4.1、NFR1.3、NFR3.2）の追記の SQL の確かめ2つを、もとの
+ * {@code AuditEventRepositoryIT} からここへ移した（文脈を1つ減らすため。発行した SQL を数える {@link SqlStatementCounter} を足した）。
+ * もとのクラスの ID・発生の日時の順での読み取りの確かめ2つは、本体が使わない読み取りのメソッド（{@code findById}・
+ * {@code findAllByOrderByOccurredAtAsc}）の確かめだったため消した（保存して読み直すことは {@link #savedAndReadBack()} が確かめる）。
  */
-@InternalDbSpringBootTest
+@InternalDbSpringBootTest(
+        properties = "spring.jpa.properties.hibernate.session_factory.statement_inspector="
+                + "cherry.mastersmith.auth.testsupport.SqlStatementCounter")
 class AuditSchemaIT {
 
     /** サロゲートペアで表される文字（絵文字）。 */
@@ -51,6 +60,9 @@ class AuditSchemaIT {
 
     @Autowired
     EntityManager entityManager;
+
+    @Autowired
+    AuditEventRepository repository;
 
     private AuditEvent persist(AuditEvent event) {
         return tx.execute(status -> {
@@ -352,5 +364,47 @@ class AuditSchemaIT {
         assertThat(found.getEnteredEmail()).isEqualTo(email);
         assertThat(found.getUserAgent()).isEqualTo(userAgent);
         assertThat(found.getRequestPath()).isEqualTo(requestPath);
+    }
+
+    private AuditEvent appendedEvent(Instant occurredAt, AuditEventType eventType) {
+        return new AuditEvent(
+                occurredAt,
+                eventType,
+                eventType == AuditEventType.LOGIN_FAILED ? AuditResult.FAILURE : AuditResult.SUCCESS,
+                "user@example.com",
+                eventType == AuditEventType.LOGIN_FAILED ? AuditFailureReason.PASSWORD_MISMATCH : null,
+                "192.0.2.10",
+                "Mozilla/5.0",
+                null,
+                "trace-0001");
+    }
+
+    private AuditEvent append(AuditEvent auditEvent) {
+        return tx.execute(status -> repository.save(auditEvent));
+    }
+
+    @Test
+    @DisplayName("appending one audit event issues exactly one insert and reads no other table")
+    void appendIssuesOneInsertOnly() {
+        SqlStatementCounter.start();
+        append(appendedEvent(Instant.parse("2026-09-22T07:00:00Z"), AuditEventType.LOGIN_FAILED));
+        Map<String, List<String>> byThread = SqlStatementCounter.stop();
+
+        assertThat(byThread).hasSize(1);
+        assertThat(byThread.values().iterator().next()).containsExactly("insert audit_events");
+    }
+
+    @Test
+    @DisplayName("saving the same audit event again never issues an update")
+    void savedRowIsNeverUpdated() {
+        AuditEvent saved = append(appendedEvent(Instant.parse("2026-09-22T08:00:00Z"), AuditEventType.LOGGED_OUT));
+
+        SqlStatementCounter.start();
+        tx.execute(status -> repository.save(saved));
+        Map<String, List<String>> byThread = SqlStatementCounter.stop();
+
+        assertThat(byThread.values().stream().flatMap(List::stream))
+                .as("追記だけの表であり、更新の SQL は出ない")
+                .noneMatch(kind -> kind.startsWith("update"));
     }
 }

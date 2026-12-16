@@ -74,69 +74,44 @@ class DatabasePersistenceIT {
         assertThat(environment.getProperty("spring.h2.console.enabled")).isEqualTo("false");
     }
 
+    /**
+     * 再起動の後もデータが残る。2巡目 段1で、起動の確かめ3つ（もとの {@code #flywayAppliesBaseline}・
+     * {@code #startsWithHibernateValidation}・{@code #connectionSettingSwitchesDatabase}）を、このテストの最初の起動に寄せた（どれも
+     * 起動したアプリを1回見るだけの確かめで、アプリを別に起動していた）。接続の設定だけで別の H2 に向くことは、起動ごとに設定した
+     * 置き場に H2 のファイルができること（このテストと {@link #passwordIsNotLogged(CapturedOutput)}）で見る。
+     */
     @Test
-    @DisplayName("data written before a restart is still present after the context is recreated")
+    @DisplayName("data written before a restart is still present after the context is recreated,"
+            + " and the first start applies the U1 baseline, validates the schema and uses the configured file")
     void dataSurvivesRestart() {
-        String url = TestDatabase.url(tempDir.resolve("persist"));
+        Path dir = tempDir.resolve("persist");
+        String url = TestDatabase.url(dir);
 
         try (ConfigurableApplicationContext context = start(url)) {
             JdbcTemplate jdbc = new JdbcTemplate(context.getBean(DataSource.class));
+            // Flyway が U1 の基準線を成功で当てる（後の単位の V2 以降も並ぶため、件数ではなく V1 と失敗の無いことを見る）。
+            List<Map<String, Object>> rows = jdbc.queryForList(
+                    "SELECT \"version\", \"success\" FROM \"flyway_schema_history\" WHERE \"version\" IS NOT NULL");
+            assertThat(rows).contains(Map.of("version", "1", "success", true));
+            assertThat(jdbc.queryForObject(
+                            "SELECT COUNT(*) FROM \"flyway_schema_history\" WHERE NOT \"success\"", Integer.class))
+                    .isZero();
+            // スキーマを作らず、Hibernate の検証で起動する。
+            assertThat(context.getBean(EntityManagerFactory.class).isOpen()).isTrue();
+            assertThat(context.getEnvironment().getProperty("spring.jpa.hibernate.ddl-auto"))
+                    .isEqualTo("validate");
             jdbc.execute("CREATE TABLE test_persistence (id INT PRIMARY KEY, label VARCHAR(50))");
             jdbc.update("INSERT INTO test_persistence (id, label) VALUES (?, ?)", 1, "再起動の前に書いた値");
         }
+        assertThat(Files.exists(dir.resolve("mastersmith.mv.db")))
+                .as("接続の設定の置き場に H2 のファイルができる")
+                .isTrue();
 
         try (ConfigurableApplicationContext context = start(url)) {
             JdbcTemplate jdbc = new JdbcTemplate(context.getBean(DataSource.class));
             String label = jdbc.queryForObject("SELECT label FROM test_persistence WHERE id = 1", String.class);
             assertThat(label).isEqualTo("再起動の前に書いた値");
             jdbc.execute("DROP TABLE test_persistence");
-        }
-    }
-
-    @Test
-    @DisplayName("switching the connection setting alone points the application to another H2 database")
-    void connectionSettingSwitchesDatabase() {
-        Path first = tempDir.resolve("first");
-        Path second = tempDir.resolve("second");
-
-        try (ConfigurableApplicationContext context = start(TestDatabase.url(first))) {
-            JdbcTemplate jdbc = new JdbcTemplate(context.getBean(DataSource.class));
-            jdbc.execute("CREATE TABLE test_switch (id INT PRIMARY KEY)");
-        }
-
-        try (ConfigurableApplicationContext context = start(TestDatabase.url(second))) {
-            JdbcTemplate jdbc = new JdbcTemplate(context.getBean(DataSource.class));
-            Integer count = jdbc.queryForObject(
-                    "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'TEST_SWITCH'", Integer.class);
-            assertThat(count).isZero();
-        }
-
-        assertThat(Files.exists(first.resolve("mastersmith.mv.db"))).isTrue();
-        assertThat(Files.exists(second.resolve("mastersmith.mv.db"))).isTrue();
-    }
-
-    @Test
-    @DisplayName("Flyway applies the U1 baseline migration at startup")
-    void flywayAppliesBaseline() {
-        try (ConfigurableApplicationContext context = start(TestDatabase.url(tempDir.resolve("flyway")))) {
-            JdbcTemplate jdbc = new JdbcTemplate(context.getBean(DataSource.class));
-            List<Map<String, Object>> rows = jdbc.queryForList(
-                    "SELECT \"version\", \"success\" FROM \"flyway_schema_history\" WHERE \"version\" IS NOT NULL");
-            // 後の単位のスキーマの変更（V2 以降）も並ぶため、件数ではなく U1 の基準線が成功で入っていることを確かめる。
-            assertThat(rows).contains(Map.of("version", "1", "success", true));
-            Integer failed = jdbc.queryForObject(
-                    "SELECT COUNT(*) FROM \"flyway_schema_history\" WHERE NOT \"success\"", Integer.class);
-            assertThat(failed).isZero();
-        }
-    }
-
-    @Test
-    @DisplayName("application starts with Hibernate schema validation instead of schema generation")
-    void startsWithHibernateValidation() {
-        try (ConfigurableApplicationContext context = start(TestDatabase.url(tempDir.resolve("validate")))) {
-            assertThat(context.getBean(EntityManagerFactory.class).isOpen()).isTrue();
-            assertThat(context.getEnvironment().getProperty("spring.jpa.hibernate.ddl-auto"))
-                    .isEqualTo("validate");
         }
     }
 
@@ -150,6 +125,9 @@ class DatabasePersistenceIT {
             JdbcTemplate jdbc = new JdbcTemplate(context.getBean(DataSource.class));
             assertThat(jdbc.queryForObject("SELECT 1", Integer.class)).isEqualTo(1);
         }
+        assertThat(Files.exists(tempDir.resolve("secret").resolve("mastersmith.mv.db")))
+                .as("接続の設定だけで、別の置き場の H2 に向く")
+                .isTrue();
 
         // 起動の途中（DB の接続の開始）のログまで捕まえたうえで、パスワードが出ていないことを確かめる。
         assertThat(output.getOut()).contains("mastersmith-db - Start completed");

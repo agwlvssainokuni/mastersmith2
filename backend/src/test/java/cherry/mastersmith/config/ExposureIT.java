@@ -19,9 +19,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
+import cherry.mastersmith.dsl.domain.DslFormat;
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
@@ -41,7 +46,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
  * （NFR3.10、security-design 2章、performance-design 5章）はもとの {@code SecurityHeadersIT} を組 {@link SecurityHeaders} に、
  * アイコン・favicon の素材の配信（U6 の SD4.2 の L1）はもとの {@code StaticIconAssetsIT} を組 {@link StaticIconAssets} にした。
  * 要求の本文の上限（起動したアプリ）は組 {@link RequestBodyLimit} にまとめ、上限を超えた本文の 413 の2つ（Content-Length つき・分割の
- * 送信）を1つの表にした。
+ * 送信）を1つの表にした。2巡目 段1で、DSL の JSON Schema の公開（ログインなしの静的な配信）のもとの {@code dsl.DslSchemaPublicationIT}
+ * を組 {@link DslSchemaPublication} にした（文脈の違いは公開の試しの API の設定だけで、JSON Schema の配信に関わらない）。
  */
 @InternalDbSpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -229,6 +235,64 @@ class ExposureIT {
             assertThat(response.headers().firstValue("Content-Type"))
                     .hasValueSatisfying(v -> assertThat(v).startsWith("text/html"));
             assertThat(response.body()).contains("test-spa-index");
+        }
+    }
+
+    /**
+     * DSL の JSON Schema の公開（U2 の NFR 設計 6節、Infrastructure Design の決定 D）。2巡目 段1で、もとの {@code dsl.DslSchemaPublicationIT}
+     * をこの組にした。
+     *
+     * <p>今のセキュリティの決まりは {@code /api/**} の外をログインなしで通すため、許す設定は足していない。ここでは、ログインなしで
+     * 取れることと、中身が検証に使う同梱の正本と同じことを、実際の番号で待ち受けるアプリで確かめる。
+     */
+    @Nested
+    class DslSchemaPublication {
+
+        private static String classpathText(String resource) throws IOException {
+            try (InputStream in = ExposureIT.class.getClassLoader().getResourceAsStream(resource)) {
+                assertThat(in).as(resource).isNotNull();
+                return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        }
+
+        @Test
+        @DisplayName("the JSON schema is served without login and is the same as the bundled original")
+        void schemaIsPublic() throws IOException {
+            HttpResponse<String> response = client().get(DslFormat.SCHEMA_PUBLIC_PATH);
+
+            assertThat(response.statusCode()).isEqualTo(200);
+            assertThat(response.headers().firstValue("Content-Type"))
+                    .hasValueSatisfying(type -> assertThat(type).startsWith("application/json"));
+            assertThat(response.body()).isEqualTo(classpathText(DslFormat.SCHEMA_RESOURCE));
+            assertThat(HttpTestClient.json(response))
+                    .containsEntry("$schema", "https://json-schema.org/draft/2020-12/schema");
+        }
+
+        @Test
+        @DisplayName("the served schema explains the unsigned type names on dbType and its name")
+        @SuppressWarnings("unchecked")
+        void schemaDescribesUnsignedNames() {
+            HttpResponse<String> response = client().get(DslFormat.SCHEMA_PUBLIC_PATH);
+
+            Map<String, Object> defs =
+                    (Map<String, Object>) HttpTestClient.json(response).get("$defs");
+            Map<String, Object> dbType = (Map<String, Object>) defs.get("dbType");
+            Map<String, Object> name =
+                    (Map<String, Object>) ((Map<String, Object>) dbType.get("properties")).get("name");
+            assertThat((String) dbType.get("description")).isNotBlank();
+            assertThat((String) name.get("description")).contains("int unsigned", "bigint unsigned", "PostgreSQL");
+            assertThat(name).containsEntry("$ref", "#/$defs/name");
+        }
+
+        @Test
+        @DisplayName("the served schema carries nosniff and the build copy equals the original")
+        void schemaHeadersAndCopy() throws IOException {
+            HttpResponse<String> response = client().get(DslFormat.SCHEMA_PUBLIC_PATH);
+
+            assertThat(response.headers().firstValue("X-Content-Type-Options")).contains("nosniff");
+            assertThat(response.headers().firstValue("Set-Cookie")).isEmpty();
+            assertThat(classpathText("static/dsl/dsl-schema-v2.json"))
+                    .isEqualTo(classpathText(DslFormat.SCHEMA_RESOURCE));
         }
     }
 }

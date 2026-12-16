@@ -29,6 +29,7 @@ import cherry.mastersmith.useradmin.testsupport.UserAdminFixtures;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -69,6 +70,13 @@ import org.springframework.transaction.PlatformTransactionManager;
  * 時刻）・{@code MVStoreException} の文が無く、上限切れの WARN が2行（排他の種類とクラスの名前、code）で同じトレースID になる（SD-5）。
  * この2行の確かめは、409 {@code USER_ADMIN_BUSY} のログの結び付き（Intent 261004-safety-carryover の FR3.1。変換の境界の WARN
  * ごとに、同じ traceId の排他の失敗の WARN がちょうど1行）も受け持つ。
+ *
+ * <p>2巡目 段1で、同じ6つの上限切れ（同じ持ち方・同じ操作）を起こしていた {@code UserAdminBusyApiIT}（Intent 260930-user-admin の
+ * U3、BR3.5、AC4.1.11、NFR4.3・NFR4.4、コード生成のレビューの R-01）をここにまとめた。上限切れのそれぞれで、409
+ * {@code USER_ADMIN_BUSY}（500 にならない）、かかった時間が上限 3000 ミリ秒以上（リフレッシュトークンの書き込みの待ちは H2 の既定の
+ * 約 2 秒のため、待ったことだけを 1000 ミリ秒以上で見る）、利用者の行・ロックの状態の行・監査が変わらないこと、応答の本文に例外の名前と
+ * 対象の ID が無いことを確かめる。止める操作では、ログイン済みの対象のリフレッシュトークンが無効にならないこと（利用者の行を持たれた場合と
+ * トークンの行を持たれた場合）と、行を放した後は止められることも確かめる（放した後の操作は確かめの範囲の外）。
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(AuthApiTestConfig.class)
@@ -98,6 +106,15 @@ class UserAdminSecretLeakIT {
     private static final Instant LOCKED_UNTIL = Instant.parse("2031-07-13T05:43:21Z");
 
     private static final String LOCKED_UNTIL_TEXT = "2031-07-13";
+
+    /** 行の排他の読み取りの待ちの上限（ミリ秒。NFR4.4。待ちの上限は変えない）。 */
+    private static final long LOCK_TIMEOUT_MILLIS = 3000;
+
+    /**
+     * 書き込みの問い合わせ（リフレッシュトークンの無効化の更新）の待ちの下限の確かめに使う値。待ちの上限は H2 の既定（設定ではない。
+     * B4 の Step 25 の実測で約 2 秒）で、行の排他の読み取りの 3000 ミリ秒より短いため、待ったことだけを確かめる。
+     */
+    private static final long WRITE_WAIT_MIN_MILLIS = 1000;
 
     @TempDir
     static Path tempDir;
@@ -201,16 +218,41 @@ class UserAdminSecretLeakIT {
         return jdbc.queryForObject("SELECT password_hash FROM users WHERE user_id = ?", String.class, userId);
     }
 
-    private HttpResponse<String> busy(long target, String action, String holdSql) throws SQLException {
+    /**
+     * 別の接続で対象の行を持ち続けたまま操作を送り、409 {@code USER_ADMIN_BUSY} と、待った時間・状態・監査が変わらないことを確かめる
+     * （もとの {@code UserAdminBusyApiIT} の確かめ）。
+     */
+    private HttpResponse<String> busy(long target, String action, String holdSql, long minWaitMillis)
+            throws SQLException {
+        Map<String, Object> before = fixtures.userColumns(target);
+        Map<String, Object> lockBefore = fixtures.lockColumns(target);
+        int audit = auditCount();
+        HttpResponse<String> response;
+        long elapsedMillis;
         try (RowLockHolder holder = RowLockHolder.hold(TestDatabase.url(tempDir), holdSql, target)) {
             assertThat(holder.lockedRows()).isEqualTo(1);
-            return api.operate(admin, target, action);
+            long start = System.nanoTime();
+            response = api.operate(admin, target, action);
+            elapsedMillis = Duration.ofNanos(System.nanoTime() - start).toMillis();
         }
+
+        assertThat(response.statusCode()).as(action).isEqualTo(409);
+        Map<String, Object> body = HttpTestClient.json(response);
+        assertThat(body).as(action).containsEntry("code", "USER_ADMIN_BUSY");
+        assertThat(elapsedMillis).as(action + " は上限まで待つ").isGreaterThanOrEqualTo(minWaitMillis);
+        assertThat(response.body()).as(action).doesNotContain("Timeout");
+        for (String key : new String[] {"title", "detail"}) {
+            assertThat((String) body.get(key)).as(action).doesNotContain(String.valueOf(target));
+        }
+        assertThat(fixtures.userColumns(target)).as(action).isEqualTo(before);
+        assertThat(fixtures.lockColumns(target)).as(action).isEqualTo(lockBefore);
+        assertThat(auditCount()).as(action + " は監査を残さない").isEqualTo(audit);
+        return response;
     }
 
     private OpsRun runOperations(CapturedOutput output) throws SQLException {
-        String[] emails = new String[5];
-        String[] names = new String[5];
+        String[] emails = new String[6];
+        String[] names = new String[6];
         for (int i = 0; i < emails.length; i++) {
             emails[i] = "leak-op-" + TestDatabase.randomSecret() + "@example.com";
             names[i] = "Op " + TestDatabase.randomSecret();
@@ -223,18 +265,25 @@ class UserAdminSecretLeakIT {
         // 止める操作のリフレッシュトークンの書き込みの上限切れ（コード生成のレビューの R-01）の対象。ログインしてトークンを1件持たせる。
         long tokenOwner = fixtures.create(emails[4], names[4], false);
         fixtures.login(emails[4]);
+        // 利用者の行を持たれた止める操作の対象。ログインしてトークンを1件持たせ、上限切れで無効にならないことを確かめる。
+        long suspendTarget = fixtures.create(emails[5], names[5], false);
+        fixtures.login(emails[5]);
+        assertThat(fixtures.activeRefreshTokens(tokenOwner)).isEqualTo(1);
+        assertThat(fixtures.activeRefreshTokens(suspendTarget)).isEqualTo(1);
         fixtures.lockState(member, 4, LOCKED_UNTIL);
         fixtures.lockState(locked, 4, LOCKED_UNTIL);
         List<String> secrets = new ArrayList<>(List.of(emails));
         secrets.addAll(List.of(names));
-        for (long userId : new long[] {member, adminTarget, suspended, locked, tokenOwner}) {
+        for (long userId : new long[] {member, adminTarget, suspended, locked, tokenOwner, suspendTarget}) {
             secrets.add(hashOf(userId));
         }
-        for (byte[] tokenHash : jdbc.queryForList(
-                "SELECT token_hash FROM refresh_tokens WHERE user_id = ?", byte[].class, tokenOwner)) {
-            String hex = HexFormat.of().formatHex(tokenHash);
-            secrets.add(hex);
-            secrets.add(hex.toUpperCase(Locale.ROOT));
+        for (long owner : new long[] {tokenOwner, suspendTarget}) {
+            for (byte[] tokenHash :
+                    jdbc.queryForList("SELECT token_hash FROM refresh_tokens WHERE user_id = ?", byte[].class, owner)) {
+                String hex = HexFormat.of().formatHex(tokenHash);
+                secrets.add(hex);
+                secrets.add(hex.toUpperCase(Locale.ROOT));
+            }
         }
         secrets.add(adminEmail);
         secrets.add(LOCKED_UNTIL_TEXT);
@@ -249,18 +298,30 @@ class UserAdminSecretLeakIT {
         responses.add(api.operate(admin, adminId, "revoke-admin"));
         responses.add(api.operate(admin, Long.MAX_VALUE, "suspend"));
         List<HttpResponse<String>> busy = new ArrayList<>();
-        busy.add(busy(member, "grant-admin", HOLD_USER));
-        busy.add(busy(adminTarget, "revoke-admin", HOLD_USER));
-        busy.add(busy(member, "suspend", HOLD_USER));
-        busy.add(busy(suspended, "resume", HOLD_USER));
-        busy.add(busy(locked, "reset-login-failures", HOLD_LOCK_STATE));
-        busy.add(busy(tokenOwner, "suspend", HOLD_REFRESH_TOKENS));
+        busy.add(busy(member, "grant-admin", HOLD_USER, LOCK_TIMEOUT_MILLIS));
+        busy.add(busy(adminTarget, "revoke-admin", HOLD_USER, LOCK_TIMEOUT_MILLIS));
+        busy.add(busy(suspendTarget, "suspend", HOLD_USER, LOCK_TIMEOUT_MILLIS));
+        busy.add(busy(suspended, "resume", HOLD_USER, LOCK_TIMEOUT_MILLIS));
+        busy.add(busy(locked, "reset-login-failures", HOLD_LOCK_STATE, LOCK_TIMEOUT_MILLIS));
+        busy.add(busy(tokenOwner, "suspend", HOLD_REFRESH_TOKENS, WRITE_WAIT_MIN_MILLIS));
+        assertThat(fixtures.activeRefreshTokens(suspendTarget))
+                .as("利用者の行を持たれた止める操作はトークンを無効にしない")
+                .isEqualTo(1);
+        assertThat(fixtures.activeRefreshTokens(tokenOwner))
+                .as("停止の書き換えとトークンの無効化のどちらも巻き戻る")
+                .isEqualTo(1);
 
         assertThat(responses)
                 .extracting(HttpResponse::statusCode)
                 .containsExactly(204, 204, 204, 204, 204, 409, 409, 404);
         assertThat(busy).extracting(HttpResponse::statusCode).containsOnly(409);
         String logs = output.getOut().substring(offset) + output.getErr().substring(errOffset);
+
+        // 行を放した後は止められる（R-01。確かめの範囲の外の要求）。
+        assertThat(api.operate(admin, tokenOwner, "suspend").statusCode())
+                .as("行を放した後は止められる")
+                .isEqualTo(204);
+        assertThat(fixtures.activeRefreshTokens(tokenOwner)).isZero();
         return new OpsRun(logs, responses, busy, secrets.toArray(String[]::new));
     }
 

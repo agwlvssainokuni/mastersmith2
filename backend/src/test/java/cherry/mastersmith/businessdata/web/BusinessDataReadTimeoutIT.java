@@ -22,8 +22,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataSampleSchema;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataTestApp;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataTestApp.Target;
+import cherry.mastersmith.businessdata.testsupport.CountingDataSource;
 import cherry.mastersmith.businessdata.testsupport.StallStage;
-import cherry.mastersmith.businessdata.testsupport.StallingRelay;
 import cherry.mastersmith.businessdata.testsupport.StatementLog;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.dsl.domain.DslTable;
@@ -37,6 +37,7 @@ import cherry.mastersmith.role.domain.MainPermission;
 import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
 import cherry.mastersmith.targetdb.testsupport.SilentServer;
+import cherry.mastersmith.targetdb.testsupport.StallingRelay;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.EnumMap;
@@ -185,6 +186,21 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
         noTargetApp.installDsl(envs.get(DatabaseProduct.POSTGRESQL).model());
     }
 
+    /**
+     * アプリのログに、ドライバーの例外の文（PostgreSQL の取り消し・MySQL と MariaDB の中断・無いカラム）と、DSL にだけある
+     * カラムの名前と、パスワードが無いこと。ドライバーの文は製品ごとに違うため、3種類の DB で流れる {@link Reads#slowQueries} と
+     * {@link ReferenceReads} の食い違いのテストで確かめる（2巡目 段1で {@link ReferenceReads} から移した）。
+     */
+    private static void assertNoDriverMessages(CapturedOutput output, Target target) {
+        assertThat(output.getAll())
+                .doesNotContain("canceling statement")
+                .doesNotContain("Query execution was interrupted")
+                .doesNotContain("Unknown column")
+                // 対象DB に無いカラムの名前は、ドライバーの例外の文にだけ入る（Flyway の「does not exist yet」は別の行）。
+                .doesNotContain("ghost")
+                .doesNotContain(target.password());
+    }
+
     /** 状態コード・code・時間（上限の側だけ）と、応答に接続先・ユーザー名・パスワード・例外の文・jdbc が無いこと。 */
     private static void assertProblem(Timed timed, int status, String code, Duration within, Target target) {
         assertThat(timed.response().statusCode()).as(timed.response().body()).isEqualTo(status);
@@ -204,7 +220,7 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
      * <ul>
      *   <li>応答しない対象DB（{@link SilentServer}）・接続を拒む番号・設定が無い: 503 {@code BUSINESS_TARGET_DB_UNAVAILABLE}
      *   <li>本物の遅い問い合わせ（3種類の DB の眠る関数を含むビュー）: 件数とページのそれぞれで約 5 秒の 503
-     *       {@code BUSINESS_TARGET_DB_TIMEOUT}
+     *       {@code BUSINESS_TARGET_DB_TIMEOUT}。ドライバーの例外の文がログに出ない
      *   <li>つないだ後に止まる（{@link StallingRelay}、3種類すべて）: 25 秒以内に 503 {@code BUSINESS_TARGET_DB_TIMEOUT}、止めを
      *       解いた後の次の要求はすぐ成功する
      * </ul>
@@ -248,7 +264,7 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
         @EnumSource(DatabaseProduct.class)
         @DisplayName(
                 "a slow count fails the whole request and a slow page fails too, each as 503 TIMEOUT in about 5 seconds")
-        void slowQueries(DatabaseProduct product) {
+        void slowQueries(DatabaseProduct product, CapturedOutput output) {
             Env env = envs.get(product);
             Actor member = members.get(product);
 
@@ -270,6 +286,7 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
             assertThat(count.elapsed()).as("件数の上限 5 秒").isGreaterThanOrEqualTo(Duration.ofSeconds(4));
             Timed after = timed(() -> search(apps.get(product), member, env.sample(), BusinessDataSampleSchema.ITEM));
             assertThat(after.response().statusCode()).as("時間切れの後も読める").isEqualTo(200);
+            assertNoDriverMessages(output, env.sample().target());
         }
 
         @ParameterizedTest(name = "{0}")
@@ -338,15 +355,17 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
 
         /**
          * 件数の問い合わせそのものを止める（Intent 261025-deps-perf-carryover の FR3.2）。時間切れの後に壊れた接続をプールへ戻すと、次の
-         * 1回が同じ接続を借りて 503 UNAVAILABLE になった（261016-business-data-views の U2 の G15）。直す前はこのテストの最後の表明が
-         * 落ちる。
+         * 1回が同じ接続を借りて 503 UNAVAILABLE になった（261016-business-data-views の U2 の G15。MySQL の不具合）。直す前はこのテストの
+         * 最後の表明が落ちる。
+         *
+         * <p>2巡目 段1で MariaDB の行を外した。MariaDB では件数の問い合わせが最初の大きなまとまりのため、止める位置（0）・届いた文の
+         * 確かめ・表明が {@link #stallAfterConnecting(DatabaseProduct)} の MariaDB の行とまったく同じだった。PostgreSQL も、
+         * {@code stallAfterConnecting} が件数の問い合わせ（{@code COUNT(}）で止めて同じことを確かめる。
          */
-        @ParameterizedTest(name = "{0}")
-        @EnumSource(
-                value = DatabaseProduct.class,
-                names = {"MYSQL", "MARIADB"})
+        @Test
         @DisplayName("a stall inside the count query is 503 TIMEOUT once and the very next request is 200, not 503")
-        void nextRequestSucceedsAfterStallInsideCountQuery(DatabaseProduct product) {
+        void nextRequestSucceedsAfterStallInsideCountQuery() {
+            DatabaseProduct product = DatabaseProduct.MYSQL;
             Env env = envs.get(product);
             Relayed r = relayed.get(product);
             assertThat(search(r.app(), r.member(), env.sample(), BusinessDataSampleSchema.ITEM)
@@ -355,8 +374,8 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
                     .isEqualTo(200);
 
             // 暗号化された通信で文の文字が見えないため、大きなまとまりの数で件数の問い合わせを指す。MySQL（Connector/J）は件数の前に
-            // SET sql_select_limit のまとまりが1つ先にあり、MariaDB は件数が最初のまとまり。止まった段は診断（stallReport）に残す。
-            r.relay().armAfterLargeChunks(product == DatabaseProduct.MYSQL ? 1 : 0);
+            // SET sql_select_limit のまとまりが1つ先にある。止まった段は診断（stallReport）に残す。
+            r.relay().armAfterLargeChunks(1);
             Timed stalled;
             String report;
             int stalledConnections;
@@ -372,10 +391,9 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
             Timed next = timed(() -> search(r.app(), r.member(), env.sample(), BusinessDataSampleSchema.ITEM));
 
             assertThat(stalledConnections).as("中継が問い合わせで止めた " + report).isEqualTo(1);
-            // 止めた段は件数の問い合わせ。MySQL（Connector/J）は件数の前に SET sql_select_limit が先に届き、MariaDB は件数が最初の
-            // 文。暗号化された通信では文の文字が見えないため、止める前に対象DB に届いた文で段を確かめる（R-05）。
-            StallStage.require(
-                    product == DatabaseProduct.MYSQL ? List.of("SET sql_select_limit=1") : List.of(), reached, report);
+            // 止めた段は件数の問い合わせ。MySQL（Connector/J）は件数の前に SET sql_select_limit が先に届く。暗号化された通信では文の
+            // 文字が見えないため、止める前に対象DB に届いた文で段を確かめる（R-05）。
+            StallStage.require(List.of("SET sql_select_limit=1"), reached, report);
             assertProblem(
                     stalled,
                     503,
@@ -428,9 +446,11 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
      * ラベルの1件読みは文が1つだけのため全体の上限を使わず、文の上限（5 秒）だけで切れる。
      *
      * <ul>
-     *   <li>本物の遅い問い合わせ（3種類の DB の眠る関数を含むビュー）: 文の上限で 503 {@code BUSINESS_TARGET_DB_TIMEOUT}。全体の上限を
-     *       2 秒にした起動では、文の上限が残りの時間に絞られ、約 2 秒で切れる
-     *   <li>応答しない対象DB（{@link SilentServer}）: 接続を借りる待ちの上限で 503 {@code BUSINESS_TARGET_DB_UNAVAILABLE}（既存の決まり）
+     *   <li>本物の遅い問い合わせ（眠る関数を含むビュー。PostgreSQL）: 文の上限で 503 {@code BUSINESS_TARGET_DB_TIMEOUT}。全体の上限を
+     *       2 秒にした起動では、文の上限が残りの時間に絞られ、約 2 秒で切れる。製品ごとのドライバーの文の上限の例外は、同じ形のビューで
+     *       {@link Reads#slowQueries} が 3 種類の DB で確かめる（2巡目 段1）
+     *   <li>応答しない対象DB（{@link SilentServer}）: 接続を借りる待ちの上限で 503 {@code BUSINESS_TARGET_DB_UNAVAILABLE}（既存の決まり）。
+     *       対象DB を待つ間に内部DB を借りていない
      *   <li>DSL と対象DB の食い違い（対象DB に無いラベルのカラム）: 409 {@code BUSINESS_TARGET_DB_MISMATCH}
      * </ul>
      *
@@ -441,26 +461,29 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
     @DisplayName("reading reference targets")
     class ReferenceReads {
 
-        /** 参照先を読む全体の上限を 2 秒にしたアプリ（DB の種類ごと）。 */
-        private record Shortened(BusinessDataTestApp app, Actor member) {}
-
         private final Map<DatabaseProduct, Actor> members = new EnumMap<>(DatabaseProduct.class);
 
-        private final Map<DatabaseProduct, Shortened> shortened = new EnumMap<>(DatabaseProduct.class);
+        /** 参照先を読む全体の上限を 2 秒にしたアプリ（PostgreSQL）。 */
+        private BusinessDataTestApp shortApp;
+
+        /** {@link #shortApp} の利用者。 */
+        private Actor shortMember;
 
         @BeforeAll
-        void startShortApps() {
+        void startShortApp() {
             for (DatabaseProduct product : DatabaseProduct.values()) {
-                Env env = envs.get(product);
-                members.put(product, apps.get(product).reader(schemaFull(env.sample())));
-                BusinessDataTestApp shortApp = BusinessDataTestApp.start(
-                        dir.resolve(product.name() + "-short"),
-                        env.sample().target(),
-                        "--mastersmith.target-db.reference-read-total=2s");
-                closeables.add(shortApp);
-                shortApp.installDsl(env.model());
-                shortened.put(product, new Shortened(shortApp, shortApp.reader(schemaFull(env.sample()))));
+                members.put(
+                        product,
+                        apps.get(product).reader(schemaFull(envs.get(product).sample())));
             }
+            Env postgres = envs.get(DatabaseProduct.POSTGRESQL);
+            shortApp = BusinessDataTestApp.start(
+                    dir.resolve("POSTGRESQL-short"),
+                    postgres.sample().target(),
+                    "--mastersmith.target-db.reference-read-total=2s");
+            closeables.add(shortApp);
+            shortApp.installDsl(postgres.model());
+            shortMember = shortApp.reader(schemaFull(postgres.sample()));
         }
 
         private static Timed definition(
@@ -469,20 +492,16 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
                     app.post(BusinessDataPaths.DEFINITION, member.token(), sample.body(table, "purpose", "CREATE")));
         }
 
-        private static void assertNoDriverMessages(CapturedOutput output, Target target) {
-            assertThat(output.getAll())
-                    .doesNotContain("canceling statement")
-                    .doesNotContain("Query execution was interrupted")
-                    .doesNotContain("Unknown column")
-                    // 対象DB に無いカラムの名前は、ドライバーの例外の文にだけ入る（Flyway の「does not exist yet」は別の行）。
-                    .doesNotContain("ghost")
-                    .doesNotContain(target.password());
-        }
-
-        @ParameterizedTest(name = "{0}")
-        @EnumSource(DatabaseProduct.class)
+        /**
+         * 2巡目 段1で PostgreSQL だけにした。参照先の読み取りは一覧と同じ {@code RowSqlExecutor#search} と
+         * {@code RowSqlFailureClassifier#classify} を通り、製品で違うのはドライバーの文の上限の例外の当たり方だけ（一覧の
+         * {@link Reads#slowQueries} が同じ形のビュー（眠る関数を列に置く）で 3 種類の DB を確かめる）。ドライバーの文がログに出ないことも
+         * {@link Reads#slowQueries} が 3 種類の DB で確かめる。
+         */
+        @Test
         @DisplayName("a slow target is 503 TIMEOUT by the 5 second statement limit and the next definition still works")
-        void slowTarget(DatabaseProduct product, CapturedOutput output) {
+        void slowTarget(CapturedOutput output) {
+            DatabaseProduct product = DatabaseProduct.POSTGRESQL;
             Env env = envs.get(product);
 
             Timed slow = definition(apps.get(product), members.get(product), env.sample(), SRC_SLOW);
@@ -502,15 +521,14 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
                     .isEqualTo(409);
         }
 
-        @ParameterizedTest(name = "{0}")
-        @EnumSource(DatabaseProduct.class)
+        /** 2巡目 段1で PostgreSQL だけにした（理由は {@link #slowTarget(CapturedOutput)}。残りの時間で絞る計算は製品に依らない）。 */
+        @Test
         @DisplayName(
                 "with a total limit of 2 seconds the statement limit is narrowed and the definition fails in about 2 s")
-        void narrowedByTheTotal(DatabaseProduct product) {
-            Env env = envs.get(product);
-            Shortened s = shortened.get(product);
+        void narrowedByTheTotal() {
+            Env env = envs.get(DatabaseProduct.POSTGRESQL);
 
-            Timed slow = definition(s.app(), s.member(), env.sample(), SRC_SLOW);
+            Timed slow = definition(shortApp, shortMember, env.sample(), SRC_SLOW);
 
             assertProblem(
                     slow,
@@ -538,6 +556,10 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
             assertNoDriverMessages(output, env.sample().target());
         }
 
+        /**
+         * 2巡目 段1で、もとの {@code BusinessDataConnectionUsageIT.References#silentTargetHoldsNoInternalConnection}（同じ要求で、対象DB を
+         * 待つ間に内部DB を借りていないことを見ていた）の確かめをここへ足し、そちらを消した。
+         */
         @Test
         @DisplayName("a silent target is 503 UNAVAILABLE by the borrow limit, without the internal database involved")
         void silentTarget() {
@@ -545,10 +567,17 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
                     envs.get(DatabaseProduct.POSTGRESQL).sample();
             Target base = sample.target();
             Actor member = silentApp.reader(schemaFull(sample));
+            CountingDataSource internal = counter(silentApp, "dataSource");
+            CountingDataSource target = counter(silentApp, "targetDataSource");
+            internal.pairWith(target);
+            internal.reset();
+            target.reset();
 
             Timed silentRead = definition(silentApp, member, sample, SRC_SLOW);
 
             assertProblem(silentRead, 503, "BUSINESS_TARGET_DB_UNAVAILABLE", Duration.ofSeconds(8), base);
+            assertThat(target.peerInUseAtBorrow()).as("対象DB を待つ間に内部DB を借りていない").isZero();
+            assertThat(internal.inUse()).isZero();
             assertThat(silentApp
                             .post(BusinessDataPaths.DEFINITION, member.token(), sample.body(SRC_SLOW))
                             .statusCode())
@@ -567,10 +596,11 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
                     SRC_SLOW, "column", "p", "conditions", List.of(Map.of("column", "l", "value", "見")), "page", 1);
         }
 
-        @ParameterizedTest(name = "{0}")
-        @EnumSource(DatabaseProduct.class)
+        /** 2巡目 段1で PostgreSQL だけにした（理由は {@link #slowTarget(CapturedOutput)}）。 */
+        @Test
         @DisplayName("a slow target makes the search and the label read 503 TIMEOUT by the 5 second statement limit")
-        void slowRows(DatabaseProduct product, CapturedOutput output) {
+        void slowRows(CapturedOutput output) {
+            DatabaseProduct product = DatabaseProduct.POSTGRESQL;
             Env env = envs.get(product);
             Actor member = members.get(product);
 
@@ -609,6 +639,10 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
             assertNoDriverMessages(output, env.sample().target());
         }
 
+        /**
+         * 2巡目 段1で、もとの {@code BusinessDataConnectionUsageIT.References#silentTargetForRows}（同じ要求で、対象DB を待つ間に内部DB を
+         * 借りていないことを見ていた）の確かめをここへ足し、そちらを消した。
+         */
         @Test
         @DisplayName("a silent target makes the search and the label read 503 UNAVAILABLE by the borrow limit")
         void silentRows() {
@@ -616,12 +650,23 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
                     envs.get(DatabaseProduct.POSTGRESQL).sample();
             Target base = sample.target();
             Actor member = silentApp.reader(schemaFull(sample));
+            CountingDataSource internal = counter(silentApp, "dataSource");
+            CountingDataSource target = counter(silentApp, "targetDataSource");
+            internal.pairWith(target);
 
-            Timed search = rows(silentApp, member, slowSearch(sample));
-            Timed label = rows(silentApp, member, sample.body(SRC_SLOW, "column", "a", "value", "x"));
+            for (Map<String, Object> body :
+                    List.of(slowSearch(sample), sample.body(SRC_SLOW, "column", "a", "value", "x"))) {
+                internal.reset();
+                target.reset();
 
-            assertProblem(search, 503, "BUSINESS_TARGET_DB_UNAVAILABLE", Duration.ofSeconds(8), base);
-            assertProblem(label, 503, "BUSINESS_TARGET_DB_UNAVAILABLE", Duration.ofSeconds(8), base);
+                Timed timed = rows(silentApp, member, body);
+
+                assertProblem(timed, 503, "BUSINESS_TARGET_DB_UNAVAILABLE", Duration.ofSeconds(8), base);
+                assertThat(target.peerInUseAtBorrow())
+                        .as("対象DB を待つ間に内部DB を借りていない")
+                        .isZero();
+                assertThat(internal.inUse()).isZero();
+            }
         }
     }
 }

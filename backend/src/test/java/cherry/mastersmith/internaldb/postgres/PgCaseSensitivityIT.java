@@ -19,13 +19,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.internaldb.testsupport.InternalDbPostgresIT;
 import cherry.mastersmith.internaldb.testsupport.PgApp;
+import cherry.mastersmith.internaldb.testsupport.PgSharedApp;
 import cherry.mastersmith.internaldb.testsupport.PortableFixture;
 import java.net.http.HttpResponse;
 import java.security.SecureRandom;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Map;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -37,6 +37,9 @@ import org.junit.jupiter.params.provider.CsvSource;
  * 大文字と小文字だけが違うロール・グループの名前は、後の作成が 409 の重なり。メールアドレスは小文字にそろえて照らす（ログインは大文字の
  * メールアドレスでも 200）。同じ名前の2回目と、大文字にした登録済みのメールアドレスの招待の 409 は {@link PgViolationClassificationIT}
  * が確かめる。
+ *
+ * <p>2巡目 段1で、クラスごとのアプリから JVM で共有のアプリ（{@link PgSharedApp}）
+ * に替えた（作る名前は実行ごとの乱数の接尾辞、利用者は乱数のメールアドレスで、ほかのクラスの行と重ならない）。
  */
 @InternalDbPostgresIT
 class PgCaseSensitivityIT {
@@ -49,13 +52,8 @@ class PgCaseSensitivityIT {
 
     @BeforeAll
     static void start() {
-        app = PgApp.start();
+        app = PgSharedApp.get();
         fixture = new PortableFixture(app);
-    }
-
-    @AfterAll
-    static void stop() {
-        app.close();
     }
 
     private static String suffix() {

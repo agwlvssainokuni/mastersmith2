@@ -21,8 +21,6 @@ import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.invitation.testsupport.InvitationApi;
 import cherry.mastersmith.invitation.testsupport.InvitationApps;
-import cherry.mastersmith.mail.testsupport.MailTestApplication;
-import cherry.mastersmith.mail.testsupport.SilentSmtpServer;
 import cherry.mastersmith.mail.testsupport.SmtpTestServer;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
@@ -41,8 +39,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 招待メールの送信の失敗の結合テスト（BR4.5・BR8.1、NFR2.2・NFR2.3・NFR9.9、{@code observability-design.md} 2.1、team.md のメールの
- * 必須のテストの送信の失敗）。受け手が接続を拒む（閉じた番号）・応答しない（受け付けて何も返さない受け手）・宛先を拒む（SubEtha SMTP の
- * 拒否の設定）の3つで確かめる。
+ * 必須のテストの送信の失敗）。宛先を拒む受け手（SubEtha SMTP の拒否の設定）で確かめる。
+ *
+ * <p>2巡目 段1で、受け手が接続を拒む（閉じた番号）場合と応答しない場合（もとの {@code #connectionRefused}・{@code #silentReceiver}）を
+ * 消した。招待の側は失敗の種類によらず同じ1つの分岐（送信の結果が送れたかどうかだけで {@code FAILED} にし、失敗の種類を INFO の
+ * 項目に載せる）を通り、残した宛先の拒否が同じ確かめ（201・200 と FAILED・INFO が2件・受け手への接続が送信ごとに1回で自動でやり直さない・
+ * 応答に失敗の種類が無い）を行う。失敗の種類ごとの分類はメールの結合テスト（{@code MailSecretLeakIT}・{@code MailSendFailureIT}）、
+ * 応答しない受け手で招待が FAILED になることは {@code InvitationSendConnectionIT} が確かめる。
  */
 @ExtendWith(OutputCaptureExtension.class)
 class InvitationSendFailureIT {
@@ -107,21 +110,6 @@ class InvitationSendFailureIT {
                     .filteredOn(
                             record -> String.valueOf(record.get("logger")).startsWith("cherry.mastersmith.invitation"))
                     .noneMatch(record -> "WARN".equals(record.get("level")));
-        }
-    }
-
-    @Test
-    @DisplayName("a refused connection gives 201 and 200 with FAILED and one INFO each, without the recipient")
-    void connectionRefused(@TempDir Path dir, CapturedOutput output) throws Exception {
-        assertFailure(dir, MailTestApplication.closedPort(), () -> 0, "CONNECTION_FAILED", output);
-    }
-
-    @Test
-    @DisplayName("a silent receiver times out once per send and gives FAILED")
-    void silentReceiver(@TempDir Path dir, CapturedOutput output) throws Exception {
-        try (SilentSmtpServer silent = new SilentSmtpServer()) {
-            assertFailure(dir, silent.port(), silent::connections, "TIMEOUT", output);
-            assertThat(silent.connections()).isEqualTo(2);
         }
     }
 

@@ -23,6 +23,7 @@ import cherry.mastersmith.dslmanage.repository.DslPreviewRepository;
 import cherry.mastersmith.internaldb.testsupport.ConflictProbe;
 import cherry.mastersmith.internaldb.testsupport.InternalDbPostgresIT;
 import cherry.mastersmith.internaldb.testsupport.PgApp;
+import cherry.mastersmith.internaldb.testsupport.PgSharedApp;
 import cherry.mastersmith.internaldb.testsupport.PortableFixture;
 import cherry.mastersmith.internaldb.testsupport.WaitWindow;
 import java.net.http.HttpResponse;
@@ -33,7 +34,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,8 +46,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * 書き込みの待ち（BR3.1）。別の接続が確定せずに持つ行へアプリが書くと、接続の待ちの上限（{@code lock_timeout} 2 秒）で、呼び出しの開始から 2 秒以上 3 秒未満で
  * 切れ、H2 と同じ排他の失敗の応答になる。作業ロールの保存は 409 {@code ROLE_BUSY}（{@code WorkRoleSwitchApiIT} の区分）、プレビューを置くは排他の失敗として
- * 分類できる例外（{@code DslPreviewPlaceConcurrencyIT} の確かめ）。表示の設定の保存は上限切れが 500 になる既存の挙動（H2 も同じ）のため使わない。
+ * 分類できる例外（{@code DslPreviewPlaceConcurrencyIT} の確かめ）。表示の設定の保存は上限切れが 500 になる既存の挙動（H2 も同じ）のため、区分の
+ * 確かめには使わず、書き込みの窓で切れることだけを確かめる（{@link #holderMakesAppWriteWait()}）。
  * 待ちは {@code pg_stat_activity} で観測してから結果を受け取る（{@code sleep} に頼らない）。
+ *
+ * <p>2巡目 段1で、クラスごとのアプリから JVM で共有のアプリ（{@link PgSharedApp}）
+ * に替えた（握る行は実行ごとに作る利用者・ロールとプレビューの枠で、各テストの後に解く（プレビューの枠を使う共有のアプリのクラスは、
+ * ほかに PgBinaryRoundTripIT だけで、クラスは順に流れる））。
  */
 @InternalDbPostgresIT
 class PgWriteWaitIT {
@@ -60,13 +65,8 @@ class PgWriteWaitIT {
 
     @BeforeAll
     static void start() {
-        app = PgApp.start();
+        app = PgSharedApp.get();
         fixture = new PortableFixture(app);
-    }
-
-    @AfterAll
-    static void stop() {
-        app.close();
     }
 
     @BeforeEach
@@ -159,5 +159,34 @@ class PgWriteWaitIT {
                 .isTrue();
         assertThat(fixture.queryLong("SELECT COUNT(*) FROM dsl_previews WHERE preview_id = '" + placed + "'"))
                 .isEqualTo(1);
+    }
+
+    /**
+     * 表示の設定の保存（利用者の行を握られる。上限切れは 500 になる既存の挙動。H2 も同じ）でも、書き込みの窓で切れる。2巡目 段1で、もとの
+     * {@code PgSharedAppSmokeIT#holderMakesAppWriteWait} をここへ移した（共有の部品の動作の確かめのクラスは、ほかの確かめが共有の
+     * アプリと部品を使う機能の流れのクラスに含まれるため消した）。作業ロールの保存（{@link #workRoleSaveIsBusy(CapturedOutput)}）とは
+     * 本体の経路が違う。
+     */
+    @Test
+    @DisplayName(
+            "a holder connection makes an app write wait, the wait is observed, and it ends within the write window")
+    void holderMakesAppWriteWait() throws Exception {
+        PortableFixture.Account member = fixture.createUser(false);
+        String token = fixture.login(member);
+        Connection holder = probe.openHolder();
+        ConflictProbe.execute(holder, "SELECT user_id FROM users WHERE user_id = " + member.userId() + " FOR UPDATE");
+
+        Future<WaitWindow.Timed<HttpResponse<String>>> waiting = probe.asyncTimed(() -> fixture.send(
+                "PUT",
+                "/api/me/preferences",
+                token,
+                PortableFixture.json(
+                        Map.of("displayName", "PG Member", "language", "ja", "theme", "system", "fontSize", "md"))));
+        probe.awaitWaiting();
+        WaitWindow.Timed<HttpResponse<String>> result = waiting.get();
+        probe.release(holder);
+
+        WaitWindow.expectWrite("PgWriteWaitIT.holderMakesAppWriteWait", result.millis());
+        assertThat(result.value().statusCode()).isEqualTo(500);
     }
 }

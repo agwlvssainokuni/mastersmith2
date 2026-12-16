@@ -19,9 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.common.testsupport.ApiAccessRules;
 import cherry.mastersmith.common.testsupport.ApiEndpointCounts;
+import cherry.mastersmith.common.testsupport.ArchClasses;
 import com.tngtech.archunit.core.domain.JavaClasses;
-import com.tngtech.archunit.core.importer.ClassFileImporter;
-import com.tngtech.archunit.core.importer.ImportOption;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -41,9 +40,7 @@ import org.junit.jupiter.api.Test;
  */
 class ApiAccessArchitectureTest {
 
-    private static final JavaClasses CLASSES = new ClassFileImporter()
-            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-            .importPackages("cherry.mastersmith");
+    private static final JavaClasses CLASSES = ArchClasses.production();
 
     @Test
     @DisplayName("every production endpoint carries exactly one ApiAccess mark")

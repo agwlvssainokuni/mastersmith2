@@ -11,7 +11,7 @@
 | `navigation/domain/NavNodeTest.java` | [Unit] |
 | `navigation/domain/NavigationRecordsToStringTest.java` | [Unit] |
 | `navigation/domain/MenuFilterTest.java` | [Unit] |
-| `navigation/domain/MenuFilterPropertyTest.java` | [Prop] |
+| `navigation/domain/MenuFilterPropertyTest.java` | [Prop]（2巡目 段1で、性質ごとの試行の数を jqwik の既定の 1,000 から 200 にした。性質の数は変えていない。単体テストの記録（JaCoCo）で、navigation.domain の分岐（60 のうち 56）と行（81 のうち 81）が前後で同じことを確かめた） |
 | `navigation/service/AllowedNavIconListTest.java` | [Unit] |
 | `navigation/service/NavigationServiceTest.java` | [Unit] |
 | `navigation/service/NavigationCallCountTest.java` | [Unit] |

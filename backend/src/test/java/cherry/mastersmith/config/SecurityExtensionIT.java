@@ -16,149 +16,55 @@
 package cherry.mastersmith.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import cherry.mastersmith.MastersmithApplication;
-import cherry.mastersmith.common.security.ApiDefaultAccess;
-import cherry.mastersmith.common.security.SecurityRuleContributor;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
-import cherry.mastersmith.common.testsupport.TestDatabase;
+import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.TestSecurityExtensions;
-import java.nio.file.Path;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Bean;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.context.TestPropertySource;
 
-/** U2・U3 が決まりを足す差し込み口の結合テスト（security-design 3章）。 */
-@SpringBootTest(
+/**
+ * U2・U3 が決まりを足す差し込み口の結合テスト（security-design 3章）。order 100 と 200 の決まりを足したアプリで確かめる。
+ *
+ * <p>2巡目 段1で、次の3つを消した（入れ子の組だったこのクラスの本体に、決まりを足した構成を置いた）。
+ *
+ * <ul>
+ *   <li>同じ order の決まり・API の既定の扱いが2つあるときに起動が止まること: 判定は {@code SecurityExtensionValidator} で、
+ *       {@code SecurityConfig#securityFilterChain} がそれを条件なしで呼ぶ。{@code SecurityExtensionValidatorTest#duplicateOrderFails}・
+ *       {@code #twoDefaultAccessesFail} が同じ分岐を確かめる
+ *   <li>U3 の API の既定の扱いで {@code /api/**} がログイン必須になること: {@code access.web.ApiDefaultAccessIT#everyOtherApiRequiresLogin}
+ *       が同じ道（{@code /api/test-fixture/number}・{@code /api/no-such-api}）を {@code code} まで確かめる
+ * </ul>
+ */
+@InternalDbSpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "mastersmith.test-fixture.error-endpoints=true")
+        properties = {
+            "mastersmith.test-fixture.error-endpoints=true",
+            "mastersmith.test-fixture.security-contributors=true"
+        })
 class SecurityExtensionIT {
-
-    @TempDir
-    static Path tempDir;
-
-    @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
-        TestDatabase.register(registry, tempDir);
-    }
 
     @LocalServerPort
     int port;
 
     @Test
-    @DisplayName("with the ApiDefaultAccess of U3 in place every /api/** request requires login")
-    void apiRequiresLoginWithU3() {
+    @DisplayName("contributors are applied in ascending order so the earlier rule wins")
+    void appliedInOrder() {
         HttpTestClient client = new HttpTestClient(port);
 
-        // U3 が API の既定の扱いを「ログイン必須」にしたため、公開の一覧に無い /api/** はログインなしで 401 になる。
-        // 決まりを足さない状態（U1 だけ）の確認は、U3 の ApiDefaultAccessIT が受け持つ。
-        assertThat(client.get("/api/test-fixture/number?value=1").statusCode()).isEqualTo(401);
+        assertThat(TestSecurityExtensions.CONTRIBUTION_ORDER).containsSubsequence(100, 200);
+        assertThat(client.get("/api/test-fixture/number?value=1").statusCode()).isEqualTo(200);
         assertThat(client.get("/api/test-fixture/business").statusCode()).isEqualTo(401);
-        assertThat(client.get("/api/no-such-api").statusCode()).isEqualTo(401);
-    }
-
-    @Nested
-    @TestPropertySource(properties = "mastersmith.test-fixture.security-contributors=true")
-    @DisplayName("with contributors of order 100 and 200")
-    class WithContributors {
-
-        @LocalServerPort
-        int nestedPort;
-
-        @Test
-        @DisplayName("contributors are applied in ascending order so the earlier rule wins")
-        void appliedInOrder() {
-            HttpTestClient client = new HttpTestClient(nestedPort);
-
-            assertThat(TestSecurityExtensions.CONTRIBUTION_ORDER).containsSubsequence(100, 200);
-            assertThat(client.get("/api/test-fixture/number?value=1").statusCode())
-                    .isEqualTo(200);
-            assertThat(client.get("/api/test-fixture/business").statusCode()).isEqualTo(401);
-        }
-
-        @Test
-        @DisplayName("U1 public rules still come first")
-        void publicRulesFirst() {
-            HttpTestClient client = new HttpTestClient(nestedPort);
-
-            assertThat(client.get("/actuator/health").statusCode()).isEqualTo(200);
-            assertThat(client.get("/api/problems/not-found").statusCode()).isEqualTo(200);
-        }
-    }
-
-    /** 同じ order の決まりが2つある場合の役（部品の走査の対象にしないよう、注釈を付けずに起動の元として渡す）。 */
-    static class DuplicateOrderContributors {
-
-        @Bean
-        SecurityRuleContributor firstContributor() {
-            return contributor(150);
-        }
-
-        @Bean
-        SecurityRuleContributor secondContributor() {
-            return contributor(150);
-        }
-
-        private static SecurityRuleContributor contributor(int order) {
-            return new SecurityRuleContributor() {
-                @Override
-                public void contribute(HttpSecurity http) {
-                    // 起動の検査で失敗するため、決まりは足さない。
-                }
-
-                @Override
-                public int getOrder() {
-                    return order;
-                }
-            };
-        }
-    }
-
-    /** API の既定の扱いが2つある場合の役。 */
-    static class TwoDefaultAccesses {
-
-        @Bean
-        ApiDefaultAccess firstDefaultAccess() {
-            return () -> true;
-        }
-
-        @Bean
-        ApiDefaultAccess secondDefaultAccess() {
-            return () -> false;
-        }
-    }
-
-    private void start(Class<?> extra) {
-        new SpringApplicationBuilder(MastersmithApplication.class, extra)
-                .run("--spring.datasource.url=" + TestDatabase.url(tempDir.resolve("startup")), "--server.port=0")
-                .close();
     }
 
     @Test
-    @DisplayName("duplicate contributor order stops the startup")
-    void duplicateOrderFails() {
-        assertThatThrownBy(() -> start(DuplicateOrderContributors.class))
-                .rootCause()
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("[150]");
-    }
+    @DisplayName("U1 public rules still come first")
+    void publicRulesFirst() {
+        HttpTestClient client = new HttpTestClient(port);
 
-    @Test
-    @DisplayName("two ApiDefaultAccess beans stop the startup")
-    void twoDefaultAccessesFail() {
-        assertThatThrownBy(() -> start(TwoDefaultAccesses.class))
-                .rootCause()
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("ApiDefaultAccess");
+        assertThat(client.get("/actuator/health").statusCode()).isEqualTo(200);
+        assertThat(client.get("/api/problems/not-found").statusCode()).isEqualTo(200);
     }
 }

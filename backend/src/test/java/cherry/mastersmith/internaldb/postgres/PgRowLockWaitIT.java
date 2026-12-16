@@ -37,7 +37,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * 行の排他の読み取りの待ち（BR3.2）。別の接続が行を排他で持つと、行の排他の読み取り（ヒントの 3 秒）は呼び出しの開始から 3 秒以上 4 秒未満で切れて
- * 409 {@code USER_ADMIN_BUSY}（{@code UserAdminBusyApiIT} の区分）になり、切れた後の同じ接続の書き込みは接続の上限 2 秒で切れる（ヒントの上限が
+ * 409 {@code USER_ADMIN_BUSY}（H2 では {@code UserAdminSecretLeakIT} の上限切れが確かめる区分）になり、切れた後の同じ接続の書き込みは接続の上限 2 秒で切れる（ヒントの上限が
  * 接続に残らない）。同じ接続を確かめるため、プールを 2 本にして 1 本をテストが借り切り、アプリには 1 本だけを残す。
  */
 @InternalDbPostgresIT

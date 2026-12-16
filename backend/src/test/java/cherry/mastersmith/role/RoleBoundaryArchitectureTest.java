@@ -22,11 +22,10 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.testsupport.ArchClasses;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
-import com.tngtech.archunit.core.importer.ClassFileImporter;
-import com.tngtech.archunit.core.importer.ImportOption;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -67,9 +66,7 @@ class RoleBoundaryArchitectureTest {
 
     private static final String DOMAIN = "cherry.mastersmith.role.domain..";
 
-    private static final JavaClasses CLASSES = new ClassFileImporter()
-            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-            .importPackages("cherry.mastersmith");
+    private static final JavaClasses CLASSES = ArchClasses.production();
 
     private static boolean dependsOnPackage(String fromPrefix, String targetPrefix) {
         return CLASSES.stream()

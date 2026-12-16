@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package cherry.mastersmith.businessdata.testsupport;
+package cherry.mastersmith.targetdb.testsupport;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -37,6 +37,10 @@ import java.util.concurrent.atomic.AtomicReference;
  * まとまりも渡さない）。平文の通信なら、目印に {@code COUNT(} を使えば、接続の確かめ（ping・空の問い合わせ）は止めずに、件数の問い合わせで
  * 止まる。通信が暗号化されているとき（MySQL・MariaDB の既定の TLS）は {@link #armAfterLargeChunks(int)} を使う。
  * {@link #release()} で止めた接続を切り、合図を外す（プールは壊れた接続を捨て、次の要求は新しい接続で読む）。
+ *
+ * <p>合図を置かなければ、ただの中継として流し続ける。{@link #close()} で待ち受けとすべての接続を閉じると、アプリからは「つないでいた
+ * 対象DB が止まった」ように見える（{@code AbstractTargetSchemaReaderIT} の止めた DB の確かめ。2巡目 段1で、業務データの時間切れの
+ * 結合テストのほかにも使うため、{@code businessdata.testsupport} からここへ移した）。
  */
 public final class StallingRelay implements AutoCloseable {
 

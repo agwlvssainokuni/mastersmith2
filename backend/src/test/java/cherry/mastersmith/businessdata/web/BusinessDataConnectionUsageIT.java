@@ -32,7 +32,6 @@ import cherry.mastersmith.businessdata.service.TableAccessResolution;
 import cherry.mastersmith.businessdata.service.TableAccessResolver;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataSampleSchema;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataTestApp;
-import cherry.mastersmith.businessdata.testsupport.BusinessDataTestApp.Target;
 import cherry.mastersmith.businessdata.testsupport.CountingDataSource;
 import cherry.mastersmith.businessdata.testsupport.CountingDataSourceConfig;
 import cherry.mastersmith.businessdata.testsupport.ReferenceTables;
@@ -55,7 +54,6 @@ import cherry.mastersmith.targetdb.domain.ReadPurpose;
 import cherry.mastersmith.targetdb.domain.TargetReadOutcome;
 import cherry.mastersmith.targetdb.service.TargetReadAccess;
 import cherry.mastersmith.targetdb.testsupport.ContainerRuntimeCheck;
-import cherry.mastersmith.targetdb.testsupport.SilentServer;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -424,49 +422,6 @@ class BusinessDataConnectionUsageIT {
     @SuppressWarnings("unchecked")
     class References {
 
-        /** 応答しない対象DB（PostgreSQL の見本のスキーマの名前で、接続先だけを応答しないサーバーにする）。 */
-        private SilentServer silent;
-
-        /** 応答しない対象DB へ向けたアプリ（応答しない対象DB の2つのテストで使い回す）。 */
-        private Env silentEnv;
-
-        @BeforeAll
-        void startSilent() {
-            BusinessDataSampleSchema sample =
-                    envs.get(DatabaseProduct.POSTGRESQL).sample();
-            Target base = sample.target();
-            silent = SilentServer.start();
-            BusinessDataTestApp app = BusinessDataTestApp.start(
-                    dir.resolve("silent"),
-                    new Target(
-                            base.product(),
-                            "127.0.0.1",
-                            silent.port(),
-                            base.database(),
-                            base.schema(),
-                            base.user(),
-                            base.password()),
-                    new Class<?>[] {CountingDataSourceConfig.class});
-            closeables.add(app);
-            app.installDsl(sample.model(referenceModel(sample).toArray(DslTable[]::new)));
-            silentEnv = new Env(
-                    sample,
-                    app,
-                    null,
-                    app.reader(schemaFull(sample)),
-                    null,
-                    counter(app, "dataSource"),
-                    counter(app, "targetDataSource"),
-                    null);
-        }
-
-        @AfterAll
-        void stopSilent() {
-            if (silent != null) {
-                silent.close();
-            }
-        }
-
         private HttpResponse<String> definition(Env env, String table, String purpose) {
             Map<String, Object> body = env.sample().body(table);
             if (purpose != null) {
@@ -646,23 +601,6 @@ class BusinessDataConnectionUsageIT {
             }
         }
 
-        @Test
-        @DisplayName("while waiting for a silent target the internal database is not held and the answer is 503")
-        void silentTargetHoldsNoInternalConnection() {
-            CountingDataSource internal = silentEnv.internal();
-            CountingDataSource target = silentEnv.reads();
-            internal.pairWith(target);
-            internal.reset();
-            target.reset();
-
-            HttpResponse<String> response = definition(silentEnv, "src3", "CREATE");
-
-            assertThat(response.statusCode()).as(response.body()).isEqualTo(503);
-            assertThat(HttpTestClient.json(response)).containsEntry("code", "BUSINESS_TARGET_DB_UNAVAILABLE");
-            assertThat(target.peerInUseAtBorrow()).as("対象DB を待つ間に内部DB を借りていない").isZero();
-            assertThat(internal.inUse()).isZero();
-        }
-
         // ── B2: 検索・ラベルの1件読み・確かめの口 ──
 
         /** 検索・ラベルの1件読みの本文（DB の種類ごとの環境で作る）。 */
@@ -795,32 +733,6 @@ class BusinessDataConnectionUsageIT {
                 assertThat(reached.stream().filter(q -> q.startsWith("SELECT")).toList())
                         .as("呼ぶごとに 1 文 " + reached)
                         .hasSize(3);
-            }
-        }
-
-        @Test
-        @DisplayName("a search and a label read on a silent target hold no internal connection and answer 503")
-        void silentTargetForRows() {
-            CountingDataSource internal = silentEnv.internal();
-            CountingDataSource target = silentEnv.reads();
-            internal.pairWith(target);
-
-            for (String kind : List.of("search", "label")) {
-                internal.reset();
-                target.reset();
-                HttpResponse<String> response = silentEnv
-                        .app()
-                        .post(
-                                BusinessDataPaths.REFERENCE_ROWS,
-                                silentEnv.referenceReader().token(),
-                                rowsBody(silentEnv, kind));
-
-                assertThat(response.statusCode()).as(response.body()).isEqualTo(503);
-                assertThat(HttpTestClient.json(response)).containsEntry("code", "BUSINESS_TARGET_DB_UNAVAILABLE");
-                assertThat(target.peerInUseAtBorrow())
-                        .as("対象DB を待つ間に内部DB を借りていない")
-                        .isZero();
-                assertThat(internal.inUse()).isZero();
             }
         }
     }

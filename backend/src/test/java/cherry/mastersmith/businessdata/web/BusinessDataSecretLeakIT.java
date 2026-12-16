@@ -166,14 +166,20 @@ class BusinessDataSecretLeakIT {
         sample.addObjects("INSERT INTO %s" + W_TGT + " (id, v, l) VALUES (90, '" + ReferenceWrites.TARGET_MARK + "', '"
                 + ReferenceWrites.TARGET_MARK + "')");
         DslModel model = model();
-        app = BusinessDataTestApp.start(dir.resolve("main"), sample.target(), sample.writer(), new Class<?>[] {
-            FailingAuditEventRepositoryConfig.class
-        });
+        // このクラスは時間を確かめない（漏えいだけを見る）。参照先の文の上限を既定の 5 秒から 1 秒にして、時間切れの失敗を早く起こす
+        // （2巡目 段1。既定の上限での時間は BusinessDataReadTimeoutIT・BusinessDataWriteTimeoutIT が確かめる）。
+        app = BusinessDataTestApp.start(
+                dir.resolve("main"),
+                sample.target(),
+                sample.writer(),
+                new Class<?>[] {FailingAuditEventRepositoryConfig.class},
+                "--mastersmith.target-db.query-timeout.reference=1s");
         failing = app.bean(FailingAuditEventRepository.class);
         failing.mode(FailingAuditEventRepositoryConfig.Mode.NONE);
         app.installDsl(model);
         BusinessDataTestApp.Target target = sample.target();
-        // 接続を拒む番号（コンテナの番号を閉じたホストの 1 番）へ向けたアプリ（503 の確かめ）。
+        // 接続を拒む番号（コンテナの番号を閉じたホストの 1 番）へ向けたアプリ（503 の確かめ）。接続の待ちの上限は、設定が受け付ける最小の
+        // 250ms にする（既定の 3 秒を待たない。2巡目 段1。既定の上限での時間は時間切れの結合テストが確かめる）。
         refused = BusinessDataTestApp.start(
                 dir.resolve("refused"),
                 new BusinessDataTestApp.Target(
@@ -185,7 +191,8 @@ class BusinessDataSecretLeakIT {
                         target.user(),
                         target.password()),
                 sample.writer(),
-                new Class<?>[0]);
+                new Class<?>[0],
+                "--mastersmith.target-db.connect-timeout=250ms");
         refused.installDsl(model);
     }
 

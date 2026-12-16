@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.businessdata.testsupport;
 
+import cherry.mastersmith.targetdb.testsupport.StallingRelay;
 import cherry.mastersmith.targetdb.testsupport.TargetDbTestDatabase;
 import java.sql.Connection;
 import java.sql.PreparedStatement;

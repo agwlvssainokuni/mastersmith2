@@ -49,9 +49,12 @@ import org.testcontainers.utility.MountableFile;
  * <ul>
  *   <li>(a) リポジトリの台本（01・02・03）を初期化の場所に写して起動し、書き込みのアカウント {@code mastersmith_writer} は見本の表の
  *       行の操作が通り、DDL（CREATE・DROP・ALTER・TRUNCATE・INDEX・VIEW・SCHEMA）と一時の表は拒まれ、読み取りのアカウントでは書けない
- *   <li>(b) 01・02 だけで起動し、03 を {@code exec} で2回流して同じ結果になり、パスワードを替えて流し直すと新しいパスワードで入れて
- *       古いパスワードでは入れない（既にあるボリュームへの足し方。docs/target-db.md）
+ *   <li>(b) 書き込みのアカウントを消して 01・02 だけの状態にし、03 を {@code exec} で2回流して同じ結果になり、パスワードを替えて
+ *       流し直すと新しいパスワードで入れて古いパスワードでは入れない（既にあるボリュームへの足し方。docs/target-db.md）
  * </ul>
+ *
+ * <p>2巡目 段1で、(a) と (b) を1つのコンテナで続けて確かめる形にした（もとは DB の種類ごとに (a)・(b) で2つのコンテナを起動していた）。
+ * (b) の前提（01・02 だけで書き込みのアカウントが無い状態）は、(a) の後に管理者でアカウントを消して作る。
  *
  * <p>パスワードはテストの中の乱数。値は環境変数で渡し、コマンド行に出さない。
  */
@@ -64,8 +67,8 @@ class TargetDbSampleInitScriptIT {
 
     private static final String INIT_DIR = "/docker-entrypoint-initdb.d/";
 
-    /** (b) で 03 を置く、初期化の場所の外の置き場。 */
-    private static final String LATER_DIR = "/mastersmith-later/";
+    /** 書き込みのアカウントの台本の置き場（初期化の場所。(b) では同じ台本を {@code exec} で流す）。 */
+    private static final String WRITER_SCRIPT = INIT_DIR + "03-writer-account.sh";
 
     /** リポジトリの台本の置き場を、テストの作業ディレクトリ（backend）から上へたどって探す。 */
     private static Path scripts(DatabaseProduct product) {
@@ -84,7 +87,7 @@ class TargetDbSampleInitScriptIT {
     }
 
     private static JdbcDatabaseContainer<?> container(
-            DatabaseProduct product, String admin, String reader, String writer, boolean withWriterScript) {
+            DatabaseProduct product, String admin, String reader, String writer) {
         JdbcDatabaseContainer<?> container = switch (product) {
             case POSTGRESQL ->
                 new PostgreSQLContainer(TargetDbImages.postgres())
@@ -111,8 +114,7 @@ class TargetDbSampleInitScriptIT {
                         MountableFile.forHostPath(dir.resolve("02-reader-account.sh"), 0755),
                         INIT_DIR + "02-reader-account.sh")
                 .withCopyFileToContainer(
-                        MountableFile.forHostPath(dir.resolve("03-writer-account.sh"), 0755),
-                        (withWriterScript ? INIT_DIR : LATER_DIR) + "03-writer-account.sh");
+                        MountableFile.forHostPath(dir.resolve("03-writer-account.sh"), 0755), WRITER_SCRIPT);
         return container;
     }
 
@@ -172,32 +174,40 @@ class TargetDbSampleInitScriptIT {
         }
     }
 
-    @ParameterizedTest(name = "{0}")
-    @EnumSource(DatabaseProduct.class)
-    @DisplayName(
-            "the init scripts create a writer that can change rows but cannot run DDL, and the reader cannot write")
-    void initScripts(DatabaseProduct product) throws Exception {
-        String admin = TestDatabase.randomSecret();
-        String reader = TestDatabase.randomSecret();
-        String writer = TestDatabase.randomSecret();
-        try (JdbcDatabaseContainer<?> container = container(product, admin, reader, writer, true)) {
-            container.start();
-
-            assertWriterRights(container, product, writer);
-            assertReaderCannotWrite(container, product, reader);
+    /** 管理者で書き込みのアカウントを消し、01・02 だけの状態にする（(b) の前提）。 */
+    private static void dropWriter(JdbcDatabaseContainer<?> container, DatabaseProduct product, String admin)
+            throws SQLException {
+        String adminUser = product == DatabaseProduct.POSTGRESQL ? "target_admin" : "root";
+        try (Connection connection = connect(container, product, adminUser, admin);
+                Statement statement = connection.createStatement()) {
+            if (product == DatabaseProduct.POSTGRESQL) {
+                // 権限と既定の権限を外してからロールを消す。
+                statement.execute("DROP OWNED BY " + WRITER);
+                statement.execute("DROP ROLE " + WRITER);
+            } else {
+                statement.execute("DROP USER '" + WRITER + "'@'%'");
+            }
         }
     }
 
     @ParameterizedTest(name = "{0}")
     @EnumSource(DatabaseProduct.class)
-    @DisplayName("running the writer script twice on an existing database gives the same result and a new password")
-    void rerunOnExistingDatabase(DatabaseProduct product) throws Exception {
+    @DisplayName("the init scripts create a writer that can change rows but cannot run DDL and the reader cannot write,"
+            + " and running the writer script twice on an existing database gives the same result and a new password")
+    void initScriptsAndRerun(DatabaseProduct product) throws Exception {
         String admin = TestDatabase.randomSecret();
         String reader = TestDatabase.randomSecret();
         String writer = TestDatabase.randomSecret();
         String renewed = TestDatabase.randomSecret();
-        try (JdbcDatabaseContainer<?> container = container(product, admin, reader, writer, false)) {
+        try (JdbcDatabaseContainer<?> container = container(product, admin, reader, writer)) {
             container.start();
+
+            // (a) 初期化の場所の台本で作ったアカウント
+            assertWriterRights(container, product, writer);
+            assertReaderCannotWrite(container, product, reader);
+
+            // (b) 既にあるボリュームへの足し方
+            dropWriter(container, product, admin);
             assertThatThrownBy(() -> connect(container, product, WRITER, writer).close())
                     .as("01・02 だけでは書き込みのアカウントが無い")
                     .isInstanceOf(SQLException.class);
@@ -225,7 +235,7 @@ class TargetDbSampleInitScriptIT {
 
     private static ExecResult run(JdbcDatabaseContainer<?> container, String password) throws Exception {
         return container.execInContainer(ExecConfig.builder()
-                .command(new String[] {"bash", LATER_DIR + "03-writer-account.sh"})
+                .command(new String[] {"bash", WRITER_SCRIPT})
                 .envVars(Map.of("MASTERSMITH_SAMPLE_TARGETDB_WRITER_PASSWORD", password))
                 .build());
     }

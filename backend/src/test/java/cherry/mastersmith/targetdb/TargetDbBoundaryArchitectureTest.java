@@ -19,11 +19,10 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.testsupport.ArchClasses;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaCall;
 import com.tngtech.archunit.core.domain.JavaClasses;
-import com.tngtech.archunit.core.importer.ClassFileImporter;
-import com.tngtech.archunit.core.importer.ImportOption;
 import java.sql.Statement;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
@@ -37,9 +36,7 @@ class TargetDbBoundaryArchitectureTest {
 
     private static final String TARGETDB = "cherry.mastersmith.targetdb..";
 
-    private static final JavaClasses CLASSES = new ClassFileImporter()
-            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-            .importPackages("cherry.mastersmith");
+    private static final JavaClasses CLASSES = ArchClasses.production();
 
     /** 書き込み・DDL を発行する JDBC と Spring の JDBC の操作の名前。 */
     private static final Set<String> UPDATE_METHODS = Set.of(

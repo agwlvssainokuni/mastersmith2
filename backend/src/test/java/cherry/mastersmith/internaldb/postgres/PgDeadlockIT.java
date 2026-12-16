@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import cherry.mastersmith.internaldb.testsupport.ConflictProbe;
 import cherry.mastersmith.internaldb.testsupport.InternalDbPostgresIT;
 import cherry.mastersmith.internaldb.testsupport.PgApp;
+import cherry.mastersmith.internaldb.testsupport.PgSharedApp;
 import cherry.mastersmith.internaldb.testsupport.PortableFixture;
 import java.net.http.HttpResponse;
 import java.sql.Connection;
@@ -28,7 +29,6 @@ import java.sql.Statement;
 import java.util.Map;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,6 +40,10 @@ import org.junit.jupiter.api.Test;
  * 待ちに入ったのを {@code pg_stat_activity} で観測した直後に、保持側がロールの行を取りに行くと輪ができる。合否は「ちょうど一方が排他の失敗
  * （40P01）で終わり、もう一方は続けられる」。どちらが犠牲になるかは合否にしない（NFR 設計 DD-2 の入れ替え。計画の「この計画が決める点」）。
  * 待ち続けないこと（10 秒以内に終わる）と、{@code deadlock_timeout} が 1 秒であることも確かめる。
+ *
+ * <p>2巡目 段1で、クラスごとのアプリから JVM で共有のアプリ（{@link PgSharedApp}）
+ * に替えた（握るロール・グループは実行ごとの名前で作り、握りは各テストの後に解く（待ちの観測は同じデータベースの待ちだけを数え、
+ * クラスは順に流れる））。
  */
 @InternalDbPostgresIT
 class PgDeadlockIT {
@@ -52,13 +56,8 @@ class PgDeadlockIT {
 
     @BeforeAll
     static void start() {
-        app = PgApp.start();
+        app = PgSharedApp.get();
         fixture = new PortableFixture(app);
-    }
-
-    @AfterAll
-    static void stop() {
-        app.close();
     }
 
     @BeforeEach

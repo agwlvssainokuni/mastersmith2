@@ -20,11 +20,10 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.testsupport.ArchClasses;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
-import com.tngtech.archunit.core.importer.ClassFileImporter;
-import com.tngtech.archunit.core.importer.ImportOption;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -37,9 +36,7 @@ class InvitationBoundaryArchitectureTest {
 
     private static final String INVITATION = "cherry.mastersmith.invitation..";
 
-    private static final JavaClasses CLASSES = new ClassFileImporter()
-            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-            .importPackages("cherry.mastersmith");
+    private static final JavaClasses CLASSES = ArchClasses.production();
 
     /** JPA のエンティティ。 */
     private static final DescribedPredicate<JavaClass> ENTITY = DescribedPredicate.describe(

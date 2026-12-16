@@ -7,7 +7,7 @@
 | パス | 層 |
 |---|---|
 | `backend/src/test/java/cherry/mastersmith/dsl/DslBoundaryArchitectureTest.java` | [Arch] |
-| `backend/src/test/java/cherry/mastersmith/dsl/DslSchemaPublicationIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/config/ExposureIT.java`（組 `DslSchemaPublication`） | [IT]（2巡目 段1で、もとの `DslSchemaPublicationIT` を、同じ RANDOM_PORT の文脈の `ExposureIT` の組にした） |
 | `backend/src/test/java/cherry/mastersmith/dsl/domain/DslErrorTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/dsl/domain/DslModelTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/dsl/domain/DslModelToStringTest.java` | [Unit] |
@@ -1015,9 +1015,9 @@
 | OU | OU-2.1 | └ 配信用の写し（static）が正本と同じ |  |  | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `DslSchemaPublicationIT#schemaIsPublic` [IT]
-- C02: `DslSchemaPublicationIT#schemaDescribesUnsignedNames` [IT]
-- C03: `DslSchemaPublicationIT#schemaHeadersAndCopy` [IT]
+- C01: `config.ExposureIT.DslSchemaPublication#schemaIsPublic` [IT]（2巡目 段1で、もとの `DslSchemaPublicationIT` から移した。文脈の違いは公開の試しの API の設定だけで、JSON Schema の配信に関わらない）
+- C02: `config.ExposureIT.DslSchemaPublication#schemaDescribesUnsignedNames` [IT]（同上）
+- C03: `config.ExposureIT.DslSchemaPublication#schemaHeadersAndCopy` [IT]（同上）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。3列とも同じ要求を送るが、OU は重ならない。

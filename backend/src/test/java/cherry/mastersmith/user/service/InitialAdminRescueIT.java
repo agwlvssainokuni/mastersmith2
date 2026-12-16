@@ -37,8 +37,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -47,8 +45,24 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 /**
- * 初期管理者の救済の結合テスト（Intent 261004-safety-carryover の FR1.1〜FR1.8・FR1.2a・NFR2・R-08）。組み込みの H2 で起動を2回
- * 行う。1回目の起動で初期管理者を作り、状態を整えてから閉じ、2回目の起動で救済を確かめる。
+ * 初期管理者の救済の失敗の場合の結合テスト（Intent 261004-safety-carryover の FR1.2a・FR1.8・NFR2）。組み込みの H2 で起動を2回
+ * 行う。1回目の起動で初期管理者を作り、状態を整えてから閉じ、2回目の起動で救済の途中の失敗と監査の書き込みの失敗を確かめる。
+ *
+ * <p>2巡目 段1で、次の確かめをほかのテストへ寄せて消した（アプリの起動が 18 回から 4 回になった）。
+ *
+ * <ul>
+ *   <li>3つの条件の救済（{@code #rescuesAllThreeConditions}）: 同じ準備で救済の結果とログ・監査を TRACE で確かめる
+ *       {@code UserSecretLeakIT.InitialAdmin} にまとめた。
+ *   <li>1つの条件だけの救済の3回（{@code #rescuesSingleCondition}）: 書き込みは条件によらず同じ1つの道
+ *       （{@link UserAccountService#rescueInitialAdmin}）で、条件の判定は {@code UserAccountServiceTest#rescueSingleConditions}、
+ *       監査の値（条件の並び）は {@code InitialAdminRescueConditionTest} が確かめる。
+ *   <li>救済が要らない場合（{@code #notNeeded}）: 同じ再起動（有効で設定のパスワードと一致する管理者）を {@code
+ *       InitialAdminIT#createsOnce} の2回目の起動で確かめる。
+ *   <li>設定の誤り（短いパスワード。R-08）と設定なし（{@code #invalidPasswordRescuesNobody}・{@code #withoutSettingsNothingHappens}）:
+ *       設定の検査で止まり救済を呼ばないこと（{@link InitialAdminInitializer} の検査の分岐）は
+ *       {@code InitialAdminInitializerTest#invalidSettings}、実際の起動の WARN と値の漏れは {@code InitialAdminIT#invalidPassword}
+ *       が確かめる。
+ * </ul>
  */
 @ExtendWith(OutputCaptureExtension.class)
 class InitialAdminRescueIT {
@@ -61,7 +75,7 @@ class InitialAdminRescueIT {
     Path tempDir;
 
     /** 1回目の起動で整えた状態。 */
-    private record Prepared(long userId, String cookie, String previousPassword, String previousHash, int auditRows) {}
+    private record Prepared(long userId, String previousPassword, String previousHash, int auditRows) {}
 
     private static ConfigurableApplicationContext start(Path dir, List<Class<?>> extraSources, String... args) {
         List<String> all = new ArrayList<>();
@@ -99,7 +113,6 @@ class InitialAdminRescueIT {
             long userId = jdbc.queryForObject("SELECT user_id FROM users WHERE email = ?", Long.class, EMAIL);
             HttpResponse<String> login = api(context).login(EMAIL, password);
             assertThat(login.statusCode()).isEqualTo(200);
-            String cookie = AuthApi.cookieValue(login);
             String previousPassword = "起動の前のパスワード-" + TestDatabase.randomSecret();
             if (suspend) {
                 jdbc.update("UPDATE users SET suspended = TRUE WHERE user_id = ?", userId);
@@ -121,7 +134,7 @@ class InitialAdminRescueIT {
             }
             String previousHash =
                     jdbc.queryForObject("SELECT password_hash FROM users WHERE user_id = ?", String.class, userId);
-            return new Prepared(userId, cookie, previousPassword, previousHash, auditCount(jdbc));
+            return new Prepared(userId, previousPassword, previousHash, auditCount(jdbc));
         }
     }
 
@@ -155,110 +168,6 @@ class InitialAdminRescueIT {
                 .filter(record -> level.equals(record.get("level")))
                 .filter(record -> message.equals(record.get("message")))
                 .toList();
-    }
-
-    @Test
-    @DisplayName(
-            "a suspended, non-admin, locked initial admin with another password and live refresh tokens is rescued")
-    void rescuesAllThreeConditions(CapturedOutput output) {
-        String password = "初期管理者-" + TestDatabase.randomSecret();
-        Prepared prepared = prepare(tempDir.resolve("all"), password, true, true, true, true);
-        int before = output.getOut().length();
-
-        try (ConfigurableApplicationContext context = start(tempDir.resolve("all"), List.of(), settings(password))) {
-            JdbcTemplate jdbc = jdbc(context);
-            Map<String, Object> user = user(jdbc, prepared.userId());
-            assertThat(user).containsEntry("SUSPENDED", false).containsEntry("ADMIN_FLAG", true);
-            assertThat((String) user.get("PASSWORD_HASH")).isNotEqualTo(prepared.previousHash());
-            assertThat(new BCryptPasswordEncoder().matches(password, (String) user.get("PASSWORD_HASH")))
-                    .isTrue();
-            assertThat(lockState(jdbc, prepared.userId()))
-                    .containsEntry("CONSECUTIVE_FAILURES", 0)
-                    .containsEntry("LOCKED_UNTIL", null);
-            assertThat(activeTokens(jdbc, prepared.userId()))
-                    .as("起動の前のリフレッシュトークンはすべて無効")
-                    .isZero();
-            assertThat(rescueRows(jdbc))
-                    .singleElement()
-                    .satisfies(row -> assertThat(row)
-                            .containsEntry("EVENT_TYPE", "INITIAL_ADMIN_RESCUED")
-                            .containsEntry("RESULT", "SUCCESS")
-                            .containsEntry("TARGET_USER_ID", prepared.userId())
-                            .containsEntry("ACTOR_USER_ID", null)
-                            .containsEntry("SOURCE_IP", "system")
-                            .containsEntry("REJECTION_KIND", "SUSPENDED+NO_ADMIN+PASSWORD")
-                            .containsEntry("ENTERED_EMAIL", null)
-                            .containsEntry("FAILURE_REASON", null)
-                            .containsEntry("USER_AGENT", null)
-                            .containsEntry("REQUEST_PATH", null)
-                            .containsEntry("TRACE_ID", null)
-                            .containsEntry("DSL_HASH", null)
-                            .containsEntry("DSL_SOURCE", null)
-                            .containsEntry("TARGET_INVITATION_ID", null));
-
-            AuthApi api = api(context);
-            assertThat(api.refresh(prepared.cookie(), api.origin()).statusCode())
-                    .as("起動の前のリフレッシュトークンは更新に使えない")
-                    .isEqualTo(401);
-            assertThat(api.login(EMAIL, password).statusCode())
-                    .as("設定のパスワードでログインできる")
-                    .isEqualTo(200);
-            assertThat(api.login(EMAIL, prepared.previousPassword()).statusCode())
-                    .isEqualTo(401);
-        }
-        String startup = output.getOut().substring(before);
-        assertThat(initializerLogs(startup, "WARN", "初期管理者を救済しました"))
-                .singleElement()
-                .satisfies(record -> assertThat(record)
-                        .containsEntry("maskedEmail", "r***@example.com")
-                        .containsEntry("conditions", "SUSPENDED+NO_ADMIN+PASSWORD")
-                        .doesNotContainKey("email"));
-        JsonLogRecords.assertContainsNoSecret(output.getAll(), password, prepared.previousPassword(), EMAIL);
-    }
-
-    @ParameterizedTest(name = "[{index}] {3}")
-    @DisplayName("each single condition alone is rescued and recorded with its own value")
-    @CsvSource({"true,false,false,SUSPENDED", "false,true,false,NO_ADMIN", "false,false,true,PASSWORD"})
-    void rescuesSingleCondition(boolean suspend, boolean revokeAdmin, boolean changePassword, String expected) {
-        String password = "初期管理者-" + TestDatabase.randomSecret();
-        Path dir = tempDir.resolve(expected);
-        Prepared prepared = prepare(dir, password, suspend, revokeAdmin, changePassword, false);
-
-        try (ConfigurableApplicationContext context = start(dir, List.of(), settings(password))) {
-            JdbcTemplate jdbc = jdbc(context);
-            assertThat(user(jdbc, prepared.userId()))
-                    .containsEntry("SUSPENDED", false)
-                    .containsEntry("ADMIN_FLAG", true);
-            assertThat(activeTokens(jdbc, prepared.userId())).isZero();
-            assertThat(rescueRows(jdbc))
-                    .singleElement()
-                    .satisfies(row -> assertThat(row).containsEntry("REJECTION_KIND", expected));
-            assertThat(api(context).login(EMAIL, password).statusCode()).isEqualTo(200);
-        }
-    }
-
-    @Test
-    @DisplayName("an active admin whose password matches is left untouched and no audit row is added")
-    void notNeeded(CapturedOutput output) {
-        String password = "初期管理者-" + TestDatabase.randomSecret();
-        Path dir = tempDir.resolve("none-needed");
-        Prepared prepared = prepare(dir, password, false, false, false, false);
-        int before = output.getOut().length();
-
-        try (ConfigurableApplicationContext context = start(dir, List.of(), settings(password))) {
-            JdbcTemplate jdbc = jdbc(context);
-            assertThat(user(jdbc, prepared.userId()))
-                    .containsEntry("SUSPENDED", false)
-                    .containsEntry("ADMIN_FLAG", true)
-                    .containsEntry("PASSWORD_HASH", prepared.previousHash());
-            assertThat(activeTokens(jdbc, prepared.userId()))
-                    .as("リフレッシュトークンは無効にしない")
-                    .isEqualTo(1);
-            assertThat(auditCount(jdbc)).isEqualTo(prepared.auditRows());
-        }
-        String startup = output.getOut().substring(before);
-        assertThat(initializerLogs(startup, "INFO", "初期管理者は既にいるため、作成しませんでした")).hasSize(1);
-        assertThat(initializerLogs(startup, "WARN", "初期管理者を救済しました")).isEmpty();
     }
 
     @Test
@@ -328,44 +237,5 @@ class InitialAdminRescueIT {
                         .containsEntry("auditEventType", "INITIAL_ADMIN_RESCUED")
                         .containsEntry("sourceIp", "system"));
         assertThat(initializerLogs(startup, "WARN", "初期管理者を救済しました")).hasSize(1);
-    }
-
-    @Test
-    @DisplayName("a configured password shorter than 12 characters rescues nobody and warns (R-08)")
-    void invalidPasswordRescuesNobody(CapturedOutput output) {
-        String password = "初期管理者-" + TestDatabase.randomSecret();
-        Path dir = tempDir.resolve("short");
-        Prepared prepared = prepare(dir, password, true, true, false, false);
-        String shortPassword = "t" + TestDatabase.randomSecret().substring(0, 9);
-        int before = output.getOut().length();
-
-        try (ConfigurableApplicationContext context = start(dir, List.of(), settings(shortPassword))) {
-            JdbcTemplate jdbc = jdbc(context);
-            assertThat(user(jdbc, prepared.userId()))
-                    .containsEntry("SUSPENDED", true)
-                    .containsEntry("ADMIN_FLAG", false)
-                    .containsEntry("PASSWORD_HASH", prepared.previousHash());
-            assertThat(activeTokens(jdbc, prepared.userId())).isEqualTo(1);
-            assertThat(auditCount(jdbc)).isEqualTo(prepared.auditRows());
-        }
-        String startup = output.getOut().substring(before);
-        assertThat(initializerLogs(startup, "WARN", "初期管理者を作成しませんでした")).hasSize(1);
-        assertThat(initializerLogs(startup, "WARN", "初期管理者を救済しました")).isEmpty();
-        JsonLogRecords.assertContainsNoSecret(output.getAll(), shortPassword);
-    }
-
-    @Test
-    @DisplayName("without the settings a suspended existing user is left untouched")
-    void withoutSettingsNothingHappens() {
-        String password = "初期管理者-" + TestDatabase.randomSecret();
-        Path dir = tempDir.resolve("no-settings");
-        Prepared prepared = prepare(dir, password, true, false, false, false);
-
-        try (ConfigurableApplicationContext context = start(dir, List.of())) {
-            JdbcTemplate jdbc = jdbc(context);
-            assertThat(user(jdbc, prepared.userId())).containsEntry("SUSPENDED", true);
-            assertThat(activeTokens(jdbc, prepared.userId())).isEqualTo(1);
-            assertThat(auditCount(jdbc)).isEqualTo(prepared.auditRows());
-        }
     }
 }

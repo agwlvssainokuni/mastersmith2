@@ -13,9 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
 //
 // 業務データの記憶のテスト（Intent 261016-business-data-views の U3 の L3、計画 Step 5、U3-NFR4.2・4.22、R-04）。
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+// 画面（DOM）を使わないため node の環境で流す。ブラウザの保存に触れないことは、vi.stubGlobal で置いた書き込みを記録する
+// だけの偽の localStorage・sessionStorage で確かめる（2巡目 段1）。
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { notifyLoginScopeChanged } from '../../app/login-state/loginScope'
 import { parseTableDefinition } from './businessDataParse'
 import {
@@ -47,6 +50,32 @@ const LIST: ListState = { search: {}, sort: null, page: 3, size: 50, searchExpan
 
 function table(n: number) {
   return { schemaName: 's', tableName: `t${n}` }
+}
+
+/** 書き込み（setItem・removeItem・clear）を記録するだけの偽の保存。本物の Storage と同じく読み書きはでき、length を持つ */
+function recordingStorage() {
+  const writes: string[] = []
+  const items = new Map<string, string>()
+  return {
+    writes,
+    get length() {
+      return items.size
+    },
+    key: (index: number) => [...items.keys()][index] ?? null,
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      writes.push(`setItem ${key}`)
+      items.set(key, String(value))
+    },
+    removeItem: (key: string) => {
+      writes.push(`removeItem ${key}`)
+      items.delete(key)
+    },
+    clear: () => {
+      writes.push('clear')
+      items.clear()
+    },
+  }
 }
 
 beforeEach(() => clearBusinessDataStore())
@@ -119,11 +148,15 @@ describe('businessDataStore', () => {
   })
 
   it('never touches the browser storage', () => {
-    localStorage.clear()
-    sessionStorage.clear()
+    const local = recordingStorage()
+    const session = recordingStorage()
+    vi.stubGlobal('localStorage', local)
+    vi.stubGlobal('sessionStorage', session)
     putRowKey({ code: 'A01' }, ROLE)
     saveListState(SAMPLE_REF, ROLE, LIST)
-    expect(localStorage.length).toBe(0)
-    expect(sessionStorage.length).toBe(0)
+    expect(local.length).toBe(0)
+    expect(session.length).toBe(0)
+    expect(local.writes).toEqual([])
+    expect(session.writes).toEqual([])
   })
 })

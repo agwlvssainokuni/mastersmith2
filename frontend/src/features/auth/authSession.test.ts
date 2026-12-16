@@ -13,9 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
 //
 // AuthSession のテスト（BR8.3、BR8.4、BR8.6）。認証の API の呼び出しを差し替えて状態の移り変わりを確かめる。
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+// 画面（DOM）を使わないため node の環境で流す。ブラウザの保存と Cookie に何も書かないことは、vi.stubGlobal で置いた
+// 書き込みを記録するだけの偽の localStorage・sessionStorage・document で確かめる（2巡目 段1）。
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetApiClient } from '../../shared/api-client/apiClient'
 import { problemJsonResponse } from '../../shared/testing/apiResponses'
 import type { TokenResult } from './authApi'
@@ -45,14 +48,35 @@ const tokens: TokenResult = {
   },
 }
 
+/** 書き込み（setItem・removeItem・clear）を記録するだけの偽の保存。本物の Storage と同じく読み書きはでき、length を持つ */
+function recordingStorage() {
+  const writes: string[] = []
+  const items = new Map<string, string>()
+  return {
+    writes,
+    get length() {
+      return items.size
+    },
+    key: (index: number) => [...items.keys()][index] ?? null,
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      writes.push(`setItem ${key}`)
+      items.set(key, String(value))
+    },
+    removeItem: (key: string) => {
+      writes.push(`removeItem ${key}`)
+      items.delete(key)
+    },
+    clear: () => {
+      writes.push('clear')
+      items.clear()
+    },
+  }
+}
+
 beforeEach(() => {
   resetAuthSession()
   resetApiClient()
-})
-
-afterEach(() => {
-  window.localStorage.clear()
-  window.sessionStorage.clear()
 })
 
 describe('authSession', () => {
@@ -78,14 +102,22 @@ describe('authSession', () => {
   })
 
   it('keeps the token in memory only and writes nothing to browser storage', async () => {
+    const local = recordingStorage()
+    const session = recordingStorage()
+    const fakeDocument = { cookie: '' }
+    vi.stubGlobal('localStorage', local)
+    vi.stubGlobal('sessionStorage', session)
+    vi.stubGlobal('document', fakeDocument)
     vi.spyOn(authApi, 'requestLogin').mockResolvedValue(tokens)
 
     await login('user@example.com', 'パスワード')
 
     expect(getAuthSnapshot().status).toBe('LoggedIn')
-    expect(window.localStorage.length).toBe(0)
-    expect(window.sessionStorage.length).toBe(0)
-    expect(document.cookie).not.toContain('access-token')
+    expect(local.length).toBe(0)
+    expect(session.length).toBe(0)
+    expect(local.writes).toEqual([])
+    expect(session.writes).toEqual([])
+    expect(fakeDocument.cookie).not.toContain('access-token')
   })
 
   it('propagates a failed login and stays logged out', async () => {

@@ -41,8 +41,7 @@ final class PostgresTestDatabase extends TargetDbTestDatabase {
 
     private final PostgreSQLContainer container;
 
-    PostgresTestDatabase(boolean shared) {
-        super(shared);
+    PostgresTestDatabase() {
         this.container = new PostgreSQLContainer(TargetDbImages.postgres()).withPassword(adminPassword);
     }
 

@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment node
 //
 // グループの管理の画面の登録と文言のテスト（Intent 261004-role-menu の U6 の D1・D2、NFR1.1・NFR4.3、計画 10節の 2）。
 // 2つの道で、管理者でないとき decideRoute が ADMIN_FORBIDDEN、未ログインはログインへ、管理者は画面を描く。画面の部品は

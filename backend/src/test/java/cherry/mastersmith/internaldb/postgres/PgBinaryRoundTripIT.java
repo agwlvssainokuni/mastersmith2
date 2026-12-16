@@ -24,6 +24,7 @@ import cherry.mastersmith.dslmanage.domain.DslSource;
 import cherry.mastersmith.dslmanage.repository.DslPreviewRepository;
 import cherry.mastersmith.internaldb.testsupport.InternalDbPostgresIT;
 import cherry.mastersmith.internaldb.testsupport.PgApp;
+import cherry.mastersmith.internaldb.testsupport.PgSharedApp;
 import cherry.mastersmith.internaldb.testsupport.PortableFixture;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -42,7 +43,6 @@ import java.util.HexFormat;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -54,6 +54,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * API でも上限ちょうどは受け付けて +1 バイトは 413 {@code DSL_TOO_LARGE}（{@code DslAdminApiIT} の応答）。(2) 全バイト値のうち先頭が 0x00・末尾が 0xFF
  * （と、その逆）の 32 バイトのハッシュを、リフレッシュトークンと招待の両方で保存して照合できる。ハッシュ・本文の値は出力に出さない（長さ・一致の真偽・SHA-256 の
  * 一致だけを使う）。テストの JVM のヒープは 1g のまま。
+ *
+ * <p>2巡目 段1で、クラスごとのアプリから JVM で共有のアプリ（{@link PgSharedApp}）
+ * に替えた（プレビューの枠は1行だけで、置くたびに置き換わる。利用者・招待は実行ごとの値で作る）。
  */
 @InternalDbPostgresIT
 class PgBinaryRoundTripIT {
@@ -68,13 +71,8 @@ class PgBinaryRoundTripIT {
 
     @BeforeAll
     static void start() {
-        app = PgApp.start();
+        app = PgSharedApp.get();
         fixture = new PortableFixture(app);
-    }
-
-    @AfterAll
-    static void stop() {
-        app.close();
     }
 
     /** 検証を通る DSL を、コメントの行で指定のバイト数ちょうどにする（{@code DslAdminApiIT} と同じ作り方）。 */

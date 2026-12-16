@@ -53,11 +53,11 @@
 6. RegistrationValidation（登録の完了の入力の検証）（16 列）
 7. InvitationDomainValues（使える設定・問題の種類・出来事・送信の結果・変換）（15 列）
 8. InvitationSettings（招待の設定の起動時の確かめ）（13 列）
-9. InvitationMailDispatcher と招待メールの送信の失敗（9 列）
+9. InvitationMailDispatcher と招待メールの送信の失敗（7 列）
 10. 送信の結果の記録（recordSendResult と送り直しの追い越し）（6 列）
 11. InvitationCleanupJob（招待の定期の削除）と削除の問い合わせ（11 列）
 12. 部品（トークンの発行・問題の種類の一覧・操作の名前）（3 列）
-13. 招待の発行（InvitationService.invite・`POST /api/admin/invitations`）：入力・設定・登録済み・招待中（19 列）
+13. 招待の発行（InvitationService.invite・`POST /api/admin/invitations`）：入力・設定・登録済み・招待中（18 列）
 14. 招待の発行（InvitationService.invite・`POST /api/admin/invitations`）：置き換え・同時の招待・送信の最中の接続（7 列）
 15. 招待の一覧（InvitationService.list・`GET /api/admin/invitations`・一覧の問い合わせ）（14 列）
 16. 送り直しと取り消し（InvitationService.resend・cancel・`POST .../{id}/resend`・`DELETE .../{id}`）（11 列）
@@ -77,6 +77,8 @@
 ## 重複候補の要約
 
 この PCL 全体（28 枚の表・273 列）で、変換メモに「重複候補」として挙げた組は 49 件です（「重複ではない」と判断したものを除く）。段3（重複を消す）では、漏れの確かめの INFO の回の2つ（3. と 8.）を消しました（合わせて 2 列）。ほかの候補は、まとめる候補か、層の価値がある組のため残しました。段4（重複をまとめる）で、Spring のテストの文脈をそれぞれ起こしていた3つの SecretLeakIT を `InvitationSecretLeakIT` の組（`@Nested`。`Flow`・`LockTimeout`・`UniqueViolation`）にまとめ（文脈の起動が3回から1回になった。TRACE の確かめは全部残した）、招待の管理の API の認可の確かめを `team.md` の「権限ごとの API の認可のテストの共通の形」の表（`InvitationAdminApiIT#authorization`、4つの口 × 4つの主体 = 16 行）にした。そのほかのまとめる候補は、片方を消して他方に任せる形・表明を外して絞る形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組のため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
+
+2巡目 段1（テストの時間）で、招待の送信の失敗の IT のうち失敗の種類だけが違う2つ（`InvitationSendFailureIT#connectionRefused`・`#silentReceiver`）と、設定が無いときの 503 の SMTP なしの組（`InvitationAdminApiIT#notConfigured` の1つ）を消し、同じ設定で起動していた `InvitationMailIT#noBaseUrlWithHost` を `InvitationAdminApiIT#notConfigured` の起動の中へ移した（アプリの起動が4回減った）。理由はそれぞれの表の変換メモ。
 
 1. 同じ層で一方が他方の一部: `InvitationMailIT#lineBreakRecipient` は `InvitationAdminApiIT#inputErrors` の CRLF の回（400・行もメールも増えない）の一部。まとめる候補（メールが届かない確かめは残す）。 段4でも残した（まとめない）: 片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 2. 同じ層で同じ組の境目: `InvitationCleanupIT#endedBoundary`・`#expiredPendingBoundary`・`#resentRowIsKept` と `InvitationRepositoryIT#deleteEnded`・`#deleteExpiredPending`（境目ちょうど・1 マイクロ秒後・送り直した行）。境目の確かめを片方に寄せる候補。 段4でも残した（まとめない）: 境目の確かめを片方に寄せる形は共通の決まりの 4 に当たるため。
@@ -502,47 +504,46 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C09〜C11 と `InvitationDomainValuesTest#availability`（domain の表の C02〜C04）は、理由の一覧の順と中身が同じ。こちらは設定の値から使える設定を作る経路を通すため層の意味は違うが、理由の並びの確かめは domain の側にまとめる候補（小さい）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
-- 重複候補: C09〜C11 と `InvitationAdminApiIT#notConfigured`（招待の発行の表）は、同じ3つの組で理由の一覧を見る。API の側は 503 と一覧の `invitationEnabled` を Spring の設定の読み込みから確かめるため、価値あり。
+- 重複候補: C09〜C11 と `InvitationAdminApiIT#notConfigured`（招待の発行の表）は、同じ組で理由の一覧を見る。API の側は 503 と一覧の `invitationEnabled` を Spring の設定の読み込みから確かめるため、価値あり。2巡目 段1で、API の側の SMTP なし（ベース URL あり）の組（招待の発行の表の C10）を消し、その組の理由の一覧はこの表の C10 だけが確かめる。
 
 ### InvitationMailDispatcher と招待メールの送信の失敗
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[送信の部品の結果]** | | | | | | | | | |
-| IN | IN-1.1 | └ 送れた | ◯ | ◯ | | | | | | | |
-| IN | IN-1.2 | └ 時間切れ（差し替え） | | | ◯ | | | | | | |
-| IN | IN-1.3 | └ 想定外の例外 | | | | | ◯ | | | | |
-| IN | IN-1.4 | └ 受け手が接続を拒む（閉じた番号） | | | | | | ◯ | | | ◯ |
-| IN | IN-1.5 | └ 受け手が応答しない | | | | | | | ◯ | | |
-| IN | IN-1.6 | └ 受け手が宛先を拒む | | | | | | | | ◯ | |
-| IN | IN-2 | **[呼び方]** | | | | | | | | | |
-| IN | IN-2.1 | └ 送信の入口を直接呼ぶ（トランザクションの外） | ◯ | ◯ | ◯ | | ◯ | | | | |
-| IN | IN-2.2 | └ トランザクションの中で呼ぶ | | | | ◯ | | | | | |
-| IN | IN-2.3 | └ API で招待し、続けて送り直す | | | | | | ◯ | ◯ | ◯ | |
-| IN | IN-2.4 | └ API で招待する（TRACE を有効） | | | | | | | | | ◯ |
-| OU | OU-1 | **[送信の依頼]** | | | | | | | | | |
-| OU | OU-1.1 | └ テンプレートは invitation、言語は招待の言語、宛先は招待のアドレス、差し込みは URL と時間数の2つ | ◯ | | | | | | | | |
-| OU | OU-1.2 | └ 送信しない（IllegalStateException） | | | | ◯ | | | | | |
-| OU | OU-2 | **[結果]** | | | | | | | | | |
-| OU | OU-2.1 | └ 送れた結果を返す | ◯ | | | | | | | | |
-| OU | OU-2.2 | └ 失敗の種類（TIMEOUT）を返す | | | ◯ | | | | | | |
-| OU | OU-2.3 | └ 想定外の例外をそのまま投げる | | | | | ◯ | | | | |
-| OU | OU-2.4 | └ 招待は 201・送り直しは 200 で sendResult が FAILED、DB の送信の結果も FAILED | | | | | | ◯ | ◯ | ◯ | |
-| OU | OU-2.5 | └ 招待は 201 で sendResult が FAILED | | | | | | | | | ◯ |
-| OU | OU-2.6 | └ 受け手への接続は送信ごとに1回（合わせて2回） | | | | | | ◯ | ◯ | ◯ | |
-| OU | OU-2.7 | └ 受け手にメールが届かない | | | | | | | | ◯ | |
-| OU | OU-3 | **[監査]** | | | | | | | | | |
-| OU | OU-3.1 | └ 送信の失敗でも INVITATION_ISSUED・INVITATION_RESENT が SUCCESS で残る | | | | | | ◯ | ◯ | ◯ | |
-| OU | OU-4 | **[ログ]** | | | | | | | | | |
-| OU | OU-4.1 | └ 送れたときはログなし | | ◯ | | | | | | | |
-| OU | OU-4.2 | └ INFO が送信ごとに1件で、キーは招待の ID・操作（INVITE・RESEND）・失敗の種類だけ | | | ◯ | | | ◯ | ◯ | ◯ | |
-| OU | OU-4.3 | └ 招待の機能のロガーに WARN が無い | | | ◯ | | | ◯ | ◯ | ◯ | |
-| OU | OU-4.4 | └ ログに宛先が出ない（トークンも出ない） | | | ◯ | | | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-4.5 | └ ログに SMTP の応答の形（5xx と空白・ハイフン）が出ない | | | | | | | | ◯ | |
-| OU | OU-4.6 | └ ログに URL（`/register#token=`）が出ず、送信の入口の追跡（ENTER）が出る | | | | | | | | | ◯ |
-| OU | OU-5 | **[応答]** | | | | | | | | | |
-| OU | OU-5.1 | └ 応答に失敗の種類と failureKind の項目が出ない | | | | | | ◯ | ◯ | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C08 | C09 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[送信の部品の結果]** | | | | | | | |
+| IN | IN-1.1 | └ 送れた | ◯ | ◯ | | | | | |
+| IN | IN-1.2 | └ 時間切れ（差し替え） | | | ◯ | | | | |
+| IN | IN-1.3 | └ 想定外の例外 | | | | | ◯ | | |
+| IN | IN-1.4 | └ 受け手が接続を拒む（閉じた番号） | | | | | | | ◯ |
+| IN | IN-1.6 | └ 受け手が宛先を拒む | | | | | | ◯ | |
+| IN | IN-2 | **[呼び方]** | | | | | | | |
+| IN | IN-2.1 | └ 送信の入口を直接呼ぶ（トランザクションの外） | ◯ | ◯ | ◯ | | ◯ | | |
+| IN | IN-2.2 | └ トランザクションの中で呼ぶ | | | | ◯ | | | |
+| IN | IN-2.3 | └ API で招待し、続けて送り直す | | | | | | ◯ | |
+| IN | IN-2.4 | └ API で招待する（TRACE を有効） | | | | | | | ◯ |
+| OU | OU-1 | **[送信の依頼]** | | | | | | | |
+| OU | OU-1.1 | └ テンプレートは invitation、言語は招待の言語、宛先は招待のアドレス、差し込みは URL と時間数の2つ | ◯ | | | | | | |
+| OU | OU-1.2 | └ 送信しない（IllegalStateException） | | | | ◯ | | | |
+| OU | OU-2 | **[結果]** | | | | | | | |
+| OU | OU-2.1 | └ 送れた結果を返す | ◯ | | | | | | |
+| OU | OU-2.2 | └ 失敗の種類（TIMEOUT）を返す | | | ◯ | | | | |
+| OU | OU-2.3 | └ 想定外の例外をそのまま投げる | | | | | ◯ | | |
+| OU | OU-2.4 | └ 招待は 201・送り直しは 200 で sendResult が FAILED、DB の送信の結果も FAILED | | | | | | ◯ | |
+| OU | OU-2.5 | └ 招待は 201 で sendResult が FAILED | | | | | | | ◯ |
+| OU | OU-2.6 | └ 受け手への接続は送信ごとに1回（合わせて2回） | | | | | | ◯ | |
+| OU | OU-2.7 | └ 受け手にメールが届かない | | | | | | ◯ | |
+| OU | OU-3 | **[監査]** | | | | | | | |
+| OU | OU-3.1 | └ 送信の失敗でも INVITATION_ISSUED・INVITATION_RESENT が SUCCESS で残る | | | | | | ◯ | |
+| OU | OU-4 | **[ログ]** | | | | | | | |
+| OU | OU-4.1 | └ 送れたときはログなし | | ◯ | | | | | |
+| OU | OU-4.2 | └ INFO が送信ごとに1件で、キーは招待の ID・操作（INVITE・RESEND）・失敗の種類だけ | | | ◯ | | | ◯ | |
+| OU | OU-4.3 | └ 招待の機能のロガーに WARN が無い | | | ◯ | | | ◯ | |
+| OU | OU-4.4 | └ ログに宛先が出ない（トークンも出ない） | | | ◯ | | | ◯ | ◯ |
+| OU | OU-4.5 | └ ログに SMTP の応答の形（5xx と空白・ハイフン）が出ない | | | | | | ◯ | |
+| OU | OU-4.6 | └ ログに URL（`/register#token=`）が出ず、送信の入口の追跡（ENTER）が出る | | | | | | | ◯ |
+| OU | OU-5 | **[応答]** | | | | | | | |
+| OU | OU-5.1 | └ 応答に失敗の種類と failureKind の項目が出ない | | | | | | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `InvitationMailDispatcherTest#request` [Unit]
@@ -550,14 +551,13 @@
 - C03: `InvitationMailDispatcherTest#failureLog` [Unit]
 - C04: `InvitationMailDispatcherTest#insideTransaction` [Unit]
 - C05: `InvitationMailDispatcherTest#unexpectedPassesThrough` [Unit]
-- C06: `InvitationSendFailureIT#connectionRefused`（招待→送り直しの一連の流れを1列） [IT]
-- C07: `InvitationSendFailureIT#silentReceiver`（同上） [IT]
-- C08: `InvitationSendFailureIT#rejectedRecipient`（同上） [IT]
+- C08: `InvitationSendFailureIT#rejectedRecipient`（招待→送り直しの一連の流れを1列） [IT]
 - C09: `InvitationSecretLeakIT.Flow#sendFailureLeaksNothing` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 残した（まとめない）: C03（Unit）と C06〜C08（IT）は「失敗で INFO が1件・キーは3つ・WARN なし・宛先なし」が重なる。IT は実際の SMTP の失敗の種類（接続・時間切れ・拒否）を通し、JSON のログの出力までを見るため価値あり。C03 は IT にまとめる候補（小さい）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
-- 残した（まとめない）: C06 と C09 は、閉じた番号への送信の失敗で「201・FAILED・宛先がログに無い・応答に失敗の種類が無い」が重なる。C09 は機能の `SecretLeakIT` で TRACE の追跡の中を見るため、決まりで必要。まとめる候補（C06 の宛先の確かめを C09 に寄せる）にとどめる。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。 C09 は機能の SecretLeakIT で決まりで要る（段4で `InvitationSecretLeakIT.Flow#sendFailureLeaksNothing` にまとめた）。
+- 消した（2巡目 段1）: C06（`InvitationSendFailureIT#connectionRefused`）・C07（`#silentReceiver`）は C08 に含まれる。招待の側は失敗の種類によらず同じ1つの分岐を通る（`InvitationService` は送れたかどうかだけで送信の結果を FAILED にし、`InvitationMailDispatcher` は送れなかったときに失敗の種類をそのまま INFO の項目に載せる）。C08 が同じ確かめ（201・200 と FAILED・DB の FAILED・監査・INFO が送信ごとに1件・WARN なし・宛先なし・接続が送信ごとに1回・応答に失敗の種類なし）を行う。失敗の種類の分類（接続を拒む・応答しない）はメールの結合テスト（`MailSecretLeakIT`）が、応答しない受け手で招待が FAILED になることは `InvitationSendConnectionIT`（招待の発行の表）が、閉じた番号での招待の FAILED は C09 が確かめる。
+- 残した（まとめない）: C03（Unit）と C08（IT）は「失敗で INFO が1件・キーは3つ・WARN なし・宛先なし」が重なる。IT は実際の SMTP の拒否を通し、JSON のログの出力までを見るため価値あり。C03 は IT にまとめる候補（小さい）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- （2巡目 段1で C06 を消す前の記録）残した（まとめない）: C06 と C09 は、閉じた番号への送信の失敗で「201・FAILED・宛先がログに無い・応答に失敗の種類が無い」が重なる。C09 は機能の `SecretLeakIT` で TRACE の追跡の中を見るため、決まりで必要。まとめる候補（C06 の宛先の確かめを C09 に寄せる）にとどめる。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。 C09 は機能の SecretLeakIT で決まりで要る（段4で `InvitationSecretLeakIT.Flow#sendFailureLeaksNothing` にまとめた）。
 - 送信の最中に DB の接続を持たないことは、下の「招待の発行」の表の `InvitationSendConnectionIT` の列で見る。
 
 ### 送信の結果の記録（recordSendResult と送り直しの追い越し）
@@ -687,64 +687,62 @@
 ### 招待の発行（InvitationService.invite・`POST /api/admin/invitations`）：入力・設定・登録済み・招待中
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[経路]** | | | | | | | | | | | | | | | | | | | |
-| IN | IN-1.1 | └ 業務処理を直接呼ぶ（DB・送信は差し替え） | ◯ | | | | | | | ◯ | | | | | ◯ | | | ◯ | | | |
-| IN | IN-1.2 | └ API（管理者のアクセストークン） | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | ◯ | ◯ | ◯ | ◯ | | ◯ | ◯ | | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[メールアドレス]** | | | | | | | | | | | | | | | | | | | |
-| IN | IN-2.1 | └ 形の誤り（@ なし） | ◯ | | | | ◯ | | | | | | | | | | | | | | |
-| IN | IN-2.2 | └ 254 文字 | | ◯ | | | | | | | | | | | | | | | | | |
-| IN | IN-2.3 | └ 255 文字 | | | ◯ | | | | | | | | | | | | | | | | |
-| IN | IN-2.4 | └ CRLF と Bcc のヘッダーを含む | | | | ◯ | | | ◯ | | | | | | | | | | | | |
-| IN | IN-2.5 | └ 空 | | | | | | ◯ | | | | | | | | | | | | | |
-| IN | IN-2.6 | └ 形のよいアドレス | | | | | | | | ◯ | ◯ | ◯ | ◯ | ◯ | | | | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2.7 | └ 利用者として登録済み（前後の空白・大文字で送る） | | | | | | | | | | | | | ◯ | ◯ | | | | | |
-| IN | IN-2.8 | └ 利用停止中の利用者のアドレス | | | | | | | | | | | | | | | ◯ | | | | |
-| IN | IN-3 | **[言語]** | | | | | | | | | | | | | | | | | | | |
-| IN | IN-3.1 | └ 大文字の JA | ◯ | | | | ◯ | | | | | | | | | | | | | | |
-| IN | IN-3.2 | └ ja・en | | ◯ | ◯ | ◯ | | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-3.3 | └ 空 | | | | | | ◯ | | | | | | | | | | | | | |
-| IN | IN-4 | **[設定]** | | | | | | | | | | | | | | | | | | | |
-| IN | IN-4.1 | └ ベース URL・SMTP ともになし | ◯ | | | | | | | ◯ | | | ◯ | | | | | | | | |
-| IN | IN-4.2 | └ ベース URL なし（SMTP あり） | | | | | | | | | ◯ | | | ◯ | | | | | | | |
-| IN | IN-4.3 | └ SMTP なし（ベース URL あり） | | | | | | | | | | ◯ | | | | | | | | | |
-| IN | IN-4.4 | └ どちらもあり | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | | | | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-4.5 | └ Host ヘッダーを別のホストに変える | | | | | | | | | | | | ◯ | | | | | | | |
-| IN | IN-5 | **[同じアドレスの招待中]** | | | | | | | | | | | | | | | | | | | |
-| IN | IN-5.1 | └ 有効な招待中がある（一覧の 21 件目の位置） | | | | | | | | | | | | | | | | ◯ | ◯ | | |
-| IN | IN-5.2 | └ 有効な招待中がある（Accept-Language が ja・en） | | | | | | | | | | | | | | | | | | ◯ | |
-| IN | IN-5.3 | └ 無い | | | | | | | | | | | | | | | | | | | ◯ |
-| OU | OU-1 | **[業務処理の結果]** | | | | | | | | | | | | | | | | | | | |
-| OU | OU-1.1 | └ Invalid（email・language の INVALID_VALUE） | ◯ | | | | | | | | | | | | | | | | | | |
-| OU | OU-1.2 | └ NotConfigured（BASE_URL・SMTP の2つ） | | | | | | | | ◯ | | | | | | | | | | | |
-| OU | OU-1.3 | └ EmailRegistered | | | | | | | | | | | | | ◯ | | | | | | |
-| OU | OU-1.4 | └ AlreadyPending（招待の ID と、一覧の位置から求めたページ） | | | | | | | | | | | | | | | | ◯ | | | |
-| OU | OU-2 | **[応答]** | | | | | | | | | | | | | | | | | | | |
-| OU | OU-2.1 | └ 201 | | ◯ | | | | | | | | | | | | | | | | | ◯ |
-| OU | OU-2.2 | └ 400 VALIDATION_FAILED と email: TOO_LONG | | | ◯ | | | | | | | | | | | | | | | | |
-| OU | OU-2.3 | └ 400 VALIDATION_FAILED と email: INVALID_CHARACTER | | | | ◯ | | | | | | | | | | | | | | | |
-| OU | OU-2.4 | └ 400 VALIDATION_FAILED と email・language の INVALID_VALUE | | | | | ◯ | | | | | | | | | | | | | | |
-| OU | OU-2.5 | └ 400 と email・language の REQUIRED | | | | | | ◯ | | | | | | | | | | | | | |
-| OU | OU-2.6 | └ 400 | | | | | | | ◯ | | | | | | | | | | | | |
-| OU | OU-2.7 | └ 応答の本文に入力の値が出ない | | | ◯ | ◯ | ◯ | | | | | | | | | ◯ | ◯ | | | | |
-| OU | OU-2.8 | └ 503 INVITATION_NOT_CONFIGURED と理由 BASE_URL_NOT_CONFIGURED | | | | | | | | | ◯ | | | ◯ | | | | | | | |
-| OU | OU-2.9 | └ 503 INVITATION_NOT_CONFIGURED と理由 SMTP_NOT_CONFIGURED | | | | | | | | | | ◯ | | | | | | | | | |
-| OU | OU-2.10 | └ 503 INVITATION_NOT_CONFIGURED と理由2つ | | | | | | | | | | | ◯ | | | | | | | | |
-| OU | OU-2.11 | └ 503 の生の応答に URL（`register#token`）が出ない | | | | | | | | | | | | ◯ | | | | | | | |
-| OU | OU-2.12 | └ 409 INVITATION_EMAIL_REGISTERED で invitationId を持たない | | | | | | | | | | | | | | ◯ | ◯ | | | | |
-| OU | OU-2.13 | └ 応答の本文に利用停止の状態（SUSPENDED）が出ない | | | | | | | | | | | | | | | ◯ | | | | |
-| OU | OU-2.14 | └ 409 INVITATION_ALREADY_PENDING で invitationId と page（2） | | | | | | | | | | | | | | | | | ◯ | | |
-| OU | OU-2.15 | └ 問題の題名が Accept-Language（ja・en）に従い、detail も言語で違う | | | | | | | | | | | | | | | | | | ◯ | |
-| OU | OU-2.16 | └ 応答の項目は8つ（ID・アドレス・言語・招待した人・招待の時刻・期限・送信の結果・期限切れ）で値が正しい | | | | | | | | | | | | | | | | | | | ◯ |
-| OU | OU-2.17 | └ 応答にトークン・`register#token`・Hash が出ない | | | | | | | | | | | | | | | | | | | ◯ |
-| OU | OU-3 | **[副作用]** | | | | | | | | | | | | | | | | | | | |
-| OU | OU-3.1 | └ DB・利用者・送信・出来事のどれも呼ばない | ◯ | | | | | | | ◯ | | | | | | | | | | | |
-| OU | OU-3.2 | └ 招待中の検索を呼ばず、送信・出来事も呼ばない | | | | | | | | | | | | | ◯ | | | | | | |
-| OU | OU-3.3 | └ 行を保存せず、送信・出来事も呼ばない | | | | | | | | | | | | | | | | ◯ | | | |
-| OU | OU-3.4 | └ 行が増えず、メールが届かない | | | ◯ | ◯ | ◯ | ◯ | ◯ | | ◯ | ◯ | ◯ | ◯ | | ◯ | ◯ | | ◯ | | |
-| OU | OU-3.5 | └ 利用停止の状態は変わらない | | | | | | | | | | | | | | | ◯ | | | | |
-| OU | OU-3.6 | └ 招待中の行は2ページ目に1件で載る | | | | | | | | | | | | | | | | | ◯ | | |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[経路]** | | | | | | | | | | | | | | | | | | |
+| IN | IN-1.1 | └ 業務処理を直接呼ぶ（DB・送信は差し替え） | ◯ | | | | | | | ◯ | | | | ◯ | | | ◯ | | | |
+| IN | IN-1.2 | └ API（管理者のアクセストークン） | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | ◯ | ◯ | ◯ | | ◯ | ◯ | | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[メールアドレス]** | | | | | | | | | | | | | | | | | | |
+| IN | IN-2.1 | └ 形の誤り（@ なし） | ◯ | | | | ◯ | | | | | | | | | | | | | |
+| IN | IN-2.2 | └ 254 文字 | | ◯ | | | | | | | | | | | | | | | | |
+| IN | IN-2.3 | └ 255 文字 | | | ◯ | | | | | | | | | | | | | | | |
+| IN | IN-2.4 | └ CRLF と Bcc のヘッダーを含む | | | | ◯ | | | ◯ | | | | | | | | | | | |
+| IN | IN-2.5 | └ 空 | | | | | | ◯ | | | | | | | | | | | | |
+| IN | IN-2.6 | └ 形のよいアドレス | | | | | | | | ◯ | ◯ | ◯ | ◯ | | | | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2.7 | └ 利用者として登録済み（前後の空白・大文字で送る） | | | | | | | | | | | | ◯ | ◯ | | | | | |
+| IN | IN-2.8 | └ 利用停止中の利用者のアドレス | | | | | | | | | | | | | | ◯ | | | | |
+| IN | IN-3 | **[言語]** | | | | | | | | | | | | | | | | | | |
+| IN | IN-3.1 | └ 大文字の JA | ◯ | | | | ◯ | | | | | | | | | | | | | |
+| IN | IN-3.2 | └ ja・en | | ◯ | ◯ | ◯ | | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-3.3 | └ 空 | | | | | | ◯ | | | | | | | | | | | | |
+| IN | IN-4 | **[設定]** | | | | | | | | | | | | | | | | | | |
+| IN | IN-4.1 | └ ベース URL・SMTP ともになし | ◯ | | | | | | | ◯ | | ◯ | | | | | | | | |
+| IN | IN-4.2 | └ ベース URL なし（SMTP あり） | | | | | | | | | ◯ | | ◯ | | | | | | | |
+| IN | IN-4.4 | └ どちらもあり | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | | | | | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-4.5 | └ Host ヘッダーを別のホストに変える | | | | | | | | | | | ◯ | | | | | | | |
+| IN | IN-5 | **[同じアドレスの招待中]** | | | | | | | | | | | | | | | | | | |
+| IN | IN-5.1 | └ 有効な招待中がある（一覧の 21 件目の位置） | | | | | | | | | | | | | | | ◯ | ◯ | | |
+| IN | IN-5.2 | └ 有効な招待中がある（Accept-Language が ja・en） | | | | | | | | | | | | | | | | | ◯ | |
+| IN | IN-5.3 | └ 無い | | | | | | | | | | | | | | | | | | ◯ |
+| OU | OU-1 | **[業務処理の結果]** | | | | | | | | | | | | | | | | | | |
+| OU | OU-1.1 | └ Invalid（email・language の INVALID_VALUE） | ◯ | | | | | | | | | | | | | | | | | |
+| OU | OU-1.2 | └ NotConfigured（BASE_URL・SMTP の2つ） | | | | | | | | ◯ | | | | | | | | | | |
+| OU | OU-1.3 | └ EmailRegistered | | | | | | | | | | | | ◯ | | | | | | |
+| OU | OU-1.4 | └ AlreadyPending（招待の ID と、一覧の位置から求めたページ） | | | | | | | | | | | | | | | ◯ | | | |
+| OU | OU-2 | **[応答]** | | | | | | | | | | | | | | | | | | |
+| OU | OU-2.1 | └ 201 | | ◯ | | | | | | | | | | | | | | | | ◯ |
+| OU | OU-2.2 | └ 400 VALIDATION_FAILED と email: TOO_LONG | | | ◯ | | | | | | | | | | | | | | | |
+| OU | OU-2.3 | └ 400 VALIDATION_FAILED と email: INVALID_CHARACTER | | | | ◯ | | | | | | | | | | | | | | |
+| OU | OU-2.4 | └ 400 VALIDATION_FAILED と email・language の INVALID_VALUE | | | | | ◯ | | | | | | | | | | | | | |
+| OU | OU-2.5 | └ 400 と email・language の REQUIRED | | | | | | ◯ | | | | | | | | | | | | |
+| OU | OU-2.6 | └ 400 | | | | | | | ◯ | | | | | | | | | | | |
+| OU | OU-2.7 | └ 応答の本文に入力の値が出ない | | | ◯ | ◯ | ◯ | | | | | | | | ◯ | ◯ | | | | |
+| OU | OU-2.8 | └ 503 INVITATION_NOT_CONFIGURED と理由 BASE_URL_NOT_CONFIGURED | | | | | | | | | ◯ | | ◯ | | | | | | | |
+| OU | OU-2.10 | └ 503 INVITATION_NOT_CONFIGURED と理由2つ | | | | | | | | | | ◯ | | | | | | | | |
+| OU | OU-2.11 | └ 503 の生の応答に URL（`register#token`）が出ない | | | | | | | | | | | ◯ | | | | | | | |
+| OU | OU-2.12 | └ 409 INVITATION_EMAIL_REGISTERED で invitationId を持たない | | | | | | | | | | | | | ◯ | ◯ | | | | |
+| OU | OU-2.13 | └ 応答の本文に利用停止の状態（SUSPENDED）が出ない | | | | | | | | | | | | | | ◯ | | | | |
+| OU | OU-2.14 | └ 409 INVITATION_ALREADY_PENDING で invitationId と page（2） | | | | | | | | | | | | | | | | ◯ | | |
+| OU | OU-2.15 | └ 問題の題名が Accept-Language（ja・en）に従い、detail も言語で違う | | | | | | | | | | | | | | | | | ◯ | |
+| OU | OU-2.16 | └ 応答の項目は8つ（ID・アドレス・言語・招待した人・招待の時刻・期限・送信の結果・期限切れ）で値が正しい | | | | | | | | | | | | | | | | | | ◯ |
+| OU | OU-2.17 | └ 応答にトークン・`register#token`・Hash が出ない | | | | | | | | | | | | | | | | | | ◯ |
+| OU | OU-3 | **[副作用]** | | | | | | | | | | | | | | | | | | |
+| OU | OU-3.1 | └ DB・利用者・送信・出来事のどれも呼ばない | ◯ | | | | | | | ◯ | | | | | | | | | | |
+| OU | OU-3.2 | └ 招待中の検索を呼ばず、送信・出来事も呼ばない | | | | | | | | | | | | ◯ | | | | | | |
+| OU | OU-3.3 | └ 行を保存せず、送信・出来事も呼ばない | | | | | | | | | | | | | | | ◯ | | | |
+| OU | OU-3.4 | └ 行が増えず、メールが届かない | | | ◯ | ◯ | ◯ | ◯ | ◯ | | ◯ | ◯ | ◯ | | ◯ | ◯ | | ◯ | | |
+| OU | OU-3.5 | └ 利用停止の状態は変わらない | | | | | | | | | | | | | | ◯ | | | | |
+| OU | OU-3.6 | └ 招待中の行は2ページ目に1件で載る | | | | | | | | | | | | | | | | ◯ | | |
 
 #### 2. 列とテストの対応表
 - C01: `InvitationServiceTest#invalidFirst` [Unit]
@@ -756,9 +754,8 @@
 - C07: `InvitationMailIT#lineBreakRecipient` [IT]
 - C08: `InvitationServiceTest#notConfigured`（invite の部分） [Unit]
 - C09: `InvitationAdminApiIT#notConfigured`（ベース URL なし） [IT]
-- C10: `InvitationAdminApiIT#notConfigured`（SMTP なし） [IT]
 - C11: `InvitationAdminApiIT#notConfigured`（どちらもなし） [IT]
-- C12: `InvitationMailIT#noBaseUrlWithHost` [IT]
+- C12: `InvitationAdminApiIT#notConfigured`（ベース URL なしの起動の中で、Host ヘッダーを変えた招待。補助 `changedHostIsStill503`） [IT]（2巡目 段1で `InvitationMailIT#noBaseUrlWithHost` から移した）
 - C13: `InvitationServiceTest#registered` [Unit]
 - C14: `InvitationAdminApiIT#conflicts`（登録済み） [IT]
 - C15: `InvitationAdminApiIT#suspendedUserEmailIsRegistered` [IT]
@@ -769,9 +766,10 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C04 と C07 は IN（CRLF と Bcc を含む宛先・API）と OU（400・行もメールも増えない）が同じ。C04 は fieldErrors と応答に値が出ないことまで見るため、C07 は C04 にまとめる候補（同じ IT の層で、C07 は C04 の一部）。メールのヘッダーへの差し込みを確かめる決まりのため、まとめる場合も C04 に「メールが届かない」の確かめを残す。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
-- 重複候補: C09 と C12 は「ベース URL なしで 503・理由 BASE_URL_NOT_CONFIGURED・メールなし」が重なる。C12 は Host ヘッダーを変えても 503 になること（Host から URL を作らない決まり）を見るため価値あり。
+- 消した（2巡目 段1）: C10（`InvitationAdminApiIT#notConfigured` の SMTP なし）は C08・C11 と「InvitationSettings」の表の C09〜C11 に含まれる。理由の組み合わせ（ベース URL があり SMTP が無い → SMTP_NOT_CONFIGURED だけ）は `InvitationAvailability` の判定だけで決まり、「InvitationSettings」の表（`InvitationSettingsTest`）が3通りとも確かめる。SMTP の設定が無い実際の起動（送信の部品の isConfigured が false）と、503・理由の一覧・一覧の `invitationEnabled` の応答の配線は C11 が同じ経路で確かめる。アプリの起動が1回減った。
+- まとめた（2巡目 段1）: C12（もとの `InvitationMailIT#noBaseUrlWithHost`）は C09 と同じ設定（SMTP あり・ベース URL なし）でアプリを起動していたため、C09 の起動の中で Host ヘッダーを変えた招待を送るようにした（アプリの起動が1回減った）。列は残した。C09 と C12 は「ベース URL なしで 503・理由 BASE_URL_NOT_CONFIGURED・メールなし」が重なり、C12 は Host ヘッダーを変えても 503 になること（Host から URL を作らない決まり）を見る。
 - 重複候補: C01・C05 は、形の誤りと大文字の JA の組で同じ OU（email・language の INVALID_VALUE）。C01 は Unit で「設定が無くても入力の誤りが先」と「何も呼ばない」を見る。C05 は API の応答の形を見る。層の意味が違うため価値あり。
-- 重複候補: C08（Unit）と C11（IT）は「設定がどちらも無い→理由2つ」が同じ組。C11 は Spring の設定の読み込みと 503 の応答を見るため価値あり。
+- 重複候補: C08（Unit）と C11（IT）は「設定がどちらも無い→理由2つ」が同じ組。C11 は Spring の設定の読み込みと 503 の応答を見るため価値あり（2巡目 段1の後は、SMTP の設定が無い実際の起動を確かめる唯一の列）。
 - 重複候補: C13（Unit）と C14（IT）は「登録済みのアドレスは拒否」が同じ組。C13 は判定の順（招待中を見ない）を見て、C14 は正規化（前後の空白・大文字）と 409 の応答を見るため価値あり。
 - 重複候補: C16（Unit）と C17（IT）は「招待中→ID とページ」が同じ組。C17 は実際の一覧の位置から 2 ページ目になることを見るため価値あり。
 - 入力の誤りの判定そのものは domain の `InvitationRequestValidation` の表で見る。API の列はその配線と応答の形の確かめ。
@@ -897,7 +895,7 @@
 - 重複候補: C02（Unit）と C08（API）は「ページ 0 は誤り」が同じ組。C08 は応答の形（400・fieldErrors なし）を見るため価値あり。
 - 残した（まとめない）: C03（Unit）・C05 の3ページ目（問い合わせ）・C07（API）は「最後より後は空」が重なる。C07 は件数 21 と 200 の応答まで見るため、C03 は C07 にまとめる候補（小さい）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 残した（まとめない）: C05 と C06 は「20 件ずつ・新しい順」が重なる。C05 は同じ招待の時刻のときの ID の順と countBefore を見るため、C06 の順の確かめは C05 にまとめる候補（同じ IT の層。C06 は API の配線の確かめとして先頭と2ページ目の1件だけでよい）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
-- 一覧の `invitationEnabled` が false になることは、招待の発行の表の `InvitationAdminApiIT#notConfigured`（C09〜C11）の中で見ている（一覧の側の OU として数えていない）。[要確認: 一覧の表に列を立てるべきか]
+- 一覧の `invitationEnabled` が false になることは、招待の発行の表の `InvitationAdminApiIT#notConfigured`（C09・C11）の中で見ている（一覧の側の OU として数えていない）。[要確認: 一覧の表に列を立てるべきか]
 
 ### 送り直しと取り消し（InvitationService.resend・cancel・`POST .../{id}/resend`・`DELETE .../{id}`）
 

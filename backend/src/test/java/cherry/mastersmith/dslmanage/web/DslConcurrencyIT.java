@@ -18,8 +18,15 @@ package cherry.mastersmith.dslmanage.web;
 import static cherry.mastersmith.dslmanage.testsupport.DslYaml.column;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.spi.ILoggingEvent;
 import cherry.mastersmith.access.testsupport.AdminAccessSpringBootTest;
 import cherry.mastersmith.access.testsupport.AdminTestUsers;
+import cherry.mastersmith.audit.service.AuditEventListener;
+import cherry.mastersmith.audit.testsupport.FailingAuditEventRepositoryConfig;
+import cherry.mastersmith.audit.testsupport.FailingAuditEventRepositoryConfig.FailingAuditEventRepository;
+import cherry.mastersmith.audit.testsupport.FailingAuditEventRepositoryConfig.Mode;
+import cherry.mastersmith.common.testsupport.LogEvents;
 import cherry.mastersmith.dsl.domain.ActiveDsl;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.dsl.service.ActiveDslModelProvider;
@@ -51,9 +58,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /**
  * 同時の適用・適用の途中の失敗・重い処理の重なりの結合テスト（AC4.2.3・AC4.2.4、NFR8.1・NFR8.2・NFR1.13・NFR1.14）。重なりは
  * テスト用の差し込み口（{@link DslManageTestHooks}）で確実に作る。
+ *
+ * <p>監査の書き込みに失敗しても DSL の操作は成功し、アプリのログに1件出ること（AC6.3.3、NFR8.5、BR7.3）も確かめる
+ * （{@link #applySucceedsDespiteAuditFailure()}。2巡目 段1で、もとの {@code DslAuditWriteFailureIT} をここへ移した。文脈の違いは、監査の
+ * 書き込みを失敗させる差し込み口（{@link FailingAuditEventRepositoryConfig}）だけで、ほかのテストでは {@link Mode#NONE}（本物の保存に
+ * 渡すだけ）にする）。
  */
 @AdminAccessSpringBootTest
-@Import(DslManageTestHooks.class)
+@Import({DslManageTestHooks.class, FailingAuditEventRepositoryConfig.class})
 class DslConcurrencyIT {
 
     @LocalServerPort
@@ -77,6 +89,9 @@ class DslConcurrencyIT {
     @Autowired
     ActiveDslModelHolder activeDslModelHolder;
 
+    @Autowired
+    FailingAuditEventRepository auditRepository;
+
     private final ExecutorService executor = Executors.newFixedThreadPool(2);
 
     private DslApi api;
@@ -87,6 +102,7 @@ class DslConcurrencyIT {
 
     @BeforeEach
     void setUp() {
+        auditRepository.mode(Mode.NONE);
         jdbc.update("DELETE FROM dsl_previews");
         jdbc.update("DELETE FROM dsl_applied_revisions");
         activeDslModelHolder.replace(null);
@@ -181,5 +197,30 @@ class DslConcurrencyIT {
         generator.release();
         assertThat(running.get(30, TimeUnit.SECONDS).statusCode()).isEqualTo(201);
         assertThat(otherAdmin.get("/preview").statusCode()).as("許可は返されている").isEqualTo(200);
+    }
+
+    @Test
+    @DisplayName("apply succeeds when the audit write fails, and exactly one error without the DSL body is logged")
+    void applySucceedsDespiteAuditFailure() {
+        String previewId = api.submitOk(
+                DslYaml.dsl().table("secret_table_name", column("c")).bytes());
+        auditRepository.mode(Mode.APPEND_FAILURE);
+
+        try (LogEvents logs = LogEvents.capture(AuditEventListener.class)) {
+            int status = api.apply(previewId).statusCode();
+
+            assertThat(status).isEqualTo(200);
+            List<ILoggingEvent> errors = logs.list();
+            assertThat(errors).singleElement().satisfies(error -> {
+                assertThat(error.getLevel()).isEqualTo(Level.ERROR);
+                assertThat(String.valueOf(error.getKeyValuePairs()))
+                        .contains("DSL_APPLIED")
+                        .contains("actorUserId")
+                        .doesNotContain("secret_table_name");
+            });
+        } finally {
+            auditRepository.mode(Mode.NONE);
+        }
+        assertThat(activeDslModelProvider.current()).isInstanceOf(ActiveDsl.Present.class);
     }
 }

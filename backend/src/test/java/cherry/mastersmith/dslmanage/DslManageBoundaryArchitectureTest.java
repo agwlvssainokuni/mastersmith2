@@ -18,9 +18,8 @@ package cherry.mastersmith.dslmanage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 
+import cherry.mastersmith.common.testsupport.ArchClasses;
 import com.tngtech.archunit.core.domain.JavaClasses;
-import com.tngtech.archunit.core.importer.ClassFileImporter;
-import com.tngtech.archunit.core.importer.ImportOption;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -35,10 +34,8 @@ import org.junit.jupiter.api.TestInstance;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class DslManageBoundaryArchitectureTest {
 
-    // 静的な項目にしない（クラスの読み込みの結果をテストの JVM に持ち続けず、このクラスのテストが終われば手放す）。
-    private final JavaClasses classes = new ClassFileImporter()
-            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-            .importPackages("cherry.mastersmith");
+    // 読み込みは JVM で1回だけ（ArchClasses）。ほかの構造の検査と同じ結果を使う。
+    private final JavaClasses classes = ArchClasses.production();
 
     private static final String[] TRANSACTIONAL = {
         "org.springframework.transaction.annotation.Transactional", "jakarta.transaction.Transactional"

@@ -17,7 +17,6 @@ package cherry.mastersmith.internaldb.platform;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cherry.mastersmith.common.testsupport.TestDatabase;
 import cherry.mastersmith.internaldb.testsupport.InternalDbStartupProbe;
 import java.util.List;
 import java.util.Map;
@@ -29,39 +28,13 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 
 /**
  * 内部DB の起動の失敗の結合テスト（FR1.2・FR1.3・FR3.10・NFR2.6・NFR4.4・T2・T3）。起動が止まり、ERROR がちょうど 1 件
- * （{@code Internal DB startup failed}）で、接続先・利用者名・パスワードが、アプリの全ロガーの出力と例外の連なりのどこにも出ない。
+ * （{@code Internal DB startup failed}）になる。
+ *
+ * <p>対応しない種類の URL と、閉じたポートの PostgreSQL の URL の場合（起動の失敗の種類・ERROR・接続先・利用者名・パスワードが出ない
+ * こと）は、同じ入力を TRACE で試みる {@link InternalDbSecretLeakIT} が確かめる（2巡目 段1でまとめた）。
  */
 @ExtendWith(OutputCaptureExtension.class)
 class InternalDbStartupFailureIT {
-
-    @Test
-    @DisplayName("an unsupported kind of URL stops the start with UNSUPPORTED_KIND and leaks no URL, user or password")
-    void unsupportedKindStops(CapturedOutput output) {
-        String user = "u" + TestDatabase.randomSecret();
-        String password = "p" + TestDatabase.randomSecret();
-        String host = "h" + TestDatabase.randomSecret() + ".example.com";
-
-        Throwable failure = InternalDbStartupProbe.startExpectingFailure(
-                "--spring.datasource.url=jdbc:mysql://" + host + ":3306/leakdb",
-                "--spring.datasource.username=" + user,
-                "--spring.datasource.password=" + password);
-
-        assertThat(InternalDbStartupProbe.findStartupException(failure))
-                .get()
-                .satisfies(e -> assertThat(e.failureKind()).isEqualTo(StartupFailureKind.UNSUPPORTED_KIND));
-        List<Map<String, Object>> errors = InternalDbStartupProbe.startupErrors(output);
-        assertThat(errors).hasSize(1);
-        assertThat(errors.get(0))
-                .containsEntry("failureKind", "UNSUPPORTED_KIND")
-                .containsEntry("settingName", "spring.datasource.url")
-                .containsEntry("supportedKinds", "H2,POSTGRESQL");
-        for (String secret : List.of(host, user, password, "leakdb")) {
-            assertThat(output.getAll()).as("log output").doesNotContain(secret);
-            assertThat(InternalDbStartupProbe.chainText(failure))
-                    .as("exception chain")
-                    .doesNotContain(secret);
-        }
-    }
 
     @Test
     @DisplayName("an empty URL stops the start with EMPTY_URL")
@@ -76,36 +49,5 @@ class InternalDbStartupFailureIT {
         assertThat(errors.get(0))
                 .containsEntry("failureKind", "EMPTY_URL")
                 .containsEntry("settingName", "spring.datasource.url");
-    }
-
-    @Test
-    @DisplayName("a PostgreSQL URL to a closed port stops the start with CONNECTION_FAILED (08001) and leaks nothing")
-    void closedPortStops(CapturedOutput output) {
-        int port = InternalDbStartupProbe.closedPort();
-        String user = "u" + TestDatabase.randomSecret();
-        String password = "p" + TestDatabase.randomSecret();
-        String database = "d" + TestDatabase.randomSecret();
-
-        Throwable failure = InternalDbStartupProbe.startExpectingFailure(
-                "--spring.datasource.url=jdbc:postgresql://127.0.0.1:" + port + "/" + database,
-                "--spring.datasource.username=" + user,
-                "--spring.datasource.password=" + password);
-
-        assertThat(InternalDbStartupProbe.findStartupException(failure))
-                .get()
-                .satisfies(e -> assertThat(e.failureKind()).isEqualTo(StartupFailureKind.CONNECTION_FAILED));
-        List<Map<String, Object>> errors = InternalDbStartupProbe.startupErrors(output);
-        assertThat(errors).as("exactly one startup ERROR").hasSize(1);
-        assertThat(errors.get(0))
-                .containsEntry("failureKind", "CONNECTION_FAILED")
-                .containsEntry("sqlState", "08001");
-        assertThat((String) errors.get(0).get("exceptionTypes")).contains("org.postgresql.util.PSQLException");
-        assertThat(errors.get(0)).doesNotContainKeys("settingName", "supportedKinds", "migrationVersion");
-        for (String secret : List.of("127.0.0.1:" + port, ":" + port + "/", database, user, password)) {
-            assertThat(output.getAll()).as("log output of every logger").doesNotContain(secret);
-            assertThat(InternalDbStartupProbe.chainText(failure))
-                    .as("exception chain")
-                    .doesNotContain(secret);
-        }
     }
 }

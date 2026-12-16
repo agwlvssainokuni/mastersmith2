@@ -31,7 +31,6 @@ import cherry.mastersmith.businessdata.testsupport.BusinessDataTestApp.Target;
 import cherry.mastersmith.businessdata.testsupport.CountingDataSource;
 import cherry.mastersmith.businessdata.testsupport.CountingDataSourceConfig;
 import cherry.mastersmith.businessdata.testsupport.ReferenceTables;
-import cherry.mastersmith.businessdata.testsupport.StallingRelay;
 import cherry.mastersmith.businessdata.testsupport.StatementLog;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
@@ -40,6 +39,7 @@ import cherry.mastersmith.dsl.domain.DslTable;
 import cherry.mastersmith.role.testsupport.RoleActors.Actor;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
 import cherry.mastersmith.targetdb.testsupport.SilentServer;
+import cherry.mastersmith.targetdb.testsupport.StallingRelay;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -357,8 +357,8 @@ class BusinessDataWriteTimeoutIT extends AbstractBusinessDataTimeoutIT {
      *
      * <ul>
      *   <li>T-T1: 眠る関数を含むビューを参照先にした作成・更新は、文の上限で 503 {@code BUSINESS_TARGET_DB_TIMEOUT}（保存しない・
-     *       書き込みを借りない）。U1 のコードのレビュー（Minor）のとおり、応答しない対象DB は借りる段で止まるため TIMEOUT の確かめには
-     *       使わない
+     *       書き込みを借りない）。作成は T-F2 と同じテストで 3 種類の DB、更新は PostgreSQL（2巡目 段1）。U1 のコードのレビュー（Minor）の
+     *       とおり、応答しない対象DB は借りる段で止まるため TIMEOUT の確かめには使わない
      *   <li>T-F1: 接続を拒む番号へ向けた対象DB は 503 {@code BUSINESS_TARGET_DB_UNAVAILABLE}（借りる段で決まり DB の種類に依らないため、
      *       段4で PostgreSQL だけにした）、DSL にあり対象DB に無いカラムは 409 {@code BUSINESS_TARGET_DB_MISMATCH}（3種類の DB）
      *   <li>T-F2: 参照 3 つの2つ目が時間切れなら、3つ目の問い合わせを流さない（MySQL・MariaDB は一般ログで確かめる）
@@ -427,23 +427,18 @@ class BusinessDataWriteTimeoutIT extends AbstractBusinessDataTimeoutIT {
             return (CountingDataSource) app.bean("targetWriteDataSource", DataSource.class);
         }
 
-        @ParameterizedTest(name = "{0}")
-        @EnumSource(DatabaseProduct.class)
-        @DisplayName("T-T1: a statement timeout while checking is 503 TIMEOUT for create and update and saves nothing")
-        void timeoutSavesNothing(DatabaseProduct product) {
+        /**
+         * 更新の保存前の確かめの時間切れ（T-T1 の更新）。2巡目 段1で、作成の部分を {@link #timeoutStopsTheRest(DatabaseProduct)}（作成で
+         * 2つ目の確かめが時間切れになる同じ枝。書き込みを借りないことの確かめもそちらへ足した）へ寄せ、残る更新を PostgreSQL だけにした。
+         * 製品で違うのはドライバーの文の上限の例外の当たり方だけで、{@code timeoutStopsTheRest} が 3 種類の DB で確かめる。
+         */
+        @Test
+        @DisplayName("T-T1: a statement timeout while checking an update is 503 TIMEOUT and saves nothing")
+        void timeoutSavesNothing() {
+            DatabaseProduct product = DatabaseProduct.POSTGRESQL;
             BusinessDataSampleSchema sample = envs.get(product).sample();
             Counted c = counted.get(product);
-            String id = Integer.toString(ids.incrementAndGet());
             writes(c.app()).reset();
-            Map<String, Object> create = body(c.app(), c.member(), sample, WS_THREE);
-            create.put("values", values("id", id, "a", "x"));
-
-            assertReferenceProblem(
-                    c.app().post(BusinessDataPaths.ROWS, c.member().token(), create),
-                    503,
-                    "BUSINESS_TARGET_DB_TIMEOUT",
-                    sample);
-            assertThat(sample.count(WS_THREE, "id = " + id)).isZero();
 
             String base = Integer.toString(ids.incrementAndGet());
             sample.addObjects("INSERT INTO %s" + WS_THREE + " (id, a) VALUES (" + base + ", 'old')");
@@ -460,13 +455,19 @@ class BusinessDataWriteTimeoutIT extends AbstractBusinessDataTimeoutIT {
             assertThat(writes(c.app()).borrows()).as("書き込みを借りない").isZero();
         }
 
+        /**
+         * 2つ目の確かめが時間切れなら3つ目を流さない（T-F2）。作成の時間切れ（T-T1 の作成）の確かめ（503 TIMEOUT・保存しない・書き込みを
+         * 借りない）も、ここで 3 種類の DB で確かめる（2巡目 段1で {@link #timeoutSavesNothing()} から寄せた）。
+         */
         @ParameterizedTest(name = "{0}")
         @EnumSource(DatabaseProduct.class)
-        @DisplayName("T-F2: a timeout of the second check stops before the third statement")
+        @DisplayName("T-T1 and T-F2: a timeout of the second check is 503 TIMEOUT, stops before the third statement and"
+                + " saves nothing without borrowing a write connection")
         void timeoutStopsTheRest(DatabaseProduct product) {
             BusinessDataSampleSchema sample = envs.get(product).sample();
             Counted c = counted.get(product);
             String id = Integer.toString(ids.incrementAndGet());
+            writes(c.app()).reset();
             Map<String, Object> create = body(c.app(), c.member(), sample, WS_THREE);
             create.put("values", values("id", id, "r1", "V1", "a", "x", "r3", "7"));
             StatementLog log = product == DatabaseProduct.POSTGRESQL ? null : new StatementLog(sample.database());
@@ -491,6 +492,7 @@ class BusinessDataWriteTimeoutIT extends AbstractBusinessDataTimeoutIT {
                 }
             }
             assertThat(sample.count(WS_THREE, "id = " + id)).isZero();
+            assertThat(writes(c.app()).borrows()).as("書き込みを借りない").isZero();
         }
 
         /** 接続を拒む番号への接続の失敗は、対象DB を借りる段で決まり（{@code JdbcTargetReadAccess}）、DB の種類に依らないため PostgreSQL だけで流す。 */

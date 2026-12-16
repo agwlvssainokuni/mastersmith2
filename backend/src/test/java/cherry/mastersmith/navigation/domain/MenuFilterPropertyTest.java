@@ -45,6 +45,12 @@ import net.jqwik.api.Provide;
  */
 class MenuFilterPropertyTest {
 
+    /**
+     * 性質ごとの試行の数（2巡目 段1で、jqwik の既定の 1,000 から減らした。単体テストでいちばん時間のかかるクラスだったため。性質の数は
+     * 変えていない。減らす前と後で navigation.domain の分岐の数が変わらないことを JaCoCo で確かめた）。
+     */
+    private static final int TRIES = 200;
+
     /** DSL にあるテーブル（権限の割り当ての対象）。 */
     private static final List<TableRef> DSL_TABLES = List.of(
             new TableRef("SALES", "T1"),
@@ -144,7 +150,7 @@ class MenuFilterPropertyTest {
         return item;
     }
 
-    @Property
+    @Property(tries = TRIES)
     @Label("(a) every navigable item has READ or FULL on its table")
     void navigableItemsAreVisible(@ForAll("menus") List<DslMenuItem> menus, @ForAll("mains") Mains mains) {
         for (NavNode node : all(MenuFilter.filter(menus, mains.input()))) {
@@ -155,7 +161,7 @@ class MenuFilterPropertyTest {
         }
     }
 
-    @Property
+    @Property(tries = TRIES)
     @Label("(b) no group is left without children")
     void noEmptyGroups(@ForAll("menus") List<DslMenuItem> menus, @ForAll("mains") Mains mains) {
         assertThat(all(MenuFilter.filter(menus, mains.input())))
@@ -163,7 +169,7 @@ class MenuFilterPropertyTest {
                         assertThat(node.navigable() || !node.items().isEmpty()).isTrue());
     }
 
-    @Property
+    @Property(tries = TRIES)
     @Label("(c) the parent and the order of the remaining items are those of the original tree")
     void parentsAndOrderAreKept(@ForAll("menus") List<DslMenuItem> menus, @ForAll("mains") Mains mains) {
         List<NavNode> roots = MenuFilter.filter(menus, mains.input());
@@ -190,13 +196,13 @@ class MenuFilterPropertyTest {
         }
     }
 
-    @Property
+    @Property(tries = TRIES)
     @Label("(d) when every table is NONE the result is empty")
     void allNoneIsEmpty(@ForAll("menus") List<DslMenuItem> menus) {
         assertThat(MenuFilter.filter(menus, new Mains(Map.of()).input())).isEmpty();
     }
 
-    @Property
+    @Property(tries = TRIES)
     @Label("(e) raising one table from NONE to READ never removes a remaining item")
     void raisingDoesNotRemove(
             @ForAll("menus") List<DslMenuItem> menus,
@@ -225,7 +231,7 @@ class MenuFilterPropertyTest {
         return new MenuFilterInput(mains::of, ICONS::iconOf, MenuFilterPropertyTest::kindOf);
     }
 
-    @Property
+    @Property(tries = TRIES)
     @Label("(i) a table kind is set only on navigable items and equals the kind of its table")
     void tableKindOnlyOnNavigableItems(@ForAll("menus") List<DslMenuItem> menus, @ForAll("mains") Mains mains) {
         for (NavNode node : all(MenuFilter.filter(menus, inputWithKinds(mains)))) {
@@ -239,7 +245,7 @@ class MenuFilterPropertyTest {
         }
     }
 
-    @Property
+    @Property(tries = TRIES)
     @Label("(j) raising a permission never changes the kind of an item that was already visible")
     void raisingDoesNotChangeKinds(
             @ForAll("menus") List<DslMenuItem> menus,
@@ -280,13 +286,13 @@ class MenuFilterPropertyTest {
         return ids;
     }
 
-    @Property
+    @Property(tries = TRIES)
     @Label("(f) the depth never exceeds the original depth")
     void depthIsNotExceeded(@ForAll("menus") List<DslMenuItem> menus, @ForAll("mains") Mains mains) {
         assertThat(depth(MenuFilter.filter(menus, mains.input()))).isLessThanOrEqualTo(MenuDepth.depth(menus));
     }
 
-    @Property
+    @Property(tries = TRIES)
     @Label("(g) ids are unique within a response")
     void idsAreUnique(@ForAll("menus") List<DslMenuItem> menus, @ForAll("mains") Mains mains) {
         List<NavNode> nodes = all(MenuFilter.filter(menus, mains.input()));
@@ -294,7 +300,7 @@ class MenuFilterPropertyTest {
         assertThat(nodes.stream().map(NavNode::id).distinct().count()).isEqualTo(nodes.size());
     }
 
-    @Property
+    @Property(tries = TRIES)
     @Label("(h) an item kept under two different permissions has the same id in both")
     void idsAreStableAcrossPermissions(
             @ForAll("menus") List<DslMenuItem> menus, @ForAll("mains") Mains first, @ForAll("mains") Mains second) {

@@ -1588,7 +1588,7 @@
 | OU | OU-2.3 | └ 前の世代の答えはしまわない（false）、今の世代はしまえる（true） |  |  |  |  |  |  |  | ◯ |  |  |
 | OU | OU-2.4 | └ 別の作業ロールの定義は使わない（null） |  |  |  |  |  |  |  |  | ◯ |  |
 | OU | OU-3 | **[ブラウザの記憶域]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ localStorage・sessionStorage に何も書かない |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-3.1 | └ localStorage・sessionStorage に何も書かない（空のままで、書き込みの操作も無い） |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `businessDataStore#returns a random 32 hex token unrelated to the key and keeps the key after reading` [UI]
@@ -1600,11 +1600,12 @@
 - C07: 同上（null to a number） [UI]
 - C08: `businessDataStore#does not write back an answer requested before the store was cleared` [UI]
 - C09: `businessDataStore#does not use a definition made for another work role` [UI]
-- C10: `businessDataStore#never touches the browser storage` [UI]
+- C10: `businessDataStore#never touches the browser storage` [UI] — node の環境で、`vi.stubGlobal` で置いた書き込みを記録するだけの偽の localStorage・sessionStorage で確かめる
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C05〜C07 は作業ロールの変化の3つの組で同じ OU。null を含む組は別の分岐の可能性がある [要確認: 実装で null と数を同じく比べるか]。同じ比べ方なら C05 の1件にまとめる候補。 → 残した（まとめない）: 既に1つの it.each。行を減らすのは消すことになり、段4で消すもの（依頼で個別に挙げたもの）ではない。
 - フック（`useTableDefinition`・`useRowSearch`・`useRowDetail`）の表で作業ロールの変化・ログインの範囲の変化による消去を見ていれば重なる（各表で記す）。
+- 変えた（2巡目 段1）: このファイルを node の環境で流すようにした（jsdom を使うのは C10 の本物の localStorage・sessionStorage だけだった）。C10 は、本物の保存の代わりに書き込みを記録するだけの偽の保存を置き、空のままであることに加えて書き込みの操作が無いことを確かめる（確かめは弱めていない）。
 
 ---
 

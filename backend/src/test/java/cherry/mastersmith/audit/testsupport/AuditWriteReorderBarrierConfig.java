@@ -31,7 +31,7 @@ import org.springframework.context.annotation.Primary;
  * 書き込みの直前と終わりの2回呼ぶ。この呼び出しを差し替え、止める相手のスレッドの書き込みを、放す相手のスレッドの書き込みが終わるまで
  * 止める。待ち合わせはスレッドだけを受け取り、ロールなどの業務の機能を知らない（依存の向きは役割の側からこの補助へだけ）。
  *
- * <p>同じ型を {@code @Primary} で差し替える {@link AuditWriteBarrierConfig}・{@link SlowAuditWriteConfig} と同じテストのクラスに入れない。
+ * <p>同じ型を {@code @Primary} で差し替える {@link AuditWriteBarrierConfig} と同じテストのクラスに入れない。
  * 入れると Spring が {@code @Primary} の重なりで起動を止めるため、入れ違いは起動の失敗で分かる。
  */
 @TestConfiguration(proxyBeanMethods = false)

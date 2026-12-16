@@ -19,12 +19,11 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.testsupport.ArchClasses;
 import cherry.mastersmith.internaldb.testsupport.InternalDbPostgresIT;
 import cherry.mastersmith.internaldb.testsupport.InternalDbPostgresRuntimeCheck;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
-import com.tngtech.archunit.core.importer.ClassFileImporter;
-import com.tngtech.archunit.core.importer.ImportOption;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -42,10 +41,8 @@ class InternalDbBoundaryArchitectureTest {
 
     private static final String PLATFORM = "cherry.mastersmith.internaldb.platform..";
 
-    // 静的な項目にしない（クラスの読み込みの結果をテストの JVM に持ち続けず、このクラスのテストが終われば手放す）。
-    private final JavaClasses classes = new ClassFileImporter()
-            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-            .importPackages("cherry.mastersmith");
+    // 読み込みは JVM で1回だけ（ArchClasses）。ほかの構造の検査と同じ結果を使う。
+    private final JavaClasses classes = ArchClasses.production();
 
     @Test
     @DisplayName("internaldb.platform depends only on the JDK, Spring, Flyway, Hikari, SLF4J and itself")
@@ -98,10 +95,7 @@ class InternalDbBoundaryArchitectureTest {
     @Test
     @DisplayName("the PostgreSQL IT annotation registers OutputCaptureExtension before the runtime check")
     void postgresItAnnotationRegistersOutputCaptureFirst() {
-        JavaClasses testClasses = new ClassFileImporter()
-                .withImportOption(ImportOption.Predefined.ONLY_INCLUDE_TESTS)
-                .importPackages("cherry.mastersmith.internaldb.testsupport");
-        JavaClass annotation = testClasses.get(InternalDbPostgresIT.class);
+        JavaClass annotation = ArchClasses.tests().get(InternalDbPostgresIT.class);
 
         List<String> order = new ArrayList<>();
         annotation
@@ -121,9 +115,7 @@ class InternalDbBoundaryArchitectureTest {
     @Test
     @DisplayName("no test class registers the PostgreSQL runtime check directly (only through the annotation)")
     void runtimeCheckIsRegisteredOnlyThroughTheAnnotation() {
-        JavaClasses testClasses = new ClassFileImporter()
-                .withImportOption(ImportOption.Predefined.ONLY_INCLUDE_TESTS)
-                .importPackages("cherry.mastersmith");
+        JavaClasses testClasses = ArchClasses.tests();
 
         List<String> direct = new ArrayList<>();
         for (JavaClass javaClass : testClasses) {

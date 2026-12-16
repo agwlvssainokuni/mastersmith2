@@ -40,7 +40,7 @@
 | `backend/src/test/java/cherry/mastersmith/targetdb/testsupport/ContainerRuntimeCheckTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/targetdb/testsupport/ExtensionOrderArchitectureTest.java` | [Arch] |
 
-`testsupport/` のほかのファイル（`TargetDbTestDatabase`・`MysqlFamilyTestDatabase`・`PostgresTestDatabase`・`TargetDbImages`・`TargetDbFixture`・`SilentServer`・`ContainerRuntimeCheck`・`TargetDbAppLog`）はテストの部品のため表にしない。`TargetDbAppLog`（アプリのログだけを取り出す補助）は、段4で `AbstractTargetSchemaReaderIT` と `DslTargetDbIT` の同じ写しを寄せたもの。`testsupport/` の中の `ContainerRuntimeCheckTest` と `ExtensionOrderArchitectureTest` はテストそのもののため表にした。
+`testsupport/` のほかのファイル（`TargetDbTestDatabase`・`MysqlFamilyTestDatabase`・`PostgresTestDatabase`・`TargetDbImages`・`TargetDbFixture`・`SilentServer`・`StallingRelay`（2巡目 段1で `businessdata/testsupport` から移した）・`ContainerRuntimeCheck`・`TargetDbAppLog`）はテストの部品のため表にしない。`TargetDbAppLog`（アプリのログだけを取り出す補助）は、段4で `AbstractTargetSchemaReaderIT` と `DslTargetDbIT` の同じ写しを寄せたもの。`testsupport/` の中の `ContainerRuntimeCheckTest` と `ExtensionOrderArchitectureTest` はテストそのもののため表にした。
 
 ## 表の目次
 
@@ -1180,7 +1180,7 @@
 | IN | IN-2.7 | └ 3つ目の問い合わせで表が無い |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-2.8 | └ 誤ったパスワードで起動したアプリ |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |
 | IN | IN-2.9 | └ 受け付けるが応答しない相手 |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
-| IN | IN-2.10 | └ 読み取りの途中で対象DB を止める |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
+| IN | IN-2.10 | └ 読み取りの途中で対象DB を止める（アプリと対象DB の間の中継を閉じて見立てる） |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
 | OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.1 | └ unavailable（TIMEOUT） | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |
 | OU | OU-1.2 | └ unavailable（CONNECTION_FAILED） |  |  |  |  | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |  |  |  | ◯ | ◯ | ◯ |
@@ -1199,13 +1199,13 @@
 - C08: `TargetSchemaReaderTest#warningCarriesKindOnly` [Unit]
 - C09〜C11: `Mysql`・`Mariadb`・`Postgres` `TargetSchemaReaderIT#wrongPassword` [IT-TC] MySQL・MariaDB・PostgreSQL
 - C12〜C14: 同上の `#unresponsiveServer` [IT-TC] MySQL・MariaDB・PostgreSQL（応答しない相手は手元の `SilentServer`）
-- C15〜C17: 同上の `#stoppedDatabase` [IT-TC] MySQL・MariaDB・PostgreSQL
+- C15〜C17: 同上の `#stoppedDatabase` [IT-TC] MySQL・MariaDB・PostgreSQL（2巡目 段1で、このクラスだけのコンテナを止める形から、共有のコンテナの前に置いた中継（`StallingRelay`）を閉じる形にした）
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C05（モックの認証の失敗）と C09〜C11（実物の誤ったパスワード）。結果は同じ CONNECTION_FAILED。残した（まとめない）: 層（Unit と IT-TC）が違い、実物はドライバーごとの例外の形を通す。決まりで必要な認証の失敗・対象DB のコンテナのテスト。
 - 重複候補: C08 と C09〜C11 は、どちらも認証の失敗で WARN を1件、例外の添付なしを見る。C08 はキーの並び、IT は実物の文言が出ないことを見る。
 - 重複候補: C01〜C04 の打ち切りの分類は、`SqlFailures` の表の C05〜C08 と同じ入力（取り消しの SQLSTATE・`SQLTimeoutException`・`SocketTimeoutException`）。分類を `SqlFailures` に任せているなら、こちらは写し替えの代表1〜2件に減らす候補。C04（プールの打ち切り）はこちらにしかない。[要確認: 読み取りの口が `SqlFailures` を使うか]
-- C15〜C17 はクラスの最後（`@Order(6)`）にコンテナを止めるため、順に頼る一連の流れ。
+- C15〜C17 はクラスの最後（`@Order(6)`）に、アプリが向く中継を閉じる（つないでいた接続が切れ、つなぎ直しも拒まれる）ため、順に頼る一連の流れ。2巡目 段1で、このクラスだけのコンテナ（`TargetDbTestDatabase#dedicated`）を起動して止める形から替えた（コンテナの起動を省くため。Testcontainers の止め方はコンテナを消すもので、アプリからは接続が切れてつなぎ直しが拒まれる点で、中継を閉じるのと同じに見える。分類は `JdbcTargetSchemaReader#classify` の時間切れでない側で決まる）。
 
 
 ---
@@ -1285,7 +1285,7 @@
 | IN | IN-1.3 | └ PostgreSQL |  |  | ◯ |  |  | ◯ |
 | IN | IN-2 | **[台本の流し方]** |  |  |  |  |  |  |
 | IN | IN-2.1 | └ 01・02・03 を初期化の場所に置いて起動する | ◯ | ◯ | ◯ |  |  |  |
-| IN | IN-2.2 | └ 01・02 だけで起動し、03 を後から2回流し、新しいパスワードで3回目、空のパスワードで4回目を流す |  |  |  | ◯ | ◯ | ◯ |
+| IN | IN-2.2 | └ 01・02 だけの状態（IN-2.1 の後に書き込みのアカウントを消す）で、03 を後から2回流し、新しいパスワードで3回目、空のパスワードで4回目を流す |  |  |  | ◯ | ◯ | ◯ |
 | OU | OU-1 | **[書き込みのアカウント]** |  |  |  |  |  |  |
 | OU | OU-1.1 | └ 見本の表の行の追加・更新・削除が1行ずつ通る | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
 | OU | OU-1.2 | └ CREATE TABLE・DROP・ALTER・TRUNCATE・CREATE INDEX・CREATE VIEW・スキーマ（データベース）の作成・一時の表が拒まれる | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
@@ -1298,11 +1298,12 @@
 | OU | OU-2.1 | └ 行を足せない | ◯ | ◯ | ◯ |  |  |  |
 
 ### 2. 列とテストの対応表
-- C01〜C03: `TargetDbSampleInitScriptIT#initScripts`（`@EnumSource` の3つの製品） [IT-TC] MySQL・MariaDB・PostgreSQL
-- C04〜C06: `TargetDbSampleInitScriptIT#rerunOnExistingDatabase`（`@EnumSource` の3つの製品。流し直しの一連の流れを1列にまとめた） [IT-TC] MySQL・MariaDB・PostgreSQL
+- C01〜C03: `TargetDbSampleInitScriptIT#initScriptsAndRerun`（`@EnumSource` の3つの製品。初期化の場所の台本で作ったアカウントの部分） [IT-TC] MySQL・MariaDB・PostgreSQL
+- C04〜C06: `TargetDbSampleInitScriptIT#initScriptsAndRerun`（同じテストの、アカウントを消した後に流し直す部分。一連の流れを1列にまとめた） [IT-TC] MySQL・MariaDB・PostgreSQL
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01〜C03 と C04〜C06 の OU-1.1・OU-1.2（書き込みのアカウントの権限）は同じ確かめの部品（`assertWriterRights`）を通す。C04〜C06 は流し直しの後に2回呼ぶ。台本の流し方が違うため重複ではない。決まりで必要な対象DB のコンテナのテスト（書き込みのアカウントに DDL を与えない決まり）のため、消す候補にはしない。
+- まとめた（2巡目 段1）: もとの `#initScripts`（C01〜C03）と `#rerunOnExistingDatabase`（C04〜C06）は、製品ごとに別のコンテナを起動していた。1つのテスト（`#initScriptsAndRerun`）で同じコンテナを続けて使い、(a) の確かめの後に管理者で書き込みのアカウントを消して (b) の前提（01・02 だけの状態）を作る形にした（MySQL・MariaDB は `DROP USER`、PostgreSQL は `DROP OWNED BY` と `DROP ROLE`）。列（IN・OU の組）は変えていない。コンテナの起動が製品ごとに 2 回から 1 回になる。
 - OU-2.1 は `SchemaQueries` の表の C22〜C24（読み取りの権限だけのアカウントは書き込めない）と同じ決まりを、テストの部品のアカウントではなく、見本の台本が作るアカウントで確かめる。対象が違うため重複ではない。
 
 ---

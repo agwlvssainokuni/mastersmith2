@@ -21,6 +21,7 @@ import cherry.mastersmith.common.persistence.RowLockFailures;
 import cherry.mastersmith.internaldb.testsupport.ConflictProbe;
 import cherry.mastersmith.internaldb.testsupport.InternalDbPostgresIT;
 import cherry.mastersmith.internaldb.testsupport.PgApp;
+import cherry.mastersmith.internaldb.testsupport.PgSharedApp;
 import cherry.mastersmith.internaldb.testsupport.PortableFixture;
 import cherry.mastersmith.role.store.RoleStore;
 import cherry.mastersmith.role.store.RoleStoreOutcome;
@@ -32,7 +33,6 @@ import java.sql.Statement;
 import java.time.Instant;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,6 +48,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * {@code Busy} になる（プレビューを置くが排他の失敗として分類できる例外になることは、待ちの窓と合わせて {@code PgWriteWaitIT}
  * が確かめる）。(3) {@code KeyedUpsertExecutor} の中で行き詰まり（{@code 40P01}）が起きて、アプリの側が犠牲になったとき、
  * 作業ロールの保存が想定外でなく排他の失敗（{@code Busy}）に分類される。
+ *
+ * <p>2巡目 段1で、クラスごとのアプリから JVM で共有のアプリ（{@link PgSharedApp}）
+ * に替えた（利用者・ロールは実行ごとに作り、握りは各テストの後に解く）。
  */
 @InternalDbPostgresIT
 class PgLockFailureClassificationIT {
@@ -65,14 +68,9 @@ class PgLockFailureClassificationIT {
 
     @BeforeAll
     static void start() {
-        app = PgApp.start();
+        app = PgSharedApp.get();
         fixture = new PortableFixture(app);
         tx = new TransactionTemplate(app.context().getBean(PlatformTransactionManager.class));
-    }
-
-    @AfterAll
-    static void stop() {
-        app.close();
     }
 
     @BeforeEach

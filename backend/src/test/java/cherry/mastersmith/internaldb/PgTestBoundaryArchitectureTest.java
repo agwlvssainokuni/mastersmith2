@@ -17,13 +17,13 @@ package cherry.mastersmith.internaldb;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.testsupport.ArchClasses;
 import cherry.mastersmith.internaldb.testsupport.InternalDbPostgresIT;
+import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
-import com.tngtech.archunit.core.importer.ClassFileImporter;
-import com.tngtech.archunit.core.importer.ImportOption;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -85,11 +85,15 @@ class PgTestBoundaryArchitectureTest {
 
     private static final Path SOURCE_ROOT = locateSourceRoot();
 
-    // 静的な項目にしない（クラスの読み込みの結果をテストの JVM に持ち続けず、このクラスのテストが終われば手放す）。
-    private final JavaClasses classes = new ClassFileImporter()
-            .withImportOption(ImportOption.Predefined.ONLY_INCLUDE_TESTS)
-            .withImportOption(location -> location.contains("/internaldb/") || location.contains("/postgres/"))
-            .importPackages("cherry.mastersmith");
+    /** テストのクラスのうち、置き場（クラスのファイルの場所）が {@code /internaldb/} か {@code /postgres/} の下のもの。 */
+    private final JavaClasses classes = ArchClasses.tests()
+            .that(DescribedPredicate.describe(
+                    "located under /internaldb/ or /postgres/",
+                    javaClass -> javaClass
+                            .getSource()
+                            .map(source -> source.getUri().toString())
+                            .filter(location -> location.contains("/internaldb/") || location.contains("/postgres/"))
+                            .isPresent()));
 
     private static Path locateSourceRoot() {
         for (String candidate : List.of("src/test/java", "backend/src/test/java")) {

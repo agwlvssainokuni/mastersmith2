@@ -32,13 +32,16 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** 設定を変えた起動が効き、範囲外の値で起動が止まることの結合テスト（NFR6.3、BR3.7）。 */
+/**
+ * 設定を変えた起動が効くことの結合テスト（NFR6.3、BR3.7）。
+ *
+ * <p>既定値と、範囲外の値で起動が止まることは、2巡目 段1で設定の束ねだけを行う {@link AuthSettingsBindingTest} へ移した（アプリ全体の
+ * 起動が要らないため）。
+ */
 class AuthSettingsIT {
 
     @TempDir
@@ -78,31 +81,5 @@ class AuthSettingsIT {
             assertThat(state.get("CONSECUTIVE_FAILURES")).isEqualTo(3);
             assertThat(state.get("LOCKED_UNTIL")).isNotNull();
         }
-    }
-
-    @Test
-    @DisplayName("the default settings are applied when nothing is configured")
-    void defaults() {
-        try (ConfigurableApplicationContext context = start("defaults")) {
-            AuthProperties properties = context.getBean(AuthProperties.class);
-            assertThat(properties.accessTokenTtl()).isEqualTo(Duration.ofMinutes(5));
-            assertThat(properties.refreshTokenTtl()).isEqualTo(Duration.ofHours(24));
-            assertThat(properties.lock().threshold()).isEqualTo(5);
-            assertThat(properties.lock().duration()).isEqualTo(Duration.ofMinutes(30));
-            assertThat(properties.refreshTokenCleanup().retention()).isEqualTo(Duration.ofDays(7));
-        }
-    }
-
-    @ParameterizedTest
-    @DisplayName("out-of-range values stop the startup")
-    @ValueSource(
-            strings = {
-                "--mastersmith.auth.lock.threshold=0",
-                "--mastersmith.auth.lock.duration=0s",
-                "--mastersmith.auth.access-token-ttl=0s",
-                "--mastersmith.auth.password.bcrypt-cost=32"
-            })
-    void outOfRange(String setting) {
-        assertThatThrownBy(() -> start("invalid", setting)).isInstanceOf(Exception.class);
     }
 }

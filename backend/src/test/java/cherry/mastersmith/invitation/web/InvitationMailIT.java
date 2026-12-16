@@ -51,6 +51,9 @@ import org.springframework.test.context.DynamicPropertySource;
 /**
  * 招待メールの結合テスト（BR3.4・BR4.2・BR10.1〜BR10.3、NFR1.4・NFR8.2・NFR9.2、AC3.1.2・AC3.1.3・AC3.1.8・AC3.1.9）。JVM の中の
  * SubEtha SMTP で本番のテンプレートのメールを実際に受ける（team.md のメールの必須のテスト）。
+ *
+ * <p>2巡目 段1で、ベース URL が無いときに Host ヘッダーを変えた招待が 503 でメールを送らないこと（もとの {@code #noBaseUrlWithHost}）を、
+ * 同じ設定（SMTP あり・ベース URL なし）でアプリを起動する {@code InvitationAdminApiIT#notConfigured} へ移した。
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(AuthApiTestConfig.class)
@@ -141,27 +144,6 @@ class InvitationMailIT {
         HttpResponse<String> response = api.invite(admin, "victim@example.com\r\nBcc: other@example.com", "ja");
 
         assertThat(response.statusCode()).isEqualTo(400);
-        assertThat(RECEIVER.messages()).hasSize(mails);
-    }
-
-    @Test
-    @DisplayName("without a base URL a changed Host header gives 503 and no mail")
-    void noBaseUrlWithHost(@TempDir Path dir) {
-        int mails = RECEIVER.messages().size();
-        try (ConfigurableApplicationContext context =
-                InvitationApps.start(dir, InvitationApps.mail(RECEIVER.port(), null))) {
-            String json = "{\"email\":\"" + email() + "\",\"language\":\"ja\"}";
-
-            RawHttp.Response response = RawHttp.post(
-                    InvitationApps.port(context),
-                    InvitationApi.ADMIN,
-                    "evil.example.net",
-                    InvitationApps.adminToken(context),
-                    json);
-
-            assertThat(response.status()).isEqualTo(503);
-            assertThat(response.raw()).contains("BASE_URL_NOT_CONFIGURED").doesNotContain("register#token");
-        }
         assertThat(RECEIVER.messages()).hasSize(mails);
     }
 

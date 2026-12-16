@@ -21,6 +21,7 @@
 | `backend/src/test/java/cherry/mastersmith/auth/repository/RefreshTokenRepositoryIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/AccessTokenServiceTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/AuthPropertiesDefaultsTest.java` | [Unit] |
+| `backend/src/test/java/cherry/mastersmith/auth/service/AuthSettingsBindingTest.java` | [Unit]（2巡目 段1で、`AuthSettingsIT#defaults`・`#outOfRange` を、`application.yaml` を読ませた `ApplicationContextRunner` の設定の束ねに移した） |
 | `backend/src/test/java/cherry/mastersmith/auth/service/AuthSettingsIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/FailureResetPortIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/InitialAdminRescueListenerTest.java` | [Unit] |
@@ -101,6 +102,7 @@
 7. 停止中の利用者の拒否: `SuspendedUserAuthenticationIT` の2つ（`#everyEntryRejects`（今は `#tokenEntriesRejectWithoutAudit`）と `#responsesAreIndistinguishable`）のログインの段を消した（残す側は `LoginApiIT#suspendedLoginsAreIndistinguishable` と `SuspendedUserAuthenticationIT#resumeAcceptsAgain`）。トークンの更新とアクセストークンの認証の段は、停止の判定の決まりの裏付けのため残した。残る2つと `LoginServiceTest` の停止の4列はまとめる候補。 段4で、`LoginServiceTest` の停止の4列（C13〜C15・C17）は、データ（パスワードの一致・失敗の数・ロック）だけが違う同じ形のため1つの表（`#suspendedUserIsRejected`）にまとめた。`SuspendedUserAuthenticationIT` の残る2つは残した（まとめない）: 同じ準備で別の確認事項を見るテストで、1つのメソッドにすると流れるケースの数が減るため。
 8. 消した: `AuthLockTimeoutLeakIT#infoLevel`（残す側は同じクラスの `#traceLevel`。段4で `AuthSecretLeakIT.LockTimeout#traceLevel` にまとめた。本体にログの水準で分かれる経路は無く、TRACE の出力は INFO の行をすべて含む）。
 9. 残した: `LoginApiIT#success` の user の確かめ（`LoginResponsePreferencesIT#responsesCarryTheFourValues` と管理者の印の値が違う）。境界のテストの二重の規則（3.）は、全体の `ArchitectureTest` の規則に含まれないため残した。 段4でも残した（まとめない）: 管理者と一般の利用者で IN が違い、どちらも他方に含まれない。境界のテストは段4では手を付けない。
+10. 移した（2巡目 段1）: 認証の設定の表の C05・C07〜C10（`AuthSettingsIT#defaults`・`#outOfRange`。アプリの起動5回）を、設定の束ねだけを行う単体テスト `AuthSettingsBindingTest` へ移した（列は消していない。起動が止まることは `hasFailed()` で見る）。
 
 ## 表
 
@@ -1395,7 +1397,8 @@
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | IN | IN-1 | **[層]** |   |   |   |   |   |   |   |   |   |   |
 | IN | IN-1.1 | └ 単体（application.yaml と Java の既定値を比べる） | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |
-| IN | IN-1.2 | └ アプリの起動（結合テスト） |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ アプリの起動（結合テスト） |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-1.3 | └ 設定の束ねだけ（単体。application.yaml を読ませた ApplicationContextRunner で AuthProperties・PasswordProperties を束ねる） |   |   |   |   | ◯ |   | ◯ | ◯ | ◯ | ◯ |
 | IN | IN-2 | **[設定]** |   |   |   |   |   |   |   |   |   |   |
 | IN | IN-2.1 | └ トークンの有効期間 | ◯ |   |   |   |   |   |   |   |   |   |
 | IN | IN-2.2 | └ ロックのしきい値と長さ |   | ◯ |   |   |   |   |   |   |   |   |
@@ -1412,26 +1415,27 @@
 | OU | OU-1.2 | └ YAML と Java の既定値が同じ（5・30m） |   | ◯ |   |   |   |   |   |   |   |   |
 | OU | OU-1.3 | └ YAML と Java の既定値が同じ（12、保持の期間と cron も一致） |   |   | ◯ |   |   |   |   |   |   |   |
 | OU | OU-1.4 | └ YAML の既定値が空 |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-1.5 | └ 起動の後の値が 5分・24時間・5・30分・7日 |   |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-1.5 | └ 束ねた値が 5分・24時間・5・30分・7日 |   |   |   |   | ◯ |   |   |   |   |   |
 | OU | OU-2 | **[変えた設定]** |   |   |   |   |   |   |   |   |   |   |
 | OU | OU-2.1 | └ アクセストークンが 2 分になり、3回目の失敗でロックする |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-2.2 | └ 起動が止まる（例外） |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-2.2 | └ 起動が止まる（文脈が作れない。`hasFailed()`） |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-2.3 | └ 止まった原因が値の検証（`BindValidationException`） |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `AuthPropertiesDefaultsTest#tokenLifetimes` [Unit]
 - C02: `AuthPropertiesDefaultsTest#lock` [Unit]
 - C03: `AuthPropertiesDefaultsTest#passwordAndCleanup` [Unit]
 - C04: `AuthPropertiesDefaultsTest#secretsAreEmpty` [Unit]
-- C05: `AuthSettingsIT#defaults` [IT]
+- C05: `AuthSettingsBindingTest#defaults` [Unit]（2巡目 段1で `AuthSettingsIT#defaults` から移した）
 - C06: `AuthSettingsIT#changedSettings` [IT]
-- C07: `AuthSettingsIT#outOfRange`（しきい値 0） [IT]
-- C08: `AuthSettingsIT#outOfRange`（長さ 0 秒） [IT]
-- C09: `AuthSettingsIT#outOfRange`（アクセストークン 0 秒） [IT]
-- C10: `AuthSettingsIT#outOfRange`（コスト 32） [IT]
+- C07: `AuthSettingsBindingTest#outOfRange`（しきい値 0） [Unit]（2巡目 段1で `AuthSettingsIT#outOfRange` から移した。C08〜C10 も同じ）
+- C08: `AuthSettingsBindingTest#outOfRange`（長さ 0 秒） [Unit]
+- C09: `AuthSettingsBindingTest#outOfRange`（アクセストークン 0 秒） [Unit]
+- C10: `AuthSettingsBindingTest#outOfRange`（コスト 32） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 残した（まとめない）: C01・C02 と C05 は既定値の値（5分・24時間・5・30分）が重なる。C05 は実際に束ねられた値を見る（YAML の既定値を通る）ため、C01〜C03 と組み合わせると二重。C05 はアプリの起動が1回要るため、Unit 側で足りるならまとめる候補 [要確認: 束ねの配線を他の IT が確かめているか]。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
-- C07〜C10 は「例外が出る」だけを見ており、どの設定で止まったかは見ていない [要確認: 失敗の原因が狙いの設定か]。
+- 残した（まとめない）: C01・C02 と C05 は既定値の値（5分・24時間・5・30分）が重なる。C05 は実際に束ねられた値を見る（YAML の既定値を通る）ため、C01〜C03 と組み合わせると二重。2巡目 段1で C05 を単体（設定の束ねだけ）へ移したため、アプリの起動は要らなくなった。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 移した（2巡目 段1）: C05・C07〜C10 は、アプリ全体を起動していた `AuthSettingsIT#defaults`・`#outOfRange`（起動5回）を、`AuthSettingsBindingTest`（`ApplicationContextRunner` に `application.yaml` を読ませ、`@EnableConfigurationProperties` で `AuthProperties`・`PasswordProperties` を束ねる）へ移した。既定値と範囲は設定の型の `@DefaultValue` と Bean Validation（`@Min`・`@Max`・`@DurationMin`）だけで決まり、内部DB・Web は関わらない。起動が止まることは文脈が作れないこと（`hasFailed()`）で見る。もとの「例外が出る」の確かめに、原因が値の検証（`BindValidationException`）であることを足した（もとの要確認「失敗の原因が狙いの設定か」は、原因の種類までは言えるようになった。どの項目かまでは見ない）。C06 は内部DB とログインを使うため `AuthSettingsIT` に残した。
 
 ### InitialAdminRescueListener（初期管理者の救済の知らせの受け手）
 
@@ -1580,6 +1584,7 @@
 | `backend/src/test/java/cherry/mastersmith/auth/repository/RefreshTokenRepositoryIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/AccessTokenServiceTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/AuthPropertiesDefaultsTest.java` | [Unit] |
+| `backend/src/test/java/cherry/mastersmith/auth/service/AuthSettingsBindingTest.java` | [Unit]（2巡目 段1で、`AuthSettingsIT#defaults`・`#outOfRange` を、`application.yaml` を読ませた `ApplicationContextRunner` の設定の束ねに移した） |
 | `backend/src/test/java/cherry/mastersmith/auth/service/AuthSettingsIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/FailureResetPortIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/auth/service/InitialAdminRescueListenerTest.java` | [Unit] |

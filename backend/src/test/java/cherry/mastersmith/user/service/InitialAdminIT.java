@@ -18,6 +18,7 @@ package cherry.mastersmith.user.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.MastersmithApplication;
+import cherry.mastersmith.auth.testsupport.AuthApi;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.common.testsupport.TestDatabase;
 import java.nio.file.Path;
@@ -34,7 +35,16 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** 初期管理者の自動作成の結合テスト（FR3.1〜FR3.4。組み込みの H2、既定の cost 12）。 */
+/**
+ * 初期管理者の自動作成の結合テスト（FR3.1〜FR3.4。組み込みの H2、既定の cost 12）。
+ *
+ * <p>2巡目 段1で、救済が要らない再起動を確かめていた {@code InitialAdminRescueIT#notNeeded} を {@link #createsOnce} の2回目の起動に
+ * まとめ（1回目の起動の後にログインしてリフレッシュトークンを持たせ、2回目の起動で利用者の行とトークンが変わらないことを見る）、
+ * 設定なしの起動（もとの {@code #startsWithoutSettings}）を消した。設定なし・設定の誤りのどちらも、設定の検査で止まって同じ WARN を
+ * 出す1つの分岐（{@link InitialAdminInitializer} の検査）を通り、検査の理由ごとの確かめは {@code InitialAdminInitializerTest#invalidSettings}、
+ * 実際の起動の WARN は {@link #invalidPassword} が確かめる。設定なしで起動できることは、初期管理者の設定を持たないほかの結合テストの
+ * 起動のすべてが確かめる。
+ */
 @ExtendWith(OutputCaptureExtension.class)
 class InitialAdminIT {
 
@@ -52,7 +62,7 @@ class InitialAdminIT {
     @Test
     @DisplayName(
             "two startups create one lower-cased administrator with a cost-12 hash, a lock row and the initial values,"
-                    + " logging only the masked email")
+                    + " leave it and its refresh token untouched on the second startup and log only the masked email")
     void createsOnce(CapturedOutput output) {
         Path dir = tempDir.resolve("admin");
         String password = "初期管理者-" + TestDatabase.randomSecret();
@@ -61,10 +71,16 @@ class InitialAdminIT {
             "--mastersmith.auth.initial-admin.password=" + password
         };
         int auditRowsAfterFirstStartup;
+        String hashAfterFirstStartup;
         try (ConfigurableApplicationContext context = start(dir, args)) {
             assertThat(context.isRunning()).isTrue();
-            auditRowsAfterFirstStartup = new JdbcTemplate(context.getBean(DataSource.class))
-                    .queryForObject("SELECT COUNT(*) FROM audit_events", Integer.class);
+            // 2回目の起動（救済が要らない場合）がリフレッシュトークンを無効にしないことを確かめるため、ログインしてトークンを持たせる。
+            AuthApi api = new AuthApi(Integer.parseInt(context.getEnvironment().getProperty("local.server.port")));
+            assertThat(api.login("admin@example.com", password).statusCode()).isEqualTo(200);
+            JdbcTemplate jdbc = new JdbcTemplate(context.getBean(DataSource.class));
+            auditRowsAfterFirstStartup = jdbc.queryForObject("SELECT COUNT(*) FROM audit_events", Integer.class);
+            hashAfterFirstStartup = jdbc.queryForObject(
+                    "SELECT password_hash FROM users WHERE email = 'admin@example.com'", String.class);
         }
         try (ConfigurableApplicationContext context = start(dir, args)) {
             JdbcTemplate jdbc = new JdbcTemplate(context.getBean(DataSource.class));
@@ -90,6 +106,19 @@ class InitialAdminIT {
                     "SELECT user_id, email, password_hash, admin_flag FROM users WHERE LOWER(email) = 'admin@example.com'");
             assertThat(row).containsEntry("EMAIL", "admin@example.com").containsEntry("ADMIN_FLAG", true);
             assertThat((String) row.get("PASSWORD_HASH")).startsWith("$2a$12$");
+            // 有効で設定のパスワードと一致する管理者の再起動は救済しない（NotNeeded）: 利用者の行もリフレッシュトークンも変えない
+            assertThat(jdbc.queryForMap(
+                            "SELECT suspended, admin_flag, password_hash FROM users WHERE user_id = ?",
+                            row.get("USER_ID")))
+                    .containsEntry("SUSPENDED", false)
+                    .containsEntry("ADMIN_FLAG", true)
+                    .containsEntry("PASSWORD_HASH", hashAfterFirstStartup);
+            assertThat(jdbc.queryForObject(
+                            "SELECT COUNT(*) FROM refresh_tokens WHERE user_id = ? AND revoked_at IS NULL",
+                            Integer.class,
+                            row.get("USER_ID")))
+                    .as("リフレッシュトークンは無効にしない")
+                    .isEqualTo(1);
             assertThat(jdbc.queryForObject(
                             "SELECT consecutive_failures FROM login_attempt_states WHERE subject_id = ?",
                             Integer.class,
@@ -123,17 +152,6 @@ class InitialAdminIT {
     }
 
     @Test
-    @DisplayName("the application starts without the initial administrator settings and creates nobody")
-    void startsWithoutSettings(CapturedOutput output) {
-        try (ConfigurableApplicationContext context = start(tempDir.resolve("none"))) {
-            JdbcTemplate jdbc = new JdbcTemplate(context.getBean(DataSource.class));
-            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM users", Integer.class))
-                    .isZero();
-        }
-        assertThat(output.getOut()).contains("初期管理者を作成しませんでした");
-    }
-
-    @Test
     @DisplayName("an invalid password setting creates nobody and never appears in the log")
     void invalidPassword(CapturedOutput output) {
         String shortPassword = "t" + TestDatabase.randomSecret().substring(0, 9);
@@ -146,6 +164,14 @@ class InitialAdminIT {
                     .isZero();
         }
         assertThat(output.getOut()).contains("12 文字未満です");
+        // 設定の検査で止まる分岐の WARN がちょうど1行で、救済も作成もしない（設定なしの起動も同じ分岐。R-08）
+        List<Map<String, Object>> records = JsonLogRecords.parse(output.getOut()).stream()
+                .filter(record -> InitialAdminInitializer.class.getName().equals(record.get("logger")))
+                .toList();
+        assertThat(records)
+                .singleElement()
+                .satisfies(record ->
+                        assertThat(record).containsEntry("level", "WARN").containsEntry("message", "初期管理者を作成しませんでした"));
         JsonLogRecords.assertContainsNoSecret(output.getAll(), shortPassword);
     }
 }

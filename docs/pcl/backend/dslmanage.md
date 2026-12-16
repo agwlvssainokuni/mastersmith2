@@ -29,7 +29,6 @@
 | `backend/src/test/java/cherry/mastersmith/dslmanage/service/DslSummaryAndDiffTest.java` | Unit |
 | `backend/src/test/java/cherry/mastersmith/dslmanage/service/UnreadableAppliedRevisionTest.java` | Unit |
 | `backend/src/test/java/cherry/mastersmith/dslmanage/web/DslAdminApiIT.java` | IT |
-| `backend/src/test/java/cherry/mastersmith/dslmanage/web/DslAuditWriteFailureIT.java` | IT |
 | `backend/src/test/java/cherry/mastersmith/dslmanage/web/DslConcurrencyIT.java` | IT |
 | `backend/src/test/java/cherry/mastersmith/dslmanage/web/DslSecretLeakIT.java` | IT |
 | `backend/src/test/java/cherry/mastersmith/dslmanage/web/DslSubmitRejectionListenerTest.java` | Unit |
@@ -617,7 +616,7 @@
 | IN | IN-1.4 | └ 実際の対象DB を、読み取りの権限だけのアカウントで情報スキーマから読む |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
 | IN | IN-2 | **[写しの中身]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-2.1 | └ 主キーとコメントのある表1つ |  |  | ◯ |  | ◯ |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.4 | └ 本文が上限（10MB）を超える大きさ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 本文が上限（10MB）を超える大きさ（書き出しを、上限+1 バイトを返す差し替えにする） |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-2.5 | └ 見本の表・ビュー・外部キー・コメント・記号を含む名前とコメント（実際の対象DB に作る） |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
 | IN | IN-3 | **[書き出し]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-3.1 | └ U2 の検証を通らない本文を書く（差し替え。本文に値を含む） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
@@ -658,7 +657,7 @@
 - C01: `TargetSchemaDslGeneratorTest#unconfigured` [Unit]
 - C02: `TargetSchemaDslGeneratorTest#unavailable`（`@EnumSource` のすべての理由。理由ごとに同じ確かめのため1列にまとめた） [Unit]
 - C03: `TargetSchemaDslGeneratorTest#generated` [Unit]
-- C04: `TargetSchemaDslGeneratorTest#overTheSizeLimit` [Unit]
+- C04: `TargetSchemaDslGeneratorTest#overTheSizeLimit` [Unit]（2巡目 段1で、220 表 × 100 列の写しを実際に書き出して 10MB を超えさせる形（約 4〜5 秒）から、書き出しを上限+1 バイトを返す差し替えにする形（`#invalidBody` と同じ形）にした。判定は `TargetSchemaDslGenerator#generate` の本文の長さの比べ1つだけで、同じ枝を通る。実際の書き出しが 10MB を超えるかは要件ではない）
 - C07: `TargetSchemaDslGeneratorTest#invalidBody` [Unit]
 - C08〜C10: `AbstractDefaultDslGeneratorIT#generatesFromTheRealSchema`（`DefaultDslGeneratorMysqlIT`・`DefaultDslGeneratorMariadbIT`・`DefaultDslGeneratorPostgresIT`） [IT-TC]（MySQL・MariaDB・PostgreSQL）
 - C11〜C13: `AbstractDefaultDslGeneratorIT#deterministicAndWithoutConnectionValues`（同じ3つの子のクラス。PostgreSQL では database の名前も確かめる） [IT-TC]（MySQL・MariaDB・PostgreSQL）
@@ -934,7 +933,7 @@
 - C15・C16: `DslAdminApiIT#unreadablePreviewShowAndApply`（適用・別の id） [IT]
 - C17: `DslConcurrencyIT#concurrentApply` [IT]
 - C18: `DslConcurrencyIT#failureRollsBack`（失敗と、あらためての適用を続けて確かめる） [IT]
-- C19: `DslAuditWriteFailureIT#applySucceedsDespiteAuditFailure` [IT]
+- C19: `DslConcurrencyIT#applySucceedsDespiteAuditFailure` [IT]（2巡目 段1で、もとの `DslAuditWriteFailureIT` から移した。文脈の違いは監査の書き込みを失敗させる差し込み口だけで、ほかのテストでは本物の保存に渡すだけにする）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 と C11 は「違う previewId は 409」が同じ（Unit と IT）。IT は code の変換まで見るため価値あり。
@@ -1432,7 +1431,7 @@
 | IN | IN-2.2 | └ 刈り取った数を覚えている |  |  |  |  | ◯ | ◯ |  |  |  |
 | IN | IN-3 | **[起動の形]** |  |  |  |  |  |  |  |  |  |
 | IN | IN-3.1 | └ 起動の後の処理を直接呼ぶ（部品は差し替え） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| IN | IN-3.2 | └ 同じ内部DB でアプリ全体を起動し直す |  |  |  |  |  |  | ◯ | ◯ | ◯ |
+| IN | IN-3.2 | └ 同じ内部DB でアプリ全体を起動し直す（C08・C09 は、前の状態を Flyway と SQL だけで作ってから起動する） |  |  |  |  |  |  | ◯ | ◯ | ◯ |
 | OU | OU-1 | **[適用中]** |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.1 | └ 無し | ◯ |  | ◯ |  |  |  | ◯ | ◯ |  |
 | OU | OU-1.2 | └ 最新の版のモデル |  | ◯ |  |  |  |  | ◯ |  |  |
@@ -1460,6 +1459,7 @@
 - C05: `DslStartupLoaderTest#readWithoutPruningClearsTheCount` [Unit]
 - C06: `DslStartupLoaderTest#unreadableRevisionClearsTheCount` [Unit]
 - C07: `DslStartupIT#restartKeepsTheAppliedDsl`（履歴なしの起動・適用・起動し直しを続けて行う流れ。1列にまとめた） [IT]
+- （2巡目 段1）C08・C09 は、移行と1行の追加のためだけにアプリを1回起動して閉じていた前の段を、アプリと同じ設定の Flyway の移行と JDBC の INSERT に代えた（確かめるのは、その後に起動したアプリだけで、確かめは変わらない。DSL の表は利用者の表を参照しない）。アプリの起動が6回から4回になる。
 - C08: `DslStartupIT#unreadableAppliedDsl` [IT]
 - C09: `DslStartupIT#tooDeepAppliedDsl` [IT]
 

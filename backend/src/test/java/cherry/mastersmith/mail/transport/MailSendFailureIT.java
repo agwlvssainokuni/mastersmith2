@@ -23,7 +23,6 @@ import cherry.mastersmith.mail.domain.MailRequest;
 import cherry.mastersmith.mail.domain.MailSendResult;
 import cherry.mastersmith.mail.service.MailSender;
 import cherry.mastersmith.mail.testsupport.MailTestApplication;
-import cherry.mastersmith.mail.testsupport.SilentSmtpServer;
 import cherry.mastersmith.mail.testsupport.SmtpTestServer;
 import cherry.mastersmith.mail.testsupport.TestCertificates;
 import java.nio.file.Path;
@@ -39,6 +38,11 @@ import org.springframework.context.ConfigurableApplicationContext;
 /**
  * 送信の失敗の結合テスト（NFR9.2・NFR6.1・NFR6.3、BR1.5・BR5.3）。受け手の側で失敗を作り、失敗の種類と、受け手が受けた接続が
  * 1回だけであること（自動でやり直さない）を確かめる。時間切れはテストの設定で短い値（1 秒）にする。
+ *
+ * <p>2巡目 段1で、{@code MailSecretLeakIT} と同じ受け手・同じ設定で同じ失敗を起こしていた4つ（閉じた番号・応答しない受け手・認証の
+ * 拒否・宛先の拒否）を {@code MailSecretLeakIT} にまとめた（失敗の種類・接続の数・メールが届かないこと・待ち続けないことは、そちらの
+ * TRACE の送信で確かめる）。ここには、STARTTLS を求めて受け手が持たない場合と、正しい資格情報で STARTTLS の上で送れる場合を残す。
+ * 後者は {@code MailTlsIT} のもとの {@code #sendsOverStarttls}（名前の合う証明書の STARTTLS で送れる）も受け持つ。
  */
 class MailSendFailureIT {
 
@@ -74,51 +78,12 @@ class MailSendFailureIT {
     }
 
     @Test
-    @DisplayName("a refused connection (closed port) is CONNECTION_FAILED")
-    void closedPort() throws Exception {
-        assertThat(send(MailTestApplication.closedPort(), Map.of()))
-                .isEqualTo(MailSendResult.failed(MailFailureKind.CONNECTION_FAILED));
-    }
-
-    @Test
-    @DisplayName("a receiver that accepts and never answers is TIMEOUT after one connection")
-    void silentReceiver() throws Exception {
-        try (SilentSmtpServer silent = new SilentSmtpServer()) {
-            long started = System.nanoTime();
-
-            assertThat(send(silent.port(), Map.of())).isEqualTo(MailSendResult.failed(MailFailureKind.TIMEOUT));
-
-            assertThat(silent.connections()).isEqualTo(1);
-            assertThat(System.nanoTime() - started).as("起動を含めても待ち続けない").isLessThan(60_000_000_000L);
-        }
-    }
-
-    @Test
     @DisplayName(
             "required STARTTLS against a receiver without STARTTLS is CONNECTION_FAILED with no mail and one connection")
     void starttlsNotOffered() {
         try (SmtpTestServer server = SmtpTestServer.builder().start()) {
             assertThat(send(server.port(), starttlsRequired()))
                     .isEqualTo(MailSendResult.failed(MailFailureKind.CONNECTION_FAILED));
-
-            assertThat(server.messages()).isEmpty();
-            assertThat(server.connections()).isEqualTo(1);
-        }
-    }
-
-    @Test
-    @DisplayName("an authentication refusal is REJECTED with one connection")
-    void authenticationRejected() {
-        String user = "user" + TestDatabase.randomSecret();
-        try (SmtpTestServer server = SmtpTestServer.builder()
-                .tls(SmtpTestServer.Tls.STARTTLS_REQUIRED, certificates.serverContext(true))
-                .requireAuth(user, TestDatabase.randomSecret())
-                .start()) {
-            Map<String, String> settings = starttlsRequired();
-            settings.put("spring.mail.username", user);
-            settings.put("spring.mail.password", TestDatabase.randomSecret());
-
-            assertThat(send(server.port(), settings)).isEqualTo(MailSendResult.failed(MailFailureKind.REJECTED));
 
             assertThat(server.messages()).isEmpty();
             assertThat(server.connections()).isEqualTo(1);
@@ -140,17 +105,6 @@ class MailSendFailureIT {
 
             assertThat(send(server.port(), settings)).isEqualTo(MailSendResult.sent());
             assertThat(server.messages()).hasSize(1);
-        }
-    }
-
-    @Test
-    @DisplayName("a recipient refusal is REJECTED with no mail and one connection")
-    void recipientRejected() {
-        try (SmtpTestServer server = SmtpTestServer.builder().rejectRecipients().start()) {
-            assertThat(send(server.port(), Map.of())).isEqualTo(MailSendResult.failed(MailFailureKind.REJECTED));
-
-            assertThat(server.messages()).isEmpty();
-            assertThat(server.connections()).isEqualTo(1);
         }
     }
 }

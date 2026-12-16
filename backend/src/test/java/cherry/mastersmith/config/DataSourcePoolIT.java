@@ -36,7 +36,8 @@ import org.springframework.context.ConfigurableApplicationContext;
  * 内部DBの接続プールの上限の結合テスト（F2 の直し方。FR1.1、FR1.2）。
  *
  * <p>上限は {@code application.yaml} の {@code ${MASTERSMITH_DB_MAXIMUM_POOL_SIZE:30}} で決まる。環境変数の名前での上書きは、
- * 起動の引数で同じ名前の値を渡して確かめる（Spring は環境変数と起動の引数を同じ名前で引く）。本物の環境変数での上書きは、
+ * {@code HikariJmxSettingsTest#maximumPoolSizeCanBeOverridden} が {@code application.yaml} の値の置き換えで確かめる（2巡目 段1で、
+ * アプリを起動して確かめていたテストをそちらへ移し、既定の確かめ2つを1回の起動にまとめた）。本物の環境変数での上書きは、
  * {@code MASTERSMITH_DB_MAXIMUM_POOL_SIZE=10} を付けて {@code ConcurrentLoginAuditIT} を実行する試しで確かめる。
  * このテストは、その環境変数を設定せずに実行する。
  */
@@ -48,12 +49,9 @@ class DataSourcePoolIT {
     @TempDir
     Path tempDir;
 
-    private static ConfigurableApplicationContext start(Path dir, String... extraArgs) {
-        List<String> args = new ArrayList<>();
-        args.add("--spring.datasource.url=" + TestDatabase.url(dir));
-        args.add("--server.port=0");
-        args.addAll(List.of(extraArgs));
-        return new SpringApplicationBuilder(MastersmithApplication.class).run(args.toArray(String[]::new));
+    private static ConfigurableApplicationContext start(Path dir) {
+        return new SpringApplicationBuilder(MastersmithApplication.class)
+                .run("--spring.datasource.url=" + TestDatabase.url(dir), "--server.port=0");
     }
 
     private static HikariDataSource hikari(ConfigurableApplicationContext context) throws SQLException {
@@ -61,33 +59,15 @@ class DataSourcePoolIT {
     }
 
     @Test
-    @DisplayName("the pool allows 30 connections by default")
-    void defaultMaximumPoolSizeIs30() throws SQLException {
-        try (ConfigurableApplicationContext context = start(tempDir.resolve("default"))) {
+    @DisplayName("the pool allows 30 connections by default and 30 connections can be held at the same time")
+    void defaultPoolHands30ConnectionsAtOnce() throws SQLException {
+        try (ConfigurableApplicationContext context = start(tempDir.resolve("hold"))) {
             HikariDataSource dataSource = hikari(context);
-
             assertThat(dataSource.getPoolName()).isEqualTo("mastersmith-db");
             assertThat(dataSource.getMaximumPoolSize())
                     .as("環境変数 MASTERSMITH_DB_MAXIMUM_POOL_SIZE を設定せずに実行する")
                     .isEqualTo(DEFAULT_MAXIMUM_POOL_SIZE);
             assertThat(dataSource.getConnectionTimeout()).as("接続を借りる待ちの上限は変えない").isEqualTo(5000L);
-        }
-    }
-
-    @Test
-    @DisplayName("MASTERSMITH_DB_MAXIMUM_POOL_SIZE overrides the maximum pool size")
-    void maximumPoolSizeCanBeOverridden() throws SQLException {
-        try (ConfigurableApplicationContext context =
-                start(tempDir.resolve("override"), "--MASTERSMITH_DB_MAXIMUM_POOL_SIZE=12")) {
-            assertThat(hikari(context).getMaximumPoolSize()).isEqualTo(12);
-        }
-    }
-
-    @Test
-    @DisplayName("30 connections can be held at the same time with the default setting")
-    void defaultPoolHands30ConnectionsAtOnce() throws SQLException {
-        try (ConfigurableApplicationContext context = start(tempDir.resolve("hold"))) {
-            HikariDataSource dataSource = hikari(context);
             List<Connection> held = new ArrayList<>();
             try {
                 for (int i = 0; i < DEFAULT_MAXIMUM_POOL_SIZE; i++) {

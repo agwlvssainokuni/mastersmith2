@@ -33,9 +33,10 @@ import org.springframework.mock.env.MockEnvironment;
  *
  * <p>運用の道具（{@code docker/hikari-pool.sh}）は、プールの MBean の標準の操作（一時停止・接続の破棄・再開）と、接続先の
  * {@code DEFRAG_ALWAYS=TRUE} に頼る。どれかの設定が消えると詰め直せなくなるため、{@code application.yaml} の値を確かめる。
- * MBean の名前に入るプールの名前（{@code mastersmith-db}）は {@code DataSourcePoolIT#defaultMaximumPoolSizeIs30} が起動したアプリで、
- * 接続先の {@code DEFRAG_ALWAYS=TRUE} は {@code DatabasePersistenceIT#defaultDatasourceIsEmbeddedFileDatabase} が確かめる。
- * あわせて、テストの既定で MBean の登録を無効にする補助（{@link TestHikariMbeansEnvironmentPostProcessor}）の動きを確かめる。
+ * MBean の名前に入るプールの名前（{@code mastersmith-db}）は {@code DataSourcePoolIT#defaultPoolHands30ConnectionsAtOnce} が起動した
+ * アプリで、接続先の {@code DEFRAG_ALWAYS=TRUE} は {@code DatabasePersistenceIT#defaultDatasourceIsEmbeddedFileDatabase} が確かめる。
+ * あわせて、テストの既定で MBean の登録を無効にする補助（{@link TestHikariMbeansEnvironmentPostProcessor}）の動きと、接続の数の上限の
+ * 環境変数での上書き（2巡目 段1で {@code DataSourcePoolIT} から移した）を確かめる。
  */
 class HikariJmxSettingsTest {
 
@@ -56,6 +57,23 @@ class HikariJmxSettingsTest {
                 .isTrue();
         assertThat(environment.getProperty("spring.datasource.hikari.allow-pool-suspension", Boolean.class))
                 .isTrue();
+    }
+
+    /**
+     * 接続の数の上限は {@code ${MASTERSMITH_DB_MAXIMUM_POOL_SIZE:30}} で、同じ名前の値で上書きできる（FR1.1、FR1.2。Spring は環境変数と
+     * 起動の引数を同じ名前で引く）。置き換えた値が Hikari に渡ることは、同じ設定の既定の値（30）を {@code DataSourcePoolIT} が起動した
+     * アプリで確かめる。
+     */
+    @Test
+    @DisplayName("MASTERSMITH_DB_MAXIMUM_POOL_SIZE overrides the maximum pool size")
+    void maximumPoolSizeCanBeOverridden() {
+        assertThat(environment.getProperty("spring.datasource.hikari.maximum-pool-size", Integer.class))
+                .isEqualTo(30);
+
+        environment.setProperty("MASTERSMITH_DB_MAXIMUM_POOL_SIZE", "12");
+
+        assertThat(environment.getProperty("spring.datasource.hikari.maximum-pool-size", Integer.class))
+                .isEqualTo(12);
     }
 
     @Test

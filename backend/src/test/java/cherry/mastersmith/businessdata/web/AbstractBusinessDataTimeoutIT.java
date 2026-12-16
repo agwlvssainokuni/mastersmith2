@@ -20,6 +20,8 @@ import static cherry.mastersmith.businessdata.testsupport.BusinessDataDslFixture
 import cherry.mastersmith.businessdata.testsupport.BusinessDataSampleSchema;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataTestApp;
 import cherry.mastersmith.businessdata.testsupport.BusinessDataTestApp.Target;
+import cherry.mastersmith.businessdata.testsupport.CountingDataSource;
+import cherry.mastersmith.businessdata.testsupport.CountingDataSourceConfig;
 import cherry.mastersmith.dsl.domain.DslColumn;
 import cherry.mastersmith.dsl.domain.DslModel;
 import cherry.mastersmith.dsl.domain.DslTable;
@@ -41,6 +43,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.TestInstance;
@@ -56,9 +59,11 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
  *   <li>DB の種類ごとに見本のスキーマを1つ作り（対象DB のコンテナは製品ごとに1つを使い回す）、子のクラスの組が使う表・ビューを
  *       {@link #prepare(BusinessDataSampleSchema)} で足して、その表を足した DSL を作る
  *   <li>PostgreSQL の見本のスキーマの名前で、接続先だけを応答しない対象DB（{@link SilentServer}）にしたアプリと、接続を拒む番号
- *       （ホストの 1 番）へ向けたアプリを1つずつ起こし、子のクラスの組の間で使い回す
+ *       （ホストの 1 番）へ向けたアプリを1つずつ起こし、子のクラスの組の間で使い回す。応答しない対象DB へ向けたアプリは、接続を貸す
+ *       部品を数える（{@link CountingDataSourceConfig}。対象DB を待つ間に内部DB を借りていないことの確かめ）
  *   <li>時間を測る呼び出し（{@link #timed(Supplier)}）・接続先の付け替え（{@link #at(Target, String, int)}）・スキーマを FULL にした
- *       設定（{@link #schemaFull(BusinessDataSampleSchema)}）・参照のカラム（{@link #ref(String, String, String, String, String)}）
+ *       設定（{@link #schemaFull(BusinessDataSampleSchema)}）・参照のカラム（{@link #ref(String, String, String, String, String)}）・
+ *       接続を数える部品（{@link #counter(BusinessDataTestApp, String)}）
  * </ul>
  *
  * <p>起こしたものは {@link #closeables} に積み、クラスの終わりに積んだのと逆の順に閉じる。子のクラスとその組で起こしたものも、ここに
@@ -89,7 +94,7 @@ abstract class AbstractBusinessDataTimeoutIT {
     /** アプリの内部DB のファイルを置くディレクトリ（クラスに1つ）。 */
     Path dir;
 
-    /** 応答しない対象DB へ向けたアプリ（書き込みのアカウントあり。PostgreSQL）。 */
+    /** 応答しない対象DB へ向けたアプリ（書き込みのアカウントあり。接続を貸す部品を数える。PostgreSQL）。 */
     BusinessDataTestApp silentApp;
 
     /** 接続を拒む番号（ホストの 1 番）へ向けたアプリ（書き込みのアカウントあり。PostgreSQL）。 */
@@ -120,7 +125,7 @@ abstract class AbstractBusinessDataTimeoutIT {
                 dir.resolve("silent"),
                 at(base, "127.0.0.1", silent.port()),
                 postgres.sample().writer(),
-                new Class<?>[0]);
+                new Class<?>[] {CountingDataSourceConfig.class});
         closeables.add(silentApp);
         silentApp.installDsl(postgres.model());
         refusedApp = BusinessDataTestApp.start(
@@ -178,6 +183,17 @@ abstract class AbstractBusinessDataTimeoutIT {
         Map<PermissionTarget, PermissionValues> settings = new LinkedHashMap<>();
         settings.put(PermissionTarget.schema(sample.schema()), new PermissionValues(MainPermission.FULL, true, true));
         return settings;
+    }
+
+    /**
+     * アプリの接続を貸す部品（{@link CountingDataSourceConfig} で包んだもの）を返す。
+     *
+     * @param app アプリ
+     * @param name 部品の名前（{@code dataSource}・{@code targetDataSource}・{@code targetWriteDataSource}）
+     * @return 数える部品
+     */
+    static CountingDataSource counter(BusinessDataTestApp app, String name) {
+        return (CountingDataSource) app.bean(name, DataSource.class);
     }
 
     /** 呼び出しの時間を測る。 */

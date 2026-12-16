@@ -34,14 +34,13 @@ import cherry.mastersmith.dsl.service.DslReader;
 import cherry.mastersmith.dsl.validate.PatternChecker;
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
 import cherry.mastersmith.targetdb.domain.ReadPurpose;
-import cherry.mastersmith.targetdb.domain.TargetColumn;
 import cherry.mastersmith.targetdb.domain.TargetSchema;
 import cherry.mastersmith.targetdb.domain.TargetSchemaResult;
 import cherry.mastersmith.targetdb.domain.TargetTable;
 import cherry.mastersmith.targetdb.domain.UnavailableReason;
 import cherry.mastersmith.targetdb.service.TargetSchemaReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -154,23 +153,28 @@ class TargetSchemaDslGeneratorTest {
                 .contains("    table:\n      schema: " + SCHEMA_NAME + "\n      name: emp\n");
     }
 
+    /**
+     * 大きさの判定は書き出した本文の長さだけで決まるため、書き出しを上限+1 バイトを返す差し替えにする（2巡目 段1。もとは 220 表 ×
+     * 100 列の写しを実際に書き出して 10MB を超えさせ、約 4〜5 秒かかっていた）。
+     */
     @Test
     @DisplayName("a DSL over 10MB fails as unexpected without a partial DSL and without calling U2")
     void overTheSizeLimit() {
-        List<TargetTable> tables = new ArrayList<>();
-        for (int t = 0; t < 220; t++) {
-            List<TargetColumn> columns = new ArrayList<>();
-            for (int c = 0; c < 100; c++) {
-                columns.add(notNull("column_%03d".formatted(c), VARCHAR_50));
+        DslYamlWriter oversized = new DslYamlWriter() {
+            @Override
+            public byte[] write(Map<String, Object> tree) {
+                byte[] body = new byte[DslFormat.MAX_BYTES + 1];
+                Arrays.fill(body, (byte) 'x');
+                byte[] head = "table_000 ".getBytes(StandardCharsets.UTF_8);
+                System.arraycopy(head, 0, body, 0, head.length);
+                return body;
             }
-            tables.add(new TargetTable("table_%03d".formatted(t), false, null, columns, List.of(), List.of()));
-        }
-        TargetSchema schema = withName(tables.toArray(TargetTable[]::new));
-        assertThat(GenerateTestSupport.generate(schema).length)
-                .as("写しは上限を超える大きさ")
-                .isGreaterThan(DslFormat.MAX_BYTES);
+        };
+        TargetSchema schema =
+                withName(table("table_000", null, List.of(), List.of(), notNull("column_000", VARCHAR_50)));
 
-        assertThatThrownBy(() -> generator(TargetSchemaResult.success(schema)).generate())
+        assertThatThrownBy(() ->
+                        generator(TargetSchemaResult.success(schema), oversized).generate())
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageNotContaining("table_")
                 .hasMessageNotContaining(SCHEMA_NAME);

@@ -22,11 +22,6 @@ import cherry.mastersmith.MastersmithApplication;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.common.testsupport.TestDatabase;
-import cherry.mastersmith.mail.domain.MailFailureKind;
-import cherry.mastersmith.mail.domain.MailRequest;
-import cherry.mastersmith.mail.domain.MailSendResult;
-import cherry.mastersmith.mail.service.MailSender;
-import cherry.mastersmith.mail.testsupport.SmtpTestServer;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.http.HttpResponse;
@@ -34,14 +29,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -57,6 +48,13 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <p>アプリ全体を起動する。内部DB は組み込みの H2 を使い、コンテナは使わない。SMTP の受け手は起動せず、届かない先（手元の閉じた
  * 番号）を設定する（起動のときに SMTP へ接続しないことも合わせて確かめる）。
+ *
+ * <p>2巡目 段1で、設定の誤りの5行を、値の漏れを確かめられる1行（資格情報あり・暗号化なし）に絞り、設定なしの起動（もとの
+ * {@code #startsWithoutSetting}）を消した（アプリの起動が7回から2回になった）。点検の表の各行は {@code MailSettingsTest#invalidRows}
+ * （空白のホスト・差出人なし・時間切れ 0・範囲外の番号を含む）、誤りの WARN が1行で項目の名前だけを持つことは
+ * {@code MailConfigTest#invalidSettingLogsOneWarning}、設定なしで送信の部品を作らず WARN を出さないことは
+ * {@code MailConfigTest#noHostNoSender}、設定なしの送信が NOT_CONFIGURED になることは {@code SmtpMailSenderTest} が確かめる。
+ * 設定なしの実際の起動は、メールの設定を持たないほかの結合テストの起動のすべて（招待の SMTP の設定なしの 503 を含む）が通る。
  */
 @ExtendWith(OutputCaptureExtension.class)
 class MailConfigurationIT {
@@ -121,91 +119,28 @@ class MailConfigurationIT {
     }
 
     @Test
-    @DisplayName("without any mail setting the application starts, creates no sender and logs no warning")
-    void startsWithoutSetting(CapturedOutput output) {
-        Mark mark = Mark.of(output);
-        try (SmtpTestServer receiver = SmtpTestServer.builder().start();
-                ConfigurableApplicationContext context = start(tempDir, Map.of())) {
-            assertThat(context.getBean(MailSettings.class)).isInstanceOf(MailSettings.NotConfigured.class);
-            assertThat(context.getBeansOfType(JavaMailSenderImpl.class)).isEmpty();
-
-            MailSender sender = context.getBean(MailSender.class);
-            assertThat(sender.isConfigured()).isFalse();
-            assertThat(sender.send(
-                            new MailRequest("sample", "ja", "taro@example.com", Map.of("name", "a", "link", "b"))))
-                    .isEqualTo(MailSendResult.failed(MailFailureKind.NOT_CONFIGURED));
-            assertThat(receiver.connections()).isZero();
-            assertThat(receiver.messages()).isEmpty();
-        }
-        assertThat(configRecords(output, mark, "WARN")).isEmpty();
-        assertThat(configRecords(output, mark, "INFO"))
-                .singleElement()
-                .satisfies(record -> assertThat(record)
-                        .containsEntry("state", "NOT_CONFIGURED")
-                        .containsEntry("encryption", "UNUSED"));
-    }
-
-    static Stream<Arguments> invalidSettings() throws IOException {
-        String port = Integer.toString(closedPort());
-        String from = "noreply@example.com";
-        return Stream.of(
-                Arguments.of(
-                        "blank host",
-                        Map.of("spring.mail.host", " ", "mastersmith.mail.from", from),
-                        MailSettings.HOST),
-                Arguments.of(
-                        "missing sender address",
-                        Map.of("spring.mail.host", "127.0.0.1", "spring.mail.port", port),
-                        MailSettings.FROM),
-                Arguments.of(
-                        "credentials without encryption",
-                        Map.of(
-                                "spring.mail.host",
-                                "127.0.0.1",
-                                "spring.mail.port",
-                                port,
-                                "spring.mail.username",
-                                "secret-user-" + port,
-                                "spring.mail.password",
-                                TestDatabase.randomSecret(),
-                                "mastersmith.mail.from",
-                                from),
-                        MailSettings.USERNAME),
-                Arguments.of(
-                        "invalid timeout",
-                        Map.of(
-                                "spring.mail.host",
-                                "127.0.0.1",
-                                "spring.mail.port",
-                                port,
-                                "spring.mail.properties.mail.smtp.timeout",
-                                "0",
-                                "mastersmith.mail.from",
-                                from),
-                        "spring.mail.properties.mail.smtp.timeout"),
-                Arguments.of(
-                        "port out of range",
-                        Map.of(
-                                "spring.mail.host",
-                                "127.0.0.1",
-                                "spring.mail.port",
-                                "70000",
-                                "mastersmith.mail.from",
-                                from),
-                        MailSettings.PORT));
-    }
-
-    @ParameterizedTest(name = "{0}")
-    @MethodSource("invalidSettings")
     @DisplayName("an invalid mail setting keeps the application running with exactly one warning of item names only")
-    void invalidSettingWarnsOnce(String label, Map<String, String> settings, String item, CapturedOutput output) {
+    void invalidSettingWarnsOnce(CapturedOutput output) throws IOException {
+        // 資格情報があり暗号化が無い設定（値の漏れを確かめられる行）。点検の表のほかの行は MailSettingsTest#invalidRows が受け持つ。
+        String port = Integer.toString(closedPort());
+        Map<String, String> settings = Map.of(
+                "spring.mail.host",
+                "127.0.0.1",
+                "spring.mail.port",
+                port,
+                "spring.mail.username",
+                "secret-user-" + port,
+                "spring.mail.password",
+                TestDatabase.randomSecret(),
+                "mastersmith.mail.from",
+                "noreply@example.com");
         Mark mark = Mark.of(output);
         try (ConfigurableApplicationContext context = start(tempDir, settings)) {
             assertThat(context.getBean(MailSettings.class)).isInstanceOf(MailSettings.Invalid.class);
         }
         assertThat(configRecords(output, mark, "WARN"))
                 .singleElement()
-                .satisfies(record -> assertThat(record).containsEntry("items", item));
+                .satisfies(record -> assertThat(record).containsEntry("items", MailSettings.USERNAME));
         List<String> values = settings.entrySet().stream()
                 .filter(entry ->
                         !entry.getKey().endsWith(".port") && !entry.getValue().isBlank())

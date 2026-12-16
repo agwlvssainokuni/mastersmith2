@@ -193,7 +193,7 @@
 | OU | OU-2 | **[トークン]** |  |  |  |  |  |  |  |  |
 | OU | OU-2.1 | └ アクセストークンを持つ | ◯ |  |  |  |  |  |  |  |
 | OU | OU-2.2 | └ アクセストークンが無い |  | ◯ |  | ◯ | ◯ |  |  |  |
-| OU | OU-2.3 | └ localStorage・sessionStorage が空で、クッキーにトークンが無い |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.3 | └ localStorage・sessionStorage が空で書き込みの操作も無く、クッキーにトークンが無い |  |  | ◯ |  |  |  |  |  |
 | OU | OU-3 | **[呼び出し・知らせ]** |  |  |  |  |  |  |  |  |
 | OU | OU-3.1 | └ refresh の API は1回だけ呼ぶ |  | ◯ |  |  |  |  |  |  |
 | OU | OU-3.2 | └ ログインの失敗（401）をそのまま投げる |  |  |  | ◯ |  |  |  |  |
@@ -203,7 +203,7 @@
 #### 2. 列とテストの対応表
 - C01: `authSession#starts in Restoring and becomes LoggedIn when the refresh succeeds` [UI]
 - C02: `authSession#becomes LoggedOut when the refresh fails and tries only once` [UI]
-- C03: `authSession#keeps the token in memory only and writes nothing to browser storage` [UI]
+- C03: `authSession#keeps the token in memory only and writes nothing to browser storage` [UI] — node の環境で、`vi.stubGlobal` で置いた書き込みを記録するだけの偽の localStorage・sessionStorage と、cookie だけを持つ偽の document で確かめる
 - C04: `authSession#propagates a failed login and stays logged out` [UI]
 - C05: `authSession#clears the token on logout even when the API call fails` [UI]
 - C06: `authSession#becomes LoggedOut when a later refresh fails` [UI]
@@ -213,6 +213,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C05 は「ログイン状態の提供元」の C08 と同じ組（API の失敗でもトークンを捨てる）。認証の失敗の場合に当たるため、消す候補ではなく「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - C04 のテスト名は「stays logged out」だが、確かめているのは `Restoring` のまま変わらないこと（戻しの前のため）。名前と確かめの食い違いは書いたとおり。
+- 変えた（2巡目 段1）: このファイルを node の環境で流すようにした（jsdom を使うのは C03 の本物の localStorage・sessionStorage・document.cookie と、後片付けの保存の消去だけだった）。C03 は、本物の代わりに偽の保存・document を置き、空のままであることに加えて書き込みの操作が無いことと、cookie にトークンが無いことを確かめる（確かめは弱めていない）。
 
 ### 認証の API（`authApi`）
 

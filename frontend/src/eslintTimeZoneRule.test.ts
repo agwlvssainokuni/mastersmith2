@@ -19,6 +19,8 @@
 // U2、BR2.13・H4・SD6）の効きの確かめ。ESLint の部品に frontend/eslint.config.js を読ませ、lintText に見本の文と道を渡して
 // 誤りの有無を見る（見本の文はこのファイルの中に置き、src/ に補助のファイルを作らない）。ESLint の部品の最初の読み込みは遅いため、
 // 1回だけ作り、ほかのテストより先に 1 つだけで流す（vitest.config.ts の eslint-config プロジェクト）。
+// 実際の src/ 全体に違反が無いことは、同じ設定で src/ を検査する `npm run lint`（eslint .。./gradlew verify・verifyQuick の
+// 「2 リンタ」の段の frontendLint）が誤りにするため、このファイルでは確かめない（2巡目 段1 で消した）。
 import { join, resolve } from 'node:path'
 import { ESLint } from 'eslint'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -136,17 +138,4 @@ describe('existing syntax rules still apply next to the new ones', () => {
       ),
     ).toHaveLength(1)
   })
-})
-
-describe('the real sources', () => {
-  it('have no violation of the rule in src/', async () => {
-    const results = await eslint.lintFiles(['src/**/*.{ts,tsx}'])
-    const violations = results.flatMap((result) =>
-      result.messages
-        .filter((message) => message.ruleId === 'no-restricted-syntax')
-        .map((message) => `${result.filePath}:${message.line} ${message.message}`),
-    )
-
-    expect(violations).toEqual([])
-  }, 60_000)
 })

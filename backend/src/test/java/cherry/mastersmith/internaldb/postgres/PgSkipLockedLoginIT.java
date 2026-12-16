@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import cherry.mastersmith.internaldb.testsupport.ConflictProbe;
 import cherry.mastersmith.internaldb.testsupport.InternalDbPostgresIT;
 import cherry.mastersmith.internaldb.testsupport.PgApp;
+import cherry.mastersmith.internaldb.testsupport.PgSharedApp;
 import cherry.mastersmith.internaldb.testsupport.PortableFixture;
 import cherry.mastersmith.internaldb.testsupport.WaitWindow;
 import java.net.http.HttpResponse;
@@ -27,7 +28,6 @@ import java.sql.Connection;
 import java.util.UUID;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,6 +38,9 @@ import org.junit.jupiter.api.Test;
  * ログインの状態の {@code SKIP LOCKED} の経路（BR3.4）。存在しないメールアドレスのログインはダミーの行（8 つ）のうち排他を持たれていない行を待たずに
  * 選ぶ。8 つのうち 7 つを持たれても 401 {@code AUTHENTICATION_FAILED} で短時間に返り、8 つすべてを持たれると待つ行を 1 つ選んでヒントの 3 秒で切れる
  * （500 {@code INTERNAL_ERROR}。H2 も同じ。Step 2 の実測）。
+ *
+ * <p>2巡目 段1で、クラスごとのアプリから JVM で共有のアプリ（{@link PgSharedApp}）
+ * に替えた（ログインの状態のダミーの行（8 つ）を握るが、各テストの後に解く（クラスは順に流れる））。
  */
 @InternalDbPostgresIT
 class PgSkipLockedLoginIT {
@@ -50,13 +53,8 @@ class PgSkipLockedLoginIT {
 
     @BeforeAll
     static void start() {
-        app = PgApp.start();
+        app = PgSharedApp.get();
         fixture = new PortableFixture(app);
-    }
-
-    @AfterAll
-    static void stop() {
-        app.close();
     }
 
     @BeforeEach

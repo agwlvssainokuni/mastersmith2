@@ -54,19 +54,19 @@
 2. ProblemTypeRegistry・ProblemTypeCatalog（問題の種類の登録簿）（10 列）
 3. ErrorResponseFactory（Problem Details の組み立て）（6 列）
 4. DefaultErrorResponseWriter（フィルターの中からのエラー応答の書き出し）（5 列）
-5. ProblemBaseUrlResolver（説明ページの URL の基点）（13 列）
+5. ProblemBaseUrlResolver（説明ページの URL の基点）（12 列）
 6. 例外のエラー応答への変換（GlobalExceptionHandler、4xx）（21 列）
 7. 例外のエラー応答への変換（GlobalExceptionHandler、5xx とログ）（9 列）
 8. ErrorPathController（/error への転送のエラー応答）（11 列）
 9. 問題の種類の説明ページ（ProblemTypeHtmlRenderer・GET /api/problems/{slug}）（19 列）
 10. 内部DB のヘルスチェック（TimeBoundedDbHealthIndicator・GET /actuator/health）（13 列）
 11. AcceptLanguageResolver（表示の言語の判定）（25 列）
-12. 内部DB（組み込みの H2）の接続とスキーマの変更（6 列）
+12. 内部DB（組み込みの H2）の接続とスキーマの変更（3 列）
 13. TraceIdProvider（今のトレースIDの取り出し）（5 列）
 14. UrlQueryStrippingObservationFilter（観測の属性から問い合わせの部分を除く）（6 列）
 15. SanitizingSpanExporter（外へ送るスパンから秘密を除く）（5 列）
 16. SanitizingLogRecordExporter（外へ送るログから個人の値を伏せる）（4 列）
-17. メソッドの呼び出しの追跡（TraceAspect・LockFailureSafeTraceInterceptor）（12 列）
+17. メソッドの呼び出しの追跡（TraceAspect・LockFailureSafeTraceInterceptor）（10 列）
 18. JSON のログの形（logback-spring.xml）（10 列）
 19. 分散トレースとログの相関（traceparent・トレースID）（10 列）
 20. 指標のバケットの境界（management.metrics.distribution.slo）（3 列）
@@ -85,7 +85,7 @@
 
 ## 重複候補の要約
 
-- 全体で 32 枚の表・374 列（段3で 6 列を消した。前は 380 列）。重複が疑われる列の組は約 45 組だった（同じ層で包まれるもの・単体と IT で同じ組のものを含む）。
+- 全体で 32 枚の表・369 列（段3で 6 列を消した。前は 380 列。2巡目 段1で 6 列を消した。表の見出しの行で数え直すと 375 列から 369 列）。重複が疑われる列の組は約 45 組だった（同じ層で包まれるもの・単体と IT で同じ組のものを含む）。
 - 段3（重複を消す）で消したもの: `SanitizingLogRecordExporterTest#nonStringValueMasked`、`RequestSizeLimitFilterTest#chunkedLimitPlusOneRejected`、`HealthEndpointIT#noStore`（config.md の `SecurityHeadersIT#headersOnEveryResponse`（段4の後は `ExposureIT.SecurityHeaders#headersOnEveryResponse`）のヘルスの場合が同じ要求で no-store だけを確かめる）、`ErrorPathControllerTest#mapsKnownStatuses` の 404 と 413 の2行、`KeyedUpsertExecutorTest#noValueIsExposed` の判定の部分、`BusinessExceptionPropertiesTest#noExtraProperties` の detail の1行。
 - 段3で残したもの: `ErrorResponseIT` の4xx の種類ごとの列（単体は Spring を起動しない MockMvc で、Spring Boot の設定・セキュリティのフィルター・実際の Tomcat を通る価値が IT の側にだけある）、`TracingAndLoggingIT#newTraceWithoutHeader`（同じ構成で 32 桁の16進の形を見るほかのテストが無い）、`DefaultErrorResponseWriterTest#writesUtf8`（生のバイトが UTF-8 であることはこれだけが見る）、`HistogramBucketsIT#httpServerRequestsBuckets`（表の変換メモはまとめる候補）、`ProblemTypeRegistryTest`・`ProblemTypePageIT` に当たる候補（common.error.service の余裕が小さく、問題の種類の重なりは段4で扱う）。
 - いちばん多いのは、例外のエラー応答への変換（4xx）の単体（`GlobalExceptionHandlerTest`）と IT（`ErrorResponseIT`）の7組。405・406・415・壊れた JSON・空の名前・値の欠け・型の誤りを、同じ組で2回ずつ確かめている。IT の価値（実際の Tomcat・トレースID）は代表の数本で足りるため、IT の側の種類ごとの列が消す候補。
@@ -98,6 +98,7 @@
 - まとめる候補（同じ入力を別のテストで見ている）: `GlobalExceptionHandlerTest#unexpectedException`・`#serverErrorLogging`・`#otherServerErrorsKeepTheCause`、`#businessException`・`#clientErrorLogging`、`OtlpLogExportIT#keyValuesExported`・`#personalValuesMasked`、`JsonLogFormatTest#mandatoryFields`・`#noCallerOrHost`。段4でも残した（まとめない）: どれも同じ入力で別の確認事項を見るテストで、1つのメソッドにすると流れるケースの数が減る（`OtlpLogExportIT#personalValuesMasked` は個人の値の漏れの確かめでもある）。
 - 単体と IT で同じ組だが、IT に配線の価値があるもの: 問題の種類の重複（`ProblemTypeRegistryTest` と `ProblemTypeDuplicateStartupIT`）、URL の基点（`ProblemBaseUrlResolverTest` と `ErrorResponseIT` の入れ子）、追跡（`LockFailureSafeTraceInterceptorTest` と `TraceAspectIT`）、ヘルスの時間切れ（`TimeBoundedDbHealthIndicatorTest` と `HealthEndpointIT`）。
 - 秘密・個人の値の漏れの確かめ（`OtlpLogExportIT`・`TracingAndLoggingIT#secretsNotLogged`・`DatabasePersistenceIT#passwordIsNotLogged`・行の値を出さない確かめ）と性質ベースのテストは、決まりで必要なため消す候補にしない。
+- 2巡目 段1（テストの時間を短くする）: 文脈・起動を減らすため、`ErrorResponseIT` の入れ子 `ConfiguredBaseUrl`（設定の URL が勝つ。単体の `ProblemBaseUrlResolverTest` に含まれる）、`TraceAspectIT#defaultsBound`・`#filtersWork`（入れ子 `TraceEnabled` の実際の出力と `config.ExposureIT.SecurityHeaders` に含まれる。入れ子は実行中に TRACE に切り替える形にした）を消し、`DatabasePersistenceIT` の起動の確かめ3つを `#dataSurvivesRestart` の最初の起動に寄せた。各表の変換メモに書いた。
 - 段4（重複をまとめる）でまとめたもの: 同じ起動の構成で U2・U3 の問題の種類の説明ページを確かめていた2つのクラス（もとの `AuthProblemTypesIT`・`AccessProblemTypesIT`）を `ProblemTypePageIT` の1つの表（`#featureProblemTypesArePublished`、6つの行）にした（文脈の起動が3回から1回になった。列は auth.md・access.md に置く）。機能ごとの `XxxProblemTypesTest`・`XxxProblemTypeCatalogTest` が同じ形で持っていた確かめ（文言・一覧・登録簿に重ならずに集まる）は、ルートのパッケージの `ProblemTypeCatalogsTest` にまとめ、同じ一覧を2回登録したときの重なりの拒否（group・role・user の `duplicateIsRefused`）は、同じ分岐を通る登録簿の表の C04・C06（`ProblemTypeRegistryTest#duplicateCodeFails`・`#duplicateSlugFails`）に任せて消した（各機能の PCL を参照）。`ProblemTypeRegistryTest`・`ProblemTypeDuplicateStartupIT` は変えていない（common.error.service のカバレッジは、まとめる前と後で同じ行 28/28・分岐 13/16 を確かめた）。`RequestSizeLimitRoutesTest` は、同じ書き手の役を使う `RequestSizeLimitFilterTest` の組 `Routes` にまとめた。スパンを集めるテストの部品は、業務データと navigation の写しを `testsupport/SpanCollector` の1つにした（部品のため表にしない）。流れるケースの数は変わらない（この PCL の列は消していない）。
 - 段4で残した（まとめない）もの: 下の「まとめる候補」と各表の変換メモの候補は、同じ入力で別の確認事項を見るテスト（1つのメソッドにすると流れるケースの数が減る）、層が違う組、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）、秘密・個人の値の漏れの確かめのいずれかのため、各表の変換メモに理由を書いた。
 
@@ -316,40 +317,40 @@
 ### ProblemBaseUrlResolver（説明ページの URL の基点）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 部品を直接呼ぶ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
-| IN | IN-1.2 | └ 起動したアプリの存在しない API への要求（type の値） |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[設定の基点の URL]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 設定あり | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.2 | └ 設定あり（前後の空白と末尾の斜線つき） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 設定なし（null） |  |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| IN | IN-2.4 | └ 設定が空 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-3 | **[転送のヘッダーを信頼する設定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 信頼しない（既定） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
-| IN | IN-3.2 | └ 信頼する |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| IN | IN-4 | **[要求]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ http・localhost・8080 | ◯ | ◯ | ◯ |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-4.2 | └ スキームが大文字の HTTPS・既定でない番号 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.3 | └ http・80 |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-4.4 | └ https・443 |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-4.5 | └ http・443 |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-4.6 | └ ホストが IPv6 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-4.7 | └ X-Forwarded-Host・X-Forwarded-Proto・Forwarded のヘッダーつき |  |  |  |  |  |  |  | ◯ |  | ◯ |  | ◯ |  |
-| IN | IN-4.8 | └ Host ヘッダーを指定 |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
-| IN | IN-4.9 | └ 標準の Forwarded と X-Forwarded-Host・X-Forwarded-Proto の両方つき |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[基点]** |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 設定の URL | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.2 | └ 前後の空白と末尾の斜線を除いた設定の URL |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 要求のスキーム・ホスト・番号から作る |  |  | ◯ |  |  |  |  | ◯ |  | ◯ |  |  |  |
-| OU | OU-1.4 | └ スキームを小文字にする |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ 既定の番号（http の 80・https の 443）を省く |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ 既定でない組（http の 443）は番号を残す |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.7 | └ IPv6 を角括弧で囲む |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.8 | └ 転送のヘッダーを無視する |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |
-| OU | OU-1.9 | └ 転送のヘッダーのスキームとホストを使う |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| OU | OU-1.10 | └ 標準の Forwarded は使わない（X-Forwarded-* の系統だけを読む） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C12 | C13 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 部品を直接呼ぶ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-1.2 | └ 起動したアプリの存在しない API への要求（type の値） |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[設定の基点の URL]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 設定あり | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 設定あり（前後の空白と末尾の斜線つき） |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 設定なし（null） |  |  | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
+| IN | IN-2.4 | └ 設定が空 |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-3 | **[転送のヘッダーを信頼する設定]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 信頼しない（既定） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |
+| IN | IN-3.2 | └ 信頼する |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| IN | IN-4 | **[要求]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ http・localhost・8080 | ◯ | ◯ | ◯ |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-4.2 | └ スキームが大文字の HTTPS・既定でない番号 |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-4.3 | └ http・80 |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-4.4 | └ https・443 |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-4.5 | └ http・443 |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-4.6 | └ ホストが IPv6 |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-4.7 | └ X-Forwarded-Host・X-Forwarded-Proto・Forwarded のヘッダーつき |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |  |
+| IN | IN-4.8 | └ Host ヘッダーを指定 |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-4.9 | └ 標準の Forwarded と X-Forwarded-Host・X-Forwarded-Proto の両方つき |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[基点]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 設定の URL | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 前後の空白と末尾の斜線を除いた設定の URL |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 要求のスキーム・ホスト・番号から作る |  |  | ◯ |  |  |  |  | ◯ |  | ◯ |  |  |
+| OU | OU-1.4 | └ スキームを小文字にする |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ 既定の番号（http の 80・https の 443）を省く |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
+| OU | OU-1.6 | └ 既定でない組（http の 443）は番号を残す |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.7 | └ IPv6 を角括弧で囲む |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-1.8 | └ 転送のヘッダーを無視する |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |
+| OU | OU-1.9 | └ 転送のヘッダーのスキームとホストを使う |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| OU | OU-1.10 | └ 標準の Forwarded は使わない（X-Forwarded-* の系統だけを読む） |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `ProblemBaseUrlResolverTest#configuredBaseUrlWins` [Unit]
@@ -362,12 +363,12 @@
 - C08: `ProblemBaseUrlResolverTest#forwardedHeadersIgnored` [Unit]
 - C09: `ProblemBaseUrlResolverTest#ipv6Host` [Unit]
 - C10: `ErrorResponseIT#typeFollowsHostAndIgnoresForwardedHeaders` [IT]
-- C11: `ErrorResponseIT.ConfiguredBaseUrl#configuredBaseUrlWins` [IT]
 - C12: `ErrorResponseIT.TrustedForwardedHeaders#forwardedHeadersUsed` [IT]
 - C13: `ErrorResponseIT.TrustedForwardedHeaders#standardForwardedHeaderIgnored` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C08 と C10（転送のヘッダーを無視する）、C01 と C11（設定の URL が勝つ）は同じ IN・OU の組。IT は、Spring の `ForwardedHeaderFilter` を既定で置かないこと・設定の値の結び付けを確かめるため価値がある。単体の C01・C08 と IT の C10・C11 は、どちらかに寄せてまとめられる（まとめる候補）。C12 は IT にしか無い（フィルターを置く設定の確かめ）。C13 は 2026-12-15 に足した（Spring Framework 7.1 で ForwardedHeaderFilter の既定のコンストラクタが削除予定になり、X-Forwarded-* の系統だけを読む形にしたときの確かめ。両方を読む形では Forwarded が先に使われて落ちる）。段4でも残した（まとめない）: 層が違い（単体と、Spring の配線・実際のログや応答を見る IT）、どちらも他方に含まれない。片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
+- 消した（2巡目 段1）: C11（`ErrorResponseIT.ConfiguredBaseUrl#configuredBaseUrlWins`。設定の URL が勝つことを、文脈を1つ別に起動して確かめていた）は C01（`ProblemBaseUrlResolverTest#configuredBaseUrlWins`）と C02 に含まれる。判定は `ProblemBaseUrlResolver` のコンストラクター（設定の値を受け取る）と `#resolve`（設定があればそれを返す）だけで、部品は `MastersmithWebProperties` を受け取って作られる（ほかの作り方は無い）。`mastersmith.web.base-url` の結び付けは、同じ設定から招待の URL を組み立てる招待の結合テストも通る。
 - 既定の番号の判定（C05〜C07）と IPv6（C09）は単体にしか無い。
 
 
@@ -764,41 +765,37 @@
 ### 内部DB（組み込みの H2）の接続とスキーマの変更
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[起動・読み方]** |  |  |  |  |  |  |
-| IN | IN-1.1 | └ application.yaml の値を読むだけ | ◯ |  |  |  |  |  |
-| IN | IN-1.2 | └ アプリを起動する |  | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[条件]** |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 既定の設定 | ◯ |  |  |  |  |  |
-| IN | IN-2.2 | └ 同じ接続先で2回起動する（1回目に表を作り行を書く） |  | ◯ |  |  |  |  |
-| IN | IN-2.3 | └ 別の接続先で起動し直す（1回目に表を作る） |  |  | ◯ |  |  |  |
-| IN | IN-2.4 | └ 新しい接続先で起動する |  |  |  | ◯ | ◯ |  |
-| IN | IN-2.5 | └ DB のパスワードを設定して起動する |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[設定]** |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 接続先がファイルの組み込みの H2（停止時の詰め直しつき）で、ネットワーク越しの接続（AUTO_SERVER・tcp）を使わない | ◯ |  |  |  |  |  |
-| OU | OU-1.2 | └ Hibernate のスキーマの扱いが validate | ◯ |  |  |  | ◯ |  |
-| OU | OU-1.3 | └ open-in-view が false | ◯ |  |  |  |  |  |
-| OU | OU-1.4 | └ H2 の管理の画面が無効 | ◯ |  |  |  |  |  |
-| OU | OU-2 | **[DB の状態]** |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 再起動の後も書いた行を読める |  | ◯ |  |  |  |  |
-| OU | OU-2.2 | └ 2つ目の DB に1つ目の表が無く、DB のファイルが2つできる |  |  | ◯ |  |  |  |
-| OU | OU-2.3 | └ Flyway の基準線（版 1）が成功で入り、失敗した行が無い |  |  |  | ◯ |  |  |
-| OU | OU-2.4 | └ EntityManagerFactory が開いている |  |  |  |  | ◯ |  |
-| OU | OU-2.5 | └ 問い合わせができる |  |  |  |  |  | ◯ |
-| OU | OU-3 | **[ログ]** |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 接続の開始のログまで捕まえたうえで、パスワードが出ていない |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C06 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[起動・読み方]** |  |  |  |
+| IN | IN-1.1 | └ application.yaml の値を読むだけ | ◯ |  |  |
+| IN | IN-1.2 | └ アプリを起動する |  | ◯ | ◯ |
+| IN | IN-2 | **[条件]** |  |  |  |
+| IN | IN-2.1 | └ 既定の設定 | ◯ |  |  |
+| IN | IN-2.2 | └ 同じ接続先で2回起動する（1回目に表を作り行を書く） |  | ◯ |  |
+| IN | IN-2.5 | └ DB のパスワードを設定して起動する |  |  | ◯ |
+| OU | OU-1 | **[設定]** |  |  |  |
+| OU | OU-1.1 | └ 接続先がファイルの組み込みの H2（停止時の詰め直しつき）で、ネットワーク越しの接続（AUTO_SERVER・tcp）を使わない | ◯ |  |  |
+| OU | OU-1.2 | └ Hibernate のスキーマの扱いが validate | ◯ | ◯ |  |
+| OU | OU-1.3 | └ open-in-view が false | ◯ |  |  |
+| OU | OU-1.4 | └ H2 の管理の画面が無効 | ◯ |  |  |
+| OU | OU-2 | **[DB の状態]** |  |  |  |
+| OU | OU-2.1 | └ 再起動の後も書いた行を読める |  | ◯ |  |
+| OU | OU-2.2 | └ 起動ごとに、接続の設定の置き場に DB のファイルができる（接続の設定だけで別の H2 に向く） |  | ◯ | ◯ |
+| OU | OU-2.3 | └ Flyway の基準線（版 1）が成功で入り、失敗した行が無い |  | ◯ |  |
+| OU | OU-2.4 | └ EntityManagerFactory が開いている |  | ◯ |  |
+| OU | OU-2.5 | └ 問い合わせができる |  |  | ◯ |
+| OU | OU-3 | **[ログ]** |  |  |  |
+| OU | OU-3.1 | └ 接続の開始のログまで捕まえたうえで、パスワードが出ていない |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `DatabasePersistenceIT#defaultDatasourceIsEmbeddedFileDatabase` [IT] — 設定のファイルを読むだけで、アプリは起動しない
-- C02: `DatabasePersistenceIT#dataSurvivesRestart` [IT] — 書く・起動し直す・読む流れを1列にした
-- C03: `DatabasePersistenceIT#connectionSettingSwitchesDatabase` [IT]
-- C04: `DatabasePersistenceIT#flywayAppliesBaseline` [IT]
-- C05: `DatabasePersistenceIT#startsWithHibernateValidation` [IT]
-- C06: `DatabasePersistenceIT#passwordIsNotLogged` [IT]
+- C02: `DatabasePersistenceIT#dataSurvivesRestart` [IT] — 書く・起動し直す・読む流れを1列にした（2巡目 段1で、C03〜C05 の確かめを最初の起動に寄せた）
+- C06: `DatabasePersistenceIT#passwordIsNotLogged` [IT]（2巡目 段1で、OU-2.2 を足した）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01 と C05 は、どちらも ddl-auto が validate であることを見る（C01 は設定のファイル、C05 は起動した環境）。C05 の価値は起動できること（エンティティとスキーマの一致）で、validate の値の確かめは C01 に任せられる（C05 の値の確かめの1行はまとめる候補）。段4でも残した（まとめない）: 表明を外して絞る形は確かめる中身が減り（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）、C01 と C05 は層（設定のファイルと起動した環境）が違う。
+- まとめた（2巡目 段1）: C03（`#connectionSettingSwitchesDatabase`）・C04（`#flywayAppliesBaseline`）・C05（`#startsWithHibernateValidation`）は、どれも起動したアプリを1回見るだけの確かめで、それぞれアプリを起動していた（C03 は2回）。C04・C05 の確かめ（Flyway の基準線と失敗の無いこと・EntityManagerFactory が開いて validate で起動すること）を C02 の最初の起動に寄せた。C03 の「接続の設定だけで別の H2 に向く」は、C02 と C06 の起動がそれぞれ設定した置き場に DB のファイルを作ることで確かめる（別の置き場の DB に1つ目の表が無いことは、別のファイルである以上 H2 の振る舞いのため、見なくした）。アプリの起動は7回から3回になる。
+- 重複候補: C01 と C02 は、どちらも ddl-auto が validate であることを見る（C01 は設定のファイル、C02 は起動した環境）。C02 の価値は起動できること（エンティティとスキーマの一致）。
 - C06 は秘密（内部DB の接続情報）をログに出さない決まりの確かめのため、消す候補にしない。
 
 
@@ -924,40 +921,36 @@
 ### メソッドの呼び出しの追跡（TraceAspect・LockFailureSafeTraceInterceptor）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 追跡の部品を直接作って呼ぶ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 起動したアプリ（追跡の対象に見立てた業務処理の部品） |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[追跡のログのレベル]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ TRACE |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  | ◯ | ◯ |
-| IN | IN-2.2 | └ 既定（INFO） |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-3 | **[スタックトレースを出す設定]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 出す | ◯ | ◯ |  | ◯ |  | ◯ |  |  |  |  |  | ◯ |
-| IN | IN-3.2 | └ 出さない |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-4 | **[呼び出しの結果]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.1 | └ 正常に返る |  |  |  |  |  | ◯ | ◯ |  |  |  | ◯ |  |
-| IN | IN-4.2 | └ 排他の取得の失敗の連なり（CannotAcquireLockException、原因に行の値） |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.3 | └ JPA の排他の待ちの時間切れ（LockTimeoutException） |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-4.4 | └ そのほかの例外 |  |  |  | ◯ | ◯ |  |  |  |  |  |  | ◯ |
-| IN | IN-5 | **[起動したアプリの確かめ]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5.1 | └ 設定の既定値 |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-5.2 | └ 部品が代理（プロキシ）になるか |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-5.3 | └ フィルターを通る要求（画面・説明ページ・ヘルス） |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[追跡の部品]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ TraceAspect が排他の失敗に強い部品を作る | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 例外の行がクラスの名前だけで、スタックトレースなし |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 行の値がどの行にも出ない |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 例外の行が例外の文字とスタックトレースを持つ |  |  |  | ◯ |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1.5 | └ 例外の行が例外の文字を持ち、スタックトレースなし |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ 入口と出口の行が決めた形で、レベルが TRACE |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |
-| OU | OU-1.7 | └ 例外の行が決めた形 |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1.8 | └ 対象のクラスの名前のロガーに出る |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| OU | OU-2 | **[起動したアプリ]** |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 追跡の行が出ない（戻り値はそのまま） |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.2 | └ 既定値（動的なロガー・代理の名前を隠す・スタックトレースを出す・3つの文の形）が結び付く |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.3 | └ 層の部品（業務処理・コントローラー）は代理で、フィルター・設定・トレースIDの部品は代理でない |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.4 | └ 画面・説明ページ・ヘルスが 200 |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C09 | C11 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[層]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 追跡の部品を直接作って呼ぶ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |
+| IN | IN-1.2 | └ 起動したアプリ（追跡の対象に見立てた業務処理の部品） |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[追跡のログのレベル]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ TRACE |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  | ◯ | ◯ |
+| IN | IN-2.2 | └ 既定（INFO） |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-3 | **[スタックトレースを出す設定]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 出す | ◯ | ◯ |  | ◯ |  | ◯ |  |  |  | ◯ |
+| IN | IN-3.2 | └ 出さない |  |  | ◯ |  | ◯ |  |  |  |  |  |
+| IN | IN-4 | **[呼び出しの結果]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 正常に返る |  |  |  |  |  | ◯ | ◯ |  | ◯ |  |
+| IN | IN-4.2 | └ 排他の取得の失敗の連なり（CannotAcquireLockException、原因に行の値） |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-4.3 | └ JPA の排他の待ちの時間切れ（LockTimeoutException） |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-4.4 | └ そのほかの例外 |  |  |  | ◯ | ◯ |  |  |  |  | ◯ |
+| IN | IN-5 | **[起動したアプリの確かめ]** |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.2 | └ 部品が代理（プロキシ）になるか |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1 | **[追跡の部品]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ TraceAspect が排他の失敗に強い部品を作る | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 例外の行がクラスの名前だけで、スタックトレースなし |  | ◯ | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 行の値がどの行にも出ない |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 例外の行が例外の文字とスタックトレースを持つ |  |  |  | ◯ |  |  |  |  |  | ◯ |
+| OU | OU-1.5 | └ 例外の行が例外の文字を持ち、スタックトレースなし |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-1.6 | └ 入口と出口の行が決めた形で、レベルが TRACE |  |  |  |  |  | ◯ |  |  | ◯ |  |
+| OU | OU-1.7 | └ 例外の行が決めた形 |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1.8 | └ 対象のクラスの名前のロガーに出る |  |  |  |  |  |  |  |  | ◯ | ◯ |
+| OU | OU-2 | **[起動したアプリ]** |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 追跡の行が出ない（戻り値はそのまま） |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2.3 | └ 層の部品（業務処理・コントローラー）は代理で、フィルター・設定・トレースIDの部品は代理でない |  |  |  |  |  |  |  | ◯ |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `LockFailureSafeTraceInterceptorTest#traceAspectUsesTheSafeInterceptor` [Unit]
@@ -967,15 +960,13 @@
 - C05: `LockFailureSafeTraceInterceptorTest#otherExceptionsWithoutStackTrace` [Unit]
 - C06: `LockFailureSafeTraceInterceptorTest#enterAndExitUnchanged` [Unit]
 - C07: `TraceAspectIT#silentByDefault` [IT]
-- C08: `TraceAspectIT#defaultsBound` [IT]
 - C09: `TraceAspectIT#proxyTargets` [IT]
-- C10: `TraceAspectIT#filtersWork` [IT]
-- C11: `TraceAspectIT.TraceEnabled#enterAndExit` [IT]
-- C12: `TraceAspectIT.TraceEnabled#exception` [IT]
+- C11: `TraceAspectIT.TraceEnabled#enterAndExit` [IT]（2巡目 段1で、TRACE を設定で有効にした別の文脈から、同じ文脈のまま実行中に切り替える形にした）
+- C12: `TraceAspectIT.TraceEnabled#exception` [IT]（同上）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C06 と C11（入口と出口の行の形）、C04 と C12（そのほかの例外の行とスタックトレース）は同じ IN・OU の組を単体と IT で見る。IT は、設定の値の結び付けと、Spring の代理を通した実際の呼び出し・JSON のログを確かめるため、価値がある。単体の C04・C06 は、排他の失敗の分岐（C02・C03）と比べるための基準の役のため残してよい（まとめる候補）。段4でも残した（まとめない）: 層が違い（単体と、Spring の配線・実際のログや応答を見る IT）、どちらも他方に含まれない。片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
-- C10 は `HealthEndpointIT#upWithoutDetails`・`ProblemTypePageIT` と同じ要求の 200 を見るが、目的（代理を置いてもフィルターが壊れない）が違う。
+- 消した（2巡目 段1）: C08（`TraceAspectIT#defaultsBound`。設定の既定値を写して比べる）は C11・C12 に含まれる。既定値の働き（動的なロガー・代理の名前を隠す・スタックトレースを出す・入口・出口・例外の文の形）を、実際の出力で確かめる（ロガーの名前で絞るため、代理の名前を隠さなければ当たらない）。C10（`TraceAspectIT#filtersWork`。画面・説明ページ・ヘルスが 200）は `config.ExposureIT.SecurityHeaders#headersOnEveryResponse` に含まれる（同じ3つの道で 200 を見る。追跡の仕組みは本番の構成で常に効いているため、代理を置いてもフィルターが壊れないことは、そちらでも確かめられる）。
 
 
 ### JSON のログの形（logback-spring.xml）

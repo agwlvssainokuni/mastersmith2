@@ -20,7 +20,6 @@
 | `backend/src/test/java/cherry/mastersmith/useradmin/service/UserAdminServiceTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/SearchTextConverterTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminAuthorizationApiIT.java` | [IT]（段4で、`UserAdminListApiIT`・`UserAdminProfileApiIT`・`UserAdminOperationsApiIT` の `authorization` を、7つの口 × 4つの主体の表（`@MethodSource`）にまとめた） |
-| `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminBusyApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminListApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminListQueryCountIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminMassAssignmentIT.java` | [IT] |
@@ -28,7 +27,7 @@
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminProfileApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminRequestContextResolverTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminResetLoginFailuresApiIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminSecretLeakIT.java` | [IT] |
+| `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminSecretLeakIT.java` | [IT]（2巡目 段1で、同じ6つの上限切れを起こしていた `UserAdminBusyApiIT` の確かめを `#operationsTraceLevel` にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminWebTypesTest.java` | [Unit] |
 
 ## 表の目次
@@ -53,6 +52,8 @@
 ## 重複候補の要約
 
 この PCL 全体（16 枚の表・225 列）で、変換メモに「重複候補」として挙げた組は 31 件です（「重複ではない」と判断したものを除く）。段3（重複を消す）で、下の 1. の `UserAdminBusyLogTraceIT` と、7. の `UserAdminSecretLeakIT` の INFO の2つを消しました（合わせて 4 列）。段4（重複をまとめる）で、3つのクラスに散っていた管理の API の認可の確かめ（未認証の 401・管理者でない利用者の 403・停止中の管理者の 401・管理者の成功）を、`team.md` の「権限ごとの API の認可のテストの共通の形」に沿って1つの表（`UserAdminAuthorizationApiIT#authorization`、7つの口 × 4つの主体 = 28 行）にまとめた。403 を確かめる利用者は、業務データの権限をすべて持ち管理者の印だけを欠く利用者にした（もとは権限の無い一般の利用者。判定は管理者の印だけで決まり、同じ分岐を通る）。もとの行（主体と口の組）は全部残し、もとは一部の口だけで見ていた監査の行と状態の確かめを、すべての口で行う。停止中の管理者の行は、`SuspendedUserAuthenticationIT#suspendedAdministrator`（別の口）に任せず表に残した（その確かめは利用者の管理の口の対象の行が変わらないことを見ないため）。あわせて、`UserAdminMassAssignmentIT` の自分の設定の API の2つ（ロックの無い利用者とロック中の利用者）を、データだけが違う同じ形のため1つの表（`#preferences`、2つの行）にした。そのほかのまとめる候補は、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・性質ベースのテストとの重なりのため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
+
+2巡目 段1（テストの時間）で、`UserAdminBusyApiIT`（クラスごと）の確かめを `UserAdminSecretLeakIT#operationsTraceLevel` に移した（同じ6つの上限切れを2つのクラスで起こしていた）。混み合いの表の C09〜C14 は、移した先のメソッドの名前に書き換えた（列は消していない）。
 
 1. 消した: `UserAdminBusyLogTraceIT`（クラスごと）。`UserAdminBusyApiIT#grantAdmin`・`#suspendWhileRefreshTokensAreHeld` と同じ行を持ち続けて同じ 409 を起こしてログの結び付きを見ていたが、`UserAdminSecretLeakIT#operationsTraceLevel` が同じ2つの経路を含む6つの上限切れで、同じ traceId のアプリの WARN が2行（排他の失敗と変換の境界が1行ずつ）であることを確かめる（残す側）。
 2. 同じ層で同じ組（まとめる候補として残した）: `UserAdminOperationsApiIT#rejections` の戻すものが無い利用者の回と `UserAdminResetLoginFailuresApiIT#nothingToReset`（失敗0回）。`UserAdminOperationsApiIT#successes` の戻すの回と `UserAdminResetLoginFailuresApiIT#lockedUserLogsInAfterReset`。 段4でも残した（まとめない）: 片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
@@ -854,15 +855,16 @@
 - C06: `UserAdminServiceTest#suspendRevocationLockTimeoutIsBusy` [Unit]
 - C07: `UserAdminServiceTest#suspendRevocationOtherFailureIsThrown` [Unit]
 - C08: `UserAdminOperationsIT#suspendRollsBackAsOne` [IT]
-- C09: `UserAdminBusyApiIT#grantAdmin` [IT]
-- C10: `UserAdminBusyApiIT#revokeAdmin` [IT]
-- C11: `UserAdminBusyApiIT#suspend` [IT]
-- C12: `UserAdminBusyApiIT#suspendWhileRefreshTokensAreHeld` [IT]
-- C13: `UserAdminBusyApiIT#resume` [IT]
-- C14: `UserAdminBusyApiIT#resetLoginFailures` [IT]
+- C09: `UserAdminSecretLeakIT#operationsTraceLevel`（付ける。利用者の行を持たれる） [IT]（2巡目 段1で `UserAdminBusyApiIT#grantAdmin` から移した。C10〜C14 も同じ）
+- C10: `UserAdminSecretLeakIT#operationsTraceLevel`（外す。利用者の行を持たれる） [IT]
+- C11: `UserAdminSecretLeakIT#operationsTraceLevel`（止める。ログイン済みの対象の利用者の行を持たれる） [IT]
+- C12: `UserAdminSecretLeakIT#operationsTraceLevel`（止める。ログイン済みの対象のリフレッシュトークンの行を持たれる。放した後に止める） [IT]
+- C13: `UserAdminSecretLeakIT#operationsTraceLevel`（解く。利用者の行を持たれる） [IT]
+- C14: `UserAdminSecretLeakIT#operationsTraceLevel`（失敗回数を戻す。ロックの状態の行を持たれる） [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C15・C16（`UserAdminBusyLogTraceIT#eachBusyWarningHasOneLockWarningWithSameTraceId`。クラスごと消した）と、その2行（OU-4.2 応答の traceId は空でない・OU-5.3 変換の境界の WARN ごとに同じ traceId の排他の失敗の WARN がちょうど1行）（残す側は漏れの表の C03 `UserAdminSecretLeakIT#operationsTraceLevel` の OU-3.5、409 の本文の code は C09・C12）。C03 は同じ2つの経路（付けるで利用者の行を持つ ADMIN_ROWS・止めるでリフレッシュトークンの行を持つ REFRESH_TOKEN_ROWS）を含む6つの上限切れで、応答の traceId ごとにアプリの WARN がちょうど2行あり、1行が排他の種類と例外のクラスの名前（排他の失敗の WARN）、1行が code USER_ADMIN_BUSY（変換の境界の WARN）を持つことを確かめる。本体では、変換の境界の WARN は code を持ち排他の種類を持たず、排他の失敗の WARN は排他の種類を持ち code を持たないため、2行の内訳は1行ずつに決まる。応答の traceId が空でないことは、C03 が traceId で2行を引けることと、共通の `TracingAndLoggingIT`（traceId が 32 桁の16進）が受け持つ。
+- まとめた（2巡目 段1）: C09〜C14 は、もとの `UserAdminBusyApiIT` の6つのテストで、漏れの表の C03（`UserAdminSecretLeakIT#operationsTraceLevel`）が同じ6つの上限切れ（同じ持ち方の SQL・同じ操作・同じ種類の対象）を TRACE で起こしていたため、`UserAdminBusyApiIT` の確かめ（OU-1.3〜OU-1.5・OU-3.1〜OU-3.4・OU-4.1）を C03 の上限切れの補助 `busy()` と流れの中に移し、クラスを消した（Spring の文脈の起動が1回と、3 秒の待ちが6回減った）。列は消していない。止める操作の利用者の行の上限切れ（C11）は、成功の操作に使う利用者ではなく、ログインしてトークンを持たせた別の利用者を対象にした（もとの C11 と同じ準備）。行を放した後に止める要求（C12 の OU-3.4）は、漏れの確かめの区間の外で送る。もとの C14 は失敗5回の対象、移した先は失敗4回で解除の時刻を持つ対象（ロックの状態の行の排他で止まり、値を読む前に Busy になる同じ分岐）。
 - 重複候補: C03（Unit・止めるの Busy）と C11（API）は同じ組。API は実際の上限の待ちと監査が増えないことを見るため価値あり。C01〜C05 と C09〜C14 も同じ関係。
 - 重複候補: C07（Unit）と C08（IT）は「トークンの取り消しの失敗はそのまま投げて巻き戻す」が重なる。C08 は実際の DB で停止とトークンが一緒に巻き戻ることを見るため価値あり。
 - C06 と C12 は「トークンの取り消しの上限切れは Busy（409）」の Unit と IT の組。IT は実際の書き込みの待ちを起こすため価値あり。
@@ -969,6 +971,7 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - C03 の OU-3.5（上限切れの WARN が2行で同じ traceId）は、混み合いの表から消した `UserAdminBusyLogTraceIT`（C15・C16）のログの結び付き（Intent 261004-safety-carryover の FR3.1）も受け持つ。
+- 2巡目 段1で、C03 の6つの上限切れに、もとの `UserAdminBusyApiIT` の確かめ（409 の code・待った時間・利用者の行とロックの状態の行と監査が変わらない・応答に Timeout の文字と対象の ID が無い・トークンが無効にならない・放した後は止められる）を足した。その確かめは混み合いの表の C09〜C14 に置く（この表には写さない）。止める操作の利用者の行の上限切れの対象を、ログインしてトークンを持たせた別の利用者にしたため、その利用者のアドレス・氏名・ハッシュ・リフレッシュトークンのハッシュも漏れを探す値に足した。
 - 消した: C02（`#infoLevel`）と C04（`#operationsInfoLevel`）。既定の INFO で同じ要求の一連を流す組（残す側は C01・C03）。本体にログの水準で分かれる経路は無く、水準で変わるのは追跡の部品（`TraceAspect`）が TRACE のときに呼び出しを包んでログを足すことだけ（同じ例外をそのまま投げ直す）。C01・C03 は INFO で出る行をすべて含む出力に同じ確かめをする。C02・C04 だけが見ていた「追跡の行が出ない」（OU-3.3）は既定の水準の確かめで、漏れの確かめではない。機能ごとの SecretLeakIT は TRACE の C01・C03 で残る。
 - C01 の OU-2.1（一覧と変更は監査に残らない）は、一覧の表の C03・表示名の変更の表の C04 と重なる（小さい）。
 

@@ -33,9 +33,9 @@ import org.testcontainers.containers.JdbcDatabaseContainer;
  * 対象DB の結合テストで使う、コンテナで起動した本物の DB（NFR12.1・NFR12.2、project.md の Mandated）。
  *
  * <p><b>コンテナの共有</b>: {@link #of(DatabaseProduct)} は、DB の種類ごとに JVM で1つのコンテナ（MySQL・MariaDB・PostgreSQL
- * それぞれ1つ）を返し、テストのクラスの間で使い回す（クラスごとにコンテナを起動する時間を省くため）。共有のコンテナでは
- * {@link #start()} はまだ起動していなければ起動するだけで、{@link #stop()} は何もしない（コンテナは JVM の終わりに Testcontainers の
- * Ryuk が片づける）。{@code -PitForks=N} で結合テストを N 個の JVM に分けたときは、JVM ごとに別のコンテナになる。
+ * それぞれ1つ）を返し、テストのクラスの間で使い回す（クラスごとにコンテナを起動する時間を省くため）。{@link #start()} はまだ起動して
+ * いなければ起動するだけで、{@link #stop()} は何もしない（コンテナは JVM の終わりに Testcontainers の Ryuk が片づける）。
+ * {@code -PitForks=N} で結合テストを N 個の JVM に分けたときは、JVM ごとに別のコンテナになる。
  *
  * <p>クラスの間の分離は、これまでどおり名前の重ならないスキーマ（MySQL・MariaDB ではデータベース）とアカウント
  * （{@link #uniqueName(String)}）で行い、クラスの終わりに消す。表を作る操作は巻き戻せないため、トランザクションの巻き戻しには頼らない。
@@ -43,8 +43,9 @@ import org.testcontainers.containers.JdbcDatabaseContainer;
  * クラスの終わりに戻す（{@link #queryForString(String)}）。結合テストのクラスは1つの JVM の中では順に流れる（JUnit の並列の実行は
  * 使っていない）ため、戻すまでの間にほかのクラスが同じコンテナを使うことはない。
  *
- * <p>DB を止めること自体を確かめるテスト（「止めた DB」）は、共有のコンテナを止めるとほかのクラスに響くため、
- * {@link #dedicated(DatabaseProduct)} でそのクラスだけのコンテナを使う。こちらは従来どおり {@link #stop()} でコンテナを止める。
+ * <p>DB を止めること自体を確かめるテスト（「止めた DB」）は、コンテナを止めずに、アプリとコンテナの間に置いた中継
+ * （{@link StallingRelay}）を閉じて作る（{@code AbstractTargetSchemaReaderIT}。2巡目 段1で、そのクラスだけのコンテナを止める形から
+ * 替えた）。
  *
  * <p>管理者のパスワードはコンテナごとに1回だけ乱数で作り（共有のコンテナでは JVM で1回）、読み取りのアカウントのパスワードも
  * 実行のたびに乱数で作る（コードに固定の値を書かない）。
@@ -59,17 +60,8 @@ public abstract class TargetDbTestDatabase {
     /** 管理者のパスワード（コンテナごとに1回だけ作る乱数）。 */
     protected final String adminPassword = TestDatabase.randomSecret();
 
-    /** 共有のコンテナか（共有なら {@link #stop()} で止めない）。 */
-    private final boolean shared;
-
-    /**
-     * 作る。
-     *
-     * @param shared 共有のコンテナか
-     */
-    TargetDbTestDatabase(boolean shared) {
-        this.shared = shared;
-    }
+    /** 作る（{@link #of(DatabaseProduct)} だけが使う）。 */
+    TargetDbTestDatabase() {}
 
     /**
      * 種類ごとに JVM で共有するテストの DB を返す（まだ起動していないことがある。{@link #start()} で起動する）。
@@ -80,25 +72,14 @@ public abstract class TargetDbTestDatabase {
      */
     public static TargetDbTestDatabase of(DatabaseProduct product) {
         synchronized (SHARED) {
-            return SHARED.computeIfAbsent(product, p -> create(p, true));
+            return SHARED.computeIfAbsent(product, TargetDbTestDatabase::create);
         }
     }
 
-    /**
-     * そのテストだけのコンテナを持つテストの DB を作る（まだ起動しない）。DB を止めるテストなど、共有のコンテナでは
-     * ほかのクラスに響く場合に使う。{@link #stop()} でコンテナを止める。
-     *
-     * @param product DB の種類
-     * @return 専用のテストの DB
-     */
-    public static TargetDbTestDatabase dedicated(DatabaseProduct product) {
-        return create(product, false);
-    }
-
-    private static TargetDbTestDatabase create(DatabaseProduct product, boolean shared) {
+    private static TargetDbTestDatabase create(DatabaseProduct product) {
         return switch (product) {
-            case MYSQL, MARIADB -> new MysqlFamilyTestDatabase(product, shared);
-            case POSTGRESQL -> new PostgresTestDatabase(shared);
+            case MYSQL, MARIADB -> new MysqlFamilyTestDatabase(product);
+            case POSTGRESQL -> new PostgresTestDatabase();
         };
     }
 
@@ -136,22 +117,11 @@ public abstract class TargetDbTestDatabase {
     }
 
     /**
-     * コンテナを止める。共有のコンテナ（{@link #of(DatabaseProduct)}）では何もしない（ほかのクラスが使い続けるため）。
-     * 「止めた DB」を作るときは {@link #dedicated(DatabaseProduct)} のものを止める。
+     * 何もしない（共有のコンテナは、ほかのクラスが使い続けるため止めない。JVM の終わりに Testcontainers の Ryuk が片づける）。
+     * テストのクラスの後片付けの形をそろえるために残している。
      */
-    public synchronized void stop() {
-        if (!shared) {
-            container().stop();
-        }
-    }
-
-    /**
-     * 共有のコンテナか（{@link #of(DatabaseProduct)} で得たものか）を返す。
-     *
-     * @return 共有なら {@code true}
-     */
-    public boolean shared() {
-        return shared;
+    public void stop() {
+        // 共有のコンテナは止めない。
     }
 
     /**

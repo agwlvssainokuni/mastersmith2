@@ -38,7 +38,15 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
 
-/** 共通のエラー応答の結合テスト（BR5.1〜BR5.10、BR5.16、計画の P1 の決定）。実際の番号で起動したアプリへ要求を送る。 */
+/**
+ * 共通のエラー応答の結合テスト（BR5.1〜BR5.10、BR5.16、計画の P1 の決定）。実際の番号で起動したアプリへ要求を送る。
+ *
+ * <p>2巡目 段1で、ベースの URL を設定したときに type の URL が設定の値になる確かめ（もとの入れ子の組 {@code ConfiguredBaseUrl}。
+ * 文脈を1つ起動していた）を消した。判定は {@code ProblemBaseUrlResolver} のコンストラクターと {@code #resolve} で、
+ * {@code ProblemBaseUrlResolverTest#configuredBaseUrlWins}・{@code #trailingSlashRemoved} が同じ分岐を確かめる。部品は
+ * {@code MastersmithWebProperties} を受け取って作られ（ほかに作り方は無い）、{@code mastersmith.web.base-url} の受け取りは招待の結合テスト
+ * （同じ設定から招待の URL を組み立てる）も通る。
+ */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {"mastersmith.test-fixture.error-endpoints=true", "mastersmith.test-fixture.public-api=true"})
@@ -187,25 +195,6 @@ class ErrorResponseIT {
     @DisplayName("missing request parameter returns 400 VALIDATION_FAILED")
     void missingParameter() {
         assertProblem(client().get("/api/test-fixture/number"), 400, "VALIDATION_FAILED");
-    }
-
-    @Nested
-    @TestPropertySource(properties = "mastersmith.web.base-url=https://app.example.com/")
-    @DisplayName("with a configured base URL")
-    class ConfiguredBaseUrl {
-
-        @LocalServerPort
-        int nestedPort;
-
-        @Test
-        @DisplayName("configured base URL takes precedence over the request host")
-        void configuredBaseUrlWins() {
-            HttpResponse<String> response =
-                    new HttpTestClient(nestedPort).get("/api/no-such-api", "Host", "example.test:9999");
-
-            assertThat(HttpTestClient.json(response))
-                    .containsEntry("type", "https://app.example.com/api/problems/not-found");
-        }
     }
 
     @Nested

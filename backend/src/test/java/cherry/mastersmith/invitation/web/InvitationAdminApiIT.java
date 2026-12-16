@@ -27,6 +27,7 @@ import cherry.mastersmith.invitation.domain.InvitationProblemTypes;
 import cherry.mastersmith.invitation.testsupport.InvitationApi;
 import cherry.mastersmith.invitation.testsupport.InvitationApps;
 import cherry.mastersmith.invitation.testsupport.InvitationTestProperties;
+import cherry.mastersmith.invitation.testsupport.RawHttp;
 import cherry.mastersmith.invitation.testsupport.ReceivedMails;
 import cherry.mastersmith.mail.testsupport.SmtpTestServer;
 import cherry.mastersmith.role.testsupport.RoleActors;
@@ -488,17 +489,22 @@ class InvitationAdminApiIT {
         assertThat(ja.get("detail")).isNotEqualTo(en.get("detail"));
     }
 
+    /**
+     * 設定が無いときの 503（BR9.1・BR9.3）。2巡目 段1で、SMTP だけが無い場合の起動をやめた（理由の組み合わせの3通りは
+     * {@code InvitationSettingsTest} が確かめ、503 と理由の一覧の応答はベース URL だけが無い場合と両方が無い場合で確かめる）。あわせて、
+     * 同じ設定（SMTP あり・ベース URL なし）で起動していた {@code InvitationMailIT#noBaseUrlWithHost}（Host ヘッダーを変えても 503 で
+     * メールを送らない。BR3.4）を、ベース URL だけが無い場合の起動の中で確かめる。
+     */
     @Test
-    @DisplayName("503 lists the missing settings for base URL, SMTP and both, sends nothing and keeps the old link")
-    void notConfigured(@TempDir Path dirA, @TempDir Path dirB, @TempDir Path dirC) {
+    @DisplayName(
+            "503 lists the missing settings for base URL and for both, ignores a changed Host header, sends nothing"
+                    + " and keeps the old link")
+    void notConfigured(@TempDir Path dirA, @TempDir Path dirC) {
         Map<Path, Map<String, String>> cases = new java.util.LinkedHashMap<>();
         cases.put(dirA, InvitationApps.mail(RECEIVER.port(), null));
-        cases.put(dirB, Map.of("mastersmith.web.base-url", "http://localhost:8080"));
         cases.put(dirC, Map.of());
-        List<List<String>> expected = List.of(
-                List.of("BASE_URL_NOT_CONFIGURED"),
-                List.of("SMTP_NOT_CONFIGURED"),
-                List.of("BASE_URL_NOT_CONFIGURED", "SMTP_NOT_CONFIGURED"));
+        List<List<String>> expected =
+                List.of(List.of("BASE_URL_NOT_CONFIGURED"), List.of("BASE_URL_NOT_CONFIGURED", "SMTP_NOT_CONFIGURED"));
         int index = 0;
         int mails = RECEIVER.messages().size();
         for (Map.Entry<Path, Map<String, String>> entry : cases.entrySet()) {
@@ -514,12 +520,24 @@ class InvitationAdminApiIT {
                         .containsEntry("invitationEnabled", false)
                         .containsEntry("unavailableReasons", expected.get(index));
                 if (index == 0) {
+                    changedHostIsStill503(context, token);
                     resendKeepsTheOldLink(context, other, token);
                 }
             }
             index++;
         }
         assertThat(RECEIVER.messages()).hasSize(mails);
+    }
+
+    /** ベース URL が無いとき、Host ヘッダーを変えた招待も 503 で、リンクを組み立てない（もとの InvitationMailIT#noBaseUrlWithHost）。 */
+    private static void changedHostIsStill503(ConfigurableApplicationContext context, String adminToken) {
+        String json = "{\"email\":\"" + email() + "\",\"language\":\"ja\"}";
+
+        RawHttp.Response response =
+                RawHttp.post(InvitationApps.port(context), InvitationApi.ADMIN, "evil.example.net", adminToken, json);
+
+        assertThat(response.status()).isEqualTo(503);
+        assertThat(response.raw()).contains("BASE_URL_NOT_CONFIGURED").doesNotContain("register#token");
     }
 
     private static void resendKeepsTheOldLink(
