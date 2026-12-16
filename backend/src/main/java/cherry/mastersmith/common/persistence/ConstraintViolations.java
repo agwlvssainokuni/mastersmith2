@@ -46,16 +46,6 @@ public final class ConstraintViolations {
      */
     public record Evidence(boolean unique, boolean foreignKey, String sqlState, String text) {
 
-        /**
-         * 名前が文に含まれるかを返す。
-         *
-         * @param name 大文字の名前
-         * @return 含まれれば真
-         */
-        public boolean mentions(String name) {
-            return text.contains(name);
-        }
-
         /** 文には違反の値が入りうるため、SQLState と区分だけを出す。 */
         @Override
         public String toString() {

@@ -19,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ch.qos.logback.classic.Level;
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.common.testsupport.LogEvents;
 import cherry.mastersmith.common.testsupport.OperationGateBarrier.Gate;
@@ -34,7 +35,6 @@ import cherry.mastersmith.role.testsupport.FailingSettingTrigger;
 import cherry.mastersmith.role.testsupport.RoleDslFixture;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
 import cherry.mastersmith.role.testsupport.TestRoleBarrier;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.repository.UserRepository;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;

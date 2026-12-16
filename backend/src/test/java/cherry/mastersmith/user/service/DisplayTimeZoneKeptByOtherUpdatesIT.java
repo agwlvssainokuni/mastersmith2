@@ -17,9 +17,9 @@ package cherry.mastersmith.user.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.user.domain.DisplayTimeZoneInput;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
 import java.util.ArrayList;
 import java.util.List;

@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.user.service;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.user.domain.DisplayTimeZoneInput;
 import cherry.mastersmith.user.domain.FieldError;
 import cherry.mastersmith.user.domain.PasswordChangeFailureReason;
@@ -24,7 +25,6 @@ import cherry.mastersmith.user.domain.PasswordHash;
 import cherry.mastersmith.user.domain.PasswordPolicy;
 import cherry.mastersmith.user.domain.Preferences;
 import cherry.mastersmith.user.domain.PreferencesValidation;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.repository.UserRepository;
 import java.time.Clock;
 import java.util.List;

@@ -14,15 +14,22 @@
  * limitations under the License.
  */
 //
-// メンバーの候補の Modal のテスト（Intent 261004-role-menu の U6 の D17、AC2.1.8、計画 13節 Q3: A）。検索は Enter でも
-// 行い打つたびには読まない、上限の 254 コードポイントを超えると送らない、件数を role="status" で伝える、閉じる、axe は
-// roleadmin の候補の Modal と同じ形のため、共通のテスト（itBehavesAsUserCandidateDialog）で流す。済みの候補は押せず
-// 理由を文字で示す、足した後も開いたまま、読み込みの失敗を伝える、はここで確かめる。
+// メンバーの候補の Modal のテスト（Intent 261004-role-menu の U6 の D17、AC2.1.8、計画 13節 Q3: A）。部品は roleadmin と
+// 共通の src/shared/named-admin の NamedAdminCandidateDialog で、詳細の画面（GroupDetailPage）と同じく接頭辞 groupadmin・
+// 外枠の data-testid・補足の文字の class・題の文言の鍵を渡して描く（2巡目 段2 で、groupadmin の CandidateDialog を共通の
+// 部品にまとめた）。検索は Enter でも行い打つたびには読まない、上限の 254 コードポイントを超えると送らない、件数を
+// role="status" で伝える、閉じる、axe は roleadmin の候補の Modal と同じ形のため、共通のテスト
+// （itBehavesAsUserCandidateDialog）で流す。済みの候補は押せず理由を文字で示す、足した後も開いたまま、読み込みの失敗を
+// 伝える、はここで確かめる。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import {
+  NamedAdminCandidateDialog,
+  type Candidate,
+  type NamedAdminCandidateDialogProps,
+} from '../../shared/named-admin/NamedAdminCandidateDialog'
 import { itBehavesAsUserCandidateDialog } from '../../shared/named-admin/testing/candidateDialogTests'
-import { CandidateDialog, type Candidate, type CandidateDialogProps } from './CandidateDialog'
 import { renderGroupAdmin } from './testing/renderGroupAdmin'
 
 const PEOPLE: Candidate[] = [
@@ -30,7 +37,7 @@ const PEOPLE: Candidate[] = [
   { id: 2, name: '鈴木 次郎', email: 'suzuki.jiro@example.com', suspended: true },
 ]
 
-async function renderDialog(props: Partial<CandidateDialogProps> = {}) {
+async function renderDialog(props: Partial<NamedAdminCandidateDialogProps> = {}) {
   const onAdd = vi.fn(() =>
     Promise.resolve({
       status: 'added' as const,
@@ -41,7 +48,12 @@ async function renderDialog(props: Partial<CandidateDialogProps> = {}) {
   const onClose = vi.fn()
   const search = vi.fn(() => Promise.resolve(PEOPLE))
   const view = renderGroupAdmin(
-    <CandidateDialog
+    <NamedAdminCandidateDialog
+      prefix="groupadmin"
+      kind="user"
+      titleKey="groupadmin.candidate.title"
+      testId="groupadmin-candidate"
+      noteClassName="groupadmin-sub"
       isTaken={(id) => id === 1}
       search={search}
       onAdd={onAdd}

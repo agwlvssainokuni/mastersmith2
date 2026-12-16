@@ -17,6 +17,7 @@ package cherry.mastersmith.group.web;
 
 import cherry.mastersmith.common.error.domain.BusinessException;
 import cherry.mastersmith.common.error.domain.CommonProblemTypes;
+import cherry.mastersmith.common.request.web.RequestContextResolver;
 import cherry.mastersmith.common.security.ApiAccess;
 import cherry.mastersmith.common.security.ApiAccessLevel;
 import cherry.mastersmith.group.domain.GroupProblemTypes;
@@ -77,7 +78,7 @@ public class GroupAdminController {
 
     private final GroupAdminService service;
 
-    private final GroupRequestContextResolver context;
+    private final RequestContextResolver context;
 
     /**
      * 作る。
@@ -85,7 +86,7 @@ public class GroupAdminController {
      * @param service グループの管理の業務処理
      * @param context 要求の文脈の読み取り
      */
-    public GroupAdminController(GroupAdminService service, GroupRequestContextResolver context) {
+    public GroupAdminController(GroupAdminService service, RequestContextResolver context) {
         this.service = service;
         this.context = context;
     }

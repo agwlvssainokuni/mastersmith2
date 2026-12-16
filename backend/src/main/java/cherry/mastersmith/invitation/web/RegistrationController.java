@@ -16,6 +16,7 @@
 package cherry.mastersmith.invitation.web;
 
 import cherry.mastersmith.common.error.domain.BusinessException;
+import cherry.mastersmith.common.request.web.RequestContextResolver;
 import cherry.mastersmith.common.security.ApiAccess;
 import cherry.mastersmith.common.security.ApiAccessLevel;
 import cherry.mastersmith.invitation.domain.InvitationProblemTypes;
@@ -60,7 +61,7 @@ public class RegistrationController {
 
     private final RegistrationService service;
 
-    private final InvitationRequestContextResolver context;
+    private final RequestContextResolver context;
 
     /**
      * 作る。
@@ -68,7 +69,7 @@ public class RegistrationController {
      * @param service 登録の完了の業務処理
      * @param context 要求の文脈の読み取り（送り手の情報）
      */
-    public RegistrationController(RegistrationService service, InvitationRequestContextResolver context) {
+    public RegistrationController(RegistrationService service, RequestContextResolver context) {
         this.service = service;
         this.context = context;
     }

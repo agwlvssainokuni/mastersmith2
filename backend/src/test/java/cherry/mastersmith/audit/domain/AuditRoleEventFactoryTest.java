@@ -17,11 +17,11 @@ package cherry.mastersmith.audit.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.role.domain.RoleAuditDetail;
 import cherry.mastersmith.role.domain.RoleAuditEvent;
 import cherry.mastersmith.role.domain.RoleAuditFailure;
 import cherry.mastersmith.role.domain.RoleOperation;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Map;

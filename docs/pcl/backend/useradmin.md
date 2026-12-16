@@ -25,7 +25,6 @@
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminMassAssignmentIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminOperationsApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminProfileApiIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminRequestContextResolverTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminResetLoginFailuresApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminSecretLeakIT.java` | [IT]（2巡目 段1で、同じ6つの上限切れを起こしていた `UserAdminBusyApiIT` の確かめを `#operationsTraceLevel` にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/useradmin/web/UserAdminWebTypesTest.java` | [Unit] |
@@ -36,24 +35,25 @@
 2. UserAdminAuditEvent（管理の操作の監査の出来事）と理由の写し（7 列）
 3. UserAdminProblemTypes・UserAdminProblemTypeCatalog（問題の種類）（6 列）
 4. 要求の値の型（SearchTextConverter・UserAdminWebTypes）（7 列）
-5. UserAdminRequestContextResolver（要求の文脈の読み取り）（8 列）
-6. 利用者の一覧：ページ・検索の文字の誤り・空のページ・認可（24 列）
-7. 利用者の一覧：行の中身・並び・ロックの見え方・問い合わせの数（18 列）
-8. 表示名と言語の変更（21 列）
-9. 一括代入の防止（自分の設定・パスワードの API）（3 列）
-10. 5つの管理の操作：成功と効果（UserAdminService・`POST /api/admin/users/{userId}/...`）（27 列）
-11. 5つの管理の操作：拒否（業務の拒否・対象がいない・ID の形）（32 列）
-12. 5つの管理の操作：認可と操作する人の確かめ直し（9 列）
-13. 5つの管理の操作：混み合い（行の排他の上限切れ）と途中の失敗（14 列）
-14. 5つの管理の操作：同時の重なり（UserAdminConcurrencyIT・ResetLoginConcurrencyIT・SuspendWhileLoginIT）（10 列）
-15. 利用者の管理の秘密の漏れ（UserAdminSecretLeakIT）（2 列）
-16. 利用者の管理の機能の境界（UserAdminBoundaryArchitectureTest）（8 列）
+5. 利用者の一覧：ページ・検索の文字の誤り・空のページ・認可（24 列）
+6. 利用者の一覧：行の中身・並び・ロックの見え方・問い合わせの数（18 列）
+7. 表示名と言語の変更（21 列）
+8. 一括代入の防止（自分の設定・パスワードの API）（3 列）
+9. 5つの管理の操作：成功と効果（UserAdminService・`POST /api/admin/users/{userId}/...`）（27 列）
+10. 5つの管理の操作：拒否（業務の拒否・対象がいない・ID の形）（32 列）
+11. 5つの管理の操作：認可と操作する人の確かめ直し（9 列）
+12. 5つの管理の操作：混み合い（行の排他の上限切れ）と途中の失敗（14 列）
+13. 5つの管理の操作：同時の重なり（UserAdminConcurrencyIT・ResetLoginConcurrencyIT・SuspendWhileLoginIT）（10 列）
+14. 利用者の管理の秘密の漏れ（UserAdminSecretLeakIT）（2 列）
+15. 利用者の管理の機能の境界（UserAdminBoundaryArchitectureTest）（8 列）
 
 ## 重複候補の要約
 
-この PCL 全体（16 枚の表・225 列）で、変換メモに「重複候補」として挙げた組は 31 件です（「重複ではない」と判断したものを除く）。段3（重複を消す）で、下の 1. の `UserAdminBusyLogTraceIT` と、7. の `UserAdminSecretLeakIT` の INFO の2つを消しました（合わせて 4 列）。段4（重複をまとめる）で、3つのクラスに散っていた管理の API の認可の確かめ（未認証の 401・管理者でない利用者の 403・停止中の管理者の 401・管理者の成功）を、`team.md` の「権限ごとの API の認可のテストの共通の形」に沿って1つの表（`UserAdminAuthorizationApiIT#authorization`、7つの口 × 4つの主体 = 28 行）にまとめた。403 を確かめる利用者は、業務データの権限をすべて持ち管理者の印だけを欠く利用者にした（もとは権限の無い一般の利用者。判定は管理者の印だけで決まり、同じ分岐を通る）。もとの行（主体と口の組）は全部残し、もとは一部の口だけで見ていた監査の行と状態の確かめを、すべての口で行う。停止中の管理者の行は、`SuspendedUserAuthenticationIT#suspendedAdministrator`（別の口）に任せず表に残した（その確かめは利用者の管理の口の対象の行が変わらないことを見ないため）。あわせて、`UserAdminMassAssignmentIT` の自分の設定の API の2つ（ロックの無い利用者とロック中の利用者）を、データだけが違う同じ形のため1つの表（`#preferences`、2つの行）にした。そのほかのまとめる候補は、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・性質ベースのテストとの重なりのため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
+この PCL 全体（15 枚の表・217 列。2巡目 段2で要求の文脈の読み取りの表（8 列）を common.md へまとめた）で、変換メモに「重複候補」として挙げた組は 31 件です（「重複ではない」と判断したものを除く）。段3（重複を消す）で、下の 1. の `UserAdminBusyLogTraceIT` と、7. の `UserAdminSecretLeakIT` の INFO の2つを消しました（合わせて 4 列）。段4（重複をまとめる）で、3つのクラスに散っていた管理の API の認可の確かめ（未認証の 401・管理者でない利用者の 403・停止中の管理者の 401・管理者の成功）を、`team.md` の「権限ごとの API の認可のテストの共通の形」に沿って1つの表（`UserAdminAuthorizationApiIT#authorization`、7つの口 × 4つの主体 = 28 行）にまとめた。403 を確かめる利用者は、業務データの権限をすべて持ち管理者の印だけを欠く利用者にした（もとは権限の無い一般の利用者。判定は管理者の印だけで決まり、同じ分岐を通る）。もとの行（主体と口の組）は全部残し、もとは一部の口だけで見ていた監査の行と状態の確かめを、すべての口で行う。停止中の管理者の行は、`SuspendedUserAuthenticationIT#suspendedAdministrator`（別の口）に任せず表に残した（その確かめは利用者の管理の口の対象の行が変わらないことを見ないため）。あわせて、`UserAdminMassAssignmentIT` の自分の設定の API の2つ（ロックの無い利用者とロック中の利用者）を、データだけが違う同じ形のため1つの表（`#preferences`、2つの行）にした。そのほかのまとめる候補は、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・性質ベースのテストとの重なりのため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
 
 2巡目 段1（テストの時間）で、`UserAdminBusyApiIT`（クラスごと）の確かめを `UserAdminSecretLeakIT#operationsTraceLevel` に移した（同じ6つの上限切れを2つのクラスで起こしていた）。混み合いの表の C09〜C14 は、移した先のメソッドの名前に書き換えた（列は消していない）。
+
+2巡目 段2（本体のコードの整理）で、`UserAdminRequestContextResolver` をほかの機能の同じ形の写しとあわせて `common.request.web.RequestContextResolver` の1つにまとめた。「UserAdminRequestContextResolver」の表（8 列）は、本人の設定の同じ表とあわせて `docs/pcl/backend/common.md` の「RequestContextResolver」の表にまとめた（確かめは全部残した）。
 
 1. 消した: `UserAdminBusyLogTraceIT`（クラスごと）。`UserAdminBusyApiIT#grantAdmin`・`#suspendWhileRefreshTokensAreHeld` と同じ行を持ち続けて同じ 409 を起こしてログの結び付きを見ていたが、`UserAdminSecretLeakIT#operationsTraceLevel` が同じ2つの経路を含む6つの上限切れで、同じ traceId のアプリの WARN が2行（排他の失敗と変換の境界が1行ずつ）であることを確かめる（残す側）。
 2. 同じ層で同じ組（まとめる候補として残した）: `UserAdminOperationsApiIT#rejections` の戻すものが無い利用者の回と `UserAdminResetLoginFailuresApiIT#nothingToReset`（失敗0回）。`UserAdminOperationsApiIT#successes` の戻すの回と `UserAdminResetLoginFailuresApiIT#lockedUserLogsInAfterReset`。 段4でも残した（まとめない）: 片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
@@ -241,41 +241,6 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。検索の文字の長さの判定（400）は一覧の表で、表示名の検証は表示名の変更の表で見る。
 - `SearchText` そのもの（`isTooLong`・`isBlank` の判定）のテストはこの機能の下に無い。[要確認: `docs/pcl/backend/user.md` に SearchText の表があるか]
-
-### UserAdminRequestContextResolver（要求の文脈の読み取り）
-
-#### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[認証]** | | | | | | | | |
-| IN | IN-1.1 | └ 認証済みで名前が数（利用者の ID） | ◯ | | | | | | | |
-| IN | IN-1.2 | └ 認証が無い | | ◯ | | | | | | |
-| IN | IN-1.3 | └ 認証済みでない形のトークン | | | ◯ | | | | | |
-| IN | IN-1.4 | └ 匿名 | | | | ◯ | | | | |
-| IN | IN-1.5 | └ 名前が数でない | | | | | ◯ | | | |
-| IN | IN-2 | **[要求]** | | | | | | | | |
-| IN | IN-2.1 | └ 送り元のアドレス・513 文字の User-Agent・トレースの ID あり | | | | | | ◯ | | |
-| IN | IN-2.2 | └ User-Agent もトレースの ID も無い | | | | | | | ◯ | |
-| IN | IN-3 | **[問題の種類の登録簿]** | | | | | | | | |
-| IN | IN-3.1 | └ AUTHENTICATION_REQUIRED が無い | | | | | | | | ◯ |
-| OU | OU-1 | **[結果]** | | | | | | | | |
-| OU | OU-1.1 | └ 利用者の ID を返す | ◯ | | | | | | | |
-| OU | OU-1.2 | └ BusinessException の AUTHENTICATION_REQUIRED（401） | | ◯ | ◯ | ◯ | ◯ | | | |
-| OU | OU-1.3 | └ 送り元のアドレス、512 文字に切った User-Agent、トレースの ID | | | | | | ◯ | | |
-| OU | OU-1.4 | └ User-Agent とトレースの ID は null | | | | | | | ◯ | |
-| OU | OU-1.5 | └ 起動が IllegalStateException で、文に AUTHENTICATION_REQUIRED を含む | | | | | | | | ◯ |
-
-#### 2. 列とテストの対応表
-- C01: `UserAdminRequestContextResolverTest#readsUserId` [Unit]
-- C02〜C04: `UserAdminRequestContextResolverTest#missingOrAnonymous`（3つの状態） [Unit]
-- C05: `UserAdminRequestContextResolverTest#nonNumericName` [Unit]
-- C06: `UserAdminRequestContextResolverTest#origin`（値あり） [Unit]
-- C07: `UserAdminRequestContextResolverTest#origin`（値なし） [Unit]
-- C08: `UserAdminRequestContextResolverTest#startupFailsWithoutTheProblemType` [Unit]
-
-#### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 の User-Agent を 512 文字に切ることは、招待の監査（`docs/pcl/backend/invitation.md` の `InvitationAuditIT#adminEvents`）や他の機能の文脈の読み取りのテストと同じ決まり。機能ごとの読み取りの部品のテストのため、消す候補にしない。
-- 認証の失敗の場合は決まりで必要なため、C02〜C05 は消す候補にしない。
 
 ## 利用者の一覧（UserAdminService.list・`GET /api/admin/users`）
 

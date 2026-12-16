@@ -18,6 +18,7 @@ package cherry.mastersmith.role.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.dsl.service.ActiveDslModelHolder;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
@@ -27,7 +28,6 @@ import cherry.mastersmith.role.store.RoleStoreUnexpectedException;
 import cherry.mastersmith.role.testsupport.FailingSettingTrigger;
 import cherry.mastersmith.role.testsupport.RoleDslFixture;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.repository.UserRepository;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;

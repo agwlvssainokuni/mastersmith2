@@ -17,11 +17,11 @@ package cherry.mastersmith.audit.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.group.domain.GroupAuditDetail;
 import cherry.mastersmith.group.domain.GroupAuditEvent;
 import cherry.mastersmith.group.domain.GroupAuditFailure;
 import cherry.mastersmith.group.domain.GroupOperation;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import java.time.Instant;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;

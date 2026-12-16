@@ -38,6 +38,7 @@ import cherry.mastersmith.useradmin.domain.UserAdminAuditEvent;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import org.slf4j.Logger;
@@ -278,39 +279,19 @@ public class AuditEventListener {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onBusinessDataChanged(BusinessDataChangedEvent event) {
-        AuditEvent auditEvent = null;
-        try {
-            auditEvent = AuditEventFactory.from(event);
-            long start = nanoTime.getAsLong();
-            recorder.record(auditEvent);
-            long elapsedMillis = TimeUnit.NANOSECONDS.toMillis(nanoTime.getAsLong() - start);
-            if (elapsedMillis > SLOW_WRITE_THRESHOLD_MILLIS) {
-                LOGGER.atWarn()
-                        .addKeyValue("auditEventType", auditEvent.getEventType())
-                        .addKeyValue("elapsedMs", elapsedMillis)
-                        .log(SLOW_WRITE_MESSAGE);
-            }
-        } catch (RuntimeException e) {
-            logBusinessDataFailure(event, e);
-        }
+        // 組み立てに成功したかにかかわらず出来事から項目を作り、例外（原因）を載せない。
+        record(() -> AuditEventFactory.from(event), auditEvent -> businessDataFields(event), false);
     }
 
     /**
-     * 業務データの出来事の書き込みの失敗を ERROR で1回出す（BR11.5）。{@code detail}・主キーの値・例外の原因を載せない。
-     *
-     * @param event 出来事
-     * @param e 受け止めた例外（クラスの名前だけを載せる）
+     * 業務データの出来事の書き込みに失敗したときに ERROR に載せる項目（BR11.5）。{@code detail}・主キーの値を載せず、主キーの
+     * カラムの数と {@code keyTruncated} だけを載せる。
      */
-    private void logBusinessDataFailure(BusinessDataChangedEvent event, RuntimeException e) {
+    private static Map<String, Object> businessDataFields(BusinessDataChangedEvent event) {
         if (event == null) {
             Map<String, Object> fields = fields(null, null, null, null, null, null, null, null, null);
             fields.put("actorUserId", null);
-            LoggingEventBuilder builder = LOGGER.atError();
-            for (Map.Entry<String, Object> field : fields.entrySet()) {
-                builder = builder.addKeyValue(field.getKey(), field.getValue());
-            }
-            builder.addKeyValue("exceptionType", e.getClass().getName()).log(FAILURE_MESSAGE);
-            return;
+            return fields;
         }
         Map<String, Object> fields = fields(
                 AuditEventFactory.businessDataEventTypeOf(event.operation()),
@@ -328,11 +309,7 @@ public class AuditEventListener {
         fields.put("workRoleId", event.workRoleId());
         fields.put("keyColumnCount", event.keyColumnCount());
         fields.put("keyTruncated", event.keyTruncated());
-        LoggingEventBuilder builder = LOGGER.atError();
-        for (Map.Entry<String, Object> field : fields.entrySet()) {
-            builder = builder.addKeyValue(field.getKey(), field.getValue());
-        }
-        builder.addKeyValue("exceptionType", e.getClass().getName()).log(FAILURE_MESSAGE);
+        return fields;
     }
 
     /**
@@ -472,12 +449,26 @@ public class AuditEventListener {
     }
 
     /**
-     * 監査イベントを組み立てて追記し、失敗を受け止める。
+     * 監査イベントを組み立てて追記し、失敗を受け止める。書き込みに失敗したときは組み立てた監査イベントの項目を、組み立てに失敗したときは
+     * 出来事から作った項目を、例外（原因）とともに ERROR に載せる。
      *
      * @param builder 監査イベントの組み立て
      * @param fallbackFields 組み立てに失敗したときに ERROR に載せる項目
      */
     private void record(Supplier<AuditEvent> builder, Supplier<Map<String, Object>> fallbackFields) {
+        record(builder, auditEvent -> auditEvent == null ? fallbackFields.get() : fields(auditEvent), true);
+    }
+
+    /**
+     * 監査イベントを組み立てて追記し、失敗を受け止めて ERROR を1回出す。記録しようとした全項目（メールアドレスを含む）をキーと値で
+     * 載せ、最後に例外のクラスの名前を載せる（NFR10.3）。メッセージは固定の文で、例外のメッセージは使わない。
+     *
+     * @param builder 監査イベントの組み立て
+     * @param failureFields 失敗したときに ERROR に載せる項目（組み立てた監査イベントを受ける。組み立てに失敗したときは null）
+     * @param withCause ERROR に例外（原因）を載せるか
+     */
+    private void record(
+            Supplier<AuditEvent> builder, Function<AuditEvent, Map<String, Object>> failureFields, boolean withCause) {
         AuditEvent auditEvent = null;
         try {
             auditEvent = builder.get();
@@ -492,22 +483,17 @@ public class AuditEventListener {
             }
             // 成功したときは、監査の内容をアプリのログに出さない（二重の記録にしない。BR3.2）。
         } catch (RuntimeException e) {
-            logFailure(auditEvent == null ? fallbackFields.get() : fields(auditEvent), e);
+            Map<String, Object> fields = failureFields.apply(auditEvent);
+            LoggingEventBuilder error = LOGGER.atError();
+            for (Map.Entry<String, Object> field : fields.entrySet()) {
+                error = error.addKeyValue(field.getKey(), field.getValue());
+            }
+            error = error.addKeyValue("exceptionType", e.getClass().getName());
+            if (withCause) {
+                error = error.setCause(e);
+            }
+            error.log(FAILURE_MESSAGE);
         }
-    }
-
-    /**
-     * 書き込みの失敗を ERROR で1回出す。記録しようとした全項目（メールアドレスを含む）をキーと値で載せる（NFR10.3）。
-     *
-     * @param fields 記録しようとした項目
-     * @param e 受け止めた例外
-     */
-    private void logFailure(Map<String, Object> fields, RuntimeException e) {
-        LoggingEventBuilder builder = LOGGER.atError();
-        for (Map.Entry<String, Object> field : fields.entrySet()) {
-            builder = builder.addKeyValue(field.getKey(), field.getValue());
-        }
-        builder.addKeyValue("exceptionType", e.getClass().getName()).setCause(e).log(FAILURE_MESSAGE);
     }
 
     /**
@@ -526,7 +512,7 @@ public class AuditEventListener {
                 auditEvent.getRequestPath(),
                 auditEvent.getTraceId());
         if (auditEvent.getActorUserId() != null) {
-            if (isDslOperation(auditEvent.getEventType())) {
+            if (auditEvent.getEventType().isDslOperation()) {
                 fields.putAll(dslFields(
                         auditEvent.getActorUserId(),
                         auditEvent.getDslHash(),
@@ -560,46 +546,6 @@ public class AuditEventListener {
             fields.put("detail", detail);
         }
         return fields;
-    }
-
-    /** DSL の操作の種類かを返す（網羅の {@code switch}。種類が増えたときにコンパイルで気づけるようにする）。 */
-    private static boolean isDslOperation(AuditEventType eventType) {
-        return switch (eventType) {
-            case DSL_GENERATED, DSL_SUBMITTED, DSL_SUBMISSION_REJECTED, DSL_APPLIED, DSL_PREVIEW_DISCARDED -> true;
-            case LOGIN_SUCCEEDED,
-                    LOGIN_FAILED,
-                    LOGGED_OUT,
-                    ACCESS_DENIED,
-                    PASSWORD_CHANGED,
-                    INVITATION_ISSUED,
-                    INVITATION_RESENT,
-                    INVITATION_CANCELLED,
-                    REGISTRATION_COMPLETED,
-                    REGISTRATION_FAILED,
-                    USER_ADMIN_GRANTED,
-                    USER_ADMIN_REVOKED,
-                    USER_SUSPENDED,
-                    USER_RESUMED,
-                    LOGIN_FAILURES_RESET,
-                    INITIAL_ADMIN_CREATED,
-                    INITIAL_ADMIN_RESCUED,
-                    GROUP_CREATED,
-                    GROUP_RENAMED,
-                    GROUP_DELETED,
-                    GROUP_MEMBER_ADDED,
-                    GROUP_MEMBER_REMOVED,
-                    ROLE_CREATED,
-                    ROLE_RENAMED,
-                    ROLE_DELETED,
-                    ROLE_PERMISSION_CHANGED,
-                    ROLE_ASSIGNED,
-                    ROLE_UNASSIGNED,
-                    WORK_ROLE_SWITCHED,
-                    ROLE_TRANSFER_APPLIED,
-                    BUSINESS_ROW_CREATED,
-                    BUSINESS_ROW_UPDATED,
-                    BUSINESS_ROW_DELETED -> false;
-        };
     }
 
     /** 対象の項目（Intent 260925-user-management の契約 C8）。 */

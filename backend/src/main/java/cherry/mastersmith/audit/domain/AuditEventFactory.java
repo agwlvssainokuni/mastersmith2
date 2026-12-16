@@ -640,49 +640,17 @@ public final class AuditEventFactory {
      * <p>パスワードの変更（{@link AuditEventType#PASSWORD_CHANGED}）と利用者の管理の操作の5つの種類、グループの操作の5つの種類
      * （Intent 261004-role-menu の U3）とロールの操作の8つの種類（同じ Intent の U4）、業務データの操作の3つの種類（Intent
      * 261016-business-data-views の U2）は成功も失敗も同じ種類で、結果は出来事が持つため、種類からは決められない（呼び出すと想定外の
-     * 誤り）。
+     * 誤り）。どの種類がどれに当たるかは、種類の定数の引数（{@code AuditEventType.ResultRule}）で決める。
      *
      * @param eventType 種類
      * @return 結果
      * @throws IllegalArgumentException 種類から結果を決められないとき
      */
     public static AuditResult resultOf(AuditEventType eventType) {
-        return switch (eventType) {
-            case LOGIN_SUCCEEDED,
-                    LOGGED_OUT,
-                    DSL_GENERATED,
-                    DSL_SUBMITTED,
-                    DSL_APPLIED,
-                    DSL_PREVIEW_DISCARDED,
-                    INVITATION_ISSUED,
-                    INVITATION_RESENT,
-                    INVITATION_CANCELLED,
-                    REGISTRATION_COMPLETED,
-                    INITIAL_ADMIN_CREATED,
-                    INITIAL_ADMIN_RESCUED -> AuditResult.SUCCESS;
-            case LOGIN_FAILED, ACCESS_DENIED, DSL_SUBMISSION_REJECTED, REGISTRATION_FAILED -> AuditResult.FAILURE;
-            case PASSWORD_CHANGED,
-                    USER_ADMIN_GRANTED,
-                    USER_ADMIN_REVOKED,
-                    USER_SUSPENDED,
-                    USER_RESUMED,
-                    LOGIN_FAILURES_RESET,
-                    GROUP_CREATED,
-                    GROUP_RENAMED,
-                    GROUP_DELETED,
-                    GROUP_MEMBER_ADDED,
-                    GROUP_MEMBER_REMOVED,
-                    ROLE_CREATED,
-                    ROLE_RENAMED,
-                    ROLE_DELETED,
-                    ROLE_PERMISSION_CHANGED,
-                    ROLE_ASSIGNED,
-                    ROLE_UNASSIGNED,
-                    WORK_ROLE_SWITCHED,
-                    ROLE_TRANSFER_APPLIED,
-                    BUSINESS_ROW_CREATED,
-                    BUSINESS_ROW_UPDATED,
-                    BUSINESS_ROW_DELETED -> throw new IllegalArgumentException(eventType + " の結果は種類から決められません（出来事が持つ）");
+        return switch (eventType.resultRule()) {
+            case SUCCESS -> AuditResult.SUCCESS;
+            case FAILURE -> AuditResult.FAILURE;
+            case FROM_EVENT -> throw new IllegalArgumentException(eventType + " の結果は種類から決められません（出来事が持つ）");
         };
     }
 

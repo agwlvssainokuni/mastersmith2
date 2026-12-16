@@ -29,6 +29,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.user.domain.DisplayTimeZoneInput;
 import cherry.mastersmith.user.domain.FieldError;
 import cherry.mastersmith.user.domain.FieldErrorReason;
@@ -39,7 +40,6 @@ import cherry.mastersmith.user.domain.PasswordChangeOutcome;
 import cherry.mastersmith.user.domain.PasswordChangedEvent;
 import cherry.mastersmith.user.domain.PasswordHash;
 import cherry.mastersmith.user.domain.Preferences;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.domain.Theme;
 import cherry.mastersmith.user.domain.User;
 import cherry.mastersmith.user.repository.UserRepository;

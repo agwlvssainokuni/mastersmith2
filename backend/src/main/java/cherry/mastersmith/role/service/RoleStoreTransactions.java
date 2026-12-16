@@ -15,8 +15,13 @@
  */
 package cherry.mastersmith.role.service;
 
+import cherry.mastersmith.role.domain.Role;
+import cherry.mastersmith.role.domain.RoleOperation;
+import cherry.mastersmith.role.domain.RoleRejection;
 import cherry.mastersmith.role.store.RoleStore;
+import cherry.mastersmith.role.store.RoleStoreOutcome;
 import java.util.Objects;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -68,5 +73,41 @@ public class RoleStoreTransactions {
                     return step;
                 }),
                 "result");
+    }
+
+    /**
+     * 1つ目のトランザクションで、ロールの行を排他してから処理を行う（{@link #inFirst} と同じ巻き戻しの扱い）。待ち合わせの口は排他の前と
+     * 排他が取れた後に通す。行が無ければ {@code ROLE_NOT_FOUND} の拒否、上限切れは store の結果のまま返す（2巡目 段2で、
+     * {@code RoleAdminService} と {@code RoleAssignmentService} が持っていた同じ形の排他の手順をここにまとめた）。
+     *
+     * @param barrier 待ち合わせの口
+     * @param operation 操作
+     * @param roleId ロールの ID（要求の値のまま）
+     * @param work store と排他したロールを受けて結果を返す処理
+     * @return 結果（{@link RoleFirstStep.Done} 以外なら巻き戻した後）
+     */
+    public RoleFirstStep<Void> inFirstWithLockedRole(
+            RoleBarrier barrier,
+            RoleOperation operation,
+            long roleId,
+            BiFunction<RoleStore, Role, RoleFirstStep<Void>> work) {
+        return inFirst(store -> {
+            barrier.beforeLock(operation, roleId);
+            RoleStoreOutcome<Role> lock = store.lockRole(roleId);
+            return switch (lock) {
+                case RoleStoreOutcome.Done<Role>(Role role) -> {
+                    barrier.afterLock(operation, roleId);
+                    yield work.apply(store, role);
+                }
+                case RoleStoreOutcome.RoleMissing<Role> _ ->
+                    new RoleFirstStep.Rejected<>(RoleRejection.ROLE_NOT_FOUND, null);
+                default -> new RoleFirstStep.Store<>(lock, null);
+            };
+        });
+    }
+
+    /** 1つ目の結果の読み替えで、操作に当たらない store の結果を受けたときの例外を作る（どの読み替えでも届かない最後の守り）。 */
+    static IllegalStateException unexpected(RoleOperation operation, RoleStoreOutcome<?> outcome) {
+        return new IllegalStateException(operation + " の結果として想定外です: " + outcome);
     }
 }

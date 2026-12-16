@@ -21,30 +21,13 @@
 // リンクを添える（D9）。
 import type { FeatureText } from '../../shared/i18n/useFeatureText'
 import {
-  namedAdminListViewOf,
   useNamedAdminList,
   type NamedAdminListConfig,
-  type NamedAdminListDialog,
-  type NamedAdminListFocus,
-  type NamedAdminListNotice,
-  type NamedAdminListView,
 } from '../../shared/named-admin/useNamedAdminList'
 import { roleListPath, rolePath, ROLE_ADMIN_API_ROOT, type RoleAdminApi } from './api/roleAdminApi'
 import type { RolePage, RoleRow } from './api/types'
 import { failureMessageKey, inUseCounts, knownCode } from './failureMessage'
 import { roleAssignmentsPath } from './paths'
-
-/** 一覧の画面の状態（4.1） */
-export type RoleListView = NamedAdminListView
-
-/** 開いている Modal（4.1 の dialog-open） */
-export type RoleListDialog = NamedAdminListDialog<RoleRow>
-
-/** 画面の上の知らせ（D30。1つだけ持ち、次の操作で置き換える。使用中のときは割り当てのタブへのリンクの先を添える） */
-export type RoleListNotice = NamedAdminListNotice
-
-/** 読み込みの後のフォーカスの行き先 */
-export type RoleListFocus = NamedAdminListFocus
 
 /** フックが受ける口 */
 export interface UseRoleListOptions {
@@ -78,14 +61,6 @@ const ROLE_LIST_CONFIG: NamedAdminListConfig<RoleAdminApi, RoleRow, RolePage> = 
   failureMessageKey,
   inUseCounts,
   inUseLinkPath: roleAssignmentsPath,
-}
-
-/** 一覧の画面の状態を導く（4.1）。 */
-export function roleListViewOf(
-  loadState: 'loading' | 'reloading' | 'loaded' | 'failed',
-  list: RolePage | null,
-): RoleListView {
-  return namedAdminListViewOf(loadState, list)
 }
 
 /** S3 の状態と操作 */

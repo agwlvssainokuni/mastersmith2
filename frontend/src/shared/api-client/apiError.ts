@@ -125,6 +125,14 @@ export function responseStatus(error: unknown): number | undefined {
 }
 
 /**
+ * 失敗が未認証（401）のエラー応答か。画面は 401 を ApiClient とログインの状態に任せ、開いている表示を閉じるなどだけを行う
+ * （2巡目 段2 で、機能ごとの `responseStatus(error) === 401` の写しをまとめた）。
+ */
+export function isUnauthorized(error: unknown): boolean {
+  return responseStatus(error) === 401
+}
+
+/**
  * 画面が扱う code の一覧から、失敗の code を選ぶ関数を作る。エラー応答の code が一覧にあればその code、
  * ほか（知らない code・code の無い応答・通信の失敗・応答でない値）は undefined。
  */

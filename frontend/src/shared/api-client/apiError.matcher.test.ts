@@ -18,7 +18,7 @@
 //
 // 失敗の状態コードと code を読む部品のテスト。
 import { describe, expect, it } from 'vitest'
-import { codeMatcher, networkError, responseStatus } from './apiError'
+import { codeMatcher, isUnauthorized, networkError, responseStatus } from './apiError'
 
 describe('responseStatus', () => {
   it('returns the status of an error response', () => {
@@ -31,6 +31,18 @@ describe('responseStatus', () => {
     expect(responseStatus(null)).toBeUndefined()
     expect(responseStatus('response')).toBeUndefined()
     expect(responseStatus({ kind: 'response', status: '409' })).toBeUndefined()
+  })
+})
+
+describe('isUnauthorized', () => {
+  it('is true only for an error response with the status 401', () => {
+    expect(isUnauthorized({ kind: 'response', status: 401 })).toBe(true)
+    expect(isUnauthorized({ kind: 'response', status: 401, code: 'AUTHENTICATION_REQUIRED' })).toBe(
+      true,
+    )
+    expect(isUnauthorized({ kind: 'response', status: 403 })).toBe(false)
+    expect(isUnauthorized(networkError())).toBe(false)
+    expect(isUnauthorized(undefined)).toBe(false)
   })
 })
 

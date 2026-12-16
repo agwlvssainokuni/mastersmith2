@@ -17,12 +17,12 @@ package cherry.mastersmith.role.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.group.testsupport.GroupFixtures;
 import cherry.mastersmith.role.domain.MainPermission;
 import cherry.mastersmith.role.domain.PermissionTarget;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.repository.UserRepository;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;

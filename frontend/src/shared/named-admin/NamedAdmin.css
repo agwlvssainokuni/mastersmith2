@@ -15,8 +15,8 @@
  */
 
 /*
- * グループとロールの管理の画面（groupadmin・roleadmin）の一覧・詳細と名前・削除の Modal の配置（Intent 261004-role-menu の
- * U6 の D5・D6・D31、mockups の S3・S6・10a）。2つの機能が同じ見た目を持つため、ここに1つにまとめ、それぞれの機能の class の
+ * グループとロールの管理の画面（groupadmin・roleadmin）の一覧・詳細と名前・削除・候補の Modal の配置（Intent 261004-role-menu の
+ * U6 の D5・D6・D17・D18・D31、mockups の S3・S6・10a）。2つの機能が同じ見た目を持つため、ここに1つにまとめ、それぞれの機能の class の
  * 接頭辞（groupadmin-・roleadmin-）の両方を同じ規則で当てる（要素に付く class の名前は機能ごとのまま）。
  * make-you-chic-ui のトークン（CSS の変数）だけを使い、Table の中の class は上書きしない。表は包む要素の中で横に動き、
  * 画面全体の横のスクロールを出さない（min-width: 0・overflow-wrap: anywhere）。
@@ -150,4 +150,34 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+.groupadmin-candidate-search,
+.roleadmin-candidate-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.groupadmin-candidates,
+.roleadmin-candidates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.groupadmin-candidate,
+.roleadmin-candidate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  min-width: 0;
 }

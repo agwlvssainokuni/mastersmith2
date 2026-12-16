@@ -28,6 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.common.testsupport.RecordingTransactionManager;
 import cherry.mastersmith.common.web.MastersmithWebProperties;
 import cherry.mastersmith.invitation.domain.Invitation;
@@ -46,7 +47,6 @@ import cherry.mastersmith.user.domain.FieldError;
 import cherry.mastersmith.user.domain.FieldErrorReason;
 import cherry.mastersmith.user.domain.Language;
 import cherry.mastersmith.user.domain.RedactedText;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.sql.SQLException;
 import java.time.Clock;

@@ -24,7 +24,7 @@
 // - 拒否は D14: BUSY は写しを残す、NO_CHANGE は写しを捨てて読み直す、TARGET_NOT_IN_DSL は読み直して今の DSL に残る対象の
 //   写しだけを残す、DSL_NOT_APPLIED は noDsl、ROLE_NOT_FOUND は onMissing。403 は骨組みに渡す（D2）。
 // - 応答・要求の値をコンソールとブラウザの保存に出さない（D3）。
-import { responseStatus } from '../../shared/api-client/apiError'
+import { isUnauthorized } from '../../shared/api-client/apiError'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SharedTreeNode } from '../../shared/tree/types'
 import { permissionTreePath, rolePath, type RoleAdminApi } from './api/roleAdminApi'
@@ -148,7 +148,7 @@ export function useRolePermissions({
    * 読み込みの失敗の共通の扱い。401・403・ROLE_NOT_FOUND・DSL_NOT_APPLIED を扱ったら true。
    */
   const handledCommonly = useCallback((error: unknown, apiPath: string): boolean => {
-    if (responseStatus(error) === 401) {
+    if (isUnauthorized(error)) {
       return true
     }
     if (forbidden.current(error, apiPath)) {

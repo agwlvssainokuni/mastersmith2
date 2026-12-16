@@ -15,15 +15,16 @@
  */
 //
 // ロールの管理の画面の、共通のテスト（src/shared/named-admin/testing/）に渡す違い（テストからだけ使う。画面からは
-// 読み込まない）。一覧・名前の Modal・削除の確かめ・行の操作は、ロールの薄い包み（RoleListPage・RoleNameDialog・
-// DeleteConfirmDialog・RoleRowActions）を描き、包みの配線もあわせて確かめる。使用中の知らせには割り当てへのリンクを添える。
+// 読み込まない）。一覧は、ロールの薄い包み（RoleListPage）を描き、包みの配線もあわせて確かめる。名前の Modal・削除の
+// 確かめ・行の操作は、一覧の画面（NamedAdminListPage）と同じく共通の部品（NamedAdminNameDialog・NamedAdminDeleteDialog・
+// NamedAdminRowActions）に接頭辞 roleadmin と詳細の道を渡して描く。使用中の知らせには割り当てへのリンクを添える。
+import { NamedAdminDeleteDialog } from '../../../shared/named-admin/NamedAdminDeleteDialog'
+import { NamedAdminNameDialog } from '../../../shared/named-admin/NamedAdminNameDialog'
+import { NamedAdminRowActions } from '../../../shared/named-admin/NamedAdminRowActions'
 import type { Role, RolePage, RoleRow } from '../api/types'
-import { DeleteConfirmDialog } from '../DeleteConfirmDialog'
-import { ROLE_LIST_PATH } from '../paths'
+import { ROLE_LIST_PATH, roleDetailPath } from '../paths'
 import { registration } from '../registration'
 import { RoleListPage } from '../RoleListPage'
-import { RoleNameDialog } from '../RoleNameDialog'
-import { RoleRowActions } from '../RoleRowActions'
 import type { NamedAdminTestProfile } from '../../../shared/named-admin/testing/namedAdminTestProfile'
 import {
   fakeRoleAdminApi,
@@ -53,10 +54,17 @@ export const ROLE_ADMIN_PROFILE: NamedAdminTestProfile<FakeRoleAdminApi, RoleRow
         route: ROLE_LIST_PATH,
       }),
     listPage: (api) => <RoleListPage api={api} />,
-    nameDialog: (props) => <RoleNameDialog {...props} />,
-    deleteDialog: (props) => <DeleteConfirmDialog {...props} />,
+    nameDialog: (props) => <NamedAdminNameDialog prefix="roleadmin" {...props} />,
+    deleteDialog: (props) => <NamedAdminDeleteDialog prefix="roleadmin" {...props} />,
     rowActions: ({ id, name, busy, onSelect }) => (
-      <RoleRowActions role={roleRowOf({ roleId: id, name })} busy={busy} onSelect={onSelect} />
+      <NamedAdminRowActions
+        prefix="roleadmin"
+        id={id}
+        name={name}
+        detailPath={roleDetailPath(id)}
+        busy={busy}
+        onSelect={onSelect}
+      />
     ),
     rowOf: ({ id, name } = {}) =>
       roleRowOf({

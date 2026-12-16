@@ -19,8 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.domain.LockView;
 import cherry.mastersmith.user.domain.Language;
+import cherry.mastersmith.user.domain.UserAdminSummary;
 import cherry.mastersmith.user.service.ProfileCommand;
-import cherry.mastersmith.user.service.UserAdminSummary;
 import cherry.mastersmith.useradmin.service.UserAdminEntry;
 import cherry.mastersmith.useradmin.service.UserAdminPage;
 import java.time.Instant;

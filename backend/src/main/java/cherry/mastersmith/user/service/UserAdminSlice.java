@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.user.service;
 
+import cherry.mastersmith.user.domain.UserAdminSummary;
 import java.util.List;
 
 /**

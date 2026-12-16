@@ -19,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import cherry.mastersmith.common.i18n.domain.DisplayLanguage;
+import java.util.Locale;
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import net.jqwik.api.ForAll;
@@ -99,7 +100,7 @@ class ProblemTypeTest {
         String slug = ProblemType.toSlug(code);
 
         assertThat(slug).matches("[a-z][a-z0-9-]*");
-        assertThat(ProblemType.toCode(slug)).isEqualTo(code);
+        assertThat(slug.toUpperCase(Locale.ROOT).replace('-', '_')).isEqualTo(code);
         assertThat(type(code, 400).slug()).isEqualTo(slug);
     }
 

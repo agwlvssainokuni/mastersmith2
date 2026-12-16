@@ -18,7 +18,8 @@
 // performance-design.md の 2節）。画面の状態はこの画面の中だけで持ち、アプリ全体の置き場とブラウザの保存と URL は使わない。
 // - 一覧を読むのは、画面を開いたとき・ページを変えたとき・操作の応答を受けた後・「もう一度読み込む」のときだけ。
 //   決まった間隔の読み直しはしない。
-// - 読み直しごとに番号を増やし、最後に始めた読み直しの答えだけを使う。画面を離れた後の答えは捨てる（古い要求は止めない）。
+// - 読み直しごとに世代（shared/latest-load）を進め、最後に始めた読み直しの答えだけを使う。画面を離れた後の答えは捨てる
+//   （古い要求は止めない）。
 // - 応答の items が空で total が 1 以上なら、最後のページを読み直す。
 // - 成功は Toast だけで知らせ、失敗の知らせは1つだけ持ち、次の操作の開始・結果で置き換える・消す。
 // - 401 は ApiClient とログイン状態に任せ、画面の文言を出さない。権限が無い（403・ACCESS_DENIED）ときは失敗を骨組みの
@@ -44,7 +45,7 @@ import type {
   PendingProblem,
   UnavailableReason,
 } from './api/types'
-import { responseStatus } from '../../shared/api-client/apiError'
+import { isUnauthorized } from '../../shared/api-client/apiError'
 import { failureMessageKey, generalFailureKey, knownCode } from './failureMessage'
 import type { FocusTarget } from './focusTarget'
 import { isBlankEmail } from './inviteInput'
@@ -54,7 +55,8 @@ import {
   pagerButtonDisabledAfter,
   type PagerDirection,
 } from '../../shared/paging/paging'
-import { runAfterModalClosed } from '../../shared/modal/afterModalClosed'
+import { useAfterModalClosed } from '../../shared/modal/useAfterModalClosed'
+import { createLatestLoad } from '../../shared/latest-load/latestLoad'
 import type { FeatureText } from '../../shared/i18n/useFeatureText'
 
 /** 一覧の読み込みの状態 */
@@ -90,9 +92,6 @@ interface LoadOptions {
   pagerDirection?: PagerDirection
 }
 
-/** 未認証の状態コード（ApiClient とログイン状態に任せる） */
-const UNAUTHORIZED = 401
-
 /** 入力の項目の下に出す誤りの code */
 const FIELD_ERROR_CODES: ReadonlySet<string> = new Set([
   'VALIDATION_FAILED',
@@ -102,10 +101,6 @@ const FIELD_ERROR_CODES: ReadonlySet<string> = new Set([
 
 function message(key: string): FailureNotice {
   return { kind: 'message', key }
-}
-
-function isUnauthorized(error: unknown): boolean {
-  return responseStatus(error) === UNAUTHORIZED
 }
 
 /**
@@ -136,10 +131,10 @@ export function useInvitationAdmin(
   const [liveMessage, setLiveMessage] = useState('')
 
   const mounted = useRef(true)
-  const loadSeq = useRef(0)
+  const latest = useRef(createLatestLoad())
   const text = useRef(t)
-  /** Modal が閉じ終わるのを待っている処理をやめる関数（待っていなければ null） */
-  const cancelAfterClose = useRef<(() => void) | null>(null)
+  /** 表示を閉じる状態の更新と同じ時点で呼び、Modal が閉じ終わった後に action を始める（G1）。 */
+  const afterDialogClosed = useAfterModalClosed()
 
   /** 失敗が「権限が無い」なら骨組みへ渡して true を返す（呼び出し元は何もせず終える、U4 の FC 6.2）。 */
   const isForbidden = useCallback(
@@ -156,29 +151,15 @@ export function useInvitationAdmin(
     mounted.current = true
     return () => {
       mounted.current = false
-      cancelAfterClose.current?.()
-      cancelAfterClose.current = null
     }
   }, [])
-
-  /** 表示を閉じる状態の更新と同じ時点で呼び、Modal が閉じ終わった後に action を始める（G1）。 */
-  function afterDialogClosed(action: () => void): void {
-    cancelAfterClose.current?.()
-    cancelAfterClose.current = runAfterModalClosed(() => {
-      cancelAfterClose.current = null
-      if (mounted.current) {
-        action()
-      }
-    })
-  }
 
   /** 一覧の1ページを読む。最後に始めた読み直しの答えだけを使う。 */
   const load = useCallback(
     (target: number, options: LoadOptions = {}): void => {
       function run(current: number): void {
-        loadSeq.current += 1
-        const seq = loadSeq.current
-        const isLatest = () => mounted.current && seq === loadSeq.current
+        const generation = latest.current.begin()
+        const isLatest = () => mounted.current && latest.current.isLatest(generation)
         setPage(current)
         setLoadState('loading')
         api.listInvitations(current).then(

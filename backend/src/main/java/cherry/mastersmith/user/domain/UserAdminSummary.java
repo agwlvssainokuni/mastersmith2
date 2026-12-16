@@ -13,18 +13,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package cherry.mastersmith.user.repository;
+package cherry.mastersmith.user.domain;
 
-import cherry.mastersmith.user.domain.Language;
 import java.time.Instant;
 import java.util.Objects;
 
 /**
- * 利用者の一覧と要約の投影（Intent 260930-user-admin の U3、BR1.6・BR1.8。計画の D-1・Q-A）。
+ * 利用者の管理に渡す利用者の要約（Intent 260930-user-admin の U3、契約 C8 の UserAdminSummary、FS の D9、BR1.6・BR1.8）。パスワードの
+ * ハッシュ値は持たない。
  *
- * <p>一覧の問い合わせはこの投影で読み、パスワードのハッシュの列を読まない。{@code user.service} が利用者の要約に写す（問い合わせの中で
- * {@code user.service} の型を作ると、{@code user.repository} が {@code user.service} に依存して循環するため）。文字列にすると
- * メールアドレスと氏名を伏せる（メソッドの呼び出しの追跡が DB アクセスの層の戻り値を文字列にするため）。
+ * <p>一覧と1人の要約の問い合わせは、この型を JPQL の {@code select new} で直接作り、パスワードのハッシュの列を読まない。前は DB アクセスの
+ * 層の投影（{@code UserAdminRow}）と業務処理の層の要約の2つに分け、業務処理の層で写していた（2巡目 段2 で、同じ形の2つを1つにした。
+ * {@code user.domain} に置くと {@code user.repository} と {@code user.service} の両方から循環なしに使える）。
+ *
+ * <p>文字列にするとメールアドレスと氏名を伏せる（メソッドの呼び出しの追跡が DB アクセスの層と業務処理の層の戻り値を文字列にするため。
+ * BR7.4）。
  *
  * @param userId 利用者 ID
  * @param email メールアドレス（小文字にそろえた値）
@@ -34,7 +37,7 @@ import java.util.Objects;
  * @param suspended 利用停止中か
  * @param registeredAt 登録した日時（{@code users.created_at}）
  */
-public record UserAdminRow(
+public record UserAdminSummary(
         long userId,
         String email,
         String displayName,
@@ -44,7 +47,7 @@ public record UserAdminRow(
         Instant registeredAt) {
 
     /** 値が null でないことを確かめる。 */
-    public UserAdminRow {
+    public UserAdminSummary {
         Objects.requireNonNull(email, "email");
         Objects.requireNonNull(displayName, "displayName");
         Objects.requireNonNull(language, "language");
@@ -54,7 +57,7 @@ public record UserAdminRow(
     /** メールアドレスと氏名を伏せて文字列にする。 */
     @Override
     public String toString() {
-        return "UserAdminRow[userId=" + userId + ", email=***, displayName=***, language=" + language.value()
+        return "UserAdminSummary[userId=" + userId + ", email=***, displayName=***, language=" + language.value()
                 + ", admin=" + admin + ", suspended=" + suspended + ", registeredAt=" + registeredAt + "]";
     }
 }

@@ -688,6 +688,7 @@
 - 重複候補: C09・C10（やめる・Escape でやめるを知らせる）と C11・C12（同じ操作で戻り先にフォーカスを移す）は同じ IN で、OU が別（知らせ・フォーカス）。同じ層で `it.each` の1つにまとめる候補。`EditProfileDialog` の表の C13〜C16 にも同じ形の4列があり、make-you-chic-ui の Modal の振る舞い（閉じ方とフォーカスの戻し）を部品ごとに確かめている（機能をまたいで dsl の `DslConfirmDialog` の C02・C03 も同じ形）。部品の側のテストに任せるか、共通の確かめにまとめる候補。 → 残した（まとめない）: C09・C10 は部品の口（やめるの知らせ）を見る1つの it、C11・C12 は試しの部品（フォーカスの戻し）を見る既にある it.each で、描き方が違う。1つの it.each にするとケースの数が3から2に減る。`EditProfileDialog`・`DslConfirmDialog` とは別のファイル。
 - 重複候補: C08 の「背景を押しても閉じない」は、`EditProfileDialog` の C12 と同じ形（同じ Modal の設定）。上と同じくまとめる候補。 → 残した（まとめない）: 別の部品（別のファイル）の確かめ。
 - 重複候補: C16（英語の文言）は部品ごとの英語の辞書の引き当てだけを確かめる列。`registration` の表の C08 と `UserAdminPage` の英語の確かめに含まれるため、まとめる候補。 → 残した（まとめない）: ファイルに英語だけの確かめが1件しか無く、同じファイルにまとめる相手が無い。
+- 部品の骨組み（2巡目 段2）: `ConfirmActionDialog` の Modal・ボタンの並び・送信中の扱い（alertdialog・はじめのフォーカスは「やめる」・背景のクリックで閉じない・送信中は閉じず押せない）を、共通の部品 `src/shared/modal/ConfirmDialog` にまとめた。文言・class の名前・data-testid・本文は今のまま渡すため、このテストは変えていない（列・名前・表明は同じ）。骨組みそのものは `docs/pcl/frontend/shared.md` の表 42（`ConfirmDialog`）が確かめる。
 
 ### 氏名と言語の入力（`EditProfileDialog`）
 

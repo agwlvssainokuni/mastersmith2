@@ -18,7 +18,8 @@
 // 5 秒の時計を始め、応答・失敗・画面を離れたときに止める。5 秒で slow を真にする（画面が「時間がかかっています」を出す）。
 // 送信の最中は参照で持ち、その間の run の呼び出しは何もしないで undefined を返す。要求に独自の時間切れを置かない。
 // groupadmin・roleadmin・roletransfer が使う（3つの機能に複製していたものを、Intent 261015-deps-ui-carryover の FR6.1 で
-// src/shared/ へまとめた。機能どうしの import の禁止は変えない）。
+// src/shared/ へまとめた。機能どうしの import の禁止は変えない）。useradmin も 2巡目 段2 で、自前の 5 秒の時計をこれに替えた
+// （送信の最中の印は useradmin の参照のまま持ち、2回目の押下はその参照で捨てる）。
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /** 「時間がかかっています」を出すまでの時間（ミリ秒） */

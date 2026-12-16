@@ -18,8 +18,8 @@
 // performance-design.md の 2節・3節、security-design.md の 2.2・6.1）。
 // - 画面の状態はこの画面の中だけで持ち、アプリ全体の置き場・ブラウザの保存・URL・履歴・コンソールに出さない（D2・D20）。
 // - 一覧を読むのは、開いたとき・ページ送り・検索・検索を消す・操作と保存の応答の後・「もう一度読み込む」のときだけ。
-//   決まった間隔の読み直しはしない（D3）。読み直しごとに番号を増やし、最後に始めた読み直しの答え（失敗を含む）だけを使う。
-//   古い答えは useAdminForbidden にも渡さない（計画 8節の D-6）。画面を離れた後の答えは捨てる。
+//   決まった間隔の読み直しはしない（D3）。読み直しごとに世代（shared/latest-load）を進め、最後に始めた読み直しの答え
+//   （失敗を含む）だけを使う。古い答えは useAdminForbidden にも渡さない（計画 8節の D-6）。画面を離れた後の答えは捨てる。
 // - 今のページと今の検索の文字は、応答 200 を受けたときだけ読んだ値に置き換える（送る前と 400 では書き換えない。R-04）。
 // - 読み直しで今のページが空になり全件数が 1 以上なら、correctedPage の最後のページを読む。これは1回の読み込みにつき
 //   1回まで（D10、R-06）。
@@ -34,6 +34,8 @@ import type { ApplyOwnProfileInput } from '../../app/display-settings/useApplyOw
 import { readFieldErrors } from '../../shared/api-client/fieldErrors'
 import { trimDisplayName } from '../../shared/validation/codePoints'
 import { checkSearchInput } from '../../shared/validation/searchText'
+import { createLatestLoad } from '../../shared/latest-load/latestLoad'
+import { useSlowNotice } from '../../shared/slow-notice/useSlowNotice'
 import {
   correctedPage,
   pageRange,
@@ -47,7 +49,7 @@ import {
   type UserAdminApi,
   type UserAdminOperation,
 } from './api/userAdminApi'
-import { responseStatus } from '../../shared/api-client/apiError'
+import { isUnauthorized, responseStatus } from '../../shared/api-client/apiError'
 import { failureMessageKey, knownCode } from './failureMessage'
 import type { FocusTarget } from './focusTarget'
 import {
@@ -126,12 +128,6 @@ interface LoadOptions {
   retry?: boolean
 }
 
-/** 未認証の状態コード（ApiClient とログインの状態に任せる） */
-const UNAUTHORIZED = 401
-
-/** 「時間がかかっています」を出すまでの時間（ミリ秒、D14） */
-export const SLOW_NOTICE_MS = 5000
-
 /** 確かめの操作と API の操作の名前 */
 const OPERATIONS: Readonly<Record<ConfirmActionKind, UserAdminOperation>> = {
   grantAdmin: 'grantAdmin',
@@ -184,6 +180,7 @@ export function viewOf(
 /** 画面の状態と操作 */
 export function useUserAdmin({ api, t, reportForbidden, applyOwnProfile }: UseUserAdminOptions) {
   const toast = useToast()
+  const slowNotice = useSlowNotice()
   const [page, setPage] = useState(1)
   const [searchText, setSearchText] = useState('')
   const [searchInput, setSearchInput] = useState('')
@@ -195,15 +192,13 @@ export function useUserAdmin({ api, t, reportForbidden, applyOwnProfile }: UseUs
   const [edit, setEdit] = useState<EditState | null>(null)
   const [rolesUser, setRolesUser] = useState<AdminUser | null>(null)
   const [busyUserId, setBusyUserId] = useState<number | null>(null)
-  const [slow, setSlow] = useState(false)
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null)
   const [liveMessage, setLiveMessage] = useState('')
 
   const mounted = useRef(true)
-  const loadSeq = useRef(0)
+  const latest = useRef(createLatestLoad())
   const loadingRef = useRef(false)
   const submittingRef = useRef(false)
-  const slowTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const current = useRef<LoadTarget>({ page: 1, searchText: '' })
   const listRef = useRef<AdminUserPage | null>(null)
   const text = useRef(t)
@@ -217,20 +212,12 @@ export function useUserAdmin({ api, t, reportForbidden, applyOwnProfile }: UseUs
     applyOwn.current = applyOwnProfile
   }, [t, reportForbidden, applyOwnProfile])
 
-  const stopSlowTimer = useCallback((): void => {
-    if (slowTimer.current !== null) {
-      clearTimeout(slowTimer.current)
-      slowTimer.current = null
-    }
-  }, [])
-
   useEffect(() => {
     mounted.current = true
     return () => {
       mounted.current = false
-      stopSlowTimer()
     }
-  }, [stopSlowTimer])
+  }, [])
 
   /** 401 の後に開いている表示を閉じる（D12）。 */
   const closeDialogsOnUnauthorized = useCallback((): void => {
@@ -244,7 +231,7 @@ export function useUserAdmin({ api, t, reportForbidden, applyOwnProfile }: UseUs
    */
   const handledCommonly = useCallback(
     (error: unknown, apiPath: string): boolean => {
-      if (responseStatus(error) === UNAUTHORIZED) {
+      if (isUnauthorized(error)) {
         closeDialogsOnUnauthorized()
         return true
       }
@@ -282,9 +269,8 @@ export function useUserAdmin({ api, t, reportForbidden, applyOwnProfile }: UseUs
   /** 一覧を読む（最後に始めた読み直しの答えだけを使う）。 */
   const load = useCallback(
     async (target: LoadTarget, options: LoadOptions = {}): Promise<void> => {
-      loadSeq.current += 1
-      const seq = loadSeq.current
-      const isLatest = () => mounted.current && seq === loadSeq.current
+      const generation = latest.current.begin()
+      const isLatest = () => mounted.current && latest.current.isLatest(generation)
       loadingRef.current = true
       setLoadState(listRef.current === null ? 'loading' : 'reloading')
       try {
@@ -329,7 +315,7 @@ export function useUserAdmin({ api, t, reportForbidden, applyOwnProfile }: UseUs
         }
         handleListFailure(error, options)
       } finally {
-        if (seq === loadSeq.current) {
+        if (latest.current.isLatest(generation)) {
           loadingRef.current = false
         }
       }
@@ -418,25 +404,21 @@ export function useUserAdmin({ api, t, reportForbidden, applyOwnProfile }: UseUs
     setConfirm({ action, user, submitting: false })
   }
 
-  function beginSubmit(userId: number): void {
+  /**
+   * 送信を1つ始める。送信の最中の印（submittingRef）と処理中の行を立て、送信と 5 秒の時計は useSlowNotice の run に任せる
+   * （答え・失敗で時計を止めて slow を偽に戻す。D14）。呼ぶのは submittingRef が偽のときだけで、useSlowNotice の送信の
+   * 最中（submittingRef を戻す endSubmit より前に終わる）と重ならないため、run は必ず送信の約束を返す。
+   */
+  function beginSubmit<T>(userId: number, task: () => Promise<T>): Promise<T> | undefined {
     submittingRef.current = true
     setBusyUserId(userId)
-    setSlow(false)
-    stopSlowTimer()
-    slowTimer.current = setTimeout(() => {
-      slowTimer.current = null
-      if (mounted.current) {
-        setSlow(true)
-      }
-    }, SLOW_NOTICE_MS)
+    return slowNotice.run(task)
   }
 
   function endSubmit(): void {
     submittingRef.current = false
-    stopSlowTimer()
     if (mounted.current) {
       setBusyUserId(null)
-      setSlow(false)
     }
   }
 
@@ -446,11 +428,11 @@ export function useUserAdmin({ api, t, reportForbidden, applyOwnProfile }: UseUs
     }
     const { action, user } = confirm
     const path = userAdminOperationPath(user.userId, OPERATIONS[action])
-    beginSubmit(user.userId)
+    const sent = beginSubmit(user.userId, () => callOperation(api, action, user.userId))
     setConfirm({ ...confirm, submitting: true })
     setFailure(null)
     try {
-      await callOperation(api, action, user.userId)
+      await sent
       if (!mounted.current) {
         return
       }
@@ -534,10 +516,10 @@ export function useUserAdmin({ api, t, reportForbidden, applyOwnProfile }: UseUs
       language: edit.language,
     }
     const path = userAdminOperationPath(user.userId, 'profile')
-    beginSubmit(user.userId)
+    const request = beginSubmit(user.userId, () => api.updateProfile(user.userId, sent))
     setEdit({ ...edit, fieldErrors: {}, status: 'submitting', dialogMessage: null })
     try {
-      await api.updateProfile(user.userId, sent)
+      await request
       if (!mounted.current) {
         return
       }
@@ -623,7 +605,7 @@ export function useUserAdmin({ api, t, reportForbidden, applyOwnProfile }: UseUs
     edit,
     rolesUser,
     busyUserId,
-    slow,
+    slow: slowNotice.slow,
     focusTarget,
     loading: loadState === 'loading' || loadState === 'reloading',
     goToPage,

@@ -13,15 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package cherry.mastersmith.user.domain;
+package cherry.mastersmith.common.request.domain;
 
 import java.util.Objects;
 
 /**
- * 要求の送り手の情報（パスワードの変更の出来事に載せる。{@code nfr-design/security-design.md} 2節）。
+ * 要求の送り手の情報（監査の出来事に載せる。{@code nfr-design/security-design.md} 2節）。パスワードの変更・利用者の管理・招待と登録の
+ * 完了・グループ・ロールの出来事が使う。
  *
  * <p>取り方は既存の認証の送り手の情報と同じ（接続元IP、User-Agent を 512 文字で切る、トレースID）。{@code user} は {@code auth} に
- * 依存しないため、同じ形の値を {@code user} の中に持つ。
+ * 依存しないため、同じ形の値を {@code user} の中に持っていた。2巡目 段2 で、要求の文脈の読み取りを {@code common} の1つにまとめた
+ * ときに、ここ（{@code common} は {@code user} に依存できない）へ移した。domain・service・web のどの層からも使えるよう、web の外に置く。
  *
  * @param sourceIp 接続元IP
  * @param userAgent User-Agent（512 文字で切る。無ければ null）

@@ -15,11 +15,12 @@
  */
 
 /*
- * S6 グループの詳細とメンバーの候補の Modal の配置（Intent 261004-role-menu の U6 の D17・D21・D31）。表は外枠の中で
- * 横に動き、長い氏名・メールアドレスは折り返す。make-you-chic-ui のトークン（CSS の変数）だけを使う。
+ * S6 グループの詳細の配置（Intent 261004-role-menu の U6 の D17・D21・D31）。表は外枠の中で横に動き、長い氏名・
+ * メールアドレスは折り返す。make-you-chic-ui のトークン（CSS の変数）だけを使う。メンバーの候補の Modal の検索・候補の並びは
+ * 共通の部品の CSS（src/shared/named-admin/NamedAdmin.css）が持ち、候補の行の名前の欄（.groupadmin-target）と補足の文字
+ * （.groupadmin-sub）はここが当てる。
  */
 .groupadmin-section,
-.groupadmin-candidate-search,
 .groupadmin-target {
   display: flex;
   flex-direction: column;
@@ -60,23 +61,11 @@
   color: var(--color-text-muted);
 }
 
-.groupadmin-roles,
-.groupadmin-candidates {
+.groupadmin-roles {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   padding: 0;
   margin: 0;
   list-style: none;
-}
-
-.groupadmin-candidate {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  align-items: center;
-  justify-content: space-between;
-  padding-block: var(--space-1);
-  border-bottom: 1px solid var(--color-border);
-  min-width: 0;
 }

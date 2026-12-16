@@ -18,6 +18,7 @@ package cherry.mastersmith.role.web;
 import cherry.mastersmith.common.error.domain.BusinessException;
 import cherry.mastersmith.common.i18n.domain.AcceptLanguageResolver;
 import cherry.mastersmith.common.i18n.domain.DisplayLanguage;
+import cherry.mastersmith.common.request.web.RequestContextResolver;
 import cherry.mastersmith.common.security.ApiAccess;
 import cherry.mastersmith.common.security.ApiAccessLevel;
 import cherry.mastersmith.role.domain.RoleProblemTypes;
@@ -71,7 +72,7 @@ public class RolePermissionController {
 
     private final RoleAdminService service;
 
-    private final RoleRequestContextResolver context;
+    private final RequestContextResolver context;
 
     /**
      * 作る。
@@ -79,7 +80,7 @@ public class RolePermissionController {
      * @param service ロールの管理の業務処理
      * @param context 要求の文脈の読み取り
      */
-    public RolePermissionController(RoleAdminService service, RoleRequestContextResolver context) {
+    public RolePermissionController(RoleAdminService service, RequestContextResolver context) {
         this.service = service;
         this.context = context;
     }

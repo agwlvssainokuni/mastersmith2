@@ -20,10 +20,11 @@
 // 全体）ため付け直さず、本文の先頭に対象と効き目の文を置く（機能設計 10節の (k)）。
 // 送信中は Escape・[×]・「やめる」で閉じず、両方のボタンを押せない（実行は Button の loading で「処理中」、フォーカスを保つ）。
 // 送信から 5 秒を過ぎたら「時間がかかっています」を出す。「印を外す」「止める」は危険の見た目。
-import { Button, Modal } from 'make-you-chic-ui'
-import { useRef, type RefObject } from 'react'
+// Modal・ボタンの並び・送信中の扱いの骨組みは共通の部品（src/shared/modal/ConfirmDialog。2巡目 段2）が持つ。
+import type { RefObject } from 'react'
 import type { ConfirmState } from './useUserAdmin'
 import { useFeatureText } from '../../shared/i18n/useFeatureText'
+import { ConfirmDialog } from '../../shared/modal/ConfirmDialog'
 import './EditProfileDialog.css'
 
 export interface ConfirmActionDialogProps {
@@ -52,7 +53,6 @@ export function ConfirmActionDialog({
   finalFocusRef,
 }: ConfirmActionDialogProps) {
   const t = useFeatureText()
-  const cancelRef = useRef<HTMLButtonElement>(null)
 
   if (state === null) {
     return null
@@ -60,57 +60,38 @@ export function ConfirmActionDialog({
   const { action, user, submitting } = state
   const values = { name: user.displayName, email: user.email }
 
-  function handleClose(): void {
-    if (!submitting) {
-      onCancel()
-    }
-  }
-
   return (
-    <Modal
-      open
-      role="alertdialog"
+    <ConfirmDialog
       title={t(`useradmin.confirm.${action}.title`)}
-      onClose={handleClose}
-      initialFocusRef={cancelRef}
-      finalFocusRef={finalFocusRef}
       closeLabel={t('useradmin.action.close')}
-      closeOnBackdropClick={false}
+      busy={submitting}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+      finalFocusRef={finalFocusRef}
+      className="useradmin-dialog"
+      testId="useradmin-confirm-dialog"
+      actionsClassName="useradmin-dialog-actions"
+      cancelLabel={t('useradmin.action.cancel')}
+      cancelTestId="useradmin-confirm-cancel"
+      confirmLabel={t(
+        submitting ? 'useradmin.action.processing' : `useradmin.confirm.${action}.submit`,
+      )}
+      confirmTestId="useradmin-confirm-submit"
+      confirmVariant={DANGER_ACTIONS.has(action) ? 'danger' : 'primary'}
     >
-      <div className="useradmin-dialog" data-testid="useradmin-confirm-dialog">
-        <div className="useradmin-dialog-lead">
-          <p className="useradmin-dialog-text" data-testid="useradmin-confirm-target">
-            {t('useradmin.dialog.target', values)}
-          </p>
-          <p className="useradmin-dialog-text" data-testid="useradmin-confirm-effect">
-            {t(`useradmin.confirm.${action}.body`, values)}
-          </p>
-        </div>
-        {submitting && slow && (
-          <p role="status" className="useradmin-dialog-slow" data-testid="useradmin-confirm-slow">
-            {t('useradmin.dialog.slow')}
-          </p>
-        )}
-        <div className="useradmin-dialog-actions">
-          <Button
-            ref={cancelRef}
-            variant="secondary"
-            disabled={submitting}
-            onClick={handleClose}
-            data-testid="useradmin-confirm-cancel"
-          >
-            {t('useradmin.action.cancel')}
-          </Button>
-          <Button
-            variant={DANGER_ACTIONS.has(action) ? 'danger' : 'primary'}
-            loading={submitting}
-            onClick={onConfirm}
-            data-testid="useradmin-confirm-submit"
-          >
-            {t(submitting ? 'useradmin.action.processing' : `useradmin.confirm.${action}.submit`)}
-          </Button>
-        </div>
+      <div className="useradmin-dialog-lead">
+        <p className="useradmin-dialog-text" data-testid="useradmin-confirm-target">
+          {t('useradmin.dialog.target', values)}
+        </p>
+        <p className="useradmin-dialog-text" data-testid="useradmin-confirm-effect">
+          {t(`useradmin.confirm.${action}.body`, values)}
+        </p>
       </div>
-    </Modal>
+      {submitting && slow && (
+        <p role="status" className="useradmin-dialog-slow" data-testid="useradmin-confirm-slow">
+          {t('useradmin.dialog.slow')}
+        </p>
+      )}
+    </ConfirmDialog>
   )
 }

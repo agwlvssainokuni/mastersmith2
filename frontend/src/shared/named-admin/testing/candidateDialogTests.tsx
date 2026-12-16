@@ -16,10 +16,10 @@
 //
 // 利用者の候補の Modal の共通のテスト（テストからだけ使う。画面からは読み込まない。Intent 261004-role-menu の U6 の D17、
 // AC2.1.8・AC2.2.15、計画 13節 Q3: A）。groupadmin（メンバーを足す）と roleadmin（利用者・グループを割り当てる）は、
-// 機能どうしの import の禁止のため候補の Modal（CandidateDialog）を別々に持つが、利用者の検索の形は同じに作っている。
-// その同じ形（Enter でだけ検索し件数を伝える、254 コードポイントを超えると送らない、閉じる、axe）のテストを1つにし、各機能の
-// CandidateDialog のテストが自分の描き方を渡して、自分の describe の中で呼ぶ。機能に固有の振る舞い（済みの印の文字、
-// 足した後の扱い、グループのページ送り）は機能の側に残す。
+// 候補の Modal を共通の部品（NamedAdminCandidateDialog。2巡目 段2 で、機能ごとに持っていた CandidateDialog をまとめた）に
+// 接頭辞を渡して描く。利用者の検索の形（Enter でだけ検索し件数を伝える、254 コードポイントを超えると送らない、閉じる、axe）の
+// テストを1つにし、各機能の CandidateDialog のテストが自分の描き方（機能の文言）を渡して、自分の describe の中で呼ぶ。
+// 機能ごとに確かめてきた振る舞い（済みの印の文字、足した後の扱い、グループのページ送り）は機能の側に残す。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, type Mock } from 'vitest'

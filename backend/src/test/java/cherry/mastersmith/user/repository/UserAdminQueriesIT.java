@@ -26,6 +26,7 @@ import cherry.mastersmith.user.domain.ProfileUpdate;
 import cherry.mastersmith.user.domain.SearchText;
 import cherry.mastersmith.user.domain.Theme;
 import cherry.mastersmith.user.domain.User;
+import cherry.mastersmith.user.domain.UserAdminSummary;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
@@ -82,7 +83,7 @@ class UserAdminQueriesIT {
 
     private List<Long> searchIds(String q) {
         return repository.findAdminRowsBySearch(new SearchText(q).likePattern(), PageRequest.of(0, 1000)).stream()
-                .map(UserAdminRow::userId)
+                .map(UserAdminSummary::userId)
                 .toList();
     }
 
@@ -95,7 +96,7 @@ class UserAdminQueriesIT {
 
         SqlStatementCounter.start();
         long count = repository.countBySearch(new SearchText(mark).likePattern());
-        List<UserAdminRow> rows =
+        List<UserAdminSummary> rows =
                 repository.findAdminRowsBySearch(new SearchText(mark).likePattern(), PageRequest.of(0, 20));
         SqlStatementCounter.stop();
 
@@ -122,7 +123,7 @@ class UserAdminQueriesIT {
 
         Set<Long> mine = Set.copyOf(expected);
         List<Long> all = repository.findAdminRows(PageRequest.of(0, 10_000)).stream()
-                .map(UserAdminRow::userId)
+                .map(UserAdminSummary::userId)
                 .filter(mine::contains)
                 .toList();
 
@@ -139,14 +140,14 @@ class UserAdminQueriesIT {
         }
         SearchText q = new SearchText(mark);
 
-        List<UserAdminRow> first = repository.findAdminRowsBySearch(q.likePattern(), PageRequest.of(0, 20));
-        List<UserAdminRow> second = repository.findAdminRowsBySearch(q.likePattern(), PageRequest.of(1, 20));
-        List<UserAdminRow> beyond = repository.findAdminRowsBySearch(q.likePattern(), PageRequest.of(2, 20));
+        List<UserAdminSummary> first = repository.findAdminRowsBySearch(q.likePattern(), PageRequest.of(0, 20));
+        List<UserAdminSummary> second = repository.findAdminRowsBySearch(q.likePattern(), PageRequest.of(1, 20));
+        List<UserAdminSummary> beyond = repository.findAdminRowsBySearch(q.likePattern(), PageRequest.of(2, 20));
 
         assertThat(repository.countBySearch(q.likePattern())).isEqualTo(21);
         assertThat(first).hasSize(20);
         assertThat(first.getFirst().displayName()).isEqualTo("page 0");
-        assertThat(second).extracting(UserAdminRow::displayName).containsExactly("page 20");
+        assertThat(second).extracting(UserAdminSummary::displayName).containsExactly("page 20");
         assertThat(beyond).isEmpty();
         assertThat(repository.findAdminRows(PageRequest.of(0, 20))).hasSizeLessThanOrEqualTo(20);
         assertThat(repository.count()).isGreaterThanOrEqualTo(21);
@@ -286,7 +287,7 @@ class UserAdminQueriesIT {
     void findAdminRow() {
         User user = saveFlagged(true);
         SqlStatementCounter.start();
-        Optional<UserAdminRow> row = repository.findAdminRow(user.getUserId());
+        Optional<UserAdminSummary> row = repository.findAdminRow(user.getUserId());
         SqlStatementCounter.stop();
 
         assertThat(row).get().satisfies(found -> {
@@ -314,7 +315,7 @@ class UserAdminQueriesIT {
             int count = repository.updateAdminFlag(user.getUserId(), true);
             assertThat(repository.findAdminRow(user.getUserId()))
                     .get()
-                    .extracting(UserAdminRow::admin)
+                    .extracting(UserAdminSummary::admin)
                     .isEqualTo(true);
             return count;
         });
@@ -333,7 +334,7 @@ class UserAdminQueriesIT {
         tx.executeWithoutResult(status -> repository.updateAdminFlag(user.getUserId(), false));
         assertThat(repository.findAdminRow(user.getUserId()))
                 .get()
-                .extracting(UserAdminRow::admin)
+                .extracting(UserAdminSummary::admin)
                 .isEqualTo(false);
     }
 }

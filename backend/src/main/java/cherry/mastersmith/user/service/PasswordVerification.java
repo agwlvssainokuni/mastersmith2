@@ -15,8 +15,6 @@
  */
 package cherry.mastersmith.user.service;
 
-import java.util.Optional;
-
 /**
  * 照合の結果（ハッシュを含まない。ADR-001）。
  *
@@ -25,15 +23,6 @@ import java.util.Optional;
  * @param matched パスワードが一致したか（利用者がいない・72 バイトを超えるときは false）
  */
 public record PasswordVerification(String email, UserSummary user, boolean matched) {
-
-    /**
-     * 利用者の要約を返す。
-     *
-     * @return 利用者の要約（いなければ空）
-     */
-    public Optional<UserSummary> userSummary() {
-        return Optional.ofNullable(user);
-    }
 
     /**
      * メールアドレスを伏せて文字列にする（メソッドの呼び出しの追跡が業務処理の戻り値を文字列にするため）。利用者の要約は、その伏せた

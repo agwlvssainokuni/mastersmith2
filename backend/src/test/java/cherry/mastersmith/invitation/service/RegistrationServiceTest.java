@@ -23,6 +23,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.invitation.domain.Invitation;
 import cherry.mastersmith.invitation.domain.InvitationEmail;
 import cherry.mastersmith.invitation.domain.InvitationToken;
@@ -35,7 +36,6 @@ import cherry.mastersmith.user.domain.FieldErrorReason;
 import cherry.mastersmith.user.domain.FontSize;
 import cherry.mastersmith.user.domain.Language;
 import cherry.mastersmith.user.domain.RedactedText;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.domain.Theme;
 import cherry.mastersmith.user.service.CreateUserResult;
 import cherry.mastersmith.user.service.NewUser;

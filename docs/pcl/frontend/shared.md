@@ -45,6 +45,8 @@
 | `null-value/NullValue.test.tsx` | [UI] |
 | `scroll-region/ScrollRegion.test.tsx` | [UI] |
 | `modal/afterModalClosed.test.ts` | [UI] |
+| `modal/useAfterModalClosed.test.tsx` | [UI] |
+| `modal/ConfirmDialog.test.tsx` | [UI] |
 | `unsaved-guard/LeaveConfirmDialog.test.tsx` | [UI] |
 | `unsaved-guard/useUnsavedGuard.test.tsx` | [UI] |
 | `tree/SharedTreeView.test.tsx` | [UI] |
@@ -60,7 +62,7 @@
 5. パスワードの確かめ（`validateNewPassword`・`validatePasswordConfirmation`）（13 列）
 6. 検索の文字の確かめ（`checkSearchInput`）（11 列）
 7. 失敗の応答の変換（`toApiError`・`readErrorCode`・`readProblem`・`networkError`）（10 列）
-8. 失敗の状態と code の読み取り（`responseStatus`・`codeMatcher`）（9 列）
+8. 失敗の状態と code の読み取り（`responseStatus`・`isUnauthorized`・`codeMatcher`）（12 列）
 9. 応答の本文の確かめと写し（`json`）（14 列）
 10. 項目ごとの誤りの読み取り（`readFieldErrors`）（9 列）
 11. API の呼び出し（`apiFetch`・`apiRequest`）（トークンと更新）（14 列）
@@ -93,11 +95,14 @@
 38. 未保存の変更の確かめの Modal（`LeaveConfirmDialog`）（6 列）
 39. 未保存の変更の確かめの口（`useUnsavedGuard`・`shouldBlockNavigation`）（17 列）
 40. 共有の木（`SharedTreeView`）（12 列）
+41. Modal が閉じ終わった後の処理を画面の寿命に結ぶフック（`useAfterModalClosed`）（3 列）
+42. 確かめの Modal の骨組み（`ConfirmDialog`）（5 列）
 
 ## 重複候補の要約
 
-- 全体で 40 枚の表・488 列（重複を消す前は 497 列）。段3で、同じ層で包まれる列を 9 列消した（下の1〜5のすべてと、`apiError` の C01、`validatePasswordConfirmation` の後ろの空白、`formatInstant` の純粋さ、`createLatestLoad` の C01）。同じ IN と OU の組（または一方が他方を包む組）として挙げた列の組は 28 組。これとは別に、例の列が同じファイルの性質ベースのテストに包まれる組が多くの表にある（性質ベースは決まりで必要なため消さず、例の列は「まとめる候補」として各表に書いた）。
+- 全体で 42 枚の表・499 列（2巡目 段2 の前は 40 枚の表・488 列。重複を消す前は 497 列）。段3で、同じ層で包まれる列を 9 列消した（下の1〜5のすべてと、`apiError` の C01、`validatePasswordConfirmation` の後ろの空白、`formatInstant` の純粋さ、`createLatestLoad` の C01）。同じ IN と OU の組（または一方が他方を包む組）として挙げた列の組は 28 組。これとは別に、例の列が同じファイルの性質ベースのテストに包まれる組が多くの表にある（性質ベースは決まりで必要なため消さず、例の列は「まとめる候補」として各表に書いた）。
 - 段4（重複をまとめる）の結果: 消した列・まとめた列は無い（テストの件数は 478 のまま）。補助の写しを1つにした（確かめは変えない）: `apiError`・`apiError.problem` の `response` と `apiClient` の `jsonResponse`（どれも problem+json の応答を作る）、`apiClient.download` の中の同じ形の応答を、`src/shared/testing/apiResponses.ts` の `problemJsonResponse` にした。まとめる候補は各表の変換メモに「残した（まとめない）」と理由を書いた（26 か所。多くは性質ベースの例の列と、包みと土台の別の関数の重なり）。`docs/pcl/frontend/tables.md` の `useRowWrite` の2列を、この共通の部品の `useSlowNotice` の表に含まれるとして消した。
+- 2巡目 段2（本体のコードの整理）で、機能ごとの写しをまとめた共通の部品のテストを足した（列を11足した。消した列は無い）: `isUnauthorized`（3 列。表 8）、`useAfterModalClosed`（3 列。表 41）、`ConfirmDialog`（5 列。表 42）。それぞれを使う機能の画面のテストは変えていない。
 - 目立つもの（同じ層で、消す候補にしてよいもの）:
   1. `apiError#omits the code when the body is not Problem Details` の JSON でない本文と `apiError problem details#has no problem when the body cannot be read as JSON`（同じ入力・同じ失敗の値。後者が包む）。→ 前者の JSON でない本文の確かめを消した。
   2. `reading the body#throws a network error when the body is not JSON`（`readJson`）と `reading the body#reads and converts the body, or throws a network error on a wrong shape` の JSON でない本文（`readBody` は `readJson` を使う）。→ 後者の JSON でない本文の確かめを消した。
@@ -409,35 +414,42 @@
 - 消した: C01 `apiError#reads the code of a Problem Details body`（残す側は C07）。どちらも code を持つ本文で同じ分岐を通り、C07 は `{kind, status, code}` を列挙の形と JSON の両方で確かめる。
 - 重複候補: C03（code の無い title だけの本文）と C12 の title だけは、同じ本文を `toApiError` と `readProblem` で読む。関数が別のため重複ではない。
 
-### 失敗の状態と code の読み取り（`responseStatus`・`codeMatcher`）
+### 失敗の状態と code の読み取り（`responseStatus`・`isUnauthorized`・`codeMatcher`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[関数]** |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ `responseStatus` | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
-| IN | IN-1.2 | └ 2つの code を並べた `codeMatcher` |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[値]** |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 応答の失敗（数の状態、並べた code） | ◯ |  |  |  | ◯ |  |  |  |  |
-| IN | IN-2.2 | └ 通信の失敗 |  | ◯ |  |  |  |  |  |  | ◯ |
-| IN | IN-2.3 | └ 失敗の値でない（undefined・null・文字） |  |  | ◯ |  |  |  |  |  | ◯ |
-| IN | IN-2.4 | └ 状態が文字の応答の失敗 |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-2.5 | └ 並べていない code |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.6 | └ code の無い応答の失敗 |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.7 | └ 並べた code を持つ通信の失敗 |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 状態の数 | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 並べた code |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.3 | └ undefined |  | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[関数]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ `responseStatus` | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 2つの code を並べた `codeMatcher` |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| IN | IN-1.3 | └ `isUnauthorized` |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[値]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 応答の失敗（数の状態、並べた code） | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 通信の失敗 |  | ◯ |  |  |  |  |  |  | ◯ |  |  | ◯ |
+| IN | IN-2.3 | └ 失敗の値でない（undefined・null・文字） |  |  | ◯ |  |  |  |  |  | ◯ |  |  | ◯ |
+| IN | IN-2.4 | └ 状態が文字の応答の失敗 |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 並べていない code |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-2.6 | └ code の無い応答の失敗 |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-2.7 | └ 並べた code を持つ通信の失敗 |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-2.8 | └ 状態 401 の応答の失敗（code の有無） |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.9 | └ 状態 403 の応答の失敗 |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 状態の数 | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 並べた code |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ undefined |  | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-1.4 | └ true |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-1.5 | └ false |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `responseStatus#returns the status of an error response` [UI]
 - C02〜C04: `responseStatus#returns undefined for a network error or a value that is not an error response`（通信の失敗・失敗でない値・状態が文字） [UI]
 - C05: `codeMatcher#returns a listed code` [UI]
 - C06〜C09: `codeMatcher#returns undefined for unknown, missing or non-response codes`（並べていない・code なし・通信の失敗に code・通信の失敗と null と undefined） [UI]
+- C10〜C12: `isUnauthorized#is true only for an error response with the status 401`（401・403・通信の失敗と undefined） [UI] — 同じメソッドの同値の組ごとに列を分けた（401 は code の有無を1列にした）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。
+- 足した（2巡目 段2）: C10〜C12。groupadmin・roleadmin・useradmin・invitation と共通の一覧（named-admin）のフックが写していた `responseStatus(error) === 401` を `isUnauthorized` にまとめたため、その関数のテストを足した。各フックの 401 の扱いは、それぞれの画面のテスト（403 の表・401 で表示を閉じる確かめ）が確かめる（テストは変えていない）。
 
 ### 応答の本文の確かめと写し（`json`）
 
@@ -1725,3 +1737,74 @@
 - 重複候補: C02 と C09 は同じ OU-2.2（選びを知らせ、選んだ節だけに `aria-current`）を、ポインターとキーボードで確かめる。操作の手段が違うため重複ではない。
 - 重複候補（他のファイル）: `docs/pcl/frontend/mypermissions.md` の画面の表の C03（テーブルの節に開閉を出さない）は、この表の C01 の OU-1.2（子の無い節に開閉のボタンを出さない）を、子の有無を画面の側で直す形で確かめる。部品の側の確かめは同じ性質で、画面の側は不具合の再現のため「まとめる候補」。 → 残した（まとめない）: 別のファイル（mypermissions）の不具合の再現のテストとの重なりで、回帰のテストはまとめない。
 
+## 2巡目 段2 で足した共通の部品（`modal`）
+
+### Modal が閉じ終わった後の処理を画面の寿命に結ぶフック（`useAfterModalClosed`）
+
+#### 1. マトリクス型PCL
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[背景の inert]** |  |  |  |
+| IN | IN-1.1 | └ どの背景の要素も inert でない | ◯ |  |  |
+| IN | IN-1.2 | └ 背景の要素が inert で、後で外す |  | ◯ | ◯ |
+| IN | IN-2 | **[頼み方・画面]** |  |  |  |
+| IN | IN-2.1 | └ 1回頼み、描き直す | ◯ |  |  |
+| IN | IN-2.2 | └ 外す前に2回続けて頼む |  | ◯ |  |
+| IN | IN-2.3 | └ 頼んだ後、外す前に画面を離れる |  |  | ◯ |
+| OU | OU-1 | **[呼び出し]** |  |  |  |
+| OU | OU-1.1 | └ すぐに1回呼ぶ | ◯ |  |  |
+| OU | OU-1.2 | └ 描き直しても同じ関数を返す | ◯ |  |  |
+| OU | OU-1.3 | └ 後に頼んだ処理だけを、外れた後に1回呼ぶ（前の処理は呼ばない） |  | ◯ |  |
+| OU | OU-1.4 | └ 呼ばない |  |  | ◯ |
+
+#### 2. 列とテストの対応表
+- C01: `useAfterModalClosed#runs the action at once when no background element is inert, and returns the same function` [UI]
+- C02: `useAfterModalClosed#waits for the background, and a second request cancels the first one` [UI]
+- C03: `useAfterModalClosed#does not run the action after the component is unmounted` [UI]
+
+#### 3. 変換メモ・抜け漏れ/要確認事項
+- 足した（2巡目 段2）: groupadmin の `useGroupDetail`・roleadmin の `useRoleAssignments`・invitation の `useInvitationAdmin`・共通の一覧の `useNamedAdminList` が写していた「待ちの参照・前の待ちをやめる・画面を離れたらやめる」をこのフックにまとめたため、テストを足した。待ちそのものの決まり（すべての inert が外れるまで待つ・フォーカスの戻しの後に呼ぶ）は、表 37（`runAfterModalClosed`）が確かめる。
+- 重複候補: C01・C03 は、表 37 の C01（すぐに呼ぶ）・C04（取り消すと呼ばない）と同じ OU を、フックの層（画面の寿命との結び）で確かめる。層が違う（関数とフック）ため残す。
+- 画面の側の「閉じ終わった後に読み直してフォーカスを移す」は、各機能の画面のテストが確かめる（テストは変えていない）。
+
+### 確かめの Modal の骨組み（`ConfirmDialog`）
+
+#### 1. マトリクス型PCL
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[状態]** |  |  |  |  |  |
+| IN | IN-1.1 | └ 送信中でない | ◯ | ◯ |  | ◯ | ◯ |
+| IN | IN-1.2 | └ 送信中 |  |  | ◯ |  |  |
+| IN | IN-1.3 | └ 閉じた後のフォーカスの戻し先を渡す |  |  |  | ◯ |  |
+| IN | IN-2 | **[操作]** |  |  |  |  |  |
+| IN | IN-2.1 | └ 開くだけ | ◯ |  |  |  | ◯ |
+| IN | IN-2.2 | └ 「やめる」・Escape・実行のボタンを順に押す |  | ◯ |  |  |  |
+| IN | IN-2.3 | └ Escape・[×]・実行のボタンを押す |  |  | ◯ |  |  |
+| IN | IN-2.4 | └ 開くボタンで開き、実行のボタンで閉じる |  |  |  | ◯ |  |
+| OU | OU-1 | **[表示]** |  |  |  |  |  |
+| OU | OU-1.1 | └ alertdialog で、読み上げの名前は渡した題 | ◯ |  |  |  |  |
+| OU | OU-1.2 | └ 外枠に渡した class と data-testid、本文はボタンの並びの前、ボタンの並びに渡した class | ◯ |  |  |  |  |
+| OU | OU-1.3 | └ 「やめる」・実行のボタンの文字と [×] の名前は渡した文言 | ◯ |  |  |  |  |
+| OU | OU-1.4 | └ はじめのフォーカスは「やめる」 | ◯ |  |  |  |  |
+| OU | OU-2 | **[呼び出し]** |  |  |  |  |  |
+| OU | OU-2.1 | └ 「やめる」と Escape で `onCancel` を呼び、`onConfirm` を呼ばない |  | ◯ |  |  |  |
+| OU | OU-2.2 | └ 実行のボタンで `onConfirm` を1回呼ぶ |  | ◯ |  |  |  |
+| OU | OU-3 | **[送信中]** |  |  |  |  |  |
+| OU | OU-3.1 | └ 「やめる」が押せず、実行のボタンは `aria-busy` |  |  | ◯ |  |  |
+| OU | OU-3.2 | └ どちらの口も呼ばず、開いたまま |  |  | ◯ |  |  |
+| OU | OU-4 | **[閉じた後]** |  |  |  |  |  |
+| OU | OU-4.1 | └ 渡した戻し先にフォーカスが移る |  |  |  | ◯ |  |
+| OU | OU-5 | **[アクセシビリティ]** |  |  |  |  |  |
+| OU | OU-5.1 | └ axe の違反なし |  |  |  |  | ◯ |
+
+#### 2. 列とテストの対応表
+- C01: `ConfirmDialog#is an alertdialog with the body before the buttons and the first focus on cancel` [UI]
+- C02: `ConfirmDialog#cancels from the cancel button and Escape, and confirms from the confirm button` [UI] — 同じ描画で続けて押し、呼んだ回数を引き継ぐ一連の流れのため1列にした
+- C03: `ConfirmDialog#does not close or confirm while busy` [UI]
+- C04: `ConfirmDialog#returns the focus to the given element after closing` [UI]
+- C05: `ConfirmDialog#has no accessibility violations` [UI]
+
+#### 3. 変換メモ・抜け漏れ/要確認事項
+- 足した（2巡目 段2）: useradmin の `ConfirmActionDialog`・invitation の `CancelConfirmDialog`・roletransfer の `ApplyConfirmDialog`・tables の `DeleteConfirmModal` が写していた骨組み（alertdialog・はじめのフォーカスは「やめる」・背景のクリックで閉じない・送信中は閉じず押せない）をこの部品にまとめたため、テストを足した（画面の部品ごとにアクセシビリティの検査を1件入れる決まりの C05 を含む）。4つの部品のテスト（`docs/pcl/frontend/useradmin.md`・`invitation.md`・`roletransfer.md`・`tables.md`）は変えていない。
+- 重複候補（他のファイル）: C01〜C03 は、4つの部品のテストの「alertdialog・はじめのフォーカス・やめると送らない・送信中は閉じない」の列と同じ OU を、機能の文言で描いた部品の層で確かめる。機能の側は文言・本文・ボタンの見た目の配線を確かめる価値があるため、どちらも残す（「まとめる候補」）。
+- 削除の確かめ（`NamedAdminDeleteDialog`、`docs/pcl/frontend/groupadmin.md`）と未保存の変更の確かめ（`LeaveConfirmDialog`、表 38）も同じ形に近いが、この部品は使っていない（本体の整理の範囲の外）。

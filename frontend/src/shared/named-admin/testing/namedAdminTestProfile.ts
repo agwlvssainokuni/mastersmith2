@@ -84,7 +84,8 @@ export interface NamedAdminRenderOptions {
 
 /**
  * 機能ごとの違い（A は差し替えた API、R は一覧の1行、P は一覧の1ページ、C は作った結果）。
- * 部品は機能の薄い包み（GroupListPage・RoleNameDialog など）を描き、包みの配線もあわせて確かめる。
+ * 一覧の画面は機能の薄い包み（GroupListPage・RoleListPage）を描き、包みの配線もあわせて確かめる。名前の Modal・削除の
+ * 確かめ・行の操作は、共通の部品に機能の接頭辞を渡して描く（包みがあるもの（GroupNameDialog）は包みを描く）。
  */
 export interface NamedAdminTestProfile<A, R extends NamedAdminRow, P extends NamedAdminPage<R>, C> {
   /** 機能の接頭辞（data-testid・文言の鍵の頭。例: groupadmin） */

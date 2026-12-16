@@ -27,10 +27,10 @@
 //   始める（shared/modal/afterModalClosed。読み直しの後に当てるフォーカスを Modal の戻しが上書きしないため）。
 // - 応答・要求の値をコンソールとブラウザの保存に出さない（D3）。
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { responseStatus } from '../api-client/apiError'
+import { isUnauthorized } from '../api-client/apiError'
 import type { FeatureText } from '../i18n/useFeatureText'
 import { createLatestLoad } from '../latest-load/latestLoad'
-import { runAfterModalClosed } from '../modal/afterModalClosed'
+import { useAfterModalClosed } from '../modal/useAfterModalClosed'
 import {
   correctedPage,
   pagerButtonDisabledAfter,
@@ -138,9 +138,6 @@ interface LoadOptions {
   retry?: boolean
 }
 
-/** 未認証の状態コード（ApiClient とログインの状態に任せる） */
-const UNAUTHORIZED = 401
-
 /** 一覧の画面の状態を導く（4.1）。 */
 export function namedAdminListViewOf(
   loadState: 'loading' | 'reloading' | 'loaded' | 'failed',
@@ -167,6 +164,7 @@ export function useNamedAdminList<A, R extends NamedAdminRow, P extends NamedAdm
 }: UseNamedAdminListOptions<A, R, P>) {
   const { prefix } = config
   const slowNotice = useSlowNotice()
+  const afterDialogClosed = useAfterModalClosed()
   const [list, setList] = useState<P | null>(null)
   const [page, setPage] = useState(1)
   const [loadState, setLoadState] = useState<'loading' | 'reloading' | 'loaded' | 'failed'>(
@@ -186,7 +184,6 @@ export function useNamedAdminList<A, R extends NamedAdminRow, P extends NamedAdm
   const pageRef = useRef(1)
   const text = useRef(t)
   const forbidden = useRef(reportForbidden)
-  const cancelAfterClose = useRef<(() => void) | null>(null)
 
   // 応答を受けた後（描画の外）で使う関数は、最新のものを参照に置く。
   useEffect(() => {
@@ -201,14 +198,12 @@ export function useNamedAdminList<A, R extends NamedAdminRow, P extends NamedAdm
       // 画面を離れたら世代を進め、後から届いた答えをすべて捨てる（NFR2.11）。
       mounted.current = false
       load.invalidate()
-      cancelAfterClose.current?.()
-      cancelAfterClose.current = null
     }
   }, [])
 
   /** 401・403 を扱ったら true（呼び出し元は何もしない）。 */
   const handledCommonly = useCallback((error: unknown, apiPath: string): boolean => {
-    if (responseStatus(error) === UNAUTHORIZED) {
+    if (isUnauthorized(error)) {
       setDialog({ kind: 'none' })
       return true
     }
@@ -291,13 +286,7 @@ export function useNamedAdminList<A, R extends NamedAdminRow, P extends NamedAdm
 
   /** Modal を閉じる状態の更新と同じ時点で呼び、閉じ終わった後に一覧を読み直す。 */
   function reloadAfterDialogClosed(options: LoadOptions): void {
-    cancelAfterClose.current?.()
-    cancelAfterClose.current = runAfterModalClosed(() => {
-      cancelAfterClose.current = null
-      if (mounted.current) {
-        void load(pageRef.current, options)
-      }
-    })
+    afterDialogClosed(() => void load(pageRef.current, options))
   }
 
   function goToPage(next: number, direction: PagerDirection): void {

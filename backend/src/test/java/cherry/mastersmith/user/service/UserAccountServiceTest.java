@@ -45,7 +45,7 @@ import cherry.mastersmith.user.domain.RedactedText;
 import cherry.mastersmith.user.domain.SearchText;
 import cherry.mastersmith.user.domain.Theme;
 import cherry.mastersmith.user.domain.User;
-import cherry.mastersmith.user.repository.UserAdminRow;
+import cherry.mastersmith.user.domain.UserAdminSummary;
 import cherry.mastersmith.user.repository.UserRepository;
 import cherry.mastersmith.user.repository.UserRowLockRepository;
 import java.lang.reflect.RecordComponent;
@@ -139,7 +139,7 @@ class UserAccountServiceTest {
 
         assertThat(result.matched()).isTrue();
         assertThat(result.email()).isEqualTo("admin@example.com");
-        assertThat(result.userSummary()).contains(adminSummary(7));
+        assertThat(result.user()).isEqualTo(adminSummary(7));
     }
 
     @Test
@@ -151,7 +151,7 @@ class UserAccountServiceTest {
                 service.verifyPassword(new RedactedText("admin@example.com"), new Password("まちがい"));
 
         assertThat(result.matched()).isFalse();
-        assertThat(result.userSummary()).isPresent();
+        assertThat(result.user()).isNotNull();
         verify(encoder, times(1)).matches(anyString(), anyString());
     }
 
@@ -164,7 +164,7 @@ class UserAccountServiceTest {
                 service.verifyPassword(new RedactedText("nobody@example.com"), new Password("なにか"));
 
         assertThat(result.matched()).isFalse();
-        assertThat(result.userSummary()).isEmpty();
+        assertThat(result.user()).isNull();
         verify(encoder, times(1)).matches("なにか", dummy.hash());
         verify(repository, times(1)).findByEmail("nobody@example.com");
     }
@@ -306,16 +306,14 @@ class UserAccountServiceTest {
     }
 
     @Test
-    @DisplayName("findDisplayName and findLanguage return the stored values and empty for an unknown id")
-    void findDisplayNameAndLanguage() {
+    @DisplayName("findDisplayName returns the stored value and empty for an unknown id")
+    void findDisplayName() {
         when(repository.findById(7L)).thenReturn(Optional.of(user(7)));
         when(repository.findById(8L)).thenReturn(Optional.empty());
 
         assertThat(service.findDisplayName(7)).contains(new RedactedText("管理者"));
         assertThat(service.findDisplayName(7).toString()).doesNotContain("管理者");
-        assertThat(service.findLanguage(7)).contains(Language.EN);
         assertThat(service.findDisplayName(8)).isEmpty();
-        assertThat(service.findLanguage(8)).isEmpty();
     }
 
     @Test
@@ -440,8 +438,8 @@ class UserAccountServiceTest {
                 .contains("matched=false");
     }
 
-    private static UserAdminRow adminRow(long id) {
-        return new UserAdminRow(id, "row@example.com", "一覧 太郎", Language.JA, false, false, NOW);
+    private static UserAdminSummary adminRow(long id) {
+        return new UserAdminSummary(id, "row@example.com", "一覧 太郎", Language.JA, false, false, NOW);
     }
 
     @Test
@@ -557,8 +555,8 @@ class UserAccountServiceTest {
 
     // --- B4: 排他の口・印の書き換え（Intent 260930-user-admin の U3、契約 C8、BR3.1・BR3.3・BR4.1・BR4.2）
 
-    private static UserAdminRow adminRow(long id, boolean admin, boolean suspended) {
-        return new UserAdminRow(id, "row" + id + "@example.com", "行 " + id, Language.JA, admin, suspended, NOW);
+    private static UserAdminSummary adminRow(long id, boolean admin, boolean suspended) {
+        return new UserAdminSummary(id, "row" + id + "@example.com", "行 " + id, Language.JA, admin, suspended, NOW);
     }
 
     @Test

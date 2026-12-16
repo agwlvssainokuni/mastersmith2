@@ -17,8 +17,9 @@
 // グループ・ロールの名前の Modal・削除の確かめ・一覧の行の操作（NamedAdminNameDialog・NamedAdminDeleteDialog・
 // NamedAdminRowActions）の共通のテスト（テストからだけ使う。画面からは読み込まない。Intent 261004-role-menu の U6 の
 // D3・D4・D6〜D8、functional-spec.md の 4.2・8.1・W3.4〜W3.6、AC1.1.7、NFR1.4）。groupadmin と roleadmin の
-// GroupNameDialog・RoleNameDialog、DeleteConfirmDialog、GroupRowActions・RoleRowActions のテストが同じ形で写していたものを
-// 1つにし、各機能のテストのファイルが自分の違い（NamedAdminTestProfile）を渡して呼ぶ。部品は機能の薄い包みを描く。
+// 名前の Modal・削除の確かめ・行の操作のテストが同じ形で写していたものを1つにし、各機能のテストのファイルが自分の違い
+// （NamedAdminTestProfile）を渡して呼ぶ。部品は NamedAdminTestProfile が描く（共通の部品に機能の接頭辞を渡す形と、
+// 機能の薄い包み GroupNameDialog）。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'

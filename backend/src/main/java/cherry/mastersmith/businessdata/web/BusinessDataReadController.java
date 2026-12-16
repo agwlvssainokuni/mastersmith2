@@ -32,6 +32,7 @@ import cherry.mastersmith.common.error.domain.BusinessException;
 import cherry.mastersmith.common.error.domain.CommonProblemTypes;
 import cherry.mastersmith.common.error.domain.ProblemType;
 import cherry.mastersmith.common.error.service.ProblemTypeRegistry;
+import cherry.mastersmith.common.request.web.RequestContextResolver;
 import cherry.mastersmith.common.security.ApiAccess;
 import cherry.mastersmith.common.security.ApiAccessLevel;
 import java.util.List;
@@ -67,7 +68,7 @@ public class BusinessDataReadController {
 
     private final ReferenceLookup references;
 
-    private final BusinessDataRequestContext context;
+    private final RequestContextResolver context;
 
     private final ProblemType accessDenied;
 
@@ -83,7 +84,7 @@ public class BusinessDataReadController {
     public BusinessDataReadController(
             BusinessDataReadService service,
             ReferenceLookup references,
-            BusinessDataRequestContext context,
+            RequestContextResolver context,
             ProblemTypeRegistry registry) {
         this.service = service;
         this.references = references;

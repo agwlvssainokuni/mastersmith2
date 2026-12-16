@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.role.service;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.role.domain.RoleAuditDetail;
 import cherry.mastersmith.role.domain.RoleAuditEvent;
 import cherry.mastersmith.role.domain.RoleAuditFailure;
@@ -22,7 +23,6 @@ import cherry.mastersmith.role.domain.RoleOperation;
 import cherry.mastersmith.role.domain.RoleRejection;
 import cherry.mastersmith.role.domain.WorkRoleRef;
 import cherry.mastersmith.role.store.RoleStoreOutcome;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import java.time.Clock;
 import java.util.Objects;
 import java.util.Optional;

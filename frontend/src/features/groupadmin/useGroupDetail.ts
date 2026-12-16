@@ -21,14 +21,14 @@
 // - 名前を変える（GroupNameDialog）。メンバーを足す（候補の Modal、閉じ終わった後に読み直す）。メンバーを外す（確かめなし、
 //   成功したらその利用者のロールを読み、このグループのロールのうち無くなったものを知らせに出す。D20）。
 // - 失敗は code と状態だけで文言を選ぶ。403 は骨組みに渡す（D2）。答えは latestLoad の世代で見分ける。
-import { responseStatus } from '../../shared/api-client/apiError'
+import { isUnauthorized } from '../../shared/api-client/apiError'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { runAfterModalClosed } from '../../shared/modal/afterModalClosed'
+import { useAfterModalClosed } from '../../shared/modal/useAfterModalClosed'
 import { groupPath, userRolesPath, type GroupAdminApi } from './api/groupAdminApi'
 import type { GroupDetail, GroupRoleRef, Member } from './api/types'
-import type { AddResult, Candidate } from './CandidateDialog'
 import { failureMessageKey, knownCode } from './failureMessage'
 import { createLatestLoad } from '../../shared/latest-load/latestLoad'
+import type { AddResult, Candidate } from '../../shared/named-admin/NamedAdminCandidateDialog'
 import { removedRoles } from './removedRoles'
 import type { FeatureText } from '../../shared/i18n/useFeatureText'
 import { useSlowNotice } from '../../shared/slow-notice/useSlowNotice'
@@ -66,6 +66,7 @@ export interface UseGroupDetailOptions {
 /** S6 の詳細の状態と操作 */
 export function useGroupDetail({ api, groupId, t, reportForbidden }: UseGroupDetailOptions) {
   const slowNotice = useSlowNotice()
+  const afterDialogClosed = useAfterModalClosed()
   const [phase, setPhase] = useState<GroupDetailPhase>(
     groupId === undefined ? 'missing' : 'loading',
   )
@@ -82,7 +83,6 @@ export function useGroupDetail({ api, groupId, t, reportForbidden }: UseGroupDet
   const latest = useRef(createLatestLoad())
   const forbidden = useRef(reportForbidden)
   const text = useRef(t)
-  const cancelAfterClose = useRef<(() => void) | null>(null)
   const rolesRef = useRef<GroupRoleRef[]>([])
 
   useEffect(() => {
@@ -96,14 +96,12 @@ export function useGroupDetail({ api, groupId, t, reportForbidden }: UseGroupDet
     return () => {
       mounted.current = false
       load.invalidate()
-      cancelAfterClose.current?.()
-      cancelAfterClose.current = null
     }
   }, [])
 
   /** 401・403・GROUP_NOT_FOUND を扱ったら true。 */
   const handledCommonly = useCallback((error: unknown, apiPath: string): boolean => {
-    if (responseStatus(error) === 401) {
+    if (isUnauthorized(error)) {
       setRenameOpen(false)
       setPickerOpen(false)
       return true
@@ -165,13 +163,7 @@ export function useGroupDetail({ api, groupId, t, reportForbidden }: UseGroupDet
   }, [load])
 
   function reloadAfterDialogClosed(): void {
-    cancelAfterClose.current?.()
-    cancelAfterClose.current = runAfterModalClosed(() => {
-      cancelAfterClose.current = null
-      if (mounted.current) {
-        void load()
-      }
-    })
+    afterDialogClosed(() => void load())
   }
 
   function retry(): void {

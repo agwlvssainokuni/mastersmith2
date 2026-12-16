@@ -18,11 +18,11 @@
 // make-you-chic-ui の Modal（role="alertdialog"、背景のクリックで閉じない、閉じるボタンの名前は画面の言語、
 // はじめのフォーカスは「やめる」）。本文は Modal がダイアログの説明（aria-describedby）として結ぶ。
 // 要求中は閉じない。「取り消す」は Button の loading で「取り消しています」、「やめる」は押せない。
-// 閉じるとフォーカスは開く前の行の「取り消す」へ戻る（Modal の決まり）。
-import { Button, Modal } from 'make-you-chic-ui'
-import { useRef } from 'react'
+// 閉じるとフォーカスは開く前の行の「取り消す」へ戻る（Modal の決まり）。Modal・ボタンの並び・要求中の扱いの骨組みは
+// 共通の部品（src/shared/modal/ConfirmDialog。2巡目 段2）が持つ。
 import type { Invitation } from './api/types'
 import { useFeatureText } from '../../shared/i18n/useFeatureText'
+import { ConfirmDialog } from '../../shared/modal/ConfirmDialog'
 import './InviteDialog.css'
 
 export interface CancelConfirmDialogProps {
@@ -42,52 +42,30 @@ export function CancelConfirmDialog({
   onClose,
 }: CancelConfirmDialogProps) {
   const t = useFeatureText()
-  const cancelRef = useRef<HTMLButtonElement>(null)
 
   if (target === null) {
     return null
   }
 
-  function handleClose(): void {
-    if (!busy) {
-      onClose()
-    }
-  }
-
   return (
-    <Modal
-      open
-      role="alertdialog"
+    <ConfirmDialog
       title={t('invitation.revoke.title')}
-      onClose={handleClose}
-      initialFocusRef={cancelRef}
       closeLabel={t('invitation.action.close')}
-      closeOnBackdropClick={false}
+      busy={busy}
+      onConfirm={onConfirm}
+      onCancel={onClose}
+      className="invitation-invite"
+      testId="invitation-revoke-dialog"
+      actionsClassName="invitation-dialog-actions"
+      cancelLabel={t('invitation.action.cancel')}
+      cancelTestId="invitation-revoke-cancel"
+      confirmLabel={t(busy ? 'invitation.action.revoking' : 'invitation.action.revoke')}
+      confirmTestId="invitation-revoke-confirm"
+      confirmVariant="danger"
     >
-      <div className="invitation-invite" data-testid="invitation-revoke-dialog">
-        <p className="invitation-dialog-text">
-          {t('invitation.revoke.body', { email: target.email })}
-        </p>
-        <div className="invitation-dialog-actions">
-          <Button
-            ref={cancelRef}
-            variant="secondary"
-            disabled={busy}
-            onClick={handleClose}
-            data-testid="invitation-revoke-cancel"
-          >
-            {t('invitation.action.cancel')}
-          </Button>
-          <Button
-            variant="danger"
-            loading={busy}
-            onClick={onConfirm}
-            data-testid="invitation-revoke-confirm"
-          >
-            {t(busy ? 'invitation.action.revoking' : 'invitation.action.revoke')}
-          </Button>
-        </div>
-      </div>
-    </Modal>
+      <p className="invitation-dialog-text">
+        {t('invitation.revoke.body', { email: target.email })}
+      </p>
+    </ConfirmDialog>
   )
 }

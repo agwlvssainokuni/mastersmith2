@@ -18,6 +18,7 @@ package cherry.mastersmith.user.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import java.lang.reflect.RecordComponent;
 import java.time.Instant;
 import java.util.Arrays;

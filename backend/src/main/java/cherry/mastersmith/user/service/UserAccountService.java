@@ -22,7 +22,6 @@ import cherry.mastersmith.user.domain.EmailAddress;
 import cherry.mastersmith.user.domain.FieldError;
 import cherry.mastersmith.user.domain.InitialAdminRescueCondition;
 import cherry.mastersmith.user.domain.InitialAdminRescuedEvent;
-import cherry.mastersmith.user.domain.Language;
 import cherry.mastersmith.user.domain.Password;
 import cherry.mastersmith.user.domain.PasswordHash;
 import cherry.mastersmith.user.domain.PasswordPolicy;
@@ -32,7 +31,7 @@ import cherry.mastersmith.user.domain.ProfileValidation;
 import cherry.mastersmith.user.domain.RedactedText;
 import cherry.mastersmith.user.domain.SearchText;
 import cherry.mastersmith.user.domain.User;
-import cherry.mastersmith.user.repository.UserAdminRow;
+import cherry.mastersmith.user.domain.UserAdminSummary;
 import cherry.mastersmith.user.repository.UserRepository;
 import cherry.mastersmith.user.repository.UserRowLockRepository;
 import java.time.Clock;
@@ -199,11 +198,10 @@ public class UserAccountService {
             return new UserAdminSlice(List.of(), total);
         }
         PageRequest pageable = PageRequest.of(Math.toIntExact(offset / limit), limit);
-        List<UserAdminRow> rows = searching
+        List<UserAdminSummary> rows = searching
                 ? userRepository.findAdminRowsBySearch(pattern, pageable)
                 : userRepository.findAdminRows(pageable);
-        return new UserAdminSlice(
-                rows.stream().map(UserAccountService::toAdminSummary).toList(), total);
+        return new UserAdminSlice(rows, total);
     }
 
     /**
@@ -247,7 +245,8 @@ public class UserAccountService {
     public AdminRowsLock lockAdminRowsInIdOrder(long targetUserId) {
         return switch (rowLocks.lockAdminRowsAndTarget(targetUserId)) {
             case RowLockAttempt.Acquired<List<Long>> acquired ->
-                new AdminRowsLock.Locked(findAdminRow(targetUserId), Set.copyOf(userRepository.findActiveAdminIds()));
+                new AdminRowsLock.Locked(
+                        userRepository.findAdminRow(targetUserId), Set.copyOf(userRepository.findActiveAdminIds()));
             case RowLockAttempt.Busy<List<Long>> busy -> new AdminRowsLock.Busy();
         };
     }
@@ -265,7 +264,7 @@ public class UserAccountService {
     public UserRowLock lockUserRow(long userId) {
         return switch (rowLocks.lockUserRow(userId)) {
             case RowLockAttempt.Acquired<Boolean> acquired ->
-                new UserRowLock.Locked(acquired.value() ? findAdminRow(userId) : Optional.empty());
+                new UserRowLock.Locked(acquired.value() ? userRepository.findAdminRow(userId) : Optional.empty());
             case RowLockAttempt.Busy<Boolean> busy -> new UserRowLock.Busy();
         };
     }
@@ -279,7 +278,7 @@ public class UserAccountService {
      */
     @Transactional(readOnly = true)
     public Optional<UserAdminSummary> findAdminSummary(long userId) {
-        return findAdminRow(userId);
+        return userRepository.findAdminRow(userId);
     }
 
     /**
@@ -323,10 +322,6 @@ public class UserAccountService {
                 .toList();
     }
 
-    private Optional<UserAdminSummary> findAdminRow(long userId) {
-        return userRepository.findAdminRow(userId).map(UserAccountService::toAdminSummary);
-    }
-
     /**
      * メールアドレスの利用者がいるかを返す（契約 C2。招待・登録の完了・初期管理者の作成の経路が使う。U3 の計画の決定 3）。
      *
@@ -354,17 +349,6 @@ public class UserAccountService {
     @Transactional(readOnly = true)
     public Optional<RedactedText> findDisplayName(long userId) {
         return userRepository.findById(userId).map(user -> new RedactedText(user.getDisplayName()));
-    }
-
-    /**
-     * 言語を ID で読む（契約 C2。招待の言語の初期値に使う）。
-     *
-     * @param userId 利用者ID
-     * @return 言語（いなければ空）
-     */
-    @Transactional(readOnly = true)
-    public Optional<Language> findLanguage(long userId) {
-        return userRepository.findById(userId).map(User::getLanguage);
     }
 
     /**
@@ -543,16 +527,5 @@ public class UserAccountService {
                 user.isAdminFlag(),
                 user.isSuspended(),
                 user.getCreatedAt());
-    }
-
-    private static UserAdminSummary toAdminSummary(UserAdminRow row) {
-        return new UserAdminSummary(
-                row.userId(),
-                row.email(),
-                row.displayName(),
-                row.language(),
-                row.admin(),
-                row.suspended(),
-                row.registeredAt());
     }
 }

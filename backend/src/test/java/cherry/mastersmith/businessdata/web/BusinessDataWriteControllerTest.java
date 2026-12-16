@@ -42,6 +42,7 @@ import cherry.mastersmith.common.error.domain.LocalizedText;
 import cherry.mastersmith.common.error.domain.ProblemType;
 import cherry.mastersmith.common.error.service.ProblemTypeRegistry;
 import cherry.mastersmith.common.observability.TraceIdProvider;
+import cherry.mastersmith.common.request.web.RequestContextResolver;
 import cherry.mastersmith.common.security.ApiAccess;
 import cherry.mastersmith.common.security.ApiAccessLevel;
 import cherry.mastersmith.dsl.domain.DisplayName;
@@ -80,7 +81,7 @@ class BusinessDataWriteControllerTest {
     @BeforeEach
     void setUp() {
         service = mock(BusinessDataWriteService.class);
-        BusinessDataRequestContext context = mock(BusinessDataRequestContext.class);
+        RequestContextResolver context = mock(RequestContextResolver.class);
         when(context.currentUserId()).thenReturn(42L);
         TraceIdProvider traces = mock(TraceIdProvider.class);
         when(traces.currentTraceId()).thenReturn(Optional.of("trace-0070"));

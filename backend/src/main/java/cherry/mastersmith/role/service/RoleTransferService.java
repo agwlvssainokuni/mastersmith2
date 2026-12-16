@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.role.service;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.dsl.domain.ActiveDsl;
 import cherry.mastersmith.dsl.service.ActiveDslModelProvider;
 import cherry.mastersmith.dsl.service.SafeYamlReader;
@@ -48,7 +49,6 @@ import cherry.mastersmith.role.transfer.TransferPlanner;
 import cherry.mastersmith.role.transfer.TransferPlanner.CurrentRole;
 import cherry.mastersmith.role.transfer.TransferRolePlan;
 import cherry.mastersmith.role.transfer.TransferRoleSettings;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;

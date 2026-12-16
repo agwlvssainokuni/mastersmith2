@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.invitation.service;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.invitation.domain.Invitation;
 import cherry.mastersmith.invitation.domain.InvitationToken;
 import cherry.mastersmith.invitation.domain.InvitationValidity;
@@ -28,7 +29,6 @@ import cherry.mastersmith.user.domain.FontSize;
 import cherry.mastersmith.user.domain.Language;
 import cherry.mastersmith.user.domain.Password;
 import cherry.mastersmith.user.domain.RedactedText;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.domain.Theme;
 import cherry.mastersmith.user.service.CreateUserResult;
 import cherry.mastersmith.user.service.NewUser;

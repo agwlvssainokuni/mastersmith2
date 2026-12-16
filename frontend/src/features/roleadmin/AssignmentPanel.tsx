@@ -23,8 +23,8 @@ import { useRef } from 'react'
 import { useAdminForbidden } from '../../app/admin-forbidden/AdminForbiddenProvider'
 import { roleAdminApi, type RoleAdminApi } from './api/roleAdminApi'
 import type { AssignedUser, AssignmentSource } from './api/types'
-import { CandidateDialog } from './CandidateDialog'
 import { useFeatureText, type FeatureText } from '../../shared/i18n/useFeatureText'
+import { NamedAdminCandidateDialog } from '../../shared/named-admin/NamedAdminCandidateDialog'
 import { useRoleAssignments, type RemovalConfirm } from './useRoleAssignments'
 import './AssignmentPanel.css'
 
@@ -265,11 +265,13 @@ export function AssignmentPanel({
         </p>
       )}
       {state.picker === 'user' && (
-        <CandidateDialog
+        <NamedAdminCandidateDialog
+          prefix="roleadmin"
           kind="user"
-          title={t('roleadmin.candidate.userTitle')}
+          titleKey="roleadmin.candidate.userTitle"
+          testId="roleadmin-candidate-user"
+          noteClassName="roleadmin-physical"
           isTaken={(id) => directUserIds.has(id)}
-          takenLabel={t('roleadmin.candidate.taken')}
           search={state.searchUsers}
           onAdd={(candidate) => state.add('user', candidate)}
           onClose={state.closePicker}
@@ -277,11 +279,13 @@ export function AssignmentPanel({
         />
       )}
       {state.picker === 'group' && (
-        <CandidateDialog
+        <NamedAdminCandidateDialog
+          prefix="roleadmin"
           kind="group"
-          title={t('roleadmin.candidate.groupTitle')}
+          titleKey="roleadmin.candidate.groupTitle"
+          testId="roleadmin-candidate-group"
+          noteClassName="roleadmin-physical"
           isTaken={(id) => groupIds.has(id)}
-          takenLabel={t('roleadmin.candidate.taken')}
           loadPage={state.loadGroups}
           onAdd={(candidate) => state.add('group', candidate)}
           onClose={state.closePicker}

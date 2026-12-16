@@ -139,7 +139,13 @@ cross-cutting R-06）。
 
 送信の開始から 5 秒を過ぎても答えが無いときに「時間がかかっています」を出す口と、送信の最中の2回目の押下を捨てる口は、
 `src/shared/slow-notice/useSlowNotice.ts` の `useSlowNotice()` を使う（`run(task)` が送信の最中なら何もしないで `undefined` を
-返す。要求に独自の時間切れを置かない）。groupadmin・roleadmin・roletransfer の3つの機能に複製していたものをまとめた。
+返す。要求に独自の時間切れを置かない）。groupadmin・roleadmin・roletransfer の3つの機能に複製していたものをまとめた
+（useradmin も2巡目 段2 で自前の時計をこれに替えた）。
+
+Modal が閉じ終わった後に一覧などを読み直すときは、`src/shared/modal/useAfterModalClosed.ts` の `useAfterModalClosed()` が返す
+関数を、表示を閉じる状態の更新と同じ時点で呼ぶ（前の待ちをやめて待ち直し、画面を離れたら待ちをやめる。待ちそのものは
+`afterModalClosed.ts` の `runAfterModalClosed`）。失敗が未認証（401）かは `src/shared/api-client/apiError.ts` の
+`isUnauthorized(error)` で見る（2巡目 段2 で、機能ごとの写しをまとめた）。
 
 ## 共有の木（`src/shared/tree/`、Intent 261004-role-menu の U1、契約 C2）
 

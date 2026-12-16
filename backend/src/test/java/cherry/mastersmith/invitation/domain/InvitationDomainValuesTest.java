@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import cherry.mastersmith.common.error.domain.ProblemType;
-import cherry.mastersmith.user.domain.RequestOrigin;
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;

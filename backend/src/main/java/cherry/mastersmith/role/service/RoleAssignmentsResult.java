@@ -17,7 +17,7 @@ package cherry.mastersmith.role.service;
 
 import cherry.mastersmith.group.service.GroupSummary;
 import cherry.mastersmith.role.domain.RoleSource;
-import cherry.mastersmith.user.service.UserAdminSummary;
+import cherry.mastersmith.user.domain.UserAdminSummary;
 import java.util.List;
 import java.util.Objects;
 

@@ -16,6 +16,7 @@
 package cherry.mastersmith.role.service;
 
 import cherry.mastersmith.common.paging.Paging;
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.dsl.domain.ActiveDsl;
 import cherry.mastersmith.dsl.domain.DslModel;
 import cherry.mastersmith.dsl.service.ActiveDslModelProvider;
@@ -40,10 +41,8 @@ import cherry.mastersmith.role.repository.RoleRepository;
 import cherry.mastersmith.role.repository.RoleRowView;
 import cherry.mastersmith.role.repository.RoleView;
 import cherry.mastersmith.role.store.Referent;
-import cherry.mastersmith.role.store.RoleStore;
 import cherry.mastersmith.role.store.RoleStoreOutcome;
 import cherry.mastersmith.user.domain.FieldErrorReason;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -186,7 +185,7 @@ public class RoleAdminService {
                                 origin);
                         yield new RoleCreateResult.Rejected(RoleRejection.NAME_DUPLICATE);
                     }
-                    default -> throw unexpected(RoleOperation.CREATE, outcome);
+                    default -> throw RoleStoreTransactions.unexpected(RoleOperation.CREATE, outcome);
                 };
         };
     }
@@ -207,7 +206,7 @@ public class RoleAdminService {
             return new RoleChangeResult.InvalidName(invalidReason(rawName));
         }
         RoleOperation operation = RoleOperation.RENAME;
-        RoleFirstStep<Void> step = transactions.inFirst(store -> withLockedRole(store, operation, roleId, role -> {
+        RoleFirstStep<Void> step = transactions.inFirstWithLockedRole(barrier, operation, roleId, (store, role) -> {
             String before = role.getName();
             if (name.sameAs(before)) {
                 return new RoleFirstStep.Rejected<>(RoleRejection.NO_CHANGE, new RoleAuditDetail.Name(before));
@@ -224,7 +223,7 @@ public class RoleAdminService {
             }
             barrier.afterWrite(operation, name.key());
             return done(operation, actorUserId, roleId, detail, origin);
-        }));
+        });
         return changeResult(step, operation, actorUserId, roleId, origin);
     }
 
@@ -241,7 +240,7 @@ public class RoleAdminService {
     public RoleChangeResult delete(long actorUserId, RequestOrigin origin, long roleId) {
         Objects.requireNonNull(origin, "origin");
         RoleOperation operation = RoleOperation.DELETE;
-        RoleFirstStep<Void> step = transactions.inFirst(store -> withLockedRole(store, operation, roleId, role -> {
+        RoleFirstStep<Void> step = transactions.inFirstWithLockedRole(barrier, operation, roleId, (store, role) -> {
             long users = assignments.countUsersOfRole(roleId);
             long groups = assignments.countGroupsOfRole(roleId);
             if (users > 0 || groups > 0) {
@@ -256,7 +255,7 @@ public class RoleAdminService {
             }
             barrier.afterWrite(operation, String.valueOf(roleId));
             return done(operation, actorUserId, roleId, detail, origin);
-        }));
+        });
         return changeResult(step, operation, actorUserId, roleId, origin);
     }
 
@@ -275,7 +274,7 @@ public class RoleAdminService {
         Objects.requireNonNull(origin, "origin");
         Objects.requireNonNull(command, "command");
         RoleOperation operation = RoleOperation.CHANGE_PERMISSIONS;
-        RoleFirstStep<Void> step = transactions.inFirst(store -> withLockedRole(store, operation, roleId, role -> {
+        RoleFirstStep<Void> step = transactions.inFirstWithLockedRole(barrier, operation, roleId, (store, role) -> {
             RoleAuditDetail named = new RoleAuditDetail.Name(role.getName());
             if (!(activeDsl.current() instanceof ActiveDsl.Present(DslModel dsl, String _))) {
                 return new RoleFirstStep.Rejected<>(RoleRejection.DSL_NOT_APPLIED, named);
@@ -314,7 +313,7 @@ public class RoleAdminService {
                     roleId,
                     new RoleAuditDetail.PermissionChanges(role.getName(), changes),
                     origin);
-        }));
+        });
         return changeResult(step, operation, actorUserId, roleId, origin);
     }
 
@@ -340,7 +339,7 @@ public class RoleAdminService {
             }
         }
         RoleOperation operation = RoleOperation.CHANGE_PERMISSIONS;
-        RoleFirstStep<Void> step = transactions.inFirst(store -> withLockedRole(store, operation, roleId, role -> {
+        RoleFirstStep<Void> step = transactions.inFirstWithLockedRole(barrier, operation, roleId, (store, role) -> {
             RoleAuditDetail named = new RoleAuditDetail.Name(role.getName());
             List<RoleAuditDetail.PermissionChange> changes = new ArrayList<>();
             List<PermissionTarget> existing = new ArrayList<>();
@@ -366,7 +365,7 @@ public class RoleAdminService {
                     roleId,
                     new RoleAuditDetail.PermissionChanges(role.getName(), changes),
                     origin);
-        }));
+        });
         return changeResult(step, operation, actorUserId, roleId, origin);
     }
 
@@ -481,22 +480,6 @@ public class RoleAdminService {
                 "result");
     }
 
-    /** ロールの行を排他し、取れたら処理を続ける。行が無ければ拒否、上限切れは store の結果のまま返す。 */
-    private RoleFirstStep<Void> withLockedRole(
-            RoleStore store, RoleOperation operation, long roleId, Function<Role, RoleFirstStep<Void>> work) {
-        barrier.beforeLock(operation, roleId);
-        RoleStoreOutcome<Role> lock = store.lockRole(roleId);
-        return switch (lock) {
-            case RoleStoreOutcome.Done<Role>(Role role) -> {
-                barrier.afterLock(operation, roleId);
-                yield work.apply(role);
-            }
-            case RoleStoreOutcome.RoleMissing<Role> _ ->
-                new RoleFirstStep.Rejected<>(RoleRejection.ROLE_NOT_FOUND, null);
-            default -> new RoleFirstStep.Store<>(lock, null);
-        };
-    }
-
     /** 成功の出来事を1つ目のトランザクションの中で出し、成功の結果を返す。 */
     private RoleFirstStep<Void> done(
             RoleOperation operation, long actorUserId, long roleId, RoleAuditDetail detail, RequestOrigin origin) {
@@ -536,7 +519,7 @@ public class RoleAdminService {
                         publishFailure(operation, actorUserId, roleId, RoleRejection.ROLE_NOT_FOUND, null, origin);
                         yield new RoleChangeResult.Rejected(RoleRejection.ROLE_NOT_FOUND);
                     }
-                    default -> throw unexpected(operation, outcome);
+                    default -> throw RoleStoreTransactions.unexpected(operation, outcome);
                 };
         };
     }
@@ -603,9 +586,5 @@ public class RoleAdminService {
     /** 名前の入力の誤りの理由を返す（{@link RoleName#parse(String)} が誤りを返したときだけ呼ぶ）。 */
     private static RoleNameValidation.Reason invalidReason(String rawName) {
         return ((RoleNameValidation.Invalid) RoleName.parse(rawName)).reason();
-    }
-
-    private static IllegalStateException unexpected(RoleOperation operation, RoleStoreOutcome<?> outcome) {
-        return new IllegalStateException(operation + " の結果として想定外です: " + outcome);
     }
 }

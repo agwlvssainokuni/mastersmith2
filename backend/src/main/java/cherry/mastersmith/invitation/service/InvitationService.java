@@ -17,6 +17,7 @@ package cherry.mastersmith.invitation.service;
 
 import cherry.mastersmith.common.paging.Paging;
 import cherry.mastersmith.common.persistence.ConstraintViolations;
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.invitation.domain.Invitation;
 import cherry.mastersmith.invitation.domain.InvitationAvailability;
 import cherry.mastersmith.invitation.domain.InvitationCancelledEvent;
@@ -33,7 +34,6 @@ import cherry.mastersmith.mail.domain.MailSendResult;
 import cherry.mastersmith.user.domain.FieldError;
 import cherry.mastersmith.user.domain.Language;
 import cherry.mastersmith.user.domain.RedactedText;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.time.Clock;
 import java.time.Instant;

@@ -18,6 +18,7 @@ package cherry.mastersmith.role.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.common.testsupport.InternalDbSpringBootTest;
 import cherry.mastersmith.role.domain.Role;
 import cherry.mastersmith.role.domain.RoleAuditDetail;
@@ -28,7 +29,6 @@ import cherry.mastersmith.role.domain.RoleRejection;
 import cherry.mastersmith.role.store.RoleStore;
 import cherry.mastersmith.role.store.RoleStoreOutcome;
 import cherry.mastersmith.role.testsupport.RoleFixtures;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

@@ -2490,6 +2490,7 @@
 - C01〜C07 は詳細の画面を通すため、詳細の画面のテスト（`BusinessDataDetailPage`）と重なる可能性がある（その表で記す）。一覧の画面からの削除（`BusinessDataListPage.write`）とも流れが似る。
 
 ---
+- 部品の骨組み（2巡目 段2）: `DeleteConfirmModal` の Modal・ボタンの並び・送信中の扱い（alertdialog・はじめのフォーカスは「やめる」・背景のクリックで閉じない・送信中は閉じず押せない）を、共通の部品 `src/shared/modal/ConfirmDialog` にまとめた。文言・class の名前・data-testid・本文は今のまま渡すため、このテストは変えていない（列・名前・表明は同じ）。骨組みそのものは `docs/pcl/frontend/shared.md` の表 42（`ConfirmDialog`）が確かめる。
 
 ### 業務データの一覧の表（`BusinessDataTable`）
 

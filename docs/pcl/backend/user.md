@@ -20,7 +20,6 @@
 | `backend/src/test/java/cherry/mastersmith/user/domain/PreferencesValidationTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/user/domain/ProfileValidationTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/user/domain/RedactedTextTest.java` | [Unit] |
-| `backend/src/test/java/cherry/mastersmith/user/domain/RequestOriginTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/user/domain/SearchTextTest.java` | [Unit]・[Prop] |
 | `backend/src/test/java/cherry/mastersmith/user/domain/TimeZoneNamePropertyTest.java` | [Unit]・[Prop] |
 | `backend/src/test/java/cherry/mastersmith/user/domain/TimeZoneNameTest.java` | [Unit] |
@@ -53,7 +52,6 @@
 | `backend/src/test/java/cherry/mastersmith/user/web/MePasswordApiIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/user/web/MePreferencesApiIT.java` | [IT]（段4で、もとの `MePreferencesDisplayTimeZoneApiIT` を組 `DisplayTimeZone`（`@Nested`）にまとめた） |
 | `backend/src/test/java/cherry/mastersmith/user/web/MePreferencesQueryCountIT.java` | [IT] |
-| `backend/src/test/java/cherry/mastersmith/user/web/MeRequestContextResolverTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/user/web/PreferencesRequestTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/user/web/PreferencesTraceExposureIT.java` | [IT] |
 | `backend/src/test/java/cherry/mastersmith/user/web/UserSecretLeakIT.java` | [IT]（段4で、もとの `MeSecretLeakIT`・`PreferencesSecretLeakIT`・`MePreferencesLockTimeoutLeakIT`・`UserUniqueViolationSecretLeakIT`・`InitialAdminSecretLeakIT` の5クラスを、`PasswordAndPreferences`・`DisplayTimeZone`・`LockTimeout`・`UniqueViolation`・`InitialAdmin` の組（`@Nested`）にまとめた） |
@@ -75,46 +73,46 @@
 12. PreferencesValidation・Preferences（プリファレンスの保存の入力の検証と値）（17 列）
 13. ProfileValidation・ProfileUpdate（管理者による氏名と言語の変更の検証）（13 列）
 14. RedactedText（伏せ字の文字列）（2 列）
-15. RequestOrigin（要求の送り手の情報）（4 列）
-16. SearchText（一覧の検索の文字）（15 列）
-17. TimeZoneName（表示のタイムゾーンの名前の門）（28 列）
-18. UserProblemTypes・UserProblemTypeCatalog（利用者の問題の種類）（4 列）
-19. 構造の決まり（user の境界）（3 列）
-20. UserRepository（読み取り: findByEmail・findById・existsByRedactedEmail）（8 列）
-21. UserRepository.savePreferences（プリファレンスの保存の1文）（12 列）
-22. UserRepository.updatePasswordHashIfUnchanged（読んだハッシュが今の値のときだけ書く）（5 列）
-23. UserRepository.updateSuspended（停止の列の更新）（4 列）
-24. 利用者の表（users）のスキーマと移行（18 列）
-25. UserRepository（管理の一覧の問い合わせと検索）（17 列）
-26. UserRepository（管理の更新と1件の読み: updateProfile・updateAdminFlag・findAdminRow・findActiveAdminIds）（9 列）
-27. UserRowLockRepository（利用者の行の排他）（18 列）
-28. UserAccountService.verifyPassword（パスワードの照合）（10 列）
-29. UserAccountService.createUser（利用者の作成）（22 列）
-30. UserAccountService（読み取りの口: findById・findDisplayName・findLanguage・existsByEmail・findSummariesByIds）（16 列）
-31. UserAccountService（停止・再開: isSuspended・setSuspended）（11 列）
-32. UserAccountService（管理の一覧と氏名・言語の変更: findAdminPage・updateProfile）（14 列）
-33. UserAccountService（排他の口と管理の印: lockAdminRowsInIdOrder・lockUserRow・findAdminSummary・setAdmin）（13 列）
-34. UserAccountService.rescueInitialAdmin（初期管理者の救済）（15 列）
-35. InitialAdminInitializer（起動のときの初期管理者の作成と救済）（16 列）
-36. InitialAdminProperties（初期管理者の設定の文字列化）（3 列）
-37. DummyPasswordHash（未登録のときに照合するダミーのハッシュ）（6 列）
-38. UserPreferencesService（プリファレンスの読み書き: getPreferences・savePreferences）（13 列）
-39. UserPreferencesService.changePassword（パスワードの変更）（12 列）
-40. 表示のタイムゾーンの列がほかの更新で消えないこと（3 列）
-41. POST /api/me/password（パスワードの変更の API）（23 列）
-42. GET /api/me/preferences（プリファレンスの読み取りの API）（9 列）
-43. PUT /api/me/preferences（4項目の保存の API）（15 列）
-44. PUT /api/me/preferences（表示のタイムゾーンの項目）（24 列）
-45. MeRequestContextResolver（要求の文脈の読み取り）（8 列）
-46. PreferencesRequest・PreferencesResponse（プリファレンスの要求・応答の変換）（14 列）
-47. 自分の設定の API（/api/me/）の秘密の漏れ（4 列）
-48. GET・PUT /api/me/preferences の文の数と接続の数（2 列）
+15. SearchText（一覧の検索の文字）（15 列）
+16. TimeZoneName（表示のタイムゾーンの名前の門）（28 列）
+17. UserProblemTypes・UserProblemTypeCatalog（利用者の問題の種類）（4 列）
+18. 構造の決まり（user の境界）（3 列）
+19. UserRepository（読み取り: findByEmail・findById・existsByRedactedEmail）（8 列）
+20. UserRepository.savePreferences（プリファレンスの保存の1文）（12 列）
+21. UserRepository.updatePasswordHashIfUnchanged（読んだハッシュが今の値のときだけ書く）（5 列）
+22. UserRepository.updateSuspended（停止の列の更新）（4 列）
+23. 利用者の表（users）のスキーマと移行（18 列）
+24. UserRepository（管理の一覧の問い合わせと検索）（17 列）
+25. UserRepository（管理の更新と1件の読み: updateProfile・updateAdminFlag・findAdminRow・findActiveAdminIds）（9 列）
+26. UserRowLockRepository（利用者の行の排他）（18 列）
+27. UserAccountService.verifyPassword（パスワードの照合）（10 列）
+28. UserAccountService.createUser（利用者の作成）（22 列）
+29. UserAccountService（読み取りの口: findById・findDisplayName・existsByEmail・findSummariesByIds）（15 列）
+30. UserAccountService（停止・再開: isSuspended・setSuspended）（11 列）
+31. UserAccountService（管理の一覧と氏名・言語の変更: findAdminPage・updateProfile）（14 列）
+32. UserAccountService（排他の口と管理の印: lockAdminRowsInIdOrder・lockUserRow・findAdminSummary・setAdmin）（13 列）
+33. UserAccountService.rescueInitialAdmin（初期管理者の救済）（15 列）
+34. InitialAdminInitializer（起動のときの初期管理者の作成と救済）（16 列）
+35. InitialAdminProperties（初期管理者の設定の文字列化）（3 列）
+36. DummyPasswordHash（未登録のときに照合するダミーのハッシュ）（6 列）
+37. UserPreferencesService（プリファレンスの読み書き: getPreferences・savePreferences）（13 列）
+38. UserPreferencesService.changePassword（パスワードの変更）（12 列）
+39. 表示のタイムゾーンの列がほかの更新で消えないこと（3 列）
+40. POST /api/me/password（パスワードの変更の API）（23 列）
+41. GET /api/me/preferences（プリファレンスの読み取りの API）（9 列）
+42. PUT /api/me/preferences（4項目の保存の API）（15 列）
+43. PUT /api/me/preferences（表示のタイムゾーンの項目）（24 列）
+44. PreferencesRequest・PreferencesResponse（プリファレンスの要求・応答の変換）（14 列）
+45. 自分の設定の API（/api/me/）の秘密の漏れ（4 列）
+46. GET・PUT /api/me/preferences の文の数と接続の数（2 列）
 
 ## 重複候補の要約
 
 表ごとの「3. 変換メモ」に、重複が疑われる列の組を約 50 組挙げました（同じ層で完全に同じ組、一方が他方に含まれる組、層だけが違う組を含みます）。目立つものを、判断の強さの順に並べます。段3（重複を消す）で、下の「消した」の表の 6 組と、漏れの確かめの INFO の回 3 つ（`UserUniqueViolationSecretLeakIT#infoLevel`・`InitialAdminSecretLeakIT` の INFO の回・`MePreferencesLockTimeoutLeakIT#infoLevel`。残す側は同じクラスの TRACE の回で、本体にログの水準で分かれる経路は無い）を消しました（合わせて 14 列を外しました）。段4（重複をまとめる）で、5つの SecretLeakIT を `UserSecretLeakIT` の組（`@Nested`）にまとめ（Spring のテストの文脈の起動が4回から1回になった。初期管理者の組は、もとどおり自分でアプリを2回起こす。TRACE の確かめは全部残した）、同じ文脈と同じ準備の `MePreferencesDisplayTimeZoneApiIT` を `MePreferencesApiIT` の組 `DisplayTimeZone` にまとめ、`PUT /api/me/preferences` の一括代入の防止の3つの確かめと、保存が監査に残らない2つの確かめを、それぞれ1つの表（`#extraFieldsAreIgnored`・`#savingIsNotAudited`）にした。`MePasswordApiIT#changes` と `#adminCanChange` も、利用者の種類だけが違う同じ形のため1つの表にした。流れるケースの数は変わらない。そのほかのまとめる候補は、片方を消して他方に任せる形・代表の1件に絞る形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・同じ準備で別の確認事項を見る組・性質ベースのテストとの重なり・Pg-IT のため、各表の変換メモに「残した（まとめない）」と理由を書きました。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（文言・一覧が定義をそのまま返す・登録簿に重ならずに集まる）をルートのパッケージの `ProblemTypeCatalogsTest` の user の行にまとめ、同じカタログを2回登録したときの重なりの拒否（`UserProblemTypeCatalogTest#duplicateIsRefused`）は common の `ProblemTypeRegistryTest` が同じ分岐を確かめるため消しました（1 列を外した）。
 
 2巡目 段1（テストの時間）で、「InitialAdminInitializer」の表の8列（C13・C15〜C19・C22・C23）を消した。救済の結果の確かめは C25（`UserSecretLeakIT.InitialAdmin`）に、救済が要らない再起動の確かめは C12（`InitialAdminIT#createsOnce`）に、設定の検査で止まる WARN は C14（`InitialAdminIT#invalidPassword`）に寄せた（アプリの起動が 24 回から 9 回になった）。理由は表の変換メモ。
+
+2巡目 段2（本体のコードの整理）で、`RequestOrigin` を `user.domain` から `common.request.domain` へ移し、本人の設定の `MeRequestContextResolver` をほかの機能の同じ形の写しとあわせて `common.request.web.RequestContextResolver` の1つにまとめた。「RequestOrigin」の表（4 列）は `docs/pcl/backend/common.md` へそのまま移し、「MeRequestContextResolver」の表（8 列）は利用者の管理の同じ表とあわせて common.md の「RequestContextResolver」の表にまとめた（確かめは全部残した）。あわせて、管理の一覧の投影 `UserAdminRow` を `UserAdminSummary`（`user.domain` へ移した）に1つにした（「UserAccountService（管理の一覧と氏名・言語の変更）」の表の変換メモ）。
 
 ### 同じ層で IN・OU の組が完全に同じ（段3で消した）
 
@@ -834,37 +832,6 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 無し。`PasswordTest` と同じ形の確かめ（別の型）。
 
-### RequestOrigin（要求の送り手の情報）
-
-#### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[User-Agent]** |  |  |  |  |
-| IN | IN-1.1 | └ 513 文字 | ◯ |  |  |  |
-| IN | IN-1.2 | └ 512 文字 |  | ◯ |  |  |
-| IN | IN-1.3 | └ null |  |  | ◯ |  |
-| IN | IN-1.4 | └ 短い値 |  |  |  | ◯ |
-| IN | IN-2 | **[トレース ID]** |  |  |  |  |
-| IN | IN-2.1 | └ null | ◯ | ◯ | ◯ |  |
-| IN | IN-2.2 | └ 値あり |  |  |  | ◯ |
-| IN | IN-3 | **[送信元の IP]** |  |  |  |  |
-| IN | IN-3.1 | └ 値あり | ◯ | ◯ | ◯ |  |
-| IN | IN-3.2 | └ null |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |
-| OU | OU-1.1 | └ User-Agent を 512 文字に切る | ◯ |  |  |  |
-| OU | OU-1.2 | └ User-Agent を 512 文字のまま保つ |  | ◯ |  |  |
-| OU | OU-1.3 | └ User-Agent とトレース ID は null のまま |  |  | ◯ |  |
-| OU | OU-1.4 | └ NullPointerException |  |  |  | ◯ |
-
-#### 2. 列とテストの対応表
-- C01: `RequestOriginTest#userAgentIsCut（513）` [Unit]
-- C02: `RequestOriginTest#userAgentIsCut（512）` [Unit]
-- C03: `RequestOriginTest#optionalValues` [Unit]
-- C04: `RequestOriginTest#sourceIpIsRequired` [Unit]
-
-#### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 無し。要求から作る側は `MeRequestContextResolverTest` が確かめる。
-
 ### SearchText（一覧の検索の文字）
 
 #### 1. マトリクス型PCL
@@ -1566,6 +1533,7 @@
 - C10: `UserAccountServiceTest#passwordVerificationStringHidesEmail（見つからない）` [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- （2巡目 段2）本体の `PasswordVerification#userSummary`（要約を Optional で返す口）は本体のどこからも使われず、本体は `user()` を読んでいたため消した。照合の結果の要約の確かめ（ある・ない）は、`user()` が同じ要約か null かを見る形にした（確かめる中身は変えていない）。
 - 重複候補: 無し。C01 と C06 は利用者の停止の有無が違う。ログインの API からの照合は auth の機能のテスト（この PCL の外）。
 - C03・C04 の「ダミーと1回照合」は、時間の差で登録の有無を推測させないための決まり（認証の失敗の場合のため、決まりで要るテスト）。
 
@@ -1658,54 +1626,51 @@
 - 残した（まとめない）: C02（Unit の登録済み）と C19（IT の登録済み）は、IT が自分のトランザクションで UnexpectedRollback にならないことも確かめるため、層の価値が違う。C03（Unit の一意の違反）は C21 の IT で実際に起こす違反と同じ場合を、モックで作る（まとめる候補: 違反の名前の見分けは Unit でしか細かく見ていない）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 残した（まとめない）: C06〜C13 の不正な値は、DisplayName・PasswordPolicy・PreferenceValues の各表の決まりを作成の口で再び確かめる。ここでは「想定外の誤りとして拒否し DB に触れない」ことが固有で、1件ずつの決まりの細部は値の型のテストに任せられる（まとめる候補: 代表の数件に絞れる）。 段4の理由: 片方を消して他方に任せる形（または表明を外して絞る形）は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 
-### UserAccountService（読み取りの口: findById・findDisplayName・findLanguage・existsByEmail・findSummariesByIds）
+### UserAccountService（読み取りの口: findById・findDisplayName・existsByEmail・findSummariesByIds）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[呼び出す口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ findById | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ findDisplayName |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ findLanguage |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ existsByEmail |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ findSummariesByIds |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-1.6 | └ UserSummary の toString |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |
-| IN | IN-2 | **[対象]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ ある利用者（停止していない） | ◯ |  | ◯ | ◯ |  |  |  |  |  |  | ◯ | ◯ |  |  |  | ◯ |
-| IN | IN-2.2 | └ 停止中の利用者 |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
-| IN | IN-2.3 | └ 無い id |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.4 | └ 登録済みのメールアドレス（前後の空白と大文字を含む） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.5 | └ 未登録のメールアドレス |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.6 | └ null |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-2.7 | └ ID の集合（3人を順不同で、1人は停止中） |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2.8 | └ 無い ID（0・負・最大値）を含む集合 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.9 | └ 空の集合 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 4つの表示の値を持つ要約 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 空 |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 伏せ字の型の氏名（toString は値を出さない） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.4 | └ 保存した言語 |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.5 | └ true（伏せ字の検索を使い、文字列の検索を使わない） |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ false |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.7 | └ NullPointerException |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.8 | └ 要約の停止が false | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.9 | └ 要約の停止が true |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2 | **[まとめて読む]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ id の昇順で、氏名と停止を持つ要約 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.2 | └ 問い合わせは1文 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-2.3 | └ 無い ID を除く |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.4 | └ 空で、文を流さない |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3 | **[文字列の形]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ toString に停止と id を出し、メールと氏名を出さない |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
-| OU | OU-3.2 | └ toString に表示の値を出し、メールと氏名を出さない |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-3.3 | └ UserAdminSummary の toString に id を出し、メール・氏名・ハッシュを出さない |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 | C06 | C07 | C08 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[呼び出す口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ findById | ◯ | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ findDisplayName |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ existsByEmail |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ findSummariesByIds |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.6 | └ UserSummary の toString |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |
+| IN | IN-2 | **[対象]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ ある利用者（停止していない） | ◯ |  | ◯ |  |  |  |  |  |  | ◯ | ◯ |  |  |  | ◯ |
+| IN | IN-2.2 | └ 停止中の利用者 |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
+| IN | IN-2.3 | └ 無い id |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 登録済みのメールアドレス（前後の空白と大文字を含む） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 未登録のメールアドレス |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ null |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-2.7 | └ ID の集合（3人を順不同で、1人は停止中） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2.8 | └ 無い ID（0・負・最大値）を含む集合 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.9 | └ 空の集合 |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 4つの表示の値を持つ要約 | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 空 |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 伏せ字の型の氏名（toString は値を出さない） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ true（伏せ字の検索を使い、文字列の検索を使わない） |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ false |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.7 | └ NullPointerException |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.8 | └ 要約の停止が false | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.9 | └ 要約の停止が true |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2 | **[まとめて読む]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ id の昇順で、氏名と停止を持つ要約 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2.2 | └ 問い合わせは1文 |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-2.3 | └ 無い ID を除く |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.4 | └ 空で、文を流さない |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| OU | OU-3 | **[文字列の形]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ toString に停止と id を出し、メールと氏名を出さない |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
+| OU | OU-3.2 | └ toString に表示の値を出し、メールと氏名を出さない |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| OU | OU-3.3 | └ UserAdminSummary の toString に id を出し、メール・氏名・ハッシュを出さない |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `UserAccountServiceTest#findById（ある）` [Unit]
 - C02: `UserAccountServiceTest#findById（無い）` [Unit]
-- C03: `UserAccountServiceTest#findDisplayNameAndLanguage（氏名）` [Unit]
-- C04: `UserAccountServiceTest#findDisplayNameAndLanguage（言語）` [Unit]
-- C05: `UserAccountServiceTest#findDisplayNameAndLanguage（無い）` [Unit]
+- C03: `UserAccountServiceTest#findDisplayName（氏名）` [Unit]
+- C05: `UserAccountServiceTest#findDisplayName（無い）` [Unit]
 - C06: `UserAccountServiceTest#existsByRedactedEmail（登録済み）` [Unit]
 - C07: `UserAccountServiceTest#existsByRedactedEmail（未登録）` [Unit]
 - C08: `UserAccountServiceTest#existsByRedactedEmail（null）` [Unit]
@@ -1719,6 +1684,7 @@
 - C17: `UserSummariesByIdsIT#stringFormIsRedacted` [IT]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- 消した（2巡目 段2）: C04（`findDisplayNameAndLanguage` の言語の段）と、C05 の言語の確かめ。本体の `UserAccountService#findLanguage` は、作った時から本体のどこからも呼ばれていなかったため消した。テストのメソッドは氏名だけを見る形になり、名前を `findDisplayName` にした（C03・C05 の氏名の確かめは変えていない）。IN-1.3（findLanguage）と OU-1.4（保存した言語）の行は、◯ が無くなったため外した。
 - 消した: C09（`UserAccountServiceTest#summaryCarriesSuspension` の停止していない利用者の段）（残す側は C01）。同じ入力（停止していない利用者の findById）で、C01 の要約の比較（record の全部の項目の一致）が停止の値（false）も含むため、C01 に OU-1.8 の ◯ を付けた。停止中の段（C10）と照合の段は残した。
 - 残した（まとめない）: C12 と C13 は同じ要約の toString を、別のメソッドで別の文字を見て確かめる（まとめる候補）。C11 も同じ形。 段4の理由: 同じ準備で別の確認事項を見るテストで、どちらも他方に含まれない。1つのメソッドにすると流れるケースの数が減る。
 - 停止中の利用者の読みは `UserSuspensionIT`（「UserAccountService（停止・再開）」の表）でも確かめる。
@@ -1787,7 +1753,7 @@
 | IN | IN-1 | **[呼び出す口]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-1.1 | └ findAdminPage | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  | ◯ |  |  |  |
 | IN | IN-1.2 | └ updateProfile |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  | ◯ | ◯ | ◯ |
-| IN | IN-1.3 | └ 管理の型（UserAdminSummary・UserAdminSlice・ProfileCommand・UserAdminRow）の toString |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.3 | └ 管理の型（UserAdminSummary・UserAdminSlice・ProfileCommand）の toString |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
 | IN | IN-2 | **[検索]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-2.1 | └ なし（null） | ◯ |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
 | IN | IN-2.2 | └ 空白だけ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -1847,6 +1813,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した（まとめない）: C08（Unit）と C13（IT）は同じ入力と同じ OU-2.3（IT は実際の列の値を読む）。C07（Unit）と C14（IT）も同じ（IT は SQL を数えて DB に触れないことを確かめる）。どちらも層の価値があるが、Unit の側は IT に含まれる（まとめる候補）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 - 管理の API からの一覧と変更は useradmin の機能のテスト（この PCL の外）。リポジトリの層は「UserRepository（管理の一覧の問い合わせと検索）」の表。
+- （2巡目 段2）DB アクセスの層の投影 `UserAdminRow` と業務処理の層の `UserAdminSummary` は同じ形（7項目・検証・伏せた toString）だったため、`UserAdminSummary` を `user.domain` に移して1つにし、問い合わせの `select new` で直接作る形にした（写しの `toAdminSummary(UserAdminRow)` は消した）。C10 の最後の表明（一覧の行の値の toString にメールと氏名を出さない）は、1つにした `UserAdminSummary` の値で確かめる形になった（表明は変えていない）。
 
 ### UserAccountService（排他の口と管理の印: lockAdminRowsInIdOrder・lockUserRow・findAdminSummary・setAdmin）
 
@@ -2579,45 +2546,6 @@
 - 残した（まとめない）: C20（トークンなし）・C21（行を消した）は「PUT /api/me/preferences（4項目）」の表の C01・C11 と、タイムゾーンの項目の有無だけが違う同じ確かめ（認証の失敗の場合で決まりで要るため、まとめる候補）。C21 は利用者の行が増えないことを見る点が固有。 段4の理由: 認証の失敗の場合で決まりで要る。もとのメソッドは GET・パスワードの口も同じ流れで確かめ（C01・C11 の側）、C21 は利用者の行が増えないことも見るため、形が違い1つの表にできない。
 - まとめた: C24 は「PUT /api/me/preferences（4項目）」の表の C08 と同じ決まりで、段4で1つの表（`MePreferencesApiIT#savingIsNotAudited`）の行にした。C02〜C08 の OU-2.2 との重なりは残した（まとめない）: 同じテストの中で拒否の確かめと続けて数える形で、片方を外すと確かめる中身が減る。
 - 重複候補（表の外）: C01 の3つの状態は「UserRepository.savePreferences」の表の C04〜C06、「UserPreferencesService」の表の C04〜C06 と同じ決まりを、層を変えて3回確かめる（Unit・IT のリポジトリ・API）。API の側は JSON の「項目なし」と「null」の見分けが固有。
-
-### MeRequestContextResolver（要求の文脈の読み取り）
-
-#### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[認証の状態]** |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 認証済みで、名前が数字 | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ 認証なし |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.3 | └ 認証済みの印の無いトークン |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.4 | └ 匿名の認証 |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.5 | └ 名前が数字でない |  |  |  |  | ◯ |  |  |  |
-| IN | IN-2 | **[要求]** |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 送信元・513 文字の User-Agent・トレース ID あり |  |  |  |  |  | ◯ |  |  |
-| IN | IN-2.2 | └ User-Agent とトレース ID なし |  |  |  |  |  |  | ◯ |  |
-| IN | IN-3 | 起動のときに AUTHENTICATION_REQUIRED を登録していない |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[利用者の id]** |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 名前の数字を id として返す | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ authenticationRequired の状態コードは 401 | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ BusinessException（AUTHENTICATION_REQUIRED） |  | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| OU | OU-2 | **[送り手の情報]** |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 送信元・512 文字に切った User-Agent・トレース ID |  |  |  |  |  | ◯ |  |  |
-| OU | OU-2.2 | └ User-Agent とトレース ID が null |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3 | **[起動]** |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ IllegalStateException で AUTHENTICATION_REQUIRED を示す |  |  |  |  |  |  |  | ◯ |
-
-#### 2. 列とテストの対応表
-- C01: `MeRequestContextResolverTest#readsUserId` [Unit]
-- C02: `MeRequestContextResolverTest#missingAuthentication（認証なし）` [Unit]
-- C03: `MeRequestContextResolverTest#missingAuthentication（認証済みの印なし）` [Unit]
-- C04: `MeRequestContextResolverTest#anonymous` [Unit]
-- C05: `MeRequestContextResolverTest#nonNumericName` [Unit]
-- C06: `MeRequestContextResolverTest#origin` [Unit]
-- C07: `MeRequestContextResolverTest#originWithoutOptionalValues` [Unit]
-- C08: `MeRequestContextResolverTest#startupFailsWithoutTheProblemType` [Unit]
-
-#### 3. 変換メモ・抜け漏れ/要確認事項
-- 残した（まとめない）: C06・C07 の User-Agent の切り詰めと空の値は「RequestOrigin」の表の C01・C03 と同じ決まり（切るのは RequestOrigin）。ここでは要求から値を写す配線が固有（まとめる候補: 切り詰めの長さは RequestOrigin の側だけで足りる）。 段4の理由: 層が違い、どちらにも他方に無い確かめがある（データだけが違う同じ形のテストではない）。片方を消して他方に任せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
-- 認証の失敗の場合（C02〜C05）は決まりで要るテスト。API の層では「GET /api/me/preferences」などの表の 401 が対応する。
 
 ### PreferencesRequest・PreferencesResponse（プリファレンスの要求・応答の変換）
 

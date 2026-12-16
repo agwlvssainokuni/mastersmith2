@@ -16,6 +16,7 @@
 package cherry.mastersmith.role.web;
 
 import cherry.mastersmith.common.error.domain.BusinessException;
+import cherry.mastersmith.common.request.web.RequestContextResolver;
 import cherry.mastersmith.common.security.ApiAccess;
 import cherry.mastersmith.common.security.ApiAccessLevel;
 import cherry.mastersmith.group.domain.GroupProblemTypes;
@@ -66,7 +67,7 @@ public class RoleAssignmentController {
 
     private final RoleAssignmentService service;
 
-    private final RoleRequestContextResolver context;
+    private final RequestContextResolver context;
 
     /**
      * 作る。
@@ -74,7 +75,7 @@ public class RoleAssignmentController {
      * @param service 割り当ての業務処理
      * @param context 要求の文脈の読み取り
      */
-    public RoleAssignmentController(RoleAssignmentService service, RoleRequestContextResolver context) {
+    public RoleAssignmentController(RoleAssignmentService service, RequestContextResolver context) {
         this.service = service;
         this.context = context;
     }

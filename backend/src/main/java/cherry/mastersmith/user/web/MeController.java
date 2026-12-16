@@ -16,6 +16,7 @@
 package cherry.mastersmith.user.web;
 
 import cherry.mastersmith.common.error.domain.BusinessException;
+import cherry.mastersmith.common.request.web.RequestContextResolver;
 import cherry.mastersmith.common.security.ApiAccess;
 import cherry.mastersmith.common.security.ApiAccessLevel;
 import cherry.mastersmith.user.domain.FieldErrors;
@@ -57,7 +58,7 @@ public class MeController {
 
     private final UserPreferencesService service;
 
-    private final MeRequestContextResolver context;
+    private final RequestContextResolver context;
 
     /**
      * 作る。
@@ -65,7 +66,7 @@ public class MeController {
      * @param service 自分の設定の業務処理
      * @param context 要求の文脈の読み取り
      */
-    public MeController(UserPreferencesService service, MeRequestContextResolver context) {
+    public MeController(UserPreferencesService service, RequestContextResolver context) {
         this.service = service;
         this.context = context;
     }

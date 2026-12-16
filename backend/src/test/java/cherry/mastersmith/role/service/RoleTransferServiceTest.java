@@ -27,6 +27,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.common.testsupport.RecordingTransactionManager;
 import cherry.mastersmith.dsl.domain.ActiveDsl;
 import cherry.mastersmith.dsl.parse.SafeYamlParser;
@@ -49,7 +50,6 @@ import cherry.mastersmith.role.store.RoleStoreOutcome;
 import cherry.mastersmith.role.store.TransferWrite;
 import cherry.mastersmith.role.store.TransferWritten;
 import cherry.mastersmith.role.testsupport.RoleDslFixture;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;

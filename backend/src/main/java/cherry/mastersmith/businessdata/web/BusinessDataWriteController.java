@@ -24,6 +24,7 @@ import cherry.mastersmith.common.error.domain.BusinessException;
 import cherry.mastersmith.common.error.domain.ProblemType;
 import cherry.mastersmith.common.error.service.ProblemTypeRegistry;
 import cherry.mastersmith.common.observability.TraceIdProvider;
+import cherry.mastersmith.common.request.web.RequestContextResolver;
 import cherry.mastersmith.common.security.ApiAccess;
 import cherry.mastersmith.common.security.ApiAccessLevel;
 import jakarta.servlet.http.HttpServletRequest;
@@ -56,7 +57,7 @@ public class BusinessDataWriteController {
 
     private final BusinessDataWriteService service;
 
-    private final BusinessDataRequestContext context;
+    private final RequestContextResolver context;
 
     private final TraceIdProvider traceIdProvider;
 
@@ -73,7 +74,7 @@ public class BusinessDataWriteController {
      */
     public BusinessDataWriteController(
             BusinessDataWriteService service,
-            BusinessDataRequestContext context,
+            RequestContextResolver context,
             TraceIdProvider traceIdProvider,
             ProblemTypeRegistry registry) {
         this.service = service;

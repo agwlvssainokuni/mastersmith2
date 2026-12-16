@@ -108,9 +108,11 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
-    // テストの JVM のヒープの上限（Gradle の既定は 512MB）。構造の検査（ArchUnit）の各クラスがアプリのクラスの読み込みの結果を
-    // 静的に持ち続けるため、クラスが増えると（Intent 260923-dsl-schema-loader の U4）、10MB を超える DSL を作る U3 のテストで
-    // ヒープが尽きた。テストの件数・カバレッジの下限は変えていない。
+    // テストの JVM のヒープの上限（Gradle の既定は 512MB）。Intent 260923-dsl-schema-loader の U4 で置いた。当時は構造の検査
+    // （ArchUnit）の各クラスがアプリのクラスの読み込みの結果をクラスごとに静的に持ち続けており、クラスが増えると、10MB を超える DSL を
+    // 実際に作る U3 のテストでヒープが尽きたため。2巡目 段1で、読み込みを JVM で1回だけ行う共有の部品（common/testsupport の
+    // ArchClasses）にまとめ、そのテスト（TargetSchemaDslGeneratorTest#overTheSizeLimit）も大きな DSL を作らずに上限+1 バイトの本文を
+    // 返す差し替えにしたため、この値を置いた理由の前提は変わった。値は見直すまで残す。テストの件数・カバレッジの下限は変えていない。
     maxHeapSize = "1g"
     jvmArgs("-XX:+EnableDynamicAgentLoading", "-Xshare:off")
     // 内部DB（H2 2.4.240）の閉じるときの全体の詰め直しのスレッドを 1 本に固定する（本番の Dockerfile の ENTRYPOINT と同じ）。
@@ -138,9 +140,10 @@ tasks.withType<Test>().configureEach {
 tasks.test {
     description = "単体テスト（*Test）を実行する。"
     // 単体テストの JVM だけヒープの上限を 1.5g（1536m。Gradle は小数の表記を読めない）にする（結合テストは上の共通の 1g の
-    // まま）。構造の検査の各クラスが読み込みの結果を静的に持ち続けるため、Intent 261004-role-menu の B7 で navigation の本体の
-    // クラスが増えると、大きな YAML を読む RoleTransferReaderTest でヒープが尽きた（依頼者の決定 A）。テストの件数・カバレッジの
-    // 下限は変えていない。
+    // まま）。Intent 261004-role-menu の B7 で置いた（依頼者の決定 A）。当時は構造の検査の各クラスが読み込みの結果をクラスごとに静的に
+    // 持ち続けており、navigation の本体のクラスが増えると、大きな YAML を読む RoleTransferReaderTest でヒープが尽きたため。2巡目 段1で
+    // 読み込みを JVM で1回だけ行う共有の部品（ArchClasses）にまとめたため、この値を置いた理由の前提は変わった。値は見直すまで残す。
+    // テストの件数・カバレッジの下限は変えていない。
     maxHeapSize = "1536m"
     filter {
         includeTestsMatching("*Test")

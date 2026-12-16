@@ -38,6 +38,9 @@ import org.junit.jupiter.api.Test;
  * <p>{@code role} は Intent 261004-role-menu の B4（U4）で足した（出来事と要求の文脈の {@code RequestOrigin}、B5 で利用者の有無と伏せる
  * 型の要約。設計の依存の向き role → user、NFR6.5）。group と同じく既存の境界テストを緩める変更として、U4 のコード生成の計画に明記して
  * 依頼者の承認を得た（計画の 13節 Q1: A、D-35）。ほかの規則は緩めていない。
+ *
+ * <p>2巡目 段2 で、{@code RequestOrigin} を {@code common.request.domain} へ移した（要求の文脈の読み取りを {@code common} の1つに
+ * まとめたため）。規則は変えていない。
  */
 class UserBoundaryArchitectureTest {
 

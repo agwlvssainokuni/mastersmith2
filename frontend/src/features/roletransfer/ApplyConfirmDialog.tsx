@@ -16,10 +16,11 @@
 //
 // 適用の確かめ（Intent 261004-role-menu の U6 の D25・D8、functional-spec.md の W7.4、AC3.1.3・AC3.1.10）。make-you-chic-ui
 // の Modal（role="alertdialog"、背景のクリックで閉じない、はじめのフォーカスは「やめる」、閉じたら「適用する」へ戻す）。
-// 「やめる」では何も送らない。送信中は閉じず、5 秒を過ぎたら待ちの案内を出す。
-import { Button, Modal } from 'make-you-chic-ui'
-import { useRef, type RefObject } from 'react'
+// 「やめる」では何も送らない。送信中は閉じず、5 秒を過ぎたら待ちの案内を出す。Modal・ボタンの並び・送信中の扱いの
+// 骨組みは共通の部品（src/shared/modal/ConfirmDialog。2巡目 段2）が持つ。
+import type { RefObject } from 'react'
 import { useFeatureText } from '../../shared/i18n/useFeatureText'
+import { ConfirmDialog } from '../../shared/modal/ConfirmDialog'
 import './RoleTransferPage.css'
 
 export interface ApplyConfirmDialogProps {
@@ -48,56 +49,31 @@ export function ApplyConfirmDialog({
   finalFocusRef,
 }: ApplyConfirmDialogProps) {
   const t = useFeatureText()
-  const cancelRef = useRef<HTMLButtonElement>(null)
-  function handleClose(): void {
-    if (!submitting) {
-      onCancel()
-    }
-  }
   return (
-    <Modal
-      open
-      role="alertdialog"
+    <ConfirmDialog
       title={t('roletransfer.apply.title')}
-      onClose={handleClose}
-      initialFocusRef={cancelRef}
-      finalFocusRef={finalFocusRef}
       closeLabel={t('roletransfer.action.close')}
-      closeOnBackdropClick={false}
+      busy={submitting}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+      finalFocusRef={finalFocusRef}
+      className="roletransfer-dialog"
+      testId="roletransfer-apply-dialog"
+      actionsClassName="roletransfer-actions"
+      cancelLabel={t('roletransfer.action.cancel')}
+      cancelTestId="roletransfer-apply-cancel"
+      confirmLabel={t(submitting ? 'roletransfer.action.processing' : 'roletransfer.apply.submit')}
+      confirmTestId="roletransfer-apply-submit"
+      confirmVariant="primary"
     >
-      <div className="roletransfer-dialog" data-testid="roletransfer-apply-dialog">
-        <p className="roletransfer-text">
-          {t('roletransfer.apply.confirm', { count: roleCount, cleared })}
+      <p className="roletransfer-text">
+        {t('roletransfer.apply.confirm', { count: roleCount, cleared })}
+      </p>
+      {submitting && slow && (
+        <p role="status" className="roletransfer-text" data-testid="roletransfer-apply-slow">
+          {t('roletransfer.slow.apply')}
         </p>
-        {submitting && slow && (
-          <p role="status" className="roletransfer-text" data-testid="roletransfer-apply-slow">
-            {t('roletransfer.slow.apply')}
-          </p>
-        )}
-        <div className="roletransfer-actions">
-          <Button
-            ref={cancelRef}
-            variant="secondary"
-            disabled={submitting}
-            onClick={handleClose}
-            data-testid="roletransfer-apply-cancel"
-          >
-            {t('roletransfer.action.cancel')}
-          </Button>
-          <Button
-            variant="primary"
-            loading={submitting}
-            onClick={() => {
-              if (!submitting) {
-                onConfirm()
-              }
-            }}
-            data-testid="roletransfer-apply-submit"
-          >
-            {t(submitting ? 'roletransfer.action.processing' : 'roletransfer.apply.submit')}
-          </Button>
-        </div>
-      </div>
-    </Modal>
+      )}
+    </ConfirmDialog>
   )
 }

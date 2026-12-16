@@ -39,6 +39,8 @@
 | `common/persistence/KeyedUpsertExecutorTest.java` | Unit（本物の H2 のメモリーの DB を使う） |
 | `common/persistence/RowLockFailuresTest.java` | Unit |
 | `common/persistence/RowLockUnavailableExceptionTest.java` | Unit |
+| `common/request/domain/RequestOriginTest.java` | Unit（2巡目 段2で、`user/domain/` から型とともに移した） |
+| `common/request/web/RequestContextResolverTest.java` | Unit（2巡目 段2で、もとの `user/web/MeRequestContextResolverTest`・`useradmin/web/UserAdminRequestContextResolverTest` をまとめた） |
 | `common/security/ApiAccessTest.java` | Unit |
 | `common/security/SecurityExtensionValidatorTest.java` | Unit |
 | `common/text/UnicodeTextTest.java` | Unit |
@@ -82,10 +84,12 @@
 30. KeyedUpsertExecutor（鍵の衝突の判定。isKeyConflict と失った行の例外）（15 列）
 31. CacheControlFilter（応答の Cache-Control）（13 列）
 32. RequestSizeLimitFilter・RequestBodyLimitRoute（要求の本文の上限）（12 列）
+33. RequestOrigin（要求の送り手の情報）（4 列）
+34. RequestContextResolver（要求の文脈の読み取り）（8 列）
 
 ## 重複候補の要約
 
-- 全体で 32 枚の表・369 列（段3で 6 列を消した。前は 380 列。2巡目 段1で 6 列を消した。表の見出しの行で数え直すと 375 列から 369 列）。重複が疑われる列の組は約 45 組だった（同じ層で包まれるもの・単体と IT で同じ組のものを含む）。
+- 全体で 34 枚の表・381 列（段3で 6 列を消した。前は 380 列。2巡目 段1で 6 列を消した。表の見出しの行で数え直すと 375 列から 369 列。2巡目 段2で、user.md・useradmin.md から2枚の表（12 列）をここへ移した・まとめた）。重複が疑われる列の組は約 45 組だった（同じ層で包まれるもの・単体と IT で同じ組のものを含む）。
 - 段3（重複を消す）で消したもの: `SanitizingLogRecordExporterTest#nonStringValueMasked`、`RequestSizeLimitFilterTest#chunkedLimitPlusOneRejected`、`HealthEndpointIT#noStore`（config.md の `SecurityHeadersIT#headersOnEveryResponse`（段4の後は `ExposureIT.SecurityHeaders#headersOnEveryResponse`）のヘルスの場合が同じ要求で no-store だけを確かめる）、`ErrorPathControllerTest#mapsKnownStatuses` の 404 と 413 の2行、`KeyedUpsertExecutorTest#noValueIsExposed` の判定の部分、`BusinessExceptionPropertiesTest#noExtraProperties` の detail の1行。
 - 段3で残したもの: `ErrorResponseIT` の4xx の種類ごとの列（単体は Spring を起動しない MockMvc で、Spring Boot の設定・セキュリティのフィルター・実際の Tomcat を通る価値が IT の側にだけある）、`TracingAndLoggingIT#newTraceWithoutHeader`（同じ構成で 32 桁の16進の形を見るほかのテストが無い）、`DefaultErrorResponseWriterTest#writesUtf8`（生のバイトが UTF-8 であることはこれだけが見る）、`HistogramBucketsIT#httpServerRequestsBuckets`（表の変換メモはまとめる候補）、`ProblemTypeRegistryTest`・`ProblemTypePageIT` に当たる候補（common.error.service の余裕が小さく、問題の種類の重なりは段4で扱う）。
 - いちばん多いのは、例外のエラー応答への変換（4xx）の単体（`GlobalExceptionHandlerTest`）と IT（`ErrorResponseIT`）の7組。405・406・415・壊れた JSON・空の名前・値の欠け・型の誤りを、同じ組で2回ずつ確かめている。IT の価値（実際の Tomcat・トレースID）は代表の数本で足りるため、IT の側の種類ごとの列が消す候補。
@@ -101,6 +105,8 @@
 - 2巡目 段1（テストの時間を短くする）: 文脈・起動を減らすため、`ErrorResponseIT` の入れ子 `ConfiguredBaseUrl`（設定の URL が勝つ。単体の `ProblemBaseUrlResolverTest` に含まれる）、`TraceAspectIT#defaultsBound`・`#filtersWork`（入れ子 `TraceEnabled` の実際の出力と `config.ExposureIT.SecurityHeaders` に含まれる。入れ子は実行中に TRACE に切り替える形にした）を消し、`DatabasePersistenceIT` の起動の確かめ3つを `#dataSurvivesRestart` の最初の起動に寄せた。各表の変換メモに書いた。
 - 段4（重複をまとめる）でまとめたもの: 同じ起動の構成で U2・U3 の問題の種類の説明ページを確かめていた2つのクラス（もとの `AuthProblemTypesIT`・`AccessProblemTypesIT`）を `ProblemTypePageIT` の1つの表（`#featureProblemTypesArePublished`、6つの行）にした（文脈の起動が3回から1回になった。列は auth.md・access.md に置く）。機能ごとの `XxxProblemTypesTest`・`XxxProblemTypeCatalogTest` が同じ形で持っていた確かめ（文言・一覧・登録簿に重ならずに集まる）は、ルートのパッケージの `ProblemTypeCatalogsTest` にまとめ、同じ一覧を2回登録したときの重なりの拒否（group・role・user の `duplicateIsRefused`）は、同じ分岐を通る登録簿の表の C04・C06（`ProblemTypeRegistryTest#duplicateCodeFails`・`#duplicateSlugFails`）に任せて消した（各機能の PCL を参照）。`ProblemTypeRegistryTest`・`ProblemTypeDuplicateStartupIT` は変えていない（common.error.service のカバレッジは、まとめる前と後で同じ行 28/28・分岐 13/16 を確かめた）。`RequestSizeLimitRoutesTest` は、同じ書き手の役を使う `RequestSizeLimitFilterTest` の組 `Routes` にまとめた。スパンを集めるテストの部品は、業務データと navigation の写しを `testsupport/SpanCollector` の1つにした（部品のため表にしない）。流れるケースの数は変わらない（この PCL の列は消していない）。
 - 段4で残した（まとめない）もの: 下の「まとめる候補」と各表の変換メモの候補は、同じ入力で別の確認事項を見るテスト（1つのメソッドにすると流れるケースの数が減る）、層が違う組、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）、秘密・個人の値の漏れの確かめのいずれかのため、各表の変換メモに理由を書いた。
+
+- 2巡目 段2（本体のコードの整理）: 6つの機能（user・useradmin・invitation・group・role・businessdata）の web の層にあった要求の文脈の読み取りの写しを、`common.request.web.RequestContextResolver` の1つにまとめ、送り手の情報の値 `RequestOrigin` を `user.domain` から `common.request.domain` へ移した。テストは、`user.md` の「RequestOrigin」の表をそのまま「RequestOrigin」の表へ移し、`user.md` の「MeRequestContextResolver」と `useradmin.md` の「UserAdminRequestContextResolver」の2枚の表（同じ IN・OU の組の 8 列ずつ）を「RequestContextResolver」の表の 8 列にまとめた（両方の確かめを全部残した）。
 
 ## 表
 
@@ -179,6 +185,7 @@
 - 重複候補: C15 と C18 は、どちらも「種類と説明を渡した業務例外の detail」を確かめる（C18 は追加の項目が空であることも見る）。同じ層のため、C18 の確かめを C15 に足して1つにまとめられる（消す候補は C18 の detail の確かめの1行だけ）。
 - 消した: C18 の detail の確かめの1行（残す側は C15）。同じ生成（種類と説明）と同じ取り出し（`getDetail`）で、説明がそのまま返ることを見る。C18 は追加の項目が空であることだけを見る形になった。
 - C01 の slug の確かめは C17（性質ベース）が任意の code で包む。C01 は resolution と日英の title も見るため残す価値がある。C17 は性質ベースのテストのため、消す候補にしない。
+- （2巡目 段2）本体の `ProblemType#toCode`（slug から code に戻す）は本体のどこからも使われていなかったため消した。C17 の OU-2.2（slug から code へ戻せる）は、テストの中で同じ逆の写し（大文字にしてハイフンを下線にする）をして確かめる形にした（確かめる中身は変えていない。`toSlug` の写しが元に戻せる＝ code ごとに slug が重ならないことの確かめ）。
 - LocalizedText で英語が null の場合と、日本語が空白だけの場合はテストが無い。
 
 
@@ -1497,6 +1504,7 @@
 - C11: `ConstraintViolationsTest#firstViolationMentions`（null） [Unit]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
+- （2巡目 段2）本体の `ConstraintViolations.Evidence#mentions`（文に名前が含まれるか）は本体のどこからも使われず、group・role の store の区分は `evidence.text().contains` で照らしていたため、`mentions` を消して `text()` に寄せた。C01 の OU-1.3 は、`text()` が名前を含むことを直接確かめる形にした（`mentions` は `text.contains` だけをしていたため、確かめる中身は変えていない）。
 - 重複候補: なし。C01 と C06 は同じ形の入力（一意の違反・文に行の値）で、手がかりの中身と文字列の形を分けて見る。同じ層のため1つにまとめられる（まとめる候補。C06 は個人の値の漏れの確かめのため消す候補にしない）。段4でも残した（まとめない）: 同じ入力で別の確認事項を見るテストで、どれも他方に含まれず、1つのメソッドにすると流れるケースの数が減る（データだけが違う同じ形のテストでもない）。片方の確かめを外して他方に寄せる形は共通の決まりの 4 に当たり、段4の依頼で個別に挙げたテストではないため。
 
 
@@ -1703,3 +1711,76 @@
 - C09・C10 は C02 と同じ既定の上限の判定を、道ごとの上限がある構成で見る。道に当たらないことの確かめのため重複ではない。
 - 起動したアプリでの上限（413 の応答）は `ExposureIT.RequestBodyLimit`（`docs/pcl/backend/config.md` の本文の上限の表）にあり、C01・C02・C04 と同じ組を IT で見る。IT は Tomcat と Spring の配線（フィルターの登録と上限の値の結び付け）を確かめるため価値がある。道ごとの上限は DSL の取り込みの PCL にある。段4でも残した（まとめない）: 層が違い、どちらも他方に含まれない。
 - まとめた: 段4で、道ごとの上限の単体テスト（もとの `RequestSizeLimitRoutesTest`。C07〜C13）を、同じ書き手の役と既定の上限（1024）を使う `RequestSizeLimitFilterTest` の組 `Routes`（`@Nested`）にまとめ、書き手の役と書いた種類の控えの写しを1つにした。確かめと流れるケースの数は変えていない。
+
+### RequestOrigin（要求の送り手の情報）
+
+#### 1. マトリクス型PCL
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[User-Agent]** |  |  |  |  |
+| IN | IN-1.1 | └ 513 文字 | ◯ |  |  |  |
+| IN | IN-1.2 | └ 512 文字 |  | ◯ |  |  |
+| IN | IN-1.3 | └ null |  |  | ◯ |  |
+| IN | IN-1.4 | └ 短い値 |  |  |  | ◯ |
+| IN | IN-2 | **[トレース ID]** |  |  |  |  |
+| IN | IN-2.1 | └ null | ◯ | ◯ | ◯ |  |
+| IN | IN-2.2 | └ 値あり |  |  |  | ◯ |
+| IN | IN-3 | **[送信元の IP]** |  |  |  |  |
+| IN | IN-3.1 | └ 値あり | ◯ | ◯ | ◯ |  |
+| IN | IN-3.2 | └ null |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |
+| OU | OU-1.1 | └ User-Agent を 512 文字に切る | ◯ |  |  |  |
+| OU | OU-1.2 | └ User-Agent を 512 文字のまま保つ |  | ◯ |  |  |
+| OU | OU-1.3 | └ User-Agent とトレース ID は null のまま |  |  | ◯ |  |
+| OU | OU-1.4 | └ NullPointerException |  |  |  | ◯ |
+
+#### 2. 列とテストの対応表
+- C01: `RequestOriginTest#userAgentIsCut（513）` [Unit]
+- C02: `RequestOriginTest#userAgentIsCut（512）` [Unit]
+- C03: `RequestOriginTest#optionalValues` [Unit]
+- C04: `RequestOriginTest#sourceIpIsRequired` [Unit]
+
+#### 3. 変換メモ・抜け漏れ/要確認事項
+- 重複候補: 無し。要求から作る側は「RequestContextResolver」の表（`RequestContextResolverTest`）が確かめる。
+- （2巡目 段2）型を `user.domain` から `common.request.domain` へ移したため、テストを `user/domain/` から `common/request/domain/` へ移し、表を `user.md` からここへ移した。列と確かめは変えていない。
+
+### RequestContextResolver（要求の文脈の読み取り）
+
+#### 1. マトリクス型PCL
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[認証の状態]** |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 認証済みで、名前が数字（利用者の ID） | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.2 | └ 認証なし |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.3 | └ 認証済みの印の無いトークン |  |  | ◯ |  |  |  |  |  |
+| IN | IN-1.4 | └ 匿名の認証 |  |  |  | ◯ |  |  |  |  |
+| IN | IN-1.5 | └ 名前が数字でない |  |  |  |  | ◯ |  |  |  |
+| IN | IN-2 | **[要求]** |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 送信元・513 文字の User-Agent・トレース ID あり |  |  |  |  |  | ◯ |  |  |
+| IN | IN-2.2 | └ User-Agent とトレース ID なし |  |  |  |  |  |  | ◯ |  |
+| IN | IN-3 | **[問題の種類の登録簿]** |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 起動のときに AUTHENTICATION_REQUIRED を登録していない |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[利用者の id]** |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 名前の数字を id として返す | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ authenticationRequired の状態コードは 401 | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ BusinessException（AUTHENTICATION_REQUIRED・401） |  | ◯ | ◯ | ◯ | ◯ |  |  |  |
+| OU | OU-2 | **[送り手の情報]** |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 送信元・512 文字に切った User-Agent・トレース ID |  |  |  |  |  | ◯ |  |  |
+| OU | OU-2.2 | └ User-Agent とトレース ID が null |  |  |  |  |  |  | ◯ |  |
+| OU | OU-3 | **[起動]** |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ IllegalStateException で、文に AUTHENTICATION_REQUIRED を含む |  |  |  |  |  |  |  | ◯ |
+
+#### 2. 列とテストの対応表
+- C01: `RequestContextResolverTest#readsUserId` [Unit]
+- C02: `RequestContextResolverTest#missingOrAnonymous（認証なし）` [Unit]
+- C03: `RequestContextResolverTest#missingOrAnonymous（認証済みの印なし）` [Unit]
+- C04: `RequestContextResolverTest#missingOrAnonymous（匿名）` [Unit]
+- C05: `RequestContextResolverTest#nonNumericName` [Unit]
+- C06: `RequestContextResolverTest#origin` [Unit]
+- C07: `RequestContextResolverTest#originWithoutOptionalValues` [Unit]
+- C08: `RequestContextResolverTest#startupFailsWithoutTheProblemType` [Unit]
+
+#### 3. 変換メモ・抜け漏れ/要確認事項
+- まとめた（2巡目 段2）: 6つの機能の web の層の写し（`MeRequestContextResolver`・`UserAdminRequestContextResolver`・`InvitationRequestContextResolver`・`GroupRequestContextResolver`・`RoleRequestContextResolver`・`BusinessDataRequestContext`。判定と作り方は同じで、違いはクラス名と説明だけ。`BusinessDataRequestContext` は利用者 ID の読み取りだけを、`MeRequestContextResolver` だけが `authenticationRequired()` を持っていた）を、この1つの部品にまとめた。単体テストがあったのは前の2つだけで、`user.md` の「MeRequestContextResolver」の表（C01〜C08）と `useradmin.md` の「UserAdminRequestContextResolver」の表（C01〜C08）は、同じ IN・OU の組の列を並べていた。両方の確かめの和を、この表の 8 列にした。C01 は利用者の id と `authenticationRequired` の 401（本人の側にだけあった確かめ）、C02〜C05 は code と状態コード 401（管理の側の確かめ。本人の側は code だけを見ていた）、C06 は値ありの送り手の情報、C07 は値なしの送り手の情報（管理の側は C06 と同じメソッドの後半で、本人の側は別のメソッドで、同じ確かめをしていた。同じ確かめのため1列にした）、C08 は起動の失敗。テストのメソッドは 12 から 6 になった。
+- 認証の失敗の場合（C02〜C05）は決まりで要るテスト。API の層では、各機能の PCL の 401 の表（例: `user.md` の「GET /api/me/preferences」、`useradmin.md` の認可の表）が対応する。
+- 残した（まとめない）: C06・C07 の User-Agent の切り詰めと空の値は「RequestOrigin」の表の C01・C03 と同じ決まり（切るのは RequestOrigin）。ここでは要求から値を写す配線が固有。User-Agent を 512 文字に切ることは、招待の監査（`docs/pcl/backend/invitation.md` の `InvitationAuditIT#adminEvents`）などの監査の IT とも同じ決まり。層が違うため消す候補にしない。

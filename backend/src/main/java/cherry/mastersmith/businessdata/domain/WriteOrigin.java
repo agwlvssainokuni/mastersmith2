@@ -20,7 +20,7 @@ import java.util.Objects;
 /**
  * 書き込みの要求の送り手の情報（Intent 261016-business-data-views の U2、監査の出来事に使う。entities.md の
  * BusinessDataChangedEvent.sourceIp・userAgent・requestPath・traceId）。businessdata は user に依存しないため、user の
- * {@code RequestOrigin} と同じ形を自分で持つ。
+ * {@code RequestOrigin}（2巡目 段2 で {@code common.request.domain} へ移した）と同じ形を自分で持つ。
  *
  * @param sourceIp 接続元IP
  * @param userAgent User-Agent（無ければ null。上限の長さで切る）

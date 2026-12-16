@@ -18,6 +18,7 @@ package cherry.mastersmith.invitation.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.testsupport.AuthApi;
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.common.testsupport.HttpTestClient;
 import cherry.mastersmith.common.testsupport.JsonLogRecords;
 import cherry.mastersmith.common.testsupport.RowLockHolder;
@@ -33,7 +34,6 @@ import cherry.mastersmith.invitation.testsupport.ReceivedMails;
 import cherry.mastersmith.invitation.testsupport.TestInvitationBarrier;
 import cherry.mastersmith.mail.testsupport.MailTestApplication;
 import cherry.mastersmith.mail.testsupport.SmtpTestServer;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
 import java.net.http.HttpResponse;

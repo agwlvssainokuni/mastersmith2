@@ -535,7 +535,8 @@
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02 と `RoleTransferPage` の C04 は、やめると送らない・確かめた後に送ることを共有する。画面の層は送る本文と指紋・後の状態を足すため、価値は別。
-- 同じ形（はじめのフォーカスは「やめる」・やめると送らない・送信中は閉じない）は roleadmin の `DeleteConfirmDialog` にもある。
+- 同じ形（はじめのフォーカスは「やめる」・やめると送らない・送信中は閉じない）は roleadmin の削除の確かめ（`NamedAdminDeleteDialog`、2巡目 段2 で包み `DeleteConfirmDialog` を消した）にもある。
+- 部品の骨組み（2巡目 段2）: `ApplyConfirmDialog` の Modal・ボタンの並び・送信中の扱い（alertdialog・はじめのフォーカスは「やめる」・背景のクリックで閉じない・送信中は閉じず押せない）を、共通の部品 `src/shared/modal/ConfirmDialog` にまとめた。文言・class の名前・data-testid・本文は今のまま渡すため、このテストは変えていない（列・名前・表明は同じ）。骨組みそのものは `docs/pcl/frontend/shared.md` の表 42（`ConfirmDialog`）が確かめる。
 
 ### 権限の受け渡しの画面（`RoleTransferPage`）
 

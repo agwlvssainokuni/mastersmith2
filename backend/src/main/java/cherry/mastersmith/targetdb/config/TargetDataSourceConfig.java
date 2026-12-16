@@ -19,6 +19,7 @@ import cherry.mastersmith.targetdb.domain.DatabaseProduct;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -156,24 +157,47 @@ public class TargetDataSourceConfig {
      */
     static HikariConfig hikariConfig(TargetDbSettings.Usable usable) {
         TargetDbProperties properties = usable.properties();
-        HikariConfig config = new HikariConfig();
-        config.setPoolName(POOL_NAME);
-        config.setDriverClassName(driverClassName(usable.product()));
-        config.setJdbcUrl(jdbcUrl(usable.product(), properties.host(), usable.port(), properties.database()));
+        HikariConfig config = poolConfig(
+                POOL_NAME,
+                usable.product(),
+                properties,
+                usable.port(),
+                ConnectionPurpose.READ,
+                driverProperties(usable.product(), properties));
         config.setUsername(properties.username());
         config.setPassword(properties.password());
         config.setReadOnly(true);
-        config.setMinimumIdle(0);
         config.setMaximumPoolSize(properties.pool().maximumSize());
+        return config;
+    }
+
+    /**
+     * 読み取りと書き込みのプールに共通の設定を組み立てる（2巡目 段2で、2つの写しをまとめた）。資格情報・読み取り専用か・プールの
+     * 大きさは呼び出し元が足す。接続先・使っていない接続を閉じるまでの時間・接続の待ちは読み取りの設定を使う（書き込みも共用。Q1: A）。
+     * 用途（{@code purpose}）は、接続を作るときに流す初期化の文を引く鍵。
+     */
+    static HikariConfig poolConfig(
+            String poolName,
+            DatabaseProduct product,
+            TargetDbProperties properties,
+            int port,
+            ConnectionPurpose purpose,
+            Map<String, String> driverProperties) {
+        HikariConfig config = new HikariConfig();
+        config.setPoolName(poolName);
+        config.setDriverClassName(driverClassName(product));
+        config.setJdbcUrl(jdbcUrl(product, properties.host(), port, properties.database()));
+        config.setMinimumIdle(0);
         config.setIdleTimeout(properties.pool().idleTimeout().toMillis());
         config.setConnectionTimeout(properties.connectTimeout().toMillis());
         // 接続の確かめの待ちは、接続の待ちを超えない値にする（超えると HikariCP が警告を出して切り詰める）。
         config.setValidationTimeout(properties.connectTimeout().toMillis());
         // 起動時に接続しない（プールは初めて使うときに始まる。NFR7.2）。
         config.setInitializationFailTimeout(-1);
-        // 接続を作るときに1回だけ、セッションのタイムゾーンを UTC にする（D5: A。貸すたびには流さない。PostgreSQL も同じ）。
-        config.setConnectionInitSql(connectionInitSql(usable.product(), ConnectionPurpose.READ));
-        driverProperties(usable.product(), properties).forEach(config::addDataSourceProperty);
+        // 接続を作るときに1回だけ、セッションのタイムゾーン（書き込みの MySQL・MariaDB は sql_mode も）を付ける（D5: A・Q3: A・Q6: A。
+        // 貸すたびには流さない。PostgreSQL も同じ）。
+        config.setConnectionInitSql(connectionInitSql(product, purpose));
+        driverProperties.forEach(config::addDataSourceProperty);
         return config;
     }
 
@@ -218,30 +242,44 @@ public class TargetDataSourceConfig {
      * @return ドライバーの設定の名前と値
      */
     static Map<String, String> driverProperties(DatabaseProduct product, TargetDbProperties properties) {
-        Duration connect = properties.connectTimeout().plus(DRIVER_TIMEOUT_MARGIN);
         // 生成・照合・一覧・詳細の4つの上限の最大 + 5 秒（基盤の設計のレビュー R-01）。既定のままなら 25 秒。
-        Duration socket = properties.queryTimeout().longest().plus(SOCKET_TIMEOUT_MARGIN);
+        return driverProperties(
+                product, properties.connectTimeout(), properties.queryTimeout().longest(), false);
+    }
+
+    /**
+     * 種類ごとのドライバーの設定を組み立てる（読み取りと書き込みで共用。2巡目 段2で、2つの写しをまとめた）。接続の待ちは接続の待ちの
+     * 上限 + 2 秒、通信の待ちは {@code queryTimeout} + 5 秒で、MySQL・MariaDB はミリ秒、PostgreSQL は秒の単位。手元のファイルを
+     * 送る機能はどの用途でも無効にし、{@code matchedRows} のとき（MySQL・MariaDB の書き込み）だけ件数を「一致した行」に固定する
+     * （{@code useAffectedRows=false}）。
+     */
+    static Map<String, String> driverProperties(
+            DatabaseProduct product, Duration connectTimeout, Duration queryTimeout, boolean matchedRows) {
+        Duration connect = connectTimeout.plus(DRIVER_TIMEOUT_MARGIN);
+        Duration socket = queryTimeout.plus(SOCKET_TIMEOUT_MARGIN);
         return switch (product) {
-            case MYSQL ->
-                Map.of(
-                        "connectTimeout",
-                        Long.toString(connect.toMillis()),
-                        "socketTimeout",
-                        Long.toString(socket.toMillis()),
-                        "allowLoadLocalInfile",
-                        "false",
-                        "allowUrlInLocalInfile",
-                        "false");
-            case MARIADB ->
-                Map.of(
-                        "connectTimeout", Long.toString(connect.toMillis()),
-                        "socketTimeout", Long.toString(socket.toMillis()),
-                        "allowLocalInfile", "false");
+            case MYSQL -> mysqlFamily(connect, socket, matchedRows, "allowLoadLocalInfile", "allowUrlInLocalInfile");
+            case MARIADB -> mysqlFamily(connect, socket, matchedRows, "allowLocalInfile");
             case POSTGRESQL ->
                 Map.of(
                         "connectTimeout", Long.toString(connect.toSeconds()),
                         "loginTimeout", Long.toString(connect.toSeconds()),
                         "socketTimeout", Long.toString(socket.toSeconds()));
         };
+    }
+
+    /** MySQL・MariaDB のドライバーの設定（待ちはミリ秒）。手元のファイルを送る機能の設定の名前は、ドライバーごとに違う。 */
+    private static Map<String, String> mysqlFamily(
+            Duration connect, Duration socket, boolean matchedRows, String... localFileSettings) {
+        Map<String, String> settings = new HashMap<>();
+        settings.put("connectTimeout", Long.toString(connect.toMillis()));
+        settings.put("socketTimeout", Long.toString(socket.toMillis()));
+        if (matchedRows) {
+            settings.put("useAffectedRows", "false");
+        }
+        for (String name : localFileSettings) {
+            settings.put(name, "false");
+        }
+        return Map.copyOf(settings);
     }
 }

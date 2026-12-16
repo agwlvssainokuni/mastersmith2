@@ -24,6 +24,7 @@ import jakarta.persistence.PersistenceException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -84,7 +85,7 @@ public class GroupStore {
      *     （{@value #GROUP_ROW}）
      */
     public StoreOutcome<Group> lockGroup(long groupId) {
-        try {
+        return attempt(GROUP_ROW, () -> {
             List<Group> rows = entityManager
                     .createQuery(LOCK_GROUP, Group.class)
                     .setParameter("groupId", groupId)
@@ -92,9 +93,7 @@ public class GroupStore {
                     .setHint(LOCK_TIMEOUT_HINT, LOCK_TIMEOUT_MILLIS)
                     .getResultList();
             return rows.isEmpty() ? new StoreOutcome.GroupMissing<>() : new StoreOutcome.Done<>(rows.getFirst());
-        } catch (PersistenceException e) {
-            return StoreFailureClassifier.toOutcome(e, GROUP_ROW, LOGGER);
-        }
+        });
     }
 
     /**
@@ -107,13 +106,7 @@ public class GroupStore {
      */
     public StoreOutcome<Group> insertGroup(GroupName name, Instant now) {
         Group group = new Group(Objects.requireNonNull(name, "name"), now);
-        try {
-            entityManager.persist(group);
-            entityManager.flush();
-            return new StoreOutcome.Done<>(group);
-        } catch (PersistenceException e) {
-            return StoreFailureClassifier.toOutcome(e, GROUP_NAME_KEY, LOGGER);
-        }
+        return flushed(GROUP_NAME_KEY, () -> entityManager.persist(group), group);
     }
 
     /**
@@ -127,13 +120,7 @@ public class GroupStore {
      */
     public StoreOutcome<Group> renameGroup(Group group, GroupName name, Instant now) {
         Objects.requireNonNull(group, "group");
-        try {
-            group.rename(name, now);
-            entityManager.flush();
-            return new StoreOutcome.Done<>(group);
-        } catch (PersistenceException e) {
-            return StoreFailureClassifier.toOutcome(e, GROUP_NAME_KEY, LOGGER);
-        }
+        return flushed(GROUP_NAME_KEY, () -> group.rename(name, now), group);
     }
 
     /**
@@ -145,13 +132,7 @@ public class GroupStore {
      */
     public StoreOutcome<Void> deleteGroup(Group group) {
         Objects.requireNonNull(group, "group");
-        try {
-            entityManager.remove(group);
-            entityManager.flush();
-            return new StoreOutcome.Done<>(null);
-        } catch (PersistenceException e) {
-            return StoreFailureClassifier.toOutcome(e, GROUP_ROW, LOGGER);
-        }
+        return flushed(GROUP_ROW, () -> entityManager.remove(group), null);
     }
 
     /**
@@ -164,13 +145,7 @@ public class GroupStore {
      *     {@link StoreOutcome.Referenced}、主キーの待ちの上限切れなら {@link StoreOutcome.Busy}（{@value #GROUP_MEMBER_KEY}）
      */
     public StoreOutcome<Void> insertMember(long groupId, long userId, Instant now) {
-        try {
-            entityManager.persist(new GroupMembership(groupId, userId, now));
-            entityManager.flush();
-            return new StoreOutcome.Done<>(null);
-        } catch (PersistenceException e) {
-            return StoreFailureClassifier.toOutcome(e, GROUP_MEMBER_KEY, LOGGER);
-        }
+        return flushed(GROUP_MEMBER_KEY, () -> entityManager.persist(new GroupMembership(groupId, userId, now)), null);
     }
 
     /**
@@ -181,15 +156,34 @@ public class GroupStore {
      * @return 消したら true・メンバーでなければ false、待ちの上限切れなら {@link StoreOutcome.Busy}（{@value #GROUP_MEMBER_KEY}）
      */
     public StoreOutcome<Boolean> deleteMember(long groupId, long userId) {
-        try {
+        return attempt(GROUP_MEMBER_KEY, () -> {
             int deleted = entityManager
                     .createQuery(DELETE_MEMBER)
                     .setParameter("groupId", groupId)
                     .setParameter("userId", userId)
                     .executeUpdate();
             return new StoreOutcome.Done<>(deleted > 0);
+        });
+    }
+
+    /** 書き込みの後にその場で DB へ送り（flush）、成功なら値を返す（例外は {@link #attempt} と同じく結果の型に変える）。 */
+    private <T> StoreOutcome<T> flushed(String lockKind, Runnable write, T value) {
+        return attempt(lockKind, () -> {
+            write.run();
+            entityManager.flush();
+            return new StoreOutcome.Done<>(value);
+        });
+    }
+
+    /**
+     * 排他・書き込みを流し、JPA の例外を {@link StoreFailureClassifier} で結果の型に変える（2巡目 段2で、方法ごとの {@code try} と
+     * {@code catch} をまとめた）。
+     */
+    private static <T> StoreOutcome<T> attempt(String lockKind, Supplier<StoreOutcome<T>> work) {
+        try {
+            return work.get();
         } catch (PersistenceException e) {
-            return StoreFailureClassifier.toOutcome(e, GROUP_MEMBER_KEY, LOGGER);
+            return StoreFailureClassifier.toOutcome(e, lockKind, LOGGER);
         }
     }
 }

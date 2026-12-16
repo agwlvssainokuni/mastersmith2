@@ -16,6 +16,7 @@
 package cherry.mastersmith.role.web;
 
 import cherry.mastersmith.common.i18n.domain.AcceptLanguageResolver;
+import cherry.mastersmith.common.request.web.RequestContextResolver;
 import cherry.mastersmith.common.security.ApiAccess;
 import cherry.mastersmith.common.security.ApiAccessLevel;
 import cherry.mastersmith.role.service.MyPermissionService;
@@ -52,7 +53,7 @@ public class MyPermissionsController {
 
     private final MyPermissionService service;
 
-    private final RoleRequestContextResolver context;
+    private final RequestContextResolver context;
 
     /**
      * 作る。
@@ -60,7 +61,7 @@ public class MyPermissionsController {
      * @param service 自分の権限の木の業務処理
      * @param context 要求の文脈の読み取り
      */
-    public MyPermissionsController(MyPermissionService service, RoleRequestContextResolver context) {
+    public MyPermissionsController(MyPermissionService service, RequestContextResolver context) {
         this.service = service;
         this.context = context;
     }

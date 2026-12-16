@@ -19,6 +19,7 @@ import cherry.mastersmith.user.domain.PasswordHash;
 import cherry.mastersmith.user.domain.ProfileUpdate;
 import cherry.mastersmith.user.domain.RedactedText;
 import cherry.mastersmith.user.domain.User;
+import cherry.mastersmith.user.domain.UserAdminSummary;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Pageable;
@@ -114,9 +115,9 @@ public interface UserRepository extends JpaRepository<User, Long>, UserRepositor
      * @param pageable 読み始めの位置と件数（並びは持たせない）
      * @return 行（0〜件数）
      */
-    @Query("select new cherry.mastersmith.user.repository.UserAdminRow(u.userId, u.email, u.displayName, u.language,"
+    @Query("select new cherry.mastersmith.user.domain.UserAdminSummary(u.userId, u.email, u.displayName, u.language,"
             + " u.adminFlag, u.suspended, u.createdAt) from User u order by u.createdAt, u.userId")
-    List<UserAdminRow> findAdminRows(Pageable pageable);
+    List<UserAdminSummary> findAdminRows(Pageable pageable);
 
     /**
      * 管理者による氏名と言語の変更で、氏名と言語の2列だけを書き換える（Intent 260930-user-admin の U3、BR5.2）。
@@ -156,12 +157,12 @@ public interface UserRepository extends JpaRepository<User, Long>, UserRepositor
      * @param pageable 読み始めの位置と件数
      * @return 行（0〜件数）
      */
-    @Query("select new cherry.mastersmith.user.repository.UserAdminRow(u.userId, u.email, u.displayName, u.language,"
+    @Query("select new cherry.mastersmith.user.domain.UserAdminSummary(u.userId, u.email, u.displayName, u.language,"
             + " u.adminFlag, u.suspended, u.createdAt) from User u"
             + " where u.email ilike :#{#pattern.value()} escape '\\'"
             + " or u.displayName ilike :#{#pattern.value()} escape '\\'"
             + " order by u.createdAt, u.userId")
-    List<UserAdminRow> findAdminRowsBySearch(@Param("pattern") RedactedText pattern, Pageable pageable);
+    List<UserAdminSummary> findAdminRowsBySearch(@Param("pattern") RedactedText pattern, Pageable pageable);
 
     /**
      * 1人の利用者の要約の投影を読む（Intent 260930-user-admin の U3、契約 C8 の lockAdminRowsInIdOrder・lockUserRow・findAdminSummary、
@@ -170,9 +171,9 @@ public interface UserRepository extends JpaRepository<User, Long>, UserRepositor
      * @param userId 利用者 ID
      * @return 要約の投影（いなければ空）
      */
-    @Query("select new cherry.mastersmith.user.repository.UserAdminRow(u.userId, u.email, u.displayName, u.language,"
+    @Query("select new cherry.mastersmith.user.domain.UserAdminSummary(u.userId, u.email, u.displayName, u.language,"
             + " u.adminFlag, u.suspended, u.createdAt) from User u where u.userId = :userId")
-    Optional<UserAdminRow> findAdminRow(@Param("userId") long userId);
+    Optional<UserAdminSummary> findAdminRow(@Param("userId") long userId);
 
     /**
      * 有効な管理者（印を持ち停止していない利用者。ロック中も含む）の利用者 ID を、昇順に読む（Intent 260930-user-admin の U3、BR3.1・

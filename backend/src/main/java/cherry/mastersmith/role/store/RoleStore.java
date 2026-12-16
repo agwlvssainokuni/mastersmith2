@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -147,7 +148,7 @@ public class RoleStore {
      *     （{@value #ROLE_ROW}）
      */
     public RoleStoreOutcome<Role> lockRole(long roleId) {
-        try {
+        return attempt(ROLE_ROW, () -> {
             List<Role> rows = entityManager
                     .createQuery(LOCK_ROLE, Role.class)
                     .setParameter("roleId", roleId)
@@ -155,9 +156,7 @@ public class RoleStore {
                     .setHint(LOCK_TIMEOUT_HINT, LOCK_TIMEOUT_MILLIS)
                     .getResultList();
             return rows.isEmpty() ? new RoleStoreOutcome.RoleMissing<>() : new RoleStoreOutcome.Done<>(rows.getFirst());
-        } catch (PersistenceException e) {
-            return RoleStoreClassifier.toOutcome(e, ROLE_ROW, LOGGER);
-        }
+        });
     }
 
     /**
@@ -170,13 +169,7 @@ public class RoleStore {
      */
     public RoleStoreOutcome<Role> insertRole(RoleName name, Instant now) {
         Role role = new Role(Objects.requireNonNull(name, "name"), now);
-        try {
-            entityManager.persist(role);
-            entityManager.flush();
-            return new RoleStoreOutcome.Done<>(role);
-        } catch (PersistenceException e) {
-            return RoleStoreClassifier.toOutcome(e, ROLE_NAME_KEY, LOGGER);
-        }
+        return flushed(ROLE_NAME_KEY, () -> entityManager.persist(role), role);
     }
 
     /**
@@ -190,13 +183,7 @@ public class RoleStore {
      */
     public RoleStoreOutcome<Role> renameRole(Role role, RoleName name, Instant now) {
         Objects.requireNonNull(role, "role");
-        try {
-            role.rename(name, now);
-            entityManager.flush();
-            return new RoleStoreOutcome.Done<>(role);
-        } catch (PersistenceException e) {
-            return RoleStoreClassifier.toOutcome(e, ROLE_NAME_KEY, LOGGER);
-        }
+        return flushed(ROLE_NAME_KEY, () -> role.rename(name, now), role);
     }
 
     /**
@@ -209,7 +196,7 @@ public class RoleStore {
      */
     public RoleStoreOutcome<Void> deleteRole(Role role) {
         Objects.requireNonNull(role, "role");
-        try {
+        return attempt(ROLE_ROW, () -> {
             entityManager
                     .createQuery(DELETE_SETTINGS)
                     .setParameter("roleId", role.getRoleId())
@@ -221,9 +208,7 @@ public class RoleStore {
             entityManager.remove(role);
             entityManager.flush();
             return new RoleStoreOutcome.Done<>(null);
-        } catch (PersistenceException e) {
-            return RoleStoreClassifier.toOutcome(e, ROLE_ROW, LOGGER);
-        }
+        });
     }
 
     /**
@@ -241,7 +226,7 @@ public class RoleStore {
         Objects.requireNonNull(role, "role");
         Objects.requireNonNull(afters, "afters");
         long roleId = role.getRoleId();
-        try {
+        return attempt(ROLE_ROW, () -> {
             for (Map.Entry<PermissionTarget, PermissionValues> entry : afters.entrySet()) {
                 PermissionSetting current =
                         entityManager.find(PermissionSetting.class, new PermissionSettingId(roleId, entry.getKey()));
@@ -259,9 +244,7 @@ public class RoleStore {
             role.touch(now);
             entityManager.flush();
             return new RoleStoreOutcome.Done<>(null);
-        } catch (PersistenceException e) {
-            return RoleStoreClassifier.toOutcome(e, ROLE_ROW, LOGGER);
-        }
+        });
     }
 
     /**
@@ -275,7 +258,7 @@ public class RoleStore {
     public RoleStoreOutcome<Integer> clearPermissions(Role role, List<PermissionTarget> targets, Instant now) {
         Objects.requireNonNull(role, "role");
         Objects.requireNonNull(targets, "targets");
-        try {
+        return attempt(ROLE_ROW, () -> {
             int deleted = 0;
             for (PermissionTarget target : targets) {
                 deleted += entityManager
@@ -291,9 +274,7 @@ public class RoleStore {
                 entityManager.flush();
             }
             return new RoleStoreOutcome.Done<>(deleted);
-        } catch (PersistenceException e) {
-            return RoleStoreClassifier.toOutcome(e, ROLE_ROW, LOGGER);
-        }
+        });
     }
 
     /**
@@ -308,13 +289,10 @@ public class RoleStore {
      */
     public RoleStoreOutcome<Void> assignToUser(Role role, long userId, Instant now) {
         Objects.requireNonNull(role, "role");
-        try {
-            entityManager.persist(new UserRoleAssignment(role.getRoleId(), userId, now));
-            entityManager.flush();
-            return new RoleStoreOutcome.Done<>(null);
-        } catch (PersistenceException e) {
-            return RoleStoreClassifier.toOutcome(e, ROLE_ASSIGNMENT_KEY, LOGGER);
-        }
+        return flushed(
+                ROLE_ASSIGNMENT_KEY,
+                () -> entityManager.persist(new UserRoleAssignment(role.getRoleId(), userId, now)),
+                null);
     }
 
     /**
@@ -330,13 +308,10 @@ public class RoleStore {
      */
     public RoleStoreOutcome<Void> assignToGroup(Role role, long groupId, Instant now) {
         Objects.requireNonNull(role, "role");
-        try {
-            entityManager.persist(new GroupRoleAssignment(role.getRoleId(), groupId, now));
-            entityManager.flush();
-            return new RoleStoreOutcome.Done<>(null);
-        } catch (PersistenceException e) {
-            return RoleStoreClassifier.toOutcome(e, ROLE_ASSIGNMENT_KEY, LOGGER);
-        }
+        return flushed(
+                ROLE_ASSIGNMENT_KEY,
+                () -> entityManager.persist(new GroupRoleAssignment(role.getRoleId(), groupId, now)),
+                null);
     }
 
     /**
@@ -348,16 +323,14 @@ public class RoleStore {
      */
     public RoleStoreOutcome<Boolean> unassignFromUser(Role role, long userId) {
         Objects.requireNonNull(role, "role");
-        try {
+        return attempt(ROLE_ASSIGNMENT_KEY, () -> {
             int deleted = entityManager
                     .createQuery(DELETE_USER_ASSIGNMENT)
                     .setParameter("roleId", role.getRoleId())
                     .setParameter("userId", userId)
                     .executeUpdate();
             return new RoleStoreOutcome.Done<>(deleted > 0);
-        } catch (PersistenceException e) {
-            return RoleStoreClassifier.toOutcome(e, ROLE_ASSIGNMENT_KEY, LOGGER);
-        }
+        });
     }
 
     /**
@@ -369,16 +342,14 @@ public class RoleStore {
      */
     public RoleStoreOutcome<Boolean> unassignFromGroup(Role role, long groupId) {
         Objects.requireNonNull(role, "role");
-        try {
+        return attempt(ROLE_ASSIGNMENT_KEY, () -> {
             int deleted = entityManager
                     .createQuery(DELETE_GROUP_ASSIGNMENT)
                     .setParameter("roleId", role.getRoleId())
                     .setParameter("groupId", groupId)
                     .executeUpdate();
             return new RoleStoreOutcome.Done<>(deleted > 0);
-        } catch (PersistenceException e) {
-            return RoleStoreClassifier.toOutcome(e, ROLE_ASSIGNMENT_KEY, LOGGER);
-        }
+        });
     }
 
     /**
@@ -392,7 +363,7 @@ public class RoleStore {
      */
     public RoleStoreOutcome<Void> saveWorkRoleSelection(long userId, long roleId, Instant now) {
         Objects.requireNonNull(now, "now");
-        try {
+        return attempt(WORK_ROLE_SELECTION_KEY, () -> {
             OffsetDateTime updatedAt = OffsetDateTime.ofInstant(now, ZoneOffset.UTC);
             // どの経路で書いたか（更新・挿入・重なりの後の更新）は呼び出し元に要らないため読み捨てる。
             upsertExecutor.upsert(
@@ -400,9 +371,7 @@ public class RoleStore {
                     new Object[] {roleId, updatedAt, userId},
                     new Object[] {userId, roleId, updatedAt});
             return new RoleStoreOutcome.Done<>(null);
-        } catch (PersistenceException e) {
-            return RoleStoreClassifier.toOutcome(e, WORK_ROLE_SELECTION_KEY, LOGGER);
-        }
+        });
     }
 
     /**
@@ -472,6 +441,27 @@ public class RoleStore {
                     new TransferWritten(created, roleIds.size(), rows.size(), batches.length));
         } catch (DataAccessException e) {
             return RoleStoreClassifier.toOutcome(e, ROLE_ROW, LOGGER);
+        }
+    }
+
+    /** 書き込みの後にその場で DB へ送り（flush）、成功なら値を返す（例外は {@link #attempt} と同じく結果の型に変える）。 */
+    private <T> RoleStoreOutcome<T> flushed(String lockKind, Runnable write, T value) {
+        return attempt(lockKind, () -> {
+            write.run();
+            entityManager.flush();
+            return new RoleStoreOutcome.Done<>(value);
+        });
+    }
+
+    /**
+     * 排他・書き込みを流し、JPA の例外を {@link RoleStoreClassifier} で結果の型に変える（2巡目 段2で、方法ごとの {@code try} と
+     * {@code catch} をまとめた。権限の YAML の適用は、途中の段と JDBC の例外を分けて受けるため使わない）。
+     */
+    private static <T> RoleStoreOutcome<T> attempt(String lockKind, Supplier<RoleStoreOutcome<T>> work) {
+        try {
+            return work.get();
+        } catch (PersistenceException e) {
+            return RoleStoreClassifier.toOutcome(e, lockKind, LOGGER);
         }
     }
 

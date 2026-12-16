@@ -14,12 +14,16 @@
  * limitations under the License.
  */
 //
-// 候補の Modal（Intent 261004-role-menu の U6 の D17・D18、functional-spec.md の W5.2・W5.3・4.4、frontend-components.md
-// の 2.2・8節、AC2.2.15・AC2.2.16）。利用者は氏名かメールアドレスの一部で検索（Enter でも、打つたびには読まない、最大
-// 20 件）、グループは 20 件ずつのページ送り。1件ずつ足し、足した後も開いたまま、その候補を済みに変えて結果を Modal の中の
-// role="status" で伝える。済み・利用停止は文字で示し、済みの候補は「足す」を押せず、理由の文字と aria-describedby で
-// 結ぶ。検索の文字は画面でも上限（254 コードポイント）を確かめる（shared/validation/searchText、判定の正はサーバー）。
-// 閉じたら呼ぶ側が一覧を読み直す。名前・メールアドレスは React の文字として描く。groupadmin にも同じ形を持つ。
+// グループ・ロールの候補の Modal（Intent 261004-role-menu の U6 の D17・D18、functional-spec.md の W5.2・W5.3・W6.3・4.4、
+// frontend-components.md の 2.2・4節・8節、AC2.1.8・AC2.2.15・AC2.2.16）。groupadmin（メンバーを足す）と roleadmin
+// （利用者・グループを割り当てる）が同じ形を持っていたため、ここに1つにまとめた（2巡目 段2）。文言の鍵・data-testid・
+// class の名前は機能の接頭辞（prefix）から組み、機能ごとに違う外枠の data-testid と補足の文字の class は呼ぶ側から受け取る。
+// 利用者は氏名かメールアドレスの一部で検索（Enter でも、打つたびには読まない、最大 20 件）、グループは 20 件ずつのページ
+// 送り。1件ずつ足し、足した後も開いたまま、その候補を済みに変えて結果を Modal の中の role="status" で伝える。済み・利用停止
+// は文字で示し、済みの候補は「足す」を押せず、理由の文字と aria-describedby で結ぶ。検索の文字は画面でも上限
+// （254 コードポイント）を確かめる（shared/validation/searchText、判定の正はサーバー）。閉じたら呼ぶ側が読み直す。
+// 名前・メールアドレスは React の文字として描く。候補の行の `<prefix>-target`・`<prefix>-wrap` と補足の文字の class は、
+// 機能の画面の CSS（詳細の画面・割り当ての画面の表と同じ見た目）が当てる。
 import { Button, FormField, Modal, TextInput } from 'make-you-chic-ui'
 import {
   useCallback,
@@ -30,10 +34,10 @@ import {
   type FormEvent,
   type RefObject,
 } from 'react'
-import { pageCount, PAGE_SIZE } from '../../shared/paging/paging'
-import { checkSearchInput } from '../../shared/validation/searchText'
-import { useFeatureText } from '../../shared/i18n/useFeatureText'
-import './AssignmentPanel.css'
+import { pageCount, PAGE_SIZE } from '../paging/paging'
+import { checkSearchInput } from '../validation/searchText'
+import { useFeatureText } from '../i18n/useFeatureText'
+import './NamedAdmin.css'
 
 /** 候補の1件 */
 export interface Candidate {
@@ -61,22 +65,26 @@ export interface AddResult {
   values?: Readonly<Record<string, string | number>>
 }
 
-export interface CandidateDialogProps {
+export interface NamedAdminCandidateDialogProps {
+  /** 機能の接頭辞（文言の鍵・data-testid・class の名前の頭。例: groupadmin） */
+  prefix: string
   /** 利用者は検索、グループはページ送り */
   kind: 'user' | 'group'
-  /** 題 */
-  title: string
+  /** 題の文言の鍵 */
+  titleKey: string
+  /** Modal の中の外枠の data-testid（例: groupadmin-candidate・roleadmin-candidate-user） */
+  testId: string
+  /** 候補の補足（メールアドレス・利用停止・済みの理由）の class（例: groupadmin-sub・roleadmin-physical） */
+  noteClassName: string
   /** 開いた時点で済みか */
   isTaken: (id: number) => boolean
-  /** 済みの印の文字 */
-  takenLabel: string
   /** 利用者の検索（kind が user のとき） */
   search?: (text: string) => Promise<Candidate[]>
   /** グループの1ページ（kind が group のとき） */
   loadPage?: (page: number) => Promise<CandidatePage>
   /** 1件を足す */
   onAdd: (candidate: Candidate) => Promise<AddResult>
-  /** 閉じる（呼ぶ側が一覧を読み直す） */
+  /** 閉じる（呼ぶ側が読み直す） */
   onClose: () => void
   /** 閉じた後にフォーカスを戻す先 */
   finalFocusRef?: RefObject<HTMLElement | null>
@@ -84,18 +92,20 @@ export interface CandidateDialogProps {
 
 type Phase = 'idle' | 'loading' | 'results' | 'failed'
 
-/** 候補の Modal */
-export function CandidateDialog({
+/** グループ・ロールの候補の Modal */
+export function NamedAdminCandidateDialog({
+  prefix,
   kind,
-  title,
+  titleKey,
+  testId,
+  noteClassName,
   isTaken,
-  takenLabel,
   search,
   loadPage,
   onAdd,
   onClose,
   finalFocusRef,
-}: CandidateDialogProps) {
+}: NamedAdminCandidateDialogProps) {
   const t = useFeatureText()
   const inputRef = useRef<HTMLInputElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -138,7 +148,7 @@ export function CandidateDialog({
         setPage(next)
         setPhase('results')
         setStatus(
-          t('roleadmin.pager.status', {
+          t(`${prefix}.pager.status`, {
             page: next,
             pages: pageCount(result.total),
             total: result.total,
@@ -147,11 +157,11 @@ export function CandidateDialog({
       } catch {
         if (mounted.current && current === seq.current) {
           setPhase('failed')
-          setStatus(t('roleadmin.candidate.loadFailed'))
+          setStatus(t(`${prefix}.candidate.loadFailed`))
         }
       }
     },
-    [loadPage, t],
+    [loadPage, prefix, t],
   )
 
   // グループの候補は開いたら1ページ目を読む。状態の更新を効果の中で同期に呼ばないよう、マイクロタスクで始める。
@@ -173,7 +183,7 @@ export function CandidateDialog({
     }
     const checked = checkSearchInput(input)
     if (!checked.ok) {
-      setSearchError(t('roleadmin.candidate.searchTooLong'))
+      setSearchError(t(`${prefix}.candidate.searchTooLong`))
       inputRef.current?.focus()
       return
     }
@@ -181,7 +191,7 @@ export function CandidateDialog({
     seq.current += 1
     const current = seq.current
     setPhase('loading')
-    setStatus(t('roleadmin.candidate.searching'))
+    setStatus(t(`${prefix}.candidate.searching`))
     try {
       const result = await search(checked.searchText)
       if (!mounted.current || current !== seq.current) {
@@ -191,13 +201,13 @@ export function CandidateDialog({
       setPhase('results')
       setStatus(
         result.length > 0
-          ? t('roleadmin.candidate.results', { count: Math.min(result.length, PAGE_SIZE) })
-          : t('roleadmin.candidate.none'),
+          ? t(`${prefix}.candidate.results`, { count: Math.min(result.length, PAGE_SIZE) })
+          : t(`${prefix}.candidate.none`),
       )
     } catch {
       if (mounted.current && current === seq.current) {
         setPhase('failed')
-        setStatus(t('roleadmin.candidate.loadFailed'))
+        setStatus(t(`${prefix}.candidate.loadFailed`))
       }
     }
   }
@@ -241,17 +251,17 @@ export function CandidateDialog({
   return (
     <Modal
       open
-      title={title}
+      title={t(titleKey)}
       onClose={handleClose}
       initialFocusRef={kind === 'user' ? inputRef : closeRef}
       finalFocusRef={finalFocusRef}
-      closeLabel={t('roleadmin.action.close')}
+      closeLabel={t(`${prefix}.action.close`)}
       closeOnBackdropClick={false}
     >
-      <div className="roleadmin-dialog" data-testid={`roleadmin-candidate-${kind}`}>
+      <div className={`${prefix}-dialog`} data-testid={testId}>
         {kind === 'user' && (
-          <form className="roleadmin-candidate-search" noValidate onSubmit={handleSubmit}>
-            <FormField label={t('roleadmin.candidate.searchLabel')} error={searchError}>
+          <form className={`${prefix}-candidate-search`} noValidate onSubmit={handleSubmit}>
+            <FormField label={t(`${prefix}.candidate.searchLabel`)} error={searchError}>
               <TextInput
                 ref={inputRef}
                 type="search"
@@ -261,21 +271,21 @@ export function CandidateDialog({
                   setInput(value)
                   setSearchError(undefined)
                 }}
-                data-testid="roleadmin-candidate-input"
+                data-testid={`${prefix}-candidate-input`}
               />
             </FormField>
             <div>
               <Button type="submit" variant="secondary" loading={phase === 'loading'}>
-                {t('roleadmin.candidate.search')}
+                {t(`${prefix}.candidate.search`)}
               </Button>
             </div>
           </form>
         )}
-        <p role="status" className="roleadmin-status" data-testid="roleadmin-candidate-status">
-          {phase === 'loading' && kind === 'group' ? t('roleadmin.candidate.loading') : status}
+        <p role="status" className={`${prefix}-status`} data-testid={`${prefix}-candidate-status`}>
+          {phase === 'loading' && kind === 'group' ? t(`${prefix}.candidate.loading`) : status}
         </p>
         {items.length > 0 && phase !== 'failed' && (
-          <ul className="roleadmin-candidates" aria-label={t('roleadmin.candidate.list')}>
+          <ul className={`${prefix}-candidates`} aria-label={t(`${prefix}.candidate.list`)}>
             {items.map((candidate) => {
               const done = isTaken(candidate.id) || taken.has(candidate.id)
               const gone = unavailable.has(candidate.id)
@@ -283,26 +293,20 @@ export function CandidateDialog({
               return (
                 <li
                   key={candidate.id}
-                  className="roleadmin-candidate"
-                  data-testid={`roleadmin-candidate-row-${candidate.id}`}
+                  className={`${prefix}-candidate`}
+                  data-testid={`${prefix}-candidate-row-${candidate.id}`}
                 >
-                  <span className="roleadmin-target">
-                    <span className="roleadmin-wrap">{candidate.name}</span>
+                  <span className={`${prefix}-target`}>
+                    <span className={`${prefix}-wrap`}>{candidate.name}</span>
                     {candidate.email !== undefined && (
-                      <span className="roleadmin-wrap roleadmin-physical">{candidate.email}</span>
+                      <span className={`${prefix}-wrap ${noteClassName}`}>{candidate.email}</span>
                     )}
                     {candidate.suspended === true && (
-                      <span className="roleadmin-physical">{t('roleadmin.suspended')}</span>
+                      <span className={noteClassName}>{t(`${prefix}.suspended`)}</span>
                     )}
                     {(done || gone) && (
-                      <span id={reasonId} className="roleadmin-physical">
-                        {done
-                          ? takenLabel
-                          : t(
-                              kind === 'user'
-                                ? 'roleadmin.user.missing'
-                                : 'roleadmin.group.missing',
-                            )}
+                      <span id={reasonId} className={noteClassName}>
+                        {done ? t(`${prefix}.candidate.taken`) : t(`${prefix}.${kind}.missing`)}
                       </span>
                     )}
                   </span>
@@ -312,17 +316,17 @@ export function CandidateDialog({
                     disabled={done || gone}
                     loading={addingId === candidate.id}
                     aria-describedby={done || gone ? reasonId : undefined}
-                    aria-label={t('roleadmin.candidate.addName', { name: candidate.name })}
+                    aria-label={t(`${prefix}.candidate.addName`, { name: candidate.name })}
                     onClick={() => void add(candidate)}
                   >
-                    {t('roleadmin.candidate.add')}
+                    {t(`${prefix}.candidate.add`)}
                   </Button>
                 </li>
               )
             })}
           </ul>
         )}
-        <div className="roleadmin-dialog-actions">
+        <div className={`${prefix}-dialog-actions`}>
           {kind === 'group' && pages > 1 && (
             <>
               <Button
@@ -331,7 +335,7 @@ export function CandidateDialog({
                 disabled={page <= 1 || phase === 'loading'}
                 onClick={() => void showPage(page - 1)}
               >
-                {t('roleadmin.pager.prev')}
+                {t(`${prefix}.pager.prev`)}
               </Button>
               <Button
                 variant="secondary"
@@ -339,7 +343,7 @@ export function CandidateDialog({
                 disabled={page >= pages || phase === 'loading'}
                 onClick={() => void showPage(page + 1)}
               >
-                {t('roleadmin.pager.next')}
+                {t(`${prefix}.pager.next`)}
               </Button>
             </>
           )}
@@ -348,9 +352,9 @@ export function CandidateDialog({
             variant="secondary"
             disabled={addingId !== null}
             onClick={handleClose}
-            data-testid="roleadmin-candidate-close"
+            data-testid={`${prefix}-candidate-close`}
           >
-            {t('roleadmin.action.close')}
+            {t(`${prefix}.action.close`)}
           </Button>
         </div>
       </div>

@@ -26,6 +26,7 @@ import cherry.mastersmith.user.domain.Preferences;
 import cherry.mastersmith.user.domain.SearchText;
 import cherry.mastersmith.user.domain.Theme;
 import cherry.mastersmith.user.domain.User;
+import cherry.mastersmith.user.domain.UserAdminSummary;
 import cherry.mastersmith.user.repository.UserRepository;
 import java.time.Instant;
 import java.util.List;

@@ -16,7 +16,7 @@
 package cherry.mastersmith.useradmin.service;
 
 import cherry.mastersmith.auth.domain.LockView;
-import cherry.mastersmith.user.service.UserAdminSummary;
+import cherry.mastersmith.user.domain.UserAdminSummary;
 import java.util.Objects;
 
 /**

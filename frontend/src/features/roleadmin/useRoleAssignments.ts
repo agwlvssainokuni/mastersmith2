@@ -21,12 +21,16 @@
 // - 利用者の直接の割り当てを外すとき（Should の D19）、その利用者のロールを読み、出どころが直接だけなら確かめを出す。
 //   読めなければ条件だけの文言で確かめる。グループ経由で残るなら確かめずに外す。
 // - 拒否は code と状態だけで文言を選ぶ。403 は骨組みに渡し、ROLE_NOT_FOUND は onMissing（D32）。
-import { responseStatus } from '../../shared/api-client/apiError'
+import { isUnauthorized } from '../../shared/api-client/apiError'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { runAfterModalClosed } from '../../shared/modal/afterModalClosed'
+import { useAfterModalClosed } from '../../shared/modal/useAfterModalClosed'
 import { rolePath, userRolesPath, type RoleAdminApi } from './api/roleAdminApi'
 import type { AssignedGroup, AssignedUser, RoleAssignments } from './api/types'
-import type { AddResult, Candidate, CandidatePage } from './CandidateDialog'
+import type {
+  AddResult,
+  Candidate,
+  CandidatePage,
+} from '../../shared/named-admin/NamedAdminCandidateDialog'
 import { failureMessageKey, knownCode } from './failureMessage'
 import { createLatestLoad } from '../../shared/latest-load/latestLoad'
 import { removalImpact } from './removalImpact'
@@ -67,6 +71,7 @@ export function useRoleAssignments({
   onMissing,
 }: UseRoleAssignmentsOptions) {
   const slowNotice = useSlowNotice()
+  const afterDialogClosed = useAfterModalClosed()
   const [phase, setPhase] = useState<AssignmentsPhase>('loading')
   const [assignments, setAssignments] = useState<RoleAssignments>({ users: [], groups: [] })
   const [picker, setPicker] = useState<'none' | 'user' | 'group'>('none')
@@ -78,7 +83,6 @@ export function useRoleAssignments({
   const latest = useRef(createLatestLoad())
   const forbidden = useRef(reportForbidden)
   const missing = useRef(onMissing)
-  const cancelAfterClose = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     forbidden.current = reportForbidden
@@ -91,14 +95,12 @@ export function useRoleAssignments({
     return () => {
       mounted.current = false
       load.invalidate()
-      cancelAfterClose.current?.()
-      cancelAfterClose.current = null
     }
   }, [])
 
   /** 401・403・ROLE_NOT_FOUND を扱ったら true。 */
   const handledCommonly = useCallback((error: unknown, apiPath: string): boolean => {
-    if (responseStatus(error) === 401) {
+    if (isUnauthorized(error)) {
       setPicker('none')
       setConfirm(null)
       return true
@@ -148,13 +150,7 @@ export function useRoleAssignments({
   }, [load])
 
   function reloadAfterDialogClosed(): void {
-    cancelAfterClose.current?.()
-    cancelAfterClose.current = runAfterModalClosed(() => {
-      cancelAfterClose.current = null
-      if (mounted.current) {
-        void load()
-      }
-    })
+    afterDialogClosed(() => void load())
   }
 
   function retry(): void {

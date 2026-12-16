@@ -20,13 +20,8 @@
 // （文言の鍵の接頭辞・API の関数と道・失敗の code・使用中の数）を渡すだけ。使用中の知らせにリンクは添えない。
 import type { FeatureText } from '../../shared/i18n/useFeatureText'
 import {
-  namedAdminListViewOf,
   useNamedAdminList,
   type NamedAdminListConfig,
-  type NamedAdminListDialog,
-  type NamedAdminListFocus,
-  type NamedAdminListNotice,
-  type NamedAdminListView,
 } from '../../shared/named-admin/useNamedAdminList'
 import {
   groupListPath,
@@ -36,18 +31,6 @@ import {
 } from './api/groupAdminApi'
 import type { GroupPage, GroupRow } from './api/types'
 import { failureMessageKey, inUseCounts, knownCode } from './failureMessage'
-
-/** 一覧の画面の状態（4.1） */
-export type GroupListView = NamedAdminListView
-
-/** 開いている Modal（4.1 の dialog-open） */
-export type GroupListDialog = NamedAdminListDialog<GroupRow>
-
-/** 画面の上の知らせ（D30。1つだけ持ち、次の操作で置き換える） */
-export type GroupListNotice = NamedAdminListNotice
-
-/** 読み込みの後のフォーカスの行き先 */
-export type GroupListFocus = NamedAdminListFocus
 
 /** フックが受ける口 */
 export interface UseGroupListOptions {
@@ -80,14 +63,6 @@ const GROUP_LIST_CONFIG: NamedAdminListConfig<GroupAdminApi, GroupRow, GroupPage
   knownCode,
   failureMessageKey,
   inUseCounts,
-}
-
-/** 一覧の画面の状態を導く（4.1）。 */
-export function groupListViewOf(
-  loadState: 'loading' | 'reloading' | 'loaded' | 'failed',
-  list: GroupPage | null,
-): GroupListView {
-  return namedAdminListViewOf(loadState, list)
 }
 
 /** S6 の状態と操作 */

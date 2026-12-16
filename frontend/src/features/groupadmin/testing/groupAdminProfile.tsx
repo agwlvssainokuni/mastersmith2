@@ -15,14 +15,15 @@
  */
 //
 // グループの管理の画面の、共通のテスト（src/shared/named-admin/testing/）に渡す違い（テストからだけ使う。画面からは
-// 読み込まない）。一覧・名前の Modal・削除の確かめ・行の操作は、グループの薄い包み（GroupListPage・GroupNameDialog・
-// DeleteConfirmDialog・GroupRowActions）を描き、包みの配線もあわせて確かめる。
+// 読み込まない）。一覧と名前の Modal は、グループの薄い包み（GroupListPage・GroupNameDialog。名前の Modal は詳細の画面も
+// 使う）を描き、包みの配線もあわせて確かめる。削除の確かめと行の操作は、一覧の画面（NamedAdminListPage）と同じく共通の
+// 部品（NamedAdminDeleteDialog・NamedAdminRowActions）に接頭辞 groupadmin と詳細の道を渡して描く。
+import { NamedAdminDeleteDialog } from '../../../shared/named-admin/NamedAdminDeleteDialog'
+import { NamedAdminRowActions } from '../../../shared/named-admin/NamedAdminRowActions'
 import type { Group, GroupPage, GroupRow } from '../api/types'
-import { DeleteConfirmDialog } from '../DeleteConfirmDialog'
 import { GroupListPage } from '../GroupListPage'
 import { GroupNameDialog } from '../GroupNameDialog'
-import { GroupRowActions } from '../GroupRowActions'
-import { GROUP_LIST_PATH } from '../paths'
+import { GROUP_LIST_PATH, groupDetailPath } from '../paths'
 import { registration } from '../registration'
 import type { NamedAdminTestProfile } from '../../../shared/named-admin/testing/namedAdminTestProfile'
 import {
@@ -57,9 +58,16 @@ export const GROUP_ADMIN_PROFILE: NamedAdminTestProfile<
     }),
   listPage: (api) => <GroupListPage api={api} />,
   nameDialog: (props) => <GroupNameDialog {...props} />,
-  deleteDialog: (props) => <DeleteConfirmDialog {...props} />,
+  deleteDialog: (props) => <NamedAdminDeleteDialog prefix="groupadmin" {...props} />,
   rowActions: ({ id, name, busy, onSelect }) => (
-    <GroupRowActions group={groupRowOf({ groupId: id, name })} busy={busy} onSelect={onSelect} />
+    <NamedAdminRowActions
+      prefix="groupadmin"
+      id={id}
+      name={name}
+      detailPath={groupDetailPath(id)}
+      busy={busy}
+      onSelect={onSelect}
+    />
   ),
   rowOf: ({ id, name } = {}) =>
     groupRowOf({

@@ -92,28 +92,17 @@ public class TargetWriteDataSourceConfig {
     static HikariConfig hikariConfig(TargetDbWriteSettings.Usable usable) {
         TargetDbProperties properties = usable.read().properties();
         DatabaseProduct product = usable.product();
-        HikariConfig config = new HikariConfig();
-        config.setPoolName(POOL_NAME);
-        config.setDriverClassName(TargetDataSourceConfig.driverClassName(product));
-        config.setJdbcUrl(TargetDataSourceConfig.jdbcUrl(
-                product, properties.host(), usable.read().port(), properties.database()));
+        HikariConfig config = TargetDataSourceConfig.poolConfig(
+                POOL_NAME,
+                product,
+                properties,
+                usable.read().port(),
+                TargetDataSourceConfig.ConnectionPurpose.WRITE,
+                driverProperties(product, properties.connectTimeout(), usable.queryTimeout()));
         config.setUsername(usable.write().username());
         config.setPassword(usable.write().password());
         config.setReadOnly(false);
-        config.setMinimumIdle(0);
         config.setMaximumPoolSize(usable.write().pool().maximumSize());
-        // 使っていない接続を閉じるまでの時間は、読み取りの pool.idle-timeout を共用する（Q1: A）。
-        config.setIdleTimeout(properties.pool().idleTimeout().toMillis());
-        // 借りる待ちと確かめの待ちは、既存の接続の待ちを共用する。
-        config.setConnectionTimeout(properties.connectTimeout().toMillis());
-        config.setValidationTimeout(properties.connectTimeout().toMillis());
-        // 起動時に接続しない（プールは初めて使うときに始まる）。
-        config.setInitializationFailTimeout(-1);
-        // 接続を作るときに1回だけ、タイムゾーン（MySQL・MariaDB は sql_mode も）を付ける（Q3: A・Q6: A。貸すたびには流さない）。
-        config.setConnectionInitSql(
-                TargetDataSourceConfig.connectionInitSql(product, TargetDataSourceConfig.ConnectionPurpose.WRITE));
-        driverProperties(product, properties.connectTimeout(), usable.queryTimeout())
-                .forEach(config::addDataSourceProperty);
         return config;
     }
 
@@ -128,36 +117,6 @@ public class TargetWriteDataSourceConfig {
      */
     static Map<String, String> driverProperties(
             DatabaseProduct product, Duration connectTimeout, Duration writeTimeout) {
-        Duration connect = connectTimeout.plus(TargetDataSourceConfig.DRIVER_TIMEOUT_MARGIN);
-        Duration socket = writeTimeout.plus(TargetDataSourceConfig.SOCKET_TIMEOUT_MARGIN);
-        return switch (product) {
-            case MYSQL ->
-                Map.of(
-                        "connectTimeout",
-                        Long.toString(connect.toMillis()),
-                        "socketTimeout",
-                        Long.toString(socket.toMillis()),
-                        "useAffectedRows",
-                        "false",
-                        "allowLoadLocalInfile",
-                        "false",
-                        "allowUrlInLocalInfile",
-                        "false");
-            case MARIADB ->
-                Map.of(
-                        "connectTimeout",
-                        Long.toString(connect.toMillis()),
-                        "socketTimeout",
-                        Long.toString(socket.toMillis()),
-                        "useAffectedRows",
-                        "false",
-                        "allowLocalInfile",
-                        "false");
-            case POSTGRESQL ->
-                Map.of(
-                        "connectTimeout", Long.toString(connect.toSeconds()),
-                        "loginTimeout", Long.toString(connect.toSeconds()),
-                        "socketTimeout", Long.toString(socket.toSeconds()));
-        };
+        return TargetDataSourceConfig.driverProperties(product, connectTimeout, writeTimeout, true);
     }
 }

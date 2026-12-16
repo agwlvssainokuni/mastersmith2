@@ -18,7 +18,7 @@ package cherry.mastersmith.role.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import cherry.mastersmith.user.domain.RequestOrigin;
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

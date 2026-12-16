@@ -21,9 +21,10 @@
 // - 削除されたか分からないとき（D4: A）: 文と、一覧を読み直して確かめる入口を出す。もう一度「削除する」を押すと、
 //   「削除済みかもしれません」の確かめ（はじめのフォーカスは「やめる」）に替えてから送る。
 // - 行の値・主キーを data-testid・id に入れない。
-import { Alert, Button, Modal } from 'make-you-chic-ui'
-import { useRef } from 'react'
+// Modal・ボタンの並び・送信中の扱いの骨組みは共通の部品（src/shared/modal/ConfirmDialog。2巡目 段2）が持つ。
+import { Alert } from 'make-you-chic-ui'
 import { useTranslation } from 'react-i18next'
+import { ConfirmDialog } from '../../shared/modal/ConfirmDialog'
 import './tablesCommon.css'
 
 /** 確かめの段（confirm: 初めの確かめ、maybe: 分からなかった後の確かめ） */
@@ -60,72 +61,46 @@ export function DeleteConfirmModal({
   onConfirm,
 }: DeleteConfirmModalProps) {
   const { t } = useTranslation()
-  const cancelRef = useRef<HTMLButtonElement>(null)
-
-  function handleClose(): void {
-    if (!busy) {
-      onCancel()
-    }
-  }
 
   return (
-    <Modal
-      open
-      role="alertdialog"
+    <ConfirmDialog
       title={phase === 'maybe' ? t('tables.write.maybeSavedTitle') : title}
-      onClose={handleClose}
-      initialFocusRef={cancelRef}
       closeLabel={t('tables.delete.cancel')}
-      closeOnBackdropClick={false}
+      busy={busy}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+      className="tables-dialog"
+      testId="tables-delete-dialog"
+      actionsClassName="tables-dialog-actions"
+      cancelLabel={t('tables.delete.cancel')}
+      cancelTestId="tables-delete-cancel"
+      confirmLabel={phase === 'maybe' ? t('tables.write.sendAgain') : t('tables.delete.confirm')}
+      confirmTestId="tables-delete-confirm"
+      confirmVariant="danger"
     >
-      <div className="tables-dialog" data-testid="tables-delete-dialog">
-        <p className="tables-text" data-testid="tables-delete-text">
-          {phase === 'maybe' ? t('tables.write.maybeDeletedBody') : t('tables.delete.body')}
-        </p>
-        {message !== undefined && (
-          <div data-testid="tables-delete-alert">
-            <Alert variant="danger">{message}</Alert>
-          </div>
-        )}
-        {unknown && phase === 'confirm' && (
-          <div data-testid="tables-delete-unknown">
-            <Alert variant="warning">{t('tables.write.unknownDelete')}</Alert>
-            {onCheck !== undefined && (
-              <button type="button" className="tables-text-button" onClick={onCheck}>
-                {t('tables.write.reloadList')}
-              </button>
-            )}
-          </div>
-        )}
-        {busy && (
-          <p role="status" className="tables-text" data-testid="tables-delete-status">
-            {slow ? t('tables.form.slow') : t('tables.delete.deleting')}
-          </p>
-        )}
-        <div className="tables-dialog-actions">
-          <Button
-            ref={cancelRef}
-            variant="secondary"
-            disabled={busy}
-            onClick={handleClose}
-            data-testid="tables-delete-cancel"
-          >
-            {t('tables.delete.cancel')}
-          </Button>
-          <Button
-            variant="danger"
-            loading={busy}
-            onClick={() => {
-              if (!busy) {
-                onConfirm()
-              }
-            }}
-            data-testid="tables-delete-confirm"
-          >
-            {phase === 'maybe' ? t('tables.write.sendAgain') : t('tables.delete.confirm')}
-          </Button>
+      <p className="tables-text" data-testid="tables-delete-text">
+        {phase === 'maybe' ? t('tables.write.maybeDeletedBody') : t('tables.delete.body')}
+      </p>
+      {message !== undefined && (
+        <div data-testid="tables-delete-alert">
+          <Alert variant="danger">{message}</Alert>
         </div>
-      </div>
-    </Modal>
+      )}
+      {unknown && phase === 'confirm' && (
+        <div data-testid="tables-delete-unknown">
+          <Alert variant="warning">{t('tables.write.unknownDelete')}</Alert>
+          {onCheck !== undefined && (
+            <button type="button" className="tables-text-button" onClick={onCheck}>
+              {t('tables.write.reloadList')}
+            </button>
+          )}
+        </div>
+      )}
+      {busy && (
+        <p role="status" className="tables-text" data-testid="tables-delete-status">
+          {slow ? t('tables.form.slow') : t('tables.delete.deleting')}
+        </p>
+      )}
+    </ConfirmDialog>
   )
 }

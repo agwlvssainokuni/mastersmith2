@@ -54,6 +54,8 @@ import cherry.mastersmith.common.error.domain.BusinessException;
 import cherry.mastersmith.common.error.domain.LocalizedText;
 import cherry.mastersmith.common.error.domain.ProblemType;
 import cherry.mastersmith.common.error.service.ProblemTypeRegistry;
+import cherry.mastersmith.common.observability.TraceIdProvider;
+import cherry.mastersmith.common.request.web.RequestContextResolver;
 import cherry.mastersmith.dsl.domain.DslTable;
 import cherry.mastersmith.dsl.domain.FormPart;
 import cherry.mastersmith.dsl.domain.SearchOperator;
@@ -105,7 +107,7 @@ class BusinessDataReadControllerTest {
     void setUp() {
         service = mock(BusinessDataReadService.class);
         references = mock(ReferenceLookup.class);
-        BusinessDataRequestContext context = mock(BusinessDataRequestContext.class);
+        RequestContextResolver context = mock(RequestContextResolver.class);
         when(context.currentUserId()).thenReturn(42L);
         ProblemTypeRegistry registry = mock(ProblemTypeRegistry.class);
         when(registry.findByCode("ACCESS_DENIED")).thenReturn(Optional.of(ACCESS_DENIED));
@@ -304,10 +306,11 @@ class BusinessDataReadControllerTest {
         ProblemTypeRegistry empty = mock(ProblemTypeRegistry.class);
         when(empty.findByCode(any())).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> new BusinessDataReadController(
-                        service, references, mock(BusinessDataRequestContext.class), empty))
+        assertThatThrownBy(() ->
+                        new BusinessDataReadController(service, references, mock(RequestContextResolver.class), empty))
                 .isInstanceOf(IllegalStateException.class);
-        assertThatThrownBy(() -> new BusinessDataRequestContext(empty)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> new RequestContextResolver(empty, mock(TraceIdProvider.class)))
+                .isInstanceOf(IllegalStateException.class);
     }
 
     @Test

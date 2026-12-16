@@ -24,12 +24,12 @@ import { useRef } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAdminForbidden } from '../../app/admin-forbidden/AdminForbiddenProvider'
 import { groupAdminApi, type GroupAdminApi } from './api/groupAdminApi'
-import { CandidateDialog } from './CandidateDialog'
 import { GroupNameDialog } from './GroupNameDialog'
 import { MemberTable } from './MemberTable'
 import { GROUP_LIST_PATH, roleAssignmentsPath } from './paths'
 import { parseGroupId, useGroupDetail } from './useGroupDetail'
 import { useFeatureText } from '../../shared/i18n/useFeatureText'
+import { NamedAdminCandidateDialog } from '../../shared/named-admin/NamedAdminCandidateDialog'
 import '../../shared/named-admin/NamedAdmin.css'
 import './GroupDetailPage.css'
 
@@ -179,7 +179,12 @@ export function GroupDetailPage({ api = groupAdminApi }: GroupDetailPageProps) {
         />
       )}
       {state.pickerOpen && (
-        <CandidateDialog
+        <NamedAdminCandidateDialog
+          prefix="groupadmin"
+          kind="user"
+          titleKey="groupadmin.candidate.title"
+          testId="groupadmin-candidate"
+          noteClassName="groupadmin-sub"
           isTaken={(id) => memberIds.has(id)}
           search={state.searchUsers}
           onAdd={state.add}

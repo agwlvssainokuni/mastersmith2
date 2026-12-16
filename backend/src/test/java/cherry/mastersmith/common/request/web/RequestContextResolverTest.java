@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package cherry.mastersmith.useradmin.web;
+package cherry.mastersmith.common.request.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -25,7 +25,7 @@ import cherry.mastersmith.common.error.domain.BusinessException;
 import cherry.mastersmith.common.error.service.CommonProblemTypeCatalog;
 import cherry.mastersmith.common.error.service.ProblemTypeRegistry;
 import cherry.mastersmith.common.observability.TraceIdProvider;
-import cherry.mastersmith.user.domain.RequestOrigin;
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
@@ -39,16 +39,21 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-/** 利用者の管理の要求の文脈の読み取り（BR2.8）の単体テスト。 */
-class UserAdminRequestContextResolverTest {
+/**
+ * 要求の文脈の読み取り（security-design 2節、Intent 260930-user-admin の BR2.8）の単体テスト。
+ *
+ * <p>2巡目 段2 で、本人の設定の {@code MeRequestContextResolverTest} と利用者の管理の {@code UserAdminRequestContextResolverTest}
+ * を、1つにまとめた部品のこのテストにまとめた（両方の確かめを全部残した）。
+ */
+class RequestContextResolverTest {
 
     private final TraceIdProvider traceIdProvider = mock(TraceIdProvider.class);
 
-    private UserAdminRequestContextResolver resolver;
+    private RequestContextResolver resolver;
 
     @BeforeEach
     void setUp() {
-        resolver = new UserAdminRequestContextResolver(
+        resolver = new RequestContextResolver(
                 new ProblemTypeRegistry(List.of(new CommonProblemTypeCatalog(), new AuthProblemTypeCatalog())),
                 traceIdProvider);
     }
@@ -70,11 +75,12 @@ class UserAdminRequestContextResolverTest {
     }
 
     @Test
-    @DisplayName("the operator id is read from the standard name of the authentication")
+    @DisplayName("the user id is read from the standard name of the authentication")
     void readsUserId() {
         authenticate(new UsernamePasswordAuthenticationToken("42", null, List.of()));
 
         assertThat(resolver.currentUserId()).isEqualTo(42L);
+        assertThat(resolver.authenticationRequired().status()).isEqualTo(401);
     }
 
     @Test
@@ -111,17 +117,23 @@ class UserAdminRequestContextResolverTest {
         assertThat(origin.sourceIp()).isEqualTo("192.0.2.71");
         assertThat(origin.userAgent()).hasSize(512);
         assertThat(origin.traceId()).isEqualTo("0123456789abcdef0123456789abcdef");
+    }
 
+    @Test
+    @DisplayName("a request without a User-Agent or a trace id gives empty values")
+    void originWithoutOptionalValues() {
         when(traceIdProvider.currentTraceId()).thenReturn(Optional.empty());
-        RequestOrigin bare = resolver.origin(new MockHttpServletRequest());
-        assertThat(bare.userAgent()).isNull();
-        assertThat(bare.traceId()).isNull();
+
+        RequestOrigin origin = resolver.origin(new MockHttpServletRequest());
+
+        assertThat(origin.userAgent()).isNull();
+        assertThat(origin.traceId()).isNull();
     }
 
     @Test
     @DisplayName("startup fails when AUTHENTICATION_REQUIRED is not registered")
     void startupFailsWithoutTheProblemType() {
-        assertThatThrownBy(() -> new UserAdminRequestContextResolver(
+        assertThatThrownBy(() -> new RequestContextResolver(
                         new ProblemTypeRegistry(List.of(new CommonProblemTypeCatalog())), traceIdProvider))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("AUTHENTICATION_REQUIRED");

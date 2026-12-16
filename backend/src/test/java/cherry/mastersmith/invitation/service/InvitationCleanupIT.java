@@ -19,8 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.auth.testsupport.AuthApiTestConfig;
 import cherry.mastersmith.auth.testsupport.MutableClock;
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.invitation.testsupport.InvitationTestProperties;
-import cherry.mastersmith.user.domain.RequestOrigin;
 import cherry.mastersmith.user.service.UserAccountService;
 import cherry.mastersmith.user.testsupport.TestUserAccounts;
 import java.nio.file.Path;

@@ -27,6 +27,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.common.testsupport.RecordingTransactionManager;
 import cherry.mastersmith.group.domain.Group;
 import cherry.mastersmith.group.domain.GroupAuditDetail;
@@ -44,9 +45,8 @@ import cherry.mastersmith.group.repository.GroupRowView;
 import cherry.mastersmith.group.store.GroupStore;
 import cherry.mastersmith.group.store.StoreOutcome;
 import cherry.mastersmith.user.domain.Language;
-import cherry.mastersmith.user.domain.RequestOrigin;
+import cherry.mastersmith.user.domain.UserAdminSummary;
 import cherry.mastersmith.user.service.UserAccountService;
-import cherry.mastersmith.user.service.UserAdminSummary;
 import cherry.mastersmith.user.service.UserSummary;
 import java.time.Clock;
 import java.time.Instant;

@@ -65,14 +65,4 @@ public record ProblemType(
     public static String toSlug(String code) {
         return code.toLowerCase(Locale.ROOT).replace('_', '-');
     }
-
-    /**
-     * slug から code に戻す（{@link #toSlug(String)} の逆）。
-     *
-     * @param slug slug
-     * @return code
-     */
-    public static String toCode(String slug) {
-        return slug.toUpperCase(Locale.ROOT).replace('-', '_');
-    }
 }

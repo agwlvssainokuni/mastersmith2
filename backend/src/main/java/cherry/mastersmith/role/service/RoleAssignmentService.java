@@ -15,10 +15,10 @@
  */
 package cherry.mastersmith.role.service;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.group.service.GroupMembershipQuery;
 import cherry.mastersmith.group.service.GroupRowLock;
 import cherry.mastersmith.group.service.GroupSummary;
-import cherry.mastersmith.role.domain.Role;
 import cherry.mastersmith.role.domain.RoleAuditDetail;
 import cherry.mastersmith.role.domain.RoleAuditEvent;
 import cherry.mastersmith.role.domain.RoleOperation;
@@ -30,11 +30,9 @@ import cherry.mastersmith.role.repository.GroupAssignedRoleRow;
 import cherry.mastersmith.role.repository.RoleAssignmentRepository;
 import cherry.mastersmith.role.repository.RoleRepository;
 import cherry.mastersmith.role.store.Referent;
-import cherry.mastersmith.role.store.RoleStore;
 import cherry.mastersmith.role.store.RoleStoreOutcome;
-import cherry.mastersmith.user.domain.RequestOrigin;
+import cherry.mastersmith.user.domain.UserAdminSummary;
 import cherry.mastersmith.user.service.UserAccountService;
-import cherry.mastersmith.user.service.UserAdminSummary;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -45,7 +43,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.function.Function;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -145,7 +142,7 @@ public class RoleAssignmentService {
         Objects.requireNonNull(origin, "origin");
         Target target = Target.user(userId);
         RoleOperation operation = RoleOperation.ASSIGN;
-        RoleFirstStep<Void> step = transactions.inFirst(store -> withLockedRole(store, operation, roleId, role -> {
+        RoleFirstStep<Void> step = transactions.inFirstWithLockedRole(barrier, operation, roleId, (store, role) -> {
             RoleAuditDetail detail = new RoleAuditDetail.Assignment(role.getName(), null);
             if (userAccounts.findById(userId).isEmpty()) {
                 return new RoleFirstStep.Rejected<>(RoleRejection.USER_NOT_FOUND, detail);
@@ -160,7 +157,7 @@ public class RoleAssignmentService {
             }
             barrier.afterWrite(operation, target.key(roleId));
             return done(operation, actorUserId, roleId, target, detail, origin);
-        }));
+        });
         return result(step, operation, actorUserId, roleId, target, origin);
     }
 
@@ -178,7 +175,7 @@ public class RoleAssignmentService {
         Objects.requireNonNull(origin, "origin");
         Target target = Target.group(groupId);
         RoleOperation operation = RoleOperation.ASSIGN;
-        RoleFirstStep<Void> step = transactions.inFirst(store -> withLockedRole(store, operation, roleId, role -> {
+        RoleFirstStep<Void> step = transactions.inFirstWithLockedRole(barrier, operation, roleId, (store, role) -> {
             switch (groups.lockForAssignment(groupId)) {
                 case GroupRowLock.Busy _ -> {
                     return new RoleFirstStep.Store<>(new RoleStoreOutcome.Busy<Void>(GROUP_ROW), null);
@@ -203,7 +200,7 @@ public class RoleAssignmentService {
             }
             barrier.afterWrite(operation, target.key(roleId));
             return done(operation, actorUserId, roleId, target, detail, origin);
-        }));
+        });
         return result(step, operation, actorUserId, roleId, target, origin);
     }
 
@@ -221,11 +218,11 @@ public class RoleAssignmentService {
         Objects.requireNonNull(origin, "origin");
         Target target = Target.user(userId);
         RoleOperation operation = RoleOperation.UNASSIGN;
-        RoleFirstStep<Void> step = transactions.inFirst(store -> withLockedRole(store, operation, roleId, role -> {
+        RoleFirstStep<Void> step = transactions.inFirstWithLockedRole(barrier, operation, roleId, (store, role) -> {
             RoleAuditDetail detail = new RoleAuditDetail.Assignment(role.getName(), null);
             return removed(
                     store.unassignFromUser(role, userId), operation, actorUserId, roleId, target, detail, origin);
-        }));
+        });
         return result(step, operation, actorUserId, roleId, target, origin);
     }
 
@@ -243,7 +240,7 @@ public class RoleAssignmentService {
         Objects.requireNonNull(origin, "origin");
         Target target = Target.group(groupId);
         RoleOperation operation = RoleOperation.UNASSIGN;
-        RoleFirstStep<Void> step = transactions.inFirst(store -> withLockedRole(store, operation, roleId, role -> {
+        RoleFirstStep<Void> step = transactions.inFirstWithLockedRole(barrier, operation, roleId, (store, role) -> {
             boolean exists;
             switch (groups.lockForAssignment(groupId)) {
                 case GroupRowLock.Busy _ -> {
@@ -254,7 +251,7 @@ public class RoleAssignmentService {
             RoleAuditDetail detail = new RoleAuditDetail.Assignment(role.getName(), exists ? groupName(groupId) : null);
             return removed(
                     store.unassignFromGroup(role, groupId), operation, actorUserId, roleId, target, detail, origin);
-        }));
+        });
         return result(step, operation, actorUserId, roleId, target, origin);
     }
 
@@ -373,22 +370,6 @@ public class RoleAssignmentService {
         };
     }
 
-    /** ロールの行を排他し、取れたら処理を続ける。行が無ければ拒否、上限切れは store の結果のまま返す。 */
-    private RoleFirstStep<Void> withLockedRole(
-            RoleStore store, RoleOperation operation, long roleId, Function<Role, RoleFirstStep<Void>> work) {
-        barrier.beforeLock(operation, roleId);
-        RoleStoreOutcome<Role> lock = store.lockRole(roleId);
-        return switch (lock) {
-            case RoleStoreOutcome.Done<Role>(Role role) -> {
-                barrier.afterLock(operation, roleId);
-                yield work.apply(role);
-            }
-            case RoleStoreOutcome.RoleMissing<Role> _ ->
-                new RoleFirstStep.Rejected<>(RoleRejection.ROLE_NOT_FOUND, null);
-            default -> new RoleFirstStep.Store<>(lock, null);
-        };
-    }
-
     /** 成功の出来事を1つ目のトランザクションの中で出し、成功の結果を返す。 */
     private RoleFirstStep<Void> done(
             RoleOperation operation,
@@ -443,7 +424,7 @@ public class RoleAssignmentService {
                                         ? new RoleAuditDetail.Assignment(roleName, null)
                                         : detail,
                                 origin);
-                    default -> throw unexpected(operation, outcome);
+                    default -> throw RoleStoreTransactions.unexpected(operation, outcome);
                 };
         };
     }
@@ -477,10 +458,6 @@ public class RoleAssignmentService {
                 .map(GroupSummary::name)
                 .findFirst()
                 .orElse(null);
-    }
-
-    private static IllegalStateException unexpected(RoleOperation operation, RoleStoreOutcome<?> outcome) {
-        return new IllegalStateException(operation + " の結果として想定外です: " + outcome);
     }
 
     /**

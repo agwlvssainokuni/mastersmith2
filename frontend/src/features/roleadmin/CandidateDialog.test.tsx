@@ -14,15 +14,22 @@
  * limitations under the License.
  */
 //
-// 候補の Modal のテスト（Intent 261004-role-menu の U6 の D17・D18、AC2.2.15・AC2.2.16、計画 13節 Q3: A）。
+// 候補の Modal のテスト（Intent 261004-role-menu の U6 の D17・D18、AC2.2.15・AC2.2.16、計画 13節 Q3: A）。部品は
+// groupadmin と共通の src/shared/named-admin の NamedAdminCandidateDialog で、割り当て（AssignmentPanel）と同じく接頭辞
+// roleadmin・外枠の data-testid・補足の文字の class・題の文言の鍵を渡して描く（2巡目 段2 で、roleadmin の CandidateDialog を
+// 共通の部品にまとめた。済みの印の文字は呼ぶ側から受けずに roleadmin.candidate.taken を引く）。
 // 利用者の検索は Enter でも行い打つたびには読まない、上限の 254 コードポイントを超えると送らない、件数を role="status" で
 // 伝える、閉じる、axe は groupadmin の候補の Modal と同じ形のため、共通のテスト（itBehavesAsUserCandidateDialog）で流す。
 // 済み・相手がいない候補は押せず理由を文字で示す、足した後も開いたまま、グループはページ送り、はここで確かめる。
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import {
+  NamedAdminCandidateDialog,
+  type Candidate,
+  type NamedAdminCandidateDialogProps,
+} from '../../shared/named-admin/NamedAdminCandidateDialog'
 import { itBehavesAsUserCandidateDialog } from '../../shared/named-admin/testing/candidateDialogTests'
-import { CandidateDialog, type Candidate, type CandidateDialogProps } from './CandidateDialog'
 import { renderRoleAdmin } from './testing/renderRoleAdmin'
 
 const PEOPLE: Candidate[] = [
@@ -30,7 +37,7 @@ const PEOPLE: Candidate[] = [
   { id: 2, name: '鈴木 次郎', email: 'suzuki.jiro@example.com', suspended: true },
 ]
 
-async function renderDialog(props: Partial<CandidateDialogProps> = {}) {
+async function renderDialog(props: Partial<NamedAdminCandidateDialogProps> = {}) {
   const onAdd = vi.fn(() =>
     Promise.resolve({
       status: 'added' as const,
@@ -41,11 +48,13 @@ async function renderDialog(props: Partial<CandidateDialogProps> = {}) {
   const onClose = vi.fn()
   const search = vi.fn(() => Promise.resolve(PEOPLE))
   const view = renderRoleAdmin(
-    <CandidateDialog
+    <NamedAdminCandidateDialog
+      prefix="roleadmin"
       kind="user"
-      title="利用者を足す"
+      titleKey="roleadmin.candidate.userTitle"
+      testId="roleadmin-candidate-user"
+      noteClassName="roleadmin-physical"
       isTaken={(id) => id === 1}
-      takenLabel="割り当て済み"
       search={search}
       onAdd={onAdd}
       onClose={onClose}
@@ -118,7 +127,13 @@ describe('CandidateDialog', () => {
         total: 25,
       }),
     )
-    await renderDialog({ kind: 'group', title: 'グループを足す', loadPage, search: undefined })
+    await renderDialog({
+      kind: 'group',
+      titleKey: 'roleadmin.candidate.groupTitle',
+      testId: 'roleadmin-candidate-group',
+      loadPage,
+      search: undefined,
+    })
     expect(await screen.findByText('グループ1')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '次へ' }))
     expect(await screen.findByText('グループ2')).toBeInTheDocument()

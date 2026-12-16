@@ -43,8 +43,8 @@ class ConstraintViolationsTest {
         assertThat(evidence.unique()).isTrue();
         assertThat(evidence.foreignKey()).isFalse();
         assertThat(evidence.sqlState()).isEqualTo("23505");
-        assertThat(evidence.mentions("UK_GROUPS_NAME_KEY")).isTrue();
-        assertThat(evidence.mentions("UK_X")).isTrue();
+        assertThat(evidence.text()).contains("UK_GROUPS_NAME_KEY");
+        assertThat(evidence.text()).contains("UK_X");
     }
 
     @Test

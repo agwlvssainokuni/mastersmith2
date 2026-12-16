@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.user.domain;
 
+import cherry.mastersmith.common.request.domain.RequestOrigin;
 import java.time.Instant;
 import java.util.Objects;
 
