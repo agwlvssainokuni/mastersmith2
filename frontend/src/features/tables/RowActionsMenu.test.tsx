@@ -18,7 +18,6 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { axe } from 'vitest-axe'
 import { renderWithProviders } from '../../app/testing/renderWithProviders'
 import { registration } from './registration'
 import type { Operation } from './businessDataTypes'
@@ -26,7 +25,7 @@ import { RowActionsMenu } from './RowActionsMenu'
 
 function renderMenu(props: { busy?: boolean; operations?: Operation[] } = {}) {
   const onSelect = vi.fn()
-  const view = renderWithProviders(
+  renderWithProviders(
     <main>
       <RowActionsMenu
         index={3}
@@ -38,7 +37,7 @@ function renderMenu(props: { busy?: boolean; operations?: Operation[] } = {}) {
     </main>,
     { registrations: [registration] },
   )
-  return { onSelect, view }
+  return { onSelect }
 }
 
 describe('RowActionsMenu', () => {
@@ -71,11 +70,5 @@ describe('RowActionsMenu', () => {
     await user.click(trigger)
     expect(screen.queryByRole('menuitem')).toBeNull()
     expect(onSelect).not.toHaveBeenCalled()
-  })
-
-  it('has no accessibility violations', async () => {
-    const { view } = renderMenu()
-    await screen.findByRole('button')
-    expect(await axe(view.container)).toHaveNoViolations()
   })
 })

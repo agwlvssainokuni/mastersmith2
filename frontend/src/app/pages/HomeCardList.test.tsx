@@ -18,7 +18,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { axe } from 'vitest-axe'
 import { renderWithProviders } from '../testing/renderWithProviders'
 import { HomeCardList } from './HomeCardList'
 import type { HomeCardModel } from './homeCards'
@@ -61,11 +60,5 @@ describe('HomeCardList', () => {
       'href',
       '/tables?schema=S&table=V',
     )
-  })
-
-  it('has no accessibility violations', async () => {
-    const { container } = renderList()
-
-    expect(await axe(container)).toHaveNoViolations()
   })
 })

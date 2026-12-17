@@ -15,10 +15,8 @@
  */
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { axe } from 'vitest-axe'
 import { renderWithProviders } from '../testing/renderWithProviders'
 import { LoginLayout } from './LoginLayout'
-import { StandaloneLayout } from './StandaloneLayout'
 
 describe('LoginLayout', () => {
   it('puts a decorative icon right before the application name and hides it from assistive technology', () => {
@@ -53,14 +51,5 @@ describe('LoginLayout', () => {
 
     renderWithProviders(<LoginLayout />)
     expect(screen.queryByTestId('login-layout-top-right')).not.toBeInTheDocument()
-  })
-
-  it('has no accessibility violations', async () => {
-    const { container } = renderWithProviders(
-      <StandaloneLayout>
-        <LoginLayout />
-      </StandaloneLayout>,
-    )
-    expect(await axe(container)).toHaveNoViolations()
   })
 })

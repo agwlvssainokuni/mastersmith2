@@ -15,7 +15,6 @@
  */
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { axe } from 'vitest-axe'
 import { StandaloneLayout } from './StandaloneLayout'
 
 /** 見出しを1つ子に持つ単独のレイアウトを描く */
@@ -31,10 +30,5 @@ describe('StandaloneLayout', () => {
   it('shows its children in the main landmark', () => {
     renderLayout()
     expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { name: '中身' }))
-  })
-
-  it('has no accessibility violations', async () => {
-    const { container } = renderLayout()
-    expect(await axe(container)).toHaveNoViolations()
   })
 })

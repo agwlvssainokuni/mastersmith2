@@ -18,7 +18,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { axe } from 'vitest-axe'
 import { ScrollRegion } from './ScrollRegion'
 
 describe('ScrollRegion', () => {
@@ -60,16 +59,5 @@ describe('ScrollRegion', () => {
       </ScrollRegion>,
     )
     expect(screen.getByTestId('tables-scroll')).toBeInTheDocument()
-  })
-
-  it('has no accessibility violations', async () => {
-    const { container } = render(
-      <main>
-        <ScrollRegion label="商品の一覧の表">
-          <p>中身</p>
-        </ScrollRegion>
-      </main>,
-    )
-    expect(await axe(container)).toHaveNoViolations()
   })
 })

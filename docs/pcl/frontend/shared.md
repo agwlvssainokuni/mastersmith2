@@ -86,11 +86,11 @@
 29. 行の「操作」のボタンの名前（`rowActionsName`）（10 列）
 30. 最新の読み込みの見分け（`createLatestLoad`）（3 列）
 31. 送信の待ちの案内（`useSlowNotice`）（1 列）
-32. アプリのアイコン（`AppIcon`）（7 列）
+32. アプリのアイコン（`AppIcon`）（6 列）
 33. ファイルの保存（`saveFile`）（2 列）
-34. 1ページの件数の選択（`PageSizeSelect`）（6 列）
-35. NULL の表示（`NullValue`）（5 列）
-36. 横のスクロールの枠（`ScrollRegion`）（5 列）
+34. 1ページの件数の選択（`PageSizeSelect`）（5 列）
+35. NULL の表示（`NullValue`）（4 列）
+36. 横のスクロールの枠（`ScrollRegion`）（4 列）
 37. Modal が閉じ終わった後の処理（`runAfterModalClosed`）（5 列）
 38. 未保存の変更の確かめの Modal（`LeaveConfirmDialog`）（5 列）
 39. 未保存の変更の確かめの口（`useUnsavedGuard`・`shouldBlockNavigation`）（13 列）
@@ -100,8 +100,9 @@
 
 ## 重複候補の要約
 
-- 全体で 42 枚の表・486 列（2巡目 段2 の前は 40 枚の表・488 列。重複を消す前は 497 列）。段3で、同じ層で包まれる列を 9 列消した（下の1〜5のすべてと、`apiError` の C01、`validatePasswordConfirmation` の後ろの空白、`formatInstant` の純粋さ、`createLatestLoad` の C01）。同じ IN と OU の組（または一方が他方を包む組）として挙げた列の組は 28 組。これとは別に、例の列が同じファイルの性質ベースのテストに包まれる組が多くの表にある（性質ベースは決まりで必要なため消さず、例の列は「まとめる候補」として各表に書いた）。
+- 全体で 42 枚の表・482 列（2巡目 段2 の前は 40 枚の表・488 列。重複を消す前は 497 列）。段3で、同じ層で包まれる列を 9 列消した（下の1〜5のすべてと、`apiError` の C01、`validatePasswordConfirmation` の後ろの空白、`formatInstant` の純粋さ、`createLatestLoad` の C01）。同じ IN と OU の組（または一方が他方を包む組）として挙げた列の組は 28 組。これとは別に、例の列が同じファイルの性質ベースのテストに包まれる組が多くの表にある（性質ベースは決まりで必要なため消さず、例の列は「まとめる候補」として各表に書いた）。
 - 3巡目（層の重なり）の結果: 消した 13 列（6 枚の表）。部品・フックのテストのうち、画面のテストが同じ入力と結果を確かめる件を消した（全体は 499 列から 486 列）。消した列と同じことを確かめる側は、各表の変換メモの「消した（3巡目 層の重なり）」に書いた。
+- B3（画面の axe）の結果: 消した 4 列（4 枚の表）。`team.md` の Testing Posture の決まり（アクセシビリティの検査は画面ごとに、その画面が描く状態で行い、部品のテストの axe は同じ状態の axe が画面のテストにあるときだけ消す）に沿って、画面のテストの axe が同じ DOM を見る部品のテストの axe を消した（全体は 486 列から 482 列）。同じ DOM を見る画面のテストは、各表の変換メモの「消した（B3 画面の axe）」に書いた。
 - 段4（重複をまとめる）の結果: 消した列・まとめた列は無い（テストの件数は 478 のまま）。補助の写しを1つにした（確かめは変えない）: `apiError`・`apiError.problem` の `response` と `apiClient` の `jsonResponse`（どれも problem+json の応答を作る）、`apiClient.download` の中の同じ形の応答を、`src/shared/testing/apiResponses.ts` の `problemJsonResponse` にした。まとめる候補は各表の変換メモに「残した（まとめない）」と理由を書いた（26 か所。多くは性質ベースの例の列と、包みと土台の別の関数の重なり）。`docs/pcl/frontend/tables.md` の `useRowWrite` の2列を、この共通の部品の `useSlowNotice` の表に含まれるとして消した。
 - 2巡目 段2（本体のコードの整理）で、機能ごとの写しをまとめた共通の部品のテストを足した（列を11足した。消した列は無い）: `isUnauthorized`（3 列。表 8）、`useAfterModalClosed`（3 列。表 41）、`ConfirmDialog`（5 列。表 42）。それぞれを使う機能の画面のテストは変えていない。
 - 目立つもの（同じ層で、消す候補にしてよいもの）:
@@ -1400,25 +1401,22 @@
 ### アプリのアイコン（`AppIcon`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[大きさの指定]** |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 指定なし | ◯ | ◯ | ◯ |  | ◯ |  |  |
-| IN | IN-1.2 | └ 48 |  |  |  | ◯ |  | ◯ | ◯ |
-| IN | IN-2 | **[比べる相手]** |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ SVG の許す一覧の検査の道具 | ◯ |  |  |  |  |  |  |
-| IN | IN-2.2 | └ 公開のアイコンのファイル（`public/app-icon.svg`） |  |  | ◯ |  |  |  |  |
-| IN | IN-2.3 | └ 本文の中に置く（ランドマークあり） |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[SVG の中身]** |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 許す一覧の検査を通る（部品の形） | ◯ |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 属性は許す6つだけで、読み上げから隠し、色は文字の色 |  | ◯ |  |  |  |  |  |
-| OU | OU-1.3 | └ 危ない属性・イベントの属性・要素（script・外部の参照など）が無い |  | ◯ |  |  |  |  |  |
-| OU | OU-1.4 | └ 線は公開のファイルと同じ（定数と描いたもの） |  |  | ◯ |  |  |  |  |
-| OU | OU-1.5 | └ 幅と高さは指定どおり・既定は 24 |  |  |  | ◯ | ◯ |  |  |
-| OU | OU-2 | **[アクセシビリティ]** |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ axe の違反なし |  |  |  |  |  |  | ◯ |
-| OU | OU-3 | **[通信]** |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 描くときに fetch を呼ばない |  |  |  |  |  | ◯ |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 | C07 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[大きさの指定]** |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 指定なし | ◯ | ◯ | ◯ |  | ◯ |  |
+| IN | IN-1.2 | └ 48 |  |  |  | ◯ |  | ◯ |
+| IN | IN-2 | **[比べる相手]** |  |  |  |  |  |  |
+| IN | IN-2.1 | └ SVG の許す一覧の検査の道具 | ◯ |  |  |  |  |  |
+| IN | IN-2.2 | └ 公開のアイコンのファイル（`public/app-icon.svg`） |  |  | ◯ |  |  |  |
+| OU | OU-1 | **[SVG の中身]** |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 許す一覧の検査を通る（部品の形） | ◯ |  |  |  |  |  |
+| OU | OU-1.2 | └ 属性は許す6つだけで、読み上げから隠し、色は文字の色 |  | ◯ |  |  |  |  |
+| OU | OU-1.3 | └ 危ない属性・イベントの属性・要素（script・外部の参照など）が無い |  | ◯ |  |  |  |  |
+| OU | OU-1.4 | └ 線は公開のファイルと同じ（定数と描いたもの） |  |  | ◯ |  |  |  |
+| OU | OU-1.5 | └ 幅と高さは指定どおり・既定は 24 |  |  |  | ◯ | ◯ |  |
+| OU | OU-3 | **[通信]** |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 描くときに fetch を呼ばない |  |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `AppIcon#renders markup that passes the svg allow-list check (component form)` [UI]
@@ -1426,12 +1424,12 @@
 - C04: `AppIcon#draws exactly the paths of public/app-icon.svg` [UI]
 - C05・C06: `AppIcon#reflects the size in width and height, and defaults to 24`（48・既定） [UI]
 - C07: `AppIcon#does not call fetch while rendering (adds no HTTP request)` [UI]
-- C08: `AppIcon#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01（許す一覧の検査の道具）と C02（属性と要素の一覧を直接見る）は、どちらも「危ない属性・要素が無い」を確かめる。C01 は検査の道具（`project.md` の Forbidden の自作の SVG の決まり）を通す価値があり、C02 は期待の属性の組を名指しする。決まりに関わるため「まとめる候補」。 → 残した（まとめない）: 確かめ方が違う2つの it（検査の道具を通す・属性と要素を直接見る）で、1つにするとケースの数が減る。決まり（自作の SVG）に関わる。
-- 重複候補: C02 の `aria-hidden` と C03（読み上げの木に出ない）は同じ性質を属性と結果で確かめる。C08 はアクセシビリティの検査で決まりで必要。
+- 重複候補: C02 の `aria-hidden` と C03（読み上げの木に出ない）は同じ性質を属性と結果で確かめる。C08 はアクセシビリティの検査で決まりで必要。 → B3 画面の axe で C08 を消した（下）。
 - 消した（3巡目 層の重なり）: C03（`AppIcon#is not exposed to the accessibility tree`）は `ShellLayout#shows the application icon at the left end of the top bar as a decorative, non-interactive logo` に含まれる。
+- 消した（B3 画面の axe）: C08（`AppIcon#has no accessibility violations`）は `LoginPage#has no accessibility violations` の axe が同じ DOM を見る（`LoginLayout` の中の大きさ 48 の飾りのアイコン）。
 
 ### ファイルの保存（`saveFile`）
 
@@ -1457,22 +1455,21 @@
 ### 1ページの件数の選択（`PageSizeSelect`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[今の値・状態]** |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 20 | ◯ | ◯ |  |  |  | ◯ |
-| IN | IN-1.2 | └ 50 |  |  | ◯ |  |  |  |
-| IN | IN-1.3 | └ 100 |  |  |  |  | ◯ |  |
-| IN | IN-1.4 | └ 押せない |  |  |  | ◯ |  |  |
-| IN | IN-2 | **[操作]** |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 別の件数を選ぶ |  | ◯ |  |  |  |  |
-| IN | IN-2.2 | └ 同じ件数を選び直す |  |  | ◯ |  |  |  |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |  |
-| OU | OU-1.1 | └ ラベルの名前の付いた選択で、選択肢を順に出し、今の値を出す | ◯ |  |  |  | ◯ |  |
-| OU | OU-1.2 | └ 選んだ件数を数で知らせる |  | ◯ |  |  |  |  |
-| OU | OU-1.3 | └ 知らせない |  |  | ◯ |  |  |  |
-| OU | OU-1.4 | └ 押せない |  |  |  | ◯ |  |  |
-| OU | OU-1.5 | └ axe の違反なし |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[今の値・状態]** |  |  |  |  |  |
+| IN | IN-1.1 | └ 20 | ◯ | ◯ |  |  |  |
+| IN | IN-1.2 | └ 50 |  |  | ◯ |  |  |
+| IN | IN-1.3 | └ 100 |  |  |  |  | ◯ |
+| IN | IN-1.4 | └ 押せない |  |  |  | ◯ |  |
+| IN | IN-2 | **[操作]** |  |  |  |  |  |
+| IN | IN-2.1 | └ 別の件数を選ぶ |  | ◯ |  |  |  |
+| IN | IN-2.2 | └ 同じ件数を選び直す |  |  | ◯ |  |  |
+| OU | OU-1 | **[結果]** |  |  |  |  |  |
+| OU | OU-1.1 | └ ラベルの名前の付いた選択で、選択肢を順に出し、今の値を出す | ◯ |  |  |  | ◯ |
+| OU | OU-1.2 | └ 選んだ件数を数で知らせる |  | ◯ |  |  |  |
+| OU | OU-1.3 | └ 知らせない |  |  | ◯ |  |  |
+| OU | OU-1.4 | └ 押せない |  |  |  | ◯ |  |
 
 #### 2. 列とテストの対応表
 - C01: `PageSizeSelect#is a combobox named by the label with the given options in order` [UI]
@@ -1480,65 +1477,61 @@
 - C03: `PageSizeSelect#does not tell when the same size is chosen again` [UI]
 - C04: `PageSizeSelect#cannot be changed while disabled` [UI]
 - C05: `PageSizeSelect#shows the current value given by the caller` [UI]
-- C06: `PageSizeSelect#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 と C05 は「今の値を出す」を既定の 20 と渡した 100 で確かめる。C05 は C01 の今の値の確かめを包む（渡した値をそのまま出す）ため、C01 の今の値の部分は外せる。重複は弱い。
+- 消した（B3 画面の axe）: C06（`PageSizeSelect#has no accessibility violations`）は `BusinessDataListPage#has no accessibility violations with rows, NULL values and long names` の axe が同じ DOM を見る（20 を選んだ、押せる選択）。
 
 ### NULL の表示（`NullValue`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[置き場と文字]** |  |  |  |  |  |
-| IN | IN-1.1 | └ 単独で日本語の文字 | ◯ |  | ◯ |  |  |
-| IN | IN-1.2 | └ 表のセルの中で英語の文字 |  | ◯ |  |  |  |
-| IN | IN-1.3 | └ HTML の印を含む文字 |  |  |  | ◯ |  |
-| IN | IN-1.4 | └ 本文の中（ランドマークあり） |  |  |  |  | ◯ |
-| OU | OU-1 | **[表示と読み上げ]** |  |  |  |  |  |
-| OU | OU-1.1 | └ 見える文字は読み上げから隠し、読み上げの文字は別に置く | ◯ |  |  |  |  |
-| OU | OU-1.2 | └ セルの名前は読み上げの文字 |  | ◯ |  |  |  |
-| OU | OU-1.3 | └ 色だけでなく文字で示す（印の class と見える文字） |  |  | ◯ |  |  |
-| OU | OU-1.4 | └ HTML の印を文字のまま出す |  |  |  | ◯ |  |
-| OU | OU-1.5 | └ axe の違反なし |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[置き場と文字]** |  |  |  |  |
+| IN | IN-1.1 | └ 単独で日本語の文字 | ◯ |  | ◯ |  |
+| IN | IN-1.2 | └ 表のセルの中で英語の文字 |  | ◯ |  |  |
+| IN | IN-1.3 | └ HTML の印を含む文字 |  |  |  | ◯ |
+| OU | OU-1 | **[表示と読み上げ]** |  |  |  |  |
+| OU | OU-1.1 | └ 見える文字は読み上げから隠し、読み上げの文字は別に置く | ◯ |  |  |  |
+| OU | OU-1.2 | └ セルの名前は読み上げの文字 |  | ◯ |  |  |
+| OU | OU-1.3 | └ 色だけでなく文字で示す（印の class と見える文字） |  |  | ◯ |  |
+| OU | OU-1.4 | └ HTML の印を文字のまま出す |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `NullValue#shows the visible text and hides it from the reading` [UI]
 - C02: `NullValue#reads as the spoken text inside a cell` [UI]
 - C03: `NullValue#marks the value with words, not only with a color` [UI]
 - C04: `NullValue#shows markup in the text as text` [UI]
-- C05: `NullValue#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 と C03 は同じ IN（単独・日本語の文字）で、見える文字を確かめる点が重なる。OU（読み上げの分け方と印の class）が別のため重複は弱い。
+- 消した（B3 画面の axe）: C05（`NullValue#has no accessibility violations`）は `BusinessDataListPage#has no accessibility violations with rows, NULL values and long names` の axe が同じ DOM を見る（値の無いカラムのセル）。
 
 ### 横のスクロールの枠（`ScrollRegion`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C05 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[props と操作]** |  |  |  |  |  |
-| IN | IN-1.2 | └ 前のボタンから Tab で進む | ◯ |  |  |  |  |
-| IN | IN-1.3 | └ HTML の印を含むラベル |  | ◯ |  |  |  |
-| IN | IN-1.4 | └ テストの id なし |  |  | ◯ |  |  |
-| IN | IN-1.5 | └ テストの id あり |  |  |  | ◯ |  |
-| IN | IN-1.6 | └ 本文の中（ランドマークあり） |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |
-| OU | OU-1.2 | └ Tab でフォーカスを受ける（tabindex 0） | ◯ |  |  |  |  |
-| OU | OU-1.3 | └ ラベルを文字のまま名前にする |  | ◯ |  |  |  |
-| OU | OU-1.4 | └ data-testid を付けない |  |  | ◯ |  |  |
-| OU | OU-1.5 | └ data-testid を付ける |  |  |  | ◯ |  |
-| OU | OU-1.6 | └ axe の違反なし |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[props と操作]** |  |  |  |  |
+| IN | IN-1.2 | └ 前のボタンから Tab で進む | ◯ |  |  |  |
+| IN | IN-1.3 | └ HTML の印を含むラベル |  | ◯ |  |  |
+| IN | IN-1.4 | └ テストの id なし |  |  | ◯ |  |
+| IN | IN-1.5 | └ テストの id あり |  |  |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |  |  |
+| OU | OU-1.2 | └ Tab でフォーカスを受ける（tabindex 0） | ◯ |  |  |  |
+| OU | OU-1.3 | └ ラベルを文字のまま名前にする |  | ◯ |  |  |
+| OU | OU-1.4 | └ data-testid を付けない |  |  | ◯ |  |
+| OU | OU-1.5 | └ data-testid を付ける |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C02: `ScrollRegion#takes the keyboard focus so it can be scrolled with the arrow keys` [UI]
 - C03: `ScrollRegion#shows the label as given without interpreting markup` [UI]
 - C04・C05: `ScrollRegion#puts the test id only when given`（なし・あり） [UI]
-- C06: `ScrollRegion#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。
 - 消した（3巡目 層の重なり）: C01（`ScrollRegion#is a named region that wraps its content`）は `BusinessDataListPage#shows the table name, the rows and the count, sending the definition and one search` に含まれる。
+- 消した（B3 画面の axe）: C06（`ScrollRegion#has no accessibility violations`）は `BusinessDataListPage#has no accessibility violations with rows, NULL values and long names` の axe が同じ DOM を見る（名前の付いた表の枠）。
 
 ### Modal が閉じ終わった後の処理（`runAfterModalClosed`）
 

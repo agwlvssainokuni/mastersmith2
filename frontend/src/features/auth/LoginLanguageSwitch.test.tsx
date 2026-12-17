@@ -17,7 +17,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { axe } from 'vitest-axe'
 import { DISPLAY_SETTINGS_KEY } from '../../app/display-settings/browserStorage'
 import { renderWithProviders, resetDisplayTestState } from '../../app/testing/renderWithProviders'
 import { problemJsonResponse } from '../../shared/testing/apiResponses'
@@ -115,11 +114,5 @@ describe('LoginLanguageSwitch', () => {
     await keyboard.keyboard(' ')
     expect(document.documentElement.lang).toBe('ja')
     expect(screen.getByTestId('login-language-switch-ja')).toHaveFocus()
-  })
-
-  it('has no accessibility violations', async () => {
-    const { container } = render()
-
-    expect(await axe(container)).toHaveNoViolations()
   })
 })

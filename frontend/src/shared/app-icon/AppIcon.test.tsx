@@ -17,7 +17,6 @@ import { render } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { axe } from 'vitest-axe'
 import { loadSvgTool, type SvgSafetyModule } from '../../svgFixtures'
 import { APP_ICON_PATHS, AppIcon } from './AppIcon'
 
@@ -79,15 +78,5 @@ describe('AppIcon', () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
     renderedSvg(48)
     expect(fetchSpy).not.toHaveBeenCalled()
-  })
-
-  it('has no accessibility violations', async () => {
-    const { container } = render(
-      <main>
-        <AppIcon size={48} />
-        <p>MasterSmith</p>
-      </main>,
-    )
-    expect(await axe(container)).toHaveNoViolations()
   })
 })

@@ -17,7 +17,6 @@
 // ホームのカード 1 枚のテスト。
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { axe } from 'vitest-axe'
 import { renderWithProviders } from '../testing/renderWithProviders'
 import { HomeCard } from './HomeCard'
 describe('HomeCard', () => {
@@ -34,16 +33,5 @@ describe('HomeCard', () => {
     expect(link).toHaveAttribute('data-testid', 'card-0')
     const icon = within(link).getByTestId('icon-table')
     expect(icon).toHaveAttribute('aria-hidden', 'true')
-  })
-
-  it('has no accessibility violations', async () => {
-    const { container } = renderWithProviders(
-      <HomeCard
-        card={{ id: 'adm:dsl', label: 'DSL の管理', icon: 'edit', path: '/admin/dsl' }}
-        testId="card-2"
-      />,
-    )
-
-    expect(await axe(container)).toHaveNoViolations()
   })
 })

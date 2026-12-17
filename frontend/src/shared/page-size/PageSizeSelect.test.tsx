@@ -19,14 +19,13 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ThemeProvider } from 'make-you-chic-ui'
 import { describe, expect, it, vi } from 'vitest'
-import { axe } from 'vitest-axe'
 import { PageSizeSelect } from './PageSizeSelect'
 
 const SIZES = [20, 50, 100] as const
 
 function renderSelect(props: { value?: 20 | 50 | 100; disabled?: boolean } = {}) {
   const onChange = vi.fn()
-  const view = render(
+  render(
     <ThemeProvider>
       <main>
         <PageSizeSelect
@@ -39,7 +38,7 @@ function renderSelect(props: { value?: 20 | 50 | 100; disabled?: boolean } = {})
       </main>
     </ThemeProvider>,
   )
-  return { onChange, view }
+  return { onChange }
 }
 
 describe('PageSizeSelect', () => {
@@ -76,10 +75,5 @@ describe('PageSizeSelect', () => {
   it('shows the current value given by the caller', () => {
     renderSelect({ value: 100 })
     expect(screen.getByRole('combobox')).toHaveValue('100')
-  })
-
-  it('has no accessibility violations', async () => {
-    const { view } = renderSelect()
-    expect(await axe(view.container)).toHaveNoViolations()
   })
 })

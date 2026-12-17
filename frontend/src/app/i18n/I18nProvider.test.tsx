@@ -15,7 +15,6 @@
  */
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { axe } from 'vitest-axe'
 import type { FeatureMessages } from '../registry/types'
 import { I18nProvider, useDisplayLanguage, useMessages } from './I18nProvider'
 import type { DisplayLanguage } from './resolveLanguage'
@@ -65,10 +64,5 @@ describe('I18nProvider', () => {
     document.documentElement.lang = 'ja'
     renderProbe('en')
     expect(document.documentElement.lang).toBe('ja')
-  })
-
-  it('has no accessibility violations', async () => {
-    const { container } = renderProbe('ja')
-    expect(await axe(container)).toHaveNoViolations()
   })
 })

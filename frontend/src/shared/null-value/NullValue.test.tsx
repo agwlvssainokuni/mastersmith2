@@ -17,7 +17,6 @@
 // NULL の表示のテスト（Intent 261016-business-data-views の U3 の L8、D15、AC1.5.5）。
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { axe } from 'vitest-axe'
 import { NullValue } from './NullValue'
 
 describe('NullValue', () => {
@@ -54,14 +53,5 @@ describe('NullValue', () => {
     render(<NullValue text="<i>x</i>" spokenText="<b>y</b>" />)
     expect(screen.getByText('<i>x</i>')).toBeInTheDocument()
     expect(screen.getByText('<b>y</b>')).toBeInTheDocument()
-  })
-
-  it('has no accessibility violations', async () => {
-    const { container } = render(
-      <main>
-        <NullValue text="（値なし）" spokenText="値なし" />
-      </main>,
-    )
-    expect(await axe(container)).toHaveNoViolations()
   })
 })

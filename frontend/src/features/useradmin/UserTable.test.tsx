@@ -19,7 +19,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { axe } from 'vitest-axe'
 import type { AdminUser } from './api/types'
 import { LONG_EMAIL, rowsOf, sampleRows, SYMBOL_NAME, userOf } from './testing/fixtures'
 import { renderUserAdmin } from './testing/renderUserAdmin'
@@ -131,10 +130,5 @@ describe('UserTable', () => {
     const leaky = { ...userOf({ userId: 1 }), passwordHash: 'leak-check-hash' } as AdminUser
     renderTable({ rows: [leaky], total: 1 })
     expect(document.body.textContent).not.toContain('leak-check')
-  })
-
-  it('has no accessibility violations', async () => {
-    const { container } = renderTable()
-    expect(await axe(container)).toHaveNoViolations()
   })
 })

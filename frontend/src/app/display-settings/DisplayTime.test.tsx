@@ -147,14 +147,6 @@ describe('DisplayTimeZoneErrorBar', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'もう一度読み込む' }))
     expect(reload).toHaveBeenCalledTimes(1)
   })
-
-  it('has no accessibility violations on error', async () => {
-    const view = renderWithProviders(<DisplayTimeZoneErrorBar />, {
-      displayTimeZone: { state: { status: 'error' } },
-    })
-
-    expect(await axe(view.container)).toHaveNoViolations()
-  })
 })
 
 describe('DisplayTime with the real provider', () => {

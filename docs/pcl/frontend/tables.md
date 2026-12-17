@@ -94,7 +94,7 @@
 36. テーブルの定義の状態（`useTableDefinition`）（10 列）
 37. 一覧と検索の状態（`useRowSearch`）（8 列）
 38. 表示のタイムゾーンの案内（`TimeZoneNotice`）（3 列）
-39. 行の「操作」（`RowActionsMenu`・`rowActionItems`）（4 列）
+39. 行の「操作」（`RowActionsMenu`・`rowActionItems`）（3 列）
 40. 開けない・つながらないときの表示（`BusinessDataProblemView`）（5 列）
 41. 行えない操作の理由の表示（`RestrictionNotice`・`canWriteWhenConfigured`）（8 列）
 42. 削除の確かめ（`DeleteConfirmModal`・詳細の画面からの削除の流れ）（8 列）
@@ -107,7 +107,7 @@
 49. 参照の項目の部品の選び方（`chooseFieldKind`・`isBlockedRequired`・`readonlyReason`・`lockedReferenceColumns`）（23 列）
 50. 参照の選択肢の文（`optionText`・`formatReferenceText`）（17 列）
 51. 参照のラベルの1件読み（`useReferenceLabels`）（10 列）
-52. カラムごとの部品の選び分け（`ReferenceColumnField`）（2 列）
+52. カラムごとの部品の選び分け（`ReferenceColumnField`）（1 列）
 53. LOOKUP の項目（`LookupField`）（21 列）
 54. REFERENCE の選択（`ReferenceSelectField`）（13 列）
 55. 参照ピッカーのダイアログ（`LookupPickerDialog`）（27 列）
@@ -120,8 +120,9 @@
 
 ## 重複候補の要約
 
-- 全体で 61 枚の表（うち `useRowWrite` の表は列なし）・853 列（段3 で重複を消す前は 946 列で、段3 で 55 列、段4 で 4 列、2巡目 段3 で 3 列を外した）。
+- 全体で 61 枚の表（うち `useRowWrite` の表は列なし）・851 列（段3 で重複を消す前は 946 列で、段3 で 55 列、段4 で 4 列、2巡目 段3 で 3 列を外した）。
 - 3巡目（層の重なり）の結果: 消した 31 列（15 枚の表）。部品・フックのテストのうち、画面のテストが同じ入力と結果を確かめる件を消した（全体は 884 列から 853 列）。消した列と同じことを確かめる側は、各表の変換メモの「消した（3巡目 層の重なり）」に書いた。`useRowWrite` の表は、最後の列（C03）を消してテストのファイル（`useRowWrite.test.tsx`）も消したため、列なしにし、表の番号を保つため見出しだけを残した。
+- B3（画面の axe）の結果: 消した 2 列（2 枚の表）。`team.md` の Testing Posture の決まり（アクセシビリティの検査は画面ごとに、その画面が描く状態で行い、部品のテストの axe は同じ状態の axe が画面のテストにあるときだけ消す）に沿って、画面のテストの axe が同じ DOM を見る部品のテストの axe を消した（全体は 853 列から 851 列）。同じ DOM を見る画面のテストは、各表の変換メモの「消した（B3 画面の axe）」に書いた。
 - 2巡目 段3（重なったテストを消す・まとめる）の結果: 消した 3 列。`listPaging` の C01（既定の行数 20。定数を写しただけで、`listState` の C01 に含まれる）、`TimeZoneNotice` の C04 と `DateTimeField` の C14（英語の辞書を引くだけ。`tablesMessages` の C01・C02 に含まれる）。足したもの: `tablesMessages` の C02 に、すべての鍵で ja と en の差し込みの名前が同じことの確かめ。理由は各表の変換メモに書いた。
 - 重複が疑われる列の組（各表の「重複候補」で消す候補・まとめる候補として挙げたもの）は、段3 の前に約 110 組。消す候補の記述は 64 か所、まとめる候補の記述は 47 か所だった。
 - 段3（重複を消す）の結果（消した・残したの理由は各表の変換メモに書いた）:
@@ -2294,38 +2295,35 @@
 ### 行の「操作」（`RowActionsMenu`・`rowActionItems`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[許される操作]** |  |  |  |  |
-| IN | IN-1.1 | └ 一覧・詳細 | ◯ |  | ◯ | ◯ |
-| IN | IN-1.2 | └ 一覧・詳細・更新・削除 |  | ◯ |  |  |
-| IN | IN-2 | **[状態・操作]** |  |  |  |  |
-| IN | IN-2.1 | └ 描いただけ |  |  |  | ◯ |
-| IN | IN-2.2 | └ ボタンを押して項目を選ぶ | ◯ | ◯ |  |  |
-| IN | IN-2.3 | └ 処理中にボタンを押す |  |  | ◯ |  |
-| OU | OU-1 | **[ボタン]** |  |  |  |  |
-| OU | OU-1.2 | └ 処理中は名前に「（処理中）」が付き、押しても開かない |  |  | ◯ |  |
-| OU | OU-2 | **[メニューの項目]** |  |  |  |  |
-| OU | OU-2.1 | └ 詳細だけ | ◯ |  |  |  |
-| OU | OU-2.2 | └ 詳細・更新・削除の順 |  | ◯ |  |  |
-| OU | OU-3 | **[選んだ知らせ]** |  |  |  |  |
-| OU | OU-3.1 | └ 選んだ項目（detail・delete）を知らせる | ◯ | ◯ |  |  |
-| OU | OU-3.2 | └ 知らせない |  |  | ◯ |  |
-| OU | OU-4 | **[アクセシビリティ]** |  |  |  |  |
-| OU | OU-4.1 | └ axe の違反なし |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C04 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[許される操作]** |  |  |  |
+| IN | IN-1.1 | └ 一覧・詳細 | ◯ |  | ◯ |
+| IN | IN-1.2 | └ 一覧・詳細・更新・削除 |  | ◯ |  |
+| IN | IN-2 | **[状態・操作]** |  |  |  |
+| IN | IN-2.2 | └ ボタンを押して項目を選ぶ | ◯ | ◯ |  |
+| IN | IN-2.3 | └ 処理中にボタンを押す |  |  | ◯ |
+| OU | OU-1 | **[ボタン]** |  |  |  |
+| OU | OU-1.2 | └ 処理中は名前に「（処理中）」が付き、押しても開かない |  |  | ◯ |
+| OU | OU-2 | **[メニューの項目]** |  |  |  |
+| OU | OU-2.1 | └ 詳細だけ | ◯ |  |  |
+| OU | OU-2.2 | └ 詳細・更新・削除の順 |  | ◯ |  |
+| OU | OU-3 | **[選んだ知らせ]** |  |  |  |
+| OU | OU-3.1 | └ 選んだ項目（detail・delete）を知らせる | ◯ | ◯ |  |
+| OU | OU-3.2 | └ 知らせない |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C02: `RowActionsMenu#opens the menu with only the allowed items and tells the choice` [UI]
 - C03: `RowActionsMenu#adds edit and delete only when they are allowed (B6)` [UI]
 - C04: `RowActionsMenu#adds the processing suffix while busy and does not open` [UI]
-- C10: `RowActionsMenu#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 消した: C06（残す側は C02）・C09（残す側は C03）。描画の側は `rowActionItems` の結果で項目を作るだけ。C07（一覧だけで空）も、C05（一覧だけでボタンを出さない）と同じ IN で、項目が空のときにボタンを出さない同じ分岐を通る（残す側は C05）。残した: C08（詳細なしの組は描画の側に無い）。
-- アクセシビリティの確かめは C10 の1件。
+- アクセシビリティの確かめは C10 の1件。 → B3 画面の axe で C10 を消した（下）。
 - 一覧の画面のテスト（`BusinessDataListPage`・`.write`）が行の操作のメニューを開いて詳細・更新・削除を選んでいれば、C02・C03 と重なる（その表で記す）。
 - 消した（3巡目 層の重なり）: C01（`RowActionsMenu#names the trigger with the visible text and the row label`）は `BusinessDataListPage.write#opens the edit screen from the row actions without the key in the path` に含まれる。
 - 消した（3巡目 層の重なり）: C05・C08（`RowActionsMenu#shows nothing without allowed operations`）は `BusinessDataListPage#shows the restriction and write notices and hides row actions for a table without a key` に含まれる。
+- 消した（B3 画面の axe）: C10（`RowActionsMenu#has no accessibility violations`）は `BusinessDataListPage#has no accessibility violations with rows, NULL values and long names` の axe が同じ DOM を見る（一覧・詳細だけが許された、閉じた「操作」のボタン）。
 
 ---
 
@@ -3034,29 +3032,25 @@
 ### カラムごとの部品の選び分け（`ReferenceColumnField`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C07 |
-| :--- | :--- | :--- | :---: | :---: |
-| IN | IN-1 | **[列と画面]** |  |  |
-| IN | IN-1.1 | └ 作成の画面で作成時に入力できない列 | ◯ |  |
-| IN | IN-1.5 | └ 使える REFERENCE の列 |  | ◯ |
-| OU | OU-1 | **[描くもの]** |  |  |
-| OU | OU-1.1 | └ 何も描かない（欄も読み取りの表示も無い） | ◯ |  |
-| OU | OU-1.5 | └ 選択の部品（combobox） |  | ◯ |
-| OU | OU-2 | **[アクセシビリティ]** |  |  |
-| OU | OU-2.1 | └ axe の違反なし |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 |
+| :--- | :--- | :--- | :---: |
+| IN | IN-1 | **[列と画面]** |  |
+| IN | IN-1.1 | └ 作成の画面で作成時に入力できない列 | ◯ |
+| OU | OU-1 | **[描くもの]** |  |
+| OU | OU-1.1 | └ 何も描かない（欄も読み取りの表示も無い） | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `ReferenceColumnField#renders nothing for a column that cannot be entered on the create screen` [UI]
-- C07: `ReferenceColumnField#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C01〜C06 は `chooseFieldKind` の表の C01〜C09（hidden・locked・plain・reference-readonly・reference-select・lookup）を描画の側から見る（同じ層）。描画の側は選んだ種類で部品を出し分ける確かめとして1件ずつ必要で、重複は弱い。C07 は C05 と同じ入力の組（使える REFERENCE）で、C05 に axe を足せば足りる（アクセシビリティは1件の決まり。まとめる候補）。 → 残した（まとめない）: C05 に axe を足して C07 を消す案で、ケースの数が減る。この部品の axe は既に1件。
+- 重複候補: C01〜C06 は `chooseFieldKind` の表の C01〜C09（hidden・locked・plain・reference-readonly・reference-select・lookup）を描画の側から見る（同じ層）。描画の側は選んだ種類で部品を出し分ける確かめとして1件ずつ必要で、重複は弱い。C07 は C05 と同じ入力の組（使える REFERENCE）で、C05 に axe を足せば足りる（アクセシビリティは1件の決まり。まとめる候補）。 → 残した（まとめない）: C05 に axe を足して C07 を消す案で、ケースの数が減る。この部品の axe は既に1件。 → B3 画面の axe で C07 を消した（下）。
 - C04 は `ReadonlyReferenceField` の表の C01（保存済みの値の textbox）と同じ OU を親の部品から見る（消す候補は弱い。選び分けの確かめとして残る）。
 - C06 の「ラベル (値)」の文は `optionText` の表の C01 と同じ文の形（`LookupField` の表でも記す）。
 - 消した（3巡目 層の重なり）: C02（`ReferenceColumnField#renders the existing readonly display on the update screen, whatever the status (R-05)`）は `BusinessDataFormPage#shows a column that cannot be entered as the existing readonly display without the permission text (R-05)` に含まれる。
 - 消した（3巡目 層の重なり）: C03（`ReferenceColumnField#renders the existing input for a column without a reference`）は `BusinessDataFormPage#shows the editable columns with required marks, aria-required and the length hint` に含まれる。
 - 消した（3巡目 層の重なり）: C04（`ReferenceColumnField#renders the readonly reference with the stored value`）は `BusinessDataFormPage#shows a readonly reference with the value alone and the reason (AC2.5.4)` に含まれる。
 - 消した（3巡目 層の重なり）: C05・C06（`ReferenceColumnField#renders the REFERENCE select and the LOOKUP field`）は `BusinessDataFormPage#does not show the blocked text on the update screen and does not send readonly references`・`BusinessDataFormPage#reads the stored lookup label, then picks and clears with the picker and sends the value` に含まれる。
+- 消した（B3 画面の axe）: C07（`ReferenceColumnField#has no accessibility violations`）は `BusinessDataFormPage#shows the blocked required text as a helper on opening, then blocks the save and focuses the summary` の開いた直後の axe が同じ DOM を見る（作成の画面の、使える REFERENCE の選択の欄）。
 
 ---
 

@@ -17,7 +17,6 @@
 // カラムごとの部品の選び分けのテスト（Intent 261029-reference-lookup-cleanup の U3、D5、X-4）。選び分けの表を1件ずつ描く。
 import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { axe } from 'vitest-axe'
 import { renderReference } from '../testing/renderReference'
 import { referenceColumn as column } from '../testing/referenceSamples'
 import { ReferenceColumnField, type ReferenceColumnFieldProps } from './ReferenceColumnField'
@@ -52,11 +51,5 @@ describe('ReferenceColumnField', () => {
     const view = renderColumn({ column: column({ editableOnCreate: false }) })
     expect(view.container.querySelector('[data-testid="tables-form-field-c5"]')).toBeNull()
     expect(screen.queryByText('既存の読み取り')).toBeNull()
-  })
-
-  it('has no accessibility violations', async () => {
-    const view = renderColumn()
-    await screen.findByRole('combobox')
-    expect(await axe(view.container)).toHaveNoViolations()
   })
 })

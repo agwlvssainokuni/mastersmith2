@@ -66,9 +66,9 @@
 ## 表の目次
 
 1. アプリの起動（`App`）（6 列）
-2. 単独のレイアウト（`StandaloneLayout`）（2 列）
-3. ログインのレイアウト（`LoginLayout`）（6 列）
-4. 文言の提供（`I18nProvider`）（3 列）
+2. 単独のレイアウト（`StandaloneLayout`）（1 列）
+3. ログインのレイアウト（`LoginLayout`）（5 列）
+4. 文言の提供（`I18nProvider`）（2 列）
 5. 土台の文言（`messages`・`createI18n`）（6 列）
 6. ブラウザの言語の選び方（`resolveLanguage`）（11 列）
 7. ログインの画面への受け渡し（`loginHandoff`）（6 列）
@@ -87,13 +87,13 @@
 20. ホームの画面（`HomePage`）（入口のカード）（9 列）
 21. ホームのカードを作る関数（`buildHomeCards`）（21 列）
 22. アプリの中の道の判定（`isInAppPath`）（6 列）
-23. ホームのカード1枚（`HomeCard`）（2 列）
-24. ホームのカードの並び（`HomeCardList`）（3 列）
+23. ホームのカード1枚（`HomeCard`）（1 列）
+24. ホームのカードの並び（`HomeCardList`）（2 列）
 25. 権限が無い表示の見出しの鍵（`forbiddenHeadingKey`）（6 列）
 26. 権限が無いときの表示（`AdminForbiddenView`）（6 列）
 27. 権限が無い URL の提供（`AdminForbiddenProvider`）（14 列）
 28. ログインの範囲の知らせ（`loginScope`）（3 列）
-29. ログインの状態の門（`LoginStateGate`・`normalizeLoginState`）（8 列）
+29. ログインの状態の門（`LoginStateGate`・`normalizeLoginState`）（7 列）
 30. ログアウトの口（`useLogout`・`useClearLogoutIntent`）（4 列）
 31. 作業ロールの API（`getWorkRole`・`switchWorkRole`・`parseWorkRole`）（13 列）
 32. 作業ロールの状態（`WorkRoleProvider`）（17 列）
@@ -122,7 +122,7 @@
 55. 画面の設定の決め方（`decideScreenSettings`）（10 列）
 56. 見た目の設定の読み取りの形の確かめ（`parseAppearance`）（6 列）
 57. 時刻の表示（`DisplayTime`・`TimeValue`・`useDisplayTimeText`）（14 列）
-58. 表示のタイムゾーンの誤りの帯（`DisplayTimeZoneErrorBar`）（2 列）
+58. 表示のタイムゾーンの誤りの帯（`DisplayTimeZoneErrorBar`）（1 列）
 59. 表示のタイムゾーンの提供（`DisplayTimeZoneProvider`）（16 列）
 60. 表示の設定の土台（`DisplaySettingsProvider`）（描く前の待ちと見た目の設定）（6 列）
 61. 表示の設定の土台（`DisplaySettingsProvider`）（ログインの前後）（6 列）
@@ -135,8 +135,9 @@
 
 ## 重複候補の要約
 
-- 全体で 67 枚の表・595 列（重複を消す前は 634 列）。変換メモの「重複候補」の指摘は約 136 件（同じ層の重なり、層をまたぐ重なり、例と性質ベースの重なりを含む）。うち「消す候補」と書いたものは約 20 件で、残りは「まとめる候補」または層の違いで価値ありとしたもの。
+- 全体で 67 枚の表・588 列（重複を消す前は 634 列）。変換メモの「重複候補」の指摘は約 136 件（同じ層の重なり、層をまたぐ重なり、例と性質ベースの重なりを含む）。うち「消す候補」と書いたものは約 20 件で、残りは「まとめる候補」または層の違いで価値ありとしたもの。
 - 3巡目（層の重なり）の結果: 消した 27 列（14 枚の表）。部品・フックのテストのうち、画面のテストが同じ入力と結果を確かめる件を消した（全体は 622 列から 595 列）。消した列と同じことを確かめる側は、各表の変換メモの「消した（3巡目 層の重なり）」に書いた。この節の最初の行は 3巡目の前に 623 列としていたが、目次の列の数の和と表の列を数え直すと 622 列だった。
+- B3（画面の axe）の結果: 消した 7 列（7 枚の表）。`team.md` の Testing Posture の決まり（アクセシビリティの検査は画面ごとに、その画面が描く状態で行い、部品のテストの axe は同じ状態の axe が画面のテストにあるときだけ消す）に沿って、画面のテストの axe が同じ DOM を見る部品のテストの axe を消した（全体は 595 列から 588 列）。同じ DOM を見る画面のテストは、各表の変換メモの「消した（B3 画面の axe）」に書いた。
 - 重複を消した結果（段3）: 列を丸ごと消したものが 12 列（下の 1〜4・6〜9、5 の C03・C04、`tablePlaceholderPath` の C01、何も確かめていなかった `DisplayTime` の C14）、列の中の一部の確かめを消したものが 4 か所（`messages` の C04、`realRegistrations` の C01、`LoginLayout` の C02、`DisplayTime` の C04）。英語だけの辞書の引き（10 など）は段4で扱うため残した。
 - いちばんはっきりした重複（同じ層・同じ入力・同じ結果）:
   1. `navigation/navIcon.test.ts` の `resolveItemIcon#step 2: uses table or view by the kind, even for an item that has children`（VIEW）と `#treats an icon of list as unspecified (D13)`。入力（list・VIEW・移れる）も結果（view）も同じ。→ 消した（後者）。
@@ -200,44 +201,40 @@
 ### 単独のレイアウト（`StandaloneLayout`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 |
-| :--- | :--- | :--- | :---: | :---: |
-| IN | IN-1 | **[子]** |  |  |
-| IN | IN-1.1 | └ 見出しを1つ子に持つ | ◯ | ◯ |
-| OU | OU-1 | **[描画]** |  |  |
-| OU | OU-1.1 | └ 子が main のランドマークの中にある | ◯ |  |
-| OU | OU-1.3 | └ axe の違反なし |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 |
+| :--- | :--- | :--- | :---: |
+| IN | IN-1 | **[子]** |  |
+| IN | IN-1.1 | └ 見出しを1つ子に持つ | ◯ |
+| OU | OU-1 | **[描画]** |  |
+| OU | OU-1.1 | └ 子が main のランドマークの中にある | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `StandaloneLayout#shows its children in the main landmark` [UI]
-- C03: `StandaloneLayout#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 3つの it が同じ描画の準備を繰り返す（準備のまとめる候補。条件の重複ではない）。→ まとめた: 描く準備をファイルの中の補助 `renderLayout` にした（3つの it と確かめは変えない）。
-- `LoginLayout#has no accessibility violations` が `StandaloneLayout` で包んで axe を流すため、この表の C03 と検査の範囲が一部重なる。部品ごとに1件の決まりのため、まとめる候補にとどめる。→ 残した（まとめない）: 別の部品（`LoginLayout`）の検査で、どちらも部品ごとに1件。
+- `LoginLayout#has no accessibility violations` が `StandaloneLayout` で包んで axe を流すため、この表の C03 と検査の範囲が一部重なる。部品ごとに1件の決まりのため、まとめる候補にとどめる。→ 残した（まとめない）: 別の部品（`LoginLayout`）の検査で、どちらも部品ごとに1件。 → B3 画面の axe で、C03 と `LoginLayout` の axe をどちらも消した（下と `LoginLayout` の表の変換メモ）。
 - 消した（3巡目 層の重なり）: C02（`StandaloneLayout#has no sidebar or topbar`）は `RegistrationPage#shows the form in the invitation language with the initial values and the stored look (AC3.2.1)`・`AppRouter#sends logged-out users opening LOGGED_IN or ADMIN screens to the login screen` に含まれる。
+- 消した（B3 画面の axe）: C03（`StandaloneLayout#has no accessibility violations`）は `NotFoundPage#has no accessibility violations`・`HomePage#has no accessibility violations%s` の axe が同じ DOM を見る（子を持つ main のランドマーク）。
 
 ### ログインのレイアウト（`LoginLayout`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[ブラウザの言語]** |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 既定（日本語） | ◯ |  | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-1.2 | └ 英語 |  | ◯ |  |  |  |  |
-| IN | IN-2 | **[渡すもの]** |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 子も右上も無い | ◯ | ◯ | ◯ |  | ◯ | ◯ |
-| IN | IN-2.3 | └ 右上に部品を渡す |  |  |  | ◯ |  |  |
-| IN | IN-2.4 | └ `StandaloneLayout` で包む |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[見出し・名前]** |  |  |  |  |  |  |
-| OU | OU-1.2 | └ 名前の直前に飾りのアイコン（`aria-hidden`、img の役割なし） | ◯ |  |  |  |  |  |
-| OU | OU-1.3 | └ 英語の見出し |  | ◯ |  |  |  |  |
-| OU | OU-2 | **[本体・右上]** |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 本体が空で、自前の入力欄・ボタンが無い |  |  | ◯ |  |  |  |
-| OU | OU-2.3 | └ 渡した部品が右上の枠の中にある |  |  |  | ◯ |  |  |
-| OU | OU-2.4 | └ 右上の枠を出さない |  |  |  |  | ◯ |  |
-| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |  |
-| OU | OU-3.1 | └ axe の違反なし |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C05 | C06 | C07 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[ブラウザの言語]** |  |  |  |  |  |
+| IN | IN-1.1 | └ 既定（日本語） | ◯ |  | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ 英語 |  | ◯ |  |  |  |
+| IN | IN-2 | **[渡すもの]** |  |  |  |  |  |
+| IN | IN-2.1 | └ 子も右上も無い | ◯ | ◯ | ◯ |  | ◯ |
+| IN | IN-2.3 | └ 右上に部品を渡す |  |  |  | ◯ |  |
+| OU | OU-1 | **[見出し・名前]** |  |  |  |  |  |
+| OU | OU-1.2 | └ 名前の直前に飾りのアイコン（`aria-hidden`、img の役割なし） | ◯ |  |  |  |  |
+| OU | OU-1.3 | └ 英語の見出し |  | ◯ |  |  |  |
+| OU | OU-2 | **[本体・右上]** |  |  |  |  |  |
+| OU | OU-2.2 | └ 本体が空で、自前の入力欄・ボタンが無い |  |  | ◯ |  |  |
+| OU | OU-2.3 | └ 渡した部品が右上の枠の中にある |  |  |  | ◯ |  |
+| OU | OU-2.4 | └ 右上の枠を出さない |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C02: `LoginLayout#puts a decorative icon right before the application name and hides it from assistive technology` [UI] — 名前の文字の確かめは消した（C01 が確かめる）
@@ -245,7 +242,6 @@
 - C05: `LoginLayout#has no inputs or buttons of its own and renders without children` [UI]
 - C06: `LoginLayout#places what is given at the top right, and nothing when nothing is given`（渡したとき） [UI]
 - C07: 同上（渡さないとき） [UI] — 1つの it の2つの入力を列に分けた
-- C08: `LoginLayout#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C02 の名前の文字の確かめ（`toHaveTextContent` の1行。残す側は C01）。C02 はアイコンが名前の直前にあることと支援技術から隠すことだけを確かめる。
@@ -253,29 +249,27 @@
 - C05 と C07 は同じ入力（何も渡さない）で、OU が別（本体が空・右上が無い）。1つの it にまとめられる（まとめる候補）。 → 残した（まとめない）: 確かめる OU が違う2つの it で、1つにするとケースの数が減る。
 - 消した（3巡目 層の重なり）: C01（`LoginLayout#shows the application name and the Japanese heading`）は `LoginPage#shows the application name and the login heading` に含まれる。
 - 消した（3巡目 層の重なり）: C04（`LoginLayout#places the inputs given by U2 in its body`）は `LoginPage#puts the login form inside the login layout` に含まれる。
+- 消した（B3 画面の axe）: C08（`LoginLayout#has no accessibility violations`）は `AppRouter#has no accessibility violations` の axe が同じ DOM を見る（`StandaloneLayout` の中の、子も右上も無い `LoginLayout`）。右上と子を渡した形は `LoginPage#has no accessibility violations` が見る。
 
 ### 文言の提供（`I18nProvider`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C07 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| IN | IN-1 | **[言語]** |  |  |  |
-| IN | IN-1.1 | └ en |  | ◯ |  |
-| IN | IN-1.2 | └ ja |  |  | ◯ |
-| IN | IN-1.3 | └ ja から en へ描画し直す | ◯ |  |  |
-| IN | IN-2 | **[引くキー・前提]** |  |  |  |
-| IN | IN-2.1 | └ 土台の文言のキー（ホームの見出し・見つからない画面の見出し） | ◯ |  | ◯ |
-| IN | IN-2.4 | └ 文書の `lang` が ja |  | ◯ |  |
-| OU | OU-1 | **[文言]** |  |  |  |
-| OU | OU-1.3 | └ 同じ描画の中で英語に切り替わる | ◯ |  |  |
-| OU | OU-2 | **[副作用]** |  |  |  |
-| OU | OU-2.1 | └ 文書の `lang` を変えない |  | ◯ |  |
-| OU | OU-2.2 | └ axe の違反なし |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 |
+| :--- | :--- | :--- | :---: | :---: |
+| IN | IN-1 | **[言語]** |  |  |
+| IN | IN-1.1 | └ en |  | ◯ |
+| IN | IN-1.3 | └ ja から en へ描画し直す | ◯ |  |
+| IN | IN-2 | **[引くキー・前提]** |  |  |
+| IN | IN-2.1 | └ 土台の文言のキー（ホームの見出し・見つからない画面の見出し） | ◯ |  |
+| IN | IN-2.4 | └ 文書の `lang` が ja |  | ◯ |
+| OU | OU-1 | **[文言]** |  |  |
+| OU | OU-1.3 | └ 同じ描画の中で英語に切り替わる | ◯ |  |
+| OU | OU-2 | **[副作用]** |  |  |
+| OU | OU-2.1 | └ 文書の `lang` を変えない |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C03: `I18nProvider#switches the text in the same render when the language changes` [UI] — 切り替えの前後の流れを1列にした
 - C04: `I18nProvider#does not change the lang attribute of the document by itself` [UI]
-- C07: `I18nProvider#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C06 は英語の1キーを引くだけで、C01 と同じ IN・OU の形（en・土台の文言のキー → 英語の文言）。両方の言語にキーがあることは `messages#has the same set of keys in Japanese and English` と `has no empty text` が確かめるため、C06 は消す候補（英語だけの辞書の引き）。→ まとめた: C01・C02・C06 を `I18nProvider#shows %s` の it.each の3行（言語・キー・文言だけが違う）にした。
@@ -284,6 +278,7 @@
 - C06 の名前と中身が食い違っていた（font size の文言を確かめていない）。→ 段4で名前を中身に合わせて直した（`shows the display theme text in English`）。
 - 消した（3巡目 層の重なり）: C01・C02・C06（`I18nProvider#shows %s`。C06 は対応表で C05 の後の「同上」に置いていた行）は `HomePage#shows English text for an English browser`・`NotFoundPage#shows English text for an English browser` に含まれる。
 - 消した（3巡目 層の重なり）: C05（`I18nProvider#looks up feature messages by key`）は `UserAdminPage#reads the first page without search on open and announces the range` に含まれる。
+- 消した（B3 画面の axe）: C07（`I18nProvider#has no accessibility violations`）は `HomePage#has no accessibility violations%s` の axe が同じ DOM を見る（日本語。Provider は自分の要素を描かない）。
 
 ### 土台の文言（`messages`・`createI18n`）
 
@@ -989,43 +984,41 @@
 ### ホームのカード1枚（`HomeCard`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 |
-| :--- | :--- | :--- | :---: | :---: |
-| IN | IN-1 | **[カード]** |  |  |
-| IN | IN-1.1 | └ 名前・アイコン・道を持つ | ◯ | ◯ |
-| OU | OU-1 | **[結果]** |  |  |
-| OU | OU-1.1 | └ 名前を名前とする1つのリンクで、道と testId を持ち、アイコンは `aria-hidden` | ◯ |  |
-| OU | OU-1.3 | └ axe の違反なし |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 |
+| :--- | :--- | :--- | :---: |
+| IN | IN-1 | **[カード]** |  |
+| IN | IN-1.1 | └ 名前・アイコン・道を持つ | ◯ |
+| OU | OU-1 | **[結果]** |  |
+| OU | OU-1.1 | └ 名前を名前とする1つのリンクで、道と testId を持ち、アイコンは `aria-hidden` | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `HomeCard#is one link whose name is the label, with a decorative icon` [UI]
-- C03: `HomeCard#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C02 は `HomePage`（入口のカード）の表の C08 と同じ IN・OU（上の表のメモを参照）。部品の側を残す。
 - 消した（3巡目 層の重なり）: C02（`HomeCard#renders a hostile label as text and does not turn it into markup or a link target`）は `HomePage#renders hostile labels as text and does not call any new API` に含まれる。
+- 消した（B3 画面の axe）: C03（`HomeCard#has no accessibility violations`）は `HomePage#has no accessibility violations%s` の axe が同じ DOM を見る（with the cards の行の、同じ管理のカード）。
 
 ### ホームのカードの並び（`HomeCardList`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| IN | IN-1 | **[入力]** |  |  |  |
-| IN | IN-1.1 | └ 見出しの付いた3枚のカード | ◯ | ◯ | ◯ |
-| IN | IN-1.2 | └ Tab で移り、Enter を押す |  | ◯ |  |
-| OU | OU-1 | **[結果]** |  |  |  |
-| OU | OU-1.1 | └ 見出しを名前とするリストで、渡した順のリンクが3つ、testId に順の番号 | ◯ |  |  |
-| OU | OU-1.2 | └ Tab で順に焦点が移り、焦点のリンクが道を持つ |  | ◯ |  |
-| OU | OU-1.3 | └ axe の違反なし |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 |
+| :--- | :--- | :--- | :---: | :---: |
+| IN | IN-1 | **[入力]** |  |  |
+| IN | IN-1.1 | └ 見出しの付いた3枚のカード | ◯ | ◯ |
+| IN | IN-1.2 | └ Tab で移り、Enter を押す |  | ◯ |
+| OU | OU-1 | **[結果]** |  |  |
+| OU | OU-1.1 | └ 見出しを名前とするリストで、渡した順のリンクが3つ、testId に順の番号 | ◯ |  |
+| OU | OU-1.2 | └ Tab で順に焦点が移り、焦点のリンクが道を持つ |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `HomeCardList#is a list named by its heading with one link per card in the given order` [UI]
 - C02: `HomeCardList#reaches every card with Tab and opens one with Enter` [UI]
-- C03: `HomeCardList#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - C02 は名前で「Enter で開く」とうたうが、確かめるのはリンクの `href` だけで、移った先は確かめていない。[要確認]
 - `HomePage`（入口のカード）の C01 が、同じく見出しの付いた並びとリンクの順を確かめる（描画の層は同じ）。まとめる候補。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
+- 消した（B3 画面の axe）: C03（`HomeCardList#has no accessibility violations`）は `HomePage#has no accessibility violations%s` の axe が同じ DOM を見る（with the cards の行の、見出しの付いたカードの並び）。
 
 ## 管理の権限が無いとき（admin-forbidden）
 
@@ -1179,29 +1172,26 @@
 ### ログインの状態の門（`LoginStateGate`・`normalizeLoginState`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C05 | C06 | C07 | C09 | C10 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[ログインの状態の提供]** |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 登録なし |   |   |   |   |   | ◯ |   |   |
-| IN | IN-1.3 | └ ログインしていないが admin が true（非同期） | ◯ |   |   |   | ◯ |   |   |   |
-| IN | IN-1.4 | └ 問い合わせで例外 |   | ◯ |   |   |   |   |   |   |
-| IN | IN-1.5 | └ ログインしていない状態から、変化を知らせてログイン済みへ、その後外す |   |   | ◯ |   |   |   |   |   |
-| IN | IN-1.6 | └ ログイン済みで表示の設定を持つ |   |   |   | ◯ |   |   |   |   |
-| IN | IN-1.7 | └ ログイン済みから、ログアウト・再ログインへ切り替わる |   |   |   |   |   |   | ◯ |   |
-| IN | IN-1.8 | └ ログイン済みのまま管理者の印と名前だけが変わる |   |   |   |   |   |   |   | ◯ |
-| IN | IN-2 | **[入口]** |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ Gate を描く | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ |
-| IN | IN-2.2 | └ `normalizeLoginState` を直に呼ぶ |   |   |   |   | ◯ |   |   |   |
-| OU | OU-1 | **[子が受け取る状態]** |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ ログインしていない・管理者でない・名前なし | ◯ | ◯ |   |   | ◯ |   |   |   |
-| OU | OU-1.3 | └ 知らせの後に新しい状態へ変わり、外すと聞き手の登録が残らない |   |   | ◯ |   |   |   |   |   |
-| OU | OU-1.4 | └ 表示の設定が渡る |   |   |   | ◯ |   |   |   |   |
-| OU | OU-1.5 | └ 表示の設定と名前を落とす |   |   |   |   | ◯ |   |   |   |
-| OU | OU-2 | **[ログインの範囲の知らせ]** |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 最初の答えでは知らせず、切り替わるごとに1回ずつ知らせる |   |   |   |   |   |   | ◯ |   |
-| OU | OU-2.2 | └ 知らせない |   |   |   |   |   |   |   | ◯ |
-| OU | OU-3 | **[アクセシビリティ]** |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ axe の違反なし |   |   |   |   |   | ◯ |   |   |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C05 | C06 | C07 | C10 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[ログインの状態の提供]** |   |   |   |   |   |   |   |
+| IN | IN-1.3 | └ ログインしていないが admin が true（非同期） | ◯ |   |   |   | ◯ |   |   |
+| IN | IN-1.4 | └ 問い合わせで例外 |   | ◯ |   |   |   |   |   |
+| IN | IN-1.5 | └ ログインしていない状態から、変化を知らせてログイン済みへ、その後外す |   |   | ◯ |   |   |   |   |
+| IN | IN-1.6 | └ ログイン済みで表示の設定を持つ |   |   |   | ◯ |   |   |   |
+| IN | IN-1.7 | └ ログイン済みから、ログアウト・再ログインへ切り替わる |   |   |   |   |   | ◯ |   |
+| IN | IN-1.8 | └ ログイン済みのまま管理者の印と名前だけが変わる |   |   |   |   |   |   | ◯ |
+| IN | IN-2 | **[入口]** |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ Gate を描く | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ |
+| IN | IN-2.2 | └ `normalizeLoginState` を直に呼ぶ |   |   |   |   | ◯ |   |   |
+| OU | OU-1 | **[子が受け取る状態]** |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ ログインしていない・管理者でない・名前なし | ◯ | ◯ |   |   | ◯ |   |   |
+| OU | OU-1.3 | └ 知らせの後に新しい状態へ変わり、外すと聞き手の登録が残らない |   |   | ◯ |   |   |   |   |
+| OU | OU-1.4 | └ 表示の設定が渡る |   |   |   | ◯ |   |   |   |
+| OU | OU-1.5 | └ 表示の設定と名前を落とす |   |   |   |   | ◯ |   |   |
+| OU | OU-2 | **[ログインの範囲の知らせ]** |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 最初の答えでは知らせず、切り替わるごとに1回ずつ知らせる |   |   |   |   |   | ◯ |   |
+| OU | OU-2.2 | └ 知らせない |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
 - C03: `LoginStateGate#never reports admin when the provider says logged out` [UI]
@@ -1209,16 +1199,16 @@
 - C05: `LoginStateGate#follows changes announced by the provider and stops listening when unmounted` [UI] — 一連の流れのため1列
 - C06: `LoginStateGate#passes the display settings only while logged in` [UI] — 名前は「ログイン中だけ」だが、ログアウトの側は C07 が確かめる
 - C07: `LoginStateGate#drops the display settings and the name when logged out` [UI]
-- C09: `LoginStateGate#has no accessibility violations` [UI]
 - C10: `LoginStateGate login scope notification#notifies on every switch between logged in and logged out, but not on the first answer` [UI] — 一連の流れのため1列
 - C11: `LoginStateGate login scope notification#does not notify when the state changes without a login switch` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C03 と C07 は同じ IN（ログインしていないが admin が true）と同じ OU（管理者でない扱い）を、Gate の描画と `normalizeLoginState` の直の呼び出しで確かめる。C07 は名前と表示の設定を落とすことまで見る。Gate の側は非同期の答えの配線を見るため、まとめる候補。さらに `decideRoute` の表（ログインしていない）の C09（admin=true でもログインしていない扱い）とも同じ入力の考え方（層が違う）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 消した: C08 `LoginStateGate#keeps a provider without display settings working as before`（残す側は C02）。Gate は最初の答えを `normalizeLoginState` に通して渡すため、C02 が同じ入力（表示の設定なし）で同じ分岐を通る。
-- C01 と C09 は同じ描画の準備（準備の重複。axe は部品ごとに1件の決まりのため残す）。
+- C01 と C09 は同じ描画の準備（準備の重複。axe は部品ごとに1件の決まりのため残す）。 → B3 画面の axe で C09 を消した（下）。
 - 消した（3巡目 層の重なり）: C01（`LoginStateGate#treats the user as logged out when no provider is registered`）は `AppRouter#shows only the login layout at / with U1 alone`・`App#starts with U1 alone and shows only the login layout` に含まれる。
 - 消した（3巡目 層の重なり）: C02（`LoginStateGate#passes the state of the provider to its children`）は `AppRouter#shows ADMIN screens to administrators inside the app shell` に含まれる。
+- 消した（B3 画面の axe）: C09（`LoginStateGate#has no accessibility violations`）は `AppRouter#has no accessibility violations` の axe が同じ DOM を見る（提供の登録なしでログインしていない状態。Gate は自分の要素を描かない）。
 
 ### ログアウトの口（`useLogout`・`useClearLogoutIntent`）
 
@@ -2425,7 +2415,7 @@
 - C15: `DisplayTime cost#formats 10,000 times in 500 ms (0.05 ms each on average)` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C09〜C11 は1つの it の中で axe を3回流す。部品ごとに1件の決まりを超える分は、状態ごとの描画の違いを見る価値があるが、まとめる候補。さらに `DisplayTimeZoneErrorBar` の表の C04 も別の部品の axe（部品が別のため決まりの内）。 → 残した（まとめない）: 既に1つの it の中で3つの状態を回している（部品ごとに1か所）。行に分けるとケースの数が変わるだけで、短くならない。
+- 重複候補: C09〜C11 は1つの it の中で axe を3回流す。部品ごとに1件の決まりを超える分は、状態ごとの描画の違いを見る価値があるが、まとめる候補。さらに `DisplayTimeZoneErrorBar` の表の C04 も別の部品の axe（部品が別のため決まりの内。B3 画面の axe で消した）。 → 残した（まとめない）: 既に1つの it の中で3つの状態を回している（部品ごとに1か所）。行に分けるとケースの数が変わるだけで、短くならない。
 - 消した: C04 の「数＋1回以下」の確かめ（残す側は同じ it の「ちょうど3回」）。
 - 重複候補: C13 は `DisplayTimeZoneProvider` の表の C05（解釈できない保存 → ブラウザの名前）と `decideDisplayTimeZone` の表の C03 と同じ入力の考え方を、描画の層で確かめる（3つの層の重なり。描画の層は時差の文字まで見るため価値あり。Provider の C05 をまとめる候補）。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
 - 重複候補: C12 の後半（保存の名前を知らせると切り替わる）は `DisplayTimeZoneProvider` の表の C11 と同じ操作（描画の層で時差の文字の変化を見る）。
@@ -2436,23 +2426,22 @@
 ### 表示のタイムゾーンの誤りの帯（`DisplayTimeZoneErrorBar`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 |
-| :--- | :--- | :--- | :---: | :---: |
-| IN | IN-1 | **[表示のタイムゾーンの状態]** |   |   |
-| IN | IN-1.3 | └ error（読み直しの関数あり） | ◯ | ◯ |
-| IN | IN-2 | **[操作]** |   |   |
-| IN | IN-2.1 | └ 「もう一度読み込む」を押す | ◯ |   |
-| OU | OU-1 | **[結果]** |   |   |
-| OU | OU-1.2 | └ alert の案内とボタンを出し、押すと読み直しを1回呼ぶ | ◯ |   |
-| OU | OU-1.3 | └ axe の違反なし |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 |
+| :--- | :--- | :--- | :---: |
+| IN | IN-1 | **[表示のタイムゾーンの状態]** |   |
+| IN | IN-1.3 | └ error（読み直しの関数あり） | ◯ |
+| IN | IN-2 | **[操作]** |   |
+| IN | IN-2.1 | └ 「もう一度読み込む」を押す | ◯ |
+| OU | OU-1 | **[結果]** |   |
+| OU | OU-1.2 | └ alert の案内とボタンを出し、押すと読み直しを1回呼ぶ | ◯ |
 
 #### 2. 列とテストの対応表
 - C03: `DisplayTimeZoneErrorBar#shows the notice and a reload button on error, and the button calls reload` [UI]
-- C04: `DisplayTimeZoneErrorBar#has no accessibility violations on error` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。
 - 消した（3巡目 層の重なり）: C01・C02（`DisplayTime#draws nothing unless the state is error`）は `BusinessDataDetailPage#shows the time zone notice under the heading and the instant in the display time zone`・`BusinessDataFormPage#does not open the form while the zone failed and opens it after a successful reload (Q1: A)` に含まれる。
+- 消した（B3 画面の axe）: C04（`DisplayTimeZoneErrorBar#has no accessibility violations on error`）は `BusinessDataListPage#shows the reload bar and short texts for instants when the zone failed to load` の axe が同じ DOM を見る（error のときの帯）。
 
 ### 表示のタイムゾーンの提供（`DisplayTimeZoneProvider`）
 

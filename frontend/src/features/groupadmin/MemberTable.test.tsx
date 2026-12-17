@@ -19,7 +19,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { axe } from 'vitest-axe'
 import type { Member } from './api/types'
 import { MemberTable } from './MemberTable'
 import { memberOf, SCRIPT_NAME } from './testing/fixtures'
@@ -27,11 +26,11 @@ import { renderGroupAdmin } from './testing/renderGroupAdmin'
 
 async function renderTable(members: Member[], removingId: number | null = null, busy = false) {
   const onRemove = vi.fn()
-  const view = renderGroupAdmin(
+  renderGroupAdmin(
     <MemberTable members={members} removingId={removingId} busy={busy} onRemove={onRemove} />,
   )
   await screen.findByText(members.length === 0 ? 'メンバーはいません。' : '氏名')
-  return { ...view, onRemove }
+  return { onRemove }
 }
 
 describe('MemberTable', () => {
@@ -65,13 +64,5 @@ describe('MemberTable', () => {
     await renderTable([memberOf({ displayName: SCRIPT_NAME })])
     expect(screen.getByText(SCRIPT_NAME)).toBeInTheDocument()
     expect(document.querySelector('script')).toBeNull()
-  })
-
-  it('has no accessibility violations', async () => {
-    const view = await renderTable([
-      memberOf(),
-      memberOf({ userId: 22, displayName: '佐藤 花子', suspended: true }),
-    ])
-    expect(await axe(view.container)).toHaveNoViolations()
   })
 })

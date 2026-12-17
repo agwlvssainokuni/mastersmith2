@@ -17,7 +17,6 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { axe } from 'vitest-axe'
 import { switchableProvider } from '../testing/frameTestSupport'
 import type { LoginState, LoginStateProvider } from '../registry/types'
 import { subscribeLoginScope } from './loginScope'
@@ -122,15 +121,6 @@ describe('LoginStateGate', () => {
         preferences: { language: 'en' },
       }),
     ).toEqual({ loggedIn: false, admin: false })
-  })
-
-  it('has no accessibility violations', async () => {
-    const { container } = render(
-      <LoginStateGate>
-        <Probe />
-      </LoginStateGate>,
-    )
-    expect(await axe(container)).toHaveNoViolations()
   })
 })
 

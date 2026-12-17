@@ -19,7 +19,6 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { axe } from 'vitest-axe'
 import { DslTabs, type DslTab } from './DslTabs'
 import { renderDsl } from './testing/renderDsl'
 
@@ -67,11 +66,5 @@ describe('DslTabs', () => {
     await user.click(screen.getByRole('tab', { name: '履歴' }))
     expect(onSelect).toHaveBeenLastCalledWith('history')
     expect(screen.getByRole('tabpanel')).toHaveTextContent('履歴の中身')
-  })
-
-  it('has no accessibility violations', async () => {
-    const { container } = renderDsl(<Harness onSelect={vi.fn()} />)
-
-    expect(await axe(container)).toHaveNoViolations()
   })
 })

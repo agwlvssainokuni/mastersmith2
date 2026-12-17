@@ -33,7 +33,7 @@
 7. グループの一覧の行の操作（`NamedAdminRowActions`、接頭辞 `groupadmin`）（9 列）
 8. グループの一覧（読み込みと表示）（12 列）
 9. グループの一覧（作成・名前の変更・削除）（11 列）
-10. メンバーの表（`MemberTable`）（5 列）
+10. メンバーの表（`MemberTable`）（4 列）
 11. メンバーの候補の Modal（`NamedAdminCandidateDialog`、接頭辞 `groupadmin`）（7 列）
 12. グループの詳細（表示と読み込み）（9 列）
 13. グループの詳細（メンバーと名前の操作）（11 列）
@@ -42,7 +42,8 @@
 
 ## 重複候補の要約
 
-- 全体で 15 枚の表・139 列（段3の前は 140 列。段3で2列消し、段4で 403 の表に一覧からの名前の変更の1列を足した）。段3で、同じファイルの中の重複を2列消した（`registration` の C12、`GroupNameDialog` の C04）。重複が疑われる列の組は 15 組（同じファイルの中の組と、`shared` の関数のテストとの組を含む）。
+- 全体で 15 枚の表・138 列（段3の前は 140 列。段3で2列消し、段4で 403 の表に一覧からの名前の変更の1列を足した）。段3で、同じファイルの中の重複を2列消した（`registration` の C12、`GroupNameDialog` の C04）。重複が疑われる列の組は 15 組（同じファイルの中の組と、`shared` の関数のテストとの組を含む）。
+- B3（画面の axe）の結果: 消した 1 列（1 枚の表）。`team.md` の Testing Posture の決まり（アクセシビリティの検査は画面ごとに、その画面が描く状態で行い、部品のテストの axe は同じ状態の axe が画面のテストにあるときだけ消す）に沿って、画面のテストの axe が同じ DOM を見る部品のテストの axe を消した（全体は 139 列から 138 列）。同じ DOM を見る画面のテストは、各表の変換メモの「消した（B3 画面の axe）」に書いた。
 - 段4で、roleadmin と同じ形の列を共通のテスト（`src/shared/named-admin/testing/`）にまとめた（列は消していない。両機能に同じテストが流れる）:
   - まとめた: `GroupNameDialog.test.tsx` の全 10 列（`describeNamedAdminNameDialog`）、`DeleteConfirmDialog.test.tsx` の全 6 列（`describeNamedAdminDeleteDialog`）、`GroupRowActions.test.tsx` の全 9 列（`describeNamedAdminRowActions`。英語の名前の2列は `it.each` の2行にした）、`GroupListPage.test.tsx` の全 23 列（`describeNamedAdminListPage`）、`GroupAdminForbidden.test.tsx` の一覧の側の 3 列と骨組みの 1 列（`itPassesNamedAdminListForbidden`・`itReplacesNamedAdminListWithForbiddenView`。roleadmin にそろえて一覧からの名前の変更の1列を足した）、`GroupAdminEnglish.test.tsx` の一覧の側の 1 列（`itShowsNamedAdminListInEnglish`）、`CandidateDialog.test.tsx` の 4 列（検索・上限・閉じる・axe。`itBehavesAsUserCandidateDialog`）。
   - アクセシビリティの検査（部品ごとの axe）と 403 の表は、まとめた後も機能ごとに流れる（共通のテストの1つの `it` が両機能に流れる）。
@@ -532,36 +533,34 @@
 ### メンバーの表（`MemberTable`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[メンバー]** |  |  |  |  |  |
-| IN | IN-1.1 | └ 2人（うち1人は利用停止） | ◯ |  |  |  | ◯ |
-| IN | IN-1.2 | └ 0 人 |  | ◯ |  |  |  |
-| IN | IN-1.3 | └ 2人で、1人を外している途中（送信中） |  |  | ◯ |  |  |
-| IN | IN-1.4 | └ HTML の `<script>` に見える氏名 |  |  |  | ◯ |  |
-| IN | IN-2 | **[操作]** |  |  |  |  |  |
-| IN | IN-2.1 | └ 利用停止の人の「外す」を押す | ◯ |  |  |  |  |
-| OU | OU-1 | **[表]** |  |  |  |  |  |
-| OU | OU-1.1 | └ 列は氏名・メールアドレス・操作 | ◯ |  |  |  |  |
-| OU | OU-1.2 | └ 利用停止の人にだけ「（利用停止）」 | ◯ |  |  |  |  |
-| OU | OU-1.3 | └ 空の文言 |  | ◯ |  |  |  |
-| OU | OU-1.4 | └ ほかの行の「〔氏名〕を外す」が押せない |  |  | ◯ |  |  |
-| OU | OU-1.5 | └ 氏名を文字のまま出し、`script` の要素を作らない |  |  |  | ◯ |  |
-| OU | OU-2 | **[呼び出し]** |  |  |  |  |  |
-| OU | OU-2.1 | └ 選んだメンバーで `onRemove` を呼ぶ | ◯ |  |  |  |  |
-| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |
-| OU | OU-3.1 | └ axe の違反なし |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[メンバー]** |  |  |  |  |
+| IN | IN-1.1 | └ 2人（うち1人は利用停止） | ◯ |  |  |  |
+| IN | IN-1.2 | └ 0 人 |  | ◯ |  |  |
+| IN | IN-1.3 | └ 2人で、1人を外している途中（送信中） |  |  | ◯ |  |
+| IN | IN-1.4 | └ HTML の `<script>` に見える氏名 |  |  |  | ◯ |
+| IN | IN-2 | **[操作]** |  |  |  |  |
+| IN | IN-2.1 | └ 利用停止の人の「外す」を押す | ◯ |  |  |  |
+| OU | OU-1 | **[表]** |  |  |  |  |
+| OU | OU-1.1 | └ 列は氏名・メールアドレス・操作 | ◯ |  |  |  |
+| OU | OU-1.2 | └ 利用停止の人にだけ「（利用停止）」 | ◯ |  |  |  |
+| OU | OU-1.3 | └ 空の文言 |  | ◯ |  |  |
+| OU | OU-1.4 | └ ほかの行の「〔氏名〕を外す」が押せない |  |  | ◯ |  |
+| OU | OU-1.5 | └ 氏名を文字のまま出し、`script` の要素を作らない |  |  |  | ◯ |
+| OU | OU-2 | **[呼び出し]** |  |  |  |  |
+| OU | OU-2.1 | └ 選んだメンバーで `onRemove` を呼ぶ | ◯ |  |  |  |
 
 #### 2. 列とテストの対応表
 - C01: `MemberTable#lists name, email and the suspended mark, and removes the chosen member` [UI]
 - C02: `MemberTable#shows the empty message when there are no members` [UI]
 - C03: `MemberTable#disables the other rows while one member is being removed` [UI]
 - C04: `MemberTable#draws a name that looks like markup as text` [UI]
-- C05: `MemberTable#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし（同じ IN・OU の組は無い）。グループに固有の部品のため、共通のテストへ移す候補でもない。
 - 重複候補: C02（空の文言）と C03（ほかの行を押せない）は、詳細の画面の表でも画面を通して確かめる（詳細の表の重複候補を参照）。
+- 消した（B3 画面の axe）: C05（`MemberTable#has no accessibility violations`）は `GroupDetailPage#has no accessibility violations with a 64 character name and two-word member names` の axe が同じ DOM を見る（2人のメンバーの表）。画面の側の見本には利用停止の人がいないが、利用停止の印は文字だけの `span` で、ARIA の属性は変わらない。
 
 ### メンバーの候補の Modal（`NamedAdminCandidateDialog`、接頭辞 `groupadmin`）
 

@@ -29,13 +29,14 @@
 6. ログアウトの印（`logoutIntent`）（3 列）
 7. ログインのフォーム（`LoginForm`）（11 列）
 8. ログイン画面（`LoginPage`）（4 列）
-9. ログイン画面の言語の切り替え（`LoginLanguageSwitch`）（6 列）
+9. ログイン画面の言語の切り替え（`LoginLanguageSwitch`）（5 列）
 10. ログアウトの画面（`LogoutPage`）（4 列）
 
 ## 重複候補の要約
 
-- 全体で 10 枚の表・60 列（重複を消す前は 65 列）。重複が疑われる列の組は 8 組。段3で消したのは下の1つ目の1組（1列）で、ほかはまとめる候補のため残した。
+- 全体で 10 枚の表・59 列（重複を消す前は 65 列）。重複が疑われる列の組は 8 組。段3で消したのは下の1つ目の1組（1列）で、ほかはまとめる候補のため残した。
 - 3巡目（層の重なり）の結果: 消した 4 列（2 枚の表）。部品・フックのテストのうち、画面のテストが同じ入力と結果を確かめる件を消した（全体は 64 列から 60 列）。消した列と同じことを確かめる側は、各表の変換メモの「消した（3巡目 層の重なり）」に書いた。
+- B3（画面の axe）の結果: 消した 1 列（1 枚の表）。`team.md` の Testing Posture の決まり（アクセシビリティの検査は画面ごとに、その画面が描く状態で行い、部品のテストの axe は同じ状態の axe が画面のテストにあるときだけ消す）に沿って、画面のテストの axe が同じ DOM を見る部品のテストの axe を消した（全体は 60 列から 59 列）。同じ DOM を見る画面のテストは、各表の変換メモの「消した（B3 画面の axe）」に書いた。
 - 段4（重複をまとめる）の結果（まとめた・残したの理由は各表の変換メモに書いた）:
   - 消した列は無い。テストの件数は 64 のまま（`it.each` の1行を1件と数える）。
   - まとめた: `LoginForm` の認証の失敗の2件（C04・C05）を1つの it.each の2行に、`LoginForm` のアクセシビリティの確かめの2件（C09・C14）を1つの it.each の2行にした。
@@ -44,7 +45,7 @@
 - 目立つもの:
   - `validateLoginInput#accepts a filled form` と `validateLoginInput#never checks the length of the password` は、どちらも「空でないメールアドレスと1文字のパスワード」を入れて通ることを確かめ、IN・OU の組が同じ。さらに性質ベースのテスト（C05）が両方を含む。同じ層で同じ組のため、片方は消す候補。→ 消した（`accepts a filled form`）。
   - `LoginForm#shows one message for every authentication failure ...` と `LoginForm#shows the same message when the account is locked` は、画面から見た入力（401 の `AUTHENTICATION_FAILED`）が同じで、ロックの区別は画面に届かない。認証の失敗の場合のテストのため、消す候補ではなく「まとめる候補」（`it.each` で1つにできる）。 → 段4: `LoginForm#shows one message for $name and empties the password field` の it.each の2行にまとめた。
-  - `LoginLanguageSwitch#has no accessibility violations` は `LoginPage` を日本語で描いて axe を流しており、`LoginPage#has no accessibility violations` と同じ描画・同じ確かめ。部品ごとのアクセシビリティの確かめのため「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
+  - `LoginLanguageSwitch#has no accessibility violations` は `LoginPage` を日本語で描いて axe を流しており、`LoginPage#has no accessibility violations` と同じ描画・同じ確かめ。部品ごとのアクセシビリティの確かめのため「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。 → B3 画面の axe で `LoginLanguageSwitch#has no accessibility violations` を消した（表 9 の変換メモ）。
   - `loginStateProvider#passes the logout of the session ...`（API の失敗）と `authSession#clears the token on logout even when the API call fails` は、提供元が状態の logout をそのまま渡すため、同じ組を2つの層の口から確かめる。`registration#logs out and drops the token through the provider ...` も成功の場合で同じ道をたどる。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。
   - `loginStateProvider#answers not logged in when the restore fails` と `#has no display settings while nobody is logged in` は IN が同じで、OU を分けて確かめるだけ（1つにまとめられる）。 → 残した（まとめない）: IN が同じで確かめる OU が違う別々の it。1つにするとケースの数が減り、データだけが違う形でもない。
 
@@ -357,34 +358,32 @@
 - C04: `LoginPage#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C04 は `LoginLanguageSwitch` の C06 と同じ描画（`LoginPage` を日本語で）・同じ確かめ。部品ごとのアクセシビリティの確かめのため「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。（どちらも部品ごとに1件のアクセシビリティの確かめ）
+- 重複候補: C04 は `LoginLanguageSwitch` の C06 と同じ描画（`LoginPage` を日本語で）・同じ確かめ。部品ごとのアクセシビリティの確かめのため「まとめる候補」。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。（どちらも部品ごとに1件のアクセシビリティの確かめ） → B3 画面の axe で、`LoginLanguageSwitch` の C06 を消し、この C04 を残した。
 - C01〜C03 は IN が同じで OU だけが違う。1つにまとめられるが、確かめが小さいため分けたままでも害は少ない。 → 残した（まとめない）: IN が同じで確かめる OU が違う別々の it。1つにするとケースの数が減り、データだけが違う形でもない。
 
 ### ログイン画面の言語の切り替え（`LoginLanguageSwitch`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[始めの言語]** |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 英語 | ◯ |  |  |  |  |  |
-| IN | IN-1.2 | └ 日本語 |  | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[保存済みの表示の設定]** |  |  |  |  |  |  |
-| IN | IN-2.1 | └ テーマと文字の大きさが保存済み |  |  | ◯ |  |  |  |
-| IN | IN-3 | **[操作]** |  |  |  |  |  |  |
-| IN | IN-3.1 | └ 描いただけ | ◯ | ◯ |  |  |  | ◯ |
-| IN | IN-3.2 | └ English を押す |  |  | ◯ |  |  |  |
-| IN | IN-3.3 | └ English を押してから、失敗するログインを送る（401） |  |  |  | ◯ |  |  |
-| IN | IN-3.4 | └ キーボード（Tab・Enter・Shift+Tab・Space）で切り替える |  |  |  |  | ◯ |  |
-| OU | OU-1 | **[選択肢]** |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 英語の画面でも、選択肢はそれぞれの言語の名前で、lang の属性を持つ。組の名前は英語 | ◯ |  |  |  |  |  |
-| OU | OU-1.2 | └ 今の言語が押された状態（aria-pressed）。組の名前は日本語 |  | ◯ |  |  |  |  |
-| OU | OU-2 | **[切り替えの結果]** |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 見出しが英語、`<html lang>` が en、English が押された状態 |  |  | ◯ |  |  |  |
-| OU | OU-2.2 | └ 保存するのは言語だけで、ほかの設定は残る |  |  | ◯ |  |  |  |
-| OU | OU-2.3 | └ ログインの要求の Accept-Language が en で、失敗の文言が英語 |  |  |  | ◯ |  |  |
-| OU | OU-2.4 | └ キーボードで切り替わり、押したボタンにフォーカスが残る |  |  |  |  | ◯ |  |
-| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |  |  |
-| OU | OU-3.1 | └ axe の違反が無い |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[始めの言語]** |  |  |  |  |  |
+| IN | IN-1.1 | └ 英語 | ◯ |  |  |  |  |
+| IN | IN-1.2 | └ 日本語 |  | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[保存済みの表示の設定]** |  |  |  |  |  |
+| IN | IN-2.1 | └ テーマと文字の大きさが保存済み |  |  | ◯ |  |  |
+| IN | IN-3 | **[操作]** |  |  |  |  |  |
+| IN | IN-3.1 | └ 描いただけ | ◯ | ◯ |  |  |  |
+| IN | IN-3.2 | └ English を押す |  |  | ◯ |  |  |
+| IN | IN-3.3 | └ English を押してから、失敗するログインを送る（401） |  |  |  | ◯ |  |
+| IN | IN-3.4 | └ キーボード（Tab・Enter・Shift+Tab・Space）で切り替える |  |  |  |  | ◯ |
+| OU | OU-1 | **[選択肢]** |  |  |  |  |  |
+| OU | OU-1.1 | └ 英語の画面でも、選択肢はそれぞれの言語の名前で、lang の属性を持つ。組の名前は英語 | ◯ |  |  |  |  |
+| OU | OU-1.2 | └ 今の言語が押された状態（aria-pressed）。組の名前は日本語 |  | ◯ |  |  |  |
+| OU | OU-2 | **[切り替えの結果]** |  |  |  |  |  |
+| OU | OU-2.1 | └ 見出しが英語、`<html lang>` が en、English が押された状態 |  |  | ◯ |  |  |
+| OU | OU-2.2 | └ 保存するのは言語だけで、ほかの設定は残る |  |  | ◯ |  |  |
+| OU | OU-2.3 | └ ログインの要求の Accept-Language が en で、失敗の文言が英語 |  |  |  | ◯ |  |
+| OU | OU-2.4 | └ キーボードで切り替わり、押したボタンにフォーカスが残る |  |  |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `LoginLanguageSwitch#names the choices in their own languages with lang attributes, even on an English screen` [UI]
@@ -392,11 +391,11 @@
 - C03: `LoginLanguageSwitch#switches the text and <html lang> and saves only the language` [UI]
 - C04: `LoginLanguageSwitch#sends a failed login after switching with the switched request language` [UI] — fetch を差し替え、共通の ApiClient を通す
 - C05: `LoginLanguageSwitch#switches with the keyboard and keeps the focus on the chosen button` [UI] — 英語へ・日本語へを1列にした
-- C06: `LoginLanguageSwitch#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: C06 は `LoginPage` の C04 と同じ描画・同じ確かめ（どちらも `LoginPage` を日本語で描いて axe）。部品ごとのアクセシビリティの確かめのため「まとめる候補」。切り替えの部品だけを描いて axe を流す形にすれば、重なりは消える。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。（どちらも部品ごとに1件のアクセシビリティの確かめ）
+- 重複候補: C06 は `LoginPage` の C04 と同じ描画・同じ確かめ（どちらも `LoginPage` を日本語で描いて axe）。部品ごとのアクセシビリティの確かめのため「まとめる候補」。切り替えの部品だけを描いて axe を流す形にすれば、重なりは消える。 → 残した（まとめない）: 別の層・別の関数（または別のファイル・別の部品）の表との重なりで、同じファイルの同じ形のテストではない。（どちらも部品ごとに1件のアクセシビリティの確かめ） → B3 画面の axe で C06 を消した（下）。
 - C04 の失敗の文言（英語）は `LoginForm` の C04 の英語版に当たる。C04 は要求の言語の見出しの確かめが主のため、価値は別。
+- 消した（B3 画面の axe）: C06（`LoginLanguageSwitch#has no accessibility violations`）は `LoginPage#has no accessibility violations` の axe が同じ DOM を見る（どちらも `LoginPage` を日本語で描く）。
 
 ### ログアウトの画面（`LogoutPage`）
 

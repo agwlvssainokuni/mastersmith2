@@ -34,7 +34,7 @@
 5. DSL の管理の API（`dslApi`）（13 列）
 6. ファイル名の読み取り（`fileNameFromContentDisposition`）（7 列）
 7. 誤りの一覧の読み取り（`readErrorReport`）（10 列）
-8. タブ（`DslTabs`）（4 列）
+8. タブ（`DslTabs`）（3 列）
 9. 照合の警告の一覧（`DslWarningList`）（6 列）
 10. 適用の履歴（`DslHistoryTable`）（8 列）
 11. 誤りの一覧（`DslErrorList`）（10 列）
@@ -50,8 +50,9 @@
 
 ## 重複候補の要約
 
-- 全体で 20 枚の表・196 列（重複を消す前は 229 列。2巡目 段3 で 9 列を外した）。重複が疑われる列の組は約 55 組（各表の「重複候補」の項目の数。1項目に複数の組を含むものがある）。
+- 全体で 20 枚の表・195 列（重複を消す前は 229 列。2巡目 段3 で 9 列を外した）。重複が疑われる列の組は約 55 組（各表の「重複候補」の項目の数。1項目に複数の組を含むものがある）。
 - 3巡目（層の重なり）の結果: 消した 16 列（5 枚の表）。部品・フックのテストのうち、画面のテストが同じ入力と結果を確かめる件を消した（全体は 212 列から 196 列）。消した列と同じことを確かめる側は、各表の変換メモの「消した（3巡目 層の重なり）」に書いた。
+- B3（画面の axe）の結果: 消した 1 列（1 枚の表）。`team.md` の Testing Posture の決まり（アクセシビリティの検査は画面ごとに、その画面が描く状態で行い、部品のテストの axe は同じ状態の axe が画面のテストにあるときだけ消す）に沿って、画面のテストの axe が同じ DOM を見る部品のテストの axe を消した（全体は 196 列から 195 列）。同じ DOM を見る画面のテストは、各表の変換メモの「消した（B3 画面の axe）」に書いた。`DslMenuTree` の C09 は、画面のテストの axe が同じ状態（閉じた2段目の節・名前の空の葉）を描かないため残した（表 12 の変換メモの「残した（B3 画面の axe）」）。
 - 段4（重複をまとめる）の結果（まとめた・残したの理由は各表の変換メモに書いた）:
   - 消した列は無い。テストの件数は 171 のまま（`it.each` の1行を1件と数える）。
   - まとめた（同じファイルの中の同じ形）: 辞書を引くだけの英語の確かめ（`DslErrorList` の2件、`DslStatusPanel` の3件）をファイルごとに1つの it.each に、アクセシビリティの確かめ（`DslStatusPanel` の3件、`DslErrorList`・`DslDiffTable`・`DslPreviewPanel` の各2件）を部品ごとに1つの it.each に、`dslApi` の投入の source の2件、`DslMenuTree` の HTML に見える文字の2件、`DslAdminPage` の権限なし（403 `ACCESS_DENIED`）の2件をそれぞれ1つの it.each にした。
@@ -352,32 +353,30 @@
 ### タブ（`DslTabs`）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[言語]** |  |  |  |  |
-| IN | IN-1.1 | └ 日本語 | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[操作]** |  |  |  |  |
-| IN | IN-2.1 | └ 描いた直後（操作なし） | ◯ |  |  | ◯ |
-| IN | IN-2.2 | └ 先頭のタブで右の矢印のキー |  | ◯ |  |  |
-| IN | IN-2.3 | └ 別のタブを押す |  |  | ◯ |  |
-| OU | OU-1 | **[表示]** |  |  |  |  |
-| OU | OU-1.1 | └ 名前の付いたタブの並びがあり、プレビューが選ばれ、そのパネルだけを出す | ◯ |  |  |  |
-| OU | OU-2 | **[切り替え]** |  |  |  |  |
-| OU | OU-2.1 | └ 次のタブを選んだと知らせ、フォーカスが移り、そのパネルを出す |  | ◯ |  |  |
-| OU | OU-2.2 | └ 押したタブを選んだと知らせ、そのパネルを出す |  |  | ◯ |  |
-| OU | OU-3 | **[アクセシビリティ]** |  |  |  |  |
-| OU | OU-3.1 | └ axe の違反が無い |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[言語]** |  |  |  |
+| IN | IN-1.1 | └ 日本語 | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[操作]** |  |  |  |
+| IN | IN-2.1 | └ 描いた直後（操作なし） | ◯ |  |  |
+| IN | IN-2.2 | └ 先頭のタブで右の矢印のキー |  | ◯ |  |
+| IN | IN-2.3 | └ 別のタブを押す |  |  | ◯ |
+| OU | OU-1 | **[表示]** |  |  |  |
+| OU | OU-1.1 | └ 名前の付いたタブの並びがあり、プレビューが選ばれ、そのパネルだけを出す | ◯ |  |  |
+| OU | OU-2 | **[切り替え]** |  |  |  |
+| OU | OU-2.1 | └ 次のタブを選んだと知らせ、フォーカスが移り、そのパネルを出す |  | ◯ |  |
+| OU | OU-2.2 | └ 押したタブを選んだと知らせ、そのパネルを出す |  |  | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `DslTabs#selects the preview first and shows only its panel` [UI]
 - C02: `DslTabs#moves between the tabs with the arrow keys and clicks`（矢印のキー） [UI]
 - C03: 同上（押す） [UI] — 前の段の状態を引き継ぐ流れだが、操作が独立しているため分けた
-- C05: `DslTabs#has no accessibility violations` [UI]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C04（英語の文言）は部品ごとの英語の辞書の引き当てだけを確かめる列。`registration` の表の C08（ja と en のキーの組の一致）と、`DslAdminPage` の英語の画面の確かめ（後の表）に含まれる。同じ層でまとめる候補（キーの一致の検査で辞書の抜けは拾えるため）。 → 残した（まとめない）: ファイルに辞書を引くだけの英語の確かめが1件しか無く、同じファイルにまとめる相手が無い（ファイルをまたいではまとめない）。 → 2巡目 段3 で消した（下）。
 - 矢印のキーの左・Home・End は確かめていない（make-you-chic-ui の Tabs の振る舞い）。
 - 消した（2巡目 段3）: C04（英語のタブの文言）は、`dsl registration#has every message in Japanese and in English with keys starting with dsl.`（表 1 の C08。ja と en の鍵の組の一致・空でないこと・差し込みの名前の一致）に含まれる。部品はタブの文言を `dsl.tab.*` の鍵から引くだけで、言語で書式や振る舞いを変えない。英語の画面のプレビューのタブは、`DslAdminPage` の英語の画面の確かめ（表 18 の C07）も見る。
+- 消した（B3 画面の axe）: C05（`DslTabs#has no accessibility violations`）は `DslAdminPage#has no accessibility violations` の axe が同じ DOM を見る（プレビューのタブが選ばれた、描いた直後のタブ）。
 
 ### 照合の警告の一覧（`DslWarningList`）
 
@@ -569,6 +568,7 @@
 - 消した: C05 `DslMenuTree#keeps the full-width parentheses around the schema and table names in Japanese`（残す側は C01）。C01 の同じ節の名前の確かめを `textContent` の全文の一致に変え、C05 と同じ確かめにした。
 - 重複候補: C06 と C07 は同じ OU（文字のまま出す）で、名前の側とスキーマ・表の名前の側の別の差し込みの場所を通る。描く経路が違うため重複とまでは言えないが、`it.each` にまとめる候補。 → まとめた: C06・C07 を `DslMenuTree#keeps $place that looks like HTML as text` の it.each の2行（a label・the pair of schema and table names）にした。行ごとに、見える文字の確かめと、作られてはいけない要素（script、b と i）を持つ。
 - C04 の開閉のボタンの名前は辞書の引き当て。括弧の言語の切り替えは振る舞いのため、この列は残す価値がある。
+- 残した（B3 画面の axe）: C09（`DslMenuTree#has no accessibility violations`）は、閉じた2段目の節（`aria-expanded` が false で「開く」の名前のボタン）と名前の空の葉（ダッシュ）を描く。`DslAdminPage#has no accessibility violations` と `DslPreviewPanel` の axe の見本の木（`testing/fixtures` の `previewOf`）は、開いた1段目の下が葉だけで、この2つを描かないため、同じ状態の axe とは言えない。
 
 ### 今の状態（`DslStatusPanel`）
 
