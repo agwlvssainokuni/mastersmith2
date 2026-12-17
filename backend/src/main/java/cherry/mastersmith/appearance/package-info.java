@@ -21,6 +21,6 @@
  *
  * <p>層の構成: この機能の設定の型は {@code appearance.config}、判定と保持は {@code appearance.service}、API と公開の決まりは
  * {@code appearance.web} に置く。内部DB に触れないため {@code domain}・{@code repository} は持たない。ほかの機能と依存し合わない
- * （AppearanceBoundaryArchitectureTest で守る）。
+ * （{@code FeatureDependencyArchitectureTest} で守る）。
  */
 package cherry.mastersmith.appearance;

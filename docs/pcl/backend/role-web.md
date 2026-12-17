@@ -70,11 +70,11 @@
 - 内部DB の表と構造の決まり
   - ロール・権限の設定・割り当て・作業ロールの保存の表（V11・V12）（17 列）
   - 移行の前の版との互換（V11・V12）（6 列）
-  - 構造の決まり（role の境界）（8 列）
+  - 構造の決まり（role の境界）（5 列）
 
 ## 重複候補の要約
 
-28 枚の表・388 列のうち、同じ表の中で IN と OU の組がまったく同じ列は無かった。重複は「片方の列の IN・OU がもう片方に含まれる」形と、「同じ IN を応答・監査・接続の数に分けて別のクラスで確かめる」形で現れる。重複が疑われる列の組は 25 組（消す候補 10 組、まとめる候補 15 組）。
+28 枚の表・388 列のうち、同じ表の中で IN と OU の組がまったく同じ列は無かった。（機能の境界の表にまとめたとき、構造の決まり（role の境界）の表から3列（C01・C02・C07）を外した。今は 27 枚の表・335 列。前は 338 列）重複は「片方の列の IN・OU がもう片方に含まれる」形と、「同じ IN を応答・監査・接続の数に分けて別のクラスで確かめる」形で現れる。重複が疑われる列の組は 25 組（消す候補 10 組、まとめる候補 15 組）。
 
 段3（重複を消す）で、下の消す候補の 10 組をすべて消し、あわせて漏れの確かめの INFO の回（`RoleUniqueViolationSecretLeakIT#infoLevel`。残す側は同じクラスの TRACE の回で、本体にログの水準で分かれる経路は無い）と、権限の設定の木の DSL が無いときのカラムの階層（`RolePermissionApiIT#noDsl` の1件。要確認を本体のコードで解いた）を消した。表から外した列は 13 列で、今は 28 枚の表・375 列。列の番号は振り直していない。
 
@@ -1578,37 +1578,31 @@
 ### 構造の決まり（role の境界）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[検査するクラスの範囲]** |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ `role` の全クラス（テストを除く本体） | ◯ |  |  |  |  | ◯ | ◯ |  |
-| IN | IN-1.2 | └ `role` の外のクラス（audit・navigation・businessdata を含む） |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.3 | └ `role.store`・`role.service` と、その外の `role` のクラス |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.4 | └ `role.service` |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.5 | └ `role.repository` の Spring Data の口 |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.6 | └ `role.transfer` |  |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[決まり]** |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ 依存先は自分・group と user と dsl の service・domain・common だけで、dsl の parse・validate、group の store・repository、user の repository に依存しない | ◯ |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ role に依存するのは audit（`role.domain` だけ）・navigation と businessdata（`role.service`・`role.domain` だけ）だけ |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.3 | └ `role.store` を使うのは `role.service` だけ、`RoleStore` を持つのは `RoleStoreTransactions` だけ |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.4 | └ `EntityManager`・`JdbcTemplate` を使わない |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.5 | └ 書き込みの方法（`@Modifying`・save などの名前）を持たず、`CrudRepository`・`ListCrudRepository` を継がない |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1.6 | └ `@Transactional` を付けず、`TransactionTemplate` を使うのは `role.service` だけ |  |  |  |  |  | ◯ |  |  |
-| OU | OU-1.7 | └ group.service のうち使うのは role に出す口とその型だけ |  |  |  |  |  |  | ◯ |  |
-| OU | OU-1.8 | └ DB の部品（`EntityManager`・`JdbcTemplate`・`role.repository`・`role.store`）と `dsl.parse` に依存しない |  |  |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[規則の空振りでないことの確かめ]** |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 規則が見分ける依存が実際にある（例: role → group.service、audit → role.domain、store → EntityManager） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C05 | C06 | C08 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[検査するクラスの範囲]** |   |   |   |   |   |
+| IN | IN-1.1 | └ `role` の全クラス（テストを除く本体） |   |   |   | ◯ |   |
+| IN | IN-1.3 | └ `role.store`・`role.service` と、その外の `role` のクラス | ◯ |   |   |   |   |
+| IN | IN-1.4 | └ `role.service` |   | ◯ |   |   |   |
+| IN | IN-1.5 | └ `role.repository` の Spring Data の口 |   |   | ◯ |   |   |
+| IN | IN-1.6 | └ `role.transfer` |   |   |   |   | ◯ |
+| OU | OU-1 | **[決まり]** |   |   |   |   |   |
+| OU | OU-1.3 | └ `role.store` を使うのは `role.service` だけ、`RoleStore` を持つのは `RoleStoreTransactions` だけ | ◯ |   |   |   |   |
+| OU | OU-1.4 | └ `EntityManager`・`JdbcTemplate` を使わない |   | ◯ |   |   |   |
+| OU | OU-1.5 | └ 書き込みの方法（`@Modifying`・save などの名前）を持たず、`CrudRepository`・`ListCrudRepository` を継がない |   |   | ◯ |   |   |
+| OU | OU-1.6 | └ `@Transactional` を付けず、`TransactionTemplate` を使うのは `role.service` だけ |   |   |   | ◯ |   |
+| OU | OU-1.8 | └ DB の部品（`EntityManager`・`JdbcTemplate`・`role.repository`・`role.store`）と `dsl.parse` に依存しない |   |   |   |   | ◯ |
+| OU | OU-2 | **[規則の空振りでないことの確かめ]** |   |   |   |   |   |
+| OU | OU-2.1 | └ 規則が見分ける依存が実際にある（例: service → store、store → EntityManager） | ◯ | ◯ | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `RoleBoundaryArchitectureTest#dependsOnlyOnAllowedPackages` [Arch]
-- C02: `RoleBoundaryArchitectureTest#onlyAuditNavigationAndBusinessDataDependOnRole` [Arch]
 - C03: `RoleBoundaryArchitectureTest#onlyServiceUsesStore` [Arch]
 - C04: `RoleBoundaryArchitectureTest#serviceDoesNotUseEntityManagerOrJdbc` [Arch]
 - C05: `RoleBoundaryArchitectureTest#repositoryIsReadOnly` [Arch]
 - C06: `RoleBoundaryArchitectureTest#transactionsOnlyInService` [Arch]
-- C07: `RoleBoundaryArchitectureTest#usesOnlyGroupPorts` [Arch]
 - C08: `RoleBoundaryArchitectureTest#transferIsPure` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C04（service は `EntityManager`・`JdbcTemplate` を使わない）と C08（transfer は DB の部品を使わない）は対象のパッケージが違う。C01 の許す依存の一覧は C07 の group の口の絞り込みを含まない（C07 の方が細かい）→ 重ならない。
 - 全体の層の決まり（`ArchitectureTest`）と businessdata の境界（`BusinessDataBoundaryArchitectureTest`）にも role への依存の決まりがあり、C02 の businessdata の行と重なる可能性がある [要確認: `docs/pcl/backend/businessdata-service.md` の構造の表と見比べる]。
+- まとめた（機能の境界の表）: C01（`#dependsOnlyOnAllowedPackages`）・C02（`#onlyAuditNavigationAndBusinessDataDependOnRole`）・C07（`#usesOnlyGroupPorts`）を、`FeatureDependencyArchitectureTest` の1つの表（role の行。group.service は role に出す口とその型だけ。ほかの行のうち role を書くのは audit（role.domain だけ）・navigation と businessdata（role.service と role.domain だけ）の行だけ）へ移し、列を外した（依頼者の承認による。`docs/pcl/backend/architecture.md` の依存してよい先の表の C24・C25 と、被依存の表の C11）。上の [要確認] の C02 と businessdata の境界の重なりは、表の businessdata の行の1つの規則になって解けた。

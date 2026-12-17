@@ -15,8 +15,6 @@
  */
 package cherry.mastersmith.appearance;
 
-import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
-import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackages;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import cherry.mastersmith.common.testsupport.ArchClasses;
@@ -25,10 +23,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * U8（インスタンスの見た目の設定）の境界の構造の検査。
+ * インスタンスの見た目の設定（{@code appearance}）の中の構造の検査。{@code appearance} は内部DB に触れない。
  *
- * <p>{@code appearance} は内部DB に触れず、{@code common} の外のほかの機能と依存し合わない。既存の {@code ArchitectureTest} と
- * ほかの機能の境界テストは変えない。
+ * <p>{@code common} の外のほかの機能と依存し合わないことは、機能の間の依存の表（{@code FeatureDependencyArchitectureTest}）が
+ * 受け持つ。
  */
 class AppearanceBoundaryArchitectureTest {
 
@@ -52,33 +50,6 @@ class AppearanceBoundaryArchitectureTest {
                         "org.springframework.data..",
                         "org.springframework.transaction..",
                         "com.zaxxer.hikari..")
-                .check(CLASSES);
-    }
-
-    @Test
-    @DisplayName("appearance depends on no other feature than common, config included")
-    void noOtherFeature() {
-        noClasses()
-                .that()
-                .resideInAPackage(APPEARANCE)
-                .should()
-                .dependOnClassesThat(resideInAPackage("cherry.mastersmith..")
-                        .and(resideOutsideOfPackages(APPEARANCE, "cherry.mastersmith.common.."))
-                        .as("classes of cherry.mastersmith outside appearance and common"))
-                .check(CLASSES);
-    }
-
-    @Test
-    @DisplayName("no class outside appearance depends on appearance")
-    void nobodyDependsOnAppearance() {
-        noClasses()
-                .that()
-                .resideInAPackage("cherry.mastersmith..")
-                .and()
-                .resideOutsideOfPackage(APPEARANCE)
-                .should()
-                .dependOnClassesThat()
-                .resideInAPackage(APPEARANCE)
                 .check(CLASSES);
     }
 

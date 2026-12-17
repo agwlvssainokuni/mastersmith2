@@ -15,44 +15,34 @@
  */
 package cherry.mastersmith.role;
 
-import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
-import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackages;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.common.testsupport.ArchClasses;
-import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
-import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@code role}（ロールと権限）の境界の構造の検査（Intent 261004-role-menu の U4、NFR6.5、計画の 5節・D-35、{@code team.md} の Code Style
- * 「新しく作る機能は境界テストを置く」）。B3 の最小の1規則を、承認済みの NFR6.5 の形に広げた（B4）。
+ * {@code role}（ロールと権限）の中の構造の検査。
  *
  * <ul>
- *   <li>{@code role} がアプリの中で依存してよいのは {@code group.service}・{@code group.domain}・{@code user.service}・
- *       {@code user.domain}・{@code dsl.service}・{@code dsl.domain}・{@code common} だけ（{@code dsl.parse}・{@code dsl.validate}・
- *       {@code group.store}・{@code group.repository}・{@code user.repository} には依存しない）
- *   <li>{@code role} に依存してよいのは {@code audit}（{@code role.domain} だけ）と {@code navigation}（{@code role.service}・
- *       {@code role.domain} だけ。Intent 261004-role-menu の B7 の計画の 13節 Q1: A で {@code role.domain} を足した）
  *   <li>{@code role.store} を使うのは {@code role.service} だけで、{@code role.store} を持つ（注入される）のは
  *       {@code RoleStoreTransactions} だけ
  *   <li>{@code role.service} は {@code EntityManager}・{@code JdbcTemplate} を使わない
  *   <li>{@code role.repository} は書き込みの方法・{@code @Modifying} を持たず、{@code CrudRepository} を継がない
  *   <li>トランザクションの境界は {@code role.service} の {@code TransactionTemplate} だけ（{@code @Transactional} を付けない）
- *   <li>{@code group.service} のうち使ってよいのは、role に出す口（{@code GroupMembershipQuery}・{@code GroupDeletionGuard}）とその型
- *       （{@code DeletionDecision}・{@code GroupRowLock}・{@code GroupSummary}）だけ（B5）
  *   <li>{@code role.transfer}（権限の YAML の純粋な部品）は DB の部品（{@code EntityManager}・{@code JdbcTemplate}・
- *       {@code role.repository}・{@code role.store}）と {@code dsl.parse} に依存しない（B6）
+ *       {@code role.repository}・{@code role.store}）と {@code dsl.parse} に依存しない
  * </ul>
  *
- * <p>規則が空振りしないよう、各規則に「規則が依存を見分けている」ことの確かめを添える（既存の境界テストと同じ形）。既存の全体の決まり
- * （ArchitectureTest）とほかの機能の境界テストは変えない（{@code UserBoundaryArchitectureTest} の1か所だけ、計画の 13節 Q1: A）。
+ * <p>規則が空振りしないよう、各規則に「規則が依存を見分けている」ことの確かめを添える。role がアプリの中で使ってよい先（group・user・
+ * dsl の service と domain、common。group.service は role に出す口だけ）と、role に依存してよいのは audit（role.domain だけ）・
+ * navigation と businessdata（role.service と role.domain だけ）であることは、機能の間の依存の表
+ * （{@code FeatureDependencyArchitectureTest}）が受け持つ。
  */
 class RoleBoundaryArchitectureTest {
 
@@ -63,8 +53,6 @@ class RoleBoundaryArchitectureTest {
     private static final String SERVICE = "cherry.mastersmith.role.service..";
 
     private static final String REPOSITORY = "cherry.mastersmith.role.repository..";
-
-    private static final String DOMAIN = "cherry.mastersmith.role.domain..";
 
     private static final JavaClasses CLASSES = ArchClasses.production();
 
@@ -81,94 +69,6 @@ class RoleBoundaryArchitectureTest {
                 .filter(javaClass -> javaClass.getPackageName().startsWith(fromPrefix))
                 .flatMap(javaClass -> javaClass.getDirectDependenciesFromSelf().stream())
                 .anyMatch(dependency -> dependency.getTargetClass().getName().equals(targetClassName));
-    }
-
-    @Test
-    @DisplayName("role depends only on the service and domain of group, user and dsl, and on common")
-    void dependsOnlyOnAllowedPackages() {
-        noClasses()
-                .that()
-                .resideInAPackage(ROLE)
-                .should()
-                .dependOnClassesThat(resideInAPackage("cherry.mastersmith..")
-                        .and(resideOutsideOfPackages(
-                                ROLE,
-                                "cherry.mastersmith.group.service..",
-                                "cherry.mastersmith.group.domain..",
-                                "cherry.mastersmith.user.service..",
-                                "cherry.mastersmith.user.domain..",
-                                "cherry.mastersmith.dsl.service..",
-                                "cherry.mastersmith.dsl.domain..",
-                                "cherry.mastersmith.common..")))
-                .check(CLASSES);
-        noClasses()
-                .that()
-                .resideInAPackage(ROLE)
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage(
-                        "cherry.mastersmith.dsl.parse..",
-                        "cherry.mastersmith.dsl.validate..",
-                        "cherry.mastersmith.group.store..",
-                        "cherry.mastersmith.group.repository..",
-                        "cherry.mastersmith.user.repository..")
-                .check(CLASSES);
-        assertThat(dependsOnPackage("cherry.mastersmith.role", "cherry.mastersmith.group.service"))
-                .as("規則が依存を見分けている（role は実際に group.service の口を使っている）")
-                .isTrue();
-        assertThat(dependsOnPackage("cherry.mastersmith.role", "cherry.mastersmith.user.domain"))
-                .isTrue();
-        assertThat(dependsOnPackage("cherry.mastersmith.role", "cherry.mastersmith.dsl.service"))
-                .isTrue();
-    }
-
-    @Test
-    @DisplayName("outside role only audit (role.domain), navigation and businessdata (role.service and role.domain) may"
-            + " depend on it")
-    void onlyAuditNavigationAndBusinessDataDependOnRole() {
-        noClasses()
-                .that()
-                .resideOutsideOfPackages(
-                        ROLE,
-                        "cherry.mastersmith.audit..",
-                        "cherry.mastersmith.navigation..",
-                        "cherry.mastersmith.businessdata..")
-                .should()
-                .dependOnClassesThat()
-                .resideInAPackage(ROLE)
-                .check(CLASSES);
-        noClasses()
-                .that()
-                .resideInAPackage("cherry.mastersmith.audit..")
-                .should()
-                .dependOnClassesThat(
-                        resideInAPackage(ROLE).and(resideOutsideOfPackages("cherry.mastersmith.role.domain..")))
-                .check(CLASSES);
-        noClasses()
-                .that()
-                .resideInAPackage("cherry.mastersmith.navigation..")
-                .should()
-                .dependOnClassesThat(resideInAPackage(ROLE).and(resideOutsideOfPackages(SERVICE, DOMAIN)))
-                .allowEmptyShould(true)
-                .check(CLASSES);
-        // businessdata が使ってよいのは role.service（権限の解決の口）と role.domain（権限の写しと値）だけ（Intent
-        // 261016-business-data-views の U1、BR11.3・ADR-002、計画の A1）。role.web・role.repository・role.store・role.transfer
-        // は使わない。
-        noClasses()
-                .that()
-                .resideInAPackage("cherry.mastersmith.businessdata..")
-                .should()
-                .dependOnClassesThat(resideInAPackage(ROLE).and(resideOutsideOfPackages(SERVICE, DOMAIN)))
-                .check(CLASSES);
-        assertThat(dependsOnPackage("cherry.mastersmith.audit", "cherry.mastersmith.role.domain"))
-                .as("規則が依存を見分けている（audit は実際に role の出来事を使っている）")
-                .isTrue();
-        assertThat(dependsOnPackage("cherry.mastersmith.navigation", "cherry.mastersmith.role.domain"))
-                .as("規則が依存を見分けている（navigation は実際に role.domain の型を使っている）")
-                .isTrue();
-        assertThat(dependsOnPackage("cherry.mastersmith.businessdata", "cherry.mastersmith.role.service"))
-                .as("規則が依存を見分けている（businessdata は実際に role.service の解決の口を使っている）")
-                .isTrue();
     }
 
     @Test
@@ -286,35 +186,6 @@ class RoleBoundaryArchitectureTest {
                         "cherry.mastersmith.role.service",
                         "org.springframework.transaction.support.TransactionTemplate"))
                 .as("規則が依存を見分けている（service は実際に TransactionTemplate を使っている）")
-                .isTrue();
-    }
-
-    @Test
-    @DisplayName("role uses only the ports of group.service and their types, not the group business logic (B5)")
-    void usesOnlyGroupPorts() {
-        Set<String> ports = Set.of(
-                "cherry.mastersmith.group.service.GroupMembershipQuery",
-                "cherry.mastersmith.group.service.GroupDeletionGuard",
-                "cherry.mastersmith.group.service.DeletionDecision",
-                "cherry.mastersmith.group.service.DeletionDecision$Allowed",
-                "cherry.mastersmith.group.service.DeletionDecision$Blocked",
-                "cherry.mastersmith.group.service.GroupRowLock",
-                "cherry.mastersmith.group.service.GroupRowLock$Locked",
-                "cherry.mastersmith.group.service.GroupRowLock$Busy",
-                "cherry.mastersmith.group.service.GroupSummary");
-        noClasses()
-                .that()
-                .resideInAPackage(ROLE)
-                .should()
-                .dependOnClassesThat(resideInAPackage("cherry.mastersmith.group.service..")
-                        .and(DescribedPredicate.describe(
-                                "is not a port of group for role", javaClass -> !ports.contains(javaClass.getName()))))
-                .check(CLASSES);
-        assertThat(dependsOnClass("cherry.mastersmith.role", "cherry.mastersmith.group.service.GroupMembershipQuery"))
-                .as("規則が依存を見分けている（role は実際に group の読み取りの口を使っている）")
-                .isTrue();
-        assertThat(CLASSES.contain("cherry.mastersmith.group.service.GroupAdminService"))
-                .as("規則が依存を見分けている（group.service には口の外の業務処理がある）")
                 .isTrue();
     }
 

@@ -25,16 +25,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
 /**
- * U4 の境界の構造の検査（team.md の Code Style「層の境界」、NFR 設計の決定 A、ADR-001）。U3 の
- * {@code DslManageGenerateBoundaryArchitectureTest} と同じ置き方で、{@code dslmanage} の上に置く。
+ * DSL の管理（{@code dslmanage}）の中のトランザクションの境界の構造の検査。
  *
  * <p>dslmanage の web が repository を使わない規則は、全体の {@code ArchitectureTest#webDoesNotUseRepository}（{@code ..web..} から
- * {@code ..repository..} への依存の禁止）に含まれるため、このクラスには置かない。
- *
- * <p>2巡目 段3（テストの見直し）で、依頼者の承認を得て、{@code targetdb} の config・repository と {@code dsl} の parse・validate への
- * 依存の禁止（{@code onlyPublicPartsOfU1AndU2}）を消した。同じ先への依存は、{@code targetdb} の外のすべてのクラスを元にする
- * {@code TargetDbBoundaryArchitectureTest#configAndRepositoryStayInside} と、{@code dsl} の外のすべてのクラス（{@code dslmanage} は
- * {@code dsl..} の外）を元にする {@code DslBoundaryArchitectureTest#parseAndValidateStayInside} が禁じる。
+ * {@code ..repository..} への依存の禁止）に含まれるため、このクラスには置かない。dslmanage が使ってよい先と、common・config が
+ * dsl・dslmanage を知らないこと（共通の要求の大きさの上限は DSL の管理を知らない）は、機能の間の依存の表
+ * （{@code FeatureDependencyArchitectureTest}）が受け持つ。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class DslManageBoundaryArchitectureTest {
@@ -69,17 +65,5 @@ class DslManageBoundaryArchitectureTest {
                     .beAnnotatedWith(annotation)
                     .check(classes);
         }
-    }
-
-    @Test
-    @DisplayName("the common request size limit knows nothing about the DSL management")
-    void commonWebDoesNotKnowDslManage() {
-        noClasses()
-                .that()
-                .resideInAnyPackage("cherry.mastersmith.common..", "cherry.mastersmith.config..")
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage("cherry.mastersmith.dslmanage..", "cherry.mastersmith.dsl..")
-                .check(classes);
     }
 }

@@ -20,7 +20,7 @@
  *
  * <p>アプリの中で依存してよいのは {@code group}・{@code user}・{@code dsl} の業務処理の口とドメインの型、{@code common} だけ。
  * {@code role} に依存してよいのは {@code audit}（{@code role.domain} の出来事の型だけ）と {@code navigation}（{@code role.service}
- * の口だけ）だけ（{@code RoleBoundaryArchitectureTest}）。ロールの表・設定・割り当ての書き込みと行の排他は、メソッドの呼び出しの追跡の
+ * の口だけ）だけ（{@code FeatureDependencyArchitectureTest}）。ロールの表・設定・割り当ての書き込みと行の排他は、メソッドの呼び出しの追跡の
  * 対象の外の用途名の下位パッケージ {@code role.store} だけが行い、YAML の受け渡しの純粋な部品は {@code role.transfer} に置く。
  */
 package cherry.mastersmith.role;

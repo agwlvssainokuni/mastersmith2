@@ -19,6 +19,6 @@
  *
  * <p>ほかの機能が使ってよいのは {@code service} のインターフェース（{@code DslReader}・{@code ActiveDslModelHolder}・
  * {@code ActiveDslModelProvider}）と {@code domain} の型だけで、{@code parse}・{@code validate} は外から使わない
- * （{@code DslBoundaryArchitectureTest}）。内部DB・対象DB・DSL の管理の操作は知らない（ADR-001・ADR-009）。
+ * （{@code FeatureDependencyArchitectureTest}）。内部DB・対象DB・DSL の管理の操作は知らない（ADR-001・ADR-009）。
  */
 package cherry.mastersmith.dsl;

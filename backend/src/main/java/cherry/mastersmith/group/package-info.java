@@ -19,7 +19,7 @@
  *
  * <p>依存してよい先は {@code user}（業務処理の口と値の型）と {@code common} だけ。{@code group} に依存してよいのは {@code role}
  * （口だけ）と {@code audit}（出来事の型だけ）だけで、{@code group} は {@code role}・{@code audit}・{@code useradmin} に依存しない
- * （{@code GroupBoundaryArchitectureTest}）。グループの表とメンバーの表の書き込みと行の排他は、メソッドの呼び出しの追跡の対象の外の
+ * （{@code FeatureDependencyArchitectureTest}）。グループの表とメンバーの表の書き込みと行の排他は、メソッドの呼び出しの追跡の対象の外の
  * 用途名の下位パッケージ {@code group.store} だけが行う。
  */
 package cherry.mastersmith.group;

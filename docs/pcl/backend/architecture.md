@@ -1,6 +1,6 @@
 # 構造の決まり（ArchUnit）と API の分類の印のテストの PCL
 
-`backend/src/test/java/cherry/mastersmith/` の直下のテスト（`ApiAccessArchitectureTest`・`ApiAccessConsistencyIT`・`ApiAccessRulesTest`・`ArchitectureTest`・`PublicApiInventoryTest`・`ApplicationSecretLeakIT`）と、すべての機能のパッケージの境界の構造の検査（`*BoundaryArchitectureTest`・`PgTestBoundaryArchitectureTest`）を、マトリクス型の PCL に書き起こしたものです。書き方は `docs/pcl/README.md` に従います。
+`backend/src/test/java/cherry/mastersmith/` の直下のテスト（`ApiAccessArchitectureTest`・`ApiAccessConsistencyIT`・`ApiAccessRulesTest`・`ArchitectureTest`・`FeatureDependencyArchitectureTest`・`PublicApiInventoryTest`・`ApplicationSecretLeakIT`）と、機能のパッケージの中の構造の検査（`*BoundaryArchitectureTest`・`PgTestBoundaryArchitectureTest`）を、マトリクス型の PCL に書き起こしたものです。書き方は `docs/pcl/README.md` に従います。
 
 構造の検査は、機能ごとではなく「構造の決まり」の種類ごとの表にまとめます。全体の `ArchitectureTest` と機能ごとの境界テストの重なりや、「X は Y に依存しない」と「Y に依存してよいのは Z だけ」の両側から同じ向きを確かめている組が見えるようにするためです。各機能の PCL（`docs/pcl/backend/<機能>.md`）には境界テストを置きません。
 
@@ -9,12 +9,12 @@
 | ファイル | 層 |
 |---|---|
 | `ArchitectureTest.java` | Arch |
+| `FeatureDependencyArchitectureTest.java` | Arch（機能の間の依存の表） |
 | `ApiAccessArchitectureTest.java` | Arch |
 | `ApiAccessRulesTest.java` | Arch（検査の検査。違反の見本に規則を当てる） |
 | `ApiAccessConsistencyIT.java` | IT |
 | `PublicApiInventoryTest.java` | Unit（検査の検査） |
 | `ApplicationSecretLeakIT.java` | IT-TC PostgreSQL（3巡目 伏せ字で足した、アプリ全体の漏えいの防止。構造の検査ではないが、ルートの直下のテストのためここに置く） |
-| `access/AccessBoundaryArchitectureTest.java` | Arch |
 | `appearance/AppearanceBoundaryArchitectureTest.java` | Arch |
 | `audit/AuditBoundaryArchitectureTest.java` | Arch |
 | `auth/AuthBoundaryArchitectureTest.java` | Arch |
@@ -31,25 +31,25 @@
 | `navigation/NavigationBoundaryArchitectureTest.java` | Arch |
 | `role/RoleBoundaryArchitectureTest.java` | Arch |
 | `targetdb/TargetDbBoundaryArchitectureTest.java` | Arch |
-| `user/UserBoundaryArchitectureTest.java` | Arch |
 | `useradmin/UserAdminBoundaryArchitectureTest.java` | Arch |
 
 ルートの直下の `ProblemTypeCatalogsTest`（段4で作った、機能をまたぐ問題の種類の表）は構造の検査ではないため、この PCL に置かず、各機能の PCL の問題の種類の表に機能ごとの行を列として置く。
 
-パスは `backend/src/test/java/cherry/mastersmith/` からの相対です。対応表では、境界テストのクラスの名前を短く書きます（例: `Access#allowedDependencies` は `AccessBoundaryArchitectureTest#allowedDependencies`）。
+パスは `backend/src/test/java/cherry/mastersmith/` からの相対です。対応表では、境界テストのクラスの名前を短く書きます（例: `Audit#auditHasNoWebLayer` は `AuditBoundaryArchitectureTest#auditHasNoWebLayer`、`FeatureDependency#tableCoversTheApplication` は `FeatureDependencyArchitectureTest#tableCoversTheApplication`）。「もとの」として書く `Access#…`・`User#…` は、消した `AccessBoundaryArchitectureTest`・`UserBoundaryArchitectureTest` のテストです。
 
 ## 読み方
 
 - 構造の検査の「IN」は、規則を当てる元（どのパッケージのクラスか）と規則の形です。「OU」は、規則が禁じること（依存しない先・付けない注釈など）です。
 - 「だけに依存してよい」の形の規則（許す先の一覧の外をすべて禁じる）は、禁じる先の行のうち機能の全体の行に ◯ を付けます（下位のパッケージの行は、全体の行に含まれるものとして付けません）。
+- 機能の間の依存の向きは、`FeatureDependencyArchitectureTest` の1つの表（送り元のパッケージごとの行。どの行も、行の許す先の外のアプリのクラスへの依存を禁じる）で確かめます。表の行と許す先は、テストのコードの `TABLE` が正です。依存してよい先の表と被依存の表には、もとの機能ごとの境界テストの規則を1列ずつ残し、対応表に、受け持つ表の行と「もとの」テストを書きます。
 - 境界テストは、どれも本番のクラス（テストのクラスを除く）を読み込みます。`PgTestBoundaryArchitectureTest` と `InternalDbBoundaryArchitectureTest` の一部だけが、テストのクラスを読み込みます。
 - 2巡目 段1で、読み込みを JVM で1回だけにしました（`common/testsupport/ArchClasses` の `production()`・`tests()`）。これまでは、同じ形（本番のクラス、テストのクラスを除く）の読み込みをクラスごとに行っていました（全体の2クラスと機能ごとの境界テストの 18 クラス、テストのクラスの読み込みが3か所）。規則の中身と、どのクラスを読み込むか（`PgTestBoundaryArchitectureTest` はテストのクラスのうち置き場が `/internaldb/` か `/postgres/` の下のものだけ）は変えていません。列は変わりません。
 
 ## 表の目次
 
 1. 構造の決まり（層・トランザクション・部品の置き場）（23 列）
-2. 構造の決まり（機能の依存の向き。依存してよい先）（30 列）
-3. 構造の決まり（機能に依存してよい元。被依存の向き）（15 列）
+2. 構造の決まり（機能の依存の向き。依存してよい先）（43 列）
+3. 構造の決まり（機能に依存してよい元。被依存の向き）（16 列）
 4. 構造の決まり（データ・秘密・外部の部品の扱い）（18 列）
 5. 構造の決まり（内部DB の PostgreSQL の結合テストの部品）（8 列）
 6. API の分類の印（ApiAccess。印と道の規則）（15 列）
@@ -58,7 +58,8 @@
 
 ## 重複候補の要約
 
-- 全体で 8 枚の表・137 列（3巡目 伏せ字で、アプリ全体の漏えいの防止の表（22 列）を足した。2段目で、その表の確かめの範囲（OU-1.1）を直し、C10 に確かめを1つ足した（列の数は変わらない）。前は 7 枚・115 列。2巡目 段3で 10 列を消した。その前は 125 列）。重複が疑われる組は約 30 組（同じ規則・同じ層で包まれるものが多い）。
+- 全体で 8 枚の表・151 列（機能の境界の表にまとめたとき、依存してよい先の表に 13 列（分けて残した規則の5列・表で足した行の3列・表が禁じる例の5列）と、被依存の表に1列（すべてのクラスが表の機能の行に入る確かめ）を足した。前は 137 列。3巡目 伏せ字で、アプリ全体の漏えいの防止の表（22 列）を足した。2段目で、その表の確かめの範囲（OU-1.1）を直し、C10 に確かめを1つ足した（列の数は変わらない）。前は 7 枚・115 列。2巡目 段3で 10 列を消した。その前は 125 列）。重複が疑われる組は約 30 組（同じ規則・同じ層で包まれるものが多い）。
+- まとめた（機能の境界の表）: 機能ごとの境界テストのうち、機能の間の依存の向きの規則（依存してよい先と被依存の向き）を、`FeatureDependencyArchitectureTest` の1つの表にまとめた（依頼者の承認による）。中身が残らない `AccessBoundaryArchitectureTest`・`UserBoundaryArchitectureTest` は消した。下の「両側から同じ向きを確かめる組」と、同じクラスや別のクラスの規則に包まれる規則は、表の送り元の行の1つの規則になった。規則の中で依存の向きとほかの確かめが一緒だった5つ（`Dsl#dslStaysIndependent`・`TargetDb#targetdbDoesNotKnowTheDsl`・`Navigation#subjectIsReadOnlyInWeb`・`BusinessData#allowedDependencies`・`InternalDb#platformDependsOnlyOnAllowedLibraries`）は、依存の向きを表へ移し、ほかの確かめを各クラスに残した（依存してよい先の表の C37〜C41）。
 - 段4（重複をまとめる）では、構造の検査（`ArchitectureTest`・`*BoundaryArchitectureTest`・`ApiAccessArchitectureTest` など）に手を付けないため、この PCL の「まとめる候補」はすべて残した（各表の変換メモに書いた）。ルートの直下の `ApiAccessRulesTest`・`PublicApiInventoryTest`・`ApiAccessConsistencyIT` も変えていない。
 - 段3（重複を消す）で、3つを消した: `DslManageBoundaryArchitectureTest#webDoesNotUseRepository` と `AuditBoundaryArchitectureTest#transactionsOnlyInAuditService`（全体の `ArchitectureTest` に完全に含まれる。依頼者の承認による）、`ApiAccessConsistencyIT#evaluatorIsAvailable`（同じクラスの `sameSetAsStaticCheck` に含まれる）。`DslManageBoundaryArchitectureTest#transactionsOnlyInService` は書き方では全体の規則に完全には含まれないため残した。機能の境界テストどうしの包含（下の user → auth など）は、承認の範囲の外のため残した。
 - いちばんはっきりしたもの（同じ規則を2つのクラスに書いている）: `AuthBoundaryArchitectureTest#userDoesNotDependOnAuth` と `UserAdminBoundaryArchitectureTest#userDoesNotDependOnAuth` は同じ規則（user は auth に依存しない）。さらに `UserBoundaryArchitectureTest#dependsOnlyOnCommon` の一覧にも auth があり、2つとも包まれる。2巡目 段3で2つとも消した。
@@ -155,107 +156,127 @@
 ### 構造の決まり（機能の依存の向き。依存してよい先）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 | C05 | C07 | C08 | C10 | C11 | C12 | C13 | C14 | C16 | C17 | C18 | C20 | C21 | C22 | C23 | C24 | C25 | C26 | C27 | C28 | C29 | C30 | C31 | C33 | C34 | C35 | C36 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[依存する元]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ access | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ appearance |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ auth |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ user |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ useradmin |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ invitation |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.7 | └ mail |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.8 | └ dsl |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.10 | └ dslmanage.generate |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.11 | └ targetdb |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.12 | └ group |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.13 | └ role |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.14 | └ navigation |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.15 | └ navigation の service と domain |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.16 | └ businessdata |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.17 | └ businessdata.repository |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.18 | └ internaldb.platform |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.19 | └ common.persistence |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.20 | └ common.security |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.21 | └ common と config |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.22 | └ common |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[規則の形]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 禁じる先を並べる | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  | ◯ |  | ◯ |  | ◯ | ◯ |
-| IN | IN-2.2 | └ 許す先だけにする（一覧の外をすべて禁じる） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  | ◯ |  |  | ◯ |  | ◯ |  | ◯ |  |  |
-| IN | IN-2.3 | └ 規則が実際の依存を見分けることも確かめる | ◯ |  |  |  |  | ◯ | ◯ |  |  |  | ◯ |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  | ◯ |  |  |  |
-| OU | OU-1 | **[依存しない先（アプリの機能）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ access |  |  | ◯ |  |  | ◯ |  |  |  |  |  | ◯ | ◯ |  | ◯ |  |  |  | ◯ |  | ◯ |  |  | ◯ |  |  | ◯ | ◯ |  |  |
-| OU | OU-1.2 | └ appearance | ◯ |  |  |  |  | ◯ | ◯ |  |  |  |  | ◯ | ◯ |  | ◯ |  |  |  | ◯ |  | ◯ |  |  | ◯ |  |  | ◯ | ◯ |  |  |
-| OU | OU-1.3 | └ audit | ◯ |  | ◯ |  | ◯ | ◯ | ◯ |  |  | ◯ |  |  | ◯ |  | ◯ |  |  | ◯ | ◯ |  | ◯ |  |  | ◯ |  |  | ◯ | ◯ |  |  |
-| OU | OU-1.4 | └ auth（全体） |  |  | ◯ |  |  | ◯ |  |  |  | ◯ |  |  | ◯ |  | ◯ |  |  |  | ◯ |  |  | ◯ |  | ◯ |  |  | ◯ | ◯ |  |  |
-| OU | OU-1.5 | └ auth の service と repository | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.6 | └ auth の repository と web |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.7 | └ user（全体） | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  | ◯ | ◯ |  | ◯ |  |  | ◯ | ◯ |  | ◯ |
-| OU | OU-1.8 | └ user の repository |  |  |  | ◯ |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.9 | └ user の web |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.10 | └ user の JPA のエンティティ |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.11 | └ useradmin | ◯ |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ | ◯ |  | ◯ |  |  | ◯ |  |  | ◯ | ◯ |  |  |
-| OU | OU-1.12 | └ invitation | ◯ |  | ◯ |  |  | ◯ | ◯ |  |  |  |  |  | ◯ |  | ◯ |  |  |  | ◯ |  | ◯ |  |  | ◯ |  |  | ◯ | ◯ |  |  |
-| OU | OU-1.13 | └ mail（全体） | ◯ |  | ◯ |  |  | ◯ | ◯ |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  | ◯ |  |  | ◯ |  |  | ◯ | ◯ |  |  |
-| OU | OU-1.15 | └ dsl（全体） | ◯ |  | ◯ |  |  | ◯ | ◯ |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |
-| OU | OU-1.16 | └ dsl の parse と validate |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  | ◯ |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.17 | └ dslmanage | ◯ |  | ◯ |  |  | ◯ | ◯ |  |  |  |  | ◯ | ◯ | ◯ |  |  | ◯ |  | ◯ |  | ◯ |  |  | ◯ |  |  | ◯ | ◯ | ◯ |  |
-| OU | OU-1.18 | └ targetdb（全体） | ◯ |  | ◯ |  |  | ◯ | ◯ |  |  |  |  | ◯ | ◯ |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  | ◯ | ◯ |  |  |
-| OU | OU-1.19 | └ targetdb の config と repository |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.20 | └ targetdb の service |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-1.21 | └ group（全体） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  | ◯ |  |  | ◯ | ◯ |  |  |
-| OU | OU-1.22 | └ group の service の中の、role のための口でないクラス |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.23 | └ group の store と repository |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.24 | └ role（全体） |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |
-| OU | OU-1.25 | └ role の repository・store・transfer・web |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-1.26 | └ navigation |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |  |  | ◯ |  |  | ◯ | ◯ |  |  |
-| OU | OU-1.27 | └ businessdata |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  | ◯ |  |  |  |  |  | ◯ | ◯ |  |  |
-| OU | OU-1.28 | └ internaldb |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  | ◯ |  |  | ◯ |  |  | ◯ | ◯ |  |  |
-| OU | OU-1.29 | └ common |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-1.30 | └ config |  |  | ◯ |  |  | ◯ |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  | ◯ |  | ◯ |  |  | ◯ |  |  | ◯ | ◯ |  |  |
-| OU | OU-1.31 | └ 許す先の一覧の外のアプリのクラス |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  | ◯ |  |  | ◯ |  | ◯ |  | ◯ |  |  |
-| OU | OU-1.32 | └ access の AccessProblemTypes 以外（useradmin.web から） |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2 | **[依存しない先（層・部品）]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ どの機能の web の層 |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.2 | └ どの機能の repository の層 |  | ◯ |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.3 | └ 内部DB の部品（JDBC・JPA・Spring Data・トランザクション・Hikari など） |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.4 | └ JPA のエンティティ |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.5 | └ 許す外部の部品の一覧の外 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |
-| OU | OU-2.6 | └ 下位のパッケージが決まった一覧だけ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.7 | └ コントローラーに ApiAccess の印がある |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2.8 | └ 対象が空のときは失敗させる |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 | C05 | C07 | C08 | C10 | C11 | C12 | C13 | C14 | C16 | C17 | C18 | C20 | C21 | C22 | C23 | C24 | C25 | C26 | C27 | C28 | C29 | C30 | C31 | C33 | C34 | C35 | C36 | C37 | C38 | C39 | C40 | C41 | C42 | C43 | C44 | C45 | C46 | C47 | C48 | C49 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[依存する元]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ access | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.2 | └ appearance |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.3 | └ auth |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-1.4 | └ user |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.5 | └ useradmin |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.6 | └ invitation |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-1.7 | └ mail |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.8 | └ dsl |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.10 | └ dslmanage.generate |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.11 | └ targetdb |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.12 | └ group |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.13 | └ role |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-1.14 | └ navigation |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-1.15 | └ navigation の service と domain |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.16 | └ businessdata |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.17 | └ businessdata.repository |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.18 | └ internaldb.platform |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-1.19 | └ common.persistence |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.20 | └ common.security |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.21 | └ common と config |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.22 | └ common |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.23 | └ アプリの直下（起動のクラス） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
+| IN | IN-1.24 | └ dslmanage（全体） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-1.25 | └ audit |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   | ◯ |
+| IN | IN-1.26 | └ NavigationService の公開のメソッドの引数 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2 | **[規則の形]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 禁じる先を並べる |   | ◯ |   |   |   |   |   | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.2 | └ 許す先だけにする（一覧の外をすべて禁じる） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   | ◯ | ◯ |   | ◯ | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-2.3 | └ 規則が実際の依存を見分けることも確かめる | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ |   |   | ◯ |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ |   |   |   | ◯ |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |
+| IN | IN-2.4 | └ 機能の間の依存の表の行（行の許す先の外のアプリのクラスを禁じる。今は使っていない先も許す先に並べる） | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |
+| IN | IN-2.5 | └ 表が一部だけ許した先の外の、実在のクラスへの依存を表が禁じることを確かめる（検査の検査） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[依存しない先（アプリの機能）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ access |   |   | ◯ |   |   | ◯ |   |   |   |   |   | ◯ | ◯ |   | ◯ |   |   |   | ◯ |   | ◯ |   |   | ◯ |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-1.2 | └ appearance | ◯ |   |   |   |   | ◯ | ◯ |   |   |   |   | ◯ | ◯ |   | ◯ |   |   |   | ◯ |   | ◯ |   |   | ◯ |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.3 | └ audit | ◯ |   | ◯ |   | ◯ | ◯ | ◯ |   |   | ◯ |   |   | ◯ |   | ◯ |   |   | ◯ | ◯ |   | ◯ |   |   | ◯ |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.4 | └ auth（全体） |   |   | ◯ |   |   | ◯ |   |   |   | ◯ |   |   | ◯ |   | ◯ |   |   |   | ◯ |   |   | ◯ |   | ◯ |   |   | ◯ | ◯ |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.5 | └ auth の service と repository | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.6 | └ auth の repository と web |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.7 | └ user（全体） | ◯ |   | ◯ |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   |   |   |   |   | ◯ | ◯ |   | ◯ |   |   | ◯ | ◯ |   | ◯ |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.8 | └ user の repository |   |   |   | ◯ |   |   | ◯ |   |   |   | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.9 | └ user の web |   |   |   |   |   |   | ◯ |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.10 | └ user の JPA のエンティティ |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |
+| OU | OU-1.11 | └ useradmin | ◯ |   | ◯ |   |   | ◯ |   |   |   |   |   |   |   |   | ◯ |   |   | ◯ | ◯ |   | ◯ |   |   | ◯ |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.12 | └ invitation | ◯ |   | ◯ |   |   | ◯ | ◯ |   |   |   |   |   | ◯ |   | ◯ |   |   |   | ◯ |   | ◯ |   |   | ◯ |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.13 | └ mail（全体） | ◯ |   | ◯ |   |   | ◯ | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   | ◯ |   | ◯ |   |   | ◯ |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.15 | └ dsl（全体） | ◯ |   | ◯ |   |   | ◯ | ◯ |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.16 | └ dsl の parse と validate |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   | ◯ |   | ◯ |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.17 | └ dslmanage | ◯ |   | ◯ |   |   | ◯ | ◯ |   |   |   |   | ◯ | ◯ | ◯ |   |   | ◯ |   | ◯ |   | ◯ |   |   | ◯ |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.18 | └ targetdb（全体） | ◯ |   | ◯ |   |   | ◯ | ◯ |   |   |   |   | ◯ | ◯ |   |   |   |   |   | ◯ |   | ◯ |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.19 | └ targetdb の config と repository |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.20 | └ targetdb の service |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.21 | └ group（全体） |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   | ◯ |   |   | ◯ |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.22 | └ group の service の中の、role のための口でないクラス |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-1.23 | └ group の store と repository |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.24 | └ role（全体） |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   | ◯ |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.25 | └ role の repository・store・transfer・web |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.26 | └ navigation |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   | ◯ |   |   |   |   | ◯ |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.27 | └ businessdata |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   | ◯ |   | ◯ |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.28 | └ internaldb |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   | ◯ |   | ◯ |   |   | ◯ |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.29 | └ common |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.30 | └ config |   |   | ◯ |   |   | ◯ |   |   |   |   |   |   | ◯ |   | ◯ |   |   |   | ◯ |   | ◯ |   |   | ◯ |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.31 | └ 許す先の一覧の外のアプリのクラス | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |   |
+| OU | OU-1.32 | └ access の AccessProblemTypes 以外（useradmin.web から） |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.33 | └ invitation.domain の出来事と LinkRejection の外（audit から） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-2 | **[依存しない先（層・部品）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ どの機能の web の層 |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.2 | └ どの機能の repository の層 |   | ◯ |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.3 | └ 内部DB の部品（JDBC・JPA・Spring Data・トランザクション・Hikari など） |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.4 | └ JPA のエンティティ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.5 | └ 許す外部の部品の一覧の外 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-2.6 | └ 下位のパッケージが決まった一覧だけ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.7 | └ コントローラーに ApiAccess の印がある |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.8 | └ 対象が空のときは失敗させる |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 
 #### 2. 列とテストの対応表
-- C01: `Access#allowedDependencies` [Arch]
+- C01: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（access の行）・`#usesEveryTargetListedAsUsed`（access の行） [Arch] — もとの `Access#allowedDependencies`
 - C03: `Appearance#noDatabaseAccess` [Arch]
-- C04: `Appearance#noOtherFeature` [Arch]
-- C05: `Auth#authUsesOnlyUserServiceOperations` [Arch]
-- C07: `Auth#noDependencyOnAudit` [Arch]
-- C08: `User#dependsOnlyOnCommon` [Arch]
-- C10: `UserAdmin#allowedFeatures` [Arch]
+- C04: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（appearance の行）・`#usesEveryTargetListedAsUsed`（appearance の行） [Arch] — もとの `Appearance#noOtherFeature`
+- C05: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（auth の行。user.domain はエンティティを除く）・`#usesEveryTargetListedAsUsed`（auth の行） [Arch] — もとの `Auth#authUsesOnlyUserServiceOperations`
+- C07: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（auth の行と user の行）・`#usesEveryTargetListedAsUsed`（auth の行と user の行） [Arch] — もとの `Auth#noDependencyOnAudit`
+- C08: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（user の行）・`#usesEveryTargetListedAsUsed`（user の行） [Arch] — もとの `User#dependsOnlyOnCommon`
+- C10: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（useradmin の行）・`#usesEveryTargetListedAsUsed`（useradmin の行） [Arch] — もとの `UserAdmin#allowedFeatures`
 - C11: `UserAdmin#noEntities` [Arch]
-- C12: `UserAdmin#accessOnlyForTheProblemType` [Arch] — useradmin.web の外の access への依存も禁じる（OU-1.1 には付けず、OU-1.32 に寄せた）
-- C13: `Invitation#noAuthOrAudit` [Arch]
-- C14: `Invitation#userOnlyThroughServiceAndValues` [Arch]
-- C16: `Invitation#unrelatedFeatures` [Arch]
-- C17: `Mail#mailStaysIndependent` [Arch]
-- C18: `Dsl#dslStaysIndependent` [Arch]
-- C20: `DslManageGenerate#onlyServiceAndDomainOfU1AndU2` [Arch]
+- C12: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（useradmin の行。AccessProblemTypes は useradmin.web からだけ）・`#usesEveryTargetListedAsUsed`（useradmin の行） [Arch] — もとの `UserAdmin#accessOnlyForTheProblemType`。useradmin.web の外の access への依存も禁じる（OU-1.1 には付けず、OU-1.32 に寄せた）
+- C13: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（invitation の行）・`#usesEveryTargetListedAsUsed`（invitation の行） [Arch] — もとの `Invitation#noAuthOrAudit`
+- C14: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（invitation の行。user.domain と user.service はエンティティを除く）・`#usesEveryTargetListedAsUsed`（invitation の行） [Arch] — もとの `Invitation#userOnlyThroughServiceAndValues`
+- C16: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（invitation の行）・`#usesEveryTargetListedAsUsed`（invitation の行） [Arch] — もとの `Invitation#unrelatedFeatures`
+- C17: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（mail の行。行の全体で web と repository の層を禁じる） [Arch] — もとの `Mail#mailStaysIndependent`（mail の行には「使う」先が無いため、実在の確かめは無い）
+- C18: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（dsl の行。行の全体で web と repository の層を禁じる） [Arch] — もとの `Dsl#dslStaysIndependent` の1つ目の規則。2つ目の規則（下位のパッケージの一覧）は C37
+- C20: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（dslmanage.generate の行）・`#usesEveryTargetListedAsUsed`（dslmanage.generate の行） [Arch] — もとの `DslManageGenerate#onlyServiceAndDomainOfU1AndU2`
 - C21: `DslManageGenerate#noWebRepositoryOrDatabase` [Arch]
-- C22: `TargetDb#targetdbDoesNotKnowTheDsl` [Arch]
-- C23: `Group#groupDoesNotDependOnItsUsers` [Arch]
-- C24: `Role#dependsOnlyOnAllowedPackages` [Arch]
-- C25: `Role#usesOnlyGroupPorts` [Arch]
-- C26: `Navigation#dependsOnlyOnAllowedPackages` [Arch]
-- C27: `Navigation#subjectIsReadOnlyInWeb` [Arch]
+- C22: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（targetdb の行。行の全体で web の層を禁じる） [Arch] — もとの `TargetDb#targetdbDoesNotKnowTheDsl` の1つ目の規則。2つ目の規則（下位のパッケージの一覧）は C38
+- C23: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（group の行）・`#usesEveryTargetListedAsUsed`（group の行） [Arch] — もとの `Group#groupDoesNotDependOnItsUsers`
+- C24: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（role の行）・`#usesEveryTargetListedAsUsed`（role の行） [Arch] — もとの `Role#dependsOnlyOnAllowedPackages`
+- C25: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（role の行。group.service は role に出す口とその型だけ）・`#usesEveryTargetListedAsUsed`（role の行） [Arch] — もとの `Role#usesOnlyGroupPorts`
+- C26: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（navigation の行）・`#usesEveryTargetListedAsUsed`（navigation の行） [Arch] — もとの `Navigation#dependsOnlyOnAllowedPackages`
+- C27: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（navigation の行。auth.domain は navigation.web からだけ）・`#usesEveryTargetListedAsUsed`（navigation の行） [Arch] — もとの `Navigation#subjectIsReadOnlyInWeb` の依存の規則。公開のメソッドの引数の確かめは C39
 - C28: `Navigation#noRepositoryLayer` [Arch]
-- C29: `BusinessData#allowedDependencies` [Arch]
-- C30: `BusinessData#repositoryDoesNotUseTheLendingPort` [Arch]
-- C31: `InternalDb#platformDependsOnlyOnAllowedLibraries` [Arch]
-- C33: `CommonPersistence#dependsOnNoFeaturePackage` [Arch]
+- C29: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（businessdata の行）・`#usesEveryTargetListedAsUsed`（businessdata の行） [Arch] — もとの `BusinessData#allowedDependencies` のアプリの中の部分。アプリの外の部品の一覧は C40
+- C30: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（businessdata の行。targetdb.service は businessdata.repository からは除く）・`#usesEveryTargetListedAsUsed`（businessdata の行） [Arch] — もとの `BusinessData#repositoryDoesNotUseTheLendingPort`
+- C31: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（internaldb の行。今は internaldb の下に platform だけがある） [Arch] — もとの `InternalDb#platformDependsOnlyOnAllowedLibraries` のアプリの中の部分。アプリの外の部品の一覧は C41
+- C33: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（common.persistence の行） [Arch] — もとの `CommonPersistence#dependsOnNoFeaturePackage`。対象のクラスの名前（KeyedUpsertExecutor など）の確かめは、行にクラスがあることの確かめ（被依存の表の C16）に代わった
 - C34: `ApiAccessArchitectureTest#commonSecurityIndependentOfFeatures` [Arch]
-- C35: `DslManage#commonWebDoesNotKnowDslManage` [Arch]
-- C36: `User#commonDoesNotDependOnUser` [Arch]
+- C35: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（common の行と config の行）・`#usesEveryTargetListedAsUsed`（config の行） [Arch] — もとの `DslManage#commonWebDoesNotKnowDslManage`
+- C36: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（common の行） [Arch] — もとの `User#commonDoesNotDependOnUser`
+- C37: `Dsl#onlyKnownSubPackages` [Arch] — もとの `Dsl#dslStaysIndependent` の2つ目の規則（規則の文は変えていない）
+- C38: `TargetDb#onlyKnownSubPackages` [Arch] — もとの `TargetDb#targetdbDoesNotKnowTheDsl` の2つ目の規則（規則の文は変えていない）
+- C39: `Navigation#serviceTakesNoSubjectTypes` [Arch] — もとの `Navigation#subjectIsReadOnlyInWeb` の公開のメソッドの引数の確かめ（確かめの文は変えていない）
+- C40: `BusinessData#dependsOnlyOnAllowedLibraries` [Arch] — もとの `BusinessData#allowedDependencies` のアプリの外の部品の一覧。アプリの中は `cherry.mastersmith..` でまとめて許し、C29 の表の行に任せる
+- C41: `InternalDb#platformDependsOnlyOnAllowedLibraries` [Arch] — アプリの外の部品の一覧だけを見る形にした（アプリの中は `cherry.mastersmith..` でまとめて許し、C31 の表の行に任せる）
+- C42: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（(root) の行） [Arch] — 表で足した行（起動のクラス。依存してよい先は、被依存を限っていない先で、どれも今は使っていない先）
+- C43: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（dslmanage の行）・`#usesEveryTargetListedAsUsed`（dslmanage の行） [Arch] — 表で足した行（これまで dslmanage の全体を元にする規則は無く、被依存の規則だけが当たっていた）
+- C44: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（audit の行）・`#usesEveryTargetListedAsUsed`（audit の行） [Arch] — 表で足した行（これまで audit を元にする規則は、被依存の規則の audit の範囲（被依存の表の C05・C06・C11・C13）だけ）
+- C45: `FeatureDependency#tableRejectsKnownExamples`（role → GroupAdminService） [Arch] — もとの `Role#usesOnlyGroupPorts` の「group.service に口の外の業務処理がある」の確かめを、表が禁じることの確かめにした
+- C46: `FeatureDependency#tableRejectsKnownExamples`（navigation → AccessProblemTypes） [Arch] — もとの `Navigation#dependsOnlyOnAllowedPackages` の「access に ACCESS_DENIED の定義がある」の確かめを、表が禁じることの確かめにした
+- C47: `FeatureDependency#tableRejectsKnownExamples`（auth → User） [Arch] — 表で足した例（エンティティを除く項目が働く）
+- C48: `FeatureDependency#tableRejectsKnownExamples`（invitation → User） [Arch] — 表で足した例（エンティティを除く項目が働く）
+- C49: `FeatureDependency#tableRejectsKnownExamples`（audit → Invitation） [Arch] — 表で足した例（invitation の出来事と LinkRejection だけを許す項目が働く）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した（2巡目 段3、依頼者の承認による）: C06 `Auth#userDoesNotDependOnAuth` と C09 `UserAdmin#userDoesNotDependOnAuth`（同じ規則「user は auth に依存しない」を2つのクラスに書いていた）。どちらも元が `user..` で先が `auth..`。C08 `User#dependsOnlyOnCommon` は元が同じ `user..` で、禁じる先の一覧に `auth..` があり、例外の扱いも同じ（どれも `noClasses`、空を許す指定なし）ため、同じ依存は C08 が禁じる。
@@ -269,61 +290,69 @@
 - 段3では、上の消す候補（C06・C09・C02・C19・C15・C32）は機能の境界テストどうしの包含で、全体の `ArchitectureTest` には含まれないため、依頼者の承認の範囲の外として残した。2巡目 段3で、依頼者の承認（BB-25）を得て6つとも消した。残す側の規則は変えていない。
 - C33・C34・C36 は common の中の別のパッケージ（persistence・security・全体）を元にする。C36 の common → user は C33 と C34 の user の部分を包む（C33・C34 の user の行は C36 と重なる）。
 - 規則が依存を見分けることの確かめ（IN-2.3）は、規則が空振りしないための守りで、重複とは扱わない。
+- まとめた（機能の境界の表）: 機能の間の依存の向きの規則を、`FeatureDependencyArchitectureTest` の1つの表（送り元のパッケージごとに依存してよい先を並べる。行ごとに1件の `#dependsOnlyOnWhatTheTableAllows` と `#usesEveryTargetListedAsUsed`）にまとめた（依頼者の承認による）。対応は上の対応表の「もとの」に書いた。表の行は、行の許す先（`uses`：今使う先で、実際の依存も確かめる。`alsoAllows`：今は使っていない先）の外のアプリのクラスをすべて禁じる。`alsoAllows` には、もとの規則が禁じていなかった先を置き、もとの規則が許していた依存を表で新たに禁じないようにした。もとの規則が禁じていた依存は、表でもすべて禁じる（実在のクラスどうしの組と、まだ無いパッケージの組で突き合わせた）。まだ無いパッケージ（機能の直下・新しい下位のパッケージ・新しい機能）への依存は、表の外として禁じる（もとの規則より厳しい）。
+- まとめた（機能の境界の表）: 表の行に移した列（IN-2.4）は、規則の形がどれも「許す先の外を禁じる」になったため、IN-2.1・IN-2.2 の印を外し、OU-1.31 に印を付けた（もとの列の禁じる先の印は残した）。行に「使う」先がある列は、実在の確かめ（IN-2.3）に印を付けた。もとの規則の中にあった別の確かめ（下位のパッケージの一覧・アプリの外の部品の一覧・公開のメソッドの引数）は、分けて残した列（C37〜C41）にした。
+- まとめた（機能の境界の表）: 上の重複候補（同じクラスの中で包まれる2つ目の規則、別のクラスの規則に包まれる規則、両側から同じ向きを確かめる組）は、同じ送り元の行の1つの規則になった。C07 の user の側と C08、C29・C26 の role の側と被依存の表の C11 などは、同じ行のテストの同じ回が受け持つ。
 
 
 ### 構造の決まり（機能に依存してよい元。被依存の向き）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[依存される側]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ access | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ appearance |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.3 | └ user |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.4 | └ useradmin |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.5 | └ invitation |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.6 | └ mail の config・template・transport |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| IN | IN-1.7 | └ dsl の parse と validate |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
-| IN | IN-1.8 | └ targetdb の config と repository |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
-| IN | IN-1.9 | └ group |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
-| IN | IN-1.10 | └ role |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| IN | IN-1.11 | └ navigation |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
-| IN | IN-1.12 | └ businessdata |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.13 | └ internaldb |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
-| IN | IN-1.14 | └ audit.repository |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
-| IN | IN-2 | **[規則の形]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-2.1 | └ 対象が空でも通す（allowEmptyShould） |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  | ◯ | ◯ |
-| IN | IN-2.2 | └ 規則が実際の依存を見分けることも確かめる | ◯ |  | ◯ |  | ◯ |  |  |  |  | ◯ | ◯ |  | ◯ |  |  |
-| OU | OU-1 | **[外からの依存]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ どこからも依存されない |  | ◯ |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |
-| OU | OU-1.2 | └ 決まった機能だけが依存してよい | ◯ |  | ◯ | ◯ |  | ◯ |  |  |  | ◯ | ◯ |  | ◯ |  |  |
-| OU | OU-1.3 | └ その機能の外からは使われない |  |  |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  | ◯ |
-| OU | OU-2 | **[依存してよい元ごとの範囲]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ audit からは domain（出来事と理由の値）だけ |  |  |  |  | ◯ | ◯ |  |  |  |  | ◯ |  | ◯ |  |  |
-| OU | OU-2.2 | └ navigation と businessdata からは role の service と domain だけ |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.3 | └ 依存される側に部品がある（空でない） |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[依存される側]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ access | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.2 | └ appearance |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.3 | └ user |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.4 | └ useradmin |   |   |   | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.5 | └ invitation |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.6 | └ mail の config・template・transport |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.7 | └ dsl の parse と validate |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-1.8 | └ targetdb の config と repository |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |
+| IN | IN-1.9 | └ group |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-1.10 | └ role |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| IN | IN-1.11 | └ navigation |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-1.12 | └ businessdata |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-1.13 | └ internaldb |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-1.14 | └ audit.repository |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-1.15 | └ アプリのすべてのクラス（表の機能の行） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-2 | **[規則の形]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.2 | └ 規則が実際の依存を見分けることも確かめる | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ |   |   |   |
+| IN | IN-2.3 | └ 機能の間の依存の表（依存される側を、依存してよい行にだけ書く） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[外からの依存]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ どこからも依存されない |   | ◯ |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   |   |
+| OU | OU-1.2 | └ 決まった機能だけが依存してよい | ◯ |   | ◯ | ◯ |   | ◯ |   |   |   | ◯ | ◯ |   | ◯ |   |   |   |
+| OU | OU-1.3 | └ その機能の外からは使われない |   |   |   |   |   |   | ◯ | ◯ | ◯ |   |   |   |   |   | ◯ |   |
+| OU | OU-2 | **[依存してよい元ごとの範囲]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ audit からは domain（出来事と理由の値）だけ |   |   |   |   | ◯ | ◯ |   |   |   |   | ◯ |   | ◯ |   |   |   |
+| OU | OU-2.2 | └ navigation と businessdata からは role の service と domain だけ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-3 | **[表そのもの]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ どのクラスも機能の行のちょうど1つに入り、どの行にもクラスがある |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `Access#onlyAuditAndUserAdminDependOnAccess` [Arch] — audit と useradmin だけ
-- C02: `Appearance#nobodyDependsOnAppearance` [Arch]
-- C03: `User#onlyKnownFeaturesDependOnUser` [Arch] — audit・auth・dslmanage・group・invitation・role・useradmin だけ
-- C04: `UserAdmin#onlyAuditDependsOnUserAdmin` [Arch] — audit だけ
-- C05: `UserAdmin#auditUsesOnlyUserAdminDomain` [Arch]
-- C06: `Invitation#onlyAuditDependsOnEvents` [Arch] — audit だけ、invitation.domain の出来事と理由だけ
-- C07: `Mail#onlyServiceAndDomainAreUsedFromOutside` [Arch]
-- C08: `Dsl#parseAndValidateStayInside` [Arch]
-- C09: `TargetDb#configAndRepositoryStayInside` [Arch]
-- C10: `Group#onlyRoleAndAuditDependOnGroup` [Arch] — role と audit だけ
-- C11: `Role#onlyAuditNavigationAndBusinessDataDependOnRole` [Arch] — audit・navigation・businessdata だけ
-- C12: `Navigation#noFeatureDependsOnNavigation` [Arch]
-- C13: `BusinessData#nobodyDependsOnBusinessDataButAuditOnTheDomain` [Arch] — audit だけ
-- C14: `InternalDb#nothingDependsOnInternalDb` [Arch]
-- C15: `Audit#onlyAuditUsesTheAuditRepository` [Arch]
+- C01: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（すべての行。access を書くのは audit と useradmin の行だけ） [Arch] — もとの `Access#onlyAuditAndUserAdminDependOnAccess`
+- C02: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（すべての行。appearance をどの行にも書かない） [Arch] — もとの `Appearance#nobodyDependsOnAppearance`
+- C03: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（すべての行。user を書くのは audit・auth・dslmanage・group・invitation・role・useradmin の行だけ） [Arch] — もとの `User#onlyKnownFeaturesDependOnUser`
+- C04: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（すべての行。useradmin を書くのは audit の行だけ） [Arch] — もとの `UserAdmin#onlyAuditDependsOnUserAdmin`
+- C05: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（audit の行。useradmin は useradmin.domain だけ） [Arch] — もとの `UserAdmin#auditUsesOnlyUserAdminDomain`
+- C06: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（すべての行。invitation を書くのは audit の行だけで、invitation.domain の出来事と LinkRejection だけ） [Arch] — もとの `Invitation#onlyAuditDependsOnEvents`
+- C07: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（すべての行。mail の config・template・transport をどの行にも書かない） [Arch] — もとの `Mail#onlyServiceAndDomainAreUsedFromOutside`
+- C08: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（すべての行。dsl の parse・validate をどの行にも書かない） [Arch] — もとの `Dsl#parseAndValidateStayInside`
+- C09: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（すべての行。targetdb の config・repository をどの行にも書かない） [Arch] — もとの `TargetDb#configAndRepositoryStayInside`
+- C10: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（すべての行。group を書くのは role と audit の行だけ） [Arch] — もとの `Group#onlyRoleAndAuditDependOnGroup`
+- C11: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（すべての行。role を書くのは audit（role.domain だけ）・navigation と businessdata（role.service と role.domain だけ）の行だけ） [Arch] — もとの `Role#onlyAuditNavigationAndBusinessDataDependOnRole`
+- C12: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（すべての行。navigation をどの行にも書かない） [Arch] — もとの `Navigation#noFeatureDependsOnNavigation`（navigation に部品があることの確かめは C16 に代わった）
+- C13: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（すべての行。businessdata を書くのは audit の行だけで、businessdata.domain だけ） [Arch] — もとの `BusinessData#nobodyDependsOnBusinessDataButAuditOnTheDomain`
+- C14: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（すべての行。internaldb をどの行にも書かない） [Arch] — もとの `InternalDb#nothingDependsOnInternalDb`
+- C15: `FeatureDependency#dependsOnlyOnWhatTheTableAllows`（すべての行。audit.repository をどの行にも書かない） [Arch] — もとの `Audit#onlyAuditUsesTheAuditRepository`
+- C16: `FeatureDependency#tableCoversTheApplication` [Arch] — 表で足した確かめ（被依存の向きを表で受け持つための前提）
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C11 の「navigation と businessdata からは role の service と domain だけ」は、`Navigation#dependsOnlyOnAllowedPackages`・`BusinessData#allowedDependencies`（依存してよい先の表の C26・C29）と同じ向きを反対の側から確かめる（同じ層。どちらか一方に寄せられる。まとめる候補）。C05 は C04 の後の細かい範囲で、audit → useradmin の範囲を決めるのはこの1つだけ（重複なし）。 残した（まとめない）: 段4では構造の検査に手を付けないため。
 - C08 と C09 は、ほかの機能の境界テストの「dsl の parse・validate に依存しない」「targetdb の config・repository に依存しない」の行をすべて包む（全体が包まれていた `DslManage#onlyPublicPartsOfU1AndU2` は、2巡目 段3で消した。依存してよい先の表の変換メモを参照）。C07 は `Invitation#mailOnlyThroughServiceAndDomain` を包んでいた（2巡目 段3で消した）。
 - 被依存の規則（「Y に依存してよいのは Z だけ」）と、依存の規則（「X は Y に依存しない」）は、同じ組を両側から確かめることが多い。機能を足すたびに両側の一覧を直す手間がかかるため、決まりとして片側（被依存の側）に寄せる方針を決めれば、依存の側の一覧の多くが消す候補になる [要確認: 寄せる方針は依頼者の判断]。
+- まとめた（機能の境界の表）: 被依存の規則（「X に依存してよいのは Y だけ」）は、`FeatureDependencyArchitectureTest` の表で、X を Y の行にだけ書く形で受け持つ（依頼者の承認による）。もとの規則は X の外のすべてのクラスを元にしていたため、表ではアプリのすべてのクラスが機能の行のちょうど1つに入ることを C16 で確かめ、どの行にも入らないクラスが表を素通りしないようにした。どの列も同じテストの全部の行の回が受け持つ（表の中の重複）。もとの空を許す指定（IN-2.1）は、元のクラスの集まりが空でないため違反の判定に効いておらず、表では外した（行にクラスがあることは C16 が確かめる）。実在の確かめ（IN-2.2）は、依存してよい行の `#usesEveryTargetListedAsUsed` がその先を「使う」として確かめる列に印を付けた。
+- まとめた（機能の境界の表）: 上の「被依存の規則と依存の規則が同じ組を両側から確かめる」重複候補と、片側に寄せる方針の [要確認] は、表の1か所（送り元の行）に寄せたことで解いた。
 
 
 ### 構造の決まり（データ・秘密・外部の部品の扱い）

@@ -18,58 +18,19 @@ package cherry.mastersmith.auth;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import cherry.mastersmith.common.testsupport.ArchClasses;
-import com.tngtech.archunit.base.DescribedPredicate;
-import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * ADR-001・ADR-004 の境界の構造の検査。
+ * 認証（{@code auth}）と利用者（{@code user}）の間の、パスワードのハッシュの扱いの構造の検査。
  *
- * <p>依頼者の決定（Code Generation の問題3・案 A）により、{@code auth} から {@code user.domain} への依存は「エンティティ
- * （{@code User}）」に限って禁じる。秘密の値の型 {@code user.domain.Password} は {@code user.service} の公開の操作の引数として
- * {@code auth} から使う。
- *
- * <p>2巡目 段3（テストの見直し）で、依頼者の承認を得て、{@code user} から {@code auth} への依存の禁止（{@code userDoesNotDependOnAuth}）
- * を消した。同じ元（{@code user..}）から同じ先（{@code auth..}）への依存は、{@code UserBoundaryArchitectureTest#dependsOnlyOnCommon} の
- * 禁じる先の一覧が禁じる。
+ * <p>auth から user への依存の範囲（user.service の操作と、user.domain のエンティティでない値の型だけ）と、auth・user が audit に
+ * 依存しないことは、機能の間の依存の表（{@code FeatureDependencyArchitectureTest}）が受け持つ。
  */
 class AuthBoundaryArchitectureTest {
 
     private static final JavaClasses CLASSES = ArchClasses.production();
-
-    private static final DescribedPredicate<JavaClass> USER_ENTITY = DescribedPredicate.describe(
-            "entities of user.domain",
-            javaClass -> javaClass.getPackageName().startsWith("cherry.mastersmith.user.domain")
-                    && javaClass.isAnnotatedWith("jakarta.persistence.Entity"));
-
-    @Test
-    @DisplayName("auth does not depend on user.domain entities or user.repository")
-    void authUsesOnlyUserServiceOperations() {
-        noClasses()
-                .that()
-                .resideInAPackage("cherry.mastersmith.auth..")
-                .should()
-                .dependOnClassesThat(USER_ENTITY)
-                .orShould()
-                .dependOnClassesThat()
-                .resideInAPackage("cherry.mastersmith.user.repository..")
-                .check(CLASSES);
-    }
-
-    @Test
-    @DisplayName("auth and user do not depend on audit")
-    void noDependencyOnAudit() {
-        noClasses()
-                .that()
-                .resideInAnyPackage("cherry.mastersmith.auth..", "cherry.mastersmith.user..")
-                .should()
-                .dependOnClassesThat()
-                .resideInAPackage("cherry.mastersmith.audit..")
-                .allowEmptyShould(true)
-                .check(CLASSES);
-    }
 
     @Test
     @DisplayName("only classes inside user read the password hash of User")

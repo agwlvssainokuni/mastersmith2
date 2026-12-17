@@ -30,15 +30,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * U3（利用者の管理、Intent 260930-user-admin）の境界の構造の検査（BR7.6、NFR11.1、team.md の Code Style）。既存の機能ごとの境界テストと
- * 同じ置き方で、U3 のパッケージの下に置く。既存の全体の決まり（ArchitectureTest）とほかの機能の境界テストは変えない。
+ * 利用者の管理（{@code useradmin}）の中の構造の検査（エンティティを持たないこと、トランザクションの境界、状態を書き換える口の呼び出し元）。
  *
- * <p>B4（Intent 260930-user-admin の U3 後半）で、状態の書き換えの口を呼ぶのは {@code useradmin.service} だけであること（BR7.3・
- * NFR11.2）と、{@code audit} から {@code useradmin} への依存は {@code useradmin.domain} だけであることを足した。
- *
- * <p>2巡目 段3（テストの見直し）で、依頼者の承認を得て、{@code user} から {@code auth} への依存の禁止（{@code userDoesNotDependOnAuth}。
- * useradmin のための口を足した後の確かめ）を消した。同じ元（{@code user..}）から同じ先（{@code auth..}）への依存は、
- * {@code UserBoundaryArchitectureTest#dependsOnlyOnCommon} の禁じる先の一覧が禁じる。
+ * <p>useradmin が user と auth を service と domain だけで使い、access は web が {@code AccessProblemTypes} だけを使うことと、
+ * useradmin に依存してよいのは audit（useradmin.domain だけ）だけであることは、機能の間の依存の表
+ * （{@code FeatureDependencyArchitectureTest}）が受け持つ。
  */
 class UserAdminBoundaryArchitectureTest {
 
@@ -62,43 +58,6 @@ class UserAdminBoundaryArchitectureTest {
         return names != null && names.contains(call.getName());
     }
 
-    private static boolean dependsOnPackage(String fromPrefix, String targetPackage) {
-        return CLASSES.stream()
-                .filter(javaClass -> javaClass.getPackageName().startsWith(fromPrefix))
-                .flatMap(javaClass -> javaClass.getDirectDependenciesFromSelf().stream())
-                .anyMatch(dependency ->
-                        dependency.getTargetClass().getPackageName().equals(targetPackage));
-    }
-
-    @Test
-    @DisplayName("useradmin uses user and auth only through their service and domain, and no unrelated feature")
-    void allowedFeatures() {
-        noClasses()
-                .that()
-                .resideInAPackage(USERADMIN)
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage(
-                        "cherry.mastersmith.user.repository..",
-                        "cherry.mastersmith.user.web..",
-                        "cherry.mastersmith.auth.repository..",
-                        "cherry.mastersmith.auth.web..",
-                        "cherry.mastersmith.invitation..",
-                        "cherry.mastersmith.dsl..",
-                        "cherry.mastersmith.dslmanage..",
-                        "cherry.mastersmith.targetdb..",
-                        "cherry.mastersmith.mail..",
-                        "cherry.mastersmith.appearance..",
-                        "cherry.mastersmith.audit..")
-                .check(CLASSES);
-        assertThat(dependsOnPackage("cherry.mastersmith.useradmin", "cherry.mastersmith.user.service"))
-                .as("規則が依存を見分けている（user.service は実際に使っている）")
-                .isTrue();
-        assertThat(dependsOnPackage("cherry.mastersmith.useradmin", "cherry.mastersmith.auth.service"))
-                .as("規則が依存を見分けている（auth.service は実際に使っている）")
-                .isTrue();
-    }
-
     @Test
     @DisplayName("useradmin depends on no JPA entity (it holds only projected values)")
     void noEntities() {
@@ -107,41 +66,6 @@ class UserAdminBoundaryArchitectureTest {
                 .resideInAPackage(USERADMIN)
                 .should()
                 .dependOnClassesThat(ENTITY)
-                .check(CLASSES);
-    }
-
-    @Test
-    @DisplayName("only useradmin.web may use access, and then only access.domain.AccessProblemTypes")
-    void accessOnlyForTheProblemType() {
-        noClasses()
-                .that()
-                .resideInAPackage(USERADMIN)
-                .and()
-                .resideOutsideOfPackage("cherry.mastersmith.useradmin.web..")
-                .should()
-                .dependOnClassesThat()
-                .resideInAPackage("cherry.mastersmith.access..")
-                .check(CLASSES);
-        noClasses()
-                .that()
-                .resideInAPackage("cherry.mastersmith.useradmin.web..")
-                .should()
-                .dependOnClassesThat(DescribedPredicate.describe(
-                        "classes of access other than access.domain.AccessProblemTypes",
-                        target -> target.getPackageName().startsWith("cherry.mastersmith.access")
-                                && !target.getName().equals("cherry.mastersmith.access.domain.AccessProblemTypes")))
-                .check(CLASSES);
-    }
-
-    @Test
-    @DisplayName("outside useradmin only audit may depend on it")
-    void onlyAuditDependsOnUserAdmin() {
-        noClasses()
-                .that()
-                .resideOutsideOfPackages(USERADMIN, "cherry.mastersmith.audit..")
-                .should()
-                .dependOnClassesThat()
-                .resideInAPackage(USERADMIN)
                 .check(CLASSES);
     }
 
@@ -205,23 +129,5 @@ class UserAdminBoundaryArchitectureTest {
                         "revokeAllRefreshTokens",
                         "completeFailureReset",
                         "prepareFailureReset");
-    }
-
-    @Test
-    @DisplayName("audit depends on useradmin only through useradmin.domain")
-    void auditUsesOnlyUserAdminDomain() {
-        noClasses()
-                .that()
-                .resideInAPackage("cherry.mastersmith.audit..")
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage("cherry.mastersmith.useradmin.service..", "cherry.mastersmith.useradmin.web..")
-                .check(CLASSES);
-        assertThat(dependsOnPackage("cherry.mastersmith.audit", "cherry.mastersmith.useradmin.domain"))
-                .as("規則が依存を見分けている（audit は useradmin.domain の出来事を受ける）")
-                .isTrue();
-        assertThat(dependsOnPackage("cherry.mastersmith.useradmin.web", "cherry.mastersmith.access.domain"))
-                .as("useradmin.web は access.domain の AccessProblemTypes を実際に使っている")
-                .isTrue();
     }
 }

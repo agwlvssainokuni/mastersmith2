@@ -17,7 +17,7 @@
 
 ## 表の目次
 
-1. 構造の決まり（businessdata の境界） — 11 列
+1. 構造の決まり（businessdata の境界） — 7 列
 2. TableAccessResolver（権限の写しと名前の照合） — 19 列
 3. BusinessDataProblemTypeCatalog（業務データの問題の種類） — 6 列
 4. BusinessDataReadService（業務データの読み取りの判定の順と流れ） — 22 列
@@ -35,6 +35,8 @@
 3巡目 伏せ字（本体の型ごとの toString の上書きを外した）で、文字列の形を確かめていた表明を消した。`ReferenceLookupTest#resultTextHidesValues` をメソッドごと消して定義の参照の表から1列を外し、`#resultsHideValues` は `#labelReadIsFound` に名前を変えた。ほかは表明だけを消した（各表の変換メモ）。このときは 10 枚・189 列（前は 190 列。目次の列の数は、表の見出しの行で数え直した）。
 
 3巡目 層の重なり（結合テストが同じ入力と結果を確かめる単体テストを消した）で、14 件・20 列を消した: `TableAccessResolverTest` の3件（`#writeNotConfigured`・`#noDsl`・`#noneTable`）、`BusinessDataWriteServiceTest` の3件（`#structuralRuleBeforePermission`・`#validationFailed`・`#notNull`）、`BusinessDataWriteReferenceTest` の4件（`#listsEveryRejection`・`#tooManyWithValue`・`#updateChecksOnlyChanged`・`#deleteNeverReads`）、`ReferenceLookupTest` の4件（`#viewReadsNothing`・`#readServiceMapsFailures`・`#labelReadIsFound`・`#writeTargetsInOrder`）。調べの報告で消す区分だった 61 件のうち、同じ入力と結果を表明する IT が無い 47 件（報告でクラスごと消す区分だった `TableAccessResolverTest` の7件、`BusinessDataReadServiceTest` の6件のすべて、`BusinessDataWriteServiceTest` の11件、`BusinessDataWriteReferenceTest` の10件、`ReferenceLookupTest` の13件）は残した。対応は各表の変換メモの「消した（3巡目 層の重なり）」「残した（3巡目 層の重なり）」に書いた。今は 10 枚の表・169 列（前は 189 列）。
+
+機能の境界の表にまとめたとき（機能の間の依存の向きの規則を `FeatureDependencyArchitectureTest` の1つの表へ移した）、構造の決まり（businessdata の境界）の表から4列（C02・C10〜C12）を外した。今は 10 枚の表・165 列（前は 169 列）。
 
 段3の扱い:
 - 消した: `BusinessDataProblemTypeCatalogTest#referencesAddNoCode`（`#codesAndStatuses` に含まれる。意図はコメントに移した）。
@@ -54,48 +56,38 @@ DSL なし・無いテーブル・NONE のテーブル、読み取りの口の�
 ## 構造の決まり（businessdata の境界）
 
 ### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[検査するクラスの範囲]** | | | | | | | | | | | |
-| IN | IN-1.1 | └ `businessdata` の全クラス（テストを除く本体） | ◯ | | ◯ | | | | | | | | |
-| IN | IN-1.2 | └ `businessdata.repository` | | ◯ | | | | | | | | | |
-| IN | IN-1.3 | └ アプリ全体（`cherry.mastersmith`） | | | | ◯ | ◯ | | | | | | |
-| IN | IN-1.4 | └ 規則の自己検査用の部品（`StatementCallFixture`。`prepareCall`・`Statement.execute` を呼ぶ） | | | | | | ◯ | | | | | |
-| IN | IN-1.5 | └ `businessdata` の web・domain・repository と `BusinessDataReadService`・`TableAccessResolver`（読み取りの側） | | | | | | | ◯ | | | | |
-| IN | IN-1.6 | └ `businessdata` の web・domain・repository と `BusinessDataWriteService`（書き込みの側） | | | | | | | | ◯ | | | |
-| IN | IN-1.7 | └ `audit` のクラス | | | | | | | | | ◯ | | ◯ |
-| IN | IN-1.8 | └ `businessdata`・`audit` の外のクラス | | | | | | | | | | ◯ | |
-| OU | OU-1 | **[依存の向き]** | | | | | | | | | | | |
-| OU | OU-1.1 | └ 依存先は自分・targetdb の service と domain・role の service と domain・dsl の domain と service・common・許したライブラリだけ | ◯ | | | | | | | | | | |
-| OU | OU-1.2 | └ `targetdb.service` に依存しない | | ◯ | | | | | | | | | |
-| OU | OU-1.3 | └ `businessdata.domain` への依存が実際にある（規則の空振りでない） | | | | | | | | | ◯ | | |
-| OU | OU-1.4 | └ `businessdata` に依存しない | | | | | | | | | | ◯ | |
-| OU | OU-1.5 | └ `businessdata` の service・repository・web・直下に依存しない（domain だけ使う） | | | | | | | | | | | ◯ |
-| OU | OU-2 | **[JDBC の文を作る・実行する所]** | | | | | | | | | | | |
-| OU | OU-2.1 | └ 文を作る呼び出し元は `RowSqlExecutor` の search・detail・precheckUnique・insert・update・delete・inspectViolation の7つちょうど | | | ◯ | | | | | | | | |
-| OU | OU-2.3 | └ 許す一覧の外のクラスは文を作らない・実行しない | | | | ◯ | | | | | | | |
-| OU | OU-2.4 | └ 許す一覧のクラス名が実在する | | | | | ◯ | | | | | | |
-| OU | OU-2.5 | └ 規則が `AssertionError` で失敗し、メッセージに部品の名前・`prepareCall`・`execute` を含む | | | | | | ◯ | | | | | |
-| OU | OU-3 | **[トランザクションと JdbcTemplate]** | | | | | | | | | | | |
-| OU | OU-3.1 | └ `@Transactional`・`TransactionTemplate`・`JdbcTemplate` に依存しない | | | | | | | ◯ | ◯ | | | |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C05 | C06 | C07 | C08 | C09 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[検査するクラスの範囲]** |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ `businessdata` の全クラス（テストを除く本体） | ◯ | ◯ |   |   |   |   |   |
+| IN | IN-1.3 | └ アプリ全体（`cherry.mastersmith`） |   |   | ◯ | ◯ |   |   |   |
+| IN | IN-1.4 | └ 規則の自己検査用の部品（`StatementCallFixture`。`prepareCall`・`Statement.execute` を呼ぶ） |   |   |   |   | ◯ |   |   |
+| IN | IN-1.5 | └ `businessdata` の web・domain・repository と `BusinessDataReadService`・`TableAccessResolver`（読み取りの側） |   |   |   |   |   | ◯ |   |
+| IN | IN-1.6 | └ `businessdata` の web・domain・repository と `BusinessDataWriteService`（書き込みの側） |   |   |   |   |   |   | ◯ |
+| OU | OU-1 | **[依存の向き]** |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ アプリの外では、許したライブラリ（java・javax・jakarta・Spring・SLF4J・Jackson の注釈）だけに依存する | ◯ |   |   |   |   |   |   |
+| OU | OU-2 | **[JDBC の文を作る・実行する所]** |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 文を作る呼び出し元は `RowSqlExecutor` の search・detail・precheckUnique・insert・update・delete・inspectViolation の7つちょうど |   | ◯ |   |   |   |   |   |
+| OU | OU-2.3 | └ 許す一覧の外のクラスは文を作らない・実行しない |   |   | ◯ |   |   |   |   |
+| OU | OU-2.4 | └ 許す一覧のクラス名が実在する |   |   |   | ◯ |   |   |   |
+| OU | OU-2.5 | └ 規則が `AssertionError` で失敗し、メッセージに部品の名前・`prepareCall`・`execute` を含む |   |   |   |   | ◯ |   |   |
+| OU | OU-3 | **[トランザクションと JdbcTemplate]** |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ `@Transactional`・`TransactionTemplate`・`JdbcTemplate` に依存しない |   |   |   |   |   | ◯ | ◯ |
 
 ### 2. 列とテストの対応表
-- C01: `BusinessDataBoundaryArchitectureTest#allowedDependencies` [Arch] — 許す依存先だけに依存する
-- C02: `BusinessDataBoundaryArchitectureTest#repositoryDoesNotUseTheLendingPort` [Arch] — repository は targetdb の貸し出しの口を使わない
+- C01: `BusinessDataBoundaryArchitectureTest#dependsOnlyOnAllowedLibraries` [Arch] — もとの `#allowedDependencies` のアプリの外の部品の一覧（アプリの中は `cherry.mastersmith..` でまとめて許す）
 - C03: `BusinessDataBoundaryArchitectureTest#onlyRowSqlExecutorCreatesStatements`（前半の呼び出し元の一覧。2巡目 段3で後半の規則を消し、この確かめだけになった） [Arch] — 規則が呼び出しを見分けていることの確かめ
 - C05: `BusinessDataBoundaryArchitectureTest#statementsOnlyInTheAllowedOwners`（規則） [Arch]
 - C06: `BusinessDataBoundaryArchitectureTest#statementsOnlyInTheAllowedOwners`（一覧の実在） [Arch]
 - C07: `BusinessDataBoundaryArchitectureTest#ruleFindsCallsOutsideTheAllowedOwners` [Arch] — 規則の自己検査
 - C08: `BusinessDataBoundaryArchitectureTest#noTransactionsOnTheReadSide` [Arch]
 - C09: `BusinessDataBoundaryArchitectureTest#noTransactionsOnTheWriteSide` [Arch]
-- C10: `BusinessDataBoundaryArchitectureTest#nobodyDependsOnBusinessDataButAuditOnTheDomain`（前半の依存の実在） [Arch]
-- C11: 同上（中ほどの `businessdata`・`audit` の外の規則） [Arch]
-- C12: 同上（後半の audit の規則） [Arch]
 
 ### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した（2巡目 段3、依頼者の承認による）: C04（`#onlyRowSqlExecutorCreatesStatements` の後半の `noClasses` の規則。businessdata の中で `RowSqlExecutor` の外のクラスは文を作らない・実行しない）。C05 は許す一覧の外のすべてのクラス（アプリ全体）を元にして同じ呼び出しの条件を禁じ、許す一覧のうち `businessdata` の中にあるのは `RowSqlExecutor` だけ（入れ子のクラスも名前が違うため一覧の外）のため、C04 が違反とする呼び出しはすべて C05 も違反とする。C04 だけに印のあった OU-2.2 の行は、C05 の OU-2.3 に含まれるため外した。C03（businessdata の中で文を作る呼び出し元が `RowSqlExecutor` の7つちょうど）は前半の確かめとして変えていない（前半の文も変えていない）。
 - 残した（まとめない）: C08 と C09。web・domain・repository の3つのパッケージについては同じ規則を2回確かめている（違いは service のクラスだけ）。1つの規則の対象に3つの service のクラスを並べてまとめる候補。段4の理由: 段4では構造の検査（ArchUnit）に手を付けない。
 - C03 の一覧は本体の変更（文を作るメソッドの追加）で書き換えが要る。意図した見える変更の仕組み。
+- まとめた（機能の境界の表）: C01（もとの `#allowedDependencies`）のうちアプリの中の依存してよい先（自分・targetdb・role・dsl の service と domain・common）と、C02（`#repositoryDoesNotUseTheLendingPort`）、C10〜C12（`#nobodyDependsOnBusinessDataButAuditOnTheDomain`。businessdata に依存してよいのは audit だけで、audit は businessdata.domain だけを使う）を、`FeatureDependencyArchitectureTest` の1つの表（businessdata の行と audit の行）へ移した（依頼者の承認による。`docs/pcl/backend/architecture.md` の依存してよい先の表の C29・C30 と、被依存の表の C13）。C01 は、アプリの外の部品の一覧だけを見る `#dependsOnlyOnAllowedLibraries` として残した（アプリの外の部品の一覧は変えていない）。C02・C10〜C12 の列を外した。
 
 ---
 

@@ -16,7 +16,6 @@
 package cherry.mastersmith.internaldb;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.common.testsupport.ArchClasses;
@@ -32,13 +31,11 @@ import org.junit.jupiter.api.TestInstance;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 
 /**
- * 内部DB の起動の入口の部品（{@code internaldb.platform}）の境界の構造の検査。依存してよい先を JDK・Spring・Flyway・
- * Hikari・SLF4J・{@code internaldb} の中だけに固定し、業務の機能と {@code targetdb} へ依存せず、依存もされない（Spring が自動で
- * 組み立てる分を除く）。既存の {@code ArchitectureTest} と他の機能の境界テストは変えない。
+ * 内部DB の起動の入口の部品（{@code internaldb.platform}）と、内部DB を PostgreSQL にした結合テストの注釈の構造の検査。
  *
- * <p>2巡目 段3（テストの見直し）で、依頼者の承認を得て、{@code internaldb.platform} から業務の機能・{@code targetdb}・{@code common}・
- * {@code config} への依存の禁止（{@code platformDoesNotDependOnFeatures}）を消した。禁じていた先はどれも
- * {@link #platformDependsOnlyOnAllowedLibraries()} の許す先の一覧の外で、元のクラスの集まりも同じため、同じ依存はその規則が禁じる。
+ * <p>{@code internaldb.platform} がアプリの外で依存してよいのは JDK・Spring・Flyway・Hikari・SLF4J だけ。アプリの中で
+ * {@code internaldb} の外に依存せず、依存もされない（Spring が自動で組み立てる）ことは、機能の間の依存の表
+ * （{@code FeatureDependencyArchitectureTest}）が受け持つ。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class InternalDbBoundaryArchitectureTest {
@@ -49,7 +46,8 @@ class InternalDbBoundaryArchitectureTest {
     private final JavaClasses classes = ArchClasses.production();
 
     @Test
-    @DisplayName("internaldb.platform depends only on the JDK, Spring, Flyway, Hikari, SLF4J and itself")
+    @DisplayName(
+            "outside the application, internaldb.platform depends only on the JDK, Spring, Flyway, Hikari and SLF4J")
     void platformDependsOnlyOnAllowedLibraries() {
         classes()
                 .that()
@@ -63,7 +61,7 @@ class InternalDbBoundaryArchitectureTest {
                         "org.flywaydb..",
                         "com.zaxxer.hikari..",
                         "org.slf4j..",
-                        "cherry.mastersmith.internaldb..")
+                        "cherry.mastersmith..")
                 .check(classes);
     }
 
@@ -109,18 +107,5 @@ class InternalDbBoundaryArchitectureTest {
         }
 
         assertThat(direct).isEmpty();
-    }
-
-    @Test
-    @DisplayName("no class outside internaldb depends on internaldb (Spring assembles it automatically)")
-    void nothingDependsOnInternalDb() {
-        noClasses()
-                .that()
-                .resideOutsideOfPackage("cherry.mastersmith.internaldb..")
-                .should()
-                .dependOnClassesThat()
-                .resideInAPackage("cherry.mastersmith.internaldb..")
-                .allowEmptyShould(true)
-                .check(classes);
     }
 }

@@ -6,7 +6,6 @@
 
 | ファイル | 層 |
 |---|---|
-| `backend/src/test/java/cherry/mastersmith/user/UserBoundaryArchitectureTest.java` | [Arch] |
 | `backend/src/test/java/cherry/mastersmith/user/domain/DisplayNameTest.java` | [Unit]・[Prop] |
 | `backend/src/test/java/cherry/mastersmith/user/domain/EmailAddressTest.java` | [Unit]・[Prop] |
 | `backend/src/test/java/cherry/mastersmith/user/domain/FieldErrorsTest.java` | [Unit] |
@@ -71,38 +70,39 @@
 14. SearchText（一覧の検索の文字）（14 列）
 15. TimeZoneName（表示のタイムゾーンの名前の門）（28 列）
 16. UserProblemTypes・UserProblemTypeCatalog（利用者の問題の種類）（4 列）
-17. 構造の決まり（user の境界）（3 列）
-18. UserRepository（読み取り: findByEmail・findById・existsByRedactedEmail）（8 列）
-19. UserRepository.savePreferences（プリファレンスの保存の1文）（12 列）
-20. UserRepository.updatePasswordHashIfUnchanged（読んだハッシュが今の値のときだけ書く）（5 列）
-21. UserRepository.updateSuspended（停止の列の更新）（4 列）
-22. 利用者の表（users）のスキーマと移行（17 列）
-23. UserRepository（管理の一覧の問い合わせと検索）（17 列）
-24. UserRepository（管理の更新と1件の読み: updateProfile・updateAdminFlag・findAdminRow・findActiveAdminIds）（9 列）
-25. UserRowLockRepository（利用者の行の排他）（8 列）
-26. UserAccountService.verifyPassword（パスワードの照合）（8 列）
-27. UserAccountService.createUser（利用者の作成）（20 列）
-28. UserAccountService（読み取りの口: findById・findDisplayName・existsByEmail・findSummariesByIds）（11 列）
-29. UserAccountService（停止・再開: isSuspended・setSuspended）（9 列）
-30. UserAccountService（管理の一覧と氏名・言語の変更: findAdminPage・updateProfile）（10 列）
-31. UserAccountService（排他の口と管理の印: lockAdminRowsInIdOrder・lockUserRow・findAdminSummary・setAdmin）（11 列）
-32. UserAccountService.rescueInitialAdmin（初期管理者の救済）（15 列）
-33. InitialAdminInitializer（起動のときの初期管理者の作成と救済）（11 列）
-34. DummyPasswordHash（未登録のときに照合するダミーのハッシュ）（6 列）
-35. UserPreferencesService（プリファレンスの読み書き: getPreferences・savePreferences）（6 列）
-36. UserPreferencesService.changePassword（パスワードの変更）（8 列）
-37. 表示のタイムゾーンの列がほかの更新で消えないこと（3 列）
-38. POST /api/me/password（パスワードの変更の API）（23 列）
-39. GET /api/me/preferences（プリファレンスの読み取りの API）（9 列）
-40. PUT /api/me/preferences（4項目の保存の API）（15 列）
-41. PUT /api/me/preferences（表示のタイムゾーンの項目）（25 列）
-42. PreferencesRequest・PreferencesResponse（プリファレンスの要求・応答の変換）（8 列）
-43. 自分の設定の API（/api/me/）の秘密の漏れ（1 列）
-44. GET・PUT /api/me/preferences の文の数と接続の数（2 列）
+17. UserRepository（読み取り: findByEmail・findById・existsByRedactedEmail）（8 列）
+18. UserRepository.savePreferences（プリファレンスの保存の1文）（12 列）
+19. UserRepository.updatePasswordHashIfUnchanged（読んだハッシュが今の値のときだけ書く）（5 列）
+20. UserRepository.updateSuspended（停止の列の更新）（4 列）
+21. 利用者の表（users）のスキーマと移行（17 列）
+22. UserRepository（管理の一覧の問い合わせと検索）（17 列）
+23. UserRepository（管理の更新と1件の読み: updateProfile・updateAdminFlag・findAdminRow・findActiveAdminIds）（9 列）
+24. UserRowLockRepository（利用者の行の排他）（8 列）
+25. UserAccountService.verifyPassword（パスワードの照合）（8 列）
+26. UserAccountService.createUser（利用者の作成）（20 列）
+27. UserAccountService（読み取りの口: findById・findDisplayName・existsByEmail・findSummariesByIds）（11 列）
+28. UserAccountService（停止・再開: isSuspended・setSuspended）（9 列）
+29. UserAccountService（管理の一覧と氏名・言語の変更: findAdminPage・updateProfile）（10 列）
+30. UserAccountService（排他の口と管理の印: lockAdminRowsInIdOrder・lockUserRow・findAdminSummary・setAdmin）（11 列）
+31. UserAccountService.rescueInitialAdmin（初期管理者の救済）（15 列）
+32. InitialAdminInitializer（起動のときの初期管理者の作成と救済）（11 列）
+33. DummyPasswordHash（未登録のときに照合するダミーのハッシュ）（6 列）
+34. UserPreferencesService（プリファレンスの読み書き: getPreferences・savePreferences）（6 列）
+35. UserPreferencesService.changePassword（パスワードの変更）（8 列）
+36. 表示のタイムゾーンの列がほかの更新で消えないこと（3 列）
+37. POST /api/me/password（パスワードの変更の API）（23 列）
+38. GET /api/me/preferences（プリファレンスの読み取りの API）（9 列）
+39. PUT /api/me/preferences（4項目の保存の API）（15 列）
+40. PUT /api/me/preferences（表示のタイムゾーンの項目）（25 列）
+41. PreferencesRequest・PreferencesResponse（プリファレンスの要求・応答の変換）（8 列）
+42. 自分の設定の API（/api/me/）の秘密の漏れ（1 列）
+43. GET・PUT /api/me/preferences の文の数と接続の数（2 列）
 
 ## 重複候補の要約
 
-表ごとの「3. 変換メモ」に、重複が疑われる列の組を約 50 組挙げました（同じ層で完全に同じ組、一方が他方に含まれる組、層だけが違う組を含みます。3巡目 伏せ字で、文字列化と `UserSecretLeakIT` に関わる数組が無くなった）。表は 44 枚、列は 484 列です（3巡目 層の重なりで 40 列を外した。前は 44 枚・524 列。3巡目 伏せ字で2枚と 23 列を外し、1 列を足した。その前は 46 枚・547 列）。目立つものを、判断の強さの順に並べます。段3（重複を消す）で、下の「消した」の表の 6 組と、漏れの確かめの INFO の回 3 つ（`UserUniqueViolationSecretLeakIT#infoLevel`・`InitialAdminSecretLeakIT` の INFO の回・`MePreferencesLockTimeoutLeakIT#infoLevel`。残す側は同じクラスの TRACE の回で、本体にログの水準で分かれる経路は無い）を消しました（合わせて 14 列を外しました）。段4（重複をまとめる）で、5つの SecretLeakIT を `UserSecretLeakIT` の組（`@Nested`）にまとめ（Spring のテストの文脈の起動が4回から1回になった。初期管理者の組は、もとどおり自分でアプリを2回起こす。TRACE の確かめは全部残した）、同じ文脈と同じ準備の `MePreferencesDisplayTimeZoneApiIT` を `MePreferencesApiIT` の組 `DisplayTimeZone` にまとめ、`PUT /api/me/preferences` の一括代入の防止の3つの確かめと、保存が監査に残らない2つの確かめを、それぞれ1つの表（`#extraFieldsAreIgnored`・`#savingIsNotAudited`）にした。`MePreferencesApiIT.Password#changes` と `#adminCanChange` も、利用者の種類だけが違う同じ形のため1つの表にした。流れるケースの数は変わらない。そのほかのまとめる候補は、片方を消して他方に任せる形・代表の1件に絞る形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・同じ準備で別の確認事項を見る組・性質ベースのテストとの重なり・Pg-IT のため、各表の変換メモに「残した（まとめない）」と理由を書きました。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（文言・一覧が定義をそのまま返す・登録簿に重ならずに集まる）をルートのパッケージの `ProblemTypeCatalogsTest` の user の行にまとめ、同じカタログを2回登録したときの重なりの拒否（`UserProblemTypeCatalogTest#duplicateIsRefused`）は common の `ProblemTypeRegistryTest` が同じ分岐を確かめるため消しました（1 列を外した）。
+表ごとの「3. 変換メモ」に、重複が疑われる列の組を約 50 組挙げました（同じ層で完全に同じ組、一方が他方に含まれる組、層だけが違う組を含みます。3巡目 伏せ字で、文字列化と `UserSecretLeakIT` に関わる数組が無くなった）。表は 43 枚、列は 481 列です（機能の境界の表にまとめたとき、表「構造の決まり（user の境界）」（3 列）を外した。前は 44 枚・484 列。3巡目 層の重なりで 40 列を外した。前は 44 枚・524 列。3巡目 伏せ字で2枚と 23 列を外し、1 列を足した。その前は 46 枚・547 列）。目立つものを、判断の強さの順に並べます。段3（重複を消す）で、下の「消した」の表の 6 組と、漏れの確かめの INFO の回 3 つ（`UserUniqueViolationSecretLeakIT#infoLevel`・`InitialAdminSecretLeakIT` の INFO の回・`MePreferencesLockTimeoutLeakIT#infoLevel`。残す側は同じクラスの TRACE の回で、本体にログの水準で分かれる経路は無い）を消しました（合わせて 14 列を外しました）。段4（重複をまとめる）で、5つの SecretLeakIT を `UserSecretLeakIT` の組（`@Nested`）にまとめ（Spring のテストの文脈の起動が4回から1回になった。初期管理者の組は、もとどおり自分でアプリを2回起こす。TRACE の確かめは全部残した）、同じ文脈と同じ準備の `MePreferencesDisplayTimeZoneApiIT` を `MePreferencesApiIT` の組 `DisplayTimeZone` にまとめ、`PUT /api/me/preferences` の一括代入の防止の3つの確かめと、保存が監査に残らない2つの確かめを、それぞれ1つの表（`#extraFieldsAreIgnored`・`#savingIsNotAudited`）にした。`MePreferencesApiIT.Password#changes` と `#adminCanChange` も、利用者の種類だけが違う同じ形のため1つの表にした。流れるケースの数は変わらない。そのほかのまとめる候補は、片方を消して他方に任せる形・代表の1件に絞る形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・同じ準備で別の確認事項を見る組・性質ベースのテストとの重なり・Pg-IT のため、各表の変換メモに「残した（まとめない）」と理由を書きました。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（文言・一覧が定義をそのまま返す・登録簿に重ならずに集まる）をルートのパッケージの `ProblemTypeCatalogsTest` の user の行にまとめ、同じカタログを2回登録したときの重なりの拒否（`UserProblemTypeCatalogTest#duplicateIsRefused`）は common の `ProblemTypeRegistryTest` が同じ分岐を確かめるため消しました（1 列を外した）。
+
+まとめた（機能の境界の表）: `UserBoundaryArchitectureTest` の3つの規則（user がアプリの中で依存してよいのは common だけ・user に依存してよいのは audit・auth・dslmanage・group・invitation・role・useradmin だけ・common は user に依存しない）を、`FeatureDependencyArchitectureTest` の1つの表へ移し、中身が残らないクラスを消した（依頼者の承認による）。表「構造の決まり（user の境界）」（C01〜C03）を外した。移した確かめは `docs/pcl/backend/architecture.md` の依存してよい先の表の C08（user の行）・C36（common の行）と、被依存の表の C03 にある。
 
 2巡目 段1（テストの時間）で、「InitialAdminInitializer」の表の8列（C13・C15〜C19・C22・C23）を消した。救済の結果の確かめは C25（`UserSecretLeakIT.InitialAdmin`。3巡目 伏せ字で `InitialAdminRescueIT#rescuesAllThreeConditions` の C26 へ戻した）に、救済が要らない再起動の確かめは C12（`InitialAdminIT#createsOnce`）に、設定の検査で止まる WARN は C14（`InitialAdminIT#invalidPassword`）に寄せた（アプリの起動が 24 回から 9 回になった）。理由は表の変換メモ。
 
@@ -983,30 +983,6 @@
 - 消した: C01（`UserProblemTypesTest#codeAndStatus`）（残す側は C04）。本体の `UserProblemTypeCatalog#problemTypes` は `UserProblemTypes.all()` をそのまま返すため、C04 が同じ一覧の code と状態コードの組と順を確かめる（要確認は本体のコードで解いた）。
 - 消した: C06（`UserProblemTypeCatalogTest#duplicateIsRefused`）と、それだけが ◯ を持っていた行 IN-1.6（同じカタログを2回登録する）・OU-1.5（IllegalStateException で重なった code を示す）（残す側は `ProblemTypeRegistryTest#duplicateCodeFails`・`#duplicateSlugFails`（common.md の登録簿の表））。本体の `ProblemTypeRegistry` は、どの一覧の種類でも同じ `putIfAbsent` の分岐で code と slug の重なりを集めて IllegalStateException を投げ、重なった値を示す。同じカタログを2回渡すと code と slug の両方が重なり、残す側も code と slug の両方が重なる入力で同じ分岐を通り、例外の型と重なった値の名指しを確かめる（段4の依頼で「重複の登録を拒む」は common の側が受け持つと挙げられたもの）。（3巡目 層の重なりで、残す側の `ProblemTypeRegistryTest#duplicateCodeFails`・`#duplicateSlugFails` を消した。今は `ProblemTypeDuplicateStartupIT`（common.md の登録簿の表の C08・C09）が受け持つ）
 - まとめた: 段4で、機能ごとに同じ形だった C03（文言）・C05（登録簿に重ならずに集まる）と、C04 のうち一覧が定義をそのまま返す部分を、ルートのパッケージの `ProblemTypeCatalogsTest` の3つの表（`@ParameterizedTest`。access・auth・businessdata・group・role・user・useradmin の一覧を引数の組にした）の user の行にまとめた。C03 は PASSWORD_CURRENT_MISMATCH の1種類から USER_NOT_FOUND を含む2種類に広がり、値の差し込みの印の確かめが加わった（slug の値は、登録簿を code の小文字とハイフンで引く形で確かめる）。C04 は、カタログの code と状態コードを見ていた1つのテスト（もとの `UserProblemTypeCatalogTest#catalog`）を、定義の側の `UserProblemTypesTest#codesAndStatuses` と、一覧が定義をそのまま返すことの表の行に分けた（そのため user の流れるケースは1つ増え、C06 を消した1つと合わせて前と同じ数）。C05 は共通・認証のカタログだけでなく、アプリの起動時と同じすべての一覧を集めた登録簿で確かめる形になった。USER_NOT_FOUND の文言（C02）は user に固有の確かめとして残した。
-
-### 構造の決まり（user の境界）
-
-#### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| IN | IN-1 | **[規則]** |  |  |  |
-| IN | IN-1.1 | └ user がアプリの中で依存してよいのは common だけ | ◯ |  |  |
-| IN | IN-1.2 | └ user に依存してよいのは audit・auth・dslmanage・group・invitation・role・useradmin だけ |  | ◯ |  |
-| IN | IN-1.3 | └ common は user に依存しない |  |  | ◯ |
-| IN | IN-2 | **[規則が働く確かめ]** |  |  |  |
-| IN | IN-2.1 | └ user から common への依存が実際にある | ◯ |  |  |
-| IN | IN-2.2 | └ invitation から user への依存が実際にある |  | ◯ |  |
-| OU | OU-1 | **[結果]** |  |  |  |
-| OU | OU-1.1 | └ 違反が無い（ArchUnit の check が通る） | ◯ | ◯ | ◯ |
-| OU | OU-1.2 | └ 規則が依存を見分けている（実際の依存が見つかる） | ◯ | ◯ |  |
-
-#### 2. 列とテストの対応表
-- C01: `UserBoundaryArchitectureTest#dependsOnlyOnCommon` [Arch]
-- C02: `UserBoundaryArchitectureTest#onlyKnownFeaturesDependOnUser` [Arch]
-- C03: `UserBoundaryArchitectureTest#commonDoesNotDependOnUser` [Arch]
-
-#### 3. 変換メモ・抜け漏れ/要確認事項
-- 重複候補: 無し。C03（common は user に依存しない）は、全体の `ArchitectureTest`（web と repository の依存・トランザクションの注釈・エンティティを返さない・コンストラクターの注入・Lombok）に同じ規則が無いことを確かめたため、残した。
 
 ### UserRepository（読み取り: findByEmail・findById・existsByRedactedEmail）
 

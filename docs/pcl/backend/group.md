@@ -77,6 +77,7 @@
 - 2巡目 段3（テストの見直し）で、同じ入力を応答・監査・接続の数・ログに分けて別のクラスで起こしていた `GroupConnectionUsageIT`・`GroupBusyLogIT` を、入力ごとに1つのテストで確かめる形にした（role の `RoleConnectionUsageIT`・`RoleBusyLogTraceIT` と同じ見直し）。違反の経路と名前の鍵の上限切れは `GroupNameConflictIT.Audit` の同じ入力のテストへ、行を持たれた削除とメンバーの主キーの上限切れは `GroupConcurrencyIT` へ、成功・読み取り・同じ名前の拒否の接続の数は `GroupAdminApiIT` へ移した（Spring のテストの文脈の起動が2回減った）。表から外した列は 4 列で、今は 26 枚の表・299 列。表明は移した先のテストにすべて残した（各表の変換メモの「まとめた（2巡目 段3）」）。あわせて、GroupName の単体テストと性質ベースのテストの確かめを、role と共通の抽象テスト（`role/testsupport/AbstractEntityNameTest`・`AbstractEntityNamePropertyTest`）に寄せた（GroupName の表の変換メモ）。
 - 3巡目 伏せ字（本体の型ごとの toString の上書きを外し、追跡の引数と戻り値を宣言の型で一律に伏せる形にした。機能ごとの `*SecretLeakIT` は `ApplicationSecretLeakIT` にまとめた）で、文字列の形（伏せ字）の表明を消した（GroupMember の表の C01 は名前を変え、GroupAdminService（一覧と詳細の読み取り）の表の C05 は OU-1.5 を外した）。`GroupSecretLeakIT` を消し、「ログと応答への個人の値の漏れ（TRACE）」の表（1 列）を外した。その主な流れは `ApplicationSecretLeakIT#groupMembers`（architecture.md の「アプリ全体の漏えいの防止」の表）が受け持つ（もとの組 `Members` にあって移していない確かめは、応答の本文に `consecutiveFailures` が無いことと、監査の行に2人目のメンバーの表示名が無いこと）。組 `UniqueViolation`（作成の表の C21）は `GroupNameConflictIT#createViolationLeaksNoViolationText`（作成の表の C24）へ移した。今は 25 枚の表・298 列。
 - 3巡目 層の重なり（結合テストが同じ入力と結果を確かめる単体テストを消す）で、`GroupAdminServiceTest` の4件（`#invalidNames`・`#createDuplicate`・`#busyHasNoEvent`・`#renameViolation`）を消し、GroupAdminService の作成・名前の変更の表から 8 列、削除の表から 1 列、メンバーの追加と外しの表から 2 列を外した。今は 25 枚の表・287 列（前は 25 枚の表・298 列）。調べの報告で消す区分だったほかの7件（`#createSucceeds`・`#rename`・`#deleteInUse`・`#addMemberOrder`・`#removeMember`・`#list`・`#detail`）は、IT が表明しない結果（待ち合わせの口と確かめの順・確かめの順・問う口を必ず呼ぶこと・外しの監査の出来事・読み取りだけのトランザクション・メンバーを足した順）を持つため残した。理由は各表の変換メモの「消した（3巡目 層の重なり）」「残した（3巡目 層の重なり）」に書いた。
+- 機能の境界の表にまとめたとき（機能の間の依存の向きの規則を `FeatureDependencyArchitectureTest` の1つの表へ移した）、構造の決まり（group の境界）の表から2列（C01・C02）を外した。今は 25 枚の表・285 列（前は 25 枚の表・287 列）。
 - 同じ層で IN・OU が重なり、整理の効果がはっきりしているもの:
   1. `GroupAdminIdorApiIT#missingUsers` と `GroupAdminApiIT#memberRules`（存在しない利用者の追加）（メンバーの追加の表の C10・C04）。C10 が C04 を含む（ID の種類が多く、状態も読み直す） → 段3で C04 を消した。
   2. `GroupAdminIdorApiIT#removingOthers` と `GroupAdminApiIT#memberRules`（存在しない利用者の外し）（メンバーの外しの表の C08・C02）。C08 が C02 を含む → 段3で C02 を消した。
@@ -1416,22 +1417,18 @@
 ### 構造の決まり（group の境界）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[規則]** | | | | | | |
-| IN | IN-1.1 | └ group は role・audit・useradmin に依存しない | ◯ | | | | | |
-| IN | IN-1.2 | └ group の外で group に依存してよいのは role と audit だけ | | ◯ | | | | |
-| IN | IN-1.3 | └ group.store を使うのは group.service だけ | | | ◯ | | | |
-| IN | IN-1.4 | └ group.service は EntityManager を使わない | | | | ◯ | | |
-| IN | IN-1.5 | └ group.repository は書き込みの方法・`@Modifying` を持たず、`CrudRepository`・`ListCrudRepository` を継がない | | | | | ◯ | |
-| IN | IN-1.6 | └ `@Transactional`（Spring・Jakarta）を付けず、`TransactionTemplate` を使うのは group.service だけ | | | | | | ◯ |
-| OU | OU-1 | **[結果]** | | | | | | |
-| OU | OU-1.1 | └ 規則に違反するクラス・メソッドが無い | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1.2 | └ 規則が空振りしない（比べの依存が実際にある: group → user、audit → group、role → group.service、service → store、store → EntityManager、user.repository の `@Modifying` と CrudRepository、service → TransactionTemplate） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C05 | C06 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[規則]** |   |   |   |   |
+| IN | IN-1.3 | └ group.store を使うのは group.service だけ | ◯ |   |   |   |
+| IN | IN-1.4 | └ group.service は EntityManager を使わない |   | ◯ |   |   |
+| IN | IN-1.5 | └ group.repository は書き込みの方法・`@Modifying` を持たず、`CrudRepository`・`ListCrudRepository` を継がない |   |   | ◯ |   |
+| IN | IN-1.6 | └ `@Transactional`（Spring・Jakarta）を付けず、`TransactionTemplate` を使うのは group.service だけ |   |   |   | ◯ |
+| OU | OU-1 | **[結果]** |   |   |   |   |
+| OU | OU-1.1 | └ 規則に違反するクラス・メソッドが無い | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1.2 | └ 規則が空振りしない（比べの依存が実際にある: service → store、store → EntityManager、user.repository の `@Modifying` と CrudRepository、service → TransactionTemplate） | ◯ | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `GroupBoundaryArchitectureTest#groupDoesNotDependOnItsUsers` [Arch]
-- C02: `GroupBoundaryArchitectureTest#onlyRoleAndAuditDependOnGroup` [Arch]
 - C03: `GroupBoundaryArchitectureTest#onlyServiceUsesStore` [Arch]
 - C04: `GroupBoundaryArchitectureTest#serviceDoesNotUseEntityManager` [Arch]
 - C05: `GroupBoundaryArchitectureTest#repositoryIsReadOnly` [Arch]
@@ -1440,6 +1437,7 @@
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: 無し（規則ごとに1列）。全体の層の決まり（`ArchitectureTest`）と重なる規則（トランザクションの境界など）があるかは、common の PCL と見比べる。[要確認]
 - role の `RoleBoundaryArchitectureTest`（role の web の PCL の「構造の決まり（role の境界）」）と同じ作りの規則が多い（末尾の「role との対応」を参照）。
+- まとめた（機能の境界の表）: C01（`GroupBoundaryArchitectureTest#groupDoesNotDependOnItsUsers`。group は role・audit・useradmin に依存しない）と C02（`#onlyRoleAndAuditDependOnGroup`。group の外で group に依存してよいのは role と audit だけ）を、`FeatureDependencyArchitectureTest` の1つの表（group の行。ほかの行のうち group を書くのは role と audit の行だけ）へ移し、列を外した（依頼者の承認による。`docs/pcl/backend/architecture.md` の依存してよい先の表の C23 と、被依存の表の C10）。OU-1.2 の比べの依存のうち group → user・audit → group・role → group.service は、表の「使う」先の実在の確かめに移った。
 
 ## role との対応
 

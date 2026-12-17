@@ -6,7 +6,6 @@
 
 | パス | 層 |
 |---|---|
-| `backend/src/test/java/cherry/mastersmith/access/AccessBoundaryArchitectureTest.java` | [Arch] |
 | `backend/src/test/java/cherry/mastersmith/access/domain/AccessDeniedReasonTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/access/domain/AccessProblemTypesTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/access/domain/AdminAccessDeniedEventTest.java` | [Unit] |
@@ -35,11 +34,10 @@
 8. AdminAuthenticationEntryPoint（管理の API の 401 と拒否の出来事）（11 列）
 9. 正規化されていないパスの拒否（AccessRequestRejectedHandler・400 REQUEST_REJECTED）（9 列）
 10. /api の既定のアクセス（ApiDefaultAccessIT）（5 列）
-11. 構造の決まり（access の境界）（2 列）
 
 ## 重複候補の要約
 
-この PCL 全体（11 枚の表・90 列。3巡目 層の重なりで、IT が同じ入力と結果を確かめている単体テストの 14 列（`AdminAuthenticationEntryPointTest` の5件・`AdminAccessDeniedHandlerTest` の3件・`AccessRequestRejectedHandlerTest` の4件・`AccessDeniedEventPublisherTest` の2件）を消した。前は 104 列。調べの報告で消す区分だったもののうち、IT が同じ結果を表明していないメソッド（`AdminAccessDeniedEventTest` の3件を含む）は残し、各表の変換メモに「残した（3巡目 層の重なり）」と理由を書いた。3巡目 伏せ字で、本体の型ごとの toString の上書きを外したため AdminAccessDeniedEvent の表から文字列の形の2列を消し、機能ごとの漏えいのテスト（`AccessSecretLeakIT`）を消して `ApplicationSecretLeakIT`（architecture.md の「アプリ全体の漏えいの防止」）に任せたため、その表（1 列）を外し、移した確かめの1列を AdminAccessDeniedHandler の表に足した。前は 12 枚・106 列。2巡目 段3で構造の決まりの1列を消した）で、変換メモに「重複候補」として挙げた組は 34 件です（3巡目 層の重なりの前の数。消した列を含む組は、各表の変換メモの「消した（3巡目 層の重なり）」を参照）。段3（重複を消す）で、下の 2.〜4. の組と `AdminPathsTest#adminOnlyPaths` の `/api/admin/nothing` の回を消しました（合わせて 8 列を外し、2 列の一部を消しました）。段4（重複をまとめる）で、`AccessDeniedEventsIT` の認証を通らないトークンの4つのテスト（形の壊れた値・別の鍵・alg none・内部DB にいない利用者）を、データ（トークンと理由）だけが違う同じ形のため1つの表（`#badTokenProducesAnEvent`、`@EnumSource` の4つの行）にした。流れるケースの数は変わらない。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（日英の文言・一覧が定義をそのまま返すこと・登録簿に重ならずに集まること）を、ルートのパッケージの `ProblemTypeCatalogsTest`（機能ごとの一覧を引数の組にした表）の access の行にまとめ、説明ページの IT（もとの `AccessProblemTypesIT`）を `ProblemTypePageIT#featureProblemTypesArePublished`（common）の表の行にまとめた（列は消していない）。ほかのまとめる候補は、同じ準備で別の確認事項を見る組・層が違う組・片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）のため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
+この PCL 全体（10 枚の表・88 列。機能の境界の表にまとめたとき、表「構造の決まり（access の境界）」（2 列）を外した。前は 11 枚・90 列。3巡目 層の重なりで、IT が同じ入力と結果を確かめている単体テストの 14 列（`AdminAuthenticationEntryPointTest` の5件・`AdminAccessDeniedHandlerTest` の3件・`AccessRequestRejectedHandlerTest` の4件・`AccessDeniedEventPublisherTest` の2件）を消した。前は 104 列。調べの報告で消す区分だったもののうち、IT が同じ結果を表明していないメソッド（`AdminAccessDeniedEventTest` の3件を含む）は残し、各表の変換メモに「残した（3巡目 層の重なり）」と理由を書いた。3巡目 伏せ字で、本体の型ごとの toString の上書きを外したため AdminAccessDeniedEvent の表から文字列の形の2列を消し、機能ごとの漏えいのテスト（`AccessSecretLeakIT`）を消して `ApplicationSecretLeakIT`（architecture.md の「アプリ全体の漏えいの防止」）に任せたため、その表（1 列）を外し、移した確かめの1列を AdminAccessDeniedHandler の表に足した。前は 12 枚・106 列。2巡目 段3で構造の決まりの1列を消した）で、変換メモに「重複候補」として挙げた組は 34 件です（3巡目 層の重なりの前の数。消した列を含む組は、各表の変換メモの「消した（3巡目 層の重なり）」を参照）。段3（重複を消す）で、下の 2.〜4. の組と `AdminPathsTest#adminOnlyPaths` の `/api/admin/nothing` の回を消しました（合わせて 8 列を外し、2 列の一部を消しました）。段4（重複をまとめる）で、`AccessDeniedEventsIT` の認証を通らないトークンの4つのテスト（形の壊れた値・別の鍵・alg none・内部DB にいない利用者）を、データ（トークンと理由）だけが違う同じ形のため1つの表（`#badTokenProducesAnEvent`、`@EnumSource` の4つの行）にした。流れるケースの数は変わらない。問題の種類の表は、段4の別の担当が、機能をまたいで同じ形の確かめ（日英の文言・一覧が定義をそのまま返すこと・登録簿に重ならずに集まること）を、ルートのパッケージの `ProblemTypeCatalogsTest`（機能ごとの一覧を引数の組にした表）の access の行にまとめ、説明ページの IT（もとの `AccessProblemTypesIT`）を `ProblemTypePageIT#featureProblemTypesArePublished`（common）の表の行にまとめた（列は消していない）。ほかのまとめる候補は、同じ準備で別の確認事項を見る組・層が違う組・片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）のため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
 
 1. 残した: 同じクラスの中の二重の規則（いちばんはっきりした重複）: `AccessBoundaryArchitectureTest#noUserDependency` は `#allowedDependencies` の禁止の一覧（`user..` を含む）と同じ規則。消してよい ArchUnit の規則は全体の `ArchitectureTest` の規則に完全に含まれるものに限るため（同じクラスの中の重なりは当たらない）、残した。2巡目 段3で、依頼者の承認を得て消した（構造の決まりの表の変換メモ）。
 2. 消した: `AccessDeniedReasonTest#otherFailuresMap`・`#noReasonForSuspension` と、`#expiredProducesNoReason`・`#suspendedProducesNoReason` の値を渡す段（残す側は `#everyTokenFailureReasonIsCovered`（全理由の引数化）と `#reasonsMatchTheAuditLog`）。例外を渡す段は残した。
@@ -47,6 +45,7 @@
 4. 消した: `AccessProblemTypeCatalogTest#offersBothProblemTypes`（残す側は `#sameAsHolder` と `AccessProblemTypesTest#codesAndStatuses`）と `AdminAuthorizationManagerTest#administratorIsGranted`（残す側は `#decisionUsesOnlyThePrincipal`）。
 5. 同じ準備で観点だけを分けたテストの群: `AccessRequestRejectedHandlerTest` の6つ、`AdminAccessDeniedHandlerTest` の3つ、`AccessDeniedEventPublisherTest` の3つ（まとめる候補）。 段4でも残した（まとめない）: 同じ準備で別の確認事項を見るテストの群で、1つのメソッドにすると流れるケースの数が減る。
 6. 3層で重なる確認: 「出来事の受け手の失敗で応答が変わらない」（`AccessDeniedEventPublisherTest`・ハンドラーと入口の単体テスト・`AccessDeniedEventsIT#aFailingListenerDoesNotChangeTheResponse`）。
+7. まとめた（機能の境界の表）: `AccessBoundaryArchitectureTest#allowedDependencies`（access が依存してよい先）と `#onlyAuditAndUserAdminDependOnAccess`（access に依存してよいのは audit と useradmin だけ）を、`FeatureDependencyArchitectureTest` の1つの表（送り元のパッケージごとに依存してよい先を並べる）へ移し、中身が残らないクラスを消した（依頼者の承認による）。表「構造の決まり（access の境界）」（C01・C02）を外した。移した確かめは `docs/pcl/backend/architecture.md` の依存してよい先の表の C01（access の行）と、被依存の表の C01（access を書くのは audit と useradmin の行だけ）にある。
 
 ## 表
 
@@ -498,27 +497,7 @@
 - 重複候補: C04 の画面の公開は `AdminPathBoundaryIT#upperCasePathIsNotAdminOnly`（画面の配信で 200）と重なる。
 
 
-### 構造の決まり（access の境界）
 
-#### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 |
-| :--- | :--- | :--- | :---: | :---: |
-| IN | IN-1 | **[規則]** |   |   |
-| IN | IN-1.1 | └ access から、許した4つ（auth.domain・auth.web・common・config）以外の機能への依存 | ◯ |   |
-| IN | IN-1.2 | └ audit・useradmin 以外から access への依存 |   | ◯ |
-| OU | OU-1 | **[結果]** |   |   |
-| OU | OU-1.1 | └ 無い（違反なし） | ◯ | ◯ |
-| OU | OU-1.2 | └ 規則が依存を見分けている（実際に使う依存が見つかる） | ◯ | ◯ |
-
-#### 2. 列とテストの対応表
-- C01: `AccessBoundaryArchitectureTest#allowedDependencies` [Arch]
-- C02: `AccessBoundaryArchitectureTest#onlyAuditAndUserAdminDependOnAccess` [Arch]
-
-#### 3. 変換メモ・抜け漏れ/要確認事項
-- 消した（2巡目 段3、依頼者の承認による）: C03（`AccessBoundaryArchitectureTest#noUserDependency`。access から user への依存なし）。C01 と規則を当てる元（`access..`）が同じで、C01 の禁止の一覧に `cherry.mastersmith.user..` が入っており、例外の扱いも同じ（どちらも `noClasses`、空を許す指定なし）ため、同じ依存は C01 が禁じる（`docs/pcl/backend/architecture.md` の依存してよい先の表）。
-- 重複候補: C02 の「access に依存してよいのは audit・useradmin だけ」は、ほかの機能の境界テスト（例: UserBoundaryArchitectureTest の禁止の一覧に access がある）と一部が重なる [要確認: ほかの機能の境界テストが access への依存を禁じている範囲]。
-
-| `backend/src/test/java/cherry/mastersmith/access/AccessBoundaryArchitectureTest.java` | [Arch] |
 | `backend/src/test/java/cherry/mastersmith/access/domain/AccessDeniedReasonTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/access/domain/AccessProblemTypesTest.java` | [Unit] |
 | `backend/src/test/java/cherry/mastersmith/access/domain/AdminAccessDeniedEventTest.java` | [Unit] |

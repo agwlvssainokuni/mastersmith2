@@ -26,39 +26,16 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * U1（メールの描画と送信）の境界の構造の検査（logical-components.md の 3節、NFR5.1、team.md の Code Style）。既存の
- * {@code DslBoundaryArchitectureTest} と同じ置き方で、U1 のパッケージの下に置く。既存の全体の決まり（ArchitectureTest）と機能ごとの
- * 境界テストは変えない。
+ * メールの描画と送信（{@code mail}）の中の構造の検査（下位のパッケージ、トランザクション、外部の部品の置き場）。
+ *
+ * <p>mail がほかの機能・config・どの機能の web と repository の層にも依存しないこと（common は使ってよい）と、mail の外から使って
+ * よいのは service と domain だけであることは、機能の間の依存の表（{@code FeatureDependencyArchitectureTest}）が受け持つ。
  */
 class MailBoundaryArchitectureTest {
 
     private static final String MAIL = "cherry.mastersmith.mail..";
 
     private static final JavaClasses CLASSES = ArchClasses.production();
-
-    @Test
-    @DisplayName("mail depends on no other feature and on no web or repository layer (common is allowed)")
-    void mailStaysIndependent() {
-        noClasses()
-                .that()
-                .resideInAPackage(MAIL)
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage(
-                        "cherry.mastersmith.user..",
-                        "cherry.mastersmith.auth..",
-                        "cherry.mastersmith.audit..",
-                        "cherry.mastersmith.access..",
-                        "cherry.mastersmith.dsl..",
-                        "cherry.mastersmith.dslmanage..",
-                        "cherry.mastersmith.targetdb..",
-                        "cherry.mastersmith.invitation..",
-                        "cherry.mastersmith.appearance..",
-                        "cherry.mastersmith.config..",
-                        "cherry.mastersmith..web..",
-                        "cherry.mastersmith..repository..")
-                .check(CLASSES);
-    }
 
     @Test
     @DisplayName("mail has only the service, domain, config, template and transport sub-packages")
@@ -75,22 +52,6 @@ class MailBoundaryArchitectureTest {
                         "cherry.mastersmith.mail.template",
                         "cherry.mastersmith.mail.transport")
                 .as("mail は API と内部DB を持たないため web 層・repository 層を持たない")
-                .check(CLASSES);
-    }
-
-    @Test
-    @DisplayName("from outside mail only the service and domain packages are used")
-    void onlyServiceAndDomainAreUsedFromOutside() {
-        noClasses()
-                .that()
-                .resideOutsideOfPackage(MAIL)
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage(
-                        "cherry.mastersmith.mail.config..",
-                        "cherry.mastersmith.mail.template..",
-                        "cherry.mastersmith.mail.transport..")
-                .allowEmptyShould(true)
                 .check(CLASSES);
     }
 

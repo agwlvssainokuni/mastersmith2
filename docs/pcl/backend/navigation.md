@@ -34,9 +34,9 @@
 7. メニューの API（`GET /api/me/navigation`）の応答の中身（25 列）
 8. メニューの API の認可（`GET /api/me/navigation` と削除した置き場の道）（8 列）
 9. メニューの API の失敗・DSL の差し替え・接続・記録（6 列）
-10. 構造の決まり（navigation の境界）（5 列）
+10. 構造の決まり（navigation の境界）（3 列）
 
-（合計 10 表・124 列。段3で 5 列、3巡目 伏せ字で1列、3巡目 層の重なりで 8 列（`NavigationServiceTest`）を消した。前は 138 列、3巡目 層の重なりの前は 132 列）
+（合計 10 表・122 列。機能の境界の表にまとめたとき、構造の決まりの表から2列を外した。前は 124 列。段3で 5 列、3巡目 伏せ字で1列、3巡目 層の重なりで 8 列（`NavigationServiceTest`）を消した。前は 138 列、3巡目 層の重なりの前は 132 列）
 
 ## 重複候補の要約
 
@@ -581,33 +581,24 @@
 ### 構造の決まり（navigation の境界）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[検査の対象]** |   |   |   |   |   |
-| IN | IN-1.1 | └ `navigation` のクラスの依存先 | ◯ |   |   |   |   |
-| IN | IN-1.2 | └ `navigation` の外のクラスの依存先 |   | ◯ |   |   |   |
-| IN | IN-1.3 | └ NavigationBarrier の本番の実装 |   |   | ◯ |   |   |
-| IN | IN-1.4 | └ `navigation.service`・`navigation.domain` の依存先と、NavigationService の公開の引数 |   |   |   | ◯ |   |
-| IN | IN-1.5 | └ `navigation` の層と DB の部品・注釈 |   |   |   |   | ◯ |
-| OU | OU-1 | **[決まり]** |   |   |   |   |   |
-| OU | OU-1.1 | └ アプリの中では `dsl.service`・`dsl.domain`・`role.service`・`role.domain`・`auth.domain`・`common` だけに依存し、`access`・`dsl.parse`・`dsl.validate`・`role` の repository・store・transfer・web に依存しない | ◯ |   |   |   |   |
-| OU | OU-1.2 | └ どの機能も `navigation` に依存しない |   | ◯ |   |   |   |
-| OU | OU-1.3 | └ 本番の実装は何もしない口だけ |   |   | ◯ |   |   |
-| OU | OU-1.4 | └ 主体と利用者の型は web だけが読み、service の公開の引数に現れない |   |   |   | ◯ |   |
-| OU | OU-1.5 | └ 層は domain・service・web だけで、`EntityManager`・`JdbcTemplate`・`@Repository`・`@Transactional` を使わず、コントローラーは `@ApiAccess` を持つ |   |   |   |   | ◯ |
-| OU | OU-2 | **[空振りしない確かめ]** |   |   |   |   |   |
-| OU | OU-2.1 | └ 実際に `role.service`・`dsl.service` に依存し、`access` に問題の種類の定義がある | ◯ |   |   |   |   |
-| OU | OU-2.2 | └ `navigation` に部品がある |   | ◯ |   |   |   |
-| OU | OU-2.3 | └ web が実際に主体の型を読んでいる |   |   |   | ◯ |   |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[検査の対象]** |   |   |   |
+| IN | IN-1.3 | └ NavigationBarrier の本番の実装 | ◯ |   |   |
+| IN | IN-1.4 | └ NavigationService の公開のメソッドの引数 |   | ◯ |   |
+| IN | IN-1.5 | └ `navigation` の層と DB の部品・注釈 |   |   | ◯ |
+| OU | OU-1 | **[決まり]** |   |   |   |
+| OU | OU-1.3 | └ 本番の実装は何もしない口だけ | ◯ |   |   |
+| OU | OU-1.4 | └ auth と user の型が NavigationService の公開の引数に現れない |   | ◯ |   |
+| OU | OU-1.5 | └ 層は domain・service・web だけで、`EntityManager`・`JdbcTemplate`・`@Repository`・`@Transactional` を使わず、コントローラーは `@ApiAccess` を持つ |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `NavigationBoundaryArchitectureTest#dependsOnlyOnAllowedPackages` [Arch]
-- C02: `NavigationBoundaryArchitectureTest#noFeatureDependsOnNavigation` [Arch]
 - C03: `NavigationBoundaryArchitectureTest#onlyNoOpBarrier` [Arch]
-- C04: `NavigationBoundaryArchitectureTest#subjectIsReadOnlyInWeb` [Arch]
+- C04: `NavigationBoundaryArchitectureTest#serviceTakesNoSubjectTypes` [Arch] — もとの `#subjectIsReadOnlyInWeb` の公開のメソッドの引数の確かめ（確かめの文は変えていない）
 - C05: `NavigationBoundaryArchitectureTest#noRepositoryLayer` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 の2つ目の規則（禁じる先の一覧）は、1つ目の規則（許す先の一覧）に包まれる（禁じる先はどれも許す先に入っていない）。同じ層のため、2つ目の規則は消す候補（禁じる先を明示する文書の役目を持たせるなら残す）。internaldb.md の表「構造の決まり（内部DB の起動の部品と PostgreSQL のテスト）」の C01・C02 と同じ形。
 - 残した: C01 の2つ目の規則。同じクラスの中の包含で、全体の `ArchitectureTest` には含まれないため、依頼者の承認（全体の `ArchitectureTest` に完全に含まれる規則だけを消す）の範囲の外。
 - 機能の境界テストは決まりで必要なため、消す候補にしない。
+- まとめた（機能の境界の表）: C01（`#dependsOnlyOnAllowedPackages`）・C02（`#noFeatureDependsOnNavigation`）と、C04（もとの `#subjectIsReadOnlyInWeb`）の依存の規則（navigation の service と domain は auth と user に依存しない）を、`FeatureDependencyArchitectureTest` の1つの表（navigation の行。auth.domain は navigation.web からだけ。ほかのどの行にも navigation を書かない）へ移した（依頼者の承認による。`docs/pcl/backend/architecture.md` の依存してよい先の表の C26・C27 と、被依存の表の C12）。空振りしない確かめ（OU-2.1〜2.3）は、表の「使う」先の実在の確かめと、行にクラスがあることの確かめに移った。C04 は公開のメソッドの引数の確かめだけの `#serviceTakesNoSubjectTypes` として残した。C01・C02 の列を外した。上の C01 の2つ目の規則の扱いは、表の navigation の行の1つの規則になった。

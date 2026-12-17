@@ -55,7 +55,7 @@
 
 ## 重複候補の要約
 
-- 表は 18 枚、列は 206 列（段3と段4で1列ずつ、2巡目 段3で1枚と 20 列、3巡目 伏せ字で 4 列を消した。3巡目 層の重なりでは、調べの報告で消す区分だった `DslResultTypesTest#formatLimits` を、決めた値を IT が確かめない定数があるため残し、列を外していない。DslMessageKeys・DslFormat の表の変換メモ）。`重複候補` の記述は 32 件（「なし」とした 5 件を含む）。dsl のテストはほとんどが Unit で、重複の多くは「部品のテスト」と「部品をつないだ口のテスト」（`DefaultDslReaderTest`・`SafeYamlReaderTest`）が同じ入力を確かめ直す形。
+- 表は 18 枚、列は 205 列（機能の境界の表にまとめたとき、構造の決まり（dsl の境界）の表から1列（C02）を外した。前は 206 列。段3と段4で1列ずつ、2巡目 段3で1枚と 20 列、3巡目 伏せ字で 4 列を消した。3巡目 層の重なりでは、調べの報告で消す区分だった `DslResultTypesTest#formatLimits` を、決めた値を IT が確かめない定数があるため残し、列を外していない。DslMessageKeys・DslFormat の表の変換メモ）。`重複候補` の記述は 32 件（「なし」とした 5 件を含む）。dsl のテストはほとんどが Unit で、重複の多くは「部品のテスト」と「部品をつないだ口のテスト」（`DefaultDslReaderTest`・`SafeYamlReaderTest`）が同じ入力を確かめ直す形。
 - 同じ層で IN・OU がほぼ同じで、整理の効果がはっきりしているもの:
   1. `SafeYamlReaderTest#aliasExplosionWithDslLimits` と `#aliasExplosionWithSmallLimits`（SafeYamlReader の C14・C15）。同じ入力・同じ OU（種類と 5 秒）で上限の値だけが違い、どの上限で止まったかを確かめない → 片方は消す候補。段3で C15 を消した（どちらも展開の節の数の上限の同じ枝で止まる）。
   2. `DslSemanticValidatorTest#depthCheckCanBeLeftOut`（指定なしの部分）と `#menuDepthBoundary`（深さ 6）（DslSemanticValidator（メニューとスキーマの数）の C12・C08）→ まとめる候補。段4: 残した（まとめない。下の「段4の扱い」）。
@@ -961,22 +961,21 @@
 ### 構造の決まり（dsl の境界）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[決まり]** |  |  |  |  |
-| IN | IN-1.1 | └ dsl は targetdb・dslmanage・web・repository に依存せず、決めた下位パッケージだけを持つ | ◯ |  |  |  |
-| IN | IN-1.2 | └ parse と validate は dsl の外から使われない |  | ◯ |  |  |
-| IN | IN-1.3 | └ Jackson と snakeyaml-engine の YAML の読み手を使わない |  |  | ◯ |  |
-| IN | IN-1.4 | └ SnakeYAML のオブジェクトの生成（constructor・Yaml.load）を使わず、節の木の部品だけを使う |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |
-| OU | OU-1.1 | └ 違反なし | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1.2 | └ 規則が SnakeYAML の使い方を見分けている（Composer への依存がある） |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[決まり]** |   |   |   |
+| IN | IN-1.1 | └ dsl は決めた下位パッケージだけを持つ（API を持たないため web 層・repository 層を持たない） | ◯ |   |   |
+| IN | IN-1.3 | └ Jackson と snakeyaml-engine の YAML の読み手を使わない |   | ◯ |   |
+| IN | IN-1.4 | └ SnakeYAML のオブジェクトの生成（constructor・Yaml.load）を使わず、節の木の部品だけを使う |   |   | ◯ |
+| OU | OU-1 | **[結果]** |   |   |   |
+| OU | OU-1.1 | └ 違反なし | ◯ | ◯ | ◯ |
+| OU | OU-1.2 | └ 規則が SnakeYAML の使い方を見分けている（Composer への依存がある） |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `DslBoundaryArchitectureTest#dslStaysIndependent` [Arch]
-- C02: `DslBoundaryArchitectureTest#parseAndValidateStayInside` [Arch]
+- C01: `DslBoundaryArchitectureTest#onlyKnownSubPackages` [Arch] — もとの `#dslStaysIndependent` の2つ目の規則
 - C03: `DslBoundaryArchitectureTest#noOtherYamlReaders` [Arch]
 - C04: `DslBoundaryArchitectureTest#noObjectConstruction` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: なし。C04 は `SafeYamlParserTest#tagsAreRejected`（タグでオブジェクトが作られない）を構造の面から裏付ける。振る舞いと構造の両面のため重複ではない。
+- まとめた（機能の境界の表）: C01（もとの `#dslStaysIndependent`）の1つ目の規則（dsl は targetdb・dslmanage・どの機能の web と repository の層にも依存しない）と、C02（`#parseAndValidateStayInside`。parse と validate は dsl の外から使われない）を、`FeatureDependencyArchitectureTest` の1つの表（dsl の行。ほかの行に dsl.parse・dsl.validate を書かない）へ移した（依頼者の承認による。`docs/pcl/backend/architecture.md` の依存してよい先の表の C18 と、被依存の表の C08）。C01 は、2つ目の規則（下位のパッケージの一覧）だけの `#onlyKnownSubPackages` として残した（規則の文は変えていない）。C02 の列を外した。

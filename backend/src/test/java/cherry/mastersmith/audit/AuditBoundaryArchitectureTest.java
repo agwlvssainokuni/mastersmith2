@@ -26,12 +26,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * U4 の境界の構造の検査。U2 の {@code AuthBoundaryArchitectureTest} と同じ置き方で、U4 の
- * パッケージの下に置く（U1 の {@code ArchitectureTest} は変えない）。
+ * 監査（{@code audit}）の中の構造の検査。監査の記録は追記だけで、audit は API を持たない。
  *
  * <p>audit の @Transactional を audit.service の外に付けない規則は、全体の {@code ArchitectureTest#transactionsOnlyInService}
  * （{@code ..service..} の外に付けない）で守られるため、このクラスには置かない（audit のクラスは {@link #auditHasNoWebLayer()} で
  * service・domain・repository と audit の直下に限るため、audit.service の外は {@code ..service..} の外に当たる）。
+ *
+ * <p>{@code audit.repository} を audit の外から使わないことは、機能の間の依存の表（{@code FeatureDependencyArchitectureTest}）が
+ * 受け持つ。
  */
 class AuditBoundaryArchitectureTest {
 
@@ -75,19 +77,6 @@ class AuditBoundaryArchitectureTest {
                 .resideInAPackage(AUDIT_REPOSITORY)
                 .should()
                 .beAssignableTo("org.springframework.data.repository.CrudRepository")
-                .allowEmptyShould(true)
-                .check(CLASSES);
-    }
-
-    @Test
-    @DisplayName("only audit uses the audit repository")
-    void onlyAuditUsesTheAuditRepository() {
-        noClasses()
-                .that()
-                .resideOutsideOfPackage(AUDIT)
-                .should()
-                .dependOnClassesThat()
-                .resideInAPackage(AUDIT_REPOSITORY)
                 .allowEmptyShould(true)
                 .check(CLASSES);
     }

@@ -15,113 +15,26 @@
  */
 package cherry.mastersmith.invitation;
 
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
-import static org.assertj.core.api.Assertions.assertThat;
 
 import cherry.mastersmith.common.testsupport.ArchClasses;
-import com.tngtech.archunit.base.DescribedPredicate;
-import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * U3（招待と登録の完了）の境界の構造の検査（{@code logical-components.md} 2節、team.md の Code Style）。既存の
- * {@code DslBoundaryArchitectureTest} と同じ置き方で、U3 のパッケージの下に置く。既存の全体の決まり（ArchitectureTest）と機能ごとの
- * 境界テストは変えない。
+ * 招待と登録の完了（{@code invitation}）の中のトランザクションの境界の構造の検査。
  *
- * <p>2巡目 段3（テストの見直し）で、依頼者の承認を得て、{@code mail} の config・template・transport への依存の禁止
- * （{@code mailOnlyThroughServiceAndDomain}）を消した。同じ先への依存は、{@code mail} の外のすべてのクラス（{@code invitation} を含む）を
- * 元にする {@code MailBoundaryArchitectureTest#onlyServiceAndDomainAreUsedFromOutside} が禁じる。
+ * <p>invitation が使ってよい先（user は user.service と user.domain の値の型だけ、mail は service と domain だけ）と、invitation に
+ * 依存してよいのは audit（出来事と {@code LinkRejection} だけ）だけであることは、機能の間の依存の表
+ * （{@code FeatureDependencyArchitectureTest}）が受け持つ。
  */
 class InvitationBoundaryArchitectureTest {
 
     private static final String INVITATION = "cherry.mastersmith.invitation..";
 
     private static final JavaClasses CLASSES = ArchClasses.production();
-
-    /** JPA のエンティティ。 */
-    private static final DescribedPredicate<JavaClass> ENTITY = DescribedPredicate.describe(
-            "JPA entities", javaClass -> javaClass.isAnnotatedWith("jakarta.persistence.Entity"));
-
-    @Test
-    @DisplayName("invitation depends neither on auth nor on audit")
-    void noAuthOrAudit() {
-        noClasses()
-                .that()
-                .resideInAPackage(INVITATION)
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage("cherry.mastersmith.auth..", "cherry.mastersmith.audit..")
-                .check(CLASSES);
-    }
-
-    @Test
-    @DisplayName("invitation uses user only through user.service and the value types of user.domain")
-    void userOnlyThroughServiceAndValues() {
-        noClasses()
-                .that()
-                .resideInAPackage(INVITATION)
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage("cherry.mastersmith.user.repository..", "cherry.mastersmith.user.web..")
-                .check(CLASSES);
-        noClasses()
-                .that()
-                .resideInAPackage(INVITATION)
-                .should()
-                .dependOnClassesThat(ENTITY.and(JavaClass.Predicates.resideInAPackage("cherry.mastersmith.user..")))
-                .check(CLASSES);
-        assertThat(CLASSES.stream()
-                        .filter(javaClass -> javaClass.getPackageName().startsWith("cherry.mastersmith.invitation"))
-                        .flatMap(javaClass -> javaClass.getDirectDependenciesFromSelf().stream())
-                        .anyMatch(dependency ->
-                                dependency.getTargetClass().getPackageName().equals("cherry.mastersmith.user.service")))
-                .as("規則が依存を見分けている（user.service は実際に使っている）")
-                .isTrue();
-    }
-
-    @Test
-    @DisplayName("invitation does not depend on dsl, dslmanage, targetdb, access or appearance")
-    void unrelatedFeatures() {
-        noClasses()
-                .that()
-                .resideInAPackage(INVITATION)
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage(
-                        "cherry.mastersmith.dsl..",
-                        "cherry.mastersmith.dslmanage..",
-                        "cherry.mastersmith.targetdb..",
-                        "cherry.mastersmith.access..",
-                        "cherry.mastersmith.appearance..")
-                .check(CLASSES);
-    }
-
-    @Test
-    @DisplayName("outside invitation only audit depends on it, and only on the events of invitation.domain")
-    void onlyAuditDependsOnEvents() {
-        noClasses()
-                .that()
-                .resideOutsideOfPackages(INVITATION, "cherry.mastersmith.audit..")
-                .should()
-                .dependOnClassesThat()
-                .resideInAPackage(INVITATION)
-                .check(CLASSES);
-        classes()
-                .that()
-                .resideInAPackage("cherry.mastersmith.audit..")
-                .should()
-                .onlyDependOnClassesThat(DescribedPredicate.describe(
-                        "classes outside invitation, or the events of invitation.domain and their reason",
-                        target -> !target.getPackageName().startsWith("cherry.mastersmith.invitation")
-                                || (target.getPackageName().equals("cherry.mastersmith.invitation.domain")
-                                        && (target.getSimpleName().endsWith("Event")
-                                                || target.getSimpleName().equals("LinkRejection")))))
-                .check(CLASSES);
-    }
 
     @Test
     @DisplayName("transaction boundaries of invitation are only in invitation.service")

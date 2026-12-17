@@ -18,6 +18,6 @@
  * 作り、U2 で検証して返す。保存と監査はしない。
  *
  * <p>U1 の {@code targetdb.service}・{@code targetdb.domain} と、U2 の {@code dsl.service}・{@code dsl.domain} だけを使う
- * （{@code DslManageGenerateBoundaryArchitectureTest}）。生成した DSL・結果・ログに、接続先・ユーザー名・パスワードを含めない。
+ * （{@code FeatureDependencyArchitectureTest}）。生成した DSL・結果・ログに、接続先・ユーザー名・パスワードを含めない。
  */
 package cherry.mastersmith.dslmanage.generate;

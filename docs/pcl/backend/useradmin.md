@@ -40,11 +40,11 @@
 10. 5つの管理の操作：認可と操作する人の確かめ直し（8 列）
 11. 5つの管理の操作：混み合い（行の排他の上限切れ）と途中の失敗（8 列）
 12. 5つの管理の操作：同時の重なり（UserAdminConcurrencyIT・ResetLoginConcurrencyIT・SuspendWhileLoginIT）（10 列）
-13. 利用者の管理の機能の境界（UserAdminBoundaryArchitectureTest）（7 列）
+13. 利用者の管理の機能の境界（UserAdminBoundaryArchitectureTest）（3 列）
 
 ## 重複候補の要約
 
-この PCL 全体（13 枚の表・167 列。3巡目 層の重なりで1枚と 46 列を外した。前は 14 枚・213 列。2巡目 段3で境界の表の1列を消した。2巡目 段2で要求の文脈の読み取りの表（8 列）を common.md へまとめた。3巡目 伏せ字で1枚と3列を外した）で、変換メモに「重複候補」として挙げた組は 17 件です（「重複ではない」と判断したものを除く。3巡目 伏せ字で、消した漏れの表の1件（一覧と変更が監査に残らないことの重なり）が無くなった。3巡目 層の重なりで、消した単体テストの列を含む 13 件（一覧のページの表の4件、成功と効果の表の3件、拒否の表の4件、混み合いの表の2件）が無くなった。前は 30 件）。段3（重複を消す）で、下の 1. の `UserAdminBusyLogTraceIT` と、7. の `UserAdminSecretLeakIT` の INFO の2つを消しました（合わせて 4 列）。段4（重複をまとめる）で、3つのクラスに散っていた管理の API の認可の確かめ（未認証の 401・管理者でない利用者の 403・停止中の管理者の 401・管理者の成功）を、`team.md` の「権限ごとの API の認可のテストの共通の形」に沿って1つの表（`UserAdminAuthorizationApiIT#authorization`、7つの口 × 4つの主体 = 28 行）にまとめた。403 を確かめる利用者は、業務データの権限をすべて持ち管理者の印だけを欠く利用者にした（もとは権限の無い一般の利用者。判定は管理者の印だけで決まり、同じ分岐を通る）。もとの行（主体と口の組）は全部残し、もとは一部の口だけで見ていた監査の行と状態の確かめを、すべての口で行う。停止中の管理者の行は、`SuspendedUserAuthenticationIT#suspendedAdministrator`（別の口）に任せず表に残した（その確かめは利用者の管理の口の対象の行が変わらないことを見ないため）。あわせて、`UserAdminMassAssignmentIT` の自分の設定の API の2つ（ロックの無い利用者とロック中の利用者）を、データだけが違う同じ形のため1つの表（`#preferences`、2つの行）にした。そのほかのまとめる候補は、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・性質ベースのテストとの重なりのため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
+この PCL 全体（13 枚の表・163 列。機能の境界の表にまとめたとき、利用者の管理の機能の境界の表から4列（C01・C03・C05・C08）を外した。前は 167 列。3巡目 層の重なりで1枚と 46 列を外した。前は 14 枚・213 列。2巡目 段3で境界の表の1列を消した。2巡目 段2で要求の文脈の読み取りの表（8 列）を common.md へまとめた。3巡目 伏せ字で1枚と3列を外した）で、変換メモに「重複候補」として挙げた組は 17 件です（「重複ではない」と判断したものを除く。3巡目 伏せ字で、消した漏れの表の1件（一覧と変更が監査に残らないことの重なり）が無くなった。3巡目 層の重なりで、消した単体テストの列を含む 13 件（一覧のページの表の4件、成功と効果の表の3件、拒否の表の4件、混み合いの表の2件）が無くなった。前は 30 件）。段3（重複を消す）で、下の 1. の `UserAdminBusyLogTraceIT` と、7. の `UserAdminSecretLeakIT` の INFO の2つを消しました（合わせて 4 列）。段4（重複をまとめる）で、3つのクラスに散っていた管理の API の認可の確かめ（未認証の 401・管理者でない利用者の 403・停止中の管理者の 401・管理者の成功）を、`team.md` の「権限ごとの API の認可のテストの共通の形」に沿って1つの表（`UserAdminAuthorizationApiIT#authorization`、7つの口 × 4つの主体 = 28 行）にまとめた。403 を確かめる利用者は、業務データの権限をすべて持ち管理者の印だけを欠く利用者にした（もとは権限の無い一般の利用者。判定は管理者の印だけで決まり、同じ分岐を通る）。もとの行（主体と口の組）は全部残し、もとは一部の口だけで見ていた監査の行と状態の確かめを、すべての口で行う。停止中の管理者の行は、`SuspendedUserAuthenticationIT#suspendedAdministrator`（別の口）に任せず表に残した（その確かめは利用者の管理の口の対象の行が変わらないことを見ないため）。あわせて、`UserAdminMassAssignmentIT` の自分の設定の API の2つ（ロックの無い利用者とロック中の利用者）を、データだけが違う同じ形のため1つの表（`#preferences`、2つの行）にした。そのほかのまとめる候補は、片方を消して他方に任せる形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組・性質ベースのテストとの重なりのため、各表の変換メモに「残した（まとめない）」と理由を書きました。目立つものは次のとおりです。
 
 2巡目 段1（テストの時間）で、`UserAdminBusyApiIT`（クラスごと）の確かめを `UserAdminSecretLeakIT#operationsTraceLevel` に移した（同じ6つの上限切れを2つのクラスで起こしていた）。混み合いの表の C09〜C14 は、移した先のメソッドの名前に書き換えた（列は消していない）。
 
@@ -810,34 +810,24 @@
 ### 利用者の管理の機能の境界（UserAdminBoundaryArchitectureTest）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 | C06 | C07 | C08 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[対象のクラス]** |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ 利用者の管理の機能のクラス（テストを除く） | ◯ | ◯ | ◯ |  | ◯ |  |  |
-| IN | IN-1.2 | └ 利用者の管理の機能の web の外のクラス |  |  | ◯ |  |  |  |  |
-| IN | IN-1.4 | └ 利用者の管理の機能と監査の外のクラス |  |  |  | ◯ |  |  |  |
-| IN | IN-1.5 | └ すべてのクラスの書き換えの口の呼び出し |  |  |  |  |  | ◯ |  |
-| IN | IN-1.6 | └ 監査の機能のクラス |  |  |  |  |  |  | ◯ |
-| OU | OU-1 | **[決まり]** |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ user・auth は service と domain だけを使い、invitation・dsl・dslmanage・targetdb・mail・appearance・audit に依存しない（user.service・auth.service への依存が実際にあることも確かめる） | ◯ |  |  |  |  |  |  |
-| OU | OU-1.2 | └ JPA のエンティティに依存しない |  | ◯ |  |  |  |  |  |
-| OU | OU-1.3 | └ access に依存せず、web は access.domain.AccessProblemTypes だけを使う |  |  | ◯ |  |  |  |  |
-| OU | OU-1.5 | └ 利用者の管理の機能に依存するのは監査だけ |  |  |  | ◯ |  |  |  |
-| OU | OU-1.6 | └ トランザクションの注釈を使わず、TransactionTemplate への依存は service の中だけ |  |  |  |  | ◯ |  |  |
-| OU | OU-1.7 | └ 管理者の印・停止・トークン・失敗回数を書き換える口は、持ち主のクラスの中と useradmin.service からだけ呼ばれ、5つの口はどれも useradmin.service から呼ばれている |  |  |  |  |  | ◯ |  |
-| OU | OU-1.8 | └ 監査は useradmin.domain だけに依存する（実際に依存していること、web が access.domain を実際に使っていることも確かめる） |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C06 | C07 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[対象のクラス]** |   |   |   |
+| IN | IN-1.1 | └ 利用者の管理の機能のクラス（テストを除く） | ◯ | ◯ |   |
+| IN | IN-1.5 | └ すべてのクラスの書き換えの口の呼び出し |   |   | ◯ |
+| OU | OU-1 | **[決まり]** |   |   |   |
+| OU | OU-1.2 | └ JPA のエンティティに依存しない | ◯ |   |   |
+| OU | OU-1.6 | └ トランザクションの注釈を使わず、TransactionTemplate への依存は service の中だけ |   | ◯ |   |
+| OU | OU-1.7 | └ 管理者の印・停止・トークン・失敗回数を書き換える口は、持ち主のクラスの中と useradmin.service からだけ呼ばれ、5つの口はどれも useradmin.service から呼ばれている |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `UserAdminBoundaryArchitectureTest#allowedFeatures` [Arch]
 - C02: `UserAdminBoundaryArchitectureTest#noEntities` [Arch]
-- C03: `UserAdminBoundaryArchitectureTest#accessOnlyForTheProblemType` [Arch]
-- C05: `UserAdminBoundaryArchitectureTest#onlyAuditDependsOnUserAdmin` [Arch]
 - C06: `UserAdminBoundaryArchitectureTest#transactionsOnlyInService` [Arch]
 - C07: `UserAdminBoundaryArchitectureTest#writePortsOnlyFromUserAdminService` [Arch]
-- C08: `UserAdminBoundaryArchitectureTest#auditUsesOnlyUserAdminDomain` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 の「audit に依存しない」と C05・C08 は向きの違う組で、重複ではない。C01 と C02 は対象が違う（パッケージとエンティティ）。
 - 消した（2巡目 段3、依頼者の承認による）: C04（`UserAdminBoundaryArchitectureTest#userDoesNotDependOnAuth`。user は auth に依存しない）。`UserBoundaryArchitectureTest#dependsOnlyOnCommon` と規則を当てる元（`user..`）が同じで、その禁止の一覧に `auth..` があり、例外の扱いも同じため、同じ依存はその規則が禁じる（`docs/pcl/backend/architecture.md` の依存してよい先の表）。
 - 残した: C06（トランザクションの境界）は、全体の `ArchitectureTest#transactionsOnlyInService`（service の外の注釈だけを禁じる）より厳しい（useradmin の中では service の中の注釈も禁じ、`TransactionTemplate` を service に限る）ため残した。
 - 重複候補: C06 のトランザクションの決まりは、招待の機能の `InvitationBoundaryArchitectureTest#transactionsOnlyInService` と同じ形（機能ごとに足す決まりのため重複ではない）。
+- まとめた（機能の境界の表）: C01（`#allowedFeatures`）・C03（`#accessOnlyForTheProblemType`）・C05（`#onlyAuditDependsOnUserAdmin`）・C08（`#auditUsesOnlyUserAdminDomain`）を、`FeatureDependencyArchitectureTest` の1つの表（useradmin の行。access.domain.AccessProblemTypes は useradmin.web からだけ。ほかの行のうち useradmin を書くのは audit の行だけで、useradmin.domain だけ）へ移し、列を外した（依頼者の承認による。`docs/pcl/backend/architecture.md` の依存してよい先の表の C10・C12 と、被依存の表の C04・C05）。上の C01 と C05・C08 の向きの組は、表の useradmin の行と audit の行が受け持つ。

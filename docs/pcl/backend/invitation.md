@@ -70,11 +70,11 @@
 24. 招待の行の排他の読み取り（InvitationLockQueriesImpl と上限切れ）（4 列）
 25. 招待の DB アクセスと表（InvitationRepositoryIT#reads・InvitationSchemaIT）（4 列）
 26. 招待から登録・ログインまでの代表の流れ（2 列）
-27. 招待の機能の境界（InvitationBoundaryArchitectureTest）（5 列）
+27. 招待の機能の境界（InvitationBoundaryArchitectureTest）（1 列）
 
 ## 重複候補の要約
 
-この PCL 全体（27 枚の表・242 列。3巡目 層の重なりで 23 列を外した。その前は 27 枚の表・265 列（3巡目 伏せ字で数え直した。さらに前は 28 枚の表・270 列）。下の「3巡目 伏せ字」と「3巡目 層の重なり」の段落）で、変換メモに「重複候補」として挙げた組は 49 件です（「重複ではない」と判断したものを除く）。段3（重複を消す）では、漏れの確かめの INFO の回の2つ（3. と 8.）を消しました（合わせて 2 列）。ほかの候補は、まとめる候補か、層の価値がある組のため残しました。段4（重複をまとめる）で、Spring のテストの文脈をそれぞれ起こしていた3つの SecretLeakIT を `InvitationSecretLeakIT` の組（`@Nested`。`Flow`・`LockTimeout`・`UniqueViolation`）にまとめ（文脈の起動が3回から1回になった。TRACE の確かめは全部残した）、招待の管理の API の認可の確かめを `team.md` の「権限ごとの API の認可のテストの共通の形」の表（`InvitationAdminApiIT#authorization`、4つの口 × 4つの主体 = 16 行）にした。そのほかのまとめる候補は、片方を消して他方に任せる形・表明を外して絞る形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組のため、各表の変換メモに「残した（まとめない）」と理由を書きました。2巡目 段3（テストの見直し）で、移行の履歴の行だけを見る確かめ（`InvitationSchemaIT#migrationApplied`）を消しました（1 列。表 25 の変換メモ。3巡目 伏せ字で表 24 を外す前は表 26）。目立つものは次のとおりです。
+この PCL 全体（27 枚の表・238 列。機能の境界の表にまとめたとき、招待の機能の境界の表から4列（C01・C02・C04・C05）を外した。前は 242 列。3巡目 層の重なりで 23 列を外した。その前は 27 枚の表・265 列（3巡目 伏せ字で数え直した。さらに前は 28 枚の表・270 列）。下の「3巡目 伏せ字」と「3巡目 層の重なり」の段落）で、変換メモに「重複候補」として挙げた組は 49 件です（「重複ではない」と判断したものを除く）。段3（重複を消す）では、漏れの確かめの INFO の回の2つ（3. と 8.）を消しました（合わせて 2 列）。ほかの候補は、まとめる候補か、層の価値がある組のため残しました。段4（重複をまとめる）で、Spring のテストの文脈をそれぞれ起こしていた3つの SecretLeakIT を `InvitationSecretLeakIT` の組（`@Nested`。`Flow`・`LockTimeout`・`UniqueViolation`）にまとめ（文脈の起動が3回から1回になった。TRACE の確かめは全部残した）、招待の管理の API の認可の確かめを `team.md` の「権限ごとの API の認可のテストの共通の形」の表（`InvitationAdminApiIT#authorization`、4つの口 × 4つの主体 = 16 行）にした。そのほかのまとめる候補は、片方を消して他方に任せる形・表明を外して絞る形（共通の決まりの 4。段4の依頼で個別に挙げたテストではない）・層が違う組のため、各表の変換メモに「残した（まとめない）」と理由を書きました。2巡目 段3（テストの見直し）で、移行の履歴の行だけを見る確かめ（`InvitationSchemaIT#migrationApplied`）を消しました（1 列。表 25 の変換メモ。3巡目 伏せ字で表 24 を外す前は表 26）。目立つものは次のとおりです。
 
 2巡目 段1（テストの時間）で、招待の送信の失敗の IT のうち失敗の種類だけが違う2つ（`InvitationSendFailureIT#connectionRefused`・`#silentReceiver`）と、設定が無いときの 503 の SMTP なしの組（`InvitationAdminApiIT#notConfigured` の1つ）を消し、同じ設定で起動していた `InvitationMailIT#noBaseUrlWithHost` を `InvitationAdminApiIT#notConfigured` の起動の中へ移した（アプリの起動が4回減った）。理由はそれぞれの表の変換メモ。
 
@@ -1396,27 +1396,18 @@
 ### 招待の機能の境界（InvitationBoundaryArchitectureTest）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C04 | C05 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[対象のクラス]** | | | | | |
-| IN | IN-1.1 | └ 招待の機能のクラス（テストを除く） | ◯ | ◯ | ◯ | | ◯ |
-| IN | IN-1.2 | └ 招待の機能と監査の外のクラス | | | | ◯ | |
-| IN | IN-1.3 | └ 監査の機能のクラス | | | | ◯ | |
-| OU | OU-1 | **[決まり]** | | | | | |
-| OU | OU-1.1 | └ auth・audit に依存しない | ◯ | | | | |
-| OU | OU-1.2 | └ user の repository・web と user のエンティティに依存しない（user.service への依存が実際にあることも確かめる） | | ◯ | | | |
-| OU | OU-1.4 | └ dsl・dslmanage・targetdb・access・appearance に依存しない | | | ◯ | | |
-| OU | OU-1.5 | └ 招待の機能に依存するのは監査だけで、監査は招待の domain の出来事と LinkRejection だけに依存する | | | | ◯ | |
-| OU | OU-1.6 | └ トランザクションの注釈を使わず、TransactionTemplate への依存は service の中だけ | | | | | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C06 |
+| :--- | :--- | :--- | :---: |
+| IN | IN-1 | **[対象のクラス]** |   |
+| IN | IN-1.1 | └ 招待の機能のクラス（テストを除く） | ◯ |
+| OU | OU-1 | **[決まり]** |   |
+| OU | OU-1.6 | └ トランザクションの注釈を使わず、TransactionTemplate への依存は service の中だけ | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `InvitationBoundaryArchitectureTest#noAuthOrAudit` [Arch]
-- C02: `InvitationBoundaryArchitectureTest#userOnlyThroughServiceAndValues` [Arch]
-- C04: `InvitationBoundaryArchitectureTest#unrelatedFeatures` [Arch]
-- C05: `InvitationBoundaryArchitectureTest#onlyAuditDependsOnEvents` [Arch]
 - C06: `InvitationBoundaryArchitectureTest#transactionsOnlyInService` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 残した: C06 の「トランザクションの境界は service だけ」。全体の `ArchitectureTest#transactionsOnlyInService` は service の外のクラスとメソッドの `@Transactional`（Spring と jakarta）だけを禁じる。C06 は招待の機能の中では service の中の注釈も禁じ、`TransactionTemplate` を service に限るため、全体の規則に含まれない（消してよいのは全体の規則に完全に含まれる規則だけ）。
 - C01 と C05 は「招待→audit の依存なし」と「audit→招待の出来事だけ」の向きの組で、重複ではない。
 - 消した（2巡目 段3、依頼者の承認による）: C03（`InvitationBoundaryArchitectureTest#mailOnlyThroughServiceAndDomain`。invitation は mail の config・template・transport に依存しない）。`MailBoundaryArchitectureTest#onlyServiceAndDomainAreUsedFromOutside` は、mail の外のすべてのクラス（invitation を含む）を元にして同じ3つの先を禁じる（空を許す指定は、元が空でないため違反の判定に効かない）ため、同じ依存はその規則が禁じる（`docs/pcl/backend/architecture.md` の被依存の表の C07）。
+- まとめた（機能の境界の表）: C01（`#noAuthOrAudit`）・C02（`#userOnlyThroughServiceAndValues`）・C04（`#unrelatedFeatures`）・C05（`#onlyAuditDependsOnEvents`）を、`FeatureDependencyArchitectureTest` の1つの表（invitation の行。ほかの行のうち invitation を書くのは audit の行だけで、invitation.domain の出来事と LinkRejection だけ）へ移し、列を外した（依頼者の承認による。`docs/pcl/backend/architecture.md` の依存してよい先の表の C13・C14・C16 と、被依存の表の C06）。上の C01 と C05 の組は、表の invitation の行と audit の行が受け持つ。

@@ -85,7 +85,7 @@
 
 ## 重複候補の要約
 
-各表の「重複候補」の記述は 66 件です（表をまたぐ組は両方の表から挙げたものを含みます。2巡目 段3で数え直し、3巡目 伏せ字で `DslSecretLeakIT` の表の2件を外した）。表は 36 枚、列は 358 列です（3巡目 伏せ字で1枚と3列を消した。3巡目 層の重なりで 6 列を外した。前は 36 枚・364 列。下の「3巡目 層の重なりの扱い」）。目立つものは次のとおりです。
+各表の「重複候補」の記述は 66 件です（表をまたぐ組は両方の表から挙げたものを含みます。2巡目 段3で数え直し、3巡目 伏せ字で `DslSecretLeakIT` の表の2件を外した）。表は 36 枚、列は 356 列です（機能の境界の表にまとめたとき、構造の決まり（dslmanage と dslmanage.generate の境界）の表から2列（C01・C07）を外した。前は 358 列。3巡目 伏せ字で1枚と3列を消した。3巡目 層の重なりで 6 列を外した。前は 36 枚・364 列。下の「3巡目 層の重なりの扱い」）。目立つものは次のとおりです。
 
 - `TypeCategoryMappingTest#categoriesOfTheThreeDatabases` の PostgreSQL の varchar・長さ 255 の行と `#boundaryOfTheLength` の 255 は、IN も OU も完全に同じ（同じクラス）。片方は消す候補。段3で `@CsvSource` の行を消した。
 - `TargetSchemaDslGeneratorTest#emptySchema` と `DslTreeBuilderTest#emptySchema`、`TargetSchemaDslGeneratorTest#unknownTypes` と `DslTreeBuilderTest#initialSettings` の geometry は、同じ層（Unit）で同じ確かめ。生成の口の側を消す候補。段3で生成の口の側の2本を消した。あわせて、実際の対象DB の `AbstractDefaultDslGeneratorIT#emptySchema`（3つの製品）も消した（空の写しからの生成は製品に依らず、空のスキーマの読み取りは `AbstractSchemaQueriesIT#emptySchema` が製品ごとに確かめる）。
@@ -1627,30 +1627,24 @@
 ### 構造の決まり（dslmanage と dslmanage.generate の境界）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C05 | C07 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[検査の対象（本体のクラス）]** |  |  |  |  |  |
-| IN | IN-1.1 | └ dslmanage.generate のクラス | ◯ | ◯ | ◯ |  |  |
-| IN | IN-1.2 | └ dslmanage のクラス |  |  |  | ◯ |  |
-| IN | IN-1.4 | └ common と config のクラス |  |  |  |  | ◯ |
-| OU | OU-1 | **[依存の向き]** |  |  |  |  |  |
-| OU | OU-1.1 | └ アプリのパッケージのうち、自分と targetdb・dsl の service と domain だけに依存する | ◯ |  |  |  |  |
-| OU | OU-1.2 | └ targetdb の config・repository と、dsl の parse・validate に依存しない | ◯ |  |  |  |  |
-| OU | OU-1.4 | └ dslmanage と dsl に依存しない |  |  |  |  | ◯ |
-| OU | OU-2 | **[層とデータベース]** |  |  |  |  |  |
-| OU | OU-2.1 | └ generate の下に下位のパッケージが無く（web・repository を持たない）、web・repository の層・JDBC・JPA・トランザクションの部品に依存しない |  | ◯ |  |  |  |
-| OU | OU-2.2 | └ Transactional（2種類）はクラスにもメソッドにも dslmanage.service の外で付かない |  |  |  | ◯ |  |
-| OU | OU-3 | **[YAML の部品]** |  |  |  |  |  |
-| OU | OU-3.1 | └ SnakeYAML の型を作る部品・Jackson の YAML・snakeyaml-engine と、読み込みの口を持つ Yaml を使わない |  |  | ◯ |  |  |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C03 | C05 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| IN | IN-1 | **[検査の対象（本体のクラス）]** |   |   |   |
+| IN | IN-1.1 | └ dslmanage.generate のクラス | ◯ | ◯ |   |
+| IN | IN-1.2 | └ dslmanage のクラス |   |   | ◯ |
+| OU | OU-2 | **[層とデータベース]** |   |   |   |
+| OU | OU-2.1 | └ generate の下に下位のパッケージが無く（web・repository を持たない）、web・repository の層・JDBC・JPA・トランザクションの部品に依存しない | ◯ |   |   |
+| OU | OU-2.2 | └ Transactional（2種類）はクラスにもメソッドにも dslmanage.service の外で付かない |   |   | ◯ |
+| OU | OU-3 | **[YAML の部品]** |   |   |   |
+| OU | OU-3.1 | └ SnakeYAML の型を作る部品・Jackson の YAML・snakeyaml-engine と、読み込みの口を持つ Yaml を使わない |   | ◯ |   |
 
 #### 2. 列とテストの対応表
-- C01: `DslManageGenerateBoundaryArchitectureTest#onlyServiceAndDomainOfU1AndU2` [Arch]
 - C02: `DslManageGenerateBoundaryArchitectureTest#noWebRepositoryOrDatabase` [Arch]
 - C03: `DslManageGenerateBoundaryArchitectureTest#noYamlTypeConstruction` [Arch]
 - C05: `DslManageBoundaryArchitectureTest#transactionsOnlyInService` [Arch]
-- C07: `DslManageBoundaryArchitectureTest#commonWebDoesNotKnowDslManage` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した（2巡目 段3、依頼者の承認による）: C06 `DslManageBoundaryArchitectureTest#onlyPublicPartsOfU1AndU2`（dslmanage は targetdb の config・repository と dsl の parse・validate に依存しない）。同じ先への依存は、`targetdb` の外のすべてのクラスを元にする `TargetDbBoundaryArchitectureTest#configAndRepositoryStayInside` と、`dsl..` の外のすべてのクラス（`dslmanage` は `dsl..` の外）を元にする `DslBoundaryArchitectureTest#parseAndValidateStayInside` が禁じる（`docs/pcl/backend/architecture.md` の被依存の表の C08・C09）。C01 の後半も同じ2つの規則に含まれるが、C01 の前半（使ってよい先を service と domain に限る）と同じ規則の中にあるため変えていない。
 - 消した: C04 `DslManageBoundaryArchitectureTest#webDoesNotUseRepository`（段3）。全体の `ArchitectureTest#webDoesNotUseRepository`（`..web..` は `..repository..` に依存しない）に完全に含まれるため（依頼者の承認の範囲。構造の検査の全体は `docs/pcl/backend/architecture.md`）。
+- まとめた（機能の境界の表）: C01（`DslManageGenerateBoundaryArchitectureTest#onlyServiceAndDomainOfU1AndU2`。generate は アプリの中では targetdb と dsl の service・domain のパッケージだけに依存する）と、C07（`DslManageBoundaryArchitectureTest#commonWebDoesNotKnowDslManage`。common と config は dslmanage と dsl に依存しない）を、`FeatureDependencyArchitectureTest` の1つの表（dslmanage.generate の行、common の行と config の行）へ移し、列を外した（依頼者の承認による。`docs/pcl/backend/architecture.md` の依存してよい先の表の C20・C35）。上の消したの C01 の後半の扱いは、表の dslmanage.generate の行の1つの規則になった。
 

@@ -65,7 +65,7 @@
 
 ## 重複候補の要約
 
-- 表は 25 枚、列は 258 列（3巡目 層の重なりで、結合テストが同じ入力と結果を確かめる単体テストを消し、29 列を外した。`AuditEventRecorderTest` をクラスごと消して表「AuditEventRecorder（追記の部品）」（3 列）を、受け取りの単体テストの記録1回と書き込みの失敗の確かめを消して表「AuditEventListener（招待・登録・利用者の管理・初期管理者の受け取り）」（7 列）を表ごと外し、ほかに AuditEvent の表から2列、認証・アクセス拒否の受け取りの表から7列、パスワード変更の受け取りの表から2列、DSL・グループ・ロール・業務データの受け取りの表から8列を外した。前は 27 枚・287 列。3巡目 伏せ字で、本体の型ごとの toString の上書きを外したため文字列の形の確かめの3列（AuditEvent の C07・C15、業務データの写し取りの C10）を外し、機能ごとの漏えいのテスト `AuditSecretLeakIT` を消して「監査とアプリのログ」の表から4列（C06〜C09）を外した。移した確かめの3列（監査の表の定義と保存の C16、監査とアプリのログの C10、グループの操作の監査の行の C19）を足した。前は 291 列。2巡目 段4で、受け取りの4つの表から組み立ての失敗の18列を外し、組み立ての失敗の表（23列）を足した。前は 26 枚・286 列。2巡目 段3で3列を消した。前は 289 列。段3で構造の決まり（audit の境界）の1列を消した。前は 297 列。2巡目 段1で7列を消し、296 列から 289 列にした）。段3では、ほかに名前の長さの確かめ（2か所）を列の中から消した。`重複候補` の記述は 68 件（「なし」とした 2 件を含む。2巡目 段4で組み立ての失敗の表の1件を足した。3巡目 層の重なりで、表ごと外した2枚にあった4件を除いた。前は 72 件）。監査は「写し取り（AuditEventFactory）の Unit」「受け取り（AuditEventListener）の Unit」「API から行までの IT」の3段で同じ出来事を確かめるため、層をまたぐ重なりが多い。IT は Spring の出来事の配線・トランザクション・実際の行とログを見るため、多くは価値の差がある。
+- 表は 25 枚、列は 257 列（機能の境界の表にまとめたとき、構造の決まり（audit の境界）の表から1列（C04）を外した。前は 258 列。3巡目 層の重なりで、結合テストが同じ入力と結果を確かめる単体テストを消し、29 列を外した。`AuditEventRecorderTest` をクラスごと消して表「AuditEventRecorder（追記の部品）」（3 列）を、受け取りの単体テストの記録1回と書き込みの失敗の確かめを消して表「AuditEventListener（招待・登録・利用者の管理・初期管理者の受け取り）」（7 列）を表ごと外し、ほかに AuditEvent の表から2列、認証・アクセス拒否の受け取りの表から7列、パスワード変更の受け取りの表から2列、DSL・グループ・ロール・業務データの受け取りの表から8列を外した。前は 27 枚・287 列。3巡目 伏せ字で、本体の型ごとの toString の上書きを外したため文字列の形の確かめの3列（AuditEvent の C07・C15、業務データの写し取りの C10）を外し、機能ごとの漏えいのテスト `AuditSecretLeakIT` を消して「監査とアプリのログ」の表から4列（C06〜C09）を外した。移した確かめの3列（監査の表の定義と保存の C16、監査とアプリのログの C10、グループの操作の監査の行の C19）を足した。前は 291 列。2巡目 段4で、受け取りの4つの表から組み立ての失敗の18列を外し、組み立ての失敗の表（23列）を足した。前は 26 枚・286 列。2巡目 段3で3列を消した。前は 289 列。段3で構造の決まり（audit の境界）の1列を消した。前は 297 列。2巡目 段1で7列を消し、296 列から 289 列にした）。段3では、ほかに名前の長さの確かめ（2か所）を列の中から消した。`重複候補` の記述は 68 件（「なし」とした 2 件を含む。2巡目 段4で組み立ての失敗の表の1件を足した。3巡目 層の重なりで、表ごと外した2枚にあった4件を除いた。前は 72 件）。監査は「写し取り（AuditEventFactory）の Unit」「受け取り（AuditEventListener）の Unit」「API から行までの IT」の3段で同じ出来事を確かめるため、層をまたぐ重なりが多い。IT は Spring の出来事の配線・トランザクション・実際の行とログを見るため、多くは価値の差がある。
 - 同じ層で IN・OU が同じで、整理の効果がはっきりしているもの:
   1. `AuditBusinessDataEventListenerTest#mappingIsCompleteAndShort`（段4の後は `AuditEventListenerTest.BusinessData#mappingIsComplete`）の後半（すべての種類と理由の名前が 32 文字以下）と `AuditEventTest#namesFitIntoTheColumns`。Unit どうしで完全に同じ → 前者の後半は消す候補。段3で後半を消し、テストの名前を `mappingIsComplete` に変えた。
   2. `AuditRoleEventFactoryTest#namesFitTheColumns` は `AuditEventTest#namesFitIntoTheColumns` に含まれる（Unit どうし）→ 消す候補（ROLE_ の数の確かめだけを残すならまとめる）。段3で名前の長さの確かめを消し、ROLE_ の数の確かめだけを `sevenRoleEventTypes` として残した。
@@ -1252,24 +1252,23 @@
 ### 構造の決まり（audit の境界）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C06 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[決まり]** |  |  |  |  |  |
-| IN | IN-1.1 | └ 監査のリポジトリは削除・更新の名前のメソッドを宣言しない | ◯ |  |  |  |  |
-| IN | IN-1.2 | └ 監査のリポジトリは変更の問い合わせ（@Modifying）を持たない |  | ◯ |  |  |  |
-| IN | IN-1.3 | └ 監査のリポジトリは CrudRepository（削除の操作）を継がない |  |  | ◯ |  |  |
-| IN | IN-1.4 | └ 監査のリポジトリは audit の外から使われない |  |  |  | ◯ |  |
-| IN | IN-1.6 | └ audit は決めた下位パッケージだけを持ち、コントローラーを持たない（API なし） |  |  |  |  | ◯ |
-| OU | OU-1 | **[結果]** |  |  |  |  |  |
-| OU | OU-1.1 | └ 違反なし | ◯ | ◯ | ◯ | ◯ | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C06 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[決まり]** |   |   |   |   |
+| IN | IN-1.1 | └ 監査のリポジトリは削除・更新の名前のメソッドを宣言しない | ◯ |   |   |   |
+| IN | IN-1.2 | └ 監査のリポジトリは変更の問い合わせ（@Modifying）を持たない |   | ◯ |   |   |
+| IN | IN-1.3 | └ 監査のリポジトリは CrudRepository（削除の操作）を継がない |   |   | ◯ |   |
+| IN | IN-1.6 | └ audit は決めた下位パッケージだけを持ち、コントローラーを持たない（API なし） |   |   |   | ◯ |
+| OU | OU-1 | **[結果]** |   |   |   |   |
+| OU | OU-1.1 | └ 違反なし | ◯ | ◯ | ◯ | ◯ |
 
 #### 2. 列とテストの対応表
 - C01: `AuditBoundaryArchitectureTest#repositoryHasNoUpdateOrDelete` [Arch]
 - C02: `AuditBoundaryArchitectureTest#repositoryHasNoModifyingQuery` [Arch]
 - C03: `AuditBoundaryArchitectureTest#repositoryDoesNotExtendCrudRepository` [Arch]
-- C04: `AuditBoundaryArchitectureTest#onlyAuditUsesTheAuditRepository` [Arch]
 - C06: `AuditBoundaryArchitectureTest#auditHasNoWebLayer` [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 消した: C05（`AuditBoundaryArchitectureTest#transactionsOnlyInAuditService`）（残す側は全体の `ArchitectureTest#transactionsOnlyInService`。architecture.md の構造の決まりの表の C02）。C06 が audit のクラスを audit・audit.domain・audit.repository・audit.service の4つのパッケージに限るため、「audit.service の外」は「`..service..` の外」に含まれる（依頼者の承認による）。
 - 重複候補: なし（C05 を除く）。C01〜C03 は「追記だけの表」を構造の面から確かめ、監査の表の定義と保存の表の C15（`AuditSchemaIT#savedRowIsNeverUpdated`、更新の SQL が出ない）が振る舞いの面から確かめる。両面のため重複ではない。
+- まとめた（機能の境界の表）: C04（`AuditBoundaryArchitectureTest#onlyAuditUsesTheAuditRepository`。監査のリポジトリは audit の外から使われない）を、`FeatureDependencyArchitectureTest` の1つの表（audit.repository を audit の外のどの行にも書かない）へ移し、列を外した（依頼者の承認による。`docs/pcl/backend/architecture.md` の被依存の表の C15）。

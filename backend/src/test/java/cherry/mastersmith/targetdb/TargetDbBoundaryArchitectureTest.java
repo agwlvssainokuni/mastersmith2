@@ -29,8 +29,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * U1 の境界の構造の検査。{@code AuditBoundaryArchitectureTest} と
- * 同じ置き方で、U1 のパッケージの下に置く。
+ * 対象DB の読み取り（{@code targetdb}）の中の構造の検査（下位のパッケージ、書き込みと DDL、トランザクション）。
+ *
+ * <p>targetdb が DSL・DSL の管理・どの機能の web の層も知らないことと、targetdb.config・targetdb.repository を targetdb の外から
+ * 使わないことは、機能の間の依存の表（{@code FeatureDependencyArchitectureTest}）が受け持つ。
  */
 class TargetDbBoundaryArchitectureTest {
 
@@ -56,29 +58,8 @@ class TargetDbBoundaryArchitectureTest {
                             || call.getTargetOwner().getPackageName().startsWith("org.springframework.jdbc")));
 
     @Test
-    @DisplayName("the settings and queries of the target database are used only inside targetdb, not by web layers")
-    void configAndRepositoryStayInside() {
-        noClasses()
-                .that()
-                .resideOutsideOfPackage(TARGETDB)
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage("cherry.mastersmith.targetdb.config..", "cherry.mastersmith.targetdb.repository..")
-                .allowEmptyShould(true)
-                .check(CLASSES);
-    }
-
-    @Test
-    @DisplayName("targetdb knows nothing about the DSL, its management or any web layer")
-    void targetdbDoesNotKnowTheDsl() {
-        noClasses()
-                .that()
-                .resideInAPackage(TARGETDB)
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage(
-                        "cherry.mastersmith.dsl..", "cherry.mastersmith.dslmanage..", "cherry.mastersmith..web..")
-                .check(CLASSES);
+    @DisplayName("targetdb has only the config, domain, repository and service sub-packages")
+    void onlyKnownSubPackages() {
         classes()
                 .that()
                 .resideInAPackage(TARGETDB)

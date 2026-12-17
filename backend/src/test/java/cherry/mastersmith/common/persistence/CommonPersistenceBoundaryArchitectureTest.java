@@ -26,53 +26,18 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@code common.persistence}（共通の「あれば更新・無ければ挿入」の手順と排他の失敗の判定）の境界の構造の検査（Intent
- * 261114-internal-db-postgresql の U2、NFR9.2、team.md の Code Style「新しく作る機能は境界テストを置く」）。
+ * {@code common.persistence}（共通の「あれば更新・無ければ挿入」の手順と排他の失敗の判定）の中の構造の検査。
  *
- * <p>手順の部品は機能のパッケージ（{@code role}・{@code dslmanage}・{@code user} など）に依存せず、呼ぶ側の機能が {@code common}
- * に依存する向きだけを保つ。部品は {@code TraceAspect} の対象の層（{@code web}・{@code service}・{@code domain}・{@code repository}）
- * の外に置き、Spring の Bean にしない（持ち主がコンストラクターで作って持つ）。既存の {@code ArchitectureTest} とほかの機能の境界
- * テストは書き換えず、そのまま通る。
+ * <p>部品は {@code TraceAspect} の対象の層（{@code web}・{@code service}・{@code domain}・{@code repository}）の外に置き、Spring の
+ * Bean にしない（持ち主がコンストラクターで作って持つ）。手順の部品が機能のパッケージ（{@code role}・{@code dslmanage}・{@code user}
+ * など）と config に依存せず、呼ぶ側の機能が {@code common} に依存する向きだけを保つことは、機能の間の依存の表
+ * （{@code FeatureDependencyArchitectureTest}）が受け持つ。
  */
 class CommonPersistenceBoundaryArchitectureTest {
 
     private static final String PERSISTENCE = "cherry.mastersmith.common.persistence..";
 
     private static final JavaClasses CLASSES = ArchClasses.production();
-
-    @Test
-    @DisplayName("common.persistence depends on no feature package of the application")
-    void dependsOnNoFeaturePackage() {
-        noClasses()
-                .that()
-                .resideInAPackage(PERSISTENCE)
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage(
-                        "cherry.mastersmith.access..",
-                        "cherry.mastersmith.appearance..",
-                        "cherry.mastersmith.audit..",
-                        "cherry.mastersmith.auth..",
-                        "cherry.mastersmith.businessdata..",
-                        "cherry.mastersmith.config..",
-                        "cherry.mastersmith.dsl..",
-                        "cherry.mastersmith.dslmanage..",
-                        "cherry.mastersmith.group..",
-                        "cherry.mastersmith.internaldb..",
-                        "cherry.mastersmith.invitation..",
-                        "cherry.mastersmith.mail..",
-                        "cherry.mastersmith.navigation..",
-                        "cherry.mastersmith.role..",
-                        "cherry.mastersmith.targetdb..",
-                        "cherry.mastersmith.user..",
-                        "cherry.mastersmith.useradmin..")
-                .check(CLASSES);
-        assertThat(CLASSES.stream()
-                        .filter(javaClass -> javaClass.getPackageName().equals("cherry.mastersmith.common.persistence"))
-                        .map(JavaClass::getSimpleName))
-                .as("規則が対象のクラスを見分けている")
-                .contains("KeyedUpsertExecutor", "KeyedUpsert", "RowLockFailures");
-    }
 
     @Test
     @DisplayName("common.persistence stays outside the traced layers web, service, domain and repository")

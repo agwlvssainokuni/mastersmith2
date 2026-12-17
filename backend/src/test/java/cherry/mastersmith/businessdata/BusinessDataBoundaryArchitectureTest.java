@@ -36,13 +36,15 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 業務データ（businessdata）の境界の構造の検査（BR3.5・BR11.2、ADR-001・ADR-002、team.md の Code Style、計画の 4.4）。既存の
- * {@code ArchitectureTest}・{@code TargetDbBoundaryArchitectureTest}・{@code RoleBoundaryArchitectureTest} は書き換えず、足す。
+ * 業務データ（businessdata）の中の構造の検査（使ってよいアプリの外の部品、JDBC の文を作る・流すクラス、トランザクション）。
  *
- * <p>2巡目 段3（テストの見直し）で、依頼者の承認を得て、{@link #onlyRowSqlExecutorCreatesStatements()} の後半の規則（businessdata の
- * 中で {@code RowSqlExecutor} の外のクラスが JDBC の文を作る・実行することの禁止）を消した。同じ呼び出しは、許す一覧の外のすべての
- * クラスを元にする {@link #statementsOnlyInTheAllowedOwners()} が禁じる（businessdata で一覧にあるのは {@code RowSqlExecutor} だけ）。
- * 前半の呼び出し元の確かめは変えていない。
+ * <p>businessdata がアプリの中で使ってよい先（targetdb・role・dsl の service と domain、common）と、businessdata.repository が
+ * targetdb.service（対象DB の接続を貸す口）を使わないこと、businessdata に依存してよいのは audit（domain だけ）だけであることは、
+ * 機能の間の依存の表（{@code FeatureDependencyArchitectureTest}）が受け持つ。
+ *
+ * <p>{@link #onlyRowSqlExecutorCreatesStatements()} は、businessdata の中で文を作る・流すメソッドの一覧を確かめる。RowSqlExecutor の外の
+ * クラスが文を作る・流すことは、許す一覧の外のすべてのクラスを元にする {@link #statementsOnlyInTheAllowedOwners()} が禁じる
+ * （businessdata で一覧にあるのは {@code RowSqlExecutor} だけ）。
  */
 class BusinessDataBoundaryArchitectureTest {
 
@@ -93,40 +95,22 @@ class BusinessDataBoundaryArchitectureTest {
 
     @Test
     @DisplayName(
-            "businessdata depends only on targetdb service and domain, role service and domain, dsl, common and libraries")
-    void allowedDependencies() {
+            "outside the application, businessdata depends only on java, javax, jakarta, Spring, SLF4J and the Jackson"
+                    + " annotations")
+    void dependsOnlyOnAllowedLibraries() {
         classes()
                 .that()
                 .resideInAPackage(BUSINESSDATA)
                 .should()
                 .onlyDependOnClassesThat()
                 .resideInAnyPackage(
-                        BUSINESSDATA,
-                        "cherry.mastersmith.targetdb.service..",
-                        "cherry.mastersmith.targetdb.domain..",
-                        "cherry.mastersmith.role.service..",
-                        "cherry.mastersmith.role.domain..",
-                        "cherry.mastersmith.dsl.domain..",
-                        "cherry.mastersmith.dsl.service..",
-                        "cherry.mastersmith.common..",
+                        "cherry.mastersmith..",
                         "java..",
                         "javax..",
                         "jakarta..",
                         "org.springframework..",
                         "org.slf4j..",
                         "com.fasterxml.jackson.annotation..")
-                .check(CLASSES);
-    }
-
-    @Test
-    @DisplayName("businessdata.repository does not depend on targetdb.service")
-    void repositoryDoesNotUseTheLendingPort() {
-        noClasses()
-                .that()
-                .resideInAPackage("cherry.mastersmith.businessdata.repository..")
-                .should()
-                .dependOnClassesThat()
-                .resideInAPackage("cherry.mastersmith.targetdb.service..")
                 .check(CLASSES);
     }
 
@@ -221,40 +205,6 @@ class BusinessDataBoundaryArchitectureTest {
                 .orShould()
                 .dependOnClassesThat()
                 .haveFullyQualifiedName("org.springframework.jdbc.core.JdbcTemplate")
-                .check(CLASSES);
-    }
-
-    @Test
-    @DisplayName("only audit depends on businessdata, and only on its domain for the change event and the audit reason")
-    void nobodyDependsOnBusinessDataButAuditOnTheDomain() {
-        // 規則が依存を見分けていることの確かめ（audit → businessdata.domain が実際にある。U2 の計画の A1・D6: A）。
-        assertThat(CLASSES.stream()
-                        .filter(javaClass -> javaClass.getPackageName().startsWith("cherry.mastersmith.audit"))
-                        .flatMap(javaClass -> javaClass.getDirectDependenciesFromSelf().stream())
-                        .anyMatch(dependency -> dependency
-                                .getTargetClass()
-                                .getPackageName()
-                                .equals("cherry.mastersmith.businessdata.domain")))
-                .isTrue();
-        noClasses()
-                .that()
-                .resideOutsideOfPackages(BUSINESSDATA, "cherry.mastersmith.audit..")
-                .should()
-                .dependOnClassesThat()
-                .resideInAPackage(BUSINESSDATA)
-                .check(CLASSES);
-        // audit が使ってよいのは、出来事（BusinessDataChangedEvent）と監査の理由の値（BusinessDataAuditReason）を置く domain だけ
-        // （契約 C5 の向き。role・group などの出来事と同じ形）。
-        noClasses()
-                .that()
-                .resideInAPackage("cherry.mastersmith.audit..")
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage(
-                        "cherry.mastersmith.businessdata.service..",
-                        "cherry.mastersmith.businessdata.repository..",
-                        "cherry.mastersmith.businessdata.web..",
-                        "cherry.mastersmith.businessdata")
                 .check(CLASSES);
     }
 }

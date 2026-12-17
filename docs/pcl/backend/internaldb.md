@@ -56,9 +56,9 @@
 15. 利用者の検索（PostgreSQL の上の `GET /api/admin/users?q=`）（15 列）
 16. 大きなバイナリとハッシュの往復（PostgreSQL の bytea）（7 列）
 17. 時刻の往復と期限の境（PostgreSQL の上の時刻）（9 列）
-18. 構造の決まり（内部DB の起動の部品と PostgreSQL のテスト）（10 列）
+18. 構造の決まり（内部DB の起動の部品と PostgreSQL のテスト）（9 列）
 
-（合計 16 表・191 列。段3で9列を消した。2巡目 段1で4列を消し、表を1つ消した。206 列から 202 列。2巡目 段3で、表「InternalDbPostgresRuntimeCheck」（9 列）を common.md へ移し、構造の決まりの表から1列を消した。3巡目 伏せ字で、表「アプリの起動の失敗」から3列を外し、2列を足した。192 列から 191 列）
+（合計 16 表・190 列。機能の境界の表にまとめたとき、構造の決まりの表から1列（C05）を外した。191 列から 190 列。段3で9列を消した。2巡目 段1で4列を消し、表を1つ消した。206 列から 202 列。2巡目 段3で、表「InternalDbPostgresRuntimeCheck」（9 列）を common.md へ移し、構造の決まりの表から1列を消した。3巡目 伏せ字で、表「アプリの起動の失敗」から3列を外し、2列を足した。192 列から 191 列）
 
 ## 重複候補の要約
 
@@ -975,33 +975,30 @@
 ### 構造の決まり（内部DB の起動の部品と PostgreSQL のテスト）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[検査の対象]** |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 本体の `internaldb.platform` のクラス | ◯ |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.2 | └ 本体の `internaldb` の外のクラス |   |   |   | ◯ |   |   |   |   |   |   |
-| IN | IN-1.3 | └ テストの注釈 `@InternalDbPostgresIT` |   | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-1.4 | └ すべてのテストのクラス（注釈の外の `@ExtendWith`） |   |   | ◯ |   |   |   |   |   |   |   |
-| IN | IN-1.5 | └ `internaldb`・`postgres` の下のテストのクラス（Pg…IT と U3 の部品） |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1 | **[依存の向き]** |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ JDK・Spring・Flyway・Hikari・SLF4J・`internaldb` の中にだけ依存する | ◯ |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ `internaldb` に依存しない（Spring が自動で組み立てる） |   |   |   | ◯ |   |   |   |   |   |   |
-| OU | OU-1.4 | └ H2 の型と H2 向けのテストの部品に依存しない |   |   |   |   |   |   | ◯ |   |   |   |
-| OU | OU-1.5 | └ 既存のテストの部品は決めた一覧のものだけを使う |   |   |   |   |   |   |   |   | ◯ |   |
-| OU | OU-2 | **[テストの登録の形]** |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ 注釈が出力の捕まえを実行環境の確かめより先に登録する |   | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-2.2 | └ 実行環境の確かめを注釈の外で直に登録するクラスが無い |   |   | ◯ |   |   |   |   |   |   |   |
-| OU | OU-2.3 | └ 対象が見つかり、Pg…IT の名前のクラスはすべて注釈を持つ |   |   |   |   | ◯ |   |   |   |   |   |
-| OU | OU-2.4 | └ 注釈の付いたクラスはすべて …IT の名前で、1つ以上ある（Gradle の絞り込みから漏れない） |   |   |   |   |   | ◯ |   |   |   |   |
-| OU | OU-3 | **[ソースの書き方]** |   |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ H2 のテストの DB の URL・登録の呼び出し（`TestDatabase.url`・`register`）が無い |   |   |   |   |   |   |   | ◯ |   |   |
-| OU | OU-3.2 | └ コンテナのイメージの参照と H2 だけの SQL が無い |   |   |   |   |   |   |   |   |   | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C03 | C04 | C06 | C07 | C08 | C09 | C10 | C11 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[検査の対象]** |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 本体の `internaldb.platform` のクラス | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-1.3 | └ テストの注釈 `@InternalDbPostgresIT` |   | ◯ |   |   |   |   |   |   |   |
+| IN | IN-1.4 | └ すべてのテストのクラス（注釈の外の `@ExtendWith`） |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-1.5 | └ `internaldb`・`postgres` の下のテストのクラス（Pg…IT と U3 の部品） |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1 | **[依存の向き]** |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ アプリの外では JDK・Spring・Flyway・Hikari・SLF4J にだけ依存する（アプリの中はまとめて許す） | ◯ |   |   |   |   |   |   |   |   |
+| OU | OU-1.4 | └ H2 の型と H2 向けのテストの部品に依存しない |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-1.5 | └ 既存のテストの部品は決めた一覧のものだけを使う |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-2 | **[テストの登録の形]** |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 注釈が出力の捕まえを実行環境の確かめより先に登録する |   | ◯ |   |   |   |   |   |   |   |
+| OU | OU-2.2 | └ 実行環境の確かめを注釈の外で直に登録するクラスが無い |   |   | ◯ |   |   |   |   |   |   |
+| OU | OU-2.3 | └ 対象が見つかり、Pg…IT の名前のクラスはすべて注釈を持つ |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-2.4 | └ 注釈の付いたクラスはすべて …IT の名前で、1つ以上ある（Gradle の絞り込みから漏れない） |   |   |   |   | ◯ |   |   |   |   |
+| OU | OU-3 | **[ソースの書き方]** |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ H2 のテストの DB の URL・登録の呼び出し（`TestDatabase.url`・`register`）が無い |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-3.2 | └ コンテナのイメージの参照と H2 だけの SQL が無い |   |   |   |   |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `InternalDbBoundaryArchitectureTest#platformDependsOnlyOnAllowedLibraries` [Arch]
+- C01: `InternalDbBoundaryArchitectureTest#platformDependsOnlyOnAllowedLibraries` [Arch] — アプリの外の部品の一覧だけを見る形にした（アプリの中は `cherry.mastersmith..` でまとめて許す）
 - C03: `InternalDbBoundaryArchitectureTest#postgresItAnnotationRegistersOutputCaptureFirst` [Arch]
 - C04: `InternalDbBoundaryArchitectureTest#runtimeCheckIsRegisteredOnlyThroughTheAnnotation` [Arch]
-- C05: `InternalDbBoundaryArchitectureTest#nothingDependsOnInternalDb` [Arch]
 - C06: `PgTestBoundaryArchitectureTest#everyPgItCarriesTheAnnotation` [Arch]
 - C07: `PgTestBoundaryArchitectureTest#annotatedClassesAreNamedIt` [Arch]
 - C08: `PgTestBoundaryArchitectureTest#noH2Dependency` [Arch]
@@ -1013,3 +1010,4 @@
 - 消した（2巡目 段3、依頼者の承認による）: C02（`InternalDbBoundaryArchitectureTest#platformDoesNotDependOnFeatures`。`internaldb.platform` は業務の機能・`targetdb`・`common`・`config` に依存しない）。C01 と規則を当てる元（`internaldb.platform..`）が同じで、C02 が禁じていた先はどれも C01 の許す先（JDK・Spring・Flyway・Hikari・SLF4J・`internaldb`）の外のため、同じ依存は C01 が禁じる（`docs/pcl/backend/architecture.md` の依存してよい先の表の C31）。
 - 重複候補: C08 の H2 向けのテストの部品の禁止と、C10 の許す一覧は重なる（C10 の一覧に無い部品は C10 で止まる）。C08 は `org.h2` の型と、U1 の注釈の付いたクラス（C10 の対象の外）も見るため、対象が違う。重複ではない。
 - 機能の境界テスト（`<機能>BoundaryArchitectureTest`）は決まりで必要なため、消す候補にしない。
+- まとめた（機能の境界の表）: C01 の許す先のうちアプリの中の部分（`internaldb` の中だけ）と、C05（`#nothingDependsOnInternalDb`。internaldb の外から internaldb に依存しない）を、`FeatureDependencyArchitectureTest` の1つの表（internaldb の行。ほかのどの行にも internaldb を書かない）へ移した（依頼者の承認による。`docs/pcl/backend/architecture.md` の依存してよい先の表の C31 と、被依存の表の C14）。C01 は、アプリの外の部品の一覧だけを見る形で残した（一覧は変えていない）。C05 の列を外した。

@@ -66,7 +66,7 @@
 22. SchemaQueries（情報スキーマの読み手: MysqlSchemaQueries・PostgresSchemaQueries） — 26 列
 23. 見本の対象DB の初期化の台本（`docker/targetdb/<種類>/`） — 6 列
 24. （2巡目 段3で `docs/pcl/backend/common.md` の「ContainerRuntimeRequirement」へ移した: ContainerRuntimeCheck（コンテナの実行環境の確かめ））
-25. 構造の決まり（targetdb の境界と、対象DB のテストの拡張の順） — 10 列
+25. 構造の決まり（targetdb の境界と、対象DB のテストの拡張の順） — 8 列
 
 ## 重複候補の要約
 
@@ -112,6 +112,8 @@
 - 消した（9 メソッド・20 列）: `WriteStepTest#keepsTheResults`、`TargetSchemaReaderTest#connectionFailures`、`JdbcTargetWriteAccessTest#rollback`・`#borrowFailure`、`TargetDataSourceConfigTest#urlAndDriverByType`・`#condition`・`#readConnectionInitSql`、`TargetWriteDataSourceConfigTest#connectionInitSql`・`#condition`。表 6・14・15・19・21 から外した。
 - 残した（11 メソッド）: `WriteStepTest#inspectionFunctionsAreRequired`、`TargetSchemaResultTest#threeKinds`・`#twoReasons`、`TargetSchemaReaderTest#unconfigured`・`#warningCarriesKindOnly`、`JdbcTargetWriteAccessTest#commit`・`#rollbackToSavepointThenInspect`、`TargetDataSourceConfigTest#poolSettings`・`#createDoesNotConnect`、`TargetWriteDataSourceConfigTest#poolSettings`・`#createDoesNotConnect`。理由は各表の変換メモの「残した（3巡目 層の重なり）」。
 - 今は 24 枚の表・329 列（前は 349 列）。
+
+機能の境界の表にまとめたとき（機能の間の依存の向きの規則を `FeatureDependencyArchitectureTest` の1つの表へ移した）、構造の決まり（targetdb の境界と、対象DB のテストの拡張の順）の表から2列（C01・C02）を外した。今は 24 枚の表・327 列（前は 329 列）。
 
 
 ---
@@ -1287,30 +1289,26 @@
 ## 構造の決まり（targetdb の境界と、対象DB のテストの拡張の順）
 
 ### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[検査するクラスの範囲]** |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ `targetdb` の外のクラス（本体） | ◯ |  |  |  |  |  |  |  |  |  |
-| IN | IN-1.2 | └ `targetdb` のクラス（本体） |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| IN | IN-1.3 | └ `cherry.mastersmith` のテストのクラス全体（見本を除く） |  |  |  |  |  |  |  | ◯ |  |  |
-| IN | IN-1.4 | └ 誤った順と正しい順の見本のクラス |  |  |  |  |  |  |  |  | ◯ | ◯ |
-| OU | OU-1 | **[依存とパッケージ]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ `targetdb.config`・`targetdb.repository` に依存しない | ◯ |  |  |  |  |  |  |  |  |  |
-| OU | OU-1.2 | └ DSL・DSL の管理・web の層に依存しない |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-1.3 | └ 直下・config・domain・repository・service の5つのパッケージにだけ置く（web 層を持たない） |  |  | ◯ |  |  |  |  |  |  |  |
-| OU | OU-2 | **[JDBC とトランザクション]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 読み取りの `executeQuery` の呼び出しが実際にある（規則の空振りでない） |  |  |  | ◯ |  |  |  |  |  |  |
-| OU | OU-2.2 | └ 書き込み・DDL の JDBC と Spring JDBC の操作を呼ばない |  |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-2.3 | └ `JdbcTemplate` に依存しない |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-2.4 | └ `@Transactional` に依存しない |  |  |  |  |  |  | ◯ |  |  |  |
-| OU | OU-3 | **[拡張の登録の順]** |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ 両方の拡張を登録するクラスが実際にあり、すべてログの取り込みを先に登録している |  |  |  |  |  |  |  | ◯ |  |  |
-| OU | OU-3.2 | └ 誤った順の見本だけを違反として報告する |  |  |  |  |  |  |  |  | ◯ |  |
-| OU | OU-3.3 | └ 登録の順のとおりに拡張を読み取る |  |  |  |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[検査するクラスの範囲]** |   |   |   |   |   |   |   |   |
+| IN | IN-1.2 | └ `targetdb` のクラス（本体） | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |
+| IN | IN-1.3 | └ `cherry.mastersmith` のテストのクラス全体（見本を除く） |   |   |   |   |   | ◯ |   |   |
+| IN | IN-1.4 | └ 誤った順と正しい順の見本のクラス |   |   |   |   |   |   | ◯ | ◯ |
+| OU | OU-1 | **[依存とパッケージ]** |   |   |   |   |   |   |   |   |
+| OU | OU-1.3 | └ 直下・config・domain・repository・service の5つのパッケージにだけ置く（web 層を持たない） | ◯ |   |   |   |   |   |   |   |
+| OU | OU-2 | **[JDBC とトランザクション]** |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 読み取りの `executeQuery` の呼び出しが実際にある（規則の空振りでない） |   | ◯ |   |   |   |   |   |   |
+| OU | OU-2.2 | └ 書き込み・DDL の JDBC と Spring JDBC の操作を呼ばない |   |   | ◯ |   |   |   |   |   |
+| OU | OU-2.3 | └ `JdbcTemplate` に依存しない |   |   |   | ◯ |   |   |   |   |
+| OU | OU-2.4 | └ `@Transactional` に依存しない |   |   |   |   | ◯ |   |   |   |
+| OU | OU-3 | **[拡張の登録の順]** |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ 両方の拡張を登録するクラスが実際にあり、すべてログの取り込みを先に登録している |   |   |   |   |   | ◯ |   |   |
+| OU | OU-3.2 | └ 誤った順の見本だけを違反として報告する |   |   |   |   |   |   | ◯ |   |
+| OU | OU-3.3 | └ 登録の順のとおりに拡張を読み取る |   |   |   |   |   |   |   | ◯ |
 
 ### 2. 列とテストの対応表
-- C01: `TargetDbBoundaryArchitectureTest#configAndRepositoryStayInside` [Arch]
-- C02・C03: `TargetDbBoundaryArchitectureTest#targetdbDoesNotKnowTheDsl` [Arch]
+- C03: `TargetDbBoundaryArchitectureTest#onlyKnownSubPackages` [Arch] — もとの `#targetdbDoesNotKnowTheDsl` の2つ目の規則（規則の文は変えていない）
 - C04〜C06: `TargetDbBoundaryArchitectureTest#noUpdateOperations` [Arch]
 - C07: `TargetDbBoundaryArchitectureTest#noTransactions` [Arch]
 - C08: `ExtensionOrderArchitectureTest#outputCaptureIsRegisteredFirst` [Arch]
@@ -1321,4 +1319,5 @@
 - 重複候補: C07（`@Transactional` に依存しない）は、`targetdb` の書き込みの口（`JdbcTargetWriteAccess`）がトランザクションの管理を名前で使う形と両立している。業務データの境界の検査（`docs/pcl/backend/businessdata-service.md` の構造の決まり）にも同じ形の規則があるが、対象のパッケージが違うため重複ではない。
 - 重複候補: C05 は書き込みの JDBC の操作を禁じるが、`JdbcTargetWriteAccess` の書き込みは `businessdata.repository` の `RowSqlExecutor` が文を流す形のため成り立つ。業務データの側の「文を作る・実行する所の一覧」（`businessdata-service.md` の構造の決まりの C05）は `targetdb.repository` の3つのクラスを許しており、こちらの規則（書き込みは無し）と合わせて読む。
 - `ExtensionOrderArchitectureTest` は `testsupport/` に置かれているが、構造の検査のため表にした。
+- まとめた（機能の境界の表）: C01（`#configAndRepositoryStayInside`。targetdb の外から targetdb.config・targetdb.repository に依存しない）と、C02（もとの `#targetdbDoesNotKnowTheDsl` の1つ目の規則。DSL・DSL の管理・web の層に依存しない）を、`FeatureDependencyArchitectureTest` の1つの表（targetdb の行。ほかの行に targetdb の config・repository を書かない）へ移し、列を外した（依頼者の承認による。`docs/pcl/backend/architecture.md` の依存してよい先の表の C22 と、被依存の表の C09）。C03 は、2つ目の規則（下位のパッケージの一覧）だけの `#onlyKnownSubPackages` として残した。
 

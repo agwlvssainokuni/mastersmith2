@@ -72,7 +72,7 @@
 - 消した・移した: `MailSecretLeakIT` を消し、「メールの秘密の値がログに出ないこと（MailSecretLeakIT）」の表（6 列）を外した。成功の送信（もとの C01）は `ApplicationSecretLeakIT.InvitationsAndMail#directMail`（architecture.md の「アプリ全体の漏えいの防止」の表）が受け持つ（もとの C01 だけが見ていた、sample のテンプレートの件名と本文の文面がログに出ないことの確かめは移していない）。接続の失敗・応答しない受け手・認証と宛先の拒否（もとの C02〜C05）は `MailSendFailureIT` へ戻し、入力の誤り（もとの C06）は `MailHeaderInjectionIT` へ移した。どれも実際の SMTP への送信の表の C16〜C20 に足した（2巡目 段1でこの表から秘密の値の表へ移した C06・C07・C09・C11 と同じ場面）。
 - 移した先の準備: `MailSendFailureIT` の2本は、もとと同じく TRACE の設定で受け手ごとにアプリを起動し、止める前に水準を戻す（同じ JVM の後のテストへ TRACE を残さないため）。`MailHeaderInjectionIT#inputErrorLogsOnlyTheKeys` は、クラスで1回起動したアプリのまま送る間だけ TRACE にし、追跡が送信の入口を出していることの確かめを足した。
 
-3巡目 層の重なり（同じ入力と結果を結合テストが確かめる単体テストを消す）で、`SmtpMailTransportTest#composesHtmlOnlyMessage`（SmtpMailTransport の表の C01）を消した（実際の SMTP への送信の表の C01・C03・C04 に含まれる）。今は 19 枚の表・226 列（前は 227 列）。調べの報告で消す区分だった次のテストは、挙がった結合テストが同じ入力か結果を確かめていないため、消さなかった（各表の変換メモ）。
+3巡目 層の重なり（同じ入力と結果を結合テストが確かめる単体テストを消す）で、`SmtpMailTransportTest#composesHtmlOnlyMessage`（SmtpMailTransport の表の C01）を消した（実際の SMTP への送信の表の C01・C03・C04 に含まれる）。今は 19 枚の表・226 列（前は 227 列）。機能の境界の表にまとめたとき（機能の間の依存の向きの規則を `FeatureDependencyArchitectureTest` の1つの表へ移した）、構造の決まり（mail の境界）の表から2列（C01・C03）を外した。今は 19 枚の表・224 列（前は 226 列）。調べの報告で消す区分だった次のテストは、挙がった結合テストが同じ入力か結果を確かめていないため、消さなかった（各表の変換メモ）。
 - `MailRequestTest` の2件（作った後に元の Map を変えても及ばないこと・変えられないこと、Map そのものが null のとき空になること）
 - `SmtpMailSenderTest#notConfigured`・`#validationFailure`・`#sentResultIsReturned`・`#failureLogsOneWarning`（設定の無い送信の NOT_CONFIGURED、ログの鍵と件数、Observation のタグ）
 - `SmtpMailTransportTest#japaneseDisplayName`・`#classifiedFailure`（From のヘッダーの MIME の符号化、分類した失敗の例外の型の名前）
@@ -907,32 +907,27 @@
 ### 構造の決まり（mail の境界）
 
 #### 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[検査の対象（本体のクラス）]** |  |  |  |  |  |  |  |
-| IN | IN-1.1 | └ mail のパッケージの下のクラス | ◯ | ◯ |  | ◯ |  | ◯ | ◯ |
-| IN | IN-1.2 | └ mail の外のクラス |  |  | ◯ |  |  |  |  |
-| IN | IN-1.3 | └ mail.template の下のクラス（規則の見分けの確かめ） |  |  |  |  | ◯ |  |  |
-| OU | OU-1 | **[依存の向き]** |  |  |  |  |  |  |  |
-| OU | OU-1.1 | └ ほかの機能（利用者・認証・監査・権限・DSL・DSL の管理・対象DB・招待・見た目）と config・web 層・repository 層に依存しない | ◯ |  |  |  |  |  |  |
-| OU | OU-1.2 | └ mail の外からは service と domain だけを使い、config・template・transport を使わない |  |  | ◯ |  |  |  |  |
-| OU | OU-2 | **[パッケージの形]** |  |  |  |  |  |  |  |
-| OU | OU-2.1 | └ 下位のパッケージは service・domain・config・template・transport だけ |  | ◯ |  |  |  |  |  |
-| OU | OU-3 | **[トランザクション]** |  |  |  |  |  |  |  |
-| OU | OU-3.1 | └ クラスにもメソッドにも Transactional（2種類）が付かず、トランザクションと永続化の部品に依存しない |  |  |  | ◯ |  |  |  |
-| OU | OU-4 | **[外の部品の置き場]** |  |  |  |  |  |  |  |
-| OU | OU-4.1 | └ template は Mustache のエンジンを実際に使う |  |  |  |  | ◯ |  |  |
-| OU | OU-4.2 | └ Mustache のエンジンは template だけが使う |  |  |  |  |  | ◯ |  |
-| OU | OU-4.3 | └ メールの部品（jakarta.mail・Spring のメール）は transport と config だけが使う |  |  |  |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C02 | C04 | C05 | C06 | C07 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[検査の対象（本体のクラス）]** |   |   |   |   |   |
+| IN | IN-1.1 | └ mail のパッケージの下のクラス | ◯ | ◯ |   | ◯ | ◯ |
+| IN | IN-1.3 | └ mail.template の下のクラス（規則の見分けの確かめ） |   |   | ◯ |   |   |
+| OU | OU-2 | **[パッケージの形]** |   |   |   |   |   |
+| OU | OU-2.1 | └ 下位のパッケージは service・domain・config・template・transport だけ | ◯ |   |   |   |   |
+| OU | OU-3 | **[トランザクション]** |   |   |   |   |   |
+| OU | OU-3.1 | └ クラスにもメソッドにも Transactional（2種類）が付かず、トランザクションと永続化の部品に依存しない |   | ◯ |   |   |   |
+| OU | OU-4 | **[外の部品の置き場]** |   |   |   |   |   |
+| OU | OU-4.1 | └ template は Mustache のエンジンを実際に使う |   |   | ◯ |   |   |
+| OU | OU-4.2 | └ Mustache のエンジンは template だけが使う |   |   |   | ◯ |   |
+| OU | OU-4.3 | └ メールの部品（jakarta.mail・Spring のメール）は transport と config だけが使う |   |   |   |   | ◯ |
 
 #### 2. 列とテストの対応表
-- C01: `MailBoundaryArchitectureTest#mailStaysIndependent` [Arch]
 - C02: `MailBoundaryArchitectureTest#onlyKnownSubPackages` [Arch]
-- C03: `MailBoundaryArchitectureTest#onlyServiceAndDomainAreUsedFromOutside` [Arch]
 - C04: `MailBoundaryArchitectureTest#noTransactions` [Arch]
 - C05〜C07: `MailBoundaryArchitectureTest#externalComponentsStayInPlace`（3つの確かめ） [Arch]
 
 #### 3. 変換メモ・抜け漏れ/要確認事項
 - 重複候補: C01 の「web 層・repository 層に依存しない」と C02 の「下位のパッケージが決まった5つだけ」は、web・repository を持たないことを別の向きから確かめる（C01 は依存、C02 は置き場）。意図が違うため残してよい。
 - 機能ごとの境界テストは決まり（Code Style の `<機能>BoundaryArchitectureTest`）で必要なため、消す候補にしない。
+- まとめた（機能の境界の表）: C01（`#mailStaysIndependent`。ほかの機能・config・どの機能の web と repository の層にも依存しない）と C03（`#onlyServiceAndDomainAreUsedFromOutside`。mail の外からは service と domain だけを使う）を、`FeatureDependencyArchitectureTest` の1つの表（mail の行。ほかの行に mail の config・template・transport を書かない）へ移し、列を外した（依頼者の承認による。`docs/pcl/backend/architecture.md` の依存してよい先の表の C17 と、被依存の表の C07）。上の C01 と C02 の組は、表の mail の行と C02 の組になった。
 

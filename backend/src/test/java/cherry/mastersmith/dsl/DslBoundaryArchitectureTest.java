@@ -27,8 +27,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * U2 の境界の構造の検査（ADR-001・ADR-009、NFR3.5、unit-of-work.md の U2）。{@code TargetDbBoundaryArchitectureTest} と同じ
- * 置き方で、U2 のパッケージの下に置く。
+ * DSL の読み込み（{@code dsl}）の中の構造の検査（下位のパッケージと、YAML の読み手の使い方）。
+ *
+ * <p>dsl が対象DB・DSL の管理・どの機能の web と repository の層も知らないことと、dsl.parse・dsl.validate を dsl の外から使わない
+ * ことは、機能の間の依存の表（{@code FeatureDependencyArchitectureTest}）が受け持つ。
  */
 class DslBoundaryArchitectureTest {
 
@@ -42,19 +44,8 @@ class DslBoundaryArchitectureTest {
                     && call.getName().startsWith("load"));
 
     @Test
-    @DisplayName("dsl knows nothing about the target database, the DSL management, web layers or repositories")
-    void dslStaysIndependent() {
-        noClasses()
-                .that()
-                .resideInAPackage(DSL)
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage(
-                        "cherry.mastersmith.targetdb..",
-                        "cherry.mastersmith.dslmanage..",
-                        "cherry.mastersmith..web..",
-                        "cherry.mastersmith..repository..")
-                .check(CLASSES);
+    @DisplayName("dsl has only the domain, parse, validate and service sub-packages")
+    void onlyKnownSubPackages() {
         classes()
                 .that()
                 .resideInAPackage(DSL)
@@ -66,19 +57,6 @@ class DslBoundaryArchitectureTest {
                         "cherry.mastersmith.dsl.validate",
                         "cherry.mastersmith.dsl.service")
                 .as("dsl は API を持たないため web 層・repository 層を持たない")
-                .check(CLASSES);
-    }
-
-    @Test
-    @DisplayName("parse and validate are used only inside dsl")
-    void parseAndValidateStayInside() {
-        noClasses()
-                .that()
-                .resideOutsideOfPackage(DSL)
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage("cherry.mastersmith.dsl.parse..", "cherry.mastersmith.dsl.validate..")
-                .allowEmptyShould(true)
                 .check(CLASSES);
     }
 

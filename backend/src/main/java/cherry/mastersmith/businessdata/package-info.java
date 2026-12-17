@@ -19,7 +19,7 @@
  *
  * <p>権限は {@code role} の権限の写し（{@code PermissionSnapshot}）1つで判定し、同じ写しの DSL で名前を照らしてから SQL に使う。
  * 行の SQL を組み立てて実行するのは {@code repository} の {@code RowSqlExecutor} だけで、対象DB の接続は {@code targetdb.service}
- * の読み取りの口（{@code TargetReadAccess}）から貸す形で受け取る。依存してよい相手と SQL を実行してよい場所は
+ * の読み取りの口（{@code TargetReadAccess}）から貸す形で受け取る。依存してよい相手は {@code FeatureDependencyArchitectureTest}、SQL を実行してよい場所は
  * {@code BusinessDataBoundaryArchitectureTest} で固める。
  */
 package cherry.mastersmith.businessdata;

@@ -25,21 +25,18 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@code group}（グループの管理）の境界の構造の検査（Intent 261004-role-menu の U3、{@code logical-components.md} 2節の6項目、NFR6.6、
- * {@code team.md} の Code Style「新しく作る機能は境界テストを置く」）。
+ * {@code group}（グループの管理）の中の構造の検査。
  *
  * <ul>
- *   <li>{@code group} は {@code role}・{@code audit}・{@code useradmin} に依存しない（アプリの中で依存してよいのは {@code user} と
- *       {@code common}）
- *   <li>{@code group} に依存してよいのは {@code role}（口だけ）と {@code audit}（出来事の型だけ）
  *   <li>{@code group.store} を使うのは {@code group.service} だけ
  *   <li>{@code group.service} は {@code EntityManager} を使わない
  *   <li>{@code group.repository} は書き込みの方法・{@code @Modifying} を持たず、{@code CrudRepository} を継がない
  *   <li>トランザクションの境界は {@code group.service} の {@code TransactionTemplate} だけ（{@code @Transactional} を付けない）
  * </ul>
  *
- * <p>規則が空振りしないよう、各規則に「規則が依存を見分けている」ことの確かめを添える（既存の境界テストと同じ形）。既存の全体の決まり
- * （ArchitectureTest）とほかの機能の境界テストは変えない。
+ * <p>規則が空振りしないよう、各規則に「規則が依存を見分けている」ことの確かめを添える。{@code group} が role・audit・useradmin に
+ * 依存しないことと、{@code group} に依存してよいのは role と audit だけであることは、機能の間の依存の表
+ * （{@code FeatureDependencyArchitectureTest}）が受け持つ。
  */
 class GroupBoundaryArchitectureTest {
 
@@ -66,39 +63,6 @@ class GroupBoundaryArchitectureTest {
                 .filter(javaClass -> javaClass.getPackageName().startsWith(fromPrefix))
                 .flatMap(javaClass -> javaClass.getDirectDependenciesFromSelf().stream())
                 .anyMatch(dependency -> dependency.getTargetClass().getName().equals(targetClassName));
-    }
-
-    @Test
-    @DisplayName("group depends on neither role, audit nor useradmin")
-    void groupDoesNotDependOnItsUsers() {
-        noClasses()
-                .that()
-                .resideInAPackage(GROUP)
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage(
-                        "cherry.mastersmith.role..", "cherry.mastersmith.audit..", "cherry.mastersmith.useradmin..")
-                .check(CLASSES);
-        assertThat(dependsOnPackage("cherry.mastersmith.group", "cherry.mastersmith.user."))
-                .as("規則が依存を見分けている（user は実際に使っている）")
-                .isTrue();
-    }
-
-    @Test
-    @DisplayName("outside group only role and audit may depend on it")
-    void onlyRoleAndAuditDependOnGroup() {
-        noClasses()
-                .that()
-                .resideOutsideOfPackages(GROUP, "cherry.mastersmith.role..", "cherry.mastersmith.audit..")
-                .should()
-                .dependOnClassesThat()
-                .resideInAPackage(GROUP)
-                .check(CLASSES);
-        assertThat(dependsOnPackage("cherry.mastersmith.audit", "cherry.mastersmith.group"))
-                .as("規則が依存を見分けている（audit は実際に group の出来事を使っている）")
-                .isTrue();
-        assertThat(dependsOnPackage("cherry.mastersmith.role", "cherry.mastersmith.group.service"))
-                .isTrue();
     }
 
     @Test

@@ -15,57 +15,25 @@
  */
 package cherry.mastersmith.dslmanage;
 
-import static com.tngtech.archunit.base.DescribedPredicate.not;
-import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
-import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import cherry.mastersmith.common.testsupport.ArchClasses;
-import com.tngtech.archunit.base.DescribedPredicate;
-import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * U3 の境界の構造の検査（ADR-001、NFR4.7・NFR4.9、logical-components.md、unit-of-work.md の U3）。
- * {@code TargetDbBoundaryArchitectureTest}・{@code DslBoundaryArchitectureTest} と同じ置き方で、U3 のパッケージの上に置く。
+ * DSL の生成（{@code dslmanage.generate}）の中の構造の検査（下位のパッケージ、DB と YAML の部品の使い方）。
+ *
+ * <p>generate がアプリの中で使ってよいのは targetdb と dsl の service・domain のパッケージだけであることは、機能の間の依存の表
+ * （{@code FeatureDependencyArchitectureTest}）が受け持つ。
  */
 class DslManageGenerateBoundaryArchitectureTest {
 
     private static final String GENERATE = "cherry.mastersmith.dslmanage.generate..";
 
     private static final JavaClasses CLASSES = ArchClasses.production();
-
-    @Test
-    @DisplayName("generate uses only the service and domain of targetdb and dsl among the application packages")
-    void onlyServiceAndDomainOfU1AndU2() {
-        DescribedPredicate<JavaClass> otherApplicationClasses = resideInAPackage("cherry.mastersmith..")
-                .and(not(resideInAnyPackage(
-                        GENERATE,
-                        "cherry.mastersmith.targetdb.service",
-                        "cherry.mastersmith.targetdb.domain",
-                        "cherry.mastersmith.dsl.service",
-                        "cherry.mastersmith.dsl.domain")));
-        noClasses()
-                .that()
-                .resideInAPackage(GENERATE)
-                .should()
-                .dependOnClassesThat(otherApplicationClasses)
-                .check(CLASSES);
-        noClasses()
-                .that()
-                .resideInAPackage(GENERATE)
-                .should()
-                .dependOnClassesThat()
-                .resideInAnyPackage(
-                        "cherry.mastersmith.targetdb.config..",
-                        "cherry.mastersmith.targetdb.repository..",
-                        "cherry.mastersmith.dsl.parse..",
-                        "cherry.mastersmith.dsl.validate..")
-                .check(CLASSES);
-    }
 
     @Test
     @DisplayName("generate has no web or repository layer and touches neither JPA nor JDBC")
