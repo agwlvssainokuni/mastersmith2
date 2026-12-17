@@ -16,7 +16,7 @@
 #   起動: docker compose -p mastersmith-perf -f docker/perf/compose.yaml up -d --wait
 #   消す: docker compose -p mastersmith-perf -f docker/perf/compose.yaml down -v
 # 仮の署名鍵・仮の管理者は、リポジトリの外に作る一時の環境ファイル（MASTERSMITH_PERF_ENV_FILE で場所を渡す）から読む。
-# イメージは配備と同じ mastersmith:local を使う（事前に docker compose build で作っておく）。手順は perf/README.md。
+# イメージは配備と同じ mastersmith2:local を使う（事前に docker compose build で作っておく）。手順は perf/README.md。
 # DSL の時間を測るときは、対象DB（MySQL・MariaDB・PostgreSQL）を profile で1つずつ起動し、
 # アプリの接続先を一時の環境ファイル（MASTERSMITH_PERF_APP_TARGETDB_ENV_FILE）で渡す。手順は perf/README.md の「DSL の時間を測る」。
 # 業務データの負荷の試験（Intent 261016-business-data-views の U1）では、対象DB の設定（バッファープール・共有バッファー）とメモリの上限を
@@ -26,7 +26,7 @@ name: mastersmith-perf
 
 services:
   app:
-    image: mastersmith:${MASTERSMITH_IMAGE_TAG:-local}
+    image: mastersmith2:${MASTERSMITH_IMAGE_TAG:-local}
     ports:
       - "127.0.0.1:18080:8080"
     env_file:

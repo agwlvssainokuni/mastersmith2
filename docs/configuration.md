@@ -8,6 +8,7 @@
 
 | 環境変数 | 既定値 | 内容 |
 |---|---|---|
+| `MASTERSMITH_HTTP_PORT` | `8080` | アプリを開く PC の側の番号（`docker compose` だけが使う。`127.0.0.1` にだけ結ぶ）。同じ PC で 8080 を使うほかのアプリと同時に動かすときに変える。変えたらその番号の URL で開き、`MASTERSMITH_WEB_BASE_URL` を入れているときは同じ番号にそろえる |
 | `MASTERSMITH_CONTAINER_CPUS` | `4` | アプリのコンテナの CPU の上限（`docker compose` だけが使う）。Docker の VM の CPU が 4 に満たない PC では下げる。照合の時間の目標は 4 が前提 |
 | `MASTERSMITH_CONTAINER_MEMORY` | `2g` | アプリのコンテナのメモリの上限（`docker compose` だけが使う。`1g`・`1536m` の形）。colima の VM が CPU 4・メモリ 6GiB に満たない PC では下げる。1g では高い負荷で止まりうる（`docs/deployment.md` の「コンテナの資源の上限」の「既知の制約」） |
 | `MASTERSMITH_JAVA_OPTIONS` | なし | JVM に足す引数（空白で区切る。例: `-XX:MaxRAMPercentage=40.0 -XX:MaxMetaspaceSize=256m`）。既定の引数（最大ヒープはメモリの上限の 50%、ヒープが尽きたら JVM を止める、タイムゾーン Asia/Tokyo（対象DB の日時の受け渡しと画面の時刻はこの値に依らない。`docs/target-db.md` の「日時・時刻の値」）、H2 の詰め直しのスレッド 1 本）の後ろに置くため、同じ指定は上書きになる。空白を含む値は扱わない。イメージの作り直しは要らず、コンテナの作り直し（`docker compose up -d`）で効く |

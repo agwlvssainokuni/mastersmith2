@@ -32,7 +32,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-readonly IMAGE="mastersmith:${MASTERSMITH_IMAGE_TAG:-local}"
+readonly IMAGE="mastersmith2:${MASTERSMITH_IMAGE_TAG:-local}"
 # JVM を動かすときのコンテナのメモリの上限（小さくして、今の VM でも配備したアプリと並べて動かせるようにする）。
 readonly JVM_LIMIT=512m
 readonly JVM_LIMIT_BYTES=536870912

@@ -22,7 +22,7 @@
 # （使い捨てのアプリにだけ health,metrics を公開する。配備したアプリの公開の範囲は変えない）。
 #
 # 使い方（プロジェクトのルートで。事前に WAR とイメージを作る。配備に使うタグ local は上書きしない）:
-#   ./gradlew :backend:bootWar && docker build -t mastersmith:perf-dsl .
+#   ./gradlew :backend:bootWar && docker build -t mastersmith2:perf-dsl .
 #   MASTERSMITH_IMAGE_TAG=perf-dsl ./perf/dsl-timing.sh postgres mysql mariadb
 #   MASTERSMITH_IMAGE_TAG=perf-dsl ./perf/dsl-timing.sh --ui postgres   # 画面の時間（perf/ui/dsl-ui-timing.mjs）も測る
 # 追加の確かめ（どれも上の測定の後に行う。組み合わせてよい）:
@@ -50,7 +50,7 @@
 #   KEEP=1                        終わっても使い捨ての環境を消さない（種類は1つだけ。後で down -v と一時ディレクトリの削除を手で行う）
 #
 # 秘密情報（署名鍵・仮の管理者のパスワード・対象DB のパスワード）は乱数で作り、ホームの下の一時ディレクトリ（権限 700）に置く。
-# 値は表示せず、終わったら消す。配備したアプリ（プロジェクト mastersmith）には触れない（別のプロジェクト名 mastersmith-perf）。
+# 値は表示せず、終わったら消す。配備したアプリ（プロジェクト mastersmith2）には触れない（別のプロジェクト名 mastersmith-perf）。
 set -euo pipefail
 # 業務データの負荷の試験（perf/README.md の「業務データの場面」）で export した対象DB の設定とメモリの上限を外し、既定の値で測る
 unset MASTERSMITH_PERF_TARGETDB_MYSQL_BUFFER_POOL MASTERSMITH_PERF_TARGETDB_MYSQL_MEMORY MASTERSMITH_PERF_TARGETDB_MARIADB_BUFFER_POOL \
@@ -117,8 +117,8 @@ if [ -n "$(compose "${ALL_PROFILES[@]}" ps -aq 2> /dev/null)" ]; then
   echo "使い捨ての環境（${PROJECT}）が既に動いています。先に down -v で片付けてください。" >&2
   exit 1
 fi
-if ! docker image inspect "mastersmith:${MASTERSMITH_IMAGE_TAG}" > /dev/null 2>&1; then
-  echo "イメージ mastersmith:${MASTERSMITH_IMAGE_TAG} がありません。README の手順で作ってください。" >&2
+if ! docker image inspect "mastersmith2:${MASTERSMITH_IMAGE_TAG}" > /dev/null 2>&1; then
+  echo "イメージ mastersmith2:${MASTERSMITH_IMAGE_TAG} がありません。README の手順で作ってください。" >&2
   exit 1
 fi
 
@@ -175,7 +175,7 @@ log "結果の置き場: ${OUT_DIR}"
 {
   echo "date=$(date '+%Y-%m-%dT%H:%M:%S%z')"
   echo "commit=$(git -C "${ROOT}" rev-parse --short HEAD)"
-  echo "image=mastersmith:${MASTERSMITH_IMAGE_TAG} $(docker image inspect -f '{{.Id}}' "mastersmith:${MASTERSMITH_IMAGE_TAG}")"
+  echo "image=mastersmith2:${MASTERSMITH_IMAGE_TAG} $(docker image inspect -f '{{.Id}}' "mastersmith2:${MASTERSMITH_IMAGE_TAG}")"
   echo "cpus=${MASTERSMITH_CONTAINER_CPUS} memory=${MASTERSMITH_CONTAINER_MEMORY} repeat=${REPEAT} storage_rounds=${STORAGE_ROUNDS}"
   echo "db_url=${PERF_DB_URL:-（既定。application.yaml の MASTERSMITH_DB_URL の既定値）}"
   echo "colima=$(colima list 2> /dev/null | awk 'NR==2 {print "cpus=" $4 " memory=" $5}')"
@@ -479,7 +479,7 @@ run_kind() {
     printf 'stop_seconds=%s.%03d\n' "$(((stop_end - stop_start) / 1000))" "$(((stop_end - stop_start) % 1000))" >> "${KIND_DIR}/stop-state.txt"
     docker logs "${APP}" > "${KIND_DIR}/app-before-restart.log" 2>&1
     # 止めている間の H2 のファイル（閉じた後の大きさ）。同じイメージを一時のコンテナで起動し、ボリュームを読むだけにする。
-    docker run --rm --entrypoint sh -v "${PROJECT}_perf-data:/d:ro" "mastersmith:${MASTERSMITH_IMAGE_TAG}" \
+    docker run --rm --entrypoint sh -v "${PROJECT}_perf-data:/d:ro" "mastersmith2:${MASTERSMITH_IMAGE_TAG}" \
       -c 'ls -l /d; du -sk /d' > "${KIND_DIR}/data-while-stopped.txt"
     local start_start start_end
     start_start=$(now_ms)

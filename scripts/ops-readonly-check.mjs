@@ -24,6 +24,7 @@
 // 出すもの（Markdown）:
 //   1. 動いているコンテナごとのイメージの版とダイジェスト（docker inspect の RepoDigests）と、compose.yaml の image: の比べ。
 //      食い違うものは「食い違い」と示す。版が変数（${…}）で決まるサービスは、名前だけを比べる（.env の値は読まないため）。
+//      比べるのは compose.yaml の name: と同じプロジェクトのコンテナだけで、ほかのプロジェクトのコンテナは名前だけを並べる。
 //   2. .env と .env.example の環境変数の名前の数と、片方にだけある名前（名前だけ。値は読まない）。
 //   3. WAR の SHA-256。
 //   4. .env の更新の時刻。
@@ -35,7 +36,7 @@
 // 決まり:
 // - .env は行ごとに最初の `=` の左側（名前）だけを切り出して使い、右側（値）は切り出さず、使わず、出さない。
 //   コメントの行（# で始まる）は名前の形に当たらないため数えない。
-// - docker inspect は --format で決まった項目（名前・イメージ・サービスのラベル・状態）だけを取り出す（環境変数の値を含む
+// - docker inspect は --format で決まった項目（名前・イメージ・サービスとプロジェクトのラベル・状態）だけを取り出す（環境変数の値を含む
 //   Config.Env を読まない）。DOCKER_HOST は値（ホームの下のソケットのパス）を出さず、設定の有無だけを出す。
 // - 外の道具の標準エラーは出さない（ソケットのパスなどホームの下のパスを含みうるため）。
 import { spawnSync } from 'node:child_process'
@@ -117,6 +118,14 @@ function readComposeImages(file) {
   return images
 }
 
+/**
+ * compose.yaml の最上位の name:（プロジェクトの名前）を読む。無ければ、Compose の既定と同じくディレクトリの名前を使う。
+ */
+function readComposeProjectName(file) {
+  const match = /^name:\s*['"]?([A-Za-z0-9_.-]+)['"]?\s*$/m.exec(readFileSync(file, 'utf8'))
+  return match ? match[1] : path.basename(path.dirname(file)).toLowerCase()
+}
+
 /** image: の値を、名前・版・ダイジェストに分ける。 */
 function splitImage(reference) {
   const at = reference.indexOf('@')
@@ -152,13 +161,18 @@ function checkContainers(out, composeFile) {
     return null
   }
   const expected = readComposeImages(path.resolve(repoRoot, composeFile))
+  // 同じ PC のほかのプロジェクトのコンテナは、サービスの名前が同じでも比べない（取り違えて食い違いや一致と示さないため）。
+  const project = readComposeProjectName(path.resolve(repoRoot, composeFile))
+  out.push(`- compose のプロジェクト: ${project}`)
+  out.push('')
   if (ids.length === 0) {
     out.push('- コンテナが無い（動いているコンテナが 0 件）')
     out.push('')
     return 0
   }
   const format =
-    '{{.Name}}\t{{.Config.Image}}\t{{.Image}}\t{{index .Config.Labels "com.docker.compose.service"}}\t{{.State.Status}}'
+    '{{.Name}}\t{{.Config.Image}}\t{{.Image}}\t{{index .Config.Labels "com.docker.compose.service"}}\t{{.State.Status}}' +
+    '\t{{index .Config.Labels "com.docker.compose.project"}}'
   const inspected = docker(['inspect', '--format', format, ...ids])
   if (inspected === null) {
     out.push('- docker inspect が読めない')
@@ -167,11 +181,16 @@ function checkContainers(out, composeFile) {
   }
   let mismatches = 0
   const running = new Set()
+  const others = []
   out.push('| コンテナ | サービス | 動いている版 | ダイジェスト | compose.yaml | 判定 |')
   out.push('|---|---|---|---|---|---|')
   for (const line of inspected.split('\n').filter((l) => l.trim() !== '')) {
-    const [rawName, configImage, imageId, service, status] = line.split('\t')
+    const [rawName, configImage, imageId, service, status, owner] = line.split('\t')
     const name = rawName.replace(/^\//, '')
+    if (owner !== project) {
+      others.push(`${name}（${owner || 'compose の外'}）`)
+      continue
+    }
     const repoDigestsJson = docker([
       'image',
       'inspect',
@@ -211,6 +230,9 @@ function checkContainers(out, composeFile) {
   }
   const stopped = [...expected.keys()].filter((s) => !running.has(s))
   out.push('')
+  out.push(
+    `- ほかのプロジェクトのコンテナ（比べない）: ${others.length ? others.join('・') : 'なし'}`,
+  )
   out.push(
     `- 動いていない compose.yaml のサービス: ${stopped.length ? stopped.join('・') : 'なし'}`,
   )

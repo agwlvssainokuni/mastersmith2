@@ -43,7 +43,7 @@ docker compose --profile monitoring stop lgtm   # 見終わったら止め、.en
 - DSL の操作の行の見方は `docs/dsl.md` の「DSL の管理の API」の「DSL の操作の指標とログ」を参照してください。
 - 指標は 60 秒ごとに届きます。起動の直後は空のパネルがあります。起動より前のログ（Spring の起動のログ）は送られません。
 - 監視のコンテナのメモリの上限は 1.5GB（`1536m`）です。900MB では、DSL の行を含むダッシュボードを開いたときに Grafana がメモリの上限で止められました（コンテナは動き続け、画面だけが応答しなくなります）。colima の VM は CPU 4・メモリ 6GiB を前提にしています（アプリ 2GB・見本の対象DB 512MB と合わせて約 4GB。負荷の試験の間は監視を止めます）。VM が小さいときは `docs/deployment.md` の「コンテナの資源の上限」の手順で広げてください（`colima start --cpu 4 --memory 6`）。
-- 集めたデータはボリューム `mastersmith_mastersmith-monitoring` に残ります。消すときは `docker volume rm mastersmith_mastersmith-monitoring`（アプリの内部DBのボリュームとは別です）。
+- 集めたデータはボリューム `mastersmith2_mastersmith-monitoring` に残ります。消すときは `docker volume rm mastersmith2_mastersmith-monitoring`（アプリの内部DBのボリュームとは別です）。
 - **監視の式の値を確かめる要求は、待ちを入れた少ない要求で送ります**。負荷の試験の場面（待ちが無い）は、2 VU でも毎秒 1,500〜2,200 件になり、lgtm の中の受け手（otelcol）と Tempo がメモリの上限で止められ、以後の指標・ログ・トレースが届かなくなります。使い捨ての環境（`perf/README.md`）の k6 の場面 `monitorLight`（1 VU・繰り返しごとに 1〜2 秒の待ち。ヘルスチェック・見た目の設定・管理者の確認用 API を順に回す。毎秒 約 0.6 件）を、指標の送信の周期（60 秒）を複数またぐ長さ（`MONITOR_DURATION` 既定 5 分）で流します。業務データの式（`ms-biz-target-db` など）を確かめるときは `MONITOR_BIZ=1` を足します（先に `bizPrepare`）。流し方は `perf/README.md` の「手元の監視の式の値を確かめる場面」。
 - 外部エクスポートを有効にすると、JVM が `sun.misc.Unsafe` の警告を標準エラーに数行出します（送信に使う protobuf の部品による。1行1件の JSON ではありません）。
 
@@ -132,7 +132,7 @@ docker compose --profile monitoring stop lgtm   # 見終わったら止め、.en
 ```bash
 docker compose stop app
 mkdir -p ~/.mastersmith-backup && chmod 700 ~/.mastersmith-backup
-docker run --rm -v mastersmith_mastersmith-data:/data -v "$HOME/.mastersmith-backup":/backup eclipse-temurin:25.0.5.1_2-jre-noble \
+docker run --rm -v mastersmith2_mastersmith-data:/data -v "$HOME/.mastersmith-backup":/backup eclipse-temurin:25.0.5.1_2-jre-noble \
   tar czf /backup/mastersmith-data-$(date +%Y%m%d%H%M).tgz -C /data .
 docker compose start app
 # 複写を展開し、H2 の道具で読み取り（ACCESS_MODE_DATA=r）で開いて audit_events を読む
@@ -154,7 +154,7 @@ SELECT failure_reason, source_ip, COUNT(*) AS failures
 ### 消してはいけない操作
 
 - **ボリュームを消す操作（`docker compose down -v` など）を、バックアップの前に行わないでください。** 監査ログも一緒に消えます。
-- 版を替える前は、`docs/internal-db.md` の「内部DBのバックアップと戻し方」（H2）または「PostgreSQL の内部DB のバックアップと戻し」（PostgreSQL）の手順で複写を取ります。この手順で監査ログも一緒に守られます。内部DB を PostgreSQL にしているときのボリューム `mastersmith_mastersmith-internal-db-postgres` も、バックアップの前に消さないでください。
+- 版を替える前は、`docs/internal-db.md` の「内部DBのバックアップと戻し方」（H2）または「PostgreSQL の内部DB のバックアップと戻し」（PostgreSQL）の手順で複写を取ります。この手順で監査ログも一緒に守られます。内部DB を PostgreSQL にしているときのボリューム `mastersmith2_mastersmith-internal-db-postgres` も、バックアップの前に消さないでください。
 - 内部DB 用の PostgreSQL（compose の profile `internal-db-postgres`、メモリの上限 512m）を使うときは、colima の VM（6GiB）の中で、アプリ（既定 2g）・手元の監視（1536m）・見本の対象DB（512m）と同時に動かすと上限に近づきます。使うときは、使わない対象DB・手元の監視・負荷の試験を止めます。
 - OS の権限を持つ者によるファイルの直接の書き換えは、アプリでは検知できません（受け入れている危険です）。
 
@@ -169,7 +169,7 @@ node scripts/ops-readonly-check.mjs --compose compose.yaml --env .env --env-exam
 
 出すもの:
 
-1. 動いているコンテナごとのイメージの版とダイジェスト（`docker inspect` の `RepoDigests`）と、`compose.yaml` の `image:` の比べ。版やダイジェストが違うものは「食い違い」と示します（`aidlc/spaces/default/knowledge/aidlc-shared/ops-notes.md` の「コンテナを入れ替えた後は `RepoDigests` を確かめる」の学び。タグだけで固定したイメージは版だけを比べる）。版が変数で決まるサービス（`app` の `mastersmith:${MASTERSMITH_IMAGE_TAG:-local}`）は名前だけを比べます（`.env` の値は読まないため）。動いていない `compose.yaml` のサービスも並べます。
+1. 動いているコンテナごとのイメージの版とダイジェスト（`docker inspect` の `RepoDigests`）と、`compose.yaml` の `image:` の比べ。版やダイジェストが違うものは「食い違い」と示します（`aidlc/spaces/default/knowledge/aidlc-shared/ops-notes.md` の「コンテナを入れ替えた後は `RepoDigests` を確かめる」の学び。タグだけで固定したイメージは版だけを比べる）。版が変数で決まるサービス（`app` の `mastersmith2:${MASTERSMITH_IMAGE_TAG:-local}`）は名前だけを比べます（`.env` の値は読まないため）。比べるのは `compose.yaml` の `name:`（`mastersmith2`）と同じプロジェクトのコンテナだけで、同じ PC のほかのプロジェクトのコンテナは名前だけを並べます（`docs/deployment.md` の「compose のプロジェクトの名前」）。動いていない `compose.yaml` のサービスも並べます。
 2. `.env` と `.env.example` の環境変数の名前の数と、片方にだけある名前（名前だけで、値は読まない）。
 3. WAR（`backend/build/libs/mastersmith.war`）の SHA-256 と大きさ・更新の時刻。
 4. `.env` の更新の時刻。

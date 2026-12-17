@@ -253,10 +253,11 @@ AC:
 
 | 環境変数 | 既定値 | 必須 | 意味 |
 |---|---|---|---|
+| `MASTERSMITH_HTTP_PORT` | `8080` | 任意 | アプリを開く PC の側の番号（`127.0.0.1` にだけ結ぶ） |
 | `MASTERSMITH_CONTAINER_CPUS` | `4` | 任意 | アプリのコンテナの CPU の上限 |
 | `MASTERSMITH_CONTAINER_MEMORY` | `2g` | 任意 | アプリのコンテナのメモリの上限（`1g`・`1536m` の形） |
 | `MASTERSMITH_JAVA_OPTIONS` | なし | 任意 | JVM に足す引数（空白で区切る。空白を含む値は扱わない）。既定の引数の**後ろ**に置くため、同じ指定は上書きになる（PLT-081） |
-| `MASTERSMITH_IMAGE_TAG` | `local` | 任意 | アプリのイメージのタグ（`mastersmith:<タグ>`） |
+| `MASTERSMITH_IMAGE_TAG` | `local` | 任意 | アプリのイメージのタグ（`mastersmith2:<タグ>`） |
 | `MASTERSMITH_INTERNAL_DB_POSTGRES_USER` | 空 | PostgreSQL の内部DB を使うとき必須 | 内部DB 用の PostgreSQL のコンテナに渡す利用者（データを作る最初の起動のときだけ効く） |
 | `MASTERSMITH_INTERNAL_DB_POSTGRES_PASSWORD` | 空 | 同上 | 同じコンテナのパスワード（秘密情報。空だと PostgreSQL が起動を拒む） |
 | `MASTERSMITH_INTERNAL_DB_POSTGRES_DATABASE` | 空 | 同上 | 同じコンテナのデータベース名 |
@@ -605,17 +606,17 @@ AC:
 
 AC:
 
-- Given イメージ、When `docker run --rm --entrypoint id mastersmith:local`、Then `uid=10001`。
+- Given イメージ、When `docker run --rm --entrypoint id mastersmith2:local`、Then `uid=10001`。
 - Given コンテナが動いている、Then コンテナの中のプロセスの番号 1 が java で、引数に `-Duser.timezone=Asia/Tokyo` と `-Dh2.compactThreads=1` がある。
 - Given `MASTERSMITH_JAVA_OPTIONS=-XX:MaxRAMPercentage=60.0`、Then 最大ヒープはメモリの上限の 60%（後ろの指定が勝つ）。
 
 ### PLT-082 compose（手元の配備）
 
-`compose.yaml`（プロジェクトの名前 `mastersmith`）は次のサービスを持ちます。既定の起動（`docker compose up -d --build`）で動くのは `app` だけで、ほかは profile を選んだときだけ動きます。
+`compose.yaml`（プロジェクトの名前 `mastersmith2`。コンテナ・ボリュームの名前とアプリのイメージの名前 `mastersmith2:<タグ>` はここから決まり、同じ PC の別のプロジェクトと重ねない）は次のサービスを持ちます。既定の起動（`docker compose up -d --build`）で動くのは `app` だけで、ほかは profile を選んだときだけ動きます。
 
 | サービス | profile | 役目 | 主な決まり |
 |---|---|---|---|
-| `app` | （既定） | アプリ | 番号は `127.0.0.1:8080` にだけ結ぶ。`.env` を読む（無くてもよい）。`TZ=Asia/Tokyo`。ボリューム `mastersmith-data` を `/app/data` に。CPU の上限 `MASTERSMITH_CONTAINER_CPUS`（既定 4）、メモリの上限 `MASTERSMITH_CONTAINER_MEMORY`（既定 2g）。停止の待ち 45 秒。`restart: "no"`。ログは json-file（10m×3） |
+| `app` | （既定） | アプリ | 番号は `127.0.0.1` にだけ結ぶ（PC の側の番号は `MASTERSMITH_HTTP_PORT`、既定 8080）。`.env` を読む（無くてもよい）。`TZ=Asia/Tokyo`。ボリューム `mastersmith-data` を `/app/data` に。CPU の上限 `MASTERSMITH_CONTAINER_CPUS`（既定 4）、メモリの上限 `MASTERSMITH_CONTAINER_MEMORY`（既定 2g）。停止の待ち 45 秒。`restart: "no"`。ログは json-file（10m×3） |
 | `internal-db-postgres` | `internal-db-postgres` | 内部DB 用の PostgreSQL 19 | 番号を PC に開けない（`internal-db-postgres:5432`）。`MASTERSMITH_INTERNAL_DB_POSTGRES_*` を渡す。健全の判定は `pg_isready -h 127.0.0.1`。メモリ 512m。ボリューム `mastersmith-internal-db-postgres`。`app` はこれが健全になるまで起動を待つ（profile を選ばないときは依存が外れる） |
 | `targetdb-postgres`・`targetdb-mysql`・`targetdb-mariadb` | 同じ名前 | 手元で試す対象DB（見本のスキーマ） | 番号を PC に開けない。`.env.targetdb` を読む（アプリのコンテナには渡さない） |
 | `mailpit` | `mail` | 手元でメールを受けて見せるだけの受け手（外へ中継しない） | `127.0.0.1:8025`（画面と API）・`127.0.0.1:1025`（SMTP）。ボリュームを置かない |

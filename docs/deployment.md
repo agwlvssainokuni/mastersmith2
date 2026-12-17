@@ -17,28 +17,36 @@
 - **設定のパスワードが規則を満たさないとき**: 設定のパスワードが規則（12 文字以上・72 バイト以内）を満たさないときは、作成も救済もされず、WARN「初期管理者を作成しませんでした」（キー `reason`・`resolution`）が出ます。停止中・印なしの初期管理者がいても救われません。この WARN が出たら、`.env` のパスワードを規則に合う値に直して起動し直します。設定が無いときも同じ WARN が出て、何もしません。
 - **確かめ方**: 値を表示せずに、件数とキーの名前だけで見ます（例: `docker compose logs app | grep -c '初期管理者を救済しました'`）。監査の行は `docs/operations.md` の「監査ログの確かめ方」の手順で、種類 `INITIAL_ADMIN_RESCUED` の行の数と `rejection_kind` の値を数えます。メールアドレス・パスワードの値は画面やログに出さないでください。
 
+## compose のプロジェクトの名前
+
+`compose.yaml` のプロジェクトの名前は `mastersmith2` です。コンテナ（`mastersmith2-app-1` など）・ボリューム（`mastersmith2_mastersmith-data` など）・アプリのイメージ（`mastersmith2:local`）の名前は、ここから決まります。
+
+- 同じ PC で、同じプロジェクトの名前を持つ別の compose（別のディレクトリ）を使うと、どちらのディレクトリの `docker compose` も同じコンテナとボリュームを止めたり消したりします。名前を重ねないでください。止める・消す操作の前には、`docker inspect <コンテナ> --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}}'` で、このリポジトリのディレクトリから作ったものかを確かめます。`node scripts/ops-readonly-check.mjs` は、このプロジェクトのコンテナだけを `compose.yaml` と比べ、ほかのプロジェクトのコンテナは名前だけを並べます。
+- 8080 を使うほかのアプリと同時に動かすときは、`.env` の `MASTERSMITH_HTTP_PORT` で番号を変えます（`docs/configuration.md`）。手元の受け手（Mailpit。8025・1025）と手元の監視（Grafana。3000）の番号は変えられないため、ほかのプロジェクトの同じものとは同時に動かせません。
+- 前の名前（`mastersmith`）で作ったコンテナとボリュームは、この名前からは見えません。前のデータは、配備の前に取った複写（`docs/internal-db.md` の「内部DBのバックアップと戻し方」）から新しいボリュームに戻します。
+
 ## 戻し方
 
 配備の前に、いま動いているイメージに戻し用のタグ（例: `pre-dsl`）を付けて残しておき、問題が出たらそのイメージで起動し直します（イメージを作り直さない）。
 
 ```bash
 # 配備の前（新しい版を作る前）に、いま動いている版のイメージに戻し用のタグを付ける
-docker tag mastersmith:local mastersmith:pre-dsl
+docker tag mastersmith2:local mastersmith2:pre-dsl
 ```
 
 戻すときは、次の順で行います。
 
 ```bash
-docker image inspect mastersmith:pre-dsl --format '{{.Id}}'   # 戻し先のイメージがあること
+docker image inspect mastersmith2:pre-dsl --format '{{.Id}}'   # 戻し先のイメージがあること
 docker compose stop app                                       # 止めるときに H2 のファイルが詰め直される（約 1 秒）
 # 今の内部DBのデータを複写する（docs/internal-db.md の「内部DBのバックアップと戻し方」。戻した後に調べるため）
 MASTERSMITH_IMAGE_TAG=pre-dsl docker compose up -d --no-build app   # 戻し先のイメージで起動する（作り直さない）
 MASTERSMITH_IMAGE_TAG=pre-dsl docker compose ps app                 # healthy になったら、README.md のスモークテストを行う
 ```
 
-- `MASTERSMITH_IMAGE_TAG` は `compose.yaml` の `image: mastersmith:${MASTERSMITH_IMAGE_TAG:-local}` の口です。**戻している間は、アプリを起動・作り直す `docker compose` のコマンドに毎回 `MASTERSMITH_IMAGE_TAG=<戻し用のタグ>` を付けます。** 付けずに `docker compose up -d` を行うと、`mastersmith:local`（新しい版）で作り直されます。付け忘れを避けたいときは、`.env` に `MASTERSMITH_IMAGE_TAG=<戻し用のタグ>` の1行を足し、新しい版に戻すときに消します。
+- `MASTERSMITH_IMAGE_TAG` は `compose.yaml` の `image: mastersmith2:${MASTERSMITH_IMAGE_TAG:-local}` の口です。**戻している間は、アプリを起動・作り直す `docker compose` のコマンドに毎回 `MASTERSMITH_IMAGE_TAG=<戻し用のタグ>` を付けます。** 付けずに `docker compose up -d` を行うと、`mastersmith2:local`（新しい版）で作り直されます。付け忘れを避けたいときは、`.env` に `MASTERSMITH_IMAGE_TAG=<戻し用のタグ>` の1行を足し、新しい版に戻すときに消します。
 - **`--no-build` を必ず付けます。** `--build` を付けると、今の WAR から作ったイメージに戻し用のタグが付き、戻し先のイメージが上書きされます。
-- 戻し用のタグのイメージが無いとき（消してしまったとき）は、直前の版のコミット（前回の配備で控えたハッシュ）を `git worktree add ../mastersmith-rollback <ハッシュ>` で取り出し、`(cd ../mastersmith-rollback && git submodule update --init && ./gradlew :backend:bootWar)` で WAR を作り、その WAR で `docker build -t mastersmith:<戻し用のタグ> .` を行ってから、上の手順で起動します。終わったら `git worktree remove ../mastersmith-rollback` で消します。
+- 戻し用のタグのイメージが無いとき（消してしまったとき）は、直前の版のコミット（前回の配備で控えたハッシュ）を `git worktree add ../mastersmith-rollback <ハッシュ>` で取り出し、`(cd ../mastersmith-rollback && git submodule update --init && ./gradlew :backend:bootWar)` で WAR を作り、その WAR で `docker build -t mastersmith2:<戻し用のタグ> .` を行ってから、上の手順で起動します。終わったら `git worktree remove ../mastersmith-rollback` で消します。
 - 見本の対象DB（`targetdb-postgres`）は戻しの対象外です。動かしたままでよく、古い版が `MASTERSMITH_TARGET_DB_*` を読まないときは使われません。
 
 スキーマの変更は前進のみ・後方互換のため、1つ前の版のアプリが今のスキーマで動きます。スキーマは戻しません。データが壊れたとき、移行（Flyway）が途中で失敗したときだけ、配備の前に取ったバックアップを展開してデータも戻します（H2 は `docs/internal-db.md` の「内部DBのバックアップと戻し方」、PostgreSQL は同じ文書の「PostgreSQL の内部DB のバックアップと戻し」。バックアップの後の記録は失われます）。
@@ -72,10 +80,10 @@ docker compose up -d --wait                              # app が healthy に�
 ```
 
 - VM の大きさの見積もり: 配備したアプリ（2GB）・見本の対象DB（512MB）・手元の監視 `lgtm`（1.5GB）を合わせて約 4GB で、6GiB の内側に収まります。負荷の試験の環境（2GB、`perf/README.md`）も同時に動かすと約 6GB で VM の上限に近づくため、負荷の試験の間は手元の監視を止めます。
-- コンテナの上限の既定は CPU 4・メモリ 2g で、この VM の大きさが前提です。VM を広げた後は `docker compose up -d --wait` でコンテナを作り直し、上限を `docker inspect mastersmith-app-1 --format '{{.HostConfig.NanoCpus}} {{.HostConfig.Memory}}'`（`4000000000 2147483648`）で確かめます。VM がこれより小さい PC では、`.env` の `MASTERSMITH_CONTAINER_CPUS`・`MASTERSMITH_CONTAINER_MEMORY` で下げます（下の「既知の制約」）。
+- コンテナの上限の既定は CPU 4・メモリ 2g で、この VM の大きさが前提です。VM を広げた後は `docker compose up -d --wait` でコンテナを作り直し、上限を `docker inspect mastersmith2-app-1 --format '{{.HostConfig.NanoCpus}} {{.HostConfig.Memory}}'`（`4000000000 2147483648`）で確かめます。VM がこれより小さい PC では、`.env` の `MASTERSMITH_CONTAINER_CPUS`・`MASTERSMITH_CONTAINER_MEMORY` で下げます（下の「既知の制約」）。
 - 照合に使える CPU は、コンテナの `cpus` と VM の CPU の数の小さい方で頭打ちになります。VM だけを広げても、`MASTERSMITH_CONTAINER_CPUS` が小さいままではログインは速くなりません。
 - JVM の設定は `.env` の `MASTERSMITH_JAVA_OPTIONS` で足します（イメージの作り直しは要らず、コンテナの作り直しで効きます）。最大ヒープは既定でメモリの上限の 50% です（75% では、10MB の DSL の投入とログインを重ねたときにメモリの上限に迫るため。下の「既知の制約」）。ヒープ以外（メタ領域・スレッドのスタック・直接バッファなど）はこの外側で使うため、割合を変える（例: `-XX:MaxRAMPercentage=40.0`）か、ヒープ以外の上限（例: `-XX:MaxMetaspaceSize=256m`）を足して調整します。値は空白で区切り、空白を含む値は扱いません。JVM 標準の `JAVA_TOOL_OPTIONS` は使いません（コマンド行の 50% に上書きされ、起動の時に JSON でない行をログに出すため）。
-- ヒープが尽きた（`OutOfMemoryError`）ときは、イメージの既定の JVM の引数 `-XX:+ExitOnOutOfMemoryError` で JVM が止まります（中途半端な状態で動き続けないため）。compose のアプリは `restart: "no"` のため起き直さないので、`docker compose logs app` と `docker inspect mastersmith-app-1 --format '{{.State.OOMKilled}} {{.State.ExitCode}}'` で原因を見てから `docker compose up -d --wait` で起動し直します。テストの JVM には付けていません。
+- ヒープが尽きた（`OutOfMemoryError`）ときは、イメージの既定の JVM の引数 `-XX:+ExitOnOutOfMemoryError` で JVM が止まります（中途半端な状態で動き続けないため）。compose のアプリは `restart: "no"` のため起き直さないので、`docker compose logs app` と `docker inspect mastersmith2-app-1 --format '{{.State.OOMKilled}} {{.State.ExitCode}}'` で原因を見てから `docker compose up -d --wait` で起動し直します。テストの JVM には付けていません。
 
 ### 既知の制約（メモリの上限を下げるときと高い負荷）
 
@@ -83,14 +91,14 @@ docker compose up -d --wait                              # app が healthy に�
 - 最大ヒープが 75%（1,536MiB）だったときは、10MB の DSL の投入とログインを重ねる負荷（k6 の `dslMixed`）で、ヒープが最大まで広がり、プロセスのメモリが上限の約 93% に達して、コンテナのメモリの上限での回収（`memory.events` の `max`）が 1,500 回を超えました。50% では同じ条件で約 69%・0 回でした。割合を 75% に戻す（`MASTERSMITH_JAVA_OPTIONS=-XX:MaxRAMPercentage=75.0`）と、この状態に戻ります。
 - VM が CPU 4・メモリ 6GiB に満たない PC では、`.env` の `MASTERSMITH_CONTAINER_MEMORY` で `1g` などに下げます。ただし 1g では、高い負荷でメモリの上限で止まりえます。最大ヒープが 75%（768MB、ヒープ以外に使えるのは約 256MB）だったときに、CPU の上限 2・メモリの上限 1g で、トークンの更新を同時 10 件・考える時間なし（毎秒約 3,000 件）で流したところ、約 35 秒でコンテナがメモリの上限で止まりました（OOMKilled、2026-09-23 の負荷の試験）。`restart: "no"` のため、止まったままになります。
 - 上限を変えると、最大ヒープも 50% の割合で変わり、1g では JVM の GC が G1 ではなく Serial になります。負荷の試験の結果とメモリの内訳（ヒープとヒープ以外）の測り方は `perf/README.md` にあります。
-- 止まったかどうかは `docker inspect mastersmith-app-1 --format '{{.State.OOMKilled}} {{.State.ExitCode}}'`（`true 137` なら上限で止まった）で確かめます。
+- 止まったかどうかは `docker inspect mastersmith2-app-1 --format '{{.State.OOMKilled}} {{.State.ExitCode}}'`（`true 137` なら上限で止まった）で確かめます。
 
 ### 設定の効き方の確かめ
 
 `Dockerfile`・compose を変えたときは、次のスクリプトで、メモリの上限の変数と JVM の設定の口が効くことと、環境変数の分け方（アプリは `.env`、見本の対象DB は `.env.targetdb`）を確かめます。JVM の `-version` だけを小さな上限（512MB）で動かすため、アプリは起動せず、秘密情報も要りません。配備したアプリを止めずに実行できます。
 
 ```bash
-./gradlew :backend:bootWar && docker compose build app   # イメージ mastersmith:local を作る（配備したコンテナは作り直さない）
+./gradlew :backend:bootWar && docker compose build app   # イメージ mastersmith2:local を作る（配備したコンテナは作り直さない）
 ./docker/check-container-limits.sh                        # 期待と違う点があれば、期待の値と実際の値を出して失敗する
 ```
 

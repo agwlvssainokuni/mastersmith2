@@ -77,7 +77,7 @@
 - CI の gitleaksScan は全ブランチを取得して履歴全体を見る（fetch-depth: 0）。force-push で履歴の秘密を直したあとも、旧コミットを持つ Dependabot のブランチが公開側に残る間は CI が同じ件数で落ちる。PR を閉じてブランチを消し、Dependabot の付け替えを待ってから、原因が分かった再実行として CI を流し直す（perf-targets-review の 805db12 は 1 回目 failure・2 回目 success）。 (learned 2026-10-29) <!-- cid:261027-perf-targets-review:deployment-execution:df9cdb7081fa49e449be5a70dc0e555c530c5126436b2e83cdd8925860fad06c -->
 
 <!-- 元: project.md の ## Deployment -->
-- docker compose up -d --build app は、新しくビルドされたイメージの ID が変わっても、構成が同じだとコンテナを作り直さず旧イメージのまま起動し直すことがある。入れ替えの後に docker inspect でコンテナのイメージ ID と mastersmith:local の ID が一致するかを確かめ、食い違うときは --force-recreate --no-deps を付けて作り直す（perf-targets-review の Deployment Execution）。 (learned 2026-10-29) <!-- cid:261027-perf-targets-review:deployment-execution:f7fb35bc881e9f5dfe7aab6cb8ee90c129b00a0d71a9eaa37ecbd93e686948e3 -->
+- docker compose up -d --build app は、新しくビルドされたイメージの ID が変わっても、構成が同じだとコンテナを作り直さず旧イメージのまま起動し直すことがある。入れ替えの後に docker inspect でコンテナのイメージ ID と mastersmith2:local の ID が一致するかを確かめ、食い違うときは --force-recreate --no-deps を付けて作り直す（perf-targets-review の Deployment Execution）。 (learned 2026-10-29) <!-- cid:261027-perf-targets-review:deployment-execution:f7fb35bc881e9f5dfe7aab6cb8ee90c129b00a0d71a9eaa37ecbd93e686948e3 -->
 
 <!-- 元: project.md の ## Deployment -->
 - 内部DB の確かめ（監査の行の種類ごとの件数・利用者の状態など）は、アプリを1回止めて内部DB を複写し（配備の前後のバックアップを兼ねる。配備の後の複写をいつ取るかは `project.md` の Deployment の 2026-11-07 の決まりに従う）、リポジトリの外の小さな Java の道具（H2 の JDBC、`ACCESS_MODE_DATA=r`）で値を表示せずに数える。列の名前を誤ると H2 の誤りの表示に値が出うるため、問い合わせの前に列の名前を確かめる。 (merged 2026-11-04)

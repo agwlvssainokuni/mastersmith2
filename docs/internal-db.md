@@ -49,7 +49,7 @@ H2 のデータは別のボリューム（`mastersmith-data`）に残ってい�
 ```bash
 docker compose --profile internal-db-postgres stop internal-db-postgres      # 止める（データは残る）
 docker compose --profile internal-db-postgres rm -sf internal-db-postgres    # コンテナを消す（データは残る）
-docker volume rm mastersmith_mastersmith-internal-db-postgres                # データを消す（元に戻せない。先にバックアップを取る）
+docker volume rm mastersmith2_mastersmith-internal-db-postgres                # データを消す（元に戻せない。先にバックアップを取る）
 ```
 
 PostgreSQL は、データを作る最初の起動のときだけ、`.env` の利用者・パスワード・データベース名を使います。作った後に `.env` の値を変えても効きません（アプリの接続先と食い違うと、アプリの接続が認証で失敗します）。値を変えるときは、アプリと PostgreSQL のコンテナを消し、ボリュームを消して作り直します（中のデータは消えるため、必要なら先にバックアップを取り、作り直した後に戻します）。
@@ -125,7 +125,7 @@ ls -l ~/.mastersmith-backup/     # 複写ができたことを確かめる（で
 # 2. 件数を控える（上の「戻した後の確かめ」の psql の件数を、ここで1回流す）
 # 3. コンテナとボリュームを消す（前の大きな版のデータが消える。元に戻すには 1 の複写を使う）
 docker compose --profile internal-db-postgres rm -sf internal-db-postgres
-docker volume rm mastersmith_mastersmith-internal-db-postgres
+docker volume rm mastersmith2_mastersmith-internal-db-postgres
 # 4. 新しい大きな版のイメージで作り直す（空のデータベースが、.env の利用者・パスワード・データベース名で作られる）
 docker compose --profile internal-db-postgres up -d --no-deps --wait internal-db-postgres
 # 5. 空のデータベースに複写を流し込む（空なので --clean --if-exists は付けない。新しい版の pg_restore は前の版の複写を読める）
@@ -136,7 +136,7 @@ docker compose --profile internal-db-postgres exec -T internal-db-postgres \
 
 - **戻す（前の版へ）**: 前の版のアプリ（前の `compose.yaml`）へ戻すときも、前の大きな版のコンテナは新しい大きな版のデータを見つけて起動を拒みます。3〜5 と同じく、コンテナとボリュームを消して前の大きな版で作り直し、1 で取った複写を流し込みます。上げた後の記録（利用者・ロール・DSL・監査の行など）は失われます。
 - **複写を消さない**: 1 の複写は、新しい大きな版で動くことを確かめ、戻すことが無くなるまで残します（前の大きな版のデータは、3 でボリュームと一緒に消えているため）。
-- **見本の対象DB（`targetdb-postgres`）**: 中身は `docker/targetdb/postgres` の初期化の台本で作る見本のデータのため、移す手順は要りません。コンテナとボリューム（`mastersmith_mastersmith-targetdb-postgres`）を消してから起動し直すと、新しい大きな版で見本のデータが作り直されます。
+- **見本の対象DB（`targetdb-postgres`）**: 中身は `docker/targetdb/postgres` の初期化の台本で作る見本のデータのため、移す手順は要りません。コンテナとボリューム（`mastersmith2_mastersmith-targetdb-postgres`）を消してから起動し直すと、新しい大きな版で見本のデータが作り直されます。
 
 ## H2 のときだけの運用
 
@@ -157,7 +157,7 @@ docker compose --profile internal-db-postgres exec -T internal-db-postgres \
 ```bash
 docker compose stop app
 mkdir -p ~/.mastersmith-backup && chmod 700 ~/.mastersmith-backup
-docker run --rm -v mastersmith_mastersmith-data:/data -v "$HOME/.mastersmith-backup":/backup eclipse-temurin:25.0.5.1_2-jre-noble \
+docker run --rm -v mastersmith2_mastersmith-data:/data -v "$HOME/.mastersmith-backup":/backup eclipse-temurin:25.0.5.1_2-jre-noble \
   tar czf /backup/mastersmith-data-$(date +%Y%m%d%H%M).tgz -C /data .
 ls -l ~/.mastersmith-backup/     # ファイルができたこと（中身は開かない）
 docker compose start app         # 配備の途中なら起動せず、次の手順で新しい版を起動する
@@ -167,7 +167,7 @@ docker compose start app         # 配備の途中なら起動せず、次の手
 
 ```bash
 docker compose stop app
-docker run --rm -v mastersmith_mastersmith-data:/data -v "$HOME/.mastersmith-backup":/backup eclipse-temurin:25.0.5.1_2-jre-noble \
+docker run --rm -v mastersmith2_mastersmith-data:/data -v "$HOME/.mastersmith-backup":/backup eclipse-temurin:25.0.5.1_2-jre-noble \
   sh -c 'rm -rf /data/* && tar xzf /backup/<バックアップのファイル> -C /data && chown -R 10001:10001 /data'
 docker compose start app         # 止めたコンテナをそのまま起動する（作り直すときは戻し方の節の MASTERSMITH_IMAGE_TAG を付ける）
 ```

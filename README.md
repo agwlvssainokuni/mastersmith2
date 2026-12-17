@@ -67,11 +67,12 @@ git rev-parse --short HEAD       # 配備する版のコミットのハッシュ
 cp .env.example .env             # 初回だけ。値を入れる（.env はコミットしない）
 (umask 077 && cp .env.targetdb.example .env.targetdb)   # 初回だけ。見本の対象DB の値を入れる（コミットしない）
 # 2回目以降は、ここで内部DBのデータを複写し（docs/internal-db.md の「内部DBのバックアップと戻し方」）、
-# いま動いている版のイメージに戻し用のタグを付ける（docs/deployment.md の「戻し方」。例: docker tag mastersmith:local mastersmith:pre-dsl）
+# いま動いている版のイメージに戻し用のタグを付ける（docs/deployment.md の「戻し方」。例: docker tag mastersmith2:local mastersmith2:pre-dsl）
 docker compose --profile targetdb-postgres up -d --build   # アプリと見本の対象DB（PostgreSQL）を起動する
 docker compose --profile targetdb-postgres ps              # app が healthy、targetdb-postgres が Up になれば起動の完了（最長で約 2 分）
 ```
 
+- compose のプロジェクトの名前は `mastersmith2` です（コンテナは `mastersmith2-app-1`、ボリュームは `mastersmith2_mastersmith-data` など）。同じ PC のほかのプロジェクトと名前を重ねない決まりと、8080 を使うほかのアプリと同時に動かすときの番号の変え方は、`docs/deployment.md` の「compose のプロジェクトの名前」。
 - 配備したアプリには、見本の対象DB（PostgreSQL、compose の profile `targetdb-postgres`、DB `business`・スキーマ `sales`、読み取りだけのアカウント `mastersmith_reader`）をつなぎ、アプリと一緒に起動・停止します。そのため、起動・状態の確認・停止の `docker compose` のコマンドには `--profile targetdb-postgres` を付けます。
 - 初めて起動する前に、次の12項目を入れておきます。値は各自で決め、コミットしません。
   - `.env.targetdb` の3項目 `MASTERSMITH_SAMPLE_TARGETDB_ADMIN_PASSWORD`・`MASTERSMITH_SAMPLE_TARGETDB_READER_PASSWORD`・`MASTERSMITH_SAMPLE_TARGETDB_WRITER_PASSWORD`: 見本の DB の管理者・`mastersmith_reader`・`mastersmith_writer` のパスワード。乱数で作ることを勧めます（例: `openssl rand -hex 24`。英数字だけになり、`$` の展開などに左右されません）。見本の対象DB のコンテナだけが読み、アプリのコンテナには渡りません（アプリのコンテナは `.env` だけを読むため、見本の DB の管理者のパスワードを `.env` に置かない）。
@@ -86,14 +87,14 @@ docker compose --profile targetdb-postgres ps              # app が healthy、t
   grep -c '^MASTERSMITH_SAMPLE_TARGETDB_' .env.targetdb                      # 2 と出ること
   (umask 077 && grep -v '^MASTERSMITH_SAMPLE_TARGETDB_' .env > .env.new && mv .env.new .env)   # .env から2行を消す
   docker compose --profile targetdb-postgres up -d --force-recreate --wait   # アプリと見本の対象DB のコンテナを作り直す
-  docker inspect mastersmith-app-1 --format '{{range .Config.Env}}{{println .}}{{end}}' \
+  docker inspect mastersmith2-app-1 --format '{{range .Config.Env}}{{println .}}{{end}}' \
     | cut -d= -f1 | grep -c '^MASTERSMITH_SAMPLE_TARGETDB_'                  # 名前だけを数えて 0 と出ること
   ```
 
   問題が無ければ、複写した `$HOME/.mastersmith-env-before-targetdb` を消します。戻すときは、その複写を `.env` に戻して `.env.targetdb` を消し、この版より前の `compose.yaml` で起動し直します。
 - アプリは起動のときに対象DB に接続しません。見本の対象DB が止まっていてもアプリは起動を続け、スキーマの読み込み（既定の DSL の生成）と照合が「接続できない」になります。対象DB を使わないときは、`--profile targetdb-postgres` を付けずに起動し、`MASTERSMITH_TARGET_DB_*` を書きません（7項目がすべて空なら対象DB を使いません）。
 - 動いている版は、控えたコミットのハッシュで見分けます。イメージのタグは `local` のままです。
-- ブラウザで `http://localhost:8080/` を開き、ログイン画面が表示されることを確かめます。`.env` に `MASTERSMITH_WEB_BASE_URL`（招待を使うときに入れる。例 `http://localhost:8080`）を入れた環境では、その値と同じ URL で開きます。`http://127.0.0.1:8080/` で開くと、ログイン・更新・ログアウトの Origin の確かめが合わず 403 / `ORIGIN_NOT_ALLOWED` になり、警報 `ms-origin` の拒否の数が増えます。招待メールを見るときは、受け手（Mailpit）を `docker compose --profile mail up -d mailpit` で起動します（`docs/mail.md` の「手元でメールを見る」）。ヘルスチェックの応答が UP で、下のスモークテストが通るまで、配備の完了とはみなしません。
+- ブラウザで `http://localhost:8080/`（`.env` の `MASTERSMITH_HTTP_PORT` で番号を変えたときは、その番号）を開き、ログイン画面が表示されることを確かめます。`.env` に `MASTERSMITH_WEB_BASE_URL`（招待を使うときに入れる。例 `http://localhost:8080`）を入れた環境では、その値と同じ URL で開きます。`http://127.0.0.1:8080/` で開くと、ログイン・更新・ログアウトの Origin の確かめが合わず 403 / `ORIGIN_NOT_ALLOWED` になり、警報 `ms-origin` の拒否の数が増えます。招待メールを見るときは、受け手（Mailpit）を `docker compose --profile mail up -d mailpit` で起動します（`docs/mail.md` の「手元でメールを見る」）。ヘルスチェックの応答が UP で、下のスモークテストが通るまで、配備の完了とはみなしません。
 - 初めての起動では、`.env` に `MASTERSMITH_AUTH_SIGNING_KEY` と初期管理者（`MASTERSMITH_AUTH_INITIAL_ADMIN_EMAIL`・`MASTERSMITH_AUTH_INITIAL_ADMIN_PASSWORD`）を入れておきます。起動のログに「初期管理者を作成しました」の INFO が出ることを確かめます（2回目以降の起動では作られません）。この INFO にはメールアドレスそのものは載らず、キー `maskedEmail` に伏せ字（先頭の1文字＋`***`＋`@`＋ドメイン、例 `a***@example.com`）だけが載ります。2回目以降の起動で、初期管理者が停止中・管理者の印なし・パスワードが設定と違う、のどれかに当たったときは、作る代わりに救済し、WARN「初期管理者を救済しました」が1行出ます（`docs/deployment.md` の「使える管理者がいなくなったとき（初期管理者の救済）」）。
 - 配備の確認（スモークテスト、手で行う）: ログイン画面から初期管理者でログインし、ホームが表示されること、ホームの管理のカード（またはサイドバーの管理の区画）から管理の画面が開けること、ユーザーメニューのログアウトでログイン画面に戻ることを確かめます。あわせて、そのログインとログアウトの監査イベント2件（`LOGIN_SUCCEEDED`・`LOGGED_OUT`）が記録されていることを `docs/operations.md` の「監査ログの確かめ方」の手順で確かめ、`docker compose logs app` に ERROR が出ていないことを見ます。
 - 見本の対象DB をつないだ配備では、スモークテストに次を足します: サイドバーの「DSL」で DSL の管理画面を開き、今の状態が表示されること。「スキーマを読み込む」で見本の DB から既定の DSL が作られ、プレビューに `sales` のテーブルとビューが並ぶこと（「未設定」「接続できない」にならないこと）。その操作の監査イベント `DSL_GENERATED` が記録されていること。スモークテストの操作は監査ログに残り、消せません。
@@ -119,7 +120,7 @@ docker compose --profile internal-db-postgres ps    # internal-db-postgres・app
 | 文書 | 中身 | 主な節 |
 |---|---|---|
 | `docs/verification.md` | 検査とテスト | 1コマンドの検査（統合の前の関門）・全件の `verify` と `verifyQuick` の使い分け（`-PitTests`・`-PitForks`・JaCoCo の参考値）・依存関係の脆弱性の判定（OSV-Scanner）・リリースの前の確かめ・ビルドした WAR での画面の確認（E2E）・E2E の見本の PostgreSQL・結果と報告 |
-| `docs/deployment.md` | 配備と戻し | 使える管理者がいなくなったとき（初期管理者の救済）・戻し方・コンテナの資源の上限（colima の VM・メモリ・JVM）・設定の効き方の確かめ・プロキシを置く配備・スキーマの変更（Flyway） |
+| `docs/deployment.md` | 配備と戻し | 使える管理者がいなくなったとき（初期管理者の救済）・compose のプロジェクトの名前・戻し方・コンテナの資源の上限（colima の VM・メモリ・JVM）・設定の効き方の確かめ・プロキシを置く配備・スキーマの変更（Flyway） |
 | `docs/internal-db.md` | 内部DB（H2 と PostgreSQL）のバックアップと詰め直し | 内部DB を PostgreSQL にする・PostgreSQL の内部DB のバックアップと戻し・H2 のときだけの運用・内部DBのバックアップと戻し方（H2）・内部DBの複写を数える（H2）・内部DBのファイルの詰め直し（アプリを止めずに。H2） |
 | `docs/configuration.md` | 構成と設定 | 環境変数（`.env`・`.env.targetdb` の項目と既定値の一覧） |
 | `docs/mail.md` | メール | メール・暗号化の方式の書き方・運用で設定しない値・手元でメールを見る（Mailpit） |

@@ -280,7 +280,7 @@ clock() {
   echo "run=${RUN}"
   echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "commit=$(git -C "${ROOT}" rev-parse --short HEAD)"
-  echo "image=mastersmith:${MASTERSMITH_IMAGE_TAG}"
+  echo "image=mastersmith2:${MASTERSMITH_IMAGE_TAG}"
   echo "cpus=${MASTERSMITH_CONTAINER_CPUS} memory=${MASTERSMITH_CONTAINER_MEMORY} vus=${VUS} duration=${DURATION}"
   echo "loop_limit_seconds=${LOOP_LIMIT_SECONDS} pre_seconds=${PRE_SECONDS} post_seconds=${POST_SECONDS}"
 } > "${OUT}/run.txt"

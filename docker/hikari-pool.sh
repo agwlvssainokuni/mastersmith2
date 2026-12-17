@@ -21,7 +21,7 @@
 #   ./docker/hikari-pool.sh compact                補充が済むのを待つ → 一時停止 → 接続の破棄 → 0 本を待つ → ファイルが落ち着くのを待つ → 再開
 #   ./docker/hikari-pool.sh resume                 再開だけ行う（再開し忘れ・道具の途中の終わりからの戻し）
 # 指定（どの副コマンドにも付けられる。compact の上限は秒）:
-#   --container <名前>     対象のコンテナ（既定 mastersmith-app-1。使い捨ての環境は mastersmith-perf-app-1）
+#   --container <名前>     対象のコンテナ（既定 mastersmith2-app-1。使い捨ての環境は mastersmith-perf-app-1）
 #   --fill-wait <秒>       一時停止の前に、プールの補充（上限に届くか、待機が最小の空きの数に届く）が済むのを待つ上限（既定 10）。
 #                          超えたら一時停止せず、詰め直さずに 1 で終わる
 #   --zero-wait <秒>       借りている接続が 0 本になるまでの待ちの上限（既定 10）。超えたら詰め直さずに再開して 1 で終わる
@@ -75,7 +75,7 @@ case "${command}" in
         ;;
 esac
 
-container=mastersmith-app-1
+container=mastersmith2-app-1
 tool_args=()
 # 念のための再開に渡す指定（プールの名前だけ）。
 resume_args=()

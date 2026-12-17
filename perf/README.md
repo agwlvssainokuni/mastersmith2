@@ -72,7 +72,7 @@ pmset -g log | grep -E ' (Sleep|DarkWake|Wake) ' | tail -n 20
 #    イメージは試験ごとの別のタグで作る（docker compose build app は配備したアプリのタグ local を上書きし、
 #    後の docker compose up で配備したアプリが試験の版に作り直されるため）。タグは手順 1 の MASTERSMITH_IMAGE_TAG で渡す
 docker compose stop app
-./gradlew :backend:bootWar && docker build -t mastersmith:<試験の名前> .   # 例: mastersmith:perf-run
+./gradlew :backend:bootWar && docker build -t mastersmith2:<試験の名前> .   # 例: mastersmith2:perf-run
 
 # 1. リポジトリの外に一時の環境ファイルを作る（値は乱数。表示しない）。置き場はホームの下（権限 700）にする
 #    （macOS の一時ディレクトリは colima の VM から見えず、コンテナとの受け渡しが空振りするため）
@@ -155,7 +155,7 @@ DSL の機能（既定の DSL の生成・プレビューの表示（照合）�
 
 ```bash
 # 0. WAR と、使い捨て用のタグのイメージを作る（配備に使うタグ local は上書きしない）
-./gradlew :backend:bootWar && docker build -t mastersmith:perf-dsl .
+./gradlew :backend:bootWar && docker build -t mastersmith2:perf-dsl .
 
 # 1. 対象DB の種類ごとに、対象DB とアプリを起動し、100 × 100 のスキーマを作って測り、片付ける（1種類 3〜4 分）
 MASTERSMITH_IMAGE_TAG=perf-dsl ./perf/dsl-timing.sh postgres mysql mariadb

@@ -20,17 +20,20 @@
 #   内部DB を PostgreSQL にする（既定は組み込みの H2）: .env に設定してから
 #     docker compose --profile internal-db-postgres up -d --build （設定・戻し方は docs/internal-db.md）
 # 秘密情報は Git 管理外の .env から渡す（見本は .env.example）。手元で試す対象DB の値だけは .env.targetdb（見本は .env.targetdb.example）。
-name: mastersmith
+# プロジェクトの名前は mastersmith2。コンテナ（mastersmith2-app-1 など）・ボリューム（mastersmith2_mastersmith-data など）・
+# アプリのイメージ（mastersmith2:local）の名前は、ここから決まる。同じ PC の別のプロジェクトと名前を重ねない
+# （名前が同じだと、別のディレクトリの docker compose が同じコンテナ・ボリュームを止めたり消したりする）。
+name: mastersmith2
 
 services:
   app:
     build:
       context: .
       dockerfile: Dockerfile
-    image: mastersmith:${MASTERSMITH_IMAGE_TAG:-local}
+    image: mastersmith2:${MASTERSMITH_IMAGE_TAG:-local}
     ports:
-      # 開発者の PC の localhost にだけ結び付ける。
-      - "127.0.0.1:8080:8080"
+      # 開発者の PC の localhost にだけ結び付ける。PC の側の番号は .env の MASTERSMITH_HTTP_PORT（既定 8080）。
+      - "127.0.0.1:${MASTERSMITH_HTTP_PORT:-8080}:8080"
     env_file:
       - path: .env
         required: false
@@ -179,7 +182,7 @@ services:
   # アプリの内部DB に使う PostgreSQL（Intent 261114-internal-db-postgresql の U4）。既定の内部DB は組み込みの H2 のままで、
   # 使いたいときだけ profile internal-db-postgres で起動する（手順・戻し方・バックアップは docs/internal-db.md）。
   #   起動: docker compose --profile internal-db-postgres up -d ／ 止める: docker compose stop internal-db-postgres
-  #   消す: docker compose rm -f internal-db-postgres ／ データを消す: docker volume rm mastersmith_mastersmith-internal-db-postgres
+  #   消す: docker compose rm -f internal-db-postgres ／ データを消す: docker volume rm mastersmith2_mastersmith-internal-db-postgres
   # ポートは PC に開けない。アプリのコンテナから compose の中の名前（internal-db-postgres:5432）で接続する。
   # 版は見本の対象DB（targetdb-postgres）と結合テストのイメージ（TargetDbImages）と同じ値にし、上げるときは一緒に上げる。
   # 利用者・パスワード・データベース名は .env の MASTERSMITH_INTERNAL_DB_POSTGRES_USER・_PASSWORD・_DATABASE から渡す
