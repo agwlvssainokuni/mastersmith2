@@ -143,11 +143,11 @@ services:
     mem_limit: ${MASTERSMITH_PERF_TARGETDB_MARIADB_MEMORY:-512m}
     restart: "no"
 
-  # 招待（U3）の負荷の試験で招待メールを受ける手元の受け手（profile mail）。版は compose.yaml の mailpit と同じダイジェスト。
+  # 招待（U3）の負荷の試験で招待メールを受ける手元の受け手（profile mail）。版は compose.yaml の mailpit と同じタグ。
   # 使い捨てのアプリのコンテナからだけ SPRING_MAIL_HOST=mailpit・SPRING_MAIL_PORT=1025 で送る（一時の環境ファイルの行は perf/README.md）。
   # PC にポートを公開しない。ボリュームを置かない（コンテナを消すと受けたメールも消える）。外へ中継しない。
   mailpit:
-    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    image: axllent/mailpit:v1.35.1
     profiles: [mail]
     mem_limit: 256m
     restart: "no"

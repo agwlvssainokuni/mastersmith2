@@ -47,7 +47,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-readonly JDK_IMAGE=eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210
+readonly JDK_IMAGE=eclipse-temurin:25.0.5.1_2-jdk-noble
 readonly APP_UID=10001:10001
 readonly TOOL_SOURCE=docker/jmx/HikariPoolControl.java
 

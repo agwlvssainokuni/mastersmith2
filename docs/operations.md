@@ -132,7 +132,7 @@ docker compose --profile monitoring stop lgtm   # 見終わったら止め、.en
 ```bash
 docker compose stop app
 mkdir -p ~/.mastersmith-backup && chmod 700 ~/.mastersmith-backup
-docker run --rm -v mastersmith_mastersmith-data:/data -v "$HOME/.mastersmith-backup":/backup eclipse-temurin:25.0.5.1_2-jre-noble@sha256:4d4dcd22a86e89648ddee73ca484ae307df38d26c33a7475fe0b0458d2da2c0e \
+docker run --rm -v mastersmith_mastersmith-data:/data -v "$HOME/.mastersmith-backup":/backup eclipse-temurin:25.0.5.1_2-jre-noble \
   tar czf /backup/mastersmith-data-$(date +%Y%m%d%H%M).tgz -C /data .
 docker compose start app
 # 複写を展開し、H2 の道具で読み取り（ACCESS_MODE_DATA=r）で開いて audit_events を読む
@@ -169,7 +169,7 @@ node scripts/ops-readonly-check.mjs --compose compose.yaml --env .env --env-exam
 
 出すもの:
 
-1. 動いているコンテナごとのイメージの版とダイジェスト（`docker inspect` の `RepoDigests`）と、`compose.yaml` の `image:` の比べ。版やダイジェストが違うものは「食い違い」と示します（`team.md` の Deployment の「コンテナを入れ替えた後は `RepoDigests` を確かめる」の決まり）。版が変数で決まるサービス（`app` の `mastersmith:${MASTERSMITH_IMAGE_TAG:-local}`）は名前だけを比べます（`.env` の値は読まないため）。動いていない `compose.yaml` のサービスも並べます。
+1. 動いているコンテナごとのイメージの版とダイジェスト（`docker inspect` の `RepoDigests`）と、`compose.yaml` の `image:` の比べ。版やダイジェストが違うものは「食い違い」と示します（`aidlc/spaces/default/knowledge/aidlc-shared/ops-notes.md` の「コンテナを入れ替えた後は `RepoDigests` を確かめる」の学び。タグだけで固定したイメージは版だけを比べる）。版が変数で決まるサービス（`app` の `mastersmith:${MASTERSMITH_IMAGE_TAG:-local}`）は名前だけを比べます（`.env` の値は読まないため）。動いていない `compose.yaml` のサービスも並べます。
 2. `.env` と `.env.example` の環境変数の名前の数と、片方にだけある名前（名前だけで、値は読まない）。
 3. WAR（`backend/build/libs/mastersmith.war`）の SHA-256 と大きさ・更新の時刻。
 4. `.env` の更新の時刻。
