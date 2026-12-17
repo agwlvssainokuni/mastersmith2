@@ -50,7 +50,7 @@
 - 対象DB（MySQL・MariaDB・PostgreSQL）の結合テストは、3種類すべてを全件の `./gradlew verify` の中と CI で毎回実行する。統合の前の `./gradlew verifyQuick` では、`-PitTests` で絞ったときに当たるものだけを流す。コンテナの実行環境が無いときの扱いは Way of Working のとおり。
 - 検査の時間は、Intent の最後（Build and Test）にだけ、全件の `./gradlew verify` の時間と CI の時間を測って記録する（Bolt ごとの記録は求めない。依頼者の決定で緩めた）。CI の上限（`timeout-minutes: 60`）の7割の約 42 分を超えたら、テストの分け方を依頼者に諮る。
 - 画面からの一連の操作を確かめるテスト（E2E）は Playwright（`./gradlew e2eTest`）で書き、`./gradlew verify` と CI の外に置く。本数は代表的な流れに絞り、機能の Intent ごとに代表の流れを1本まで足す。新しく足す流れは、前のテストが作った状態に頼らず、利用者などの前提を自分で作る。複数の機能の Intent を1つに束ねた Intent では、束ねた元の Intent ごとに数える。既存の E2E を新しい形（権限の形など）に合わせて書き換えることは、本数に数えない。利用者の状態を変える操作（利用停止・管理の権限の変更・ロックなど）は、その流れで自分で作った利用者だけを対象にし、初期管理者の状態は変えない。役割・権限を変える操作も、その流れで自分で作った利用者と役割だけを対象にし、初期管理者は変えない（E2E は1つのアプリ・内部DB・初期管理者を全ファイルで共有して順に流すため）。E2E を流す時点は Way of Working のとおり（Intent の最後とリリースの前）とする。
-- 入力と出力の性質をランダムな入力で確かめるテスト（性質ベースのテスト）を、純粋な関数（ロック判定の回数計算、有効期限の判定、入力の検証など）に一部適用する。道具は Java が jqwik、フロントエンドが fast-check。失敗時の乱数の種を記録して再現できるようにする。
+- 入力と出力の性質をランダムな入力で確かめるテスト（性質ベースのテスト）は、純粋な関数（ロック判定の回数計算、有効期限の判定、入力の検証など）に書いてよい（必須ではない。依頼者の決定で緩めた）。書くときは、道具は Java が jqwik、フロントエンドが fast-check とし、失敗時の乱数の種を記録して再現できるようにする。既存の性質ベースのテストは残す。
 - テストの説明文（テスト名、`describe` / `it`、`@DisplayName`）は英語で書く。テストデータは日本語でよい。
 - リポジトリは公開のため、テストデータのメールアドレスは予約のドメイン（`example.com` など）だけにし、実在しそうな氏名・宛先を置かない。
 - フロントエンドのテストは対象と同じ場所に `*.test.ts` / `*.test.tsx` として置き、Vitest ＋ Testing Library（jsdom）＋ user-event ＋ vitest-axe を使う。アクセシビリティの検査（vitest-axe）は画面ごとに、その画面が描く状態（Modal を開いた状態・誤りの表示・知らせ・開いたメニューを含む）で行い、部品ごとの1件は求めない（依頼者の決定で緩めた）。部品のテストの axe を消すのは、同じ状態の axe が画面のテストにあるときだけとする。
@@ -172,7 +172,7 @@
 - Java の静的解析（SpotBugs ＋ FindSecBugs）では、上の基準（確からしさが最も高い priority 1 の指摘で止める）に加えて、SQL インジェクション系の指摘（パターン名が `SQL_` で始まるもの）は priority にかかわらず統合を止める。誤検知は、除外の設定（`backend/config/spotbugs-exclude.xml`）に理由を書いて外す。
 - 同じく、予測できる乱数（`PREDICTABLE_RANDOM`）とメールのヘッダーへの差し込み（`SMTP_HEADER_INJECTION`）の指摘も、priority にかかわらず統合を止める。
 - CodeQL などのより広い静的解析、起動したアプリへの動的検査（OWASP ZAP）、コンテナイメージの検査は採用しない。
-- 新しい依存を足すときは、採用の前にライセンスを確かめる。Apache License 2.0 と異なるライセンスのものは、採用の理由を設計の記録（ADR など）に残す。
+- 新しい依存を足すときは、採用の前にライセンスを確かめる。Apache License 2.0 と異なるライセンスのものは、README のライセンスの表に、部品・ライセンス・採用の理由を1行で書く（依頼者の決定で緩めた）。
 - npm でパッケージを入れるときは、パッケージのスクリプトを動かさない（`frontend/.npmrc` に `ignore-scripts=true`）。悪意のあるパッケージ（OSV の `MAL-`）の判定が、入れてビルドとテストで動かした後の OSV-Scanner になるのを補うため。
 - Gradle の依存の取得元は Maven Central だけに固定する（`settings.gradle.kts` の `RepositoriesMode.FAIL_ON_PROJECT_REPOS`）。Maven Central に無い自前の Mustache エンジン java-mustache-processor（Apache License 2.0）は、Git サブモジュールとして `vendor/java-mustache-processor` に取り込み、Gradle の composite build で組む。サブモジュールで取り込む点は make-you-chic-ui と同じだが、make-you-chic-ui は npm の `file:` の依存であり、Gradle の composite build はこのリポジトリで初めての形である。中身はこのリポジトリから直接変更しない（`project.md` の Forbidden）。
 - java-mustache-processor の版は、サブモジュールの固定先のコミットで固定する。取り込んでも、取得元を Maven Central だけに固定する決まりは崩さない。部品の推移依存も lockfile（`backend/gradle.lockfile`）と依存関係の脆弱性検査（OSV-Scanner）の対象に含める（部品そのものは lockfile に載らず、版はサブモジュールの固定先で固める）。固定先を更新して推移依存が変わるときは、lockfile と OSV-Scanner の対象に載ることを確かめ直す。
