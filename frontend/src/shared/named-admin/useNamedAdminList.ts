@@ -18,8 +18,8 @@
 // D3〜D9・D29・D30、frontend-components.md の 2.2、L4・L5、NFR2.10・NFR2.11）。groupadmin の useGroupList と roleadmin の
 // useRoleList が同じ形を持っていたため、ここに1つにまとめた。機能ごとの違い（文言の鍵の接頭辞・API の関数と道・失敗の code・
 // 使用中の数・使用中の知らせのリンク）は NamedAdminListConfig で受け取る（src/shared/ は機能を読まない）。
-// - 一覧の読み込みは latestLoad の世代で見分け、最後に始めた読み込みの答えだけを使う。画面を離れたら世代を進める。
-// - 読み直しの間のページ送り・操作の押下は捨てる（D5）。空のページは correctedPage で最後のページを1回だけ読む。
+// - 一覧の読み込み（最後の答えだけを使う・空のページの補正・読み込みの最中の印）は shared/paged-list の usePagedList が持つ。
+// - 読み直しの間のページ送り・操作の押下は捨てる（D5）。
 // - 送信は useSlowNotice の run で1つずつ行い、送信の最中の2回目の押下を捨てる。5 秒で待ちの案内を出す。
 // - 失敗は code と状態だけで文言を選ぶ（機能の failureMessage.ts）。403 は reportForbidden に要求の道を添えて渡し、画面は
 //   独自の文言を出さない（D2）。401 は ApiClient とログインの状態に任せ、開いている Modal を閉じる。
@@ -29,14 +29,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { isUnauthorized } from '../api-client/apiError'
 import type { FeatureText } from '../i18n/useFeatureText'
-import { createLatestLoad } from '../latest-load/latestLoad'
 import { useAfterModalClosed } from '../modal/useAfterModalClosed'
-import {
-  correctedPage,
-  pagerButtonDisabledAfter,
-  pageRange,
-  type PagerDirection,
-} from '../paging/paging'
+import { usePagedList, type PagedListLoadOptions } from '../paged-list/usePagedList'
+import type { PagerDirection } from '../paging/paging'
 import { useSlowNotice } from '../slow-notice/useSlowNotice'
 
 /** 一覧の1行（名前を持つ） */
@@ -49,9 +44,6 @@ export interface NamedAdminPage<R extends NamedAdminRow> {
   items: R[]
   total: number
 }
-
-/** 一覧の画面の状態（4.1） */
-export type NamedAdminListView = 'loading' | 'populated' | 'empty' | 'reloading' | 'load-error'
 
 /** 開いている Modal（4.1 の dialog-open） */
 export type NamedAdminListDialog<R> =
@@ -132,28 +124,7 @@ export interface UseNamedAdminListOptions<A, R extends NamedAdminRow, P extends 
   config: NamedAdminListConfig<A, R, P>
 }
 
-interface LoadOptions {
-  focus?: NamedAdminListFocus
-  pagerDirection?: PagerDirection
-  retry?: boolean
-}
-
-/** 一覧の画面の状態を導く（4.1）。 */
-export function namedAdminListViewOf(
-  loadState: 'loading' | 'reloading' | 'loaded' | 'failed',
-  list: { items: readonly unknown[] } | null,
-): NamedAdminListView {
-  if (loadState === 'failed') {
-    return 'load-error'
-  }
-  if (list === null || loadState === 'loading') {
-    return 'loading'
-  }
-  if (loadState === 'reloading') {
-    return 'reloading'
-  }
-  return list.items.length > 0 ? 'populated' : 'empty'
-}
+type LoadOptions = PagedListLoadOptions<NamedAdminListFocus>
 
 /** 一覧の状態と操作 */
 export function useNamedAdminList<A, R extends NamedAdminRow, P extends NamedAdminPage<R>>({
@@ -165,128 +136,46 @@ export function useNamedAdminList<A, R extends NamedAdminRow, P extends NamedAdm
   const { prefix } = config
   const slowNotice = useSlowNotice()
   const afterDialogClosed = useAfterModalClosed()
-  const [list, setList] = useState<P | null>(null)
-  const [page, setPage] = useState(1)
-  const [loadState, setLoadState] = useState<'loading' | 'reloading' | 'loaded' | 'failed'>(
-    'loading',
-  )
   const [dialog, setDialog] = useState<NamedAdminListDialog<R>>({ kind: 'none' })
   const [nameProblem, setNameProblem] = useState<string | null>(null)
   const [dialogMessage, setDialogMessage] = useState<string | null>(null)
   const [notice, setNotice] = useState<NamedAdminListNotice | null>(null)
-  const [liveMessage, setLiveMessage] = useState('')
-  const [focusTarget, setFocusTarget] = useState<NamedAdminListFocus | null>(null)
 
-  const latest = useRef(createLatestLoad())
-  const mounted = useRef(true)
-  const loadingRef = useRef(false)
-  const listRef = useRef<P | null>(null)
-  const pageRef = useRef(1)
-  const text = useRef(t)
   const forbidden = useRef(reportForbidden)
 
   // 応答を受けた後（描画の外）で使う関数は、最新のものを参照に置く。
   useEffect(() => {
-    text.current = t
     forbidden.current = reportForbidden
-  }, [t, reportForbidden])
-
-  useEffect(() => {
-    const load = latest.current
-    mounted.current = true
-    return () => {
-      // 画面を離れたら世代を進め、後から届いた答えをすべて捨てる。
-      mounted.current = false
-      load.invalidate()
-    }
-  }, [])
+  }, [reportForbidden])
 
   /** 401・403 を扱ったら true（呼び出し元は何もしない）。 */
-  const handledCommonly = useCallback((error: unknown, apiPath: string): boolean => {
+  function handledCommonly(error: unknown, apiPath: string): boolean {
     if (isUnauthorized(error)) {
       setDialog({ kind: 'none' })
       return true
     }
     return forbidden.current(error, apiPath)
-  }, [])
+  }
 
-  /** 一覧を読む（最後に始めた読み込みの答えだけを使う）。 */
-  const load = useCallback(
-    async (target: number, options: LoadOptions = {}): Promise<void> => {
-      const generation = latest.current.begin()
-      const isLatest = () => mounted.current && latest.current.isLatest(generation)
-      loadingRef.current = true
-      setLoadState(listRef.current === null ? 'loading' : 'reloading')
-      let readPage = target
-      try {
-        let result = await config.list(api, readPage)
-        if (!isLatest()) {
-          return
-        }
-        const corrected = correctedPage(readPage, result.total, result.items.length)
-        if (corrected !== undefined) {
-          // 空のページの補正は1回の読み込みにつき1回まで（W3.2 の 2）。
-          readPage = corrected
-          result = await config.list(api, readPage)
-          if (!isLatest()) {
-            return
-          }
-        }
-        listRef.current = result
-        pageRef.current = readPage
-        setList(result)
-        setPage(readPage)
-        setLoadState('loaded')
-        setLiveMessage(
-          result.items.length > 0
-            ? text.current(`${config.prefix}.list.range`, {
-                ...pageRange(readPage, result.total),
-                total: result.total,
-              })
-            : text.current(`${config.prefix}.list.empty`),
-        )
-        if (options.focus !== undefined) {
-          setFocusTarget(options.focus)
-        } else if (
-          options.pagerDirection !== undefined &&
-          pagerButtonDisabledAfter(options.pagerDirection, readPage, result.total)
-        ) {
-          setFocusTarget({ kind: 'heading' })
-        }
-      } catch (error: unknown) {
-        if (!isLatest()) {
-          return
-        }
-        if (handledCommonly(error, config.listPath(readPage))) {
-          setLoadState(listRef.current === null ? 'loading' : 'loaded')
-          return
-        }
-        listRef.current = null
-        setList(null)
-        setLoadState('failed')
-        setLiveMessage('')
-        if (options.retry === true) {
-          setFocusTarget({ kind: 'retry' })
-        }
-      } finally {
-        if (latest.current.isLatest(generation)) {
-          loadingRef.current = false
-        }
-      }
-    },
-    [api, config, handledCommonly],
+  const read = useCallback(
+    (target: { page: number }) => config.list(api, target.page),
+    [api, config],
   )
+  const paged = usePagedList<{ page: number }, P, NamedAdminListFocus>({
+    initial: { page: 1 },
+    read,
+    t,
+    rangeKey: `${prefix}.list.range`,
+    emptyKey: `${prefix}.list.empty`,
+    onFailure: (error, target) => handledCommonly(error, config.listPath(target.page)),
+  })
+  const { mounted } = paged
 
-  // 画面を開いたら1ページ目を読む（W3.1）。決まった間隔の自動の読み直しはしない。
-  useEffect(() => {
-    void load(1)
-  }, [load])
-
-  const busy = (): boolean => loadingRef.current || slowNotice.submitting
+  const busy = (): boolean => paged.isLoading() || slowNotice.submitting
 
   /** Modal を閉じる状態の更新と同じ時点で呼び、閉じ終わった後に一覧を読み直す。 */
   function reloadAfterDialogClosed(options: LoadOptions): void {
-    afterDialogClosed(() => void load(pageRef.current, options))
+    afterDialogClosed(() => paged.reload(options))
   }
 
   function goToPage(next: number, direction: PagerDirection): void {
@@ -294,7 +183,7 @@ export function useNamedAdminList<A, R extends NamedAdminRow, P extends NamedAdm
       return
     }
     setNotice(null)
-    void load(next, { pagerDirection: direction })
+    paged.loadPage(next, { pagerDirection: direction })
   }
 
   function retry(): void {
@@ -302,7 +191,7 @@ export function useNamedAdminList<A, R extends NamedAdminRow, P extends NamedAdm
       return
     }
     setNotice(null)
-    void load(pageRef.current, { focus: { kind: 'heading' }, retry: true })
+    paged.reload({ focus: { kind: 'heading' }, retry: true })
   }
 
   function openDialog(next: NamedAdminListDialog<R>): void {
@@ -468,23 +357,19 @@ export function useNamedAdminList<A, R extends NamedAdminRow, P extends NamedAdm
     setNotice(null)
   }
 
-  const consumeFocus = useCallback((): void => {
-    setFocusTarget(null)
-  }, [])
-
   return {
-    view: namedAdminListViewOf(loadState, list),
-    list,
-    page,
+    view: paged.view,
+    list: paged.list,
+    page: paged.target.page,
     dialog,
     nameProblem,
     dialogMessage,
     notice,
-    liveMessage,
-    focusTarget,
+    liveMessage: paged.liveMessage,
+    focusTarget: paged.focusTarget,
     submitting: slowNotice.submitting,
     slow: slowNotice.slow,
-    loading: loadState === 'loading' || loadState === 'reloading',
+    loading: paged.loading,
     goToPage,
     retry,
     openCreate,
@@ -495,7 +380,7 @@ export function useNamedAdminList<A, R extends NamedAdminRow, P extends NamedAdm
     submitName,
     confirmDelete,
     dismissNotice,
-    consumeFocus,
+    consumeFocus: paged.consumeFocus,
   }
 }
 

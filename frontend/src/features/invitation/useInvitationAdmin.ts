@@ -49,12 +49,8 @@ import { isUnauthorized } from '../../shared/api-client/apiError'
 import { failureMessageKey, generalFailureKey, knownCode } from './failureMessage'
 import type { FocusTarget } from './focusTarget'
 import { isBlankEmail } from './inviteInput'
-import {
-  correctedPage,
-  pageRange,
-  pagerButtonDisabledAfter,
-  type PagerDirection,
-} from '../../shared/paging/paging'
+import { correctedPage, pageRange, type PagerDirection } from '../../shared/paging/paging'
+import { focusAfterLoad } from '../../shared/paged-list/usePagedList'
 import { useAfterModalClosed } from '../../shared/modal/useAfterModalClosed'
 import { createLatestLoad } from '../../shared/latest-load/latestLoad'
 import type { FeatureText } from '../../shared/i18n/useFeatureText'
@@ -179,13 +175,9 @@ export function useInvitationAdmin(
               const present = result.items.some((item) => item.invitationId === options.highlight)
               setHighlightedId(present ? options.highlight : null)
             }
-            if (options.focus !== undefined) {
-              setFocusTarget(options.focus)
-            } else if (
-              options.pagerDirection !== undefined &&
-              pagerButtonDisabledAfter(options.pagerDirection, current, result.total)
-            ) {
-              setFocusTarget({ kind: 'heading' })
+            const focus = focusAfterLoad(options, current, result.total)
+            if (focus !== undefined) {
+              setFocusTarget(focus)
             }
           },
           (error: unknown) => {
