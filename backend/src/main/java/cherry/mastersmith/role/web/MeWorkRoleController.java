@@ -15,13 +15,10 @@
  */
 package cherry.mastersmith.role.web;
 
-import cherry.mastersmith.common.error.domain.BusinessException;
 import cherry.mastersmith.common.request.web.RequestContextResolver;
 import cherry.mastersmith.common.security.ApiAccess;
 import cherry.mastersmith.common.security.ApiAccessLevel;
-import cherry.mastersmith.role.domain.RoleProblemTypes;
 import cherry.mastersmith.role.service.WorkRoleService;
-import cherry.mastersmith.role.service.WorkRoleSwitchResult;
 import cherry.mastersmith.user.domain.FieldErrorReason;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.MediaType;
@@ -76,11 +73,7 @@ public class MeWorkRoleController {
             throw RoleFieldErrors.of(ROLE_ID, FieldErrorReason.REQUIRED);
         }
         long userId = context.currentUserId();
-        return switch (service.switchTo(userId, context.origin(request), body.roleId())) {
-            case WorkRoleSwitchResult.Switched _, WorkRoleSwitchResult.Unchanged _ ->
-                ResponseEntity.noContent().build();
-            case WorkRoleSwitchResult.NotAssigned _ -> throw new BusinessException(RoleProblemTypes.ROLE_NOT_ASSIGNED);
-            case WorkRoleSwitchResult.Busy _ -> throw new BusinessException(RoleProblemTypes.ROLE_BUSY);
-        };
+        service.switchTo(userId, context.origin(request), body.roleId());
+        return ResponseEntity.noContent().build();
     }
 }

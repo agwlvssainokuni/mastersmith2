@@ -15,7 +15,9 @@
  */
 package cherry.mastersmith.role.service;
 
+import cherry.mastersmith.common.error.domain.BusinessException;
 import cherry.mastersmith.common.request.domain.RequestOrigin;
+import cherry.mastersmith.group.domain.GroupProblemTypes;
 import cherry.mastersmith.group.service.GroupMembershipQuery;
 import cherry.mastersmith.group.service.GroupRowLock;
 import cherry.mastersmith.group.service.GroupSummary;
@@ -32,6 +34,7 @@ import cherry.mastersmith.role.repository.RoleRepository;
 import cherry.mastersmith.role.store.Referent;
 import cherry.mastersmith.role.store.RoleStoreOutcome;
 import cherry.mastersmith.user.domain.UserAdminSummary;
+import cherry.mastersmith.user.domain.UserProblemTypes;
 import cherry.mastersmith.user.service.UserAccountService;
 import java.time.Clock;
 import java.util.ArrayList;
@@ -40,6 +43,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -250,30 +254,37 @@ public class RoleAssignmentService {
                 "result");
     }
 
-    /** グループに割り当てたロールを読む（FS の 2.8 の読み取り）。監査の出来事は出さない。 */
-    public GroupRolesResult rolesOfGroup(long groupId) {
-        return Objects.requireNonNull(
+    /**
+     * グループに割り当てたロールを読む。監査の出来事は出さない。いないときの業務エラーは、読み取りの
+     * トランザクションを確定した後に投げる（巻き戻しにしない）。
+     *
+     * @throws BusinessException グループがいない（404 {@code GROUP_NOT_FOUND}）
+     */
+    public List<RoleRef> rolesOfGroup(long groupId) {
+        Optional<List<RoleRef>> found = Objects.requireNonNull(
                 readOnly.execute(status -> {
                     if (!groups.exists(groupId)) {
-                        return new GroupRolesResult.GroupNotFound();
+                        return Optional.<List<RoleRef>>empty();
                     }
-                    List<RoleRef> refs = assignments.findRolesOfGroups(Set.of(groupId)).stream()
+                    return Optional.of(assignments.findRolesOfGroups(Set.of(groupId)).stream()
                             .map(row -> new RoleRef(row.roleId(), row.name()))
-                            .toList();
-                    return new GroupRolesResult.Found(refs);
+                            .toList());
                 }),
                 "result");
+        return found.orElseThrow(() -> new BusinessException(GroupProblemTypes.GROUP_NOT_FOUND));
     }
 
     /**
-     * 利用者のロールと出どころを読む（FS の 2.8 の読み取り、BR6.5）。招待中の人は利用者の行が無く {@code USER_NOT_FOUND}。監査の出来事は
-     * 出さない。
+     * 利用者のロールと出どころを読む。監査の出来事は出さない。いないときの業務エラーは、読み取りの
+     * トランザクションを確定した後に投げる（巻き戻しにしない）。
+     *
+     * @throws BusinessException 利用者がいない（404 {@code USER_NOT_FOUND}。招待中の人は利用者の行が無いため、これに当たる）
      */
-    public UserRolesResult rolesOfUser(long userId) {
-        return Objects.requireNonNull(
+    public List<UserRoleView> rolesOfUser(long userId) {
+        Optional<List<UserRoleView>> found = Objects.requireNonNull(
                 readOnly.execute(status -> {
                     if (userAccounts.findById(userId).isEmpty()) {
-                        return new UserRolesResult.UserNotFound();
+                        return Optional.<List<UserRoleView>>empty();
                     }
                     UserRoles read = userRoles.read(userId);
                     Set<Long> groupIds = new LinkedHashSet<>();
@@ -298,9 +309,10 @@ public class RoleAssignmentService {
                             views.add(new UserRoleView(role.roleId(), role.name(), roleSources));
                         }
                     }
-                    return new UserRolesResult.Found(views);
+                    return Optional.of(views);
                 }),
                 "result");
+        return found.orElseThrow(() -> new BusinessException(UserProblemTypes.USER_NOT_FOUND));
     }
 
     /** 外しの書き込みの結果を1つ目の結果にする（消した行が無ければ変えるものが無い）。 */

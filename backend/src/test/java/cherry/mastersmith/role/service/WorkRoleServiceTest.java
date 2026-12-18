@@ -16,6 +16,7 @@
 package cherry.mastersmith.role.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doAnswer;
@@ -24,11 +25,13 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import cherry.mastersmith.common.error.domain.BusinessException;
 import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.common.testsupport.RecordingTransactionManager;
 import cherry.mastersmith.group.service.GroupMembershipQuery;
 import cherry.mastersmith.role.domain.RoleAuditEvent;
 import cherry.mastersmith.role.domain.RoleAuditFailure;
+import cherry.mastersmith.role.domain.RoleProblemTypes;
 import cherry.mastersmith.role.repository.AssignedRoleRow;
 import cherry.mastersmith.role.repository.GroupAssignedRoleRow;
 import cherry.mastersmith.role.repository.RoleAssignmentRepository;
@@ -101,7 +104,7 @@ class WorkRoleServiceTest {
     void switchToTheStoredRole() {
         when(selections.findRoleIdOfUser(USER)).thenReturn(Optional.of(5L));
 
-        assertThat(service.switchTo(USER, ORIGIN, 5L)).isEqualTo(new WorkRoleSwitchResult.Unchanged());
+        service.switchTo(USER, ORIGIN, 5L);
 
         verify(store, never()).saveWorkRoleSelection(anyLong(), anyLong(), any());
         assertThat(events).isEmpty();
@@ -113,7 +116,10 @@ class WorkRoleServiceTest {
     void notAssigned() {
         for (long requested : new long[] {4L, 999_999L, 0L, -1L}) {
             events.clear();
-            assertThat(service.switchTo(USER, ORIGIN, requested)).isEqualTo(new WorkRoleSwitchResult.NotAssigned());
+            assertThatThrownBy(() -> service.switchTo(USER, ORIGIN, requested))
+                    .isInstanceOfSatisfying(
+                            BusinessException.class,
+                            e -> assertThat(e.getProblemType()).isEqualTo(RoleProblemTypes.ROLE_NOT_ASSIGNED));
             assertThat(events).singleElement().satisfies(event -> {
                 assertThat(event.failure()).isEqualTo(RoleAuditFailure.ROLE_NOT_ASSIGNED);
                 assertThat(event.targetRoleId()).isEqualTo(requested);
@@ -132,7 +138,10 @@ class WorkRoleServiceTest {
         when(store.saveWorkRoleSelection(USER, 9L, NOW))
                 .thenReturn(new RoleStoreOutcome.Busy<>(RoleStore.WORK_ROLE_SELECTION_KEY));
 
-        assertThat(service.switchTo(USER, ORIGIN, 9L)).isEqualTo(new WorkRoleSwitchResult.Busy());
+        assertThatThrownBy(() -> service.switchTo(USER, ORIGIN, 9L))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        e -> assertThat(e.getProblemType()).isEqualTo(RoleProblemTypes.ROLE_BUSY));
 
         assertThat(events).isEmpty();
         assertThat(recording.rollbackOnlyMarks()).isEqualTo(1);

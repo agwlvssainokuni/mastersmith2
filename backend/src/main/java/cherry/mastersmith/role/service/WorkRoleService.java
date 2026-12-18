@@ -15,11 +15,13 @@
  */
 package cherry.mastersmith.role.service;
 
+import cherry.mastersmith.common.error.domain.BusinessException;
 import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.role.domain.RoleAuditDetail;
 import cherry.mastersmith.role.domain.RoleAuditEvent;
 import cherry.mastersmith.role.domain.RoleAuditFailure;
 import cherry.mastersmith.role.domain.RoleOperation;
+import cherry.mastersmith.role.domain.RoleProblemTypes;
 import cherry.mastersmith.role.domain.RoleRejection;
 import cherry.mastersmith.role.domain.WorkRoleRef;
 import cherry.mastersmith.role.store.RoleStoreOutcome;
@@ -93,12 +95,17 @@ public class WorkRoleService {
                 "result");
     }
 
-    /** 作業ロールを切り替える（契約 C8 の PUT、BR7.5〜BR7.8）。 */
-    public WorkRoleSwitchResult switchTo(long userId, RequestOrigin origin, long roleId) {
+    /**
+     * 作業ロールを切り替える。保存がすでに選んだロールを指していれば、何もせずに成功する。
+     *
+     * @throws BusinessException 割り当ての外か存在しないロール（409 {@code ROLE_NOT_ASSIGNED}。失敗の出来事を出した後）、保存の主キーの
+     *     待ちの上限切れか違反（409 {@code ROLE_BUSY}）
+     */
+    public void switchTo(long userId, RequestOrigin origin, long roleId) {
         Objects.requireNonNull(origin, "origin");
         RoleOperation operation = RoleOperation.SWITCH_WORK_ROLE;
         String key = String.valueOf(userId);
-        RoleFirstStep<Boolean> step = transactions.inFirst(store -> {
+        RoleFirstStep<Void> step = transactions.inFirst(store -> {
             UserRoles read = userRoles.read(userId);
             Optional<WorkRoleRef> chosen = read.roles().stream()
                     .filter(role -> role.roleId() == roleId)
@@ -109,7 +116,7 @@ public class WorkRoleService {
             barrier.afterCheck(operation, key);
             OptionalLong stored = read.stored();
             if (stored.isPresent() && stored.getAsLong() == roleId) {
-                return new RoleFirstStep.Done<>(false);
+                return new RoleFirstStep.Done<>(null);
             }
             Optional<WorkRoleRef> before = read.effective();
             RoleStoreOutcome<Void> outcome = store.saveWorkRoleSelection(userId, roleId, clock.instant());
@@ -124,14 +131,13 @@ public class WorkRoleService {
                     stored.isPresent() ? stored.getAsLong() : null);
             eventPublisher.publishEvent(
                     RoleAuditEvent.succeeded(operation, userId, roleId, userId, null, detail, clock.instant(), origin));
-            return new RoleFirstStep.Done<>(true);
+            return new RoleFirstStep.Done<>(null);
         });
-        return switch (step) {
-            case RoleFirstStep.Done<Boolean>(Boolean written) ->
-                Boolean.TRUE.equals(written)
-                        ? new WorkRoleSwitchResult.Switched()
-                        : new WorkRoleSwitchResult.Unchanged();
-            case RoleFirstStep.Rejected<Boolean> _ -> {
+        switch (step) {
+            case RoleFirstStep.Done<Void> _ -> {
+                // 書いたときも、保存が同じで書かなかったときも成功
+            }
+            case RoleFirstStep.Rejected<Void> _ -> {
                 RoleAuditEvent event = RoleAuditEvent.failed(
                         operation,
                         userId,
@@ -143,13 +149,13 @@ public class WorkRoleService {
                         clock.instant(),
                         origin);
                 failureTransaction.executeWithoutResult(status -> eventPublisher.publishEvent(event));
-                yield new WorkRoleSwitchResult.NotAssigned();
+                throw new BusinessException(RoleProblemTypes.ROLE_NOT_ASSIGNED);
             }
-            case RoleFirstStep.Store<Boolean>(RoleStoreOutcome<?> outcome, RoleAuditDetail _) ->
-                switch (outcome) {
-                    case RoleStoreOutcome.Busy<?> _ -> new WorkRoleSwitchResult.Busy();
-                    default -> throw new IllegalStateException(operation + " の結果として想定外です: " + outcome);
+            case RoleFirstStep.Store<Void>(RoleStoreOutcome<?> outcome, RoleAuditDetail _) ->
+                throw switch (outcome) {
+                    case RoleStoreOutcome.Busy<?> _ -> new BusinessException(RoleProblemTypes.ROLE_BUSY);
+                    default -> new IllegalStateException(operation + " の結果として想定外です: " + outcome);
                 };
-        };
+        }
     }
 }

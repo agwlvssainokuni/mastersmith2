@@ -15,6 +15,7 @@
  */
 package cherry.mastersmith.role.service;
 
+import cherry.mastersmith.common.error.domain.BusinessException;
 import cherry.mastersmith.common.paging.Paging;
 import cherry.mastersmith.common.request.domain.RequestOrigin;
 import cherry.mastersmith.dsl.domain.ActiveDsl;
@@ -31,6 +32,7 @@ import cherry.mastersmith.role.domain.RoleAuditEvent;
 import cherry.mastersmith.role.domain.RoleName;
 import cherry.mastersmith.role.domain.RoleNameValidation;
 import cherry.mastersmith.role.domain.RoleOperation;
+import cherry.mastersmith.role.domain.RoleProblemTypes;
 import cherry.mastersmith.role.domain.RoleRejection;
 import cherry.mastersmith.role.repository.AssignmentCount;
 import cherry.mastersmith.role.repository.PermissionLevelRow;
@@ -338,12 +340,15 @@ public class RoleAdminService {
         return new RoleListResult.Listed(Objects.requireNonNull(result, "result"));
     }
 
-    /** ロール1件を読む（FS の 2.4a、BR3.7）。監査の出来事は出さない。 */
-    public RoleDetailResult detail(long roleId) {
+    /**
+     * ロール1件を読む。監査の出来事は出さない。
+     *
+     * @throws BusinessException ロールがいない（404 {@code ROLE_NOT_FOUND}）
+     */
+    public RoleDetail detail(long roleId) {
         Optional<RoleView> view = Objects.requireNonNull(readOnly.execute(status -> roles.findView(roleId)), "result");
-        return view.<RoleDetailResult>map(found -> new RoleDetailResult.Found(
-                        new RoleDetail(found.roleId(), found.name(), found.createdAt(), found.updatedAt())))
-                .orElseGet(RoleDetailResult.NotFound::new);
+        return view.map(found -> new RoleDetail(found.roleId(), found.name(), found.createdAt(), found.updatedAt()))
+                .orElseThrow(() -> new BusinessException(RoleProblemTypes.ROLE_NOT_FOUND));
     }
 
     /** 権限の設定の木の1段目（スキーマ）を読む（FS の 2.5、BR4.5・BR4.10・BR4.11）。 */

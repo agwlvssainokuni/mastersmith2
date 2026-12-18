@@ -15,14 +15,9 @@
  */
 package cherry.mastersmith.role.web;
 
-import cherry.mastersmith.common.error.domain.BusinessException;
 import cherry.mastersmith.common.security.ApiAccess;
 import cherry.mastersmith.common.security.ApiAccessLevel;
-import cherry.mastersmith.group.domain.GroupProblemTypes;
-import cherry.mastersmith.role.service.GroupRolesResult;
 import cherry.mastersmith.role.service.RoleAssignmentService;
-import cherry.mastersmith.role.service.UserRolesResult;
-import cherry.mastersmith.user.domain.UserProblemTypes;
 import java.util.List;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -58,20 +53,12 @@ public class RoleLookupController {
     /** グループに割り当てたロールを読む。 */
     @GetMapping(path = GROUP_ROLES, produces = MediaType.APPLICATION_JSON_VALUE)
     public List<RoleRefResponse> groupRoles(@PathVariable("groupId") long groupId) {
-        return switch (service.rolesOfGroup(groupId)) {
-            case GroupRolesResult.Found found ->
-                found.roles().stream().map(RoleRefResponse::from).toList();
-            case GroupRolesResult.GroupNotFound _ -> throw new BusinessException(GroupProblemTypes.GROUP_NOT_FOUND);
-        };
+        return service.rolesOfGroup(groupId).stream().map(RoleRefResponse::from).toList();
     }
 
     /** 利用者のロールと出どころを読む（BR6.5）。 */
     @GetMapping(path = USER_ROLES, produces = MediaType.APPLICATION_JSON_VALUE)
     public List<UserRoleResponse> userRoles(@PathVariable("userId") long userId) {
-        return switch (service.rolesOfUser(userId)) {
-            case UserRolesResult.Found found ->
-                found.roles().stream().map(UserRoleResponse::from).toList();
-            case UserRolesResult.UserNotFound _ -> throw new BusinessException(UserProblemTypes.USER_NOT_FOUND);
-        };
+        return service.rolesOfUser(userId).stream().map(UserRoleResponse::from).toList();
     }
 }

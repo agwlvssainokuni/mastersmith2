@@ -24,7 +24,6 @@ import cherry.mastersmith.role.domain.RoleProblemTypes;
 import cherry.mastersmith.role.service.RoleAdminService;
 import cherry.mastersmith.role.service.RoleChangeResult;
 import cherry.mastersmith.role.service.RoleCreateResult;
-import cherry.mastersmith.role.service.RoleDetailResult;
 import cherry.mastersmith.role.service.RoleListResult;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
@@ -110,10 +109,7 @@ public class RoleAdminController {
     /** ロール1件を読む（BR3.7）。 */
     @GetMapping(path = "/{roleId}", produces = MediaType.APPLICATION_JSON_VALUE)
     public RoleResponse detail(@PathVariable("roleId") long roleId) {
-        return switch (service.detail(roleId)) {
-            case RoleDetailResult.Found found -> RoleResponse.from(found.role());
-            case RoleDetailResult.NotFound _ -> throw new BusinessException(RoleProblemTypes.ROLE_NOT_FOUND);
-        };
+        return RoleResponse.from(service.detail(roleId));
     }
 
     /** ロールの名前を変える（BR1.4・BR1.5・BR3.6）。 */
