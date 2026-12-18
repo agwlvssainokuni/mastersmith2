@@ -108,6 +108,8 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    // 見本（docs/samples）を読むテストがあるため、見本だけを変えたときもテストを飛ばさない。
+    inputs.dir(rootProject.layout.projectDirectory.dir("docs/samples")).withPathSensitivity(PathSensitivity.RELATIVE)
     // テストの JVM のヒープの上限（Gradle の既定は 512MB）。Intent 260923-dsl-schema-loader の U4 で置いた。当時は構造の検査
     // （ArchUnit）の各クラスがアプリのクラスの読み込みの結果をクラスごとに静的に持ち続けており、クラスが増えると、10MB を超える DSL を
     // 実際に作る U3 のテストでヒープが尽きたため。2巡目 段1で、読み込みを JVM で1回だけ行う共有の部品（common/testsupport の

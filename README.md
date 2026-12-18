@@ -132,6 +132,7 @@ docker compose --profile internal-db-postgres ps    # internal-db-postgres・app
 | `docs/appearance.md` | 画面の見た目 | インスタンスの見た目の設定・画面の表示の設定・ブランドカラーのコントラスト |
 | `docs/app-icon.md` | アプリのアイコンと favicon | 素材の一覧・`favicon.ico` の作り方・SVG を変えたらバイナリを作り直す・守りの検査 |
 | `docs/extension-points.md` | 機能が使う差し込み口 | 機能が使う差し込み口（サーバーと画面の型と口の一覧） |
+| `docs/samples/internal-db-as-target/README.md` | 内部DB を対象DB にする見本 | 手元の管理用に内部DB（PostgreSQL）の表を業務データの画面で見る DSL・ロール・アカウントの見本・守り方の分担・移行で表が変わったとき |
 | `perf/README.md` | 負荷の試験 | 使い捨ての環境での k6 の場面・今の基準の一覧 |
 
 ## ライセンス

@@ -1,0 +1,55 @@
+# Copyright 2026 agwlvssainokuni
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# 内部DB を対象DB にするときのロールと権限の見本（「権限の受け渡し」で読み込む。README.md）。
+# スキーマ全体は FULL。監査・移行の履歴・DSL の表は読み取りだけ。users は行を作らせず消させず、管理者の印と利用停止は読み取りだけ。
+# ハッシュ値のカラムは NONE（業務データの API の応答に含めない）。
+version: 1
+roles:
+  "内部DB の管理":
+    schemas:
+      public:
+        main: FULL
+        create: true
+        delete: true
+        tables:
+          audit_events:
+            main: READ
+            create: false
+            delete: false
+          dsl_applied_revisions:
+            main: READ
+            create: false
+            delete: false
+          dsl_previews:
+            main: READ
+            create: false
+            delete: false
+          flyway_schema_history:
+            main: READ
+            create: false
+            delete: false
+          invitations:
+            columns:
+              token_hash: NONE
+          refresh_tokens:
+            columns:
+              token_hash: NONE
+          users:
+            create: false
+            delete: false
+            columns:
+              admin_flag: READ
+              password_hash: NONE
+              suspended: READ
