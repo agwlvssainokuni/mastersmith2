@@ -1,0 +1,79 @@
+# Copyright 2026 agwlvssainokuni
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# コードの健全性（複雑さ・重複・ホットスポット）を測り、実行の要約（Summary）と成果物に置く（docs/verification.md）。
+# 値で止めない（知らせるだけ）。CI（ci.yml）とは別に、手動と週に1回（既定のブランチ）だけ動かす。
+# 秘密情報を使わない。使う Actions はコミットのハッシュで固定する（コメントは版の名前）。
+# 道具は tools/metrics の lockfile（jscpd）と、ハッシュつきの requirements.txt（lizard）どおりに入れる。
+name: コードの健全性
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 毎週月曜 03:00（日本時間）
+    - cron: "0 18 * * 0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: metrics-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    name: コードの健全性を測る
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: リポジトリを取得する（ホットスポットのため、すべての履歴。サブモジュールは要らない）
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Node.js 26 を入れる
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: tools/metrics/package-lock.json
+
+      - name: Python 3.13 を入れる
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tools/metrics/requirements.txt
+
+      - name: 道具を lockfile どおりに入れる（jscpd・lizard）
+        run: |
+          set -euo pipefail
+          npm ci --prefix tools/metrics --ignore-scripts --no-audit --no-fund
+          python -m pip install --require-hashes --only-binary :all: -r tools/metrics/requirements.txt
+
+      - name: 測って実行の要約に書く
+        run: |
+          set -euo pipefail
+          node scripts/code-metrics.mjs --out build/code-metrics
+          cat build/code-metrics/metrics.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 結果を成果物として保存する
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: code-metrics
+          path: build/code-metrics/
+          if-no-files-found: ignore
+          retention-days: 90

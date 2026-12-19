@@ -119,7 +119,7 @@ docker compose --profile internal-db-postgres ps    # internal-db-postgres・app
 
 | 文書 | 中身 | 主な節 |
 |---|---|---|
-| `docs/verification.md` | 検査とテスト | 1コマンドの検査（統合の前の関門）・全件の `verify` と `verifyQuick` の使い分け（`-PitTests`・`-PitForks`・JaCoCo の参考値）・依存関係の脆弱性の判定（OSV-Scanner）・リリースの前の確かめ・ビルドした WAR での画面の確認（E2E）・E2E の見本の PostgreSQL・結果と報告 |
+| `docs/verification.md` | 検査とテスト | 1コマンドの検査（統合の前の関門）・全件の `verify` と `verifyQuick` の使い分け（`-PitTests`・`-PitForks`・JaCoCo の参考値）・依存関係の脆弱性の判定（OSV-Scanner）・コードの健全性の計測（定期のワークフロー）・リリースの前の確かめ・ビルドした WAR での画面の確認（E2E）・E2E の見本の PostgreSQL・結果と報告 |
 | `docs/deployment.md` | 配備と戻し | 使える管理者がいなくなったとき（初期管理者の救済）・compose のプロジェクトの名前・戻し方・コンテナの資源の上限（colima の VM・メモリ・JVM）・設定の効き方の確かめ・プロキシを置く配備・スキーマの変更（Flyway） |
 | `docs/internal-db.md` | 内部DB（H2 と PostgreSQL）のバックアップと詰め直し | 内部DB を PostgreSQL にする・PostgreSQL の内部DB のバックアップと戻し・H2 のときだけの運用・内部DBのバックアップと戻し方（H2）・内部DBの複写を数える（H2）・内部DBのファイルの詰め直し（アプリを止めずに。H2） |
 | `docs/configuration.md` | 構成と設定 | 環境変数（`.env`・`.env.targetdb` の項目と既定値の一覧） |
@@ -179,3 +179,12 @@ Jakarta Mail・Angus Mail は、Java で SMTP を送る標準の API とその�
 | axe-core（`axe-core`） | Mozilla Public License 2.0 | 開発時の検査だけ（vitest-axe と `frontend/e2e/050-display-accessibility.e2e.ts`）。改変せず、画面の成果物に入らない |
 
 フォントと axe-core の採用の理由は、`aidlc/` の設計の記録（機能設計と NFR 要件の技術選定）にあります。
+
+コードの健全性の計測（`.github/workflows/metrics.yml`。`docs/verification.md`）で使う道具は、計測の実行の中だけで動き、製品にもテストにも入りません。
+
+| 部品 | ライセンス | 採用の理由 |
+|---|---|---|
+| jscpd（`jscpd`） | MIT | Java と TypeScript の重複を同じ物差しで測れるため |
+| lizard（`lizard`） | MIT | Java と TypeScript の関数ごとの循環的複雑度を同じ物差しで測れるため |
+| pathspec（`pathspec`。lizard の依存） | Mozilla Public License 2.0 | lizard が求めるため（改変しない） |
+| Pygments（`pygments`。lizard の依存） | BSD 2-Clause | lizard が求めるため |

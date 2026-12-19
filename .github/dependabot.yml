@@ -72,6 +72,17 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  # コードの健全性の計測（.github/workflows/metrics.yml）の道具。製品にもテストにも入らない。
+  # jscpd は package-lock.json、lizard とその依存は requirements.txt（版とハッシュ）で固定する。pip の知らせで版を上げるときは、
+  # PyPI の各ファイルの sha256 を requirements.txt に書き直す（pip install --require-hashes で入れるため）。
+  - package-ecosystem: npm
+    directory: /tools/metrics
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /tools/metrics
+    schedule:
+      interval: weekly
   # イメージの固定（team.md の Deployment）。
   # 版のタグと、複数アーキテクチャの index のダイジェスト（linux/arm64 と linux/amd64 を含む。docker buildx imagetools inspect <タグ>
   # の先頭の Digest）の両方で固定するのは、次の2つだけ。上げるときは、Dependabot が見ない固定先も同じ版とダイジェストに手で揃え、

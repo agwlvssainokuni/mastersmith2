@@ -305,7 +305,13 @@ val perfEvidenceScan =
 val osvReport = layout.buildDirectory.file("reports/osv-scanner/osv.json")
 val npmBuildTools = layout.projectDirectory.file("config/npm-build-tools.txt")
 val osvLockfiles =
-    listOf("backend/gradle.lockfile", "frontend/package-lock.json", "vendor/make-you-chic-ui/package-lock.json")
+    listOf(
+        "backend/gradle.lockfile",
+        "frontend/package-lock.json",
+        "vendor/make-you-chic-ui/package-lock.json",
+        "tools/metrics/package-lock.json",
+        "tools/metrics/requirements.txt",
+    )
 
 /**
  * npm の lockfile から、パッケージ（名前と版）が実行時の依存関係かを判定する表を作る。
@@ -328,7 +334,8 @@ fun npmRuntimeTable(lockfile: File): Map<Pair<String, String>, Boolean> {
 val osvScan =
     tasks.register<Exec>("osvScan") {
         description =
-            "依存関係の脆弱性を OSV-Scanner で検査する（Gradle の lockfile・frontend と make-you-chic-ui の package-lock.json）。" +
+            "依存関係の脆弱性を OSV-Scanner で検査する（Gradle の lockfile・frontend と make-you-chic-ui の package-lock.json・" +
+                "コードの健全性の計測の道具の lockfile）。" +
                 "判定の決まりは docs/verification.md の「依存関係の脆弱性の判定」を参照。"
         group = LifecycleBasePlugin.VERIFICATION_GROUP
         val args = mutableListOf("osv-scanner", "scan", "source", "--format", "json")
@@ -357,6 +364,7 @@ val osvScan =
             // - Gradle（バックエンド）: 重大度 High 以上（CVSS 7.0 以上）で失敗。
             // - npm の実行時の依存関係（make-you-chic-ui の実行時の依存関係を含む）: High 以上で失敗。
             // - npm の開発用の依存関係: 警告だけ。ただし、成果物を作る道具（config/npm-build-tools.txt）の High 以上は失敗。
+            // - コードの健全性の計測の道具（tools/metrics。製品にもテストにも入らない）: 警告だけ。
             // - 悪意のあるパッケージ（OSV の ID が MAL- で始まる）: 重大度によらず失敗。
             // - 重大度が分からないもの: 警告（失敗させる条件に当たるものは上の決まりで判定する）。
             val buildTools =
@@ -383,6 +391,7 @@ val osvScan =
                     val kind =
                         when {
                             lockfile.endsWith("gradle.lockfile") -> "Gradle"
+                            lockfile.startsWith("tools/metrics/") -> "計測の道具"
                             // lockfile で見つからないものは、黙って飛ばさず実行時の依存関係として扱う。
                             runtimeTables.getValue(lockfile)[name to version] ?: true -> "npm 実行時"
                             isBuildTool(name) -> "npm 開発用（成果物を作る道具）"
@@ -394,7 +403,7 @@ val osvScan =
                         val severity = (group["max_severity"] as String?)?.toDoubleOrNull()
                         val high = severity != null && severity >= 7.0
                         val malicious = ids.any { it.startsWith("MAL-") }
-                        val fatal = malicious || (high && kind != "npm 開発用")
+                        val fatal = malicious || (high && kind != "npm 開発用" && kind != "計測の道具")
                         val label = "[$kind, CVSS ${severity ?: "不明"}${if (malicious) ", 悪意のあるパッケージ" else ""}] " +
                             "${info["ecosystem"]} $name@$version ${group["ids"]} ($lockfile)"
                         if (fatal) {

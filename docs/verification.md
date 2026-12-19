@@ -137,14 +137,15 @@ JaCoCo の参考値（単体テストの記録 test.exec だけ。下限の判�
 
 ### 依存関係の脆弱性の判定（OSV-Scanner）
 
-検査の対象は `backend/gradle.lockfile`、`frontend/package-lock.json`、`vendor/make-you-chic-ui/package-lock.json` です。
+検査の対象は `backend/gradle.lockfile`、`frontend/package-lock.json`、`vendor/make-you-chic-ui/package-lock.json` と、コードの健全性の計測の道具の `tools/metrics/package-lock.json`・`tools/metrics/requirements.txt` です。
 
 | 対象 | 統合を止める（失敗） | 警告だけ |
 |---|---|---|
 | バックエンド（Gradle） | 重大度 High 以上（CVSS 7.0 以上） | それ未満 |
 | 画面の実行時の依存関係（`frontend/package.json` の `dependencies` とその依存。make-you-chic-ui の実行時の依存関係を含む） | 重大度 High 以上 | それ未満 |
 | 画面の開発用の依存関係（`devDependencies` とその依存。make-you-chic-ui の開発用の依存関係を含む） | 成果物を作る道具（`config/npm-build-tools.txt` に書いたもの）の重大度 High 以上 | それ以外のすべて |
-| すべての npm の依存関係 | 悪意のあるパッケージ（OSV の ID が `MAL-` で始まるもの）は重大度によらず失敗 | — |
+| コードの健全性の計測の道具（`tools/metrics` の jscpd・lizard とその依存。製品にもテストにも入らない） | — | すべて（悪意のあるパッケージを除く） |
+| すべての npm と計測の道具の依存関係 | 悪意のあるパッケージ（OSV の ID が `MAL-` で始まるもの）は重大度によらず失敗 | — |
 
 - 実行時か開発用かは、lockfile の各項目の印（`dev`）で判定します。lockfile で見つからないものは実行時として扱います。
 - 重大度の分からないものは警告として表示します。警告も毎回すべて表示されるので、定期的に見直してください。
@@ -196,6 +197,29 @@ CI の実行ごとに、JaCoCo の HTML の報告（`backend/build/reports/jacoc
 - cloc は GPL-2.0 の道具です。CI と手元で規模を数えるために動かすだけで、WAR やイメージには入れず、ソースにも組み込みません（`team.md` の Code Style の新しい依存の決まりに沿った採用の理由）。CI では版を固定せず、`ubuntu-latest` の apt の版を入れます。報告に版が出ます。
 - ルートの `scripts/` の台本（`program-size.mjs`・`ci-summary.mjs`・`verify-graph-check.mjs`・`ci-attempts.mjs`・`ops-readonly-check.mjs`・`count-db-copy.mjs`）は、ライセンスヘッダー・書式（Prettier）・リンタ（oxlint・ESLint）の検査の対象です（Intent 261108-ci-checks-release での依頼者の決定。前の Intent 261108-ci-size-coverage では対象の外としていた）。道具と設定は `frontend/` のものを使い回し（`frontend/package.json` の `format:check`・`lint:scripts`、`frontend/scripts/check-license-header.mjs`）、`./gradlew verify` の 1〜3 の段と、コミットの直前の Prettier の確認（`.pre-commit-config.yaml`）で確かめます。
 - 本体の機能ではないため、単体テストは置きません（Intent 261108-ci-size-coverage での依頼者の読み方を引き継ぐ）。変えたときは、手元で流して出力を確かめてください。
+
+## コードの健全性の計測（定期のワークフロー）
+
+`.github/workflows/metrics.yml`（ワークフローの名前「コードの健全性」）が、製品のコードの複雑さ・重複・ホットスポットを測り、実行の要約（Summary）に表で書きます。値で止めない、知らせるだけの計測です。CI（`ci.yml`）とは別に、手動（Actions の画面の「Run workflow」）と、毎週月曜 03:00（日本時間。既定のブランチ）に動きます。結果の全体（`metrics.md`・`metrics.json`・道具の生の出力）は成果物 `code-metrics` に 90 日残ります。
+
+| 項目 | 道具 | 数え方 |
+|---|---|---|
+| 複雑さ | lizard | 製品のコードの関数ごとの循環的複雑度（CCN）。言語ごとの平均・中央値・CCN が 10・15・25 を超える関数の数と、CCN の高い関数の上位 10。React の部品は1つの関数として数えるため、JSX の中の条件も入る |
+| 重複 | jscpd | 50 トークン以上の一致。コメントは数えない（ライセンスのヘッダーを数えないため）。製品とテストに分け、同じファイルの中・同じ機能の中・機能をまたぐ重複の行と、機能ごと・ファイルの組ごとの上位 10 |
+| ホットスポット | git の履歴 | 今のブランチの first-parent の履歴で、製品のファイルを変えたコミットの数 × そのファイルの CCN の合計。上位 20 と、直近 30 日の変更の回数 |
+
+対象は git が管理するファイルだけで、製品のコードは `backend/src/main/java` の `*.java` と `frontend/src` のテストでない `*.ts`・`*.tsx`、テストのコードは `backend/src/test/java` と `frontend/src` の `*.test.ts(x)`・`testing/` の下です。数え方の細部は `scripts/code-metrics.mjs` の冒頭にあります。
+
+手元で測るときは、道具を `tools/metrics` の版で入れてから流します（結果は `build/code-metrics/`）。
+
+```bash
+npm ci --prefix tools/metrics --ignore-scripts
+python3 -m venv build/metrics-venv && build/metrics-venv/bin/pip install --require-hashes -r tools/metrics/requirements.txt
+LIZARD=build/metrics-venv/bin/lizard node scripts/code-metrics.mjs
+```
+
+- 道具の版は、jscpd を `tools/metrics/package-lock.json`、lizard とその依存（pathspec・Pygments）を `tools/metrics/requirements.txt`（版とハッシュ）で固定します。Dependabot の知らせで lizard などを上げるときは、PyPI の各ファイルの sha256 を `requirements.txt` に書き直します。
+- 値の目安: CCN は 10 を超えると注意、20 を超えると高いとよく言われます。重複は 3% 以下がよく使われる目安です。値の推移は、成果物を並べて見ます。
 
 ## リリースの前の確かめ
 
