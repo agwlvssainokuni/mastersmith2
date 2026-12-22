@@ -4,6 +4,6 @@
   "description": "コードの健全性の計測（scripts/code-metrics.mjs）で使う道具。版は package-lock.json で固定する。",
   "license": "Apache-2.0",
   "devDependencies": {
-    "jscpd": "5.4.3"
+    "jscpd": "5.4.4"
   }
 }
