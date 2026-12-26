@@ -64,37 +64,52 @@ function editableColumns(
   return definition.detailColumns.filter((column) => isEditable(column, mode, truncated))
 }
 
-/** useFormSubmit に渡す値（画面の状態と、その書き換え） */
-export interface UseFormSubmitOptions {
+/** 保存の流れが読む画面の状態と、その書き換え */
+export interface FormSubmitStateInput {
   form: FormState | null
   setForm: Dispatch<SetStateAction<FormState | null>>
   definition: TableDefinition | null
-  ref: TableRef | null
-  mode: FormMode
   /** 更新の今の行（作成・読み込み前は null） */
   row: RowDetail | null
   truncated: readonly string[]
   columns: readonly ColumnDefinition[]
   locked: ReadonlySet<string>
   formTime: FormTime
+  setFieldErrors: Dispatch<SetStateAction<FieldErrors>>
+  setNotice: Dispatch<SetStateAction<TopNotice | null>>
+  setForbidden: Dispatch<SetStateAction<boolean>>
+  onDefinitionStale: () => void
+}
+
+/** 保存の流れが使う道（送り先と移る先） */
+export interface FormSubmitRoute {
+  ref: TableRef | null
+  mode: FormMode
   /** 履歴の状態の印（更新で詳細へ戻すときに渡す） */
   token: unknown
   roleId: number | null
   listPath: string
   detailPath: string
+}
+
+/** 保存の流れが起こす振る舞い（送信・確かめの解除・移動・知らせ） */
+export interface FormSubmitEffects {
   write: RowWriteState
   markClean: () => void
   unregisterSwitchRef: RefObject<() => void>
   followUp: () => void
-  onDefinitionStale: () => void
   beginPresence: () => () => boolean
-  setFieldErrors: Dispatch<SetStateAction<FieldErrors>>
-  setNotice: Dispatch<SetStateAction<TopNotice | null>>
   setSummaryFocus: Dispatch<SetStateAction<number>>
-  setForbidden: Dispatch<SetStateAction<boolean>>
   navigate: NavigateFunction
   toast: ReturnType<typeof useToast>
   t: ReturnType<typeof useTranslation>['t']
+}
+
+/** useFormSubmit に渡す値 */
+export interface UseFormSubmitOptions {
+  state: FormSubmitStateInput
+  route: FormSubmitRoute
+  effects: FormSubmitEffects
 }
 
 /** useFormSubmit が返す値 */
@@ -112,35 +127,33 @@ export interface FormSubmitState {
 }
 
 /** 作成・更新のフォームの保存の流れを返す */
-export function useFormSubmit({
-  form,
-  setForm,
-  definition,
-  ref,
-  mode,
-  row,
-  truncated,
-  columns,
-  locked,
-  formTime,
-  token,
-  roleId,
-  listPath,
-  detailPath,
-  write,
-  markClean,
-  unregisterSwitchRef,
-  followUp,
-  onDefinitionStale,
-  beginPresence,
-  setFieldErrors,
-  setNotice,
-  setSummaryFocus,
-  setForbidden,
-  navigate,
-  toast,
-  t,
-}: UseFormSubmitOptions): FormSubmitState {
+export function useFormSubmit({ state, route, effects }: UseFormSubmitOptions): FormSubmitState {
+  const {
+    form,
+    setForm,
+    definition,
+    row,
+    truncated,
+    columns,
+    locked,
+    formTime,
+    setFieldErrors,
+    setNotice,
+    setForbidden,
+    onDefinitionStale,
+  } = state
+  const { ref, mode, token, roleId, listPath, detailPath } = route
+  const {
+    write,
+    markClean,
+    unregisterSwitchRef,
+    followUp,
+    beginPresence,
+    setSummaryFocus,
+    navigate,
+    toast,
+    t,
+  } = effects
   const [unknown, setUnknown] = useState(false)
   const [maybeOpen, setMaybeOpen] = useState(false)
 
