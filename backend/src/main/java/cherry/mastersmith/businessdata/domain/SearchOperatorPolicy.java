@@ -60,16 +60,9 @@ public final class SearchOperatorPolicy {
         };
         List<OptionItem> choices = List.of();
         if (mode == SearchMode.CHOICE) {
-            if (options != null && options.source() == OptionSourceKind.FIXED) {
-                Set<String> seen = new HashSet<>();
-                choices = options.items().stream()
-                        .filter(item -> seen.add(item.value()))
-                        .toList();
-            } else if (options == null && type == ValueType.BOOLEAN) {
-                choices = BOOLEAN_CHOICES;
-            } else {
-                mode = SearchMode.EQUALS;
-            }
+            Optional<List<OptionItem>> found = choices(options, type);
+            mode = found.isPresent() ? SearchMode.CHOICE : SearchMode.EQUALS;
+            choices = found.orElse(List.of());
         }
         if (!allowed(mode, type, kind.equalsSupported())) {
             return Optional.empty();
@@ -77,14 +70,28 @@ public final class SearchOperatorPolicy {
         return Optional.of(new SearchRule(mode, choices));
     }
 
-    /** 読み替えた後の演算子と型の組が表にあるかを返す（BR4.9）。password・BINARY は呼ぶ前に外している。 */
-    public static boolean allowed(SearchMode mode, ValueType type, boolean equalsSupported) {
-        if (type == ValueType.BINARY) {
-            return false;
+    /**
+     * {@code CHOICE} の選択肢。FIXED の選択肢（同じ値の2つ目からを除く）か、選択肢の無い BOOLEAN の真偽値。どちらでもなければ空
+     * （{@code EQUALS} に読み替える）。
+     */
+    private static Optional<List<OptionItem>> choices(OptionSource options, ValueType type) {
+        if (options != null && options.source() == OptionSourceKind.FIXED) {
+            Set<String> seen = new HashSet<>();
+            return Optional.of(options.items().stream()
+                    .filter(item -> seen.add(item.value()))
+                    .toList());
         }
+        if (options == null && type == ValueType.BOOLEAN) {
+            return Optional.of(BOOLEAN_CHOICES);
+        }
+        return Optional.empty();
+    }
+
+    /** 読み替えた後の演算子と型の組が表にあるかを返す（BR4.9）。BINARY はどの演算子にも使えない。 */
+    public static boolean allowed(SearchMode mode, ValueType type, boolean equalsSupported) {
         return switch (mode) {
-            case EQUALS, CHOICE -> type != ValueType.OTHER || equalsSupported;
-            case CONTAINS -> type == ValueType.STRING;
+            case EQUALS, CHOICE -> type.equalsComparable(equalsSupported);
+            case CONTAINS -> type.containsSearchable();
             case RANGE -> type.rangeComparable();
         };
     }

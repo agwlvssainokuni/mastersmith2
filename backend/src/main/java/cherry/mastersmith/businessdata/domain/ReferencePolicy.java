@@ -86,7 +86,7 @@ public final class ReferencePolicy {
             ColumnAccess c = column.get();
             SearchMode mode = switch (item.operator()) {
                 case EQUALS -> SearchMode.EQUALS;
-                case CONTAINS -> c.valueType() == ValueType.STRING ? SearchMode.CONTAINS : null;
+                case CONTAINS -> c.valueType().containsSearchable() ? SearchMode.CONTAINS : null;
                 case RANGE, CHOICE, IN -> null;
             };
             if (mode != null) {

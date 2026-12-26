@@ -27,7 +27,7 @@ public record TypedValue(String column, BoundValue value) {
     public TypedValue {
         Objects.requireNonNull(column, "column は必須です");
         Objects.requireNonNull(value, "value は必須です");
-        if (value.valueType() == ValueType.OTHER) {
+        if (!value.valueType().writable()) {
             throw new IllegalArgumentException("OTHER の値は書き込みに使いません");
         }
     }

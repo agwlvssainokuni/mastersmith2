@@ -446,8 +446,7 @@ public class RowSqlExecutor {
             throws SQLException {
         boolean any = false;
         for (RowSqlBuilder.Selected column : selected) {
-            if (column.column() != null
-                    && TemporalCells.isTemporal(column.column().valueType())) {
+            if (column.column() != null && column.column().valueType().temporal()) {
                 any = true;
                 break;
             }
@@ -459,8 +458,7 @@ public class RowSqlExecutor {
         Integer[] digits = new Integer[selected.size()];
         for (int i = 0; i < selected.size(); i++) {
             RowSqlBuilder.Selected column = selected.get(i);
-            if (column.column() != null
-                    && TemporalCells.isTemporal(column.column().valueType())) {
+            if (column.column() != null && column.column().valueType().temporal()) {
                 digits[i] =
                         dialect.fractionDigits(metaData, i + 1, column.column().valueType());
             }

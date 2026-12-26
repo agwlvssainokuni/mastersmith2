@@ -26,6 +26,7 @@ import cherry.mastersmith.dsl.domain.ListFormat;
 import cherry.mastersmith.dsl.domain.OptionSourceKind;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 定義の応答のカラムの項目（契約 C2 の {@code ColumnDefinition}、BR2.8）。U1 の読み取りの項目に、U2（Intent 261016-business-data-views の
@@ -60,18 +61,9 @@ public record ColumnDefinitionResponse(
         return from(column, DefinitionPurpose.VIEW, null);
     }
 
-    /** カラムの見せ方と参照の項目から作る。 */
+    /** カラムの見せ方と参照の項目から作る。検証の材料が無いカラムは、真偽の項目を偽、ほかを {@code null}・空にする。 */
     static ColumnDefinitionResponse from(ColumnAccess column, DefinitionPurpose purpose, ReferenceField reference) {
-        ColumnValidation v = column.validation();
-        // 作成・更新の定義では、LOOKUP の参照のカラムの formPart を DSL の値の lookup で返す（D2。DSL の検証で lookup の部品と
-        // LOOKUP の出どころは対になる）。VIEW では今のまま text。
-        String formPart = v == null ? null : v.formPart().dslName();
-        if (formPart != null
-                && purpose.readsReferences()
-                && reference != null
-                && reference.kind() == OptionSourceKind.LOOKUP) {
-            formPart = FormPart.LOOKUP.dslName();
-        }
+        Optional<ColumnValidation> v = Optional.ofNullable(column.validation());
         return new ColumnDefinitionResponse(
                 column.column(),
                 column.displayName(),
@@ -81,19 +73,31 @@ public record ColumnDefinitionResponse(
                 column.editableOnCreate(),
                 column.editableOnUpdate(),
                 column.masked(),
-                formPart,
-                v != null && v.required(),
-                v != null && v.nullable(),
-                v == null ? null : v.minLength(),
-                v == null ? null : v.maxLength(),
-                v == null ? null : v.precision(),
-                v == null ? null : v.scale(),
-                v == null ? null : v.min(),
-                v == null ? null : v.max(),
-                v == null
-                        ? List.of()
-                        : v.choices().stream().map(OptionResponse::from).toList(),
-                v != null && v.hasPattern(),
+                v.map(validation -> formPart(validation, purpose, reference)).orElse(null),
+                v.map(ColumnValidation::required).orElse(false),
+                v.map(ColumnValidation::nullable).orElse(false),
+                v.map(ColumnValidation::minLength).orElse(null),
+                v.map(ColumnValidation::maxLength).orElse(null),
+                v.map(ColumnValidation::precision).orElse(null),
+                v.map(ColumnValidation::scale).orElse(null),
+                v.map(ColumnValidation::min).orElse(null),
+                v.map(ColumnValidation::max).orElse(null),
+                v.map(validation -> validation.choices().stream()
+                                .map(OptionResponse::from)
+                                .toList())
+                        .orElse(List.of()),
+                v.map(ColumnValidation::hasPattern).orElse(false),
                 reference == null ? null : ReferenceFieldResponse.from(reference));
+    }
+
+    /**
+     * 作成・更新の定義では、LOOKUP の参照のカラムの formPart を DSL の値の lookup で返す（DSL の検証で lookup の部品と LOOKUP の
+     * 出どころは対になる）。VIEW では今のまま text。
+     */
+    private static String formPart(ColumnValidation validation, DefinitionPurpose purpose, ReferenceField reference) {
+        if (purpose.readsReferences() && reference != null && reference.kind() == OptionSourceKind.LOOKUP) {
+            return FormPart.LOOKUP.dslName();
+        }
+        return validation.formPart().dslName();
     }
 }

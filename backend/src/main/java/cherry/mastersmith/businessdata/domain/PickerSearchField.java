@@ -33,7 +33,7 @@ public record PickerSearchField(String column, DisplayName displayName, SearchMo
         if (operator != SearchMode.EQUALS && operator != SearchMode.CONTAINS) {
             throw new IllegalArgumentException("ピッカーの演算子は EQUALS か CONTAINS です");
         }
-        if (operator == SearchMode.CONTAINS && valueType != ValueType.STRING) {
+        if (operator == SearchMode.CONTAINS && !valueType.containsSearchable()) {
             throw new IllegalArgumentException("CONTAINS は文字の型だけです");
         }
     }

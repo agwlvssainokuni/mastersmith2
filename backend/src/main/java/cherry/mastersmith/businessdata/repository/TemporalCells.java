@@ -15,7 +15,6 @@
  */
 package cherry.mastersmith.businessdata.repository;
 
-import cherry.mastersmith.businessdata.domain.ValueType;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -95,14 +94,6 @@ final class TemporalCells {
     }
 
     private TemporalCells() {}
-
-    /** 日時・時刻の型かを返す。 */
-    static boolean isTemporal(ValueType type) {
-        return switch (type) {
-            case DATE, DATETIME, DATETIME_TZ, TIME, TIME_TZ -> true;
-            default -> false;
-        };
-    }
 
     /** 桁を 0〜6 に収める（範囲外は丸めずに端へ寄せる）。 */
     static int clampDigits(int digits) {

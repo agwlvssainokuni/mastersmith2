@@ -42,12 +42,9 @@ public final class ColumnWriteRulesFactory {
         FormPart formPart = column.formPart() == FormPart.LOOKUP ? FormPart.TEXT : column.formPart();
         Optional<Validation> required = first(column, ValidationType.REQUIRED);
         boolean string = type == ValueType.STRING;
-        boolean numeric = type == ValueType.INTEGER || type == ValueType.BIG_INTEGER || type == ValueType.DECIMAL;
+        boolean numeric = type.numeric();
         boolean decimal = type == ValueType.DECIMAL;
-        boolean temporal = type == ValueType.DATETIME
-                || type == ValueType.DATETIME_TZ
-                || type == ValueType.TIME
-                || type == ValueType.TIME_TZ;
+        boolean temporal = type.fractionalSeconds();
         Optional<Validation> pattern = string ? first(column, ValidationType.PATTERN) : Optional.empty();
         return new ColumnWriteRules(
                 column.name(),

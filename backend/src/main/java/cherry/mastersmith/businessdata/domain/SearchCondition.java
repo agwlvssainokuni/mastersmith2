@@ -54,7 +54,7 @@ public record SearchCondition(
 
     /** 部分一致の条件を作る（値はエスケープする前の文字）。 */
     public static SearchCondition contains(String column, BoundValue value) {
-        if (value.valueType() != ValueType.STRING) {
+        if (!value.valueType().containsSearchable()) {
             throw new IllegalArgumentException("部分一致は STRING だけです");
         }
         return new SearchCondition(column, SearchMode.CONTAINS, ValueType.STRING, value, null, null, List.of());

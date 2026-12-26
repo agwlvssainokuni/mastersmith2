@@ -43,7 +43,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Matcher;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 /**
@@ -118,9 +118,6 @@ public final class ColumnValueCodec implements ColumnValueReader {
             "int", new long[] {0L, 4_294_967_295L},
             "integer", new long[] {0L, 4_294_967_295L});
 
-    /** 型の名前の中の符号なしの印（{@link RowDialect#baseName} は括弧の後ろの {@code unsigned} も残す）。 */
-    private static final Pattern UNSIGNED = Pattern.compile("(?:^|\\s)unsigned(?:\\s|$)");
-
     private static final BigInteger BIG_INTEGER_MIN = BigInteger.valueOf(Long.MIN_VALUE);
 
     private static final BigInteger BIG_INTEGER_MAX = new BigInteger("18446744073709551615");
@@ -135,12 +132,15 @@ public final class ColumnValueCodec implements ColumnValueReader {
 
     private static final Pattern DECIMAL_TEXT = Pattern.compile("[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)");
 
-    private static final Pattern TINYINT_1 = Pattern.compile("tinyint\\s*\\(\\s*1\\s*\\).*");
-
-    private static final Pattern BIT_LENGTH = Pattern.compile("bit\\s*\\(\\s*([0-9]+)\\s*\\).*");
-
-    /** 日時・時刻の型の名前の精度（{@code timestamp(3)}・{@code datetime(6)} など）。 */
-    private static final Pattern FRACTION_IN_NAME = Pattern.compile("\\(\\s*([0-9]+)\\s*\\)");
+    /** PostgreSQL の日時・時刻の型（基の部分で引く。MySQL・MariaDB の名前とは同じ名前でも型が違う）。 */
+    private static final Map<String, ValueType> POSTGRES_TEMPORAL_TYPES = Map.of(
+            "timestamptz", ValueType.DATETIME_TZ,
+            "timestamp with time zone", ValueType.DATETIME_TZ,
+            "timestamp", ValueType.DATETIME,
+            "timestamp without time zone", ValueType.DATETIME,
+            "timetz", ValueType.TIME_TZ,
+            "time with time zone", ValueType.TIME_TZ,
+            "time without time zone", ValueType.TIME);
 
     private static final DateTimeFormatter TIME = new DateTimeFormatterBuilder()
             .appendPattern("HH:mm:ss")
@@ -193,27 +193,18 @@ public final class ColumnValueCodec implements ColumnValueReader {
     }
 
     /**
-     * 日時・時刻の型の秒の端数の桁の上限を決める（U2、NFR 設計 Q6: A、generation-notes.md の G1）。型の名前の {@code (n)} → DSL の精度 →
-     * DB の種類の既定（PostgreSQL 6、MySQL・MariaDB 0）の順。DB の種類が分からないときは 0（狭める向き）。ほかの型は null。
+     * 日時・時刻の型の秒の端数の桁の上限を決める。型の名前の {@code (n)} → DSL の精度の順で、0〜9 に収める。どちらも無い列と、秒の端数を
+     * 持たない型は null（端数の桁を確かめない）。DB の種類（{@code product}）の既定の桁は当てないため、DB の種類によらない。
      */
     static Integer fractionDigits(Optional<DatabaseProduct> product, DslColumn column, ValueType type) {
-        if (type != ValueType.DATETIME
-                && type != ValueType.DATETIME_TZ
-                && type != ValueType.TIME
-                && type != ValueType.TIME_TZ) {
+        if (!type.fractionalSeconds()) {
             return null;
         }
-        Matcher matcher = FRACTION_IN_NAME.matcher(column.dbType().name().toLowerCase(Locale.ROOT));
-        int digits;
-        if (matcher.find()) {
-            digits = parseOrZero(matcher.group(1));
-        } else if (column.dbType().precision() != null) {
+        Integer digits = DbTypeName.of(column.dbType().name()).sizeInName();
+        if (digits == null) {
             digits = column.dbType().precision();
-        } else {
-            // 桁の明示が無い列は端数の桁を確かめない（製品の既定の桁へ戻さない。D-P8、BR3.9）。
-            return null;
         }
-        return Math.min(Math.max(digits, 0), 9);
+        return digits == null ? null : Math.min(Math.max(digits, 0), 9);
     }
 
     /** 型として読んだ値を、結果の値と同じ形の文字にする（U2 の作成した主キーの応答・監査に使う）。 */
@@ -237,53 +228,42 @@ public final class ColumnValueCodec implements ColumnValueReader {
     }
 
     /**
-     * DB の種類が分かるときの受け渡しの型。
+     * DB の種類が分かるときの受け渡しの型。真偽値の名前 → DB の種類に固有の名前 → 共通の名前の順に当てる（MySQL・MariaDB の
+     * {@code timestamp} は時差つき、PostgreSQL の {@code timestamp} は時差なしのように、同じ名前でも DB の種類で型が違うため）。
      *
      * <p>MySQL・MariaDB の {@code tinyint(1)} は BOOLEAN。既定の DSL の生成は型の名前に {@code DATA_TYPE}（{@code tinyint}）だけを
      * 写し {@code (1)} を落とすため、フォーム部品が checkbox・switch の {@code tinyint} も BOOLEAN とする。
      */
     static ValueType valueType(DatabaseProduct product, DslColumn column) {
-        String name = column.dbType().name().strip().toLowerCase(Locale.ROOT);
-        String base = RowDialect.baseName(name);
-        int space = base.indexOf(' ');
-        String word = space < 0 ? base : base.substring(0, space);
-        boolean mysqlFamily = product != DatabaseProduct.POSTGRESQL;
-        if (BOOLEAN_TYPES.contains(base)) {
+        DbTypeName name = DbTypeName.of(column.dbType().name());
+        if (BOOLEAN_TYPES.contains(name.base())) {
             return ValueType.BOOLEAN;
         }
-        if (mysqlFamily) {
-            if (word.equals("tinyint")
-                    && (TINYINT_1.matcher(name).matches()
-                            || column.formPart() == FormPart.CHECKBOX
-                            || column.formPart() == FormPart.SWITCH)) {
-                return ValueType.BOOLEAN;
-            }
-            if (word.equals("bit")) {
-                return bitLength(name, column) == 1 ? ValueType.BOOLEAN : ValueType.BINARY;
-            }
-            if (SPATIAL_TYPES.contains(word)) {
-                return ValueType.BINARY;
-            }
-            if (word.equals("timestamp")) {
-                return ValueType.DATETIME_TZ;
-            }
-            if (word.equals("datetime")) {
-                return ValueType.DATETIME;
-            }
-        } else {
-            if (base.equals("timestamptz") || base.equals("timestamp with time zone")) {
-                return ValueType.DATETIME_TZ;
-            }
-            if (base.equals("timestamp") || base.equals("timestamp without time zone")) {
-                return ValueType.DATETIME;
-            }
-            if (base.equals("timetz") || base.equals("time with time zone")) {
-                return ValueType.TIME_TZ;
-            }
-            if (base.equals("time without time zone")) {
-                return ValueType.TIME;
-            }
-        }
+        ValueType specific = product == DatabaseProduct.POSTGRESQL
+                ? POSTGRES_TEMPORAL_TYPES.get(name.base())
+                : mysqlFamilyType(name, column);
+        return specific != null ? specific : commonType(name);
+    }
+
+    /** MySQL・MariaDB に固有の型（語で引く）。当たらなければ null。 */
+    private static ValueType mysqlFamilyType(DbTypeName name, DslColumn column) {
+        return switch (name.word()) {
+            case "tinyint" -> name.tinyintOne() || isToggle(column.formPart()) ? ValueType.BOOLEAN : null;
+            case "bit" -> bitLength(name, column) == 1 ? ValueType.BOOLEAN : ValueType.BINARY;
+            case "timestamp" -> ValueType.DATETIME_TZ;
+            case "datetime" -> ValueType.DATETIME;
+            default -> SPATIAL_TYPES.contains(name.word()) ? ValueType.BINARY : null;
+        };
+    }
+
+    private static boolean isToggle(FormPart formPart) {
+        return formPart == FormPart.CHECKBOX || formPart == FormPart.SWITCH;
+    }
+
+    /** 3種類の DB に共通の名前の型。この順に当て、どれにも当たらなければ OTHER。 */
+    private static ValueType commonType(DbTypeName name) {
+        String base = name.base();
+        String word = name.word();
         if (STRING_TYPES.contains(base)) {
             return ValueType.STRING;
         }
@@ -309,10 +289,10 @@ public final class ColumnValueCodec implements ColumnValueReader {
     }
 
     /** {@code bit} の長さ（名前の {@code (n)}・精度・長さの順。どれも無ければ MySQL の既定の 1）。 */
-    private static int bitLength(String name, DslColumn column) {
-        Matcher matcher = BIT_LENGTH.matcher(name);
-        if (matcher.matches()) {
-            return parseOrZero(matcher.group(1));
+    private static int bitLength(DbTypeName name, DslColumn column) {
+        Integer inName = name.bitLength();
+        if (inName != null) {
+            return inName;
         }
         if (column.dbType().precision() != null) {
             return column.dbType().precision();
@@ -321,14 +301,6 @@ public final class ColumnValueCodec implements ColumnValueReader {
             return column.dbType().length();
         }
         return 1;
-    }
-
-    private static int parseOrZero(String digits) {
-        try {
-            return Integer.parseInt(digits);
-        } catch (NumberFormatException e) {
-            return 0;
-        }
     }
 
     /**
@@ -341,18 +313,18 @@ public final class ColumnValueCodec implements ColumnValueReader {
             return Optional.empty();
         }
         try {
-            return Optional.ofNullable(parse(column.valueType(), RowDialect.baseName(column.dbTypeName()), text));
+            return Optional.ofNullable(parse(column.valueType(), DbTypeName.of(column.dbTypeName()), text));
         } catch (RuntimeException e) {
             // 読めない値（NumberFormatException・DateTimeParseException・ArithmeticException など）は入力の誤りとして空にする。
             return Optional.empty();
         }
     }
 
-    private static BoundValue parse(ValueType type, String base, String text) {
+    private static BoundValue parse(ValueType type, DbTypeName name, String text) {
         return switch (type) {
             case STRING, OTHER -> new BoundValue(type, text);
-            case INTEGER -> parseInteger(base, text);
-            case BIG_INTEGER -> parseBigInteger(base, text);
+            case INTEGER -> parseInteger(name, text);
+            case BIG_INTEGER -> parseBigInteger(name, text);
             case DECIMAL -> DECIMAL_TEXT.matcher(text).matches() ? new BoundValue(type, new BigDecimal(text)) : null;
             case BOOLEAN -> parseBoolean(text);
             case DATE -> new BoundValue(type, LocalDate.parse(text));
@@ -364,16 +336,15 @@ public final class ColumnValueCodec implements ColumnValueReader {
         };
     }
 
-    private static BoundValue parseInteger(String base, String text) {
+    private static BoundValue parseInteger(DbTypeName name, String text) {
         if (!INTEGER_TEXT.matcher(text).matches()) {
             return null;
         }
         long value = Long.parseLong(text);
-        int space = base.indexOf(' ');
-        String word = space < 0 ? base : base.substring(0, space);
+        String word = name.word();
         // 型の名前に unsigned を含むときだけ符号なしの範囲（下限 0）で厳しく判定する。含まない名前は、DSL の型の名前に符号の情報が
         // 無い既存の DSL（符号なしの列も int）を壊さないよう、従来の「符号つきの下限と符号なしの上限の和」のまま（FR3.1、計画の R-08 案 A）。
-        long[] range = (isUnsigned(base) ? UNSIGNED_INTEGER_RANGES : INTEGER_RANGES).get(word);
+        long[] range = (name.unsigned() ? UNSIGNED_INTEGER_RANGES : INTEGER_RANGES).get(word);
         if (range == null) {
             range = INTEGER_RANGES.get(word);
         }
@@ -383,24 +354,20 @@ public final class ColumnValueCodec implements ColumnValueReader {
         return new BoundValue(ValueType.INTEGER, value);
     }
 
-    private static BoundValue parseBigInteger(String base, String text) {
+    private static BoundValue parseBigInteger(DbTypeName name, String text) {
         if (!INTEGER_TEXT.matcher(text).matches()) {
             return null;
         }
         BigInteger value = new BigInteger(text);
         // PostgreSQL の int8 には符号なしが無いため、符号つきの上限を当てる。MySQL・MariaDB の bigint は、DSL の型の
         // 名前から符号なしかが分からないため、符号つきの下限と符号なしの上限の和のまま。
-        BigInteger max = POSTGRES_BIG_INTEGER.equals(base) ? BIG_INTEGER_SIGNED_MAX : BIG_INTEGER_MAX;
+        BigInteger max = POSTGRES_BIG_INTEGER.equals(name.base()) ? BIG_INTEGER_SIGNED_MAX : BIG_INTEGER_MAX;
         // 型の名前に unsigned を含むときは下限を 0 にする。
-        BigInteger min = isUnsigned(base) ? BigInteger.ZERO : BIG_INTEGER_MIN;
+        BigInteger min = name.unsigned() ? BigInteger.ZERO : BIG_INTEGER_MIN;
         if (value.compareTo(min) < 0 || value.compareTo(max) > 0) {
             return null;
         }
         return new BoundValue(ValueType.BIG_INTEGER, new BigDecimal(value));
-    }
-
-    private static boolean isUnsigned(String base) {
-        return UNSIGNED.matcher(base).find();
     }
 
     private static BoundValue parseBoolean(String text) {
@@ -494,39 +461,30 @@ public final class ColumnValueCodec implements ColumnValueReader {
                     boolean value = resultSet.getBoolean(index);
                     yield new CellValue.Text(resultSet.wasNull() ? null : Boolean.toString(value), false);
                 }
-                case DATE -> {
-                    if (dialect.readsTemporalAsText()) {
-                        yield TemporalCells.readDateText(resultSet.getString(index));
-                    }
-                    LocalDate value = resultSet.getObject(index, LocalDate.class);
-                    yield value == null
-                            ? new CellValue.Text(null, false)
-                            : dialect.isUnreadableSentinel(value)
-                                    ? TemporalCells.raw(resultSet.getString(index))
-                                    : new CellValue.Text(TemporalCells.formatDate(value), false);
-                }
-                case DATETIME -> {
-                    if (dialect.readsTemporalAsText()) {
-                        yield TemporalCells.readDateTimeText(resultSet.getString(index), digits);
-                    }
-                    LocalDateTime value = resultSet.getObject(index, LocalDateTime.class);
-                    yield value == null
-                            ? new CellValue.Text(null, false)
-                            : dialect.isUnreadableSentinel(value)
-                                    ? TemporalCells.raw(resultSet.getString(index))
-                                    : new CellValue.Text(TemporalCells.formatDateTime(value, digits), false);
-                }
-                case TIME -> {
-                    if (dialect.readsTemporalAsText()) {
-                        yield TemporalCells.readTimeText(resultSet.getString(index), digits);
-                    }
-                    LocalTime value = resultSet.getObject(index, LocalTime.class);
-                    yield value == null
-                            ? new CellValue.Text(null, false)
-                            : dialect.isUnreadableSentinel(value)
-                                    ? TemporalCells.raw(resultSet.getString(index))
-                                    : new CellValue.Text(TemporalCells.formatTime(value, digits), false);
-                }
+                case DATE ->
+                    readTemporal(
+                            resultSet,
+                            index,
+                            dialect,
+                            TemporalCells::readDateText,
+                            LocalDate.class,
+                            TemporalCells::formatDate);
+                case DATETIME ->
+                    readTemporal(
+                            resultSet,
+                            index,
+                            dialect,
+                            text -> TemporalCells.readDateTimeText(text, digits),
+                            LocalDateTime.class,
+                            value -> TemporalCells.formatDateTime(value, digits));
+                case TIME ->
+                    readTemporal(
+                            resultSet,
+                            index,
+                            dialect,
+                            text -> TemporalCells.readTimeText(text, digits),
+                            LocalTime.class,
+                            value -> TemporalCells.formatTime(value, digits));
                 case DATETIME_TZ -> {
                     if (dialect.readsTemporalAsText()) {
                         yield TemporalCells.readDateTimeTzText(resultSet.getString(index), digits);
@@ -535,24 +493,61 @@ public final class ColumnValueCodec implements ColumnValueReader {
                     yield new CellValue.Text(
                             value == null ? null : TemporalCells.formatDateTimeTz(value, digits), false);
                 }
-                case TIME_TZ -> {
-                    // 時差は DB の値のまま付ける（UTC に直さない。BR3.6）。
-                    OffsetTime value = resultSet.getObject(index, OffsetTime.class);
-                    yield value == null
-                            ? new CellValue.Text(null, false)
-                            : dialect.isUnreadableSentinel(value)
-                                    ? TemporalCells.raw(resultSet.getString(index))
-                                    : new CellValue.Text(TemporalCells.formatTimeTz(value, digits), false);
-                }
+                // 時差は DB の値のまま付ける（UTC に直さない。BR3.6）。文字で読む方言でも型付きで読む。
+                case TIME_TZ ->
+                    readTyped(
+                            resultSet,
+                            index,
+                            dialect,
+                            OffsetTime.class,
+                            value -> TemporalCells.formatTimeTz(value, digits));
                 case BINARY -> throw new IllegalArgumentException("BINARY の値は読みません");
             };
         } catch (RuntimeException e) {
-            if (TemporalCells.isTemporal(type)) {
+            if (type.temporal()) {
                 // 日時・時刻の型として読めない値は、そのセルだけ DB が送った文字のまま返す。
                 return TemporalCells.raw(resultSet.getString(index));
             }
             return new CellValue.Unreadable(e.getClass().getName());
         }
+    }
+
+    /**
+     * 日付・日時・時刻を読む。文字で読む方言は DB が送った文字を {@code fromText} で読み、ほかは型付きで読む（{@link #readTyped}）。
+     *
+     * @throws SQLException 読み取りの失敗
+     */
+    private static <T> CellValue readTemporal(
+            ResultSet resultSet,
+            int index,
+            RowDialect dialect,
+            Function<String, CellValue> fromText,
+            Class<T> javaType,
+            Function<T, String> format)
+            throws SQLException {
+        if (dialect.readsTemporalAsText()) {
+            return fromText.apply(resultSet.getString(index));
+        }
+        return readTyped(resultSet, index, dialect, javaType, format);
+    }
+
+    /**
+     * 日付・日時・時刻を型付きで読む。NULL は値の無い文字、読めない値の番兵は DB が送った文字のまま（{@link TemporalCells#raw}）、
+     * ほかは {@code format} で文字にする。
+     *
+     * @throws SQLException 読み取りの失敗
+     */
+    private static <T> CellValue readTyped(
+            ResultSet resultSet, int index, RowDialect dialect, Class<T> javaType, Function<T, String> format)
+            throws SQLException {
+        T value = resultSet.getObject(index, javaType);
+        if (value == null) {
+            return new CellValue.Text(null, false);
+        }
+        if (dialect.isUnreadableSentinel(value)) {
+            return TemporalCells.raw(resultSet.getString(index));
+        }
+        return new CellValue.Text(format.apply(value), false);
     }
 
     /**

@@ -161,10 +161,8 @@ final class RowSqlBuilder {
         if (spec.excludeNullValue()) {
             terms.add(ref + " IS NOT NULL");
         }
-        if (value.valueType() == ValueType.STRING) {
-            terms.add(dialect.lengthWithin(ref, spec.maxValueLength()));
-        } else if (value.valueType() == ValueType.OTHER) {
-            terms.add(dialect.lengthWithin(dialect.castToText(ref), spec.maxValueLength()));
+        if (value.valueType().textual()) {
+            terms.add(dialect.lengthWithin(dialect.textExpression(ref, value.valueType()), spec.maxValueLength()));
         }
         if (terms.isEmpty()) {
             return base;

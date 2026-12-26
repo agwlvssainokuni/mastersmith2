@@ -178,7 +178,10 @@ public final class WriteRequestValidator {
         return operation == WriteOperation.CREATE ? column.editableOnCreate() : column.editableOnUpdate();
     }
 
-    /** カラム1つを確かめる（最初に当たった誤りだけを返す）。 */
+    /**
+     * カラム1つを確かめる（最初に当たった誤りだけを返す）。確かめの順は、空の値 → 受け付ける値の形 → 文字の決まり（長さ・選択肢・
+     * パターン）→ 型として読む → 桁と範囲で、この順を変えると返す理由が変わる。
+     */
     private static Checked check(
             ColumnAccess column,
             ColumnWriteRules rules,
@@ -188,55 +191,101 @@ public final class WriteRequestValidator {
             String dslHash,
             DeadlinePatternMatcher.Budget budget) {
         String name = column.column();
-        ValueType type = rules.valueType();
+        Optional<Checked> absent = checkAbsent(rules, name, text);
+        if (absent.isPresent()) {
+            return absent.get();
+        }
+        Optional<BusinessDataFieldError> error =
+                checkAccepted(rules, name, text).or(() -> checkText(rules, name, text, matcher, dslHash, budget));
+        if (error.isPresent()) {
+            return new Checked.Error(error.get());
+        }
+        return readTyped(column, rules, name, text, reader);
+    }
+
+    /** 空の値（本文の null・空文字列）の必須と NULL の可否。null を許すときは NULL の値で通す。 */
+    private static Optional<Checked> checkAbsent(ColumnWriteRules rules, String name, String text) {
         boolean empty = text == null || text.isEmpty();
         if (empty && rules.required()) {
-            return Checked.error(name, BusinessDataFieldErrorReason.REQUIRED);
+            return Optional.of(Checked.error(name, BusinessDataFieldErrorReason.REQUIRED));
         }
         if (text == null) {
-            return rules.nullable()
-                    ? new Checked.Ok(new TypedValue(name, new BoundValue(type, null)))
-                    : Checked.error(name, BusinessDataFieldErrorReason.NOT_NULL);
+            return Optional.of(
+                    rules.nullable()
+                            ? new Checked.Ok(new TypedValue(name, new BoundValue(rules.valueType(), null)))
+                            : Checked.error(name, BusinessDataFieldErrorReason.NOT_NULL));
         }
-        if (type == ValueType.BINARY || type == ValueType.OTHER) {
-            return Checked.error(name, BusinessDataFieldErrorReason.NOT_ALLOWED);
+        return Optional.empty();
+    }
+
+    /** 書き込めない型・文字でない型の空文字列・checkbox と switch の真偽値でない文字。 */
+    private static Optional<BusinessDataFieldError> checkAccepted(ColumnWriteRules rules, String name, String text) {
+        ValueType type = rules.valueType();
+        if (!type.writable()) {
+            return error(name, BusinessDataFieldErrorReason.NOT_ALLOWED);
         }
         if (text.isEmpty() && type != ValueType.STRING) {
-            return Checked.error(name, BusinessDataFieldErrorReason.INVALID_VALUE);
+            return error(name, BusinessDataFieldErrorReason.INVALID_VALUE);
         }
         if ((rules.formPart() == FormPart.CHECKBOX || rules.formPart() == FormPart.SWITCH)
                 && !text.equals("true")
                 && !text.equals("false")) {
-            return Checked.error(name, BusinessDataFieldErrorReason.INVALID_VALUE);
+            return error(name, BusinessDataFieldErrorReason.INVALID_VALUE);
         }
-        if (type == ValueType.STRING) {
+        return Optional.empty();
+    }
+
+    /** 文字数（STRING）→ 選択肢 → パターン（STRING の空でない値）の順。 */
+    private static Optional<BusinessDataFieldError> checkText(
+            ColumnWriteRules rules,
+            String name,
+            String text,
+            DeadlinePatternMatcher matcher,
+            String dslHash,
+            DeadlinePatternMatcher.Budget budget) {
+        boolean string = rules.valueType() == ValueType.STRING;
+        if (string) {
             Optional<BusinessDataFieldError> stringError = checkString(rules, name, text);
             if (stringError.isPresent()) {
-                return new Checked.Error(stringError.get());
+                return stringError;
             }
         }
         if (!rules.choices().isEmpty()
                 && rules.choices().stream().map(OptionItem::value).noneMatch(text::equals)) {
-            return Checked.error(name, BusinessDataFieldErrorReason.NOT_A_CHOICE);
+            return error(name, BusinessDataFieldErrorReason.NOT_A_CHOICE);
         }
-        if (type == ValueType.STRING && rules.pattern() != null && !text.isEmpty()) {
-            switch (matcher.match(dslHash, rules.pattern(), text, budget)) {
-                case MATCH -> {}
-                case MISMATCH -> {
-                    return new Checked.Error(new BusinessDataFieldError(
-                            name, BusinessDataFieldErrorReason.PATTERN_MISMATCH, rules.patternMessage()));
-                }
-                case TIMEOUT -> {
-                    return Checked.error(name, BusinessDataFieldErrorReason.PATTERN_TIMEOUT);
-                }
-            }
+        if (string && rules.pattern() != null && !text.isEmpty()) {
+            return checkPattern(rules, name, text, matcher, dslHash, budget);
         }
+        return Optional.empty();
+    }
+
+    private static Optional<BusinessDataFieldError> checkPattern(
+            ColumnWriteRules rules,
+            String name,
+            String text,
+            DeadlinePatternMatcher matcher,
+            String dslHash,
+            DeadlinePatternMatcher.Budget budget) {
+        return switch (matcher.match(dslHash, rules.pattern(), text, budget)) {
+            case MATCH -> Optional.empty();
+            case MISMATCH ->
+                Optional.of(new BusinessDataFieldError(
+                        name, BusinessDataFieldErrorReason.PATTERN_MISMATCH, rules.patternMessage()));
+            case TIMEOUT -> error(name, BusinessDataFieldErrorReason.PATTERN_TIMEOUT);
+        };
+    }
+
+    /** 型として読み、桁と範囲を確かめる。整数の形の文字で読めないときは、型の範囲の外とする。 */
+    private static Checked readTyped(
+            ColumnAccess column, ColumnWriteRules rules, String name, String text, ColumnValueReader reader) {
+        ValueType type = rules.valueType();
         Optional<BoundValue> read = type == ValueType.STRING
                 ? Optional.of(new BoundValue(ValueType.STRING, text))
                 : reader.read(column, text);
         if (read.isEmpty()) {
-            boolean integerOutOfRange = (type == ValueType.INTEGER || type == ValueType.BIG_INTEGER)
-                    && INTEGER_TEXT.matcher(text).matches();
+            boolean integerOutOfRange =
+                    type.integral() && INTEGER_TEXT.matcher(text).matches();
             return Checked.error(
                     name,
                     integerOutOfRange
@@ -251,14 +300,18 @@ public final class WriteRequestValidator {
         return new Checked.Ok(new TypedValue(name, value));
     }
 
+    private static Optional<BusinessDataFieldError> error(String name, BusinessDataFieldErrorReason reason) {
+        return Optional.of(new BusinessDataFieldError(name, reason));
+    }
+
     /** 文字数（コードポイント）の上限と下限（BR3.4）。空の文字には下限を当てない。 */
     private static Optional<BusinessDataFieldError> checkString(ColumnWriteRules rules, String name, String text) {
         int length = text.codePointCount(0, text.length());
         if (rules.maxLength() != null && length > rules.maxLength()) {
-            return Optional.of(new BusinessDataFieldError(name, BusinessDataFieldErrorReason.TOO_LONG));
+            return error(name, BusinessDataFieldErrorReason.TOO_LONG);
         }
         if (rules.minLength() != null && length > 0 && length < rules.minLength()) {
-            return Optional.of(new BusinessDataFieldError(name, BusinessDataFieldErrorReason.TOO_SHORT));
+            return error(name, BusinessDataFieldErrorReason.TOO_SHORT);
         }
         return Optional.empty();
     }
@@ -266,25 +319,29 @@ public final class WriteRequestValidator {
     /** 桁・範囲・秒の端数（BR3.5、NFR 設計 Q6: A）。 */
     private static Optional<BusinessDataFieldErrorReason> checkRange(ColumnWriteRules rules, BoundValue value) {
         Object raw = value.value();
-        switch (value.valueType()) {
-            case INTEGER, BIG_INTEGER, DECIMAL -> {
-                BigDecimal number = raw instanceof Long l ? BigDecimal.valueOf(l) : (BigDecimal) raw;
-                if (value.valueType() == ValueType.DECIMAL && tooManyDigits(rules, number)) {
-                    return Optional.of(BusinessDataFieldErrorReason.TOO_MANY_DIGITS);
-                }
-                if (rules.min() != null && number.compareTo(new BigDecimal(rules.min())) < 0) {
-                    return Optional.of(BusinessDataFieldErrorReason.OUT_OF_RANGE);
-                }
-                if (rules.max() != null && number.compareTo(new BigDecimal(rules.max())) > 0) {
-                    return Optional.of(BusinessDataFieldErrorReason.OUT_OF_RANGE);
-                }
-            }
-            case DATETIME, DATETIME_TZ, TIME, TIME_TZ -> {
-                if (rules.fractionDigits() != null && fractionDigits(raw) > rules.fractionDigits()) {
-                    return Optional.of(BusinessDataFieldErrorReason.TOO_MANY_DIGITS);
-                }
-            }
-            default -> {}
+        ValueType type = value.valueType();
+        if (type.numeric()) {
+            return checkNumber(rules, type, raw instanceof Long l ? BigDecimal.valueOf(l) : (BigDecimal) raw);
+        }
+        if (type.fractionalSeconds()
+                && rules.fractionDigits() != null
+                && fractionDigits(raw) > rules.fractionDigits()) {
+            return Optional.of(BusinessDataFieldErrorReason.TOO_MANY_DIGITS);
+        }
+        return Optional.empty();
+    }
+
+    /** DECIMAL の桁 → 最小 → 最大の順。 */
+    private static Optional<BusinessDataFieldErrorReason> checkNumber(
+            ColumnWriteRules rules, ValueType type, BigDecimal number) {
+        if (type == ValueType.DECIMAL && tooManyDigits(rules, number)) {
+            return Optional.of(BusinessDataFieldErrorReason.TOO_MANY_DIGITS);
+        }
+        if (rules.min() != null && number.compareTo(new BigDecimal(rules.min())) < 0) {
+            return Optional.of(BusinessDataFieldErrorReason.OUT_OF_RANGE);
+        }
+        if (rules.max() != null && number.compareTo(new BigDecimal(rules.max())) > 0) {
+            return Optional.of(BusinessDataFieldErrorReason.OUT_OF_RANGE);
         }
         return Optional.empty();
     }

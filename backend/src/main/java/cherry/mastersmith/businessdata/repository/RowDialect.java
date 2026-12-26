@@ -82,11 +82,7 @@ public sealed interface RowDialect permits PostgresRowDialect, MysqlFamilyRowDia
 
     /** 値を選ぶ式を返す（STRING は {@code SUBSTRING(列, 1, 上限+1)}、OTHER は文字にしてから {@code SUBSTRING}、ほかは列のまま）。 */
     default String selectExpression(String columnRef, ColumnAccess column, int limit) {
-        return switch (column.valueType()) {
-            case STRING -> "SUBSTRING(" + columnRef + ", 1, " + (limit + 1) + ")";
-            case OTHER -> "SUBSTRING(" + castToText(columnRef) + ", 1, " + (limit + 1) + ")";
-            default -> columnRef;
-        };
+        return leadingText(columnRef, column.valueType(), limit + 1);
     }
 
     /**
@@ -104,16 +100,25 @@ public sealed interface RowDialect permits PostgresRowDialect, MysqlFamilyRowDia
      * 1038 を起こさないため）、ほかの型はカラムのまま。NULL を最後にする書き方は {@link #orderTerm} に任せる。
      */
     default String sortExpression(String columnRef, ColumnAccess column) {
-        return switch (column.valueType()) {
-            case STRING -> "SUBSTRING(" + columnRef + ", 1, " + ColumnValueCodec.LIST_TEXT_LIMIT + ")";
-            case OTHER -> "SUBSTRING(" + castToText(columnRef) + ", 1, " + ColumnValueCodec.LIST_TEXT_LIMIT + ")";
-            default -> columnRef;
-        };
+        return leadingText(columnRef, column.valueType(), ColumnValueCodec.LIST_TEXT_LIMIT);
     }
 
     /** 主キーの値を選ぶ式を返す（切らない。OTHER は文字にする）。 */
     default String keyExpression(String columnRef, ColumnAccess column) {
-        return column.valueType() == ValueType.OTHER ? castToText(columnRef) : columnRef;
+        return textExpression(columnRef, column.valueType());
+    }
+
+    /** 文字の型の値を文字として扱う式を返す（OTHER は文字にし、ほかはカラムのまま）。 */
+    default String textExpression(String columnRef, ValueType type) {
+        return type == ValueType.OTHER ? castToText(columnRef) : columnRef;
+    }
+
+    /** 文字の型は先頭の {@code chars} 字を {@code SUBSTRING} で選び、ほかの型はカラムのままの式を返す。 */
+    private String leadingText(String columnRef, ValueType type, int chars) {
+        if (!type.textual()) {
+            return columnRef;
+        }
+        return "SUBSTRING(" + textExpression(columnRef, type) + ", 1, " + chars + ")";
     }
 
     /** 値と比べる左辺の式を返す（PostgreSQL の {@code timetz} は {@code (列 AT TIME ZONE 'UTC')}。T1）。 */

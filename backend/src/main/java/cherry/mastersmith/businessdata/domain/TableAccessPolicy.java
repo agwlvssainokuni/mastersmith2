@@ -105,11 +105,9 @@ public final class TableAccessPolicy {
             DslColumn column, MainPermission main, ColumnKind kind, boolean key, ColumnWriteRules rules) {
         boolean masked = column.formPart() == FormPart.PASSWORD;
         ValueType type = kind.valueType();
-        boolean binary = type == ValueType.BINARY;
         // password・BINARY・OTHER は並べ替えに使わない。既定の並びにも同じ決まりを当てる。
-        boolean orderable = !masked && !binary && type != ValueType.OTHER;
-        boolean editableOnCreate =
-                column.detail().visible() && main == MainPermission.FULL && !binary && type != ValueType.OTHER;
+        boolean orderable = !masked && type.sortable();
+        boolean editableOnCreate = column.detail().visible() && main == MainPermission.FULL && type.writable();
         return new ColumnAccess(
                 column.name(),
                 column.label(),
@@ -168,7 +166,7 @@ public final class TableAccessPolicy {
             return false;
         }
         ColumnKind kind = kind(input, name);
-        return kind.valueType() != ValueType.BINARY && (kind.valueType() != ValueType.OTHER || kind.equalsSupported());
+        return kind.valueType().equalsComparable(kind.equalsSupported());
     }
 
     /**

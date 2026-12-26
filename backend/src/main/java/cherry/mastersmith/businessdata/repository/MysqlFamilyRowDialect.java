@@ -84,7 +84,7 @@ public final class MysqlFamilyRowDialect implements RowDialect {
 
     @Override
     public Integer fractionDigits(ResultSetMetaData metaData, int index, ValueType type) {
-        if (metaData == null || !TemporalCells.isTemporal(type)) {
+        if (metaData == null || !type.temporal()) {
             return null;
         }
         try {
