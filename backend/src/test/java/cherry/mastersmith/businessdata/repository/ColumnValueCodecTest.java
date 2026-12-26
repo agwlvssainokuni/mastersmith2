@@ -42,6 +42,7 @@ import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.OffsetTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import java.util.TimeZone;
 import org.junit.jupiter.api.DisplayName;
@@ -54,65 +55,163 @@ class ColumnValueCodecTest {
 
     private final ColumnValueCodec codec = new ColumnValueCodec();
 
-    @ParameterizedTest(name = "{0} {1} -> {2}")
-    @CsvSource({
-        "MYSQL, tinyint(1), BOOLEAN",
-        "MYSQL, tinyint, INTEGER",
-        "MARIADB, bit(1), BOOLEAN",
-        "MYSQL, bit(8), BINARY",
-        "MARIADB, geometry, BINARY",
-        "MYSQL, point, BINARY",
-        "MYSQL, timestamp, DATETIME_TZ",
-        "MYSQL, datetime, DATETIME",
-        "MYSQL, year, OTHER",
-        "MYSQL, int unsigned, INTEGER",
-        "MYSQL, BIGINT, BIG_INTEGER",
-        "MYSQL, 'decimal(38,10)', DECIMAL",
-        "MYSQL, longblob, BINARY",
-        "MYSQL, enum, OTHER",
-        "POSTGRESQL, timestamptz, DATETIME_TZ",
-        "POSTGRESQL, timestamp, DATETIME",
-        "POSTGRESQL, timetz, TIME_TZ",
-        "POSTGRESQL, bool, BOOLEAN",
-        "POSTGRESQL, bit, OTHER",
-        "POSTGRESQL, point, OTHER",
-        "POSTGRESQL, bytea, BINARY",
-        "POSTGRESQL, bpchar, STRING",
-        "POSTGRESQL, int8, BIG_INTEGER",
-        "POSTGRESQL, uuid, OTHER"
-    })
-    @DisplayName("the DSL type name is mapped per database, ignoring case")
-    void typeMapping(DatabaseProduct product, String typeName, ValueType expected) {
-        assertThat(ColumnValueCodec.valueType(
-                        Optional.of(product), column("c").dbType(typeName).build()))
-                .isEqualTo(expected);
+    /**
+     * 型の名前（と DSL の精度・長さ・フォーム部品）から決まる受け渡しの型の全件の表。列は、型の名前・精度・長さ・フォーム部品（空は
+     * 部品の既定の TEXT）・MySQL・MariaDB・PostgreSQL・DB の種類が分からないとき。分からないときは、3種類のどれかで BINARY なら
+     * BINARY、3種類で同じならその型、違えば OTHER。
+     */
+    @ParameterizedTest(name = "{0} precision={1} length={2} form={3}")
+    @CsvSource(delimiter = '|', quoteCharacter = '"', textBlock = """
+            # 真偽値の型
+            bool                            |    |   |          | BOOLEAN     | BOOLEAN     | BOOLEAN     | BOOLEAN
+            boolean                         |    |   |          | BOOLEAN     | BOOLEAN     | BOOLEAN     | BOOLEAN
+            BOOLEAN                         |    |   |          | BOOLEAN     | BOOLEAN     | BOOLEAN     | BOOLEAN
+            # tinyint(1) と、フォーム部品が checkbox・switch の tinyint は MySQL 系だけで真偽値
+            tinyint(1)                      |    |   |          | BOOLEAN     | BOOLEAN     | INTEGER     | OTHER
+            tinyint( 1 )                    |    |   |          | BOOLEAN     | BOOLEAN     | INTEGER     | OTHER
+            tinyint(1) unsigned             |    |   |          | BOOLEAN     | BOOLEAN     | INTEGER     | OTHER
+            tinyint(10)                     |    |   |          | INTEGER     | INTEGER     | INTEGER     | INTEGER
+            tinyint                         |    |   |          | INTEGER     | INTEGER     | INTEGER     | INTEGER
+            tinyint                         |    |   | NUMBER   | INTEGER     | INTEGER     | INTEGER     | INTEGER
+            tinyint                         |    |   | CHECKBOX | BOOLEAN     | BOOLEAN     | INTEGER     | OTHER
+            tinyint                         |    |   | SWITCH   | BOOLEAN     | BOOLEAN     | INTEGER     | OTHER
+            tinyint unsigned                |    |   | CHECKBOX | BOOLEAN     | BOOLEAN     | INTEGER     | OTHER
+            smallint                        |    |   | CHECKBOX | INTEGER     | INTEGER     | INTEGER     | INTEGER
+            # bit の長さは、名前の (n)・精度・長さの順。どれも無ければ MySQL の既定の 1。PostgreSQL の bit は対応外
+            bit                             |    |   |          | BOOLEAN     | BOOLEAN     | OTHER       | OTHER
+            bit(1)                          |    |   |          | BOOLEAN     | BOOLEAN     | OTHER       | OTHER
+            bit(8)                          |    |   |          | BINARY      | BINARY      | OTHER       | BINARY
+            bit                             | 1  |   |          | BOOLEAN     | BOOLEAN     | OTHER       | OTHER
+            bit                             | 16 |   |          | BINARY      | BINARY      | OTHER       | BINARY
+            bit                             |    | 1 |          | BOOLEAN     | BOOLEAN     | OTHER       | OTHER
+            bit                             |    | 8 |          | BINARY      | BINARY      | OTHER       | BINARY
+            bit(1)                          | 8  |   |          | BOOLEAN     | BOOLEAN     | OTHER       | OTHER
+            bit                             | 1  | 8 |          | BOOLEAN     | BOOLEAN     | OTHER       | OTHER
+            varbit                          |    |   |          | OTHER       | OTHER       | OTHER       | OTHER
+            # MySQL・MariaDB の空間の型はバイナリと同じ扱い。PostgreSQL の同じ名前の型は対応外
+            geometry                        |    |   |          | BINARY      | BINARY      | OTHER       | BINARY
+            point                           |    |   |          | BINARY      | BINARY      | OTHER       | BINARY
+            linestring                      |    |   |          | BINARY      | BINARY      | OTHER       | BINARY
+            polygon                         |    |   |          | BINARY      | BINARY      | OTHER       | BINARY
+            multipoint                      |    |   |          | BINARY      | BINARY      | OTHER       | BINARY
+            multilinestring                 |    |   |          | BINARY      | BINARY      | OTHER       | BINARY
+            multipolygon                    |    |   |          | BINARY      | BINARY      | OTHER       | BINARY
+            geometrycollection              |    |   |          | BINARY      | BINARY      | OTHER       | BINARY
+            geomcollection                  |    |   |          | BINARY      | BINARY      | OTHER       | BINARY
+            # 日時・時刻。MySQL 系の timestamp は時点、PostgreSQL の timestamp は時差の無い日時
+            timestamp                       |    |   |          | DATETIME_TZ | DATETIME_TZ | DATETIME    | OTHER
+            timestamp(3)                    |    |   |          | DATETIME_TZ | DATETIME_TZ | DATETIME    | OTHER
+            timestamp with time zone        |    |   |          | DATETIME_TZ | DATETIME_TZ | DATETIME_TZ | DATETIME_TZ
+            timestamp(3) with time zone     |    |   |          | DATETIME_TZ | DATETIME_TZ | DATETIME_TZ | DATETIME_TZ
+            timestamp without time zone     |    |   |          | DATETIME_TZ | DATETIME_TZ | DATETIME    | OTHER
+            timestamp(3) without time zone  |    |   |          | DATETIME_TZ | DATETIME_TZ | DATETIME    | OTHER
+            timestamptz                     |    |   |          | OTHER       | OTHER       | DATETIME_TZ | OTHER
+            timestamptz(3)                  |    |   |          | OTHER       | OTHER       | DATETIME_TZ | OTHER
+            datetime                        |    |   |          | DATETIME    | DATETIME    | OTHER       | OTHER
+            datetime(6)                     |    |   |          | DATETIME    | DATETIME    | OTHER       | OTHER
+            time                            |    |   |          | TIME        | TIME        | TIME        | TIME
+            time(3)                         |    |   |          | TIME        | TIME        | TIME        | TIME
+            time without time zone          |    |   |          | OTHER       | OTHER       | TIME        | OTHER
+            timetz                          |    |   |          | OTHER       | OTHER       | TIME_TZ     | OTHER
+            time with time zone             |    |   |          | OTHER       | OTHER       | TIME_TZ     | OTHER
+            time(3) with time zone          |    |   |          | OTHER       | OTHER       | TIME_TZ     | OTHER
+            date                            |    |   |          | DATE        | DATE        | DATE        | DATE
+            year                            |    |   |          | OTHER       | OTHER       | OTHER       | OTHER
+            interval                        |    |   |          | OTHER       | OTHER       | OTHER       | OTHER
+            # 文字
+            char                            |    |   |          | STRING      | STRING      | STRING      | STRING
+            varchar                         |    |   |          | STRING      | STRING      | STRING      | STRING
+            varchar(40)                     |    |   |          | STRING      | STRING      | STRING      | STRING
+            VARCHAR                         |    |   |          | STRING      | STRING      | STRING      | STRING
+            nchar                           |    |   |          | STRING      | STRING      | STRING      | STRING
+            nvarchar                        |    |   |          | STRING      | STRING      | STRING      | STRING
+            bpchar                          |    |   |          | STRING      | STRING      | STRING      | STRING
+            character                       |    |   |          | STRING      | STRING      | STRING      | STRING
+            character varying               |    |   |          | STRING      | STRING      | STRING      | STRING
+            character varying(10)           |    |   |          | STRING      | STRING      | STRING      | STRING
+            text                            |    |   |          | STRING      | STRING      | STRING      | STRING
+            tinytext                        |    |   |          | STRING      | STRING      | STRING      | STRING
+            mediumtext                      |    |   |          | STRING      | STRING      | STRING      | STRING
+            longtext                        |    |   |          | STRING      | STRING      | STRING      | STRING
+            clob                            |    |   |          | STRING      | STRING      | STRING      | STRING
+            # 整数と長い整数
+            smallint                        |    |   |          | INTEGER     | INTEGER     | INTEGER     | INTEGER
+            mediumint                       |    |   |          | INTEGER     | INTEGER     | INTEGER     | INTEGER
+            int                             |    |   |          | INTEGER     | INTEGER     | INTEGER     | INTEGER
+            int(11)                         |    |   |          | INTEGER     | INTEGER     | INTEGER     | INTEGER
+            int unsigned                    |    |   |          | INTEGER     | INTEGER     | INTEGER     | INTEGER
+            INT(10) UNSIGNED                |    |   |          | INTEGER     | INTEGER     | INTEGER     | INTEGER
+            integer                         |    |   |          | INTEGER     | INTEGER     | INTEGER     | INTEGER
+            int2                            |    |   |          | INTEGER     | INTEGER     | INTEGER     | INTEGER
+            int4                            |    |   |          | INTEGER     | INTEGER     | INTEGER     | INTEGER
+            bigint                          |    |   |          | BIG_INTEGER | BIG_INTEGER | BIG_INTEGER | BIG_INTEGER
+            BIGINT                          |    |   |          | BIG_INTEGER | BIG_INTEGER | BIG_INTEGER | BIG_INTEGER
+            bigint unsigned                 |    |   |          | BIG_INTEGER | BIG_INTEGER | BIG_INTEGER | BIG_INTEGER
+            bigint(20) unsigned             |    |   |          | BIG_INTEGER | BIG_INTEGER | BIG_INTEGER | BIG_INTEGER
+            int8                            |    |   |          | BIG_INTEGER | BIG_INTEGER | BIG_INTEGER | BIG_INTEGER
+            serial                          |    |   |          | OTHER       | OTHER       | OTHER       | OTHER
+            # 小数
+            decimal                         |    |   |          | DECIMAL     | DECIMAL     | DECIMAL     | DECIMAL
+            decimal(38,10)                  |    |   |          | DECIMAL     | DECIMAL     | DECIMAL     | DECIMAL
+            dec                             |    |   |          | DECIMAL     | DECIMAL     | DECIMAL     | DECIMAL
+            fixed                           |    |   |          | DECIMAL     | DECIMAL     | DECIMAL     | DECIMAL
+            numeric                         |    |   |          | DECIMAL     | DECIMAL     | DECIMAL     | DECIMAL
+            numeric(10,2)                   |    |   |          | DECIMAL     | DECIMAL     | DECIMAL     | DECIMAL
+            float                           |    |   |          | DECIMAL     | DECIMAL     | DECIMAL     | DECIMAL
+            float(24)                       |    |   |          | DECIMAL     | DECIMAL     | DECIMAL     | DECIMAL
+            double                          |    |   |          | DECIMAL     | DECIMAL     | DECIMAL     | DECIMAL
+            double precision                |    |   |          | DECIMAL     | DECIMAL     | DECIMAL     | DECIMAL
+            real                            |    |   |          | DECIMAL     | DECIMAL     | DECIMAL     | DECIMAL
+            float4                          |    |   |          | DECIMAL     | DECIMAL     | DECIMAL     | DECIMAL
+            float8                          |    |   |          | DECIMAL     | DECIMAL     | DECIMAL     | DECIMAL
+            money                           |    |   |          | OTHER       | OTHER       | OTHER       | OTHER
+            # バイナリ
+            binary                          |    |   |          | BINARY      | BINARY      | BINARY      | BINARY
+            varbinary                       |    |   |          | BINARY      | BINARY      | BINARY      | BINARY
+            varbinary(16)                   |    |   |          | BINARY      | BINARY      | BINARY      | BINARY
+            tinyblob                        |    |   |          | BINARY      | BINARY      | BINARY      | BINARY
+            blob                            |    |   |          | BINARY      | BINARY      | BINARY      | BINARY
+            mediumblob                      |    |   |          | BINARY      | BINARY      | BINARY      | BINARY
+            longblob                        |    |   |          | BINARY      | BINARY      | BINARY      | BINARY
+            bytea                           |    |   |          | BINARY      | BINARY      | BINARY      | BINARY
+            # 対応外
+            json                            |    |   |          | OTHER       | OTHER       | OTHER       | OTHER
+            jsonb                           |    |   |          | OTHER       | OTHER       | OTHER       | OTHER
+            uuid                            |    |   |          | OTHER       | OTHER       | OTHER       | OTHER
+            enum                            |    |   |          | OTHER       | OTHER       | OTHER       | OTHER
+            enum('a','b')                   |    |   |          | OTHER       | OTHER       | OTHER       | OTHER
+            set                             |    |   |          | OTHER       | OTHER       | OTHER       | OTHER
+            inet                            |    |   |          | OTHER       | OTHER       | OTHER       | OTHER
+            xml                             |    |   |          | OTHER       | OTHER       | OTHER       | OTHER
+            """)
+    @DisplayName("the DSL type name, precision, length and form part are mapped to a value type per database")
+    void valueTypePerDatabase(
+            String typeName,
+            Integer precision,
+            Integer length,
+            FormPart form,
+            ValueType mysql,
+            ValueType mariadb,
+            ValueType postgresql,
+            ValueType unknown) {
+        DslColumn column = column("c")
+                .dbType(typeName, precision)
+                .length(length)
+                .form(form == null ? FormPart.TEXT : form)
+                .build();
+
+        assertThat(List.of(
+                        ColumnValueCodec.valueType(Optional.of(DatabaseProduct.MYSQL), column),
+                        ColumnValueCodec.valueType(Optional.of(DatabaseProduct.MARIADB), column),
+                        ColumnValueCodec.valueType(Optional.of(DatabaseProduct.POSTGRESQL), column),
+                        ColumnValueCodec.valueType(Optional.empty(), column)))
+                .as("MySQL・MariaDB・PostgreSQL・分からないとき")
+                .containsExactly(mysql, mariadb, postgresql, unknown);
     }
 
     @Test
-    @DisplayName(
-            "a generated tinyint with a checkbox and a bit with precision 1 are booleans, and unknown products narrow")
-    void generatedDslAndUnknownProduct() {
-        DslColumn checkbox =
-                column("c").dbType("tinyint").form(FormPart.CHECKBOX).build();
-        DslColumn bitByPrecision = column("c").dbType("bit", 1).build();
-        DslColumn bitWide = column("c").dbType("bit", 16).build();
-
-        assertThat(ColumnValueCodec.valueType(Optional.of(DatabaseProduct.MYSQL), checkbox))
-                .isEqualTo(ValueType.BOOLEAN);
-        assertThat(ColumnValueCodec.valueType(Optional.of(DatabaseProduct.MYSQL), bitByPrecision))
-                .isEqualTo(ValueType.BOOLEAN);
-        assertThat(ColumnValueCodec.valueType(Optional.of(DatabaseProduct.MARIADB), bitWide))
-                .isEqualTo(ValueType.BINARY);
-        assertThat(ColumnValueCodec.valueType(Optional.empty(), bitWide))
-                .as("どれかで BINARY なら BINARY")
-                .isEqualTo(ValueType.BINARY);
-        assertThat(ColumnValueCodec.valueType(
-                        Optional.empty(), column("c").dbType("timestamp").build()))
-                .as("DB で違えば OTHER")
-                .isEqualTo(ValueType.OTHER);
-        assertThat(ColumnValueCodec.valueType(
-                        Optional.empty(), column("c").dbType("varchar").build()))
-                .isEqualTo(ValueType.STRING);
+    @DisplayName("exact matching is supported per database type name")
+    void equalsSupportedPerDatabase() {
         assertThat(ColumnValueCodec.kind(
                                 Optional.of(DatabaseProduct.MYSQL),
                                 column("c").dbType("json").build())
@@ -126,29 +225,14 @@ class ColumnValueCodecTest {
     }
 
     @Test
-    @DisplayName("numbers keep every digit, out-of-range integers are rejected and malformed numbers are empty")
+    @DisplayName("numbers keep every digit and malformed numbers are empty")
     void readNumbers() {
-        assertThat(codec.read(access(ValueType.INTEGER, "smallint"), "65536")).isEmpty();
-        assertThat(codec.read(access(ValueType.INTEGER, "int4"), "2147483648")).isEmpty();
         assertThat(codec.read(access(ValueType.INTEGER, "int"), "1e3")).isEmpty();
         assertThat(codec.read(access(ValueType.INTEGER, "int"), "99999999999999999999"))
                 .isEmpty();
-        assertThat(codec.read(access(ValueType.BIG_INTEGER, "bigint"), "18446744073709551615"))
+        assertThat(codec.read(access(ValueType.BIG_INTEGER, "bigint"), "+1"))
                 .map(BoundValue::value)
-                .contains(new BigDecimal("18446744073709551615"));
-        assertThat(codec.read(access(ValueType.BIG_INTEGER, "bigint"), "18446744073709551616"))
-                .isEmpty();
-        assertThat(codec.read(access(ValueType.BIG_INTEGER, "bigint"), "-9223372036854775808"))
-                .isPresent();
-        // PostgreSQL の int8 は符号つきの範囲だけ（U2 の BR3.5。上限ちょうどは受け付け、1 を超えると空）。
-        assertThat(codec.read(access(ValueType.BIG_INTEGER, "int8"), "9223372036854775807"))
-                .map(BoundValue::value)
-                .contains(new BigDecimal("9223372036854775807"));
-        assertThat(codec.read(access(ValueType.BIG_INTEGER, "int8"), "9223372036854775808"))
-                .isEmpty();
-        assertThat(codec.read(access(ValueType.BIG_INTEGER, "int8"), "-9223372036854775808"))
-                .map(BoundValue::value)
-                .contains(new BigDecimal("-9223372036854775808"));
+                .contains(new BigDecimal("1"));
         assertThat(codec.read(access(ValueType.DECIMAL, "numeric"), "-1234567890123456789012345678.0123456789"))
                 .map(b -> ((BigDecimal) b.value()).toPlainString())
                 .contains("-1234567890123456789012345678.0123456789");
@@ -160,64 +244,53 @@ class ColumnValueCodecTest {
                 .contains(false);
     }
 
+    /**
+     * 整数・長い整数の型の名前ごとの値の範囲。列は、受け渡しの型・型の名前・下限・上限・下限の1つ下・上限の1つ上。名前に
+     * {@code unsigned} が無い MySQL 系の整数は、符号つきの下限から符号なしの上限まで（DSL の名前に符号の情報が無い既存の DSL を
+     * 壊さないため）。PostgreSQL の int2・int4・int8 は符号つきの範囲だけ。
+     */
     @ParameterizedTest(name = "{0} {1}")
-    @CsvSource({
-        "tinyint unsigned, 255, 256, -1",
-        "smallint unsigned, 65535, 65536, -1",
-        "mediumint unsigned, 16777215, 16777216, -1",
-        "int unsigned, 4294967295, 4294967296, -1",
-        "integer unsigned, 4294967295, 4294967296, -1",
-        "INT(10) UNSIGNED, 4294967295, 4294967296, -1",
-        "int  unsigned, 4294967295, 4294967296, -1"
-    })
-    @DisplayName("an unsigned integer type accepts zero up to its maximum and rejects a negative number and one above")
-    void readUnsignedIntegers(String typeName, String max, String over, String negative) {
-        assertThat(codec.read(access(ValueType.INTEGER, typeName), max))
-                .map(BoundValue::value)
-                .contains(Long.parseLong(max));
-        assertThat(codec.read(access(ValueType.INTEGER, typeName), "0"))
-                .map(BoundValue::value)
-                .contains(0L);
-        assertThat(codec.read(access(ValueType.INTEGER, typeName), over)).isEmpty();
-        assertThat(codec.read(access(ValueType.INTEGER, typeName), negative)).isEmpty();
+    @CsvSource(delimiter = '|', textBlock = """
+            # MySQL 系の整数（unsigned の無い名前）
+            INTEGER     | tinyint              | -128                 | 255                  | -129                 | 256
+            INTEGER     | smallint             | -32768               | 65535                | -32769               | 65536
+            INTEGER     | mediumint            | -8388608             | 16777215             | -8388609             | 16777216
+            INTEGER     | int                  | -2147483648          | 4294967295           | -2147483649          | 4294967296
+            INTEGER     | integer              | -2147483648          | 4294967295           | -2147483649          | 4294967296
+            INTEGER     | int(11)              | -2147483648          | 4294967295           | -2147483649          | 4294967296
+            # MySQL 系の整数（unsigned の有る名前。下限は 0）
+            INTEGER     | tinyint unsigned     | 0                    | 255                  | -1                   | 256
+            INTEGER     | smallint unsigned    | 0                    | 65535                | -1                   | 65536
+            INTEGER     | mediumint unsigned   | 0                    | 16777215             | -1                   | 16777216
+            INTEGER     | int unsigned         | 0                    | 4294967295           | -1                   | 4294967296
+            INTEGER     | integer unsigned     | 0                    | 4294967295           | -1                   | 4294967296
+            INTEGER     | INT(10) UNSIGNED     | 0                    | 4294967295           | -1                   | 4294967296
+            INTEGER     | int  unsigned        | 0                    | 4294967295           | -1                   | 4294967296
+            # PostgreSQL の整数（符号つきだけ）
+            INTEGER     | int2                 | -32768               | 32767                | -32769               | 32768
+            INTEGER     | int4                 | -2147483648          | 2147483647           | -2147483649          | 2147483648
+            # 符号なしの範囲を持たない名前に unsigned が付いても、符号つきの範囲のまま
+            INTEGER     | int2 unsigned        | -32768               | 32767                | -32769               | 32768
+            # 長い整数
+            BIG_INTEGER | bigint               | -9223372036854775808 | 18446744073709551615 | -9223372036854775809 | 18446744073709551616
+            BIG_INTEGER | bigint(20)           | -9223372036854775808 | 18446744073709551615 | -9223372036854775809 | 18446744073709551616
+            BIG_INTEGER | bigint unsigned      | 0                    | 18446744073709551615 | -1                   | 18446744073709551616
+            BIG_INTEGER | bigint(20) unsigned  | 0                    | 18446744073709551615 | -1                   | 18446744073709551616
+            BIG_INTEGER | int8                 | -9223372036854775808 | 9223372036854775807  | -9223372036854775809 | 9223372036854775808
+            BIG_INTEGER | INT8                 | -9223372036854775808 | 9223372036854775807  | -9223372036854775809 | 9223372036854775808
+            """)
+    @DisplayName("an integer type accepts its lower and upper bounds and rejects one below and one above")
+    void integerBounds(ValueType type, String typeName, String min, String max, String below, String above) {
+        ColumnAccess column = access(type, typeName);
+
+        assertThat(codec.read(column, min)).map(BoundValue::value).contains(number(type, min));
+        assertThat(codec.read(column, max)).map(BoundValue::value).contains(number(type, max));
+        assertThat(codec.read(column, below)).as("下限の1つ下").isEmpty();
+        assertThat(codec.read(column, above)).as("上限の1つ上").isEmpty();
     }
 
-    @Test
-    @DisplayName("an unsigned bigint accepts zero up to 2^64-1 and rejects a negative number and one above")
-    void readUnsignedBigInteger() {
-        assertThat(codec.read(access(ValueType.BIG_INTEGER, "bigint unsigned"), "18446744073709551615"))
-                .map(BoundValue::value)
-                .contains(new BigDecimal("18446744073709551615"));
-        assertThat(codec.read(access(ValueType.BIG_INTEGER, "bigint unsigned"), "0"))
-                .map(BoundValue::value)
-                .contains(new BigDecimal("0"));
-        assertThat(codec.read(access(ValueType.BIG_INTEGER, "bigint unsigned"), "18446744073709551616"))
-                .isEmpty();
-        assertThat(codec.read(access(ValueType.BIG_INTEGER, "bigint unsigned"), "-1"))
-                .isEmpty();
-        assertThat(codec.read(access(ValueType.BIG_INTEGER, "bigint(20) unsigned"), "-1"))
-                .isEmpty();
-    }
-
-    @ParameterizedTest(name = "{0}")
-    @CsvSource({
-        "tinyint, -128, 255, -129, 256",
-        "smallint, -32768, 65535, -32769, 65536",
-        "mediumint, -8388608, 16777215, -8388609, 16777216",
-        "int, -2147483648, 4294967295, -2147483649, 4294967296",
-        "int(11), -2147483648, 4294967295, -2147483649, 4294967296"
-    })
-    @DisplayName(
-            "a type name without unsigned keeps the former range: the signed lower bound up to the unsigned maximum")
-    void unsignedFreeNamesKeepTheFormerRange(String typeName, String min, String max, String below, String above) {
-        assertThat(codec.read(access(ValueType.INTEGER, typeName), min))
-                .map(BoundValue::value)
-                .contains(Long.parseLong(min));
-        assertThat(codec.read(access(ValueType.INTEGER, typeName), max))
-                .map(BoundValue::value)
-                .contains(Long.parseLong(max));
-        assertThat(codec.read(access(ValueType.INTEGER, typeName), below)).isEmpty();
-        assertThat(codec.read(access(ValueType.INTEGER, typeName), above)).isEmpty();
+    private static Object number(ValueType type, String text) {
+        return type == ValueType.INTEGER ? (Object) Long.parseLong(text) : new BigDecimal(text);
     }
 
     @Test
@@ -391,38 +464,75 @@ class ColumnValueCodecTest {
                 .isEqualTo(new CellValue.Text("2026-03-08T02:30:00.123456", false));
     }
 
+    /**
+     * 日時・時刻の型の秒の端数の桁の上限。型の名前の {@code (n)} → DSL の精度 → null（確かめない）の順で、0〜9 に収める。DB の種類
+     * には依らない。列は、受け渡しの型・型の名前・DSL の精度・桁の上限（空は null）。
+     */
+    @ParameterizedTest(name = "{0} {1} precision={2} -> {3}")
+    @CsvSource(delimiter = '|', textBlock = """
+            # 名前の (n) が精度より先
+            DATETIME    | datetime(3)                 |    | 3
+            DATETIME    | datetime(3)                 | 6  | 3
+            DATETIME    | datetime(0)                 | 6  | 0
+            DATETIME    | datetime( 4 )               |    | 4
+            # 名前に (n) が無ければ DSL の精度
+            DATETIME    | datetime                    | 6  | 6
+            DATETIME    | datetime                    | 0  | 0
+            # どちらも無ければ確かめない（製品の既定の桁へ戻さない）
+            DATETIME    | datetime                    |    |
+            DATETIME_TZ | timestamptz                 |    |
+            TIME        | time                        |    |
+            TIME_TZ     | timetz                      |    |
+            # 9 を超える桁は 9 に収める
+            DATETIME    | datetime(12)                |    | 9
+            DATETIME    | datetime                    | 12 | 9
+            # 名前の (n) が int に収まらないときは 0（9 ではない）
+            DATETIME    | datetime(99999999999)       |    | 0
+            # 4つの日時・時刻の型
+            DATETIME_TZ | timestamptz(3)              |    | 3
+            DATETIME_TZ | timestamp(3) with time zone |    | 3
+            DATETIME_TZ | timestamp                   | 6  | 6
+            TIME        | time(2)                     |    | 2
+            TIME        | time                        | 5  | 5
+            TIME_TZ     | time(3) with time zone      |    | 3
+            TIME_TZ     | timetz                      | 1  | 1
+            # 日時・時刻でない型は、名前の (n) や精度があっても null
+            DATE        | date                        | 6  |
+            DECIMAL     | decimal(10,2)               | 10 |
+            STRING      | varchar(40)                 |    |
+            INTEGER     | int(11)                     | 11 |
+            OTHER       | interval(3)                 | 3  |
+            """)
+    @DisplayName("fractional digits come from the type name, then the DSL precision, clamped to 0..9, else unchecked")
+    void fractionDigits(ValueType type, String typeName, Integer precision, Integer expected) {
+        DslColumn column = column("t").dbType(typeName, precision).build();
+
+        for (DatabaseProduct product : DatabaseProduct.values()) {
+            assertThat(ColumnValueCodec.fractionDigits(Optional.of(product), column, type))
+                    .as(product.name())
+                    .isEqualTo(expected);
+        }
+        assertThat(ColumnValueCodec.fractionDigits(Optional.empty(), column, type))
+                .as("DB の種類が分からないとき")
+                .isEqualTo(expected);
+    }
+
     @Test
-    @DisplayName("fractional digits come from the type name, then the DSL precision, and are not checked otherwise")
-    void fractionDigits() {
+    @DisplayName("the column kind carries the fractional digits of the mapped value type")
+    void kindCarriesFractionDigits() {
         assertThat(ColumnValueCodec.kind(
                                 Optional.of(DatabaseProduct.POSTGRESQL),
-                                column("t").dbType("timestamptz").build())
-                        .fractionDigits())
-                .as("桁の明示が無ければ確かめない")
-                .isNull();
-        assertThat(ColumnValueCodec.kind(
-                                Optional.of(DatabaseProduct.MYSQL),
-                                column("t").dbType("datetime").build())
-                        .fractionDigits())
-                .isNull();
-        assertThat(ColumnValueCodec.kind(
-                                Optional.of(DatabaseProduct.MYSQL),
-                                column("t").dbType("datetime(3)").build())
+                                column("t").dbType("timestamptz(3)").build())
                         .fractionDigits())
                 .isEqualTo(3);
         assertThat(ColumnValueCodec.kind(
-                                Optional.of(DatabaseProduct.MARIADB),
-                                column("t").dbType("timestamp", 6).build())
+                                Optional.of(DatabaseProduct.MYSQL),
+                                column("t").dbType("time", 0).build())
                         .fractionDigits())
-                .isEqualTo(6);
-        assertThat(ColumnValueCodec.kind(
-                                Optional.empty(), column("t").dbType("time").build())
-                        .fractionDigits())
-                .as("DB の種類が分からなくても、桁の明示が無ければ確かめない")
-                .isNull();
+                .isZero();
         assertThat(ColumnValueCodec.kind(
                                 Optional.of(DatabaseProduct.POSTGRESQL),
-                                column("d").dbType("date").build())
+                                column("d").dbType("date", 6).build())
                         .fractionDigits())
                 .isNull();
     }
@@ -443,6 +553,10 @@ class ColumnValueCodecTest {
         assertThat(ColumnValueCodec.format(new BoundValue(
                         ValueType.DATETIME_TZ, OffsetDateTime.of(2026, 1, 2, 12, 0, 0, 0, ZoneOffset.ofHours(9)))))
                 .isEqualTo("2026-01-02T03:00:00+00:00");
+        assertThat(ColumnValueCodec.format(
+                        new BoundValue(ValueType.TIME_TZ, OffsetTime.of(10, 30, 0, 0, ZoneOffset.ofHours(9)))))
+                .as("時差つきの時刻は時差のまま")
+                .isEqualTo("10:30:00+09:00");
         assertThat(ColumnValueCodec.format(new BoundValue(ValueType.STRING, null)))
                 .isNull();
     }
@@ -534,41 +648,5 @@ class ColumnValueCodecTest {
         assertThat(codec.readCell(rs, 3, ValueType.DATETIME, 100, mysql, 0))
                 .as("NULL")
                 .isEqualTo(new CellValue.Text(null, false));
-    }
-
-    @Test
-    @DisplayName(
-            "timestamp with a length and a time zone is read as a point in time, timetz keeps its offset when formatted")
-    void zonedTypeNamesAndFormat() {
-        assertThat(ColumnValueCodec.valueType(
-                        DatabaseProduct.POSTGRESQL,
-                        column("t").dbType("timestamp(3) with time zone").build()))
-                .isEqualTo(ValueType.DATETIME_TZ);
-        assertThat(ColumnValueCodec.valueType(
-                        DatabaseProduct.POSTGRESQL,
-                        column("t").dbType("time(3) with time zone").build()))
-                .isEqualTo(ValueType.TIME_TZ);
-        assertThat(ColumnValueCodec.valueType(
-                        DatabaseProduct.POSTGRESQL,
-                        column("t").dbType("timestamp(3) without time zone").build()))
-                .isEqualTo(ValueType.DATETIME);
-        assertThat(ColumnValueCodec.format(
-                        new BoundValue(ValueType.TIME_TZ, OffsetTime.of(10, 30, 0, 0, ZoneOffset.ofHours(9)))))
-                .isEqualTo("10:30:00+09:00");
-    }
-
-    @Test
-    @DisplayName("a column with an explicit precision is checked for the digits of the fraction")
-    void explicitPrecisionIsChecked() {
-        assertThat(ColumnValueCodec.kind(
-                                Optional.of(DatabaseProduct.POSTGRESQL),
-                                column("t").dbType("timestamptz(3)").build())
-                        .fractionDigits())
-                .isEqualTo(3);
-        assertThat(ColumnValueCodec.kind(
-                                Optional.of(DatabaseProduct.MYSQL),
-                                column("t").dbType("time", 0).build())
-                        .fractionDigits())
-                .isZero();
     }
 }

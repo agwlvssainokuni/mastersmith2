@@ -41,6 +41,8 @@ import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /** 書き込みの要求の確かめの単体テスト（Intent 261016-business-data-views の U2、BR2・BR3・BR4、NFR4.9）。値はすべて架空。 */
 class WriteRequestValidatorTest {
@@ -284,14 +286,62 @@ class WriteRequestValidatorTest {
         assertThat(updateError("born", "2026-02-30")).isEqualTo(BusinessDataFieldErrorReason.INVALID_VALUE);
     }
 
-    @Test
-    @DisplayName("fractional seconds are accepted up to the precision of the type and rejected one digit beyond")
-    void fractionalSeconds() {
-        assertThat(updateValue("at", "2026-03-01T10:00:00").column()).isEqualTo("at");
-        assertThat(updateError("at", "2026-03-01T10:00:00.1")).isEqualTo(BusinessDataFieldErrorReason.TOO_MANY_DIGITS);
-        assertThat(updateValue("atz", "2026-03-01T10:00:00.123456Z").column()).isEqualTo("atz");
-        assertThat(updateError("atz", "2026-03-01T10:00:00.1234567Z"))
-                .isEqualTo(BusinessDataFieldErrorReason.TOO_MANY_DIGITS);
+    /**
+     * 秒の端数の桁の確かめ。列は、受け渡しの型・桁の上限（空は確かめない）・要求の文字・受け付けるか。末尾の 0 は桁に数えない。
+     */
+    @ParameterizedTest(name = "{0} digits={1} {2} -> {3}")
+    @CsvSource(delimiter = '|', textBlock = """
+            DATETIME    | 0 | 2026-03-01T10:00:00                 | true
+            DATETIME    | 0 | 2026-03-01T10:00:00.1               | false
+            DATETIME    | 0 | 2026-03-01T10:00:00.000             | true
+            DATETIME    | 3 | 2026-03-01T10:00:00.123             | true
+            DATETIME    | 3 | 2026-03-01T10:00:00.1230            | true
+            DATETIME    | 3 | 2026-03-01T10:00:00.1234            | false
+            DATETIME    | 9 | 2026-03-01T10:00:00.123456789       | true
+            DATETIME    |   | 2026-03-01T10:00:00.123456789       | true
+            DATETIME_TZ | 6 | 2026-03-01T10:00:00.123456Z         | true
+            DATETIME_TZ | 6 | 2026-03-01T10:00:00.1234567Z        | false
+            DATETIME_TZ | 2 | 2026-03-01T10:00:00.12+09:00        | true
+            DATETIME_TZ | 2 | 2026-03-01T10:00:00.123+09:00       | false
+            DATETIME_TZ |   | 2026-03-01T10:00:00.123456789Z      | true
+            TIME        | 0 | 10:00:00                            | true
+            TIME        | 0 | 10:00:00.5                          | false
+            TIME        | 4 | 10:00:00.1234                       | true
+            TIME        | 4 | 10:00:00.12345                      | false
+            TIME        |   | 10:00:00.123456789                  | true
+            TIME_TZ     | 1 | 10:00:00.1+09:00                    | true
+            TIME_TZ     | 1 | 10:00:00.12+09:00                   | false
+            TIME_TZ     |   | 10:00:00.123456789Z                 | true
+            """)
+    @DisplayName("fractional seconds are accepted up to the digits of the column and rejected one digit beyond")
+    void fractionalSeconds(ValueType type, Integer digits, String text, boolean accepted) {
+        DslTable table = table(
+                "clock",
+                false,
+                List.of("id"),
+                column("id").dbType("int4").build(),
+                column("v").dbType("timestamp").build());
+        Map<String, MainPermission> main = Map.of("id", MainPermission.FULL, "v", MainPermission.FULL);
+        Map<String, ColumnKind> kinds =
+                Map.of("id", new ColumnKind(ValueType.INTEGER, true), "v", new ColumnKind(type, true, digits));
+        TableAccessView view = TableAccessPolicy.evaluate(
+                BusinessDataDslFixture.input(table, MainPermission.FULL, main, kinds, true, true, true));
+
+        WriteValidation validation = WriteRequestValidator.validate(
+                view,
+                WriteOperation.UPDATE,
+                new KeyInput(Map.of("id", "1")),
+                new WriteValues(one("v", text)),
+                CODEC,
+                new DeadlinePatternMatcher(Clock.systemUTC()));
+
+        if (accepted) {
+            assertThat(validation).isInstanceOf(WriteValidation.Valid.class);
+        } else {
+            assertThat(errors(validation))
+                    .extracting(BusinessDataFieldError::reason)
+                    .containsExactly(BusinessDataFieldErrorReason.TOO_MANY_DIGITS);
+        }
     }
 
     @Test
