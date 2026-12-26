@@ -25,9 +25,9 @@
 import { formatInstant, parseLocalDateTime, type OverlapChoice } from '../../shared/format/timeZone'
 import { isLocalDateTimeText, toLocalDateTimeWire } from '../../shared/format/dateTimeInput'
 import type { ValueType } from './businessDataTypes'
+import { traitsOf, type DateTimeKind } from './valueTypeTraits'
 
-/** 日時の欄の種類（instant は時点を表す型、local は時差を持たない日時） */
-export type DateTimeKind = 'instant' | 'local'
+export type { DateTimeKind }
 
 /** 日時の欄の用途（作成・更新、範囲の始まり・終わり、一致の検索） */
 export type DateTimePurpose = 'form' | 'range-from' | 'range-to' | 'equals'
@@ -87,14 +87,7 @@ export function dateTimeErrorReason(
 
 /** 受け渡しの型から日時の欄の種類を決める（DATETIME_TZ は instant、DATETIME は local、ほかは日時の欄ではない）。 */
 export function dateTimeKindOf(valueType: ValueType): DateTimeKind | null {
-  switch (valueType) {
-    case 'DATETIME_TZ':
-      return 'instant'
-    case 'DATETIME':
-      return 'local'
-    default:
-      return null
-  }
+  return traitsOf(valueType).dateTimeKind
 }
 
 /** formatInstant の ok の文字の末尾の時差 */

@@ -25,30 +25,14 @@ import type { SearchField, SearchInput, ValueType } from './businessDataTypes'
 import { DateTimeField, dateTimeHint } from './DateTimeField'
 import type { DateTimeKind, OverlapOffsets } from './resolveDateTimeInput'
 import type { FieldTimeZone } from './useTablesTimeZone'
+import { traitsOf, type SearchInputAttributes } from './valueTypeTraits'
 
 /** 文言を引く関数（鍵と差し込みの値だけを渡す形） */
 type Translate = (key: string, options?: Record<string, string>) => string
 
 /** 型ごとの入力の種類（日時の条件は DateTimeField で描く） */
-function inputAttributes(type: ValueType): {
-  type: string
-  inputMode?: 'numeric' | 'decimal'
-  step?: number
-} {
-  switch (type) {
-    case 'DATE':
-      return { type: 'date' }
-    case 'TIME':
-    case 'TIME_TZ':
-      return { type: 'time', step: 1 }
-    case 'INTEGER':
-    case 'BIG_INTEGER':
-      return { type: 'text', inputMode: 'numeric' }
-    case 'DECIMAL':
-      return { type: 'text', inputMode: 'decimal' }
-    default:
-      return { type: 'text' }
-  }
+function inputAttributes(type: ValueType): SearchInputAttributes {
+  return traitsOf(type).searchInput
 }
 
 /** 項目の誤りの文（誤りがあるときだけ描く） */

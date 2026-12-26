@@ -30,6 +30,7 @@ import type { ColumnDefinition } from './businessDataTypes'
 import { isBooleanInput, type FormMode } from './formDiff'
 import { effectiveMaxLength } from './formValidation'
 import { localizedName } from './tablesText'
+import { traitsOf } from './valueTypeTraits'
 
 /** FieldInput の引数 */
 export interface FieldInputProps {
@@ -44,24 +45,17 @@ export interface FieldInputProps {
   onBlur: () => void
 }
 
-/** 入力の部品1つ（formPart に従う。6.2） */
-export function FieldInput({
-  column,
-  index,
-  name,
-  mode,
-  value,
-  error,
-  disabled,
-  onChange,
-  onBlur,
-}: FieldInputProps) {
-  const { t } = useTranslation()
-  const language = useDisplayLanguage()
-  const required = column.required === true
-  const label = required ? `${name} ${t('tables.form.required')}` : name
+/** 文言を引く関数（useTranslation の t） */
+type Translate = ReturnType<typeof useTranslation>['t']
+
+/** 入力の下の案内の文（文字の上限・空の文字・日付・数・パスワードの順。案内が無ければ undefined） */
+function helperTextOf(
+  column: ColumnDefinition,
+  mode: FormMode,
+  required: boolean,
+  t: Translate,
+): string | undefined {
   const hints: string[] = []
-  const wide = column.valueType === 'BIG_INTEGER' || column.valueType === 'DECIMAL'
   if (column.valueType === 'STRING' && column.formPart !== 'password') {
     hints.push(t('tables.form.maxLength', { count: effectiveMaxLength(column) }))
     if (mode === 'update' && !required) {
@@ -71,13 +65,54 @@ export function FieldInput({
   if (column.formPart === 'date') {
     hints.push(t('tables.form.dateHint'))
   }
-  if (wide) {
+  if (traitsOf(column.valueType).textNumber) {
     hints.push(t('tables.form.numberHint'))
   }
   if (column.formPart === 'password' && mode === 'update') {
     hints.push(t('tables.form.passwordHint'))
   }
-  const helperText = hints.length === 0 ? undefined : hints.join(' ')
+  return hints.length === 0 ? undefined : hints.join(' ')
+}
+
+/** 文字の欄の type（数を文字の欄にする型は number にしない） */
+function textInputType(column: ColumnDefinition, textNumber: boolean): string {
+  switch (column.formPart) {
+    case 'password':
+      return 'password'
+    case 'date':
+      return 'date'
+    case 'number':
+      return textNumber ? 'text' : 'number'
+    default:
+      return 'text'
+  }
+}
+
+/** 部品を選ぶときに要るもの（FieldInput の引数と、そこから作った値） */
+interface ControlContext extends FieldInputProps {
+  required: boolean
+  label: string
+  t: Translate
+  language: ReturnType<typeof useDisplayLanguage>
+}
+
+/** 真偽値（checkbox・switch） */
+function booleanControl({ column, value, disabled, required, onChange, onBlur }: ControlContext) {
+  const Component = column.formPart === 'switch' ? Switch : Checkbox
+  return (
+    <Component
+      checked={value === 'true'}
+      onChange={(checked: boolean) => onChange(checked ? 'true' : 'false')}
+      disabled={disabled}
+      onBlur={onBlur}
+      aria-required={required ? true : undefined}
+    />
+  )
+}
+
+/** 選択肢・文字の欄（真偽値の部品でないもの） */
+function choiceOrTextControl(context: ControlContext): React.JSX.Element {
+  const { column, index, value, disabled, required, label, t, language, onChange, onBlur } = context
   const common = {
     disabled,
     onBlur,
@@ -88,58 +123,53 @@ export function FieldInput({
     value: choice.value,
     label: localizedName(choice.label, language, choice.value),
   }))
-  let input: React.JSX.Element
-  if (isBooleanInput(column)) {
-    const Component = column.formPart === 'switch' ? Switch : Checkbox
-    input = (
-      <Component
-        checked={value === 'true'}
-        onChange={(checked: boolean) => onChange(checked ? 'true' : 'false')}
-        disabled={disabled}
-        onBlur={onBlur}
-        aria-required={required ? true : undefined}
-      />
-    )
-  } else if (column.formPart === 'radio') {
-    input = (
-      <RadioGroup
-        name={`tables-form-r${index}`}
-        options={choices}
-        value={value}
-        onChange={onChange}
-        disabled={disabled}
-        legend={<span className="tables-visually-hidden">{label}</span>}
-      />
-    )
-  } else if (column.formPart === 'select') {
-    const options =
-      required && value !== ''
-        ? choices
-        : [{ value: '', label: t('tables.form.unselected') }, ...choices]
-    input = <Select {...common} options={options} value={value} onChange={onChange} />
-  } else if (column.formPart === 'textarea') {
-    input = <Textarea {...common} value={value} onChange={onChange} rows={4} />
-  } else {
-    let type = 'text'
-    if (column.formPart === 'password') {
-      type = 'password'
-    } else if (column.formPart === 'date') {
-      type = 'date'
-    } else if (column.formPart === 'number' && !wide) {
-      type = 'number'
+  switch (column.formPart) {
+    case 'radio':
+      return (
+        <RadioGroup
+          name={`tables-form-r${index}`}
+          options={choices}
+          value={value}
+          onChange={onChange}
+          disabled={disabled}
+          legend={<span className="tables-visually-hidden">{label}</span>}
+        />
+      )
+    case 'select': {
+      const options =
+        required && value !== ''
+          ? choices
+          : [{ value: '', label: t('tables.form.unselected') }, ...choices]
+      return <Select {...common} options={options} value={value} onChange={onChange} />
     }
-    input = (
-      <TextInput
-        {...common}
-        type={type}
-        inputMode={wide ? 'decimal' : undefined}
-        value={value}
-        onChange={onChange}
-      />
-    )
+    case 'textarea':
+      return <Textarea {...common} value={value} onChange={onChange} rows={4} />
+    default: {
+      const textNumber = traitsOf(column.valueType).textNumber
+      return (
+        <TextInput
+          {...common}
+          type={textInputType(column, textNumber)}
+          inputMode={textNumber ? 'decimal' : undefined}
+          value={value}
+          onChange={onChange}
+        />
+      )
+    }
   }
+}
+
+/** 入力の部品1つ（formPart に従う。6.2） */
+export function FieldInput(props: FieldInputProps) {
+  const { t } = useTranslation()
+  const language = useDisplayLanguage()
+  const { column, name, mode, error } = props
+  const required = column.required === true
+  const label = required ? `${name} ${t('tables.form.required')}` : name
+  const context: ControlContext = { ...props, required, label, t, language }
+  const input = isBooleanInput(column) ? booleanControl(context) : choiceOrTextControl(context)
   return (
-    <FormField label={label} error={error} helperText={helperText}>
+    <FormField label={label} error={error} helperText={helperTextOf(column, mode, required, t)}>
       {input}
     </FormField>
   )

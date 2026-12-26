@@ -49,6 +49,7 @@ import { useRowDetail } from './useRowDetail'
 import { useTableDefinition } from './useTableDefinition'
 import { columnsNeedTimeZone, useTablesTimeZone } from './useTablesTimeZone'
 import { formatCell } from './valueFormat'
+import { isInstantType } from './valueTypeTraits'
 import './tablesCommon.css'
 import './BusinessDataDetailPage.css'
 
@@ -159,7 +160,7 @@ export function BusinessDataDetailPage() {
           {t('tables.detail.heading', { table: tableName, label })}
         </h1>
         {time.state.status === 'ready' &&
-          definition.detailColumns.some((column) => column.valueType === 'DATETIME_TZ') && (
+          definition.detailColumns.some((column) => isInstantType(column.valueType)) && (
             <TimeZoneNotice timeZone={time.state.timeZone} source={time.state.source} />
           )}
         {(definition.operations.includes('UPDATE') || definition.operations.includes('DELETE')) && (

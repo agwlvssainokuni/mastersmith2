@@ -39,6 +39,7 @@ import {
   type DateTimeErrorReason,
   type DateTimeResolution,
 } from './resolveDateTimeInput'
+import { traitsOf, VALUE_TYPE_TRAITS } from './valueTypeTraits'
 
 export type { DateTimeErrorReason }
 
@@ -57,11 +58,8 @@ export type FormErrorReason =
 /** カラムごとの誤り（カラムの名前と理由） */
 export type FormErrors = Readonly<Record<string, FormErrorReason>>
 
-const INTEGER_TEXT = /^[+-]?[0-9]+$/
-const DECIMAL_TEXT = /^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)$/
-const DATE_TEXT = /^\d{4}-\d{2}-\d{2}$/
-const DATETIME_TEXT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?([+-]\d{2}:\d{2}|[Zz])?$/
-const TIME_TEXT = /^\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?([+-]\d{2}:\d{2}|[Zz])?$/
+/** 小数として読める形（範囲の比べに使う。フォームの DECIMAL の読める形と同じ） */
+const DECIMAL_TEXT = VALUE_TYPE_TRAITS.DECIMAL.formPattern
 
 /** 文字の上限（DSL の maxLength と 10,000 の短い方） */
 export function effectiveMaxLength(column: ColumnDefinition): number {
@@ -131,29 +129,6 @@ function tooManyDigits(column: ColumnDefinition, text: string): boolean {
   return fraction.length > scale || integer.length > precision - scale
 }
 
-/** 型として読めるか */
-function readable(column: ColumnDefinition, text: string): boolean {
-  switch (column.valueType) {
-    case 'INTEGER':
-    case 'BIG_INTEGER':
-      return INTEGER_TEXT.test(text)
-    case 'DECIMAL':
-      return DECIMAL_TEXT.test(text)
-    case 'BOOLEAN':
-      return text === 'true' || text === 'false'
-    case 'DATE':
-      return DATE_TEXT.test(text)
-    case 'DATETIME':
-    case 'DATETIME_TZ':
-      return DATETIME_TEXT.test(text)
-    case 'TIME':
-    case 'TIME_TZ':
-      return TIME_TEXT.test(text)
-    default:
-      return true
-  }
-}
-
 /**
  * 値を入れなければならない項目か（空の値・作成で値が無いときに REQUIRED にする条件）。参照の項目は isRequiredColumn
  * （NULL を許さないか required が真）、参照でない項目は required だけで見る（直しの Bolt B7、U3 R-01）。
@@ -164,6 +139,72 @@ export function isRequiredInput(column: ColumnDefinition): boolean {
   }
   return column.required === true
 }
+
+/** 送る値（NULL でない文字）1つの確かめ1段（当たらなければ undefined） */
+type ValueCheck = (column: ColumnDefinition, value: string) => FormErrorReason | undefined
+
+/** 空の文字・真偽値の部品の値が型に合うか */
+const checkShape: ValueCheck = (column, value) => {
+  if (value === '' && column.valueType !== 'STRING') {
+    return 'INVALID_VALUE'
+  }
+  if (isBooleanInput(column) && value !== 'true' && value !== 'false') {
+    return 'INVALID_VALUE'
+  }
+  return undefined
+}
+
+/** 文字の長さ（コードポイントで数える。空の文字は下限を当てない） */
+const checkLength: ValueCheck = (column, value) => {
+  if (column.valueType !== 'STRING') {
+    return undefined
+  }
+  const length = countCodePoints(value)
+  if (length > effectiveMaxLength(column)) {
+    return 'TOO_LONG'
+  }
+  const min = column.minLength ?? null
+  return min !== null && length > 0 && length < min ? 'TOO_SHORT' : undefined
+}
+
+const checkChoice: ValueCheck = (column, value) => {
+  const choices = column.choices ?? []
+  return choices.length > 0 && !choices.some((choice) => choice.value === value)
+    ? 'NOT_A_CHOICE'
+    : undefined
+}
+
+const checkReadable: ValueCheck = (column, value) => {
+  const pattern = traitsOf(column.valueType).formPattern
+  return pattern === null || pattern.test(value) ? undefined : 'INVALID_VALUE'
+}
+
+/** 数の桁と範囲（min・max の形が読めなければ範囲は当てない） */
+const checkNumber: ValueCheck = (column, value) => {
+  const numeric = traitsOf(column.valueType).numeric
+  if (numeric === null) {
+    return undefined
+  }
+  if (numeric === 'decimal' && tooManyDigits(column, value)) {
+    return 'TOO_MANY_DIGITS'
+  }
+  const min = column.min ?? null
+  const max = column.max ?? null
+  const belowMin = min === null ? undefined : compareDecimalText(value, min)
+  const aboveMax = max === null ? undefined : compareDecimalText(value, max)
+  return (belowMin !== undefined && belowMin < 0) || (aboveMax !== undefined && aboveMax > 0)
+    ? 'OUT_OF_RANGE'
+    : undefined
+}
+
+/** 確かめの順（U2 の WriteRequestValidator.check と同じ。最初に当たった誤りを返すため、順を変えない） */
+const VALUE_CHECKS: readonly ValueCheck[] = [
+  checkShape,
+  checkLength,
+  checkChoice,
+  checkReadable,
+  checkNumber,
+]
 
 /** 送る値1つを確かめる（U2 の WriteRequestValidator.check と同じ順。最初に当たった誤りだけ）。 */
 export function validateValue(
@@ -177,43 +218,10 @@ export function validateValue(
   if (value === null) {
     return column.nullable === false ? 'NOT_NULL' : undefined
   }
-  if (value === '' && column.valueType !== 'STRING') {
-    return 'INVALID_VALUE'
-  }
-  if (isBooleanInput(column) && value !== 'true' && value !== 'false') {
-    return 'INVALID_VALUE'
-  }
-  if (column.valueType === 'STRING') {
-    const length = countCodePoints(value)
-    if (length > effectiveMaxLength(column)) {
-      return 'TOO_LONG'
-    }
-    const min = column.minLength ?? null
-    if (min !== null && length > 0 && length < min) {
-      return 'TOO_SHORT'
-    }
-  }
-  const choices = column.choices ?? []
-  if (choices.length > 0 && !choices.some((choice) => choice.value === value)) {
-    return 'NOT_A_CHOICE'
-  }
-  if (!readable(column, value)) {
-    return 'INVALID_VALUE'
-  }
-  const numeric =
-    column.valueType === 'INTEGER' ||
-    column.valueType === 'BIG_INTEGER' ||
-    column.valueType === 'DECIMAL'
-  if (numeric) {
-    if (column.valueType === 'DECIMAL' && tooManyDigits(column, value)) {
-      return 'TOO_MANY_DIGITS'
-    }
-    const min = column.min ?? null
-    const max = column.max ?? null
-    const belowMin = min === null ? undefined : compareDecimalText(value, min)
-    const aboveMax = max === null ? undefined : compareDecimalText(value, max)
-    if ((belowMin !== undefined && belowMin < 0) || (aboveMax !== undefined && aboveMax > 0)) {
-      return 'OUT_OF_RANGE'
+  for (const check of VALUE_CHECKS) {
+    const reason = check(column, value)
+    if (reason !== undefined) {
+      return reason
     }
   }
   return undefined

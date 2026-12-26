@@ -70,6 +70,7 @@ import {
   searchFieldsNeedTimeZone,
   useTablesTimeZone,
 } from './useTablesTimeZone'
+import { isInstantType } from './valueTypeTraits'
 import './tablesCommon.css'
 import './BusinessDataListPage.css'
 
@@ -314,7 +315,7 @@ export function BusinessDataListPage({ now = systemNow }: BusinessDataListPagePr
           {createButton}
         </div>
         {time.state.status === 'ready' &&
-          definition.listColumns.some((column) => column.valueType === 'DATETIME_TZ') && (
+          definition.listColumns.some((column) => isInstantType(column.valueType)) && (
             <TimeZoneNotice timeZone={time.state.timeZone} source={time.state.source} />
           )}
         <RestrictionNotice

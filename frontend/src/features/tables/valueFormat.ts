@@ -24,8 +24,9 @@
 //   261102-timezone-ui-polish の U4、D1〜D7、計画 Step 7）。端数はサーバーが返した桁のまま（fractionDigits を渡さない）。
 //   読めない値は元の文字のまま、表示のタイムゾーンの読み込みの失敗（error）では短い文（種類 unavailable）を出し、整形を呼ばない。
 //   読み込み中（loading）では呼ばない（画面が待つ。D10）。ほかの日時の型（DATETIME・DATE・TIME・TIME_TZ）は今のまま変換しない。
-import type { CellValue, ColumnDefinition } from './businessDataTypes'
+import type { CellValue, ColumnDefinition, ListFormat } from './businessDataTypes'
 import { formatInstant } from '../../shared/format/timeZone'
+import { traitsOf, type CellFormat } from './valueTypeTraits'
 
 /** 伏せた値の表示（password。D15） */
 export const MASKED_TEXT = '••••••'
@@ -113,6 +114,42 @@ function formatInstantCell(
   }
 }
 
+/** 真偽値を画面の言語の文にする（true・false でない値は元の文字のまま） */
+function formatBoolean(value: string, format: ListFormat | null, texts: ValueTexts): string {
+  const onOff = format === 'BOOLEAN_ON_OFF'
+  if (value === 'true') {
+    return onOff ? texts.on : texts.yes
+  }
+  if (value === 'false') {
+    return onOff ? texts.off : texts.no
+  }
+  return value
+}
+
+/** 空でない値を文字の書式にする（一覧の書式の指定を型の既定より先に見る） */
+function formatText(
+  cell: CellFormat,
+  format: ListFormat | null,
+  value: string,
+  texts: ValueTexts,
+): string {
+  if (cell === 'boolean' || format === 'BOOLEAN_YES_NO' || format === 'BOOLEAN_ON_OFF') {
+    return formatBoolean(value, format, texts)
+  }
+  if (format === 'NUMBER_GROUPED') {
+    return groupDigits(value)
+  }
+  switch (cell) {
+    case 'temporal':
+      return formatTemporal(value, false)
+    case 'temporal-offset':
+      // timetz は変換せず、DB の値と時差のまま出す（末尾の Z だけ +00:00 に。D4）
+      return formatTemporal(value, true)
+    default:
+      return value
+  }
+}
+
 /** セルの値を書式にする。 */
 export function formatCell(
   column: FormatColumn,
@@ -123,7 +160,8 @@ export function formatCell(
   if (column.masked) {
     return { kind: 'masked', text: MASKED_TEXT }
   }
-  if (column.valueType === 'BINARY') {
+  const cell = traitsOf(column.valueType).cell
+  if (cell === 'binary') {
     return { kind: 'binary', text: texts.binary }
   }
   if (value === null || value === undefined) {
@@ -132,36 +170,8 @@ export function formatCell(
   if (value === '') {
     return { kind: 'text', text: '' }
   }
-  if (column.valueType === 'DATETIME_TZ') {
+  if (cell === 'instant') {
     return formatInstantCell(value, timeZone, texts)
   }
-  const format = column.listFormat
-  if (
-    column.valueType === 'BOOLEAN' ||
-    format === 'BOOLEAN_YES_NO' ||
-    format === 'BOOLEAN_ON_OFF'
-  ) {
-    const onOff = format === 'BOOLEAN_ON_OFF'
-    if (value === 'true') {
-      return { kind: 'text', text: onOff ? texts.on : texts.yes }
-    }
-    if (value === 'false') {
-      return { kind: 'text', text: onOff ? texts.off : texts.no }
-    }
-    return { kind: 'text', text: value }
-  }
-  if (format === 'NUMBER_GROUPED') {
-    return { kind: 'text', text: groupDigits(value) }
-  }
-  switch (column.valueType) {
-    case 'DATETIME':
-    case 'DATE':
-    case 'TIME':
-      return { kind: 'text', text: formatTemporal(value, false) }
-    case 'TIME_TZ':
-      // timetz は変換せず、DB の値と時差のまま出す（末尾の Z だけ +00:00 に。D4）
-      return { kind: 'text', text: formatTemporal(value, true) }
-    default:
-      return { kind: 'text', text: value }
-  }
+  return { kind: 'text', text: formatText(cell, column.listFormat, value, texts) }
 }

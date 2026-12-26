@@ -26,8 +26,9 @@ import {
   useDisplayTimeZone,
   type DisplayTimeZoneState,
 } from '../../app/display-settings/DisplayTimeZoneProvider'
-import type { ColumnDefinition, SearchField, ValueType } from './businessDataTypes'
+import type { ColumnDefinition, SearchField } from './businessDataTypes'
 import type { CellTimeZone } from './valueFormat'
+import { isInstantType } from './valueTypeTraits'
 
 /** 日時の欄に渡す表示のタイムゾーンの状態（loading・error では時点の欄を使えない。D11） */
 export type FieldTimeZone =
@@ -49,8 +50,6 @@ export interface TablesTimeZone {
   readonly timeZone: string | null
 }
 
-const INSTANT: ValueType = 'DATETIME_TZ'
-
 /**
  * 案内の1行のリンクの行き先（プリファレンスの画面。features/preferences の PREFERENCES_PATH と同じ値）。
  * 機能どうしは直接 import しない決まりのため、ここに同じ値を置き、テスト（useTablesTimeZone.test.ts）で一致を確かめる。
@@ -60,28 +59,28 @@ export const PREFERENCES_LINK_PATH = '/me/preferences'
 /** カラムの並びに、表示のタイムゾーンが要る値（時点を表す型の値・参照のラベル・ピッカーの列と条件）があるか。 */
 export function columnsNeedTimeZone(columns: readonly ColumnDefinition[]): boolean {
   return columns.some((column) => {
-    if (column.valueType === INSTANT) {
+    if (isInstantType(column.valueType)) {
       return true
     }
     const reference = column.reference ?? null
     if (reference === null) {
       return false
     }
-    if (reference.labelValueType === INSTANT) {
+    if (isInstantType(reference.labelValueType)) {
       return true
     }
     const picker = reference.picker
     return (
       picker !== null &&
-      (picker.listColumns.some((item) => item.valueType === INSTANT) ||
-        picker.searchFields.some((item) => item.valueType === INSTANT))
+      (picker.listColumns.some((item) => isInstantType(item.valueType)) ||
+        picker.searchFields.some((item) => isInstantType(item.valueType)))
     )
   })
 }
 
 /** 検索の項目に時点を表す型の条件があるか。 */
 export function searchFieldsNeedTimeZone(fields: readonly SearchField[]): boolean {
-  return fields.some((field) => field.valueType === INSTANT)
+  return fields.some((field) => isInstantType(field.valueType))
 }
 
 /** U2 の状態から、書式に渡す状態を作る（ready は名前、それ以外は error）。 */

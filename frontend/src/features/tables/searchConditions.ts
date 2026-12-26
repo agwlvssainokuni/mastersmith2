@@ -49,6 +49,7 @@ import {
   type DateTimeKind,
   type DateTimePurpose,
 } from './resolveDateTimeInput'
+import { traitsOf } from './valueTypeTraits'
 
 /** 画面で見つける検索の入力の誤り（サーバーの reason と同じ名前と、日時の条件の画面だけの理由） */
 export type SearchInputError = 'INVALID_VALUE' | 'RANGE_REVERSED' | 'TOO_LONG' | DateTimeErrorReason
@@ -113,43 +114,13 @@ export function inputOf(inputs: SearchInputs, column: string): SearchInput {
   return Object.hasOwn(inputs, column) ? inputs[column] : EMPTY_SEARCH_INPUT
 }
 
-const INTEGER_TEXT = /^[+-]?\d+$/
-const DECIMAL_TEXT = /^[+-]?\d+(\.\d+)?$/
-const DATE_TEXT = /^\d{4}-\d{2}-\d{2}$/
-const TIME_TEXT = /^\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/
-const OFFSET = '([Zz]|[+-]\\d{2}:\\d{2})?'
-const TIME_TZ_TEXT = new RegExp(`^\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?${OFFSET}$`)
-const DATETIME_TEXT = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/
-const DATETIME_TZ_TEXT = new RegExp(
-  `^\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?${OFFSET}$`,
-)
-
 /**
  * 値が型として読めるか（読めない値はサーバーも INVALID_VALUE にする）。送る形（受け渡しの文字）を確かめる。
  * 画面の日時の入力（表示のタイムゾーンの壁時計）は resolveDateTimeInput で確かめる。
  */
 export function isReadableAs(type: ValueType, value: string): boolean {
-  switch (type) {
-    case 'INTEGER':
-    case 'BIG_INTEGER':
-      return INTEGER_TEXT.test(value)
-    case 'DECIMAL':
-      return DECIMAL_TEXT.test(value)
-    case 'BOOLEAN':
-      return value === 'true' || value === 'false'
-    case 'DATE':
-      return DATE_TEXT.test(value)
-    case 'TIME':
-      return TIME_TEXT.test(value)
-    case 'TIME_TZ':
-      return TIME_TZ_TEXT.test(value)
-    case 'DATETIME':
-      return DATETIME_TEXT.test(value)
-    case 'DATETIME_TZ':
-      return DATETIME_TZ_TEXT.test(value)
-    default:
-      return true
-  }
+  const pattern = traitsOf(type).searchPattern
+  return pattern === null || pattern.test(value)
 }
 
 /** 小数の文字どうしを比べる（数に直さず桁を保つ）。負なら a < b */
@@ -193,23 +164,19 @@ function localDateTimeKey(wire: string): string {
 
 /** 範囲の向きが逆か（両方が送る形に直せたときだけ判定する。from・to は送る形） */
 function isReversed(type: ValueType, from: string, to: string): boolean {
-  switch (type) {
-    case 'INTEGER':
-    case 'BIG_INTEGER':
-    case 'DECIMAL':
+  switch (traitsOf(type).rangeOrder) {
+    case 'number':
       return compareDecimalText(from, to) > 0
-    case 'DATE':
-    case 'TIME':
+    case 'lexical':
       return from.replace(' ', 'T') > to.replace(' ', 'T')
-    case 'DATETIME':
+    case 'local-date-time':
       return localDateTimeKey(from) > localDateTimeKey(to)
-    case 'DATETIME_TZ': {
+    case 'instant': {
       // 時点として比べる。同じ時点は逆にしない（D25）
       const compared = compareInstants(from, to)
       return compared.kind === 'ok' && compared.order > 0
     }
     default:
-      // TIME_TZ は時差をそろえないと比べられないため、サーバーの判定に任せる。
       return false
   }
 }
@@ -240,94 +207,125 @@ function resolveDateTimeValue(
   return { wire: resolved.wire }
 }
 
-/**
- * 1つの項目の条件を作る（送らないときは null、誤りは error）。
- */
+/** 1つの項目の条件（送らないときは null、誤りは error） */
+type FieldResolution = { condition: SearchCondition | null } | { error: SearchInputError }
+
+/** 範囲の両端の送る形 */
+type RangeWire = { from: string; to: string } | { error: SearchInputError }
+
+function resolveChoice(field: SearchField, input: SearchInput): FieldResolution {
+  return {
+    condition: input.values.length > 0 ? { column: field.column, values: [...input.values] } : null,
+  }
+}
+
+/** CONTAINS は文字の型だけ。型の確かめも変換もしない */
+function resolveContains(field: SearchField, input: SearchInput): FieldResolution {
+  if (input.value === '') {
+    return { condition: null }
+  }
+  return tooLong(input.value)
+    ? { error: 'TOO_LONG' }
+    : { condition: { column: field.column, value: input.value } }
+}
+
+/** 範囲の端1つの日時を送る形に直す（空の端は空のまま） */
+function resolveRangeEnd(
+  kind: DateTimeKind,
+  text: string,
+  purpose: DateTimePurpose,
+  timeZone: string | null,
+): { wire: string } | { error: SearchInputError } {
+  return text === '' ? { wire: '' } : resolveDateTimeValue(kind, text, purpose, timeZone, null)
+}
+
+/** 範囲の両端を送る形に直す（日時は変換し、ほかは型として読めるかだけを確かめる。始まりの誤りを先に返す） */
+function toRangeWire(field: SearchField, input: SearchInput, timeZone: string | null): RangeWire {
+  const kind = dateTimeKindOf(field.valueType)
+  if (kind === null) {
+    const unreadable = [input.from, input.to].some(
+      (value) => value !== '' && !isReadableAs(field.valueType, value),
+    )
+    return unreadable ? { error: 'INVALID_VALUE' } : { from: input.from, to: input.to }
+  }
+  const from = resolveRangeEnd(kind, input.from, 'range-from', timeZone)
+  if ('error' in from) {
+    return from
+  }
+  const to = resolveRangeEnd(kind, input.to, 'range-to', timeZone)
+  if ('error' in to) {
+    return to
+  }
+  return { from: from.wire, to: to.wire }
+}
+
+function resolveRange(
+  field: SearchField,
+  input: SearchInput,
+  timeZone: string | null,
+): FieldResolution {
+  if (input.from === '' && input.to === '') {
+    return { condition: null }
+  }
+  if (tooLong(input.from) || tooLong(input.to)) {
+    return { error: 'TOO_LONG' }
+  }
+  const wire = toRangeWire(field, input, timeZone)
+  if ('error' in wire) {
+    return wire
+  }
+  const { from, to } = wire
+  if (from !== '' && to !== '' && isReversed(field.valueType, from, to)) {
+    return { error: 'RANGE_REVERSED' }
+  }
+  return {
+    condition: {
+      column: field.column,
+      ...(from === '' ? {} : { from }),
+      ...(to === '' ? {} : { to }),
+    },
+  }
+}
+
+/** EQUALS の条件（日時は表示のタイムゾーンの壁時計を送る形に直す） */
+function resolveEquals(
+  field: SearchField,
+  input: SearchInput,
+  timeZone: string | null,
+): FieldResolution {
+  if (input.value === '') {
+    return { condition: null }
+  }
+  if (tooLong(input.value)) {
+    return { error: 'TOO_LONG' }
+  }
+  const kind = dateTimeKindOf(field.valueType)
+  if (kind === null) {
+    return isReadableAs(field.valueType, input.value)
+      ? { condition: { column: field.column, value: input.value } }
+      : { error: 'INVALID_VALUE' }
+  }
+  const resolved = resolveDateTimeValue(kind, input.value, 'equals', timeZone, input.overlapChoice)
+  return 'error' in resolved
+    ? resolved
+    : { condition: { column: field.column, value: resolved.wire } }
+}
+
+/** 1つの項目の条件を作る（演算子ごと）。 */
 function resolveField(
   field: SearchField,
   input: SearchInput,
   timeZone: string | null,
-): { condition: SearchCondition | null } | { error: SearchInputError } {
+): FieldResolution {
   switch (field.operator) {
     case 'CHOICE':
-      return {
-        condition:
-          input.values.length > 0 ? { column: field.column, values: [...input.values] } : null,
-      }
+      return resolveChoice(field, input)
     case 'CONTAINS':
-      if (input.value === '') {
-        return { condition: null }
-      }
-      // CONTAINS は文字の型だけ。型の確かめも変換もしない
-      return tooLong(input.value)
-        ? { error: 'TOO_LONG' }
-        : { condition: { column: field.column, value: input.value } }
-    case 'RANGE': {
-      const filled = [input.from, input.to].filter((value) => value !== '')
-      if (filled.length === 0) {
-        return { condition: null }
-      }
-      if (filled.some(tooLong)) {
-        return { error: 'TOO_LONG' }
-      }
-      const kind = dateTimeKindOf(field.valueType)
-      let from = input.from
-      let to = input.to
-      if (kind !== null) {
-        for (const side of ['from', 'to'] as const) {
-          const text = side === 'from' ? input.from : input.to
-          if (text === '') {
-            continue
-          }
-          const purpose = side === 'from' ? 'range-from' : 'range-to'
-          const resolved = resolveDateTimeValue(kind, text, purpose, timeZone, null)
-          if ('error' in resolved) {
-            return resolved
-          }
-          if (side === 'from') {
-            from = resolved.wire
-          } else {
-            to = resolved.wire
-          }
-        }
-      } else if (filled.some((value) => !isReadableAs(field.valueType, value))) {
-        return { error: 'INVALID_VALUE' }
-      }
-      if (from !== '' && to !== '' && isReversed(field.valueType, from, to)) {
-        return { error: 'RANGE_REVERSED' }
-      }
-      return {
-        condition: {
-          column: field.column,
-          ...(from === '' ? {} : { from }),
-          ...(to === '' ? {} : { to }),
-        },
-      }
-    }
-    default: {
-      if (input.value === '') {
-        return { condition: null }
-      }
-      if (tooLong(input.value)) {
-        return { error: 'TOO_LONG' }
-      }
-      const kind = dateTimeKindOf(field.valueType)
-      if (kind === null) {
-        return isReadableAs(field.valueType, input.value)
-          ? { condition: { column: field.column, value: input.value } }
-          : { error: 'INVALID_VALUE' }
-      }
-      const resolved = resolveDateTimeValue(
-        kind,
-        input.value,
-        'equals',
-        timeZone,
-        input.overlapChoice,
-      )
-      return 'error' in resolved
-        ? resolved
-        : { condition: { column: field.column, value: resolved.wire } }
-    }
+      return resolveContains(field, input)
+    case 'RANGE':
+      return resolveRange(field, input, timeZone)
+    default:
+      return resolveEquals(field, input, timeZone)
   }
 }
 

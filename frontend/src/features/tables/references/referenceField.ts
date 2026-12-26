@@ -31,6 +31,7 @@ import type {
 } from '../businessDataTypes'
 import { isEditable, type FormMode } from '../formDiff'
 import { formatCell, type CellTimeZone, type ValueTexts } from '../valueFormat'
+import { traitsOf } from '../valueTypeTraits'
 
 /** 入力不可の参照の項目の理由 */
 export type ReadonlyReason = 'permission' | 'too-many'
@@ -112,15 +113,6 @@ export function lockedReferenceColumns(
   )
 }
 
-/** 日時の書式にする受け渡しの型（D32。ほかの型は文字のまま） */
-const TEMPORAL_TYPES: ReadonlySet<ValueType> = new Set<ValueType>([
-  'DATETIME_TZ',
-  'DATETIME',
-  'DATE',
-  'TIME',
-  'TIME_TZ',
-])
-
 /** 参照の表示の文字の書式に使うもの（画面の言語の決まった文と表示のタイムゾーンの状態） */
 export interface ReferenceTextFormat {
   readonly texts: ValueTexts
@@ -141,7 +133,7 @@ export function formatReferenceText(
   valueType: ValueType | null,
   format: ReferenceTextFormat,
 ): string {
-  if (valueType === null || !TEMPORAL_TYPES.has(valueType)) {
+  if (valueType === null || !traitsOf(valueType).temporal) {
     return text
   }
   return formatCell(

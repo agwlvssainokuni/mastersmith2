@@ -36,55 +36,22 @@ import {
   dateTimeKindOf,
   resolveDateTimeInput,
   type DateTimeErrorReason,
-  type DateTimeKind,
   type OverlapOffsets,
 } from '../resolveDateTimeInput'
 import { isReadableAs } from '../searchConditions'
+import { traitsOf, type PickerInputSpec } from '../valueTypeTraits'
 
 /** 条件の入力の部品（D22） */
-export type SearchInputSpec =
-  | { kind: 'boolean' }
-  | {
-      kind: 'text'
-      type: 'text' | 'number' | 'date'
-      inputMode?: 'decimal'
-      step?: number
-      /** 説明文の文言の鍵（既存の作成・更新の画面と同じ鍵） */
-      hintKeys: readonly string[]
-      /** 日時の条件の種類（時点を表す型・時差を持たない日時。日時でなければ項目なし） */
-      dateTime?: DateTimeKind
-    }
+export type SearchInputSpec = PickerInputSpec
 
 /** ピッカーの条件の日時の受け渡し（表示のタイムゾーンと、条件ごとの2択の選択。フォームと同じ形） */
 export type PickerTime = FormTime
 
+const CONTAINS_INPUT: SearchInputSpec = { kind: 'text', type: 'text', hintKeys: [] }
+
 /** 条件の入力の部品を選ぶ（D22）。 */
 export function searchInputFor(field: PickerSearchField): SearchInputSpec {
-  if (field.operator === 'CONTAINS') {
-    return { kind: 'text', type: 'text', hintKeys: [] }
-  }
-  switch (field.valueType) {
-    case 'INTEGER':
-      return { kind: 'text', type: 'number', hintKeys: [] }
-    case 'BIG_INTEGER':
-    case 'DECIMAL':
-      return {
-        kind: 'text',
-        type: 'text',
-        inputMode: 'decimal',
-        hintKeys: ['tables.form.numberHint'],
-      }
-    case 'DATE':
-      return { kind: 'text', type: 'date', hintKeys: ['tables.form.dateHint'] }
-    case 'DATETIME':
-      return { kind: 'text', type: 'text', hintKeys: [], dateTime: 'local' }
-    case 'DATETIME_TZ':
-      return { kind: 'text', type: 'text', hintKeys: [], dateTime: 'instant' }
-    case 'BOOLEAN':
-      return { kind: 'boolean' }
-    default:
-      return { kind: 'text', type: 'text', hintKeys: [] }
-  }
+  return field.operator === 'CONTAINS' ? CONTAINS_INPUT : traitsOf(field.valueType).pickerInput
 }
 
 /** 条件の入力（カラムの名前ごと） */
