@@ -190,6 +190,13 @@ test.describe('150 role permission flow (F)', () => {
     await test.step('3. create the role on S3', async () => {
       await loginAsAdmin(page)
       await openSidebarItem(page, 'ロール')
+      // 一覧の読み込みの最中の「ロールを作る」は押しても開かない（読み込みの間の操作を捨てる）ため、読み終わるのを待つ。
+      // 待たずに押すと、重い PC で一覧の答えが遅れたときに押下が捨てられ、名前の欄が出ないまま時間切れになる。
+      await expect(
+        page
+          .getByTestId('roleadmin-empty')
+          .or(page.locator('[data-testid="roleadmin-table"]:not([aria-busy])')),
+      ).toBeVisible()
       await page.getByTestId('roleadmin-create').click()
       await page.getByTestId('roleadmin-name-input').fill(roleName)
       await page.getByTestId('roleadmin-name-submit').click()
