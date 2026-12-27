@@ -19,7 +19,7 @@
 //
 // 流し方（リポジトリのルートで）:
 //   node scripts/ci-summary.mjs [--base <commit>] [--backend-reports <dir>] [--frontend-coverage <dir>]
-//   - --base: 規模の表の比べる元（CI は develop へのプッシュのときだけ github.event.before を渡す）。空なら差を「—」にする。
+//   - --base: 規模の表の比べる元（CI は main へのプッシュのときだけ github.event.before を渡す）。空なら差を「—」にする。
 //   - --backend-reports: バックエンドのビルドの置き場（既定 backend/build）。test-results/test・test-results/integrationTest
 //     の JUnit の XML と、reports/jacoco/test/jacocoTestReport.xml を読む。
 //   - --frontend-coverage: 画面のカバレッジの置き場（既定 frontend/coverage）。coverage-summary.json を読む。

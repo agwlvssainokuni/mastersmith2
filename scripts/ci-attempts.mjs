@@ -14,13 +14,13 @@
  * limitations under the License.
  */
 //
-// main への取り込みの前に、前の取り込みの後のすべてのコミットの CI（.github/workflows/ci.yml）を試行ごとに確かめる台本
+// リリースの前に、前のリリースの後のすべてのコミットの CI（.github/workflows/ci.yml）を試行ごとに確かめる台本
 // （Intent 261108-ci-checks-release の A2、FR5.2）。git と gh を読むだけで、CI を動かしたり再実行したりしない。
 //
 // 流し方（リポジトリのルートで。gh にログインしておく）:
-//   node scripts/ci-attempts.mjs [--from <commit>] [--to <commit>] [--workflow <ファイル名>] [--no-logs]
-//   - --from: 範囲の元（このコミットは含まない）。既定は origin/main（前の取り込み）。
-//   - --to: 範囲の先頭（このコミットまで含む）。既定は origin/develop。
+//   node scripts/ci-attempts.mjs --from <commit> [--to <commit>] [--workflow <ファイル名>] [--no-logs]
+//   - --from: 範囲の元（このコミットは含まない）。前のリリースのコミット（記録に書いたもの）。必須。
+//   - --to: 範囲の先頭（このコミットまで含む）。既定は origin/main。
 //   - --workflow: 既定は ci.yml。
 //   - --no-logs: 失敗した試行のログ（落ちたテストの名前を拾うため）を読まない。
 //
@@ -57,7 +57,7 @@ class ToolError extends Error {}
 
 /** 引数を読む。分からない引数は道具の誤りにする。 */
 function parseArgs(argv) {
-  const options = { from: 'origin/main', to: 'origin/develop', workflow: 'ci.yml', logs: true }
+  const options = { from: null, to: 'origin/main', workflow: 'ci.yml', logs: true }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     const value = () => {
@@ -73,6 +73,9 @@ function parseArgs(argv) {
     else if (arg === '--workflow') options.workflow = value()
     else if (arg === '--no-logs') options.logs = false
     else throw new ToolError(`分からない引数です: ${arg}`)
+  }
+  if (options.from === null) {
+    throw new ToolError('--from（前のリリースのコミット）を指定してください')
   }
   return options
 }

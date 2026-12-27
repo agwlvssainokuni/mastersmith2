@@ -691,7 +691,7 @@ AC:
 - `verify` と同じ段と順から、結合テスト・バックエンドのカバレッジの下限の判定を外したものです。バックエンドのカバレッジは、単体テストの記録だけの参考値を `backend/build/reports/jacoco/quick/` に出して表示し、判定しません。画面のカバレッジの下限は判定します。
 - `-PitTests=<クラス名の形>`（カンマ区切り）を付けたときだけ、当たる結合テストを 6 の段の位置で流します。当たるものが無い・空の値は失敗にします。付けたときは、コンテナの実行環境が無いと対象DB のテストを飛ばさずに失敗にします。
 - `verify` に `-PitTests` を付けると失敗にします（`verify` は全件を流す入口のため）。
-- 全件の `verify` を流す場面: Intent の最後の Build and Test、リリースの前（`develop` から `main` への取り込みの前）、依存の更新の取り込みの前。それ以外の統合の前は `verifyQuick` を流します。
+- 全件の `verify` を流す場面: Intent の最後の Build and Test、リリースの前（リリースする `main` のコミットを記録する前）、依存の更新の取り込みの前。それ以外の統合の前は `verifyQuick` を流します。
 
 ### PLT-092 カバレッジの下限
 
@@ -723,7 +723,7 @@ AC:
 
 ### PLT-094 CI
 
-- GitHub Actions（`.github/workflows/ci.yml`）で、`develop` へのプッシュと `v*` のタグのプッシュと手動の実行のときに、`./gradlew verify -PitForks=<N>` を流します（N は手動の入力 `it_forks`、無ければ既定 3。1〜8 の整数に限る）。上限の時間は 60 分です。
+- GitHub Actions（`.github/workflows/ci.yml`）で、`main` へのプッシュと `v*` のタグのプッシュと手動の実行のときに、`./gradlew verify -PitForks=<N>` を流します（N は手動の入力 `it_forks`、無ければ既定 3。1〜8 の整数に限る）。上限の時間は 60 分です。
 - CI はサブモジュールを固定先のコミットで取り、履歴を全部取得し（Gitleaks のため）、JDK 25（Temurin）・Node 26 を入れ、Gitleaks と OSV-Scanner を版と SHA-256 を固定して入れます。使う Actions はコミットのハッシュで固定します。CI は秘密情報を使いません（権限は `contents: read`）。
 - 検査を通った WAR を成果物として保存します（PLT-080）。
 - 手動の実行の入力 `internal_db_postgres` が true のときだけ、内部DB の PostgreSQL の結合テスト（PLT-096）も流します。

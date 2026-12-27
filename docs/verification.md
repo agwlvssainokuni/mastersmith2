@@ -38,7 +38,7 @@
 
 - **全件の `./gradlew verify`**: 上の表のすべて。CI は引数なしのこれを流します。手元では次の場面で必ず流します。
   - Intent の最後の Build and Test（`:backend:cleanTest :backend:cleanIntegrationTest` を付けて流し、テストの件数とカバレッジの実測を記録する）
-  - リリースの前（`develop` から `main` への取り込みの前）
+  - リリースの前（リリースする `main` のコミットを記録する前）
   - Dependabot の知らせ（依存の版と lockfile の更新）の取り込みの前
 - **`./gradlew verifyQuick`**: 上の場面以外の Bolt の統合の前に流します。`verify` と同じ段の表と順から、2つのタスク（結合テストとバックエンドのカバレッジの下限の判定）を外し、JaCoCo の報告を単体テストだけの参考値に置き換えたものです。外した結合テストとバックエンドのカバレッジの下限は、次の全件の `verify` と CI（統合の後の再確認）で確かめます。
 
@@ -115,7 +115,7 @@ export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 ./gradlew :backend:internalDbPostgresTest
 ```
 
-- **普段は流れません**: `./gradlew verify`・`./gradlew verifyQuick`（`-PitTests` を付けたときも）・CI の通常の実行（`develop` へのプッシュ）には入りません。必要と判断したときに、上のコマンドで明示して流します。
+- **普段は流れません**: `./gradlew verify`・`./gradlew verifyQuick`（`-PitTests` を付けたときも）・CI の通常の実行（`main` へのプッシュ）には入りません。必要と判断したときに、上のコマンドで明示して流します。
 - **CI で流すとき**: 手動の実行（`workflow_dispatch`）の入力 **`internal_db_postgres`** を true にします（例: `gh workflow run ci.yml --ref <ブランチ> -f internal_db_postgres=true`。入力名は `internal_db_postgres` で、`internal_db_postgresql` ではありません）。CI では、コンテナの実行環境が無いときに飛ばさず失敗にします。
 - **コンテナの実行環境**: 手元は colima などが動いていることが前提です。無いときは、警告を出してこのテストを飛ばします（黙って飛ばしません）。飛ばした状態を「通った」とは扱いません。
 - **時間の目安**: 全件で約 1 分半です（排他の待ちの確かめを含む）。件数は実行の結果の記録（`backend/build/test-results/internalDbPostgresTest/`）で確かめます。
@@ -183,7 +183,7 @@ node scripts/program-size.mjs --base <commit> > build/program-size.md   # 大分
 | カバレッジ（画面） | `frontend/coverage/coverage-summary.json`（全体と、畳んだ領域ごとの表。領域はファイルごとの値の和） |
 
 - 割合は小数 2 桁で切り捨てます（`coverage-summary.json` と同じ）。パッケージごとの表は、全体の下限を目安として比べた「目安との差」（ポイント）で、印は「目安を満たす」「目安まで 5 ポイント未満」「目安を下回る」のどれかです。下限は全体の合計にだけ当たるため、「目安を下回る」のパッケージがあっても `verify` は失敗しません。
-- **「—」**: 値が出せないことを表します。規模の差の列では、比べる元が無いとき（手動の実行・タグのプッシュ・ブランチの最初のプッシュ（0 が並ぶ値）・履歴に無いコミット）で、理由が「前の回との差は出せない: …」の1行に出ます。比べる元は、`develop` へのプッシュのときだけ、プッシュの前の先頭（`github.event.before`）です。分岐の無いパッケージの分岐も「—」です。
+- **「—」**: 値が出せないことを表します。規模の差の列では、比べる元が無いとき（手動の実行・タグのプッシュ・ブランチの最初のプッシュ（0 が並ぶ値）・履歴に無いコミット）で、理由が「前の回との差は出せない: …」の1行に出ます。比べる元は、`main` へのプッシュのときだけ、プッシュの前の先頭（`github.event.before`）です。分岐の無いパッケージの分岐も「—」です。
 - **「報告なし（./gradlew verify が途中で落ちた見込み）」**: その欄の報告のファイルが無いことを表します。`./gradlew verify` がテストやカバレッジの報告を作る前に落ちた回に出ます。あわせて、その手順に警告（`::warning::`）が出ます。cloc が入らなかったときは、規模の欄に「作れなかった（cloc が見つからない…）」と出ます。
 - 要約を書く手順は `./gradlew verify` が落ちた回にも流し（`if: always()`）、どの欄が作れなくても CI を失敗にしません（`continue-on-error: true`、台本の終了コードも 0）。CI の合否は今までどおり `./gradlew verify` で決まります。
 - 要約と成果物に載せるのは、分類・パッケージ・領域の名前と、行数・件数・割合だけです（リポジトリは公開のため）。
@@ -223,15 +223,15 @@ LIZARD=build/metrics-venv/bin/lizard node scripts/code-metrics.mjs
 
 ## リリースの前の確かめ
 
-`develop` から `main` へ取り込む前（リリースの前）に、`./gradlew verify` と E2E のほかに、次の3つを確かめます。結果は、その回の Deployment Execution の記録に書きます。
+リリースの前（リリースする `main` のコミットを選んで記録する前）に、`./gradlew verify` と E2E のほかに、次の3つを確かめます。結果は、その回の Deployment Execution の記録に書きます。
 
-**1. 新しく公表された脆弱性（`osvScan --rerun`）**: ソースを変えなくても、取り込みの前に新しい公表で失敗することがあります。`verify` の中の `osvScan` は lockfile が変わらないと飛ばされる（UP-TO-DATE）ため、流し直します。
+**1. 新しく公表された脆弱性（`osvScan --rerun`）**: ソースを変えなくても、リリースの前に新しい公表で失敗することがあります。`verify` の中の `osvScan` は lockfile が変わらないと飛ばされる（UP-TO-DATE）ため、流し直します。
 
 ```bash
 ./gradlew osvScan --rerun
 ```
 
-期待の出力: 最後の行が `OSV-Scanner: 失敗の条件に当たるもの 0 件、警告 N 件`（N は開発用の依存関係の警告の件数。数は公表によって変わる）で、`BUILD SUCCESSFUL`。「失敗の条件に当たるもの」が 1 件以上なら取り込まない（原因の依存と版を記録し、依頼者に諮る）。
+期待の出力: 最後の行が `OSV-Scanner: 失敗の条件に当たるもの 0 件、警告 N 件`（N は開発用の依存関係の警告の件数。数は公表によって変わる）で、`BUILD SUCCESSFUL`。「失敗の条件に当たるもの」が 1 件以上ならリリースしない（原因の依存と版を記録し、依頼者に諮る）。
 
 **2. 画面の成果物に axe-core が入っていないこと**: axe-core（アクセシビリティの検査の道具）は開発用の依存関係で、画面のビルド結果（`frontend/dist`）と WAR に入れません。画面を作り直した後（`./gradlew verify` の後）に、次のコマンドが **何も出さない**（終わりの値が 1）ことを確かめます。
 
@@ -243,20 +243,20 @@ unzip -l backend/build/libs/mastersmith.war | grep -i axe   # 期待の出力: �
 - 1行目が何かのファイル名を出したら、axe-core が画面の成果物に入っている。入れた依存（`dependencies` に axe-core や vitest-axe を足していないか）と、本体のソースが axe-core を読み込んでいないか（`frontend/src` のテストのファイル以外）を調べる。
 - 画面を作り直していない（`frontend/dist` が古い）ときは、`./gradlew verify`（または `:frontend:` の画面のビルド）の後に流す。
 
-**3. 前の取り込みの後のすべてのコミットの CI（試行ごと）**: 最後の結論だけでなく試行ごとの結果を確かめ、再実行で通ったものは1回目の失敗も記録します（`project.md` の Deployment の決まり）。台本 `scripts/ci-attempts.mjs` が、git と gh を読むだけで（CI を動かさず）表にします。前提は `gh` にログインしていることと、`git fetch` で `origin/main`・`origin/develop` が新しいことです。
+**3. 前のリリースの後のすべてのコミットの CI（試行ごと）**: 最後の結論だけでなく試行ごとの結果を確かめ、再実行で通ったものは1回目の失敗も記録します（`project.md` の Deployment の決まり）。台本 `scripts/ci-attempts.mjs` が、git と gh を読むだけで（CI を動かさず）表にします。前提は `gh` にログインしていることと、`git fetch` で `origin/main` が新しいことです。`--from` には、前のリリースの記録に書いた `main` のコミットを渡します（必須）。
 
 ```bash
 git fetch origin
-node scripts/ci-attempts.mjs                          # 既定の範囲 origin/main..origin/develop
-node scripts/ci-attempts.mjs --from <commit> --to <commit>   # 範囲を変える（--from は含まない）
-node scripts/ci-attempts.mjs --no-logs                # 失敗した試行のログを読まない（落ちたテストの名前は出ない）
+node scripts/ci-attempts.mjs --from <前のリリース>              # 範囲 <前のリリース>..origin/main（--from は含まない）
+node scripts/ci-attempts.mjs --from <commit> --to <commit>   # 範囲の先頭も変える
+node scripts/ci-attempts.mjs --from <前のリリース> --no-logs    # 失敗した試行のログを読まない（落ちたテストの名前は出ない）
 ```
 
 - 出すもの: コミットごとの CI の実行の有無と、実行ごとの試行の結論（例「1: failure → 2: success」）。失敗した試行ごとに、落ちた job と手順の名前と、ログから拾った落ちたタスク・テストの名前（`> Task … FAILED`、JUnit の `… > … FAILED`、Vitest の ` FAIL ` の行。1 試行 20 行まで）。最後にまとめ（実行の無いコミット・再実行で通った実行・通っていない実行のあるコミットの数、先頭のコミットの結論）。
 - まとめてプッシュした途中のコミットには CI の実行がありません（「実行なし」と出る）。CI は先頭のコミットで走るため、途中のコミットは先頭の実行で確かめたことになります。
 - 出力の最初に範囲の両端の SHA を出します。手元の `origin/*` が古いと範囲がずれるため、流す前に `git fetch origin` します。
 - 終了コード: 0 は先頭のコミットの CI が通っている（push の実行のうち最も新しいものの最後の試行が success。手動の実行（`it_forks` の比べなど）は表に出すだけで判定に使わない）、1 は通っていない（push の実行が無いを含む）、2 は走っている最中（終わるのを待って流し直す）、3 は道具の誤り（gh が無い・範囲のコミットが見つからないなど）。前のコミットの失敗は、先頭が通っていれば終了コードを変えず、表とまとめに出します。
-- 取り込みの直前（Build and Test の後に記録のコミットを積んだ後も）に流し直し、取り込む `develop` の先頭までが通っていることを確かめます。
+- リリースの直前（Build and Test の後に記録のコミットを積んだ後も）に流し直し、リリースする `main` のコミットまでが通っていることを確かめます。
 - 失敗した試行のログは、GitHub の保存の期限（既定 90 日）を過ぎると読めません（「ログ: 読めない」と出る）。
 
 ## ビルドした WAR での画面の確認（E2E）

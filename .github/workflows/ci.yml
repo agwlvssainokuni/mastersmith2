@@ -21,7 +21,7 @@ name: CI
 
 on:
   push:
-    branches: [develop]
+    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
     inputs:
@@ -133,7 +133,7 @@ jobs:
         if: always()
         continue-on-error: true
         env:
-          # develop へのプッシュのときだけ、プッシュの前の先頭と比べる。手動の実行とタグのプッシュは空を渡す
+          # main へのプッシュのときだけ、プッシュの前の先頭と比べる。手動の実行とタグのプッシュは空を渡す
           # （要約の規模の差の列が「—」になり、理由が1行出る）。
           SIZE_BASE: ${{ github.event_name == 'push' && github.ref_type == 'branch' && github.event.before || '' }}
         run: node scripts/ci-summary.mjs --base "$SIZE_BASE"
