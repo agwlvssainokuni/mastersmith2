@@ -19,6 +19,8 @@
 // ここに1つにまとめた。機能ごとの違い（文言の鍵・data-testid・class の名前の接頭辞、行の ID と詳細の道、数の列）は
 // NamedAdminListPageConfig で受け取る。状態と操作（API・失敗の code・使用中の知らせのリンク）は、機能のフックが
 // useNamedAdminList で作って渡す（src/shared/ は src/app/ と機能を読まない）。
+// 一覧の読み込み・送信の間は「〜を作る」を押しても開かないため、aria-disabled を付けて押せないことを伝える（disabled にはせず
+// フォーカスを保つ。利用者の管理の［検索］と同じ形）。
 // 見出し（h1）と「〜を作る」、画面の上の知らせ（Alert。成功は role="status"、拒否は role="alert" で読み上げる。1つだけ）、
 // 読み込みの失敗（「もう一度」）、一覧の見出し（h2、tabIndex=-1、フォーカスの行き先）、読み込みの状態（role="status"）、
 // 表を並べる。状態と操作は useNamedAdminList が持ち、この部品は値と操作を渡すだけ。403 は骨組みが受け持つため forbidden の
@@ -183,6 +185,7 @@ export function NamedAdminListPage<R extends NamedAdminRow, P extends NamedAdmin
             dialogReturnRef.current = createRef.current
             state.openCreate()
           }}
+          aria-disabled={busy || undefined}
           data-testid={`${prefix}-create`}
         >
           {t(`${prefix}.action.create`)}
@@ -253,6 +256,7 @@ export function NamedAdminListPage<R extends NamedAdminRow, P extends NamedAdmin
                   dialogReturnRef.current = event.currentTarget
                   state.openCreate()
                 }}
+                aria-disabled={busy || undefined}
                 data-testid={`${prefix}-empty-create`}
               >
                 {t(`${prefix}.action.create`)}

@@ -116,6 +116,23 @@ export function describeNamedAdminListPage<
       expect(await screen.findByRole('dialog', { name: `${p.noun}を作る` })).toBeInTheDocument()
     })
 
+    it('marks "create" unavailable while the list loads and opens nothing on a click there', async () => {
+      const user = userEvent.setup()
+      const api = p.fakeApi()
+      const first = deferred<P>()
+      p.mocks(api).list.mockReturnValueOnce(first.promise)
+      await renderPage(api)
+      const create = screen.getByTestId(testId('create'))
+      expect(create).toHaveAttribute('aria-disabled', 'true')
+      await user.click(create)
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      await act(async () => first.resolve(p.pageOf([])))
+      await waitFor(() => expect(create).not.toHaveAttribute('aria-disabled'))
+      expect(screen.getByTestId(testId('empty-create'))).not.toHaveAttribute('aria-disabled')
+      await user.click(create)
+      expect(await screen.findByRole('dialog', { name: `${p.noun}を作る` })).toBeInTheDocument()
+    })
+
     it('shows the load failure and reloads with "retry", moving focus to the heading', async () => {
       const user = userEvent.setup()
       const api = p.fakeApi()
