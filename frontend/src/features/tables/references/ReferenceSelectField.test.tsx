@@ -130,7 +130,7 @@ describe('ReferenceSelectField', () => {
     }
   })
 
-  it('renders 200 radio options in one group reachable by the arrow keys and binds the error to the group', async () => {
+  it('renders 200 radio options and the unselected one in one group reachable by the arrow keys and binds the error to the group', async () => {
     const options = manyOptions(200)
     const { props } = renderField({
       column: column(options, { formPart: 'radio' }),
@@ -138,7 +138,7 @@ describe('ReferenceSelectField', () => {
       error: '必須です',
     })
     const radios = await screen.findAllByRole('radio')
-    expect(radios).toHaveLength(200)
+    expect(radios).toHaveLength(201)
     expect(new Set(radios.map((radio) => radio.getAttribute('name')))).toEqual(
       new Set(['tables-form-r3']),
     )
@@ -149,9 +149,12 @@ describe('ReferenceSelectField', () => {
     expect(group).toHaveAccessibleDescription('必須です')
     const user = userEvent.setup()
     await user.tab()
-    expect(radios[0]).toHaveFocus()
+    expect(radios[1]).toHaveFocus()
     await user.keyboard('{ArrowDown}')
     expect(props.onChange).toHaveBeenLastCalledWith('V002')
+    // 任意の項目は、選んだ後も先頭の「選ばない」で空に戻せる
+    await user.click(screen.getByRole('radio', { name: '（選ばない）' }))
+    expect(props.onChange).toHaveBeenLastCalledWith('')
   })
 
   // 選択・200 のラジオ・NULL を許さない項目の必須の形（直しの Bolt B7）を、部品ごとに1か所で検査する。
@@ -189,6 +192,7 @@ describe('ReferenceSelectField for a NOT NULL column without the REQUIRED rule',
     renderField({ column: { ...notNull(), formPart: 'radio' }, value: 'C001' })
     const group = await screen.findByRole('radiogroup', { name: '顧客 *必須' })
     expect(group).toHaveAttribute('aria-required', 'true')
+    expect(within(group).queryByRole('radio', { name: '（選ばない）' })).toBeNull()
   })
 
   it('keeps the unselected option while the value is empty', async () => {

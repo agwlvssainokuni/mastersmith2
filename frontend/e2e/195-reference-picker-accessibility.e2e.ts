@@ -377,7 +377,8 @@ test.describe('195 reference picker accessibility on the built WAR', () => {
       await test.step('12. 200 radio options', async () => {
         overrides.variant = 'radio-200'
         await openOrderNew(page, current)
-        await expect(page.getByRole('radio')).toHaveCount(200)
+        // 200 の候補と、任意の項目の先頭の「（選ばない）」
+        await expect(page.getByRole('radio')).toHaveCount(201)
         await inspect(page, combo, 'radio200')
       })
 

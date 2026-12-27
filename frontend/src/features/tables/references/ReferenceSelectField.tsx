@@ -101,12 +101,13 @@ export function ReferenceSelectField({
   }
   const helperText = hints.length === 0 ? undefined : hints.join(' ')
   const radio = column.formPart === 'radio' && options.length > 0
+  const unselected = { value: '', label: t('tables.form.unselected') }
   return (
     <FormField label={label} error={error} helperText={helperText}>
       {radio ? (
         <RadioGroup
           name={`tables-form-r${index}`}
-          options={choices}
+          options={required ? choices : [unselected, ...choices]}
           value={value}
           onChange={onChange}
           disabled={disabled}
@@ -114,11 +115,7 @@ export function ReferenceSelectField({
         />
       ) : (
         <Select
-          options={
-            required && value !== ''
-              ? choices
-              : [{ value: '', label: t('tables.form.unselected') }, ...choices]
-          }
+          options={required && value !== '' ? choices : [unselected, ...choices]}
           value={value}
           onChange={onChange}
           onBlur={onBlur}
