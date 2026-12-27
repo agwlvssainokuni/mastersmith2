@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 行の「操作」（Intent 261016-business-data-views の U3 の L7、D9、AC4.1.1、U3-NFR4.21・5.7・5.8）。
+// 行の「操作」（2026-10-16 の U3 の L7、D9、AC4.1.1、U3-NFR4.21・5.7・5.8）。
 // - make-you-chic-ui の Dropdown を placement="bottom-end" で置く（表の右端の列で画面の右へはみ出さない）。
 // - トリガーの読み上げの名前は U4 の rowActionsName で「操作: <行のラベル>」にする（見える文字で始める。WCAG 2.5.3）。
 //   busy のときは末尾に「（処理中）」を足し、Button を loading にする（メニューは開かない。フォーカスは残る）。

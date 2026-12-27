@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務データの API の型を付けた1つの見本（Intent 261016-business-data-views の U3 の L10、NFR 要件 Q2: A、計画 4.8 の P-3、
+// 業務データの API の型を付けた1つの見本（2026-10-16 の U3 の L10、NFR 要件 Q2: A、計画 4.8 の P-3、
 // unit-test-instructions.md 6節）。
 // - 型は画面の側の型（src/features/tables/businessDataTypes.ts）を import type で読み、見本はその型で縛る。項目の名前と型が
 //   本物の応答と合うことは、180（B6）の中で shapeCompare で毎回確かめる（project.md の学び）。
@@ -190,9 +190,9 @@ export function wideDefinition(columns: number, workRoleId: number | null): Tabl
 }
 
 /**
- * 書き込みのできる定義にする（Intent 261016-business-data-views の U3 の B6。185 の作成・更新・削除の状態と formShown100）。
+ * 書き込みのできる定義にする（2026-10-16 の U3 の B6。185 の作成・更新・削除の状態と formShown100）。
  * 許す操作をすべてにし、書き込みの設定ありにする。主キー（code）は作成だけで入力し必須、ほかのカラムは作成と更新で入力する。
- * 部品はカラムの formPart を保ち、無ければ text にする（時刻の表の datetime を保つ。Intent 261102-timezone-ui-polish の U4）。
+ * 部品はカラムの formPart を保ち、無ければ text にする（時刻の表の datetime を保つ。2026-11-02 の U4）。
  */
 export function writableDefinition(definition: TableDefinition): TableDefinition {
   const editable = (column: ColumnDefinition): ColumnDefinition =>
@@ -308,7 +308,7 @@ export function wideNavigation(): NavigationResponse {
   return singleTableNavigation(WIDE_LABEL, WIDE_TABLE)
 }
 
-// --- 時刻の表（Intent 261102-timezone-ui-polish の U4、計画 Step 14、security-design.md 2.6 の 185 の時刻の状態） ---
+// --- 時刻の表（2026-11-02 の U4、計画 Step 14、security-design.md 2.6 の 185 の時刻の状態） ---
 // - 本物の応答と同じ形にする: 時点を表す型（DATETIME_TZ）は UTC の時差 +00:00 つきの ISO 8601 で、秒の端数は列の桁のまま
 //   （0・3・6 桁）。時差を持たない日時（DATETIME）は区切りの T のまま。読めない値は元の文字のまま届く（K-99）。
 // - 時刻の値は架空の固定の値で、行を見分ける値ではないため目印を含めない（目印を入れると時刻として読めなくなる）。主キーと

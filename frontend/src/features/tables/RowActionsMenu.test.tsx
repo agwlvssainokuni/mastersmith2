@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 行の「操作」のテスト（Intent 261016-business-data-views の U3 の L7、D9、AC4.1.1、U3-NFR4.21・5.7）。
+// 行の「操作」のテスト（2026-10-16 の U3 の L7、D9、AC4.1.1、U3-NFR4.21・5.7）。
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'

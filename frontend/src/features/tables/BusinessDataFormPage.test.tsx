@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S3 行の作成・S4 行の更新のテスト（Intent 261016-business-data-views の U3 の L7、計画 Step 33、D19〜D25a・D2〜D4・F4・F6・F7、
+// S3 行の作成・S4 行の更新のテスト（2026-10-16 の U3 の L7、計画 Step 33、D19〜D25a・D2〜D4・F4・F6・F7、
 // U3-NFR4.21・7.9・7.11）。data router で描き、API は fetch を差し替えて ApiClient を通す。
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -551,7 +551,7 @@ describe('BusinessDataFormPage leaving while saving (R-01)', () => {
   })
 })
 
-// ---- 他テーブル参照（Intent 261029-reference-lookup-cleanup の U3、frontend-components.md 7節、D1・D4・D5・D13〜D15・D18・
+// ---- 他テーブル参照（2026-10-29 の U3、frontend-components.md 7節、D1・D4・D5・D13〜D15・D18・
 // D19・D31〜D35、AC2.5.4、R-05、security-design.md 2.4）----
 
 const REF_COLUMNS = [
@@ -939,7 +939,7 @@ describe('BusinessDataFormPage NOT NULL references without the REQUIRED rule', (
   })
 })
 
-// Intent 261102-timezone-ui-polish の U4（計画 Step 13、D12〜D22・D35、NFR 設計の Q1: A、W2）: 日時の欄
+// 2026-11-02 の U4（計画 Step 13、D12〜D22・D35、NFR 設計の Q1: A、W2）: 日時の欄
 describe('BusinessDataFormPage date and time fields', () => {
   const TIME_COLUMNS = [
     wireColumn('code', {

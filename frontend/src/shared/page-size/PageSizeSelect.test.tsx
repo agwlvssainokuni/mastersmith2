@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 1ページの件数の選択のテスト（Intent 261016-business-data-views の U3 の L8、D11、AC1.3.2）。
+// 1ページの件数の選択のテスト（2026-10-16 の U3 の L8、D11、AC1.3.2）。
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ThemeProvider } from 'make-you-chic-ui'

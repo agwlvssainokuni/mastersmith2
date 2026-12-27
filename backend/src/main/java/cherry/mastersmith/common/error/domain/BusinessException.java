@@ -27,7 +27,7 @@ import java.util.Objects;
  * <p>{@code detail} には利用者に見せてよい説明だけを入れる。内部の情報・秘密情報を入れない。例外のメッセージには
  * code だけを入れる。
  *
- * <p>応答の追加の項目（例: DSL の誤りの一覧 {@code errors}・{@code total}）を持てる（Intent 260923-dsl-schema-loader の U4、
+ * <p>応答の追加の項目（例: DSL の誤りの一覧 {@code errors}・{@code total}）を持てる（2026-09-23 の U4、
  * BR8.1）。共通の変換がそれを応答に載せる。既存の項目名（{@code type}・{@code title}・{@code status}・{@code detail}・
  * {@code instance}・{@code code}・{@code traceId}）は追加の項目で上書きされない。既定は追加の項目なし。
  */

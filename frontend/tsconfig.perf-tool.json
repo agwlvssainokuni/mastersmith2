@@ -1,5 +1,5 @@
 {
-  "//": "perf の伏せ字の道具（perf/redact-k6-evidence.mjs。JSDoc の型を持つ JavaScript）の型の検査だけの設定（Intent 261101-maintenance-update の T2、承認の場の Q-B の案 A）。Gradle の perfToolTypecheck が tsc --noEmit -p で呼ぶ。道具の呼び出し方は変えない。",
+  "//": "perf の伏せ字の道具（perf/redact-k6-evidence.mjs。JSDoc の型を持つ JavaScript）の型の検査だけの設定（2026-11-01 の T2、承認の場の Q-B の案 A）。Gradle の perfToolTypecheck が tsc --noEmit -p で呼ぶ。道具の呼び出し方は変えない。",
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022"],

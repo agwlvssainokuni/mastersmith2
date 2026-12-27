@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S4 権限の設定（Intent 261004-role-menu の U6、functional-spec.md の 3.2・4.3・7節、D10〜D15・D29〜D31、
+// S4 権限の設定（2026-10-04 の U6、functional-spec.md の 3.2・4.3・7節、D10〜D15・D29〜D31、
 // frontend-components.md の 2.2・8節、AC1.2.1〜AC1.2.17）。左に共有の木（スキーマ → テーブル）、右に選んだ節の表と
 // 保存の操作を置く。状態と操作は useRolePermissions が持つ。未保存の確かめは、道の移動を useUnsavedGuard（useBlocker と
 // beforeunload）で、木の節の選び（道は変わらない）を画面の中で、同じ LeaveConfirmDialog で出す。

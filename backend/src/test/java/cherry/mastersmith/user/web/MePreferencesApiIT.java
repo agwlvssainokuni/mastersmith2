@@ -418,7 +418,7 @@ class MePreferencesApiIT {
     }
 
     /**
-     * プリファレンスの API の 5 つ目の項目（表示のタイムゾーン。Intent 261102-timezone-ui-polish の U2 の BR2.2〜BR2.9、NFR1.2.x・
+     * プリファレンスの API の 5 つ目の項目（表示のタイムゾーン。2026-11-02 の U2 の BR2.2〜BR2.9、NFR1.2.x・
      * NFR1.4.x・NFR4.1.5）。もとの {@code MePreferencesDisplayTimeZoneApiIT}。
      */
     @Nested

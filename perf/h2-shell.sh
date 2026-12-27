@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# 使い捨ての環境（または内部DB の複写）の内部DB（組み込みの H2）に、H2 の Shell で SQL を流す（Intent 261025-deps-perf-carryover の FR3.6）。
+# 使い捨ての環境（または内部DB の複写）の内部DB（組み込みの H2）に、H2 の Shell で SQL を流す（2026-10-25 の FR3.6）。
 # H2 の jar の探し方と Shell の起動をここだけに置く（perf/README.md の手順は、これを呼ぶ）。
 #
 # 使い方（プロジェクトのルートで）:

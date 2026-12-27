@@ -17,7 +17,7 @@
 // 行の「操作」とメニュー（S2、functional-spec.md の 4.4・W4・D5・D6・D13、frontend-components.md の 2.5・4節、
 // AC2.1.9・AC3.1.8、NFR1.1・NFR7.1）。make-you-chic-ui の Dropdown の trigger に Button（secondary・小）を渡す。
 // - 読み上げの名前は見える文字で始める「操作: 〔氏名〕（〔メールアドレス〕）」、busy なら末尾に「（処理中）」
-//   （Intent 261016-business-data-views の U4 の D1〜D4、src/shared/row-actions の rowActionsName。WCAG 2.5.3）。
+//   （2026-10-16 の U4 の D1〜D4、src/shared/row-actions の rowActionsName。WCAG 2.5.3）。
 // - busy の間は Button を loading にする。Dropdown は trigger の onClick を「開く」の関数で上書きするが、Button は loading の
 //   とき受け取った onClick を呼ばないため、メニューは開かない。disabled 属性を付けないため、フォーカスは残る（4.4）。
 // - 項目は rowActions の結果から作る。押せない項目は disabled と理由の文（description）にし、Dropdown が aria-disabled と

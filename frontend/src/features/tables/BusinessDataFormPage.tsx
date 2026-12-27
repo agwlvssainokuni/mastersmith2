@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S3 行の作成・S4 行の更新（Intent 261016-business-data-views の U3 の L7、D19〜D25a・D2・D3・D4・F4・F6・F7・F8、
+// S3 行の作成・S4 行の更新（2026-10-16 の U3 の L7、D19〜D25a・D2・D3・D4・F4・F6・F7・F8、
 // frontend-components.md の 4節、interaction-spec.md の BusinessDataFormPage、mockups.md の 4節、AC2.1.x・AC2.2.x・AC2.4.x）。
 // - 作成は `/tables/new`、更新は `/tables/edit`（主キーは履歴の状態の印 rowToken で記憶から引く。D2）。どちらもこの画面で、
 //   道で作成か更新かを決める（registration の同じ lazy）。
@@ -32,12 +32,12 @@
 // - 作業ロールが変わったら（D2: A）、同じテーブルの一覧へ置き換えて移る。変更のある間は、作業ロールの切り替えの前に確かめる（D25a）。
 // - 定義が変わったら（F6）、今も入力できるカラムの入力だけを残し、入力できなくなったカラムの変更を捨てて知らせる。
 // - 入力には autocomplete="off"（password は new-password）を付ける。行の値を data-testid・id・document.title に入れない。
-// - 他テーブル参照（Intent 261029-reference-lookup-cleanup の U3、D1・D2・D5・D13〜D15・D18・D19・D31〜D35）:
+// - 他テーブル参照（2026-10-29 の U3、D1・D2・D5・D13〜D15・D18・D19・D31〜D35）:
 //   定義は用途（作成 CREATE・更新 UPDATE）つきで開くたびに読む。カラムごとの部品は ReferenceColumnField（chooseFieldKind）で
 //   選ぶ。入力不可の参照の項目は送る本文・変更の有無・画面の検証から外し（D15）、作成の必須の入力不可の項目は保存の前の
 //   検証で D13 の文の誤りにして送らない。項目の誤りの文は referenceErrorKey で選ぶ（D31・D32）。LOOKUP のラベルは
 //   useReferenceLabels と画面の状態に持つ（D18・D19）。定義の読み直しの後は、入力不可に変わった項目の入力を捨てる（D35）。
-// - 日時（Intent 261102-timezone-ui-polish の U4、計画 Step 13、D10〜D22・D35、NFR 設計の Q1: A、W2）:
+// - 日時（2026-11-02 の U4、計画 Step 13、D10〜D22・D35、NFR 設計の Q1: A、W2）:
 //   定義の詳細のカラム（参照のラベル・ピッカーを含む）に時点を表す型があるときは、表示のタイムゾーンが ready になってから
 //   フォームを開き、そのときのタイムゾーンをフォームに固定する（開いている間に変わっても、入れた文字の意味を変えない。D12）。
 //   読み込みの失敗の間はフォームを開かず、読み込み中の表示の位置に「再読み込み」の帯を出し、再読み込みが成功したら開く（Q1: A）。

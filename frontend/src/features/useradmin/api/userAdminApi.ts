@@ -198,7 +198,7 @@ export async function updateProfile(userId: number, request: ProfileRequest): Pr
   })
 }
 
-/** 利用者のロールの API のパス（Intent 261004-role-menu の U6 の D27、契約 C7） */
+/** 利用者のロールの API のパス（2026-10-04 の U6 の D27、契約 C7） */
 export function userRolesPath(userId: number): string {
   return `${USER_ADMIN_API_ROOT}/${encodeURIComponent(String(userId))}/roles`
 }
@@ -232,7 +232,7 @@ function toUserRole(value: unknown): UserRole | undefined {
 }
 
 /**
- * 利用者のロールを読む（GET /api/admin/users/{userId}/roles、配列。Intent 261004-role-menu の U6 の D27）。
+ * 利用者のロールを読む（GET /api/admin/users/{userId}/roles、配列。2026-10-04 の U6 の D27）。
  * 応答は配列で、各要素の roleId・name・sources だけを写す。形が違えば通信の失敗。
  */
 export async function getUserRoles(userId: number): Promise<UserRole[]> {

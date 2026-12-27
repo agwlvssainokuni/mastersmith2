@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// 画面の入口の data router（main.tsx の createBrowserRouter）への差し替えの見張り（Intent 261004-role-menu の U6、
+// 画面の入口の data router（main.tsx の createBrowserRouter）への差し替えの見張り（2026-10-04 の U6、
 // L11・NFR6.7、cicd-pipeline.md 3節）。main.tsx と同じ形（すべての道を1つの経路で App に渡す）を
 // createMemoryRouter で作り、App の中の画面で useBlocker が働くことと、App の中の振り分けが変わらないことを確かめる。
 import { act, render, screen, waitFor } from '@testing-library/react'
@@ -94,7 +94,7 @@ function registration(state: LoginState): FeatureRegistration {
         section: 'ADMIN',
       },
     ],
-    // ログアウトの道（Intent 261004-role-menu の U7 の D27。features/auth と同じ形の path の項目と印）
+    // ログアウトの道（2026-10-04 の U7 の D27。features/auth と同じ形の path の項目と印）
     userMenuItems: [
       {
         id: 'probe-logout',
@@ -129,7 +129,7 @@ function renderDataRouter(entries: string[], state: LoginState = ADMIN) {
   return router
 }
 
-/** 骨組みの作業ロールと業務のメニューの API に見本を返す（Intent 261004-role-menu の U7。App が読む） */
+/** 骨組みの作業ロールと業務のメニューの API に見本を返す（2026-10-04 の U7。App が読む） */
 function stubFrameApi() {
   const fetchMock = vi.fn((input: RequestInfo | URL) => {
     const path = typeof input === 'string' ? input : input.toString()

@@ -49,7 +49,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * 長い文字のカラムで並べ替えた一覧の深いページの結合テスト（Intent 261101-maintenance-update の P1、FR9.1、K-92）。子のクラスで DB の
+ * 長い文字のカラムで並べ替えた一覧の深いページの結合テスト（2026-11-01 の P1、FR9.1、K-92）。子のクラスで DB の
  * 種類を決める。
  *
  * <p>MySQL 26.10.0（{@code sort_buffer_size} 既定の 262,144・照合順序 {@code utf8mb4_0900_ai_ci}）では、並べ替えのカラムの値1つが

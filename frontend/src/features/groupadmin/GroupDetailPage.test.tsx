@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S6 グループの詳細のテスト（useGroupDetail を通す。Intent 261004-role-menu の U6、functional-spec.md の 3.4 W6.2〜W6.4・
+// S6 グループの詳細のテスト（useGroupDetail を通す。2026-10-04 の U6、functional-spec.md の 3.4 W6.2〜W6.4・
 // 4.4・8.1、D17・D20・D21・D32、AC2.1.8〜AC2.1.10）。API は差し替える。道の :groupId を読むため Routes の中で描く。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

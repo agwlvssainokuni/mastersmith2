@@ -24,7 +24,7 @@ import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 保存前の参照の段の値の型の単体テスト（Intent 261029-reference-lookup-cleanup の U2、BR7.1、entities.md の制約）。 */
+/** 保存前の参照の段の値の型の単体テスト（2026-10-29 の U2、BR7.1、entities.md の制約）。 */
 class ReferenceWriteTypesTest {
 
     private static final String SECRET = "社外秘の参照値<script>";

@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# perf/dsl-mixed-memory.sh の summarize（まとめの合否）の試し（Intent 261027-perf-targets-review の FR1.2・FR1.5）。
+# perf/dsl-mixed-memory.sh の summarize（まとめの合否）の試し（2026-10-27 の FR1.2・FR1.5）。
 # 本体は流さず、complete_rows と summarize の関数だけを取り出して、作り物の TSV と peak.txt に与える。
 # memory.peak / memory.max の比 0.9101（新しい線 0.95 で満たす・前の線 0.9 で満たさない）、0.9600（どちらも満たさない）、
 # 0.8500（どちらも満たす）に、線ちょうどの 0.9500（0.95 未満ではないので満たさない）と、memory.max が欠けた入力（比は NA で judge を出さない）を足した5件で、judge（新しい線）・judge_090（前の線）・anon_max_ratio の出力を照らす。

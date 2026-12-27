@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// この Intent の代表の流れ E2E-1（Intent 260925-user-management の U6、functional-spec.md の W13、NFR1.2・NFR1.3・NFR1.5・
+// この変更の代表の流れ E2E-1（2026-09-25 の U6、functional-spec.md の W13、NFR1.2・NFR1.3・NFR1.5・
 // NFR2.1・NFR6.1・NFR9.5・NFR9.10）: 管理者でログイン → 招待の画面（U5）で招待 → 手元の受け手（Mailpit）からリンクを取り出す
 // → 登録の完了 → ログインの画面の案内とメールアドレスの持ち越し → 新しい利用者でログイン → 管理画面に入れない → ログアウト。
 // - 前のテストが作った状態に頼らない。管理者のログインと招待を自分で行い、宛先は実行ごとに重ならない値にする（最後の番号）。

@@ -86,7 +86,7 @@ public sealed interface RowDialect permits PostgresRowDialect, MysqlFamilyRowDia
     }
 
     /**
-     * 値の長さ（文字の数。コードポイント）が上限以下である条件の式を返す（Intent 261029-reference-lookup-cleanup の U1、NFR2.8、
+     * 値の長さ（文字の数。コードポイント）が上限以下である条件の式を返す（2026-10-29 の U1、NFR2.8、
      * performance-design.md 1.1・1.2）。3種類の DB で {@code CHAR_LENGTH} が文字で数えることを試しで確かめた。上限は SQL の中の定数で、
      * 利用者の入力を入れない。
      */
@@ -95,7 +95,7 @@ public sealed interface RowDialect permits PostgresRowDialect, MysqlFamilyRowDia
     }
 
     /**
-     * 参照先の固定の並びの項に使う式を返す（Intent 261029-reference-lookup-cleanup の U1、F1: A、performance-design.md 2節）。文字の型
+     * 参照先の固定の並びの項に使う式を返す（2026-10-29 の U1、F1: A、performance-design.md 2節）。文字の型
      * （STRING と、文字にして読む OTHER）は先頭の {@link ColumnValueCodec#LIST_TEXT_LIMIT} 字で並べ（MySQL の並べ替えの領域の不足
      * 1038 を起こさないため）、ほかの型はカラムのまま。NULL を最後にする書き方は {@link #orderTerm} に任せる。
      */
@@ -172,8 +172,8 @@ public sealed interface RowDialect permits PostgresRowDialect, MysqlFamilyRowDia
 
     /**
      * 真偽値を整数として読み、0 と 1 以外を読めない値にするかを返す。MySQL・MariaDB は真偽値を {@code tinyint}（0 と 1 以外も入る）で
-     * 持つため、ドライバーの {@code getBoolean}（0 以外をすべて真にする）に任せず、整数で読んで確かめる（Intent
-     * 261025-deps-perf-carryover の FR3.7 R-08）。PostgreSQL の {@code boolean} は 2 値だけなので任せる。
+     * 持つため、ドライバーの {@code getBoolean}（0 以外をすべて真にする）に任せず、整数で読んで確かめる（
+     * 2026-10-25 の FR3.7 R-08）。PostgreSQL の {@code boolean} は 2 値だけなので任せる。
      */
     boolean readsBooleanAsInteger();
 

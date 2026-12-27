@@ -38,7 +38,7 @@ class BusinessDataProblemTypeCatalogTest {
     @Test
     @DisplayName("the catalog has the eight read codes and the five write codes with one status each")
     void codesAndStatuses() {
-        // Intent 261029-reference-lookup-cleanup の U1 は新しい code を作らず、参照先の失敗を既存の code に写す。
+        // 2026-10-29 の U1 は新しい code を作らず、参照先の失敗を既存の code に写す。
         Map<String, Integer> statuses =
                 types.stream().collect(Collectors.toMap(ProblemType::code, ProblemType::status));
 

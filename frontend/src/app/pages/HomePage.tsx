@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 // ホーム（ログイン後の最初の画面）。見出しと短い説明に加え、業務のメニューの状態で案内を出す
-// （Intent 261004-role-menu の U7 の D19・D26、W4.1、計画 12節 D-6）。
+// （2026-10-04 の U7 の D19・D26、W4.1、計画 12節 D-6）。
 // - 読み込み中・idle は出さない。NOT_CONFIGURED・NOTHING_VISIBLE（作業ロールの有無で文を分ける）・読み込みの失敗の
 //   案内は make-you-chic-ui の Alert（info、role="status"）。失敗のときは［もう一度］で業務のメニューと作業ロールを読み直す。
 // - 自分の権限の画面（/me/permissions）が登録されているときだけ、案内に［自分の権限を見る］を添える。
-// - 見出し・説明・作業ロールの 1 行・業務のカード・管理のカード・今の案内の順（Intent 261102-timezone-ui-polish の U5、
+// - 見出し・説明・作業ロールの 1 行・業務のカード・管理のカード・今の案内の順（2026-11-02 の U5、
 //   D14〜D21）。新しい API は呼ばず、すでにシェルが読む状態だけを使う。カードが 0 件の見出しは出さない。
 import { Alert, Button } from 'make-you-chic-ui'
 import { useMemo } from 'react'

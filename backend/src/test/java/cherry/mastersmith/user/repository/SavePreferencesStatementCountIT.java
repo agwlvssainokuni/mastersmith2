@@ -36,7 +36,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * {@code savePreferences} の JDBC の生成キーでの 1 文の確かめ（Intent 261114-internal-db-postgresql の U2、NFR1.1・BR1.x。計画の Step 7）。
+ * {@code savePreferences} の JDBC の生成キーでの 1 文の確かめ（2026-11-14 の U2、NFR1.1・BR1.x。計画の Step 7）。
  * 流れた文の本数と、接続を借りた回数を数え、先に変更したエンティティが更新の前に送られること（R-02 (1)）も確かめる。
  */
 @InternalDbSpringBootTest

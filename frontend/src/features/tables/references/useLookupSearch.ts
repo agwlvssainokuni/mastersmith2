@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 参照ピッカーの検索の状態（Intent 261029-reference-lookup-cleanup の U3、D21・D23・D24・D26・D27・D29、
+// 参照ピッカーの検索の状態（2026-10-29 の U3、D21・D23・D24・D26・D27・D29、
 // frontend-components.md の 4.4）。ダイアログを開くたびに部品ごと作り直す（前の結果を持ち越さない）。
 // - 要求ごとに世代を進め、古い答え・閉じた後の答えを捨てる。検索中の「検索」・ページ送りの押下は捨てる（D24）。
 // - 失敗の分け方（D27）: 400 VALIDATION_FAILED の fieldErrors のうち searchFields にあるカラムの INVALID_VALUE だけを条件の誤り、

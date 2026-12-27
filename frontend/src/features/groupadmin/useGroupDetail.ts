@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S6 グループの詳細の状態と操作（Intent 261004-role-menu の U6、functional-spec.md の 3.4 W6.2〜W6.4・4.2・4.4・5節、
+// S6 グループの詳細の状態と操作（2026-10-04 の U6、functional-spec.md の 3.4 W6.2〜W6.4・4.2・4.4・5節、
 // D7・D17・D20・D21・D32、frontend-components.md の 4節、L4・L5、AC2.1.8〜AC2.1.10）。
 // - グループと割り当てたロールを読む。GROUP_NOT_FOUND・道の ID が正の整数でないときは missing（D32 と同じ形）。
 //   割り当てたロールが読めないときは、メンバーの表は出し、ロールの欄に読めなかったことを出す。

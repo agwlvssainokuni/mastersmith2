@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 定義の応答のカラムの項目（契約 C2 の {@code ColumnDefinition}、BR2.8）。U1 の読み取りの項目に、U2（Intent 261016-business-data-views の
+ * 定義の応答のカラムの項目（契約 C2 の {@code ColumnDefinition}、BR2.8）。U1 の読み取りの項目に、U2（2026-10-16 の
  * B4、BR14.1・BR14.2）が検証の材料（{@code formPart} から {@code hasPattern} まで）を、すべてのカラムで省かずに足す。{@code required}・
  * {@code nullable} は必ず値を持ち、型に当たらない項目は {@code null} で出す（機能設計の承認の場の U2 R-07・U3 R-09 の決定）。値はサーバーの
  * 検証と同じ材料（{@link ColumnAccess#validation()}）から写すだけで、別に計算しない。

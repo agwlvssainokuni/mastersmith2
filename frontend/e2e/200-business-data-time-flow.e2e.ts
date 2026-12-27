@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 //
-// 業務データの日時の代表の流れ（Intent 261102-timezone-ui-polish の U4、計画 Step 14、NFR5.3.1、NFR 要件 Q1: A、
-// security-design.md 2.5・2.7・2.8）。この Intent の N6 の E2E の1本（team.md）。
+// 業務データの日時の代表の流れ（2026-11-02 の U4、計画 Step 14、NFR5.3.1、NFR 要件 Q1: A、
+// security-design.md 2.5・2.7・2.8）。この変更の N6 の E2E の1本（team.md）。
 // - 200 は専用の DSL（版の印 E2ET_。support/businessDataTimeDsl.ts）を投入・適用し、後始末はしない（適用した DSL が残る）。
 //   200 より後のファイルは適用中の DSL に頼らない（後に足すファイルは、自分で DSL を投入・適用する）。
 // - 対象DB は本物の見本の PostgreSQL の実行のスキーマ（./gradlew e2eTest が E2E_BIZ_SCHEMA を作り、表 e2e_event を置く。

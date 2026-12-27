@@ -67,7 +67,7 @@ dependencies {
         exclude(group = "tools.jackson.dataformat", module = "jackson-dataformat-yaml")
         exclude(group = "org.snakeyaml", module = "snakeyaml-engine")
     }
-    // メールの描画と送信（Intent 260925-user-management の U1）。送信の部品は Spring Boot のメールの自動設定で作る。
+    // メールの描画と送信（2026-09-25 の U1）。送信の部品は Spring Boot のメールの自動設定で作る。
     // テンプレートの描画は自前の Mustache のエンジン（composite build。settings.gradle.kts を参照）。
     implementation(libs.spring.boot.starter.mail)
     implementation(libs.cherry.mustache.core)
@@ -110,7 +110,7 @@ tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     // 見本（docs/samples）を読むテストがあるため、見本だけを変えたときもテストを飛ばさない。
     inputs.dir(rootProject.layout.projectDirectory.dir("docs/samples")).withPathSensitivity(PathSensitivity.RELATIVE)
-    // テストの JVM のヒープの上限（Gradle の既定は 512MB）。Intent 260923-dsl-schema-loader の U4 で置いた。当時は構造の検査
+    // テストの JVM のヒープの上限（Gradle の既定は 512MB）。2026-09-23 の U4 で置いた。当時は構造の検査
     // （ArchUnit）の各クラスがアプリのクラスの読み込みの結果をクラスごとに静的に持ち続けており、クラスが増えると、10MB を超える DSL を
     // 実際に作る U3 のテストでヒープが尽きたため。2巡目 段1で、読み込みを JVM で1回だけ行う共有の部品（common/testsupport の
     // ArchClasses）にまとめ、そのテスト（TargetSchemaDslGeneratorTest#overTheSizeLimit）も大きな DSL を作らずに上限+1 バイトの本文を
@@ -125,7 +125,7 @@ tasks.withType<Test>().configureEach {
     systemProperty("user.timezone", "Asia/Tokyo")
     // 結合テストで Host ヘッダーを指定して、エラー応答の type の URL の組み立てを確かめるため。
     systemProperty("jdk.httpclient.allowRestrictedHeaders", "host")
-    // テストのアプリ（Tomcat の RANDOM_PORT）を IPv4 の全アドレスで待ち受けさせる（Intent 260925-storage-memory-fixes の FR3）。
+    // テストのアプリ（Tomcat の RANDOM_PORT）を IPv4 の全アドレスで待ち受けさせる（2026-09-25 の FR3）。
     // colima は Testcontainers のコンテナの番号を PC の IPv4 の全アドレスで転送するが、Java の既定（IPv6 の全アドレス）では macOS で
     // 同じ番号を重ねて取れてしまい、localhost への要求がコンテナへ届いて切られる（AccessTokenApiIT の一時的な失敗と同じ文言）。
     // IPv4 では重ねて取れない（LoopbackPortCollisionTest）。
@@ -142,7 +142,7 @@ tasks.withType<Test>().configureEach {
 tasks.test {
     description = "単体テスト（*Test）を実行する。"
     // 単体テストの JVM だけヒープの上限を 1.5g（1536m。Gradle は小数の表記を読めない）にする（結合テストは上の共通の 1g の
-    // まま）。Intent 261004-role-menu の B7 で置いた（依頼者の決定 A）。当時は構造の検査の各クラスが読み込みの結果をクラスごとに静的に
+    // まま）。2026-10-04 の B7 で置いた（依頼者の決定 A）。当時は構造の検査の各クラスが読み込みの結果をクラスごとに静的に
     // 持ち続けており、navigation の本体のクラスが増えると、大きな YAML を読む RoleTransferReaderTest でヒープが尽きたため。2巡目 段1で
     // 読み込みを JVM で1回だけ行う共有の部品（ArchClasses）にまとめたため、この値を置いた理由の前提は変わった。値は見直すまで残す。
     // テストの件数・カバレッジの下限は変えていない。
@@ -152,11 +152,11 @@ tasks.test {
     }
 }
 
-// ---- 結合テストの絞り込みと並べ（Intent 261107-verify-quick-local の FR2・FR4.2） ----
+// ---- 結合テストの絞り込みと並べ（2026-11-07 の FR2・FR4.2） ----
 // -PitTests=<形>[,<形>...]: 結合テストを、当たるクラスだけに絞る（Gradle のテストの絞り込みと同じワイルドカード）。統合の前の入口
 // verifyQuick に付けたときだけ、結合テストが 6 の段の位置に入る（ルートの build.gradle.kts）。verify に付けると失敗にする（ルート）。
 // -PitForks=<N>: 結合テストを N 個の JVM に分けて並べて流す。付けないときは今までどおり1つの JVM で流す。
-// どちらも付けないときの integrationTest の設定は、この Intent の前と同じ。
+// どちらも付けないときの integrationTest の設定は、この変更の前と同じ。
 
 /** -PitTests の値をカンマで分けた形の一覧。付けていなければ null。空・空白・カンマだけの値は、何も流れないまま通らないよう失敗にする。 */
 val itTestPatterns: List<String>? =
@@ -209,7 +209,7 @@ val integrationTest = tasks.register<Test>("integrationTest") {
         maxParallelForks = itForks
     }
     // 内部DB の PostgreSQL の結合テスト（JUnit のタグ internal-db-postgres）は、専用のタスク internalDbPostgresTest だけで流す
-    // （Intent 261114-internal-db-postgresql の BR6.2。除外の指定はここ 1 か所）。
+    // （2026-11-14 の BR6.2。除外の指定はここ 1 か所）。
     useJUnitPlatform {
         excludeTags(internalDbPostgresTag)
     }
@@ -241,7 +241,7 @@ tasks.check {
     dependsOn(integrationTest)
 }
 
-// 内部DB の PostgreSQL の結合テスト（Intent 261114-internal-db-postgresql の BR6.1〜BR6.3）。明示して流したときだけ流す
+// 内部DB の PostgreSQL の結合テスト（2026-11-14 の BR6.1〜BR6.3）。明示して流したときだけ流す
 // （verify・verifyQuick・check の依存に入れない。CI は手動の入力 internal_db_postgres を付けたときだけ流す）。コンテナで起動した
 // 実際の PostgreSQL が要るため、コンテナの実行環境が無いときは、手元では警告を出して飛ばし、CI（環境変数 CI=true）では失敗にする
 // （InternalDbPostgresRuntimeCheck）。JaCoCo の記録は取らない。
@@ -318,7 +318,7 @@ tasks.jacocoTestReport {
     }
 }
 
-// ---- 統合の前の入口 verifyQuick のカバレッジの参考値（Intent 261107-verify-quick-local の FR3） ----
+// ---- 統合の前の入口 verifyQuick のカバレッジの参考値（2026-11-07 の FR3） ----
 // 単体テストの実行記録（test.exec）だけから報告を作り、全体の行・分岐の割合を参考値として表示する。下限の判定はしない。
 // -PitTests で流した結合テストの記録も、前の回の verify が残した integrationTest.exec も読まない。報告は verify の報告
 // （reports/jacoco/test/）を上書きしないよう、別の置き場（reports/jacoco/quick/）に作る。test への依存は付けず、順だけを決める
@@ -457,7 +457,7 @@ tasks.register("spotbugsGate") {
         var high = 0
         var sql = 0
         var always = 0
-        // priority によらず止めるパターン（team.md の Code Style、Intent 260925-user-management の U1 の NFR2.8・NFR2.9）。
+        // priority によらず止めるパターン（team.md の Code Style、2026-09-25 の U1 の NFR2.8・NFR2.9）。
         val alwaysFatal = setOf("PREDICTABLE_RANDOM", "SMTP_HEADER_INJECTION")
         for (i in 0 until bugs.length) {
             val bug = bugs.item(i) as org.w3c.dom.Element
@@ -507,7 +507,7 @@ tasks.bootWar {
     }
 }
 
-// ---- DSL の JSON Schema の公開（U2。Intent 261004-role-menu の U2 dsl-v2 で書式の版 2 にした） ----
+// ---- DSL の JSON Schema の公開（U2。2026-10-04 の U2 dsl-v2 で書式の版 2 にした） ----
 // 正本は src/main/resources/dsl/dsl-schema-v2.json の1つ（検証もこれを読む）。画面の静的なファイルの置き場（static/dsl/）へ
 // ビルドで複写し、ログインなしの /dsl/dsl-schema-v2.json で配る。WAR には WEB-INF/classes/static/dsl/ として入る。
 
@@ -541,7 +541,7 @@ tasks.register("verifyDslSchemaInWar") {
 }
 
 // 内部DB の PostgreSQL 用の移行（db/migration-postgresql）が、H2 用（db/migration）と同じ名前で同数、WAR に入っていることを確かめる
-// （Intent 261114-internal-db-postgresql の機能設計のレビュー R-07）。入っていないと、PostgreSQL で動かした WAR が移行を見つけられない。
+// （2026-11-14 の機能設計のレビュー R-07）。入っていないと、PostgreSQL で動かした WAR が移行を見つけられない。
 tasks.register("verifyPostgresMigrationsInWar") {
     description = "実行可能 WAR の中に、内部DB の PostgreSQL 用の移行が H2 用と同じ名前で同数入っていることを確かめる。"
     group = LifecycleBasePlugin.VERIFICATION_GROUP
@@ -570,7 +570,7 @@ tasks.register("verifyPostgresMigrationsInWar") {
     }
 }
 
-// frontend/public/ の素材（アイコン・favicon）が WAR の static/ に同じ内容で入っていることを確かめる（Intent 261102-timezone-ui-polish の U6）。
+// frontend/public/ の素材（アイコン・favicon）が WAR の static/ に同じ内容で入っていることを確かめる（2026-11-02 の U6）。
 // 素材が WAR に入らないと、/favicon.ico は 404 でなく index.html（HTML）を 200 で返し、サーバーは気づかない。
 // 素材の名前は書かず、public/ の下のすべてのファイル（再帰）を比べる。public/ が空でも失敗する。
 val faviconSourceDir: Directory = rootProject.layout.projectDirectory.dir("frontend/public")

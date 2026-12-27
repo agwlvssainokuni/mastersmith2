@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * 業務データの監査の {@code detail}（主キーの JSON）を作る純粋な関数（Intent 261016-business-data-views の U2、BR11.4、NFR 要件の
+ * 業務データの監査の {@code detail}（主キーの JSON）を作る純粋な関数（2026-10-16 の U2、BR11.4、NFR 要件の
  * 承認の場の U2 R-01）。{@code {"key":{カラム:値},"keyTruncated":偽}} の形で、全体が上限（{@value #MAX_LENGTH} 字。UTF-16 の単位）を
  * 超えるなら、値を後ろのカラムから、後ろから切って上限に収め、{@code keyTruncated} を真にする（黙って切らない）。切り詰めは
  * {@code businessdata} の側で行い、{@code AuditEvent} の「超えたら作らない」確かめは変えない。

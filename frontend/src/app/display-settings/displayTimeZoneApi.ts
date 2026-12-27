@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 表示のタイムゾーンの読み取り（Intent 261102-timezone-ui-polish の U2、BR2.12・RD4）。GET /api/me/preferences から displayTimeZone
+// 表示のタイムゾーンの読み取り（2026-11-02 の U2、BR2.12・RD4）。GET /api/me/preferences から displayTimeZone
 // だけを取り出す。プリファレンスの画面の API とは型を共有しない（機能どうしを import しない向きを守るため）。
 // 形が違えば DisplayTimeZoneShapeError（ApiError とは別の失敗の種類。値は持たない）。値をコンソール・ブラウザの保存に出さない。
 

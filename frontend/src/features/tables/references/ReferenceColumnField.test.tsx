@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// カラムごとの部品の選び分けのテスト（Intent 261029-reference-lookup-cleanup の U3、D5、X-4）。選び分けの表を1件ずつ描く。
+// カラムごとの部品の選び分けのテスト（2026-10-29 の U3、D5、X-4）。選び分けの表を1件ずつ描く。
 import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { renderReference } from '../testing/renderReference'

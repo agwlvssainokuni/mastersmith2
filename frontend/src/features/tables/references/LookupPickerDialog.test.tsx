@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 参照ピッカーのダイアログのテスト（Intent 261029-reference-lookup-cleanup の U3、D21〜D30、frontend-components.md 7節、
+// 参照ピッカーのダイアログのテスト（2026-10-29 の U3、D21〜D30、frontend-components.md 7節、
 // AC2.2.1〜AC2.2.11・AC2.4.1〜AC2.4.3）。検索は手で解く Promise で返し、時計・sleep に頼らない。
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -64,7 +64,7 @@ function problem(status: number, code: string, fieldErrors: unknown[] = []) {
   return { kind: 'response', status, code, problem: { status, code, fieldErrors } }
 }
 
-/** 表示のタイムゾーン（固定の Asia/Tokyo）と今の時刻（Intent 261102-timezone-ui-polish の U4） */
+/** 表示のタイムゾーン（固定の Asia/Tokyo）と今の時刻（2026-11-02 の U4） */
 const TOKYO_CELL = { status: 'ready', timeZone: 'Asia/Tokyo' } as const
 const TEST_NOW = '2026-07-01T00:00:00Z'
 
@@ -78,7 +78,7 @@ function Harness({
   picker: PickerInfo
   search: ReturnType<typeof fakeSearch>['search']
   onSelect: (row: ReferenceRow) => void
-  /** 日時の書式の受け渡し（Intent 261102-timezone-ui-polish の U4） */
+  /** 日時の書式の受け渡し（2026-11-02 の U4） */
   extra?: Partial<
     Pick<LookupPickerDialogProps, 'labelValueType' | 'valueType' | 'timeZone' | 'now'>
   >
@@ -363,7 +363,7 @@ describe('LookupPickerDialog', () => {
     expect(onSelect).toHaveBeenCalledWith(pickerRow(0))
   })
 
-  // Intent 261102-timezone-ui-polish の U4、計画 Step 11、D32〜D34
+  // 2026-11-02 の U4、計画 Step 11、D32〜D34
   it('shows date time cells and labels in the display time zone and selects the original row', async () => {
     const picker: PickerInfo = {
       searchFields: [
@@ -406,7 +406,7 @@ describe('LookupPickerDialog', () => {
     expect(onSelect).toHaveBeenCalledWith(row)
   })
 
-  // Intent 261102-timezone-ui-polish の U4、計画 Step 13、D26・D27・D34
+  // 2026-11-02 の U4、計画 Step 13、D26・D27・D34
   it('uses a date time field and asks which time an overlapping exact match means', async () => {
     const picker: PickerInfo = {
       searchFields: [

@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 //
-// ビルドした WAR で、利用者の管理の代表の流れを確かめる（Intent 260930-user-admin の U5、E2E-M9、functional-spec.md の 9節、
+// ビルドした WAR で、利用者の管理の代表の流れを確かめる（2026-09-30 の U5、E2E-M9、functional-spec.md の 9節、
 // 計画の Step 17 の順1〜10）。検索 → ロック → 失敗回数を戻す → 409・400 の照らし合わせ → 止める → 入れない → 停止を解く →
 // 入れる → 画面と本物のサーバーを通した 403（U4 のレビューの R-02、計画 9節の Q-B の決定 A）。
-// - 流れの E2E の本数（team.md の「機能の Intent ごとに代表の流れを1本まで」）に数えるのは、この Intent では 110 だけ。
+// - 利用者の管理の流れの E2E は 110 だけ。
 // - 前のテストが作った状態に頼らず、利用者 U を createRegisteredUser（既存の手伝い、変えない）で作る。状態を変えるのは U だけで、
 //   初期管理者の印・停止・ロックは変えない。U は消さない（利用者を消す仕組みは無く、宛先は実行ごとに重ならない）。
 // - 何も差し替えない（本物の WAR・Mailpit・一時の内部DB）。例外は順9 だけで、管理者でない U の新しいページのログインの応答
@@ -31,7 +31,7 @@
 // - ロックのしきい値は既定の 5 回（playwright.config.ts の webServer はしきい値の設定 MASTERSMITH_AUTH_LOCK_THRESHOLD を
 //   渡していない）。解除の予定の時刻の文言の形には固定しない（機能設計の R-08）。
 // - 既存の 010〜100・130 と support/ の既存のファイルは変えない。
-// - Intent 261003-user-admin-followup: 確かめの表示を閉じた後に、行の「操作」へフォーカスが戻ることを確かめる（FR1.3）。
+// - 2026-10-03: 確かめの表示を閉じた後に、行の「操作」へフォーカスが戻ることを確かめる（FR1.3）。
 import { randomBytes } from 'node:crypto'
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
 import { loginAsAdmin, openSidebarItem } from './support/adminLogin'

@@ -24,7 +24,7 @@
 // テストの中で予約されたまま残った時計（window.setTimeout・setInterval）は、描画の片付けの後にすべて取り消す。
 // 外された部品の予約（make-you-chic-ui の Tooltip の 300 ms の表示の予約は外されても取り消されない）が jsdom の片付けの
 // 後に走ると、react-dom が window を読んで「window is not defined」の処理されない誤りになり、すべてのテストが通っても
-// Vitest が失敗にするため（Intent 261029-reference-lookup-cleanup の CI Pipeline、run 41264314230）。
+// Vitest が失敗にするため（2026-10-29 の CI Pipeline、run 41264314230）。
 // 包むのは本物の時計だけで、偽の時計（vi.useFakeTimers）はこの包みの上に重なり、vi.useRealTimers でこの包みに戻る。
 //
 // テストごとの後片付けは、ここで1か所にまとめる（各テストのファイルで繰り返さない）。順は、描画の片付け → 表示の設定まわりの

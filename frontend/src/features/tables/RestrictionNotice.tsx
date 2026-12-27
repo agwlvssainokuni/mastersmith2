@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 行えない操作の理由と、書き込みの設定が無い旨の表示（Intent 261016-business-data-views の U3 の L7、D13、
+// 行えない操作の理由と、書き込みの設定が無い旨の表示（2026-10-16 の U3 の L7、D13、
 // AC3.2.1〜AC3.2.3・AC3.2.5・AC3.3.9）。Alert（info）で一覧の上に出す。どのカラムが NONE かは出さない。
 // - 書き込みの設定が無い旨は、書き込みの操作が許される人にだけ出す（B5 の承認の場の依頼者の決定 N-5。機能設計 D13 の
 //   「writeConfigured が false なら出す」との差）。サーバーは書き込みの設定が無いと operations に CREATE・UPDATE・DELETE を

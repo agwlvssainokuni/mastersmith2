@@ -19,7 +19,7 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * 書き込みの口に渡した処理の答え（Intent 261016-business-data-views の U2、BR9.3、logical-components.md の L8）。口はこの答えに従って、
+ * 書き込みの口に渡した処理の答え（2026-10-16 の U2、BR9.3、logical-components.md の L8）。口はこの答えに従って、
  * 確定・巻き戻し・セーブポイントへ戻して確かめる のどれかをしてから接続を返す。処理は例外を投げずに、この答えで返す。
  */
 public sealed interface WriteStep<T> {

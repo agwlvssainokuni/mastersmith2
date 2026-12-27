@@ -15,7 +15,7 @@
  */
 //
 // CI の実行の要約（$GITHUB_STEP_SUMMARY）に、規模 → テストの件数 → カバレッジの順で報告を書く台本
-// （Intent 261108-ci-size-coverage）。$GITHUB_STEP_SUMMARY が無ければ標準出力に書く。
+// （2026-11-08）。$GITHUB_STEP_SUMMARY が無ければ標準出力に書く。
 //
 // 流し方（リポジトリのルートで）:
 //   node scripts/ci-summary.mjs [--base <commit>] [--backend-reports <dir>] [--frontend-coverage <dir>]

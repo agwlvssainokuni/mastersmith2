@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 日時の欄（Intent 261102-timezone-ui-polish の U4、計画 Step 12、D13〜D15・D18・D21・D24・D39・D40、frontend-components.md の
+// 日時の欄（2026-11-02 の U4、計画 Step 12、D13〜D15・D18・D21・D24・D39・D40、frontend-components.md の
 // 3節、security-design.md 2.6、NFR 設計の Q2 の 1・2）。作成・更新・検索の画面・ピッカーで使い回す。
 // - 入力は文字の欄（TextInput、type="text"・autocomplete="off"）。ブラウザの datetime-local は使わない。
 // - 案内（FormField の helperText。aria-describedby で結ぶ）: 時点を表す型は「{名前} ({今の時差}) で入力。…」、時差を持たない

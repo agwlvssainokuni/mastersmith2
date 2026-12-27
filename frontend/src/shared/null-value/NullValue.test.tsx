@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// NULL の表示のテスト（Intent 261016-business-data-views の U3 の L8、D15、AC1.5.5）。
+// NULL の表示のテスト（2026-10-16 の U3 の L8、D15、AC1.5.5）。
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { NullValue } from './NullValue'

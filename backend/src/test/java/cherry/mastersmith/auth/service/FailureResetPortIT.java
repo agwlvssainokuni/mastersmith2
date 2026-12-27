@@ -31,7 +31,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 失敗回数を戻す2段の口の結合テスト（Intent 260930-user-admin の U3、FS の D6、BR4.5、{@code reliability-design.md} 5.3 の3行目）。
+ * 失敗回数を戻す2段の口の結合テスト（2026-09-30 の U3、FS の D6、BR4.5、{@code reliability-design.md} 5.3 の3行目）。
  *
  * <p>1段目が Busy を返したとき、呼び出し元が巻き戻しの印を付ければ上限切れの前に書いたものが残らず例外も出ないこと、2段目が行を作らない
  * ことを確かめる。

@@ -73,7 +73,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 他テーブル参照の定義の取得の流れの単体テスト（Intent 261029-reference-lookup-cleanup の U1、BR3.3・BR4.1〜BR4.7・BR8.2・BR8.4・
+ * 他テーブル参照の定義の取得の流れの単体テスト（2026-10-29 の U1、BR3.3・BR4.1〜BR4.7・BR8.2・BR8.4・
  * BR8.5・BR8.7、T-T3）。対象DB は手で書いた偽物、時計は注入した {@link SteppingClock}。
  */
 class ReferenceLookupTest {
@@ -179,7 +179,7 @@ class ReferenceLookupTest {
             column("amount").dbType("numeric").build(),
             column("name").build());
 
-    /** ラベルのカラムが時差つきの日時の参照先（Intent 261102-timezone-ui-polish の U4、D30）。 */
+    /** ラベルのカラムが時差つきの日時の参照先（2026-11-02 の U4、D30）。 */
     private static final DslTable SLOT = table(
             "slot",
             false,

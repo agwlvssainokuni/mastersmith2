@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S6 グループの一覧の状態と操作（Intent 261004-role-menu の U6、functional-spec.md の 3.4 W6.1・4.1・4.2・5節、
+// S6 グループの一覧の状態と操作（2026-10-04 の U6、functional-spec.md の 3.4 W6.1・4.1・4.2・5節、
 // D3〜D9・D29・D30、frontend-components.md の 2.2、L4・L5、NFR2.10・NFR2.11）。
 // 状態と操作の本体は roleadmin と共通の src/shared/named-admin の useNamedAdminList が持ち、このファイルはグループの違い
 // （文言の鍵の接頭辞・API の関数と道・失敗の code・使用中の数）を渡すだけ。使用中の知らせにリンクは添えない。

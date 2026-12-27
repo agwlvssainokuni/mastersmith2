@@ -67,7 +67,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * 業務データの作成・更新・削除を、3種類の対象DB で確かめる共通の結合テスト（Intent 261016-business-data-views の U2、計画の Step 18、
+ * 業務データの作成・更新・削除を、3種類の対象DB で確かめる共通の結合テスト（2026-10-16 の U2、計画の Step 18、
  * BR2・BR5〜BR8・BR10、NFR3.1・NFR4.3・NFR4.9、D1〜D3）。子のクラスで DB の種類を決める。
  *
  * <p>アプリは、読み取りだけのアカウントで読み、行の操作だけを持つ書き込みのアカウントで書く。書いた後の値は、アプリとは別の接続（管理者）

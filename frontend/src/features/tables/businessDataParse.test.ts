@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 写しの関数の例のテスト（Intent 261016-business-data-views の U3 の L2、計画 Step 3、U3-NFR4.24）。
+// 写しの関数の例のテスト（2026-10-16 の U3 の L2、計画 Step 3、U3-NFR4.24）。
 import { describe, expect, it } from 'vitest'
 import {
   MAX_PAGE,
@@ -272,7 +272,7 @@ describe('businessDataParse write material (B6)', () => {
   })
 })
 
-describe('parseReference (Intent 261029-reference-lookup-cleanup U3, D3, X-1)', () => {
+describe('parseReference (2026-10-29 U3, D3, X-1)', () => {
   it('copies a REFERENCE field whose picker is missing from the body', () => {
     expect(parseReference(wireReference())).toEqual({
       kind: 'REFERENCE',

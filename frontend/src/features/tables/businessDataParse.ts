@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 //
-// 業務データの API の応答を unknown から型へ写す純粋な関数（Intent 261016-business-data-views の U3 の L2、D5、
+// 業務データの API の応答を unknown から型へ写す純粋な関数（2026-10-16 の U3 の L2、D5、
 // U3-NFR4.24、計画 1.5）。
 // - 例外を投げず、形が違えば undefined を返す（画面は通信の失敗の表示にする）。行の値を含む Error を作らない。
-// - 列挙はすべて既知の一覧と照らす。知らない値は形の崩れ（参照の status・kind だけは入力不可に倒す。Intent
-//   261029-reference-lookup-cleanup の U3 の D3）。
+// - 列挙はすべて既知の一覧と照らす。知らない値は形の崩れ（参照の status・kind だけは入力不可に倒す。
+//   2026-10-29 の U3 の D3）。
 // - 値は文字か null のまま写し、数に直さない（BIGINT・DECIMAL の桁を失わない）。
 // - 写すのは型の項目だけ。知らない項目は無視する。カラムの名前は利用者の入力（DSL）のため、写すときは
 //   Object.fromEntries で作り（`__proto__` などの名前でも物の形を変えない）、読むときは Object.hasOwn で確かめる。
@@ -190,7 +190,7 @@ function parseValidation(value: Json): Partial<ColumnDefinition> | Invalid {
   return result
 }
 
-// ---- 他テーブル参照（Intent 261029-reference-lookup-cleanup の U3、D3・D18・X-1） ----
+// ---- 他テーブル参照（2026-10-29 の U3、D3・D18・X-1） ----
 
 /** ピッカーの1ページの行の数（U1 の D1） */
 export const PICKER_PAGE_SIZE = 20

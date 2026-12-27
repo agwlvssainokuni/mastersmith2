@@ -22,7 +22,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * テストの主体（{@link Actor}）の文字列の伏せ字の単体テスト（Intent 261016-business-data-views の U5、{@code security-design.md}
+ * テストの主体（{@link Actor}）の文字列の伏せ字の単体テスト（2026-10-16 の U5、{@code security-design.md}
  * S4.2）。
  */
 class RoleActorsTest {

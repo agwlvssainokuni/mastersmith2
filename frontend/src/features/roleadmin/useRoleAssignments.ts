@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S5 割り当ての状態と操作（Intent 261004-role-menu の U6、functional-spec.md の 3.3 W5.1〜W5.5・4.4・5節、D16〜D19、
+// S5 割り当ての状態と操作（2026-10-04 の U6、functional-spec.md の 3.3 W5.1〜W5.5・4.4・5節、D16〜D19、
 // frontend-components.md の 2.2、L4・L5、AC2.2.2・AC2.2.7〜AC2.2.9・AC2.2.15・AC2.2.16）。
 // - 割り当ての読み込みは latestLoad の世代で見分け、画面を離れた後の答えは捨てる。
 // - 候補の Modal を閉じたら、閉じ終わった後に割り当てを読み直す（開いたボタンへのフォーカスの戻しの後）。

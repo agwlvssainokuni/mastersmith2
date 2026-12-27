@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 /**
- * 内部DB の行の排他の失敗（待ちの上限切れ・行き詰まり）の扱いの共通部品（Intent 260930-user-admin の U3、
+ * 内部DB の行の排他の失敗（待ちの上限切れ・行き詰まり）の扱いの共通部品（2026-09-30 の U3、
  * {@code security-design.md} 7.1・7.2）。
  *
  * <p>排他の失敗の例外の連なりの最後（H2 の {@code MVStoreException}）の文には、排他されていた行の全部の列の値が入りうる。この

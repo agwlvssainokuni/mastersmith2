@@ -18,7 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import java.util.Objects;
 
 /**
- * ピッカーの検索の条件1つ（Intent 261029-reference-lookup-cleanup の U1、entities.md の ReferenceCondition）。本文の形を確かめた後の
+ * ピッカーの検索の条件1つ（2026-10-29 の U1、entities.md の ReferenceCondition）。本文の形を確かめた後の
  * 要求の値で、カラムはまだ DSL と照らしていない（照らすのは {@code ReferenceLookup}。BR5.3）。値が空の条件は SQL に使わない。
  */
 public record ReferenceCondition(String column, String value) {

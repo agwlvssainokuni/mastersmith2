@@ -29,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 初期管理者の救済の知らせを、救済と同じトランザクションで受けて、ログインの失敗回数を 0 にしてロックを解き、リフレッシュトークンを
- * すべて無効にする（Intent 261004-safety-carryover の FR1.2(c)(e)・FR1.2a）。{@code user} は {@code auth} を知らない
+ * すべて無効にする（2026-10-04 の FR1.2(c)(e)・FR1.2a）。{@code user} は {@code auth} を知らない
  * （{@link LoginAttemptStateInitializer} と同じ形）。
  *
  * <p>同じトランザクションの中で動くため、救済のどこかが例外を投げれば、ここでの書き換えも巻き戻る（FR1.2a）。テストの失敗の受け手より
@@ -37,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p><strong>書き換えの口との関係</strong>: 利用者の管理の書き換えの口（{@link RefreshTokenRevocationService}・
  * {@link LockAdministrationService}）は呼ばず、リポジトリを直接使う。その口を呼んでよいのは持ち主のクラスと
- * {@code useradmin.service} だけという決まり（Intent 260930-user-admin の BR7.3・NFR11.2、{@code UserAdminBoundaryArchitectureTest}）
+ * {@code useradmin.service} だけという決まり（2026-09-30 の BR7.3・NFR11.2、{@code UserAdminBoundaryArchitectureTest}）
  * を守るため。その結果、起動時の救済は {@code useradmin} を通らない2つ目の書き換えの経路になる（依頼者の決定 D2: A）。
  *
  * <p>ログには利用者 ID と無効にした件数だけを出し、トークンの値・ハッシュは出さない。

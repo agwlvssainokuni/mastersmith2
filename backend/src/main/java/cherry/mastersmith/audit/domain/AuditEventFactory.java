@@ -71,7 +71,7 @@ import java.time.Instant;
  * 成否と理由を記録する。メールアドレス（{@code enteredEmail}）は空で、氏名・検索の文字・失敗回数・トークンは出来事が持たないため、
  * 記録にも入らない。
  *
- * <p>初期管理者の作成と救済（Intent 261004-safety-carryover の FR1.5・FR1.6・FR1.6a）の出来事は、要求を持たないため接続元に
+ * <p>初期管理者の作成と救済（2026-10-04 の FR1.5・FR1.6・FR1.6a）の出来事は、要求を持たないため接続元に
  * {@link #SYSTEM_SOURCE_IP} を入れ、操作した人は空、対象の利用者に初期管理者を記録する。救済の行は当たった条件を決まった順につないだ値
  * （{@link InitialAdminRescueCondition#code(java.util.Set)}）を {@code rejection_kind} の列に入れる。メールアドレス・パスワードは
  * 出来事が持たないため、記録にも入らない。
@@ -252,7 +252,7 @@ public final class AuditEventFactory {
     }
 
     /**
-     * グループの操作の出来事から監査イベントを作る（Intent 261004-role-menu の U3、契約 C10、BR8.1〜BR8.6）。
+     * グループの操作の出来事から監査イベントを作る（2026-10-04 の U3、契約 C10、BR8.1〜BR8.6）。
      *
      * <p>成功も失敗も操作ごとの同じ種類で、結果は出来事が持つ。操作した人に操作した管理者、対象のグループと対象の利用者（メンバーの追加と
      * 外しだけ。いない ID のまま）を記録し、対象のロールは空。{@code detail} は決めたキーだけの JSON（グループ・利用者が無い拒否では空）。
@@ -275,7 +275,7 @@ public final class AuditEventFactory {
     }
 
     /**
-     * ロールの操作の出来事から監査イベントを作る（Intent 261004-role-menu の U4、契約 C10、BR11.1〜BR11.8）。
+     * ロールの操作の出来事から監査イベントを作る（2026-10-04 の U4、契約 C10、BR11.1〜BR11.8）。
      *
      * <p>成功も失敗も操作ごとの同じ種類で、結果は出来事が持つ。操作した人に操作した管理者、対象のロール（いない ID のまま）・対象の
      * 利用者・対象のグループを記録する。{@code detail} は決めたキーだけの JSON（ロールが無い拒否では空、上限を超える権限の変更は要約。
@@ -297,13 +297,13 @@ public final class AuditEventFactory {
                 AuditDetailJson.ofRole(event.detail()));
     }
 
-    /** 初期管理者の作成の出来事から監査イベントを作る（Intent 261004-safety-carryover の FR1.5・FR1.6）。 */
+    /** 初期管理者の作成の出来事から監査イベントを作る（2026-10-04 の FR1.5・FR1.6）。 */
     public static AuditEvent from(InitialAdminCreatedEvent event) {
         return AuditEvent.ofStartup(
                 event.occurredAt(), AuditEventType.INITIAL_ADMIN_CREATED, SYSTEM_SOURCE_IP, event.userId(), null);
     }
 
-    /** 初期管理者の救済の出来事から監査イベントを作る（Intent 261004-safety-carryover の FR1.5・FR1.6・FR1.6a）。 */
+    /** 初期管理者の救済の出来事から監査イベントを作る（2026-10-04 の FR1.5・FR1.6・FR1.6a）。 */
     public static AuditEvent from(InitialAdminRescuedEvent event) {
         return AuditEvent.ofStartup(
                 event.occurredAt(),
@@ -314,7 +314,7 @@ public final class AuditEventFactory {
     }
 
     /**
-     * 業務データの操作の出来事から監査イベントを作る（Intent 261016-business-data-views の U2、契約 C5、BR11.2〜BR11.4・BR11.6）。
+     * 業務データの操作の出来事から監査イベントを作る（2026-10-16 の U2、契約 C5、BR11.2〜BR11.4・BR11.6）。
      *
      * <p>操作ごとの種類で、結果（成功・失敗・確定したか分からない）と理由の値は出来事が持つ。対象のスキーマ・テーブル・作業ロールは足した
      * 列に、主キーは {@code detail}（出来事が上限に収めて作ったもの）に置く。メールアドレス・対象の利用者・招待・ロール・グループ・DSL の
@@ -337,7 +337,7 @@ public final class AuditEventFactory {
                 event.detail());
     }
 
-    /** 業務データの操作から監査イベントの種類を決める（Intent 261016-business-data-views の U2）。 */
+    /** 業務データの操作から監査イベントの種類を決める（2026-10-16 の U2）。 */
     public static AuditEventType businessDataEventTypeOf(WriteOperation operation) {
         return switch (operation) {
             case CREATE -> AuditEventType.BUSINESS_ROW_CREATED;
@@ -346,7 +346,7 @@ public final class AuditEventFactory {
         };
     }
 
-    /** 業務データの操作の結果を監査の結果に写す（Intent 261016-business-data-views の U2、NFR 設計 Q5: A）。 */
+    /** 業務データの操作の結果を監査の結果に写す（2026-10-16 の U2、NFR 設計 Q5: A）。 */
     public static AuditResult businessDataResultOf(BusinessDataAuditResult result) {
         return switch (result) {
             case SUCCESS -> AuditResult.SUCCESS;
@@ -356,7 +356,7 @@ public final class AuditEventFactory {
     }
 
     /**
-     * 業務データの操作の監査の理由の値を、監査の失敗の理由に写す（Intent 261016-business-data-views の U2、BR11.6。場合を尽くし、名前が
+     * 業務データの操作の監査の理由の値を、監査の失敗の理由に写す（2026-10-16 の U2、BR11.6。場合を尽くし、名前が
      * 同じことに頼らない）。
      */
     public static AuditFailureReason businessDataFailureReasonOf(BusinessDataAuditReason reason) {
@@ -540,8 +540,8 @@ public final class AuditEventFactory {
      * 監査イベントの種類から結果を決める。
      *
      * <p>パスワードの変更（{@link AuditEventType#PASSWORD_CHANGED}）と利用者の管理の操作の5つの種類、グループの操作の5つの種類
-     * とロールの操作の8つの種類（同じ Intent の U4）、業務データの操作の3つの種類（Intent
-     * 261016-business-data-views の U2）は成功も失敗も同じ種類で、結果は出来事が持つため、種類からは決められない（呼び出すと想定外の
+     * とロールの操作の8つの種類（同じ時の U4）、業務データの操作の3つの種類（
+     * 2026-10-16 の U2）は成功も失敗も同じ種類で、結果は出来事が持つため、種類からは決められない（呼び出すと想定外の
      * 誤り）。どの種類がどれに当たるかは、種類の定数の引数（{@code AuditEventType.ResultRule}）で決める。
      *
      * @throws IllegalArgumentException 種類から結果を決められないとき

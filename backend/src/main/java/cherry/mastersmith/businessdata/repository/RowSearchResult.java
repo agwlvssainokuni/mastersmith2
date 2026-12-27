@@ -33,7 +33,7 @@ public sealed interface RowSearchResult {
     }
 
     /**
-     * 件数を数えずに読めた（参照先の読み取り。Intent 261029-reference-lookup-cleanup の U1、BR11.4）。行の主キーの側に値のカラムの値
+     * 件数を数えずに読めた（参照先の読み取り。2026-10-29 の U1、BR11.4）。行の主キーの側に値のカラムの値
      * （切らない）を、値の側に表示の列（一覧の上限で切る）を持つ。
      */
     record Rows(List<RowRecord> rows) implements RowSearchResult {

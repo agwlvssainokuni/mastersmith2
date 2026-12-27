@@ -23,7 +23,7 @@ import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 応答の code から監査の理由の値への写しの単体テスト（Intent 261016-business-data-views の U2、BR11.3・BR11.6）。 */
+/** 応答の code から監査の理由の値への写しの単体テスト（2026-10-16 の U2、BR11.3・BR11.6）。 */
 class BusinessDataAuditReasonTest {
 
     /** 監査に残す拒否（BR11.3）。 */

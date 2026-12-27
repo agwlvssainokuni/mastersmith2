@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 書き込みの口に渡した処理の答え（Intent 261016-business-data-views の U2、BR9.3）の単体テスト。 */
+/** 書き込みの口に渡した処理の答え（2026-10-16 の U2、BR9.3）の単体テスト。 */
 class WriteStepTest {
 
     @Test

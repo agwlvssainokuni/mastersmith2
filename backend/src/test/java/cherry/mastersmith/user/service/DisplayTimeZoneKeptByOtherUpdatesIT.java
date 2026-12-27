@@ -37,7 +37,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 表示のタイムゾーンの列は、保存の 1 文のほかの更新（パスワードの変更・停止と再開・管理者の印・管理者による氏名と言語の変更）で消えない
- * こと、同じ利用者の 2 つの保存が重なっても保存後の 5 項目が片方の要求の値でそろうことの結合テスト（Intent 261102-timezone-ui-polish
+ * こと、同じ利用者の 2 つの保存が重なっても保存後の 5 項目が片方の要求の値でそろうことの結合テスト（2026-11-02
  * の U2、BR2.3・BR2.9・BR2.10、NFR4.1.5）。組み込みの H2。
  */
 @InternalDbSpringBootTest(properties = InternalDbSpringBootTest.FAST_BCRYPT)

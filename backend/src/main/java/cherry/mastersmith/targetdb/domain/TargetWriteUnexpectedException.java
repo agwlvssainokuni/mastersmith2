@@ -18,7 +18,7 @@ package cherry.mastersmith.targetdb.domain;
 import java.io.Serial;
 
 /**
- * 業務データの書き込みの口に渡した処理が、想定外の非検査の例外を投げたことを表す（Intent 261016-business-data-views の U2、
+ * 業務データの書き込みの口に渡した処理が、想定外の非検査の例外を投げたことを表す（2026-10-16 の U2、
  * {@link TargetReadUnexpectedException} と同じ形）。口の中だけで使い、口のメソッドの外へは出さない（口は
  * {@link TargetWriteOutcome.Failed} にして返す）。
  *

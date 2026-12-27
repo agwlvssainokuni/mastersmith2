@@ -473,7 +473,7 @@ public final class ReferenceTables {
         return settings;
     }
 
-    // ── 書き込みの組（Intent 261029-reference-lookup-cleanup の U2、計画の Step 8、9節 Q2: A） ──
+    // ── 書き込みの組（2026-10-29 の U2、計画の Step 8、9節 Q2: A） ──
 
     /** 参照先（{@code v} に一意の索引）。行の値: V1・V2・V3・K1・007・{@link #W_TRICKY}。 */
     public static final String W_TGT = "wt_tgt";

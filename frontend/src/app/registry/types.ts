@@ -36,7 +36,7 @@ export type VisibleWhen = 'LOGGED_IN' | 'ADMIN'
  * サイドバーの項目の区画（見出しの区分）。見出しの文言と区画の並びは骨組みが持つ。
  * 今は管理のメニューの区画 ADMIN だけ。業務のメニューは登録ではなく API から作るため、ここに足さない（契約 C2）。
  * 管理者でない利用者向けの項目はサイドバーに登録せず、自分向けの画面はユーザーメニューに置く（区画を足さない。
- * Intent 261015-deps-ui-carryover の FR5.2、features/README.md の「サイドバーの項目の区画とアイコン」）。
+ * 2026-10-15 の FR5.2、features/README.md の「サイドバーの項目の区画とアイコン」）。
  */
 export type SidebarSection = 'ADMIN'
 
@@ -79,7 +79,7 @@ interface UserMenuItemBase {
 /**
  * 差し込み口3「ユーザーメニューの項目の登録」。選んだときに操作を行う項目（`action`、例: ログアウト）か、
  * 登録済みの画面へ読み込み直しなしで移る項目（`path`、例: プリファレンス）のどちらか一方だけを持つ
- * （Intent 260925-user-management の U7 の機能設計 9.1）。どちらも無い・両方ある・登録されていない `path` は
+ * （2026-09-25 の U7 の機能設計 9.1）。どちらも無い・両方ある・登録されていない `path` は
  * 登録の検査が起動を止める（validateRegistrations）。
  */
 export type UserMenuItemRegistration =
@@ -94,7 +94,7 @@ export type UserMenuItemRegistration =
       path: string
       action?: never
       /**
-       * 移る直前に骨組みが1回呼ぶ関数（任意。Intent 261004-role-menu の U7 の L15）。例: ログアウトの項目が
+       * 移る直前に骨組みが1回呼ぶ関数（任意。2026-10-04 の U7 の L15）。例: ログアウトの項目が
        * ログアウトの印を立てる。`path` の項目だけに許し、関数でなければ登録の検査が起動を止める。
        */
       beforeNavigate?: () => void
@@ -125,7 +125,7 @@ export interface LoginStateProvider {
    */
   logout?: () => Promise<void>
   /**
-   * ログアウトの印を消す口（任意。Intent 261004-role-menu の U7 の L15）。ログインの機能（auth）が渡し、骨組みは
+   * ログアウトの印を消す口（任意。2026-10-04 の U7 の L15）。ログインの機能（auth）が渡し、骨組みは
    * `/logout` 以外の道が描かれたときに useClearLogoutIntent から呼ぶ（骨組みから機能を直接 import しないため）。
    */
   clearLogoutIntent?: () => void

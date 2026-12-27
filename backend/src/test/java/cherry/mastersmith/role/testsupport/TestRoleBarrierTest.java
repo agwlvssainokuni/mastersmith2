@@ -27,8 +27,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * ロールの待ち合わせの口のスレッドの記録（{@link Gate#arrivedThread()}・{@link Signal#passedThread()}）の単体テスト（Intent
- * 261016-business-data-views の U5、計画の Step 3）。
+ * ロールの待ち合わせの口のスレッドの記録（{@link Gate#arrivedThread()}・{@link Signal#passedThread()}）の単体テスト（
+ * 2026-10-16 の U5、計画の Step 3）。
  */
 class TestRoleBarrierTest {
 

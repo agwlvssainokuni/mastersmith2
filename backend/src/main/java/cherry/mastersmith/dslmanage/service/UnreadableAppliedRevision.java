@@ -33,8 +33,8 @@ import org.springframework.stereotype.Component;
  *   <li>内部DB には保存しない（再起動のたびに起動時の読み直しで決め直す）。
  * </ul>
  *
- * <p>あわせて、起動時に読めたが深すぎるメニューの枝を落とした版の ID と落とした項目の数も覚える（Intent 261015-deps-ui-carryover の
- * FR3.2、前の Intent のレビューの dsl-v2 R-08。今の状態の {@code prunedMenuItems} の元）。守りの決まりは読めなかった版と同じで、
+ * <p>あわせて、起動時に読めたが深すぎるメニューの枝を落とした版の ID と落とした項目の数も覚える（2026-10-15 の
+ * FR3.2、前の作業のレビューの dsl-v2 R-08。今の状態の {@code prunedMenuItems} の元）。守りの決まりは読めなかった版と同じで、
  * 書き換えるのは {@link DslStartupLoader} だけ、{@link DslLifecycle} は今の適用中の版の数（{@link #prunedMenuItems(UUID)}）だけを
  * 使う。新しい版は適用の検証で深さを確かめるため、版が変われば数は 0 になる。読めなかった版と落とした版は、同じ起動で両方にはならない
  * （どちらかを覚えると、もう片方を消す）。

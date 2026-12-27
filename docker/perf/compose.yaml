@@ -19,7 +19,7 @@
 # イメージは配備と同じ mastersmith2:local を使う（事前に docker compose build で作っておく）。手順は perf/README.md。
 # DSL の時間を測るときは、対象DB（MySQL・MariaDB・PostgreSQL）を profile で1つずつ起動し、
 # アプリの接続先を一時の環境ファイル（MASTERSMITH_PERF_APP_TARGETDB_ENV_FILE）で渡す。手順は perf/README.md の「DSL の時間を測る」。
-# 業務データの負荷の試験（Intent 261016-business-data-views の U1）では、対象DB の設定（バッファープール・共有バッファー）とメモリの上限を
+# 業務データの負荷の試験（2026-10-16 の U1）では、対象DB の設定（バッファープール・共有バッファー）とメモリの上限を
 # シェルの環境変数 MASTERSMITH_PERF_TARGETDB_* で上げる。渡さなければ既定（今の値）のままで、DSL の時間の測りは変わらない。
 # 値と手順は perf/README.md の「業務データの場面」。
 name: mastersmith-perf

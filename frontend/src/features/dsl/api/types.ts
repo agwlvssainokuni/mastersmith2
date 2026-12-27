@@ -59,7 +59,7 @@ export interface DslStatus {
   appliedUnreadable: boolean
   /**
    * 適用中の DSL を起動時に読んだときに落とした、深さの上限を超えるメニューの項目の数（落としていなければ 0。
-   * Intent 261015-deps-ui-carryover の FR3.2）
+   * 2026-10-15 の FR3.2）
    */
   prunedMenuItems: number
 }

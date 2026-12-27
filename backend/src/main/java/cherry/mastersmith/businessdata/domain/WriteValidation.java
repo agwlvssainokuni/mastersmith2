@@ -18,7 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import java.util.List;
 import java.util.Objects;
 
-/** 書き込みの要求の確かめの結果（Intent 261016-business-data-views の U2、BR2・BR3・BR4）。 */
+/** 書き込みの要求の確かめの結果（2026-10-16 の U2、BR2・BR3・BR4）。 */
 public sealed interface WriteValidation {
 
     /** 確かめを通った。 */

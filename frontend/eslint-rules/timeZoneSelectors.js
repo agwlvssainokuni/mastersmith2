@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 暗黙のタイムゾーン（ブラウザの既定）に頼る書き方を止める no-restricted-syntax の選択子（Intent 261102-timezone-ui-polish の U2、
+// 暗黙のタイムゾーン（ブラウザの既定）に頼る書き方を止める no-restricted-syntax の選択子（2026-11-02 の U2、
 // LC9、BR2.13・H4・SD6）。eslint.config.js と src/eslintTimeZoneRule.test.ts が同じものを読む（src/ の外に置き、計測の分母に入れない）。
 // - S1: ほかのファイルが `x.resolvedOptions().timeZone` を読む（ブラウザのタイムゾーンを読むのは browserTimeZone.ts だけ）
 // - S2: `Intl.DateTimeFormat` を timeZone の指定なしで作る・呼ぶ（`new Intl.DateTimeFormat('ja')`・`Intl.DateTimeFormat('ja', {})`）

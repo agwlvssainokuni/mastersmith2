@@ -30,7 +30,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 自分の作業ロールの API（Intent 261004-role-menu の U4、契約 C8、FS の 2.10）。ログインした利用者だけ（{@link ApiAccessLevel#AUTHENTICATED}。
+ * 自分の作業ロールの API（2026-10-04 の U4、契約 C8、FS の 2.10）。ログインした利用者だけ（{@link ApiAccessLevel#AUTHENTICATED}。
  * BR2.2）。主体は要求の文脈から読み、利用者を指す値を受け取らない。
  *
  * <ul>

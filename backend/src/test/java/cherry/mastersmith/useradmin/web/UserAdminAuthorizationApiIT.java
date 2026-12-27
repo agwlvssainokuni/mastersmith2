@@ -44,7 +44,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * 利用者の管理の7つの口の認可の表（7つの口 × 4つの主体 = 28 行。Intent 260930-user-admin の U2・U3、契約 C2・C3、BR1.1・BR4.1、
+ * 利用者の管理の7つの口の認可の表（7つの口 × 4つの主体 = 28 行。2026-09-30 の U2・U3、契約 C2・C3、BR1.1・BR4.1、
  * NFR1.1〜NFR1.3）の結合テスト。{@code team.md} の必須のテスト（権限ごとの API の認可のテストの共通の形）。
  *
  * <p>段4（テストの見直し）で、一覧（{@code UserAdminListApiIT}）・氏名と言語の変更（{@code UserAdminProfileApiIT}）・5つの管理の操作

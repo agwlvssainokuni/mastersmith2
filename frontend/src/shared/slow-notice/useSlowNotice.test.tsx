@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 //
-// 送信の待ちの案内と、送信中の2回目の呼び出しを捨てる口のテスト（Intent 261004-role-menu の U6 の L5、NFR2.10）。
-// groupadmin・roleadmin・roletransfer の複製にあった3つのテストを、共有のフックのテスト1つにまとめた（Intent
-// 261015-deps-ui-carryover の FR6.1・FR6.2。観点は前の Build and Test の Q3 C、role-admin-ui の R-02 のまま）。
+// 送信の待ちの案内と、送信中の2回目の呼び出しを捨てる口のテスト（2026-10-04 の U6 の L5、NFR2.10）。
+// groupadmin・roleadmin・roletransfer の複製にあった3つのテストを、共有のフックのテスト1つにまとめた（
+// 2026-10-15 の FR6.1・FR6.2。観点は前の Build and Test の Q3 C、role-admin-ui の R-02 のまま）。
 // 時計は Vitest の偽の時計で進め、実時刻と sleep に頼らない。5 秒の案内・送信中の2回目を捨てる・失敗の後に次を受け付けることは、
 // 画面のテスト（UserAdminPage.test.tsx）に任せた（3巡目 層の重なりで、ここから消した）。ここには外した後の確かめだけが残る。
 import { act, renderHook } from '@testing-library/react'

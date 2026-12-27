@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 最新の読み込みの見分けのテスト（Intent 261004-role-menu の U6 の L4、NFR2.11）。
+// 最新の読み込みの見分けのテスト（2026-10-04 の U6 の L4、NFR2.11）。
 import { describe, expect, it } from 'vitest'
 import { createLatestLoad } from './latestLoad'
 

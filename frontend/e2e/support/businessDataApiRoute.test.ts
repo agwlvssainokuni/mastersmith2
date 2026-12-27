@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 業務データの API の差し替えの口の純粋な部分の単体のテスト（Intent 261016-business-data-views の U3 の L10、計画 4.8 の P-8）。
+// 業務データの API の差し替えの口の純粋な部分の単体のテスト（2026-10-16 の U3 の L10、計画 4.8 の P-8）。
 import { describe, expect, it } from 'vitest'
 import { fixturePage, leafDefinition } from './businessDataFixtures'
 import {

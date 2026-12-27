@@ -38,7 +38,7 @@ import net.jqwik.api.Provide;
 import net.jqwik.api.constraints.IntRange;
 import net.jqwik.api.constraints.StringLength;
 
-/** 書き込みの要求の確かめの性質ベースのテスト（jqwik。Intent 261016-business-data-views の U2、NFR7.6）。 */
+/** 書き込みの要求の確かめの性質ベースのテスト（jqwik。2026-10-16 の U2、NFR7.6）。 */
 class WriteRequestValidatorPropertyTest {
 
     private static WriteValidation update(TableAccessView view, String column, String value) {

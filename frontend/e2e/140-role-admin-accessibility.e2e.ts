@@ -15,9 +15,9 @@
  */
 //
 // ビルドした WAR で、U6 の画面（S3〜S7・S9）を表示の設定の組ごとに実際のブラウザで確かめ、画面の時間を測って記録する
-// （Intent 261004-role-menu の U6、計画 9.1、tech-stack-decisions.md NFR4.4・NFR4.5、performance-design.md 4節、
+// （2026-10-04 の U6、計画 9.1、tech-stack-decisions.md NFR4.4・NFR4.5、performance-design.md 4節、
 // cicd-pipeline.md 7節）。
-// - 流れの E2E ではないため、team.md の「機能の Intent ごとに代表の流れを1本まで」に数えない（流れは 150）。
+// - 流れの E2E ではない（流れは 150）。
 // - 組ごとに1つのテスト（support/displayCombos.ts の 18 組）で、S3 の一覧・開いた Dropdown・名前の誤りの Modal、S4 の保存の
 //   誤り（BUSY）・未保存の確かめ・今の DSL に無い印、S5 の候補の Modal（利用停止・割り当て済み）・外すときの確かめ（D19）、
 //   S6 の詳細とメンバーの外しの Alert（D20）、S7 の結果の行を開いた状態と誤りの一覧、S9 の Modal を順に作り、axe の違反 0 件・
@@ -158,7 +158,7 @@ export function initialMockState(): MockState {
 
 /**
  * 1つの状態を検査し、注記 axe に件数と規則の名前だけを残す（support/axe.ts の inspectState）。labelCategories を渡した状態では、
- * 規則 label-content-name-mismatch の区分ごとの passes を確かめる（Intent 261016-business-data-views の B7、U4-NFR5.3）。
+ * 規則 label-content-name-mismatch の区分ごとの passes を確かめる（2026-10-16 の B7、U4-NFR5.3）。
  */
 function inspect(
   page: Page,
@@ -364,7 +364,7 @@ test.describe('140 role admin widths, paths and screen time (default combo)', ()
       await expect(page.getByTestId('roleadmin-table').locator('tbody tr').first()).toBeVisible()
       await inspect(page, label, 'S3-list')
       // 表の右端の行の操作のメニューが、360px を含む幅で画面に収まる（make-you-chic-ui a9309c4 の Dropdown の既定の
-      // max-width。Intent 261015-deps-ui-carryover の FR2.2・FR2.5）。
+      // max-width。2026-10-15 の FR2.2・FR2.5）。
       await page.getByRole('button', { name: `操作: ${LONG_ROLE_NAME}` }).click()
       await expectContained(page, 'menu', `${label} S3-menu-open`)
       await page.keyboard.press('Escape')

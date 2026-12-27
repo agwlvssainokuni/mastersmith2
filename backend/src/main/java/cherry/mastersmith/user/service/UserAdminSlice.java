@@ -18,7 +18,7 @@ package cherry.mastersmith.user.service;
 import cherry.mastersmith.user.domain.UserAdminSummary;
 import java.util.List;
 
-/** 利用者の一覧の1ページの読み出しの結果（Intent 260930-user-admin の U3、契約 C8 の findAdminPage の戻り値）。 */
+/** 利用者の一覧の1ページの読み出しの結果（2026-09-30 の U3、契約 C8 の findAdminPage の戻り値）。 */
 public record UserAdminSlice(List<UserAdminSummary> items, long total) {
 
     /** 一覧を変えられない写しにする。 */

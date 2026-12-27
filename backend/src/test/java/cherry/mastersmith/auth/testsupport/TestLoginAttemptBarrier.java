@@ -26,7 +26,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
 /**
- * ロックの状態の行を排他した直後の同時の重なりを確実に作るテストの待ち合わせの口（Intent 260930-user-admin の U3、BR3.6、
+ * ロックの状態の行を排他した直後の同時の重なりを確実に作るテストの待ち合わせの口（2026-09-30 の U3、BR3.6、
  * {@code reliability-design.md} 3節・6節）。失敗回数を戻す操作の1段目と、ログインの判定の両方が通る口を差し替える。
  *
  * <p>{@link #whileLocked(long, Callable)} で決めた利用者の行を1つ目が排他した直後に、渡した2つ目の操作を別のスレッドで始め、2つ目が

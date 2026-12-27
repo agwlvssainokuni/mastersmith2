@@ -37,7 +37,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  */
 class H2MigrationFilesUnchangedTest {
 
-    /** 版の番号 → H2 用の移行のファイルの SHA-256（この Intent の開始時点の中身）。 */
+    /** 版の番号 → H2 用の移行のファイルの SHA-256（この変更の開始時点の中身）。 */
     private static final Map<Integer, String> EXPECTED_SHA256 = Map.ofEntries(
             Map.entry(1, "4465d2ec521b03ab1891932a5694183533cbdfccbd82370499f761b2cc1e8579"),
             Map.entry(2, "f085d696cc031ab9584c4464b67e67313b502c2c98471f5866fab8cb414031d0"),

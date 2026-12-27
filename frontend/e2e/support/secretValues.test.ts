@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 報告に残してはならない値のファイルの単体のテスト（Intent 261016-business-data-views の U3 の L10、NFR 設計のレビュー R-07、
+// 報告に残してはならない値のファイルの単体のテスト（2026-10-16 の U3 の L10、NFR 設計のレビュー R-07、
 // 計画 D5: A）。値は一時のディレクトリにだけ書く。
 import { mkdtempSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 一覧と検索の状態のテスト（Intent 261016-business-data-views の U3 の L7、D3・D14・F2・F6・F8、計画 Step 10、
+// 一覧と検索の状態のテスト（2026-10-16 の U3 の L7、D3・D14・F2・F6・F8、計画 Step 10、
 // U3-NFR1.9・8.7、R-04）。作業ロールと業務のメニューは偽の API で包む。
 import { act, waitFor } from '@testing-library/react'
 import { useEffect } from 'react'
@@ -177,7 +177,7 @@ describe('useRowSearch', () => {
     expect(second.latest.state?.listState?.size).toBe(50)
   })
 
-  // Intent 261102-timezone-ui-polish の U4
+  // 2026-11-02 の U4
   it('converts an instant condition once and not again on paging, sorting or resizing', async () => {
     const definition = sampleDefinition({
       searchFields: [wireSearchField('at', { operator: 'EQUALS', valueType: 'DATETIME_TZ' })],

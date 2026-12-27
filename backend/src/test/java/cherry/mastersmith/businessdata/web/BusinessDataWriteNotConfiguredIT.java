@@ -45,7 +45,7 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 
 /**
- * 書き込みの資格情報が無い・片方だけのとき（Intent 261016-business-data-views の U2、計画の Step 21、BR1.7・BR9.1、AC3.3.1〜AC3.3.4）。
+ * 書き込みの資格情報が無い・片方だけのとき（2026-10-16 の U2、計画の Step 21、BR1.7・BR9.1、AC3.3.1〜AC3.3.4）。
  * PostgreSQL のコンテナ。書き込みは 409 {@code BUSINESS_WRITE_NOT_CONFIGURED}（権限の無い人には 403 のまま）、読み取りは動き続け、
  * 定義は {@code writeConfigured: false}、片方だけのときの WARN は項目の名前だけ（値を出さない）。
  */

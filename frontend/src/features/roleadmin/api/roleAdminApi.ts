@@ -15,7 +15,7 @@
  */
 //
 // ロールの管理の API（契約 C7。ロール・権限・割り当て・利用者のロール、候補の利用者とグループ）を呼ぶ関数
-// （Intent 261004-role-menu の U6、frontend-components.md の 3節、functional-spec.md の 1.2、L2、NFR1.4・NFR1.9・NFR2.2）。
+// （2026-10-04 の U6、frontend-components.md の 3節、functional-spec.md の 1.2、L2、NFR1.4・NFR1.9・NFR2.2）。
 // - すべて既存の ApiClient（apiRequest）を通し、トークン・401 での更新・Accept-Language は ApiClient に任せる。
 // - 失敗は ApiClient の ApiError のまま投げる。応答は型の項目だけを写した新しい値にし（知らない項目は捨てる）、
 //   必要な項目が無い・型が違う・列挙の知らない値の本文は通信の失敗（networkError）にする。

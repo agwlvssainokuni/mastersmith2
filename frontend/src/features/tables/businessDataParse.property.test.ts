@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 写しの関数の性質ベースのテスト（Intent 261016-business-data-views の U3 の L2、D29、U3-NFR4.24・7.10）。
+// 写しの関数の性質ベースのテスト（2026-10-16 の U3 の L2、D29、U3-NFR4.24・7.10）。
 // fast-check は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に一時的に書いて行い、
 // seed を記録に残す（team.md の Testing Posture）。
 import * as fc from 'fast-check'
@@ -94,7 +94,7 @@ describe('businessDataParse properties', () => {
     )
   })
 
-  // Intent 261029-reference-lookup-cleanup の U3（D3）: 知らない status は入力不可に倒す
+  // 2026-10-29 の U3（D3）: 知らない status は入力不可に倒す
   it('never throws on any reference status and keeps the status one of the three known values', async () => {
     await fc.assert(
       fc.property(fc.boolean(), fc.oneof(fc.string(), anyJson), (lookup, status) => {

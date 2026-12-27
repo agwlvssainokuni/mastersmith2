@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務のメニューの負荷の試験（Intent 261004-role-menu の U5 navigation、Bolt B7）の DSL を、ロールの準備の場面（rolePrepare）が使う
+// 業務のメニューの負荷の試験（2026-10-04 の U5 navigation、Bolt B7）の DSL を、ロールの準備の場面（rolePrepare）が使う
 // 版 2 の DSL（perf/dsl-timing.sh が生成した 100 テーブル × 100 カラムのスキーマ large）から作る。最上位の menus: の塊だけを行の単位で
 // 置き換え、スキーマとテーブルはそのまま残す（1万カラムのロールと同じ名前の上で絞り込みを働かせるため。計画の D-7）。
 // Node の標準の部品だけを使い、結果の置き場（build/ の下）にだけ書く。

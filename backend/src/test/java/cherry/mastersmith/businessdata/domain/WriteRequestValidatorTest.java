@@ -44,7 +44,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-/** 書き込みの要求の確かめの単体テスト（Intent 261016-business-data-views の U2、BR2・BR3・BR4、NFR4.9）。値はすべて架空。 */
+/** 書き込みの要求の確かめの単体テスト（2026-10-16 の U2、BR2・BR3・BR4、NFR4.9）。値はすべて架空。 */
 class WriteRequestValidatorTest {
 
     private static final cherry.mastersmith.dsl.domain.DisplayName CODE_MESSAGE =

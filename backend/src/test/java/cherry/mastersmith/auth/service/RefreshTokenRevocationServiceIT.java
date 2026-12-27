@@ -43,7 +43,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** リフレッシュトークンのまとめての無効化（契約 C1）の結合テスト（Intent 260930-user-admin の U1、BR5.1〜BR5.4）。 */
+/** リフレッシュトークンのまとめての無効化（契約 C1）の結合テスト（2026-09-30 の U1、BR5.1〜BR5.4）。 */
 @InternalDbSpringBootTest(properties = InternalDbSpringBootTest.FAST_BCRYPT)
 class RefreshTokenRevocationServiceIT {
 

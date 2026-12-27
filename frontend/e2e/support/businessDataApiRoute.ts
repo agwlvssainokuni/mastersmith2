@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務データの API の差し替えの口（Intent 261016-business-data-views の U3 の L10、NFR 要件 Q2: A、
+// 業務データの API の差し替えの口（2026-10-16 の U3 の L10、NFR 要件 Q2: A、
 // logical-components.md の L10）。170・185・160 で、アプリと同じオリジンの POST・PATCH の `/api/tables/*` を受ける。
 // - 見本は型を付けた1つの見本（businessDataFixtures.ts）。本文は前もって直列化した文字列で返す（測りの中に直列化の時間を
 //   入れない。frameApiRoute.ts と同じ形）。

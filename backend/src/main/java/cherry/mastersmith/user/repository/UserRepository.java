@@ -44,7 +44,7 @@ public interface UserRepository extends JpaRepository<User, Long>, UserRepositor
      * メールアドレスの利用者がいるかを返す。
      *
      * <p>メールアドレスは文字列にすると伏せる型で受ける（メソッドの呼び出しの追跡が引数を文字列にするため）。招待・登録の完了・初期管理者の
-     * 作成の経路はこの口を使う（初期管理者は Intent 260930-user-admin の B1 で移した）。ログインの照合は {@link #findByEmail(String)} を使う。
+     * 作成の経路はこの口を使う（初期管理者は 2026-09-30 の B1 で移した）。ログインの照合は {@link #findByEmail(String)} を使う。
      */
     @Query("select count(u) > 0 from User u where u.email = :#{#email.value()}")
     boolean existsByRedactedEmail(@Param("email") RedactedText email);
@@ -83,7 +83,7 @@ public interface UserRepository extends JpaRepository<User, Long>, UserRepositor
     int updateSuspended(@Param("userId") long userId, @Param("suspended") boolean suspended);
 
     /**
-     * 利用者の行を、登録した日時の古い順・利用者 ID の順に読む（検索なし。Intent 260930-user-admin の U3、BR1.1・BR1.2・BR1.6）。
+     * 利用者の行を、登録した日時の古い順・利用者 ID の順に読む（検索なし。2026-09-30 の U3、BR1.1・BR1.2・BR1.6）。
      *
      * <p>投影で読み、パスワードのハッシュの列を読まない。状態（管理者・停止中）で絞らない。全体の件数は {@link #count()} で数える。
      */
@@ -126,7 +126,7 @@ public interface UserRepository extends JpaRepository<User, Long>, UserRepositor
     List<UserAdminSummary> findAdminRowsBySearch(@Param("pattern") RedactedText pattern, Pageable pageable);
 
     /**
-     * 1人の利用者の要約の投影を読む（Intent 260930-user-admin の U3、契約 C8 の lockAdminRowsInIdOrder・lockUserRow・findAdminSummary、
+     * 1人の利用者の要約の投影を読む（2026-09-30 の U3、契約 C8 の lockAdminRowsInIdOrder・lockUserRow・findAdminSummary、
      * BR3.1・BR2.5）。排他しない。パスワードのハッシュの列を読まない。
      */
     @Query("select new cherry.mastersmith.user.domain.UserAdminSummary(u.userId, u.email, u.displayName, u.language,"
@@ -134,14 +134,14 @@ public interface UserRepository extends JpaRepository<User, Long>, UserRepositor
     Optional<UserAdminSummary> findAdminRow(@Param("userId") long userId);
 
     /**
-     * 有効な管理者（印を持ち停止していない利用者。ロック中も含む）の利用者 ID を、昇順に読む（Intent 260930-user-admin の U3、BR3.1・
+     * 有効な管理者（印を持ち停止していない利用者。ロック中も含む）の利用者 ID を、昇順に読む（2026-09-30 の U3、BR3.1・
      * BR3.2）。排他しない。管理者の行の排他の後に、別の問い合わせとして呼ぶ（待つ間に確定した変更を含めて数えるため）。
      */
     @Query("select u.userId from User u where u.adminFlag = true and u.suspended = false order by u.userId")
     List<Long> findActiveAdminIds();
 
     /**
-     * 管理者の印の列だけを書き換える（Intent 260930-user-admin の U3、契約 C8 の setAdmin、BR4.1・BR4.2）。
+     * 管理者の印の列だけを書き換える（2026-09-30 の U3、契約 C8 の setAdmin、BR4.1・BR4.2）。
      *
      * <p>ほかの列（停止の状態・氏名と表示の設定・パスワードのハッシュ）は書かない。書く前に持続化の文脈を書き出し、書いた後に文脈を空に
      * する（停止の列の更新と同じ形）。拒否の判定はしない。

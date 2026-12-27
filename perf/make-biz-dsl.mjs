@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務データの負荷の試験（Intent 261016-business-data-views の U1、Bolt B2）の DSL（書式の版 2）を作る。
+// 業務データの負荷の試験（2026-10-16 の U1、Bolt B2）の DSL（書式の版 2）を作る。
 // perf/biz/make-biz-seed.sh が作るスキーマ bizperf の3つの表（biz_item・biz_pair・biz_wide）と同じ形で書く（片方を変えるときは
 // 両方を変える）。型の名前は、既定の DSL の生成が DB の種類ごとに写す名前（PG は int4・int8 など、MySQL・MariaDB は int・bigint など）。
 //   biz_item: 100 カラムのすべてを一覧に出す（order 1〜100）。並べ替えは id（既定 ASC）と c_001（bizSearchLastSorted）だけ。
@@ -24,11 +24,11 @@
 //   biz_ref:  外部キーの参照先（U2 の書き込みの場面）。
 //   biz_new:  100 カラムの書き込みの表（U2）。主キー id は自動の採番で必須にしない、u_code は unique、ref_id は biz_ref を指す外部キー、
 //             n_001〜n_097 は文字の長い型（bizCreateLarge で 10,000 字ずつ入れる）。
-// 他テーブル参照の読み取りの場面（Intent 261029-reference-lookup-cleanup の U1、Bolt B2。NFR2.4）:
+// 他テーブル参照の読み取りの場面（2026-10-29 の U1、Bolt B2。NFR2.4）:
 //   biz_code200・biz_code201: REFERENCE の参照先（code・name。ちょうど 200 行と 201 行）。
 //   biz_refsrc200・biz_refsrc201: code が biz_code200・biz_code201 を指す REFERENCE（値 code・ラベル name。部品は select）。
 //   biz_refpick: item_id が biz_item を指す LOOKUP（値 id・ラベル c_007。検索は id の完全一致と c_010 の部分一致、一覧は c_007・c_001）。
-// 他テーブル参照の保存前の確かめの場面（Intent 261029-reference-lookup-cleanup の U2、Bolt B3。NFR2.21〜NFR2.24）:
+// 他テーブル参照の保存前の確かめの場面（2026-10-29 の U2、Bolt B3。NFR2.21〜NFR2.24）:
 //   biz_refcreate: 主キー id は自動の採番で必須にしない、code は biz_code200 を指す NOT NULL の REFERENCE（値 code・ラベル name。
 //                  部品は select）。biz_new の ref_id には参照の options を足さない（NFR2.23）。
 // メニューは表を1つずつ指す。Node の標準の部品だけを使い、指定した出力のファイル（build/ の下など）にだけ書く。

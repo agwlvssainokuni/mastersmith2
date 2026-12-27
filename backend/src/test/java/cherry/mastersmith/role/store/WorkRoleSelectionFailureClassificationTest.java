@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 
 /**
- * 作業ロールの保存の失敗が {@link RoleStoreClassifier} の区分に届く道の確かめ（Intent 261114-internal-db-postgresql の U2。計画の Step 8）。
+ * 作業ロールの保存の失敗が {@link RoleStoreClassifier} の区分に届く道の確かめ（2026-11-14 の U2。計画の Step 8）。
  * 待ちの上限切れ（H2・PostgreSQL の形）と、想定外の経路の {@link KeyedUpsertLostException} が、保存の鍵の種類
  * （{@value RoleStore#WORK_ROLE_SELECTION_KEY}）のまま結果の型か想定外の例外になる。
  */

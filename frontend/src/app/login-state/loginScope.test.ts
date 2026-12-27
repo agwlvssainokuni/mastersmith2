@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// ログインの範囲の知らせのテスト（Intent 261016-business-data-views の U3 の L4、計画 4.8 の P-1）。
+// ログインの範囲の知らせのテスト（2026-10-16 の U3 の L4、計画 4.8 の P-1）。
 import { describe, expect, it, vi } from 'vitest'
 import { notifyLoginScopeChanged, subscribeLoginScope } from './loginScope'
 

@@ -18,7 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import java.util.Objects;
 
 /**
- * 作成の必須の参照項目（参照のカラムで、作成で入力でき、NULL を許さないもの）の状態（Intent 261029-reference-lookup-cleanup の U2、
+ * 作成の必須の参照項目（参照のカラムで、作成で入力でき、NULL を許さないもの）の状態（2026-10-29 の U2、
  * entities.md の RequiredReferenceState、BR3.1〜BR3.5）。値を入れられるか（入力不可の行き止まりか）を表す。値を持たない。
  */
 public record RequiredReferenceState(String column, ReferenceStatus status, BodyState bodyState) {

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 読み取りの失敗の文と、定義の読み直しの判定（Intent 261016-business-data-views の U3 の L5、D4・D6、機能設計の 6.1、
+// 読み取りの失敗の文と、定義の読み直しの判定（2026-10-16 の U3 の L5、D4・D6、機能設計の 6.1、
 // 計画 4.6、U3-NFR6.3・8.7）。
 // - 文は code と reason だけで選ぶ。DB の文・制約の名前・入力した値・主キーの値は出さない。
 // - 知らない code は、状態コードの区分（4xx・5xx）ごとの決まった文に写す。通信の失敗は「読み込めませんでした」。
@@ -116,7 +116,7 @@ export const FIELD_ERROR_REASONS = [
 ] as const
 
 /**
- * 文を用意している日時の欄の画面だけの理由（Intent 261102-timezone-ui-polish の U4、D11・D19〜D21。サーバーには無い）。
+ * 文を用意している日時の欄の画面だけの理由（2026-11-02 の U4、D11・D19〜D21。サーバーには無い）。
  * DATE_TIME_GAP の文はタイムゾーンの名前（zone）を差し込む。
  */
 export const DATE_TIME_ERROR_REASONS = [

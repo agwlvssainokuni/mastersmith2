@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// U7 の骨組みの API の差し替えの口（Intent 261004-role-menu の U7 の L13、performance-design.md 4.1、計画 12節 D-12）。
+// U7 の骨組みの API の差し替えの口（2026-10-04 の U7 の L13、performance-design.md 4.1、計画 12節 D-12）。
 // page ごとに page.route の口を1つ張り、アプリと同じオリジンの `/api/me/work-role`・`/api/me/navigation`・
 // `/api/me/permissions/` の下の要求を受ける（/api/me そのものと認証の道は受けない）。業務データの API は
 // businessDataApiRoute.ts が受ける（置き場の問い合わせの道 `/api/me/table-access` はバックエンドから消えた）。

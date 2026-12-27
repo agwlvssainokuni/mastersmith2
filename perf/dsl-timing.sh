@@ -17,7 +17,7 @@
 # 対象DB の種類ごとに、対象DB とアプリを起動し、100 テーブル × 100 カラムのスキーマ large を作り、
 # 生成・表示（照合）・ダウンロード・適用・投入・戻しの時間と、生成の内訳（DEBUG のログ）、ヒープとコンテナのメモリを記録する。
 # 10MB 近くの DSL（正しいもの・誤りを含むもの）は、生成した DSL から perf/make-large-dsl.mjs で結果の置き場に作る。
-# DSL は書式の版 2（Intent 261004-role-menu の U2 dsl-v2。スキーマは1つ、メニューの table は {schema, name}）。
+# DSL は書式の版 2（2026-10-04 の U2 dsl-v2。スキーマは1つ、メニューの table は {schema, name}）。
 # ヒープの使用（/actuator/metrics/jvm.memory.used の heap）を、10MB の投入・表示と --busy の後に heap.tsv に記録する
 # （使い捨てのアプリにだけ health,metrics を公開する。配備したアプリの公開の範囲は変えない）。
 #
@@ -34,7 +34,7 @@
 #              起動し直した後の大きさ・止めた時間と終わり方・データの無事を記録（U4-STORAGE。最後に行う）
 #   --compact  --storage と組み合わせる。止める前に、アプリを止めずに内部DB を詰め直す道具（docker/hikari-pool.sh compact）を
 #              使い捨てのアプリに流し、前と後の大きさ・かかった時間・終わりの値・データの無事を compact.txt に記録し、storage.tsv に
-#              after-compact の行を足す（Intent 260925-storage-memory-fixes の FR1.4・NFR1）
+#              after-compact の行を足す（2026-09-25 の FR1.4・NFR1）
 # 環境変数:
 #   MASTERSMITH_IMAGE_TAG         使うイメージのタグ（既定 local）
 #   MASTERSMITH_CONTAINER_CPUS    アプリのコンテナの CPU の上限（既定 4）
@@ -106,7 +106,7 @@ if ((${#kinds[@]} == 0)); then
   echo "使い方: $0 [--ui] [--lang] [--pattern] [--busy] [--storage [--compact]] <postgres|mysql|mariadb>..." >&2
   exit 1
 fi
-# 内部DB の接続先の上書き（PERF_DB_URL）の形を、一時ディレクトリと使い捨ての環境を作る前に確かめる（Intent 261016-business-data-views の U5、
+# 内部DB の接続先の上書き（PERF_DB_URL）の形を、一時ディレクトリと使い捨ての環境を作る前に確かめる（2026-10-16 の U5、
 # security-design.md S1）。サブシェルの中で呼ばず、外れたら親を止める。
 # shellcheck source=perf/lib/perf-db-url.sh
 source "${ROOT}/perf/lib/perf-db-url.sh"

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 権限の受け渡しの画面の文言（Intent 261004-role-menu の U6 の D22〜D26・D28、frontend-components.md の 7節、NFR4.3・
+// 権限の受け渡しの画面の文言（2026-10-04 の U6 の D22〜D26・D28、frontend-components.md の 7節、NFR4.3・
 // NFR4.6）。鍵は `roletransfer.` で始め、ja・en を対で置く。誤りの理由（role の TransferError.Reason の 13 個）と
 // 知らない理由の汎用の文言を持つ。ロールの名前・対象の名前は訳さず、React の文字として描く。
 import type { FeatureMessages } from '../../app/registry/types'

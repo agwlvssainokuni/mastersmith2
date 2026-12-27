@@ -20,7 +20,7 @@ import java.util.Set;
 import java.util.StringJoiner;
 
 /**
- * 初期管理者の救済の条件（Intent 261004-safety-carryover の FR1.1・FR1.6a）。
+ * 初期管理者の救済の条件（2026-10-04 の FR1.1・FR1.6a）。
  *
  * <p>起動のたびに、初期管理者の設定のメールアドレスの利用者がこの条件のどれかに当たれば救う。宣言の順が、監査の行に記録するときの並びの順
  * である（{@link #code(Set)}）。

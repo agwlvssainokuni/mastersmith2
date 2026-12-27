@@ -30,7 +30,7 @@ import org.springframework.security.core.authority.AuthorityUtils;
  * <p>主体はトークンの値だけで作り、内部DB に利用者を作らない（判定は主体の値だけで決まるため）。利用者の値は検査の中で作る仮の値
  * （固定の利用者 ID と {@code example.com} の見本のメールアドレス）で、秘密の値は持たない。
  *
- * <p>後の Intent が権限で守る API を足すときは、{@link Subject} に主体（権限を持つ・欠く利用者）を、{@link #EXPECTED} に印の値の
+ * <p>後の作業が権限で守る API を足すときは、{@link Subject} に主体（権限を持つ・欠く利用者）を、{@link #EXPECTED} に印の値の
  * 行を足すだけで広げられる（security-design 7節）。
  */
 public final class ApiAccessSubjects {

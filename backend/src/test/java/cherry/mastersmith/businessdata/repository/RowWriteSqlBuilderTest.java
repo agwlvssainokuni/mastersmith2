@@ -43,7 +43,7 @@ import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 書き込みの SQL の文字の組み立ての単体テスト（Intent 261016-business-data-views の U2、BR5.1・BR6.2・BR7.1）。 */
+/** 書き込みの SQL の文字の組み立ての単体テスト（2026-10-16 の U2、BR5.1・BR6.2・BR7.1）。 */
 class RowWriteSqlBuilderTest {
 
     /** 記号を含む名前（引用符を二重にして引用する）。 */

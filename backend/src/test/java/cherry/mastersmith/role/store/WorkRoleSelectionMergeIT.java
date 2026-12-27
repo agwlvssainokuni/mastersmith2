@@ -42,7 +42,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 作業ロールの保存（「あれば更新・無ければ挿入」の共通の手順。Intent 261114-internal-db-postgresql の U2）の同時の実行の確かめ。
+ * 作業ロールの保存（「あれば更新・無ければ挿入」の共通の手順。2026-11-14 の U2）の同時の実行の確かめ。
  *
  * <p>前の版は H2 の {@code MERGE ... KEY} の待ちの振る舞いの見張りだったが、保存は H2 と PostgreSQL の両方に通る「更新 → 挿入 →
  * 重なりなら更新やり直し」の手順に替わったため、新しい手順の期待を確かめる。別の接続を待ち合わせ（{@code INFORMATION_SCHEMA.SESSIONS}

@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * カラム1つの検証の材料（サーバーの中だけで使う全体。Intent 261016-business-data-views の U2、entities.md の ColumnWriteRules、BR3・
+ * カラム1つの検証の材料（サーバーの中だけで使う全体。2026-10-16 の U2、entities.md の ColumnWriteRules、BR3・
  * BR4・BR5・BR14.2）。写しの DSL と DB の型から {@link ColumnWriteRulesFactory} だけが作り、サーバーの検証と定義の API の項目
  * （{@link ColumnValidation}）の両方の元にする。
  *

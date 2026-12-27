@@ -37,7 +37,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * ロールの割り当ての API（Intent 261004-role-menu の U4、契約 C7、FS の 2.8）。4つの口はすべて管理者だけ（{@link ApiAccessLevel#ADMIN}。
+ * ロールの割り当ての API（2026-10-04 の U4、契約 C7、FS の 2.8）。4つの口はすべて管理者だけ（{@link ApiAccessLevel#ADMIN}。
  * BR2.1）。
  *
  * <ul>

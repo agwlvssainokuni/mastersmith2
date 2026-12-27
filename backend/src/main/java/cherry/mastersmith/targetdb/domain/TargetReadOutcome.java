@@ -16,7 +16,7 @@
 package cherry.mastersmith.targetdb.domain;
 
 /**
- * 業務データの読み取りの口（{@code TargetReadAccess#withRead}）の結果（Intent 261016-business-data-views の U1、BR8.1、
+ * 業務データの読み取りの口（{@code TargetReadAccess#withRead}）の結果（2026-10-16 の U1、BR8.1、
  * logical-components.md の L8）。処理を呼んで終えた・設定が無い・接続を借りられない のどれか。
  *
  * <p>どの場合も、接続先・ユーザー名・パスワード・例外のメッセージと原因を持たない（型にその項目が無い）。

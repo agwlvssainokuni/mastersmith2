@@ -14,14 +14,14 @@
  * limitations under the License.
  */
 //
-// 業務データの値の書式（Intent 261016-business-data-views の U3 の L6、D15・D16、AC1.5.2〜AC1.5.8、U3-NFR4.20）。
+// 業務データの値の書式（2026-10-16 の U3 の L6、D15・D16、AC1.5.2〜AC1.5.8、U3-NFR4.20）。
 // - 純粋な関数。値は文字のまま扱い、数に直さない（BIGINT・DECIMAL の桁を失わない）。日英で同じ形にする。
 // - 表のセル・詳細・行のラベル（rowLabel）は、すべてこの関数の結果を使う。
 // - 返すのは文字だけで、HTML として解釈しない（呼ぶ側は React の文字として描く）。
 // - password（masked）は値の有無によらず `••••••`、BINARY は「（バイナリ）」、NULL は「（値なし）」。空の文字列は空のまま
 //   （NULL と見分ける）。サーバーは password と BINARY のカラムの値を返さない（項目が無い）。
-// - 時点を表す型（DATETIME_TZ）は、表示のタイムゾーンの状態を引数で受け、U1 の formatInstant で書式にする（Intent
-//   261102-timezone-ui-polish の U4、D1〜D7、計画 Step 7）。端数はサーバーが返した桁のまま（fractionDigits を渡さない）。
+// - 時点を表す型（DATETIME_TZ）は、表示のタイムゾーンの状態を引数で受け、U1 の formatInstant で書式にする（
+//   2026-11-02 の U4、D1〜D7、計画 Step 7）。端数はサーバーが返した桁のまま（fractionDigits を渡さない）。
 //   読めない値は元の文字のまま、表示のタイムゾーンの読み込みの失敗（error）では短い文（種類 unavailable）を出し、整形を呼ばない。
 //   読み込み中（loading）では呼ばない（画面が待つ。D10）。ほかの日時の型（DATETIME・DATE・TIME・TIME_TZ）は今のまま変換しない。
 import type { CellValue, ColumnDefinition, ListFormat } from './businessDataTypes'

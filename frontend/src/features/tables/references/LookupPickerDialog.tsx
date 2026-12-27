@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 参照ピッカーのダイアログ（M5。Intent 261029-reference-lookup-cleanup の U3、D21〜D30、frontend-components.md の 4.4）。
+// 参照ピッカーのダイアログ（M5。2026-10-29 の U3、D21〜D30、frontend-components.md の 4.4）。
 // - make-you-chic-ui の Modal（size="lg"・背景のクリックで閉じない・closeLabel）。開いたら最初の条件へ、閉じたら「選ぶ…」へ
 //   フォーカスを移す。Escape と「閉じる」で閉じ、値は変えない（D29）。
 // - 条件と「検索」は1つの <form>（Enter で検索）。入力の部品は searchInputFor（valueType と演算子。D22）。
@@ -22,8 +22,8 @@
 //   載せない。D34）。0 件では Table を描かず、2ページ目以降は「前のページへ」だけ（D26）。
 // - 状態の文: 初期・空の条件・検索中・0 件は role="status"、失敗・権限は role="alert"、件数の変化は aria-live="polite"。
 // - 行の値（ラベル・セル）は文字として描く（HTML にしない・href にしない）。
-// - 行のラベルはラベルの列の型、結果の列は列の valueType で、日時を表示のタイムゾーンの書式にする（Intent
-//   261102-timezone-ui-polish の U4、計画 Step 11、D32）。選んだ行は、返された値とラベルの文字のまま渡す（D33）。
+// - 行のラベルはラベルの列の型、結果の列は列の valueType で、日時を表示のタイムゾーンの書式にする（
+//   2026-11-02 の U4、計画 Step 11、D32）。選んだ行は、返された値とラベルの文字のまま渡す（D33）。
 // - 日時の一致の条件（計画 Step 13、D34・D26・D27）は DateTimeField（文字の欄と案内）。夏時間で2回ある時刻は、欄を離れたときか
 //   「検索」の押下で2択を出し、選ぶまで検索させない。押下で未選択なら2択の最初の選択肢へフォーカスを移す。
 import { Button, FormField, Modal, Select, Table, TextInput } from 'make-you-chic-ui'

@@ -14,7 +14,7 @@
 # limitations under the License.
 
 # dslMixed の1回の測りで、コンテナのメモリ（cgroup v2 の memory.peak と memory.stat の内訳）と内部DB のファイルの大きさを
-# 1秒ごとに記録する（Intent 261016-business-data-views の U5、機能設計 3節、cicd-pipeline.md 4節、計画の Step 11）。
+# 1秒ごとに記録する（2026-10-16 の U5、機能設計 3節、cicd-pipeline.md 4節、計画の Step 11）。
 # 1回分だけを受け持つ。配備したアプリを止める・起動し直す、caffeinate -dims、pmset の確かめ、環境の作り分け（既定・試し）、
 # 回の数え方、片付けは perf/README.md の (b) 節の手順で行う。
 #
@@ -153,7 +153,7 @@ complete_rows() {
     }'
 }
 
-# まとめを出す（合否は memory.peak / memory.max < 0.95 だけ（Intent 261027-perf-targets-review の FR1.2 で 0.9 から緩めた）。
+# まとめを出す（合否は memory.peak / memory.max < 0.95 だけ（2026-10-27 の FR1.2 で 0.9 から緩めた）。
 # 前の線 0.9 での判定は judge_090 に並べて出す（FR1.5）。並べる値は peak の時の内訳・anon の最大の割合・file と内部DB の
 # ファイルの伸び）。引数: TSV の置き場 peak.txt の置き場（無ければ /dev/null。比は NA になる）。
 # 線の値（0.95・前の線 0.9）は perf/README.md の「今の基準の一覧」の「k6 の外の線」の表と同じ値にする（変えたときは両方を直す）。

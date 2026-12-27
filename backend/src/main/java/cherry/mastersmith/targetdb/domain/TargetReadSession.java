@@ -20,8 +20,8 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * 業務データの読み取りの口（{@code TargetReadAccess}）が貸している間だけ使える、対象DB の接続と DB の種類の組（Intent
- * 261016-business-data-views の U1、BR8.1・BR10.1、entities.md の TargetReadSession）。
+ * 業務データの読み取りの口（{@code TargetReadAccess}）が貸している間だけ使える、対象DB の接続と DB の種類の組（
+ * 2026-10-16 の U1、BR8.1・BR10.1、entities.md の TargetReadSession）。
  *
  * <p>貸し出しの処理が戻ったら使えない。保存しない・戻り値にしない・口の外へ持ち出さない。接続を閉じるのは貸した口だけで、文を
  * 作るのは {@code businessdata.repository} の {@code RowSqlExecutor} だけ。

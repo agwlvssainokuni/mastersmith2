@@ -606,7 +606,7 @@ class DslAdminApiIT {
         assertThat(audit.dslRows()).hasSize(auditBefore);
     }
 
-    // ---- 書式の版 2（Intent 261004-role-menu の U2 dsl-v2）----
+    // ---- 書式の版 2（2026-10-04 の U2 dsl-v2）----
 
     /** 内部DB の DSL の状態（適用中・プレビュー・履歴）を読み直した写し（拒否の後に変わらないことを確かめる。NFR3.3）。 */
     private List<Map<String, Object>> storedState() {
@@ -777,7 +777,7 @@ class DslAdminApiIT {
     }
 
     /**
-     * DSL の管理の API のアクセス制御の一括の確かめ（もとの {@code DslAccessControlIT}。Intent 260923-dsl-schema-loader の U5、
+     * DSL の管理の API のアクセス制御の一括の確かめ（もとの {@code DslAccessControlIT}。2026-09-23 の U5、
      * BR8.1・BR8.1a・BR8.2、AC6.2.1〜AC6.2.3）。契約 C6 の 10 本の API を1つの一覧にし、未認証 401・管理者でない 403（アクセス
      * 拒否の監査の出来事つき）・管理者の成功を確かめ、401・403 では内部DB のプレビューと履歴が変わらないことを確かめる。各 API の
      * 個別の確かめはこのクラスの直下が持つ。

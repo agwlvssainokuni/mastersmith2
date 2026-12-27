@@ -15,7 +15,7 @@
  */
 //
 // グループ・ロールの名前の Modal・削除の確かめ・一覧の行の操作（NamedAdminNameDialog・NamedAdminDeleteDialog・
-// NamedAdminRowActions）の共通のテスト（テストからだけ使う。画面からは読み込まない。Intent 261004-role-menu の U6 の
+// NamedAdminRowActions）の共通のテスト（テストからだけ使う。画面からは読み込まない。2026-10-04 の U6 の
 // D3・D4・D6〜D8、functional-spec.md の 4.2・8.1・W3.4〜W3.6、AC1.1.7、NFR1.4）。groupadmin と roleadmin の
 // 名前の Modal・削除の確かめ・行の操作のテストが同じ形で写していたものを1つにし、各機能のテストのファイルが自分の違い
 // （NamedAdminTestProfile）を渡して呼ぶ。部品は NamedAdminTestProfile が描く（共通の部品に機能の接頭辞を渡す形と、
@@ -258,7 +258,7 @@ export function describeNamedAdminDeleteDialog<
 
 /**
  * 一覧の行の操作のテスト。「開く」のリンクの先と読み上げの名前、Dropdown の項目と bottom-end、busy の間はメニューを開かず
- * 選んでも呼ばないことを確かめる。行の操作の名前は見える文字で始める「操作: 〔名前〕」（Intent 261016-business-data-views の
+ * 選んでも呼ばないことを確かめる。行の操作の名前は見える文字で始める「操作: 〔名前〕」（2026-10-16 の
  * U4 の D1〜D4、U4-NFR5.5・6.1）。
  */
 export function describeNamedAdminRowActions<

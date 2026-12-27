@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 表示のタイムゾーンの提供元（Intent 261102-timezone-ui-polish の U2、LC6、BR2.12〜BR2.16、RD4・PD1）。
+// 表示のタイムゾーンの提供元（2026-11-02 の U2、LC6、BR2.12〜BR2.16、RD4・PD1）。
 // - ログイン中になったとき GET /api/me/preferences を 1 回読み、保存済みの名前（か未設定）から使う名前を決める。
 //   状態は loading・ready（timeZone と由来）・error。要求の世代で古い答えを捨て、未ログインで値と世代を捨てる。
 // - applySaved はプリファレンスの画面が読み込み・保存の成功で呼び、読み取りなしで値を切り替える（error からも回復する）。

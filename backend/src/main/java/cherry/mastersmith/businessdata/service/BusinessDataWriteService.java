@@ -87,7 +87,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 /**
- * 業務データの作成・更新・削除の業務処理（Intent 261016-business-data-views の U2、functional-spec.md の 2節・3節、
+ * 業務データの作成・更新・削除の業務処理（2026-10-16 の U2、functional-spec.md の 2節・3節、
  * logical-components.md の L3・L10）。
  *
  * <p>判定の順: ②〜④ は U1 の解決の口（権限の写しは要求1件で1回だけ取り、内部DB の短い読み取りで取り終える）→ ⑤ 定義が古い
@@ -102,7 +102,7 @@ import org.springframework.stereotype.Service;
  * <p>監査の出来事は、書き込みの口から戻った後（対象DB の接続を返した後）か、⑥ で拒んだ直後に出す。⑥ を残すのは、その操作の
  * 補助権限を持つ人の拒否だけ。
  *
- * <p>作成・更新では、⑨ と書き込みの口の間に保存前の参照の段を置く（Intent 261029-reference-lookup-cleanup の U2、BR1.1〜BR1.4。
+ * <p>作成・更新では、⑨ と書き込みの口の間に保存前の参照の段を置く（2026-10-29 の U2、BR1.1〜BR1.4。
  * この文書では U2 の機能設計に合わせて「⑩ 保存前の参照の段」、書き込みを「⑪」と呼ぶ）。読むものがあるときだけ {@code REFERENCE} の
  * 目的で読み取りの接続を1回借り、全体の締め切りで絞った session で更新前の行・必須の参照項目の状態・参照の確かめを順に読み、返して
  * から書き込みの接続を借りる。⑩ の対象DB の失敗では、このクラスのロガーで診断の WARN を1行（キーは {@code purpose}

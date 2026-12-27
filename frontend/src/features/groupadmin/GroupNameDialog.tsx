@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// グループの作成・名前の変更の Modal（Intent 261004-role-menu の U6 の D7・D4・D3、functional-spec.md の 4.2・W3.3・W3.4、
+// グループの作成・名前の変更の Modal（2026-10-04 の U6 の D7・D4・D3、functional-spec.md の 4.2・W3.3・W3.4、
 // frontend-components.md の 2.2）。本体は roleadmin と共通の src/shared/named-admin の NamedAdminNameDialog が持ち、この
 // ファイルは接頭辞 groupadmin（文言の鍵・data-testid・class の名前）を渡すだけ。
 import {

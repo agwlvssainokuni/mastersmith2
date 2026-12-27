@@ -15,7 +15,7 @@
 # 統合の後の再確認。ローカルの統合の前の関門と同じ ./gradlew verify を実行し、WAR を成果物として保存する。
 # あわせて、規模・テストの件数・カバレッジを実行の要約（Summary）に書き、カバレッジの HTML の報告を保存する（docs/verification.md）。
 # CI は秘密情報を使わない。使う Actions はコミットのハッシュで固定する（コメントは版の名前）。
-# 結合テストは -PitForks で N 個の JVM に分けて並べて流す（Intent 261108-ci-checks-release の FR4）。N は手動の実行の入力 it_forks、
+# 結合テストは -PitForks で N 個の JVM に分けて並べて流す（2026-11-08 の FR4）。N は手動の実行の入力 it_forks、
 # 無ければ IT_FORKS_DEFAULT。値が 1 以上の整数かは Gradle の側（backend/build.gradle.kts の itForks）が確かめて落とす。
 name: CI
 
@@ -45,7 +45,7 @@ concurrency:
 
 env:
   # 結合テストを並べる JVM の既定の数。2026-11-11 に CI の上で 2 と 3 を交互に3回ずつ比べ、検査の job の中央値が
-  # 短かった 3 に決めた（Intent 261110-deps-forks-review。docs/verification.md）
+  # 短かった 3 に決めた（2026-11-10。docs/verification.md）
   IT_FORKS_DEFAULT: "3"
   GITLEAKS_VERSION: 8.30.1
   GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
@@ -101,7 +101,7 @@ jobs:
         env:
           # 入力の値はシェルの文に直接埋め込まず、環境変数で渡す（push とタグのときは入力が無く、既定の値になる）
           IT_FORKS: ${{ inputs.it_forks || env.IT_FORKS_DEFAULT }}
-        # 並べる数は 1〜8 に限る（実行環境の資源を使い切らないため。Intent 261108-ci-checks-release のレビュー R-05）
+        # 並べる数は 1〜8 に限る（実行環境の資源を使い切らないため。2026-11-08 のレビュー R-05）
         run: |
           case "$IT_FORKS" in
             [1-8]) ;;
@@ -117,7 +117,7 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      # 内部DB の PostgreSQL の結合テスト（Intent 261114-internal-db-postgresql）。手動の実行で入力 internal_db_postgres を
+      # 内部DB の PostgreSQL の結合テスト（2026-11-14）。手動の実行で入力 internal_db_postgres を
       # true にしたときだけ流す（push とタグでは流さない）。コンテナで起動した実際の PostgreSQL を使い、CI では飛ばさずに失敗にする。
       - name: 内部DB の PostgreSQL の結合テストを実行する（手動の入力があるときだけ）
         if: inputs.internal_db_postgres == true

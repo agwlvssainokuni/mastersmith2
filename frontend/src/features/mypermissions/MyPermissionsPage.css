@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-/* 自分の権限の画面（S8。Intent 261004-role-menu の U7 の D24・D25、mockups の 10a 節） */
+/* 自分の権限の画面（S8。2026-10-04 の U7 の D24・D25、mockups の 10a 節） */
 .mypermissions-page {
   display: flex;
   flex-direction: column;

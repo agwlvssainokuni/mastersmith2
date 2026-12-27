@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 権限の受け渡しの API（契約 C7 の書き出し・確かめ・適用）の画面の側の型（Intent 261004-role-menu の U6、
+// 権限の受け渡しの API（契約 C7 の書き出し・確かめ・適用）の画面の側の型（2026-10-04 の U6、
 // frontend-components.md の 5節、L2・L8、NFR1.9）。応答の知らない項目は型に書かず捨てる。誤りの行・列は null がありうる
 // （role の TransferErrorItem。計画 2.3 の A15）。
 

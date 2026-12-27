@@ -55,7 +55,7 @@ for (const p of HEAVY_PATTERNS) {
   if (p.includes("'")) throw new Error('引用符を含みます')
 }
 
-/** 書式の版 2 のスキーマ名（Intent 261004-role-menu の U2 dsl-v2） */
+/** 書式の版 2 のスキーマ名（2026-10-04 の U2 dsl-v2） */
 const SCHEMA = 'perf'
 
 function dsl(withPattern) {

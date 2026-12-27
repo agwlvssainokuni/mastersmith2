@@ -30,7 +30,7 @@ import org.springframework.security.web.access.intercept.RequestAuthorizationCon
  * 要求ごとに内部DBから読んだ {@link AuthenticatedUser} である（画面から送られた値・トークンの中身は使わない）。U3 は DB を
  * 読まない。
  *
- * <p>後続 Intent F で役割・権限の判定を足す場所はここになる（ADR-003）。
+ * <p>後の作業 F で役割・権限の判定を足す場所はここになる（ADR-003）。
  */
 public class AdminAuthorizationManager implements AuthorizationManager<RequestAuthorizationContext> {
 

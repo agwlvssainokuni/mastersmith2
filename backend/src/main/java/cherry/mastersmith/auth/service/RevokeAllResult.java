@@ -15,7 +15,7 @@
  */
 package cherry.mastersmith.auth.service;
 
-/** リフレッシュトークンのまとめての無効化の結果（契約 C1、Intent 260930-user-admin の U1）。 */
+/** リフレッシュトークンのまとめての無効化の結果（契約 C1、2026-09-30 の U1）。 */
 public record RevokeAllResult(int revoked) {
 
     /** 無効にした行の数が 0 以上であることを確かめる。 */

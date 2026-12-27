@@ -19,7 +19,7 @@ import cherry.mastersmith.businessdata.domain.RowWriteFailure;
 import java.util.List;
 import java.util.Objects;
 
-/** 一意の事前の問い合わせ（と違反の後の一意の確かめ）の結果（Intent 261016-business-data-views の U2、BR5.1・BR6.2）。 */
+/** 一意の事前の問い合わせ（と違反の後の一意の確かめ）の結果（2026-10-16 の U2、BR5.1・BR6.2）。 */
 public sealed interface RowPrecheckResult {
 
     /** 重なる行は無い（問い合わせるカラムが無いときを含む）。 */

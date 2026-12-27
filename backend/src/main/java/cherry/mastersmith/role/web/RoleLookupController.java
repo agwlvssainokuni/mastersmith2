@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * グループと利用者の側からロールを読む API（Intent 261004-role-menu の U4、契約 C7、FS の 2.8 の読み取り）。2つの口はどちらも管理者だけ
+ * グループと利用者の側からロールを読む API（2026-10-04 の U4、契約 C7、FS の 2.8 の読み取り）。2つの口はどちらも管理者だけ
  * （{@link ApiAccessLevel#ADMIN}。BR2.1）。監査に残さない。
  *
  * <ul>

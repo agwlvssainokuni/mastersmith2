@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S4 の右の表（Intent 261004-role-menu の U6 の D11・D13・D14、functional-spec.md の W4.2〜W4.6、frontend-components.md
+// S4 の右の表（2026-10-04 の U6 の D11・D13・D14、functional-spec.md の W4.2〜W4.6、frontend-components.md
 // の 2.2・8節）。選んだ節の設定（スキーマなら主権限・CREATE・DELETE、テーブルはそれに業務のメニューの文字）と、
 // テーブルのときはカラムの表（主権限だけ）を出す。Select の読み上げの名前に対象を入れ、実効の値は文字で区別する
 // （明示・継承の元・既定。補助権限は「可」「不可」と明示のときだけ「（明示）」）。写しで変えた行は「（未保存）」を添え、

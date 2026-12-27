@@ -40,7 +40,7 @@ public final class UserProblemTypes {
     /**
      * 操作・変更の対象の利用者がいない（404）。利用者の管理（useradmin）とグループのメンバーの追加（group）が使う。
      *
-     * <p>Intent 260930-user-admin で {@code useradmin.domain} に置いた定義を、Intent 261004-role-menu の U3 で code・状態コード・文言を
+     * <p>2026-09-30 で {@code useradmin.domain} に置いた定義を、2026-10-04 の U3 で code・状態コード・文言を
      * 変えずにここへ移した。ほかの機能が {@code useradmin} に依存せずに同じ code を使えるようにするため。説明文に対象の
      * 利用者のメールアドレス・氏名・ID を載せない。
      */

@@ -18,7 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import java.util.Objects;
 
 /**
- * U2 に向けた2つ目の口 {@code countState} の結果（Intent 261029-reference-lookup-cleanup の U1、機能設計の D7、entities.md の
+ * U2 に向けた2つ目の口 {@code countState} の結果（2026-10-29 の U1、機能設計の D7、entities.md の
  * ReferenceCountState、BR9.7）。値・ラベル・件数そのものを持たない。
  */
 public sealed interface ReferenceCountState {

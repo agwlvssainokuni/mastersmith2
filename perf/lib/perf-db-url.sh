@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# 使い捨ての環境の内部DB の接続先（PERF_DB_URL）の形を確かめる関数（Intent 261016-business-data-views の U5、
+# 使い捨ての環境の内部DB の接続先（PERF_DB_URL）の形を確かめる関数（2026-10-16 の U5、
 # security-design.md S1、計画の 4.6）。perf/dsl-timing.sh が source で読み、使い捨ての環境を起動する前に呼ぶ。
 #
 # 受け付ける形:

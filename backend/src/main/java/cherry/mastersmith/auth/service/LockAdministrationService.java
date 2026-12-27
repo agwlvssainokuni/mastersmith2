@@ -34,7 +34,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Authentication の、利用者の管理に向けた口（Intent 260930-user-admin の U3、契約 C8 の Authentication の口）。
+ * Authentication の、利用者の管理に向けた口（2026-09-30 の U3、契約 C8 の Authentication の口）。
  *
  * <p>一覧のロックの判定（{@link #lockViewsOf(Collection)}、B3）と、失敗回数を戻す操作の2段の口（{@link #prepareFailureReset(long)}・
  * {@link #completeFailureReset(long)}、B4。FS の D6）を持つ。失敗回数そのものとダミーの行は外へ渡さない。

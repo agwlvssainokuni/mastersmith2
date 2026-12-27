@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 要素の鍵の関数（L3）の単体のテスト（Intent 261016-business-data-views の U4、security-design.md の 2節、NFR 設計の
+// 要素の鍵の関数（L3）の単体のテスト（2026-10-16 の U4、security-design.md の 2節、NFR 設計の
 // レビューの R-01・R-03・R-04、U4-NFR4.5）。jsdom の document に、make-you-chic-ui と画面の DOM の形をまねた見本を組む
 // （Dropdown のトリガーは data-testid="dropdown-trigger"・aria-haspopup・aria-expanded、メニューは body の直下の
 // data-testid="dropdown-menu"、トップバーのトリガーは button.mycui-topbar-user-trigger）。値は架空のもの。

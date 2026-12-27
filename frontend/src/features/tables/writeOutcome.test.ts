@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 書き込みの結果の分け方のテスト（Intent 261016-business-data-views の U3 の L5、計画 Step 27、4.3 の R-01・R-03）。
+// 書き込みの結果の分け方のテスト（2026-10-16 の U3 の L5、計画 Step 27、4.3 の R-01・R-03）。
 import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { networkError, type ApiResponseError } from '../../shared/api-client/apiError'

@@ -48,7 +48,7 @@ import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 外へ送る設定を有効にしたとき、プリファレンスの保存の要求で、拒否された表示のタイムゾーンの値と氏名がトレースの属性・ログの
- * エクスポートに含まれないことの結合テスト（Intent 261102-timezone-ui-polish の U2、SD3）。送り先はテストの中で起動する受け手。
+ * エクスポートに含まれないことの結合テスト（2026-11-02 の U2、SD3）。送り先はテストの中で起動する受け手。
  */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,

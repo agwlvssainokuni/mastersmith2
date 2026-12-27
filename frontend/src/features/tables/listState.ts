@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 一覧の状態の既定と、定義が変わったときの直し（Intent 261016-business-data-views の U3 の L6、D3・D10・D11、F1 の 3・F6 の 2）。
+// 一覧の状態の既定と、定義が変わったときの直し（2026-10-16 の U3 の L6、D3・D10・D11、F1 の 3・F6 の 2）。
 // - 既定: 検索は search.default の値、並べ替えは送らない（サーバーの既定の並び）、1ページ目、20 件。検索の領域は、すべての
 //   項目が折りたたみの欄にあるときだけ閉じて始める。
 // - 定義が変わったとき: 今の定義に無い検索の入力と、並べ替えに使えなくなった並べ替えを外し、1ページ目から読み直す。
@@ -23,8 +23,8 @@ import { DEFAULT_PAGE_SIZE } from './listPaging'
 import { defaultSearchInputs } from './searchConditions'
 
 /**
- * 一覧の既定の状態。時点を表す型の検索の既定の値は、表示のタイムゾーンの壁時計の文字にする（D28。Intent
- * 261102-timezone-ui-polish の U4）。表示のタイムゾーンがまだ無ければ、その項目は空にする（記憶に置く前の既定の状態は
+ * 一覧の既定の状態。時点を表す型の検索の既定の値は、表示のタイムゾーンの壁時計の文字にする（D28。
+ * 2026-11-02 の U4）。表示のタイムゾーンがまだ無ければ、その項目は空にする（記憶に置く前の既定の状態は
  * 描くたびに作り直すため、ready になった後の描画で入る）。
  */
 export function defaultListState(definition: TableDefinition, timeZone: string | null): ListState {

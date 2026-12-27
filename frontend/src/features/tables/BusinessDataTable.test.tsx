@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務データの一覧の表のテスト（Intent 261016-business-data-views の U3 の L7、D7〜D10・D14〜D17、計画 Step 12、
+// 業務データの一覧の表のテスト（2026-10-16 の U3 の L7、D7〜D10・D14〜D17、計画 Step 12、
 // U3-NFR2.11・4.20・4.21・5.9、U4 の R-02）。
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

@@ -156,7 +156,7 @@ class InvitationConcurrencyIT {
     /**
      * 同じメールアドレスへの招待の重なりで招待中の一意の制約（{@code uk_invitations_pending_email}）の違反が起きても、重なったメール
      * アドレスと H2 の違反の文がアプリのログと監査の行に出ないこと（もとは {@code InvitationSecretLeakIT.UniqueViolation#traceLevel}。
-     * Intent 261003-user-admin-followup の FR8.1・FR8.2。3巡目 伏せ字で移した）。
+     * 2026-10-03 の FR8.1・FR8.2。3巡目 伏せ字で移した）。
      *
      * <p>重なりは {@link #onlyOneIsCreated} と同じ待ち合わせ（{@link TestInvitationBarrier#insertTogether(int)}）で確実に作り、
      * {@code cherry.mastersmith} のロガーを重なりの間だけ TRACE にして確かめる（もとはクラスの全体の設定で TRACE にしていた。確かめる

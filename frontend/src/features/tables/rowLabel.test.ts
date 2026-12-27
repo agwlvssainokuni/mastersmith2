@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 行のラベルのテスト（Intent 261016-business-data-views の U3 の L6、D9・R-02、計画 Step 7、U3-NFR5.9）。
+// 行のラベルのテスト（2026-10-16 の U3 の L6、D9・R-02、計画 Step 7、U3-NFR5.9）。
 // 時点を表す型の部分。タイムゾーンは引数で明示に渡す。
 import { describe, expect, it } from 'vitest'
 import { rowLabelParts, rowLabelText, rowLinkColumn, rowLinkText } from './rowLabel'

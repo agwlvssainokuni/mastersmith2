@@ -19,7 +19,7 @@
 // - Temporal の道: 実行環境に Temporal があれば、Temporal.Instant の toZonedDateTimeISO の offsetNanoseconds から時差を求める。
 //   Intl.DateTimeFormat は作らない（生成 0 回・formatToParts 0 回）。
 // - Intl の道: Temporal が無い環境（Safari など）では、名前ごとに整形器を 1 つ作って使い捨て、formatToParts を 1 回だけ呼び、
-//   「壁時計の数字を UTC とみなした秒 − 元の時点の秒」で時差を求める（前の Intent の U1 の NFR Design の Q1: A と同じ求め方。
+//   「壁時計の数字を UTC とみなした秒 − 元の時点の秒」で時差を求める（前の作業の U1 の NFR Design の Q1: A と同じ求め方。
 //   timeZoneName: 'longOffset' は使わない）。
 // - どちらの道も、名前の検査（timeZoneGate の passesNameCheck）を先に 1 回行い、共有の整形器のキャッシュ（getFormatter）は
 //   使わず、入れもしない。解釈できない名前・時差が求まらない・壁時計の年が 0001〜9999 を外れる（formatInstant が読めない値に

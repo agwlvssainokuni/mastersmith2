@@ -81,8 +81,8 @@ public record TargetDbProperties(
         /**
          * 読み取りの5つの目的（生成・照合・一覧・詳細・参照先）のうち、最も長い上限を返す（読み取りのプールのドライバーの通信の待ちの計算に使う。BR8.2、基盤の設計の
          * レビュー R-01）。書き込みの上限は入れない（書き込みのプールは専用で、通信の待ちを書き込みの上限から別に計算する。U2 の基盤の
-         * 設計 2.1）。参照先の上限は、20 秒より長くしたときに通信の待ちが問い合わせの上限より先に切れないよう入れる（Intent
-         * 261029-reference-lookup-cleanup の U1、reliability-design.md 1.1）。
+         * 設計 2.1）。参照先の上限は、20 秒より長くしたときに通信の待ちが問い合わせの上限より先に切れないよう入れる（
+         * 2026-10-29 の U1、reliability-design.md 1.1）。
          */
         public Duration longest() {
             Duration longest = generate;

@@ -13,8 +13,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# 業務データの読み取りの場面の p95 の線の試し（Intent 261027-perf-targets-review の FR1.1・FR1.4・FR2.6）と、他テーブル参照の読み取りの
-# 場面（Intent 261029-reference-lookup-cleanup の U1、NFR2.1）と保存前の確かめの場面（同じ Intent の U2、NFR2.21）の線の試し。
+# 業務データの読み取りの場面の p95 の線の試し（2026-10-27 の FR1.1・FR1.4・FR2.6）と、他テーブル参照の読み取りの
+# 場面（2026-10-29 の U1、NFR2.1）と保存前の確かめの場面（同じ時の U2、NFR2.21）の線の試し。
 # k6 の inspect（台本を読み込むだけ。アプリ・対象DB・ネットワークには触れない）で場面ごとの閾値を取り出し、期待の表と照らす。
 # 場面名の取り違えで緩み過ぎた場面が無いことも、表の全件の一致で確かめる。
 #
@@ -76,7 +76,7 @@ for c in "${CASES[@]}"; do
   fi
 done
 
-# op を持つ場面（Intent 261102-timezone-ui-polish の U2、NFR2.1.3・NFR2.1.4）。iteration_duration は op ごとに p(95)<1000、checks は rate==1、
+# op を持つ場面（2026-11-02 の U2、NFR2.1.3・NFR2.1.4）。iteration_duration は op ごとに p(95)<1000、checks は rate==1、
 # http_req_duration は名前ごとに p(95)<1000。表は「場面名|op をカンマ区切り|要求の名前をカンマ区切り」。
 OP_CASES=(
   "preferencesSaveTimeZone|set,clear,invalid|preferencesSaveTimeZone,preferencesSaveTimeZoneInvalid"

@@ -16,9 +16,9 @@
 package cherry.mastersmith.audit.domain;
 
 /**
- * 監査イベントの種類（BR1.2、FR9.2。DSL の操作は Intent 260923-dsl-schema-loader の U4、契約 C7。パスワードの変更は Intent
- * 260925-user-management の U2、招待と登録は同じ Intent の U3、契約 C8。利用者の管理の操作は Intent 260930-user-admin の U3、
- * 契約 C6。初期管理者の作成と救済は Intent 261004-safety-carryover の FR1.5）。
+ * 監査イベントの種類（BR1.2、FR9.2。DSL の操作は 2026-09-23 の U4、契約 C7。パスワードの変更は
+ * 2026-09-25 の U2、招待と登録は同じ時の U3、契約 C8。利用者の管理の操作は 2026-09-30 の U3、
+ * 契約 C6。初期管理者の作成と救済は 2026-10-04 の FR1.5）。
  *
  * <p>どの定数も、種類から決まる結果（{@code ResultRule}）と、DSL の操作か（書き込みに失敗したときの ERROR に DSL の項目を載せるか）を
  * 引数で明示する。既定の値を置かないため、種類を足すときに決め忘れるとコンパイルで気づける（2巡目 段2で、
@@ -45,7 +45,7 @@ public enum AuditEventType {
     DSL_PREVIEW_DISCARDED(ResultRule.SUCCESS, true),
     /** パスワードの変更（成功と今のパスワードの誤り。結果は出来事が持つ）。 */
     PASSWORD_CHANGED(ResultRule.FROM_EVENT, false),
-    /** 招待した（Intent 260925-user-management の U3、契約 C8）。 */
+    /** 招待した（2026-09-25 の U3、契約 C8）。 */
     INVITATION_ISSUED(ResultRule.SUCCESS, false),
     /** 招待を送り直した（U3）。 */
     INVITATION_RESENT(ResultRule.SUCCESS, false),
@@ -55,60 +55,60 @@ public enum AuditEventType {
     REGISTRATION_COMPLETED(ResultRule.SUCCESS, false),
     /** 登録の完了の要求のリンクを拒否した（U3。リンクの確かめの失敗・入力の誤りは記録しない）。 */
     REGISTRATION_FAILED(ResultRule.FAILURE, false),
-    /** 管理者の印を付けた（Intent 260930-user-admin の U3、契約 C6。成功と失敗は結果で分ける）。 */
+    /** 管理者の印を付けた（2026-09-30 の U3、契約 C6。成功と失敗は結果で分ける）。 */
     USER_ADMIN_GRANTED(ResultRule.FROM_EVENT, false),
-    /** 管理者の印を外した（Intent 260930-user-admin の U3）。 */
+    /** 管理者の印を外した（2026-09-30 の U3）。 */
     USER_ADMIN_REVOKED(ResultRule.FROM_EVENT, false),
-    /** 利用を止めた（Intent 260930-user-admin の U3）。 */
+    /** 利用を止めた（2026-09-30 の U3）。 */
     USER_SUSPENDED(ResultRule.FROM_EVENT, false),
-    /** 停止を解いた（Intent 260930-user-admin の U3）。 */
+    /** 停止を解いた（2026-09-30 の U3）。 */
     USER_RESUMED(ResultRule.FROM_EVENT, false),
-    /** ログインの失敗回数を戻した（Intent 260930-user-admin の U3）。 */
+    /** ログインの失敗回数を戻した（2026-09-30 の U3）。 */
     LOGIN_FAILURES_RESET(ResultRule.FROM_EVENT, false),
-    /** 起動時に初期管理者を作成した（Intent 261004-safety-carryover の FR1.5。操作した人は空、接続元は {@code system}）。 */
+    /** 起動時に初期管理者を作成した（2026-10-04 の FR1.5。操作した人は空、接続元は {@code system}）。 */
     INITIAL_ADMIN_CREATED(ResultRule.SUCCESS, false),
     /**
-     * 起動時に初期管理者を救済した（Intent 261004-safety-carryover の FR1.5・FR1.6a。操作した人は空、接続元は {@code system}、
+     * 起動時に初期管理者を救済した（2026-10-04 の FR1.5・FR1.6a。操作した人は空、接続元は {@code system}、
      * 当たった条件は {@code rejection_kind} の列）。
      */
     INITIAL_ADMIN_RESCUED(ResultRule.SUCCESS, false),
-    /** グループを作った（Intent 261004-role-menu の U3、契約 C10。成功と失敗は結果で分ける）。 */
+    /** グループを作った（2026-10-04 の U3、契約 C10。成功と失敗は結果で分ける）。 */
     GROUP_CREATED(ResultRule.FROM_EVENT, false),
-    /** グループの名前を変えた（Intent 261004-role-menu の U3）。 */
+    /** グループの名前を変えた（2026-10-04 の U3）。 */
     GROUP_RENAMED(ResultRule.FROM_EVENT, false),
-    /** グループを消した（Intent 261004-role-menu の U3）。 */
+    /** グループを消した（2026-10-04 の U3）。 */
     GROUP_DELETED(ResultRule.FROM_EVENT, false),
-    /** グループにメンバーを足した（Intent 261004-role-menu の U3）。 */
+    /** グループにメンバーを足した（2026-10-04 の U3）。 */
     GROUP_MEMBER_ADDED(ResultRule.FROM_EVENT, false),
-    /** グループからメンバーを外した（Intent 261004-role-menu の U3）。 */
+    /** グループからメンバーを外した（2026-10-04 の U3）。 */
     GROUP_MEMBER_REMOVED(ResultRule.FROM_EVENT, false),
-    /** ロールを作った（Intent 261004-role-menu の U4、契約 C10。成功と失敗は結果で分ける）。 */
+    /** ロールを作った（2026-10-04 の U4、契約 C10。成功と失敗は結果で分ける）。 */
     ROLE_CREATED(ResultRule.FROM_EVENT, false),
-    /** ロールの名前を変えた（Intent 261004-role-menu の U4）。 */
+    /** ロールの名前を変えた（2026-10-04 の U4）。 */
     ROLE_RENAMED(ResultRule.FROM_EVENT, false),
-    /** ロールを消した（Intent 261004-role-menu の U4）。 */
+    /** ロールを消した（2026-10-04 の U4）。 */
     ROLE_DELETED(ResultRule.FROM_EVENT, false),
-    /** ロールの権限の設定を変えた（保存と、今の DSL に無い設定を消す操作。Intent 261004-role-menu の U4）。 */
+    /** ロールの権限の設定を変えた（保存と、今の DSL に無い設定を消す操作。2026-10-04 の U4）。 */
     ROLE_PERMISSION_CHANGED(ResultRule.FROM_EVENT, false),
-    /** 利用者・グループにロールを割り当てた（Intent 261004-role-menu の U4。成功と失敗は結果で分ける）。 */
+    /** 利用者・グループにロールを割り当てた（2026-10-04 の U4。成功と失敗は結果で分ける）。 */
     ROLE_ASSIGNED(ResultRule.FROM_EVENT, false),
-    /** 利用者・グループからロールの割り当てを外した（Intent 261004-role-menu の U4）。 */
+    /** 利用者・グループからロールの割り当てを外した（2026-10-04 の U4）。 */
     ROLE_UNASSIGNED(ResultRule.FROM_EVENT, false),
-    /** 自分の作業ロールを切り替えた（Intent 261004-role-menu の U4。何も変えない切り替えは残さない）。 */
+    /** 自分の作業ロールを切り替えた（2026-10-04 の U4。何も変えない切り替えは残さない）。 */
     WORK_ROLE_SWITCHED(ResultRule.FROM_EVENT, false),
     /**
-     * 権限の YAML を適用した（Intent 261004-role-menu の U4。1回の適用を1行にし、対象の列は空で detail にロールごとの要約。確かめと
+     * 権限の YAML を適用した（2026-10-04 の U4。1回の適用を1行にし、対象の列は空で detail にロールごとの要約。確かめと
      * 書き出しは残さない）。
      */
     ROLE_TRANSFER_APPLIED(ResultRule.FROM_EVENT, false),
     /**
-     * 業務データの行を作った（Intent 261016-business-data-views の U2、契約 C5、BR11.2・BR11.3。成功と失敗は結果で分ける。対象の
+     * 業務データの行を作った（2026-10-16 の U2、契約 C5、BR11.2・BR11.3。成功と失敗は結果で分ける。対象の
      * スキーマ・テーブル・作業ロールは足した列、主キーは detail）。
      */
     BUSINESS_ROW_CREATED(ResultRule.FROM_EVENT, false),
-    /** 業務データの行を更新した（Intent 261016-business-data-views の U2）。 */
+    /** 業務データの行を更新した（2026-10-16 の U2）。 */
     BUSINESS_ROW_UPDATED(ResultRule.FROM_EVENT, false),
-    /** 業務データの行を削除した（Intent 261016-business-data-views の U2）。 */
+    /** 業務データの行を削除した（2026-10-16 の U2）。 */
     BUSINESS_ROW_DELETED(ResultRule.FROM_EVENT, false);
 
     /** 種類から決まる結果（BR1.2）。 */
@@ -135,7 +135,7 @@ public enum AuditEventType {
         return resultRule;
     }
 
-    /** DSL の操作の種類かを返す（Intent 260923-dsl-schema-loader の U4。書き込みに失敗したときの ERROR に DSL の項目を載せる）。 */
+    /** DSL の操作の種類かを返す（2026-09-23 の U4。書き込みに失敗したときの ERROR に DSL の項目を載せる）。 */
     public boolean isDslOperation() {
         return dslOperation;
     }

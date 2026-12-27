@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 業務データの読み取りと書き込みの API のテスト（Intent 261016-business-data-views の U3 の L1、計画 Step 5・27、U3-NFR1.9・4.23・4.24）。
+// 業務データの読み取りと書き込みの API のテスト（2026-10-16 の U3 の L1、計画 Step 5・27、U3-NFR1.9・4.23・4.24）。
 // fetch を差し替えて ApiClient（apiRequest）を通す。
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { resetApiClient } from '../../shared/api-client/apiClient'
@@ -258,7 +258,7 @@ describe('businessDataApi writes', () => {
   })
 })
 
-describe('businessDataApi reference calls (Intent 261029-reference-lookup-cleanup U3)', () => {
+describe('businessDataApi reference calls (2026-10-29 U3)', () => {
   it('adds the purpose to the definition body only when given', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(200, wireDefinition()))
     await getDefinition(SAMPLE_REF, undefined, 'CREATE')

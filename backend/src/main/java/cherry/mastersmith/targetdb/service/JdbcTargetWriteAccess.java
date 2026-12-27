@@ -45,7 +45,7 @@ import org.springframework.transaction.TransactionSystemException;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * JDBC で業務データの書き込みの接続を貸す {@link TargetWriteAccess}（Intent 261016-business-data-views の U2、BR9.3・BR10.1、
+ * JDBC で業務データの書き込みの接続を貸す {@link TargetWriteAccess}（2026-10-16 の U2、BR9.3・BR10.1、
  * reliability-design.md の 2節・3節・7節、logical-components.md の L9）。
  *
  * <p>内部DB のトランザクションに乗せないため、{@code @Transactional} は付けない。名前つきの書き込みの管理者の

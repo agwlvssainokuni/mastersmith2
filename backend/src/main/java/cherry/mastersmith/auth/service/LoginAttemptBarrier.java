@@ -16,7 +16,7 @@
 package cherry.mastersmith.auth.service;
 
 /**
- * ロックの状態の行を排他した直後に呼ぶ待ち合わせの口（Intent 260930-user-admin の U3、BR3.6、{@code reliability-design.md} 6節）。
+ * ロックの状態の行を排他した直後に呼ぶ待ち合わせの口（2026-09-30 の U3、BR3.6、{@code reliability-design.md} 6節）。
  *
  * <p>失敗回数を戻す操作の1段目と、ログインの判定（実在の利用者の行を排他した直後。ダミーの行では呼ばない）の両方から呼ぶ。本番は
  * 何もしない既定の部品（{@link NoOpLoginAttemptBarrier}）を使い、本番のコードの流れと順は変えない。同時の重なりの結合テストが差し替えて、

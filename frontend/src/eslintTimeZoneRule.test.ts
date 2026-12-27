@@ -15,7 +15,7 @@
  */
 // @vitest-environment node
 //
-// 暗黙のタイムゾーンを止める ESLint の規則（eslint.config.js、eslint-rules/timeZoneSelectors.js。Intent 261102-timezone-ui-polish の
+// 暗黙のタイムゾーンを止める ESLint の規則（eslint.config.js、eslint-rules/timeZoneSelectors.js。2026-11-02 の
 // U2、BR2.13・H4・SD6）の効きの確かめ。ESLint の部品に frontend/eslint.config.js を読ませ、lintText に見本の文と道を渡して
 // 誤りの有無を見る（見本の文はこのファイルの中に置き、src/ に補助のファイルを作らない）。ESLint の部品の最初の読み込みは遅いため、
 // 1回だけ作り、ほかのテストより先に 1 つだけで流す（vitest.config.ts の eslint-config プロジェクト）。

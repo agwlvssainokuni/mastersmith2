@@ -26,7 +26,7 @@ const LoginPage = lazy(() =>
   import('./LoginPage').then((module) => ({ default: module.LoginPage })),
 )
 
-// ログアウトは道 /logout への移動にする（Intent 261004-role-menu の U7 の D27。S4 の未保存の確かめを当てるため）。
+// ログアウトは道 /logout への移動にする（2026-10-04 の U7 の D27。S4 の未保存の確かめを当てるため）。
 // 画面は遅延読み込みで、入口の JavaScript に入れない（計画 11節）。
 const LogoutPage = lazy(() =>
   import('./LogoutPage').then((module) => ({ default: module.LogoutPage })),

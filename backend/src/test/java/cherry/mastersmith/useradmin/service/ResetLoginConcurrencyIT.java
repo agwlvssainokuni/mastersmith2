@@ -43,7 +43,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * 失敗回数を戻す操作と、しきい値に届くログインの重なりの結合テスト（Intent 260930-user-admin の U3、AC4.1.5、FR5.4、BR3.4・BR3.6、
+ * 失敗回数を戻す操作と、しきい値に届くログインの重なりの結合テスト（2026-09-30 の U3、AC4.1.5、FR5.4、BR3.4・BR3.6、
  * NFR4.2、FS の 2.9）。
  *
  * <p>失敗回数はしきい値−1（設定の既定 5 から 4）。どちらが先にロックの状態の行を排他しても、2つを順に行った結果の一方に一致し、5xx に

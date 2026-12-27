@@ -266,7 +266,7 @@ export function useUserAdmin({ api, t, reportForbidden, applyOwnProfile }: UseUs
     }
     setFailure(null)
     if (action === 'viewRoles') {
-      // 読み取りの Modal を開くだけ（確かめを出さない。Intent 261004-role-menu の U6 の D27）。
+      // 読み取りの Modal を開くだけ（確かめを出さない。2026-10-04 の U6 の D27）。
       setRolesUser(user)
       return
     }

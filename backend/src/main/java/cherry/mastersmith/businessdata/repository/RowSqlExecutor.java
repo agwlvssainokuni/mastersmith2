@@ -60,7 +60,7 @@ import org.springframework.stereotype.Component;
  * メソッドの中では作らない（SpotBugs の除外をメソッドの名前で絞るため。U1 の計画の A2、U2 の計画の A2・A3）。MySQL・MariaDB の
  * タイムゾーンは接続を作るときの初期化の文で付ける（U2 の D5: A）ため、貸し出しの始めの文は流さない。
  *
- * <p>書き込みのメソッド（Intent 261016-business-data-views の U2、BR5〜BR8・BR10）は、貸し出し中の {@link TargetWriteSession} を受け、
+ * <p>書き込みのメソッド（2026-10-16 の U2、BR5〜BR8・BR10）は、貸し出し中の {@link TargetWriteSession} を受け、
  * 文ごとに書き込みの上限を付け、{@code SQLException} と非検査の例外をメソッドの中で受けて、段つきの {@link RowWriteFailure} を持つ結果の
  * 型にして返す（U1 R-02 を先に避ける）。確定・巻き戻しはしない（書き込みの口が答えに従って行う）。
  */

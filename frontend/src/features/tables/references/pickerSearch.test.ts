@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 参照ピッカーの検索の条件とページの表示のテスト（Intent 261029-reference-lookup-cleanup の U3、D22〜D26、R-02）。
+// 参照ピッカーの検索の条件とページの表示のテスト（2026-10-29 の U3、D22〜D26、R-02）。
 // fast-check は失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に書いて行い、seed を記録に残す。
 import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
@@ -61,7 +61,7 @@ describe('searchInputFor (D22)', () => {
     ],
     ['BOOLEAN', { kind: 'boolean' }],
     ['DATE', { kind: 'text', type: 'date', hintKeys: ['tables.form.dateHint'] }],
-    // 日時は文字の入力（Intent 261102-timezone-ui-polish の U4、D34。「UTC で入れる」の案内を出さない）
+    // 日時は文字の入力（2026-11-02 の U4、D34。「UTC で入れる」の案内を出さない）
     ['DATETIME', { kind: 'text', type: 'text', hintKeys: [], dateTime: 'local' }],
     ['DATETIME_TZ', { kind: 'text', type: 'text', hintKeys: [], dateTime: 'instant' }],
     ['TIME', { kind: 'text', type: 'text', hintKeys: [] }],

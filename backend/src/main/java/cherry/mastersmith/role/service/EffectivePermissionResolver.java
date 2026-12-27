@@ -22,7 +22,7 @@ import cherry.mastersmith.role.domain.WorkRoleRef;
 import java.util.Optional;
 
 /**
- * 実効の権限の解決の口（契約 C5、{@code logical-components.md} の L4、BR5.3〜BR5.5・BR7.2、NFR2.3）。U5 navigation と後の Intent が使う。
+ * 実効の権限の解決の口（契約 C5、{@code logical-components.md} の L4、BR5.3〜BR5.5・BR7.2、NFR2.3）。U5 navigation と後の作業が使う。
  *
  * <p>どの口も要求ごとに内部DB の割り当て・作業ロールの保存・設定から求め、トークン・画面から送られた値・要求をまたぐキャッシュを使わない。
  * 実効の権限は有効な作業ロールの設定だけで決め、ほかのロールの設定を合算せず、管理者の印も使わない。作業ロールが

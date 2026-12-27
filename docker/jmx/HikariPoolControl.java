@@ -30,7 +30,7 @@ import javax.management.remote.JMXConnectorFactory;
 import javax.management.remote.JMXServiceURL;
 
 /*
- * アプリの内部DB（組み込みの H2）のファイルを、アプリを止めずに詰め直す運用の道具（Intent 260925-storage-memory-fixes の FR1）。
+ * アプリの内部DB（組み込みの H2）のファイルを、アプリを止めずに詰め直す運用の道具（2026-09-25 の FR1）。
  * 入口は docker/hikari-pool.sh で、このファイルはそこから JDK のイメージの一時のコンテナの中で動く（依存なしの1ファイル）。
  *
  * アプリのコンテナと PID・ネットワークの名前空間を共有し、同じ利用者の番号で、アプリの JVM（PID 1）に attach する。
@@ -43,7 +43,7 @@ import javax.management.remote.JMXServiceURL;
  *            閉じたときに、接続先の DEFRAG_ALWAYS=TRUE に従って H2 が詰め直す。どこで失敗・中断しても、再開を必ず試みる
  *            （補充の途中で一時停止すると、破棄の後に補充の途中の接続が1本だけ足され、0 本にならず取りこぼすため、
  *            先に補充が済むのを待つ。済む条件はプールの上限に届くか、待機の接続が最小の空きの数に届くか。
- *            前の Intent の結合テスト H2CompactionByPoolSuspensionIT の awaitFillSettled と同じ）
+ *            前の作業の結合テスト H2CompactionByPoolSuspensionIT の awaitFillSettled と同じ）
  *   resume   再開だけ行う（再開し忘れ・道具の途中の終わりからの戻し）
  *
  * 終わりの値: 0 成功、1 詰め直していない・終わりを確かめられない（再開は済み）、2 使い方・前提の誤り、3 再開に失敗した。

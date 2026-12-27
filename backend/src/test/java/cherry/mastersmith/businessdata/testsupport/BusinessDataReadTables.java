@@ -71,7 +71,7 @@ public final class BusinessDataReadTables {
     /** PostgreSQL の {@code timetz} の表。 */
     public static final String ZONED = "zoned";
 
-    /** 日時・時刻の型 × 桁 0・3・6 と、読めない値（製品ごと）の表（Intent 261102-timezone-ui-polish の U3）。 */
+    /** 日時・時刻の型 × 桁 0・3・6 と、読めない値（製品ごと）の表（2026-11-02 の U3）。 */
     public static final String TIMES = "times";
 
     /** 名前に引用符・{@code ;}・{@code --}・バッククォート・改行を含むカラム。 */

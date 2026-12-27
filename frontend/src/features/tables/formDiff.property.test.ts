@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 本文の写しと画面の検証の性質ベースのテスト（Intent 261016-business-data-views の U3 の L5、計画 Step 29、D29）。
+// 本文の写しと画面の検証の性質ベースのテスト（2026-10-16 の U3 の L5、計画 Step 29、D29）。
 // fast-check は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に一時的に書いて行い、
 // seed を記録に残す（team.md の Testing Posture）。
 import * as fc from 'fast-check'
@@ -210,7 +210,7 @@ describe('formDiff date time properties', () => {
   })
 })
 
-// Intent 261029-reference-lookup-cleanup の U3（D15・X-5）
+// 2026-10-29 の U3（D15・X-5）
 describe('formDiff locked columns property', () => {
   it('never puts a locked column into the body', async () => {
     await fc.assert(

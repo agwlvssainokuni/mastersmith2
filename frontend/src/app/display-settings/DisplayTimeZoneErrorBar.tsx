@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 表示のタイムゾーンの読み込み失敗の知らせ（Intent 261102-timezone-ui-polish の U2、LC8、BR2.20）。管理の画面の上の 1 か所に置き、
+// 表示のタイムゾーンの読み込み失敗の知らせ（2026-11-02 の U2、LC8、BR2.20）。管理の画面の上の 1 か所に置き、
 // 提供元が error のときだけ短い文と「もう一度読み込む」を出す。error 以外では何も描かない。
 import { Alert, Button } from 'make-you-chic-ui'
 import { useMessages } from '../i18n/I18nProvider'

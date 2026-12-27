@@ -22,7 +22,7 @@ import cherry.mastersmith.businessdata.domain.WriteValues;
 import java.util.Map;
 
 /**
- * 作成の API の本文（{@code POST /api/tables/rows}、Intent 261016-business-data-views の U2、契約 C3 を X1 の形にしたもの）。値は文字か
+ * 作成の API の本文（{@code POST /api/tables/rows}、2026-10-16 の U2、契約 C3 を X1 の形にしたもの）。値は文字か
  * null で受け、サーバーが型として読む。
  */
 public record RowCreateRequest(String schema, String table, DefinitionIdBody definitionId, Map<String, String> values) {

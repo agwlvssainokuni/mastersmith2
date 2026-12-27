@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務データの画面の上限の定数（Intent 261016-business-data-views の U3 の L6、U3-NFR4.23、計画 1.5・4.3 の R-13）。
+// 業務データの画面の上限の定数（2026-10-16 の U3 の L6、U3-NFR4.23、計画 1.5・4.3 の R-13）。
 // 判定はサーバーを正とし、画面はサーバーと同じ値で先に止めるだけ。値の長さはコードポイントで数える
 // （shared/validation/codePoints.ts の countCodePoints。Java の String.codePointCount と同じ数え方）。
 

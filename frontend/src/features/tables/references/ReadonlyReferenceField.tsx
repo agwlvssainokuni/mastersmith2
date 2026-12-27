@@ -14,13 +14,13 @@
  * limitations under the License.
  */
 //
-// 入力不可の参照の項目（M2・M3・M7。Intent 261029-reference-lookup-cleanup の U3、D11〜D14、security-design.md 2.1）。
+// 入力不可の参照の項目（M2・M3・M7。2026-10-29 の U3、D11〜D14、security-design.md 2.1）。
 // - 読み取り専用の TextInput（readOnly・aria-readonly）を FormField で包む。disabled にしない（Tab で止まり値を読める）。
 // - 値は保存されている値そのもの（参照先のラベルは出さない）。作成では空。値を変える口を持たない。
 // - 説明文は helperText: 作成の必須（blockedRequired）なら D13 の理由ごとの文、そうでなければ D12 の理由ごとの文。
 //   開いた直後は helperText（role="alert"・aria-invalid を付けない。NFR 設計の Q1: A）。保存を押した後の誤りだけを
 //   FormField の error（role="alert"）に渡す。
-// - 値の日時は、参照元のカラムの型で表示のタイムゾーンの書式にする（Intent 261102-timezone-ui-polish の U4、計画 Step 11、
+// - 値の日時は、参照元のカラムの型で表示のタイムゾーンの書式にする（2026-11-02 の U4、計画 Step 11、
 //   D32）。表示だけで、送る値には使わない（入力不可の項目は送らない）。
 import { FormField, TextInput } from 'make-you-chic-ui'
 import { useTranslation } from 'react-i18next'

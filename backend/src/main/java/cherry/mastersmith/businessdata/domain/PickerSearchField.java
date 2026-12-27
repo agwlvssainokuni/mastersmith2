@@ -19,7 +19,7 @@ import cherry.mastersmith.dsl.domain.DisplayName;
 import java.util.Objects;
 
 /**
- * ピッカーの検索の条件1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の PickerSearchField）。使える条件
+ * ピッカーの検索の条件1つ（2026-10-29 の U1、契約 C2、entities.md の PickerSearchField）。使える条件
  * だけを作る。
  */
 public record PickerSearchField(String column, DisplayName displayName, SearchMode operator, ValueType valueType) {

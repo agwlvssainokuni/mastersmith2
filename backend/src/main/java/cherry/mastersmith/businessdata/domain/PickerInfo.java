@@ -18,7 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import java.util.List;
 
 /**
- * LOOKUP のピッカーの情報（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の PickerInfo）。参照先のスキーマ名・
+ * LOOKUP のピッカーの情報（2026-10-29 の U1、契約 C2、entities.md の PickerInfo）。参照先のスキーマ名・
  * テーブル名を持たない。
  */
 public record PickerInfo(List<PickerSearchField> searchFields, List<PickerListColumn> listColumns) {

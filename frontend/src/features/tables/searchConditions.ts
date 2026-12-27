@@ -14,13 +14,13 @@
  * limitations under the License.
  */
 //
-// 検索の入力から送る条件を作る・画面で確かめる純粋な関数（Intent 261016-business-data-views の U3 の L6、F2 の 1、
+// 検索の入力から送る条件を作る・画面で確かめる純粋な関数（2026-10-16 の U3 の L6、F2 の 1、
 // Q3: A、AC1.2.1〜AC1.2.6・AC1.2.13）。判定はサーバーを正とし、画面は型と範囲の向きと長さだけを先に確かめる。
 // - 送るのは、今の定義の検索の項目にある項目だけ（定義が変わって消えた項目の入力は送らない。F6）。
 // - CONTAINS の `%`・`_` は文字のまま送る（エスケープはサーバーが行う。AC1.2.4）。
 // - 値の長さはコードポイントで数え、上限（1,000）を超えたら TOO_LONG（U1 と同じ数え方）。
 // - 既定の値（search.default）は、EQUALS・CONTAINS は value、RANGE は from、CHOICE は選択肢の1つとして入れる。
-// - 日時の条件（Intent 261102-timezone-ui-polish の U4、計画 Step 10、D23〜D29）: EQUALS・RANGE の時点を表す型
+// - 日時の条件（2026-11-02 の U4、計画 Step 10、D23〜D29）: EQUALS・RANGE の時点を表す型
 //   （DATETIME_TZ）は、表示のタイムゾーンの壁時計の入力を resolveDateTimeInput で時点（UTC の時差つき）に直して送る。
 //   範囲の始まりは先・終わりは後（2回ある時刻。Q4: A）、一致は2択の選択（SearchInput.overlapChoice）が要る。範囲の向きは
 //   U1 の compareInstants で比べる。時差を持たない日時（DATETIME）は変換せず、区切りを T にして送る（Q2: A）。

@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 /**
- * 締め切りつきで DSL の正規表現を値の全体に当てる部品（Intent 261016-business-data-views の U2、BR4.1・BR4.2、NFR4.7、
+ * 締め切りつきで DSL の正規表現を値の全体に当てる部品（2026-10-16 の U2、BR4.1・BR4.2、NFR4.7、
  * security-design.md の 5節・performance-design.md の 3節）。
  *
  * <p>照合は、締め切りを見る {@link CharSequence} の包みで行い、別のスレッドを残さない。包みは {@value #CHECK_INTERVAL} 文字を読む

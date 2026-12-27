@@ -143,7 +143,7 @@ val mustacheVendorUnchanged =
     tasks.register<Exec>("mustacheVendorUnchanged") {
         description =
             "java-mustache-processor（サブモジュール）の追跡されるファイルが変わっていないことを確かめる（project.md の Forbidden。" +
-                "Intent 260925-user-management の U1 の計画の P3）。"
+                "2026-09-25 の U1 の計画の P3）。"
         group = LifecycleBasePlugin.VERIFICATION_GROUP
         dependsOn(checkToolchain)
         val output = ByteArrayOutputStream()
@@ -194,10 +194,10 @@ val frontendBuild =
         group = "build"
         dependsOn(vendorBuild)
         inputs.dir(frontendDir.dir("src"))
-        // public/ の素材（アイコン・favicon）は dist のルートへ複写される。素材だけを変えても作り直す（Intent 261102-timezone-ui-polish の U6）。
+        // public/ の素材（アイコン・favicon）は dist のルートへ複写される。素材だけを変えても作り直す（2026-11-02 の U6）。
         inputs.dir(frontendDir.dir("public"))
         // make-you-chic-ui の成果物（file: の依存で画面に同梱される）。固定先を変えると作り直す
-        // （Intent 260925-user-management の B4 で、固定先の更新の後も UP-TO-DATE になる抜けを直した）。
+        // （2026-09-25 の B4 で、固定先の更新の後も UP-TO-DATE になる抜けを直した）。
         inputs.dir(vendorDir.dir("packages/make-you-chic-ui/dist"))
         inputs.files(
             frontendDir.file("index.html"),
@@ -226,7 +226,7 @@ val frontendBundleSize =
 
 // ---- perf の伏せ字の道具（perf/redact-k6-evidence.mjs） ----
 // 道具は frontend/ の外にあるため、frontend/package.json を変えずに、画面と同じ設定のファイルで Prettier と oxlint を呼ぶ
-// （Intent 261029-reference-lookup-cleanup の U4。対象は道具のファイルだけで、ほかの perf/*.mjs には広げない）。
+// （2026-10-29 の U4。対象は道具のファイルだけで、ほかの perf/*.mjs には広げない）。
 val perfRedactorTool = "perf/redact-k6-evidence.mjs"
 val perfToolFormatCheck =
     tasks.register<Exec>("perfToolFormatCheck") {
@@ -255,7 +255,7 @@ val perfToolLint =
     }
 
 // ESLint は設定のファイルをリントするファイルの場所から探すため、リポジトリの根から frontend/eslint.config.js を指定して呼ぶ
-// （設定の中の perf の道具の決まり。Node の環境の大域の名前・no-undef など。Intent 261101-maintenance-update の T2）。
+// （設定の中の perf の道具の決まり。Node の環境の大域の名前・no-undef など。2026-11-01 の T2）。
 val perfToolEslint =
     tasks.register<Exec>("perfToolEslint") {
         description = "perf の伏せ字の道具に ESLint を当てる（Node の環境の決まり。frontend/eslint.config.js）。"
@@ -527,7 +527,7 @@ tasks.register("verify") {
     dependsOn(stageTasks)
 }
 
-// ---- 統合の前の入口（verifyQuick。Intent 261107-verify-quick-local の FR1〜FR3） ----
+// ---- 統合の前の入口（verifyQuick。2026-11-07 の FR1〜FR3） ----
 // verify の段の表（verifyStages）から次を外した並びに dependsOn する（段のタスクには dependsOn しない。段のタスクは外したタスクも含むため）:
 // 結合テスト（-PitTests を付けたときだけ残す）と、バックエンドのカバレッジの下限の判定（jacocoTestCoverageVerification）。
 // 前は画面のテストの計測なしの回（frontendTest）も外していたが、2巡目のリファクタリングで verify からも外したため、今は外すものに無い。jacocoTestReport の位置には、単体テストの記録だけを読む
@@ -580,11 +580,11 @@ gradle.taskGraph.whenReady {
     }
 }
 
-/** 手元でメールを見る受け手（Mailpit）の API の URL。E2E の前提の確かめに使う（Intent 260925-user-management の U1）。 */
+/** 手元でメールを見る受け手（Mailpit）の API の URL。E2E の前提の確かめに使う（2026-09-25 の U1）。 */
 // 同じ場所を E2E の側の定数 MAILPIT_API_URL（frontend/e2e/support/mailpit.ts）も持つ。変えるときは両方をそろえる（U6）。
 val mailpitInfoUrl = "http://127.0.0.1:8025/api/v1/info"
 
-// ---- E2E の見本の PostgreSQL（Intent 261016-business-data-views の U3、基盤の設計 cicd-pipeline.md 3.2）----
+// ---- E2E の見本の PostgreSQL（2026-10-16 の U3、基盤の設計 cicd-pipeline.md 3.2）----
 // 業務データの代表の流れ（180）は、手元の見本の PostgreSQL（compose の targetdb-postgres。配備したアプリと共有）の中に、実行ごとの
 // スキーマ e2e_biz_<印> と2つの一時のロール mastersmith_e2e_r_<印>・mastersmith_e2e_w_<印> を作って使い、終わったら消す。
 // - 見本の PG は上乗せ docker/e2e/compose.targetdb-port.yaml で 127.0.0.1:${E2E_TARGETDB_PORT:-15432} に開けておく（e2eTest は

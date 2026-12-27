@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 他テーブル参照の axe の E2E（195）の差し替えの見本（Intent 261029-reference-lookup-cleanup の U3、D38、security-design.md 3.4、
+// 他テーブル参照の axe の E2E（195）の差し替えの見本（2026-10-29 の U3、D38、security-design.md 3.4、
 // X-3）。
 // - 型は画面の側の型（src/features/tables/businessDataTypes.ts）を import type で読み、本物の応答の形（null の options・picker と
 //   listColumns の operator は本文に無い。U1 の NON_NULL）に合わせた「送られてくる形」の型で縛る。
@@ -37,7 +37,7 @@ import { BUSINESS_VALUE_MARK } from './secretValues'
 
 /**
  * 本物の応答の参照の項目（null の options・picker・labelValueType は本文に無い）。labelValueType（ラベルの列の型）は
- * status が AVAILABLE のときだけ本文にある（Intent 261102-timezone-ui-polish の U4、security-design.md 2.1。195 の shapeCompare で
+ * status が AVAILABLE のときだけ本文にある（2026-11-02 の U4、security-design.md 2.1。195 の shapeCompare で
  * 本物の応答と比べるため、見本も同じ形にする）。
  */
 export interface ReferenceFieldWire {

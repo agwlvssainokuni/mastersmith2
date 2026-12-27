@@ -39,7 +39,7 @@ import org.springframework.stereotype.Component;
  * メニューの深さだけを外す）で読む。深すぎる枝を落としたときは WARN を1件（識別の先頭12文字・落とした項目の数・上限の値の3つの
  * キーだけ）出す。読めなかった版の ID は {@link UnreadableAppliedRevision} に覚え、読めた・適用中が無いときは空にする（今の状態の
  * {@code appliedUnreadable} の元）。深すぎる枝を落としたときは、版の ID と落とした項目の数を同じ置き場に覚える（今の状態の
- * {@code prunedMenuItems} の元。Intent 261015-deps-ui-carryover の FR3.2）。
+ * {@code prunedMenuItems} の元。2026-10-15 の FR3.2）。
  */
 @Component
 public class DslStartupLoader implements SmartInitializingSingleton {

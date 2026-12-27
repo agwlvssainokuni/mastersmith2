@@ -140,7 +140,7 @@ export function usePreferencesForm(): PreferencesController {
   }, [display, applySaved])
 
   // 部品が付いているかの印は、描画の後の効果（useEffect）ではなく commit と同時に下りる useLayoutEffect で持つ。画面を離れた
-  // 直後（新しい画面の DOM が置かれた直後）に答えが届いても、画面の状態を更新しないため（Intent 261025-deps-perf-carryover
+  // 直後（新しい画面の DOM が置かれた直後）に答えが届いても、画面の状態を更新しないため（2026-10-25
   // の C5）。
   useLayoutEffect(() => {
     mounted.current = true

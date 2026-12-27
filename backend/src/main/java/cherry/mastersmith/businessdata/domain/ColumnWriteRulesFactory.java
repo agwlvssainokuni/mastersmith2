@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 写しの DSL のカラムと DB の型から {@link ColumnWriteRules} を作る純粋な関数（Intent 261016-business-data-views の U2、BR3.6・
+ * 写しの DSL のカラムと DB の型から {@link ColumnWriteRules} を作る純粋な関数（2026-10-16 の U2、BR3.6・
  * BR14.2、entities.md の ColumnWriteRules）。サーバーの検証と定義の API の項目は、この関数の結果だけから作る（別に計算しない）。
  */
 public final class ColumnWriteRulesFactory {

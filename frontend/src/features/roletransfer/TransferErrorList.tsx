@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ROLE_TRANSFER_INVALID の誤りの一覧（Intent 261004-role-menu の U6 の D26、functional-spec.md の W7.3、
+// ROLE_TRANSFER_INVALID の誤りの一覧（2026-10-04 の U6 の D26、functional-spec.md の W7.3、
 // frontend-components.md の 5節・8節、AC3.1.5・AC3.1.12・AC3.1.13）。DSL の誤りの一覧と同じ見た目の部品を roletransfer の
 // 中に持つ。先頭に件数の警告（role="alert"、出たときにフォーカス）、表は 行・列・場所（path は点の形のまま）・種類（reason を
 // 画面の言語の文言に写す、知らない値は汎用）。無い値は「—」。サーバーの文言・部品の例外の文は出さない。

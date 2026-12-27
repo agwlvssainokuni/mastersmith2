@@ -22,7 +22,7 @@ import cherry.mastersmith.businessdata.domain.WriteRequest;
 import cherry.mastersmith.businessdata.domain.WriteValues;
 import java.util.Map;
 
-/** 更新の API の本文（{@code PATCH /api/tables/rows}、Intent 261016-business-data-views の U2）。値は変えたカラムだけ。 */
+/** 更新の API の本文（{@code PATCH /api/tables/rows}、2026-10-16 の U2）。値は変えたカラムだけ。 */
 public record RowUpdateRequest(
         String schema,
         String table,

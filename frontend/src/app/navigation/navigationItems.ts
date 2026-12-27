@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 // サイドバーの管理の区画の項目と、ユーザーメニューの項目を選ぶ。ホーム・業務の区画は buildNavSections が作る
-// （Intent 261004-role-menu の U7、計画 14節 Q5: A。サイドバーの平らな一覧 buildSidebarEntries・HOME_ENTRY は消した）。
+// （2026-10-04 の U7、計画 14節 Q5: A。サイドバーの平らな一覧 buildSidebarEntries・HOME_ENTRY は消した）。
 import type {
   FeatureRegistration,
   LoginState,
@@ -23,7 +23,7 @@ import type {
 } from '../registry/types'
 
 /**
- * サイドバーの管理の区画に出す項目を選ぶ（Intent 261004-role-menu の U7 の D12、計画 14節 Q5: A）。ログイン中の管理者
+ * サイドバーの管理の区画に出す項目を選ぶ（2026-10-04 の U7 の D12、計画 14節 Q5: A）。ログイン中の管理者
  * だけに、登録の section が ADMIN の項目を order の順に並べる。管理者でない・未ログインでは空。作業ロールでは変わらない。
  * 出し分けは見せ方だけで、管理の API はサーバーの判定で守る。
  */

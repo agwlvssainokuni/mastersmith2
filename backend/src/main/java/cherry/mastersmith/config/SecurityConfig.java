@@ -57,7 +57,7 @@ import org.springframework.security.web.savedrequest.NullRequestCache;
  * <p>ヘッダー・セッション・CSRF の設定は U1 だけが決め、U2・U3 は変えない。
  *
  * <p>要求の本文の大きさの確かめ（{@link RequestSizeLimitFilter}）は、認証（アクセストークンの検証）と認可（{@link AuthorizationFilter}）
- * の後に置く（Intent 260923-dsl-schema-loader の U4 の NFR 設計の決定 A）。本文を読むのはログインしていてその道を使える人の要求
+ * の後に置く（2026-09-23 の U4 の NFR 設計の決定 A）。本文を読むのはログインしていてその道を使える人の要求
  * だけになり、ログインしていない大きな要求は 413 ではなく 401 になる。道ごとの上限（{@link RequestBodyLimitRoute}）と、断ったことの
  * 受け取り（{@link RequestSizeRejectionListener}）は各機能が Bean として置く。
  */

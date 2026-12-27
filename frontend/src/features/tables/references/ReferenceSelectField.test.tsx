@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// REFERENCE の選択のテスト（Intent 261029-reference-lookup-cleanup の U3、D6〜D9、AC1.1.1〜AC1.1.10、R-02）。
+// REFERENCE の選択のテスト（2026-10-29 の U3、D6〜D9、AC1.1.1〜AC1.1.10、R-02）。
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -68,7 +68,7 @@ describe('ReferenceSelectField', () => {
     expect(props.onChange).toHaveBeenCalledWith('C003')
   })
 
-  // Intent 261102-timezone-ui-polish の U4、計画 Step 11、D32・D33
+  // 2026-11-02 の U4、計画 Step 11、D32・D33
   it('shows date time labels and values in the display time zone and sends the original text', async () => {
     const instants: readonly ReferenceOption[] = [
       { value: '2026-11-01T15:00:00+00:00', label: '2026-11-01T15:00:00.5+00:00' },

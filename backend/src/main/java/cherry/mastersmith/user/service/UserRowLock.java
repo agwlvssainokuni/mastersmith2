@@ -20,7 +20,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * 対象の利用者の行だけの排他の結果（Intent 260930-user-admin の U3、契約 C8 の lockUserRow、BR3.3・BR3.5。停止を解く操作だけが
+ * 対象の利用者の行だけの排他の結果（2026-09-30 の U3、契約 C8 の lockUserRow、BR3.3・BR3.5。停止を解く操作だけが
  * 使う）。値は投影だけで持ち、JPA のエンティティを持たない。
  */
 public sealed interface UserRowLock permits UserRowLock.Locked, UserRowLock.Busy {

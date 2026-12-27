@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 利用者のロールの読み取りの Modal のテスト（Intent 261004-role-menu の U6 の D27、W9.1、AC2.2.7）。題に氏名、読み込み中・
+// 利用者のロールの読み取りの Modal のテスト（2026-10-04 の U6 の D27、W9.1、AC2.2.7）。題に氏名、読み込み中・
 // 出どころの並び・空・USER_NOT_FOUND・ほかの失敗、403 は骨組みに渡して文言を出さない、ロールの一覧へのリンク、閉じる、
 // 名前が文字のまま出ることを確かめる。
 import { screen, waitFor } from '@testing-library/react'

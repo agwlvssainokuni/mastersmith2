@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務データの日時の代表の流れ（200）の専用の DSL（Intent 261102-timezone-ui-polish の U4、計画 Step 14、security-design.md 2.8、
+// 業務データの日時の代表の流れ（200）の専用の DSL（2026-11-02 の U4、計画 Step 14、security-design.md 2.8、
 // NFR 設計の Q2: Looks correct の 6）。
 // - 共有の businessDataDsl.ts（180・190・195）は変えない。この DSL は実行のスキーマの表 e2e_event だけとそのメニューを持つ。
 //   カラムは businessDataSchema.sql と同じ。

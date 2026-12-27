@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 
 /**
- * 対象DB の書き込みの接続の組み立ての単体テスト（Intent 261016-business-data-views の U2、BR8.2・BR9.1・BR9.2、NFR4.3、
+ * 対象DB の書き込みの接続の組み立ての単体テスト（2026-10-16 の U2、BR8.2・BR9.1・BR9.2、NFR4.3、
  * infrastructure-specification.md の 2.1）。
  */
 class TargetWriteDataSourceConfigTest {

@@ -16,8 +16,8 @@
 // @vitest-environment node
 //
 //
-// 値の書式のテスト（Intent 261016-business-data-views の U3 の L6、D15、計画 Step 7、AC1.5.2〜AC1.5.8）。
-// 時点を表す型の表示（Intent 261102-timezone-ui-polish の U4、計画 Step 7、D1〜D7・D11・D41）。タイムゾーンは引数で明示に渡す。
+// 値の書式のテスト（2026-10-16 の U3 の L6、D15、計画 Step 7、AC1.5.2〜AC1.5.8）。
+// 時点を表す型の表示（2026-11-02 の U4、計画 Step 7、D1〜D7・D11・D41）。タイムゾーンは引数で明示に渡す。
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as timeZone from '../../shared/format/timeZone'
 import type { CellTimeZone, FormatColumn } from './valueFormat'

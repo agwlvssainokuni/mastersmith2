@@ -30,7 +30,7 @@ import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 業務データの操作の出来事から監査イベントを作る単体テスト（Intent 261016-business-data-views の U2、契約 C5、BR11.2〜BR11.6）。 */
+/** 業務データの操作の出来事から監査イベントを作る単体テスト（2026-10-16 の U2、契約 C5、BR11.2〜BR11.6）。 */
 class AuditBusinessDataEventFactoryTest {
 
     private static final Instant NOW = Instant.parse("2026-10-20T01:02:03Z");

@@ -21,8 +21,8 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 
 /**
- * 書き込みの口の Bean（{@code jdbcTargetWriteAccess}）を {@link PausingTargetWriteAccess} で包むテストだけの設定（Intent
- * 261029-reference-lookup-cleanup の U2、reliability-design.md 4.1）。{@code BusinessDataTestApp.start(..., sources, ...)} で足す。
+ * 書き込みの口の Bean（{@code jdbcTargetWriteAccess}）を {@link PausingTargetWriteAccess} で包むテストだけの設定（
+ * 2026-10-29 の U2、reliability-design.md 4.1）。{@code BusinessDataTestApp.start(..., sources, ...)} で足す。
  * 本番の注入は interface の型だけのため、本番のクラスを変えない。
  */
 @TestConfiguration(proxyBeanMethods = false)

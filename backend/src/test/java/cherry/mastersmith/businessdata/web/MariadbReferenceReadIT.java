@@ -17,7 +17,7 @@ package cherry.mastersmith.businessdata.web;
 
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
 
-/** 定義の取得の参照の項目を MARIADB で確かめる（Intent 261029-reference-lookup-cleanup の U1）。 */
+/** 定義の取得の参照の項目を MARIADB で確かめる（2026-10-29 の U1）。 */
 class MariadbReferenceReadIT extends AbstractReferenceReadIT {
 
     @Override

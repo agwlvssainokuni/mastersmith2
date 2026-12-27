@@ -35,7 +35,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 自分の作業ロールの読み取りと切り替えの業務処理（Intent 261004-role-menu の U4、{@code logical-components.md} の L3、FS の 2.10、
+ * 自分の作業ロールの読み取りと切り替えの業務処理（2026-10-04 の U4、{@code logical-components.md} の L3、FS の 2.10、
  * BR7.1〜BR7.8・BR11.3・BR11.4）。
  *
  * <p>主体（利用者 ID）は要求の文脈から読んだ値だけを受け、他人を指す値は受け取らない。有効な作業ロールは {@link UserRoles} の

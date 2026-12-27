@@ -26,7 +26,7 @@ import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 書き込みの値を持つ型の単体テスト（Intent 261016-business-data-views の U2、BR12.1）。値はすべて架空。 */
+/** 書き込みの値を持つ型の単体テスト（2026-10-16 の U2、BR12.1）。値はすべて架空。 */
 class WriteValueTypesTest {
 
     private static final String SECRET = "秘密の値-123";

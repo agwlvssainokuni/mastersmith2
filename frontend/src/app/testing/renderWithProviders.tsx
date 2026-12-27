@@ -56,7 +56,7 @@ export interface RenderOptions {
   languages?: readonly string[]
   /** 見た目の設定の読み取りの約束（既定は答え済み・当てる値なし） */
   appearance?: Promise<AppearanceResult>
-  /** 表示のタイムゾーン（既定は固定の Asia/Tokyo。Intent 261102-timezone-ui-polish の U2、D-P8） */
+  /** 表示のタイムゾーン（既定は固定の Asia/Tokyo。2026-11-02 の U2、D-P8） */
   displayTimeZone?: {
     timeZone?: string
     state?: DisplayTimeZoneState

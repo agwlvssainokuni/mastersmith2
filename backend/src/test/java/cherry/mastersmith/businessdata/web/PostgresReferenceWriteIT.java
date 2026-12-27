@@ -17,7 +17,7 @@ package cherry.mastersmith.businessdata.web;
 
 import cherry.mastersmith.targetdb.domain.DatabaseProduct;
 
-/** 保存前の参照の確かめの結合テスト（POSTGRESQL、Intent 261029-reference-lookup-cleanup の U2）。 */
+/** 保存前の参照の確かめの結合テスト（POSTGRESQL、2026-10-29 の U2）。 */
 class PostgresReferenceWriteIT extends AbstractReferenceWriteIT {
 
     @Override

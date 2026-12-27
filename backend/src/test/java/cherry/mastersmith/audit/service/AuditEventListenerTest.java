@@ -206,7 +206,7 @@ class AuditEventListenerTest {
         assertThat(annotation.fallbackExecution()).isTrue();
     }
 
-    /** DSL の操作の出来事の受け取り（Intent 260923-dsl-schema-loader の U4、契約 C7、BR7.3）。 */
+    /** DSL の操作の出来事の受け取り（2026-09-23 の U4、契約 C7、BR7.3）。 */
     @Nested
     class Dsl {
 
@@ -299,7 +299,7 @@ class AuditEventListenerTest {
         static final RequestOrigin ORIGIN = new RequestOrigin("192.0.2.96", "Mozilla/5.0", "trace-0096");
     }
 
-    /** 業務データの操作の出来事の受け取り（Intent 261016-business-data-views の U2、BR11.1・BR11.5・BR11.6、NFR8.4）。値はすべて架空。 */
+    /** 業務データの操作の出来事の受け取り（2026-10-16 の U2、BR11.1・BR11.5・BR11.6、NFR8.4）。値はすべて架空。 */
     @Nested
     class BusinessData {
 

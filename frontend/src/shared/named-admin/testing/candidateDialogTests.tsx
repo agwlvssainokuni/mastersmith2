@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 利用者の候補の Modal の共通のテスト（テストからだけ使う。画面からは読み込まない。Intent 261004-role-menu の U6 の D17、
+// 利用者の候補の Modal の共通のテスト（テストからだけ使う。画面からは読み込まない。2026-10-04 の U6 の D17、
 // AC2.1.8・AC2.2.15、計画 13節 Q3: A）。groupadmin（メンバーを足す）と roleadmin（利用者・グループを割り当てる）は、
 // 候補の Modal を共通の部品（NamedAdminCandidateDialog。2巡目 段2 で、機能ごとに持っていた CandidateDialog をまとめた）に
 // 接頭辞を渡して描く。利用者の検索の形（Enter でだけ検索し件数を伝える、254 コードポイントを超えると送らない、閉じる、axe）の

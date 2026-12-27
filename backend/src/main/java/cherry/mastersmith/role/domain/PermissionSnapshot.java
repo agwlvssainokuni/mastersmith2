@@ -73,7 +73,7 @@ public final class PermissionSnapshot {
     }
 
     /**
-     * 読んだ時点の適用中の DSL のモデルを、読み取りだけで返す（Intent 261016-business-data-views の U1、BR3.1・BR11.3、契約 C7 との差
+     * 読んだ時点の適用中の DSL のモデルを、読み取りだけで返す（2026-10-16 の U1、BR3.1・BR11.3、契約 C7 との差
      * X6）。業務データの判定と SQL の識別子の照合を、この写しと同じ DSL で行うために使う。モデルは変更できない値の木。
      */
     public Optional<DslModel> dsl() {

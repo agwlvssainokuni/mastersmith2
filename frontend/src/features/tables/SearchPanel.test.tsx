@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S1 の検索の領域のテスト（Intent 261016-business-data-views の U3 の L7、F2・Q3: A、AC1.2.1〜AC1.2.13、
+// S1 の検索の領域のテスト（2026-10-16 の U3 の L7、F2・Q3: A、AC1.2.1〜AC1.2.13、
 // U3-NFR5.9・5.10、計画 4.3 の R-06）。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -182,7 +182,7 @@ describe('SearchPanel', () => {
   })
 })
 
-// Intent 261102-timezone-ui-polish の U4（計画 Step 13、D23〜D28・Q4: A）: 日時の条件
+// 2026-11-02 の U4（計画 Step 13、D23〜D28・Q4: A）: 日時の条件
 describe('SearchPanel with date and time conditions', () => {
   const NEW_YORK: FieldTimeZone = { status: 'ready', timeZone: 'America/New_York' }
   const TIME_FIELDS: SearchField[] = [

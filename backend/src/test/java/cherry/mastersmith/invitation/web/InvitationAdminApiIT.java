@@ -579,7 +579,7 @@ class InvitationAdminApiIT {
 
     /**
      * 招待の行の排他の待ちの上限切れ（もとは {@code InvitationSecretLeakIT.LockTimeout#traceLevel}、その前は
-     * {@code InvitationLockTimeoutLeakIT}。Intent 260930-user-admin の U3、{@code security-design.md} 7.2 の E2〜E4、
+     * {@code InvitationLockTimeoutLeakIT}。2026-09-30 の U3、{@code security-design.md} 7.2 の E2〜E4、
      * NFR3.1・NFR3.4。3巡目 伏せ字で移した）。
      *
      * <p>別の接続（{@link RowLockHolder}）で招待の行を持ち続けて上限切れを起こし、{@code cherry.mastersmith} のロガーを要求の間だけ

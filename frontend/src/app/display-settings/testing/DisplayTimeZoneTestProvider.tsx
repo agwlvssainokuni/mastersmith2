@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 表示のタイムゾーンの提供元を固定の値で差し込むテストの補助（テストからだけ使う。Intent 261102-timezone-ui-polish の U2、D-P8・RD5）。
+// 表示のタイムゾーンの提供元を固定の値で差し込むテストの補助（テストからだけ使う。2026-11-02 の U2、D-P8・RD5）。
 // 管理の画面・プリファレンスの画面を描く画面のテストは、この補助で固定のタイムゾーンか状態を渡す。
 import { useMemo, type ReactNode } from 'react'
 import {

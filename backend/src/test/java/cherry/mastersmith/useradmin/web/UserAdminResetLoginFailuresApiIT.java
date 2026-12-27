@@ -38,7 +38,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * ログインの失敗回数を戻す API（{@code POST /api/admin/users/{userId}/reset-login-failures}、Intent 260930-user-admin の U3、BR4.5・
+ * ログインの失敗回数を戻す API（{@code POST /api/admin/users/{userId}/reset-login-failures}、2026-09-30 の U3、BR4.5・
  * BR3.4、AC4.1.1〜AC4.1.4・AC4.1.7・AC4.1.8・AC4.1.10）の結合テスト。team.md の必須のテスト（ロックの解除）にあたる。
  *
  * <p>しきい値は設定の既定 5。時刻は注入した時計（{@link MutableClock}）で決め、実時刻と sleep に頼らない。決めた側の動作として、戻した後は

@@ -32,7 +32,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * 作成・更新・削除の要求の本文を確かめる純粋な関数（Intent 261016-business-data-views の U2、BR2.1〜BR2.4・BR3.1〜BR3.8・BR4.1・
+ * 作成・更新・削除の要求の本文を確かめる純粋な関数（2026-10-16 の U2、BR2.1〜BR2.4・BR3.1〜BR3.8・BR4.1・
  * BR4.2、NFR4.9、logical-components.md の L4）。時計は {@link DeadlinePatternMatcher} に注入する。
  *
  * <p>サーバーの結果を正とし、画面の検証を通ったかを前提にしない。誤りはカラムごとに最初の1つを、まとめて返す。長さは照合の前に当てる。
@@ -151,7 +151,7 @@ public final class WriteRequestValidator {
         return new WriteValidation.Valid(typed, rowKey, heldErrors);
     }
 
-    /** 作成の必須の参照項目の空の誤りを保留するカラム（Intent 261029-reference-lookup-cleanup の U2、BR3.6）。 */
+    /** 作成の必須の参照項目の空の誤りを保留するカラム（2026-10-29 の U2、BR3.6）。 */
     public record Hold(Set<String> columns, Set<String> droppedOnInvalid) {
 
         /** 何も保留しない。 */

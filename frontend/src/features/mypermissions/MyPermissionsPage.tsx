@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S8 自分の権限（Should。Intent 261004-role-menu の U7 の L10、functional-spec.md の D24〜D26・W8.1〜W8.3・4.4、
+// S8 自分の権限（Should。2026-10-04 の U7 の L10、functional-spec.md の D24〜D26・W8.1〜W8.3・4.4、
 // frontend-components.md の 7節）。
 // - 見出し「自分の権限」と「今の作業ロール: 〇〇」、左は共有の木 SharedTreeView（スキーマ → テーブル）、右は値の表。
 // - 作業ロールが無いときは案内（D25）、対象が無いときは「対象がありません。」、失敗は「読み込めませんでした。」と［もう一度］。

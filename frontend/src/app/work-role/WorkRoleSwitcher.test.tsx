@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// トップバーの作業ロールの切り替えのテスト（Intent 261004-role-menu の U7 の D5〜D9、NFR2.11・NFR4.1〜NFR4.3、
+// トップバーの作業ロールの切り替えのテスト（2026-10-04 の U7 の D5〜D9、NFR2.11・NFR4.1〜NFR4.3、
 // 機能設計の承認の場の直し R-01・R-03、計画 12節 D-4・D-6）。make-you-chic-ui の Dropdown は差し替えない。
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

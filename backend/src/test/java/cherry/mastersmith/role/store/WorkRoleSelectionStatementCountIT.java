@@ -33,7 +33,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 作業ロールの保存の文の数の確かめ（Intent 261114-internal-db-postgresql の U2、NFR1.2・NFR7。計画の Step 7）。
+ * 作業ロールの保存の文の数の確かめ（2026-11-14 の U2、NFR1.2・NFR7。計画の Step 7）。
  *
  * <p>行が既にあるときは更新の 1 文、行が無い最初の 1 回は更新と挿入の 2 文で、どちらも接続は同じトランザクションの 1 本だけ。2回目の
  * 保存の後は行が1件で、後の側のロールと更新の時刻が残る（段4で、同じ確かめをしていた {@code RoleStoreKeyGuardIT#saveSelection} を

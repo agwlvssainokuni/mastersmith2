@@ -30,7 +30,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 1つ目の操作が行を排他した直後（または排他して数える直前）に、2つ目の操作を別のスレッドで始め、2つ目が行の排他の待ちに入るか終わる
- * まで待ってから1つ目を続ける、テストの待ち合わせの仕組み（Intent 260930-user-admin の U3、BR3.6、{@code reliability-design.md}
+ * まで待ってから1つ目を続ける、テストの待ち合わせの仕組み（2026-09-30 の U3、BR3.6、{@code reliability-design.md}
  * 3節・6節）。機能ごとの待ち合わせの口（{@code TestLoginAttemptBarrier}・{@code TestUserAdminBarrier}・
  * {@code TestInvitationBarrier}）が、本番の口の差し替えの中から使う。
  *

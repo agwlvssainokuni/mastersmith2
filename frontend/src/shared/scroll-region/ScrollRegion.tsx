@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 横のスクロールの枠（Intent 261016-business-data-views の U3 の L8、D27、AC1.3.15、U3-NFR5.6・5.10）。
+// 横のスクロールの枠（2026-10-16 の U3 の L8、D27、AC1.3.15、U3-NFR5.6・5.10）。
 // - 広い表を包み、画面全体ではなく枠の中だけを横にスクロールさせる。
 // - role="region" と aria-label で名前を持ち、tabIndex=0 でキーボードのフォーカスを受けて矢印で動かせる（WCAG 2.1.1・2.4.6）。
 // - make-you-chic-ui の Table の枠にこの口が無いため、取り込み（依頼（5））までの手当て。取り込まれたら B7 で置き換える。

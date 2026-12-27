@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// カードの移り先の道を決める関数の性質ベースのテスト（Intent 261102-timezone-ui-polish の U5、D17・NFR2.2.2、fast-check）。
+// カードの移り先の道を決める関数の性質ベースのテスト（2026-11-02 の U5、D17・NFR2.2.2、fast-check）。
 // 失敗したときの seed と path は fast-check が出力に示す。
 import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'

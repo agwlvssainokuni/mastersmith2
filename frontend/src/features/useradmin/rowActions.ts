@@ -82,7 +82,7 @@ export function rowActions({ admin, suspended, resettable, self }: RowActionInpu
     actions.push({ kind: 'resetFailures' })
   }
   actions.push({ kind: 'editProfile' })
-  // 「ロールを見る」はどの行でも押せ、並びの最後に置く（Intent 261004-role-menu の U6 の D27、W9.1）。
+  // 「ロールを見る」はどの行でも押せ、並びの最後に置く（2026-10-04 の U6 の D27、W9.1）。
   actions.push({ kind: 'viewRoles' })
   return actions
 }

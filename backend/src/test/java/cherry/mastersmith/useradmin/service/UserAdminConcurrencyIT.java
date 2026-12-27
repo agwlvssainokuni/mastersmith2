@@ -41,7 +41,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * 最後の有効な管理者の保護と、操作した人の確かめ直しの同時の重なりの結合テスト（Intent 260930-user-admin の U3、AC2.1.6・AC2.1.12・
+ * 最後の有効な管理者の保護と、操作した人の確かめ直しの同時の重なりの結合テスト（2026-09-30 の U3、AC2.1.6・AC2.1.12・
  * AC3.1.5、BR3.1・BR3.2・BR2.5、NFR4.1・NFR4.5・NFR1.4、{@code reliability-design.md} 2.2 の表、確かめ 1b の本番版）。
  *
  * <p>重なりはスレッドの数に頼らず、待ち合わせの口（{@link TestUserAdminBarrier}・{@link TestLoginAttemptBarrier}）で1つ目を止め、2つ目が

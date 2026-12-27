@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 /**
- * インスタンスの見た目の設定（Intent 260925-user-management の U8、契約 C7、要件 FR8・CR2）。
+ * インスタンスの見た目の設定（2026-09-25 の U8、契約 C7、要件 FR8・CR2）。
  *
  * <p>インスタンス全体のブランドカラーとフォントファミリーを設定から起動時に1回だけ読み、無い・許されない値のときは既定
  * （blue・sans）に置き換え、ログインなしで読める {@code GET /api/appearance} で返す。画面に当てるのは U4 の受け持ち。

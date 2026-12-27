@@ -21,8 +21,8 @@ import org.apache.commons.logging.Log;
 import org.springframework.aop.interceptor.CustomizableTraceInterceptor;
 
 /**
- * 行の排他の失敗（待ちの上限切れ・行き詰まり）の例外の連なりを追跡のログに出さない {@link CustomizableTraceInterceptor}（Intent
- * 260930-user-admin の U3、{@code infrastructure-specification.md} 6.2・10節の I-D1）。
+ * 行の排他の失敗（待ちの上限切れ・行き詰まり）の例外の連なりを追跡のログに出さない {@link CustomizableTraceInterceptor}（
+ * 2026-09-30 の U3、{@code infrastructure-specification.md} 6.2・10節の I-D1）。
  *
  * <p>排他の失敗の連なりの最後（H2 の {@code MVStoreException}）の文には、排他されていた行の全部の列の値が入りうる。書き込みの問い合わせ
  * （{@code @Modifying} など）の上限切れは repository の中で個別に受けないため、ここでまとめて手当てする。例外が

@@ -19,7 +19,7 @@ import cherry.mastersmith.targetdb.domain.SqlDiagnosis;
 import java.util.Objects;
 
 /**
- * 参照先の読み取りの失敗の値（Intent 261029-reference-lookup-cleanup の U1、NFR 設計 reliability-design.md 5.2。U2 との継ぎ目）。
+ * 参照先の読み取りの失敗の値（2026-10-29 の U1、NFR 設計 reliability-design.md 5.2。U2 との継ぎ目）。
  * {@code check}・{@code countState} の {@code Failed} と、定義の取得の失敗の WARN の1行の元になる。
  *
  * <p>例外のメッセージ・原因・行の値・識別子の名前を持たない。全体の上限で流さずに止めたとき（例外が無い）は

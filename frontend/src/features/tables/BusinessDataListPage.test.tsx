@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S1 業務データの一覧のテスト（Intent 261016-business-data-views の U3 の L7、D3・D7〜D14・F1〜F3・F6・F8、計画 Step 12、
+// S1 業務データの一覧のテスト（2026-10-16 の U3 の L7、D3・D7〜D14・F1〜F3・F6・F8、計画 Step 12、
 // AC1.1.1〜AC1.3.15、U3-NFR1.9・4.2・5.9・7.9）。API は fetch を差し替えて ApiClient を通す。
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -319,7 +319,7 @@ describe('BusinessDataListPage', () => {
   })
 })
 
-// Intent 261029-reference-lookup-cleanup の U3: 参照の項目を含む定義でも一覧は今のまま
+// 2026-10-29 の U3: 参照の項目を含む定義でも一覧は今のまま
 describe('BusinessDataListPage with references', () => {
   it('lists a definition with reference columns without the readonly look or label requests', async () => {
     const { calls } = renderTablesScreen(ROUTE, (path) => {
@@ -349,7 +349,7 @@ describe('BusinessDataListPage with references', () => {
   })
 })
 
-// Intent 261102-timezone-ui-polish の U4（計画 Step 13、D6・D9〜D11・D23〜D28、W1・W3）: 表示のタイムゾーン
+// 2026-11-02 の U4（計画 Step 13、D6・D9〜D11・D23〜D28、W1・W3）: 表示のタイムゾーン
 describe('BusinessDataListPage with the display time zone', () => {
   /** 一覧の列と検索の項目に時点を表す型を持つ定義 */
   const TIME_DEFINITION = {

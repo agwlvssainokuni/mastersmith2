@@ -23,7 +23,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * 業務データの書き込みの接続を貸す口（Intent 261016-business-data-views の U2、BR9.3・契約 C6、logical-components.md の L9）。
+ * 業務データの書き込みの接続を貸す口（2026-10-16 の U2、BR9.3・契約 C6、logical-components.md の L9）。
  *
  * <p>名前つきの書き込みの接続（{@code targetWriteDataSource}）から、名前つきの管理者（{@code targetWriteTransactionManager}）の
  * トランザクション（READ COMMITTED）の中で1本を1回だけ借りて処理に貸し、処理の答え（{@link WriteStep}）に従って確定・巻き戻し・

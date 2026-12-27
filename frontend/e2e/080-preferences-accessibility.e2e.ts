@@ -15,8 +15,7 @@
  */
 //
 // ビルドした WAR で、プリファレンスとパスワードの変更の画面（U7）の表示の設定の組ごとのアクセシビリティと、画面を開く・保存・
-// パスワードの変更の時間を確かめる（Intent 260925-user-management の U7。NFR6.1〜NFR6.3・NFR7.3・NFR7.4・NFR9.8・NFR9.9）。
-// - 流れの E2E ではないため、team.md の「機能の Intent ごとに代表の流れを1本まで」に数えない。
+// パスワードの変更の時間を確かめる（2026-09-25 の U7。NFR6.1〜NFR6.3・NFR7.3・NFR7.4・NFR9.8・NFR9.9）。
 // - 組ごとに1つのテスト（18 組）。初期管理者でログインし、ユーザーメニューの「プリファレンス」「パスワードの変更」で移る。
 //   組のテーマと文字の大きさは、GET /api/me/preferences の答えだけを見本（support/preferencesFixtures.ts）に差し替え、画面の
 //   開いた時点のそろえ（D2、本物の applyUserPreferences）で当てる（U7 の計画の9節の決定 1。loginPreferences.ts は使わない）。
@@ -24,7 +23,7 @@
 // - 状態は、プリファレンスの最初・画面の確かめの誤り（氏名を空にして保存）、パスワードの変更の最初・画面の確かめの誤り
 //   （3つを空のまま変更）の4つ（NFR 設計の Q3 A）。
 // - 既知の違反は、状態ごとの名前の一覧（support/axe.ts の PREFERENCES_KNOWN_VIOLATIONS）で扱う。make-you-chic-ui の固定先を
-//   310e1ec に上げて（Intent 260928-quality-followup の FR1）、primary の Button・トップバーのアバター（2語の氏名の頭文字）・
+//   310e1ec に上げて（2026-09-28 の FR1）、primary の Button・トップバーのアバター（2語の氏名の頭文字）・
 //   dark の組の FormField の誤りの文字のコントラスト不足が当たらなくなったため、一覧は空で、どの違反も失敗にする。
 // - 測りのテスト1件は何も差し替えず、招待から作った利用者（support/registeredUser.ts）で、開く（2画面×5回）・保存（5回）・
 //   パスワードの変更（5回）の時間を記録する。時間では失敗させない。本物の GET /api/me/preferences の応答と見本の形の違い、

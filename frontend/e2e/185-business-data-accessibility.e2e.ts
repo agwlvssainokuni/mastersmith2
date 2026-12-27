@@ -16,15 +16,15 @@
 //
 // ビルドした WAR で、業務データの画面（S1 一覧・S2 詳細・S3 作成・S4 更新・S5 削除の確かめ・S6 開けないとき・離れる確かめ・
 // 保存されたか分からない知らせ）を表示の設定の組ごとに実際のブラウザで確かめ、
-// 画面の時間を測って記録する（Intent 261016-business-data-views の U3 の L10、計画 Step 13・14、security-design.md の 7節、
+// 画面の時間を測って記録する（2026-10-16 の U3 の L10、計画 Step 13・14、security-design.md の 7節、
 // performance-design.md の 4節・6節、U3-NFR1.7・1.8・5.6〜5.8・7.13）。
-// - 流れの E2E ではないため、team.md の「機能の Intent ごとに代表の流れを1本まで」に数えない（流れは 180）。
+// - 流れの E2E ではない（流れは 180）。
 // - 業務データの API と骨組みの API は差し替えの口（support/businessDataApiRoute.ts・frameApiRoute.ts）で受け、見本は型を
 //   付けた1つの見本（support/businessDataFixtures.ts）。適用中の DSL と見本の PG に頼らない（180 より後に流れても同じ。
 //   基盤の設計のレビュー R-07）。
 // - 規則・要素は外さない（project.md の Forbidden）。記録には選択子を出さず、組と状態の名前と件数・時間だけを残す。
 // - test.step の題・注記・添付に、行の値・主キー・氏名・メールアドレス・パスワード・トークンを入れない。
-// - 時刻の状態（Intent 261102-timezone-ui-polish の U4、計画 Step 14、security-design.md 2.6）は、組ごとの別のテストで
+// - 時刻の状態（2026-11-02 の U4、計画 Step 14、security-design.md 2.6）は、組ごとの別のテストで
 //   たどる（既存のテストの状態と時間の上限は変えない）。表示のタイムゾーンは GET /api/me/preferences の答えを型を付けた見本
 //   （support/preferencesFixtures.ts）に差し替えて決め、読み込みの失敗は 503 で作る。表の見本は businessDataFixtures.ts の
 //   時刻の表（本物の応答と同じ形。形の一致は流れ 200 で確かめる）。
@@ -399,7 +399,7 @@ async function walkStates(
   })
 }
 
-// --- 時刻の状態（Intent 261102-timezone-ui-polish の U4、計画 Step 14、security-design.md 2.6） ---
+// --- 時刻の状態（2026-11-02 の U4、計画 Step 14、security-design.md 2.6） ---
 
 /** 時刻の表（書き込みのできる形。時点・時差を持たない日時の欄は datetime の部品）。全体は 25 行 */
 const TIME = writableDefinition(timeDefinition(SALES.roleId))
@@ -611,7 +611,7 @@ test.describe('185 business data accessibility on the built WAR', () => {
     })
   }
 
-  // 時刻の状態（Intent 261102-timezone-ui-polish の U4）。18 組（375px の組を含む）のすべてで、既存の組のテストとは別に流す。
+  // 時刻の状態（2026-11-02 の U4）。18 組（375px の組を含む）のすべてで、既存の組のテストとは別に流す。
   for (const combo of DISPLAY_COMBOS) {
     test(`business data time ${combo.name}`, async ({ page }) => {
       // 12 の状態ごとに axe を流し、状態ごとに画面を読み込み直すため、既定の 30 秒を超える（既存の組のテストと同じ上限）。

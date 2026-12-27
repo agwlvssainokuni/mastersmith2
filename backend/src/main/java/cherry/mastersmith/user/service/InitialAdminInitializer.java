@@ -34,7 +34,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 /**
- * 初期管理者の自動作成と救済（BR1.1〜BR1.5、NFR6.1、NFR10.3。救済は Intent 261004-safety-carryover の FR1）。
+ * 初期管理者の自動作成と救済（BR1.1〜BR1.5、NFR6.1、NFR10.3。救済は 2026-10-04 の FR1）。
  *
  * <p>すべての部品を作った後（Flyway の適用の後）、Web サーバーが要求の受け付けを始める前に動く。設定が無い・正しくないときは
  * 作らず救わずに WARN（足りない・正しくない項目と直し方）を出し、起動は続ける。パスワードの値はどのログにも出さない。
@@ -58,7 +58,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>ログには、キー {@code maskedEmail} に伏せ字（先頭の1文字＋{@code ***}＋{@code @}＋ドメイン、
  * {@link EmailAddress#mask(String)}）だけを載せ、メールアドレスそのものは載せない。{@code maskedEmail} は外部エクスポートの
- * 伏せる対象のキーではないため、外部エクスポートでは伏せ字がそのまま送られる（Intent 260929-log-deps-cleanup の FR1、
+ * 伏せる対象のキーではないため、外部エクスポートでは伏せ字がそのまま送られる（2026-09-29 の FR1、
  * {@code project.md} の Forbidden）。
  */
 @Component

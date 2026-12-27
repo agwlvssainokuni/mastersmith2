@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// トップバーの作業ロールの切り替え（Intent 261004-role-menu の U7 の L3、functional-spec.md の D5〜D9・W2.1〜W2.3、
+// トップバーの作業ロールの切り替え（2026-10-04 の U7 の L3、functional-spec.md の D5〜D9・W2.1〜W2.3、
 // frontend-components.md の 3.2、NFR2.11・NFR4.1〜NFR4.3、計画 2.3・12節 D-4・D-6）。
 // - 表示は状態ごと（D5）: 読み込み中・読み込みの失敗は文字だけ。ロールが2つ以上・1つ・無いは Dropdown のトリガー。
 // - Dropdown は `work-role-switcher` の入れ物で包む（Dropdown がトリガーの data-testid を上書きするため。R-01）。

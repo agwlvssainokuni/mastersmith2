@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S5 削除の確かめ（Intent 261016-business-data-views の U3 の L7、D26・D23・D4、F5、interaction-spec.md の DeleteConfirmModal、
+// S5 削除の確かめ（2026-10-16 の U3 の L7、D26・D23・D4、F5、interaction-spec.md の DeleteConfirmModal、
 // AC2.3.1〜AC2.3.5）。make-you-chic-ui の Modal（role="alertdialog"、背景のクリックで閉じない、はじめのフォーカスは「やめる」）。
 // - 見出しは「<テーブルの表示名> <行のラベル> を削除しますか」。Escape・[×] は「やめる」と同じ（送信中は閉じない）。
 // - 失敗は Modal の中に文を出す（外部キーで拒まれた・行が無い・つながらない など）。

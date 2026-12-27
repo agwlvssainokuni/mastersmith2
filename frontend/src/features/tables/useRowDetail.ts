@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 行の詳細の状態（Intent 261016-business-data-views の U3 の L7、D2・D18・F3・F8、frontend-components.md の 4節、
+// 行の詳細の状態（2026-10-16 の U3 の L7、D2・D18・F3・F8、frontend-components.md の 4節、
 // U3-NFR1.9・4.22・8.7）。
 // - 主キーは履歴の状態の印（rowToken）で記憶から引く。印が記憶に無ければ（再読み込みの後・作業ロールの変化の後など）
 //   要求を送らずに missing を返し、画面が一覧へ置き換えて移る（D2・D2 の決定 A）。

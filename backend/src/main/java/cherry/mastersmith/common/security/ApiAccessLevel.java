@@ -18,7 +18,7 @@ package cherry.mastersmith.common.security;
 /**
  * API の分類の値（契約 C1、ADR-008、機能設計 ENT-001）。コントローラーの口がどの範囲の利用者に開かれているかを表す。
  *
- * <p>値は3つだけ。値を足すのは互換の変更として後の Intent で扱い、今ある値の名前と意味は変えない。分類は口の隣の印
+ * <p>値は3つだけ。値を足すのは互換の変更として後の作業で扱い、今ある値の名前と意味は変えない。分類は口の隣の印
  * {@link ApiAccess} で示し、本番の判定は今までどおり Spring Security の決まりが行う（この値は判定に使わない）。
  */
 public enum ApiAccessLevel {

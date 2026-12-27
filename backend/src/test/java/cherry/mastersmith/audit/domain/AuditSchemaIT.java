@@ -36,7 +36,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 監査イベントの表（V4）の結合テスト（組み込みの H2）。Intent 261004-role-menu の U3 で、V10 で足したロール・グループの対象と detail の
+ * 監査イベントの表（V4）の結合テスト（組み込みの H2）。2026-10-04 の U3 で、V10 で足したロール・グループの対象と detail の
  * 3列（NULL 可・既定値なし）と、前の版の列だけの追記を足した（基盤の設計の読み直しの R-02）。
  *
  * <p>2巡目 段1で、監査イベントの保存の部品（{@link AuditEventRepository}。BR4.1、NFR1.3、NFR3.2）の追記の SQL の確かめ2つを、もとの
@@ -411,20 +411,20 @@ class AuditSchemaIT {
                         "USER_AGENT",
                         "REQUEST_PATH",
                         "TRACE_ID",
-                        // Intent 260923-dsl-schema-loader の U4 の V6 で足した、DSL の操作の列（契約 C7。本文・接続先は持たない）
+                        // 2026-09-23 の U4 の V6 で足した、DSL の操作の列（契約 C7。本文・接続先は持たない）
                         "ACTOR_USER_ID",
                         "DSL_HASH",
                         "DSL_SOURCE",
                         "REJECTION_KIND",
-                        // Intent 260925-user-management の U2 の V7 で足した、対象の列（契約 C8。パスワード・トークンは持たない）
+                        // 2026-09-25 の U2 の V7 で足した、対象の列（契約 C8。パスワード・トークンは持たない）
                         "TARGET_USER_ID",
                         "TARGET_INVITATION_ID",
-                        // Intent 261004-role-menu の U3 の V10 で足した、ロール・グループの対象と detail の列（契約 C10。detail は
+                        // 2026-10-04 の U3 の V10 で足した、ロール・グループの対象と detail の列（契約 C10。detail は
                         // 決めた型からの JSON で、メールアドレス・氏名・パスワード・トークンを持たない）
                         "TARGET_ROLE_ID",
                         "TARGET_GROUP_ID",
                         "DETAIL",
-                        // Intent 261016-business-data-views の U2 の V13 で足した、業務データの操作の対象の列（契約 C5。スキーマ・テーブルは
+                        // 2026-10-16 の U2 の V13 で足した、業務データの操作の対象の列（契約 C5。スキーマ・テーブルは
                         // 写しの DSL の名前、作業ロールは ID で、行の値・接続先を持たない。主キーは detail）
                         "TARGET_SCHEMA",
                         "TARGET_TABLE",

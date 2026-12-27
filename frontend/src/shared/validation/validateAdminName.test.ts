@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// ロール・グループの名前の確かめのテスト（Intent 261004-role-menu の U6 の D7、L9、NFR1.4、計画 2.3 の A19）。
+// ロール・グループの名前の確かめのテスト（2026-10-04 の U6 の D7、L9、NFR1.4、計画 2.3 の A19）。
 // 失敗したときの再現の仕方: fast-check は失敗の報告に seed と path を出すため、その fc.assert(property) を
 // fc.assert(property, { seed: <seed>, path: '<path>' }) に一時的に替えてこのファイルだけを流す。
 import * as fc from 'fast-check'

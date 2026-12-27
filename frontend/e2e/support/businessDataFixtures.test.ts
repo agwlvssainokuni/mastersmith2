@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 業務データの見本の単体のテスト（Intent 261016-business-data-views の U3 の L10、計画 4.8 の P-8）。見本が画面の写しの関数を
+// 業務データの見本の単体のテスト（2026-10-16 の U3 の L10、計画 4.8 の P-8）。見本が画面の写しの関数を
 // 通ること（型と形が画面の側と合うこと）と、値が目印を含む架空の値であることを確かめる。
 import { describe, expect, it } from 'vitest'
 import {
@@ -107,7 +107,7 @@ describe('businessDataFixtures', () => {
   })
 })
 
-// Intent 261102-timezone-ui-polish の U4（計画 Step 14）: 185 の時刻の状態の見本
+// 2026-11-02 の U4（計画 Step 14）: 185 の時刻の状態の見本
 describe('businessDataFixtures time table', () => {
   const REF = { schemaName: WIDE_SCHEMA, tableName: TIME_TABLE }
 

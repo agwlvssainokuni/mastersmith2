@@ -200,7 +200,7 @@ class RowSqlExecutorTest {
     @Test
     @DisplayName("a page sorted by a string column orders by its first 100 characters inside and outside the join")
     void stringSortUsesTheLeadingCharacters() throws SQLException {
-        // MySQL の 1038 を避ける（Intent 261101-maintenance-update の P1、案 A）。主キーは orderKeys が足し、カラムのまま並べる。
+        // MySQL の 1038 を避ける（2026-11-01 の P1、案 A）。主キーは orderKeys が足し、カラムのまま並べる。
         when(firstResult.next()).thenReturn(true);
         when(firstResult.getLong(1)).thenReturn(1L);
         when(secondResult.next()).thenReturn(false);
@@ -455,7 +455,7 @@ class RowSqlExecutorTest {
         });
     }
 
-    /** 参照先のテーブル（Intent 261029-reference-lookup-cleanup の U1）。id は主キーの整数。 */
+    /** 参照先のテーブル（2026-10-29 の U1）。id は主キーの整数。 */
     private static final DslTable DEPT = table(
             "dept",
             false,

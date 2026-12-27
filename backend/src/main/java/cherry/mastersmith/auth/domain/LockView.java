@@ -19,7 +19,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * 1人の利用者のロックの判定の結果（Intent 260930-user-admin の U3、契約 C8 の lockViewsOf の値、BR1.7）。失敗回数そのものは持たない。
+ * 1人の利用者のロックの判定の結果（2026-09-30 の U3、契約 C8 の lockViewsOf の値、BR1.7）。失敗回数そのものは持たない。
  *
  * <ul>
  *   <li>{@code locked}: 解除の予定の時刻があり、今の時刻 &lt; 解除の予定の時刻（ちょうどはロック中でない。{@link LockPolicy} と同じ境界）

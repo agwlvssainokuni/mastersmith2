@@ -44,7 +44,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 権限の YAML の受け渡しの API（Intent 261004-role-menu の U4、契約 C7 と FS の 8節の差、{@code logical-components.md} の L1、FS の
+ * 権限の YAML の受け渡しの API（2026-10-04 の U4、契約 C7 と FS の 8節の差、{@code logical-components.md} の L1、FS の
  * 2.13〜2.15）。3つの口はすべて管理者だけ（{@link ApiAccessLevel#ADMIN}。BR2.1）。
  *
  * <ul>

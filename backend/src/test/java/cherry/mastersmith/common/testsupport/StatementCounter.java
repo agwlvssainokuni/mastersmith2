@@ -31,7 +31,7 @@ import org.springframework.core.Ordered;
 
 /**
  * 内部DB の {@link DataSource}（Bean の名前 {@code dataSource}）が流した文の数と、接続を借りた回数を数えるテストの補助
- * （Intent 261114-internal-db-postgresql の U2。1 回の保存で文が何本流れ、接続を何回借りるかを確かめる）。
+ * （2026-11-14 の U2。1 回の保存で文が何本流れ、接続を何回借りるかを確かめる）。
  *
  * <p>{@link java.lang.reflect.Proxy} で {@link DataSource}・{@link Connection}・{@link PreparedStatement} を包む。{@code unwrap}・
  * {@code isWrapperFor} は元の {@link DataSource} へ通す（接続プールの指標の後処理が元に届くように、この後処理は最後に動く）。

@@ -72,11 +72,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
  *
  * <ul>
  *   <li>{@link Writes}（もとの {@code BusinessDataWriteAuthorizationApiIT}）: 書き込みの API 3本の認可の表と、判定の順・IDOR・一括代入
- *       （Intent 261016-business-data-views の U2、計画の Step 19、BR1.1〜BR1.7、AC3.1.1〜AC3.1.4・AC3.1.6・AC3.1.9・AC3.1.10・AC3.5.1・
+ *       （2026-10-16 の U2、計画の Step 19、BR1.1〜BR1.7、AC3.1.1〜AC3.1.4・AC3.1.6・AC3.1.9・AC3.1.10・AC3.5.1・
  *       AC3.5.2）。拒んだ要求で状態が変わらないことは、アプリとは別の接続（管理者）で数え、対象DB に文が出ないことは、書き込みの接続を
  *       借りた回数（{@link CountingDataSource}）が 0 であることで確かめる。
- *   <li>{@link ReferenceWrites}（もとの {@code ReferenceWriteAuthorizationApiIT}）: 保存前の参照の確かめ（Intent
- *       261029-reference-lookup-cleanup の U2、計画の Step 10、AC3.1.3・AC3.1.4・AC3.2.3）。参照元は FULL で、参照先の要る権限だけを欠く
+ *   <li>{@link ReferenceWrites}（もとの {@code ReferenceWriteAuthorizationApiIT}）: 保存前の参照の確かめ（
+ *       2026-10-29 の U2、計画の Step 10、AC3.1.3・AC3.1.4・AC3.2.3）。参照元は FULL で、参照先の要る権限だけを欠く
  *       利用者の作成・更新が 409 で状態が変わらないこと、既存の 401・403 が ⑩ より先であることを確かめる。
  * </ul>
  *

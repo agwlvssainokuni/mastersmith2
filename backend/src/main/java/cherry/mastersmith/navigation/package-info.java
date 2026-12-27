@@ -15,8 +15,8 @@
  */
 /**
  * 業務のメニュー。作業ロールの実効の主権限で絞った業務のメニューの木を返す読み取りの API を
- * 持つ。テーブルの置き場の問い合わせ（{@code GET /api/me/table-access}）は、画面が呼ばなくなったため Intent
- * 261025-deps-perf-carryover の FR3.3 で削除した。
+ * 持つ。テーブルの置き場の問い合わせ（{@code GET /api/me/table-access}）は、画面が呼ばなくなったため
+ * 2026-10-25 の FR3.3 で削除した。
  *
  * <ul>
  *   <li>{@code navigation.domain}: 応答の木の値、絞る純粋な関数 {@code MenuFilter}、アイコンの照らし合わせ

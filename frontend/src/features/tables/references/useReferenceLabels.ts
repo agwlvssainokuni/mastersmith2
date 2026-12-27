@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 更新の画面の LOOKUP の保存済みの値のラベルを1件ずつ読む（Intent 261029-reference-lookup-cleanup の U3、D18、
+// 更新の画面の LOOKUP の保存済みの値のラベルを1件ずつ読む（2026-10-29 の U3、D18、
 // performance-design.md 2.1、R-01・R-05）。
 // - 同時に送るのは LABEL_READ_CONCURRENCY 本まで。残りは答え（成功・失敗とも）が返るたびに列の先頭から1本ずつ送る。
 // - 列（queue）・送っている数（inFlight）・AbortController は世代ごとの閉じた状態にする。鍵が変わる（読み直し）・部品が外れる

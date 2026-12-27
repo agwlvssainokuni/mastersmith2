@@ -18,7 +18,7 @@ package cherry.mastersmith.useradmin.service;
 import cherry.mastersmith.user.domain.FieldError;
 import java.util.List;
 
-/** 利用者の一覧の結果（Intent 260930-user-admin の U3、契約 C3 の GET。HTTP の状態は画面入出力の層が決める）。 */
+/** 利用者の一覧の結果（2026-09-30 の U3、契約 C3 の GET。HTTP の状態は画面入出力の層が決める）。 */
 public sealed interface UserAdminListResult {
 
     /** 読んだ。 */

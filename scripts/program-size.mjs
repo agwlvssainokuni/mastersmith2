@@ -15,7 +15,7 @@
  */
 //
 // mastersmith2 のプログラムの規模を、ファイルを分類して cloc で数え、Markdown の報告を標準出力に出す台本
-// （Intent 261108-ci-size-coverage）。CI の要約（scripts/ci-summary.mjs）からも関数として呼ぶ。
+// （2026-11-08）。CI の要約（scripts/ci-summary.mjs）からも関数として呼ぶ。
 //
 // 流し方（リポジトリのルートで）:
 //   node scripts/program-size.mjs                    # 今の作業ツリーを数える

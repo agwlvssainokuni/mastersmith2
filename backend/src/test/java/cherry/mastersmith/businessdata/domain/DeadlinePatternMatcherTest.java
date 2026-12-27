@@ -29,7 +29,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 締め切りつきの正規表現の照合の単体テスト（Intent 261016-business-data-views の U2、BR4.1・BR4.2、NFR4.7、F4: A）。締め切りは
+ * 締め切りつきの正規表現の照合の単体テスト（2026-10-16 の U2、BR4.1・BR4.2、NFR4.7、F4: A）。締め切りは
  * 注入した時計で決め、実時刻と {@code sleep} に頼らない。
  */
 class DeadlinePatternMatcherTest {

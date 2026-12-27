@@ -16,7 +16,7 @@
 package cherry.mastersmith.businessdata.domain;
 
 /**
- * 書き込みの SQL のどの段で失敗したか（Intent 261016-business-data-views の U2、reliability-design.md の 2節。U1 の R-01 を先に避ける形）。
+ * 書き込みの SQL のどの段で失敗したか（2026-10-16 の U2、reliability-design.md の 2節。U1 の R-01 を先に避ける形）。
  * 分類の部品（{@code RowSqlFailureClassifier}）に段を渡し、段ごとの表で引く。
  */
 public enum RowWriteStage {

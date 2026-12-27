@@ -30,7 +30,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * 他テーブル参照の判定と組み立ての純粋な関数（Intent 261029-reference-lookup-cleanup の U1、BR3.1・BR3.2・BR3.5・BR4.4・BR5.1・
+ * 他テーブル参照の判定と組み立ての純粋な関数（2026-10-29 の U1、BR3.1・BR3.2・BR3.5・BR4.4・BR5.1・
  * BR7.6・BR11.4、functional-spec.md 5節）。どれも写しから作った判定の材料（{@link TableAccessView}）と DSL から引いた参照先
  * （{@link ReferenceTarget}）だけを入力にし、対象DB を読まない。jqwik の性質ベースのテストの対象。
  */

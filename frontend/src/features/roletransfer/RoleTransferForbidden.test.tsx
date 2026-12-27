@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 画面と API の組の 403 の表と、英語の表示・漏えいのテスト（Intent 261004-role-menu の U6 の D2・D28・D3、NFR1.1・
+// 画面と API の組の 403 の表と、英語の表示・漏えいのテスト（2026-10-04 の U6 の D2・D28・D3、NFR1.1・
 // NFR1.6・NFR4.3）。書き出し・確かめ・適用の API が 403 ACCESS_DENIED を返すと useAdminForbidden に要求の道を添えて1回
 // 渡し、画面は独自の文言を出さない。骨組みの中では権限なしの表示に置き換わる。en で文言がすべて英語。
 import { screen, waitFor } from '@testing-library/react'

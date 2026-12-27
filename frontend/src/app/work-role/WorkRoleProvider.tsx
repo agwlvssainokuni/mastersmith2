@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 作業ロールの状態・切り替え・読み直し（Intent 261004-role-menu の U7 の L3、functional-spec.md の D2・D4・D7・D8・
+// 作業ロールの状態・切り替え・読み直し（2026-10-04 の U7 の L3、functional-spec.md の D2・D4・D7・D8・
 // 4.1、frontend-components.md の 3.1、NFR2.2・NFR2.9・NFR2.11、計画 12節 D-4・D-8）。
 // - ログインしている間だけ GET /api/me/work-role を読む。読み直しのきっかけは useReloadTriggers（D4 の (a)・(d)）と、
 //   切り替えの後・拒否の後（(b)・(c)）。要求の世代で比べ、古い答えは捨てる。読み直しの間は今の値を残す。
@@ -25,7 +25,7 @@
 // - 未ログインになったら値と世代を捨てる（D2）。
 // - 提供元が無いときは既定の値（idle、要求を送らない）を返す（D-8。既存の画面のテストへの影響を避ける）。
 // - 応答・要求の値をコンソール・ブラウザの保存に出さない。
-// - 切り替えの前の確かめ（Intent 261016-business-data-views の U3 の D25a）: 画面が registerSwitchGuard で確かめを1つ登録できる
+// - 切り替えの前の確かめ（2026-10-16 の U3 の D25a）: 画面が registerSwitchGuard で確かめを1つ登録できる
 //   （後の登録が前を置き換える。戻り値は外す関数）。switchTo は、送る前に登録された確かめを呼び、false なら送らずに 'ignored' を
 //   返してトリガーへフォーカスを戻す。確かめの最中の2回目の switchTo も 'ignored'。登録が無ければ今と同じに切り替える。
 import {

@@ -16,8 +16,8 @@
 // @vitest-environment node
 //
 //
-// 置き場の道の純粋な関数のテスト（Intent 261004-role-menu の U7 の D20、L6、NFR1.6・NFR1.7）。
-// Intent 261016-business-data-views の U3 の D1・L9 で、業務データの4つの道と isTablePath のテストを足した。
+// 置き場の道の純粋な関数のテスト（2026-10-04 の U7 の D20、L6、NFR1.6・NFR1.7）。
+// 2026-10-16 の U3 の D1・L9 で、業務データの4つの道と isTablePath のテストを足した。
 // 性質ベースのテスト（fast-check）は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に
 // 一時的に書いて行う。
 import * as fc from 'fast-check'

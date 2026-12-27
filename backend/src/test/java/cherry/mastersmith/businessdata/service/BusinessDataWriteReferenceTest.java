@@ -75,7 +75,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 作成・更新の保存前の参照の段（判定の順の ⑩）の単体テスト（Intent 261029-reference-lookup-cleanup の U2、BR1.1〜BR1.4・BR2・BR3・
+ * 作成・更新の保存前の参照の段（判定の順の ⑩）の単体テスト（2026-10-29 の U2、BR1.1〜BR1.4・BR2・BR3・
  * BR4・BR5、T-T3・T-F2、NFR1.32）。対象DB は手で書いた偽物、時計は注入した {@link SteppingClock}。値はすべて架空。
  */
 class BusinessDataWriteReferenceTest {

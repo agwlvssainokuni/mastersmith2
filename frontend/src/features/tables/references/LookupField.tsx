@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// LOOKUP の項目（M4。Intent 261029-reference-lookup-cleanup の U3、D16〜D20、frontend-components.md の 4.3）。
+// LOOKUP の項目（M4。2026-10-29 の U3、D16〜D20、frontend-components.md の 4.3）。
 // - 読み取り専用の欄に「ラベル (値)」（ラベルが無ければ値、値が空なら空）。ラベルの読み込みの間は欄に aria-busy。
 // - 「選ぶ…」と、NULL を許し必須でない項目だけ「クリア」。読み上げの名前は見える文字で始める（D17、WCAG 2.5.3）。
 // - FormField の結び付け（id・aria-describedby・aria-invalid）は、FormField の文脈（FormFieldContext）で欄の TextInput だけが
@@ -52,7 +52,7 @@ export interface LookupFieldProps {
   onChange: (value: string, label: string | null) => void
   /** 検索の関数（テストで差し替える） */
   search?: SearchReference
-  /** ラベルの列の型（型が分からなければ null。Intent 261102-timezone-ui-polish の U4、D31・D32） */
+  /** ラベルの列の型（型が分からなければ null。2026-11-02 の U4、D31・D32） */
   labelValueType?: ValueType | null
   /** 参照元のカラムの型（値の書式に使う。D32） */
   valueType?: ValueType

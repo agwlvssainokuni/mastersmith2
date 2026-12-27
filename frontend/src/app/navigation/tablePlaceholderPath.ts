@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 //
-// テーブルの置き場の道を作る・読む純粋な関数（Intent 261004-role-menu の U7 の D20、L6、NFR1.6・NFR1.7）。
+// テーブルの置き場の道を作る・読む純粋な関数（2026-10-04 の U7 の D20、L6、NFR1.6・NFR1.7）。
 // - 道は `/tables?schema=<スキーマ名>&table=<テーブル名>&item=<位置の道>` の形だけ。値は URLSearchParams で
 //   エンコードし、先頭は常に `/tables?` にする（名前から外部の URL・`javascript:` の道を作れない）。
 // - 置き場の道を作るのはこのファイルの toTablePlaceholderPath の1か所だけ（ほかの場所で文字列の連結で作らない）。
 // - 読み戻しは値を読んだまま（正規化しない）。schema・table のどちらかが無い・空なら ref を null にする。
-// - Intent 261016-business-data-views の U3（D1・L9）で、業務データの4つの道（一覧 `/tables`・詳細 `/tables/row`・作成
+// - 2026-10-16 の U3（D1・L9）で、業務データの4つの道（一覧 `/tables`・詳細 `/tables/row`・作成
 //   `/tables/new`・更新 `/tables/edit`）を作る1か所の関数 toTablePath と、道がテーブルの道かを判定する isTablePath を足した。
 //   どの道も問い合わせの部分は schema・table・item だけで、主キー・行の値・検索の値は載せない（D2・D3）。
 //   今の toTablePlaceholderPath・readTablePlaceholderParams・TableRef の形は保つ（一覧の道を作る・読む）。

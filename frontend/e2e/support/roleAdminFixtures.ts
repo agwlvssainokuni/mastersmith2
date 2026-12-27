@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 140・150 が使う U6 の画面の見本の作り方（Intent 261004-role-menu の U6、計画 4.6・9節、tech-stack-decisions.md NFR4.4・
+// 140・150 が使う U6 の画面の見本の作り方（2026-10-04 の U6、計画 4.6・9節、tech-stack-decisions.md NFR4.4・
 // NFR6.10、performance-design.md 4.1）。見本は関数で作り、画面の側の型（各機能の api/types.ts）を import type で付ける。
 // 画面の型と応答の形が違う所（出どころの type、DIRECT の groupId・name は null）は、応答の形（Wire）を型で書く。
 // 2語の氏名（実在しそうでない架空の名前）・64 文字のロール名・長いメールアドレス（example.com）・< と & を含む名前を入れる。

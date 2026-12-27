@@ -15,7 +15,7 @@
  */
 //
 // リリースの前に、前のリリースの後のすべてのコミットの CI（.github/workflows/ci.yml）を試行ごとに確かめる台本
-// （Intent 261108-ci-checks-release の A2、FR5.2）。git と gh を読むだけで、CI を動かしたり再実行したりしない。
+// （2026-11-08 の A2、FR5.2）。git と gh を読むだけで、CI を動かしたり再実行したりしない。
 //
 // 流し方（リポジトリのルートで。gh にログインしておく）:
 //   node scripts/ci-attempts.mjs --from <commit> [--to <commit>] [--workflow <ファイル名>] [--no-logs]

@@ -77,7 +77,7 @@ public class BusinessDataWebConfig {
                 "POST", BusinessDataPaths.DELETE, MAX_BODY_BYTES, CommonProblemTypes.PAYLOAD_TOO_LARGE);
     }
 
-    /** 参照先の検索とラベルの1件読みの道の本文の上限（64 KB。Intent 261029-reference-lookup-cleanup の U1、NFR1.4）。 */
+    /** 参照先の検索とラベルの1件読みの道の本文の上限（64 KB。2026-10-29 の U1、NFR1.4）。 */
     @Bean
     public static RequestBodyLimitRoute businessDataReferenceRowsBodyLimitRoute() {
         return new RequestBodyLimitRoute(

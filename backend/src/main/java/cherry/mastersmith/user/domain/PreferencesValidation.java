@@ -39,7 +39,7 @@ public final class PreferencesValidation {
     /** 文字の大きさの項目の名前（契約 C4）。 */
     public static final String FONT_SIZE = "fontSize";
 
-    /** 表示のタイムゾーンの項目の名前（Intent 261102-timezone-ui-polish の U2、契約 C2）。 */
+    /** 表示のタイムゾーンの項目の名前（2026-11-02 の U2、契約 C2）。 */
     public static final String DISPLAY_TIME_ZONE = "displayTimeZone";
 
     private PreferencesValidation() {}

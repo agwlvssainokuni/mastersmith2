@@ -15,7 +15,7 @@
  */
 //
 // 振り返りの段（Feedback & Optimization）などで毎回手で行う、手元の環境の読み取りだけの確かめを1つにまとめた台本
-// （Intent 261108-ci-checks-release の A1、FR5.1）。何も変えない（コンテナの起動・停止・作り直しをしない）。
+// （2026-11-08 の A1、FR5.1）。何も変えない（コンテナの起動・停止・作り直しをしない）。
 //
 // 流し方（リポジトリのルートで。colima の PC では DOCKER_HOST をシェルに渡しておく。書き方は docs/target-db.md）:
 //   node scripts/ops-readonly-check.mjs [--compose <file>] [--env <file>] [--env-example <file>] [--war <file>]

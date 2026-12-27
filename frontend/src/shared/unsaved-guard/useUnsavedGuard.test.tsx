@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 //
-// 未保存の変更の確かめの口のテスト（Intent 261004-role-menu の U6 の D15、7.2、L6）。data router（createMemoryRouter）で
+// 未保存の変更の確かめの口のテスト（2026-10-04 の U6 の D15、7.2、L6）。data router（createMemoryRouter）で
 // 描き、写しがある間だけ道の移動を止める・道が同じ移動は止めない・留まる・移る（写しを捨ててから移る）、beforeunload の
-// 張り外しを確かめる。Intent 261016-business-data-views の U3 で src/shared/ へ移し、markClean と入力の版の数の確かめを足した
+// 張り外しを確かめる。2026-10-16 の U3 で src/shared/ へ移し、markClean と入力の版の数の確かめを足した
 // （D25、計画 4.3 の R-08、U3-NFR7.11）。写しがある間に止めて留まる・移る流れと、markClean の直後に止めないことは、画面の
 // テスト（BusinessDataFormPage.test.tsx・RoleDetailPage.test.tsx）に任せた（3巡目 層の重なりで、ここから消した）。
 import { act, render, screen, waitFor } from '@testing-library/react'

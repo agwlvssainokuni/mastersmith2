@@ -43,7 +43,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 利用者の管理の操作の監査の書き込みが失敗しても、操作の応答と状態が変わらないことの結合テスト（Intent 260930-user-admin の U3、
+ * 利用者の管理の操作の監査の書き込みが失敗しても、操作の応答と状態が変わらないことの結合テスト（2026-09-30 の U3、
  * BR6.4、NFR9.4。既存の {@code AuditWriteFailureIT} と同じ形）。アプリのログに ERROR が1件出て、メールアドレス・氏名を含まない。
  */
 @AuthApiSpringBootTest

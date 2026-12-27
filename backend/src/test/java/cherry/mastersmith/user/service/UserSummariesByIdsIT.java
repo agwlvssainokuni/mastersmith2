@@ -38,7 +38,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 利用者の要約を ID の集合でまとめて読む口（Intent 261004-role-menu の U3、{@code findSummariesByIds}、BR9.1・NFR1.6、
+ * 利用者の要約を ID の集合でまとめて読む口（2026-10-04 の U3、{@code findSummariesByIds}、BR9.1・NFR1.6、
  * {@code performance-design.md} 1節）の結合テスト。
  */
 @InternalDbSpringBootTest(

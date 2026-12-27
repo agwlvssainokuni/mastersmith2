@@ -19,7 +19,7 @@ import cherry.mastersmith.businessdata.domain.RowValues;
 import cherry.mastersmith.businessdata.domain.RowWriteFailure;
 import java.util.Objects;
 
-/** 作成の文の結果（Intent 261016-business-data-views の U2、BR7.2）。 */
+/** 作成の文の結果（2026-10-16 の U2、BR7.2）。 */
 public sealed interface RowInsertResult {
 
     /** 1行を作った。 */

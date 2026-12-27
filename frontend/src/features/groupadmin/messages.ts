@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// グループの管理の画面（S6）の文言（Intent 261004-role-menu の U6 の D3〜D9・D17・D20・D21・D28〜D32、
+// グループの管理の画面（S6）の文言（2026-10-04 の U6 の D3〜D9・D17・D20・D21・D28〜D32、
 // frontend-components.md の 4節・7節、NFR4.3・NFR4.6）。鍵は `groupadmin.` で始め、ja・en を対で置く。make-you-chic-ui の
 // Table の labels・Modal の closeLabel・Alert の dismissLabel もここに持ち、en の画面に部品の日本語の既定を出さない。
 // 差し込む値（グループ・ロールの名前、氏名、メールアドレス）は React の文字として描き、HTML として解釈しない。

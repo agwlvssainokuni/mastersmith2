@@ -47,7 +47,7 @@ import org.springframework.stereotype.Component;
  * <p>木は順序を持つ対応表（{@link LinkedHashMap}）と一覧で作り、項目の並びを U2 の書式の例の順に固定する。写しの外の
  * 値（接続先・ユーザー名・パスワード）は入れない。
  *
- * <p>書式の版 2（Intent 261004-role-menu の U2 dsl-v2、BR4.1〜BR4.3）では、{@code schemas} に写しのスキーマ名（対象DB の設定の
+ * <p>書式の版 2（2026-10-04 の U2 dsl-v2、BR4.1〜BR4.3）では、{@code schemas} に写しのスキーマ名（対象DB の設定の
  * スキーマ名。MySQL・MariaDB ではデータベース名と同じ値）を1つ置き、表示名は ja・en ともスキーマ名にする。その下のテーブルは
  * 今の規則で並べ、メニューは平らな一覧（深さ 1）で、テーブルごとに {@code {schema, name}} の組で指す。接続先・ポート・ユーザー名・
  * パスワード・JDBC の URL と PostgreSQL の database の項目は、写しに無いため書けない。
@@ -60,7 +60,7 @@ import org.springframework.stereotype.Component;
 public class DslTreeBuilder {
 
     /**
-     * 表示名の {@code ja} にするコメントの長さの上限（コードポイント。Intent 261015-deps-ui-carryover の FR9.2、計画の D-4）。
+     * 表示名の {@code ja} にするコメントの長さの上限（コードポイント。2026-10-15 の FR9.2、計画の D-4）。
      * これより長いコメントは先頭から上限までを使う。書き出しで1文字が最悪 10 文字（{@code \UXXXXXXXX}）に逃がされても、1行の
      * 長さの上限（{@link DslFormat#MAX_LINE_LENGTH}）の内に収まる値にする。MySQL・MariaDB のコメントの上限（テーブル 2,048 文字・
      * カラム 1,024 文字）より長く、普通は切られない（PostgreSQL のコメントには実用上の上限が無い）。
@@ -200,8 +200,8 @@ public class DslTreeBuilder {
 
     /**
      * DB 上の型を変換せずに写す。長さが DSL の整数の範囲を超えるときだけ、長さを無しにする。MySQL・MariaDB の符号なしの整数
-     * （{@code COLUMN_TYPE} に {@code unsigned} を含む）は、名前を {@code int unsigned} のように書く（Intent
-     * 261025-deps-perf-carryover の FR3.1。書き込みの値の範囲を符号なしの範囲で判定できるようにする）。
+     * （{@code COLUMN_TYPE} に {@code unsigned} を含む）は、名前を {@code int unsigned} のように書く（
+     * 2026-10-25 の FR3.1。書き込みの値の範囲を符号なしの範囲で判定できるようにする）。
      */
     private static Map<String, Object> dbType(TargetColumn column, DatabaseProduct product) {
         TargetDbType type = column.dbType();

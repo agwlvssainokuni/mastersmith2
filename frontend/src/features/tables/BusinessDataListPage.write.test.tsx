@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S1 一覧と S2 詳細の作成・更新・削除の入口のテスト（Intent 261016-business-data-views の U3 の L7、計画 Step 33、D13（N-5）・
+// S1 一覧と S2 詳細の作成・更新・削除の入口のテスト（2026-10-16 の U3 の L7、計画 Step 33、D13（N-5）・
 // D18・D26、AC2.1.1・AC2.2.6・AC2.3.1・AC3.3.9）。data router で描く。
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

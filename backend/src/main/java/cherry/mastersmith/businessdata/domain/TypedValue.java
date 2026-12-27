@@ -18,7 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import java.util.Objects;
 
 /**
- * 検証を通ったカラム1つの、型つきの値（Intent 261016-business-data-views の U2、entities.md の TypedValue、BR3.8）。値は
+ * 検証を通ったカラム1つの、型つきの値（2026-10-16 の U2、entities.md の TypedValue、BR3.8）。値は
  * {@code ColumnValueCodec} が読んだ {@link BoundValue}（数は桁を保つ形、日付・日時は日時の型、真偽値は真偽値、時差つきの型は UTC）。
  */
 public record TypedValue(String column, BoundValue value) {

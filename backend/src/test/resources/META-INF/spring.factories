@@ -14,12 +14,12 @@
 
 # テストだけの起動の補助。Spring を起動するすべてのテストで、
 #   - 署名鍵が無ければ実行のたびに作る乱数の鍵を入れる（U2 計画の C6）
-#   - 内部DB の接続プールの MBean の登録を既定で無効にする（Intent 260925-storage-memory-fixes の計画 D8。同じ名前の登録の重なりを防ぐ）
+#   - 内部DB の接続プールの MBean の登録を既定で無効にする（2026-09-25 の計画 D8。同じ名前の登録の重なりを防ぐ）
 org.springframework.boot.EnvironmentPostProcessor=\
 cherry.mastersmith.auth.testsupport.TestSigningKeyEnvironmentPostProcessor,\
 cherry.mastersmith.common.testsupport.TestHikariMbeansEnvironmentPostProcessor
 
 # テストの前に、ロガーの水準を文脈の設定（logging.level.*）に合わせ直す。別のテストの TRACE の指定が次のテストへ漏れるのを防ぐ
-# （Spring Boot 4.1.2 でキャッシュ中の文脈の一時停止でロギングの後片付けが走らなくなったため。Intent 261025-deps-perf-carryover の B1）。
+# （Spring Boot 4.1.2 でキャッシュ中の文脈の一時停止でロギングの後片付けが走らなくなったため。2026-10-25 の B1）。
 org.springframework.test.context.TestExecutionListener=\
 cherry.mastersmith.common.testsupport.LoggingLevelResetTestExecutionListener

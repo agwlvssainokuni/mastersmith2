@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 行の作成・更新・削除の送信（Intent 261016-business-data-views の U3 の L7、D23・D24・F4・F5、frontend-components.md の 4節）。
+// 行の作成・更新・削除の送信（2026-10-16 の U3 の L7、D23・D24・F4・F5、frontend-components.md の 4節）。
 // - 結果は writeOutcome の3つ（保存した・保存されていない・分からない）で返す。送信の最中の2回目は送らずに undefined を返す
 //   （useSlowNotice の run。保存・削除のボタンも押せなくする）。
 // - 5 秒を超えたら slow を真にする（「時間がかかっています」。D23）。自動の再送はしない（U3-NFR1.9）。

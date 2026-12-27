@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# アプリを止めずに内部DB（組み込みの H2）のファイルを詰め直す運用の道具（Intent 260925-storage-memory-fixes の FR1）。
+# アプリを止めずに内部DB（組み込みの H2）のファイルを詰め直す運用の道具（2026-09-25 の FR1）。
 # HikariCP のプールの MBean の標準の操作だけを、JMX で呼ぶ（アプリのコードは使わない。操作は監査ログ・アプリのログに残らない）。
 #
 # 実行（プロジェクトのルートで）:

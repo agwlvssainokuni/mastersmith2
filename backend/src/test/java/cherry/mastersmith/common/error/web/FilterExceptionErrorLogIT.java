@@ -57,7 +57,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 /**
- * フィルターの中（認証の途中）で起きた想定外の例外の ERROR の行の数（Intent 261004-safety-carryover の FR4.1・FR4.1a・FR4.2・NFR6）の
+ * フィルターの中（認証の途中）で起きた想定外の例外の ERROR の行の数（2026-10-04 の FR4.1・FR4.1a・FR4.2・NFR6）の
  * 結合テスト。
  *
  * <p>このクラスの設定だけで接続のプールを1本・借りる待ちの上限を 250 ミリ秒（HikariCP の下限）にし、テストのスレッドがただ1本の接続を

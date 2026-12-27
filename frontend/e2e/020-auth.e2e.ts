@@ -19,7 +19,7 @@
 // Testing Posture。U2 計画の C9 で U3 が足した確かめ）も兼ねる。2巡目 段3で、もとの 030-admin-access.e2e.ts（この1件目に、
 // ホームの管理のカードから利用者の管理を開く段を足しただけのもの）をこの1件目に寄せた。
 // 管理者でない利用者の 403 は、E2E には初期管理者しかいないためサーバー側の結合テストで確かめる（U3 計画の C8）。
-// 文中の U1〜U3 と「計画」は、前の Intent（260922-auth-audit-base）の単位の番号とその Code Generation の計画を指す。
+// 文中の U1〜U3 と「計画」は、前の 2026-09-22の単位の番号とその Code Generation の計画を指す。
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
 import { adminEmail, adminPassword } from '../playwright.config'
 import { openHomeCard } from './support/adminLogin'
@@ -55,7 +55,7 @@ test.describe('020 authentication on the built WAR', () => {
     await page.reload()
     await expect(page.getByTestId('home-page')).toBeVisible()
 
-    // ホームの管理の入口のカード（利用者の管理）から、実際の管理の画面を開く（もとの 030。Intent 261102-timezone-ui-polish の
+    // ホームの管理の入口のカード（利用者の管理）から、実際の管理の画面を開く（もとの 030。2026-11-02 の
     // U5（D26）で、管理の仮の画面（/admin）を廃止したため、入口をホームの管理のカードに書き換えた）。
     const adminSection = page.getByTestId('home-admin-section')
     await expect(adminSection).toBeVisible()

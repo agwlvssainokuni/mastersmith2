@@ -51,7 +51,7 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 書き込みの本文の大きさ・値の長さ・主キーの長さの上限の境界（Intent 261016-business-data-views の U2、計画の Step 20、NFR4.9、
+ * 書き込みの本文の大きさ・値の長さ・主キーの長さの上限の境界（2026-10-16 の U2、計画の Step 20、NFR4.9、
  * security-design.md の 6節、NFR 要件のレビューの R-04）。PostgreSQL のコンテナ。どの応答にも入れた値が入らないことも確かめる。
  *
  * <p>作成・更新の本文の上限は 4 MiB（4,194,304 バイト）、削除は 64 KB。100 カラムを 4 バイトの文字 10,000 字で埋めた最大の本文

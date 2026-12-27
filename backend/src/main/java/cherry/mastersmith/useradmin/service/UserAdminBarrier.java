@@ -18,7 +18,7 @@ package cherry.mastersmith.useradmin.service;
 import cherry.mastersmith.useradmin.domain.AdminOperation;
 
 /**
- * 管理者の行と対象の行を排他した後、有効な管理者を数えて判定する直前に呼ぶ待ち合わせの口（Intent 260930-user-admin の U3、BR3.6、
+ * 管理者の行と対象の行を排他した後、有効な管理者を数えて判定する直前に呼ぶ待ち合わせの口（2026-09-30 の U3、BR3.6、
  * {@code reliability-design.md} 6節）。印を付ける・外す・止めるの3つの操作から呼ぶ。
  *
  * <p>本番は何もしない既定の部品（{@link NoOpUserAdminBarrier}）を使い、本番のコードの流れと順は変えない。同時の重なりの結合テストが

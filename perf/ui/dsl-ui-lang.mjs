@@ -20,9 +20,9 @@
 //   node perf/ui/dsl-ui-lang.mjs --env-file <PERF_ADMIN_EMAIL・PERF_ADMIN_PASSWORD のファイル> --base <URL> --out <結果の JSON>
 // 流れ: ログイン → /admin/dsl → 投入のタブで、対象DB に無いテーブルを持つ正しい DSL を貼り付けて投入（照合の警告が出る）
 //       → 誤りを含む DSL を貼り付けて投入（422 の誤りの一覧が出る）。応答の message と画面の文字に日本語の文字が無いことを見る。
-// 書式の版 2（Intent 261004-role-menu の U2 dsl-v2、NFR 設計の読み直し R-04・計画の D-8）: DSL は版 2 で書き、次も英語で届くことを
+// 書式の版 2（2026-10-04 の U2 dsl-v2、NFR 設計の読み直し R-04・計画の D-8）: DSL は版 2 で書き、次も英語で届くことを
 // 確かめる。名前の違うスキーマの照合の警告（SCHEMA_MISMATCH）、書式の版 1 の誤り、メニューの深さの誤り。
-// 利用者の表示の言語（Intent 261004-role-menu の Performance Validation、Q4: A。dsl-v2 の読み直し R-02）: ログインの後は利用者の
+// 利用者の表示の言語（2026-10-04 の Performance Validation、Q4: A。dsl-v2 の読み直し R-02）: ログインの後は利用者の
 // 表示の言語がブラウザーの言語より優先されるため、画面のログインの前に API（PUT /api/me/preferences）で仮の管理者の言語を en に
 // してから測り、終わったら元の値に戻す。使い捨ての環境の仮の管理者だけに使う（設定の保存は監査に残らない）。画面が英語になった
 // ことは <html lang> が en であることで確かめる（englishUi の段）。

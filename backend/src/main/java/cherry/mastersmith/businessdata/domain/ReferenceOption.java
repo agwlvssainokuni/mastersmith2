@@ -17,7 +17,7 @@ package cherry.mastersmith.businessdata.domain;
 
 import java.util.Objects;
 
-/** REFERENCE の選択肢1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の ReferenceOption）。 */
+/** REFERENCE の選択肢1つ（2026-10-29 の U1、契約 C2、entities.md の ReferenceOption）。 */
 public record ReferenceOption(String value, String label) {
 
     /** 値が必須であることを確かめる。 */

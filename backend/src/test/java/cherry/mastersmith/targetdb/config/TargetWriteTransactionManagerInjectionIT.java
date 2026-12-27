@@ -41,8 +41,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionManager;
 
 /**
- * 名前つきの書き込みの接続と管理者が、型で注入される内部DB の接続と管理者とぶつからないことの結合テスト（Intent
- * 261016-business-data-views の U2、BR9.2、NFR 設計のレビュー R-06、計画の Step 3）。書き込みの部品より先に通す。
+ * 名前つきの書き込みの接続と管理者が、型で注入される内部DB の接続と管理者とぶつからないことの結合テスト（
+ * 2026-10-16 の U2、BR9.2、NFR 設計のレビュー R-06、計画の Step 3）。書き込みの部品より先に通す。
  *
  * <p>内部DB は組み込みの H2。対象DB は届かない先（手元の閉じた番号）にし、一度も接続しないことで、内部DB の管理者が使われたことを
  * 確かめる（書き込みの管理者が使われたら接続に失敗する）。開発者の環境変数の影響を受けないよう、項目を起動の引数で明示する

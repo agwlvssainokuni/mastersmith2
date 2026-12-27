@@ -18,7 +18,7 @@ package cherry.mastersmith.targetdb.domain;
 import java.util.Objects;
 
 /**
- * 業務データの書き込みの口（{@code TargetWriteAccess#withWrite}）の結果（Intent 261016-business-data-views の U2、BR9.3・BR10.1、
+ * 業務データの書き込みの口（{@code TargetWriteAccess#withWrite}）の結果（2026-10-16 の U2、BR9.3・BR10.1、
  * logical-components.md の L8）。処理の答えに従って終えた・設定が無い・接続を借りられない・口が受け持つ段で失敗した のどれか。
  *
  * <p>どの場合も、接続先・ユーザー名・パスワード・例外のメッセージと原因を持たない（型にその項目が無い）。

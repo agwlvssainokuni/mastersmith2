@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 自分の業務のメニューの API（契約 C9 の GET /api/me/navigation）を呼ぶ関数と応答の写し（Intent 261004-role-menu の
+// 自分の業務のメニューの API（契約 C9 の GET /api/me/navigation）を呼ぶ関数と応答の写し（2026-10-04 の
 // U7 の L2、functional-spec.md の 1.2、D3、NFR1.4・NFR2.2）。
 // - ApiClient（apiRequest）を通す。引数を付けない（主体はサーバーが要求の文脈から読む）。
 // - 応答は型の項目だけを写した新しい値にし、必要な項目が無い・型が違う・知らない emptyReason の本文は通信の失敗にする。

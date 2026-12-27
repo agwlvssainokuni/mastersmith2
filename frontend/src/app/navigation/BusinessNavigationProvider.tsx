@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務のメニューの状態（Intent 261004-role-menu の U7 の L4、functional-spec.md の D2・D4・D16・D18・4.2、
+// 業務のメニューの状態（2026-10-04 の U7 の L4、functional-spec.md の D2・D4・D16・D18・4.2、
 // frontend-components.md の 4.1、NFR2.2・NFR2.9、security-design.md 3節、計画 12節 D-7・D-8）。
 // - ログインしている間だけ GET /api/me/navigation を読む。きっかけは useReloadTriggers（D4 の (a)・(d)）と作業ロールの
 //   切り替えの回数（(b)・(c)。同じ効果にまとめ、重なりを1回にする）と reload()（置き場の 403・ホームの［もう一度］）。

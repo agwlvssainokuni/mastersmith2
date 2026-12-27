@@ -23,7 +23,7 @@
 //   invalid-tail-10mb.yaml  最後に写したテーブルの主キーを無いカラム（同じ長さの z の並び）にしたもの（意味の誤りが末尾に1件。全部の段を通る）
 // 誤りを入れても長さを変えないため、3つとも同じ埋め草の量になる。
 // 写したテーブルは元のテーブルと同じ中身のため、外部キー・選択肢の参照の先は元からあるテーブルで、正しい DSL のままになる。
-// 書式の版 2（Intent 261004-role-menu の U2 dsl-v2）: 生成した DSL はスキーマが1つで、テーブルは schemas.<スキーマ>.tables の下
+// 書式の版 2（2026-10-04 の U2 dsl-v2）: 生成した DSL はスキーマが1つで、テーブルは schemas.<スキーマ>.tables の下
 // （字下げ 6）にある。写したテーブルは同じスキーマの tables の末尾（本文の末尾）に足す。メニューには足さない。
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'

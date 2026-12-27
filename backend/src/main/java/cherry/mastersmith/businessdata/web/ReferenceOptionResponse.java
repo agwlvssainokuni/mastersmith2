@@ -18,7 +18,7 @@ package cherry.mastersmith.businessdata.web;
 import cherry.mastersmith.businessdata.domain.ReferenceOption;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-/** REFERENCE の選択肢1つの応答（Intent 261029-reference-lookup-cleanup の U1、契約 C2）。 */
+/** REFERENCE の選択肢1つの応答（2026-10-29 の U1、契約 C2）。 */
 public record ReferenceOptionResponse(
         String value,
         @JsonInclude(JsonInclude.Include.ALWAYS) String label) {

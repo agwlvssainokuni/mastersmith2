@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S7 権限の受け渡し（Intent 261004-role-menu の U6、functional-spec.md の 3.5・4.5、D22〜D26・D28〜D31、
+// S7 権限の受け渡し（2026-10-04 の U6、functional-spec.md の 3.5・4.5、D22〜D26・D28〜D31、
 // frontend-components.md の 5節・8節、AC3.1.1〜AC3.1.14）。見出し（h1）、画面の上の知らせ（Alert）、書き出す（間は押せない、
 // 上限超えの案内）、読み込む（ファイルの選択・確かめる）、確かめの結果の表または誤りの一覧、適用する（確かめ）を並べる。
 // 状態と操作は useRoleTransfer が持つ。確かめた本文と指紋は画面の状態にだけ持つ（NFR 設計 Q1 A）。

@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 行のラベルの性質ベースのテスト（Intent 261016-business-data-views の U3 の L6、D9・D29、U3-NFR7.10、WCAG 2.5.3）。
+// 行のラベルの性質ベースのテスト（2026-10-16 の U3 の L6、D9・D29、U3-NFR7.10、WCAG 2.5.3）。
 // 任意の値（NULL・空の文字列・password・BINARY・真偽値・数、先頭のカラムが空の文字列を含む）で、行のリンクの見える文字は
 // 「詳細: <表示名> <行のラベル>」と rowActionsName(見える文字, 行のラベル) に必ず含まれる。
 // fast-check は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に一時的に書いて行い、

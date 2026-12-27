@@ -23,10 +23,10 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
 
 /**
- * 定義の応答のカラムの {@code reference}（Intent 261029-reference-lookup-cleanup の U1、契約 C2 の ReferenceField）。選択肢は
+ * 定義の応答のカラムの {@code reference}（2026-10-29 の U1、契約 C2 の ReferenceField）。選択肢は
  * REFERENCE で AVAILABLE のときだけ、ピッカーの情報は LOOKUP で AVAILABLE のときだけ持ち、ほかは載せない。
  *
- * <p>{@code labelValueType} は AVAILABLE のときだけ載せる（Intent 261102-timezone-ui-polish の U4、functional-spec.md D30・
+ * <p>{@code labelValueType} は AVAILABLE のときだけ載せる（2026-11-02 の U4、functional-spec.md D30・
  * security-design.md 2.1）。足すだけの項目で、ほかの項目の名前・型・値は変えない。
  */
 public record ReferenceFieldResponse(

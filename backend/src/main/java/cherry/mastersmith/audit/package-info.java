@@ -15,6 +15,6 @@
  */
 /**
  * AuditLog（監査ログ）。U2 の認証の出来事と U3 のアクセス拒否の出来事を受け取り、内部DBの監査イベントの表に1件ずつ追記する。
- * 監査ログを見る画面・API は本Intentでは作らない（FR9.1〜FR9.5、NFR3.5）。
+ * 監査ログを見る画面・API は今は作らない（FR9.1〜FR9.5、NFR3.5）。
  */
 package cherry.mastersmith.audit;

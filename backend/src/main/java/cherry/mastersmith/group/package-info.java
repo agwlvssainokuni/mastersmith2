@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 /**
- * グループの管理（Intent 261004-role-menu の U3、部品 GroupManagement）。グループとメンバーの管理の API と、U4 role への読み取りと排他の口
+ * グループの管理（2026-10-04 の U3、部品 GroupManagement）。グループとメンバーの管理の API と、U4 role への読み取りと排他の口
  * （契約 C4）を持つ。
  *
  * <p>依存してよい先は {@code user}（業務処理の口と値の型）と {@code common} だけ。{@code group} に依存してよいのは {@code role}

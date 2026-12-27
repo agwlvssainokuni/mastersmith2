@@ -16,7 +16,7 @@
 package cherry.mastersmith.businessdata.domain;
 
 /**
- * 業務データの操作の監査の結果（Intent 261016-business-data-views の U2、BR11.2・BR11.3、NFR 設計 Q5: A）。{@code audit} が
+ * 業務データの操作の監査の結果（2026-10-16 の U2、BR11.2・BR11.3、NFR 設計 Q5: A）。{@code audit} が
  * {@code AuditResult} に写す。
  */
 public enum BusinessDataAuditResult {

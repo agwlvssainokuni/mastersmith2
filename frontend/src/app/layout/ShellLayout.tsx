@@ -16,7 +16,7 @@
 // アプリシェルの中の配置（make-you-chic-ui の AppShell。サイドバー・トップバー・コンテンツ）。
 // 今の URL が権限が無い URL のときは、コンテンツの領域の子の代わりに S6 を描く。サイドバー・トップバー・ユーザーメニューは
 // そのまま。
-// Intent 261004-role-menu の U7（D10〜D17、frontend-components.md の 4.5、L8・L15）:
+// 2026-10-04 の U7（D10〜D17、frontend-components.md の 4.5、L8・L15）:
 // - サイドバーは navSections（buildNavSections の区画）と開閉の状態（navExpandedIds）・文言（navLabels）で描く。
 // - 開閉の状態はこの部品が持ち、sessionStorage に覚える（navExpansion）。業務のメニューの木を読み終えたとき（loaded の
 //   応答が変わったとき）だけ今の木に無い biz: の id を捨て、今の項目の祖先の id の並びの中身が変わったときだけ祖先を足す
@@ -124,16 +124,16 @@ export function ShellLayout({ children }: ShellLayoutProps) {
 
   // 型の注記を付けずに作ってから渡す（make-you-chic-ui の SidebarLabels の containsCurrent は a9309c4 で必須に
   // なった。注記の無いオブジェクトなら、containsCurrent を持たない前の版の型にも余分な項目として咎められずに渡せる）。
-  // containsCurrent は、畳んだ状態で今の項目を子孫に持つ1段目のまとまりの読み上げの名前（Intent 261015 の FR2.3）。
+  // containsCurrent は、畳んだ状態で今の項目を子孫に持つ1段目のまとまりの読み上げの名前（2026-10-15 の FR2.3）。
   const navLabels = {
     navigationLabel: t('nav.navigationLabel'),
     expandGroup: (label: string) => format('nav.expandGroup', { label }),
     collapseGroup: (label: string) => format('nav.collapseGroup', { label }),
     containsCurrent: (label: string) => format('nav.containsCurrent', { label }),
   }
-  // トップバーの畳むボタンとユーザーメニューのトリガーの読み上げの名前（make-you-chic-ui の TopbarLabels。Intent 261015 の FR2.4）。
+  // トップバーの畳むボタンとユーザーメニューのトリガーの読み上げの名前（make-you-chic-ui の TopbarLabels。2026-10-15 の FR2.4）。
   // ユーザーメニューのトリガーの名前は、トリガーに見える頭文字（Avatar の丸の中の文字。make-you-chic-ui の getInitials と
-  // 同じ求め方）で始める「<頭文字>: <氏名>のメニュー」にする（Intent 261016-business-data-views の U4 の D6、WCAG 2.5.3）。
+  // 同じ求め方）で始める「<頭文字>: <氏名>のメニュー」にする（2026-10-16 の U4 の D6、WCAG 2.5.3）。
   // 氏名が空で頭文字が空文字のときは、頭文字と区切りを省く（U4-NFR6.2）。状態・効果・API の呼び出しは足さない（U4-NFR7.1）。
   const topbarLabels = {
     expandSidebar: t('topbar.expandSidebar'),
@@ -148,7 +148,7 @@ export function ShellLayout({ children }: ShellLayoutProps) {
 
   // ユーザーメニューの項目は、path を持てば href（<a> で描かれ、リンクとして読み上げられる）と、既定の移動を止めて
   // 読み込み直しなしで移る onClick にする（サイドバーと同じ作り。U7 の機能設計 9.3）。beforeNavigate があれば移る前に
-  // 1回呼ぶ（Intent 261004-role-menu の U7 の L15）。action の項目は今までどおり href を渡さず onClick で action を呼ぶ
+  // 1回呼ぶ（2026-10-04 の U7 の L15）。action の項目は今までどおり href を渡さず onClick で action を呼ぶ
   // （<button> で描かれる）。
   const userMenuItems: MenuItem[] = buildUserMenuItems(registrations, loginState).map((item) => {
     const label = t(item.labelKey)

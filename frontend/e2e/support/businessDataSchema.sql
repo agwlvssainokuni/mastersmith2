@@ -12,7 +12,7 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- E2E の業務データの代表の流れ（180）が使う表と架空の行（Intent 261016-business-data-views の U3、基盤の設計 1.1）。
+-- E2E の業務データの代表の流れ（180）が使う表と架空の行（2026-10-16 の U3、基盤の設計 1.1）。
 -- ./gradlew e2eTest の準備が、見本の PostgreSQL の中に実行ごとのスキーマ（e2e_biz_<印>）を作った後、1つのトランザクションの
 -- 中でこのファイルを psql の標準入力に流す。スキーマの名前は psql の変数 :"schema" で入る（ここに名前を書かない）。
 -- 行の値はすべて架空の固定の文字と番号で、品目の名前に E2E の報告の確かめの目印（E2E-BIZ-MARK。frontend/e2e/support/secretValues.ts の
@@ -34,7 +34,7 @@ SELECT
     CASE WHEN n % 5 = 0 THEN NULL ELSE '架空の備考 ' || lpad(n::text, 2, '0') END
 FROM generate_series(1, 25) AS n;
 
--- 他テーブル参照の E2E（190・195。Intent 261029-reference-lookup-cleanup の U3、D39）が使う表と架空の行。
+-- 他テーブル参照の E2E（190・195。2026-10-29 の U3、D39）が使う表と架空の行。
 -- 参照先の顧客（3 行）と商品（25 行。1ページ 20 件を超え、ピッカーのページ送りを確かめられる数）、参照元の注文（1 行）。
 -- 商品の名前は目印（E2E-BIZ-MARK）を含める。ただし axe の確かめに使う2行は目印を含めない: 100 文字以上で `<` を含む長い名前の
 -- 行（PROD-024）と、2語以上の現実に近い架空の品名の行（PROD-025）。
@@ -70,7 +70,7 @@ CREATE TABLE :"schema".e2e_order (
 INSERT INTO :"schema".e2e_order (order_no, customer_code, product_code)
 VALUES ('ORD-001', 'CUST-001', 'PROD-001');
 
--- 業務データの日時の代表の流れ（200。Intent 261102-timezone-ui-polish の U4、NFR5.3.1、security-design.md 2.8）が使う表。
+-- 業務データの日時の代表の流れ（200。2026-11-02 の U4、NFR5.3.1、security-design.md 2.8）が使う表。
 -- 時点を表す型（timestamptz）の秒の端数 6 桁のカラムを持つ。見本の行は置かない（行は流れ 200 が自分で作る分だけ）。
 -- 権限は準備の「スキーマのすべての表への GRANT」で読み取りと書き込みの一時のロールに付き、片付けはスキーマごと消える。
 CREATE TABLE :"schema".e2e_event (

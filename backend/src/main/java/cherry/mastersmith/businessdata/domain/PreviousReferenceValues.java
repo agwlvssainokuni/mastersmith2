@@ -22,7 +22,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * 更新で、更新前の行から読んだ参照のカラムの値（Intent 261029-reference-lookup-cleanup の U2、entities.md の
+ * 更新で、更新前の行から読んだ参照のカラムの値（2026-10-29 の U2、entities.md の
  * PreviousReferenceValues、BR2.4〜BR2.6）。比べるためだけに持ち、比べ終えたら捨てる。読めない・上限で切られた値は持たない
  * （「読めない」として扱い、本文の値と「違う」とする。BR2.5）。
  *

@@ -16,8 +16,8 @@
 // @vitest-environment node
 //
 //
-// 入力の値と送る本文の写しのテスト（Intent 261016-business-data-views の U3 の L5、計画 Step 29、D20）。
-// 日時の欄（Intent 261102-timezone-ui-polish の U4、計画 Step 9、D13〜D17・D21・D22・D35）。タイムゾーンは引数で明示に渡す。
+// 入力の値と送る本文の写しのテスト（2026-10-16 の U3 の L5、計画 Step 29、D20）。
+// 日時の欄（2026-11-02 の U4、計画 Step 9、D13〜D17・D21・D22・D35）。タイムゾーンは引数で明示に渡す。
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as timeZoneModule from '../../shared/format/timeZone'
 import {
@@ -166,7 +166,7 @@ describe('formDiff', () => {
   })
 })
 
-describe('formDiff date time fields (Intent 261102-timezone-ui-polish U4)', () => {
+describe('formDiff date time fields (2026-11-02 U4)', () => {
   const at = column('at', { valueType: 'DATETIME_TZ', formPart: 'datetime' })
   const local = column('local', { valueType: 'DATETIME', formPart: 'datetime' })
   const name = column('name')
@@ -299,9 +299,9 @@ describe('formDiff date time fields (Intent 261102-timezone-ui-polish U4)', () =
   })
 })
 
-// Intent 261029-reference-lookup-cleanup の U3（D15・X-5）
+// 2026-10-29 の U3（D15・X-5）
 // 計画 Step 13 で見つけた直し: 選択肢・参照の部品の日時のカラムは変換しない（D13・D33）
-describe('dateTimeInputKind (Intent 261102-timezone-ui-polish U4)', () => {
+describe('dateTimeInputKind (2026-11-02 U4)', () => {
   const STORED = '2026-11-01T15:00:00+00:00'
   const choiceColumn = column('slot', {
     valueType: 'DATETIME_TZ',

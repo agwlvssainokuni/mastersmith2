@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ロールの管理の画面（S3・S4・S5）の文言（Intent 261004-role-menu の U6 の D3〜D19・D28〜D32、frontend-components.md の
+// ロールの管理の画面（S3・S4・S5）の文言（2026-10-04 の U6 の D3〜D19・D28〜D32、frontend-components.md の
 // 7節、NFR4.3・NFR4.6）。鍵は `roleadmin.` で始め、ja・en を対で置く。make-you-chic-ui の Table の labels・Modal の
 // closeLabel・Alert の dismissLabel・Tabs と共有の木の文言もここに持ち、en の画面に部品の日本語の既定を出さない。
 // 差し込む値（ロール・グループ・対象の名前、氏名、メールアドレス）は React の文字として描き、HTML として解釈しない。

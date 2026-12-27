@@ -174,7 +174,7 @@ export interface ApiDownload {
   /** 応答の `Content-Disposition`（無ければ null） */
   contentDisposition: string | null
   /**
-   * 応答のヘッダーのすべて（Intent 261004-role-menu の U6 の L10・NFR6.6。権限の書き出しの
+   * 応答のヘッダーのすべて（2026-10-04 の U6 の L10・NFR6.6。権限の書き出しの
    * `X-Role-Transfer-Exceeds-Import-Limit` を読むため）。既存の `blob`・`contentDisposition` は変えない。
    */
   headers: Headers

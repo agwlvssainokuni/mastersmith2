@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 権限の YAML の誤りの理由（role の TransferError.Reason の 13 個）を文言の鍵に写す（Intent 261004-role-menu の U6 の
+// 権限の YAML の誤りの理由（role の TransferError.Reason の 13 個）を文言の鍵に写す（2026-10-04 の U6 の
 // D26、L3、NFR1.8、計画 2.3 の A16）。サーバーの文言は無い。知らない値・文字列でない値は汎用の文言にし、例外にしない。
 
 /** 理由の値（role の TransferError.Reason と同じ並び） */

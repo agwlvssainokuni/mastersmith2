@@ -60,12 +60,12 @@ import org.junit.jupiter.api.io.TempDir;
  *
  * <ul>
  *   <li>{@link Reads}（もとの {@code BusinessDataTraceExposureIT}）: 読み取りの3本の道
- *   <li>{@link Writes}（もとの {@code BusinessDataWriteTraceExposureIT}）: 書き込みの2本の道（Intent 261016-business-data-views の U2、
+ *   <li>{@link Writes}（もとの {@code BusinessDataWriteTraceExposureIT}）: 書き込みの2本の道（2026-10-16 の U2、
  *       計画の Step 23、BR12.3、NFR4.2）
- *   <li>{@link ReferenceReads}（もとの {@code ReferenceTraceExposureIT}）: 参照先の検索とラベルの1件読み（Intent
- *       261029-reference-lookup-cleanup の U1、Step 21、BR10.3、NFR1.5、observability-design.md 3節）
- *   <li>{@link ReferenceWrites}（もとの {@code ReferenceWriteTraceExposureIT}）: 保存前の参照の確かめ（Intent
- *       261029-reference-lookup-cleanup の U2、計画の Step 10、NFR1.30）
+ *   <li>{@link ReferenceReads}（もとの {@code ReferenceTraceExposureIT}）: 参照先の検索とラベルの1件読み（
+ *       2026-10-29 の U1、Step 21、BR10.3、NFR1.5、observability-design.md 3節）
+ *   <li>{@link ReferenceWrites}（もとの {@code ReferenceWriteTraceExposureIT}）: 保存前の参照の確かめ（
+ *       2026-10-29 の U2、計画の Step 10、NFR1.30）
  * </ul>
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)

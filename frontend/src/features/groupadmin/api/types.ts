@@ -15,7 +15,7 @@
  */
 //
 // グループの管理の API（契約 C6）と、グループの画面が読むロールの API（契約 C7 の利用者・グループのロール）の画面の
-// 側の型（Intent 261004-role-menu の U6、frontend-components.md の 4節、L2、NFR1.9）。roleadmin の型は import しない
+// 側の型（2026-10-04 の U6、frontend-components.md の 4節、L2、NFR1.9）。roleadmin の型は import しない
 // （機能どうしの import の禁止）。応答の知らない項目は型に書かず捨てる。出どころは応答の `type` を `kind` に写す。
 
 /** グループ1件 */

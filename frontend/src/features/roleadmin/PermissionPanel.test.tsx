@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S4 権限の設定のテスト（useRolePermissions・useUnsavedGuard を通す。Intent 261004-role-menu の U6、functional-spec.md の
+// S4 権限の設定のテスト（useRolePermissions・useUnsavedGuard を通す。2026-10-04 の U6、functional-spec.md の
 // 3.2・4.3・7節・8.1、D10〜D15、NFR1.4）。useBlocker を使うため data router で描き、API は差し替える。
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

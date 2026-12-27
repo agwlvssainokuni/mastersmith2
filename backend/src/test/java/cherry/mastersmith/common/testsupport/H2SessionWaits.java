@@ -38,8 +38,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
  *   <li>{@link #awaitExecuting}・{@link #awaitBlocked(String, String, Duration, BooleanSupplier)}: 別の接続から、絞り込みに合う文を
  *       {@link Thread#onSpinWait()} で見回す（消した V8 の移行のテストにあった待ちの確かめを、引数で渡す形に書き直したもの。もとは
  *       {@code auth/testsupport} に置いていた）
- *   <li>{@link #awaitAnyBlocked(String, Duration)}: 待ちに入った接続が 1 本以上あることを、短い一定の間隔で見回す（Intent
- *       261114-internal-db-postgresql の U2。もとは {@code common/testsupport/H2BlockedSessions} の {@code awaitBlocked}）
+ *   <li>{@link #awaitAnyBlocked(String, Duration)}: 待ちに入った接続が 1 本以上あることを、短い一定の間隔で見回す（
+ *       2026-11-14 の U2。もとは {@code common/testsupport/H2BlockedSessions} の {@code awaitBlocked}）
  *   <li>{@link #otherSessionExecuting(JdbcTemplate, String)}: アプリの DataSource から、自分以外のセッションで絞り込みに合う文が
  *       実行中かを1回だけ調べる（機能ごとの待ち合わせの口が使う。{@link RowLockWaitBarrier}）
  * </ul>
@@ -108,7 +108,7 @@ public final class H2SessionWaits {
      * 自分以外のセッションで、絞り込みに合う文が実行中かを1回だけ調べる（待たない）。
      *
      * <p>絞り込みは引数で渡す（文の中に書くと、この問い合わせ自身の文が絞り込みに当たってしまうため）。自分のセッションは除く
-     * （Intent 260930-user-admin の B4 で直した）。
+     * （2026-09-30 の B4 で直した）。
      */
     public static boolean otherSessionExecuting(JdbcTemplate jdbc, String statementPattern) {
         Integer count = jdbc.queryForObject(OTHER_EXECUTING, Integer.class, statementPattern);
@@ -151,7 +151,7 @@ public final class H2SessionWaits {
      *
      * <p>{@link #awaitExecuting} は文が実行中になった時点で戻るため、1つの文が行を順に排他していく途中（まだ前の行を取って
      * いない間）にも戻りうる。こちらは、その文が排他を持たれた行に着いて待ちに入った後に戻るため、それより前の行の排他は
-     * 取り終えている（Intent 261108-ci-checks-release で、結合テストを並べた CI で {@code UserRowLockRepositoryIT} が
+     * 取り終えている（2026-11-08 で、結合テストを並べた CI で {@code UserRowLockRepositoryIT} が
      * 落ちたのを受けて足した）。
      *
      * @throws SQLException セッションの一覧を読めなかったとき

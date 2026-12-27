@@ -22,7 +22,7 @@ import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 監査の detail を作る関数の単体テスト（Intent 261016-business-data-views の U2、BR11.4）。値はすべて架空。 */
+/** 監査の detail を作る関数の単体テスト（2026-10-16 の U2、BR11.4）。値はすべて架空。 */
 class AuditDetailBuilderTest {
 
     /** 1カラム {@code k} の detail で、値のほかに使う文字の数（{"key":{"k":""},"keyTruncated":false}）。 */

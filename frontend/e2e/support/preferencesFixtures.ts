@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// プリファレンスの応答の見本（契約 C4 の Preferences。Intent 260925-user-management の B5 の共用の手伝い、U7 の NFR 設計
+// プリファレンスの応答の見本（契約 C4 の Preferences。2026-09-25 の B5 の共用の手伝い、U7 の NFR 設計
 // logical-components.md 5.3）。E2E で GET /api/me/preferences の答えを差し替えるときは、この見本だけを使い、画面の側の型
 // （src/features/preferences/preferencesApi.ts の Preferences）を付ける。本物の応答と項目の名前・型が一致することを、
 // 080 の測りで毎回確かめる（hasPreferencesShape。値は比べない。project.md の Corrections）。
@@ -27,7 +27,7 @@ import type { ProblemDetails } from '../../src/shared/api-client/apiError'
 export const SAMPLE_DISPLAY_NAME = '検査 太郎'
 
 /**
- * GET /api/me/preferences の取得の回数（Intent 261102-timezone-ui-polish の U2、H7・RD6）。ログインの直後に表示のタイムゾーンの
+ * GET /api/me/preferences の取得の回数（2026-11-02 の U2、H7・RD6）。ログインの直後に表示のタイムゾーンの
  * 提供元が 1 回読み、プリファレンスの画面を開くと画面自身が 1 回読む。080・100 は差し替えをログインの前に置くため、どちらも
  * 差し替えに当たる。画面の移動・再描画・保存の成功では増えない。
  */
@@ -70,7 +70,7 @@ export function hasPreferencesShape(body: unknown): boolean {
 }
 
 /**
- * PUT /api/me/preferences の 400 VALIDATION_FAILED の見本（Intent 260928-quality-followup の 100 が、選択のまとまりの誤りを
+ * PUT /api/me/preferences の 400 VALIDATION_FAILED の見本（2026-09-28 の 100 が、選択のまとまりの誤りを
  * 画面に出すために使う）。形はバックエンドの MeController（業務エラーの code と、項目ごとの `fieldErrors: [{ field, reason }]`）
  * と、画面の側の読み方（fieldErrors.ts の readFieldErrors）に合わせる。reason はバックエンドの FieldErrorReason の名前。
  * detail・traceId などの値は画面が読まないため入れない。入れた値（氏名など）は載せない。

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 // ビルドした WAR で、画面が CSP 違反なしに表示されることを確かめる（NFR3.10、security-design 9章）。
-// 文中の U1〜U3 と「計画」は、前の Intent（260922-auth-audit-base）の単位の番号とその Code Generation の計画を指す。
+// 文中の U1〜U3 と「計画」は、前の 2026-09-22の単位の番号とその Code Generation の計画を指す。
 // 画面で起きた CSP 違反とスクリプトのエラーは support/pageProblems.ts の watchPage で集める。未ログインで画面を開くと、U2 の
 // ログイン状態の復元がトークンの更新を1回試みて 401 になる（BR8.4）ため、その1件だけを除く（watchPage の既定。U2 計画の D1）。
 import { expect, test } from '@playwright/test'

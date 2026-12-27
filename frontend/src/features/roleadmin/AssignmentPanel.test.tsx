@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S5 割り当てのテスト（useRoleAssignments を通す。Intent 261004-role-menu の U6、functional-spec.md の 3.3・4.4・8.1、
+// S5 割り当てのテスト（useRoleAssignments を通す。2026-10-04 の U6、functional-spec.md の 3.3・4.4・8.1、
 // D16〜D19、AC2.2.2・AC2.2.7〜AC2.2.9・AC2.2.15・AC2.2.16、計画 2.3 の A11）。API は差し替える。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

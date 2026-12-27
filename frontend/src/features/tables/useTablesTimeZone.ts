@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務データの画面が使う表示のタイムゾーンの読み口（Intent 261102-timezone-ui-polish の U4、計画 Step 12、D9〜D12、
+// 業務データの画面が使う表示のタイムゾーンの読み口（2026-11-02 の U4、計画 Step 12、D9〜D12、
 // frontend-components.md の 1節・4節、logical-components.md の useTablesTimeZone）。
 // - U2 の useDisplayTimeZone だけから読む（ブラウザの既定のタイムゾーンを暗に使わない）。
 // - 画面の定義に時点を表す型（DATETIME_TZ）が要るとき（カラム・検索の項目・参照のラベルの列・ピッカーの列と条件）だけ、

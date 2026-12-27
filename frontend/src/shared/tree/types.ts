@@ -51,7 +51,7 @@ export interface SharedTreeLabels {
   loadFailed: string
   /**
    * 子の読み込み中・失敗を出す区画（再試行の後にフォーカスを受ける）の読み上げの名前（例「販売DB の子」）。
-   * Intent 261015-deps-ui-carryover の FR5.1 で足した。
+   * 2026-10-15 の FR5.1 で足した。
    */
   childArea: (label: string) => string
   /** 再試行のボタン */

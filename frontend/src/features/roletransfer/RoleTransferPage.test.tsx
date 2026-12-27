@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S7 権限の受け渡しの画面のテスト（useRoleTransfer を通す。Intent 261004-role-menu の U6、functional-spec.md の 3.5・4.5、
+// S7 権限の受け渡しの画面のテスト（useRoleTransfer を通す。2026-10-04 の U6、functional-spec.md の 3.5・4.5、
 // D22〜D26、AC3.1.1〜AC3.1.14）。API は差し替える。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'

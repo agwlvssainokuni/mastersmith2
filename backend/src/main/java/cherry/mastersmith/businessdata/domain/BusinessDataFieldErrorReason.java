@@ -16,8 +16,8 @@
 package cherry.mastersmith.businessdata.domain;
 
 /**
- * 入力の誤りの理由（BR1.6 の fieldErrors の {@code reason}）。U1 の読み取りの値は増やさない。U2（Intent
- * 261016-business-data-views の B4）が書き込みの理由を足す（entities.md の FieldViolation.reason。画面は理由から文を作る）。
+ * 入力の誤りの理由（BR1.6 の fieldErrors の {@code reason}）。U1 の読み取りの値は増やさない。U2（
+ * 2026-10-16 の B4）が書き込みの理由を足す（entities.md の FieldViolation.reason。画面は理由から文を作る）。
  */
 public enum BusinessDataFieldErrorReason {
     /** 使えないカラム（NONE・DSL に無い・検索や並べ替えに使えない・演算子と型の表に無い組。どれも同じ値）。 */

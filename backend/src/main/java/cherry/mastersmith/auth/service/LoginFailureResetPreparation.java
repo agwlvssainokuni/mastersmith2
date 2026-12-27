@@ -16,7 +16,7 @@
 package cherry.mastersmith.auth.service;
 
 /**
- * 失敗回数を戻す操作の1段目の結果（Intent 260930-user-admin の U3、契約 C8 の Authentication の口、FS の D6、BR4.5）。ロックの状態の
+ * 失敗回数を戻す操作の1段目の結果（2026-09-30 の U3、契約 C8 の Authentication の口、FS の D6、BR4.5）。ロックの状態の
  * 行だけを排他して、戻せるかを判定する。失敗回数そのものは持たない。
  */
 public sealed interface LoginFailureResetPreparation

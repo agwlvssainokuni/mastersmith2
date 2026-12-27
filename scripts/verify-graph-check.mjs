@@ -15,7 +15,7 @@
  */
 //
 // 1コマンドの検査の入口（verify・verifyQuick）のタスクの一覧と、-PitTests・-PitForks の誤りの扱いを確かめる台本
-// （Intent 261107-verify-quick-local の計画の Step 6。8 項目）。
+// （2026-11-07 の計画の Step 6。8 項目）。
 // ./gradlew を子のプロセスで --dry-run だけで流す（テストは流さない）。1 つでも違えば終了コード 1 で終わる。
 // 比べの元は scripts/verify-graph-baseline.txt（変える前の ./gradlew verify --dry-run のタスクの一覧）。
 //

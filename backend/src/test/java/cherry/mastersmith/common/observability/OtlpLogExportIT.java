@@ -70,7 +70,7 @@ class OtlpLogExportIT {
 
     /**
      * 伏せるキーのうち、送るログに出るもの。キー {@code email} も伏せる対象（{@link SanitizingLogRecordExporter}）だが、
-     * 載せていた初期管理者の作成の INFO はキー {@code maskedEmail} に替わったため、今は出ない（Intent 260929-log-deps-cleanup の
+     * 載せていた初期管理者の作成の INFO はキー {@code maskedEmail} に替わったため、今は出ない（2026-09-29 の
      * FR1）。キー {@code email} は、送るログに出ないことを確かめる。
      */
     private static final List<String> MASKED_KEYS = List.of("enteredEmail", "sourceIp", "userAgent");

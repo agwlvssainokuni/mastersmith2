@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 業務データの画面の登録のテスト（Intent 261016-business-data-views の U3 の D1・D28、U3-NFR1.10）。
+// 業務データの画面の登録のテスト（2026-10-16 の U3 の D1・D28、U3-NFR1.10）。
 import { describe, expect, it } from 'vitest'
 import { baseMessageKeys } from '../../app/i18n/i18n'
 import { validateRegistrations } from '../../app/registry/validateRegistrations'

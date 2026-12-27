@@ -29,7 +29,7 @@ public final class DslMessageKeys {
     public static final String SIZE_LIMIT = "dsl.limit.size";
 
     /**
-     * 1行の長さが上限を超えた（Intent 261015-deps-ui-carryover の FR9.2。種類は大きさの {@code SIZE_LIMIT}、位置は上限を超えた最初の
+     * 1行の長さが上限を超えた（2026-10-15 の FR9.2。種類は大きさの {@code SIZE_LIMIT}、位置は上限を超えた最初の
      * 行）。埋める値: 上限の文字数（コードポイント）。
      */
     public static final String LINE_LIMIT = "dsl.limit.line";

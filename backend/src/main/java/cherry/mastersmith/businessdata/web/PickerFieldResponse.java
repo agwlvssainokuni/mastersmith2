@@ -22,7 +22,7 @@ import cherry.mastersmith.businessdata.domain.ValueType;
 import cherry.mastersmith.dsl.domain.DisplayName;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-/** ピッカーの検索の条件・一覧の列1つの応答（Intent 261029-reference-lookup-cleanup の U1、契約 C2、BR5.1）。一覧の列は演算子を持たない。 */
+/** ピッカーの検索の条件・一覧の列1つの応答（2026-10-29 の U1、契約 C2、BR5.1）。一覧の列は演算子を持たない。 */
 public record PickerFieldResponse(
         String column,
         DisplayName displayName,

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-/* 利用者のロールの読み取りの Modal の配置（Intent 261004-role-menu の U6 の D27）。make-you-chic-ui のトークンだけを使う。 */
+/* 利用者のロールの読み取りの Modal の配置（2026-10-04 の U6 の D27）。make-you-chic-ui のトークンだけを使う。 */
 .useradmin-roles {
   display: flex;
   flex-direction: column;

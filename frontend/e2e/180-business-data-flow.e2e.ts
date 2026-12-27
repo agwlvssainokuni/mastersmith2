@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 //
-// 業務データの代表の流れ（Intent 261016-business-data-views の U3 の B6、計画 Step 34、D30、U3-NFR5.10・7.13、
-// logical-components.md の L10、基盤の設計 cicd-pipeline.md 3.4）。この Intent の業務データの E2E の1本（team.md）。
+// 業務データの代表の流れ（2026-10-16 の U3 の B6、計画 Step 34、D30、U3-NFR5.10・7.13、
+// logical-components.md の L10、基盤の設計 cicd-pipeline.md 3.4）。この変更の業務データの E2E の1本（team.md）。
 // - 対象DB は本物の見本の PostgreSQL の実行のスキーマ（./gradlew e2eTest が E2E_BIZ_SCHEMA を作り、表 e2e_item と架空の
 //   行 25 件を置き、一時の読み取りと書き込みのロールを WAR に渡す。frontend/e2e/support/businessDataSchema.sql）。
 // - 前提を自分で作り、前のテストの状態に頼らない。DSL（E2EB_ の版 2。実行のスキーマの表とメニュー。190・195 と共有する
-//   support/businessDataDsl.ts。Intent 261029-reference-lookup-cleanup の U3 で移した）を投入して適用し、
+//   support/businessDataDsl.ts。2026-10-29 の U3 で移した）を投入して適用し、
 //   ロール（E2EB_ROLE_<印>。表は FULL・作成・削除あり）と利用者を作って割り当てる。初期管理者の状態とロールは変えない。
 //   後始末はしない（適用した DSL も残る。180 より後のファイルは適用中の DSL に頼らない。計画 1.4）。
 // - 流れ: ログイン → メニュー → 一覧（25 件。ページ送りで 21〜25 件）→ 検索 → 作成 → 詳細 → 更新 → 削除の確かめ →

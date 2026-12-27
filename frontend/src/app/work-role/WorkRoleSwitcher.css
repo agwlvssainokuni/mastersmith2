@@ -15,9 +15,9 @@
  */
 
 /*
- * トップバーの作業ロールの切り替え（Intent 261004-role-menu の U7 の D5・D9）。
+ * トップバーの作業ロールの切り替え（2026-10-04 の U7 の D5・D9）。
  * 開いた一覧の幅は、make-you-chic-ui の Dropdown の既定の max-width（画面の幅 − 左右の余白。a9309c4 で足された）に任せる
- * （Intent 261015-deps-ui-carryover の FR2.2 で、:has() でアプリの CSS から上書きしていた形を外した）。
+ * （2026-10-15 の FR2.2 で、:has() でアプリの CSS から上書きしていた形を外した）。
  */
 .work-role-switcher {
   display: inline-flex;

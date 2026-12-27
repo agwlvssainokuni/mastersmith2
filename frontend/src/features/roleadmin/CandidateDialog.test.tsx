@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 候補の Modal のテスト（Intent 261004-role-menu の U6 の D17・D18、AC2.2.15・AC2.2.16、計画 13節 Q3: A）。部品は
+// 候補の Modal のテスト（2026-10-04 の U6 の D17・D18、AC2.2.15・AC2.2.16、計画 13節 Q3: A）。部品は
 // groupadmin と共通の src/shared/named-admin の NamedAdminCandidateDialog で、割り当て（AssignmentPanel）と同じく接頭辞
 // roleadmin・外枠の data-testid・補足の文字の class・題の文言の鍵を渡して描く（2巡目 段2 で、roleadmin の CandidateDialog を
 // 共通の部品にまとめた。済みの印の文字は呼ぶ側から受けずに roleadmin.candidate.taken を引く）。

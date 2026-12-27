@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 権限の YAML のファイルの上限のテスト（Intent 261004-role-menu の U6 の D23、NFR1.5、計画 2.2 の NFR 設計 R-05）。
+// 権限の YAML のファイルの上限のテスト（2026-10-04 の U6 の D23、NFR1.5、計画 2.2 の NFR 設計 R-05）。
 // 比べる先は契約の値 5,242,880。サーバーの role の `RoleTransferLimits.DEFAULT_MAX_BYTES` と設定
 // `mastersmith.role-transfer.max-bytes` の既定と同じ値で、変えるときは両方を同じ変更で直す（サーバーの境界は
 // role の RoleTransferLimitsApiIT が持つ）。

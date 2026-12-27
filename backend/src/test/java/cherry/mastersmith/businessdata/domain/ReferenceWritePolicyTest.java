@@ -33,7 +33,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * 保存前の参照の段の判定の純粋な関数の単体テスト（Intent 261029-reference-lookup-cleanup の U2、BR1.3・BR1.4・BR2.5・BR3.2〜BR3.5・
+ * 保存前の参照の段の判定の純粋な関数の単体テスト（2026-10-29 の U2、BR1.3・BR1.4・BR2.5・BR3.2〜BR3.5・
  * BR4.4、functional-spec.md 4.3節の表）。値はすべて架空。
  */
 class ReferenceWritePolicyTest {

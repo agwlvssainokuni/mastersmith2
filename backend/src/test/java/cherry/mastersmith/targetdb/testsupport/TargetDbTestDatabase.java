@@ -180,7 +180,7 @@ public abstract class TargetDbTestDatabase {
 
     /**
      * スキーマの行の操作（{@code SELECT}・{@code INSERT}・{@code UPDATE}・{@code DELETE}）だけを持つ書き込みのアカウントを作る
-     * （Intent 261016-business-data-views の U2。DDL を与えない。PostgreSQL は sequence の USAGE も与える）。スキーマの表を作った後に
+     * （2026-10-16 の U2。DDL を与えない。PostgreSQL は sequence の USAGE も与える）。スキーマの表を作った後に
      * 呼ぶ。
      */
     public abstract void createWriterAccount(String user, String password, String schema);

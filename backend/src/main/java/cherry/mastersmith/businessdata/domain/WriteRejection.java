@@ -16,7 +16,7 @@
 package cherry.mastersmith.businessdata.domain;
 
 /**
- * 書き込みの API の想定内の拒否（Intent 261016-business-data-views の U2、判定の順 BR1.1 の ②〜⑩）。業務処理の層が結果の型で返し、
+ * 書き込みの API の想定内の拒否（2026-10-16 の U2、判定の順 BR1.1 の ②〜⑩）。業務処理の層が結果の型で返し、
  * 画面入出力の層が {@code switch} で場合を尽くして問題の種類に変える。監査の理由の値への写しは
  * {@link BusinessDataAuditReason#of(WriteRejection)} の1か所で決める。
  */

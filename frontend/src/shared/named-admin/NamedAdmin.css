@@ -15,7 +15,7 @@
  */
 
 /*
- * グループとロールの管理の画面（groupadmin・roleadmin）の一覧・詳細と名前・削除・候補の Modal の配置（Intent 261004-role-menu の
+ * グループとロールの管理の画面（groupadmin・roleadmin）の一覧・詳細と名前・削除・候補の Modal の配置（2026-10-04 の
  * U6 の D5・D6・D17・D18・D31、mockups の S3・S6・10a）。2つの機能が同じ見た目を持つため、ここに1つにまとめ、それぞれの機能の class の
  * 接頭辞（groupadmin-・roleadmin-）の両方を同じ規則で当てる（要素に付く class の名前は機能ごとのまま）。
  * make-you-chic-ui のトークン（CSS の変数）だけを使い、Table の中の class は上書きしない。表は包む要素の中で横に動き、

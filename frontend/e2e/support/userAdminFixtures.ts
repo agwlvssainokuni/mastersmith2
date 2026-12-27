@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 120 の検査と測りで返す管理の API の見本と、110 で見本と本物の応答を照らし合わせる関数（Intent 260930-user-admin の U5、
+// 120 の検査と測りで返す管理の API の見本と、110 で見本と本物の応答を照らし合わせる関数（2026-09-30 の U5、
 // security-design.md 5節、NFR9.9、計画 8節の D-8）。見本は画面の側の型（useradmin/api/types.ts の AdminUserPage・AdminUser）を
 // 付けて置く。E2E から画面のコードを読むのは型だけ（import type）で、実行時に画面のコードを読まない。
 // - 見本のメールアドレスは example.com の値だけ。110 が作る値の形（u7-perf- で始まる宛先、e2e-u7-pw- で始まるパスワード、

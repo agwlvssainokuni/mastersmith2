@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 画面の時間の測定の準備（U5 の NFR 設計 performance-design.md 4.2。Intent 260925-user-management の B5 の共用の手伝い）。
+// 画面の時間の測定の準備（U5 の NFR 設計 performance-design.md 4.2。2026-09-25 の B5 の共用の手伝い）。
 // Playwright の要求の口（APIRequestContext）で、初期管理者のアクセストークンを取り、一覧を読み、招待の API で招待を置く。
 // アクセストークンはテストの変数だけに持ち、注記・添付・標準出力に出さない。測定の招待のメールアドレスは実行ごとに重ならない
 // `u5-perf-<印>-<番号>@example.com`（印は時刻と乱数）で、題・注記・添付に入れない。招待はメールを Mailpit へ送る。

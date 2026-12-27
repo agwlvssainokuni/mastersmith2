@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S4・S5 の枠のロール1件の読み込み（Intent 261004-role-menu の U6 の D32、functional-spec.md の W4.1・W5.1、
+// S4・S5 の枠のロール1件の読み込み（2026-10-04 の U6 の D32、functional-spec.md の W4.1・W5.1、
 // frontend-components.md の 2.2）。道の roleId が正の整数でなければ読まずに missing にする。404 ROLE_NOT_FOUND も
 // missing。403 は骨組みに渡し、401 は ApiClient とログインの状態に任せる。答えは latestLoad の世代で見分け、画面を
 // 離れた後の答えは捨てる。パネルが ROLE_NOT_FOUND を受けたときも markMissing で missing にする（D14）。

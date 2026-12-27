@@ -15,5 +15,5 @@
  */
 package cherry.mastersmith.businessdata.web;
 
-/** 更新・削除の API の応答（200、Intent 261016-business-data-views の U2）。 */
+/** 更新・削除の API の応答（200、2026-10-16 の U2）。 */
 public record RowWrittenResponse(DefinitionIdBody definitionId) {}

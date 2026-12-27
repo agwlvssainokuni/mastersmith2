@@ -28,7 +28,7 @@ import org.junit.jupiter.api.extension.ExtensionContext;
  *   <li>届かず、CI（環境変数 {@code CI=true}。GitHub Actions が設定する）: 失敗させる（CI では必ず実行する）。
  *   <li>届かず、{@code -PitTests} で絞った結合テスト（Gradle が JVM にシステムプロパティ
  *       {@value #REQUIRE_PROPERTY}{@code =true} を渡す）: CI と同じく失敗させる。統合の前の {@code verifyQuick} はバックエンドの
- *       カバレッジの下限を判定せず、飛ばしても失敗にならないため（Intent 261107-verify-quick-local のコードのレビューの R-01）。
+ *       カバレッジの下限を判定せず、飛ばしても失敗にならないため（2026-11-07 のコードのレビューの R-01）。
  *   <li>届かず、開発中: WARN を出し、そのクラスのテストを中断（飛ばした扱い）にする。黙って飛ばさない。この状態では統合しない。
  * </ul>
  *

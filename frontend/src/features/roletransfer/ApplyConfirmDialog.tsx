@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 適用の確かめ（Intent 261004-role-menu の U6 の D25・D8、functional-spec.md の W7.4、AC3.1.3・AC3.1.10）。make-you-chic-ui
+// 適用の確かめ（2026-10-04 の U6 の D25・D8、functional-spec.md の W7.4、AC3.1.3・AC3.1.10）。make-you-chic-ui
 // の Modal（role="alertdialog"、背景のクリックで閉じない、はじめのフォーカスは「やめる」、閉じたら「適用する」へ戻す）。
 // 「やめる」では何も送らない。送信中は閉じず、5 秒を過ぎたら待ちの案内を出す。Modal・ボタンの並び・送信中の扱いの
 // 骨組みは共通の部品（src/shared/modal/ConfirmDialog。2巡目 段2）が持つ。

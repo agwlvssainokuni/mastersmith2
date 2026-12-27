@@ -34,8 +34,8 @@ import org.slf4j.LoggerFactory;
  * {@link InvitationLockQueries} の実装（Spring Data の独自の断片。名前は {@code Impl} の後置の既定）。
  *
  * <p>メソッドの呼び出しの追跡（{@code TraceAspect}）の対象の層（{@code web}・{@code service}・{@code domain}・{@code repository}）の
- * 外の用途名の下位パッケージに置く。追跡は引数を文字列にし、{@code byte[]} の招待のトークンのハッシュ値は中身が出るため（Intent
- * 260930-user-admin の U3、依頼者の決定 案 1）。インターフェースは {@code invitation.repository} に置き、口は変えない。問い合わせは名前つきの引数だけで
+ * 外の用途名の下位パッケージに置く。追跡は引数を文字列にし、{@code byte[]} の招待のトークンのハッシュ値は中身が出るため（
+ * 2026-09-30 の U3、依頼者の決定 案 1）。インターフェースは {@code invitation.repository} に置き、口は変えない。問い合わせは名前つきの引数だけで
  * 組み立て、文字列の連結を使わない。メールアドレスは伏せる値の型で受け、文字列はこの本体の中でだけ取り出す。
  */
 public class InvitationLockQueriesImpl implements InvitationLockQueries {

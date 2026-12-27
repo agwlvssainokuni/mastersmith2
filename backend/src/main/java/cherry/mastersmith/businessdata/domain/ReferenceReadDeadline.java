@@ -23,7 +23,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * 参照先を読む全体の締め切り（Intent 261029-reference-lookup-cleanup の U1、BR8.4、NFR 設計 reliability-design.md 1.3・5.1。U2 との
+ * 参照先を読む全体の締め切り（2026-10-29 の U1、BR8.4、NFR 設計 reliability-design.md 1.3・5.1。U2 との
  * 継ぎ目）。{@code withRead(REFERENCE, …)} の中で、最初の読み取りの前に1回だけ {@link #start} し、各文の前に {@link #narrow} で
  * 文の上限を絞った session を作る。空なら文を流さず {@link ReferenceReadFailure#ofBudgetExceeded()} の失敗にする。
  *

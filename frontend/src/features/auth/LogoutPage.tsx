@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ログアウトの画面（Intent 261004-role-menu の U7 の D27・W9.1、L11、security-design.md 5.2、NFR1.6・NFR1.8）。
+// ログアウトの画面（2026-10-04 の U7 の D27・W9.1、L11、security-design.md 5.2、NFR1.6・NFR1.8）。
 // - 描画の中では印を読むだけ（状態の初期値の関数で peekLogoutIntent）。StrictMode の二度の描画でも同じ値を読む。
 // - 描画の確定の後の効果の中で、ref で1回に守って次を行う（StrictMode の作り直しでも2回目の効果は何もしない）。
 //   印があった: 印を消し、開閉の保存を消し、同じ機能の authSession.logout を1回呼ぶ。終わった後の移動は振り分けに

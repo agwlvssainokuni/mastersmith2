@@ -58,7 +58,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * 定義の取得の参照の項目と、参照先の検索・ラベルの1件読み・保存前の確かめの口（{@code check}・{@code countState}）を、3種類の対象DB で
- * 確かめる共通の結合テスト（Intent 261029-reference-lookup-cleanup の U1。B1 の Step 12 の T-B1〜T-B3・T-B6・T-B8・T-B9・T-B10 の定義の
+ * 確かめる共通の結合テスト（2026-10-29 の U1。B1 の Step 12 の T-B1〜T-B3・T-B6・T-B8・T-B9・T-B10 の定義の
  * 分、B2 の Step 21 の T-B4〜T-B7・T-B9 の残り、(c)(e)(h)(i)、AC1.3.1）。子のクラスで DB の種類を決める。確かめの口は U2 がまだ呼ばない
  * ため、アプリの部品（解決の口・読み取りの口・{@link ReferenceLookup}）を直接呼ぶ。
  *

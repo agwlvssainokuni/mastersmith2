@@ -20,7 +20,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
 
 /**
- * 参照先の検索とラベルの1件読みの応答（Intent 261029-reference-lookup-cleanup の U1、契約 C2 の {@code ReferenceRows}）。ラベルの1件読み
+ * 参照先の検索とラベルの1件読みの応答（2026-10-29 の U1、契約 C2 の {@code ReferenceRows}）。ラベルの1件読み
  * では {@code rows} がちょうど1件、{@code page} は null、{@code hasNext} は false。
  */
 public record ReferenceRowsResponse(

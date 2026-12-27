@@ -26,10 +26,10 @@ updates:
     open-pull-requests-limit: 10
     # composite build で組むサブモジュール（vendor/java-mustache-processor）の中のビルドの依存は、このリポジトリからは
     # 更新できない（中身を直接変更しない）。対象に入れると更新できずに Dependabot の実行が失敗になるため外す。
-    # サブモジュールの依存の更新は java-mustache-processor のリポジトリ側で行う（Intent 260925-user-management の CI Pipeline の Q1）。
+    # サブモジュールの依存の更新は java-mustache-processor のリポジトリ側で行う（2026-09-25 の CI Pipeline の Q1）。
     exclude-paths:
       - "vendor/**"
-    # 見送る更新（Intent 260928-quality-followup の FR5.4、F2: C・Q1: A）。
+    # 見送る更新（2026-09-28 の FR5.4、F2: C・Q1: A）。
     # opentelemetry-logback-appender の見送りは 2026-12-15 に外した。Spring Boot 4.1.2 の OpenTelemetry 1.62 に合わせて 2.28.1-alpha に
     # 固定していたが、Spring Boot 4.2.0 で管理の OpenTelemetry が 1.68.0 になり、最新の 2.34.0-alpha（api 1.68.0 を求める）と
     # そろったため。この部品の更新の知らせは、Spring Boot の管理の OpenTelemetry と求める api の版がそろうかを確かめてから取り込む
@@ -38,9 +38,9 @@ updates:
     # networknt-json-schema-validator は版を固定している（今は 3.0.9）。アプリの Jackson の版は Spring Boot の BOM より networknt の
     # 推移依存が先に決めることがある（3.0.9 は Jackson 3.1.8 を求め、Spring Boot 4.2.0 の管理の 3.1.7 を引き上げていた。4.2.1 の管理の
     # 3.1.9 の方が新しいため、今は 3.1.9 に決まる）。Jackson を 3.2 系に引き上げる版
-    # （3.0.7・3.0.8 は 3.2.1 を求める）を避けるため、すべての更新を知らせない（project.md の学び、Intent 260928-quality-followup の G4: A）。
-    # 経緯: 3.0.6 に固定し、2026-11-01 も 3.0.6 のまま（Intent 261101-maintenance-update）、2026-11-11 に 3.0.9 に上げた
-    # （依頼者の決定 G1: B。Intent 261110-deps-forks-review）。
+    # （3.0.7・3.0.8 は 3.2.1 を求める）を避けるため、すべての更新を知らせない（project.md の学び、2026-09-28 の G4: A）。
+    # 経緯: 3.0.6 に固定し、2026-11-01 も 3.0.6 のまま（2026-11-01）、2026-11-11 に 3.0.9 に上げた
+    # （依頼者の決定 G1: B。2026-11-10）。
     # 2026-12-15 に Spring Boot 4.2.0 へ上げたときも、管理の Jackson が 3.1.8 のため残した（2026-12-27 の 4.2.1 でも 3.1.9 のため残した）。
     # 外す時期: Spring Boot を上げて、Spring Boot の管理の Jackson が 3.2 系以上になったとき。
     #
@@ -51,17 +51,17 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
-    # 見送る更新（Intent 260929-log-deps-cleanup の FR4.3）。
+    # 見送る更新（2026-09-29 の FR4.3）。
     # typescript の大きな版の更新だけを知らせない。@typescript-eslint/* の peer が typescript の >=4.8.4 <6.1.0 で、7 系を
     # 取り込むと型の検査と ESLint が壊れうるため。@typescript-eslint/* 自体の更新は知らせる（ignore に入れない）。
     # 6 系の中の小さな更新は知らせる。
     # 2026-11-01 に TypeScript 7.0.2 を試し、@typescript-eslint/parser 8.72.1（最新）の peer が >=4.8.4 <6.1.0 のままで
-    # 解決できないため残した（Intent 261101-maintenance-update の大きな版の見送りの判定基準 3「上流の未対応」）。
+    # 解決できないため残した（2026-11-01 の大きな版の見送りの判定基準 3「上流の未対応」）。
     # 2026-11-11 にも見直し、@typescript-eslint/parser 8.72.2（最新）の peer が >=4.8.4 <6.1.0 のままのため残した
-    # （Intent 261110-deps-forks-review の判定基準 3）。
+    # （2026-11-10 の判定基準 3）。
     # 外す時期: @typescript-eslint/* が TypeScript 7 を受け付けたとき。
     #
-    # axe-core は ignore に入れない（Intent 261016-business-data-views の B7 で 4.14.0 に上げ、ignore を外した）。
+    # axe-core は ignore に入れない（2026-10-16 の B7 で 4.14.0 に上げ、ignore を外した）。
     # 小さな版でも既定で流れる規則が増えうる（4.14.0 の label-content-name-mismatch がその例）ため、axe-core の
     # 更新だけは、版と lockfile だけの変更でも統合の前に ./gradlew e2eTest の全件と vitest-axe を流し、違反 0 件を
     # 件数で記録する。team.md の Way of Working の「依存の版と lockfile だけの更新は verify だけで統合する」の例外で、
@@ -102,7 +102,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    # 見送る更新（Intent 260928-quality-followup の FR5.4、F2: C・Q1: A）。
+    # 見送る更新（2026-09-28 の FR5.4、F2: C・Q1: A）。
     # 実行のイメージ（Dockerfile の eclipse-temurin）の JDK の大きな版は、ビルドと CI の JDK（gradle/libs.versions.toml の
     # java = "25"、.github/workflows/ci.yml の java-version）とそろえる。./gradlew verify はイメージを作らず確かめられないため、
     # 大きな版の更新だけを知らせない（25 の中の小さな更新は知らせる）。
@@ -110,7 +110,7 @@ updates:
     ignore:
       - dependency-name: "eclipse-temurin"
         update-types: ["version-update:semver-major"]
-  # compose.yaml のイメージ（手元でメールを見る受け手 Mailpit、手元の監視、見本の対象DB など。Intent 260925-user-management の U1）。
+  # compose.yaml のイメージ（手元でメールを見る受け手 Mailpit、手元の監視、見本の対象DB など。2026-09-25 の U1）。
   # 見本の対象DB のイメージを上げるときは、結合テストのイメージの定数（TargetDbImages）と一緒に上げる。
   # 内部DB 用の postgres（internal-db-postgres）も、targetdb-postgres・TargetDbImages.postgres() と同じ版・ダイジェストで一緒に上げる。
   # 固定の仕方（ダイジェストまで固定するのは DB のイメージだけ）は、上の docker の項の「イメージの固定」の決まりに従う。
@@ -119,12 +119,12 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    # 見送る更新（Intent 261027-perf-targets-review の FR3.3・FR3.4、#80）。
+    # 見送る更新（2026-10-27 の FR3.3・FR3.4、#80）。
     # otel/opentelemetry-collector の「-386」を付けたタグ（今は 0.167.0-386）は linux/386 だけのイメージで、arm64 と amd64 が無い
     # （docker buildx imagetools inspect で確かめた）。手元の PC（arm64）で動かないため取り込まない。通常のタグ（0.167.0）の index とは別物。
     # Dependabot は新しい版のたびに「-386」のタグを提案しうるため、そのつど版を足すか、PR を閉じる（前に #21 の 0.161.0-386 も同じ）。
-    # 通常のタグを 0.164.0 に上げたとき（Intent 261101-maintenance-update）に、対象を今のタグの 0.164.0-386 に合わせた。
-    # 通常のタグを 0.165.0 に上げたとき（Intent 261110-deps-forks-review）に、対象を今のタグの 0.165.0-386 に合わせた
+    # 通常のタグを 0.164.0 に上げたとき（2026-11-01）に、対象を今のタグの 0.164.0-386 に合わせた。
+    # 通常のタグを 0.165.0 に上げたとき（2026-11-10）に、対象を今のタグの 0.165.0-386 に合わせた
     # （0.165.0-386 は linux/386 だけの単一のイメージであることを docker buildx imagetools inspect で確かめた）。
     # 通常のタグを 0.167.0 に上げたとき（2026-12-15）に、対象を今のタグの 0.167.0-386 に合わせた（同じく単一のイメージであることを確かめた）。
     # 外す時期: 公式のタグの付け方が変わったとき、または通常のタグが更新の候補に戻ったとき。

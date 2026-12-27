@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 作成・更新の画面のカラムごとの部品の選び分け（Intent 261029-reference-lookup-cleanup の U3、D5、X-4）。
+// 作成・更新の画面のカラムごとの部品の選び分け（2026-10-29 の U3、D5、X-4）。
 // chooseFieldKind の結果で、参照の3つの部品・既存の入力の部品・既存の読み取りの表示のどれを描くかを選ぶ薄い部品。
 // 既存の入力の部品と読み取りの表示は、作成・更新の画面が描く関数で受ける（振る舞いを変えない）。
 // テストの印は位置の番号（c<index>）だけで作る（D34）。
@@ -57,7 +57,7 @@ export interface ReferenceColumnFieldProps {
   search?: SearchReference
   /**
    * 表示のタイムゾーンの状態（参照のラベルと値の日時の書式に使う。作成・更新の画面がフォームを開いたときに固定した値。
-   * Intent 261102-timezone-ui-polish の U4、D12・D32）
+   * 2026-11-02 の U4、D12・D32）
    */
   timeZone: CellTimeZone
   /** 今の時刻（ISO 8601。ピッカーの日時の条件の案内に使う） */

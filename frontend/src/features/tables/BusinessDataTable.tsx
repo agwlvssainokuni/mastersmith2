@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務データの一覧の表（Intent 261016-business-data-views の U3 の L7、D7〜D10・D14〜D17、frontend-components.md の 4節、
+// 業務データの一覧の表（2026-10-16 の U3 の L7、D7〜D10・D14〜D17、frontend-components.md の 4節、
 // performance-design.md の 1節、U3-NFR1.7・2.10・2.11・4.20・4.21・5.6・5.9）。
 // - make-you-chic-ui の Table に、列の定義（定義ごとに useMemo で1回）と行（ページの中の番号つき）を渡す。React.memo にする。
 // - Table の列の鍵・getRowId には、ページの中の番号（c<n>・r<n>）だけを渡す。Table は鍵を data-testid に使うため、
@@ -68,7 +68,7 @@ export interface BusinessDataTableProps {
   tableName: string
   texts: ValueTexts
   /**
-   * 表示のタイムゾーンの状態（時点を表す型のセルと行のラベルの書式に使う。Intent 261102-timezone-ui-polish の U4、D6・D11）。
+   * 表示のタイムゾーンの状態（時点を表す型のセルと行のラベルの書式に使う。2026-11-02 の U4、D6・D11）。
    * 変わると描き直し、読み込み直さずに時刻が切り替わる。
    */
   timeZone: CellTimeZone

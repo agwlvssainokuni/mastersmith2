@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S4 権限の設定の状態と操作（Intent 261004-role-menu の U6、functional-spec.md の 3.2 W4.1〜W4.7・4.3・5節、
+// S4 権限の設定の状態と操作（2026-10-04 の U6、functional-spec.md の 3.2 W4.1〜W4.7・4.3・5節、
 // D10〜D15、frontend-components.md の 2.2、L4・L5・L7、NFR1.4・NFR2.10・NFR2.11）。
 // - 木の節の id は対象の名前の JSON の配列（permissionDraft の targetKey と同じ）。スキーマの子（テーブル）は共有の木の
 //   loadChildren で読み、表の値にも使う。カラムは選んだテーブルについて読む。

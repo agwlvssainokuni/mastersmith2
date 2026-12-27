@@ -136,7 +136,7 @@ class InvitationSendFailureIT {
             assertThat(rejecting.messages()).isEmpty();
             // SMTP の応答の形（3桁の番号と空白・ハイフン）が、U3・U1 とメールの部品のログに出ていない。出力の全体の文字列で
             // "553" を探すと、同じ出力に混ざる無関係のログ（例: 無作為の番号 127.0.0.1:55366）にたまたま当たるため、
-            // B1 のメールの結合テスト（今は MailSendFailureIT）と同じくロガーを絞って応答の形で確かめる（Intent 260925-user-management
+            // B1 のメールの結合テスト（今は MailSendFailureIT）と同じくロガーを絞って応答の形で確かめる（2026-09-25
             // の B4 で直した）。
             assertThat(JsonLogRecords.parse(output.getOut()).stream()
                             .filter(record -> {

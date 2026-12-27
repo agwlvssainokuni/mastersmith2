@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 権限の YAML のファイルの上限（Intent 261004-role-menu の U6 の D23、L8、NFR1.5）。契約の値 5,242,880 バイト
+// 権限の YAML のファイルの上限（2026-10-04 の U6 の D23、L8、NFR1.5）。契約の値 5,242,880 バイト
 // （5 MiB。Build and Test の Q1 で 10 MiB から下げた）で、サーバーの role の
 // `RoleTransferLimits.DEFAULT_MAX_BYTES` と設定 `mastersmith.role-transfer.max-bytes` の既定と同じ値にする
 // （変えるときは両方を同じ変更で直す。サーバーの境界は role の RoleTransferLimitsApiIT が持つ）。

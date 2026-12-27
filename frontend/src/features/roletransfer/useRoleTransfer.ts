@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S7 権限の受け渡しの状態と操作（Intent 261004-role-menu の U6、functional-spec.md の 3.5 W7.1〜W7.4・4.5・5節、
+// S7 権限の受け渡しの状態と操作（2026-10-04 の U6、functional-spec.md の 3.5 W7.1〜W7.4・4.5・5節、
 // D22〜D26、frontend-components.md の 5節、L4・L5・L8、NFR 設計 Q1 A、NFR1.5・NFR1.6・NFR2.4・NFR2.10・NFR2.11）。
 // - 確かめのときに読んだ本文の文字列（最大 5 MiB）と指紋を画面の状態にだけ持ち、適用でそれを送る。ファイルの選び直し・
 //   適用の成功・画面を離れたときに捨てる。ブラウザの保存・コンソールに出さない。

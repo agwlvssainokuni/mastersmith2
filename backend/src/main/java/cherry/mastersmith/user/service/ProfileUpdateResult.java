@@ -19,7 +19,7 @@ import cherry.mastersmith.user.domain.FieldError;
 import java.util.List;
 
 /**
- * 管理者による氏名と言語の変更の結果（Intent 260930-user-admin の U3、契約 C8 の updateProfile）。想定内の失敗は例外にせず、この型で返す。
+ * 管理者による氏名と言語の変更の結果（2026-09-30 の U3、契約 C8 の updateProfile）。想定内の失敗は例外にせず、この型で返す。
  */
 public sealed interface ProfileUpdateResult {
 

@@ -15,7 +15,7 @@
  */
 //
 // 表示の書式。識別は先頭 12 文字、ファイルの大きさ。日時は管理の画面すべてで表示のタイムゾーンの時刻の欄の部品
-// （src/app/display-settings/DisplayTime.tsx。Intent 261102-timezone-ui-polish の U2）で描くため、ここには持たない。
+// （src/app/display-settings/DisplayTime.tsx。2026-11-02 の U2）で描くため、ここには持たない。
 
 /** 画面に示す識別の長さ */
 export const SHORT_HASH_LENGTH = 12

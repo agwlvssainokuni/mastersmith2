@@ -31,7 +31,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 監査の書き込みの順を決める待ち合わせ（{@link AuditWriteReorderBarrier}）の単体テスト（Intent 261016-business-data-views の U5、
+ * 監査の書き込みの順を決める待ち合わせ（{@link AuditWriteReorderBarrier}）の単体テスト（2026-10-16 の U5、
  * 計画の Step 3、{@code unit-test-instructions.md} 4.1）。
  *
  * <p>スレッドの順は {@link CountDownLatch} とスレッドの状態で作り、{@code sleep} で順を作らない。上限で放す場合だけは短い上限

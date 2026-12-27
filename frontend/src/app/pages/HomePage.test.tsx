@@ -113,7 +113,7 @@ describe('HomePage', () => {
   })
 })
 
-describe('HomePage notices (Intent 261004-role-menu U7 D19)', () => {
+describe('HomePage notices (2026-10-04 U7 D19)', () => {
   const empty = (emptyReason: 'NOT_CONFIGURED' | 'NOTHING_VISIBLE'): NavigationResponse => ({
     items: [],
     emptyReason,
@@ -181,7 +181,7 @@ describe('HomePage notices (Intent 261004-role-menu U7 D19)', () => {
   })
 })
 
-describe('HomePage entrance cards (Intent 261102-timezone-ui-polish U5 D14〜D21)', () => {
+describe('HomePage entrance cards (2026-11-02 U5 D14〜D21)', () => {
   /** 管理のカードの登録を置いて描く */
   const renderCards = (options: HomeOptions) =>
     renderHome({ ...options, registrations: [adminFeature] })

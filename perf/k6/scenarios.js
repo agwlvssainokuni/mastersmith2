@@ -23,18 +23,18 @@
 //   adminCheck    管理者の確認用 API（U3-NFR1.1 成功、U2-NFR1.4 の上限）
 //   forbidden     管理者でない利用者の確認用 API の 403（U3-NFR1.1 403、U3-NFR1.3、U4-NFR1.2）
 //   appearance    見た目の設定の API（トークンなしの GET /api/appearance。U8 の NFR6.1）
-// 監視の確かめの場面（Intent 261025-deps-perf-carryover の FR3.8）。負荷の試験の場面ではなく、手元の監視（lgtm）の式の値を確かめるための
+// 監視の確かめの場面（2026-10-25 の FR3.8）。負荷の試験の場面ではなく、手元の監視（lgtm）の式の値を確かめるための
 // 少ない要求。負荷の試験の場面（待ちが無い）を流すと lgtm の受け手が止まったため、待ちを入れて要求を絞る。
 //   monitorLight  1 VU・繰り返しごとに 1〜2 秒の待ち（MONITOR_DURATION、既定 5m）。ヘルスチェック・見た目の設定・管理者の確認用 API を
 //                 順に回す。MONITOR_BIZ=1 のときは、試験用の利用者 perf-biz-01 の業務データの定義と一覧（bizPrepare の後）も回す。
 //                 判定は checks の率 1 だけ（応答時間は監視の式で見る。閾値は置かない）
-// 重なりの場面（Intent 261025-deps-perf-carryover の FR4.8 P5。dsl-v2 の NFR 設計 R-07 の任意の重なり）。
+// 重なりの場面（2026-10-25 の FR4.8 P5。dsl-v2 の NFR 設計 R-07 の任意の重なり）。
 //   dslRoleOverlap  10MB の DSL の投入とプレビューの表示（1人、dslMixed の重い側と同じ）に、上限ちょうどの権限の YAML の確かめ
 //                   （roleTransferLargeCheck と同じ YAML、1人）を重ねる。DSL_FILE（10MB の DSL）と ROLE_YAML_FILE（上限ちょうどの YAML）を
 //                   渡す。DURATION（既定 60s）の間くり返し、checks の率 1 と、YAML の確かめの繰り返しの時間の最大 15 秒未満で判定する
-// DSL の場面（Intent 260923-dsl-schema-loader の Performance Validation 用。手順は perf/README.md の「DSL の時間を測る」）。
+// DSL の場面（2026-09-23 の Performance Validation 用。手順は perf/README.md の「DSL の時間を測る」）。
 // 管理者のトークンは5分で切れるため、VU ごとに4分でログインし直す。DSL の本文は DSL_FILE（k6 のコンテナの中のパス）から読む。
-// Intent 261004-role-menu の Performance Validation（Q3: A）で、dslLight・dslCycle を「1回の繰り返しに要求1つ」にし、
+// 2026-10-04 の Performance Validation（Q3: A）で、dslLight・dslCycle を「1回の繰り返しに要求1つ」にし、
 // 繰り返しの始めに exec.vu.metrics.tags.op に操作の名前を入れて、iteration_duration{scenario:…,op:…} の p95 < 1000 ms と
 // checks の率 1 で判定する形に直した（colima の VM の時計のずれのため、http_req_duration{name:…} は並べて記録するだけ）。
 // 管理者のトークンは setup で1回取る（場面の長さはトークンの有効期限 5 分より短くする。既定 DURATION の 60 秒、README では 3 分）。
@@ -49,18 +49,18 @@
 //                 ログインの VU は試験全体で重ならない番号（exec.vu.idInTest）で利用者を選ぶため、VU どうしで利用者が
 //                 重ならない。番号は VUS + 1 まで取りうるため、試験用の利用者が VUS + 1 名（PERF_USER_COUNT、既定 11）要る。
 //                 VU ごとの最初の回に「loginLoop-user vu=<番号> user=<試験用の利用者>」の1行を出す（重なりの確かめ用）。
-// 利用者の設定の場面（Intent 260925-user-management の U2。手順は perf/README.md の「利用者の設定と招待の場面」）。
+// 利用者の設定の場面（2026-09-25 の U2。手順は perf/README.md の「利用者の設定と招待の場面」）。
 // ID は construction/u2-user-preferences/nfr-requirements/performance-requirements.md の NFR。
 //   preferencesGet      自分の設定の取得（GET /api/me/preferences、200。NFR6.1 の p95 1 秒）
 //   preferencesSave     自分の設定の保存の成功（PUT /api/me/preferences、200。NFR6.2 の p95 1 秒）
 //   preferencesInvalid  自分の設定の保存の入力の誤り（400 VALIDATION_FAILED。NFR6.2 の p95 1 秒）
-//   preferencesSaveTimeZone  表示のタイムゾーンつきの保存（Intent 261102-timezone-ui-polish の U2、NFR2.1.3・NFR2.1.4）。
+//   preferencesSaveTimeZone  表示のタイムゾーンつきの保存（2026-11-02 の U2、NFR2.1.3・NFR2.1.4）。
 //                       繰り返しの番号を 3 で割った余りで op（set・clear・invalid）を決め、op ごとに p95 1 秒で判定する
 //   passwordChange      パスワードの変更の成功（POST /api/me/password、204。NFR6.3 の p95 2 秒）。
 //                       専用の利用者 perf-pw01〜（VU ごとに1人）で、変更の前後のパスワードを交互に使う
 //   passwordMismatch    今のパスワードの誤り（400 PASSWORD_CURRENT_MISMATCH。NFR6.4 の p95 1 秒）
 //   passwordInvalid     入力の誤り（400 VALIDATION_FAILED。NFR6.4 の p95 1 秒）
-// 招待と登録の完了の場面（同じ Intent の U3。受け手は使い捨ての環境の Mailpit（profile mail））。
+// 招待と登録の完了の場面（同じ時の U3。受け手は使い捨ての環境の Mailpit（profile mail））。
 // ID は construction/u3-invitation/nfr-requirements/performance-requirements.md の NFR。BR7.4 の経路は入れない（Unverified）。
 //   invite                招待（POST /api/admin/invitations、201。NFR6.1 の p95 5 秒）。回ごとに違う宛先（example.com）
 //   invitationResend      送り直し（200。NFR6.1 の p95 5 秒）。setup で VU の数だけ招待を作り、VU ごとに1件を送り直す
@@ -72,7 +72,7 @@
 //   registrationInvalid   登録の完了の入力の誤り（400 VALIDATION_FAILED。NFR6.5 の p95 1 秒）
 //   registrationRejected  登録の完了のリンクの拒否（見つからない・形の誤り、404 REGISTRATION_LINK_INVALID。NFR6.5 の p95 1 秒）
 // U2・U3 の場面は、閾値に加えて checks の率 1（状態コードの誤りを混ぜた p95 で合格にしない）を置く。
-// 利用者の管理の場面（Intent 260930-user-admin の U3。手順は perf/README.md の「利用者の管理の場面」）。ID は
+// 利用者の管理の場面（2026-09-30 の U3。手順は perf/README.md の「利用者の管理の場面」）。ID は
 // construction/u3-user-admin-api/nfr-requirements/ の performance-requirements.md（NFR5）と reliability-requirements.md（NFR6）。
 // どの場面も閾値は p95 1000 ms と checks の率 1（緩めない）。操作する管理者は perf-uaop01〜（VU ごとに1人。どの操作の対象にもしない）、
 // 対象は VU ごとに分け、初期管理者は操作する人にも対象にもしない（NFR5.4 の受け入れの条件）。
@@ -87,13 +87,13 @@
 //   userAdminPool          奇数の VU が5つの操作の1回分、偶数の VU が一覧（a）を同時にくり返す（NFR6.2。接続プールは hikaricp の
 //                          値で判断する）。上限 10 の場面（NFR6.3）は、使い捨てのアプリの上限を 10 にして userAdminOps を
 //                          VUS=5（A）と VUS=10（B）で流す
-// 接続プールの上限に届かせる場面（Intent 261003-user-admin-followup の FR4.1。手順は perf/README.md の「接続プールの上限を
+// 接続プールの上限に届かせる場面（2026-10-03 の FR4.1。手順は perf/README.md の「接続プールの上限を
 // 下げて流す」）。
 //   userAdminPoolLimit     VU ごとに perf-uat<VU> へ、印を付ける → 外す → 止める → 解くの4つをくり返す（どれも 204 で状態が戻る。
 //                          準備のログインの失敗と失敗回数を戻す操作は入れない）。constant-vus（VUS・DURATION）。接続の時間切れ
 //                          （500）を起こすための場面のため、p95 と checks の閾値を置かず、状態コードの件数を数え分けの値
 //                          （userAdminPoolLimit_204・_409・_500・_other）で出す。既存の userAdminOps・userAdminPool は変えない
-// グループの管理の場面（Intent 261004-role-menu の U3。手順は perf/README.md の「グループの管理の場面」）。ID は
+// グループの管理の場面（2026-10-04 の U3。手順は perf/README.md の「グループの管理の場面」）。ID は
 // construction/group/nfr-requirements/ の performance-requirements.md（NFR2.5）と scalability-requirements.md（NFR2.7・NFR2.8）。
 // どの場面も1回の繰り返しに要求1つで、繰り返しの中に待ちを置かない。判定は場面ごとの iteration_duration の p95 < 1000 ms と
 // checks の率 1（colima の VM の時計のずれのため、http_req_duration{name:…} は並べて記録するだけ）。操作する管理者は perf-graop01
@@ -109,7 +109,7 @@
 //   groupMemberRemove  VU ごとに setup でメンバー GROUP_ROUNDS 人を足したグループから1人ずつ外す（per-vu-iterations）
 //   groupPoolLimit     VU ごとに自分のグループで、自分の候補1人の追加と外しを交互にくり返す（constant-vus。接続プールの上限の
 //                      確かめ。p95 と checks の閾値を置かず、状態コードの件数を groupPoolLimit_204・_409・_500・_other で出す）
-// ロールの管理の場面（Intent 261004-role-menu の U4、Bolt B4。手順は perf/README.md の「ロールの管理の場面」）。ID は
+// ロールの管理の場面（2026-10-04 の U4、Bolt B4。手順は perf/README.md の「ロールの管理の場面」）。ID は
 // construction/role/nfr-requirements/ の performance-requirements.md（NFR2.2・NFR2.5・NFR2.10）。どの場面も 10 VU（VUS）・3 分
 // （ROLE_DURATION）の constant-vus で、1回の繰り返しに要求1つ、繰り返しの中に待ちを置かない。操作が2つ以上の場面は、繰り返しの
 // 始めに exec.vu.metrics.tags.op に操作の名前を入れ、iteration_duration{scenario:…,op:…} の p95 < 1000 ms と checks の率 1 で判定する
@@ -124,7 +124,7 @@
 //                       利用者のロール（op userRoles。B5 で足した）を順にくり返す
 //   roleAdminOps        VU ごとに作成（op create）・名前の変更（op rename）・削除（op delete）を順にくり返す（作ったロールを消し、
 //                       名前の変更は自分のロールの名前を2つの名前で交互に変える。どれも状態が戻る）
-// B5 で足した場面（Intent 261004-role-menu の U4、Bolt B5。NFR2.2・NFR2.3・NFR2.5・NFR2.7・NFR2.8・NFR2.10）。利用者の側の操作は
+// B5 で足した場面（2026-10-04 の U4、Bolt B5。NFR2.2・NFR2.3・NFR2.5・NFR2.7・NFR2.8・NFR2.10）。利用者の側の操作は
 // メンバーの候補 perf-gr-<VU の番号>（グループの場面と同じ利用者。パスワードは PERF_USER_PASSWORD）で行い、setup が API でロールを
 // 割り当て、場面で使うトークンを最後に取る。
 //   workRoleSwitch      VU ごとに自分の2つのロールへ作業ロールを交互に切り替える（どれも保存を書き 204）
@@ -137,7 +137,7 @@
 //   rolePoolLimit       VU の番号を 5 で割った余りが 1〜3 の VU は作業ロールの切り替え、4・0 の VU は自分のグループへの割り当てと
 //                       外しを交互にくり返す（接続プールの上限の確かめ。p95 と checks の閾値を置かず、状態コードの件数を
 //                       rolePoolLimit_204・_409・_500・_other で出す。合否の回は VUS=5、記録の回は VUS=20。手順は perf/README.md）
-// B6 で足した場面（Intent 261004-role-menu の U4、Bolt B6。NFR2.4・NFR2.5・NFR2.9・NFR2.10、performance-design.md 2.3）。
+// B6 で足した場面（2026-10-04 の U4、Bolt B6。NFR2.4・NFR2.5・NFR2.9・NFR2.10、performance-design.md 2.3）。
 //   rolePrepare         準備の場面（1 VU・1 回）。DSL_FILE の版 2 の DSL を投入して適用し、準備の YAML（悪い側のロール
 //                       ROLE_WORST_NAME に 100 テーブル × 100 カラムを明示、置き換える先の ROLE_LARGE_PREFIX 00001〜ROLE_LARGE_COUNT、
 //                       埋めるロールで合わせて ROLE_PREPARE_TOTAL 件）を台本の中で作り、確かめて適用する。ほかのロールの場面の前に1回流す
@@ -146,7 +146,7 @@
 //                           判定は iteration_duration の最大 < 15 秒）
 //   roleTransferLargeApply  同じ YAML の適用（1 VU・1 回。setup で確かめて指紋を受ける。判定は iteration_duration の最大 < 30 秒）。
 //                           ROLE_LARGE_COUNT 件のロールを置き換えるため、流し直すときは使い捨ての環境を作り直して準備からやり直す
-// B7 で足した場面（Intent 261004-role-menu の U5 navigation、Bolt B7。NFR2.1・NFR2.2・NFR2.5、performance-design.md 3節）。利用者は
+// B7 で足した場面（2026-10-04 の U5 navigation、Bolt B7。NFR2.1・NFR2.2・NFR2.5、performance-design.md 3節）。利用者は
 // 試験用の利用者 perf-nav-01〜NAV_USER_COUNT（VU の番号で決める。パスワードは PERF_USER_PASSWORD）。どの場面も1回の繰り返しに要求1つで、
 // トークンは setup で VU の数だけ取る。判定は iteration_duration の p95 < 1000 ms と checks の率 1（http_req_duration は並べて記録）。
 //   navPrepare          準備の場面（1 VU・1 回。rolePrepare の後に流す）。DSL_FILE の悪い側の DSL（perf/make-nav-dsl.mjs --worst）を
@@ -154,10 +154,10 @@
 //                       NAV_WORST_NAME（rolePrepare が入れる）を割り当て、各利用者の作業ロールを NAV_WORST_NAME に保存する
 //   navMenu             業務のメニュー（GET /api/me/navigation、200）。10 VU・3 分
 //                       （置き場の問い合わせ GET /api/me/table-access の場面 tableAccessVisible・tableAccessDenied は、その道を
-//                       消した Intent 261025-deps-perf-carryover の FR3.3 で外した）
+//                       消した 2026-10-25 の FR3.3 で外した）
 //   navMenuBaseline     目安の DSL（DSL_FILE。perf/make-nav-dsl.mjs --baseline、menus 100 項目・深さ 1）を setup で適用し直した後の
 //                       業務のメニュー（200）。10 VU・3 分。DSL を入れ替えるため、流す順の最後に置く（perf/README.md）
-// 業務データの場面（Intent 261016-business-data-views の U1 u1-businessdata-read、Bolt B2。手順は perf/README.md の「業務データの場面」）。ID は
+// 業務データの場面（2026-10-16 の U1 u1-businessdata-read、Bolt B2。手順は perf/README.md の「業務データの場面」）。ID は
 // construction/u1-businessdata-read/nfr-requirements/ の performance-requirements.md（NFR1.1・NFR1.2）と scalability-requirements.md
 // （NFR2.1・NFR2.4・NFR2.5）。種は perf/biz/make-biz-seed.sh（スキーマ bizperf の biz_item 100 カラム × 100,000 行・biz_pair・biz_wide）、
 // DSL は perf/make-biz-dsl.mjs。利用者は試験用の利用者 perf-biz-01〜BIZ_USER_COUNT（VU の番号で決める。パスワードは PERF_USER_PASSWORD）。
@@ -174,7 +174,7 @@
 //   bizDetail           主キーで1行の詳細（POST /api/tables/rows/get。VU と繰り返しの番号で行を回す）
 //   bizSearchWide       biz_wide の1ページ目（100 件 × 100 カラム × 100 字。NFR2.5 のメモリの確かめ。応答時間は記録だけ）。
 //                       流す前にアプリのコンテナを作り直して前の memory.peak を消す
-// 業務データの書き込みの場面（Intent 261016-business-data-views の U2 u2-businessdata-write、Bolt B4。手順は perf/README.md の「業務データの
+// 業務データの書き込みの場面（2026-10-16 の U2 u2-businessdata-write、Bolt B4。手順は perf/README.md の「業務データの
 // 書き込みの場面」）。ID は construction/u2-businessdata-write/nfr-requirements/ の performance-requirements.md（NFR1.4・NFR1.5）と
 // scalability-requirements.md（NFR2.7・NFR2.8）。表は種の台本の biz_new（100 カラム、自動の採番の主キー・一意の u_code・biz_ref を指す
 // ref_id）と biz_ref。setup は前の場面の状態に頼らず、書き込みのロール BIZ_WRITER_ROLE_NAME（スキーマを READ、biz_new・biz_ref を FULL
@@ -188,7 +188,7 @@
 //                       10 VU で書き込みのプールの上限 5 に必ず届く（NFR2.7）。10 VU・3 分
 //   bizCreateLarge      4 MiB 近い本文の作成（97 カラム × 10,000 字の 4 バイトの文字。NFR2.8 のメモリの確かめ）。10 VU ×
 //                       BIZ_LARGE_ITERATIONS 回。流す前にアプリのコンテナを作り直して前の memory.peak を消す
-// 他テーブル参照の読み取りの場面（Intent 261029-reference-lookup-cleanup の U1 u1-reference-read、Bolt B2。手順は perf/README.md の
+// 他テーブル参照の読み取りの場面（2026-10-29 の U1 u1-reference-read、Bolt B2。手順は perf/README.md の
 // 「他テーブル参照の読み取りの場面」）。ID は construction/u1-reference-read/nfr-requirements/ の performance-requirements.md（NFR2.1〜NFR2.4）
 // と infrastructure-design/infrastructure-specification.md（4節）。種は perf/biz/make-biz-seed.sh（biz_code200・biz_code201・biz_refsrc200・
 // biz_refsrc201・biz_refpick）、DSL は perf/make-biz-dsl.mjs。setup は前の場面の状態に頼らず、ロール REF_ROLE_NAME（スキーマ bizperf を READ、
@@ -202,7 +202,7 @@
 //   refPickerEquals     biz_refpick の item_id のピッカーで id の完全一致（VU と繰り返しの番号で値を回す。200 で1行）
 //   refLabel            同じピッカーのラベルの1件読み（値を回す。200 で1行・page は null）
 //   refPickerContains   同じピッカーで c_010 の部分一致（目印の語。200 で 20 行・hasNext が真）
-// 他テーブル参照の保存前の確かめの場面（Intent 261029-reference-lookup-cleanup の U2 u2-reference-write-check、Bolt B3。手順は
+// 他テーブル参照の保存前の確かめの場面（2026-10-29 の U2 u2-reference-write-check、Bolt B3。手順は
 // perf/README.md の「他テーブル参照の保存前の確かめの場面」）。ID は construction/u2-reference-write-check/nfr-requirements/ の
 // performance-requirements.md（NFR2.21〜NFR2.24）と infrastructure-design/infrastructure-specification.md（4.2〜4.4節）。種は
 // perf/biz/make-biz-seed.sh（biz_refcreate）、DSL は perf/make-biz-dsl.mjs。setup は前の場面の状態に頼らず、ロール REF_WRITER_ROLE_NAME
@@ -253,7 +253,7 @@ const TOKEN_LENGTH = 43
 const TOKEN_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 // 招待のメールの本文のリンク（ベース URL ＋ /register#token= ＋ トークン）
 const TOKEN_IN_MAIL = /\/register#token=([A-Za-z0-9_-]{43})/
-// 利用者の管理の場面（Intent 260930-user-admin の U3）
+// 利用者の管理の場面（2026-09-30 の U3）
 const USER_ADMIN_API = `${BASE}/api/admin/users`
 const USER_ADMIN_SCENARIOS = [
   'userAdminList',
@@ -298,7 +298,7 @@ const INVITATION_SETUP_SCENARIOS = [
   'registrationComplete',
 ]
 
-// グループの管理の場面（Intent 261004-role-menu の U3）
+// グループの管理の場面（2026-10-04 の U3）
 const GROUP_API = `${BASE}/api/admin/groups`
 const GROUP_SCENARIOS = [
   'groupListFirst',
@@ -329,7 +329,7 @@ const GROUP_POOL_COUNTS = {
   other: new Counter('groupPoolLimit_other'),
 }
 
-// ロールの管理の場面（Intent 261004-role-menu の U4、B4）
+// ロールの管理の場面（2026-10-04 の U4、B4）
 const ROLE_API = `${BASE}/api/admin/roles`
 const ROLE_SCENARIOS = [
   'roleTreeRead',
@@ -375,7 +375,7 @@ const ROLE_YAML_BODY =
     ? open(__ENV.ROLE_YAML_FILE, 'b')
     : null
 // 接続プールの上限の場面で数える状態コードの件数。閾値は置かず、要約に件数だけを出す。
-// 業務のメニューの場面（Intent 261004-role-menu の U5、B7）
+// 業務のメニューの場面（2026-10-04 の U5、B7）
 const NAV_SCENARIOS = ['navMenu', 'navMenuBaseline']
 // 準備の YAML（rolePrepare）が入れる業務のメニューの悪い側のロールの名前（1万カラムに READ と FULL を交互に明示し、テーブルの番号が
 // 偶数なら NONE・奇数なら READ を明示する。計画の 13節 Q5: A）
@@ -393,7 +393,7 @@ const ROLE_POOL_COUNTS = {
   other: new Counter('rolePoolLimit_other'),
 }
 
-// 業務データの場面（Intent 261016-business-data-views の U1、B2。NFR1.1・NFR1.2・NFR2.4・NFR2.5、performance-design.md 4節）
+// 業務データの場面（2026-10-16 の U1、B2。NFR1.1・NFR1.2・NFR2.4・NFR2.5、performance-design.md 4節）
 const BIZ_API = `${BASE}/api/tables`
 const BIZ_SCENARIOS = [
   'bizDefinition',
@@ -421,7 +421,7 @@ const BIZ_USER_COUNT = Number(__ENV.BIZ_USER_COUNT || 10)
 // 準備の DSL（bizPrepare）は初期化の段でだけ読める（k6 の open）
 const BIZ_DSL_BODY = SCENARIO === 'bizPrepare' && __ENV.DSL_FILE ? open(__ENV.DSL_FILE, 'b') : null
 
-// 業務データの書き込みの場面（Intent 261016-business-data-views の U2、B4。NFR1.4・NFR1.5・NFR2.7・NFR2.8、performance-design.md 4節）
+// 業務データの書き込みの場面（2026-10-16 の U2、B4。NFR1.4・NFR1.5・NFR2.7・NFR2.8、performance-design.md 4節）
 const BIZ_WRITE_SCENARIOS = ['bizCreate', 'bizUpdate', 'bizDelete', 'bizWritePoolLimit', 'bizCreateLarge']
 // 1回の繰り返しに要求1つで、p95 を判定する場面（bizCreateLarge は記録だけ）
 const BIZ_WRITE_JUDGED = ['bizCreate', 'bizUpdate', 'bizDelete', 'bizWritePoolLimit']
@@ -436,7 +436,7 @@ const BIZ_LARGE_CHARS = 10000
 const BIZ_LARGE_VALUE = SCENARIO === 'bizCreateLarge' ? '\u{2000B}'.repeat(BIZ_LARGE_CHARS) : null
 // 違反の道の場面は 409 を期待の状態コードとして宣言する（http_req_failed に数えない）
 if (SCENARIO === 'bizWritePoolLimit') http.setResponseCallback(http.expectedStatuses(409))
-// 他テーブル参照の読み取りの場面（Intent 261029-reference-lookup-cleanup の U1）。後の単位（U2）の場面も ref で始める。
+// 他テーブル参照の読み取りの場面（2026-10-29 の U1）。後の単位（U2）の場面も ref で始める。
 const REF_SCENARIOS = ['refDefinition200', 'refDefinition201', 'refPickerEquals', 'refLabel', 'refPickerContains']
 const REF_ROLE_NAME = __ENV.REF_ROLE_NAME || 'perf-biz-ref'
 // 種の台本と DSL が作る参照元の表とカラム
@@ -447,7 +447,7 @@ const REF_CODE_COLUMN = 'code'
 const REF_PICK_COLUMN = 'item_id'
 const REF_OPTIONS = 200
 const REF_PAGE_SIZE = 20
-// 他テーブル参照の保存前の確かめの場面（Intent 261029-reference-lookup-cleanup の U2）
+// 他テーブル参照の保存前の確かめの場面（2026-10-29 の U2）
 const REF_WRITE_SCENARIOS = ['refCreateChecked']
 const REF_WRITER_ROLE_NAME = __ENV.REF_WRITER_ROLE_NAME || 'perf-biz-refwriter'
 const REF_CREATE_SOURCE = 'biz_refcreate'
@@ -534,7 +534,7 @@ function scenariosFor(name) {
 // 合わせて直す。定数は options の評価（thresholdsFor(SCENARIO) の呼び出し）より前に宣言する。
 // 場面ごとの p95 の閾値（ミリ秒）。キーは要求のタグ name。
 // 表示のタイムゾーンつきの保存の操作の名前（op のタグ。iteration_duration で操作ごとに判定する。USER_THRESHOLDS は op ごとの
-// iteration_duration を持てないため、ROLE_OPS と同じ「op を持つ場面」の形にする。Intent 261102-timezone-ui-polish の U2）
+// iteration_duration を持てないため、ROLE_OPS と同じ「op を持つ場面」の形にする。2026-11-02 の U2）
 const PREFS_ZONE_OPS = ['set', 'clear', 'invalid']
 // set で回ごとに替える名前（集合の中の名前）と、invalid で送る集合に無い名前
 const PREFS_ZONE_NAMES = ['Asia/Tokyo', 'America/New_York', 'Asia/Kolkata']
@@ -572,16 +572,16 @@ const USER_THRESHOLDS = {
 }
 // 場面ごとの p95 の上限（ミリ秒）。ここに無い場面は 1000。bizSearchWide は応答時間を記録だけにする（thresholdsFor）。
 const BIZ_P95_LIMIT_MS = { bizSearchContains: 3000, bizSearchLast: 2000, bizSearchLastSorted: 2000 }
-// 場面ごとの p95 の上限（ミリ秒）。ここに無い場面は 1000（NFR2.1。部分一致は前の Intent で依頼者が決めた 3000 ms）
+// 場面ごとの p95 の上限（ミリ秒）。ここに無い場面は 1000（NFR2.1。部分一致は前の作業で依頼者が決めた 3000 ms）
 const REF_P95_LIMIT_MS = { refPickerContains: 3000 }
 
 // U4 の NFR1.10（今の状態・履歴・破棄・適用の 95% が 1 秒以内）。重なりの失敗（dslMixed）は率で見る。
 function thresholdsFor(name) {
-  // Intent 260925-user-management の U8 の NFR6.1（トークンなしの GET /api/appearance の 95% が 300 ミリ秒以内）。
+  // 2026-09-25 の U8 の NFR6.1（トークンなしの GET /api/appearance の 95% が 300 ミリ秒以内）。
   if (name === 'appearance') {
     return { 'http_req_duration{name:appearance}': ['p(95)<300'] }
   }
-  // Intent 261004-role-menu の Performance Validation（Q3: A）。op ごとの iteration_duration（単調な時計）と checks で判定し、
+  // 2026-10-04 の Performance Validation（Q3: A）。op ごとの iteration_duration（単調な時計）と checks で判定し、
   // http_req_duration{name:…} は要約に並べるための常に通る閾値（max>=0）にする。投入（op submit）は記録だけ。
   if (name === 'dslPrepare') return { 'checks{scenario:dslPrepare}': ['rate==1'] }
   if (name === 'dslLight') {
@@ -620,9 +620,9 @@ function thresholdsFor(name) {
       'iteration_duration{scenario:dslHeavy}': ['max>=0'],
     }
   }
-  // Intent 261004-role-menu の U4（NFR2.2・NFR2.5・NFR2.10）。操作が2つ以上の場面は op ごとの iteration_duration で判定する。
+  // 2026-10-04 の U4（NFR2.2・NFR2.5・NFR2.10）。操作が2つ以上の場面は op ごとの iteration_duration で判定する。
   if (name === 'rolePoolLimit') return {}
-  // Intent 261004-role-menu の U4（NFR2.4）。上限ちょうどの YAML の確かめ 15 秒・適用 30 秒を、1回の要求の iteration_duration の最大で判定する。
+  // 2026-10-04 の U4（NFR2.4）。上限ちょうどの YAML の確かめ 15 秒・適用 30 秒を、1回の要求の iteration_duration の最大で判定する。
   if (name === 'roleTransferLargeCheck' || name === 'roleTransferLargeApply') {
     return {
       [`iteration_duration{scenario:${name}}`]: [name.endsWith('Check') ? 'max<15000' : 'max<30000'],
@@ -631,12 +631,12 @@ function thresholdsFor(name) {
     }
   }
   if (name === 'rolePrepare') return { 'checks{scenario:rolePrepare}': ['rate==1'] }
-  // Intent 261004-role-menu の U5（NFR2.2・NFR2.5）。1回の繰り返しに要求1つの場面の iteration_duration（単調な時計）と checks で判定する。
+  // 2026-10-04 の U5（NFR2.2・NFR2.5）。1回の繰り返しに要求1つの場面の iteration_duration（単調な時計）と checks で判定する。
   if (name === 'navPrepare') return { 'checks{scenario:navPrepare}': ['rate==1'] }
-  // Intent 261016-business-data-views の U1（NFR1.1・NFR1.2）。場面ごとの iteration_duration（単調な時計）の p95 < 1000 ms と checks の率 1 で
+  // 2026-10-16 の U1（NFR1.1・NFR1.2）。場面ごとの iteration_duration（単調な時計）の p95 < 1000 ms と checks の率 1 で
   // 判定し、http_req_duration{name:…} は並べて記録するだけ（max>=0）。bizSearchWide はメモリの確かめの場面（NFR2.5）で、応答時間は記録だけ。
   if (name === 'bizPrepare') return { 'checks{scenario:bizPrepare}': ['rate==1'] }
-  // Intent 261027-perf-targets-review（FR1.1・FR1.4）: 部分一致（bizSearchContains）は p95 3000 ms、末尾に近いページ（bizSearchLast・
+  // 2026-10-27（FR1.1・FR1.4）: 部分一致（bizSearchContains）は p95 3000 ms、末尾に近いページ（bizSearchLast・
   // bizSearchLastSorted）は 2000 ms に緩めた（前の線はどれも 1000 ms）。MySQL・MariaDB の部分一致は索引を使えず、深い OFFSET は読む行が増えるため。
   // DB の種類は区別しない（Q1: A）。ほかの場面（bizSearchFirst・bizDetail・bizDefinition）は 1000 ms のまま。
   // 変えたときは perf/k6/thresholds-test.sh の期待の表も合わせる。
@@ -648,7 +648,7 @@ function thresholdsFor(name) {
       [`http_req_duration{name:${name}}`]: ['max>=0'],
     }
   }
-  // Intent 261016-business-data-views の U2（NFR1.4・NFR1.5・NFR2.7・NFR2.8）。U1 と同じ判定で、bizCreateLarge は応答時間を記録だけにする。
+  // 2026-10-16 の U2（NFR1.4・NFR1.5・NFR2.7・NFR2.8）。U1 と同じ判定で、bizCreateLarge は応答時間を記録だけにする。
   if (BIZ_WRITE_SCENARIOS.includes(name)) {
     return {
       [`iteration_duration{scenario:${name}}`]: [BIZ_WRITE_JUDGED.includes(name) ? 'p(95)<1000' : 'max>=0'],
@@ -656,7 +656,7 @@ function thresholdsFor(name) {
       [`http_req_duration{name:${name}}`]: ['max>=0'],
     }
   }
-  // Intent 261029-reference-lookup-cleanup の U1（NFR2.1・NFR2.2）。業務データの場面と同じ判定。変えたときは perf/k6/thresholds-test.sh の
+  // 2026-10-29 の U1（NFR2.1・NFR2.2）。業務データの場面と同じ判定。変えたときは perf/k6/thresholds-test.sh の
   // 期待の表も合わせる。
   if (REF_SCENARIOS.includes(name)) {
     return {
@@ -665,7 +665,7 @@ function thresholdsFor(name) {
       [`http_req_duration{name:${name}}`]: ['max>=0'],
     }
   }
-  // Intent 261029-reference-lookup-cleanup の U2（NFR2.21）。U1 と同じ判定。変えたときは perf/k6/thresholds-test.sh の期待の表も合わせる。
+  // 2026-10-29 の U2（NFR2.21）。U1 と同じ判定。変えたときは perf/k6/thresholds-test.sh の期待の表も合わせる。
   if (REF_WRITE_SCENARIOS.includes(name)) {
     return {
       [`iteration_duration{scenario:${name}}`]: ['p(95)<1000'],
@@ -693,7 +693,7 @@ function thresholdsFor(name) {
     }
     return thresholds
   }
-  // Intent 261004-role-menu の U3（NFR2.5）。判定は1回の繰り返しに要求1つの場面の iteration_duration（単調な時計）と checks。
+  // 2026-10-04 の U3（NFR2.5）。判定は1回の繰り返しに要求1つの場面の iteration_duration（単調な時計）と checks。
   // http_req_duration{name:…} は要約に並べるための常に通る閾値（max>=0）で、判定には使わない。
   if (GROUP_JUDGED_SCENARIOS.includes(name)) {
     return {
@@ -702,7 +702,7 @@ function thresholdsFor(name) {
       [`http_req_duration{name:${name}}`]: ['max>=0'],
     }
   }
-  // Intent 261102-timezone-ui-polish の U2（NFR2.1.3・NFR2.1.4）。op ごとの iteration_duration（単調な時計）と checks で判定する。
+  // 2026-11-02 の U2（NFR2.1.3・NFR2.1.4）。op ごとの iteration_duration（単調な時計）と checks で判定する。
   if (name === 'preferencesSaveTimeZone') {
     const thresholds = {
       [`checks{scenario:${name}}`]: ['rate==1'],
@@ -712,7 +712,7 @@ function thresholdsFor(name) {
     for (const op of PREFS_ZONE_OPS) thresholds[`iteration_duration{scenario:${name},op:${op}}`] = ['p(95)<1000']
     return thresholds
   }
-  // Intent 260925-user-management の U2・U3（出典の ID は先頭のコメント）
+  // 2026-09-25 の U2・U3（出典の ID は先頭のコメント）
   if (USER_THRESHOLDS[name]) {
     const thresholds = { [`checks{scenario:${name}}`]: ['rate==1'] }
     for (const [tag, ms] of Object.entries(USER_THRESHOLDS[name])) {
@@ -1376,7 +1376,7 @@ function registrationRejected() {
   check(malformed, isLinkInvalid)
 }
 
-// ---- 利用者の管理（Intent 260930-user-admin の U3） ----
+// ---- 利用者の管理（2026-09-30 の U3） ----
 
 function two(n) {
   return String(n).padStart(2, '0')
@@ -1547,7 +1547,7 @@ function userAdminPoolLimit(data) {
   uaOperateCounted(userId, 'resume', 'userAdminPoolLimitResume')
 }
 
-// グループの管理の場面（Intent 261004-role-menu の U3）
+// グループの管理の場面（2026-10-04 の U3）
 function grOperatorEmail() {
   return 'perf-graop01@example.test'
 }
@@ -1720,7 +1720,7 @@ function groupPoolLimit(data) {
   counter.add(1, { name: adding ? 'groupPoolLimitAdd' : 'groupPoolLimitRemove' })
 }
 
-// ロールの管理の場面（Intent 261004-role-menu の U4、B4）
+// ロールの管理の場面（2026-10-04 の U4、B4）
 function roleOperatorEmail() {
   return 'perf-roleop01@example.test'
 }
@@ -1844,7 +1844,7 @@ function roleAssign(token, roleId, target) {
 }
 
 // 割り当て済み（409 ROLE_NO_CHANGE）も受け入れる割り当て。前の場面が同じ割り当てを残していても止まらないよう、前の状態に頼る場面の
-// setup で使う（Intent 261015-deps-ui-carryover の FR7.1、project.md の学び「setup は前の場面が残した状態に頼らない」）。
+// setup で使う（2026-10-15 の FR7.1、project.md の学び「setup は前の場面が残した状態に頼らない」）。
 function roleAssignEnsured(token, roleId, target) {
   const res = jsonPost(`${ROLE_API}/${roleId}/assignments`, target, roleHeaders(token), 'roleSetup')
   if (res.status === 204) return
@@ -1976,7 +1976,7 @@ function roleAdminOps(data) {
   }
 }
 
-// B5 の場面（Intent 261004-role-menu の U4、Bolt B5）
+// B5 の場面（2026-10-04 の U4、Bolt B5）
 function memberHeaders(data) {
   return roleHeaders(data.roleMemberTokens[exec.vu.idInTest])
 }
@@ -1994,7 +1994,7 @@ function workRoleSwitch(data) {
 }
 
 // 自分のロールの一覧に、setup で割り当てた2つのロールが含まれることを確かめる（前の場面が残したほかの割り当てがあっても数で落とさない。
-// Intent 261015-deps-ui-carryover の FR7.1）
+// 2026-10-15 の FR7.1）
 function workRoleRead(data) {
   const res = http.get(`${BASE}/api/me/work-role`, { headers: memberHeaders(data), tags: { name: 'workRoleRead' } })
   const own = data.roleSwitchIds[exec.vu.idInTest]
@@ -2067,7 +2067,7 @@ function rolePoolLimit(data) {
 }
 
 // U2・U3 の場面の名前と処理
-// 権限の YAML の受け渡しの場面（Intent 261004-role-menu の U4、B6）
+// 権限の YAML の受け渡しの場面（2026-10-04 の U4、B6）
 function yamlHeaders(token, extra) {
   return { Authorization: `Bearer ${token}`, Origin: BASE, 'Content-Type': 'application/yaml', ...extra }
 }
@@ -2213,7 +2213,7 @@ export function roleCheckLoop() {
   check(transferCheck(vuState.overlapToken, ROLE_YAML_BODY, 'roleOverlapCheck'), { 'yaml check 200': (r) => r.status === 200 })
 }
 
-// 業務のメニューの場面（Intent 261004-role-menu の U5、B7）
+// 業務のメニューの場面（2026-10-04 の U5、B7）
 function navUserEmail(n) {
   return `perf-nav-${two(n)}@example.test`
 }
@@ -2310,7 +2310,7 @@ function navMenuBaseline(data) {
   navMenuRead(data, 'navMenuBaseline')
 }
 
-// 業務データの場面（Intent 261016-business-data-views の U1、B2）。どの場面も1回の繰り返しに要求1つで、要求の名前（name のタグ）は
+// 業務データの場面（2026-10-16 の U1、B2）。どの場面も1回の繰り返しに要求1つで、要求の名前（name のタグ）は
 // 場面の名前と同じ。行の値と主キーの値は出力しない（状態コードと件数だけを checks で見る）。
 function bizUserEmail(n) {
   return `perf-biz-${two(n)}@example.test`
@@ -2467,7 +2467,7 @@ function bizSearchWide(data) {
   })
 }
 
-// 業務データの書き込みの場面（Intent 261016-business-data-views の U2、B4）。どの場面も1回の繰り返しに要求1つで、要求の名前（name の
+// 業務データの書き込みの場面（2026-10-16 の U2、B4）。どの場面も1回の繰り返しに要求1つで、要求の名前（name の
 // タグ）は場面の名前と同じ。行の値と主キーの値は出力しない（状態コードと code だけを checks で見る）。
 function bizNewValues(uCode, refId, text) {
   const values = { u_code: uCode, ref_id: refId }
@@ -2608,7 +2608,7 @@ function bizCreateLarge(data) {
   check(res, { 'bizCreateLarge 201': (r) => r.status === 201 })
 }
 
-// 他テーブル参照の読み取りの場面（Intent 261029-reference-lookup-cleanup の U1、B2）。どの場面も1回の繰り返しに要求1つで、要求の名前
+// 他テーブル参照の読み取りの場面（2026-10-29 の U1、B2）。どの場面も1回の繰り返しに要求1つで、要求の名前
 // （name のタグ）は場面の名前と同じ。値・ラベルは出力しない（状態コードと件数だけを checks で見る）。
 function refDefinitionRequest(headers, table, name) {
   return jsonPost(`${BIZ_API}/definition`, { schema: BIZ_SCHEMA, table, purpose: 'CREATE' }, headers, name)

@@ -63,7 +63,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
 /**
- * 行の SQL の部品の書き込みのメソッドのモックの JDBC での単体テスト（Intent 261016-business-data-views の U2、BR5〜BR8・BR10、
+ * 行の SQL の部品の書き込みのメソッドのモックの JDBC での単体テスト（2026-10-16 の U2、BR5〜BR8・BR10、
  * 試しの W8、NFR 設計のレビュー R-02）。
  */
 class RowSqlExecutorWriteTest {

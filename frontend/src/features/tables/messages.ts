@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務データの画面（S1 一覧・S2 詳細・S6 開けないとき）の文言（Intent 261016-business-data-views の U3、
+// 業務データの画面（S1 一覧・S2 詳細・S6 開けないとき）の文言（2026-10-16 の U3、
 // frontend-components.md の 5節、inception/refined-mockups/interaction-spec.md の「文言」、計画 4.6、U3-NFR6.3）。
 // - 鍵は `tables.` で始め、ja・en を対で置く。テーブル・カラムの表示名と値は訳さず、React の文字として描く。
 // - 置き場の画面の `tables.preparing` は消し、`tables.forbidden` を業務データの文に変えた。
@@ -188,7 +188,7 @@ const ja: Record<string, string> = {
     'このテーブルの作成には、入力できない項目の値が要ります。管理者に確かめてください。',
   'tables.error.NO_CHANGE': '変えた項目がありません。',
 
-  // 日時の欄の画面だけの誤り（Intent 261102-timezone-ui-polish の U4、frontend-components.md の 5節、D11・D19〜D21）。
+  // 日時の欄の画面だけの誤り（2026-11-02 の U4、frontend-components.md の 5節、D11・D19〜D21）。
   // {{zone}} はタイムゾーンの名前で、文字として差し込む。TIME_ZONE_UNAVAILABLE は U2 の displayTime.error と同じ文。
   'tables.error.DATE_TIME_FORMAT': '日時を YYYY-MM-DD HH:mm:ss の形で入れてください',
   'tables.error.DATE_TIME_GAP':

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務データの画面の表示のタイムゾーンの読み口のテスト（Intent 261102-timezone-ui-polish の U4、計画 Step 12、D9〜D11）。
+// 業務データの画面の表示のタイムゾーンの読み口のテスト（2026-11-02 の U4、計画 Step 12、D9〜D11）。
 import { renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'

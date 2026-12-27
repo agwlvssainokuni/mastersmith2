@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 利用者のリフレッシュトークンのまとめての無効化（契約 C1、Intent 260930-user-admin の U1、BR5.1〜BR5.3）。
+ * 利用者のリフレッシュトークンのまとめての無効化（契約 C1、2026-09-30 の U1、BR5.1〜BR5.3）。
  *
  * <p>利用を止める操作が、停止の状態の書き換えと同じトランザクションで呼ぶ。監査の出来事は出さない（止める操作の監査は呼び出し元
  * の受け持ち）。ログには利用者 ID と件数だけを出し、トークンの値・ハッシュは出さない。

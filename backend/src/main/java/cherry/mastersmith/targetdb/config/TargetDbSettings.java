@@ -66,10 +66,10 @@ public sealed interface TargetDbSettings {
     /** 業務データの詳細の問い合わせの待ちの項目の名前。 */
     String QUERY_TIMEOUT_DETAIL = TargetDbProperties.PREFIX + ".query-timeout.detail";
 
-    /** 参照先の問い合わせの待ちの項目の名前（Intent 261029-reference-lookup-cleanup の U1）。 */
+    /** 参照先の問い合わせの待ちの項目の名前（2026-10-29 の U1）。 */
     String QUERY_TIMEOUT_REFERENCE = TargetDbProperties.PREFIX + ".query-timeout.reference";
 
-    /** 定義の取得で参照先を読む全体の待ちの項目の名前（Intent 261029-reference-lookup-cleanup の U1）。 */
+    /** 定義の取得で参照先を読む全体の待ちの項目の名前（2026-10-29 の U1）。 */
     String REFERENCE_READ_TOTAL = TargetDbProperties.PREFIX + ".reference-read-total";
 
     /** プールの接続の数の上限の項目の名前。 */

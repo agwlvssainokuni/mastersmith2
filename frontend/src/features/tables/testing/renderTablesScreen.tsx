@@ -60,7 +60,7 @@ export function renderTablesScreen(
   options: {
     roles?: WorkRoleState[]
     languages?: string[]
-    /** 表示のタイムゾーン（既定は固定の Asia/Tokyo。Intent 261102-timezone-ui-polish の U4） */
+    /** 表示のタイムゾーン（既定は固定の Asia/Tokyo。2026-11-02 の U4） */
     displayTimeZone?: { timeZone?: string; state?: DisplayTimeZoneState }
     /** 一覧の画面に渡す今の時刻（検索の案内の今の時差） */
     now?: () => Date

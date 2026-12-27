@@ -17,7 +17,7 @@
 // 検索の文字の画面の側の確かめ（functional-spec.md の D15・W3、frontend-components.md の 7節、AC1.1.4・AC1.1.11）。
 // 前後の White_Space（半角・全角を含む）を trimDisplayName で除いてから countCodePoints で数え、上限を超えれば送らない。
 // 除いた後が空なら検索なし（q を付けない）。送る値は除いた後の値。判定はサーバーが正で、この確かめはその代わりにしない。
-// Intent 261004-role-menu の U6（計画 13節 Q3: A）で、useradmin の searchInput.ts から中身を変えずにここへ移した。
+// 2026-10-04 の U6（計画 13節 Q3: A）で、useradmin の searchInput.ts から中身を変えずにここへ移した。
 // 利用者の管理（useradmin）と、ロール・グループの管理の候補の検索（roleadmin・groupadmin）が使う。
 import { countCodePoints, trimDisplayName } from './codePoints'
 

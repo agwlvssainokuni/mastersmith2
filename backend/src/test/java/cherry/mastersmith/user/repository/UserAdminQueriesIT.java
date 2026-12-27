@@ -43,7 +43,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 利用者の一覧の問い合わせと氏名・言語の更新の結合テスト（Intent 260930-user-admin の U3、SD-4・BR1.1・BR1.2・BR1.5・BR1.6・BR5.2）。
+ * 利用者の一覧の問い合わせと氏名・言語の更新の結合テスト（2026-09-30 の U3、SD-4・BR1.1・BR1.2・BR1.5・BR1.6・BR5.2）。
  *
  * <p>内部DB はクラスごとの一時ディレクトリの H2 で、テストの間でデータを持ち越すため、各テストは自分だけが当たる印（乱数）を
  * メールアドレスか氏名に入れて、その印で絞って確かめる。

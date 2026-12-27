@@ -21,7 +21,7 @@ import java.util.Objects;
 
 /**
  * 業務データの書き込みの口（{@code TargetWriteAccess}）が貸している間だけ使える、対象DB の書き込みの接続と DB の種類と、セーブポイントの
- * 操作の口の組（Intent 261016-business-data-views の U2、BR9.3、logical-components.md の L8）。
+ * 操作の口の組（2026-10-16 の U2、BR9.3、logical-components.md の L8）。
  *
  * <p>貸し出しの処理が戻ったら使えない。保存しない・戻り値にしない・口の外へ持ち出さない。接続を閉じ、確定・巻き戻しをするのは貸した口
  * だけで、文を作るのは {@code businessdata.repository} の {@code RowSqlExecutor} だけ。

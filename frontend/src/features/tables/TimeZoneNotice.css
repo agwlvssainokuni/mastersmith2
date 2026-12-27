@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-/* 表示のタイムゾーンの案内の1行（Intent 261102-timezone-ui-polish の U4、D9）。見出しの下の説明文の見た目に合わせる。 */
+/* 表示のタイムゾーンの案内の1行（2026-11-02 の U4、D9）。見出しの下の説明文の見た目に合わせる。 */
 .tables-time-zone-notice {
   margin: 0;
   font-size: var(--font-size-sm);

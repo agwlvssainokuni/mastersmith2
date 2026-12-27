@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ログインの範囲の知らせ（Intent 261016-business-data-views の U3 の L4、計画 4.8 の P-1、NFR 設計 security-design.md 3節）。
+// ログインの範囲の知らせ（2026-10-16 の U3 の L4、計画 4.8 の P-1、NFR 設計 security-design.md 3節）。
 // - LoginStateGate が、ログイン⇄未ログインの切り替わりのたびに notifyLoginScopeChanged を呼ぶ。
 // - 機能（例 tables の記憶）は subscribeLoginScope で購読する。骨組みから機能を import しない向きを保つ（機能が骨組みの口を
 //   購読する）。知らせには値を持たせない（利用者を見分ける値を流さない）。

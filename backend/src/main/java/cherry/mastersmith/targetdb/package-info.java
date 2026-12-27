@@ -18,7 +18,7 @@
  * メタデータの読み取りを受け持つ。
  *
  * <p>ほかの機能が使ってよいのは {@code service} の {@code TargetSchemaReader}・{@code TargetReadAccess}（業務データの読み取りの
- * 接続を貸す口。Intent 261016-business-data-views の U1）と {@code domain} の型だけで、{@code config}・
+ * 接続を貸す口。2026-10-16 の U1）と {@code domain} の型だけで、{@code config}・
  * {@code repository} は外から使わない（{@code FeatureDependencyArchitectureTest}）。DSL のことは知らない。
  */
 package cherry.mastersmith.targetdb;

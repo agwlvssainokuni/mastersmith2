@@ -25,7 +25,7 @@ import java.util.Optional;
  * 招待の行の排他の読み取り（Spring Data の独自の断片。{@link InvitationRepository} が継ぐ）。待ちの上限は 3 秒（既存の
  * {@code LoginAttemptStateRepository} と同じ）。
  *
- * <p>Intent 260930-user-admin の U3（{@code security-design.md} 7.2 の E2〜E4）で、Spring Data の {@code @Lock} の問い合わせから、
+ * <p>2026-09-30 の U3（{@code security-design.md} 7.2 の E2〜E4）で、Spring Data の {@code @Lock} の問い合わせから、
  * EntityManager を直接使う実装（{@code invitation.lock.InvitationLockQueriesImpl}。追跡の対象の層の外）へ移した。メソッドの名前・引数・戻り値は移す前と同じ。排他の待ちの
  * 上限切れ・行き詰まりは実装の本体の中で受け、例外の連なり（文に招待の行の値が入りうる）を外へ出さず、値を含まない
  * {@link RowLockUnavailableException} を投げる（想定外の誤り。応答は今までどおり 500）。

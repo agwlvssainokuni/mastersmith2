@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S4・S5 の枠のテスト（Intent 261004-role-menu の U6 の D32・D15、NFR4.7、計画 5節 (e)）。
+// S4・S5 の枠のテスト（2026-10-04 の U6 の D32・D15、NFR4.7、計画 5節 (e)）。
 // - 道の roleId が正の整数でないとき・ROLE_NOT_FOUND のときは「このロールはありません。」で、ほかを読まない（D32）。
 // - main.tsx と同じ形の data router で App を描き、S4 → S5 のタブの切り替えの後もロールの読み込みが1回で、フォーカスが
 //   タブに残る（作り直されない）ことを確かめる（計画 5節 (e)）。本物の登録（registration.ts）を使い、API は差し替える。

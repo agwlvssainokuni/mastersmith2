@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// NULL の表示（Intent 261016-business-data-views の U3 の L8、D15、AC1.5.5、U3-NFR5.6）。
+// NULL の表示（2026-10-16 の U3 の L8、D15、AC1.5.5、U3-NFR5.6）。
 // - 淡い文字の「（値なし）」を見せ、読み上げは「値なし」にする。色だけで表さない（括弧つきの文字で見分けられる）。
 // - 淡い文字も 4.5:1 の色（--color-text-muted）を使う。
 // - src/shared/ は app/・features/ を読まない。文言は呼ぶ側が画面の言語の文で渡す。

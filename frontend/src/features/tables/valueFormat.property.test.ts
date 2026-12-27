@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 値の書式の性質ベースのテスト（Intent 261016-business-data-views の U3 の L6、D29、U3-NFR7.10）。
+// 値の書式の性質ベースのテスト（2026-10-16 の U3 の L6、D29、U3-NFR7.10）。
 // 時点を表す型の性質を足した。
 // fast-check は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に一時的に書いて行い、
 // seed を記録に残す（team.md の Testing Posture）。

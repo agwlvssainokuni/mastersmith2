@@ -55,10 +55,10 @@ class AuditMigrationCompatibilityIT {
     private static final int PREVIOUS_LAST_VERSION = 9;
 
     /**
-     * 今の版の最後の移行の番号（クラスパスの移行をすべて当てたときの版）。Intent 261004-role-menu の B4 で V11 を足したため 11 に、B5 で
-     * V12 を足したため 12 にした（依頼者の決定 B。移行を足すたびに、この値と {@link #MIGRATIONS_AFTER_PREVIOUS} を書き換える）。Intent
-     * 261016-business-data-views の B4 で V13（監査の3列 target_schema・target_table・work_role_id）を足したため 13 にした。前の版
-     * （V1〜V9）との互換の確かめは、そのまま V13 の3列にも当てる（NFR 要件のレビューの R-06）。Intent 261102-timezone-ui-polish の U2 で
+     * 今の版の最後の移行の番号（クラスパスの移行をすべて当てたときの版）。2026-10-04 の B4 で V11 を足したため 11 に、B5 で
+     * V12 を足したため 12 にした（依頼者の決定 B。移行を足すたびに、この値と {@link #MIGRATIONS_AFTER_PREVIOUS} を書き換える）。
+     * 2026-10-16 の B4 で V13（監査の3列 target_schema・target_table・work_role_id）を足したため 13 にした。前の版
+     * （V1〜V9）との互換の確かめは、そのまま V13 の3列にも当てる（NFR 要件のレビューの R-06）。2026-11-02 の U2 で
      * V14（利用者の表の表示のタイムゾーンの列）を足したため 14 にした（期待は緩めず、新しい最後の版に合わせるだけ）。
      */
     private static final int CURRENT_LAST_VERSION = 14;

@@ -21,8 +21,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * テストの JVM で、内部DB（H2 2.4.240）の閉じるときの全体の詰め直しのスレッドが 1 本に固定されていることの確かめ（Intent
- * 260925-user-management の U3 の直し）。
+ * テストの JVM で、内部DB（H2 2.4.240）の閉じるときの全体の詰め直しのスレッドが 1 本に固定されていることの確かめ（
+ * 2026-09-25 の U3 の直し）。
  *
  * <p>並べて行う（CPU の数 / 4 本）と H2 の中の競合に当たり、assert が有効なテストの JVM では詰め直しが中断されてファイルが縮まない
  * （{@code H2CompactionByPoolSuspensionIT} が CPU 8 の PC で落ちた）。本番は Dockerfile の ENTRYPOINT、E2E は

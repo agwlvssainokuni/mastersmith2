@@ -68,7 +68,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * 他テーブル参照の読み取りの流れ（Intent 261029-reference-lookup-cleanup の U1、ADR-001、functional-spec.md 4節・5節）。定義の取得の
+ * 他テーブル参照の読み取りの流れ（2026-10-29 の U1、ADR-001、functional-spec.md 4節・5節）。定義の取得の
  * 参照の項目（REFERENCE の選択肢・LOOKUP のピッカーの情報。B1）と、参照先の検索 API の検索・ラベルの1件読み、U2 が保存の前に呼ぶ
  * 確かめの口 {@link #check}・{@link #countState}（B2）を受け持つ。
  *

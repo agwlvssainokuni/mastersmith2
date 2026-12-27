@@ -20,7 +20,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * 表示のタイムゾーンの名前の門（Intent 261102-timezone-ui-polish の U2、BR2.2・BR2.4、SD1・PD5）。DB・時計・ログを使わない純粋な関数。
+ * 表示のタイムゾーンの名前の門（2026-11-02 の U2、BR2.2・BR2.4、SD1・PD5）。DB・時計・ログを使わない純粋な関数。
  *
  * <ul>
  *   <li>長さが 1〜64 文字でなければ {@link FieldErrorReason#INVALID_VALUE}

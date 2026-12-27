@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * GroupManagement の問題の種類（Intent 261004-role-menu の U3、BR10.1、契約 C6 の業務の理由の拒否の code）。1つの code に1つの状態
+ * GroupManagement の問題の種類（2026-10-04 の U3、BR10.1、契約 C6 の業務の理由の拒否の code）。1つの code に1つの状態
  * コードを固定し、code は一度決めたら変えない。
  *
  * <p>入力の誤りは既存の {@code VALIDATION_FAILED}（400）、未認証は既存の {@code AUTHENTICATION_REQUIRED}（401）、管理者でないは既存の

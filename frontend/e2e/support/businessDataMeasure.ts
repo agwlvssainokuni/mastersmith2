@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務データの画面の時間の測りの部品（Intent 261016-business-data-views の U3 の L10、performance-design.md の 4節、
+// 業務データの画面の時間の測りの部品（2026-10-16 の U3 の L10、performance-design.md の 4節、
 // U3-NFR1.7・1.8、計画 4.3 の R-11・4.8 の P-3）。
 // - 時計は画面の中の performance.now() の1つだけ。聞き手と見張りは page.evaluate で入れ、アプリのコードには入れない。
 // - 測り始め: document の click と change の捕捉の段で、event.target.closest(選択子) が当たった最初の1回（1ページの件数の

@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 一覧の状態の既定と直しのテスト（Intent 261016-business-data-views の U3 の L6、D3・F1 の 3・F6 の 2、AC1.2.7）。
+// 一覧の状態の既定と直しのテスト（2026-10-16 の U3 の L6、D3・F1 の 3・F6 の 2、AC1.2.7）。
 import { describe, expect, it } from 'vitest'
 import { defaultListState, sanitizeListState } from './listState'
 import { EMPTY_SEARCH_INPUT } from './searchConditions'

@@ -71,7 +71,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 業務データの書き込みの業務処理の単体テスト（Intent 261016-business-data-views の U2、BR1・BR6・BR8・BR9.4・BR10・BR11、計画の
+ * 業務データの書き込みの業務処理の単体テスト（2026-10-16 の U2、BR1・BR6・BR8・BR9.4・BR10・BR11、計画の
  * D1〜D4、NFR4.14・NFR8.4）。偽の口と写しで、判定の順・口を1回だけ呼ぶこと・出来事を出す時点・ログの1か所を確かめる。値はすべて架空。
  */
 class BusinessDataWriteServiceTest {

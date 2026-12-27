@@ -50,7 +50,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 利用停止中の利用者の、認証の3つの入口（ログインの照合・トークンの更新・アクセストークンの認証）の結合テスト（Intent 260930-user-admin の
+ * 利用停止中の利用者の、認証の3つの入口（ログインの照合・トークンの更新・アクセストークンの認証）の結合テスト（2026-09-30 の
  * U1、NFR1.1〜NFR1.4・NFR2.1〜NFR2.3・NFR5.1・NFR9.1〜NFR9.3、BR3.1・BR3.3・BR4.1〜BR4.4・BR6.1・BR6.2、AC3.2.1〜AC3.2.8）。
  *
  * <p>{@code team.md} の「利用停止」の必須のテスト（入口ごとの拒否、解いた直後の受け付け、停止の前に出したトークンの扱い、停止中の管理者）を

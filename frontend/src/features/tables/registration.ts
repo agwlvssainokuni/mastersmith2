@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務データの画面を骨組みに登録する（Intent 261016-business-data-views の U3 の D1・D28、L7、U3-NFR1.10）。
+// 業務データの画面を骨組みに登録する（2026-10-16 の U3 の D1・D28、L7、U3-NFR1.10）。
 // - 道は一覧 `/tables`・詳細 `/tables/row`・作成 `/tables/new`・更新 `/tables/edit`（作成と更新は同じ画面で、道で決める）。引数は問い合わせの
 //   schema・table・item だけ。どれも「ログインだけ」で開ける画面で、見てよいかと許す操作はサーバーが判定する。
 // - 画面はそれぞれ別の遅延読み込み（lazy）にし、入口の JavaScript に入れない。このファイルは文言だけを静的に読む。

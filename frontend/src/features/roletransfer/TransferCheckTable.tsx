@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 確かめの結果の表（Intent 261004-role-menu の U6 の D24、functional-spec.md の W7.3、frontend-components.md の 5節・8節、
+// 確かめの結果の表（2026-10-04 の U6 の D24、functional-spec.md の W7.3、frontend-components.md の 5節・8節、
 // AC3.1.2・AC3.1.3・AC3.1.6・AC3.1.9・AC3.1.14）。素の table（make-you-chic-ui の Table の見た目）で、列は ロール・
 // 変わり方・足す・変わる・消える・今の DSL に無い。行ごとの開閉のボタンの名前は「営業の変わる点を開く／閉じる」
 // （aria-expanded・aria-controls）。開いた行は 対象・前・後・理由 の表を 100 件ずつのページ送りで出し、今の DSL に無い対象は

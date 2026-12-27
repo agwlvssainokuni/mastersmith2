@@ -21,7 +21,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * 管理者の行と対象の行の排他の結果（Intent 260930-user-admin の U3、契約 C8 の lockAdminRowsInIdOrder、BR3.1・BR3.5）。
+ * 管理者の行と対象の行の排他の結果（2026-09-30 の U3、契約 C8 の lockAdminRowsInIdOrder、BR3.1・BR3.5）。
  *
  * <p>排他を取れた（{@link Locked}）か、待ちの上限切れ・行き詰まりで取れなかった（{@link Busy}）か。値は投影だけで持ち、JPA の
  * エンティティを持たない（U1 のレビュー R-03 の守り）。

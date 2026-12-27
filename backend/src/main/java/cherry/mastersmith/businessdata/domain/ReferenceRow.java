@@ -20,7 +20,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-/** 参照先の行1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の ReferenceRow）。 */
+/** 参照先の行1つ（2026-10-29 の U1、契約 C2、entities.md の ReferenceRow）。 */
 public record ReferenceRow(String value, String label, List<String> cells) {
 
     /** 値が必須で、セルを null の要素を許したまま変更できないものにする。 */

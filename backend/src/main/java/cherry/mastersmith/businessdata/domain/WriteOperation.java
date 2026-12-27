@@ -16,7 +16,7 @@
 package cherry.mastersmith.businessdata.domain;
 
 /**
- * 業務データの書き込みの操作（Intent 261016-business-data-views の U2、entities.md の WriteRequest.operation）。道から決め、本文からは
+ * 業務データの書き込みの操作（2026-10-16 の U2、entities.md の WriteRequest.operation）。道から決め、本文からは
  * 受け取らない。
  */
 public enum WriteOperation {

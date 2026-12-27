@@ -55,7 +55,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 5つの管理の操作の API（{@code POST /api/admin/users/{userId}/grant-admin}・{@code revoke-admin}・{@code suspend}・{@code resume}・
- * {@code reset-login-failures}、Intent 260930-user-admin の U3、契約 C3、BR2.3・BR2.7・BR4.1〜BR4.6・BR7.1、NFR1.1〜NFR1.3・
+ * {@code reset-login-failures}、2026-09-30 の U3、契約 C3、BR2.3・BR2.7・BR4.1〜BR4.6・BR7.1、NFR1.1〜NFR1.3・
  * NFR3.3・NFR8.1）の結合テスト。team.md の必須のテスト（管理者の印の変更）を含む。管理の API の認可（team.md の必須のテスト）は、
  * 段4（テストの見直し）で {@link UserAdminAuthorizationApiIT} の表へ移した。
  *
@@ -314,8 +314,8 @@ class UserAdminOperationsApiIT {
 
     /**
      * 5つの操作のそれぞれの行の排他の待ちの上限切れ（別の接続で行を持ち続ける。もとは {@code UserAdminSecretLeakIT#operationsTraceLevel}
-     * の上限切れの確かめで、その前は {@code UserAdminBusyApiIT}。3巡目 伏せ字で移した。Intent 260930-user-admin の U3、BR3.5、
-     * AC4.1.11、NFR4.3・NFR4.4、コード生成のレビューの R-01、SD-5、Intent 261004-safety-carryover の FR3.1）。
+     * の上限切れの確かめで、その前は {@code UserAdminBusyApiIT}。3巡目 伏せ字で移した。2026-09-30 の U3、BR3.5、
+     * AC4.1.11、NFR4.3・NFR4.4、コード生成のレビューの R-01、SD-5、2026-10-04 の FR3.1）。
      *
      * <p>上限切れのそれぞれで、409 {@code USER_ADMIN_BUSY}（500 にならない）、かかった時間が上限 3000 ミリ秒以上（リフレッシュトークンの
      * 書き込みの待ちは H2 の既定の約 2 秒のため、待ったことだけを 1000 ミリ秒以上で見る）、利用者の行・ロックの状態の行・監査が変わらない

@@ -18,7 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import java.util.Objects;
 
 /**
- * 書き込みの要求の送り手の情報（Intent 261016-business-data-views の U2、監査の出来事に使う。entities.md の
+ * 書き込みの要求の送り手の情報（2026-10-16 の U2、監査の出来事に使う。entities.md の
  * BusinessDataChangedEvent.sourceIp・userAgent・requestPath・traceId）。もとは businessdata が user に依存しないため、user の
  * {@code RequestOrigin} と同じ取り方（接続元IP、User-Agent を上限の長さで切る、トレースID）の値を自分で持った。
  * {@code RequestOrigin} は 2巡目 段2 で {@code common.request.domain}（businessdata が依存してよい先）へ移したが、要求の道

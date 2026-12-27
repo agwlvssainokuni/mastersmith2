@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// テーブルの定義の状態のテスト（Intent 261016-business-data-views の U3 の L7、D4・F1・F6・F8、計画 Step 10、
+// テーブルの定義の状態のテスト（2026-10-16 の U3 の L7、D4・F1・F6・F8、計画 Step 10、
 // U3-NFR1.9・8.7、R-04・P-9）。作業ロールと業務のメニューは偽の API で包む。
 import { act, waitFor } from '@testing-library/react'
 import { useEffect } from 'react'
@@ -139,7 +139,7 @@ describe('useTableDefinition', () => {
     )
   })
 
-  // Intent 261029-reference-lookup-cleanup の U3（D1・D2・X-2）
+  // 2026-10-29 の U3（D1・D2・X-2）
   it('loads with the purpose every time and neither reads nor writes the stored definition', async () => {
     const viewLoad = vi.fn(() => Promise.resolve(sampleDefinition()))
     const view = render(SAMPLE_REF, viewLoad)

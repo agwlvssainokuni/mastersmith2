@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 読み取りの失敗の文と、定義の読み直しの判定のテスト（Intent 261016-business-data-views の U3 の L5、D4・D6・R-05、
+// 読み取りの失敗の文と、定義の読み直しの判定のテスト（2026-10-16 の U3 の L5、D4・D6・R-05、
 // 計画 Step 7・4.6）。
 import { describe, expect, it } from 'vitest'
 import type { BusinessProblem } from './businessDataTypes'
@@ -161,7 +161,7 @@ describe('problemMessage writes (B6)', () => {
   })
 })
 
-// Intent 261029-reference-lookup-cleanup の U3（D31・D32、R-05）
+// 2026-10-29 の U3（D31・D32、R-05）
 describe('referenceErrorKey', () => {
   const base: ColumnDefinition = {
     column: 'customer',

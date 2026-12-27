@@ -46,7 +46,7 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 保存前の参照の確かめの監査（Intent 261029-reference-lookup-cleanup の U2、計画の Step 10、BR5.1〜BR5.3、AC3.3.1〜AC3.3.3）。
+ * 保存前の参照の確かめの監査（2026-10-29 の U2、計画の Step 10、BR5.1〜BR5.3、AC3.3.1〜AC3.3.3）。
  * PostgreSQL のコンテナ。拒否は既存の出来事に結果 {@code FAILURE}・理由 {@code BUSINESS_REFERENCE_NOT_FOUND} で1行（作成は空の
  * detail、更新は主キーだけ）、確かめの読み取りそのものと 400 は残らず、MISMATCH は既存の写しで残ることを確かめる。
  *

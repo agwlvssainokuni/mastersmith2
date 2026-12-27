@@ -15,9 +15,9 @@
  */
 //
 // ビルドした WAR で、利用者の管理の画面（S1〜S5）を表示の設定の組ごとに実際のブラウザで確かめ、画面の時間を測って記録する
-// （Intent 260930-user-admin の U5。NFR7.3・NFR3.5・NFR5.1・NFR5.2、security-design.md 4節・5節、performance-design.md 5節、
+// （2026-09-30 の U5。NFR7.3・NFR3.5・NFR5.1・NFR5.2、security-design.md 4節・5節、performance-design.md 5節、
 // 計画の Step 17 の表）。
-// - 流れの E2E ではないため、team.md の「機能の Intent ごとに代表の流れを1本まで」に数えない（流れに数えるのは 110 だけ）。
+// - 流れの E2E ではない（流れに数えるのは 110 だけ）。
 // - 組ごとに1つのテスト（support/displayCombos.ts の 18 組）で、11 の状態を順に作る（押せない項目はホバーとキーボードの
 //   フォーカスに分けるため、検査は 12 回）。検査ごとに axe-core の違反 0 件・REQUIRED_RULES が流れた・横のはみ出しが無い
 //   ことを確かめる。誤りの状態と、2語の氏名・長いメールアドレスの見本を含める。
@@ -33,7 +33,7 @@
 // - test.step の題・注記・添付に、氏名・メールアドレス・パスワード・トークンを入れない（組と状態の名前と件数だけ）。
 //   trace は e2eTraceMode()（既定 off）。失敗のときだけ、値を伏せた手がかりを添付 user-admin-diagnostics に残す。
 // - 既存の 010〜100・130 と support/ の既存のファイルは変えない。
-// - Intent 261003-user-admin-followup: 表示を閉じた後に行の「操作」へフォーカスが戻ること（FR1.3）と、開いたメニューの矩形が
+// - 2026-10-03: 表示を閉じた後に行の「操作」へフォーカスが戻ること（FR1.3）と、開いたメニューの矩形が
 //   表示の中に収まること（FR2.2。support/overflow.ts に測る関数を足した）を確かめる。G2 の観察として、言語の選択肢で Enter を
 //   押して送信したときのフォーカスの行き先を注記 edit-enter-focus に記録する（送信の後に行の「操作」へ戻ることだけを確かめる）。
 //   表示を Escape と閉じるボタンで閉じ直して戻りを確かめるのは、既定の組と 360px の組だけ（2巡目 段4）。取り消しと送信で
@@ -140,8 +140,8 @@ function isExcludedPath(pathname: string): boolean {
 
 /**
  * 1つの状態を検査し、注記 axe に件数と規則の名前だけを残す（support/axe.ts の inspectState。注記は件数の形）。
- * labelCategories を渡した状態では、規則 label-content-name-mismatch の区分ごとの passes を確かめる（Intent
- * 261016-business-data-views の B7、U4-NFR5.3）。
+ * labelCategories を渡した状態では、規則 label-content-name-mismatch の区分ごとの passes を確かめる（
+ * 2026-10-16 の B7、U4-NFR5.3）。
  */
 function inspect(
   page: Page,
@@ -222,8 +222,8 @@ test.describe('120 user admin accessibility and screen time on the built WAR', (
     await diagnostics.attachOnFailure(testInfo)
   })
 
-  // 18 組に、360px の悪い側の組を足す（画面全体の横のはみ出しと、表の右端の行の操作のメニューの収まり。Intent
-  // 261015-deps-ui-carryover の FR12.1 の K2・dsl-v2 R-04、make-you-chic-ui a9309c4 の Dropdown の既定の max-width）。
+  // 18 組に、360px の悪い側の組を足す（画面全体の横のはみ出しと、表の右端の行の操作のメニューの収まり。
+  // 2026-10-15 の FR12.1 の K2・dsl-v2 R-04、make-you-chic-ui a9309c4 の Dropdown の既定の max-width）。
   for (const combo of [...DISPLAY_COMBOS, WORST_360_COMBO]) {
     test(`user admin ${combo.name}`, async ({ page }) => {
       // 11 の状態ごとに axe を流すため、既定の 30 秒を超える。
@@ -246,8 +246,8 @@ test.describe('120 user admin accessibility and screen time on the built WAR', (
           ? { status: 200, json: emptyListPage() }
           : { status: 200, json: inspectionListPage() }
       })
-      // 表示のタイムゾーンの読み取りを、読み込み中（応答を保留）にできる口。ふだんは本物の応答に通す（Intent
-      // 261102-timezone-ui-polish の U2、計画 Step 16・コードのレビューの R-01）。
+      // 表示のタイムゾーンの読み取りを、読み込み中（応答を保留）にできる口。ふだんは本物の応答に通す（
+      // 2026-11-02 の U2、計画 Step 16・コードのレビューの R-01）。
       const zone = { hold: false, held: [] as Route[], aborted: 0 }
       await page.route(
         (url) => url.pathname === ME_PREFERENCES_PATH,
@@ -479,7 +479,7 @@ test.describe('120 user admin accessibility and screen time on the built WAR', (
   test('edit dialog submitted with Enter on the language radio (G2 observation)', async ({
     page,
   }) => {
-    // Intent 261003-user-admin-followup の G2: 言語の選択肢で Enter を押して送信したとき、送信中と送信の後にフォーカスが
+    // 2026-10-03 の G2: 言語の選択肢で Enter を押して送信したとき、送信中と送信の後にフォーカスが
     // どこにあるかを本物のブラウザで見て、注記 edit-enter-focus に記録する（コードは変えない）。
     const combo = DISPLAY_COMBOS.find(isDefaultCombo)
     expect(combo, '既定の組（light・md・blue・既定の幅）').toBeDefined()

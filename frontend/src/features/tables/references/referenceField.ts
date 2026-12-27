@@ -14,13 +14,13 @@
  * limitations under the License.
  */
 //
-// 作成・更新の画面の参照の項目の部品の選び方と、選択肢の文（Intent 261029-reference-lookup-cleanup の U3、D5・D6・D12・D13、
+// 作成・更新の画面の参照の項目の部品の選び方と、選択肢の文（2026-10-29 の U3、D5・D6・D12・D13、
 // frontend-components.md の 4節）。純粋な関数で、画面で権限を判定せず定義の応答だけで決める。
 // - 用途で入力できないカラム（editableOnCreate・editableOnUpdate が偽、更新で省略した値）を reference.status より先に見る
 //   （U1 の R-05 の引き継ぎ。U1 はそのカラムに参照先の権限によらず NO_PERMISSION を返す）。
 // - ラベル・値は文字のまま返す（HTML にしない。D34）。
 // - 選択肢の文・欄の文・ピッカーの行のラベルと結果の列の日時は、ラベルを labelValueType、値を参照元のカラムの型、結果の列を
-//   列の valueType で、表示のタイムゾーンの書式（formatCell の日時の書式。D1〜D5）にする（Intent 261102-timezone-ui-polish の
+//   列の valueType で、表示のタイムゾーンの書式（formatCell の日時の書式。D1〜D5）にする（2026-11-02 の
 //   U4、計画 Step 11、D32）。日時でない型・型が分からない（null）ときは文字のまま。送る値は書式にした文字ではなく、
 //   サーバーが返した値の文字のまま（D33。この関数は表示の文字だけを作る）。
 import type {

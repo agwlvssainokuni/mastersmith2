@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// メンバーの候補の Modal のテスト（Intent 261004-role-menu の U6 の D17、AC2.1.8、計画 13節 Q3: A）。部品は roleadmin と
+// メンバーの候補の Modal のテスト（2026-10-04 の U6 の D17、AC2.1.8、計画 13節 Q3: A）。部品は roleadmin と
 // 共通の src/shared/named-admin の NamedAdminCandidateDialog で、詳細の画面（GroupDetailPage）と同じく接頭辞 groupadmin・
 // 外枠の data-testid・補足の文字の class・題の文言の鍵を渡して描く（2巡目 段2 で、groupadmin の CandidateDialog を共通の
 // 部品にまとめた）。検索は Enter でも行い打つたびには読まない、上限の 254 コードポイントを超えると送らない、件数を

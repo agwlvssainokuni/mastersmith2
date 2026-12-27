@@ -33,7 +33,7 @@ import java.util.Optional;
  * 部品の例外の文言は U2 が渡さないため、文言にも入らない。知らない鍵は、場所だけを示す汎用の文言にする（鍵の抜けは単体テストで
  * 止める）。
  *
- * <p>1行の長さの上限の誤り（{@link DslMessageKeys#LINE_LIMIT}、Intent 261015-deps-ui-carryover の FR9.2）は、埋める値が上限の値だけ
+ * <p>1行の長さの上限の誤り（{@link DslMessageKeys#LINE_LIMIT}、2026-10-15 の FR9.2）は、埋める値が上限の値だけ
  * のため、{@code {0}} に誤りの位置の行を、{@code {1}} に上限の値を埋める。
  *
  * <p>書式の版 2（U2 dsl-v2 の BR7.1）では、版の誤りの文言で、版 2（スキーマの階層あり）で書く必要と、既定の DSL を生成し直すと版 2

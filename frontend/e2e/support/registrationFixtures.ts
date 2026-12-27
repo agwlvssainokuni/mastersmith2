@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 登録の完了の画面のリンクの確かめの応答の見本（契約 C6 の InvitationViewResponse。Intent 260925-user-management の B5 の
+// 登録の完了の画面のリンクの確かめの応答の見本（契約 C6 の InvitationViewResponse。2026-09-25 の B5 の
 // 共用の手伝い、U6 の NFR 設計 security-design.md 5節）。E2E で確かめの API の答えを差し替えるときは、この見本だけを使い、
 // 画面の側の型（src/features/registration/registrationApi.ts の VerifiedInvitation）を付ける。
 // 本物の応答と項目の名前・型が一致することを、E2E-1（090）で毎回確かめる（shapeOf。値は比べない）。

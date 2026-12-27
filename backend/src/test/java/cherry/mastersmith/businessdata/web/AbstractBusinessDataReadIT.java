@@ -326,7 +326,7 @@ abstract class AbstractBusinessDataReadIT {
                 "choices",
                 "hasPattern");
 
-        // Intent 261016-business-data-views の U2 の BR14.1・BR14.2: 検証の材料はすべてのカラムで省かずに出す（型に当たらない項目は
+        // 2026-10-16 の U2 の BR14.1・BR14.2: 検証の材料はすべてのカラムで省かずに出す（型に当たらない項目は
         // null、required・nullable は必ず真偽値）。
         for (String field : List.of("listColumns", "detailColumns")) {
             assertThat((List<Map<String, Object>>) definition.get(field)).allSatisfy(column -> {

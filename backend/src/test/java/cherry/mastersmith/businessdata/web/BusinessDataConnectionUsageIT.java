@@ -93,10 +93,10 @@ import org.junit.jupiter.params.provider.MethodSource;
  *       始めの {@code SET time_zone} の文が増えても接続が増えないことを確かめる行）。書き込みは、書き込みの接続を1回だけ借り、借りている
  *       間に内部DB を借りず、読み取りの接続を借りない
  *   <li>{@link References}（もとの {@code ReferenceConnectionUsageIT}）: 定義の取得・参照先の検索・ラベルの1件読み・保存前の確かめの口で
- *       参照先を読むとき（Intent 261029-reference-lookup-cleanup の U1、B1 の Step 12 と B2 の Step 21、BR8.2・BR8.3・BR4.7・BR9.1・
+ *       参照先を読むとき（2026-10-29 の U1、B1 の Step 12 と B2 の Step 21、BR8.2・BR8.3・BR4.7・BR9.1・
  *       BR9.7、T-C2、(j)）。PostgreSQL と MySQL。文の数は MySQL の一般ログ（{@link StatementLog}）で数える
- *   <li>{@link ReferenceWrites}（もとの {@code ReferenceWriteConnectionUsageIT}）: 保存前の参照の確かめ（Intent
- *       261029-reference-lookup-cleanup の U2、計画の Step 10、(j)、NFR1.21・NFR1.25・NFR3.21、AC3.2.7・AC3.5.1・AC3.5.2）。
+ *   <li>{@link ReferenceWrites}（もとの {@code ReferenceWriteConnectionUsageIT}）: 保存前の参照の確かめ（
+ *       2026-10-29 の U2、計画の Step 10、(j)、NFR1.21・NFR1.25・NFR3.21、AC3.2.7・AC3.5.1・AC3.5.2）。
  *       PostgreSQL・MySQL・MariaDB
  * </ul>
  */
@@ -495,8 +495,8 @@ class BusinessDataConnectionUsageIT {
         }
 
         /**
-         * 定義の応答の参照の項目に {@code labelValueType} が付いても、接続と文の数が今と同じであることを確かめる（Intent
-         * 261102-timezone-ui-polish の U4、D30・NFR2.1.1、NFR 設計のレビューの R-04 を計画で1件足す形に決めたもの）。
+         * 定義の応答の参照の項目に {@code labelValueType} が付いても、接続と文の数が今と同じであることを確かめる（
+         * 2026-11-02 の U4、D30・NFR2.1.1、NFR 設計のレビューの R-04 を計画で1件足す形に決めたもの）。
          */
         @ParameterizedTest(name = "{0} on {3}: borrows {1}, statements {2}")
         @MethodSource("labelTypedOnBoth")

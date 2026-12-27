@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 //
-// グループ・ロールの一覧の行の操作（Intent 261004-role-menu の U6 の D6、functional-spec.md の W3.4〜W3.6・W6.1、
+// グループ・ロールの一覧の行の操作（2026-10-04 の U6 の D6、functional-spec.md の W3.4〜W3.6・W6.1、
 // frontend-components.md の 4節・8節）。groupadmin と roleadmin が同じ形を持っていたため、ここに1つにまとめた。文言の鍵・
 // data-testid・class の名前は機能の接頭辞（prefix）から組み、詳細の画面への道は呼ぶ側から受け取る。
 // 「開く」（詳細の画面へのリンク、読み上げの名前に対象の名前）と、Dropdown（placement="bottom-end"）の「名前を変える」
 // 「削除」。削除は割り当ての数によらず押せ、判定はサーバー（D6）。trigger の名前は見える文字で始める「操作: 〔名前〕」
-// （Intent 261016-business-data-views の U4 の D1〜D4、src/shared/row-actions の rowActionsName。WCAG 2.5.3）、busy なら
+// （2026-10-16 の U4 の D1〜D4、src/shared/row-actions の rowActionsName。WCAG 2.5.3）、busy なら
 // 「（処理中）」を添え、Button の loading でメニューを開かない（既存の UserRowActions と同じ形）。
 // Dropdown は trigger の ref を置き換えるため、フォーカスを戻す先は包む要素の中のボタンから探す。
 import { Button, Dropdown, type MenuItem } from 'make-you-chic-ui'

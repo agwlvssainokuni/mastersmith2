@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// グループ・ロールの一覧の状態と操作（Intent 261004-role-menu の U6、functional-spec.md の 3.1・3.4・4.1・4.2・5節、
+// グループ・ロールの一覧の状態と操作（2026-10-04 の U6、functional-spec.md の 3.1・3.4・4.1・4.2・5節、
 // D3〜D9・D29・D30、frontend-components.md の 2.2、L4・L5、NFR2.10・NFR2.11）。groupadmin の useGroupList と roleadmin の
 // useRoleList が同じ形を持っていたため、ここに1つにまとめた。機能ごとの違い（文言の鍵の接頭辞・API の関数と道・失敗の code・
 // 使用中の数・使用中の知らせのリンク）は NamedAdminListConfig で受け取る（src/shared/ は機能を読まない）。

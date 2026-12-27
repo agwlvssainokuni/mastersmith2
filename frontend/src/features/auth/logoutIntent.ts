@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ログアウトの印（Intent 261004-role-menu の U7 の L11、security-design.md 5.1、NFR1.8）。
+// ログアウトの印（2026-10-04 の U7 の L11、security-design.md 5.1、NFR1.8）。
 // - メモリ上の真偽1つ。履歴の state・ブラウザの保存・URL には置かない。
 // - ユーザーメニューの「ログアウト」が移る直前に立て（beforeNavigate）、ログアウトの画面が使って消す。`/logout` 以外の
 //   道が描かれたときは骨組みが clearLogoutIntent（= consumeLogoutIntent）で消す。S4 の未保存の確かめで［留まる］を

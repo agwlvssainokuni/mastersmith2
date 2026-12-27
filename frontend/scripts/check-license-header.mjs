@@ -19,7 +19,7 @@
 // - frontend/ の TS・TSX・JS・MJS・CJS・CSS: `/* ... */` の形（`/** ... */` は認めない）
 // - frontend/ の HTML・SVG: `<!-- ... -->` の形（SVG は XML 宣言を先頭に置かない）
 // - perf/ の MJS・JS: `/* ... */` の形（.sh・.md・.env などは対象にしない）
-// - ルートの scripts/ の MJS・JS: perf/ と同じ `/* ... */` の形（.txt などは対象にしない。Intent 261108-ci-checks-release の FR1.1）
+// - ルートの scripts/ の MJS・JS: perf/ と同じ `/* ... */` の形（.txt などは対象にしない。2026-11-08 の FR1.1）
 // ヘッダーが無い・形が違うファイルを、リポジトリのルートからの相対のパスで示して、終了コード 1 で失敗させる。
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'

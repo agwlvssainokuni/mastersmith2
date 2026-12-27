@@ -26,7 +26,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * 参照元のカラムの DSL の options（REFERENCE・LOOKUP）から引いた参照先（Intent 261029-reference-lookup-cleanup の U1、契約 C1、
+ * 参照元のカラムの DSL の options（REFERENCE・LOOKUP）から引いた参照先（2026-10-29 の U1、契約 C1、
  * entities.md の ReferenceTarget）。利用者の入力からは作らず、要求1件の権限の写しの DSL から読み出しのたびに作る（BR2.1〜BR2.3）。
  * 参照先の形（複合の主キー・主キーの無いテーブル・ビュー・自己参照）では作ることを拒まない。
  */

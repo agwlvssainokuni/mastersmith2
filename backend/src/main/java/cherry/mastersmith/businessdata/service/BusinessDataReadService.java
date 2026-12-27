@@ -80,7 +80,7 @@ public class BusinessDataReadService {
 
     /**
      * テーブルの定義を返す。用途が VIEW なら対象DB に接続しない。作成・更新の用途では、参照の項目のために参照先を読む
-     * （Intent 261029-reference-lookup-cleanup の U1、BR4.1。読む REFERENCE があるときだけ接続を1本借りる）。対象DB の失敗は既存の
+     * （2026-10-29 の U1、BR4.1。読む REFERENCE があるときだけ接続を1本借りる）。対象DB の失敗は既存の
      * code に写し、定義の取得ごと失敗にする。
      */
     public DefinitionResult definition(long userId, TableQuery query, DefinitionPurpose purpose) {

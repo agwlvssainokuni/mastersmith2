@@ -31,7 +31,7 @@ import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
 
 /**
- * 保存前の参照の段の判定の性質ベースのテスト（jqwik。Intent 261029-reference-lookup-cleanup の U2、NFR1.31、security-design.md
+ * 保存前の参照の段の判定の性質ベースのテスト（jqwik。2026-10-29 の U2、NFR1.31、security-design.md
  * 6節）。失敗したときは jqwik が乱数の種を報告に出すので、{@code @Property(seed = …)} で再現する。
  */
 class ReferenceWritePolicyPropertyTest {

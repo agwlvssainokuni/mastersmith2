@@ -16,7 +16,7 @@
 // ログイン状態を得て、画面の部品へ渡す（ST2、BR7.3）。骨組みはログイン状態を自分で持たず、提供元の値に従う。
 // あわせて、提供元のログアウトの手続きを別の文脈で渡し、機能が useLogout からだけログアウトできるようにする（BR3.1・BR3.2。
 // 機能どうしの直接の import をしないため）。
-// ログイン⇄未ログインの切り替わりのたびに、ログインの範囲の知らせ（loginScope）を鳴らす（Intent 261016-business-data-views の
+// ログイン⇄未ログインの切り替わりのたびに、ログインの範囲の知らせ（loginScope）を鳴らす（2026-10-16 の
 // U3 の L4。業務データの記憶はこの知らせで全部消す）。
 import {
   createContext,
@@ -43,7 +43,7 @@ const LogoutContext = createContext<(() => Promise<void>) | undefined>(undefined
 function doNothing(): void {}
 
 /**
- * 提供元のログアウトの印を消す口（Intent 261004-role-menu の U7 の L15）。無ければ何もしない関数。ログイン状態とは別の
+ * 提供元のログアウトの印を消す口（2026-10-04 の U7 の L15）。無ければ何もしない関数。ログイン状態とは別の
  * 文脈で渡す（useLogout と同じ形）。
  */
 const ClearLogoutIntentContext = createContext<() => void>(doNothing)
@@ -177,7 +177,7 @@ export function useLogout(): () => Promise<boolean> {
 }
 
 /**
- * ログアウトの印を消す関数を返す（Intent 261004-role-menu の U7 の L15、security-design.md 5.1）。提供元またはその
+ * ログアウトの印を消す関数を返す（2026-10-04 の U7 の L15、security-design.md 5.1）。提供元またはその
  * clearLogoutIntent が無ければ何もしない関数を返す。返す関数は提供元が変わらない限り同じ。
  */
 export function useClearLogoutIntent(): () => void {

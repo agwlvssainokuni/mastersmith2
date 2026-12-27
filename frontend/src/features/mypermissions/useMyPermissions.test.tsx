@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S8 の状態と操作のテスト（Intent 261004-role-menu の Deployment Execution で見つかった不具合の再現）。
+// S8 の状態と操作のテスト（2026-10-04 の Deployment Execution で見つかった不具合の再現）。
 // テーブルの節に開閉のボタンを出さないこと（hasChildren を偽にする）と、テーブルの id で子の読み込みを呼ばれても
 // 要求を出さないことを確かめる。木はスキーマとテーブルの2段で、カラムは右の表に出す。
 import { renderHook, waitFor } from '@testing-library/react'

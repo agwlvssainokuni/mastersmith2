@@ -316,7 +316,7 @@ class LoginApiIT {
     }
 
     /**
-     * 行の排他の待ちの上限切れ（もとは {@code AuthSecretLeakIT.LockTimeout}。3巡目 伏せ字で移した。Intent 260930-user-admin の U3、
+     * 行の排他の待ちの上限切れ（もとは {@code AuthSecretLeakIT.LockTimeout}。3巡目 伏せ字で移した。2026-09-30 の U3、
      * {@code security-design.md} 7.2 の E1、{@code infrastructure-specification.md} 6.2、NFR3.1・NFR3.4）。
      *
      * <p>別の接続（{@link RowLockHolder}）で行を持ち続けて上限切れを起こし、{@code cherry.mastersmith} のロガーを TRACE（メソッドの

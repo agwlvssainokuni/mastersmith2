@@ -21,8 +21,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * 入力の検証の材料（契約 C2 の {@code ColumnDefinition} の検証の項目、entities.md の ColumnValidation、BR2.8）。持ち主は U2（Intent
- * 261016-business-data-views の B4、BR14.1・BR14.2）で、すべてのカラムで {@link ColumnWriteRules} から写して入れる
+ * 入力の検証の材料（契約 C2 の {@code ColumnDefinition} の検証の項目、entities.md の ColumnValidation、BR2.8）。持ち主は U2（
+ * 2026-10-16 の B4、BR14.1・BR14.2）で、すべてのカラムで {@link ColumnWriteRules} から写して入れる
  * （{@link #from}）。{@code nullable} の持ち主も U2 で、DB の値を入れる。
  */
 public record ColumnValidation(

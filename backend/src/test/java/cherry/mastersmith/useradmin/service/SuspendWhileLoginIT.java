@@ -41,7 +41,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * 止める操作と、同じ利用者のログインの重なりの結合テスト（Intent 260930-user-admin の U3、{@code reliability-design.md} 確かめ 3 の本番版、
+ * 止める操作と、同じ利用者のログインの重なりの結合テスト（2026-09-30 の U3、{@code reliability-design.md} 確かめ 3 の本番版、
  * BR3.4・BR4.3、NFR4.3）。
  *
  * <p>止める操作を、管理者の行と対象の行を排他した後の待ち合わせの口で止めている間に、同じ利用者のログイン（照合・ロックの状態の行の

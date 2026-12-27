@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務のメニューの状態のテスト（Intent 261004-role-menu の U7 の L4、D4・D16・D18・4.2、NFR2.2・NFR2.9、
+// 業務のメニューの状態のテスト（2026-10-04 の U7 の L4、D4・D16・D18・4.2、NFR2.2・NFR2.9、
 // security-design.md 3節、計画 12節 D-7・D-8）。
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

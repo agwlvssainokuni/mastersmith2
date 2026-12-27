@@ -26,7 +26,7 @@ public sealed interface TableAccessResolution {
     /**
      * 判定の材料を作れた（テーブルの主権限が READ 以上）。
      *
-     * <p>取った権限の写しも一緒に返し、参照先の判定の材料を同じ写しで作る（取り直さない。Intent 261029-reference-lookup-cleanup の
+     * <p>取った権限の写しも一緒に返し、参照先の判定の材料を同じ写しで作る（取り直さない。2026-10-29 の
      * U1、BR2.2）。写しは DSL と権限の設定だけを持ち、行の値を持たない。
      */
     record Resolved(TableAccessView view, PermissionSnapshot snapshot) implements TableAccessResolution {

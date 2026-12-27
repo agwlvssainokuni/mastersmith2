@@ -17,7 +17,7 @@ package cherry.mastersmith.useradmin.service;
 
 import java.util.List;
 
-/** 利用者の一覧の1ページ（Intent 260930-user-admin の U3、契約 C3 の AdminUserPage、BR1.1・BR1.8）。 */
+/** 利用者の一覧の1ページ（2026-09-30 の U3、契約 C3 の AdminUserPage、BR1.1・BR1.8）。 */
 public record UserAdminPage(List<UserAdminEntry> items, int page, int size, long total) {
 
     /** 一覧を変えられない写しにする。 */

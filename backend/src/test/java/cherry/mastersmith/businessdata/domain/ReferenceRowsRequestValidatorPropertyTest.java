@@ -27,7 +27,7 @@ import net.jqwik.api.constraints.IntRange;
 import net.jqwik.api.constraints.StringLength;
 
 /**
- * 参照先の検索 API の本文の形の確かめの性質ベースのテスト（jqwik。Intent 261029-reference-lookup-cleanup の U1、BR1.4、NFR1.14）。
+ * 参照先の検索 API の本文の形の確かめの性質ベースのテスト（jqwik。2026-10-29 の U1、BR1.4、NFR1.14）。
  * 失敗のときの乱数の種は失敗の報告に残り、{@code @Property(seed = "...")} に与えて再現する（既存の性質ベースのテストと同じ扱い）。
  *
  * <p>「知らない項目で結果が変わらない」は、確かめの関数が名前の中身（DSL にあるか・どんな文字か）を見ないことで確かめる。本文の JSON

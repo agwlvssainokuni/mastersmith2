@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// グループの作成・名前の変更の Modal のテスト（Intent 261004-role-menu の U6 の D7・D4、functional-spec.md の 4.2・8.1、
+// グループの作成・名前の変更の Modal のテスト（2026-10-04 の U6 の D7・D4、functional-spec.md の 4.2・8.1、
 // NFR1.4）。roleadmin の Modal と同じ形のため、共通のテスト（describeNamedAdminNameDialog）にグループの違いを渡して流す。
 import { describeNamedAdminNameDialog } from '../../shared/named-admin/testing/namedAdminDialogTests'
 import { GROUP_ADMIN_PROFILE } from './testing/groupAdminProfile'

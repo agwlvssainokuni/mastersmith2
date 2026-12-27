@@ -32,7 +32,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** プレビューを置く文の数の確かめ（Intent 261114-internal-db-postgresql の U2、NFR1.2・NFR7。計画の Step 7）。 */
+/** プレビューを置く文の数の確かめ（2026-11-14 の U2、NFR1.2・NFR7。計画の Step 7）。 */
 @InternalDbSpringBootTest
 @Import(StatementCounter.Config.class)
 class DslPreviewStatementCountIT {

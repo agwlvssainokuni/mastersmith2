@@ -15,8 +15,7 @@
  */
 //
 // ビルドした WAR で、アプリ独自の CSS の文字（make-you-chic-ui の部品の外）のコントラストを、表示の設定の 18 組ごとに実際の
-// ブラウザ（axe）で確かめる（Intent 260928-quality-followup の FR2・NFR1。計画の Step 12、Q3: A・Q4: A）。
-// - 流れの E2E ではないため、team.md の「機能の Intent ごとに代表の流れを1本まで」に数えない。
+// ブラウザ（axe）で確かめる（2026-09-28 の FR2・NFR1。計画の Step 12、Q3: A・Q4: A）。
 // - 対象は3つの状態: 見つからない画面の「ホームへ」のリンク（.page-link）、DSL の管理の画面の投入の欄の JSON Schema の
 //   リンク（.dsl-link）、プリファレンスの画面の選択のまとまりの誤り（.preferences-choice-error）。対象の要素が出ていることを
 //   確かめてから検査する。どの状態も、axe の違反（color-contrast を含む WCAG 2.0・2.1 の A・AA）が1件でもあれば失敗にする。
@@ -27,9 +26,9 @@
 // - make-you-chic-ui の部品の既知の違反（このリポジトリから直せないもの）は、その組・その状態・その要素だけを既知の違反として
 //   扱う仕組み（STATE_KNOWN_VIOLATIONS）を持つ。一覧と違う違反が出たとき（一覧に無い違反が出た、または一覧の違反が当たらなく
 //   なった）は失敗にして気づけるようにする。
-//   - 一覧は空。Intent 260928-quality-followup で受け入れた2件（DSL の管理の画面の Tabs の選ばれたタブの文字、primary の Button
-//     にマウスを重ねた状態の文字）は、make-you-chic-ui の 077f5b4（a34d611 と 077f5b4 の直し）で2件とも解消した（Intent
-//     260929-log-deps-cleanup の FR3。固定先を上げた後に 100 で実測し、2件とも当たらなくなったことを確かめた）。
+//   - 一覧は空。2026-09-28 で受け入れた2件（DSL の管理の画面の Tabs の選ばれたタブの文字、primary の Button
+//     にマウスを重ねた状態の文字）は、make-you-chic-ui の 077f5b4（a34d611 と 077f5b4 の直し）で2件とも解消した（
+//     2026-09-29 の FR3。固定先を上げた後に 100 で実測し、2件とも当たらなくなったことを確かめた）。
 //   - 状態 primary-button-hover は、既知の違反が無くなった後も、プリファレンスの画面の「保存する」で hover の文字を確かめ続ける。
 // - 選択のまとまりの誤りは、PUT /api/me/preferences だけを 400 VALIDATION_FAILED の見本（support/preferencesFixtures.ts）に
 //   差し替えて出す。サーバーの状態を変える要求（保存・投入）は送らない（ログインの要求だけは送る）。

@@ -29,7 +29,7 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 
 /**
  * 対象DB の書き込みの接続（{@code targetWriteDataSource}）と、その接続だけを扱うトランザクションの管理者
- * （{@code targetWriteTransactionManager}）の作成（Intent 261016-business-data-views の U2、BR9.1・BR9.2、NFR4.3、
+ * （{@code targetWriteTransactionManager}）の作成（2026-10-16 の U2、BR9.1・BR9.2、NFR4.3、
  * infrastructure-specification.md の 2.1）。
  *
  * <p>どちらも既定の候補にしない（{@code defaultCandidate = false}）。型で注入される {@code DataSource}・

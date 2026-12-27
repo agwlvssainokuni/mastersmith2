@@ -38,7 +38,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * UserAccount の排他の口が Busy を返したとき、呼び出し元が巻き戻しの印を付ければ、上限切れの前に同じトランザクションで書いたものが残らず、
- * 例外も出ないことの結合テスト（Intent 260930-user-admin の U3、{@code reliability-design.md} 5.3 の3行目、確かめ 4 の 4-1・4-3 の形）。
+ * 例外も出ないことの結合テスト（2026-09-30 の U3、{@code reliability-design.md} 5.3 の3行目、確かめ 4 の 4-1・4-3 の形）。
  */
 @InternalDbSpringBootTest
 class UserAdminLockPortsIT {

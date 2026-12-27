@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S3 ロールの一覧（Intent 261004-role-menu の U6、functional-spec.md の 3.1・4.1、D5〜D9・D28〜D31、frontend-components.md
+// S3 ロールの一覧（2026-10-04 の U6、functional-spec.md の 3.1・4.1、D5〜D9・D28〜D31、frontend-components.md
 // の 2.2・8節）。画面の本体は groupadmin と共通の src/shared/named-admin の NamedAdminListPage が持ち、このファイルは
 // ロールの違い（接頭辞 roleadmin・詳細の道・数の列「利用者」「グループ」）と、useRoleList の状態を渡すだけ。使用中で
 // 削除を断られた知らせには、割り当てのタブへのリンクが付く（useRoleList が知らせにリンクの先を添える。D9）。

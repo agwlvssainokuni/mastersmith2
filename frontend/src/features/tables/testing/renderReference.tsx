@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 参照の部品のテストの描き方（Intent 261029-reference-lookup-cleanup の U3。テストからだけ使う）。業務データの文言と
+// 参照の部品のテストの描き方（2026-10-29 の U3。テストからだけ使う）。業務データの文言と
 // Modal の重なりの Provider で包み、部品を main の中に描く。make-you-chic-ui の部品は差し替えない（本物を描く）。
 import { ModalStackProvider } from 'make-you-chic-ui'
 import type { ReactElement } from 'react'

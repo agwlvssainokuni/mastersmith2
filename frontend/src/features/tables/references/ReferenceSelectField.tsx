@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// REFERENCE の選択（M1。Intent 261029-reference-lookup-cleanup の U3、D6〜D10、frontend-components.md の 4.1）。
+// REFERENCE の選択（M1。2026-10-29 の U3、D6〜D10、frontend-components.md の 4.1）。
 // - 選択肢は reference.options から作り、文は「ラベル (値)」（ラベルが null なら値だけ）。並べ直さない。文字として描く。
 // - select の「（選ばない）」の扱いは既存の select と同じ（必須で値が入っていれば置かない）。radio は置かない。
 // - 必須は isRequiredColumn（NULL を許さないか required が真）で決め、印・aria-required・「（選ばない）」の出し分けをそろえる
@@ -46,7 +46,7 @@ export interface ReferenceSelectFieldProps {
   onChange: (value: string) => void
   onBlur: () => void
   /**
-   * 表示のタイムゾーンの状態（選択肢の文の日時の書式に使う。Intent 261102-timezone-ui-polish の U4、D32。
+   * 表示のタイムゾーンの状態（選択肢の文の日時の書式に使う。2026-11-02 の U4、D32。
    * 作成・更新の画面がフォームを開いたときに固定した値）
    */
   timeZone: CellTimeZone

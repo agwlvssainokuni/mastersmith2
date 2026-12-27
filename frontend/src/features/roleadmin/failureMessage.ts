@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ロールの管理の画面の失敗の文言の鍵を選ぶ純粋な関数（Intent 261004-role-menu の U6 の D3・D4・D7・D9・D14、
+// ロールの管理の画面の失敗の文言の鍵を選ぶ純粋な関数（2026-10-04 の U6 の D3・D4・D7・D9・D14、
 // functional-spec.md 5節、L3、NFR1.8）。応答の code と状態コードだけを見て、サーバーの detail・title は読まない。
 // 知らない code・code の無い応答・通信の失敗は汎用の文言にする。403 ACCESS_DENIED は画面の側（useAdminForbidden）が先に
 // 扱う。ROLE_IN_USE の数は Problem Details の追加の項目 assignedUsers・assignedGroups を整数のときだけ読む（D9）。

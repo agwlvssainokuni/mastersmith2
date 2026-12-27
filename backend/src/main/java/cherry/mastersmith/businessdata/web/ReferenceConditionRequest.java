@@ -17,7 +17,7 @@ package cherry.mastersmith.businessdata.web;
 
 import cherry.mastersmith.businessdata.domain.RawCondition;
 
-/** 参照先の検索 API の本文の条件1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C2 の {@code conditions[]}）。 */
+/** 参照先の検索 API の本文の条件1つ（2026-10-29 の U1、契約 C2 の {@code conditions[]}）。 */
 public record ReferenceConditionRequest(String column, String value) {
 
     /** 確かめる前の条件にする。 */

@@ -70,7 +70,7 @@ describe('referenceFixtures', () => {
     expect(Object.keys(product?.reference ?? {})).not.toContain('options')
   })
 
-  // Intent 261102-timezone-ui-polish の U4: 本物の応答は AVAILABLE のときだけラベルの列の型を持つ（NON_NULL）
+  // 2026-11-02 の U4: 本物の応答は AVAILABLE のときだけラベルの列の型を持つ（NON_NULL）
   it('carries the label value type only for available references, like the real body', () => {
     const typeOf = (variant: CustomerVariant, column: string) => {
       const body = wire(orderDefinition('e2e_biz_x', 3, variant)) as {

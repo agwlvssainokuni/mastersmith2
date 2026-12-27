@@ -24,7 +24,7 @@ import java.util.Objects;
  * 持たない。手がかり（SQLState・業者の番号・例外のクラスの名前）は、投げる前に業務処理の層が WARN で1行出す。
  *
  * <p>保存の前の参照の確かめ（⑩）の中で投げるものは、借りた接続の口の外で WARN を出すために、値を含まない手がかりだけを持つ
- * （{@link #withDiagnosis}。Intent 261029-reference-lookup-cleanup の直しの Bolt B7、U2 の NFR1.32）。手がかりは文字列にしない
+ * （{@link #withDiagnosis}。2026-10-29 の直しの Bolt B7、U2 の NFR1.32）。手がかりは文字列にしない
  * （{@code toString} はクラスの名前だけ）。
  */
 public final class BusinessDataUnexpectedException extends RuntimeException {

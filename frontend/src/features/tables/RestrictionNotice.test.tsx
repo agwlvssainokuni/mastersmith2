@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 行えない操作の理由の表示のテスト（Intent 261016-business-data-views の U3 の L7、D13、AC3.2.1〜AC3.2.5・AC3.3.9）。
+// 行えない操作の理由の表示のテスト（2026-10-16 の U3 の L7、D13、AC3.2.1〜AC3.2.5・AC3.3.9）。
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'

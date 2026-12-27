@@ -17,7 +17,7 @@ package cherry.mastersmith.businessdata.domain;
 
 import java.util.List;
 
-/** 参照先の検索 API の成功の結果（Intent 261029-reference-lookup-cleanup の U1、契約 C2、entities.md の ReferenceRows）。 */
+/** 参照先の検索 API の成功の結果（2026-10-29 の U1、契約 C2、entities.md の ReferenceRows）。 */
 public record ReferenceRows(List<ReferenceRow> rows, Long page, boolean hasNext) {
 
     /** 一覧を変更できないものにし、行の数と組を確かめる。 */

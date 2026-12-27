@@ -38,7 +38,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 
-/** 初期管理者の救済の知らせの受け手（Intent 261004-safety-carryover の FR1.2(c)(e)・FR1.2a）の単体テスト。 */
+/** 初期管理者の救済の知らせの受け手（2026-10-04 の FR1.2(c)(e)・FR1.2a）の単体テスト。 */
 class InitialAdminRescueListenerTest {
 
     private static final Instant NOW = Instant.parse("2026-10-04T00:00:00Z");

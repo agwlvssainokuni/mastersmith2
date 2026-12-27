@@ -40,7 +40,7 @@ import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 /**
- * 要求の文脈の読み取り（security-design 2節、Intent 260930-user-admin の BR2.8）の単体テスト。
+ * 要求の文脈の読み取り（security-design 2節、2026-09-30 の BR2.8）の単体テスト。
  *
  * <p>2巡目 段2 で、本人の設定の {@code MeRequestContextResolverTest} と利用者の管理の {@code UserAdminRequestContextResolverTest}
  * を、1つにまとめた部品のこのテストにまとめた（両方の確かめを全部残した）。

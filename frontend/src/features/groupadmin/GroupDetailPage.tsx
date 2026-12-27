@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S6 グループの詳細（Intent 261004-role-menu の U6、functional-spec.md の 3.4 W6.2〜W6.4、D20・D21・D32、
+// S6 グループの詳細（2026-10-04 の U6、functional-spec.md の 3.4 W6.2〜W6.4、D20・D21・D32、
 // frontend-components.md の 4節・8節）。「← グループの一覧」、見出し「グループ: 営業部」、「名前を変える」、
 // 「メンバーを足す」、メンバーの表、割り当てたロール（各ロールはその割り当てのタブへのリンク、無ければ「ありません」）を
 // 置く。道の ID が正の整数でない・GROUP_NOT_FOUND のときは「このグループはありません。」と一覧へのリンク（D32 と同じ形）。

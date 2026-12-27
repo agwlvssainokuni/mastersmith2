@@ -28,7 +28,7 @@ import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * 監査の {@code detail} の JSON を、決めた型の中身から決めたキーだけで作る（Intent 261004-role-menu の U3、契約 C10、BR8.5・BR8.7、
+ * 監査の {@code detail} の JSON を、決めた型の中身から決めたキーだけで作る（2026-10-04 の U3、契約 C10、BR8.5・BR8.7、
  * {@code observability-design.md} 1節、計画の D-11）。DB にも時計にも触れない純粋な関数である。
  *
  * <p>キーは形ごとに決まっている（{@code Name} は {@code name}、{@code Rename} は {@code before}・{@code after}、{@code Membership} は

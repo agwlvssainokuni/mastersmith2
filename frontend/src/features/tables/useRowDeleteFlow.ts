@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 行の削除の流れ（Intent 261016-business-data-views の U3 の L7、F5・D26・D3・D4）。詳細の画面と一覧の行の操作が使う。
+// 行の削除の流れ（2026-10-16 の U3 の L7、F5・D26・D3・D4）。詳細の画面と一覧の行の操作が使う。
 // - open で確かめを開き、confirm で削除の API を1回送る（送信の最中の2回目は送らない）。
 // - 保存した: 閉じて onDeleted を呼ぶ（呼ぶ側が一覧へ戻る・読み直す、Toast を出す）。
 // - 保存されていない: 403 は閉じて onForbidden（D3。S6 の 403 の表示）、定義が変わった（409 BUSINESS_DEFINITION_CHANGED）は

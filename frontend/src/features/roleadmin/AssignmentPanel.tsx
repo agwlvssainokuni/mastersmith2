@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S5 割り当て（Intent 261004-role-menu の U6、functional-spec.md の 3.3・4.4、D16〜D19・D29〜D31、frontend-components.md
+// S5 割り当て（2026-10-04 の U6、functional-spec.md の 3.3・4.4、D16〜D19・D29〜D31、frontend-components.md
 // の 2.2・8節）。利用者の表（氏名・メールアドレス・出どころ・操作）とグループの表（名前・操作）、「利用者を足す」
 // 「グループを足す」の候補の Modal、外すときの確かめ（D19）を置く。出どころは「直接」「グループ 営業部」を文字で「・」で
 // つなぎ、「外す」は出どころに直接があるときだけ出す。状態と操作は useRoleAssignments が持つ。名前は React の文字として描く。

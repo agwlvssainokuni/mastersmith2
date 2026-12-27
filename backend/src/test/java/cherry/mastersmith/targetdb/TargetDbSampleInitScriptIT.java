@@ -43,7 +43,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.MountableFile;
 
 /**
- * 見本の対象DB の初期化の台本（{@code docker/targetdb/<種類>/}）の結合テスト（Intent 261016-business-data-views の U2、計画の Step 26、
+ * 見本の対象DB の初期化の台本（{@code docker/targetdb/<種類>/}）の結合テスト（2026-10-16 の U2、計画の Step 26、
  * 基盤の設計 Q6: A、BR13.4、NFR4.3・NFR4.16、基盤の設計のレビューの R-02・R-03）。3種類の DB を、compose と同じ版のイメージで起動する。
  *
  * <ul>

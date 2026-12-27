@@ -18,7 +18,7 @@ package cherry.mastersmith.businessdata.repository;
 import cherry.mastersmith.businessdata.domain.RowWriteFailure;
 import java.util.Objects;
 
-/** 更新・削除の文の結果（Intent 261016-business-data-views の U2、BR8.1・BR8.2）。 */
+/** 更新・削除の文の結果（2026-10-16 の U2、BR8.1・BR8.2）。 */
 public sealed interface RowChangeResult {
 
     /** 文を流した。 */

@@ -52,7 +52,7 @@ import org.springframework.transaction.PlatformTransactionManager;
  * <p>主体は未認証・要る権限だけを欠く利用者・管理者・停止中の管理者。403 を確かめる利用者は、テストの DSL のすべてのスキーマに FULL・
  * CREATE と DELETE を可にしたロールを作業ロールに持ち、管理者の印だけを欠く利用者（U4 role の B5 で置き換えた。group の読み直しの R-04、
  * role の計画の 13節 Q3: A。印もロールも無い利用者の行は残さない）。停止中の管理者は、既存のアクセストークンの認証の入口で
- * 拒否されるため 401（{@code AUTHENTICATION_REQUIRED}）になる（Intent 260930-user-admin の決まり。利用者の管理の API と同じ）。拒否の後は
+ * 拒否されるため 401（{@code AUTHENTICATION_REQUIRED}）になる（2026-09-30 の決まり。利用者の管理の API と同じ）。拒否の後は
  * グループとメンバーの行を読み直し、変わっていないことを確かめる。
  */
 @AuthApiSpringBootTest

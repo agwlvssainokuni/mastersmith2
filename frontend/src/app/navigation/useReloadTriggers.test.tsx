@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 読み直しのきっかけのテスト（Intent 261004-role-menu の U7 の D4、L4、security-design.md 5.2）。
+// 読み直しのきっかけのテスト（2026-10-04 の U7 の D4、L4、security-design.md 5.2）。
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'

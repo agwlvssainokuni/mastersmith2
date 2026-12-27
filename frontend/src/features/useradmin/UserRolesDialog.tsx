@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 利用者のロールの読み取りの Modal（Intent 261004-role-menu の U6 の D27、functional-spec.md の W9.1、
+// 利用者のロールの読み取りの Modal（2026-10-04 の U6 の D27、functional-spec.md の W9.1、
 // frontend-components.md の 6節・8節、AC2.2.7）。題は「田中 一郎さんのロール」。開いたときに GET …/users/{userId}/roles を
 // 1回読み、読み込み中・一覧（ul、「営業（直接・グループ 営業部）」）・空・失敗・USER_NOT_FOUND を出す。403 は骨組みに渡し、
 // 独自の文言を出さない（D2）。下にロールの一覧（/admin/roles、道の文字列。roleadmin は import しない）へのリンク。

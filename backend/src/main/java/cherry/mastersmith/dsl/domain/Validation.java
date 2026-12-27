@@ -22,7 +22,7 @@ import java.util.Objects;
  * バリデーション1つ（値）。値は種類によって数（{@code minLength}・{@code maxLength}・{@code min}・{@code max}）か文字
  * （{@code pattern}）のどちらかで持つ。{@code required}・{@code unique} は値を持たない。
  *
- * <p>{@code pattern} は正しい正規表現かを確かめただけで、U2 は値に当てはめない。当てはめる後続の Intent は、重い正規表現で
+ * <p>{@code pattern} は正しい正規表現かを確かめただけで、U2 は値に当てはめない。当てはめる後の作業は、重い正規表現で
  * 止まらないよう時間の上限つきで当てはめる（U2 の NFR 要件の 4節）。
  */
 public record Validation(

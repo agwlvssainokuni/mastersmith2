@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 表示のタイムゾーンの案内の1行（Intent 261102-timezone-ui-polish の U4、計画 Step 12、D9、frontend-components.md の 2節、
+// 表示のタイムゾーンの案内の1行（2026-11-02 の U4、計画 Step 12、D9、frontend-components.md の 2節、
 // mockups.md の S2）。一覧・詳細の見出しの下に置き、呼ぶ側が「時点を表す型のカラムがあり ready」のときだけ描く。
 // - 文は U2 の source で3つに分ける（saved・browser・saved-unresolvable）。「プリファレンスで変更」はプリファレンスの画面への
 //   リンクで、行き先は決まった道の定数だけ（値・名前から道を作らない。security-design.md 2.3）。

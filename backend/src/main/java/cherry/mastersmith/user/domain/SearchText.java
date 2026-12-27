@@ -19,7 +19,7 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * 利用者の一覧の検索の文字（Intent 260930-user-admin の U3、BR1.3〜BR1.5・BR7.4）。
+ * 利用者の一覧の検索の文字（2026-09-30 の U3、BR1.3〜BR1.5・BR7.4）。
  *
  * <p>要求の q の生の値を包む。画面入出力の層の引数の時点からこの型で受け、業務処理と UserAccount へもこの型のまま渡す。
  * 空白の除去・長さの判定・検索のパターンへの変換はこの record の中で行い、変換の途中の値を {@code String} で返す公開の

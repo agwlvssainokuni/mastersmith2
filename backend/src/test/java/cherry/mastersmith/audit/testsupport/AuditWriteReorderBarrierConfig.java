@@ -24,7 +24,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
 /**
- * 2つの要求の監査の書き込みの順を、待ち合わせで決めるテストの補助（Intent 261016-business-data-views の U5、
+ * 2つの要求の監査の書き込みの順を、待ち合わせで決めるテストの補助（2026-10-16 の U5、
  * {@code logical-components.md} 4節）。
  *
  * <p>監査の受け取り（{@code AuditEventListener}）は、確定の後に要求のスレッドで、書き込みの時間を測る呼び出し（{@link LongSupplier}）を

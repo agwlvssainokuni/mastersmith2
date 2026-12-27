@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// E2E の報告に残してはならない値のファイル（値のファイル）と、値の形の表（Intent 260930-user-admin の U5、
+// E2E の報告に残してはならない値のファイル（値のファイル）と、値の形の表（2026-09-30 の U5、
 // security-design.md 3.4・3.5）。110 が利用者 U を作った直後に、U のメールアドレス・パスワード・氏名と実行ごとの印 runTag を
 // recordSecretValues で test-results/ の下の1つのファイルに書く。報告の部品（playwright-secret-check-reporter.ts）が、
 // 実行の終わりにこのファイルの値と下の値の形で報告を探し、探し終えたらファイルを消す。
@@ -33,7 +33,7 @@ export const SECRET_VALUES_FILE = 'test-results/e2e-secret-values.json'
 export const RUN_TAG_MIN_SEARCH_LENGTH = 24
 
 /**
- * 値の種類（型と実行時の一覧を1つの定数から作る。Intent 261016-business-data-views の U3 の NFR 設計のレビュー R-07）。
+ * 値の種類（型と実行時の一覧を1つの定数から作る。2026-10-16 の U3 の NFR 設計のレビュー R-07）。
  * businessValue は業務データの見本の値（185 の見本の目印・180 が実行ごとに作る値）。
  */
 export const SECRET_KINDS = ['email', 'password', 'displayName', 'runTag', 'businessValue'] as const
@@ -42,14 +42,14 @@ export const SECRET_KINDS = ['email', 'password', 'displayName', 'runTag', 'busi
 export type SecretKind = (typeof SECRET_KINDS)[number]
 
 /**
- * 業務データの見本の目印（Intent 261016-business-data-views の U3 の L10、security-design.md の 8節）。185 などの見本の
+ * 業務データの見本の目印（2026-10-16 の U3 の L10、security-design.md の 8節）。185 などの見本の
  * 行の値（主キー・セルの値）は、すべてこの目印を含む形で作る（businessDataFixtures.ts）。報告にこの目印が出れば、見本の
  * 行の値が報告に漏れたことになる。`<script>` のような一般的な文字列は探す値にしない。
  */
 export const BUSINESS_VALUE_MARK = 'E2E-BIZ-MARK'
 
 /**
- * U4 の測りの見本（userAdminFixtures.ts の measurementListPage）が作る値（Intent 261016-business-data-views の U3 の計画 D5: A）。
+ * U4 の測りの見本（userAdminFixtures.ts の measurementListPage）が作る値（2026-10-16 の U3 の計画 D5: A）。
  * 番号 01〜25 の「測定 NN」と sokutei.NN@example.com。見本の作り方を変えるときは、ここも合わせて直す（このファイルは Node の外の
  * 部品を読み込まないため、同じ式をここに置く）。
  */
@@ -88,7 +88,7 @@ export const SECRET_VALUE_SHAPES: readonly SecretValueShape[] = [
 /**
  * 形ではなく決まった値で探すもの。氏名は registeredUser.ts の REGISTERED_DISPLAY_NAME と同じ値（そのまま・URL の形・
  * JSON の \u の形で探す）。
- * Intent 261016-business-data-views の U4（U4-NFR4.7、security-design.md の 1節）: 行の「操作」とトップバーのトリガーの
+ * 2026-10-16 の U4（U4-NFR4.7、security-design.md の 1節）: 行の「操作」とトップバーのトリガーの
  * 読み上げの名前に入る見本の値も探す。userAdminFixtures.ts の検査の一覧の行の氏名とメールアドレス（LONG_EMAIL と同じ値を
  * 含む）と、130 の 2語の氏名（TWO_WORD_NAME）。手伝いの値を変えるときは、この一覧も合わせて直す。
  */
@@ -110,7 +110,7 @@ export const SECRET_FIXED_VALUES: readonly SecretEntry[] = [
   { kind: 'displayName', value: '<b>記号</b> & "引用" \'名\'' },
   { kind: 'email', value: 'kigou@example.com' },
   { kind: 'displayName', value: 'Probe Sample' },
-  // Intent 261016-business-data-views の U3（計画 Step 13）: 185 の見本の目印と、U4 の測りの見本の値（D5: A）。
+  // 2026-10-16 の U3（計画 Step 13）: 185 の見本の目印と、U4 の測りの見本の値（D5: A）。
   { kind: 'businessValue', value: BUSINESS_VALUE_MARK },
   ...measurementSampleValues(),
 ]

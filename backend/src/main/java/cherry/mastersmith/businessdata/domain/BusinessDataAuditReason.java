@@ -18,7 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import java.util.Optional;
 
 /**
- * 業務データの操作の監査の理由の値（Intent 261016-business-data-views の U2、BR11.3・BR11.6、entities.md の
+ * 業務データの操作の監査の理由の値（2026-10-16 の U2、BR11.3・BR11.6、entities.md の
  * BusinessDataChangedEvent.failureReason）。応答の code とは別の列挙で、どれも 32 字以内（監査の列 {@code failure_reason} は
  * VARCHAR(32)）。{@code audit} が {@code AuditFailureReason} に写す（{@code businessdata} は {@code audit} に依存しない）。
  */

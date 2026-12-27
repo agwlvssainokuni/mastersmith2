@@ -41,7 +41,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 /**
- * 参照先の検索 API の本文の大きさ・値の長さ・ページの番号の上限の境界（Intent 261029-reference-lookup-cleanup の U1、Step 21、BR1.4、
+ * 参照先の検索 API の本文の大きさ・値の長さ・ページの番号の上限の境界（2026-10-29 の U1、Step 21、BR1.4、
  * NFR1.4、security-design.md 4節）。PostgreSQL のコンテナ。どの誤りの応答にも入れた値が入らないことも確かめる。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)

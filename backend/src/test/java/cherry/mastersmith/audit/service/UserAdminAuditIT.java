@@ -54,7 +54,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 利用者の管理の操作の監査の結合テスト（Intent 260930-user-admin の U3、契約 C6、BR6.1〜BR6.4、NFR9.3、AC2.1.3〜AC2.1.5・
+ * 利用者の管理の操作の監査の結合テスト（2026-09-30 の U3、契約 C6、BR6.1〜BR6.4、NFR9.3、AC2.1.3〜AC2.1.5・
  * AC3.1.4・AC3.1.6・AC4.1.6）。team.md の必須のテスト（管理の操作の監査）にあたる。
  *
  * <p>5つの操作の成功と、業務の拒否（{@code USER_NOT_FOUND}・{@code SELF_OPERATION}・{@code TARGET_SUSPENDED}・{@code NO_CHANGE}・

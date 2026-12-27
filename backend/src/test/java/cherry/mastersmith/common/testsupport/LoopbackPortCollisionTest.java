@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * テストのアプリの待ち受けの番号が、ほかの IPv4 の全アドレスの待ち受けと重ならないことの確かめ
- * （Intent 260925-storage-memory-fixes の FR3.2、{@code AccessTokenApiIT} の一時的な失敗の直し）。
+ * （2026-09-25 の FR3.2、{@code AccessTokenApiIT} の一時的な失敗の直し）。
  *
  * <p>colima は、Testcontainers が公開したコンテナの番号を、VM の外（この PC）の IPv4 の全アドレス（{@code *:<番号>}）で待ち受けて
  * 転送する。Java の既定では、テストのアプリ（Tomcat）が全アドレスで待ち受けるとき IPv6 の全アドレス（{@code [::]}、IPv4 と兼用）を

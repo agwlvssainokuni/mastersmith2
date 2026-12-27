@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// ホームのカードを作る関数の例のテスト（Intent 261102-timezone-ui-polish の U5、D16〜D18・D29）。
+// ホームのカードを作る関数の例のテスト（2026-11-02 の U5、D16〜D18・D29）。
 import { describe, expect, it } from 'vitest'
 import type { BusinessMenuView } from '../navigation/buildNavSections'
 import type { NavNode } from '../navigation/navigationApi'

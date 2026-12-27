@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 参照ピッカーの検索の条件と、ページの表示を決める純粋な関数（Intent 261029-reference-lookup-cleanup の U3、D22〜D26、
+// 参照ピッカーの検索の条件と、ページの表示を決める純粋な関数（2026-10-29 の U3、D22〜D26、
 // frontend-components.md の 4.4）。判定はサーバーを正とし、画面の確かめは要求を減らすためのもの。
 // - 入力の部品は valueType と演算子から、既存の作成・更新の画面（FieldInput）と同じ type・inputMode・step・説明文で選ぶ。
 //   BOOLEAN は「（指定しない）」・真・偽の Select、CONTAINS は常に文字（D22）。

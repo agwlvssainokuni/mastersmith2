@@ -18,7 +18,7 @@ package cherry.mastersmith.targetdb.domain;
 import java.io.Serial;
 
 /**
- * 業務データの読み取りの口に渡した処理が、想定外の非検査の例外を投げたことを表す（Intent 261016-business-data-views の U1、NFR 設計
+ * 業務データの読み取りの口に渡した処理が、想定外の非検査の例外を投げたことを表す（2026-10-16 の U1、NFR 設計
  * のレビュー R-02）。
  *
  * <p>元の例外のメッセージと原因は、行の値を含みうるため持たない。元の例外のクラスの単純名だけを持つ。

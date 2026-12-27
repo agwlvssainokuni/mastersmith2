@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S1 の検索の領域（Intent 261016-business-data-views の U3 の L7、F2・Q3: A、frontend-components.md の 4節、
+// S1 の検索の領域（2026-10-16 の U3 の L7、F2・Q3: A、frontend-components.md の 4節、
 // interaction-spec.md の SearchPanel、AC1.2.1〜AC1.2.13、U3-NFR4.2・5.9・5.10、計画 4.3 の R-06）。
 // - 項目は定義の検索の項目だけから作る。演算子ごとの入力: EQUALS・CONTAINS は1つの入力、RANGE は下限と上限、CHOICE は
 //   選択肢のチェックボックス（真偽値の選択肢の表示名は値のまま来るため、カラムの listFormat の文言を当てる）。
@@ -23,7 +23,7 @@
 //   最初の誤りの項目へフォーカスを移す。直前の一覧は消さない。サーバーの 400 の誤りも同じ項目に結ぶ。
 // - 開閉のボタンに aria-expanded・aria-controls。範囲と選択肢は fieldset・legend。誤りは aria-invalid・aria-describedby。
 // - 入力は autocomplete="off"（入力の履歴に検索の値を残さない。R-06）。DOM の id にカラム名を入れない（項目の番号で作る）。
-// - 日時の条件（Intent 261102-timezone-ui-polish の U4、計画 Step 13、D23〜D28、frontend-components.md の 3節・4節）:
+// - 日時の条件（2026-11-02 の U4、計画 Step 13、D23〜D28、frontend-components.md の 3節・4節）:
 //   EQUALS・RANGE の時点を表す型（DATETIME_TZ）と時差を持たない日時（DATETIME）は DateTimeField（文字の欄と案内）にする。
 //   範囲は両端の案内を入れ物に1つだけ出す。一致の時点を表す型で夏時間に2回ある時刻は、欄を離れたときか検索の押下で
 //   2択を出し、選ぶまで検索させない（Q4: A）。未選択の誤りでは2択の最初の選択肢へフォーカスを移す（NFR 設計の Q2 の 1）。

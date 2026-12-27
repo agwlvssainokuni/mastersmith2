@@ -16,7 +16,7 @@
 package cherry.mastersmith.targetdb.domain;
 
 /**
- * 業務データの書き込みの口（{@code TargetWriteAccess}）のどの段で失敗したか（Intent 261016-business-data-views の U2、
+ * 業務データの書き込みの口（{@code TargetWriteAccess}）のどの段で失敗したか（2026-10-16 の U2、
  * reliability-design.md の 2節・logical-components.md の L8）。文の段（事前の問い合わせ・書き込みの文・確かめ・結果の読み）は文を作る
  * {@code businessdata.repository} が持ち、ここには口が受け持つ段だけを置く。
  */

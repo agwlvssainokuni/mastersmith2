@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * 保存前の参照の段（判定の順の ⑩）の判定の純粋な関数（Intent 261029-reference-lookup-cleanup の U2、logical-components.md 1節、
+ * 保存前の参照の段（判定の順の ⑩）の判定の純粋な関数（2026-10-29 の U2、logical-components.md 1節、
  * security-design.md 6節）。対象DB を読まず、値をログに出さない。
  *
  * <ul>

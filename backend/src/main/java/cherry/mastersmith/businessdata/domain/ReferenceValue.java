@@ -18,7 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import java.util.Objects;
 
 /**
- * 参照先の値1つ（Intent 261029-reference-lookup-cleanup の U1、契約 C1、entities.md の ReferenceValue）。ラベルの1件読みと保存前の確かめ
+ * 参照先の値1つ（2026-10-29 の U1、契約 C1、entities.md の ReferenceValue）。ラベルの1件読みと保存前の確かめ
  * （{@code check}）に使う。受け取ったままの文字で持ち、値のカラムの DSL の型に変えてから束ねる。
  */
 public record ReferenceValue(String value) {

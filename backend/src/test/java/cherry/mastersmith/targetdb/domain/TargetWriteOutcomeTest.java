@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 業務データの書き込みの口の結果（Intent 261016-business-data-views の U2、BR9.3）の単体テスト。 */
+/** 業務データの書き込みの口の結果（2026-10-16 の U2、BR9.3）の単体テスト。 */
 class TargetWriteOutcomeTest {
 
     @Test

@@ -16,7 +16,7 @@
 package cherry.mastersmith.businessdata.domain;
 
 /**
- * 参照先の読み取りの失敗の理由（Intent 261029-reference-lookup-cleanup の U1、NFR 設計 reliability-design.md 5.2、entities.md の
+ * 参照先の読み取りの失敗の理由（2026-10-29 の U1、NFR 設計 reliability-design.md 5.2、entities.md の
  * {@code failureReason}）。U2 はこの3つで既存の code への写しを尽くす（既定の枝を置かない）。
  */
 public enum ReferenceFailureReason {

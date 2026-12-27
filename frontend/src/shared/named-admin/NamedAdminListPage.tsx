@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// グループ・ロールの一覧（Intent 261004-role-menu の U6、functional-spec.md の 3.1・3.4 W6.1・4.1、D5〜D9・D28〜D31、
+// グループ・ロールの一覧（2026-10-04 の U6、functional-spec.md の 3.1・3.4 W6.1・4.1、D5〜D9・D28〜D31、
 // frontend-components.md の 2.2・8節）。groupadmin の GroupListPage と roleadmin の RoleListPage が同じ形を持っていたため、
 // ここに1つにまとめた。機能ごとの違い（文言の鍵・data-testid・class の名前の接頭辞、行の ID と詳細の道、数の列）は
 // NamedAdminListPageConfig で受け取る。状態と操作（API・失敗の code・使用中の知らせのリンク）は、機能のフックが

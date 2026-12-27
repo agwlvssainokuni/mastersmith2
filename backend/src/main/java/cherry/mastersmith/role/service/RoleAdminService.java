@@ -63,7 +63,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * ロールの管理と権限の設定の業務処理（Intent 261004-role-menu の U4、{@code logical-components.md} の L3、FS の 2.1〜2.7）。
+ * ロールの管理と権限の設定の業務処理（2026-10-04 の U4、{@code logical-components.md} の L3、FS の 2.1〜2.7）。
  *
  * <p>このクラスには {@code @Transactional} を付けず、トランザクションを {@link TransactionTemplate} で作る。変える操作は、store を呼ぶ
  * 1つ目のトランザクションを {@link RoleStoreTransactions} で組み、入力の判定 → ロールの行の排他 → 待ち合わせの口 → 業務の判定 → 書き込みと

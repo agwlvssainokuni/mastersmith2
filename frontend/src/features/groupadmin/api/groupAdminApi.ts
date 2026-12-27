@@ -15,7 +15,7 @@
  */
 //
 // グループの管理の API（契約 C6）と、グループの画面が読むロールの API（契約 C7 のグループ・利用者のロール）、候補の利用者の
-// 検索を呼ぶ関数（Intent 261004-role-menu の U6、frontend-components.md の 4節、L2、NFR1.4・NFR1.9）。roleadmin の
+// 検索を呼ぶ関数（2026-10-04 の U6、frontend-components.md の 4節、L2、NFR1.4・NFR1.9）。roleadmin の
 // API の関数は import しない（機能どうしの import の禁止）。
 // - すべて既存の ApiClient（apiRequest）を通す。失敗は ApiError のまま投げる。応答は型の項目だけを写し、形が違えば
 //   通信の失敗にする。道の中の ID は encodeURIComponent。本文は決めた項目だけ（{name}・{userId}）。

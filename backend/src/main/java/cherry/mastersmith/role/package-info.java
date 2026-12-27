@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 /**
- * ロールと権限（Intent 261004-role-menu の U4、部品 RoleManagement）。ロールの管理と権限の設定（B4）、利用者・グループへの割り当て・
+ * ロールと権限（2026-10-04 の U4、部品 RoleManagement）。ロールの管理と権限の設定（B4）、利用者・グループへの割り当て・
  * 作業ロール・実効の権限の解決の口 {@code role.service.EffectivePermissionResolver}（B5、契約 C5）、権限の YAML の書き出し・確かめ・
  * 適用（B6）を持つ。group が定義する問う口（グループの削除の確かめ）も実装する。
  *

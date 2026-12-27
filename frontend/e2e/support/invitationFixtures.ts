@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 招待の一覧の応答の見本（契約 C5 の InvitationPage。Intent 260925-user-management の B5 の共用の手伝い）。
+// 招待の一覧の応答の見本（契約 C5 の InvitationPage。2026-09-25 の B5 の共用の手伝い）。
 // E2E で一覧の API の答えを差し替えるときは、この見本だけを使い、画面の側の型（src/features/invitation/api/types.ts）を
 // 付ける。本物の応答と項目の名前・型が一致することを、本物の一覧を読む測定のテストで毎回確かめる（project.md の Corrections）。
 // メールアドレスは予約されたドメイン（example.com）の下の固定の値、招待した管理者の氏名は架空の値。

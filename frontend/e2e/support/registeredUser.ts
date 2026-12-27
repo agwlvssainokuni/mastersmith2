@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 招待から登録を完了した利用者を作り、画面のフォームでログインする手伝い（Intent 260925-user-management の B5 の共用の手伝い。
+// 招待から登録を完了した利用者を作り、画面のフォームでログインする手伝い（2026-09-25 の B5 の共用の手伝い。
 // U7 の計画の9節の決定 3、U7 の NFR 設計 performance-design.md 4.2）。U7 の 080 の測りが使う。
 // - 招待と初期管理者のアクセストークンは U5 の invitationSeed.ts、招待メールのリンクの取り出しは U6 の mailpit.ts を使う
 //   （既存の手伝いは変えない）。登録の完了は画面ではなく API で行う（画面の流れは E2E-1 の 090 が確かめる）。
@@ -115,7 +115,7 @@ export async function loginWithForm(page: Page, email: string, password: string)
 
 /**
  * アプリシェルのユーザーメニューを開き、項目を名前で選ぶ（開き口は氏名で探さない）。
- * Intent 261004-role-menu の U7 で userMenu.ts へ移した（トップバーに作業ロールの Dropdown が並ぶため）。既存の呼び出し元の
+ * 2026-10-04 の U7 で userMenu.ts へ移した（トップバーに作業ロールの Dropdown が並ぶため）。既存の呼び出し元の
  * import を保つため、ここから再び出す。
  */
 export { openUserMenuItem } from './userMenu'

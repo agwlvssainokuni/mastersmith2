@@ -71,7 +71,7 @@ public class SqlStatementCounter implements StatementInspector {
         return byThread;
     }
 
-    /** 記録した SQL をそのまま返す（Intent 260930-user-admin の U3 で足した。問い合わせの文の形を確かめるため。値は {@code ?} のまま）。 */
+    /** 記録した SQL をそのまま返す（2026-09-30 の U3 で足した。問い合わせの文の形を確かめるため。値は {@code ?} のまま）。 */
     public static List<Recorded> recorded() {
         return List.copyOf(RECORDED);
     }

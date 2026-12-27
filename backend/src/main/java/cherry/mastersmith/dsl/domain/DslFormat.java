@@ -23,7 +23,7 @@ import java.time.Duration;
  * <p>大きさの上限は 10MB（10,485,760 バイト）。承認済みの要件・機能設計・契約 C4 の 5MB は、U3 の NFR 要件の
  * 決定で 10MB に上げた（U2 の NFR 要件の NFR2.1）。
  *
- * <p>Intent 261004-role-menu の U2 dsl-v2 で、書式の版を 2（スキーマの階層あり。版 1 は読み替えない）にし、メニューの深さの上限を
+ * <p>2026-10-04 の U2 dsl-v2 で、書式の版を 2（スキーマの階層あり。版 1 は読み替えない）にし、メニューの深さの上限を
  * 足した。読み込みの上限の値は変えない。
  */
 public final class DslFormat {
@@ -38,7 +38,7 @@ public final class DslFormat {
     public static final int MAX_BYTES = 10 * 1024 * 1024;
 
     /**
-     * 1行の長さの上限（UTF-8 を解読した後の1行のコードポイントの数。改行は数えない。Intent 261015-deps-ui-carryover の FR9.2、
+     * 1行の長さの上限（UTF-8 を解読した後の1行のコードポイントの数。改行は数えない。2026-10-15 の FR9.2、
      * 計画の D-2）。権限の YAML の上限（{@code RoleTransferLimits}）も同じ値を使う。
      */
     public static final int MAX_LINE_LENGTH = 65_536;

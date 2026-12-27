@@ -49,7 +49,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * プレビューを置く同時の実行の確かめ（Intent 261114-internal-db-postgresql の U2、BR1.4・NFR4.x。計画の Step 8）。
+ * プレビューを置く同時の実行の確かめ（2026-11-14 の U2、BR1.4・NFR4.x。計画の Step 8）。
  *
  * <p>固定の鍵（スロット 1）の行を別の接続が未確定のまま持つ間に置くと、先の確定の後に鍵の重なりを受けて更新をやり直し、後の側の
  * プレビューが残る。待ちの上限（H2 は約 4 秒）を超えて持つと、置く側は上限切れで失敗する。別の接続は待ち合わせ（

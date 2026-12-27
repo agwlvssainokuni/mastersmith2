@@ -43,7 +43,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 利用者の管理の API（Intent 260930-user-admin の U3、契約 C3、管理者だけ。BR7.1）。既存の {@code /api/admin/**} の決まり（未認証 401・
+ * 利用者の管理の API（2026-09-30 の U3、契約 C3、管理者だけ。BR7.1）。既存の {@code /api/admin/**} の決まり（未認証 401・
  * 管理者でない 403）にそのまま乗り、新しい公開の決まりを足さない。
  *
  * <ul>

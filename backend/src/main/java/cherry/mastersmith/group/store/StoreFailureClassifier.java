@@ -65,7 +65,7 @@ public final class StoreFailureClassifier {
 
     /**
      * U4 role のグループへの割り当てからグループへの外部キーの名前（V12）。ロールの割り当てが残るグループの削除は問う口とグループの行の
-     * 排他で断るため API からは届かないが、届いたときも {@code GROUP_IN_USE} に読み替える最後の守り（Intent 261004-role-menu の U4 の
+     * 排他で断るため API からは届かないが、届いたときも {@code GROUP_IN_USE} に読み替える最後の守り（2026-10-04 の U4 の
      * 計画 13節 Q4: A・D-18）。
      */
     static final String ROLE_ASSIGNMENT_FOREIGN_KEY = "FK_GROUP_ROLE_ASSIGNMENTS_GROUP";

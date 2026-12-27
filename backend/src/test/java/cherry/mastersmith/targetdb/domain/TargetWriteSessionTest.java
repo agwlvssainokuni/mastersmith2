@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 業務データの書き込みの口が貸す組（Intent 261016-business-data-views の U2、BR9.3）の単体テスト。 */
+/** 業務データの書き込みの口が貸す組（2026-10-16 の U2、BR9.3）の単体テスト。 */
 class TargetWriteSessionTest {
 
     private static final SavepointMarker NO_OP = () -> {};

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務データの API の受け渡しの型（Intent 261016-business-data-views の U3 の L2、frontend-components.md の 3節、計画 1.5）。
+// 業務データの API の受け渡しの型（2026-10-16 の U3 の L2、frontend-components.md の 3節、計画 1.5）。
 // - 形は U1・U2 のサーバーの record（backend の businessdata/web/ の XxxResponse）に合わせる。
 // - 値は文字か null で持ち、数に直さない（桁を保つ。D15）。値の型に any を使わない。
 // - 列挙は文字列リテラルの union で表し、写しの関数が照らす既知の一覧を同じ定数から作る（enum を使わない）。
@@ -56,8 +56,8 @@ export const LIST_FORMATS = [
 export type ListFormat = (typeof LIST_FORMATS)[number]
 
 /**
- * フォーム部品。`lookup` は用途（CREATE・UPDATE）つきの定義で LOOKUP の参照の項目にだけ届く（Intent
- * 261029-reference-lookup-cleanup の U3 の D3）。`reference` が無い・REFERENCE の組の `lookup` は形の崩れ（D5）。
+ * フォーム部品。`lookup` は用途（CREATE・UPDATE）つきの定義で LOOKUP の参照の項目にだけ届く（
+ * 2026-10-29 の U3 の D3）。`reference` が無い・REFERENCE の組の `lookup` は形の崩れ（D5）。
  */
 export const FORM_PARTS = [
   'text',

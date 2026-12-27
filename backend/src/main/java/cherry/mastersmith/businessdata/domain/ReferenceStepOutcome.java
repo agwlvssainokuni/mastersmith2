@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * 保存前の参照の段（判定の順の ⑩）の結果（Intent 261029-reference-lookup-cleanup の U2、entities.md の ReferenceStepOutcome、
+ * 保存前の参照の段（判定の順の ⑩）の結果（2026-10-29 の U2、entities.md の ReferenceStepOutcome、
  * BR1.3・BR1.4・BR4.4・BR4.5）。業務処理の中だけで使う。どの場合も参照先・参照元の行の値を持たない。
  */
 public sealed interface ReferenceStepOutcome {

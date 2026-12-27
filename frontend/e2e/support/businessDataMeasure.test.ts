@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 業務データの画面の測りの集計の単体のテスト（Intent 261016-business-data-views の U3 の L10、R-11、計画 4.8 の P-8）。
+// 業務データの画面の測りの集計の単体のテスト（2026-10-16 の U3 の L10、R-11、計画 4.8 の P-8）。
 import { describe, expect, it } from 'vitest'
 import { BUSINESS_DATA_TARGETS, summarizePaintRuns } from './businessDataMeasure'
 

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務データの一覧のページの計算（Intent 261016-business-data-views の U3 の L6、D11・D12、AC1.3.1・AC1.3.2・AC1.3.14）。
+// 業務データの一覧のページの計算（2026-10-16 の U3 の L6、D11・D12、AC1.3.1・AC1.3.2・AC1.3.14）。
 // 共通の shared/paging（20 件に固定）は使い回さず、1ページの件数 20・50・100 を受ける。ページの番号は 1 から U1 の上限
 // （1,000,000）まで。
 import { MAX_PAGE } from './businessDataParse'

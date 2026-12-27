@@ -14,13 +14,13 @@
  * limitations under the License.
  */
 //
-// 160 の画面の時間の測りの部品（Intent 261004-role-menu の U7、performance-design.md 4.2〜4.4、NFR 設計の承認の場の R-03）。
+// 160 の画面の時間の測りの部品（2026-10-04 の U7、performance-design.md 4.2〜4.4、NFR 設計の承認の場の R-03）。
 // - 時計は画面の中の performance.now() の1つだけ。聞き手と見張りは page.evaluate で入れ、アプリのコードには入れない。
 // - 測り始め: document の click の捕捉の段で、event.target.closest(選択子) が当たった最初の1回。
 // - 測り終わり: MutationObserver で、決まった判定の表 __u7Done の名前で選んだ判定が真になった後の、次の
 //   requestAnimationFrame の時刻。判定は見張りの中に用意した3つ（workRoleSwitched・groupOpened・tableListShown）だけで、
 //   テストは関数の本体ではなく名前で選ぶ。
-// - Intent 261016-business-data-views の U3（B5）: テーブルの置き場の画面を業務データの一覧の画面に置き換えたため、判定
+// - 2026-10-16 の U3（B5）: テーブルの置き場の画面を業務データの一覧の画面に置き換えたため、判定
 //   placeholderShown を、一覧の画面の見出し（tables-heading を引き継いだもの）が出た判定 tableListShown に置き換えた（P-7）。
 // - 判定と記録は u6Measure.ts の summarizeRuns（5 回の中央値・最大・1回目）を使う。値は名前と時間だけ。
 import { expect, type Page } from '@playwright/test'

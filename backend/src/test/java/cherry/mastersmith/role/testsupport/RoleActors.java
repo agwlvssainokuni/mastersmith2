@@ -45,7 +45,7 @@ public final class RoleActors {
     public record Actor(long userId, String email, String token) {
 
         /**
-         * 利用者 ID だけを出し、メールアドレスとアクセストークンを伏せる（Intent 261016-business-data-views の U5、
+         * 利用者 ID だけを出し、メールアドレスとアクセストークンを伏せる（2026-10-16 の U5、
          * {@code security-design.md} S4.2）。失敗の文や記録に主体が文字列で渡っても、値が出ないようにする。
          */
         @Override

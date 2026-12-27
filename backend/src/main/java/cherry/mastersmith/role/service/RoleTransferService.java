@@ -67,7 +67,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 権限の YAML の書き出し・確かめ・適用の業務処理（Intent 261004-role-menu の U4、{@code logical-components.md} の L3、FS の 2.13〜2.15、
+ * 権限の YAML の書き出し・確かめ・適用の業務処理（2026-10-04 の U4、{@code logical-components.md} の L3、FS の 2.13〜2.15、
  * BR9・BR11.7、{@code reliability-design.md} 2.5・2.6）。
  *
  * <p>確かめと適用の判定の順: 本文の型・大きさ（画面入出力の層と既存のフィルター）→ 入口（{@link RoleTransferSlot}。取れなければ

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// テーブルの定義の状態（Intent 261016-business-data-views の U3 の L7、D4・F1・F6・F8、frontend-components.md の 4節、
+// テーブルの定義の状態（2026-10-16 の U3 の L7、D4・F1・F6・F8、frontend-components.md の 4節、
 // U3-NFR1.9・8.7、計画 4.3 の R-04・4.8 の P-9・P-10）。
 // - 作業ロールの読み込みが済んでから始める（P-9）。記憶に今の作業ロールの定義があれば読まない（D4）。
 // - 無ければ定義の API を1回読み、記憶に書く（要求を送った時の世代と違えば書かない。R-04）。
@@ -22,8 +22,8 @@
 // - 道の引数が無ければ要求を送らずに「テーブルが見つかりません」（F1 の 1）。
 // - 403 の後は業務のメニューと作業ロールを読み直す（F8）。業務データの API は送り直さない（U3-NFR8.7）。
 // - 決まった間隔の読み直し・自動の再送はしない。世代で古い答えと画面を離れた後の答えを捨てる。
-// - 用途（purpose。作成・更新の画面だけが渡す）があるときは、開くたびに用途つきで読み、記憶を読まず書かない（Intent
-//   261029-reference-lookup-cleanup の U3 の D1・D2・X-2）。reload の staleId は最後に読めた定義の識別から取り、reload・retry は
+// - 用途（purpose。作成・更新の画面だけが渡す）があるときは、開くたびに用途つきで読み、記憶を読まず書かない（
+//   2026-10-29 の U3 の D1・D2・X-2）。reload の staleId は最後に読めた定義の識別から取り、reload・retry は
 //   同じ用途で読む。
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { TableRef } from '../../app/navigation/tablePlaceholderPath'

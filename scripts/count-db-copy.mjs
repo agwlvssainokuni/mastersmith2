@@ -15,7 +15,7 @@
  */
 //
 // 内部DB の複写（docs/internal-db.md の手順で取った .tgz）を読み取りだけで開き、件数だけを数える台本
-// （Intent 261108-ci-checks-release の A3、FR5.3）。前にホームの下に置いていた count-db.sh・count-db2.sh・count-db3.sh
+// （2026-11-08 の A3、FR5.3）。前にホームの下に置いていた count-db.sh・count-db2.sh・count-db3.sh
 // （と同じ置き場の Java の補助）の数え方を1つにまとめた。
 //
 // 流し方（リポジトリのルートで。JDK 11 以上の java が PATH にあること）:

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 自分の作業ロールの API（契約 C8 の GET・PUT /api/me/work-role）を呼ぶ関数と応答の写し（Intent 261004-role-menu の
+// 自分の作業ロールの API（契約 C8 の GET・PUT /api/me/work-role）を呼ぶ関数と応答の写し（2026-10-04 の
 // U7 の L1、functional-spec.md の 1.2、D3、NFR1.4・NFR2.2）。
 // - ApiClient（apiRequest）を通し、トークン・401 での更新・Accept-Language は ApiClient に任せる。失敗は ApiError のまま。
 // - 応答は型の項目だけを写した新しい値にし、必要な項目が無い・型が違う本文は通信の失敗（networkError）にする。

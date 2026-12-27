@@ -232,7 +232,7 @@ function installWidth(narrow: boolean) {
   }
 }
 
-describe('ShellLayout logo (Intent 261102-timezone-ui-polish U5 D27)', () => {
+describe('ShellLayout logo (2026-11-02 U5 D27)', () => {
   it('shows the application icon at the left end of the top bar as a decorative, non-interactive logo', async () => {
     const { container } = renderPlainShell({ loggedIn: true, admin: true, displayName: '管理者' })
     await screen.findByRole('navigation')
@@ -429,7 +429,7 @@ describe('ShellLayout', () => {
   })
 })
 
-describe('ShellLayout with the business menu (Intent 261004-role-menu U7)', () => {
+describe('ShellLayout with the business menu (2026-10-04 U7)', () => {
   const toggle = (id: string) => screen.getByTestId(`sidebar-toggle-biz:${id}`)
   const LEVEL_IDS = ['0', '0.0', '0.0.0', '0.0.0.0']
   it('orders the home, business and admin sections and shows no admin section to non-admins', async () => {
@@ -643,7 +643,7 @@ describe('ShellLayout with the business menu (Intent 261004-role-menu U7)', () =
     await waitFor(() => expect(english).toHaveAccessibleName('Expand the sidebar'))
   })
 
-  // ユーザーメニューのトリガーの名前は、見える頭文字で始める（Intent 261016-business-data-views の U4 の D6、U4-NFR6.1・6.2・7.1）。
+  // ユーザーメニューのトリガーの名前は、見える頭文字で始める（2026-10-16 の U4 の D6、U4-NFR6.1・6.2・7.1）。
   it('starts the user menu name with the two-letter initials of a two-word name in Japanese and in English', async () => {
     const { view } = renderShell({ displayName: '検査 太郎' })
     expect(

@@ -145,7 +145,7 @@ describe('optionText (D6)', () => {
   })
 })
 
-// ラベルの列の型と参照元のカラムの型の書式（Intent 261102-timezone-ui-polish の U4、計画 Step 11、D30〜D33）
+// ラベルの列の型と参照元のカラムの型の書式（2026-11-02 の U4、計画 Step 11、D30〜D33）
 describe('optionText and formatReferenceText for date time types', () => {
   const tokyo: CellTimeZone = { status: 'ready', timeZone: 'Asia/Tokyo' }
 

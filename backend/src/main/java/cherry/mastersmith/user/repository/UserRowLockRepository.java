@@ -28,7 +28,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 /**
- * 利用者の行の排他の DB アクセス（Intent 260930-user-admin の U3、契約 C8 の lockAdminRowsInIdOrder・lockUserRow の下回り、BR3.1・
+ * 利用者の行の排他の DB アクセス（2026-09-30 の U3、契約 C8 の lockAdminRowsInIdOrder・lockUserRow の下回り、BR3.1・
  * BR3.3、{@code reliability-design.md} 2.1・5.2）。呼び出し元（業務処理）のトランザクションの中で使う。
  *
  * <p>排他の問い合わせは利用者 ID だけを読み、エンティティを持続化の文脈に載せない（排他の後の値は呼び出し元が別の問い合わせで投影として

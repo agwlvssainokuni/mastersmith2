@@ -15,7 +15,7 @@
  */
 //
 // 自分の権限の API（契約 C8 の GET /api/me/permissions/schemas・tables・columns）を呼ぶ関数と応答の写し
-// （Intent 261004-role-menu の U7 の L10、D3・D24、NFR1.4・NFR6.8、計画 3.1 の A5・12節 D-3）。
+// （2026-10-04 の U7 の L10、D3・D24、NFR1.4・NFR6.8、計画 3.1 の A5・12節 D-3）。
 // - 名前は道に入れず、URLSearchParams の schema・table の引数で送る。利用者を指す値を送らない。
 // - displayName は要求の言語（Accept-Language、ApiClient が付ける）でサーバーが選んだ文字列1つ（D-3）。
 // - 応答は型の項目だけを写し、崩れた本文・知らない main は通信の失敗にする。

@@ -15,7 +15,7 @@
  */
 //
 // グループ・ロールの一覧（NamedAdminListPage・useNamedAdminList）の共通のテスト（テストからだけ使う。画面からは読み込まない。
-// Intent 261004-role-menu の U6、functional-spec.md の 3.1・4.1・4.2・5節・8.1、D2・D5〜D9・D28〜D30、NFR2.10・NFR2.11）。
+// 2026-10-04 の U6、functional-spec.md の 3.1・4.1・4.2・5節・8.1、D2・D5〜D9・D28〜D30、NFR2.10・NFR2.11）。
 // groupadmin の GroupListPage.test.tsx と roleadmin の RoleListPage.test.tsx が同じ形で写していたテストを1つにし、
 // 各機能のテストのファイルが自分の違い（NamedAdminTestProfile）を渡して呼ぶ。API の関数を差し替え、答えを返さない約束で
 // 止めて途中の表示を見る。英語の表示（itShowsNamedAdminListInEnglish）と一覧の側の 403 の表（itPassesNamedAdminListForbidden・

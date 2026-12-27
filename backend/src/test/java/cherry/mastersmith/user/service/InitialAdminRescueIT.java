@@ -47,7 +47,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 /**
- * 初期管理者の救済の結合テスト（Intent 261004-safety-carryover の FR1.2a・FR1.8・NFR2）。組み込みの H2 で起動を2回行う。1回目の
+ * 初期管理者の救済の結合テスト（2026-10-04 の FR1.2a・FR1.8・NFR2）。組み込みの H2 で起動を2回行う。1回目の
  * 起動で初期管理者を作り、状態を整えてから閉じ、2回目の起動で3つの条件の救済と、救済の途中の失敗と監査の書き込みの失敗を確かめる。
  *
  * <p>3つの条件の救済（{@link #rescuesAllThreeConditions}）は、2巡目 段1で {@code UserSecretLeakIT.InitialAdmin} にまとめ、3巡目

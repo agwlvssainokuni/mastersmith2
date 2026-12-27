@@ -18,7 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import java.util.Objects;
 
 /**
- * 保存前の確かめの口 {@code check} の結果（Intent 261029-reference-lookup-cleanup の U1、契約 C1 を機能設計の D3・D8 で直した形、
+ * 保存前の確かめの口 {@code check} の結果（2026-10-29 の U1、契約 C1 を機能設計の D3・D8 で直した形、
  * entities.md の ReferenceCheckResult、BR9.1〜BR9.5）。U2 が保存の前に受け、{@code NotFoundOrDenied} を {@code REFERENCE_NOT_FOUND}
  * に、{@code Failed} を理由ごとに既存の code に写す。値・ラベルを持たない。
  */

@@ -18,7 +18,7 @@ package cherry.mastersmith.dsl.service;
 import cherry.mastersmith.dsl.domain.ActiveDsl;
 
 /**
- * 適用中のモデルの提供口（契約 C8 の {@code ActiveDslModelProvider}。後続の Intent I・J・K が使う。読み取りだけ）。
+ * 適用中のモデルの提供口（契約 C8 の {@code ActiveDslModelProvider}。後の作業 I・J・K が使う。読み取りだけ）。
  *
  * <p>呼ぶたびに、その時点の適用中のモデルを返す（途中の状態を返さない）。返したモデルは変更できない値で、取り出した側が持ち
  * 続けても差し替えの影響を受けない。

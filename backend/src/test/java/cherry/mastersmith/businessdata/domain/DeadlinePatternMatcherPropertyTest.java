@@ -28,7 +28,7 @@ import net.jqwik.api.constraints.Size;
 import net.jqwik.api.constraints.StringLength;
 
 /**
- * 締め切りつきの正規表現の照合の性質ベースのテスト（jqwik。Intent 261016-business-data-views の U2、NFR7.6）。時計は読むたびに進む
+ * 締め切りつきの正規表現の照合の性質ベースのテスト（jqwik。2026-10-16 の U2、NFR7.6）。時計は読むたびに進む
  * 注入した時計で、実時刻に頼らない。
  */
 class DeadlinePatternMatcherPropertyTest {

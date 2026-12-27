@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// グループ・ロールの候補の Modal（Intent 261004-role-menu の U6 の D17・D18、functional-spec.md の W5.2・W5.3・W6.3・4.4、
+// グループ・ロールの候補の Modal（2026-10-04 の U6 の D17・D18、functional-spec.md の W5.2・W5.3・W6.3・4.4、
 // frontend-components.md の 2.2・4節・8節、AC2.1.8・AC2.2.15・AC2.2.16）。groupadmin（メンバーを足す）と roleadmin
 // （利用者・グループを割り当てる）が同じ形を持っていたため、ここに1つにまとめた（2巡目 段2）。文言の鍵・data-testid・
 // class の名前は機能の接頭辞（prefix）から組み、機能ごとに違う外枠の data-testid と補足の文字の class は呼ぶ側から受け取る。

@@ -56,7 +56,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 
 /**
- * 書き込みの API の結果の型から応答・業務エラーへの変換の単体テスト（Intent 261016-business-data-views の U2、BR1.1〜BR1.9・BR12.1・
+ * 書き込みの API の結果の型から応答・業務エラーへの変換の単体テスト（2026-10-16 の U2、BR1.1〜BR1.9・BR12.1・
  * BR12.3・BR13.1）。値はすべて架空。
  */
 class BusinessDataWriteControllerTest {

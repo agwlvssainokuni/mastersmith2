@@ -19,7 +19,7 @@ import cherry.mastersmith.businessdata.domain.RowWriteFailure;
 import java.util.Objects;
 import java.util.Optional;
 
-/** 違反の後の確かめの結果（Intent 261016-business-data-views の U2、BR6.2・BR6.4）。 */
+/** 違反の後の確かめの結果（2026-10-16 の U2、BR6.2・BR6.4）。 */
 public sealed interface RowInspectResult {
 
     /** 確かめた。 */

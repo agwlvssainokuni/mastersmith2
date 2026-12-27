@@ -49,7 +49,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 業務処理の層を直接呼ぶ5つの操作の結合テスト（Intent 260930-user-admin の U3、FS の 2.10、FR4.4、AC2.1.11・AC3.1.9、NFR9.5、U1 の
+ * 業務処理の層を直接呼ぶ5つの操作の結合テスト（2026-09-30 の U3、FS の 2.10、FR4.4、AC2.1.11・AC3.1.9、NFR9.5、U1 の
  * レビュー R-03）。
  *
  * <p>API の1件ずつの操作では、操作する管理者が有効な管理者のため最後の有効な管理者の拒否は起きない。そこで操作した人をロック中・停止中の

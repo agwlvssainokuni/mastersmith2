@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S2 行の詳細のテスト（Intent 261016-business-data-views の U3 の L7、D2・D9・D15・D18・F3、計画 Step 12、
+// S2 行の詳細のテスト（2026-10-16 の U3 の L7、D2・D9・D15・D18・F3、計画 Step 12、
 // AC1.4.1〜AC1.4.7・AC1.5.1〜AC1.5.8、U3-NFR2.11・4.2・7.9）。一覧から行を開いて詳細へ移る。
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -252,7 +252,7 @@ describe('BusinessDataDetailPage', () => {
   })
 })
 
-// Intent 261029-reference-lookup-cleanup の U3: 参照の項目を含む定義でも詳細は今のまま
+// 2026-10-29 の U3: 参照の項目を含む定義でも詳細は今のまま
 describe('BusinessDataDetailPage with references', () => {
   it('shows a definition with reference columns without the readonly look or label requests', async () => {
     const { calls } = renderTablesScreen(ROUTE, (path, body) => {

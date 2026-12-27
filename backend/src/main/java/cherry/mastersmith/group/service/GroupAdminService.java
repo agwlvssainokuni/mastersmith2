@@ -51,7 +51,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * グループの管理の業務処理（Intent 261004-role-menu の U3、{@code logical-components.md} の L3、FS の 2.1〜2.7）。
+ * グループの管理の業務処理（2026-10-04 の U3、{@code logical-components.md} の L3、FS の 2.1〜2.7）。
  *
  * <p>このクラスには {@code @Transactional} を付けず、トランザクションを {@link TransactionTemplate} で作る（{@code UserAdminService}
  * と同じ形）。変える操作は、store を呼ぶ1つ目のトランザクションを {@link GroupStoreTransactions} で組み、入力の判定 → グループの行の

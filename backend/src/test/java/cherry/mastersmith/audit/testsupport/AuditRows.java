@@ -26,10 +26,10 @@ import org.springframework.jdbc.core.RowMapper;
 /**
  * 監査イベントの表（{@code audit_events}）の行を読むテストの補助（計画の C8）。
  *
- * <p>監査ログを見る API を本Intentでは作らないため、結合テストは {@code JdbcTemplate} で表を直接読む。テストのためだけの
+ * <p>監査ログを見る API を今は作らないため、結合テストは {@code JdbcTemplate} で表を直接読む。テストのためだけの
  * API・操作を本番のコードに足さないための仕組みである。
  *
- * <p>Intent 261004-role-menu の U3 で、グループの監査（{@code GroupAuditIT}）が使う列（操作した人・対象の利用者・対象のロール・対象の
+ * <p>2026-10-04 の U3 で、グループの監査（{@code GroupAuditIT}）が使う列（操作した人・対象の利用者・対象のロール・対象の
  * グループ・detail）を行の後ろに足した。既存の呼び出し（項目の読み取り）は変えない。
  */
 public final class AuditRows {

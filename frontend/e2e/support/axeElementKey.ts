@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// DOM の要素から、axe の結果の要素を見分ける鍵を作る（Intent 261016-business-data-views の U4 の L3、security-design.md の
+// DOM の要素から、axe の結果の要素を見分ける鍵を作る（2026-10-16 の U4 の L3、security-design.md の
 // 2節、NFR 設計のレビューの R-01・R-03・R-04、基盤の設計の Q2: A、U4-NFR4.5）。
 // - runAxe は、この関数の文字列（axeElementKey.toString()）を page.evaluate で window に置いてから呼ぶ（page.evaluate は
 //   関数を直列化するため、外のモジュールの関数を直接呼べない。new Function は画面の CSP に当たるため使わない）。
@@ -31,7 +31,7 @@ export function axeElementKey(element: Element): AxeElementKey {
     'useradmin-row-actions',
     'groupadmin-row-menu',
     'roleadmin-row-menu',
-    // 業務データの行の操作の包みと行のリンク（Intent 261016-business-data-views の U3 の B7、区分 C8・C9）
+    // 業務データの行の操作の包みと行のリンク（2026-10-16 の U3 の B7、区分 C8・C9）
     'tables-row-actions',
     'tables-row-link',
   ]

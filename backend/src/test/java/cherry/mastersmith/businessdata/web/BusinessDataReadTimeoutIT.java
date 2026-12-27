@@ -73,8 +73,8 @@ import org.springframework.boot.test.system.CapturedOutput;
  * <ul>
  *   <li>{@link Reads}（もとの {@code BusinessDataTimeoutIT}）: 一覧（Step 19、BR1.8・BR5.6・BR8.2、NFR4.4・NFR4.8 の読み替え「25 秒以内に
  *       503」、reliability-design.md の 5節、D3: A）
- *   <li>{@link ReferenceReads}（もとの {@code ReferenceTimeoutIT}）: 定義の取得・参照先の検索・ラベルの1件読み（Intent
- *       261029-reference-lookup-cleanup の U1、B1 の Step 12 と B2 の Step 21、BR1.5・BR8.4・BR8.7・BR10.2、reliability-design.md 2節、
+ *   <li>{@link ReferenceReads}（もとの {@code ReferenceTimeoutIT}）: 定義の取得・参照先の検索・ラベルの1件読み（
+ *       2026-10-29 の U1、B1 の Step 12 と B2 の Step 21、BR1.5・BR8.4・BR8.7・BR10.2、reliability-design.md 2節、
  *       T-T1・T-F1）
  * </ul>
  *

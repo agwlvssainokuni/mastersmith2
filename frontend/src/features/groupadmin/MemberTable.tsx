@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S6 のメンバーの表（Intent 261004-role-menu の U6 の D21・D20、functional-spec.md の W6.2・W6.4、frontend-components.md
+// S6 のメンバーの表（2026-10-04 の U6 の D21・D20、functional-spec.md の W6.2・W6.4、frontend-components.md
 // の 4節）。氏名・メールアドレス・「（利用停止）」・外す。素の table（make-you-chic-ui の Table の見た目に合わせる）で、
 // 外枠の中で横に動き、長い氏名・メールアドレスは折り返す。名前は React の文字として描く。
 import { Button } from 'make-you-chic-ui'

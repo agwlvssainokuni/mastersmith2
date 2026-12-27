@@ -23,7 +23,7 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 
 /**
- * 想定外の誤りの例外の連なりに、一意の制約の違反があるかの判定（Intent 261003-user-admin-followup の FR8.2、案 C の B）。
+ * 想定外の誤りの例外の連なりに、一意の制約の違反があるかの判定（2026-10-03 の FR8.2、案 C の B）。
  *
  * <p>違反とみなす条件（どれか1つ）:
  *

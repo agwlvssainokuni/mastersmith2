@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 行の「操作」のトリガーの読み上げの名前（Intent 261016-business-data-views の U4 の D1・D8、frontend-components.md の 2節、
+// 行の「操作」のトリガーの読み上げの名前（2026-10-16 の U4 の D1・D8、frontend-components.md の 2節、
 // U4-NFR4.2・4.6・7.1・7.4）。
 // - 名前は見える文字（「操作」・Actions）で始め、半角のコロンと空白の後に行を見分ける値を続ける（WCAG 2.5.3）。
 // - 行を見分ける値が空か空白だけなら、見える文字だけを返す。

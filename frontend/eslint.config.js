@@ -135,7 +135,7 @@ function readFeatures() {
 
 const features = readFeatures()
 
-/** ブラウザのタイムゾーンを読む唯一のファイル（Intent 261102-timezone-ui-polish の U2、BR2.13） */
+/** ブラウザのタイムゾーンを読む唯一のファイル（2026-11-02 の U2、BR2.13） */
 const BROWSER_TIME_ZONE_FILE = 'src/app/display-settings/browserTimeZone.ts'
 
 /** 既存の構文の禁止の 2 つ（export default と enum）。フラットな設定は同じ規則を後の設定が置き換えるため、共有して書き足す */
@@ -213,7 +213,7 @@ const sharedImportRule = {
 }
 
 /**
- * 日時変換の部品（Intent 261102-timezone-ui-polish の U1、src/shared/format/timeZone/。セキュリティの設計 SD3.2）。純粋な関数だけの
+ * 日時変換の部品（2026-11-02 の U1、src/shared/format/timeZone/。セキュリティの設計 SD3.2）。純粋な関数だけの
  * 置き場として、通信・保存・DOM・console を使わず、画面の部品・通信の部品・他の機能へ依存しないことを、テストでないファイルに当てる。
  * no-restricted-imports は上の sharedImportRule（src/shared/ 全体の決まり）と同じ files に重なるため、その決まりの patterns も含めて
  * 書く（後の設定が前の同じ規則の設定を置き換えるため）。既存の formatDateTime.ts は別の関数で、この決まりの対象に入れない。
@@ -277,7 +277,7 @@ const timeZoneConversionRules = {
 }
 
 /**
- * 業務データの画面（Intent 261016-business-data-views の U3、計画 D10: A）で、主キー・行の値・検索の値を console に出さないよう、
+ * 業務データの画面（2026-10-16 の U3、計画 D10: A）で、主キー・行の値・検索の値を console に出さないよう、
  * src/features/tables/ と U3 が足した src/shared/ の部品、U3 が手を入れた src/app/login-state/・src/app/work-role/（コードのレビューの
  * R-06）に no-console を当てる（テストのファイルを除く）。規則を足すだけで緩めない。
  */
@@ -291,7 +291,7 @@ const businessDataConsoleRule = {
     // U3 が手を入れた骨組みの口（記憶を消す知らせ・作業ロールの切り替えの確かめ）。コードのレビューの R-06
     'src/app/login-state/**/*.{ts,tsx}',
     'src/app/work-role/**/*.{ts,tsx}',
-    // Intent 261102-timezone-ui-polish の U2 が足した表示のタイムゾーンの提供元（値を console に出さない）
+    // 2026-11-02 の U2 が足した表示のタイムゾーンの提供元（値を console に出さない）
     'src/app/display-settings/**/*.{ts,tsx}',
   ],
   ignores: TEST_FILES,
@@ -301,8 +301,8 @@ const businessDataConsoleRule = {
 }
 
 /**
- * perf の伏せ字の道具（perf/redact-k6-evidence.mjs。frontend/ の外の Node の道具）に当てる決まり（Intent
- * 261101-maintenance-update の T2）。道具のファイルだけを対象にする（ほかの perf/*.mjs には広げない）。
+ * perf の伏せ字の道具（perf/redact-k6-evidence.mjs。frontend/ の外の Node の道具）に当てる決まり（
+ * 2026-11-01 の T2）。道具のファイルだけを対象にする（ほかの perf/*.mjs には広げない）。
  * ESLint は設定のファイルをリントするファイルの場所から探すため、frontend/ の外の道具には、リポジトリの根から
  * `--config frontend/eslint.config.js` を付けて呼ぶ（Gradle の perfToolEslint）。このとき files は根からの道で当たる（frontend/ の中で
  * `eslint .` を流すときは、この決まりは当たらない）。Node の環境の大域の名前を宣言し、宣言の無い名前（no-undef）・使わない名前
@@ -344,7 +344,7 @@ const perfToolRule = {
 }
 
 /**
- * ルートの scripts/ の Node の台本（CI の要約・規模の数え・確かめの台本など）に当てる決まり（Intent 261108-ci-checks-release の
+ * ルートの scripts/ の Node の台本（CI の要約・規模の数え・確かめの台本など）に当てる決まり（2026-11-08 の
  * FR1.2）。perf の伏せ字の道具と同じく frontend/ の外にあるため、リポジトリの根から `--config frontend/eslint.config.js scripts` を
  * 付けて呼ぶ（frontend/package.json の lint:scripts）。決まりの中身は perf の道具と同じ（Node の大域の名前・no-undef・no-unused-vars・
  * 文字列をコードとして実行する書き方の禁止・export default の禁止）。
@@ -386,7 +386,7 @@ export default [
       'no-restricted-syntax': ['error', ...BASE_SYNTAX],
     },
   },
-  // 暗黙のタイムゾーン（ブラウザの既定）に頼る書き方を止める（Intent 261102-timezone-ui-polish の U2、H4・SD6）。
+  // 暗黙のタイムゾーン（ブラウザの既定）に頼る書き方を止める（2026-11-02 の U2、H4・SD6）。
   // 既存の 2 つの構文の禁止を含めて書く。ブラウザのタイムゾーンを読む唯一のファイルは S1・S2 を除く。テストのファイルは対象外。
   {
     files: ['src/**/*.{ts,tsx}'],

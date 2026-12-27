@@ -30,7 +30,7 @@ public enum AuditFailureReason {
     PASSWORD_MISMATCH,
     /** ロック中。 */
     ACCOUNT_LOCKED,
-    /** 利用停止中のログイン（Intent 260930-user-admin の U1、契約 C7）。 */
+    /** 利用停止中のログイン（2026-09-30 の U1、契約 C7）。 */
     ACCOUNT_SUSPENDED,
     /** 管理者でない利用者の要求（403）。 */
     NOT_ADMIN,
@@ -40,9 +40,9 @@ public enum AuditFailureReason {
     TOKEN_MALFORMED,
     /** アクセストークンの署名・方式の不一致（401）。 */
     TOKEN_INVALID,
-    /** パスワードの変更の今のパスワードの誤り（Intent 260925-user-management の U2、契約 C8）。 */
+    /** パスワードの変更の今のパスワードの誤り（2026-09-25 の U2、契約 C8）。 */
     CURRENT_PASSWORD_MISMATCH,
-    /** 招待の期限切れ・置き換え済み（Intent 260925-user-management の U3、契約 C8）。 */
+    /** 招待の期限切れ・置き換え済み（2026-09-25 の U3、契約 C8）。 */
     INVITATION_EXPIRED,
     /** 登録を完了した招待の再使用（U3）。 */
     INVITATION_ALREADY_USED,
@@ -52,35 +52,35 @@ public enum AuditFailureReason {
     INVITATION_NOT_FOUND,
     /** 登録の完了の時点で同じメールアドレスの利用者がいる（U3、契約 C8 に足した値）。 */
     EMAIL_ALREADY_REGISTERED,
-    /** 管理の操作の対象が操作した人自身（Intent 260930-user-admin の U3、契約 C6）。 */
+    /** 管理の操作の対象が操作した人自身（2026-09-30 の U3、契約 C6）。 */
     SELF_OPERATION,
-    /** 管理の操作の対象が停止中（Intent 260930-user-admin の U3）。 */
+    /** 管理の操作の対象が停止中（2026-09-30 の U3）。 */
     TARGET_SUSPENDED,
-    /** 管理の操作で変えるものが無い（Intent 260930-user-admin の U3）。 */
+    /** 管理の操作で変えるものが無い（2026-09-30 の U3）。 */
     NO_CHANGE,
-    /** 管理の操作で有効な管理者が 0 人になる（Intent 260930-user-admin の U3）。 */
+    /** 管理の操作で有効な管理者が 0 人になる（2026-09-30 の U3）。 */
     LAST_ACTIVE_ADMIN,
-    /** 操作の対象のグループがいない（Intent 261004-role-menu の U3、契約 C10）。 */
+    /** 操作の対象のグループがいない（2026-10-04 の U3、契約 C10）。 */
     GROUP_NOT_FOUND,
-    /** グループの名前がほかのグループと重なる（大文字と小文字を区別しない。Intent 261004-role-menu の U3）。 */
+    /** グループの名前がほかのグループと重なる（大文字と小文字を区別しない。2026-10-04 の U3）。 */
     GROUP_NAME_DUPLICATE,
-    /** メンバーかロールの割り当てが残るグループの削除（Intent 261004-role-menu の U3）。 */
+    /** メンバーかロールの割り当てが残るグループの削除（2026-10-04 の U3）。 */
     GROUP_IN_USE,
-    /** 操作の対象のロールがいない（Intent 261004-role-menu の U4、契約 C10）。 */
+    /** 操作の対象のロールがいない（2026-10-04 の U4、契約 C10）。 */
     ROLE_NOT_FOUND,
-    /** ロールの名前がほかのロールと重なる（大文字と小文字を区別しない。Intent 261004-role-menu の U4）。 */
+    /** ロールの名前がほかのロールと重なる（大文字と小文字を区別しない。2026-10-04 の U4）。 */
     ROLE_NAME_DUPLICATE,
-    /** 割り当てが残るロールの削除（Intent 261004-role-menu の U4）。 */
+    /** 割り当てが残るロールの削除（2026-10-04 の U4）。 */
     ROLE_IN_USE,
-    /** 今の DSL に無い対象への権限の設定（Intent 261004-role-menu の U4）。 */
+    /** 今の DSL に無い対象への権限の設定（2026-10-04 の U4）。 */
     PERMISSION_TARGET_NOT_IN_DSL,
-    /** 適用済みの DSL が無いときの権限の保存（Intent 261004-role-menu の U4）。 */
+    /** 適用済みの DSL が無いときの権限の保存（2026-10-04 の U4）。 */
     DSL_NOT_APPLIED,
-    /** 割り当ての外・存在しないロールへの作業ロールの切り替え（Intent 261004-role-menu の U4）。 */
+    /** 割り当ての外・存在しないロールへの作業ロールの切り替え（2026-10-04 の U4）。 */
     ROLE_NOT_ASSIGNED,
-    /** 権限の YAML の適用で、確かめの後にロール・設定・DSL が変わった（指紋の不一致。Intent 261004-role-menu の U4）。 */
+    /** 権限の YAML の適用で、確かめの後にロール・設定・DSL が変わった（指紋の不一致。2026-10-04 の U4）。 */
     ROLE_TRANSFER_STALE,
-    /** 主キーとビューの決まりで行えない操作（Intent 261016-business-data-views の U2。応答の code は 34 字のため短くした。BR11.6）。 */
+    /** 主キーとビューの決まりで行えない操作（2026-10-16 の U2。応答の code は 34 字のため短くした。BR11.6）。 */
     BUSINESS_ROW_OP_NOT_ALLOWED,
     /** 業務データの当たった行が 0（U2）。 */
     BUSINESS_ROW_NOT_FOUND,

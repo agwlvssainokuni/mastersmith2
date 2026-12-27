@@ -16,7 +16,7 @@
 package cherry.mastersmith.businessdata.domain;
 
 /**
- * 書き込みの SQL の失敗の理由（Intent 261016-business-data-views の U2、reliability-design.md の 2節、計画の D1〜D4）。業務処理の層が
+ * 書き込みの SQL の失敗の理由（2026-10-16 の U2、reliability-design.md の 2節、計画の D1〜D4）。業務処理の層が
  * 応答の code に写す（写しは {@code BusinessDataWriteService} の1か所）。
  */
 public enum RowWriteFailureReason {

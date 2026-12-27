@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 1ページの件数の選択（Intent 261016-business-data-views の U3 の L8、D11・D27、AC1.3.2）。
+// 1ページの件数の選択（2026-10-16 の U3 の L8、D11・D27、AC1.3.2）。
 // - make-you-chic-ui の Select（ネイティブの select）を FormField で名前に結ぶ。表（Table）の外に置く。
 // - make-you-chic-ui の Table に件数の選択が無いため、取り込み（依頼（5））までの手当て。取り込まれたら B7 で置き換える。
 // - src/shared/ は app/・features/ を読まない。名前と選択肢の文は呼ぶ側が渡す。

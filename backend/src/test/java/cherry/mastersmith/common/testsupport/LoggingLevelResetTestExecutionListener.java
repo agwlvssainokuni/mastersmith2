@@ -30,7 +30,7 @@ import org.springframework.test.context.support.AbstractTestExecutionListener;
 
 /**
  * Spring の文脈を使うテストの前に、ロガーの水準をそのテストの文脈の設定（{@code logging.level.*}）に合わせ直す
- * （Intent 261025-deps-perf-carryover の計画 B1・Spring Boot 4.1.2）。
+ * （2026-10-25 の計画 B1・Spring Boot 4.1.2）。
  *
  * <p>なぜ: 別のテストが {@code logging.level.<名前>=TRACE} を指定した文脈を起動すると、ロガーの水準は JVM の中に残る。
  * Spring Boot 4.1.1 まではキャッシュ中の文脈を一時停止するときにロギングの後片付けが走り、水準が戻っていた。

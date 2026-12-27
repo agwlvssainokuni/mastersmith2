@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * 既存の行の SQL の部品の {@code search} に渡す、参照先の読み取りの指定（Intent 261029-reference-lookup-cleanup の U1、ADR-002、
+ * 既存の行の SQL の部品の {@code search} に渡す、参照先の読み取りの指定（2026-10-29 の U1、ADR-002、
  * BR11.2・BR11.4、NFR 設計 performance-design.md 1.1、entities.md の ReferenceReadSpec）。指定が無いときは今の一覧と同じ動き。
  * 新しい SQL のメソッドは作らず、文ごとの時間の上限は持たない（渡す session の上限で絞る。BR8.4）。
  *

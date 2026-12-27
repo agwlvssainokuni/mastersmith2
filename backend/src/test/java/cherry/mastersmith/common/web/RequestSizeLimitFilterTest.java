@@ -183,7 +183,7 @@ class RequestSizeLimitFilterTest {
         assertThat(written).isEmpty();
     }
 
-    /** 本文の上限の道ごとの決まりと、断ったことの知らせ（Intent 260923-dsl-schema-loader の U4 の決定 A、NFR2.6）。 */
+    /** 本文の上限の道ごとの決まりと、断ったことの知らせ（2026-09-23 の U4 の決定 A、NFR2.6）。 */
     @Nested
     class Routes {
 

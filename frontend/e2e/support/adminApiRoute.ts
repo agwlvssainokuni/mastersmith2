@@ -30,7 +30,7 @@ export type AdminRouteMode = 'inspect' | 'measure-first' | 'measure-second'
 
 /**
  * 見本の応答（abort は通信の失敗の見本）。body は前もって JSON.stringify した本文の文字列で、口は直列化せずにそのまま
- * route.fulfill に渡す（Intent 261004-role-menu の U6 の L13、performance-design.md 4.1・9節の R-01。測りの中に直列化の
+ * route.fulfill に渡す（2026-10-04 の U6 の L13、performance-design.md 4.1・9節の R-01。測りの中に直列化の
  * 時間を入れないため）。body の形は status を必須にし、contentType は json の形と同じ規則（400 以上は
  * application/problem+json、それ以外は application/json）、失敗の数え方も同じ（NFR 設計の読み直し R-09）。
  */

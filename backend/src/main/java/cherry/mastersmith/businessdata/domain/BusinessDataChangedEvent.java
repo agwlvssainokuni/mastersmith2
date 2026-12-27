@@ -19,7 +19,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * 業務データの操作の出来事（アプリの中の知らせ、保存しない。Intent 261016-business-data-views の U2、契約 C5、BR11、entities.md の
+ * 業務データの操作の出来事（アプリの中の知らせ、保存しない。2026-10-16 の U2、契約 C5、BR11、entities.md の
  * BusinessDataChangedEvent）。書き込みの口から戻った後（対象DB の接続を返した後）か、⑥ で拒んだ直後に業務処理の層が出し、
  * {@code audit} が確定の後の受け取り（トランザクションが無いときも受ける）で監査の行に写す。
  *

@@ -20,7 +20,7 @@
 # 確かめること:
 #   1. compose.yaml・docker/perf/compose.yaml の app の mem_limit が、MASTERSMITH_CONTAINER_MEMORY なしで 2g、768m を渡すと 768m
 #   2. JVM の設定の口（MASTERSMITH_JAVA_OPTIONS）なしで、最大ヒープがコンテナのメモリの上限の 50%（空の値でも同じ。
-#      Intent 260925-storage-memory-fixes の FR2 で 75% から下げた）
+#      2026-09-25 の FR2 で 75% から下げた）
 #   3. MASTERSMITH_JAVA_OPTIONS で渡した割合（60%）とヒープ以外の上限（MaxMetaspaceSize=128m）が効く
 #   4. java がコンテナの PID 1 で動き（停止の合図を直接受け取る）、-Duser.timezone=Asia/Tokyo が残る
 #   5. compose.yaml の app は .env だけを読み、environment に MASTERSMITH_SAMPLE_TARGETDB_* を持たない。見本の対象DB の

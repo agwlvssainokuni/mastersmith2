@@ -16,7 +16,7 @@
 // axe-core を検査のページの中だけで動かす（U4 の NFR 設計 security-design.md 6節、NFR7.3・NFR9.4・NFR9.6）。
 // 本体は明示の devDependencies から Node の側で読み、page.evaluate で評価する（@axe-core/playwright と同じ読み込み方）。
 // bypassCSP・addScriptTag・検査のための道は使わない。画面の成果物（src・dist）からは読み込まない。
-// Intent 261016-business-data-views の U4（L3・L4、security-design.md の 1節・2節、U4-NFR4.5・5.3）:
+// 2026-10-16 の U4（L3・L4、security-design.md の 1節・2節、U4-NFR4.5・5.3）:
 // - 違反の要素は axe の選択子（target）ではなく鍵（axeElementKey.ts）で返す。選択子は page.evaluate の中でだけ使う。
 // - 規則 label-content-name-mismatch の passes・incomplete・violations の要素を鍵で返す（labelContentNameNodes）。
 // - 毎回、規則・鍵・件数だけを注記 axe-nodes に残す（計画の 10節の D5: A。選択子と値は持たない）。
@@ -49,8 +49,8 @@ export const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] as const
 
 /**
  * 流れたことを確かめる規則（版を上げてタグが変わり、黙って流れなくなることを防ぐ。6.4）。
- * label-content-name-mismatch（WCAG 2.5.3）は axe-core 4.14.0 で既定で流れるようになったため、Intent
- * 261016-business-data-views の B7（U4-NFR5.1）で足した。区分ごとの passes の確かめは labelContentNameProblems。
+ * label-content-name-mismatch（WCAG 2.5.3）は axe-core 4.14.0 で既定で流れるようになったため、
+ * 2026-10-16 の B7（U4-NFR5.1）で足した。区分ごとの passes の確かめは labelContentNameProblems。
  */
 export const REQUIRED_RULES = [
   'color-contrast',
@@ -149,7 +149,7 @@ export async function runAxe(page: Page): Promise<AxeSummary> {
 /**
  * 既知の違反（依頼者が受け入れた制約）の一覧。組（ブランドカラー）・規則・名前（鍵の owner。正規化した data-testid）で
  * 指定した make-you-chic-ui の primary の Button だけを既知として扱い、ほかの規則・ほかの要素・ほかの組の違反は失敗にする。
- * Intent 260925-user-management の U4 で、primary の Button（green 3.30:1・orange 3.56:1）を既知の違反としていたが、
+ * 2026-09-25 の U4 で、primary の Button（green 3.30:1・orange 3.56:1）を既知の違反としていたが、
  * make-you-chic-ui の固定先を 310e1ec に上げて、050〜080 の実測で当たらなくなったため
  * 一覧を空にした。既知の違反が無い間は、どの違反も失敗にする。仕組み（splitKnownViolations）は、次に既知の制約を受け入れる
  * ときのために残す。

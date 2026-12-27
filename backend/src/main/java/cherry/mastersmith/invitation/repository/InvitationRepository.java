@@ -34,8 +34,8 @@ import org.springframework.data.repository.query.Param;
  * {@link JpaRepository} の操作を使い、業務処理のトランザクションの中で呼ぶ。
  *
  * <ul>
- *   <li>行の排他の読み取りは独自の断片 {@link InvitationLockQueries} に置く（{@code PESSIMISTIC_WRITE}、待ちの上限 3 秒。Intent
- *       260930-user-admin の U3 で Spring Data の {@code @Lock} から移した）。待ちの時間切れは想定外の誤り（既存の 500 の扱い）で、
+ *   <li>行の排他の読み取りは独自の断片 {@link InvitationLockQueries} に置く（{@code PESSIMISTIC_WRITE}、待ちの上限 3 秒。
+ *       2026-09-30 の U3 で Spring Data の {@code @Lock} から移した）。待ちの時間切れは想定外の誤り（既存の 500 の扱い）で、
  *       例外の連なりを外へ出さず値を含まない例外に置き換える
  *   <li>メールアドレスは文字列にすると伏せる値の型で受け、SpEL で取り出す（メソッドの呼び出しの追跡が引数を文字列にするため）
  *   <li>問い合わせは名前つきの引数だけで組み立て、文字列の連結を使わない

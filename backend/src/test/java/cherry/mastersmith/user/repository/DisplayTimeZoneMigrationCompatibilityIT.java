@@ -38,7 +38,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 /**
- * V14（Intent 261102-timezone-ui-polish の U2、利用者の表の表示のタイムゾーンの列）の前の版との互換の結合テスト（H1・H2、
+ * V14（2026-11-02 の U2、利用者の表の表示のタイムゾーンの列）の前の版との互換の結合テスト（H1・H2、
  * NFR4.1.1〜NFR4.1.4）。{@code AuditMigrationCompatibilityIT} と同じ形で、Spring を起動せず Flyway と移行のファイルだけを使う。
  *
  * <p>前の版のアプリは V1〜V13 だけを持つ。前の版と同じ Flyway の設定で V1〜V13 だけを置いた場所を読ませ、V14 まで当てた内部DB で止まら

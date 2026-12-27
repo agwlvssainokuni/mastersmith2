@@ -15,7 +15,7 @@
  */
 // @vitest-environment node
 //
-// 業務データの記憶のテスト（Intent 261016-business-data-views の U3 の L3、計画 Step 5、U3-NFR4.2・4.22、R-04）。
+// 業務データの記憶のテスト（2026-10-16 の U3 の L3、計画 Step 5、U3-NFR4.2・4.22、R-04）。
 // 画面（DOM）を使わないため node の環境で流す。ブラウザの保存に触れないことは、vi.stubGlobal で置いた書き込みを記録する
 // だけの偽の localStorage・sessionStorage で確かめる（2巡目 段1）。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

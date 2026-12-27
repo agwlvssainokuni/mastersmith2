@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ログアウトの画面のテスト（Intent 261004-role-menu の U7 の D27、L11、security-design.md 5.2・5.3、NFR1.8）。
+// ログアウトの画面のテスト（2026-10-04 の U7 の D27、L11、security-design.md 5.2・5.3、NFR1.8）。
 // StrictMode で包んで描き、効果の二度の実行でも logout が1回になることを確かめる。
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

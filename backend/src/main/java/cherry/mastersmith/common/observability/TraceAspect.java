@@ -73,7 +73,7 @@ public class TraceAspect extends AbstractPointcutAdvisor {
      * 設定を当てた追跡の処理を作る。
      *
      * <p>引数と戻り値を宣言の型で一律に伏せ字にする {@link MaskingTraceInterceptor}（3巡目 伏せ字）を使う。行の排他の失敗（待ちの上限切れ・
-     * 行き詰まり）の例外の連なりを出さない扱い（{@link LockFailureSafeTraceInterceptor}。Intent 260930-user-admin の U3、I-D1）は、その
+     * 行き詰まり）の例外の連なりを出さない扱い（{@link LockFailureSafeTraceInterceptor}。2026-09-30 の U3、I-D1）は、その
      * 親のクラスが受け持つ。設定の項目と既定値は変えない。
      */
     static CustomizableTraceInterceptor createInterceptor(TraceProperties properties) {

@@ -23,7 +23,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * 参照先の検索 API の本文の形を確かめる純粋な関数（Intent 261029-reference-lookup-cleanup の U1、BR1.4、判定の順の ②）。DSL を見ず、
+ * 参照先の検索 API の本文の形を確かめる純粋な関数（2026-10-29 の U1、BR1.4、判定の順の ②）。DSL を見ず、
  * 名前の中身にも依らない（名前の存在を推測させないため、403 より前の 400 にする）。誤りは区別せず、{@code fieldErrors} を付けない 400
  * {@code VALIDATION_FAILED} にする。
  *

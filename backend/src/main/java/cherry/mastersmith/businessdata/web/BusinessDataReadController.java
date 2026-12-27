@@ -49,7 +49,7 @@ import org.springframework.web.bind.annotation.RestController;
  *   <li>{@code POST /api/tables/definition}: テーブルの定義
  *   <li>{@code POST /api/tables/rows/search}: 一覧と検索
  *   <li>{@code POST /api/tables/rows/get}: 行の詳細
- *   <li>{@code POST /api/tables/reference/rows}: 参照先の検索とラベルの1件読み（Intent 261029-reference-lookup-cleanup の U1、
+ *   <li>{@code POST /api/tables/reference/rows}: 参照先の検索とラベルの1件読み（2026-10-29 の U1、
  *       BR1.2・BR11.1）
  * </ul>
  *
@@ -138,7 +138,7 @@ public class BusinessDataReadController {
     }
 
     /**
-     * 参照先の検索とラベルの1件読みを返す（Intent 261029-reference-lookup-cleanup の U1、判定の順 BR1.2）。本文の形の誤りは DSL を見る
+     * 参照先の検索とラベルの1件読みを返す（2026-10-29 の U1、判定の順 BR1.2）。本文の形の誤りは DSL を見る
      * 前に、{@code fieldErrors} を付けない 400 にする（②）。名前・権限・DSL・行の有無の拒否はすべて 403 の同じ応答（③・⑥、
      * {@code fieldErrors} なし）。検索の {@code EQUALS} の値の型の誤りは 400 の {@code INVALID_VALUE}（④）。
      */

@@ -16,9 +16,9 @@
 // @vitest-environment node
 //
 //
-// 検索の入力から条件を作る・確かめる関数のテスト（Intent 261016-business-data-views の U3 の L6、F2 の 1、Q3: A、
+// 検索の入力から条件を作る・確かめる関数のテスト（2026-10-16 の U3 の L6、F2 の 1、Q3: A、
 // AC1.2.1〜AC1.2.6）。
-// 日時の条件（Intent 261102-timezone-ui-polish の U4、計画 Step 10、D23〜D29・D41、NFR2.1.5）。タイムゾーンは引数で明示に渡す。
+// 日時の条件（2026-11-02 の U4、計画 Step 10、D23〜D29・D41、NFR2.1.5）。タイムゾーンは引数で明示に渡す。
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as timeZoneModule from '../../shared/format/timeZone'
 import { compareDecimalText } from './decimalText'
@@ -143,7 +143,7 @@ describe('searchConditions', () => {
   })
 })
 
-describe('searchConditions for date time conditions (Intent 261102-timezone-ui-polish U4)', () => {
+describe('searchConditions for date time conditions (2026-11-02 U4)', () => {
   const at = field('at', { operator: 'RANGE', valueType: 'DATETIME_TZ' })
   const atEquals = field('atEq', { valueType: 'DATETIME_TZ' })
   const local = field('local', { operator: 'RANGE', valueType: 'DATETIME' })

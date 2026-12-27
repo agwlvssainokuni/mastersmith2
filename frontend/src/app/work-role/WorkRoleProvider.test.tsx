@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 作業ロールの状態のテスト（Intent 261004-role-menu の U7 の L3、D4・D7・D8・4.1、NFR2.2・NFR2.9・NFR2.11、計画
+// 作業ロールの状態のテスト（2026-10-04 の U7 の L3、D4・D7・D8・4.1、NFR2.2・NFR2.9・NFR2.11、計画
 // 12節 D-4・D-8）。API は偽物に差し替え、遅れた応答は解決を手で決める約束で作る。
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

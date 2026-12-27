@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 自分の権限の画面（S8、Should）の文言（Intent 261004-role-menu の U7 の D24〜D26・D29、frontend-components.md の
+// 自分の権限の画面（S8、Should）の文言（2026-10-04 の U7 の D24〜D26・D29、frontend-components.md の
 // 7節・9節）。鍵は `mypermissions.` で始め、ja・en を対で置く。共有の木の文言もここに持つ。対象の表示名とロールの名前は
 // 訳さず、React の文字として描く。
 import type { FeatureMessages } from '../../app/registry/types'

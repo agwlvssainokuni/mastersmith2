@@ -53,7 +53,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * ロールの割り当てと外し、割り当ての読み取りの業務処理（Intent 261004-role-menu の U4、{@code logical-components.md} の L3、FS の 2.8、
+ * ロールの割り当てと外し、割り当ての読み取りの業務処理（2026-10-04 の U4、{@code logical-components.md} の L3、FS の 2.8、
  * BR6・BR8.1・BR8.2・BR8.5・BR11・BR12.1）。
  *
  * <p>このクラスには {@code @Transactional} を付けず、トランザクションを {@link TransactionTemplate} で作る。変える操作は、store を呼ぶ

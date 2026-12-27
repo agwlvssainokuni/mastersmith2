@@ -22,13 +22,13 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * UserAdministration の問題の種類（Intent 260930-user-admin の U3、BR2.3・NFR8.1、契約のエラーの code の一覧）。1つの code に1つの
- * 状態コードを固定する。B4（Intent 260930-user-admin の U3 後半）で5つの操作の 409 を足した。
+ * UserAdministration の問題の種類（2026-09-30 の U3、BR2.3・NFR8.1、契約のエラーの code の一覧）。1つの code に1つの
+ * 状態コードを固定する。B4（2026-09-30 の U3 後半）で5つの操作の 409 を足した。
  *
  * <p>入力の誤りは既存の {@code VALIDATION_FAILED}（400）、未認証は既存の {@code AUTHENTICATION_REQUIRED}（401）、管理者でないは既存の
  * {@code ACCESS_DENIED}（403）を使うため、ここには置かない。説明文に対象の利用者のメールアドレス・氏名・ID を載せない。
  *
- * <p>対象の利用者がいない（{@code USER_NOT_FOUND}、404）は、Intent 261004-role-menu の U3 で {@link UserProblemTypes} へ移した（U3 の
+ * <p>対象の利用者がいない（{@code USER_NOT_FOUND}、404）は、2026-10-04 の U3 で {@link UserProblemTypes} へ移した（U3 の
  * BR10.2。code・状態コード・文言は変えていない）。{@link #of(RejectionReason)} はその定義を返し、{@link #all()} には含めない（起動時の
  * 一覧は {@code UserProblemTypeCatalog} が持つ。code の二重の定義は起動時の検査で起動を止めるため）。
  */

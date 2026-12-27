@@ -15,8 +15,7 @@
  */
 //
 // ビルドした WAR で、招待の管理の画面（U5）の表示の設定の組ごとのアクセシビリティと、一覧と次のページが出るまでの時間を
-// 確かめる（Intent 260925-user-management の U5。NFR6.1・NFR6.2・NFR7.3・NFR7.4・NFR9.3・NFR9.9）。
-// - 流れの E2E ではないため、team.md の「機能の Intent ごとに代表の流れを1本まで」に数えない。
+// 確かめる（2026-09-25 の U5。NFR6.1・NFR6.2・NFR7.3・NFR7.4・NFR9.3・NFR9.9）。
 // - 組ごとに1つのテスト（18 組）。ログインの画面から初期管理者でログインし、サイドバーの「利用者の招待」から開く。
 //   一覧の API（GET /api/admin/invitations?page=…）の答えだけを見本（support/invitationFixtures.ts）に差し替え、
 //   一覧（行あり）→ 招待の入力の Modal → 取り消しの確かめの Modal（(a)・(b) は警告も）の状態で検査する。
@@ -27,12 +26,12 @@
 // - (c) の組では、Tab でフォーカスした行の「取り消す」が表示の幅の中に入ることを確かめる（矢印のキーは使わない。
 //   機能設計の承認の場の U5 R-01）。
 // - 既知の違反は、状態ごとの名前の一覧（support/axe.ts の INVITATION_KNOWN_VIOLATIONS）で扱う。make-you-chic-ui の固定先を 310e1ec に
-//   上げて（Intent 260928-quality-followup の FR1）、green・orange の組の primary の Button のコントラスト不足が当たらなく
+//   上げて（2026-09-28 の FR1）、green・orange の組の primary の Button のコントラスト不足が当たらなく
 //   なったため、一覧は空で、どの違反も失敗にする。
 // - 画面の時間は記録だけで失敗させない（統合の関門にしない）。CSP の違反・画面の問題・本物の応答と見本の形の違いは失敗にする。
 // - test.step の題・注記・添付に、アクセストークン・パスワード・初期管理者と測定の招待のメールアドレスを入れない。
 // - 既存の 010〜050 は変えない。
-// - Intent 261003-user-admin-followup の FR1.4: 招待の入力と取り消しの確かめを「やめる」で閉じた後に、開いた元のボタンへ
+// - 2026-10-03 の FR1.4: 招待の入力と取り消しの確かめを「やめる」で閉じた後に、開いた元のボタンへ
 //   フォーカスが戻ることを確かめる（流れは足さない）。
 import { expect, test, type Page } from '@playwright/test'
 import { loginAsAdmin, openSidebarItem } from './support/adminLogin'
@@ -151,7 +150,7 @@ async function checkState(
 }
 
 test.describe('060 invitation screen accessibility on the built WAR', () => {
-  // 18 組に、360px の悪い側の組を足す（Intent 261015-deps-ui-carryover の FR12.1 の K2・dsl-v2 R-04）。
+  // 18 組に、360px の悪い側の組を足す（2026-10-15 の FR12.1 の K2・dsl-v2 R-04）。
   for (const combo of [...DISPLAY_COMBOS, WORST_360_COMBO]) {
     test(`invitations ${combo.name}`, async ({ page }) => {
       const watch = await watchPage(page)
@@ -196,7 +195,7 @@ test.describe('060 invitation screen accessibility on the built WAR', () => {
         await checkState(page, combo, 'inviteDialog')
         await page.getByTestId('invitation-invite-cancel').click()
         await expect(page.getByTestId('invitation-invite-dialog')).toBeHidden()
-        // 閉じた後に開いた元の「招待する」へフォーカスが戻る（Intent 261003-user-admin-followup の FR1.4）。
+        // 閉じた後に開いた元の「招待する」へフォーカスが戻る（2026-10-03 の FR1.4）。
         await expect(page.getByTestId('invitation-invite-button')).toBeFocused()
       })
 
@@ -206,7 +205,7 @@ test.describe('060 invitation screen accessibility on the built WAR', () => {
         await checkState(page, combo, 'revokeDialog')
         await page.getByTestId('invitation-revoke-cancel').click()
         await expect(page.getByTestId('invitation-revoke-dialog')).toBeHidden()
-        // 閉じた後に開いた元の行の「取り消す」へフォーカスが戻る（Intent 261003-user-admin-followup の FR1.4）。
+        // 閉じた後に開いた元の行の「取り消す」へフォーカスが戻る（2026-10-03 の FR1.4）。
         await expect(firstRevoke).toBeFocused()
       })
 

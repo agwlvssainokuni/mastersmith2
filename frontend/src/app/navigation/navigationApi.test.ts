@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 業務のメニューの API の関数のテスト（Intent 261004-role-menu の U7 の L2、D3、NFR1.4）。
+// 業務のメニューの API の関数のテスト（2026-10-04 の U7 の L2、D3、NFR1.4）。
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { resetApiClient } from '../../shared/api-client/apiClient'
 import { getNavigation, NAVIGATION_API, parseNavigation } from './navigationApi'
@@ -129,7 +129,7 @@ describe('navigationApi', () => {
   })
 })
 
-describe('navigationApi tableKind (Intent 261102-timezone-ui-polish U5, D9)', () => {
+describe('navigationApi tableKind (2026-11-02 U5, D9)', () => {
   const withKind = (extra: Record<string, unknown>) => ({
     items: [{ ...leafNode, ...extra }],
     emptyReason: null,

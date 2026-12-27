@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S6 開けない・つながらないときの表示のテスト（Intent 261016-business-data-views の U3 の L7、D6・F8、機能設計の 6.1）。
+// S6 開けない・つながらないときの表示のテスト（2026-10-16 の U3 の L7、D6・F8、機能設計の 6.1）。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'

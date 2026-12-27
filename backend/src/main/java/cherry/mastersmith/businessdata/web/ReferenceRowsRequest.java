@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 参照先の検索とラベルの1件読みの API の本文（{@code POST /api/tables/reference/rows}、Intent 261029-reference-lookup-cleanup の U1、
+ * 参照先の検索とラベルの1件読みの API の本文（{@code POST /api/tables/reference/rows}、2026-10-29 の U1、
  * 契約 C2 の {@code ReferenceRowsRequest}）。参照先の名前は受け取らず、参照元の名前だけを受ける。ページの番号は整数でない値も
  * 見分けられるよう数のまま受ける。本文の知らない項目は読み取りで捨てる。
  */

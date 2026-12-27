@@ -489,7 +489,7 @@ class UserAccountServiceTest {
                 .hasMessage("利用者がいません: userId=10");
     }
 
-    // ---- 初期管理者の救済（Intent 261004-safety-carryover の FR1.1〜FR1.3・NFR3） ----
+    // ---- 初期管理者の救済（2026-10-04 の FR1.1〜FR1.3・NFR3） ----
 
     private static final String RESCUE_EMAIL = "rescue@example.com";
 

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 日時の欄のテスト（Intent 261102-timezone-ui-polish の U4、計画 Step 12、D13〜D15・D18・D21・D39・D40、security-design.md 2.6）。
+// 日時の欄のテスト（2026-11-02 の U4、計画 Step 12、D13〜D15・D18・D21・D39・D40、security-design.md 2.6）。
 // タイムゾーンと今の時刻は引数で明示に渡す（機械の既定のタイムゾーンに預けない）。
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

@@ -17,7 +17,7 @@
 // 未保存の変更の確かめの Modal のテスト。
 // alertdialog・はじめのフォーカスは「留まる」・Escape は「留まる」と同じ・押した方の口が呼ばれる。「移る」を押す流れは、画面の
 // テスト（BusinessDataFormPage.test.tsx・RoleDetailPage.test.tsx）に任せた（3巡目 層の重なりで、ここから消した）。
-// Intent 261016-business-data-views の U3 で src/shared/ へ移し、文言と data-testid の頭を props で受ける形にした。
+// 2026-10-16 の U3 で src/shared/ へ移し、文言と data-testid の頭を props で受ける形にした。
 // roleadmin の文言で描いたときの振る舞いは PermissionPanel.test.tsx が確かめる。
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

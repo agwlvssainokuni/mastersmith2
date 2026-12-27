@@ -90,7 +90,7 @@ public abstract class OperationGateBarrier<O> {
             released.countDown();
         }
 
-        /** 点に来て止まったスレッドを返す（Intent 261016-business-data-views の U5、{@code logical-components.md} 4.3）。 */
+        /** 点に来て止まったスレッドを返す（2026-10-16 の U5、{@code logical-components.md} 4.3）。 */
         public Thread arrivedThread() {
             return arrivedThread;
         }
@@ -129,7 +129,7 @@ public abstract class OperationGateBarrier<O> {
             await(passed, "点を通らなかった: " + point + " " + operation + " " + key);
         }
 
-        /** 最初に点を通ったスレッドを返す（Intent 261016-business-data-views の U5、{@code logical-components.md} 4.3）。 */
+        /** 最初に点を通ったスレッドを返す（2026-10-16 の U5、{@code logical-components.md} 4.3）。 */
         public Thread passedThread() {
             return passedThread.get();
         }

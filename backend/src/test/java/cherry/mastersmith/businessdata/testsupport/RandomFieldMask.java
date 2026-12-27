@@ -21,8 +21,8 @@ import java.util.regex.Pattern;
  * 応答の本文とログの、実行ごとに変わる欄（トレースID・スパンID・Problem Details の type の URL の番号）を伏せる（テストからだけ使う）。
  *
  * <p>「本文・ログに行の値が含まれない」を短い数字の目印（{@code 838}・8 桁の主キーの値など）で確かめると、乱数の16進のトレースID
- * や、テストのたびに変わるアプリの番号（{@code http://localhost:<番号>/api/problems/…}）に偶然に当たって落ちることがある（Intent
- * 261016-business-data-views の U3 の B6 で、{@code AbstractBusinessDataReadIT} の {@code 838} がトレースID {@code …c83841…} に
+ * や、テストのたびに変わるアプリの番号（{@code http://localhost:<番号>/api/problems/…}）に偶然に当たって落ちることがある（
+ * 2026-10-16 の U3 の B6 で、{@code AbstractBusinessDataReadIT} の {@code 838} がトレースID {@code …c83841…} に
  * 当たって落ちた）。確かめる前にこの関数を通し、乱数の欄だけを決まった文字に置き換える。ほかの欄（detail・title・fieldErrors・
  * ログの message など）はそのまま残すため、行の値の漏れは今までどおり見つかる。
  */

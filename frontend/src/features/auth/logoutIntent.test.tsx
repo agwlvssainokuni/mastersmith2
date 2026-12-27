@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ログアウトの印のテスト（Intent 261004-role-menu の U7 の L11、security-design.md 5.1・5.3、依頼者の決定 G1: A）。
+// ログアウトの印のテスト（2026-10-04 の U7 の L11、security-design.md 5.1・5.3、依頼者の決定 G1: A）。
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'

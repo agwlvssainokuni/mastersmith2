@@ -103,13 +103,13 @@ mastersmith:
       # 問い合わせ1回の待ちの上限（業務データの詳細）。読み取りのドライバーの通信の待ちは、生成・照合・一覧・詳細・参照先の5つの
       # 上限の最も長いもの + 5 秒
       detail: ${MASTERSMITH_TARGET_DB_QUERY_TIMEOUT_DETAIL:5s}
-      # 問い合わせ1回の待ちの上限（他テーブル参照の参照先の選択肢・検索・ラベル・保存前の確かめ。Intent 261029-reference-lookup-cleanup
+      # 問い合わせ1回の待ちの上限（他テーブル参照の参照先の選択肢・検索・ラベル・保存前の確かめ。2026-10-29
       # の U1）。1 秒以上。1 秒未満は項目の名前だけを WARN で出し、対象DB 全体を使わない（起動は続く）
       reference: ${MASTERSMITH_TARGET_DB_QUERY_TIMEOUT_REFERENCE:5s}
       # 書き込みの文1回の待ちの上限（事前の問い合わせ・書き込みの文・違反の後の確かめのそれぞれに付ける。U2）。書き込みのドライバーの
       # 通信の待ちは、この値 + 5 秒（読み取りの通信の待ちには入れない）
       write: ${MASTERSMITH_TARGET_DB_QUERY_TIMEOUT_WRITE:5s}
-    # 定義の取得（作成・更新の用途）で参照先の選択肢を読む全体の待ちの上限（Intent 261029-reference-lookup-cleanup の U1）。1 秒以上。
+    # 定義の取得（作成・更新の用途）で参照先の選択肢を読む全体の待ちの上限（2026-10-29 の U1）。1 秒以上。
     # 1 秒未満は項目の名前だけを WARN で出し、対象DB 全体を使わない（起動は続く）。最後の文は切り上げのため最大 1 秒未満この値を
     # 超えうるため、最悪は約 11 秒（既定）＋ 権限の写しの読み取り ＋ 接続を借りる待ち（最大 3 秒）
     reference-read-total: ${MASTERSMITH_TARGET_DB_REFERENCE_READ_TOTAL:10s}
@@ -143,7 +143,7 @@ mastersmith:
     # 差出人の表示名。無ければ MasterSmith
     from-name: ${MASTERSMITH_MAIL_FROM_NAME:}
   appearance:
-    # インスタンスの見た目の設定（Intent 260925-user-management の U8）。ログインなしの GET /api/appearance で画面へ渡す。
+    # インスタンスの見た目の設定（2026-09-25 の U8）。ログインなしの GET /api/appearance で画面へ渡す。
     # 大文字・小文字と前後の空白は問わない。無い・空なら既定を使う（警告なし）。許されない値は既定を使い、起動時に項目ごとに
     # WARN を1件出す（起動は止めない。設定された値はログに出さない）。変更はアプリの起動し直しで当たる。
     # ブランドカラー: blue・green・purple・orange のどれか（既定 blue）
@@ -151,7 +151,7 @@ mastersmith:
     # フォントファミリー: sans・serif のどれか（既定 sans）
     font-family: ${MASTERSMITH_APPEARANCE_FONT_FAMILY:}
   invitation:
-    # 招待と登録の完了（Intent 260925-user-management の U3）。既定値は Java の設定の型（InvitationProperties）の既定値と同じにする。
+    # 招待と登録の完了（2026-09-25 の U3）。既定値は Java の設定の型（InvitationProperties）の既定値と同じにする。
     # 招待のリンクのベースURL は mastersmith.web.base-url（MASTERSMITH_WEB_BASE_URL）を使う（新しい項目を足さない）。
     # ベースURL とメールの送信の設定の両方がそろうときだけ招待を使える（足りなければ招待と送り直しだけを 503 で断る。起動は続く）。
     # 招待の有効期限の長さ。1 時間以上で、1 時間で割り切れる長さ（例: 24h・48h）。0 以下・割り切れない値（例: 90m）は起動を止める。
@@ -200,7 +200,7 @@ spring:
       maximum-pool-size: ${MASTERSMITH_DB_MAXIMUM_POOL_SIZE:30}
       # 接続を借りる待ちの上限（ミリ秒）
       connection-timeout: 5000
-      # アプリを止めずに内部DB のファイルを詰め直すための、HikariCP の標準の JMX の操作（Intent 260925-storage-memory-fixes）。
+      # アプリを止めずに内部DB のファイルを詰め直すための、HikariCP の標準の JMX の操作（2026-09-25）。
       # H2 は接続が1本でも開いている間は詰め直さないため、運用の道具（docker/hikari-pool.sh の compact）が、プールの MBean
       # （com.zaxxer.hikari:type=Pool (mastersmith-db)。名前に上の pool-name が入る）の一時停止 → 接続の破棄 → 0 本を待つ → 再開
       # を呼ぶ。最後の接続が閉じたときに、接続先の DEFRAG_ALWAYS=TRUE に従って H2 が詰め直す（この指定が無いと縮まない）。
@@ -261,7 +261,7 @@ server:
   tomcat:
     # 本文を読む前に断った要求（DSL の重い操作の 503 DSL_BUSY・本文の大きさの 413 など）でも、10 MiB までの本文を読み捨ててから
     # 応答を返し、送り手に応答が届くようにする（既定の 2 MB を超えると接続を切り、送り手に応答が届かない回がある）。読み捨てる
-    # だけでヒープに貯めない（Intent 261004-role-menu の dsl-v2 の Infrastructure Design の承認の場の決定 (1)、role の基盤の設計の
+    # だけでヒープに貯めない（2026-10-04 の dsl-v2 の Infrastructure Design の承認の場の決定 (1)、role の基盤の設計の
     # Q1: A）。
     max-swallow-size: 11MB
   compression:
@@ -308,10 +308,10 @@ management:
       application: ${spring.application.name}
     distribution:
       # 95 パーセンタイルの警報とダッシュボード（docker/monitoring/）のため、決めた境界だけのバケットを出す
-      # （Intent 260928-quality-followup の FR4.1・FR4.2）。既定のバケット（percentiles-histogram、数十個）は使わず、
+      # （2026-09-28 の FR4.1・FR4.2）。既定のバケット（percentiles-histogram、数十個）は使わず、
       # 系列の数を境界の数と +Inf だけに絞る（NFR3）。
       slo:
-        # 警報のしきい値 500 ms（確認用 API、Intent 260929-log-deps-cleanup）・1000 ms を境界に含める。
+        # 警報のしきい値 500 ms（確認用 API、2026-09-29）・1000 ms を境界に含める。
         http.server.requests: 100ms,250ms,500ms,1000ms,2000ms,5000ms
         # メールの送信は、送信の時間切れを含む 10000 ms までにする。
         mastersmith.mail.send: 100ms,250ms,500ms,1000ms,2000ms,5000ms,10000ms
@@ -378,7 +378,7 @@ logging:
     #   H2 の違反の文に重なった値（メールアドレス）が入り、Hibernate がアプリへ例外を渡す前にそのまま WARN に出す。
     #   メールアドレスをアプリのログに出さない決まり（project.md の Forbidden）を破るため。違反はアプリが業務の結果の型
     #   （EmailAlreadyUsed・招待中の勝った側）で受けるため、このログが無くても業務の扱いは変わらない。
-    #   ロールと権限（Intent 261004-role-menu の U4）でも、名前の鍵 uk_roles_name_key・権限の設定の主キー
+    #   ロールと権限（2026-10-04 の U4）でも、名前の鍵 uk_roles_name_key・権限の設定の主キー
     #   pk_permission_settings・外部キー fk_permission_settings_role の違反の文に、ロールの名前と ID・対象の名前が入る。
     #   違反は role.store が結果の型（NameTaken・Referenced など）で受けるため、このログが無くても業務の扱いは変わらない
     #   （security-design.md 4.1。消すと ApplicationSecretLeakIT と、一意の違反の重なりを確かめる GroupNameConflictIT・RoleAuditIT・
@@ -398,7 +398,7 @@ logging:
     # 代わりに失うもの: 応答を書き始めた後（確定した後）に例外がサーブレットの外へ出たときは /error へ回らないため、その例外は
     #   このロガーでしか出ず、ログに残らなくなる（docs/operations.md の「例外のログ」を参照）。今のアプリの API は応答を流しながら書く形ではない。
     "[org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/].[dispatcherServlet]]": OFF
-    # Spring の JDBC の部品が文の引数の値を TRACE に出すログ（StatementCreatorUtils）は出さない（Intent 261004-role-menu の U4、
+    # Spring の JDBC の部品が文の引数の値を TRACE に出すログ（StatementCreatorUtils）は出さない（2026-10-04 の U4、
     #   security-design.md 4.3）。
     # なぜ: 権限の YAML の適用（role.store）は JdbcTemplate のバッチで設定の行を書き、引数にロールの ID・対象の名前・権限の値が入る。
     #   TRACE を広げて調べるときにも、YAML の中身をログに出さない（NFR1.9。消すと ApplicationSecretLeakIT が落ちる）。

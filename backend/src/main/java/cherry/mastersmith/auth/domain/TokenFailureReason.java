@@ -29,6 +29,6 @@ public enum TokenFailureReason {
     TOKEN_EXPIRED,
     /** 利用者が DB にいない。 */
     USER_NOT_FOUND,
-    /** 利用者が利用停止中（Intent 260930-user-admin の U1。アクセス拒否の出来事にはしない）。 */
+    /** 利用者が利用停止中（2026-09-30 の U1。アクセス拒否の出来事にはしない）。 */
     USER_SUSPENDED
 }

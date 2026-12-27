@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 /**
- * 利用者の管理（Intent 260930-user-admin の U3、部品 UserAdministration）。管理者だけが使う利用者の一覧と、氏名・言語の変更、
+ * 利用者の管理（2026-09-30 の U3、部品 UserAdministration）。管理者だけが使う利用者の一覧と、氏名・言語の変更、
  * 管理の操作の業務の決まりを持つ。自分の表は持たず、{@code user}・{@code auth} の業務処理の口と値の型を使う。
  */
 package cherry.mastersmith.useradmin;

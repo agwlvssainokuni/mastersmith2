@@ -18,7 +18,7 @@
 // Modal（role="alertdialog"、背景のクリックで閉じない、はじめのフォーカスは「留まる」）。Escape・[×] は「留まる」と
 // 同じ。閉じた後のフォーカスは、開いたときにフォーカスのあった要素がタブなら選んでいるタブへ戻す（矢印のキーで
 // 別のタブへ移ろうとして止めたとき、選ばれていないタブにフォーカスが残らないため）。それ以外は Modal の既定の戻し。
-// Intent 261016-business-data-views の U3（D25）で features/roleadmin/ から移した。src/shared/ は機能を読まないため、文言は
+// 2026-10-16 の U3（D25）で features/roleadmin/ から移した。src/shared/ は機能を読まないため、文言は
 // props で受け、data-testid の頭も呼ぶ側が決める（roleadmin は今の roleadmin-leave-* のまま）。
 import { Button, Modal } from 'make-you-chic-ui'
 import { useRef, useState } from 'react'

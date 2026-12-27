@@ -53,7 +53,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 利用者の行の排他の結合テスト（Intent 260930-user-admin の U3、BR3.1・BR3.3・BR3.5、NFR4.3・NFR4.5、{@code reliability-design.md}
+ * 利用者の行の排他の結合テスト（2026-09-30 の U3、BR3.1・BR3.3・BR3.5、NFR4.3・NFR4.5、{@code reliability-design.md}
  * 1.4・2.1・4節の本番版）。
  *
  * <p>内部DB はクラスごとの一時ディレクトリの H2 で、テストの間でデータを持ち越すため、各テストは自分で作った利用者の ID だけで確かめる。
@@ -147,7 +147,7 @@ class UserRowLockRepositoryIT {
             assertThat(holder.lockedRows()).isEqualTo(1);
             locking = executor.submit(() -> lockAdminRows(target));
             // 文が admin2 の排他を待って止まるまで待つ（実行中になっただけでは、まだ admin1 を取っていないことがある。
-            // 結合テストを並べた CI で落ちたため、Intent 261108-ci-checks-release で awaitExecuting から替えた）。
+            // 結合テストを並べた CI で落ちたため、2026-11-08 で awaitExecuting から替えた）。
             H2SessionWaits.awaitBlocked(databaseUrl, "%from users%for update%", Duration.ofSeconds(2), locking::isDone);
 
             // admin2 で待っている間、それより小さい ID の行は排他され、大きい ID の行はまだ排他されていない。

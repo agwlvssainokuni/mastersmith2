@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// E2E の axe の結果の確かめ（L5）・記録の形（L6）・違反の文の単体のテスト（Intent 261016-business-data-views の U4、
+// E2E の axe の結果の確かめ（L5）・記録の形（L6）・違反の文の単体のテスト（2026-10-16 の U4、
 // logical-components.md の 3節、security-design.md の 1節、U4-NFR4.5・5.3・5.4、計画の 10節の D5: A）。
 // ブラウザも axe-core も使わず、手で組んだ要約（AxeSummary の形）で確かめる。
 import { describe, expect, it } from 'vitest'

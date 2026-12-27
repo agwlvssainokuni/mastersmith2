@@ -36,10 +36,10 @@ import org.hibernate.annotations.Immutable;
  * <p>DSL の操作の出来事では、操作した管理者の利用者 ID・DSL の識別・出どころ・
  * 受け付けなかった投入の理由の種類も記録する（V6 で足した NULL を許す列）。DSL の本文と対象DB の接続先は持たない。
  *
- * <p>対象の利用者・対象の招待（V7 で足した NULL を許す列。Intent 260925-user-management の契約 C8）を持つ。パスワードの変更では
+ * <p>対象の利用者・対象の招待（V7 で足した NULL を許す列。2026-09-25 の契約 C8）を持つ。パスワードの変更では
  * 操作した人と対象の利用者の両方に本人を記録する。既存の出来事では空のまま。
  *
- * <p>起動時の出来事（初期管理者の作成・救済。Intent 261004-safety-carryover の FR1.5・FR1.6・FR1.6a）は、要求を持たないため
+ * <p>起動時の出来事（初期管理者の作成・救済。2026-10-04 の FR1.5・FR1.6・FR1.6a）は、要求を持たないため
  * 接続元に決まった値 {@code system} を入れ、操作した人・メールアドレス・User-Agent・要求のパス・トレースID・DSL の項目・対象の招待は
  * 空にする。救済の行では、当たった条件（例 {@code SUSPENDED+NO_ADMIN+PASSWORD}）を {@code rejection_kind} の列に入れる。列の名前
  * （受け付けなかった投入の理由の種類）と使い方がずれるが、結果が成功の行に失敗の理由（{@code failure_reason}）を入れないため、また列を
@@ -123,7 +123,7 @@ public class AuditEvent {
     @Column(name = "detail", updatable = false, length = MAX_DETAIL_LENGTH)
     private String detail;
 
-    /** 業務データの操作の対象のスキーマ（Intent 261016-business-data-views の U2、V13）。 */
+    /** 業務データの操作の対象のスキーマ（2026-10-16 の U2、V13）。 */
     @Column(name = "target_schema", updatable = false, length = 255)
     private String targetSchema;
 
@@ -160,7 +160,7 @@ public class AuditEvent {
         this.traceId = traceId;
     }
 
-    /** DSL の操作の監査イベントを作る（Intent 260923-dsl-schema-loader の U4、契約 C7）。 */
+    /** DSL の操作の監査イベントを作る（2026-09-23 の U4、契約 C7）。 */
     public AuditEvent(
             Instant occurredAt,
             AuditEventType eventType,
@@ -180,7 +180,7 @@ public class AuditEvent {
     }
 
     /**
-     * 対象を持つ監査イベントを作る（Intent 260925-user-management の契約 C8。例: パスワードの変更）。メールアドレス・要求のパス・
+     * 対象を持つ監査イベントを作る（2026-09-25 の契約 C8。例: パスワードの変更）。メールアドレス・要求のパス・
      * DSL の項目は空にする。
      */
     public static AuditEvent withTarget(
@@ -203,7 +203,7 @@ public class AuditEvent {
     }
 
     /**
-     * ロール・グループを対象に持つ監査イベントを作る（Intent 261004-role-menu の U3・U4、契約 C10、U3 の BR8.4〜BR8.6）。メールアドレス・
+     * ロール・グループを対象に持つ監査イベントを作る（2026-10-04 の U3・U4、契約 C10、U3 の BR8.4〜BR8.6）。メールアドレス・
      * 要求のパス・DSL の項目・対象の招待は空にする。
      *
      * <p>{@code detail} は呼び出し元が決めた型から作った JSON の文字列で、Java の文字列の長さ（UTF-16 の単位）で
@@ -237,7 +237,7 @@ public class AuditEvent {
     }
 
     /**
-     * 業務データの操作の監査イベントを作る（Intent 261016-business-data-views の U2、契約 C5、BR11.2〜BR11.4）。対象のスキーマ・テーブル・
+     * 業務データの操作の監査イベントを作る（2026-10-16 の U2、契約 C5、BR11.2〜BR11.4）。対象のスキーマ・テーブル・
      * 作業ロールは足した列に、主キーは {@code detail} に置く。{@code detail} の切り詰めは呼び出し側（businessdata）が行い、上限を超える
      * 値は作らない（切り詰めない。NFR 要件の承認の場の U2 R-01）。
      *
@@ -269,7 +269,7 @@ public class AuditEvent {
     }
 
     /**
-     * 起動時の出来事（要求を持たない出来事）の監査イベントを作る（Intent 261004-safety-carryover の FR1.5・FR1.6・FR1.6a）。
+     * 起動時の出来事（要求を持たない出来事）の監査イベントを作る（2026-10-04 の FR1.5・FR1.6・FR1.6a）。
      *
      * <p>結果は成功。操作した人・メールアドレス・失敗の理由・User-Agent・要求のパス・トレースID・DSL の項目・対象の招待は空にする。
      * {@code rejectionKind} には救済で当たった条件を入れる（作成では null。列の使い方はクラスの説明のとおり）。

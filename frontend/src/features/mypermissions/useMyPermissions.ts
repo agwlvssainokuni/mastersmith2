@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S8 自分の権限の状態（Intent 261004-role-menu の U7 の L10、functional-spec.md の D24・D25・W8.1〜W8.3・4.4、
+// S8 自分の権限の状態（2026-10-04 の U7 の L10、functional-spec.md の D24・D25・W8.1〜W8.3・4.4、
 // frontend-components.md の 7節、NFR2.9、計画 12節 D-5）。
 // - 最上位（スキーマの段）を読み、作業ロール（current の roleId・切り替えの回数）か表示の言語が変わったら、選びと開閉を
 //   捨てて最上位から読み直す（表示名をサーバーが要求の言語で選ぶため、D-5）。

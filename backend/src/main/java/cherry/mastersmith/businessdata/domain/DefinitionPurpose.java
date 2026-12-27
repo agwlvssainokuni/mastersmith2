@@ -16,7 +16,7 @@
 package cherry.mastersmith.businessdata.domain;
 
 /**
- * 定義の取得の用途（Intent 261029-reference-lookup-cleanup の U1、契約 C2 の {@code purpose}、entities.md の DefinitionPurpose）。
+ * 定義の取得の用途（2026-10-29 の U1、契約 C2 の {@code purpose}、entities.md の DefinitionPurpose）。
  * 作成・更新のときだけ参照先を読む。本文に無いときは {@link #VIEW}。
  */
 public enum DefinitionPurpose {

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 140 の画面の時間の測りの部品（Intent 261004-role-menu の U6、performance-design.md 4.2〜4.4・9節の R-01・R-02）。
+// 140 の画面の時間の測りの部品（2026-10-04 の U6、performance-design.md 4.2〜4.4・9節の R-01・R-02）。
 // - 時計は画面の中の performance.now() の1つだけ。テストの側の時計と組にしない。聞き手と見張りは page.evaluate で入れ、
 //   アプリのコードには入れない。
 // - 測り始め: 操作から測る項目は click・change の捕捉の段で、event.target.closest(選択子) が当たったときだけ記録する

@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 乱数の欄を伏せる関数のテスト（Intent 261016-business-data-views の U3 の B6、generation-notes の N-32）。 */
+/** 乱数の欄を伏せる関数のテスト（2026-10-16 の U3 の B6、generation-notes の N-32）。 */
 class RandomFieldMaskTest {
 
     /** 実際に落ちた応答と同じ形（トレースID に 838 を含み、type の番号にも 838 を含む） */

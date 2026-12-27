@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 入力不可の参照の項目のテスト（Intent 261029-reference-lookup-cleanup の U3、D11〜D14、security-design.md 2.1・2.4、NFR 設計の
+// 入力不可の参照の項目のテスト（2026-10-29 の U3、D11〜D14、security-design.md 2.1・2.4、NFR 設計の
 // Q1: A）。開いた直後は説明文（role="alert"・aria-invalid なし）、保存を押した後は誤り（aria-invalid と誤りの id）。
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

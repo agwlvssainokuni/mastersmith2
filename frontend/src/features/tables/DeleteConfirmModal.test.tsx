@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S5 削除の確かめのテスト（Intent 261016-business-data-views の U3 の L7、計画 Step 33、D26・D4・D3、AC2.3.1〜AC2.3.5）。
+// S5 削除の確かめのテスト（2026-10-16 の U3 の L7、計画 Step 33、D26・D4・D3、AC2.3.1〜AC2.3.5）。
 // 部品だけの確かめと、詳細の画面から削除する流れ（useRowDeleteFlow を通す）を data router で確かめる。
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

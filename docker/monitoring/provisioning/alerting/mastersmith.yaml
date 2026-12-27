@@ -550,7 +550,7 @@ groups:
       severity: 中
       service: mastersmith
     annotations:
-      summary: 業務データの API（/api/tables/…）が 5 分の間に 503 を返した。ログの WARN（対象DB の業務データを読めませんでした・書き込めませんでした）のキー reason で UNAVAILABLE（借りる待ちの時間切れ）と TIMEOUT（問い合わせの時間切れ）を見分け、docker compose ps targetdb-postgres で対象DB を確かめる（Intent 261016-business-data-views）
+      summary: 業務データの API（/api/tables/…）が 5 分の間に 503 を返した。ログの WARN（対象DB の業務データを読めませんでした・書き込めませんでした）のキー reason で UNAVAILABLE（借りる待ちの時間切れ）と TIMEOUT（問い合わせの時間切れ）を見分け、docker compose ps targetdb-postgres で対象DB を確かめる（2026-10-16）
     data:
     - refId: A
       relativeTimeRange:

@@ -13,5 +13,5 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/** 内部DB の種類の判断・接続ごとの設定・移行の置き場の選択・起動時の失敗の記録（Intent 261114-internal-db-postgresql の U1）。 */
+/** 内部DB の種類の判断・接続ごとの設定・移行の置き場の選択・起動時の失敗の記録（2026-11-14 の U1）。 */
 package cherry.mastersmith.internaldb.platform;

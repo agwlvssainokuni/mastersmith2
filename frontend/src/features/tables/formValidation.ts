@@ -14,18 +14,18 @@
  * limitations under the License.
  */
 //
-// 作成・更新のフォームの画面の検証（Intent 261016-business-data-views の U3 の L5、D21、FR10.1・SM4、AC2.4.1・AC2.4.2）。
+// 作成・更新のフォームの画面の検証（2026-10-16 の U3 の L5、D21、FR10.1・SM4、AC2.4.1・AC2.4.2）。
 // - 定義の検証の材料（required・nullable・minLength・maxLength・precision・scale・min・max・choices・formPart）で、
 //   U2 の WriteRequestValidator と同じ順に当て、最初に当たった誤りだけを返す（reason はサーバーと同じ名前）。
 // - 長さはコードポイントで数える（countCodePoints。Java の String.codePointCount と同じ）。文字の上限は DSL の maxLength と
 //   10,000（MAX_WRITE_VALUE_LENGTH）の短い方。
 // - pattern は画面で当てない（保存のときのサーバーの誤りを入力に出す）。判定はサーバーを正とする。
 // - 数・範囲は文字のまま比べ、数に直さない（桁を失わない）。min・max の形が読めなければ範囲は当てない（サーバーに任せる）。
-// - 入力不可の参照の項目（Intent 261029-reference-lookup-cleanup の U3、D15・X-5）は任意の最後の引数で渡し、検証の対象にしない
+// - 入力不可の参照の項目（2026-10-29 の U3、D15・X-5）は任意の最後の引数で渡し、検証の対象にしない
 //   （作成の必須の入力不可の項目の誤り D13 は画面が別に足す）。渡さなければ今と同じ結果。
 // - 必須の判定（isRequiredInput）は、参照の項目（reference がある項目）に限り isRequiredColumn（NULL を許さないか required が真）
-//   で見る。参照でない項目は今どおり required だけを見る（Intent 261029-reference-lookup-cleanup の直しの Bolt B7、U3 R-01）。
-// - 日時の欄（Intent 261102-timezone-ui-polish の U4、計画 Step 9、D18〜D22）は、resolveFormDateTimes の判定の結果を任意の
+//   で見る。参照でない項目は今どおり required だけを見る（2026-10-29 の直しの Bolt B7、U3 R-01）。
+// - 日時の欄（2026-11-02 の U4、計画 Step 9、D18〜D22）は、resolveFormDateTimes の判定の結果を任意の
 //   最後の引数 dateTimes で受け、ok でない欄を画面だけの理由（DATE_TIME_FORMAT・DATE_TIME_GAP・DATE_TIME_OVERLAP・
 //   TIME_ZONE_UNAVAILABLE）の誤りにする。書式・範囲・夏時間の判定は resolveDateTimeInput（U1 の parseLocalDateTime）だけで行い、
 //   ここで別の規則を作らない。ok の欄は送る値（時点）を今の決まりで確かめる。

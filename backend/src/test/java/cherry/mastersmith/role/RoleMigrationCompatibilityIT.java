@@ -38,7 +38,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 /**
- * V11（Intent 261004-role-menu の U4、Bolt B4）と V12（同じ単位の Bolt B5）の前の版との互換の結合テスト（計画の 13節 Q6: A、NFR3.6）。
+ * V11（2026-10-04 の U4、Bolt B4）と V12（同じ単位の Bolt B5）の前の版との互換の結合テスト（計画の 13節 Q6: A、NFR3.6）。
  *
  * <p>前の版のアプリは V1〜V10 だけを持つ。前の版と同じ Flyway の設定（{@code validate-on-migrate: true}、既定の
  * {@code ignoreMigrationPatterns}）で、V1〜V10 だけを置いた場所を読ませ、V11 まで当てた内部DB で止まらないことを確かめる。あわせて、

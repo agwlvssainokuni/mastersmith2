@@ -19,8 +19,8 @@ import cherry.mastersmith.targetdb.testsupport.StallingRelay;
 import java.util.List;
 
 /**
- * 暗号化された通信で {@link StallingRelay} が止めた段が、想定の段かを、止める前に対象DB に届いた文で確かめる純粋な関数（Intent
- * 261025-deps-perf-carryover の FR3.7 R-05）。
+ * 暗号化された通信で {@link StallingRelay} が止めた段が、想定の段かを、止める前に対象DB に届いた文で確かめる純粋な関数（
+ * 2026-10-25 の FR3.7 R-05）。
  *
  * <p>止めた段が想定と違う（ドライバーの版でまとまりの分け方が変わった）ときは、テストが「時間切れにならない」「次が 200 にならない」
  * のような遠い失敗ではなく、届いた文の一覧と原因の見立てを持つ失敗になる。

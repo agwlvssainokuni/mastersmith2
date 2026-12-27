@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 業務データの読み取りの API 3本を呼ぶ関数（Intent 261016-business-data-views の U3 の L1、frontend-components.md の 3節、
+// 業務データの読み取りの API 3本を呼ぶ関数（2026-10-16 の U3 の L1、frontend-components.md の 3節、
 // U3-NFR1.9・4.23・4.24）。
 // - スキーマ名・テーブル名・definitionId・主キー・検索の値は、すべて本文で送る（道・問い合わせに載せない。契約 CQ1: A）。
 // - 本文は JSON.stringify を1回だけ行い、その文字列の UTF-8 のバイト数を測ってから同じ文字列を送る。上限を超えたら
@@ -72,7 +72,7 @@ export const BUSINESS_DATA_PATHS = {
   rows: '/api/tables/rows',
   /** 削除（POST）。U2 */
   delete: '/api/tables/rows/delete',
-  /** 参照先の検索とラベルの1件読み（POST）。Intent 261029-reference-lookup-cleanup の U1 */
+  /** 参照先の検索とラベルの1件読み（POST）。2026-10-29 の U1 */
   referenceRows: '/api/tables/reference/rows',
 } as const
 

@@ -24,7 +24,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * 業務データの読み取りの接続を貸す口（Intent 261016-business-data-views の U1、BR8.1・契約 C6、logical-components.md の L9）。
+ * 業務データの読み取りの接続を貸す口（2026-10-16 の U1、BR8.1・契約 C6、logical-components.md の L9）。
  *
  * <p>既存の読み取りの接続（既定の候補にしない {@code targetDataSource}）から1本借り、目的の上限 + 5 秒の通信の待ちを付けて処理に
  * 貸し、処理が戻ったら（失敗しても）元の通信の待ちに戻して閉じ、処理の結果だけを返す。接続を戻り値で渡さない・保存しない。設定が
@@ -45,7 +45,7 @@ public interface TargetReadAccess {
     Optional<DatabaseProduct> product();
 
     /**
-     * 定義の取得で参照先を読む全体の待ちの上限を返す（Intent 261029-reference-lookup-cleanup の U1、NFR3.5・reliability-design.md
+     * 定義の取得で参照先を読む全体の待ちの上限を返す（2026-10-29 の U1、NFR3.5・reliability-design.md
      * 5.1）。{@code businessdata} は {@code targetdb.config} に依存できないため、この口で受け渡す。
      *
      * <p>{@link #withRead} の処理（work）の中でだけ呼ぶ。そこでは設定が「使える」ことが決まっている。設定が「使える」でないとき

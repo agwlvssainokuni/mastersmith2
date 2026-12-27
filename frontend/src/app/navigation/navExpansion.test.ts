@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 開閉の状態の保存と照らし合わせのテスト（Intent 261004-role-menu の U7 の D16、L7、NFR1.6、計画 12節 D-7、機能設計の
+// 開閉の状態の保存と照らし合わせのテスト（2026-10-04 の U7 の D16、L7、NFR1.6、計画 12節 D-7、機能設計の
 // 承認の場の直し R-02）。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {

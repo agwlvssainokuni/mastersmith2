@@ -50,7 +50,7 @@ import tools.jackson.databind.JsonNode;
  *   <li>BR3.6: {@code min ≦ max}・{@code minLength ≦ maxLength}・{@code pattern} が正しい正規表現（{@link PatternChecker}）
  * </ul>
  *
- * <p>書式の版 2（Intent 261004-role-menu の U2 dsl-v2）で、次を足し・変えた。誤りは スキーマの数 → メニュー（組・空）→ メニューの
+ * <p>書式の版 2（2026-10-04 の U2 dsl-v2）で、次を足し・変えた。誤りは スキーマの数 → メニュー（組・空）→ メニューの
  * 深さ → スキーマごとのテーブル（参照・既存の決まり）の順に並べる。場所はスキーマの下の道（例 {@code schemas.sales.tables.dept}）。
  *
  * <ul>

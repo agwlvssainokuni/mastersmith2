@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// E2E の axe の結果の鍵の型・区分・確かめ・記録の形（Intent 261016-business-data-views の U4 の L5・L6、
+// E2E の axe の結果の鍵の型・区分・確かめ・記録の形（2026-10-16 の U4 の L5・L6、
 // logical-components.md の 1節・3節、security-design.md の 1節・2節、U4-NFR4.5・5.3・5.4）。
 // - 鍵は要素の選択子と値（aria-label・文字・id・属性の値）を持たない。失敗の文・注記・記録は「規則 + 鍵」だけで作る。
 // - Playwright にも Vitest にも Node の部品（node:fs など）にも頼らない純粋な関数だけを置き、単体で確かめる。

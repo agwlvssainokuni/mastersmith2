@@ -365,7 +365,7 @@
       "id": 11,
       "type": "timeseries",
       "title": "確認用 API（/api/admin/check）",
-      "description": "目標 500 ミリ秒（U3 の NFR1.1 の 300 ミリ秒を、Intent 260929-log-deps-cleanup で http.server.requests のバケットの境界の 500 ミリ秒に緩めた）",
+      "description": "目標 500 ミリ秒（U3 の NFR1.1 の 300 ミリ秒を、2026-09-29 で http.server.requests のバケットの境界の 500 ミリ秒に緩めた）",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -855,7 +855,7 @@
     {
       "id": 23,
       "type": "row",
-      "title": "DSL の操作（Intent 260923-dsl-schema-loader の U4）",
+      "title": "DSL の操作（2026-09-23 の U4）",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -993,7 +993,7 @@
     {
       "id": 27,
       "type": "row",
-      "title": "招待と登録（Intent 260925-user-management の U3）",
+      "title": "招待と登録（2026-09-25 の U3）",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -1040,7 +1040,7 @@
       "id": 29,
       "type": "timeseries",
       "title": "API ごとの時間（95 パーセンタイル）",
-      "description": "トレースから lgtm が作る時間の指標（traces_spanmetrics_latency）で測る。アプリの指標 http.server.requests にもバケット（100〜5000 ms）が付いたが、このパネルはトレースの値のままにしている（Intent 260928-quality-followup の計画の Q2 の決定。替えるのは要件の外）。境目は 2 倍刻みで粗い。目標の線: 招待と送り直しは SMTP の送信を含めて 5 秒（U3 の NFR6.1）、ほかは 1 秒（U3 の NFR6.3〜NFR6.5）。目標の判定は同時 10 件の k6（performance-validation）で行い、この線は目安",
+      "description": "トレースから lgtm が作る時間の指標（traces_spanmetrics_latency）で測る。アプリの指標 http.server.requests にもバケット（100〜5000 ms）が付いたが、このパネルはトレースの値のままにしている（2026-09-28 の計画の Q2 の決定。替えるのは要件の外）。境目は 2 倍刻みで粗い。目標の線: 招待と送り直しは SMTP の送信を含めて 5 秒（U3 の NFR6.1）、ほかは 1 秒（U3 の NFR6.3〜NFR6.5）。目標の判定は同時 10 件の k6（performance-validation）で行い、この線は目安",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1127,7 +1127,7 @@
     {
       "id": 31,
       "type": "row",
-      "title": "メールの送信（Intent 260925-user-management の U1）",
+      "title": "メールの送信（2026-09-25 の U1）",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -1207,7 +1207,7 @@
       "id": 34,
       "type": "timeseries",
       "title": "送信の時間（95 パーセンタイル）",
-      "description": "アプリの指標 mastersmith.mail.send の決めた境界のバケット（100・250・500・1000・2000・5000・10000 ms。Intent 260928-quality-followup の FR4.2）で測る。送信の成功と失敗を合わせる。3 秒は境界の 2000 と 5000 の間のため、その間の値は按分の見積もり。目標の線は SMTP の時間切れの 3 秒（U1 の NFR6.1）",
+      "description": "アプリの指標 mastersmith.mail.send の決めた境界のバケット（100・250・500・1000・2000・5000・10000 ms。2026-09-28 の FR4.2）で測る。送信の成功と失敗を合わせる。3 秒は境界の 2000 と 5000 の間のため、その間の値は按分の見積もり。目標の線は SMTP の時間切れの 3 秒（U1 の NFR6.1）",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1257,7 +1257,7 @@
     {
       "id": 35,
       "type": "row",
-      "title": "ロール・グループ・メニュー（Intent 261004-role-menu）",
+      "title": "ロール・グループ・メニュー（2026-10-04）",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -1387,7 +1387,7 @@
     {
       "id": 39,
       "type": "row",
-      "title": "業務データ（Intent 261016-business-data-views）",
+      "title": "業務データ（2026-10-16）",
       "collapsed": false,
       "gridPos": {
         "h": 1,

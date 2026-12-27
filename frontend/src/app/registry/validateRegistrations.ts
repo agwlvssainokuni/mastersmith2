@@ -128,7 +128,7 @@ export function validateRegistrations(
     }
     // 区画・アイコンは型の外から来た値も扱う。区画と visibleWhen は見せ方だけを決め、
     // 管理の API はサーバー側の判定で守る。区画は管理だけで、管理者でない利用者向けの項目はサイドバーに登録しない
-    // （自分向けの画面はユーザーメニューに置く。Intent 261015-deps-ui-carryover の FR5.2）ため、visibleWhen は ADMIN だけが通る。
+    // （自分向けの画面はユーザーメニューに置く。2026-10-15 の FR5.2）ため、visibleWhen は ADMIN だけが通る。
     const { section, icon } = item as { section?: unknown; icon?: unknown }
     if (typeof section !== 'string' || !SIDEBAR_SECTIONS.has(section)) {
       problems.push(`${owner}: サイドバーの項目 "${item.id}" の区画が正しくありません`)
@@ -172,7 +172,7 @@ export function validateRegistrations(
         `${owner}: ユーザーメニューの項目 "${item.id}" の URL "${path}" は登録されていません`,
       )
     }
-    // 移る直前の口（beforeNavigate）は path の項目だけに許し、関数でなければ止める（Intent 261004-role-menu の U7 の
+    // 移る直前の口（beforeNavigate）は path の項目だけに許し、関数でなければ止める（2026-10-04 の U7 の
     // L15）。型の外から来た値（action の項目に付けた・関数でない値）も扱う。
     const { beforeNavigate } = item as { beforeNavigate?: unknown }
     if (beforeNavigate !== undefined) {

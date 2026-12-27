@@ -57,8 +57,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * <ul>
  *   <li>{@link Reads}（もとの {@code BusinessDataAuthorizationApiIT}）: 業務データの読み取りの API 3本（BR1.4・BR11.1、AC1.1.5・
  *       AC3.1.4・AC3.1.5・AC3.5.1・AC3.5.2）。403 を確かめる利用者は、要るテーブルだけ NONE でほかのテーブルは READ の作業ロールを持つ。
- *   <li>{@link ReferenceReads}（もとの {@code ReferenceAuthorizationApiIT}）: 参照先の検索とラベルの1件読み（Intent
- *       261029-reference-lookup-cleanup の U1、Step 21、BR1.3・BR3.1・BR3.3・BR3.4・BR11.1）。403 を確かめる利用者は、スキーマを FULL に
+ *   <li>{@link ReferenceReads}（もとの {@code ReferenceAuthorizationApiIT}）: 参照先の検索とラベルの1件読み（
+ *       2026-10-29 の U1、Step 21、BR1.3・BR3.1・BR3.3・BR3.4・BR11.1）。403 を確かめる利用者は、スキーマを FULL に
  *       したうえで要る権限を1つだけ欠く（参照元のカラムが FULL でない・参照先の表が NONE・値のカラムが NONE・ラベルのカラムが NONE・一覧の
  *       列が NONE・使える検索の条件が残らない）。値のカラムがバイナリ・password の参照も 403。停止中の利用者は 401。
  * </ul>

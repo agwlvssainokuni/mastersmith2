@@ -21,7 +21,7 @@ import cherry.mastersmith.businessdata.domain.WriteOperation;
 import cherry.mastersmith.businessdata.domain.WriteRequest;
 import java.util.Map;
 
-/** 削除の API の本文（{@code POST /api/tables/rows/delete}、Intent 261016-business-data-views の U2）。 */
+/** 削除の API の本文（{@code POST /api/tables/rows/delete}、2026-10-16 の U2）。 */
 public record RowDeleteRequest(String schema, String table, DefinitionIdBody definitionId, Map<String, String> key) {
 
     /** 確かめる前の要求にする。 */

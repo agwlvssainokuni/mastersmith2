@@ -81,8 +81,8 @@ public final class RowSqlFailureClassifier {
     private RowSqlFailureClassifier() {}
 
     /**
-     * 書き込みの失敗の理由を、DB の種類・段・操作・SQLState・業者の番号・例外の型の連なりから決める（Intent
-     * 261016-business-data-views の U2、reliability-design.md の 2節の段ごとの表と番号の表、計画の D1〜D4）。例外のメッセージを読まない。
+     * 書き込みの失敗の理由を、DB の種類・段・操作・SQLState・業者の番号・例外の型の連なりから決める（
+     * 2026-10-16 の U2、reliability-design.md の 2節の段ごとの表と番号の表、計画の D1〜D4）。例外のメッセージを読まない。
      *
      * <p>順: 借りる段 → UNAVAILABLE。競合（D1）→ CONFLICT。時間切れ・断絶 → 確定の段は TIMEOUT、ほかの段は UNAVAILABLE（D3・D4）。
      * 結果の読み → UNEXPECTED（R-02）。非検査の例外 → UNEXPECTED。違反の後の段（戻し・確かめ・巻き戻し）→ REJECTED（D4）。確定の段の

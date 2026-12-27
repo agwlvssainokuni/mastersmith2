@@ -111,8 +111,8 @@ public final class StallingRelay implements AutoCloseable {
     }
 
     /**
-     * 目印を含むまとまりを通し、その次に送り手から届いたまとまり（大きさを問わない）で流れを止める合図を置く（Intent
-     * 261016-business-data-views の U2）。文の文字を送らない文（PostgreSQL のドライバーが名前つきで準備した {@code COMMIT} など）を、
+     * 目印を含むまとまりを通し、その次に送り手から届いたまとまり（大きさを問わない）で流れを止める合図を置く（
+     * 2026-10-16 の U2）。文の文字を送らない文（PostgreSQL のドライバーが名前つきで準備した {@code COMMIT} など）を、
      * 前の文の目印で止めるときに使う。
      */
     public void armAfter(String text) {

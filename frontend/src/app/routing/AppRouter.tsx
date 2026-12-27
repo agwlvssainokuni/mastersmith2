@@ -40,7 +40,7 @@ export function AppRouter() {
   const clearLogoutIntent = useClearLogoutIntent()
   const decision = decideRoute(pathname, registrations, loginState)
 
-  // `/logout` 以外の道が描かれたらログアウトの印を消す（Intent 261004-role-menu の U7 の L15、security-design.md 5.1。
+  // `/logout` 以外の道が描かれたらログアウトの印を消す（2026-10-04 の U7 の L15、security-design.md 5.1。
   // 別のタブに開いた・移動が中止されたなどで印が残った場合の消し方）。
   useEffect(() => {
     if (pathname !== LOGOUT_PATH) {

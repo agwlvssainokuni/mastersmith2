@@ -23,7 +23,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * 検証を通った DSL を解釈した、変更できない値の木（契約 C4・C8 の {@code DslModel}、BR5.2）。後続の Intent I・J・K が使う。
+ * 検証を通った DSL を解釈した、変更できない値の木（契約 C4・C8 の {@code DslModel}、BR5.2）。後の作業 I・J・K が使う。
  *
  * <p>接続先・権限を持たない。取り出した側が持ち続けても、適用中のモデルの差し替えの影響を受けない。
  *

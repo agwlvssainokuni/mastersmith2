@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// U7 の骨組みの API の見本（Intent 261004-role-menu の U7 の L13、performance-design.md 4.1、logical-components.md 5節）。
+// U7 の骨組みの API の見本（2026-10-04 の U7 の L13、performance-design.md 4.1、logical-components.md 5節）。
 // - 型は画面の側の型（NavigationResponse・WorkRoleState・MyPermissionNodes）で縛る（project.md の学び。
 //   本物の応答との項目の名前と型の一致は 170・150 で確かめる）。
 // - 項目の id はサーバーと同じ「絞る前の木での位置の道」（各段の 0 から数えた番号を . でつなぐ）。

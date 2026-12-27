@@ -65,7 +65,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * 作成・更新の保存前の参照の確かめを、3種類の対象DB で確かめる共通の結合テスト（Intent 261029-reference-lookup-cleanup の U2、計画の
+ * 作成・更新の保存前の参照の確かめを、3種類の対象DB で確かめる共通の結合テスト（2026-10-29 の U2、計画の
  * Step 9、(g)(h)(i)、NFR1.21〜NFR1.24・NFR1.26〜NFR1.29・NFR2.26・NFR2.27・NFR3.27、AC3.1.1〜AC3.1.6・AC3.2.1〜AC3.2.6・
  * AC1.5.2〜AC1.5.4）。子のクラスで DB の種類を決める。
  *

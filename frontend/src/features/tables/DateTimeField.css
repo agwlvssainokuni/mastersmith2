@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-/* 日時の欄（Intent 261102-timezone-ui-polish の U4、D13・D21）。時刻の欄の下に夏時間の2択を積む。 */
+/* 日時の欄（2026-11-02 の U4、D13・D21）。時刻の欄の下に夏時間の2択を積む。 */
 .tables-date-time {
   display: flex;
   flex-direction: column;

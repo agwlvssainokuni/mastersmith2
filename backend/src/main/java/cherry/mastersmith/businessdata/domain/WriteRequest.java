@@ -18,7 +18,7 @@ package cherry.mastersmith.businessdata.domain;
 import java.util.Objects;
 
 /**
- * 作成・更新・削除の要求1件（確かめる前。Intent 261016-business-data-views の U2、entities.md の WriteRequest、BR12.1）。スキーマ名・
+ * 作成・更新・削除の要求1件（確かめる前。2026-10-16 の U2、entities.md の WriteRequest、BR12.1）。スキーマ名・
  * テーブル名・主キー・値はすべて本文で運び、操作は道から決める。
  */
 public record WriteRequest(TableQuery query, WriteOperation operation, KeyInput key, WriteValues values) {

@@ -63,7 +63,7 @@
   border: 0;
 }
 
-/* 確かめの Modal の中身（削除・保存済みかもしれない確かめ。Intent 261016-business-data-views の U3 の B6） */
+/* 確かめの Modal の中身（削除・保存済みかもしれない確かめ。2026-10-16 の U3 の B6） */
 .tables-dialog {
   display: flex;
   flex-direction: column;

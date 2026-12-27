@@ -26,7 +26,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 初期管理者の救済の知らせを受けて例外を投げる、テストだけの受け手（Intent 261004-safety-carryover の FR1.2a）。
+ * 初期管理者の救済の知らせを受けて例外を投げる、テストだけの受け手（2026-10-04 の FR1.2a）。
  *
  * <p>起動の元に足して使う（{@code new SpringApplicationBuilder(MastersmithApplication.class,
  * FailingInitialAdminRescueConfig.class)}）。順を最後にして auth の受け手（順 {@code 0}）の後に呼ばれるようにし、投げる前に同じ

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ログインの後の画面に表示の設定の組を当てる手伝い（Intent 260925-user-management の B5 の共用の手伝い。U5 の計画の Step 16 で
+// ログインの後の画面に表示の設定の組を当てる手伝い（2026-09-25 の B5 の共用の手伝い。U5 の計画の Step 16 で
 // 依頼者が決めた方法 A）。ログインの後は、ログインの応答の利用者の設定（theme・fontSize）が当たり、ブラウザの保存の値は
 // 使われない（U4 の W5・D8）。そのため、ログイン（POST /api/auth/login）と Cookie での復元（POST /api/auth/session/refresh）の
 // 本物の応答を受けてから、user.theme と user.fontSize の2項目だけを組の値に書き換えて返す。
@@ -22,7 +22,7 @@
 // - 応答の Cookie（リフレッシュトークン）は本物の応答のまま返す。書き換えはこのページの中だけで効く。
 // - 失敗の応答や、形が違う応答（user が無い）は書き換えずにそのまま返す。
 // - 応答の値を注記・添付・標準出力に出さない。U6・U7 の検査（070・080）も同じ当て方を使う。
-// - 省略できる displayName を渡したときだけ user.displayName も書き換える（Intent 260930-user-admin の U4 の 130 が、上の帯の
+// - 省略できる displayName を渡したときだけ user.displayName も書き換える（2026-09-30 の U4 の 130 が、上の帯の
 //   Avatar の頭文字を2文字にする架空の2語の氏名を当てるために使う。NFR 設計の logical-components.md 6.2）。同じ要求に
 //   差し替えを重ねると先に応答した1つしか効かないため、組の値と氏名を1つの差し替えで当てる。値が undefined の項目は
 //   重ねないため、渡さない呼び出し（060）の動作は今までと同じで、displayName: undefined を渡しても今の氏名を消さない。

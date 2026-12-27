@@ -95,7 +95,7 @@ export function renderTablesDataRouter(
     /** 履歴で route の前に置く道（ブラウザの戻る操作の確かめ） */
     before?: string[]
     /**
-     * 表示のタイムゾーン（既定は固定の Asia/Tokyo。Intent 261102-timezone-ui-polish の U4）。state で loading・error を、
+     * 表示のタイムゾーン（既定は固定の Asia/Tokyo。2026-11-02 の U4）。state で loading・error を、
      * actions で再読み込みの差し替えを渡す
      */
     displayTimeZone?: {

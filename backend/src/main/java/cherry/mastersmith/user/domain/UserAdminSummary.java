@@ -19,7 +19,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * 利用者の管理に渡す利用者の要約（Intent 260930-user-admin の U3、契約 C8 の UserAdminSummary、FS の D9、BR1.6・BR1.8）。パスワードの
+ * 利用者の管理に渡す利用者の要約（2026-09-30 の U3、契約 C8 の UserAdminSummary、FS の D9、BR1.6・BR1.8）。パスワードの
  * ハッシュ値は持たない。
  *
  * <p>一覧と1人の要約の問い合わせは、この型を JPQL の {@code select new} で直接作り、パスワードのハッシュの列を読まない。前は DB アクセスの

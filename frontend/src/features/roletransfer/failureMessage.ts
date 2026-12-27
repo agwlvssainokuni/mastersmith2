@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 権限の受け渡しの画面の失敗の文言の鍵を選ぶ純粋な関数（Intent 261004-role-menu の U6 の D3・D4・D25・D26、
+// 権限の受け渡しの画面の失敗の文言の鍵を選ぶ純粋な関数（2026-10-04 の U6 の D3・D4・D25・D26、
 // functional-spec.md 5節、L3、NFR1.8）。応答の code と状態コードだけを見て、サーバーの detail・title は読まない。
 // ROLE_TRANSFER_INVALID の誤りの一覧は画面が別に読む。ROLE_BUSY は行の排他と入口の排他（RoleTransferSlot）を区別
 // しない文言にする（NFR 設計 security-design.md 4節）。413 は code が無くても大きすぎるの文言、415 は汎用。

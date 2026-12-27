@@ -310,8 +310,8 @@ final class RowSqlBuilder {
     }
 
     /**
-     * 一覧の並びの句。参照先の並びと同じく、文字の型は先頭の {@link ColumnValueCodec#LIST_TEXT_LIMIT} 字で並べる（Intent
-     * 261101-maintenance-update の P1、依頼者の決定 案 A）。値の全体で並べると、MySQL では値1つが大きいとき（漢字でおよそ 8,000 字を超える
+     * 一覧の並びの句。参照先の並びと同じく、文字の型は先頭の {@link ColumnValueCodec#LIST_TEXT_LIMIT} 字で並べる（
+     * 2026-11-01 の P1、依頼者の決定 案 A）。値の全体で並べると、MySQL では値1つが大きいとき（漢字でおよそ 8,000 字を超える
      * とき）に並べ替えの領域の不足（1038）で失敗するため。先頭が同じ値どうしは、{@code orderKeys} が足す主キーの順で決まる。
      */
     private String orderBy(List<SortKey> keys, String prefix) {

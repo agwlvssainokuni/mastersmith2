@@ -27,7 +27,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
 /**
- * 印を付ける・外す・止めるの同時の重なりを確実に作るテストの待ち合わせの口（Intent 260930-user-admin の U3、BR3.6、
+ * 印を付ける・外す・止めるの同時の重なりを確実に作るテストの待ち合わせの口（2026-09-30 の U3、BR3.6、
  * {@code reliability-design.md} 6節）。スレッドの数や実時刻の sleep に頼らない。
  *
  * <p>{@link #whileCounting(AdminOperation, long, Callable)} で決めた操作と対象の1つ目の操作が、行を排他して数える直前に来たら、渡した

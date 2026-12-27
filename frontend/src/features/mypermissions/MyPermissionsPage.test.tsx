@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 自分の権限の画面のテスト（Intent 261004-role-menu の U7 の D24・D25・W8.1〜W8.3、計画 12節 D-3・D-5）。
+// 自分の権限の画面のテスト（2026-10-04 の U7 の D24・D25・W8.1〜W8.3、計画 12節 D-3・D-5）。
 // API は差し替え、作業ロールは偽の API の提供元で包む。
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

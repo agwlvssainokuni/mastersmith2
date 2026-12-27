@@ -15,7 +15,7 @@
  */
 package cherry.mastersmith.dsl.domain;
 
-/** 一覧の表示の書式の種類（DSL の {@code list.format}。書式の中身は画面の Intent で決める）。 */
+/** 一覧の表示の書式の種類（DSL の {@code list.format}。書式の中身は画面の側で決める）。 */
 public enum ListFormat {
     /** 日付。 */
     DATE,

@@ -28,7 +28,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 
 /**
- * 書き込みの口を包み、{@code withWrite} の入口で一度きりの合図で待ち合わせるテストだけの部品（Intent 261029-reference-lookup-cleanup の
+ * 書き込みの口を包み、{@code withWrite} の入口で一度きりの合図で待ち合わせるテストだけの部品（2026-10-29 の
  * U2、reliability-design.md 4節、T-G1・T-G2）。保存前の参照の段の後・書き込みの接続を借りる前に止める。
  *
  * <p>合図は {@link #arm()} で1組だけ立て、入口で取り出した1回の要求だけを止める（ほかの要求は止めない）。待ちは上限つき（

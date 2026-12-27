@@ -23,7 +23,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * ロール・グループを対象に持つ監査イベント（Intent 261004-role-menu の U3、契約 C10、BR8.4〜BR8.6・NFR5.5）の単体テスト。
+ * ロール・グループを対象に持つ監査イベント（2026-10-04 の U3、契約 C10、BR8.4〜BR8.6・NFR5.5）の単体テスト。
  */
 class AuditEventGroupTargetTest {
 

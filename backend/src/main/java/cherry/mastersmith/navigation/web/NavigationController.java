@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 業務のメニューの API（Intent 261004-role-menu の U5、契約 C9 を {@code functional-spec.md} の 8節の差で読んだ形、
+ * 業務のメニューの API（2026-10-04 の U5、契約 C9 を {@code functional-spec.md} の 8節の差で読んだ形、
  * {@code logical-components.md} の L1）。ログインした利用者だけ（{@link ApiAccessLevel#AUTHENTICATED}、BR6.1）。
  *
  * <ul>
@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>主体は要求の文脈の {@link AuthenticatedUser} の利用者 ID だけを読み、利用者を指す値を要求から受け取らない。監査に
  * 残さない。テーブルの置き場を問い合わせる {@code GET /api/me/table-access} は、画面が呼ばなくなった（業務データの API
- * の定義が置き場の権限を返す）ため、Intent 261025-deps-perf-carryover の FR3.3 で削除した。
+ * の定義が置き場の権限を返す）ため、2026-10-25 の FR3.3 で削除した。
  */
 @RestController
 @ApiAccess(ApiAccessLevel.AUTHENTICATED)

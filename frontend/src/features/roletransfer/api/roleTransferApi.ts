@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 権限の受け渡しの API（契約 C7 の書き出し・確かめ・適用）を呼ぶ関数（Intent 261004-role-menu の U6、
+// 権限の受け渡しの API（契約 C7 の書き出し・確かめ・適用）を呼ぶ関数（2026-10-04 の U6、
 // frontend-components.md の 5節、L2・L8・L10、NFR1.5・NFR1.9・NFR1.10・NFR6.6）。
 // - 書き出しは apiDownload で受け、保存の名前は safeFileName、上限を超えた書き出しはヘッダー
 //   `X-Role-Transfer-Exceeds-Import-Limit` が `true` のときだけ知らせる（判定はサーバーの1か所）。

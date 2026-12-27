@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 //
-// 未保存の変更の確かめ（Intent 261004-role-menu の U6 の D15、functional-spec.md の 7.2、L6、AC1.2.15）。
-// Intent 261016-business-data-views の U3（D25・計画 4.3 の R-08）で features/roleadmin/ から src/shared/ へ移し、業務データの
+// 未保存の変更の確かめ（2026-10-04 の U6 の D15、functional-spec.md の 7.2、L6、AC1.2.15）。
+// 2026-10-16 の U3（D25・計画 4.3 の R-08）で features/roleadmin/ から src/shared/ へ移し、業務データの
 // 作成・更新の画面でも使う。roleadmin は markClean と版の数を使わないため、振る舞いは移す前と同じ。
 // - 変更がある間、道が変わる移動（タブ・一覧へ戻る・サイドバー・ユーザーメニュー・ブラウザの戻る）を data router の
 //   useBlocker で止める。止めたら呼ぶ側が LeaveConfirmDialog を出す。［留まる］は reset、［移る］は変更を捨てる関数を
@@ -28,7 +28,7 @@
 //   (2) markClean の後に入力の版の数が変わったとき（変更が生まれたら、また止める）、(3) markClean と同じ手順の中で移動が
 //   始まらなかったとき（次のタスクで下ろす。data router の navigate は呼んだ手順の中で止めるかを判定するため、保存の成功の
 //   直後の移動は (3) より先に判定される。移動が拒まれた・呼ばれなかったときに旗が残り、後の離れる操作が確かめ無しで通るのを
-//   防ぐ。Intent 261016-business-data-views の U3 のコードのレビューの R-05）。版の数が変わったら「変更なし」も解き、
+//   防ぐ。2026-10-16 の U3 のコードのレビューの R-05）。版の数が変わったら「変更なし」も解き、
 //   beforeunload を付け直す。
 // - 骨組みのログアウトは道を変える前にトークンを捨てるため、確かめが出ないことがある（7.2、README に書く）。
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'

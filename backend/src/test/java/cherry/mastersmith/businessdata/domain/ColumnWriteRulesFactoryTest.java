@@ -27,7 +27,7 @@ import cherry.mastersmith.dsl.domain.ValidationType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 書き込みの検証の材料を作る関数の単体テスト（Intent 261016-business-data-views の U2、BR3.6・BR14.2、NFR4.9）。 */
+/** 書き込みの検証の材料を作る関数の単体テスト（2026-10-16 の U2、BR3.6・BR14.2、NFR4.9）。 */
 class ColumnWriteRulesFactoryTest {
 
     private static final ColumnKind STRING = new ColumnKind(ValueType.STRING, true);

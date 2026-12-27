@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 手元の受け手（Mailpit）から招待メールのリンクを取り出す手伝い（Intent 260925-user-management の B5 の共用の手伝い。
+// 手元の受け手（Mailpit）から招待メールのリンクを取り出す手伝い（2026-09-25 の B5 の共用の手伝い。
 // U6 の基盤の設計 cicd-pipeline.md 4.3、Q1 C）。E2E-1（090）が使い、U7 も使える。
 // - Mailpit の API は GET（検索と1通の読み取り）だけを使い、書き込み・消す API は使わない（メールは開発者が片付ける）。
 // - Node の組み込みの fetch で呼び、Playwright の request を使わない（Mailpit の応答の本文をトレースと報告に記録させない）。

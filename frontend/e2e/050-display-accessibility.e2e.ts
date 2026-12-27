@@ -14,16 +14,15 @@
  * limitations under the License.
  */
 // ビルドした WAR で、表示の設定の組ごとのアクセシビリティと、最初の画面が出るまでの時間を確かめる
-// （Intent 260925-user-management の U4。NFR6.1・NFR6.4・NFR7.3・NFR7.5・NFR9.4・NFR9.11）。
-// - 流れの E2E ではないため、team.md の「機能の Intent ごとに代表の流れを1本まで」に数えない。
+// （2026-09-25 の U4。NFR6.1・NFR6.4・NFR7.3・NFR7.5・NFR9.4・NFR9.11）。
 // - どのテストもログインしない（内部DB・監査の記録・ロックの回数を変えない）。既存の 010〜040 は変えない。
 // - 組ごとに1つのテストで、ページは Playwright がテストごとに作る新しいコンテキストのもの（状態を持ち越さない）。
 // - 最初の画面の時間は記録だけで失敗させない（統合の関門にしない）。CSP の違反と、sans のときの Noto Serif JP の読み込みは
 //   不安定ではないため失敗させる。
 // - 既知の違反は、名前と対象を指定して扱う（support/axe.ts の KNOWN_VIOLATIONS）。make-you-chic-ui の固定先を 310e1ec に上げて
-//   （Intent 260928-quality-followup の FR1）、green・orange の組の primary の Button のコントラスト不足が当たらなくなったため、
+//   （2026-09-28 の FR1）、green・orange の組の primary の Button のコントラスト不足が当たらなくなったため、
 //   一覧は空で、どの違反も失敗にする。一覧に載せた既知の違反が消えたときも気づけるよう、一覧どおりにあることを確かめる。
-// - Intent 261102-timezone-ui-polish の U6 で、既存の 2 つのテストに書き足した（新しい test() は足さない）: ログイン画面の飾りのアイコン
+// - 2026-11-02 の U6 で、既存の 2 つのテストに書き足した（新しい test() は足さない）: ログイン画面の飾りのアイコン
 //   （見える・読み上げに出ない）と、/favicon.ico・/favicon.svg を未認証で画像として配ること・<head> の favicon の <link>。
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { hasSampleShape } from './support/appearanceFixture'
@@ -36,7 +35,7 @@ const TARGET_MS = 2_000
 const RUNS = 5
 
 /**
- * 組み上がった WAR が、ログインなしで favicon の素材を画像として配ること（Intent 261102-timezone-ui-polish の U6、SD4.2 の L4）。
+ * 組み上がった WAR が、ログインなしで favicon の素材を画像として配ること（2026-11-02 の U6、SD4.2 の L4）。
  * 素材が欠けると /favicon.ico は 404 でなく index.html（HTML）を 200 で返すため、種類と本文の先頭まで確かめる。
  * 新しい流れ・新しい test() は足さず、この既存のテストの 1 回目に書き足す（E2E の本数に数えない）。
  */

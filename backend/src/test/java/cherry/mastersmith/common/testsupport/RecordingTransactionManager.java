@@ -23,7 +23,7 @@ import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.SimpleTransactionStatus;
 
 /**
- * 巻き戻しの印（{@code setRollbackOnly()}）の回数と、確定・巻き戻しを記録する偽のトランザクションの管理（Intent 260930-user-admin の
+ * 巻き戻しの印（{@code setRollbackOnly()}）の回数と、確定・巻き戻しを記録する偽のトランザクションの管理（2026-09-30 の
  * U3、{@code reliability-design.md} 5.3 の単体テスト）。{@code TransactionTemplate} に渡して、本番の業務処理が Busy のときに印を付ける
  * ことを確かめる。
  *

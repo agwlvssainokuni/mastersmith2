@@ -94,7 +94,7 @@ public class UserAccountService {
      * <p>利用者がいない、またはパスワードが UTF-8 で 72 バイトを超えるときは、ダミーのハッシュで照合して不一致とする（BR2.8。
      * 72 バイトを超える入力は照合の仕組みに渡さない）。トランザクションと排他の外で呼ぶ。
      *
-     * <p>メールアドレスは文字列にすると伏せる型で受け渡す（メソッドの呼び出しの追跡の TRACE に出さないため。Intent 260930-user-admin の
+     * <p>メールアドレスは文字列にすると伏せる型で受け渡す（メソッドの呼び出しの追跡の TRACE に出さないため。2026-09-30 の
      * B1 のレビュー R-01 を受けた依頼者の決定）。
      */
     public PasswordVerification verifyPassword(RedactedText email, Password password) {
@@ -152,7 +152,7 @@ public class UserAccountService {
     }
 
     /**
-     * 利用者の一覧の1ページを読む（Intent 260930-user-admin の U3、契約 C8 の findAdminPage、BR1.1・BR1.2・BR1.5・BR1.6）。
+     * 利用者の一覧の1ページを読む（2026-09-30 の U3、契約 C8 の findAdminPage、BR1.1・BR1.2・BR1.5・BR1.6）。
      *
      * <p>呼び出し元の読み取りだけのトランザクションに入り（無ければ新しく始める）、全体の件数と行を同じトランザクションで読む。検索の
      * 文字は伏せる型のまま受け、問い合わせには伏せる型のパターンを渡す。読み始めの位置が全体の件数以上なら行を読まない。
@@ -179,7 +179,7 @@ public class UserAccountService {
     }
 
     /**
-     * 管理者による氏名と言語の変更（Intent 260930-user-admin の U3、契約 C8 の updateProfile、BR5.1・BR5.2）。
+     * 管理者による氏名と言語の変更（2026-09-30 の U3、契約 C8 の updateProfile、BR5.1・BR5.2）。
      *
      * <p>呼び出し元のトランザクションの中でだけ呼べる（無ければ {@code IllegalTransactionStateException}）。先に検証し、誤りなら内部DB に
      * 触れずに返す。氏名と言語の2列だけを書き換え、行の排他・監査はしない。書いた後に持続化の文脈を空にするため、呼ぶ前に読み込んだ
@@ -200,8 +200,8 @@ public class UserAccountService {
     }
 
     /**
-     * 管理者の印を持つすべての行と対象の行を利用者 ID の昇順に排他し、排他の後の対象の要約と有効な管理者の集合を返す（Intent
-     * 260930-user-admin の U3、契約 C8 の lockAdminRowsInIdOrder、BR3.1・BR3.5。印を付ける・外す・止めるが使う）。
+     * 管理者の印を持つすべての行と対象の行を利用者 ID の昇順に排他し、排他の後の対象の要約と有効な管理者の集合を返す（
+     * 2026-09-30 の U3、契約 C8 の lockAdminRowsInIdOrder、BR3.1・BR3.5。印を付ける・外す・止めるが使う）。
      *
      * <p>呼び出し元のトランザクションの中でだけ呼べる（無ければ {@code IllegalTransactionStateException}）。対象の要約と有効な管理者の
      * 集合は、排他とは別の問い合わせで投影として読む（待つ間に確定した変更を含めて数える。{@code reliability-design.md} 1.3・2.1）。
@@ -219,7 +219,7 @@ public class UserAccountService {
     }
 
     /**
-     * 対象の利用者の行だけを排他し、排他の後の対象の要約を返す（Intent 260930-user-admin の U3、契約 C8 の lockUserRow、BR3.3・BR3.5。
+     * 対象の利用者の行だけを排他し、排他の後の対象の要約を返す（2026-09-30 の U3、契約 C8 の lockUserRow、BR3.3・BR3.5。
      * 停止を解く操作だけが使う）。
      *
      * <p>呼び出し元のトランザクションの中でだけ呼べる。排他を取れなかったときは {@link UserRowLock.Busy} を返し、その後に DB を読まない。
@@ -234,7 +234,7 @@ public class UserAccountService {
     }
 
     /**
-     * 1人の利用者の要約を排他なしで読む（Intent 260930-user-admin の U3、FS の D8。失敗回数を戻す操作の対象の有無と、停止を解く・
+     * 1人の利用者の要約を排他なしで読む（2026-09-30 の U3、FS の D8。失敗回数を戻す操作の対象の有無と、停止を解く・
      * 失敗回数を戻すの操作した人の確かめ直しに使う）。呼び出し元のトランザクションが有ればそれに入る。
      */
     @Transactional(readOnly = true)
@@ -243,7 +243,7 @@ public class UserAccountService {
     }
 
     /**
-     * 管理者の印を書き換える（Intent 260930-user-admin の U3、契約 C8 の setAdmin、BR4.1・BR4.2）。印の列だけを書く。
+     * 管理者の印を書き換える（2026-09-30 の U3、契約 C8 の setAdmin、BR4.1・BR4.2）。印の列だけを書く。
      *
      * <p>呼び出し元のトランザクションの中でだけ呼べる（無ければ {@code IllegalTransactionStateException}）。拒否の判定（最後の管理者の
      * 保護など）・監査・トークンの無効化はしない（呼び出し元の受け持ち。印を変えてもトークンは無効にしない）。書く前に持続化の文脈を
@@ -259,7 +259,7 @@ public class UserAccountService {
     }
 
     /**
-     * 利用者の要約を ID の集合でまとめて読む（Intent 261004-role-menu の U3、グループの詳細のメンバーの氏名・メールアドレス・停止。
+     * 利用者の要約を ID の集合でまとめて読む（2026-10-04 の U3、グループの詳細のメンバーの氏名・メールアドレス・停止。
      * {@code security-design.md} 4.2・{@code performance-design.md} 1節）。
      *
      * <p>既存の主キーの読み取り（{@code findAllById}）の1回で読み、人数に比例して問い合わせの回数を増やさない。いない ID は結果に
@@ -282,7 +282,7 @@ public class UserAccountService {
      * メールアドレスの利用者がいるかを返す（契約 C2。招待・登録の完了・初期管理者の作成の経路が使う。U3 の計画の決定 3）。
      *
      * <p>メールアドレスは文字列にすると伏せる型で受け渡す（メソッドの呼び出しの追跡の TRACE に出さないため）。文字列で受ける口は
-     * Intent 260930-user-admin の B1 で消した（レビュー R-01 を受けた依頼者の決定）。
+     * 2026-09-30 の B1 で消した（レビュー R-01 を受けた依頼者の決定）。
      */
     @Transactional(readOnly = true)
     public boolean existsByEmail(RedactedText email) {
@@ -346,7 +346,7 @@ public class UserAccountService {
     }
 
     /**
-     * 初期管理者を救済する（Intent 261004-safety-carryover の FR1.1〜FR1.3・FR1.2a・NFR3）。起動時の初期管理者の自動作成だけが使う。
+     * 初期管理者を救済する（2026-10-04 の FR1.1〜FR1.3・FR1.2a・NFR3）。起動時の初期管理者の自動作成だけが使う。
      *
      * <p>1つのトランザクションで次を行う。
      *
@@ -366,7 +366,7 @@ public class UserAccountService {
      *
      * <p><strong>書き換えの口との関係</strong>: 管理の操作の書き換えの口（{@link #setAdmin(long, boolean)}・
      * {@link #setSuspended(long, boolean)}）は呼ばず、リポジトリを直接使う。利用者の管理（{@code useradmin}）を通らない2つ目の
-     * 書き換えの経路になる。Intent 260930-user-admin の BR7.3・NFR11.2（書き換えの口は {@code useradmin.service} だけが呼ぶ）の
+     * 書き換えの経路になる。2026-09-30 の BR7.3・NFR11.2（書き換えの口は {@code useradmin.service} だけが呼ぶ）の
      * 趣旨との差であり、依頼者がこの経路を受け入れた（依頼者の決定 D2: A。境界テストは変えない）。最後の管理者の保護の判定は
      * 要らない（この操作は有効な管理者を減らさない）。
      *

@@ -41,7 +41,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * 要求の本文の大きさを確かめる。Spring Security のフィルターの連鎖の中、認証（アクセストークンの検証）と認可の後に置く
- * （Intent 260923-dsl-schema-loader の U4 の NFR 設計の決定 A。本文を読むのは、ログインしていてその道を使える人の要求だけになる）。
+ * （2026-09-23 の U4 の NFR 設計の決定 A。本文を読むのは、ログインしていてその道を使える人の要求だけになる）。
  *
  * <p>{@code Content-Length} が上限を超えれば、本文を読まずに 413 を返す。{@code Content-Length} が無い送り方（分割の送信）では、
  * 読んだ量を数え、上限を超えた時点で読むのをやめて 413 を返す（上限までの本文は読み込んで後ろへ渡す）。応答は

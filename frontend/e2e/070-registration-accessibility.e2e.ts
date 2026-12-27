@@ -15,15 +15,14 @@
  */
 //
 // ビルドした WAR で、登録の完了の画面（U6）の表示の設定の組ごとのアクセシビリティと横のはみ出しを確かめる
-// （Intent 260925-user-management の U6。NFR7.3・NFR7.5・NFR9.5、NFR 設計の security-design.md 5節）。
-// - 流れの E2E ではないため、team.md の「機能の Intent ごとに代表の流れを1本まで」に数えない（NFR9.11）。
+// （2026-09-25 の U6。NFR7.3・NFR7.5・NFR9.5、NFR 設計の security-design.md 5節）。
 // - 組ごとに1つのテスト（18 組）。ログインしない。登録の完了の画面はログインの前の画面のため、組のテーマと文字の大きさは
 //   U4 の切り替え方（初めのスクリプトで U4 の鍵を置く、support/displayCombos.ts の prepareCombo）で当てる。
 // - 状態は2つ: ready（確かめの API POST /api/registration/verify だけを見本 VERIFY_SAMPLE の 200 に差し替えて出すフォーム）と、
 //   unavailable（差し替えずにフラグメントの無い /register を開いたときの使えないリンクの表示）。
 //   完了の要求は送らない。サーバーの状態（内部DB・監査・招待）を変えない。
 // - 既知の違反は、状態ごとの名前の一覧（support/axe.ts の REGISTRATION_KNOWN_VIOLATIONS）で扱う。make-you-chic-ui の固定先を 310e1ec に
-//   上げて（Intent 260928-quality-followup の FR1）、green・orange の組の primary の Button のコントラスト不足が当たらなく
+//   上げて（2026-09-28 の FR1）、green・orange の組の primary の Button のコントラスト不足が当たらなく
 //   なったため、一覧は空で、どの違反も失敗にする。
 // - CSP の違反・画面の問題は各組で失敗にする。
 // - test.step の題・注記・添付に、見本のトークンと見本のメールアドレスの値を入れない。

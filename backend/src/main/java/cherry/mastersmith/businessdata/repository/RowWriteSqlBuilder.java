@@ -30,7 +30,7 @@ import java.util.Optional;
 import java.util.StringJoiner;
 
 /**
- * 書き込みの SQL の文字を組み立てる（{@link RowSqlExecutor} の書き込みのメソッドの中だけで使う。Intent 261016-business-data-views の
+ * 書き込みの SQL の文字を組み立てる（{@link RowSqlExecutor} の書き込みのメソッドの中だけで使う。2026-10-16 の
  * U2、BR5.1・BR6.2・BR7.1、performance-design.md の 1節）。文は作らない。
  *
  * <p>識別子は、判定の材料の種類ごとの名前の一覧（スキーマ・テーブル・カラム、外部キーの参照先はその表の DSL のカラムの一覧）を渡して

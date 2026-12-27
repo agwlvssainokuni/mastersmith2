@@ -38,7 +38,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 
 /**
- * プリファレンスの取得・保存が内部DB に出す文の数と、借りる接続の数の結合テスト（Intent 261102-timezone-ui-polish の U2 の計画の
+ * プリファレンスの取得・保存が内部DB に出す文の数と、借りる接続の数の結合テスト（2026-11-02 の U2 の計画の
  * D-P6、NFR2.1.2）。
  *
  * <p>基準の数は、表示のタイムゾーンを足す前の実装（4 項目の保存）で測って定数にした。足した後の実装も、この数を超えない・内部DB の

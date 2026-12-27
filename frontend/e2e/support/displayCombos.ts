@@ -70,7 +70,7 @@ export const DISPLAY_COMBOS: readonly DisplayCombo[] = [
 
 /**
  * 360px の幅の悪い側の組（dark・lg・blue）。18 組の外に置き、招待（060）と利用者の管理（120）の画面で 360px の横のはみ出しと
- * 開いたメニューの収まりを確かめるために足す（Intent 261015-deps-ui-carryover の FR12.1 の K2・dsl-v2 R-04）。
+ * 開いたメニューの収まりを確かめるために足す（2026-10-15 の FR12.1 の K2・dsl-v2 R-04）。
  */
 export const WORST_360_COMBO: DisplayCombo = {
   name: '(d) dark lg blue 360px',

@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// 作成・更新のフォームの画面の検証のテスト（Intent 261016-business-data-views の U3 の L5、計画 Step 29、D21）。
+// 作成・更新のフォームの画面の検証のテスト（2026-10-16 の U3 の L5、計画 Step 29、D21）。
 // fast-check は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に一時的に書いて行い、
 // seed を記録に残す（team.md の Testing Posture）。
 import * as fc from 'fast-check'
@@ -96,7 +96,7 @@ describe('formValidation', () => {
     })
   })
 
-  // 日時の欄（Intent 261102-timezone-ui-polish の U4、計画 Step 9、D18〜D22）
+  // 日時の欄（2026-11-02 の U4、計画 Step 9、D18〜D22）
   it('reports date time fields that cannot be resolved before any server rule', () => {
     const at = column('at', { valueType: 'DATETIME_TZ', formPart: 'datetime', required: true })
     const local = column('local', { valueType: 'DATETIME', formPart: 'datetime' })
@@ -158,7 +158,7 @@ describe('formValidation', () => {
   })
 })
 
-// Intent 261029-reference-lookup-cleanup の U3（D15・X-5）
+// 2026-10-29 の U3（D15・X-5）
 describe('validateForm with locked reference columns', () => {
   const blocked = column('product', {
     editableOnCreate: true,
@@ -174,7 +174,7 @@ describe('validateForm with locked reference columns', () => {
   })
 })
 
-// Intent 261029-reference-lookup-cleanup の直しの Bolt B7: 参照の項目の必須は isRequiredColumn で見る
+// 2026-10-29 の直しの Bolt B7: 参照の項目の必須は isRequiredColumn で見る
 describe('required reference columns that are NOT NULL without the REQUIRED rule', () => {
   const reference = column('customer', {
     formPart: 'select',

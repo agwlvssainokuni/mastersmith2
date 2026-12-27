@@ -19,8 +19,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * 参照先の検索 API の要求を、本文の形の確かめ（{@link ReferenceRowsRequestValidator}、BR1.4）の後に読んだもの（Intent
- * 261029-reference-lookup-cleanup の U1、entities.md の ReferenceRowsQuery）。検索（{@link Mode#SEARCH}）とラベルの1件読み
+ * 参照先の検索 API の要求を、本文の形の確かめ（{@link ReferenceRowsRequestValidator}、BR1.4）の後に読んだもの（
+ * 2026-10-29 の U1、entities.md の ReferenceRowsQuery）。検索（{@link Mode#SEARCH}）とラベルの1件読み
  * （{@link Mode#VALUE}）のどちらか一方。名前はまだ DSL と照らしていない（照らすまで SQL に使わない）。
  */
 public record ReferenceRowsQuery(

@@ -53,7 +53,7 @@ public record TableDefinitionResponse(
         return from(view, definitionChanged, DefinitionPurpose.VIEW, Map.of());
     }
 
-    /** 判定の材料と参照の項目から作る（Intent 261029-reference-lookup-cleanup の U1。各カラムに {@code reference} を載せる）。 */
+    /** 判定の材料と参照の項目から作る（2026-10-29 の U1。各カラムに {@code reference} を載せる）。 */
     static TableDefinitionResponse from(
             TableAccessView view,
             boolean definitionChanged,

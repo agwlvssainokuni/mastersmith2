@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 時刻の欄の部品（Intent 261102-timezone-ui-polish の U2、LC8、BR2.19・BR2.20・BR2.21、PD7・RD5）。管理の画面の時刻は
+// 時刻の欄の部品（2026-11-02 の U2、LC8、BR2.19・BR2.20・BR2.21、PD7・RD5）。管理の画面の時刻は
 // この部品だけで描く。提供元の状態で出し分ける: loading は淡い短い文（読み上げにも「読み込み中」）、error は短い文、
 // ready は <time dateTime={iso}> に分までの文字（YYYY-MM-DD HH:mm ±HH:mm）。loading・error では整形しない。
 // 文字は React の文字のノードとしてだけ描く（HTML として埋め込まない）。

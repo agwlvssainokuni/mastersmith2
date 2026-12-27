@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// グループ・ロールの作成・名前の変更の Modal（Intent 261004-role-menu の U6 の D7・D4・D3、functional-spec.md の 4.2・W3.3・
+// グループ・ロールの作成・名前の変更の Modal（2026-10-04 の U6 の D7・D4・D3、functional-spec.md の 4.2・W3.3・
 // W3.4、frontend-components.md の 2.2）。groupadmin と roleadmin が同じ形を持っていたため、ここに1つにまとめた。文言の鍵・
 // data-testid・class の名前は、機能の接頭辞（prefix。例: groupadmin）から組み、機能ごとの鍵と見た目をそのまま保つ。
 // 名前を1つ入れる。画面でも validateAdminName（前後の空白を除いて 1〜64 コードポイント、制御文字なし）で確かめ、誤りを

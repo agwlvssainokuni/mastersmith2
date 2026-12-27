@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S7 の状態と操作のテスト（Intent 261004-role-menu の U6、functional-spec.md の 3.5・4.5、D22〜D26、NFR 設計 Q1 A、
+// S7 の状態と操作のテスト（2026-10-04 の U6、functional-spec.md の 3.5・4.5、D22〜D26、NFR 設計 Q1 A、
 // NFR1.5・NFR2.4・NFR2.11）。上限ちょうどは送る・1 バイト超えは送らない、確かめた本文と指紋がそのまま適用で送られる、
 // 選び直しで本文と指紋が捨てられる、画面を離れた後の答えを捨てる、STALE・INVALID・413・403 の扱い、書き出しの保存と
 // 上限超えの案内を確かめる。

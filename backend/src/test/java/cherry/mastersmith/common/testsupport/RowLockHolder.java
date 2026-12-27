@@ -23,7 +23,7 @@ import java.sql.SQLException;
 import java.util.Objects;
 
 /**
- * 別の接続で行を {@code SELECT ... FOR UPDATE} で持ち続けるテストの手伝い（Intent 260930-user-admin の U3、排他の待ちの上限切れを
+ * 別の接続で行を {@code SELECT ... FOR UPDATE} で持ち続けるテストの手伝い（2026-09-30 の U3、排他の待ちの上限切れを
  * 起こすため）。
  *
  * <p>アプリの接続のプールを使わず、テストの内部DB に JDBC で別に接続し、{@code autoCommit=false} で行の排他を持つ。閉じると巻き戻して

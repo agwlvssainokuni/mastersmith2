@@ -40,7 +40,7 @@ export const loginStateProvider: LoginStateProvider = {
   subscribe,
   // ほかの機能（登録の完了の画面など）が骨組みの useLogout から呼ぶログアウトの手続き。
   logout,
-  // ログアウトの印を骨組みが消す口（Intent 261004-role-menu の U7 の L15）。/logout 以外の道が描かれたときに呼ばれる。
+  // ログアウトの印を骨組みが消す口（2026-10-04 の U7 の L15）。/logout 以外の道が描かれたときに呼ばれる。
   clearLogoutIntent: () => {
     consumeLogoutIntent()
   },

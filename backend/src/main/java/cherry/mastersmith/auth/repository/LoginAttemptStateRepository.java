@@ -39,7 +39,7 @@ import org.springframework.stereotype.Repository;
  * 排他を持っていない行を、待たずに（{@code SKIP LOCKED}）排他つきで読む。
  *
  * <p>排他の待ちの上限切れ・行き詰まりは、問い合わせを実行するこのクラスのメソッドの本体の中で受け、例外をそのまま外へ出さない
- * （Intent 260930-user-admin の U3、{@code security-design.md} 7.2 の E1）。例外の連なりの文に排他されていた行の値（失敗回数・解除の
+ * （2026-09-30 の U3、{@code security-design.md} 7.2 の E1）。例外の連なりの文に排他されていた行の値（失敗回数・解除の
  * 予定の時刻）が入りうるため、WARN には排他の種類と例外のクラスの名前だけを出し、値を含まない例外か結果（Busy）に置き換える。
  */
 @Repository
@@ -85,8 +85,8 @@ public class LoginAttemptStateRepository {
     }
 
     /**
-     * 利用者の行を排他つきで読み、排他を取れなかった（待ちの上限切れ・行き詰まり）ときは例外ではなく結果（Busy）で返す（Intent
-     * 260930-user-admin の U3、失敗回数を戻す操作の1段目）。問い合わせと判定は {@link #lockForUpdate(long)} と同じ。
+     * 利用者の行を排他つきで読み、排他を取れなかった（待ちの上限切れ・行き詰まり）ときは例外ではなく結果（Busy）で返す（
+     * 2026-09-30 の U3、失敗回数を戻す操作の1段目）。問い合わせと判定は {@link #lockForUpdate(long)} と同じ。
      */
     public RowLockAttempt<Optional<LoginAttemptState>> tryLockForUpdate(long subjectId) {
         try {
@@ -127,7 +127,7 @@ public class LoginAttemptStateRepository {
     }
 
     /**
-     * 指定した利用者の行を、排他なしの1回の問い合わせで読む（Intent 260930-user-admin の U3、利用者の一覧のロックの判定。BR1.7）。
+     * 指定した利用者の行を、排他なしの1回の問い合わせで読む（2026-09-30 の U3、利用者の一覧のロックの判定。BR1.7）。
      *
      * <p>呼び出し元は正の利用者 ID だけを渡す（ダミーの行を読まない）。行の無い利用者は結果に含まれない。
      */

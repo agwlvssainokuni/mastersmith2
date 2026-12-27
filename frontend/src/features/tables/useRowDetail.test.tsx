@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 行の詳細の状態のテスト（Intent 261016-business-data-views の U3 の L7、D2・F3・F6・F8、計画 Step 10）。
+// 行の詳細の状態のテスト（2026-10-16 の U3 の L7、D2・F3・F6・F8、計画 Step 10）。
 import { act, waitFor } from '@testing-library/react'
 import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

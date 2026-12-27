@@ -41,7 +41,7 @@ import java.util.Objects;
  * 検証を通ったモデルのものだけである（投入・適用の検証と、起動時の読み込みで深すぎる枝を落とす処理が守る）。この関数は深さを数えず、
  * 上限を超えた木を拒否もしない。入れ子が上限の内に収まるため、再帰でたどってもスタックを使い尽くさない。深さの境界（上限ちょうどは
  * 受け付け、超えると拒否する）のテストの持ち主は dsl の部品（{@code MenuDepthTest}・{@code MenuDepthPropertyTest}）で、この関数の
- * テストは境界を確かめない（Intent 261015-deps-ui-carryover の FR4.2、前の Intent のレビューの navigation R-04）。
+ * テストは境界を確かめない（2026-10-15 の FR4.2、前の作業のレビューの navigation R-04）。
  */
 public final class MenuFilter {
 

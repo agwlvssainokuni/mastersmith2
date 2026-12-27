@@ -27,7 +27,7 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 対象DB の書き込みの設定の点検の単体テスト（Intent 261016-business-data-views の U2、BR9.1・NFR4.11）。 */
+/** 対象DB の書き込みの設定の点検の単体テスト（2026-10-16 の U2、BR9.1・NFR4.11）。 */
 class TargetDbWriteSettingsTest {
 
     private static final String WRITE_PASSWORD = TestDatabase.randomSecret();

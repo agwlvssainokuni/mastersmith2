@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// ユーザーメニューの開き口（Intent 261004-role-menu の U7 の L12、計画 12節 D-9）。
+// ユーザーメニューの開き口（2026-10-04 の U7 の L12、計画 12節 D-9）。
 // トップバーに作業ロールの切り替え（`work-role-switcher` の入れ物の中の Dropdown）が並ぶため、`dropdown-trigger` は2つになる。
 // ユーザーメニューのトリガーは、アプリシェルのトップバー（header）の中で、`work-role-switcher` の子孫でない
 // `dropdown-trigger` の1件に絞る。表の行の「操作」の Dropdown（main の中）とも重ならない。

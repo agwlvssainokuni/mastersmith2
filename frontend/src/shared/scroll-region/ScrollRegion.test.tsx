@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 横のスクロールの枠のテスト（Intent 261016-business-data-views の U3 の L8、D27、AC1.3.15）。
+// 横のスクロールの枠のテスト（2026-10-16 の U3 の L8、D27、AC1.3.15）。
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'

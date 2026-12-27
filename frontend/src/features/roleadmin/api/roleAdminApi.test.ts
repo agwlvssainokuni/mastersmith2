@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 //
-// roleAdminApi のテスト（Intent 261004-role-menu の U6、frontend-components.md の 3節、L2、NFR1.4・NFR1.9、計画 2.3）。
+// roleAdminApi のテスト（2026-10-04 の U6、frontend-components.md の 3節、L2、NFR1.4・NFR1.9、計画 2.3）。
 // fetch を差し替えて ApiClient を通し、送る道・引数・方法・本文の項目と、応答の写し・形の誤りを確かめる。
 import { beforeEach, describe, expect, it } from 'vitest'
 import {

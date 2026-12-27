@@ -17,9 +17,9 @@
 // ビルドした WAR で、DSL の管理画面の代表の流れを確かめる（Build and Test の依頼者の決定 Q5: B）。
 // ログイン → サイドバーから DSL の管理（/admin/dsl）→ 書式の版 1 を貼り付けると版の誤りの文が出る → 書式の版 2 を貼り付けで投入
 // → プレビュー（要約・違いの表）→ 適用（確かめる表示で確定）→ 今の状態が「適用中」になる → ログアウト。
-// 書式の版 2 は Intent 261004-role-menu の U2 dsl-v2（スキーマの階層・メニューの組）。版 1 の確かめは計画の D-11 で1か所足した。
-// E2E の環境の対象DB は見本の PostgreSQL の実行のスキーマ（./gradlew e2eTest が e2e_biz_<印> を作って渡す。Intent
-// 261016-business-data-views の U3、基盤の設計 Q2: A）。この DSL のスキーマ e2e は設定のスキーマと違うため、照合は「スキーマの名前の違い」
+// 書式の版 2 は 2026-10-04 の U2 dsl-v2（スキーマの階層・メニューの組）。版 1 の確かめは計画の D-11 で1か所足した。
+// E2E の環境の対象DB は見本の PostgreSQL の実行のスキーマ（./gradlew e2eTest が e2e_biz_<印> を作って渡す。
+// 2026-10-16 の U3、基盤の設計 Q2: A）。この DSL のスキーマ e2e は設定のスキーマと違うため、照合は「スキーマの名前の違い」
 // （SCHEMA_MISMATCH。テーブルを比べない）の警告になる前提で書く。見本の PG の読み取りが失敗したときは TARGET_UNAVAILABLE になり、
 // この確かめは落ちる（見本の PG が応答しているか、e2eTest の前提の確かめと片付けのログを見る）。
 // 内部DB は実行ごとの一時ディレクトリで、ファイル名の順に1本ずつ実行するため、この確かめの始めは適用もプレビューも無い。
@@ -153,7 +153,7 @@ test.describe('040 DSL administration on the built WAR', () => {
     await expect(page.getByTestId('dsl-status-preview')).toContainText(adminEmail)
 
     // 確かめる表示を一度「やめる」で閉じ、開いた元の「適用する」へフォーカスが戻ることを確かめる
-    // （Intent 261003-user-admin-followup の FR1.4）。
+    // （2026-10-03 の FR1.4）。
     const applyButton = page.getByTestId('dsl-preview-apply')
     const confirm = page.getByTestId('dsl-confirm-apply')
     await applyButton.click()

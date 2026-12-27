@@ -28,8 +28,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 /**
- * API の要求の文脈（認証した利用者の利用者 ID と、要求の送り手の情報）を読む（{@code nfr-design/security-design.md} 2節、Intent
- * 260930-user-admin の BR2.8）。
+ * API の要求の文脈（認証した利用者の利用者 ID と、要求の送り手の情報）を読む（{@code nfr-design/security-design.md} 2節、
+ * 2026-09-30 の BR2.8）。
  *
  * <ul>
  *   <li>利用者 ID: Spring Security の標準の {@link Authentication#getName()} を数として読む（既存のアクセストークンの認証の結果は利用者

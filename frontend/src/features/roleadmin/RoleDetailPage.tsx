@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// S4・S5 ロールの詳細の枠（Intent 261004-role-menu の U6 の D32・D15、functional-spec.md の W4.1・W4.7・W5.1、
+// S4・S5 ロールの詳細の枠（2026-10-04 の U6 の D32・D15、functional-spec.md の W4.1・W4.7・W5.1、
 // frontend-components.md の 2.2、NFR4.7）。道の roleId を読み、正の整数でなければ読まずに「このロールはありません。」と
 // ロールの一覧へのリンクを出す。ロールを読めたら見出し「ロール: 営業」、「← ロールの一覧」、タブ［権限の設定］
 // ［割り当て］を出す。タブは道で決め（末尾が /assignments なら割り当て）、切り替えは道を変える。未保存の写しがあれば

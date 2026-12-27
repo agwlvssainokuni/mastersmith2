@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# PERF_DB_URL の形を確かめる関数（perf/lib/perf-db-url.sh の check_perf_db_url）の試し（Intent 261016-business-data-views の U5、
+# PERF_DB_URL の形を確かめる関数（perf/lib/perf-db-url.sh の check_perf_db_url）の試し（2026-10-16 の U5、
 # security-design.md S1.3、計画の Step 10）。悪い入力と正しい入力を1件ずつ与え、件ごとに「止めた・通した」と期待との一致を出す。
 # 止めたときの標準エラーに入力の値が出ていないことを、入力の中の目印の語の件数（0 であること）で確かめる。
 # 入力の値は出さない（見本の値で秘密ではないが、形をそろえる）。外部の URL の見本は予約のドメイン（example.invalid）を使う。

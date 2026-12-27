@@ -38,7 +38,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 業務データの書き込みの API（Intent 261016-business-data-views の U2、契約 C3 を機能設計の X1 で直した形、functional-spec.md の 1節、
+ * 業務データの書き込みの API（2026-10-16 の U2、契約 C3 を機能設計の X1 で直した形、functional-spec.md の 1節、
  * BR13.1）。3本とも「ログインだけ」（{@link ApiAccessLevel#AUTHENTICATED}）で、権限は業務処理の層がテーブルごとに判定する。
  *
  * <ul>

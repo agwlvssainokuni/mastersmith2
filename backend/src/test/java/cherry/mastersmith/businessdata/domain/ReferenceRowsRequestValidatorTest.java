@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** 参照先の検索 API の本文の形の確かめ（Intent 261029-reference-lookup-cleanup の U1、BR1.4、NFR1.4）の単体テスト。 */
+/** 参照先の検索 API の本文の形の確かめ（2026-10-29 の U1、BR1.4、NFR1.4）の単体テスト。 */
 class ReferenceRowsRequestValidatorTest {
 
     private static RawCondition condition(String column, String value) {

@@ -42,7 +42,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * ロールの管理の API（Intent 261004-role-menu の U4、契約 C7、{@code logical-components.md} の L1）。5つの口はすべて管理者だけ
+ * ロールの管理の API（2026-10-04 の U4、契約 C7、{@code logical-components.md} の L1）。5つの口はすべて管理者だけ
  * （{@link ApiAccessLevel#ADMIN}、既存の {@code /api/admin/**} の決まり。BR2.1・NFR1.1〜NFR1.3）。
  *
  * <ul>

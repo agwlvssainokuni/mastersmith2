@@ -101,7 +101,7 @@ services:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
       # Viewer のままで Explore（自由な問い合わせ）を使えるようにする。ダッシュボードは画面で一時的にいじれるが保存はできない
-      # （ダッシュボードと警報はファイルで入れる決まりは崩れない。Intent 260925-user-management の Observability Setup）。
+      # （ダッシュボードと警報はファイルで入れる決まりは崩れない。2026-09-25 の Observability Setup）。
       GF_USERS_VIEWERS_CAN_EDIT: "true"
       GF_AUTH_DISABLE_LOGIN_FORM: "true"
       GF_USERS_DEFAULT_LANGUAGE: ja-JP
@@ -121,7 +121,7 @@ services:
         max-size: 10m
         max-file: "3"
 
-  # 手元でメールを見る受け手（Intent 260925-user-management の U1、NFR11.1）。見たいときだけ profile mail で起動する。
+  # 手元でメールを見る受け手（2026-09-25 の U1、NFR11.1）。見たいときだけ profile mail で起動する。
   #   起動: docker compose --profile mail up -d mailpit ／ 止める: docker compose stop mailpit ／ 消す: docker compose rm -f mailpit
   # メールを受けて画面で見せるだけで、外へ中継しない（配備先が決まるまで実在の宛先・外部の SMTP へ送らない決まり）。
   # アプリのコンテナからは .env の SPRING_MAIL_HOST=mailpit・SPRING_MAIL_PORT=1025（暗号化なし・資格情報なし）で送る。
@@ -135,7 +135,7 @@ services:
       - "127.0.0.1:8025:8025"
       - "127.0.0.1:1025:1025"
     # 送ってきた相手の名前の逆引きをしない。つなぐネットワークによってはコンテナの中の逆引きが遅く（約 7.7 秒）、SMTP の挨拶が
-    # アプリのメールの待ちの上限（3 秒）を超えて、招待メールが TIMEOUT になるため（Intent 261108-ci-checks-release の Build and Test）。
+    # アプリのメールの待ちの上限（3 秒）を超えて、招待メールが TIMEOUT になるため（2026-11-08 の Build and Test）。
     environment:
       MP_SMTP_DISABLE_RDNS: "true"
     # アプリ（既定 2g）・手元の監視（1536m）と同時に colima の VM（6GiB）で動かすための上限。
@@ -179,7 +179,7 @@ services:
     mem_limit: 512m
     restart: "no"
 
-  # アプリの内部DB に使う PostgreSQL（Intent 261114-internal-db-postgresql の U4）。既定の内部DB は組み込みの H2 のままで、
+  # アプリの内部DB に使う PostgreSQL（2026-11-14 の U4）。既定の内部DB は組み込みの H2 のままで、
   # 使いたいときだけ profile internal-db-postgres で起動する（手順・戻し方・バックアップは docs/internal-db.md）。
   #   起動: docker compose --profile internal-db-postgres up -d ／ 止める: docker compose stop internal-db-postgres
   #   消す: docker compose rm -f internal-db-postgres ／ データを消す: docker volume rm mastersmith2_mastersmith-internal-db-postgres

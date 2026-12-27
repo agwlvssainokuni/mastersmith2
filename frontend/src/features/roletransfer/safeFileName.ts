@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 書き出しの保存の名前（Intent 261004-role-menu の U6、security-design.md 3節、L8、NFR1.10）。`Content-Disposition` の
+// 書き出しの保存の名前（2026-10-04 の U6、security-design.md 3節、L8、NFR1.10）。`Content-Disposition` の
 // filename が英数字・`.`・`_`・`-` だけで `.yaml` か `.yml` で終わるときだけ使い、それ以外（道の区切り・制御文字・
 // 空・ほかの拡張子・ヘッダーが無い）は既定の `roles.yaml` にする。純粋な関数。
 

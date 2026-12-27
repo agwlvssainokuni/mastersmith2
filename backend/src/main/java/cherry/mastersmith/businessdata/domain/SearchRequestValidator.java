@@ -33,7 +33,7 @@ import java.util.Set;
  *
  * <p>NONE のカラムと DSL に無いカラムは、{@link TableAccessView} に無いため同じ答え（{@code NOT_ALLOWED}）になる。要求の名前が
  * {@link TableAccessView} に無いときは、その名前を誤りの {@code field} に入れず空の文字にする（長い名前や引用符などを応答とログに
- * 載せないため。Intent 261025-deps-perf-carryover の FR3.7 R-07）。
+ * 載せないため。2026-10-25 の FR3.7 R-07）。
  */
 public final class SearchRequestValidator {
 

@@ -13,16 +13,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# 業務データの負荷の試験（Intent 261016-business-data-views の U1、Bolt B2）の種を入れる SQL を標準出力に出す。
+# 業務データの負荷の試験（2026-10-16 の U1、Bolt B2）の種を入れる SQL を標準出力に出す。
 # 使い捨ての対象DB（docker/perf/compose.yaml の targetdb-*）に、スキーマ bizperf（MySQL・MariaDB ではデータベース）と次の3つの表を作る。
 #   biz_item  100 カラム（主キー id の1つと c_001〜c_099）に、決めた種から ROWS 行（既定 100,000 行）を入れる悪い側の表（NFR2.1）
 #   biz_pair  複合の主キー（region_code・item_code）の表。1,000 行
 #   biz_wide  主キー id と、100 字を超える文字の w_001〜w_099 の表。200 行（bizSearchWide の 100 件 × 100 カラム × 100 字。NFR2.5）
-# 書き込みの場面（Intent 261016-business-data-views の U2、Bolt B4）の2つの表も作る。
+# 書き込みの場面（2026-10-16 の U2、Bolt B4）の2つの表も作る。
 #   biz_ref   外部キーの参照先（主キー id の 1〜100 の 100 行）
 #   biz_new   100 カラム（自動の採番の主キー id・一意の制約のある u_code・biz_ref を指す外部キー ref_id・文字の n_001〜n_097）。
 #             行は入れない（bizCreate・bizCreateLarge が作り、bizUpdate・bizDelete は setup で自分の行を作る）
-# 他テーブル参照の読み取りの場面（Intent 261029-reference-lookup-cleanup の U1、Bolt B2。NFR2.4）の表も作る。
+# 他テーブル参照の読み取りの場面（2026-10-29 の U1、Bolt B2。NFR2.4）の表も作る。
 #   biz_code200・biz_code201  REFERENCE の参照先のコードの表（主キー id・短い文字のコード code・短い文字の名前 name）。
 #             ちょうど 200 行と 201 行（refDefinition200 は選択肢 200 件、refDefinition201 は TOO_MANY）
 #   biz_refsrc200・biz_refsrc201  それぞれを REFERENCE で指すカラム code を持つ参照元（10 行。定義の取得は行を読まない）

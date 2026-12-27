@@ -153,7 +153,7 @@ export function pickerRow(index: number, overrides: Partial<ReferenceRow> = {}):
 
 /**
  * 定義のカラムの reference（REFERENCE・AVAILABLE）。options とラベルの列の型 labelValueType は届く（labelValueType は
- * Intent 261102-timezone-ui-polish の U4 で AVAILABLE のときだけ届く）
+ * 2026-11-02 の U4 で AVAILABLE のときだけ届く）
  */
 export function wireReference(overrides: WireObject = {}): WireObject {
   return {

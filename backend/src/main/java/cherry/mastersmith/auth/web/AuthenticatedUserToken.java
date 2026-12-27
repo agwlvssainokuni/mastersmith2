@@ -46,7 +46,7 @@ public class AuthenticatedUserToken extends AbstractAuthenticationToken {
     /**
      * 利用者 ID の10進の文字列を返す。
      *
-     * <p>{@code user.web}（ログインした利用者の自分の設定の API、Intent 260925-user-management の U2）などの API が、この値を本人の
+     * <p>{@code user.web}（ログインした利用者の自分の設定の API、2026-09-25 の U2）などの API が、この値を本人の
      * 利用者 ID として読む（{@code user} などは {@code auth} に依存しないため、Spring Security の標準の
      * {@code Authentication#getName()} を使う）。意味を変えるときは、その読み取り（{@code common.request.web} の
      * {@code RequestContextResolver}）もあわせて直す。

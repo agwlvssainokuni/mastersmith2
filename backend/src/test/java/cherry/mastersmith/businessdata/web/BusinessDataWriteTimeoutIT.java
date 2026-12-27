@@ -76,10 +76,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * 起こす。
  *
  * <ul>
- *   <li>{@link Writes}（段4の前の、作成だけを確かめていた {@code BusinessDataWriteTimeoutIT}）: 作成（Intent
- *       261016-business-data-views の U2、計画の Step 21、BR6.4・BR10.1、D3・D4・D7: A、NFR 設計のレビューの R-05・R-07、
+ *   <li>{@link Writes}（段4の前の、作成だけを確かめていた {@code BusinessDataWriteTimeoutIT}）: 作成（
+ *       2026-10-16 の U2、計画の Step 21、BR6.4・BR10.1、D3・D4・D7: A、NFR 設計のレビューの R-05・R-07、
  *       reliability-design.md の 5節）
- *   <li>{@link ReferenceWrites}（もとの {@code ReferenceWriteTimeoutIT}）: 保存前の参照の確かめ（Intent 261029-reference-lookup-cleanup の
+ *   <li>{@link ReferenceWrites}（もとの {@code ReferenceWriteTimeoutIT}）: 保存前の参照の確かめ（2026-10-29 の
  *       U2、計画の Step 10、reliability-design.md 2節・6節の T-T1・T-F1・T-F2、NFR3.24〜NFR3.26、AC3.1.8・AC3.5.3）
  * </ul>
  *

@@ -60,7 +60,7 @@ public final class MeApi {
         return putPreferencesRaw(accessToken, MAPPER.writeValueAsString(body), headers);
     }
 
-    /** プリファレンスを保存する（表示のタイムゾーンの項目つき。Intent 261102-timezone-ui-polish の U2）。 */
+    /** プリファレンスを保存する（表示のタイムゾーンの項目つき。2026-11-02 の U2）。 */
     public HttpResponse<String> putPreferencesWithZone(
             String accessToken,
             String displayName,

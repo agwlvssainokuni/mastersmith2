@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 表示のタイムゾーンの提供元のテスト（Intent 261102-timezone-ui-polish の U2、BR2.12〜BR2.16、RD4・PD1・SD5）。
+// 表示のタイムゾーンの提供元のテスト（2026-11-02 の U2、BR2.12〜BR2.16、RD4・PD1・SD5）。
 // 読み取りは偽物に差し替え、遅れた答えは解決を手で決める約束で作る。待つ値は waitFor で待つ。
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

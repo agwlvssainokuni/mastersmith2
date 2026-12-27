@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 //
-// 権限の設定の未保存の写しと、保存の entries を作る純粋な関数（Intent 261004-role-menu の U6 の D10・D12、L7、
+// 権限の設定の未保存の写しと、保存の entries を作る純粋な関数（2026-10-04 の U6 の D10・D12、L7、
 // NFR1.4・NFR6.2）。React・API に触れない。写しは「対象の鍵 → 対象と明示の値」の表で、サーバーの値に戻した対象は
 // 写しから消す。対象の鍵は名前の JSON の配列（`["SALES"]`・`["SALES","ORDER_LINE"]`・`["SALES","ORDER_LINE","NO"]`）で、
 // 名前に何が入っても重ならない（木の節の id と同じ考え方）。
