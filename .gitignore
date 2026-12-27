@@ -31,6 +31,8 @@ backend/data/
 frontend/coverage/
 frontend/test-results/
 frontend/playwright-report/
+# TypeScript の型の検査（tsc -b）が残す一時のファイル
+*.tsbuildinfo
 
 # Logs
 logs
