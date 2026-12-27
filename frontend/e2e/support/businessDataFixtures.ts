@@ -17,7 +17,7 @@
 // 業務データの API の型を付けた1つの見本（2026-10-16 の U3 の L10、NFR 要件 Q2: A、計画 4.8 の P-3、
 // unit-test-instructions.md 6節）。
 // - 型は画面の側の型（src/features/tables/businessDataTypes.ts）を import type で読み、見本はその型で縛る。項目の名前と型が
-//   本物の応答と合うことは、180（B6）の中で shapeCompare で毎回確かめる（project.md の学び）。
+//   本物の応答と合うことは、180（B6）の中で shapeCompare で毎回確かめる。
 // - 値は架空の固定の文字と番号だけ。見本の行の値（主キー・セルの値）は、すべて目印 BUSINESS_VALUE_MARK を含む形で作り、
 //   報告に漏れたら secretValues の確かめで見つかるようにする。
 // - 列の名前も架空の固定の名前（code・name・note・price と c001〜c100）。行の数・列の数・長い値は引数で決める。
@@ -313,7 +313,7 @@ export function wideNavigation(): NavigationResponse {
 //   （0・3・6 桁）。時差を持たない日時（DATETIME）は区切りの T のまま。読めない値は元の文字のまま届く（K-99）。
 // - 時刻の値は架空の固定の値で、行を見分ける値ではないため目印を含めない（目印を入れると時刻として読めなくなる）。主キーと
 //   文字の値は今の見本と同じく目印を含める。
-// - 本物の応答と項目の名前・型が一致することは、流れ 200 の中で shapeCompare で毎回確かめる（project.md の学び）。
+// - 本物の応答と項目の名前・型が一致することは、流れ 200 の中で shapeCompare で毎回確かめる。
 
 /** 時刻の表の見本のテーブル */
 export const TIME_TABLE = 'TIME_EVENT'

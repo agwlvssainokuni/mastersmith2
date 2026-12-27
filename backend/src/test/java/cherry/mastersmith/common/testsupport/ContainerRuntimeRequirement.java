@@ -22,8 +22,8 @@ import org.slf4j.LoggerFactory;
 import org.testcontainers.DockerClientFactory;
 
 /**
- * コンテナを使うテストのクラスの前に、コンテナの実行環境（Docker）に届くかを確かめて、進む・失敗・中断を決める仕組み（NFR12.3・BR6.4、
- * team.md の Way of Working）。対象DB のテストの拡張（{@code targetdb/testsupport/ContainerRuntimeCheck}）と、内部DB の PostgreSQL の
+ * コンテナを使うテストのクラスの前に、コンテナの実行環境（Docker）に届くかを確かめて、進む・失敗・中断を決める仕組み（NFR12.3・BR6.4）。
+ * 対象DB のテストの拡張（{@code targetdb/testsupport/ContainerRuntimeCheck}）と、内部DB の PostgreSQL の
  * テストの拡張（{@code internaldb/testsupport/InternalDbPostgresRuntimeCheck}）が、それぞれの文を渡して使う。もとは両方に、文だけが違う
  * 同じ判定を写していた。
  *

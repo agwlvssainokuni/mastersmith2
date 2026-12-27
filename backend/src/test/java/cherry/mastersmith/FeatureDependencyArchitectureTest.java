@@ -60,8 +60,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  * 機能を作るときは、行を足して依存してよい先を書く。下位のパッケージの行（{@code common.persistence}・{@code dslmanage.generate}）
  * は、機能の行に重ねて当てる（そのクラスはどちらの行にも違反しない）。
  *
- * <p>行に先を足す・{@code except} を減らすことは境界テストを緩める変更のため、コード生成の計画に明記して依頼者の承認を得る（team.md
- * の Code Style）。
+ * <p>行に先を足す・{@code except} を減らすことは境界テストを緩める変更のため、理由を示して依頼者の承認を得る。
  */
 class FeatureDependencyArchitectureTest {
 

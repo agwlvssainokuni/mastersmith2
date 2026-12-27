@@ -47,7 +47,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * グループの管理の7つの口の認可の表（7つの口 × 4つの主体 = 28 行。BR2.1、NFR1.1〜NFR1.3、AC2.1.6、{@code security-design.md} 2節）の
- * 結合テスト。{@code team.md} の必須のテスト（管理の API の認可）。
+ * 結合テスト。
  *
  * <p>主体は未認証・要る権限だけを欠く利用者・管理者・停止中の管理者。403 を確かめる利用者は、テストの DSL のすべてのスキーマに FULL・
  * CREATE と DELETE を可にしたロールを作業ロールに持ち、管理者の印だけを欠く利用者（U4 role の B5 で置き換えた。group の読み直しの R-04、

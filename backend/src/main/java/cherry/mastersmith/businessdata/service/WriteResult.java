@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * 作成・更新・削除の API の結果（2026-10-16 の U2、entities.md の WriteOutcome、team.md の結果の型）。画面入出力の
+ * 作成・更新・削除の API の結果（2026-10-16 の U2、entities.md の WriteOutcome）。画面入出力の
  * 層が {@code switch} で場合を尽くして応答か {@code BusinessException} に変える。値を持つ型は文字列にするときに値を伏せる。
  */
 public sealed interface WriteResult {

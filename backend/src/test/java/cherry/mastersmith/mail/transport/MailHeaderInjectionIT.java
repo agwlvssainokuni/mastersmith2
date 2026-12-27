@@ -45,7 +45,7 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ConfigurableApplicationContext;
 
 /**
- * メールのヘッダーへの差し込みの結合テスト（NFR2.8、AC3.1.7、BR3.2・BR4.2、team.md のメールの必須のテスト）。
+ * メールのヘッダーへの差し込みの結合テスト（NFR2.8、AC3.1.7、BR3.2・BR4.2）。
  *
  * <p>3巡目 伏せ字で、機能ごとの漏えいのテストを1つにまとめたとき、もとの {@code MailSecretLeakIT#inputErrorLeaksNothing}（入力の誤りの
  * WARN のキー）を、入力の誤りを確かめ、既定の受け手でアプリをクラスで1回起動するこのクラスへ移した（{@link #inputErrorLogsOnlyTheKeys}）。

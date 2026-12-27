@@ -14,8 +14,7 @@
  * limitations under the License.
  */
 // 見た目の設定の応答の見本（契約 C7）。E2E で API の答えを差し替えるときは、この見本1つだけを使い、
-// 画面の側の型を付ける。本物の応答と項目の名前・型が一致することを、本物の応答を使う測定のテストで毎回確かめる
-// （project.md の Corrections）。
+// 画面の側の型を付ける。本物の応答と項目の名前・型が一致することを、本物の応答を使う測定のテストで毎回確かめる。
 import type { BrandColor, FontFamily } from '../../src/app/display-settings/displaySettingsTypes'
 
 /** GET /api/appearance の応答の形（契約 C7） */

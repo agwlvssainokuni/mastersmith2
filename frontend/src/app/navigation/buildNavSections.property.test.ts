@@ -17,7 +17,7 @@
 //
 //
 // サイドバーの区画を作る関数の性質ベースのテスト（2026-10-04 の U7 の functional-spec.md 6.2 の性質 1〜7、
-// NFR6.2、team.md の N 階層のメニューの決まり）。
+// NFR6.2）。
 // fast-check は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に一時的に書いて行う。
 import * as fc from 'fast-check'
 import type { SidebarNavItem, SidebarNavSection } from 'make-you-chic-ui'

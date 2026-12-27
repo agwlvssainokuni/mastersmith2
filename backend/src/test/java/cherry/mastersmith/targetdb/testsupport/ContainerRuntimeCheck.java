@@ -20,8 +20,8 @@ import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 /**
- * 対象DB のコンテナを使うテストのクラスの前に、コンテナの実行環境（Docker）に届くかを確かめる JUnit 5 の拡張（NFR12.3、
- * team.md の Way of Working）。判定の仕組みは {@link ContainerRuntimeRequirement} に置き、ここでは対象DB のテストの文を渡す。
+ * 対象DB のコンテナを使うテストのクラスの前に、コンテナの実行環境（Docker）に届くかを確かめる JUnit 5 の拡張（NFR12.3）。
+ * 判定の仕組みは {@link ContainerRuntimeRequirement} に置き、ここでは対象DB のテストの文を渡す。
  *
  * <ul>
  *   <li>届く: そのまま進む。

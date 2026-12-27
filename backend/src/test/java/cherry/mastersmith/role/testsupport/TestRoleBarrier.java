@@ -23,8 +23,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
 /**
- * ロールの操作の待ち合わせの口のテスト用の部品（{@code reliability-design.md} 2.1 の4つの点・4.2、{@code team.md} の「重なりは
- * スレッドの数に頼らず待ち合わせで確実に作る」）。止める・知らせるの仕組みは {@link OperationGateBarrier} に置く。
+ * ロールの操作の待ち合わせの口のテスト用の部品（{@code reliability-design.md} 2.1 の4つの点・4.2）。操作の重なりを、
+ * スレッドの数に頼らず待ち合わせで確実に作る。止める・知らせるの仕組みは {@link OperationGateBarrier} に置く。
  *
  * <ul>
  *   <li>{@link #hold(Point, Object, String)}: 点に最初に来た1件を止め、{@link Gate#release()} まで放さない

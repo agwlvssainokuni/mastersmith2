@@ -392,7 +392,7 @@ tasks.jacocoTestCoverageVerification {
                 minimum = "0.70".toBigDecimal()
             }
         }
-        // 下限は全体の合計だけに当てる（パッケージごとには当てない。team.md の Testing Posture）。
+        // 下限は全体の合計だけに当てる（パッケージごとには当てない）。
     }
 }
 
@@ -457,7 +457,7 @@ tasks.register("spotbugsGate") {
         var high = 0
         var sql = 0
         var always = 0
-        // priority によらず止めるパターン（team.md の Code Style、2026-09-25 の U1 の NFR2.8・NFR2.9）。
+        // priority によらず止めるパターン（予測できる乱数と、メールのヘッダーへの差し込み。2026-09-25 の U1 の NFR2.8・NFR2.9）。
         val alwaysFatal = setOf("PREDICTABLE_RANDOM", "SMTP_HEADER_INJECTION")
         for (i in 0 until bugs.length) {
             val bug = bugs.item(i) as org.w3c.dom.Element
@@ -466,7 +466,7 @@ tasks.register("spotbugsGate") {
             val sourceLine = bug.getElementsByTagName("SourceLine").item(0) as org.w3c.dom.Element?
             val where = sourceLine?.let { "${it.getAttribute("sourcepath")}:${it.getAttribute("start")}" } ?: "?"
             when {
-                // SQL インジェクション系は priority によらず止める（team.md の Code Style、U1 の NFR6.3）。
+                // SQL インジェクション系は priority によらず止める（誤検知は理由を書いて config/spotbugs-exclude.xml で外す。U1 の NFR6.3）。
                 type.startsWith("SQL_") -> {
                     sql++
                     logger.error("SpotBugs [SQL, priority $priority] $type $where")

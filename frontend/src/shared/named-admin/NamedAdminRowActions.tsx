@@ -88,7 +88,7 @@ export function NamedAdminRowActions({
             </Button>
           }
           items={items}
-          // 「操作」は表の右端の列に置くため、メニューの右端を trigger の右端にそろえる（project.md の学び）。
+          // 「操作」は表の右端の列に置くため、メニューの右端を trigger の右端にそろえる。
           placement="bottom-end"
         />
       </span>

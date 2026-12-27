@@ -79,7 +79,7 @@ if (missingTargetDbEnv.length > 0) {
   )
 }
 // 対象DB の接続先（ホストと番号の組）も報告に残さない値として探す（基盤の設計 3.3 の「コード生成で決める」。秘密ではないが、
-// 接続先の情報を報告に出さない決まり（project.md の Forbidden）を確かめるため）。
+// 接続先の情報を報告に出さない守り（docs/spec の SEC-016）を確かめるため）。
 process.env.E2E_TARGETDB_ENDPOINT = `${process.env.MASTERSMITH_TARGET_DB_HOST}:${process.env.MASTERSMITH_TARGET_DB_PORT}`
 
 /** 報告に含まれてはならない値の環境変数の名前と、その種類の名前（値は表示しない） */
@@ -138,7 +138,7 @@ export default defineConfig({
       // 内部DB（H2 2.4.240）の閉じるときの詰め直しのスレッドを 1 本に固定する（本番の Dockerfile と同じ。並べると H2 の中の
       // 競合で詰め直しが中断されることがある）。H2 を上げるときは、この指定が要るかを見直す。
       '-Dh2.compactThreads=1',
-      // 実行時の時差を Dockerfile・compose の TZ・テストの JVM と同じ値にそろえる（team.md の Deployment の「4か所」。
+      // 実行時の時差を Dockerfile・compose の TZ・テストの JVM と同じ値にそろえる（変えるときは4か所を一緒に変える。
       // 2026-11-10 の FR2.5、依頼者の決定 G2: A）。PC の既定の時差に結果を預けない。
       '-Duser.timezone=Asia/Tokyo',
       '-jar',

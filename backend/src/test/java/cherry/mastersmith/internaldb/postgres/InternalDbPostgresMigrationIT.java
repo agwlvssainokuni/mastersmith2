@@ -193,8 +193,8 @@ class InternalDbPostgresMigrationIT {
      * アドレス）の文字列が無いことは、もとは {@code PgSecretLeakIT#startupOutputHasNoConnectionOrCredential}（NFR 設計 DD-12。計画の
      * Step 9）で確かめていたもの（3巡目 伏せ字で移した）。同じ場面（専用の空のデータベースに初期管理者を設定して起動する）のアプリを使い、
      * 起動を増やさない。移すときに、初期管理者のメールアドレスを固定の値から実行ごとの乱数（予約のドメイン）に替え、1回目の起動のアプリで
-     * 初期管理者のログインを足した。資格情報を含まない接続先の URL は Flyway の起動の INFO に出るため（{@code project.md} の Forbidden は
-     * 資格情報を含む URL を禁じる）、合否に入れず観測として出す（もとと同じ）。
+     * 初期管理者のログインを足した。資格情報を含まない接続先の URL は Flyway の起動の INFO に出るため（ログに出さないのは
+     * 資格情報を含む URL）、合否に入れず観測として出す（もとと同じ）。
      */
     @Test
     @DisplayName("the initial administrator is created once, a second startup on the same database adds none, and the"

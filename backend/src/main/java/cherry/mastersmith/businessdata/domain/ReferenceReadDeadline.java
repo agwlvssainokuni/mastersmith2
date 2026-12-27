@@ -27,7 +27,7 @@ import java.util.Optional;
  * 継ぎ目）。{@code withRead(REFERENCE, …)} の中で、最初の読み取りの前に1回だけ {@link #start} し、各文の前に {@link #narrow} で
  * 文の上限を絞った session を作る。空なら文を流さず {@link ReferenceReadFailure#ofBudgetExceeded()} の失敗にする。
  *
- * <p>時計は注入したもの（{@code team.md}）。{@code targetdb.config} を読まず、文1回の上限は渡された session から取る。
+ * <p>時計は注入したもの。{@code targetdb.config} を読まず、文1回の上限は渡された session から取る。
  */
 public record ReferenceReadDeadline(Clock clock, Instant deadline) {
 

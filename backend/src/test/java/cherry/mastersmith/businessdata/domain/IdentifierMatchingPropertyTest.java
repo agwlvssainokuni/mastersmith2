@@ -29,7 +29,7 @@ import net.jqwik.api.constraints.Chars;
 import net.jqwik.api.constraints.StringLength;
 
 /**
- * 識別子の照合と引用の性質ベースのテスト（jqwik。BR3.2・BR3.3、NFR4.1、team.md の「性質ベースのテスト」）。業務データの SQL の部品は、
+ * 識別子の照合と引用の性質ベースのテスト（jqwik。BR3.2・BR3.3、NFR4.1）。業務データの SQL の部品は、
  * 種類ごとの名前の一覧（{@link KnownIdentifiers}）を {@link SqlIdentifiers#quoteKnown} に渡す。
  */
 class IdentifierMatchingPropertyTest {

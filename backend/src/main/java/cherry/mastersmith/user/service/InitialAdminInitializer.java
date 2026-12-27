@@ -49,8 +49,8 @@ import org.springframework.stereotype.Component;
  *   <li>いない: 作成する。作ったら INFO の後に {@link InitialAdminCreatedEvent} を知らせ、監査に残す
  *   <li>救済が例外を投げた: 救済は巻き戻っている。ERROR を1行出して起動を続ける（FR1.2a）。キーは {@code maskedEmail} と
  *       {@code exceptionClass}（例外のクラスの名前）だけで、例外そのもの（メッセージ・スタックトレース・原因の連なり）は渡さない。
- *       H2 の例外の連なりの文には行の全部の列の値（メールアドレスを含む）が入りうるため。{@code team.md} の「想定外は ERROR で
- *       スタックトレース付き」との差であり、コード生成の記録に書く
+ *       H2 の例外の連なりの文には行の全部の列の値（メールアドレスを含む）が入りうるため。想定外の例外を
+ *       スタックトレース付きの ERROR で出すほかの所とは、ここだけが違う
  * </ul>
  *
  * <p>作るときは利用者の作成の操作（契約 C2）に、管理者・氏名＝そろえたメールアドレス・言語 ja・テーマ system・文字の大きさ md を渡し、
@@ -59,7 +59,7 @@ import org.springframework.stereotype.Component;
  * <p>ログには、キー {@code maskedEmail} に伏せ字（先頭の1文字＋{@code ***}＋{@code @}＋ドメイン、
  * {@link EmailAddress#mask(String)}）だけを載せ、メールアドレスそのものは載せない。{@code maskedEmail} は外部エクスポートの
  * 伏せる対象のキーではないため、外部エクスポートでは伏せ字がそのまま送られる（2026-09-29 の FR1、
- * {@code project.md} の Forbidden）。
+ * {@code docs/spec} の SEC-016）。
  */
 @Component
 public class InitialAdminInitializer implements SmartInitializingSingleton {

@@ -28,7 +28,7 @@ import net.jqwik.api.Provide;
 import net.jqwik.api.constraints.IntRange;
 
 /**
- * 送信の依頼の確かめの性質ベースのテスト（jqwik、team.md の Testing Posture）。
+ * 送信の依頼の確かめの性質ベースのテスト（jqwik）。
  *
  * <p>失敗したときの乱数の種は jqwik の報告に出る（{@code @Property(seed = "...")} に与えて再現する）。
  */

@@ -44,7 +44,7 @@ import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
 
 /**
- * 出し分けと許す操作の関数の性質ベースのテスト（jqwik。BR2.5、AC3.1.7・AC3.2.7、team.md の「性質ベースのテスト」）。失敗のときの乱数の
+ * 出し分けと許す操作の関数の性質ベースのテスト（jqwik。BR2.5、AC3.1.7・AC3.2.7）。失敗のときの乱数の
  * 種は、既存のテストの出力の設定（{@code exceptionFormat = FULL}）で残る。
  */
 class TableAccessPolicyPropertyTest {

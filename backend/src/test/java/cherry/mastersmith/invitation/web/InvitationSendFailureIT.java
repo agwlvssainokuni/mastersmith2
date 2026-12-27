@@ -41,8 +41,8 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 招待メールの送信の失敗の結合テスト（BR4.5・BR8.1、NFR2.2・NFR2.3・NFR9.9、{@code observability-design.md} 2.1、team.md のメールの
- * 必須のテストの送信の失敗）。宛先を拒む受け手（SubEtha SMTP の拒否の設定）で確かめる。
+ * 招待メールの送信の失敗の結合テスト（BR4.5・BR8.1、NFR2.2・NFR2.3・NFR9.9、{@code observability-design.md} 2.1）。
+ * 宛先を拒む受け手（SubEtha SMTP の拒否の設定）で確かめる。
  *
  * <p>2巡目 段1で、受け手が接続を拒む（閉じた番号）場合と応答しない場合（もとの {@code #connectionRefused}・{@code #silentReceiver}）を
  * 消した。招待の側は失敗の種類によらず同じ1つの分岐（送信の結果が送れたかどうかだけで {@code FAILED} にし、失敗の種類を INFO の

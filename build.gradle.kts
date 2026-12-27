@@ -142,8 +142,8 @@ val mustacheVendorDir = layout.projectDirectory.dir("vendor/java-mustache-proces
 val mustacheVendorUnchanged =
     tasks.register<Exec>("mustacheVendorUnchanged") {
         description =
-            "java-mustache-processor（サブモジュール）の追跡されるファイルが変わっていないことを確かめる（project.md の Forbidden。" +
-                "2026-09-25 の U1 の計画の P3）。"
+            "java-mustache-processor（サブモジュール）の追跡されるファイルが変わっていないことを確かめる" +
+                "（中身はこのリポジトリから変えず、java-mustache-processor のリポジトリ側で変える）。"
         group = LifecycleBasePlugin.VERIFICATION_GROUP
         dependsOn(checkToolchain)
         val output = ByteArrayOutputStream()
@@ -917,7 +917,7 @@ tasks.register<Exec>("e2eTest") {
                     "docker compose --profile mail up -d mailpit で起動してください（docs/mail.md の「メール」）。",
             )
         }
-        // 業務データの E2E は見本の PostgreSQL を前提にする（team.md の Testing Posture。届かなければ手順を示して止める）。
+        // 業務データの E2E は見本の PostgreSQL を前提にする（届かなければ手順を示して止める）。
         checkE2eTargetDb()
         cleanupE2eTargetDbLeftovers()
         // 値は Exec の環境変数だけで渡す（WAR は Playwright の webServer がこのプロセスの環境変数を引き継いで起動する）。

@@ -18,7 +18,7 @@
 //
 // 行の「操作」のトリガーの名前の関数の性質ベースのテスト（U4 の D1・D8、frontend-components.md の 2節、U4-NFR4.6・7.4）。
 // fast-check は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に一時的に書いて行い、
-// seed を記録に残す（team.md の Testing Posture）。
+// seed を記録に残す。
 import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { rowActionsName } from './rowActionsName'

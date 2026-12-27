@@ -29,7 +29,7 @@ import net.jqwik.api.Label;
 import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
 
-/** 検索の演算子と型の表の性質ベースのテスト（jqwik。BR4.9・BR4.10、team.md の「性質ベースのテスト」）。 */
+/** 検索の演算子と型の表の性質ベースのテスト（jqwik。BR4.9・BR4.10）。 */
 class SearchOperatorPolicyPropertyTest {
 
     @Provide

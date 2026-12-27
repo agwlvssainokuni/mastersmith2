@@ -20,7 +20,7 @@
 // - 前提は自分で作る（共有の DSL の投入と適用・自作のロールと利用者。190 の残した状態に頼らない。X-3）。
 // - 本物の状態（ピッカーの初期・結果・0 件・長い名前・2語以上）は見本の PG の実行のスキーマの行で作り、失敗・入力不可・誤りの
 //   状態は定義・検索・保存の答えを差し替えて作る。差し替えで作る状態は保存を起こさない（R-04）。
-// - 規則・要素は外さない（project.md の Forbidden）。記録には組と状態の名前と件数だけを残し、行の値・利用者の値を出さない。
+// - 規則・要素は外さない（docs/spec の UI-900）。記録には組と状態の名前と件数だけを残し、行の値・利用者の値を出さない。
 import { expect, test, type APIRequestContext, type Page, type Route } from '@playwright/test'
 import { inspectState } from './support/axe'
 import { REFERENCE_TABLES } from './support/businessDataDsl'

@@ -666,7 +666,7 @@ describe('InvitationAdminPage resending and revoking', () => {
     await waitFor(() => expect(failureAlert()).toHaveTextContent('サーバーで問題が起きました'))
     expect(screen.queryByRole('alertdialog')).toBeNull()
     // Modal のフォーカスの戻しは、閉じた後の描画の効果（背景の inert を外した後）で行われるため、待って確かめる
-    // （make-you-chic-ui e82b651。team.md の「描画の後に反映される値は waitFor で待つ」）。
+    // （make-you-chic-ui e82b651。描画の後に反映される値は waitFor で待つ）。
     await waitFor(() => expect(screen.getByRole('button', { name: revokeTaro })).toHaveFocus())
     expect(fake.list).toHaveBeenCalledTimes(2)
   })

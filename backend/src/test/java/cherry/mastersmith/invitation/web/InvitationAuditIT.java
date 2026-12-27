@@ -47,7 +47,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 招待と登録の監査の結合テスト（BR8.1〜BR8.4・BR8.6、NFR9.4・NFR9.5、C8、{@code security-design.md} 2節、team.md の監査ログの必須のテスト）。
+ * 招待と登録の監査の結合テスト（BR8.1〜BR8.4・BR8.6、NFR9.4・NFR9.5、C8、{@code security-design.md} 2節）。
  * 5つの出来事の必須の項目、実際のアクセストークンの管理者が actor になること、送り手の情報がログインの監査と同じ取り方であること、
  * 記録しない場合を確かめる。
  */

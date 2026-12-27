@@ -43,7 +43,6 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 管理の API の外から、要求の本文の値を変えて自分の管理者の印・停止・失敗回数を変えられないこと（一括代入の防止）の結合テスト。
- * team.md の必須のテスト（要求の改ざん）にあたる。
  */
 @AuthApiSpringBootTest
 class UserAdminMassAssignmentIT {

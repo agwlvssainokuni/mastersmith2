@@ -18,7 +18,7 @@
 //
 // 作成・更新のフォームの画面の検証のテスト（2026-10-16 の U3 の L5、計画 Step 29、D21）。
 // fast-check は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に一時的に書いて行い、
-// seed を記録に残す（team.md の Testing Posture）。
+// seed を記録に残す。
 import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { diffForm, resolveFormDateTimes, type FormTime } from './formDiff'

@@ -1844,7 +1844,7 @@ function roleAssign(token, roleId, target) {
 }
 
 // 割り当て済み（409 ROLE_NO_CHANGE）も受け入れる割り当て。前の場面が同じ割り当てを残していても止まらないよう、前の状態に頼る場面の
-// setup で使う（2026-10-15 の FR7.1、project.md の学び「setup は前の場面が残した状態に頼らない」）。
+// setup で使う（2026-10-15 の FR7.1。setup は前の場面が残した状態に頼らない）。
 function roleAssignEnsured(token, roleId, target) {
   const res = jsonPost(`${ROLE_API}/${roleId}/assignments`, target, roleHeaders(token), 'roleSetup')
   if (res.status === 204) return
@@ -2286,7 +2286,7 @@ function navPrepare(data) {
   check(ok, { 'groups and assignments 204': (value) => value })
   let saved = true
   for (let n = 1; n <= NAV_USER_COUNT; n++) {
-    // 1人ずつログインする（ロックの状態の行を作る。project.md の学び）
+    // 1人ずつログインする（ロックの状態の行を作る）
     const userToken = tokenOf(login(navUserEmail(n), USER_PASSWORD))
     saved = jsonPut(`${BASE}/api/me/work-role`, { roleId: worst }, roleHeaders(userToken), 'navPrepare').status === 204 && saved
   }
@@ -2393,7 +2393,7 @@ function bizPrepare(data) {
   let switched = true
   let readable = true
   for (let n = 1; n <= BIZ_USER_COUNT; n++) {
-    // 1人ずつログインする（ロックの状態の行を作る。project.md の学び）
+    // 1人ずつログインする（ロックの状態の行を作る）
     const userHeaders = roleHeaders(tokenOf(login(bizUserEmail(n), USER_PASSWORD)))
     switched = jsonPut(`${BASE}/api/me/work-role`, { roleId }, userHeaders, 'bizPrepare').status === 204 && switched
     for (const table of [BIZ_ITEM_TABLE, 'biz_pair', BIZ_WIDE_TABLE]) {
@@ -2500,7 +2500,7 @@ function bizSavePermission(headers, roleId, tableName, main, create, del) {
 }
 
 // 業務データの書き込みの場面の用意。前の場面の状態に頼らず、書き込みのロールの用意・割り当て・作業ロールの保存・トークンを自分で行い、
-// 定義の API で書き込みが使えることを確かめる（U1 の基盤の設計のレビュー R-02、project.md の学び）。更新は VU ごとに1行、削除は
+// 定義の API で書き込みが使えることを確かめる（U1 の基盤の設計のレビュー R-02）。更新は VU ごとに1行、削除は
 // ITERATIONS 件の行を API で作る（使い捨ての環境の監査に残る）。
 function setupBusinessDataWrite(data) {
   if (VUS > BIZ_USER_COUNT) fail(`VUS（${VUS}）が試験用の利用者の数 BIZ_USER_COUNT（${BIZ_USER_COUNT}）を超えています`)
@@ -2515,7 +2515,7 @@ function setupBusinessDataWrite(data) {
     const userId = ids[bizUserEmail(vu)]
     if (!userId) fail(`試験用の利用者 ${bizUserEmail(vu)} がいません（perf/README.md の手順で入れてください）`)
     roleAssignEnsured(operator, roleId, { userId })
-    // 1人ずつログインする（ロックの状態の行を作る。project.md の学び）
+    // 1人ずつログインする（ロックの状態の行を作る）
     const token = tokenOf(login(bizUserEmail(vu), USER_PASSWORD))
     const switched = jsonPut(`${BASE}/api/me/work-role`, { roleId }, roleHeaders(token), 'bizSetup')
     if (switched.status !== 204) fail(`作業ロールを保存できませんでした: ${switched.status} ${codeOf(switched)}`)
@@ -2631,7 +2631,7 @@ function refItemId() {
 }
 
 // 他テーブル参照の読み取りの場面の用意。前の場面の状態に頼らず、ロールの用意・割り当て・作業ロールの保存・トークンを自分で行い、
-// 参照元の定義（purpose CREATE）で参照の項目の状態がそろっていることを確かめる（NFR2.2、project.md の学び）。DSL の適用は bizPrepare が行う。
+// 参照元の定義（purpose CREATE）で参照の項目の状態がそろっていることを確かめる（NFR2.2）。DSL の適用は bizPrepare が行う。
 function setupReference(data) {
   if (VUS > BIZ_USER_COUNT) fail(`VUS（${VUS}）が試験用の利用者の数 BIZ_USER_COUNT（${BIZ_USER_COUNT}）を超えています`)
   const operator = tokenOf(login(roleOperatorEmail(), USER_PASSWORD))
@@ -2648,7 +2648,7 @@ function setupReference(data) {
     const userId = ids[bizUserEmail(vu)]
     if (!userId) fail(`試験用の利用者 ${bizUserEmail(vu)} がいません（perf/README.md の手順で入れてください）`)
     roleAssignEnsured(operator, roleId, { userId })
-    // 1人ずつログインする（ロックの状態の行を作る。project.md の学び）
+    // 1人ずつログインする（ロックの状態の行を作る）
     const token = tokenOf(login(bizUserEmail(vu), USER_PASSWORD))
     const switched = jsonPut(`${BASE}/api/me/work-role`, { roleId }, roleHeaders(token), 'refSetup')
     if (switched.status !== 204) fail(`作業ロールを保存できませんでした: ${switched.status} ${codeOf(switched)}`)
@@ -2741,7 +2741,7 @@ function setupReferenceWrite(data) {
     const userId = ids[bizUserEmail(vu)]
     if (!userId) fail(`試験用の利用者 ${bizUserEmail(vu)} がいません（perf/README.md の手順で入れてください）`)
     roleAssignEnsured(operator, roleId, { userId })
-    // 1人ずつログインする（ロックの状態の行を作る。project.md の学び）
+    // 1人ずつログインする（ロックの状態の行を作る）
     const token = tokenOf(login(bizUserEmail(vu), USER_PASSWORD))
     const switched = jsonPut(`${BASE}/api/me/work-role`, { roleId }, roleHeaders(token), 'refWriteSetup')
     if (switched.status !== 204) fail(`作業ロールを保存できませんでした: ${switched.status} ${codeOf(switched)}`)

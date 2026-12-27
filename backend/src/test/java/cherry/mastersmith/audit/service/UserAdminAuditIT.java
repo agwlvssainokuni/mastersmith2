@@ -55,7 +55,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 利用者の管理の操作の監査の結合テスト（2026-09-30 の U3、契約 C6、BR6.1〜BR6.4、NFR9.3、AC2.1.3〜AC2.1.5・
- * AC3.1.4・AC3.1.6・AC4.1.6）。team.md の必須のテスト（管理の操作の監査）にあたる。
+ * AC3.1.4・AC3.1.6・AC4.1.6）。
  *
  * <p>5つの操作の成功と、業務の拒否（{@code USER_NOT_FOUND}・{@code SELF_OPERATION}・{@code TARGET_SUSPENDED}・{@code NO_CHANGE}・
  * {@code LAST_ACTIVE_ADMIN}）と確かめ直しの {@code NOT_ADMIN} の行の項目を確かめる。残さない場合（一覧・氏名と言語・BUSY・入力の

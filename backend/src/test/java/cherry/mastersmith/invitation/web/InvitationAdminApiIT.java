@@ -76,7 +76,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 招待の管理の API（契約 C5、BR1.1〜BR1.5・BR2.1〜BR2.7・BR4.4・BR5.1〜BR5.4・BR6.1〜BR6.3・BR9.1・BR9.3、NFR4.1・NFR8.1）の結合テスト。
- * team.md の必須のテスト（認可の 401・403・成功）を含む（段4で、権限ごとの API の認可のテストの共通の形の表 {@link #authorization} にした）。
+ * 認可の 401・403・成功を含む（段4で、権限ごとの API の認可のテストの共通の形の表 {@link #authorization} にした）。
  *
  * <p>3巡目 伏せ字で、機能ごとの漏えいのテストを1つにまとめたとき、もとの {@code InvitationSecretLeakIT.LockTimeout}（招待の行の排他の
  * 待ちの上限切れの応答・ログ・追跡）を、招待の管理の口を受け持つこのクラスの組 {@link LockTimeout} へ移した。
@@ -190,7 +190,7 @@ class InvitationAdminApiIT {
     }
 
     /**
-     * 招待の管理の4つの口の認可の表（4つの口 × 4つの主体 = 16 行。{@code team.md} の「権限ごとの API の認可のテストの共通の形」）。
+     * 招待の管理の4つの口の認可の表（4つの口 × 4つの主体 = 16 行）。
      *
      * <p>段4（テストの見直し）で、未認証と管理者でない利用者の2つの回をループで流していた確かめを、この表にした。403 を確かめる利用者は、
      * テストの DSL のすべてのスキーマに FULL・CREATE と DELETE を可にしたロールを作業ロールに持ち、管理者の印だけを欠く利用者

@@ -47,8 +47,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * 割り当ての変更の反映の結合テスト（BR5.4・BR6.8、AC1.2.5・AC2.1.9・AC2.1.10・AC2.2.3・AC2.2.4・AC4.1.1、{@code team.md} の必須のテスト
- * 「割り当ての変更の反映」、計画の 8.3）。
+ * 割り当ての変更の反映の結合テスト（BR5.4・BR6.8、AC1.2.5・AC2.1.9・AC2.1.10・AC2.2.3・AC2.2.4・AC4.1.1、
+ * 計画の 8.3）。
  *
  * <p>変更の前にログインして出したアクセストークンのまま、割り当て・外し・切り替え・権限の保存・グループのメンバーの外しの直後の次の要求で、
  * 解決の口・自分の権限の API・作業ロールの API の結果が変わることを確かめる（トークンや画面の値を使わず、要求ごとに内部DB から求める）。

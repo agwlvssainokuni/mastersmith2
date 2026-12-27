@@ -50,8 +50,8 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 /**
- * 登録の完了の API（契約 C6、BR3.2・BR3.3・BR7.1〜BR7.6・BR11.2、NFR1.3・NFR3.1・NFR4.4、AC3.2.2〜AC3.2.13）の結合テスト。team.md の
- * 必須のテスト（有効期限の境界、使用済み・取り消し済みの再使用の拒否、改ざん・存在しない招待の拒否と応答の同一）を含む。
+ * 登録の完了の API（契約 C6、BR3.2・BR3.3・BR7.1〜BR7.6・BR11.2、NFR1.3・NFR3.1・NFR4.4、AC3.2.2〜AC3.2.13）の結合テスト。
+ * 有効期限の境界、使用済み・取り消し済みの再使用の拒否、改ざん・存在しない招待の拒否と応答の同一を含む。
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(AuthApiTestConfig.class)

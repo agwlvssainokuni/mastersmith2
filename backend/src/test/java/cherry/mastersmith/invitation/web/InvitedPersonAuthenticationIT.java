@@ -56,7 +56,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 /**
- * 招待中の人の認証の結合テスト（BR7.7、NFR3.3、AC3.2.8・AC3.2.14、team.md の必須のテスト）。招待は利用者を作らないため、既存の
+ * 招待中の人の認証の結合テスト（BR7.7、NFR3.3、AC3.2.8・AC3.2.14）。招待は利用者を作らないため、既存の
  * ログイン・トークンの更新・アクセストークンの認証のどれでも拒否されることを確かめる。
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)

@@ -48,7 +48,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * 参照先の検索 API の同じ応答と判定の順（2026-10-29 の U1、Step 21、BR1.2〜BR1.4・BR5.2・BR5.3・BR6.2・
- * BR6.4、NFR1.2、team.md の他テーブル参照の必須のテスト (a)(b)）。PostgreSQL のコンテナ。
+ * BR6.4、NFR1.2）。PostgreSQL のコンテナ。
  *
  * <p>403 の各場合（権限の欠け・DSL に無い名前・参照でないカラム・REFERENCE に検索・{@code searchFields} に無いカラム・型として読めない
  * ラベルの値・行が無いラベル・DSL が無い）の状態コード・{@code code}・本文の構造とメッセージが同じで、行の無いラベルを除いて対象DB の接続を

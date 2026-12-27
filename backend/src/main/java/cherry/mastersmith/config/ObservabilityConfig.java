@@ -57,7 +57,7 @@ public class ObservabilityConfig {
 
     /**
      * 外部へ送るログから個人に関する値（メールアドレス・送り元の IP・User-Agent）を伏せるよう、ログの送信の仕組みを包む
-     * （260924-followup-fixes の FR1.2）。送り出す直前の1か所で効くため、処理の部品の並びに頼らない。
+     * （2026-09-24 の FR1.2）。送り出す直前の1か所で効くため、処理の部品の並びに頼らない。
      */
     @Bean
     public static BeanPostProcessor sanitizingLogRecordExporterPostProcessor() {
@@ -84,7 +84,7 @@ public class ObservabilityConfig {
 
     /**
      * ログを OTLP で送る出力を、ルートのロガーに取り付ける（停止のときに外す）。ログのキーと値は、キーの名前そのもの
-     * （例: {@code dsl.operation}）の属性として送る（260924-followup-fixes の FR1.1）。
+     * （例: {@code dsl.operation}）の属性として送る（2026-09-24 の FR1.1）。
      */
     public static class OtlpLogAppenderInstaller implements InitializingBean, DisposableBean {
 

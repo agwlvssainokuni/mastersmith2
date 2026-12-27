@@ -47,8 +47,8 @@ import net.jqwik.api.constraints.IntRange;
 import net.jqwik.api.constraints.Size;
 
 /**
- * 他テーブル参照の判定と組み立ての関数の性質ベースのテスト（jqwik。BR3.1・BR3.2・BR3.5・BR4.4・BR7.6、NFR1.14、team.md の
- * 「性質ベースのテスト」）。失敗のときの乱数の種は、既存のテストの出力の設定（{@code exceptionFormat = FULL}）で失敗の報告に残り、
+ * 他テーブル参照の判定と組み立ての関数の性質ベースのテスト（jqwik。BR3.1・BR3.2・BR3.5・BR4.4・BR7.6、NFR1.14）。
+ * 失敗のときの乱数の種は、既存のテストの出力の設定（{@code exceptionFormat = FULL}）で失敗の報告に残り、
  * {@code @Property(seed = "...")} に与えて再現する（{@code junit-platform.properties} の jqwik の記録の置き場と同じ扱い）。
  */
 class ReferencePolicyPropertyTest {

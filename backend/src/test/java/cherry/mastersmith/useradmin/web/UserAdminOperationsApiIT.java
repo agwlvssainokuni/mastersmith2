@@ -56,7 +56,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 /**
  * 5つの管理の操作の API（{@code POST /api/admin/users/{userId}/grant-admin}・{@code revoke-admin}・{@code suspend}・{@code resume}・
  * {@code reset-login-failures}、2026-09-30 の U3、契約 C3、BR2.3・BR2.7・BR4.1〜BR4.6・BR7.1、NFR1.1〜NFR1.3・
- * NFR3.3・NFR8.1）の結合テスト。team.md の必須のテスト（管理者の印の変更）を含む。管理の API の認可（team.md の必須のテスト）は、
+ * NFR3.3・NFR8.1）の結合テスト。管理者の印の変更を含む。管理の API の認可は、
  * 段4（テストの見直し）で {@link UserAdminAuthorizationApiIT} の表へ移した。
  *
  * <p>API の1件ずつの操作では、操作する管理者自身が有効な管理者のため、最後の有効な管理者の拒否は起きない（業務処理を直接呼ぶ

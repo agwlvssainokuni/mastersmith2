@@ -14,7 +14,7 @@
 # limitations under the License.
 
 # コンテナのメモリの上限と JVM の起動の設定が、環境変数どおりに効くことを確かめる（F3・F4 の修正の再発防止）。
-# あわせて、アプリのコンテナに見本の対象DB の値を渡さない環境変数の分け方を確かめる（260924-followup-fixes の FR6.2）。
+# あわせて、アプリのコンテナに見本の対象DB の値を渡さない環境変数の分け方を確かめる（2026-09-24 の FR6.2）。
 #   実行: ./docker/check-container-limits.sh （プロジェクトのルートで。事前に ./gradlew :backend:bootWar && docker compose build app）
 #   別のタグのイメージを確かめる: MASTERSMITH_IMAGE_TAG=<タグ> ./docker/check-container-limits.sh
 # 確かめること:

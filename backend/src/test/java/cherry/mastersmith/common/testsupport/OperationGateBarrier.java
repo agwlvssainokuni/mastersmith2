@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * 操作の区分と鍵で決めた待ち合わせの点で、操作を止める・通ったことを知らせるテスト用の部品の土台（{@code reliability-design.md} 2.1 の
- * 4つの点・4.2、{@code team.md} の「重なりはスレッドの数に頼らず待ち合わせで確実に作る」）。グループ・ロールの待ち合わせの口
+ * 4つの点・4.2）。操作の重なりを、スレッドの数に頼らず待ち合わせで確実に作る。グループ・ロールの待ち合わせの口
  * （{@code TestGroupBarrier}・{@code TestRoleBarrier}）が、本番の口を実装する中から {@link #pass(Point, Object, String)} を呼ぶ。
  *
  * <ul>

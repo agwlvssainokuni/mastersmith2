@@ -53,7 +53,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * ロールの管理・権限の設定・割り当ての 17 の口の認可の表（17 の口 × 4つの主体 = 68 行。BR2.1、NFR1.1〜NFR1.3、AC1.1.5・AC1.2.11・
- * AC2.2.1、{@code security-design.md} 2節）の結合テスト。{@code team.md} の必須のテスト（権限ごとの API の認可）。
+ * AC2.2.1、{@code security-design.md} 2節）の結合テスト。
  *
  * <p>主体は未認証・要る権限だけを欠く利用者・管理者・停止中の管理者。403 を確かめる利用者は、テストの DSL のすべてのスキーマに FULL・CREATE
  * と DELETE を可にしたロールを作業ロールに持ち、管理者の印だけを欠く利用者（B5 で置き換えた。計画の 13節 Q3: A・D-17、group の読み直しの

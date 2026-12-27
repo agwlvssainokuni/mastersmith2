@@ -22,7 +22,7 @@
 // - 業務データの API と骨組みの API は差し替えの口（support/businessDataApiRoute.ts・frameApiRoute.ts）で受け、見本は型を
 //   付けた1つの見本（support/businessDataFixtures.ts）。適用中の DSL と見本の PG に頼らない（180 より後に流れても同じ。
 //   基盤の設計のレビュー R-07）。
-// - 規則・要素は外さない（project.md の Forbidden）。記録には選択子を出さず、組と状態の名前と件数・時間だけを残す。
+// - 規則・要素は外さない（docs/spec の UI-900）。記録には選択子を出さず、組と状態の名前と件数・時間だけを残す。
 // - test.step の題・注記・添付に、行の値・主キー・氏名・メールアドレス・パスワード・トークンを入れない。
 // - 時刻の状態（2026-11-02 の U4、計画 Step 14、security-design.md 2.6）は、組ごとの別のテストで
 //   たどる（既存のテストの状態と時間の上限は変えない）。表示のタイムゾーンは GET /api/me/preferences の答えを型を付けた見本

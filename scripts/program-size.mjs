@@ -27,7 +27,7 @@
 // 失敗したとき（git・cloc が無いなど）は、理由を標準エラーに出して終了コード 1 で終わる。
 //
 // ## 対象から外すもの（EXCLUDE）
-// - `aidlc/`（AI-DLC の記録）、`vendor/`（サブモジュール: make-you-chic-ui・java-mustache-processor）
+// - `aidlc/`（2026-12-27 に消した AI-DLC の記録。--base で数える古いコミットには残る）、`vendor/`（サブモジュール: make-you-chic-ui・java-mustache-processor）
 // - AI の道具の設定（`.claude/`・`.codex/`・`.kiro/`・`.cursor/`・`.agents/`・`.aidlc/`・`.github/skills/`）と `.idea/`
 // - lockfile（`package-lock.json`・`*.lockfile`）: 自動で作られるため
 // - cloc が言語として数えないもの（`.env.example`・`.gitignore`・`LICENSE`・バイナリ）は、結果に出ない

@@ -50,7 +50,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * 同時のログインの失敗でも取りこぼさず、ほかの利用者を待たせないことの結合テスト。
  *
- * <p>ロックの状態の行が無い利用者の同時の初めてのログインが、内部の失敗（500）にならないことも確かめる（260924-followup-fixes の
+ * <p>ロックの状態の行が無い利用者の同時の初めてのログインが、内部の失敗（500）にならないことも確かめる（2026-09-24 の
  * FR2）。同時の本数（10）より多いスレッドを用意し、監査の2本目を含めても接続プールの上限（30）の内側に収める。
  */
 @InternalDbSpringBootTest(properties = InternalDbSpringBootTest.FAST_BCRYPT)

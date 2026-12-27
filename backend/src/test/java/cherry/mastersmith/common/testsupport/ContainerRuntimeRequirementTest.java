@@ -30,7 +30,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.opentest4j.TestAbortedException;
 
 /**
- * コンテナの実行環境の確かめ（{@link ContainerRuntimeRequirement}）の単体テスト（NFR12.3・BR6.4・T9、team.md の Way of Working）。
+ * コンテナの実行環境の確かめ（{@link ContainerRuntimeRequirement}）の単体テスト（NFR12.3・BR6.4・T9）。
  * 対象DB のテストの拡張（{@link ContainerRuntimeCheck}）と、内部DB の PostgreSQL のテストの拡張
  * （{@link InternalDbPostgresRuntimeCheck}）の2つの包む型を、同じ表で確かめる。
  *

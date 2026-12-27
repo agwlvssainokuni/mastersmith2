@@ -17,7 +17,7 @@
 // プリファレンスの応答の見本（契約 C4 の Preferences。2026-09-25 の B5 の共用の手伝い、U7 の NFR 設計
 // logical-components.md 5.3）。E2E で GET /api/me/preferences の答えを差し替えるときは、この見本だけを使い、画面の側の型
 // （src/features/preferences/preferencesApi.ts の Preferences）を付ける。本物の応答と項目の名前・型が一致することを、
-// 080 の測りで毎回確かめる（hasPreferencesShape。値は比べない。project.md の Corrections）。
+// 080 の測りで毎回確かめる（hasPreferencesShape。値は比べない）。
 // 氏名は固定のテストの値だけで、実在の個人に関する値を使わない。
 import type { ReadFieldError } from '../../src/shared/api-client/fieldErrors'
 import type { Preferences, PreferencesField } from '../../src/features/preferences/preferencesApi'

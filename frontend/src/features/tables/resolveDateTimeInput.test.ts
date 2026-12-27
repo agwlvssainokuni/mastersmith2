@@ -19,7 +19,7 @@
 // 日時の入力の判定のテスト（2026-11-02 の U4、計画 Step 8、D13・D14・D17・D19〜D22・D26・D27・D41・D43）。
 // タイムゾーンは引数で明示に渡し、機械の既定のタイムゾーンに結果を預けない。
 // fast-check は、失敗したときに seed と path を出力に示す（"Counterexample" と "seed"・"path"）。再現はその値を fc.assert の
-// 第2引数（{ seed, path }）に一時的に書いて行い、seed を記録に残す（team.md の Testing Posture）。
+// 第2引数（{ seed, path }）に一時的に書いて行い、seed を記録に残す。
 import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { formatInstantForInput } from '../../shared/format/dateTimeInput'

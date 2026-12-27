@@ -643,7 +643,7 @@ class MePreferencesApiIT {
 
     /**
      * パスワードの変更の API（もとの {@code MePasswordApiIT}。契約 C4 の POST {@code /api/me/password}、BR4.1〜BR4.5、BR8.2・BR8.3、
-     * NFR4.2・NFR4.5・NFR8.1、AC5.1.1〜AC5.1.6）。team.md の必須のテスト（今のパスワードの確かめ、規則の境界、変更の後のトークンの扱い）を
+     * NFR4.2・NFR4.5・NFR8.1、AC5.1.1〜AC5.1.6）。今のパスワードの確かめ、規則の境界、変更の後のトークンの扱いを
      * 含む。
      */
     @Nested

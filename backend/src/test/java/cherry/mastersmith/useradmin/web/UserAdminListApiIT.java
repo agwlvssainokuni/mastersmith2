@@ -49,7 +49,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 利用者の一覧の API（{@code GET /api/admin/users}、契約 C3、BR1.1〜BR1.9・BR7.1・BR7.5、NFR1.1・NFR1.3・NFR3.2・NFR8.1）の結合テスト。
- * 管理の API の認可の 401・403・200 と停止中の管理者（team.md の必須のテスト）は、段4（テストの見直し）で
+ * 管理の API の認可の 401・403・200 と停止中の管理者は、段4（テストの見直し）で
  * {@link UserAdminAuthorizationApiIT} の表へ移した。
  *
  * <p>内部DB はクラスごとの一時ディレクトリの H2 で、テストの間でデータを持ち越すため、各テストは自分だけが当たる印（乱数）を

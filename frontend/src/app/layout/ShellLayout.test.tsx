@@ -752,8 +752,8 @@ describe('ShellLayout with the business menu (2026-10-04 U7)', () => {
       expect(screen.getAllByTestId('work-role-switcher')).toHaveLength(1)
       // ユーザーメニューのトリガーはトップバーに残る。
       expect(within(header() as HTMLElement).getByRole('button', { name: /管理者/ })).toBeVisible()
-      // 作業ロールのボタンは作業ロールの読み込みの答えの後に出る（帯より後に届きうる）ため、出るのを待つ（Build and Test で
-      // verify の中で2回落ちた。team.md の waitFor の決まり）。
+      // 作業ロールのボタンは作業ロールの読み込みの答えの後に出る（帯より後に届きうる）ため、出るのを待つ（待たない形は
+      // verify の中で2回落ちた）。
       await user.click(await within(switcher).findByRole('button', { name: '作業ロール: 営業' }))
       expect(screen.getByRole('menuitem', { name: '経理' })).toBeInTheDocument()
     })

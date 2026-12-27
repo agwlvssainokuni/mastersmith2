@@ -22,7 +22,7 @@ import net.logstash.logback.composite.loggingevent.MessageJsonProvider;
 import tools.jackson.core.JsonGenerator;
 
 /**
- * 標準出力の JSON のメッセージの項目を、改行を含まない1行の文字列にして出す部品（260924-followup-fixes の FR4.1、FR4.3）。
+ * 標準出力の JSON のメッセージの項目を、改行を含まない1行の文字列にして出す部品（2026-09-24 の FR4.1、FR4.3）。
  *
  * <p>JSON の出力はもともと改行を {@code \n} と書いて1行に出すが、メッセージの値の中に改行が残るため、読むときに1件が複数行に
  * 見える（Hibernate の起動の案内など）。改行の並び（CRLF・CR・LF）1つを {@link #LINE_BREAK_MARK} 1つに置き換える。行の頭の

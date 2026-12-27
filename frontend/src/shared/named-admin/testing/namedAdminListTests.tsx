@@ -348,7 +348,7 @@ export function describeNamedAdminListPage<
       const second = deferred<P>()
       list.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
       await renderPage(api)
-      // 開いたときの効果で読み込みが始まるため、同期で数えずに待つ（team.md の「描画の後に反映される値は waitFor」）。
+      // 開いたときの効果で読み込みが始まるため、同期で数えずに待つ。
       await waitFor(() => expect(list).toHaveBeenCalledTimes(2))
       await act(async () => {
         second.resolve(p.pageOf([p.rowOf({ id: 2, name: '新しい答え' })]))

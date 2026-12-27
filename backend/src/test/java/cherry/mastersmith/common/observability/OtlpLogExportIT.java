@@ -56,7 +56,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 /**
- * 外部へ送るログの結合テスト（260924-followup-fixes の FR1.1、FR1.2、FR1.4）。
+ * 外部へ送るログの結合テスト（2026-09-24 の FR1.1、FR1.2、FR1.4）。
  *
  * <p>送り出しを有効にし、送り先はテストの中で起動する受け手（受け取った要求を覚えるだけの HTTP サーバー）にする。外部のサービスには
  * 接続しない。届いた本文は OTLP の protobuf のため、新しい依存を足さずに、キーと文字列の値の組のバイト列

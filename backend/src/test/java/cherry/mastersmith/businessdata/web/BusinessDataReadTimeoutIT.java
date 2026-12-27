@@ -372,7 +372,7 @@ class BusinessDataReadTimeoutIT extends AbstractBusinessDataTimeoutIT {
 
         /**
          * 件数の問い合わせそのものを止める。時間切れの後に壊れた接続をプールへ戻すと、次の
-         * 1回が同じ接続を借りて 503 UNAVAILABLE になった（261016-business-data-views の U2 の G15。MySQL の不具合）。直す前はこのテストの
+         * 1回が同じ接続を借りて 503 UNAVAILABLE になった（2026-10-16 の U2 の G15。MySQL の不具合）。直す前はこのテストの
          * 最後の表明が落ちる。
          *
          * <p>2巡目 段1で MariaDB の行を外した。MariaDB では件数の問い合わせが最初の大きなまとまりのため、止める位置（0）・届いた文の

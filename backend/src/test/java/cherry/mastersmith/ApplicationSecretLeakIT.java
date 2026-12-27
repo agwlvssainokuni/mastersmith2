@@ -154,7 +154,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * アプリ全体の漏えいの防止のまとめた結合テスト（3巡目 伏せ字の決まりの 4。project.md の Forbidden、SEC-016・SEC-017）。
+ * アプリ全体の漏えいの防止のまとめた結合テスト（3巡目 伏せ字の決まりの 4。SEC-016・SEC-017）。
  *
  * <p>root のロガーを TRACE にした本物のアプリ（{@link MastersmithApplication}。内部DB は組み込みの H2、対象DB は PostgreSQL のコンテナ、
  * メールの受け手は JVM の中の SMTP）をクラスで1つ起こし、機能ごとの {@code *SecretLeakIT} が通していた主な流れをまとめて通す。入れた

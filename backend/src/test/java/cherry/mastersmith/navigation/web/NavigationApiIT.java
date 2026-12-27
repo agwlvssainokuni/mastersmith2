@@ -366,7 +366,7 @@ class NavigationApiIT {
     }
 
     /**
-     * 2本の API の認可の表（BR6.1、NFR1.2、{@code security-design.md} の 1節、{@code team.md} の「権限ごとの API の認可」）。403 を確かめる
+     * 2本の API の認可の表（BR6.1、NFR1.2、{@code security-design.md} の 1節）。403 を確かめる
      * 主体は、要るテーブルだけ NONE でほかのテーブルは READ の作業ロールを持つ利用者にする。
      */
     @Nested

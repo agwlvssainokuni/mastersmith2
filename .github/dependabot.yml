@@ -16,7 +16,7 @@
 # サブモジュール（vendor/make-you-chic-ui・vendor/java-mustache-processor）の固定先の更新は承認を得た専用のコミットで行う
 # （ここでは対象にしない）。
 # 知らせのプルリクエストは GitHub の画面でマージしない。手元で版と lockfile をまとめて更新し、./gradlew verify を通してから main に
-# 統合し、プルリクエストは閉じる（team.md の Way of Working）。
+# 統合し、プルリクエストは閉じる。
 version: 2
 updates:
   - package-ecosystem: gradle
@@ -38,8 +38,8 @@ updates:
     # networknt-json-schema-validator は版を固定している（今は 3.0.9）。アプリの Jackson の版は Spring Boot の BOM より networknt の
     # 推移依存が先に決めることがある（3.0.9 は Jackson 3.1.8 を求め、Spring Boot 4.2.0 の管理の 3.1.7 を引き上げていた。4.2.1 の管理の
     # 3.1.9 の方が新しいため、今は 3.1.9 に決まる）。Jackson を 3.2 系に引き上げる版
-    # （3.0.7・3.0.8 は 3.2.1 を求める）を避けるため、すべての更新を知らせない（project.md の学び、2026-09-28 の G4: A）。
-    # 経緯: 3.0.6 に固定し、2026-11-01 も 3.0.6 のまま（2026-11-01）、2026-11-11 に 3.0.9 に上げた
+    # （3.0.7・3.0.8 は 3.2.1 を求める）を避けるため、すべての更新を知らせない（2026-09-28 に決めた）。
+    # 経緯: 3.0.6 に固定し、2026-11-01 も 3.0.6 のまま、2026-11-11 に 3.0.9 に上げた
     # （依頼者の決定 G1: B。2026-11-10）。
     # 2026-12-15 に Spring Boot 4.2.0 へ上げたときも、管理の Jackson が 3.1.8 のため残した（2026-12-27 の 4.2.1 でも 3.1.9 のため残した）。
     # 外す時期: Spring Boot を上げて、Spring Boot の管理の Jackson が 3.2 系以上になったとき。
@@ -64,8 +64,8 @@ updates:
     # axe-core は ignore に入れない（2026-10-16 の B7 で 4.14.0 に上げ、ignore を外した）。
     # 小さな版でも既定で流れる規則が増えうる（4.14.0 の label-content-name-mismatch がその例）ため、axe-core の
     # 更新だけは、版と lockfile だけの変更でも統合の前に ./gradlew e2eTest の全件と vitest-axe を流し、違反 0 件を
-    # 件数で記録する。team.md の Way of Working の「依存の版と lockfile だけの更新は verify だけで統合する」の例外で、
-    # 根拠は team.md の Testing Posture の axe-core の決まり（規則を外して通さない・違反をすべて直してから上げる）。
+    # 件数で記録する（ほかの依存の版と lockfile だけの更新は、./gradlew verify だけで統合する）。新しい規則の違反が
+    # 出たときは、規則を外して通さず、違反をすべて直してから上げる。
     ignore:
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
@@ -84,7 +84,7 @@ updates:
     directory: /tools/metrics
     schedule:
       interval: weekly
-  # イメージの固定（team.md の Deployment）。
+  # イメージの固定。
   # 版のタグと、複数アーキテクチャの index のダイジェスト（linux/arm64 と linux/amd64 を含む。docker buildx imagetools inspect <タグ>
   # の先頭の Digest）の両方で固定するのは、次の2つだけ。上げるときは、Dependabot が見ない固定先も同じ版とダイジェストに手で揃え、
   # grep で古い版とダイジェストが残っていないことを確かめる。

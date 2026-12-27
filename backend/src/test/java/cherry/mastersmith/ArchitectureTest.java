@@ -35,7 +35,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 層の境界の構造の検査（team.md の Code Style「層の境界」）。
+ * 層の境界の構造の検査。
  *
  * <p>U1 の段階ではまだ無い層（repository・エンティティ）があるため、対象が空の規則でも失敗させない。
  */

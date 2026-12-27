@@ -42,7 +42,7 @@ import org.springframework.stereotype.Component;
  * （{@code auth} の定義をそのまま使い、code・状態コード・説明文を1か所に保つ）。
  *
  * <p>認証の結果は引数で受け取らず、要求のスレッドの認証の文脈から読む。メソッドの呼び出しの追跡が引数を文字列にするため、主体（メール
- * アドレスを持つ）を引数に出さない（{@code team.md} の Code Style）。
+ * アドレスを持つ）を引数に出さない。
  *
  * <p>前は {@code user}（本人の設定）・{@code useradmin}・{@code invitation}・{@code group}・{@code role}・{@code businessdata} が、
  * それぞれ同じ判定の写しを自分の web の層に持っていた（機能の境界テストがほかの機能の web への依存を禁じるため）。2巡目 段2 で、ここの

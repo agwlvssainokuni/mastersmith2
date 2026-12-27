@@ -30,7 +30,7 @@ import java.util.Map;
 import org.testcontainers.containers.JdbcDatabaseContainer;
 
 /**
- * 対象DB の結合テストで使う、コンテナで起動した本物の DB（NFR12.1・NFR12.2、project.md の Mandated）。
+ * 対象DB の結合テストで使う、コンテナで起動した本物の DB（NFR12.1・NFR12.2。H2 などの別の DB やモックで代用しない）。
  *
  * <p><b>コンテナの共有</b>: {@link #of(DatabaseProduct)} は、DB の種類ごとに JVM で1つのコンテナ（MySQL・MariaDB・PostgreSQL
  * それぞれ1つ）を返し、テストのクラスの間で使い回す（クラスごとにコンテナを起動する時間を省くため）。{@link #start()} はまだ起動して

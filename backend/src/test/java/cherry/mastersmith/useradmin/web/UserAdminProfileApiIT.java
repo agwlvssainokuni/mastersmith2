@@ -41,7 +41,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 管理者による氏名と言語の変更の API（{@code PUT /api/admin/users/{userId}/profile}、契約 C3、BR2.7・BR5.1〜BR5.4・BR7.1、NFR1.1・
- * NFR1.3・NFR1.5・NFR8.1）の結合テスト。team.md の必須のテスト（要求の改ざん）を含む。管理の API の認可（team.md の必須のテスト）は、
+ * NFR1.3・NFR1.5・NFR8.1）の結合テスト。要求の改ざんを含む。管理の API の認可は、
  * 段4（テストの見直し）で {@link UserAdminAuthorizationApiIT} の表へ移した。
  */
 @InternalDbSpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)

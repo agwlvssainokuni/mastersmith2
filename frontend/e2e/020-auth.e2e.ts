@@ -15,11 +15,11 @@
  */
 //
 // ビルドした WAR で、初期管理者のログインからログアウトまでを確かめる（FR2.1、FR2.4、FR5.3、FR6.1、BR8.1〜BR8.8）。
-// 1件目は、チームの代表の流れ「ログイン → 管理画面に入れるか → ログアウト」（FR2.2、FR8.1、BR4.1、BR5.1〜BR5.3。team.md
-// Testing Posture。U2 計画の C9 で U3 が足した確かめ）も兼ねる。2巡目 段3で、もとの 030-admin-access.e2e.ts（この1件目に、
+// 1件目は、代表の流れ「ログイン → 管理画面に入れるか → ログアウト」（FR2.2、FR8.1、BR4.1、BR5.1〜BR5.3。
+// U2 計画の C9 で U3 が足した確かめ）も兼ねる。2巡目 段3で、もとの 030-admin-access.e2e.ts（この1件目に、
 // ホームの管理のカードから利用者の管理を開く段を足しただけのもの）をこの1件目に寄せた。
 // 管理者でない利用者の 403 は、E2E には初期管理者しかいないためサーバー側の結合テストで確かめる（U3 計画の C8）。
-// 文中の U1〜U3 と「計画」は、前の 2026-09-22の単位の番号とその Code Generation の計画を指す。
+// 文中の U1〜U3 と「計画」は、2026-09-22 に始めた最初の作業の単位の番号と、その実装の計画を指す。
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
 import { adminEmail, adminPassword } from '../playwright.config'
 import { openHomeCard } from './support/adminLogin'

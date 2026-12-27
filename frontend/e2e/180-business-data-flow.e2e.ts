@@ -15,7 +15,7 @@
  */
 //
 // 業務データの代表の流れ（2026-10-16 の U3 の B6、計画 Step 34、D30、U3-NFR5.10・7.13、
-// logical-components.md の L10、基盤の設計 cicd-pipeline.md 3.4）。この変更の業務データの E2E の1本（team.md）。
+// logical-components.md の L10、基盤の設計 cicd-pipeline.md 3.4）。この変更の業務データの E2E の1本。
 // - 対象DB は本物の見本の PostgreSQL の実行のスキーマ（./gradlew e2eTest が E2E_BIZ_SCHEMA を作り、表 e2e_item と架空の
 //   行 25 件を置き、一時の読み取りと書き込みのロールを WAR に渡す。frontend/e2e/support/businessDataSchema.sql）。
 // - 前提を自分で作り、前のテストの状態に頼らない。DSL（E2EB_ の版 2。実行のスキーマの表とメニュー。190・195 と共有する

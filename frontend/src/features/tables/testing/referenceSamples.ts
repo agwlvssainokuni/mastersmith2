@@ -29,7 +29,7 @@ import type {
   ReferenceSource,
 } from '../businessDataTypes'
 
-/** XSS の見本（文字として出ることを確かめる。team.md の他テーブル参照の (f)） */
+/** XSS の見本（文字として出ることを確かめる） */
 export const XSS_SAMPLES = [
   '<script>alert(1)</script>',
   '<img src=x onerror=alert(1)>',

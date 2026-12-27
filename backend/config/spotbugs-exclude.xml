@@ -17,7 +17,7 @@
 <!-- SpotBugs の対象から外すもの。外す理由を必ず書く。 -->
 <FindBugsFilter>
   <!--
-    PREDICTABLE_RANDOM の誤検知（2026-09-25 の B1 で確かめた。team.md の Code Style、NFR2.9）。
+    PREDICTABLE_RANDOM の誤検知（2026-09-25 の B1 で確かめた。NFR2.9）。
     LoginAttemptStateRepository.lockDummyForUpdate の ThreadLocalRandom は、存在しないメールアドレスのログインの試みで、
     8 行のダミーの行がすべてほかの試みに排他を持たれているときに、待つ行を 1 つ選ぶためだけに使う。選んだ番号（-1〜-8）は
     応答・ログ・DB の値に出ず、秘密・トークン・推測されて困る値の元にならない。予測できても、攻撃者は同じダミーの行を待たせる
@@ -29,7 +29,7 @@
     <Bug pattern="PREDICTABLE_RANDOM" />
   </Match>
   <!--
-    業務データの行の SQL の部品の SQL_ の指摘（2026-10-16 の U1、BR3.3・BR3.5・BR11.4、team.md の Code Style、
+    業務データの行の SQL の部品の SQL_ の指摘（2026-10-16 の U1、BR3.3・BR3.5・BR11.4、
     コード生成の計画の A2 で承認済み）。RowSqlExecutor は、業務データの SQL を組み立てて実行する唯一の部品で、search・detail の本体
     だけが文を作る（BusinessDataBoundaryArchitectureTest で、java.sql.Connection の prepareStatement・createStatement を呼べる場所を
     この2つのメソッドだけに絞っている）。文に入る識別子（スキーマ名・テーブル名・カラム名・並べ替えの列）は、要求1件の権限の写しの

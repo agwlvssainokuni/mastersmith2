@@ -367,16 +367,16 @@ logging:
     com.mysql.cj: OFF
     # メールの部品（Jakarta Mail の API と実装の Angus Mail）自身のログは出さない（U1、NFR2.2）。
     # なぜ: 部品のログ（とデバッグ出力）は、宛先のメールアドレス・SMTP の応答・資格情報を含むことがあり、ログにメールアドレスと
-    #   SMTP の応答を出さない決まり（project.md の Forbidden）を破るため。
+    #   SMTP の応答を出さない守り（docs/spec の SEC-016・USR-031）を破るため。
     # 障害の調べ方: 送信ごとに U1（SmtpMailSender）が出す WARN の failureKind（CONNECTION_FAILED・TIMEOUT・REJECTED など）と
     #   exceptionType（例外の型の名前）で原因を絞る。さらに調べるときは、SMTP の受け手の側のログを見るか、同じネットワークから
     #   接続を試す。配備した環境で部品のログやデバッグ出力を有効にしない（宛先・資格情報がログに残るため）。
     org.eclipse.angus: OFF
     jakarta.mail: OFF
-    # Hibernate が SQL の失敗を受けたときに自分で出すログ（org.hibernate.orm.jdbc.error）は出さない（261003-user-admin-followup の FR8.2）。
+    # Hibernate が SQL の失敗を受けたときに自分で出すログ（org.hibernate.orm.jdbc.error）は出さない（2026-10-03 の FR8.2）。
     # なぜ: 一意の制約の違反（利用者のメールアドレス uk_users_email・招待中のメールアドレス uk_invitations_pending_email）では、
     #   H2 の違反の文に重なった値（メールアドレス）が入り、Hibernate がアプリへ例外を渡す前にそのまま WARN に出す。
-    #   メールアドレスをアプリのログに出さない決まり（project.md の Forbidden）を破るため。違反はアプリが業務の結果の型
+    #   メールアドレスをアプリのログに出さない守り（docs/spec の SEC-016）を破るため。違反はアプリが業務の結果の型
     #   （EmailAlreadyUsed・招待中の勝った側）で受けるため、このログが無くても業務の扱いは変わらない。
     #   ロールと権限（2026-10-04 の U4）でも、名前の鍵 uk_roles_name_key・権限の設定の主キー
     #   pk_permission_settings・外部キー fk_permission_settings_role の違反の文に、ロールの名前と ID・対象の名前が入る。
@@ -389,10 +389,10 @@ logging:
     #   （違反の文に重なった値が入り、ログに残るため）。
     org.hibernate.orm.jdbc.error: OFF
     # Tomcat が、サーブレットの外へ出た例外を自分で出す ERROR（Servlet.service() ... threw exception）は出さない
-    # （261004-safety-carryover の FR4.2。依頼者の決定 D3: A）。
+    # （2026-10-04 の FR4.2。依頼者の決定 D3: A）。
     # なぜ: フィルターの中（認証の途中で接続を借りられないときなど）で起きた想定外の例外は、Tomcat がこのロガーで ERROR を1行出した
     #   うえで /error に回し、ErrorPathController がもう1行 ERROR を出すため、同じ例外が二重に記録される。例外のログは変換する境界で
-    #   1回だけ出す決まり（team.md の Code Style）にそろえる。Tomcat の行は traceId を持たず、ErrorPathController の行と結び付けにくい。
+    #   1回だけ出す形にそろえる。Tomcat の行は traceId を持たず、ErrorPathController の行と結び付けにくい。
     # 障害の調べ方: ErrorPathController の ERROR「想定外のエラーが起きました」が、原因の例外（スタックトレース付き）と応答と同じ
     #   traceId を持つ。応答（500 の Problem Details）の traceId で、その行を探す。
     # 代わりに失うもの: 応答を書き始めた後（確定した後）に例外がサーブレットの外へ出たときは /error へ回らないため、その例外は
@@ -412,7 +412,7 @@ logging:
     #   HttpEntityMethodProcessor（@RequestPart の RequestPartMethodArgumentResolver は使っていない）。また、コントローラーの引数をまとめて
     #   文字列にする TRACE（InvocableHandlerMethod の「Arguments: [...]」）と、戻り値の処理の失敗の TRACE（ServletInvocableHandlerMethod の
     #   「Error handling return value=[...]」）は、HandlerMethod のロガーで出る（spring-web・spring-webmvc 7.1.0 のソースで確かめた）。本文と
-    #   引数には、パスワード・メールアドレス・トークン・業務データの値が入る（project.md の Forbidden）。org.springframework.web を DEBUG・TRACE
+    #   引数には、パスワード・メールアドレス・トークン・業務データの値が入る（docs/spec の SEC-016）。org.springframework.web を DEBUG・TRACE
     #   に広げて調べるときにも出さない（消すと SpringWebBodyLogIT と ApplicationSecretLeakIT が落ちる）。パッケージの全体は OFF にしない
     #   （例外の解決や要求の受け付けのログを残すため。前例は上の StatementCreatorUtils）。
     # 代わりに失うもの: HandlerMethod の WARN（@ResponseStatus の reason を戻り値のあるメソッドに付けたときの起動時の注意。今のアプリは

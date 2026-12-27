@@ -38,7 +38,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 /**
- * すべてのテンプレートの検査（BR2.4・BR2.6、AC3.1.4〜AC3.1.6、security-design.md の 7節、team.md のメールの必須のテスト）。
+ * すべてのテンプレートの検査（BR2.4・BR2.6、AC3.1.4〜AC3.1.6、security-design.md の 7節）。
  *
  * <p>本番の一覧と置き場（{@code mail/templates/}）とテスト用の一覧と置き場を数え上げて調べる。B1 では本番の置き場は0件だった。
  * B3 で U3 が招待のテンプレート（invitation）と一覧の行を足し、自動でこの検査の対象になった。

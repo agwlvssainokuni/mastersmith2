@@ -20,7 +20,7 @@
 // 任意の値（NULL・空の文字列・password・BINARY・真偽値・数、先頭のカラムが空の文字列を含む）で、行のリンクの見える文字は
 // 「詳細: <表示名> <行のラベル>」と rowActionsName(見える文字, 行のラベル) に必ず含まれる。
 // fast-check は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に一時的に書いて行い、
-// seed を記録に残す（team.md の Testing Posture）。
+// seed を記録に残す。
 import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { rowActionsName } from '../../shared/row-actions/rowActionsName'
