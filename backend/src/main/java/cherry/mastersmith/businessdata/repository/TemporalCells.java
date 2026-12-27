@@ -95,7 +95,7 @@ final class TemporalCells {
 
     private TemporalCells() {}
 
-    /** 桁を 0〜6 に収める（範囲外は丸めずに端へ寄せる）。 */
+    /** 桁を 0〜6 に収める（範囲外は丸めずに端へ寄せる）。結果のセルの書式と、書き込みの端数の桁の上限で同じものを使う。 */
     static int clampDigits(int digits) {
         return Math.min(Math.max(digits, 0), MAX_DIGITS);
     }

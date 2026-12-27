@@ -193,8 +193,9 @@ public final class ColumnValueCodec implements ColumnValueReader {
     }
 
     /**
-     * 日時・時刻の型の秒の端数の桁の上限を決める。型の名前の {@code (n)} → DSL の精度の順で、0〜9 に収める。どちらも無い列と、秒の端数を
-     * 持たない型は null（端数の桁を確かめない）。DB の種類（{@code product}）の既定の桁は当てないため、DB の種類によらない。
+     * 日時・時刻の型の秒の端数の桁の上限を決める。型の名前の {@code (n)} → DSL の精度の順で、結果のセルの書式と同じ 0〜6（3種類の DB
+     * が持てる桁）に収める（{@link TemporalCells#clampDigits}）。どちらも無い列と、秒の端数を持たない型は null（端数の桁を確かめない）。
+     * DB の種類（{@code product}）の既定の桁は当てないため、DB の種類によらない。
      */
     static Integer fractionDigits(Optional<DatabaseProduct> product, DslColumn column, ValueType type) {
         if (!type.fractionalSeconds()) {
@@ -204,7 +205,7 @@ public final class ColumnValueCodec implements ColumnValueReader {
         if (digits == null) {
             digits = column.dbType().precision();
         }
-        return digits == null ? null : Math.min(Math.max(digits, 0), 9);
+        return digits == null ? null : TemporalCells.clampDigits(digits);
     }
 
     /** 型として読んだ値を、結果の値と同じ形の文字にする（U2 の作成した主キーの応答・監査に使う）。 */

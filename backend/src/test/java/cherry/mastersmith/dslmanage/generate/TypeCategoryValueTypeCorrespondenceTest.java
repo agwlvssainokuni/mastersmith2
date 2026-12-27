@@ -57,7 +57,9 @@ class TypeCategoryValueTypeCorrespondenceTest {
 
     /**
      * 列は、DB の種類・写しの型の名前・長さ・精度・型の全体の表記（MySQL 系の {@code COLUMN_TYPE}）・生成の分類・受け渡しの型。
-     * 「ずれ」の注釈の行は、生成の分類と受け渡しの型が食い違っているもの（今の結果のまま固定する）。
+     * 「ずれ」の注釈の行は、生成の分類と受け渡しの型が食い違っているもの（今の結果のまま固定する）。生成が受け取る型の名前は情報スキーマの
+     * 正規化した名前（MySQL・MariaDB の {@code DATA_TYPE}、PostgreSQL の {@code udt_name}）で、MySQL は精度の無い bit を返さないため、
+     * これらの名前は本物の DB からは生成に来ない。受け渡しの側が受けるのは、利用者が DSL に手で書いた名前のためで、生成はそろえない。
      */
     @ParameterizedTest(name = "{0} {1} length={2} precision={3} columnType={4} -> {5} / {6}")
     @CsvSource(delimiter = '|', quoteCharacter = '"', textBlock = """

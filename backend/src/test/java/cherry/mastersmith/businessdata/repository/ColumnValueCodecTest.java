@@ -465,7 +465,7 @@ class ColumnValueCodecTest {
     }
 
     /**
-     * 日時・時刻の型の秒の端数の桁の上限。型の名前の {@code (n)} → DSL の精度 → null（確かめない）の順で、0〜9 に収める。DB の種類
+     * 日時・時刻の型の秒の端数の桁の上限。型の名前の {@code (n)} → DSL の精度 → null（確かめない）の順で、0〜6（結果のセルの書式と同じ）に収める。DB の種類
      * には依らない。列は、受け渡しの型・型の名前・DSL の精度・桁の上限（空は null）。
      */
     @ParameterizedTest(name = "{0} {1} precision={2} -> {3}")
@@ -483,11 +483,12 @@ class ColumnValueCodecTest {
             DATETIME_TZ | timestamptz                 |    |
             TIME        | time                        |    |
             TIME_TZ     | timetz                      |    |
-            # 9 を超える桁は 9 に収める
-            DATETIME    | datetime(12)                |    | 9
-            DATETIME    | datetime                    | 12 | 9
-            # 名前の (n) が int に収まらないときは 0（9 ではない）
-            DATETIME    | datetime(99999999999)       |    | 0
+            # 6 を超える桁は、結果のセルの書式と同じ 6 に収める（3種類の DB が持てる桁）
+            DATETIME    | datetime(7)                 |    | 6
+            DATETIME    | datetime(12)                |    | 6
+            DATETIME    | datetime                    | 12 | 6
+            # 名前の (n) が int に収まらないときも上限（0 と読まない）
+            DATETIME    | datetime(99999999999)       |    | 6
             # 4つの日時・時刻の型
             DATETIME_TZ | timestamptz(3)              |    | 3
             DATETIME_TZ | timestamp(3) with time zone |    | 3
@@ -503,7 +504,7 @@ class ColumnValueCodecTest {
             INTEGER     | int(11)                     | 11 |
             OTHER       | interval(3)                 | 3  |
             """)
-    @DisplayName("fractional digits come from the type name, then the DSL precision, clamped to 0..9, else unchecked")
+    @DisplayName("fractional digits come from the type name, then the DSL precision, clamped to 0..6, else unchecked")
     void fractionDigits(ValueType type, String typeName, Integer precision, Integer expected) {
         DslColumn column = column("t").dbType(typeName, precision).build();
 

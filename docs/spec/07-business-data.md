@@ -769,7 +769,7 @@ DSL の `validations`（`06-dsl.md`）と `dbType` から、型に合うもの�
 | `maxLength` | `STRING` | DSL の `maxLength`・DSL の `dbType.length`（正の値のとき）・10,000 のうち最も小さい値。どれも無くても 10,000 |
 | `precision`・`scale` | `DECIMAL` | DSL の `dbType.precision`・`scale`。小数の桁が `scale` を超える、または整数部の桁が `precision − scale` を超えると `TOO_MANY_DIGITS`（末尾の 0 は数えない。丸めない）。`precision` が無ければ確かめない。`scale` が無ければ 0 |
 | `min`・`max` | `INTEGER`・`BIG_INTEGER`・`DECIMAL` | DSL の `min`・`max`（両端を含む） |
-| 秒の端数の桁 | `DATETIME`・`DATETIME_TZ`・`TIME`・`TIME_TZ` | 型の名前の `(n)`、無ければ DSL の `dbType.precision`（0〜9 に収める）。どちらも無ければ確かめない |
+| 秒の端数の桁 | `DATETIME`・`DATETIME_TZ`・`TIME`・`TIME_TZ` | 型の名前の `(n)`、無ければ DSL の `dbType.precision`（結果のセルの書式と同じ 0〜6 に収める。3種類の DB が持てる桁で、int に収まらない桁も 6）。どちらも無ければ確かめない |
 | `pattern` | `STRING` | DSL の `pattern`（値の全体に当てる） |
 | 固定の選択肢 | フォーム部品が `select`・`radio` で `options` が `FIXED` | 選択肢の値（`REFERENCE`・`LOOKUP` は選択肢と照らさず、BIZ-075 で確かめる） |
 | `unique` | すべて | BIZ-049 |

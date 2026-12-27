@@ -57,23 +57,24 @@ record DbTypeName(String name, String base) {
         return TINYINT_1.matcher(name).matches();
     }
 
-    /** {@code bit(n)} の {@code n}。名前に長さが無ければ null。読めない数は 0。 */
+    /** {@code bit(n)} の {@code n}。名前に長さが無ければ null。int に収まらない数は {@link Integer#MAX_VALUE}。 */
     Integer bitLength() {
         Matcher matcher = BIT_LENGTH.matcher(name);
-        return matcher.matches() ? parseOrZero(matcher.group(1)) : null;
+        return matcher.matches() ? parseSaturated(matcher.group(1)) : null;
     }
 
-    /** 名前の中の最初の {@code (n)} の {@code n}。無ければ null。読めない数は 0。 */
+    /** 名前の中の最初の {@code (n)} の {@code n}。無ければ null。int に収まらない数は {@link Integer#MAX_VALUE}。 */
     Integer sizeInName() {
         Matcher matcher = SIZE_IN_NAME.matcher(name);
-        return matcher.find() ? parseOrZero(matcher.group(1)) : null;
+        return matcher.find() ? parseSaturated(matcher.group(1)) : null;
     }
 
-    private static int parseOrZero(String digits) {
+    /** 数字だけの文字を読む。int に収まらなければ {@link Integer#MAX_VALUE}（大きすぎる桁を 0 と読まない）。 */
+    private static int parseSaturated(String digits) {
         try {
             return Integer.parseInt(digits);
         } catch (NumberFormatException e) {
-            return 0;
+            return Integer.MAX_VALUE;
         }
     }
 }
