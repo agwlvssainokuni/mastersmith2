@@ -31,6 +31,7 @@ import { permissionTreePath, rolePath, type RoleAdminApi } from './api/roleAdmin
 import type { Explicit, PermissionNode, PermissionScope, PermissionTarget } from './api/types'
 import { failureMessageKey, knownCode } from './failureMessage'
 import { createLatestLoad } from '../../shared/latest-load/latestLoad'
+import { useLoadOnOpen } from '../../shared/latest-load/useLoadOnOpen'
 import {
   applyChange,
   draftExplicit,
@@ -234,19 +235,8 @@ export function useRolePermissions({
     [api, roleId, handledCommonly],
   )
 
-  // 開いたらスキーマの一覧を読む。読み込みの状態の更新を効果の中で同期に呼ばないよう、マイクロタスクで始める
-  // （効果の後始末で取りやめる）。
-  useEffect(() => {
-    let active = true
-    queueMicrotask(() => {
-      if (active) {
-        void loadSchemas(true)
-      }
-    })
-    return () => {
-      active = false
-    }
-  }, [loadSchemas])
+  const loadFirst = useCallback(() => loadSchemas(true), [loadSchemas])
+  useLoadOnOpen(loadFirst)
 
   /** 共有の木の子の読み込み（スキーマの子のテーブル）。 */
   const loadChildren = useCallback(

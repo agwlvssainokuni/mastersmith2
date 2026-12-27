@@ -34,6 +34,7 @@ import {
   type FormEvent,
   type RefObject,
 } from 'react'
+import { useLoadOnOpen } from '../latest-load/useLoadOnOpen'
 import { pageCount, PAGE_SIZE } from '../paging/paging'
 import { checkSearchInput } from '../validation/searchText'
 import { useFeatureText } from '../i18n/useFeatureText'
@@ -164,18 +165,13 @@ export function NamedAdminCandidateDialog({
     [loadPage, prefix, t],
   )
 
-  // グループの候補は開いたら1ページ目を読む。状態の更新を効果の中で同期に呼ばないよう、マイクロタスクで始める。
-  useEffect(() => {
-    let active = true
-    queueMicrotask(() => {
-      if (active && kind === 'group') {
-        void showPage(1)
-      }
-    })
-    return () => {
-      active = false
+  // グループの候補だけ、開いたら1ページ目を読む（利用者の候補は検索してから読む）。
+  const loadFirst = useCallback(async () => {
+    if (kind === 'group') {
+      await showPage(1)
     }
   }, [kind, showPage])
+  useLoadOnOpen(loadFirst)
 
   async function runSearch(): Promise<void> {
     if (search === undefined || phase === 'loading') {

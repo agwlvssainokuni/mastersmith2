@@ -27,7 +27,8 @@ import { groupAdminApi, type GroupAdminApi } from './api/groupAdminApi'
 import { GroupNameDialog } from './GroupNameDialog'
 import { MemberTable } from './MemberTable'
 import { GROUP_LIST_PATH, roleAssignmentsPath } from './paths'
-import { parseGroupId, useGroupDetail } from './useGroupDetail'
+import { parsePathId } from '../../shared/validation/parsePathId'
+import { useGroupDetail } from './useGroupDetail'
 import { useFeatureText } from '../../shared/i18n/useFeatureText'
 import { NamedAdminCandidateDialog } from '../../shared/named-admin/NamedAdminCandidateDialog'
 import '../../shared/named-admin/NamedAdmin.css'
@@ -43,7 +44,7 @@ export function GroupDetailPage({ api = groupAdminApi }: GroupDetailPageProps) {
   const t = useFeatureText()
   const params = useParams()
   const reportForbidden = useAdminForbidden()
-  const groupId = parseGroupId(params.groupId)
+  const groupId = parsePathId(params.groupId)
   const state = useGroupDetail({ api, groupId, t, reportForbidden })
   const renameRef = useRef<HTMLButtonElement>(null)
   const addRef = useRef<HTMLButtonElement>(null)

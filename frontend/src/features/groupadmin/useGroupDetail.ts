@@ -28,6 +28,7 @@ import { groupPath, userRolesPath, type GroupAdminApi } from './api/groupAdminAp
 import type { GroupDetail, GroupRoleRef, Member } from './api/types'
 import { failureMessageKey, knownCode } from './failureMessage'
 import { createLatestLoad } from '../../shared/latest-load/latestLoad'
+import { useLoadOnOpen } from '../../shared/latest-load/useLoadOnOpen'
 import type { AddResult, Candidate } from '../../shared/named-admin/NamedAdminCandidateDialog'
 import { removedRoles } from './removedRoles'
 import type { FeatureText } from '../../shared/i18n/useFeatureText'
@@ -44,15 +45,6 @@ export interface GroupDetailNotice {
   variant: 'success' | 'warning'
   key: string
   values?: Readonly<Record<string, string | number>>
-}
-
-/** 道の groupId を正の整数に読む（読めなければ undefined）。 */
-export function parseGroupId(value: string | undefined): number | undefined {
-  if (value === undefined || !/^[1-9][0-9]*$/.test(value)) {
-    return undefined
-  }
-  const id = Number(value)
-  return Number.isSafeInteger(id) ? id : undefined
 }
 
 /** フックが受ける口 */
@@ -149,18 +141,7 @@ export function useGroupDetail({ api, groupId, t, reportForbidden }: UseGroupDet
     setPhase('ready')
   }, [api, groupId, handledCommonly])
 
-  // 開いたら詳細を読む。状態の更新を効果の中で同期に呼ばないよう、マイクロタスクで始める（後始末で取りやめる）。
-  useEffect(() => {
-    let active = true
-    queueMicrotask(() => {
-      if (active) {
-        void load()
-      }
-    })
-    return () => {
-      active = false
-    }
-  }, [load])
+  useLoadOnOpen(load)
 
   function reloadAfterDialogClosed(): void {
     afterDialogClosed(() => void load())

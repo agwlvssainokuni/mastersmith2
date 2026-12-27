@@ -23,18 +23,10 @@ import { rolePath, type RoleAdminApi } from './api/roleAdminApi'
 import type { Role } from './api/types'
 import { knownCode } from './failureMessage'
 import { createLatestLoad } from '../../shared/latest-load/latestLoad'
+import { useLoadOnOpen } from '../../shared/latest-load/useLoadOnOpen'
 
 /** ロールの読み込みの状態 */
 export type RolePhase = 'loading' | 'ready' | 'missing' | 'load-error'
-
-/** 道の roleId を正の整数に読む（読めなければ undefined）。 */
-export function parseRoleId(value: string | undefined): number | undefined {
-  if (value === undefined || !/^[1-9][0-9]*$/.test(value)) {
-    return undefined
-  }
-  const id = Number(value)
-  return Number.isSafeInteger(id) ? id : undefined
-}
 
 /** S4・S5 の枠のロール1件 */
 export function useRole(
@@ -79,20 +71,13 @@ export function useRole(
     }
   }, [api, roleId])
 
-  // 開いたらロールを読む。読み込みの状態の更新を効果の中で同期に呼ばないよう、マイクロタスクで始める（効果の後始末で
-  // 取りやめる）。
+  useLoadOnOpen(load)
+
+  // 画面を離れたときと、道の roleId が変わったときに、前の読み込みの答えを捨てる（読めない ID に変わると次の読み込みが
+  // 始まらず、世代が進まないため、ここで進める）。
   useEffect(() => {
     const current = latest.current
-    let active = true
-    queueMicrotask(() => {
-      if (active) {
-        void load()
-      }
-    })
-    return () => {
-      active = false
-      current.invalidate()
-    }
+    return () => current.invalidate()
   }, [load])
 
   const markMissing = useCallback((): void => {

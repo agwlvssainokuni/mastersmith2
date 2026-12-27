@@ -33,6 +33,7 @@ import type {
 } from '../../shared/named-admin/NamedAdminCandidateDialog'
 import { failureMessageKey, knownCode } from './failureMessage'
 import { createLatestLoad } from '../../shared/latest-load/latestLoad'
+import { useLoadOnOpen } from '../../shared/latest-load/useLoadOnOpen'
 import { removalImpact } from './removalImpact'
 import { useSlowNotice } from '../../shared/slow-notice/useSlowNotice'
 
@@ -135,19 +136,7 @@ export function useRoleAssignments({
     }
   }, [api, roleId, handledCommonly])
 
-  // 開いたら割り当てを読む。読み込みの状態の更新を効果の中で同期に呼ばないよう、マイクロタスクで始める（効果の後始末で
-  // 取りやめる）。
-  useEffect(() => {
-    let active = true
-    queueMicrotask(() => {
-      if (active) {
-        void load()
-      }
-    })
-    return () => {
-      active = false
-    }
-  }, [load])
+  useLoadOnOpen(load)
 
   function reloadAfterDialogClosed(): void {
     afterDialogClosed(() => void load())
