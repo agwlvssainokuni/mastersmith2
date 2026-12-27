@@ -170,14 +170,14 @@ describe('LookupPickerDialog', () => {
     await user.click(screen.getByTestId('tables-picker-search'))
     expect(name).toHaveAccessibleDescription('1,000 文字以内で入れてください')
     await user.clear(name)
-    const code = screen.getByRole('spinbutton', { name: '商品コード（一致）' })
+    const code = screen.getByRole('textbox', { name: '商品コード（一致）' })
     await user.type(code, '1e')
     await user.click(screen.getByTestId('tables-picker-search'))
     expect(search).not.toHaveBeenCalled()
   })
 
   it.each([
-    ['INTEGER', 'EQUALS', 'spinbutton', 'number'],
+    ['INTEGER', 'EQUALS', 'textbox', 'text'],
     ['DATE', 'EQUALS', null, 'date'],
     ['DECIMAL', 'EQUALS', 'textbox', 'text'],
     ['INTEGER', 'CONTAINS', 'textbox', 'text'],

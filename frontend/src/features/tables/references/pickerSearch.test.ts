@@ -47,10 +47,13 @@ function computeTotalPages(totalCount: number, pageSize: number): number {
 describe('searchInputFor (D22)', () => {
   it.each([
     ['STRING', { kind: 'text', type: 'text', hintKeys: [] }],
-    ['INTEGER', { kind: 'text', type: 'number', hintKeys: [] }],
+    [
+      'INTEGER',
+      { kind: 'text', type: 'text', inputMode: 'numeric', hintKeys: ['tables.form.integerHint'] },
+    ],
     [
       'BIG_INTEGER',
-      { kind: 'text', type: 'text', inputMode: 'decimal', hintKeys: ['tables.form.numberHint'] },
+      { kind: 'text', type: 'text', inputMode: 'numeric', hintKeys: ['tables.form.integerHint'] },
     ],
     [
       'DECIMAL',

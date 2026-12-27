@@ -15,12 +15,14 @@
  */
 //
 // 受け渡しの型（valueType）ごとの性質の表。型ごとの判定はここを引き、各所で型の名前を並べ直さない。
-// - 読める形はフォーム（formPattern）と検索（searchPattern）で別に持つ。両者は受ける形が違う（DECIMAL の `1.`・`.5` は
-//   フォームだけが受け、日時の区切りの空白は検索だけが受ける）ため、1つにまとめない。
-// - 入力の部品もフォーム・検索・ピッカーで違う（INTEGER はフォームとピッカーが type=number、検索は文字の欄）ため、
-//   検索とピッカーの分を別に持つ。フォームは部品（formPart）で決まり、型からは textNumber だけを見る。
+// - 送る値の読める形（wirePattern）は、フォーム・検索・ピッカーで1つにし、サーバー（ColumnValueCodec）の読み方とそろえる。
+//   DECIMAL は `1.`・`.5` も受ける。時差を持たない日時・時刻（DATETIME・TIME）は時差を受けず、区切りは `T` だけを受ける。
+// - 数の型は、フォーム・検索・ピッカーのどれでも文字の欄にする（type=number は大きな整数の桁を落とし、`1e3` も入力できるため）。
+//   整数は inputMode=numeric と整数の例、小数は inputMode=decimal と小数の例を出す（numberInput）。
+// - 入力の部品の属性は検索とピッカーの分を別に持つ。フォームは部品（formPart）で決まり、型からは numberInput だけを見る。
 // - TIME_TZ は時差を持つが時点ではない（日付が無い）ため、表示のタイムゾーンで変換しない（dateTimeKind は null）。
 import type { ValueType } from './businessDataTypes'
+import { DECIMAL_TEXT } from './decimalText'
 
 /** 日時の欄の種類（instant は時点を表す型、local は時差を持たない日時） */
 export type DateTimeKind = 'instant' | 'local'
@@ -49,8 +51,8 @@ export type PickerInputSpec =
   | { readonly kind: 'boolean' }
   | {
       readonly kind: 'text'
-      readonly type: 'text' | 'number' | 'date'
-      readonly inputMode?: 'decimal'
+      readonly type: 'text' | 'date'
+      readonly inputMode?: 'numeric' | 'decimal'
       readonly step?: number
       /** 説明文の文言の鍵（作成・更新の画面と同じ鍵） */
       readonly hintKeys: readonly string[]
@@ -58,21 +60,25 @@ export type PickerInputSpec =
       readonly dateTime?: DateTimeKind
     }
 
+/** 数の文字の欄の属性 */
+export interface NumberInput {
+  readonly inputMode: 'numeric' | 'decimal'
+  readonly hintKey: string
+}
+
 /** 型1つの性質 */
 export interface ValueTypeTraits {
   /** 数の型か（範囲を数に直さず文字のまま比べる）。decimal は桁（precision・scale）も確かめる */
   readonly numeric: 'integer' | 'decimal' | null
-  /** 数をフォームで文字の欄にするか（JavaScript の数に収まらない桁を失わないため type=number にしない） */
-  readonly textNumber: boolean
+  /** 数の文字の欄の inputMode と例の文言の鍵（数の型でなければ null） */
+  readonly numberInput: NumberInput | null
   /** 日時の欄の種類（日時の欄でなければ null） */
   readonly dateTimeKind: DateTimeKind | null
   /** 日時の型か（参照の表示の文字を日時の書式にするか） */
   readonly temporal: boolean
   readonly cell: CellFormat
-  /** フォームで送る値の読める形（null はどんな文字も受ける） */
-  readonly formPattern: RegExp | null
-  /** 検索で送る値の読める形（null はどんな文字も受ける） */
-  readonly searchPattern: RegExp | null
+  /** 送る値の読める形（null はどんな文字も受ける） */
+  readonly wirePattern: RegExp | null
   /** 検索の範囲の向きの比べ方（null は比べない） */
   readonly rangeOrder: RangeOrder | null
   readonly searchInput: SearchInputAttributes
@@ -80,36 +86,36 @@ export interface ValueTypeTraits {
   readonly pickerInput: PickerInputSpec
 }
 
-const FORM_INTEGER = /^[+-]?[0-9]+$/
-const FORM_DECIMAL = /^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)$/
-const FORM_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?([+-]\d{2}:\d{2}|[Zz])?$/
-const FORM_TIME = /^\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?([+-]\d{2}:\d{2}|[Zz])?$/
-
-const SEARCH_INTEGER = /^[+-]?\d+$/
-const SEARCH_DECIMAL = /^[+-]?\d+(\.\d+)?$/
-const SEARCH_TIME = /^\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/
-const SEARCH_OFFSET = '([Zz]|[+-]\\d{2}:\\d{2})?'
-const SEARCH_TIME_TZ = new RegExp(`^\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?${SEARCH_OFFSET}$`)
-const SEARCH_DATETIME = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/
-const SEARCH_DATETIME_TZ = new RegExp(
-  `^\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?${SEARCH_OFFSET}$`,
-)
+const INTEGER_TEXT = /^[+-]?[0-9]+$/
+const LOCAL_TIME = '\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?'
+const LOCAL_DATE_TIME = `\\d{4}-\\d{2}-\\d{2}T${LOCAL_TIME}`
+const OFFSET = '([+-]\\d{2}:\\d{2}|[Zz])?'
+const DATETIME_TEXT = new RegExp(`^${LOCAL_DATE_TIME}$`)
+const DATETIME_TZ_TEXT = new RegExp(`^${LOCAL_DATE_TIME}${OFFSET}$`)
+const TIME_TEXT = new RegExp(`^${LOCAL_TIME}$`)
+const TIME_TZ_TEXT = new RegExp(`^${LOCAL_TIME}${OFFSET}$`)
 
 const BOOLEAN_TEXT = /^(?:true|false)$/
 const DATE_TEXT = /^\d{4}-\d{2}-\d{2}$/
 
 const TEXT_SEARCH_INPUT: SearchInputAttributes = { type: 'text' }
 const TEXT_PICKER_INPUT: PickerInputSpec = { kind: 'text', type: 'text', hintKeys: [] }
-const NUMBER_HINT_KEYS = ['tables.form.numberHint']
+const INTEGER_INPUT: NumberInput = { inputMode: 'numeric', hintKey: 'tables.form.integerHint' }
+const DECIMAL_INPUT: NumberInput = { inputMode: 'decimal', hintKey: 'tables.form.numberHint' }
+const INTEGER_PICKER_INPUT: PickerInputSpec = {
+  kind: 'text',
+  type: 'text',
+  inputMode: INTEGER_INPUT.inputMode,
+  hintKeys: [INTEGER_INPUT.hintKey],
+}
 
 /** 文字として扱う型（数・日時・真偽値でない型）の性質 */
 const PLAIN: Omit<ValueTypeTraits, 'cell'> = {
   numeric: null,
-  textNumber: false,
+  numberInput: null,
   dateTimeKind: null,
   temporal: false,
-  formPattern: null,
-  searchPattern: null,
+  wirePattern: null,
   rangeOrder: null,
   searchInput: TEXT_SEARCH_INPUT,
   pickerInput: TEXT_PICKER_INPUT,
@@ -121,48 +127,49 @@ export const VALUE_TYPE_TRAITS = {
   INTEGER: {
     ...PLAIN,
     numeric: 'integer',
+    numberInput: INTEGER_INPUT,
     cell: 'text',
-    formPattern: FORM_INTEGER,
-    searchPattern: SEARCH_INTEGER,
+    wirePattern: INTEGER_TEXT,
     rangeOrder: 'number',
     searchInput: { type: 'text', inputMode: 'numeric' },
-    pickerInput: { kind: 'text', type: 'number', hintKeys: [] },
+    pickerInput: INTEGER_PICKER_INPUT,
   },
   BIG_INTEGER: {
     ...PLAIN,
     numeric: 'integer',
-    textNumber: true,
+    numberInput: INTEGER_INPUT,
     cell: 'text',
-    formPattern: FORM_INTEGER,
-    searchPattern: SEARCH_INTEGER,
+    wirePattern: INTEGER_TEXT,
     rangeOrder: 'number',
     searchInput: { type: 'text', inputMode: 'numeric' },
-    pickerInput: { kind: 'text', type: 'text', inputMode: 'decimal', hintKeys: NUMBER_HINT_KEYS },
+    pickerInput: INTEGER_PICKER_INPUT,
   },
   DECIMAL: {
     ...PLAIN,
     numeric: 'decimal',
-    textNumber: true,
+    numberInput: DECIMAL_INPUT,
     cell: 'text',
-    formPattern: FORM_DECIMAL,
-    searchPattern: SEARCH_DECIMAL,
+    wirePattern: DECIMAL_TEXT,
     rangeOrder: 'number',
     searchInput: { type: 'text', inputMode: 'decimal' },
-    pickerInput: { kind: 'text', type: 'text', inputMode: 'decimal', hintKeys: NUMBER_HINT_KEYS },
+    pickerInput: {
+      kind: 'text',
+      type: 'text',
+      inputMode: DECIMAL_INPUT.inputMode,
+      hintKeys: [DECIMAL_INPUT.hintKey],
+    },
   },
   BOOLEAN: {
     ...PLAIN,
     cell: 'boolean',
-    formPattern: BOOLEAN_TEXT,
-    searchPattern: BOOLEAN_TEXT,
+    wirePattern: BOOLEAN_TEXT,
     pickerInput: { kind: 'boolean' },
   },
   DATE: {
     ...PLAIN,
     temporal: true,
     cell: 'temporal',
-    formPattern: DATE_TEXT,
-    searchPattern: DATE_TEXT,
+    wirePattern: DATE_TEXT,
     rangeOrder: 'lexical',
     searchInput: { type: 'date' },
     pickerInput: { kind: 'text', type: 'date', hintKeys: ['tables.form.dateHint'] },
@@ -172,8 +179,7 @@ export const VALUE_TYPE_TRAITS = {
     dateTimeKind: 'local',
     temporal: true,
     cell: 'temporal',
-    formPattern: FORM_DATETIME,
-    searchPattern: SEARCH_DATETIME,
+    wirePattern: DATETIME_TEXT,
     rangeOrder: 'local-date-time',
     pickerInput: { kind: 'text', type: 'text', hintKeys: [], dateTime: 'local' },
   },
@@ -182,8 +188,7 @@ export const VALUE_TYPE_TRAITS = {
     dateTimeKind: 'instant',
     temporal: true,
     cell: 'instant',
-    formPattern: FORM_DATETIME,
-    searchPattern: SEARCH_DATETIME_TZ,
+    wirePattern: DATETIME_TZ_TEXT,
     rangeOrder: 'instant',
     pickerInput: { kind: 'text', type: 'text', hintKeys: [], dateTime: 'instant' },
   },
@@ -191,8 +196,7 @@ export const VALUE_TYPE_TRAITS = {
     ...PLAIN,
     temporal: true,
     cell: 'temporal',
-    formPattern: FORM_TIME,
-    searchPattern: SEARCH_TIME,
+    wirePattern: TIME_TEXT,
     rangeOrder: 'lexical',
     searchInput: { type: 'time', step: 1 },
   },
@@ -201,8 +205,7 @@ export const VALUE_TYPE_TRAITS = {
     ...PLAIN,
     temporal: true,
     cell: 'temporal-offset',
-    formPattern: FORM_TIME,
-    searchPattern: SEARCH_TIME_TZ,
+    wirePattern: TIME_TZ_TEXT,
     searchInput: { type: 'time', step: 1 },
   },
   BINARY: { ...PLAIN, cell: 'binary' },

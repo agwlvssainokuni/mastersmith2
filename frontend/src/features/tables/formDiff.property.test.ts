@@ -24,7 +24,8 @@ import { describe, expect, it } from 'vitest'
 import { countCodePoints } from '../../shared/validation/codePoints'
 import { compareInstants } from '../../shared/format/timeZone'
 import { diffForm, initialInputs, resolveFormDateTime, toInputValue } from './formDiff'
-import { compareDecimalText, effectiveMaxLength, validateValue } from './formValidation'
+import { compareDecimalText } from './decimalText'
+import { effectiveMaxLength, validateValue } from './formValidation'
 import { editableColumn as column } from './testing/sampleDefinition'
 
 const names = fc.uniqueArray(fc.stringMatching(/^[a-z][a-z0-9_]{0,8}$/), {

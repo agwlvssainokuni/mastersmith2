@@ -34,6 +34,7 @@ import {
 import { compareInstants } from '../../shared/format/timeZone'
 import { countCodePoints } from '../../shared/validation/codePoints'
 import { MAX_SEARCH_VALUE_LENGTH } from './businessDataLimits'
+import { compareDecimalText } from './decimalText'
 import type {
   SearchCondition,
   SearchField,
@@ -119,41 +120,8 @@ export function inputOf(inputs: SearchInputs, column: string): SearchInput {
  * 画面の日時の入力（表示のタイムゾーンの壁時計）は resolveDateTimeInput で確かめる。
  */
 export function isReadableAs(type: ValueType, value: string): boolean {
-  const pattern = traitsOf(type).searchPattern
+  const pattern = traitsOf(type).wirePattern
   return pattern === null || pattern.test(value)
-}
-
-/** 小数の文字どうしを比べる（数に直さず桁を保つ）。負なら a < b */
-export function compareDecimalText(a: string, b: string): number {
-  const parse = (text: string) => {
-    const negative = text.startsWith('-')
-    const unsigned = text.replace(/^[+-]/, '')
-    const [integer, fraction = ''] = unsigned.split('.')
-    return { negative, integer: integer.replace(/^0+(?=\d)/, ''), fraction }
-  }
-  const left = parse(a)
-  const right = parse(b)
-  const isZero = (n: { integer: string; fraction: string }) =>
-    /^0*$/.test(n.integer) && /^0*$/.test(n.fraction)
-  const leftNegative = left.negative && !isZero(left)
-  const rightNegative = right.negative && !isZero(right)
-  if (leftNegative !== rightNegative) {
-    return leftNegative ? -1 : 1
-  }
-  const width = Math.max(left.fraction.length, right.fraction.length)
-  const magnitude = (n: { integer: string; fraction: string }) =>
-    `${n.integer}${n.fraction.padEnd(width, '0')}`
-  const leftDigits = magnitude(left)
-  const rightDigits = magnitude(right)
-  const compared =
-    leftDigits.length !== rightDigits.length
-      ? leftDigits.length - rightDigits.length
-      : leftDigits < rightDigits
-        ? -1
-        : leftDigits > rightDigits
-          ? 1
-          : 0
-  return leftNegative ? -compared : compared
 }
 
 /** 時差を持たない日時の送る形（区切りが T）を、端数を 9 桁にそろえた比べの鍵にする */
@@ -166,9 +134,9 @@ function localDateTimeKey(wire: string): string {
 function isReversed(type: ValueType, from: string, to: string): boolean {
   switch (traitsOf(type).rangeOrder) {
     case 'number':
-      return compareDecimalText(from, to) > 0
+      return (compareDecimalText(from, to) ?? 0) > 0
     case 'lexical':
-      return from.replace(' ', 'T') > to.replace(' ', 'T')
+      return from > to
     case 'local-date-time':
       return localDateTimeKey(from) > localDateTimeKey(to)
     case 'instant': {

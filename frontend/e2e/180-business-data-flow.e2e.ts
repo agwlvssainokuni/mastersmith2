@@ -293,7 +293,7 @@ test.describe('180 business data flow', () => {
       await expect(page.getByTestId('tables-form-heading')).toHaveText(`${tableLabel}を作成`)
       await page.getByRole('textbox', { name: '品目コード *必須' }).fill(newCode)
       await page.getByRole('textbox', { name: '品目名 *必須' }).fill(newName)
-      await page.getByRole('spinbutton', { name: '数量' }).fill('7')
+      await page.getByRole('textbox', { name: '数量' }).fill('7')
       await pressEnter(page, 'tables-form-save')
       await expect(page.getByTestId('tables-detail-heading')).toHaveText(
         `${tableLabel}: ${newCode}`,

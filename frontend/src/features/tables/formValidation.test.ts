@@ -23,13 +23,8 @@ import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { diffForm, resolveFormDateTimes, type FormTime } from './formDiff'
 import { dateTimeErrorReason } from './resolveDateTimeInput'
-import {
-  compareDecimalText,
-  effectiveMaxLength,
-  isRequiredInput,
-  validateForm,
-  validateValue,
-} from './formValidation'
+import { compareDecimalText } from './decimalText'
+import { effectiveMaxLength, isRequiredInput, validateForm, validateValue } from './formValidation'
 import { isRequiredColumn } from './references/referenceField'
 import { wireBlocked, wireLookup, wireReference } from './testing/referenceSamples'
 import { editableColumn as column } from './testing/sampleDefinition'

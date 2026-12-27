@@ -21,10 +21,10 @@
 // 日時の条件（Intent 261102-timezone-ui-polish の U4、計画 Step 10、D23〜D29・D41、NFR2.1.5）。タイムゾーンは引数で明示に渡す。
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as timeZoneModule from '../../shared/format/timeZone'
+import { compareDecimalText } from './decimalText'
 import {
   EMPTY_SEARCH_INPUT,
   buildConditions,
-  compareDecimalText,
   countActiveConditions,
   defaultSearchInputs,
   isReadableAs,

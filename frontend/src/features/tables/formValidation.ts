@@ -31,6 +31,7 @@
 //   ここで別の規則を作らない。ok の欄は送る値（時点）を今の決まりで確かめる。
 import { countCodePoints } from '../../shared/validation/codePoints'
 import { MAX_WRITE_VALUE_LENGTH } from './businessDataLimits'
+import { compareDecimalText, splitDecimal } from './decimalText'
 import type { CellValue, ColumnDefinition, RowValues } from './businessDataTypes'
 import { NO_LOCKED, isBooleanInput, isEditable, type FormMode } from './formDiff'
 import { isRequiredColumn } from './references/referenceField'
@@ -39,7 +40,7 @@ import {
   type DateTimeErrorReason,
   type DateTimeResolution,
 } from './resolveDateTimeInput'
-import { traitsOf, VALUE_TYPE_TRAITS } from './valueTypeTraits'
+import { traitsOf } from './valueTypeTraits'
 
 export type { DateTimeErrorReason }
 
@@ -58,64 +59,10 @@ export type FormErrorReason =
 /** カラムごとの誤り（カラムの名前と理由） */
 export type FormErrors = Readonly<Record<string, FormErrorReason>>
 
-/** 小数として読める形（範囲の比べに使う。フォームの DECIMAL の読める形と同じ） */
-const DECIMAL_TEXT = VALUE_TYPE_TRAITS.DECIMAL.formPattern
-
 /** 文字の上限（DSL の maxLength と 10,000 の短い方） */
 export function effectiveMaxLength(column: ColumnDefinition): number {
   const dsl = column.maxLength ?? null
   return dsl === null ? MAX_WRITE_VALUE_LENGTH : Math.min(dsl, MAX_WRITE_VALUE_LENGTH)
-}
-
-/** 小数の文字を、符号・整数部（先頭の 0 を除く）・小数部（末尾の 0 を除く）に分ける */
-function splitDecimal(text: string): { negative: boolean; integer: string; fraction: string } {
-  const negative = text.startsWith('-')
-  const unsigned = text.replace(/^[+-]/, '')
-  const [integerPart, fractionPart = ''] = unsigned.split('.')
-  return {
-    negative,
-    integer: integerPart.replace(/^0+/, ''),
-    fraction: fractionPart.replace(/0+$/, ''),
-  }
-}
-
-/** 0 以上の2つの小数を比べる（整数部と小数部の文字で） */
-function compareMagnitude(
-  a: { integer: string; fraction: string },
-  b: { integer: string; fraction: string },
-): number {
-  if (a.integer.length !== b.integer.length) {
-    return a.integer.length < b.integer.length ? -1 : 1
-  }
-  if (a.integer !== b.integer) {
-    return a.integer < b.integer ? -1 : 1
-  }
-  const width = Math.max(a.fraction.length, b.fraction.length)
-  const fa = a.fraction.padEnd(width, '0')
-  const fb = b.fraction.padEnd(width, '0')
-  return fa === fb ? 0 : fa < fb ? -1 : 1
-}
-
-/** 2つの小数の文字を比べる（数に直さない）。どちらかが小数の形でなければ undefined。 */
-export function compareDecimalText(a: string, b: string): number | undefined {
-  if (!DECIMAL_TEXT.test(a) || !DECIMAL_TEXT.test(b)) {
-    return undefined
-  }
-  const x = splitDecimal(a)
-  const y = splitDecimal(b)
-  const xZero = x.integer === '' && x.fraction === ''
-  const yZero = y.integer === '' && y.fraction === ''
-  const xNegative = x.negative && !xZero
-  const yNegative = y.negative && !yZero
-  if (xNegative !== yNegative) {
-    return xNegative ? -1 : 1
-  }
-  const magnitude = compareMagnitude(x, y)
-  // 等しいときは +0 を返す（負の数どうしで -magnitude にすると -0 になるため。性質のテストの seed 1380462492 で見つかった）
-  if (magnitude === 0) {
-    return 0
-  }
-  return xNegative ? -magnitude : magnitude
 }
 
 /** DECIMAL(p,s) の桁を超えるか（小数の桁が s を超える・整数部が p−s を超える。丸めない） */
@@ -175,7 +122,7 @@ const checkChoice: ValueCheck = (column, value) => {
 }
 
 const checkReadable: ValueCheck = (column, value) => {
-  const pattern = traitsOf(column.valueType).formPattern
+  const pattern = traitsOf(column.valueType).wirePattern
   return pattern === null || pattern.test(value) ? undefined : 'INVALID_VALUE'
 }
 

@@ -130,19 +130,19 @@ describe('FieldInput', () => {
         formPart: 'number',
         valueType: 'INTEGER',
         mode: 'create',
-        type: 'number',
-        inputMode: null,
+        type: 'text',
+        inputMode: 'numeric',
         autoComplete: 'off',
-        description: '',
+        description: '例: 1234',
       },
       {
         formPart: 'number',
         valueType: 'BIG_INTEGER',
         mode: 'create',
         type: 'text',
-        inputMode: 'decimal',
+        inputMode: 'numeric',
         autoComplete: 'off',
-        description: '例: 1234.56',
+        description: '例: 1234',
       },
       {
         formPart: 'number',
@@ -158,18 +158,18 @@ describe('FieldInput', () => {
         valueType: 'BIG_INTEGER',
         mode: 'create',
         type: 'text',
-        inputMode: 'decimal',
+        inputMode: 'numeric',
         autoComplete: 'off',
-        description: '例: 1234.56',
+        description: '例: 1234',
       },
       {
         formPart: null,
         valueType: 'INTEGER',
         mode: 'create',
         type: 'text',
-        inputMode: null,
+        inputMode: 'numeric',
         autoComplete: 'off',
-        description: '',
+        description: '例: 1234',
       },
       {
         formPart: 'text',
@@ -267,7 +267,7 @@ describe('FieldInput', () => {
           await user.type(input, typed)
         }
         await waitFor(() => expect(onChange).toHaveBeenLastCalledWith(typed))
-        expect(input).toHaveValue(formPart === 'number' && valueType === 'INTEGER' ? 42 : typed)
+        expect(input).toHaveValue(typed)
       },
     )
 
@@ -362,29 +362,42 @@ describe('FieldInput', () => {
     ]
 
     it.each([
-      { languages: ['ja-JP'], labels: ['甲', 'Beta', 'C'] },
-      { languages: ['en-US'], labels: ['Alpha', 'Beta', 'C'] },
-    ])('renders radio options with labels for $languages', async ({ languages, labels }) => {
-      const user = userEvent.setup()
-      const onChange = vi.fn()
-      renderInput(
-        { column: column({ formPart: 'radio', choices }), value: 'A', onChange },
-        languages,
-      )
-      const radios = await screen.findAllByRole('radio')
-      expect(radios.map((radio) => radio.getAttribute('value'))).toEqual(['A', 'B', 'C'])
-      labels.forEach((label, i) => expect(radios[i]).toHaveAccessibleName(label))
-      expect(radios.every((radio) => radio.getAttribute('name') === 'tables-form-r3')).toBe(true)
-      expect(radios[0]).toBeChecked()
-      await user.click(radios[1])
-      expect(onChange).toHaveBeenLastCalledWith('B')
-      await waitFor(() => expect(radios[1]).toBeChecked())
-    })
+      { languages: ['ja-JP'], unselected: '（選ばない）', labels: ['甲', 'Beta', 'C'] },
+      { languages: ['en-US'], unselected: '(not selected)', labels: ['Alpha', 'Beta', 'C'] },
+    ])(
+      'renders radio options with labels for $languages',
+      async ({ languages, unselected, labels }) => {
+        const user = userEvent.setup()
+        const onChange = vi.fn()
+        renderInput(
+          { column: column({ formPart: 'radio', choices }), value: 'A', onChange },
+          languages,
+        )
+        const radios = await screen.findAllByRole('radio')
+        // 任意の項目は先頭に select と同じ「選ばない」を置き、選んだ後も空に戻せる
+        expect(radios.map((radio) => radio.getAttribute('value'))).toEqual(['', 'A', 'B', 'C'])
+        expect(radios[0]).toHaveAccessibleName(unselected)
+        labels.forEach((label, i) => expect(radios[i + 1]).toHaveAccessibleName(label))
+        expect(radios.every((radio) => radio.getAttribute('name') === 'tables-form-r3')).toBe(true)
+        expect(radios[1]).toBeChecked()
+        await user.click(radios[2])
+        expect(onChange).toHaveBeenLastCalledWith('B')
+        await waitFor(() => expect(radios[2]).toBeChecked())
+        await user.click(radios[0])
+        expect(onChange).toHaveBeenLastCalledWith('')
+      },
+    )
 
     it('names the radio group by the visually hidden label', async () => {
       renderInput({ column: column({ formPart: 'radio', choices, required: true }), value: '' })
       const group = await screen.findByRole('group', { name: REQUIRED_LABEL })
       expect(group.tagName).toBe('FIELDSET')
+      // 必須の項目には「未選択」を置かない
+      expect(screen.getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual([
+        'A',
+        'B',
+        'C',
+      ])
       expect(screen.getAllByRole('radio').some((radio) => radio.matches(':checked'))).toBe(false)
     })
 
@@ -436,15 +449,18 @@ describe('FieldInput', () => {
       expect(select).toHaveValue('B')
     })
 
-    it('shows the STRING max length hint on a select', async () => {
-      renderInput({
-        column: column({ formPart: 'select', choices, maxLength: 1 }),
-        mode: 'update',
-      })
-      expect(await screen.findByRole('combobox')).toHaveAccessibleDescription(
-        '1 文字まで 空にすると空の文字列になります',
-      )
-    })
+    it.each(['select', 'radio'] as const)(
+      'does not show the STRING max length hint on a %s',
+      async (formPart) => {
+        renderInput({ column: column({ formPart, choices, maxLength: 1 }), mode: 'update' })
+        const control =
+          formPart === 'select'
+            ? await screen.findByRole('combobox')
+            : (await screen.findAllByRole('radio'))[0]
+        expect(control).toHaveAccessibleDescription('')
+        expect(document.body).not.toHaveTextContent('1 文字まで')
+      },
+    )
   })
 
   describe('textarea', () => {

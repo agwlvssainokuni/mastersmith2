@@ -48,6 +48,13 @@ export interface FieldInputProps {
 /** 文言を引く関数（useTranslation の t） */
 type Translate = ReturnType<typeof useTranslation>['t']
 
+/** 文字を自由に書ける部品か（選ぶ部品とパスワードでは文字の上限・空の文字の案内を出さない） */
+function isFreeText(column: ColumnDefinition): boolean {
+  return (
+    column.formPart !== 'password' && column.formPart !== 'select' && column.formPart !== 'radio'
+  )
+}
+
 /** 入力の下の案内の文（文字の上限・空の文字・日付・数・パスワードの順。案内が無ければ undefined） */
 function helperTextOf(
   column: ColumnDefinition,
@@ -56,7 +63,7 @@ function helperTextOf(
   t: Translate,
 ): string | undefined {
   const hints: string[] = []
-  if (column.valueType === 'STRING' && column.formPart !== 'password') {
+  if (column.valueType === 'STRING' && isFreeText(column)) {
     hints.push(t('tables.form.maxLength', { count: effectiveMaxLength(column) }))
     if (mode === 'update' && !required) {
       hints.push(t('tables.form.emptyStringHint'))
@@ -65,8 +72,9 @@ function helperTextOf(
   if (column.formPart === 'date') {
     hints.push(t('tables.form.dateHint'))
   }
-  if (traitsOf(column.valueType).textNumber) {
-    hints.push(t('tables.form.numberHint'))
+  const numberInput = traitsOf(column.valueType).numberInput
+  if (numberInput !== null) {
+    hints.push(t(numberInput.hintKey))
   }
   if (column.formPart === 'password' && mode === 'update') {
     hints.push(t('tables.form.passwordHint'))
@@ -74,15 +82,13 @@ function helperTextOf(
   return hints.length === 0 ? undefined : hints.join(' ')
 }
 
-/** 文字の欄の type（数を文字の欄にする型は number にしない） */
-function textInputType(column: ColumnDefinition, textNumber: boolean): string {
+/** 文字の欄の type（数の部品も type=number にせず文字の欄にする） */
+function textInputType(column: ColumnDefinition): string {
   switch (column.formPart) {
     case 'password':
       return 'password'
     case 'date':
       return 'date'
-    case 'number':
-      return textNumber ? 'text' : 'number'
     default:
       return 'text'
   }
@@ -128,7 +134,9 @@ function choiceOrTextControl(context: ControlContext): React.JSX.Element {
       return (
         <RadioGroup
           name={`tables-form-r${index}`}
-          options={choices}
+          options={
+            required ? choices : [{ value: '', label: t('tables.form.unselected') }, ...choices]
+          }
           value={value}
           onChange={onChange}
           disabled={disabled}
@@ -145,12 +153,11 @@ function choiceOrTextControl(context: ControlContext): React.JSX.Element {
     case 'textarea':
       return <Textarea {...common} value={value} onChange={onChange} rows={4} />
     default: {
-      const textNumber = traitsOf(column.valueType).textNumber
       return (
         <TextInput
           {...common}
-          type={textInputType(column, textNumber)}
-          inputMode={textNumber ? 'decimal' : undefined}
+          type={textInputType(column)}
+          inputMode={traitsOf(column.valueType).numberInput?.inputMode}
           value={value}
           onChange={onChange}
         />
