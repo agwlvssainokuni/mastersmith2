@@ -149,6 +149,20 @@ SELECT failure_reason, source_ip, COUNT(*) AS failures
  ORDER BY failures DESC;
 ```
 
+ログインの失敗の割合とアクセスの拒否の件数は、開いた複写で日ごとに数えます。目安は、ログインの失敗の割合が1日 30% 以下、アクセスの拒否が1日 数十件以内です。超えたときは、同じメールアドレス・接続元IP の失敗が続いていないかを `entered_email`・`source_ip` で確かめます（値は画面に出さない場所で見ます）。
+
+```sql
+SELECT CAST(occurred_at AT TIME ZONE 'Asia/Tokyo' AS DATE) AS day_jst,
+       SUM(CASE WHEN event_type = 'LOGIN_FAILED' THEN 1 ELSE 0 END) AS login_failed,
+       SUM(CASE WHEN event_type IN ('LOGIN_FAILED', 'LOGIN_SUCCEEDED') THEN 1 ELSE 0 END) AS login_attempts,
+       CAST(100.0 * SUM(CASE WHEN event_type = 'LOGIN_FAILED' THEN 1 ELSE 0 END)
+            / NULLIF(SUM(CASE WHEN event_type IN ('LOGIN_FAILED', 'LOGIN_SUCCEEDED') THEN 1 ELSE 0 END), 0) AS DECIMAL(5, 1)) AS failed_pct,
+       SUM(CASE WHEN event_type = 'ACCESS_DENIED' THEN 1 ELSE 0 END) AS access_denied
+  FROM audit_events
+ GROUP BY day_jst
+ ORDER BY day_jst;
+```
+
 複写したファイルにもメールアドレスと接続元IPが残ります。実行の利用者と管理する者だけが読める場所に置いてください。
 
 ### 消してはいけない操作
@@ -169,7 +183,7 @@ node scripts/ops-readonly-check.mjs --compose compose.yaml --env .env --env-exam
 
 出すもの:
 
-1. 動いているコンテナごとのイメージの版とダイジェスト（`docker inspect` の `RepoDigests`）と、`compose.yaml` の `image:` の比べ。版やダイジェストが違うものは「食い違い」と示します（`aidlc/spaces/default/knowledge/aidlc-shared/ops-notes.md` の「コンテナを入れ替えた後は `RepoDigests` を確かめる」の学び。タグだけで固定したイメージは版だけを比べる）。版が変数で決まるサービス（`app` の `mastersmith2:${MASTERSMITH_IMAGE_TAG:-local}`）は名前だけを比べます（`.env` の値は読まないため）。比べるのは `compose.yaml` の `name:`（`mastersmith2`）と同じプロジェクトのコンテナだけで、同じ PC のほかのプロジェクトのコンテナは名前だけを並べます（`docs/deployment.md` の「compose のプロジェクトの名前」）。動いていない `compose.yaml` のサービスも並べます。
+1. 動いているコンテナごとのイメージの版とダイジェスト（`docker inspect` の `RepoDigests`）と、`compose.yaml` の `image:` の比べ。版やダイジェストが違うものは「食い違い」と示します（コンテナを入れ替えた後は `RepoDigests` を確かめる。`docs/notes/lessons.md`。タグだけで固定したイメージは版だけを比べる）。版が変数で決まるサービス（`app` の `mastersmith2:${MASTERSMITH_IMAGE_TAG:-local}`）は名前だけを比べます（`.env` の値は読まないため）。比べるのは `compose.yaml` の `name:`（`mastersmith2`）と同じプロジェクトのコンテナだけで、同じ PC のほかのプロジェクトのコンテナは名前だけを並べます（`docs/deployment.md` の「compose のプロジェクトの名前」）。動いていない `compose.yaml` のサービスも並べます。
 2. `.env` と `.env.example` の環境変数の名前の数と、片方にだけある名前（名前だけで、値は読まない）。
 3. WAR（`backend/build/libs/mastersmith.war`）の SHA-256 と大きさ・更新の時刻。
 4. `.env` の更新の時刻。

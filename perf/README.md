@@ -1,10 +1,10 @@
 # 負荷の試験（k6）
 
-使い捨ての環境（`docker/perf/compose.yaml`）に k6 で負荷をかけ、性能の目標（95 パーセンタイル）を確かめる。配備した環境（`compose.yaml`）のデータと監査ログには触れない。過去の結果は `aidlc/` の記録と git の履歴にある。
+使い捨ての環境（`docker/perf/compose.yaml`）に k6 で負荷をかけ、性能の目標（95 パーセンタイル）を確かめる。配備した環境（`compose.yaml`）のデータと監査ログには触れない。過去の結果は git の履歴にある。
 
 ## 今の基準の一覧
 
-合否の線の今の値を、線の値を持つ場所とあわせてここにまとめる。過去の線と結果は `aidlc/` の記録と git の履歴にある。
+合否の線の今の値を、線の値を持つ場所とあわせてここにまとめる。過去の線と結果は git の履歴にある。
 
 ### k6 の閾値（thresholdsFor）
 
@@ -211,7 +211,7 @@ MASTERSMITH_IMAGE_TAG=perf-dsl ./perf/dsl-timing.sh --busy postgres
 
 `perf/k6/scenarios.js` に DSL の場面を足した。Build and Test では測定として流していない。
 
-`dslLight`・`dslCycle` を**1回の繰り返しに要求1つ**にし、繰り返しの始めに op のタグを付けて **op ごとの `iteration_duration`**（単調な時計）と `checks` の率 1 で判定する。colima の VM の時計が負荷の間にずれて合わせ直されると `http_req_duration` が崩れるため（`aidlc/spaces/default/memory/project.md` の学び）、`http_req_duration{name:…}` は要約に並べるだけ（閾値 `max>=0`）にする。管理者のトークンは setup で1回取るため、場面の長さはトークンの有効期限（5 分）より短くする（`DURATION=3m`）。
+`dslLight`・`dslCycle` を**1回の繰り返しに要求1つ**にし、繰り返しの始めに op のタグを付けて **op ごとの `iteration_duration`**（単調な時計）と `checks` の率 1 で判定する。colima の VM の時計が負荷の間にずれて合わせ直されると `http_req_duration` が崩れるため（`docs/notes/lessons.md`）、`http_req_duration{name:…}` は要約に並べるだけ（閾値 `max>=0`）にする。管理者のトークンは setup で1回取るため、場面の長さはトークンの有効期限（5 分）より短くする（`DURATION=3m`）。
 
 | 場面 | すること（1回の繰り返しに要求1つ） | 判定（閾値は緩めない） |
 |---|---|---|
@@ -424,7 +424,7 @@ docker logs mastersmith-perf-app-1 2>&1 | grep -c '監査イベントの記録�
 # 4''. 秘密が出ていないことを件数で確かめる（下の既知の例外を除き、どれも 0 であること）。ログはファイルに残さず、数だけを見る
 #      （初期管理者の起動のログには伏せ字のメールアドレスが出るため、試験用の利用者の名前の部分で数える）
 #      監査の記録に失敗した場面（接続の待ちの時間切れなど）では、`監査イベントの記録に失敗しました` の ERROR のキー enteredEmail に
-#      メールアドレスそのものが載る（手で記録を補うための既知の例外。aidlc/spaces/default/memory/project.md の決定）。そのため
+#      メールアドレスそのものが載る（手で記録を補うための既知の例外。docs/notes/decisions.md）。そのため
 #      perf-ua の件数は「その ERROR で enteredEmail に perf-ua を持つ行の数」と一致し、それ以外の行では 0 であることを見る
 docker logs mastersmith-perf-app-1 2>&1 | grep -c 'perf-ua'
 docker logs mastersmith-perf-app-1 2>/dev/null | python3 -c '
@@ -871,7 +871,7 @@ dsl-v2 の NFR 設計の任意の重なり（R-07）で、見積もりのまま�
 
 ### (a) ロールの書き込みの待ちの最大の合否の回を 5 回
 
-ロールの管理の節の 3R' の合否の回（上限 11・`VUS=5`・2 分、`rolePoolLimit`）を 5 回流す。数 ms の目標は1回の値が揺れるため、合否は 5 回の値で決める（`project.md` の学び）。
+ロールの管理の節の 3R' の合否の回（上限 11・`VUS=5`・2 分、`rolePoolLimit`）を 5 回流す。数 ms の目標は1回の値が揺れるため、合否は 5 回の値で決める。
 
 - **合否**: 5 回すべてで acquire の MAX の最大が 20 ms 未満なら `Met`、1回でも 20 ms 以上なら `Not Met`。あわせて各回の時間切れの累計の増分 0・`rolePoolLimit_500` が 0 件であること。
 - **回ごとに作り直す**: 指標の MAX と累計を回ごとにそろえるため、各回の前に使い捨てのアプリを作り直す（`--force-recreate`）。
@@ -917,7 +917,7 @@ grep -h -o '"rolePoolLimit_500": {[^}]*}' build/perf-results/role-pool11-r*.json
 - **合否**: どの測りでも OutOfMemoryError と JVM の停止（`ExitOnOutOfMemoryError` の終了コード 3）が無く、`OOMKilled` が false。`dslMixed` の `memory.peak` は、分母をメモリの上限（既定 2g）にして、上の「今の基準の一覧」の線で読む。
 - **ヒープの記録**: `jvm.memory.used?tag=area:heap` を 0.5 秒ごとに読み、測りの間の最大を記録する（GC の後の値ではなく読んだ値の最大。見積もり 256〜384 MB との差と、GC の後でも残った値を並べる）。最大ヒープは `jvm.memory.max?tag=area:heap` で読む。
 - **悪い形の権限の YAML**: 流れの書き方の並びで節の上限（500,000）ちょうどを作り、要素 1,000 個ごとに改行して続ける。残りを1行 1,000 バイトまでのコメントの行で埋めて 5,242,880 バイトちょうどにする。前の悪い形（49.7 万の節＋1.5 MB の1行のコメント）とは、行の分け方と埋め草の形が違う（形の違いを結果に記録する）。中身は `roles` が並びのため、確かめ・適用とも 400 `ROLE_TRANSFER_INVALID` で返る（読み込みと節の数え上げは最後まで行う。適用の指紋は比べる前に同じ上限で拒否される）。
-- **memory.peak**: 前の最大の値を消すため、`dslMixed` の前に使い捨てのアプリを作り直す（`project.md` の学び）。読み方は `docker exec mastersmith-perf-app-1 cat /sys/fs/cgroup/memory.peak`。
+- **memory.peak**: 前の最大の値を消すため、`dslMixed` の前に使い捨てのアプリを作り直す。読み方は `docker exec mastersmith-perf-app-1 cat /sys/fs/cgroup/memory.peak`。
 
 ```bash
 # 前提: 共通の前提に加え、DSL の時間の節の手順で 10 MiB の DSL（valid-10mb.yaml）を build/perf-results/dsl-k6/postgres/ に作ってあること
@@ -998,7 +998,7 @@ pmset -g log | grep -E ' (Sleep|DarkWake) ' | tail -20
 
 `dslMixed` の `memory.peak` を、内訳（`memory.stat`）と内部DB のファイルの大きさを1秒ごとに記録しながら測る。1回の測りは `perf/dsl-mixed-memory.sh` が受け持ち、既定の接続先で2回、ページキャッシュを減らす手の試し（H2 の `RETENTION_TIME=0`）で2回、合わせて4回流す。
 
-- **合否**（BR3.1・BR3.5）: 既定の2回で `memory.peak / memory.max` が「今の基準の一覧」の線（`judge`）を2回とも満たせば Met（`perf/dsl-mixed-memory.sh` は `judge` と `judge_090`（前の線）を並べて出す）。物差しは変えない（`anon` に替えない。team.md の Testing Posture）。試しの2回は合否に使わず、効いたか（2回とも「今の基準の一覧」の線を満たすか）を見て、取り込むかを依頼者に諮る（BR4.2・BR4.3）。コンテナの上限 2g は上げない。
+- **合否**（BR3.1・BR3.5）: 既定の2回で `memory.peak / memory.max` が「今の基準の一覧」の線（`judge`）を2回とも満たせば Met（`perf/dsl-mixed-memory.sh` は `judge` と `judge_090`（前の線）を並べて出す）。物差しは変えない（`anon` に替えない）。試しの2回は合否に使わず、効いたか（2回とも「今の基準の一覧」の線を満たすか）を見て、取り込むかを依頼者に諮る（BR4.2・BR4.3）。コンテナの上限 2g は上げない。
 - **並べる値**（BR3.2）: `anon` の最大 / `memory.max`、peak の時（`memory_current` が最大の行）の `anon`・`file`・`inactive_file`・`kernel`、`file` の始めと最大の差、内部DB のファイル（`mv_db_bytes`）の始めと最大の差。どれも `summary.txt` に出る。
 - **記録の列**（`memory.tsv`。1秒ごと、時刻は VM の時計の UTC）: `time_utc`・`memory_current`・`memory_peak`・`anon`・`file`・`inactive_file`・`active_file`・`kernel`・`mv_db_bytes`。`memory.stat` は名前で引いてこの順に出し（ファイルの並びに頼らない）、無いキーは `NA` になる。ループはコンテナの中の bash の1つのループを `docker exec` 1回で回し、`--privileged`・`--user`・追加の権限は付けない。秒の上限（既定 320 = 前置き 20 + 場面 180 + 後置き 60 + 余裕 60）で自分で終わり、台本も後置きの 60 秒の後に止める。
 - **1回の流れ**（台本がすること）: 使い捨てのアプリを作り直す（`--force-recreate`。前の peak を消す）→ 始める前の確かめ（`memory.peak`・`memory.current`・`memory.max`・`memory.stat` が読め、`memory.stat` に5つのキーがあり、`mastersmith.mv.db` があること。外れたら `invalid.txt` に理由を書いて終了コード 3 で止まり、その回は合否に使わない）→ 時刻の差（始め）→ ループを始め 20 秒後に `dslMixed`（VUS 10・3 分・10 MiB の DSL）→ 終わりの後 60 秒 → ループを止める → 時刻の差（終わり）→ `memory.peak`・`memory.max`・状態（OOMKilled・終了コード）→ まとめ → WARN・ERROR・OutOfMemoryError の件数とロガーごとの WARN の件数 → アプリを止めて内部DB の設定の値を読む。配備したアプリの停止と起動し直し、`caffeinate -dims`、`pmset` の確かめ、環境の作り分け、片付けは、下の手順で行う。
@@ -1077,7 +1077,7 @@ rm -rf "$D"; ls -d "$D" 2> /dev/null; docker volume ls --format '{{.Name}}' | gr
 docker compose start app && docker compose ps app
 ```
 
-- 各回の WARN は `warn.txt` で数えてから片付ける（数え終わるまで `down -v` をしない。`project.md` の学び）。台本はアプリを止めて終わるが、コンテナは消さないため、`docker logs mastersmith-perf-app-1` も片付けの前なら読める。
+- 各回の WARN は `warn.txt` で数えてから片付ける（数え終わるまで `down -v` をしない）。台本はアプリを止めて終わるが、コンテナは消さないため、`docker logs mastersmith-perf-app-1` も片付けの前なら読める。
 - 試験用の利用者の行は `perf_users` の関数で入れる。内部DB の接続先は `app.env` の `MASTERSMITH_DB_URL` を道だけ `/data` に替えて使う（試しの環境でも同じ設定で開く）。
 - `perf/dsl-mixed-memory.sh` は `--loop-only <コンテナの名前> <秒> <TSV の置き場>` で記録のループだけを流せる（Code Generation の空回しで、配備したアプリのコンテナに 5 秒向けて列を確かめた）。
 
@@ -1423,7 +1423,7 @@ done
 EOR
 caffeinate -dims zsh "$D/ref-run.sh" "$D" "$KIND"
 # 試し走りのときは、k6r の各場面に -e VUS=1 -e BIZ_DURATION=10s を足す
-# 結果の json を記録（evidence/）に置く前に、JWT の形（eyJ…）を伏せ、gitleaks dir で確かめる（project.md の学び）
+# 結果の json を記録（evidence/）に置く前に、JWT の形（eyJ…）を伏せ、gitleaks dir で確かめる
 ```
 
 ## 他テーブル参照の保存前の確かめの場面
@@ -1499,7 +1499,7 @@ bash perf/dsl-mixed-memory-test.sh
 
 ## 記録（evidence/）に置く前の伏せ字
 
-k6 の結果を記録の置き場（名前が `evidence` のディレクトリ。`aidlc/` の記録の下）に置くときは、必ず伏せ字の道具 `perf/redact-k6-evidence.mjs` を通す。道具は Node の組み込みだけを使い、依存を足さない。
+k6 の結果を記録の置き場（名前が `evidence` のディレクトリ。`perf/evidence/` に置く）に置くときは、必ず伏せ字の道具 `perf/redact-k6-evidence.mjs` を通す。道具は Node の組み込みだけを使い、依存を足さない。
 
 ### 伏せる対象
 
@@ -1547,7 +1547,7 @@ gitleaks dir --redact --no-banner --config .gitleaks.toml --exit-code 1 <記録�
 - `--scan` は、根の下の名前が `evidence` のディレクトリの下のすべてのファイル（`.` で始まる名前を含む）の中身とパスに JWT の形が無いかを調べる。終わりのコードは 0（なし）・1（根が無い）・2（読めない・上限を超える・NUL を含むテキストのファイル）・4（JWT の形を見つけた）。記号のリンクはたどらず、パスだけを表示する。
 - 終わりのコード 2 で止まったときは、表示されたパスのファイルを記録の置き場から外す（記録に要らないものは消し、要るものは置き場の外へ移す）。バイナリとして扱ってよい種類のファイルなら、理由を書いて下の一覧に足すよう依頼者に諮る（一覧に足すには依頼者の承認が要る）。外した後に `--scan` を流し直し、終わりのコードが 0 であることを確かめる。
 - NUL を含んでよいのは、バイナリの拡張子の一覧（`.png`・`.jpg`・`.jpeg`・`.gif`・`.webp`・`.svgz`・`.gz`・`.zip`・`.pdf` の 9 つ）のファイルだけ。これらも JWT の形がそのまま入っていないかは調べる。一覧に足すときは、理由を書いて依頼者の承認を得てから、道具の定数とテストを変える。
-- `./gradlew verify` の安全の検査の段（`perfEvidenceScan`）は、`aidlc` の下のすべての記録に同じ検査を毎回当てる。`gitleaks dir` は verify に入っていないため、この手順で流す。
+- `./gradlew verify` の安全の検査の段（`perfEvidenceScan`）は、`perf` の下のすべての記録（`evidence` のディレクトリ）に同じ検査を毎回当てる。`gitleaks dir` は verify に入っていないため、この手順で流す。
 
 ### 台本の決まり
 

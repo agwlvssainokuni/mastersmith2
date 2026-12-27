@@ -780,7 +780,6 @@ AC:
 3. **`.env.example` の JVM の既定の引数の説明**: `.env.example` は既定の引数を「最大ヒープはメモリの上限の 50%、タイムゾーン Asia/Tokyo」とだけ書いていますが、実装（`Dockerfile`）は `-XX:+ExitOnOutOfMemoryError` と `-Dh2.compactThreads=1` も含みます（`docs/configuration.md` は4つとも書いている。PLT-081）。
 4. **`.env.example` の節の見出し**: 「内部DB（H2）」の節に `MASTERSMITH_DB_URL` などを置いていますが、同じ項目を PostgreSQL のときにも使います（PLT-040）。
 5. **`MASTERSMITH_MAIL_FROM_NAME`・見た目の設定の既定値**: `application.yaml` の既定は空で、空のときにアプリが `MasterSmith`・`blue`・`sans` を使います。`docs/configuration.md` の既定値の列はアプリが使う値を書いており、仕様もそれに合わせました（PLT-021）。
-6. **`aidlc/spaces/default/codekb/mastersmith2/technology-stack.md`（11/14 時点）**: 「PostgreSQL の部品 `flyway-database-postgresql` は無い」と書いていますが、今の `backend/build.gradle.kts` は `runtimeOnly(libs.flyway.database.postgresql)` を持ちます。i18next・react-i18next の版も古い値です（今は `^27.1.1`・`^18.0.1`）。版の値は仕様の規範ではないため、本文には書いていません。
 
 ## 確かめきれなかった点
 

@@ -44,4 +44,4 @@
 
 ## 出どころ
 
-仕様は、現行の実装（`backend/`・`frontend/`）を正として書いています。補いとして `docs/`、`README.md`、`aidlc/spaces/default/intents/` の要件と設計の記録、`aidlc/spaces/default/codekb/mastersmith2/` を参照しています。食い違いがあるときは実装を正とし、その箇所に注を書きます。
+仕様は、現行の実装（`backend/`・`frontend/`）を正として書いています。補いとして `docs/` と `README.md`、書いた時点の要件と設計の記録（今は git の履歴にあります）を参照しています。食い違いがあるときは実装を正とし、その箇所に注を書きます。

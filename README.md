@@ -38,7 +38,7 @@ pre-commit install
 
 サブモジュールは2つです。`vendor/make-you-chic-ui`（画面のデザインシステム。npm の `file:` の依存）と、`vendor/java-mustache-processor`（メールのテンプレートを描く自前の Mustache のエンジン。Gradle の composite build で組む。`settings.gradle.kts` の `includeBuild`）です。サブモジュールを取得していないと、Gradle の構成の段階で `vendor/java-mustache-processor` のビルドが見つからず失敗します（`git clone --recurse-submodules`、または取得済みなら `git submodule update --init`）。
 
-固定先は、make-you-chic-ui が `afb4f7c`、java-mustache-processor が `ee07279`（タグ `0.1.2`）です（`git submodule status` で確かめられます）。固定先の移り変わりは git の履歴と `aidlc/` の記録にあります。画面はトップバーの文言を日本語と英語で渡し（`topbar.*` の鍵）、作業ロールの一覧の幅は Dropdown の既定に任せています。
+固定先は、make-you-chic-ui が `afb4f7c`、java-mustache-processor が `ee07279`（タグ `0.1.2`）です（`git submodule status` で確かめられます）。固定先の移り変わりは git の履歴にあります。画面はトップバーの文言を日本語と英語で渡し（`topbar.*` の鍵）、作業ロールの一覧の幅は Dropdown の既定に任せています。
 
 ホームとアイコン（Intent 261102-timezone-ui-polish の U5）: ホームは、作業ロールの 1 行と、業務の入口のカード（業務のメニューの最上位の項目）・管理の入口のカード（管理者だけ。サイドバーの管理の区画と同じ項目）を並べます。管理の仮の画面（`/admin`）は廃止しました（サーバーの確認 API `GET /api/admin/check` は残します）。業務の項目のアイコンは、メニューの定義の `icon`（許す一覧にあり、`list` でないもの）を先に使い、無ければメニューの応答の `tableKind` でテーブルは `table`・ビューは `view`、まとまりは `folder`、種類が分からない移れる項目は `list` にします（サイドバーとホームのカードで同じ規則）。許すアイコンの名前の一覧は 2 か所（サーバーの `backend/src/main/resources/navigation/allowed-icons.txt` と、画面の `frontend/src/app/registry/allowedIcons.ts`）にあり、make-you-chic-ui の `Icon` の登録の名前とそろえます。固定先を上げてアイコンが増減したときは、2 か所を同じ名前に直します（一致は `allowedNavIcons.test.ts`、画面の欠けは型の検査 `ALL_ICONS_COVERED` で気づけます）。
 
@@ -134,12 +134,15 @@ docker compose --profile internal-db-postgres ps    # internal-db-postgres・app
 | `docs/extension-points.md` | 機能が使う差し込み口 | 機能が使う差し込み口（サーバーと画面の型と口の一覧） |
 | `docs/samples/internal-db-as-target/README.md` | 内部DB を対象DB にする見本 | 手元の管理用に内部DB（PostgreSQL）の表を業務データの画面で見る DSL・ロール・アカウントの見本・守り方の分担・移行で表が変わったとき |
 | `perf/README.md` | 負荷の試験 | 使い捨ての環境での k6 の場面・今の基準の一覧 |
+| `docs/notes/decisions.md` | 判断の記録 | 今の作りを決めた理由（構成・認証と監査・DSL と業務データ・依存と道具・性能の目標） |
+| `docs/notes/lessons.md` | 技術の学び | 依存の版の組み合わせ・手元の環境の癖・DB の差・測り方の注意・ログに値を漏らしやすい所 |
+| `docs/notes/internal-db-postgresql-study.md` | 内部DB の別の DB への対応の下調べ | PostgreSQL で確かめた事実・MySQL・MariaDB へ広げるときの差 |
 
 ## ライセンス
 
 Apache License 2.0（`LICENSE`）。
 
-実行可能 WAR には、対象DB の JDBC ドライバーを、変更せずに独立した jar のまま同梱します（採用の理由は `aidlc/` の技術選定の記録）。
+実行可能 WAR には、対象DB の JDBC ドライバーを、変更せずに独立した jar のまま同梱します（採用の理由は `docs/notes/decisions.md`）。
 
 | 部品 | ライセンス | ライセンスの文書 |
 |---|---|---|
@@ -178,7 +181,7 @@ Jakarta Mail・Angus Mail は、Java で SMTP を送る標準の API とその�
 | Noto Serif JP（`@fontsource/noto-serif-jp`） | SIL Open Font License 1.1 | 見た目の設定が `serif` のときの明朝体。`dist`・WAR に同梱（改変しない。`sans` のときは読まれない） |
 | axe-core（`axe-core`） | Mozilla Public License 2.0 | 開発時の検査だけ（vitest-axe と `frontend/e2e/050-display-accessibility.e2e.ts`）。改変せず、画面の成果物に入らない |
 
-フォントと axe-core の採用の理由は、`aidlc/` の設計の記録（機能設計と NFR 要件の技術選定）にあります。
+フォントと axe-core の採用の理由は、`docs/notes/decisions.md` にあります。
 
 コードの健全性の計測（`.github/workflows/metrics.yml`。`docs/verification.md`）で使う道具は、計測の実行の中だけで動き、製品にもテストにも入りません。
 

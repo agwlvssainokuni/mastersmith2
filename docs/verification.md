@@ -34,7 +34,7 @@
 
 ### 全件の `verify` と統合の前の `verifyQuick` の使い分け
 
-入口は2つあります。どちらを流すかは `aidlc/spaces/default/memory/team.md` の Way of Working の決まりによります。
+入口は2つあります。
 
 - **全件の `./gradlew verify`**: 上の表のすべて。CI は引数なしのこれを流します。手元では次の場面で必ず流します。
   - Intent の最後の Build and Test（`:backend:cleanTest :backend:cleanIntegrationTest` を付けて流し、テストの件数とカバレッジの実測を記録する）
@@ -87,8 +87,8 @@
   | 2 | 23分28秒 | 28分40秒 | 28分52秒 | **28分40秒** |
   | 3 | 27分07秒 | 21分32秒 | 21分12秒 | **21分32秒** |
 
-- 並べた CI で失敗・不安定なテストが続いたときは、`IT_FORKS_DEFAULT` を `"1"` に戻すコミットで1つの JVM に戻し、原因を確かめます（`team.md` の「不安定なテストと CI の失敗」）。
-- 各 JVM の JaCoCo の記録は同じ `backend/build/jacoco/integrationTest.exec` に追記されます。並べるとテストの JVM のヒープ（1 つあたり 1g）と対象DB のコンテナが N 倍になりうるため、N は手元の資源に合わせて選んでください。並べて落ちるテストが出たときは、`team.md` の「不安定なテストと CI の失敗」の決まりに従います。
+- 並べた CI で失敗・不安定なテストが続いたときは、`IT_FORKS_DEFAULT` を `"1"` に戻すコミットで1つの JVM に戻し、原因を確かめます。
+- 各 JVM の JaCoCo の記録は同じ `backend/build/jacoco/integrationTest.exec` に追記されます。並べるとテストの JVM のヒープ（1 つあたり 1g）と対象DB のコンテナが N 倍になりうるため、N は手元の資源に合わせて選んでください。並べて落ちるテストが出たときは、原因を確かめてから並べ方を決め直します。
 - 推奨は **N=3** です。2026-11-08 に、8 CPU・16GiB の PC（colima は 4 CPU・6GiB）で `./gradlew :backend:cleanIntegrationTest :backend:integrationTest` を N ごとに1回ずつ流して測りました（Intent 261107-verify-quick-local）。どの N でも 1,716 件が通り（失敗 0 件、飛ばし 10 件）、N=3 が最も速くなりました。N=4 で遅くなったのは、colima の CPU（4）をテストの JVM と対象DB のコンテナで取り合ったためと見ています（確かめてはいません）。各 N を1回ずつ測っただけなので、揺れを含みます。PC や colima の資源が違うときは、測り直して選んでください。
 
   | N | 結合テストの時間 | N=1 に比べた速さ | colima の VM のメモリの最大 |
@@ -165,7 +165,7 @@ node scripts/program-size.mjs > build/program-size.md                   # 今の
 node scripts/program-size.mjs --base <commit> > build/program-size.md   # 大分類と中分類の表に、そのコミットとの差の列を足す
 ```
 
-- 数えるのは git が管理するファイルだけです（未コミットの変更は、管理しているファイルの今の中身として数えます。管理していないファイルと `.env` などの git の対象外のファイルは数えません）。外すもの（`aidlc/`・`vendor/`・AI の道具の設定・lockfile など）と分類の決まりは、`scripts/program-size.mjs` の冒頭にあります。
+- 数えるのは git が管理するファイルだけです（未コミットの変更は、管理しているファイルの今の中身として数えます。管理していないファイルと `.env` などの git の対象外のファイルは数えません）。外すもの（`vendor/`・AI の道具の設定・lockfile など）と分類の決まりは、`scripts/program-size.mjs` の冒頭にあります。
 - `--base <commit>` は、そのコミットの中身を `git worktree` で `build/program-size-base` に取り出して同じ決まりで数え、「コードの差」「ファイルの差」（符号つき）の列を足します。取り出した作業ツリーは終わったら消します。比べる元を取り出せないときは差の列を「—」にし、理由を1行出します。
 - cloc の版が違うと値がずれることがあります。報告の「道具」の行に cloc の版が出ます（同じコミット・同じ版なら、手元と CI の値は一致します）。
 - git や cloc が無いときは、理由を標準エラーに出して終了コード 1 で終わります。
@@ -194,7 +194,7 @@ CI の実行ごとに、JaCoCo の HTML の報告（`backend/build/reports/jacoc
 
 ### 道具の採用の理由と、台本の扱い
 
-- cloc は GPL-2.0 の道具です。CI と手元で規模を数えるために動かすだけで、WAR やイメージには入れず、ソースにも組み込みません（`team.md` の Code Style の新しい依存の決まりに沿った採用の理由）。CI では版を固定せず、`ubuntu-latest` の apt の版を入れます。報告に版が出ます。
+- cloc は GPL-2.0 の道具です。CI と手元で規模を数えるために動かすだけで、WAR やイメージには入れず、ソースにも組み込みません。CI では版を固定せず、`ubuntu-latest` の apt の版を入れます。報告に版が出ます。
 - ルートの `scripts/` の台本（`program-size.mjs`・`ci-summary.mjs`・`verify-graph-check.mjs`・`ci-attempts.mjs`・`ops-readonly-check.mjs`・`count-db-copy.mjs`）は、ライセンスヘッダー・書式（Prettier）・リンタ（oxlint・ESLint）の検査の対象です（Intent 261108-ci-checks-release での依頼者の決定。前の Intent 261108-ci-size-coverage では対象の外としていた）。道具と設定は `frontend/` のものを使い回し（`frontend/package.json` の `format:check`・`lint:scripts`、`frontend/scripts/check-license-header.mjs`）、`./gradlew verify` の 1〜3 の段と、コミットの直前の Prettier の確認（`.pre-commit-config.yaml`）で確かめます。
 - 本体の機能ではないため、単体テストは置きません（Intent 261108-ci-size-coverage での依頼者の読み方を引き継ぐ）。変えたときは、手元で流して出力を確かめてください。
 
@@ -223,7 +223,7 @@ LIZARD=build/metrics-venv/bin/lizard node scripts/code-metrics.mjs
 
 ## リリースの前の確かめ
 
-リリースの前（リリースする `main` のコミットを選んで記録する前）に、`./gradlew verify` と E2E のほかに、次の3つを確かめます。結果は、その回の Deployment Execution の記録に書きます。
+リリースの前（リリースする `main` のコミットを選んで記録する前）に、`./gradlew verify` と E2E のほかに、次の3つを確かめます。結果は、その回のリリースの記録に書きます。
 
 **1. 新しく公表された脆弱性（`osvScan --rerun`）**: ソースを変えなくても、リリースの前に新しい公表で失敗することがあります。`verify` の中の `osvScan` は lockfile が変わらないと飛ばされる（UP-TO-DATE）ため、流し直します。
 
@@ -243,7 +243,7 @@ unzip -l backend/build/libs/mastersmith.war | grep -i axe   # 期待の出力: �
 - 1行目が何かのファイル名を出したら、axe-core が画面の成果物に入っている。入れた依存（`dependencies` に axe-core や vitest-axe を足していないか）と、本体のソースが axe-core を読み込んでいないか（`frontend/src` のテストのファイル以外）を調べる。
 - 画面を作り直していない（`frontend/dist` が古い）ときは、`./gradlew verify`（または `:frontend:` の画面のビルド）の後に流す。
 
-**3. 前のリリースの後のすべてのコミットの CI（試行ごと）**: 最後の結論だけでなく試行ごとの結果を確かめ、再実行で通ったものは1回目の失敗も記録します（`project.md` の Deployment の決まり）。台本 `scripts/ci-attempts.mjs` が、git と gh を読むだけで（CI を動かさず）表にします。前提は `gh` にログインしていることと、`git fetch` で `origin/main` が新しいことです。`--from` には、前のリリースの記録に書いた `main` のコミットを渡します（必須）。
+**3. 前のリリースの後のすべてのコミットの CI（試行ごと）**: 最後の結論だけでなく試行ごとの結果を確かめ、再実行で通ったものは1回目の失敗も記録します。台本 `scripts/ci-attempts.mjs` が、git と gh を読むだけで（CI を動かさず）表にします。前提は `gh` にログインしていることと、`git fetch` で `origin/main` が新しいことです。`--from` には、前のリリースの記録に書いた `main` のコミットを渡します（必須）。
 
 ```bash
 git fetch origin

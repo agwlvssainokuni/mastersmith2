@@ -13,7 +13,7 @@
 # limitations under the License.
 
 # 手元の監視（compose の profile monitoring）の警報の決まり。承認済みの監視の設計（U1〜U4 の monitoring-design.md）の候補から作る。
-# 知らせ先は置かない（Grafana の「警報」の一覧で見る）。生成元: aidlc の Observability Setup の記録（alarms.md）。
+# 知らせ先は置かない（Grafana の「警報」の一覧で見る）。対応の手順は docs/operations.md の「警報と対応の手順」。
 apiVersion: 1
 groups:
 - orgId: 1

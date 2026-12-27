@@ -16,7 +16,7 @@
 // @vitest-environment node
 //
 // perf/redact-k6-evidence.mjs の evidence の検査の口（--scan）の確かめ（security-design.md 8.5節の表の行のすべて）。
-// ファイルは各テストで os.tmpdir() の下に作った根（その下に evidence/）に置き、終わりに消す。リポジトリの aidlc/ には置かない。
+// ファイルは各テストで os.tmpdir() の下に作った根（その下に evidence/）に置き、終わりに消す。リポジトリの perf/ には置かない。
 // JWT の形の値は makeJwtLike() が実行の時に組み立てる（このファイルに完成した JWT の形を書かない）。
 import { spawnSync } from 'node:child_process'
 import { mkdir, mkdtemp, open, rm, symlink, writeFile } from 'node:fs/promises'

@@ -295,11 +295,11 @@ val gitleaksScan =
 
 val perfEvidenceScan =
     tasks.register<Exec>("perfEvidenceScan") {
-        description = "aidlc/ の下の記録（evidence/）に JWT の形などが残っていないかを調べる（見つかれば失敗）。"
+        description = "perf/ の下の記録（evidence/）に JWT の形などが残っていないかを調べる（見つかれば失敗）。"
         group = LifecycleBasePlugin.VERIFICATION_GROUP
         dependsOn(checkToolchain)
         // 入力・出力を宣言しない（毎回流れる）。終わりのコード 0 以外（2 入力の誤り・4 検出など）で失敗する。
-        commandLine("node", perfRedactorTool, "--scan", "aidlc")
+        commandLine("node", perfRedactorTool, "--scan", "perf")
     }
 
 val osvReport = layout.buildDirectory.file("reports/osv-scanner/osv.json")

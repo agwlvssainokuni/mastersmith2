@@ -843,7 +843,7 @@
       "title": "監査ログから数えるもの",
       "options": {
         "mode": "markdown",
-        "content": "- ログインの失敗の割合（U2-NFR10.7）・管理画面へのアクセス拒否の件数（U3-NFR10.5）は、監査ログ（内部DB）から数える。手順は `aidlc/.../operation/observability-setup/log-queries.md`。\n- 1 つの要求を追うときは、ログの `trace_id` から Tempo のトレースへ移れる。"
+        "content": "- ログインの失敗の割合（U2-NFR10.7）・管理画面へのアクセス拒否の件数（U3-NFR10.5）は、監査ログ（内部DB）から数える。手順は `docs/operations.md` の「監査ログの確かめ方」。\n- 1 つの要求を追うときは、ログの `trace_id` から Tempo のトレースへ移れる。"
       },
       "gridPos": {
         "h": 8,
