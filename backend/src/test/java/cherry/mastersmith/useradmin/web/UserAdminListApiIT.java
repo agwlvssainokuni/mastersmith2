@@ -313,13 +313,14 @@ class UserAdminListApiIT {
     }
 
     @Test
-    @DisplayName("a request line over 8KB is a text/html 400 from Tomcat and never reaches the application")
+    // Tomcat 11.0.30 から、要求の行が上限を超えると 400 ではなく 414（URI Too Long）を返す。
+    @DisplayName("a request line over 8KB is a text/html 414 from Tomcat and never reaches the application")
     void oversizedRequestLine() {
         int before = auditCount();
 
         HttpResponse<String> response = api.list(admin, "?page=" + "1".repeat(9_000));
 
-        assertThat(response.statusCode()).isEqualTo(400);
+        assertThat(response.statusCode()).isEqualTo(414);
         assertThat(response.headers().firstValue("Content-Type"))
                 .hasValueSatisfying(type -> assertThat(type).startsWith("text/html"));
         assertThat(response.body()).doesNotContain("VALIDATION_FAILED");

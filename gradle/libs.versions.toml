@@ -18,7 +18,7 @@
 
 [versions]
 java = "25"
-spring-boot = "4.2.0"
+spring-boot = "4.2.1"
 spotless = "8.12.0"
 palantir-java-format = "2.103.0"
 spotbugs-gradle-plugin = "6.5.15"
@@ -37,11 +37,12 @@ archunit = "1.5.1"
 # DSL の YAML の読み込み（U2）。Spring Boot の推移依存と同じ版を、直接の依存として明示する。
 snakeyaml = "2.7"
 # DSL の JSON Schema の検証（U2）。版を固定する: Jackson を 3.2 系に引き上げる版（3.0.7・3.0.8 は Jackson 3.2.1 を求める）を
-# 避け、アプリの Jackson を Spring Boot の 3.1 系に留めるため。今は 3.0.9 で、推移依存で Jackson を Spring Boot の管理の
-# 3.1.7 から 3.1.8（3.1 系）に引き上げる（Jackson の版は Spring Boot の BOM より networknt が先に決める）。
+# 避け、アプリの Jackson を Spring Boot の 3.1 系に留めるため。今は 3.0.9 で、求める Jackson は 3.1.8（Spring Boot 4.2.0 の管理の
+# 3.1.7 を 3.1.8 に引き上げていた。Spring Boot 4.2.1 の管理の 3.1.9 の方が新しいため、今は 3.1.9 に決まる）。
 # 経緯: 3.0.6 に固定（Intent 260928-quality-followup）、2026-11-01 も 3.0.6 のまま、2026-11-11 に 3.0.9 に上げた
 # （依頼者の決定 G1: B。Intent 261110-deps-forks-review）。2026-12-15 に Spring Boot 4.2.0 へ上げたとき、管理の Jackson は 3.1.8
 # で 3.2 系でないため固定を残した（3.0.9 は最新の版のまま）。
+# 2026-12-27 に Spring Boot 4.2.1 へ上げたときも、管理の Jackson が 3.1.9 で 3.2 系でないため固定を残した（3.0.9 は最新の版のまま）。
 # 外す時期: Spring Boot の管理の Jackson が 3.2 系以上になったとき。
 networknt-json-schema-validator = "3.0.9"
 # メールのテンプレートの描画（Intent 260925-user-management の U1）。自前の Mustache のエンジン java-mustache-processor の版。

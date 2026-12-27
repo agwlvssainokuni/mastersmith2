@@ -193,16 +193,19 @@ describe('DisplayTime with the real provider', () => {
 })
 
 describe('DisplayTime cost', () => {
-  it('formats 10,000 times in 500 ms (0.05 ms each on average)', () => {
-    const started = performance.now()
+  // 経過の時間ではなく、このプロセスが使った CPU の時間（利用者＋システム）で測る。並んで動くほかのプロセス
+  // （ウイルス対策の検査など）に CPU を取られると経過の時間が10倍ほどに伸び、目標と関わりなく落ちるため（依頼者の決定）。
+  it('formats 10,000 times in 500 ms of CPU time (0.05 ms each on average)', () => {
+    const started = process.cpuUsage()
     for (let i = 0; i < 10_000; i++) {
       timeZone.formatInstant(
         new Date(Date.UTC(2026, 0, 1, 0, 0, i % 3600)).toISOString(),
         'Asia/Tokyo',
       )
     }
-    const elapsed = performance.now() - started
+    const used = process.cpuUsage(started)
+    const cpuMs = (used.user + used.system) / 1000
 
-    expect(elapsed).toBeLessThanOrEqual(500)
+    expect(cpuMs).toBeLessThanOrEqual(500)
   })
 })

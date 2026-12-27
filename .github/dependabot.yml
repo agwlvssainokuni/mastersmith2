@@ -36,11 +36,12 @@ updates:
     # （外部エクスポートが既定で無効の ./gradlew verify では食い違いが現れないため、外部エクスポートを有効にして確かめる）。
     #
     # networknt-json-schema-validator は版を固定している（今は 3.0.9）。アプリの Jackson の版は Spring Boot の BOM より networknt の
-    # 推移依存が先に決め、3.0.9 は Jackson を管理の 3.1.7 から 3.1.8（3.1 系）に引き上げる。Jackson を 3.2 系に引き上げる版
+    # 推移依存が先に決めることがある（3.0.9 は Jackson 3.1.8 を求め、Spring Boot 4.2.0 の管理の 3.1.7 を引き上げていた。4.2.1 の管理の
+    # 3.1.9 の方が新しいため、今は 3.1.9 に決まる）。Jackson を 3.2 系に引き上げる版
     # （3.0.7・3.0.8 は 3.2.1 を求める）を避けるため、すべての更新を知らせない（project.md の学び、Intent 260928-quality-followup の G4: A）。
     # 経緯: 3.0.6 に固定し、2026-11-01 も 3.0.6 のまま（Intent 261101-maintenance-update）、2026-11-11 に 3.0.9 に上げた
     # （依頼者の決定 G1: B。Intent 261110-deps-forks-review）。
-    # 2026-12-15 に Spring Boot 4.2.0 へ上げたときも、管理の Jackson が 3.1.8 のため残した。
+    # 2026-12-15 に Spring Boot 4.2.0 へ上げたときも、管理の Jackson が 3.1.8 のため残した（2026-12-27 の 4.2.1 でも 3.1.9 のため残した）。
     # 外す時期: Spring Boot を上げて、Spring Boot の管理の Jackson が 3.2 系以上になったとき。
     #
     ignore:
@@ -65,8 +66,15 @@ updates:
     # 更新だけは、版と lockfile だけの変更でも統合の前に ./gradlew e2eTest の全件と vitest-axe を流し、違反 0 件を
     # 件数で記録する。team.md の Way of Working の「依存の版と lockfile だけの更新は verify だけで統合する」の例外で、
     # 根拠は team.md の Testing Posture の axe-core の決まり（規則を外して通さない・違反をすべて直してから上げる）。
+    #
+    # fast-check の大きな版（5 系）も知らせない（2026-12-27、依頼者の決定）。5 は fc.assert が Promise を返す形に変わり、
+    # テストのすべての呼び出しに await が要る（付け忘れると落ちるはずのテストが黙って通る）。fc.check も無くなり、種を記録する
+    # 自前の仕組みをプラグインの形で作り直す必要がある。依存の版の更新に混ぜず、別のブランチで書き換える。
+    # 外す時期: 5 系への書き換え（await の付け忘れを lint で止める仕組みを含む）を統合したとき。
     ignore:
       - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "fast-check"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /

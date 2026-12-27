@@ -793,11 +793,12 @@ describe('UserAdminPage profile', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
-  // 400 の code なしは、計画 9節の Q-C（8KB を超える要求に Tomcat が返す HTML の 400 は code を持たない）。一覧・操作と同じく
+  // code の無い 4xx（Tomcat が返す HTML の応答。8KB を超える要求の行は 414）は、計画 9節の Q-C のとおり、一覧・操作と同じく
   // 一般の失敗にし、氏名の誤りにしない。
   it.each([
     ['500', 500],
     ['a 400 without a code (an HTML 400)', 400],
+    ['a 414 without a code (an HTML 414 for a long request line)', 414],
   ] as const)(
     'keeps the input after a general failure (%s) and reloads in the background',
     async (_label, status) => {
