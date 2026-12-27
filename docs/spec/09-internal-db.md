@@ -4,7 +4,7 @@
 
 **この文書の規範の中心は「クローンが、現行のアプリが作った内部DB をそのまま引き継いで起動できること」です。** そのため、表・列・制約・索引の名前と型、移行の版の番号とファイルの内容は、現行と同じにします。
 
-- 出どころ: `backend/src/main/resources/db/migration`（H2 用）・`backend/src/main/resources/db/migration-postgresql`（PostgreSQL 用）の V1〜V14、`backend/src/main/java/cherry/mastersmith` の各エンティティ・repository・store・`internaldb`・`common/persistence`、`backend/src/main/resources/application.yaml`。補いとして `docs/internal-db.md`・`docs/operations.md`・Intent 261114-internal-db-postgresql の機能設計の記録。
+- 出どころ: `backend/src/main/resources/db/migration`（H2 用）・`backend/src/main/resources/db/migration-postgresql`（PostgreSQL 用）の V1〜V14、`backend/src/main/java/cherry/mastersmith` の各エンティティ・repository・store・`internaldb`・`common/persistence`、`backend/src/main/resources/application.yaml`。補いとして `docs/internal-db.md`・`docs/operations.md`・内部DB を PostgreSQL に対応させたとき（2026-11-14）の設計の記録（今は git の履歴にある）。
 - 食い違いは実装を正とし、最後の「注」にまとめます。
 - 用語:
   - **H2**: 組み込みの H2 Database（ファイル保存）。既定の内部DB。

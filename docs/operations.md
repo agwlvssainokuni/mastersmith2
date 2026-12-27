@@ -174,7 +174,7 @@ SELECT CAST(occurred_at AT TIME ZONE 'Asia/Tokyo' AS DATE) AS day_jst,
 
 ## 手元の環境の読み取りの確かめ（`scripts/ops-readonly-check.mjs`）
 
-振り返りの段（Feedback & Optimization）や配備の前後に毎回手で行っていた読み取りだけの確かめを、台本 `scripts/ops-readonly-check.mjs` にまとめています（Intent 261108-ci-checks-release）。コンテナの起動・停止・作り直しはせず、何も変えません。colima の PC では、`docs/target-db.md` の `DOCKER_HOST` をシェルに渡してから流します。
+振り返りのときや配備の前後に毎回手で行っていた読み取りだけの確かめを、台本 `scripts/ops-readonly-check.mjs` にまとめています（2026-11-08）。コンテナの起動・停止・作り直しはせず、何も変えません。colima の PC では、`docs/target-db.md` の `DOCKER_HOST` をシェルに渡してから流します。
 
 ```bash
 node scripts/ops-readonly-check.mjs

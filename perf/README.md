@@ -174,7 +174,7 @@ MASTERSMITH_IMAGE_TAG=perf-dsl ./perf/dsl-timing.sh --ui postgres
 - 10MB の DSL は `perf/make-large-dsl.mjs` が、生成した版 2 の DSL のスキーマの `tables` の下の先頭のテーブルを、同じスキーマの下に別名（`x_<番号>_<元の名前>`）で写して足し、足りない分（数十 KB）を末尾の YAML のコメントで埋めて作る。誤りを含むものは、写したテーブルのすべてのカラムの `formPart` を書式に無い値にしたもの（JSON Schema の誤りが多数）と、最後に写したテーブルの主キーを無いカラムにしたもの（意味の誤りが末尾に1件）。リポジトリには置かず、結果の置き場（`build/` の下）にだけ作る。
 - ヒープの使用（`heap.tsv`）: 使い捨てのアプリにだけ `MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,metrics` を渡し、`/actuator/metrics/jvm.memory.used?tag=area:heap` の `VALUE`（バイト。その時点の使用量で、GC の前後で上下する）を、10MB の正しい DSL の投入の後（`after-submit-10mb-valid`）・その表示の後（`after-preview-10mb-first`）・`--busy` の後（`after-busy`）に記録する。見積もりと並べて読む記録で、判定は今までどおり OOMKilled・`memory.peak` で行う。配備したアプリの公開の範囲は変えない。
 - 結果は `build/perf-results/dsl-<日時>/` に置く。`timings.tsv`（要求ごとの時間）・`heap.tsv`（ヒープの使用）・`busy.tsv`（`--busy` のとき）・`summary.md`（`perf/dsl-timing-report.mjs` のまとめ）・種類ごとの `app.log`・`gc.log`・`generate-breakdown.log`・`memory-peak.txt`・`state.txt`（OOMKilled の有無）・応答の本文（`resp-*.body`）・画面の時間（`ui-timing.json`）。応答とログに秘密情報は含まれない（仮の管理者のメールアドレスは `perf-admin@example.test`）。
-- 画面の時間（`perf/ui/dsl-ui-timing.mjs`、`--ui` のとき）: 想定の規模のプレビュー（生成した DSL）を置いてから、Chromium（画面なし）でログインし、サイドバーの「DSL」から開く場合と `/admin/dsl` を読み直す場合のそれぞれで、今の状態とプレビューが表示されるまでの時間（NFR1.18）、違いの表の最初の行を開いてカラムの表が出るまでの時間（NFR1.19）、10MB のファイルを選んで「投入」と置き換えの確かめの後に送り始めるまでの時間（NFR1.20）を測る。照合を除く時間は、表示までの時間から `GET /preview` のサーバーの時間（送ってから最初のバイトまで）を引いて出す。
+- 画面の時間（`perf/ui/dsl-ui-timing.mjs`、`--ui` のとき）: 想定の規模のプレビュー（生成した DSL）を置いてから、Chromium（画面なし）でログインし、サイドバーの「DSL」から開く場合と `/admin/dsl` を読み直す場合のそれぞれで、今の状態とプレビューが表示されるまでの時間、違いの表の最初の行を開いてカラムの表が出るまでの時間、10MB のファイルを選んで「投入」と置き換えの確かめの後に送り始めるまでの時間を測る。照合を除く時間は、表示までの時間から `GET /preview` のサーバーの時間（送ってから最初のバイトまで）を引いて出す。
 
 前提と注意:
 
@@ -199,7 +199,7 @@ MASTERSMITH_IMAGE_TAG=perf-dsl ./perf/dsl-timing.sh --busy postgres
 | `--pattern` | 1,000 文字近くの重い正規表現（深い入れ子の繰り返し・`(a+)+` の並び・大きな繰り返しの回数・Unicode の文字の種類の積・遅延の繰り返しの選択）を `pattern` に 2,000 個持つ DSL と、同じ形で `pattern` の無い DSL を作り（`perf/make-pattern-dsl.mjs`）、普通 3 回 → 重い 3 回 → 重いものの直後に待たずに普通 → 普通 3 回の順に投入する | PATTERN-COMPILE（重い投入が短く終わり、直後の普通の投入が遅れない。アプリのログに「正規表現の確かめを時間の上限で打ち切りました」「受け付けられませんでした」が出ない） | `timings.tsv` の `pattern-*`・`pattern-dsl.txt`・`app.log` |
 | `--busy` | 組ごとにログインを1回して、10MB の正しい DSL の投入を2つ並べて送る（要求ごとに別の応答のファイル `resp-busy-<組>-a.body`・`-b.body`。状態コード（curl の `-w '%{http_code}'`）と curl の終了コードを両方記録）。判定は、成功（201）1つと 503 `DSL_BUSY` 1つで `pass`。2つとも成功は重ならなかった回（先の処理が終わってから後が届いた）として `not-overlapped` にし、`BUSY_ATTEMPTS` 回（既定 5）までやり直す。5 回とも重ならなければ不合格にせず `not-overlapped-5-times（依頼者に諮る）` と記録する。2つとも 503・`DSL_BUSY` 以外の 5xx・状態コードが取れない（`000`）回は `fail-candidate`（不合格の候補）としてやり直さずに記録する。後に `memory.peak`・OOMKilled・終了の状態・健全性とヒープの使用を記録する | （503 が送り手に届く。止まらない）。`memory.peak` は1件の投入（`--busy` を付けずに流した `memory-peak.txt`）と比べる（後の要求は本文を読まずに断るため、大きく増えない見込み） | `busy.tsv`（組ごとに1行）・`<種類>/busy-state.txt`・`resp-busy-*.body`・`busy-*.result`・`busy-*.stderr`・`heap.tsv` の `after-busy` |
 | `--storage` | 10MB の DSL（埋め草の先頭の行に回の番号を入れ、大きさは同じ）の投入→適用を `STORAGE_ROUNDS` 回（既定 21）くり返し、最後にプレビューも1件置く（プレビュー1件と履歴 20 件の最大の状態）。回ごとに H2 のファイル（`/app/data/mastersmith.mv.db`）の大きさ、コンテナのメモリ（cgroup の `memory.current`・`memory.peak`、`memory.stat` の `anon`（プロセスのメモリ）と `file`（ページキャッシュ。回収できる））、履歴の件数を記録する。最後にアプリを `docker compose stop`（`stop_grace_period` 45 秒）で止め、止めるのにかかった秒数と終わり方（exit code。SIGTERM で正常に終われば 143、猶予切れや OOM の SIGKILL は 137）・止めている間の H2 のファイルの大きさ（同じイメージの一時のコンテナでボリュームを読むだけ）・起動から healthy までの秒数・起動し直した後の大きさを記録し、止める前と後のデータ（適用中の DSL とプレビューの DSL の SHA-256、プレビューの previewId、履歴の版・dslHash・件数）を比べる。その後、履歴のすべての版を戻して、プレビューの本文の SHA-256 が履歴の dslHash と一致する数を記録する（`restore_all_match`。詰め直しで本文が壊れていないか） | STORAGE | `storage.tsv`・`memory-peak-before-restart.txt`・`memory-stat-before-restart.txt`・`stop-state.txt`・`data-while-stopped.txt`・`snapshot-before-stop.txt`・`snapshot-after-restart.txt`・`history-after-restart.txt`・`app-before-restart.log` |
-| `--compact` | `--storage` と組み合わせる。最後のプレビューを置いた後、止める前に、アプリを止めずに内部DB を詰め直す道具（`docker/hikari-pool.sh compact --container mastersmith-perf-app-1`）を流す。道具の出力（接続の本数・前と後の大きさ・かかった時間）と終わりの値・道具全体の秒数を記録し、`storage.tsv` に `after-compact` の行を足し、詰め直しの前後のデータ（適用中の DSL とプレビューの DSL の SHA-256、previewId、履歴）を比べ、詰め直しの後の健全性を記録する。その後の `--storage` の止める・起動し直す・`restore_all_match` はそのまま続く（詰め直しの後の本文も確かめる） | FR1.4・NFR1 | `compact.txt`・`snapshot-before-compact.txt`・`snapshot-after-compact.txt` |
+| `--compact` | `--storage` と組み合わせる。最後のプレビューを置いた後、止める前に、アプリを止めずに内部DB を詰め直す道具（`docker/hikari-pool.sh compact --container mastersmith-perf-app-1`）を流す。道具の出力（接続の本数・前と後の大きさ・かかった時間）と終わりの値・道具全体の秒数を記録し、`storage.tsv` に `after-compact` の行を足し、詰め直しの前後のデータ（適用中の DSL とプレビューの DSL の SHA-256、previewId、履歴）を比べ、詰め直しの後の健全性を記録する。その後の `--storage` の止める・起動し直す・`restore_all_match` はそのまま続く（詰め直しの後の本文も確かめる） | 詰め直しの前後で本文が同じ | `compact.txt`・`snapshot-before-compact.txt`・`snapshot-after-compact.txt` |
 
 - `--lang` の画面は、開いたときにプレビューの表示（重い処理）を読みに行く。読み終わる前に投入すると 503 `DSL_BUSY` になるため、台本は最初の読み込みが終わるのを待ってから投入する。
 - `--storage` の `memory.current` はページキャッシュを含むため、H2 のファイルへの書き込みでコンテナの上限の近くまで上がることがある。止まるかどうかは `anon` と、最後の `state.txt`（OOMKilled）で見る。
@@ -207,9 +207,9 @@ MASTERSMITH_IMAGE_TAG=perf-dsl ./perf/dsl-timing.sh --busy postgres
 - `--storage` で内部DB の接続先を比べるときは、`PERF_DB_URL` で `MASTERSMITH_DB_URL` を上書きする（例: DEFRAG_ALWAYS なしの `PERF_DB_URL=jdbc:h2:file:/app/data/mastersmith`）。指定しなければ application.yaml の既定（DEFRAG_ALWAYS=TRUE）で動く。使った値は `env.txt` の `db_url` に残る。`PERF_DB_URL` が受け付ける形は、前の部分が `jdbc:h2:file:/app/data/mastersmith` ちょうどで、後ろに `;` で `DEFRAG_ALWAYS=TRUE` と `RETENTION_TIME=<1〜9 桁の整数>` だけを続けたもの（名前は大文字、同じ設定は1回まで、空白・`\`・`'`・`"` と空の要素は不可。`perf/lib/perf-db-url.sh`）。外れたら、台本は一時ディレクトリと使い捨ての環境を作る前に終了コード 1 で止まり、外れた決まりの名前だけを出す（値は表示しない）。確かめの関数の試しは `bash perf/lib/perf-db-url-test.sh`。
 - `--storage` のアプリのログは、止める前の分を `app-before-restart.log`、起動し直した後の分を `app.log` に残す。止めるときの終わり方は `app-before-restart.log` の終わりの行（Hikari の shutdown など）と `stop-state.txt` の exit code で見る。
 
-### k6 の DSL の場面（Performance Validation で使う）
+### k6 の DSL の場面（性能の確かめで使う）
 
-`perf/k6/scenarios.js` に DSL の場面を足した。Build and Test では測定として流していない。
+`perf/k6/scenarios.js` に DSL の場面を足した。作ったときは測定として流していない。
 
 `dslLight`・`dslCycle` を**1回の繰り返しに要求1つ**にし、繰り返しの始めに op のタグを付けて **op ごとの `iteration_duration`**（単調な時計）と `checks` の率 1 で判定する。colima の VM の時計が負荷の間にずれて合わせ直されると `http_req_duration` が崩れるため（`docs/notes/lessons.md`）、`http_req_duration{name:…}` は要約に並べるだけ（閾値 `max>=0`）にする。管理者のトークンは setup で1回取るため、場面の長さはトークンの有効期限（5 分）より短くする（`DURATION=3m`）。
 
@@ -217,7 +217,7 @@ MASTERSMITH_IMAGE_TAG=perf-dsl ./perf/dsl-timing.sh --busy postgres
 |---|---|---|
 | `dslPrepare` | 1 VU・1 回。`DSL_FILE` の投入と適用を、履歴が `DSL_HISTORY_MIN`（既定 20。履歴の上限）件になるまで繰り返し、最後に同じ DSL を投入してプレビューに置く（`dslLight` の条件を作る準備） | `checks{scenario:dslPrepare}` の率 1 |
 | `dslLight` | 今の状態（op `status`）と履歴（op `history`）を、繰り返しごとに交互に同時 `VUS` で送る。setup で条件（適用中の DSL・プレビュー・履歴 `DSL_HISTORY_MIN` 件）を確かめ、そろっていなければ始める前に止まる | `iteration_duration{scenario:dslLight,op:status}`・`{…,op:history}` の p95 < 1000 ms と `checks` の率 1 |
-| `dslCycle` | 投入（op `submit`）→ 適用（op `apply`）→ 投入 → 破棄（op `discard`）→ 履歴（op `history`）を繰り返しの番号で1つずつ送る。適用の `previewId` は直前の投入の応答から受ける。投入は重い処理（同時に1つ）のため `VUS=1` で使う | op `apply`・`discard`・`history` の `iteration_duration` の p95 < 1000 ms と `checks` の率 1。投入（op `submit`）は記録だけ（NFR2.5 の 10 秒は `perf/dsl-timing.sh` で測る） |
+| `dslCycle` | 投入（op `submit`）→ 適用（op `apply`）→ 投入 → 破棄（op `discard`）→ 履歴（op `history`）を繰り返しの番号で1つずつ送る。適用の `previewId` は直前の投入の応答から受ける。投入は重い処理（同時に1つ）のため `VUS=1` で使う | op `apply`・`discard`・`history` の `iteration_duration` の p95 < 1000 ms と `checks` の率 1。投入（op `submit`）は記録だけ（10 秒の目標は `perf/dsl-timing.sh` で測る） |
 | `dslMixed` | 10MB の DSL の投入とプレビューの表示（1人）に、別々の利用者 `VUS` 名のログインを重ねる | 失敗しない（閾値は場面ごとの `checks` の率 1）。コンテナの上限は配備の既定 2g で流し、止まらないこと（OOMKilled）と Hikari の値を別に記録する |
 
 ```bash
@@ -245,7 +245,7 @@ k6d dslLight -e SCENARIO=dslLight -e VUS=10 -e DURATION=3m
 
 ## 利用者の設定と招待の場面
 
-`perf/k6/scenarios.js` の自分の設定・パスワードの変更と、招待と登録の完了の場面を、使い捨ての環境で流す。どれも同時 `VUS`（既定 10）で、場面ごとに p95 を判定する（1つの場面の遅さをほかの場面で薄めない）。閾値は出典の値のままで、緩めない。あわせて場面ごとに `checks` の率 1 を閾値に置く（状態コードの誤りを混ぜた p95 で合格にしない）。Build and Test では台本と手順を用意し、`k6 inspect` で読み込めることだけを確かめた。測定は performance-validation で行う。
+`perf/k6/scenarios.js` の自分の設定・パスワードの変更と、招待と登録の完了の場面を、使い捨ての環境で流す。どれも同時 `VUS`（既定 10）で、場面ごとに p95 を判定する（1つの場面の遅さをほかの場面で薄めない）。閾値は出典の値のままで、緩めない。あわせて場面ごとに `checks` の率 1 を閾値に置く（状態コードの誤りを混ぜた p95 で合格にしない）。台本を作ったときは台本と手順を用意し、`k6 inspect` で読み込めることだけを確かめた。測定は performance-validation で行う。
 
 | 場面 | すること | 目標（閾値） | 用意 |
 |---|---|---|---|
@@ -324,25 +324,25 @@ docker compose up -d --wait
 
 ## 利用者の管理の場面
 
-`perf/k6/scenarios.js` の利用者の管理の場面を、使い捨ての環境で流す。どの場面も閾値は出典のまま（p95 1000 ms と `checks` の率 1）で、緩めない。正とする値は k6 の値（クライアント側）で、サーバー側の `http_server_requests` の p95 は参考として並べる。Build and Test では台本と手順を用意し、`k6 inspect`（`--include-system-env-vars` を付ける）で読み込めることと場面の名前だけを確かめる。測定は performance-validation で行う。
+`perf/k6/scenarios.js` の利用者の管理の場面を、使い捨ての環境で流す。どの場面も閾値は出典のまま（p95 1000 ms と `checks` の率 1）で、緩めない。正とする値は k6 の値（クライアント側）で、サーバー側の `http_server_requests` の p95 は参考として並べる。台本を作ったときは台本と手順を用意し、`k6 inspect`（`--include-system-env-vars` を付ける）で読み込めることと場面の名前だけを確かめる。測定は performance-validation で行う。
 
 | 場面 | すること | 目標（閾値） | 用意 |
 |---|---|---|---|
-| `userAdminList` | 一覧（`GET /api/admin/users`、200 と `total`）。`LIST_CASE` で区分を選ぶ: `a` 検索なしの1ページ目、`b` 検索なしの最後のページ（`page=50`）、`c` 多く当たる検索（`q=perf-ua-`、1,000 件）、`d` ほとんど当たらない検索（`q=zz-no-such-user`、0 件） | NFR5.1（区分ごとに `{name:userAdminList}` の p95 1 秒、`checks` の率 1） | 試験用の利用者 1,000 名（`perf-ua-0001`〜`1000`）。区分ごとに流して判定する |
-| `userAdminProfile` | 氏名と言語の変更の成功（204。言語を回ごとに変える）と入力の誤り（400 `VALIDATION_FAILED`） | NFR5.3（`{name:userAdminProfile}`・`{name:userAdminProfileInvalid}` の p95 1 秒） | VU ごとに `perf-uapf<VU>` |
-| `userAdminOps` | 5つの操作を組で状態を戻しながらくり返す（印を付ける → 外す → 止める → 解く → ログインを1回失敗させて → 失敗回数を戻す。どれも 204） | NFR5.4・NFR5.6（操作ごとに `{name:userAdminGrant}`・`Revoke`・`Suspend`・`Resume`・`Reset` の p95 1 秒、`checks`（204）の率 1。409 `USER_ADMIN_BUSY`・`USER_ADMIN_NO_CHANGE` と 5xx が 0 件） | 操作する管理者 `perf-uaop<VU>`、対象 `perf-uat<VU>`（VU ごとに分ける）。1つの VU の回数は `UA_ROUNDS`（既定は 100 ÷ `VUS` の切り上げ。操作ごとに 100 回以上） |
-| `userAdminSuspendWorst` | 未無効 100 件・無効 1,000 件のリフレッシュトークンを持つ対象を止めて解く（回ごとに別の対象） | NFR5.5（`{name:userAdminSuspendWorst}` の p95 1 秒、`checks` の率 1） | 対象 `perf-uasw-<VU>-<回>`（`VUS` × `UA_ROUNDS` 名、既定 100 名）とトークンの行 |
-| `userAdminPool` | 奇数の VU が5つの操作の1回分、偶数の VU が一覧（`a`）を同時にくり返す | NFR6.2（`checks` の率 1。接続プールは hikaricp の値で判断する） | `userAdminOps` と `userAdminList` と同じ |
+| `userAdminList` | 一覧（`GET /api/admin/users`、200 と `total`）。`LIST_CASE` で区分を選ぶ: `a` 検索なしの1ページ目、`b` 検索なしの最後のページ（`page=50`）、`c` 多く当たる検索（`q=perf-ua-`、1,000 件）、`d` ほとんど当たらない検索（`q=zz-no-such-user`、0 件） | 区分ごとに `{name:userAdminList}` の p95 1 秒、`checks` の率 1 | 試験用の利用者 1,000 名（`perf-ua-0001`〜`1000`）。区分ごとに流して判定する |
+| `userAdminProfile` | 氏名と言語の変更の成功（204。言語を回ごとに変える）と入力の誤り（400 `VALIDATION_FAILED`） | `{name:userAdminProfile}`・`{name:userAdminProfileInvalid}` の p95 1 秒 | VU ごとに `perf-uapf<VU>` |
+| `userAdminOps` | 5つの操作を組で状態を戻しながらくり返す（印を付ける → 外す → 止める → 解く → ログインを1回失敗させて → 失敗回数を戻す。どれも 204） | 操作ごとに `{name:userAdminGrant}`・`Revoke`・`Suspend`・`Resume`・`Reset` の p95 1 秒、`checks`（204）の率 1。409 `USER_ADMIN_BUSY`・`USER_ADMIN_NO_CHANGE` と 5xx が 0 件 | 操作する管理者 `perf-uaop<VU>`、対象 `perf-uat<VU>`（VU ごとに分ける）。1つの VU の回数は `UA_ROUNDS`（既定は 100 ÷ `VUS` の切り上げ。操作ごとに 100 回以上） |
+| `userAdminSuspendWorst` | 未無効 100 件・無効 1,000 件のリフレッシュトークンを持つ対象を止めて解く（回ごとに別の対象） | `{name:userAdminSuspendWorst}` の p95 1 秒、`checks` の率 1 | 対象 `perf-uasw-<VU>-<回>`（`VUS` × `UA_ROUNDS` 名、既定 100 名）とトークンの行 |
+| `userAdminPool` | 奇数の VU が5つの操作の1回分、偶数の VU が一覧（`a`）を同時にくり返す | `checks` の率 1。接続プールは hikaricp の値で判断する | `userAdminOps` と `userAdminList` と同じ |
 | `userAdminPoolLimit` | 印を付ける → 外す → 止める → 解くの4つをくり返す（どれも 204 で状態が戻る。準備のログインの失敗と失敗回数を戻す操作は入れない）。`constant-vus`（`VUS`・`DURATION`） | 閾値なし（接続の時間切れを起こすための場面。状態コードの件数を `userAdminPoolLimit_204`・`_409`・`_500`・`_other` で出す） | 対象 `perf-uat<VU>`（`userAdminOps` と同じ）。手順は下の「接続プールの上限を下げて流す」 |
 
-- **受け入れの条件（NFR5.4）**: 操作する管理者（`perf-uaop<VU>`）はどの操作の対象にもしない。初期管理者（`perf-admin@example.test`）は操作する人にも対象にもしない。対象は VU ごとに分け、2つの VU が同じ利用者を対象にしない。台本は VU の番号でこれを守る（`VUS` は `PERF_UA_COUNT`（既定 10）以下。超えると始める前に止まる）。
+- **受け入れの条件**: 操作する管理者（`perf-uaop<VU>`）はどの操作の対象にもしない。初期管理者（`perf-admin@example.test`）は操作する人にも対象にもしない。対象は VU ごとに分け、2つの VU が同じ利用者を対象にしない。台本は VU の番号でこれを守る（`VUS` は `PERF_UA_COUNT`（既定 10）以下。超えると始める前に止まる）。
 - **準備のログインの失敗**（`{name:userAdminPrepLogin}`、401）は、失敗回数を戻す組で失敗回数を 1 以上にするためのもので、`checks` にも p95 の判定にも数えない。監査に `LOGIN_FAILED` が1件ずつ残る（5つの操作の件数には数えない）。
 - **対象の利用者 ID**: setup が `perf-uaop01` で一覧の API を検索して引く（ID だけを持ち、値は出力しない）。足りないと始める前に止まる。
 - **止める悪い側のくり返し**: 止めるとトークンがすべて無効になるため、回ごとに別の対象を使う。流し直すときは、環境を作り直して（手順 5'' と 2''）入れ直す。
-- **接続プール（NFR6.2・NFR6.3）**: 使い捨てのアプリにだけ `MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,metrics` を渡し、`/actuator/metrics` の `hikaricp.connections.timeout`（待ちの時間切れの累計）と `hikaricp.connections.acquire`（借りるまでの待ちの最大）で判断する。数秒ごとの使用中の数では判断しない。NFR6.2 は上限 30（既定）で `userAdminPool` を流し、時間切れの累計 0・500 が 0 件・流した5つの操作の成功の件数と監査の `SUCCESS` の件数の一致を見る。`hikaricp.connections.acquire` の値は、応答の `baseUnit` を見て読む（外部エクスポートを無効にしたときは `seconds`、有効にしたときは `milliseconds` になる。同じ数が単位で 1,000 倍違って見えるため、ミリ秒にそろえてから比べる）。NFR6.3 は使い捨てのアプリの上限を `MASTERSMITH_DB_MAXIMUM_POOL_SIZE=10` にして `userAdminOps` を (A) `VUS=5`（見積もり 10 本で上限ちょうど。時間切れの累計 0・件数が一致）と (B) `VUS=10`（見積もり 20 本で上限の2倍。2本目の待ちが出る）で流す。(B) は待ちを起こす場面のため、欠けた監査と ERROR の件数を記録し、p95 と件数の一致に数えない。(A)・(B) の後は上限を既定に戻して起動し直すか、環境を作り直す。配備したアプリの公開の範囲と上限は変えない。
+- **接続プール**: 使い捨てのアプリにだけ `MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,metrics` を渡し、`/actuator/metrics` の `hikaricp.connections.timeout`（待ちの時間切れの累計）と `hikaricp.connections.acquire`（借りるまでの待ちの最大）で判断する。数秒ごとの使用中の数では判断しない。接続プールの上限 30（既定）では、 `userAdminPool` を流し、時間切れの累計 0・500 が 0 件・流した5つの操作の成功の件数と監査の `SUCCESS` の件数の一致を見る。`hikaricp.connections.acquire` の値は、応答の `baseUnit` を見て読む（外部エクスポートを無効にしたときは `seconds`、有効にしたときは `milliseconds` になる。同じ数が単位で 1,000 倍違って見えるため、ミリ秒にそろえてから比べる）。上限 10 の確かめは、使い捨てのアプリの上限を `MASTERSMITH_DB_MAXIMUM_POOL_SIZE=10` にして `userAdminOps` を (A) `VUS=5`（見積もり 10 本で上限ちょうど。時間切れの累計 0・件数が一致）と (B) `VUS=10`（見積もり 20 本で上限の2倍。2本目の待ちが出る）で流す。(B) は待ちを起こす場面のため、欠けた監査と ERROR の件数を記録し、p95 と件数の一致に数えない。(A)・(B) の後は上限を既定に戻して起動し直すか、環境を作り直す。配備したアプリの公開の範囲と上限は変えない。
 - 長い試験は `caffeinate -dims` で台本の全体を包む（場面ごとに起こし直さない）。遅れが出たら `pmset -g log` でスリープを確かめる。
 - k6 はアプリと同じ VM の CPU を分け合うため、測った値にその分が混ざりうる。結果に明記する。
-- 目標に届かないときは目標を緩めず、原因をログと状態で確かめて依頼者に相談する。一覧が NFR5.1 に届かなければ、`users (created_at, user_id)` の索引を足す直しを諮る。
+- 目標に届かないときは目標を緩めず、原因をログと状態で確かめて依頼者に相談する。一覧が目標に届かなければ、`users (created_at, user_id)` の索引を足す直しを諮る。
 
 ```bash
 # 0・1. 上の「手順」の 0・1 と同じ（配備したアプリを止め、WAR とイメージを用意し、一時の環境ファイルを作る）。
@@ -402,7 +402,7 @@ metrics after-pool
 EOS
 caffeinate -dims zsh "$D/ua-run.sh" "$D"
 
-# 3'''. 上限 10 の場面（NFR6.3）。使い捨てのアプリの上限を 10 にして起動し直し、(A) VUS=5 と (B) VUS=10 で 5つの操作を流す
+# 3'''. 上限 10 の場面。使い捨てのアプリの上限を 10 にして起動し直し、(A) VUS=5 と (B) VUS=10 で 5つの操作を流す
 ( umask 077; printf 'MASTERSMITH_DB_MAXIMUM_POOL_SIZE=10\n' >> "$D/app.env" )
 perfu up -d --wait --force-recreate app
 cat > "$D/ua-pool10.sh" <<'EOS'
@@ -455,7 +455,7 @@ rm -rf "$D"
 docker compose up -d --wait
 ```
 
-- 監査の件数の突き合わせ（NFR6.2）: 流した5つの操作の成功の件数（k6 の結果の `checks` の成功の数。操作ごとの `{name:...}` の `http_reqs` の数）と、5つの種類の `SUCCESS` の件数が一致することを見る。(B) の欠けた件数は、アプリのログの `監査イベントの記録に失敗しました` の件数と、待ちの時間切れの累計に合うかを記録する。
+- 監査の件数の突き合わせ: 流した5つの操作の成功の件数（k6 の結果の `checks` の成功の数。操作ごとの `{name:...}` の `http_reqs` の数）と、5つの種類の `SUCCESS` の件数が一致することを見る。(B) の欠けた件数は、アプリのログの `監査イベントの記録に失敗しました` の件数と、待ちの時間切れの累計に合うかを記録する。
 - 監査の件数を数えるときは、上限 10 の場面の分も同じ内部DB に入る。場面ごとに分けて数えたいときは、場面の前後で件数を読む（アプリを止めて読み、起動し直す）。
 
 ### 接続プールの上限を下げて流す
@@ -573,7 +573,7 @@ docker rm -f mastersmith-perf-lgtm
 
 ## グループの管理の場面
 
-`perf/k6/scenarios.js` のグループの管理の場面を、使い捨ての環境で流す。どの場面も1回の繰り返しに要求1つで、繰り返しの中に待ちを置かない。判定は場面ごとの `iteration_duration{scenario:…}` の p95 < 1000 ms と `checks{scenario:…}` の率 1（期待の状態コードだけを合格にする）で、閾値は緩めない。`http_req_duration{name:…}` は colima の VM の時計のずれで崩れうるため、要約に並べて記録するだけにする（台本の閾値 `max>=0` は表示のためで、判定に使わない）。Build and Test では台本と手順を用意し、`k6 inspect`（`--include-system-env-vars` を付ける）で場面の名前・閾値・`setupTimeout` を確かめるだけにする。流して判定するのは Performance Validation。
+`perf/k6/scenarios.js` のグループの管理の場面を、使い捨ての環境で流す。どの場面も1回の繰り返しに要求1つで、繰り返しの中に待ちを置かない。判定は場面ごとの `iteration_duration{scenario:…}` の p95 < 1000 ms と `checks{scenario:…}` の率 1（期待の状態コードだけを合格にする）で、閾値は緩めない。`http_req_duration{name:…}` は colima の VM の時計のずれで崩れうるため、要約に並べて記録するだけにする（台本の閾値 `max>=0` は表示のためで、判定に使わない）。台本を作ったときは台本と手順を用意し、`k6 inspect`（`--include-system-env-vars` を付ける）で場面の名前・閾値・`setupTimeout` を確かめるだけにする。流して判定するのは、性能の確かめのとき。
 
 | 場面 | すること | 用意（`setup()` が API で作る） | 形 |
 |---|---|---|---|
@@ -590,7 +590,7 @@ docker rm -f mastersmith-perf-lgtm
 - **名前**: グループの名前の鍵は大文字と小文字を区別せず全体で一意のため、どの名前も実行ごとの識別（setup の時刻から作る `runId`）と VU の番号を含める。同じ使い捨ての環境で流し直しても重ならない。
 - **トークン**: 操作する管理者は試験用の管理者 `perf-graop01`（初期管理者は使わない）。setup は用意に時間がかかるため4分ごとにログインし直し、最後に場面で使うトークンを取り直す。場面は 3 分までにする（アクセストークンは 5 分で切れ、場面の途中でログインし直さない）。setup の時間の上限は 10 分（`setupTimeout`）。
 - **候補の利用者**: `perf-gr-0001`〜`perf-gr-1000`（予約のドメイン `example.test`、管理者の印なし）を SQL で入れる（利用者を作る API は招待とメールの流れのため使わない）。台本は利用者の一覧の検索で ID を引き、足りなければ始める前に止まる。
-- **接続プール（NFR2.7、`scalability-design.md` 2.2）**: `groupPoolLimit` を2回流す。**合否の回**は使い捨てのアプリの上限を `MASTERSMITH_DB_MAXIMUM_POOL_SIZE=11`（健全性の確かめの1本を見込む）にし、`VUS=5`・`DURATION=2m`。合格は、待ちの時間切れの累計（`hikaricp.connections.timeout`）の増分 0、`groupPoolLimit_500` が 0 件、借りるまでの待ちの最大（`hikaricp.connections.acquire` の `MAX`）が 20 ms 未満。5〜20 ms のときは合格のまま値を記録し、承認の場で目安を見直す。不合格に読む前に、健全性の確かめ以外の接続の使い手が無かったことを、試験の前後の `hikaricp.connections.active` が 0 であることとアプリのログで切り分ける。**記録の回**（合否に使わない）は上限 `10`・`VUS=20`・`DURATION=2m` で、上限に届いた証拠（`acquire` の最大 10 ms 以上）を見る。届かなければ `VUS=40` で1回だけ流し直し、それでも届かなければ記録して承認の場で諮る。時間切れの数・500 の数・409 の数は書き込みの2本使いの既知の制約の大きさとして記録する。`pending` は瞬間値のため参考にとどめる。
+- **接続プール**: `groupPoolLimit` を2回流す。**合否の回**は使い捨てのアプリの上限を `MASTERSMITH_DB_MAXIMUM_POOL_SIZE=11`（健全性の確かめの1本を見込む）にし、`VUS=5`・`DURATION=2m`。合格は、待ちの時間切れの累計（`hikaricp.connections.timeout`）の増分 0、`groupPoolLimit_500` が 0 件、借りるまでの待ちの最大（`hikaricp.connections.acquire` の `MAX`）が 20 ms 未満。5〜20 ms のときは合格のまま値を記録し、依頼者と目安を見直す。不合格に読む前に、健全性の確かめ以外の接続の使い手が無かったことを、試験の前後の `hikaricp.connections.active` が 0 であることとアプリのログで切り分ける。**記録の回**（合否に使わない）は上限 `10`・`VUS=20`・`DURATION=2m` で、上限に届いた証拠（`acquire` の最大 10 ms 以上）を見る。届かなければ `VUS=40` で1回だけ流し直し、それでも届かなければ記録して依頼者に諮る。時間切れの数・500 の数・409 の数は書き込みの2本使いの既知の制約の大きさとして記録する。`pending` は瞬間値のため参考にとどめる。
 - **`acquire` の単位**: `/actuator/metrics/hikaricp.connections.acquire` の応答の `baseUnit` を見て、ミリ秒にそろえてから 20 ms・10 ms と比べる（外部エクスポートを無効にしたときは `seconds`、有効にしたときは `milliseconds`。同じ数が 1,000 倍違って見える）。下の手順の読み取りの関数は、`baseUnit` が `seconds` なら 1,000 倍する。
 - 使い捨てのアプリにだけ `MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,metrics` を渡す（配備したアプリの公開の範囲は変えない）。
 - 台本の全体を `caffeinate -dims` で包む（場面ごとに起こし直さない）。遅れが出たら `pmset -g log` でスリープを確かめる。手順 0 のとおり配備したアプリを止める（VM の CPU を分け合わないため）。
@@ -690,7 +690,7 @@ docker compose up -d --wait
 | `roleAdminOps` | VU ごとに作成（op `create`、201）・自分のロールの名前の変更（op `rename`、2つの名前で交互、204）・作ったロールの削除（op `delete`、204）を順にくり返す（状態が戻る） | op ごとの p95 < 1000 ms と `checks` の率 1 |
 | `workRoleSwitch` | VU ごとに利用者 `perf-gr-<VU>` の2つのロール（setup が作って割り当てる）へ作業ロールを交互に切り替える（どれも保存を書き 204） | `iteration_duration{scenario:workRoleSwitch}` の p95 < 1000 ms と `checks` の率 1 |
 | `workRoleRead` | 利用者 `perf-gr-<VU>` が自分のロールと今の作業ロールを読む（200。setup が割り当てた2つのロールが一覧に含まれることを確かめる。前の場面が残したほかのロールがあっても数では落とさない） | 同上 |
-| `myPermissionsTree` | 悪い側のロールを割り当てた利用者 `perf-gr-<VU>`（setup の最後に作業ロールを悪い側のロールへ切り替える。前の場面が保存した作業ロールに頼らない。FR7.1）が、自分の権限の木のスキーマ（op `schemas`）・テーブル（op `tables`）・100 カラムのテーブル（op `columns`）を順に開く（200） | op ごとの p95 < 1000 ms と `checks` の率 1 |
+| `myPermissionsTree` | 悪い側のロールを割り当てた利用者 `perf-gr-<VU>`（setup の最後に作業ロールを悪い側のロールへ切り替える。前の場面が保存した作業ロールに頼らない）が、自分の権限の木のスキーマ（op `schemas`）・テーブル（op `tables`）・100 カラムのテーブル（op `columns`）を順に開く（200） | op ごとの p95 < 1000 ms と `checks` の率 1 |
 | `roleAssignmentsRead` | 悪い側のロールの割り当ての一覧（利用者 VUS 名と、その全員をメンバーにしたグループ）を読む（200） | `iteration_duration` の p95 < 1000 ms と `checks` の率 1 |
 | `roleAssignOps` | VU ごとに自分のロール（setup が作る）を、利用者 `perf-gr-<VU>` に割り当てる（op `assignUser`）・外す（op `unassignUser`）・自分のグループ（setup が作る）に割り当てる（op `assignGroup`）・外す（op `unassignGroup`）を順にくり返す（どれも 204 で状態が戻る） | op ごとの p95 < 1000 ms と `checks` の率 1 |
 | `rolePoolLimit` | VU の番号を 5 で割った余りが 1〜3 の VU は作業ロールの切り替え、4・0 の VU は自分のグループへの割り当てと外しを交互にくり返す（下の 3R'） | 閾値を置かない。`rolePoolLimit_204`・`_409`・`_500`・`_other` の件数と、接続プールの値で判定する |
@@ -716,7 +716,7 @@ done
 EOS
 caffeinate -dims zsh "$D/role-run.sh" "$D"
 
-# 3R'. 接続プールの合否の回と記録の回（NFR2.7・NFR2.8、scalability-design.md 2.3・2.4）。グループの管理の節の 3G' の gr-pool.sh を
+# 3R'. 接続プールの合否の回と記録の回。グループの管理の節の 3G' の gr-pool.sh を
 #      SCENARIO=rolePoolLimit・ROLE_DURATION=2m に替えた写し（role-pool.sh）で流す。判定の値の読み方は 3G' と同じ。
 #   合否の回: MASTERSMITH_DB_MAXIMUM_POOL_SIZE=11、VUS=5（作業ロールの切り替え 3 VU・グループへの割り当てと外し 2 VU）、2 分。
 #     合格は、時間切れの累計の増分 0・rolePoolLimit_500 が 0 件・acquire の MAX の最大が 20 ms 未満。
@@ -740,7 +740,7 @@ grep -h -o '"rolePoolLimit_[0-9a-z]*": {[^}]*}' build/perf-results/role-pool11.j
 
 #### 警報の確かめの回
 
-Observability Setup から持ち主を移された3つの警報（`ms-pool-pending`・`ms-error-logs`・`ms-audit-fail`）が、ロール・グループの書き込みの2本使いで鳴ることを確かめる。判定の回（上の 3R' の上限 11・10 の回と、上限 30 の p95 の場面）とは別の回にし、判定の回の条件は変えない。形は「接続プールの上限を下げて流す」と同じで、場面だけを `rolePoolLimit`（作業ロールの切り替えとグループへの割り当て・外し。どれも確定の後の監査で2本目の接続を借りる）にする。
+監視の設定から持ち主を移された3つの警報（`ms-pool-pending`・`ms-error-logs`・`ms-audit-fail`）が、ロール・グループの書き込みの2本使いで鳴ることを確かめる。判定の回（上の 3R' の上限 11・10 の回と、上限 30 の p95 の場面）とは別の回にし、判定の回の条件は変えない。形は「接続プールの上限を下げて流す」と同じで、場面だけを `rolePoolLimit`（作業ロールの切り替えとグループへの割り当て・外し。どれも確定の後の監査で2本目の接続を借りる）にする。
 
 - **上限 4・`VUS=12`・5 分**: 同時の書き込みが上限の3倍で全員が2本目を待ち、`connection-timeout`（5 秒）で時間切れになって監査の書き込みの失敗の ERROR が出る。5 分は `ms-pool-pending`（1 分ごとの値で `for: 1m`）が指標の送信の時点を2回以上またぐため。鳴らなければ、条件が起きたかを指標とログで確かめ、起きなかったときだけ上限 2・`VUS=20`・8 分で1回流し直す。
 - **利用者の数**: `rolePoolLimit` は VU ごとにメンバーの候補 `perf-gr-<VU の番号>` を使う（setup の `roleMembers`。`VUS` 人を候補 `perf-gr-0001` から引く）。グループの管理の節の 2G で 1,000 人入れてあるため、`VUS=12`（流し直しの 20）でも足りる。足すものは無い。
@@ -782,7 +782,7 @@ print("L3", len(l3), "L4", sum(l4.values()), "L4 をちょうど1件持つ L3", 
 
 ### 権限の受け渡しの場面と準備の場面
 
-目標の出典は `construction/role/nfr-requirements/performance-requirements.md` の NFR2.4（上限ちょうどの YAML の確かめ 15 秒・適用 30 秒）・NFR2.5（書き出し）と `scalability-requirements.md` の NFR2.9、`nfr-design/performance-design.md` 2.3。
+目標は、上限ちょうどの YAML の確かめ 15 秒・適用 30 秒と、書き出しの時間。
 
 | 場面 | すること | 判定（閾値は緩めない） |
 |---|---|---|
@@ -792,9 +792,9 @@ print("L3", len(l3), "L4", sum(l4.values()), "L4 をちょうど1件持つ L3", 
 | `roleTransferLargeApply` | 同じ YAML の適用（200。置き換え 19 ロール × 1万カラム）。setup で同じ YAML を確かめて指紋を受ける。1 VU・1 回 | `iteration_duration{scenario:roleTransferLargeApply}` の最大 < 30000 ms と `checks` の率 1 |
 
 - **準備のデータ**（`rolePrepare` が作る。ロールの合計 `ROLE_PREPARE_TOTAL`、既定 1,000）: 悪い側のロール `perf-role-worst`（スキーマ `large` の主権限と、`t_001`〜`t_100` × `c_001`〜`c_100` の1万カラムに READ と FULL を交互に明示）、置き換える先のロール `perf_large_00001`〜`perf_large_00019`（`ROLE_LARGE_PREFIX`・`ROLE_LARGE_COUNT`、既定 19。スキーマの主権限 NONE だけ）、業務のメニューの悪い側のロール `perf-nav-worst`（下の「業務のメニューの場面」）、残りは設定の無い埋めるロール `perf-fill-NNNN`。グループ・メンバー・割り当ては、割り当て・作業ロールの各場面の setup がその場面に合わせて API で作る（準備の場面では作らない）。
-- **DSL**: `perf/dsl-timing.sh` が対象DB の 100 テーブル × 100 カラムのスキーマ `large` から生成した版 2 の DSL（`<結果の置き場>/postgres/generated.yaml`）を `DSL_FILE` で渡す。生成には対象DB が要るが、使い捨ての環境の準備と各場面は対象DB を要らない（DSL の適用は対象DB に接続しない。プレビューの照合は届かなくても警告になるだけ。基盤の読み直しの R-07）。生成した DSL が手元にあれば作り直さなくてよい。
-- **上限ちょうどの YAML**: テストの手伝いの1ファイル `backend/src/test/java/cherry/mastersmith/role/testsupport/LargeRoleTransferYaml.java` を、1ファイルのソースの起動で呼んで作る（テストと同じ部品。計画の 13節 Q7: A）。ロール `perf_large_00001`〜`00019` に、`large` の `t_001`〜`t_100` × `c_001`〜`c_100`（1万カラム）を READ で明示し、末尾の YAML のコメント（1行 1,000 バイトまでに分ける。1行の長さの上限 65,536 の内に収めるため）で 5,242,880 バイトちょうどにする。名前は既定の短い形（`c_001`）のため、中身は上限の約 96%（約 39 万の節）で、残り約 185 KB がコメントになる。節の数が上限に近い形と時間は Build and Test で1回測る（`reliability-design.md` 1.3）。
-- **順番**: 準備の場面を1回 → ロールの管理の場面 → `roleExport` → **`roleTransferLargeCheck` → `roleTransferLargeApply` を最後に流す**（適用で 19 ロールの設定が入れ替わり、準備の状態が変わるため。流し直すときは使い捨ての環境を作り直して、準備からやり直す。基盤の読み直しの R-05）。
+- **DSL**: `perf/dsl-timing.sh` が対象DB の 100 テーブル × 100 カラムのスキーマ `large` から生成した版 2 の DSL（`<結果の置き場>/postgres/generated.yaml`）を `DSL_FILE` で渡す。生成には対象DB が要るが、使い捨ての環境の準備と各場面は対象DB を要らない（DSL の適用は対象DB に接続しない。プレビューの照合は届かなくても警告になるだけ）。生成した DSL が手元にあれば作り直さなくてよい。
+- **上限ちょうどの YAML**: テストの手伝いの1ファイル `backend/src/test/java/cherry/mastersmith/role/testsupport/LargeRoleTransferYaml.java` を、1ファイルのソースの起動で呼んで作る（テストと同じ部品）。ロール `perf_large_00001`〜`00019` に、`large` の `t_001`〜`t_100` × `c_001`〜`c_100`（1万カラム）を READ で明示し、末尾の YAML のコメント（1行 1,000 バイトまでに分ける。1行の長さの上限 65,536 の内に収めるため）で 5,242,880 バイトちょうどにする。名前は既定の短い形（`c_001`）のため、中身は上限の約 96%（約 39 万の節）で、残り約 185 KB がコメントになる。節の数が上限に近い形と時間は、まとめの検査で1回測る。
+- **順番**: 準備の場面を1回 → ロールの管理の場面 → `roleExport` → **`roleTransferLargeCheck` → `roleTransferLargeApply` を最後に流す**（適用で 19 ロールの設定が入れ替わり、準備の状態が変わるため。流し直すときは使い捨ての環境を作り直して、準備からやり直す）。
 - **メモリ**: 上限ちょうどの YAML の確かめ・適用は、テストの JVM ではなく配備と同じ形（コンテナの上限 2g・最大ヒープの割合 50%）の使い捨てのアプリで流し、確かめ・適用の間のヒープの最大（`/actuator/metrics/jvm.memory.used?tag=area:heap` を数秒ごと）と OOMKilled の有無を記録する（単体・結合のテストでは、節の上限の境界を Spring を起動しない単体テストで確かめた。依頼者の決定 A）。
 - 台本の全体を `caffeinate -dims` で包む。権限の受け渡しの適用は使い捨ての環境の監査に `ROLE_TRANSFER_APPLIED` として残る。
 
@@ -852,15 +852,15 @@ jq -c '.metrics.checks' build/perf-results/monitor.json      # fails が 0
 
 ## DSL の投入と権限の YAML の確かめを重ねる場面
 
-dsl-v2 の NFR 設計の任意の重なり（R-07）で、見積もりのまま測っていなかった項目を、測った値で置き換えるための場面 `dslRoleOverlap`。
+dsl-v2 の設計の任意の重なりで、見積もりのまま測っていなかった項目を、測った値で置き換えるための場面 `dslRoleOverlap`。
 
 | 場面 | すること | 判定 |
 |---|---|---|
 | `dslRoleOverlap` | 2 つの VU を並べて `DURATION`（既定 60s）流す。`dslHeavy`（1 VU）: 10MB の DSL（`DSL_FILE`）の投入とプレビューの表示（`dslMixed` の重い側と同じ）。`roleChecks`（1 VU）: 上限ちょうどの権限の YAML（`ROLE_YAML_FILE`）の確かめ（`roleTransferLargeCheck` と同じ YAML、`POST /api/admin/role-transfer/check`）。適用はしない（DSL は投入だけでプレビューのまま。権限の YAML も確かめだけ） | `checks{scenario:dslHeavy}`・`checks{scenario:roleChecks}` の率 1、`iteration_duration{scenario:roleChecks}` の最大 < 15 秒（`roleTransferLargeCheck` と同じ線）。`dslHeavy` の繰り返しの時間は記録だけ |
 
 - 前提: 「ロールの管理の場面」の 準備（`rolePrepare`、大きな DSL の適用、`perf-roleop01`）が済んでいること。`ROLE_YAML_FILE` はそこで作る上限ちょうどの YAML。`DSL_FILE` は `perf/dsl-timing.sh` が作る 10MB の DSL（`dslMixed` の節と同じ）。k6 の setup は前の場面の状態に頼らない（管理者のトークンは VU の中で取り、権限の YAML の側は 4 分ごとにログインし直す）。
-- 合否の件数の記録: k6 の要約の `checks`（`jq -c '.root_group.checks' …`）と、`iteration_duration{scenario:roleChecks}` の最大・件数。重なっても権限の YAML の確かめが 15 秒を超えないか（NFR2.4 の線）を見る。DSL の投入と YAML の確かめが重なる間の 5xx・時間切れの件数は、アプリのログ（WARN・ERROR の件数だけ）で数える。
-- 流すのは Build and Test。配備したアプリを止め、使い捨ての環境で、`caffeinate -dims` で台本の全体を包む。
+- 合否の件数の記録: k6 の要約の `checks`（`jq -c '.root_group.checks' …`）と、`iteration_duration{scenario:roleChecks}` の最大・件数。重なっても権限の YAML の確かめが 15 秒を超えないか（15 秒の線）を見る。DSL の投入と YAML の確かめが重なる間の 5xx・時間切れの件数は、アプリのログ（WARN・ERROR の件数だけ）で数える。
+- 流すのは、まとめの検査のとき。配備したアプリを止め、使い捨ての環境で、`caffeinate -dims` で台本の全体を包む。
 
 ## 性能の測り直し
 
@@ -991,22 +991,22 @@ docker exec mastersmith-perf-app-1 cat /sys/fs/cgroup/memory.peak /sys/fs/cgroup
 pmset -g log | grep -E ' (Sleep|DarkWake) ' | tail -20
 ```
 
-- 道（`/api/admin/role-transfer/check`・`/apply`）・指紋の見出し（`X-Role-Transfer-Fingerprint`）・ログインの応答の項目（`accessToken`）は、Code Generation で `RoleTransferPaths`・`RoleTransferController`・`perf/k6/scenarios.js` の `login` と照らした。この節の台本（`heap-run.sh`・`role-pool-5.sh`・`role-three.sh`）は Code Generation では流していないため、最初の回で値が取れているかを結果のファイルで確かめてから続ける。
-- FR9.3（メモリの上限と最大ヒープの割合を変えるか）は、この測りの結果をもとに Build and Test で決める。変えるときは値・根拠・戻し方（設定の値を戻す）を記録する。
+- 道（`/api/admin/role-transfer/check`・`/apply`）・指紋の見出し（`X-Role-Transfer-Fingerprint`）・ログインの応答の項目（`accessToken`）は、実装のときに `RoleTransferPaths`・`RoleTransferController`・`perf/k6/scenarios.js` の `login` と照らした。この節の台本（`heap-run.sh`・`role-pool-5.sh`・`role-three.sh`）は実装のときには流していないため、最初の回で値が取れているかを結果のファイルで確かめてから続ける。
+- FR9.3（メモリの上限と最大ヒープの割合を変えるか）は、この測りの結果をもとに、まとめの検査で決める。変えるときは値・根拠・戻し方（設定の値を戻す）を記録する。
 
 #### `dslMixed` の `memory.peak` と `memory.stat` の記録
 
 `dslMixed` の `memory.peak` を、内訳（`memory.stat`）と内部DB のファイルの大きさを1秒ごとに記録しながら測る。1回の測りは `perf/dsl-mixed-memory.sh` が受け持ち、既定の接続先で2回、ページキャッシュを減らす手の試し（H2 の `RETENTION_TIME=0`）で2回、合わせて4回流す。
 
-- **合否**（BR3.1・BR3.5）: 既定の2回で `memory.peak / memory.max` が「今の基準の一覧」の線（`judge`）を2回とも満たせば Met（`perf/dsl-mixed-memory.sh` は `judge` と `judge_090`（前の線）を並べて出す）。物差しは変えない（`anon` に替えない）。試しの2回は合否に使わず、効いたか（2回とも「今の基準の一覧」の線を満たすか）を見て、取り込むかを依頼者に諮る（BR4.2・BR4.3）。コンテナの上限 2g は上げない。
-- **並べる値**（BR3.2）: `anon` の最大 / `memory.max`、peak の時（`memory_current` が最大の行）の `anon`・`file`・`inactive_file`・`kernel`、`file` の始めと最大の差、内部DB のファイル（`mv_db_bytes`）の始めと最大の差。どれも `summary.txt` に出る。
+- **合否**: 既定の2回で `memory.peak / memory.max` が「今の基準の一覧」の線（`judge`）を2回とも満たせば Met（`perf/dsl-mixed-memory.sh` は `judge` と `judge_090`（前の線）を並べて出す）。物差しは変えない（`anon` に替えない）。試しの2回は合否に使わず、効いたか（2回とも「今の基準の一覧」の線を満たすか）を見て、取り込むかを依頼者に諮る。コンテナの上限 2g は上げない。
+- **並べる値**: `anon` の最大 / `memory.max`、peak の時（`memory_current` が最大の行）の `anon`・`file`・`inactive_file`・`kernel`、`file` の始めと最大の差、内部DB のファイル（`mv_db_bytes`）の始めと最大の差。どれも `summary.txt` に出る。
 - **記録の列**（`memory.tsv`。1秒ごと、時刻は VM の時計の UTC）: `time_utc`・`memory_current`・`memory_peak`・`anon`・`file`・`inactive_file`・`active_file`・`kernel`・`mv_db_bytes`。`memory.stat` は名前で引いてこの順に出し（ファイルの並びに頼らない）、無いキーは `NA` になる。ループはコンテナの中の bash の1つのループを `docker exec` 1回で回し、`--privileged`・`--user`・追加の権限は付けない。秒の上限（既定 320 = 前置き 20 + 場面 180 + 後置き 60 + 余裕 60）で自分で終わり、台本も後置きの 60 秒の後に止める。
 - **1回の流れ**（台本がすること）: 使い捨てのアプリを作り直す（`--force-recreate`。前の peak を消す）→ 始める前の確かめ（`memory.peak`・`memory.current`・`memory.max`・`memory.stat` が読め、`memory.stat` に5つのキーがあり、`mastersmith.mv.db` があること。外れたら `invalid.txt` に理由を書いて終了コード 3 で止まり、その回は合否に使わない）→ 時刻の差（始め）→ ループを始め 20 秒後に `dslMixed`（VUS 10・3 分・10 MiB の DSL）→ 終わりの後 60 秒 → ループを止める → 時刻の差（終わり）→ `memory.peak`・`memory.max`・状態（OOMKilled・終了コード）→ まとめ → WARN・ERROR・OutOfMemoryError の件数とロガーごとの WARN の件数 → アプリを止めて内部DB の設定の値を読む。配備したアプリの停止と起動し直し、`caffeinate -dims`、`pmset` の確かめ、環境の作り分け、片付けは、下の手順で行う。
 - **記録の置き場**: `<DSL の置き場>` の隣の `memory/<回の名前>/`（例: `build/perf-results/dsl-k6/memory/default-1/`）。`run.txt`（条件）・`clock.tsv`（各回の始めと終わりの、手元の時刻（前）・VM の時刻・手元の時刻（後）と範囲 VM−後・VM−前）・`memory.tsv`・`k6.txt`（k6 の始めと終わりの時刻・終了コード・ログインの利用者の行の数と重なりの数・後置きの欠けの秒）・`dslMixed.json`（k6 の要約）・`peak.txt`・`summary.txt`・`warn.txt`・`settings.txt`（`RETENTION_TIME` の値）。k6 の出力は利用者の名前を含むため記録に残さず、件数だけを `k6.txt` に書く。新しい記録に書くのは数値・時刻・状態・ロガーの名前と件数だけ。
 - **後置きの欠け**: k6 が遅れて後置きの 60 秒がループの上限に入りきらなかったときは、`k6.txt` の `post_missing_seconds` が 1 より大きくなる。最後の完全な行の時刻が読めなかったときは `NA`。`memory.peak` はループを止めた直後に cgroup から先に読むため欠けない。
 - **切れた行**: ループを止めたときに書きかけで切れた最後の行（改行で終わらない行）と、9 列・時刻と数か `NA` の形でない行は、まとめと後置きの計算に使わず、捨てた数を `summary.txt` の `dropped_rows` に出す（`memory.tsv` には残る）。`./perf/dsl-mixed-memory.sh --tsv-check <TSV>` で、完全な行の数・最後の完全な行の時刻・まとめだけを出せる（Docker を使わない）。
 - **ループの後始末**: 台本が途中で止まっても（失敗・Ctrl-C・TERM）、`trap` で手元の `docker exec` と、コンテナの中の目印（台本の1回ごとに一意の引数）を持つ記録のループの処理だけを止める。アプリの処理には触れない。
-- **設定の値の確かめ**（BR4.1）: 台本は peak と stat を読んだ後でアプリを `docker compose stop app` で止め（止めると peak が消えるため、順は必ず「peak と stat を読む → 止める → 設定を読む」）、内部DB のボリュームを読み取り専用（`:ro`、`ACCESS_MODE_DATA=r`）で開いて `INFORMATION_SCHEMA.SETTINGS` の `RETENTION_TIME` を読む。H2 の `Shell` は測るアプリのイメージ（同じ JRE）で動かす。`RETENTION_TIME` は接続先の URL の設定で DB に保存され、アプリの起動で DB を開いた時点で当たるため、測りの後に読んだ値を測りの間に効いていた値とみなす。既定の回は H2 の既定の値（45000）、試しの回は 0 であること。値が違う・読めなかった試しの回は、試しの結果に使わない。
+- **設定の値の確かめ**: 台本は peak と stat を読んだ後でアプリを `docker compose stop app` で止め（止めると peak が消えるため、順は必ず「peak と stat を読む → 止める → 設定を読む」）、内部DB のボリュームを読み取り専用（`:ro`、`ACCESS_MODE_DATA=r`）で開いて `INFORMATION_SCHEMA.SETTINGS` の `RETENTION_TIME` を読む。H2 の `Shell` は測るアプリのイメージ（同じ JRE）で動かす。`RETENTION_TIME` は接続先の URL の設定で DB に保存され、アプリの起動で DB を開いた時点で当たるため、測りの後に読んだ値を測りの間に効いていた値とみなす。既定の回は H2 の既定の値（45000）、試しの回は 0 であること。値が違う・読めなかった試しの回は、試しの結果に使わない。
 - **環境の分け方**: 既定の2回は1つの `KEEP=1` の環境（内部DB のボリュームは膨らんだまま流す。悪い側の条件）、試しの2回は既定の環境を消してから `PERF_DB_URL` を付けて作り直した環境で流す。`OUT_DIR` を分ける（`build/perf-results/dsl-k6` と `build/perf-results/dsl-k6-retention`）。`perf/dsl-timing.sh` は既存の環境があると止まるため、必ず消してから作る。
 - **一時ファイルと秘密**: `perf/dsl-timing.sh` の一時ディレクトリ（ホームの下、権限 700）には、`app.env`（署名鍵・仮の管理者のパスワード）・`targetdb.env`（対象DB の管理者と読み取りのアカウントのパスワード）・`app-targetdb.env`（対象DB の読み取りの資格情報）・`login.json`（仮の管理者のパスワード）・`ui.env`（仮の管理者のパスワード。この手順で `PERF_USER_PASSWORD` を足す）・`auth.header`（アクセストークン）・`apply.json`（前の適用の previewId。秘密ではない）がある。`KEEP=1` はこの手順の前提のため、環境を消すまでの間は秘密が一時ディレクトリに残る。終わりに手で `down -v` と一時ディレクトリの削除を行い、消えたことを確かめる。結果の置き場（`OUT_DIR`）の `resp-*.body`・`busy-*.result`・`busy-*.stderr`（応答・状態コード・curl の標準エラー。秘密ではない）と、この手順の記録は、下の秘密の検索の対象に入れる。
 
@@ -1079,7 +1079,7 @@ docker compose start app && docker compose ps app
 
 - 各回の WARN は `warn.txt` で数えてから片付ける（数え終わるまで `down -v` をしない）。台本はアプリを止めて終わるが、コンテナは消さないため、`docker logs mastersmith-perf-app-1` も片付けの前なら読める。
 - 試験用の利用者の行は `perf_users` の関数で入れる。内部DB の接続先は `app.env` の `MASTERSMITH_DB_URL` を道だけ `/data` に替えて使う（試しの環境でも同じ設定で開く）。
-- `perf/dsl-mixed-memory.sh` は `--loop-only <コンテナの名前> <秒> <TSV の置き場>` で記録のループだけを流せる（Code Generation の空回しで、配備したアプリのコンテナに 5 秒向けて列を確かめた）。
+- `perf/dsl-mixed-memory.sh` は `--loop-only <コンテナの名前> <秒> <TSV の置き場>` で記録のループだけを流せる（実装のときの空回しで、配備したアプリのコンテナに 5 秒向けて列を確かめた）。
 
 ### (c) ロールの3場面を手順書の順と単独で
 
@@ -1117,14 +1117,14 @@ done
 - **データ**（使った規模は結果に記録する）:
   - 悪い側の DSL: `rolePrepare` の版 2 の DSL（スキーマ `large`、100 テーブル × 100 カラム）の最上位の `menus:` の塊を `perf/make-nav-dsl.mjs --worst` で置き換えたもの。menus 1,000 項目・深さ 5（最上位のまとまり 40 個 × 25 項目。鎖の項目もテーブルを指す）で、100 テーブルのそれぞれを、ちょうど 10 回ずつ別々のまとまりから指す。
   - 目安の DSL: 同じ DSL の `menus:` を `--baseline` で置き換えたもの（menus 100 項目・深さ 1、各項目がテーブルを1つ指す）。
-  - ロール `perf-nav-worst`: `rolePrepare` の準備の YAML が入れる（計画の 13節 Q5: A）。1万カラムに READ と FULL を交互に明示し、テーブルの番号が偶数なら `NONE`・奇数なら `READ` を明示する（テーブルの半分が `NONE`）。スキーマには明示しない。準備の YAML のロールの合計（`ROLE_PREPARE_TOTAL`、既定 1,000）は変えず、埋めるロールを1つ減らした。
+  - ロール `perf-nav-worst`: `rolePrepare` の準備の YAML が入れる。1万カラムに READ と FULL を交互に明示し、テーブルの番号が偶数なら `NONE`・奇数なら `READ` を明示する（テーブルの半分が `NONE`）。スキーマには明示しない。準備の YAML のロールの合計（`ROLE_PREPARE_TOTAL`、既定 1,000）は変えず、埋めるロールを1つ減らした。
   - グループ・所属・割り当て・作業ロールの保存は `navPrepare` が API で行う（使い捨ての環境の監査に残る）。
-- **準備の順**（基盤の設計の読み直しの R-02）:
+- **準備の順**:
   1. 手順 2'' と同じ SQL の形で、試験用の利用者 `perf-nav-01`〜`10`（管理者の印なし）と、操作する管理者 `perf-roleop01`（管理者の印あり）を入れる（下の 2N）
   2. 使い捨てのアプリを起動する
   3. `rolePrepare`（大きな DSL の適用と、`perf-nav-worst` を含む準備の YAML の確かめと適用）
   4. `navPrepare`（悪い側の DSL の適用、グループと所属、割り当て、1人ずつログインして作業ロールの保存）
-- **流す順**（`cicd-pipeline.md` 5.3 との差。基盤の設計の読み直しの R-01 の手当てで、依頼者の指示）: 準備 → 大きな DSL の読み取りの場面（`navMenu` と、ロールの管理の節の ロールの管理の場面）→ `roleExport` → `roleTransferLargeCheck` → `roleTransferLargeApply` → **`navMenuBaseline` を最後**。`navMenuBaseline` は目安の DSL に入れ替えるため、その後は 1万カラムのロールの前提が崩れる。ロールの場面は `perf-role-worst`（スキーマ `large` の DSL）を使い、`navPrepare` の悪い側の DSL もスキーマとテーブルは同じため、ロールの場面の前提を崩さない。
+- **流す順**（依頼者の指示）: 準備 → 大きな DSL の読み取りの場面（`navMenu` と、ロールの管理の節の ロールの管理の場面）→ `roleExport` → `roleTransferLargeCheck` → `roleTransferLargeApply` → **`navMenuBaseline` を最後**。`navMenuBaseline` は目安の DSL に入れ替えるため、その後は 1万カラムのロールの前提が崩れる。ロールの場面は `perf-role-worst`（スキーマ `large` の DSL）を使い、`navPrepare` の悪い側の DSL もスキーマとテーブルは同じため、ロールの場面の前提を崩さない。
 - **判定**: どの場面も `iteration_duration`（単調な時計）で判定し、`http_req_duration{scenario:…}` は colima の VM の時計のずれで崩れうるため並べて記録するだけ（閾値 `max>=0` は表示のため）。
 - **VM の余裕**: 本番の長さの判定の回は、手順 0 のとおり配備したアプリを止めて CPU を取り合わないようにする。
 - 台本の全体を `caffeinate -dims` で包む（場面ごとに起こし直さない）。
@@ -1194,16 +1194,16 @@ perfu logs app 2>&1 | grep '"level":"\(WARN\|ERROR\)"' | grep -c 't_0'
 | `bizSearchFirst` | `biz_item` の一覧の1ページ目（100 件・100 カラム・条件なし・既定の並び。全体の件数を含む） | 同上 |
 | `bizSearchContains` | `c_010` の部分一致（目印の語。表の全部を読む形） | 同上（p95 の線は 3000 ms。「今の基準の一覧」を見る） |
 | `bizSearchLast` | 主キーの順の最後のページ（読み飛ばす行の数が多い形。ページの番号は setup が全体の件数から決める） | 同上（p95 の線は 2000 ms。「今の基準の一覧」を見る） |
-| `bizSearchLastSorted` | 索引の無い `c_001` で並べ替えた最後のページ（NFR 設計のレビュー R-05。計画の D2: A。悪い側の条件のまま測り、目標を超えたら Not Met として扱いを諮る） | 同上（p95 の線は 2000 ms。「今の基準の一覧」を見る） |
+| `bizSearchLastSorted` | 索引の無い `c_001` で並べ替えた最後のページ（悪い側の条件のまま測り、目標を超えたら Not Met として扱いを諮る） | 同上（p95 の線は 2000 ms。「今の基準の一覧」を見る） |
 | `bizDetail` | 主キーで1行の詳細（`POST /api/tables/rows/get`。VU と繰り返しの番号で行を回し、2,000,000 字の値の行も含む） | 同上 |
-| `bizSearchWide` | `biz_wide` の1ページ目（100 件 × 100 カラム × 100 字、およそ 3 MB）。メモリの確かめの場面 | アプリのコンテナの `memory.peak` が上限 2g の 90% 未満（NFR2.5。90% 未満。`memory.stat` の `anon` の最大も並べる）と `checks` の率 1。応答時間は記録だけ（対象DB の `anon` の線は 92% 以下が合格の条件。「今の基準の一覧」を見る） |
+| `bizSearchWide` | `biz_wide` の1ページ目（100 件 × 100 カラム × 100 字、およそ 3 MB）。メモリの確かめの場面 | アプリのコンテナの `memory.peak` が上限 2g の 90% 未満（90% 未満。`memory.stat` の `anon` の最大も並べる）と `checks` の率 1。応答時間は記録だけ（対象DB の `anon` の線は 92% 以下が合格の条件。「今の基準の一覧」を見る） |
 
 - **データ**（値はすべて架空。使った規模は結果に記録する）:
-  - 種は `perf/biz/make-biz-seed.sh <postgres|mysql|mariadb> [行の数]` が SQL を標準出力に出す（乱数を使わず、行の番号とカラムの番号だけから決まる）。スキーマ `bizperf`（MySQL・MariaDB ではデータベース）に、`biz_item`（主キー `id` と `c_001`〜`c_099` の 100 カラム、既定 100,000 行）・`biz_pair`（複合の主キー、1,000 行）・`biz_wide`（主キー `id` と 100 字を超える文字の `w_001`〜`w_099`、200 行）を作り、`mastersmith_reader` に読み取りの権限を与え、最後に表ごとの行の数を出す（NFR2.1 の記録）。
+  - 種は `perf/biz/make-biz-seed.sh <postgres|mysql|mariadb> [行の数]` が SQL を標準出力に出す（乱数を使わず、行の番号とカラムの番号だけから決まる）。スキーマ `bizperf`（MySQL・MariaDB ではデータベース）に、`biz_item`（主キー `id` と `c_001`〜`c_099` の 100 カラム、既定 100,000 行）・`biz_pair`（複合の主キー、1,000 行）・`biz_wide`（主キー `id` と 100 字を超える文字の `w_001`〜`w_099`、200 行）を作り、`mastersmith_reader` に読み取りの権限を与え、最後に表ごとの行の数を出す。
   - `biz_item` の文字の長い型は5本（`c_010`・`c_030`・`c_050`・`c_070`・`c_090`）で、150〜270 字。`c_010` の 10 行だけ 2,000,000 字（MySQL・MariaDB では `LONGTEXT`）。`(n + i) % 11 = 0` の値は NULL。並べ替えのカラム `c_001` には索引を作らない（主キーの索引だけ）。
   - DSL は `node perf/make-biz-dsl.mjs <postgres|mysql|mariadb> <出力>` で作る（書式の版 2。型の名前は既定の DSL の生成と同じ名前）。種と DSL の形は同じでなければならない（片方を変えるときは両方を変える）。
   - ロール・割り当て・作業ロールの保存は `bizPrepare` が API で行う（使い捨ての環境の監査に残る）。種のスキーマへの読み取りの権限は、種の SQL が対象DB の管理者で与える。
-- **対象DB の設定とメモリの上限**（`infrastructure-specification.md` 2.1、計画の 4.2 の決定）: `docker/perf/compose.yaml` は次の変数を受ける。渡さなければ既定（今の値）のままで、`perf/dsl-timing.sh` は始めにこれらを `unset` してから測る。業務データの試験では次の値を export してから起動する。
+- **対象DB の設定とメモリの上限**: `docker/perf/compose.yaml` は次の変数を受ける。渡さなければ既定（今の値）のままで、`perf/dsl-timing.sh` は始めにこれらを `unset` してから測る。業務データの試験では次の値を export してから起動する。
 
 | DB | 変数 | 既定 | 業務データの試験の値 |
 |---|---|---|---|
@@ -1217,14 +1217,14 @@ perfu logs app 2>&1 | grep '"level":"\(WARN\|ERROR\)"' | grep -c 't_0'
 - **この表の値は、実際の表の大きさに合わせたもの**。
 - 表の大きさが変わった（種の行の数・カラムを変えた）ときは、下の流す順の 3 で測り直し、上の割合が 80% 以内になる値にする。
 
-- **VM の余裕**（`infrastructure-specification.md` 2.3）: 業務データの試験の間は配備したアプリを止める（上の「手順」の 0 と同じ）。MySQL・MariaDB の回では手元の監視（lgtm）を動かさない。指標は、使い捨てのアプリにだけ公開する actuator の metrics（`MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,metrics`）で読む。MySQL（2688m。上の表の業務データの試験の値）の回の上限の合計は perf のアプリ 2048 + MySQL 2688 + 見本の PG 512 + Mailpit 256 = 5,504 MiB で、docker から見える量 約 5,910 MiBに収まる（余り約 406 MiB）。
-- **流す順**（対象DB の種類ごと。`cicd-pipeline.md` 5.3）:
+- **VM の余裕**: 業務データの試験の間は配備したアプリを止める（上の「手順」の 0 と同じ）。MySQL・MariaDB の回では手元の監視（lgtm）を動かさない。指標は、使い捨てのアプリにだけ公開する actuator の metrics（`MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,metrics`）で読む。MySQL（2688m。上の表の業務データの試験の値）の回の上限の合計は perf のアプリ 2048 + MySQL 2688 + 見本の PG 512 + Mailpit 256 = 5,504 MiB で、docker から見える量 約 5,910 MiBに収まる（余り約 406 MiB）。
+- **流す順**（対象DB の種類ごと）:
   1. 対象DB を、業務データの試験の値で起動する
   2. 種を入れ（`make-biz-seed.sh`）、`bizPrepare` を流す
   3. 表のデータと索引の大きさを測る。プール（PG は共有バッファー）の 80% を超えたら 128MiB ずつ上げ、メモリの上限も同じだけ上げて起動し直す
   4. 設定の実際の値（`@@innodb_buffer_pool_size`・`SHOW shared_buffers`）・コンテナのメモリの上限（`docker inspect` の Memory）・表の大きさを記録する
   5. 表を1回全部読んで暖める
-  6. 合否の回を流す（待ちの最大のような揺れる値があるため、複数回流す）。場面ごとに、前後で対象DB のプール（`pool="mastersmith-target-db"`）の待ちの時間切れの累計と待ちの最大を読む（NFR2.4。合格は時間切れの累計の増分 0・503 の件数 0）。プールは最初に借りるときに作られるため、指標は最初の要求の後に読む
+  6. 合否の回を流す（待ちの最大のような揺れる値があるため、複数回流す）。場面ごとに、前後で対象DB のプール（`pool="mastersmith-target-db"`）の待ちの時間切れの累計と待ちの最大を読む（合格は時間切れの累計の増分 0・503 の件数 0）。プールは最初に借りるときに作られるため、指標は最初の要求の後に読む
   7. `bizSearchWide` の前に、アプリのコンテナを作り直して前の `memory.peak` を消す
   8. 確かめの結果（待ちの時間切れの累計・`memory.peak`・OOMKilled・WARN の件数・ログに行の値と試験用の利用者のメールアドレスが無いこと）を見てから片付ける
 - **借りる待ち**: 対象DB の読み取りのプールは上限 10・借りる待ち 3 秒（MySQL で接続の確かめが走るときは 6 秒）で、10 VU の場面は同時に処理できる。プールの上限に届かせる場面は 12 VU 以上（`bizSearchContains` など）で流す。待ちが 3 秒を超えると 503 `BUSINESS_TARGET_DB_UNAVAILABLE` になる。
@@ -1257,7 +1257,7 @@ DBW=$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-24)
   printf 'MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,metrics\n' >> "$D/app.env" )
 unset DBA DBR DBW
 export MASTERSMITH_PERF_TARGETDB_ENV_FILE="$D/targetdb.env" MASTERSMITH_PERF_APP_TARGETDB_ENV_FILE="$D/app-targetdb.env"
-# 業務データの試験の値（試し走りでは export しない。計画の D4: A）
+# 業務データの試験の値（試し走りでは export しない）
 export MASTERSMITH_PERF_TARGETDB_MYSQL_BUFFER_POOL=1280M MASTERSMITH_PERF_TARGETDB_MYSQL_MEMORY=2688m \
   MASTERSMITH_PERF_TARGETDB_MARIADB_BUFFER_POOL=896M MASTERSMITH_PERF_TARGETDB_MARIADB_MEMORY=1408m \
   MASTERSMITH_PERF_TARGETDB_POSTGRES_SHARED_BUFFERS=256MB MASTERSMITH_PERF_TARGETDB_POSTGRES_MEMORY=768m
@@ -1344,16 +1344,16 @@ unset MASTERSMITH_PERF_TARGETDB_MYSQL_BUFFER_POOL MASTERSMITH_PERF_TARGETDB_MYSQ
 | `bizCreate` | `biz_new` の作成（100 カラムの表の FULL のカラム。一意の `u_code` と参照先にある `ref_id`）。10 VU・3 分 | `iteration_duration{scenario:<名前>}` の p95 < 1000 ms と `checks` の率 1 |
 | `bizUpdate` | 更新（VU ごとに setup で作った別の行の `n_001` を変える。同じ行の排他の待ちを混ぜない）。10 VU・3 分 | 同上 |
 | `bizDelete` | 削除（setup で `ITERATIONS` 件（既定 100）の行を作り、1回に1行を消す） | 同上 |
-| `bizWritePoolLimit` | 参照先に無い `ref_id` での作成（外部キーの違反 → セーブポイントへの戻し → 同じ接続での確かめ。最も長く接続を持つ道）。10 VU で書き込みのプールの上限 5 に必ず届く。409 `BUSINESS_REFERENCE_NOT_FOUND` を正しい答えとして数える（期待の状態コード）。10 VU・3 分 | 同上（NFR2.7） |
-| `bizCreateLarge` | 4 MiB 近い本文の作成（97 カラム × 10,000 字の 4 バイトの架空の字、約 3.9 MB）。10 VU × `BIZ_LARGE_ITERATIONS` 回（既定 3） | アプリのコンテナの `memory.peak` が上限 2g の 90% 未満（NFR2.8。`anon` の最大も並べる）と `checks` の率 1。応答時間は記録だけ（`memory.peak` の線は 90% 未満。「今の基準の一覧」を見る） |
+| `bizWritePoolLimit` | 参照先に無い `ref_id` での作成（外部キーの違反 → セーブポイントへの戻し → 同じ接続での確かめ。最も長く接続を持つ道）。10 VU で書き込みのプールの上限 5 に必ず届く。409 `BUSINESS_REFERENCE_NOT_FOUND` を正しい答えとして数える（期待の状態コード）。10 VU・3 分 | 同上 |
+| `bizCreateLarge` | 4 MiB 近い本文の作成（97 カラム × 10,000 字の 4 バイトの架空の字、約 3.9 MB）。10 VU × `BIZ_LARGE_ITERATIONS` 回（既定 3） | アプリのコンテナの `memory.peak` が上限 2g の 90% 未満（`anon` の最大も並べる）と `checks` の率 1。応答時間は記録だけ（`memory.peak` の線は 90% 未満。「今の基準の一覧」を見る） |
 
 - **データ**: 種の台本（`make-biz-seed.sh`）が、`biz_ref`（参照先、100 行）と `biz_new`（自動の採番の主キー `id`・一意の制約のある `u_code`・`biz_ref` を指す外部キー `ref_id`・文字の `n_001`〜`n_097` の 100 カラム、行は入れない）を作り、書き込みのアカウント `mastersmith_writer`（対象DB の初期化の台本 `03-writer-account.sh` が作る）に `bizperf` の行の操作（PG は sequence の USAGE も）を与える。DSL（`make-biz-dsl.mjs`）にも同じ形の2つの表を書く。値はすべて架空。
 - **setup の前提**（前の場面の状態に頼らない）: どの書き込みの場面も、setup で書き込みのロール `perf-biz-writer`（スキーマ `bizperf` を READ、`biz_new`・`biz_ref` を FULL と CREATE・DELETE）を用意して試験用の利用者 `perf-biz-01`〜に割り当て、1人ずつログインして作業ロールを保存し、`biz_new` の定義で書き込みが使える（`writeConfigured` と CREATE・UPDATE・DELETE）ことを確かめる。DSL の適用は `bizPrepare` が行う（先に流す）。`bizUpdate` は VU ごとに1行、`bizDelete` は `ITERATIONS` 件の行を、setup が API で作る。どれも使い捨ての環境の監査に残る。
 - **アプリの書き込みの設定**: 上の 1B のとおり、アプリの一時の環境ファイルに `MASTERSMITH_TARGET_DB_WRITE_USERNAME=mastersmith_writer` と `MASTERSMITH_TARGET_DB_WRITE_PASSWORD`（対象DB の一時の環境ファイルの `MASTERSMITH_SAMPLE_TARGETDB_WRITER_PASSWORD` と同じ値）を入れる。値は表示しない。
-- **流す順**（`cicd-pipeline.md` 5節）: 上の「業務データの場面」の 4B の台本の後（読み取りの場面の後）に、`bizCreate`・`bizUpdate`・`bizDelete`・`bizWritePoolLimit` を流す。待ちの最大のような揺れる値があるため、合否の回は複数回流す。`bizCreateLarge` の前に、アプリのコンテナを作り直して前の `memory.peak` を消す（作り直す前にログを `$D` に残す）。MySQL の回のメモリの上限は 2688m（業務データの試験の値。上の「業務データの場面」の表）。
-- **流す順の見直しの案**: 書き込みの後の読み取りは悪い側に寄る。次の順を提案する（Build and Test の計画で決める）。(1) 読み取りの場面を先に流す（上の 4B の台本）。(2) 書き込みの場面（`bizCreate`・`bizUpdate`・`bizDelete`・`bizWritePoolLimit`・`bizCreateLarge`）は、その後に流す。(3) 書き込みの場面の後に読み取りの値が要るときは、対象DB を作り直して（`perfu --profile "targetdb-$KIND" down -v` の後、2B から種を入れ直す）、読み取りを流し直す。この案は、読み取りの値を書き込みの影響から切り離す代わりに、対象DB の作り直しと種の入れ直し（数分）が1種類あたり1回増える。
-- **片付ける前に見るもの**（確かめの結果を見てから片付ける。NFR2.9）: 書き込みのプール（`pool="mastersmith-target-db-write"`。最初に借りるまで出ないため、書き込みを1回流した後に読む）の待ちの時間切れの累計と待ちの最大、アプリの `memory.peak`、対象DB のコンテナの OOMKilled と `memory.events` の `oom_kill`・`max`・`memory.stat` の `anon` の最大、WARN の件数、監査の行の数（`event_type LIKE 'BUSINESS_%'` の種類と結果ごと）、内部DB のファイルの大きさ。対象DB のメモリは「今の基準の一覧」の対象DB のコンテナの合格の条件（`OOMKilled`・`oom_kill`・`anon` の最大）で判断する。k6 のコンテナの使用量（`docker stats` の CPU・メモリ）も記録する（大きな本文の場面は k6 の側のメモリも使う）。（対象DB の `anon` の最大は 92% 以下が合格の条件。「今の基準の一覧」を見る）
-- **本文の上限**: 作成・更新の本文の上限は 4 MiB（4,194,304 バイト）。k6 の `JSON.stringify` は日本語や 4 バイトの字を `\u` でエスケープせずに送るため、`bizCreateLarge` の本文は約 3.9 MB に収まる。字を `\uXXXX` でエスケープする作り方の送り手では、4 バイトの字が 12 バイトになり、同じ値でも 413 `PAYLOAD_TOO_LARGE` になる（NFR 設計のレビューの R-09）。
+- **流す順**: 上の「業務データの場面」の 4B の台本の後（読み取りの場面の後）に、`bizCreate`・`bizUpdate`・`bizDelete`・`bizWritePoolLimit` を流す。待ちの最大のような揺れる値があるため、合否の回は複数回流す。`bizCreateLarge` の前に、アプリのコンテナを作り直して前の `memory.peak` を消す（作り直す前にログを `$D` に残す）。MySQL の回のメモリの上限は 2688m（業務データの試験の値。上の「業務データの場面」の表）。
+- **流す順の見直しの案**: 書き込みの後の読み取りは悪い側に寄る。次の順を提案する（まとめの検査の計画で決める）。(1) 読み取りの場面を先に流す（上の 4B の台本）。(2) 書き込みの場面（`bizCreate`・`bizUpdate`・`bizDelete`・`bizWritePoolLimit`・`bizCreateLarge`）は、その後に流す。(3) 書き込みの場面の後に読み取りの値が要るときは、対象DB を作り直して（`perfu --profile "targetdb-$KIND" down -v` の後、2B から種を入れ直す）、読み取りを流し直す。この案は、読み取りの値を書き込みの影響から切り離す代わりに、対象DB の作り直しと種の入れ直し（数分）が1種類あたり1回増える。
+- **片付ける前に見るもの**（確かめの結果を見てから片付ける）: 書き込みのプール（`pool="mastersmith-target-db-write"`。最初に借りるまで出ないため、書き込みを1回流した後に読む）の待ちの時間切れの累計と待ちの最大、アプリの `memory.peak`、対象DB のコンテナの OOMKilled と `memory.events` の `oom_kill`・`max`・`memory.stat` の `anon` の最大、WARN の件数、監査の行の数（`event_type LIKE 'BUSINESS_%'` の種類と結果ごと）、内部DB のファイルの大きさ。対象DB のメモリは「今の基準の一覧」の対象DB のコンテナの合格の条件（`OOMKilled`・`oom_kill`・`anon` の最大）で判断する。k6 のコンテナの使用量（`docker stats` の CPU・メモリ）も記録する（大きな本文の場面は k6 の側のメモリも使う）。（対象DB の `anon` の最大は 92% 以下が合格の条件。「今の基準の一覧」を見る）
+- **本文の上限**: 作成・更新の本文の上限は 4 MiB（4,194,304 バイト）。k6 の `JSON.stringify` は日本語や 4 バイトの字を `\u` でエスケープせずに送るため、`bizCreateLarge` の本文は約 3.9 MB に収まる。字を `\uXXXX` でエスケープする作り方の送り手では、4 バイトの字が 12 バイトになり、同じ値でも 413 `PAYLOAD_TOO_LARGE` になる（設計のレビューで分かった点）。
 
 ```bash
 # 前提: 上の「業務データの場面」の 1B〜4B を流した後（bizPrepare と読み取りの場面が済んでいる）。k6r と D・KIND も同じ
@@ -1372,7 +1372,7 @@ curl -s "http://127.0.0.1:18080/actuator/metrics/hikaricp.connections.timeout?ta
 
 ## 他テーブル参照の読み取りの場面
 
-`perf/k6/scenarios.js` の他テーブル参照の読み取りの場面を、上の「業務データの場面」と同じ使い捨ての環境で、対象DB の種類ごとに流す。種の流し込みと試し走りは Build and Test、3種類の判定は Performance Validation。
+`perf/k6/scenarios.js` の他テーブル参照の読み取りの場面を、上の「業務データの場面」と同じ使い捨ての環境で、対象DB の種類ごとに流す。種の流し込みと試し走りはまとめの検査のとき、3種類の判定は性能の確かめのとき。
 
 | 場面 | すること（1回の繰り返しに要求1つ） | 判定（閾値は緩めない） |
 |---|---|---|
@@ -1384,12 +1384,12 @@ curl -s "http://127.0.0.1:18080/actuator/metrics/hikaricp.connections.timeout?ta
 
 - **データ**（値はすべて架空。行の番号だけから決まる）: 種の台本（`make-biz-seed.sh`）が、REFERENCE の参照先 `biz_code200`・`biz_code201`（主キー `id`・コード `code`（`K1` の形）・名前 `name`。ちょうど 200 行と 201 行）と、参照元 `biz_refsrc200`・`biz_refsrc201`（`code` が参照のカラム）・`biz_refpick`（`item_id` が `biz_item` を指す LOOKUP。値 `id`・ラベル `c_007`、検索は `id` の完全一致と `c_010` の部分一致、一覧は `c_007`・`c_001`）を各 10 行で作る。新しい表も最後の GRANT（読み取りのアカウントの `SELECT`）に入る。DSL（`make-biz-dsl.mjs`）にも同じ形を書く。種と DSL は同時に変える。保存前の確かめの場面が足す表も、同じ台本の最後の GRANT の前に足す。
 - **setup の前提**（前の場面の状態に頼らない）: どの場面も、setup でロール `perf-biz-ref`（スキーマ `bizperf` を READ、参照元の3つの表を FULL。参照元のカラムが FULL でないと参照先を読まないため）を用意して試験用の利用者 `perf-biz-01`〜に割り当て、1人ずつログインして作業ロールを保存し、3つの参照元の定義（`purpose` は `CREATE`）で参照の項目の状態（`AVAILABLE`・`TOO_MANY`・`AVAILABLE`）がそろっていることを確かめてから始める。DSL の適用は `bizPrepare` が行う（先に流す）。どれも使い捨ての環境の監査に残る。
-- **読み取りのプールの上限は 5**（NFR2.3、`infrastructure-specification.md` 4.1）: 上の「業務データの場面」の 1B の後、アプリを起動する前に、アプリの一時の環境ファイルに `MASTERSMITH_TARGET_DB_POOL_MAXIMUM_SIZE=5` を足す（`docker/perf/compose.yaml` は変えない。既定は 10 で、書き忘れるとプールが尽きる形の確かめが成り立たないまま合格しうる）。参照の2つの設定（`MASTERSMITH_TARGET_DB_QUERY_TIMEOUT_REFERENCE`・`MASTERSMITH_TARGET_DB_REFERENCE_READ_TOTAL`）は書かない（既定の 5s・10s で流す）。
-- **中止の条件**（R-03）: 流す前に、使い捨てのアプリの `/actuator/metrics/hikaricp.connections.max`（`pool=mastersmith-target-db`）を読み、**5 でなければ 参照の読み取りの場面を流さずに中止する**。一時の環境ファイルを直し、使い捨てのアプリを起動し直してから読み直す。プールは最初に借りるときに作られるため、指標は下の台本の暖め（判定に数えない1回）の後に読む。
-- **比べる相手**: 業務データの読み取り・書き込みの上限 5 の今の設定で測った前の結果（業務データの場面の Performance Validation の結果）と並べる。上限 10 の回は流さない。
-- **流す順**（`infrastructure-specification.md` 4.4）: 対象DB の種類ごとに、(1) この節の読み取りの場面を先に流す（書き込みの場面の後に読み取りを流すと、表が大きくなって読み取りの結果が悪い側に寄る）、(2) その後に保存前の確かめつきの作成の場面（`ref` で始まる名前）。深いページのピッカーの参考の測りは置かない。上の「業務データの場面」の読み取りの場面・「業務データの書き込みの場面」と同じ回に流すときも、書き込みの場面はこの節の場面の後に置く。
-- **種を入れた後の確かめ**（NFR2.4）: 表ごとの行の数（`biz_code200` 200・`biz_code201` 201・`biz_item` 100,000。種の台本の最後の行に出る）と、上の 2B' の目印の語の当たりの数（0 でないこと）を数えてから流す。MySQL・MariaDB の種は `--default-character-set=utf8mb4` で流す（上の 2B のとおり）。表の大きさは上の「業務データの場面」の 3 の決まり（プールの 80% 以内）で測る（足す表は数百 KB の見込みで、値は変わらない見込み）。
-- **判定**: 業務データの場面と同じく、`iteration_duration`（単調な時計）で判定し、`http_req_duration{name:…}` は並べて記録するだけ。503（時間切れ・借りられない）は `checks` の率 1 を下回って不合格になる。満たさなくても目標と物差しを緩めず、Not Met として依頼者に諮る（NFR2.3・NFR2.5）。
+- **読み取りのプールの上限は 5**: 上の「業務データの場面」の 1B の後、アプリを起動する前に、アプリの一時の環境ファイルに `MASTERSMITH_TARGET_DB_POOL_MAXIMUM_SIZE=5` を足す（`docker/perf/compose.yaml` は変えない。既定は 10 で、書き忘れるとプールが尽きる形の確かめが成り立たないまま合格しうる）。参照の2つの設定（`MASTERSMITH_TARGET_DB_QUERY_TIMEOUT_REFERENCE`・`MASTERSMITH_TARGET_DB_REFERENCE_READ_TOTAL`）は書かない（既定の 5s・10s で流す）。
+- **中止の条件**: 流す前に、使い捨てのアプリの `/actuator/metrics/hikaricp.connections.max`（`pool=mastersmith-target-db`）を読み、**5 でなければ 参照の読み取りの場面を流さずに中止する**。一時の環境ファイルを直し、使い捨てのアプリを起動し直してから読み直す。プールは最初に借りるときに作られるため、指標は下の台本の暖め（判定に数えない1回）の後に読む。
+- **比べる相手**: 業務データの読み取り・書き込みの上限 5 の今の設定で測った前の結果（業務データの場面の性能の確かめの結果）と並べる。上限 10 の回は流さない。
+- **流す順**: 対象DB の種類ごとに、(1) この節の読み取りの場面を先に流す（書き込みの場面の後に読み取りを流すと、表が大きくなって読み取りの結果が悪い側に寄る）、(2) その後に保存前の確かめつきの作成の場面（`ref` で始まる名前）。深いページのピッカーの参考の測りは置かない。上の「業務データの場面」の読み取りの場面・「業務データの書き込みの場面」と同じ回に流すときも、書き込みの場面はこの節の場面の後に置く。
+- **種を入れた後の確かめ**: 表ごとの行の数（`biz_code200` 200・`biz_code201` 201・`biz_item` 100,000。種の台本の最後の行に出る）と、上の 2B' の目印の語の当たりの数（0 でないこと）を数えてから流す。MySQL・MariaDB の種は `--default-character-set=utf8mb4` で流す（上の 2B のとおり）。表の大きさは上の「業務データの場面」の 3 の決まり（プールの 80% 以内）で測る（足す表は数百 KB の見込みで、値は変わらない見込み）。
+- **判定**: 業務データの場面と同じく、`iteration_duration`（単調な時計）で判定し、`http_req_duration{name:…}` は並べて記録するだけ。503（時間切れ・借りられない）は `checks` の率 1 を下回って不合格になる。満たさなくても目標と物差しを緩めず、Not Met として依頼者に諮る。
 - 台本の全体を `caffeinate -dims` で包み、流した後に `pmset -g log` で眠りが無かったかを確かめる。試験の間は配備したアプリを止め、MySQL・MariaDB の回では手元の監視（lgtm）を動かさない（上の「業務データの場面」と同じ）。
 
 ```bash
@@ -1428,17 +1428,17 @@ caffeinate -dims zsh "$D/ref-run.sh" "$D" "$KIND"
 
 ## 他テーブル参照の保存前の確かめの場面
 
-`perf/k6/scenarios.js` の `refCreateChecked` を、上の「他テーブル参照の読み取りの場面」と同じ使い捨ての環境で、対象DB の種類ごとに流す。種の流し込みと試し走りは Build and Test、3種類の判定は Performance Validation。
+`perf/k6/scenarios.js` の `refCreateChecked` を、上の「他テーブル参照の読み取りの場面」と同じ使い捨ての環境で、対象DB の種類ごとに流す。種の流し込みと試し走りはまとめの検査のとき、3種類の判定は性能の確かめのとき。
 
 | 場面 | すること（1回の繰り返しに要求1つ。待ちなし） | 判定（閾値は緩めない） |
 |---|---|---|
 | `refCreateChecked` | `biz_refcreate` の作成（`POST /api/tables/rows`）。必須（NOT NULL）の参照項目 `code`（`biz_code200` の `code` を指す REFERENCE）に `K1`〜`K200` を VU と繰り返しの番号で回して入れる。保存前の確かめ（必須の参照項目の状態の読み取りと、値の確かめ）を通って 201 | `iteration_duration{scenario:refCreateChecked}` の p95 < 1000 ms と `checks` の率 1 |
 
-- **足す順**: 参照の読み取りの表の後、最後の GRANT の前に、種の台本が参照元 `biz_refcreate`（自動の採番の主キー `id`・NOT NULL の `code`。行は入れない。外部キーは置かない）を3種類で同じ形に作る。新しい GRANT の文は足さない（最後の GRANT に入る）。DSL（`make-biz-dsl.mjs`）にも同じ形を書く。`biz_new` の `ref_id` には参照の options を足さない（既存の書き込みの場面の結果を変えないため。NFR2.23）。
+- **足す順**: 参照の読み取りの表の後、最後の GRANT の前に、種の台本が参照元 `biz_refcreate`（自動の採番の主キー `id`・NOT NULL の `code`。行は入れない。外部キーは置かない）を3種類で同じ形に作る。新しい GRANT の文は足さない（最後の GRANT に入る）。DSL（`make-biz-dsl.mjs`）にも同じ形を書く。`biz_new` の `ref_id` には参照の options を足さない（既存の書き込みの場面の結果を変えないため）。
 - **setup の前提**（前の場面の状態に頼らない）: setup でロール `perf-biz-refwriter`（スキーマ `bizperf` を READ、`biz_refcreate` を FULL・CREATE、`biz_code200` を READ）を用意して試験用の利用者に割り当て、1人ずつログインして作業ロールを保存し、`biz_refcreate` の定義（`purpose` は `CREATE`）で書き込みが使え `code` の参照の状態が `AVAILABLE` であることを確かめてから始める。書き込みの設定（`MASTERSMITH_TARGET_DB_WRITE_*`）は上の「業務データの書き込みの場面」と同じく、アプリの一時の環境ファイルに置く。DSL の適用は `bizPrepare` が行う（先に流す）。作った行と監査は使い捨ての環境に残る。
-- **種の後の確かめ**（基盤の設計 R-03）: 種の台本の最後の行の数の出力で、参照先 `biz_code200` が 200 行、`biz_refcreate` が **0 行**であることを確かめてから流す（前の回の行が残っていると、作成の重さの条件がそろわない）。MySQL・MariaDB の種は `--default-character-set=utf8mb4` で流す。
+- **種の後の確かめ**: 種の台本の最後の行の数の出力で、参照先 `biz_code200` が 200 行、`biz_refcreate` が **0 行**であることを確かめてから流す（前の回の行が残っていると、作成の重さの条件がそろわない）。MySQL・MariaDB の種は `--default-character-set=utf8mb4` で流す。
 - **流す前に毎回 0 行にする**: `refCreateChecked` は流すたびに `biz_refcreate` に行を作るため、流す前に毎回種から入れ直す（または上の 2B' と同じ形で `SELECT COUNT(*) FROM bizperf.biz_refcreate` を流し、0 でなければ種から作り直す）。種の台本は最後に `biz_refcreate` が 0 行であることを流れた先の DB で確かめ、0 行でなければ誤り（目印 `biz_refcreate_must_be_empty`）で止まる（行の値も数も出さない）。そこで止まったときは前の回の行が残っているので、種から入れ直す。
-- **流す順**（`infrastructure-specification.md` 4.4）: 対象DB の種類ごとに、(1) 上の参照の読み取りの場面、(2) `refCreateChecked`、(3) 既存の書き込みの場面（「業務データの書き込みの場面」）。書き込みで表が増えると読み取りが悪い側に寄るため。
+- **流す順**: 対象DB の種類ごとに、(1) 上の参照の読み取りの場面、(2) `refCreateChecked`、(3) 既存の書き込みの場面（「業務データの書き込みの場面」）。書き込みで表が増えると読み取りが悪い側に寄るため。
 - **2つのプールの待ちの時間切れ**: 場面の前と後で、使い捨てのアプリの `/actuator/metrics/hikaricp.connections.timeout` を、読み取りのプール（`pool=mastersmith-target-db`）と書き込みのプール（`pool=mastersmith-target-db-write`）の両方で読み、累計の差を記録する（保存前の確かめは読み取りの接続を返してから書き込みの接続を借りる）。
 - **読み取りのプールの上限は 5**（上の「他テーブル参照の読み取りの場面」と同じ設定・中止の条件で流す）。読み取りのプールの上限 10 で測った書き込みの場面の値と並べて読むときは、**上限が違う**ことを結果の表に書く（上限 10 の回も流すかは、試験の計画で決める）。
 - **判定**: `iteration_duration`（単調な時計）で判定し、`http_req_duration{name:refCreateChecked}` は並べて記録するだけ。503 は `checks` の率 1 を下回って不合格になる。満たさなくても目標と物差しを緩めず、Not Met として依頼者に諮る。

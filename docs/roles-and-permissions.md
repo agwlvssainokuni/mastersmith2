@@ -128,7 +128,7 @@
 - **アイコンの一覧**: 許したアイコンの名前は `backend/src/main/resources/navigation/allowed-icons.txt`（1行に1つ。`#` で始まる行と空行は読まない）にあります。DSL の `icon` が無い・空・一覧に無い（大文字と小文字・前後の空白も区別）ときは `list` になります。画面（サイドバーとホームのカード。`frontend/src/app/navigation/navIcon.ts` の1か所）は、`icon` が一覧にあり `list` でなければその名前を使い、`list` のときは `tableKind` で `TABLE` → `table`・`VIEW` → `view`、まとまり（移れない項目）は `folder`、種類の分からない移れる項目は `list` を出します（`icon` に `list` を書いた項目も、指定なしと同じ扱いになります）。ファイルが無い・読めない・名前が無い・`list` が無い・名前が重なるときは起動を止めます。make-you-chic-ui の固定先を上げてアイコンが変わったら、このファイルと `frontend/src/app/registry/allowedIcons.ts` の両方を直してください（一致は `frontend/src/app/registry/allowedNavIcons.test.ts` が、make-you-chic-ui の `Icon` の登録の名前に対する画面の欠けは型の検査の `ALL_ICONS_COVERED` が確かめます）。
 - **監査とログ**: 監査に残しません。指標は既存の `http.server.requests` だけです。
 - **受け入れた制約**:
-  - p95 の警報はありません（応答時間の目標の確かめは Performance Validation で行います）。
+  - p95 の警報はありません（応答時間の目標は、負荷の試験（`perf/README.md`）で確かめます）。
 
 ## ロール・グループ・権限の受け渡しの画面
 

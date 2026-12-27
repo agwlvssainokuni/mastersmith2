@@ -180,7 +180,7 @@ docker compose start app         # 止めたコンテナをそのまま起動す
 
 ### 台本で決まった組を数える（`scripts/count-db-copy.mjs`）
 
-配備の前後に毎回数える組（利用者・管理者・停止・DSL の版・プレビュー・ロール・割り当て・監査の種類ごとの件数・スキーマの版など）は、台本 `scripts/count-db-copy.mjs` で数えます（Intent 261108-ci-checks-release。前にホームの下に置いていた `count-db.sh`・`count-db2.sh`・`count-db3.sh` と Java の補助を1つにまとめた）。前提は JDK（11 以上の `java`）と、Gradle のキャッシュの H2 の jar（`./gradlew` を一度でも流していればある）です。docker は使いません。
+配備の前後に毎回数える組（利用者・管理者・停止・DSL の版・プレビュー・ロール・割り当て・監査の種類ごとの件数・スキーマの版など）は、台本 `scripts/count-db-copy.mjs` で数えます（2026-11-08。前にホームの下に置いていた `count-db.sh`・`count-db2.sh`・`count-db3.sh` と Java の補助を1つにまとめた）。前提は JDK（11 以上の `java`）と、Gradle のキャッシュの H2 の jar（`./gradlew` を一度でも流していればある）です。docker は使いません。
 
 ```bash
 node scripts/count-db-copy.mjs --copy ~/.mastersmith-backup/<バックアップのファイル> --since <起点の時刻>

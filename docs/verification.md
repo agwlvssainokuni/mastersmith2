@@ -37,10 +37,10 @@
 入口は2つあります。
 
 - **全件の `./gradlew verify`**: 上の表のすべて。CI は引数なしのこれを流します。手元では次の場面で必ず流します。
-  - Intent の最後の Build and Test（`:backend:cleanTest :backend:cleanIntegrationTest` を付けて流し、テストの件数とカバレッジの実測を記録する）
+  - まとまった変更を終えたときのまとめの検査（`:backend:cleanTest :backend:cleanIntegrationTest` を付けて流し、テストの件数とカバレッジの実測を記録する）
   - リリースの前（リリースする `main` のコミットを記録する前）
   - Dependabot の知らせ（依存の版と lockfile の更新）の取り込みの前
-- **`./gradlew verifyQuick`**: 上の場面以外の Bolt の統合の前に流します。`verify` と同じ段の表と順から、2つのタスク（結合テストとバックエンドのカバレッジの下限の判定）を外し、JaCoCo の報告を単体テストだけの参考値に置き換えたものです。外した結合テストとバックエンドのカバレッジの下限は、次の全件の `verify` と CI（統合の後の再確認）で確かめます。
+- **`./gradlew verifyQuick`**: 上の場面以外の、作業ブランチの統合の前に流します。`verify` と同じ段の表と順から、2つのタスク（結合テストとバックエンドのカバレッジの下限の判定）を外し、JaCoCo の報告を単体テストだけの参考値に置き換えたものです。外した結合テストとバックエンドのカバレッジの下限は、次の全件の `verify` と CI（統合の後の再確認）で確かめます。
 
 ```bash
 ./gradlew verifyQuick                              # 結合テストを流さない
@@ -66,7 +66,7 @@
 - 1つのタスクが失敗したら後ろの段を流さないのは `verify` と同じです。どちらの入口でも、WAR（`backend/build/libs/mastersmith.war`）は 9 の段で作られます。
 - タスクの一覧と順は `./gradlew verifyQuick --dry-run` で確かめられます。`node scripts/verify-graph-check.mjs` は、`verify` の一覧が変わっていないこと、`verifyQuick` の一覧と順、下の `-P` の誤りの扱いを `--dry-run` だけで確かめます（テストは流しません）。
 - この台本は、検査の入口（`build.gradle.kts`・`backend/build.gradle.kts` の段やタスク）を変えたときに手で流す回帰の確かめです。`verify` にも CI にも入っていません（台本そのものは、ほかの `scripts/` の台本と同じくライセンスヘッダー・書式・リンタの検査の対象です。下の「道具の採用の理由と、台本の扱い」）。
-- 比べの元 `scripts/verify-graph-baseline.txt` は、今の `verify` のタスクの一覧（`--dry-run` の出力のタスクのパスの行だけ、出力の順のまま）です。`verify` の段やタスクを意図して変える Intent では、変えた後に `./gradlew verify --dry-run` を流して比べの元を取り直し、取り直したことと前後の差を、その Intent の記録に書きます。取り直さないと台本の項目 1 が誤って落ちます。
+- 比べの元 `scripts/verify-graph-baseline.txt` は、今の `verify` のタスクの一覧（`--dry-run` の出力のタスクのパスの行だけ、出力の順のまま）です。`verify` の段やタスクを意図して変えるときは、変えた後に `./gradlew verify --dry-run` を流して比べの元を取り直し、取り直したことと前後の差を、コミットのメッセージに書きます。取り直さないと台本の項目 1 が誤って落ちます。
 
 #### 結合テストを絞る（`-PitTests`）
 
@@ -79,8 +79,8 @@
 
 - `-PitForks=<N>` を付けると、結合テストを N 個の JVM に分けて並べて流します。付けないときは今までどおり1つの JVM で流します。1 以上の整数でない値は、理由を示して失敗します。
 - 全件の `./gradlew verify -PitForks=<N>` と、`-PitTests` を付けた `verifyQuick` に効きます。
-- CI（`.github/workflows/ci.yml` の `verify` の job）でも使います（Intent 261108-ci-checks-release）。CI は `./gradlew verify -PitForks="$IT_FORKS"` を流し、N は手動の実行（`workflow_dispatch`）の入力 `it_forks` があればその値、無ければ ci.yml の `env` の `IT_FORKS_DEFAULT`（既定 3。下の「CI の上の比べ」で決めた）です。手動で N を変えて流すときは `gh workflow run ci.yml --ref <ブランチ> -f it_forks=<N>` です。値は 1〜8 の整数に限り、外れたら CI の手順が止まります（実行環境の資源を使い切らないため）。
-- CI の上の比べ: 2026-11-11 に、同じコミット（`e566faa4`）で CI の手動の実行を `it_forks` 2・3 の交互に3回ずつ流し、検査の job（`./gradlew verify`）の始めから終わりまでの時間を測りました（Intent 261110-deps-forks-review）。6回とも1回目の試行で通り、失敗・不安定なテストは出ませんでした。中央値は N=3 が約 7 分短く、既定を 3 に決めました（差が 1 分未満なら 2 を選ぶ決まりでした）。GitHub のホストの実行環境の揺れを含みます。
+- CI（`.github/workflows/ci.yml` の `verify` の job）でも使います（2026-11-08）。CI は `./gradlew verify -PitForks="$IT_FORKS"` を流し、N は手動の実行（`workflow_dispatch`）の入力 `it_forks` があればその値、無ければ ci.yml の `env` の `IT_FORKS_DEFAULT`（既定 3。下の「CI の上の比べ」で決めた）です。手動で N を変えて流すときは `gh workflow run ci.yml --ref <ブランチ> -f it_forks=<N>` です。値は 1〜8 の整数に限り、外れたら CI の手順が止まります（実行環境の資源を使い切らないため）。
+- CI の上の比べ: 2026-11-11 に、同じコミット（`e566faa4`）で CI の手動の実行を `it_forks` 2・3 の交互に3回ずつ流し、検査の job（`./gradlew verify`）の始めから終わりまでの時間を測りました（2026-11-10）。6回とも1回目の試行で通り、失敗・不安定なテストは出ませんでした。中央値は N=3 が約 7 分短く、既定を 3 に決めました（差が 1 分未満なら 2 を選ぶ決まりでした）。GitHub のホストの実行環境の揺れを含みます。
 
   | N | 1回目 | 2回目 | 3回目 | 中央値 |
   |---|---|---|---|---|
@@ -89,7 +89,7 @@
 
 - 並べた CI で失敗・不安定なテストが続いたときは、`IT_FORKS_DEFAULT` を `"1"` に戻すコミットで1つの JVM に戻し、原因を確かめます。
 - 各 JVM の JaCoCo の記録は同じ `backend/build/jacoco/integrationTest.exec` に追記されます。並べるとテストの JVM のヒープ（1 つあたり 1g）と対象DB のコンテナが N 倍になりうるため、N は手元の資源に合わせて選んでください。並べて落ちるテストが出たときは、原因を確かめてから並べ方を決め直します。
-- 推奨は **N=3** です。2026-11-08 に、8 CPU・16GiB の PC（colima は 4 CPU・6GiB）で `./gradlew :backend:cleanIntegrationTest :backend:integrationTest` を N ごとに1回ずつ流して測りました（Intent 261107-verify-quick-local）。どの N でも 1,716 件が通り（失敗 0 件、飛ばし 10 件）、N=3 が最も速くなりました。N=4 で遅くなったのは、colima の CPU（4）をテストの JVM と対象DB のコンテナで取り合ったためと見ています（確かめてはいません）。各 N を1回ずつ測っただけなので、揺れを含みます。PC や colima の資源が違うときは、測り直して選んでください。
+- 推奨は **N=3** です。2026-11-08 に、8 CPU・16GiB の PC（colima は 4 CPU・6GiB）で `./gradlew :backend:cleanIntegrationTest :backend:integrationTest` を N ごとに1回ずつ流して測りました（2026-11-07）。どの N でも 1,716 件が通り（失敗 0 件、飛ばし 10 件）、N=3 が最も速くなりました。N=4 で遅くなったのは、colima の CPU（4）をテストの JVM と対象DB のコンテナで取り合ったためと見ています（確かめてはいません）。各 N を1回ずつ測っただけなので、揺れを含みます。PC や colima の資源が違うときは、測り直して選んでください。
 
   | N | 結合テストの時間 | N=1 に比べた速さ | colima の VM のメモリの最大 |
   |---|---|---|---|
@@ -195,8 +195,8 @@ CI の実行ごとに、JaCoCo の HTML の報告（`backend/build/reports/jacoc
 ### 道具の採用の理由と、台本の扱い
 
 - cloc は GPL-2.0 の道具です。CI と手元で規模を数えるために動かすだけで、WAR やイメージには入れず、ソースにも組み込みません。CI では版を固定せず、`ubuntu-latest` の apt の版を入れます。報告に版が出ます。
-- ルートの `scripts/` の台本（`program-size.mjs`・`ci-summary.mjs`・`verify-graph-check.mjs`・`ci-attempts.mjs`・`ops-readonly-check.mjs`・`count-db-copy.mjs`）は、ライセンスヘッダー・書式（Prettier）・リンタ（oxlint・ESLint）の検査の対象です（Intent 261108-ci-checks-release での依頼者の決定。前の Intent 261108-ci-size-coverage では対象の外としていた）。道具と設定は `frontend/` のものを使い回し（`frontend/package.json` の `format:check`・`lint:scripts`、`frontend/scripts/check-license-header.mjs`）、`./gradlew verify` の 1〜3 の段と、コミットの直前の Prettier の確認（`.pre-commit-config.yaml`）で確かめます。
-- 本体の機能ではないため、単体テストは置きません（Intent 261108-ci-size-coverage での依頼者の読み方を引き継ぐ）。変えたときは、手元で流して出力を確かめてください。
+- ルートの `scripts/` の台本（`program-size.mjs`・`ci-summary.mjs`・`verify-graph-check.mjs`・`ci-attempts.mjs`・`ops-readonly-check.mjs`・`count-db-copy.mjs`）は、ライセンスヘッダー・書式（Prettier）・リンタ（oxlint・ESLint）の検査の対象です（2026-11-08 の依頼者の決定。それまでは対象の外としていた）。道具と設定は `frontend/` のものを使い回し（`frontend/package.json` の `format:check`・`lint:scripts`、`frontend/scripts/check-license-header.mjs`）、`./gradlew verify` の 1〜3 の段と、コミットの直前の Prettier の確認（`.pre-commit-config.yaml`）で確かめます。
+- 本体の機能ではないため、単体テストは置きません（2026-11-08 の依頼者の決定）。変えたときは、手元で流して出力を確かめてください。
 
 ## コードの健全性の計測（定期のワークフロー）
 
@@ -256,7 +256,7 @@ node scripts/ci-attempts.mjs --from <前のリリース> --no-logs    # 失敗�
 - まとめてプッシュした途中のコミットには CI の実行がありません（「実行なし」と出る）。CI は先頭のコミットで走るため、途中のコミットは先頭の実行で確かめたことになります。
 - 出力の最初に範囲の両端の SHA を出します。手元の `origin/*` が古いと範囲がずれるため、流す前に `git fetch origin` します。
 - 終了コード: 0 は先頭のコミットの CI が通っている（push の実行のうち最も新しいものの最後の試行が success。手動の実行（`it_forks` の比べなど）は表に出すだけで判定に使わない）、1 は通っていない（push の実行が無いを含む）、2 は走っている最中（終わるのを待って流し直す）、3 は道具の誤り（gh が無い・範囲のコミットが見つからないなど）。前のコミットの失敗は、先頭が通っていれば終了コードを変えず、表とまとめに出します。
-- リリースの直前（Build and Test の後に記録のコミットを積んだ後も）に流し直し、リリースする `main` のコミットまでが通っていることを確かめます。
+- リリースの直前（まとめの検査の後にコミットを積んだ後も）に流し直し、リリースする `main` のコミットまでが通っていることを確かめます。
 - 失敗した試行のログは、GitHub の保存の期限（既定 90 日）を過ぎると読めません（「ログ: 読めない」と出る）。
 
 ## ビルドした WAR での画面の確認（E2E）
@@ -328,14 +328,12 @@ WAR をビルドし、一時ディレクトリの内部DBで起動して、`fron
 
 050 について:
 
-- 流れの確かめではないため、「機能の Intent ごとに代表の流れを1本まで」の本数に数えません。
 - 最初の画面の時間（目標は手元の PC でキャッシュが空の状態から 2 秒以内）は記録だけで、失敗にはしません。CSP の違反と、見た目の設定が `sans` のときの Noto Serif JP のフォントの読み込みは失敗にします。
 - 既知の違反は `frontend/e2e/support/axe.ts` の `KNOWN_VIOLATIONS` に名前と対象を指定して扱います。一覧は空で、どの違反も失敗にします。一覧に載せた既知の違反が消えたときも失敗にするため、一覧を変えたときはこの文書も見直します。
 - 050 だけを流すときも Mailpit と見本の PG の起動が要ります（`./gradlew e2eTest -Pe2e.files=e2e/050-display-accessibility.e2e.ts`）。
 
 060 について:
 
-- 流れの確かめではないため、「機能の Intent ごとに代表の流れを1本まで」の本数に数えません。
 - 組ごとに、ログインの画面から初期管理者でログインし、サイドバーの「利用者の招待」から開きます。一覧の API（`GET /api/admin/invitations?page=…`）の答えだけを見本（`frontend/e2e/support/invitationFixtures.ts`）に差し替えます。招待の入力と取り消しの確かめの Modal は開くだけで、要求は送りません。
 - ログインの後は利用者の設定が当たるため、組のテーマと文字の大きさは、ログイン（`POST /api/auth/login`）と復元（`POST /api/auth/session/refresh`）の本物の応答の `user.theme`・`user.fontSize` の2項目だけを書き換えて当てます（`frontend/e2e/support/loginPreferences.ts`）。サーバーの状態（利用者の設定）は変えません。070 はログインの前の画面のため表示の設定の鍵（`mastersmith.display-settings`）で当て、080 はプリファレンスの答え（`GET /api/me/preferences`）の差し替えで当てます（どちらも `loginPreferences.ts` は使いません）。
 - 一覧と次のページの時間（目標は一覧 2 秒・次のページ 1.5 秒）は記録だけで、失敗にはしません。CSP の違反、画面の問題、本物の一覧の応答と見本の形の違いは失敗にします。測定は招待の API で招待を 21 件置くため、1 回の実行で Mailpit に 21 通のメールが届きます（Mailpit は消しません）。招待を使える設定が無い WAR では、測定を飛ばして理由を注記に残します（E2E の WAR には SMTP とベース URL が渡るため、念のための備え）。
@@ -344,7 +342,6 @@ WAR をビルドし、一時ディレクトリの内部DBで起動して、`fron
 
 070 について:
 
-- 流れの確かめではないため、「機能の Intent ごとに代表の流れを1本まで」の本数に数えません。
 - 登録の完了の画面はログインの前の画面のため、組のテーマと文字の大きさは 050 と同じく、読み込みの前に表示の設定の鍵（`mastersmith.display-settings`）へ置いて当てます（`loginPreferences.ts` は使いません）。
 - フォームの状態は、確かめの API（`POST /api/registration/verify`）の答えだけを見本（`frontend/e2e/support/registrationFixtures.ts` の `VERIFY_SAMPLE`、どの招待にも当たらないトークン `a11y-sample-token`）に差し替えて出します。使えないリンクの状態は、差し替えずにフラグメントの無い `/register` を開いて出します。完了の要求は送らず、サーバーの状態（内部DB・監査・招待）を変えません。
 - 既知の違反は `frontend/e2e/support/axe.ts` の `REGISTRATION_KNOWN_VIOLATIONS` に画面の状態ごとの名前で扱います。どの状態も空です。ほかの違反と、一覧と一致しない既知の違反は失敗にします。CSP の違反も失敗にします。
@@ -354,7 +351,6 @@ WAR をビルドし、一時ディレクトリの内部DBで起動して、`fron
 
 - 表示のタイムゾーン: `GET /api/me/preferences` の取得の回数は、ログインの直後に表示のタイムゾーンの提供元が 1 回（`GETS_BY_DISTRIBUTION`）、プリファレンスの画面を開くと画面自身が 1 回（`GETS_BY_PREFERENCES_SCREEN`）で、080・100 は差し替えをログインの前に置くため、どちらも差し替えに当たる（合計 2 回。`expect.poll` で待って確かめる。`frontend/e2e/support/preferencesFixtures.ts` の定数）。見本は `preferencesSample(theme, fontSize, displayTimeZone = null)` の 5 項目で、`hasPreferencesShape` は 5 つ目（文字列か `null`）まで確かめる。080 は、保存済みの名前を今のブラウザが解釈できない見本（`Mars/Olympus`）の状態 `preferences-zone-unresolvable`（警告の Alert と、選択が「ブラウザに合わせる」に見えること）も検査します。ブラウザのタイムゾーンは Playwright の `timezoneId: 'Asia/Tokyo'` で明示に固定します。
 
-- 流れの確かめではないため、「機能の Intent ごとに代表の流れを1本まで」の本数に数えません。
 - 組ごとに、ログインの画面から初期管理者でログインし、ユーザーメニューの「プリファレンス」「パスワードの変更」から開きます。プリファレンスの画面は開いた時点に内部DB の値へ画面をそろえるため、組のテーマと文字の大きさは、`GET /api/me/preferences` の答えだけを見本（`frontend/e2e/support/preferencesFixtures.ts`、氏名は `検査 太郎`）に差し替え、そのそろえ（本物の `applyUserPreferences`）で当てます。ブランドカラーは 050 と同じく `/api/appearance` の差し替えです。`loginPreferences.ts` は使いません。
 - 画面の確かめの誤りの状態は、氏名を空にして「保存する」、3つを空のまま「変更する」で出します。検査では `PUT`・`POST /api/me/…` を送りません（送られていれば失敗）。
 - 既知の違反は、状態ごとの名前の一覧（`frontend/e2e/support/axe.ts` の `PREFERENCES_KNOWN_VIOLATIONS`）で扱います。一覧は空です。ほかの違反と、一覧と一致しない既知の違反は失敗にします。CSP の違反も失敗にします。
@@ -374,7 +370,6 @@ WAR をビルドし、一時ディレクトリの内部DBで起動して、`fron
 
 100 について:
 
-- 流れの確かめではないため、「機能の Intent ごとに代表の流れを1本まで」の本数に数えません。
 - 組ごとに初期管理者でログインし、ユーザーメニューの「プリファレンス」を開いて組を当て（080 と同じく `GET /api/me/preferences` の答えを見本に差し替える）、その後は読み込み直さずに画面の中で移ります（サイドバーの「DSL」の「投入」のタブ、見つからない画面 `/e2e-app-text-contrast-not-found`）。ログインの状態は利用者の保存した設定を持ち、読み込み直すとそれに戻るためです。
 - 選択のまとまりの誤りは、`PUT /api/me/preferences` だけを 400 `VALIDATION_FAILED` の見本（`frontend/e2e/support/preferencesFixtures.ts` の `preferencesValidationProblem`、テーマの項目の誤り）に差し替えて出します。保存・投入の要求はサーバーへ送りません（送られていれば失敗）。対象の要素が出ていることを確かめてから検査し、押した後はマウスを要素の外へ移して、hover でない状態の色を検査します。あわせて、プリファレンスの画面の「保存する」（primary のボタン）にマウスを重ね、背景が hover の色に変わったことを確かめてから検査します（要求は送りません）。
 - 既知の違反はありません。100 の中の `STATE_KNOWN_VIOLATIONS` は空で、どの違反も失敗にします。一覧に組と状態と要素を指定して載せた既知の違反が一覧どおりに当たらなければ（当たらなくなったときも）失敗にする仕組みは残しています。
@@ -395,7 +390,6 @@ WAR をビルドし、一時ディレクトリの内部DBで起動して、`fron
 
 120 について:
 
-- 流れの確かめではないため、「機能の Intent ごとに代表の流れを1本まで」の本数に数えません。
 - 組ごとに、ログインの画面から初期管理者でログインし、サイドバーの「利用者の管理」から開きます。組のテーマと文字の大きさは 060 と同じくログインと復元の本物の応答を書き換えて当てます（`loginPreferences.ts`）。
 - 管理の API（`/api/admin` ちょうどと `/api/admin/` の下）は、ページごとに1つの差し替えの口（`frontend/e2e/support/adminApiRoute.ts`）で受けます。一覧の GET と止める操作の POST は見本（`frontend/e2e/support/userAdminFixtures.ts`。2語の氏名・長いメールアドレス・ロック中・利用停止・管理者・「あなた」の行）で返し、見本の無い GET は本物へ通さず通信の失敗で返し、GET 以外で見本の無い要求は打ち切って記録します。組の終わりに、口が受けた件数が 1 以上で、打ち切った要求が 0 件であることを確かめます（内部DB と Mailpit に書きません）。
 - 差し替えた失敗（409・通信の失敗）に Chrome が出す「Failed to load resource:」の表示は、位置の URL が管理の API の道のものだけを 120 の中で数えて引きます（共有の `support/pageProblems.ts` は変えません）。CSP の違反とほかの問題は失敗にします。既知の違反はありません。
@@ -405,7 +399,6 @@ WAR をビルドし、一時ディレクトリの内部DBで起動して、`fron
 
 130 について:
 
-- 流れの確かめではないため、「機能の Intent ごとに代表の流れを1本まで」の本数に数えません。
 - 組ごとに、ログインの画面から初期管理者でログインし、サイドバーの「DSL」から DSL の管理の画面を開きます。差し替えるのは DSL の管理の画面の読み込みの API（`GET /api/admin/dsl/` の下）だけで、403・`ACCESS_DENIED` の見本（130 の中の定数。`detail` に画面に出てはいけない目印の文字を入れる）を返します。ほかの管理の API は差し替えず、管理の API への GET 以外の要求を送らないことを確かめます。
 - 組のテーマと文字の大きさと、上の帯のアバターの頭文字が2文字になる架空の2語の氏名は、060 と同じくログインと復元の本物の応答を書き換えて当てます（`frontend/e2e/support/loginPreferences.ts` の省略できる `displayName`。渡さない 060 の動作は変わりません）。サーバーの状態（初期管理者の印・氏名・設定）は変えません。
 - S6 が出た後のログインの状態の読み直し（`POST /api/auth/session/refresh`）の応答を待ってから確かめます。E2E には初期管理者しかおらず、読み直しの後も管理者のままのため、S6 のまま続きます。管理者でない利用者が URL を開いたときの S6 は、部品のテスト（`frontend/src/app/routing/`）で確かめます。
@@ -415,13 +408,13 @@ WAR をビルドし、一時ディレクトリの内部DBで起動して、`fron
 
 140・150 について:
 
-- 140 は流れの確かめではないため、「機能の Intent ごとに代表の流れを1本まで」の本数に数えません。150 はロールと権限の代表の流れ（作業ロールの切り替えを含む）です。
+- 150 はロールと権限の代表の流れ（作業ロールの切り替えを含む）です。
 - 140 は管理の API をすべて差し替えの口（`frontend/e2e/support/adminApiRoute.ts`）で受け、本物の利用者・ロール・グループを作りません。画面の時間の測りの値は注記と添付 `u6-screen-ms` に記録するだけで、成否にしません。
 - 150 は走らせるごとに一意の名前（`E2EF_` と実行の印）の DSL・利用者・ロール・グループを作り、後始末をしません。適用中の DSL は 150 の `E2EF_` のものに置き換わります（後の番号の E2E は自分で DSL を適用し直します）。
 
 160・170・180・185 について:
 
-- 160 は流れの確かめではないため、「機能の Intent ごとに代表の流れを1本まで」の本数に数えません。170 は業務のメニューの代表の流れです。
+- 170 は業務のメニューの代表の流れです。
 - 160 は骨組みの API（`/api/me/work-role`・`/api/me/navigation`・`/api/me/permissions/` の下）を差し替えの口（`frontend/e2e/support/frameApiRoute.ts`）で、業務データの API（`/api/tables/*`）を差し替えの口（`frontend/e2e/support/businessDataApiRoute.ts`）で受け、内部DB に書きません。画面の時間の測りの値は注記と添付 `u7-screen-ms` に記録するだけで、成否にしません。
 - 170 は業務データの API だけを型を付けた1つの見本（`frontend/e2e/support/businessDataFixtures.ts`）で差し替えます。業務データの本物の応答との形の比べは、代表の流れ 180 が受け持ちます。
 - 170 は走らせるごとに一意の名前（`E2EI_` と実行の印）の DSL・ロール・利用者を作り、後始末をしません。適用中の DSL は 170 の `E2EI_` のものに置き換わります。170 より後に流れる 180 は自分で DSL を適用し直し、185 は業務データの API を差し替えるため、適用中の DSL に頼りません。
