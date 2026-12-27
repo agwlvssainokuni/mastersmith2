@@ -18,7 +18,7 @@
 //
 // 投入の入力のテスト。UTF-8 のバイト数は性質ベースのテスト（fast-check）で
 // TextEncoder と比べる。失敗したときは fast-check が乱数の種（seed）を示すので、その値で再現できる。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it, vi } from 'vitest'
 import {
   MAX_SUBMIT_BYTES,
@@ -50,10 +50,10 @@ describe('submitInput', () => {
     expect(utf8ByteLength('\udc00')).toBe(3)
   })
 
-  it('always agrees with the length of TextEncoder', () => {
+  it('always agrees with the length of TextEncoder', async () => {
     const encoder = new TextEncoder()
     const anyCodeUnit = fc.integer({ min: 0, max: 0xffff }).map((c) => String.fromCharCode(c))
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.oneof(fc.string({ unit: 'grapheme' }), fc.string({ unit: anyCodeUnit })),
         (text) => utf8ByteLength(text) === encoder.encode(text).length,

@@ -19,7 +19,7 @@
 // 写しの関数の性質ベースのテスト（Intent 261016-business-data-views の U3 の L2、D29、U3-NFR4.24・7.10）。
 // fast-check は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に一時的に書いて行い、
 // seed を記録に残す（team.md の Testing Posture）。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import {
   parseReference,
@@ -46,8 +46,8 @@ const bigDecimalText = fc
   )
 
 describe('businessDataParse properties', () => {
-  it('never throws on any JSON and returns undefined or an object', () => {
-    fc.assert(
+  it('never throws on any JSON and returns undefined or an object', async () => {
+    await fc.assert(
       fc.property(anyJson, (body) => {
         for (const result of [
           parseTableDefinition(body, SAMPLE_REF),
@@ -60,9 +60,9 @@ describe('businessDataParse properties', () => {
     )
   })
 
-  it('never throws when any field of a valid page is replaced with any JSON', () => {
+  it('never throws when any field of a valid page is replaced with any JSON', async () => {
     const fields = ['definitionId', 'definitionChanged', 'items', 'page', 'size', 'total']
-    fc.assert(
+    await fc.assert(
       fc.property(fc.constantFrom(...fields), anyJson, (field, value) => {
         const body = wirePage([wireRow('A01')], { [field]: value })
         const result = parseRowPage(body)
@@ -71,8 +71,8 @@ describe('businessDataParse properties', () => {
     )
   })
 
-  it('keeps the digits of BIGINT and DECIMAL values exactly', () => {
-    fc.assert(
+  it('keeps the digits of BIGINT and DECIMAL values exactly', async () => {
+    await fc.assert(
       fc.property(bigDecimalText, bigDecimalText, (price, code) => {
         const page = parseRowPage(wirePage([wireRow(code, { values: { code, price } })]))
         expect(page?.items[0]?.values.price).toBe(price)
@@ -83,8 +83,8 @@ describe('businessDataParse properties', () => {
     )
   })
 
-  it('keeps any string value and any column name as is', () => {
-    fc.assert(
+  it('keeps any string value and any column name as is', async () => {
+    await fc.assert(
       fc.property(fc.string(), fc.string(), (column, value) => {
         const detail = parseRowDetail(wireDetail('A01', { values: { [column]: value } }))
         expect(detail).toBeDefined()
@@ -95,8 +95,8 @@ describe('businessDataParse properties', () => {
   })
 
   // Intent 261029-reference-lookup-cleanup の U3（D3）: 知らない status は入力不可に倒す
-  it('never throws on any reference status and keeps the status one of the three known values', () => {
-    fc.assert(
+  it('never throws on any reference status and keeps the status one of the three known values', async () => {
+    await fc.assert(
       fc.property(fc.boolean(), fc.oneof(fc.string(), anyJson), (lookup, status) => {
         const body = lookup ? wireLookup({ status }) : wireReference({ status })
         const result = parseReference(body)

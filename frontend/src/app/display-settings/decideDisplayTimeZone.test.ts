@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 // @vitest-environment node
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { canInterpretTimeZone } from '../../shared/format/timeZone'
 import { decideDisplayTimeZone } from './decideDisplayTimeZone'
@@ -53,8 +53,8 @@ describe('decideDisplayTimeZone', () => {
     })
   })
 
-  it('always decides a name this browser can interpret', () => {
-    fc.assert(
+  it('always decides a name this browser can interpret', async () => {
+    await fc.assert(
       fc.property(fc.option(fc.string(), { nil: null }), fc.string(), (saved, browser) => {
         const decided = decideDisplayTimeZone(saved, browser)
         expect(canInterpretTimeZone(decided.timeZone)).toBe(true)

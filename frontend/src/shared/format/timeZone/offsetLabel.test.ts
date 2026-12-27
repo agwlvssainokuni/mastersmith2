@@ -19,7 +19,7 @@
 // 時差のラベル（offsetLabel.ts）のテスト。Temporal の道と Intl の道を、道を選ぶ口
 // （timeZoneOffsetTextWith）に Temporal を渡すか null を渡すかで切り替えて、両方を流す（globalThis.Temporal は触らない）。
 // 性質ベースのテストは、失敗すると fast-check が乱数の種（seed）と反例を出力に含めるため、同じ種を fc.assert の seed に渡せば再現できる。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { formatInstant, timeZoneOffsetText } from './index'
 import { formatUtcInstant } from './instantText'
@@ -126,8 +126,8 @@ describe.each(PATHS)('timeZoneOffsetTextWith (%s path)', (_path, temporalOf) => 
     expect(timeZoneOffsetTextWith('UTC', MIN_SECONDS, temporalOf())).toBe('+00:00')
   })
 
-  it('has the property: the offset equals the one cut from formatInstant for any name and instant', () => {
-    fc.assert(
+  it('has the property: the offset equals the one cut from formatInstant for any name and instant', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(...ZONES),
         fc.integer({ min: MIN_SECONDS, max: MAX_SECONDS }),

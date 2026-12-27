@@ -35,7 +35,11 @@ import viteConfig from './vite.config.ts'
 const PERF_EVIDENCE_REDACTOR = '../perf/redact-k6-evidence.mjs'
 
 /** ほかのテストより先に、1つだけで流すテストのファイル（ESLint の設定を読む 2 つ。表示のタイムゾーンの規則の確かめを含む） */
-const ESLINT_CONFIG_TESTS = ['src/eslintImportRules.test.ts', 'src/eslintTimeZoneRule.test.ts']
+const ESLINT_CONFIG_TESTS = [
+  'src/eslintImportRules.test.ts',
+  'src/eslintTimeZoneRule.test.ts',
+  'src/eslintPropertyAwaitRule.test.ts',
+]
 
 export default mergeConfig(
   viteConfig,

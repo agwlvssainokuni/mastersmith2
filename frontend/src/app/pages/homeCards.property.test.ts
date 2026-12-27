@@ -18,7 +18,7 @@
 //
 // ホームのカードを作る関数の性質ベースのテスト（Intent 261102-timezone-ui-polish の U5、D16〜D18、fast-check）。
 // 失敗したときの seed と path は fast-check が出力に示す。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { ALLOWED_ICONS } from '../registry/allowedIcons'
 import type { NavNode } from '../navigation/navigationApi'
@@ -80,8 +80,8 @@ function allIds(nodes: readonly NavNode[]): string[] {
 }
 
 describe('buildHomeCards properties', () => {
-  it('never makes a card for an item that is not in the response, and keeps the response order', () => {
-    fc.assert(
+  it('never makes a card for an item that is not in the response, and keeps the response order', async () => {
+    await fc.assert(
       fc.property(treeArb, loginArb, adminArb, (tree, loginState, registrations) => {
         const cards = buildHomeCards({
           business: { status: 'loaded', response: { items: tree, emptyReason: null } },
@@ -99,8 +99,8 @@ describe('buildHomeCards properties', () => {
     )
   })
 
-  it('makes no admin card unless the user is an administrator, and orders them by order', () => {
-    fc.assert(
+  it('makes no admin card unless the user is an administrator, and orders them by order', async () => {
+    await fc.assert(
       fc.property(treeArb, loginArb, adminArb, (tree, loginState, registrations) => {
         const cards = buildHomeCards({
           business: { status: 'loaded', response: { items: tree, emptyReason: null } },
@@ -124,9 +124,9 @@ describe('buildHomeCards properties', () => {
     )
   })
 
-  it('only makes cards whose path stays inside the application and whose icon is allowed', () => {
+  it('only makes cards whose path stays inside the application and whose icon is allowed', async () => {
     const allowed = new Set<string>(ALLOWED_ICONS)
-    fc.assert(
+    await fc.assert(
       fc.property(treeArb, adminArb, (tree, registrations) => {
         const cards = buildHomeCards({
           business: { status: 'loaded', response: { items: tree, emptyReason: null } },

@@ -21,7 +21,7 @@
 // 「詳細: <表示名> <行のラベル>」と rowActionsName(見える文字, 行のラベル) に必ず含まれる。
 // fast-check は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に一時的に書いて行い、
 // seed を記録に残す（team.md の Testing Posture）。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { rowActionsName } from '../../shared/row-actions/rowActionsName'
 import { rowLabelParts, rowLabelText, rowLinkText } from './rowLabel'
@@ -59,8 +59,8 @@ const cellTimeZone = fc.constantFrom<CellTimeZone>(
 )
 
 describe('rowLabel properties', () => {
-  it('always contains the visible link text in the link name and the row actions name', () => {
-    fc.assert(
+  it('always contains the visible link text in the link name and the row actions name', async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.tuple(columnKind, cellValue), { minLength: 1, maxLength: 4 }),
         fc.string({ minLength: 1 }),

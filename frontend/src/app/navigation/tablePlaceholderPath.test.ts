@@ -20,7 +20,7 @@
 // Intent 261016-business-data-views の U3 の D1・L9 で、業務データの4つの道と isTablePath のテストを足した。
 // 性質ベースのテスト（fast-check）は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に
 // 一時的に書いて行う。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import {
   TABLE_PATHS,
@@ -67,8 +67,8 @@ describe('toTablePlaceholderPath', () => {
     }
   })
 
-  it('round-trips any non-empty names (property)', () => {
-    fc.assert(
+  it('round-trips any non-empty names (property)', async () => {
+    await fc.assert(
       fc.property(
         fc.string({ minLength: 1 }),
         fc.string({ minLength: 1 }),
@@ -122,8 +122,8 @@ describe('toTablePath', () => {
     expect(toTablePath('list', ref)).toBe(toTablePlaceholderPath(ref))
   })
 
-  it('keeps every path inside the app and reads back the names (property)', () => {
-    fc.assert(
+  it('keeps every path inside the app and reads back the names (property)', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(...screens),
         fc.string({ minLength: 1 }),

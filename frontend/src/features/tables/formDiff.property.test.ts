@@ -19,7 +19,7 @@
 // 本文の写しと画面の検証の性質ベースのテスト（Intent 261016-business-data-views の U3 の L5、計画 Step 29、D29）。
 // fast-check は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に一時的に書いて行い、
 // seed を記録に残す（team.md の Testing Posture）。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { countCodePoints } from '../../shared/validation/codePoints'
 import { compareInstants } from '../../shared/format/timeZone'
@@ -45,8 +45,8 @@ const decimalText = fc
   )
 
 describe('formDiff properties', () => {
-  it('never puts an unchanged column into the update body', () => {
-    fc.assert(
+  it('never puts an unchanged column into the update body', async () => {
+    await fc.assert(
       fc.property(
         names,
         fc.dictionary(fc.string(), fc.oneof(fc.string(), fc.constant(null))),
@@ -74,8 +74,8 @@ describe('formDiff properties', () => {
     )
   })
 
-  it('keeps every digit of BIGINT and DECIMAL values', () => {
-    fc.assert(
+  it('keeps every digit of BIGINT and DECIMAL values', async () => {
+    await fc.assert(
       fc.property(decimalText, (text) => {
         const columns = [column('n', { valueType: 'DECIMAL' })]
         const initial = initialInputs(columns, 'update', { n: '0' })
@@ -88,8 +88,8 @@ describe('formDiff properties', () => {
 })
 
 describe('formValidation properties', () => {
-  it('accepts exactly the maximum length and refuses one code point more, surrogate pairs included', () => {
-    fc.assert(
+  it('accepts exactly the maximum length and refuses one code point more, surrogate pairs included', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 200 }),
         fc.constantFrom('a', '𠮷', 'あ', '\ud800'),
@@ -105,8 +105,8 @@ describe('formValidation properties', () => {
     )
   })
 
-  it('compares decimal texts like their numeric values without losing digits', () => {
-    fc.assert(
+  it('compares decimal texts like their numeric values without losing digits', async () => {
+    await fc.assert(
       fc.property(
         fc.bigInt({ min: -(10n ** 30n), max: 10n ** 30n }),
         fc.bigInt({ min: -(10n ** 30n), max: 10n ** 30n }),
@@ -145,8 +145,8 @@ describe('formDiff date time properties', () => {
   const local = column('local', { valueType: 'DATETIME', formPart: 'datetime' })
   const name = column('name')
 
-  it('never sends an untouched date time field whatever the time zone', () => {
-    fc.assert(
+  it('never sends an untouched date time field whatever the time zone', async () => {
+    await fc.assert(
       fc.property(
         instantValue,
         fc.constantFrom(...ZONES),
@@ -175,8 +175,8 @@ describe('formDiff date time properties', () => {
     )
   })
 
-  it('returns to the original instant when the first value of an instant is resolved, except for overlaps', () => {
-    fc.assert(
+  it('returns to the original instant when the first value of an instant is resolved, except for overlaps', async () => {
+    await fc.assert(
       fc.property(instantValue, fc.constantFrom(...ZONES), (value, timeZone) => {
         const text = toInputValue(at, value, timeZone)
         const resolved = resolveFormDateTime(at, text, { timeZone, overlapChoices: {} })
@@ -191,8 +191,8 @@ describe('formDiff date time properties', () => {
     )
   })
 
-  it('keeps the first value and the sent value of a date time without a zone in every time zone', () => {
-    fc.assert(
+  it('keeps the first value and the sent value of a date time without a zone in every time zone', async () => {
+    await fc.assert(
       fc.property(
         instantValue.map((value) => value.slice(0, -'+00:00'.length)),
         fc.constantFrom(...ZONES),
@@ -212,8 +212,8 @@ describe('formDiff date time properties', () => {
 
 // Intent 261029-reference-lookup-cleanup の U3（D15・X-5）
 describe('formDiff locked columns property', () => {
-  it('never puts a locked column into the body', () => {
-    fc.assert(
+  it('never puts a locked column into the body', async () => {
+    await fc.assert(
       fc.property(
         names,
         fc.constantFrom<'create' | 'update'>('create', 'update'),

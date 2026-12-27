@@ -18,7 +18,7 @@
 //
 // 無くなったロールを求める関数のテスト。
 // 失敗したときの再現の仕方: fast-check の報告の seed と path を fc.assert の2つ目の引数に一時的に渡して流す。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import type { GroupRoleRef, UserRole } from './api/types'
 import { removedRoles } from './removedRoles'
@@ -39,8 +39,8 @@ describe('removedRoles', () => {
     expect(removedRoles([], after)).toEqual([])
   })
 
-  it('never includes a role that remains and covers every group role that is gone (property)', () => {
-    fc.assert(
+  it('never includes a role that remains and covers every group role that is gone (property)', async () => {
+    await fc.assert(
       fc.property(
         fc.uniqueArray(fc.integer({ min: 1, max: 30 }), { maxLength: 10 }),
         fc.uniqueArray(fc.integer({ min: 1, max: 30 }), { maxLength: 10 }),

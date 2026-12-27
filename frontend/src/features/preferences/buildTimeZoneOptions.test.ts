@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 // @vitest-environment node
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as timeZone from '../../shared/format/timeZone'
 import {
@@ -203,8 +203,8 @@ describe('buildTimeZoneOptions', () => {
     }
   })
 
-  it('has properties: the head is the browser choice, values are unique and ascending, UTC is always present', () => {
-    fc.assert(
+  it('has properties: the head is the browser choice, values are unique and ascending, UTC is always present', async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.string({ maxLength: 20 }), { maxLength: 8 }),
         fc.option(fc.string({ maxLength: 20 }), { nil: null }),

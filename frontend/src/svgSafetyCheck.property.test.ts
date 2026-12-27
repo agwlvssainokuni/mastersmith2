@@ -19,27 +19,18 @@
 //
 // 失敗したときの再現の手順:
 //   1. 失敗の表示 `property failed: seed=<数> path=<道> runs=<回数>` の seed と path を控える（反例の値は表示しない）。
-//   2. 落ちた性質の assertProperty(…, { seed: <数>, path: '<道>' }) のように 2 つ目の引数を一時に足して流す。
+//   2. 落ちた性質の assertPropertyRedacted(…, { seed: <数>, path: '<道>' }) のように 2 つ目の引数を一時に足して流す。
 //   3. 確かめた後に引数を元に戻す。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { goodSvg, loadSvgTool, type SvgSafetyModule } from './svgFixtures'
+import { assertPropertyRedacted } from './shared/testing/assertPropertyRedacted'
 
 let tool: SvgSafetyModule
 
 beforeAll(async () => {
   tool = await loadSvgTool()
 })
-
-/** fast-check の結果を受け、失敗のときは種・道・回数だけを載せて投げる */
-function assertProperty<Ts>(prop: fc.IProperty<Ts>, params?: fc.Parameters<Ts>): void {
-  const result = fc.check(prop, params)
-  if (result.failed) {
-    throw new Error(
-      `property failed: seed=${result.seed} path=${result.counterexamplePath ?? ''} runs=${result.numRuns}`,
-    )
-  }
-}
 
 const INNER =
   '<g fill="#2563eb"><path d="M4 4H20V20H4Z"/><circle cx="8" cy="8" r="2"/></g><rect x="1" y="1" width="3" height="3"/>'
@@ -81,8 +72,8 @@ describe('svg safety check properties', () => {
     expect(tool.checkSvgContent(GOOD)).toEqual({ ok: true })
   })
 
-  it('never throws and returns a result quickly for any string', () => {
-    assertProperty(
+  it('never throws and returns a result quickly for any string', async () => {
+    await assertPropertyRedacted(
       fc.property(
         fc.oneof(fc.string({ maxLength: 300 }), fc.string({ unit: 'binary', maxLength: 300 })),
         fc.boolean(),
@@ -97,8 +88,8 @@ describe('svg safety check properties', () => {
     )
   })
 
-  it('always rejects an element outside the allow list put anywhere in the good example', () => {
-    assertProperty(
+  it('always rejects an element outside the allow list put anywhere in the good example', async () => {
+    await assertPropertyRedacted(
       fc.property(
         fc.constantFrom(...POINTS),
         FORBIDDEN_NAMES,
@@ -113,10 +104,10 @@ describe('svg safety check properties', () => {
     )
   })
 
-  it('rejects an allowed element name when one letter changes its case', () => {
+  it('rejects an allowed element name when one letter changes its case', async () => {
     const openTags = [...GOOD.matchAll(/<(g|path|circle|rect)[ />]/g)]
     expect(openTags.length).toBeGreaterThan(0)
-    assertProperty(
+    await assertPropertyRedacted(
       fc.property(
         fc.integer({ min: 0, max: openTags.length - 1 }),
         fc.nat({ max: 20 }),
@@ -133,9 +124,9 @@ describe('svg safety check properties', () => {
     )
   })
 
-  it('rejects any non-blank text put before the header or after the root', () => {
+  it('rejects any non-blank text put before the header or after the root', async () => {
     const nonBlank = fc.string({ minLength: 1, maxLength: 12 }).filter((s) => s.trim() !== '')
-    assertProperty(
+    await assertPropertyRedacted(
       fc.property(nonBlank, fc.boolean(), (extra, before) => {
         const mutated = before ? extra + GOOD : GOOD + extra
         return !tool.checkSvgContent(mutated).ok
@@ -144,7 +135,7 @@ describe('svg safety check properties', () => {
     )
   })
 
-  it('accepts only values without angle brackets, ampersands or colons (xmlns excepted)', () => {
+  it('accepts only values without angle brackets, ampersands or colons (xmlns excepted)', async () => {
     const mutation = fc.record({
       at: fc.nat({ max: GOOD.length }),
       cut: fc.nat({ max: 3 }),
@@ -155,7 +146,7 @@ describe('svg safety check properties', () => {
       ),
     })
     let accepted = 0
-    assertProperty(
+    await assertPropertyRedacted(
       fc.property(mutation, ({ at, cut, insert }) => {
         const mutated = GOOD.slice(0, at) + insert + GOOD.slice(at + cut)
         if (!tool.checkSvgContent(mutated).ok) {

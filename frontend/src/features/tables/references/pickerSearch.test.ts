@@ -18,7 +18,7 @@
 //
 // 参照ピッカーの検索の条件とページの表示のテスト（Intent 261029-reference-lookup-cleanup の U3、D22〜D26、R-02）。
 // fast-check は失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に書いて行い、seed を記録に残す。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { VALUE_TYPES, type PickerSearchField, type ValueType } from '../businessDataTypes'
 import {
@@ -190,8 +190,8 @@ describe('validatePickerInputs for date time conditions', () => {
 })
 
 describe('pickerSearch properties', () => {
-  it('never puts an empty value into the conditions', () => {
-    fc.assert(
+  it('never puts an empty value into the conditions', async () => {
+    await fc.assert(
       fc.property(fc.dictionary(fc.constantFrom('code', 'name', 'x'), fc.string()), (inputs) => {
         const conditions = buildPickerConditions([field('code'), field('name', 'CONTAINS')], inputs)
         expect(conditions.every((condition) => condition.value !== '')).toBe(true)
@@ -204,8 +204,8 @@ describe('pickerSearch properties', () => {
     .tuple(fc.integer({ min: 1, max: 1_000_000 }), fc.integer({ min: 0, max: 20 }), fc.boolean())
     .map(([page, rowCount, hasNext]) => ({ page, rowCount: hasNext ? 20 : rowCount, hasNext }))
 
-  it('gives Table a count whose total pages match the next page (1)', () => {
-    fc.assert(
+  it('gives Table a count whose total pages match the next page (1)', async () => {
+    await fc.assert(
       fc.property(pagingArb, ({ page, rowCount, hasNext }) => {
         fc.pre(rowCount >= 1)
         const paging = pickerPaging(page, rowCount, hasNext)
@@ -221,8 +221,8 @@ describe('pickerSearch properties', () => {
     )
   })
 
-  it('goes back one page without Table on an empty later page (2) and has no way back on page 1 (3)', () => {
-    fc.assert(
+  it('goes back one page without Table on an empty later page (2) and has no way back on page 1 (3)', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 1_000_000 }), (page) => {
         expect(pickerPaging(page, 0, false)).toEqual({
           kind: 'empty',

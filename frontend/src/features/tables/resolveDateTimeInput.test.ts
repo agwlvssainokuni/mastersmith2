@@ -20,7 +20,7 @@
 // タイムゾーンは引数で明示に渡し、機械の既定のタイムゾーンに結果を預けない。
 // fast-check は、失敗したときに seed と path を出力に示す（"Counterexample" と "seed"・"path"）。再現はその値を fc.assert の
 // 第2引数（{ seed, path }）に一時的に書いて行い、seed を記録に残す（team.md の Testing Posture）。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { formatInstantForInput } from '../../shared/format/dateTimeInput'
 import { compareInstants } from '../../shared/format/timeZone'
@@ -186,8 +186,8 @@ const fallBackInstant = fc
   })
 
 describe('resolveDateTimeInput properties', () => {
-  it('returns the wall clock time entered when the sent instant is formatted back', () => {
-    fc.assert(
+  it('returns the wall clock time entered when the sent instant is formatted back', async () => {
+    await fc.assert(
       fc.property(
         fc.oneof(
           fc.tuple(anyInstant, fc.constantFrom(...ZONES)),
@@ -214,8 +214,8 @@ describe('resolveDateTimeInput properties', () => {
     )
   })
 
-  it('never puts the start of a range after its end for the same overlapping text', () => {
-    fc.assert(
+  it('never puts the start of a range after its end for the same overlapping text', async () => {
+    await fc.assert(
       fc.property(fc.oneof(fallBackInstant, anyInstant), fraction, (source, digits) => {
         const text = `${formatInstantForInput(source, NEW_YORK)}${digits}`
         const from = resolveDateTimeInput({
@@ -242,8 +242,8 @@ describe('resolveDateTimeInput properties', () => {
     )
   })
 
-  it('sends the same value for a date time without a zone whatever the time zone', () => {
-    fc.assert(
+  it('sends the same value for a date time without a zone whatever the time zone', async () => {
+    await fc.assert(
       fc.property(
         anyInstant,
         fraction,

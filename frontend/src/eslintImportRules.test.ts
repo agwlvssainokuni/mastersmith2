@@ -40,7 +40,8 @@ beforeAll(async () => {
   eslint = new ESLint({ cwd: FRONTEND_DIR })
   const configUrl = pathToFileURL(join(FRONTEND_DIR, 'eslint.config.js')).href
   rules = (await import(/* @vite-ignore */ configUrl)) as ImportRulesModule
-})
+  // 設定の読み込みは重い PC で既定の上限（10 秒）を超えることがあるため、eslintTimeZoneRule.test.ts と同じく 60 秒にする。
+}, 60_000)
 
 /** 見本の文を道 filePath のファイルとして ESLint にかけ、import の制限の誤りの数を返す */
 async function restrictedImports(filePath: string, importPath: string): Promise<number> {

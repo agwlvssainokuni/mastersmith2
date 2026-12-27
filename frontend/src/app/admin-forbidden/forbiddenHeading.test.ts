@@ -20,7 +20,7 @@
 // 性質ベースのテスト（fast-check、既定の 100 回）が失敗すると、報告に seed と path が出る。
 // 再現するときは、その fc.assert(property) を fc.assert(property, { seed: <seed>, path: '<path>' }) に
 // 一時的に替えて、このファイルを名指しして流す。原因を直した後に元に戻す（指定を残してコミットしない）。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import type { FeatureRegistration } from '../registry/types'
 import { ADMIN_FORBIDDEN_HEADING_KEY, forbiddenHeadingKey } from './forbiddenHeading'
@@ -79,9 +79,9 @@ describe('forbiddenHeadingKey', () => {
     expect(ADMIN_FORBIDDEN_HEADING_KEY).toBe('adminForbidden.heading')
   })
 
-  it('always returns the common heading for URLs that are not registered (property)', () => {
+  it('always returns the common heading for URLs that are not registered (property)', async () => {
     const registered = new Set(['/admin', '/reports'])
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc
           .array(fc.stringMatching(/^[a-z0-9-]{1,8}$/), { minLength: 1, maxLength: 4 })

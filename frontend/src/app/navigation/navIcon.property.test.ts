@@ -18,7 +18,7 @@
 //
 // 業務の項目のアイコンの決め方の性質ベースのテスト（Intent 261102-timezone-ui-polish の U5、D10・D29、fast-check）。
 // 失敗したときの seed と path は fast-check が出力に示す。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { ALLOWED_ICONS } from '../registry/allowedIcons'
 import { resolveItemIcon } from './navIcon'
@@ -37,16 +37,16 @@ const iconArb = fc.oneof(
 const kindArb = fc.constantFrom<NavTableKind | null | undefined>('TABLE', 'VIEW', null, undefined)
 
 describe('resolveItemIcon properties', () => {
-  it('always returns a name of the allowed list', () => {
-    fc.assert(
+  it('always returns a name of the allowed list', async () => {
+    await fc.assert(
       fc.property(iconArb, kindArb, fc.boolean(), (icon, tableKind, navigable) => {
         expect(allowed.has(resolveItemIcon({ icon, tableKind, navigable }))).toBe(true)
       }),
     )
   })
 
-  it('puts the table kind ahead of the default whenever the icon is unspecified', () => {
-    fc.assert(
+  it('puts the table kind ahead of the default whenever the icon is unspecified', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom('list', '', 'unknown', 'HOME'),
         fc.constantFrom<NavTableKind>('TABLE', 'VIEW'),
@@ -60,8 +60,8 @@ describe('resolveItemIcon properties', () => {
     )
   })
 
-  it('returns the specified icon as it is when it is allowed and not list', () => {
-    fc.assert(
+  it('returns the specified icon as it is when it is allowed and not list', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(...ALLOWED_ICONS.filter((name) => name !== 'list')),
         kindArb,

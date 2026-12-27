@@ -17,7 +17,7 @@
 //
 //
 // 空の判定のテスト。空白だけの文字列は空、前後に空白があっても中身があれば空でない。値は正規化しない。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { isBlankEmail } from './inviteInput'
 
@@ -44,8 +44,8 @@ describe('isBlankEmail', () => {
     expect(isBlankEmail('a\nb')).toBe(false)
   })
 
-  it('treats every string made only of whitespace as blank', () => {
-    fc.assert(
+  it('treats every string made only of whitespace as blank', async () => {
+    await fc.assert(
       fc.property(fc.array(fc.constantFrom(...WHITESPACE), { maxLength: 50 }), (chars) => {
         expect(isBlankEmail(chars.join(''))).toBe(true)
       }),

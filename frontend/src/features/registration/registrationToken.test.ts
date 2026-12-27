@@ -17,7 +17,7 @@
 //
 //
 // フラグメントからトークンを取り出す関数のテスト。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { readRegistrationToken } from './registrationToken'
 
@@ -49,7 +49,7 @@ describe('readRegistrationToken', () => {
     expect(readRegistrationToken('#token=%zz')).toBeUndefined()
   })
 
-  it('restores any non-empty value encoded with encodeURIComponent', () => {
+  it('restores any non-empty value encoded with encodeURIComponent', async () => {
     const wellFormed = fc.string({ minLength: 1 }).filter((value) => {
       try {
         encodeURIComponent(value)
@@ -58,7 +58,7 @@ describe('readRegistrationToken', () => {
         return false
       }
     })
-    fc.assert(
+    await fc.assert(
       fc.property(
         wellFormed,
         (value) => readRegistrationToken(`#token=${encodeURIComponent(value)}`) === value,

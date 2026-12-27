@@ -17,7 +17,7 @@
 //
 //
 // 空の入力の検査のテスト。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { isValidLoginInput, validateLoginInput } from './validateLoginInput'
 
@@ -42,8 +42,8 @@ describe('validateLoginInput', () => {
     ).toBe(true)
   })
 
-  it('accepts every non-blank pair and rejects every blank one', () => {
-    fc.assert(
+  it('accepts every non-blank pair and rejects every blank one', async () => {
+    await fc.assert(
       fc.property(fc.string(), fc.string(), (email, password) => {
         const problems = validateLoginInput({ email, password })
         expect(problems.email === undefined).toBe(email.trim() !== '')

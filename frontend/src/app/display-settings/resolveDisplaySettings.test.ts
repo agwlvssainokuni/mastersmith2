@@ -18,7 +18,7 @@
 // 解き方の純粋な関数のテスト。
 // 性質ベースのテスト（fast-check）は、失敗したときに seed と path を出力に示す。再現はその値を
 // fc.assert の第2引数に一時的に書いて行う。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import {
   BRAND_COLORS,
@@ -86,8 +86,8 @@ describe('parseStoredDisplaySettings', () => {
     expect(parseStoredDisplaySettings('{"theme":"dark","token":"x"}')).toEqual({ theme: 'dark' })
   })
 
-  it('never throws and only accepts allowed values for any string (property)', () => {
-    fc.assert(
+  it('never throws and only accepts allowed values for any string (property)', async () => {
+    await fc.assert(
       fc.property(fc.oneof(fc.string(), fc.json()), (raw) => {
         const parsed = parseStoredDisplaySettings(raw)
         expect(
@@ -107,8 +107,8 @@ describe('resolveTheme', () => {
     expect(resolveTheme('system', false)).toBe('light')
   })
 
-  it('always gives light or dark (property)', () => {
-    fc.assert(
+  it('always gives light or dark (property)', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...THEME_CHOICES), fc.boolean(), (choice, dark) => {
         const resolved = resolveTheme(choice, dark)
         expect(['light', 'dark']).toContain(resolved)
@@ -194,8 +194,8 @@ describe('decideScreenSettings', () => {
     ).toBe('system')
   })
 
-  it('always gives allowed values and keeps the applied value on axes without preview (property)', () => {
-    fc.assert(
+  it('always gives allowed values and keeps the applied value on axes without preview (property)', async () => {
+    await fc.assert(
       fc.property(
         fc.boolean(),
         partialSettings,
@@ -240,8 +240,8 @@ describe('decideScreenSettings', () => {
     )
   })
 
-  it('always decides the screen language as ja or en (property)', () => {
-    fc.assert(
+  it('always decides the screen language as ja or en (property)', async () => {
+    await fc.assert(
       fc.property(partialSettings, fc.array(fc.string(), { maxLength: 4 }), (stored, languages) => {
         const { language } = decideScreenSettings(input({ stored, browserLanguages: languages }))
         expect(isDisplayLanguage(language)).toBe(true)

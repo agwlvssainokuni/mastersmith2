@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 // @vitest-environment node
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { ALLOWED_ICONS } from './allowedIcons'
 import type { FeatureRegistration, RouteRegistration, SidebarItemRegistration } from './types'
@@ -161,9 +161,9 @@ describe('validateRegistrations', () => {
     expect(problems).toMatch(/"users\.only" に日本語と英語の両方/)
   })
 
-  it('always rejects a set of registrations containing one duplicated screen URL', () => {
+  it('always rejects a set of registrations containing one duplicated screen URL', async () => {
     const segment = fc.stringMatching(/^[a-z]{1,8}$/)
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.uniqueArray(segment, { minLength: 1, maxLength: 6 }),
         fc.nat(),

@@ -19,7 +19,7 @@
 // 権限の設定の写しと entries の純粋な関数のテスト（Intent 261004-role-menu の U6 の D10・D12、NFR1.4・NFR6.2、
 // 計画 2.3 の A7）。失敗したときの再現の仕方: fast-check は失敗の報告に seed と path を出すため、その fc.assert(property) を
 // fc.assert(property, { seed: <seed>, path: '<path>' }) に一時的に替えてこのファイルだけを流す。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import type { Explicit, MainValue, PermissionScope, PermissionTarget } from './api/types'
 import {
@@ -154,16 +154,16 @@ describe('permissionDraft', () => {
     expect([...kept.keys()]).toEqual(['["S","T","B"]'])
   })
 
-  it('gives empty entries for an empty draft (property)', () => {
-    fc.assert(
+  it('gives empty entries for an empty draft (property)', async () => {
+    await fc.assert(
       fc.property(scopeArbitrary, (scope) => {
         expect(toEntries(EMPTY_DRAFT, scope)).toEqual([])
       }),
     )
   })
 
-  it('removes every target from the draft once all values return to the server values (property)', () => {
-    fc.assert(
+  it('removes every target from the draft once all values return to the server values (property)', async () => {
+    await fc.assert(
       fc.property(changesArbitrary, (changes) => {
         const draft = buildDraft(changes)
         const restored = changes.reduce<PermissionDraft>(
@@ -175,8 +175,8 @@ describe('permissionDraft', () => {
     )
   })
 
-  it('never puts a target outside the scope into the entries and keeps one entry per target (property)', () => {
-    fc.assert(
+  it('never puts a target outside the scope into the entries and keeps one entry per target (property)', async () => {
+    await fc.assert(
       fc.property(changesArbitrary, scopeArbitrary, (changes, scope) => {
         const entries = toEntries(buildDraft(changes), scope)
         for (const entry of entries) {
@@ -194,8 +194,8 @@ describe('permissionDraft', () => {
     )
   })
 
-  it('does not let two different targets share a key whatever their names contain (property)', () => {
-    fc.assert(
+  it('does not let two different targets share a key whatever their names contain (property)', async () => {
+    await fc.assert(
       fc.property(targetArbitrary, targetArbitrary, (a, b) => {
         const same =
           a.schemaName === b.schemaName &&

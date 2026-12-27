@@ -17,7 +17,7 @@
 //
 // 性質ベースのテスト（fast-check）。失敗すると fast-check が乱数の種（seed）と反例を出力に含めるため、
 // 同じ種を fc.assert の seed に渡せば手元で再現できる。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import {
   canInterpretTimeZone,
@@ -47,8 +47,8 @@ const anyInput = fc.oneof(
 )
 
 describe('conversion properties', () => {
-  it('never throws, whatever the input', () => {
-    fc.assert(
+  it('never throws, whatever the input', async () => {
+    await fc.assert(
       fc.property(anyInput, anyInput, anyInput, (a, b, c) => {
         const s = a as string
         const z = b as string
@@ -66,8 +66,8 @@ describe('conversion properties', () => {
     )
   })
 
-  it('gives the same result for the same input', () => {
-    fc.assert(
+  it('gives the same result for the same input', async () => {
+    await fc.assert(
       fc.property(instantArbitrary, ({ seconds, fraction, zone }) => {
         const instant = formatUtcInstant(seconds, fraction)
         expect(formatInstant(instant, zone)).toEqual(formatInstant(instant, zone))
@@ -81,8 +81,8 @@ describe('conversion properties', () => {
     )
   })
 
-  it('round trips: formatting an instant and parsing its local part gives the instant back', () => {
-    fc.assert(
+  it('round trips: formatting an instant and parsing its local part gives the instant back', async () => {
+    await fc.assert(
       fc.property(instantArbitrary, ({ seconds, fraction, zone }) => {
         const instant = formatUtcInstant(seconds, fraction)
         const formatted = formatInstant(instant, zone)
@@ -107,8 +107,8 @@ describe('conversion properties', () => {
     )
   })
 
-  it('keeps the digits of the fraction in both directions', () => {
-    fc.assert(
+  it('keeps the digits of the fraction in both directions', async () => {
+    await fc.assert(
       fc.property(instantArbitrary, ({ seconds, fraction, zone }) => {
         const instant = formatUtcInstant(seconds, fraction)
         const formatted = formatInstant(instant, zone)
@@ -134,8 +134,8 @@ describe('conversion properties', () => {
     )
   })
 
-  it('answers invalid-time-zone for every name that cannot be interpreted', () => {
-    fc.assert(
+  it('answers invalid-time-zone for every name that cannot be interpreted', async () => {
+    await fc.assert(
       fc.property(
         fc.string({ maxLength: 80 }).filter((name) => !canInterpretTimeZone(name)),
         (name) => {
@@ -150,8 +150,8 @@ describe('conversion properties', () => {
     )
   })
 
-  it('orders instants consistently (reflexive and antisymmetric)', () => {
-    fc.assert(
+  it('orders instants consistently (reflexive and antisymmetric)', async () => {
+    await fc.assert(
       fc.property(instantArbitrary, instantArbitrary, (a, b) => {
         const left = formatUtcInstant(a.seconds, a.fraction)
         const right = formatUtcInstant(b.seconds, b.fraction)

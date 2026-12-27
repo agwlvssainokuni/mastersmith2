@@ -19,7 +19,7 @@
 // 権限の YAML の誤りの理由の文言の鍵のテスト。13 個の理由に ja・en の
 // 文言があること、知らない値は汎用であること。
 // 失敗したときの再現の仕方: fast-check の報告の seed と path を fc.assert の2つ目の引数に一時的に渡して流す。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { roleTransferMessages } from './messages'
 import { reasonMessageKey, TRANSFER_ERROR_REASONS, UNKNOWN_REASON_KEY } from './reasonMessage'
@@ -48,8 +48,8 @@ describe('reasonMessage', () => {
     expect(reasonMessageKey('toString')).toBe(UNKNOWN_REASON_KEY)
   })
 
-  it('never throws and gives a known key for any string (property)', () => {
-    fc.assert(
+  it('never throws and gives a known key for any string (property)', async () => {
+    await fc.assert(
       fc.property(fc.string({ unit: 'binary' }), (reason) => {
         const key = reasonMessageKey(reason)
         expect(

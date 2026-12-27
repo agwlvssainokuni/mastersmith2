@@ -20,7 +20,7 @@
 // 性質ベースのテスト（fast-check、既定の 100 回）が失敗すると、報告に seed と path が出る。
 // 再現するときは、その fc.assert(property) を fc.assert(property, { seed: <seed>, path: '<path>' }) に
 // 一時的に替えて、このファイルを名指しして流す。原因を直した後に元に戻す（指定を残してコミットしない）。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import {
   ACCESS_DENIED,
@@ -103,7 +103,7 @@ describe('isAdminForbidden', () => {
     expect(isAdminForbidden(undefined as unknown as string, FORBIDDEN)).toBe(false)
   })
 
-  it('is true exactly when the path, the status and the code all match (property)', () => {
+  it('is true exactly when the path, the status and the code all match (property)', async () => {
     const adminPath = fc.string().map((rest) => `${ADMIN_API_PREFIX}${rest}`)
     const otherPath = fc.oneof(
       fc.constantFrom('/api/me/preferences', '/api/administrator', '/api/admin', '/api/auth/login'),
@@ -116,7 +116,7 @@ describe('isAdminForbidden', () => {
     const status = fc.integer({ min: 100, max: 599 })
     const code = fc.option(fc.oneof(fc.constant(ACCESS_DENIED), fc.string()), { nil: undefined })
     const kind = fc.constantFrom('response', 'network', 'other')
-    fc.assert(
+    await fc.assert(
       fc.property(path, status, code, kind, (p, s, c, k) => {
         const error = c === undefined ? { kind: k, status: s } : { kind: k, status: s, code: c }
         const expected = p.matches && k === 'response' && s === 403 && c === ACCESS_DENIED
@@ -125,8 +125,8 @@ describe('isAdminForbidden', () => {
     )
   })
 
-  it('returns a boolean without throwing for any value and any path (property)', () => {
-    fc.assert(
+  it('returns a boolean without throwing for any value and any path (property)', async () => {
+    await fc.assert(
       fc.property(fc.string(), fc.anything(), (path, value) => {
         let result: unknown
         expect(() => {

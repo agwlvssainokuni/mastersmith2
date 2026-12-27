@@ -19,7 +19,7 @@
 // 行の「操作」のトリガーの名前の関数の性質ベースのテスト（U4 の D1・D8、frontend-components.md の 2節、U4-NFR4.6・7.4）。
 // fast-check は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に一時的に書いて行い、
 // seed を記録に残す（team.md の Testing Posture）。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { rowActionsName } from './rowActionsName'
 
@@ -45,32 +45,32 @@ function countOccurrences(text: string, part: string): number {
 }
 
 describe('rowActionsName properties', () => {
-  it('always starts with the visible label', () => {
-    fc.assert(
+  it('always starts with the visible label', async () => {
+    await fc.assert(
       fc.property(visibleLabel, fc.string(), (label, row) => {
         expect(rowActionsName(label, row).startsWith(label)).toBe(true)
       }),
     )
   })
 
-  it('contains the trimmed row label when the row label is not blank', () => {
-    fc.assert(
+  it('contains the trimmed row label when the row label is not blank', async () => {
+    await fc.assert(
       fc.property(visibleLabel, nonBlankRow, (label, row) => {
         expect(rowActionsName(label, row)).toContain(row.trim())
       }),
     )
   })
 
-  it('equals the visible label when the row label is blank', () => {
-    fc.assert(
+  it('equals the visible label when the row label is blank', async () => {
+    await fc.assert(
       fc.property(visibleLabel, whitespaceOnly, (label, row) => {
         expect(rowActionsName(label, row)).toBe(label)
       }),
     )
   })
 
-  it('contains the separator exactly once when the row label is not blank', () => {
-    fc.assert(
+  it('contains the separator exactly once when the row label is not blank', async () => {
+    await fc.assert(
       fc.property(
         visibleLabel,
         rowWithoutSeparator.filter((s) => s.trim() !== ''),

@@ -24,13 +24,14 @@
 // 性質ベースのテストが落ちたときの再現の手順:
 //   1. 失敗の表示 `property failed: seed=<数> path=<道> runs=<回数>` の seed と path を控える
 //      （反例の値は表示しない）。
-//   2. 落ちた性質の assertProperty(…, { seed: <数>, path: '<道>' }) のように 2 つ目の引数を一時に足し、
+//   2. 落ちた性質の assertPropertyRedacted(…, { seed: <数>, path: '<道>' }) のように 2 つ目の引数を一時に足し、
 //      `npx --no-install vitest run --project unit src/perfEvidenceRedactor.test.ts` で流す。
 //   3. 確かめた後に引数を元に戻す。
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { assertPropertyRedacted } from './shared/testing/assertPropertyRedacted'
 
 /** 突き合わせの正解に使う JWT の形の定義（道具の説明の正規表現と同じ） */
 const REFERENCE_SHAPE = /(?<![A-Za-z0-9])eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g
@@ -50,16 +51,6 @@ function referenceRedact(text: string): string {
 /** 正解の定義で見つかる件数 */
 function referenceCount(text: string): number {
   return [...text.matchAll(REFERENCE_SHAPE)].length
-}
-
-/** fast-check の結果を受け、失敗のときは種・道・回数だけを載せて投げる（反例の値は出さない） */
-function assertProperty<Ts>(prop: fc.IProperty<Ts>, params?: fc.Parameters<Ts>): void {
-  const result = fc.check(prop, params)
-  if (result.failed) {
-    throw new Error(
-      `property failed: seed=${result.seed} path=${result.counterexamplePath ?? ''} runs=${result.numRuns}`,
-    )
-  }
 }
 
 const b64Segment = fc.string({ unit: fc.constantFrom(...B64), minLength: 1, maxLength: 10 })
@@ -457,8 +448,8 @@ describe('redactTree and findUnredactedSetup (examples)', () => {
 })
 
 describe('redactor properties (fast-check)', () => {
-  it('(1) leaves no shape in the serialized tree', () => {
-    assertProperty(
+  it('(1) leaves no shape in the serialized tree', async () => {
+    await assertPropertyRedacted(
       fc.property(topLevelJson, (input) => {
         const r = tool.redactTree(input)
         if (!r.ok) return true
@@ -468,8 +459,8 @@ describe('redactor properties (fast-check)', () => {
     )
   })
 
-  it('(2) is idempotent inside and outside setup_data', () => {
-    assertProperty(
+  it('(2) is idempotent inside and outside setup_data', async () => {
+    await assertPropertyRedacted(
       fc.property(topLevelJson, (input) => {
         const once = tool.redactTree(input)
         if (!once.ok) return true
@@ -479,8 +470,8 @@ describe('redactor properties (fast-check)', () => {
     )
   })
 
-  it('(3) keeps values without the shape outside setup_data unchanged', () => {
-    assertProperty(
+  it('(3) keeps values without the shape outside setup_data unchanged', async () => {
+    await assertPropertyRedacted(
       fc.property(topLevelJson, (input) => {
         const r = tool.redactTree(input)
         if (!r.ok) return true
@@ -492,8 +483,8 @@ describe('redactor properties (fast-check)', () => {
     )
   })
 
-  it('(4) keeps the key set, key order and value types without collisions', () => {
-    assertProperty(
+  it('(4) keeps the key set, key order and value types without collisions', async () => {
+    await assertPropertyRedacted(
       fc.property(topLevelJson, (input) => {
         const r = tool.redactTree(input)
         fc.pre(r.ok)
@@ -511,8 +502,8 @@ describe('redactor properties (fast-check)', () => {
     )
   })
 
-  it('(5) turns every string under setup_data into the setup mark and keeps other primitives', () => {
-    assertProperty(
+  it('(5) turns every string under setup_data into the setup mark and keeps other primitives', async () => {
+    await assertPropertyRedacted(
       fc.property(topLevelJson, (input) => {
         fc.pre(isRecord(input) && Object.hasOwn(input, 'setup_data'))
         const r = tool.redactTree(input)
@@ -526,8 +517,8 @@ describe('redactor properties (fast-check)', () => {
     )
   })
 
-  it('(t1) leaves no shape in redacted text', () => {
-    assertProperty(
+  it('(t1) leaves no shape in redacted text', async () => {
+    await assertPropertyRedacted(
       fc.property(mixedString, (text) => {
         const out = tool.redactJwt(text).text
         return tool.findResidual(out).count === 0 && referenceCount(out) === 0
@@ -535,8 +526,8 @@ describe('redactor properties (fast-check)', () => {
     )
   })
 
-  it('(t2) is idempotent on text character by character', () => {
-    assertProperty(
+  it('(t2) is idempotent on text character by character', async () => {
+    await assertPropertyRedacted(
       fc.property(mixedString, (text) => {
         const once = tool.redactJwt(text).text
         return tool.redactJwt(once).text === once
@@ -544,8 +535,8 @@ describe('redactor properties (fast-check)', () => {
     )
   })
 
-  it('(t3) keeps text without the shape unchanged character by character', () => {
-    assertProperty(
+  it('(t3) keeps text without the shape unchanged character by character', async () => {
+    await assertPropertyRedacted(
       fc.property(mixedString, (text) => {
         fc.pre(referenceCount(text) === 0)
         return tool.redactJwt(text).text === text
@@ -553,7 +544,7 @@ describe('redactor properties (fast-check)', () => {
     )
   })
 
-  it('matches the reference regular expression on short random strings', () => {
+  it('matches the reference regular expression on short random strings', async () => {
     const shortString = fc
       .array(
         fc.oneof(
@@ -564,7 +555,7 @@ describe('redactor properties (fast-check)', () => {
         { maxLength: 5 },
       )
       .map((pieces) => pieces.join(''))
-    assertProperty(
+    await assertPropertyRedacted(
       fc.property(shortString, (text) => {
         const expectedOffsets = [...text.matchAll(REFERENCE_SHAPE)].map((m) => m.index)
         const residual = tool.findResidual(text)

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 // @vitest-environment node
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { resolveLanguage } from './resolveLanguage'
 
@@ -47,12 +47,12 @@ describe('resolveLanguage', () => {
     expect(resolveLanguage(['jam', 'eng'])).toBe('ja')
   })
 
-  it('always returns ja or en and picks the first matching entry for any list', () => {
+  it('always returns ja or en and picks the first matching entry for any list', async () => {
     const tag = fc.oneof(
       fc.constantFrom('ja', 'en', 'ja-JP', 'en-US', 'fr', 'de-DE', 'zh-Hans'),
       fc.string(),
     )
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(tag), (languages) => {
         const result = resolveLanguage(languages)
         expect(['ja', 'en']).toContain(result)

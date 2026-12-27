@@ -17,7 +17,7 @@
 //
 //
 // 書き込みの結果の分け方のテスト（Intent 261016-business-data-views の U3 の L5、計画 Step 27、4.3 の R-01・R-03）。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { networkError, type ApiResponseError } from '../../shared/api-client/apiError'
 import {
@@ -124,8 +124,8 @@ describe('classifyWriteSuccess', () => {
 })
 
 describe('writeOutcome properties', () => {
-  it('never says "not saved" unless the status and the code are a known pair', () => {
-    fc.assert(
+  it('never says "not saved" unless the status and the code are a known pair', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 100, max: 599 }),
         fc.option(fc.oneof(fc.string(), fc.constantFrom(...Object.keys(NOT_SAVED_CODES))), {
@@ -154,8 +154,8 @@ describe('writeOutcome properties', () => {
     )
   })
 
-  it('never throws for any success response', () => {
-    fc.assert(
+  it('never throws for any success response', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom<WriteOperation>('create', 'update', 'delete'),
         fc.integer({ min: 200, max: 299 }),

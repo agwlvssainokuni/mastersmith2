@@ -21,7 +21,7 @@
 // 失敗したときの再現の仕方: fast-check は失敗の報告に seed と path を出すため、その fc.assert(property) を
 // fc.assert(property, { seed: <seed>, path: '<path>' }) に一時的に替えてこのファイルだけを流す（原因を直した後に元に戻し、
 // git diff で指定が残っていないことを確かめる）。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { rowActions, type RowAction, type RowActionInput, type RowActionKind } from './rowActions'
 
@@ -73,8 +73,8 @@ describe('rowActions', () => {
     expect(count).toBe(16)
   })
 
-  it('always shows revoke and suspend as disabled on the own row', () => {
-    fc.assert(
+  it('always shows revoke and suspend as disabled on the own row', async () => {
+    await fc.assert(
       fc.property(inputArbitrary, (input) => {
         const actions = rowActions({ ...input, self: true })
         const revoke = find(actions, 'revokeAdmin')
@@ -85,8 +85,8 @@ describe('rowActions', () => {
     )
   })
 
-  it('shows no admin items and no suspend but resume on a suspended row', () => {
-    fc.assert(
+  it('shows no admin items and no suspend but resume on a suspended row', async () => {
+    await fc.assert(
       fc.property(inputArbitrary, (input) => {
         const actions = rowActions({ ...input, suspended: true })
         expect(find(actions, 'grantAdmin')).toBeUndefined()
@@ -97,8 +97,8 @@ describe('rowActions', () => {
     )
   })
 
-  it('shows reset failures only when resettable and then always enabled', () => {
-    fc.assert(
+  it('shows reset failures only when resettable and then always enabled', async () => {
+    await fc.assert(
       fc.property(inputArbitrary, (input) => {
         const reset = find(rowActions(input), 'resetFailures')
         expect(reset).toEqual(input.resettable ? { kind: 'resetFailures' } : undefined)
@@ -106,8 +106,8 @@ describe('rowActions', () => {
     )
   })
 
-  it('always shows an enabled edit item, never both admin items, and exactly one of suspend and resume', () => {
-    fc.assert(
+  it('always shows an enabled edit item, never both admin items, and exactly one of suspend and resume', async () => {
+    await fc.assert(
       fc.property(inputArbitrary, (input) => {
         const actions = rowActions(input)
         expect(find(actions, 'editProfile')).toEqual({ kind: 'editProfile' })

@@ -19,7 +19,7 @@
 // ロール・グループの名前の確かめのテスト（Intent 261004-role-menu の U6 の D7、L9、NFR1.4、計画 2.3 の A19）。
 // 失敗したときの再現の仕方: fast-check は失敗の報告に seed と path を出すため、その fc.assert(property) を
 // fc.assert(property, { seed: <seed>, path: '<path>' }) に一時的に替えてこのファイルだけを流す。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { ADMIN_NAME_MAX_CODE_POINTS } from './limits'
 import { remainingAdminNameLength, validateAdminName } from './validateAdminName'
@@ -84,7 +84,7 @@ describe('validateAdminName', () => {
     expect(validateAdminName('\u200b'.repeat(64))).toBe('required')
   })
 
-  it('returns required for any mix of format characters and white space, and accepts it with one visible character (property)', () => {
+  it('returns required for any mix of format characters and white space, and accepts it with one visible character (property)', async () => {
     const invisible = fc.string({
       unit: fc.constantFrom(
         '\u200b',
@@ -101,7 +101,7 @@ describe('validateAdminName', () => {
       minLength: 1,
       maxLength: 63,
     })
-    fc.assert(
+    await fc.assert(
       fc.property(
         invisible,
         fc.constantFrom('a', '営', '😀', '-', 'Ｓ'),
@@ -132,8 +132,8 @@ describe('validateAdminName', () => {
     expect(remainingAdminNameLength('a'.repeat(66))).toBe(-2)
   })
 
-  it('does not change the result when white space is added at both ends (property)', () => {
-    fc.assert(
+  it('does not change the result when white space is added at both ends (property)', async () => {
+    await fc.assert(
       fc.property(
         fc.string({ maxLength: 80 }),
         whiteSpaceArbitrary,

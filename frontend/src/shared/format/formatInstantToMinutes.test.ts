@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 // @vitest-environment node
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { formatInstantToMinutes } from './formatInstantToMinutes'
 
@@ -67,8 +67,8 @@ describe('formatInstantToMinutes', () => {
     }
   })
 
-  it('always returns a string of the minute form or the original text', () => {
-    fc.assert(
+  it('always returns a string of the minute form or the original text', async () => {
+    await fc.assert(
       fc.property(
         fc.date({
           min: new Date('1990-01-01T00:00:00Z'),

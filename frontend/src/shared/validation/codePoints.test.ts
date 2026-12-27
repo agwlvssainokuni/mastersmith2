@@ -18,7 +18,7 @@
 //
 // 文字の数え方と前後の空白の除き方のテスト（U6 の部品 8節、NFR9.9）。性質ベースのテストは fast-check で、
 // 失敗したときは fast-check が seed と path を出力に示す（再現は fc.assert の第2引数に一時的に渡す）。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import {
   countCodePoints,
@@ -70,8 +70,10 @@ describe('countCodePoints', () => {
     expect(countCodePoints('é')).toBe(2)
   })
 
-  it('always agrees with the length of Array.from', () => {
-    fc.assert(fc.property(anyText, (text) => countCodePoints(text) === Array.from(text).length))
+  it('always agrees with the length of Array.from', async () => {
+    await fc.assert(
+      fc.property(anyText, (text) => countCodePoints(text) === Array.from(text).length),
+    )
   })
 })
 
@@ -85,9 +87,11 @@ describe('utf8ByteLength', () => {
     expect(utf8ByteLength('\ud800a')).toBe(4)
   })
 
-  it('always agrees with the length of TextEncoder', () => {
+  it('always agrees with the length of TextEncoder', async () => {
     const encoder = new TextEncoder()
-    fc.assert(fc.property(anyText, (text) => utf8ByteLength(text) === encoder.encode(text).length))
+    await fc.assert(
+      fc.property(anyText, (text) => utf8ByteLength(text) === encoder.encode(text).length),
+    )
   })
 })
 
@@ -114,9 +118,9 @@ describe('trimDisplayName', () => {
     expect(isWhiteSpaceCodePoint(0x0041)).toBe(false)
   })
 
-  it('is idempotent, leaves no White_Space at the ends and keeps the inside', () => {
+  it('is idempotent, leaves no White_Space at the ends and keeps the inside', async () => {
     const padding = fc.string({ unit: fc.constantFrom(...whiteSpaceChars), maxLength: 4 })
-    fc.assert(
+    await fc.assert(
       fc.property(anyText, padding, padding, (text, before, after) => {
         const once = trimDisplayName(before + text + after)
         const twice = trimDisplayName(once)

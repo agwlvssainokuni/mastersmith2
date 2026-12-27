@@ -17,7 +17,7 @@
 //
 //
 // 氏名の確かめのテスト（AC3.2.9、U2 の BR1.1〜BR1.4、NFR9.9）。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { isWhiteSpaceCodePoint } from './codePoints'
 import { DISPLAY_NAME_MAX_CODE_POINTS } from './limits'
@@ -64,7 +64,7 @@ describe('validateDisplayName', () => {
     expect(validateDisplayName('\n')).toBe('required')
   })
 
-  it('accepts every name of 1 to 254 code points without Cc, Cf or White_Space', () => {
+  it('accepts every name of 1 to 254 code points without Cc, Cf or White_Space', async () => {
     const usable = fc
       .integer({ min: 0x21, max: 0x10ffff })
       .filter(
@@ -74,7 +74,7 @@ describe('validateDisplayName', () => {
           !/[\p{Cc}\p{Cf}]/u.test(String.fromCodePoint(codePoint)),
       )
       .map((codePoint) => String.fromCodePoint(codePoint))
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(usable, { minLength: 1, maxLength: DISPLAY_NAME_MAX_CODE_POINTS }),
         (chars) => validateDisplayName(chars.join('')) === undefined,

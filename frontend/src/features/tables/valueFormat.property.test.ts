@@ -20,7 +20,7 @@
 // 時点を表す型の性質を足した。
 // fast-check は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に一時的に書いて行い、
 // seed を記録に残す（team.md の Testing Posture）。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { compareInstants } from '../../shared/format/timeZone'
 import { formatCell, type CellTimeZone } from './valueFormat'
@@ -49,8 +49,8 @@ const instantText = fc
   })
 
 describe('formatCell properties', () => {
-  it('keeps every digit of a grouped number in order', () => {
-    fc.assert(
+  it('keeps every digit of a grouped number in order', async () => {
+    await fc.assert(
       fc.property(
         fc.boolean(),
         digits,
@@ -69,8 +69,8 @@ describe('formatCell properties', () => {
     )
   })
 
-  it('returns any string of a text column unchanged', () => {
-    fc.assert(
+  it('returns any string of a text column unchanged', async () => {
+    await fc.assert(
       fc.property(fc.string({ unit: 'grapheme' }), (value) => {
         fc.pre(value !== '')
         expect(
@@ -85,8 +85,8 @@ describe('formatCell properties', () => {
     )
   })
 
-  it('shows the same instant with the offset of the display time zone and the fraction as returned', () => {
-    fc.assert(
+  it('shows the same instant with the offset of the display time zone and the fraction as returned', async () => {
+    await fc.assert(
       fc.property(instantText, fc.constantFrom(...ZONES), (value, name) => {
         const text = formatCell(
           { valueType: 'DATETIME_TZ', listFormat: null, masked: false },
@@ -109,8 +109,8 @@ describe('formatCell properties', () => {
     )
   })
 
-  it('shows a value of a type without a zone the same in every display time zone', () => {
-    fc.assert(
+  it('shows a value of a type without a zone the same in every display time zone', async () => {
+    await fc.assert(
       fc.property(
         instantText.map((value) => value.slice(0, -'+00:00'.length)),
         fc.constantFrom(...ZONES),

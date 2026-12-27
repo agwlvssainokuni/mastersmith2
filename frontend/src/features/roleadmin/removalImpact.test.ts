@@ -18,7 +18,7 @@
 //
 // 外したときの影響の判定のテスト。
 // 失敗したときの再現の仕方: fast-check の報告の seed と path を fc.assert の2つ目の引数に一時的に渡して流す。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import type { AssignmentSource, UserRole } from './api/types'
 import { removalImpact } from './removalImpact'
@@ -79,8 +79,8 @@ describe('removalImpact', () => {
     expect(removalImpact([], 7)).toEqual({ losesRole: false, nextWorkRole: null })
   })
 
-  it('never loses the role when a source other than direct exists (property)', () => {
-    fc.assert(
+  it('never loses the role when a source other than direct exists (property)', async () => {
+    await fc.assert(
       fc.property(rolesArbitrary, fc.integer({ min: 1, max: 100 }), (roles, roleId) => {
         const target = roles.find((role) => role.roleId === roleId)
         const impact = removalImpact(roles, roleId)
@@ -94,8 +94,8 @@ describe('removalImpact', () => {
     )
   })
 
-  it('names the remaining role with the smallest ID as the next working role (property)', () => {
-    fc.assert(
+  it('names the remaining role with the smallest ID as the next working role (property)', async () => {
+    await fc.assert(
       fc.property(rolesArbitrary, (roles) => {
         for (const role of roles) {
           const impact = removalImpact(roles, role.roleId)

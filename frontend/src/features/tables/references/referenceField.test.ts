@@ -18,7 +18,7 @@
 //
 // 参照の項目の部品の選び方と選択肢の文のテスト。
 // fast-check は失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に書いて行い、seed を記録に残す。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import type { ReferenceField } from '../businessDataTypes'
 import {
@@ -205,8 +205,8 @@ const kindArb = fc.constantFrom<ReferenceField['kind']>('REFERENCE', 'LOOKUP')
 const modeArb = fc.constantFrom<'create' | 'update'>('create', 'update')
 
 describe('referenceField properties', () => {
-  it('never returns an input part unless the reference is available', () => {
-    fc.assert(
+  it('never returns an input part unless the reference is available', async () => {
+    await fc.assert(
       fc.property(
         kindArb,
         statusArb,
@@ -228,8 +228,8 @@ describe('referenceField properties', () => {
     )
   })
 
-  it('shows the existing readonly display for a column that cannot be entered, whatever the status (R-05)', () => {
-    fc.assert(
+  it('shows the existing readonly display for a column that cannot be entered, whatever the status (R-05)', async () => {
+    await fc.assert(
       fc.property(kindArb, statusArb, modeArb, fc.boolean(), (kind, status, mode, truncate) => {
         const target = column({
           editableOnCreate: false,
@@ -244,8 +244,8 @@ describe('referenceField properties', () => {
     )
   })
 
-  it('keeps any label with <, " or \' as text', () => {
-    fc.assert(
+  it('keeps any label with <, " or \' as text', async () => {
+    await fc.assert(
       fc.property(
         fc.string(),
         fc.constantFrom('<', '"', "'", '<img onerror=x>'),

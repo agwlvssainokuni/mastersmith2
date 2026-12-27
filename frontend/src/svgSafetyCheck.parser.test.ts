@@ -16,9 +16,10 @@
 // scripts/check-svg-safety.mjs が「受け入れた」SVG を、jsdom の厳密な XML パーサー（image/svg+xml）で読み直す（U6 の SD7.1b）。
 // 検査の字句の切り出しと本物のパーサーの食い違い（検査は通したが、パーサーは別の要素・属性・処理命令を見る形）を拾う。
 // 本物のパーサーは検査の道具には使わず、テストだけで使う。jsdom は既存の開発用の依存。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { goodFragment, goodSvg, loadSvgTool, type SvgSafetyModule } from './svgFixtures'
+import { assertPropertyRedacted } from './shared/testing/assertPropertyRedacted'
 
 let tool: SvgSafetyModule
 
@@ -110,7 +111,7 @@ describe('accepted svg read by a strict XML parser', () => {
     expect(read.elements).toEqual(['svg', 'path'])
   })
 
-  it('agrees on every lightly mutated input that the check accepts', () => {
+  it('agrees on every lightly mutated input that the check accepts', async () => {
     const base = EXAMPLES[1]
     const mutation = fc.record({
       at: fc.nat({ max: base.length }),
@@ -129,7 +130,7 @@ describe('accepted svg read by a strict XML parser', () => {
       ),
     })
     let accepted = 0
-    const result = fc.check(
+    await assertPropertyRedacted(
       fc.property(mutation, ({ at, cut, insert }) => {
         const mutated = base.slice(0, at) + insert + base.slice(at + cut)
         if (!tool.checkSvgContent(mutated).ok) return true
@@ -146,11 +147,6 @@ describe('accepted svg read by a strict XML parser', () => {
       }),
       { numRuns: 300 },
     )
-    if (result.failed) {
-      throw new Error(
-        `property failed: seed=${result.seed} path=${result.counterexamplePath ?? ''}`,
-      )
-    }
     expect(accepted).toBeGreaterThan(0)
   })
 })

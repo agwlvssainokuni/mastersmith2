@@ -18,7 +18,7 @@
 //
 // 項目ごとの誤りの読み取りのテスト。
 // 性質ベースのテスト（fast-check）は、失敗したときに seed と path をテストの出力に示す（再現は fc.assert の第2引数に渡す）。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { readFieldErrors } from './fieldErrors'
 import { DETAIL_MARKER } from '../testing/apiResponses'
@@ -113,8 +113,8 @@ describe('readFieldErrors', () => {
     ])
   })
 
-  it('never throws for any JSON value or any value (property)', () => {
-    fc.assert(
+  it('never throws for any JSON value or any value (property)', async () => {
+    await fc.assert(
       fc.property(fc.oneof(fc.jsonValue(), fc.anything()), (problem) => {
         readFieldErrors(problem, PREFERENCES_FIELDS)
         readFieldErrors({ fieldErrors: problem }, PASSWORD_FIELDS)
@@ -123,7 +123,7 @@ describe('readFieldErrors', () => {
     )
   })
 
-  it('returns only known field names without duplicates (property)', () => {
+  it('returns only known field names without duplicates (property)', async () => {
     const item = fc.record(
       {
         field: fc.oneof(
@@ -134,7 +134,7 @@ describe('readFieldErrors', () => {
       },
       { requiredKeys: [] },
     )
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(fc.oneof(item, fc.anything())), (list) => {
         const read = readFieldErrors({ fieldErrors: list }, PREFERENCES_FIELDS)
         const names = read.map((error) => error.field)

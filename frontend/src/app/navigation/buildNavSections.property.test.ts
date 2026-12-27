@@ -19,7 +19,7 @@
 // サイドバーの区画を作る関数の性質ベースのテスト（Intent 261004-role-menu の U7 の functional-spec.md 6.2 の性質 1〜7、
 // NFR6.2、team.md の N 階層のメニューの決まり）。
 // fast-check は、失敗したときに seed と path を出力に示す。再現はその値を fc.assert の第2引数に一時的に書いて行う。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import type { SidebarNavItem, SidebarNavSection } from 'make-you-chic-ui'
 import { describe, expect, it } from 'vitest'
 import { ALLOWED_ICONS } from '../registry/allowedIcons'
@@ -222,8 +222,8 @@ function navigableInPreOrder(
 }
 
 describe('buildNavSections properties', () => {
-  it('1. keeps the parent-child structure and the order of the response with biz: ids', () => {
-    fc.assert(
+  it('1. keeps the parent-child structure and the order of the response with biz: ids', async () => {
+    await fc.assert(
       fc.property(inputArb, (values) => {
         const section = businessSection(build(values).sections)
         const expected = expectedTree(values.tree)
@@ -232,8 +232,8 @@ describe('buildNavSections properties', () => {
     )
   })
 
-  it('2. builds only home, /tables or registered links, and /tables links read back the same names', () => {
-    fc.assert(
+  it('2. builds only home, /tables or registered links, and /tables links read back the same names', async () => {
+    await fc.assert(
       fc.property(inputArb, (values) => {
         const items = allItems(build(values).sections)
         const registered = new Set(
@@ -267,9 +267,9 @@ describe('buildNavSections properties', () => {
     )
   })
 
-  it('3. uses only icons of the allowed list', () => {
+  it('3. uses only icons of the allowed list', async () => {
     const allowed = new Set<string>(ALLOWED_ICONS)
-    fc.assert(
+    await fc.assert(
       fc.property(inputArb, (values) => {
         for (const item of allItems(build(values).sections)) {
           expect(item.icon === undefined || allowed.has(item.icon)).toBe(true)
@@ -278,10 +278,10 @@ describe('buildNavSections properties', () => {
     )
   })
 
-  it('3b. gives every business item the icon decided by resolveItemIcon (D10)', () => {
+  it('3b. gives every business item the icon decided by resolveItemIcon (D10)', async () => {
     const flatten = (nodes: readonly NavNode[]): NavNode[] =>
       nodes.flatMap((node) => [node, ...flatten(node.items)])
-    fc.assert(
+    await fc.assert(
       fc.property(inputArb, (values) => {
         const section = businessSection(build(values).sections)
         const byId = new Map(flatten(values.tree).map((node) => [`biz:${node.id}`, node]))
@@ -301,8 +301,8 @@ describe('buildNavSections properties', () => {
     )
   })
 
-  it('4. marks at most one current item and opening its ancestors makes it reachable', () => {
-    fc.assert(
+  it('4. marks at most one current item and opening its ancestors makes it reachable', async () => {
+    await fc.assert(
       fc.property(inputArb, (values) => {
         const output = build(values)
         const current = allItems(output.sections).filter((item) => item.current)
@@ -323,8 +323,8 @@ describe('buildNavSections properties', () => {
     )
   })
 
-  it('5. leaves no item without children and a link, and no headed section without items', () => {
-    fc.assert(
+  it('5. leaves no item without children and a link, and no headed section without items', async () => {
+    await fc.assert(
       fc.property(inputArb, (values) => {
         const { sections } = build(values)
         for (const section of sections) {
@@ -337,8 +337,8 @@ describe('buildNavSections properties', () => {
     )
   })
 
-  it('6. shows the admin section only to admins, and the business section regardless of admin', () => {
-    fc.assert(
+  it('6. shows the admin section only to admins, and the business section regardless of admin', async () => {
+    await fc.assert(
       fc.property(inputArb, (values) => {
         const asAdmin = build({ ...values, loginState: { loggedIn: true, admin: true } })
         const asMember = build({ ...values, loginState: { loggedIn: true, admin: false } })
@@ -352,8 +352,8 @@ describe('buildNavSections properties', () => {
     )
   })
 
-  it('7. chooses the item named by item, otherwise the first in pre-order for the table', () => {
-    fc.assert(
+  it('7. chooses the item named by item, otherwise the first in pre-order for the table', async () => {
+    await fc.assert(
       fc.property(inputArb, (values) => {
         const output = build(values)
         const current = allItems(output.sections).find((item) => item.current)

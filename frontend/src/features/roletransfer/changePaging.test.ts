@@ -18,7 +18,7 @@
 //
 // 開いた行の 100 件ずつのページ送りのテスト。
 // 失敗したときの再現の仕方: fast-check の報告の seed と path を fc.assert の2つ目の引数に一時的に渡して流す。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { CHANGE_PAGE_SIZE, changePageCount, changePageRange } from './changePaging'
 
@@ -38,8 +38,8 @@ describe('changePaging', () => {
     expect(changePageRange(9, 150)).toEqual({ page: 2, pageCount: 2, start: 100, end: 150 })
   })
 
-  it('covers all the changes without overlap (property)', () => {
-    fc.assert(
+  it('covers all the changes without overlap (property)', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 5000 }), (total) => {
         const count = changePageCount(total)
         let next = 0

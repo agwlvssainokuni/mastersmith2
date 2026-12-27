@@ -20,7 +20,7 @@
 // 失敗したときの再現の仕方: fast-check は失敗の報告に seed と path を出すため、その fc.assert(property) を
 // fc.assert(property, { seed: <seed>, path: '<path>' }) に一時的に替えてこのファイルだけを流す（原因を直した後に元に戻し、
 // git diff で指定が残っていないことを確かめる）。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { countCodePoints } from './codePoints'
 import { checkSearchInput, USER_SEARCH_MAX_CODE_POINTS } from './searchText'
@@ -62,8 +62,8 @@ describe('checkSearchInput', () => {
     expect(checkSearchInput(' a&b<c>"d\' ')).toEqual({ ok: true, searchText: 'a&b<c>"d\'' })
   })
 
-  it('gives the same result when spaces are added around', () => {
-    fc.assert(
+  it('gives the same result when spaces are added around', async () => {
+    await fc.assert(
       fc.property(
         fc.string({ maxLength: 300 }),
         spaceArbitrary,
@@ -75,8 +75,8 @@ describe('checkSearchInput', () => {
     )
   })
 
-  it('never returns a value longer than 254 code points', () => {
-    fc.assert(
+  it('never returns a value longer than 254 code points', async () => {
+    await fc.assert(
       fc.property(fc.string({ unit: 'grapheme', maxLength: 300 }), (value) => {
         const result = checkSearchInput(value)
         if (result.ok) {

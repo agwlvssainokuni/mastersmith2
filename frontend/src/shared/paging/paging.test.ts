@@ -19,7 +19,7 @@
 // 管理の一覧のページ送りの計算のテスト（BR2.1〜BR2.4、NFR9.6・NFR9.7）。境目の値と、fast-check の性質ベースのテスト。
 // 失敗したときの再現の仕方: fast-check は失敗の報告に seed と path を出すため、その fc.assert(property) を
 // fc.assert(property, { seed: <seed>, path: '<path>' }) に一時的に替えて流す（原因を直した後に元に戻す）。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { correctedPage, PAGE_SIZE, pageCount, pageRange, pagerButtonDisabledAfter } from './paging'
 
@@ -61,8 +61,8 @@ describe('paging', () => {
     expect(pagerButtonDisabledAfter('next', 2, 43)).toBe(false)
   })
 
-  it('keeps every range and correction within bounds for any total and valid page', () => {
-    fc.assert(
+  it('keeps every range and correction within bounds for any total and valid page', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 100_000 }).chain((total) =>
           fc.record({
@@ -85,8 +85,8 @@ describe('paging', () => {
     )
   })
 
-  it('joins the ranges of neighboring pages without gaps and sums them up to the total', () => {
-    fc.assert(
+  it('joins the ranges of neighboring pages without gaps and sums them up to the total', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 100_000 }), (total) => {
         let sum = 0
         let previousTo = 0
@@ -101,8 +101,8 @@ describe('paging', () => {
     )
   })
 
-  it('counts just enough pages to hold the total', () => {
-    fc.assert(
+  it('counts just enough pages to hold the total', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 100_000 }), (total) => {
         const count = pageCount(total)
         expect((count - 1) * PAGE_SIZE).toBeLessThan(total)
@@ -119,8 +119,8 @@ describe('paging', () => {
     })
     .map(({ last, rowsOnLast }) => ({ last, total: (last - 1) * PAGE_SIZE + rowsOnLast }))
 
-  it('keeps the next button enabled before the last page and disables it on and after the last page', () => {
-    fc.assert(
+  it('keeps the next button enabled before the last page and disables it on and after the last page', async () => {
+    await fc.assert(
       fc.property(
         totalWithLastPage,
         fc.integer({ min: 1, max: 1_000 }),
@@ -136,8 +136,8 @@ describe('paging', () => {
     )
   })
 
-  it('corrects an empty page past the end to the last page, but not when the page has a row', () => {
-    fc.assert(
+  it('corrects an empty page past the end to the last page, but not when the page has a row', async () => {
+    await fc.assert(
       fc.property(
         totalWithLastPage,
         fc.integer({ min: 1, max: 1_000 }),

@@ -17,7 +17,7 @@
 //
 //
 // 新しいパスワードとその確かめのテスト。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { PASSWORD_MAX_UTF8_BYTES, PASSWORD_MIN_CODE_POINTS } from './limits'
 import { validateNewPassword, validatePasswordConfirmation } from './validatePassword'
@@ -49,8 +49,8 @@ describe('validateNewPassword', () => {
     expect(validateNewPassword('😀'.repeat(19))).toBe('tooLong')
   })
 
-  it('changes the result exactly at the boundaries of 12 code points and 72 bytes', () => {
-    fc.assert(
+  it('changes the result exactly at the boundaries of 12 code points and 72 bytes', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom('a', 'é', 'あ', '😀'), (char) => {
         const bytes = new TextEncoder().encode(char).length
         const below = validateNewPassword(char.repeat(PASSWORD_MIN_CODE_POINTS - 1))

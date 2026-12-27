@@ -148,6 +148,16 @@ const BASE_SYNTAX = [
     selector: 'TSEnumDeclaration',
     message: 'enum は使わず、文字列リテラルの union で表してください。',
   },
+  // fast-check 5 の fc.assert は Promise を返す。待たずに捨てると、落ちるはずの性質のテストが黙って通るため止める。
+  {
+    selector:
+      "ExpressionStatement > CallExpression[callee.object.name='fc'][callee.property.name='assert']",
+    message: 'fc.assert は Promise を返します。await を付けてください。',
+  },
+  {
+    selector: "ExpressionStatement > CallExpression[callee.name='assertPropertyRedacted']",
+    message: 'assertPropertyRedacted は Promise を返します。await を付けてください。',
+  },
 ]
 
 /**

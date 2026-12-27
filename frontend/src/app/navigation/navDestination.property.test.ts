@@ -18,7 +18,7 @@
 //
 // カードの移り先の道を決める関数の性質ベースのテスト（Intent 261102-timezone-ui-polish の U5、D17・NFR2.2.2、fast-check）。
 // 失敗したときの seed と path は fast-check が出力に示す。
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { firstNavigablePath } from './navDestination'
 import type { NavNode } from './navigationApi'
@@ -69,8 +69,8 @@ const rootArb = fc
   .map((raws) => toNodes(raws, '')[0])
 
 describe('firstNavigablePath properties', () => {
-  it('returns the first openable path in pre-order, or null when there is none', () => {
-    fc.assert(
+  it('returns the first openable path in pre-order, or null when there is none', async () => {
+    await fc.assert(
       fc.property(rootArb, (root) => {
         const expected = openablePaths(root)
         expect(firstNavigablePath(root)).toBe(expected.length > 0 ? expected[0] : null)
@@ -78,8 +78,8 @@ describe('firstNavigablePath properties', () => {
     )
   })
 
-  it('returns the own path for an openable item, even with children', () => {
-    fc.assert(
+  it('returns the own path for an openable item, even with children', async () => {
+    await fc.assert(
       fc.property(rootArb, (root) => {
         if (root.navigable && root.table !== null) {
           expect(firstNavigablePath(root)).toBe(toTablePlaceholderPath(root.table, root.id))
@@ -88,8 +88,8 @@ describe('firstNavigablePath properties', () => {
     )
   })
 
-  it('never visits more items than the tree has', () => {
-    fc.assert(
+  it('never visits more items than the tree has', async () => {
+    await fc.assert(
       fc.property(rootArb, (root) => {
         let visits = 0
         const counting = (node: NavNode): NavNode => {
