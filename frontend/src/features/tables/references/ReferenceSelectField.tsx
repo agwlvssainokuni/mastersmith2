@@ -110,7 +110,7 @@ export function ReferenceSelectField({
           value={value}
           onChange={onChange}
           disabled={disabled}
-          legend={<span className="tables-visually-hidden">{label}</span>}
+          aria-required={required ? true : undefined}
         />
       ) : (
         <Select

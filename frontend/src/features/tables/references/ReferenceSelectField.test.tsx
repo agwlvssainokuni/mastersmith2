@@ -130,7 +130,7 @@ describe('ReferenceSelectField', () => {
     }
   })
 
-  it('renders 200 radio options in one group reachable by the arrow keys and binds the error to the fieldset', async () => {
+  it('renders 200 radio options in one group reachable by the arrow keys and binds the error to the group', async () => {
     const options = manyOptions(200)
     const { props } = renderField({
       column: column(options, { formPart: 'radio' }),
@@ -143,7 +143,8 @@ describe('ReferenceSelectField', () => {
       new Set(['tables-form-r3']),
     )
     expect(screen.getByRole('radio', { name: '候補 200 (V200)' })).toBeInTheDocument()
-    const group = screen.getByRole('group')
+    const group = screen.getByRole('radiogroup', { name: '顧客' })
+    expect(group).not.toHaveAttribute('aria-required')
     expect(group).toHaveAttribute('aria-invalid', 'true')
     expect(group).toHaveAccessibleDescription('必須です')
     const user = userEvent.setup()
@@ -182,6 +183,12 @@ describe('ReferenceSelectField for a NOT NULL column without the REQUIRED rule',
     const select = await screen.findByRole('combobox', { name: '顧客 *必須' })
     expect(select).toHaveAttribute('aria-required', 'true')
     expect(within(select).queryByRole('option', { name: '（選ばない）' })).toBeNull()
+  })
+
+  it('marks the radio group as required, named by the field label', async () => {
+    renderField({ column: { ...notNull(), formPart: 'radio' }, value: 'C001' })
+    const group = await screen.findByRole('radiogroup', { name: '顧客 *必須' })
+    expect(group).toHaveAttribute('aria-required', 'true')
   })
 
   it('keeps the unselected option while the value is empty', async () => {

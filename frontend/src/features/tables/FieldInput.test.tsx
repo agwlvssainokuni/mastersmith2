@@ -388,10 +388,10 @@ describe('FieldInput', () => {
       },
     )
 
-    it('names the radio group by the visually hidden label', async () => {
+    it('names the radio group by the field label and marks it as required', async () => {
       renderInput({ column: column({ formPart: 'radio', choices, required: true }), value: '' })
-      const group = await screen.findByRole('group', { name: REQUIRED_LABEL })
-      expect(group.tagName).toBe('FIELDSET')
+      const group = await screen.findByRole('radiogroup', { name: REQUIRED_LABEL })
+      expect(group).toHaveAttribute('aria-required', 'true')
       // 必須の項目には「未選択」を置かない
       expect(screen.getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual([
         'A',
@@ -399,6 +399,12 @@ describe('FieldInput', () => {
         'C',
       ])
       expect(screen.getAllByRole('radio').some((radio) => radio.matches(':checked'))).toBe(false)
+    })
+
+    it('does not mark an optional radio group as required', async () => {
+      renderInput({ column: column({ formPart: 'radio', choices }), value: '' })
+      const group = await screen.findByRole('radiogroup', { name: NAME })
+      expect(group).not.toHaveAttribute('aria-required')
     })
 
     it('disables every radio', async () => {

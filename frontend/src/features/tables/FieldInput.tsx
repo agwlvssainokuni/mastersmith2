@@ -97,7 +97,6 @@ function textInputType(column: ColumnDefinition): string {
 /** 部品を選ぶときに要るもの（FieldInput の引数と、そこから作った値） */
 interface ControlContext extends FieldInputProps {
   required: boolean
-  label: string
   t: Translate
   language: ReturnType<typeof useDisplayLanguage>
 }
@@ -118,7 +117,7 @@ function booleanControl({ column, value, disabled, required, onChange, onBlur }:
 
 /** 選択肢・文字の欄（真偽値の部品でないもの） */
 function choiceOrTextControl(context: ControlContext): React.JSX.Element {
-  const { column, index, value, disabled, required, label, t, language, onChange, onBlur } = context
+  const { column, index, value, disabled, required, t, language, onChange, onBlur } = context
   const common = {
     disabled,
     onBlur,
@@ -140,7 +139,7 @@ function choiceOrTextControl(context: ControlContext): React.JSX.Element {
           value={value}
           onChange={onChange}
           disabled={disabled}
-          legend={<span className="tables-visually-hidden">{label}</span>}
+          aria-required={required ? true : undefined}
         />
       )
     case 'select': {
@@ -173,7 +172,7 @@ export function FieldInput(props: FieldInputProps) {
   const { column, name, mode, error } = props
   const required = column.required === true
   const label = required ? `${name} ${t('tables.form.required')}` : name
-  const context: ControlContext = { ...props, required, label, t, language }
+  const context: ControlContext = { ...props, required, t, language }
   const input = isBooleanInput(column) ? booleanControl(context) : choiceOrTextControl(context)
   return (
     <FormField label={label} error={error} helperText={helperTextOf(column, mode, required, t)}>
